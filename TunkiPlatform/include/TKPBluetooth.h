@@ -22,13 +22,13 @@ extern "C" {
 #define kTKPBluetoothExtension "bluetooth"
 #define kTKPBluetoothVersion 1
 
-typedef enum TKPBluetoothState {
+typedef TKP_ENUM(int32_t, TKPBluetoothState) {
     kTKPBluetoothStateUnknown = 0,
     kTKPBluetoothStateUnsupported = 1,
     kTKPBluetoothStateUnauthorized = 2,
     kTKPBluetoothStatePoweredOff = 3,
     kTKPBluetoothStatePoweredOn = 4,
-} TKPBluetoothState;
+};
 
 /** What the framework supplies to hear from the radio. Any member may be null. */
 typedef struct TKPBluetoothHandler {
@@ -51,7 +51,7 @@ typedef struct TKPBluetoothHandler {
 } TKPBluetoothHandler;
 
 /** GATT property bits of a characteristic. */
-enum {
+typedef TKP_OPTIONS(uint8_t, TKPGATTProperties) {
     kTKPGATTRead = 1 << 1,
     kTKPGATTWriteWithoutResponse = 1 << 2,
     kTKPGATTWrite = 1 << 3,
@@ -62,7 +62,7 @@ enum {
 /** A characteristic a peripheral publishes. */
 typedef struct TKPGATTCharacteristic {
     const char *uuid;
-    uint8_t properties;
+    TKPGATTProperties properties;
 } TKPGATTCharacteristic;
 
 typedef struct TKPGATTService {
