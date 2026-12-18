@@ -64,8 +64,38 @@ def opener(line):
     return "other"
 
 
+def placeholder_for(line):
+    """A body for a declaration, which is a stop unless the result type is an
+    opaque async sequence; an empty stream is a value of such a type."""
+    m = re.search(r"-> some _Concurrency::AsyncSequence<(.+), Swift::Never>|: some _Concurrency::AsyncSequence<(.+), Swift::Never>", line)
+    if m:
+        element = (m.group(1) or m.group(2)).rstrip()
+        # strip a trailing where clause
+        element = re.split(r"> where ", element)[0] if "> where " in element else element
+        return "AsyncStream<%s> { _ in }" % element
+    return PLACEHOLDER
+
+
 def main(path):
     lines = open(path, encoding="utf-8").read().split("\n")
+    # An `@abi(...)` spelling is wrapped in a conditional whose other branch
+    # is the declaration itself; keep that branch.
+    kept = []
+    k = 0
+    while k < len(lines):
+        if "$ABIAttributeSE0479" in lines[k] and lines[k].strip().startswith("#if"):
+            k += 1
+            while lines[k].strip() != "#else":
+                k += 1
+            k += 1
+            while lines[k].strip() != "#endif":
+                kept.append(lines[k])
+                k += 1
+            k += 1
+            continue
+        kept.append(lines[k])
+        k += 1
+    lines = kept
     out = []
     # A stack of scope kinds; the top says whether bodies are wanted.
     stack = []
@@ -96,13 +126,14 @@ def main(path):
             i += 1
             continue
         line = s_nodeinit
+        ph = placeholder_for(line)
         s = line.strip()
         top = stack[-1] if stack else None
         kind = opener(line)
         in_protocol = top == "protocol"
         bare = strip_attrs(s)
         is_member = bool(re.match(
-            r"^((public|open|package|internal|private|fileprivate|final|static|class|override|required|convenience|mutating|nonmutating|dynamic|indirect|prefix|postfix|infix|nonisolated|isolated|distributed|consuming|borrowing)\s+)*(func|init|subscript)\b", bare))
+            r"^((public|open|package|internal|private|fileprivate|final|static|class|override|required|convenience|mutating|nonmutating|dynamic|indirect|prefix|postfix|infix|nonisolated|isolated|distributed|consuming|borrowing|__consuming|__owned|__shared|nonisolated(?:\(\w+\))?)\s+)*(func|init|subscript)\b", bare))
         # A type or extension header.
         if kind in ("protocol", "class", "struct", "enum", "extension", "actor"):
             stack.append(kind)
@@ -124,13 +155,16 @@ def main(path):
                 j += 1
             if accessors:
                 out.append(line)
+                kept = [a for a in accessors if not re.search(r"\b(_modify|_read|unsafeAddress|unsafeMutableAddress)\b", a)]
+                if kept and not any(re.search(r"\bget\b", a) for a in kept) and not in_protocol:
+                    accessors = ["get"] + accessors
                 for a in accessors:
                     if re.search(r"\b(_modify|_read|unsafeAddress|unsafeMutableAddress)\b", a):
                         continue
                     if in_protocol:
                         out.append("    " + a)
                     else:
-                        out.append("    " + re.sub(r"(?<!non)mutating ", "", a) + " { " + PLACEHOLDER + " }")
+                        out.append("    " + re.sub(r"(?<!non)mutating ", "", a) + " { " + ph + " }")
                 out.append("  }")
                 i = j
                 continue
@@ -141,7 +175,7 @@ def main(path):
             while j < n and depth > 0:
                 depth += lines[j].count("{") - lines[j].count("}")
                 j += 1
-            out.append(line.rstrip("{").rstrip() + " { " + PLACEHOLDER + " }")
+            out.append(line.rstrip("{").rstrip() + " { " + ph + " }")
             i = j
             continue
         # A function, initializer or subscript with an inlinable body.
@@ -152,20 +186,22 @@ def main(path):
                 depth += lines[j].count("{") - lines[j].count("}")
                 j += 1
             head = line.rstrip()[:-1].rstrip()
-            out.append(head + " { " + PLACEHOLDER + " }")
+            out.append(head + " { " + ph + " }")
             i = j
             continue
         # A member with no body: give it one outside protocols.
         if is_member and not in_protocol:
-            out.append(line + " { " + PLACEHOLDER + " }")
+            out.append(line + " { " + ph + " }")
             i += 1
             continue
         # A stored property: becomes a computed one outside protocols.
-        if re.search(r"\b(var|let)\b\s+[\w`]+\s*:", s) and not in_protocol and top in ("class", "struct", "extension", "actor", None):
+        if re.search(r"\b(var|let)\b\s+[\w`]+\s*:", s) and not in_protocol and top in ("class", "struct", "enum", "extension", "actor", None):
             if "=" in s.split(":", 1)[1] and not re.search(r"\bsome\b", s):
-                out.append(re.sub(r"\blet\b", "var", line.split(" = ")[0]) + " { " + PLACEHOLDER + " }")
+                line = line.split(" = ")[0]
+            if re.search(r"\blet\b", s):
+                out.append(re.sub(r"\blet\b", "var", line) + " { " + ph + " }")
             else:
-                out.append(re.sub(r"\blet\b", "var", line) + " { " + PLACEHOLDER + " }")
+                out.append(line + " {\n    get { " + ph + " }\n    set { " + ph + " }\n  }")
             i += 1
             continue
         out.append(line)
