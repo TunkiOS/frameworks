@@ -35,20 +35,29 @@ It is compiled as the module `Foundation`:
 which writes `libswiftFoundation.dylib`, installed as
 `/usr/lib/swift/libswiftFoundation.dylib`.
 
-Build status: it does not build yet. The sources are the part of the
-module that adds to the value types `Data`, `Date`, `URL`, `URLComponents`,
-`UUID`, `Locale`, `Calendar`, `AttributedString`, `Decimal` and the
-format styles. Those types are not in the SDK's headers or in any overlay
-of this repository, so the compiler reports about 700 errors for them
-(`cannot find type 'Data' in scope` and the like) on every target. The
-module builds once a layer that declares those types exists beside it;
-until then it has no support files (`module-name`, `platform`, `include/`,
-`swiftc-flags`) either, as none is needed.
+It is not built by `Scripts/build-overlay.sh`: the types it adds to (`Data`,
+`Date`, `URL`, `URLComponents`, `UUID`, `Locale`, `Calendar`,
+`AttributedString`, `Decimal` and the format styles) come from the open-source
+swift-foundation package (Apache-2.0 with the runtime exception, release
+6.4.4), which `Scripts/build-foundation.sh` fetches at a pinned commit, with
+`Scripts/swift-foundation.patch`, and compiles together with these sources as
+the one module `Foundation`:
+
+    OVERLAY_PLATFORM=macosx OVERLAY_TARGET=arm64-apple-macos26.0 Scripts/build-foundation.sh <output directory>
+
+The patch widens the package's `FOUNDATION_FRAMEWORK` guards to
+`FOUNDATION_OBJC_TYPES`, so the Objective-C types of the SDK's headers stand
+in for the stand-ins the package declares itself, makes `URL`'s home
+directories independent of `FileManager`, and adds `Date.ComponentsFormatStyle`,
+which the package only stubs. The build targets the 26 releases, as the
+package does (`UTF8Span` and `InlineArray` need them).
+
+`Scripts/check-overlay.sh` against the SDK's `Foundation.tbd` reports about
+3,400 Swift symbols missing on macOS arm64, of about 12,000.
 
 What is still missing:
 
-- the build above, and so a comparison of exported symbols with the SDK's
-  `libswiftFoundation.tbd` by `Scripts/check-overlay.sh`;
+- the symbols above;
 - `NSNumber`'s and `NSMeasurement`'s `AnyHashable` representations;
 - bookmark data that follows a moved file: a bookmark holds the file's
   path;

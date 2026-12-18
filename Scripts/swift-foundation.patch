@@ -1,0 +1,954 @@
+diff --git a/Sources/FoundationEssentials/ComparisonResult.swift b/Sources/FoundationEssentials/ComparisonResult.swift
+index 126a715..be7634d 100644
+--- a/Sources/FoundationEssentials/ComparisonResult.swift
++++ b/Sources/FoundationEssentials/ComparisonResult.swift
+@@ -10,7 +10,7 @@
+ //
+ //===----------------------------------------------------------------------===//
+ 
+-#if !FOUNDATION_FRAMEWORK
++#if !(FOUNDATION_FRAMEWORK || FOUNDATION_OBJC_TYPES)
+ 
+ /// Constants that indicate sort order.
+ ///
+diff --git a/Sources/FoundationEssentials/Data/Data+Reading.swift b/Sources/FoundationEssentials/Data/Data+Reading.swift
+index 6825359..1b7b92c 100644
+--- a/Sources/FoundationEssentials/Data/Data+Reading.swift
++++ b/Sources/FoundationEssentials/Data/Data+Reading.swift
+@@ -535,7 +535,7 @@ private func readBytesFromFileDescriptor(_ fd: Int32, path: borrowing some FileS
+ 
+ @available(macOS 10.10, iOS 8.0, watchOS 2.0, tvOS 9.0, *)
+ extension Data {
+-#if FOUNDATION_FRAMEWORK
++#if (FOUNDATION_FRAMEWORK || FOUNDATION_OBJC_TYPES)
+     /// Options to control the reading of data from a URL.
+     public typealias ReadingOptions = NSData.ReadingOptions
+ #else
+diff --git a/Sources/FoundationEssentials/Data/Data+Searching.swift b/Sources/FoundationEssentials/Data/Data+Searching.swift
+index 296a158..61a9622 100644
+--- a/Sources/FoundationEssentials/Data/Data+Searching.swift
++++ b/Sources/FoundationEssentials/Data/Data+Searching.swift
+@@ -12,7 +12,7 @@
+ 
+ @available(macOS 10.10, iOS 8.0, watchOS 2.0, tvOS 9.0, *)
+ extension Data {
+-#if FOUNDATION_FRAMEWORK
++#if (FOUNDATION_FRAMEWORK || FOUNDATION_OBJC_TYPES)
+     /// Options that control a data search operation.
+     public typealias SearchOptions = NSData.SearchOptions
+ #else
+diff --git a/Sources/FoundationEssentials/Data/Data+Writing.swift b/Sources/FoundationEssentials/Data/Data+Writing.swift
+index 37cc63a..ff1b7a9 100644
+--- a/Sources/FoundationEssentials/Data/Data+Writing.swift
++++ b/Sources/FoundationEssentials/Data/Data+Writing.swift
+@@ -809,7 +809,7 @@ private func writeExtendedAttributes(fd: Int32, attributes: [String : Data]) {
+ 
+ @available(macOS 10.10, iOS 8.0, watchOS 2.0, tvOS 9.0, *)
+ extension Data {
+-#if FOUNDATION_FRAMEWORK
++#if (FOUNDATION_FRAMEWORK || FOUNDATION_OBJC_TYPES)
+     /// Options to control the writing of data to a URL.
+     public typealias WritingOptions = NSData.WritingOptions
+ #else
+diff --git a/Sources/FoundationEssentials/Locale/Locale.swift b/Sources/FoundationEssentials/Locale/Locale.swift
+index b45960a..16fe284 100644
+--- a/Sources/FoundationEssentials/Locale/Locale.swift
++++ b/Sources/FoundationEssentials/Locale/Locale.swift
+@@ -48,7 +48,7 @@
+ @available(macOS 10.10, iOS 8.0, watchOS 2.0, tvOS 9.0, *)
+ public struct Locale : Hashable, Equatable, Sendable {
+ 
+-#if FOUNDATION_FRAMEWORK
++#if (FOUNDATION_FRAMEWORK || FOUNDATION_OBJC_TYPES)
+     /// An alias for the standard set of language directions.
+     public typealias LanguageDirection = NSLocale.LanguageDirection
+ #else
+diff --git a/Sources/FoundationEssentials/String/String+Encoding.swift b/Sources/FoundationEssentials/String/String+Encoding.swift
+index 7676b72..e0eac1a 100644
+--- a/Sources/FoundationEssentials/String/String+Encoding.swift
++++ b/Sources/FoundationEssentials/String/String+Encoding.swift
+@@ -50,7 +50,7 @@ extension String {
+         public static let utf32LittleEndian = Encoding(rawValue: 0x9c000100)
+     }
+ 
+-#if FOUNDATION_FRAMEWORK
++#if (FOUNDATION_FRAMEWORK || FOUNDATION_OBJC_TYPES)
+     public typealias EncodingConversionOptions = NSString.EncodingConversionOptions
+     public typealias EnumerationOptions = NSString.EnumerationOptions
+ #endif // FOUNDATION_FRAMEWORK
+diff --git a/Sources/FoundationEssentials/String/String+Essentials.swift b/Sources/FoundationEssentials/String/String+Essentials.swift
+index 7b6ab5a..a65519e 100644
+--- a/Sources/FoundationEssentials/String/String+Essentials.swift
++++ b/Sources/FoundationEssentials/String/String+Essentials.swift
+@@ -13,7 +13,7 @@
+ // MARK: - Exported Types
+ @available(macOS 10.10, iOS 8.0, watchOS 2.0, tvOS 9.0, *)
+ extension String {
+-#if FOUNDATION_FRAMEWORK
++#if (FOUNDATION_FRAMEWORK || FOUNDATION_OBJC_TYPES)
+     public typealias CompareOptions = NSString.CompareOptions
+ #else
+     /// These options apply to the various search/find and comparison methods (except where noted).
+diff --git a/Sources/FoundationEssentials/TimeZone/TimeZone.swift b/Sources/FoundationEssentials/TimeZone/TimeZone.swift
+index b910a5e..ac17739 100644
+--- a/Sources/FoundationEssentials/TimeZone/TimeZone.swift
++++ b/Sources/FoundationEssentials/TimeZone/TimeZone.swift
+@@ -272,7 +272,7 @@ public struct TimeZone : Hashable, Equatable, Sendable {
+ /// Constants you use to specify a style when presenting time zone names.
+ @available(macOS 10.10, iOS 8.0, watchOS 2.0, tvOS 9.0, *)
+ extension TimeZone {
+-#if !FOUNDATION_FRAMEWORK
++#if !(FOUNDATION_FRAMEWORK || FOUNDATION_OBJC_TYPES)
+ /// Enum you use to specify different name style of a time zone.
+     public enum NameStyle : Int, Sendable {
+         /// Specifies a standard name style. For example, “Central Standard Time” for Central Time.
+diff --git a/Sources/FoundationEssentials/URL/URL.swift b/Sources/FoundationEssentials/URL/URL.swift
+index b9c63af..736b741 100644
+--- a/Sources/FoundationEssentials/URL/URL.swift
++++ b/Sources/FoundationEssentials/URL/URL.swift
+@@ -680,7 +680,7 @@ public struct URL: Equatable, Sendable, Hashable {
+     private var _padding: URLParseInfo?
+ #endif
+ 
+-#if FOUNDATION_FRAMEWORK && !NO_FILESYSTEM
++#if (FOUNDATION_FRAMEWORK || FOUNDATION_OBJC_TYPES) && !NO_FILESYSTEM
+     /// An alias for the bookmark resolution options type.
+     public typealias BookmarkResolutionOptions = NSURL.BookmarkResolutionOptions
+     /// An alias for bookmark creation options.
+@@ -1788,7 +1788,7 @@ extension URL {
+         }
+         return URL(filePath: NSHomeDirectory(), directoryHint: .isDirectory)
+         #else
+-        FileManager.default.homeDirectoryForCurrentUser
++        URL(filePath: String.homeDirectoryPath(), directoryHint: .isDirectory)
+         #endif
+     }
+ 
+@@ -1809,7 +1809,7 @@ extension URL {
+         }
+         return URL(filePath: path, directoryHint: .isDirectory)
+         #else
+-        return FileManager.default.homeDirectory(forUser: user)
++        return String.homeDirectoryPath(forUser: user).map { URL(filePath: $0, directoryHint: .isDirectory) }
+         #endif
+     }
+ 
+diff --git a/Sources/FoundationInternationalization/Formatting/CMakeLists.txt b/Sources/FoundationInternationalization/Formatting/CMakeLists.txt
+index 8d676e1..cdb5c64 100644
+--- a/Sources/FoundationInternationalization/Formatting/CMakeLists.txt
++++ b/Sources/FoundationInternationalization/Formatting/CMakeLists.txt
+@@ -15,7 +15,7 @@
+ target_include_directories(FoundationInternationalization PRIVATE .)
+ target_sources(FoundationInternationalization PRIVATE
+     Date/Date+AnchoredRelativeFormatStyle.swift
+-    Date/Date+ComponentsFormatStyle+Stub.swift
++    Date/Date+ComponentsFormatStyle.swift
+     Date/Date+IntervalFormatStyle.swift
+     Date/Date+RelativeFormatStyle.swift
+     Date/Date+VerbatimFormatStyle.swift
+diff --git a/Sources/FoundationInternationalization/Formatting/Date/Date+ComponentsFormatStyle+Stub.swift b/Sources/FoundationInternationalization/Formatting/Date/Date+ComponentsFormatStyle+Stub.swift
+deleted file mode 100644
+index 988b409..0000000
+--- a/Sources/FoundationInternationalization/Formatting/Date/Date+ComponentsFormatStyle+Stub.swift
++++ /dev/null
+@@ -1,90 +0,0 @@
+-//===----------------------------------------------------------------------===//
+-//
+-// This source file is part of the Swift.org open source project
+-//
+-// Copyright (c) 2020 Apple Inc. and the Swift project authors
+-// Licensed under Apache License v2.0 with Runtime Library Exception
+-//
+-// See https://swift.org/LICENSE.txt for license information
+-// See https://swift.org/CONTRIBUTORS.txt for the list of Swift project authors
+-//
+-//===----------------------------------------------------------------------===//
+-
+-#if canImport(FoundationEssentials)
+-import FoundationEssentials
+-#endif
+-
+-#if !FOUNDATION_FRAMEWORK
+-
+-// stub
+-extension Date {
+-
+-    @available(macOS 12.0, iOS 15.0, tvOS 15.0, watchOS 8.0, *)
+-    public struct ComponentsFormatStyle : Codable, Hashable, Sendable {
+-        public struct Field : Codable, Hashable, Sendable {
+-            enum Option : Int, Codable, Hashable, CaseIterable, Comparable {
+-                case year
+-                case month
+-                case week
+-                case day
+-                case hour
+-                case minute
+-                case second
+-
+-                var component: Calendar.Component {
+-                    switch self {
+-                    case .year:
+-                        return .year
+-                    case .month:
+-                        return .month
+-                    case .week:
+-                        return .weekOfMonth
+-                    case .day:
+-                        return .day
+-                    case .hour:
+-                        return .hour
+-                    case .minute:
+-                        return .minute
+-                    case .second:
+-                        return .second
+-                    }
+-                }
+-
+-                init?(component: Calendar.Component) {
+-                    switch component {
+-                    case .year:
+-                        self = .year
+-                    case .month:
+-                        self = .month
+-                    case .weekOfYear, .weekOfMonth:
+-                        self = .week
+-                    case .day:
+-                        self = .day
+-                    case .hour:
+-                        self = .hour
+-                    case .minute:
+-                        self = .minute
+-                    case .second:
+-                        self = .second
+-                    default:
+-                        return nil
+-                    }
+-                }
+-
+-                static func <(lhs: Self, rhs: Self) -> Bool {
+-                    lhs.rawValue > rhs.rawValue
+-                }
+-            }
+-
+-            var option: Option
+-            public static var year: Field { .init(option: .year) }
+-            public static var month: Field { .init(option: .month) }
+-            public static var week: Field { .init(option: .week) }
+-            public static var day: Field { .init(option: .day) }
+-            public static var hour: Field { .init(option: .hour) }
+-            public static var minute: Field { .init(option: .minute) }
+-            public static var second: Field { .init(option: .second) }
+-        }
+-    }
+-}
+-#endif // !FOUNDATION_FRAMEWORK
+diff --git a/Sources/FoundationInternationalization/Formatting/Date/Date+ComponentsFormatStyle.swift b/Sources/FoundationInternationalization/Formatting/Date/Date+ComponentsFormatStyle.swift
+new file mode 100644
+index 0000000..db4f170
+--- /dev/null
++++ b/Sources/FoundationInternationalization/Formatting/Date/Date+ComponentsFormatStyle.swift
+@@ -0,0 +1,513 @@
++//===----------------------------------------------------------------------===//
++//
++// This source file is part of the Swift.org open source project
++//
++// Copyright (c) 2020 Apple Inc. and the Swift project authors
++// Licensed under Apache License v2.0 with Runtime Library Exception
++//
++// See https://swift.org/LICENSE.txt for license information
++// See https://swift.org/CONTRIBUTORS.txt for the list of Swift project authors
++//
++//===----------------------------------------------------------------------===//
++
++#if canImport(FoundationEssentials)
++import FoundationEssentials
++#endif
++
++internal import _FoundationICU
++
++#if !FOUNDATION_FRAMEWORK
++
++// MARK: Date.ComponentsFormatStyle
++
++extension Date {
++
++    /// Formats a date range as the calendar components between its bounds,
++    /// such as "1 hour, 1 minute, 1 second" in English.
++    @available(macOS 12.0, iOS 15.0, tvOS 15.0, watchOS 8.0, *)
++    public struct ComponentsFormatStyle : Codable, Hashable, Sendable {
++        public struct Field : Codable, Hashable, Sendable {
++            enum Option : Int, Codable, Hashable, CaseIterable, Comparable {
++                case year
++                case month
++                case week
++                case day
++                case hour
++                case minute
++                case second
++
++                var component: Calendar.Component {
++                    switch self {
++                    case .year:
++                        return .year
++                    case .month:
++                        return .month
++                    case .week:
++                        return .weekOfMonth
++                    case .day:
++                        return .day
++                    case .hour:
++                        return .hour
++                    case .minute:
++                        return .minute
++                    case .second:
++                        return .second
++                    }
++                }
++
++                init?(component: Calendar.Component) {
++                    switch component {
++                    case .year:
++                        self = .year
++                    case .month:
++                        self = .month
++                    case .weekOfYear, .weekOfMonth:
++                        self = .week
++                    case .day:
++                        self = .day
++                    case .hour:
++                        self = .hour
++                    case .minute:
++                        self = .minute
++                    case .second:
++                        self = .second
++                    default:
++                        return nil
++                    }
++                }
++
++                static func <(lhs: Self, rhs: Self) -> Bool {
++                    lhs.rawValue > rhs.rawValue
++                }
++
++                var timeUnitField: UATimeUnitField {
++                    switch self {
++                    case .year:
++                        return UATIMEUNITFIELD_YEAR
++                    case .month:
++                        return UATIMEUNITFIELD_MONTH
++                    case .week:
++                        return UATIMEUNITFIELD_WEEK
++                    case .day:
++                        return UATIMEUNITFIELD_DAY
++                    case .hour:
++                        return UATIMEUNITFIELD_HOUR
++                    case .minute:
++                        return UATIMEUNITFIELD_MINUTE
++                    case .second:
++                        return UATIMEUNITFIELD_SECOND
++                    }
++                }
++
++                /// Hours, minutes and seconds, which a positional style
++                /// shows as a time such as "1:02:03".
++                var isTime: Bool { rawValue >= Self.hour.rawValue }
++            }
++
++            var option: Option
++            public static var year: Field { .init(option: .year) }
++            public static var month: Field { .init(option: .month) }
++            public static var week: Field { .init(option: .week) }
++            public static var day: Field { .init(option: .day) }
++            public static var hour: Field { .init(option: .hour) }
++            public static var minute: Field { .init(option: .minute) }
++            public static var second: Field { .init(option: .second) }
++        }
++
++        public struct Style : Codable, Hashable, Sendable {
++            // The raw values are those Darwin archives.
++            enum Option : Int, Codable, Hashable {
++                case wide = 0
++                case narrow = 1
++                case abbreviated = 2
++                case condensedAbbreviated = 3
++                case spellOut = 4
++                // `timeDuration`'s: "1:02:03".
++                case positional = 5
++            }
++
++            var option: Option
++
++            /// "1 hour, 1 minute, 1 second"
++            public static var wide: Self { .init(option: .wide) }
++            /// "1 hr, 1 min, 1 sec"
++            public static var abbreviated: Self { .init(option: .abbreviated) }
++            /// "1hr 1min 1sec"
++            public static var condensedAbbreviated: Self { .init(option: .condensedAbbreviated) }
++            /// "1h 1m 1s"
++            public static var narrow: Self { .init(option: .narrow) }
++            /// "one hour, one minute, one second"
++            public static var spellOut: Self { .init(option: .spellOut) }
++
++            var timeUnitStyle: UATimeUnitStyle {
++                switch option {
++                case .wide, .spellOut:
++                    return UATIMEUNITSTYLE_FULL
++                case .abbreviated:
++                    return UATIMEUNITSTYLE_ABBREVIATED
++                case .condensedAbbreviated:
++                    return UATIMEUNITSTYLE_SHORTER
++                case .narrow, .positional:
++                    return UATIMEUNITSTYLE_NARROW
++                }
++            }
++        }
++
++        public var style: Style
++        public var fields: Set<Field>?
++        public var calendar: Calendar
++        public var locale: Locale
++
++        var _isPositive: Bool = true
++
++        /// Whether the components are shown as a positive duration; when
++        /// `false`, the first of them has a minus sign.
++        @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
++        public var isPositive: Bool {
++            get { _isPositive }
++            set { _isPositive = newValue }
++        }
++
++        public init(style: Style, locale: Locale = .autoupdatingCurrent, calendar: Calendar = .autoupdatingCurrent, fields: Set<Field>? = nil) {
++            self.style = style
++            self.locale = locale
++            self.calendar = calendar
++            self.fields = fields
++        }
++
++        public func calendar(_ calendar: Calendar) -> Self {
++            var new = self
++            new.calendar = calendar
++            return new
++        }
++
++        public func locale(_ locale: Locale) -> Self {
++            var new = self
++            new.locale = locale
++            return new
++        }
++
++        // MARK: Coding
++
++        private enum CodingKeys : String, CodingKey {
++            case style
++            case fields
++            case calendar
++            case locale
++            case isPositive
++        }
++
++        public init(from decoder: any Decoder) throws {
++            let container = try decoder.container(keyedBy: CodingKeys.self)
++            style = try container.decode(Style.self, forKey: .style)
++            fields = try container.decodeIfPresent(Set<Field>.self, forKey: .fields)
++            calendar = try container.decode(Calendar.self, forKey: .calendar)
++            locale = try container.decode(Locale.self, forKey: .locale)
++            _isPositive = try container.decodeIfPresent(Bool.self, forKey: .isPositive) ?? true
++        }
++
++        public func encode(to encoder: any Encoder) throws {
++            var container = encoder.container(keyedBy: CodingKeys.self)
++            try container.encode(style, forKey: .style)
++            try container.encodeIfPresent(fields, forKey: .fields)
++            try container.encode(calendar, forKey: .calendar)
++            try container.encode(locale, forKey: .locale)
++            try container.encode(_isPositive, forKey: .isPositive)
++        }
++
++        // MARK: Formatting
++
++        /// The fields shown, largest first. Without fields, or with none, a
++        /// positional style shows hours, minutes and seconds, and the others
++        /// every field.
++        var _options: [Field.Option] {
++            if let fields, !fields.isEmpty {
++                return fields.map(\.option).sorted { $0.rawValue < $1.rawValue }
++            }
++            if style.option == .positional {
++                return [.hour, .minute, .second]
++            }
++            return Field.Option.allCases
++        }
++
++        /// Each field's value between the range's bounds, as the calendar
++        /// counts them, the smaller fields taking what the larger leave.
++        func _values(_ range: Range<Date>, options: [Field.Option]) -> [Int] {
++            let components = calendar.dateComponents(Set(options.map(\.component)), from: range.lowerBound, to: range.upperBound)
++            return options.map { abs(components.value(for: $0.component) ?? 0) }
++        }
++
++        public func format(_ v: Range<Date>) -> String {
++            let options = _options
++            let values = _values(v, options: options)
++            if style.option == .positional, let positional = _formatPositionally(options: options, values: values) {
++                return positional
++            }
++
++            // The nonzero fields, or the smallest field at zero.
++            var shown = zip(options, values).filter { $0.1 != 0 }
++            if shown.isEmpty {
++                shown = [(options.last!, 0)]
++            }
++            let unitsStyle = style.option == .positional ? Style.narrow : style
++            let formatter = _TimeUnitFormatter.formatter(locale: locale, style: unitsStyle)
++            let parts = shown.enumerated().map { (index, field) in
++                // Only the first field is signed, and zero never is.
++                let value = (index == 0 && !_isPositive && field.1 != 0) ? -Double(field.1) : Double(field.1)
++                return formatter?.format(value, field: field.0) ?? "\(field.1)"
++            }
++            return _TimeUnitFormatter.list(parts, locale: locale, style: unitsStyle)
++        }
++
++        /// The fields as a time, "1:02:03", after the larger fields in
++        /// narrow units: "1d 1:02". Leading zero fields are dropped. Nil when
++        /// the fields skip one in between, which makes positions ambiguous.
++        func _formatPositionally(options: [Field.Option], values: [Int]) -> String? {
++            for (larger, smaller) in zip(options, options.dropFirst()) where smaller.rawValue != larger.rawValue + 1 {
++                return nil
++            }
++            let first = values.firstIndex { $0 != 0 } ?? (options.count - 1)
++            let shown = Array(zip(options, values))[first...]
++            // Only the first field shown is signed, and zero never is.
++            var signed = !_isPositive && values.contains { $0 != 0 }
++
++            var parts = [String]()
++            let units = _TimeUnitFormatter.formatter(locale: locale, style: .narrow)
++            for (option, value) in shown where !option.isTime {
++                let number = signed ? -Double(value) : Double(value)
++                signed = false
++                parts.append(units?.format(number, field: option) ?? "\(value)")
++            }
++
++            let time = shown.filter { $0.0.isTime }
++            if !time.isEmpty {
++                let number = { (value: Int, digits: Int) -> String in
++                    let numberStyle = IntegerFormatStyle<Int>(locale: locale).grouping(.never).precision(.integerLength(digits...))
++                    let text = numberStyle.format(signed ? -value : value)
++                    signed = false
++                    return text
++                }
++                if time.count == 1 {
++                    parts.append(number(time[0].1, 1))
++                } else {
++                    let kind: UATimeUnitTimePattern
++                    switch (time.first!.0, time.last!.0) {
++                    case (.hour, .minute):
++                        kind = UATIMEUNITTIMEPAT_HM
++                    case (.minute, .second):
++                        kind = UATIMEUNITTIMEPAT_MS
++                    default:
++                        kind = UATIMEUNITTIMEPAT_HMS
++                    }
++                    let pattern = _TimeUnitFormatter.timePattern(kind, locale: locale)
++                    var values = [Character: Int]()
++                    for (option, value) in time {
++                        values[option == .hour ? "h" : option == .minute ? "m" : "s"] = value
++                    }
++                    parts.append(Self._fill(pattern, values: values, number: number))
++                }
++            }
++            return _TimeUnitFormatter.list(parts, locale: locale, style: .narrow)
++        }
++
++        /// A time pattern such as "h:mm:ss" with its fields' values, each
++        /// with at least as many digits as the pattern's letters.
++        static func _fill(_ pattern: String, values: [Character: Int], number: (Int, Int) -> String) -> String {
++            var result = ""
++            var characters = pattern[...]
++            var quoted = false
++            while let character = characters.first {
++                if character == "'" {
++                    characters = characters.dropFirst()
++                    if characters.first == "'" {
++                        result.append("'")
++                        characters = characters.dropFirst()
++                    } else {
++                        quoted.toggle()
++                    }
++                    continue
++                }
++                let letter: Character = character == "H" || character == "k" || character == "K" ? "h" : character
++                if !quoted, let value = values[letter] {
++                    let run = characters.prefix { $0 == character }
++                    result += number(value, run.count)
++                    characters = characters.dropFirst(run.count)
++                } else {
++                    result.append(character)
++                    characters = characters.dropFirst()
++                }
++            }
++            return result
++        }
++    }
++}
++
++@available(macOS 12.0, iOS 15.0, tvOS 15.0, watchOS 8.0, *)
++extension Date.ComponentsFormatStyle : FormatStyle {}
++
++@available(macOS 12.0, iOS 15.0, tvOS 15.0, watchOS 8.0, *)
++extension FormatStyle where Self == Date.ComponentsFormatStyle {
++    public static func components(style: Date.ComponentsFormatStyle.Style, fields: Set<Date.ComponentsFormatStyle.Field>? = nil) -> Self {
++        .init(style: style, fields: fields)
++    }
++
++    /// Hours, minutes and seconds as a time, such as "1:02:03".
++    public static var timeDuration: Date.ComponentsFormatStyle {
++        .init(style: .init(option: .positional))
++    }
++}
++
++// MARK: DiscreteFormatStyle Conformance
++
++@available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
++extension Date.ComponentsFormatStyle : DiscreteFormatStyle {
++    /// The smallest field's unit, and how many of it the range spans.
++    private func _smallest(_ input: Range<Date>) -> (component: Calendar.Component, count: Int) {
++        let component = _options.last!.component
++        let count = calendar.dateComponents([component], from: input.lowerBound, to: input.upperBound).value(for: component) ?? 0
++        return (component, count)
++    }
++
++    public func discreteInput(before input: Range<Date>) -> Range<Date>? {
++        let (component, count) = _smallest(input)
++        guard count > 0, let bound = calendar.date(byAdding: component, value: count, to: input.lowerBound) else {
++            return nil
++        }
++        let upper = Date(udate: bound.udate.nextDown)
++        return upper >= input.lowerBound ? input.lowerBound..<upper : nil
++    }
++
++    public func discreteInput(after input: Range<Date>) -> Range<Date>? {
++        let (component, count) = _smallest(input)
++        guard let bound = calendar.date(byAdding: component, value: count + 1, to: input.lowerBound) else {
++            return nil
++        }
++        return input.lowerBound..<bound
++    }
++
++    private func _inaccuracy(_ input: Range<Date>) -> TimeInterval {
++        let upper = input.upperBound, lower = input.lowerBound
++        let conversionLoss = abs(upper.timeIntervalSince(upper.nextDown)) + abs(upper.timeIntervalSince(Date(udate: upper.udate.nextDown))) +
++            abs(lower.timeIntervalSince(lower.nextDown)) + abs(lower.timeIntervalSince(Date(udate: lower.udate.nextDown)))
++        return 4 * conversionLoss
++    }
++
++    public func input(before input: Range<Date>) -> Range<Date>? {
++        let upper = input.upperBound - _inaccuracy(input)
++        return upper < input.upperBound && upper >= input.lowerBound ? input.lowerBound..<upper : nil
++    }
++
++    public func input(after input: Range<Date>) -> Range<Date>? {
++        let upper = input.upperBound + _inaccuracy(input)
++        return upper > input.upperBound ? input.lowerBound..<upper : nil
++    }
++}
++
++// MARK: ICU
++
++/// ICU's time unit formatter, "1 hour", with its list and time patterns.
++final class _TimeUnitFormatter : @unchecked Sendable {
++    private struct Signature : Hashable {
++        let localeIdentifier: String
++        let style: Date.ComponentsFormatStyle.Style
++    }
++
++    private static let cache = FormatterCache<Signature, _TimeUnitFormatter?>()
++
++    /// `Sendable` notes: `uatmufmt_format` is thread safe after initialization.
++    private let uformatter: OpaquePointer
++
++    private init?(signature: Signature) {
++        var status = U_ZERO_ERROR
++        // Spelled out numbers, "one hour", come of a spell-out number
++        // format, which the time unit formatter takes ownership of.
++        var numberFormat: UnsafeMutablePointer<UNumberFormat?>? = nil
++        if signature.style.option == .spellOut {
++            numberFormat = unum_open(UNUM_SPELLOUT, nil, 0, signature.localeIdentifier, nil, &status)
++            if !status.isSuccess {
++                numberFormat = nil
++                status = U_ZERO_ERROR
++            }
++        }
++        guard let result = uatmufmt_openWithNumberFormat(signature.localeIdentifier, signature.style.timeUnitStyle, numberFormat, &status), status.isSuccess else {
++            return nil
++        }
++        uformatter = result
++    }
++
++    deinit {
++        uatmufmt_close(uformatter)
++    }
++
++    static func formatter(locale: Locale, style: Date.ComponentsFormatStyle.Style) -> _TimeUnitFormatter? {
++        let signature = Signature(localeIdentifier: locale.identifier, style: style)
++        return cache.formatter(for: signature) {
++            _TimeUnitFormatter(signature: signature)
++        }
++    }
++
++    func format(_ value: Double, field: Date.ComponentsFormatStyle.Field.Option) -> String? {
++        _withResizingUCharBuffer { buffer, size, status in
++            uatmufmt_format(uformatter, value, field.timeUnitField, buffer, size, &status)
++        }
++    }
++
++    static func timePattern(_ kind: UATimeUnitTimePattern, locale: Locale) -> String {
++        _withResizingUCharBuffer { buffer, size, status in
++            uatmufmt_getTimePattern(locale.identifier, kind, buffer, size, &status)
++        } ?? (kind == UATIMEUNITTIMEPAT_HM ? "h:mm" : kind == UATIMEUNITTIMEPAT_MS ? "m:ss" : "h:mm:ss")
++    }
++
++    private static func listPattern(_ type: UATimeUnitListPattern, locale: Locale, style: Date.ComponentsFormatStyle.Style) -> String {
++        _withResizingUCharBuffer { buffer, size, status in
++            uatmufmt_getListPattern(locale.identifier, style.timeUnitStyle, type, buffer, size, &status)
++        } ?? "{0}, {1}"
++    }
++
++    /// The parts joined by the locale's list pattern for the style's units,
++    /// "1 hour, 1 minute, 1 second" or "1 jour, 1 heure et 1 minute".
++    static func list(_ parts: [String], locale: Locale, style: Date.ComponentsFormatStyle.Style) -> String {
++        switch parts.count {
++        case 0:
++            return ""
++        case 1:
++            return parts[0]
++        case 2:
++            return fill(listPattern(UATIMEUNITLISTPAT_TWO_ONLY, locale: locale, style: style), parts[0], parts[1])
++        default:
++            // "{0}, {1}" for the start, middle and end pieces: the end joins
++            // the last two parts, and each piece before it a part and the rest.
++            var result = fill(listPattern(UATIMEUNITLISTPAT_END_PIECE, locale: locale, style: style), parts[parts.count - 2], parts[parts.count - 1])
++            let middle = listPattern(UATIMEUNITLISTPAT_MIDDLE_PIECE, locale: locale, style: style)
++            for index in stride(from: parts.count - 3, to: 0, by: -1) {
++                result = fill(middle, parts[index], result)
++            }
++            return fill(listPattern(UATIMEUNITLISTPAT_START_PIECE, locale: locale, style: style), parts[0], result)
++        }
++    }
++
++    /// A pattern's "{0}" and "{1}" replaced in one pass, so the parts' own
++    /// text is never taken for placeholders.
++    private static func fill(_ pattern: String, _ first: String, _ second: String) -> String {
++        var result = ""
++        var rest = pattern[...]
++        while let open = rest.firstIndex(of: "{") {
++            result += rest[..<open]
++            let after = rest[open...].dropFirst()
++            if after.hasPrefix("0}") {
++                result += first
++                rest = after.dropFirst(2)
++            } else if after.hasPrefix("1}") {
++                result += second
++                rest = after.dropFirst(2)
++            } else {
++                result.append("{")
++                rest = after
++            }
++        }
++        result += rest
++        return result
++    }
++}
++
++#endif // !FOUNDATION_FRAMEWORK
+diff --git a/Tests/FoundationInternationalizationTests/Formatting/DateComponentsFormatStyleTests.swift b/Tests/FoundationInternationalizationTests/Formatting/DateComponentsFormatStyleTests.swift
+new file mode 100644
+index 0000000..bc59494
+--- /dev/null
++++ b/Tests/FoundationInternationalizationTests/Formatting/DateComponentsFormatStyleTests.swift
+@@ -0,0 +1,185 @@
++//===----------------------------------------------------------------------===//
++//
++// This source file is part of the Swift.org open source project
++//
++// Copyright (c) 2026 Apple Inc. and the Swift project authors
++// Licensed under Apache License v2.0 with Runtime Library Exception
++//
++// See https://swift.org/LICENSE.txt for license information
++// See https://swift.org/CONTRIBUTORS.txt for the list of Swift project authors
++//
++//===----------------------------------------------------------------------===//
++
++import Testing
++
++#if canImport(FoundationInternationalization)
++@testable import FoundationEssentials
++@testable import FoundationInternationalization
++#elseif FOUNDATION_FRAMEWORK
++@testable import Foundation
++#endif
++
++// The expected strings are what Darwin's Foundation formats.
++@Suite("Date.ComponentsFormatStyle")
++private struct DateComponentsFormatStyleTests {
++
++    let enUS = Locale(identifier: "en_US")
++    let calendar: Calendar
++    let base = Date(timeIntervalSinceReferenceDate: 0)
++
++    init() {
++        var c = Calendar(identifier: .gregorian)
++        c.timeZone = TimeZone(identifier: "UTC")!
++        calendar = c
++    }
++
++    func range(_ seconds: TimeInterval, from start: Date? = nil) -> Range<Date> {
++        let start = start ?? base
++        return start..<start.addingTimeInterval(seconds)
++    }
++
++    func style(_ style: Date.ComponentsFormatStyle.Style, fields: Set<Date.ComponentsFormatStyle.Field>? = nil, locale: Locale? = nil) -> Date.ComponentsFormatStyle {
++        Date.ComponentsFormatStyle(style: style, locale: locale ?? enUS, calendar: calendar, fields: fields)
++    }
++
++    static let spans: [TimeInterval] = [0, 1, 59, 61, 3600, 3661, 86400, 90061, 604805, 3456000, 34563723, 0.4, 1.6]
++
++    @Test func styles() {
++        let expected: [(Date.ComponentsFormatStyle.Style, [String])] = [
++            (.wide, ["0 seconds", "1 second", "59 seconds", "1 minute, 1 second", "1 hour", "1 hour, 1 minute, 1 second", "1 day", "1 day, 1 hour, 1 minute, 1 second", "1 week, 5 seconds", "1 month, 1 week, 2 days", "1 year, 1 month, 4 days, 1 hour, 2 minutes, 3 seconds", "0 seconds", "1 second"]),
++            (.abbreviated, ["0 sec", "1 sec", "59 sec", "1 min, 1 sec", "1 hr", "1 hr, 1 min, 1 sec", "1 day", "1 day, 1 hr, 1 min, 1 sec", "1 wk, 5 sec", "1 mth, 1 wk, 2 days", "1 yr, 1 mth, 4 days, 1 hr, 2 min, 3 sec", "0 sec", "1 sec"]),
++            (.condensedAbbreviated, ["0sec", "1sec", "59sec", "1min 1sec", "1hr", "1hr 1min 1sec", "1day", "1day 1hr 1min 1sec", "1wk 5sec", "1mth 1wk 2days", "1yr 1mth 4days 1hr 2min 3sec", "0sec", "1sec"]),
++            (.narrow, ["0s", "1s", "59s", "1m 1s", "1h", "1h 1m 1s", "1d", "1d 1h 1m 1s", "1w 5s", "1mo 1w 2d", "1y 1mo 4d 1h 2m 3s", "0s", "1s"]),
++            (.spellOut, ["zero seconds", "one second", "fifty-nine seconds", "one minute, one second", "one hour", "one hour, one minute, one second", "one day", "one day, one hour, one minute, one second", "one week, five seconds", "one month, one week, two days", "one year, one month, four days, one hour, two minutes, three seconds", "zero seconds", "one second"]),
++        ]
++        for (s, strings) in expected {
++            #expect(Self.spans.map { style(s).format(range($0)) } == strings)
++        }
++    }
++
++    @Test func fields() {
++        let spans: [TimeInterval] = [0, 59, 3661, 90061, 3456000]
++        let expected: [(Set<Date.ComponentsFormatStyle.Field>, [String])] = [
++            ([.hour], ["0 hours", "0 hours", "1 hour", "25 hours", "960 hours"]),
++            ([.hour, .minute], ["0 minutes", "0 minutes", "1 hour, 1 minute", "25 hours, 1 minute", "960 hours"]),
++            ([.day, .second], ["0 seconds", "59 seconds", "3,661 seconds", "1 day, 3,661 seconds", "40 days"]),
++            ([.week], ["0 weeks", "0 weeks", "0 weeks", "0 weeks", "5 weeks"]),
++            ([.year, .month], ["0 months", "0 months", "0 months", "0 months", "1 month"]),
++            ([.second], ["0 seconds", "59 seconds", "3,661 seconds", "90,061 seconds", "3,456,000 seconds"]),
++        ]
++        for (fields, strings) in expected {
++            #expect(spans.map { style(.wide, fields: fields).format(range($0)) } == strings)
++        }
++        #expect(Date.ComponentsFormatStyle.components(style: .abbreviated, fields: [.minute, .second]).locale(enUS).calendar(calendar).format(range(3661)) == "61 min, 1 sec")
++    }
++
++    @Test func timeDuration() {
++        let spans: [TimeInterval] = [0, 0.6, 5, 59, 60, 65, 600, 3599, 3600, 3605, 36000, 86400, 90061, 3456000]
++        let latin = ["0", "0", "5", "59", "1:00", "1:05", "10:00", "59:59", "1:00:00", "1:00:05", "10:00:00", "24:00:00", "25:01:01", "960:00:00"]
++        for identifier in ["en_US", "fr_FR", "de_DE", "ja_JP"] {
++            let td = Date.ComponentsFormatStyle.timeDuration.locale(Locale(identifier: identifier)).calendar(calendar)
++            #expect(spans.map { td.format(range($0)) } == latin, "\(identifier)")
++        }
++        let arabic = Date.ComponentsFormatStyle.timeDuration.locale(Locale(identifier: "ar_EG")).calendar(calendar)
++        #expect(spans.map { arabic.format(range($0)) } == ["٠", "٠", "٥", "٥٩", "١:٠٠", "١:٠٥", "١٠:٠٠", "٥٩:٥٩", "١:٠٠:٠٠", "١:٠٠:٠٥", "١٠:٠٠:٠٠", "٢٤:٠٠:٠٠", "٢٥:٠١:٠١", "٩٦٠:٠٠:٠٠"])
++
++        var td = Date.ComponentsFormatStyle.timeDuration.locale(enUS).calendar(calendar)
++        #expect(td.fields == nil)
++        td.fields = [.minute, .second]
++        #expect(td.format(range(3661)) == "61:01")
++        #expect(td.format(range(5)) == "5")
++        td.fields = [.hour]
++        #expect(td.format(range(3661)) == "1")
++        #expect(td.format(range(5)) == "0")
++        td.fields = [.day, .hour, .minute]
++        #expect(td.format(range(90061)) == "1d 1:01")
++        #expect(td.format(range(5)) == "0")
++        #expect(td.format(range(86400)) == "1d 0:00")
++        #expect(td.format(range(86460)) == "1d 0:01")
++        td.fields = nil
++        td.isPositive = false
++        #expect(td.format(range(3661)) == "-1:01:01")
++        #expect(td.format(range(5)) == "-5")
++        #expect(td.format(range(0)) == "0")
++    }
++
++    @Test func negative() {
++        var wide = style(.wide)
++        #expect(wide.isPositive)
++        wide.isPositive = false
++        #expect(wide.format(range(3661)) == "-1 hour, 1 minute, 1 second")
++        #expect(wide.format(range(0)) == "0 seconds")
++        var narrow = style(.narrow)
++        narrow.isPositive = false
++        #expect(narrow.format(range(61)) == "-1m 1s")
++        #expect(narrow.format(range(0.5)) == "0s")
++    }
++
++    @Test func locales() {
++        #expect(style(.wide, locale: Locale(identifier: "fr_FR")).format(range(90061)) == "1\u{00A0}jour, 1\u{00A0}heure, 1 minute et 1\u{00A0}seconde")
++        #expect(style(.narrow, locale: Locale(identifier: "fr_FR")).format(range(3661)) == "1h 1min 1s")
++        #expect(style(.spellOut, locale: Locale(identifier: "de_DE")).format(range(3661)) == "eins Stunde, eins Minute und eins Sekunde")
++    }
++
++    @Test func coding() throws {
++        let encoder = JSONEncoder()
++        encoder.outputFormatting = .sortedKeys
++        let styles: [Date.ComponentsFormatStyle.Style] = [.wide, .abbreviated, .condensedAbbreviated, .narrow, .spellOut, Date.ComponentsFormatStyle.timeDuration.style]
++        #expect(try styles.map { String(decoding: try encoder.encode($0), as: UTF8.self) } == ["{\"option\":0}", "{\"option\":2}", "{\"option\":3}", "{\"option\":1}", "{\"option\":4}", "{\"option\":5}"])
++        let fields: [Date.ComponentsFormatStyle.Field] = [.year, .month, .week, .day, .hour, .minute, .second]
++        #expect(try fields.map { String(decoding: try encoder.encode($0), as: UTF8.self) } == (0...6).map { "{\"option\":\($0)}" })
++
++        var original = style(.narrow, fields: [.hour])
++        original.isPositive = false
++        let decoded = try JSONDecoder().decode(Date.ComponentsFormatStyle.self, from: try encoder.encode(original))
++        #expect(decoded == original)
++        #expect(!decoded.isPositive)
++        #expect(throws: (any Error).self) {
++            try JSONDecoder().decode(Date.ComponentsFormatStyle.Style.self, from: Data("{\"option\":9}".utf8))
++        }
++    }
++
++    func bounds(_ r: Range<Date>?) -> [TimeInterval]? {
++        r.map { [$0.lowerBound.timeIntervalSinceReferenceDate, $0.upperBound.timeIntervalSinceReferenceDate] }
++    }
++
++    @Test func discreteInputs() {
++        let wide = style(.wide)
++        #expect(bounds(wide.discreteInput(before: range(0))) == nil)
++        #expect(bounds(wide.discreteInput(after: range(0))) == [0, 1])
++        #expect(bounds(wide.discreteInput(before: range(0.5))) == nil)
++        #expect(bounds(wide.discreteInput(after: range(0.5))) == [0, 1])
++        #expect(bounds(wide.discreteInput(before: range(59.5))) == [0, 58.99999988079071])
++        #expect(bounds(wide.discreteInput(after: range(59.5))) == [0, 60])
++        #expect(bounds(wide.discreteInput(before: range(61))) == [0, 60.99999988079071])
++        #expect(bounds(wide.discreteInput(after: range(61))) == [0, 62])
++        #expect(bounds(wide.discreteInput(before: range(90061))) == [0, 90060.99999988079])
++        #expect(bounds(wide.discreteInput(after: range(90061))) == [0, 90062])
++
++        #expect(bounds(wide.input(before: range(0))) == nil)
++        #expect(bounds(wide.input(after: range(0))) == [0, 9.5367431640625e-07])
++        #expect(bounds(wide.input(before: range(0.5))) == [0, 0.49999904632568337])
++        #expect(bounds(wide.input(after: range(0.5))) == [0, 0.5000009536743166])
++        #expect(bounds(wide.input(before: range(61))) == [0, 60.999999046325655])
++        #expect(bounds(wide.input(after: range(61))) == [0, 61.000000953674345])
++
++        let hours = style(.wide, fields: [.hour])
++        #expect(bounds(hours.discreteInput(before: range(0))) == nil)
++        #expect(bounds(hours.discreteInput(after: range(0))) == [0, 3600])
++        #expect(bounds(hours.discreteInput(before: range(3661))) == [0, 3599.9999998807907])
++        #expect(bounds(hours.discreteInput(after: range(3661))) == [0, 7200])
++
++        let months = style(.wide, fields: [.year, .month])
++        #expect(bounds(months.discreteInput(before: range(3456000))) == [0, 2678399.999999881])
++        #expect(bounds(months.discreteInput(after: range(3456000))) == [0, 5097600])
++        #expect(bounds(style(.wide, fields: [.week]).discreteInput(after: range(864000))) == [0, 1209600])
++        #expect(bounds(Date.ComponentsFormatStyle.timeDuration.calendar(calendar).discreteInput(after: range(65)))?.last == 66)
++
++        let late = Date(timeIntervalSinceReferenceDate: 7.8e8)
++        #expect(bounds(wide.discreteInput(before: range(61, from: late))) == [7.8e8, 780000060.9999998])
++        #expect(bounds(wide.input(before: range(61, from: late))) == [7.8e8, 780000060.9999971])
++        #expect(bounds(wide.input(after: range(61, from: late))) == [7.8e8, 780000061.0000029])
++        #expect(bounds(wide.discreteInput(before: range(0, from: late))) == nil)
++        #expect(bounds(wide.input(before: range(0, from: late))) == nil)
++    }
++}

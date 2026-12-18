@@ -248,33 +248,6 @@ extension StringProtocol {
     }
 }
 
-// MARK: - Data
-
-extension Data {
-    /// Where the bytes given first occur (last, searching backwards) in
-    /// the range, or in all of the data; nil when they do not. Anchored,
-    /// they must be at the search's start.
-    public func range(of dataToFind: Data, options: NSData.SearchOptions = [], in range: Range<Index>? = nil) -> Range<Index>? {
-        let bounds = range ?? startIndex..<endIndex
-        let count = dataToFind.count
-        guard count > 0, bounds.count >= count else { return nil }
-        let first = bounds.lowerBound, last = bounds.upperBound - count
-        func matches(at start: Index) -> Bool {
-            self[start..<start + count].elementsEqual(dataToFind)
-        }
-        let backwards = options.contains(.backwards)
-        if options.contains(.anchored) {
-            let start = backwards ? last : first
-            return matches(at: start) ? start..<start + count : nil
-        }
-        let starts = backwards ? AnySequence(stride(from: last, through: first, by: -1)) : AnySequence(first...last)
-        for start in starts where matches(at: start) {
-            return start..<start + count
-        }
-        return nil
-    }
-}
-
 // MARK: - URL cache
 
 extension URLCache {
