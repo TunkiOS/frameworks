@@ -13,6 +13,8 @@ extension NSEvent {
     @objc var timestamp: TimeInterval { 0 }
     /// The window the event is for, by number; zero means none.
     @objc var windowNumber: Int { 0 }
+    /// The window with the event's number, or nil if there is none.
+    @objc var window: NSWindow? { windowNumber > 0 ? NSWindow._compatWindow(withNumber: windowNumber) : nil }
 
     /// The clicks in a mouse sequence.
     @objc var clickCount: Int { 0 }
@@ -26,17 +28,17 @@ extension NSEvent {
     @objc var locationInWindow: NSPoint { NSPoint() }
 
     /// The movement along the first axis.
-    @objc var deltaX: Double { 0 }
+    @objc var deltaX: CGFloat { 0 }
     /// The movement along the second axis.
-    @objc var deltaY: Double { 0 }
+    @objc var deltaY: CGFloat { 0 }
     /// The movement along the third axis.
-    @objc var deltaZ: Double { 0 }
+    @objc var deltaZ: CGFloat { 0 }
     /// Whether the scrolling deltas are in pixels.
     @objc var hasPreciseScrollingDeltas: Bool { false }
     /// The scroll distance along the first axis.
-    @objc var scrollingDeltaX: Double { 0 }
+    @objc var scrollingDeltaX: CGFloat { 0 }
     /// The scroll distance along the second axis.
-    @objc var scrollingDeltaY: Double { 0 }
+    @objc var scrollingDeltaY: CGFloat { 0 }
     /// The phase of the momentum after a scroll.
     @objc var momentumPhase: NSEvent.Phase { [] }
     /// Whether the user reversed the scroll direction in the settings.
@@ -58,8 +60,11 @@ extension NSEvent {
     /// The second word of data of an application or system event.
     @objc var data2: Int { 0 }
 
+    /// For enter and exit events, the tracking area that reported it; none here.
+    @objc var trackingArea: NSTrackingArea? { nil }
+
     /// The change in scale of a magnify gesture.
-    @objc var magnification: Double { 0 }
+    @objc var magnification: CGFloat { 0 }
     /// The change in angle of a rotate gesture, in degrees.
     @objc var rotation: Float { 0 }
 }
