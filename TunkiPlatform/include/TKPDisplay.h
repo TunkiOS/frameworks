@@ -1,7 +1,7 @@
 /*
  * Frame timing and presentation for a platform: what a compositor needs to
  * draw in step with a display and put a finished frame on a window. An
- * optional extension of the platform layer, named "display".
+ * optional extension of the platform layer, named "org.tunki.display".
  *
  * A display link calls back once per frame of its display, inside
  * `pumpEvents`. A frame is shown either as pixels the caller drew (`present`)
@@ -17,7 +17,7 @@
 extern "C" {
 #endif
 
-#define kTKPDisplayExtension "display"
+#define kTKPDisplayExtension "org.tunki.display"
 #define kTKPDisplayVersion 1
 
 /** A display link a platform is running. */
