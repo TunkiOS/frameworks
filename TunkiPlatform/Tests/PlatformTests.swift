@@ -150,6 +150,125 @@ do {
     check(false, "input and permissions work: \(error)")
 }
 
+// Bluetooth objects over a table that has a radio: a platform whose extension lookup adds a scripted one.
+final class RadioWatcher: BluetoothCentralDelegate, BluetoothPeripheralDelegate {
+    var log: [String] = []
+    var found: BluetoothPeripheral?
+    func centralDidUpdateState(_ central: BluetoothCentral) { log.append("state \(central.state)") }
+    func central(_ central: BluetoothCentral, didDiscover peripheral: BluetoothPeripheral, advertisement: BluetoothAdvertisement, rssi: Int) {
+        found = peripheral
+        log.append("found \(advertisement.localName ?? "-") \(advertisement.serviceUUIDs) \(rssi) tx \(advertisement.txPowerLevel ?? 0)")
+    }
+    func central(_ central: BluetoothCentral, didConnect peripheral: BluetoothPeripheral) { log.append("connected") }
+    func central(_ central: BluetoothCentral, didFailToConnect peripheral: BluetoothPeripheral, error: PlatformError) { log.append("failed \(error.status.rawValue)") }
+    func central(_ central: BluetoothCentral, didDisconnect peripheral: BluetoothPeripheral, error: PlatformError?) { log.append("disconnected \(error == nil)") }
+    func peripheral(_ peripheral: BluetoothPeripheral, didDiscoverServices error: PlatformError?) { log.append("services \(peripheral.services.map(\.uuid))") }
+    func peripheral(_ peripheral: BluetoothPeripheral, didDiscoverCharacteristicsFor service: BluetoothService, error: PlatformError?) {
+        log.append("characteristics \(service.characteristics.map { "\($0.uuid):\($0.properties.contains(.notify))" })")
+    }
+    func peripheral(_ peripheral: BluetoothPeripheral, didUpdateValueFor characteristic: BluetoothCharacteristic, error: PlatformError?) { log.append("value \(characteristic.value ?? [])") }
+    func peripheral(_ peripheral: BluetoothPeripheral, didWriteValueFor characteristic: BluetoothCharacteristic, error: PlatformError?) { log.append("wrote") }
+}
+
+nonisolated(unsafe) var radioHandler = TKPBluetoothHandler()
+nonisolated(unsafe) var radioFailConnect = false
+nonisolated(unsafe) var radioInterface = TKPBluetoothInterface()
+nonisolated(unsafe) var baseLookup: (@convention(c) (UnsafePointer<CChar>?, UInt32) -> UnsafeRawPointer?)?
+
+func makeRadio() -> TKPBluetoothInterface {
+    var radio = TKPBluetoothInterface()
+    radio.size = UInt32(MemoryLayout<TKPBluetoothInterface>.size)
+    radio.version = 1
+    radio.setHandler = { handler in radioHandler = handler?.pointee ?? TKPBluetoothHandler() }
+    radio.state = { .poweredOn }
+    radio.startScan = { _, _, _ in
+        // Name "Dev", services 180D, tx power -4, from a device at -60 dBm.
+        let advertisement: [UInt8] = [4, 0x09, 0x44, 0x65, 0x76, 3, 0x03, 0x0D, 0x18, 2, 0x0A, 0xFC]
+        radioHandler.deviceDiscovered?(radioHandler.context, "AA:BB", "Dev", -60, advertisement, advertisement.count)
+        return .success
+    }
+    radio.connect = { request, device in
+        radioHandler.connected?(radioHandler.context, request, device, radioFailConnect ? .unavailable : .success)
+        return .success
+    }
+    radio.discoverServices = { request, device in
+        var service: UnsafePointer<CChar>? = UnsafePointer(strdup("180D"))
+        radioHandler.servicesDiscovered?(radioHandler.context, request, device, &service, 1, .success)
+        free(UnsafeMutablePointer(mutating: service))
+        return .success
+    }
+    radio.discoverCharacteristics = { request, device, service in
+        var uuid: UnsafePointer<CChar>? = UnsafePointer(strdup("2A37"))
+        var properties: UInt8 = TKPGATTProperties([.read, .notify]).rawValue
+        radioHandler.characteristicsDiscovered?(radioHandler.context, request, device, service, &uuid, &properties, 1, .success)
+        free(UnsafeMutablePointer(mutating: uuid))
+        return .success
+    }
+    radio.read = { request, device, characteristic in
+        let value: [UInt8] = [1, 2, 3]
+        radioHandler.valueUpdated?(radioHandler.context, request, device, characteristic, value, value.count, .success)
+        return .success
+    }
+    radio.write = { request, device, characteristic, _, _, withResponse in
+        if withResponse { radioHandler.writeFinished?(radioHandler.context, request, device, characteristic, .success) }
+        return .success
+    }
+    radio.setNotifications = { device, characteristic, enabled in
+        if enabled {
+            let value: [UInt8] = [9]
+            radioHandler.valueUpdated?(radioHandler.context, 0, device, characteristic, value, value.count, .success)
+        }
+        return .success
+    }
+    radio.disconnect = { device in radioHandler.disconnected?(radioHandler.context, device, .success) }
+    radio.maximumWriteLength = { _ in 20 }
+    radio.stopScan = {}
+    return radio
+}
+
+do {
+    guard let library = dlopen(path, RTLD_NOW | RTLD_LOCAL), let symbol = dlsym(library, "TKPGetInterface") else { fatalError("no library") }
+    let base = unsafeBitCast(symbol, to: TKPGetInterfaceFunction.self)(UInt32(kTKPVersion))!
+    baseLookup = base.pointee.extension
+    radioInterface = makeRadio()
+    let table = UnsafeMutablePointer<TKPInterface>.allocate(capacity: 1)
+    table.initialize(to: base.pointee)
+    table.pointee.extension = { name, version in
+        if let name, String(cString: name) == kTKPBluetoothExtension { return withUnsafePointer(to: &radioInterface) { UnsafeRawPointer($0) } }
+        return baseLookup?(name, version)
+    }
+    let withRadio = try CPlatform(table: table, handler: { _ in })
+    check(withRadio.supports(.bluetooth), "the scripted radio is found")
+    let watcher = RadioWatcher()
+    let central = try BluetoothCentral(platform: withRadio, delegate: watcher)
+    check(central.state == .poweredOn, "the radio is on")
+    try central.scan(services: ["180D"])
+    guard let device = watcher.found else { fatalError("no device") }
+    check(watcher.log == ["found Dev [\"180D\"] -60 tx -4"], "an advertisement is read into its parts: \(watcher.log)")
+    device.delegate = watcher
+    watcher.log.removeAll()
+    try central.connect(device)
+    try device.discoverServices()
+    try device.discoverCharacteristics(for: device.services[0])
+    let characteristic = device.services[0].characteristics[0]
+    try device.readValue(for: characteristic)
+    try device.writeValue([5], for: characteristic, withResponse: true)
+    try device.writeValue([5], for: characteristic, withResponse: false)
+    try device.setNotifyValue(true, for: characteristic)
+    check(watcher.log == ["connected", "services [\"180D\"]", "characteristics [\"2A37:true\"]", "value [1, 2, 3]", "wrote", "value [9]"], "a session runs through the delegates: \(watcher.log)")
+    check(device.isConnected && characteristic.isNotifying && device.maximumWriteLength == 20 && characteristic.properties == [.read, .notify], "peripheral state is kept")
+    central.cancelConnection(device)
+    check(!device.isConnected && watcher.log.last == "disconnected true", "a disconnect is reported")
+    radioFailConnect = true
+    watcher.log.removeAll()
+    try central.connect(device)
+    check(watcher.log == ["failed 4"], "a failed connect reaches the delegate")
+    check(BluetoothAdvertisement(rawData: [9, 0x09, 0x41]).localName == nil, "a truncated advertisement record is ignored")
+    check((try? BluetoothCentral(platform: platform)) == nil, "no radio throws")
+} catch {
+    check(false, "bluetooth objects work: \(error)")
+}
+
 // The overlay on the C types.
 let rect = CGRect(x: 1.5, y: 2.5, width: 30, height: 40)
 check(TKPRect(rect).cgRect == rect, "rectangles round-trip")
