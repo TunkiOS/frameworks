@@ -8,6 +8,13 @@ public enum PlatformCapability: String {
     case display
     case storage
     case network
+    case windowing
+    case desktop
+    case secrets
+    case location
+    case accessibility
+    case input
+    case audio
 }
 
 /// Frame timing for a display, in step with its refresh.
@@ -49,6 +56,13 @@ extension CPlatform {
         case .display: (name, version) = (kTKPDisplayExtension, UInt32(kTKPDisplayVersion))
         case .storage: (name, version) = (kTKPStorageExtension, UInt32(kTKPStorageVersion))
         case .network: (name, version) = (kTKPNetworkExtension, UInt32(kTKPNetworkVersion))
+        case .windowing: (name, version) = (kTKPWindowingExtension, UInt32(kTKPWindowingVersion))
+        case .desktop: (name, version) = (kTKPDesktopExtension, UInt32(kTKPDesktopVersion))
+        case .secrets: (name, version) = (kTKPSecretsExtension, UInt32(kTKPSecretsVersion))
+        case .location: (name, version) = (kTKPLocationExtension, UInt32(kTKPLocationVersion))
+        case .accessibility: (name, version) = (kTKPAccessibilityExtension, UInt32(kTKPAccessibilityVersion))
+        case .input: (name, version) = (kTKPInputExtension, UInt32(kTKPInputVersion))
+        case .audio: (name, version) = (kTKPAudioExtension, UInt32(kTKPAudioVersion))
         }
         return extensionTable(name, version) != nil
     }
