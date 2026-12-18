@@ -1,6 +1,7 @@
 name: Build
 
-# Builds the Swift overlays in this repository for Darwin on GitHub's
+# Builds the frameworks in this repository (the Swift overlays, System and
+# Foundation) for Darwin on GitHub's
 # Xcode 27 Macs (the xcode-27 label, arm64), for macOS and iOS on x86_64 and
 # arm64, and uploads each target's libraries. armv7 iOS is not built: Xcode
 # 27's SDK has no armv7 Swift standard library or libraries to link with.
@@ -26,8 +27,8 @@ env:
   DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
 
 jobs:
-  overlays:
-    name: Swift overlays ${{ matrix.name }}
+  frameworks:
+    name: Frameworks ${{ matrix.name }}
     runs-on: xcode-27
     timeout-minutes: 120
     strategy:
