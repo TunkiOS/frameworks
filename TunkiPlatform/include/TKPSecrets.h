@@ -1,7 +1,7 @@
 /*
  * Secrets for a platform: small values the system keeps encrypted and
  * releases only to the application that stored them, such as a token or a
- * password. An optional extension named "secrets"; the system's own store
+ * password. An optional extension named "org.tunki.secrets"; the system's own store
  * (a keychain, a secret service, a keystore) is behind it.
  */
 #ifndef TKP_SECRETS_H
@@ -13,7 +13,7 @@
 extern "C" {
 #endif
 
-#define kTKPSecretsExtension "secrets"
+#define kTKPSecretsExtension "org.tunki.secrets"
 #define kTKPSecretsVersion 1
 
 typedef struct TKPSecretsInterface {
