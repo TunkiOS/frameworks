@@ -36,7 +36,7 @@ typedef struct TKPBluetoothHandler {
     void *context;
     void (*stateChanged)(void *context, TKPBluetoothState state);
     /** A device was seen while scanning; `advertisement` is its raw advertising data. */
-    void (*deviceDiscovered)(void *context, const char *device, const char *name, int rssi, const uint8_t *advertisement, size_t length);
+    void (*deviceDiscovered)(void *context, const char *device, const char *name, int32_t rssi, const uint8_t *advertisement, size_t length);
     /** A connect request finished; the status says how. A lost connection comes as a disconnect. */
     void (*connected)(void *context, uint64_t request, const char *device, TKPStatus status);
     void (*disconnected)(void *context, const char *device, TKPStatus reason);
@@ -80,7 +80,7 @@ typedef struct TKPGATTService {
 typedef struct TKPBluetoothServerHandler {
     uint32_t size;
     void *context;
-    long (*read)(void *context, const char *central, const char *characteristic, uint8_t *value, size_t capacity);
+    int32_t (*read)(void *context, const char *central, const char *characteristic, uint8_t *value, size_t capacity);
     bool (*write)(void *context, const char *central, const char *characteristic, const uint8_t *value, size_t length);
     void (*subscriptionChanged)(void *context, const char *central, const char *characteristic, bool subscribed);
     void (*centralDisconnected)(void *context, const char *central);
