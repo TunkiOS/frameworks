@@ -2,7 +2,7 @@
  * What a desktop environment offers an application beyond its windows:
  * notifications, the system's appearance, power and idle control, file and
  * link dialogs, application menus and status items, and media keys. An
- * optional extension named "desktop"; on Linux these are services reached
+ * optional extension named "org.tunki.desktop"; on Linux these are services reached
  * through the session bus and the desktop portals, on Android and Apple
  * systems they are the platform's own, and the caller sees none of that.
  * Handler callbacks run inside `pumpEvents`. A platform may leave a member
@@ -17,7 +17,7 @@
 extern "C" {
 #endif
 
-#define kTKPDesktopExtension "desktop"
+#define kTKPDesktopExtension "org.tunki.desktop"
 #define kTKPDesktopVersion 1
 
 /** The colour scheme the person prefers. */
