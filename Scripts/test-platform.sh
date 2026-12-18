@@ -17,6 +17,6 @@ mkdir -p "$out/modules"
 swiftc -parse-as-library -module-name TunkiPlatform -emit-module -emit-module-path "$out/modules/TunkiPlatform.swiftmodule" \
     -emit-library -o "$out/libTKPSwift.dylib" -Xcc -fmodule-map-file=TunkiPlatform/include/module.modulemap -I TunkiPlatform/include TunkiPlatform/Swift/*.swift
 swiftc -I "$out/modules" -I TunkiPlatform/include -Xcc -fmodule-map-file=TunkiPlatform/include/module.modulemap \
-    TunkiPlatform/Tests/PlatformTests.swift -L "$out" -lTKPSwift -Xlinker -rpath -Xlinker "$PWD/$out" -o "$out/platform_tests"
+    TunkiPlatform/Tests/SwiftRunner/main.swift -L "$out" -lTKPSwift -Xlinker -rpath -Xlinker "$PWD/$out" -o "$out/platform_tests"
 "$out/platform_tests" "$lib"
 Scripts/check-abi.sh
