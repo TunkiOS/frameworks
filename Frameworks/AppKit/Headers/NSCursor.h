@@ -1,0 +1,81 @@
+#import <Foundation/Foundation.h>
+#import <AppKit/NSEvent.h>
+
+NS_ASSUME_NONNULL_BEGIN
+
+/// The shape of the mouse pointer. The standard shapes are shared objects;
+/// setting one makes it current, and pushing and popping keep a stack so a
+/// temporary shape can be undone. Hiding is counted: each hide needs its own unhide.
+NS_SWIFT_UI_ACTOR
+@interface NSCursor : NSObject
+
+- (instancetype)init NS_DESIGNATED_INITIALIZER;
+
+/// The standard arrowCursor shape.
+@property (class, readonly, strong) NSCursor *arrowCursor NS_SWIFT_NAME(arrow);
+/// The standard iBeamCursor shape.
+@property (class, readonly, strong) NSCursor *IBeamCursor NS_SWIFT_NAME(iBeam);
+/// The standard pointingHandCursor shape.
+@property (class, readonly, strong) NSCursor *pointingHandCursor NS_SWIFT_NAME(pointingHand);
+/// The standard crosshairCursor shape.
+@property (class, readonly, strong) NSCursor *crosshairCursor NS_SWIFT_NAME(crosshair);
+/// The standard closedHandCursor shape.
+@property (class, readonly, strong) NSCursor *closedHandCursor NS_SWIFT_NAME(closedHand);
+/// The standard openHandCursor shape.
+@property (class, readonly, strong) NSCursor *openHandCursor NS_SWIFT_NAME(openHand);
+/// The standard operationNotAllowedCursor shape.
+@property (class, readonly, strong) NSCursor *operationNotAllowedCursor NS_SWIFT_NAME(operationNotAllowed);
+/// The standard resizeUpCursor shape.
+@property (class, readonly, strong) NSCursor *resizeUpCursor NS_SWIFT_NAME(resizeUp);
+/// The standard resizeDownCursor shape.
+@property (class, readonly, strong) NSCursor *resizeDownCursor NS_SWIFT_NAME(resizeDown);
+/// The standard resizeUpDownCursor shape.
+@property (class, readonly, strong) NSCursor *resizeUpDownCursor NS_SWIFT_NAME(resizeUpDown);
+/// The standard resizeLeftCursor shape.
+@property (class, readonly, strong) NSCursor *resizeLeftCursor NS_SWIFT_NAME(resizeLeft);
+/// The standard resizeRightCursor shape.
+@property (class, readonly, strong) NSCursor *resizeRightCursor NS_SWIFT_NAME(resizeRight);
+/// The standard resizeLeftRightCursor shape.
+@property (class, readonly, strong) NSCursor *resizeLeftRightCursor NS_SWIFT_NAME(resizeLeftRight);
+/// The standard disappearingItemCursor shape.
+@property (class, readonly, strong) NSCursor *disappearingItemCursor NS_SWIFT_NAME(disappearingItem);
+/// The standard dragCopyCursor shape.
+@property (class, readonly, strong) NSCursor *dragCopyCursor NS_SWIFT_NAME(dragCopy);
+/// The standard dragLinkCursor shape.
+@property (class, readonly, strong) NSCursor *dragLinkCursor NS_SWIFT_NAME(dragLink);
+/// The standard contextualMenuCursor shape.
+@property (class, readonly, strong) NSCursor *contextualMenuCursor NS_SWIFT_NAME(contextualMenu);
+/// The standard iBeamCursorForVerticalLayout shape.
+@property (class, readonly, strong) NSCursor *IBeamCursorForVerticalLayout NS_SWIFT_NAME(iBeamCursorForVerticalLayout);
+
+/// The cursor that is in effect.
+@property (class, readonly, strong) NSCursor *currentCursor NS_SWIFT_NAME(current);
+/// The cursor the system is showing, which may differ while the pointer is out of the application.
+@property (class, readonly, nullable, strong) NSCursor *currentSystemCursor NS_SWIFT_NAME(currentSystem);
+
+/// Hides the pointer; calls to this nest.
++ (void)hide;
+/// Undoes one hide; the pointer shows again when every hide is undone.
++ (void)unhide;
+/// Hides the pointer until the mouse next moves; nothing is tracked here yet.
++ (void)setHiddenUntilMouseMoves:(BOOL)flag;
+/// Pops the top of the cursor stack and makes it current.
++ (void)pop;
+
+/// Makes this the current cursor.
+- (void)set;
+/// Pushes the current cursor on the stack and makes this current.
+- (void)push;
+/// Pops the top of the cursor stack and makes it current.
+- (void)pop;
+/// Whether the cursor is set when the mouse enters or leaves its tracking area.
+@property (nonatomic) BOOL setOnMouseEntered;
+@property (nonatomic) BOOL setOnMouseExited;
+/// Sets this cursor when the mouse enters.
+- (void)mouseEntered:(NSEvent *)event NS_SWIFT_NAME(mouseEntered(_:));
+/// Does nothing; a cursor does not restore the previous one on exit.
+- (void)mouseExited:(NSEvent *)event NS_SWIFT_NAME(mouseExited(_:));
+
+@end
+
+NS_ASSUME_NONNULL_END
