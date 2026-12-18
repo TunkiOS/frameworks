@@ -24,7 +24,10 @@ name=$1
 src=Frameworks/$name
 [ -d "$src/Sources" ] || { echo "$src/Sources: no such framework" >&2; exit 1; }
 out=${2:-.build/frameworks}
-target=${FRAMEWORK_TARGET:-arm64-apple-ios18.0-macabi}
+default_target=arm64-apple-ios18.0-macabi
+# AppKit exists on macOS only.
+[ "$name" != AppKit ] || default_target=arm64-apple-macos15.0
+target=${FRAMEWORK_TARGET:-$default_target}
 platform=macosx
 case $target in
 *-simulator) platform=iphonesimulator ;;
