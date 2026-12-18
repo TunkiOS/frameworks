@@ -24,4 +24,4 @@ The Objective-C getters these properties shadow are reached through
 cannot name them past its own declarations.
 
 `Scripts/check-overlay.sh` compares its symbols with the SDK's
-`libswiftVision.tbd`: see the result below.
+`libswiftVision.tbd`: nothing is missing.
