@@ -1,10 +1,22 @@
 import Foundation
 
-// The first responder is tracked per process until windows exist to hold it.
-// The object is not retained: a responder that deallocates while first
-// responder simply stops being it.
+// A view's first responder is held by its window, one for each window; any
+// other responder's is held by the process. The object is not retained: a
+// responder that deallocates while first responder simply stops being it.
+@MainActor
 private enum FirstResponder {
-    nonisolated(unsafe) static weak var current: UIResponder?
+    static weak var global: UIResponder?
+
+    /// The window a responder is held in: the one a view is in.
+    static func scope(of responder: UIResponder) -> UIWindow? { (responder as? UIView)?.window }
+
+    static func current(in window: UIWindow?) -> UIResponder? {
+        window.map { $0.windowRecord.firstResponder } ?? global
+    }
+
+    static func set(_ responder: UIResponder?, in window: UIWindow?) {
+        if let window { window.windowRecord.firstResponder = responder } else { global = responder }
+    }
 }
 
 @objc @implementation
@@ -24,10 +36,11 @@ extension UIResponder {
     @objc func becomeFirstResponder() -> Bool {
         if isFirstResponder { return true }
         guard canBecomeFirstResponder else { return false }
-        if let previous = FirstResponder.current {
+        let scope = FirstResponder.scope(of: self)
+        if let previous = FirstResponder.current(in: scope) {
             guard previous.canResignFirstResponder, previous.resignFirstResponder() else { return false }
         }
-        FirstResponder.current = self
+        FirstResponder.set(self, in: scope)
         return true
     }
 
@@ -36,12 +49,13 @@ extension UIResponder {
 
     /// Gives up being first responder, if it is, and reports success.
     @objc func resignFirstResponder() -> Bool {
-        if FirstResponder.current === self { FirstResponder.current = nil }
+        let scope = FirstResponder.scope(of: self)
+        if FirstResponder.current(in: scope) === self { FirstResponder.set(nil, in: scope) }
         return true
     }
 
     /// Whether this is the first responder.
-    @objc var isFirstResponder: Bool { FirstResponder.current === self }
+    @objc var isFirstResponder: Bool { FirstResponder.current(in: FirstResponder.scope(of: self)) === self }
 
     /// Whether the responder implements the action.
     @objc(canPerformAction:withSender:) func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {

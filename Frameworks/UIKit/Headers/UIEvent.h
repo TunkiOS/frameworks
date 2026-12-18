@@ -1,6 +1,8 @@
 #import <Foundation/Foundation.h>
 #import <UIKit/UITouch.h>
 
+@class UIView, UIWindow;
+
 NS_ASSUME_NONNULL_BEGIN
 
 typedef NS_ENUM(NSInteger, UIEventType) {
@@ -41,6 +43,9 @@ NS_SWIFT_UI_ACTOR
 
 /// Every touch that takes part in the event; nil for events that carry none.
 @property (nonatomic, readonly, nullable) NSSet<UITouch *> *allTouches;
+/// The touches that began in a window, or in a view.
+- (nullable NSSet<UITouch *> *)touchesForWindow:(UIWindow *)window;
+- (nullable NSSet<UITouch *> *)touchesForView:(UIView *)view;
 /// The finer-grained samples between two reports of a touch; the touch alone.
 - (nullable NSArray<UITouch *> *)coalescedTouchesForTouch:(UITouch *)touch;
 /// The touches expected to follow a touch; none are predicted.

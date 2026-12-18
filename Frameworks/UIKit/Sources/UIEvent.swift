@@ -27,6 +27,16 @@ extension UIEvent {
     /// The touches of a touch event; other kinds carry none.
     @objc var allTouches: Set<UITouch>? { type == .touches ? touches.all : nil }
 
+    /// The touches that began in the window.
+    @objc(touchesForWindow:) func touches(for window: UIWindow) -> Set<UITouch>? {
+        allTouches.map { $0.filter { $0.window === window } }
+    }
+
+    /// The touches that began in the view.
+    @objc(touchesForView:) func touches(for view: UIView) -> Set<UITouch>? {
+        allTouches.map { $0.filter { $0.view === view } }
+    }
+
     /// Only the touch itself: no finer samples are kept.
     @objc(coalescedTouchesForTouch:) func coalescedTouches(for touch: UITouch) -> [UITouch]? { [touch] }
 
