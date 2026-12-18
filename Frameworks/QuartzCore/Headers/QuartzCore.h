@@ -2,3 +2,12 @@
 #import <QuartzCore/CATransaction.h>
 #import <QuartzCore/CATransform3D.h>
 #import <QuartzCore/CALayer.h>
+#import <QuartzCore/CAShapeLayer.h>
+#import <QuartzCore/CATextLayer.h>
+#import <QuartzCore/CAGradientLayer.h>
+#import <QuartzCore/CAScrollLayer.h>
+#import <QuartzCore/CATiledLayer.h>
+#import <QuartzCore/CAReplicatorLayer.h>
+#import <QuartzCore/CATransformLayer.h>
+#import <QuartzCore/CAEmitterCell.h>
+#import <QuartzCore/CAEmitterLayer.h>
