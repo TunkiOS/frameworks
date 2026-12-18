@@ -1,5 +1,7 @@
 #import <Foundation/Foundation.h>
 #import <CoreGraphics/CoreGraphics.h>
+#import <UIKit/UIEvent.h>
+#import <UIKit/UITouch.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -35,6 +37,20 @@ NS_SWIFT_UI_ACTOR
 - (void)delete:(nullable id)sender;
 - (void)select:(nullable id)sender;
 - (void)selectAll:(nullable id)sender;
+
+/// Touch delivery. Each message goes on to the next responder unless the
+/// responder overrides it, which is how a touch nobody handles reaches the
+/// end of the chain.
+- (void)touchesBegan:(NSSet<UITouch *> *)touches withEvent:(nullable UIEvent *)event;
+- (void)touchesMoved:(NSSet<UITouch *> *)touches withEvent:(nullable UIEvent *)event;
+- (void)touchesEnded:(NSSet<UITouch *> *)touches withEvent:(nullable UIEvent *)event;
+- (void)touchesCancelled:(NSSet<UITouch *> *)touches withEvent:(nullable UIEvent *)event;
+- (void)touchesEstimatedPropertiesUpdated:(NSSet<UITouch *> *)touches;
+
+/// Motion delivery, passed up the chain in the same way.
+- (void)motionBegan:(UIEventSubtype)motion withEvent:(nullable UIEvent *)event;
+- (void)motionEnded:(UIEventSubtype)motion withEvent:(nullable UIEvent *)event;
+- (void)motionCancelled:(UIEventSubtype)motion withEvent:(nullable UIEvent *)event;
 
 @end
 
