@@ -71,6 +71,13 @@ extension UITouch {
     /// The previous location in a view's coordinates.
     @objc(previousLocationInView:) func previousLocation(in view: UIView?) -> CGPoint { place(state.previous, in: view) }
 
+    /// The recognizers the touch goes to.
+    @objc var gestureRecognizers: [UIGestureRecognizer] { state.gesture.recognizers }
+    /// Sets the recognizers the touch goes to.
+    @objc(_compatSetGestureRecognizers:) func _compatSetGestureRecognizers(_ recognizers: [UIGestureRecognizer]) {
+        state.gesture.recognizers = recognizers
+    }
+
     /// The location in window coordinates.
     @objc var windowLocation: CGPoint { state.location }
     /// The location before the latest move.
@@ -86,9 +93,13 @@ final class TouchRecord {
     var tapCount = 1
     var window: UIWindow?
     var view: UIView?
+    let gesture = GestureTouchState()
 }
 
 extension UITouch {
+    /// What the gesture engine keeps about the touch.
+    @nonobjc var gestureState: GestureTouchState { state.gesture }
+
     @nonobjc func place(_ point: CGPoint, in view: UIView?) -> CGPoint {
         guard let window = state.window, let view else { return point }
         return window.convert(point, to: view)
