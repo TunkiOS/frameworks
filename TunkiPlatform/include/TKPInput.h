@@ -1,7 +1,7 @@
 /*
  * Input devices that are not the keyboard and pointer of a window:
  * game controllers, and motion and environment sensors. An optional
- * extension named "input". Handler callbacks run inside `pumpEvents`.
+ * extension named "org.tunki.input". Handler callbacks run inside `pumpEvents`.
  */
 #ifndef TKP_INPUT_H
 #define TKP_INPUT_H
@@ -12,7 +12,7 @@
 extern "C" {
 #endif
 
-#define kTKPInputExtension "input"
+#define kTKPInputExtension "org.tunki.input"
 #define kTKPInputVersion 1
 
 /** Buttons of a controller laid out like a common gamepad, as bits. */
