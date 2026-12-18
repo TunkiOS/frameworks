@@ -35,6 +35,8 @@ public var maxOSLogArgumentCount: UInt8 {
 
 // MARK: The interpolation
 
+/// Builds an `OSLogMessage` from a string interpolation: the literal
+/// text, and each interpolated value with its formatting and privacy.
 @frozen public struct OSLogInterpolation: StringInterpolationProtocol {
     @usableFromInline
     internal var formatString: String
@@ -74,6 +76,7 @@ public var maxOSLogArgumentCount: UInt8 {
     @usableFromInline
     internal var objectArgumentCount: Int
 
+    /// An empty interpolation. The capacities are hints only.
     public init(literalCapacity: Int, interpolationCount: Int) {
         (formatString, arguments) = ("", OSLogArguments())
         (preamble, argumentCount) = (0, 0)
@@ -98,6 +101,7 @@ public var maxOSLogArgumentCount: UInt8 {
         return preamble | redacted | indirect
     }
 
+    /// The type of the literal segments.
     public typealias StringLiteralType = String
 }
 
@@ -112,13 +116,19 @@ extension String {
 
 // MARK: The message
 
+    /// The message's text and arguments.
+/// A log message written as a string interpolation. Its values are
+/// formatted when the message is read, not when it is logged, and
+/// private ones are redacted.
 @frozen public struct OSLogMessage: ExpressibleByStringInterpolation, ExpressibleByStringLiteral {
     public let interpolation: OSLogInterpolation
 
+    /// A message from an interpolated string.
     public init(stringInterpolation: OSLogInterpolation) {
         interpolation = stringInterpolation
     }
 
+    /// A message from a string literal with no interpolations.
     public init(stringLiteral value: String) {
         var text = OSLogInterpolation(literalCapacity: value.utf8.count, interpolationCount: 0)
         text.appendLiteral(value)
@@ -130,8 +140,13 @@ extension String {
         2 + interpolation.totalBytesForSerializingArguments
     }
 
+    /// The type of a literal of one character.
     public typealias ExtendedGraphemeClusterLiteralType = String
+
+    /// The type that builds an interpolated message.
     public typealias StringInterpolation = OSLogInterpolation
+
+    /// The type of a literal of one Unicode scalar.
     public typealias UnicodeScalarLiteralType = String
 }
 
@@ -472,51 +487,71 @@ extension OSLogInterpolation {
             header: { $0.addIntHeaders(privacy, MemoryLayout<T>.size) }, payload: { $0.append(number) })
     }
 
+    /// Adds an `Int`, written as `format` says, padded as `align` says,
+    /// and shown according to `privacy`.
     public mutating func appendInterpolation(_ number: @autoclosure @escaping () -> Int, format: OSLogIntegerFormatting = .decimal,
                                              align: OSLogStringAlignment = .none, privacy: OSLogPrivacy = .auto) {
         appendInteger(number, format: format, align: align, privacy: privacy)
     }
 
+    /// Adds an `Int8`, written as `format` says, padded as `align` says,
+    /// and shown according to `privacy`.
     public mutating func appendInterpolation(_ number: @autoclosure @escaping () -> Int8, format: OSLogIntegerFormatting = .decimal,
                                              align: OSLogStringAlignment = .none, privacy: OSLogPrivacy = .auto) {
         appendInteger(number, format: format, align: align, privacy: privacy)
     }
 
+    /// Adds an `Int16`, written as `format` says, padded as `align` says,
+    /// and shown according to `privacy`.
     public mutating func appendInterpolation(_ number: @autoclosure @escaping () -> Int16, format: OSLogIntegerFormatting = .decimal,
                                              align: OSLogStringAlignment = .none, privacy: OSLogPrivacy = .auto) {
         appendInteger(number, format: format, align: align, privacy: privacy)
     }
 
+    /// Adds an `Int32`, written as `format` says, padded as `align` says,
+    /// and shown according to `privacy`.
     public mutating func appendInterpolation(_ number: @autoclosure @escaping () -> Int32, format: OSLogIntegerFormatting = .decimal,
                                              align: OSLogStringAlignment = .none, privacy: OSLogPrivacy = .auto) {
         appendInteger(number, format: format, align: align, privacy: privacy)
     }
 
+    /// Adds an `Int64`, written as `format` says, padded as `align` says,
+    /// and shown according to `privacy`.
     public mutating func appendInterpolation(_ number: @autoclosure @escaping () -> Int64, format: OSLogIntegerFormatting = .decimal,
                                              align: OSLogStringAlignment = .none, privacy: OSLogPrivacy = .auto) {
         appendInteger(number, format: format, align: align, privacy: privacy)
     }
 
+    /// Adds a `UInt`, written as `format` says, padded as `align` says,
+    /// and shown according to `privacy`.
     public mutating func appendInterpolation(_ number: @autoclosure @escaping () -> UInt, format: OSLogIntegerFormatting = .decimal,
                                              align: OSLogStringAlignment = .none, privacy: OSLogPrivacy = .auto) {
         appendInteger(number, format: format, align: align, privacy: privacy)
     }
 
+    /// Adds a `UInt8`, written as `format` says, padded as `align` says,
+    /// and shown according to `privacy`.
     public mutating func appendInterpolation(_ number: @autoclosure @escaping () -> UInt8, format: OSLogIntegerFormatting = .decimal,
                                              align: OSLogStringAlignment = .none, privacy: OSLogPrivacy = .auto) {
         appendInteger(number, format: format, align: align, privacy: privacy)
     }
 
+    /// Adds a `UInt16`, written as `format` says, padded as `align` says,
+    /// and shown according to `privacy`.
     public mutating func appendInterpolation(_ number: @autoclosure @escaping () -> UInt16, format: OSLogIntegerFormatting = .decimal,
                                              align: OSLogStringAlignment = .none, privacy: OSLogPrivacy = .auto) {
         appendInteger(number, format: format, align: align, privacy: privacy)
     }
 
+    /// Adds a `UInt32`, written as `format` says, padded as `align` says,
+    /// and shown according to `privacy`.
     public mutating func appendInterpolation(_ number: @autoclosure @escaping () -> UInt32, format: OSLogIntegerFormatting = .decimal,
                                              align: OSLogStringAlignment = .none, privacy: OSLogPrivacy = .auto) {
         appendInteger(number, format: format, align: align, privacy: privacy)
     }
 
+    /// Adds a `UInt64`, written as `format` says, padded as `align` says,
+    /// and shown according to `privacy`.
     public mutating func appendInterpolation(_ number: @autoclosure @escaping () -> UInt64, format: OSLogIntegerFormatting = .decimal,
                                              align: OSLogStringAlignment = .none, privacy: OSLogPrivacy = .auto) {
         appendInteger(number, format: format, align: align, privacy: privacy)
@@ -529,6 +564,8 @@ extension OSLogInterpolation {
         appendInterpolation(widened(), format: format, align: align, privacy: privacy)
     }
 
+    /// Adds a `Double`, written as `format` says, padded as `align`
+    /// says, and shown according to `privacy`.
     public mutating func appendInterpolation(_ number: @autoclosure @escaping () -> Double, format: OSLogFloatFormatting = .fixed,
                                              align: OSLogStringAlignment = .none, privacy: OSLogPrivacy = .auto) {
         add({ _ in format.formatSpecifier(for: Double.self, align: align, privacy: privacy) }, width: align.minimumColumnWidth,
@@ -536,6 +573,8 @@ extension OSLogInterpolation {
             header: { $0.addDoubleHeaders(privacy) }, payload: { $0.append(number) })
     }
 
+    /// Adds an `Int32` that `format` says how to interpret, such as an
+    /// address, a date or an error code.
     public mutating func appendInterpolation(_ number: @autoclosure @escaping () -> Int32, format: OSLogInt32ExtendedFormat,
                                              privacy: OSLogPrivacy = .auto) {
         add({ $0.getExtendedFormatSpecifier(format, privacy) }, privacy: privacy,
@@ -549,6 +588,8 @@ extension OSLogInterpolation {
         appendInterpolation(asInt(), format: getInt32BoolFormat(format), privacy: privacy)
     }
 
+    /// Adds a string, padded as `align` says, and shown according to
+    /// `privacy`.
     public mutating func appendInterpolation(_ argumentString: @autoclosure @escaping () -> String,
                                              align: OSLogStringAlignment = .none, privacy: OSLogPrivacy = .auto) {
         let before = argumentCount
@@ -573,6 +614,7 @@ extension OSLogInterpolation {
         appendInterpolation(name(), align: align, privacy: privacy)
     }
 
+    /// Adds an object, shown as its description according to `privacy`.
     public mutating func appendInterpolation(_ argumentObject: @autoclosure @escaping () -> NSObject, privacy: OSLogPrivacy = .auto) {
         let before = argumentCount
         add({ $0.getNSObjectFormatSpecifier(privacy) }, privacy: privacy,
@@ -580,6 +622,8 @@ extension OSLogInterpolation {
         if argumentCount != before { objectArgumentCount += 1 }
     }
 
+    /// Adds the bytes of a buffer, shown as `format` says and according
+    /// to `privacy`.
     public mutating func appendInterpolation(_ pointer: @autoclosure @escaping () -> UnsafeRawBufferPointer,
                                              format: OSLogPointerFormat = .none, privacy: OSLogPrivacy = .auto) {
         let start = { pointer().baseAddress! }
