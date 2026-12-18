@@ -41,11 +41,31 @@ done
 
 mkdir -p "$(dirname "$out")"
 out=$(cd "$(dirname "$out")" && pwd)/$(basename "$out")
-find "$stage" -exec touch -h -t 202601010000 {} +
-(
-    cd "$stage"
-    find usr | LC_ALL=C sort > "$stage/.list"
-    # GNU tar and bsdtar both take these owner options.
-    tar --no-recursion --uid 0 --gid 0 --uname root --gname root -T "$stage/.list" -cf -
-) | gzip -n > "$out"
-echo "$out"
+python3 - "$stage" "$out" <<'PY'
+import gzip, io, os, sys, tarfile
+
+stage, out = sys.argv[1:3]
+names = []
+for root, dirs, files in os.walk(os.path.join(stage, "usr")):
+    for entry in dirs + files:
+        names.append(os.path.relpath(os.path.join(root, entry), stage))
+names.append("usr")
+raw = io.BytesIO()
+with tarfile.open(fileobj=raw, mode="w", format=tarfile.PAX_FORMAT) as archive:
+    for name in sorted(names):
+        info = archive.gettarinfo(os.path.join(stage, name), name)
+        info.uid = info.gid = 0
+        info.uname = info.gname = "root"
+        info.mtime = 1767225600  # 2026-01-01T00:00:00Z
+        info.pax_headers = {}
+        info.mode = 0o755 if info.isdir() or info.mode & 0o111 else 0o644
+        if info.isreg():
+            with open(os.path.join(stage, name), "rb") as handle:
+                archive.addfile(info, handle)
+        else:
+            archive.addfile(info)
+with open(out, "wb") as handle:
+    with gzip.GzipFile(filename="", fileobj=handle, mode="wb", mtime=0) as zipped:
+        zipped.write(raw.getvalue())
+print(out)
+PY

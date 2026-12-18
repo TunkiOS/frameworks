@@ -108,6 +108,18 @@ jobs:
         env:
           TKP_INCLUDE: ${{ github.workspace }}/.build/platform/include
         run: Scripts/test-corewlan.sh
+      - name: Build MobileWiFi
+        env:
+          OVERLAY_TARGET: ${{ matrix.target }}
+          TKP_INCLUDE: ${{ github.workspace }}/.build/platform/include
+          INSTALL_NAME: /System/Library/PrivateFrameworks/MobileWiFi.framework/MobileWiFi
+        run: Scripts/build-framework.sh MobileWiFi .build/swift-runtime/${{ matrix.artifact }}
+
+      - name: Test MobileWiFi
+        if: matrix.artifact == 'macos-arm64'
+        env:
+          TKP_INCLUDE: ${{ github.workspace }}/.build/platform/include
+        run: Scripts/test-mobilewifi.sh
 
       - name: Build System
         env:
