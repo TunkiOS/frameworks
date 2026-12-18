@@ -178,7 +178,6 @@ CFURLRef _Nullable OAG::DebugServer::copy_url() const {
     return CFURLCreateWithBytes(NULL, (const UInt8 *)url, strlen(url), kCFStringEncodingUTF8, nullptr);
 }
 
-// NOTE: Copilot implementation
 void OAG::DebugServer::run(int timeout) const {
     bool accepted_connection = false;
     
