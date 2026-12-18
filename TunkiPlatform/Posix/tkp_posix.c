@@ -91,7 +91,7 @@ static TKPStatus posix_initialize(const TKPHost *given) {
     if (!given || given->size < sizeof(uint32_t) * 2 + sizeof(void *) * 2 || !given->deliverEvent) return kTKPStatusInvalid;
     host = *given;
     started = true;
-    return kTKPStatusOK;
+    return kTKPStatusSuccess;
 }
 
 static void posix_shutdown(void) {
@@ -241,7 +241,7 @@ static TKPStatus posix_post_callback(void (*function)(void *), void *context) {
     calls_tail = call;
     pthread_cond_broadcast(&wakeup);
     pthread_mutex_unlock(&lock);
-    return kTKPStatusOK;
+    return kTKPStatusSuccess;
 }
 
 static TKPStatus posix_random_bytes(void *bytes, size_t length) {
@@ -256,7 +256,7 @@ static TKPStatus posix_random_bytes(void *bytes, size_t length) {
         done += (size_t)count;
     }
     close(descriptor);
-    return kTKPStatusOK;
+    return kTKPStatusSuccess;
 }
 
 static void posix_log(TKPLogLevel level, const char *subsystem, const char *message) {
@@ -279,7 +279,7 @@ static TKPStatus posix_timer_create(double interval, bool repeats, void (*callba
     pthread_cond_broadcast(&wakeup);
     pthread_mutex_unlock(&lock);
     *out = timer;
-    return kTKPStatusOK;
+    return kTKPStatusSuccess;
 }
 
 static void posix_timer_cancel(TKPTimerRef timer) {
@@ -308,7 +308,7 @@ static TKPStatus posix_window_create(const TKPWindowConfig *config, TKPWindowRef
     windows = window;
     pthread_mutex_unlock(&lock);
     *out = window;
-    return kTKPStatusOK;
+    return kTKPStatusSuccess;
 }
 
 static void posix_window_destroy(TKPWindowRef window) {
@@ -353,7 +353,7 @@ static TKPStatus posix_display_info(size_t index, TKPDisplayInfo *info) {
     info->frame = (TKPRect){ { 0, 0 }, { 1024, 768 } };
     info->scale = 1;
     info->refreshRate = 60;
-    return kTKPStatusOK;
+    return kTKPStatusSuccess;
 }
 
 static char *posix_clipboard_copy_text(void) {
@@ -371,7 +371,7 @@ static TKPStatus posix_clipboard_set_text(const char *text) {
     free(clipboard);
     clipboard = copy;
     pthread_mutex_unlock(&lock);
-    return kTKPStatusOK;
+    return kTKPStatusSuccess;
 }
 
 static void posix_text_input_begin(TKPWindowRef window) { window->text_input = true; }
@@ -402,7 +402,7 @@ static TKPStatus display_link_create(size_t display, void (*callback)(void *, do
     link->context = context;
     link->duration = 1.0 / 60.0;
     *out = link;
-    return kTKPStatusOK;
+    return kTKPStatusSuccess;
 }
 
 static void display_link_start(TKPDisplayLinkRef link) {
@@ -423,10 +423,10 @@ static double display_link_frame_duration(TKPDisplayLinkRef link) { return link-
 static TKPStatus display_present(TKPWindowRef window, const TKPPixelBuffer *buffer) {
     if (!window || !buffer || !buffer->pixels || buffer->width == 0 || buffer->height == 0) return kTKPStatusInvalid;
     if (buffer->stride < (size_t)buffer->width * 4) return kTKPStatusInvalid;
-    return kTKPStatusOK;
+    return kTKPStatusSuccess;
 }
 
-static TKPStatus display_present_surface(TKPWindowRef window) { return window ? kTKPStatusOK : kTKPStatusInvalid; }
+static TKPStatus display_present_surface(TKPWindowRef window) { return window ? kTKPStatusSuccess : kTKPStatusInvalid; }
 
 static const TKPDisplayInterface display_interface = {
     .size = sizeof(TKPDisplayInterface),
@@ -474,7 +474,7 @@ static TKPStatus storage_get(const char *domain, const char *key, void *buffer, 
     char path[2048];
     if (!storage_path(path, sizeof path, domain, key)) return kTKPStatusUnavailable;
     FILE *file = fopen(path, "rb");
-    if (!file) { *found = false; if (length) *length = 0; return errno == ENOENT || errno == ENOTDIR ? kTKPStatusOK : kTKPStatusUnavailable; }
+    if (!file) { *found = false; if (length) *length = 0; return errno == ENOENT || errno == ENOTDIR ? kTKPStatusSuccess : kTKPStatusUnavailable; }
     *found = true;
     fseek(file, 0, SEEK_END);
     long size = ftell(file);
@@ -485,7 +485,7 @@ static TKPStatus storage_get(const char *domain, const char *key, void *buffer, 
         fread(buffer, 1, want < capacity ? want : capacity, file);
     }
     fclose(file);
-    return kTKPStatusOK;
+    return kTKPStatusSuccess;
 }
 
 static TKPStatus storage_set(const char *domain, const char *key, const void *bytes, size_t length) {
@@ -506,7 +506,7 @@ static TKPStatus storage_set(const char *domain, const char *key, const void *by
     fsync(descriptor);
     close(descriptor);
     if (rename(temporary, path) != 0) { unlink(temporary); return kTKPStatusUnavailable; }
-    return kTKPStatusOK;
+    return kTKPStatusSuccess;
 }
 
 static TKPStatus storage_remove(const char *domain, const char *key) {
@@ -514,7 +514,7 @@ static TKPStatus storage_remove(const char *domain, const char *key) {
     char path[2048];
     if (!storage_path(path, sizeof path, domain, key)) return kTKPStatusUnavailable;
     if (unlink(path) != 0 && errno != ENOENT && errno != ENOTDIR) return kTKPStatusUnavailable;
-    return kTKPStatusOK;
+    return kTKPStatusSuccess;
 }
 
 static TKPStatus storage_enumerate(const char *domain, bool (*callback)(void *, const char *), void *context) {
@@ -522,14 +522,14 @@ static TKPStatus storage_enumerate(const char *domain, bool (*callback)(void *, 
     char path[2048];
     if (!storage_path(path, sizeof path, domain, NULL)) return kTKPStatusUnavailable;
     DIR *directory = opendir(path);
-    if (!directory) return errno == ENOENT ? kTKPStatusOK : kTKPStatusUnavailable;
+    if (!directory) return errno == ENOENT ? kTKPStatusSuccess : kTKPStatusUnavailable;
     struct dirent *entry;
     while ((entry = readdir(directory)) != NULL) {
         if (entry->d_name[0] == '.' || strstr(entry->d_name, ".tmp")) continue;
         if (!callback(context, entry->d_name)) break;
     }
     closedir(directory);
-    return kTKPStatusOK;
+    return kTKPStatusSuccess;
 }
 
 static TKPStatus storage_purge_domain(const char *domain) {
@@ -537,7 +537,7 @@ static TKPStatus storage_purge_domain(const char *domain) {
     char path[2048];
     if (!storage_path(path, sizeof path, domain, NULL)) return kTKPStatusUnavailable;
     DIR *directory = opendir(path);
-    if (!directory) return errno == ENOENT ? kTKPStatusOK : kTKPStatusUnavailable;
+    if (!directory) return errno == ENOENT ? kTKPStatusSuccess : kTKPStatusUnavailable;
     struct dirent *entry;
     while ((entry = readdir(directory)) != NULL) {
         if (entry->d_name[0] == '.') continue;
@@ -547,7 +547,7 @@ static TKPStatus storage_purge_domain(const char *domain) {
     }
     closedir(directory);
     rmdir(path);
-    return kTKPStatusOK;
+    return kTKPStatusSuccess;
 }
 
 static const TKPStorageInterface storage_interface = {
