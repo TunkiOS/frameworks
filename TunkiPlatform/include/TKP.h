@@ -132,12 +132,28 @@ typedef TKP_ENUM(int32_t, TKPEventType) {
     kTKPEventScroll = 11,
     kTKPEventKey = 12,
     kTKPEventText = 13,
+    /** Relative pointer motion while the pointer is locked to a window. */
+    kTKPEventPointerDelta = 17,
     kTKPEventGesture = 14,
     /** Text being composed by an input method, not yet final. */
     kTKPEventTextComposition = 15,
     /** A drag from another application over a window of this one. */
     kTKPEventDrag = 16,
     kTKPEventWake = 20,
+};
+
+/** What made a pointer event. */
+typedef TKP_ENUM(int32_t, TKPPointerKind) {
+    kTKPPointerKindTouch = 0,
+    kTKPPointerKindMouse = 1,
+    kTKPPointerKindPen = 2,
+};
+
+/** Pointer buttons held, as bits; a touch in contact has the primary one. */
+typedef TKP_OPTIONS(uint32_t, TKPPointerButtons) {
+    kTKPPointerButtonPrimary = 1 << 0,
+    kTKPPointerButtonSecondary = 1 << 1,
+    kTKPPointerButtonMiddle = 1 << 2,
 };
 
 typedef TKP_ENUM(int32_t, TKPPointerPhase) {
@@ -200,13 +216,30 @@ typedef struct TKPEvent {
         struct {
             TKPPointerPhase phase;
             TKPPoint location;
-            /** A button number for a mouse, or a finger identifier for touch. */
+            /**
+             * Names one pointer from `down` to `up` or `cancel`: a finger
+             * or a pen's identifier; the mouse is always zero.
+             */
             uint32_t pointerId;
-            bool isTouch;
+            TKPPointerKind kind;
+            /** The buttons held. A mouse that moves with none held reports `move` with zero. */
+            TKPPointerButtons buttons;
             double pressure;
         } pointer;
+        /**
+         * Wheel or touch-pad motion in pixels: how far the content under the
+         * pointer should move, with the person's scroll-direction setting
+         * already applied.
+         */
         struct { TKPPoint location; double dx, dy; bool precise; } scroll;
+        /** Relative motion of a locked pointer, in pixels. */
+        struct { double dx, dy; } pointerDelta;
         struct {
+            /**
+             * A USB HID usage ID from the Keyboard/Keypad page (0x07). It
+             * names a physical key whatever the layout, so 0x1A is the key
+             * where W sits on a US keyboard; providers map their own codes.
+             */
             uint32_t keyCode;
             bool down;
             bool repeat;
@@ -241,7 +274,13 @@ typedef struct TKPEvent {
 typedef struct TKPHost {
     uint32_t size;
     void *context;
-    /** Called, inside `pumpEvents`, for each event. */
+    /**
+     * Called, inside `pumpEvents`, for each event. Pointer moves are
+     * coalesced to the latest per pointer and window in a turn. When a
+     * window loses the focus, a `cancel` is sent for each pointer in contact
+     * before the focus event; no key-up events follow, so a host treats
+     * every key as released.
+     */
     void (*deliverEvent)(void *context, const TKPEvent *event);
 } TKPHost;
 
@@ -295,6 +334,13 @@ typedef struct TKPInterface {
      * Returns the number of events delivered.
      */
     size_t (*pumpEvents)(double timeout);
+    /**
+     * Queues an event as if the window system had sent it: for tests, for
+     * input forwarded from another process, and for providers composed of
+     * several libraries. Safe from any thread; `text` and `characters` are
+     * copied. The same coalescing and cancel rules apply as to real input.
+     */
+    TKPStatus (*postEvent)(const TKPEvent *event);
     /** Makes a waiting `pumpEvents` return; safe from any thread. */
     void (*wake)(void);
     /** Pumps events until `stop` is called; for a program whose main thread has nothing else to do. */
