@@ -1,4 +1,4 @@
-# CLAUDE.md
+# AGENTS.md
 
 This repository holds Swift overlays and frameworks built for the Darwin
 ABI: libraries that programs compiled against Apple's SDKs can load in
