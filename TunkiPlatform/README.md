@@ -39,23 +39,44 @@ each its own table and header, and null when it has none:
 
 | Name | Header | For |
 |---|---|---|
-| `display` | `TKPDisplay.h` | Frame timing (a display link) and showing a frame; what the compositor under QuartzCore needs |
-| `bluetooth` | `TKPBluetooth.h` | Scanning, connecting and GATT as a central, and advertising; what Core Bluetooth is built on |
-| `storage` | `TKPStorage.h` | Small persistent values by domain and key: pairing keys, settings |
-| `network` | `TKPNetwork.h` | A TCP listener and non-blocking streams on the event loop, and advertising a service on the local network |
-| `wifi` | `TKPWiFi.h` | Interfaces, power, scanning, joining and the current network; what Core WLAN is built on |
-| `windowing` | `TKPWindowing.h` | Window states, size limits, parents and popups, icons, cursors, pointer lock, typed clipboard data and drops |
-| `desktop` | `TKPDesktop.h` | Notifications, appearance, power and idle, file and link dialogs, menus and status items, media keys and now playing |
-| `secrets` | `TKPSecrets.h` | Small values the system keeps encrypted |
-| `location` | `TKPLocation.h` | The device's position and the permission for it |
-| `accessibility` | `TKPAccessibility.h` | An element tree for assistive technology, with its actions |
-| `input` | `TKPInput.h` | Game controllers and motion and environment sensors |
-| `audio` | `TKPAudio.h` | Output and input streams of sample frames |
+| `org.tunki.display` | `TKPDisplay.h` | Frame timing (a display link) and showing a frame; what the compositor under QuartzCore needs |
+| `org.tunki.bluetooth` | `TKPBluetooth.h` | Scanning, connecting and GATT as a central, and advertising; what Core Bluetooth is built on |
+| `org.tunki.storage` | `TKPStorage.h` | Small persistent values by domain and key: pairing keys, settings |
+| `org.tunki.network` | `TKPNetwork.h` | A TCP listener and non-blocking streams on the event loop, and advertising a service on the local network |
+| `org.tunki.wifi` | `TKPWiFi.h` | Interfaces, power, scanning, joining and the current network; what Core WLAN is built on |
+| `org.tunki.windowing` | `TKPWindowing.h` | Window states, size limits, parents and popups, icons, cursors, pointer lock, typed clipboard data and drops |
+| `org.tunki.desktop` | `TKPDesktop.h` | Notifications, appearance, power and idle, file and link dialogs, menus and status items, media keys and now playing |
+| `org.tunki.secrets` | `TKPSecrets.h` | Small values the system keeps encrypted |
+| `org.tunki.location` | `TKPLocation.h` | The device's position and the permission for it |
+| `org.tunki.accessibility` | `TKPAccessibility.h` | An element tree for assistive technology, with its actions |
+| `org.tunki.input` | `TKPInput.h` | Game controllers and motion and environment sensors |
+| `org.tunki.audio` | `TKPAudio.h` | Output and input streams of sample frames, through a queue the loop fills (or a callback on the audio thread) |
+| `org.tunki.permissions` | `TKPPermissions.h` | One place to ask for, and learn the answer to, a permission such as location, Bluetooth or notifications |
 
-`Swift/Capabilities.swift` has the Swift protocols for the first five
-(`DisplayProviding`, `BluetoothProviding`, `WiFiProviding`), `PlatformStorage`,
-and `CPlatform.supports(_:)`, which answers for all twelve names.
-`Swift/Windowing.swift` wraps `windowing`.
+Names are reverse-DNS so that a provider outside this project can add its
+own without colliding with ones added here later.
+
+`Swift/Capabilities.swift` has `DisplayProviding`, `WiFiProviding`,
+`PlatformStorage` and `CPlatform.supports(_:)`, which answers for all the
+names. `Swift/Bluetooth.swift` is the radio as objects with delegates
+(`BluetoothCentral`, `BluetoothPeripheral`, services and characteristics),
+the shape the system frameworks and portable contracts use, over the table's
+request numbers. `Swift/Windowing.swift` and `Swift/Permissions.swift` wrap
+those two extensions.
+
+## Input
+
+Keys are USB HID usage IDs from the keyboard page, naming the physical key
+whatever the layout; text comes as separate text and composition events.
+Touches, mice and pens are one pointer event with an identifier, a kind and
+a button mask; moves are coalesced to the latest per pointer in a turn,
+scrolls and locked-pointer motion are summed, and when a window loses the
+focus every pointer in contact is cancelled first, with no key-up events
+after it. `postEvent` queues an event from outside under the same rules.
+
+Permissions are asked for in one place, `permissions`, not by each
+extension; an extension that needs one returns `Unavailable` until it is
+allowed.
 
 ## Where the windowing system and the buses go
 
@@ -110,10 +131,11 @@ descriptor watching and a pollable loop), `display`, `storage` (files, in
 as records: states, parents, cursors and typed clipboard data are kept and
 returned, but nothing is shown. `network` has a header and no backend;
 `bluetooth`, `wifi`, `desktop`, `secrets`, `location`, `accessibility`,
-`input` and `audio` have headers only, and Swift wrappers exist for the
-first two only as protocols, not yet over the C tables (BlueZ and
-NetworkManager or wpa_supplicant are the Linux candidates for those two,
-the Android APIs on Android). No window or input comes from a real display
+`input` and `audio` have headers only. `permissions` is provided by the
+POSIX library (allowing what the headless platform has). The Bluetooth objects
+are tested against a scripted radio; `wifi` has a protocol and no adapter
+over its table yet (BlueZ and NetworkManager or wpa_supplicant are the Linux
+candidates, the Android APIs on Android). No window or input comes from a real display
 yet (SDL3, Wayland, an Android surface, Argon on PureDarwin), so the pointer,
 key, scroll, gesture, composition and drag events have producers nowhere and
 the conversion of those events to Swift is untested. The ELF build is
