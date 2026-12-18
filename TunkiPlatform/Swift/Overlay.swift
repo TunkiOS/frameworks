@@ -1,0 +1,97 @@
+@_exported import CTKP
+import Foundation
+#if canImport(CoreGraphics)
+import CoreGraphics
+#endif
+
+// Swift conveniences on the types the C interface declares, so that code
+// using the platform layer never handles a raw status or a C geometry value.
+
+/// A call to the platform failed.
+public struct PlatformError: Error, Equatable, CustomStringConvertible {
+    /// The status the platform returned.
+    public let status: TKPStatus
+
+    public init(_ status: TKPStatus) { self.status = status }
+
+    public var description: String {
+        switch status {
+        case .success: "success"
+        case .unsupported: "the platform does not support this"
+        case .invalid: "an argument was invalid"
+        case .noMemory: "out of memory"
+        case .unavailable: "the resource is unavailable"
+        @unknown default: "platform error \(status.rawValue)"
+        }
+    }
+}
+
+extension TKPStatus {
+    /// Returns normally for success, and throws a `PlatformError` otherwise.
+    internal func check() throws {
+        if self != .success { throw PlatformError(self) }
+    }
+}
+
+extension TKPPoint {
+    /// A C point from a Swift one.
+    public init(_ point: CGPoint) { self.init(x: Double(point.x), y: Double(point.y)) }
+    /// The same point as a `CGPoint`.
+    public var cgPoint: CGPoint { CGPoint(x: x, y: y) }
+}
+
+extension TKPSize {
+    /// A C size from a Swift one.
+    public init(_ size: CGSize) { self.init(width: Double(size.width), height: Double(size.height)) }
+    /// The same size as a `CGSize`.
+    public var cgSize: CGSize { CGSize(width: width, height: height) }
+}
+
+extension TKPRect {
+    /// A C rectangle from a Swift one.
+    public init(_ rect: CGRect) { self.init(origin: TKPPoint(rect.origin), size: TKPSize(rect.size)) }
+    /// The same rectangle as a `CGRect`.
+    public var cgRect: CGRect { CGRect(origin: origin.cgPoint, size: size.cgSize) }
+}
+
+/// The modifier keys held during an event.
+public struct KeyModifiers: OptionSet, Hashable {
+    public let rawValue: UInt32
+
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+
+    public static let shift = KeyModifiers(rawValue: TKPModifierFlags.shift.rawValue)
+    public static let control = KeyModifiers(rawValue: TKPModifierFlags.control.rawValue)
+    public static let alt = KeyModifiers(rawValue: TKPModifierFlags.alt.rawValue)
+    public static let command = KeyModifiers(rawValue: TKPModifierFlags.command.rawValue)
+}
+
+/// The phase of a pointer or touch.
+public enum PointerPhase: Hashable {
+    case down, move, up, cancel, hover
+
+    internal init(_ phase: TKPPointerPhase) {
+        switch phase {
+        case .down: self = .down
+        case .move: self = .move
+        case .up: self = .up
+        case .cancel: self = .cancel
+        default: self = .hover
+        }
+    }
+}
+
+/// How the platform's windows are shown to a renderer.
+public enum SurfaceKind: Hashable {
+    case none, wayland, x11, android, coreAnimation
+
+    internal init(_ kind: TKPSurfaceKind) {
+        switch kind {
+        case .wayland: self = .wayland
+        case .X11: self = .x11
+        case .android: self = .android
+        case .coreAnimation: self = .coreAnimation
+        default: self = .none
+        }
+    }
+}
