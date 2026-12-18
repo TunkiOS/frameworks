@@ -72,6 +72,18 @@ behavior behind it.
   permissive, and compatible with MIT. Other compatibility projects may tell
   you *what* a behavior is, never *how* to write it.
 
+### Open-source packages we patch
+
+A package published under a permissive license (Apache-2.0, MIT, BSD) that
+Apple ships, or builds from, may be fetched at a pinned release or commit
+and built with our patches, instead of being reimplemented: swift.org's
+runtime and standard library, swift-foundation, swift-system. The fetched
+source is never stored here; only our patches are, and each one is
+written against that package's published sources, for a reason the patch
+states. Every such package is listed, with its license, in the
+module's README. This does not extend to Apple's own overlay sources for
+the same modules (above), which stay off limits.
+
 If you are not sure which side a source falls on, treat it as never allowed
 and ask.
 
