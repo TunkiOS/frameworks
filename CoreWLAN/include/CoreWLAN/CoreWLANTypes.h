@@ -249,24 +249,29 @@ enum {
     kCWSecurityModeWPA_PSK = 2,
     /** WPA2 with a passphrase. */
     kCWSecurityModeWPA2_PSK = 3,
+    /** Dynamic WEP, with 802.1X. */
+    kCWSecurityModeDynamicWEP = 4,
     /** WPA with 802.1X. */
-    kCWSecurityModeWPA_Enterprise = 4,
+    kCWSecurityModeWPA_Enterprise = 5,
     /** WPA2 with 802.1X. */
-    kCWSecurityModeWPA2_Enterprise = 5,
-    /** Matches any security when scanning. */
-    kCWSecurityModeWildcard = 99,
+    kCWSecurityModeWPA2_Enterprise = 6,
+    /** Wi-Fi Protected Setup. */
+    kCWSecurityModeWPS = 7,
 };
+
+/** The type of a first-generation security mode. */
+typedef NSInteger CWSecurityMode;
 
 /** Physical layer modes of a first-generation interface or network. */
 enum {
     /** 802.11a. */
-    kCWPHYMode11A = 1,
+    kCWPHYMode11A = 0,
     /** 802.11b. */
-    kCWPHYMode11B = 2,
+    kCWPHYMode11B = 1,
     /** 802.11g. */
-    kCWPHYMode11G = 3,
+    kCWPHYMode11G = 2,
     /** 802.11n. */
-    kCWPHYMode11N = 4,
+    kCWPHYMode11N = 3,
 };
 
 /** Operating modes of a first-generation interface. */
@@ -275,11 +280,14 @@ enum {
     kCWOpModeStation = 0,
     /** An ad hoc member. */
     kCWOpModeIBSS = 1,
-    /** Passive monitoring. */
-    kCWOpModeMonitorMode = 2,
     /** An access point. */
-    kCWOpModeHostAP = 3,
+    kCWOpModeHostAP = 2,
+    /** Passive monitoring. */
+    kCWOpModeMonitorMode = 3,
 };
+
+/** The type of a first-generation operating mode. */
+typedef NSInteger CWOpMode;
 
 /** States of a first-generation interface's connection. */
 enum {
@@ -295,14 +303,39 @@ enum {
     kCWInterfaceStateRunning = 4,
 };
 
+/** The type of a first-generation interface state. */
+typedef NSInteger CWInterfaceState;
+
 /** How a first-generation scan probes for networks. */
 enum {
     /** Send probe requests. */
-    kCWScanTypeActive = 1,
+    kCWScanTypeActive = 0,
     /** Only listen for beacons. */
-    kCWScanTypePassive = 2,
+    kCWScanTypePassive = 1,
     /** Take the quickest look. */
-    kCWScanTypeFast = 3,
+    kCWScanTypeFast = 2,
+};
+
+/** The type of a first-generation scan type. */
+typedef NSInteger CWScanType;
+
+#pragma mark - The first generation's error names
+
+/** Shorter names the first generation used for the error codes. */
+enum {
+    kCWParamErr = kCWInvalidParameterErr,
+    kCWNoMemErr = kCWNoMemoryErr,
+    kCWUknownErr = kCWUnknownErr,
+    kCWFormatErr = kCWInvalidFormatErr,
+    kCWAuthAlgUnsupportedErr = kCWAuthenticationAlgorithmUnsupportedErr,
+    kCWInvalidAuthSeqNumErr = kCWInvalidAuthenticationSequenceNumberErr,
+    kCWInvalidInfoElementErr = kCWInvalidInformationElementErr,
+    kCWHTFeaturesNotSupported = kCWHTFeaturesNotSupportedErr,
+    kCWPCOTransitionTimeNotSupported = kCWPCOTransitionTimeNotSupportedErr,
+    kCWRefNotBoundErr = kCWReferenceNotBoundErr,
+    kCWIPCError = kCWIPCFailureErr,
+    kCWOpNotPermitted = kCWOperationNotPermittedErr,
+    kCWError = kCWErr,
 };
 
 NS_ASSUME_NONNULL_END
