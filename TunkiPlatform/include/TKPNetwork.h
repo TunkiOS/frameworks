@@ -2,7 +2,7 @@
  * Local networking for a platform: a TCP listener and its streams, driven by
  * the platform's event loop, and advertisement of a service on the local
  * network (Bonjour, mDNS). An optional extension of the platform layer,
- * named "network". Stream callbacks run inside `pumpEvents`, and streams
+ * named "org.tunki.network". Stream callbacks run inside `pumpEvents`, and streams
  * are non-blocking: a read or write moves what it can and says how much.
  */
 #ifndef TKP_NETWORK_H
@@ -14,7 +14,7 @@
 extern "C" {
 #endif
 
-#define kTKPNetworkExtension "network"
+#define kTKPNetworkExtension "org.tunki.network"
 #define kTKPNetworkVersion 1
 
 /** A listening socket, and one connection accepted from it. */
