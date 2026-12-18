@@ -85,6 +85,25 @@ typedef struct TKPRect { TKPPoint origin; TKPSize size; } TKPRect;
 typedef struct __TKPWindow *TKPWindowRef;
 /** A timer the platform is running. */
 typedef struct __TKPTimer *TKPTimerRef;
+/** A watch on a file descriptor. */
+typedef struct __TKPWatch *TKPWatchRef;
+
+/** What a watch on a file descriptor asks about, and what is ready, as bits. */
+typedef TKP_OPTIONS(uint32_t, TKPWatchEvents) {
+    kTKPWatchReadable = 1 << 0,
+    kTKPWatchWritable = 1 << 1,
+    kTKPWatchError = 1 << 2,
+};
+
+/** What a text field is for, so an input method can offer the right keyboard. */
+typedef TKP_ENUM(int32_t, TKPTextInputPurpose) {
+    kTKPTextInputNormal = 0,
+    kTKPTextInputNumber = 1,
+    kTKPTextInputEmail = 2,
+    kTKPTextInputURL = 3,
+    kTKPTextInputPhone = 4,
+    kTKPTextInputPassword = 5,
+};
 
 /** What the native surface of a window is, for a renderer to attach to. */
 typedef TKP_ENUM(int32_t, TKPSurfaceKind) {
@@ -93,6 +112,8 @@ typedef TKP_ENUM(int32_t, TKPSurfaceKind) {
     kTKPSurfaceX11 = 2,
     kTKPSurfaceAndroid = 3,
     kTKPSurfaceCoreAnimation = 4,
+    /** The window is an SDL window; the pointer is an `SDL_Window *`. */
+    kTKPSurfaceSDL = 5,
 };
 
 typedef TKP_ENUM(int32_t, TKPEventType) {
@@ -101,10 +122,21 @@ typedef TKP_ENUM(int32_t, TKPEventType) {
     kTKPEventWindowMoved = 3,
     kTKPEventWindowFocus = 4,
     kTKPEventWindowRedraw = 5,
+    /** The window's scale (pixels per point) changed, as when it moves to another display. */
+    kTKPEventWindowScaleChanged = 6,
+    /** The window became hidden behind others or shown again. */
+    kTKPEventWindowVisibility = 7,
+    /** A display was added, removed or changed; ask `displayCount` and `displayInfo` again. */
+    kTKPEventDisplaysChanged = 8,
     kTKPEventPointer = 10,
     kTKPEventScroll = 11,
     kTKPEventKey = 12,
     kTKPEventText = 13,
+    kTKPEventGesture = 14,
+    /** Text being composed by an input method, not yet final. */
+    kTKPEventTextComposition = 15,
+    /** A drag from another application over a window of this one. */
+    kTKPEventDrag = 16,
     kTKPEventWake = 20,
 };
 
@@ -114,6 +146,31 @@ typedef TKP_ENUM(int32_t, TKPPointerPhase) {
     kTKPPointerUp = 2,
     kTKPPointerCancel = 3,
     kTKPPointerHover = 4,
+    /** The pointer came into a window, or left it. */
+    kTKPPointerEnter = 5,
+    kTKPPointerLeave = 6,
+};
+
+/** The kind of a touch-pad or touch-screen gesture. */
+typedef TKP_ENUM(int32_t, TKPGestureKind) {
+    kTKPGesturePinch = 0,
+    kTKPGestureRotate = 1,
+    kTKPGestureSwipe = 2,
+};
+
+/** Where a gesture or drag is in its life. */
+typedef TKP_ENUM(int32_t, TKPPhase) {
+    kTKPPhaseBegan = 0,
+    kTKPPhaseChanged = 1,
+    kTKPPhaseEnded = 2,
+    kTKPPhaseCancelled = 3,
+};
+
+/** What a drag may do with what it carries, as bits. */
+typedef TKP_OPTIONS(uint32_t, TKPDragOperations) {
+    kTKPDragOperationCopy = 1 << 0,
+    kTKPDragOperationMove = 1 << 1,
+    kTKPDragOperationLink = 1 << 2,
 };
 
 /** Modifier keys held during an event, as bits. */
@@ -149,8 +206,34 @@ typedef struct TKPEvent {
             double pressure;
         } pointer;
         struct { TKPPoint location; double dx, dy; bool precise; } scroll;
-        struct { uint32_t keyCode; bool down; bool repeat; } key;
+        struct {
+            uint32_t keyCode;
+            bool down;
+            bool repeat;
+            /** The text the key produces under the current layout, or null. Valid during the callback. */
+            const char *characters;
+        } key;
         struct { const char *text; } text;
+        struct { double scale; } scale;
+        struct { bool visible; } visibility;
+        struct {
+            TKPGestureKind kind;
+            TKPPhase phase;
+            TKPPoint location;
+            /** Change of scale for a pinch, as a ratio minus one. */
+            double magnification;
+            /** Change of angle for a rotation, in radians. */
+            double rotation;
+            /** Direction of a swipe as a unit vector. */
+            TKPPoint direction;
+        } gesture;
+        struct {
+            const char *text;
+            /** The selected part of the composed text, as character offsets. */
+            int32_t selectionStart;
+            int32_t selectionLength;
+        } composition;
+        struct { TKPPhase phase; TKPPoint location; TKPDragOperations operations; } drag;
     } u;
 } TKPEvent;
 
@@ -225,6 +308,23 @@ typedef struct TKPInterface {
      */
     TKPStatus (*postCallback)(void (*function)(void *context), void *context);
 
+    /**
+     * For a program that already has a loop of its own. The descriptor is
+     * readable when `pumpEvents` would find something to do, or -1 if the
+     * platform has none; `nextDeadline` is the seconds until the next timer
+     * is due (negative with none). A host polls the descriptor for at most
+     * that long, then calls `pumpEvents(0)`.
+     */
+    int (*pollDescriptor)(void);
+    double (*nextDeadline)(void);
+    /**
+     * Calls `ready` in `pumpEvents` when the descriptor is ready for what
+     * `interests` names; the watch ends with `unwatchDescriptor`. The
+     * platform does not close the descriptor.
+     */
+    TKPStatus (*watchDescriptor)(int descriptor, TKPWatchEvents interests, void (*ready)(void *context, int descriptor, TKPWatchEvents events), void *context, TKPWatchRef *watch);
+    void (*unwatchDescriptor)(TKPWatchRef watch);
+
     /** Timers: `callback` runs in `pumpEvents`, once or every `interval` seconds. */
     TKPStatus (*timerCreate)(double interval, bool repeats, void (*callback)(void *context), void *context, TKPTimerRef *timer);
     void (*timerCancel)(TKPTimerRef timer);
@@ -241,6 +341,13 @@ typedef struct TKPInterface {
     /** The native surface of the window (not retained), or null with `kTKPSurfaceNone`. */
     void *(*windowNativeSurface)(TKPWindowRef window, TKPSurfaceKind *kind);
 
+    /**
+     * The connection to the windowing system a renderer needs along with a
+     * window's surface (a `wl_display *` for Wayland, a `Display *` for
+     * X11), or null with `kTKPSurfaceNone`. Not retained.
+     */
+    void *(*nativeDisplay)(TKPSurfaceKind *kind);
+
     /** Displays. */
     size_t (*displayCount)(void);
     TKPStatus (*displayInfo)(size_t index, TKPDisplayInfo *info);
@@ -253,10 +360,13 @@ typedef struct TKPInterface {
     void (*textInputBegin)(TKPWindowRef window);
     void (*textInputSetCaret)(TKPWindowRef window, TKPRect caret);
     void (*textInputEnd)(TKPWindowRef window);
+    /** What the field is for, and the text around the caret, so an input method can offer better candidates. */
+    void (*textInputSetPurpose)(TKPWindowRef window, TKPTextInputPurpose purpose);
+    void (*textInputSetSurroundingText)(TKPWindowRef window, const char *text, int32_t cursor, int32_t anchor);
 
     /**
-     * An optional capability by name ("bluetooth", "wifi", "display"; the
-     * names and tables are in TKPBluetooth.h, TKPWiFi.h and TKPDisplay.h),
+     * An optional capability by name; each name, with its table, is in
+     * its own header (`kTKP...Extension` in `TKP<Name>.h`),
      * or null when the platform has none. `version` is the extension's
      * version the caller was built for.
      */
