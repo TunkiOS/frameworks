@@ -11,10 +11,12 @@ public enum PlatformEvent: Equatable {
     case moved(window: PlatformWindow.ID, origin: CGPoint)
     case focus(window: PlatformWindow.ID, focused: Bool)
     case redraw(window: PlatformWindow.ID)
-    /// A mouse button or finger; `identifier` is the button number or the finger.
-    case pointer(window: PlatformWindow.ID, phase: PointerPhase, location: CGPoint, identifier: Int, isTouch: Bool, pressure: Double, modifiers: KeyModifiers)
+    /// A pointer; `identifier` names one from `down` to `up` or `cancel` (the mouse is always 0). Moves are coalesced, and focus loss cancels every pointer in contact.
+    case pointer(window: PlatformWindow.ID, phase: PointerPhase, location: CGPoint, identifier: Int, kind: PointerKind, buttons: PointerButtons, pressure: Double, modifiers: KeyModifiers)
+    /// Relative motion of a locked pointer, in pixels.
+    case pointerDelta(window: PlatformWindow.ID, delta: CGVector)
     case scroll(window: PlatformWindow.ID, location: CGPoint, delta: CGVector, precise: Bool, modifiers: KeyModifiers)
-    /// A key; `characters` is the text it produces under the current layout, when it produces any.
+    /// A key; `code` is a USB HID usage ID from the keyboard page, naming the physical key; `characters` is the text it produces under the current layout, when it produces any.
     case key(window: PlatformWindow.ID, code: Int, isDown: Bool, isRepeat: Bool, characters: String?, modifiers: KeyModifiers)
     /// Text a person typed or composed.
     case text(window: PlatformWindow.ID, String)
@@ -184,7 +186,8 @@ extension PlatformEvent {
         case .pointer:
             let p = event.u.pointer
             self = .pointer(window: window, phase: PointerPhase(p.phase), location: p.location.cgPoint, identifier: Int(p.pointerId),
-                            isTouch: p.isTouch, pressure: p.pressure, modifiers: modifiers)
+                            kind: PointerKind(p.kind), buttons: PointerButtons(rawValue: p.buttons.rawValue), pressure: p.pressure, modifiers: modifiers)
+        case .pointerDelta: self = .pointerDelta(window: window, delta: CGVector(dx: event.u.pointerDelta.dx, dy: event.u.pointerDelta.dy))
         case .scroll:
             let s = event.u.scroll
             self = .scroll(window: window, location: s.location.cgPoint, delta: CGVector(dx: s.dx, dy: s.dy), precise: s.precise, modifiers: modifiers)
