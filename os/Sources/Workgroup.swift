@@ -51,12 +51,16 @@ extension WorkGroup {
         Unmanaged.passUnretained(self).toOpaque()
     }
 
+    /// A Mach send right for the workgroup, which another process can
+    /// make a workgroup of. Returns 0 on failure.
     public func copyPort() -> mach_port_t {
         var port: mach_port_t = 0
         _ = os.copyPort(handle, &port)
         return port
     }
 
+    /// The workgroup a port from `copyPort()` names, or nil if there is
+    /// none. Only macOS supports this; elsewhere it is always nil.
     public convenience init?(port: mach_port_t, name: String? = nil) {
         #if os(macOS)
         let cName = name.map { strdup($0)! }
@@ -68,6 +72,8 @@ extension WorkGroup {
         #endif
     }
 
+    /// A new workgroup that joins the same work as this one, optionally
+    /// with its own name, or nil on failure.
     public func copy(name: String? = nil) -> WorkGroup? {
         let copied = name.withOptionalCString { createWithWorkgroup($0, handle) }
         return copied.map { Unmanaged<WorkGroup>.fromOpaque($0).takeRetainedValue() }
@@ -78,35 +84,48 @@ extension WorkGroup {
         fileprivate let storage: TokenStorage
     }
 
+    /// Adds the calling thread to the workgroup, and returns the token
+    /// to leave it with.
     public func join() -> JoinToken {
         let token = JoinToken(storage: TokenStorage())
         _ = joinWorkgroup(handle, token.storage.bytes)
         return token
     }
 
+    /// Removes the calling thread from the workgroup it joined with
+    /// `token`.
     public func leave(token: JoinToken) {
         leaveWorkgroup(handle, token.storage.bytes)
     }
 
+    /// Marks the workgroup cancelled: threads can no longer join it.
     public func cancel() {
         cancelWorkgroup(handle)
     }
 
+    /// Whether the workgroup is cancelled.
     public var isCancelled: Bool {
         testCancelWorkgroup(handle)
     }
 
+    /// How many threads the system suggests should work in parallel in
+    /// this workgroup.
     public var maxParallelThreads: Int {
         Int(maxThreads(handle, nil))
     }
 
+    /// Gives the workgroup memory its threads share, for at most
+    /// `max_workers` threads. `destruct` frees it when the workgroup ends.
     public func setWorkingArena(arena: UnsafeMutableRawPointer?, max_workers: UInt32,
                                 destruct: @convention(c) (UnsafeMutableRawPointer?) -> Void) {
         _ = setArena(handle, arena, max_workers, destruct)
     }
 
+    /// A thread's index within the working arena.
     public typealias Index = UInt32
 
+    /// The workgroup's working arena, and the calling thread's index in
+    /// it.
     public var workingArena: (UnsafeMutableRawPointer?, Index) {
         var index: UInt32 = 0
         let arena = getArena(handle, &index)
@@ -128,20 +147,26 @@ private final class TokenStorage {
 }
 
 extension WorkGroup: Repeatable {
+    /// Starts an interval of work at `timestamp`, due by `deadline`,
+    /// both in Mach absolute time.
     public func start(at timestamp: UInt64, deadline: UInt64) {
         _ = intervalStart(handle, timestamp, deadline, nil)
     }
 
+    /// Moves the deadline of the current interval.
     public func updateDeadline(deadline: UInt64) {
         _ = intervalUpdate(handle, deadline, nil)
     }
 
+    /// Ends the current interval.
     public func finish() {
         _ = intervalFinish(handle, nil)
     }
 }
 
 extension WorkGroupParallel {
+    /// A new workgroup for parallel work, optionally named, or nil on
+    /// failure.
     public convenience init?(name: String? = nil) {
         let cName = name.map { strdup($0)! }
         defer { free(cName) }
