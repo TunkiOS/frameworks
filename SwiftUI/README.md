@@ -48,9 +48,8 @@ commits at build time, into paths `.gitignore` lists:
 Swift Numerics, Swift Syntax (for macros), SymbolLocator and
 DarwinPrivateFrameworks remain package dependencies.
 
-`Stubs/libswiftDemangle.tbd` lists the exports of Swift's
-`libswiftDemangle.dylib` that Compute calls. The iOS SDK does not ship this
-library, but the Swift runtime directory does.
+Compute calls Swift's `libswiftDemangle.dylib`. The iOS SDK does not ship
+it; `Scripts/build-swift-runtime.sh` builds it, so link against that build.
 
 ## Changes for Apple's ABI
 
