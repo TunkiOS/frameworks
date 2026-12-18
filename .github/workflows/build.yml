@@ -84,3 +84,42 @@ jobs:
           name: swift-overlays-${{ matrix.artifact }}
           path: swift-overlays-${{ matrix.artifact }}.tar.gz
           retention-days: 7
+
+  # Swift's runtime and standard library from swift.org's sources
+  # (Scripts/build-swift-runtime.sh) for iOS arm64 and for macOS on both
+  # architectures. The first build takes about an hour; the cache keeps the
+  # libraries, keyed by the script, its patches and the Xcode.
+  swift-stdlib:
+    name: Swift standard library ${{ matrix.target }}
+    runs-on: xcode-27
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [iphoneos-arm64, macosx-arm64, macosx-x86_64]
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Restore the libraries
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: .build/swift-source/install/${{ matrix.target }}
+          key: swift-stdlib-${{ matrix.target }}-${{ hashFiles('Scripts/build-swift-runtime.sh', 'Scripts/swift-runtime-*.patch', 'Scripts/darwin-toolchain.sh') }}-${{ env.DEVELOPER_DIR }}
+
+      - name: Build the libraries
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          command -v ninja >/dev/null || brew install ninja
+          Scripts/build-swift-runtime.sh ${{ matrix.target }}
+
+      - name: Pack the libraries
+        run: tar -czf swift-stdlib-${{ matrix.target }}.tar.gz -C .build/swift-source/install/${{ matrix.target }} .
+
+      - name: Upload the libraries
+        uses: actions/upload-artifact@v4
+        with:
+          name: swift-stdlib-${{ matrix.target }}
+          path: swift-stdlib-${{ matrix.target }}.tar.gz
+          retention-days: 7
