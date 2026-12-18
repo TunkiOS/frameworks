@@ -22,3 +22,4 @@ SafariServices ios-x86_64
 Metal ios-x86_64
 Foundation *
 System *
+RealityFoundation ios-x86_64
