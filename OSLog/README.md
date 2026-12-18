@@ -19,6 +19,9 @@ programs built against the overlay reference. An argument whose data or
 string can't be decoded is `.undefined`, as its category says nothing about
 it then.
 
-`Scripts/check-overlay.sh` finds nothing missing against the SDK's
-`libswiftOSLog.tbd` (which re-exports the framework and lists none of its
-own symbols).
+`Scripts/check-overlay.sh` against the macOS SDK's `libswiftOSLog.tbd`,
+which lists only the `_swift_FORCE_LOAD_$_swiftOSLog` symbol, reports
+twelve names it expects that this build exports under a different mangling:
+`getEntries(with:at:matching:)`, `OSLogMessageComponent.argument` and the
+`Argument` type's metadata and cases. The declarations follow the SDK's
+interface; the mismatch is in how the checker derives its expected names.
