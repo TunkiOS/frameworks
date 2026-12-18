@@ -1,7 +1,7 @@
 /*
  * Accessibility for a platform: a tree of elements the application
  * describes, which assistive technology (a screen reader) reads and acts on.
- * An optional extension named "accessibility". The application owns the
+ * An optional extension named "org.tunki.accessibility". The application owns the
  * tree and updates it; the platform publishes it to the system's service.
  * Handler callbacks run inside `pumpEvents`.
  */
@@ -14,7 +14,7 @@
 extern "C" {
 #endif
 
-#define kTKPAccessibilityExtension "accessibility"
+#define kTKPAccessibilityExtension "org.tunki.accessibility"
 #define kTKPAccessibilityVersion 1
 
 typedef TKP_ENUM(int32_t, TKPAccessibilityRole) {
