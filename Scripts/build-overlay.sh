@@ -49,12 +49,12 @@ includes=()
 [ -d "$module/include" ] && includes=(-I "$module/include")
 
 # Compiler flags of the module's own, one per line, in <Module>/swiftc-flags.
-# $PLATFORM_DIR in one is the SDK's platform directory, the selected
+# $SDK_DIR in one is the SDK being built against, and $PLATFORM_DIR in one is the SDK's platform directory, the selected
 # Xcode's (XCTest's frameworks are there, not in the SDK).
 platform_dir=$(darwin_platform_path "$platform")
 flags=()
 if [ -f "$module/swiftc-flags" ]; then
-    while IFS= read -r flag; do [ -n "$flag" ] && flags+=("${flag//\$PLATFORM_DIR/$platform_dir}"); done < "$module/swiftc-flags"
+    while IFS= read -r flag; do [ -n "$flag" ] && flag=${flag//\$PLATFORM_DIR/$platform_dir}; flags+=("${flag//\$SDK_DIR/$sdk}"); done < "$module/swiftc-flags"
 fi
 
 # Mac Catalyst's frameworks and Swift modules are under the macOS SDK's
