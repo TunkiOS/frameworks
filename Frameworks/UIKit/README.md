@@ -1,0 +1,42 @@
+# UIKit
+
+UIKit as a framework of its own: the Objective-C interface is the headers in
+`Headers/`, written for this project from Apple's public documentation, and
+every class behind them is Swift, declared with `@objc @implementation`. A
+program built against the SDK sees plain Objective-C classes, so it can
+subclass them from Objective-C or Swift, generic Swift subclasses included
+(`Tests/ResponderTests.swift` checks that).
+
+Build and test, on a Mac with Xcode:
+
+    Scripts/build-framework.sh UIKit <output directory>
+    Scripts/test-framework.sh UIKit
+
+`FRAMEWORK_TARGET` picks the target: Mac Catalyst (`arm64-apple-ios18.0-macabi`,
+or `x86_64-` for Intel) by default, which Mac Catalyst programs, Darwin
+loaders and Tunki OS share; `arm64-apple-macos15.0` and the iOS and
+simulator triples work too.
+
+What the library must keep to:
+
+- The framework's headers, not the SDK's, define `UIKit` while it builds, and
+  the build puts Catalyst's own frameworks directory (where the SDK's UIKit
+  lives) off the search path.
+- A stored property of a type whose size can change under library evolution
+  (`Date`, say) can't live in an `@implementation`; it goes in a final
+  object kept in an `@nonobjc` property.
+- Everything is built over the public interfaces of the frameworks below it.
+
+## Present
+
+- `UIResponder`: the responder chain (`nextResponder`), first responder
+  hand-over, action routing through `canPerformAction:withSender:` and
+  `targetForAction:withSender:`, the undo manager of the chain, and the
+  editing actions.
+
+## Missing
+
+Everything else: touches and presses (`UITouch`, `UIPress`, `UIEvent`) with
+the touch and press methods of `UIResponder`, key commands and menu
+building, input views and text input, user activities, and every other class
+and function of UIKit.
