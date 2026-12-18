@@ -29,7 +29,7 @@ class Generic<Value>: UIResponder {
     override func selectAll(_ sender: Any?) { log.append("selectAll") }
 }
 
-func run() {
+func runResponderTests() {
     // A plain responder has no next responder and does not take focus.
     let plain = UIResponder()
     check(plain.next == nil, "a plain responder has no next responder")
@@ -78,7 +78,3 @@ func run() {
     check(generic.becomeFirstResponder() && generic.isFirstResponder, "a generic subclass takes focus")
     check((generic as UIResponder).responds(to: #selector(UIResponder.selectAll(_:))), "selectors are visible to the runtime")
 }
-
-run()
-if failures == 0 { print("ok") }
-exit(failures == 0 ? 0 : 1)
