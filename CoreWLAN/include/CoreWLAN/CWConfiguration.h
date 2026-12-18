@@ -20,7 +20,7 @@ CW_CLASS_AVAILABLE(10_6)
 @property (readonly) BOOL requireAdministratorForPower CW_AVAILABLE(10_7);
 
 /** Whether creating an ad hoc network needs an administrator. */
-@property (readonly) BOOL requireAdministratorForIBSSMode CW_AVAILABLE(10_7);
+@property (readonly) BOOL requireAdministratorForIBSSMode CW_DEPRECATED(10_7, 11_0);
 
 /** Whether networks are remembered once joined. */
 @property (readonly) BOOL rememberJoinedNetworks CW_AVAILABLE(10_7);
