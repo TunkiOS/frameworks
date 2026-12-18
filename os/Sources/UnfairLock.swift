@@ -8,6 +8,8 @@ import os.lock
     @usableFromInline
     internal let __lock: ManagedBuffer<State, os_unfair_lock>
 
+    /// A lock guarding `initialState`, which need not be `Sendable`: the
+    /// caller makes sure the state is safe to share.
     public init(uncheckedState initialState: State) {
         __lock = .create(minimumCapacity: 1) { buffer in
             buffer.withUnsafeMutablePointerToElements { $0.initialize(to: .init()) }
@@ -17,7 +19,10 @@ import os.lock
 
     /// What precondition(_:) asserts of the calling thread.
     @frozen public enum Ownership: Hashable, Sendable, BitwiseCopyable {
+        /// The calling thread holds the lock.
         case owner
+
+        /// The calling thread does not hold the lock.
         case notOwner
     }
 }
@@ -25,8 +30,10 @@ import os.lock
 /// Options for taking an OSAllocatedUnfairLock.
 @available(macOS 14.0, iOS 17.0, tvOS 17.0, watchOS 10.0, *)
 public struct OSAllocatedUnfairLockFlags: OptionSet, RawRepresentable {
+    /// The options' bits.
     public let rawValue: UInt32
 
+    /// Options from their bits.
     public init(rawValue: UInt32) {
         self.rawValue = rawValue
     }
