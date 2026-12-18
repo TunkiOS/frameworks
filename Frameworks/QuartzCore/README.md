@@ -15,6 +15,38 @@ directory, `QuartzCore/`.)
 - `CATransaction`: nesting `begin` and `commit`, the implicit transaction
   that ends with the run loop's turn, `disableActions`, `animationDuration`,
   stored values and the completion block.
+- `CATransform3D` and its functions (`CATransform3DMakeTranslation`,
+  `…Scale`, `…Rotation`, `Translate`, `Scale`, `Rotate`, `Concat`, `Invert`,
+  the affine conversions, `IsIdentity`, `IsAffine`, `EqualToTransform`).
+- `CALayer`, as state: geometry (`bounds`, `position`, `zPosition`,
+  `anchorPoint`, `transform`, `frame`, `sublayerTransform`,
+  `geometryFlipped`), appearance and contents properties, the layer tree
+  (`addSublayer:`, the `insertSublayer:` forms, `replaceSublayer:with:`,
+  `removeFromSuperlayer`, `sublayers`, `mask`), point, rectangle and time
+  conversion (`nil` is the space above the topmost layer, whose own
+  transform counts), `hitTest:` and `containsPoint:` (by `zPosition`, then
+  order; hidden and fully transparent layers are skipped), the timing
+  properties and `convertTime:`, layout (`setNeedsLayout`, `layoutIfNeeded`,
+  `layoutSublayers`, `CALayoutManager`) and display (`setNeedsDisplay`,
+  `display`, `drawInContext:`, which makes an image for the contents when
+  the delegate or a subclass draws).
+- Actions: a change of a property asks `actionForKey:` before the value
+  changes (the delegate, then `actions`, then `style`'s `actions`, then
+  `+defaultActionForKey:`; `NSNull` stops the search) and runs what it found
+  after, unless the transaction has `disableActions`. Setting an equal value
+  asks nothing. `CAAction`, `CALayerDelegate` (including
+  `layerWillDraw:`), and `NSNull` as an action that does nothing.
+- Key-value coding: `valueForKey:` and `setValue:forKey:` reach the
+  properties; other keys are stored and read back, and key paths into points,
+  sizes and rectangles (`position.x`, `bounds.size.width`) work.
+- `presentationLayer` (a copy made through `initWithLayer:`, which the layer
+  itself leaves empty so a subclass copies its own properties) and
+  `modelLayer`.
+
+Provenance of the behavior beyond the documentation: the order of
+delegate calls, what conversion to `nil` means, the hit-test rules, the
+defaults and the key paths were read off the system's layers through the
+public API, and `Tests/LayerTests.swift` pins them.
 
 - The animation classes, with no layer needed to run them: `CAMediaTiming`
   (the protocol and the fill mode names), `CAMediaTimingFunction` (the
@@ -56,13 +88,32 @@ directory, `QuartzCore/`.)
 
 ## Missing
 
-- `CALayer` and everything built on it (another change).
-- In `CATransaction`: the timing function setting, the `kCATransaction…` key
-  constants, and waiting for animations before the completion block runs.
+Everything else. In particular:
+
+- The layer's animation methods (`addAnimation:forKey:`, `animationForKey:`,
+  `removeAnimationForKey:`, `removeAllAnimations`, `animationKeys`), and
+  `CALayer`'s conformance to `CAMediaTiming` (its timing properties are
+  declared on the class itself, without `fillMode`).
+- Compositing and rendering: nothing is drawn to a screen, `renderInContext:`
+  is absent, and `shouldRasterize`, `filters`, `mask`, shadows and the like
+  are kept but have no effect (hit testing ignores a layer's mask, and the
+  conversions use only the planar part of a transform, not its depth).
+- No commit step runs layout or display: `layoutIfNeeded` and
+  `displayIfNeeded` are called by the program.
+- The exported constants: `CATransform3DIdentity`, the `kCAGravity…`,
+  `kCAFilter…`, `kCAContentsFormat…`, `kCACornerCurve…` names and the other
+  `NSString` constants. The typed-enum types exist, with no members; build
+  values with `init(rawValue:)`. Exported data symbols cannot be written in
+  Swift.
+- `NSValue` boxing of `CATransform3D` (the Swift overlay in `QuartzCore/` has
+  its bridging), `NSSecureCoding`, `CAConstraint`, `constraints`,
+  `hasBeenCommitted`, `contentsAreFlipped`, the `onOrderIn` and `onOrderOut`
+  actions, and the layer subclasses (`CAShapeLayer`, `CATextLayer`, …).
+- In `CATransaction`: the timing function setting, the `kCATransaction…`
+  key constants, and waiting for animations before the completion block runs.
 - The animation classes' `CAAction` and `NSSecureCoding` conformances;
   `preferredFrameRateRange`; `CATransition.filter`.
-- Applying `rotationMode` along a path (it is stored and copied only), and
-  the string constants as exported symbols (see Notes).
+- Applying `rotationMode` along a path (it is stored and copied only).
 - The settling time of a spring that is allowed to be overdamped: the
   system's figures were observed to follow a different rule (see
   `SpringSolver.swift`), so this framework's are later than the system's.

@@ -1,0 +1,4 @@
+module CoreMIDI {
+    umbrella header "CoreMIDI/CoreMIDI.h"
+    export *
+}
