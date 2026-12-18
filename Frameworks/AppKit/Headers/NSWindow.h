@@ -1,0 +1,243 @@
+#import <Foundation/Foundation.h>
+#import <AppKit/NSEvent.h>
+#import <AppKit/NSResponder.h>
+#import <AppKit/NSScreen.h>
+
+NS_ASSUME_NONNULL_BEGIN
+
+@class NSView;
+@protocol NSWindowDelegate;
+
+/// Where a view is placed among its siblings, or a window among the others.
+typedef NS_ENUM(NSInteger, NSWindowOrderingMode) {
+    /// Directly above the other one.
+    NSWindowAbove = 1,
+    /// Directly below the other one.
+    NSWindowBelow = -1,
+    /// Out of the stack altogether.
+    NSWindowOut = 0,
+} NS_SWIFT_NAME(NSWindow.OrderingMode);
+
+/// The parts a window has: the bits combine, and none is a bare rectangle.
+typedef NS_OPTIONS(NSUInteger, NSWindowStyleMask) {
+    /// A bare rectangle with no title bar or border.
+    NSWindowStyleMaskBorderless = 0,
+    /// A title bar.
+    NSWindowStyleMaskTitled = 1 << 0,
+    /// A close button.
+    NSWindowStyleMaskClosable = 1 << 1,
+    /// A minimize button.
+    NSWindowStyleMaskMiniaturizable = 1 << 2,
+    /// A resize control.
+    NSWindowStyleMaskResizable = 1 << 3,
+    /// A smaller title bar, as a utility panel has.
+    NSWindowStyleMaskUtilityWindow = 1 << 4,
+    /// A window that is a modal sheet of a document.
+    NSWindowStyleMaskDocModalWindow = 1 << 6,
+    /// A panel that does not activate the application.
+    NSWindowStyleMaskNonactivatingPanel = 1 << 7,
+    /// A textured background.
+    NSWindowStyleMaskTexturedBackground = 1 << 8,
+    /// A title bar and toolbar in one.
+    NSWindowStyleMaskUnifiedTitleAndToolbar = 1 << 12,
+    /// A dark translucent heads-up panel.
+    NSWindowStyleMaskHUDWindow = 1 << 13,
+    /// The window can go full screen.
+    NSWindowStyleMaskFullScreen = 1 << 14,
+    /// The content view extends under the title bar.
+    NSWindowStyleMaskFullSizeContentView = 1 << 15,
+} NS_SWIFT_NAME(NSWindow.StyleMask);
+
+/// How a window's contents are kept; only buffered is used now.
+typedef NS_ENUM(NSUInteger, NSBackingStoreType) {
+    /// Kept in a buffer that is flushed to the screen.
+    NSBackingStoreRetained = 0,
+    /// Not kept: drawn straight to the screen.
+    NSBackingStoreNonretained = 1,
+    /// Kept in a buffer, the one to use.
+    NSBackingStoreBuffered = 2,
+} NS_SWIFT_NAME(NSWindow.BackingStoreType);
+
+/// A window on the screen that holds a tree of views and routes events to
+/// it. Here it is state: the frame, the content view, key and main status,
+/// the first responder and the style. It shows nothing and listens to
+/// nothing itself; a platform backend reads the state and feeds events in
+/// through sendEvent:.
+NS_SWIFT_UI_ACTOR
+@interface NSWindow : NSResponder
+
+/// Makes a window whose content area is the rectangle, in screen coordinates.
+- (instancetype)initWithContentRect:(NSRect)contentRect
+                          styleMask:(NSWindowStyleMask)style
+                            backing:(NSBackingStoreType)backingStoreType
+                              defer:(BOOL)flag NS_DESIGNATED_INITIALIZER;
+/// Makes a window on the screen; nil leaves it to the main screen.
+- (instancetype)initWithContentRect:(NSRect)contentRect
+                          styleMask:(NSWindowStyleMask)style
+                            backing:(NSBackingStoreType)backingStoreType
+                              defer:(BOOL)flag
+                             screen:(nullable NSScreen *)screen NS_DESIGNATED_INITIALIZER;
+- (instancetype)init NS_UNAVAILABLE;
+
+// MARK: Frame and content
+
+/// The frame rectangle, title bar included, in screen coordinates.
+@property (readonly) NSRect frame;
+/// Moves and resizes the window and its content view to fit.
+- (void)setFrame:(NSRect)frameRect display:(BOOL)flag;
+/// Moves the bottom left corner of the frame.
+- (void)setFrameOrigin:(NSPoint)point;
+/// Moves the window so its top left corner is at the point.
+- (void)setFrameTopLeftPoint:(NSPoint)point;
+/// Resizes the content area, keeping the top left corner of the window.
+- (void)setContentSize:(NSSize)size;
+/// The frame the content rectangle needs for a window of the style.
++ (NSRect)frameRectForContentRect:(NSRect)contentRect styleMask:(NSWindowStyleMask)style NS_SWIFT_NAME(frameRect(forContentRect:styleMask:));
+/// The content rectangle inside a frame of a window of the style.
++ (NSRect)contentRectForFrameRect:(NSRect)frameRect styleMask:(NSWindowStyleMask)style NS_SWIFT_NAME(contentRect(forFrameRect:styleMask:));
+/// The frame this window needs for the content rectangle.
+- (NSRect)frameRectForContentRect:(NSRect)contentRect NS_SWIFT_NAME(frameRect(forContentRect:));
+/// The content rectangle inside a frame, for this window.
+- (NSRect)contentRectForFrameRect:(NSRect)frameRect NS_SWIFT_NAME(contentRect(forFrameRect:));
+/// The area views can lay out in, in window coordinates.
+@property (readonly) NSRect contentLayoutRect;
+/// The top of the view tree. Setting it takes it out of its old superview and fits it to the content area.
+@property (nullable, strong) __kindof NSView *contentView;
+/// The smallest size the user can resize to; kept, not enforced here.
+@property NSSize minSize;
+/// The largest size the user can resize to; kept, not enforced here.
+@property NSSize maxSize;
+/// The parts of the window. Changing it keeps the content rectangle.
+@property NSWindowStyleMask styleMask;
+/// The text in the title bar.
+@property (copy) NSString *title;
+/// The screen most of the window is on, or nil if there are none.
+@property (nullable, readonly, strong) NSScreen *screen;
+/// How many pixels make a point on the window's screen.
+@property (readonly) CGFloat backingScaleFactor;
+/// Converts a point from window coordinates to screen coordinates.
+- (NSPoint)convertPointToScreen:(NSPoint)point NS_SWIFT_NAME(convertPoint(toScreen:));
+/// Converts a point from screen coordinates to window coordinates.
+- (NSPoint)convertPointFromScreen:(NSPoint)point NS_SWIFT_NAME(convertPoint(fromScreen:));
+/// Converts a rectangle from window coordinates to screen coordinates.
+- (NSRect)convertRectToScreen:(NSRect)rect NS_SWIFT_NAME(convertToScreen(_:));
+/// Converts a rectangle from screen coordinates to window coordinates.
+- (NSRect)convertRectFromScreen:(NSRect)rect NS_SWIFT_NAME(convertFromScreen(_:));
+
+// MARK: Appearance
+
+/// The opacity of the whole window, from 0 to 1.
+@property CGFloat alphaValue;
+/// Whether the window is opaque. Yes by default.
+@property (getter=isOpaque) BOOL opaque NS_SWIFT_NAME(isOpaque);
+/// Whether the window has a shadow. Yes by default.
+@property BOOL hasShadow;
+/// Whether mouse events pass through the window.
+@property BOOL ignoresMouseEvents;
+/// Whether mouse-moved events are delivered to the first responder.
+@property BOOL acceptsMouseMovedEvents;
+/// Whether closing the window releases it; yes by default, and only kept here.
+@property (getter=isReleasedWhenClosed) BOOL releasedWhenClosed NS_SWIFT_NAME(isReleasedWhenClosed);
+
+// MARK: Ordering and status
+
+/// The number that names the window to events, or -1 until it has been shown.
+@property (readonly) NSInteger windowNumber;
+/// Whether the window is on screen.
+@property (readonly, getter=isVisible) BOOL visible NS_SWIFT_NAME(isVisible);
+/// Puts the window in front of the others and shows it.
+- (void)orderFront:(nullable id)sender;
+/// Puts the window behind the others.
+- (void)orderBack:(nullable id)sender;
+/// Puts the window in front, even if it would not be.
+- (void)orderFrontRegardless;
+/// Takes the window off the screen without closing it.
+- (void)orderOut:(nullable id)sender;
+/// Shows the window and makes it the key window.
+- (void)makeKeyAndOrderFront:(nullable id)sender;
+/// Whether the window receives key events.
+@property (readonly, getter=isKeyWindow) BOOL keyWindow NS_SWIFT_NAME(isKeyWindow);
+/// Whether the window is the main one.
+@property (readonly, getter=isMainWindow) BOOL mainWindow NS_SWIFT_NAME(isMainWindow);
+/// Whether the window may become the key window: yes if it is titled.
+@property (readonly) BOOL canBecomeKeyWindow;
+/// Whether the window may become the main window: yes if it is titled or resizable.
+@property (readonly) BOOL canBecomeMainWindow;
+/// Makes this the key window if it can be.
+- (void)makeKeyWindow;
+/// Makes this the main window if it can be.
+- (void)makeMainWindow;
+/// Called when the window became the key window.
+- (void)becomeKeyWindow;
+/// Called when the window stopped being the key window.
+- (void)resignKeyWindow;
+/// Called when the window became the main window.
+- (void)becomeMainWindow;
+/// Called when the window stopped being the main window.
+- (void)resignMainWindow;
+/// Whether the window is minimized.
+@property (readonly, getter=isMiniaturized) BOOL miniaturized NS_SWIFT_NAME(isMiniaturized);
+/// Minimizes the window if it is visible.
+- (void)miniaturize:(nullable id)sender;
+/// Brings back a minimized window.
+- (void)deminiaturize:(nullable id)sender;
+/// Closes the window if its delegate agrees and it has a close button.
+- (void)performClose:(nullable id)sender;
+/// Closes the window: tells the delegate and takes it off the screen.
+- (void)close;
+
+// MARK: Responders and events
+
+/// The responder that receives key events: the window itself when none was chosen.
+@property (readonly, strong) NSResponder *firstResponder;
+/// Makes the responder first responder if the current one resigns and it accepts. Nil, or the window, resets it.
+- (BOOL)makeFirstResponder:(nullable NSResponder *)responder;
+/// The view that is made first responder when the window first shows.
+@property (nullable, strong) NSView *initialFirstResponder;
+/// Routes an event: mouse events to the view under the pointer, or for a drag or release to the view the press started on; key events to the first responder; scroll wheel events to the view under the pointer; and enter and exit events to the owner of their tracking area.
+- (void)sendEvent:(NSEvent *)event NS_SWIFT_NAME(sendEvent(_:));
+/// Marks the window as needing to display; displays the views that are marked if it is visible.
+- (void)displayIfNeeded;
+/// Displays the content view tree if the window is visible.
+- (void)display;
+/// Lays out the views that are marked.
+- (void)layoutIfNeeded;
+
+/// The object told about changes to the window. Not retained.
+@property (nullable, weak) id<NSWindowDelegate> delegate;
+
+/// The window whose number it is, or nil. For events, which carry only a number.
++ (nullable NSWindow *)_compatWindowWithNumber:(NSInteger)windowNumber NS_SWIFT_NAME(_compatWindow(withNumber:));
+
+@end
+
+/// What a window tells its delegate. Every method is optional; each notification has the window as its object.
+@protocol NSWindowDelegate <NSObject>
+@optional
+/// Asked before the window closes; no keeps it open.
+- (BOOL)windowShouldClose:(NSWindow *)sender;
+/// The window is about to close.
+- (void)windowWillClose:(NSNotification *)notification;
+/// The window became the key window.
+- (void)windowDidBecomeKey:(NSNotification *)notification;
+/// The window stopped being the key window.
+- (void)windowDidResignKey:(NSNotification *)notification;
+/// The window became the main window.
+- (void)windowDidBecomeMain:(NSNotification *)notification;
+/// The window stopped being the main window.
+- (void)windowDidResignMain:(NSNotification *)notification;
+/// The window is about to resize; the answer is the size to use.
+- (NSSize)windowWillResize:(NSWindow *)sender toSize:(NSSize)frameSize;
+/// The window changed size.
+- (void)windowDidResize:(NSNotification *)notification;
+/// The window moved.
+- (void)windowDidMove:(NSNotification *)notification;
+/// The window is about to be minimized.
+- (void)windowWillMiniaturize:(NSNotification *)notification;
+/// The window was minimized.
+- (void)windowDidMiniaturize:(NSNotification *)notification;
+/// The window was brought back from the minimized state.
+- (void)windowDidDeminiaturize:(NSNotification *)notification;
+@end
+
+NS_ASSUME_NONNULL_END
