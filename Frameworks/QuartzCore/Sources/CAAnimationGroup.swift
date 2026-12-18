@@ -1,0 +1,13 @@
+import Foundation
+
+@objc @implementation
+extension CAAnimationGroup {
+    /// Makes an animation with the default settings.
+    @objc override init() { super.init() }
+
+    /// The animations in the group.
+    @objc var animations: [CAAnimation]? {
+        get { state.animations }
+        set { state.animations = newValue }
+    }
+}
