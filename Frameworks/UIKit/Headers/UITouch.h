@@ -1,7 +1,7 @@
 #import <Foundation/Foundation.h>
 #import <CoreGraphics/CoreGraphics.h>
 
-@class UIView, UIWindow;
+@class UIView, UIWindow, UIGestureRecognizer;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -71,6 +71,11 @@ NS_SWIFT_UI_ACTOR
 - (CGPoint)locationInView:(nullable UIView *)view;
 /// Where the touch was before its latest move, in a view's coordinates.
 - (CGPoint)previousLocationInView:(nullable UIView *)view;
+
+/// The gesture recognizers the touch is being delivered to, set when it began.
+@property (nonatomic, readonly, copy) NSArray<UIGestureRecognizer *> *gestureRecognizers;
+/// Sets the recognizers of the touch, for the code that delivers touches.
+- (void)_compatSetGestureRecognizers:(NSArray<UIGestureRecognizer *> *)recognizers;
 
 /// The touch's position in its window's coordinates.
 @property (nonatomic, readonly) CGPoint windowLocation;
