@@ -29,6 +29,8 @@ CATransaction.commit()
 check(CATransaction.animationDuration == 0.25, "settings are gone after commit")
 CATransaction.commit()
 
+runAnimationTests()
+
 let finished = DispatchSemaphore(value: 0)
 DispatchQueue.main.async {
     check(done == 1, "the completion block ran once after commit")
