@@ -75,6 +75,11 @@ jobs:
             echo "::endgroup::"
           done
 
+      - name: Build System
+        env:
+          OVERLAY_TARGET: ${{ matrix.target }}
+        run: Scripts/build-system.sh .build/swift-runtime/${{ matrix.artifact }}
+
       - name: Pack the overlays
         run: tar -czf swift-overlays-${{ matrix.artifact }}.tar.gz -C .build/swift-runtime/${{ matrix.artifact }} .
 
