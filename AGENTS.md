@@ -96,6 +96,11 @@ lightly reword Apple's documentation; describe the behavior and, where it
 helps, link to Apple's page. Quoting Apple's text is allowed only where its
 license permits it.
 
+A declaration that is only a stub, one whose body stops the program because
+the behavior is not written yet (for example, the output of
+`Scripts/stub-interface.py`), needs no comment. The comment is written with
+the body, when the declaration gets real behavior.
+
 ## 5. Undocumented behavior
 
 Apple's libraries sometimes do things their documentation does not say, and
