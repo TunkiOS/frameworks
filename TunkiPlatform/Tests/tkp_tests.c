@@ -16,6 +16,13 @@
 static int failures;
 #define CHECK(condition) do { if (!(condition)) { printf("FAIL line %d: %s\n", __LINE__, #condition); failures++; } } while (0)
 
+static int watched_ready;
+static void on_ready(void *context, int descriptor, TKPWatchEvents events) {
+    char byte;
+    (void)context;
+    if ((events & kTKPWatchReadable) && read(descriptor, &byte, 1) == 1) watched_ready++;
+}
+
 static int events, resized, redraws, wakes, fired;
 static void deliver(void *context, const TKPEvent *event) {
     (void)context;
@@ -190,6 +197,32 @@ int main(void) {
         rmdir(directory);
     }
     CHECK(platform->extension(kTKPNetworkExtension, kTKPNetworkVersion) == NULL);
+
+    /* A loop of the host's own can poll the platform's descriptor, and a watched descriptor runs in the turn. */
+    {
+        int fds[2];
+        TKPWatchRef watch = NULL;
+        CHECK(platform->pollDescriptor() >= 0);
+        CHECK(platform->nextDeadline() < 0 || platform->nextDeadline() >= 0);
+        CHECK(pipe(fds) == 0);
+        CHECK(platform->watchDescriptor(fds[0], kTKPWatchReadable, on_ready, NULL, &watch) == kTKPStatusSuccess && watch);
+        CHECK(platform->watchDescriptor(-1, kTKPWatchReadable, on_ready, NULL, &watch) == kTKPStatusInvalid);
+        platform->pumpEvents(0);
+        CHECK(watched_ready == 0);
+        CHECK(write(fds[1], "x", 1) == 1);
+        CHECK(platform->pumpEvents(1.0) >= 1 && watched_ready == 1);
+        platform->unwatchDescriptor(watch);
+        CHECK(write(fds[1], "y", 1) == 1);
+        platform->pumpEvents(0.01);
+        CHECK(watched_ready == 1);
+        close(fds[0]);
+        close(fds[1]);
+        platform->wake();
+        CHECK(platform->nextDeadline() == 0);
+        platform->pumpEvents(0);
+        TKPSurfaceKind kind = kTKPSurfaceSDL;
+        CHECK(platform->nativeDisplay(&kind) == NULL && kind == kTKPSurfaceNone);
+    }
 
     platform->shutdown();
     if (failures == 0) printf("ok\n");
