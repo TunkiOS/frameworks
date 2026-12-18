@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds a framework (Mac Catalyst, for the Mac this runs on) and runs its
+# Builds a framework (Mac Catalyst, or macOS for AppKit, on the Mac this runs on) and runs its
 # tests: Frameworks/<Name>/Tests/*.swift is one program compiled against the
 # built framework's headers and Swift module, and run with the framework
 # loaded from the build directory.
@@ -12,12 +12,19 @@ cd "$(dirname "$0")/.."
 name=$1
 out=.build/framework-tests
 case $(uname -m) in arm64) arch=arm64 ;; *) arch=x86_64 ;; esac
-target=$arch-apple-ios18.0-macabi
-FRAMEWORK_TARGET=$target FRAMEWORK_INSTALL_NAME=@rpath/$name.framework/$name Scripts/build-framework.sh "$name" "$out" >/dev/null
+# AppKit exists on macOS only; the others are built for Mac Catalyst.
+flags=()
 sdk=$(darwin_sdk macosx)
-support=$sdk/System/iOSSupport
+if [ "$name" = AppKit ]; then
+    target=$arch-apple-macos15.0
+else
+    target=$arch-apple-ios18.0-macabi
+    support=$sdk/System/iOSSupport
+    flags+=(-I "$support/usr/lib/swift" -Xcc -isystem -Xcc "$support/usr/include")
+fi
+FRAMEWORK_TARGET=$target FRAMEWORK_INSTALL_NAME=@rpath/$name.framework/$name Scripts/build-framework.sh "$name" "$out" >/dev/null
 darwin_swiftc macosx -target "$target" -sdk "$sdk" -swift-version 5 -F "$out" \
-    -I "$support/usr/lib/swift" -Xcc -isystem -Xcc "$support/usr/include" \
+    ${flags[@]+"${flags[@]}"} \
     Frameworks/"$name"/Tests/*.swift -framework "$name" -Xlinker -rpath -Xlinker "$PWD/$out" \
     -o "$out/${name}Tests"
 "$out/${name}Tests"
