@@ -6,6 +6,8 @@ func check(_ condition: @autoclosure () -> Bool, _ message: String, line: Int = 
     if !condition() { print("FAIL line \(line): \(message)"); failures += 1 }
 }
 
+runLayerTests()
+
 // Transactions nest, carry settings, and run their completion block on commit.
 check(CATransaction.animationDuration == 0.25 && !CATransaction.disableActions, "defaults: a quarter second, actions on")
 
