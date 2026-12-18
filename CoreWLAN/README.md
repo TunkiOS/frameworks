@@ -27,7 +27,8 @@ through the platform layer's Wi-Fi extension (`org.tunki.wifi`, see
   properties, the `kCWSecurityMode`, `kCWPHYMode`, `kCWOpMode`,
   `kCWInterfaceState` and `kCWScanType` values, the `kCWScanKey`,
   `kCWAssocKey` and `kCWIBSSKey` dictionary keys, and the `kCW...Notification`
-  names.
+  names. `CWInterface`'s first-generation readers are properties, as they
+  were then.
 
 ## What the platform can and cannot do
 
@@ -57,13 +58,15 @@ and no way to cancel a scan.
 - Callbacks reach a delegate on the main queue; notifications of the first
   generation are posted on the platform queue, with the interface name as
   the object.
-- The first generation's constant values (`kCWScanType...`, the keys'
-  strings, notification strings) are reconstructed from recollection of the
-  archived documentation, which is not available here; the numbers that
-  matter to compiled programs for security modes, PHY modes, operating
-  modes and interface states follow the ordering of the current enumerations.
-  Treat the scan type values, the dictionary key strings and the string
-  values of the notification names as unconfirmed.
+- The first generation's declarations (method and property names, the
+  parameter dictionary keys' symbols, the numeric values of the security
+  mode, PHY mode, operating mode, interface state and scan type sets, the
+  old error names, and the notification symbols) were checked against the
+  published headers of that release and match. **Not confirmed:** the string
+  values behind the `kCWScanKey`, `kCWAssocKey` and `kCWIBSSKey` symbols,
+  the notification names and the error domain. The headers declare these as
+  extern constants without their text. Programs that use the symbols are
+  unaffected; programs that hard-code the strings may not match.
 - Deprecation of the first generation is marked with a plain deprecation
   attribute: Swift treats an API deprecated before macOS 10.10 as
   unavailable, which would hide it from Swift callers.
@@ -86,5 +89,5 @@ extension and once without it.
 Apple's public documentation and the SDK's headers for declarations
 (names, signatures, enumeration values), the `.tbd` for exported symbol
 names, and the platform layer's headers. No implementation source of any
-Apple library was used. The first generation's declarations come from the
-published API of those releases, as remembered, not from files.
+Apple library was used. The first generation's declarations and values were
+taken from the declarations published for those releases.
