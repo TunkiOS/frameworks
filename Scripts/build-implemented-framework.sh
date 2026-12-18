@@ -50,6 +50,16 @@ case $target in
     [ -n "$install_name" ] || install_name=/System/Library/Frameworks/$name.framework/$name ;;
 esac
 
+# AppKit's headers import QuartzCore's: the in-repo framework goes into the
+# output directory first, where -F finds it ahead of the SDK's.
+if [ "$name" = AppKit ] && [ ! -d "$out/QuartzCore.framework" ]; then
+    case $install_name in
+    @rpath/*) dependency_install_name=@rpath/QuartzCore.framework/QuartzCore ;;
+    *) dependency_install_name=/System/Library/Frameworks/QuartzCore.framework/QuartzCore ;;
+    esac
+    FRAMEWORK_TARGET=$target FRAMEWORK_INSTALL_NAME=$dependency_install_name "$0" QuartzCore "$out" >/dev/null
+fi
+
 triple=$(echo "$target" | perl -pe 's/(ios|macos)[0-9.]+/$1/')
 bundle=$out/$name.framework
 rm -rf "$bundle"
