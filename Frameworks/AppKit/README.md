@@ -9,8 +9,8 @@ or Swift.
 
 Build and test, on a Mac with Xcode:
 
-    Scripts/build-framework.sh AppKit <output directory>
-    Scripts/test-framework.sh AppKit
+    Scripts/build-implemented-framework.sh AppKit <output directory>
+    Scripts/test-implemented-framework.sh AppKit
 
 AppKit builds for macOS (`arm64-apple-macos15.0` by default); `FRAMEWORK_TARGET`
 picks another, `x86_64-apple-macos15.0` for Intel.

@@ -4,7 +4,7 @@
 # built framework's headers and Swift module, and run with the framework
 # loaded from the build directory.
 #
-# Usage: Scripts/test-framework.sh <Name>
+# Usage: Scripts/test-implemented-framework.sh <Name>
 set -eu
 cd "$(dirname "$0")/.."
 . Scripts/darwin-toolchain.sh
@@ -22,7 +22,7 @@ else
     support=$sdk/System/iOSSupport
     flags+=(-I "$support/usr/lib/swift" -Xcc -isystem -Xcc "$support/usr/include")
 fi
-FRAMEWORK_TARGET=$target FRAMEWORK_INSTALL_NAME=@rpath/$name.framework/$name Scripts/build-framework.sh "$name" "$out" >/dev/null
+FRAMEWORK_TARGET=$target FRAMEWORK_INSTALL_NAME=@rpath/$name.framework/$name Scripts/build-implemented-framework.sh "$name" "$out" >/dev/null
 darwin_swiftc macosx -target "$target" -sdk "$sdk" -swift-version 5 -F "$out" \
     ${flags[@]+"${flags[@]}"} \
     Frameworks/"$name"/Tests/*.swift -framework "$name" -Xlinker -rpath -Xlinker "$PWD/$out" \
