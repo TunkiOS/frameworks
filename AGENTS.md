@@ -88,7 +88,15 @@ and ask.
    (`Scripts/check-overlay.sh`), and list any that are still missing in the
    module's README.
 
-## 4. Undocumented behavior
+## 4. Documentation comments
+
+Every public declaration, including enum cases, has a short `///` comment
+saying what it is or does, written in our own words. Do not paste or
+lightly reword Apple's documentation; describe the behavior and, where it
+helps, link to Apple's page. Quoting Apple's text is allowed only where its
+license permits it.
+
+## 5. Undocumented behavior
 
 Apple's libraries sometimes do things their documentation does not say, and
 programs depend on it. Reproduce such behavior only when:
@@ -103,13 +111,13 @@ behavior, how it was observed and on which OS version, and the test that
 pins it. Never key behavior on a bundle identifier, app name, or version
 sniffing.
 
-## 5. Layering
+## 6. Layering
 
 Mirror Apple's stack. If one framework sits on another, ours must be built
 on ours, through that layer's public interface. Fix a problem in the lowest
 layer it comes from. Lower layers never depend on higher ones.
 
-## 6. Tests and checks
+## 7. Tests and checks
 
 - Every behavior needs a test derived from documentation, a standard, or a
   recorded black-box observation.
@@ -118,7 +126,7 @@ layer it comes from. Lower layers never depend on higher ones.
 - Before finishing, review the whole diff for debugging leftovers: prints,
   dumps to files, environment-gated diagnostics, commented-out code.
 
-## 7. Commits and pull requests
+## 8. Commits and pull requests
 
 - One commit per file. When renaming or moving many files, one commit per
   folder, group, or module.
@@ -135,7 +143,7 @@ layer it comes from. Lower layers never depend on higher ones.
 - A reviewer checks the diff for code that resembles Apple's implementation
   beyond the fixed declarations. An agent may not certify its own output.
 
-## 8. When to stop and ask
+## 9. When to stop and ask
 
 Stop and ask a maintainer when:
 
