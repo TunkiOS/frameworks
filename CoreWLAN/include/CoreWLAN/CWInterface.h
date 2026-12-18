@@ -130,64 +130,97 @@ CW_CLASS_AVAILABLE(10_6)
 - (BOOL)isEqualToInterface:(CWInterface *)interface DEPRECATED_MSG_ATTRIBUTE("Compare -interfaceName.");
 
 /** The interface's system name. */
-- (NSString *)name DEPRECATED_MSG_ATTRIBUTE("Use -interfaceName.");
+@property (readonly, nullable) NSString *name DEPRECATED_MSG_ATTRIBUTE("Use -interfaceName.");
 
 /** Whether the radio is powered on. */
-- (BOOL)power DEPRECATED_MSG_ATTRIBUTE("Use -powerOn.");
+@property (readonly) BOOL power DEPRECATED_MSG_ATTRIBUTE("Use -powerOn.");
 
 /** Whether the radio is allowed to save power. */
-- (BOOL)powerSave DEPRECATED_MSG_ATTRIBUTE("No replacement.");
+@property (readonly) BOOL powerSave DEPRECATED_MSG_ATTRIBUTE("No replacement.");
+
+/** Whether the hardware is present. */
+@property (readonly) BOOL deviceAttached DEPRECATED_MSG_ATTRIBUTE("No replacement.");
+
+/** The authorization used for changes that need one. */
+@property (readwrite, nullable, retain) id authorization DEPRECATED_MSG_ATTRIBUTE("Pass an authorization to -commitConfiguration:authorization:error:.");
 
 /** The interface's channel number, as a number. */
-- (nullable NSNumber *)channel DEPRECATED_MSG_ATTRIBUTE("Use -wlanChannel.");
+@property (readonly, nullable) NSNumber *channel DEPRECATED_MSG_ATTRIBUTE("Use -wlanChannel.");
 
 /** The transmit power in milliwatts, as a number. */
-- (nullable NSNumber *)txPower DEPRECATED_MSG_ATTRIBUTE("Use -transmitPower.");
+@property (readonly, nullable) NSNumber *txPower DEPRECATED_MSG_ATTRIBUTE("Use -transmitPower.");
 
 /** The signal strength in dBm, as a number. */
-- (nullable NSNumber *)rssi DEPRECATED_MSG_ATTRIBUTE("Use -rssiValue.");
+@property (readonly, nullable) NSNumber *rssi DEPRECATED_MSG_ATTRIBUTE("Use -rssiValue.");
 
 /** The noise level in dBm, as a number. */
-- (nullable NSNumber *)noise DEPRECATED_MSG_ATTRIBUTE("Use -noiseMeasurement.");
+@property (readonly, nullable) NSNumber *noise DEPRECATED_MSG_ATTRIBUTE("Use -noiseMeasurement.");
 
 /** The transmit rate in Mbit/s, as a number. */
-- (nullable NSNumber *)txRate DEPRECATED_MSG_ATTRIBUTE("Use -transmitRate.");
+@property (readonly, nullable) NSNumber *txRate DEPRECATED_MSG_ATTRIBUTE("Use -transmitRate.");
 
 /** The physical layer mode as one of the `kCWPHYMode` values. */
-- (nullable NSNumber *)phyMode DEPRECATED_MSG_ATTRIBUTE("Use -activePHYMode.");
+@property (readonly, nullable) NSNumber *phyMode DEPRECATED_MSG_ATTRIBUTE("Use -activePHYMode.");
 
 /** The security as one of the `kCWSecurityMode` values. */
-- (nullable NSNumber *)securityMode DEPRECATED_MSG_ATTRIBUTE("Use -security.");
+@property (readonly, nullable) NSNumber *securityMode DEPRECATED_MSG_ATTRIBUTE("Use -security.");
 
 /** The connection state as one of the `kCWInterfaceState` values. */
-- (nullable NSNumber *)interfaceState DEPRECATED_MSG_ATTRIBUTE("No replacement.");
+@property (readonly, nullable) NSNumber *interfaceState DEPRECATED_MSG_ATTRIBUTE("No replacement.");
 
 /** The operating mode as one of the `kCWOpMode` values. */
-- (nullable NSNumber *)opMode DEPRECATED_MSG_ATTRIBUTE("Use -interfaceMode.");
+@property (readonly, nullable) NSNumber *opMode DEPRECATED_MSG_ATTRIBUTE("Use -interfaceMode.");
 
 /** The access point's address as six bytes. */
-- (nullable NSData *)bssidData DEPRECATED_MSG_ATTRIBUTE("Use -bssid.");
+@property (readonly, nullable) NSData *bssidData DEPRECATED_MSG_ATTRIBUTE("Use -bssid.");
 
 /** The channel numbers the radio supports. */
-- (nullable NSArray<NSNumber *> *)supportedChannels DEPRECATED_MSG_ATTRIBUTE("Use -supportedWLANChannels.");
+@property (readonly, nullable) NSArray<NSNumber *> *supportedChannels DEPRECATED_MSG_ATTRIBUTE("Use -supportedWLANChannels.");
 
 /** The physical layer modes the radio supports. */
-- (nullable NSArray<NSNumber *> *)supportedPHYModes DEPRECATED_MSG_ATTRIBUTE("No replacement.");
+@property (readonly, nullable) NSArray<NSNumber *> *supportedPHYModes DEPRECATED_MSG_ATTRIBUTE("No replacement.");
 
 /** Whether the radio can wake the system on a wireless event. */
-- (BOOL)supportsWoW DEPRECATED_MSG_ATTRIBUTE("No replacement.");
+@property (readonly) BOOL supportsWoW DEPRECATED_MSG_ATTRIBUTE("No replacement.");
 
 /** Whether the radio supports WEP. */
-- (BOOL)supportsWEP DEPRECATED_MSG_ATTRIBUTE("No replacement.");
+@property (readonly) BOOL supportsWEP DEPRECATED_MSG_ATTRIBUTE("No replacement.");
 
 /** Whether the radio supports AES-CCM. */
-- (BOOL)supportsAES_CCM DEPRECATED_MSG_ATTRIBUTE("No replacement.");
+@property (readonly) BOOL supportsAES_CCM DEPRECATED_MSG_ATTRIBUTE("No replacement.");
 
 /** Whether the radio supports ad hoc networks. */
-- (BOOL)supportsIBSS DEPRECATED_MSG_ATTRIBUTE("No replacement.");
+@property (readonly) BOOL supportsIBSS DEPRECATED_MSG_ATTRIBUTE("No replacement.");
 
 /** Whether the radio supports TKIP. */
-- (BOOL)supportsTKIP DEPRECATED_MSG_ATTRIBUTE("No replacement.");
+@property (readonly) BOOL supportsTKIP DEPRECATED_MSG_ATTRIBUTE("No replacement.");
+
+/** Whether the radio supports power management. */
+@property (readonly) BOOL supportsPMGT DEPRECATED_MSG_ATTRIBUTE("No replacement.");
+
+/** Whether the radio can act as an access point. */
+@property (readonly) BOOL supportsHostAP DEPRECATED_MSG_ATTRIBUTE("No replacement.");
+
+/** Whether the radio supports monitor mode. */
+@property (readonly) BOOL supportsMonitorMode DEPRECATED_MSG_ATTRIBUTE("No replacement.");
+
+/** Whether the radio supports WPA. */
+@property (readonly) BOOL supportsWPA DEPRECATED_MSG_ATTRIBUTE("No replacement.");
+
+/** Whether the radio supports WPA2. */
+@property (readonly) BOOL supportsWPA2 DEPRECATED_MSG_ATTRIBUTE("No replacement.");
+
+/** Whether the radio supports WME. */
+@property (readonly) BOOL supportsWME DEPRECATED_MSG_ATTRIBUTE("No replacement.");
+
+/** Whether the radio supports the short guard interval at 40 MHz. */
+@property (readonly) BOOL supportsShortGI40MHz DEPRECATED_MSG_ATTRIBUTE("No replacement.");
+
+/** Whether the radio supports the short guard interval at 20 MHz. */
+@property (readonly) BOOL supportsShortGI20MHz DEPRECATED_MSG_ATTRIBUTE("No replacement.");
+
+/** Whether the radio supports a transitional security network. */
+@property (readonly) BOOL supportsTSN DEPRECATED_MSG_ATTRIBUTE("No replacement.");
 
 /** Scans for networks with the given parameters (the `kCWScanKey` keys); returns an array. */
 - (nullable NSArray<CWNetwork *> *)scanForNetworksWithParameters:(nullable NSDictionary<NSString *, id> *)parameters error:(out NSError * _Nullable * _Nullable)error DEPRECATED_MSG_ATTRIBUTE("Use -scanForNetworksWithName:error:.");
