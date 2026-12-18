@@ -161,15 +161,21 @@ extension CWInterface {
 
     public override var hash: Int { (resolved ?? "").hashValue }
 
-    func name() -> String { resolved ?? "" }
-    func power() -> Bool { powerOn() }
-    func powerSave() -> Bool { false }
-    func channel() -> NSNumber? { current.flatMap { $0.channel > 0 ? NSNumber(value: $0.channel) : nil } }
-    func txPower() -> NSNumber? { NSNumber(value: 0) }
-    func rssi() -> NSNumber? { current.map { NSNumber(value: $0.rssi) } }
-    func noise() -> NSNumber? { current == nil ? nil : NSNumber(value: 0) }
-    func txRate() -> NSNumber? { current == nil ? nil : NSNumber(value: 0) }
-    func phyMode() -> NSNumber? {
+    var name: String? { resolved }
+    var power: Bool { powerOn() }
+    var powerSave: Bool { false }
+    var deviceAttached: Bool { resolved != nil }
+    @nonobjc fileprivate var heldAuthorization: Any?
+    var authorization: Any? {
+        get { heldAuthorization }
+        set { heldAuthorization = newValue }
+    }
+    var channel: NSNumber? { current.flatMap { $0.channel > 0 ? NSNumber(value: $0.channel) : nil } }
+    var txPower: NSNumber? { NSNumber(value: 0) }
+    var rssi: NSNumber? { current.map { NSNumber(value: $0.rssi) } }
+    var noise: NSNumber? { current == nil ? nil : NSNumber(value: 0) }
+    var txRate: NSNumber? { current == nil ? nil : NSNumber(value: 0) }
+    var phyMode: NSNumber? {
         guard current != nil else { return nil }
         switch activePHYMode() {
         case .mode11g: return NSNumber(value: kCWPHYMode11G)
@@ -177,26 +183,34 @@ extension CWInterface {
         default: return NSNumber(value: kCWPHYMode11N)
         }
     }
-    func securityMode() -> NSNumber? { current == nil ? nil : NSNumber(value: legacySecurityMode(security())) }
-    func interfaceState() -> NSNumber? {
+    var securityMode: NSNumber? { current == nil ? nil : NSNumber(value: legacySecurityMode(security())) }
+    var interfaceState: NSNumber? {
         NSNumber(value: current == nil ? kCWInterfaceStateInactive : kCWInterfaceStateRunning)
     }
-    func opMode() -> NSNumber? { NSNumber(value: kCWOpModeStation) }
-    func bssidData() -> Data? { bssid().flatMap { addressBytes($0) }.map { Data($0) } }
-    func supportedChannels() -> [NSNumber]? { nil }
-    func supportedPHYModes() -> [NSNumber]? { nil }
-    func supportsWoW() -> Bool { false }
-    func supportsWEP() -> Bool { false }
-    func supportsAES_CCM() -> Bool { false }
-    func supportsIBSS() -> Bool { false }
-    func supportsTKIP() -> Bool { false }
+    var opMode: NSNumber? { NSNumber(value: kCWOpModeStation) }
+    var bssidData: Data? { bssid().flatMap { addressBytes($0) }.map { Data($0) } }
+    var supportedChannels: [NSNumber]? { nil }
+    var supportedPHYModes: [NSNumber]? { nil }
+    var supportsWoW: Bool { false }
+    var supportsWEP: Bool { false }
+    var supportsAES_CCM: Bool { false }
+    var supportsIBSS: Bool { false }
+    var supportsTKIP: Bool { false }
+    var supportsPMGT: Bool { false }
+    var supportsHostAP: Bool { false }
+    var supportsMonitorMode: Bool { false }
+    var supportsWPA: Bool { false }
+    var supportsWPA2: Bool { false }
+    var supportsWME: Bool { false }
+    var supportsShortGI40MHz: Bool { false }
+    var supportsShortGI20MHz: Bool { false }
+    var supportsTSN: Bool { false }
 
     @objc(scanForNetworksWithParameters:error:)
     func scanForNetworks(withParameters parameters: [String: Any]?) throws -> [CWNetwork] {
         var records = try performScan()
         if let wanted = parameters?[kCWScanKeySSID] as? String { records = records.filter { $0.ssid == wanted } }
         if let wanted = parameters?[kCWScanKeyBSSID] as? String { records = records.filter { $0.bssid.lowercased() == wanted.lowercased() } }
-        if let wanted = parameters?[kCWScanKeyChannel] as? NSNumber { records = records.filter { $0.channel == wanted.intValue } }
         var networks = records.sorted { $0.rssi > $1.rssi }.map { CWNetwork(record: $0) }
         if (parameters?[kCWScanKeyMerge] as? NSNumber)?.boolValue == true { networks = Array(mergedNetworks(Set(networks))) }
         return networks
