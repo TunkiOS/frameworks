@@ -1,7 +1,7 @@
 //
 //  Publishers.CollectByTime.swift
 //
-//  Perry's own: OpenCombine has no collect(_:options:) by time.
+//  Added here: OpenCombine has no collect(_:options:) by time.
 //
 
 extension Publisher {
