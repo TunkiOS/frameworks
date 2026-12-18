@@ -250,13 +250,13 @@ index 0000000..db4f170
 @@ -0,0 +1,513 @@
 +//===----------------------------------------------------------------------===//
 +//
-+// This source file is part of the Swift.org open source project
++// This file is part of the Tunki frameworks project.
 +//
-+// Copyright (c) 2020 Apple Inc. and the Swift project authors
-+// Licensed under Apache License v2.0 with Runtime Library Exception
++// Copyright (c) 2026 the Tunki frameworks contributors
++// Released under the MIT License; see the LICENSE file in the repository root.
 +//
-+// See https://swift.org/LICENSE.txt for license information
-+// See https://swift.org/CONTRIBUTORS.txt for the list of Swift project authors
++// SPDX-License-Identifier: MIT
++//
 +//
 +//===----------------------------------------------------------------------===//
 +
@@ -769,13 +769,13 @@ index 0000000..bc59494
 @@ -0,0 +1,185 @@
 +//===----------------------------------------------------------------------===//
 +//
-+// This source file is part of the Swift.org open source project
++// This file is part of the Tunki frameworks project.
 +//
-+// Copyright (c) 2026 Apple Inc. and the Swift project authors
-+// Licensed under Apache License v2.0 with Runtime Library Exception
++// Copyright (c) 2026 the Tunki frameworks contributors
++// Released under the MIT License; see the LICENSE file in the repository root.
 +//
-+// See https://swift.org/LICENSE.txt for license information
-+// See https://swift.org/CONTRIBUTORS.txt for the list of Swift project authors
++// SPDX-License-Identifier: MIT
++//
 +//
 +//===----------------------------------------------------------------------===//
 +
