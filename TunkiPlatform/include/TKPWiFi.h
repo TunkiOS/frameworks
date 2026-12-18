@@ -1,7 +1,7 @@
 /*
  * Wi-Fi for a platform: the interfaces, their power, scanning, joining and
  * leaving networks, and the network an interface is on. An optional
- * extension of the platform layer, named "wifi": a platform without a Wi-Fi
+ * extension of the platform layer, named "org.tunki.wifi": a platform without a Wi-Fi
  * interface, or without a backend yet, returns null for it.
  * Handler callbacks run inside `pumpEvents`.
  */
@@ -14,7 +14,7 @@
 extern "C" {
 #endif
 
-#define kTKPWiFiExtension "wifi"
+#define kTKPWiFiExtension "org.tunki.wifi"
 #define kTKPWiFiVersion 1
 
 typedef TKP_ENUM(int32_t, TKPWiFiSecurity) {
