@@ -1,0 +1,71 @@
+#!/bin/bash
+# Builds a framework implemented in Swift behind headers of its own:
+# Frameworks/<Name>/Headers is the Objective-C interface, written for this
+# project, and Frameworks/<Name>/Sources the Swift that implements it with
+# @objc @implementation. The result is <Name>.framework in the output
+# directory, with the Headers, the module map and the Swift module beside
+# the binary.
+#
+# Usage: [FRAMEWORK_TARGET=<triple>] [FRAMEWORK_INSTALL_NAME=<path>] Scripts/build-framework.sh <Name> [output directory]
+#   default output: .build/frameworks
+#   default target: arm64-apple-ios18.0-macabi, Mac Catalyst, which the
+#   programs on the other targets bind to as well (x86_64-apple-ios18.0-macabi
+#   for Intel). Also: arm64-apple-macos15.0 and x86_64-apple-macos15.0 for
+#   a macOS framework.
+#   default install name: where the system keeps the framework on that
+#   target; FRAMEWORK_INSTALL_NAME names another, @rpath/<Name>.framework/<Name>
+#   say, to run a program against a framework built here.
+set -eu
+cd "$(dirname "$0")/.."
+. Scripts/darwin-toolchain.sh
+[ $# -ge 1 ] || { echo "usage: $0 <Name> [output directory]" >&2; exit 1; }
+
+name=$1
+src=Frameworks/$name
+[ -d "$src/Sources" ] || { echo "$src/Sources: no such framework" >&2; exit 1; }
+out=${2:-.build/frameworks}
+target=${FRAMEWORK_TARGET:-arm64-apple-ios18.0-macabi}
+platform=macosx
+case $target in
+*-simulator) platform=iphonesimulator ;;
+*-macos* | *-macabi) platform=macosx ;;
+*) platform=iphoneos ;;
+esac
+sdk=$(darwin_sdk "$platform")
+
+install_name=${FRAMEWORK_INSTALL_NAME:-}
+flags=()
+case $target in
+*-macabi)
+    support=$sdk/System/iOSSupport
+    [ -n "$install_name" ] || install_name=/System/iOSSupport/System/Library/Frameworks/$name.framework/$name
+    # Catalyst's own frameworks directory is left off the search path: the
+    # SDK's UIKit is in it, and a module of that name must be ours. A
+    # framework that needs another one from there gets it by name.
+    flags+=(-I "$support/usr/lib/swift" -Xcc -isystem -Xcc "$support/usr/include") ;;
+*)
+    [ -n "$install_name" ] || install_name=/System/Library/Frameworks/$name.framework/$name ;;
+esac
+
+triple=$(echo "$target" | perl -pe 's/(ios|macos)[0-9.]+/$1/')
+bundle=$out/$name.framework
+rm -rf "$bundle"
+mkdir -p "$bundle/Headers" "$bundle/Modules/$name.swiftmodule"
+cp "$src"/Headers/*.h "$bundle/Headers/"
+cp "$src/Modules/module.modulemap" "$bundle/Modules/module.modulemap"
+
+sources=()
+while IFS= read -r file; do sources+=("$file"); done < <(find "$src/Sources" -name '*.swift' | sort)
+
+# The framework's own directory comes first, so that <Name>/<Name>.h is
+# ours and not the SDK's.
+darwin_swiftc "$platform" -target "$target" -sdk "$sdk" -F "$out" \
+    -module-name "$name" -parse-as-library -import-underlying-module \
+    -enable-library-evolution -swift-version 5 -O -wmo \
+    -emit-library -emit-module \
+    -emit-module-path "$bundle/Modules/$name.swiftmodule/$triple.swiftmodule" \
+    -emit-module-interface-path "$bundle/Modules/$name.swiftmodule/$triple.swiftinterface" \
+    ${flags[@]+"${flags[@]}"} "${sources[@]}" \
+    -Xlinker -install_name -Xlinker "$install_name" \
+    -o "$bundle/$name"
+echo "$bundle"
