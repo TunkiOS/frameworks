@@ -156,7 +156,7 @@ def main(path):
             if accessors:
                 out.append(line)
                 kept = [a for a in accessors if not re.search(r"\b(_modify|_read|unsafeAddress|unsafeMutableAddress)\b", a)]
-                if kept and not any(re.search(r"\bget\b", a) for a in kept) and not in_protocol:
+                if not any(re.search(r"\bget\b", a) for a in kept) and not in_protocol:
                     accessors = ["get"] + accessors
                 for a in accessors:
                     if re.search(r"\b(_modify|_read|unsafeAddress|unsafeMutableAddress)\b", a):
