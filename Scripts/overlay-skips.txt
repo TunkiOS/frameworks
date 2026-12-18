@@ -25,5 +25,7 @@ System *
 RealityFoundation ios-x86_64
 # CoreBluetooth is a framework of its own, built by Scripts/build-framework.sh.
 CoreBluetooth *
+# CoreWLAN is a framework of its own, built by Scripts/build-framework.sh.
+CoreWLAN *
 # MobileWiFi is a framework of its own, built by Scripts/build-framework.sh.
 MobileWiFi *
