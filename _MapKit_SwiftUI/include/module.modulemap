@@ -1,0 +1,4 @@
+module _MapKit_SwiftUI {
+    header "_MapKit_SwiftUI.h"
+    export *
+}
