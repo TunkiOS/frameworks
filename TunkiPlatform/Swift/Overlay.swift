@@ -83,7 +83,7 @@ public enum PointerPhase: Hashable {
 
 /// How the platform's windows are shown to a renderer.
 public enum SurfaceKind: Hashable {
-    case none, wayland, x11, android, coreAnimation
+    case none, wayland, x11, android, coreAnimation, sdl
 
     internal init(_ kind: TKPSurfaceKind) {
         switch kind {
@@ -91,7 +91,61 @@ public enum SurfaceKind: Hashable {
         case .X11: self = .x11
         case .android: self = .android
         case .coreAnimation: self = .coreAnimation
+        case .SDL: self = .sdl
         default: self = .none
         }
+    }
+}
+
+/// Where a gesture or drag is in its life.
+public enum EventPhase: Hashable {
+    case began, changed, ended, cancelled
+
+    internal init(_ phase: TKPPhase) {
+        switch phase {
+        case .began: self = .began
+        case .changed: self = .changed
+        case .ended: self = .ended
+        default: self = .cancelled
+        }
+    }
+}
+
+/// What a drag may do with what it carries.
+public struct DragOperations: OptionSet, Hashable {
+    public let rawValue: UInt32
+
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+
+    public static let copy = DragOperations(rawValue: TKPDragOperations.copy.rawValue)
+    public static let move = DragOperations(rawValue: TKPDragOperations.move.rawValue)
+    public static let link = DragOperations(rawValue: TKPDragOperations.link.rawValue)
+}
+
+/// A touch-pad or touch-screen gesture.
+public struct GestureEvent: Equatable {
+    public enum Kind: Hashable { case pinch, rotate, swipe }
+
+    public var kind: Kind
+    public var phase: EventPhase
+    public var location: CGPoint
+    /// For a pinch, the change of scale as a ratio minus one.
+    public var magnification: Double
+    /// For a rotation, the change of angle in radians.
+    public var rotation: Double
+    /// For a swipe, the direction as a unit vector.
+    public var direction: CGVector
+
+    internal init(_ g: TKPEvent.__Unnamed_union_u.__Unnamed_struct_gesture) {
+        switch g.kind {
+        case .pinch: kind = .pinch
+        case .rotate: kind = .rotate
+        default: kind = .swipe
+        }
+        phase = EventPhase(g.phase)
+        location = g.location.cgPoint
+        magnification = g.magnification
+        rotation = g.rotation
+        direction = CGVector(dx: g.direction.x, dy: g.direction.y)
     }
 }
