@@ -1,0 +1,24 @@
+# Module and artifact pairs CI does not build, because the module does not
+# exist in that SDK or needs something not yet in this repository. An
+# artifact is macos-x86_64, macos-arm64, ios-arm64 or ios-x86_64; * means all.
+AssetsLibrary macos-x86_64
+AssetsLibrary macos-arm64
+CarPlay macos-x86_64
+CarPlay macos-arm64
+HomeKit macos-x86_64
+HomeKit macos-arm64
+MarketplaceKit macos-x86_64
+MarketplaceKit macos-arm64
+_SpriteKit_SwiftUI macos-x86_64
+_SpriteKit_SwiftUI macos-arm64
+CreateML ios-arm64
+CreateML ios-x86_64
+IOKit ios-arm64
+IOKit ios-x86_64
+OpenCL ios-arm64
+OpenCL ios-x86_64
+SafariServices ios-arm64
+SafariServices ios-x86_64
+Metal ios-x86_64
+Foundation *
+System *
