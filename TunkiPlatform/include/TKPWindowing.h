@@ -14,7 +14,7 @@
 extern "C" {
 #endif
 
-#define kTKPWindowingExtension "windowing"
+#define kTKPWindowingExtension "org.tunki.windowing"
 #define kTKPWindowingVersion 1
 
 /** How a window is shown. */
