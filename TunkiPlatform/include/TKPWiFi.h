@@ -17,21 +17,21 @@ extern "C" {
 #define kTKPWiFiExtension "wifi"
 #define kTKPWiFiVersion 1
 
-typedef enum TKPWiFiSecurity {
+typedef TKP_ENUM(int32_t, TKPWiFiSecurity) {
     kTKPWiFiSecurityOpen = 0,
     kTKPWiFiSecurityWEP = 1,
     kTKPWiFiSecurityWPAPersonal = 2,
     kTKPWiFiSecurityWPA2Personal = 3,
     kTKPWiFiSecurityWPA3Personal = 4,
     kTKPWiFiSecurityEnterprise = 5,
-} TKPWiFiSecurity;
+};
 
-typedef enum TKPWiFiBand {
+typedef TKP_ENUM(int32_t, TKPWiFiBand) {
     kTKPWiFiBandUnknown = 0,
     kTKPWiFiBand2GHz = 1,
     kTKPWiFiBand5GHz = 2,
     kTKPWiFiBand6GHz = 3,
-} TKPWiFiBand;
+};
 
 /** A network seen in a scan, or the one an interface is on. Strings are valid for the callback only. */
 typedef struct TKPWiFiNetwork {
