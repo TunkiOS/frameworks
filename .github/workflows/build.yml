@@ -13,6 +13,7 @@ name: Build
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
@@ -137,3 +138,42 @@ jobs:
           name: swift-stdlib-${{ matrix.target }}
           path: swift-stdlib-${{ matrix.target }}.tar.gz
           retention-days: 7
+
+  # On a version tag, publishes the macOS x86_64 Swift standard library and the
+  # overlays, System and Foundation as one tarball with a fixed usr/lib/swift
+  # layout (Scripts/package-release.sh), and its checksum, for image builds to
+  # fetch by hash.
+  release:
+    name: Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [frameworks, swift-stdlib]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Download the libraries
+        uses: actions/download-artifact@v4
+        with:
+          pattern: swift-*-macos*x86_64
+          path: parts
+
+      - name: Package
+        run: |
+          set -eu
+          mkdir -p stdlib overlays
+          tar -xzf parts/swift-stdlib-macosx-x86_64/swift-stdlib-macosx-x86_64.tar.gz -C stdlib
+          tar -xzf parts/swift-overlays-macos-x86_64/swift-overlays-macos-x86_64.tar.gz -C overlays
+          name=tunki-swift-macos-x86_64-${{ github.ref_name }}.tar.gz
+          Scripts/package-release.sh stdlib overlays "$name"
+          sha256sum "$name" > "$name.sha256"
+          cat "$name.sha256"
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.ref_name }}" --repo "${{ github.repository }}" \
+            --title "${{ github.ref_name }}" --generate-notes tunki-swift-macos-x86_64-*.tar.gz*
