@@ -20,6 +20,17 @@ or a test double.
     Scripts/test-platform.sh                                      # builds and tests for this Mac
     TKP_TARGET=aarch64-linux-gnu TKP_SYSROOT=<sysroot> Scripts/build-platform.sh
 
+## From Swift
+
+The C types are declared so that Swift imports them as Swift would write
+them: enumerations are open `enum`s with short case names (`TKPStatus.success`,
+`TKPEventType.windowResized`), bit sets are `OptionSet`s
+(`TKPModifierFlags.shift`), and string and number macros are constants. On
+top of the imported types, `Swift/Overlay.swift` adds `PlatformError`,
+conversions between the C geometry types and `CGPoint`, `CGSize` and
+`CGRect`, `KeyModifiers`, and the event types the wrapper returns, so code
+using the layer works in Swift types throughout.
+
 ## Extensions
 
 Beyond the core (loop, timers, windows, clipboard, displays, text input), a
