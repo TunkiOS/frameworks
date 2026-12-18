@@ -1,0 +1,1100 @@
+import CoreGraphics
+import Foundation
+import ObjectiveC
+
+// A layer's values live in an object of their own: stored properties of
+// types whose size can change under library evolution cannot sit in the
+// class itself.
+final class LayerState {
+    var bounds = CGRect.zero
+    var position = CGPoint.zero
+    var zPosition: CGFloat = 0
+    var anchorPoint = CGPoint(x: 0.5, y: 0.5)
+    var anchorPointZ: CGFloat = 0
+    var transform = CATransform3DMakeTranslation(0, 0, 0)
+    var sublayerTransform = CATransform3DMakeTranslation(0, 0, 0)
+    var geometryFlipped = false
+    var doubleSided = true
+    var hidden = false
+    var autoresizingMask: CAAutoresizingMask = []
+
+    var contents: Any?
+    var contentsRect = CGRect(x: 0, y: 0, width: 1, height: 1)
+    var contentsCenter = CGRect(x: 0, y: 0, width: 1, height: 1)
+    var contentsGravity = CALayerContentsGravity(rawValue: "resize")
+    var contentsScale: CGFloat = 1
+    var contentsFormat = CALayerContentsFormat(rawValue: "RGBA8")
+    var minificationFilter = CALayerContentsFilter(rawValue: "linear")
+    var magnificationFilter = CALayerContentsFilter(rawValue: "linear")
+    var minificationFilterBias: Float = 0
+    var opaque = false
+    var needsDisplayOnBoundsChange = false
+    var drawsAsynchronously = false
+    var shouldRasterize = false
+    var rasterizationScale: CGFloat = 1
+
+    var edgeAntialiasingMask: CAEdgeAntialiasingMask = [.layerLeftEdge, .layerRightEdge, .layerBottomEdge, .layerTopEdge]
+    var allowsEdgeAntialiasing = false
+    var allowsGroupOpacity = true
+    var backgroundColor: CGColor?
+    var cornerRadius: CGFloat = 0
+    var maskedCorners: CACornerMask = [.layerMinXMinYCorner, .layerMaxXMinYCorner, .layerMinXMaxYCorner, .layerMaxXMaxYCorner]
+    var cornerCurve = CALayerCornerCurve(rawValue: "circular")
+    var borderWidth: CGFloat = 0
+    var borderColor: CGColor? = CGColor(gray: 0, alpha: 1)
+    var opacity: Float = 1
+    var compositingFilter: Any?
+    var filters: [Any]?
+    var backgroundFilters: [Any]?
+    var masksToBounds = false
+    var mask: CALayer?
+    var shadowColor: CGColor? = CGColor(gray: 0, alpha: 1)
+    var shadowOpacity: Float = 0
+    var shadowOffset = CGSize(width: 0, height: -3)
+    var shadowRadius: CGFloat = 3
+    var shadowPath: CGPath?
+
+    var name: String?
+    weak var delegate: CALayerDelegate?
+    var actions: [String: Any]?
+    var style: [AnyHashable: Any]?
+    /// Values stored under keys the layer does not define.
+    var extra: [String: Any] = [:]
+
+    weak var superlayer: CALayer?
+    var sublayers: [CALayer] = []
+    /// The model layer a presentation layer copies.
+    weak var model: CALayer?
+
+    var beginTime: CFTimeInterval = 0
+    var duration: CFTimeInterval = .infinity
+    var speed: Float = 1
+    var timeOffset: CFTimeInterval = 0
+    var repeatCount: Float = 0
+    var repeatDuration: CFTimeInterval = 0
+    var autoreverses = false
+
+    var layoutManager: CALayoutManager?
+    var needsLayout = true
+    var needsDisplay = false
+
+    /// Takes every value of another layer's state except its place in the tree.
+    func copyValues(from other: LayerState) {
+        bounds = other.bounds; position = other.position; zPosition = other.zPosition
+        anchorPoint = other.anchorPoint; anchorPointZ = other.anchorPointZ
+        transform = other.transform; sublayerTransform = other.sublayerTransform
+        geometryFlipped = other.geometryFlipped; doubleSided = other.doubleSided; hidden = other.hidden
+        autoresizingMask = other.autoresizingMask
+        contents = other.contents; contentsRect = other.contentsRect; contentsCenter = other.contentsCenter
+        contentsGravity = other.contentsGravity; contentsScale = other.contentsScale
+        contentsFormat = other.contentsFormat
+        minificationFilter = other.minificationFilter; magnificationFilter = other.magnificationFilter
+        minificationFilterBias = other.minificationFilterBias
+        opaque = other.opaque; needsDisplayOnBoundsChange = other.needsDisplayOnBoundsChange
+        drawsAsynchronously = other.drawsAsynchronously
+        shouldRasterize = other.shouldRasterize; rasterizationScale = other.rasterizationScale
+        edgeAntialiasingMask = other.edgeAntialiasingMask; allowsEdgeAntialiasing = other.allowsEdgeAntialiasing
+        allowsGroupOpacity = other.allowsGroupOpacity
+        backgroundColor = other.backgroundColor; cornerRadius = other.cornerRadius
+        maskedCorners = other.maskedCorners; cornerCurve = other.cornerCurve
+        borderWidth = other.borderWidth; borderColor = other.borderColor; opacity = other.opacity
+        compositingFilter = other.compositingFilter; filters = other.filters
+        backgroundFilters = other.backgroundFilters; masksToBounds = other.masksToBounds
+        shadowColor = other.shadowColor; shadowOpacity = other.shadowOpacity
+        shadowOffset = other.shadowOffset; shadowRadius = other.shadowRadius; shadowPath = other.shadowPath
+        name = other.name; delegate = other.delegate; actions = other.actions; style = other.style
+        extra = other.extra
+        beginTime = other.beginTime; duration = other.duration; speed = other.speed
+        timeOffset = other.timeOffset; repeatCount = other.repeatCount
+        repeatDuration = other.repeatDuration; autoreverses = other.autoreverses
+        layoutManager = other.layoutManager
+    }
+}
+
+// MARK: - Helpers
+
+private func planar(_ t: CATransform3D) -> CGAffineTransform { CATransform3DGetAffineTransform(t) }
+
+private func isIdentity(_ t: CATransform3D) -> Bool { CATransform3DIsIdentity(t) }
+
+private func box(_ point: CGPoint) -> NSValue {
+    var value = point
+    return NSValue(bytes: &value, objCType: "{CGPoint=dd}")
+}
+
+private func box(_ size: CGSize) -> NSValue {
+    var value = size
+    return NSValue(bytes: &value, objCType: "{CGSize=dd}")
+}
+
+private func box(_ rect: CGRect) -> NSValue {
+    var value = rect
+    return NSValue(bytes: &value, objCType: "{CGRect={CGPoint=dd}{CGSize=dd}}")
+}
+
+/// Whether a value stands for "no action" where actions are looked up.
+private func isNull(_ value: Any?) -> Bool { value is NSNull }
+
+/// An action found in a dictionary, by key: nil when absent or null.
+private func lookup(in table: Any?, for key: String) -> (found: Bool, action: CAAction?) {
+    guard let dictionary = table as? [AnyHashable: Any], let entry = dictionary[key] else { return (false, nil) }
+    if isNull(entry) { return (true, nil) }
+    return (true, entry as? CAAction)
+}
+
+private let drawSelector = NSSelectorFromString("drawInContext:")
+
+// MARK: - Key paths into structures
+
+/// A point, size or rectangle in an NSValue, taken apart as named numbers.
+private enum Structure {
+    case point(CGPoint), size(CGSize), rect(CGRect)
+
+    init?(_ value: Any?) {
+        guard let value = value as? NSValue else { return nil }
+        let encoding = String(cString: value.objCType)
+        if encoding.hasPrefix("{CGPoint") || encoding.hasPrefix("{NSPoint") {
+            self = .point(value.pointValue)
+        } else if encoding.hasPrefix("{CGSize") || encoding.hasPrefix("{NSSize") {
+            self = .size(value.sizeValue)
+        } else if encoding.hasPrefix("{CGRect") || encoding.hasPrefix("{NSRect") {
+            self = .rect(value.rectValue)
+        } else {
+            return nil
+        }
+    }
+
+    /// The part under a dotted path ("size.width"): a number, or a smaller structure.
+    func part(_ path: ArraySlice<Substring>) -> Any? {
+        guard let name = path.first else { return boxed }
+        let rest = path.dropFirst()
+        switch (self, name) {
+        case (.point(let p), "x"): return rest.isEmpty ? NSNumber(value: Double(p.x)) : nil
+        case (.point(let p), "y"): return rest.isEmpty ? NSNumber(value: Double(p.y)) : nil
+        case (.size(let s), "width"): return rest.isEmpty ? NSNumber(value: Double(s.width)) : nil
+        case (.size(let s), "height"): return rest.isEmpty ? NSNumber(value: Double(s.height)) : nil
+        case (.rect(let r), "origin"): return Structure.point(r.origin).part(rest)
+        case (.rect(let r), "size"): return Structure.size(r.size).part(rest)
+        default: return nil
+        }
+    }
+
+    /// This structure with the part under the path replaced; nil if the path or value does not fit.
+    func replacing(_ path: ArraySlice<Substring>, with value: Any?) -> Structure? {
+        guard let name = path.first else { return Structure(value) }
+        let rest = path.dropFirst()
+        let number = (value as? NSNumber).map { CGFloat($0.doubleValue) }
+        switch (self, name) {
+        case (.point(var p), "x"): guard rest.isEmpty, let number else { return nil }; p.x = number; return .point(p)
+        case (.point(var p), "y"): guard rest.isEmpty, let number else { return nil }; p.y = number; return .point(p)
+        case (.size(var s), "width"): guard rest.isEmpty, let number else { return nil }; s.width = number; return .size(s)
+        case (.size(var s), "height"): guard rest.isEmpty, let number else { return nil }; s.height = number; return .size(s)
+        case (.rect(var r), "origin"):
+            guard case .point(let p)? = Structure.point(r.origin).replacing(rest, with: value) else { return nil }
+            r.origin = p
+            return .rect(r)
+        case (.rect(var r), "size"):
+            guard case .size(let s)? = Structure.size(r.size).replacing(rest, with: value) else { return nil }
+            r.size = s
+            return .rect(r)
+        default: return nil
+        }
+    }
+
+    var boxed: NSValue {
+        switch self {
+        case .point(let p): return box(p)
+        case .size(let s): return box(s)
+        case .rect(let r): return box(r)
+        }
+    }
+}
+
+@objc @implementation
+extension CALayer {
+    @nonobjc private let state = LayerState()
+
+    // MARK: Making layers
+
+    /// Makes an empty layer.
+    @objc override init() {
+        super.init()
+    }
+
+    /// Makes a layer for a subclass to fill from another; the values are
+    /// copied by the caller, as presentation layers are made.
+    @objc(initWithLayer:) init(layer: Any) {
+        super.init()
+    }
+
+    /// The layer's values as presented now; with no animations, a copy of the model's.
+    @objc(presentationLayer) func presentation() -> Self? {
+        typealias Allocate = @convention(c) (AnyClass, Selector) -> UnsafeRawPointer
+        typealias Initialize = @convention(c) (UnsafeRawPointer, Selector, UnsafeRawPointer) -> UnsafeRawPointer?
+        let cls: AnyClass = type(of: self)
+        guard let meta = object_getClass(cls),
+              let allocate = class_getMethodImplementation(meta, NSSelectorFromString("alloc")),
+              let initialize = class_getMethodImplementation(cls, NSSelectorFromString("initWithLayer:")) else { return nil }
+        let raw = unsafeBitCast(allocate, to: Allocate.self)(cls, NSSelectorFromString("alloc"))
+        let source = Unmanaged.passUnretained(self).toOpaque()
+        guard let made = unsafeBitCast(initialize, to: Initialize.self)(raw, NSSelectorFromString("initWithLayer:"), UnsafeRawPointer(source)) else { return nil }
+        let copy = unsafeDowncast(Unmanaged<CALayer>.fromOpaque(made).takeRetainedValue(), to: Self.self)
+        copy.state.copyValues(from: state)
+        copy.state.model = state.model ?? self
+        return copy
+    }
+
+    /// The model layer: itself, or what a presentation layer copies.
+    @objc(modelLayer) func model() -> Self { unsafeDowncast(state.model ?? self, to: Self.self) }
+
+    // MARK: Class defaults
+
+    /// The value of a key before anything sets it, for the keys that have one.
+    @objc(defaultValueForKey:) class func defaultValue(forKey key: String) -> Any? {
+        switch key {
+        case "opacity": return NSNumber(value: Float(1))
+        case "anchorPoint": return box(CGPoint(x: 0.5, y: 0.5))
+        case "hidden", "masksToBounds", "geometryFlipped", "needsDisplayOnBoundsChange", "opaque": return NSNumber(value: false)
+        case "doubleSided": return NSNumber(value: true)
+        case "shadowRadius": return NSNumber(value: Double(3))
+        case "shadowOffset": return box(CGSize(width: 0, height: -3))
+        case "contentsScale", "rasterizationScale": return NSNumber(value: Double(1))
+        case "contentsRect": return box(CGRect(x: 0, y: 0, width: 1, height: 1))
+        case "speed": return NSNumber(value: Float(1))
+        case "duration": return NSNumber(value: Double.infinity)
+        case "maskedCorners": return NSNumber(value: UInt(15))
+        case "shadowColor": return CGColor(gray: 0, alpha: 1)
+        default: return nil
+        }
+    }
+
+    /// No key needs a new display when it changes; subclasses say which do.
+    @objc(needsDisplayForKey:) class func needsDisplay(forKey key: String) -> Bool { false }
+
+    /// The action used when nothing else supplies one: none.
+    @objc(defaultActionForKey:) class func defaultAction(forKey event: String) -> CAAction? { nil }
+
+    // MARK: Changing values
+
+    /// Asks for the action for a key, if actions are on; the transaction's switch turns them all off.
+    @nonobjc private final func pendingAction(_ key: String) -> CAAction? {
+        CATransaction.disableActions ? nil : action(forKey: key)
+    }
+
+    /// Changes a value, with the action for its key asked before and run after.
+    @nonobjc private final func assign<T>(_ key: String, _ path: ReferenceWritableKeyPath<LayerState, T>, _ value: T,
+                                    equal: (T, T) -> Bool, then: (() -> Void)? = nil) {
+        guard !equal(state[keyPath: path], value) else { return }
+        let pending = pendingAction(key)
+        state[keyPath: path] = value
+        then?()
+        if type(of: self).needsDisplay(forKey: key) { setNeedsDisplay() }
+        pending?.run(forKey: key, object: self, arguments: nil)
+    }
+
+    @nonobjc private final func assign<T: Equatable>(_ key: String, _ path: ReferenceWritableKeyPath<LayerState, T>, _ value: T,
+                                               then: (() -> Void)? = nil) {
+        assign(key, path, value, equal: { $0 == $1 }, then: then)
+    }
+
+    /// Asks before and runs after a change that is not one value being replaced.
+    @nonobjc private final func perform(_ key: String, _ change: () -> Void) {
+        let pending = pendingAction(key)
+        change()
+        pending?.run(forKey: key, object: self, arguments: nil)
+    }
+
+    // MARK: Geometry
+
+    /// The layer's coordinate space.
+    @objc var bounds: CGRect {
+        get { state.bounds }
+        set {
+            assign("bounds", \.bounds, newValue) { [self] in
+                state.needsLayout = true
+            }
+            if state.needsDisplayOnBoundsChange { setNeedsDisplay() }
+        }
+    }
+
+    /// Where the anchor point is, in the superlayer.
+    @objc var position: CGPoint {
+        get { state.position }
+        set { assign("position", \.position, newValue) }
+    }
+
+    /// The depth that orders overlapping sublayers.
+    @objc var zPosition: CGFloat {
+        get { state.zPosition }
+        set { assign("zPosition", \.zPosition, newValue) }
+    }
+
+    /// The point the layer transforms about, in unit coordinates.
+    @objc var anchorPoint: CGPoint {
+        get { state.anchorPoint }
+        set { assign("anchorPoint", \.anchorPoint, newValue) }
+    }
+
+    /// The z part of the anchor point.
+    @objc var anchorPointZ: CGFloat {
+        get { state.anchorPointZ }
+        set { assign("anchorPointZ", \.anchorPointZ, newValue) }
+    }
+
+    /// The transform applied about the anchor point.
+    @objc var transform: CATransform3D {
+        get { state.transform }
+        set { assign("transform", \.transform, newValue, equal: { CATransform3DEqualToTransform($0, $1) }) }
+    }
+
+    /// The transform as a planar one: the identity unless it acts on the plane alone.
+    @objc func affineTransform() -> CGAffineTransform {
+        CATransform3DIsAffine(state.transform) ? planar(state.transform) : .identity
+    }
+
+    /// Replaces the transform with the 3D form of a planar one.
+    @objc func setAffineTransform(_ m: CGAffineTransform) {
+        transform = CATransform3DMakeAffineTransform(m)
+    }
+
+    /// The box the layer takes in its superlayer; setting it moves and resizes the layer.
+    @objc var frame: CGRect {
+        get {
+            let size = state.bounds.size
+            let local = CGRect(x: -state.anchorPoint.x * size.width, y: -state.anchorPoint.y * size.height,
+                               width: size.width, height: size.height)
+            let box = local.applying(planar(state.transform))
+            return CGRect(x: box.minX + state.position.x, y: box.minY + state.position.y, width: box.width, height: box.height)
+        }
+        set {
+            // The size a frame of this box takes through the transform's inverse.
+            let t = planar(state.transform)
+            let determinant = abs(t.a * t.d - t.b * t.c)
+            var size = state.bounds.size
+            if determinant > 1e-9 {
+                size = CGSize(width: (abs(t.d * newValue.width) + abs(t.c * newValue.height)) / determinant,
+                              height: (abs(t.b * newValue.width) + abs(t.a * newValue.height)) / determinant)
+            }
+            position = CGPoint(x: newValue.minX + state.anchorPoint.x * newValue.width,
+                               y: newValue.minY + state.anchorPoint.y * newValue.height)
+            if size != state.bounds.size {
+                var changed = state.bounds
+                changed.size = size
+                bounds = changed
+            }
+        }
+    }
+
+    /// The transform applied to sublayers, about this layer's anchor point.
+    @objc var sublayerTransform: CATransform3D {
+        get { state.sublayerTransform }
+        set { assign("sublayerTransform", \.sublayerTransform, newValue, equal: { CATransform3DEqualToTransform($0, $1) }) }
+    }
+
+    /// The getter of `geometryFlipped`, under the name the header gives it.
+    @objc(isGeometryFlipped) final func geometryFlippedGetter() -> Bool { state.geometryFlipped }
+    /// Whether the layer's coordinates run the other way vertically.
+    @objc(geometryFlipped) var isGeometryFlipped: Bool {
+        get { state.geometryFlipped }
+        set { assign("geometryFlipped", \.geometryFlipped, newValue) }
+    }
+
+    /// The getter of `doubleSided`, under the name the header gives it.
+    @objc(isDoubleSided) final func doubleSidedGetter() -> Bool { state.doubleSided }
+    /// Whether the layer shows when it faces away.
+    @objc(doubleSided) var isDoubleSided: Bool {
+        get { state.doubleSided }
+        set { assign("doubleSided", \.doubleSided, newValue) }
+    }
+
+    /// The getter of `hidden`, under the name the header gives it.
+    @objc(isHidden) final func hiddenGetter() -> Bool { state.hidden }
+    /// Whether the layer is out of hit tests and display.
+    @objc(hidden) var isHidden: Bool {
+        get { state.hidden }
+        set { assign("hidden", \.hidden, newValue) }
+    }
+
+    /// Kept as set; no layout uses it.
+    @objc var autoresizingMask: CAAutoresizingMask {
+        get { state.autoresizingMask }
+        set { assign("autoresizingMask", \.autoresizingMask, newValue) }
+    }
+
+    // MARK: Contents
+
+    /// What the layer shows.
+    @objc var contents: Any? {
+        get { state.contents }
+        set {
+            if state.contents == nil && newValue == nil { return }
+            perform("contents") { state.contents = newValue }
+        }
+    }
+
+    /// The part of the contents shown, in unit coordinates.
+    @objc var contentsRect: CGRect {
+        get { state.contentsRect }
+        set { assign("contentsRect", \.contentsRect, newValue) }
+    }
+
+    /// The stretchable middle of the contents, in unit coordinates.
+    @objc var contentsCenter: CGRect {
+        get { state.contentsCenter }
+        set { assign("contentsCenter", \.contentsCenter, newValue) }
+    }
+
+    /// How the contents sit within the bounds.
+    @objc var contentsGravity: CALayerContentsGravity {
+        get { state.contentsGravity }
+        set { assign("contentsGravity", \.contentsGravity, newValue) }
+    }
+
+    /// Pixels per point of the contents.
+    @objc var contentsScale: CGFloat {
+        get { state.contentsScale }
+        set { assign("contentsScale", \.contentsScale, newValue) }
+    }
+
+    /// The pixel format of the contents.
+    @objc var contentsFormat: CALayerContentsFormat {
+        get { state.contentsFormat }
+        set { assign("contentsFormat", \.contentsFormat, newValue) }
+    }
+
+    /// The filter for drawing the contents smaller.
+    @objc var minificationFilter: CALayerContentsFilter {
+        get { state.minificationFilter }
+        set { assign("minificationFilter", \.minificationFilter, newValue) }
+    }
+
+    /// The filter for drawing the contents larger.
+    @objc var magnificationFilter: CALayerContentsFilter {
+        get { state.magnificationFilter }
+        set { assign("magnificationFilter", \.magnificationFilter, newValue) }
+    }
+
+    /// A bias on the minification filter.
+    @objc var minificationFilterBias: Float {
+        get { state.minificationFilterBias }
+        set { assign("minificationFilterBias", \.minificationFilterBias, newValue) }
+    }
+
+    /// The getter of `opaque`, under the name the header gives it.
+    @objc(isOpaque) final func opaqueGetter() -> Bool { state.opaque }
+    /// Whether the contents are free of transparency.
+    @objc(opaque) var isOpaque: Bool {
+        get { state.opaque }
+        set { assign("opaque", \.opaque, newValue) }
+    }
+
+    /// Whether a change of the bounds' size marks the layer for display.
+    @objc var needsDisplayOnBoundsChange: Bool {
+        get { state.needsDisplayOnBoundsChange }
+        set { assign("needsDisplayOnBoundsChange", \.needsDisplayOnBoundsChange, newValue) }
+    }
+
+    /// Kept as set.
+    @objc var drawsAsynchronously: Bool {
+        get { state.drawsAsynchronously }
+        set { assign("drawsAsynchronously", \.drawsAsynchronously, newValue) }
+    }
+
+    /// Whether the layer is flattened to one image before it composites.
+    @objc var shouldRasterize: Bool {
+        get { state.shouldRasterize }
+        set { assign("shouldRasterize", \.shouldRasterize, newValue) }
+    }
+
+    /// The scale of the flattened image.
+    @objc var rasterizationScale: CGFloat {
+        get { state.rasterizationScale }
+        set { assign("rasterizationScale", \.rasterizationScale, newValue) }
+    }
+
+    // MARK: Appearance
+
+    /// The edges that are smoothed.
+    @objc var edgeAntialiasingMask: CAEdgeAntialiasingMask {
+        get { state.edgeAntialiasingMask }
+        set { assign("edgeAntialiasingMask", \.edgeAntialiasingMask, newValue) }
+    }
+
+    /// Whether edges are smoothed at all.
+    @objc var allowsEdgeAntialiasing: Bool {
+        get { state.allowsEdgeAntialiasing }
+        set { assign("allowsEdgeAntialiasing", \.allowsEdgeAntialiasing, newValue) }
+    }
+
+    /// Whether opacity applies to the layer and its sublayers as one.
+    @objc var allowsGroupOpacity: Bool {
+        get { state.allowsGroupOpacity }
+        set { assign("allowsGroupOpacity", \.allowsGroupOpacity, newValue) }
+    }
+
+    /// The color behind the contents.
+    @objc var backgroundColor: CGColor? {
+        get { state.backgroundColor }
+        set { assign("backgroundColor", \.backgroundColor, newValue) }
+    }
+
+    /// The radius of the rounded corners.
+    @objc var cornerRadius: CGFloat {
+        get { state.cornerRadius }
+        set { assign("cornerRadius", \.cornerRadius, newValue) }
+    }
+
+    /// Which corners are rounded.
+    @objc var maskedCorners: CACornerMask {
+        get { state.maskedCorners }
+        set { assign("maskedCorners", \.maskedCorners, newValue) }
+    }
+
+    /// The curve of the rounded corners.
+    @objc var cornerCurve: CALayerCornerCurve {
+        get { state.cornerCurve }
+        set { assign("cornerCurve", \.cornerCurve, newValue) }
+    }
+
+    /// The width of the border.
+    @objc var borderWidth: CGFloat {
+        get { state.borderWidth }
+        set { assign("borderWidth", \.borderWidth, newValue) }
+    }
+
+    /// The color of the border.
+    @objc var borderColor: CGColor? {
+        get { state.borderColor }
+        set { assign("borderColor", \.borderColor, newValue) }
+    }
+
+    /// How opaque the layer is, from 0 to 1.
+    @objc var opacity: Float {
+        get { state.opacity }
+        set { assign("opacity", \.opacity, newValue) }
+    }
+
+    /// A filter for compositing with what is behind.
+    @objc var compositingFilter: Any? {
+        get { state.compositingFilter }
+        set {
+            if state.compositingFilter == nil && newValue == nil { return }
+            perform("compositingFilter") { state.compositingFilter = newValue }
+        }
+    }
+
+    /// Filters for the layer's contents.
+    @objc var filters: [Any]? {
+        get { state.filters }
+        set { perform("filters") { state.filters = newValue } }
+    }
+
+    /// Filters for what is behind the layer.
+    @objc var backgroundFilters: [Any]? {
+        get { state.backgroundFilters }
+        set { perform("backgroundFilters") { state.backgroundFilters = newValue } }
+    }
+
+    /// Whether the contents and sublayers are clipped to the bounds.
+    @objc var masksToBounds: Bool {
+        get { state.masksToBounds }
+        set { assign("masksToBounds", \.masksToBounds, newValue) }
+    }
+
+    /// A layer whose alpha decides what shows; its superlayer is this one.
+    @objc var mask: CALayer? {
+        get { state.mask }
+        set {
+            guard state.mask !== newValue else { return }
+            perform("mask") {
+                if let old = state.mask, old.state.superlayer === self { old.state.superlayer = nil }
+                state.mask = newValue
+                newValue?.removeFromSuperlayerQuietly()
+                newValue?.state.superlayer = self
+            }
+        }
+    }
+
+    /// The shadow's color.
+    @objc var shadowColor: CGColor? {
+        get { state.shadowColor }
+        set { assign("shadowColor", \.shadowColor, newValue) }
+    }
+
+    /// The shadow's opacity.
+    @objc var shadowOpacity: Float {
+        get { state.shadowOpacity }
+        set { assign("shadowOpacity", \.shadowOpacity, newValue) }
+    }
+
+    /// The shadow's offset.
+    @objc var shadowOffset: CGSize {
+        get { state.shadowOffset }
+        set { assign("shadowOffset", \.shadowOffset, newValue) }
+    }
+
+    /// The shadow's blur radius.
+    @objc var shadowRadius: CGFloat {
+        get { state.shadowRadius }
+        set { assign("shadowRadius", \.shadowRadius, newValue) }
+    }
+
+    /// The shadow's outline.
+    @objc var shadowPath: CGPath? {
+        get { state.shadowPath }
+        set { assign("shadowPath", \.shadowPath, newValue) }
+    }
+
+    // MARK: Identity, delegate, actions
+
+    /// The layer's name.
+    @objc var name: String? {
+        get { state.name }
+        set { assign("name", \.name, newValue) }
+    }
+
+    /// The delegate, not retained.
+    @objc weak var delegate: CALayerDelegate? {
+        get { state.delegate }
+        set { state.delegate = newValue }
+    }
+
+    /// Actions by key.
+    @objc var actions: [String: CAAction]? {
+        get { state.actions as? [String: CAAction] }
+        set { state.actions = newValue }
+    }
+
+    /// The style dictionary, whose "actions" entry holds more actions.
+    @objc var style: [AnyHashable: Any]? {
+        get { state.style }
+        set { state.style = newValue }
+    }
+
+    /// The action for a key: the delegate's, then the layer's actions, then the style's, then the class default.
+    @objc(actionForKey:) func action(forKey event: String) -> CAAction? {
+        if let delegate = state.delegate {
+            // A delegate that answers NSNull ends the search, as does one that answers an action.
+            let delegateObject = delegate as AnyObject
+            if delegateObject.responds(to: #selector(CALayerDelegate.action(for:forKey:))) {
+                if let found = delegate.action?(for: self, forKey: event) {
+                    return isNull(found) ? nil : found
+                }
+            }
+        }
+        let own = lookup(in: state.actions, for: event)
+        if own.found { return own.action }
+        if let styled = state.style?["actions"] {
+            let found = lookup(in: styled, for: event)
+            if found.found { return found.action }
+        }
+        return type(of: self).defaultAction(forKey: event)
+    }
+
+    // MARK: Undefined keys
+
+    /// Keys the layer does not define are stored, and read back.
+    @objc(setValue:forUndefinedKey:) public override func setValue(_ value: Any?, forUndefinedKey key: String) {
+        state.extra[key] = value
+    }
+
+    /// The value stored under a key the layer does not define; nil if none.
+    @objc(valueForUndefinedKey:) public override func value(forUndefinedKey key: String) -> Any? {
+        state.extra[key]
+    }
+
+    /// Reads a key path; the parts of a point, size or rectangle property ("bounds.size.width") are numbers.
+    @objc(valueForKeyPath:) public override func value(forKeyPath keyPath: String) -> Any? {
+        let parts = keyPath.split(separator: ".")
+        guard parts.count > 1, let first = parts.first,
+              let structure = Structure(value(forKey: String(first))) else { return super.value(forKeyPath: keyPath) }
+        return structure.part(parts.dropFirst())
+    }
+
+    /// Sets a key path; a part of a point, size or rectangle property is set alone.
+    @objc(setValue:forKeyPath:) public override func setValue(_ value: Any?, forKeyPath keyPath: String) {
+        let parts = keyPath.split(separator: ".")
+        guard parts.count > 1, let first = parts.first, let structure = Structure(self.value(forKey: String(first))) else {
+            super.setValue(value, forKeyPath: keyPath)
+            return
+        }
+        if let changed = structure.replacing(parts.dropFirst(), with: value) {
+            setValue(changed.boxed, forKey: String(first))
+        }
+    }
+
+    // MARK: Layer tree
+
+    /// The layer this one is in.
+    @objc var superlayer: CALayer? { state.superlayer }
+
+    /// The sublayers, back to front; nil when there are none.
+    @objc var sublayers: [CALayer]? {
+        get { state.sublayers.isEmpty ? nil : state.sublayers }
+        set {
+            let incoming = newValue ?? []
+            perform("sublayers") {
+                for layer in state.sublayers where !incoming.contains(where: { $0 === layer }) { layer.state.superlayer = nil }
+                state.sublayers = []
+                for layer in incoming {
+                    layer.removeFromSuperlayerQuietly()
+                    layer.state.superlayer = self
+                    state.sublayers.append(layer)
+                }
+                state.needsLayout = true
+            }
+        }
+    }
+
+    /// Takes the layer out of its superlayer.
+    @objc func removeFromSuperlayer() {
+        guard let parent = state.superlayer else { return }
+        parent.perform("sublayers") {
+            if parent.state.mask === self {
+                parent.state.mask = nil
+            } else {
+                parent.state.sublayers.removeAll { $0 === self }
+            }
+            state.superlayer = nil
+            parent.state.needsLayout = true
+        }
+    }
+
+    /// Removes the layer from its superlayer without asking for an action.
+    @nonobjc fileprivate final func removeFromSuperlayerQuietly() {
+        guard let parent = state.superlayer else { return }
+        if parent.state.mask === self { parent.state.mask = nil } else { parent.state.sublayers.removeAll { $0 === self } }
+        state.superlayer = nil
+    }
+
+    /// Puts a layer at an index among the sublayers; the index is clamped, and a layer already here moves.
+    @nonobjc private final func insert(_ layer: CALayer, at index: Int) {
+        guard layer !== self else { return }
+        perform("sublayers") {
+            var index = index
+            if layer.state.superlayer === self, let current = state.sublayers.firstIndex(where: { $0 === layer }) {
+                state.sublayers.remove(at: current)
+                if current < index { index -= 1 }
+            } else {
+                layer.removeFromSuperlayerQuietly()
+            }
+            state.sublayers.insert(layer, at: min(max(index, 0), state.sublayers.count))
+            layer.state.superlayer = self
+            state.needsLayout = true
+        }
+    }
+
+    @nonobjc private final func index(of layer: CALayer) -> Int? { state.sublayers.firstIndex { $0 === layer } }
+
+    /// Puts a layer in front of the others.
+    @objc(addSublayer:) func addSublayer(_ layer: CALayer) { insert(layer, at: state.sublayers.count) }
+
+    /// Puts a layer at an index.
+    @objc(insertSublayer:atIndex:) func insertSublayer(_ layer: CALayer, at idx: UInt32) { insert(layer, at: Int(idx)) }
+
+    /// Puts a layer behind a sibling; at the back if the sibling is not a sublayer.
+    @objc(insertSublayer:below:) func insertSublayer(_ layer: CALayer, below sibling: CALayer?) {
+        insert(layer, at: sibling.flatMap { index(of: $0) } ?? 0)
+    }
+
+    /// Puts a layer in front of a sibling; at the front if the sibling is not a sublayer.
+    @objc(insertSublayer:above:) func insertSublayer(_ layer: CALayer, above sibling: CALayer?) {
+        insert(layer, at: sibling.flatMap { index(of: $0) }.map { $0 + 1 } ?? state.sublayers.count)
+    }
+
+    /// Puts a layer where a sublayer was and removes that one; raises if it is not a sublayer.
+    @objc(replaceSublayer:with:) func replaceSublayer(_ oldLayer: CALayer, with newLayer: CALayer) {
+        guard let position = index(of: oldLayer) else {
+            NSException(name: NSExceptionName("CALayerInvalid"),
+                        reason: "replaced layer \(oldLayer) is not a sublayer of \(self)", userInfo: nil).raise()
+            return
+        }
+        guard newLayer !== oldLayer else { return }
+        perform("sublayers") {
+            oldLayer.state.superlayer = nil
+            state.sublayers.remove(at: position)
+            newLayer.removeFromSuperlayerQuietly()
+            state.sublayers.insert(newLayer, at: min(position, state.sublayers.count))
+            newLayer.state.superlayer = self
+            state.needsLayout = true
+        }
+    }
+
+    // MARK: Coordinates
+
+    /// The matrix applied to sublayers, about this layer's anchor point.
+    @nonobjc private final var sublayerMatrix: CGAffineTransform {
+        guard !isIdentity(state.sublayerTransform) else { return .identity }
+        let b = state.bounds
+        let center = CGPoint(x: b.minX + state.anchorPoint.x * b.width, y: b.minY + state.anchorPoint.y * b.height)
+        return CGAffineTransform(translationX: -center.x, y: -center.y)
+            .concatenating(planar(state.sublayerTransform))
+            .concatenating(CGAffineTransform(translationX: center.x, y: center.y))
+    }
+
+    /// From this layer's coordinates to its superlayer's space before that layer's sublayer transform.
+    @nonobjc private final var ownMatrix: CGAffineTransform {
+        let b = state.bounds
+        let anchor = CGPoint(x: b.minX + state.anchorPoint.x * b.width, y: b.minY + state.anchorPoint.y * b.height)
+        var m = CGAffineTransform(translationX: -anchor.x, y: -anchor.y)
+            .concatenating(planar(state.transform))
+            .concatenating(CGAffineTransform(translationX: state.position.x, y: state.position.y))
+        if state.geometryFlipped {
+            m = CGAffineTransform(a: 1, b: 0, c: 0, d: -1, tx: 0, ty: b.minY + b.maxY).concatenating(m)
+        }
+        return m
+    }
+
+    /// From this layer's coordinates to the superlayer's.
+    @nonobjc private final var matrixToSuperlayer: CGAffineTransform {
+        guard let parent = state.superlayer else { return ownMatrix }
+        return ownMatrix.concatenating(parent.sublayerMatrix)
+    }
+
+    /// From this layer's coordinates to the space above its topmost ancestor, which has its own transform too.
+    @nonobjc private final var matrixToRoot: CGAffineTransform {
+        var m = CGAffineTransform.identity
+        var layer: CALayer? = self
+        while let current = layer {
+            m = m.concatenating(current.matrixToSuperlayer)
+            layer = current.state.superlayer
+        }
+        return m
+    }
+
+    /// A point in this layer, in another's coordinates; nil is the space above the tree.
+    @objc(convertPoint:toLayer:) func convert(_ p: CGPoint, to l: CALayer?) -> CGPoint {
+        let inRoot = p.applying(matrixToRoot)
+        guard let l else { return inRoot }
+        return inRoot.applying(l.matrixToRoot.inverted())
+    }
+
+    /// A point in another layer's coordinates, in this one's.
+    @objc(convertPoint:fromLayer:) func convert(_ p: CGPoint, from l: CALayer?) -> CGPoint {
+        let inRoot = l.map { p.applying($0.matrixToRoot) } ?? p
+        return inRoot.applying(matrixToRoot.inverted())
+    }
+
+    /// A rectangle in this layer, in another's coordinates.
+    @objc(convertRect:toLayer:) func convert(_ r: CGRect, to l: CALayer?) -> CGRect {
+        r.applying(l.map { matrixToRoot.concatenating($0.matrixToRoot.inverted()) } ?? matrixToRoot)
+    }
+
+    /// A rectangle in another layer's coordinates, in this one's.
+    @objc(convertRect:fromLayer:) func convert(_ r: CGRect, from l: CALayer?) -> CGRect {
+        r.applying((l?.matrixToRoot ?? .identity).concatenating(matrixToRoot.inverted()))
+    }
+
+    // MARK: Time
+
+    /// The layers from the root down to this one.
+    @nonobjc private final var ancestry: [CALayer] {
+        var chain = [self]
+        while let parent = chain[chain.count - 1].state.superlayer { chain.append(parent) }
+        return chain.reversed()
+    }
+
+    /// A time of the root's time in this layer's: each layer starts its
+    /// local time at its begin time, runs it at its speed, and adds its offset.
+    @nonobjc private final func localTime(ofRoot time: CFTimeInterval) -> CFTimeInterval {
+        ancestry.reduce(time) { ($0 - $1.state.beginTime) * Double($1.state.speed) + $1.state.timeOffset }
+    }
+
+    /// The reverse; a layer at speed 0 has no one answer and gives its begin time.
+    @nonobjc private final func rootTime(ofLocal time: CFTimeInterval) -> CFTimeInterval {
+        ancestry.reversed().reduce(time) { time, layer in
+            let speed = Double(layer.state.speed)
+            return speed == 0 ? layer.state.beginTime : (time - layer.state.timeOffset) / speed + layer.state.beginTime
+        }
+    }
+
+    /// A time in this layer's time, in another's.
+    @objc(convertTime:toLayer:) func convertTime(_ t: CFTimeInterval, to l: CALayer?) -> CFTimeInterval {
+        let root = rootTime(ofLocal: t)
+        return l.map { $0.localTime(ofRoot: root) } ?? root
+    }
+
+    /// A time in another layer's time, in this one's.
+    @objc(convertTime:fromLayer:) func convertTime(_ t: CFTimeInterval, from l: CALayer?) -> CFTimeInterval {
+        localTime(ofRoot: l.map { $0.rootTime(ofLocal: t) } ?? t)
+    }
+
+    // MARK: Hit testing
+
+    /// Whether a point in the layer's coordinates is inside its bounds.
+    @objc(containsPoint:) func contains(_ p: CGPoint) -> Bool { state.bounds.contains(p) }
+
+    /// The hit, given a point in the space where this layer's own matrix applies.
+    @nonobjc private final func hit(_ point: CGPoint) -> CALayer? {
+        guard !state.hidden, state.opacity > 0 else { return nil }
+        let own = ownMatrix
+        guard abs(own.a * own.d - own.b * own.c) > 1e-12 else { return nil }
+        let local = point.applying(own.inverted())
+        if state.masksToBounds, !state.bounds.contains(local) { return nil }
+        let inner = sublayerMatrix
+        if abs(inner.a * inner.d - inner.b * inner.c) > 1e-12 {
+            let childPoint = local.applying(inner.inverted())
+            // Front to back: higher zPosition first, later sublayers before earlier ones.
+            let order = state.sublayers.enumerated().sorted {
+                ($0.element.state.zPosition, $0.offset) > ($1.element.state.zPosition, $1.offset)
+            }
+            for (_, child) in order {
+                if let found = child.hit(childPoint) { return found }
+            }
+        }
+        return state.bounds.contains(local) ? self : nil
+    }
+
+    /// The frontmost visible layer under a point given in the superlayer's coordinates.
+    @objc(hitTest:) func hitTest(_ p: CGPoint) -> CALayer? {
+        var point = p
+        if let parent = state.superlayer {
+            let inner = parent.sublayerMatrix
+            guard abs(inner.a * inner.d - inner.b * inner.c) > 1e-12 else { return nil }
+            point = p.applying(inner.inverted())
+        }
+        return hit(point)
+    }
+
+    // MARK: Timing
+
+    /// When local time starts, in the superlayer's time.
+    @objc var beginTime: CFTimeInterval {
+        get { state.beginTime }
+        set { assign("beginTime", \.beginTime, newValue) }
+    }
+
+    /// The length of one pass.
+    @objc var duration: CFTimeInterval {
+        get { state.duration }
+        set { assign("duration", \.duration, newValue) }
+    }
+
+    /// The rate of local time against the superlayer's.
+    @objc var speed: Float {
+        get { state.speed }
+        set { assign("speed", \.speed, newValue) }
+    }
+
+    /// An offset added to local time.
+    @objc var timeOffset: CFTimeInterval {
+        get { state.timeOffset }
+        set { assign("timeOffset", \.timeOffset, newValue) }
+    }
+
+    /// How many times the time repeats.
+    @objc var repeatCount: Float {
+        get { state.repeatCount }
+        set { assign("repeatCount", \.repeatCount, newValue) }
+    }
+
+    /// How long the time repeats.
+    @objc var repeatDuration: CFTimeInterval {
+        get { state.repeatDuration }
+        set { assign("repeatDuration", \.repeatDuration, newValue) }
+    }
+
+    /// Whether each pass is followed by one backward.
+    @objc var autoreverses: Bool {
+        get { state.autoreverses }
+        set { assign("autoreverses", \.autoreverses, newValue) }
+    }
+
+    // MARK: Layout
+
+    /// Marks the layer as needing layout.
+    @objc func setNeedsLayout() { state.needsLayout = true }
+
+    /// Whether the layer needs layout; a new layer does.
+    @objc func needsLayout() -> Bool { state.needsLayout }
+
+    /// Lays out the layer if marked, then its sublayers and mask.
+    @objc func layoutIfNeeded() {
+        if state.needsLayout {
+            state.needsLayout = false
+            layoutSublayers()
+        }
+        for layer in state.sublayers { layer.layoutIfNeeded() }
+        state.mask?.layoutIfNeeded()
+    }
+
+    /// Asks the delegate to lay out the sublayers; the layout manager if the delegate does not.
+    @objc func layoutSublayers() {
+        if let delegate = state.delegate, (delegate as AnyObject).responds(to: #selector(CALayerDelegate.layoutSublayers(of:))) {
+            delegate.layoutSublayers?(of: self)
+        } else if let manager = state.layoutManager, (manager as AnyObject).responds(to: #selector(CALayoutManager.layoutSublayers(of:))) {
+            manager.layoutSublayers?(of: self)
+        }
+    }
+
+    /// The layout manager's preferred size, or the bounds' size.
+    @objc func preferredFrameSize() -> CGSize {
+        if let manager = state.layoutManager, (manager as AnyObject).responds(to: #selector(CALayoutManager.preferredSize(of:))),
+           let size = manager.preferredSize?(of: self) {
+            return size
+        }
+        return state.bounds.size
+    }
+
+    /// The object that lays out the sublayers when the delegate does not.
+    @objc var layoutManager: CALayoutManager? {
+        get { state.layoutManager }
+        set { state.layoutManager = newValue }
+    }
+
+    // MARK: Display
+
+    /// Marks the contents out of date.
+    @objc func setNeedsDisplay() { state.needsDisplay = true }
+
+    /// Marks part of the contents out of date; the whole layer is marked.
+    @objc(setNeedsDisplayInRect:) func setNeedsDisplay(_ r: CGRect) { state.needsDisplay = true }
+
+    /// Whether the contents are out of date.
+    @objc func needsDisplay() -> Bool { state.needsDisplay }
+
+    /// Displays the layer if it is marked.
+    @objc func displayIfNeeded() {
+        if state.needsDisplay { display() }
+    }
+
+    /// Whether this layer's class draws its own contents.
+    @nonobjc private final var subclassDraws: Bool {
+        class_getMethodImplementation(type(of: self), drawSelector) != class_getMethodImplementation(CALayer.self, drawSelector)
+    }
+
+    /// Makes the contents: the delegate's displayLayer:, or an image drawn through drawInContext:.
+    @objc func display() {
+        state.needsDisplay = false
+        let delegate = state.delegate
+        let delegateObject = delegate as AnyObject?
+        if let delegate, delegateObject?.responds(to: #selector(CALayerDelegate.display(_:))) == true {
+            delegate.display?(self)
+            return
+        }
+        let delegateDraws = delegateObject?.responds(to: #selector(CALayerDelegate.draw(_:in:))) == true
+        guard delegateDraws || subclassDraws else { return }
+        let size = state.bounds.size
+        let scale = max(state.contentsScale, 1)
+        let width = Int((size.width * scale).rounded(.up)), height = Int((size.height * scale).rounded(.up))
+        guard width > 0, height > 0, let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0, space: space,
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue) else {
+            perform("contents") { state.contents = nil }
+            return
+        }
+        context.scaleBy(x: scale, y: scale)
+        context.translateBy(x: -state.bounds.minX, y: -state.bounds.minY)
+        delegate?.layerWillDraw?(self)
+        draw(in: context)
+        let image = context.makeImage()
+        perform("contents") { state.contents = image }
+    }
+
+    /// Draws into the context by asking the delegate; subclasses override this.
+    @objc(drawInContext:) func draw(in ctx: CGContext) {
+        if let delegate = state.delegate, (delegate as AnyObject).responds(to: #selector(CALayerDelegate.draw(_:in:))) {
+            delegate.draw?(self, in: ctx)
+        }
+    }
+}
