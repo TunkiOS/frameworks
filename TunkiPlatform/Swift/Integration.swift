@@ -78,6 +78,14 @@ extension CPlatform {
         try status.check()
     }
 
+    /// Queues an event as if the window system had sent it: for tests, input forwarded from another process, and providers made of several libraries. Pointer moves coalesce and focus loss cancels pointers, as for real input.
+    public func inject(_ event: TKPEvent, in window: PlatformWindow? = nil) throws {
+        var event = event
+        event.size = UInt32(MemoryLayout<TKPEvent>.size)
+        if let window { event.window = window.handle }
+        try table.pointee.postEvent(&event).check()
+    }
+
     /// What kind of surface the window system offers a renderer, with the connection to it (a `wl_display *` or an X `Display *`), or nil.
     public var nativeDisplay: (kind: SurfaceKind, handle: UnsafeMutableRawPointer)? {
         var kind = TKPSurfaceKind.none
