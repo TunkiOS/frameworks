@@ -23,10 +23,29 @@
  *  - Strings are UTF-8, NUL-terminated. Memory a callee returns is released
  *    with the table's `free`.
  *  - Handles are opaque pointers; a handle is valid until its destroy call.
- *  - All calls but `wake`, `stop` and `postCallback` are made on one
- *    thread, the one that calls `pumpEvents`. Callbacks run on that thread,
- *    inside `pumpEvents`.
+ *  - All calls but `wake`, `stop`, `postCallback` and `postEvent` are made on
+ *    one thread, the one that calls `pumpEvents`. Callbacks run on that
+ *    thread, inside `pumpEvents`, and do not call `pumpEvents` again. The one
+ *    exception is a stream's `render` function in audio's callback mode,
+ *    which runs on the platform's audio thread.
+ *  - Members of the core table are all present. A member of an extension's
+ *    table may be null when the platform lacks that one service, and a
+ *    caller checks before calling; a handler's members may be null when the
+ *    caller does not want that notification.
+ *  - A call that can fail returns a `TKPStatus` and puts its result in an
+ *    out parameter, which it leaves alone on failure. A request that
+ *    finishes later takes a number the caller chooses and reports the same
+ *    number with the status.
+ *  - Fixed-width integer types are used wherever a size matters, so the
+ *    layout is the same for every compiler of a target; `size_t` is only for
+ *    lengths and counts, and `int` only for file descriptors.
+ *  - Times are seconds as `double`: `monotonicTime` for events and frames,
+ *    and durations and deadlines as seconds from now.
  *  - Geometry is in points, with the origin at the top left of the display.
+ *  - Contract versions: `TKPGetInterface` and `extension` take the version
+ *    the caller was built for and return the newest table at or below it, or
+ *    null. A table only ever gains members at its end, so an older caller
+ *    keeps working against a newer library.
  */
 #ifndef TKP_H
 #define TKP_H
@@ -38,8 +57,12 @@
 /*
  * Enumerations are declared so that Swift imports them well: a type with a
  * fixed width, an open set of cases that a newer platform may extend, and
- * for bit sets an OptionSet. C and C++ see plain enums.
+ * for bit sets an OptionSet. C and C++ see plain enums. C++ and any compiler
+ * without fixed-width enumerations in C get the integer type and an anonymous enum
+ * instead, which has the same size and values; defining TKP_NO_FIXED_ENUMS
+ * asks for that everywhere.
  */
+#if !defined(TKP_NO_FIXED_ENUMS) && !defined(__cplusplus) && defined(__clang__) && __has_feature(objc_fixed_enum)
 #if __has_attribute(enum_extensibility)
 #define TKP_ENUM_OPEN __attribute__((enum_extensibility(open)))
 #else
@@ -50,8 +73,15 @@
 #else
 #define TKP_ENUM_FLAGS
 #endif
-#define TKP_ENUM(_type, _name) enum _name : _type _name; enum TKP_ENUM_OPEN _name : _type
-#define TKP_OPTIONS(_type, _name) enum _name : _type _name; enum TKP_ENUM_OPEN TKP_ENUM_FLAGS _name : _type
+/* Fixed enumerations in C are a clang extension that strict modes warn about; the pragmas end before the enumerators. */
+#define TKP_ENUM_BEGIN _Pragma("clang diagnostic push") _Pragma("clang diagnostic ignored \"-Wpedantic\"") _Pragma("clang diagnostic ignored \"-Wc23-extensions\"") _Pragma("clang diagnostic ignored \"-Welaborated-enum-base\"")
+#define TKP_ENUM_END _Pragma("clang diagnostic pop")
+#define TKP_ENUM(_type, _name) TKP_ENUM_BEGIN enum _name : _type _name; enum TKP_ENUM_OPEN _name : _type TKP_ENUM_END
+#define TKP_OPTIONS(_type, _name) TKP_ENUM_BEGIN enum _name : _type _name; enum TKP_ENUM_OPEN TKP_ENUM_FLAGS _name : _type TKP_ENUM_END
+#else
+#define TKP_ENUM(_type, _name) _type _name; enum
+#define TKP_OPTIONS(_type, _name) _type _name; enum
+#endif
 
 #ifdef __cplusplus
 extern "C" {
@@ -140,6 +170,16 @@ typedef TKP_ENUM(int32_t, TKPEventType) {
     /** A drag from another application over a window of this one. */
     kTKPEventDrag = 16,
     kTKPEventWake = 20,
+    /** The application became active or inactive (`u.active`); an inactive one gets no input. */
+    kTKPEventApplicationActive = 21,
+    /** The application moved to the background or came back (`u.background`). */
+    kTKPEventApplicationBackground = 22,
+    /** The system asks the application to free memory it can do without. */
+    kTKPEventMemoryWarning = 23,
+    /** The system is about to end the application; it has a short time to save. */
+    kTKPEventApplicationWillTerminate = 24,
+    /** A link or file was sent to the application (`u.openURL`). */
+    kTKPEventOpenURL = 25,
 };
 
 /** What made a pointer event. */
@@ -199,8 +239,8 @@ typedef TKP_OPTIONS(uint32_t, TKPModifierFlags) {
 
 /**
  * One input or window event. Which members of the union are meaningful
- * depends on `type`; the rest are zero. `text` is only valid during the
- * callback.
+ * depends on `type`; the rest are zero. `text`, `characters` and `url` are
+ * only valid during the callback.
  */
 typedef struct TKPEvent {
     uint32_t size;
@@ -247,6 +287,10 @@ typedef struct TKPEvent {
             const char *characters;
         } key;
         struct { const char *text; } text;
+        struct { bool active; } active;
+        struct { bool background; } background;
+        /** The link or file path; valid during the callback. */
+        struct { const char *url; } openURL;
         struct { double scale; } scale;
         struct { bool visible; } visibility;
         struct {
