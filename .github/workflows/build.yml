@@ -80,6 +80,14 @@ jobs:
           OVERLAY_TARGET: ${{ matrix.target }}
         run: Scripts/build-system.sh .build/swift-runtime/${{ matrix.artifact }}
 
+      # Foundation needs the 26 releases' SDK features (UTF8Span, InlineArray).
+      - name: Build Foundation
+        run: |
+          target=$(echo "${{ matrix.target }}" | sed -E 's/(macos|ios)[0-9.]+/\126.0/')
+          platform=iphoneos
+          case $target in *-simulator) platform=iphonesimulator ;; *-macos*) platform=macosx ;; esac
+          OVERLAY_PLATFORM=$platform OVERLAY_TARGET=$target Scripts/build-foundation.sh .build/swift-runtime/${{ matrix.artifact }}
+
       - name: Pack the overlays
         run: tar -czf swift-overlays-${{ matrix.artifact }}.tar.gz -C .build/swift-runtime/${{ matrix.artifact }} .
 
