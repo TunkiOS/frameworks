@@ -39,6 +39,16 @@ directory, `QuartzCore/`.)
 - Key-value coding: `valueForKey:` and `setValue:forKey:` reach the
   properties; other keys are stored and read back, and key paths into points,
   sizes and rectangles (`position.x`, `bounds.size.width`) work.
+- The layer subclasses, as state: `CAShapeLayer`, `CATextLayer`,
+  `CAGradientLayer`, `CAScrollLayer` (`scrollToPoint:`, `scrollToRect:`, the
+  scroll mode, and `CALayer`'s `scrollPoint:`, `scrollRectToVisible:` and
+  `visibleRect`), `CATiledLayer`, `CAReplicatorLayer`, `CATransformLayer`,
+  `CAEmitterLayer` and `CAEmitterCell`. Each keeps its properties with the
+  system's defaults, asks for actions like `CALayer` does, and is copied
+  with its values into a presentation layer. They draw, tile, replicate
+  and emit nothing. The name-valued properties have typed-string types
+  (`CAShapeLayerLineCap` and the like); build values with
+  `init(rawValue:)` from the spellings in the headers.
 - `presentationLayer` (a copy made through `initWithLayer:`, which the layer
   itself leaves empty so a subclass copies its own properties) and
   `modelLayer`.
@@ -72,7 +82,16 @@ Everything else. In particular:
 - `NSValue` boxing of `CATransform3D` (the Swift overlay in `QuartzCore/` has
   its bridging), `NSSecureCoding`, `CAConstraint`, `constraints`,
   `hasBeenCommitted`, `contentsAreFlipped`, the `onOrderIn` and `onOrderOut`
-  actions, and the layer subclasses (`CAShapeLayer`, `CATextLayer`, …).
+  actions, and the layer subclasses not listed above (`CAMetalLayer`,
+  `CAEAGLLayer`, `CAOpenGLLayer`, `CABackdropLayer`, `CATransformLayer`'s
+  hit-testing and flattening rules).
+- In the subclasses: the named constants (`kCALineCapRound`,
+  `kCAGradientLayerRadial`, `kCAScrollVertically`, `kCAAlignmentCenter`,
+  `kCAEmitterLayerCircle` and the rest), `CAEmitterCell`'s `CAMediaTiming`
+  and secure-coding conformances, and everything that would use the state:
+  drawing a path, text or gradient, tiling, producing the replicated
+  instances, running particles. `CATextLayer`'s default font is made
+  through CoreText.
 - In `CATransaction`: the timing function setting, the `kCATransaction…`
   key constants, and waiting for animations before the completion block
   runs (no animation exists yet).
