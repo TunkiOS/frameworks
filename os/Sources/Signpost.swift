@@ -36,13 +36,21 @@ private func emit(dso: UnsafeRawPointer?, log: OSLog, type: OSSignpostType, id: 
 // MARK: Types and identifiers
 
 extension OSSignpostType {
+    /// A single point in time.
     public static var event: OSSignpostType { OSSignpostType(rawValue: 0) }
+
+    /// The start of an interval.
     public static var begin: OSSignpostType { OSSignpostType(rawValue: 1) }
+
+    /// The end of an interval.
     public static var end: OSSignpostType { OSSignpostType(rawValue: 2) }
 }
 
+/// Tells apart intervals of the same name that overlap, so each end
+/// is matched to its beginning.
 @available(macOS 10.14, iOS 12.0, watchOS 5.0, tvOS 12.0, *)
 public struct OSSignpostID: Sendable {
+    /// The identifier's value.
     public let rawValue: os_signpost_id_t
 
     /// OS_SIGNPOST_ID_EXCLUSIVE: the one interval of its name at a time.
@@ -64,16 +72,19 @@ public struct OSSignpostID: Sendable {
         rawValue = signpostID(log, UnsafeRawPointer(Unmanaged.passUnretained(object).toOpaque()))
     }
 
+    /// An identifier with the given value.
     public init(_ value: UInt64) {
         rawValue = value
     }
 }
 
 extension OSSignpostID: Comparable {
+    /// Orders identifiers by value.
     public static func < (a: OSSignpostID, b: OSSignpostID) -> Bool {
         a.rawValue < b.rawValue
     }
 
+    /// Whether two identifiers have the same value.
     public static func == (a: OSSignpostID, b: OSSignpostID) -> Bool {
         a.rawValue == b.rawValue
     }
@@ -81,6 +92,7 @@ extension OSSignpostID: Comparable {
 
 // MARK: os_signpost
 
+/// Emits a signpost with no message.
 public func os_signpost(_ type: OSSignpostType, dso: UnsafeRawPointer = #dsohandle, log: OSLog, name: StaticString,
                         signpostID: OSSignpostID = .exclusive) {
     guard log.signpostsEnabled else { return }
@@ -93,6 +105,8 @@ public func os_signpost(_ type: OSSignpostType, dso: UnsafeRawPointer = #dsohand
     }
 }
 
+/// Emits a signpost with a printf-style message. `format` is a format
+/// string, as in C, and `arguments` are its arguments.
 public func os_signpost(_ type: OSSignpostType, dso: UnsafeRawPointer = #dsohandle, log: OSLog, name: StaticString,
                         signpostID: OSSignpostID = .exclusive, _ format: StaticString, _ arguments: any CVarArg...) {
     withCString(format) { format in
@@ -104,6 +118,7 @@ public func os_signpost(_ type: OSSignpostType, dso: UnsafeRawPointer = #dsohand
 
 /// The beginning of an animation interval, which Instruments marks.
 public enum OSSignpostAnimationBegin {
+    /// Begins an animation interval.
     case animationBegin
 }
 
@@ -131,6 +146,7 @@ internal func internedCString(_ string: String) -> UnsafePointer<CChar> {
     internedFormats.pointer(string)
 }
 
+/// Format strings for animation intervals.
 public enum AnimationFormatString {
     /// A format string marked as an animation's.
     @usableFromInline
@@ -146,12 +162,18 @@ public enum AnimationFormatString {
         @usableFromInline
         internal var formatStringPointer: UnsafePointer<CChar>
 
+        /// A format string from a literal.
         public init(stringLiteral value: String) {
             formatStringPointer = internedCString(constructOSLogInterpolation(value).formatString)
         }
 
+        /// The type of a literal of one character.
         public typealias ExtendedGraphemeClusterLiteralType = String
+
+        /// The type of a string literal.
         public typealias StringLiteralType = String
+
+        /// The type of a literal of one Unicode scalar.
         public typealias UnicodeScalarLiteralType = String
     }
 }
@@ -165,6 +187,7 @@ internal func animationBeginSignpostHelper(dso: UnsafeRawPointer, log: OSLog, na
     emit(dso: dso, log: log, type: .begin, id: signpostID, name: name, format: formatStringPointer, arguments: arguments)
 }
 
+/// Begins an animation interval with a printf-style message.
 public func os_signpost(_ animationBegin: OSSignpostAnimationBegin, dso: UnsafeRawPointer = #dsohandle, log: OSLog,
                         name: StaticString, signpostID: OSSignpostID = .exclusive,
                         _ format: AnimationFormatString.OSLogMessage, _ arguments: any CVarArg...) {
@@ -172,6 +195,7 @@ public func os_signpost(_ animationBegin: OSSignpostAnimationBegin, dso: UnsafeR
                                  formatStringPointer: format.formatStringPointer, arguments: arguments)
 }
 
+/// Begins an animation interval with no message.
 public func os_signpost(_ animationBegin: OSSignpostAnimationBegin, dso: UnsafeRawPointer = #dsohandle, log: OSLog,
                         name: StaticString, signpostID: OSSignpostID = .exclusive) {
     animationBeginSignpostHelper(dso: dso, log: log, name: name, signpostID: signpostID,
@@ -180,33 +204,44 @@ public func os_signpost(_ animationBegin: OSSignpostAnimationBegin, dso: UnsafeR
 
 // MARK: OSSignposter
 
+/// The message a signpost carries.
 public typealias SignpostMetadata = OSLogMessage
 
+/// Emits signposts to a log: single events, and intervals that
+/// Instruments shows over time.
 @available(macOS 12.0, iOS 15.0, watchOS 8.0, tvOS 15.0, *)
 public struct OSSignposter: @unchecked Sendable {
     @usableFromInline
     internal let logHandle: OSLog
 
+    /// Whether signposts are recorded.
     public var isEnabled: Bool { logHandle.signpostsEnabled }
 
+    /// A signposter that records nothing.
     public static var disabled: OSSignposter { OSSignposter(logHandle: .disabled) }
 
+    /// A signposter for the given subsystem and category.
     public init(subsystem: String, category: String) {
         logHandle = OSLog(subsystem: subsystem, category: category)
     }
 
+    /// A signposter for the given subsystem and one of the special
+    /// categories.
     public init(subsystem: String, category: OSLog.Category) {
         logHandle = OSLog(subsystem: subsystem, category: category)
     }
 
+    /// A signposter that writes to the default log.
     public init() {
         logHandle = .default
     }
 
+    /// A signposter that writes to an existing log.
     public init(logHandle: OSLog) {
         self.logHandle = logHandle
     }
 
+    /// A signposter that writes to a logger's log.
     public init(logger: Logger) {
         logHandle = logger.logObject
     }
@@ -232,43 +267,58 @@ public struct OSSignposter: @unchecked Sendable {
         }
     }
 
+    /// Emits a single event with a message.
     public func emitEvent(_ name: StaticString, id: OSSignpostID = .exclusive, _ message: SignpostMetadata) {
         signpost(message, name: name, id: id, type: .event, state: nil)
     }
 
+    /// Emits a single event.
     public func emitEvent(_ name: StaticString, id: OSSignpostID = .exclusive) {
         signpost(nil, name: name, id: id, type: .event, state: nil)
     }
 
+    /// Begins an interval with a message, and returns the state to end
+    /// it with.
     public func beginInterval(_ name: StaticString, id: OSSignpostID = .exclusive, _ message: SignpostMetadata) -> OSSignpostIntervalState {
         signpost(message, name: name, id: id, type: .begin, state: nil)
         return OSSignpostIntervalState(id: id)
     }
 
+    /// Begins an interval, and returns the state to end it with.
     public func beginInterval(_ name: StaticString, id: OSSignpostID = .exclusive) -> OSSignpostIntervalState {
         signpost(nil, name: name, id: id, type: .begin, state: nil)
         return OSSignpostIntervalState(id: id)
     }
 
+    /// Begins an animation interval, and returns the state to end it
+    /// with.
     public func beginAnimationInterval(_ name: StaticString, id: OSSignpostID = .exclusive) -> OSSignpostIntervalState {
         signpost("isAnimation=YES", name: name, id: id, type: .begin, state: nil)
         return OSSignpostIntervalState(id: id)
     }
 
+    /// Begins an animation interval with a message, and returns the
+    /// state to end it with.
     public func beginAnimationInterval(_ name: StaticString, id: OSSignpostID = .exclusive,
                                        _ message: SignpostMetadata) -> OSSignpostIntervalState {
         signpost(message, name: name, id: id, type: .begin, state: nil) { $0 + " isAnimation=YES" }
         return OSSignpostIntervalState(id: id)
     }
 
+    /// Ends an interval with a message. Ending it a second time emits
+    /// an error instead.
     public func endInterval(_ name: StaticString, _ state: OSSignpostIntervalState, _ message: SignpostMetadata) {
         signpost(message, name: name, id: state.signpostID, type: .end, state: state)
     }
 
+    /// Ends an interval. Ending it a second time emits an error
+    /// instead.
     public func endInterval(_ name: StaticString, _ state: OSSignpostIntervalState) {
         signpost(nil, name: name, id: state.signpostID, type: .end, state: state)
     }
 
+    /// Runs `task` inside an interval with a message, and returns its
+    /// result.
     public func withIntervalSignpost<T>(_ name: StaticString, id: OSSignpostID = .exclusive, _ message: SignpostMetadata,
                                         around task: () throws -> T) rethrows -> T {
         signpost(message, name: name, id: id, type: .begin, state: nil)
@@ -276,6 +326,7 @@ public struct OSSignposter: @unchecked Sendable {
         return try task()
     }
 
+    /// Runs `task` inside an interval, and returns its result.
     public func withIntervalSignpost<T>(_ name: StaticString, id: OSSignpostID = .exclusive,
                                         around task: () throws -> T) rethrows -> T {
         signpost(nil, name: name, id: id, type: .begin, state: nil)
@@ -283,10 +334,13 @@ public struct OSSignposter: @unchecked Sendable {
         return try task()
     }
 
+    /// A new identifier, unique in this signposter's log.
     public func makeSignpostID() -> OSSignpostID {
         OSSignpostID(log: logHandle)
     }
 
+    /// The identifier an object's address makes, the same each time for
+    /// the same object.
     public func makeSignpostID(from object: AnyObject) -> OSSignpostID {
         OSSignpostID(log: logHandle, object: object)
     }
@@ -324,6 +378,8 @@ public class OSSignpostIntervalState: Codable, @unchecked Sendable {
         self.isOpen = isOpen
     }
 
+    /// The state of an interval that began with the given identifier
+    /// elsewhere.
     public static func beginState(id: OSSignpostID) -> OSSignpostIntervalState {
         OSSignpostIntervalState(id: id)
     }
@@ -333,18 +389,22 @@ public class OSSignpostIntervalState: Codable, @unchecked Sendable {
         case isOpen
     }
 
+    /// Decodes a state, so an interval can end in another process.
     public required init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         signpostID = OSSignpostID(try container.decode(UInt64.self, forKey: .signpostID))
         isOpen = try container.decode(Bool.self, forKey: .isOpen)
     }
 
+    /// Encodes the state, so an interval can end in another process.
     public func encode(to encoder: any Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(signpostID.rawValue, forKey: .signpostID)
         try container.encode(isOpen, forKey: .isOpen)
     }
 
+    /// Whether the state has the given identifier and openness. For
+    /// tests.
     public func _hasValue(id: OSSignpostID, isOpen: Bool) -> Bool {
         signpostID.rawValue == id.rawValue && self.isOpen == isOpen
     }
