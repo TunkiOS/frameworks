@@ -1,5 +1,8 @@
 #import <Foundation/Foundation.h>
 
+@class NSTrackingArea;
+@class NSWindow;
+
 NS_ASSUME_NONNULL_BEGIN
 
 /// The kinds of event an application receives. The values are fixed by the
@@ -124,6 +127,8 @@ NS_SWIFT_UI_ACTOR
 @property (readonly) NSTimeInterval timestamp;
 /// The number of the window the event is for; zero if none.
 @property (readonly) NSInteger windowNumber;
+/// The window the event is for: the one with its number, or nil.
+@property (nullable, readonly, strong) NSWindow *window;
 
 /// For mouse events, the number of clicks in the sequence.
 @property (readonly) NSInteger clickCount;
@@ -163,6 +168,9 @@ NS_SWIFT_UI_ACTOR
 /// For application and system events, the two words of data they carry.
 @property (readonly) NSInteger data1;
 @property (readonly) NSInteger data2;
+
+/// For mouse entered and exited events, the tracking area that reported it.
+@property (nullable, readonly, strong) NSTrackingArea *trackingArea;
 
 /// For magnify and smart-magnify gestures, the change in scale.
 @property (readonly) CGFloat magnification;

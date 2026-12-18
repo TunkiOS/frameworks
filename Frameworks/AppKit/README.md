@@ -40,10 +40,33 @@ What the library must keep to:
   push and pop stack, counted hiding and the set-on-mouse flags. It holds
   state only; a platform backend shows it.
 
+- `NSView`: frame and bounds with frame and bounds rotation, bounds scale and
+  origin, flipped coordinates, the subview tree and its hooks, hit testing,
+  conversion of points, sizes and rectangles between views, tags, hiding,
+  alpha, layer backing over the QuartzCore layers of this repository,
+  autoresizing by the documented arithmetic, the layout and display marks, and
+  tracking areas as state. It does not draw.
+- `NSTrackingArea`: the rectangle, options, owner and user info of an area.
+- `NSWindow`: frame and content rectangles by style, the content view,
+  title, style, show and hide, key and main status, the first responder,
+  the delegate protocol, the screen, and `sendEvent:` routing of mouse and
+  key events. It shows nothing; a platform backend reads the state.
+- `NSScreen`: frame, visible frame, scale and name, which a backend sets
+  through the `_compat` methods.
+- `NSEvent`: `window` (by window number) and `trackingArea`.
+
+AppKit's headers import QuartzCore's, so `Scripts/build-implemented-framework.sh`
+builds the in-repo QuartzCore into the output directory first.
+
 ## Missing
 
-Cursors made from an image, and showing any cursor. Everything else. In `NSEvent`: the window, the factory methods, CoreGraphics
-events, tablet and touch details, tracking areas, swipe tracking, copying
-and coding. In `NSResponder`: the menu, key interpretation and the standard
-key bindings, and error presentation. And every other class of AppKit:
-`NSWindow`, `NSView`, `NSApplication` and the rest.
+Cursors made from an image, and showing any cursor. In `NSView`: drawing and
+graphics contexts, the frame and bounds change notifications, constraints and
+the layout guides, safe areas, the focus ring, tool tips, dragging, snapshots
+and the key view loop. In `NSWindow`: levels, sheets, panels, toolbars,
+animation, the frame autosave, minimum and maximum sizes as a constraint,
+full screen, key equivalents and the application's `NSApplication`. In
+`NSEvent`: the factory methods, CoreGraphics events, tablet and touch
+details, swipe tracking, copying and coding. In `NSResponder`: the menu, key
+interpretation and the standard key bindings, and error presentation. And
+every other class of AppKit, `NSApplication` among them.
