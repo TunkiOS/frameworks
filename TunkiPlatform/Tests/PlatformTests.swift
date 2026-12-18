@@ -121,6 +121,35 @@ do {
 check(!platform.supports(.desktop) && !platform.supports(.secrets) && !platform.supports(.audio), "services without a backend are absent")
 check(platform.supports(.windowing), "the windowing extension is there")
 
+// Input from outside, and permissions.
+do {
+    var received: [PlatformEvent] = []
+    let host = try CPlatform(libraryPath: path, handler: { received.append($0) })
+    let window = try host.makeWindow(title: "i", frame: .zero)
+    host.pumpEvents(timeout: 0)
+    received.removeAll()
+    var move = TKPEvent()
+    move.type = .pointer
+    move.u.pointer.phase = .move
+    move.u.pointer.kind = .pen
+    move.u.pointer.buttons = .primary
+    for x in 1...3 { move.u.pointer.location = TKPPoint(x: Double(x), y: 0); try host.inject(move, in: window) }
+    host.pumpEvents(timeout: 0)
+    if case .pointer(_, let phase, let location, _, let kind, let buttons, _, _)? = received.first, received.count == 1 {
+        check(phase == .move && location.x == 3 && kind == .pen && buttons == .primary, "pointer moves coalesce and carry kind and buttons")
+    } else {
+        check(false, "one coalesced pointer event arrives, got \(received)")
+    }
+    let permissions = try host.permissions()
+    check(permissions.status(of: .notifications) == .allowed && permissions.status(of: .camera) == .unsupported, "permission statuses are reported")
+    var answers: [(Permission, PermissionStatus)] = []
+    try permissions.request(.camera) { answers.append(($0, $1)) }
+    host.pumpEvents(timeout: 0.1)
+    check(answers.count == 1 && answers[0].0 == .camera && answers[0].1 == .unsupported, "a permission request is answered in the loop")
+} catch {
+    check(false, "input and permissions work: \(error)")
+}
+
 // The overlay on the C types.
 let rect = CGRect(x: 1.5, y: 2.5, width: 30, height: 40)
 check(TKPRect(rect).cgRect == rect, "rectangles round-trip")
@@ -130,6 +159,6 @@ check(modifiers.contains(.shift) && !modifiers.contains(.control) && modifiers.r
 check(PlatformError(.invalid) == PlatformError(.invalid) && PlatformError(.noMemory).description == "out of memory", "errors describe themselves")
 check(TKPStatus.success.rawValue == 0 && TKPEventType.windowResized.rawValue == 2 && TKPPixelFormat.rgba8.rawValue == 1, "enum values are the C ones")
 check(TKPModifierFlags.alt.rawValue == 4 && TKPGATTProperties.notify.rawValue == 16 && TKPStreamEvents.writable.rawValue == 2, "option sets import with the C bits")
-check(kTKPDisplayExtension == "display" && kTKPVersion == 1, "string and number constants import")
+check(kTKPDisplayExtension == "org.tunki.display" && kTKPVersion == 1, "string and number constants import")
 do { _ = try platform.makeWindow(title: "ok", frame: .zero) } catch { check(false, "a window can be made: \(error)") }
 exit(failures == 0 ? { print("ok"); return 0 }() : 1)
