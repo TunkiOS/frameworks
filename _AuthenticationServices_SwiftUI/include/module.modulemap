@@ -1,0 +1,4 @@
+module _AuthenticationServices_SwiftUI {
+    header "_AuthenticationServices_SwiftUI.h"
+    export *
+}
