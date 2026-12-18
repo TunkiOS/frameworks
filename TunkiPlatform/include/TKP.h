@@ -35,28 +35,46 @@
 #include <stddef.h>
 #include <stdint.h>
 
+/*
+ * Enumerations are declared so that Swift imports them well: a type with a
+ * fixed width, an open set of cases that a newer platform may extend, and
+ * for bit sets an OptionSet. C and C++ see plain enums.
+ */
+#if __has_attribute(enum_extensibility)
+#define TKP_ENUM_OPEN __attribute__((enum_extensibility(open)))
+#else
+#define TKP_ENUM_OPEN
+#endif
+#if __has_attribute(flag_enum)
+#define TKP_ENUM_FLAGS __attribute__((flag_enum))
+#else
+#define TKP_ENUM_FLAGS
+#endif
+#define TKP_ENUM(_type, _name) enum _name : _type _name; enum TKP_ENUM_OPEN _name : _type
+#define TKP_OPTIONS(_type, _name) enum _name : _type _name; enum TKP_ENUM_OPEN TKP_ENUM_FLAGS _name : _type
+
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 /** How loud a log message is. */
-typedef enum TKPLogLevel {
+typedef TKP_ENUM(int32_t, TKPLogLevel) {
     kTKPLogDebug = 0,
     kTKPLogInfo = 1,
     kTKPLogError = 2,
-} TKPLogLevel;
+};
 
 /** The version of the contract described here. */
 #define kTKPVersion 1
 
 /** Result of a call. Zero is success. */
-typedef enum TKPStatus {
-    kTKPStatusOK = 0,
+typedef TKP_ENUM(int32_t, TKPStatus) {
+    kTKPStatusSuccess = 0,
     kTKPStatusUnsupported = 1,
     kTKPStatusInvalid = 2,
     kTKPStatusNoMemory = 3,
     kTKPStatusUnavailable = 4,
-} TKPStatus;
+};
 
 /** A point, a size and a rectangle, in points. */
 typedef struct TKPPoint { double x, y; } TKPPoint;
@@ -69,15 +87,15 @@ typedef struct __TKPWindow *TKPWindowRef;
 typedef struct __TKPTimer *TKPTimerRef;
 
 /** What the native surface of a window is, for a renderer to attach to. */
-typedef enum TKPSurfaceKind {
+typedef TKP_ENUM(int32_t, TKPSurfaceKind) {
     kTKPSurfaceNone = 0,
     kTKPSurfaceWayland = 1,
     kTKPSurfaceX11 = 2,
     kTKPSurfaceAndroid = 3,
     kTKPSurfaceCoreAnimation = 4,
-} TKPSurfaceKind;
+};
 
-typedef enum TKPEventType {
+typedef TKP_ENUM(int32_t, TKPEventType) {
     kTKPEventWindowCloseRequested = 1,
     kTKPEventWindowResized = 2,
     kTKPEventWindowMoved = 3,
@@ -88,18 +106,18 @@ typedef enum TKPEventType {
     kTKPEventKey = 12,
     kTKPEventText = 13,
     kTKPEventWake = 20,
-} TKPEventType;
+};
 
-typedef enum TKPPointerPhase {
+typedef TKP_ENUM(int32_t, TKPPointerPhase) {
     kTKPPointerDown = 0,
     kTKPPointerMove = 1,
     kTKPPointerUp = 2,
     kTKPPointerCancel = 3,
     kTKPPointerHover = 4,
-} TKPPointerPhase;
+};
 
 /** Modifier keys held during an event, as bits. */
-enum {
+typedef TKP_OPTIONS(uint32_t, TKPModifierFlags) {
     kTKPModifierShift = 1 << 0,
     kTKPModifierControl = 1 << 1,
     kTKPModifierAlt = 1 << 2,
@@ -117,7 +135,7 @@ typedef struct TKPEvent {
     /** Monotonic time of the event, in seconds, as `monotonicTime` counts. */
     double timestamp;
     TKPWindowRef window;
-    uint32_t modifiers;
+    TKPModifierFlags modifiers;
     union {
         struct { TKPSize size; } resized;
         struct { TKPPoint origin; } moved;
