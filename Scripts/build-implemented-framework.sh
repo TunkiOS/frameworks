@@ -15,6 +15,9 @@
 #   default install name: where the system keeps the framework on that
 #   target; FRAMEWORK_INSTALL_NAME names another, @rpath/<Name>.framework/<Name>
 #   say, to run a program against a framework built here.
+#   A framework that depends on another of this repository's (a
+#   Dependencies file beside its Sources) builds that one first, into the
+#   same output directory.
 set -eu
 cd "$(dirname "$0")/.."
 . Scripts/darwin-toolchain.sh
@@ -49,6 +52,20 @@ case $target in
 *)
     [ -n "$install_name" ] || install_name=/System/Library/Frameworks/$name.framework/$name ;;
 esac
+
+# A framework built over another one of this repository's lists it in
+# Frameworks/<Name>/Dependencies, one name a line. Each is built first,
+# into the same directory, which -F searches before the SDK's own: the
+# dependency the framework sees is ours, not the SDK's.
+if [ -f "$src/Dependencies" ]; then
+    while IFS= read -r dependency; do
+        [ -n "$dependency" ] || continue
+        dependency_install=
+        case $install_name in @rpath/*) dependency_install=@rpath/$dependency.framework/$dependency ;; esac
+        FRAMEWORK_TARGET=$target FRAMEWORK_INSTALL_NAME=$dependency_install \
+            Scripts/build-implemented-framework.sh "$dependency" "$out" >/dev/null
+    done < "$src/Dependencies"
+fi
 
 triple=$(echo "$target" | perl -pe 's/(ios|macos)[0-9.]+/$1/')
 bundle=$out/$name.framework
