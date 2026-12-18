@@ -14,21 +14,20 @@ System 0.0.2 calls:
   and `_read(into:retryOnInterrupt:)` under the symbols of their throwing
   forms, forwarding to the non-throwing ones.
 
-The rest of the module is the open-source swift-system package (Apache 2.0
-license), which is not copied into this repository. This overlay therefore
-does not build on its own: the package's sources have to be added to the
-module's `Sources/` first, with its C shims and its availability table.
+The rest of the module is the open-source swift-system package (Apache-2.0
+license, release 1.9.1), which is not copied into this repository:
+`Scripts/build-system.sh` fetches it at its pinned commit and compiles it
+as the module `System`, as Apple builds `libswiftSystem`, with library
+evolution, the Swift 6 language mode and the package's availability table,
+together with `Sources/ABI.swift` and the package's C shims.
 
-    OVERLAY_TARGET=x86_64-apple-macos15.0 Scripts/build-overlay.sh System <output directory>
+    OVERLAY_TARGET=arm64-apple-macos15.0 Scripts/build-system.sh <output directory>
 
 which writes `libswiftSystem.dylib`, installed as
 `/usr/lib/swift/libswiftSystem.dylib`.
 
-Build status: with only `ABI.swift` present, every target fails, because
-`FileDescriptor` is declared by the package's sources.
-
 `Scripts/check-overlay.sh` compares the library's symbols with the SDK's
-`libswiftSystem.tbd`. Not measured for this folder alone; the newer
-declarations the open-source releases lack are `SensitiveRawBuffer` and,
-on macOS, `Mach.Port`'s context (`init(name:context:)`, `_context`,
-`relinquish()`, `withBorrowedName(body:)`).
+`libswiftSystem.tbd`: 19 are missing on macOS arm64, all of them newer than
+the package's releases, `SensitiveRawBuffer` and, on macOS, `Mach.Port`'s
+context (`init(name:context:)`, `_context`, `relinquish()`,
+`withBorrowedName(body:)`).
