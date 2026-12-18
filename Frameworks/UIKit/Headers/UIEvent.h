@@ -1,4 +1,5 @@
 #import <Foundation/Foundation.h>
+#import <UIKit/UITouch.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -37,6 +38,16 @@ NS_SWIFT_UI_ACTOR
 @property (nonatomic, readonly) UIEventSubtype subtype;
 /// Seconds since the system started, as `NSProcessInfo.systemUptime` counts.
 @property (nonatomic, readonly) NSTimeInterval timestamp;
+
+/// Every touch that takes part in the event; nil for events that carry none.
+@property (nonatomic, readonly, nullable) NSSet<UITouch *> *allTouches;
+/// The finer-grained samples between two reports of a touch; the touch alone.
+- (nullable NSArray<UITouch *> *)coalescedTouchesForTouch:(UITouch *)touch;
+/// The touches expected to follow a touch; none are predicted.
+- (nullable NSArray<UITouch *> *)predictedTouchesForTouch:(UITouch *)touch;
+
+/// Makes a touch event of the given time carrying the given touches.
++ (UIEvent *)_compatEventWithTouches:(NSSet<UITouch *> *)touches timestamp:(NSTimeInterval)timestamp;
 
 @end
 
