@@ -106,42 +106,6 @@ extension CPlatform: DisplayProviding {
     }
 }
 
-/// The state of a Bluetooth radio.
-public enum BluetoothState: Int {
-    case unknown, unsupported, unauthorized, poweredOff, poweredOn
-}
-
-/// A device seen while scanning.
-public struct BluetoothDiscovery {
-    /// The device's address or platform identifier.
-    public var device: String
-    public var name: String?
-    public var rssi: Int
-    /// The raw advertising data.
-    public var advertisement: [UInt8]
-
-    public init(device: String, name: String?, rssi: Int, advertisement: [UInt8]) {
-        (self.device, self.name, self.rssi, self.advertisement) = (device, name, rssi, advertisement)
-    }
-}
-
-/// Bluetooth Low Energy as a central, which a Core Bluetooth framework builds on. Results come to the closures given, inside the platform's event loop.
-public protocol BluetoothProviding: AnyObject {
-    var state: BluetoothState { get }
-    /// Called when the radio's state changes.
-    var onStateChange: ((BluetoothState) -> Void)? { get set }
-    /// Starts scanning for devices advertising one of `services` (any, if empty).
-    func startScan(services: [String], allowDuplicates: Bool, onDiscovery: @escaping (BluetoothDiscovery) -> Void) -> Bool
-    func stopScan()
-    func connect(device: String, completion: @escaping (Bool) -> Void)
-    func disconnect(device: String)
-    func discoverServices(device: String, completion: @escaping ([String]?) -> Void)
-    func discoverCharacteristics(device: String, service: String, completion: @escaping ([(uuid: String, properties: UInt8)]?) -> Void)
-    func read(device: String, characteristic: String, completion: @escaping ([UInt8]?) -> Void)
-    func write(device: String, characteristic: String, value: [UInt8], withResponse: Bool, completion: @escaping (Bool) -> Void)
-    func setNotifications(device: String, characteristic: String, enabled: Bool, onValue: @escaping ([UInt8]) -> Void) -> Bool
-}
-
 /// A Wi-Fi network, as a scan or the current link reports it.
 public struct WiFiNetwork: Equatable {
     public enum Security: Int { case open, wep, wpaPersonal, wpa2Personal, wpa3Personal, enterprise }
