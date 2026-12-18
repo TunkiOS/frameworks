@@ -17,12 +17,12 @@ guard let platform = CPlatform(libraryPath: path, handler: { events.append($0) }
 }
 check(platform.name == "posix", "the library names itself")
 
-let window = platform.makeWindow(title: "w", frame: CGRect(x: 1, y: 2, width: 300, height: 200))!
+let window = try! platform.makeWindow(title: "w", frame: CGRect(x: 1, y: 2, width: 300, height: 200))
 check(window.frame == CGRect(x: 1, y: 2, width: 300, height: 200), "the frame is what it was made with")
 window.frame = CGRect(x: 1, y: 2, width: 320, height: 240)
 window.requestRedraw()
 platform.pumpEvents(timeout: 0)
-check(events == [.resized(window: window.id, width: 320, height: 240), .redraw(window: window.id)], "frame and redraw requests become events: \(events)")
+check(events == [.resized(window: window.id, size: CGSize(width: 320, height: 240)), .redraw(window: window.id)], "frame and redraw requests become events: \(events)")
 
 var ticks = 0
 var timer = platform.schedule(after: 0.01, repeats: true) { ticks += 1 }
@@ -57,4 +57,15 @@ if let storage = platform.storage {
 } else {
     check(false, "storage is present")
 }
+// The overlay on the C types.
+let rect = CGRect(x: 1.5, y: 2.5, width: 30, height: 40)
+check(TKPRect(rect).cgRect == rect, "rectangles round-trip")
+check(TKPPoint(CGPoint(x: 3, y: 4)).cgPoint == CGPoint(x: 3, y: 4) && TKPSize(CGSize(width: 5, height: 6)).cgSize == CGSize(width: 5, height: 6), "points and sizes round-trip")
+let modifiers: KeyModifiers = [.shift, .command]
+check(modifiers.contains(.shift) && !modifiers.contains(.control) && modifiers.rawValue == 0b1001, "modifier flags keep the C bit values")
+check(PlatformError(.invalid) == PlatformError(.invalid) && PlatformError(.noMemory).description == "out of memory", "errors describe themselves")
+check(TKPStatus.success.rawValue == 0 && TKPEventType.windowResized.rawValue == 2 && TKPPixelFormat.rgba8.rawValue == 1, "enum values are the C ones")
+check(TKPModifierFlags.alt.rawValue == 4 && TKPGATTProperties.notify.rawValue == 16 && TKPStreamEvents.writable.rawValue == 2, "option sets import with the C bits")
+check(kTKPDisplayExtension == "display" && kTKPVersion == 1, "string and number constants import")
+do { _ = try platform.makeWindow(title: "ok", frame: .zero) } catch { check(false, "a window can be made: \(error)") }
 exit(failures == 0 ? { print("ok"); return 0 }() : 1)
