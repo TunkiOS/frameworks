@@ -9,8 +9,8 @@ subclass them from Objective-C or Swift, generic Swift subclasses included
 
 Build and test, on a Mac with Xcode:
 
-    Scripts/build-framework.sh UIKit <output directory>
-    Scripts/test-framework.sh UIKit
+    Scripts/build-implemented-framework.sh UIKit <output directory>
+    Scripts/test-implemented-framework.sh UIKit
 
 `FRAMEWORK_TARGET` picks the target: Mac Catalyst (`arm64-apple-ios18.0-macabi`,
 or `x86_64-` for Intel) by default, which Mac Catalyst programs, Darwin

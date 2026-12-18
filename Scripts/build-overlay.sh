@@ -42,6 +42,11 @@ sdk=$(darwin_sdk "$platform")
 target=arm64-apple-ios18.0
 [ "$platform" = macosx ] && target=arm64-apple-macos15.0
 target=${OVERLAY_TARGET:-$target}
+# A module whose declarations need newer releases than the target's names
+# them in <Module>/deployment (26.0, say), for macOS and iOS alike.
+if [ -f "$module/deployment" ]; then
+    target=$(printf '%s' "$target" | sed -E "s/(macos|ios)[0-9.]+/\1$(tr -d '[:space:]' < "$module/deployment")/")
+fi
 mkdir -p "$work" "$out"
 
 # Declarations the SDK's public headers lack, in <Module>/include.
@@ -49,12 +54,12 @@ includes=()
 [ -d "$module/include" ] && includes=(-I "$module/include")
 
 # Compiler flags of the module's own, one per line, in <Module>/swiftc-flags.
-# $PLATFORM_DIR in one is the SDK's platform directory, the selected
+# $SDK_DIR in one is the SDK being built against, and $PLATFORM_DIR in one is the SDK's platform directory, the selected
 # Xcode's (XCTest's frameworks are there, not in the SDK).
 platform_dir=$(darwin_platform_path "$platform")
 flags=()
 if [ -f "$module/swiftc-flags" ]; then
-    while IFS= read -r flag; do [ -n "$flag" ] && flags+=("${flag//\$PLATFORM_DIR/$platform_dir}"); done < "$module/swiftc-flags"
+    while IFS= read -r flag; do [ -n "$flag" ] && flag=${flag//\$PLATFORM_DIR/$platform_dir}; flags+=("${flag//\$SDK_DIR/$sdk}"); done < "$module/swiftc-flags"
 fi
 
 # Mac Catalyst's frameworks and Swift modules are under the macOS SDK's
@@ -75,6 +80,13 @@ for dir in "$sdk/System/Library/Frameworks" "$sdk/System/iOSSupport/System/Libra
     [ -d "$dir/$swift_module.framework" ] && framework=(-framework "$swift_module")
 done
 
+# A framework with no headers is written in Swift alone: there is no C
+# module of its own to import underneath it.
+underlying=(-import-underlying-module)
+for dir in "$sdk/System/Library/Frameworks" "$sdk/System/iOSSupport/System/Library/Frameworks"; do
+    [ -d "$dir/$swift_module.framework" ] && [ ! -d "$dir/$swift_module.framework/Headers" ] && [ ! -d "$module/include" ] && underlying=()
+done
+
 sources=()
 while IFS= read -r file; do sources+=("$file"); done < <(find "$module/Sources" -name '*.swift' | sort)
 
@@ -88,7 +100,7 @@ while IFS= read -r file; do
 done < <(find "$module/Sources" -name '*.c' | sort)
 
 darwin_swiftc "$platform" -target "$target" -sdk "$sdk" \
-    -module-name "$swift_module" -parse-as-library -import-underlying-module \
+    -module-name "$swift_module" -parse-as-library ${underlying[@]+"${underlying[@]}"} \
     -enable-library-evolution -swift-version 5 -O -wmo \
     -emit-library -emit-module -emit-module-path "$work/$swift_module.swiftmodule" \
     ${includes[@]+"${includes[@]}"} ${flags[@]+"${flags[@]}"} "${sources[@]}" ${objects[@]+"${objects[@]}"} ${framework[@]+"${framework[@]}"} \

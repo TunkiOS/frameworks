@@ -4,7 +4,7 @@
 # built framework's headers and Swift module, and run with the framework
 # loaded from the build directory.
 #
-# Usage: Scripts/test-framework.sh <Name>
+# Usage: Scripts/test-implemented-framework.sh <Name>
 set -eu
 cd "$(dirname "$0")/.."
 . Scripts/darwin-toolchain.sh
@@ -13,7 +13,7 @@ name=$1
 out=.build/framework-tests
 case $(uname -m) in arm64) arch=arm64 ;; *) arch=x86_64 ;; esac
 target=$arch-apple-ios18.0-macabi
-FRAMEWORK_TARGET=$target FRAMEWORK_INSTALL_NAME=@rpath/$name.framework/$name Scripts/build-framework.sh "$name" "$out" >/dev/null
+FRAMEWORK_TARGET=$target FRAMEWORK_INSTALL_NAME=@rpath/$name.framework/$name Scripts/build-implemented-framework.sh "$name" "$out" >/dev/null
 sdk=$(darwin_sdk macosx)
 support=$sdk/System/iOSSupport
 darwin_swiftc macosx -target "$target" -sdk "$sdk" -swift-version 5 -F "$out" \

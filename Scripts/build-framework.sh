@@ -1,71 +1,89 @@
 #!/bin/bash
-# Builds a framework implemented in Swift behind headers of its own:
-# Frameworks/<Name>/Headers is the Objective-C interface, written for this
-# project, and Frameworks/<Name>/Sources the Swift that implements it with
-# @objc @implementation. The result is <Name>.framework in the output
-# directory, with the Headers, the module map and the Swift module beside
-# the binary.
+# Builds a framework that this project implements itself, rather than an
+# overlay over the SDK's: <Module>/include holds its Objective-C headers
+# (<Module>/include/<Module>/*.h and a module.modulemap) and <Module>/Sources
+# its implementation, in Swift (classes implemented with
+# `@objc @implementation` over the headers) and any Objective-C that Swift
+# cannot express. The result is <Module>.framework in the output directory,
+# with the headers and module map inside, and the binary installed as
+# /System/Library/Frameworks/<Module>.framework/Versions/A/<Module>.
 #
-# Usage: [FRAMEWORK_TARGET=<triple>] [FRAMEWORK_INSTALL_NAME=<path>] Scripts/build-framework.sh <Name> [output directory]
+# The platform layer's C headers (TKP*.h and their module map) are found in
+# $TKP_INCLUDE, by default the include directory of a checkout of the
+# platform layer beside this checkout (or beside the directory of worktrees).
+#
+# INSTALL_NAME overrides the install name, for a copy that runs beside the
+# system's own.
+#
+# Usage: [OVERLAY_TARGET=<triple>] [INSTALL_NAME=<path>] [TKP_INCLUDE=<dir>] Scripts/build-framework.sh <Module> [output directory]
 #   default output: .build/frameworks
-#   default target: arm64-apple-ios18.0-macabi, Mac Catalyst, which the
-#   programs on the other targets bind to as well (x86_64-apple-ios18.0-macabi
-#   for Intel). Also: arm64-apple-macos15.0 and x86_64-apple-macos15.0 for
-#   a macOS framework.
-#   default install name: where the system keeps the framework on that
-#   target; FRAMEWORK_INSTALL_NAME names another, @rpath/<Name>.framework/<Name>
-#   say, to run a program against a framework built here.
+#   default target: arm64-apple-macos15.0 (OVERLAY_TARGET names another)
 set -eu
 cd "$(dirname "$0")/.."
 . Scripts/darwin-toolchain.sh
-[ $# -ge 1 ] || { echo "usage: $0 <Name> [output directory]" >&2; exit 1; }
+[ $# -ge 1 ] || { echo "usage: $0 <Module> [output directory]" >&2; exit 1; }
 
-name=$1
-src=Frameworks/$name
-[ -d "$src/Sources" ] || { echo "$src/Sources: no such framework" >&2; exit 1; }
+module=$1
+[ -d "$module/Sources" ] && [ -d "$module/include" ] || { echo "$module: needs include and Sources" >&2; exit 1; }
 out=${2:-.build/frameworks}
-target=${FRAMEWORK_TARGET:-arm64-apple-ios18.0-macabi}
+work=.build/frameworks-work/$module
+tkp=${TKP_INCLUDE:-}
+for candidate in ../tunki-platform/include ../../tunki-platform/include; do
+    [ -n "$tkp" ] || { [ -f "$candidate/TKP.h" ] && tkp=$candidate; }
+done
+[ -f "${tkp:-.}/TKP.h" ] || { echo "TKP_INCLUDE: no platform headers in $tkp" >&2; exit 1; }
 platform=macosx
-case $target in
-*-simulator) platform=iphonesimulator ;;
-*-macos* | *-macabi) platform=macosx ;;
-*) platform=iphoneos ;;
-esac
+target=${OVERLAY_TARGET:-arm64-apple-macos15.0}
+case $target in *-simulator) platform=iphonesimulator ;; *-ios*) platform=iphoneos ;; esac
 sdk=$(darwin_sdk "$platform")
+rm -rf "$work"
+mkdir -p "$work" "$out"
 
-install_name=${FRAMEWORK_INSTALL_NAME:-}
-flags=()
-case $target in
-*-macabi)
-    support=$sdk/System/iOSSupport
-    [ -n "$install_name" ] || install_name=/System/iOSSupport/System/Library/Frameworks/$name.framework/$name
-    # Catalyst's own frameworks directory is left off the search path: the
-    # SDK's UIKit is in it, and a module of that name must be ours. A
-    # framework that needs another one from there gets it by name.
-    flags+=(-I "$support/usr/lib/swift" -Xcc -isystem -Xcc "$support/usr/include") ;;
-*)
-    [ -n "$install_name" ] || install_name=/System/Library/Frameworks/$name.framework/$name ;;
-esac
-
-triple=$(echo "$target" | perl -pe 's/(ios|macos)[0-9.]+/$1/')
-bundle=$out/$name.framework
-rm -rf "$bundle"
-mkdir -p "$bundle/Headers" "$bundle/Modules/$name.swiftmodule"
-cp "$src"/Headers/*.h "$bundle/Headers/"
-cp "$src/Modules/module.modulemap" "$bundle/Modules/module.modulemap"
+# Objective-C sources.
+objects=()
+while IFS= read -r file; do
+    object=$work/$(basename "${file%.m}").o
+    darwin_clang "$platform" -target "$target" -isysroot "$sdk" -fobjc-arc -fmodules -O2 -fPIC \
+        -I "$module/include" -c "$file" -o "$object"
+    objects+=("$object")
+done < <(find "$module/Sources" -name '*.m' | sort)
 
 sources=()
-while IFS= read -r file; do sources+=("$file"); done < <(find "$src/Sources" -name '*.swift' | sort)
+while IFS= read -r file; do sources+=("$file"); done < <(find "$module/Sources" -name '*.swift' | sort)
 
-# The framework's own directory comes first, so that <Name>/<Name>.h is
-# ours and not the SDK's.
-darwin_swiftc "$platform" -target "$target" -sdk "$sdk" -F "$out" \
-    -module-name "$name" -parse-as-library -import-underlying-module \
+bundle=$out/$module.framework
+install=${INSTALL_NAME:-/System/Library/Frameworks/$module.framework/Versions/A/$module}
+rm -rf "$bundle"
+mkdir -p "$bundle/Versions/A/Headers" "$bundle/Versions/A/Modules"
+
+darwin_swiftc "$platform" -target "$target" -sdk "$sdk" \
+    -module-name "$module" -parse-as-library -import-underlying-module \
     -enable-library-evolution -swift-version 5 -O -wmo \
-    -emit-library -emit-module \
-    -emit-module-path "$bundle/Modules/$name.swiftmodule/$triple.swiftmodule" \
-    -emit-module-interface-path "$bundle/Modules/$name.swiftmodule/$triple.swiftinterface" \
-    ${flags[@]+"${flags[@]}"} "${sources[@]}" \
-    -Xlinker -install_name -Xlinker "$install_name" \
-    -o "$bundle/$name"
+    -emit-library -emit-module -emit-module-path "$work/$module.swiftmodule" \
+    -emit-module-interface-path "$work/$module.swiftinterface" \
+    -I "$module/include" -I "$tkp" "${sources[@]}" ${objects[@]+"${objects[@]}"} \
+    -Xlinker -install_name -Xlinker "$install" \
+    -o "$bundle/Versions/A/$module"
+
+cp -R "$module/include/$module/." "$bundle/Versions/A/Headers/"
+# The Swift module beside the Objective-C one, named by architecture and system.
+arch=${target%%-*}
+system=${target#*-apple-}
+system=$(echo "$system" | sed 's/[0-9.]*\(-.*\)\{0,1\}$/\1/')
+case $system in macos*) system=macos ;; esac
+mkdir -p "$bundle/Versions/A/Modules/$module.swiftmodule"
+for extension in swiftmodule swiftinterface swiftdoc abi.json; do
+    [ -f "$work/$module.$extension" ] && cp "$work/$module.$extension" "$bundle/Versions/A/Modules/$module.swiftmodule/$arch-apple-$system.$extension"
+done
+true
+cat > "$bundle/Versions/A/Modules/module.modulemap" <<MAP
+framework module $module {
+    umbrella header "$module.h"
+    export *
+}
+MAP
+ln -s A "$bundle/Versions/Current"
+ln -s "Versions/Current/$module" "$bundle/$module"
+ln -s Versions/Current/Headers "$bundle/Headers"
+ln -s Versions/Current/Modules "$bundle/Modules"
 echo "$bundle"

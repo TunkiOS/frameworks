@@ -1,6 +1,7 @@
 name: Build
 
-# Builds the Swift overlays in this repository for Darwin on GitHub's
+# Builds the frameworks in this repository (the Swift overlays, System and
+# Foundation) for Darwin on GitHub's
 # Xcode 27 Macs (the xcode-27 label, arm64), for macOS and iOS on x86_64 and
 # arm64, and uploads each target's libraries. armv7 iOS is not built: Xcode
 # 27's SDK has no armv7 Swift standard library or libraries to link with.
@@ -12,6 +13,7 @@ name: Build
 on:
   push:
     branches: [main]
+    tags: ['v*', '[0-9]*']
   pull_request:
   workflow_dispatch:
 
@@ -26,8 +28,8 @@ env:
   DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
 
 jobs:
-  overlays:
-    name: Swift overlays ${{ matrix.name }}
+  frameworks:
+    name: Frameworks ${{ matrix.name }}
     runs-on: xcode-27
     timeout-minutes: 120
     strategy:
@@ -75,10 +77,38 @@ jobs:
             echo "::endgroup::"
           done
 
+      # CoreBluetooth is built over the platform layer's headers, which are
+      # fetched from its repository.
+      - name: Check out the platform layer
+        uses: actions/checkout@v4
+        with:
+          repository: TunkiOS/Platform
+          path: .build/platform
+
+      - name: Build CoreBluetooth
+        env:
+          OVERLAY_TARGET: ${{ matrix.target }}
+          TKP_INCLUDE: ${{ github.workspace }}/.build/platform/include
+        run: Scripts/build-framework.sh CoreBluetooth .build/swift-runtime/${{ matrix.artifact }}
+
+      - name: Test CoreBluetooth
+        if: matrix.artifact == 'macos-arm64'
+        env:
+          TKP_INCLUDE: ${{ github.workspace }}/.build/platform/include
+        run: Scripts/test-corebluetooth.sh
+
       - name: Build System
         env:
           OVERLAY_TARGET: ${{ matrix.target }}
         run: Scripts/build-system.sh .build/swift-runtime/${{ matrix.artifact }}
+
+      # Foundation needs the 26 releases' SDK features (UTF8Span, InlineArray).
+      - name: Build Foundation
+        run: |
+          target=$(echo "${{ matrix.target }}" | sed -E 's/(macos|ios)[0-9.]+/\126.0/')
+          platform=iphoneos
+          case $target in *-simulator) platform=iphonesimulator ;; *-macos*) platform=macosx ;; esac
+          OVERLAY_PLATFORM=$platform OVERLAY_TARGET=$target Scripts/build-foundation.sh .build/swift-runtime/${{ matrix.artifact }}
 
       - name: Pack the overlays
         run: tar -czf swift-overlays-${{ matrix.artifact }}.tar.gz -C .build/swift-runtime/${{ matrix.artifact }} .
@@ -128,3 +158,48 @@ jobs:
           name: swift-stdlib-${{ matrix.target }}
           path: swift-stdlib-${{ matrix.target }}.tar.gz
           retention-days: 7
+
+  # On a version tag (v1.2.3 or 1.2.3), publishes the macOS x86_64 Swift standard library and the
+  # overlays, System and Foundation as one tarball with a fixed usr/lib/swift
+  # layout (Scripts/package-release.sh), and its checksum, for image builds to
+  # fetch by hash.
+  release:
+    name: Release
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [frameworks, swift-stdlib]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Download the libraries
+        uses: actions/download-artifact@v4
+        with:
+          pattern: swift-*-macos*x86_64
+          path: parts
+
+      - name: Package
+        run: |
+          set -eu
+          mkdir -p stdlib overlays
+          tar -xzf parts/swift-stdlib-macosx-x86_64/swift-stdlib-macosx-x86_64.tar.gz -C stdlib
+          tar -xzf parts/swift-overlays-macos-x86_64/swift-overlays-macos-x86_64.tar.gz -C overlays
+          name=tunki-swift-macos-x86_64-${{ github.ref_name }}.tar.gz
+          Scripts/package-release.sh stdlib overlays "$name"
+          sha256sum "$name" > "$name.sha256"
+          cat "$name.sha256"
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${{ github.ref_name }}"
+          repo="${{ github.repository }}"
+          if gh release view "$tag" --repo "$repo" >/dev/null 2>&1; then
+            gh release upload "$tag" --repo "$repo" --clobber tunki-swift-macos-x86_64-*.tar.gz*
+          else
+            gh release create "$tag" --repo "$repo" --title "$tag" --generate-notes \
+              tunki-swift-macos-x86_64-*.tar.gz*
+          fi
