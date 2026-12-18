@@ -34,9 +34,9 @@ public final class DisplayLink {
 /// What a compositor takes from the platform: frame timing, and a way to show a frame.
 public protocol DisplayProviding: AnyObject {
     /// Makes a stopped display link for a display; `handler` gets the time of the frame being shown and of the next.
-    func makeDisplayLink(display: Int, handler: @escaping (_ timestamp: Double, _ targetTimestamp: Double) -> Void) -> DisplayLink?
-    /// Shows a frame of premultiplied BGRA pixels in the window; false if the platform refuses it.
-    func present(window: PlatformWindow, bgra pixels: UnsafeRawPointer, width: Int, height: Int, bytesPerRow: Int) -> Bool
+    func makeDisplayLink(display: Int, handler: @escaping (_ timestamp: Double, _ targetTimestamp: Double) -> Void) throws -> DisplayLink
+    /// Shows a frame of premultiplied BGRA pixels in the window; throws if the platform refuses it.
+    func present(window: PlatformWindow, bgra pixels: UnsafeRawPointer, width: Int, height: Int, bytesPerRow: Int) throws
 }
 
 extension CPlatform {
@@ -58,29 +58,35 @@ extension CPlatform {
         return name.withCString { lookup($0, version) }
     }
 
-    fileprivate var displayTable: UnsafePointer<TKPDisplayInterface>? {
-        extensionTable(kTKPDisplayExtension, UInt32(kTKPDisplayVersion))?.assumingMemoryBound(to: TKPDisplayInterface.self)
+    /// The table of an extension, or throws `.unsupported` if the platform has none.
+    internal func requireTable<Table>(_ name: String, _ version: Int32, as type: Table.Type) throws -> UnsafePointer<Table> {
+        guard let raw = extensionTable(name, UInt32(version)) else { throw PlatformError(.unsupported) }
+        return raw.assumingMemoryBound(to: Table.self)
+    }
+
+    fileprivate func displayTable() throws -> UnsafePointer<TKPDisplayInterface> {
+        try requireTable(kTKPDisplayExtension, kTKPDisplayVersion, as: TKPDisplayInterface.self)
     }
 }
 
 extension CPlatform: DisplayProviding {
-    public func makeDisplayLink(display: Int, handler: @escaping (Double, Double) -> Void) -> DisplayLink? {
-        guard let table = displayTable else { return nil }
+    public func makeDisplayLink(display: Int, handler: @escaping (Double, Double) -> Void) throws -> DisplayLink {
+        let table = try displayTable()
         let link = DisplayLink(table: table, handler: handler)
         var handle: OpaquePointer?
         let status = table.pointee.linkCreate(display, { context, timestamp, target in
             Unmanaged<DisplayLink>.fromOpaque(context!).takeUnretainedValue().handler(timestamp, target)
         }, Unmanaged.passUnretained(link).toOpaque(), &handle)
-        guard status == .success else { return nil }
+        try status.check()
         link.handle = handle
         return link
     }
 
-    public func present(window: PlatformWindow, bgra pixels: UnsafeRawPointer, width: Int, height: Int, bytesPerRow: Int) -> Bool {
-        guard let table = displayTable else { return false }
+    public func present(window: PlatformWindow, bgra pixels: UnsafeRawPointer, width: Int, height: Int, bytesPerRow: Int) throws {
+        let table = try displayTable()
         var buffer = TKPPixelBuffer(size: UInt32(MemoryLayout<TKPPixelBuffer>.size), pixels: pixels,
                                       width: UInt32(width), height: UInt32(height), stride: bytesPerRow, format: .bgra8)
-        return table.pointee.present(windowHandle(window), &buffer) == .success
+        try table.pointee.present(windowHandle(window), &buffer).check()
     }
 }
 
@@ -153,57 +159,57 @@ public struct PlatformStorage {
     fileprivate let table: UnsafePointer<TKPStorageInterface>
 
     /// The value stored under the key, or nil if there is none.
-    public func value(domain: String, key: String) -> [UInt8]? {
+    public func value(domain: String, key: String) throws -> [UInt8]? {
         var length = 0
         var found = false
-        guard table.pointee.get(domain, key, nil, 0, &length, &found) == .success, found else { return nil }
+        try table.pointee.get(domain, key, nil, 0, &length, &found).check()
+        guard found else { return nil }
         var bytes = [UInt8](repeating: 0, count: length)
-        guard table.pointee.get(domain, key, &bytes, length, &length, &found) == .success, found else { return nil }
-        return bytes
+        try table.pointee.get(domain, key, &bytes, length, &length, &found).check()
+        return found ? bytes : nil
     }
 
-    /// Stores a value, replacing any; false if the platform could not keep it.
-    @discardableResult public func set(_ value: [UInt8], domain: String, key: String) -> Bool {
-        table.pointee.set(domain, key, value, value.count) == .success
+    /// Stores a value, replacing any; throws if the platform could not keep it.
+    public func set(_ value: [UInt8], domain: String, key: String) throws {
+        try table.pointee.set(domain, key, value, value.count).check()
     }
 
-    /// Removes the key.
-    @discardableResult public func remove(domain: String, key: String) -> Bool {
-        table.pointee.remove(domain, key) == .success
+    /// Removes the key; removing an absent one is not an error.
+    public func remove(domain: String, key: String) throws {
+        try table.pointee.remove(domain, key).check()
     }
 
     /// The keys of a domain, in no fixed order.
-    public func keys(domain: String) -> [String] {
+    public func keys(domain: String) throws -> [String] {
         var keys: [String] = []
-        withUnsafeMutablePointer(to: &keys) { pointer in
-            _ = table.pointee.enumerate(domain, { context, key in
+        try withUnsafeMutablePointer(to: &keys) { pointer in
+            try table.pointee.enumerate(domain, { context, key in
                 context!.assumingMemoryBound(to: [String].self).pointee.append(String(cString: key!))
                 return true
-            }, pointer)
+            }, pointer).check()
         }
         return keys
     }
 
     /// Removes every key of a domain.
-    @discardableResult public func purge(domain: String) -> Bool { table.pointee.purgeDomain(domain) == .success }
+    public func purge(domain: String) throws { try table.pointee.purgeDomain(domain).check() }
 }
 
 extension CPlatform {
-    /// The platform's persistent storage, if it has any.
-    public var storage: PlatformStorage? {
-        extensionTable(kTKPStorageExtension, UInt32(kTKPStorageVersion)).map {
-            PlatformStorage(table: $0.assumingMemoryBound(to: TKPStorageInterface.self))
-        }
+    /// The platform's persistent storage; throws `.unsupported` if it has none.
+    public func storage() throws -> PlatformStorage {
+        PlatformStorage(table: try requireTable(kTKPStorageExtension, kTKPStorageVersion, as: TKPStorageInterface.self))
     }
 
     /// `count` bytes from the system's source of entropy.
-    public func randomBytes(count: Int) -> [UInt8]? {
+    public func randomBytes(count: Int) throws -> [UInt8] {
         var bytes = [UInt8](repeating: 0, count: count)
-        return table.pointee.randomBytes(&bytes, count) == .success ? bytes : nil
+        try table.pointee.randomBytes(&bytes, count).check()
+        return bytes
     }
 
     /// Writes a message to the platform's log.
-    public func log(_ message: String, subsystem: String = "", level: Int = 1) {
-        table.pointee.log(TKPLogLevel(rawValue: Int32(level)) ?? .info, subsystem, message)
+    public func log(_ message: String, subsystem: String = "", level: TKPLogLevel = .info) {
+        table.pointee.log(level, subsystem, message)
     }
 }
