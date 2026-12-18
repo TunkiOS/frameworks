@@ -64,6 +64,20 @@ the shape the system frameworks and portable contracts use, over the table's
 request numbers. `Swift/Windowing.swift` and `Swift/Permissions.swift` wrap
 those two extensions.
 
+## The C contract's rules
+
+`TKP.h` opens with them: every struct begins with its size, strings are
+UTF-8, memory a callee returns is released with the table's `free`, one
+thread calls everything but `wake`, `stop`, `postCallback` and `postEvent`,
+members of an extension table may be null, a failure leaves the out
+parameters alone, only fixed-width integers appear in layouts, times are
+seconds as `double`, and a table only gains members at its end.
+`Scripts/check-abi.sh` holds the headers to this: it compiles them as C11,
+C99 without fixed-width enumerations, and C++17, with strict warnings, for
+arm64, x86_64, armv7, i386 and riscv64 on Linux, Android and the Mac, and
+checks the layout rules with static assertions. `TKPLoader.h` is a small
+host-side loader for programs not written in Swift.
+
 ## Input
 
 Keys are USB HID usage IDs from the keyboard page, naming the physical key
