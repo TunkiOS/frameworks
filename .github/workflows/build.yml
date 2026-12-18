@@ -5,8 +5,9 @@ name: Build
 # arm64, and uploads each target's libraries. armv7 iOS is not built: Xcode
 # 27's SDK has no armv7 Swift standard library or libraries to link with.
 #
-# MODULES lists the overlays Scripts/build-overlay.sh builds so far; a
-# module joins it as its build moves into this repository.
+# Scripts/list-overlays.sh picks the modules: every overlay on a push to
+# main, and on a pull request only the ones it changes. Pairs of module and
+# target that cannot build are listed in Scripts/overlay-skips.txt.
 
 on:
   push:
@@ -23,13 +24,12 @@ concurrency:
 
 env:
   DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
-  MODULES: os
 
 jobs:
   overlays:
     name: Swift overlays ${{ matrix.name }}
     runs-on: xcode-27
-    timeout-minutes: 60
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
@@ -50,6 +50,8 @@ jobs:
     steps:
       - name: Check out
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Show Xcode
         run: |
@@ -62,7 +64,12 @@ jobs:
           OVERLAY_TARGET: ${{ matrix.target }}
         run: |
           set -eu
-          for module in $MODULES; do
+          base=
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            base=origin/${{ github.base_ref }}
+          fi
+          mkdir -p .build/swift-runtime/${{ matrix.artifact }}
+          for module in $(Scripts/list-overlays.sh ${{ matrix.artifact }} $base); do
             echo "::group::$module"
             Scripts/build-overlay.sh "$module" .build/swift-runtime/${{ matrix.artifact }}
             echo "::endgroup::"
