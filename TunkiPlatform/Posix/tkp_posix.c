@@ -9,6 +9,7 @@
 #include "TKP.h"
 #include "TKPDisplay.h"
 #include "TKPStorage.h"
+#include "TKPWindowing.h"
 
 #include <dirent.h>
 #include <poll.h>
@@ -29,6 +30,14 @@ struct __TKPWindow {
     bool text_input;
     TKPRect caret;
     TKPTextInputPurpose purpose;
+    TKPWindowState state;
+    TKPSize minimum, maximum;
+    bool active;
+    bool locked;
+    struct __TKPWindow *parent;
+    TKPWindowRole role;
+    TKPCursorShape cursor;
+    char *drop_types;
     char *surrounding;
     struct __TKPWindow *next;
 };
@@ -74,6 +83,15 @@ static struct __TKPWindow *windows;
 static struct __TKPTimer *timers;
 static struct __TKPWatch *watches;
 static char *clipboard;
+
+/* Typed clipboard entries for the windowing extension, one list for each kind. */
+typedef struct clip_entry {
+    char *type;
+    void *data;
+    size_t length;
+    struct clip_entry *next;
+} clip_entry;
+static clip_entry *clips[2];
 
 static double now_seconds(void) {
     struct timespec t;
@@ -135,8 +153,11 @@ static void posix_shutdown(void) {
     calls_tail = NULL;
     stopping = false;
     while (timers) { struct __TKPTimer *next = timers->next; free(timers); timers = next; }
-    while (windows) { struct __TKPWindow *next = windows->next; free(windows->title); free(windows->surrounding); free(windows); windows = next; }
+    while (windows) { struct __TKPWindow *next = windows->next; free(windows->title); free(windows->surrounding); free(windows->drop_types); free(windows); windows = next; }
     while (watches) { struct __TKPWatch *next = watches->next; free(watches); watches = next; }
+    for (int kind = 0; kind < 2; kind++) {
+        while (clips[kind]) { clip_entry *next = clips[kind]->next; free(clips[kind]->type); free(clips[kind]->data); free(clips[kind]); clips[kind] = next; }
+    }
     free(clipboard);
     clipboard = NULL;
     started = false;
@@ -424,7 +445,7 @@ static TKPStatus posix_window_create(const TKPWindowConfig *config, TKPWindowRef
 static void posix_window_destroy(TKPWindowRef window) {
     pthread_mutex_lock(&lock);
     for (struct __TKPWindow **link = &windows; *link; link = &(*link)->next) {
-        if (*link == window) { *link = window->next; free(window->title); free(window->surrounding); free(window); break; }
+        if (*link == window) { *link = window->next; free(window->title); free(window->surrounding); free(window->drop_types); free(window); break; }
     }
     pthread_mutex_unlock(&lock);
 }
@@ -681,10 +702,118 @@ static const TKPStorageInterface storage_interface = {
     .purgeDomain = storage_purge_domain,
 };
 
+/* Windowing: the state a window system would keep, held in the window records. */
+static TKPStatus windowing_set_state(TKPWindowRef window, TKPWindowState state, int32_t display) {
+    if (!window || (unsigned)state > kTKPWindowStateFullscreen || display >= (int32_t)posix_display_count()) return kTKPStatusInvalid;
+    window->state = state;
+    return kTKPStatusSuccess;
+}
+static TKPWindowState windowing_get_state(TKPWindowRef window) { return window->state; }
+static void windowing_set_size_limits(TKPWindowRef window, TKPSize minimum, TKPSize maximum) { window->minimum = minimum; window->maximum = maximum; }
+static void windowing_activate(TKPWindowRef window) {
+    for (struct __TKPWindow *w = windows; w; w = w->next) w->active = (w == window);
+    post(kTKPEventWindowFocus, window, NULL, NULL);
+}
+static bool windowing_is_active(TKPWindowRef window) { return window->active; }
+static void windowing_set_application_id(const char *identifier) { (void)identifier; }
+static TKPStatus windowing_set_icon(TKPWindowRef window, const void *bgra, uint32_t width, uint32_t height) {
+    return window && bgra && width && height ? kTKPStatusSuccess : kTKPStatusInvalid;
+}
+static TKPStatus windowing_set_parent(TKPWindowRef window, TKPWindowRef parent, TKPWindowRole role, TKPRect anchor) {
+    (void)anchor;
+    if (!window || window == parent || (role != kTKPWindowRoleNormal && !parent)) return kTKPStatusInvalid;
+    window->parent = parent;
+    window->role = role;
+    return kTKPStatusSuccess;
+}
+static double windowing_scale(TKPWindowRef window) { (void)window; return 1.0; }
+static void windowing_set_cursor(TKPWindowRef window, TKPCursorShape shape) { window->cursor = shape; }
+static TKPStatus windowing_set_cursor_image(TKPWindowRef window, const void *bgra, uint32_t width, uint32_t height, TKPPoint hot) {
+    if (!window || !bgra || !width || !height || hot.x < 0 || hot.y < 0 || hot.x >= width || hot.y >= height) return kTKPStatusInvalid;
+    return kTKPStatusSuccess;
+}
+static TKPStatus windowing_set_pointer_locked(TKPWindowRef window, bool locked) { window->locked = locked; return kTKPStatusSuccess; }
+
+static clip_entry **clip_find(TKPClipboardKind kind, const char *type) {
+    clip_entry **link = &clips[kind];
+    while (*link && strcmp((*link)->type, type) != 0) link = &(*link)->next;
+    return link;
+}
+static TKPStatus windowing_clipboard_copy_data(TKPClipboardKind kind, const char *type, void **data, size_t *length) {
+    if ((unsigned)kind > 1 || !type || !data || !length) return kTKPStatusInvalid;
+    pthread_mutex_lock(&lock);
+    clip_entry *entry = *clip_find(kind, type);
+    TKPStatus status = kTKPStatusUnavailable;
+    if (entry) {
+        void *copy = malloc(entry->length ? entry->length : 1);
+        if (!copy) status = kTKPStatusNoMemory;
+        else { memcpy(copy, entry->data, entry->length); *data = copy; *length = entry->length; status = kTKPStatusSuccess; }
+    }
+    pthread_mutex_unlock(&lock);
+    return status;
+}
+static TKPStatus windowing_clipboard_set_data(TKPClipboardKind kind, const char *type, const void *data, size_t length) {
+    if ((unsigned)kind > 1 || !type || (!data && length)) return kTKPStatusInvalid;
+    clip_entry *entry = calloc(1, sizeof *entry);
+    char *name = strdup(type);
+    void *copy = malloc(length ? length : 1);
+    if (!entry || !name || !copy) { free(entry); free(name); free(copy); return kTKPStatusNoMemory; }
+    if (length) memcpy(copy, data, length);
+    entry->type = name; entry->data = copy; entry->length = length;
+    pthread_mutex_lock(&lock);
+    clip_entry **old = clip_find(kind, type);
+    if (*old) { clip_entry *gone = *old; *old = gone->next; free(gone->type); free(gone->data); free(gone); }
+    entry->next = clips[kind];
+    clips[kind] = entry;
+    pthread_mutex_unlock(&lock);
+    return kTKPStatusSuccess;
+}
+static TKPStatus windowing_clipboard_enumerate_types(TKPClipboardKind kind, bool (*callback)(void *, const char *), void *context) {
+    if ((unsigned)kind > 1 || !callback) return kTKPStatusInvalid;
+    for (clip_entry *e = clips[kind]; e; e = e->next) if (!callback(context, e->type)) break;
+    return kTKPStatusSuccess;
+}
+static void windowing_set_drop_types(TKPWindowRef window, const char *const *types, size_t count) {
+    free(window->drop_types);
+    window->drop_types = NULL;
+    size_t total = 1;
+    for (size_t i = 0; i < count; i++) total += strlen(types[i]) + 1;
+    char *joined = calloc(1, total);
+    if (!joined) return;
+    for (size_t i = 0; i < count; i++) { strcat(joined, types[i]); strcat(joined, "\n"); }
+    window->drop_types = joined;
+}
+static TKPStatus windowing_drag_copy_data(const char *type, void **data, size_t *length) { (void)type; (void)data; (void)length; return kTKPStatusUnavailable; }
+static void windowing_accept_drag(TKPWindowRef window, TKPDragOperations operation) { (void)window; (void)operation; }
+
+static const TKPWindowingInterface windowing_interface = {
+    .size = sizeof(TKPWindowingInterface),
+    .version = kTKPWindowingVersion,
+    .setState = windowing_set_state,
+    .getState = windowing_get_state,
+    .setSizeLimits = windowing_set_size_limits,
+    .activate = windowing_activate,
+    .isActive = windowing_is_active,
+    .setApplicationId = windowing_set_application_id,
+    .setIcon = windowing_set_icon,
+    .setParent = windowing_set_parent,
+    .scale = windowing_scale,
+    .setCursor = windowing_set_cursor,
+    .setCursorImage = windowing_set_cursor_image,
+    .setPointerLocked = windowing_set_pointer_locked,
+    .clipboardCopyData = windowing_clipboard_copy_data,
+    .clipboardSetData = windowing_clipboard_set_data,
+    .clipboardEnumerateTypes = windowing_clipboard_enumerate_types,
+    .setDropTypes = windowing_set_drop_types,
+    .dragCopyData = windowing_drag_copy_data,
+    .acceptDrag = windowing_accept_drag,
+};
+
 /* No radio or Wi-Fi backend here: those extensions are absent. */
 static const void *posix_extension(const char *name, uint32_t version) {
     if (name && strcmp(name, kTKPDisplayExtension) == 0 && version <= kTKPDisplayVersion && version > 0) return &display_interface;
     if (name && strcmp(name, kTKPStorageExtension) == 0 && version <= kTKPStorageVersion && version > 0) return &storage_interface;
+    if (name && strcmp(name, kTKPWindowingExtension) == 0 && version <= kTKPWindowingVersion && version > 0) return &windowing_interface;
     return NULL;
 }
 
