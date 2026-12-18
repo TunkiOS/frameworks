@@ -6,6 +6,9 @@ NS_ASSUME_NONNULL_BEGIN
 /** The error domain of errors this framework reports. */
 FOUNDATION_EXTERN NSString * const CWErrorDomain CW_AVAILABLE(10_7);
 
+/** The first generation's name for the error domain. */
+FOUNDATION_EXTERN NSString * const kCWErrorDomain DEPRECATED_MSG_ATTRIBUTE("Use CWErrorDomain.");
+
 #pragma mark - Notifications
 
 /** Posted when an interface is powered on or off. */
@@ -24,6 +27,8 @@ FOUNDATION_EXTERN NSString * const CWCountryCodeDidChangeNotification API_DEPREC
 FOUNDATION_EXTERN NSString * const CWScanCacheDidUpdateNotification API_DEPRECATED("Monitor CWEventTypeScanCacheUpdated through CWWiFiClient.", macos(10.7, 10.10));
 /** Posted when an interface's link quality changes. */
 FOUNDATION_EXTERN NSString * const CWLinkQualityDidChangeNotification API_DEPRECATED("Monitor CWEventTypeLinkQualityDidChange through CWWiFiClient.", macos(10.7, 10.10));
+/** Posted when the network service behind an interface changes. */
+FOUNDATION_EXTERN NSString * const CWServiceDidChangeNotification API_DEPRECATED("No replacement.", macos(10.7, 10.10));
 /** The key in a link quality notification's user info that holds the signal strength. */
 FOUNDATION_EXTERN NSString * const CWLinkQualityNotificationRSSIKey API_DEPRECATED("Monitor CWEventTypeLinkQualityDidChange through CWWiFiClient.", macos(10.6, 10.10));
 /** The key in a link quality notification's user info that holds the transmit rate. */
@@ -58,8 +63,6 @@ FOUNDATION_EXTERN NSString * const kCWScanKeyRestTime DEPRECATED_MSG_ATTRIBUTE("
 FOUNDATION_EXTERN NSString * const kCWScanKeyDwellTime DEPRECATED_MSG_ATTRIBUTE("Use -scanForNetworksWithName:error:.");
 /** Scan parameter: whether to merge results that share an SSID. */
 FOUNDATION_EXTERN NSString * const kCWScanKeyMerge DEPRECATED_MSG_ATTRIBUTE("Use CWMergeNetworks.");
-/** Scan parameter: the single channel to scan. */
-FOUNDATION_EXTERN NSString * const kCWScanKeyChannel DEPRECATED_MSG_ATTRIBUTE("Use -scanForNetworksWithName:error:.");
 
 /** Association parameter: the network's passphrase. */
 FOUNDATION_EXTERN NSString * const kCWAssocKeyPassphrase DEPRECATED_MSG_ATTRIBUTE("Use -associateToNetwork:password:error:.");
