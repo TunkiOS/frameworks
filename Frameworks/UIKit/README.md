@@ -77,19 +77,62 @@ What the library must keep to:
   `UIEvent`: `touchesForView:` and `touchesForWindow:`.
 - Private `_compat` selectors on `UITouch` and `UIEvent` let the code that
   delivers touches (and the tests) make and update them.
+- `UIApplication`: the shared application, the delegate protocol with its
+  optional lifecycle methods, `applicationState`, `keyWindow`, `windows`
+  (by level), `sendEvent:` (touches go to the window they began in, or the
+  front visible window containing them), `sendAction:to:from:forEvent:`
+  (explicit target, or the first responder and its chain, then the sender's,
+  ending at the application and its delegate), `canOpenURL:` and
+  `openURL:options:completionHandler:` as state (registered schemes, a list
+  of opened URLs). A window's next responder is the application. No run
+  loop: the platform layer calls the `_compat` lifecycle methods
+  (launch, active, inactive, background, terminate), installs an event pump
+  that `_compatPumpEvents` runs, and calls `_compatAdvanceTimeTo:` so gesture
+  holds and waits can end.
+- `UIViewController`: lazy view loading (`loadView`, `viewDidLoad`,
+  `loadViewIfNeeded`, `viewIfLoaded`), the owning-responder link to its view,
+  appearance callbacks (driven by `UIWindow.rootViewController` and by
+  presentation, forwarded to children), layout callbacks around the view's
+  layout, parent and child containment with `willMove`/`didMove`, and
+  presentation as state (`presentViewController:`, `dismissViewController…`,
+  presented and presenting controllers, a full-screen presentation covering
+  the presenter). `UIWindow.rootViewController` puts the root's view in the
+  window.
+- `UIGestureRecognizer` with its state machine (possible, began, changed,
+  ended, cancelled, failed), targets and actions, the delegate protocol,
+  `requireGestureRecognizerToFail:`, `cancelsTouchesInView`,
+  `delaysTouchesBegan` and `delaysTouchesEnded`, simultaneous recognition,
+  and `UIView`'s `gestureRecognizers`, `addGestureRecognizer:` and
+  `removeGestureRecognizer:`. `UIWindow.sendEvent:` hands touches to the
+  recognizers of the hit view and its superviews before the views see them,
+  and cancels or holds back the view's touches as the recognizers decide.
+  `UITapGestureRecognizer` (taps and fingers required, a movement and a time
+  limit), `UILongPressGestureRecognizer` (duration, allowable movement,
+  fingers) and `UIPanGestureRecognizer` (translation, velocity, finger
+  counts).
+- `UIFont`: the system font (regular, bold, italic, by weight, monospaced),
+  named fonts from a small table, families, and metrics worked out from the
+  size, as state. Swift's `UIFont(name:size:)` is spelled
+  `UIFont.font(withName:size:)` here.
 
 ## Missing
 
-Everything else: `UIGestureRecognizer` (so a touch's `gestureRecognizers`),
-the `UIWindowLevel` constants, `rootViewController`, `UIApplication`
-(nothing sends events to windows, and a window has no next responder),
-`UIScene` and `UIWindowScene`, `UIScreen`'s modes, brightness and
-coordinate space, `UIViewController`, views' content mode, tint, safe area,
+Everything else: `UIWindowLevel` constants, `UIScene` and `UIWindowScene`
+(a window has no scene, and `UIApplication` has no scenes, background tasks,
+status bar, notifications or `UIApplicationMain`), `UIScreen`'s modes,
+brightness and coordinate space, views' content mode, tint, safe area,
 constraints and layout guides, view animation, snapshots, `UIView`'s
 rendering (layers are not drawn), `initWithCoder:`, `multipleTouchEnabled`
-and `exclusiveTouch`; presses (`UIPress`, `UIPressesEvent`)
-and the press methods of `UIResponder`; `UIColor`'s dynamic and
+and `exclusiveTouch`; presses (`UIPress`, `UIPressesEvent`) and the press
+methods of `UIResponder`; view controllers' navigation items, bars,
+transitions and presentation controllers, nibs and storyboards, rotation,
+and the appearance of a child added after its parent appeared; gesture
+recognizers other than tap, long press and pan (pinch, rotation, swipe,
+screen edge pan, hover), `allowedTouchTypes`, press and event delegate
+callbacks, and tap counts of a long press; `UIColor`'s dynamic and
 trait-dependent colors, pattern and named colors, `setFill` and `setStroke`,
 `resolvedColorWithTraitCollection:`, and the label, background, fill and
-separator colors; `UIFont`; key commands and menu building, input views and
-text input, user activities, and every other class and function of UIKit.
+separator colors; `UIFont`'s font descriptors, text styles and Dynamic Type,
+real font metrics, and the `UIFont.Weight` constants as symbols (they are
+header constants); key commands and menu building, input views and text
+input, user activities, and every other class and function of UIKit.
