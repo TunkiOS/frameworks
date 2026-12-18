@@ -8,6 +8,7 @@
  */
 #include "TKP.h"
 #include "TKPDisplay.h"
+#include "TKPPermissions.h"
 #include "TKPStorage.h"
 #include "TKPWindowing.h"
 
@@ -38,6 +39,9 @@ struct __TKPWindow {
     TKPWindowRole role;
     TKPCursorShape cursor;
     char *drop_types;
+    /** Pointers in contact, so focus loss can cancel them. */
+    uint32_t down[16];
+    size_t down_count;
     char *surrounding;
     struct __TKPWindow *next;
 };
@@ -61,6 +65,8 @@ struct __TKPTimer {
 
 typedef struct queued_event {
     TKPEvent event;
+    /** The copy of the event's text, if it has any; freed with the event. */
+    char *text;
     struct queued_event *next;
 } queued_event;
 
@@ -129,6 +135,123 @@ static void post(TKPEventType type, TKPWindowRef window, void (*fill)(TKPEvent *
     pthread_mutex_unlock(&lock);
 }
 
+static void queue_item(queued_event *item) {
+    if (queue_tail) queue_tail->next = item; else queue_head = item;
+    queue_tail = item;
+}
+
+static queued_event *make_item(const TKPEvent *event, TKPEventType type, TKPWindowRef window) {
+    queued_event *item = calloc(1, sizeof *item);
+    if (!item) return NULL;
+    item->event = *event;
+    item->event.size = sizeof(TKPEvent);
+    item->event.type = type;
+    item->event.window = window;
+    if (item->event.timestamp == 0) item->event.timestamp = now_seconds();
+    return item;
+}
+
+/* The pointers a window has in contact, for cancelling them. */
+static void track_pointer(TKPWindowRef window, const TKPEvent *event) {
+    if (!window) return;
+    uint32_t id = event->u.pointer.pointerId;
+    size_t index = 0;
+    while (index < window->down_count && window->down[index] != id) index++;
+    bool known = index < window->down_count;
+    if (event->u.pointer.phase == kTKPPointerDown) {
+        if (!known && window->down_count < 16) window->down[window->down_count++] = id;
+    } else if ((event->u.pointer.phase == kTKPPointerUp || event->u.pointer.phase == kTKPPointerCancel) && known) {
+        window->down[index] = window->down[--window->down_count];
+    }
+}
+
+/* Whether `candidate` is the same stream of motion as `event`, so the later replaces the earlier. */
+static bool same_stream(const TKPEvent *candidate, const TKPEvent *event) {
+    if (candidate->type != event->type || candidate->window != event->window) return false;
+    if (event->type == kTKPEventPointer)
+        return candidate->u.pointer.pointerId == event->u.pointer.pointerId && candidate->u.pointer.phase == event->u.pointer.phase &&
+               (event->u.pointer.phase == kTKPPointerMove || event->u.pointer.phase == kTKPPointerHover);
+    return false;
+}
+
+static TKPStatus posix_post_event(const TKPEvent *given) {
+    if (!given || given->size < offsetof(TKPEvent, u)) return kTKPStatusInvalid;
+    queued_event *item = make_item(given, given->type, given->window);
+    if (!item) return kTKPStatusNoMemory;
+    const char **text = NULL;
+    switch (given->type) {
+    case kTKPEventText: text = &item->event.u.text.text; break;
+    case kTKPEventKey: text = &item->event.u.key.characters; break;
+    case kTKPEventTextComposition: text = &item->event.u.composition.text; break;
+    default: break;
+    }
+    if (text && *text) {
+        item->text = strdup(*text);
+        if (!item->text) { free(item); return kTKPStatusNoMemory; }
+        *text = item->text;
+    }
+    pthread_mutex_lock(&lock);
+    TKPWindowRef window = given->window;
+    bool known = false;
+    for (struct __TKPWindow *w = windows; w; w = w->next) if (w == window) known = true;
+    if (!known) window = NULL;
+
+    /* A window losing the focus cancels its pointers first; no key-up follows. */
+    if (given->type == kTKPEventWindowFocus && !given->u.focus.focused && window) {
+        while (window->down_count) {
+            TKPEvent cancel = { .size = sizeof cancel, .type = kTKPEventPointer, .timestamp = item->event.timestamp };
+            cancel.u.pointer.phase = kTKPPointerCancel;
+            cancel.u.pointer.pointerId = window->down[window->down_count - 1];
+            queued_event *extra = make_item(&cancel, kTKPEventPointer, window);
+            track_pointer(window, &cancel);
+            if (extra) queue_item(extra);
+        }
+    }
+    if (given->type == kTKPEventPointer) track_pointer(window, given);
+
+    /* Moves, scrolls and locked-pointer motion join the latest queued one of the same stream. */
+    queued_event *last_for_stream = NULL;
+    for (queued_event *q = queue_head; q; q = q->next) {
+        if (q->event.window != item->event.window) continue;
+        if (item->event.type == kTKPEventPointer && q->event.type == kTKPEventPointer &&
+            q->event.u.pointer.pointerId == item->event.u.pointer.pointerId) last_for_stream = q;
+        else if (item->event.type != kTKPEventPointer && q->event.type == item->event.type) last_for_stream = q;
+    }
+    if (last_for_stream && queue_tail) {
+        if (item->event.type == kTKPEventPointer && same_stream(&last_for_stream->event, &item->event)) {
+            queued_event *next = last_for_stream->next;
+            last_for_stream->event = item->event;
+            last_for_stream->next = next;
+            free(item);
+            signal_loop();
+            pthread_mutex_unlock(&lock);
+            return kTKPStatusSuccess;
+        }
+        if (item->event.type == kTKPEventPointerDelta && last_for_stream == queue_tail) {
+            last_for_stream->event.u.pointerDelta.dx += item->event.u.pointerDelta.dx;
+            last_for_stream->event.u.pointerDelta.dy += item->event.u.pointerDelta.dy;
+            free(item);
+            signal_loop();
+            pthread_mutex_unlock(&lock);
+            return kTKPStatusSuccess;
+        }
+        if (item->event.type == kTKPEventScroll && last_for_stream == queue_tail &&
+            last_for_stream->event.u.scroll.precise == item->event.u.scroll.precise) {
+            last_for_stream->event.u.scroll.dx += item->event.u.scroll.dx;
+            last_for_stream->event.u.scroll.dy += item->event.u.scroll.dy;
+            last_for_stream->event.u.scroll.location = item->event.u.scroll.location;
+            free(item);
+            signal_loop();
+            pthread_mutex_unlock(&lock);
+            return kTKPStatusSuccess;
+        }
+    }
+    queue_item(item);
+    signal_loop();
+    pthread_mutex_unlock(&lock);
+    return kTKPStatusSuccess;
+}
+
 static void fill_size(TKPEvent *event, const void *argument) { event->u.resized.size = *(const TKPSize *)argument; }
 static void fill_origin(TKPEvent *event, const void *argument) { event->u.moved.origin = *(const TKPPoint *)argument; }
 
@@ -147,7 +270,7 @@ static TKPStatus posix_initialize(const TKPHost *given) {
 
 static void posix_shutdown(void) {
     pthread_mutex_lock(&lock);
-    while (queue_head) { queued_event *next = queue_head->next; free(queue_head); queue_head = next; }
+    while (queue_head) { queued_event *next = queue_head->next; free(queue_head->text); free(queue_head); queue_head = next; }
     queue_tail = NULL;
     while (calls_head) { posted_call *next = calls_head->next; free(calls_head); calls_head = next; }
     calls_tail = NULL;
@@ -253,6 +376,7 @@ static size_t posix_pump_events(double timeout) {
     while (batch) {
         queued_event *next = batch->next;
         host.deliverEvent(host.context, &batch->event);
+        free(batch->text);
         free(batch);
         delivered++;
         batch = next;
@@ -711,8 +835,19 @@ static TKPStatus windowing_set_state(TKPWindowRef window, TKPWindowState state, 
 static TKPWindowState windowing_get_state(TKPWindowRef window) { return window->state; }
 static void windowing_set_size_limits(TKPWindowRef window, TKPSize minimum, TKPSize maximum) { window->minimum = minimum; window->maximum = maximum; }
 static void windowing_activate(TKPWindowRef window) {
-    for (struct __TKPWindow *w = windows; w; w = w->next) w->active = (w == window);
-    post(kTKPEventWindowFocus, window, NULL, NULL);
+    TKPWindowRef previous = NULL;
+    for (struct __TKPWindow *w = windows; w; w = w->next) {
+        if (w->active && w != window) previous = w;
+        w->active = (w == window);
+    }
+    if (previous) {
+        TKPEvent lost = { .size = sizeof lost, .type = kTKPEventWindowFocus, .window = previous };
+        lost.u.focus.focused = false;
+        posix_post_event(&lost);
+    }
+    TKPEvent gained = { .size = sizeof gained, .type = kTKPEventWindowFocus, .window = window };
+    gained.u.focus.focused = true;
+    posix_post_event(&gained);
 }
 static bool windowing_is_active(TKPWindowRef window) { return window->active; }
 static void windowing_set_application_id(const char *identifier) { (void)identifier; }
@@ -809,10 +944,42 @@ static const TKPWindowingInterface windowing_interface = {
     .acceptDrag = windowing_accept_drag,
 };
 
+/* Permissions: nothing here asks anyone, so every capability the platform has is allowed. */
+static TKPPermissionsHandler permissions_handler;
+static TKPStatus permissions_start(const TKPPermissionsHandler *handler) {
+    if (!handler || !handler->statusChanged) return kTKPStatusInvalid;
+    permissions_handler = *handler;
+    return kTKPStatusSuccess;
+}
+static void permissions_stop(void) { memset(&permissions_handler, 0, sizeof permissions_handler); }
+static TKPPermissionStatus permissions_status(TKPPermission permission) {
+    switch (permission) {
+    case kTKPPermissionNotifications: case kTKPPermissionLocalNetwork: return kTKPPermissionStatusAllowed;
+    default: return kTKPPermissionStatusUnsupported;
+    }
+}
+static void permissions_report(void *context) {
+    TKPPermission permission = (TKPPermission)(intptr_t)context;
+    if (permissions_handler.statusChanged) permissions_handler.statusChanged(permissions_handler.context, permission, permissions_status(permission));
+}
+static TKPStatus permissions_request(TKPPermission permission) {
+    if ((unsigned)permission > kTKPPermissionLocalNetwork) return kTKPStatusInvalid;
+    return posix_post_callback(permissions_report, (void *)(intptr_t)permission);
+}
+static const TKPPermissionsInterface permissions_interface = {
+    .size = sizeof(TKPPermissionsInterface),
+    .version = kTKPPermissionsVersion,
+    .start = permissions_start,
+    .stop = permissions_stop,
+    .status = permissions_status,
+    .request = permissions_request,
+};
+
 /* No radio or Wi-Fi backend here: those extensions are absent. */
 static const void *posix_extension(const char *name, uint32_t version) {
     if (name && strcmp(name, kTKPDisplayExtension) == 0 && version <= kTKPDisplayVersion && version > 0) return &display_interface;
     if (name && strcmp(name, kTKPStorageExtension) == 0 && version <= kTKPStorageVersion && version > 0) return &storage_interface;
+    if (name && strcmp(name, kTKPPermissionsExtension) == 0 && version <= kTKPPermissionsVersion && version > 0) return &permissions_interface;
     if (name && strcmp(name, kTKPWindowingExtension) == 0 && version <= kTKPWindowingVersion && version > 0) return &windowing_interface;
     return NULL;
 }
@@ -832,6 +999,7 @@ static const TKPInterface posix_interface = {
     .watchDescriptor = posix_watch_descriptor,
     .unwatchDescriptor = posix_unwatch_descriptor,
     .nativeDisplay = posix_native_display,
+    .postEvent = posix_post_event,
     .wake = posix_wake,
     .run = posix_run,
     .stop = posix_stop,
