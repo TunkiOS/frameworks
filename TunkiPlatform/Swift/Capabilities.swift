@@ -71,7 +71,7 @@ extension CPlatform: DisplayProviding {
         let status = table.pointee.linkCreate(display, { context, timestamp, target in
             Unmanaged<DisplayLink>.fromOpaque(context!).takeUnretainedValue().handler(timestamp, target)
         }, Unmanaged.passUnretained(link).toOpaque(), &handle)
-        guard status == kTKPStatusOK else { return nil }
+        guard status == .success else { return nil }
         link.handle = handle
         return link
     }
@@ -79,8 +79,8 @@ extension CPlatform: DisplayProviding {
     public func present(window: PlatformWindow, bgra pixels: UnsafeRawPointer, width: Int, height: Int, bytesPerRow: Int) -> Bool {
         guard let table = displayTable else { return false }
         var buffer = TKPPixelBuffer(size: UInt32(MemoryLayout<TKPPixelBuffer>.size), pixels: pixels,
-                                      width: UInt32(width), height: UInt32(height), stride: bytesPerRow, format: kTKPPixelBgra8)
-        return table.pointee.present(windowHandle(window), &buffer) == kTKPStatusOK
+                                      width: UInt32(width), height: UInt32(height), stride: bytesPerRow, format: .bgra8)
+        return table.pointee.present(windowHandle(window), &buffer) == .success
     }
 }
 
@@ -156,20 +156,20 @@ public struct PlatformStorage {
     public func value(domain: String, key: String) -> [UInt8]? {
         var length = 0
         var found = false
-        guard table.pointee.get(domain, key, nil, 0, &length, &found) == kTKPStatusOK, found else { return nil }
+        guard table.pointee.get(domain, key, nil, 0, &length, &found) == .success, found else { return nil }
         var bytes = [UInt8](repeating: 0, count: length)
-        guard table.pointee.get(domain, key, &bytes, length, &length, &found) == kTKPStatusOK, found else { return nil }
+        guard table.pointee.get(domain, key, &bytes, length, &length, &found) == .success, found else { return nil }
         return bytes
     }
 
     /// Stores a value, replacing any; false if the platform could not keep it.
     @discardableResult public func set(_ value: [UInt8], domain: String, key: String) -> Bool {
-        table.pointee.set(domain, key, value, value.count) == kTKPStatusOK
+        table.pointee.set(domain, key, value, value.count) == .success
     }
 
     /// Removes the key.
     @discardableResult public func remove(domain: String, key: String) -> Bool {
-        table.pointee.remove(domain, key) == kTKPStatusOK
+        table.pointee.remove(domain, key) == .success
     }
 
     /// The keys of a domain, in no fixed order.
@@ -185,7 +185,7 @@ public struct PlatformStorage {
     }
 
     /// Removes every key of a domain.
-    @discardableResult public func purge(domain: String) -> Bool { table.pointee.purgeDomain(domain) == kTKPStatusOK }
+    @discardableResult public func purge(domain: String) -> Bool { table.pointee.purgeDomain(domain) == .success }
 }
 
 extension CPlatform {
@@ -199,11 +199,11 @@ extension CPlatform {
     /// `count` bytes from the system's source of entropy.
     public func randomBytes(count: Int) -> [UInt8]? {
         var bytes = [UInt8](repeating: 0, count: count)
-        return table.pointee.randomBytes(&bytes, count) == kTKPStatusOK ? bytes : nil
+        return table.pointee.randomBytes(&bytes, count) == .success ? bytes : nil
     }
 
     /// Writes a message to the platform's log.
     public func log(_ message: String, subsystem: String = "", level: Int = 1) {
-        table.pointee.log(TKPLogLevel(UInt32(level)), subsystem, message)
+        table.pointee.log(TKPLogLevel(rawValue: Int32(level)) ?? .info, subsystem, message)
     }
 }
