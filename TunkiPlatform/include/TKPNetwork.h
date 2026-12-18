@@ -22,7 +22,7 @@ typedef struct __TKPTCPListener *TKPTCPListenerRef;
 typedef struct __TKPTCPStream *TKPTCPStreamRef;
 
 /** What a stream is ready for, as bits. */
-enum {
+typedef TKP_OPTIONS(uint32_t, TKPStreamEvents) {
     kTKPStreamReadable = 1 << 0,
     kTKPStreamWritable = 1 << 1,
     /** The peer closed its side; a read then returns zero bytes. */
@@ -54,7 +54,7 @@ typedef struct TKPNetworkInterface {
      * Asks to hear when a stream is ready for what `interests` names; a new
      * call replaces the last, and an `interests` of zero stops the calls.
      */
-    void (*streamWatch)(TKPTCPStreamRef stream, uint32_t interests, void (*ready)(void *context, uint32_t events), void *context);
+    void (*streamWatch)(TKPTCPStreamRef stream, TKPStreamEvents interests, void (*ready)(void *context, TKPStreamEvents events), void *context);
     /** Reads up to `capacity` bytes; `count` is how many came, zero when none are ready. */
     TKPStatus (*streamRead)(TKPTCPStreamRef stream, void *buffer, size_t capacity, size_t *count);
     TKPStatus (*streamWrite)(TKPTCPStreamRef stream, const void *bytes, size_t length, size_t *count);
