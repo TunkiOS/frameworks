@@ -36,9 +36,13 @@ What the library must keep to:
   `tryToPerform:with:`, key equivalents, service requestors and the undo
   manager of the chain.
 
+- `NSCursor`: the standard shapes as shared objects, the current cursor, the
+  push and pop stack, counted hiding and the set-on-mouse flags. It holds
+  state only; a platform backend shows it.
+
 ## Missing
 
-Everything else. In `NSEvent`: the window, the factory methods, CoreGraphics
+Cursors made from an image, and showing any cursor. Everything else. In `NSEvent`: the window, the factory methods, CoreGraphics
 events, tablet and touch details, tracking areas, swipe tracking, copying
 and coding. In `NSResponder`: the menu, key interpretation and the standard
 key bindings, and error presentation. And every other class of AppKit:
