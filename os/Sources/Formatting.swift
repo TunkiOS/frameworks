@@ -5,6 +5,8 @@
 
 // MARK: Privacy
 
+/// Who may read an interpolated value in the log, and what is shown
+/// in its place to those who may not.
 @frozen public struct OSLogPrivacy {
     @usableFromInline
     internal enum PrivacyOption {
@@ -17,26 +19,62 @@
     /// A redaction applied in place of the value: its hash, or a kind of
     /// Mail data.
     public enum Mask {
+        /// Shows a hash of the value, so equal values can be matched
+        /// without being revealed.
         case hash
+
+        /// Shows no mask: the value is either shown or redacted whole.
         case none
+
+        /// A person's name in Mail data.
         case _mailName
+
+        /// An email address in Mail data.
         case _mailAddress
+
+        /// A message subject in Mail data.
         case _mailSubject
+
+        /// A message summary in Mail data.
         case _mailSummary
+
+        /// An account in Mail data.
         case _mailAccount
+
+        /// A mailbox name in Mail data.
         case _mailbox
+
+        /// A mailbox path in Mail data.
         case _mailboxPath
+
+        /// An attachment's file name in Mail data.
         case _mailAttachmentFileName
     }
 
+    /// The kinds of Mail data `mail(_:)` can redact.
     public enum _MailMask {
+        /// A person's name.
         case name
+
+        /// An email address.
         case address
+
+        /// A message subject.
         case subject
+
+        /// A message summary.
         case summary
+
+        /// An account.
         case account
+
+        /// A mailbox name.
         case mailbox
+
+        /// A mailbox path.
         case mailboxPath
+
+        /// An attachment's file name.
         case attachmentFileName
     }
 
@@ -52,12 +90,28 @@
         self.mask = mask
     }
 
+    /// Always shown, even where private data is hidden.
     public static var `public`: OSLogPrivacy { Self(privacy: .public, mask: .none) }
+
+    /// Hidden unless the reader may see private data.
     public static var `private`: OSLogPrivacy { .private(mask: .none) }
+
+    /// Private, with the given mask shown in place of the value.
     public static func `private`(mask: Mask) -> OSLogPrivacy { Self(privacy: .private, mask: mask) }
+
+    /// Hidden like private data, and marked as sensitive so the
+    /// system can handle it with more care.
     public static var sensitive: OSLogPrivacy { .sensitive(mask: .none) }
+
+    /// Sensitive, with the given mask shown in place of the value.
     public static func sensitive(mask: Mask) -> OSLogPrivacy { Self(privacy: .sensitive, mask: mask) }
+
+    /// Lets the system decide: scalars are shown, while strings and
+    /// objects are treated as private.
     public static var auto: OSLogPrivacy { .auto(mask: .none) }
+
+    /// Automatic privacy, with the given mask for values that end up
+    /// hidden.
     public static func auto(mask: Mask) -> OSLogPrivacy { Self(privacy: .auto, mask: mask) }
 
     /// Private, redacted as the given kind of Mail data.
@@ -129,6 +183,8 @@ extension OSLogPrivacy._MailMask: Equatable, Hashable {}
 
 // MARK: Floating-point numbers
 
+/// How a floating-point value is written: notation, precision, sign
+/// and case.
 @frozen public struct OSLogFloatFormatting {
     @usableFromInline
     internal var explicitPositiveSign: Bool
@@ -158,38 +214,55 @@ extension OSLogPrivacy._MailMask: Equatable, Hashable {}
         self.explicitPositiveSign = explicitPositiveSign
     }
 
+    /// Fixed-point notation, as in 3.140000.
     public static var fixed: OSLogFloatFormatting { .fixed() }
+
+    /// Hexadecimal notation, as in 0x1.92p+1.
     public static var hex: OSLogFloatFormatting { .hex() }
+
+    /// Exponential notation, as in 3.140000e+00.
     public static var exponential: OSLogFloatFormatting { .exponential() }
+
+    /// Fixed or exponential notation, whichever is shorter.
     public static var hybrid: OSLogFloatFormatting { .hybrid() }
 
+    /// Fixed-point notation with the given number of fraction digits.
+    /// `explicitPositiveSign` adds a + to positive values; `uppercase`
+    /// capitalizes letters such as INF.
     public static func fixed(precision: @autoclosure @escaping () -> Int, explicitPositiveSign: Bool = false,
                              uppercase: Bool = false) -> OSLogFloatFormatting {
         Self(explicitPositiveSign: explicitPositiveSign, uppercase: uppercase, precision: precision, notation: .fixed)
     }
 
+    /// Fixed-point notation with the default precision.
     public static func fixed(explicitPositiveSign: Bool = false, uppercase: Bool = false) -> OSLogFloatFormatting {
         Self(explicitPositiveSign: explicitPositiveSign, uppercase: uppercase, precision: nil, notation: .fixed)
     }
 
+    /// Hexadecimal notation.
     public static func hex(explicitPositiveSign: Bool = false, uppercase: Bool = false) -> OSLogFloatFormatting {
         Self(explicitPositiveSign: explicitPositiveSign, uppercase: uppercase, precision: nil, notation: .hex)
     }
 
+    /// Exponential notation with the given number of fraction digits.
     public static func exponential(precision: @autoclosure @escaping () -> Int, explicitPositiveSign: Bool = false,
                                    uppercase: Bool = false) -> OSLogFloatFormatting {
         Self(explicitPositiveSign: explicitPositiveSign, uppercase: uppercase, precision: precision, notation: .exponential)
     }
 
+    /// Exponential notation with the default precision.
     public static func exponential(explicitPositiveSign: Bool = false, uppercase: Bool = false) -> OSLogFloatFormatting {
         Self(explicitPositiveSign: explicitPositiveSign, uppercase: uppercase, precision: nil, notation: .exponential)
     }
 
+    /// Fixed or exponential notation with the given number of
+    /// significant digits.
     public static func hybrid(precision: @autoclosure @escaping () -> Int, explicitPositiveSign: Bool = false,
                               uppercase: Bool = false) -> OSLogFloatFormatting {
         Self(explicitPositiveSign: explicitPositiveSign, uppercase: uppercase, precision: precision, notation: .hybrid)
     }
 
+    /// Fixed or exponential notation with the default precision.
     public static func hybrid(explicitPositiveSign: Bool = false, uppercase: Bool = false) -> OSLogFloatFormatting {
         Self(explicitPositiveSign: explicitPositiveSign, uppercase: uppercase, precision: nil, notation: .hybrid)
     }
@@ -199,6 +272,8 @@ extension OSLogFloatFormatting.Notation: Equatable, Hashable {}
 
 // MARK: Integers
 
+/// How an integer is written: radix, sign, prefix, case and minimum
+/// number of digits.
 @frozen public struct OSLogIntegerFormatting {
     @usableFromInline
     internal var radix: Int
@@ -222,32 +297,46 @@ extension OSLogFloatFormatting.Notation: Equatable, Hashable {}
             (radix, explicitPositiveSign, includePrefix, uppercase, minDigits)
     }
 
+    /// Base 10.
     public static var decimal: OSLogIntegerFormatting { .decimal() }
+
+    /// Base 16, in lowercase, without a prefix.
     public static var hex: OSLogIntegerFormatting { .hex() }
+
+    /// Base 8, without a prefix.
     public static var octal: OSLogIntegerFormatting { .octal() }
 
+    /// Base 10, padded with zeros to at least `minDigits` digits.
+    /// `explicitPositiveSign` adds a + to positive values.
     public static func decimal(explicitPositiveSign: Bool = false, minDigits: @autoclosure @escaping () -> Int) -> OSLogIntegerFormatting {
         Self(explicitPositiveSign: explicitPositiveSign, minDigits: minDigits)
     }
 
+    /// Base 10. `explicitPositiveSign` adds a + to positive values.
     public static func decimal(explicitPositiveSign: Bool = false) -> OSLogIntegerFormatting {
         Self(explicitPositiveSign: explicitPositiveSign, minDigits: nil)
     }
 
+    /// Base 16, padded with zeros to at least `minDigits` digits.
+    /// `includePrefix` adds 0x; `uppercase` writes A-F.
     public static func hex(explicitPositiveSign: Bool = false, includePrefix: Bool = false, uppercase: Bool = false,
                            minDigits: @autoclosure @escaping () -> Int) -> OSLogIntegerFormatting {
         Self(radix: 16, explicitPositiveSign: explicitPositiveSign, includePrefix: includePrefix, uppercase: uppercase, minDigits: minDigits)
     }
 
+    /// Base 16. `includePrefix` adds 0x; `uppercase` writes A-F.
     public static func hex(explicitPositiveSign: Bool = false, includePrefix: Bool = false, uppercase: Bool = false) -> OSLogIntegerFormatting {
         Self(radix: 16, explicitPositiveSign: explicitPositiveSign, includePrefix: includePrefix, uppercase: uppercase, minDigits: nil)
     }
 
+    /// Base 8, padded with zeros to at least `minDigits` digits.
+    /// `includePrefix` adds 0o.
     public static func octal(explicitPositiveSign: Bool = false, includePrefix: Bool = false, uppercase: Bool = false,
                              minDigits: @autoclosure @escaping () -> Int) -> OSLogIntegerFormatting {
         Self(radix: 8, explicitPositiveSign: explicitPositiveSign, includePrefix: includePrefix, uppercase: uppercase, minDigits: minDigits)
     }
 
+    /// Base 8. `includePrefix` adds 0o.
     public static func octal(explicitPositiveSign: Bool = false, includePrefix: Bool = false, uppercase: Bool = false) -> OSLogIntegerFormatting {
         Self(radix: 8, explicitPositiveSign: explicitPositiveSign, includePrefix: includePrefix, uppercase: uppercase, minDigits: nil)
     }
@@ -263,6 +352,7 @@ internal enum OSLogCollectionBound {
 
 extension OSLogCollectionBound: Equatable, Hashable {}
 
+/// How a value is padded to a minimum width in the message.
 @frozen public struct OSLogStringAlignment {
     @usableFromInline
     internal var minimumColumnWidth: (() -> Int)?
@@ -276,6 +366,7 @@ extension OSLogCollectionBound: Equatable, Hashable {}
         self.minimumColumnWidth = minimumColumnWidth
     }
 
+    /// No padding.
     public static var none: OSLogStringAlignment { Self() }
 
     /// Padded on the left to the width.
@@ -291,36 +382,76 @@ extension OSLogCollectionBound: Equatable, Hashable {}
 
 // MARK: Decoders
 
+/// How the bytes an interpolated pointer refers to are shown.
 public enum OSLogPointerFormat {
+    /// An IPv6 address (`in6_addr`).
     case ipv6Address
+
+    /// A `timeval` time.
     case timeval
+
+    /// A `timespec` time.
     case timespec
+
+    /// A UUID (`uuid_t`).
     case uuid
+
+    /// A socket address (`sockaddr`).
     case sockaddr
+
+    /// Raw bytes.
     case none
 }
 
 extension OSLogPointerFormat: Equatable, Hashable {}
 
+/// How a Bool is shown.
 public enum OSLogBoolFormat {
+    /// As true or false.
     case truth
+
+    /// As YES or NO.
     case answer
 }
 
 extension OSLogBoolFormat: Equatable, Hashable {}
 
+/// How a 32-bit integer is interpreted when it is shown.
 public enum OSLogInt32ExtendedFormat {
+    /// An IPv4 address in network byte order.
     case ipv4Address
+
+    /// A date, as seconds since 1970.
     case secondsSince1970
+
+    /// An errno value, shown with its name.
     case darwinErrno
+
+    /// A file mode, shown as permission bits.
     case darwinMode
+
+    /// A signal number, shown with its name.
     case darwinSignal
+
+    /// A Mach error code, shown with its name.
     case machErrno
+
+    /// A bit rate, in powers of 1000.
     case bitrate
+
+    /// A bit rate, in powers of 1024.
     case bitrateIEC
+
+    /// A byte count, in powers of 1000.
     case byteCount
+
+    /// A byte count, in powers of 1024.
     case byteCountIEC
+
+    /// Zero or nonzero, as false or true.
     case truth
+
+    /// Zero or nonzero, as NO or YES.
     case answer
 
     /// The decoder os_log shows the value with.
@@ -336,11 +467,21 @@ public enum OSLogInt32ExtendedFormat {
 
 extension OSLogInt32ExtendedFormat: Equatable, Hashable {}
 
+/// How a word-sized integer is interpreted when it is shown.
 public enum OSLogIntExtendedFormat {
+    /// A bit rate, in powers of 1000.
     case bitrate
+
+    /// A bit rate, in powers of 1024.
     case bitrateIEC
+
+    /// A byte count, in powers of 1000.
     case byteCount
+
+    /// A byte count, in powers of 1024.
     case byteCountIEC
+
+    /// A date, as seconds since 1970.
     case secondsSince1970
 
     /// The decoder os_log shows the value with. Compiled into its callers,
