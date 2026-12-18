@@ -64,6 +64,22 @@ the shape the system frameworks and portable contracts use, over the table's
 request numbers. `Swift/Windowing.swift` and `Swift/Permissions.swift` wrap
 those two extensions.
 
+## Building
+
+- **SwiftPM:** `TunkiPlatform/Package.swift` has `CTKP` (the headers and the host
+  loader), `TunkiPlatform` (the Swift layer) and `TunkiPlatformPOSIX` (the
+  platform library, as a dynamic product). `swift run tkp-swift-tests
+  .build/debug/libTunkiPlatformPOSIX.dylib` runs the Swift tests against it.
+- **CMake:** `TunkiPlatform/CMakeLists.txt` builds `libTunkiPlatform.so` (or
+  `.dylib`) as `TunkiPlatform::POSIX`, the loader as `TunkiPlatform::Loader`
+  and the headers as `TunkiPlatform::Headers`; it installs them with a
+  package config, so `find_package(TunkiPlatform)` works. Android and Linux
+  targets use their usual toolchain files. `-DTKP_BUILD_SWIFT=ON` also builds
+  the Swift layer (Ninja generator), and CTest runs the C tests.
+- **Scripts:** `Scripts/build-platform.sh` is the shortest way to one library
+  for one target, and `Scripts/test-platform.sh` runs every test and the ABI
+  check.
+
 ## The C contract's rules
 
 `TKP.h` opens with them: every struct begins with its size, strings are
