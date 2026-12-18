@@ -1,7 +1,8 @@
 /*
  * The device's position, for a platform that has a way to find it. An
- * optional extension named "location". The person's permission is the
- * platform's to ask for; `authorization` reports the answer.
+ * optional extension named "org.tunki.location". The person's permission is
+ * asked for through the "permissions" extension; until it is allowed,
+ * `startUpdates` returns `kTKPStatusUnavailable`.
  * Handler callbacks run inside `pumpEvents`.
  */
 #ifndef TKP_LOCATION_H
@@ -13,14 +14,8 @@
 extern "C" {
 #endif
 
-#define kTKPLocationExtension "location"
+#define kTKPLocationExtension "org.tunki.location"
 #define kTKPLocationVersion 1
-
-typedef TKP_ENUM(int32_t, TKPAuthorization) {
-    kTKPAuthorizationNotDetermined = 0,
-    kTKPAuthorizationDenied = 1,
-    kTKPAuthorizationAllowed = 2,
-};
 
 typedef struct TKPLocationFix {
     uint32_t size;
@@ -42,7 +37,6 @@ typedef struct TKPLocationHandler {
     uint32_t size;
     void *context;
     void (*fixUpdated)(void *context, const TKPLocationFix *fix);
-    void (*authorizationChanged)(void *context, TKPAuthorization authorization);
     void (*failed)(void *context, TKPStatus status);
 } TKPLocationHandler;
 
@@ -51,9 +45,6 @@ typedef struct TKPLocationInterface {
     uint32_t version;
     TKPStatus (*start)(const TKPLocationHandler *handler);
     void (*stop)(void);
-    TKPAuthorization (*authorization)(void);
-    /** Asks the person for permission, if that has not been decided. */
-    void (*requestAuthorization)(void);
     /** Begins and ends updates; `desiredAccuracy` is in meters. */
     TKPStatus (*startUpdates)(double desiredAccuracy);
     void (*stopUpdates)(void);
