@@ -66,6 +66,30 @@ public struct KeyModifiers: OptionSet, Hashable {
     public static let command = KeyModifiers(rawValue: TKPModifierFlags.command.rawValue)
 }
 
+/// What made a pointer event.
+public enum PointerKind: Hashable {
+    case touch, mouse, pen
+
+    internal init(_ kind: TKPPointerKind) {
+        switch kind {
+        case .mouse: self = .mouse
+        case .pen: self = .pen
+        default: self = .touch
+        }
+    }
+}
+
+/// The pointer buttons held.
+public struct PointerButtons: OptionSet, Hashable {
+    public let rawValue: UInt32
+
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+
+    public static let primary = PointerButtons(rawValue: TKPPointerButtons.primary.rawValue)
+    public static let secondary = PointerButtons(rawValue: TKPPointerButtons.secondary.rawValue)
+    public static let middle = PointerButtons(rawValue: TKPPointerButtons.middle.rawValue)
+}
+
 /// The phase of a pointer or touch.
 public enum PointerPhase: Hashable {
     case down, move, up, cancel, hover
