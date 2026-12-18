@@ -7,12 +7,19 @@ import CoreGraphics
 /// An event from the platform, reduced to what the frameworks act on.
 public enum PlatformEvent: Equatable {
     case closeRequested(window: PlatformWindow.ID)
-    case resized(window: PlatformWindow.ID, width: Double, height: Double)
-    case moved(window: PlatformWindow.ID, x: Double, y: Double)
+    case resized(window: PlatformWindow.ID, size: CGSize)
+    case moved(window: PlatformWindow.ID, origin: CGPoint)
+    case focus(window: PlatformWindow.ID, focused: Bool)
     case redraw(window: PlatformWindow.ID)
+    /// A mouse button or finger; `identifier` is the button number or the finger.
+    case pointer(window: PlatformWindow.ID, phase: PointerPhase, location: CGPoint, identifier: Int, isTouch: Bool, pressure: Double, modifiers: KeyModifiers)
+    case scroll(window: PlatformWindow.ID, location: CGPoint, delta: CGVector, precise: Bool, modifiers: KeyModifiers)
+    case key(window: PlatformWindow.ID, code: Int, isDown: Bool, isRepeat: Bool, modifiers: KeyModifiers)
+    /// Text a person typed or composed.
+    case text(window: PlatformWindow.ID, String)
     case wake
     /// An event kind the layer has no case for yet, with its raw type number.
-    case other(type: UInt32)
+    case other(type: Int)
 }
 
 /// A window the platform made.
@@ -37,13 +44,10 @@ public final class PlatformWindow {
     /// The window's frame, in points.
     public var frame: CGRect {
         get {
-            let r = platform.table.pointee.windowGetFrame(handle)
-            return CGRect(x: r.origin.x, y: r.origin.y, width: r.size.width, height: r.size.height)
+            platform.table.pointee.windowGetFrame(handle).cgRect
         }
         set {
-            platform.table.pointee.windowSetFrame(
-                handle, TKPRect(origin: TKPPoint(x: newValue.origin.x, y: newValue.origin.y),
-                                 size: TKPSize(width: newValue.size.width, height: newValue.size.height)))
+            platform.table.pointee.windowSetFrame(handle, TKPRect(newValue))
         }
     }
 
@@ -86,7 +90,7 @@ public final class CPlatform: Platform {
             let platform = Unmanaged<CPlatform>.fromOpaque(context!).takeUnretainedValue()
             platform.handler(PlatformEvent(event!.pointee))
         }
-        guard table.pointee.initialize(&host) == kTKPStatusOK else { return nil }
+        guard table.pointee.initialize(&host) == .success else { return nil }
     }
 
     /// Loads a platform library by path and wraps the table it exports; nil if it has none for this version.
@@ -107,18 +111,17 @@ public final class CPlatform: Platform {
     @discardableResult public func pumpEvents(timeout: Double) -> Int { Int(table.pointee.pumpEvents(timeout)) }
     public func wake() { table.pointee.wake() }
 
-    /// Makes a window with the title and frame.
-    public func makeWindow(title: String, frame: CGRect) -> PlatformWindow? {
+    /// Makes a window with the title and frame; throws if the platform cannot.
+    public func makeWindow(title: String, frame: CGRect) throws -> PlatformWindow {
         var window: OpaquePointer?
         let status = title.withCString { title -> TKPStatus in
             var config = TKPWindowConfig(
                 size: UInt32(MemoryLayout<TKPWindowConfig>.size), title: title,
-                frame: TKPRect(origin: TKPPoint(x: frame.origin.x, y: frame.origin.y),
-                                size: TKPSize(width: frame.size.width, height: frame.size.height)),
-                resizable: true, borderless: false)
+                frame: TKPRect(frame), resizable: true, borderless: false)
             return table.pointee.windowCreate(&config, &window)
         }
-        guard status == kTKPStatusOK, let window else { return nil }
+        try status.check()
+        guard let window else { throw PlatformError(.unavailable) }
         return PlatformWindow(handle: window, platform: self)
     }
 
@@ -137,7 +140,7 @@ public final class CPlatform: Platform {
         let status = table.pointee.timerCreate(interval, repeats, { context in
             Unmanaged<Timer>.fromOpaque(context!).takeUnretainedValue().body()
         }, context, &handle)
-        guard status == kTKPStatusOK else { return nil }
+        guard status == .success else { return nil }
         timer.handle = handle
         return timer
     }
@@ -157,13 +160,26 @@ public final class CPlatform: Platform {
 extension PlatformEvent {
     fileprivate init(_ event: TKPEvent) {
         let window = PlatformWindow.ID(raw: event.window.map { UnsafeRawPointer($0) })
+        let modifiers = KeyModifiers(rawValue: event.modifiers.rawValue)
         switch event.type {
-        case kTKPEventWindowCloseRequested: self = .closeRequested(window: window)
-        case kTKPEventWindowResized: self = .resized(window: window, width: event.u.resized.size.width, height: event.u.resized.size.height)
-        case kTKPEventWindowMoved: self = .moved(window: window, x: event.u.moved.origin.x, y: event.u.moved.origin.y)
-        case kTKPEventWindowRedraw: self = .redraw(window: window)
-        case kTKPEventWake: self = .wake
-        default: self = .other(type: event.type.rawValue)
+        case .windowCloseRequested: self = .closeRequested(window: window)
+        case .windowResized: self = .resized(window: window, size: event.u.resized.size.cgSize)
+        case .windowMoved: self = .moved(window: window, origin: event.u.moved.origin.cgPoint)
+        case .windowFocus: self = .focus(window: window, focused: event.u.focus.focused)
+        case .windowRedraw: self = .redraw(window: window)
+        case .pointer:
+            let p = event.u.pointer
+            self = .pointer(window: window, phase: PointerPhase(p.phase), location: p.location.cgPoint, identifier: Int(p.pointerId),
+                            isTouch: p.isTouch, pressure: p.pressure, modifiers: modifiers)
+        case .scroll:
+            let s = event.u.scroll
+            self = .scroll(window: window, location: s.location.cgPoint, delta: CGVector(dx: s.dx, dy: s.dy), precise: s.precise, modifiers: modifiers)
+        case .key:
+            let k = event.u.key
+            self = .key(window: window, code: Int(k.keyCode), isDown: k.down, isRepeat: k.repeat, modifiers: modifiers)
+        case .text: self = .text(window: window, event.u.text.text.map { String(cString: $0) } ?? "")
+        case .wake: self = .wake
+        default: self = .other(type: Int(event.type.rawValue))
         }
     }
 }
