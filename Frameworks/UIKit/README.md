@@ -26,6 +26,9 @@ What the library must keep to:
   (`Date`, say) can't live in an `@implementation`; it goes in a final
   object kept in an `@nonobjc` property.
 - Everything is built over the public interfaces of the frameworks below it.
+  UIKit sits on this repository's QuartzCore, listed in `Dependencies`: the
+  build script builds it first, into the same output directory, so the
+  `QuartzCore` UIKit sees is ours and not the SDK's.
 
 ## Present
 
@@ -43,14 +46,48 @@ What the library must keep to:
 - `UIColor`: RGB, gray and HSB colors and their component getters,
   `colorWithAlphaComponent:`, the `CGColor`, equality, hashing and
   description, the basic colors and the light-appearance system colors.
+- `UIScreen`: the main screen's size in points, scale, native bounds and
+  scale, as state a platform layer can configure.
+- `UIView`: `frame`, `bounds`, `center` and `transform` held by a `CALayer`
+  (`layerClass` picks its class), the view's layer being its delegate with
+  implicit animations off; `hidden`, `alpha`, `opaque`, `backgroundColor`,
+  `clipsToBounds`, `userInteractionEnabled`, `tag` and `viewWithTag:`; the
+  subview tree (`addSubview:`, the `insertSubview:` forms, `exchange…`,
+  bring to front and send to back, `removeFromSuperview`, `superview`,
+  `subviews`, `window`, `isDescendantOfView:`) with its layers kept in step
+  and the hooks `didAddSubview:`, `willRemoveSubview:`, `willMoveToSuperview:`,
+  `didMoveToSuperview`, `willMoveToWindow:` and `didMoveToWindow`;
+  `hitTest:withEvent:` and `pointInside:withEvent:`; point and rect
+  conversion between views (through the layers, so transforms count; `nil`
+  is the window, or the topmost view without one); autoresizing masks, the
+  flexible parts sharing a change in proportion to their sizes;
+  `setNeedsLayout`, `layoutIfNeeded` and `layoutSubviews`;
+  `setNeedsDisplay`, `setNeedsDisplayInRect:` and `drawRect:` as marks that
+  `_compatDisplayIfNeeded` acts on; `UIView` is a `UIResponder` whose next
+  responder is its superview, or the owning responder (`_compatSetOwning…`,
+  for a view controller later) when one is set.
+- `UIWindow`: a hidden view the size of the screen to start with,
+  `windowLevel`, `makeKeyWindow`, `makeKeyAndVisible`, `isKeyWindow` and the
+  key window callbacks, `sendEvent:` (a new touch is hit tested in the window
+  and goes, with its later phases, to the hit view, up the responder chain
+  from there), conversion between windows, and a first responder of its own:
+  becoming first responder takes it from the window's previous one, and a
+  view that leaves its window resigns.
+- `UITouch`: `window`, `view`, `locationInView:` and `previousLocationInView:`;
+  `UIEvent`: `touchesForView:` and `touchesForWindow:`.
 - Private `_compat` selectors on `UITouch` and `UIEvent` let the code that
   delivers touches (and the tests) make and update them.
 
 ## Missing
 
-Everything else: `UIView` and `UIWindow`, so the view- and window-based
-parts of touches (`locationInView:`, `view`, `window`, `touchesForView:`) and
-`UIGestureRecognizer` are not there yet; presses (`UIPress`, `UIPressesEvent`)
+Everything else: `UIGestureRecognizer` (so a touch's `gestureRecognizers`),
+the `UIWindowLevel` constants, `rootViewController`, `UIApplication`
+(nothing sends events to windows, and a window has no next responder),
+`UIScene` and `UIWindowScene`, `UIScreen`'s modes, brightness and
+coordinate space, `UIViewController`, views' content mode, tint, safe area,
+constraints and layout guides, view animation, snapshots, `UIView`'s
+rendering (layers are not drawn), `initWithCoder:`, `multipleTouchEnabled`
+and `exclusiveTouch`; presses (`UIPress`, `UIPressesEvent`)
 and the press methods of `UIResponder`; `UIColor`'s dynamic and
 trait-dependent colors, pattern and named colors, `setFill` and `setStroke`,
 `resolvedColorWithTraitCollection:`, and the label, background, fill and
