@@ -39,7 +39,7 @@ typedef struct TKPWiFiNetwork {
     const char *ssid;
     /** The access point's address, as text. */
     const char *bssid;
-    int rssi;
+    int32_t rssi;
     uint32_t channel;
     TKPWiFiBand band;
     TKPWiFiSecurity security;
