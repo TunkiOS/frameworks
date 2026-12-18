@@ -46,7 +46,7 @@ static void deliver(void *context, const TKPEvent *event) {
     if (seen_count < 64) {
         seen[seen_count] = *event;
         seen_text[seen_count][0] = 0;
-        const char *text = event->type == kTKPEventKey ? event->u.key.characters : event->type == kTKPEventText ? event->u.text.text : NULL;
+        const char *text = event->type == kTKPEventKey ? event->u.key.characters : event->type == kTKPEventText ? event->u.text.text : event->type == kTKPEventOpenURL ? event->u.openURL.url : NULL;
         if (text) { strncpy(seen_text[seen_count], text, 31); seen_text[seen_count][31] = 0; }
         seen_count++;
     }
@@ -345,6 +345,20 @@ int main(void) {
         platform->postEvent(&focus);
         platform->pumpEvents(0);
         CHECK(seen_count == 1);
+
+        /* Application events pass through, and a link is copied. */
+        seen_count = 0;
+        char link[] = "tunki://open";
+        TKPEvent url = { .size = sizeof url, .type = kTKPEventOpenURL };
+        url.u.openURL.url = link;
+        TKPEvent active = { .size = sizeof active, .type = kTKPEventApplicationActive };
+        active.u.active.active = true;
+        platform->postEvent(&url);
+        platform->postEvent(&active);
+        link[0] = 'x';
+        platform->pumpEvents(0);
+        CHECK(seen_count == 2 && seen[0].type == kTKPEventOpenURL && strcmp(seen_text[0], "tunki://open") == 0);
+        CHECK(seen_count == 2 && seen[1].type == kTKPEventApplicationActive && seen[1].u.active.active);
 
         TKPEvent bad = { .size = 1 };
         CHECK(platform->postEvent(&bad) == kTKPStatusInvalid && platform->postEvent(NULL) == kTKPStatusInvalid);
