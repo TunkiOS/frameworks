@@ -1,0 +1,30 @@
+#!/bin/bash
+# Builds a framework (Mac Catalyst, or macOS for AppKit, on the Mac this runs on) and runs its
+# tests: Frameworks/<Name>/Tests/*.swift is one program compiled against the
+# built framework's headers and Swift module, and run with the framework
+# loaded from the build directory.
+#
+# Usage: Scripts/test-implemented-framework.sh <Name>
+set -eu
+cd "$(dirname "$0")/.."
+. Scripts/darwin-toolchain.sh
+[ $# -eq 1 ] || { echo "usage: $0 <Name>" >&2; exit 1; }
+name=$1
+out=.build/framework-tests
+case $(uname -m) in arm64) arch=arm64 ;; *) arch=x86_64 ;; esac
+# AppKit exists on macOS only; the others are built for Mac Catalyst.
+flags=()
+sdk=$(darwin_sdk macosx)
+if [ "$name" = AppKit ]; then
+    target=$arch-apple-macos15.0
+else
+    target=$arch-apple-ios18.0-macabi
+    support=$sdk/System/iOSSupport
+    flags+=(-I "$support/usr/lib/swift" -Xcc -isystem -Xcc "$support/usr/include")
+fi
+FRAMEWORK_TARGET=$target FRAMEWORK_INSTALL_NAME=@rpath/$name.framework/$name Scripts/build-implemented-framework.sh "$name" "$out" >/dev/null
+darwin_swiftc macosx -target "$target" -sdk "$sdk" -swift-version 5 -F "$out" \
+    ${flags[@]+"${flags[@]}"} \
+    Frameworks/"$name"/Tests/*.swift -framework "$name" -Xlinker -rpath -Xlinker "$PWD/$out" \
+    -o "$out/${name}Tests"
+"$out/${name}Tests"
