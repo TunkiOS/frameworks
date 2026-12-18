@@ -4,6 +4,7 @@
 #include "TKPBluetooth.h"
 #include "TKPDisplay.h"
 #include "TKPNetwork.h"
+#include "TKPPermissions.h"
 #include "TKPStorage.h"
 #include "TKPWiFi.h"
 #include "TKPWindowing.h"
@@ -24,10 +25,31 @@ static void on_ready(void *context, int descriptor, TKPWatchEvents events) {
     if ((events & kTKPWatchReadable) && read(descriptor, &byte, 1) == 1) watched_ready++;
 }
 
+static int permission_reports;
+static TKPPermission last_permission;
+static TKPPermissionStatus last_permission_status;
+static void on_permission(void *context, TKPPermission permission, TKPPermissionStatus status) {
+    (void)context;
+    permission_reports++;
+    last_permission = permission;
+    last_permission_status = status;
+}
+
 static int events, resized, redraws, wakes, fired;
+/* The events delivered, in order, so a test can look at what a turn produced. */
+static TKPEvent seen[64];
+static char seen_text[64][32];
+static int seen_count;
 static void deliver(void *context, const TKPEvent *event) {
     (void)context;
     events++;
+    if (seen_count < 64) {
+        seen[seen_count] = *event;
+        seen_text[seen_count][0] = 0;
+        const char *text = event->type == kTKPEventKey ? event->u.key.characters : event->type == kTKPEventText ? event->u.text.text : NULL;
+        if (text) { strncpy(seen_text[seen_count], text, 31); seen_text[seen_count][31] = 0; }
+        seen_count++;
+    }
     if (event->type == kTKPEventWindowResized) resized++;
     if (event->type == kTKPEventWindowRedraw) redraws++;
     if (event->type == kTKPEventWake) wakes++;
@@ -242,6 +264,108 @@ int main(void) {
             windowing->setDropTypes(parent, drops, 2);
             platform->windowDestroy(child);
             platform->windowDestroy(parent);
+        }
+    }
+
+    /* Input: events posted from outside arrive in order, moves coalesce, focus loss cancels pointers. */
+    {
+        TKPWindowConfig config = { .size = sizeof config, .title = "input", .frame = { { 0, 0 }, { 100, 100 } }, .resizable = true };
+        TKPWindowRef window = NULL;
+        CHECK(platform->windowCreate(&config, &window) == kTKPStatusSuccess);
+        platform->pumpEvents(0);
+        seen_count = 0;
+        TKPEvent move = { .size = sizeof move, .type = kTKPEventPointer, .window = window };
+        move.u.pointer.phase = kTKPPointerMove;
+        move.u.pointer.kind = kTKPPointerKindTouch;
+        move.u.pointer.pointerId = 3;
+        TKPEvent down = move;
+        down.u.pointer.phase = kTKPPointerDown;
+        CHECK(platform->postEvent(&down) == kTKPStatusSuccess);
+        for (int i = 1; i <= 5; i++) { move.u.pointer.location.x = i; CHECK(platform->postEvent(&move) == kTKPStatusSuccess); }
+        TKPEvent other = move;
+        other.u.pointer.pointerId = 4;
+        other.u.pointer.location.x = 99;
+        CHECK(platform->postEvent(&other) == kTKPStatusSuccess);
+        platform->pumpEvents(0);
+        CHECK(seen_count == 3);
+        CHECK(seen[0].u.pointer.phase == kTKPPointerDown);
+        CHECK(seen[1].u.pointer.phase == kTKPPointerMove && seen[1].u.pointer.location.x == 5);
+        CHECK(seen[2].u.pointer.pointerId == 4 && seen[2].u.pointer.location.x == 99);
+
+        /* A move does not slide past a later down or up of the same pointer. */
+        seen_count = 0;
+        TKPEvent up = move;
+        up.u.pointer.phase = kTKPPointerUp;
+        move.u.pointer.location.x = 7;
+        platform->postEvent(&move);
+        platform->postEvent(&up);
+        move.u.pointer.location.x = 8;
+        platform->postEvent(&move);
+        platform->pumpEvents(0);
+        CHECK(seen_count == 3 && seen[0].u.pointer.location.x == 7 && seen[1].u.pointer.phase == kTKPPointerUp && seen[2].u.pointer.location.x == 8);
+
+        /* Scrolls and locked-pointer motion add up. */
+        seen_count = 0;
+        TKPEvent scroll = { .size = sizeof scroll, .type = kTKPEventScroll, .window = window };
+        scroll.u.scroll.dy = 10;
+        platform->postEvent(&scroll);
+        platform->postEvent(&scroll);
+        TKPEvent delta = { .size = sizeof delta, .type = kTKPEventPointerDelta, .window = window };
+        delta.u.pointerDelta.dx = 1.5;
+        platform->postEvent(&delta);
+        platform->postEvent(&delta);
+        platform->pumpEvents(0);
+        CHECK(seen_count == 2 && seen[0].u.scroll.dy == 20 && seen[1].u.pointerDelta.dx == 3.0);
+
+        /* Text is copied, so the caller's string may go away. */
+        seen_count = 0;
+        char typed[8] = "ab";
+        TKPEvent text = { .size = sizeof text, .type = kTKPEventText, .window = window };
+        text.u.text.text = typed;
+        TKPEvent key = { .size = sizeof key, .type = kTKPEventKey, .window = window };
+        key.u.key.keyCode = 0x1A;
+        key.u.key.down = true;
+        key.u.key.characters = typed;
+        platform->postEvent(&text);
+        platform->postEvent(&key);
+        typed[0] = 'x';
+        platform->pumpEvents(0);
+        CHECK(seen_count == 2 && strcmp(seen_text[0], "ab") == 0 && strcmp(seen_text[1], "ab") == 0 && seen[1].u.key.keyCode == 0x1A);
+
+        /* Losing the focus cancels the pointers still in contact, before the focus event. */
+        seen_count = 0;
+        platform->postEvent(&down);
+        TKPEvent focus = { .size = sizeof focus, .type = kTKPEventWindowFocus, .window = window };
+        focus.u.focus.focused = false;
+        platform->postEvent(&focus);
+        platform->pumpEvents(0);
+        CHECK(seen_count == 3 && seen[1].type == kTKPEventPointer && seen[1].u.pointer.phase == kTKPPointerCancel &&
+              seen[1].u.pointer.pointerId == 3 && seen[2].type == kTKPEventWindowFocus);
+        seen_count = 0;
+        platform->postEvent(&focus);
+        platform->pumpEvents(0);
+        CHECK(seen_count == 1);
+
+        TKPEvent bad = { .size = 1 };
+        CHECK(platform->postEvent(&bad) == kTKPStatusInvalid && platform->postEvent(NULL) == kTKPStatusInvalid);
+        platform->windowDestroy(window);
+    }
+
+    /* Permissions: the headless platform allows what it has and says so for the rest. */
+    {
+        const TKPPermissionsInterface *permissions = platform->extension(kTKPPermissionsExtension, kTKPPermissionsVersion);
+        CHECK(permissions != NULL);
+        if (permissions) {
+            CHECK(permissions->status(kTKPPermissionNotifications) == kTKPPermissionStatusAllowed);
+            CHECK(permissions->status(kTKPPermissionCamera) == kTKPPermissionStatusUnsupported);
+            CHECK(permissions->start(NULL) == kTKPStatusInvalid);
+            TKPPermissionsHandler handler = { .size = sizeof handler, .context = NULL, .statusChanged = on_permission };
+            CHECK(permissions->start(&handler) == kTKPStatusSuccess);
+            CHECK(permissions->request((TKPPermission)99) == kTKPStatusInvalid);
+            CHECK(permissions->request(kTKPPermissionCamera) == kTKPStatusSuccess);
+            platform->pumpEvents(0.1);
+            CHECK(permission_reports == 1 && last_permission == kTKPPermissionCamera && last_permission_status == kTKPPermissionStatusUnsupported);
+            permissions->stop();
         }
     }
 
