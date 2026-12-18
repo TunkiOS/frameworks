@@ -44,10 +44,36 @@ each its own table and header, and null when it has none:
 | `storage` | `TKPStorage.h` | Small persistent values by domain and key: pairing keys, settings |
 | `network` | `TKPNetwork.h` | A TCP listener and non-blocking streams on the event loop, and advertising a service on the local network |
 | `wifi` | `TKPWiFi.h` | Interfaces, power, scanning, joining and the current network; what Core WLAN is built on |
+| `windowing` | `TKPWindowing.h` | Window states, size limits, parents and popups, icons, cursors, pointer lock, typed clipboard data and drops |
+| `desktop` | `TKPDesktop.h` | Notifications, appearance, power and idle, file and link dialogs, menus and status items, media keys and now playing |
+| `secrets` | `TKPSecrets.h` | Small values the system keeps encrypted |
+| `location` | `TKPLocation.h` | The device's position and the permission for it |
+| `accessibility` | `TKPAccessibility.h` | An element tree for assistive technology, with its actions |
+| `input` | `TKPInput.h` | Game controllers and motion and environment sensors |
+| `audio` | `TKPAudio.h` | Output and input streams of sample frames |
 
-`Swift/Capabilities.swift` has the Swift protocols for each (`DisplayProviding`,
-`BluetoothProviding`, `WiFiProviding`), `PlatformStorage`, and
-`CPlatform.supports(_:)`.
+`Swift/Capabilities.swift` has the Swift protocols for the first five
+(`DisplayProviding`, `BluetoothProviding`, `WiFiProviding`), `PlatformStorage`,
+and `CPlatform.supports(_:)`, which answers for all twelve names.
+`Swift/Windowing.swift` wraps `windowing`.
+
+## Where the windowing system and the buses go
+
+Nothing above names Wayland, X11, SDL or D-Bus. A provider decides what
+makes each part: one library may use SDL3 for windows, input, audio and game
+controllers; another may speak Wayland directly; a third, for the Linux
+desktop services, may speak the session bus (notifications, the desktop
+portals, BlueZ, NetworkManager, the secret service, media players) and
+provide `desktop`, `secrets`, `bluetooth`, `wifi`, `location` and
+`accessibility` without owning any window. A loader that builds the table
+asks each provider for the extensions it has and answers `extension` from
+the union. The one thing a window system gives that is not a table member is
+a connection a renderer needs beside a window's surface, which is
+`nativeDisplay` in the core.
+
+For a host that has a loop already, `pollDescriptor` and `nextDeadline` let
+it poll the platform's descriptor with its own, and `watchDescriptor` lets
+the platform's loop wait on the host's descriptors, so either loop can drive.
 
 The core also has what any platform can give: a monotonic clock, entropy, a
 log, a loop that can be run and stopped, and `postCallback`, the one safe
@@ -78,12 +104,18 @@ protocol sits on top of the table, inside the consumer: the frameworks see
 
 ## Not done
 
-Only the headless POSIX backend exists. It implements the core, `display` and
-`storage` (files, in `TKP_STORAGE_DIRECTORY` or `~/.local/share/tunki-platform`);
-`network` has a header and no backend; `bluetooth` and `wifi` have headers and Swift protocols
-but no backend and no adapter from the C tables to the protocols yet (BlueZ
-and NetworkManager or wpa_supplicant are the Linux candidates, the Android
-APIs on Android). No window or input comes from a real display yet (Wayland, an Android surface, Argon on PureDarwin). The ELF
-build is written but not run here, which has no Linux or Android sysroot
-installed; the library is built and tested for the Mac, with the same
-source. Text input and key events have table entries and no producers.
+Only the headless POSIX backend exists. It implements the core (with
+descriptor watching and a pollable loop), `display`, `storage` (files, in
+`TKP_STORAGE_DIRECTORY` or `~/.local/share/tunki-platform`), and `windowing`
+as records: states, parents, cursors and typed clipboard data are kept and
+returned, but nothing is shown. `network` has a header and no backend;
+`bluetooth`, `wifi`, `desktop`, `secrets`, `location`, `accessibility`,
+`input` and `audio` have headers only, and Swift wrappers exist for the
+first two only as protocols, not yet over the C tables (BlueZ and
+NetworkManager or wpa_supplicant are the Linux candidates for those two,
+the Android APIs on Android). No window or input comes from a real display
+yet (SDL3, Wayland, an Android surface, Argon on PureDarwin), so the pointer,
+key, scroll, gesture, composition and drag events have producers nowhere and
+the conversion of those events to Swift is untested. The ELF build is
+written but not run here, which has no Linux or Android sysroot installed;
+the library is built and tested for the Mac, with the same source.
