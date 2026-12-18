@@ -11,6 +11,7 @@
 #include "TKPStorage.h"
 
 #include <dirent.h>
+#include <poll.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <stdio.h>
@@ -27,7 +28,17 @@ struct __TKPWindow {
     bool visible;
     bool text_input;
     TKPRect caret;
+    TKPTextInputPurpose purpose;
+    char *surrounding;
     struct __TKPWindow *next;
+};
+
+struct __TKPWatch {
+    int descriptor;
+    TKPWatchEvents interests;
+    void (*ready)(void *, int, TKPWatchEvents);
+    void *context;
+    struct __TKPWatch *next;
 };
 
 struct __TKPTimer {
@@ -45,7 +56,8 @@ typedef struct queued_event {
 } queued_event;
 
 static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
-static pthread_cond_t wakeup = PTHREAD_COND_INITIALIZER;
+/* A pipe whose read end is readable while the loop has been signalled; it is how another thread ends a wait, and what `pollDescriptor` returns. */
+static int signal_pipe[2] = { -1, -1 };
 static TKPHost host;
 static bool started;
 static bool woken;
@@ -60,12 +72,27 @@ static posted_call *calls_head, *calls_tail;
 static queued_event *queue_head, *queue_tail;
 static struct __TKPWindow *windows;
 static struct __TKPTimer *timers;
+static struct __TKPWatch *watches;
 static char *clipboard;
 
 static double now_seconds(void) {
     struct timespec t;
     clock_gettime(CLOCK_MONOTONIC, &t);
     return (double)t.tv_sec + (double)t.tv_nsec / 1e9;
+}
+
+/* Makes the loop's wait end; safe from any thread, with or without the lock. */
+static void signal_loop(void) {
+    if (signal_pipe[1] >= 0) {
+        char byte = 1;
+        ssize_t ignored = write(signal_pipe[1], &byte, 1);
+        (void)ignored;
+    }
+}
+
+static void drain_signal(void) {
+    char buffer[64];
+    while (signal_pipe[0] >= 0 && read(signal_pipe[0], buffer, sizeof buffer) > 0) {}
 }
 
 /* Adds an event for the next turn of the loop. */
@@ -80,7 +107,7 @@ static void post(TKPEventType type, TKPWindowRef window, void (*fill)(TKPEvent *
     pthread_mutex_lock(&lock);
     if (queue_tail) queue_tail->next = item; else queue_head = item;
     queue_tail = item;
-    pthread_cond_broadcast(&wakeup);
+    signal_loop();
     pthread_mutex_unlock(&lock);
 }
 
@@ -90,6 +117,12 @@ static void fill_origin(TKPEvent *event, const void *argument) { event->u.moved.
 static TKPStatus posix_initialize(const TKPHost *given) {
     if (!given || given->size < sizeof(uint32_t) * 2 + sizeof(void *) * 2 || !given->deliverEvent) return kTKPStatusInvalid;
     host = *given;
+    if (signal_pipe[0] < 0 && pipe(signal_pipe) == 0) {
+        for (int i = 0; i < 2; i++) {
+            fcntl(signal_pipe[i], F_SETFL, fcntl(signal_pipe[i], F_GETFL) | O_NONBLOCK);
+            fcntl(signal_pipe[i], F_SETFD, FD_CLOEXEC);
+        }
+    }
     started = true;
     return kTKPStatusSuccess;
 }
@@ -102,7 +135,8 @@ static void posix_shutdown(void) {
     calls_tail = NULL;
     stopping = false;
     while (timers) { struct __TKPTimer *next = timers->next; free(timers); timers = next; }
-    while (windows) { struct __TKPWindow *next = windows->next; free(windows->title); free(windows); windows = next; }
+    while (windows) { struct __TKPWindow *next = windows->next; free(windows->title); free(windows->surrounding); free(windows); windows = next; }
+    while (watches) { struct __TKPWatch *next = watches->next; free(watches); watches = next; }
     free(clipboard);
     clipboard = NULL;
     started = false;
@@ -116,7 +150,7 @@ static double posix_monotonic_time(void) { return now_seconds(); }
 static void posix_wake(void) {
     pthread_mutex_lock(&lock);
     woken = true;
-    pthread_cond_broadcast(&wakeup);
+    signal_loop();
     pthread_mutex_unlock(&lock);
 }
 
@@ -131,22 +165,47 @@ static double next_due(void) {
 static size_t posix_pump_events(double timeout) {
     if (!started) return 0;
     double deadline = timeout < 0 ? -1 : now_seconds() + timeout;
+    TKPWatchEvents ready_events[64] = { 0 };
+    struct __TKPWatch *ready_watches[64] = { 0 };
+    size_t ready_count = 0;
     pthread_mutex_lock(&lock);
     for (;;) {
         double due = next_due();
         double stop = deadline;
         if (due >= 0 && (stop < 0 || due < stop)) stop = due;
         if (queue_head || calls_head || woken || (stop >= 0 && now_seconds() >= stop)) break;
-        if (stop < 0) {
-            pthread_cond_wait(&wakeup, &lock);
-        } else {
+
+        /* Wait outside the lock on the signal pipe and every watched descriptor. */
+        struct pollfd fds[65];
+        struct __TKPWatch *polled[65];
+        nfds_t count = 0;
+        fds[count] = (struct pollfd){ .fd = signal_pipe[0], .events = POLLIN };
+        polled[count++] = NULL;
+        for (struct __TKPWatch *w = watches; w && count < 65; w = w->next) {
+            short events = 0;
+            if (w->interests & kTKPWatchReadable) events |= POLLIN;
+            if (w->interests & kTKPWatchWritable) events |= POLLOUT;
+            fds[count] = (struct pollfd){ .fd = w->descriptor, .events = events };
+            polled[count++] = w;
+        }
+        int wait_ms = -1;
+        if (stop >= 0) {
             double remaining = stop - now_seconds();
-            struct timespec at;
-            clock_gettime(CLOCK_REALTIME, &at);
-            double seconds = (double)at.tv_sec + (double)at.tv_nsec / 1e9 + remaining;
-            at.tv_sec = (time_t)seconds;
-            at.tv_nsec = (long)((seconds - (double)at.tv_sec) * 1e9);
-            pthread_cond_timedwait(&wakeup, &lock, &at);
+            wait_ms = remaining <= 0 ? 0 : (int)(remaining * 1000.0) + 1;
+        }
+        pthread_mutex_unlock(&lock);
+        int result = poll(fds, count, wait_ms);
+        pthread_mutex_lock(&lock);
+        if (result > 0) {
+            if (fds[0].revents & POLLIN) drain_signal();
+            for (nfds_t i = 1; i < count && ready_count < 64; i++) {
+                TKPWatchEvents events = 0;
+                if (fds[i].revents & POLLIN) events |= kTKPWatchReadable;
+                if (fds[i].revents & POLLOUT) events |= kTKPWatchWritable;
+                if (fds[i].revents & (POLLERR | POLLHUP | POLLNVAL)) events |= kTKPWatchError;
+                if (events) { ready_watches[ready_count] = polled[i]; ready_events[ready_count++] = events; }
+            }
+            if (ready_count) break;
         }
     }
     bool was_woken = woken;
@@ -176,6 +235,19 @@ static size_t posix_pump_events(double timeout) {
         free(batch);
         delivered++;
         batch = next;
+    }
+
+    /* Descriptors that were ready; a watch removed meanwhile is skipped. */
+    for (size_t i = 0; i < ready_count; i++) {
+        void (*callback)(void *, int, TKPWatchEvents) = NULL;
+        void *context = NULL;
+        int descriptor = -1;
+        pthread_mutex_lock(&lock);
+        for (struct __TKPWatch *w = watches; w; w = w->next) {
+            if (w == ready_watches[i]) { callback = w->ready; context = w->context; descriptor = w->descriptor; break; }
+        }
+        pthread_mutex_unlock(&lock);
+        if (callback) { callback(context, descriptor, ready_events[i]); delivered++; }
     }
 
     /* Timers that came due run once each; a repeating one is set from now. */
@@ -208,6 +280,44 @@ static size_t posix_pump_events(double timeout) {
 }
 
 
+static int posix_poll_descriptor(void) { return signal_pipe[0]; }
+
+static double posix_next_deadline(void) {
+    pthread_mutex_lock(&lock);
+    double due = next_due();
+    bool pending = queue_head || calls_head || woken;
+    pthread_mutex_unlock(&lock);
+    if (pending) return 0;
+    if (due < 0) return -1;
+    double remaining = due - now_seconds();
+    return remaining < 0 ? 0 : remaining;
+}
+
+static TKPStatus posix_watch_descriptor(int descriptor, TKPWatchEvents interests, void (*ready)(void *, int, TKPWatchEvents), void *context, TKPWatchRef *out) {
+    if (descriptor < 0 || !interests || !ready || !out) return kTKPStatusInvalid;
+    struct __TKPWatch *watch = calloc(1, sizeof *watch);
+    if (!watch) return kTKPStatusNoMemory;
+    watch->descriptor = descriptor;
+    watch->interests = interests;
+    watch->ready = ready;
+    watch->context = context;
+    pthread_mutex_lock(&lock);
+    watch->next = watches;
+    watches = watch;
+    pthread_mutex_unlock(&lock);
+    signal_loop();
+    *out = watch;
+    return kTKPStatusSuccess;
+}
+
+static void posix_unwatch_descriptor(TKPWatchRef watch) {
+    pthread_mutex_lock(&lock);
+    for (struct __TKPWatch **link = &watches; *link; link = &(*link)->next) {
+        if (*link == watch) { *link = watch->next; free(watch); break; }
+    }
+    pthread_mutex_unlock(&lock);
+}
+
 static void posix_run(void) {
     pthread_mutex_lock(&lock);
     stopping = false;
@@ -226,7 +336,7 @@ static void posix_stop(void) {
     pthread_mutex_lock(&lock);
     stopping = true;
     woken = true;
-    pthread_cond_broadcast(&wakeup);
+    signal_loop();
     pthread_mutex_unlock(&lock);
 }
 
@@ -239,7 +349,7 @@ static TKPStatus posix_post_callback(void (*function)(void *), void *context) {
     pthread_mutex_lock(&lock);
     if (calls_tail) calls_tail->next = call; else calls_head = call;
     calls_tail = call;
-    pthread_cond_broadcast(&wakeup);
+    signal_loop();
     pthread_mutex_unlock(&lock);
     return kTKPStatusSuccess;
 }
@@ -276,7 +386,7 @@ static TKPStatus posix_timer_create(double interval, bool repeats, void (*callba
     pthread_mutex_lock(&lock);
     timer->next = timers;
     timers = timer;
-    pthread_cond_broadcast(&wakeup);
+    signal_loop();
     pthread_mutex_unlock(&lock);
     *out = timer;
     return kTKPStatusSuccess;
@@ -314,7 +424,7 @@ static TKPStatus posix_window_create(const TKPWindowConfig *config, TKPWindowRef
 static void posix_window_destroy(TKPWindowRef window) {
     pthread_mutex_lock(&lock);
     for (struct __TKPWindow **link = &windows; *link; link = &(*link)->next) {
-        if (*link == window) { *link = window->next; free(window->title); free(window); break; }
+        if (*link == window) { *link = window->next; free(window->title); free(window->surrounding); free(window); break; }
     }
     pthread_mutex_unlock(&lock);
 }
@@ -377,6 +487,17 @@ static TKPStatus posix_clipboard_set_text(const char *text) {
 static void posix_text_input_begin(TKPWindowRef window) { window->text_input = true; }
 static void posix_text_input_set_caret(TKPWindowRef window, TKPRect caret) { window->caret = caret; }
 static void posix_text_input_end(TKPWindowRef window) { window->text_input = false; }
+static void posix_text_input_set_purpose(TKPWindowRef window, TKPTextInputPurpose purpose) { window->purpose = purpose; }
+static void posix_text_input_set_surrounding_text(TKPWindowRef window, const char *text, int32_t cursor, int32_t anchor) {
+    (void)cursor; (void)anchor;
+    free(window->surrounding);
+    window->surrounding = text ? strdup(text) : NULL;
+}
+
+static void *posix_native_display(TKPSurfaceKind *kind) {
+    if (kind) *kind = kTKPSurfaceNone;
+    return NULL;
+}
 
 
 /* The display extension: a link is a repeating timer at the display's rate,
@@ -577,6 +698,11 @@ static const TKPInterface posix_interface = {
     .free = posix_free,
     .monotonicTime = posix_monotonic_time,
     .pumpEvents = posix_pump_events,
+    .pollDescriptor = posix_poll_descriptor,
+    .nextDeadline = posix_next_deadline,
+    .watchDescriptor = posix_watch_descriptor,
+    .unwatchDescriptor = posix_unwatch_descriptor,
+    .nativeDisplay = posix_native_display,
     .wake = posix_wake,
     .run = posix_run,
     .stop = posix_stop,
@@ -600,6 +726,8 @@ static const TKPInterface posix_interface = {
     .textInputBegin = posix_text_input_begin,
     .textInputSetCaret = posix_text_input_set_caret,
     .textInputEnd = posix_text_input_end,
+    .textInputSetPurpose = posix_text_input_set_purpose,
+    .textInputSetSurroundingText = posix_text_input_set_surrounding_text,
     .extension = posix_extension,
 };
 
