@@ -1,0 +1,9 @@
+module CTKP {
+    header "TKP.h"
+    header "TKPBluetooth.h"
+    header "TKPWiFi.h"
+    header "TKPDisplay.h"
+    header "TKPNetwork.h"
+    header "TKPStorage.h"
+    export *
+}
