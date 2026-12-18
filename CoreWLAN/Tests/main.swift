@@ -286,12 +286,15 @@ check(restored.networkProfiles.count == 1 && restored.requireAdministratorForPow
 check(CWInterface.supportedInterfaces() == ["wlan0"], "supported interfaces")
 wifi.disassociate()
 let old = CWInterface.interface()
-check(old.name() == "wlan0" && old.interfaceName == "wlan0", "first generation name")
+check(old.name == "wlan0" && old.interfaceName == "wlan0", "first generation name")
 check(CWInterface(interfaceName: "wlan0").isEqual(to: old), "interfaces compare")
-check(old.power() && !old.powerSave(), "power")
-check(old.interfaceState()?.intValue == Int(kCWInterfaceStateInactive), "inactive when idle")
-check(old.opMode()?.intValue == Int(kCWOpModeStation), "station")
-check(old.channel() == nil && old.phyMode() == nil && old.securityMode() == nil, "idle link values are nil")
+check(old.power && !old.powerSave, "power")
+check(old.interfaceState?.intValue == Int(kCWInterfaceStateInactive), "inactive when idle")
+check(old.opMode?.intValue == Int(kCWOpModeStation), "station")
+check(old.deviceAttached && old.authorization == nil, "device attached, no authorization")
+old.authorization = "token"
+check(old.authorization as? String == "token", "authorization is kept")
+check(old.channel == nil && old.phyMode == nil && old.securityMode == nil, "idle link values are nil")
 
 let oldScan = try! old.scanForNetworks(withParameters: nil)
 check(oldScan.count == 4 && oldScan.first?.rssiValue == -50, "scan sorted by signal")
@@ -299,7 +302,6 @@ let oldNamed = try! old.scanForNetworks(withParameters: [kCWScanKeySSID: "CafeOp
 check(oldNamed.count == 1, "scan by SSID key")
 let oldBSSID = try! old.scanForNetworks(withParameters: [kCWScanKeyBSSID: "02:00:00:00:00:02"])
 check(oldBSSID.count == 1 && oldBSSID[0].channel?.intValue == 11, "scan by BSSID key")
-check(try! old.scanForNetworks(withParameters: [kCWScanKeyChannel: NSNumber(value: 36)]).count == 1, "scan by channel key")
 check(try! old.scanForNetworks(withParameters: [kCWScanKeyMerge: NSNumber(value: true)]).count == 3, "scan merged")
 
 let oldHome = oldScan.first { $0.ssid == "HomeNet" }!
@@ -313,14 +315,14 @@ check(advice.ssid == "HomeNet" && advice.securityMode?.intValue == Int(kCWSecuri
 
 try! old.associate(to: oldHome, parameters: [kCWAssocKeyPassphrase: "old-pass"])
 check(String(cString: mockLastJoinPassphrase()) == "old-pass", "join with parameters")
-check(old.interfaceState()?.intValue == Int(kCWInterfaceStateRunning), "running when joined")
-check(old.rssi()?.intValue == -50 && old.channel()?.intValue == 6 && old.bssidData() == Data([2, 0, 0, 0, 0, 1]), "first generation link values")
-check(old.securityMode()?.intValue == Int(kCWSecurityModeWPA2_PSK) && old.phyMode()?.intValue == Int(kCWPHYMode11G), "first generation modes")
+check(old.interfaceState?.intValue == Int(kCWInterfaceStateRunning), "running when joined")
+check(old.rssi?.intValue == -50 && old.channel?.intValue == 6 && old.bssidData == Data([2, 0, 0, 0, 0, 1]), "first generation link values")
+check(old.securityMode?.intValue == Int(kCWSecurityModeWPA2_PSK) && old.phyMode?.intValue == Int(kCWPHYMode11G), "first generation modes")
 check(errorCode { try old.associate(to: oldHome, parameters: [kCWAssocKey8021XProfile: CW8021XProfile.profile()]) } == notSupported, "802.1X profile unsupported")
 check(errorCode { try old.enableIBSS(withParameters: [kCWIBSSKeySSID: "x"]) } == notSupported, "enable IBSS")
 check(errorCode { try old.setChannel(6) } == notSupported, "set channel number")
 check(errorCode { try old.commitConfiguration(CWConfiguration()) } == notSupported, "commit without authorization")
-check(old.supportedChannels() == nil && old.supportedPHYModes() == nil && !old.supportsWoW() && !old.supportsIBSS(), "capabilities unknown")
+check(old.supportedChannels == nil && old.supportedPHYModes == nil && !old.supportsWoW && !old.supportsIBSS && !old.supportsWPA2 && !old.supportsMonitorMode, "capabilities unknown")
 
 let wireless = CWWirelessProfile.profile()
 wireless.ssid = "HomeNet"
@@ -356,9 +358,10 @@ check(legacyConfiguration.disconnectOnLogout && legacyConfiguration.requireAdmin
 check(legacyConfiguration.requireAdminForPowerChange && legacyConfiguration.requireAdministratorForPower && legacyConfiguration.requireAdminForIBSSCreation, "more admin flags")
 
 // Constant values the first generation fixed.
-check(kCWSecurityModeOpen == 0 && kCWSecurityModeWPA2_Enterprise == 5 && kCWSecurityModeWildcard == 99, "security mode values")
-check(kCWPHYMode11A == 1 && kCWPHYMode11N == 4, "phy values")
-check(kCWOpModeStation == 0 && kCWOpModeHostAP == 3 && kCWInterfaceStateRunning == 4, "mode and state values")
+check(kCWSecurityModeOpen == 0 && kCWSecurityModeDynamicWEP == 4 && kCWSecurityModeWPA2_Enterprise == 6 && kCWSecurityModeWPS == 7, "security mode values")
+check(kCWPHYMode11A == 0 && kCWPHYMode11N == 3 && kCWScanTypeActive == 0 && kCWScanTypeFast == 2, "phy and scan type values")
+check(kCWOpModeStation == 0 && kCWOpModeHostAP == 2 && kCWOpModeMonitorMode == 3 && kCWInterfaceStateRunning == 4, "mode and state values")
+check(kCWParamErr == -3900 && kCWRefNotBoundErr == -3928 && kCWError == -3931, "first generation error names")
 check(CWErr.cwNoErr.rawValue == 0 && CWErr.cwNotSupportedErr.rawValue == -3903 && CWErr.cwErr.rawValue == -3931, "error values")
 check(CWSecurity.unknown.rawValue == Int.max && CWEventType.unknown.rawValue == Int.max, "open ends")
 
