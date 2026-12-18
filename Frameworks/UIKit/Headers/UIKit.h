@@ -6,3 +6,10 @@
 #import <UIKit/UIScreen.h>
 #import <UIKit/UIView.h>
 #import <UIKit/UIWindow.h>
+#import <UIKit/UIFont.h>
+#import <UIKit/UIGestureRecognizer.h>
+#import <UIKit/UITapGestureRecognizer.h>
+#import <UIKit/UILongPressGestureRecognizer.h>
+#import <UIKit/UIPanGestureRecognizer.h>
+#import <UIKit/UIViewController.h>
+#import <UIKit/UIApplication.h>
