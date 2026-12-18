@@ -63,6 +63,64 @@ do {
     check(false, "storage works: \(error)")
 }
 
+// Loop integration: a descriptor of the platform's own, watches, and work posted from elsewhere.
+check(platform.pollDescriptor != nil, "the loop has a descriptor to poll")
+do {
+    var fds: [Int32] = [0, 0]
+    check(pipe(&fds) == 0, "a pipe is made")
+    var seen: [WatchEvents] = []
+    let watch = try platform.watch(descriptor: fds[0], interests: .readable) { events in
+        var byte: UInt8 = 0
+        _ = read(fds[0], &byte, 1)
+        seen.append(events)
+    }
+    var byte: UInt8 = 1
+    _ = write(fds[1], &byte, 1)
+    platform.pumpEvents(timeout: 1.0)
+    check(seen == [.readable], "a watched descriptor reports it is readable")
+    withExtendedLifetime(watch) {}
+    var posted = 0
+    try platform.post { posted += 1 }
+    platform.pumpEvents(timeout: 0.5)
+    check(posted == 1, "posted work runs in the loop")
+    check(platform.nextDeadline == nil, "no deadline with nothing scheduled")
+    close(fds[0]); close(fds[1])
+} catch {
+    check(false, "loop integration works: \(error)")
+}
+check(platform.nativeDisplay == nil, "a headless platform has no native display")
+
+// Windowing: state, parents, cursors, typed clipboard data and text input.
+do {
+    let windowing = try platform.windowing()
+    let parent = try platform.makeWindow(title: "parent", frame: CGRect(x: 0, y: 0, width: 200, height: 100))
+    let popup = try platform.makeWindow(title: "popup", frame: CGRect(x: 0, y: 0, width: 50, height: 50))
+    check(windowing.state(of: parent) == .normal, "a window starts normal")
+    try windowing.setState(.fullscreen(display: 0), of: parent)
+    check(windowing.state(of: parent) == .fullscreen(), "a window can be made fullscreen")
+    do { try windowing.setState(.fullscreen(display: 9), of: parent); check(false, "a missing display throws") } catch let error as PlatformError { check(error.status == .invalid, "a missing display is invalid") }
+    windowing.activate(parent)
+    check(windowing.isActive(parent) && !windowing.isActive(popup), "one window is active")
+    try windowing.setParent(parent, role: .popup, anchor: CGRect(x: 1, y: 1, width: 10, height: 10), of: popup)
+    do { try windowing.setParent(nil, role: .popup, of: popup); check(false, "a popup without a parent throws") } catch {}
+    windowing.setCursor(.pointingHand, of: parent)
+    try windowing.setCursorImage(bgra: [0, 0, 0, 255], width: 1, height: 1, hotSpot: .zero, of: parent)
+    try windowing.setPointerLocked(true, of: parent)
+    check(try! windowing.clipboardData(type: "image/png") == nil, "an absent clipboard type is nil")
+    try windowing.setClipboardData(Data([1, 2, 3]), type: "image/png")
+    check(try! windowing.clipboardData(type: "image/png") == Data([1, 2, 3]), "typed clipboard data round-trips")
+    check(try! windowing.clipboardTypes() == ["image/png"], "clipboard types are listed")
+    windowing.setDropTypes(["text/uri-list"], of: parent)
+    parent.beginTextInput(purpose: .email)
+    parent.setCaret(CGRect(x: 1, y: 2, width: 1, height: 10))
+    parent.setSurroundingText("hello", cursor: 5, anchor: 5)
+    parent.endTextInput()
+} catch {
+    check(false, "windowing works: \(error)")
+}
+check(!platform.supports(.desktop) && !platform.supports(.secrets) && !platform.supports(.audio), "services without a backend are absent")
+check(platform.supports(.windowing), "the windowing extension is there")
+
 // The overlay on the C types.
 let rect = CGRect(x: 1.5, y: 2.5, width: 30, height: 40)
 check(TKPRect(rect).cgRect == rect, "rectangles round-trip")
