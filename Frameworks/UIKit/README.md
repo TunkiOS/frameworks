@@ -29,6 +29,7 @@ What the library must keep to:
 
 ## Present
 
+- `UIEvent`: type, subtype and timestamp, with the event type and subtype constants.
 - `UIResponder`: the responder chain (`nextResponder`), first responder
   hand-over, action routing through `canPerformAction:withSender:` and
   `targetForAction:withSender:`, the undo manager of the chain, and the
@@ -36,7 +37,8 @@ What the library must keep to:
 
 ## Missing
 
-Everything else: touches and presses (`UITouch`, `UIPress`, `UIEvent`) with
+Everything else: touches and presses (`UITouch`, `UIPress`, `UIPressesEvent`) and the
+touch lists of `UIEvent`, with
 the touch and press methods of `UIResponder`, key commands and menu
 building, input views and text input, user activities, and every other class
 and function of UIKit.
