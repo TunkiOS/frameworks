@@ -1,0 +1,67 @@
+import Foundation
+
+@objc @implementation
+extension CAMediaTimingFunction {
+    @nonobjc private var curve = CurveBox()
+
+    /// Makes the linear curve.
+    @objc override init() { super.init() }
+
+    /// Makes a curve through the two control points.
+    @objc(initWithControlPoints::::)
+    init(controlPoints c1x: Float, _ c1y: Float, _ c2x: Float, _ c2y: Float) {
+        super.init()
+        curve.value = BezierCurve(x1: Double(c1x), y1: Double(c1y), x2: Double(c2x), y2: Double(c2y))
+    }
+
+    /// Makes the standard curve with a name. An unknown name raises an exception.
+    @objc(initWithName:)
+    convenience init(name: CAMediaTimingFunctionName) {
+        let known = CAMediaTimingFunction.function(withName: name)
+        var point: [Float] = [0, 0]
+        var coordinates: [Float] = []
+        for index in 1...2 {
+            known.getControlPoint(at: index, values: &point)
+            coordinates += point
+        }
+        self.init(controlPoints: coordinates[0], coordinates[1], coordinates[2], coordinates[3])
+    }
+
+    /// The standard curve with a name. An unknown name raises an exception.
+    @objc(functionWithName:)
+    class func function(withName name: CAMediaTimingFunctionName) -> CAMediaTimingFunction {
+        guard let known = BezierCurve.named(name.rawValue) else {
+            NSException(name: NSExceptionName("CAMediaTimingFunctionInvalid"), reason: "unknown timing function name: \(name.rawValue)").raise()
+            fatalError("unknown timing function name")
+        }
+        return CAMediaTimingFunction(controlPoints: Float(known.x1), Float(known.y1), Float(known.x2), Float(known.y2))
+    }
+
+    /// A curve through the two control points.
+    @objc(functionWithControlPoints::::)
+    class func function(controlPoints c1x: Float, _ c1y: Float, _ c2x: Float, _ c2y: Float) -> CAMediaTimingFunction {
+        CAMediaTimingFunction(controlPoints: c1x, c1y, c2x, c2y)
+    }
+
+    /// Writes the x and y of the curve's point at an index; indexes past 3 give the end point.
+    @objc(getControlPointAtIndex:values:)
+    func getControlPoint(at index: Int, values pointer: UnsafeMutablePointer<Float>) {
+        let c = curve.value
+        let point: (Double, Double)
+        switch index {
+        case 0: point = (0, 0)
+        case 1: point = (c.x1, c.y1)
+        case 2: point = (c.x2, c.y2)
+        default: point = (1, 1)
+        }
+        pointer[0] = Float(point.0)
+        pointer[1] = Float(point.1)
+    }
+
+    /// The curve's y where its x is `progress`.
+    @objc(_compatValueAtProgress:)
+    func _compatValue(atProgress progress: Double) -> Double { curve.value.value(at: progress) }
+}
+
+/// A curve in an object of its own.
+final class CurveBox { var value = BezierCurve(x1: 0, y1: 0, x2: 1, y2: 1) }
