@@ -75,6 +75,13 @@ for dir in "$sdk/System/Library/Frameworks" "$sdk/System/iOSSupport/System/Libra
     [ -d "$dir/$swift_module.framework" ] && framework=(-framework "$swift_module")
 done
 
+# A framework with no headers is written in Swift alone: there is no C
+# module of its own to import underneath it.
+underlying=(-import-underlying-module)
+for dir in "$sdk/System/Library/Frameworks" "$sdk/System/iOSSupport/System/Library/Frameworks"; do
+    [ -d "$dir/$swift_module.framework" ] && [ ! -d "$dir/$swift_module.framework/Headers" ] && [ ! -d "$module/include" ] && underlying=()
+done
+
 sources=()
 while IFS= read -r file; do sources+=("$file"); done < <(find "$module/Sources" -name '*.swift' | sort)
 
@@ -88,7 +95,7 @@ while IFS= read -r file; do
 done < <(find "$module/Sources" -name '*.c' | sort)
 
 darwin_swiftc "$platform" -target "$target" -sdk "$sdk" \
-    -module-name "$swift_module" -parse-as-library -import-underlying-module \
+    -module-name "$swift_module" -parse-as-library ${underlying[@]+"${underlying[@]}"} \
     -enable-library-evolution -swift-version 5 -O -wmo \
     -emit-library -emit-module -emit-module-path "$work/$swift_module.swiftmodule" \
     ${includes[@]+"${includes[@]}"} ${flags[@]+"${flags[@]}"} "${sources[@]}" ${objects[@]+"${objects[@]}"} ${framework[@]+"${framework[@]}"} \
