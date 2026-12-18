@@ -2,13 +2,39 @@ import Foundation
 
 @objc @implementation
 extension UIEvent {
+    @nonobjc private let touches = TouchList()
+    @nonobjc private let time = EventTime()
+
     /// Makes a touch event with no subtype.
     @objc override init() { super.init() }
+
+    /// Makes a touch event of a time that carries the touches.
+    @objc(_compatEventWithTouches:timestamp:)
+    class func _compatEvent(withTouches touches: Set<UITouch>, timestamp: TimeInterval) -> UIEvent {
+        let event = UIEvent()
+        event.touches.all = touches
+        event.time.value = timestamp
+        return event
+    }
 
     /// The kind of event.
     @objc var type: UIEvent.EventType { .touches }
     /// The event's subtype, `.none` for most kinds.
     @objc var subtype: UIEvent.EventSubtype { .none }
     /// When the event happened, in seconds since the system started.
-    @objc var timestamp: TimeInterval { 0 }
+    @objc var timestamp: TimeInterval { time.value }
+
+    /// The touches of a touch event; other kinds carry none.
+    @objc var allTouches: Set<UITouch>? { type == .touches ? touches.all : nil }
+
+    /// Only the touch itself: no finer samples are kept.
+    @objc(coalescedTouchesForTouch:) func coalescedTouches(for touch: UITouch) -> [UITouch]? { [touch] }
+
+    /// No prediction is made.
+    @objc(predictedTouchesForTouch:) func predictedTouches(for touch: UITouch) -> [UITouch]? { [] }
 }
+
+/// A touch event's touches, in an object of their own.
+final class TouchList { var all: Set<UITouch> = [] }
+/// An event's time, in an object of their own.
+final class EventTime { var value: TimeInterval = 0 }
