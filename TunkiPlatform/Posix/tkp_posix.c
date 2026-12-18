@@ -181,6 +181,7 @@ static TKPStatus posix_post_event(const TKPEvent *given) {
     const char **text = NULL;
     switch (given->type) {
     case kTKPEventText: text = &item->event.u.text.text; break;
+    case kTKPEventOpenURL: text = &item->event.u.openURL.url; break;
     case kTKPEventKey: text = &item->event.u.key.characters; break;
     case kTKPEventTextComposition: text = &item->event.u.composition.text; break;
     default: break;
