@@ -1,8 +1,17 @@
 /*
  * Audio output and input as streams of sample frames. An optional extension
- * named "audio". A stream asks for or delivers frames from a callback the
- * platform runs on its own audio thread, so the callback must not block and
- * must not touch the loop; hand data to the loop with `postCallback`.
+ * named "org.tunki.audio".
+ *
+ * A stream works one of two ways. In queue mode, the usual one, the platform
+ * keeps a queue between the application and the device: the application
+ * writes frames to an output queue (or reads them from an input queue) on the
+ * loop's thread, and the platform asks for more through `refill`, inside
+ * `pumpEvents`, whenever the queue holds fewer frames than its low-water
+ * mark. No application code ever runs on the audio thread, so a guest that
+ * must stay on one thread can use it; the queue's depth is the stream's
+ * latency. In callback mode the platform runs `render` on its own audio
+ * thread for the lowest latency; that function must not block and must not
+ * touch the loop, and hands data over with `postCallback`.
  */
 #ifndef TKP_AUDIO_H
 #define TKP_AUDIO_H
@@ -13,7 +22,7 @@
 extern "C" {
 #endif
 
-#define kTKPAudioExtension "audio"
+#define kTKPAudioExtension "org.tunki.audio"
 #define kTKPAudioVersion 1
 
 /** A stream the platform is running. */
@@ -38,11 +47,34 @@ typedef struct TKPAudioFormat {
     uint32_t channels;
 } TKPAudioFormat;
 
+typedef TKP_ENUM(int32_t, TKPAudioMode) {
+    /** The application and the platform exchange frames through a queue on the loop's thread. */
+    kTKPAudioModeQueue = 0,
+    /** The platform calls the application on its audio thread. */
+    kTKPAudioModeCallback = 1,
+};
+
 /**
- * Runs on the audio thread. An output stream fills `frames` frames into
- * `buffer`; an input stream finds `frames` frames in it.
+ * Runs on the audio thread, in callback mode. An output stream fills
+ * `frames` frames into `buffer`; an input stream finds `frames` frames in it.
  */
-typedef void (*TKPAudioCallback)(void *context, void *buffer, uint32_t frames);
+typedef void (*TKPAudioRender)(void *context, void *buffer, uint32_t frames);
+
+typedef struct TKPAudioStreamConfig {
+    uint32_t size;
+    TKPAudioDirection direction;
+    TKPAudioFormat format;
+    TKPAudioMode mode;
+    /** Queue mode: the queue's capacity in frames; zero for the platform's choice. */
+    uint32_t queueFrames;
+    /** Queue mode: `refill` runs when the queue holds fewer frames than this. */
+    uint32_t lowWater;
+    /** Queue mode, on the loop's thread: write more (output) or read some (input). Null to poll `queuedFrames` instead. */
+    void (*refill)(void *context, TKPAudioStreamRef stream);
+    /** Callback mode, on the audio thread. */
+    TKPAudioRender render;
+    void *context;
+} TKPAudioStreamConfig;
 
 typedef struct TKPAudioInterface {
     uint32_t size;
@@ -50,10 +82,18 @@ typedef struct TKPAudioInterface {
     /** The format the platform would choose for a direction, which a stream may ask for as it is. */
     TKPStatus (*preferredFormat)(TKPAudioDirection direction, TKPAudioFormat *format);
     /** Opens a stream, stopped. The platform may convert between the format asked for and the device's. */
-    TKPStatus (*streamCreate)(TKPAudioDirection direction, const TKPAudioFormat *format, TKPAudioCallback callback, void *context, TKPAudioStreamRef *stream);
+    TKPStatus (*streamCreate)(const TKPAudioStreamConfig *config, TKPAudioStreamRef *stream);
     TKPStatus (*streamStart)(TKPAudioStreamRef stream);
     void (*streamStop)(TKPAudioStreamRef stream);
     void (*streamDestroy)(TKPAudioStreamRef stream);
+    /**
+     * Queue mode. Appends up to `frames` frames to an output queue, and
+     * returns how many fit; or takes up to `frames` from an input queue.
+     */
+    size_t (*streamWrite)(TKPAudioStreamRef stream, const void *buffer, size_t frames);
+    size_t (*streamRead)(TKPAudioStreamRef stream, void *buffer, size_t frames);
+    /** Queue mode: frames waiting in the queue. */
+    size_t (*queuedFrames)(TKPAudioStreamRef stream);
     /** The delay between a frame being written and heard, or heard and read, in seconds. */
     double (*streamLatency)(TKPAudioStreamRef stream);
 } TKPAudioInterface;
