@@ -77,6 +77,26 @@ jobs:
             echo "::endgroup::"
           done
 
+      # CoreBluetooth is built over the platform layer's headers, which are
+      # fetched from its repository.
+      - name: Check out the platform layer
+        uses: actions/checkout@v4
+        with:
+          repository: TunkiOS/Platform
+          path: .build/platform
+
+      - name: Build CoreBluetooth
+        env:
+          OVERLAY_TARGET: ${{ matrix.target }}
+          TKP_INCLUDE: ${{ github.workspace }}/.build/platform/include
+        run: Scripts/build-framework.sh CoreBluetooth .build/swift-runtime/${{ matrix.artifact }}
+
+      - name: Test CoreBluetooth
+        if: matrix.artifact == 'macos-arm64'
+        env:
+          TKP_INCLUDE: ${{ github.workspace }}/.build/platform/include
+        run: Scripts/test-corebluetooth.sh
+
       - name: Build System
         env:
           OVERLAY_TARGET: ${{ matrix.target }}
