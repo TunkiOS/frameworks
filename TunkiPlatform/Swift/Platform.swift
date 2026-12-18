@@ -32,6 +32,16 @@ public enum PlatformEvent: Equatable {
     case composition(window: PlatformWindow.ID, text: String, selection: Range<Int>)
     /// A drag from another application is over the window.
     case drag(window: PlatformWindow.ID, phase: EventPhase, location: CGPoint, operations: DragOperations)
+    /// The application became active or inactive; an inactive one gets no input.
+    case applicationActive(Bool)
+    /// The application moved to the background (`true`) or came back.
+    case applicationBackground(Bool)
+    /// The system asks for memory back.
+    case memoryWarning
+    /// The system is about to end the application.
+    case applicationWillTerminate
+    /// A link or file was sent to the application.
+    case openURL(String)
     case wake
     /// An event kind the layer has no case for yet, with its raw type number.
     case other(type: Int)
@@ -208,6 +218,11 @@ extension PlatformEvent {
         case .drag:
             let d = event.u.drag
             self = .drag(window: window, phase: EventPhase(d.phase), location: d.location.cgPoint, operations: DragOperations(rawValue: d.operations.rawValue))
+        case .applicationActive: self = .applicationActive(event.u.active.active)
+        case .applicationBackground: self = .applicationBackground(event.u.background.background)
+        case .memoryWarning: self = .memoryWarning
+        case .applicationWillTerminate: self = .applicationWillTerminate
+        case .openURL: self = .openURL(event.u.openURL.url.map { String(cString: $0) } ?? "")
         case .wake: self = .wake
         default: self = .other(type: Int(event.type.rawValue))
         }
