@@ -87,7 +87,8 @@ func securityLevel(of level: TKPWiFiSecurity) -> CWSecurity {
 func legacySecurityMode(_ security: CWSecurity) -> Int {
     switch security {
     case .none: return Int(kCWSecurityModeOpen)
-    case .WEP, .dynamicWEP: return Int(kCWSecurityModeWEP)
+    case .WEP: return Int(kCWSecurityModeWEP)
+    case .dynamicWEP: return Int(kCWSecurityModeDynamicWEP)
     case .wpaPersonal, .wpaPersonalMixed: return Int(kCWSecurityModeWPA_PSK)
     case .wpaEnterprise, .wpaEnterpriseMixed: return Int(kCWSecurityModeWPA_Enterprise)
     case .wpa2Enterprise, .enterprise, .wpa3Enterprise: return Int(kCWSecurityModeWPA2_Enterprise)
