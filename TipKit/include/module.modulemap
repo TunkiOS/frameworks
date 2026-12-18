@@ -1,0 +1,4 @@
+module TipKit {
+    header "TipKit.h"
+    export *
+}

@@ -1,0 +1,4 @@
+module _AVKit_SwiftUI {
+    header "_AVKit_SwiftUI.h"
+    export *
+}

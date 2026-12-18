@@ -1,0 +1,4 @@
+module _SpriteKit_SwiftUI {
+    header "_SpriteKit_SwiftUI.h"
+    export *
+}

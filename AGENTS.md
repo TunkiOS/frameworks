@@ -72,6 +72,18 @@ behavior behind it.
   permissive, and compatible with MIT. Other compatibility projects may tell
   you *what* a behavior is, never *how* to write it.
 
+### Open-source packages we patch
+
+A package published under a permissive license (Apache-2.0, MIT, BSD) that
+Apple ships, or builds from, may be fetched at a pinned release or commit
+and built with our patches, instead of being reimplemented: swift.org's
+runtime and standard library, swift-foundation, swift-system. The fetched
+source is never stored here; only our patches are, and each one is
+written against that package's published sources, for a reason the patch
+states. Every such package is listed, with its license, in the
+module's README. This does not extend to Apple's own overlay sources for
+the same modules (above), which stay off limits.
+
 If you are not sure which side a source falls on, treat it as never allowed
 and ask.
 
@@ -95,6 +107,11 @@ saying what it is or does, written in our own words. Do not paste or
 lightly reword Apple's documentation; describe the behavior and, where it
 helps, link to Apple's page. Quoting Apple's text is allowed only where its
 license permits it.
+
+A declaration that is only a stub, one whose body stops the program because
+the behavior is not written yet (for example, the output of
+`Scripts/stub-interface.py`), needs no comment. The comment is written with
+the body, when the declaration gets real behavior.
 
 ## 5. Undocumented behavior
 
