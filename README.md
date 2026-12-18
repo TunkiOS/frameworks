@@ -1,2 +1,22 @@
 # frameworks
 Tunki OS Darwin Frameworks
+
+Swift overlays for Apple's frameworks, built for the Darwin ABI: each
+directory is one module, compiled over the SDK's headers into a
+`libswift<Module>.dylib` that programs built against Apple's SDKs bind to.
+
+## Building
+
+On a Mac with Xcode 27:
+
+```bash
+Scripts/build-overlay.sh os .build/swift-runtime
+```
+
+`OVERLAY_TARGET` chooses the target, and with it the SDK. CI builds
+`x86_64-apple-macos15.0`, `arm64-apple-macos15.0`, `arm64-apple-ios18.0`
+(the default) and `x86_64-apple-ios18.0-simulator`. armv7 iOS needs a Swift
+standard library and link stubs Xcode 27 no longer has.
+
+`Scripts/check-overlay.sh` lists the symbols a reference overlay or SDK
+stub exports that a built one lacks.
