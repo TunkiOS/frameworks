@@ -108,6 +108,7 @@ jobs:
         env:
           TKP_INCLUDE: ${{ github.workspace }}/.build/platform/include
         run: Scripts/test-corewlan.sh
+
       - name: Build MobileWiFi
         env:
           OVERLAY_TARGET: ${{ matrix.target }}
