@@ -33,12 +33,26 @@ What the library must keep to:
 - `UIResponder`: the responder chain (`nextResponder`), first responder
   hand-over, action routing through `canPerformAction:withSender:` and
   `targetForAction:withSender:`, the undo manager of the chain, and the
-  editing actions.
+  editing actions, and the touch and motion messages, which go up the chain
+  unless an override handles them.
+- `UITouch`: phase, tap count, timestamp, type, force and angle values (those
+  of a finger), and the location in window coordinates, with the phase,
+  touch type and property constants.
+- `UIEvent` also carries the touches of a touch event (`allTouches`,
+  `coalescedTouchesForTouch:`, `predictedTouchesForTouch:`).
+- `UIColor`: RGB, gray and HSB colors and their component getters,
+  `colorWithAlphaComponent:`, the `CGColor`, equality, hashing and
+  description, the basic colors and the light-appearance system colors.
+- Private `_compat` selectors on `UITouch` and `UIEvent` let the code that
+  delivers touches (and the tests) make and update them.
 
 ## Missing
 
-Everything else: touches and presses (`UITouch`, `UIPress`, `UIPressesEvent`) and the
-touch lists of `UIEvent`, with
-the touch and press methods of `UIResponder`, key commands and menu
-building, input views and text input, user activities, and every other class
-and function of UIKit.
+Everything else: `UIView` and `UIWindow`, so the view- and window-based
+parts of touches (`locationInView:`, `view`, `window`, `touchesForView:`) and
+`UIGestureRecognizer` are not there yet; presses (`UIPress`, `UIPressesEvent`)
+and the press methods of `UIResponder`; `UIColor`'s dynamic and
+trait-dependent colors, pattern and named colors, `setFill` and `setStroke`,
+`resolvedColorWithTraitCollection:`, and the label, background, fill and
+separator colors; `UIFont`; key commands and menu building, input views and
+text input, user activities, and every other class and function of UIKit.

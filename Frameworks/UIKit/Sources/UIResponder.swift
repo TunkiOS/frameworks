@@ -67,4 +67,32 @@ extension UIResponder {
     @objc(delete:) func delete(_ sender: Any?) {}
     @objc(select:) func select(_ sender: Any?) {}
     @objc(selectAll:) func selectAll(_ sender: Any?) {}
+
+    /// Touch messages go on to the next responder; an override that handles a touch does not call up.
+    @objc(touchesBegan:withEvent:) func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        next?.touchesBegan(touches, with: event)
+    }
+    @objc(touchesMoved:withEvent:) func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
+        next?.touchesMoved(touches, with: event)
+    }
+    @objc(touchesEnded:withEvent:) func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+        next?.touchesEnded(touches, with: event)
+    }
+    @objc(touchesCancelled:withEvent:) func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
+        next?.touchesCancelled(touches, with: event)
+    }
+    @objc(touchesEstimatedPropertiesUpdated:) func touchesEstimatedPropertiesUpdated(_ touches: Set<UITouch>) {
+        next?.touchesEstimatedPropertiesUpdated(touches)
+    }
+
+    /// Motion messages go on to the next responder in the same way.
+    @objc(motionBegan:withEvent:) func motionBegan(_ motion: UIEvent.EventSubtype, with event: UIEvent?) {
+        next?.motionBegan(motion, with: event)
+    }
+    @objc(motionEnded:withEvent:) func motionEnded(_ motion: UIEvent.EventSubtype, with event: UIEvent?) {
+        next?.motionEnded(motion, with: event)
+    }
+    @objc(motionCancelled:withEvent:) func motionCancelled(_ motion: UIEvent.EventSubtype, with event: UIEvent?) {
+        next?.motionCancelled(motion, with: event)
+    }
 }
