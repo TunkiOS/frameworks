@@ -7,8 +7,8 @@ classes behind them are Swift with `@objc @implementation`. (The Swift
 overlay that bridges `CATransform3D` and `CAFrameRateRange` is a separate
 directory, `QuartzCore/`.)
 
-    Scripts/build-framework.sh QuartzCore <output directory>
-    Scripts/test-framework.sh QuartzCore
+    Scripts/build-implemented-framework.sh QuartzCore <output directory>
+    Scripts/test-implemented-framework.sh QuartzCore
 
 ## Present
 
