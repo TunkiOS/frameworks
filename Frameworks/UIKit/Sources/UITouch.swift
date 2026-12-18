@@ -53,6 +53,24 @@ extension UITouch {
     @objc var estimatedProperties: UITouch.Properties { [] }
     /// Nothing is awaiting an update.
     @objc var estimatedPropertiesExpectingUpdates: UITouch.Properties { [] }
+    /// The window the touch began in.
+    @objc var window: UIWindow? { state.window }
+    /// The view the touch began in.
+    @objc var view: UIView? { state.view }
+
+    /// Ties the touch to a window and the view it hit.
+    @objc(_compatAttachToWindow:view:)
+    func _compatAttach(to window: UIWindow?, view: UIView?) {
+        state.window = window
+        state.view = view
+    }
+
+    /// The location in a view's coordinates; the window's if there is no view, and the window's coordinates
+    /// themselves if the touch has no window.
+    @objc(locationInView:) func location(in view: UIView?) -> CGPoint { place(state.location, in: view) }
+    /// The previous location in a view's coordinates.
+    @objc(previousLocationInView:) func previousLocation(in view: UIView?) -> CGPoint { place(state.previous, in: view) }
+
     /// The location in window coordinates.
     @objc var windowLocation: CGPoint { state.location }
     /// The location before the latest move.
@@ -66,4 +84,13 @@ final class TouchRecord {
     var previous = CGPoint.zero
     var timestamp: TimeInterval = 0
     var tapCount = 1
+    var window: UIWindow?
+    var view: UIView?
+}
+
+extension UITouch {
+    @nonobjc func place(_ point: CGPoint, in view: UIView?) -> CGPoint {
+        guard let window = state.window, let view else { return point }
+        return window.convert(point, to: view)
+    }
 }

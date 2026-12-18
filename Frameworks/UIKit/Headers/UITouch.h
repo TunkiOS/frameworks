@@ -1,6 +1,8 @@
 #import <Foundation/Foundation.h>
 #import <CoreGraphics/CoreGraphics.h>
 
+@class UIView, UIWindow;
+
 NS_ASSUME_NONNULL_BEGIN
 
 typedef NS_ENUM(NSInteger, UITouchPhase) {
@@ -61,6 +63,15 @@ NS_SWIFT_UI_ACTOR
 /// The values for which an update is still on its way.
 @property (nonatomic, readonly) UITouchProperties estimatedPropertiesExpectingUpdates;
 
+/// The window the touch began in.
+@property (nonatomic, readonly, nullable, strong) UIWindow *window;
+/// The view the touch began in, found by hit testing; nil if it hit none.
+@property (nonatomic, readonly, nullable, strong) UIView *view;
+/// The touch's position in a view's coordinates, or the window's if nil.
+- (CGPoint)locationInView:(nullable UIView *)view;
+/// Where the touch was before its latest move, in a view's coordinates.
+- (CGPoint)previousLocationInView:(nullable UIView *)view;
+
 /// The touch's position in its window's coordinates.
 @property (nonatomic, readonly) CGPoint windowLocation;
 /// Where the touch was before its latest move, in window coordinates.
@@ -72,6 +83,8 @@ NS_SWIFT_UI_ACTOR
                         windowLocation:(CGPoint)location
                              timestamp:(NSTimeInterval)timestamp
                               tapCount:(NSUInteger)tapCount;
+/// Ties the touch to the window and view it began in.
+- (void)_compatAttachToWindow:(nullable UIWindow *)window view:(nullable UIView *)view;
 /// Moves the touch to a new phase and location, remembering where it was.
 - (void)_compatUpdateWithPhase:(UITouchPhase)phase
                 windowLocation:(CGPoint)location
