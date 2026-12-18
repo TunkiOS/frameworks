@@ -42,6 +42,11 @@ sdk=$(darwin_sdk "$platform")
 target=arm64-apple-ios18.0
 [ "$platform" = macosx ] && target=arm64-apple-macos15.0
 target=${OVERLAY_TARGET:-$target}
+# A module whose declarations need newer releases than the target's names
+# them in <Module>/deployment (26.0, say), for macOS and iOS alike.
+if [ -f "$module/deployment" ]; then
+    target=$(printf '%s' "$target" | sed -E "s/(macos|ios)[0-9.]+/\1$(tr -d '[:space:]' < "$module/deployment")/")
+fi
 mkdir -p "$work" "$out"
 
 # Declarations the SDK's public headers lack, in <Module>/include.
