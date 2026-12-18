@@ -50,7 +50,7 @@ int main(void) {
     CHECK(TKPGetInterface(kTKPVersion + 5) == platform);
 
     TKPHost host = { sizeof host, NULL, deliver };
-    CHECK(platform->initialize(&host) == kTKPStatusOK);
+    CHECK(platform->initialize(&host) == kTKPStatusSuccess);
 
     double t0 = platform->monotonicTime();
     CHECK(platform->monotonicTime() >= t0);
@@ -62,7 +62,7 @@ int main(void) {
     /* Windows: frame changes become events. */
     TKPWindowRef window = NULL;
     TKPWindowConfig config = { sizeof config, "title", { { 10, 20 }, { 300, 200 } }, true, false };
-    CHECK(platform->windowCreate(&config, &window) == kTKPStatusOK && window);
+    CHECK(platform->windowCreate(&config, &window) == kTKPStatusSuccess && window);
     TKPRect frame = platform->windowGetFrame(window);
     CHECK(frame.origin.x == 10 && frame.size.height == 200);
     platform->windowSetFrame(window, (TKPRect){ { 10, 20 }, { 400, 250 } });
@@ -75,10 +75,10 @@ int main(void) {
 
     /* Timers fire once, or repeat until cancelled. */
     TKPTimerRef once = NULL, again = NULL;
-    CHECK(platform->timerCreate(0.01, false, tick, NULL, &once) == kTKPStatusOK);
+    CHECK(platform->timerCreate(0.01, false, tick, NULL, &once) == kTKPStatusSuccess);
     CHECK(platform->pumpEvents(0.2) >= 1 && fired == 1);
     CHECK(platform->pumpEvents(0.03) == 0 && fired == 1);
-    CHECK(platform->timerCreate(0.01, true, tick, NULL, &again) == kTKPStatusOK);
+    CHECK(platform->timerCreate(0.01, true, tick, NULL, &again) == kTKPStatusSuccess);
     platform->pumpEvents(0.05);
     platform->pumpEvents(0.05);
     CHECK(fired >= 3);
@@ -93,28 +93,28 @@ int main(void) {
 
     /* The clipboard holds text. */
     CHECK(platform->clipboardCopyText() == NULL);
-    CHECK(platform->clipboardSetText("héllo") == kTKPStatusOK);
+    CHECK(platform->clipboardSetText("héllo") == kTKPStatusSuccess);
     char *text = platform->clipboardCopyText();
     CHECK(text && strcmp(text, "héllo") == 0);
     platform->free(text);
     CHECK(platform->clipboardSetText(NULL) == kTKPStatusInvalid);
 
     TKPDisplayInfo info;
-    CHECK(platform->displayCount() >= 1 && platform->displayInfo(0, &info) == kTKPStatusOK && info.scale > 0);
+    CHECK(platform->displayCount() >= 1 && platform->displayInfo(0, &info) == kTKPStatusSuccess && info.scale > 0);
     CHECK(platform->displayInfo(99, &info) == kTKPStatusInvalid);
 
     /* Entropy and logging. */
     unsigned char random_a[16] = { 0 }, random_b[16] = { 0 };
-    CHECK(platform->randomBytes(random_a, 16) == kTKPStatusOK && platform->randomBytes(random_b, 16) == kTKPStatusOK);
+    CHECK(platform->randomBytes(random_a, 16) == kTKPStatusSuccess && platform->randomBytes(random_b, 16) == kTKPStatusSuccess);
     CHECK(memcmp(random_a, random_b, 16) != 0);
-    CHECK(platform->randomBytes(NULL, 4) == kTKPStatusInvalid && platform->randomBytes(NULL, 0) == kTKPStatusOK);
+    CHECK(platform->randomBytes(NULL, 4) == kTKPStatusInvalid && platform->randomBytes(NULL, 0) == kTKPStatusSuccess);
     platform->log(kTKPLogDebug, "tests", "log works");
     CHECK(platform->implementationVersion && platform->implementationVersion[0]);
 
     /* Work posted from another thread runs on the loop's thread, and stop ends run. */
     loop_platform = platform;
     int local = 5;
-    CHECK(platform->postCallback(on_post, &local) == kTKPStatusOK && platform->postCallback(NULL, NULL) == kTKPStatusInvalid);
+    CHECK(platform->postCallback(on_post, &local) == kTKPStatusSuccess && platform->postCallback(NULL, NULL) == kTKPStatusInvalid);
     CHECK(platform->pumpEvents(0) == 1 && posted == 5);
     pthread_t thread;
     pthread_create(&thread, NULL, other_thread, NULL);
@@ -134,7 +134,7 @@ int main(void) {
     CHECK(!wifi || wifi->version == kTKPWiFiVersion);
     if (display) {
         TKPDisplayLinkRef link = NULL;
-        CHECK(display->linkCreate(0, on_frame, NULL, &link) == kTKPStatusOK && link);
+        CHECK(display->linkCreate(0, on_frame, NULL, &link) == kTKPStatusSuccess && link);
         CHECK(display->linkFrameDuration(link) > 0.004 && display->linkFrameDuration(link) < 0.05);
         display->linkStart(link);
         display->linkStart(link);
@@ -150,13 +150,13 @@ int main(void) {
 
         TKPWindowRef shown = NULL;
         TKPWindowConfig shown_config = { sizeof shown_config, "frame", { { 0, 0 }, { 4, 4 } }, false, false };
-        CHECK(platform->windowCreate(&shown_config, &shown) == kTKPStatusOK);
+        CHECK(platform->windowCreate(&shown_config, &shown) == kTKPStatusSuccess);
         uint32_t pixels[16] = { 0 };
         TKPPixelBuffer buffer = { sizeof buffer, pixels, 4, 4, 16, kTKPPixelBgra8 };
-        CHECK(display->present(shown, &buffer) == kTKPStatusOK);
+        CHECK(display->present(shown, &buffer) == kTKPStatusSuccess);
         buffer.stride = 8;
         CHECK(display->present(shown, &buffer) == kTKPStatusInvalid);
-        CHECK(display->presentSurface(shown) == kTKPStatusOK);
+        CHECK(display->presentSurface(shown) == kTKPStatusSuccess);
         platform->windowDestroy(shown);
     }
 
@@ -169,24 +169,24 @@ int main(void) {
         setenv("TKP_STORAGE_DIRECTORY", directory, 1);
         bool found = true;
         size_t length = 99;
-        CHECK(storage->get("keys", "missing", NULL, 0, &length, &found) == kTKPStatusOK && !found && length == 0);
+        CHECK(storage->get("keys", "missing", NULL, 0, &length, &found) == kTKPStatusSuccess && !found && length == 0);
         const unsigned char value[] = { 1, 2, 3, 4, 5 };
-        CHECK(storage->set("keys", "a", value, sizeof value) == kTKPStatusOK);
-        CHECK(storage->set("keys", "b", value, 2) == kTKPStatusOK);
+        CHECK(storage->set("keys", "a", value, sizeof value) == kTKPStatusSuccess);
+        CHECK(storage->set("keys", "b", value, 2) == kTKPStatusSuccess);
         unsigned char back[8] = { 0 };
-        CHECK(storage->get("keys", "a", back, sizeof back, &length, &found) == kTKPStatusOK && found && length == 5 && memcmp(back, value, 5) == 0);
-        CHECK(storage->get("keys", "a", NULL, 0, &length, &found) == kTKPStatusOK && found && length == 5);
-        CHECK(storage->get("keys", "a", back, 2, &length, &found) == kTKPStatusOK && length == 5);
-        CHECK(storage->set("keys", "a", value, 3) == kTKPStatusOK);
-        CHECK(storage->get("keys", "a", NULL, 0, &length, &found) == kTKPStatusOK && length == 3);
+        CHECK(storage->get("keys", "a", back, sizeof back, &length, &found) == kTKPStatusSuccess && found && length == 5 && memcmp(back, value, 5) == 0);
+        CHECK(storage->get("keys", "a", NULL, 0, &length, &found) == kTKPStatusSuccess && found && length == 5);
+        CHECK(storage->get("keys", "a", back, 2, &length, &found) == kTKPStatusSuccess && length == 5);
+        CHECK(storage->set("keys", "a", value, 3) == kTKPStatusSuccess);
+        CHECK(storage->get("keys", "a", NULL, 0, &length, &found) == kTKPStatusSuccess && length == 3);
         keys_seen = 0;
-        CHECK(storage->enumerate("keys", count_key, NULL) == kTKPStatusOK && keys_seen == 2);
-        CHECK(storage->remove("keys", "a") == kTKPStatusOK && storage->remove("keys", "a") == kTKPStatusOK);
-        CHECK(storage->get("keys", "a", NULL, 0, &length, &found) == kTKPStatusOK && !found);
+        CHECK(storage->enumerate("keys", count_key, NULL) == kTKPStatusSuccess && keys_seen == 2);
+        CHECK(storage->remove("keys", "a") == kTKPStatusSuccess && storage->remove("keys", "a") == kTKPStatusSuccess);
+        CHECK(storage->get("keys", "a", NULL, 0, &length, &found) == kTKPStatusSuccess && !found);
         CHECK(storage->set("../escape", "a", value, 1) == kTKPStatusInvalid && storage->set("keys", "a/b", value, 1) == kTKPStatusInvalid);
-        CHECK(storage->purgeDomain("keys") == kTKPStatusOK);
+        CHECK(storage->purgeDomain("keys") == kTKPStatusSuccess);
         keys_seen = 0;
-        CHECK(storage->enumerate("keys", count_key, NULL) == kTKPStatusOK && keys_seen == 0);
+        CHECK(storage->enumerate("keys", count_key, NULL) == kTKPStatusSuccess && keys_seen == 0);
         rmdir(directory);
     }
     CHECK(platform->extension(kTKPNetworkExtension, kTKPNetworkVersion) == NULL);
