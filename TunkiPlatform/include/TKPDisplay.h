@@ -23,12 +23,12 @@ extern "C" {
 /** A display link a platform is running. */
 typedef struct __TKPDisplayLink *TKPDisplayLinkRef;
 
-typedef enum TKPPixelFormat {
+typedef TKP_ENUM(int32_t, TKPPixelFormat) {
     /** 8 bits a channel, blue first in memory, alpha premultiplied. */
     kTKPPixelBgra8 = 0,
     /** 8 bits a channel, red first in memory, alpha premultiplied. */
     kTKPPixelRgba8 = 1,
-} TKPPixelFormat;
+};
 
 typedef struct TKPPixelBuffer {
     uint32_t size;
