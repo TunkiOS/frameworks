@@ -6,6 +6,7 @@
 #include "TKPNetwork.h"
 #include "TKPStorage.h"
 #include "TKPWiFi.h"
+#include "TKPWindowing.h"
 
 #include <pthread.h>
 #include <stdio.h>
@@ -197,6 +198,52 @@ int main(void) {
         rmdir(directory);
     }
     CHECK(platform->extension(kTKPNetworkExtension, kTKPNetworkVersion) == NULL);
+
+    /* Windowing: state, limits, parents, cursors and typed clipboard data. */
+    {
+        const TKPWindowingInterface *windowing = platform->extension(kTKPWindowingExtension, kTKPWindowingVersion);
+        CHECK(windowing != NULL);
+        if (windowing) {
+            TKPWindowConfig config = { .size = sizeof config, .title = "a", .frame = { { 0, 0 }, { 100, 100 } }, .resizable = true };
+            TKPWindowConfig child_config = config;
+            TKPWindowRef parent = NULL, child = NULL;
+            CHECK(platform->windowCreate(&config, &parent) == kTKPStatusSuccess);
+            CHECK(platform->windowCreate(&child_config, &child) == kTKPStatusSuccess);
+            CHECK(windowing->getState(parent) == kTKPWindowStateNormal);
+            CHECK(windowing->setState(parent, kTKPWindowStateFullscreen, 0) == kTKPStatusSuccess && windowing->getState(parent) == kTKPWindowStateFullscreen);
+            CHECK(windowing->setState(parent, kTKPWindowStateNormal, 99) == kTKPStatusInvalid && windowing->getState(parent) == kTKPWindowStateFullscreen);
+            CHECK(!windowing->isActive(parent));
+            windowing->activate(parent);
+            CHECK(windowing->isActive(parent) && !windowing->isActive(child));
+            CHECK(windowing->setParent(child, parent, kTKPWindowRolePopup, (TKPRect){ { 1, 1 }, { 10, 10 } }) == kTKPStatusSuccess);
+            CHECK(windowing->setParent(child, NULL, kTKPWindowRolePopup, (TKPRect){ { 0, 0 }, { 0, 0 } }) == kTKPStatusInvalid);
+            CHECK(windowing->setParent(parent, parent, kTKPWindowRoleDialog, (TKPRect){ { 0, 0 }, { 0, 0 } }) == kTKPStatusInvalid);
+            windowing->setCursor(parent, kTKPCursorHidden);
+            unsigned char pixel[4] = { 0, 0, 0, 255 };
+            CHECK(windowing->setCursorImage(parent, pixel, 1, 1, (TKPPoint){ 0, 0 }) == kTKPStatusSuccess);
+            CHECK(windowing->setCursorImage(parent, pixel, 1, 1, (TKPPoint){ 5, 0 }) == kTKPStatusInvalid);
+            CHECK(windowing->setPointerLocked(parent, true) == kTKPStatusSuccess);
+            CHECK(windowing->scale(parent) >= 1.0);
+
+            void *data = NULL;
+            size_t length = 0;
+            CHECK(windowing->clipboardCopyData(kTKPClipboardGeneral, "image/png", &data, &length) == kTKPStatusUnavailable);
+            CHECK(windowing->clipboardSetData(kTKPClipboardGeneral, "image/png", "abc", 3) == kTKPStatusSuccess);
+            CHECK(windowing->clipboardSetData(kTKPClipboardSelection, "text/plain", "sel", 3) == kTKPStatusSuccess);
+            CHECK(windowing->clipboardCopyData(kTKPClipboardGeneral, "image/png", &data, &length) == kTKPStatusSuccess && length == 3 && memcmp(data, "abc", 3) == 0);
+            platform->free(data);
+            CHECK(windowing->clipboardCopyData(kTKPClipboardGeneral, "text/plain", &data, &length) == kTKPStatusUnavailable);
+            CHECK(windowing->clipboardSetData(kTKPClipboardGeneral, "image/png", "z", 1) == kTKPStatusSuccess);
+            CHECK(windowing->clipboardCopyData(kTKPClipboardGeneral, "image/png", &data, &length) == kTKPStatusSuccess && length == 1);
+            platform->free(data);
+            keys_seen = 0;
+            CHECK(windowing->clipboardEnumerateTypes(kTKPClipboardGeneral, count_key, NULL) == kTKPStatusSuccess && keys_seen == 1);
+            const char *const drops[] = { "text/uri-list", "text/plain" };
+            windowing->setDropTypes(parent, drops, 2);
+            platform->windowDestroy(child);
+            platform->windowDestroy(parent);
+        }
+    }
 
     /* A loop of the host's own can poll the platform's descriptor, and a watched descriptor runs in the turn. */
     {
