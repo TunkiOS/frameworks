@@ -69,9 +69,11 @@ public protocol Platform: AnyObject {
     /// Ends a wait in `pumpEvents`; callable from any thread.
     func wake()
     /// Runs `body` after `interval` seconds, and every `interval` after that if `repeats`; the timer stops when the returned object is released.
-    func schedule(after interval: Double, repeats: Bool, _ body: @escaping () -> Void) -> AnyObject?
-    /// The clipboard's text.
-    var clipboardText: String? { get set }
+    func schedule(after interval: Double, repeats: Bool, _ body: @escaping () -> Void) throws -> AnyObject
+    /// The clipboard's text, or nil when it holds none.
+    func clipboardText() throws -> String?
+    /// Puts text on the clipboard.
+    func setClipboardText(_ text: String) throws
 }
 
 /// A platform behind a `TKPInterface` table.
@@ -81,7 +83,7 @@ public final class CPlatform: Platform {
     private var library: UnsafeMutableRawPointer?
 
     /// Wraps the table a platform library returned, and starts it. `handler` receives every event, inside `pumpEvents`.
-    public init?(table: UnsafePointer<TKPInterface>, handler: @escaping (PlatformEvent) -> Void) {
+    public init(table: UnsafePointer<TKPInterface>, handler: @escaping (PlatformEvent) -> Void) throws {
         self.table = table
         self.handler = handler
         var host = TKPHost(size: UInt32(MemoryLayout<TKPHost>.size), context: nil, deliverEvent: nil)
@@ -90,16 +92,16 @@ public final class CPlatform: Platform {
             let platform = Unmanaged<CPlatform>.fromOpaque(context!).takeUnretainedValue()
             platform.handler(PlatformEvent(event!.pointee))
         }
-        guard table.pointee.initialize(&host) == .success else { return nil }
+        try table.pointee.initialize(&host).check()
     }
 
-    /// Loads a platform library by path and wraps the table it exports; nil if it has none for this version.
-    public convenience init?(libraryPath: String, handler: @escaping (PlatformEvent) -> Void) {
+    /// Loads a platform library by path and wraps the table it exports. Throws `.unavailable` if the library can't be loaded or exports no table, and `.unsupported` if it has none for this version.
+    public convenience init(libraryPath: String, handler: @escaping (PlatformEvent) -> Void) throws {
         guard let library = dlopen(libraryPath, RTLD_NOW | RTLD_LOCAL),
-              let symbol = dlsym(library, "TKPGetInterface") else { return nil }
+              let symbol = dlsym(library, "TKPGetInterface") else { throw PlatformError(.unavailable) }
         let get = unsafeBitCast(symbol, to: TKPGetInterfaceFunction.self)
-        guard let table = get(UInt32(kTKPVersion)) else { dlclose(library); return nil }
-        self.init(table: table, handler: handler)
+        guard let table = get(UInt32(kTKPVersion)) else { dlclose(library); throw PlatformError(.unsupported) }
+        try self.init(table: table, handler: handler)
         self.library = library
     }
 
@@ -133,27 +135,26 @@ public final class CPlatform: Platform {
         deinit { if let handle { platform.table.pointee.timerCancel(handle) } }
     }
 
-    public func schedule(after interval: Double, repeats: Bool, _ body: @escaping () -> Void) -> AnyObject? {
+    public func schedule(after interval: Double, repeats: Bool, _ body: @escaping () -> Void) throws -> AnyObject {
         let timer = Timer(platform: self, body: body)
         let context = Unmanaged.passUnretained(timer).toOpaque()
         var handle: OpaquePointer?
         let status = table.pointee.timerCreate(interval, repeats, { context in
             Unmanaged<Timer>.fromOpaque(context!).takeUnretainedValue().body()
         }, context, &handle)
-        guard status == .success else { return nil }
+        try status.check()
         timer.handle = handle
         return timer
     }
 
-    public var clipboardText: String? {
-        get {
-            guard let text = table.pointee.clipboardCopyText() else { return nil }
-            defer { table.pointee.free(text) }
-            return String(cString: text)
-        }
-        set {
-            if let newValue { _ = table.pointee.clipboardSetText(newValue) }
-        }
+    public func clipboardText() throws -> String? {
+        guard let text = table.pointee.clipboardCopyText() else { return nil }
+        defer { table.pointee.free(text) }
+        return String(cString: text)
+    }
+
+    public func setClipboardText(_ text: String) throws {
+        try table.pointee.clipboardSetText(text).check()
     }
 }
 
