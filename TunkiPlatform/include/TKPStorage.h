@@ -1,7 +1,7 @@
 /*
  * Persistent key-value storage for a platform: small values that must
  * survive a restart, such as pairing keys and settings. An optional
- * extension of the platform layer, named "storage". Values are grouped in
+ * extension of the platform layer, named "org.tunki.storage". Values are grouped in
  * domains; a domain and a key are short UTF-8 names with no slash or NUL.
  */
 #ifndef TKP_STORAGE_H
@@ -13,7 +13,7 @@
 extern "C" {
 #endif
 
-#define kTKPStorageExtension "storage"
+#define kTKPStorageExtension "org.tunki.storage"
 #define kTKPStorageVersion 1
 
 typedef struct TKPStorageInterface {
