@@ -14,9 +14,22 @@ public enum PlatformEvent: Equatable {
     /// A mouse button or finger; `identifier` is the button number or the finger.
     case pointer(window: PlatformWindow.ID, phase: PointerPhase, location: CGPoint, identifier: Int, isTouch: Bool, pressure: Double, modifiers: KeyModifiers)
     case scroll(window: PlatformWindow.ID, location: CGPoint, delta: CGVector, precise: Bool, modifiers: KeyModifiers)
-    case key(window: PlatformWindow.ID, code: Int, isDown: Bool, isRepeat: Bool, modifiers: KeyModifiers)
+    /// A key; `characters` is the text it produces under the current layout, when it produces any.
+    case key(window: PlatformWindow.ID, code: Int, isDown: Bool, isRepeat: Bool, characters: String?, modifiers: KeyModifiers)
     /// Text a person typed or composed.
     case text(window: PlatformWindow.ID, String)
+    /// The window moved to a display with another scale, in pixels per point.
+    case scaleChanged(window: PlatformWindow.ID, scale: Double)
+    /// The window was hidden behind others, or shown again.
+    case visibility(window: PlatformWindow.ID, visible: Bool)
+    /// A display was added, removed or changed.
+    case displaysChanged
+    /// A pinch, rotation or swipe on a touch pad or screen.
+    case gesture(window: PlatformWindow.ID, GestureEvent)
+    /// Text an input method is composing, with the selected range inside it, not yet final.
+    case composition(window: PlatformWindow.ID, text: String, selection: Range<Int>)
+    /// A drag from another application is over the window.
+    case drag(window: PlatformWindow.ID, phase: EventPhase, location: CGPoint, operations: DragOperations)
     case wake
     /// An event kind the layer has no case for yet, with its raw type number.
     case other(type: Int)
@@ -177,8 +190,21 @@ extension PlatformEvent {
             self = .scroll(window: window, location: s.location.cgPoint, delta: CGVector(dx: s.dx, dy: s.dy), precise: s.precise, modifiers: modifiers)
         case .key:
             let k = event.u.key
-            self = .key(window: window, code: Int(k.keyCode), isDown: k.down, isRepeat: k.repeat, modifiers: modifiers)
+            self = .key(window: window, code: Int(k.keyCode), isDown: k.down, isRepeat: k.repeat, characters: k.characters.map { String(cString: $0) }, modifiers: modifiers)
         case .text: self = .text(window: window, event.u.text.text.map { String(cString: $0) } ?? "")
+        case .windowScaleChanged: self = .scaleChanged(window: window, scale: event.u.scale.scale)
+        case .windowVisibility: self = .visibility(window: window, visible: event.u.visibility.visible)
+        case .displaysChanged: self = .displaysChanged
+        case .gesture:
+            let g = event.u.gesture
+            self = .gesture(window: window, GestureEvent(g))
+        case .textComposition:
+            let c = event.u.composition
+            let start = Int(c.selectionStart), length = Int(c.selectionLength)
+            self = .composition(window: window, text: c.text.map { String(cString: $0) } ?? "", selection: start..<max(start, start + length))
+        case .drag:
+            let d = event.u.drag
+            self = .drag(window: window, phase: EventPhase(d.phase), location: d.location.cgPoint, operations: DragOperations(rawValue: d.operations.rawValue))
         case .wake: self = .wake
         default: self = .other(type: Int(event.type.rawValue))
         }
