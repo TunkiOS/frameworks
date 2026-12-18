@@ -1,7 +1,7 @@
 /*
  * Bluetooth Low Energy for a platform: scanning, connecting and GATT as a
  * central, and advertising as a peripheral. An optional extension of the
- * platform layer, named "bluetooth": a platform without a radio, or without
+ * platform layer, named "org.tunki.bluetooth": a platform without a radio, or without
  * a backend yet, returns null for it.
  *
  * Devices and attributes are named by strings: a device by its address or a
@@ -19,7 +19,7 @@
 extern "C" {
 #endif
 
-#define kTKPBluetoothExtension "bluetooth"
+#define kTKPBluetoothExtension "org.tunki.bluetooth"
 #define kTKPBluetoothVersion 1
 
 typedef TKP_ENUM(int32_t, TKPBluetoothState) {
