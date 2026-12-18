@@ -1,0 +1,27 @@
+Tunki frameworks
+Copyright (c) 2026 the Tunki frameworks contributors. MIT License (LICENSE).
+
+This repository stores no source from the projects below. The build scripts
+fetch them at pinned commits and apply the patches kept here; the libraries
+built from them contain their code and are subject to their licenses.
+
+  swift (standard library and runtime), Scripts/build-swift-runtime.sh
+    Apache License 2.0 with Runtime Library Exception.
+    Patches: Scripts/swift-runtime-prespecialize.patch, swift-runtime-host.patch
+
+  swift-foundation, Scripts/build-foundation.sh
+    Apache License 2.0 with Runtime Library Exception.
+    Patch: Scripts/swift-foundation.patch. The files it adds are ours (MIT);
+    the lines it changes remain under the project's license.
+
+  swift-collections, swift-foundation-icu, swift-syntax
+    Apache License 2.0 with Runtime Library Exception, compiled into
+    Foundation. swift-foundation-icu also carries the Unicode license and
+    ICU's own notices, in that package's LICENSE and NOTICE files.
+
+  swift-system, Scripts/build-system.sh
+    Apache License 2.0 with Runtime Library Exception.
+
+The license text is in LICENSES/Apache-2.0-with-Swift-exception.txt. When
+these libraries are redistributed in binary form, ship that file and this
+notice with them.
