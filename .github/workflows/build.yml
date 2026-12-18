@@ -1,0 +1,79 @@
+name: Build
+
+# Builds the Swift overlays in this repository for Darwin on GitHub's
+# Xcode 27 Macs (the xcode-27 label, arm64), for macOS and iOS on x86_64 and
+# arm64, and uploads each target's libraries. armv7 iOS is not built: Xcode
+# 27's SDK has no armv7 Swift standard library or libraries to link with.
+#
+# MODULES lists the overlays Scripts/build-overlay.sh builds so far; a
+# module joins it as its build moves into this repository.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+  MODULES: os
+
+jobs:
+  overlays:
+    name: Swift overlays ${{ matrix.name }}
+    runs-on: xcode-27
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS x86_64
+            target: x86_64-apple-macos15.0
+            artifact: macos-x86_64
+          - name: macOS arm64
+            target: arm64-apple-macos15.0
+            artifact: macos-arm64
+          - name: iOS arm64
+            target: arm64-apple-ios18.0
+            artifact: ios-arm64
+          # x86_64 iOS code runs only in the simulator.
+          - name: iOS x86_64
+            target: x86_64-apple-ios18.0-simulator
+            artifact: ios-x86_64
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Show Xcode
+        run: |
+          xcodebuild -version
+          xcrun --sdk macosx --show-sdk-version
+          xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Build the overlays
+        env:
+          OVERLAY_TARGET: ${{ matrix.target }}
+        run: |
+          set -eu
+          for module in $MODULES; do
+            echo "::group::$module"
+            Scripts/build-overlay.sh "$module" .build/swift-runtime/${{ matrix.artifact }}
+            echo "::endgroup::"
+          done
+
+      - name: Pack the overlays
+        run: tar -czf swift-overlays-${{ matrix.artifact }}.tar.gz -C .build/swift-runtime/${{ matrix.artifact }} .
+
+      - name: Upload the overlays
+        uses: actions/upload-artifact@v4
+        with:
+          name: swift-overlays-${{ matrix.artifact }}
+          path: swift-overlays-${{ matrix.artifact }}.tar.gz
+          retention-days: 7
