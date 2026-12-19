@@ -19,6 +19,42 @@ final class KeyPress: NSEvent {
     override var timestamp: TimeInterval { 7.5 }
 }
 
+func runEventFactoryTests() {
+    let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 10, height: 10), styleMask: [.titled], backing: .buffered, defer: true)
+    window.orderFront(nil)
+    // Details are kept as given; the flags are not masked (observed on macOS 27.0.1).
+    let mouse = NSEvent.mouseEvent(with: .leftMouseDown, location: NSPoint(x: 3, y: 4), modifierFlags: NSEvent.ModifierFlags(rawValue: 0x100108), timestamp: 12.5, windowNumber: window.windowNumber, context: nil, eventNumber: 7, clickCount: 2, pressure: 0.5)
+    check(mouse?.type == .leftMouseDown && mouse?.locationInWindow == NSPoint(x: 3, y: 4) && mouse?.timestamp == 12.5, "a mouse event keeps its kind, place and time")
+    check(mouse?.modifierFlags.rawValue == 0x100108 && mouse?.eventNumber == 7 && mouse?.clickCount == 2 && mouse?.pressure == 0.5, "and its flags unmasked, number, clicks and pressure")
+    check(mouse?.window === window && mouse?.windowNumber == window.windowNumber, "its window is found by number")
+    check(NSEvent.mouseEvent(with: .mouseMoved, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: 99999, context: nil, eventNumber: 0, clickCount: 0, pressure: 0)?.window == nil, "a number with no window gives none")
+    check(NSEvent.mouseEvent(with: .otherMouseUp, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: 0, context: nil, eventNumber: 0, clickCount: 1, pressure: 0)?.buttonNumber == 0, "the button number is 0, even for other buttons")
+    for type in [NSEvent.EventType.leftMouseUp, .rightMouseDown, .rightMouseUp, .otherMouseDown, .leftMouseDragged, .rightMouseDragged, .otherMouseDragged, .mouseMoved] {
+        check(NSEvent.mouseEvent(with: type, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: 0, context: nil, eventNumber: 0, clickCount: 0, pressure: 0)?.type == type, "a mouse event can be \(type)")
+    }
+    // The Mac raises an exception for a kind that does not fit; this gives nil.
+    check(NSEvent.mouseEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: 0, context: nil, eventNumber: 0, clickCount: 0, pressure: 0) == nil, "a key kind is not a mouse event")
+
+    let key = NSEvent.keyEvent(with: .keyDown, location: NSPoint(x: 1, y: 2), modifierFlags: [.shift, .command], timestamp: 3, windowNumber: 0, context: nil, characters: "A", charactersIgnoringModifiers: "a", isARepeat: true, keyCode: 0)
+    check(key?.type == .keyDown && key?.characters == "A" && key?.charactersIgnoringModifiers == "a" && key?.isARepeat == true && key?.keyCode == 0, "a key event keeps its text, repeat flag and code")
+    check(key?.modifierFlags == [.shift, .command] && key?.timestamp == 3 && key?.locationInWindow == NSPoint(x: 1, y: 2) && key?.window == nil, "and its flags, time and place")
+    check(NSEvent.keyEvent(with: .keyUp, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: 0, context: nil, characters: "b", charactersIgnoringModifiers: "b", isARepeat: false, keyCode: 11)?.type == .keyUp, "a key up")
+    let flags = NSEvent.keyEvent(with: .flagsChanged, location: .zero, modifierFlags: .shift, timestamp: 0, windowNumber: 0, context: nil, characters: "x", charactersIgnoringModifiers: "x", isARepeat: false, keyCode: 56)
+    check(flags?.type == .flagsChanged && flags?.keyCode == 56 && flags?.characters == nil, "a flags-changed event ignores the characters")
+    check(NSEvent.keyEvent(with: .leftMouseDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: 0, context: nil, characters: "", charactersIgnoringModifiers: "", isARepeat: false, keyCode: 0) == nil, "a mouse kind is not a key event")
+
+    let other = NSEvent.otherEvent(with: .applicationDefined, location: NSPoint(x: 5, y: 6), modifierFlags: .option, timestamp: 9, windowNumber: 0, context: nil, subtype: 3, data1: 4, data2: 5)
+    check(other?.type == .applicationDefined && other?.subtype.rawValue == 3 && other?.data1 == 4 && other?.data2 == 5, "an application-defined event keeps its subtype and data")
+    check(other?.locationInWindow == NSPoint(x: 5, y: 6) && other?.modifierFlags == .option && other?.timestamp == 9, "and its place, flags and time")
+    for type in [NSEvent.EventType.appKitDefined, .systemDefined, .periodic] {
+        check(NSEvent.otherEvent(with: type, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: 0, context: nil, subtype: 0, data1: 0, data2: 0)?.type == type, "an other event can be \(type)")
+    }
+    check(NSEvent.otherEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: 0, context: nil, subtype: 0, data1: 0, data2: 0) == nil, "a key kind is not an other event")
+    check(NSEvent().subtype.rawValue == 0, "a plain event has subtype 0")
+    check(NSEvent.EventSubtype.windowExposed.rawValue == 0 && NSEvent.EventSubtype.applicationActivated.rawValue == 1 && NSEvent.EventSubtype.applicationDeactivated.rawValue == 2 && NSEvent.EventSubtype.windowMoved.rawValue == 4 && NSEvent.EventSubtype.screenChanged.rawValue == 8, "subtype values")
+    check(NSEvent.EventSubtype.powerOff.rawValue == 1 && NSEvent.EventSubtype.mouseEvent.rawValue == 0 && NSEvent.EventSubtype.tabletPoint.rawValue == 1 && NSEvent.EventSubtype.tabletProximity.rawValue == 2 && NSEvent.EventSubtype.touch.rawValue == 3, "more subtype values")
+}
+
 func runEventTests() {
     let plain = NSEvent()
     check(plain.type == .applicationDefined && plain.timestamp == 0 && plain.windowNumber == 0, "a plain event is application-defined, at time zero")
