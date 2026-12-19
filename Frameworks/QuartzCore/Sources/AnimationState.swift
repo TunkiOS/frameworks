@@ -82,6 +82,12 @@ final class AnimationState {
     }
 
     /// Another object with the same settings.
+    /// Set while the animation runs on a layer: whether its delegate has
+    /// been told it began, and whether it has been told it stopped. A copy
+    /// starts with neither.
+    var started = false
+    var stopped = false
+
     func copy() -> AnimationState {
         let other = AnimationState()
         other.assign(from: self)
