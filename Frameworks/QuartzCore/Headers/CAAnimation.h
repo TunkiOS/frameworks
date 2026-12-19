@@ -1,6 +1,7 @@
 #import <Foundation/Foundation.h>
 #import <CoreGraphics/CoreGraphics.h>
 #import <QuartzCore/CAMediaTiming.h>
+#import <QuartzCore/CALayer.h>
 #import <QuartzCore/CAMediaTimingFunction.h>
 #import <QuartzCore/CAValueFunction.h>
 
@@ -64,7 +65,7 @@ static CATransitionSubtype const kCATransitionFromBottom NS_SWIFT_NAME(fromBotto
 /// it goes. An animation changes nothing by itself; the object it is
 /// added to reads its values at the current time. Copies are shallow.
 NS_SWIFT_NAME(CAAnimation)
-@interface CAAnimation : NSObject <CAMediaTiming, NSCopying>
+@interface CAAnimation : NSObject <CAMediaTiming, NSCopying, CAAction>
 
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
 
