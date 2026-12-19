@@ -326,6 +326,10 @@ typedef NS_OPTIONS(NSUInteger, CACornerMask) {
 /// time the begin times of its animations are in), for a program that
 /// wants a chosen instant and not the present one.
 - (nullable instancetype)_compatPresentationLayerAtTime:(CFTimeInterval)time;
+/// Tells the delegates of the animations that have begun or ended by a time
+/// in the layer's own time, and removes those that ended and are set to be
+/// removed on completion; the layer system does this itself as time passes.
+- (void)_compatRunAnimationEventsAtTime:(CFTimeInterval)time;
 /// Stops the animations that have ended by a time in the layer's own time
 /// and are set to be removed on completion; returns how many it stopped.
 - (NSInteger)_compatRemoveFinishedAnimationsAtTime:(CFTimeInterval)time;
