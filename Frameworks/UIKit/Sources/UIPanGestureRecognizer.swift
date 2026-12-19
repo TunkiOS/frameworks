@@ -5,16 +5,16 @@ import CoreGraphics
 extension UIPanGestureRecognizer {
     @nonobjc private let pan = PanRecord()
 
-    /// The fewest fingers that count.
+    /// The fewest fingers that count; one by default, and kept as given, even zero.
     @objc var minimumNumberOfTouches: UInt {
         get { pan.minimum }
-        set { pan.minimum = max(newValue, 1) }
+        set { pan.minimum = newValue }
     }
 
-    /// The most fingers that count.
+    /// The most fingers that count; the largest 32-bit number by default, as on the system.
     @objc var maximumNumberOfTouches: UInt {
         get { pan.maximum }
-        set { pan.maximum = max(newValue, 1) }
+        set { pan.maximum = newValue }
     }
 
     /// The distance the fingers have gone since the pan began, in a view's coordinates, or the window's if nil.
@@ -22,8 +22,9 @@ extension UIPanGestureRecognizer {
         vector(windowTranslation, in: view)
     }
 
-    /// Makes the translation read as the given one from now on.
+    /// Makes the translation read as the given one from now on. With no finger down it changes nothing.
     @objc(setTranslation:inView:) func setTranslation(_ translation: CGPoint, in view: UIView?) {
+        guard numberOfTouches > 0 || state != .possible else { return }
         let wanted = windowVector(translation, in: view)
         pan.adjust = CGPoint(x: wanted.x - (record.lastCentroid.x - pan.start.x), y: wanted.y - (record.lastCentroid.y - pan.start.y))
     }
@@ -112,7 +113,7 @@ final class PanRecord {
     static let threshold: CGFloat = 10
 
     var minimum: UInt = 1
-    var maximum: UInt = .max
+    var maximum = UInt(UInt32.max)
     var start = CGPoint.zero
     var adjust = CGPoint.zero
     var velocity = CGPoint.zero
