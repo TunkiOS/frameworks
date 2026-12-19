@@ -1,5 +1,6 @@
 import Darwin
 import Foundation
+import QuartzCorePrivate
 
 /// Seconds on the machine's uptime clock.
 @c @implementation

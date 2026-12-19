@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import QuartzCorePrivate
 
 /// The values of an emitter cell.
 private final class EmitterCellState {

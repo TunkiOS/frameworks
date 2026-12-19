@@ -1,4 +1,5 @@
 import Foundation
+import QuartzCorePrivate
 
 // The settings of a transaction, kept as a stack. The implicit transaction
 // is the one used when the stack is empty, and ends on the main queue after

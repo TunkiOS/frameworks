@@ -1,6 +1,7 @@
 import CoreGraphics
 import CoreText
 import Foundation
+import QuartzCorePrivate
 
 /// The values of a text layer, apart from the layer's own.
 private final class TextLayerState {

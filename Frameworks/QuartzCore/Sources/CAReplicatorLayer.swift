@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import QuartzCorePrivate
 
 /// The values of a replicator layer, apart from the layer's own.
 private final class ReplicatorLayerState {

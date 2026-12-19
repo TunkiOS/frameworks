@@ -1,4 +1,5 @@
 import CoreGraphics
+import QuartzCorePrivate
 
 // The matrix functions behind CATransform3D.h. Points are row vectors, so
 // transforms combine left to right: a point goes through the first factor

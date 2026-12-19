@@ -1,6 +1,7 @@
 import CoreGraphics
 import Foundation
 import ObjectiveC
+import QuartzCorePrivate
 
 // A layer's values live in an object of their own: stored properties of
 // types whose size can change under library evolution cannot sit in the

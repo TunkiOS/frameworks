@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import QuartzCorePrivate
 
 // Working out what an animation gives at a time: its length, how far
 // through it is, and the value at that point. The classes' `_compat`

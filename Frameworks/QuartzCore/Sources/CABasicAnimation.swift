@@ -1,4 +1,5 @@
 import Foundation
+import QuartzCorePrivate
 
 @objc @implementation
 extension CABasicAnimation {

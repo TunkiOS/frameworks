@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import QuartzCorePrivate
 
 /// Everything an animation of any class holds, in one object so that a
 /// copy is one step and the classes of the hierarchy share it. Each
