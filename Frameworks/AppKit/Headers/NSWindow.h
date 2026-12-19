@@ -208,6 +208,12 @@ NS_SWIFT_UI_ACTOR
 
 /// The window whose number it is, or nil. For events, which carry only a number.
 + (nullable NSWindow *)_compatWindowWithNumber:(NSInteger)windowNumber NS_SWIFT_NAME(_compatWindow(withNumber:));
+/// Every window that was made and still exists, oldest first, whether or not it was shown. For the application.
++ (NSArray<NSWindow *> *)_compatWindows NS_SWIFT_NAME(_compatWindows());
+/// The window that is key, or nil. For the application.
++ (nullable NSWindow *)_compatKeyWindow NS_SWIFT_NAME(_compatKeyWindow());
+/// The window that is main, or nil. For the application.
++ (nullable NSWindow *)_compatMainWindow NS_SWIFT_NAME(_compatMainWindow());
 
 @end
 
