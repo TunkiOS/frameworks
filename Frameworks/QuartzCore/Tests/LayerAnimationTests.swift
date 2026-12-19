@@ -196,3 +196,110 @@ func runLayerAnimationTests() {
     repeating.add(forever, forKey: "forever")
     check(repeating._compatRemoveFinishedAnimations(atTime: 1000) == 0, "an animation that never ends is never removed")
 }
+
+/// A delegate that records the calls it gets.
+final class AnimationLog: NSObject, CAAnimationDelegate {
+    var events: [String] = []
+    func animationDidStart(_ anim: CAAnimation) { events.append("start") }
+    func animationDidStop(_ anim: CAAnimation, finished flag: Bool) { events.append("stop \(flag)") }
+}
+
+func runAnimationLifecycleTests() {
+    // Delegates hear of a start and a stop as the layer's time passes the animation's.
+    let layer = CALayer()
+    let log = AnimationLog()
+    let animation = fade(from: 0, to: 1, duration: 1, begin: 10)
+    animation.delegate = log
+    layer.add(animation, forKey: "fade")
+    layer._compatRunAnimationEvents(atTime: 9)
+    check(log.events.isEmpty, "nothing is heard before the begin time")
+    layer._compatRunAnimationEvents(atTime: 10.5)
+    check(log.events == ["start"], "the delegate hears the start once it has begun")
+    layer._compatRunAnimationEvents(atTime: 10.6)
+    check(log.events == ["start"], "and only once")
+    check(layer.animationKeys() == ["fade"], "a running animation stays")
+    layer._compatRunAnimationEvents(atTime: 11)
+    check(log.events == ["start", "stop true"], "at its end the delegate hears it finished")
+    check(layer.animationKeys() == nil, "an animation removed on completion is gone")
+    layer._compatRunAnimationEvents(atTime: 12)
+    check(log.events == ["start", "stop true"], "nothing is heard again")
+
+    // An animation that stays after it ends is told once and kept.
+    let kept = fade(from: 0, to: 1, duration: 1, begin: 10)
+    let keptLog = AnimationLog()
+    kept.delegate = keptLog
+    kept.isRemovedOnCompletion = false
+    kept.fillMode = .forwards
+    layer.add(kept, forKey: "kept")
+    layer._compatRunAnimationEvents(atTime: 20)
+    check(keptLog.events == ["start", "stop true"], "one checked after its end hears both")
+    check(layer.animationKeys() == ["kept"], "an animation set to stay is kept")
+    layer.removeAllAnimations()
+    check(keptLog.events == ["start", "stop true"], "removing one that has stopped says nothing more")
+
+    // Removing one that is running says it was cut short; one that never began says nothing.
+    let cut = fade(from: 0, to: 1, duration: 5, begin: 10)
+    let cutLog = AnimationLog()
+    cut.delegate = cutLog
+    layer.add(cut, forKey: "cut")
+    layer._compatRunAnimationEvents(atTime: 11)
+    layer.removeAnimation(forKey: "cut")
+    check(cutLog.events == ["start", "stop false"], "removing a running animation says it did not finish")
+    let early = fade(from: 0, to: 1, duration: 5, begin: 10)
+    let earlyLog = AnimationLog()
+    early.delegate = earlyLog
+    layer.add(early, forKey: "early")
+    layer.removeAnimation(forKey: "early")
+    check(earlyLog.events.isEmpty, "removing one that never began says nothing")
+    let replaced = fade(from: 0, to: 1, duration: 5, begin: 10)
+    let replacedLog = AnimationLog()
+    replaced.delegate = replacedLog
+    layer.add(replaced, forKey: "same")
+    layer._compatRunAnimationEvents(atTime: 11)
+    layer.add(fade(from: 0, to: 1, duration: 5, begin: 10), forKey: "same")
+    check(replacedLog.events == ["start", "stop false"], "replacing a running animation stops it, unfinished")
+    layer.removeAllAnimations()
+
+    // A copy of an animation that already ran starts fresh.
+    let again = fade(from: 0, to: 1, duration: 1, begin: 10)
+    let againLog = AnimationLog()
+    again.delegate = againLog
+    layer.add(again, forKey: "again")
+    layer._compatRunAnimationEvents(atTime: 11)
+    layer.add(layer.animation(forKey: "again") ?? again, forKey: "second")
+    layer._compatRunAnimationEvents(atTime: 11)
+    check(againLog.events.filter { $0 == "start" }.count == 2, "adding a copy of a finished animation starts it again")
+
+    // An animation is an action: run for a key, it is added under that key.
+    let acting = CALayer()
+    acting.actions = ["opacity": fade(from: 0, to: 1, duration: 1, begin: 10)]
+    acting.opacity = 0.4
+    check(acting.animationKeys() == ["opacity"], "a change that finds an animation as its action runs it")
+    acting.removeAllAnimations()
+    CATransaction.begin()
+    CATransaction.disableActions = true
+    acting.opacity = 0.6
+    CATransaction.commit()
+    check(acting.animationKeys() == nil, "with actions off, nothing runs")
+}
+
+/// Animations over real time, on the main queue: the delegate hears them as they pass.
+func checkRealTimeAnimations(completion: @escaping () -> Void) {
+    let layer = CALayer()
+    let log = AnimationLog()
+    let animation = CABasicAnimation(keyPath: "opacity")
+    animation.fromValue = 0.0
+    animation.toValue = 1.0
+    animation.duration = 0.1
+    animation.delegate = log
+    layer.add(animation, forKey: "fade")
+    check(log.events.isEmpty, "adding an animation tells nobody during the call")
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+        check(log.events == ["start"], "soon after it was added the animation has started")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+            check(log.events == ["start", "stop true"], "when its time is up it has finished")
+            check(layer.animationKeys() == nil, "and is gone")
+            completion()
+        }
+    }
+}
