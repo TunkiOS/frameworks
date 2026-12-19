@@ -1,0 +1,311 @@
+import Foundation
+
+// A control keeps its values in its cell. One made without a cell (NSControl
+// itself) keeps them in a private action cell that is not shown as its cell,
+// so that every accessor can read and write through one path. A target and
+// action live in an action cell; a control whose cell is of another kind
+// keeps them in that private one.
+
+@objc @implementation
+extension NSControl {
+    private var controlCell: NSCell?
+    private var controlOwnCell = NSActionCell()
+    private var controlTag = 0
+    private var controlIgnoresMultiClick = false
+    private var controlTracking = false
+    private var controlInside = false
+    private var controlLastPoint = NSPoint.zero
+
+    /// Makes a control with the frame and the cell its class makes.
+    @objc(initWithFrame:) override init(frame frameRect: NSRect) {
+        super.init(frame: frameRect)
+        makeOwnCell()
+    }
+
+    /// Makes a control with an empty frame and the cell its class makes.
+    @objc override init() {
+        super.init()
+        makeOwnCell()
+    }
+
+    private func makeOwnCell() {
+        if let kind = type(of: self).cellClass as? NSObject.Type, let made = kind.init() as? NSCell {
+            cell = made
+        }
+    }
+
+    /// The cell, or nil.
+    @objc var cell: NSCell? {
+        get { controlCell }
+        set {
+            controlCell?.controlView = nil
+            controlCell = newValue
+            newValue?.controlView = self
+            actionCell.target = target
+            actionCell.action = action
+            needsDisplay = true
+        }
+    }
+
+    /// The class of the cell a control of this class makes for itself: none for a plain control.
+    /// QUIRK: NSControl has no cell class, NSButton's is NSButtonCell and NSTextField's NSTextFieldCell; observed on macOS 27.0.1, pinned by ControlTests.
+    @objc class var cellClass: AnyClass? { nil }
+
+    /// The cell that holds the values: the control's own, or the private one.
+    private var valueCell: NSCell { controlCell ?? controlOwnCell }
+    /// The cell that holds the target and action.
+    private var actionCell: NSActionCell { (controlCell as? NSActionCell) ?? controlOwnCell }
+
+    /// The cell.
+    @objc func selectedCell() -> NSCell? { controlCell }
+    /// The tag of the cell, or -1 without one.
+    @objc func selectedTag() -> Int { controlCell?.tag ?? -1 }
+
+    // MARK: Target and action
+
+    /// The target; not retained. It is also given to the cell, if the cell is an action cell.
+    @objc weak var target: AnyObject? {
+        didSet { actionCell.target = target }
+    }
+    /// The action, which is also given to the cell, if the cell is an action cell.
+    @objc var action: Selector? {
+        didSet { actionCell.action = action }
+    }
+    /// The control's own tag, kept apart from the cell's.
+    /// QUIRK: setting the tag leaves the cell's tag alone, and a plain control's tag is 0; observed on macOS 27.0.1, pinned by ControlTests.
+    @objc public override var tag: Int {
+        get { controlTag }
+        set { controlTag = newValue }
+    }
+    /// Whether the control is enabled.
+    @objc(enabled) var isEnabled: Bool {
+        @objc(isEnabled) get { valueCell.isEnabled }
+        set {
+            valueCell.isEnabled = newValue
+            needsDisplay = true
+        }
+    }
+    /// Whether the control is pressed.
+    @objc(highlighted) var isHighlighted: Bool {
+        @objc(isHighlighted) get { valueCell.isHighlighted }
+        set {
+            valueCell.isHighlighted = newValue
+            needsDisplay = true
+        }
+    }
+    /// Whether the action repeats while dragging.
+    @objc(continuous) var isContinuous: Bool {
+        @objc(isContinuous) get { valueCell.isContinuous }
+        set { valueCell.isContinuous = newValue }
+    }
+    /// Whether the control refuses focus.
+    @objc var refusesFirstResponder: Bool {
+        get { valueCell.refusesFirstResponder }
+        set { valueCell.refusesFirstResponder = newValue }
+    }
+    /// Whether the second click of a double click is ignored.
+    @objc var ignoresMultiClick: Bool {
+        get { controlIgnoresMultiClick }
+        set { controlIgnoresMultiClick = newValue }
+    }
+
+    // MARK: Values
+
+    /// The object value.
+    @objc var objectValue: Any? {
+        get { valueCell.objectValue }
+        set {
+            valueCell.objectValue = newValue
+            needsDisplay = true
+        }
+    }
+    /// The string value.
+    @objc var stringValue: String {
+        get { valueCell.stringValue }
+        set {
+            valueCell.stringValue = newValue
+            needsDisplay = true
+        }
+    }
+    /// The int value.
+    @objc var intValue: Int32 {
+        get { valueCell.intValue }
+        set {
+            valueCell.intValue = newValue
+            needsDisplay = true
+        }
+    }
+    /// The integer value.
+    @objc var integerValue: Int {
+        get { valueCell.integerValue }
+        set {
+            valueCell.integerValue = newValue
+            needsDisplay = true
+        }
+    }
+    /// The float value.
+    @objc var floatValue: Float {
+        get { valueCell.floatValue }
+        set {
+            valueCell.floatValue = newValue
+            needsDisplay = true
+        }
+    }
+    /// The double value.
+    @objc var doubleValue: Double {
+        get { valueCell.doubleValue }
+        set {
+            valueCell.doubleValue = newValue
+            needsDisplay = true
+        }
+    }
+
+    /// The names of the readers a sender must have to be asked for a value.
+    private func senderValue(_ sender: Any?, _ key: String) -> Any? {
+        guard let object = sender as? NSObject, object.responds(to: Selector(key)) else { return nil }
+        return object.value(forKey: key)
+    }
+
+    /// Takes the sender's object value.
+    @objc(takeObjectValueFrom:) func takeObjectValueFrom(_ sender: Any?) {
+        if sender != nil { objectValue = senderValue(sender, "objectValue") }
+    }
+    /// Takes the sender's string value.
+    @objc(takeStringValueFrom:) func takeStringValueFrom(_ sender: Any?) {
+        if let text = senderValue(sender, "stringValue") as? String { stringValue = text }
+    }
+    /// Takes the sender's int value.
+    @objc(takeIntValueFrom:) func takeIntValueFrom(_ sender: Any?) {
+        if let number = senderValue(sender, "intValue") as? NSNumber { intValue = number.int32Value }
+    }
+    /// Takes the sender's integer value.
+    @objc(takeIntegerValueFrom:) func takeIntegerValueFrom(_ sender: Any?) {
+        if let number = senderValue(sender, "integerValue") as? NSNumber { integerValue = number.intValue }
+    }
+    /// Takes the sender's float value.
+    @objc(takeFloatValueFrom:) func takeFloatValueFrom(_ sender: Any?) {
+        if let number = senderValue(sender, "floatValue") as? NSNumber { floatValue = number.floatValue }
+    }
+    /// Takes the sender's double value.
+    @objc(takeDoubleValueFrom:) func takeDoubleValueFrom(_ sender: Any?) {
+        if let number = senderValue(sender, "doubleValue") as? NSNumber { doubleValue = number.doubleValue }
+    }
+
+    // MARK: Looks
+
+    /// The font.
+    @objc var font: NSFont? {
+        get { valueCell.font }
+        set {
+            valueCell.font = newValue
+            needsDisplay = true
+        }
+    }
+    /// The alignment.
+    @objc var alignment: NSTextAlignment {
+        get { valueCell.alignment }
+        set {
+            valueCell.alignment = newValue
+            needsDisplay = true
+        }
+    }
+    /// The line break mode.
+    @objc var lineBreakMode: NSLineBreakMode {
+        get { valueCell.lineBreakMode }
+        set {
+            valueCell.lineBreakMode = newValue
+            needsDisplay = true
+        }
+    }
+    /// The control size.
+    @objc var controlSize: NSControl.ControlSize {
+        get { valueCell.controlSize }
+        set { valueCell.controlSize = newValue }
+    }
+    /// The formatter.
+    @objc var formatter: Formatter? {
+        get { valueCell.formatter }
+        set {
+            valueCell.formatter = newValue
+            needsDisplay = true
+        }
+    }
+
+    // MARK: Actions
+
+    /// Sends the action through the application.
+    @objc(sendAction:to:) func sendAction(_ action: Selector?, to target: Any?) -> Bool {
+        guard let action else { return false }
+        return NSApplication.shared.sendAction(action, to: target, from: self)
+    }
+
+    /// Sets the events that send the action.
+    @objc(sendActionOn:) func sendAction(on mask: NSEvent.EventTypeMask) -> Int { valueCell.sendAction(on: mask) }
+
+    /// Clicks the control: shows it pressed while the action is sent. Does nothing for a control without a cell or one that is disabled.
+    /// QUIRK: the highlight is on while the action runs and off afterwards, the action's sender is the control, and a plain NSControl with no cell sends nothing; observed on macOS 27.0.1, pinned by ControlTests.
+    @objc(performClick:) func performClick(_ sender: Any?) {
+        guard controlCell != nil, isEnabled else { return }
+        isHighlighted = true
+        _ = sendAction(action, to: target)
+        isHighlighted = false
+    }
+
+    /// A control that does not edit was not editing.
+    @objc func abortEditing() -> Bool { false }
+    /// Nothing to apply.
+    @objc func validateEditing() {}
+
+    /// A control takes the focus when it is enabled and does not refuse it.
+    @objc public override var acceptsFirstResponder: Bool { isEnabled && !refusesFirstResponder }
+
+    // MARK: Mouse
+
+    /// Whether the mouse position is the control's, in its coordinates.
+    private func mousePoint(_ event: NSEvent) -> NSPoint { convert(event.locationInWindow, from: nil) }
+
+    /// Starts following the mouse if the cell wants that (buttons do): the control shows pressed and the cell hears startTracking. With the action set to go out on the press, it goes out now.
+    @objc(mouseDown:) public override func mouseDown(with event: NSEvent) {
+        guard isEnabled, let cell = controlCell, cell._compatTracksMouse else {
+            super.mouseDown(with: event)
+            return
+        }
+        controlTracking = true
+        controlInside = true
+        controlLastPoint = mousePoint(event)
+        _ = cell.startTracking(at: controlLastPoint, in: self)
+        isHighlighted = true
+        if cell._compatActionMask & (1 << Int(NSEvent.EventType.leftMouseDown.rawValue)) != 0 {
+            performClick(nil)
+            isHighlighted = true
+        }
+    }
+
+    /// While following, the control is shown pressed as long as the pointer is inside it, and a continuous control sends its action.
+    @objc(mouseDragged:) public override func mouseDragged(with event: NSEvent) {
+        guard controlTracking, let cell = controlCell else {
+            super.mouseDragged(with: event)
+            return
+        }
+        let point = mousePoint(event)
+        controlInside = bounds.contains(point)
+        isHighlighted = controlInside
+        _ = cell.continueTracking(last: controlLastPoint, current: point, in: self)
+        controlLastPoint = point
+        if controlInside && cell.isContinuous { _ = sendAction(action, to: target) }
+    }
+
+    /// Ends the following. A release inside the control clicks it, unless the action was already sent on the press.
+    @objc(mouseUp:) public override func mouseUp(with event: NSEvent) {
+        guard controlTracking, let cell = controlCell else {
+            super.mouseUp(with: event)
+            return
+        }
+        controlTracking = false
+        isHighlighted = false
+        let point = mousePoint(event)
+        cell.stopTracking(last: controlLastPoint, current: point, in: self, mouseIsUp: true)
+        let mask = cell._compatActionMask & (1 << Int(NSEvent.EventType.leftMouseUp.rawValue))
+        if bounds.contains(point) && mask != 0 { performClick(nil) }
+    }
+}
