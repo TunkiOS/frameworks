@@ -73,6 +73,28 @@ What the library must keep to:
 - `NSGraphicsContext`: the current context and its save/restore stack, the
   graphics state as plain values (flipping, antialiasing, interpolation,
   compositing, pattern phase, fill and stroke color). It holds state only.
+- `NSImage`: size, the name registry (`imageNamed:`, `setName:`), the list of
+  representations, the template flag and the alignment rectangle, as state.
+  `NSImageRep` and `NSBitmapImageRep` hold raw pixel buffers (chunky and planar
+  layouts, the 32 byte row rule, 8 and 16 bit samples) with `colorAt`,
+  `setColor`, `getPixel` and `setPixel`. There is no file format code.
+- `NSFont`: system, bold, weighted, monospaced and user fonts with their
+  metrics as state (the system face's metrics scale linearly with size), the
+  standard sizes, and equality by name and size.
+- `NSCell`, `NSActionCell`, `NSButtonCell`, `NSTextFieldCell`: values and their
+  conversions between text and numbers (grouped digits as a control shows
+  them), formatter hooks, the state and its next state with the mixed state,
+  the editable and selectable coupling, the button type masks and the
+  tracking hooks.
+- `NSControl`: target and action, tag, enabled, values, `sendAction:to:`,
+  `sendActionOn:`, `performClick:`, and following the mouse for cells that ask
+  for it.
+- `NSButton`: title, state, type (push, switch, radio and the rest), key
+  equivalent, bezel state, `performClick:` with radio groups, and the
+  factory methods.
+- `NSTextField`: value, placeholder, editable and selectable, the delegate
+  and the begin, change and end editing notifications, and a reduced editing
+  session (below).
 
 AppKit's headers import QuartzCore's, so `Scripts/build-implemented-framework.sh`
 builds the in-repo QuartzCore into the output directory first.
@@ -85,8 +107,7 @@ posted under their documented names). Modal sessions and sheets, dock tile,
 presentation options, user attention requests, service menus, the real
 effect of hiding and activating, and `applicationShouldTerminateAfterLastWindowClosed:`.
 In `NSMenu`: popping up and tracking, the highlighted item, font, identifier,
-alternate items, images, attributed titles and coding. `NSControl.StateValue`
-is a plain `NSControlStateValue` enum, since there is no `NSControl`. In
+alternate items, images, attributed titles and coding. In
 `NSColor`: `NSColorSpace`, conversion between spaces (only the identity and
 the catalog values are exact), blended, highlighted and shadowed colors,
 pattern colors, dynamic and asset colors, and coding. In `NSGraphicsContext`:
@@ -102,5 +123,22 @@ animation, the frame autosave, minimum and maximum sizes as a constraint,
 full screen and key equivalents. In
 `NSEvent`: CoreGraphics events, tablet and touch
 details, swipe tracking, copying and coding. In `NSResponder`: the menu, key
-interpretation and the standard key bindings, and error presentation. And
-every other class of AppKit.
+interpretation and the standard key bindings, and error presentation. In `NSImage`:
+reading and writing image files (TIFF, PNG and the others), the standard named
+images, copying, drawing, lock focus, and `CGImage` access, since the
+repository has no ImageIO or CoreGraphics image support. In `NSFont`: metrics
+other than the system face, Helvetica and Menlo, `preferredFontForTextStyle:`,
+font descriptors, glyph metrics and text measuring. In the controls: the
+convenience constructors that size a field to its text do not (frames stay
+zero), attributed strings and `NSText`, the field editor and `currentEditor`,
+tab, escape and arrow keys while editing, sending the action while typing,
+`setCellClass:`, `NSColorSpaceName` constants other than the RGB and white
+ones, coding, accessibility, and the other controls (`NSImageView`,
+`NSSecureTextField`, `NSSlider` and so on). The system's Swift overlay shows
+`NSButton` and `NSTextField` factories as initializers and `NSFont(name:size:)`
+and `NSImage(named:)` as initializers; here they are class methods
+(`NSButton.button(title:target:action:)`, `NSFont.font(withName:size:)`,
+`NSImage.imageNamed(_:)`), because an implemented initializer cannot stand for
+a class method. A text field edits as its own first responder, without a
+field editor, so `window.firstResponder` is the field while it edits.
+And every other class of AppKit.
