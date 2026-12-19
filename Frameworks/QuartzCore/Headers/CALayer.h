@@ -1,10 +1,13 @@
 #import <Foundation/Foundation.h>
 #import <CoreGraphics/CoreGraphics.h>
 #import <QuartzCore/CATransform3D.h>
+#import <QuartzCore/CABase.h>
+#import <QuartzCore/CAMediaTiming.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
 @class CALayer;
+@class CAAnimation;
 
 /// The names the layer's contents can be positioned and scaled by within its bounds.
 typedef NSString *CALayerContentsGravity NS_TYPED_ENUM;
@@ -104,7 +107,7 @@ typedef NS_OPTIONS(NSUInteger, CACornerMask) {
 /// it, in order. Setting a property asks the layer for an action first
 /// (its delegate, its actions, its style), so that changes can be
 /// observed or animated. This class keeps the state; it draws nothing.
-@interface CALayer : NSObject
+@interface CALayer : NSObject <CAMediaTiming>
 
 /// Makes a layer with default values.
 + (instancetype)layer;
@@ -299,20 +302,33 @@ typedef NS_OPTIONS(NSUInteger, CACornerMask) {
 
 #pragma mark Timing
 
-/// When the layer's local time starts, in its superlayer's time.
-@property CFTimeInterval beginTime;
-/// How long one pass of the layer's time takes.
-@property CFTimeInterval duration;
-/// How fast local time runs against the superlayer's.
-@property float speed;
-/// An offset added to local time.
-@property CFTimeInterval timeOffset;
-/// How many times the layer's time repeats.
-@property float repeatCount;
-/// How long the layer's time repeats.
-@property CFTimeInterval repeatDuration;
-/// Whether each pass runs backward after the last.
-@property BOOL autoreverses;
+// The layer's own time is set by the CAMediaTiming properties it adopts:
+// beginTime, duration, speed, timeOffset, repeatCount, repeatDuration,
+// autoreverses and fillMode.
+
+#pragma mark Animations
+
+/// Runs a copy of an animation on the layer under a key; an animation
+/// already under that key is replaced. An animation whose begin time is
+/// zero starts now, in the layer's time. With no key the animation runs
+/// but is not listed in animationKeys.
+- (void)addAnimation:(CAAnimation *)anim forKey:(nullable NSString *)key;
+/// The animation running under a key, or nil.
+- (nullable CAAnimation *)animationForKey:(NSString *)key;
+/// Stops the animation under a key.
+- (void)removeAnimationForKey:(NSString *)key;
+/// Stops every animation.
+- (void)removeAllAnimations;
+/// The keys the animations were added with, in the order added; nil when none was.
+- (nullable NSArray<NSString *> *)animationKeys;
+
+/// The presentation layer as it is at a time in this layer's own time (the
+/// time the begin times of its animations are in), for a program that
+/// wants a chosen instant and not the present one.
+- (nullable instancetype)_compatPresentationLayerAtTime:(CFTimeInterval)time;
+/// Stops the animations that have ended by a time in the layer's own time
+/// and are set to be removed on completion; returns how many it stopped.
+- (NSInteger)_compatRemoveFinishedAnimationsAtTime:(CFTimeInterval)time;
 
 #pragma mark Layout and display
 
