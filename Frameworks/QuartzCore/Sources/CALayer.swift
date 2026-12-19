@@ -1115,8 +1115,11 @@ extension CALayer {
             state.unnamedAnimations += 1
             name = "\u{0}unnamed.\(state.unnamedAnimations)"
         }
+        let replaced = state.animations.filter { $0.key == name }.map(\.animation)
         state.animations.removeAll { $0.key == name }
         state.animations.append((name, added))
+        for animation in replaced { stopped(animation, finished: false) }
+        AnimationClock.track(self)
     }
 
     /// The animation running under a key; nil if none.
@@ -1126,11 +1129,73 @@ extension CALayer {
 
     /// Stops the animation under a key.
     @objc(removeAnimationForKey:) func removeAnimation(forKey key: String) {
+        let removed = state.animations.filter { $0.key == key }.map(\.animation)
         state.animations.removeAll { $0.key == key }
+        for animation in removed { stopped(animation, finished: false) }
     }
 
     /// Stops every animation.
-    @objc func removeAllAnimations() { state.animations = [] }
+    @objc func removeAllAnimations() {
+        let removed = state.animations.map(\.animation)
+        state.animations = []
+        for animation in removed { stopped(animation, finished: false) }
+    }
+
+    /// Whether the layer has animations to keep time for.
+    @nonobjc final var hasAnimations: Bool { !state.animations.isEmpty }
+
+    /// Tells the delegate of an animation that it stopped, if it had begun and has not been told.
+    @nonobjc private final func stopped(_ animation: CAAnimation, finished: Bool) {
+        guard animation.state.started, !animation.state.stopped else { return }
+        animation.state.stopped = true
+        animation.state.delegate?.animationDidStop?(animation, finished: finished)
+    }
+
+    /// Does what the animations' times call for at a time of the layer's own:
+    /// tells the delegates of those that have begun or ended, and removes
+    /// those that ended and are set to be removed. Returns the time, on the
+    /// media clock, of the next such event; nil if there is none to wait for.
+    @nonobjc final func runAnimationEvents(at time: CFTimeInterval) -> CFTimeInterval? {
+        var next: CFTimeInterval?
+        for entry in state.animations {
+            // A delegate may add or remove animations: check this one is still running.
+            guard state.animations.contains(where: { $0.animation === entry.animation }) else { continue }
+            let animation = entry.animation
+            let timing = animation.state.timing
+            if !animation.state.started, time >= timing.beginTime {
+                animation.state.started = true
+                animation.state.delegate?.animationDidStart?(animation)
+            }
+            let end = animation._compatEndTime()
+            if animation.state.started, !animation.state.stopped, end.isFinite, time >= end {
+                animation.state.stopped = true
+                animation.state.delegate?.animationDidStop?(animation, finished: true)
+                if animation.state.removedOnCompletion {
+                    state.animations.removeAll { $0.animation === animation }
+                }
+                continue
+            }
+            let due = animation.state.started ? (animation.state.stopped || !end.isFinite ? nil : end) : timing.beginTime
+            if let due, let media = mediaTime(ofLocal: due), next.map({ media < $0 }) ?? true { next = media }
+        }
+        return next
+    }
+
+    /// The time on the media clock of a time of the layer's own; nil when the layer's time is stopped.
+    @nonobjc private final func mediaTime(ofLocal time: CFTimeInterval) -> CFTimeInterval? {
+        ancestry.contains { $0.state.speed == 0 } ? nil : rootTime(ofLocal: time)
+    }
+
+    /// Runs the animation events as they stand at a time of the layer's own, for a program
+    /// that wants a chosen instant.
+    @objc(_compatRunAnimationEventsAtTime:) func _compatRunAnimationEvents(atTime time: CFTimeInterval) {
+        _ = runAnimationEvents(at: time)
+    }
+
+    /// Runs the animation events as they stand now.
+    @nonobjc final func runAnimationEventsNow() -> CFTimeInterval? {
+        runAnimationEvents(at: currentLocalTime())
+    }
 
     /// The keys the animations were added with, in the order added; nil when there are none.
     @objc func animationKeys() -> [String]? {
