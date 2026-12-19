@@ -36,7 +36,7 @@ func runMenuTests() {
     check(plain.title == "NSMenuItem" && plain.isEnabled && !plain.isHidden && plain.state == .off, "a plain item is enabled and titled NSMenuItem")
     check(plain.keyEquivalent == "" && plain.keyEquivalentModifierMask == .command && plain.action == nil && plain.tag == 0 && plain.indentationLevel == 0, "a plain item has no key and the command mask")
     check(!plain.allowsKeyEquivalentWhenHidden && plain.menu == nil && plain.submenu == nil && !plain.hasSubmenu, "a plain item is in no menu and has no submenu")
-    check(NSControlStateValue.on.rawValue == 1 && NSControlStateValue.off.rawValue == 0 && NSControlStateValue.mixed.rawValue == -1, "state values")
+    check(NSControl.StateValue.on.rawValue == 1 && NSControl.StateValue.off.rawValue == 0 && NSControl.StateValue.mixed.rawValue == -1, "state values")
     let sep = NSMenuItem.separator()
     check(sep.isSeparatorItem && sep.title == "" && !sep.isEnabled && !NSMenuItem().isSeparatorItem, "a separator has no title and is not enabled")
     // QUIRK: a section header is enabled, unlike a separator (observed 27.0.1).
