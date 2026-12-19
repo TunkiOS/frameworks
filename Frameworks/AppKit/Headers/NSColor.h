@@ -16,6 +16,15 @@ typedef NS_ENUM(NSInteger, NSColorType) {
 /// The name of a color space, as the older color API gives it.
 typedef NSString * NSColorSpaceName NS_TYPED_EXTENSIBLE_ENUM;
 
+/// Calibrated RGB, the color space of a plain image representation.
+static NSColorSpaceName const NSColorSpaceNameCalibratedRGB = @"NSCalibratedRGBColorSpace";
+/// Device RGB.
+static NSColorSpaceName const NSColorSpaceNameDeviceRGB = @"NSDeviceRGBColorSpace";
+/// Calibrated gray, 0 black and 1 white.
+static NSColorSpaceName const NSColorSpaceNameCalibratedWhite = @"NSCalibratedWhiteColorSpace";
+/// Device gray, 0 black and 1 white.
+static NSColorSpaceName const NSColorSpaceNameDeviceWhite = @"NSDeviceWhiteColorSpace";
+
 /// A color: a set of components in one of a few color spaces (sRGB, Display
 /// P3, calibrated or device RGB, a gray scale, device CMYK), or a named system
 /// color. The system colors are catalog colors; here each has the value it
