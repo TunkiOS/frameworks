@@ -1,0 +1,141 @@
+#import <Foundation/Foundation.h>
+
+@class NSColor;
+@class NSWindow;
+
+NS_ASSUME_NONNULL_BEGIN
+
+/// How an image is resampled when it is scaled.
+typedef NS_ENUM(NSUInteger, NSImageInterpolation) {
+    /// Whatever the context prefers.
+    NSImageInterpolationDefault = 0,
+    /// No smoothing.
+    NSImageInterpolationNone = 1,
+    /// Fast, low-quality smoothing.
+    NSImageInterpolationLow = 2,
+    /// Slower smoothing of better quality.
+    NSImageInterpolationMedium = 4,
+    /// The best smoothing.
+    NSImageInterpolationHigh = 3,
+};
+
+/// How new drawing combines with what is already there: the Porter-Duff
+/// operations first, then the blend modes.
+typedef NS_ENUM(NSUInteger, NSCompositingOperation) {
+    /// Erases the destination.
+    NSCompositingOperationClear,
+    /// Replaces the destination with the source.
+    NSCompositingOperationCopy,
+    /// The source over the destination; the usual way to draw.
+    NSCompositingOperationSourceOver,
+    /// The source where the destination is opaque.
+    NSCompositingOperationSourceIn,
+    /// The source where the destination is clear.
+    NSCompositingOperationSourceOut,
+    /// The source over the destination, only where the destination is opaque.
+    NSCompositingOperationSourceAtop,
+    /// The destination over the source.
+    NSCompositingOperationDestinationOver,
+    /// The destination where the source is opaque.
+    NSCompositingOperationDestinationIn,
+    /// The destination where the source is clear.
+    NSCompositingOperationDestinationOut,
+    /// The destination over the source, only where the source is opaque.
+    NSCompositingOperationDestinationAtop,
+    /// Either, where they do not overlap.
+    NSCompositingOperationXOR,
+    /// Adds the colors and darkens.
+    NSCompositingOperationPlusDarker,
+    /// Retired; behaves as source over.
+    NSCompositingOperationHighlight,
+    /// Adds the colors and lightens.
+    NSCompositingOperationPlusLighter,
+    /// Multiplies the colors.
+    NSCompositingOperationMultiply,
+    /// Inverts, multiplies and inverts again.
+    NSCompositingOperationScreen,
+    /// Multiplies or screens, by the destination.
+    NSCompositingOperationOverlay,
+    /// The darker of the two.
+    NSCompositingOperationDarken,
+    /// The lighter of the two.
+    NSCompositingOperationLighten,
+    /// Brightens the destination by the source.
+    NSCompositingOperationColorDodge,
+    /// Darkens the destination by the source.
+    NSCompositingOperationColorBurn,
+    /// A gentle overlay.
+    NSCompositingOperationSoftLight,
+    /// A strong overlay.
+    NSCompositingOperationHardLight,
+    /// The absolute difference of the colors.
+    NSCompositingOperationDifference,
+    /// A lower-contrast difference.
+    NSCompositingOperationExclusion,
+    /// The source hue with the destination saturation and luminosity.
+    NSCompositingOperationHue,
+    /// The source saturation with the destination hue and luminosity.
+    NSCompositingOperationSaturation,
+    /// The source hue and saturation with the destination luminosity.
+    NSCompositingOperationColor,
+    /// The source luminosity with the destination hue and saturation.
+    NSCompositingOperationLuminosity,
+};
+
+/// The place drawing goes, kept here as plain state: whether its
+/// coordinates are flipped, the smoothing, compositing and pattern phase
+/// settings, and the fill and stroke colors. There is no surface behind it
+/// and nothing is drawn; a context made over a CoreGraphics context is not
+/// possible until the repository has one. The current context is a stack:
+/// saving pushes the current context with a copy of its settings, and
+/// restoring puts both back.
+NS_SWIFT_UI_ACTOR
+@interface NSGraphicsContext : NSObject
+
+/// A context for drawing into the window; it is not flipped and draws to the screen.
++ (NSGraphicsContext *)graphicsContextWithWindow:(NSWindow *)window NS_SWIFT_NAME(graphicsContext(window:));
+/// The initializer for the factory above, which is how Swift makes the context.
+- (instancetype)initWithWindow:(NSWindow *)window NS_SWIFT_NAME(init(window:));
+/// A context with no surface and the given orientation; for a platform backend and for tests.
++ (NSGraphicsContext *)_compatGraphicsContextFlipped:(BOOL)flipped NS_SWIFT_NAME(_compatContext(flipped:));
+
+/// The context drawing goes to now, or nil. Per program, not per thread.
+@property (class, nullable, strong) NSGraphicsContext *currentContext NS_SWIFT_NAME(current);
+/// Whether the current context draws to the screen; no if there is none.
++ (BOOL)currentContextDrawingToScreen;
+/// Remembers the current context and a copy of its settings on a stack.
++ (void)saveGraphicsState;
+/// Makes the context saved last current again, with the settings it had; nothing happens if nothing was saved.
++ (void)restoreGraphicsState;
+
+/// Whether the context draws to the screen.
+@property (readonly, getter=isDrawingToScreen) BOOL drawingToScreen NS_SWIFT_NAME(isDrawingToScreen);
+/// Remembers a copy of this context's settings on its own stack.
+- (void)saveGraphicsState;
+/// Puts back the settings saved last on this context's stack; nothing happens if nothing was saved.
+- (void)restoreGraphicsState;
+/// Pushes pending drawing to the surface; there is nothing to push.
+- (void)flushGraphics;
+/// Whether the y axis points down.
+@property (readonly, getter=isFlipped) BOOL flipped NS_SWIFT_NAME(isFlipped);
+/// Whether edges are smoothed. Yes by default.
+@property BOOL shouldAntialias;
+/// How scaled images are resampled.
+@property NSImageInterpolation imageInterpolation;
+/// Where tiled patterns start.
+@property NSPoint patternPhase;
+/// How new drawing combines with the old. Source over by default.
+@property NSCompositingOperation compositingOperation;
+
+/// The fill color set by -[NSColor setFill]; black until one is set.
+@property (readonly, strong) NSColor *_compatFillColor NS_SWIFT_NAME(_compatFillColor);
+/// The stroke color set by -[NSColor setStroke]; black until one is set.
+@property (readonly, strong) NSColor *_compatStrokeColor NS_SWIFT_NAME(_compatStrokeColor);
+/// For -[NSColor setFill]: records the fill color.
+- (void)_compatSetFillColor:(NSColor *)color NS_SWIFT_NAME(_compatSetFill(_:));
+/// For -[NSColor setStroke]: records the stroke color.
+- (void)_compatSetStrokeColor:(NSColor *)color NS_SWIFT_NAME(_compatSetStroke(_:));
+
+@end
+
+NS_ASSUME_NONNULL_END
