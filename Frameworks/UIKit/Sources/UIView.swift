@@ -288,6 +288,34 @@ extension UIView {
         return view.convert(rect, to: self)
     }
 
+    // MARK: Gesture recognizers
+
+    /// The recognizers attached to the view, in the order they were added. Setting the list attaches
+    /// each one and detaches those left out.
+    @objc var gestureRecognizers: [UIGestureRecognizer]? {
+        get { record.gestures.isEmpty ? nil : record.gestures }
+        set {
+            for old in record.gestures where !(newValue ?? []).contains(where: { $0 === old }) { removeGestureRecognizer(old) }
+            for added in newValue ?? [] { addGestureRecognizer(added) }
+        }
+    }
+
+    /// Attaches a recognizer; one attached to another view is taken from it first.
+    @objc(addGestureRecognizer:) func addGestureRecognizer(_ gestureRecognizer: UIGestureRecognizer) {
+        if gestureRecognizer.record.view === self { return }
+        gestureRecognizer.record.view?.removeGestureRecognizer(gestureRecognizer)
+        gestureRecognizer.record.view = self
+        record.gestures.append(gestureRecognizer)
+    }
+
+    /// Detaches a recognizer; one that has begun is cancelled.
+    @objc(removeGestureRecognizer:) func removeGestureRecognizer(_ gestureRecognizer: UIGestureRecognizer) {
+        guard record.gestures.contains(where: { $0 === gestureRecognizer }) else { return }
+        gestureRecognizer.interrupt()
+        record.gestures.removeAll { $0 === gestureRecognizer }
+        gestureRecognizer.record.view = nil
+    }
+
     // MARK: Layout and display
 
     /// Marks the view for layout.
@@ -300,7 +328,10 @@ extension UIView {
         if record.needsLayout {
             record.needsLayout = false
             record.laying = true
+            let controller = record.owner as? UIViewController
+            controller?.viewWillLayoutSubviews()
             layoutSubviews()
+            controller?.viewDidLayoutSubviews()
             record.laying = false
         }
         for subview in record.subviews { subview.layoutIfNeeded() }
@@ -491,4 +522,5 @@ final class ViewRecord {
     var needsDisplay = false
     var dirty = CGRect.null
     weak var owner: UIResponder?
+    var gestures: [UIGestureRecognizer] = []
 }

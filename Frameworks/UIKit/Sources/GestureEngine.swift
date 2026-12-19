@@ -1,0 +1,276 @@
+import Foundation
+import CoreGraphics
+
+/// What the window needs to remember about a touch for the recognizers watching it, and for the view
+/// that the recognizers may hold messages from.
+final class GestureTouchState {
+    /// The recognizers the touch goes to.
+    var recognizers: [UIGestureRecognizer] = []
+    /// Whether the view has been sent `touchesBegan`.
+    var delivered = false
+    /// Whether `touchesBegan` is held back until the recognizers that delay it have decided.
+    var heldBegan = false
+    /// Whether `touchesEnded` is held back in the same way.
+    var heldEnded = false
+    /// Whether the view has been told the touch is over, by cancellation or by its end.
+    var closed = false
+}
+
+/// The part of gesture recognition that spans recognizers: which touches go to which recognizer, the
+/// order in which recognizers wait for each other, the failure of those another recognizer prevents, and
+/// the messages the view is held back from or cancelled in.
+@MainActor
+enum GestureEngine {
+    private static var live: [WeakRecognizer] = []
+    private static var tracked: [UITouch] = []
+    /// How many touch deliveries or time steps are going on; outside of one, a state set directly is settled at once.
+    private static var depth = 0
+
+    /// Runs a step of delivery: settling waits until the outermost one is over.
+    static func run(_ body: () -> Void) {
+        depth += 1
+        defer { depth -= 1 }
+        body()
+    }
+
+    static var recognizers: [UIGestureRecognizer] { live.compactMap(\.value) }
+
+    // MARK: Touches in
+
+    /// Finds the recognizers a new touch goes to: those of the hit view and each view above it that are
+    /// enabled and whose delegates accept the touch.
+    static func attach(_ touch: UITouch, hitView: UIView?) {
+        var found: [UIGestureRecognizer] = []
+        var current = hitView
+        while let view = current {
+            for recognizer in view.record.gestures where recognizer.record.enabled && !found.contains(where: { $0 === recognizer }) {
+                if recognizer.record.delegate?.gestureRecognizer?(recognizer, shouldReceive: touch) ?? true {
+                    found.append(recognizer)
+                }
+            }
+            current = view.superview
+        }
+        guard !found.isEmpty else { return }
+        touch._compatSetGestureRecognizers(found)
+        tracked.append(touch)
+        for recognizer in found {
+            recognizer.record.inPlay = true
+            if !live.contains(where: { $0.value === recognizer }) { live.append(WeakRecognizer(recognizer)) }
+        }
+    }
+
+    /// Sends touches of one phase to the recognizers that follow them, each recognizer the touches it
+    /// follows, in the order the recognizers first appear.
+    static func feed(_ phase: UITouch.Phase, _ touches: [UITouch], event: UIEvent) {
+        var order: [UIGestureRecognizer] = []
+        var share: [ObjectIdentifier: [UITouch]] = [:]
+        for touch in touches {
+            for recognizer in touch.gestureRecognizers where recognizer.record.enabled && recognizer.record.view != nil
+                && !recognizer.record.ignored.contains(ObjectIdentifier(touch)) {
+                let key = ObjectIdentifier(recognizer)
+                if share[key] == nil { order.append(recognizer) }
+                share[key, default: []].append(touch)
+            }
+        }
+        for recognizer in order {
+            let own = share[ObjectIdentifier(recognizer)] ?? []
+            if phase == .began { recognizer.record.touches.append(contentsOf: own.filter { touch in !recognizer.record.touches.contains { $0 === touch } }) }
+            let set = Set(own)
+            if !recognizer.record.touches.isEmpty { recognizer.record.lastCentroid = recognizer.location(in: nil) }
+            switch phase {
+            case .began: recognizer.touchesBegan(set, with: event)
+            case .moved: recognizer.touchesMoved(set, with: event)
+            case .ended: recognizer.touchesEnded(set, with: event)
+            default: recognizer.touchesCancelled(set, with: event)
+            }
+            if phase == .ended || phase == .cancelled {
+                recognizer.record.touches.removeAll { touch in own.contains { $0 === touch } }
+            }
+        }
+        // A recognizer that took no part (turned off, say) still lets go of touches that are over.
+        if phase == .ended || phase == .cancelled {
+            for touch in touches {
+                for recognizer in touch.gestureRecognizers { recognizer.record.touches.removeAll { $0 === touch } }
+            }
+        }
+    }
+
+    // MARK: Messages to the view
+
+    /// Whether the touch's message for this phase goes to its view now; a message that is held back is
+    /// sent by `settle` once the recognizers have decided.
+    static func shouldDeliver(_ touch: UITouch, _ phase: UITouch.Phase) -> Bool {
+        let state = touch.gestureState
+        guard !state.recognizers.isEmpty else { return true }
+        guard !state.closed else { return false }
+        switch phase {
+        case .began:
+            if gates(state, ended: false) { state.heldBegan = true; return false }
+            state.delivered = true
+            return true
+        case .moved:
+            return !state.heldBegan
+        case .ended:
+            if state.heldBegan || gates(state, ended: true) { state.heldEnded = true; return false }
+            state.closed = true
+            return true
+        default:
+            let sent = state.delivered
+            state.closed = true
+            return sent
+        }
+    }
+
+    /// Whether a recognizer that delays the message is still undecided.
+    private static func gates(_ state: GestureTouchState, ended: Bool) -> Bool {
+        state.recognizers.contains { recognizer in
+            let record = recognizer.record
+            guard record.enabled, record.state == .possible else { return false }
+            if ended { return record.delaysEnded && (record.pending != nil || record.waiting) }
+            return record.delaysBegan && record.inPlay
+        }
+    }
+
+    /// Acts on what the recognizers have decided: a touch whose recognizer recognized its gesture is
+    /// cancelled in its view, and held messages whose recognizers are done go out.
+    static func settle(event: UIEvent?) {
+        for touch in tracked {
+            let state = touch.gestureState
+            guard let view = touch.view, !state.closed else { continue }
+            let cancelling = state.recognizers.contains { $0.record.cancelsTouches && $0.isRecognized }
+            if cancelling {
+                if state.delivered { view.touchesCancelled([touch], with: event) }
+                state.closed = true
+                state.heldBegan = false
+                state.heldEnded = false
+                continue
+            }
+            if state.heldBegan && !gates(state, ended: false) {
+                state.heldBegan = false
+                state.delivered = true
+                view.touchesBegan([touch], with: event)
+            }
+            if state.heldEnded && !state.heldBegan && !gates(state, ended: true) {
+                state.heldEnded = false
+                state.closed = true
+                view.touchesEnded([touch], with: event)
+            }
+        }
+        tracked.removeAll { $0.gestureState.closed }
+    }
+
+    /// Puts recognizers whose gesture is over, with no touches left, back to possible, and forgets
+    /// those with nothing going on.
+    static func finish() {
+        for recognizer in recognizers {
+            let record = recognizer.record
+            let over = record.state == .ended || record.state == .cancelled || record.state == .failed
+            if over && record.touches.isEmpty {
+                recognizer.reset()
+                record.state = .possible
+                record.pending = nil
+                record.waiting = false
+            }
+            if record.state == .possible && record.touches.isEmpty && record.pending == nil && !record.waiting {
+                record.inPlay = false
+            }
+        }
+        live.removeAll { $0.value == nil || $0.value?.record.inPlay == false }
+    }
+
+    /// Tells every recognizer in play that time reached a moment, then settles.
+    static func advance(to time: TimeInterval) {
+        run {
+            for recognizer in recognizers where recognizer.record.inPlay { recognizer._compatTimeAdvanced(to: time) }
+            reevaluate()
+            settle(event: nil)
+            finish()
+        }
+    }
+
+    // MARK: Recognizers among each other
+
+    /// The recognizers in play that this one must wait for: those it was told to wait for, and those
+    /// either side's delegate or subclass asks for.
+    static func requirements(of recognizer: UIGestureRecognizer) -> [UIGestureRecognizer] {
+        var found = recognizer.record.requirements.compactMap(\.value)
+        for other in related(to: recognizer) where !found.contains(where: { $0 === other }) {
+            let asked = recognizer.shouldRequireFailure(of: other)
+                || (recognizer.record.delegate?.gestureRecognizer?(recognizer, shouldRequireFailureOf: other) ?? false)
+                || other.shouldBeRequiredToFail(by: recognizer)
+                || (other.record.delegate?.gestureRecognizer?(other, shouldBeRequiredToFailBy: recognizer) ?? false)
+            if asked { found.append(other) }
+        }
+        return found.filter { $0.record.inPlay && $0.record.enabled }
+    }
+
+    /// Whether the recognizer has to wait: one it requires is still undecided.
+    static func isBlocked(_ recognizer: UIGestureRecognizer) -> Bool {
+        requirements(of: recognizer).contains { $0.record.state == .possible }
+    }
+
+    /// The other recognizers in play whose views are on one chain with this one's.
+    private static func related(to recognizer: UIGestureRecognizer) -> [UIGestureRecognizer] {
+        guard let view = recognizer.record.view else { return [] }
+        return recognizers.filter { other in
+            guard other !== recognizer, other.record.inPlay, let otherView = other.record.view else { return false }
+            return view.isDescendant(of: otherView) || otherView.isDescendant(of: view)
+        }
+    }
+
+    private static func simultaneous(_ first: UIGestureRecognizer, _ second: UIGestureRecognizer) -> Bool {
+        (first.record.delegate?.gestureRecognizer?(first, shouldRecognizeSimultaneouslyWith: second) ?? false)
+            || (second.record.delegate?.gestureRecognizer?(second, shouldRecognizeSimultaneouslyWith: first) ?? false)
+    }
+
+    /// Reacts to a state change: a recognizer that recognized stops the others it prevents, and a change
+    /// may release or fail the recognizers waiting on this one.
+    static func stateChanged(_ recognizer: UIGestureRecognizer, from old: UIGestureRecognizer.State) {
+        let new = recognizer.record.state
+        if new != .possible {
+            recognizer.record.inPlay = true
+            if !live.contains(where: { $0.value === recognizer }) { live.append(WeakRecognizer(recognizer)) }
+        }
+        if new == .began || (new == .ended && old == .possible) {
+            for other in related(to: recognizer) where !simultaneous(recognizer, other)
+                && recognizer.canPrevent(other) && other.canBePrevented(by: recognizer) {
+                switch other.record.state {
+                case .possible:
+                    other.record.pending = nil
+                    other.commit(.failed)
+                case .began, .changed:
+                    other.commit(.cancelled)
+                default:
+                    break
+                }
+            }
+        }
+        reevaluate()
+        if depth == 0 {
+            settle(event: nil)
+            finish()
+        }
+    }
+
+    /// Settles the recognizers that reached a state while waiting: failed if what they waited for was
+    /// recognized, released if it all failed.
+    static func reevaluate() {
+        var progressed = true
+        while progressed {
+            progressed = false
+            for recognizer in recognizers {
+                guard let pending = recognizer.record.pending, recognizer.record.state == .possible else { continue }
+                let needed = requirements(of: recognizer)
+                if needed.contains(where: { $0.isRecognized }) {
+                    recognizer.record.pending = nil
+                    recognizer.commit(.failed)
+                    progressed = true
+                } else if !needed.contains(where: { $0.record.state == .possible }) {
+                    recognizer.record.pending = nil
+                    recognizer.commit(pending)
+                    progressed = true
+                }
+            }
+        }
+    }
+}

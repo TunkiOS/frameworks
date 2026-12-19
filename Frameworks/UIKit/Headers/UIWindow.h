@@ -1,6 +1,8 @@
 #import <UIKit/UIView.h>
 #import <UIKit/UIScreen.h>
 
+@class UIViewController;
+
 NS_ASSUME_NONNULL_BEGIN
 
 /// How far in front a window is: higher levels are in front of lower ones.
@@ -18,6 +20,10 @@ NS_SWIFT_UI_ACTOR
 @property (nonatomic, readonly) UIScreen *screen;
 /// The window's depth order among windows.
 @property (nonatomic) UIWindowLevel windowLevel;
+/// The controller whose view fills the window; setting one takes the old
+/// one's view out, puts the new one's in, and runs the appearance calls if
+/// the window is shown.
+@property (nullable, nonatomic, strong) UIViewController *rootViewController;
 /// Whether this is the window that receives keyboard input.
 @property (nonatomic, readonly, getter=isKeyWindow) BOOL keyWindow;
 /// Makes the window the key one; the previous key window resigns.
@@ -29,7 +35,9 @@ NS_SWIFT_UI_ACTOR
 - (void)resignKeyWindow;
 
 /// Sends an event to the views: a touch is hit-tested against the window's
-/// views when it begins, and goes to that view until it ends.
+/// views when it begins, goes first to the gesture recognizers of the hit
+/// view and its superviews, and then to the hit view until it ends, unless
+/// a recognizer holds it back or cancels it.
 - (void)sendEvent:(UIEvent *)event NS_SWIFT_NAME(sendEvent(_:));
 
 /// Conversions between the coordinates of two windows; nil is the screen.

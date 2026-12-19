@@ -7,7 +7,7 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-@class UIWindow;
+@class UIWindow, UIGestureRecognizer;
 
 /// Which parts of a view stretch when its superview changes size.
 typedef NS_OPTIONS(NSUInteger, UIViewAutoresizing) {
@@ -125,6 +125,14 @@ NS_SWIFT_UI_ACTOR
 - (void)setNeedsDisplayInRect:(CGRect)rect NS_SWIFT_NAME(setNeedsDisplay(_:));
 /// Called to draw the view's content; a subclass overrides it.
 - (void)drawRect:(CGRect)rect;
+
+// MARK: Gesture recognizers
+
+/// The recognizers watching this view's touches, and the touches of its subviews.
+@property (nullable, nonatomic, copy) NSArray<__kindof UIGestureRecognizer *> *gestureRecognizers;
+/// Attaches a recognizer, taking it from the view it was on; removes one.
+- (void)addGestureRecognizer:(UIGestureRecognizer *)gestureRecognizer;
+- (void)removeGestureRecognizer:(UIGestureRecognizer *)gestureRecognizer;
 
 // MARK: Code that runs layout and display, and the tests
 
