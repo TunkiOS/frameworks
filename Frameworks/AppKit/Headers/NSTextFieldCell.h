@@ -1,0 +1,42 @@
+#import <Foundation/Foundation.h>
+#import <AppKit/NSActionCell.h>
+
+@class NSColor;
+
+NS_ASSUME_NONNULL_BEGIN
+
+/// How the bezel of a text field is shaped.
+typedef NS_ENUM(NSUInteger, NSTextFieldBezelStyle) {
+    /// A square bezel.
+    NSTextFieldSquareBezel = 0,
+    /// Rounded ends.
+    NSTextFieldRoundedBezel = 1,
+} NS_SWIFT_NAME(NSTextField.BezelStyle);
+
+/// The cell of a text field: the color of its text and background, whether it
+/// draws the background, the placeholder, and the bezel style. A plain one is
+/// not editable, is not selectable, and holds the string "Field".
+NS_SWIFT_UI_ACTOR
+@interface NSTextFieldCell : NSActionCell
+
+/// Makes a cell holding the string "Field", in the 13 point system font.
+- (instancetype)init NS_DESIGNATED_INITIALIZER;
+/// Makes a cell holding the string.
+- (instancetype)initTextCell:(NSString *)string NS_DESIGNATED_INITIALIZER;
+/// Makes a cell for the image.
+- (instancetype)initImageCell:(nullable NSImage *)image NS_DESIGNATED_INITIALIZER;
+
+/// The color of the text: the system's control text color unless set.
+@property (nullable, strong) NSColor *textColor;
+/// The color of the background: the system's text background color unless set.
+@property (nullable, strong) NSColor *backgroundColor;
+/// Whether the background is drawn.
+@property BOOL drawsBackground;
+/// Text shown in gray while the cell is empty, or nil.
+@property (nullable, copy) NSString *placeholderString;
+/// How the bezel is shaped, when the cell has one.
+@property NSTextFieldBezelStyle bezelStyle;
+
+@end
+
+NS_ASSUME_NONNULL_END

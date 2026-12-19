@@ -1,0 +1,95 @@
+#import <Foundation/Foundation.h>
+#import <AppKit/NSControl.h>
+#import <AppKit/NSTextFieldCell.h>
+
+@class NSColor;
+@protocol NSTextFieldDelegate;
+
+NS_ASSUME_NONNULL_BEGIN
+
+/// What a control's delegate hears of editing. Every method is optional.
+@protocol NSControlTextEditingDelegate <NSObject>
+@optional
+/// Editing began: the first change was made.
+- (void)controlTextDidBeginEditing:(NSNotification *)obj;
+/// Editing ended: the field gave up the keyboard focus.
+- (void)controlTextDidEndEditing:(NSNotification *)obj;
+/// The text changed.
+- (void)controlTextDidChange:(NSNotification *)obj;
+/// Asked when editing ends after a change, whether the value is acceptable.
+- (BOOL)control:(NSControl *)control isValidObject:(nullable id)obj;
+@end
+
+/// What a text field's delegate hears of editing. It adds nothing to a control's.
+@protocol NSTextFieldDelegate <NSControlTextEditingDelegate>
+@end
+
+/// A control that shows a line of text, a label, or lets the user edit it. A
+/// field is a label, a selectable label or an editable box by its flags. While
+/// it is the first responder and editable it is editing: keys given to it
+/// change its text, and the delegate hears of it. There is no field editor
+/// here, so the window's first responder stays the field itself.
+NS_SWIFT_UI_ACTOR
+@interface NSTextField : NSControl
+
+/// Makes an editable field with the frame.
+- (instancetype)initWithFrame:(NSRect)frameRect NS_DESIGNATED_INITIALIZER;
+/// Makes an editable field with an empty frame.
+- (instancetype)init NS_DESIGNATED_INITIALIZER;
+
+/// A label: not editable or selectable, without a border or background, aligned by the reading direction.
++ (NSTextField *)labelWithString:(NSString *)stringValue NS_SWIFT_NAME(label(string:));
+/// A label that wraps, and whose text can be selected.
++ (NSTextField *)wrappingLabelWithString:(NSString *)stringValue NS_SWIFT_NAME(wrappingLabel(string:));
+/// An editable field holding the string, which sends its action when editing ends.
++ (NSTextField *)textFieldWithString:(NSString *)stringValue NS_SWIFT_NAME(textField(string:));
+
+/// Whether the user can edit the text. A field made with a frame is editable.
+@property (getter=isEditable) BOOL editable NS_SWIFT_NAME(isEditable);
+/// Whether the user can select the text.
+@property (getter=isSelectable) BOOL selectable NS_SWIFT_NAME(isSelectable);
+/// Text shown while the field is empty, or nil.
+@property (nullable, copy) NSString *placeholderString;
+/// The color of the text.
+@property (nullable, strong) NSColor *textColor;
+/// The color of the background.
+@property (nullable, strong) NSColor *backgroundColor;
+/// Whether the background is drawn.
+@property BOOL drawsBackground;
+/// Whether the field has a bezel.
+@property (getter=isBezeled) BOOL bezeled NS_SWIFT_NAME(isBezeled);
+/// Whether the field has a plain border. Giving it one takes the bezel off, and taking it off does too.
+@property (getter=isBordered) BOOL bordered NS_SWIFT_NAME(isBordered);
+/// The shape of the bezel.
+@property NSTextFieldBezelStyle bezelStyle;
+/// The delegate, not retained.
+@property (nullable, weak) id<NSTextFieldDelegate> delegate;
+/// The most lines shown, or 0 for no limit.
+@property NSInteger maximumNumberOfLines;
+/// The width at which a wrapping field breaks its lines, or 0.
+@property CGFloat preferredMaxLayoutWidth;
+/// Makes the field the first responder and selects all its text.
+- (void)selectText:(nullable id)sender;
+/// The class of a text field's cell: NSTextFieldCell.
+@property (class, nullable, readonly) Class cellClass;
+/// Yes: a field's coordinates start at the top.
+@property (readonly, getter=isFlipped) BOOL flipped NS_SWIFT_NAME(isFlipped);
+/// Whether the field takes the keyboard focus: if it is enabled and editable.
+@property (readonly) BOOL acceptsFirstResponder;
+/// Begins editing, with all the text selected, if the field is editable.
+- (BOOL)becomeFirstResponder;
+/// Ends editing, if the delegate agrees to the value, and tells it and observers so.
+- (BOOL)resignFirstResponder;
+/// Ends editing and puts the text back as it was when editing began; whether the field was editing.
+- (BOOL)abortEditing;
+/// While editing, changes the text by the characters of the key event: return sends the action, delete takes characters off, others are added. Other keys go up the responder chain.
+- (void)keyDown:(NSEvent *)event NS_SWIFT_NAME(keyDown(with:));
+
+/// Whether the field is editing: it is editable, it is the first responder, and it has not given the focus up.
+@property (readonly) BOOL _compatIsEditing;
+/// The selected range of the text while editing; the whole text after the field becomes first responder or return is pressed, and an empty range at the end after typing.
+@property (readonly) NSRange _compatSelectedRange;
+
+@end
+
+NS_ASSUME_NONNULL_END

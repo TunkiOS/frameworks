@@ -10,7 +10,7 @@ extension NSMenuItem {
     private var itemModifierMask: NSEvent.ModifierFlags = .command
     private var itemAllowsWhenHidden = false
     private var itemTag = 0
-    private var itemState: NSControlStateValue = .off
+    private var itemState: NSControl.StateValue = .off
     private var itemEnabled = true
     private var itemHidden = false
     private var itemSeparator = false
@@ -104,7 +104,7 @@ extension NSMenuItem {
     }
 
     /// Check mark, dash or none.
-    @objc var state: NSControlStateValue {
+    @objc var state: NSControl.StateValue {
         get { itemState }
         set {
             guard newValue != itemState else { return }

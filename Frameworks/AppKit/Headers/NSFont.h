@@ -1,0 +1,121 @@
+#import <Foundation/Foundation.h>
+#import <CoreGraphics/CoreGraphics.h>
+#import <AppKit/NSCell.h>
+
+NS_ASSUME_NONNULL_BEGIN
+
+/// How heavy a font's strokes are, from -1 (thinnest) to 1 (heaviest). The
+/// named values below are the ones the system fonts come in.
+typedef CGFloat NSFontWeight NS_TYPED_EXTENSIBLE_ENUM NS_SWIFT_NAME(NSFont.Weight);
+
+/// The thinnest weight.
+static const NSFontWeight NSFontWeightUltraLight NS_SWIFT_NAME(ultraLight) = -0.8;
+/// A very thin weight.
+static const NSFontWeight NSFontWeightThin NS_SWIFT_NAME(thin) = -0.6;
+/// A light weight.
+static const NSFontWeight NSFontWeightLight NS_SWIFT_NAME(light) = -0.4;
+/// The normal weight.
+static const NSFontWeight NSFontWeightRegular NS_SWIFT_NAME(regular) = 0.0;
+/// A little heavier than regular.
+static const NSFontWeight NSFontWeightMedium NS_SWIFT_NAME(medium) = 0.23;
+/// Heavier than medium.
+static const NSFontWeight NSFontWeightSemibold NS_SWIFT_NAME(semibold) = 0.3;
+/// The usual bold.
+static const NSFontWeight NSFontWeightBold NS_SWIFT_NAME(bold) = 0.4;
+/// Heavier than bold.
+static const NSFontWeight NSFontWeightHeavy NS_SWIFT_NAME(heavy) = 0.56;
+/// The heaviest weight.
+static const NSFontWeight NSFontWeightBlack NS_SWIFT_NAME(black) = 0.62;
+
+/// A typeface at a size. This holds the name, the size and the metrics of the
+/// font as plain values; it has no glyphs and measures no text. The system
+/// fonts and a few well-known ones (Helvetica, Menlo) are known, with the
+/// metrics the system reports for them; a name that is not known gives nil.
+/// A font never changes after it is made.
+NS_SWIFT_UI_ACTOR
+@interface NSFont : NSObject <NSCopying>
+
+/// The system font at the size; a size of zero or less gives the standard size.
++ (NSFont *)systemFontOfSize:(CGFloat)fontSize NS_SWIFT_NAME(systemFont(ofSize:));
+/// The system font at the size, in the weight that is nearest to the one asked for.
++ (NSFont *)systemFontOfSize:(CGFloat)fontSize weight:(NSFontWeight)weight NS_SWIFT_NAME(systemFont(ofSize:weight:));
+/// The bold system font at the size.
++ (NSFont *)boldSystemFontOfSize:(CGFloat)fontSize NS_SWIFT_NAME(boldSystemFont(ofSize:));
+/// The system's fixed-width font at the size, in the weight nearest to the one asked for.
++ (NSFont *)monospacedSystemFontOfSize:(CGFloat)fontSize weight:(NSFontWeight)weight NS_SWIFT_NAME(monospacedSystemFont(ofSize:weight:));
+/// The system font with digits of equal width. Here its digits are not told apart from the plain system font's.
++ (NSFont *)monospacedDigitSystemFontOfSize:(CGFloat)fontSize weight:(NSFontWeight)weight NS_SWIFT_NAME(monospacedDigitSystemFont(ofSize:weight:));
+/// The font of labels; a size of zero or less gives ten points.
++ (NSFont *)labelFontOfSize:(CGFloat)fontSize NS_SWIFT_NAME(labelFont(ofSize:));
+/// The font of messages and alerts.
++ (NSFont *)messageFontOfSize:(CGFloat)fontSize NS_SWIFT_NAME(messageFont(ofSize:));
+/// The font of menu items.
++ (NSFont *)menuFontOfSize:(CGFloat)fontSize NS_SWIFT_NAME(menuFont(ofSize:));
+/// The font of the menu bar.
++ (NSFont *)menuBarFontOfSize:(CGFloat)fontSize NS_SWIFT_NAME(menuBarFont(ofSize:));
+/// The font of window title bars.
++ (NSFont *)titleBarFontOfSize:(CGFloat)fontSize NS_SWIFT_NAME(titleBarFont(ofSize:));
+/// The font of palette windows; a size of zero or less gives eleven points.
++ (NSFont *)paletteFontOfSize:(CGFloat)fontSize NS_SWIFT_NAME(paletteFont(ofSize:));
+/// The font of tool tips; a size of zero or less gives eleven points.
++ (NSFont *)toolTipsFontOfSize:(CGFloat)fontSize NS_SWIFT_NAME(toolTipsFont(ofSize:));
+/// The font of the contents of controls such as text fields; a size of zero or less gives twelve points.
++ (NSFont *)controlContentFontOfSize:(CGFloat)fontSize NS_SWIFT_NAME(controlContentFont(ofSize:));
+/// The user's chosen font for documents: Helvetica, twelve points unless asked otherwise.
++ (nullable NSFont *)userFontOfSize:(CGFloat)fontSize NS_SWIFT_NAME(userFont(ofSize:));
+/// The user's chosen fixed-width font: Menlo, eleven points unless asked otherwise.
++ (nullable NSFont *)userFixedPitchFontOfSize:(CGFloat)fontSize NS_SWIFT_NAME(userFixedPitchFont(ofSize:));
+/// The known font with the PostScript name at the size, or nil. A size of zero or less gives twelve points.
++ (nullable NSFont *)fontWithName:(NSString *)fontName size:(CGFloat)fontSize NS_SWIFT_NAME(font(withName:size:));
+
+/// The size of the system font in controls of regular size: 13.
+@property (class, readonly) CGFloat systemFontSize;
+/// The size of the system font in small controls: 11.
+@property (class, readonly) CGFloat smallSystemFontSize;
+/// The size of the label font: 10.
+@property (class, readonly) CGFloat labelFontSize;
+/// The system font size for a control size: 13, 11, 9, and 13 for large.
++ (CGFloat)systemFontSizeForControlSize:(NSControlSize)controlSize NS_SWIFT_NAME(systemFontSize(for:));
+
+/// The same typeface at another size.
+- (NSFont *)fontWithSize:(CGFloat)fontSize NS_SWIFT_NAME(withSize(_:));
+
+/// The PostScript name, such as "Helvetica-Bold", or the system font's own name.
+@property (readonly, copy) NSString *fontName;
+/// The size in points.
+@property (readonly) CGFloat pointSize;
+/// The name of the family the font is in, or nil.
+@property (nullable, readonly, copy) NSString *familyName;
+/// The name shown to people, or nil.
+@property (nullable, readonly, copy) NSString *displayName;
+/// How far glyphs rise above the baseline.
+@property (readonly) CGFloat ascender;
+/// How far glyphs fall below the baseline; negative.
+@property (readonly) CGFloat descender;
+/// The extra space between lines.
+@property (readonly) CGFloat leading;
+/// The height of a capital letter.
+@property (readonly) CGFloat capHeight;
+/// The height of a small x.
+@property (readonly) CGFloat xHeight;
+/// The slant of italic text in degrees, 0 for upright.
+@property (readonly) CGFloat italicAngle;
+/// The distance of an underline from the baseline; negative below it.
+@property (readonly) CGFloat underlinePosition;
+/// The thickness of an underline.
+@property (readonly) CGFloat underlineThickness;
+/// Whether every glyph is as wide as the others.
+@property (readonly, getter=isFixedPitch) BOOL fixedPitch NS_SWIFT_NAME(isFixedPitch);
+/// A rectangle that holds every glyph of the font.
+@property (readonly) NSRect boundingRectForFont;
+/// The widest advance and tallest of any glyph.
+@property (readonly) NSSize maximumAdvancement;
+
+/// Two fonts are equal when their names and sizes are.
+- (BOOL)isEqual:(nullable id)object;
+/// A hash of the name and the size.
+@property (readonly) NSUInteger hash;
+
+@end
+
+NS_ASSUME_NONNULL_END

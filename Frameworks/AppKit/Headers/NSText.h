@@ -1,0 +1,20 @@
+#import <Foundation/Foundation.h>
+
+NS_ASSUME_NONNULL_BEGIN
+
+/// How lines of text sit between the left and right edges of their box.
+/// The numbering is the one the system uses today: center is 1 and right is 2.
+typedef NS_ENUM(NSInteger, NSTextAlignment) {
+    /// Lines start at the left edge.
+    NSTextAlignmentLeft = 0,
+    /// Lines are centered.
+    NSTextAlignmentCenter = 1,
+    /// Lines end at the right edge.
+    NSTextAlignmentRight = 2,
+    /// Lines fill the width, stretching the spaces.
+    NSTextAlignmentJustified = 3,
+    /// Left or right, whichever the script of the text calls for.
+    NSTextAlignmentNatural = 4,
+};
+
+NS_ASSUME_NONNULL_END

@@ -1,21 +1,11 @@
 #import <Foundation/Foundation.h>
 #import <AppKit/NSEvent.h>
+#import <AppKit/NSCell.h>
 #import <AppKit/NSUserInterfaceValidation.h>
 
 @class NSMenu;
 
 NS_ASSUME_NONNULL_BEGIN
-
-/// The three values of a two-or-three-state element such as a menu item
-/// with a check mark.
-typedef NS_ENUM(NSInteger, NSControlStateValue) {
-    /// A dash: some of what the item stands for is on.
-    NSControlStateValueMixed = -1,
-    /// No mark.
-    NSControlStateValueOff = 0,
-    /// A check mark.
-    NSControlStateValueOn = 1,
-};
 
 /// One entry of a menu: a title, an action to send, a key equivalent, or a
 /// submenu to open. A separator is an item that only draws a line. An item
