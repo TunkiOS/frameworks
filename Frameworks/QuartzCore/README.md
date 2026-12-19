@@ -105,6 +105,10 @@ public API, and `Tests/LayerTests.swift` pins them.
   `CAAnimation` is a `CAAction`: run for a key, it is added to the layer
   under that key. `-_compatRunAnimationEventsAtTime:` does the same at a
   chosen time.
+- A transaction's completion block waits for the animations added while it
+  was open: it runs, on the main queue, after the last has finished or been
+  removed (at once if there were none). Animations of an inner transaction
+  hold only that one.
 
 ## Notes
 
@@ -132,7 +136,6 @@ Everything else. In particular:
   action for any key and start none either; it takes a layer in a
   rendered tree.) Nothing else changes with them: an animation can be an
   action, so a layer whose `actions` hold one runs it.
-- Waiting for animations before a transaction's completion block runs.
 - `transform.rotation.x` and `.y` read and set a rotation by the simple
   rule (the angle of one row of the matrix), which is right for a single
   rotation and not for a matrix that combines turns about several axes.
