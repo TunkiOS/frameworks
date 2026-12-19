@@ -1,0 +1,184 @@
+#import <Foundation/Foundation.h>
+#import <AppKit/NSEvent.h>
+#import <AppKit/NSMenu.h>
+#import <AppKit/NSResponder.h>
+#import <AppKit/NSUserInterfaceValidation.h>
+#import <AppKit/NSWindow.h>
+
+@protocol NSApplicationDelegate;
+
+NS_ASSUME_NONNULL_BEGIN
+
+/// Whether and how the program shows itself to the user.
+typedef NS_ENUM(NSInteger, NSApplicationActivationPolicy) {
+    /// An ordinary application, with a presence in the dock and a menu bar.
+    NSApplicationActivationPolicyRegular,
+    /// No dock presence or menu bar, but it may be activated.
+    NSApplicationActivationPolicyAccessory,
+    /// It may not show windows or be activated.
+    NSApplicationActivationPolicyProhibited,
+} NS_SWIFT_NAME(NSApplication.ActivationPolicy);
+
+/// What the delegate answers when asked whether the program may quit.
+typedef NS_ENUM(NSUInteger, NSApplicationTerminateReply) {
+    /// Do not quit.
+    NSTerminateCancel = 0,
+    /// Quit now.
+    NSTerminateNow = 1,
+    /// Not yet: the delegate will say when, with replyToApplicationShouldTerminate:.
+    NSTerminateLater = 2,
+} NS_SWIFT_NAME(NSApplication.TerminateReply);
+
+/// The program as a whole: its windows, its main menu, its delegate and the
+/// loop that takes events from a queue and sends them out. There is one,
+/// made the first time it is asked for. Nothing here talks to an operating
+/// system. A platform backend feeds the queue with postEvent:atStart: (from
+/// any thread) or with an event source it installs, and may report
+/// activation and window changes; the program's own code sees the same
+/// calls it would on a Mac. run keeps going until stop: or terminate: is
+/// called, and terminate: ends with a handler the backend installs.
+NS_SWIFT_UI_ACTOR
+@interface NSApplication : NSResponder <NSUserInterfaceValidations, NSMenuItemValidation>
+
+/// The one application; the first call makes it from the class it is sent to, so a subclass asks first to be the one.
+@property (class, readonly, strong) __kindof NSApplication *sharedApplication NS_SWIFT_NAME(shared);
+
+/// Makes the application and records it as the shared one, unless there already is one.
+- (instancetype)init NS_DESIGNATED_INITIALIZER;
+
+/// The object told about the launch, activation, hiding and quitting. Not retained.
+@property (nullable, weak) id<NSApplicationDelegate> delegate;
+
+// MARK: State
+
+/// Whether the application is the active one, the one the keyboard goes to.
+@property (getter=isActive, readonly) BOOL active NS_SWIFT_NAME(isActive);
+/// Whether the application is hidden.
+@property (getter=isHidden, readonly) BOOL hidden NS_SWIFT_NAME(isHidden);
+/// Whether run is going: yes from its start until stop: or the end of the program.
+@property (getter=isRunning, readonly) BOOL running NS_SWIFT_NAME(isRunning);
+/// How the program shows itself. Taken from the main bundle's property list: a bundle with LSBackgroundOnly set is prohibited, one with LSUIElement set is an accessory, any other bundle is regular; a program not in a bundle is prohibited.
+- (NSApplicationActivationPolicy)activationPolicy;
+/// Changes the policy; always succeeds here.
+- (BOOL)setActivationPolicy:(NSApplicationActivationPolicy)activationPolicy;
+/// Makes the application active, whatever else was; the delegate and observers are told if it was not.
+- (void)activateIgnoringOtherApps:(BOOL)flag NS_SWIFT_NAME(activate(ignoringOtherApps:));
+/// Makes the application active.
+- (void)activate;
+/// Makes the application inactive; the delegate and observers are told if it was active.
+- (void)deactivate;
+/// Hides the application; the delegate and observers are told.
+- (void)hide:(nullable id)sender;
+/// Shows the application again.
+- (void)unhide:(nullable id)sender;
+/// Shows the application again without activating it.
+- (void)unhideWithoutActivation;
+
+// MARK: Windows and menus
+
+/// Every window the program made that still exists, shown or not, oldest first.
+@property (readonly, copy) NSArray<NSWindow *> *windows;
+/// The window that receives key events, or nil.
+@property (nullable, readonly, strong) NSWindow *keyWindow;
+/// The window the application's document or main work is in, or nil.
+@property (nullable, readonly, strong) NSWindow *mainWindow;
+/// The window with the number, or nil.
+- (nullable NSWindow *)windowWithWindowNumber:(NSInteger)windowNum NS_SWIFT_NAME(window(withWindowNumber:));
+/// The menu shown across the top of the screen, or nil.
+@property (nullable, strong) NSMenu *mainMenu;
+/// The menu that lists the windows, or nil; it is only remembered.
+@property (nullable, strong) NSMenu *windowsMenu;
+/// The menu for help, or nil; it is only remembered.
+@property (nullable, strong) NSMenu *helpMenu;
+/// Tells each window about a change that may need a redisplay; only the notifications are sent.
+- (void)updateWindows;
+/// Marks windows as needing to be updated; the flag is not kept.
+- (void)setWindowsNeedUpdate:(BOOL)needUpdate;
+
+// MARK: Running
+
+/// Tells the delegate and observers that launching is about to finish. Safe to call more than once, which tells them again. The matching did-finish-launching comes when the event loop first runs.
+- (void)finishLaunching;
+/// Finishes launching if that was not done, then takes events and sends them until stop: is called.
+- (void)run;
+/// Ends run after the event being handled; does nothing when run is not going.
+- (void)stop:(nullable id)sender;
+/// Asks the delegate whether to quit; unless it says no, tells it and observers the application will terminate and ends the program with the handler a backend installs, or exit(0).
+- (void)terminate:(nullable id)sender;
+/// Answers a delegate that replied NSTerminateLater: yes finishes quitting, no cancels.
+- (void)replyToApplicationShouldTerminate:(BOOL)shouldTerminate;
+
+// MARK: Events
+
+/// Sends the event on: a key-down goes to the key window's views as a key equivalent, then to the main menu, and then to the window like the other events; mouse and other events go to the window they name, and key events with no window to the key window; events no window takes, such as application-defined ones, are dropped.
+- (void)sendEvent:(NSEvent *)event NS_SWIFT_NAME(sendEvent(_:));
+/// Puts an event in the queue, first or last. Safe to call from any thread.
+- (void)postEvent:(NSEvent *)event atStart:(BOOL)atStart NS_SWIFT_NAME(postEvent(_:atStart:));
+/// The event last taken from the queue by nextEventMatchingMask:untilDate:inMode:dequeue:.
+@property (nullable, readonly, strong) NSEvent *currentEvent;
+/// The first queued event whose type is in the mask, taken out of the queue if asked and recorded as the current event. If there is none, waits for one until the date (a nil or past date does not wait), meanwhile running the run loop in the mode, or the event source if a backend installed one; nil if the date passes.
+- (nullable NSEvent *)nextEventMatchingMask:(NSEventMask)mask untilDate:(nullable NSDate *)expiration inMode:(NSRunLoopMode)mode dequeue:(BOOL)deqFlag NS_SWIFT_NAME(nextEvent(matching:until:inMode:dequeue:));
+/// Drops the queued events in the mask that come before the event, or all of them if the event is nil or not queued.
+- (void)discardEventsMatchingMask:(NSEventMask)mask beforeEvent:(nullable NSEvent *)lastEvent NS_SWIFT_NAME(discardEvents(matching:before:));
+
+// MARK: Actions
+
+/// Sends the action to the target, or if there is none to the first object that responds to it, with the sender as its argument; whether anything received it. A target that does not respond is not sent it, where a Mac raises an exception.
+- (BOOL)sendAction:(SEL)action to:(nullable id)target from:(nullable id)sender NS_SWIFT_NAME(sendAction(_:to:from:));
+/// The object an action goes to when it has no target: the first that responds to it in the responder chains of the key window and the main window, then their delegates, then the application, then its delegate.
+- (nullable id)targetForAction:(SEL)action NS_SWIFT_NAME(target(forAction:));
+/// The target itself if there is one, whether or not it responds; otherwise what targetForAction: finds.
+- (nullable id)targetForAction:(SEL)action to:(nullable id)target from:(nullable id)sender NS_SWIFT_NAME(target(forAction:to:from:));
+
+// MARK: Validation
+
+/// Whether the menu item's action can be performed on the application; yes for all of them.
+- (BOOL)validateMenuItem:(NSMenuItem *)menuItem NS_SWIFT_NAME(validateMenuItem(_:));
+/// Whether the item's action can be performed on the application; yes for all of them.
+- (BOOL)validateUserInterfaceItem:(id <NSValidatedUserInterfaceItem>)item NS_SWIFT_NAME(validateUserInterfaceItem(_:));
+
+// MARK: For a platform backend
+
+/// Installs a function that waits for events. When nextEventMatchingMask:untilDate:inMode:dequeue: has nothing queued it calls the function, which should take what the operating system has for the program, post it with postEvent:atStart:, and return when it has, or by the deadline. Nil removes it.
+- (void)_compatSetEventSource:(nullable void (^)(NSDate *deadline))source NS_SWIFT_NAME(_compatSetEventSource(_:));
+/// Installs what ends the program after terminate: has decided to quit; without one, exit(0) is called.
+- (void)_compatSetTerminationHandler:(nullable void (^)(void))handler NS_SWIFT_NAME(_compatSetTerminationHandler(_:));
+/// Records that the operating system made the application active or not; tells the delegate and observers when that changes it.
+- (void)_compatSetActive:(BOOL)active NS_SWIFT_NAME(_compatSetActive(_:));
+
+@end
+
+/// What the application tells its delegate. Every method is optional; each notification has the application as its object.
+@protocol NSApplicationDelegate <NSObject>
+@optional
+/// Launching is about to finish.
+- (void)applicationWillFinishLaunching:(NSNotification *)notification;
+/// Launching finished; the notification's user info has NSApplicationLaunchIsDefaultLaunchKey as yes.
+- (void)applicationDidFinishLaunching:(NSNotification *)notification;
+/// Asked when the program is told to quit.
+- (NSApplicationTerminateReply)applicationShouldTerminate:(NSApplication *)sender;
+/// The program is about to quit.
+- (void)applicationWillTerminate:(NSNotification *)notification;
+/// The application is about to become active.
+- (void)applicationWillBecomeActive:(NSNotification *)notification;
+/// The application became active.
+- (void)applicationDidBecomeActive:(NSNotification *)notification;
+/// The application is about to stop being active.
+- (void)applicationWillResignActive:(NSNotification *)notification;
+/// The application stopped being active.
+- (void)applicationDidResignActive:(NSNotification *)notification;
+/// The application is about to be hidden.
+- (void)applicationWillHide:(NSNotification *)notification;
+/// The application was hidden.
+- (void)applicationDidHide:(NSNotification *)notification;
+/// The application is about to be shown again.
+- (void)applicationWillUnhide:(NSNotification *)notification;
+/// The application was shown again.
+- (void)applicationDidUnhide:(NSNotification *)notification;
+/// The windows are about to be updated.
+- (void)applicationWillUpdate:(NSNotification *)notification;
+/// The windows were updated.
+- (void)applicationDidUpdate:(NSNotification *)notification;
+@end
+
+NS_ASSUME_NONNULL_END
