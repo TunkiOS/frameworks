@@ -1,5 +1,6 @@
 #import <Foundation/Foundation.h>
 
+@class NSGraphicsContext;
 @class NSTrackingArea;
 @class NSWindow;
 
@@ -110,6 +111,32 @@ typedef NS_OPTIONS(NSUInteger, NSEventPhase) {
     NSEventPhaseMayBegin = 0x1 << 5,
 } NS_SWIFT_NAME(NSEvent.Phase);
 
+/// A refinement of an event's kind: what an application-kit-defined or
+/// system-defined event is about, or what produced a mouse event. The
+/// numbers are the platform's, so several kinds share a value.
+typedef NS_ENUM(short, NSEventSubtype) {
+    /// An application-kit event: a window was exposed.
+    NSEventSubtypeWindowExposed = 0,
+    /// An application-kit event: the application was activated.
+    NSEventSubtypeApplicationActivated = 1,
+    /// An application-kit event: the application was deactivated.
+    NSEventSubtypeApplicationDeactivated = 2,
+    /// An application-kit event: a window moved.
+    NSEventSubtypeWindowMoved = 4,
+    /// An application-kit event: a window changed screens.
+    NSEventSubtypeScreenChanged = 8,
+    /// A system event: the power button was pressed.
+    NSEventSubtypePowerOff = 1,
+    /// A mouse event from an ordinary mouse.
+    NSEventSubtypeMouseEvent = 0,
+    /// A mouse event from a tablet pen's movement.
+    NSEventSubtypeTabletPoint = 1,
+    /// A mouse event from a pen coming into or leaving range.
+    NSEventSubtypeTabletProximity = 2,
+    /// A mouse event made from a touch.
+    NSEventSubtypeTouch = 3,
+} NS_SWIFT_NAME(NSEvent.EventSubtype);
+
 /// An input event delivered to the application: what kind it is, when it
 /// happened, the modifier keys held, and the details of a key, mouse button,
 /// scroll or gesture, each meaningful only for the kinds that carry it.
@@ -121,6 +148,8 @@ NS_SWIFT_UI_ACTOR
 
 /// The kind of event.
 @property (readonly) NSEventType type;
+/// The refinement of the kind, for application-kit, system, application-defined and mouse events.
+@property (readonly) NSEventSubtype subtype;
 /// The modifier keys held when it happened.
 @property (readonly) NSEventModifierFlags modifierFlags;
 /// Seconds since the system started, as `NSProcessInfo.systemUptime` counts.
@@ -176,6 +205,15 @@ NS_SWIFT_UI_ACTOR
 @property (readonly) CGFloat magnification;
 /// For rotate gestures, the change in angle, in degrees.
 @property (readonly) float rotation;
+
+// MARK: Making events
+
+/// A mouse event of the kind: a button pressed, released or dragged, or the pointer moved. The details are kept as given, and the button number is 0 whatever the kind. A kind that is not one of these gives nil, where a Mac raises an exception.
++ (nullable NSEvent *)mouseEventWithType:(NSEventType)type location:(NSPoint)location modifierFlags:(NSEventModifierFlags)flags timestamp:(NSTimeInterval)time windowNumber:(NSInteger)wNum context:(nullable NSGraphicsContext *)unusedPassNil eventNumber:(NSInteger)eNum clickCount:(NSInteger)cNum pressure:(float)pressure NS_SWIFT_NAME(mouseEvent(with:location:modifierFlags:timestamp:windowNumber:context:eventNumber:clickCount:pressure:));
+/// A key event: a key pressed or released, or the modifier keys changed. The strings are kept as given, and the flags without being masked. A kind that is not one of these gives nil, where a Mac raises an exception.
++ (nullable NSEvent *)keyEventWithType:(NSEventType)type location:(NSPoint)location modifierFlags:(NSEventModifierFlags)flags timestamp:(NSTimeInterval)time windowNumber:(NSInteger)wNum context:(nullable NSGraphicsContext *)unusedPassNil characters:(NSString *)keys charactersIgnoringModifiers:(NSString *)ukeys isARepeat:(BOOL)flag keyCode:(unsigned short)code NS_SWIFT_NAME(keyEvent(with:location:modifierFlags:timestamp:windowNumber:context:characters:charactersIgnoringModifiers:isARepeat:keyCode:));
+/// An application-kit-defined, system-defined, application-defined or periodic event, with a subtype and two words of data. Another kind gives nil, where a Mac raises an exception.
++ (nullable NSEvent *)otherEventWithType:(NSEventType)type location:(NSPoint)location modifierFlags:(NSEventModifierFlags)flags timestamp:(NSTimeInterval)time windowNumber:(NSInteger)wNum context:(nullable NSGraphicsContext *)unusedPassNil subtype:(short)subtype data1:(NSInteger)d1 data2:(NSInteger)d2 NS_SWIFT_NAME(otherEvent(with:location:modifierFlags:timestamp:windowNumber:context:subtype:data1:data2:));
 
 @end
 
