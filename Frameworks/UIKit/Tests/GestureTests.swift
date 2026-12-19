@@ -327,7 +327,7 @@ func runPanTests() {
     let (window, view) = makeWindow()
     let sink = Sink()
     let pan = UIPanGestureRecognizer(target: sink, action: #selector(Sink.fired(_:)))
-    check(pan.minimumNumberOfTouches == 1 && pan.maximumNumberOfTouches == UInt.max, "pan defaults")
+    check(pan.minimumNumberOfTouches == 1 && pan.maximumNumberOfTouches == UInt(UInt32.max), "pan defaults")
     view.addGestureRecognizer(pan)
     var finger = Finger(window, 100, 100, at: 1)
     finger.move(104, 100, at: 1.1)

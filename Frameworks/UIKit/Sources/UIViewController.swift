@@ -92,6 +92,9 @@ extension UIViewController {
         endDisappearance(animated)
     }
 
+    /// Every child takes part, unless a container says otherwise.
+    @objc(_compatAppearingChildren) func _compatAppearingChildren() -> [UIViewController] { state.children }
+
     // MARK: Containment
 
     /// The parent controller, not retained.
@@ -214,25 +217,25 @@ extension UIViewController {
     @nonobjc fileprivate func beginAppearance(_ animated: Bool) {
         loadViewIfNeeded()
         viewWillAppear(animated)
-        for child in state.children where !child.state.appeared { child.beginAppearance(animated) }
+        for child in _compatAppearingChildren() where !child.state.appeared { child.beginAppearance(animated) }
     }
 
     @nonobjc fileprivate func endAppearance(_ animated: Bool) {
         state.appeared = true
         viewDidAppear(animated)
-        for child in state.children where !child.state.appeared { child.endAppearance(animated) }
+        for child in _compatAppearingChildren() where !child.state.appeared { child.endAppearance(animated) }
         state.movingToParent = false
     }
 
     @nonobjc fileprivate func beginDisappearance(_ animated: Bool) {
         state.appeared = false
         viewWillDisappear(animated)
-        for child in state.children { child.beginDisappearance(animated) }
+        for child in _compatAppearingChildren() { child.beginDisappearance(animated) }
     }
 
     @nonobjc fileprivate func endDisappearance(_ animated: Bool) {
         viewDidDisappear(animated)
-        for child in state.children { child.endDisappearance(animated) }
+        for child in _compatAppearingChildren() { child.endDisappearance(animated) }
     }
 
     /// Dismisses the controller presented by a presenter, deepest first.

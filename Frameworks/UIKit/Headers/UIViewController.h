@@ -106,6 +106,9 @@ NS_SWIFT_UI_ACTOR
 /// children, as a window or a presentation does.
 - (void)_compatAppearAnimated:(BOOL)animated;
 - (void)_compatDisappearAnimated:(BOOL)animated;
+/// The children that take part in this controller's appearance: all of them
+/// by default; a container that shows only some of its children returns those.
+- (NSArray<UIViewController *> *)_compatAppearingChildren;
 
 @end
 

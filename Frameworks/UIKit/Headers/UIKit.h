@@ -1,4 +1,5 @@
 #import <Foundation/Foundation.h>
+#import <UIKit/UIGeometry.h>
 #import <UIKit/UIResponder.h>
 #import <UIKit/UIEvent.h>
 #import <UIKit/UITouch.h>
@@ -11,5 +12,11 @@
 #import <UIKit/UITapGestureRecognizer.h>
 #import <UIKit/UILongPressGestureRecognizer.h>
 #import <UIKit/UIPanGestureRecognizer.h>
+#import <UIKit/UIPinchGestureRecognizer.h>
+#import <UIKit/UIRotationGestureRecognizer.h>
+#import <UIKit/UISwipeGestureRecognizer.h>
+#import <UIKit/UIScreenEdgePanGestureRecognizer.h>
 #import <UIKit/UIViewController.h>
+#import <UIKit/UINavigationController.h>
+#import <UIKit/UITabBarController.h>
 #import <UIKit/UIApplication.h>
