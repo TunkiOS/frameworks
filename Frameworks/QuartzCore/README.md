@@ -95,6 +95,16 @@ public API, and `Tests/LayerTests.swift` pins them.
   and `transform.translation.x`, `.y`, `.z`, to read and to set. Setting
   one keeps the rest of the matrix; `CABasicAnimation` can use them.
 - `CACurrentMediaTime()`, the uptime clock that begin times are on.
+- The animations' lifecycle: a clock on the main queue tells an animation's
+  delegate `animationDidStart:` once its begin time has passed and
+  `animationDidStop:finished:` at its end (finished), then removes the animation if
+  it is set to be removed on completion. Removing or replacing one that is
+  running tells its delegate it did not finish; one that never began says
+  nothing (both as the system's layers behave). Nothing is called during
+  `addAnimation:forKey:`; `+[CATransaction flush]` handles what is due.
+  `CAAnimation` is a `CAAction`: run for a key, it is added to the layer
+  under that key. `-_compatRunAnimationEventsAtTime:` does the same at a
+  chosen time.
 
 ## Notes
 
@@ -117,10 +127,12 @@ public API, and `Tests/LayerTests.swift` pins them.
 
 Everything else. In particular:
 
-- Nothing runs the animations by itself: no commit removes the ones that
-  have ended, and implicit animations (a property change on a layer that
-  starts one) are not made. The animations' delegates are not told of
-  starts and stops, and `CAAnimation` is not yet a `CAAction`.
+- Implicit animations: a property change on a layer starts none. (The
+  system's own standalone layers, read through the public API, ask no
+  action for any key and start none either; it takes a layer in a
+  rendered tree.) Nothing else changes with them: an animation can be an
+  action, so a layer whose `actions` hold one runs it.
+- Waiting for animations before a transaction's completion block runs.
 - `transform.rotation.x` and `.y` read and set a rotation by the simple
   rule (the angle of one row of the matrix), which is right for a single
   rotation and not for a matrix that combines turns about several axes.
