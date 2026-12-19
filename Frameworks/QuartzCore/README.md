@@ -79,6 +79,23 @@ public API, and `Tests/LayerTests.swift` pins them.
   and translation) and colors. A layer picks these up to draw the
   presentation; none of it touches a layer.
 
+- Animations on layers: `addAnimation:forKey:` runs a copy (one under the
+  same key is replaced; with no key it runs but is not listed),
+  `animationForKey:`, `removeAnimationForKey:`, `removeAllAnimations` and
+  `animationKeys`. An animation with a zero begin time starts at the layer's
+  current time. `CALayer` adopts `CAMediaTiming`, including `fillMode`.
+  `presentationLayer` shows the animations' values at the present time
+  (`-_compatPresentationLayerAtTime:` at a chosen time of the layer's own),
+  applied to a copy without asking for actions; the model layer keeps its
+  values. When several animations change one key path the one added last
+  shows. `-_compatRemoveFinishedAnimationsAtTime:` stops the ended ones
+  that are set to be removed on completion.
+- Key paths into the transform: `transform.rotation.z` (and `.x`, `.y`, and
+  a bare `transform.rotation`), `transform.scale` and its `.x`, `.y`, `.z`,
+  and `transform.translation.x`, `.y`, `.z`, to read and to set. Setting
+  one keeps the rest of the matrix; `CABasicAnimation` can use them.
+- `CACurrentMediaTime()`, the uptime clock that begin times are on.
+
 ## Notes
 
 - The name constants (`kCAFillModeForwards`, `kCAMediaTimingFunctionEaseIn`,
@@ -100,10 +117,13 @@ public API, and `Tests/LayerTests.swift` pins them.
 
 Everything else. In particular:
 
-- The layer's animation methods (`addAnimation:forKey:`, `animationForKey:`,
-  `removeAnimationForKey:`, `removeAllAnimations`, `animationKeys`), and
-  `CALayer`'s conformance to `CAMediaTiming` (its timing properties are
-  declared on the class itself, without `fillMode`).
+- Nothing runs the animations by itself: no commit removes the ones that
+  have ended, and implicit animations (a property change on a layer that
+  starts one) are not made. The animations' delegates are not told of
+  starts and stops, and `CAAnimation` is not yet a `CAAction`.
+- `transform.rotation.x` and `.y` read and set a rotation by the simple
+  rule (the angle of one row of the matrix), which is right for a single
+  rotation and not for a matrix that combines turns about several axes.
 - Compositing and rendering: nothing is drawn to a screen, `renderInContext:`
   is absent, and `shouldRasterize`, `filters`, `mask`, shadows and the like
   are kept but have no effect (hit testing ignores a layer's mask, and the
