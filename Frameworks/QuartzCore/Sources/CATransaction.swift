@@ -49,7 +49,8 @@ extension CATransaction {
     }
 
     /// Does nothing: nothing is deferred.
-    @objc class func flush() {}
+    /// Handles the animation events that are due now, which are otherwise handled on the main queue's next turn.
+    @objc class func flush() { AnimationClock.tick() }
     /// Does nothing: the tree has one owner.
     @objc class func lock() {}
     /// Does nothing.
