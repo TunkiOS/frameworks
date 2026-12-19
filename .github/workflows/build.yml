@@ -97,6 +97,18 @@ jobs:
           TKP_INCLUDE: ${{ github.workspace }}/.build/platform/include
         run: Scripts/test-corebluetooth.sh
 
+      - name: Build CoreMIDI
+        env:
+          OVERLAY_TARGET: ${{ matrix.target }}
+          TKP_INCLUDE: ${{ github.workspace }}/.build/platform/include
+        run: Scripts/build-framework.sh CoreMIDI .build/swift-runtime/${{ matrix.artifact }}
+
+      - name: Test CoreMIDI
+        if: matrix.artifact == 'macos-arm64'
+        env:
+          TKP_INCLUDE: ${{ github.workspace }}/.build/platform/include
+        run: Scripts/test-coremidi.sh
+
       - name: Build CoreWLAN
         env:
           OVERLAY_TARGET: ${{ matrix.target }}
