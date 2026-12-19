@@ -119,6 +119,14 @@ extension CAAnimation {
         @objc(setRemovedOnCompletion:) set { state.removedOnCompletion = newValue }
     }
 
+    // MARK: CAAction
+
+    /// Run as an action, the animation is added to the layer under the key.
+    @objc(runActionForKey:object:arguments:)
+    func run(forKey event: String, object anObject: Any, arguments dict: [AnyHashable: Any]?) {
+        (anObject as? CALayer)?.add(self, forKey: event)
+    }
+
     // MARK: Copying
 
     /// A copy of the same class with the same settings.
