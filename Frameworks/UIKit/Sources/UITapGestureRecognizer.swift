@@ -8,13 +8,13 @@ extension UITapGestureRecognizer {
     /// Taps in a row it takes to recognize.
     @objc var numberOfTapsRequired: UInt {
         get { tap.tapsRequired }
-        set { tap.tapsRequired = max(newValue, 1) }
+        set { tap.tapsRequired = newValue }
     }
 
     /// Fingers that must be down together.
     @objc var numberOfTouchesRequired: UInt {
         get { tap.touchesRequired }
-        set { tap.touchesRequired = max(newValue, 1) }
+        set { tap.touchesRequired = newValue }
     }
 
     /// A finger landing: too many fingers, or a landing far from the earlier tap, fails the gesture.
@@ -23,7 +23,7 @@ extension UITapGestureRecognizer {
         for touch in touches { tap.origins[ObjectIdentifier(touch)] = touch.windowLocation }
         tap.waitingSince = nil
         record.waiting = false
-        if count > Int(tap.touchesRequired) { state = .failed; return }
+        if count > max(Int(tap.touchesRequired), 1) { state = .failed; return }
         tap.mostDown = max(tap.mostDown, count)
         let landing = touches.first?.windowLocation ?? .zero
         if let first = tap.firstTap, hypot(landing.x - first.x, landing.y - first.y) > TapRecord.repeatDistance {
@@ -45,10 +45,10 @@ extension UITapGestureRecognizer {
     /// The last finger lifting completes a tap, when as many fingers were down as required.
     @objc(touchesEnded:withEvent:) public override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
         guard Int(numberOfTouches) == touches.count else { return }
-        guard tap.mostDown == Int(tap.touchesRequired) else { state = .failed; return }
+        guard tap.mostDown == max(Int(tap.touchesRequired), 1) else { state = .failed; return }
         tap.mostDown = 0
         tap.completed += 1
-        if tap.completed >= Int(tap.tapsRequired) {
+        if tap.completed >= max(Int(tap.tapsRequired), 1) {
             state = .ended
         } else {
             tap.waitingSince = touches.first?.timestamp
