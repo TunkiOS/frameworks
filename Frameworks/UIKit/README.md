@@ -109,7 +109,23 @@ What the library must keep to:
   `UITapGestureRecognizer` (taps and fingers required, a movement and a time
   limit), `UILongPressGestureRecognizer` (duration, allowable movement,
   fingers) and `UIPanGestureRecognizer` (translation, velocity, finger
-  counts).
+  counts), `UIPinchGestureRecognizer` (scale and velocity of the gap between
+  two fingers), `UIRotationGestureRecognizer` (rotation and velocity of the line
+  between two fingers, counting past a half turn), `UISwipeGestureRecognizer`
+  (a direction set and finger count), `UIScreenEdgePanGestureRecognizer`
+  (edges of the window; a pan limited to one finger) and `UIRectEdge`. The
+  pan's finger counts and the tap's counts are kept as given, and the pan's
+  maximum starts at the largest 32-bit number, as the system's does.
+- `UINavigationController`: the stack as state and containment (`viewControllers`,
+  push, pop, pop to a controller or the root, `topViewController`,
+  `visibleViewController`), the delegate's will and did show, bar hidden flags as
+  values, and `UIViewController.navigationController`. The top controller's view
+  is put in place, with the appearance callbacks, while the navigation
+  controller is on screen; nothing is drawn or animated.
+- `UITabBarController`: the tab list, `selectedIndex` and `selectedViewController`,
+  the delegate's should and did select (for a user choice, `_compatUserSelectIndex:`),
+  and `UIViewController.tabBarController`; only the selected tab's view is in
+  place and takes part in appearance.
 - `UIFont`: the system font (regular, bold, italic, by weight, monospaced),
   named fonts from a small table, families, and metrics worked out from the
   size, as state. Swift's `UIFont(name:size:)` is spelled
@@ -124,11 +140,14 @@ brightness and coordinate space, views' content mode, tint, safe area,
 constraints and layout guides, view animation, snapshots, `UIView`'s
 rendering (layers are not drawn), `initWithCoder:`, `multipleTouchEnabled`
 and `exclusiveTouch`; presses (`UIPress`, `UIPressesEvent`) and the press
-methods of `UIResponder`; view controllers' navigation items, bars,
+methods of `UIResponder`; view controllers' navigation items, the navigation and tab bars and their
+items and appearance, the tab bar controller's more tab, customizing and tab
+transitions, the navigation controller's interactive pop gesture,
+`hidesBarsOnSwipe`, bar classes and `showViewController:sender:`,
 transitions and presentation controllers, nibs and storyboards, rotation,
 and the appearance of a child added after its parent appeared; gesture
-recognizers other than tap, long press and pan (pinch, rotation, swipe,
-screen edge pan, hover), `allowedTouchTypes`, press and event delegate
+recognizers other than tap, long press, pan, pinch, rotation, swipe and
+screen edge pan (hover, for one), `allowedTouchTypes`, press and event delegate
 callbacks, and tap counts of a long press; `UIColor`'s dynamic and
 trait-dependent colors, pattern and named colors, `setFill` and `setStroke`,
 `resolvedColorWithTraitCollection:`, and the label, background, fill and
