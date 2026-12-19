@@ -8,7 +8,10 @@ extension CAAnimation {
 
     /// A new animation of the class it is called on.
     /// Makes an animation with the default settings.
-    @objc override init() { super.init() }
+    @objc override init() {
+        super.init()
+        state.kind = AnimationKind(of: self)
+    }
 
     /// A new animation of the class it is called on.
     @objc class func animation() -> Self { unsafeDowncast((self as NSObject.Type).init(), to: self) }
@@ -104,13 +107,16 @@ extension CAAnimation {
 
     /// The curve that paces the animation.
     @objc var timingFunction: CAMediaTimingFunction? {
-        get { state.timingFunction }
-        set { state.timingFunction = newValue }
+        get { state.timingFunction as? CAMediaTimingFunction }
+        set {
+            state.timingFunction = newValue
+            state.easing = newValue.map { function in { function._compatValue(atProgress: $0) } }
+        }
     }
 
     /// The object told when the animation starts and stops.
     @objc var delegate: (any CAAnimationDelegate)? {
-        get { state.delegate }
+        get { state.delegate as? any CAAnimationDelegate }
         set { state.delegate = newValue }
     }
 
@@ -142,23 +148,36 @@ extension CAAnimation {
 
     /// When the animation ends on its parent's clock.
     @objc func _compatEndTime() -> CFTimeInterval {
-        state.timing.endTime(duration: AnimationEvaluator.duration(of: self))
+        state.timing.endTime(duration: AnimationEvaluator.duration(of: state))
     }
 
     /// The length of one pass as used.
-    @objc func _compatResolvedDuration() -> CFTimeInterval { AnimationEvaluator.duration(of: self) }
+    @objc func _compatResolvedDuration() -> CFTimeInterval { AnimationEvaluator.duration(of: state) }
 
     /// How far through a pass the animation is at a time.
     @objc(_compatProgressAtTime:)
     func _compatProgress(atTime time: CFTimeInterval) -> NSNumber? {
-        state.timing.progress(at: time, duration: AnimationEvaluator.duration(of: self)).map { NSNumber(value: $0) }
+        state.timing.progress(at: time, duration: AnimationEvaluator.duration(of: state)).map { NSNumber(value: $0) }
     }
 
     /// The values the animation gives at a time, by key path.
     @objc(_compatValuesAtTime:modelValues:)
     func _compatValues(atTime time: CFTimeInterval, modelValues: [String: Any]) -> [String: Any] {
         var result: [String: Any] = [:]
-        AnimationEvaluator.collect(self, at: time, models: modelValues, into: &result)
+        AnimationEvaluator.collect(state, at: time, models: modelValues, into: &result)
         return result
+    }
+}
+
+extension AnimationKind {
+    /// The kind of an animation, from its class.
+    init(of animation: CAAnimation) {
+        if animation is CAAnimationGroup { self = .group }
+        else if animation is CASpringAnimation { self = .spring }
+        else if animation is CABasicAnimation { self = .basic }
+        else if animation is CAKeyframeAnimation { self = .keyframe }
+        else if animation is CATransition { self = .transition }
+        else if animation is CAPropertyAnimation { self = .property }
+        else { self = .base }
     }
 }

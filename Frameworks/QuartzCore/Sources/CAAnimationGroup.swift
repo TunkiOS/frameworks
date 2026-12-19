@@ -8,7 +8,10 @@ extension CAAnimationGroup {
 
     /// The animations in the group.
     @objc var animations: [CAAnimation]? {
-        get { state.animations }
-        set { state.animations = newValue }
+        get { state.animations as? [CAAnimation] }
+        set {
+            state.animations = newValue
+            state.childStates = newValue?.map(\.state)
+        }
     }
 }

@@ -41,8 +41,11 @@ extension CAPropertyAnimation {
 
     /// The function that turns the animated numbers into a transform.
     @objc var valueFunction: CAValueFunction? {
-        get { state.valueFunction }
-        set { state.valueFunction = newValue }
+        get { state.valueFunction as? CAValueFunction }
+        set {
+            state.valueFunction = newValue
+            state.valueTransform = newValue.map { function in { function._compatTransformEntries(forValues: $0.map { NSNumber(value: $0) }).map { $0.doubleValue } } }
+        }
     }
 
     /// The value at a time, given the model's current value.
@@ -51,7 +54,7 @@ extension CAPropertyAnimation {
         var models: [String: Any] = [:]
         if let key = state.keyPath, let modelValue { models[key] = modelValue }
         var result: [String: Any] = [:]
-        AnimationEvaluator.collect(self, at: time, models: models, into: &result)
+        AnimationEvaluator.collect(state, at: time, models: models, into: &result)
         guard let key = state.keyPath else { return nil }
         return result[key]
     }

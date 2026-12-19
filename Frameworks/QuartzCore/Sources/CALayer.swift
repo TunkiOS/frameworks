@@ -1163,7 +1163,7 @@ extension CALayer {
     @nonobjc private final func stopped(_ animation: CAAnimation, finished: Bool) {
         guard animation.state.started, !animation.state.stopped else { return }
         animation.state.stopped = true
-        animation.state.delegate?.animationDidStop?(animation, finished: finished)
+        animation.delegate?.animationDidStop?(animation, finished: finished)
     }
 
     /// Does what the animations' times call for at a time of the layer's own:
@@ -1179,12 +1179,12 @@ extension CALayer {
             let timing = animation.state.timing
             if !animation.state.started, time >= timing.beginTime {
                 animation.state.started = true
-                animation.state.delegate?.animationDidStart?(animation)
+                animation.delegate?.animationDidStart?(animation)
             }
             let end = animation._compatEndTime()
             if animation.state.started, !animation.state.stopped, end.isFinite, time >= end {
                 animation.state.stopped = true
-                animation.state.delegate?.animationDidStop?(animation, finished: true)
+                animation.delegate?.animationDidStop?(animation, finished: true)
                 releaseHold(animation)
                 if animation.state.removedOnCompletion {
                     state.animations.removeAll { $0.animation === animation }
@@ -1226,8 +1226,12 @@ extension CALayer {
 
     /// The key paths an animation, or the animations of a group, change.
     @nonobjc private final func keyPaths(of animation: CAAnimation) -> [String] {
-        if animation is CAAnimationGroup { return (animation.state.animations ?? []).flatMap { keyPaths(of: $0) } }
-        return animation.state.keyPath.map { [$0] } ?? []
+        keyPaths(of: animation.state)
+    }
+
+    @nonobjc private final func keyPaths(of state: AnimationState) -> [String] {
+        if state.kind == .group { return (state.childStates ?? []).flatMap { keyPaths(of: $0) } }
+        return state.keyPath.map { [$0] } ?? []
     }
 
     /// Gives a presentation layer the values the animations make at a time of this layer's.
@@ -1236,7 +1240,7 @@ extension CALayer {
         var results: [String: Any] = [:]
         for (_, animation) in state.animations {
             for path in keyPaths(of: animation) where models[path] == nil { models[path] = value(forKeyPath: path) }
-            AnimationEvaluator.collect(animation, at: time, models: models, into: &results)
+            AnimationEvaluator.collect(animation.state, at: time, models: models, into: &results)
         }
         guard !results.isEmpty else { return }
         // The presented values are not changes: nothing asks for an action.
