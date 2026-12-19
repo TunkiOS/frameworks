@@ -42,9 +42,11 @@ DispatchQueue.main.async {
     CATransaction.completionBlock = { done += 10; finished.signal() }
     DispatchQueue.main.async { DispatchQueue.main.async {
         check(done == 11, "an implicit transaction's block runs after the turn")
-        checkRealTimeAnimations {
-            if failures == 0 { print("ok") }
-            exit(failures == 0 ? 0 : 1)
+        checkTransactionHolds {
+            checkRealTimeAnimations {
+                if failures == 0 { print("ok") }
+                exit(failures == 0 ? 0 : 1)
+            }
         }
     } }
 }
