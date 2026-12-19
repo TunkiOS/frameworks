@@ -303,3 +303,44 @@ func checkRealTimeAnimations(completion: @escaping () -> Void) {
         }
     }
 }
+
+/// A transaction's completion block waits for the animations added in it.
+func checkTransactionHolds(completion: @escaping () -> Void) {
+    let layer = CALayer()
+    // Far ahead, so that the clock running in the background does not touch them.
+    let base = CACurrentMediaTime() + 1000
+    var finished = 0
+    var removed = 0
+    var empty = 0
+
+    CATransaction.begin()
+    CATransaction.completionBlock = { empty += 1 }
+    CATransaction.commit()
+
+    CATransaction.begin()
+    CATransaction.completionBlock = { finished += 1 }
+    layer.add(fade(from: 0, to: 1, duration: 1, begin: base), forKey: "one")
+    layer.add(fade(from: 0, to: 1, duration: 2, begin: base), forKey: "two")
+    CATransaction.commit()
+
+    CATransaction.begin()
+    CATransaction.completionBlock = { removed += 1 }
+    layer.add(fade(from: 0, to: 1, duration: 1, begin: base), forKey: "gone")
+    CATransaction.commit()
+
+    DispatchQueue.main.async {
+        check(empty == 1, "a transaction with no animations runs its completion block")
+        check(finished == 0, "a transaction that added animations waits for them")
+        layer._compatRunAnimationEvents(atTime: base + 1.5)
+        DispatchQueue.main.async {
+            check(finished == 0, "one still running keeps holding it")
+            layer._compatRunAnimationEvents(atTime: base + 2.5)
+            layer.removeAnimation(forKey: "gone")
+            DispatchQueue.main.async {
+                check(finished == 1, "it runs once the last has finished")
+                check(removed == 1, "an animation taken off the layer lets go too")
+                completion()
+            }
+        }
+    }
+}
