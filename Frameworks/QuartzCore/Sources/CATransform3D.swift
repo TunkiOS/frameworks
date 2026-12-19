@@ -5,7 +5,12 @@ import QuartzCorePrivate
 // transforms combine left to right: a point goes through the first factor
 // of a product before the second.
 
-private extension CATransform3D {
+extension CATransform3D {
+    /// The sixteen elements as doubles, row by row.
+    var doubles: [Double] { elements.map { Double($0) } }
+
+    init(doubles e: [Double]) { self.init(elements: e.map { CGFloat($0) }) }
+
     /// The sixteen elements, row by row.
     var elements: [CGFloat] {
         [m11, m12, m13, m14, m21, m22, m23, m24, m31, m32, m33, m34, m41, m42, m43, m44]

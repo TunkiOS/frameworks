@@ -126,21 +126,6 @@ private func planar(_ t: CATransform3D) -> CGAffineTransform { CATransform3DGetA
 
 private func isIdentity(_ t: CATransform3D) -> Bool { CATransform3DIsIdentity(t) }
 
-private func box(_ point: CGPoint) -> NSValue {
-    var value = point
-    return NSValue(bytes: &value, objCType: "{CGPoint=dd}")
-}
-
-private func box(_ size: CGSize) -> NSValue {
-    var value = size
-    return NSValue(bytes: &value, objCType: "{CGSize=dd}")
-}
-
-private func box(_ rect: CGRect) -> NSValue {
-    var value = rect
-    return NSValue(bytes: &value, objCType: "{CGRect={CGPoint=dd}{CGSize=dd}}")
-}
-
 /// Whether a value stands for "no action" where actions are looked up.
 private func isNull(_ value: Any?) -> Bool { value is NSNull }
 
@@ -152,144 +137,6 @@ private func lookup(in table: Any?, for key: String) -> (found: Bool, action: CA
 }
 
 private let drawSelector = NSSelectorFromString("drawInContext:")
-
-// MARK: - Key paths into structures
-
-/// A point, size or rectangle in an NSValue, taken apart as named numbers.
-private enum Structure {
-    case point(CGPoint), size(CGSize), rect(CGRect)
-
-    init?(_ value: Any?) {
-        guard let value = value as? NSValue else { return nil }
-        let encoding = String(cString: value.objCType)
-        if encoding.hasPrefix("{CGPoint") || encoding.hasPrefix("{NSPoint") {
-            self = .point(value.pointValue)
-        } else if encoding.hasPrefix("{CGSize") || encoding.hasPrefix("{NSSize") {
-            self = .size(value.sizeValue)
-        } else if encoding.hasPrefix("{CGRect") || encoding.hasPrefix("{NSRect") {
-            self = .rect(value.rectValue)
-        } else {
-            return nil
-        }
-    }
-
-    /// The part under a dotted path ("size.width"): a number, or a smaller structure.
-    func part(_ path: ArraySlice<Substring>) -> Any? {
-        guard let name = path.first else { return boxed }
-        let rest = path.dropFirst()
-        switch (self, name) {
-        case (.point(let p), "x"): return rest.isEmpty ? NSNumber(value: Double(p.x)) : nil
-        case (.point(let p), "y"): return rest.isEmpty ? NSNumber(value: Double(p.y)) : nil
-        case (.size(let s), "width"): return rest.isEmpty ? NSNumber(value: Double(s.width)) : nil
-        case (.size(let s), "height"): return rest.isEmpty ? NSNumber(value: Double(s.height)) : nil
-        case (.rect(let r), "origin"): return Structure.point(r.origin).part(rest)
-        case (.rect(let r), "size"): return Structure.size(r.size).part(rest)
-        default: return nil
-        }
-    }
-
-    /// This structure with the part under the path replaced; nil if the path or value does not fit.
-    func replacing(_ path: ArraySlice<Substring>, with value: Any?) -> Structure? {
-        guard let name = path.first else { return Structure(value) }
-        let rest = path.dropFirst()
-        let number = (value as? NSNumber).map { CGFloat($0.doubleValue) }
-        switch (self, name) {
-        case (.point(var p), "x"): guard rest.isEmpty, let number else { return nil }; p.x = number; return .point(p)
-        case (.point(var p), "y"): guard rest.isEmpty, let number else { return nil }; p.y = number; return .point(p)
-        case (.size(var s), "width"): guard rest.isEmpty, let number else { return nil }; s.width = number; return .size(s)
-        case (.size(var s), "height"): guard rest.isEmpty, let number else { return nil }; s.height = number; return .size(s)
-        case (.rect(var r), "origin"):
-            guard case .point(let p)? = Structure.point(r.origin).replacing(rest, with: value) else { return nil }
-            r.origin = p
-            return .rect(r)
-        case (.rect(var r), "size"):
-            guard case .size(let s)? = Structure.size(r.size).replacing(rest, with: value) else { return nil }
-            r.size = s
-            return .rect(r)
-        default: return nil
-        }
-    }
-
-    var boxed: NSValue {
-        switch self {
-        case .point(let p): return box(p)
-        case .size(let s): return box(s)
-        case .rect(let r): return box(r)
-        }
-    }
-}
-
-/// A number inside a layer's transform, reached by a key path such as
-/// "transform.rotation.z" or "transform.scale.x": the rotation about an
-/// axis, the scale along one, or the translation along one. A bare
-/// "rotation" is the rotation about z, and a bare "scale" is all three
-/// scales together.
-private enum TransformPart {
-    enum Axis { case x, y, z }
-    case rotation(Axis), scale(Axis?), translation(Axis)
-
-    init?(_ keyPath: String) {
-        let parts = keyPath.split(separator: ".").map(String.init)
-        guard parts.count >= 2, parts[0] == "transform" else { return nil }
-        func axis(_ name: String?) -> Axis? {
-            switch name { case "x": return .x; case "y": return .y; case "z": return .z; default: return nil }
-        }
-        let last = parts.count > 2 ? parts[2] : nil
-        switch (parts[1], parts.count) {
-        case ("rotation", 2): self = .rotation(.z)
-        case ("rotation", 3): guard let a = axis(last) else { return nil }; self = .rotation(a)
-        case ("scale", 2): self = .scale(nil)
-        case ("scale", 3): guard let a = axis(last) else { return nil }; self = .scale(a)
-        case ("translation", 3): guard let a = axis(last) else { return nil }; self = .translation(a)
-        default: return nil
-        }
-    }
-
-    /// The length of each of a transform's three axes.
-    private static func scales(_ t: CATransform3D) -> (x: CGFloat, y: CGFloat, z: CGFloat) {
-        (sqrt(t.m11 * t.m11 + t.m12 * t.m12 + t.m13 * t.m13),
-         sqrt(t.m21 * t.m21 + t.m22 * t.m22 + t.m23 * t.m23),
-         sqrt(t.m31 * t.m31 + t.m32 * t.m32 + t.m33 * t.m33))
-    }
-
-    func read(_ t: CATransform3D) -> CGFloat? {
-        switch self {
-        case .translation(.x): return t.m41
-        case .translation(.y): return t.m42
-        case .translation(.z): return t.m43
-        case .scale(nil), .scale(.x?): return TransformPart.scales(t).x
-        case .scale(.y?): return TransformPart.scales(t).y
-        case .scale(.z?): return TransformPart.scales(t).z
-        case .rotation(.z): return atan2(t.m12, t.m11)
-        case .rotation(.x): return atan2(t.m23, t.m33)
-        case .rotation(.y): return atan2(-t.m13, sqrt(t.m11 * t.m11 + t.m12 * t.m12))
-        }
-    }
-
-    /// The transform with this one number replaced and the rest kept.
-    func write(_ value: CGFloat, into t: CATransform3D) -> CATransform3D {
-        var t = t
-        switch self {
-        case .translation(.x): t.m41 = value
-        case .translation(.y): t.m42 = value
-        case .translation(.z): t.m43 = value
-        case .scale(let axis):
-            let now = TransformPart.scales(t)
-            func stretch(_ factor: CGFloat, _ a: inout CGFloat, _ b: inout CGFloat, _ c: inout CGFloat) { a *= factor; b *= factor; c *= factor }
-            if axis == nil || axis == .x, now.x != 0 { stretch(value / now.x, &t.m11, &t.m12, &t.m13) }
-            if axis == nil || axis == .y, now.y != 0 { stretch(value / now.y, &t.m21, &t.m22, &t.m23) }
-            if axis == nil || axis == .z, now.z != 0 { stretch(value / now.z, &t.m31, &t.m32, &t.m33) }
-        case .rotation(let axis):
-            // Turn what is there by the difference, about the axis, before the translation.
-            let turn = value - read(t)!
-            let rotation = CATransform3DMakeRotation(turn, axis == .x ? 1 : 0, axis == .y ? 1 : 0, axis == .z ? 1 : 0)
-            let (tx, ty, tz) = (t.m41, t.m42, t.m43)
-            t = CATransform3DConcat(t, rotation)
-            t.m41 = tx; t.m42 = ty; t.m43 = tz
-        }
-        return t
-    }
-}
 
 @objc @implementation
 extension CALayer {
@@ -343,13 +190,13 @@ extension CALayer {
     @objc(defaultValueForKey:) class func defaultValue(forKey key: String) -> Any? {
         switch key {
         case "opacity": return NSNumber(value: Float(1))
-        case "anchorPoint": return box(CGPoint(x: 0.5, y: 0.5))
+        case "anchorPoint": return boxedValue(CGPoint(x: 0.5, y: 0.5))
         case "hidden", "masksToBounds", "geometryFlipped", "needsDisplayOnBoundsChange", "opaque": return NSNumber(value: false)
         case "doubleSided": return NSNumber(value: true)
         case "shadowRadius": return NSNumber(value: Double(3))
-        case "shadowOffset": return box(CGSize(width: 0, height: -3))
+        case "shadowOffset": return boxedValue(CGSize(width: 0, height: -3))
         case "contentsScale", "rasterizationScale": return NSNumber(value: Double(1))
-        case "contentsRect": return box(CGRect(x: 0, y: 0, width: 1, height: 1))
+        case "contentsRect": return boxedValue(CGRect(x: 0, y: 0, width: 1, height: 1))
         case "speed": return NSNumber(value: Float(1))
         case "duration": return NSNumber(value: Double.infinity)
         case "maskedCorners": return NSNumber(value: UInt(15))
@@ -795,7 +642,7 @@ extension CALayer {
 
     /// Reads a key path; the parts of a point, size or rectangle property ("bounds.size.width") are numbers.
     @objc(valueForKeyPath:) public override func value(forKeyPath keyPath: String) -> Any? {
-        if let number = TransformPart(keyPath)?.read(state.transform) { return NSNumber(value: Double(number)) }
+        if let part = TransformPart(keyPath) { return NSNumber(value: part.read(state.transform.doubles)) }
         let parts = keyPath.split(separator: ".")
         guard parts.count > 1, let first = parts.first,
               let structure = Structure(value(forKey: String(first))) else { return super.value(forKeyPath: keyPath) }
@@ -805,7 +652,7 @@ extension CALayer {
     /// Sets a key path; a part of a point, size or rectangle property is set alone.
     @objc(setValue:forKeyPath:) public override func setValue(_ value: Any?, forKeyPath keyPath: String) {
         if let part = TransformPart(keyPath), let number = (value as? NSNumber)?.doubleValue {
-            transform = part.write(CGFloat(number), into: state.transform)
+            transform = CATransform3D(doubles: part.write(number, into: state.transform.doubles))
             return
         }
         let parts = keyPath.split(separator: ".")
@@ -1109,7 +956,7 @@ extension CALayer {
     @objc(addAnimation:forKey:) func add(_ animation: CAAnimation, forKey key: String?) {
         let added = animation.copy() as! CAAnimation
         if added.state.timing.beginTime == 0 { added.state.timing.beginTime = currentLocalTime() }
-        added.state.transactionHold = TransactionHolds.take()
+        added.state.transactionHold = Transactions.hold()
         let name: String
         if let key {
             name = key
@@ -1156,7 +1003,7 @@ extension CALayer {
     @nonobjc private final func releaseHold(_ animation: CAAnimation) {
         guard let hold = animation.state.transactionHold else { return }
         animation.state.transactionHold = nil
-        TransactionHolds.release(hold)
+        Transactions.release(hold)
     }
 
     /// Tells the delegate of an animation that it stopped, if it had begun and has not been told.
