@@ -1108,6 +1108,7 @@ extension CALayer {
     @objc(addAnimation:forKey:) func add(_ animation: CAAnimation, forKey key: String?) {
         let added = animation.copy() as! CAAnimation
         if added.state.timing.beginTime == 0 { added.state.timing.beginTime = currentLocalTime() }
+        added.state.transactionHold = TransactionHolds.take()
         let name: String
         if let key {
             name = key
@@ -1118,7 +1119,7 @@ extension CALayer {
         let replaced = state.animations.filter { $0.key == name }.map(\.animation)
         state.animations.removeAll { $0.key == name }
         state.animations.append((name, added))
-        for animation in replaced { stopped(animation, finished: false) }
+        for animation in replaced { retire(animation) }
         AnimationClock.track(self)
     }
 
@@ -1131,18 +1132,31 @@ extension CALayer {
     @objc(removeAnimationForKey:) func removeAnimation(forKey key: String) {
         let removed = state.animations.filter { $0.key == key }.map(\.animation)
         state.animations.removeAll { $0.key == key }
-        for animation in removed { stopped(animation, finished: false) }
+        for animation in removed { retire(animation) }
     }
 
     /// Stops every animation.
     @objc func removeAllAnimations() {
         let removed = state.animations.map(\.animation)
         state.animations = []
-        for animation in removed { stopped(animation, finished: false) }
+        for animation in removed { retire(animation) }
     }
 
     /// Whether the layer has animations to keep time for.
     @nonobjc final var hasAnimations: Bool { !state.animations.isEmpty }
+
+    /// An animation taken off the layer before its end: its delegate is told if it had begun, and it lets go of its transaction.
+    @nonobjc private final func retire(_ animation: CAAnimation) {
+        stopped(animation, finished: false)
+        releaseHold(animation)
+    }
+
+    /// Lets go of the transaction an animation was holding, once.
+    @nonobjc private final func releaseHold(_ animation: CAAnimation) {
+        guard let hold = animation.state.transactionHold else { return }
+        animation.state.transactionHold = nil
+        TransactionHolds.release(hold)
+    }
 
     /// Tells the delegate of an animation that it stopped, if it had begun and has not been told.
     @nonobjc private final func stopped(_ animation: CAAnimation, finished: Bool) {
@@ -1170,6 +1184,7 @@ extension CALayer {
             if animation.state.started, !animation.state.stopped, end.isFinite, time >= end {
                 animation.state.stopped = true
                 animation.state.delegate?.animationDidStop?(animation, finished: true)
+                releaseHold(animation)
                 if animation.state.removedOnCompletion {
                     state.animations.removeAll { $0.animation === animation }
                 }
@@ -1234,11 +1249,10 @@ extension CALayer {
     /// removed when they do, and returns how many it stopped.
     @objc(_compatRemoveFinishedAnimationsAtTime:) @discardableResult
     func _compatRemoveFinishedAnimations(atTime time: CFTimeInterval) -> Int {
-        let before = state.animations.count
-        state.animations.removeAll { entry in
-            entry.animation.state.removedOnCompletion && time >= entry.animation._compatEndTime()
-        }
-        return before - state.animations.count
+        let ended = state.animations.filter { $0.animation.state.removedOnCompletion && time >= $0.animation._compatEndTime() }
+        state.animations.removeAll { entry in ended.contains { $0.animation === entry.animation } }
+        for entry in ended { releaseHold(entry.animation) }
+        return ended.count
     }
 
     // MARK: Layout
