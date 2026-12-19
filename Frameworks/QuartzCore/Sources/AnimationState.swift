@@ -87,6 +87,8 @@ final class AnimationState {
     /// starts with neither.
     var started = false
     var stopped = false
+    /// The transaction whose completion the animation holds until it ends.
+    var transactionHold: Int?
 
     func copy() -> AnimationState {
         let other = AnimationState()
