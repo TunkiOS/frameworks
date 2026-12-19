@@ -1,8 +1,14 @@
 #import <Foundation/Foundation.h>
+#import <AppKit/NSApplication.h>
+#import <AppKit/NSColor.h>
 #import <AppKit/NSCursor.h>
 #import <AppKit/NSEvent.h>
+#import <AppKit/NSGraphicsContext.h>
+#import <AppKit/NSMenu.h>
+#import <AppKit/NSMenuItem.h>
 #import <AppKit/NSResponder.h>
 #import <AppKit/NSScreen.h>
 #import <AppKit/NSTrackingArea.h>
+#import <AppKit/NSUserInterfaceValidation.h>
 #import <AppKit/NSView.h>
 #import <AppKit/NSWindow.h>
