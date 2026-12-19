@@ -73,6 +73,13 @@ final class LayerState {
     var repeatCount: Float = 0
     var repeatDuration: CFTimeInterval = 0
     var autoreverses = false
+    var fillMode = "removed"
+
+    /// The animations running on the layer, in the order they were added,
+    /// each under the key it was added with.
+    var animations: [(key: String, animation: CAAnimation)] = []
+    /// Numbers the animations added without a key.
+    var unnamedAnimations = 0
 
     var layoutManager: CALayoutManager?
     var needsLayout = true
@@ -107,6 +114,7 @@ final class LayerState {
         beginTime = other.beginTime; duration = other.duration; speed = other.speed
         timeOffset = other.timeOffset; repeatCount = other.repeatCount
         repeatDuration = other.repeatDuration; autoreverses = other.autoreverses
+        fillMode = other.fillMode
         layoutManager = other.layoutManager
     }
 }
@@ -210,6 +218,78 @@ private enum Structure {
     }
 }
 
+/// A number inside a layer's transform, reached by a key path such as
+/// "transform.rotation.z" or "transform.scale.x": the rotation about an
+/// axis, the scale along one, or the translation along one. A bare
+/// "rotation" is the rotation about z, and a bare "scale" is all three
+/// scales together.
+private enum TransformPart {
+    enum Axis { case x, y, z }
+    case rotation(Axis), scale(Axis?), translation(Axis)
+
+    init?(_ keyPath: String) {
+        let parts = keyPath.split(separator: ".").map(String.init)
+        guard parts.count >= 2, parts[0] == "transform" else { return nil }
+        func axis(_ name: String?) -> Axis? {
+            switch name { case "x": return .x; case "y": return .y; case "z": return .z; default: return nil }
+        }
+        let last = parts.count > 2 ? parts[2] : nil
+        switch (parts[1], parts.count) {
+        case ("rotation", 2): self = .rotation(.z)
+        case ("rotation", 3): guard let a = axis(last) else { return nil }; self = .rotation(a)
+        case ("scale", 2): self = .scale(nil)
+        case ("scale", 3): guard let a = axis(last) else { return nil }; self = .scale(a)
+        case ("translation", 3): guard let a = axis(last) else { return nil }; self = .translation(a)
+        default: return nil
+        }
+    }
+
+    /// The length of each of a transform's three axes.
+    private static func scales(_ t: CATransform3D) -> (x: CGFloat, y: CGFloat, z: CGFloat) {
+        (sqrt(t.m11 * t.m11 + t.m12 * t.m12 + t.m13 * t.m13),
+         sqrt(t.m21 * t.m21 + t.m22 * t.m22 + t.m23 * t.m23),
+         sqrt(t.m31 * t.m31 + t.m32 * t.m32 + t.m33 * t.m33))
+    }
+
+    func read(_ t: CATransform3D) -> CGFloat? {
+        switch self {
+        case .translation(.x): return t.m41
+        case .translation(.y): return t.m42
+        case .translation(.z): return t.m43
+        case .scale(nil), .scale(.x?): return TransformPart.scales(t).x
+        case .scale(.y?): return TransformPart.scales(t).y
+        case .scale(.z?): return TransformPart.scales(t).z
+        case .rotation(.z): return atan2(t.m12, t.m11)
+        case .rotation(.x): return atan2(t.m23, t.m33)
+        case .rotation(.y): return atan2(-t.m13, sqrt(t.m11 * t.m11 + t.m12 * t.m12))
+        }
+    }
+
+    /// The transform with this one number replaced and the rest kept.
+    func write(_ value: CGFloat, into t: CATransform3D) -> CATransform3D {
+        var t = t
+        switch self {
+        case .translation(.x): t.m41 = value
+        case .translation(.y): t.m42 = value
+        case .translation(.z): t.m43 = value
+        case .scale(let axis):
+            let now = TransformPart.scales(t)
+            func stretch(_ factor: CGFloat, _ a: inout CGFloat, _ b: inout CGFloat, _ c: inout CGFloat) { a *= factor; b *= factor; c *= factor }
+            if axis == nil || axis == .x, now.x != 0 { stretch(value / now.x, &t.m11, &t.m12, &t.m13) }
+            if axis == nil || axis == .y, now.y != 0 { stretch(value / now.y, &t.m21, &t.m22, &t.m23) }
+            if axis == nil || axis == .z, now.z != 0 { stretch(value / now.z, &t.m31, &t.m32, &t.m33) }
+        case .rotation(let axis):
+            // Turn what is there by the difference, about the axis, before the translation.
+            let turn = value - read(t)!
+            let rotation = CATransform3DMakeRotation(turn, axis == .x ? 1 : 0, axis == .y ? 1 : 0, axis == .z ? 1 : 0)
+            let (tx, ty, tz) = (t.m41, t.m42, t.m43)
+            t = CATransform3DConcat(t, rotation)
+            t.m41 = tx; t.m42 = ty; t.m43 = tz
+        }
+        return t
+    }
+}
+
 @objc @implementation
 extension CALayer {
     @nonobjc private let state = LayerState()
@@ -228,7 +308,9 @@ extension CALayer {
     }
 
     /// The layer's values as presented now; with no animations, a copy of the model's.
-    @objc(presentationLayer) func presentation() -> Self? {
+    @objc(presentationLayer) func presentation() -> Self? { presentation(at: nil) }
+
+    @nonobjc private final func presentation(at time: CFTimeInterval?) -> Self? {
         typealias Allocate = @convention(c) (AnyClass, Selector) -> UnsafeRawPointer
         typealias Initialize = @convention(c) (UnsafeRawPointer, Selector, UnsafeRawPointer) -> UnsafeRawPointer?
         let cls: AnyClass = type(of: self)
@@ -241,7 +323,14 @@ extension CALayer {
         let copy = unsafeDowncast(Unmanaged<CALayer>.fromOpaque(made).takeRetainedValue(), to: Self.self)
         copy.state.copyValues(from: state)
         copy.state.model = state.model ?? self
+        if state.model == nil { applyAnimations(to: copy, at: time ?? currentLocalTime()) }
         return copy
+    }
+
+    /// The presentation layer as it is at a time of the layer's own, which
+    /// is what the begin times of its animations are in.
+    @objc(_compatPresentationLayerAtTime:) func _compatPresentationLayer(atTime time: CFTimeInterval) -> Self? {
+        presentation(at: time)
     }
 
     /// The model layer: itself, or what a presentation layer copies.
@@ -705,6 +794,7 @@ extension CALayer {
 
     /// Reads a key path; the parts of a point, size or rectangle property ("bounds.size.width") are numbers.
     @objc(valueForKeyPath:) public override func value(forKeyPath keyPath: String) -> Any? {
+        if let number = TransformPart(keyPath)?.read(state.transform) { return NSNumber(value: Double(number)) }
         let parts = keyPath.split(separator: ".")
         guard parts.count > 1, let first = parts.first,
               let structure = Structure(value(forKey: String(first))) else { return super.value(forKeyPath: keyPath) }
@@ -713,6 +803,10 @@ extension CALayer {
 
     /// Sets a key path; a part of a point, size or rectangle property is set alone.
     @objc(setValue:forKeyPath:) public override func setValue(_ value: Any?, forKeyPath keyPath: String) {
+        if let part = TransformPart(keyPath), let number = (value as? NSNumber)?.doubleValue {
+            transform = part.write(CGFloat(number), into: state.transform)
+            return
+        }
         let parts = keyPath.split(separator: ".")
         guard parts.count > 1, let first = parts.first, let structure = Structure(self.value(forKey: String(first))) else {
             super.setValue(value, forKeyPath: keyPath)
@@ -998,6 +1092,88 @@ extension CALayer {
     @objc var autoreverses: Bool {
         get { state.autoreverses }
         set { assign("autoreverses", \.autoreverses, newValue) }
+    }
+
+    /// What the layer's time shows before it begins and after it ends.
+    @objc var fillMode: CAMediaTimingFillMode {
+        get { CAMediaTimingFillMode(rawValue: state.fillMode) }
+        set { assign("fillMode", \.fillMode, newValue.rawValue) }
+    }
+
+    // MARK: Animations
+
+    /// Runs a copy of an animation on the layer, under a key; one already
+    /// under that key is replaced. An animation with no begin time starts
+    /// now, in the layer's time. Without a key the animation runs but is not listed.
+    @objc(addAnimation:forKey:) func add(_ animation: CAAnimation, forKey key: String?) {
+        let added = animation.copy() as! CAAnimation
+        if added.state.timing.beginTime == 0 { added.state.timing.beginTime = currentLocalTime() }
+        let name: String
+        if let key {
+            name = key
+        } else {
+            state.unnamedAnimations += 1
+            name = "\u{0}unnamed.\(state.unnamedAnimations)"
+        }
+        state.animations.removeAll { $0.key == name }
+        state.animations.append((name, added))
+    }
+
+    /// The animation running under a key; nil if none.
+    @objc(animationForKey:) func animation(forKey key: String) -> CAAnimation? {
+        state.animations.first { $0.key == key }?.animation
+    }
+
+    /// Stops the animation under a key.
+    @objc(removeAnimationForKey:) func removeAnimation(forKey key: String) {
+        state.animations.removeAll { $0.key == key }
+    }
+
+    /// Stops every animation.
+    @objc func removeAllAnimations() { state.animations = [] }
+
+    /// The keys the animations were added with, in the order added; nil when there are none.
+    @objc func animationKeys() -> [String]? {
+        let keys = state.animations.map(\.key).filter { !$0.hasPrefix("\u{0}") }
+        return keys.isEmpty ? nil : keys
+    }
+
+    /// The layer's own time now.
+    @nonobjc private final func currentLocalTime() -> CFTimeInterval {
+        convertTime(CACurrentMediaTime(), from: nil)
+    }
+
+    /// The key paths an animation, or the animations of a group, change.
+    @nonobjc private final func keyPaths(of animation: CAAnimation) -> [String] {
+        if animation is CAAnimationGroup { return (animation.state.animations ?? []).flatMap { keyPaths(of: $0) } }
+        return animation.state.keyPath.map { [$0] } ?? []
+    }
+
+    /// Gives a presentation layer the values the animations make at a time of this layer's.
+    @nonobjc private final func applyAnimations(to presented: CALayer, at time: CFTimeInterval) {
+        var models: [String: Any] = [:]
+        var results: [String: Any] = [:]
+        for (_, animation) in state.animations {
+            for path in keyPaths(of: animation) where models[path] == nil { models[path] = value(forKeyPath: path) }
+            AnimationEvaluator.collect(animation, at: time, models: models, into: &results)
+        }
+        guard !results.isEmpty else { return }
+        // The presented values are not changes: nothing asks for an action.
+        CATransaction.begin()
+        CATransaction.disableActions = true
+        for (path, value) in results { presented.setValue(value, forKeyPath: path) }
+        CATransaction.commit()
+    }
+
+    /// Stops the animations that have ended by a time of the layer's own and are set to be
+    /// removed when they do, and returns how many it stopped.
+    @objc(_compatRemoveFinishedAnimationsAtTime:) @discardableResult
+    func _compatRemoveFinishedAnimations(atTime time: CFTimeInterval) -> Int {
+        let before = state.animations.count
+        state.animations.removeAll { entry in
+            entry.animation.state.removedOnCompletion && time >= entry.animation._compatEndTime()
+        }
+        return before - state.animations.count
     }
 
     // MARK: Layout
