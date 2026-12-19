@@ -5,6 +5,8 @@ import Foundation
 private enum WindowRegistry {
     final class Slot { weak var window: NSWindow?; init(_ window: NSWindow) { self.window = window } }
     nonisolated(unsafe) static var slots: [Int: Slot] = [:]
+    /// Every window made and not yet gone, oldest first, shown or not.
+    nonisolated(unsafe) static var all: [Slot] = []
     nonisolated(unsafe) static var nextNumber = 1
     nonisolated(unsafe) static weak var key: NSWindow?
     nonisolated(unsafe) static weak var main: NSWindow?
@@ -75,12 +77,20 @@ extension NSWindow {
         content.nextResponder = self
         content.moveToWindow(self)
         windowContentView = content
+        WindowRegistry.all = WindowRegistry.all.filter { $0.window != nil } + [WindowRegistry.Slot(self)]
     }
 
     /// The window with the number, if it is still around.
     @objc(_compatWindowWithNumber:) class func _compatWindow(withNumber windowNumber: Int) -> NSWindow? {
         WindowRegistry.slots[windowNumber]?.window
     }
+
+    /// The windows that were made and still exist, oldest first.
+    @objc(_compatWindows) class func _compatWindows() -> [NSWindow] { WindowRegistry.all.compactMap { $0.window } }
+    /// The key window.
+    @objc(_compatKeyWindow) class func _compatKeyWindow() -> NSWindow? { WindowRegistry.key }
+    /// The main window.
+    @objc(_compatMainWindow) class func _compatMainWindow() -> NSWindow? { WindowRegistry.main }
 
     // MARK: Frame and content
 
