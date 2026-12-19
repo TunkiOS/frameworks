@@ -4,7 +4,9 @@
 # project, and Frameworks/<Name>/Sources the Swift that implements it with
 # @objc @implementation. The result is <Name>.framework in the output
 # directory, with the Headers, the module map and the Swift module beside
-# the binary.
+# the binary. A framework with no Headers directory is Swift only (the
+# Sources may be in Sources/<Name>, as a Swift package lays them out), and
+# has a Swift module and no module map.
 #
 # Usage: [FRAMEWORK_TARGET=<triple>] [FRAMEWORK_INSTALL_NAME=<path>] Scripts/build-implemented-framework.sh <Name> [output directory]
 #   default output: .build/frameworks
@@ -70,9 +72,15 @@ fi
 triple=$(echo "$target" | perl -pe 's/(ios|macos)[0-9.]+/$1/')
 bundle=$out/$name.framework
 rm -rf "$bundle"
-mkdir -p "$bundle/Headers" "$bundle/Modules/$name.swiftmodule"
-cp "$src"/Headers/*.h "$bundle/Headers/"
-cp "$src/Modules/module.modulemap" "$bundle/Modules/module.modulemap"
+mkdir -p "$bundle/Modules/$name.swiftmodule"
+underlying=(-import-underlying-module)
+if [ -d "$src/Headers" ]; then
+    mkdir -p "$bundle/Headers"
+    cp "$src"/Headers/*.h "$bundle/Headers/"
+    cp "$src/Modules/module.modulemap" "$bundle/Modules/module.modulemap"
+else
+    underlying=()
+fi
 
 sources=()
 while IFS= read -r file; do sources+=("$file"); done < <(find "$src/Sources" -name '*.swift' | sort)
@@ -80,7 +88,7 @@ while IFS= read -r file; do sources+=("$file"); done < <(find "$src/Sources" -na
 # The framework's own directory comes first, so that <Name>/<Name>.h is
 # ours and not the SDK's.
 darwin_swiftc "$platform" -target "$target" -sdk "$sdk" -F "$out" \
-    -module-name "$name" -parse-as-library -import-underlying-module \
+    -module-name "$name" -parse-as-library ${underlying[@]+"${underlying[@]}"} \
     -enable-library-evolution -swift-version 5 -O -wmo \
     -emit-library -emit-module \
     -emit-module-path "$bundle/Modules/$name.swiftmodule/$triple.swiftmodule" \
