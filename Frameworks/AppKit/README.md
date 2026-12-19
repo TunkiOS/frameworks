@@ -53,20 +53,54 @@ What the library must keep to:
   key events. It shows nothing; a platform backend reads the state.
 - `NSScreen`: frame, visible frame, scale and name, which a backend sets
   through the `_compat` methods.
-- `NSEvent`: `window` (by window number) and `trackingArea`.
+- `NSEvent`: `window` (by window number) and `trackingArea`; the factory
+  methods for mouse, key and other events, and `subtype`.
+- `NSApplication`: the shared application, its delegate, activation policy,
+  active, hidden and running state, `windows`, `keyWindow` and `mainWindow`,
+  the event queue (`postEvent:atStart:`, `nextEvent`, `discardEvents`),
+  `sendEvent:` routing, `sendAction:to:from:` and `targetForAction:` through
+  the responder chains, `run`/`stop:` and `terminate:` with
+  `applicationShouldTerminate:`. A platform backend feeds it through
+  `_compatSetEventSource:`, `_compatSetActive:` and
+  `_compatSetTerminationHandler:`; no operating system call is made here.
+- `NSMenu` and `NSMenuItem`: the item tree, titles, key equivalents and
+  masks, target and action, state, enabled and hidden flags, separators,
+  section headers, submenus, copying, change notifications, `update` with
+  `NSMenuItemValidation`, and `performKeyEquivalent:`. `NSApplication.mainMenu`.
+- `NSColor`: the device, calibrated, sRGB, Display P3, gray and CMYK
+  factories, hue/saturation/brightness, the standard colors, and the named
+  system colors with their light-appearance values.
+- `NSGraphicsContext`: the current context and its save/restore stack, the
+  graphics state as plain values (flipping, antialiasing, interpolation,
+  compositing, pattern phase, fill and stroke color). It holds state only.
 
 AppKit's headers import QuartzCore's, so `Scripts/build-implemented-framework.sh`
 builds the in-repo QuartzCore into the output directory first.
 
 ## Missing
 
+The `NSApp` global and the exported string constants, notification names
+among them (Swift cannot define data symbols here; the notifications are
+posted under their documented names). Modal sessions and sheets, dock tile,
+presentation options, user attention requests, service menus, the real
+effect of hiding and activating, and `applicationShouldTerminateAfterLastWindowClosed:`.
+In `NSMenu`: popping up and tracking, the highlighted item, font, identifier,
+alternate items, images, attributed titles and coding. `NSControl.StateValue`
+is a plain `NSControlStateValue` enum, since there is no `NSControl`. In
+`NSColor`: `NSColorSpace`, conversion between spaces (only the identity and
+the catalog values are exact), blended, highlighted and shadowed colors,
+pattern colors, dynamic and asset colors, and coding. In `NSGraphicsContext`:
+`CGContext`, bitmap and CoreGraphics-backed contexts, since the repository has
+no CoreGraphics context. `NSEvent.enterExit` events. Reading a component that
+a color does not have, or giving a factory a bad kind, gives 0 or nil here
+where the Mac raises. `NSView.performKeyEquivalent:` does not reach subviews.
 Cursors made from an image, and showing any cursor. In `NSView`: drawing and
 graphics contexts, the frame and bounds change notifications, constraints and
 the layout guides, safe areas, the focus ring, tool tips, dragging, snapshots
 and the key view loop. In `NSWindow`: levels, sheets, panels, toolbars,
 animation, the frame autosave, minimum and maximum sizes as a constraint,
-full screen, key equivalents and the application's `NSApplication`. In
-`NSEvent`: the factory methods, CoreGraphics events, tablet and touch
+full screen and key equivalents. In
+`NSEvent`: CoreGraphics events, tablet and touch
 details, swipe tracking, copying and coding. In `NSResponder`: the menu, key
 interpretation and the standard key bindings, and error presentation. And
-every other class of AppKit, `NSApplication` among them.
+every other class of AppKit.
