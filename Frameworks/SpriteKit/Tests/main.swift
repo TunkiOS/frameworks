@@ -1389,3 +1389,39 @@ do {
     audioView.presentScene(host)
     precondition(host.audioEngine.attachedNodes.contains(mixer))
 }
+
+// Custom shaders run on the CPU renderer: a flat color, a gradient, a uniform, and a source that does not compile.
+do {
+    func shaderPixels(_ source: String, uniforms: [SKUniform] = []) -> SKTexture {
+        let shaderScene = SKScene(size: CGSize(width: 8, height: 8))
+        shaderScene.backgroundColor = SKColor(red: 0, green: 0, blue: 1, alpha: 1)
+        let sprite = SKSpriteNode(color: SKColor(red: 1, green: 0, blue: 0, alpha: 1), size: CGSize(width: 8, height: 8))
+        sprite.position = CGPoint(x: 4, y: 4)
+        sprite.shader = SKShader(source: source, uniforms: uniforms)
+        shaderScene.addChild(sprite)
+        let shaderView = SKView(frame: NSRect(x: 0, y: 0, width: 8, height: 8))
+        shaderView.presentScene(shaderScene)
+        let selector = NSSelectorFromString("sk_renderFrameAtTime:")
+        typealias RenderFrame = @convention(c) (AnyObject, Selector, Double) -> Void
+        let renderFrame = unsafeBitCast(shaderView.method(for: selector), to: RenderFrame.self)
+        renderFrame(shaderView, selector, 0)
+        return shaderView.texture(from: shaderScene)!
+    }
+    let flat = shaderPixels("void main() { gl_FragColor = vec4(0.0, 1.0, 0.0, 1.0); }")
+    for (x, y) in [(0, 0), (4, 4), (7, 7)] {
+        let pixel = texel(flat, x, y)
+        precondition(pixel[0] < 4 && pixel[1] > 250 && pixel[2] < 4, "flat shader \(pixel) at \(x),\(y)")
+    }
+    // Texture coordinates run up the sprite and right along it.
+    let gradient = shaderPixels("void main() { gl_FragColor = vec4(v_tex_coord.x, v_tex_coord.y, 0.0, 1.0); }")
+    let top = texel(gradient, 0, 0), bottom = texel(gradient, 7, 7)
+    precondition(top[0] < 30 && top[1] > 220, "gradient top-left \(top)")
+    precondition(bottom[0] > 220 && bottom[1] < 30, "gradient bottom-right \(bottom)")
+    let tinted = shaderPixels("void main() { gl_FragColor = vec4(tint, 1.0); }",
+                              uniforms: [SKUniform(name: "tint", vectorFloat3: vector_float3(1, 0.5, 0))])
+    let tintPixel = texel(tinted, 4, 4)
+    precondition(tintPixel[0] > 250 && abs(tintPixel[1] - 128) < 4 && tintPixel[2] < 4, "uniform shader \(tintPixel)")
+    // A source that does not compile draws the sprite as it would without a shader.
+    let broken = texel(shaderPixels("void main() { gl_FragColor = "), 4, 4)
+    precondition(broken[0] > 250 && broken[1] < 4 && broken[2] < 4, "broken shader \(broken)")
+}
