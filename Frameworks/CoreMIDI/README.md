@@ -82,3 +82,7 @@ returns for partial packets have not been compared against the system.
 (linked by `@rpath`), a mock platform library (`Tests/MockPlatform.c`) and the
 tests (`Tests/main.swift`), and runs them twice: with the mock's MIDI
 extension and without it.
+
+## Portable Swift module
+
+The new CoreMIDIPrivate module contains timed messages, MIDI byte-stream parsing, and Universal MIDI Packet conversion. Transport and reference management remain in the framework.
