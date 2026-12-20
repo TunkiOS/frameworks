@@ -10,7 +10,8 @@ through the platform layer's Wi-Fi extension (`org.tunki.wifi`, see
 
 ## CoreWLANPrivate
 
-The logic lives in `Frameworks/CoreWLAN/Private`, a Swift package that is also
+The logic lives in `Frameworks/CoreWLAN/Private`, a Swift module of the
+root `Package.swift` (the `CoreWLAN` product holds it and the framework) that is also
 built as a Swift-only framework (`Frameworks/CoreWLAN/Dependencies` lists it, and
 `Scripts/build-framework.sh` builds it first). It holds the Wi-Fi service
 (scan, join and event bookkeeping on one serial queue), scan-result matching
