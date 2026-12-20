@@ -102,6 +102,32 @@ triple=$(echo "$target" | perl -pe 's/(ios|macos)[0-9.]+/$1/')
 bundle=$out/$name.framework
 rm -rf "$bundle"
 mkdir -p "$bundle/Modules/$name.swiftmodule"
+# Private modules that depend on externally packaged Swift libraries use
+# SwiftPM to build their dependency graph, including host plugins.
+if [ -f "$src/PackageBuild" ]; then
+    scratch=.build/native-private/$target
+    package_flags=(--build-system native --scratch-path "$scratch" --triple "$target" --sdk "$sdk" -c release --product "$name")
+    if [ -n "$variant" ]; then
+        package_flags+=(-Xswiftc -target-variant -Xswiftc "$variant")
+    fi
+    swift build "${package_flags[@]}" >&2
+    product_dir=$(swift build "${package_flags[@]}" --show-bin-path)
+    cp "$product_dir/lib$name.dylib" "$bundle/$name"
+    install_name_tool -id "$install_name" "$bundle/$name"
+    codesign --force --sign - "$bundle/$name" >&2
+    cp "$product_dir/Modules/$name.swiftmodule" "$bundle/Modules/$name.swiftmodule/$triple.swiftmodule"
+    mkdir -p "$out/.package-modules"
+    for module in "$product_dir/Modules/"*.swiftmodule; do
+        [ "$(basename "$module")" = "$name.swiftmodule" ] || cp "$module" "$out/.package-modules/"
+    done
+    rm -f "$out/.package-modules/$name.swiftmodule"
+    echo "$bundle"
+    exit 0
+fi
+
+if [ -d "$out/.package-modules" ]; then
+    flags+=(-I "$out/.package-modules")
+fi
 underlying=(-import-underlying-module)
 if [ -d "$src/include" ]; then
     mkdir -p "$bundle/Headers"
