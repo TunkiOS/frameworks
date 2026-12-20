@@ -45,17 +45,43 @@ sdk=$(darwin_sdk "$platform")
 
 install_name=${FRAMEWORK_INSTALL_NAME:-}
 flags=()
+stub=$sdk/System/Library/Frameworks/$name.framework/$name.tbd
+fallback=/System/Library/Frameworks/$name.framework/$name
 case $target in
 *-macabi)
     support=$sdk/System/iOSSupport
-    [ -n "$install_name" ] || install_name=/System/iOSSupport/System/Library/Frameworks/$name.framework/$name
+    catalyst_stub=$support/System/Library/Frameworks/$name.framework/$name.tbd
+    if [ -f "$catalyst_stub" ]; then stub=$catalyst_stub; fi
+    fallback=/System/iOSSupport/System/Library/Frameworks/$name.framework/$name
     # Catalyst's own frameworks directory is left off the search path: the
     # SDK's UIKit is in it, and a module of that name must be ours. A
     # framework that needs another one from there gets it by name.
     flags+=(-I "$support/usr/lib/swift" -Xcc -isystem -Xcc "$support/usr/include") ;;
-*)
-    [ -n "$install_name" ] || install_name=/System/Library/Frameworks/$name.framework/$name ;;
 esac
+# A framework's install name can be versioned on macOS and can differ from
+# the directory used to find it in the Catalyst SDK. Use the SDK's declared
+# name for an existing system framework; project-only modules use the fallback.
+if [ -z "$install_name" ]; then
+    if [ -f "$stub" ]; then
+        install_name=$(awk '/^[[:space:]]*install-name:[[:space:]]*/ { print $2; exit }' "$stub" | tr -d "'\"")
+        [ -n "$install_name" ] || { echo "No install name in $stub" >&2; exit 1; }
+    else
+        install_name=$fallback
+        if [ -n "${FRAMEWORK_TARGET_VARIANT:-}" ]; then
+            install_name=/System/Library/Frameworks/$name.framework/$name
+        fi
+    fi
+fi
+
+# SDK frameworks shared by macOS and Catalyst are zippered libraries. The
+# linker requires both platform variants for an install name in the macOS
+# system framework directory.
+variant=${FRAMEWORK_TARGET_VARIANT:-}
+case $target:$install_name in
+    *-macabi:/System/Library/Frameworks/*)
+        variant=${variant:-${target%%-*}-apple-macos15.0} ;;
+esac
+[ -z "$variant" ] || flags+=(-target-variant "$variant")
 
 # A framework built over another one of this repository's lists it in
 # Frameworks/<Name>/Dependencies, one name a line (<Name>Private is found in
@@ -67,7 +93,7 @@ if [ -f "$src/Dependencies" ]; then
         [ -n "$dependency" ] || continue
         dependency_install=
         case $install_name in @rpath/*) dependency_install=@rpath/$dependency.framework/$dependency ;; esac
-        FRAMEWORK_TARGET=$target FRAMEWORK_INSTALL_NAME=$dependency_install \
+        FRAMEWORK_TARGET=$target FRAMEWORK_INSTALL_NAME=$dependency_install FRAMEWORK_TARGET_VARIANT=$variant \
             Scripts/build-implemented-framework.sh "$dependency" "$out" >/dev/null
     done < "$src/Dependencies"
 fi
@@ -101,6 +127,7 @@ clang_flags=()
 case $target in
 *-macabi) clang_flags+=(-isystem "$sdk/System/iOSSupport/usr/include" -iframework "$sdk/System/iOSSupport/System/Library/Frameworks") ;;
 esac
+[ -z "$variant" ] || clang_flags+=(-darwin-target-variant "$variant")
 mkdir -p "$out/.objects/$name"
 while IFS= read -r file; do
     object=$out/.objects/$name/$(basename "$file").o
