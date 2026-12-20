@@ -1,9 +1,16 @@
-#if canImport(FoundationEssentials)
-import FoundationEssentials
-import class Foundation.NSError
-#else
-import Foundation
-#endif
+/// An authentication error: the domain it belongs to and its code.
+public struct Failure: Error, Sendable, Equatable {
+    /// The error domain.
+    public var domain: String
+    /// The error code.
+    public var code: Int
+
+    /// Creates a failure from a domain and code.
+    public init(domain: String, code: Int) {
+        self.domain = domain
+        self.code = code
+    }
+}
 
 /// The ways authentication fails, numbered as the error domain numbers them.
 public enum AuthenticationFailure: Int, Sendable {
@@ -42,5 +49,5 @@ public enum AuthenticationFailure: Int, Sendable {
     public static let domain = "com.apple.LocalAuthentication"
 
     /// This failure as an error value in the shared domain.
-    public var error: NSError { NSError(domain: Self.domain, code: rawValue) }
+    public var error: Failure { Failure(domain: Self.domain, code: rawValue) }
 }
