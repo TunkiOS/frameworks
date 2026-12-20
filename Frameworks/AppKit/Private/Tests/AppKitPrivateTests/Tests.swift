@@ -41,3 +41,17 @@ import Testing
     #expect(AppearanceDescriptor(name: highContrast).bestMatch(in: [AppearanceDescriptor.vibrantDark]) == nil)
     #expect(AppearanceDescriptor(requestedName: "NSAppearanceNameLightContent").name == AppearanceDescriptor.aqua)
 }
+
+@Test func systemColorAppearancePalette() throws {
+    let light = try #require(SystemColorPalette.color(named: "labelColor", appearanceName: AppearanceDescriptor.aqua))
+    let dark = try #require(SystemColorPalette.color(named: "labelColor", appearanceName: AppearanceDescriptor.darkAqua))
+    let vibrant = try #require(SystemColorPalette.color(named: "labelColor", appearanceName: AppearanceDescriptor.vibrantDark))
+    #expect(light.red == 0 && light.alpha == 216.0 / 255)
+    #expect(dark.red == 1 && dark.alpha == light.alpha)
+    #expect(vibrant.red == 1 && vibrant.alpha == 229.0 / 255)
+    #expect(SystemColorPalette.color(named: "systemBlueColor", appearanceName: AppearanceDescriptor.aqua)?.green == 136.0 / 255)
+    #expect(SystemColorPalette.color(named: "systemBlueColor", appearanceName: AppearanceDescriptor.darkAqua)?.green == 145.0 / 255)
+    #expect(SystemColorPalette.color(named: "labelColor", appearanceName: "NSAppearanceNameAccessibilityDarkAqua") == dark)
+    #expect(!SystemColorPalette.contains("missingColor"))
+    #expect(SystemColorPalette.color(named: "missingColor", appearanceName: AppearanceDescriptor.aqua) == nil)
+}
