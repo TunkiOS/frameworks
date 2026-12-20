@@ -7,6 +7,7 @@ import Foundation
 @objc @implementation
 extension CBAttribute {
     fileprivate var attributeUUID: CBUUID = CBUUID(bytes: [0, 0])
+    @nonobjc var platformInstance: UInt64 = 0
 
     @objc(UUID)
     var uuid: CBUUID { attributeUUID }
