@@ -1,6 +1,21 @@
 import Foundation
 import CTKP
 
+struct GATTInstance {
+    let identifier: UInt64
+    let uuid: String
+    let properties: UInt8
+    let primary: Bool
+}
+
+func gattError(_ result: TKPGATTResult) -> NSError? {
+    guard result.status != .success else { return nil }
+    if let domain = result.domain, String(cString: domain) == "att" {
+        return NSError(domain: CBATTErrorDomain, code: Int(result.code))
+    }
+    return makeError(result.status)
+}
+
 /// What the managers need of a radio, delivered on the platform queue. A manager that uses the platform's events adopts it and registers with `CBPlatform`.
 protocol RadioListener: AnyObject {
     func radioStateChanged()
@@ -11,6 +26,12 @@ protocol RadioListener: AnyObject {
     func radioCharacteristicsDiscovered(request: UInt64, device: String, service: String, characteristics: [(String, UInt8)], status: TKPStatus)
     func radioValueUpdated(request: UInt64, device: String, characteristic: String, value: [UInt8], status: TKPStatus)
     func radioWriteFinished(request: UInt64, device: String, characteristic: String, status: TKPStatus)
+
+    func radioInstancesDiscovered(request: UInt64, instances: [GATTInstance], error: NSError?)
+    func radioInstanceValue(request: UInt64, device: String, instance: UInt64, value: [UInt8], error: NSError?)
+    func radioInstanceWritten(request: UInt64, error: NSError?)
+    func radioInstanceNotifications(request: UInt64, enabled: Bool, error: NSError?)
+    func radioDatabaseInvalidated(device: String)
 }
 
 extension RadioListener {
@@ -22,6 +43,11 @@ extension RadioListener {
     func radioCharacteristicsDiscovered(request: UInt64, device: String, service: String, characteristics: [(String, UInt8)], status: TKPStatus) {}
     func radioValueUpdated(request: UInt64, device: String, characteristic: String, value: [UInt8], status: TKPStatus) {}
     func radioWriteFinished(request: UInt64, device: String, characteristic: String, status: TKPStatus) {}
+    func radioInstancesDiscovered(request: UInt64, instances: [GATTInstance], error: NSError?) {}
+    func radioInstanceValue(request: UInt64, device: String, instance: UInt64, value: [UInt8], error: NSError?) {}
+    func radioInstanceWritten(request: UInt64, error: NSError?) {}
+    func radioInstanceNotifications(request: UInt64, enabled: Bool, error: NSError?) {}
+    func radioDatabaseInvalidated(device: String) {}
 }
 
 /// What a peripheral manager needs from the radio's server side.
@@ -32,6 +58,12 @@ protocol ServerListener: AnyObject {
     func serverWrite(central: String, characteristic: String, value: [UInt8]) -> Bool
     func serverSubscriptionChanged(central: String, characteristic: String, subscribed: Bool)
     func serverCentralDisconnected(central: String)
+    func serverInstancePublished(request: UInt64, error: NSError?)
+    func serverInstanceUnpublished(request: UInt64, error: NSError?)
+    func serverInstanceRead(transaction: String, central: String, attribute: UInt64, offset: UInt16) -> Bool
+    func serverInstanceWrite(transaction: String, central: String, writes: [(UInt64, Data)]) -> Bool
+    func serverInstanceSubscription(central: String, attribute: UInt64, subscribed: Bool)
+    func serverInstanceNotified(request: UInt64, error: NSError?)
 }
 
 /// The framework's one link to the platform layer: it opens the platform
@@ -53,6 +85,16 @@ final class CBPlatform: @unchecked Sendable {
     private(set) var core: UnsafePointer<TKPInterface>?
     private(set) var radio: UnsafePointer<TKPBluetoothInterface>?
     private var library: UnsafeMutableRawPointer?
+    var gattClient: UnsafePointer<TKPGATTClientInterface>? {
+        guard let radio, radio.pointee.version >= kTKPBluetoothInstanceVersion,
+              radio.pointee.size >= MemoryLayout<TKPBluetoothInterface>.size else { return nil }
+        return radio.pointee.gattClient
+    }
+    var gattServer: UnsafePointer<TKPGATTServerInterface>? {
+        guard let radio, radio.pointee.version >= kTKPBluetoothInstanceVersion,
+              radio.pointee.size >= MemoryLayout<TKPBluetoothInterface>.size else { return nil }
+        return radio.pointee.gattServer
+    }
     private var listeners: [WeakBox<AnyObject>] = []
     private var servers: [WeakBox<AnyObject>] = []
     private var pumpTimer: DispatchSourceTimer?
@@ -142,10 +184,44 @@ final class CBPlatform: @unchecked Sendable {
             CBPlatform.shared.routed(request) { $0.radioWriteFinished(request: request, device: id, characteristic: uuid, status: status) }
         }
         radio.pointee.setHandler(&handler)
+        if let client = gattClient {
+            var handler = TKPGATTClientHandler()
+            handler.size = UInt32(MemoryLayout<TKPGATTClientHandler>.size)
+            handler.discovered = { _, request, _, _, _, entries, count, result in
+                let values = (0..<count).compactMap { index -> GATTInstance? in
+                    guard let value = entries?[index], let uuid = value.uuid else { return nil }
+                    return GATTInstance(identifier: value.identifier, uuid: String(cString: uuid),
+                                        properties: value.properties.rawValue, primary: value.primary)
+                }
+                let error = gattError(result)
+                CBPlatform.shared.routed(request) { $0.radioInstancesDiscovered(request: request, instances: values, error: error) }
+            }
+            handler.valueUpdated = { _, request, device, attribute, value, length, result in
+                let peer = String(cString: device!), bytes = bytesOf(value, length), error = gattError(result)
+                if request == 0 {
+                    CBPlatform.shared.eachListener { $0.radioInstanceValue(request: 0, device: peer, instance: attribute, value: bytes, error: error) }
+                } else {
+                    CBPlatform.shared.routed(request) { $0.radioInstanceValue(request: request, device: peer, instance: attribute, value: bytes, error: error) }
+                }
+            }
+            handler.writeFinished = { _, request, _, _, result in
+                let error = gattError(result)
+                CBPlatform.shared.routed(request) { $0.radioInstanceWritten(request: request, error: error) }
+            }
+            handler.notificationsChanged = { _, request, _, _, enabled, result in
+                let error = gattError(result)
+                CBPlatform.shared.routed(request) { $0.radioInstanceNotifications(request: request, enabled: enabled, error: error) }
+            }
+            handler.databaseInvalidated = { _, device in
+                let peer = String(cString: device!)
+                CBPlatform.shared.eachListener { $0.radioDatabaseInvalidated(device: peer) }
+            }
+            client.pointee.setHandler(&handler)
+        }
 
         guard radio.pointee.setServerHandler != nil else { return }
-        var server = TKPBluetoothServerHandler(size: UInt32(MemoryLayout<TKPBluetoothServerHandler>.size), context: nil, read: nil, write: nil,
-                                               subscriptionChanged: nil, centralDisconnected: nil)
+        var server = TKPBluetoothServerHandler()
+        server.size = UInt32(MemoryLayout<TKPBluetoothServerHandler>.size)
         server.read = { _, central, characteristic, buffer, capacity in
             let who = String(cString: central!), what = String(cString: characteristic!)
             guard let answer = CBPlatform.shared.firstServer({ $0.serverRead(central: who, characteristic: what) }) ?? nil else { return -1 }
@@ -167,6 +243,49 @@ final class CBPlatform: @unchecked Sendable {
             CBPlatform.shared.eachServer { $0.serverCentralDisconnected(central: who) }
         }
         radio.pointee.setServerHandler(&server)
+        if let gatt = gattServer {
+            var handler = TKPGATTServerHandler()
+            handler.size = UInt32(MemoryLayout<TKPGATTServerHandler>.size)
+            handler.published = { _, request, _, result in
+                let error = gattError(result)
+                CBPlatform.shared.routed(request) { ($0 as? ServerListener)?.serverInstancePublished(request: request, error: error) }
+            }
+            handler.unpublished = { _, request, _, result in
+                let error = gattError(result)
+                CBPlatform.shared.routed(request) { ($0 as? ServerListener)?.serverInstanceUnpublished(request: request, error: error) }
+            }
+            handler.read = { _, transaction, central, attribute, offset, _ in
+                let id = String(cString: transaction!), peer = String(cString: central!)
+                let handled = CBPlatform.shared.firstServer { server -> Bool? in
+                    server.serverInstanceRead(transaction: id, central: peer, attribute: attribute, offset: offset) ? true : nil
+                } ?? false
+                if !handled { CBPlatform.shared.answer(id, status: 2, value: nil) }
+            }
+            handler.write = { _, transaction, central, writes, count, _ in
+                let id = String(cString: transaction!), peer = String(cString: central!)
+                let values: [(UInt64, Data)] = (0..<count).compactMap { index in
+                    guard let write = writes?[index] else { return nil }
+                    return (write.attribute, Data(bytesOf(write.value, write.length)))
+                }
+                let handled = CBPlatform.shared.firstServer { server -> Bool? in
+                    server.serverInstanceWrite(transaction: id, central: peer, writes: values) ? true : nil
+                } ?? false
+                if !handled { CBPlatform.shared.answer(id, status: 3, value: nil) }
+            }
+            handler.subscriptionChanged = { _, central, attribute, configuration in
+                let peer = String(cString: central!)
+                CBPlatform.shared.eachServer { $0.serverInstanceSubscription(central: peer, attribute: attribute, subscribed: configuration != 0) }
+            }
+            handler.centralDisconnected = { _, central in
+                let peer = String(cString: central!)
+                CBPlatform.shared.eachServer { $0.serverCentralDisconnected(central: peer) }
+            }
+            handler.notificationFinished = { _, request, _, _, result in
+                let error = gattError(result)
+                CBPlatform.shared.routed(request) { ($0 as? ServerListener)?.serverInstanceNotified(request: request, error: error) }
+            }
+            gatt.pointee.setHandler(&handler)
+        }
     }
 
     // MARK: Registration
@@ -216,6 +335,25 @@ final class CBPlatform: @unchecked Sendable {
         nextRequest += 1
         owners[number] = WeakBox(listener)
         return number
+    }
+
+    func newInstanceIdentifier() -> UInt64 {
+        lock.lock()
+        defer { lock.unlock() }
+        let number = nextRequest
+        nextRequest += 1
+        return number
+    }
+
+    func answer(_ transaction: String, status: UInt8, value: Data?) {
+        onPlatformQueue {
+            guard let server = self.gattServer else { return }
+            if let value {
+                value.withUnsafeBytes { bytes in
+                    _ = server.pointee.respond(transaction, status, bytes.bindMemory(to: UInt8.self).baseAddress, value.count)
+                }
+            } else { _ = server.pointee.respond(transaction, status, nil, 0) }
+        }
     }
 
     /// Forgets a request that was never accepted.
