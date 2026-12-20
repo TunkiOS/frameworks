@@ -154,10 +154,15 @@ Everything else. In particular:
 - `transform.rotation.x` and `.y` read and set a rotation by the simple
   rule (the angle of one row of the matrix), which is right for a single
   rotation and not for a matrix that combines turns about several axes.
-- Compositing and rendering: nothing is drawn to a screen, `renderInContext:`
-  is absent, and `shouldRasterize`, `filters`, `mask`, shadows and the like
-  are kept but have no effect (hit testing ignores a layer's mask, and the
-  conversions use only the planar part of a transform, not its depth).
+- Compositing and rendering: nothing is drawn to a screen. `renderInContext:`
+  draws the layer and its sublayers into a context: backgrounds, borders,
+  rounded corners, images (by contents rectangle and gravity), what a
+  delegate or subclass draws, sublayer transforms and opacity. It leaves out
+  masks, filters, shadows and depth, as the system's does, and it does not
+  yet draw what the shape, gradient, text, tiled, replicator and emitter
+  layers keep. `shouldRasterize`, `filters`, `mask` and shadows are kept but
+  have no effect (hit testing ignores a layer's mask, and the conversions
+  use only the planar part of a transform, not its depth).
 - No commit step runs layout or display: `layoutIfNeeded` and
   `displayIfNeeded` are called by the program.
 - The constants are declared in the headers as `static` values, as the
