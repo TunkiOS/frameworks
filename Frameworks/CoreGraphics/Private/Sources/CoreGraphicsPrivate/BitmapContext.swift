@@ -34,3 +34,16 @@ public final class BitmapContext {
         renderer.replacePixels(pixels)
     }
 }
+
+/// Quantizes the source alpha and premultiplied components to an eight-bit
+/// bitmap's precision before compositing. The returned Silica color uses
+/// straight components.
+public func bitmapColor(_ color: Color) -> Color {
+    let value = color.clamped
+    let alpha = (value.alpha * 255).rounded()
+    guard alpha > 0 else { return .clear }
+    return Color(red: (value.red * alpha).rounded() / alpha,
+                 green: (value.green * alpha).rounded() / alpha,
+                 blue: (value.blue * alpha).rounded() / alpha,
+                 alpha: alpha / 255)
+}
