@@ -5,6 +5,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// A layer that shows its sublayers several times over, each copy
 /// transformed, delayed and tinted a step further than the last. This
 /// class keeps the settings; nothing is copied or drawn.
+API_AVAILABLE(macos(10.6), ios(3.0), macCatalyst(13.1))
 @interface CAReplicatorLayer : CALayer
 
 /// Makes a layer from an archive.
