@@ -96,7 +96,7 @@ mkdir -p "$out/.objects/$name"
 while IFS= read -r file; do
     object=$out/.objects/$name/$(basename "$file").o
     darwin_clang "$platform" -target "$target" -isysroot "$sdk" -F "$out" ${clang_flags[@]+"${clang_flags[@]}"} \
-        -fobjc-arc -fmodules -O2 -c "$file" -o "$object"
+        -fobjc-arc -fno-modules -O2 -c "$file" -o "$object"
     objects+=("$object")
 done < <(find "$src/Sources" \( -name '*.m' -o -name '*.c' \) | sort)
 
