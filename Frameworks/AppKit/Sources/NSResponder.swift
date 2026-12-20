@@ -1,3 +1,4 @@
+#if os(macOS)
 import Foundation
 
 // The responder chain: each event message a responder doesn't handle goes to
@@ -111,3 +112,4 @@ extension NSResponder {
     /// Whether a pen event is for handwriting; no here.
     @objc(shouldBeTreatedAsInkEvent:) func shouldBeTreatedAsInkEvent(_ event: NSEvent) -> Bool { false }
 }
+#endif
