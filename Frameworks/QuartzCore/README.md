@@ -169,9 +169,8 @@ Everything else. In particular:
   and the conversions use only the planar part of a transform, not its depth).
 - No commit step runs layout or display: `layoutIfNeeded` and
   `displayIfNeeded` are called by the program.
-- The constants are declared in the headers as `static` values, as the
-  animation ones already were, so the names compile and carry the right
-  strings but are not exported data symbols (Swift cannot write those).
+- The constants are exported data symbols, defined in `Sources/Constants.m`
+  (the build script compiles C and Objective-C sources beside the Swift).
 - `NSValue` boxing of `CATransform3D` (the Swift overlay in `QuartzCore/` has
   its bridging), `NSSecureCoding`, `hasBeenCommitted`, `contentsAreFlipped`,
   the `onOrderIn` and `onOrderOut` actions firing, and `CAConstraint`'s
