@@ -7,10 +7,16 @@ extension CATransaction {
     @objc class func begin() { Transactions.begin() }
 
     /// Ends the innermost explicit transaction; its completion block runs on the main queue.
-    @objc class func commit() { Transactions.commit() }
+    @objc class func commit() {
+        Transactions.commit()
+        if Transactions.depth == 0 { LayerCommits.commit() }
+    }
 
     /// Handles the animation events that are due now, which are otherwise handled on the main queue's next turn.
-    @objc class func flush() { AnimationClock.tick() }
+    @objc class func flush() {
+        AnimationClock.tick()
+        LayerCommits.commit()
+    }
     /// Does nothing: the tree has one owner.
     @objc class func lock() {}
     /// Does nothing.
