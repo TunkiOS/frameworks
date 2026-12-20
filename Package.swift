@@ -10,6 +10,8 @@ struct Framework {
     var name: String
     var dependencies: [String] = []
     var hasPrivate = false
+    var privateDependencies: [Target.Dependency] = []
+    var privateIsDynamic = false
     var usesPlatform = false
     var hasConstants = false
     var objcPlatforms: [Platform] = [.macOS, .iOS, .macCatalyst]
@@ -23,7 +25,7 @@ let frameworks = [
     Framework(name: "CoreWLAN", hasPrivate: true, usesPlatform: true, hasConstants: true),
     Framework(name: "PushKit", hasPrivate: true, hasConstants: true),
     Framework(name: "BackgroundTasks", hasPrivate: true, hasConstants: true, objcPlatforms: [.iOS, .macCatalyst]),
-    Framework(name: "CoreBluetooth", usesPlatform: true, hasConstants: true),
+    Framework(name: "CoreBluetooth", hasPrivate: true, privateDependencies: [.product(name: "Bluetooth", package: "Bluetooth")], privateIsDynamic: true, usesPlatform: true, hasConstants: true),
     Framework(name: "CoreMIDI", usesPlatform: true, hasConstants: true),
     Framework(name: "MobileWiFi", usesPlatform: true),
     Framework(name: "DeviceCheck", hasPrivate: true, hasConstants: true),
@@ -38,6 +40,7 @@ let frameworks = [
     Framework(name: "DeviceCheck", hasPrivate: true, hasConstants: true),
     Framework(name: "PushKit", hasPrivate: true),
     Framework(name: "BackgroundTasks", hasPrivate: true),
+    Framework(name: "CoreBluetooth", hasPrivate: true, privateDependencies: [.product(name: "Bluetooth", package: "Bluetooth")], privateIsDynamic: true),
 ]
 let packageDependencies: [Package.Dependency] = []
 #endif
@@ -71,9 +74,10 @@ for framework in frameworks {
     var umbrellaSettings: [SwiftSetting] = []
 
     if framework.hasPrivate {
-        products.append(.library(name: "\(name)Private", targets: ["\(name)Private"]))
+        products.append(.library(name: "\(name)Private", type: framework.privateIsDynamic ? .dynamic : nil, targets: ["\(name)Private"]))
         targets.append(.target(
             name: "\(name)Private",
+            dependencies: framework.privateDependencies,
             path: "\(directory)/Private/Sources/\(name)Private",
             swiftSettings: [.swiftLanguageMode(.v5)]
         ))
@@ -138,6 +142,8 @@ let package = Package(
         .trait(name: "ObjC", description: "Build the Objective-C frameworks on supported Apple platforms."),
         .default(enabledTraits: ["ObjC"]),
     ],
-    dependencies: packageDependencies,
+    dependencies: packageDependencies + [
+        .package(url: "https://github.com/PureSwift/Bluetooth.git", exact: "8.2.1", traits: [])
+    ],
     targets: targets
 )
