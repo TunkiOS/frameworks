@@ -1,10 +1,12 @@
 #import <Foundation/Foundation.h>
 #import <CoreGraphics/CoreGraphics.h>
 #import <QuartzCore/CATransform3D.h>
+#import <QuartzCore/CAMediaTiming.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
 @class CALayer;
+@class CAAnimation;
 
 /// The names the layer's contents can be positioned and scaled by within its bounds.
 typedef NSString *CALayerContentsGravity NS_TYPED_ENUM;
@@ -103,8 +105,11 @@ typedef NS_OPTIONS(NSUInteger, CACornerMask) {
 /// tree: each has one superlayer and any number of sublayers drawn over
 /// it, in order. Setting a property asks the layer for an action first
 /// (its delegate, its actions, its style), so that changes can be
-/// observed or animated. This class keeps the state; it draws nothing.
-@interface CALayer : NSObject
+/// observed or animated. The tree can be drawn into a bitmap context with
+/// `renderInContext:`; nothing is shown on a screen. The timing properties
+/// are those of `CAMediaTiming`: they place the layer's own time, and the
+/// time its animations run on, on its superlayer's clock.
+@interface CALayer : NSObject <CAMediaTiming>
 
 /// Makes a layer with default values.
 + (instancetype)layer;
@@ -114,8 +119,9 @@ typedef NS_OPTIONS(NSUInteger, CACornerMask) {
 /// this for presentation layers.
 - (instancetype)initWithLayer:(id)layer;
 
-/// The layer showing the values being presented now. Without animations
-/// these are the model's values, so this is a copy of the layer.
+/// The layer showing the values being presented now: a copy of this layer
+/// with its running animations applied at the current time. Without
+/// animations these are the model's values. The copy has no sublayers.
 - (nullable instancetype)presentationLayer;
 /// The layer whose values this presentation layer reflects; a model layer returns itself.
 - (instancetype)modelLayer;
@@ -313,6 +319,8 @@ typedef NS_OPTIONS(NSUInteger, CACornerMask) {
 @property CFTimeInterval repeatDuration;
 /// Whether each pass runs backward after the last.
 @property BOOL autoreverses;
+/// What the layer's time shows before it begins and after it ends.
+@property (copy) CAMediaTimingFillMode fillMode;
 
 #pragma mark Layout and display
 
@@ -342,6 +350,58 @@ typedef NS_OPTIONS(NSUInteger, CACornerMask) {
 - (void)display;
 /// Draws into the context by asking the delegate; subclasses override this.
 - (void)drawInContext:(CGContextRef)ctx;
+
+@end
+
+/// Animations on a layer. An animation is copied when it is added and
+/// reads its values from the layer's own time; nothing runs in the
+/// background, so what an animation does shows in the presentation layer
+/// and in a presentation render, made at a time of the caller's choosing.
+@interface CALayer (CALayerAnimations)
+
+/// Adds a copy of the animation under a key; an animation already under
+/// that key is replaced. An animation whose begin time is zero starts at
+/// the layer's current time. With a nil key the animation runs but has no
+/// name to find it by.
+- (void)addAnimation:(CAAnimation *)anim forKey:(nullable NSString *)key;
+/// The animation added under the key, or nil.
+- (nullable CAAnimation *)animationForKey:(NSString *)key;
+/// Removes the animation under the key, telling its delegate it did not finish.
+- (void)removeAnimationForKey:(NSString *)key;
+/// Removes every animation.
+- (void)removeAllAnimations;
+/// The keys of the animations that are still running, oldest first, or nil
+/// when there are none. An animation that has ended and is set to be
+/// removed on completion is dropped, and its delegate told, when this is read.
+- (nullable NSArray<NSString *> *)animationKeys;
+
+/// Sets the clock the layers read for "now", a block that returns seconds;
+/// nil goes back to the system's uptime clock. For tests, which set it to
+/// move time by hand.
++ (void)_compatSetTimeSource:(nullable CFTimeInterval (^)(void))source;
+/// The time on that clock now.
++ (CFTimeInterval)_compatCurrentTime;
+/// A copy of this layer with its animations applied as they stand at a
+/// time on that clock, rather than now.
+- (nullable instancetype)_compatPresentationLayerAtTime:(CFTimeInterval)time;
+
+@end
+
+/// Drawing a layer tree into a context.
+@interface CALayer (CALayerRendering)
+
+/// Draws the layer and its sublayers, as they are in the model, into the
+/// context. The layer's own coordinates are mapped unchanged onto the
+/// context's, so its own position, anchor point, transform and geometry flip
+/// are not applied, while those of its sublayers are. Animations are ignored. In order, each layer shows
+/// its shadow, background, contents, sublayers and border, clipped to its
+/// rounded bounds when it masks to bounds, cut by its mask, and at its
+/// opacity as one group. A layer whose display is pending is displayed first.
+- (void)renderInContext:(CGContextRef)ctx NS_SWIFT_NAME(render(in:));
+/// Draws the tree as it stands at a time on the `_compatCurrentTime` clock:
+/// every layer's running animations applied, and each copy of a replicator's
+/// sublayers delayed by its instance delay.
+- (void)_compatRenderPresentationInContext:(CGContextRef)ctx atTime:(CFTimeInterval)time;
 
 @end
 
