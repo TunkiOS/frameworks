@@ -50,8 +50,12 @@ let packageDependencies: [Package.Dependency] = []
 
 var products: [Product] = [
     .library(name: "FoundationPrivate", targets: ["FoundationPrivate"]),
+    .library(name: "CoreGraphicsPrivate", targets: ["CoreGraphicsPrivate"]),
 ]
 var targets: [Target] = [
+    .target(name: "CoreGraphicsPrivate", path: "Frameworks/CoreGraphics/Private/Sources/CoreGraphicsPrivate"),
+    .testTarget(name: "CoreGraphicsPrivateTests", dependencies: ["CoreGraphicsPrivate"],
+                path: "Frameworks/CoreGraphics/Private/Tests/CoreGraphicsPrivateTests"),
     .target(name: "FoundationPrivate", path: "Frameworks/Foundation/Private/Sources/FoundationPrivate"),
     .testTarget(name: "FoundationPrivateTests", dependencies: ["FoundationPrivate"],
                 path: "Frameworks/Foundation/Private/Tests/FoundationPrivateTests"),
