@@ -4,36 +4,36 @@
 #if SKVIEW_AVAILABLE
 #import <Metal/Metal.h>
 NS_ASSUME_NONNULL_BEGIN
-/// The renderer class.
+/// Draws a SpriteKit scene into Metal render targets that the app manages itself, instead of using a view.
 API_AVAILABLE(ios(11.0), tvos(11.0), watchos(4.0), macos(10.13)) SK_EXPORT @interface SKRenderer : NSObject
-/// Class method: renderer with device.
+/// Creates a renderer that draws using the given Metal device.
 + (SKRenderer *)rendererWithDevice:(id<MTLDevice>)device;
-/// Instance method: render with viewport command buffer render pass descriptor.
+/// Draws the scene into the render pass, encoding the work on the given command buffer.
 - (void)renderWithViewport:(CGRect)viewport
              commandBuffer:(id <MTLCommandBuffer>)commandBuffer
       renderPassDescriptor:(MTLRenderPassDescriptor *)renderPassDescriptor;
-/// Instance method: render with viewport render command encoder render pass descriptor command queue.
+/// Draws the scene using an existing render command encoder and the given render pass.
 - (void)renderWithViewport:(CGRect)viewport
       renderCommandEncoder:(id <MTLRenderCommandEncoder>)renderCommandEncoder
       renderPassDescriptor:(MTLRenderPassDescriptor *)renderPassDescriptor
               commandQueue:(id <MTLCommandQueue>)commandQueue;
-/// Instance method: update at time.
+/// Advances the scene's actions, physics and other updates to the given time, in seconds.
 - (void)updateAtTime:(NSTimeInterval)currentTime;
-/// The scene.
+/// The scene to render.
 @property (nonatomic, nullable) SKScene *scene;
-/// Whether ignores sibling order.
+/// Whether sibling order is ignored when drawing, so z position and tree depth alone decide the order.
 @property (nonatomic) BOOL ignoresSiblingOrder;
-/// Whether should cull non visible nodes.
+/// Whether nodes outside the visible area are skipped when drawing.
 @property (nonatomic) BOOL shouldCullNonVisibleNodes;
-/// Whether shows draw count.
+/// Whether to show the number of draw passes used for the frame.
 @property (nonatomic) BOOL showsDrawCount;
-/// Whether shows node count.
+/// Whether to show the number of nodes in the scene.
 @property (nonatomic) BOOL showsNodeCount;
-/// Whether shows quad count.
+/// Whether to show the number of quads drawn.
 @property (nonatomic) BOOL showsQuadCount;
-/// Whether shows physics.
+/// Whether to overlay the outlines of physics bodies.
 @property (nonatomic) BOOL showsPhysics;
-/// Whether shows fields.
+/// Whether to overlay the physics fields affecting the scene.
 @property (nonatomic) BOOL showsFields;
 @end
 NS_ASSUME_NONNULL_END
