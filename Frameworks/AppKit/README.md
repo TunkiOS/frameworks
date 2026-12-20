@@ -1,7 +1,7 @@
 # AppKit
 
 AppKit as a framework of its own, built the way UIKit is: the Objective-C
-interface is the headers in `Headers/`, written for this project from Apple's
+interface is the headers in `include/<Name>/`, written for this project from Apple's
 public documentation and the SDK's declarations, and every class behind them
 is Swift, declared with `@objc @implementation`. A program built against the
 SDK sees plain Objective-C classes, so it can subclass them from Objective-C
