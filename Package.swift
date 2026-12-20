@@ -41,7 +41,7 @@ let frameworks = [
 let packageDependencies: [Package.Dependency] = []
 #endif
 
-var products: [Product] = [.library(name: "PushKitPrivate", targets: ["PushKitPrivate"])]
+var products: [Product] = []
 var targets: [Target] = []
 
 for framework in frameworks {
