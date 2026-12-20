@@ -1,4 +1,4 @@
-import Foundation
+import class Foundation.NSError
 
 /// A watch connection on a host without a paired watch.
 public final class UnavailableSession {
