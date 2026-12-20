@@ -473,7 +473,7 @@ static void store(id owner, void const *key, id value, objc_AssociationPolicy po
     return [[self alloc] init];
 }
 + (instancetype) gridWithColumns:(NSInteger)cols rows:(NSInteger)rows {
-    return [[self alloc] init];
+    return [[self alloc] initWithColumns:cols rows:rows sourcePositions:NULL destPositions:NULL];
 }
 + (instancetype) gridWithColumns:(NSInteger)cols rows:(NSInteger)rows sourcePositions:(nullable const vector_float2 *)sourcePositions destPositions:(nullable const vector_float2 *)destPositions {
     return [[self alloc] initWithColumns:cols rows:rows sourcePositions:sourcePositions destPositions:destPositions];
