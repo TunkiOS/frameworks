@@ -5,6 +5,13 @@ import SpriteGraph
 /// The engine scene behind an SKScene. It passes the engine's per-frame and
 /// view callbacks to the SKScene, and to its delegate when it has one.
 final class SKHostedScene: SpriteGraph.Scene {
+    /// Creates the scene with the players that give its audio and video nodes sound and pictures.
+    override init(size: Vector2) {
+        super.init(size: size)
+        audioOutput = SKAVAudioOutput()
+        videoOutput = SKAVVideoOutput()
+    }
+
     private var host: SKScene? { owner as? SKScene }
     private var clock: TimeInterval { ProcessInfo.processInfo.systemUptime }
 
