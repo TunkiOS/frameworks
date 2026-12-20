@@ -35,26 +35,40 @@ extension CAEmitterLayer {
         }
     }
 
+    /// A color with offsets added to its red, green and blue, in sRGB; the color itself when there are none.
+    @nonobjc private final func shifted(_ color: CGColor, by offset: (red: Double, green: Double, blue: Double)) -> CGColor {
+        guard offset.red != 0 || offset.green != 0 || offset.blue != 0,
+              let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let c = color.converted(to: space, intent: .defaultIntent, options: nil)?.components, c.count == 4 else { return color }
+        func clamp(_ x: CGFloat) -> CGFloat { min(max(x, 0), 1) }
+        return CGColor(colorSpace: space, components: [clamp(c[0] + CGFloat(offset.red)), clamp(c[1] + CGFloat(offset.green)),
+                                                        clamp(c[2] + CGFloat(offset.blue)), c[3]]) ?? color
+    }
+
     /// Fixes the moment drawn, in seconds since the emitter began.
     @objc func _compatSetRenderTime(_ time: CFTimeInterval) { emitter.fixedTime = time }
 
     /// Draws the particles alive now (or at the fixed moment), for rendering: each cell's image, placed, turned and scaled, tinted by the cell's color through the image as a mask.
     @objc(_compatDrawOwnContentsInContext:) public override func _compatDrawOwnContents(in ctx: CGContext) {
         let cells = emitterCells ?? []
-        func number(_ x: CGFloat) -> Double { Double(x) }
-        let described: [ParticleCell] = cells.map { cell in
+        func described(_ cell: CAEmitterCell) -> ParticleCell {
             var d = ParticleCell()
-            if cell.isEnabled {
-                d.birthRate = Double(cell.birthRate); d.lifetime = Double(cell.lifetime); d.lifetimeRange = Double(cell.lifetimeRange)
-                d.velocity = number(cell.velocity); d.velocityRange = number(cell.velocityRange)
-                d.emissionLongitude = number(cell.emissionLongitude); d.emissionRange = number(cell.emissionRange)
-                d.xAcceleration = number(cell.xAcceleration); d.yAcceleration = number(cell.yAcceleration)
-                d.scale = number(cell.scale); d.scaleRange = number(cell.scaleRange); d.scaleSpeed = number(cell.scaleSpeed)
-                d.spin = number(cell.spin); d.spinRange = number(cell.spinRange)
-                d.alphaSpeed = Double(cell.alphaSpeed); d.alphaRange = Double(cell.alphaRange)
-            }
+            guard cell.isEnabled else { return d }
+            func number(_ x: CGFloat) -> Double { Double(x) }
+            d.birthRate = Double(cell.birthRate); d.lifetime = Double(cell.lifetime); d.lifetimeRange = Double(cell.lifetimeRange)
+            d.velocity = number(cell.velocity); d.velocityRange = number(cell.velocityRange)
+            d.emissionLongitude = number(cell.emissionLongitude); d.emissionRange = number(cell.emissionRange)
+            d.xAcceleration = number(cell.xAcceleration); d.yAcceleration = number(cell.yAcceleration)
+            d.scale = number(cell.scale); d.scaleRange = number(cell.scaleRange); d.scaleSpeed = number(cell.scaleSpeed)
+            d.spin = number(cell.spin); d.spinRange = number(cell.spinRange)
+            d.alphaSpeed = Double(cell.alphaSpeed); d.alphaRange = Double(cell.alphaRange)
+            d.redRange = Double(cell.redRange); d.redSpeed = Double(cell.redSpeed)
+            d.greenRange = Double(cell.greenRange); d.greenSpeed = Double(cell.greenSpeed)
+            d.blueRange = Double(cell.blueRange); d.blueSpeed = Double(cell.blueSpeed)
+            d.children = (cell.emitterCells ?? []).map(described)
             return d
         }
+        let described: [ParticleCell] = cells.map(described)
         var system = ParticleEmitter()
         system.birthRate = Double(emitter.birthRate); system.lifetime = Double(emitter.lifetime)
         system.velocity = Double(emitter.velocity); system.scale = Double(emitter.scale); system.spin = Double(emitter.spin)
@@ -64,7 +78,10 @@ extension CAEmitterLayer {
         ctx.saveGState()
         defer { ctx.restoreGState() }
         for particle in ParticleSimulation.particles(of: system, cells: described, at: time) {
-            let cell = cells[particle.cell]
+            // The cell is found by its path: an index among the layer's cells, then among the cells of each.
+            var found: CAEmitterCell? = cells[particle.path[0]]
+            for index in particle.path.dropFirst() { found = found?.emitterCells?[index] }
+            guard let cell = found else { continue }
             guard let object = cell.contents.flatMap({ $0 as CFTypeRef }), CFGetTypeID(object) == CGImage.typeID else { continue }
             let image = object as! CGImage
             let unit = max(cell.contentsScale, 1)
@@ -76,7 +93,7 @@ extension CAEmitterLayer {
             ctx.setAlpha(CGFloat(particle.alpha))
             if let color = cell.color {
                 ctx.clip(to: rect, mask: image)
-                ctx.setFillColor(color)
+                ctx.setFillColor(shifted(color, by: particle.colorOffset))
                 ctx.fill(rect)
             } else {
                 ctx.draw(image, in: rect)
