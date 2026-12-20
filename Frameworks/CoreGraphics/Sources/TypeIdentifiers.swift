@@ -9,4 +9,6 @@ enum NativeGraphicsTypeID {
     static let image: UInt = 0x43470003
     static let colorSpace: UInt = 0x43470004
     static let dataProvider: UInt = 0x43470005
+    static let color: UInt = 0x43470006
+    static let pattern: UInt = 0x43470007
 }
