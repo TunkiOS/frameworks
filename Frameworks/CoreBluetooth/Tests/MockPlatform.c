@@ -14,7 +14,7 @@
 #define MAX_EVENTS 128
 #define DEVICE "AA:BB:CC:00:00:01"
 
-enum Kind { kState, kDiscovered, kConnected, kDisconnected, kServices, kCharacteristics, kValue, kWritten, kSubscribe, kServerRead, kServerWrite, kGATTServices, kGATTIncluded, kGATTCharacteristics, kGATTDescriptors, kGATTValue, kGATTWritten, kGATTNotify, kGATTRSSI, kGATTPublished, kGATTUnpublished, kGATTServerRead, kGATTSubscription, kGATTServerNotify, kGATTCapacity };
+enum Kind { kState, kDiscovered, kConnected, kDisconnected, kServices, kCharacteristics, kValue, kWritten, kSubscribe, kServerRead, kServerWrite, kGATTServices, kGATTIncluded, kGATTCharacteristics, kGATTDescriptors, kGATTValue, kGATTWritten, kGATTNotify, kGATTRSSI, kGATTPublished, kGATTUnpublished, kGATTServerRead, kGATTSubscription, kGATTServerNotify, kGATTCapacity, kMTU };
 
 typedef struct Event {
     enum Kind kind;
@@ -93,6 +93,7 @@ static size_t pump(double timeout) {
             if (gattServer.notificationCapacityChanged) gattServer.notificationCapacityChanged(gattServer.context);
             break;
         case kGATTCapacity: if (gattServer.notificationCapacityChanged) gattServer.notificationCapacityChanged(gattServer.context); break;
+        case kMTU: if (handler.mtuChanged) handler.mtuChanged(handler.context, e.a, (uint16_t)e.flag); break;
         case kState: if (handler.stateChanged) handler.stateChanged(handler.context, radioState); break;
         case kDiscovered: if (handler.deviceDiscovered) handler.deviceDiscovered(handler.context, e.a, e.b, -40, e.bytes, e.length); break;
         case kConnected: if (handler.connected) handler.connected(handler.context, e.request, e.a, e.status); break;
@@ -338,3 +339,6 @@ HOOK void MockEnableGattInstances(void) {
 HOOK uint64_t MockLastInstance(void) { return lastInstance; }
 HOOK void MockInstanceRead(void) { lastServerResult = -100; gattEvent(kGATTServerRead, 0, DEVICE, publishedInstance); }
 HOOK void MockInstanceSubscribe(void) { gattEvent(kGATTSubscription, 0, DEVICE, publishedInstance); }
+HOOK void MockInstanceMTU(uint16_t mtu) {
+    Event e = {.kind = kMTU, .flag = mtu}; copy(e.a, DEVICE); push(e);
+}
