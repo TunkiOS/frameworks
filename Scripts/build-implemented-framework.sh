@@ -107,9 +107,8 @@ mkdir -p "$bundle/Modules/$name.swiftmodule"
 if [ -f "$src/PackageBuild" ]; then
     scratch=.build/native-private/$target
     package_flags=(--build-system native --scratch-path "$scratch" --triple "$target" --sdk "$sdk" -c release --product "$name")
-    if [ -n "$variant" ]; then
-        package_flags+=(-Xswiftc -target-variant -Xswiftc "$variant")
-    fi
+    # SwiftPM builds host plugins with the host triple; passing a second
+    # target variant globally would also affect those host executables.
     swift build "${package_flags[@]}" >&2
     product_dir=$(swift build "${package_flags[@]}" --show-bin-path)
     cp "$product_dir/lib$name.dylib" "$bundle/$name"
