@@ -4,6 +4,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// Which part of a layer's frame a constraint ties down: an edge, a middle
 /// or a size.
+API_AVAILABLE_BEGIN(macCatalyst(13.1))
 typedef NS_ENUM(int, CAConstraintAttribute) {
     /// The left edge.
     kCAConstraintMinX NS_SWIFT_NAME(minX),
@@ -22,6 +23,14 @@ typedef NS_ENUM(int, CAConstraintAttribute) {
     /// The height.
     kCAConstraintHeight NS_SWIFT_NAME(height)
 };
+
+@interface CALayer (CAConstraintLayoutManager)
+/// The constraints that place the layer according to its superlayer layout manager.
+@property (nullable, copy) NSArray<CAConstraint *> *constraints;
+/// Appends a constraint.
+- (void)addConstraint:(CAConstraint *)c;
+@end
+API_AVAILABLE_END
 
 /// A rule that ties one attribute of a layer's frame to an attribute of the
 /// superlayer's bounds or of a sibling's frame, as a scale and an offset:
