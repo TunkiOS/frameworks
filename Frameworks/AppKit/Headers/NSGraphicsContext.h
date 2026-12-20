@@ -1,5 +1,7 @@
 #import <Foundation/Foundation.h>
+#import <CoreGraphics/CoreGraphics.h>
 
+@class NSBitmapImageRep;
 @class NSColor;
 @class NSWindow;
 
@@ -82,21 +84,29 @@ typedef NS_ENUM(NSUInteger, NSCompositingOperation) {
     NSCompositingOperationLuminosity,
 };
 
-/// The place drawing goes, kept here as plain state: whether its
-/// coordinates are flipped, the smoothing, compositing and pattern phase
-/// settings, and the fill and stroke colors. There is no surface behind it
-/// and nothing is drawn; a context made over a CoreGraphics context is not
-/// possible until the repository has one. The current context is a stack:
-/// saving pushes the current context with a copy of its settings, and
-/// restoring puts both back.
+/// The place drawing goes: a CoreGraphics context with the orientation
+/// the caller says it has, and the settings AppKit keeps beside it (smoothing,
+/// image interpolation, compositing operation, pattern phase and the fill
+/// and stroke colors). Every context has a CoreGraphics context, which the
+/// settings are applied to. The current context is a stack: saving pushes
+/// the current context and saves the state of its CoreGraphics context,
+/// and restoring puts both back.
 NS_SWIFT_UI_ACTOR
 @interface NSGraphicsContext : NSObject
 
-/// A context for drawing into the window; it is not flipped and draws to the screen.
+/// A context for drawing into the window's backing bitmap; it is not flipped and draws to the screen.
 + (NSGraphicsContext *)graphicsContextWithWindow:(NSWindow *)window NS_SWIFT_NAME(graphicsContext(window:));
 /// The initializer for the factory above, which is how Swift makes the context.
 - (instancetype)initWithWindow:(NSWindow *)window NS_SWIFT_NAME(init(window:));
-/// A context with no surface and the given orientation; for a platform backend and for tests.
+/// A context that draws into the CoreGraphics context; the flag says whether the y axis points down, and the context is not touched to make it so.
++ (NSGraphicsContext *)graphicsContextWithCGContext:(CGContextRef)graphicsPort flipped:(BOOL)initialFlippedState NS_SWIFT_NAME(graphicsContext(cgContext:flipped:));
+/// The initializer for the factory above, which is how Swift makes the context.
+- (instancetype)initWithCGContext:(CGContextRef)cgContext flipped:(BOOL)initialFlippedState NS_SWIFT_NAME(init(cgContext:flipped:));
+/// A context that draws into the bitmap's pixels, or nil if the bitmap's layout cannot be drawn into: planar, a non-premultiplied alpha, floating-point samples, or a sample size or color space CoreGraphics has no bitmap context for.
++ (nullable NSGraphicsContext *)graphicsContextWithBitmapImageRep:(NSBitmapImageRep *)bitmapRep NS_SWIFT_NAME(graphicsContext(bitmapImageRep:));
+/// The initializer for the factory above, which is how Swift makes the context.
+- (nullable instancetype)initWithBitmapImageRep:(NSBitmapImageRep *)bitmapRep NS_SWIFT_NAME(init(bitmapImageRep:));
+/// A context over a one pixel bitmap, with the orientation; for a platform backend and for tests.
 + (NSGraphicsContext *)_compatGraphicsContextFlipped:(BOOL)flipped NS_SWIFT_NAME(_compatContext(flipped:));
 
 /// The context drawing goes to now, or nil. Per program, not per thread.
@@ -108,6 +118,8 @@ NS_SWIFT_UI_ACTOR
 /// Makes the context saved last current again, with the settings it had; nothing happens if nothing was saved.
 + (void)restoreGraphicsState;
 
+/// The CoreGraphics context that receives the drawing.
+@property (readonly) CGContextRef CGContext NS_SWIFT_NAME(cgContext);
 /// Whether the context draws to the screen.
 @property (readonly, getter=isDrawingToScreen) BOOL drawingToScreen NS_SWIFT_NAME(isDrawingToScreen);
 /// Remembers a copy of this context's settings on its own stack.
