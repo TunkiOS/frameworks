@@ -1,4 +1,9 @@
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+import class Foundation.NSLock
+#else
 import Foundation
+#endif
 
 /// Data access and lifetime management shared by CoreGraphics providers.
 public final class DataProviderStorage {
