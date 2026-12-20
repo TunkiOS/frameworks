@@ -72,6 +72,13 @@ NS_SWIFT_UI_ACTOR
 /// A Core Graphics color of the same components, owned by this color.
 @property (nonatomic, readonly) CGColorRef CGColor CF_RETURNS_NOT_RETAINED;
 
+/// Makes this color the fill color of the current context.
+- (void)setFill;
+/// Makes this color the stroke color of the current context.
+- (void)setStroke;
+/// Makes this color both the fill and the stroke color of the current context.
+- (void)set;
+
 @end
 
 NS_ASSUME_NONNULL_END

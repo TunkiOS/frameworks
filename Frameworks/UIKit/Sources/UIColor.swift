@@ -174,6 +174,22 @@ extension UIColor {
         return UIColor(red: parts.red, green: parts.green, blue: parts.blue, alpha: alpha)
     }
 
+    /// Makes the color the current context's fill color.
+    @objc func setFill() {
+        guard let context = GraphicsContexts.current else { return }
+        context.setFillColor(cgColor)
+        GraphicsContexts.stack.fillColors[ObjectIdentifier(context)] = self
+    }
+
+    /// Makes the color the current context's stroke color.
+    @objc func setStroke() { GraphicsContexts.current?.setStrokeColor(cgColor) }
+
+    /// Makes the color both the fill and the stroke color.
+    @objc func set() {
+        setFill()
+        setStroke()
+    }
+
     /// The Core Graphics color, made on first use and kept by this color.
     @objc(CGColor) var cgColor: CGColor {
         if let made = parts.cgColor { return made }

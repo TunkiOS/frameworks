@@ -1,5 +1,8 @@
 import Foundation
 import CoreGraphics
+#if canImport(CoreText)
+import CoreText
+#endif
 
 @objc @implementation
 extension UIFont {
@@ -71,16 +74,16 @@ extension UIFont {
     @objc var familyName: String { FontTable.family(of: record.name) }
     /// The size in points.
     @objc var pointSize: CGFloat { record.size }
-    /// How far the tallest letters rise above the baseline: a fixed share of the size.
-    @objc var ascender: CGFloat { record.size * 0.952 }
+    /// How far the tallest letters rise above the baseline, from the typeface's own metrics.
+    @objc var ascender: CGFloat { record.metrics.ascent }
     /// How far the lowest letters fall below the baseline, negative.
-    @objc var descender: CGFloat { -record.size * 0.238 }
+    @objc var descender: CGFloat { -record.metrics.descent }
     /// The height of a capital letter.
-    @objc var capHeight: CGFloat { record.size * 0.705 }
+    @objc var capHeight: CGFloat { record.metrics.capHeight }
     /// The height of a small letter such as x.
-    @objc var xHeight: CGFloat { record.size * 0.5 }
-    /// No space is added between lines.
-    @objc var leading: CGFloat { 0 }
+    @objc var xHeight: CGFloat { record.metrics.xHeight }
+    /// The space the typeface asks between lines.
+    @objc var leading: CGFloat { record.metrics.leading }
     /// Baseline to baseline: the rise, the fall and the leading.
     @objc var lineHeight: CGFloat { ascender - descender + leading }
 
@@ -106,6 +109,11 @@ extension UIFont {
 }
 
 extension UIFont {
+    #if canImport(CoreText)
+    /// The Core Text font this font is described by.
+    @nonobjc var coreTextFont: CTFont { record.coreText }
+    #endif
+
     @nonobjc fileprivate class func make(name: String, size: CGFloat) -> UIFont {
         let font = UIFont()
         font.record.name = name
@@ -118,6 +126,39 @@ extension UIFont {
 final class FontRecord {
     var name = ""
     var size: CGFloat = 0
+
+    /// The vertical measures of a font, in points.
+    struct Metrics {
+        var ascent: CGFloat, descent: CGFloat, leading: CGFloat, capHeight: CGFloat, xHeight: CGFloat
+    }
+
+    private var made: Metrics?
+
+    /// The metrics: the Core Text font's where there is Core Text, else shares of the size.
+    var metrics: Metrics {
+        if let made { return made }
+        #if canImport(CoreText)
+        let font = coreText
+        let value = Metrics(ascent: CTFontGetAscent(font), descent: CTFontGetDescent(font), leading: CTFontGetLeading(font),
+                            capHeight: CTFontGetCapHeight(font), xHeight: CTFontGetXHeight(font))
+        #else
+        let value = Metrics(ascent: size * 0.952, descent: size * 0.238, leading: 0, capHeight: size * 0.705, xHeight: size * 0.5)
+        #endif
+        made = value
+        return value
+    }
+
+    #if canImport(CoreText)
+    private var madeFont: CTFont?
+
+    /// The Core Text font of the name and size.
+    var coreText: CTFont {
+        if let madeFont { return madeFont }
+        let font = FontTable.coreTextFont(name: name, size: size)
+        madeFont = font
+        return font
+    }
+    #endif
 }
 
 /// The fonts that can be named: the system's, in each weight, and a few classic families.
@@ -150,6 +191,37 @@ enum FontTable {
         table[monospaced] = (weights.map { $0.limit - 0.01 } + [1]).map { monospacedName(weight: $0) }
         return table
     }()
+
+    #if canImport(CoreText)
+    /// The weight each name's word stands for, as Core Text's weight trait.
+    static func weight(of word: String) -> CGFloat {
+        let values: [String: CGFloat] = ["Ultralight": -0.8, "Thin": -0.6, "Light": -0.4, "Regular": 0, "Medium": 0.23,
+                                         "Semibold": 0.3, "Bold": 0.4, "Heavy": 0.56, "Black": 0.62]
+        return values[word] ?? 0
+    }
+
+    /// A Core Text font for a name: the system font in a weight, the monospaced one, or a named font.
+    static func coreTextFont(name: String, size: CGFloat) -> CTFont {
+        if name.hasPrefix(".SFUI-") {
+            var word = String(name.dropFirst(6))
+            let italic = word.hasSuffix("Italic")
+            if italic { word = String(word.dropLast(6)) }
+            var font = CTFontCreateUIFontForLanguage(.system, size, nil) ?? CTFontCreateWithName("Helvetica" as CFString, size, nil)
+            let weight = weight(of: word)
+            if weight != 0 {
+                let traits: [CFString: Any] = [kCTFontWeightTrait: weight]
+                let descriptor = CTFontDescriptorCreateWithAttributes([kCTFontTraitsAttribute: traits] as CFDictionary)
+                font = CTFontCreateCopyWithAttributes(font, size, nil, descriptor)
+            }
+            if italic, let slanted = CTFontCreateCopyWithSymbolicTraits(font, size, nil, .italicTrait, .italicTrait) { font = slanted }
+            return font
+        }
+        if name.hasPrefix(".SFNSMono-") {
+            return CTFontCreateWithName((monospaced + "-" + String(name.dropFirst(10))) as CFString, size, nil)
+        }
+        return CTFontCreateWithName(name as CFString, size, nil)
+    }
+    #endif
 
     static func knows(_ name: String) -> Bool { families.values.contains { $0.contains(name) } }
 

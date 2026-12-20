@@ -126,6 +126,11 @@ NS_SWIFT_UI_ACTOR
 /// Called to draw the view's content; a subclass overrides it.
 - (void)drawRect:(CGRect)rect;
 
+/// Draws the view and its subviews, as they would show, scaled into a rectangle of the current context; false if there is nothing to draw into.
+- (BOOL)drawViewHierarchyInRect:(CGRect)rect afterScreenUpdates:(BOOL)afterUpdates;
+/// A view that shows an image of this one as it is now, or nil if it cannot be drawn.
+- (nullable UIView *)snapshotViewAfterScreenUpdates:(BOOL)afterUpdates;
+
 // MARK: Gesture recognizers
 
 /// The recognizers watching this view's touches, and the touches of its subviews.

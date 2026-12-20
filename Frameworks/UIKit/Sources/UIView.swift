@@ -365,13 +365,105 @@ extension UIView {
     /// The marked part, null when none.
     @objc var _compatDirtyRect: CGRect { record.dirty }
 
-    /// Calls `drawRect:` with the marked part, if there is one, and clears the mark.
+    /// Displays the layer if the view is marked: `drawRect:` is called with the marked part, and the mark is cleared.
     @objc func _compatDisplayIfNeeded() {
         guard record.needsDisplay else { return }
-        let rect = record.dirty
+        layer.display()
+    }
+
+    /// Draws the layer's contents when it is displayed: the view's `drawRect:`, when a subclass has one, into a new bitmap
+    /// of the layer's size that becomes the contents. Only the marked part is drawn again over the old contents.
+    @objc(displayLayer:) func display(_ layer: CALayer) {
+        let dirty = record.needsDisplay ? record.dirty : CGRect.null
         record.needsDisplay = false
         record.dirty = .null
-        if !rect.isNull, !rect.isEmpty { draw(rect) }
+        guard drawsItself else { return }
+        let bounds = layer.bounds
+        let scale = max(layer.contentsScale, 1)
+        let opaque = layer.isOpaque
+        guard let space = CGColorSpace(name: CGColorSpace.sRGB) else { return }
+        let width = Int((bounds.width * scale).rounded(.up)), height = Int((bounds.height * scale).rounded(.up))
+        guard width > 0, height > 0, let context = CGContext(
+            data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0, space: space,
+            bitmapInfo: (opaque ? CGImageAlphaInfo.noneSkipFirst : CGImageAlphaInfo.premultipliedFirst).rawValue) else {
+            layer.contents = nil
+            return
+        }
+        context.scaleBy(x: scale, y: scale)
+        context.translateBy(x: -bounds.minX, y: -bounds.minY)
+        var region = dirty.isNull ? bounds : dirty.intersection(bounds)
+        // A part is drawn over what was there: the old contents come first, the part is cleared, and drawing is limited to it.
+        if region != bounds, !region.isNull, let previous = layer.contents, CFGetTypeID(previous as CFTypeRef) == CGImage.typeID {
+            let old = previous as! CGImage
+            if old.width == width, old.height == height {
+                context.saveGState()
+                context.concatenate(context.ctm.inverted())
+                context.draw(old, in: CGRect(x: 0, y: 0, width: width, height: height))
+                context.restoreGState()
+                let flipped = CGRect(x: region.minX, y: bounds.minY + bounds.maxY - region.maxY, width: region.width, height: region.height)
+                context.clear(flipped)
+            } else {
+                region = bounds
+            }
+        } else if region != bounds {
+            region = bounds
+        }
+        if opaque, region == bounds {
+            context.setFillColor(CGColor(gray: 0, alpha: 1))
+            context.fill(bounds)
+        }
+        layer.delegate?.layerWillDraw?(layer)
+        context.saveGState()
+        if region != bounds { context.clip(to: CGRect(x: region.minX, y: bounds.minY + bounds.maxY - region.maxY, width: region.width, height: region.height)) }
+        drawContents(in: context, bounds: bounds, rect: region)
+        context.restoreGState()
+        layer.contents = context.makeImage()
+    }
+
+    /// Draws the layer into a context in layer coordinates, y up, as `renderInContext` does: the context is turned to
+    /// UIKit's top-left orientation, made current, and `drawRect:` is called with the part to draw.
+    @objc(drawLayer:inContext:) func draw(_ layer: CALayer, in ctx: CGContext) {
+        guard drawsItself else { return }
+        let bounds = layer.bounds
+        // The clip's box is in layer coordinates, y up; drawRect: wants y down.
+        let clip = ctx.boundingBoxOfClipPath
+        let flipped = CGRect(x: clip.minX, y: bounds.minY + bounds.maxY - clip.maxY, width: clip.width, height: clip.height)
+        let rect = clip.isNull || clip.isInfinite ? bounds : flipped.intersection(bounds)
+        ctx.saveGState()
+        drawContents(in: ctx, bounds: bounds, rect: rect)
+        ctx.restoreGState()
+    }
+
+    // MARK: Drawing the hierarchy
+
+    /// Draws the view, scaled to fit the rectangle, into the current context.
+    @objc(drawViewHierarchyInRect:afterScreenUpdates:) func drawHierarchy(in rect: CGRect, afterScreenUpdates afterUpdates: Bool) -> Bool {
+        guard let ctx = GraphicsContexts.current, bounds.width > 0, bounds.height > 0 else { return false }
+        if afterUpdates { layoutIfNeeded() }
+        ctx.saveGState()
+        ctx.translateBy(x: rect.minX, y: rect.minY)
+        ctx.scaleBy(x: rect.width / bounds.width, y: rect.height / bounds.height)
+        ctx.translateBy(x: -bounds.minX, y: -bounds.minY)
+        renderTree(into: ctx, placed: false)
+        ctx.restoreGState()
+        return true
+    }
+
+    /// A view of the same size and place showing an image of this one as it is now.
+    @objc(snapshotViewAfterScreenUpdates:) func snapshotView(afterScreenUpdates afterUpdates: Bool) -> UIView? {
+        let size = bounds.size
+        guard size.width > 0, size.height > 0 else { return nil }
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = layer.contentsScale
+        let image = UIGraphicsImageRenderer(size: size, format: format).image { _ in
+            _ = self.drawHierarchy(in: CGRect(origin: .zero, size: size), afterScreenUpdates: afterUpdates)
+        }
+        let snapshot = UIView(frame: CGRect(origin: .zero, size: size))
+        snapshot.center = center
+        snapshot.layer.isOpaque = false
+        snapshot.layer.contentsScale = format.scale
+        snapshot.layer.contents = image.cgImage
+        return snapshot
     }
 
     // MARK: Responders

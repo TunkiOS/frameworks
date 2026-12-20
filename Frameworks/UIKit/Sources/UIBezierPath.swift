@@ -1,0 +1,367 @@
+import Foundation
+import CoreGraphics
+
+// UIBezierPath: a Core Graphics path with the attributes it is filled and
+// stroked with, drawn into the current context.
+
+/// A path's values, in an object of their own.
+final class BezierPathRecord {
+    var path = CGMutablePath()
+    var lineWidth: CGFloat = 1
+    var lineCap = CGLineCap.butt
+    var lineJoin = CGLineJoin.miter
+    var miterLimit: CGFloat = 10
+    var flatness: CGFloat = 0.6
+    var evenOdd = false
+    var dash: [CGFloat] = []
+    var dashPhase: CGFloat = 0
+
+    func copyAttributes(from other: BezierPathRecord) {
+        lineWidth = other.lineWidth
+        lineCap = other.lineCap
+        lineJoin = other.lineJoin
+        miterLimit = other.miterLimit
+        flatness = other.flatness
+        evenOdd = other.evenOdd
+        dash = other.dash
+        dashPhase = other.dashPhase
+    }
+}
+
+@objc @implementation
+extension UIBezierPath {
+    @nonobjc fileprivate let record = BezierPathRecord()
+
+    /// An empty path.
+    @objc override init() { super.init() }
+
+    // MARK: Making paths
+
+    /// An empty path.
+    @objc(bezierPath) class func _compatPath() -> Self { unsafeDowncast((self as NSObject.Type).init(), to: self) }
+
+    /// A rectangle.
+    @objc(bezierPathWithRect:) class func _compatPath(rect: CGRect) -> Self { made { $0.addRectangle(rect) } }
+
+    /// An ellipse fitting a rectangle.
+    @objc(bezierPathWithOvalInRect:) class func _compatPath(ovalIn rect: CGRect) -> Self { made { $0.record.path.addEllipse(in: rect) } }
+
+    /// A rectangle with all four corners rounded.
+    @objc(bezierPathWithRoundedRect:cornerRadius:) class func _compatPath(roundedRect rect: CGRect, cornerRadius: CGFloat) -> Self {
+        made { $0.addRounded(rect, corners: .allCorners, radii: CGSize(width: cornerRadius, height: cornerRadius)) }
+    }
+
+    /// A rectangle with some corners rounded.
+    @objc(bezierPathWithRoundedRect:byRoundingCorners:cornerRadii:) class func _compatPath(roundedRect rect: CGRect, byRoundingCorners corners: UIRectCorner,
+                                                                                           cornerRadii: CGSize) -> Self {
+        made { $0.addRounded(rect, corners: corners, radii: cornerRadii) }
+    }
+
+    /// An arc of a circle.
+    @objc(bezierPathWithArcCenter:radius:startAngle:endAngle:clockwise:) class func _compatPath(arcCenter center: CGPoint, radius: CGFloat, startAngle: CGFloat,
+                                                                                               endAngle: CGFloat, clockwise: Bool) -> Self {
+        made { $0.addArc(withCenter: center, radius: radius, startAngle: startAngle, endAngle: endAngle, clockwise: clockwise) }
+    }
+
+    /// A path with the elements of another.
+    @objc(bezierPathWithCGPath:) class func _compatPath(cgPath: CGPath) -> Self { made { $0.record.path.addPath(cgPath) } }
+
+    // MARK: Path
+
+    /// A copy of the path as it is; setting it replaces the elements with a copy of the given path.
+    @objc(CGPath) var cgPath: CGPath {
+        get { record.path.copy() ?? record.path }
+        set { record.path = newValue.mutableCopy() ?? CGMutablePath() }
+    }
+
+    /// The path walked backwards: each subpath from its end to its start, the last subpath first.
+    @objc(bezierPathByReversingPath) func reversing() -> UIBezierPath {
+        var subpaths: [(start: CGPoint, segments: [[CGPoint]], closed: Bool)] = []
+        record.path.applyWithBlock { pointer in
+            let element = pointer.pointee
+            let points = element.points
+            switch element.type {
+            case .moveToPoint: subpaths.append((points[0], [], false))
+            case .closeSubpath: if !subpaths.isEmpty { subpaths[subpaths.count - 1].closed = true }
+            default:
+                if subpaths.isEmpty || subpaths[subpaths.count - 1].closed {
+                    subpaths.append((subpaths.last?.start ?? .zero, [], false))
+                }
+                let count = element.type == .addLineToPoint ? 1 : element.type == .addQuadCurveToPoint ? 2 : 3
+                subpaths[subpaths.count - 1].segments.append((0..<count).map { points[$0] })
+            }
+        }
+        let reversed = UIBezierPath()
+        let path = reversed.record.path
+        for subpath in subpaths.reversed() {
+            var ends = [subpath.start] + subpath.segments.map { $0[$0.count - 1] }
+            path.move(to: ends[ends.count - 1])
+            for segment in subpath.segments.reversed() {
+                ends.removeLast()
+                let to = ends[ends.count - 1]
+                switch segment.count {
+                case 2: path.addQuadCurve(to: to, control: segment[0])
+                case 3: path.addCurve(to: to, control1: segment[1], control2: segment[0])
+                default: path.addLine(to: to)
+                }
+            }
+            if subpath.closed { path.closeSubpath() }
+        }
+        reversed.record.copyAttributes(from: record)
+        return reversed
+    }
+
+    // MARK: Building
+
+    /// Starts a subpath.
+    @objc(moveToPoint:) func move(to point: CGPoint) { record.path.move(to: point) }
+
+    /// Adds a line.
+    @objc(addLineToPoint:) func addLine(to point: CGPoint) {
+        if record.path.isEmpty { record.path.move(to: point) } else { record.path.addLine(to: point) }
+    }
+
+    /// Adds a cubic curve.
+    @objc(addCurveToPoint:controlPoint1:controlPoint2:) func addCurve(to endPoint: CGPoint, controlPoint1: CGPoint, controlPoint2: CGPoint) {
+        guard !record.path.isEmpty else { return }
+        record.path.addCurve(to: endPoint, control1: controlPoint1, control2: controlPoint2)
+    }
+
+    /// Adds a quadratic curve.
+    @objc(addQuadCurveToPoint:controlPoint:) func addQuadCurve(to endPoint: CGPoint, controlPoint: CGPoint) {
+        guard !record.path.isEmpty else { return }
+        record.path.addQuadCurve(to: endPoint, control: controlPoint)
+    }
+
+    /// Adds an arc, joined to the current point by a line unless the path is empty.
+    @objc(addArcWithCenter:radius:startAngle:endAngle:clockwise:) func addArc(withCenter center: CGPoint, radius: CGFloat, startAngle: CGFloat, endAngle: CGFloat,
+                                                                             clockwise: Bool) {
+        // Core Graphics counts clockwise as it looks with y growing upward, the reverse of UIKit's view.
+        record.path.addArc(center: center, radius: radius, startAngle: startAngle, endAngle: endAngle, clockwise: !clockwise)
+    }
+
+    /// Closes the subpath.
+    @objc(closePath) func close() { record.path.closeSubpath() }
+
+    /// Empties the path.
+    @objc func removeAllPoints() { record.path = CGMutablePath() }
+
+    /// Adds another path's elements.
+    @objc(appendPath:) func append(_ bezierPath: UIBezierPath) { record.path.addPath(bezierPath.record.path) }
+
+    /// Transforms every point.
+    @objc(applyTransform:) func apply(_ transform: CGAffineTransform) {
+        var t = transform
+        guard let moved = record.path.copy(using: &t) else { return }
+        record.path = moved.mutableCopy() ?? CGMutablePath()
+    }
+
+    // MARK: Inspecting
+
+    /// Whether there are no elements.
+    @objc(isEmpty) final func emptyGetter() -> Bool { record.path.isEmpty }
+    /// Whether there are no elements.
+    @objc(empty) var isEmpty: Bool { record.path.isEmpty }
+    /// The box around the elements, control points included.
+    @objc var bounds: CGRect { record.path.boundingBoxOfPath }
+    /// The end of the last element.
+    @objc var currentPoint: CGPoint { record.path.currentPoint }
+
+    /// Whether the point is inside, by the fill rule.
+    @objc(containsPoint:) func contains(_ point: CGPoint) -> Bool {
+        record.path.contains(point, using: record.evenOdd ? .evenOdd : .winding)
+    }
+
+    // MARK: Attributes
+
+    /// The stroke width.
+    @objc var lineWidth: CGFloat {
+        get { record.lineWidth }
+        set { record.lineWidth = newValue }
+    }
+
+    /// The cap style.
+    @objc var lineCapStyle: CGLineCap {
+        get { record.lineCap }
+        set { record.lineCap = newValue }
+    }
+
+    /// The join style.
+    @objc var lineJoinStyle: CGLineJoin {
+        get { record.lineJoin }
+        set { record.lineJoin = newValue }
+    }
+
+    /// The miter limit.
+    @objc var miterLimit: CGFloat {
+        get { record.miterLimit }
+        set { record.miterLimit = newValue }
+    }
+
+    /// The flatness.
+    @objc var flatness: CGFloat {
+        get { record.flatness }
+        set { record.flatness = newValue }
+    }
+
+    /// Whether the even-odd rule decides what is inside.
+    @objc var usesEvenOddFillRule: Bool {
+        get { record.evenOdd }
+        set { record.evenOdd = newValue }
+    }
+
+    /// Sets the dash pattern; a count of 0 or no pattern ends dashing.
+    @objc(setLineDash:count:phase:) func setLineDash(_ pattern: UnsafePointer<CGFloat>?, count: Int, phase: CGFloat) {
+        if let pattern, count > 0 { record.dash = Array(UnsafeBufferPointer(start: pattern, count: count)) } else { record.dash = [] }
+        record.dashPhase = phase
+    }
+
+    /// Reads the dash pattern.
+    @objc(getLineDash:count:phase:) func getLineDash(_ pattern: UnsafeMutablePointer<CGFloat>?, count: UnsafeMutablePointer<Int>?, phase: UnsafeMutablePointer<CGFloat>?) {
+        if let pattern { for (index, length) in record.dash.enumerated() { pattern[index] = length } }
+        count?.pointee = record.dash.count
+        phase?.pointee = record.dashPhase
+    }
+
+    /// A copy has the path and the attributes.
+    @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any {
+        let copy = (type(of: self) as NSObject.Type).init() as! UIBezierPath
+        copy.record.path.addPath(record.path)
+        copy.record.copyAttributes(from: record)
+        return copy
+    }
+
+    // MARK: Drawing
+
+    /// Fills with the current fill color.
+    @objc func fill() { fill(blendMode: nil, alpha: 1) }
+
+    /// Fills in a blend mode with an opacity.
+    @objc(fillWithBlendMode:alpha:) func fill(with blendMode: CGBlendMode, alpha: CGFloat) { fill(blendMode: blendMode, alpha: alpha) }
+
+    /// Strokes with the current stroke color.
+    @objc func stroke() { stroke(blendMode: nil, alpha: 1) }
+
+    /// Strokes in a blend mode with an opacity.
+    @objc(strokeWithBlendMode:alpha:) func stroke(with blendMode: CGBlendMode, alpha: CGFloat) { stroke(blendMode: blendMode, alpha: alpha) }
+
+    /// Intersects the clip of the current context with the inside of the path.
+    @objc func addClip() {
+        guard let context = GraphicsContexts.current else { return }
+        context.addPath(record.path)
+        if record.evenOdd { context.clip(using: .evenOdd) } else { context.clip() }
+    }
+}
+
+extension UIBezierPath {
+    /// A closed path of a rectangle, from its top left and clockwise.
+    public convenience init(rect: CGRect) {
+        self.init()
+        addRectangle(rect)
+    }
+
+    /// A path of the ellipse fitting a rectangle.
+    public convenience init(ovalIn rect: CGRect) {
+        self.init()
+        record.path.addEllipse(in: rect)
+    }
+
+    /// A rectangle with all four corners rounded.
+    public convenience init(roundedRect rect: CGRect, cornerRadius: CGFloat) {
+        self.init()
+        addRounded(rect, corners: .allCorners, radii: CGSize(width: cornerRadius, height: cornerRadius))
+    }
+
+    /// A rectangle with some corners rounded; radii are limited to half a side.
+    public convenience init(roundedRect rect: CGRect, byRoundingCorners corners: UIRectCorner, cornerRadii: CGSize) {
+        self.init()
+        addRounded(rect, corners: corners, radii: cornerRadii)
+    }
+
+    /// An arc of a circle. Angles are in radians from the positive x axis; clockwise is as seen with y growing downward.
+    public convenience init(arcCenter center: CGPoint, radius: CGFloat, startAngle: CGFloat, endAngle: CGFloat, clockwise: Bool) {
+        self.init()
+        addArc(withCenter: center, radius: radius, startAngle: startAngle, endAngle: endAngle, clockwise: clockwise)
+    }
+
+    /// A path with the elements of a Core Graphics path.
+    public convenience init(cgPath: CGPath) {
+        self.init()
+        record.path.addPath(cgPath)
+    }
+
+    @nonobjc fileprivate class func made(_ build: (UIBezierPath) -> Void) -> Self {
+        let path = _compatPath()
+        build(path)
+        return path
+    }
+
+    @nonobjc fileprivate func addRectangle(_ rect: CGRect) {
+        record.path.move(to: CGPoint(x: rect.minX, y: rect.minY))
+        record.path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+        record.path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        record.path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+        record.path.closeSubpath()
+    }
+
+    @nonobjc fileprivate func addRounded(_ rect: CGRect, corners: UIRectCorner, radii: CGSize) {
+        let rx = min(max(radii.width, 0), rect.width / 2), ry = min(max(radii.height, 0), rect.height / 2)
+        let path = record.path
+        guard rx > 0, ry > 0, !corners.isEmpty else {
+            path.addRect(rect)
+            return
+        }
+        let topLeft = corners.contains(.topLeft), topRight = corners.contains(.topRight)
+        let bottomLeft = corners.contains(.bottomLeft), bottomRight = corners.contains(.bottomRight)
+        // A quarter ellipse is a cubic curve with control points this share of the way along the radii.
+        let k: CGFloat = 0.5522847498
+        path.move(to: CGPoint(x: rect.minX + (topLeft ? rx : 0), y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX - (topRight ? rx : 0), y: rect.minY))
+        if topRight {
+            path.addCurve(to: CGPoint(x: rect.maxX, y: rect.minY + ry), control1: CGPoint(x: rect.maxX - rx + rx * k, y: rect.minY),
+                          control2: CGPoint(x: rect.maxX, y: rect.minY + ry - ry * k))
+        }
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - (bottomRight ? ry : 0)))
+        if bottomRight {
+            path.addCurve(to: CGPoint(x: rect.maxX - rx, y: rect.maxY), control1: CGPoint(x: rect.maxX, y: rect.maxY - ry + ry * k),
+                          control2: CGPoint(x: rect.maxX - rx + rx * k, y: rect.maxY))
+        }
+        path.addLine(to: CGPoint(x: rect.minX + (bottomLeft ? rx : 0), y: rect.maxY))
+        if bottomLeft {
+            path.addCurve(to: CGPoint(x: rect.minX, y: rect.maxY - ry), control1: CGPoint(x: rect.minX + rx - rx * k, y: rect.maxY),
+                          control2: CGPoint(x: rect.minX, y: rect.maxY - ry + ry * k))
+        }
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.minY + (topLeft ? ry : 0)))
+        if topLeft {
+            path.addCurve(to: CGPoint(x: rect.minX + rx, y: rect.minY), control1: CGPoint(x: rect.minX, y: rect.minY + ry - ry * k),
+                          control2: CGPoint(x: rect.minX + rx - rx * k, y: rect.minY))
+        }
+        path.closeSubpath()
+    }
+
+    @nonobjc fileprivate func fill(blendMode: CGBlendMode?, alpha: CGFloat) {
+        guard let context = GraphicsContexts.current, !record.path.isEmpty else { return }
+        context.saveGState()
+        if let blendMode { context.setBlendMode(blendMode) }
+        context.setAlpha(alpha)
+        context.addPath(record.path)
+        context.fillPath(using: record.evenOdd ? .evenOdd : .winding)
+        context.restoreGState()
+    }
+
+    @nonobjc fileprivate func stroke(blendMode: CGBlendMode?, alpha: CGFloat) {
+        guard let context = GraphicsContexts.current, !record.path.isEmpty else { return }
+        context.saveGState()
+        if let blendMode { context.setBlendMode(blendMode) }
+        context.setAlpha(alpha)
+        context.setLineWidth(record.lineWidth)
+        context.setLineCap(record.lineCap)
+        context.setLineJoin(record.lineJoin)
+        context.setMiterLimit(record.miterLimit)
+        context.setFlatness(record.flatness)
+        if !record.dash.isEmpty { context.setLineDash(phase: record.dashPhase, lengths: record.dash) }
+        context.addPath(record.path)
+        context.strokePath()
+        context.restoreGState()
+    }
+}
