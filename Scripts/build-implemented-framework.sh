@@ -26,7 +26,9 @@ cd "$(dirname "$0")/.."
 [ $# -ge 1 ] || { echo "usage: $0 <Name> [output directory]" >&2; exit 1; }
 
 name=$1
+# <Name>Private is the private framework of <Name>: Frameworks/<Name>/Private.
 src=Frameworks/$name
+case $name in *Private) src=Frameworks/${name%Private}/Private ;; esac
 [ -d "$src/Sources" ] || { echo "$src/Sources: no such framework" >&2; exit 1; }
 out=${2:-.build/frameworks}
 default_target=arm64-apple-ios18.0-macabi
@@ -56,7 +58,8 @@ case $target in
 esac
 
 # A framework built over another one of this repository's lists it in
-# Frameworks/<Name>/Dependencies, one name a line. Each is built first,
+# Frameworks/<Name>/Dependencies, one name a line (<Name>Private is found in
+# Frameworks/<Name>/Private). Each is built first,
 # into the same directory, which -F searches before the SDK's own: the
 # dependency the framework sees is ours, not the SDK's.
 if [ -f "$src/Dependencies" ]; then
