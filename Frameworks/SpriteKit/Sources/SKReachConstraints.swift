@@ -17,7 +17,7 @@ import UIKit
 extension SKReachConstraints {
     @nonobjc final fileprivate var lowerLimit: CGFloat = 0
     @nonobjc final fileprivate var upperLimit: CGFloat = 2 * CGFloat.pi
-    @nonobjc final fileprivate var watchers: [SKWeakBox<SKNode>] = []
+    @nonobjc final fileprivate var watchers: [SKWeakReference<SKNode>] = []
     var lowerAngleLimit: CGFloat { get { lowerLimit } set { lowerLimit = newValue; publish() } }
     var upperAngleLimit: CGFloat { get { upperLimit } set { upperLimit = newValue; publish() } }
     @objc(initWithLowerAngleLimit:upperAngleLimit:) init!(lowerAngleLimit: CGFloat, upperAngleLimit: CGFloat) {
@@ -40,7 +40,7 @@ extension SKReachConstraints {
     /// Passes later changes of the limits on to `node`.
     @nonobjc final func watch(_ node: SKNode) {
         watchers.removeAll { $0.value == nil }
-        if !watchers.contains(where: { $0.value === node }) { watchers.append(SKWeakBox(node)) }
+        if !watchers.contains(where: { $0.value === node }) { watchers.append(SKWeakReference(node)) }
     }
 
     /// Updates the nodes that use these limits.
