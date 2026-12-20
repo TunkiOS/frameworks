@@ -1,5 +1,5 @@
 import Foundation
-import CTKP
+import CoreWLANPrivate
 
 // Channels and the networks a scan finds. A network is an immutable value
 // made from what the platform reported.
@@ -62,21 +62,30 @@ extension CWChannel {
     @nonobjc static func from(_ record: ScanRecord) -> CWChannel? {
         guard record.channel > 0 else { return nil }
         let band: CWChannelBand
-        switch bandNumber(record.band) {
-        case 1: band = .band2GHz
-        case 2: band = .band5GHz
-        case 3: band = .band6GHz
-        default: band = .bandUnknown
+        switch record.band {
+        case .band2GHz: band = .band2GHz
+        case .band5GHz: band = .band5GHz
+        case .band6GHz: band = .band6GHz
+        case .unknown: band = .bandUnknown
         }
         return CWChannel(number: record.channel, width: .widthUnknown, band: band)
     }
+}
+
+/// Holds a network's record in an object, as an `@implementation` class keeps its stored values in objects or in types of fixed size.
+final class RecordBox {
+    var record = ScanRecord.empty
 }
 
 @objc @implementation
 extension CWNetwork {
     public override init() { super.init() }
 
-    @nonobjc fileprivate var record = ScanRecord(ssid: "", bssid: "", rssi: 0, channel: 0, band: TKPWiFiBand(rawValue: 0)!, security: TKPWiFiSecurity(rawValue: 0)!)
+    @nonobjc fileprivate let box = RecordBox()
+    @nonobjc final fileprivate var record: ScanRecord {
+        get { box.record }
+        set { box.record = newValue }
+    }
 
     var ssid: String? { record.ssid.isEmpty ? nil : record.ssid }
     var ssidData: Data? { record.ssid.isEmpty ? nil : Data(record.ssid.utf8) }
@@ -95,23 +104,13 @@ extension CWNetwork {
     }
 
     func supportsSecurity(_ security: CWSecurity) -> Bool {
-        let own = securityLevel(of: record.security)
-        if own == security { return true }
-        switch (own, security) {
-        case (.wpa2Personal, .personal), (.wpaPersonal, .personal),
-             (.wpa3Personal, .personal), (.enterprise, .wpa2Enterprise): return true
-        default: return false
-        }
+        guard let wanted = NetworkSecurity(rawValue: security.rawValue) else { return false }
+        return NetworkSecurity(level: record.security).supports(wanted)
     }
 
     /// The platform reports only a network's band, so the modes named are those that band can carry.
     func supportsPHYMode(_ phyMode: CWPHYMode) -> Bool {
-        switch bandNumber(record.band) {
-        case 1: return [.mode11b, .mode11g, .mode11n, .mode11ax].contains(phyMode)
-        case 2: return [.mode11a, .mode11n, .mode11ac, .mode11ax].contains(phyMode)
-        case 3: return [.mode11ax, .mode11be].contains(phyMode)
-        default: return false
-        }
+        PHYMode(rawValue: phyMode.rawValue)?.isPossible(on: record.band) ?? false
     }
 
     public override func isEqual(_ object: Any?) -> Bool {
@@ -123,20 +122,14 @@ extension CWNetwork {
 
     // First generation.
     var bssidData: Data? {
-        guard let bytes = addressBytes(record.bssid) else { return nil }
+        guard let bytes = AddressFormat.bytes(of: record.bssid) else { return nil }
         return Data(bytes)
     }
     var channel: NSNumber? { record.channel > 0 ? NSNumber(value: record.channel) : nil }
     var rssi: NSNumber? { NSNumber(value: record.rssi) }
     var noise: NSNumber? { NSNumber(value: 0) }
     var securityMode: NSNumber? { NSNumber(value: legacySecurityMode(securityLevel(of: record.security))) }
-    var phyMode: NSNumber? {
-        switch bandNumber(record.band) {
-        case 1: return NSNumber(value: kCWPHYMode11G)
-        case 2: return NSNumber(value: kCWPHYMode11A)
-        default: return NSNumber(value: kCWPHYMode11N)
-        }
-    }
+    var phyMode: NSNumber? { NSNumber(value: PHYMode.legacyNumber(band: record.band)) }
     var ieData: Data? { nil }
     var isIBSS: Bool { false }
     var wirelessProfile: CWWirelessProfile? {
@@ -157,8 +150,8 @@ extension CWNetwork {
         coder.encode(record.bssid, forKey: "bssid")
         coder.encode(record.rssi, forKey: "rssi")
         coder.encode(record.channel, forKey: "channel")
-        coder.encode(Int(record.band.rawValue), forKey: "band")
-        coder.encode(Int(record.security.rawValue), forKey: "security")
+        coder.encode(record.band.rawValue, forKey: "band")
+        coder.encode(record.security.rawValue, forKey: "security")
     }
 
     @objc(initWithCoder:)
@@ -167,8 +160,8 @@ extension CWNetwork {
         record = ScanRecord(ssid: coder.decodeObject(of: NSString.self, forKey: "ssid") as String? ?? "",
                             bssid: coder.decodeObject(of: NSString.self, forKey: "bssid") as String? ?? "",
                             rssi: coder.decodeInteger(forKey: "rssi"), channel: coder.decodeInteger(forKey: "channel"),
-                            band: TKPWiFiBand(rawValue: Int32(coder.decodeInteger(forKey: "band"))) ?? TKPWiFiBand(rawValue: 0)!,
-                            security: TKPWiFiSecurity(rawValue: Int32(coder.decodeInteger(forKey: "security"))) ?? TKPWiFiSecurity(rawValue: 0)!)
+                            band: WiFiBand(platform: coder.decodeInteger(forKey: "band")),
+                            security: WiFiSecurityLevel(platform: coder.decodeInteger(forKey: "security")))
     }
 }
 
@@ -183,21 +176,9 @@ extension CWNetwork {
     @nonobjc var platformRecord: ScanRecord { record }
 }
 
-/// Folds results that name the same network (the same SSID and security) into one, keeping the strongest access point of each.
+/// Folds results that name the same network into one, keeping the strongest access point of each.
 func mergedNetworks(_ networks: Set<CWNetwork>) -> Set<CWNetwork> {
-    var best: [String: CWNetwork] = [:]
-    var order: [String] = []
-    for network in networks {
-        let record = network.platformRecord
-        let key = "\(record.ssid)|\(record.security.rawValue)"
-        if let held = best[key] {
-            if record.rssi > held.platformRecord.rssi { best[key] = network }
-        } else {
-            best[key] = network
-            order.append(key)
-        }
-    }
-    return Set(order.compactMap { best[$0] })
+    Set(ScanResults.merged(Array(networks)) { $0.platformRecord })
 }
 
 @c(CWMergeNetworks)
