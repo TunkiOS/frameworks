@@ -1,3 +1,4 @@
+#if os(macOS)
 import Foundation
 
 // The cell of a text field: the colors of the text and the background, whether
@@ -53,3 +54,4 @@ extension NSTextFieldCell {
         set { fieldBezelStyle = newValue }
     }
 }
+#endif
