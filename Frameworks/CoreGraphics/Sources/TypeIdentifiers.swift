@@ -11,4 +11,7 @@ enum NativeGraphicsTypeID {
     static let dataProvider: UInt = 0x43470005
     static let color: UInt = 0x43470006
     static let pattern: UInt = 0x43470007
+    static let gradient: UInt = 0x43470008
+    static let function: UInt = 0x43470009
+    static let shading: UInt = 0x4347000a
 }

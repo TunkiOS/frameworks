@@ -7,6 +7,8 @@
 /// An opaque graphics drawing destination.
 typedef struct CF_BRIDGED_TYPE(id) CGContext *CGContextRef;
 #include <CoreGraphics/CGColor.h>
+#include <CoreGraphics/CGGradient.h>
+#include <CoreGraphics/CGShading.h>
 
 /// How a path is filled or stroked.
 typedef CF_ENUM(int32_t, CGPathDrawingMode) {
@@ -131,3 +133,17 @@ extern void CGContextDrawPath(CGContextRef _Nullable c, CGPathDrawingMode mode) 
 extern void CGContextEOClip(CGContextRef _Nullable c) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Replaces the path with the outline of its stroked area.
 extern void CGContextReplacePathWithStrokedPath(CGContextRef _Nullable c) API_AVAILABLE(macos(10.4), ios(2.0));
+
+
+/// Paints a linear gradient along the specified axis.
+extern void CGContextDrawLinearGradient(CGContextRef _Nullable context, CGGradientRef _Nullable gradient,
+    CGPoint startPoint, CGPoint endPoint, CGGradientDrawingOptions options) API_AVAILABLE(macos(10.5), ios(2.0));
+
+/// Paints a radial gradient varying between the specified circles.
+extern void CGContextDrawRadialGradient(CGContextRef _Nullable context, CGGradientRef _Nullable gradient,
+    CGPoint startCenter, CGFloat startRadius, CGPoint endCenter, CGFloat endRadius, CGGradientDrawingOptions options)
+    API_AVAILABLE(macos(10.5), ios(2.0));
+
+/// Paints a caller-defined shading.
+extern void CGContextDrawShading(CGContextRef _Nullable context, CGShadingRef _Nullable shading)
+    API_AVAILABLE(macos(10.2), ios(2.0));
