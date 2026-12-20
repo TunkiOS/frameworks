@@ -22,15 +22,22 @@ extension SKTexture {
     @nonobjc final var mipmaps: Bool = false
     @objc(textureWithImageNamed:) convenience init(imageNamed name: String) { self.init(); configure(imageNamed: name) }
     @objc(textureWithRect:inTexture:) convenience init(rect: CGRect, in texture: SKTexture) { self.init(); configure(rect: rect, in: texture) }
-    @objc(textureVectorNoiseWithSmoothness:size:) convenience init(vectorNoiseWithSmoothness smoothness: CGFloat, size: CGSize) { self.init() }
-    @objc(textureNoiseWithSmoothness:size:grayscale:) convenience init(noiseWithSmoothness smoothness: CGFloat, size: CGSize, grayscale: Bool) { self.init() }
+    /// Makes a texture of random directions, smoother as the value nears 1.
+    @objc(textureVectorNoiseWithSmoothness:size:) convenience init(vectorNoiseWithSmoothness smoothness: CGFloat, size: CGSize) { self.init(); configure(noiseSmoothness: smoothness, size: size, kind: 2) }
+    /// Makes a texture of random noise, in gray or in color, smoother as the value nears 1.
+    @objc(textureNoiseWithSmoothness:size:grayscale:) convenience init(noiseWithSmoothness smoothness: CGFloat, size: CGSize, grayscale: Bool) { self.init(); configure(noiseSmoothness: smoothness, size: size, kind: grayscale ? 0 : 1) }
     @objc(textureWithCGImage:) convenience init(cgImage image: CGImage) { self.init(); configure(cgImage: image) }
     @objc(textureWithData:size:) convenience init(data pixelData: Data, size: CGSize) { self.init(); configure(data: pixelData, size: size, flipped: false) }
     @objc(textureWithData:size:flipped:) convenience init(data pixelData: Data, size: CGSize, flipped: Bool) { self.init(); configure(data: pixelData, size: size, flipped: flipped) }
     @objc(textureWithData:size:rowLength:alignment:) convenience init(data pixelData: Data, size: CGSize, rowLength: UInt32, alignment: UInt32) { self.init(); configure(data: pixelData, size: size, rowLength: rowLength) }
-    @objc(textureByApplyingCIFilter:) func applying(_ filter: CIFilter) -> Self { self }
-    @objc(textureByGeneratingNormalMap) func generatingNormalMap() -> Self { self }
-    @objc(textureByGeneratingNormalMapWithSmoothness:contrast:) func generatingNormalMap(withSmoothness smoothness: CGFloat, contrast: CGFloat) -> Self { self }
+    /// Returns a new texture holding this texture run through a Core Image filter.
+    @objc(textureByApplyingCIFilter:) func applying(_ filter: CIFilter) -> Self { derived(pixels: filtered(by: filter)) }
+    /// Returns a normal map made from this texture's brightness, for lighting.
+    @objc(textureByGeneratingNormalMap) func generatingNormalMap() -> Self { derived(pixels: TextureStore.shared.pixels(of: engineTexture)?.generatingNormalMap()) }
+    /// Returns a normal map made from this texture's brightness, with the chosen smoothing and contrast.
+    @objc(textureByGeneratingNormalMapWithSmoothness:contrast:) func generatingNormalMap(withSmoothness smoothness: CGFloat, contrast: CGFloat) -> Self {
+        derived(pixels: TextureStore.shared.pixels(of: engineTexture)?.generatingNormalMap(smoothness: Float(smoothness), contrast: Float(contrast)))
+    }
     @objc(textureRect) func textureRect() -> CGRect {
         let whole = engineTexture.textureSize
         guard whole.x > 0, whole.y > 0 else { return CGRect(x: 0, y: 0, width: 1, height: 1) }
@@ -49,7 +56,9 @@ extension SKTexture {
     @objc(preloadWithCompletionHandler:) func preload(completionHandler: @escaping @Sendable () -> Void) { completionHandler() }
     @objc(init) public required override init() { super.init() }
     /// Draws the image into premultiplied RGBA pixels and registers them.
-    @nonobjc static func register(_ image: CGImage) -> SpriteCore.Texture {
+    @nonobjc static func register(_ image: CGImage) -> SpriteCore.Texture { TextureStore.shared.register(pixelBuffer(of: image)) }
+    /// Draws the image into premultiplied RGBA pixels.
+    @nonobjc static func pixelBuffer(of image: CGImage) -> PixelBuffer {
         let width = image.width, height = image.height
         var bytes = [UInt8](repeating: 0, count: width * height * 4)
         bytes.withUnsafeMutableBytes { buffer in
@@ -57,7 +66,7 @@ extension SKTexture {
                 context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
             }
         }
-        return TextureStore.shared.register(PixelBuffer(width: width, height: height, pixels: bytes))
+        return PixelBuffer(width: width, height: height, pixels: bytes)
     }
     @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init() }
     @objc(supportsSecureCoding) class var supportsSecureCoding: Bool { true }
@@ -72,6 +81,35 @@ extension SKTexture {
 }
 
 extension SKTexture {
+    /// A new texture of this class and filtering mode that holds the pixels; this texture again if there are none.
+    @nonobjc final func derived(pixels: PixelBuffer?) -> Self {
+        guard let pixels else { return self }
+        let result = Self()
+        result.engineTexture = TextureStore.shared.register(pixels)
+        result.filtering = filtering
+        result.mipmaps = mipmaps
+        return result
+    }
+    /// The texture's pixels after the Core Image filter has run on them, or nil if the filter makes no image.
+    @nonobjc final func filtered(by filter: CIFilter) -> PixelBuffer? {
+        guard let source = TextureStore.shared.pixels(of: engineTexture), source.width > 0, source.height > 0,
+              let copy = filter.copy() as? CIFilter else { return nil }
+        let input = CIImage(cgImage: cgImage())
+        copy.setValue(input, forKey: kCIInputImageKey)
+        guard var output = copy.outputImage else { return nil }
+        // Filters can produce an unbounded image; the result keeps the size of the input.
+        output = output.cropped(to: input.extent)
+        guard let image = CIContext(options: nil).createCGImage(output, from: input.extent) else { return nil }
+        return SKTexture.pixelBuffer(of: image)
+    }
+    /// Fills the texture with generated noise: kind 0 is grayscale, 1 colored, 2 vector.
+    @objc(sk_configureWithNoiseSmoothness:size:kind:) final func configure(noiseSmoothness smoothness: CGFloat, size: CGSize, kind: Int) {
+        let width = Int(size.width.rounded()), height = Int(size.height.rounded())
+        guard width > 0, height > 0, width * height <= 1 << 26 else { return }
+        let style: NoiseTexture.Kind = kind == 0 ? .grayscale : kind == 1 ? .color : .vector
+        let pixels = NoiseTexture.make(width: width, height: height, smoothness: Float(smoothness), kind: style, seed: UInt64.random(in: .min ... .max))
+        engineTexture = TextureStore.shared.register(pixels)
+    }
     /// Loads the named image from the app's resources.
     @objc(sk_configureWithImageNamed:) final func configure(imageNamed name: String) {
         #if canImport(AppKit) && !targetEnvironment(macCatalyst)
