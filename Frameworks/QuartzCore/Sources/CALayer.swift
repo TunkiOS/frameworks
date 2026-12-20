@@ -730,7 +730,32 @@ extension CALayer {
             let found = lookup(in: styled, for: event)
             if found.found { return found.action }
         }
-        return type(of: self).defaultAction(forKey: event)
+        return type(of: self).defaultAction(forKey: event) ?? implicitAction(forKey: event)
+    }
+
+    // MARK: Implicit animations
+
+    /// The keys whose changes animate on their own for a layer in a tree.
+    @nonobjc private static let implicitKeys: Set<String> = [
+        "position", "bounds", "anchorPoint", "anchorPointZ", "zPosition", "transform", "sublayerTransform", "opacity",
+        "backgroundColor", "borderColor", "borderWidth", "cornerRadius", "shadowColor", "shadowOpacity", "shadowOffset",
+        "shadowRadius", "contentsRect", "contentsCenter",
+        "fillColor", "strokeColor", "lineWidth", "miterLimit", "strokeStart", "strokeEnd", "lineDashPhase",
+        "colors", "locations", "startPoint", "endPoint", "foregroundColor", "fontSize",
+        "instanceCount", "instanceDelay", "instanceTransform", "instanceColor",
+    ]
+
+    /// The value a layer shows for an animatable key, as an animation takes it.
+    @nonobjc private final func presentedValue(forKey key: String) -> Any? {
+        if CALayer.colorKeys.contains(key) { return color(forKey: key) }
+        return value(forKey: key)
+    }
+
+    /// The action a change to a key starts when nothing supplies one: for a layer in a tree, an animation from the value shown now to the new one, over the transaction's duration.
+    @nonobjc private final func implicitAction(forKey key: String) -> CAAction? {
+        guard state.superlayer != nil, CALayer.implicitKeys.contains(key) else { return nil }
+        guard let from = (presentation() ?? self).presentedValue(forKey: key) else { return nil }
+        return ImplicitAction(from: from)
     }
 
     // MARK: Undefined keys
@@ -1193,14 +1218,22 @@ extension CALayer {
         var models: [String: Any] = [:]
         var results: [String: Any] = [:]
         for (_, animation) in state.animations {
-            for path in keyPaths(of: animation) where models[path] == nil { models[path] = value(forKeyPath: path) }
+            for path in keyPaths(of: animation) where models[path] == nil {
+                models[path] = CALayer.colorKeys.contains(path) ? color(forKey: path) : value(forKeyPath: path)
+            }
             AnimationEvaluator.collect(animation.state, at: time, models: models, into: &results)
         }
         guard !results.isEmpty else { return }
         // The presented values are not changes: nothing asks for an action.
         CATransaction.begin()
         CATransaction.disableActions = true
-        for (path, value) in results { presented.setValue(value, forKeyPath: path) }
+        for (path, value) in results {
+            if CALayer.colorKeys.contains(path) {
+                if CFGetTypeID(value as CFTypeRef) == CGColor.typeID { presented.setColor(value as! CGColor, forKey: path) }
+            } else {
+                presented.setValue(value, forKeyPath: path)
+            }
+        }
         CATransaction.commit()
     }
 
