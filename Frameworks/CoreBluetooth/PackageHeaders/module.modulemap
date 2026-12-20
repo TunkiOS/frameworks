@@ -1,0 +1,4 @@
+module CoreBluetoothHeaders {
+    umbrella header "CoreBluetooth/CoreBluetooth.h"
+    export *
+}
