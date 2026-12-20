@@ -121,6 +121,11 @@ if [ -f "$src/PackageBuild" ]; then
         export FRAMEWORK_SWIFT_TARGET_VARIANT=$variant
         export SWIFT_EXEC="$PWD/Scripts/zippered-swiftc.sh"
     fi
+    # HIToolbox's dependency only resolves for macOS (see Package.swift).
+    case $target in
+        *-macos*) ;;
+        *) export FRAMEWORKS_WITHOUT_HITOOLBOX=1 ;;
+    esac
     swift build "${package_flags[@]}" >&2
     product_dir=$(swift build "${package_flags[@]}" --show-bin-path)
     cp "$product_dir/lib$name.dylib" "$bundle/$name"
