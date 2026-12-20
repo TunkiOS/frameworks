@@ -37,7 +37,7 @@ func runConstraintTests() {
     metal.drawableSize = CGSize(width: 8, height: 8)
     metal.maximumDrawableCount = 9
     check(metal.drawableSize.width == 8 && metal.maximumDrawableCount == 3, "settings are kept and clamped")
-    check(metal.nextDrawable() == nil, "no drawable is handed out")
+    check(metal.nextDrawable() == nil, "with no device no drawable is handed out")
 
     let eagl = CAEAGLLayer()
     check(eagl.drawableProperties == nil, "an OpenGL ES layer starts with none")
