@@ -162,7 +162,9 @@ coding of the appearance name. NSApplication, NSWindow and NSView expose
 appearance customization and resolve inherited appearances through the
 application, window, and view hierarchy. Appearance source changes resolve
 dynamically; KVO delivery from an arbitrary custom appearance source and
-desktop accessibility integration remain incomplete.
+desktop accessibility integration remain incomplete. Custom appearance-file
+loading is also pending; a bundled application receives nil for unsupported
+appearance resource requests.
 
 `Scripts/test-appkit-appearance.sh` exercises SDK clients against the system
 and standalone implementations.
