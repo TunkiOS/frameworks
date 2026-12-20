@@ -41,21 +41,21 @@ extension LAContext {
 
     func canEvaluatePolicy(_ policy: LAPolicy, error: AutoreleasingUnsafeMutablePointer<NSError?>?) -> Bool {
         let failure = context.failure(forPolicy: policy.rawValue)
-        error?.pointee = failure
+        error?.pointee = failure?.nsError
         return failure == nil
     }
 
     func evaluatePolicy(_ policy: LAPolicy, localizedReason: String, reply: @escaping (Bool, Error?) -> Void) {
-        context.evaluate(policy: policy.rawValue) { reply($0, $1) }
+        context.evaluate(policy: policy.rawValue) { reply($0, $1?.nsError) }
     }
     func invalidate() { context.invalidate() }
     func setCredential(_ credential: Data?, type: LACredentialType) -> Bool {
-        context.setCredential(credential, type: type.rawValue)
+        context.setCredential(credential.map { [UInt8]($0) }, type: type.rawValue)
     }
     func isCredentialSet(_ type: LACredentialType) -> Bool { context.isCredentialSet(type: type.rawValue) }
 
     @objc(evaluateAccessControl:operation:localizedReason:reply:)
     func evaluateAccessControl(_ accessControl: SecAccessControl, operation: LAAccessControlOperation, localizedReason: String, reply: @escaping (Bool, Error?) -> Void) {
-        context.evaluateAccessControl { reply($0, $1) }
+        context.evaluateAccessControl { reply($0, $1?.nsError) }
     }
 }
