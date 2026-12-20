@@ -53,6 +53,55 @@ extension CAAnimation {
         }
     }
 
+    // MARK: Archiving
+
+    /// The keys an animation of this class archives: the timing ones, then those of the class's own.
+    @nonobjc private final var archivedKeys: [String] {
+        var keys = ["duration", "speed", "beginTime", "timeOffset", "repeatCount", "repeatDuration", "autoreverses", "fillMode", "removedOnCompletion"]
+        if self is CAPropertyAnimation { keys += ["keyPath", "additive", "cumulative", "valueFunction"] }
+        if self is CABasicAnimation { keys += ["fromValue", "toValue", "byValue"] }
+        if self is CAKeyframeAnimation {
+            keys += ["values", "keyTimes", "timingFunctions", "calculationMode", "tensionValues", "continuityValues", "biasValues", "rotationMode"]
+        }
+        if self is CASpringAnimation { keys += ["mass", "stiffness", "damping", "initialVelocity", "allowsOverdamping"] }
+        if self is CATransition { keys += ["type", "subtype", "startProgress", "endProgress"] }
+        if self is CAAnimationGroup { keys += ["animations"] }
+        return keys
+    }
+
+    /// The classes an archived value may be.
+    @nonobjc private static let archivedClasses: [AnyClass] = [
+        NSNumber.self, NSString.self, NSValue.self, NSArray.self, NSDictionary.self, NSNull.self, NSData.self, NSDate.self,
+        CAMediaTimingFunction.self, CAValueFunction.self, CAAnimation.self,
+    ]
+
+    /// Archiving is secure.
+    @objc class var supportsSecureCoding: Bool { true }
+
+    /// Archives the settings that differ from the defaults, and those of the class's own. Values that cannot be archived (a color, a path) are left out, and so is the delegate.
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
+        for key in archivedKeys {
+            let timing = state.timing
+            _ = timing
+            guard key.isEmpty == false else { continue }
+            let isTimingKey = ["duration", "speed", "beginTime", "timeOffset", "repeatCount", "repeatDuration", "autoreverses", "fillMode", "removedOnCompletion"].contains(key)
+            if isTimingKey && !shouldArchiveValue(forKey: key) { continue }
+            guard let value = self.value(forKey: key), value is NSSecureCoding else { continue }
+            coder.encode(value, forKey: key)
+        }
+        if let function = timingFunction { coder.encode(function, forKey: "timingFunction") }
+    }
+
+    /// Makes the animation from an archive; the settings it has no value for keep their defaults.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init()
+        state.kind = AnimationKind(of: self)
+        for key in archivedKeys where coder.containsValue(forKey: key) {
+            if let value = coder.decodeObject(of: CAAnimation.archivedClasses, forKey: key) { setValue(value, forKey: key) }
+        }
+        if let function = coder.decodeObject(of: CAMediaTimingFunction.self, forKey: "timingFunction") { timingFunction = function }
+    }
+
     // MARK: CAMediaTiming
 
     /// When the animation starts on its parent's clock.
