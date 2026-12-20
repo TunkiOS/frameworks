@@ -14,6 +14,7 @@ private enum Pending {
     case readDescriptor(CBPeripheral, CBDescriptor)
     case writeDescriptor(CBPeripheral, CBDescriptor)
     case notifications(CBPeripheral, CBCharacteristic)
+    case rssi(CBPeripheral)
 }
 
 @objc @implementation
@@ -193,6 +194,18 @@ extension CBCentralManager {
 // MARK: Requests on a peripheral
 
 extension CBCentralManager {
+    @nonobjc func readRSSI(of peripheral: CBPeripheral) {
+        guard requireConnection(peripheral, { $0.peripheral?(peripheral, didReadRSSI: NSNumber(value: 127), error: $1) }) else { return }
+        submit(.rssi(peripheral), call: { number in
+            guard let client = CBPlatform.shared.gattClient,
+                  client.pointee.size >= MemoryLayout<TKPGATTClientInterface>.size,
+                  let read = client.pointee.readRSSI else { return .unsupported }
+            return read(number, peripheral.deviceName)
+        }, failed: { [self] status in
+            notify(peripheral) { $0.peripheral?(peripheral, didReadRSSI: NSNumber(value: 127), error: makeError(status)) }
+        })
+    }
+
     @nonobjc func discoverServices(of peripheral: CBPeripheral, matching uuids: [CBUUID]?) {
         guard requireConnection(peripheral, { $0.peripheral?(peripheral, didDiscoverServices: $1) }) else { return }
         submit(.services(peripheral, uuids), call: { [self] number in
@@ -539,6 +552,12 @@ extension CBCentralManager {
         guard case .notifications(let peripheral, let characteristic)? = pending.removeValue(forKey: request) else { return }
         if error == nil { CBPlatform.shared.locked { characteristic.setNotifying(enabled) } }
         notify(peripheral) { $0.peripheral?(peripheral, didUpdateNotificationStateFor: characteristic, error: error) }
+    }
+
+    func radioRSSIRead(request: UInt64, rssi: Int, error: NSError?) {
+        guard case .rssi(let peripheral)? = pending.removeValue(forKey: request) else { return }
+        if error == nil { CBPlatform.shared.locked { peripheral.setSignal(rssi) } }
+        notify(peripheral) { $0.peripheral?(peripheral, didReadRSSI: NSNumber(value: rssi), error: error) }
     }
 
     func radioDatabaseInvalidated(device: String) {
