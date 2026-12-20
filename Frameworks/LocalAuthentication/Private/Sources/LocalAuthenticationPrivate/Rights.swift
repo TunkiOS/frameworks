@@ -1,10 +1,5 @@
-#if canImport(FoundationEssentials)
-import FoundationEssentials
-import class Foundation.NSError
-import class Foundation.NSLock
-#else
-import Foundation
-#endif
+import Synchronization
+
 
 /// What a right asks of the user.
 public enum RightRequirement: Int, Sendable, Equatable {
@@ -45,13 +40,13 @@ public final class RightModel {
     public init(requirement: RightRequirement = .standard) { self.requirement = requirement }
 
     /// Runs an authorization; with no credentials on this system it ends not authorized.
-    public func authorize(reply: (NSError?) -> Void) {
+    public func authorize(reply: (Failure?) -> Void) {
         phase = .authorizing
         phase = .notAuthorized
         reply(AuthenticationFailure.passcodeNotSet.error)
     }
     /// Reports the failure authorization would meet, without changing state.
-    public func checkCanAuthorize(reply: (NSError?) -> Void) {
+    public func checkCanAuthorize(reply: (Failure?) -> Void) {
         reply(AuthenticationFailure.passcodeNotSet.error)
     }
     /// Revokes authorization.
@@ -68,51 +63,46 @@ public final class PersistedRightModel {
     /// The identifier the right was saved under.
     public let identifier: String
     /// The guarded secret.
-    public let secret: Data?
+    public let secret: [UInt8]?
 
-    init(right: RightModel, identifier: String, secret: Data?) {
+    init(right: RightModel, identifier: String, secret: [UInt8]?) {
         self.right = right
         self.identifier = identifier
         self.secret = secret
     }
 
     /// Reads the secret, which needs an authorized right.
-    public func loadSecret(reply: (Data?, NSError?) -> Void) {
+    public func loadSecret(reply: ([UInt8]?, Failure?) -> Void) {
         reply(nil, right.phase == .authorized ? nil : AuthenticationFailure.authenticationFailed.error)
     }
 }
 
 /// Persistent right storage, kept in memory for the life of the process.
 public final class RightStoreModel {
-    private let lock = NSLock()
-    private var rights: [String: PersistedRightModel] = [:]
+    private let rights = Mutex<[String: PersistedRightModel]>([:])
 
     /// Creates an empty store.
     public init() {}
 
     /// The right saved under the identifier, if any.
     public func right(forIdentifier identifier: String) -> PersistedRightModel? {
-        lock.lock(); defer { lock.unlock() }
-        return rights[identifier]
+        return rights.withLock { $0[identifier] }
     }
     /// Saves a copy of the right and returns it.
-    public func save(_ right: RightModel, identifier: String, secret: Data? = nil) -> PersistedRightModel {
+    public func save(_ right: RightModel, identifier: String, secret: [UInt8]? = nil) -> PersistedRightModel {
         let copy = RightModel(requirement: right.requirement)
         copy.tag = right.tag
         let saved = PersistedRightModel(right: copy, identifier: identifier, secret: secret)
-        lock.lock(); defer { lock.unlock() }
-        rights[identifier] = saved
+        rights.withLock { $0[identifier] = saved }
         return saved
     }
     /// Removes the right saved under the identifier; reports whether one existed.
     @discardableResult
     public func remove(identifier: String) -> Bool {
-        lock.lock(); defer { lock.unlock() }
-        return rights.removeValue(forKey: identifier) != nil
+        rights.withLock { $0.removeValue(forKey: identifier) != nil }
     }
     /// Removes every saved right.
     public func removeAll() {
-        lock.lock(); defer { lock.unlock() }
-        rights.removeAll()
+        rights.withLock { $0.removeAll() }
     }
 }
