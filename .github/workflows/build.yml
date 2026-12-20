@@ -177,7 +177,9 @@ jobs:
 
       - name: Test AppKit appearance ABI
         if: matrix.artifact == 'macos-arm64'
-        run: Scripts/test-appkit-appearance.sh
+        run: |
+          Scripts/test-appkit-appearance.sh
+          Scripts/test-appkit-color-palette.sh
 
       - name: Test Swift package consumers
         if: matrix.artifact == 'macos-arm64'
