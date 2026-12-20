@@ -6,6 +6,12 @@ extension CABasicAnimation {
     /// Makes an animation with the default settings.
     @objc override init() { super.init() }
 
+    /// Makes the animation from an archive.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
+
+    /// Archiving is secure.
+    @objc public override class var supportsSecureCoding: Bool { true }
+
     /// Where the animation starts.
     @objc var fromValue: Any? {
         get { state.fromValue }
