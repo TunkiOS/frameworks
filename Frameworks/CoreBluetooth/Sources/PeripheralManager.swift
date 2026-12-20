@@ -19,6 +19,7 @@ extension CBPeripheralManager {
     @nonobjc fileprivate var pendingPublications: [UInt64: CBMutableService] = [:]
     @nonobjc fileprivate var pendingRemovals: [UInt64: CBMutableService] = [:]
     @nonobjc fileprivate var unsent: [(String, [UInt8])] = []
+    @nonobjc fileprivate var blockedNotification: (targets: [String], attribute: UInt64, length: Int)?
 
     var isAdvertising: Bool { CBPlatform.shared.locked { advertising } }
 
@@ -128,18 +129,35 @@ extension CBPeripheralManager {
         let blocked = CBPlatform.shared.locked { waitingForRoom }
         guard !blocked else { return false }
         let bytes = [UInt8](value)
-        if CBPlatform.shared.gattServer != nil {
-            let targets = CBPlatform.shared.locked { centrals ?? characteristic.subscribed }
-            onPlatformQueue { [self] in
-                guard let server = CBPlatform.shared.gattServer else { return }
-                for central in targets {
-                    guard let device = DeviceIdentity.name(for: central.identifier) else { continue }
-                    let request = CBPlatform.shared.newRequest(for: self)
-                    let status = server.pointee.notify(request, device, characteristic.platformInstance, bytes, bytes.count)
-                    if status != .success { CBPlatform.shared.discardRequest(request) }
+        if let server = CBPlatform.shared.gattServer {
+            return CBPlatform.shared.synchronized { [self] in
+                let targets = CBPlatform.shared.locked {
+                    let requested = centrals.map { Set($0.map(\.identifier)) }
+                    return characteristic.subscribed.filter { requested?.contains($0.identifier) ?? true }
+                        .compactMap { DeviceIdentity.name(for: $0.identifier) }
                 }
+                guard !targets.isEmpty else { return true }
+                guard !CBPlatform.shared.locked({ waitingForRoom }) else { return false }
+                let attribute = characteristic.platformInstance
+                if server.pointee.size >= MemoryLayout<TKPGATTServerInterface>.size,
+                   let canNotify = server.pointee.canNotify {
+                    let status = withCStrings(targets) { canNotify($0, $1, attribute, bytes.count) }
+                    if status == .noMemory {
+                        blockedNotification = (targets, attribute, bytes.count)
+                        CBPlatform.shared.locked { waitingForRoom = true }
+                        return false
+                    }
+                    guard status == .success else { return false }
+                }
+                var accepted = false
+                for device in targets {
+                    let request = CBPlatform.shared.newRequest(for: self)
+                    let status = server.pointee.notify(request, device, attribute, bytes, bytes.count)
+                    if status == .success { accepted = true }
+                    else { CBPlatform.shared.discardRequest(request) }
+                }
+                return accepted
             }
-            return true
         }
         let name = characteristic.uuid.platformText
         onPlatformQueue { [self] in send(name, bytes) }
@@ -307,6 +325,7 @@ extension CBPeripheralManager: ServerListener {
     }
 
     func serverCentralDisconnected(central device: String) {
+        defer { serverNotificationCapacityChanged() }
         guard let who = CBPlatform.shared.locked({ centrals.removeValue(forKey: device) }) else { return }
         let affected = CBPlatform.shared.locked { () -> [CBMutableCharacteristic] in
             let all = published.flatMap { $0.characteristics ?? [] }.compactMap { $0 as? CBMutableCharacteristic }
@@ -453,6 +472,7 @@ extension CBPeripheralManager {
     }
 
     func serverInstanceSubscription(central device: String, attribute: UInt64, subscribed: Bool) {
+        defer { serverNotificationCapacityChanged() }
         guard let characteristic = localAttribute(attribute) as? CBMutableCharacteristic else { return }
         let who = central(named: device)
         CBPlatform.shared.locked {
@@ -467,6 +487,17 @@ extension CBPeripheralManager {
     }
 
     func serverInstanceNotified(request: UInt64, error: NSError?) {
-        if error != nil { notify { $0.peripheralManagerIsReady?(toUpdateSubscribers: self) } }
+        // Completion releases capacity in the PAL, which separately broadcasts readiness.
+    }
+
+    func serverNotificationCapacityChanged() {
+        guard let blocked = blockedNotification, let server = CBPlatform.shared.gattServer,
+              server.pointee.size >= MemoryLayout<TKPGATTServerInterface>.size,
+              let canNotify = server.pointee.canNotify else { return }
+        let status = withCStrings(blocked.targets) { canNotify($0, $1, blocked.attribute, blocked.length) }
+        guard status != .noMemory else { return }
+        blockedNotification = nil
+        CBPlatform.shared.locked { waitingForRoom = false }
+        notify { $0.peripheralManagerIsReady?(toUpdateSubscribers: self) }
     }
 }
