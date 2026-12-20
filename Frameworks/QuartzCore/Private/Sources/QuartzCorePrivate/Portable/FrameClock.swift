@@ -1,4 +1,3 @@
-import Foundation
 
 /// The rate and times of a display link: how often it is called, and the
 /// times it reports for the frame being drawn. The one display runs at 60
