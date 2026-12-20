@@ -1,144 +1,144 @@
 #pragma once
 #import <SpriteKit/SKTileDefinition.h>
 NS_ASSUME_NONNULL_BEGIN
-/// A set of related constants.
+/// The tile layout geometry that a tile set is designed for.
 typedef NS_ENUM(NSUInteger, SKTileSetType) {
-    /// Tile set type grid.
+    /// Square tiles arranged in a regular grid.
     SKTileSetTypeGrid,
-    /// Tile set type isometric.
+    /// Diamond-shaped tiles arranged for an isometric view.
     SKTileSetTypeIsometric,
-    /// Tile set type hexagonal flat.
+    /// Hexagonal tiles with flat tops.
     SKTileSetTypeHexagonalFlat,
-    /// Tile set type hexagonal pointy.
+    /// Hexagonal tiles with pointed tops.
     SKTileSetTypeHexagonalPointy,
 } NS_ENUM_AVAILABLE(10_12, 10_0);
-/// A set of option flags.
+/// Flags naming which neighboring cells are filled, used to match tile group rules.
 typedef NS_OPTIONS(NSUInteger, SKTileAdjacencyMask) {
-    /// Tile adjacency up.
+    /// The cell above is filled.
     SKTileAdjacencyUp         = 1 << 0,
-    /// Tile adjacency upper right.
+    /// The cell to the upper right is filled.
     SKTileAdjacencyUpperRight = 1 << 1,
-    /// Tile adjacency right.
+    /// The cell to the right is filled.
     SKTileAdjacencyRight      = 1 << 2,
-    /// Tile adjacency lower right.
+    /// The cell to the lower right is filled.
     SKTileAdjacencyLowerRight = 1 << 3,
-    /// Tile adjacency down.
+    /// The cell below is filled.
     SKTileAdjacencyDown       = 1 << 4,
-    /// Tile adjacency lower left.
+    /// The cell to the lower left is filled.
     SKTileAdjacencyLowerLeft  = 1 << 5,
-    /// Tile adjacency left.
+    /// The cell to the left is filled.
     SKTileAdjacencyLeft       = 1 << 6,
-    /// Tile adjacency upper left.
+    /// The cell to the upper left is filled.
     SKTileAdjacencyUpperLeft  = 1 << 7,
-    /// Tile adjacency all.
+    /// All eight neighboring cells are filled.
     SKTileAdjacencyAll = SKTileAdjacencyUp | SKTileAdjacencyUpperRight | SKTileAdjacencyRight | SKTileAdjacencyLowerRight | SKTileAdjacencyDown | SKTileAdjacencyLowerLeft | SKTileAdjacencyLeft | SKTileAdjacencyUpperLeft,
-    /// Tile hex flat adjacency up.
+    /// For flat-top hexagons, the neighbor above is filled.
     SKTileHexFlatAdjacencyUp         = 1 << 0,
-    /// Tile hex flat adjacency upper right.
+    /// For flat-top hexagons, the upper right neighbor is filled.
     SKTileHexFlatAdjacencyUpperRight = 1 << 1,
-    /// Tile hex flat adjacency lower right.
+    /// For flat-top hexagons, the lower right neighbor is filled.
     SKTileHexFlatAdjacencyLowerRight = 1 << 2,
-    /// Tile hex flat adjacency down.
+    /// For flat-top hexagons, the neighbor below is filled.
     SKTileHexFlatAdjacencyDown       = 1 << 3,
-    /// Tile hex flat adjacency lower left.
+    /// For flat-top hexagons, the lower left neighbor is filled.
     SKTileHexFlatAdjacencyLowerLeft  = 1 << 4,
-    /// Tile hex flat adjacency upper left.
+    /// For flat-top hexagons, the upper left neighbor is filled.
     SKTileHexFlatAdjacencyUpperLeft  = 1 << 5,
-    /// Tile hex flat adjacency all.
+    /// All six neighbors of a flat-top hexagon are filled.
     SKTileHexFlatAdjacencyAll = SKTileHexFlatAdjacencyUp | SKTileHexFlatAdjacencyUpperRight | SKTileHexFlatAdjacencyLowerRight | SKTileHexFlatAdjacencyDown | SKTileHexFlatAdjacencyLowerLeft | SKTileHexFlatAdjacencyUpperLeft,
-    /// Tile hex pointy adjacency upper left.
+    /// For pointy-top hexagons, the upper left neighbor is filled.
     SKTileHexPointyAdjacencyUpperLeft  = 1 << 0,
-    /// Tile hex pointy adjacency upper right.
+    /// For pointy-top hexagons, the upper right neighbor is filled.
     SKTileHexPointyAdjacencyUpperRight = 1 << 1,
-    /// Tile hex pointy adjacency right.
+    /// For pointy-top hexagons, the neighbor to the right is filled.
     SKTileHexPointyAdjacencyRight      = 1 << 2,
-    /// Tile hex pointy adjacency lower right.
+    /// For pointy-top hexagons, the lower right neighbor is filled.
     SKTileHexPointyAdjacencyLowerRight = 1 << 3,
-    /// Tile hex pointy adjacency lower left.
+    /// For pointy-top hexagons, the lower left neighbor is filled.
     SKTileHexPointyAdjacencyLowerLeft  = 1 << 4,
-    /// Tile hex pointy adjacency left.
+    /// For pointy-top hexagons, the neighbor to the left is filled.
     SKTileHexPointyAdjacencyLeft       = 1 << 5,
-    /// Tile hex pointy adjacency add.
+    /// All six neighbors of a pointy-top hexagon are filled.
     SKTileHexPointyAdjacencyAdd = SKTileHexPointyAdjacencyUpperLeft | SKTileHexPointyAdjacencyUpperRight | SKTileHexPointyAdjacencyRight | SKTileHexPointyAdjacencyLowerRight | SKTileHexPointyAdjacencyLowerLeft | SKTileHexPointyAdjacencyLeft,
-    /// Tile adjacency up edge.
+    /// Top edge of a region: the cell above and its neighbors are empty.
     SKTileAdjacencyUpEdge = SKTileAdjacencyRight | SKTileAdjacencyLowerRight | SKTileAdjacencyDown | SKTileAdjacencyLowerLeft | SKTileAdjacencyLeft,
-    /// Tile adjacency upper right edge.
+    /// Upper right outer corner of a region.
     SKTileAdjacencyUpperRightEdge = SKTileAdjacencyDown | SKTileAdjacencyLowerLeft | SKTileAdjacencyLeft,
-    /// Tile adjacency right edge.
+    /// Right edge of a region: the cells to the right are empty.
     SKTileAdjacencyRightEdge = SKTileAdjacencyDown | SKTileAdjacencyLowerLeft | SKTileAdjacencyLeft | SKTileAdjacencyUpperLeft | SKTileAdjacencyUp,
-    /// Tile adjacency lower right edge.
+    /// Lower right outer corner of a region.
     SKTileAdjacencyLowerRightEdge = SKTileAdjacencyLeft | SKTileAdjacencyUpperLeft | SKTileAdjacencyUp,
-    /// Tile adjacency down edge.
+    /// Bottom edge of a region: the cells below are empty.
     SKTileAdjacencyDownEdge = SKTileAdjacencyUp | SKTileAdjacencyUpperRight | SKTileAdjacencyRight | SKTileAdjacencyLeft | SKTileAdjacencyUpperLeft,
-    /// Tile adjacency lower left edge.
+    /// Lower left outer corner of a region.
     SKTileAdjacencyLowerLeftEdge = SKTileAdjacencyUp | SKTileAdjacencyUpperRight | SKTileAdjacencyRight,
-    /// Tile adjacency left edge.
+    /// Left edge of a region: the cells to the left are empty.
     SKTileAdjacencyLeftEdge = SKTileAdjacencyUp | SKTileAdjacencyUpperRight | SKTileAdjacencyRight | SKTileAdjacencyLowerRight | SKTileAdjacencyDown,
-    /// Tile adjacency upper left edge.
+    /// Upper left outer corner of a region.
     SKTileAdjacencyUpperLeftEdge = SKTileAdjacencyRight | SKTileAdjacencyLowerRight | SKTileAdjacencyDown,
-    /// Tile adjacency upper right corner.
+    /// Inner corner: only the upper right neighbor is empty.
     SKTileAdjacencyUpperRightCorner = SKTileAdjacencyUp | SKTileAdjacencyUpperRight | SKTileAdjacencyRight | SKTileAdjacencyLowerRight | SKTileAdjacencyDown | SKTileAdjacencyLeft | SKTileAdjacencyUpperLeft,
-    /// Tile adjacency lower right corner.
+    /// Inner corner: only the lower right neighbor is empty.
     SKTileAdjacencyLowerRightCorner = SKTileAdjacencyUp | SKTileAdjacencyUpperRight | SKTileAdjacencyRight | SKTileAdjacencyLowerRight | SKTileAdjacencyDown | SKTileAdjacencyLowerLeft | SKTileAdjacencyLeft,
-    /// Tile adjacency lower left corner.
+    /// Inner corner: only the lower left neighbor is empty.
     SKTileAdjacencyLowerLeftCorner = SKTileAdjacencyUp | SKTileAdjacencyRight | SKTileAdjacencyLowerRight | SKTileAdjacencyDown | SKTileAdjacencyLowerLeft | SKTileAdjacencyLeft | SKTileAdjacencyUpperLeft,
-    /// Tile adjacency upper left corner.
+    /// Inner corner: only the upper left neighbor is empty.
     SKTileAdjacencyUpperLeftCorner = SKTileAdjacencyUp | SKTileAdjacencyUpperRight | SKTileAdjacencyRight | SKTileAdjacencyDown | SKTileAdjacencyLowerLeft | SKTileAdjacencyLeft | SKTileAdjacencyUpperLeft,
 } NS_ENUM_AVAILABLE(10_12, 10_0);
 @class SKTileGroup, SKTileGroupRule;
-/// The tile set class.
+/// A collection of tile groups, with a layout type, that a tile map node draws from.
 SK_EXPORT API_AVAILABLE(ios(10.0), tvos(10.0), watchos(3.0), macos(10.12)) @interface SKTileSet : NSObject <NSCopying, NSSecureCoding>
-/// Class method: tile set with tile groups.
+/// Creates a tile set from tile groups, using the grid layout.
 + (instancetype)tileSetWithTileGroups:(NSArray<SKTileGroup *> *)tileGroups;
-/// Class method: tile set with tile groups tile set type.
+/// Creates a tile set from tile groups with the given layout type.
 + (instancetype)tileSetWithTileGroups:(NSArray<SKTileGroup *> *)tileGroups tileSetType:(SKTileSetType)tileSetType;
-/// Instance method: init with tile groups.
+/// Initializes a tile set from tile groups, using the grid layout.
 - (instancetype)initWithTileGroups:(NSArray<SKTileGroup *> *)tileGroups;
-/// Instance method: init with tile groups tile set type.
+/// Initializes a tile set from tile groups with the given layout type.
 - (instancetype)initWithTileGroups:(NSArray<SKTileGroup *> *)tileGroups tileSetType:(SKTileSetType)tileSetType;
-/// Class method: tile set named.
+/// Loads a tile set by name from the app's resources, or returns nil if it is not found.
 + (nullable instancetype)tileSetNamed:(NSString *)name;
-/// Class method: tile set from url.
+/// Loads a tile set from the file at the URL, or returns nil if it cannot be read.
 + (nullable instancetype)tileSetFromURL:(NSURL *)url;
-/// The tile groups.
+/// The tile groups in the set.
 @property (nonatomic, copy) NSArray<SKTileGroup *> *tileGroups;
-/// The name.
+/// An optional name for this object.
 @property (nonatomic, copy, nullable) NSString *name;
-/// The type.
+/// The layout type of the tile set.
 @property (nonatomic) SKTileSetType type;
-/// The default tile group.
+/// The tile group used when no group is specified for a cell.
 @property (nonatomic, nullable) SKTileGroup *defaultTileGroup;
-/// The default tile size.
+/// The size of a tile, in points.
 @property (nonatomic) CGSize defaultTileSize;
 @end
-/// The tile group class.
+/// A named set of tiles, or rules choosing among tiles, that represents one kind of terrain or object.
 SK_EXPORT API_AVAILABLE(ios(10.0), tvos(10.0), watchos(3.0), macos(10.12)) @interface SKTileGroup : NSObject <NSCopying, NSSecureCoding>
-/// Class method: tile group with tile definition.
+/// Creates a group that always uses a single tile.
 + (instancetype)tileGroupWithTileDefinition:(SKTileDefinition *)tileDefinition;
-/// Class method: tile group with rules.
+/// Creates a group that picks a tile using adjacency rules.
 + (instancetype)tileGroupWithRules:(NSArray<SKTileGroupRule *> *)rules;
-/// Class method: empty tile group.
+/// Creates a group that places no tile.
 + (instancetype)emptyTileGroup;
-/// Instance method: init with tile definition.
+/// Initializes a group that always uses a single tile.
 - (instancetype)initWithTileDefinition:(SKTileDefinition *)tileDefinition;
-/// Instance method: init with rules.
+/// Initializes a group that picks a tile using adjacency rules.
 - (instancetype)initWithRules:(NSArray<SKTileGroupRule *> *)rules;
-/// The rules.
+/// The adjacency rules for the group.
 @property (nonatomic, copy) NSArray<SKTileGroupRule *> *rules;
-/// The name.
+/// An optional name for this object.
 @property (nonatomic, copy, nullable) NSString *name;
 @end
-/// The tile group rule class.
+/// A rule that selects tiles for a cell based on which neighboring cells are filled.
 SK_EXPORT API_AVAILABLE(ios(10.0), tvos(10.0), watchos(3.0), macos(10.12)) @interface SKTileGroupRule : NSObject <NSCopying, NSSecureCoding>
-/// Class method: tile group rule with adjacency tile definitions.
+/// Creates a rule that applies for the given adjacency pattern and uses the given tiles.
 + (instancetype)tileGroupRuleWithAdjacency:(SKTileAdjacencyMask)adjacency tileDefinitions:(NSArray<SKTileDefinition*>*)tileDefinitions;
-/// Instance method: init with adjacency tile definitions.
+/// Initializes a rule that applies for the given adjacency pattern and uses the given tiles.
 - (instancetype)initWithAdjacency:(SKTileAdjacencyMask)adjacency tileDefinitions:(NSArray<SKTileDefinition *> *)tileDefinitions;
-/// The adjacency.
+/// The neighbor pattern this rule matches.
 @property (nonatomic) SKTileAdjacencyMask adjacency;
-/// The tile definitions.
+/// The tiles this rule can place when it matches.
 @property (nonatomic, copy) NSArray<SKTileDefinition *> *tileDefinitions;
-/// The name.
+/// An optional name for this object.
 @property (nonatomic, copy, nullable) NSString *name;
 @end
 NS_ASSUME_NONNULL_END
