@@ -69,7 +69,8 @@ public struct GeometryRect<Scalar: BinaryFloatingPoint & Sendable>: Equatable, S
                 let lower = value.rounded(.down)
                 let fraction = value - lower
                 let flippedY = offset == 1 && field < 4 && options & (1 << 63) != 0
-                return fraction > 0.5 || (fraction == 0.5 && !flippedY) ? value.rounded(.up) : lower
+                let rounded = fraction > 0.5 || (fraction == 0.5 && !flippedY) ? value.rounded(.up) : lower
+                return rounded == 0 ? 0 : rounded
             }
             if options & (bit << 8) != 0 { return value.rounded(outward) }
             if options & bit != 0 { return value.rounded(inward) }
