@@ -136,4 +136,21 @@ func runRenderTests() {
     }
     check(inked(55...99), "the text is drawn in the top of the layer")
     check(!inked(0...30), "and not in the bottom")
+
+    // The stroke covers the part of the path between start and end.
+    let line = CAShapeLayer()
+    line.bounds = CGRect(x: 0, y: 0, width: 100, height: 100)
+    let segment = CGMutablePath()
+    segment.move(to: CGPoint(x: 10, y: 50))
+    segment.addLine(to: CGPoint(x: 90, y: 50))
+    line.path = segment
+    line.fillColor = nil
+    line.strokeColor = red
+    line.lineWidth = 6
+    line.strokeStart = 0.25
+    line.strokeEnd = 0.75
+    canvas = Canvas(100, 100)
+    line.render(in: canvas.context)
+    check(canvas.pixel(15, 50)[3] == 0 && canvas.pixel(85, 50)[3] == 0, "the ends of the path are not stroked")
+    check(near(canvas.pixel(50, 50), [255, 0, 0, 255]) && near(canvas.pixel(35, 50), [255, 0, 0, 255]), "the middle of the path is")
 }
