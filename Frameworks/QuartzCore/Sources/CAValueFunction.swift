@@ -1,4 +1,5 @@
 import Foundation
+import ObjectiveC
 import QuartzCorePrivate
 
 @objc @implementation
@@ -18,8 +19,12 @@ extension CAValueFunction {
 
     /// The function with a name; nil for a name that is none of the constants.
     @objc(functionWithName:)
-    class func function(withName name: CAValueFunctionName) -> CAValueFunction? {
-        CAValueFunction(name: name)
+    class func function(withName name: CAValueFunctionName) -> Self? {
+        let selector = sel_registerName("initWithName:")
+        typealias Initialize = @convention(c) (UnsafeRawPointer, Selector, NSString) -> UnsafeRawPointer?
+        let initialize = unsafeBitCast(class_getMethodImplementation(self, selector)!, to: Initialize.self)
+        let raw = allocateForFactory(self)
+        return initialize(raw, selector, name.rawValue as NSString).map { Unmanaged<Self>.fromOpaque($0).takeRetainedValue() }
     }
 
     /// Archiving is secure.

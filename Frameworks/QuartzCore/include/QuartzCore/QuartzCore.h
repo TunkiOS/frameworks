@@ -29,3 +29,7 @@
 #import <QuartzCore/CAPackage.h>
 #import <QuartzCore/CAImageQueue.h>
 #import <QuartzCore/CAMetalDisplayLink.h>
+#import <QuartzCore/CAEDRMetadata.h>
+#import <QuartzCore/CARenderer.h>
+#import <QuartzCore/CARemoteLayerClient.h>
+#import <QuartzCore/CARemoteLayerServer.h>

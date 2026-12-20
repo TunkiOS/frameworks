@@ -73,7 +73,7 @@ private func runShapeTests() {
     check(watcher.asked == ["lineWidth", "strokeEnd", "fillColor", "fillColor", "lineCap", "lineDashPattern", "path"],
           "each change asks for its action once: \(watcher.asked)")
     CATransaction.begin()
-    CATransaction.disableActions = true
+    CATransaction.setDisableActions(true)
     clearAsked(watcher)
     watched.lineWidth = 9
     CATransaction.commit()

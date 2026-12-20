@@ -15,3 +15,9 @@ public func CACurrentMediaTime() -> CFTimeInterval {
 public func CAFrameRateRangeIsEqualToRange(_ range: CAFrameRateRange, _ other: CAFrameRateRange) -> Bool {
     range.minimum == other.minimum && range.maximum == other.maximum && range.preferred == other.preferred
 }
+
+/// Makes a range with the three requested frame rates.
+@c @implementation
+public func CAFrameRateRangeMake(_ minimum: Float, _ maximum: Float, _ preferred: Float) -> CAFrameRateRange {
+    CAFrameRateRange(minimum: minimum, maximum: maximum, preferred: preferred)
+}

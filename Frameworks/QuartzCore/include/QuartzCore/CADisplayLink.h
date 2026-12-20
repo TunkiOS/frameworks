@@ -6,6 +6,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// A timer that calls its target once for each frame of the display, while
 /// it is added to a run loop and not paused. There is one display, which
 /// runs at 60 frames a second.
+API_AVAILABLE(macos(14.0), ios(3.1), macCatalyst(13.1))
 @interface CADisplayLink : NSObject
 
 /// Makes a link that sends `selector` to `target` each frame. The selector
@@ -26,16 +27,16 @@ NS_ASSUME_NONNULL_BEGIN
 /// The time between frames, in seconds.
 @property (readonly, nonatomic) CFTimeInterval duration;
 /// When the next frame is due, in seconds on the media clock.
-@property (readonly, nonatomic) CFTimeInterval targetTimestamp;
+@property (readonly, nonatomic) CFTimeInterval targetTimestamp API_AVAILABLE(ios(10.0), tvos(10.0)) API_UNAVAILABLE(watchos);
 
 /// Whether the calls are held back; no at first.
 @property (getter=isPaused, nonatomic) BOOL paused;
 /// The display frames between calls; 1 at first.
-@property (nonatomic) NSInteger frameInterval;
+@property (nonatomic) NSInteger frameInterval API_DEPRECATED("Use preferredFramesPerSecond", ios(3.1, 10.0), tvos(9.0, 10.0));
 /// The calls a second wanted, at most the display's; 0 for the display's rate.
-@property (nonatomic) NSInteger preferredFramesPerSecond;
+@property (nonatomic) NSInteger preferredFramesPerSecond API_DEPRECATED_WITH_REPLACEMENT("preferredFrameRateRange", ios(10.0, API_TO_BE_DEPRECATED), tvos(10.0, API_TO_BE_DEPRECATED));
 /// The range of rates wanted; the preferred rate, else the maximum, sets the frames a second.
-@property (nonatomic) CAFrameRateRange preferredFrameRateRange;
+@property (nonatomic) CAFrameRateRange preferredFrameRateRange API_AVAILABLE(ios(15.0), tvos(15.0)) API_UNAVAILABLE(watchos);
 
 @end
 

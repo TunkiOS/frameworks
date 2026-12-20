@@ -8,6 +8,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// What a Metal display link gives its delegate for one frame.
 NS_SWIFT_NAME(CAMetalDisplayLink.Update)
+API_AVAILABLE(macos(14.0), ios(17.0), macCatalyst(17.0))
 @interface CAMetalDisplayLinkUpdate : NSObject
 /// The drawable to draw the frame into.
 @property (readonly, nonatomic) id<CAMetalDrawable> drawable;
@@ -18,6 +19,7 @@ NS_SWIFT_NAME(CAMetalDisplayLink.Update)
 @end
 
 /// What receives each frame of a Metal display link.
+API_AVAILABLE(macos(14.0), ios(17.0), macCatalyst(17.0))
 @protocol CAMetalDisplayLinkDelegate
 /// Called once a frame, with the layer's next drawable, while the link is added to a run loop and not paused.
 - (void)metalDisplayLink:(CAMetalDisplayLink *)link needsUpdate:(CAMetalDisplayLinkUpdate *)update;
@@ -26,6 +28,7 @@ NS_SWIFT_NAME(CAMetalDisplayLink.Update)
 /// A display link that hands its delegate, once a frame, the next drawable
 /// of a Metal layer and when the frame is to be shown. A frame whose drawable
 /// is not ready is skipped.
+API_AVAILABLE(macos(14.0), ios(17.0), macCatalyst(17.0))
 @interface CAMetalDisplayLink : NSObject
 
 /// Makes a link for a layer.

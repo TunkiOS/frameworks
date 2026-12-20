@@ -1,4 +1,5 @@
 #import <QuartzCore/CALayer.h>
+#import <QuartzCore/CAMediaTiming.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -6,7 +7,8 @@ NS_ASSUME_NONNULL_BEGIN
 /// with a range, the most a particle may differ from it, or a speed, how
 /// fast it changes during the particle's life. The cell keeps the values;
 /// no particles are made.
-@interface CAEmitterCell : NSObject <NSSecureCoding>
+API_AVAILABLE(macos(10.6), ios(5.0), macCatalyst(13.1))
+@interface CAEmitterCell : NSObject <NSSecureCoding, CAMediaTiming>
 
 /// Makes a cell from an archive.
 - (nullable instancetype)initWithCoder:(NSCoder *)coder;

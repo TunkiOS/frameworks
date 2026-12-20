@@ -27,7 +27,10 @@ extension CAMetalLayer {
     /// The GPU the textures are made on.
     @objc var device: MTLDevice? {
         get { metal.device as? MTLDevice }
-        set { metal.device = newValue as AnyObject? }
+        set {
+            if metal.device !== newValue as AnyObject? { metal.residencySet = nil }
+            metal.device = newValue as AnyObject?
+        }
     }
 
     /// The GPU the system would choose; none here.
@@ -70,9 +73,30 @@ extension CAMetalLayer {
     }
 
     /// Whether contents beyond the standard range are wanted.
-    @objc var wantsExtendedDynamicRangeContent: Bool {
+    @objc public override var wantsExtendedDynamicRangeContent: Bool {
         get { metal.wantsExtendedDynamicRangeContent }
         set { metal.wantsExtendedDynamicRangeContent = newValue }
+    }
+
+    /// HDR metadata for the next drawable.
+    @objc(EDRMetadata) var edrMetadata: CAEDRMetadata? {
+        get { metal.edrMetadata as? CAEDRMetadata }
+        set { metal.edrMetadata = newValue }
+    }
+
+    /// Developer HUD options.
+    @objc var developerHUDProperties: [AnyHashable: Any]? {
+        get { metal.developerHUDProperties }
+        set { metal.developerHUDProperties = newValue }
+    }
+
+    /// The current device's residency set, if supported.
+    @available(macOS 26.0, iOS 26.0, tvOS 26.0, *)
+    @objc var residencySet: MTLResidencySet? {
+        if let existing = metal.residencySet as? MTLResidencySet { return existing }
+        guard let device, let created = try? device.makeResidencySet(descriptor: MTLResidencySetDescriptor()) else { return nil }
+        metal.residencySet = created as AnyObject
+        return created
     }
 
     /// Whether asking for a drawable gives up after a second.
@@ -134,7 +158,14 @@ extension CAMetalLayer {
             }
             texture = made
         }
-        return MetalDrawable(texture: texture, key: key, layer: self, id: metal.nextDrawableID(), state: metal)
+        var assignedResidencySet: AnyObject?
+        if #available(macOS 26.0, iOS 26.0, tvOS 26.0, *), let set = residencySet {
+            set.addAllocation(texture)
+            set.commit()
+            assignedResidencySet = set as AnyObject
+        }
+        return MetalDrawable(texture: texture, key: key, layer: self, id: metal.nextDrawableID(), state: metal,
+                             residencySet: assignedResidencySet)
     }
 }
 
@@ -146,27 +177,33 @@ final class MetalDrawable: NSObject, CAMetalDrawable {
     let drawableID: Int
     private let key: DrawablePool<AnyObject>.Key
     private let state: MetalLayerState
+    private let drawableResidencySet: AnyObject?
     private let lock = NSLock()
     private var finished = false
     private var handlers: [MTLDrawablePresentedHandler] = []
     private(set) var presentedTime: CFTimeInterval = 0
 
-    init(texture: MTLTexture, key: DrawablePool<AnyObject>.Key, layer: CAMetalLayer, id: UInt, state: MetalLayerState) {
+    init(texture: MTLTexture, key: DrawablePool<AnyObject>.Key, layer: CAMetalLayer, id: UInt, state: MetalLayerState, residencySet: AnyObject?) {
         self.texture = texture
         self.key = key
         self.layer = layer
         self.drawableID = Int(id)
         self.state = state
+        drawableResidencySet = residencySet
     }
 
     deinit { finish(presented: false) }
 
     /// Gives the place back, once.
     private func finish(presented: Bool) {
-        let handlers: [MTLDrawablePresentedHandler] = lock.withLock {
-            guard !finished else { return [] }
+        guard let handlers: [MTLDrawablePresentedHandler] = lock.withLock({
+            guard !finished else { return nil }
             finished = true
             return self.handlers
+        }) else { return }
+        if #available(macOS 26.0, iOS 26.0, tvOS 26.0, *), let set = drawableResidencySet as? MTLResidencySet {
+            set.removeAllocation(texture)
+            set.commit()
         }
         let limit = state.maximumDrawableCount
         if presented {

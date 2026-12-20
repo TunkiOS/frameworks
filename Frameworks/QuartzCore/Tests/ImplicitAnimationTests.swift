@@ -56,12 +56,12 @@ func runImplicitAnimationTests() {
     // The transaction can turn them off or set the duration.
     layer.removeAllAnimations()
     CATransaction.begin()
-    CATransaction.disableActions = true
+    CATransaction.setDisableActions(true)
     layer.opacity = 0.9
     CATransaction.commit()
     check(layer.animationKeys() == nil, "disabled actions start none")
     CATransaction.begin()
-    CATransaction.animationDuration = 3
+    CATransaction.setAnimationDuration(3)
     layer.opacity = 0.1
     CATransaction.commit()
     check((layer.animation(forKey: "opacity") as? CABasicAnimation)?.duration == 3, "the duration comes from the transaction")

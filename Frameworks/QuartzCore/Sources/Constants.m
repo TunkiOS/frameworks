@@ -50,6 +50,14 @@ CALayerContentsGravity const kCAGravityResizeAspectFill = @"resizeAspectFill";
 CALayerContentsFormat const kCAContentsFormatRGBA8Uint = @"RGBA8";
 CALayerContentsFormat const kCAContentsFormatRGBA16Float = @"RGBA16Float";
 CALayerContentsFormat const kCAContentsFormatGray8Uint = @"Gray8";
+CALayerContentsFormat const kCAContentsFormatAutomatic = @"Automatic";
+CAToneMapMode const CAToneMapModeAutomatic = @"automatic";
+CAToneMapMode const CAToneMapModeNever = @"never";
+CAToneMapMode const CAToneMapModeIfSupported = @"ifSupported";
+CADynamicRange const CADynamicRangeAutomatic = @"automatic";
+CADynamicRange const CADynamicRangeStandard = @"standard";
+CADynamicRange const CADynamicRangeConstrainedHigh = @"constrainedHigh";
+CADynamicRange const CADynamicRangeHigh = @"high";
 CALayerContentsFilter const kCAFilterNearest = @"nearest";
 CALayerContentsFilter const kCAFilterLinear = @"linear";
 CALayerContentsFilter const kCAFilterTrilinear = @"trilinear";
@@ -115,3 +123,53 @@ const CATransform3D CATransform3DIdentity = {
 CAPackageType const kCAPackageTypeArchive = @"com.apple.coreanimation-archive";
 CAPackageType const kCAPackageTypeCAMLFile = @"com.apple.coreanimation-caml";
 CAPackageType const kCAPackageTypeCAMLBundle = @"com.apple.coreanimation-caml-bundle";
+
+NSString * const kCARendererColorSpace = @"kCARendererColorSpace";
+NSString * const kCARendererMetalCommandQueue = @"kCARendererMetalCommandQueue";
+
+// Clang imports these SDK factory selectors as Swift initializers. Objective-C
+// category thunks keep them class methods while the Swift code owns their state.
+@interface CARenderer (FactoryImplementation)
++ (CARenderer *)_makeRendererWithMTLTexture:(id<MTLTexture>)texture options:(NSDictionary *)options;
+#if TARGET_OS_OSX || TARGET_OS_MACCATALYST
++ (CARenderer *)_makeRendererWithCGLContext:(void *)context options:(NSDictionary *)options;
+#endif
+@end
+
+@implementation CARenderer (FactoryBridge)
++ (CARenderer *)rendererWithMTLTexture:(id<MTLTexture>)texture options:(NSDictionary *)options {
+    return [self _makeRendererWithMTLTexture:texture options:options];
+}
+#if TARGET_OS_OSX || TARGET_OS_MACCATALYST
++ (CARenderer *)rendererWithCGLContext:(void *)context options:(NSDictionary *)options {
+    return [self _makeRendererWithCGLContext:context options:options];
+}
+#endif
+@end
+
+@interface CALayer (RemoteFactoryImplementation)
++ (CALayer *)_layerForRemoteClientId:(uint32_t)identifier;
+@end
+@implementation CALayer (CARemoteLayerServer)
++ (CALayer *)layerWithRemoteClientId:(uint32_t)identifier {
+    return [self _layerForRemoteClientId:identifier];
+}
+@end
+
+@implementation CALayer (LayerFactoryBridge)
++ (instancetype)layer {
+    return [[self alloc] init];
+}
+@end
+
+@implementation NSValue (CATransform3DAdditions)
++ (NSValue *)valueWithCATransform3D:(CATransform3D)transform {
+    return [NSValue valueWithBytes:&transform objCType:@encode(CATransform3D)];
+}
+
+- (CATransform3D)CATransform3DValue {
+    CATransform3D transform;
+    [self getValue:&transform size:sizeof(transform)];
+    return transform;
+}
+@end

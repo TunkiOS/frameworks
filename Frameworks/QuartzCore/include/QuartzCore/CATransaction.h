@@ -1,4 +1,5 @@
 #import <Foundation/Foundation.h>
+@class CAMediaTimingFunction;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -9,15 +10,16 @@ NS_ASSUME_NONNULL_BEGIN
 /// (whether implicit animations are off, their duration) that changes
 /// made within it read, and a block to run when it is done.
 /// The key of the setting that turns off the actions for changes made in the transaction.
-extern NSString * const kCATransactionDisableActions;
+extern NSString * const kCATransactionDisableActions API_AVAILABLE(macos(10.5), ios(2.0), macCatalyst(13.1));
 /// The key of the duration the transaction gives the animations that changes in it start.
-extern NSString * const kCATransactionAnimationDuration;
+extern NSString * const kCATransactionAnimationDuration API_AVAILABLE(macos(10.5), ios(2.0), macCatalyst(13.1));
 /// The key of the timing function the transaction gives the animations that changes in it start.
-extern NSString * const kCATransactionAnimationTimingFunction;
+extern NSString * const kCATransactionAnimationTimingFunction API_AVAILABLE(macos(10.6), ios(3.0), macCatalyst(13.1));
 /// The key of the block that runs once the transaction's animations are done.
-extern NSString * const kCATransactionCompletionBlock;
+extern NSString * const kCATransactionCompletionBlock API_AVAILABLE(macos(10.6), ios(4.0), macCatalyst(13.1));
 
 NS_SWIFT_NAME(CATransaction)
+API_AVAILABLE(macos(10.5), ios(2.0), macCatalyst(13.1))
 @interface CATransaction : NSObject
 
 /// Starts a transaction inside the current one.
@@ -32,13 +34,22 @@ NS_SWIFT_NAME(CATransaction)
 /// Releases that lock; does nothing.
 + (void)unlock;
 
-/// Whether changes in the transaction skip their implicit animations.
-@property (class, nonatomic) BOOL disableActions;
-/// How long implicit animations in the transaction take, in seconds; a quarter second unless set.
-@property (class, nonatomic) CFTimeInterval animationDuration;
-/// A block run once the transaction commits, after the animations
-/// started in it have ended; with none, as soon as the turn allows.
-@property (class, nonatomic, copy, nullable) void (^completionBlock)(void);
+/// Returns the implicit-animation duration for the current transaction.
++ (CFTimeInterval)animationDuration;
+/// Sets the implicit-animation duration for the current transaction.
++ (void)setAnimationDuration:(CFTimeInterval)duration;
+/// Returns the current transaction's animation timing function.
++ (nullable CAMediaTimingFunction *)animationTimingFunction;
+/// Sets the current transaction's animation timing function.
++ (void)setAnimationTimingFunction:(nullable CAMediaTimingFunction *)function;
+/// Returns whether implicit actions are disabled.
++ (BOOL)disableActions;
+/// Sets whether implicit actions are disabled.
++ (void)setDisableActions:(BOOL)flag;
+/// Returns the transaction's completion block.
++ (nullable void (^)(void))completionBlock;
+/// Sets the transaction's completion block.
++ (void)setCompletionBlock:(nullable void (^)(void))block;
 
 /// The value stored in the current transaction under the key, or nil.
 + (nullable id)valueForKey:(NSString *)key NS_SWIFT_NAME(value(forKey:));

@@ -11,7 +11,7 @@ extension CALayer {
     /// off) and run after it, and a key the class says needs display marks
     /// the layer for display.
     final func applyChange(_ key: String, _ change: () -> Void) {
-        let pending = CATransaction.disableActions ? nil : action(forKey: key)
+        let pending = CATransaction.disableActions() ? nil : action(forKey: key)
         change()
         if type(of: self).needsDisplay(forKey: key) { setNeedsDisplay() }
         pending?.run(forKey: key, object: self, arguments: nil)

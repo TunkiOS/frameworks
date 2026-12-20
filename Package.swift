@@ -32,8 +32,7 @@ let packageDependencies: [Package.Dependency] = [
     .package(url: "https://github.com/TunkiOS/Platform.git", from: "0.1.0"),
 ]
 #else
-// QuartzCorePrivate requires CoreGraphics and CoreText. CoreWLANPrivate is
-// independent of Apple's frameworks and builds on non-Darwin hosts.
+// QuartzCorePrivate's portable subset is declared below.
 let frameworks = [
     Framework(name: "CoreWLAN", hasPrivate: true),
     Framework(name: "DeviceCheck", hasPrivate: true, hasConstants: true),
@@ -53,6 +52,17 @@ var targets: [Target] = [
 ]
 // The standalone Foundation library is being developed in dependency order.
 // Its Private product can be consumed independently of the complete ABI.
+
+#if !canImport(Darwin)
+products.append(.library(name: "QuartzCorePrivate", targets: ["QuartzCorePrivate"]))
+// Use the same Swift implementation and test sources as the native framework.
+// Core Graphics and Core Text dependent layer state is available on Darwin.
+targets.append(.target(name: "QuartzCorePrivate",
+                       path: "Frameworks/QuartzCore/Private/Sources/QuartzCorePrivate/Portable",
+                       swiftSettings: [.swiftLanguageMode(.v5)]))
+targets.append(.testTarget(name: "QuartzCorePrivateTests", dependencies: ["QuartzCorePrivate"],
+                           path: "Frameworks/QuartzCore/Private/Tests/QuartzCorePrivateTests/Portable"))
+#endif
 
 for framework in frameworks {
     let name = framework.name

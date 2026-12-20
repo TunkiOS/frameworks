@@ -15,7 +15,7 @@ final class ImplicitAction: NSObject, CAAction {
         guard let layer = anObject as? CALayer else { return }
         let animation = CABasicAnimation(keyPath: event)
         animation.fromValue = from
-        animation.duration = CATransaction.animationDuration
+        animation.duration = CATransaction.animationDuration()
         layer.add(animation, forKey: event)
     }
 }

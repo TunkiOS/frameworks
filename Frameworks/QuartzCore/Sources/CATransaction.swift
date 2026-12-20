@@ -23,22 +23,24 @@ extension CATransaction {
     @objc class func unlock() {}
 
     /// Whether implicit animations are off in the current transaction.
-    @objc class var disableActions: Bool {
-        get { Transactions.value(forKey: "disableActions") as? Bool ?? false }
-        set { Transactions.setValue(newValue, forKey: "disableActions") }
-    }
+    @objc class func disableActions() -> Bool { Transactions.value(forKey: "disableActions") as? Bool ?? false }
+    /// Sets whether implicit animations are disabled.
+    @objc(setDisableActions:) class func setDisableActions(_ value: Bool) { Transactions.setValue(value, forKey: "disableActions") }
 
     /// The duration of implicit animations in the current transaction.
-    @objc class var animationDuration: TimeInterval {
-        get { Transactions.value(forKey: "animationDuration") as? TimeInterval ?? 0.25 }
-        set { Transactions.setValue(newValue, forKey: "animationDuration") }
-    }
+    @objc class func animationDuration() -> CFTimeInterval { Transactions.value(forKey: "animationDuration") as? TimeInterval ?? 0.25 }
+    /// Sets the default animation duration.
+    @objc(setAnimationDuration:) class func setAnimationDuration(_ value: CFTimeInterval) { Transactions.setValue(value, forKey: "animationDuration") }
+
+    /// The timing function of animations in the current transaction.
+    @objc class func animationTimingFunction() -> CAMediaTimingFunction? { Transactions.value(forKey: "animationTimingFunction") as? CAMediaTimingFunction }
+    /// Sets the default timing function.
+    @objc(setAnimationTimingFunction:) class func setAnimationTimingFunction(_ value: CAMediaTimingFunction?) { Transactions.setValue(value, forKey: "animationTimingFunction") }
 
     /// The block to run when the current transaction is done.
-    @objc class var completionBlock: (() -> Void)? {
-        get { Transactions.completion }
-        set { Transactions.completion = newValue }
-    }
+    @objc class func completionBlock() -> (() -> Void)? { Transactions.completion }
+    /// Sets the transaction completion block.
+    @objc(setCompletionBlock:) class func setCompletionBlock(_ value: (() -> Void)?) { Transactions.completion = value }
 
     /// A value stored in the current transaction.
     @objc(valueForKey:) public override class func value(forKey key: String) -> Any? { Transactions.value(forKey: key) }

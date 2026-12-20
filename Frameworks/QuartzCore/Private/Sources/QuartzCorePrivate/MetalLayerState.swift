@@ -21,6 +21,12 @@ public final class MetalLayerState {
     public var colorspace: CGColorSpace?
     /// Whether content beyond the standard range is wanted.
     public var wantsExtendedDynamicRangeContent = false
+    /// The producer's HDR metadata.
+    public var edrMetadata: AnyObject?
+    /// Options for the developer display.
+    public var developerHUDProperties: [AnyHashable: Any]?
+    /// The device's current drawable residency set.
+    public var residencySet: AnyObject?
     /// Whether asking for a drawable gives up after a second.
     public var allowsNextDrawableTimeout = true
     /// Whether presenting waits for the display.
@@ -41,6 +47,8 @@ public final class MetalLayerState {
         drawableSize = o.drawableSize; maximumDrawableCount = o.maximumDrawableCount
         presentsWithTransaction = o.presentsWithTransaction; colorspace = o.colorspace
         wantsExtendedDynamicRangeContent = o.wantsExtendedDynamicRangeContent
+        edrMetadata = o.edrMetadata
+        developerHUDProperties = o.developerHUDProperties
         allowsNextDrawableTimeout = o.allowsNextDrawableTimeout; displaySyncEnabled = o.displaySyncEnabled
     }
 }

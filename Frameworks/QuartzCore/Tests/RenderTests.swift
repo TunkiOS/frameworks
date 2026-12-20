@@ -249,7 +249,7 @@ func runRenderTests() {
     // Turned all the way round it shows its back, unless it is single sided.
     // (The transform would animate from the old one, and rendering shows what is presented.)
     CATransaction.begin()
-    CATransaction.disableActions = true
+    CATransaction.setDisableActions(true)
     card.transform = CATransform3DRotate(turn, .pi, 0, 1, 0)
     CATransaction.commit()
     canvas = Canvas(100, 100)

@@ -1,4 +1,4 @@
-#if os(macOS) && !targetEnvironment(macCatalyst)
+#if os(macOS) || targetEnvironment(macCatalyst)
 import CoreGraphics
 import CoreVideo
 import Foundation
@@ -41,7 +41,7 @@ extension CAOpenGLLayer {
     }
 
     /// Whether contents beyond the standard range are wanted.
-    @objc var wantsExtendedDynamicRangeContent: Bool {
+    @objc public override var wantsExtendedDynamicRangeContent: Bool {
         get { opengl.wantsExtendedDynamicRangeContent }
         set { opengl.wantsExtendedDynamicRangeContent = newValue }
     }

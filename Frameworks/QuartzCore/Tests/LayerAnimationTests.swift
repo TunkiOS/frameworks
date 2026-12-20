@@ -277,7 +277,7 @@ func runAnimationLifecycleTests() {
     check(acting.animationKeys() == ["opacity"], "a change that finds an animation as its action runs it")
     acting.removeAllAnimations()
     CATransaction.begin()
-    CATransaction.disableActions = true
+    CATransaction.setDisableActions(true)
     acting.opacity = 0.6
     CATransaction.commit()
     check(acting.animationKeys() == nil, "with actions off, nothing runs")
@@ -314,17 +314,17 @@ func checkTransactionHolds(completion: @escaping () -> Void) {
     var empty = 0
 
     CATransaction.begin()
-    CATransaction.completionBlock = { empty += 1 }
+    CATransaction.setCompletionBlock { empty += 1 }
     CATransaction.commit()
 
     CATransaction.begin()
-    CATransaction.completionBlock = { finished += 1 }
+    CATransaction.setCompletionBlock { finished += 1 }
     layer.add(fade(from: 0, to: 1, duration: 1, begin: base), forKey: "one")
     layer.add(fade(from: 0, to: 1, duration: 2, begin: base), forKey: "two")
     CATransaction.commit()
 
     CATransaction.begin()
-    CATransaction.completionBlock = { removed += 1 }
+    CATransaction.setCompletionBlock { removed += 1 }
     layer.add(fade(from: 0, to: 1, duration: 1, begin: base), forKey: "gone")
     CATransaction.commit()
 

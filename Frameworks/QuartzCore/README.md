@@ -239,3 +239,28 @@ actions, a shape's path and a text layer's string. An
 animation archives its settings that differ from the defaults and those of
 its class, leaving out the delegate and values that cannot be archived (a
 color, a path). An emitter cell archives the values that were set, its color and the cells it makes, not its image.
+
+## Shared portable implementation and SDK coverage
+
+`QuartzCorePrivate` is a directly consumable Swift package product. On Linux
+it builds the portable timing, spring, display-link clock and dynamic-range
+preferences from the same sources as the native framework. The existing layer
+state and Core Graphics integration continue to build on Darwin.
+
+The current SDK audit adds the `CAFrameRateRangeMake` C export and the missing
+contents-format, dynamic-range and tone-mapping constants, plus their CALayer
+properties. The display settings are stored and copied to presentation layers.
+
+The renderer classes, EDR metadata, remote-layer classes and renderer options
+are now exported. The SDK-compiled renderer ABI test checks Objective-C factory
+dispatch, immutable metadata copy and secure archive, frame update regions,
+and local remote-client registration. The renderer draws into CPU-accessible BGRA
+Metal textures; cross-process Mach layer transport and EDR display processing
+require platform implementations.
+
+The SDK audit finds all 615 documented declarations and 191 documented exports
+on macOS, all 560 declarations and 183 exports on iOS, and all 618 declarations
+and 191 exports on Mac Catalyst. The residency-set getter is declared nullable
+because it returns nil when a Metal device cannot create a residency set; the
+SDK declares it nonnull. The portable layer autoresizing and renderer frame
+state tests cover implementations shared with Perry.

@@ -86,6 +86,28 @@ private func near(_ a: CGPoint, _ b: CGPoint) -> Bool { near(a.x, b.x) && near(a
 private func near(_ a: CGRect, _ b: CGRect) -> Bool { near(a.origin, b.origin) && near(a.width, b.width) && near(a.height, b.height) }
 
 func runLayerTests() {
+    // The legacy flag is independent of the newer range and tone mapping settings.
+    // Observed through the public API on macOS 27.0.1.
+    if #available(macOS 26.0, iOS 26.0, macCatalyst 26.0, *) {
+        let layer = CALayer()
+        check(layer.preferredDynamicRange.rawValue == "standard", "default output range")
+        check(layer.toneMapMode.rawValue == "automatic", "default tone mapping")
+        check(layer.contentsHeadroom == 0, "default headroom")
+        layer.wantsExtendedDynamicRangeContent = true
+        layer.preferredDynamicRange = .constrainedHigh
+        layer.toneMapMode = .never
+        layer.contentsHeadroom = -1
+        check(layer.wantsExtendedDynamicRangeContent, "legacy extended flag is independent")
+        check(layer.preferredDynamicRange.rawValue == "constrainedHigh", "range stored")
+        check(layer.toneMapMode.rawValue == "never", "tone map stored")
+        check(layer.contentsHeadroom == -1, "headroom stored")
+        let copied = layer.presentation()!
+        check(copied.preferredDynamicRange == layer.preferredDynamicRange && copied.contentsHeadroom == -1,
+              "copy retains display preferences")
+    }
+    let range = CAFrameRateRangeMake(12, 60, 30)
+    check(range.minimum == 12 && range.maximum == 60 && range.preferred == 30, "C range constructor")
+
     // The system's QuartzCore is loaded too, and the runtime says so; the
     // checks below are of this framework's layers only if theirs win.
     let image = class_getImageName(CALayer.self).map { String(cString: $0) } ?? ""
@@ -408,7 +430,7 @@ private func runActionTests() {
     recorder.asked = []
     recorder.ran = []
     CATransaction.begin()
-    CATransaction.disableActions = true
+    CATransaction.setDisableActions(true)
     l.opacity = 0.9
     CATransaction.commit()
     check(recorder.asked.isEmpty && recorder.ran.isEmpty && l.opacity == 0.9, "disableActions skips the actions, not the change")

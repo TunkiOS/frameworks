@@ -4,6 +4,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// A layer that only groups sublayers, which keep their positions in one
 /// three-dimensional space instead of being flattened into the group.
+API_AVAILABLE(macos(10.6), ios(3.0), macCatalyst(13.1))
 @interface CATransformLayer : CALayer
 
 /// Makes a layer from an archive.

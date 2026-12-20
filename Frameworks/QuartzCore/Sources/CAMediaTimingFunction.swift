@@ -1,4 +1,5 @@
 import Foundation
+import ObjectiveC
 import QuartzCorePrivate
 
 @objc @implementation
@@ -30,18 +31,22 @@ extension CAMediaTimingFunction {
 
     /// The standard curve with a name. An unknown name raises an exception.
     @objc(functionWithName:)
-    class func function(withName name: CAMediaTimingFunctionName) -> CAMediaTimingFunction {
+    class func function(withName name: CAMediaTimingFunctionName) -> Self {
         guard let known = BezierCurve.named(name.rawValue) else {
             NSException(name: NSExceptionName("CAMediaTimingFunctionInvalid"), reason: "unknown timing function name: \(name.rawValue)").raise()
             fatalError("unknown timing function name")
         }
-        return CAMediaTimingFunction(controlPoints: Float(known.x1), Float(known.y1), Float(known.x2), Float(known.y2))
+        return function(controlPoints: Float(known.x1), Float(known.y1), Float(known.x2), Float(known.y2))
     }
 
     /// A curve through the two control points.
     @objc(functionWithControlPoints::::)
-    class func function(controlPoints c1x: Float, _ c1y: Float, _ c2x: Float, _ c2y: Float) -> CAMediaTimingFunction {
-        CAMediaTimingFunction(controlPoints: c1x, c1y, c2x, c2y)
+    class func function(controlPoints c1x: Float, _ c1y: Float, _ c2x: Float, _ c2y: Float) -> Self {
+        let selector = sel_registerName("initWithControlPoints::::")
+        typealias Initialize = @convention(c) (UnsafeRawPointer, Selector, Float, Float, Float, Float) -> UnsafeRawPointer
+        let initialize = unsafeBitCast(class_getMethodImplementation(self, selector)!, to: Initialize.self)
+        let raw = allocateForFactory(self)
+        return Unmanaged<Self>.fromOpaque(initialize(raw, selector, c1x, c1y, c2x, c2y)).takeRetainedValue()
     }
 
     /// Writes the x and y of the curve's point at an index; indexes past 3 give the end point.
