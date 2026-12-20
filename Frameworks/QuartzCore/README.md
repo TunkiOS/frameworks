@@ -188,8 +188,11 @@ Everything else. In particular:
 - Compositing and rendering: nothing is drawn to a screen. `renderInContext:`
   draws the layer and its sublayers into a context: backgrounds, borders,
   rounded corners, images (by contents rectangle and gravity), what a
-  delegate or subclass draws, sublayer transforms and opacity. It leaves out
-  masks, filters and shadows, as the system's does, and shape
+  delegate or subclass draws, sublayer transforms, opacity, masks and
+  shadows. A shadow is cast by what is drawn (`shadowPath` is not used), and
+  its offset and blur follow the layers' transforms but not the context's, as
+  the system's `renderInContext:` was observed to do. It leaves out filters,
+  and shape
   layers fill and stroke their path (the stroke cut to start and end by length) and
   gradient layers draw axial, radial and conic gradients (the conic one turns
   clockwise from the direction of the end point, a choice made without a
@@ -199,7 +202,7 @@ Everything else. In particular:
   offsets); emitters draw the particles of a seeded simulation at the time
   since the layer was made (cell images tinted by the cell color, with its color offsets and
   speeds; the cells a cell makes are born along its life); tiled layers draw as one piece through
-  their delegate. `shouldRasterize`, `filters`, `mask` and shadows are kept
+  their delegate. `shouldRasterize` and `filters` are kept
   but have no effect (hit testing ignores a layer's mask, and the
   conversions use only the planar part of a transform, not its depth). A
   sublayer whose transform reaches into depth (perspective, a turn about x or y)
