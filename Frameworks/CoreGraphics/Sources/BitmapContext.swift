@@ -5,6 +5,9 @@ import Silica
 private final class NativeBitmapContext: NSObject {
     let storage: BitmapStorage
     let colorSpace: NativeColorSpace
+    var fillSpace = NativeColorSpace(.device(model: 0)!)
+    var strokeSpace = NativeColorSpace(.device(model: 0)!)
+    var colorSpaceStack: [(fill: NativeColorSpace, stroke: NativeColorSpace)] = []
     @objc(_cfTypeID) func cfTypeID() -> UInt { NativeGraphicsTypeID.context }
 
     init(storage: BitmapStorage, colorSpace: NativeColorSpace) {
@@ -123,25 +126,115 @@ private func context(_ value: OpaquePointer?) -> GraphicsContext? { bitmap(value
 /// Saves the drawing state.
 @c(CGContextSaveGState)
 public func contextSave(_ value: OpaquePointer?) {
-    context(value)?.saveGState()
+    guard let bitmap = bitmap(value) else { return }
+    bitmap.colorSpaceStack.append((bitmap.fillSpace, bitmap.strokeSpace))
+    bitmap.storage.bitmap.graphics.saveGState()
 }
 
 /// Restores drawing state.
 @c(CGContextRestoreGState)
 public func contextRestore(_ value: OpaquePointer?) {
-    context(value)?.restoreGState()
+    guard let bitmap = bitmap(value), let spaces = bitmap.colorSpaceStack.popLast() else { return }
+    bitmap.fillSpace = spaces.fill
+    bitmap.strokeSpace = spaces.stroke
+    bitmap.storage.bitmap.graphics.restoreGState()
 }
 
-/// Sets the fill color.
+private func setContextColor(_ bitmap: NativeBitmapContext, space: NativeColorSpace, color: ColorValue, isFill: Bool) {
+    if isFill { bitmap.fillSpace = space } else { bitmap.strokeSpace = space }
+    guard let (red, green, blue, alpha) = color.rgba(indexedTable: space.table, base: space.base?.descriptor) else { return }
+    let rendered = bitmapColor(Color(red: red, green: green, blue: blue, alpha: alpha))
+    if isFill { bitmap.storage.bitmap.graphics.fillColor = rendered }
+    else { bitmap.storage.bitmap.graphics.strokeColor = rendered }
+}
+
+private func setComponents(_ context: OpaquePointer?, _ space: NativeColorSpace, _ components: [Double], isFill: Bool) {
+    guard let bitmap = bitmap(context), let color = colorValue(in: space, components: components) else { return }
+    setContextColor(bitmap, space: space, color: color, isFill: isFill)
+}
+
+/// Sets the RGB fill color and switches the current fill space to device RGB.
 @c(CGContextSetRGBFillColor)
 public func contextSetRGBFill(_ value: OpaquePointer?, _ r: Double, _ g: Double, _ b: Double, _ a: Double) {
-    context(value)?.fillColor = bitmapColor(Color(red: r, green: g, blue: b, alpha: a))
+    setComponents(value, NativeColorSpace(.device(model: 1)!), [r, g, b, a], isFill: true)
 }
 
-/// Sets the stroke color.
+/// Sets the RGB stroke color and switches the current stroke space to device RGB.
 @c(CGContextSetRGBStrokeColor)
 public func contextSetRGBStroke(_ value: OpaquePointer?, _ r: Double, _ g: Double, _ b: Double, _ a: Double) {
-    context(value)?.strokeColor = bitmapColor(Color(red: r, green: g, blue: b, alpha: a))
+    setComponents(value, NativeColorSpace(.device(model: 1)!), [r, g, b, a], isFill: false)
+}
+
+/// Sets a device-gray fill color.
+@c(CGContextSetGrayFillColor)
+public func contextSetGrayFill(_ value: OpaquePointer?, _ gray: Double, _ alpha: Double) {
+    setComponents(value, NativeColorSpace(.device(model: 0)!), [gray, alpha], isFill: true)
+}
+
+/// Sets a device-gray stroke color.
+@c(CGContextSetGrayStrokeColor)
+public func contextSetGrayStroke(_ value: OpaquePointer?, _ gray: Double, _ alpha: Double) {
+    setComponents(value, NativeColorSpace(.device(model: 0)!), [gray, alpha], isFill: false)
+}
+
+/// Sets a device-CMYK fill color.
+@c(CGContextSetCMYKFillColor)
+public func contextSetCMYKFill(_ value: OpaquePointer?, _ c: Double, _ m: Double, _ y: Double, _ k: Double, _ alpha: Double) {
+    setComponents(value, NativeColorSpace(.device(model: 2)!), [c, m, y, k, alpha], isFill: true)
+}
+
+/// Sets a device-CMYK stroke color.
+@c(CGContextSetCMYKStrokeColor)
+public func contextSetCMYKStroke(_ value: OpaquePointer?, _ c: Double, _ m: Double, _ y: Double, _ k: Double, _ alpha: Double) {
+    setComponents(value, NativeColorSpace(.device(model: 2)!), [c, m, y, k, alpha], isFill: false)
+}
+
+/// Uses the supplied color and its space for fills.
+@c(CGContextSetFillColorWithColor)
+public func contextSetFillColor(_ value: OpaquePointer?, _ color: OpaquePointer?) {
+    guard let bitmap = bitmap(value), let color = graphicsColor(color), color.pattern == nil else { return }
+    setContextColor(bitmap, space: color.space, color: color.value, isFill: true)
+}
+
+/// Uses the supplied color and its space for strokes.
+@c(CGContextSetStrokeColorWithColor)
+public func contextSetStrokeColor(_ value: OpaquePointer?, _ color: OpaquePointer?) {
+    guard let bitmap = bitmap(value), let color = graphicsColor(color), color.pattern == nil else { return }
+    setContextColor(bitmap, space: color.space, color: color.value, isFill: false)
+}
+
+private func defaultComponents(_ space: NativeColorSpace) -> [Double] {
+    space.descriptor.model == 2 ? [0, 0, 0, 1, 1] : Array(repeating: 0, count: space.components) + [1]
+}
+
+/// Changes the fill color space and resets its color.
+@c(CGContextSetFillColorSpace)
+public func contextSetFillSpace(_ value: OpaquePointer?, _ space: OpaquePointer?) {
+    guard let space = colorSpace(space) else { return }
+    setComponents(value, space, defaultComponents(space), isFill: true)
+}
+
+/// Changes the stroke color space and resets its color.
+@c(CGContextSetStrokeColorSpace)
+public func contextSetStrokeSpace(_ value: OpaquePointer?, _ space: OpaquePointer?) {
+    guard let space = colorSpace(space) else { return }
+    setComponents(value, space, defaultComponents(space), isFill: false)
+}
+
+/// Sets the components in the selected fill color space.
+@c(CGContextSetFillColor)
+public func contextSetFillComponents(_ value: OpaquePointer?, _ components: UnsafePointer<Double>?) {
+    guard let bitmap = bitmap(value), let components, bitmap.fillSpace.descriptor.model != 6 else { return }
+    let space = bitmap.fillSpace
+    setComponents(value, space, Array(UnsafeBufferPointer(start: components, count: space.components + 1)), isFill: true)
+}
+
+/// Sets the components in the selected stroke color space.
+@c(CGContextSetStrokeColor)
+public func contextSetStrokeComponents(_ value: OpaquePointer?, _ components: UnsafePointer<Double>?) {
+    guard let bitmap = bitmap(value), let components, bitmap.strokeSpace.descriptor.model != 6 else { return }
+    let space = bitmap.strokeSpace
+    setComponents(value, space, Array(UnsafeBufferPointer(start: components, count: space.components + 1)), isFill: false)
 }
 
 /// Sets global opacity.
