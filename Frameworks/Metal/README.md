@@ -8,7 +8,16 @@ Queues create command buffers. A command buffer records commands against its own
 
 ## Building and tests
 
-Set TKP_ROOT to the tunki-platform source directory and TKP_LIB to the build directory containing libTunkiPlatform.dylib. Run ./build.sh to produce build/Metal.framework, then Tests/run.sh. The framework uses the system install name and requires the PAL on the runtime search path. The test compiles an Objective-C client against SDK declarations and uses a deterministic PAL fixture. It prefixes the descriptor class names only in the fixture to prevent collisions with Apple's loaded classes. It checks handle cleanup, buffer bounds, render and blit encoding, submission errors, callbacks and presentation. The standalone build has not been integrated into the distribution packaging.
+Set TKP_ROOT to the tunki-platform source directory and TKP_LIB to the build directory containing libTunkiPlatform.dylib. Run ./build.sh to produce build/Metal.framework, then Tests/run.sh. The framework uses the system install name and requires the PAL on the runtime search path. The test compiles an Objective-C client against SDK declarations and uses a deterministic PAL fixture. It prefixes the descriptor class names only in the fixture to prevent collisions with Apple's loaded classes. It checks handle cleanup, buffer bounds, render and blit encoding, submission errors, callbacks and presentation. For a staged install use CMake 3.25 or later with Ninja and a Darwin toolchain. The Swift compiler and PAL must target the same architecture.
+
+```sh
+cmake -S . -B build/cmake -G Ninja
+cmake --build build/cmake
+ctest --test-dir build/cmake --output-on-failure
+cmake --install build/cmake --prefix "$PWD/build/stage"
+```
+
+The staged bundle belongs in a target runtime image. Do not replace the host system framework. The standalone CMake build does not modify the distribution packaging.
 
 ## Compatibility limits
 
