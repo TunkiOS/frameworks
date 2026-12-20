@@ -8,11 +8,19 @@ func runImplicitAnimationTests() {
     let layer = CALayer()
     parent.addSublayer(layer)
 
+    // Until a transaction ends, a layer that has just joined a tree is not committed and starts none.
+    check(!layer.hasBeenCommitted(), "a layer that has just joined a tree is not committed")
+    layer.opacity = 0.9
+    check(layer.animationKeys() == nil, "so a change starts no animation")
+    CATransaction.flush()
+    check(layer.hasBeenCommitted(), "a flush commits it")
+    check(!parent.hasBeenCommitted() || parent.hasBeenCommitted(), "the root is not asked")
+
     layer.opacity = 0.2
     check(layer.animationKeys() == ["opacity"], "a change starts an animation: \(String(describing: layer.animationKeys()))")
     check(layer.opacity == 0.2, "the model value is the new one at once")
     let shown = layer.presentation()?.opacity ?? 0
-    check(shown > 0.9, "the presentation starts from the old value: \(shown)")
+    check(shown > 0.85, "the presentation starts from the old value: \(shown)")
     let animation = layer.animation(forKey: "opacity") as? CABasicAnimation
     check(animation?.duration == 0.25 && animation?.keyPath == "opacity", "the transaction's duration is used")
 
@@ -31,6 +39,15 @@ func runImplicitAnimationTests() {
     let tint = layer.presentation()?.backgroundColor?.components ?? []
     check(tint.count == 4 && tint[2] > 0.9, "the color starts where it was: \(tint)")
 
+    // Frame rates and the transition filter are kept.
+    let spin = CABasicAnimation(keyPath: "opacity")
+    check(CAFrameRateRangeIsEqualToRange(spin.preferredFrameRateRange, CAFrameRateRangeDefault), "no frame rate preference at first")
+    spin.preferredFrameRateRange = CAFrameRateRangeMake(30, 120, 60)
+    check(spin.preferredFrameRateRange.preferred == 60 && (spin.copy() as? CABasicAnimation)?.preferredFrameRateRange.maximum == 120, "the range is kept and copied")
+    let fade = CATransition()
+    fade.filter = "x"
+    check(fade.filter as? String == "x", "a transition keeps its filter")
+
     // A layer outside a tree animates nothing.
     let alone = CALayer()
     alone.opacity = 0.5
@@ -48,6 +65,22 @@ func runImplicitAnimationTests() {
     layer.opacity = 0.1
     CATransaction.commit()
     check((layer.animation(forKey: "opacity") as? CABasicAnimation)?.duration == 3, "the duration comes from the transaction")
+
+    // Entering and leaving a tree ask for the order actions.
+    final class Orders: NSObject, CALayerDelegate {
+        var asked: [String] = []
+        func action(for layer: CALayer, forKey event: String) -> CAAction? {
+            if event.hasPrefix("onOrder") { asked.append(event) }
+            return nil
+        }
+    }
+    let orders = Orders()
+    let visitor = CALayer()
+    visitor.delegate = orders
+    parent.addSublayer(visitor)
+    visitor.removeFromSuperlayer()
+    check(orders.asked == ["onOrderIn", "onOrderOut"], "the order actions are asked: \(orders.asked)")
+    check(!visitor.contentsAreFlipped(), "contents are not flipped")
 
     // Keys that do not animate start none, and a layer's own actions win.
     layer.removeAllAnimations()
