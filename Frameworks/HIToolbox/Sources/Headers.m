@@ -1,6 +1,37 @@
 #import <TargetConditionals.h>
 #if TARGET_OS_OSX
 #import <HIToolbox/HIToolbox.h>
+#include <pthread.h>
+
+// Core Foundation's runtime class registration ABI is also used by the
+// portable Core Foundation implementation. Keep the class record alive for
+// the lifetime of the registered type. The input source has no extra bytes;
+// its keyboard metadata is owned by the Swift implementation.
+extern CFTypeID _CFRuntimeRegisterClass(const void *runtimeClass);
+extern CFTypeRef _CFRuntimeCreateInstance(CFAllocatorRef allocator, CFTypeID type,
+                                         CFIndex extraBytes, unsigned char *category);
+static const struct {
+    CFIndex version;
+    const char *name;
+    const void *callbacks[10];
+} inputSourceClass = { .version = 0, .name = "TISInputSource" };
+static CFTypeID inputSourceType;
+static pthread_once_t inputSourceOnce = PTHREAD_ONCE_INIT;
+
+static void registerInputSourceClass(void) {
+    inputSourceType = _CFRuntimeRegisterClass(&inputSourceClass);
+}
+
+__attribute__((visibility("hidden")))
+CFTypeID HIToolboxInputSourceTypeID(void) {
+    pthread_once(&inputSourceOnce, registerInputSourceClass);
+    return inputSourceType;
+}
+
+__attribute__((visibility("hidden")))
+CFTypeRef HIToolboxCreateInputSourceReference(void) {
+    return _CFRuntimeCreateInstance(kCFAllocatorDefault, HIToolboxInputSourceTypeID(), 0, NULL);
+}
 
 const CFStringRef kTISPropertyInputSourceCategory = CFSTR("TISPropertyInputSourceCategory");
 const CFStringRef kTISPropertyInputSourceType = CFSTR("TISPropertyInputSourceType");
