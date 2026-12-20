@@ -1,0 +1,4 @@
+module MetricKit {
+    umbrella header "MetricKit/MetricKit.h"
+    export *
+}
