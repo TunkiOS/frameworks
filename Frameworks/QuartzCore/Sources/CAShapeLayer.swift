@@ -31,6 +31,29 @@ extension CAShapeLayer {
         }
     }
 
+    /// Fills and strokes the path, for rendering. The stroke runs the whole path; start and end are not applied.
+    @objc(_compatDrawOwnContentsInContext:) public override func _compatDrawOwnContents(in ctx: CGContext) {
+        guard let path = shape.path else { return }
+        ctx.saveGState()
+        defer { ctx.restoreGState() }
+        if let fill = shape.fillColor {
+            ctx.setFillColor(fill)
+            ctx.addPath(path)
+            ctx.fillPath(using: shape.fillRule == "even-odd" ? .evenOdd : .winding)
+        }
+        guard let stroke = shape.strokeColor, shape.lineWidth > 0 else { return }
+        ctx.setStrokeColor(stroke)
+        ctx.setLineWidth(shape.lineWidth)
+        ctx.setMiterLimit(shape.miterLimit)
+        ctx.setLineCap(shape.lineCap == "round" ? .round : shape.lineCap == "square" ? .square : .butt)
+        ctx.setLineJoin(shape.lineJoin == "round" ? .round : shape.lineJoin == "bevel" ? .bevel : .miter)
+        if let dashes = shape.lineDashPattern, !dashes.isEmpty {
+            ctx.setLineDash(phase: shape.lineDashPhase, lengths: dashes.map { CGFloat($0.doubleValue) })
+        }
+        ctx.addPath(path)
+        ctx.strokePath()
+    }
+
     /// The outline that is filled and stroked.
     @objc var path: CGPath? {
         get { shape.path }
