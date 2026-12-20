@@ -5,6 +5,8 @@
 #import <AppKit/NSTrackingArea.h>
 #import <AppKit/NSWindow.h>
 
+@class NSBitmapImageRep;
+
 NS_ASSUME_NONNULL_BEGIN
 
 /// How a view resizes when its superview's size changes. The values combine.
@@ -31,8 +33,11 @@ typedef NS_OPTIONS(NSUInteger, NSAutoresizingMaskOptions) {
 /// events land. Views form a tree: each has one superview and any number of
 /// subviews, drawn back to front, and the top of the tree is a window's
 /// content view. This class keeps geometry, hierarchy, hit testing, layer
-/// backing, autoresizing and the pending-work flags as state; it does not
-/// draw, and a platform backend reads the state to composite a window.
+/// backing, autoresizing and the pending-work flags, and draws: displaying
+/// a view sets up a graphics context over the window's backing bitmap, with
+/// the view's coordinate system and a clip to its bounds, and sends drawRect:
+/// to it and then to its subviews, back to front. A platform backend reads the
+/// window's bitmap to show it.
 NS_SWIFT_UI_ACTOR
 @interface NSView : NSResponder
 
@@ -169,16 +174,17 @@ NS_SWIFT_UI_ACTOR
 - (void)layoutSubtreeIfNeeded;
 /// Whether the view needs to draw again. Only a view in a window can be marked.
 @property BOOL needsDisplay;
-/// Marks part of the view as needing to draw again.
+/// Marks part of the view as needing to draw again; the marked parts add up, and only a view in a window can be marked.
 - (void)setNeedsDisplayInRect:(NSRect)invalidRect NS_SWIFT_NAME(setNeedsDisplay(_:));
-/// Draws the dirty rectangle; nothing here, for subclasses to override.
+/// Draws the dirty rectangle; nothing here, for subclasses to override. The current context is set up for the view: its coordinates, flipping if the view is flipped, and a clip to the bounds.
 - (void)drawRect:(NSRect)dirtyRect NS_SWIFT_NAME(draw(_:));
 /// Called before drawing, once the layout is done.
 - (void)viewWillDraw;
-/// Displays the view and its subviews if their window is visible, clearing the marks.
+/// Draws the view and its subviews, and what is behind them, into the window's backing bitmap if the window is visible, clearing the marks.
 - (void)display;
-/// Displays the view if it is marked, and the marked views below it.
+/// Draws the marked parts of the view and the views below it into the window's backing bitmap if the window is visible.
 - (void)displayIfNeeded;
+
 
 // MARK: Tracking
 
@@ -195,6 +201,30 @@ NS_SWIFT_UI_ACTOR
 
 /// Whether a click that activates the window is also delivered to the view; no by default.
 - (BOOL)acceptsFirstMouse:(nullable NSEvent *)event NS_SWIFT_NAME(acceptsFirstMouse(for:));
+
+@end
+
+/// Drawing a part of a view, drawing into it from outside, and snapshots.
+@interface NSView (NSViewDrawing)
+
+/// Draws the part of the view inside the rectangle, in the view's coordinates, if the window is visible.
+- (void)displayRect:(NSRect)rect;
+/// Draws the part of the view inside the rectangle only where it is marked.
+- (void)displayIfNeededInRect:(NSRect)rect;
+/// Whether the view can be drawn in: it is in a window.
+@property (readonly) BOOL canDraw;
+/// The part of the bounds inside its ancestors' bounds, in the view's coordinates.
+@property (readonly) NSRect visibleRect;
+/// Whether the rectangle overlaps the part being drawn; always yes outside a draw.
+- (BOOL)needsToDrawRect:(NSRect)rect NS_SWIFT_NAME(needsToDraw(_:));
+/// Makes a context over the window's backing bitmap current, with this view's coordinates and a clip to its bounds, saving the previous context. Nothing happens for a view with no window. Must be matched by unlockFocus.
+- (void)lockFocus;
+/// Ends what lockFocus began and makes the previous context current again.
+- (void)unlockFocus;
+/// A bitmap that holds the rectangle of the view, in the view's coordinates, at the window's scale, or nil if the rectangle is empty. Fill it with cacheDisplayInRect:toBitmapImageRep:.
+- (nullable NSBitmapImageRep *)bitmapImageRepForCachingDisplayInRect:(NSRect)rect NS_SWIFT_NAME(bitmapImageRepForCachingDisplay(in:));
+/// Draws the rectangle of the view and its subviews into the bitmap, which should come from bitmapImageRepForCachingDisplayInRect:. The window need not be visible.
+- (void)cacheDisplayInRect:(NSRect)rect toBitmapImageRep:(NSBitmapImageRep *)bitmapImageRep NS_SWIFT_NAME(cacheDisplay(in:to:));
 
 @end
 
