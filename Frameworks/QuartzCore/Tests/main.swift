@@ -7,6 +7,7 @@ func check(_ condition: @autoclosure () -> Bool, _ message: String, line: Int = 
 }
 
 runLayerTests()
+runConstantTests()
 runSpecialLayerTests()
 runLayerAnimationTests()
 runAnimationLifecycleTests()
