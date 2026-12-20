@@ -6,7 +6,7 @@
 typedef struct CGImage *CGImageRef;
 
 /// Indicates whether and where a bitmap stores its alpha component.
-typedef enum CGImageAlphaInfo : uint32_t {
+typedef CF_ENUM(uint32_t, CGImageAlphaInfo) {
     kCGImageAlphaNone = 0,
     kCGImageAlphaPremultipliedLast = 1,
     kCGImageAlphaPremultipliedFirst = 2,
@@ -15,7 +15,7 @@ typedef enum CGImageAlphaInfo : uint32_t {
     kCGImageAlphaNoneSkipLast = 5,
     kCGImageAlphaNoneSkipFirst = 6,
     kCGImageAlphaOnly = 7
-} CGImageAlphaInfo;
+};
 /// Encodes component and byte ordering of the bitmap.
 typedef uint32_t CGBitmapInfo;
 enum {
@@ -31,22 +31,22 @@ enum {
 };
 
 /// Retains an image.
-extern CGImageRef CGImageRetain(CGImageRef image);
+extern CGImageRef CGImageRetain(CGImageRef image) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Releases an image.
-extern void CGImageRelease(CGImageRef image);
+extern void CGImageRelease(CGImageRef image) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Returns the image width in pixels.
-extern size_t CGImageGetWidth(CGImageRef image);
+extern size_t CGImageGetWidth(CGImageRef image) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Returns the image height in pixels.
-extern size_t CGImageGetHeight(CGImageRef image);
+extern size_t CGImageGetHeight(CGImageRef image) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Returns the bits in one image component.
-extern size_t CGImageGetBitsPerComponent(CGImageRef image);
+extern size_t CGImageGetBitsPerComponent(CGImageRef image) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Returns the bits in one image pixel.
-extern size_t CGImageGetBitsPerPixel(CGImageRef image);
+extern size_t CGImageGetBitsPerPixel(CGImageRef image) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Returns the image row stride.
-extern size_t CGImageGetBytesPerRow(CGImageRef image);
+extern size_t CGImageGetBytesPerRow(CGImageRef image) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Returns the image color space.
-extern CGColorSpaceRef CGImageGetColorSpace(CGImageRef image);
+extern CGColorSpaceRef CGImageGetColorSpace(CGImageRef image) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Returns the layout of the image's alpha component.
-extern CGImageAlphaInfo CGImageGetAlphaInfo(CGImageRef image);
+extern CGImageAlphaInfo CGImageGetAlphaInfo(CGImageRef image) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Returns the image channel and byte order information.
-extern CGBitmapInfo CGImageGetBitmapInfo(CGImageRef image);
+extern CGBitmapInfo CGImageGetBitmapInfo(CGImageRef image) API_AVAILABLE(macos(10.4), ios(2.0));
