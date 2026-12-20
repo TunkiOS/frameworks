@@ -1,3 +1,4 @@
+#if os(macOS)
 import Foundation
 
 // A cell with a target and an action. Its tag starts at 0, not -1.
@@ -27,3 +28,4 @@ extension NSActionCell {
     /// The action.
     @objc var action: Selector?
 }
+#endif
