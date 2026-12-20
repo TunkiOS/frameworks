@@ -16,25 +16,6 @@ private final class NativeBitmapContext: NSObject {
     }
 }
 
-private final class NativeImage: NSObject {
-    let image: Silica.Image
-    let colorSpace: NativeColorSpace
-    let bytesPerRow: Int
-    let bitmapInfo: UInt32
-    @objc(_cfTypeID) func cfTypeID() -> UInt { NativeGraphicsTypeID.image }
-
-    init(image: Silica.Image, source: NativeBitmapContext) {
-        self.image = image
-        colorSpace = source.colorSpace
-        bytesPerRow = source.storage.bytesPerRow
-        bitmapInfo = source.storage.bitmapInfo
-    }
-}
-
-private func image(_ value: OpaquePointer?) -> NativeImage? {
-    value.map { Unmanaged<NativeImage>.fromOpaque(UnsafeRawPointer($0)).takeUnretainedValue() }
-}
-
 private func bitmap(_ value: OpaquePointer?) -> NativeBitmapContext? {
     value.map { Unmanaged<NativeBitmapContext>.fromOpaque(UnsafeRawPointer($0)).takeUnretainedValue() }
 }
@@ -497,64 +478,23 @@ public func contextClipBounds(_ value: OpaquePointer?) -> CGRect {
     return CGRect(origin: CGPoint(x: r.origin.x, y: r.origin.y), size: CGSize(width: r.size.width, height: r.size.height))
 }
 
-/// Captures an immutable snapshot of the drawing buffer.
+/// Captures an immutable snapshot of the drawing buffer in its original format.
 @c(CGBitmapContextCreateImage)
 public func bitmapCreateImage(_ value: OpaquePointer?) -> OpaquePointer? {
-    guard let bitmap = bitmap(value), let snapshot = bitmap.storage.image() else { return nil }
-    return retained(NativeImage(image: snapshot, source: bitmap))
+    guard let bitmap = bitmap(value),
+          let layout = ImagePixelLayout(width: bitmap.storage.width, height: bitmap.storage.height,
+                                        bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: bitmap.storage.bytesPerRow,
+                                        colorComponents: bitmap.colorSpace.components, bitmapInfo: bitmap.storage.bitmapInfo),
+          let metadata = ImageMetadata(space: bitmap.colorSpace.descriptor, isMask: false) else { return nil }
+    let snapshot = Data(bytes: bitmap.storage.data, count: layout.bytesPerRow * layout.height)
+    let provider = NativeDataProvider(storage: DataProviderStorage(read: { snapshot }), info: nil)
+    return retainedImage(NativeImage(layout: layout, colorSpace: bitmap.colorSpace,
+                                     provider: provider, metadata: metadata))
 }
 
-/// Draws a snapshot into another graphics context.
+/// Draws an image into another graphics context.
 @c(CGContextDrawImage)
 public func contextDrawImage(_ value: OpaquePointer?, _ destination: CGRect, _ source: OpaquePointer?) {
-    guard let source = image(source) else { return }
-    bitmap(value)?.storage.draw { $0.draw(source.image, in: rect(destination)) }
+    guard let pixels = image(source)?.rendered() else { return }
+    bitmap(value)?.storage.draw { $0.draw(pixels, in: rect(destination)) }
 }
-
-/// Returns the image's Core Foundation identity.
-@c(CGImageGetTypeID)
-public func imageTypeID() -> UInt { NativeGraphicsTypeID.image }
-
-/// Retains the image.
-@c(CGImageRetain)
-public func retainImage(_ value: OpaquePointer?) -> OpaquePointer? { image(value).map { retained($0) } }
-
-/// Releases the image.
-@c(CGImageRelease)
-public func releaseImage(_ value: OpaquePointer?) {
-    if let value { Unmanaged<NativeImage>.fromOpaque(UnsafeRawPointer(value)).release() }
-}
-
-/// Returns the image width.
-@c(CGImageGetWidth)
-public func imageWidth(_ value: OpaquePointer?) -> Int { image(value)?.image.width ?? 0 }
-
-/// Returns the image height.
-@c(CGImageGetHeight)
-public func imageHeight(_ value: OpaquePointer?) -> Int { image(value)?.image.height ?? 0 }
-
-/// Returns the bits per component.
-@c(CGImageGetBitsPerComponent)
-public func imageBitsPerComponent(_ value: OpaquePointer?) -> Int { value == nil ? 0 : 8 }
-
-/// Returns the bits per pixel.
-@c(CGImageGetBitsPerPixel)
-public func imageBitsPerPixel(_ value: OpaquePointer?) -> Int { value == nil ? 0 : 32 }
-
-/// Returns the original bitmap's row stride.
-@c(CGImageGetBytesPerRow)
-public func imageBytesPerRow(_ value: OpaquePointer?) -> Int { image(value)?.bytesPerRow ?? 0 }
-
-/// Returns the image's borrowed color space.
-@c(CGImageGetColorSpace)
-public func imageColorSpace(_ value: OpaquePointer?) -> OpaquePointer? {
-    image(value).map { OpaquePointer(Unmanaged.passUnretained($0.colorSpace).toOpaque()) }
-}
-
-/// Returns the image alpha layout.
-@c(CGImageGetAlphaInfo)
-public func imageAlphaInfo(_ value: OpaquePointer?) -> UInt32 { imageBitmapInfo(value) & 31 }
-
-/// Returns the image bitmap information.
-@c(CGImageGetBitmapInfo)
-public func imageBitmapInfo(_ value: OpaquePointer?) -> UInt32 { image(value)?.bitmapInfo ?? 0 }
