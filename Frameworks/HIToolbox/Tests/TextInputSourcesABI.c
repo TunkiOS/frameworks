@@ -20,7 +20,15 @@ int main(void) {
 
     assert(CFEqual(kTISNotifySelectedKeyboardInputSourceChanged,
                    CFSTR("com.apple.Carbon.TISNotifySelectedKeyboardInputSourceChanged")));
-    CFDataRef data = TISGetInputSourceProperty(source, kTISPropertyUnicodeKeyLayoutData);
+    // The running machine may have a different ASCII-capable keyboard selected.
+    // Validate the U.S. mappings using the explicit U.S. layout ID.
+    CFStringRef usID = CFSTR("com.apple.keylayout.US");
+    filter = CFDictionaryCreate(NULL, (const void **)keys, (const void **)&usID, 1,
+                                &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
+    matches = TISCreateInputSourceList(filter, true);
+    assert(matches && CFArrayGetCount(matches) >= 1);
+    TISInputSourceRef usSource = (TISInputSourceRef)CFArrayGetValueAtIndex(matches, 0);
+    CFDataRef data = TISGetInputSourceProperty(usSource, kTISPropertyUnicodeKeyLayoutData);
     assert(data && CFGetTypeID(data) == CFDataGetTypeID());
     const UCKeyboardLayout *layout = (const UCKeyboardLayout *)CFDataGetBytePtr(data);
     for (UInt32 modifiers = 0; modifiers <= 2; modifiers += 2) {
@@ -31,6 +39,8 @@ int main(void) {
                               &state, 4, &count, chars) == noErr);
         assert(count == 1 && chars[0] == (modifiers ? 'A' : 'a'));
     }
+    CFRelease(matches);
+    CFRelease(filter);
     CFRelease(source);
     puts("64-bit Carbon text input sources ABI passed");
     return 0;
