@@ -153,4 +153,42 @@ func runRenderTests() {
     line.render(in: canvas.context)
     check(canvas.pixel(15, 50)[3] == 0 && canvas.pixel(85, 50)[3] == 0, "the ends of the path are not stroked")
     check(near(canvas.pixel(50, 50), [255, 0, 0, 255]) && near(canvas.pixel(35, 50), [255, 0, 0, 255]), "the middle of the path is")
+
+    // An emitter draws the particles alive at a moment, the same ones every time.
+    let dotContext = CGContext(data: nil, width: 6, height: 6, bitsPerComponent: 8, bytesPerRow: 0,
+                               space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+    dotContext.setFillColor(CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 1))
+    dotContext.fill(CGRect(x: 0, y: 0, width: 6, height: 6))
+    let cell = CAEmitterCell()
+    cell.contents = dotContext.makeImage()
+    cell.color = red
+    cell.birthRate = 1
+    cell.lifetime = 10
+    cell.velocity = 10
+    let emitter = CAEmitterLayer()
+    emitter.bounds = CGRect(x: 0, y: 0, width: 100, height: 100)
+    emitter.emitterPosition = CGPoint(x: 10, y: 50)
+    emitter.emitterCells = [cell]
+    emitter._compatSetRenderTime(3.5)
+    canvas = Canvas(100, 100)
+    emitter.render(in: canvas.context)
+    check([45, 35, 25, 15].allSatisfy { near(canvas.pixel($0, 50), [255, 0, 0, 255]) }, "particles are where their ages put them")
+    check(canvas.pixel(30, 50)[3] == 0 && canvas.pixel(60, 50)[3] == 0, "and nowhere else")
+    emitter._compatSetRenderTime(0.5)
+    canvas = Canvas(100, 100)
+    emitter.render(in: canvas.context)
+    check(near(canvas.pixel(15, 50), [255, 0, 0, 255]) && canvas.pixel(45, 50)[3] == 0, "an earlier moment has fewer particles")
+
+    // A conic gradient turns clockwise from the direction of the end point.
+    let conic = CAGradientLayer()
+    conic.bounds = CGRect(x: 0, y: 0, width: 100, height: 100)
+    conic.type = .conic
+    conic.colors = [red, CGColor(srgbRed: 0, green: 0, blue: 1, alpha: 1)]
+    conic.startPoint = CGPoint(x: 0.5, y: 0.5)
+    conic.endPoint = CGPoint(x: 1, y: 0.5)
+    canvas = Canvas(100, 100)
+    conic.render(in: canvas.context)
+    let below = canvas.pixel(90, 38), above = canvas.pixel(90, 62), behind = canvas.pixel(10, 50)
+    check(below[0] > 225 && below[2] < 30 && above[2] > 225 && above[0] < 30, "the conic gradient starts at the end point's direction")
+    check(abs(behind[0] - behind[2]) < 20, "and is halfway on the opposite side")
 }
