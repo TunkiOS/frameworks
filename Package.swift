@@ -143,7 +143,7 @@ let package = Package(
         .default(enabledTraits: ["ObjC"]),
     ],
     dependencies: packageDependencies + [
-        .package(url: "https://github.com/PureSwift/Bluetooth.git", exact: "8.2.1", traits: [])
+        .package(url: "https://github.com/PureSwift/Bluetooth.git", exact: "8.2.2", traits: ["DisableCoreBluetoothInterop"])
     ],
     targets: targets
 )
