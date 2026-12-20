@@ -157,6 +157,109 @@ extension CALayer {
         super.init()
     }
 
+    // MARK: Archiving
+
+    /// The keys a layer of this class archives: the layer's own, then those of the subclass.
+    @nonobjc private final var archivedKeys: [String] {
+        var keys = ["bounds", "position", "zPosition", "anchorPoint", "anchorPointZ", "transform", "sublayerTransform",
+                    "geometryFlipped", "doubleSided", "hidden", "contentsRect", "contentsCenter", "contentsGravity", "contentsScale",
+                    "contentsFormat", "minificationFilter", "magnificationFilter", "minificationFilterBias", "opaque",
+                    "needsDisplayOnBoundsChange", "drawsAsynchronously", "shouldRasterize", "rasterizationScale",
+                    "edgeAntialiasingMask", "allowsEdgeAntialiasing", "allowsGroupOpacity", "backgroundColor", "cornerRadius",
+                    "maskedCorners", "cornerCurve", "borderWidth", "borderColor", "opacity", "masksToBounds", "shadowColor",
+                    "shadowOpacity", "shadowOffset", "shadowRadius", "name", "autoresizingMask", "beginTime", "duration", "speed",
+                    "timeOffset", "repeatCount", "repeatDuration", "autoreverses", "fillMode", "sublayers", "mask"]
+        switch self {
+        case is CAShapeLayer:
+            keys += ["fillColor", "fillRule", "strokeColor", "strokeStart", "strokeEnd", "lineWidth", "miterLimit", "lineCap",
+                     "lineJoin", "lineDashPhase", "lineDashPattern"]
+        case is CAGradientLayer: keys += ["colors", "locations", "startPoint", "endPoint", "type"]
+        case is CATextLayer: keys += ["fontSize", "foregroundColor", "wrapped", "truncationMode", "alignmentMode"]
+        case is CAScrollLayer: keys += ["scrollMode"]
+        case is CATiledLayer: keys += ["tileSize", "levelsOfDetail", "levelsOfDetailBias"]
+        case is CAReplicatorLayer:
+            keys += ["instanceCount", "instanceDelay", "instanceTransform", "instanceColor", "preservesDepth",
+                     "instanceRedOffset", "instanceGreenOffset", "instanceBlueOffset", "instanceAlphaOffset"]
+        case is CAEmitterLayer:
+            keys += ["birthRate", "lifetime", "emitterPosition", "emitterSize", "emitterShape", "emitterMode", "renderMode",
+                     "preservesDepth", "velocity", "scale", "spin", "seed", "emitterDepth", "emitterZPosition"]
+        default: break
+        }
+        return keys
+    }
+
+    /// The classes an archived value may be.
+    @nonobjc private static let archivedClasses: [AnyClass] = [
+        NSNumber.self, NSString.self, NSValue.self, NSArray.self, NSDictionary.self, NSNull.self, NSData.self,
+        CALayer.self, CAShapeLayer.self, CAGradientLayer.self, CATextLayer.self, CAScrollLayer.self, CATiledLayer.self,
+        CAReplicatorLayer.self, CATransformLayer.self, CAEmitterLayer.self, CAMetalLayer.self, CAEAGLLayer.self, CABackdropLayer.self,
+    ]
+
+    /// The keys whose values are colors, which key-value coding does not hand over as objects.
+    @nonobjc private static let colorKeys: Set<String> = ["backgroundColor", "borderColor", "shadowColor", "fillColor", "strokeColor", "foregroundColor", "instanceColor"]
+
+    /// A color the layer keeps under a key.
+    @nonobjc private final func color(forKey key: String) -> CGColor? {
+        switch (key, self) {
+        case ("backgroundColor", _): return backgroundColor
+        case ("borderColor", _): return borderColor
+        case ("shadowColor", _): return shadowColor
+        case ("fillColor", let layer as CAShapeLayer): return layer.fillColor
+        case ("strokeColor", let layer as CAShapeLayer): return layer.strokeColor
+        case ("foregroundColor", let layer as CATextLayer): return layer.foregroundColor
+        case ("instanceColor", let layer as CAReplicatorLayer): return layer.instanceColor
+        default: return nil
+        }
+    }
+
+    /// Sets a color the layer keeps under a key.
+    @nonobjc private final func setColor(_ color: CGColor, forKey key: String) {
+        switch (key, self) {
+        case ("backgroundColor", _): backgroundColor = color
+        case ("borderColor", _): borderColor = color
+        case ("shadowColor", _): shadowColor = color
+        case ("fillColor", let layer as CAShapeLayer): layer.fillColor = color
+        case ("strokeColor", let layer as CAShapeLayer): layer.strokeColor = color
+        case ("foregroundColor", let layer as CATextLayer): layer.foregroundColor = color
+        case ("instanceColor", let layer as CAReplicatorLayer): layer.instanceColor = color
+        default: break
+        }
+    }
+
+    /// Archiving is secure.
+    @objc class var supportsSecureCoding: Bool { true }
+
+    /// Archives the layer's values, its sublayers and its mask. Contents, paths, fonts, filters, the delegate and the actions are left out.
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
+        for key in archivedKeys {
+            let value: Any?
+            if CALayer.colorKeys.contains(key) { value = color(forKey: key) } else { value = self.value(forKey: key) }
+            guard let value, let archived = ArchiveValues.archivable(value) else { continue }
+            coder.encode(archived, forKey: key)
+        }
+    }
+
+    /// Makes the layer from an archive; values it holds none for keep their defaults.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init()
+        for key in archivedKeys where coder.containsValue(forKey: key) {
+            guard let value = coder.decodeObject(of: CALayer.archivedClasses, forKey: key) else { continue }
+            switch key {
+            case "transform", "sublayerTransform", "instanceTransform":
+                if let numbers = (value as? [NSNumber])?.map({ $0.doubleValue }), let boxed = ArchiveValues.boxedTransform(numbers) {
+                    setValue(boxed, forKey: key)
+                }
+            default:
+                let restored = ArchiveValues.restored(value)
+                if CALayer.colorKeys.contains(key) {
+                    if CFGetTypeID(restored as CFTypeRef) == CGColor.typeID { setColor(restored as! CGColor, forKey: key) }
+                } else {
+                    setValue(restored, forKey: key)
+                }
+            }
+        }
+    }
+
     /// The layer's values as presented now; with no animations, a copy of the model's.
     @objc(presentationLayer) func presentation() -> Self? { presentation(at: nil) }
 
