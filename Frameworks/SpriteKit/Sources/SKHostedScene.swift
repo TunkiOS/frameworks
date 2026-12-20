@@ -73,6 +73,7 @@ final class SKHostedScene: SpriteGraph.Scene {
     }
 
     override func didMove(toViewOfSize size: Vector2) {
+        host?.attachAudioEngineNodes()
         if let scene = host, let view = scene.view { scene.didMove(to: view) }
     }
 
