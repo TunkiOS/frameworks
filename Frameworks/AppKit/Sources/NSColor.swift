@@ -1,3 +1,4 @@
+import AppKitPrivate
 #if os(macOS)
 import Foundation
 
@@ -173,32 +174,14 @@ extension NSColor {
     @objc(initWithDeviceWhite:alpha:) convenience init(deviceWhite white: CGFloat, alpha: CGFloat) { self.init(.deviceGray, [white, alpha]) }
     @objc(colorWithDeviceWhite:alpha:) class func color(deviceWhite white: CGFloat, alpha: CGFloat) -> NSColor { NSColor(deviceWhite: white, alpha: alpha) }
 
-    /// The red, green and blue of a hue, saturation and brightness.
-    private static func rgb(hue: CGFloat, saturation: CGFloat, brightness: CGFloat) -> [CGFloat] {
-        if saturation <= 0 { return [brightness, brightness, brightness] }
-        let h = (hue - hue.rounded(.down)) * 6
-        let sector = Int(h.rounded(.down)) % 6
-        let f = h - h.rounded(.down)
-        let p = brightness * (1 - saturation)
-        let q = brightness * (1 - saturation * f)
-        let t = brightness * (1 - saturation * (1 - f))
-        switch sector {
-        case 0: return [brightness, t, p]
-        case 1: return [q, brightness, p]
-        case 2: return [p, brightness, t]
-        case 3: return [p, q, brightness]
-        case 4: return [t, p, brightness]
-        default: return [brightness, p, q]
-        }
-    }
     /// An sRGB color from hue, saturation and brightness.
-    @objc(initWithHue:saturation:brightness:alpha:) convenience init(hue: CGFloat, saturation: CGFloat, brightness: CGFloat, alpha: CGFloat) { self.init(.srgb, NSColor.rgb(hue: hue, saturation: saturation, brightness: brightness) + [alpha]) }
+    @objc(initWithHue:saturation:brightness:alpha:) convenience init(hue: CGFloat, saturation: CGFloat, brightness: CGFloat, alpha: CGFloat) { self.init(.srgb, AppKitPrivate.rgb(hue: hue, saturation: saturation, brightness: brightness) + [alpha]) }
     @objc(colorWithHue:saturation:brightness:alpha:) class func color(hue: CGFloat, saturation: CGFloat, brightness: CGFloat, alpha: CGFloat) -> NSColor { NSColor(hue: hue, saturation: saturation, brightness: brightness, alpha: alpha) }
     /// A calibrated color from hue, saturation and brightness.
-    @objc(initWithCalibratedHue:saturation:brightness:alpha:) convenience init(calibratedHue hue: CGFloat, saturation: CGFloat, brightness: CGFloat, alpha: CGFloat) { self.init(.calibratedRGB, NSColor.rgb(hue: hue, saturation: saturation, brightness: brightness) + [alpha]) }
+    @objc(initWithCalibratedHue:saturation:brightness:alpha:) convenience init(calibratedHue hue: CGFloat, saturation: CGFloat, brightness: CGFloat, alpha: CGFloat) { self.init(.calibratedRGB, AppKitPrivate.rgb(hue: hue, saturation: saturation, brightness: brightness) + [alpha]) }
     @objc(colorWithCalibratedHue:saturation:brightness:alpha:) class func color(calibratedHue hue: CGFloat, saturation: CGFloat, brightness: CGFloat, alpha: CGFloat) -> NSColor { NSColor(calibratedHue: hue, saturation: saturation, brightness: brightness, alpha: alpha) }
     /// A device color from hue, saturation and brightness.
-    @objc(initWithDeviceHue:saturation:brightness:alpha:) convenience init(deviceHue hue: CGFloat, saturation: CGFloat, brightness: CGFloat, alpha: CGFloat) { self.init(.deviceRGB, NSColor.rgb(hue: hue, saturation: saturation, brightness: brightness) + [alpha]) }
+    @objc(initWithDeviceHue:saturation:brightness:alpha:) convenience init(deviceHue hue: CGFloat, saturation: CGFloat, brightness: CGFloat, alpha: CGFloat) { self.init(.deviceRGB, AppKitPrivate.rgb(hue: hue, saturation: saturation, brightness: brightness) + [alpha]) }
     @objc(colorWithDeviceHue:saturation:brightness:alpha:) class func color(deviceHue hue: CGFloat, saturation: CGFloat, brightness: CGFloat, alpha: CGFloat) -> NSColor { NSColor(deviceHue: hue, saturation: saturation, brightness: brightness, alpha: alpha) }
     /// A device CMYK color.
     @objc(initWithDeviceCyan:magenta:yellow:black:alpha:) convenience init(deviceCyan cyan: CGFloat, magenta: CGFloat, yellow: CGFloat, black: CGFloat, alpha: CGFloat) { self.init(.deviceCMYK, [cyan, magenta, yellow, black, alpha]) }
@@ -449,16 +432,7 @@ extension NSColor {
 
     /// Hue, saturation and brightness of the RGB components.
     private final var hsb: (CGFloat, CGFloat, CGFloat) {
-        let r = redComponent, g = greenComponent, b = blueComponent
-        let high = max(r, g, b), low = min(r, g, b), delta = high - low
-        let brightness = high
-        guard high > 0, delta > 0 else { return (0, 0, brightness) }
-        var hue: CGFloat
-        if r == high { hue = (g - b) / delta } else if g == high { hue = 2 + (b - r) / delta } else { hue = 4 + (r - g) / delta }
-        hue /= 6
-        // QUIRK: a pure red has hue 1, not 0: a computed hue of 0 or less, with color present, gets 1 added. Observed with hueComponent of red and of other colors on macOS 27.0.1; pinned by ColorTests.
-        if hue <= 0 { hue += 1 }
-        return (hue, delta / high, brightness)
+        AppKitPrivate.hsb(red: redComponent, green: greenComponent, blue: blueComponent)
     }
     /// Hue.
     @objc var hueComponent: CGFloat { hsb.0 }
