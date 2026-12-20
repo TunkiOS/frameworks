@@ -44,7 +44,7 @@ public struct ImagePixelLayout: Equatable, Sendable {
         guard width > 0, height > 0, bitsPerComponent > 0, bitsPerPixel > 0,
               width <= (Int.max - 7) / bitsPerPixel,
               bytesPerRow >= (width * bitsPerPixel + 7) / 8,
-              bytesPerRow <= Int.max / height,
+              bytesPerRow <= Int.max / 8 / height,
               colorComponents >= 0, colorComponents <= 32 else { return nil }
         let alpha = bitmapInfo & 0x1f
         let format = bitmapInfo & 0xf0000
@@ -80,7 +80,7 @@ public struct ImagePixelLayout: Equatable, Sendable {
 
     /// A crop quantizes the input rectangle to pixel boundaries and intersects the bitmap.
     public func cropped(x: Double, y: Double, width: Double, height: Double) -> (layout: Self, x: Int, y: Int)? {
-        guard x.isFinite, y.isFinite, width.isFinite, height.isFinite,
+        guard x.isFinite, y.isFinite, width.isFinite, height.isFinite, width != 0, height != 0,
               (x + width).isFinite, (y + height).isFinite else { return nil }
         let left = max(0, min(Double(self.width), min(x, x + width).rounded(.down)))
         let top = max(0, min(Double(self.height), min(y, y + height).rounded(.down)))
@@ -104,14 +104,15 @@ public struct ImagePixelLayout: Equatable, Sendable {
         let bitOffset = x * bitsPerPixel % 8
         if bitOffset == 0 {
             guard layout.minimumDataBytes <= data.count - start else { return nil }
-            return data.subdata(in: start..<start + layout.minimumDataBytes)
+            let lower = data.startIndex + start
+            return data.subdata(in: lower..<lower + layout.minimumDataBytes)
         }
         var result = Data(count: layout.minimumDataBytes)
         for row in 0..<layout.height {
             for bit in 0..<(layout.width * bitsPerPixel) {
                 let input = bit + bitOffset
                 let source = start + row * bytesPerRow + input / 8
-                let flag = (data[source] >> (7 - input % 8)) & 1
+                let flag = (data[data.startIndex + source] >> (7 - input % 8)) & 1
                 result[row * bytesPerRow + bit / 8] |= flag << (7 - bit % 8)
             }
         }
@@ -142,7 +143,16 @@ public struct ImagePixelLayout: Equatable, Sendable {
             ? address / word * word + word - bytes - address % word : address
         let value = integer(data, offset: pixelBit / 8 + offset, count: bytes, littleEndian: littleEndian)
         if isFloatingPoint {
-            if bits == 16 { return Double(Float16(bitPattern: UInt16(value))) }
+            if bits == 16 {
+                let sign: FloatingPointSign = value & 0x8000 == 0 ? .plus : .minus
+                let exponent = Int((value >> 10) & 31)
+                let fraction = Double(value & 1023) / 1024
+                if exponent == 31 {
+                    return fraction == 0 ? Double(sign: sign, exponent: 0, significand: .infinity) : .nan
+                }
+                return Double(sign: sign, exponent: exponent == 0 ? -14 : exponent - 15,
+                              significand: exponent == 0 ? fraction : 1 + fraction)
+            }
             return Double(Float(bitPattern: value))
         }
         return Double(value) / Double((UInt64(1) << bits) - 1)
