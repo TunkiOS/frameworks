@@ -1,4 +1,5 @@
 #import <Foundation/Foundation.h>
+#import <AppKit/NSAppearance.h>
 #import <AppKit/NSEvent.h>
 #import <AppKit/NSMenu.h>
 #import <AppKit/NSResponder.h>
@@ -179,6 +180,16 @@ NS_SWIFT_UI_ACTOR
 - (void)applicationWillUpdate:(NSNotification *)notification;
 /// The windows were updated.
 - (void)applicationDidUpdate:(NSNotification *)notification;
+@end
+
+@interface NSApplication (NSAppearanceCustomization) <NSAppearanceCustomization>
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wavailability"
+/// The explicitly assigned application appearance.
+@property (nullable, strong) NSAppearance *appearance API_AVAILABLE(macos(10.14));
+/// The application appearance resolved against the desktop.
+@property (readonly, strong) NSAppearance *effectiveAppearance API_AVAILABLE(macos(10.14));
+#pragma clang diagnostic pop
 @end
 
 NS_ASSUME_NONNULL_END
