@@ -1,3 +1,4 @@
+import MobileWiFiPrivate
 import Foundation
 import CTKP
 
@@ -11,24 +12,12 @@ func object<T: AnyObject>(_ reference: UnsafeRawPointer, as type: T.Type) -> T {
     Unmanaged<T>.fromOpaque(reference).takeUnretainedValue()
 }
 
-/// The behavior behind a network reference: a record, a password kept only in memory, and dates.
+/// The counted Objective-C network reference, with portable network state.
 final class WiFiNetworkObject: NSObject, @unchecked Sendable {
-    private let lock = NSLock()
-    private var record: [String: Any]
-    private var storedPassword: String?
-    private var dates: [Int: NSDate] = [:]
-    /// The name as a string the object owns, so that a getter can return it unretained.
-    let name: NSString?
+    private let state: WiFiNetworkState
 
     init(record: [String: Any]) {
-        self.record = record
-        if let text = record["SSID_STR"] as? String {
-            name = text as NSString
-        } else if let data = record["SSID"] as? Data {
-            name = String(data: data, encoding: .utf8).map { $0 as NSString }
-        } else {
-            name = nil
-        }
+        state = WiFiNetworkState(record: record)
         super.init()
     }
 
@@ -56,35 +45,15 @@ final class WiFiNetworkObject: NSObject, @unchecked Sendable {
         self.init(record: record)
     }
 
-    var recordCopy: [String: Any] {
-        lock.lock()
-        defer { lock.unlock() }
-        return record
-    }
-
-    var requiresPassword: Bool {
-        lock.lock()
-        defer { lock.unlock() }
-        if let flags = (record["CAPABILITIES"] as? NSNumber)?.intValue, flags & 0x10 != 0 { return true }
-        return record["RSN_IE"] != nil || record["WPA_IE"] != nil
-    }
-
+    var name: NSString? { state.name }
+    var recordCopy: [String: Any] { state.recordCopy }
+    var requiresPassword: Bool { state.requiresPassword }
     var password: String? {
-        get { lock.lock(); defer { lock.unlock() }; return storedPassword }
-        set { lock.lock(); storedPassword = newValue; lock.unlock() }
+        get { state.password }
+        set { state.password = newValue }
     }
-
-    func date(kind: Int) -> NSDate? {
-        lock.lock()
-        defer { lock.unlock() }
-        return dates[kind]
-    }
-
-    func setDate(_ date: NSDate?, kind: Int) {
-        lock.lock()
-        dates[kind] = date
-        lock.unlock()
-    }
+    func date(kind: Int) -> NSDate? { state.date(kind: kind) }
+    func setDate(_ date: NSDate?, kind: Int) { state.setDate(date, kind: kind) }
 }
 
 /// Makes a network from a record dictionary.
