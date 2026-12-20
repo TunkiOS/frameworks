@@ -85,6 +85,21 @@ fi
 sources=()
 while IFS= read -r file; do sources+=("$file"); done < <(find "$src/Sources" -name '*.swift' | sort)
 
+# Sources in C or Objective-C (the exported constants, data symbols Swift
+# cannot write) are compiled to objects and linked in with the Swift.
+objects=()
+clang_flags=()
+case $target in
+*-macabi) clang_flags+=(-isystem "$sdk/System/iOSSupport/usr/include" -iframework "$sdk/System/iOSSupport/System/Library/Frameworks") ;;
+esac
+mkdir -p "$out/.objects/$name"
+while IFS= read -r file; do
+    object=$out/.objects/$name/$(basename "$file").o
+    darwin_clang "$platform" -target "$target" -isysroot "$sdk" -F "$out" ${clang_flags[@]+"${clang_flags[@]}"} \
+        -fobjc-arc -fmodules -O2 -c "$file" -o "$object"
+    objects+=("$object")
+done < <(find "$src/Sources" \( -name '*.m' -o -name '*.c' \) | sort)
+
 # The framework's own directory comes first, so that <Name>/<Name>.h is
 # ours and not the SDK's.
 darwin_swiftc "$platform" -target "$target" -sdk "$sdk" -F "$out" \
@@ -93,7 +108,7 @@ darwin_swiftc "$platform" -target "$target" -sdk "$sdk" -F "$out" \
     -emit-library -emit-module \
     -emit-module-path "$bundle/Modules/$name.swiftmodule/$triple.swiftmodule" \
     -emit-module-interface-path "$bundle/Modules/$name.swiftmodule/$triple.swiftinterface" \
-    ${flags[@]+"${flags[@]}"} "${sources[@]}" \
+    ${flags[@]+"${flags[@]}"} "${sources[@]}" ${objects[@]+"${objects[@]}"} \
     -Xlinker -install_name -Xlinker "$install_name" \
     -o "$bundle/$name"
 echo "$bundle"
