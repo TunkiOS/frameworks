@@ -89,3 +89,8 @@ passwords are not remembered), no scan options (the name filter and merge are
 done here, after the scan), no way to cancel a scan or a join, no per-call
 timeouts, and no link-quality or BSSID-level details for the current
 network beyond what `currentNetwork` returns. `linkChanged` is not used.
+
+## Portable Swift module
+
+MobileWiFiPrivate holds the network record, password and association date
+state. The C reference and platform adapter remain in MobileWiFi.
