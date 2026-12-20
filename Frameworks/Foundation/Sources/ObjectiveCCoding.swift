@@ -11,18 +11,39 @@ struct ObjectiveCCoding {
     }
 
     func encode(_ value: UInt, forKey key: String) {
-        let selector = sel_registerName("encodeInteger:forKey:")
-        guard let implementation = implementation(selector), let key = makeNSString(key) else { return }
-        typealias Encode = @convention(c) (AnyObject, Selector, Int, UnsafeMutableRawPointer) -> Void
-        unsafeBitCast(implementation, to: Encode.self)(object, selector, Int(bitPattern: value), key)
+        encodeSignedInteger(Int(bitPattern: value), forKey: key)
     }
 
     func integer(forKey key: String) -> UInt? {
+        signedInteger(forKey: key).flatMap(UInt.init(exactly:))
+    }
+
+    func encodeSignedInteger(_ value: Int, forKey key: String) {
+        let selector = sel_registerName("encodeInteger:forKey:")
+        guard let implementation = implementation(selector), let key = makeNSString(key) else { return }
+        typealias Encode = @convention(c) (AnyObject, Selector, Int, UnsafeMutableRawPointer) -> Void
+        unsafeBitCast(implementation, to: Encode.self)(object, selector, value, key)
+    }
+
+    func signedInteger(forKey key: String) -> Int? {
         let selector = sel_registerName("decodeIntegerForKey:")
         guard let implementation = implementation(selector), let key = makeNSString(key) else { return nil }
         typealias Decode = @convention(c) (AnyObject, Selector, UnsafeMutableRawPointer) -> Int
-        let value = unsafeBitCast(implementation, to: Decode.self)(object, selector, key)
-        return value >= 0 ? UInt(value) : nil
+        return unsafeBitCast(implementation, to: Decode.self)(object, selector, key)
+    }
+
+    func encodeBool(_ value: Bool, forKey key: String) {
+        let selector = sel_registerName("encodeBool:forKey:")
+        guard let implementation = implementation(selector), let key = makeNSString(key) else { return }
+        typealias Encode = @convention(c) (AnyObject, Selector, Bool, UnsafeMutableRawPointer) -> Void
+        unsafeBitCast(implementation, to: Encode.self)(object, selector, value, key)
+    }
+
+    func bool(forKey key: String) -> Bool {
+        let selector = sel_registerName("decodeBoolForKey:")
+        guard let implementation = implementation(selector), let key = makeNSString(key) else { return false }
+        typealias Decode = @convention(c) (AnyObject, Selector, UnsafeMutableRawPointer) -> Bool
+        return unsafeBitCast(implementation, to: Decode.self)(object, selector, key)
     }
 
     func encode(_ bytes: [UInt8], forKey key: String) {

@@ -68,13 +68,27 @@ decimal mantissa conversion. The SDK-compiled test in
 `Scripts/test-foundation-numbers.sh` compares the public constructors,
 extraction methods, locale formatting, and decimal representation and
 exercises secure coding with the host coder. The replacement's keyed archive
-round trip uses its own representation; SDK archive interoperability and
-NSDecimalNumber arithmetic remain to be implemented.
+round trip uses its own representation; SDK archive interoperability
+remains to be implemented.
+
+## Decimal arithmetic
+
+FoundationPrivate implements the fixed 20-byte decimal layout, 128-bit
+coefficient arithmetic, exponent alignment, rounding, formatting, and
+calculation status codes. The native framework exports NSDecimal copying,
+compaction, comparison, normalization, arithmetic, powers, and localized
+string conversion. `Scripts/test-foundation-decimal.sh` compares these
+functions with the SDK for ordinary and extreme values. The native NSDecimalNumber class and NSDecimalNumberHandler share the
+portable arithmetic, expose decimal object factories, localized conversion,
+thread-local default behavior and calculation exceptions, and read the
+observed SDK keyed archive fields. `Scripts/test-foundation-decimal-numbers.sh`
+checks SDK class clients and archives. The NSScanner decimal category and
+remaining Foundation classes are pending.
 
 ## ABI status
 
 The current implementation covers the standalone range and geometry functions, constants, inline
-helpers, NSIndexPath, NSNull, NSUUID, NSValue and NSNumber. The remaining NSCoder geometry
+helpers, NSIndexPath, NSNull, NSUUID, NSValue, NSNumber, NSDecimalNumber and its behavior handler. The remaining NSCoder geometry
 categories, `NSString`, other Foundation classes, protocols, functions, data
 symbols and Swift overlays
 remain to be implemented. This framework is not yet suitable as a general

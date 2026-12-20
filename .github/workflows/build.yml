@@ -143,6 +143,8 @@ jobs:
         run: |
           Scripts/test-foundation-values.sh
           Scripts/test-foundation-numbers.sh
+          Scripts/test-foundation-decimal.sh
+          Scripts/test-foundation-decimal-numbers.sh
 
       - name: Build CoreGraphics
         env:
