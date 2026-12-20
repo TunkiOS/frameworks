@@ -5,6 +5,10 @@
 int main(void) {
     TISInputSourceRef source = TISCopyCurrentASCIICapableKeyboardLayoutInputSource();
     assert(source && CFGetTypeID(source) == TISInputSourceGetTypeID());
+    assert(TISInputSourceGetTypeID() != CFDictionaryGetTypeID());
+    TISInputSourceRef sameSource = TISCopyCurrentASCIICapableKeyboardLayoutInputSource();
+    assert(sameSource && CFEqual(sameSource, source));
+    CFRelease(sameSource);
     CFStringRef identifier = TISGetInputSourceProperty(source, kTISPropertyInputSourceID);
     assert(identifier && CFGetTypeID(identifier) == CFStringGetTypeID());
     assert(CFEqual(TISGetInputSourceProperty(source, kTISPropertyInputSourceType), kTISTypeKeyboardLayout));
