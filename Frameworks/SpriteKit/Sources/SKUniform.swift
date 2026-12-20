@@ -84,6 +84,7 @@ extension SKUniform {
         result.publish()
         return result
     }
+#if !targetEnvironment(macCatalyst)
     var floatVector2Value: GLKVector2 {
         get { GLKVector2Make(components[0], components[1]) }
         set { put([newValue.x, newValue.y], type: 2) }
@@ -114,6 +115,7 @@ extension SKUniform {
     @objc(initWithName:floatMatrix2:) init(name: String, float value: GLKMatrix2) { super.init(); configure(name: name, type: 5); put([value.m00, value.m01, value.m10, value.m11], type: 5) }
     @objc(initWithName:floatMatrix3:) init(name: String, float value: GLKMatrix3) { super.init(); configure(name: name, type: 6); put([value.m00, value.m01, value.m02, value.m10, value.m11, value.m12, value.m20, value.m21, value.m22], type: 6) }
     @objc(initWithName:floatMatrix4:) init(name: String, float value: GLKMatrix4) { super.init(); configure(name: name, type: 7); put([value.m00, value.m01, value.m02, value.m03, value.m10, value.m11, value.m12, value.m13, value.m20, value.m21, value.m22, value.m23, value.m30, value.m31, value.m32, value.m33], type: 7) }
+#endif
 }
 
 extension SKUniform {
