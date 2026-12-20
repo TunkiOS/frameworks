@@ -9,7 +9,7 @@ The initial native module implements event creation, copying and retain
 counts, typed parameter storage, numeric coercion, event timestamps, event
 queues with posting priorities, duplicate rejection and removal, thread-local
 event loops, waiting for events, repeating and one-shot timers with suspend,
-reschedule and removal, handler registration and dispatch with
+reschedule and removal, Core Foundation run-loop integration, handler registration and dispatch with
 continuations, and secure-input nesting state. It also exposes the public Text Input Sources
 functions and property keys for Graphite’s U.S. keyboard layout, including a
 Unicode layout resource accepted by SDK UCKeyTranslate. The C
@@ -26,9 +26,9 @@ desktop selection changes remain pending.
 The ABI fixture exercises reference lifetimes, copy identity and parameters
 against public Carbon APIs on macOS. Desktop input delivery, the platform's
 secure-input facility, CF object parameter ownership, complete AppleEvent
-coercion, integration with external Core Foundation run-loop drivers, hot-key registration,
+coercion, hot-key registration,
 HITheme and the remaining HIToolbox interfaces are still pending. The
 Carbon umbrella and remaining subframeworks also require native modules.
 
-The SwiftPM build needs a released Graphite version containing its
-EventReference, EventReferenceQueue and EventTimerSchedule types and a versioned Cacao dependency.
+SwiftPM uses Graphite 0.1.2, which includes EventReference, EventReferenceQueue
+and EventTimerSchedule and requires Cacao 0.8.2.
