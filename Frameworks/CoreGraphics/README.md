@@ -46,6 +46,17 @@ primaries and transfer functions. Full color conversion, profiles for all
 named spaces, Lab calibration, network URL providers and platform color space
 creation remain incomplete.
 
+## Color values and patterns
+
+The native color interface and provider adapter share immutable `ColorValue`
+components, HDR content headroom, and basic gray/RGB/CMYK model conversion.
+The `CGColor` and `CGPattern` headers and documented exports include constant
+colors, pattern state and callback ownership, color equality, and copying.
+Bitmap contexts retain their selected fill and stroke color spaces across
+saved drawing states and accept color objects and component arrays.
+Color matching uses model conversion and indexed palettes. ICC-aware matching
+and native pattern tiling remain incomplete.
+
 ## Verification
 
 - `Scripts/test-coregraphics-affine.sh` builds a standalone framework and checks
@@ -60,6 +71,8 @@ creation remain incomplete.
   against the system and the standalone implementation.
 - `Scripts/test-coregraphics-color-spaces.sh` compares color spaces, provider
   callback lifetimes and Core Foundation type identifiers against SDK behavior.
+- `Scripts/test-coregraphics-color-values.sh` checks color component ranges,
+  pattern ownership, HDR headroom and drawing color state.
 - The released dependency graph and path and bitmap tests have been verified
   on arm64 macOS.
 
@@ -68,6 +81,6 @@ creation remain incomplete.
 This is an incremental implementation. All declarations in
 `CGAffineTransform.h` have a corresponding exported symbol. The geometry header provides rectangle operations, constants and dictionary
 representations. All documented CGPath function exports are present. Additional
-color conversion and image formats, CGColor, drawing state, fonts, PDF,
+ICC color conversion and image formats, pattern tiling, drawing state, fonts, PDF,
 display services and Swift overlay compatibility remain pending. The
 standalone framework is not yet a general replacement for CoreGraphics.
