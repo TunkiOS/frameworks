@@ -161,3 +161,19 @@ extern NSString *NSStringFromRect(NSRect value);
 extern NSRect NSRectFromString(NSString *aString);
 #endif
 #endif
+
+#if defined(__OBJC__) && (TARGET_OS_OSX || TARGET_OS_MACCATALYST)
+#import <Foundation/NSValue.h>
+#pragma clang assume_nonnull begin
+@interface NSValue (NSValueGeometryExtensions)
++ (NSValue *)valueWithPoint:(NSPoint)point __attribute__((swift_name("value(point:)")));
++ (NSValue *)valueWithSize:(NSSize)size __attribute__((swift_name("value(size:)")));
++ (NSValue *)valueWithRect:(NSRect)rect __attribute__((swift_name("value(rect:)")));
++ (NSValue *)valueWithEdgeInsets:(NSEdgeInsets)insets API_AVAILABLE(macos(10.10), ios(8.0), watchos(2.0), tvos(9.0)) __attribute__((swift_name("value(edgeInsets:)")));
+@property (readonly) NSPoint pointValue;
+@property (readonly) NSSize sizeValue;
+@property (readonly) NSRect rectValue;
+@property (readonly) NSEdgeInsets edgeInsetsValue API_AVAILABLE(macos(10.10), ios(8.0), watchos(2.0), tvos(9.0));
+@end
+#pragma clang assume_nonnull end
+#endif
