@@ -36,7 +36,7 @@ extension LAEnvironment.MechanismBiometry {
         made.kind = LABiometryType(rawValue: snapshot.biometryType) ?? .none
         made.enrolled = snapshot.biometryEnrolled
         made.lockedOut = snapshot.biometryLockedOut
-        made.digest = snapshot.biometryStateHash ?? Data()
+        made.digest = snapshot.biometryStateHash.map { Data($0) } ?? Data()
         made.describe(usable: snapshot.biometryEnrolled && !snapshot.biometryLockedOut, name: "Biometry", icon: "touchid")
         return made
     }
