@@ -163,7 +163,7 @@ Everything else. In particular:
   draws the layer and its sublayers into a context: backgrounds, borders,
   rounded corners, images (by contents rectangle and gravity), what a
   delegate or subclass draws, sublayer transforms and opacity. It leaves out
-  masks, filters, shadows and depth, as the system's does, and shape
+  masks, filters and shadows, as the system's does, and shape
   layers fill and stroke their path (the stroke cut to start and end by length) and
   gradient layers draw axial, radial and conic gradients (the conic one turns
   clockwise from the direction of the end point, a choice made without a
@@ -172,10 +172,15 @@ Everything else. In particular:
   replicators draw their sublayers once per instance (without the color
   offsets); emitters draw the particles of a seeded simulation at the time
   since the layer was made (cell images tinted by the cell color, with its color offsets and
-  speeds; the cells a cell makes are born along its life; no depth); tiled layers draw as one piece through
+  speeds; the cells a cell makes are born along its life); tiled layers draw as one piece through
   their delegate. `shouldRasterize`, `filters`, `mask` and shadows are kept
   but have no effect (hit testing ignores a layer's mask, and the
-  conversions use only the planar part of a transform, not its depth).
+  conversions use only the planar part of a transform, not its depth). A
+  sublayer whose transform reaches into depth (perspective, a turn about x or y)
+  is drawn flat into an image and laid on its projected rectangle in 16 by 16
+  pieces; the order of sublayers is still by `zPosition` alone, so layers that
+  pass through one another are not intersected, and a `sublayerTransform` is
+  applied in the plane only.
 - No commit step runs layout or display: `layoutIfNeeded` and
   `displayIfNeeded` are called by the program.
 - The constants are exported data symbols, defined in `Sources/Constants.m`
@@ -187,7 +192,7 @@ Everything else. In particular:
   nothing is blurred. `CAMetalLayer` and `CAEAGLLayer` keep their settings but
   have no GPU behind them (`nextDrawable` is nil). `CAOpenGLLayer` (macOS only, behind `TARGET_OS_OSX`) keeps its settings and
   draws nothing: there is no OpenGL context. Absent are `CATransformLayer`'s hit-testing and flattening rules.
-- In the subclasses: `CAEmitterCell`'s `CAMediaTiming` conformance, and drawing with depth.
+- In the subclasses: `CAEmitterCell`'s `CAMediaTiming` conformance.
 - In `CATransaction`: the timing function setting.
 - The animation classes' `CAAction` conformances;
   `preferredFrameRateRange`; `CATransition.filter`.
