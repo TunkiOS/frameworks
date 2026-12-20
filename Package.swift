@@ -31,6 +31,7 @@ let frameworks = [
     Framework(name: "MobileWiFi", hasPrivate: true, usesPlatform: true),
     Framework(name: "DeviceCheck", hasPrivate: true, hasConstants: true),
     Framework(name: "CoreTelephony", hasPrivate: true, hasConstants: true),
+    Framework(name: "WatchConnectivity", hasPrivate: true, hasConstants: true, objcPlatforms: [.iOS, .macCatalyst]),
 ]
 let packageDependencies: [Package.Dependency] = [
     .package(url: "https://github.com/TunkiOS/Platform.git", revision: "1b64c28f7eafba1b7a10ec2564f9f2c6182ea7ad"),
@@ -42,6 +43,7 @@ let frameworks = [
     Framework(name: "HIToolbox", hasPrivate: true, privateDependencies: [.product(name: "GraphiteCore", package: "Graphite"), .product(name: "GraphiteEvents", package: "Graphite")], privateIsDynamic: true),
     Framework(name: "DeviceCheck", hasPrivate: true, hasConstants: true),
     Framework(name: "CoreTelephony", hasPrivate: true, hasConstants: true),
+    Framework(name: "WatchConnectivity", hasPrivate: true, hasConstants: true, objcPlatforms: [.iOS, .macCatalyst]),
     Framework(name: "PushKit", hasPrivate: true),
     Framework(name: "BackgroundTasks", hasPrivate: true),
     Framework(name: "CoreBluetooth", hasPrivate: true, privateDependencies: [.product(name: "Bluetooth", package: "Bluetooth")], privateIsDynamic: true),
