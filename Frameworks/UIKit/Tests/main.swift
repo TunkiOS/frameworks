@@ -11,5 +11,8 @@ runControllerTests()
 runGestureTests()
 runGestureTests2()
 runContainerTests()
+runDrawingTests()
+runImageTests()
+runBezierPathTests()
 if failures == 0 { print("ok") }
 exit(failures == 0 ? 0 : 1)
