@@ -1,0 +1,5 @@
+module UIKit {
+    umbrella header "UIKit/UIKit.h"
+    export *
+    module * { export * }
+}
