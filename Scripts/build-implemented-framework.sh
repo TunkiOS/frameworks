@@ -63,7 +63,10 @@ case $target in
     # Catalyst's own frameworks directory is left off the search path: the
     # SDK's UIKit is in it, and a module of that name must be ours. A
     # framework that needs another one from there gets it by name.
-    flags+=(-I "$support/usr/lib/swift" -Xcc -isystem -Xcc "$support/usr/include") ;;
+    flags+=(-I "$support/usr/lib/swift" -Xcc -isystem -Xcc "$support/usr/include")
+    # A framework with a UsesSDKFrameworks file imports the SDK's own UIKit (and the rest of
+    # Catalyst's frameworks), searched after this build's directory.
+    [ ! -f "$src/UsesSDKFrameworks" ] || flags+=(-F "$support/System/Library/Frameworks") ;;
 esac
 # A framework's install name can be versioned on macOS and can differ from
 # the directory used to find it in the Catalyst SDK. Use the SDK's declared
