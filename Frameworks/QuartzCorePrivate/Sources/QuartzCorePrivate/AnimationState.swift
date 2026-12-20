@@ -81,6 +81,11 @@ public final class AnimationState {
     public var subtype: String?
     public var startProgress: Float = 0
     public var endProgress: Float = 1
+    /// The filter a transition applies, as the class keeps it.
+    public var transitionFilter: Any?
+
+    /// The lowest, highest and preferred frame rates the animation asks for; 0 for no preference.
+    public var frameRate: (minimum: Float, maximum: Float, preferred: Float) = (0, 0, 0)
 
     // A group.
     /// The animations as the group's class keeps them, and their states.
@@ -90,6 +95,8 @@ public final class AnimationState {
     /// Takes on every setting of another state.
     public func assign(from other: AnimationState) {
         timing = other.timing
+        transitionFilter = other.transitionFilter
+        frameRate = other.frameRate
         kind = other.kind
         timingFunction = other.timingFunction
         easing = other.easing

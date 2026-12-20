@@ -73,6 +73,9 @@ public enum Transactions {
         finish(done)
     }
 
+    /// How many explicit transactions are open; 0 when only the implicit one is.
+    public static var depth: Int { stack.count }
+
     /// A value stored in the current transaction.
     public static func value(forKey key: String) -> Any? { current.values[key] }
 
