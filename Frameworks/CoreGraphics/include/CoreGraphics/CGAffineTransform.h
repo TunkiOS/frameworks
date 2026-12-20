@@ -1,16 +1,6 @@
 #pragma once
 #include <CoreGraphics/CGGeometry.h>
 
-/// Four linear coefficients followed by horizontal and vertical translation.
-typedef struct CGAffineTransform { CGFloat a, b, c, d, tx, ty; } CGAffineTransform;
-/// Decomposition into scale, shear, rotation and translation.
-typedef struct CGAffineTransformComponents {
-    CGSize scale;
-    CGFloat horizontalShear;
-    CGFloat rotation;
-    CGVector translation;
-} CGAffineTransformComponents;
-
 /// The transformation that leaves points unchanged.
 extern const CGAffineTransform CGAffineTransformIdentity;
 /// Constructs a transform from all six coefficients.
