@@ -146,16 +146,18 @@ fields are typed by the Objective-C headers (enums, option sets,
 
 Everything else. In particular:
 
-- Implicit animations are an approximation. The system starts them only for
-  layers in a rendered tree, after the first commit (its own standalone
-  layers, read through the public API, ask no action for any key and start
-  none). Here a layer with a superlayer answers `action(forKey:)`, when
-  nothing else does, with an animation from the value shown to the new one,
+- Implicit animations follow the system's rule that a layer must be in a
+  tree and committed (`hasBeenCommitted`: a transaction has ended, or
+  `CATransaction.flush()` or the main queue's next turn has come, since it
+  joined). Its own standalone layers, read through the public API, ask no
+  action for any key and start none. Then `action(forKey:)`, when nothing
+  else answers, gives an animation from the value shown to the new one,
   lasting `CATransaction.animationDuration`, for the geometry, color, opacity,
   border and shadow keys and the shape, gradient, text and replicator keys
   that are numbers or colors. A change from no color (nil) starts none.
-  There is no first-commit rule, so a layer added to a tree and changed at
-  once animates here and does not in the system.
+  The transaction's timing function is not applied. The first commit is
+  noted for a layer when it joins a tree, not when a render server would
+  take it, so it can differ in timing from the system's.
 - `transform.rotation.x` and `.y` read and set a rotation by the simple
   rule (the angle of one row of the matrix), which is right for a single
   rotation and not for a matrix that combines turns about several axes.
@@ -186,16 +188,15 @@ Everything else. In particular:
 - The constants are exported data symbols, defined in `Sources/Constants.m`
   (the build script compiles C and Objective-C sources beside the Swift).
 - `NSValue` boxing of `CATransform3D` (the Swift overlay in `QuartzCore/` has
-  its bridging), `hasBeenCommitted`, `contentsAreFlipped`,
-  the `onOrderIn` and `onOrderOut` actions firing. `CAFilter` and `CABackdropLayer` (not in the public SDK) keep
+  its bridging). `CAFilter` and `CABackdropLayer` (not in the public SDK) keep
   their settings and read the blur and saturation the filters ask for;
   nothing is blurred. `CAMetalLayer` and `CAEAGLLayer` keep their settings but
-  have no GPU behind them (`nextDrawable` is nil). `CAOpenGLLayer` (macOS only, behind `TARGET_OS_OSX`) keeps its settings and
-  draws nothing: there is no OpenGL context. Absent are `CATransformLayer`'s hit-testing and flattening rules.
+  have no GPU behind them (`nextDrawable` is nil). `CAOpenGLLayer` (macOS only,
+  behind `TARGET_OS_OSX`) keeps its settings and draws nothing: there is no
+  OpenGL context. Absent are `CATransformLayer`'s hit-testing and flattening
+  rules. `preferredFrameRateRange` is kept and nothing uses it.
 - In the subclasses: `CAEmitterCell`'s `CAMediaTiming` conformance.
 - In `CATransaction`: the timing function setting.
-- The animation classes' `CAAction` conformances;
-  `preferredFrameRateRange`; `CATransition.filter`.
 - Applying `rotationMode` along a path (it is stored and copied only).
 - The settling time of a spring that is allowed to be overdamped: the
   system's figures were observed to follow a different rule (see
