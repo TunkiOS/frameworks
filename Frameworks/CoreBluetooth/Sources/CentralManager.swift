@@ -356,6 +356,12 @@ extension CBCentralManager: RadioListener {
         }
     }
 
+    func radioMTUChanged(device: String, mtu: UInt16) {
+        CBPlatform.shared.locked {
+            known[device]?.setMaximumWriteLength(max(20, Int(mtu) - 3))
+        }
+    }
+
     func radioDisconnected(device: String, reason: TKPStatus) {
         let result = CBPlatform.shared.locked { () -> (CBPeripheral, Bool)? in
             guard let target = known[device] else { return nil }
