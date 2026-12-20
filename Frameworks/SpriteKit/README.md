@@ -3,10 +3,12 @@
 Status: the native interface is complete for the documented Objective-C API.
 All 43 SDK headers are declared in `include/SpriteKit` and implemented with
 Swift `@objc @implementation` classes over `SpriteKitPrivate` (plus
-`Sources/Constants.m` for what Swift cannot express, below). Only
-`SKTransition` has real behavior so far; the other classes return their
-documented starting values and do nothing else. Their behavior moves into
-`SpriteKitPrivate` and swift-sprite next.
+`Sources/Constants.m` for what Swift cannot express, below). The classes run
+on swift-sprite: nodes, scenes, actions, textures and atlases, sprites, labels,
+shapes, emitters, tile maps, physics, fields, constraints, transitions and scene
+files all have behavior, and `SKView` draws through a CPU renderer. What is not
+done is listed under each section below (custom GLSL shaders, 3D nodes, and the
+engine gaps noted there).
 
 `SpriteKitPrivate` is a direct SwiftPM library product that builds on
 [swift-sprite](https://github.com/PureSwift/swift-sprite) (MIT): its scene
