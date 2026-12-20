@@ -53,6 +53,9 @@ The SDK ships `SpriteView` in a separate framework, `_SpriteKit_SwiftUI`
 (`Frameworks/_SpriteKit_SwiftUI`, a Swift-only framework over this one and the
 SDK's SwiftUI). Its scan on all seven targets has no missing declarations except
 the implicit `SpriteView.Body` alias of an opaque type, which cannot be written.
+`Scripts/check-framework-abi.sh` folds a `_<Framework>_*` overlay built beside the
+framework into the framework's scan, so the SpriteKit scan reports that one
+declaration too. It is the only documented declaration left.
 It wraps `SKView` and applies its options to it; it inherits the stub behavior
 of the classes it uses.
 
