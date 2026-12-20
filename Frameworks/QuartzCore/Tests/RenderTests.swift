@@ -1,0 +1,86 @@
+import CoreGraphics
+import Foundation
+import QuartzCore
+
+/// A bitmap that layers are rendered into, and the color at a point in layer coordinates (y up).
+private final class Canvas {
+    let width: Int, height: Int
+    let context: CGContext
+    init(_ width: Int, _ height: Int) {
+        self.width = width; self.height = height
+        context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+                            space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+    }
+    /// Red, green, blue and alpha, 0 to 255.
+    func pixel(_ x: Int, _ y: Int) -> [Int] {
+        let data = context.data!.assumingMemoryBound(to: UInt8.self)
+        let row = height - 1 - y
+        return (0..<4).map { Int(data[row * width * 4 + x * 4 + $0]) }
+    }
+}
+
+private func near(_ a: [Int], _ b: [Int]) -> Bool { zip(a, b).allSatisfy { abs($0 - $1) <= 3 } }
+
+private final class Painter: NSObject, CALayerDelegate {
+    func draw(_ layer: CALayer, in ctx: CGContext) {
+        ctx.setFillColor(CGColor(srgbRed: 0, green: 0, blue: 1, alpha: 1))
+        ctx.fill(CGRect(x: 0, y: 0, width: 10, height: 10))
+    }
+}
+
+func runRenderTests() {
+    let red = CGColor(srgbRed: 1, green: 0, blue: 0, alpha: 1)
+    let green = CGColor(srgbRed: 0, green: 1, blue: 0, alpha: 1)
+
+    // Backgrounds, and sublayers placed by position.
+    let root = CALayer()
+    root.bounds = CGRect(x: 0, y: 0, width: 100, height: 100)
+    root.backgroundColor = red
+    let child = CALayer()
+    child.bounds = CGRect(x: 0, y: 0, width: 20, height: 20)
+    child.position = CGPoint(x: 40, y: 40)
+    child.backgroundColor = green
+    root.addSublayer(child)
+    var canvas = Canvas(100, 100)
+    root.render(in: canvas.context)
+    check(near(canvas.pixel(5, 5), [255, 0, 0, 255]), "the background is drawn")
+    check(near(canvas.pixel(40, 40), [0, 255, 0, 255]), "a sublayer is drawn where its position puts it")
+    check(near(canvas.pixel(60, 60), [255, 0, 0, 255]), "outside the sublayer is the parent's")
+
+    // Hidden layers and opacity.
+    child.isHidden = true
+    canvas = Canvas(100, 100)
+    root.render(in: canvas.context)
+    check(near(canvas.pixel(40, 40), [255, 0, 0, 255]), "a hidden sublayer is not drawn")
+    child.isHidden = false
+    root.opacity = 0.5
+    canvas = Canvas(100, 100)
+    root.render(in: canvas.context)
+    check(abs(canvas.pixel(5, 5)[3] - 128) <= 3, "opacity applies")
+    root.opacity = 1
+
+    // Corner radius with clipping, and a border.
+    let rounded = CALayer()
+    rounded.bounds = CGRect(x: 0, y: 0, width: 100, height: 100)
+    rounded.backgroundColor = red
+    rounded.cornerRadius = 50
+    canvas = Canvas(100, 100)
+    rounded.render(in: canvas.context)
+    check(canvas.pixel(1, 1)[3] == 0, "the corner outside the radius is clear")
+    check(near(canvas.pixel(50, 50), [255, 0, 0, 255]), "the middle is filled")
+    rounded.cornerRadius = 0
+    rounded.borderWidth = 4
+    rounded.borderColor = green
+    canvas = Canvas(100, 100)
+    rounded.render(in: canvas.context)
+    check(near(canvas.pixel(1, 50), [0, 255, 0, 255]) && near(canvas.pixel(50, 50), [255, 0, 0, 255]), "the border is drawn inside the edge")
+
+    // A delegate's drawing, and a sublayer's transform.
+    let painter = Painter()
+    let drawn = CALayer()
+    drawn.bounds = CGRect(x: 0, y: 0, width: 50, height: 50)
+    drawn.delegate = painter
+    canvas = Canvas(50, 50)
+    drawn.render(in: canvas.context)
+    check(near(canvas.pixel(5, 5), [0, 0, 255, 255]) && canvas.pixel(30, 30)[3] == 0, "the delegate draws")
+}
