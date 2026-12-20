@@ -1,3 +1,4 @@
+#if os(macOS)
 import Foundation
 
 // A tracking area is a record: where, what to report, who to tell. The
@@ -28,3 +29,4 @@ extension NSTrackingArea {
     /// The dictionary given at creation.
     @objc var userInfo: [AnyHashable: Any]? { areaUserInfo }
 }
+#endif
