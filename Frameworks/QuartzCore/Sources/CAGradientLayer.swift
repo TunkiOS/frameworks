@@ -36,7 +36,7 @@ extension CAGradientLayer {
         }
     }
 
-    /// Draws the gradient over the bounds, for rendering: axial along the line from the start point to the end point, radial outward from the start point, and conic (not drawn yet) as nothing.
+    /// Draws the gradient over the bounds, for rendering: axial along the line from the start point to the end point, radial outward from the start point, and conic in wedges turning clockwise from the direction of the end point.
     @objc(_compatDrawOwnContentsInContext:) public override func _compatDrawOwnContents(in ctx: CGContext) {
         let colors = (gradient.colors ?? []).compactMap { value -> CGColor? in
             let object = value as CFTypeRef
@@ -60,6 +60,27 @@ extension CAGradientLayer {
             ctx.drawRadialGradient(made, startCenter: start, startRadius: 0, endCenter: start, endRadius: radius, options: .drawsAfterEndLocation)
         case "axial":
             ctx.drawLinearGradient(made, start: start, end: end, options: extend)
+        case "conic":
+            // Wedges, each the color at its middle, turning clockwise from the direction of the end point.
+            let rgb = colors.compactMap { $0.converted(to: space, intent: .defaultIntent, options: nil)?.components?.map(Double.init) }
+            guard rgb.count == colors.count, let first = rgb.first else { return }
+            let reach = hypot(b.width, b.height) + hypot(start.x - b.midX, start.y - b.midY)
+            let origin = atan2(end.y - start.y, end.x - start.x)
+            let steps = 360
+            for step in 0..<steps {
+                let t = (Double(step) + 0.5) / Double(steps)
+                let c = GradientSampling.components(at: t, colors: rgb, locations: usable.map { $0.map(Double.init) })
+                guard c.count == first.count, c.count >= 4 else { continue }
+                let a0 = origin - 2 * Double.pi * Double(step) / Double(steps)
+                // Each wedge runs a little into the next, which is drawn over it, so no seam is left between them.
+                let a1 = origin - 2 * Double.pi * (Double(step) + 1.5) / Double(steps)
+                ctx.setFillColor(CGColor(colorSpace: space, components: c.map { CGFloat($0) })!)
+                ctx.move(to: start)
+                ctx.addLine(to: CGPoint(x: start.x + reach * cos(a0), y: start.y + reach * sin(a0)))
+                ctx.addLine(to: CGPoint(x: start.x + reach * cos(a1), y: start.y + reach * sin(a1)))
+                ctx.closePath()
+                ctx.fillPath()
+            }
         default: break
         }
     }
