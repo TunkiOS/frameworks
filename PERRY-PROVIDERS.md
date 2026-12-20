@@ -74,7 +74,7 @@ The framework names are joined from actual loader provider-name mapping and inst
 | SecurityInterface | macOS | PerryAppKit | 10 | 0 | 126 | 126 | 20 | 51 | Pending |
 | ServiceManagement | Catalyst, macOS | PerryUniformTypeIdentifiers | 1 | 0 | 40–41 | 40–41 | 13–14 | 20–21 | Pending |
 | Social | iOS, Simulator, Catalyst, macOS | PerryUIKit | 4 | 0 | 36–62 | 36–62 | 9–13 | 140–207 | Pending |
-| SpriteKit | iOS, Simulator, Catalyst, macOS | PerrySceneKit | 4 | 0 | 930–958 | 930–953 | 96 | 90–94 | Shared SpriteKitPrivate module on swift-sprite (transitions, tile rules); headers and native classes pending |
+| SpriteKit | iOS, Simulator, Catalyst, macOS | PerrySceneKit | 4 | 0 | 930–958 | 930–953 | 96 | 90–94 | Shared SpriteKitPrivate module on swift-sprite (transitions, tile rules); native SKTransition done; remaining headers and classes pending |
 | StoreKit | iOS, Simulator, Catalyst, macOS | PerryStoreKit | 22 | 7 | 343–347 | 231–343 | 54–92 | 2496–2577 | Pending |
 | UIKit | iOS, Simulator, Catalyst | PerryUIKit | 556 | 205 | 10537–10576 | 10238–10456 | 1722–1814 | 18879–18902 | Existing partial native framework |
 | UniformTypeIdentifiers | iOS, Simulator, Catalyst, macOS | PerryUniformTypeIdentifiers | 4 | 0 | 187 | 187 | 145 | 102–110 | Pending |
