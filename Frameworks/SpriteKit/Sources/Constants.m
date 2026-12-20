@@ -1,0 +1,482 @@
+#import <SpriteKit/SpriteKit.h>
+#import <objc/runtime.h>
+
+// SK3DNode is written here, not in Swift: its properties are SceneKit objects, and importing SceneKit
+// into the Swift module would link the whole of it (and, through it, the system's own SpriteKit).
+@implementation SK3DNode
+
+@synthesize viewportSize = _viewportSize;
+@synthesize scnScene = _scnScene;
+@synthesize sceneTime = _sceneTime;
+@synthesize playing = _playing;
+@synthesize loops = _loops;
+@synthesize pointOfView = _pointOfView;
+@synthesize autoenablesDefaultLighting = _autoenablesDefaultLighting;
+
+- (instancetype)initWithViewportSize:(CGSize)viewportSize {
+    self = [super init];
+    if (self) _viewportSize = viewportSize;
+    return self;
+}
+- (nullable instancetype)initWithCoder:(NSCoder *)decoder {
+    self = [super initWithCoder:decoder];
+    return self;
+}
++ (instancetype)nodeWithViewportSize:(CGSize)viewportSize { return [[self alloc] initWithViewportSize:viewportSize]; }
+- (NSArray<SCNHitTestResult *> *)hitTest:(CGPoint)point options:(NSDictionary<NSString *, id> *)options { return @[]; }
+- (vector_float3)projectPoint:(vector_float3)point { return point; }
+- (vector_float3)unprojectPoint:(vector_float3)point { return point; }
+
+@end
+
+#if !TARGET_OS_IPHONE
+
+// A reference that does not retain its target, kept as an associated object.
+@interface SKWeakBox : NSObject
+@property (nonatomic, weak) id target;
+@end
+@implementation SKWeakBox
+@end
+
+static char const kRole, kRoleDescription, kSubrole, kFrame, kParent, kChildren, kHelp, kLabel, kElement, kEnabled;
+
+static id stored(id owner, void const *key) { return objc_getAssociatedObject(owner, key); }
+static void store(id owner, void const *key, id value, objc_AssociationPolicy policy) {
+    objc_setAssociatedObject(owner, key, value, policy);
+}
+
+/// The accessibility attributes of a node, kept outside the node because a category has no storage of its own.
+@implementation SKNode (NSAccessibility)
+
+- (BOOL)isAccessibilityElement { return [stored(self, &kElement) boolValue]; }
+- (void)setAccessibilityElement:(BOOL)value { store(self, &kElement, @(value), OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+- (NSString *)accessibilityRole { return stored(self, &kRole); }
+- (void)setAccessibilityRole:(NSString *)value { store(self, &kRole, value, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (NSString *)accessibilityRoleDescription { return stored(self, &kRoleDescription); }
+- (void)setAccessibilityRoleDescription:(NSString *)value { store(self, &kRoleDescription, value, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (NSString *)accessibilitySubrole { return stored(self, &kSubrole); }
+- (void)setAccessibilitySubrole:(NSString *)value { store(self, &kSubrole, value, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (CGRect)accessibilityFrame { NSValue *v = stored(self, &kFrame); return v ? v.rectValue : CGRectZero; }
+- (void)setAccessibilityFrame:(CGRect)value { store(self, &kFrame, [NSValue valueWithRect:value], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+- (id)accessibilityParent { return ((SKWeakBox *)stored(self, &kParent)).target; }
+- (void)setAccessibilityParent:(id)value {
+    SKWeakBox *box = [SKWeakBox new];
+    box.target = value;
+    store(self, &kParent, box, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+}
+- (NSArray *)accessibilityChildren { return stored(self, &kChildren); }
+- (void)setAccessibilityChildren:(NSArray *)value { store(self, &kChildren, value, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (NSString *)accessibilityHelp { return stored(self, &kHelp); }
+- (void)setAccessibilityHelp:(NSString *)value { store(self, &kHelp, value, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (NSString *)accessibilityLabel { return stored(self, &kLabel); }
+- (void)setAccessibilityLabel:(NSString *)value { store(self, &kLabel, value, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (BOOL)isAccessibilityEnabled { return [stored(self, &kEnabled) boolValue]; }
+- (void)setAccessibilityEnabled:(BOOL)value { store(self, &kEnabled, @(value), OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+- (id)accessibilityHitTest:(CGPoint)point { return nil; }
+
+@end
+
+#endif
+
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wobjc-protocol-method-implementation"
+// Class factories and event helpers declared in the headers. Swift imports a factory such as
+// +uniformWithName: as an initializer, so the Swift implementation cannot define it as a class method;
+// these forward to the matching initializer, or make a default object.
+@implementation SKAction (SKImplementation)
++ (nullable SKAction *) actionNamed:(NSString *)name {
+    return [[self alloc] init];
+}
++ (nullable SKAction *) actionNamed:(NSString *)name duration:(NSTimeInterval)duration {
+    return [[self alloc] init];
+}
++ (nullable SKAction *) actionNamed:(NSString *)name fromURL:(NSURL *)url {
+    return [[self alloc] init];
+}
++ (nullable SKAction *) actionNamed:(NSString *)name fromURL:(NSURL *)url duration:(NSTimeInterval)duration {
+    return [[self alloc] init];
+}
+@end
+@implementation SKAttribute (SKImplementation)
++ (instancetype) attributeWithName:(NSString*)name type:(SKAttributeType)type {
+    return [[self alloc] initWithName:name type:type];
+}
+@end
+@implementation SKAttributeValue (SKImplementation)
++ (instancetype) valueWithFloat:(float)value {
+    return [[self alloc] init];
+}
++ (instancetype) valueWithVectorFloat2:(vector_float2)value {
+    return [[self alloc] init];
+}
++ (instancetype) valueWithVectorFloat3:(vector_float3)value {
+    return [[self alloc] init];
+}
++ (instancetype) valueWithVectorFloat4:(vector_float4)value {
+    return [[self alloc] init];
+}
+@end
+@implementation SKRange (SKImplementation)
++ (instancetype) rangeWithLowerLimit:(CGFloat)lower upperLimit:(CGFloat)upper {
+    return [[self alloc] initWithLowerLimit:lower upperLimit:upper];
+}
++ (instancetype) rangeWithLowerLimit:(CGFloat)lower {
+    return [[self alloc] init];
+}
++ (instancetype) rangeWithUpperLimit:(CGFloat)upper {
+    return [[self alloc] init];
+}
++ (instancetype) rangeWithConstantValue:(CGFloat)value {
+    return [[self alloc] init];
+}
++ (instancetype) rangeWithValue:(CGFloat)value variance:(CGFloat)variance {
+    return [[self alloc] init];
+}
+@end
+@implementation SKLabelNode (SKImplementation)
++ (instancetype) labelNodeWithAttributedText:(nullable NSAttributedString *)attributedText {
+    return [[self alloc] init];
+}
++ (instancetype) labelNodeWithFontNamed:(nullable NSString *)fontName {
+    return [[self alloc] initWithFontNamed:fontName];
+}
+@end
+@implementation SKMutableTexture (SKImplementation)
++ (instancetype) mutableTextureWithSize:(CGSize)size {
+    return [[self alloc] init];
+}
+@end
+@implementation SKNode (SKImplementation)
++ (instancetype) node {
+    return [[self alloc] init];
+}
++ (nullable instancetype) nodeWithFileNamed:(NSString*)filename {
+    return [[self alloc] init];
+}
++ (nullable instancetype) nodeWithFileNamed:(NSString *)filename securelyWithClasses:(NSSet<Class> *)classes andError:(NSError **)error {
+    return [[self alloc] init];
+}
+@end
+#if !(TARGET_OS_OSX && !TARGET_OS_MACCATALYST)
+@implementation UITouch (SKImplementation)
+- (CGPoint) locationInNode:(SKNode *)node {
+    return (CGPoint){0};
+}
+- (CGPoint) previousLocationInNode:(SKNode *)node {
+    return (CGPoint){0};
+}
+@end
+#endif
+#if TARGET_OS_OSX && !TARGET_OS_MACCATALYST
+@implementation NSEvent (SKImplementation)
+- (CGPoint) locationInNode:(SKNode *)node {
+    return (CGPoint){0};
+}
+@end
+#endif
+@implementation SKPhysicsBody (SKImplementation)
++ (SKPhysicsBody *) bodyWithCircleOfRadius:(CGFloat)r {
+    return [[self alloc] init];
+}
++ (SKPhysicsBody *) bodyWithCircleOfRadius:(CGFloat)r center:(CGPoint)center {
+    return [[self alloc] init];
+}
++ (SKPhysicsBody *) bodyWithRectangleOfSize:(CGSize)s {
+    return [[self alloc] init];
+}
++ (SKPhysicsBody *) bodyWithRectangleOfSize:(CGSize)s center:(CGPoint)center {
+    return [[self alloc] init];
+}
++ (SKPhysicsBody *) bodyWithPolygonFromPath:(CGPathRef)path {
+    return [[self alloc] init];
+}
++ (SKPhysicsBody *) bodyWithEdgeFromPoint:(CGPoint)p1 toPoint:(CGPoint)p2 {
+    return [[self alloc] init];
+}
++ (SKPhysicsBody *) bodyWithEdgeChainFromPath:(CGPathRef)path {
+    return [[self alloc] init];
+}
++ (SKPhysicsBody *) bodyWithEdgeLoopFromPath:(CGPathRef)path {
+    return [[self alloc] init];
+}
++ (SKPhysicsBody *) bodyWithEdgeLoopFromRect:(CGRect)rect {
+    return [[self alloc] init];
+}
++ (SKPhysicsBody *) bodyWithTexture:(SKTexture*)texture size:(CGSize)size {
+    return [[self alloc] init];
+}
++ (SKPhysicsBody *) bodyWithTexture:(SKTexture*)texture alphaThreshold:(float)alphaThreshold size:(CGSize)size {
+    return [[self alloc] init];
+}
++ (SKPhysicsBody *) bodyWithBodies:(NSArray<SKPhysicsBody*> *)bodies {
+    return [[self alloc] init];
+}
+@end
+@implementation SKReferenceNode (SKImplementation)
++ (instancetype) referenceNodeWithFileNamed:(NSString *)fileName {
+    return [[self alloc] initWithFileNamed:fileName];
+}
++ (instancetype) referenceNodeWithURL:(NSURL *)referenceURL {
+    return [[self alloc] init];
+}
+@end
+@implementation SKScene (SKImplementation)
++ (instancetype) sceneWithSize:(CGSize)size {
+    return [[self alloc] init];
+}
+@end
+@implementation SKShader (SKImplementation)
++ (instancetype) shader {
+    return [[self alloc] init];
+}
++ (instancetype) shaderWithSource:(NSString *)source {
+    return [[self alloc] initWithSource:source];
+}
++ (instancetype) shaderWithSource:(NSString *)source uniforms:(NSArray<SKUniform*> *)uniforms {
+    return [[self alloc] initWithSource:source uniforms:uniforms];
+}
++ (instancetype) shaderWithFileNamed:(NSString *)name {
+    return [[self alloc] init];
+}
+@end
+@implementation SKShapeNode (SKImplementation)
++ (instancetype) shapeNodeWithPath:(CGPathRef)path centered:(BOOL)centered {
+    return [[self alloc] init];
+}
++ (instancetype) shapeNodeWithRect:(CGRect)rect {
+    return [[self alloc] init];
+}
++ (instancetype) shapeNodeWithRectOfSize:(CGSize)size {
+    return [[self alloc] init];
+}
++ (instancetype) shapeNodeWithRect:(CGRect)rect cornerRadius:(CGFloat)cornerRadius {
+    return [[self alloc] init];
+}
++ (instancetype) shapeNodeWithRectOfSize:(CGSize)size cornerRadius:(CGFloat)cornerRadius {
+    return [[self alloc] init];
+}
++ (instancetype) shapeNodeWithCircleOfRadius:(CGFloat)radius {
+    return [[self alloc] init];
+}
++ (instancetype) shapeNodeWithEllipseInRect:(CGRect)rect {
+    return [[self alloc] init];
+}
++ (instancetype) shapeNodeWithEllipseOfSize:(CGSize)size {
+    return [[self alloc] init];
+}
++ (instancetype) shapeNodeWithPoints:(CGPoint *)points count:(size_t)numPoints {
+    return [[self alloc] init];
+}
++ (instancetype) shapeNodeWithSplinePoints:(CGPoint *)points count:(size_t)numPoints {
+    return [[self alloc] init];
+}
+@end
+@implementation SKSpriteNode (SKImplementation)
++ (instancetype) spriteNodeWithTexture:(nullable SKTexture *)texture size:(CGSize)size {
+    return [[self alloc] init];
+}
++ (instancetype) spriteNodeWithTexture:(nullable SKTexture *)texture {
+    return [[self alloc] initWithTexture:texture];
+}
++ (instancetype) spriteNodeWithTexture:(nullable SKTexture *)texture normalMap:(nullable SKTexture *)normalMap {
+    return [[self alloc] init];
+}
++ (instancetype) spriteNodeWithImageNamed:(NSString *)name {
+    return [[self alloc] initWithImageNamed:name];
+}
++ (instancetype) spriteNodeWithImageNamed:(NSString *)name normalMapped:(BOOL)generateNormalMap {
+    return [[self alloc] init];
+}
++ (instancetype) spriteNodeWithColor:(SKColor *)color size:(CGSize)size {
+    return [[self alloc] initWithColor:color size:size];
+}
+@end
+@implementation SKTexture (SKImplementation)
++ (instancetype) textureWithImageNamed:(NSString *)name {
+    return [[self alloc] init];
+}
++ (instancetype) textureWithRect:(CGRect)rect inTexture:(SKTexture *)texture {
+    return [[self alloc] init];
+}
++ (instancetype) textureVectorNoiseWithSmoothness:(CGFloat)smoothness size:(CGSize)size {
+    return [[self alloc] init];
+}
++ (instancetype) textureNoiseWithSmoothness:(CGFloat)smoothness size:(CGSize)size grayscale:(BOOL)grayscale {
+    return [[self alloc] init];
+}
++ (instancetype) textureWithCGImage:(CGImageRef)image {
+    return [[self alloc] init];
+}
+#if TARGET_OS_IPHONE
++ (instancetype) textureWithImage:(UIImage *)image {
+    return [[self alloc] init];
+}
+#endif
+#if !TARGET_OS_IPHONE
++ (instancetype) textureWithImage:(NSImage *)image {
+    return [[self alloc] init];
+}
+#endif
++ (instancetype) textureWithData:(NSData *)pixelData size:(CGSize)size {
+    return [[self alloc] init];
+}
++ (instancetype) textureWithData:(NSData *)pixelData size:(CGSize)size flipped:(BOOL)flipped {
+    return [[self alloc] init];
+}
++ (instancetype) textureWithData:(NSData *)pixelData size:(CGSize)size rowLength:(unsigned int)rowLength alignment:(unsigned int)alignment {
+    return [[self alloc] init];
+}
+@end
+@implementation SKTextureAtlas (SKImplementation)
++ (instancetype) atlasNamed:(NSString *)name {
+    return [[self alloc] init];
+}
++ (instancetype) atlasWithDictionary:(NSDictionary<NSString*, id> *)properties {
+    return [[self alloc] init];
+}
+@end
+@implementation SKTileDefinition (SKImplementation)
++ (instancetype) tileDefinitionWithTexture:(SKTexture *)texture {
+    return [[self alloc] initWithTexture:texture];
+}
++ (instancetype) tileDefinitionWithTexture:(SKTexture *)texture size:(CGSize)size {
+    return [[self alloc] initWithTexture:texture size:size];
+}
++ (instancetype) tileDefinitionWithTexture:(SKTexture *)texture normalTexture:(SKTexture *)normalTexture size:(CGSize)size {
+    return [[self alloc] initWithTexture:texture normalTexture:normalTexture size:size];
+}
++ (instancetype) tileDefinitionWithTextures:(NSArray<SKTexture *> *)textures size:(CGSize)size timePerFrame:(CGFloat)timePerFrame {
+    return [[self alloc] initWithTextures:textures size:size timePerFrame:timePerFrame];
+}
++ (instancetype) tileDefinitionWithTextures:(NSArray<SKTexture *> *)textures normalTextures:(NSArray<SKTexture *> *)normalTextures size:(CGSize)size timePerFrame:(CGFloat)timePerFrame {
+    return [[self alloc] initWithTextures:textures normalTextures:normalTextures size:size timePerFrame:timePerFrame];
+}
+@end
+@implementation SKTileMapNode (SKImplementation)
++ (instancetype) tileMapNodeWithTileSet:(SKTileSet *)tileSet columns:(NSUInteger)columns rows:(NSUInteger)rows tileSize:(CGSize)tileSize {
+    return [[self alloc] initWithTileSet:tileSet columns:columns rows:rows tileSize:tileSize];
+}
++ (instancetype) tileMapNodeWithTileSet:(SKTileSet *)tileSet columns:(NSUInteger)columns rows:(NSUInteger)rows tileSize:(CGSize)tileSize fillWithTileGroup:(SKTileGroup *)tileGroup {
+    return [[self alloc] initWithTileSet:tileSet columns:columns rows:rows tileSize:tileSize fillWithTileGroup:tileGroup];
+}
++ (instancetype) tileMapNodeWithTileSet:(SKTileSet *)tileSet columns:(NSUInteger)columns rows:(NSUInteger)rows tileSize:(CGSize)tileSize tileGroupLayout:(NSArray<SKTileGroup *> *)tileGroupLayout {
+    return [[self alloc] initWithTileSet:tileSet columns:columns rows:rows tileSize:tileSize tileGroupLayout:tileGroupLayout];
+}
+@end
+@implementation SKTileSet (SKImplementation)
++ (instancetype) tileSetWithTileGroups:(NSArray<SKTileGroup *> *)tileGroups {
+    return [[self alloc] initWithTileGroups:tileGroups];
+}
++ (instancetype) tileSetWithTileGroups:(NSArray<SKTileGroup *> *)tileGroups tileSetType:(SKTileSetType)tileSetType {
+    return [[self alloc] initWithTileGroups:tileGroups tileSetType:tileSetType];
+}
++ (nullable instancetype) tileSetNamed:(NSString *)name {
+    return [[self alloc] init];
+}
++ (nullable instancetype) tileSetFromURL:(NSURL *)url {
+    return [[self alloc] init];
+}
+@end
+@implementation SKTileGroup (SKImplementation)
++ (instancetype) tileGroupWithTileDefinition:(SKTileDefinition *)tileDefinition {
+    return [[self alloc] initWithTileDefinition:tileDefinition];
+}
++ (instancetype) tileGroupWithRules:(NSArray<SKTileGroupRule *> *)rules {
+    return [[self alloc] initWithRules:rules];
+}
+@end
+@implementation SKTileGroupRule (SKImplementation)
++ (instancetype) tileGroupRuleWithAdjacency:(SKTileAdjacencyMask)adjacency tileDefinitions:(NSArray<SKTileDefinition*>*)tileDefinitions {
+    return [[self alloc] initWithAdjacency:adjacency tileDefinitions:tileDefinitions];
+}
+@end
+@implementation SKTransition (SKImplementation)
++ (SKTransition *) transitionWithCIFilter:(CIFilter *)filter duration:(NSTimeInterval)sec {
+    return [[self alloc] init];
+}
+@end
+@implementation SKUniform (SKImplementation)
++ (instancetype) uniformWithName:(NSString *)name {
+    return [[self alloc] initWithName:name];
+}
++ (instancetype) uniformWithName:(NSString *)name texture:(nullable SKTexture*)texture {
+    return [[self alloc] initWithName:name texture:texture];
+}
++ (instancetype) uniformWithName:(NSString *)name float:(float)value {
+    return [[self alloc] initWithName:name float:value];
+}
++ (instancetype) uniformWithName:(NSString *)name vectorFloat2:(vector_float2)value {
+    return [[self alloc] initWithName:name vectorFloat2:value];
+}
++ (instancetype) uniformWithName:(NSString *)name vectorFloat3:(vector_float3)value {
+    return [[self alloc] initWithName:name vectorFloat3:value];
+}
++ (instancetype) uniformWithName:(NSString *)name vectorFloat4:(vector_float4)value {
+    return [[self alloc] initWithName:name vectorFloat4:value];
+}
++ (instancetype) uniformWithName:(NSString *)name matrixFloat2x2:(matrix_float2x2)value {
+    return [[self alloc] initWithName:name matrixFloat2x2:value];
+}
++ (instancetype) uniformWithName:(NSString *)name matrixFloat3x3:(matrix_float3x3)value {
+    return [[self alloc] initWithName:name matrixFloat3x3:value];
+}
++ (instancetype) uniformWithName:(NSString *)name matrixFloat4x4:(matrix_float4x4)value {
+    return [[self alloc] initWithName:name matrixFloat4x4:value];
+}
+#if !TARGET_OS_MACCATALYST && __has_include(<GLKit/GLKMath.h>)
++ (instancetype) uniformWithName:(NSString *)name floatVector2:(GLKVector2)value {
+    return [[self alloc] initWithName:name floatVector2:value];
+}
+#endif
+#if !TARGET_OS_MACCATALYST && __has_include(<GLKit/GLKMath.h>)
++ (instancetype) uniformWithName:(NSString *)name floatVector3:(GLKVector3)value {
+    return [[self alloc] initWithName:name floatVector3:value];
+}
+#endif
+#if !TARGET_OS_MACCATALYST && __has_include(<GLKit/GLKMath.h>)
++ (instancetype) uniformWithName:(NSString *)name floatVector4:(GLKVector4)value {
+    return [[self alloc] initWithName:name floatVector4:value];
+}
+#endif
+#if !TARGET_OS_MACCATALYST && __has_include(<GLKit/GLKMath.h>)
++ (instancetype) uniformWithName:(NSString *)name floatMatrix2:(GLKMatrix2)value {
+    return [[self alloc] initWithName:name floatMatrix2:value];
+}
+#endif
+#if !TARGET_OS_MACCATALYST && __has_include(<GLKit/GLKMath.h>)
++ (instancetype) uniformWithName:(NSString *)name floatMatrix3:(GLKMatrix3)value {
+    return [[self alloc] initWithName:name floatMatrix3:value];
+}
+#endif
+#if !TARGET_OS_MACCATALYST && __has_include(<GLKit/GLKMath.h>)
++ (instancetype) uniformWithName:(NSString *)name floatMatrix4:(GLKMatrix4)value {
+    return [[self alloc] initWithName:name floatMatrix4:value];
+}
+#endif
+@end
+@implementation SKVideoNode (SKImplementation)
++ (SKVideoNode *) videoNodeWithVideoFileNamed:(NSString *)videoFile {
+    return [[self alloc] initWithVideoFileNamed:videoFile];
+}
++ (SKVideoNode *) videoNodeWithFileNamed:(NSString *)videoFile {
+    return [[self alloc] initWithFileNamed:videoFile];
+}
++ (SKVideoNode *) videoNodeWithVideoURL:(NSURL *)videoURL {
+    return [[self alloc] initWithVideoURL:videoURL];
+}
++ (SKVideoNode *) videoNodeWithURL:(NSURL *)videoURL {
+    return [[self alloc] initWithURL:videoURL];
+}
+@end
+@implementation SKWarpGeometryGrid (SKImplementation)
++ (instancetype) grid {
+    return [[self alloc] init];
+}
++ (instancetype) gridWithColumns:(NSInteger)cols rows:(NSInteger)rows {
+    return [[self alloc] init];
+}
++ (instancetype) gridWithColumns:(NSInteger)cols rows:(NSInteger)rows sourcePositions:(nullable const vector_float2 *)sourcePositions destPositions:(nullable const vector_float2 *)destPositions {
+    return [[self alloc] initWithColumns:cols rows:rows sourcePositions:sourcePositions destPositions:destPositions];
+}
+@end
+#pragma clang diagnostic pop
