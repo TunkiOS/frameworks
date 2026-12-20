@@ -273,30 +273,50 @@ static void store(id owner, void const *key, id value, objc_AssociationPolicy po
 @end
 @implementation SKSpriteNode (SKImplementation)
 + (instancetype) spriteNodeWithTexture:(nullable SKTexture *)texture size:(CGSize)size {
-    return [[self alloc] init];
+    return [[self alloc] initWithTexture:texture color:[SKColor whiteColor] size:size];
 }
 + (instancetype) spriteNodeWithTexture:(nullable SKTexture *)texture {
     return [[self alloc] initWithTexture:texture];
 }
 + (instancetype) spriteNodeWithTexture:(nullable SKTexture *)texture normalMap:(nullable SKTexture *)normalMap {
-    return [[self alloc] init];
+    SKSpriteNode *node = [[self alloc] initWithTexture:texture];
+    node.normalTexture = normalMap;
+    return node;
 }
 + (instancetype) spriteNodeWithImageNamed:(NSString *)name {
     return [[self alloc] initWithImageNamed:name];
 }
 + (instancetype) spriteNodeWithImageNamed:(NSString *)name normalMapped:(BOOL)generateNormalMap {
-    return [[self alloc] init];
+    SKSpriteNode *node = [[self alloc] initWithImageNamed:name];
+    if (generateNormalMap) node.normalTexture = [node.texture textureByGeneratingNormalMap];
+    return node;
 }
 + (instancetype) spriteNodeWithColor:(SKColor *)color size:(CGSize)size {
     return [[self alloc] initWithColor:color size:size];
 }
 @end
+@interface SKTexture (SKConfigure)
+- (void)sk_configureWithImageNamed:(NSString *)name;
+- (void)sk_configureWithRect:(CGRect)rect inTexture:(SKTexture *)texture;
+- (void)sk_configureWithCGImage:(CGImageRef)image;
+- (void)sk_configureWithData:(NSData *)data size:(CGSize)size flipped:(BOOL)flipped;
+- (void)sk_configureWithData:(NSData *)data size:(CGSize)size rowLength:(unsigned int)rowLength;
+#if TARGET_OS_IPHONE
+- (void)sk_configureWithImage:(UIImage *)image;
+#else
+- (void)sk_configureWithImage:(NSImage *)image;
+#endif
+@end
 @implementation SKTexture (SKImplementation)
 + (instancetype) textureWithImageNamed:(NSString *)name {
-    return [[self alloc] init];
+    SKTexture *texture = [[self alloc] init];
+    [texture sk_configureWithImageNamed:name];
+    return texture;
 }
 + (instancetype) textureWithRect:(CGRect)rect inTexture:(SKTexture *)texture {
-    return [[self alloc] init];
+    SKTexture *result = [[self alloc] init];
+    [result sk_configureWithRect:rect inTexture:texture];
+    return result;
 }
 + (instancetype) textureVectorNoiseWithSmoothness:(CGFloat)smoothness size:(CGSize)size {
     return [[self alloc] init];
@@ -305,26 +325,38 @@ static void store(id owner, void const *key, id value, objc_AssociationPolicy po
     return [[self alloc] init];
 }
 + (instancetype) textureWithCGImage:(CGImageRef)image {
-    return [[self alloc] init];
+    SKTexture *texture = [[self alloc] init];
+    [texture sk_configureWithCGImage:image];
+    return texture;
 }
 #if TARGET_OS_IPHONE
 + (instancetype) textureWithImage:(UIImage *)image {
-    return [[self alloc] init];
+    SKTexture *texture = [[self alloc] init];
+    [texture sk_configureWithImage:image];
+    return texture;
 }
 #endif
 #if !TARGET_OS_IPHONE
 + (instancetype) textureWithImage:(NSImage *)image {
-    return [[self alloc] init];
+    SKTexture *texture = [[self alloc] init];
+    [texture sk_configureWithImage:image];
+    return texture;
 }
 #endif
 + (instancetype) textureWithData:(NSData *)pixelData size:(CGSize)size {
-    return [[self alloc] init];
+    SKTexture *texture = [[self alloc] init];
+    [texture sk_configureWithData:pixelData size:size flipped:NO];
+    return texture;
 }
 + (instancetype) textureWithData:(NSData *)pixelData size:(CGSize)size flipped:(BOOL)flipped {
-    return [[self alloc] init];
+    SKTexture *texture = [[self alloc] init];
+    [texture sk_configureWithData:pixelData size:size flipped:flipped];
+    return texture;
 }
 + (instancetype) textureWithData:(NSData *)pixelData size:(CGSize)size rowLength:(unsigned int)rowLength alignment:(unsigned int)alignment {
-    return [[self alloc] init];
+    SKTexture *texture = [[self alloc] init];
+    [texture sk_configureWithData:pixelData size:size rowLength:rowLength];
+    return texture;
 }
 @end
 @implementation SKTextureAtlas (SKImplementation)
