@@ -1,0 +1,5 @@
+#import <Foundation/Foundation.h>
+
+NSString * const CPTemplateApplicationSceneSessionRoleApplication = @"CPTemplateApplicationSceneSessionRoleApplication";
+NSString * const CPTemplateApplicationDashboardSceneSessionRoleApplication = @"CPTemplateApplicationDashboardSceneSessionRoleApplication";
+NSString * const CPTemplateApplicationInstrumentClusterSceneSessionRoleApplication = @"CPTemplateApplicationInstrumentClusterSceneSessionRoleApplication";
