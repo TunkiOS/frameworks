@@ -59,7 +59,7 @@ public func createEvent(_ allocator: UnsafeRawPointer?, _ eventClass: UInt32, _ 
 public func copyEvent(_ event: OpaquePointer?) -> OpaquePointer? { reference(event).map { owned($0.copy()) } }
 
 @c(CopyEventAs)
-public func copyEventAs(_ event: OpaquePointer?, _ eventClass: UInt32, _ kind: UInt32) -> OpaquePointer? {
+public func copyEventAs(_ allocator: UnsafeRawPointer?, _ event: OpaquePointer?, _ eventClass: UInt32, _ kind: UInt32) -> OpaquePointer? {
     guard var copy = reference(event)?.event else { return nil }
     copy.type = EventType(eventClass: FourCharCode(eventClass), kind: kind)
     return owned(EventReference(copy))
