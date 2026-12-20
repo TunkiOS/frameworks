@@ -1,62 +1,62 @@
 #pragma once
 #import <SpriteKit/SKSpriteNode.h>
 #import <SpriteKit/SpriteKitBase.h>
-/// A set of related constants.
+/// Where the label's text sits vertically relative to the node's position.
 typedef NS_ENUM(NSInteger, SKLabelVerticalAlignmentMode) {
-    /// Label vertical alignment mode baseline.
+    /// The text baseline is at the node's position.
     SKLabelVerticalAlignmentModeBaseline    = 0,
-    /// Label vertical alignment mode center.
+    /// The text is centered vertically on the node's position.
     SKLabelVerticalAlignmentModeCenter      = 1,
-    /// Label vertical alignment mode top.
+    /// The top of the text is at the node's position.
     SKLabelVerticalAlignmentModeTop         = 2,
-    /// Label vertical alignment mode bottom.
+    /// The bottom of the text is at the node's position.
     SKLabelVerticalAlignmentModeBottom      = 3,
 } NS_ENUM_AVAILABLE(10_9, 7_0);
-/// A set of related constants.
+/// Where the label's text sits horizontally relative to the node's position.
 typedef NS_ENUM(NSInteger, SKLabelHorizontalAlignmentMode) {
-    /// Label horizontal alignment mode center.
+    /// The text is centered horizontally on the node's position.
     SKLabelHorizontalAlignmentModeCenter    = 0,
-    /// Label horizontal alignment mode left.
+    /// The text starts at the node's position and extends to the right.
     SKLabelHorizontalAlignmentModeLeft      = 1,
-    /// Label horizontal alignment mode right.
+    /// The text ends at the node's position.
     SKLabelHorizontalAlignmentModeRight     = 2,
 } NS_ENUM_AVAILABLE(10_9, 7_0);
 NS_ASSUME_NONNULL_BEGIN
-/// The label node class.
+/// A node that draws a string of text.
 SK_EXPORT @interface SKLabelNode : SKNode
-/// Class method: label node with text.
+/// Creates a label showing the given text.
 + (instancetype)labelNodeWithText:(nullable NSString *)text;
-/// Class method: label node with attributed text.
+/// Creates a label showing the given styled text.
 + (instancetype)labelNodeWithAttributedText:(nullable NSAttributedString *)attributedText API_AVAILABLE(ios(11.0), tvos(11.0), watchos(4.0), macos(10.13));
-/// Class method: label node with font named.
+/// Creates a label that uses the named font.
 + (instancetype)labelNodeWithFontNamed:(nullable NSString *)fontName;
-/// Instance method: init with font named.
+/// Creates a label that uses the named font.
 - (instancetype)initWithFontNamed:(nullable NSString *)fontName;
-/// The vertical alignment mode.
+/// How the text is aligned vertically to the node's position.
 @property (nonatomic) SKLabelVerticalAlignmentMode verticalAlignmentMode;
-/// The horizontal alignment mode.
+/// How the text is aligned horizontally to the node's position.
 @property (nonatomic) SKLabelHorizontalAlignmentMode horizontalAlignmentMode;
-/// The number of lines.
+/// The maximum number of lines to lay out; 0 means no limit.
 @property(nonatomic) NSInteger numberOfLines API_AVAILABLE(ios(11.0), tvos(11.0), macos(10.13), watchos(4.0));
-/// The line break mode.
+/// How text is broken or truncated when it exceeds the layout width.
 @property(nonatomic) NSLineBreakMode lineBreakMode API_AVAILABLE(ios(11.0), tvos(11.0), macos(10.13), watchos(4.0));
-/// The preferred max layout width.
+/// The width in points at which text wraps; 0 disables wrapping.
 @property(nonatomic) CGFloat preferredMaxLayoutWidth API_AVAILABLE(ios(11.0), tvos(11.0), macos(10.13), watchos(4.0));
-/// The font name.
+/// The name of the font used to draw the text.
 @property (nonatomic, copy, nullable) NSString *fontName;
-/// The text.
+/// The plain string to display.
 @property (nonatomic, copy, nullable) NSString *text;
-/// The attributed text.
+/// The styled string to display; overrides the plain text and font properties.
 @property (nonatomic, copy, nullable) NSAttributedString *attributedText API_AVAILABLE(ios(11.0), tvos(11.0), macos(10.13), watchos(4.0));
-/// The font size.
+/// The font size in points.
 @property (nonatomic) CGFloat fontSize;
-/// The font color.
+/// The color of the text.
 @property (nonatomic, retain, nullable) SKColor *fontColor;
-/// The color blend factor.
+/// How strongly the node's color tints the text, from 0.0 to 1.0.
 @property (nonatomic) CGFloat colorBlendFactor;
-/// The color.
+/// The tint color blended into the text according to colorBlendFactor.
 @property (nonatomic, retain, nullable) SKColor *color;
-/// The blend mode.
+/// How the label is blended with what is behind it.
 @property (nonatomic) SKBlendMode blendMode;
 @end
 NS_ASSUME_NONNULL_END
