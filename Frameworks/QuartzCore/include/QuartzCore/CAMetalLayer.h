@@ -17,7 +17,11 @@ NS_ASSUME_NONNULL_BEGIN
 /// A layer that shows what Metal draws. It hands out drawables over textures
 /// of its device, up to its maximum at once, and takes them back when they
 /// are presented or let go.
-API_AVAILABLE(macos(10.11), ios(8.0), macCatalyst(13.1))
+#if TARGET_OS_SIMULATOR
+API_AVAILABLE(macos(10.11), ios(13.0), tvos(13.0))
+#else
+API_AVAILABLE(macos(10.11), ios(8.0), tvos(9.0), macCatalyst(13.1))
+#endif
 @interface CAMetalLayer : CALayer
 
 /// Makes a layer from an archive.
@@ -42,7 +46,7 @@ API_AVAILABLE(macos(10.11), ios(8.0), macCatalyst(13.1))
 /// The color space the contents are interpreted in; none at first.
 @property (nullable) CGColorSpaceRef colorspace;
 /// Whether contents beyond the standard range are wanted; no at first.
-@property BOOL wantsExtendedDynamicRangeContent;
+@property BOOL wantsExtendedDynamicRangeContent API_AVAILABLE(macos(10.11), ios(16.0)) API_UNAVAILABLE(tvos, watchos);
 /// Metadata supplied for extended dynamic range content.
 @property (strong, nullable) CAEDRMetadata *EDRMetadata
     API_AVAILABLE(macos(10.15), ios(16.0)) API_UNAVAILABLE(tvos, watchos);
