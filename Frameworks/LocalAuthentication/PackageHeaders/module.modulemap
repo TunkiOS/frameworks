@@ -1,0 +1,4 @@
+module LocalAuthenticationHeaders {
+    umbrella header "LocalAuthentication/LocalAuthentication.h"
+    export *
+}
