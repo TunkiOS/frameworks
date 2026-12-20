@@ -85,6 +85,8 @@ NS_SWIFT_NAME(CAAnimation)
 @property (nonatomic, strong, nullable) id<CAAnimationDelegate> delegate;
 /// Whether the object running the animation drops it when it ends.
 @property (nonatomic, getter=isRemovedOnCompletion) BOOL removedOnCompletion NS_SWIFT_NAME(isRemovedOnCompletion);
+/// The frame rates the animation asks for; no preference at first. Nothing here runs a display, so this is only kept.
+@property (nonatomic) CAFrameRateRange preferredFrameRateRange;
 
 /// The time of the parent's clock at which the animation ends, repeats
 /// included and speed and time offset taken into account; infinity when
@@ -246,6 +248,8 @@ NS_SWIFT_NAME(CATransition)
 @property (nonatomic) float startProgress;
 /// How far through the effect it ends, 0 to 1.
 @property (nonatomic) float endProgress;
+/// A filter the transition applies; none at first.
+@property (nonatomic, strong, nullable) id filter;
 
 @end
 

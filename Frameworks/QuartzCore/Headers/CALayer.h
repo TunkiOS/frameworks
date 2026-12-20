@@ -408,6 +408,13 @@ typedef NS_OPTIONS(NSUInteger, CACornerMask) {
 /// Adds a constraint after the ones the layer has.
 - (void)addConstraint:(CAConstraint *)c;
 
+/// Whether the layer has been committed: it joined a layer tree and a
+/// transaction has ended, or the main queue has turned, since. A layer that
+/// has not been committed starts no implicit animations.
+- (BOOL)hasBeenCommitted;
+/// Whether the layer's contents are drawn upside down; no.
+- (BOOL)contentsAreFlipped;
+
 /// Marks the contents as out of date.
 - (void)setNeedsDisplay;
 /// Marks a part of the contents as out of date.
