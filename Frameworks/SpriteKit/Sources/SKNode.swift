@@ -6,6 +6,8 @@ import CoreImage
 import GLKit
 #endif
 import SpriteKitPrivate
+import SpriteCore
+import SpriteGraph
 #if canImport(AppKit) && !targetEnvironment(macCatalyst)
 import AppKit
 #else
@@ -14,29 +16,28 @@ import UIKit
 
 @objc @implementation
 extension SKNode {
-    @objc(init) public required override init() { super.init() }
-    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init() }
+    /// The engine node that holds this node's state.
+    @nonobjc final var engineNode: SpriteGraph.Node = SpriteGraph.Node()
+    @objc(init) public required override init() { super.init(); engineNode.owner = self }
+    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(); engineNode.owner = self }
     @objc(nodeWithFileNamed:) convenience init?(fileNamed filename: String) { self.init() }
     @objc(nodeWithFileNamed:securelyWithClasses:andError:) convenience init(fileNamed filename: String, securelyWithClasses classes: Set<AnyHashable>) throws { self.init() }
-    var frame: CGRect { .zero }
-    @objc(calculateAccumulatedFrame) func calculateAccumulatedFrame() -> CGRect { .zero }
-    var position: CGPoint = .zero
-    var zPosition: CGFloat = 0
-    var zRotation: CGFloat = 0
-    var xScale: CGFloat = 1
-    var yScale: CGFloat = 1
-    var speed: CGFloat = 1
-    var alpha: CGFloat = 1
-    @nonobjc private var _isPaused: Bool = false
-    @objc(paused) var isPaused: Bool { @objc(isPaused) get { _isPaused } @objc(setPaused:) set { _isPaused = newValue } }
-    @nonobjc private var _isHidden: Bool = false
-    @objc(hidden) var isHidden: Bool { @objc(isHidden) get { _isHidden } @objc(setHidden:) set { _isHidden = newValue } }
-    @nonobjc private var _isUserInteractionEnabled: Bool = false
-    @objc(userInteractionEnabled) var isUserInteractionEnabled: Bool { @objc(isUserInteractionEnabled) get { _isUserInteractionEnabled } @objc(setUserInteractionEnabled:) set { _isUserInteractionEnabled = newValue } }
-    var parent: SKNode? { nil }
-    var children: [SKNode] { [] }
-    var name: String? = nil
-    var scene: SKScene? { nil }
+    var frame: CGRect { CGRect(engineNode.frame) }
+    @objc(calculateAccumulatedFrame) func calculateAccumulatedFrame() -> CGRect { CGRect(engineNode.calculateAccumulatedFrame()) }
+    var position: CGPoint { get { CGPoint(engineNode.position) } set { engineNode.position = newValue.vector } }
+    var zPosition: CGFloat { get { CGFloat(engineNode.zPosition) } set { engineNode.zPosition = Float(newValue) } }
+    var zRotation: CGFloat { get { CGFloat(engineNode.zRotation) } set { engineNode.zRotation = Float(newValue) } }
+    var xScale: CGFloat { get { CGFloat(engineNode.xScale) } set { engineNode.xScale = Float(newValue) } }
+    var yScale: CGFloat { get { CGFloat(engineNode.yScale) } set { engineNode.yScale = Float(newValue) } }
+    var speed: CGFloat { get { CGFloat(engineNode.speed) } set { engineNode.speed = Float(newValue) } }
+    var alpha: CGFloat { get { CGFloat(engineNode.alpha) } set { engineNode.alpha = Float(newValue) } }
+    @objc(paused) var isPaused: Bool { @objc(isPaused) get { engineNode.isPaused } @objc(setPaused:) set { engineNode.isPaused = newValue } }
+    @objc(hidden) var isHidden: Bool { @objc(isHidden) get { engineNode.isHidden } @objc(setHidden:) set { engineNode.isHidden = newValue } }
+    @objc(userInteractionEnabled) var isUserInteractionEnabled: Bool { @objc(isUserInteractionEnabled) get { engineNode.isUserInteractionEnabled } @objc(setUserInteractionEnabled:) set { engineNode.isUserInteractionEnabled = newValue } }
+    var parent: SKNode? { engineNode.parent?.owner as? SKNode }
+    var children: [SKNode] { engineNode.children.compactMap { $0.owner as? SKNode } }
+    var name: String? { get { engineNode.name } set { engineNode.name = newValue } }
+    var scene: SKScene? { engineNode.scene?.owner as? SKScene }
     var physicsBody: SKPhysicsBody? = nil
     var userData: NSMutableDictionary? = nil
     var reachConstraints: SKReachConstraints? = nil
@@ -44,17 +45,30 @@ extension SKNode {
     var attributeValues: [String : SKAttributeValue] = [:]
     @objc(valueForAttributeNamed:) func value(forAttributeNamed key: String) -> SKAttributeValue? { nil }
     @objc(setValue:forAttributeNamed:) func setValue(_ value: SKAttributeValue, forAttribute key: String) {}
-    @objc(setScale:) func setScale(_ scale: CGFloat) {}
-    @objc(addChild:) func addChild(_ node: SKNode) {}
-    @objc(insertChild:atIndex:) func insertChild(_ node: SKNode, at index: Int) {}
-    @objc(removeChildrenInArray:) func removeChildren(in nodes: [SKNode]) {}
-    @objc(removeAllChildren) func removeAllChildren() {}
-    @objc(removeFromParent) func removeFromParent() {}
-    @objc(moveToParent:) func move(toParent parent: SKNode) {}
-    @objc(childNodeWithName:) func childNode(withName name: String) -> SKNode? { nil }
-    @objc(enumerateChildNodesWithName:usingBlock:) func enumerateChildNodes(withName name: String, using block: @escaping (SKNode, UnsafeMutablePointer<ObjCBool>) -> Void) {}
-    subscript(name: String) -> [SKNode] { [] }
-    @objc(inParentHierarchy:) func inParentHierarchy(_ parent: SKNode) -> Bool { false }
+    @objc(setScale:) func setScale(_ scale: CGFloat) { engineNode.xScale = Float(scale); engineNode.yScale = Float(scale) }
+    @objc(addChild:) func addChild(_ node: SKNode) {
+        if node.parent != nil { NSException(name: .invalidArgumentException, reason: "Attemped to add a SKNode which already has a parent", userInfo: nil).raise() }
+        engineNode.addChild(node.engineNode)
+    }
+    @objc(insertChild:atIndex:) func insertChild(_ node: SKNode, at index: Int) {
+        if node.parent != nil { NSException(name: .invalidArgumentException, reason: "Attemped to add a SKNode which already has a parent", userInfo: nil).raise() }
+        engineNode.insertChild(node.engineNode, at: min(max(index, 0), engineNode.children.count))
+    }
+    @objc(removeChildrenInArray:) func removeChildren(in nodes: [SKNode]) { for node in nodes where node.parent === self { node.engineNode.removeFromParent() } }
+    @objc(removeAllChildren) func removeAllChildren() { engineNode.removeAllChildren() }
+    @objc(removeFromParent) func removeFromParent() { engineNode.removeFromParent() }
+    @objc(moveToParent:) func move(toParent parent: SKNode) { engineNode.move(toParent: parent.engineNode) }
+    @objc(childNodeWithName:) func childNode(withName name: String) -> SKNode? { engineNode.childNode(withName: name)?.owner as? SKNode }
+    @objc(enumerateChildNodesWithName:usingBlock:) func enumerateChildNodes(withName name: String, using block: @escaping (SKNode, UnsafeMutablePointer<ObjCBool>) -> Void) {
+        var stop = ObjCBool(false)
+        for node in engineNode.nodes(matching: name) {
+            guard let wrapper = node.owner as? SKNode else { continue }
+            block(wrapper, &stop)
+            if stop.boolValue { break }
+        }
+    }
+    subscript(name: String) -> [SKNode] { engineNode.nodes(matching: name).compactMap { $0.owner as? SKNode } }
+    @objc(inParentHierarchy:) func inParentHierarchy(_ parent: SKNode) -> Bool { self === parent || engineNode.isDescendant(of: parent.engineNode) }
     @objc(runAction:) func run(_ action: SKAction) {}
     @objc(runAction:completion:) func run(_ action: SKAction, completion block: @escaping () -> Void) {}
     @objc(runAction:withKey:) func run(_ action: SKAction, withKey key: String) {}
@@ -62,13 +76,13 @@ extension SKNode {
     @objc(actionForKey:) func action(forKey key: String) -> SKAction? { nil }
     @objc(removeActionForKey:) func removeAction(forKey key: String) {}
     @objc(removeAllActions) func removeAllActions() {}
-    @objc(containsPoint:) func contains(_ p: CGPoint) -> Bool { false }
-    @objc(nodeAtPoint:) func atPoint(_ p: CGPoint) -> SKNode { self }
-    @objc(nodesAtPoint:) func nodes(at p: CGPoint) -> [SKNode] { [] }
-    @objc(convertPoint:fromNode:) func convert(_ point: CGPoint, from node: SKNode) -> CGPoint { .zero }
-    @objc(convertPoint:toNode:) func convert(_ point: CGPoint, to node: SKNode) -> CGPoint { .zero }
-    @objc(intersectsNode:) func intersects(_ node: SKNode) -> Bool { false }
-    @objc(isEqualToNode:) func isEqual(to node: SKNode) -> Bool { false }
+    @objc(containsPoint:) func contains(_ p: CGPoint) -> Bool { engineNode.contains(p.vector) }
+    @objc(nodeAtPoint:) func atPoint(_ p: CGPoint) -> SKNode { engineNode.atPoint(p.vector).owner as? SKNode ?? self }
+    @objc(nodesAtPoint:) func nodes(at p: CGPoint) -> [SKNode] { engineNode.nodes(at: p.vector).compactMap { $0.owner as? SKNode } }
+    @objc(convertPoint:fromNode:) func convert(_ point: CGPoint, from node: SKNode) -> CGPoint { CGPoint(engineNode.convert(point.vector, from: node.engineNode)) }
+    @objc(convertPoint:toNode:) func convert(_ point: CGPoint, to node: SKNode) -> CGPoint { CGPoint(engineNode.convert(point.vector, to: node.engineNode)) }
+    @objc(intersectsNode:) func intersects(_ node: SKNode) -> Bool { engineNode.intersects(node.engineNode) }
+    @objc(isEqualToNode:) func isEqual(to node: SKNode) -> Bool { self === node }
     @objc(supportsSecureCoding) class var supportsSecureCoding: Bool { true }
     @objc(copyWithZone:) func copy(with zone: NSZone? = nil) -> Any { self }
 #if os(macOS) && !targetEnvironment(macCatalyst)
