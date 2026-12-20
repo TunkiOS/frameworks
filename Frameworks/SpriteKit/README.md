@@ -47,6 +47,15 @@ routing).
   `SKGetVersionString`). They are the deferred undocumented-export list.
 - `swift test --filter SpriteKitPrivateTests` tests the shared module.
 
+## SwiftUI overlay
+
+The SDK ships `SpriteView` in a separate framework, `_SpriteKit_SwiftUI`
+(`Frameworks/_SpriteKit_SwiftUI`, a Swift-only framework over this one and the
+SDK's SwiftUI). Its scan on all seven targets has no missing declarations except
+the implicit `SpriteView.Body` alias of an opaque type, which cannot be written.
+It wraps `SKView` and applies its options to it; it inherits the stub behavior
+of the classes it uses.
+
 ## Notes on the implementation
 
 - Swift imports a factory such as `+[SKUniform uniformWithName:]` as an
@@ -67,8 +76,6 @@ routing).
 
 - Behavior beyond `SKTransition` (actions, physics, rendering, texture
   loading, scene presentation) in `SpriteKitPrivate` and the engine.
-- The SwiftUI overlay: `SpriteView` (29 declarations on macOS and iOS, 27 on
-  Mac Catalyst).
 - The undocumented exports named above.
 - Lazy textures and a resource locator in the engine.
 - Perry's provider still carries its own engine; moving it onto
