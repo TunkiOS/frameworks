@@ -56,6 +56,7 @@ var targets: [Target] = [
     .target(name: "CoreGraphicsPrivate", dependencies: [
         .product(name: "Silica", package: "Silica"),
         .product(name: "SilicaOnyx2D", package: "Silica"),
+        .product(name: "JPEG", package: "swift-jpeg"),
     ], path: "Frameworks/CoreGraphics/Private/Sources/CoreGraphicsPrivate"),
     .testTarget(name: "CoreGraphicsPrivateTests", dependencies: ["CoreGraphicsPrivate"],
                 path: "Frameworks/CoreGraphics/Private/Tests/CoreGraphicsPrivateTests"),
@@ -159,6 +160,7 @@ let package = Package(
     dependencies: packageDependencies + [
         .package(url: "https://github.com/PureSwift/Bluetooth.git", exact: "8.2.2", traits: ["DisableCoreBluetoothInterop"]),
         .package(url: "https://github.com/PureSwift/Silica.git", exact: "3.2.1", traits: ["Onyx2D"]),
+        .package(url: "https://github.com/PureSwift/swift-jpeg.git", exact: "0.1.1"),
     ],
     targets: targets
 )
