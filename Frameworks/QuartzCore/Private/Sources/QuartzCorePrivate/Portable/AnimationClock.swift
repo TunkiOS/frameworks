@@ -1,4 +1,5 @@
-import Foundation
+import CoreFoundation
+import Dispatch
 
 /// What keeps time for animations that are running on layers: it holds the
 /// things that have any, and on the main queue tells their animations'
