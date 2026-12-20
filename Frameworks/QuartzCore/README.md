@@ -185,8 +185,8 @@ Everything else. In particular:
   the `onOrderIn` and `onOrderOut` actions firing. `CAFilter` and `CABackdropLayer` (not in the public SDK) keep
   their settings and read the blur and saturation the filters ask for;
   nothing is blurred. `CAMetalLayer` and `CAEAGLLayer` keep their settings but
-  have no GPU behind them (`nextDrawable` is nil). `CAOpenGLLayer` (needs CGL,
-  macOS only) is absent, and so are `CATransformLayer`'s hit-testing and flattening rules.
+  have no GPU behind them (`nextDrawable` is nil). `CAOpenGLLayer` (macOS only, behind `TARGET_OS_OSX`) keeps its settings and
+  draws nothing: there is no OpenGL context. Absent are `CATransformLayer`'s hit-testing and flattening rules.
 - In the subclasses: `CAEmitterCell`'s `CAMediaTiming` conformance, and drawing with depth.
 - In `CATransaction`: the timing function setting.
 - The animation classes' `CAAction` conformances;
