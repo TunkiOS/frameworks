@@ -21,6 +21,10 @@ public final class EmitterLayerState {
     public var scale: Float = 1
     public var spin: Float = 1
     public var seed: UInt32 = 0
+    /// The media time the system began, which particles are counted from.
+    public var started: Double = 0
+    /// A fixed number of seconds since the start to draw, instead of the time now.
+    public var fixedTime: Double?
 
     public func copyValues(from other: EmitterLayerState) {
         emitterCells = other.emitterCells; birthRate = other.birthRate; lifetime = other.lifetime
@@ -29,5 +33,6 @@ public final class EmitterLayerState {
         emitterShape = other.emitterShape; emitterMode = other.emitterMode; renderMode = other.renderMode
         preservesDepth = other.preservesDepth; velocity = other.velocity; scale = other.scale
         spin = other.spin; seed = other.seed
+        started = other.started; fixedTime = other.fixedTime
     }
 }
