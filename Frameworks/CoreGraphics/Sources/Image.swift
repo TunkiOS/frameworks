@@ -181,7 +181,7 @@ public func maskImage(_ value: OpaquePointer?, _ mask: OpaquePointer?) -> Opaque
 @c(CGImageCreateWithMaskingColors)
 public func maskImageColors(_ value: OpaquePointer?, _ components: UnsafePointer<Double>?) -> OpaquePointer? {
     guard let source = image(value), !source.layout.isMask, !source.layout.hasAlpha,
-          let components else { return nil }
+          [Int32(0), 1].contains(source.colorSpace?.descriptor.model ?? -1), let components else { return nil }
     let ranges = Array(UnsafeBufferPointer(start: components, count: source.layout.colorComponents * 2))
     return retainedImage(source.copy(maskingColors: ranges))
 }
