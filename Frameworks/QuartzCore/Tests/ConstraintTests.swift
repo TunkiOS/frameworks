@@ -43,4 +43,19 @@ func runConstraintTests() {
     check(eagl.drawableProperties == nil, "an OpenGL ES layer starts with none")
     eagl.drawableProperties = ["x": 1]
     check(eagl.drawableProperties?["x"] as? Int == 1, "drawable properties are kept")
+
+    // A backdrop layer reads what its filters ask for.
+    let backdrop = CABackdropLayer()
+    check(backdrop.scale == 1 && backdrop.windowServerAware && !backdrop.allowsInPlaceFiltering && backdrop.groupName == nil, "backdrop defaults")
+    check(backdrop._compatBlurRadius() == 0 && backdrop._compatSaturation() == 1, "no filters ask for nothing")
+    let blur = CAFilter.filter(type: "gaussianBlur")
+    blur.setValue(NSNumber(value: 20.0), forKey: "inputRadius")
+    let saturate = CAFilter.filter(name: "colorSaturate")
+    saturate.setValue(NSNumber(value: 1.8), forKey: "inputAmount")
+    check(blur.type == "gaussianBlur" && blur.value(forKey: "inputRadius") as? Double == 20, "filter inputs are kept by key")
+    backdrop.filters = [blur, saturate]
+    check(backdrop._compatBlurRadius() == 20 && abs(backdrop._compatSaturation() - 1.8) < 1e-9, "the blur and saturation are read")
+    blur.isEnabled = false
+    check(backdrop._compatBlurRadius() == 0, "a disabled filter asks for nothing")
+    check((blur.copy() as? CAFilter)?.value(forKey: "inputRadius") as? Double == 20, "a filter copies with its inputs")
 }
