@@ -46,6 +46,32 @@ extern CALayerContentsFormat const kCAContentsFormatRGBA8Uint NS_SWIFT_NAME(RGBA
 extern CALayerContentsFormat const kCAContentsFormatRGBA16Float NS_SWIFT_NAME(RGBA16Float);
 /// One 8-bit unsigned channel.
 extern CALayerContentsFormat const kCAContentsFormatGray8Uint NS_SWIFT_NAME(gray8Uint);
+/// Selects the appropriate format for drawing.
+extern CALayerContentsFormat const kCAContentsFormatAutomatic NS_SWIFT_NAME(automatic)
+    API_AVAILABLE(macos(10.14), ios(12.0), tvos(12.0)) API_UNAVAILABLE(watchos);
+
+/// A layer's tone mapping policy.
+typedef NSString *CAToneMapMode NS_TYPED_ENUM NS_SWIFT_NAME(CALayer.ToneMapMode)
+    API_AVAILABLE(macos(15.0), ios(18.0), tvos(18.0), visionos(2.0)) API_UNAVAILABLE(watchos);
+/// Uses the default tone mapping policy.
+extern CAToneMapMode const CAToneMapModeAutomatic NS_SWIFT_NAME(automatic) API_AVAILABLE(macos(15.0), ios(18.0), tvos(18.0), visionos(2.0)) API_UNAVAILABLE(watchos);
+/// Disables tone mapping.
+extern CAToneMapMode const CAToneMapModeNever NS_SWIFT_NAME(never) API_AVAILABLE(macos(15.0), ios(18.0), tvos(18.0), visionos(2.0)) API_UNAVAILABLE(watchos);
+/// Uses tone mapping where the device supports it.
+extern CAToneMapMode const CAToneMapModeIfSupported NS_SWIFT_NAME(ifSupported) API_AVAILABLE(macos(15.0), ios(18.0), tvos(18.0), visionos(2.0)) API_UNAVAILABLE(watchos);
+
+/// The requested display brightness range.
+typedef NSString *CADynamicRange NS_TYPED_ENUM NS_SWIFT_NAME(CALayer.DynamicRange)
+    API_AVAILABLE(macos(26.0), ios(26.0), tvos(26.0), visionos(26.0)) API_UNAVAILABLE(watchos);
+/// Uses the display's default dynamic range.
+extern CADynamicRange const CADynamicRangeAutomatic NS_SWIFT_NAME(automatic) API_AVAILABLE(macos(26.0), ios(26.0), tvos(26.0), visionos(26.0)) API_UNAVAILABLE(watchos);
+/// Requests standard dynamic range.
+extern CADynamicRange const CADynamicRangeStandard NS_SWIFT_NAME(standard) API_AVAILABLE(macos(26.0), ios(26.0), tvos(26.0), visionos(26.0)) API_UNAVAILABLE(watchos);
+/// Requests a limited extended dynamic range.
+extern CADynamicRange const CADynamicRangeConstrainedHigh NS_SWIFT_NAME(constrainedHigh) API_AVAILABLE(macos(26.0), ios(26.0), tvos(26.0), visionos(26.0)) API_UNAVAILABLE(watchos);
+/// Requests high dynamic range.
+extern CADynamicRange const CADynamicRangeHigh NS_SWIFT_NAME(high) API_AVAILABLE(macos(26.0), ios(26.0), tvos(26.0), visionos(26.0)) API_UNAVAILABLE(watchos);
+
 /// The names of the filters used to scale a layer's contents.
 typedef NSString *CALayerContentsFilter NS_TYPED_ENUM;
 
@@ -187,6 +213,15 @@ typedef NS_OPTIONS(NSUInteger, CACornerMask) {
 + (nullable id<CAAction>)defaultActionForKey:(NSString *)event;
 
 #pragma mark Geometry
+
+/// Whether extended brightness should be used for this layer.
+@property BOOL wantsExtendedDynamicRangeContent API_DEPRECATED("Use preferredDynamicRange instead", macos(14.0, 26.0), ios(17.0, 26.0)) API_UNAVAILABLE(tvos, watchos);
+/// Policy for mapping content to the available display range.
+@property(copy) CAToneMapMode toneMapMode API_AVAILABLE(macos(15.0), ios(18.0), tvos(18.0), visionos(2.0)) API_UNAVAILABLE(watchos);
+/// The layer's requested output range.
+@property(copy) CADynamicRange preferredDynamicRange API_AVAILABLE(macos(26.0), ios(26.0), tvos(26.0), visionos(26.0)) API_UNAVAILABLE(watchos);
+/// The brightness headroom of the supplied contents.
+@property CGFloat contentsHeadroom API_AVAILABLE(macos(26.0), ios(26.0), tvos(26.0), visionos(26.0)) API_UNAVAILABLE(watchos);
 
 /// The layer's own coordinate space: origin and size.
 @property CGRect bounds;
