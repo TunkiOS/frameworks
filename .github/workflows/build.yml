@@ -115,6 +115,11 @@ jobs:
           TKP_INCLUDE: ${{ github.workspace }}/.build/platform/include
         run: Scripts/build-framework.sh CoreWLAN .build/swift-runtime/${{ matrix.artifact }}
 
+      - name: Test CoreWLANPrivate
+        if: matrix.artifact == 'macos-arm64'
+        working-directory: Frameworks/CoreWLANPrivate
+        run: swift test
+
       - name: Test CoreWLAN
         if: matrix.artifact == 'macos-arm64'
         env:
