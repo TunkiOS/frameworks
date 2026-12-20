@@ -59,4 +59,23 @@ struct ObjectiveCCoding {
         guard let pointer = unsafeBitCast(method_getImplementation(bytes), to: Bytes.self)(value, bytesSelector) else { return nil }
         return Array(UnsafeBufferPointer(start: pointer, count: Int(count)))
     }
+    func encodeRawBytes(_ bytes: [UInt8], forKey key: String) {
+        let selector = sel_registerName("encodeBytes:length:forKey:")
+        guard let implementation = implementation(selector), let key = makeNSString(key) else { return }
+        typealias Encode = @convention(c) (AnyObject, Selector, UnsafeRawPointer?, UInt, UnsafeMutableRawPointer) -> Void
+        bytes.withUnsafeBytes { buffer in
+            unsafeBitCast(implementation, to: Encode.self)(object, selector, buffer.baseAddress, UInt(buffer.count), key)
+        }
+    }
+
+    func rawBytes(forKey key: String) -> [UInt8]? {
+        let selector = sel_registerName("decodeBytesForKey:returnedLength:")
+        guard let implementation = implementation(selector), let key = makeNSString(key) else { return nil }
+        typealias Decode = @convention(c) (AnyObject, Selector, UnsafeMutableRawPointer, UnsafeMutablePointer<UInt>) -> UnsafePointer<UInt8>?
+        var length: UInt = 0
+        guard let bytes = unsafeBitCast(implementation, to: Decode.self)(object, selector, key, &length),
+              length <= UInt(Int.max) else { return nil }
+        return Array(UnsafeBufferPointer(start: bytes, count: Int(length)))
+    }
+
 }
