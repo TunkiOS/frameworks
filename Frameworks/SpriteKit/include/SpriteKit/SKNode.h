@@ -4,169 +4,169 @@ NS_ASSUME_NONNULL_BEGIN
 @class SKAction, SKScene, SKTexture, SKPhysicsBody, SKFieldNode;
 @class SKReachConstraints, SKConstraint, SKAttributeValue, SKWarpGeometry;
 @protocol UIFocusItem;
-/// A set of related constants.
+/// How a node's pixels are combined with what is already drawn beneath it.
 typedef NS_ENUM(NSInteger, SKBlendMode) {
-    /// Blend mode alpha.
+    /// Standard alpha blending; the source color is weighted by its alpha.
     SKBlendModeAlpha         = 0,
-    /// Blend mode add.
+    /// Adds the source color to the destination, brightening the result.
     SKBlendModeAdd           = 1,
-    /// Blend mode subtract.
+    /// Subtracts the source color from the destination, darkening the result.
     SKBlendModeSubtract      = 2,
-    /// Blend mode multiply.
+    /// Multiplies source and destination colors, darkening the result.
     SKBlendModeMultiply      = 3,
-    /// Blend mode multiply x2.
+    /// Multiplies source and destination colors and doubles the product.
     SKBlendModeMultiplyX2    = 4,
-    /// Blend mode screen.
+    /// Inverts, multiplies and inverts again, lightening the result.
     SKBlendModeScreen        = 5,
-    /// Blend mode replace.
+    /// Overwrites the destination with the source color, ignoring alpha.
     SKBlendModeReplace       = 6,
-    /// Blend mode multiply alpha.
+    /// Multiplies the destination by the source color, scaled by the source alpha.
     SKBlendModeMultiplyAlpha = 7
 } NS_ENUM_AVAILABLE(10_9, 7_0);
-/// A set of related constants.
+/// Describes how a node takes part in focus-based navigation.
 typedef NS_ENUM(NSInteger, SKNodeFocusBehavior) {
-    /// Node focus behavior none.
+    /// The node is ignored by focus navigation.
     SKNodeFocusBehaviorNone = 0,
-    /// Node focus behavior occluding.
+    /// The node cannot take focus but hides focusable nodes behind it.
     SKNodeFocusBehaviorOccluding,
-    /// Node focus behavior focusable.
+    /// The node can receive focus.
     SKNodeFocusBehaviorFocusable
 } API_AVAILABLE(ios(11.0), tvos(11.0), watchos(9.0)) API_UNAVAILABLE(macos);
 #if TARGET_OS_IPHONE
 #if SKVIEW_AVAILABLE
-/// The node class.
+/// Base class of everything in a scene graph: it carries a transform, children, actions and an optional physics body.
 SK_EXPORT @interface SKNode : UIResponder <NSCopying, NSSecureCoding, UIFocusItem, UIFocusItemContainer, UICoordinateSpace>
 #else
-/// The node class.
+/// Base class of everything in a scene graph: it carries a transform, children, actions and an optional physics body.
 SK_EXPORT @interface SKNode : NSObject <NSCopying, NSSecureCoding>
 #endif
 #else
-/// The node class.
+/// Base class of everything in a scene graph: it carries a transform, children, actions and an optional physics body.
 SK_EXPORT @interface SKNode : NSResponder <NSCopying, NSSecureCoding>
 #endif
-/// Instance method: init.
+/// Creates an empty node.
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
-/// Instance method: init with coder.
+/// Creates a node from an archive; returns nil if decoding fails.
 - (nullable instancetype)initWithCoder:(NSCoder *)aDecoder NS_DESIGNATED_INITIALIZER;
-/// Class method: node.
+/// Creates an empty node.
 + (instancetype)node;
-/// Class method: node with file named.
+/// Loads a node tree from an archived scene file in the app bundle, or nil if it cannot be read.
 + (nullable instancetype)nodeWithFileNamed:(NSString*)filename;
-/// Class method: node with file named securely with classes and error.
+/// Loads a node tree from an archived file, decoding only the listed classes and reporting failures through the error out-parameter.
 + (nullable instancetype)nodeWithFileNamed:(NSString *)filename securelyWithClasses:(NSSet<Class> *)classes andError:(NSError **)error API_AVAILABLE(macos(10.14), ios(12.0), tvos(12.0), watchos(5.0));
-/// The frame (read only).
+/// The node's bounding rectangle in its parent's coordinate space, ignoring children.
 @property (nonatomic, readonly) CGRect frame;
-/// Instance method: calculate accumulated frame.
+/// Returns the bounding rectangle of this node and all its descendants, in the parent's coordinate space.
 - (CGRect)calculateAccumulatedFrame;
-/// The position.
+/// The node's location in its parent's coordinate system.
 @property (nonatomic) CGPoint position;
-/// The z position.
+/// Drawing depth; nodes with larger values are drawn in front of those with smaller ones.
 @property (nonatomic) CGFloat zPosition;
-/// The z rotation.
+/// Rotation around the z axis in radians, counterclockwise.
 @property (nonatomic) CGFloat zRotation;
-/// The x scale.
+/// Horizontal scale factor applied to the node and its descendants; 1.0 means unscaled.
 @property (nonatomic) CGFloat xScale;
-/// The y scale.
+/// Vertical scale factor applied to the node and its descendants; 1.0 means unscaled.
 @property (nonatomic) CGFloat yScale;
-/// The speed.
+/// Multiplier for how fast actions run on this node and its descendants; 1.0 is normal speed.
 @property (nonatomic) CGFloat speed;
-/// The alpha.
+/// Opacity of the node and its descendants, from 0.0 (transparent) to 1.0 (opaque).
 @property (nonatomic) CGFloat alpha;
-/// Whether it is paused.
+/// When YES, actions on this node and its descendants stop running.
 @property (nonatomic, getter = isPaused) BOOL paused;
-/// Whether it is hidden.
+/// When YES, the node and its descendants are not drawn.
 @property (nonatomic, getter = isHidden) BOOL hidden;
-/// Whether it is user interaction enabled.
+/// Whether the node receives touch and mouse events.
 @property (nonatomic, getter=isUserInteractionEnabled) BOOL userInteractionEnabled;
-/// The focus behavior.
+/// How the node participates in focus navigation.
 @property (nonatomic) SKNodeFocusBehavior focusBehavior API_AVAILABLE(ios(11.0), tvos(11.0), watchos(9.0)) API_UNAVAILABLE(macos);
-/// The parent (read only).
+/// The node that contains this one, or nil if it is not in a tree.
 @property (nonatomic, readonly, nullable) SKNode *parent;
-/// The children (read only).
+/// The direct children, in the order they were added.
 @property (nonatomic, readonly) NSArray<SKNode*> *children;
-/// The name.
+/// An optional label used to look the node up by name.
 @property (nonatomic, copy, nullable) NSString *name;
-/// The scene (read only).
+/// The scene whose tree contains this node, or nil if it is not in one.
 @property (nonatomic, readonly, nullable) SKScene* scene;
-/// The physics body.
+/// The physics body that simulates this node, or nil if it is not simulated.
 @property (nonatomic, retain, nullable) SKPhysicsBody *physicsBody;
-/// The user data.
+/// A dictionary the app can use to attach its own data to the node.
 @property (nonatomic, retain, nullable) NSMutableDictionary *userData;
-/// The reach constraints.
+/// Limits on how far this node's joint can rotate when used by inverse-kinematics reach actions.
 @property (nonatomic, copy, nullable) SKReachConstraints *reachConstraints;
-/// The constraints.
+/// Constraints applied to the node's transform after actions and physics each frame.
 @property (nonatomic, copy, nullable) NSArray<SKConstraint*> *constraints;
-/// The attribute values.
+/// Values for the custom shader attributes of the node, keyed by attribute name.
 @property (nonatomic, nonnull, copy) NSDictionary<NSString *, SKAttributeValue *> *attributeValues NS_DEPRECATED(10_12, 10_12, 10_0, 10_0);
-/// Instance method: value for attribute named.
+/// Returns the value stored for the named shader attribute, or nil if there is none.
 - (nullable SKAttributeValue*)valueForAttributeNamed:(nonnull NSString *)key NS_DEPRECATED(10_12, 10_12, 10_0, 10_0);
-/// Instance method: set value for attribute named for attribute.
+/// Stores a value for the named shader attribute.
 - (void)setValue:(SKAttributeValue*)value forAttributeNamed:(nonnull NSString *)key NS_SWIFT_NAME(setValue(_:forAttribute:)) NS_DEPRECATED(10_12, 10_12, 10_0, 10_0);
-/// Instance method: set scale.
+/// Sets both xScale and yScale to the same factor.
 - (void)setScale:(CGFloat)scale;
-/// Instance method: add child.
+/// Appends a node to the end of the child list.
 - (void)addChild:(SKNode *)node;
-/// Instance method: insert child at index.
+/// Inserts a node into the child list at the given index.
 - (void)insertChild:(SKNode *)node atIndex:(NSInteger)index;
-/// Instance method: remove children in array.
+/// Removes the listed nodes from this node's children.
 - (void)removeChildrenInArray:(NSArray<SKNode*> *)nodes;
-/// Instance method: remove all children.
+/// Removes every child from this node.
 - (void)removeAllChildren;
-/// Instance method: remove from parent.
+/// Detaches this node from its parent.
 - (void)removeFromParent;
-/// Instance method: move to parent.
+/// Reparents the node while keeping its position in the scene unchanged.
 - (void)moveToParent:(SKNode *)parent API_AVAILABLE(ios(9.0), tvos(9.0), watchos(2.0), macos(10.11));
-/// Instance method: child node with name.
+/// Returns the first descendant matching the name or path pattern, or nil.
 - (nullable SKNode *)childNodeWithName:(NSString *)name;
-/// Instance method: enumerate child nodes with name using block.
+/// Calls the block for each descendant matching the name pattern; set *stop to YES to end early.
 - (void)enumerateChildNodesWithName:(NSString *)name usingBlock:(void (^)(SKNode *node, BOOL *stop))block;
-/// Instance method: object for keyed subscript.
+/// Subscript form of name search: returns all descendants matching the name pattern.
 - (NSArray<SKNode*> *)objectForKeyedSubscript:(NSString *)name API_AVAILABLE(ios(8.0), tvos(9.0), watchos(1.0), macos(10.10));
-/// Instance method: in parent hierarchy.
+/// Returns whether the given node is this node or one of its ancestors.
 - (BOOL)inParentHierarchy:(SKNode *)parent;
-/// Instance method: run action.
+/// Starts running an action on this node.
 - (void)runAction:(SKAction *)action;
-/// Instance method: run action completion.
+/// Starts running an action and calls the block when it finishes.
 - (void)runAction:(SKAction *)action completion:(void (^)(void))block;
-/// Instance method: run action with key.
+/// Starts running an action under a key, replacing any running action with the same key.
 - (void)runAction:(SKAction *)action withKey:(NSString *)key;
-/// Instance method: has actions.
+/// Returns whether the node currently has running actions.
 - (BOOL)hasActions;
-/// Instance method: action for key.
+/// Returns the running action registered under the key, or nil.
 - (nullable SKAction *)actionForKey:(NSString *)key;
-/// Instance method: remove action for key.
+/// Cancels the running action registered under the key.
 - (void)removeActionForKey:(NSString *)key;
-/// Instance method: remove all actions.
+/// Cancels every action running on this node.
 - (void)removeAllActions;
-/// Instance method: contains point.
+/// Returns whether a point, given in the parent's coordinates, lies inside the node's frame.
 - (BOOL)containsPoint:(CGPoint)p;
-/// Instance method: node at point.
+/// Returns the deepest visible descendant at the point, or this node if none is deeper.
 - (SKNode *)nodeAtPoint:(CGPoint)p;
-/// Instance method: nodes at point.
+/// Returns every descendant at the point, plus this node when it contains it.
 - (NSArray<SKNode*> *)nodesAtPoint:(CGPoint)p;
-/// Instance method: convert point from node.
+/// Converts a point from another node's coordinate space into this node's.
 - (CGPoint)convertPoint:(CGPoint)point fromNode:(SKNode *)node;
-/// Instance method: convert point to node.
+/// Converts a point from this node's coordinate space into another node's.
 - (CGPoint)convertPoint:(CGPoint)point toNode:(SKNode *)node;
-/// Instance method: intersects node.
+/// Returns whether the frames of the two nodes overlap.
 - (BOOL)intersectsNode:(SKNode *)node;
-/// Instance method: is equal to node.
+/// Returns whether the two nodes are equivalent in type and properties.
 - (BOOL)isEqualToNode:(SKNode *)node;
 @end
 #if TARGET_OS_IPHONE
 #if __has_include(<UIKit/UITouch.h>)
-/// Additions to ui touch class (node touches).
+/// Adds touch-location conversion into node coordinates.
 @interface UITouch (SKNodeTouches)
-/// Instance method: location in node.
+/// Returns the event's location in the given node's coordinate space.
 - (CGPoint)locationInNode:(SKNode *)node;
-/// Instance method: previous location in node.
+/// Returns the touch's previous location in the given node's coordinate space.
 - (CGPoint)previousLocationInNode:(SKNode *)node;
 @end
 #endif
 #else
-/// Additions to event class (node event).
+/// Adds mouse-location conversion into node coordinates.
 @interface NSEvent (SKNodeEvent)
-/// Instance method: location in node.
+/// Returns the event's location in the given node's coordinate space.
 - (CGPoint)locationInNode:(SKNode *)node;
 @end
 #endif
