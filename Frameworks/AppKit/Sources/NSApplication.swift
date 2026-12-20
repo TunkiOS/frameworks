@@ -1,3 +1,4 @@
+#if os(macOS)
 import Foundation
 
 // The one application. Its event queue and loop are state and logic only:
@@ -377,3 +378,4 @@ extension NSApplication {
     /// Installs what ends the program.
     @objc(_compatSetTerminationHandler:) func _compatSetTerminationHandler(_ handler: (() -> Void)?) { appTerminationHandler = handler }
 }
+#endif
