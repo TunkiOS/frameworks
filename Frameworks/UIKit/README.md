@@ -1,7 +1,7 @@
 # UIKit
 
 UIKit as a framework of its own: the Objective-C interface is the headers in
-`Headers/`, written for this project from Apple's public documentation, and
+`include/UIKit/`, written for this project from Apple's public documentation, and
 every class behind them is Swift, declared with `@objc @implementation`. A
 program built against the SDK sees plain Objective-C classes, so it can
 subclass them from Objective-C or Swift, generic Swift subclasses included
