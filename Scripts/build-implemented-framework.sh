@@ -107,8 +107,13 @@ mkdir -p "$bundle/Modules/$name.swiftmodule"
 if [ -f "$src/PackageBuild" ]; then
     scratch=.build/native-private/$target
     package_flags=(--build-system native --scratch-path "$scratch" --triple "$target" --sdk "$sdk" -c release --product "$name")
-    # SwiftPM builds host plugins with the host triple; passing a second
-    # target variant globally would also affect those host executables.
+    # Pass the variant only to Catalyst compiler invocations. SwiftPM also
+    # uses this compiler to build plugins and macros for the macOS host.
+    if [ -n "$variant" ]; then
+        export FRAMEWORK_SWIFTC=$(darwin_find swiftc)
+        export FRAMEWORK_SWIFT_TARGET_VARIANT=$variant
+        export SWIFT_EXEC="$PWD/Scripts/zippered-swiftc.sh"
+    fi
     swift build "${package_flags[@]}" >&2
     product_dir=$(swift build "${package_flags[@]}" --show-bin-path)
     cp "$product_dir/lib$name.dylib" "$bundle/$name"
