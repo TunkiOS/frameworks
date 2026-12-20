@@ -110,6 +110,21 @@ public API, and `Tests/LayerTests.swift` pins them.
   removed (at once if there were none). Animations of an inner transaction
   hold only that one.
 
+## QuartzCorePrivate
+
+The logic that does not depend on Objective-C types lives in the sibling
+`QuartzCorePrivate` framework (`Frameworks/QuartzCorePrivate`, also a Swift
+package): timing, Bézier and spring solvers, keyframes, the animation
+evaluator, value functions, key paths into structures and transforms, the
+transaction stack, the animation clock, and the stored values of the
+shape, gradient, text, tiled, scroll, replicator and emitter layers and
+cells. Its API is public and documented, so other Swift code can use it
+without the Objective-C classes. `Dependencies` makes the build script build it first.
+
+Still in QuartzCore: `LayerState`, the stored values of `CALayer`, whose
+fields are typed by the Objective-C headers (enums, option sets,
+`CATransform3D`, `CAAnimation`).
+
 ## Notes
 
 - The name constants (`kCAFillModeForwards`, `kCAMediaTimingFunctionEaseIn`,
