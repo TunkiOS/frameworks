@@ -1004,7 +1004,7 @@ extension CALayer {
     }
 
     /// From this layer's coordinates to its superlayer's space before that layer's sublayer transform.
-    @nonobjc private final var ownMatrix: CGAffineTransform {
+    @nonobjc final var ownMatrix: CGAffineTransform {
         let b = state.bounds
         let anchor = CGPoint(x: b.minX + state.anchorPoint.x * b.width, y: b.minY + state.anchorPoint.y * b.height)
         var m = CGAffineTransform(translationX: -anchor.x, y: -anchor.y)
@@ -1469,21 +1469,26 @@ extension CALayer {
     /// Draws the layer and its sublayers into the context; see the header.
     @objc(renderInContext:) func render(in ctx: CGContext) {
         let shown = presentation() ?? self
-        shown.renderTree(in: ctx, original: self)
+        shown.renderTree(in: ctx, original: self, base: ctx.ctm)
     }
 
-    /// Draws this layer's values, then its sublayers placed by their transforms.
-    @nonobjc private final func renderTree(in ctx: CGContext, original: CALayer) {
+    /// Draws this layer's values, then its sublayers placed by their transforms, with its opacity, shadow and mask on the whole.
+    @nonobjc final func renderTree(in ctx: CGContext, original: CALayer, base: CGAffineTransform) {
         guard !state.hidden, state.opacity > 0 else { return }
         let bounds = state.bounds
         ctx.saveGState()
         defer { ctx.restoreGState() }
-        let grouped = state.opacity < 1 && state.allowsGroupOpacity
-        if grouped { ctx.setAlpha(CGFloat(state.opacity)); ctx.beginTransparencyLayer(auxiliaryInfo: nil) }
-        defer { if grouped { ctx.endTransparencyLayer() } }
-
         let radius = min(state.cornerRadius, min(bounds.width, bounds.height) / 2)
         let outline = CGPath(roundedRect: bounds, cornerWidth: radius, cornerHeight: radius, transform: nil)
+        composite(in: ctx, base: base, outline: outline, model: original) {
+            renderOwnTree(in: ctx, original: original, base: base, radius: radius, outline: outline)
+        }
+    }
+
+    /// Draws the layer's background, contents, sublayers and border.
+    @nonobjc private final func renderOwnTree(in ctx: CGContext, original: CALayer, base: CGAffineTransform,
+                                              radius: CGFloat, outline: CGPath) {
+        let bounds = state.bounds
         if let color = state.backgroundColor {
             ctx.setFillColor(color)
             ctx.addPath(outline)
@@ -1518,7 +1523,7 @@ extension CALayer {
                 let shown = child.presentation() ?? child
                 if shown.state.transform.isPlanar {
                     ctx.concatenate(child.ownMatrix.concatenating(sublayerMatrix).concatenating(instance))
-                    shown.renderTree(in: ctx, original: child)
+                    shown.renderTree(in: ctx, original: child, base: base)
                 } else {
                     ctx.concatenate(sublayerMatrix.concatenating(instance))
                     shown.renderProjected(original: child, in: ctx)
@@ -1576,7 +1581,7 @@ extension CALayer {
                                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return }
         flat.scaleBy(x: scale, y: scale)
         flat.translateBy(x: -b.minX, y: -b.minY)
-        renderTree(in: flat, original: original)
+        renderTree(in: flat, original: original, base: flat.ctm)
         guard let image = flat.makeImage() else { return }
         for j in 0..<pieces {
             for i in 0..<pieces {

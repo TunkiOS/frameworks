@@ -480,9 +480,11 @@ API_AVAILABLE(macos(10.5), ios(2.0), macCatalyst(13.1))
 
 /// Draws the layer and its sublayers into the context, in the layer's own
 /// coordinates and with the values they show now: backgrounds, borders,
-/// rounded corners, images and what the delegate or a subclass draws, with
-/// opacity. Like the system's, it leaves out masks, filters, shadows and
-/// depth in transforms, and the layer's own transform and superlayers.
+/// rounded corners, images and what the delegate or a subclass draws. Each
+/// layer's opacity, shadow and mask apply to it and its sublayers as a whole.
+/// The shadow is cast by what is drawn (`shadowPath` is not used); its offset
+/// and blur follow the layers' transforms but not the context's. Like the
+/// system's, it leaves out filters, the layer's own transform and superlayers.
 - (void)renderInContext:(CGContextRef)ctx;
 /// Draws what a subclass keeps beyond a layer's own values, over the
 /// layer's background and contents, for rendering. Layers draw nothing here.
