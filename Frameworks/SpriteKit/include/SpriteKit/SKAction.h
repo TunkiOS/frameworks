@@ -3,208 +3,208 @@
 #import <SpriteKit/SpriteKitBase.h>
 @class SKNode;
 @class SKTexture;
-/// A set of related constants.
+/// Easing curves that shape how an action's progress maps onto elapsed time.
 typedef NS_ENUM(NSInteger, SKActionTimingMode) {
-    /// Action timing linear.
+    /// Progress advances at a constant rate.
     SKActionTimingLinear,
-    /// Action timing ease in.
+    /// Progress starts slowly and accelerates.
     SKActionTimingEaseIn,
-    /// Action timing ease out.
+    /// Progress starts quickly and decelerates toward the end.
     SKActionTimingEaseOut,
-    /// Action timing ease in ease out.
+    /// Progress is slow at both the start and the end, fastest in the middle.
     SKActionTimingEaseInEaseOut
 } NS_ENUM_AVAILABLE(10_9, 7_0);
 typedef float (^SKActionTimingFunction)(float time);
 NS_ASSUME_NONNULL_BEGIN
-/// The action class.
+/// A unit of change (movement, fade, sound, custom code and so on) that a node can run over time.
 SK_EXPORT @interface SKAction : NSObject <NSCopying, NSSecureCoding>
-/// The duration.
+/// How long the action takes to complete, in seconds.
 @property (nonatomic) NSTimeInterval duration;
-/// The timing mode.
+/// The preset easing curve applied to the action's progress.
 @property (nonatomic) SKActionTimingMode timingMode;
-/// The timing function.
+/// A custom easing block that maps normalized time (0 to 1) to normalized progress; overrides the timing mode when set.
 @property (nonatomic) SKActionTimingFunction timingFunction API_AVAILABLE(ios(8.0), tvos(9.0), watchos(1.0), macos(10.10));
-/// The speed.
+/// A multiplier applied to how fast the action runs; 1.0 is normal speed.
 @property (nonatomic) CGFloat speed;
-/// Instance method: reversed action.
+/// Returns an action that undoes this one by running its effect backwards.
 - (SKAction *)reversedAction;
 @end
-/// Additions to action class (actions).
+/// Factory methods for creating the standard SpriteKit actions.
 @interface SKAction (SKActions)
-/// Class method: move by duration.
+/// Creates an action that moves a node by a relative vector over the given duration.
 + (SKAction *)moveBy:(CGVector)delta duration:(NSTimeInterval)duration;
-/// Class method: move by x y duration.
+/// Creates an action that moves a node by relative x and y offsets over the given duration.
 + (SKAction *)moveByX:(CGFloat)deltaX y:(CGFloat)deltaY duration:(NSTimeInterval)duration;
-/// Class method: move to duration.
+/// Creates an action that moves a node to an absolute position in its parent over the given duration.
 + (SKAction *)moveTo:(CGPoint)location duration:(NSTimeInterval)duration;
-/// Class method: move to x duration.
+/// Creates an action that moves a node to an absolute x coordinate, leaving y unchanged.
 + (SKAction *)moveToX:(CGFloat)x duration:(NSTimeInterval)duration;
-/// Class method: move to y duration.
+/// Creates an action that moves a node to an absolute y coordinate, leaving x unchanged.
 + (SKAction *)moveToY:(CGFloat)y duration:(NSTimeInterval)duration;
-/// Class method: rotate by angle duration.
+/// Creates an action that rotates a node by a relative angle in radians.
 + (SKAction *)rotateByAngle:(CGFloat)radians duration:(NSTimeInterval)duration;
-/// Class method: rotate to angle duration.
+/// Creates an action that rotates a node to an absolute angle in radians.
 + (SKAction *)rotateToAngle:(CGFloat)radians duration:(NSTimeInterval)duration;
-/// Class method: rotate to angle duration shortest unit arc.
+/// Creates an action that rotates a node to an absolute angle in radians, optionally taking the shorter way around the circle.
 + (SKAction *)rotateToAngle:(CGFloat)radians duration:(NSTimeInterval)duration shortestUnitArc:(BOOL)shortestUnitArc;
-/// Class method: resize by width height duration.
+/// Creates an action that changes a node's size by relative width and height amounts.
 + (SKAction *)resizeByWidth:(CGFloat)width height:(CGFloat)height duration:(NSTimeInterval)duration;
-/// Class method: resize to width height duration.
+/// Creates an action that resizes a node to an absolute width and height.
 + (SKAction *)resizeToWidth:(CGFloat)width height:(CGFloat)height duration:(NSTimeInterval)duration;
-/// Class method: resize to width duration.
+/// Creates an action that resizes a node to an absolute width, leaving its height unchanged.
 + (SKAction *)resizeToWidth:(CGFloat)width duration:(NSTimeInterval)duration;
-/// Class method: resize to height duration.
+/// Creates an action that resizes a node to an absolute height, leaving its width unchanged.
 + (SKAction *)resizeToHeight:(CGFloat)height duration:(NSTimeInterval)duration;
-/// Class method: scale by duration.
+/// Creates an action that multiplies a node's x and y scale by a factor.
 + (SKAction *)scaleBy:(CGFloat)scale duration:(NSTimeInterval)duration;
-/// Class method: scale x by y duration.
+/// Creates an action that multiplies a node's x and y scales by separate factors.
 + (SKAction *)scaleXBy:(CGFloat)xScale y:(CGFloat)yScale duration:(NSTimeInterval)duration;
-/// Class method: scale to duration.
+/// Creates an action that sets a node's x and y scale to an absolute value.
 + (SKAction *)scaleTo:(CGFloat)scale duration:(NSTimeInterval)duration;
-/// Class method: scale x to y duration.
+/// Creates an action that sets a node's x and y scales to separate absolute values.
 + (SKAction *)scaleXTo:(CGFloat)xScale y:(CGFloat)yScale duration:(NSTimeInterval)duration;
-/// Class method: scale x to duration.
+/// Creates an action that sets only a node's x scale to an absolute value.
 + (SKAction *)scaleXTo:(CGFloat)scale duration:(NSTimeInterval)duration;
-/// Class method: scale y to duration.
+/// Creates an action that sets only a node's y scale to an absolute value.
 + (SKAction *)scaleYTo:(CGFloat)scale duration:(NSTimeInterval)duration;
-/// Class method: scale to size duration.
+/// Creates an action that scales a node so that its size reaches the given dimensions.
 + (SKAction *)scaleToSize:(CGSize)size duration:(NSTimeInterval)duration API_AVAILABLE(ios(10.0), tvos(10.0), watchos(3.0), macos(10.12));
-/// Class method: sequence.
+/// Creates an action that runs the given actions one after another.
 + (SKAction *)sequence:(NSArray<SKAction*> *)actions;
-/// Class method: group.
+/// Creates an action that runs the given actions at the same time.
 + (SKAction *)group:(NSArray<SKAction*> *)actions;
-/// Class method: repeat action count.
+/// Creates an action that runs another action a fixed number of times.
 + (SKAction *)repeatAction:(SKAction *)action count:(NSUInteger)count;
-/// Class method: repeat action forever.
+/// Creates an action that runs another action over and over until it is removed.
 + (SKAction *)repeatActionForever:(SKAction *)action;
-/// Class method: fade in with duration.
+/// Creates an action that animates a node's alpha to 1.0.
 + (SKAction *)fadeInWithDuration:(NSTimeInterval)duration;
-/// Class method: fade out with duration.
+/// Creates an action that animates a node's alpha to 0.0.
 + (SKAction *)fadeOutWithDuration:(NSTimeInterval)duration;
-/// Class method: fade alpha by duration.
+/// Creates an action that changes a node's alpha by a relative amount.
 + (SKAction *)fadeAlphaBy:(CGFloat)factor duration:(NSTimeInterval)duration;
-/// Class method: fade alpha to duration.
+/// Creates an action that animates a node's alpha to an absolute value.
 + (SKAction *)fadeAlphaTo:(CGFloat)alpha duration:(NSTimeInterval)duration;
-/// Class method: hide.
+/// Creates an instantaneous action that hides a node.
 + (SKAction *)hide API_AVAILABLE(ios(8.0), tvos(9.0), watchos(1.0), macos(10.10));
-/// Class method: unhide.
+/// Creates an instantaneous action that makes a hidden node visible again.
 + (SKAction *)unhide API_AVAILABLE(ios(8.0), tvos(9.0), watchos(1.0), macos(10.10));
-/// Class method: set texture.
+/// Creates an instantaneous action that replaces a sprite's texture, resizing the sprite to fit.
 + (SKAction *)setTexture:(SKTexture *)texture API_AVAILABLE(ios(7.1), tvos(7.1), watchos(1.0), macos(10.10));
-/// Class method: set normal texture.
+/// Creates an instantaneous action that replaces a sprite's normal-map texture, resizing the sprite to fit.
 + (SKAction *)setNormalTexture:(SKTexture *)texture API_AVAILABLE(ios(9.0), tvos(9.0), watchos(2.0), macos(10.11));;
-/// Class method: set texture resize.
+/// Creates an instantaneous action that replaces a sprite's texture, optionally resizing the sprite to match.
 + (SKAction *)setTexture:(SKTexture *)texture resize:(BOOL)resize API_AVAILABLE(ios(7.1), tvos(7.1), watchos(1.0), macos(10.10));
-/// Class method: set normal texture resize.
+/// Creates an instantaneous action that replaces a sprite's normal-map texture, optionally resizing the sprite to match.
 + (SKAction *)setNormalTexture:(SKTexture *)texture resize:(BOOL)resize API_AVAILABLE(ios(9.0), tvos(9.0), watchos(2.0), macos(10.11));
-/// Class method: animate with textures time per frame.
+/// Creates an action that cycles a sprite through the textures, showing each for the given number of seconds.
 + (SKAction *)animateWithTextures:(NSArray<SKTexture*> *)textures timePerFrame:(NSTimeInterval)sec;
-/// Class method: animate with normal textures time per frame.
+/// Creates an action that cycles a sprite's normal-map texture through the given textures, showing each for the given number of seconds.
 + (SKAction *)animateWithNormalTextures:(NSArray<SKTexture*> *)textures timePerFrame:(NSTimeInterval)sec API_AVAILABLE(ios(9.0), tvos(9.0), watchos(2.0), macos(10.11));
-/// Class method: animate with textures time per frame resize restore.
+/// Creates a texture-animation action with options to resize the sprite for each frame and to restore the original texture when done.
 + (SKAction *)animateWithTextures:(NSArray<SKTexture*> *)textures timePerFrame:(NSTimeInterval)sec resize:(BOOL)resize restore:(BOOL)restore;
-/// Class method: animate with normal textures time per frame resize restore.
+/// Creates a normal-texture animation action with options to resize the sprite for each frame and to restore the original texture when done.
 + (SKAction *)animateWithNormalTextures:(NSArray<SKTexture*> *)textures timePerFrame:(NSTimeInterval)sec resize:(BOOL)resize restore:(BOOL)restore API_AVAILABLE(ios(9.0), tvos(9.0), watchos(2.0), macos(10.11));
-/// Class method: play sound file named wait for completion.
+/// Creates an action that plays a sound file from the app bundle, optionally holding the action until the sound ends.
 + (SKAction *)playSoundFileNamed:(NSString*)soundFile waitForCompletion:(BOOL)wait;
-/// Class method: colorize with color color blend factor duration.
+/// Creates an action that animates a sprite's color and color blend factor to the given values.
 + (SKAction *)colorizeWithColor:(SKColor *)color colorBlendFactor:(CGFloat)colorBlendFactor duration:(NSTimeInterval)duration;
-/// Class method: colorize with color blend factor duration.
+/// Creates an action that animates only a sprite's color blend factor.
 + (SKAction *)colorizeWithColorBlendFactor:(CGFloat)colorBlendFactor duration:(NSTimeInterval)sec;
-/// Class method: falloff to duration.
+/// Creates an action that animates a light's falloff to an absolute value.
 + (SKAction *)falloffTo:(float)falloff duration:(NSTimeInterval)duration API_AVAILABLE(ios(8.0), tvos(9.0), watchos(1.0), macos(10.10));
-/// Class method: falloff by duration.
+/// Creates an action that changes a light's falloff by a relative amount.
 + (SKAction *)falloffBy:(float)falloff duration:(NSTimeInterval)duration API_AVAILABLE(ios(8.0), tvos(9.0), watchos(1.0), macos(10.10));
-/// Class method: follow path duration.
+/// Creates an action that moves a node along a path over the given duration, treating the path as absolute coordinates.
 + (SKAction *)followPath:(CGPathRef)path duration:(NSTimeInterval)duration;
-/// Class method: follow path as offset orient to path duration.
+/// Creates an action that moves a node along a path over the given duration, optionally treating points as offsets and rotating the node to face along the path.
 + (SKAction *)followPath:(CGPathRef)path asOffset:(BOOL)offset orientToPath:(BOOL)orient duration:(NSTimeInterval)duration;
-/// Class method: follow path speed.
+/// Creates an action that moves a node along a path at a constant speed in points per second.
 + (SKAction *)followPath:(CGPathRef)path speed:(CGFloat)speed;
-/// Class method: follow path as offset orient to path speed.
+/// Creates an action that moves a node along a path at a constant speed, optionally treating points as offsets and rotating the node to face along the path.
 + (SKAction *)followPath:(CGPathRef)path asOffset:(BOOL)offset orientToPath:(BOOL)orient speed:(CGFloat)speed;
-/// Class method: speed by duration.
+/// Creates an action that changes a node's speed multiplier by a relative amount.
 + (SKAction *)speedBy:(CGFloat)speed duration:(NSTimeInterval)duration;
-/// Class method: speed to duration.
+/// Creates an action that animates a node's speed multiplier to an absolute value.
 + (SKAction *)speedTo:(CGFloat)speed duration:(NSTimeInterval)duration;
-/// Class method: reach to root node duration.
+/// Creates an inverse-kinematics action that moves a joint chain's end toward a position, within the given duration.
 + (SKAction *)reachTo:(CGPoint)position rootNode:(SKNode *)root duration:(NSTimeInterval)duration API_AVAILABLE(ios(8.0), tvos(9.0), watchos(1.0), macos(10.10));
-/// Class method: reach to root node velocity.
+/// Creates an inverse-kinematics action that moves a joint chain's end toward a position at the given velocity.
 + (SKAction *)reachTo:(CGPoint)position rootNode:(SKNode *)root velocity:(CGFloat)velocity API_AVAILABLE(ios(8.0), tvos(9.0), watchos(1.0), macos(10.10));
-/// Class method: reach to node root node duration.
+/// Creates an inverse-kinematics action that moves a joint chain's end toward another node, within the given duration.
 + (SKAction *)reachToNode:(SKNode *)node rootNode:(SKNode *)root duration:(NSTimeInterval)sec API_AVAILABLE(ios(8.0), tvos(9.0), watchos(1.0), macos(10.10));
-/// Class method: reach to node root node velocity.
+/// Creates an inverse-kinematics action that moves a joint chain's end toward another node at the given velocity.
 + (SKAction *)reachToNode:(SKNode *)node rootNode:(SKNode *)root velocity:(CGFloat)velocity API_AVAILABLE(ios(8.0), tvos(9.0), watchos(1.0), macos(10.10));
-/// Class method: strength to duration.
+/// Creates an action that animates a field node's strength to an absolute value.
 + (SKAction *)strengthTo:(float)strength duration:(NSTimeInterval)duration API_AVAILABLE(ios(8.0), tvos(9.0), watchos(1.0), macos(10.10));
-/// Class method: strength by duration.
+/// Creates an action that changes a field node's strength by a relative amount.
 + (SKAction *)strengthBy:(float)strength duration:(NSTimeInterval)duration API_AVAILABLE(ios(8.0), tvos(9.0), watchos(1.0), macos(10.10));
-/// Class method: wait for duration.
+/// Creates an action that does nothing for the given number of seconds, typically used as a delay in a sequence.
 + (SKAction *)waitForDuration:(NSTimeInterval)duration;
-/// Class method: wait for duration with range.
+/// Creates a delay action whose length is the duration plus or minus a random amount up to half of the given range.
 + (SKAction *)waitForDuration:(NSTimeInterval)duration withRange:(NSTimeInterval)durationRange;
-/// Class method: remove from parent.
+/// Creates an instantaneous action that removes the node from its parent.
 + (SKAction *)removeFromParent;
-/// Class method: perform selector on target.
+/// Creates an instantaneous action that calls the given selector on the target object.
 + (SKAction *)performSelector:(SEL)selector onTarget:(id)target;
-/// Class method: run block.
+/// Creates an instantaneous action that invokes a block.
 + (SKAction *)runBlock:(dispatch_block_t)block;
-/// Class method: run block queue.
+/// Creates an instantaneous action that invokes a block on the given dispatch queue.
 + (SKAction *)runBlock:(dispatch_block_t)block queue:(dispatch_queue_t)queue;
-/// Class method: run action on child with name.
+/// Creates an action that runs another action on the child node with the given name.
 + (SKAction *)runAction:(SKAction *)action onChildWithName:(NSString*)name;
-/// Class method: custom action with duration action block.
+/// Creates an action that calls a block every frame for the given duration, passing the node and the elapsed time in seconds.
 + (SKAction *)customActionWithDuration:(NSTimeInterval)duration actionBlock:(void (^)(SKNode *node, CGFloat elapsedTime))block;
-/// Class method: action named.
+/// Loads a pre-built action by name from the app's action files, or returns nil if it cannot be found.
 + (nullable SKAction *)actionNamed:(NSString *)name API_AVAILABLE(ios(9.0), tvos(9.0), watchos(2.0), macos(10.11));
-/// Class method: action named duration.
+/// Loads a pre-built action by name and overrides its duration in seconds; returns nil if it cannot be found.
 + (nullable SKAction *)actionNamed:(NSString *)name duration:(NSTimeInterval)duration API_AVAILABLE(ios(9.0), tvos(9.0), watchos(2.0), macos(10.11));
-/// Class method: action named from url.
+/// Loads a pre-built action by name from the action file at the URL, or returns nil on failure.
 + (nullable SKAction *)actionNamed:(NSString *)name fromURL:(NSURL *)url API_AVAILABLE(ios(9.0), tvos(9.0), watchos(2.0), macos(10.11));
-/// Class method: action named from url duration.
+/// Loads a pre-built action by name from the action file at the URL and overrides its duration in seconds; returns nil on failure.
 + (nullable SKAction *)actionNamed:(NSString *)name fromURL:(NSURL *)url duration:(NSTimeInterval)duration API_AVAILABLE(ios(9.0), tvos(9.0), watchos(2.0), macos(10.11));
 @end
-/// Additions to action class (node with physics body).
+/// Actions that act on a node's physics body.
 @interface SKAction (NodeWithPhysicsBody)
-/// Class method: change charge to duration.
+/// Creates an action that animates a physics body's electric charge to an absolute value.
 + (SKAction *)changeChargeTo:(float)v duration:(NSTimeInterval)duration API_AVAILABLE(ios(9.0), tvos(9.0), watchos(2.0), macos(10.11));
-/// Class method: change charge by duration.
+/// Creates an action that changes a physics body's electric charge by a relative amount.
 + (SKAction *)changeChargeBy:(float)v duration:(NSTimeInterval)duration API_AVAILABLE(ios(9.0), tvos(9.0), watchos(2.0), macos(10.11));
-/// Class method: change mass to duration.
+/// Creates an action that animates a physics body's mass to an absolute value.
 + (SKAction *)changeMassTo:(float)v duration:(NSTimeInterval)duration API_AVAILABLE(ios(9.0), tvos(9.0), watchos(2.0), macos(10.11));
-/// Class method: change mass by duration.
+/// Creates an action that changes a physics body's mass by a relative amount.
 + (SKAction *)changeMassBy:(float)v duration:(NSTimeInterval)duration API_AVAILABLE(ios(9.0), tvos(9.0), watchos(2.0), macos(10.11));
-/// Class method: apply force duration.
+/// Creates an action that applies a constant force to a physics body for the given duration.
 + (SKAction *)applyForce:(CGVector)force duration:(NSTimeInterval)duration API_AVAILABLE(ios(9.0), tvos(9.0), watchos(2.0), macos(10.11));;
-/// Class method: apply force at point duration.
+/// Creates an action that applies a constant force at a specific point on a physics body for the given duration.
 + (SKAction *)applyForce:(CGVector)force atPoint:(CGPoint)point duration:(NSTimeInterval)duration API_AVAILABLE(ios(9.0), tvos(9.0), watchos(2.0), macos(10.11));
-/// Class method: apply torque duration.
+/// Creates an action that applies a constant torque to a physics body for the given duration.
 + (SKAction *)applyTorque:(CGFloat)torque duration:(NSTimeInterval)duration API_AVAILABLE(ios(9.0), tvos(9.0), watchos(2.0), macos(10.11));
-/// Class method: apply impulse duration.
+/// Creates an action that applies a one-time impulse to a physics body, spread over the given duration.
 + (SKAction *)applyImpulse:(CGVector)impulse duration:(NSTimeInterval)duration API_AVAILABLE(ios(9.0), tvos(9.0), watchos(2.0), macos(10.11));
-/// Class method: apply impulse at point duration.
+/// Creates an action that applies a one-time impulse at a specific point on a physics body.
 + (SKAction *)applyImpulse:(CGVector)impulse atPoint:(CGPoint)point duration:(NSTimeInterval)duration API_AVAILABLE(ios(9.0), tvos(9.0), watchos(2.0), macos(10.11));
-/// Class method: apply angular impulse duration.
+/// Creates an action that applies a one-time angular impulse to a physics body.
 + (SKAction *)applyAngularImpulse:(CGFloat)impulse duration:(NSTimeInterval)duration API_AVAILABLE(ios(9.0), tvos(9.0), watchos(2.0), macos(10.11));;
 @end
-/// Additions to action class (playback control).
+/// Actions that control playback of an audio node.
 @interface SKAction (PlaybackControl)
-/// Class method: play.
+/// Creates an instantaneous action that starts playback of an audio node.
 + (SKAction *)play API_AVAILABLE(ios(9.0), tvos(9.0), watchos(2.0), macos(10.11));
-/// Class method: pause.
+/// Creates an instantaneous action that pauses playback of an audio node.
 + (SKAction *)pause API_AVAILABLE(ios(9.0), tvos(9.0), watchos(2.0), macos(10.11));
-/// Class method: stop.
+/// Creates an instantaneous action that stops playback of an audio node.
 + (SKAction *)stop API_AVAILABLE(ios(9.0), tvos(9.0), watchos(2.0), macos(10.11));
-/// Class method: change playback rate to duration.
+/// Creates an action that animates an audio node's playback rate to an absolute value.
 + (SKAction *)changePlaybackRateTo:(float)v duration:(NSTimeInterval)duration API_AVAILABLE(ios(9.0), tvos(9.0), watchos(2.0), macos(10.11));;
-/// Class method: change playback rate by duration.
+/// Creates an action that changes an audio node's playback rate by a relative amount.
 + (SKAction *)changePlaybackRateBy:(float)v duration:(NSTimeInterval)duration API_AVAILABLE(ios(9.0), tvos(9.0), watchos(2.0), macos(10.11));;
 @end
-/// Additions to action class (mixer control).
+/// Actions that adjust the mixer settings of an audio node.
 @interface SKAction (MixerControl)
-/// Class method: change volume to duration.
+/// Creates an action that animates an audio node's volume to an absolute value.
 + (SKAction *)changeVolumeTo:(float)v duration:(NSTimeInterval)duration API_AVAILABLE(ios(9.0), tvos(9.0), watchos(2.0), macos(10.11));;
-/// Class method: change volume by duration.
+/// Creates an action that changes an audio node's volume by a relative amount.
 + (SKAction *)changeVolumeBy:(float)v duration:(NSTimeInterval)duration API_AVAILABLE(ios(9.0), tvos(9.0), watchos(2.0), macos(10.11));;
 @end
 NS_ASSUME_NONNULL_END
