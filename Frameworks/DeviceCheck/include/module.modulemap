@@ -1,0 +1,4 @@
+module DeviceCheck {
+    umbrella header "DeviceCheck/DeviceCheck.h"
+    export *
+}

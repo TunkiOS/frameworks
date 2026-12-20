@@ -3,7 +3,8 @@ import PackageDescription
 
 // Each framework product reexports its Swift logic (where it has a Private
 // module) and, on supported Apple platforms, its Objective-C interface and
-// Swift implementation. Enable the ObjC trait to include the latter two.
+// Swift implementation. Each Private module is also a direct library product
+// for independent Swift consumers. Enable ObjC for the native interface.
 
 struct Framework {
     var name: String
@@ -23,6 +24,7 @@ let frameworks = [
     Framework(name: "CoreBluetooth", usesPlatform: true, hasConstants: true),
     Framework(name: "CoreMIDI", usesPlatform: true, hasConstants: true),
     Framework(name: "MobileWiFi", usesPlatform: true),
+    Framework(name: "DeviceCheck", hasPrivate: true, hasConstants: true),
 ]
 let packageDependencies: [Package.Dependency] = [
     .package(url: "https://github.com/TunkiOS/Platform.git", from: "0.1.0"),
@@ -30,7 +32,10 @@ let packageDependencies: [Package.Dependency] = [
 #else
 // QuartzCorePrivate requires CoreGraphics and CoreText. CoreWLANPrivate is
 // independent of Apple's frameworks and builds on non-Darwin hosts.
-let frameworks = [Framework(name: "CoreWLAN", hasPrivate: true)]
+let frameworks = [
+    Framework(name: "CoreWLAN", hasPrivate: true),
+    Framework(name: "DeviceCheck", hasPrivate: true, hasConstants: true),
+]
 let packageDependencies: [Package.Dependency] = []
 #endif
 
@@ -44,6 +49,7 @@ for framework in frameworks {
     var umbrellaSettings: [SwiftSetting] = []
 
     if framework.hasPrivate {
+        products.append(.library(name: "\(name)Private", targets: ["\(name)Private"]))
         targets.append(.target(
             name: "\(name)Private",
             path: "\(directory)/Private/Sources/\(name)Private",
