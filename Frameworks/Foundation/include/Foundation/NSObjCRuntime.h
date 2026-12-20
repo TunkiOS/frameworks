@@ -12,6 +12,8 @@ typedef CF_ENUM(NSInteger, NSComparisonResult) {
 
 static const NSInteger NSNotFound = NSIntegerMax;
 
+extern const char *NSGetSizeAndAlignment(const char *typePtr, NSUInteger * _Nullable sizep, NSUInteger * _Nullable alignp);
+
 #ifdef __OBJC__
 typedef NSComparisonResult (^NSComparator)(id object1, id object2);
 #endif

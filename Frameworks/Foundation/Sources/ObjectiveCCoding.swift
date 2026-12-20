@@ -78,4 +78,54 @@ struct ObjectiveCCoding {
         return Array(UnsafeBufferPointer(start: bytes, count: Int(length)))
     }
 
+    private func encodeObject(_ value: UnsafeMutableRawPointer?, forKey key: String) {
+        let selector = sel_registerName("encodeObject:forKey:")
+        guard let implementation = implementation(selector), let key = makeNSString(key) else { return }
+        typealias Encode = @convention(c) (AnyObject, Selector, UnsafeMutableRawPointer?, UnsafeMutableRawPointer) -> Void
+        unsafeBitCast(implementation, to: Encode.self)(object, selector, value, key)
+    }
+
+    func decodeObject(className: String, forKey key: String) -> UnsafeMutableRawPointer? {
+        let selector = sel_registerName("decodeObjectOfClass:forKey:")
+        guard let implementation = implementation(selector), let key = makeNSString(key),
+              let cls = objc_lookUpClass(className) else { return nil }
+        typealias Decode = @convention(c) (AnyObject, Selector, AnyClass, UnsafeMutableRawPointer) -> UnsafeMutableRawPointer?
+        return unsafeBitCast(implementation, to: Decode.self)(object, selector, cls, key)
+    }
+
+    func encodeStringObject(_ string: UnsafeMutableRawPointer?, forKey key: String) {
+        encodeObject(string, forKey: key)
+    }
+
+    func encodeUnsignedNumber(_ number: UInt, forKey key: String) {
+        let selector = sel_registerName("numberWithUnsignedLongLong:")
+        guard let cls = objc_lookUpClass("NSNumber"), let method = class_getClassMethod(cls, selector) else { return }
+        typealias Create = @convention(c) (AnyClass, Selector, UInt64) -> UnsafeMutableRawPointer?
+        let value = unsafeBitCast(method_getImplementation(method), to: Create.self)(cls, selector, UInt64(number))
+        encodeObject(value, forKey: key)
+    }
+
+    func unsignedNumber(forKey key: String) -> UInt? {
+        let selector = sel_registerName("unsignedLongLongValue")
+        guard let pointer = decodeObject(className: "NSNumber", forKey: key) else { return nil }
+        let value = Unmanaged<AnyObject>.fromOpaque(pointer).takeUnretainedValue()
+        guard let cls = object_getClass(value), let method = class_getInstanceMethod(cls, selector) else { return nil }
+        typealias Read = @convention(c) (AnyObject, Selector) -> UInt64
+        return UInt(exactly: unsafeBitCast(method_getImplementation(method), to: Read.self)(value, selector))
+    }
+
+    func encodeDouble(_ value: Double, forKey key: String) {
+        let selector = sel_registerName("encodeDouble:forKey:")
+        guard let implementation = implementation(selector), let key = makeNSString(key) else { return }
+        typealias Encode = @convention(c) (AnyObject, Selector, Double, UnsafeMutableRawPointer) -> Void
+        unsafeBitCast(implementation, to: Encode.self)(object, selector, value, key)
+    }
+
+    func double(forKey key: String) -> Double? {
+        let selector = sel_registerName("decodeDoubleForKey:")
+        guard let implementation = implementation(selector), let key = makeNSString(key) else { return nil }
+        typealias Decode = @convention(c) (AnyObject, Selector, UnsafeMutableRawPointer) -> Double
+        return unsafeBitCast(implementation, to: Decode.self)(object, selector, key)
+    }
+
 }

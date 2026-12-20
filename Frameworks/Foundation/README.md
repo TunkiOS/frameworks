@@ -44,11 +44,28 @@ factories, copying, comparisons, index extraction, and a keyed archive round
 trip. The test uses host NSString, NSData, and NSCoder implementations until
 those foundational classes are implemented here.
 
+## Value boxing and Objective-C layouts
+
+NSValue copies C values according to their Objective-C type encodings. The
+shared FoundationPrivate layout parser and boxed value storage cover primitive
+values, arrays, structures, unions, and pointers. The native framework exports
+`NSGetSizeAndAlignment`, the standard NSValue constructors and accessors, and
+NSRange and macOS/Catalyst geometry boxing methods. Range and geometry keyed
+archives follow the SDK's observed field representation. Arbitrary C-value
+archives use the portable boxed representation and have not been verified
+against the host's unkeyed archive behavior.
+
+`Scripts/test-foundation-values.sh` tests SDK-compiled value construction,
+extraction, invalid buffer sizes, pointer values, geometry and keyed archives
+with the host coder. NSNumber and the remaining Foundation object classes are
+still required.
+
 ## ABI status
 
 The current implementation covers the standalone range and geometry functions, constants, inline
-helpers, NSIndexPath, NSNull and NSUUID. The NSValue and NSCoder geometry categories remain outstanding. The `NSValue` range category, `NSString` itself, the other
-Foundation classes, protocols, functions, data symbols and Swift overlays
+helpers, NSIndexPath, NSNull, NSUUID and NSValue. The remaining NSCoder geometry
+categories, `NSString`, other Foundation classes, protocols, functions, data
+symbols and Swift overlays
 remain to be implemented. This framework is not yet suitable as a general
 replacement for Foundation. The Private product is independent of the native
 Objective-C runtime.
