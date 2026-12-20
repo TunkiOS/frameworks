@@ -6,6 +6,9 @@ import CoreImage
 import GLKit
 #endif
 import SpriteKitPrivate
+import SpriteCore
+import SpriteGraph
+import SpritePhysics
 #if canImport(AppKit) && !targetEnvironment(macCatalyst)
 import AppKit
 #else
@@ -14,60 +17,142 @@ import UIKit
 
 @objc @implementation
 extension SKEmitterNode {
-    @objc(advanceSimulationTime:) func advanceSimulationTime(_ sec: TimeInterval) {}
-    @objc(resetSimulation) func resetSimulation() {}
-    var particleTexture: SKTexture? = nil
-    var particleBlendMode: SKBlendMode = SKBlendMode(rawValue: 0)!
-    var particleColor: SKColor = SKColor.clear
-    var particleColorRedRange: CGFloat = 0
-    var particleColorGreenRange: CGFloat = 0
-    var particleColorBlueRange: CGFloat = 0
-    var particleColorAlphaRange: CGFloat = 0
-    var particleColorRedSpeed: CGFloat = 0
-    var particleColorGreenSpeed: CGFloat = 0
-    var particleColorBlueSpeed: CGFloat = 0
-    var particleColorAlphaSpeed: CGFloat = 0
-    var particleColorSequence: SKKeyframeSequence? = nil
-    var particleColorBlendFactor: CGFloat = 0
-    var particleColorBlendFactorRange: CGFloat = 0
-    var particleColorBlendFactorSpeed: CGFloat = 0
-    var particleColorBlendFactorSequence: SKKeyframeSequence? = nil
-    var particlePosition: CGPoint = .zero
-    var particlePositionRange: CGVector = .zero
-    var particleSpeed: CGFloat = 0
-    var particleSpeedRange: CGFloat = 0
-    var emissionAngle: CGFloat = 0
-    var emissionAngleRange: CGFloat = 0
-    var xAcceleration: CGFloat = 0
-    var yAcceleration: CGFloat = 0
-    var particleBirthRate: CGFloat = 0
-    var numParticlesToEmit: UInt = 0
-    var particleLifetime: CGFloat = 0
-    var particleLifetimeRange: CGFloat = 0
-    var particleRotation: CGFloat = 0
-    var particleRotationRange: CGFloat = 0
-    var particleRotationSpeed: CGFloat = 0
-    var particleSize: CGSize = .zero
-    var particleScale: CGFloat = 0
-    var particleScaleRange: CGFloat = 0
-    var particleScaleSpeed: CGFloat = 0
-    var particleScaleSequence: SKKeyframeSequence? = nil
-    var particleAlpha: CGFloat = 0
-    var particleAlphaRange: CGFloat = 0
-    var particleAlphaSpeed: CGFloat = 0
-    var particleAlphaSequence: SKKeyframeSequence? = nil
-    var particleAction: SKAction? = nil
-    var fieldBitMask: UInt32 = 0
-    weak var targetNode: SKNode?
-    var shader: SKShader? = nil
+    @nonobjc final fileprivate var emitter: SpriteGraph.ParticleEmitter { engineNode as! SpriteGraph.ParticleEmitter }
+    @nonobjc final fileprivate var textureReference: SKTexture?
+    @nonobjc final fileprivate var colorReference: SKColor = SKColor(red: 1, green: 1, blue: 1, alpha: 0)
+    @nonobjc final fileprivate var blendModeValue: Int = 0
+    @nonobjc final fileprivate var colorSequenceReference: SKKeyframeSequence?
+    @nonobjc final fileprivate var blendFactorSequenceReference: SKKeyframeSequence?
+    @nonobjc final fileprivate var scaleSequenceReference: SKKeyframeSequence?
+    @nonobjc final fileprivate var alphaSequenceReference: SKKeyframeSequence?
+    @nonobjc final fileprivate var actionReference: SKAction?
+    @nonobjc final fileprivate var shaderReference: SKShader?
+    @nonobjc final fileprivate var renderOrderValue: UInt = 0
+    @nonobjc final fileprivate var fieldMaskValue: UInt32 = 0
+    @nonobjc final fileprivate var zRangeValue: CGFloat = 0
+    @nonobjc final fileprivate var zSpeedValue: CGFloat = 0
+    @objc(advanceSimulationTime:) func advanceSimulationTime(_ sec: TimeInterval) {
+        guard sec > 0, sec.isFinite else { return }
+        emitter.advanceSimulationTime(.seconds(sec))
+    }
+    @objc(resetSimulation) func resetSimulation() { emitter.resetSimulation() }
+    var particleTexture: SKTexture? {
+        get { textureReference }
+        set { textureReference = newValue; emitter.particleTexture = newValue?.engineTexture }
+    }
+    var particleBlendMode: SKBlendMode {
+        get { SKBlendMode(rawValue: blendModeValue) ?? SKBlendMode(rawValue: 0)! }
+        set { blendModeValue = newValue.rawValue; emitter.particleBlendMode = engineBlendMode(newValue.rawValue) }
+    }
+    var particleColor: SKColor {
+        get { colorReference }
+        set { colorReference = newValue; emitter.particleColor = newValue.engine }
+    }
+    var particleColorRedRange: CGFloat { get { CGFloat(emitter.particleColorRedRange) } set { emitter.particleColorRedRange = Float(newValue) } }
+    var particleColorGreenRange: CGFloat { get { CGFloat(emitter.particleColorGreenRange) } set { emitter.particleColorGreenRange = Float(newValue) } }
+    var particleColorBlueRange: CGFloat { get { CGFloat(emitter.particleColorBlueRange) } set { emitter.particleColorBlueRange = Float(newValue) } }
+    var particleColorAlphaRange: CGFloat { get { CGFloat(emitter.particleColorAlphaRange) } set { emitter.particleColorAlphaRange = Float(newValue) } }
+    var particleColorRedSpeed: CGFloat { get { CGFloat(emitter.particleColorRedSpeed) } set { emitter.particleColorRedSpeed = Float(newValue) } }
+    var particleColorGreenSpeed: CGFloat { get { CGFloat(emitter.particleColorGreenSpeed) } set { emitter.particleColorGreenSpeed = Float(newValue) } }
+    var particleColorBlueSpeed: CGFloat { get { CGFloat(emitter.particleColorBlueSpeed) } set { emitter.particleColorBlueSpeed = Float(newValue) } }
+    var particleColorAlphaSpeed: CGFloat { get { CGFloat(emitter.particleColorAlphaSpeed) } set { emitter.particleColorAlphaSpeed = Float(newValue) } }
+    var particleColorBlendFactor: CGFloat { get { CGFloat(emitter.particleColorBlendFactor) } set { emitter.particleColorBlendFactor = Float(newValue) } }
+    var particleColorBlendFactorRange: CGFloat { get { CGFloat(emitter.particleColorBlendFactorRange) } set { emitter.particleColorBlendFactorRange = Float(newValue) } }
+    var particleColorBlendFactorSpeed: CGFloat { get { CGFloat(emitter.particleColorBlendFactorSpeed) } set { emitter.particleColorBlendFactorSpeed = Float(newValue) } }
+    var particleSpeed: CGFloat { get { CGFloat(emitter.particleSpeed) } set { emitter.particleSpeed = Float(newValue) } }
+    var particleSpeedRange: CGFloat { get { CGFloat(emitter.particleSpeedRange) } set { emitter.particleSpeedRange = Float(newValue) } }
+    var emissionAngle: CGFloat { get { CGFloat(emitter.emissionAngle) } set { emitter.emissionAngle = Float(newValue) } }
+    var emissionAngleRange: CGFloat { get { CGFloat(emitter.emissionAngleRange) } set { emitter.emissionAngleRange = Float(newValue) } }
+    var xAcceleration: CGFloat { get { CGFloat(emitter.xAcceleration) } set { emitter.xAcceleration = Float(newValue) } }
+    var yAcceleration: CGFloat { get { CGFloat(emitter.yAcceleration) } set { emitter.yAcceleration = Float(newValue) } }
+    var particleBirthRate: CGFloat { get { CGFloat(emitter.particleBirthRate) } set { emitter.particleBirthRate = Float(newValue) } }
+    var particleLifetime: CGFloat { get { CGFloat(emitter.particleLifetime) } set { emitter.particleLifetime = Float(newValue) } }
+    var particleLifetimeRange: CGFloat { get { CGFloat(emitter.particleLifetimeRange) } set { emitter.particleLifetimeRange = Float(newValue) } }
+    var particleRotation: CGFloat { get { CGFloat(emitter.particleRotation) } set { emitter.particleRotation = Float(newValue) } }
+    var particleRotationRange: CGFloat { get { CGFloat(emitter.particleRotationRange) } set { emitter.particleRotationRange = Float(newValue) } }
+    var particleRotationSpeed: CGFloat { get { CGFloat(emitter.particleRotationSpeed) } set { emitter.particleRotationSpeed = Float(newValue) } }
+    var particleScale: CGFloat { get { CGFloat(emitter.particleScale) } set { emitter.particleScale = Float(newValue) } }
+    var particleScaleRange: CGFloat { get { CGFloat(emitter.particleScaleRange) } set { emitter.particleScaleRange = Float(newValue) } }
+    var particleScaleSpeed: CGFloat { get { CGFloat(emitter.particleScaleSpeed) } set { emitter.particleScaleSpeed = Float(newValue) } }
+    var particleAlpha: CGFloat { get { CGFloat(emitter.particleAlpha) } set { emitter.particleAlpha = Float(newValue) } }
+    var particleAlphaRange: CGFloat { get { CGFloat(emitter.particleAlphaRange) } set { emitter.particleAlphaRange = Float(newValue) } }
+    var particleAlphaSpeed: CGFloat { get { CGFloat(emitter.particleAlphaSpeed) } set { emitter.particleAlphaSpeed = Float(newValue) } }
+    var particleZPosition: CGFloat { get { CGFloat(emitter.particleZPosition) } set { emitter.particleZPosition = Float(newValue) } }
+    var particleColorSequence: SKKeyframeSequence? {
+        get { colorSequenceReference }
+        set { colorSequenceReference = newValue; emitter.particleColorSequence = newValue?.engineColorSequence() }
+    }
+    var particleColorBlendFactorSequence: SKKeyframeSequence? {
+        get { blendFactorSequenceReference }
+        set { blendFactorSequenceReference = newValue; emitter.particleColorBlendFactorSequence = newValue?.engineFloatSequence() }
+    }
+    var particleScaleSequence: SKKeyframeSequence? {
+        get { scaleSequenceReference }
+        set { scaleSequenceReference = newValue; emitter.particleScaleSequence = newValue?.engineFloatSequence() }
+    }
+    var particleAlphaSequence: SKKeyframeSequence? {
+        get { alphaSequenceReference }
+        set { alphaSequenceReference = newValue; emitter.particleAlphaSequence = newValue?.engineFloatSequence() }
+    }
+    var particlePosition: CGPoint { get { CGPoint(emitter.particlePosition) } set { emitter.particlePosition = newValue.vector } }
+    var particlePositionRange: CGVector {
+        get { CGVector(dx: CGFloat(emitter.particlePositionRange.x), dy: CGFloat(emitter.particlePositionRange.y)) }
+        set { emitter.particlePositionRange = newValue.vector }
+    }
+    var numParticlesToEmit: UInt { get { UInt(max(emitter.numParticlesToEmit, 0)) } set { emitter.numParticlesToEmit = Int(clamping: newValue) } }
+    var particleSize: CGSize {
+        get { emitter.particleSize.map { CGSize($0) } ?? .zero }
+        set { emitter.particleSize = newValue == .zero ? nil : newValue.vector }
+    }
+    /// Kept as given: particles run no action of their own in the engine.
+    var particleAction: SKAction? { get { actionReference } set { actionReference = newValue } }
+    var fieldBitMask: UInt32 {
+        get { fieldMaskValue }
+        set { fieldMaskValue = newValue; emitter.fieldBitMask = PhysicsCategory(rawValue: newValue) }
+    }
+    weak var targetNode: SKNode? {
+        didSet { emitter.targetNode = targetNode?.engineNode }
+    }
+    var shader: SKShader? {
+        get { shaderReference }
+        set { shaderReference = newValue; emitter.shader = newValue?.engineShader }
+    }
     @nonobjc private var _attributeValues: [String : SKAttributeValue] = [:]
-    public override var attributeValues: [String : SKAttributeValue] { get { _attributeValues } set { _attributeValues = newValue } }
-    @objc(valueForAttributeNamed:) public override func value(forAttributeNamed key: String) -> SKAttributeValue? { nil }
-    @objc(setValue:forAttributeNamed:) public override func setValue(_ value: SKAttributeValue, forAttribute key: String) {}
-    var particleZPosition: CGFloat = 0
-    var particleRenderOrder: SKParticleRenderOrder = SKParticleRenderOrder(rawValue: 0)!
-    var particleZPositionRange: CGFloat = 0
-    var particleZPositionSpeed: CGFloat = 0
-    @objc(init) public required override init() { super.init() }
-    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
+    public override var attributeValues: [String : SKAttributeValue] {
+        get { _attributeValues }
+        set { _attributeValues = newValue; emitter.attributeValues = newValue.engineValues }
+    }
+    /// Kept as given: the engine draws every particle in the emitter's own order.
+    var particleRenderOrder: SKParticleRenderOrder {
+        get { SKParticleRenderOrder(rawValue: renderOrderValue) ?? SKParticleRenderOrder(rawValue: 0)! }
+        set { renderOrderValue = newValue.rawValue }
+    }
+    /// Kept as given: the engine gives every particle the same depth.
+    var particleZPositionRange: CGFloat { get { zRangeValue } set { zRangeValue = newValue } }
+    /// Kept as given: the engine gives every particle the same depth.
+    var particleZPositionSpeed: CGFloat { get { zSpeedValue } set { zSpeedValue = newValue } }
+    @objc(init) public required override init() {
+        super.init()
+        install()
+    }
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        install()
+    }
+}
+
+extension SKEmitterNode {
+    /// Replaces the engine node with an emitter that starts with the values SpriteKit's emitters have.
+    @nonobjc final fileprivate func install() {
+        let node = SpriteGraph.ParticleEmitter()
+        node.owner = self
+        node.particleLifetime = 0
+        node.particleColorBlendFactor = 0
+        node.particleColor = colorReference.engine
+        node.emissionAngle = Float.pi / 2
+        engineNode = node
+    }
+
+    /// The number of particles alive, for tests.
+    @objc(sk_particleCount) final func particleCount() -> Int { emitter.particleCount }
 }
