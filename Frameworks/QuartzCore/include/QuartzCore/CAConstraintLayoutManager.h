@@ -26,12 +26,13 @@ typedef NS_ENUM(int, CAConstraintAttribute) {
 /// A rule that ties one attribute of a layer's frame to an attribute of the
 /// superlayer's bounds or of a sibling's frame, as a scale and an offset:
 /// the layer's attribute is `scale` times the other's, plus `offset`.
+API_AVAILABLE(macos(10.5), macCatalyst(13.1))
 @interface CAConstraint : NSObject <NSSecureCoding>
 
 /// The attribute of the constrained layer.
 @property (readonly) CAConstraintAttribute attribute;
 /// The name of the layer read, or "superlayer".
-@property (readonly, copy) NSString *sourceName;
+@property (readonly) NSString *sourceName;
 /// The attribute read from that layer.
 @property (readonly) CAConstraintAttribute sourceAttribute;
 /// The factor applied to the value read.
@@ -40,20 +41,21 @@ typedef NS_ENUM(int, CAConstraintAttribute) {
 @property (readonly) CGFloat offset;
 
 /// Makes a constraint with a scale and an offset.
-+ (CAConstraint *)constraintWithAttribute:(CAConstraintAttribute)attr relativeTo:(NSString *)srcId attribute:(CAConstraintAttribute)srcAttr scale:(CGFloat)m offset:(CGFloat)c NS_SWIFT_NAME(constraint(attribute:relativeTo:attribute:scale:offset:));
++ (instancetype)constraintWithAttribute:(CAConstraintAttribute)attr relativeTo:(NSString *)srcId attribute:(CAConstraintAttribute)srcAttr scale:(CGFloat)m offset:(CGFloat)c NS_SWIFT_NAME(constraint(attribute:relativeTo:attribute:scale:offset:));
 /// Makes a constraint with an offset and a scale of one.
-+ (CAConstraint *)constraintWithAttribute:(CAConstraintAttribute)attr relativeTo:(NSString *)srcId attribute:(CAConstraintAttribute)srcAttr offset:(CGFloat)c NS_SWIFT_NAME(constraint(attribute:relativeTo:attribute:offset:));
++ (instancetype)constraintWithAttribute:(CAConstraintAttribute)attr relativeTo:(NSString *)srcId attribute:(CAConstraintAttribute)srcAttr offset:(CGFloat)c NS_SWIFT_NAME(constraint(attribute:relativeTo:attribute:offset:));
 /// Makes a constraint with a scale of one and no offset.
-+ (CAConstraint *)constraintWithAttribute:(CAConstraintAttribute)attr relativeTo:(NSString *)srcId attribute:(CAConstraintAttribute)srcAttr NS_SWIFT_NAME(constraint(attribute:relativeTo:attribute:));
++ (instancetype)constraintWithAttribute:(CAConstraintAttribute)attr relativeTo:(NSString *)srcId attribute:(CAConstraintAttribute)srcAttr NS_SWIFT_NAME(constraint(attribute:relativeTo:attribute:));
 /// Makes a constraint with a scale and an offset.
 - (instancetype)initWithAttribute:(CAConstraintAttribute)attr relativeTo:(NSString *)srcId attribute:(CAConstraintAttribute)srcAttr scale:(CGFloat)m offset:(CGFloat)c;
 
 @end
 
 /// A layout manager that applies each sublayer's constraints, in order.
+API_AVAILABLE(macos(10.5), macCatalyst(13.1))
 @interface CAConstraintLayoutManager : NSObject <CALayoutManager>
 /// Makes a layout manager.
-+ (CAConstraintLayoutManager *)layoutManager NS_SWIFT_NAME(layoutManager());
++ (instancetype)layoutManager NS_SWIFT_NAME(layoutManager());
 @end
 
 NS_ASSUME_NONNULL_END
