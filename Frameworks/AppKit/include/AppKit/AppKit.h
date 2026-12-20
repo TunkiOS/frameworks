@@ -1,11 +1,13 @@
 #import <Foundation/Foundation.h>
 #import <AppKit/NSActionCell.h>
 #import <AppKit/NSApplication.h>
+#import <AppKit/NSAppearance.h>
 #import <AppKit/NSBitmapImageRep.h>
 #import <AppKit/NSButton.h>
 #import <AppKit/NSButtonCell.h>
 #import <AppKit/NSCell.h>
 #import <AppKit/NSColor.h>
+#import <AppKit/NSColorSpace.h>
 #import <AppKit/NSControl.h>
 #import <AppKit/NSCursor.h>
 #import <AppKit/NSEvent.h>

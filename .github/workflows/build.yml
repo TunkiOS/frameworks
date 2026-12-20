@@ -171,6 +171,10 @@ jobs:
           Scripts/test-implemented-framework.sh QuartzCore
           TEST_ON_MACOS=1 Scripts/test-implemented-framework.sh QuartzCore
 
+      - name: Test AppKit appearance ABI
+        if: matrix.artifact == 'macos-arm64'
+        run: Scripts/test-appkit-appearance.sh
+
       - name: Test Swift package consumers
         if: matrix.artifact == 'macos-arm64'
         run: Scripts/test-swift-package.sh

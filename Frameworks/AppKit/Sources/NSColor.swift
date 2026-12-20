@@ -1,4 +1,6 @@
+import AppKitPrivate
 #if os(macOS)
+import CoreGraphics
 import Foundation
 
 /// The color spaces a color can be in. The names are those the older API gives.
@@ -111,7 +113,8 @@ private func format(_ value: CGFloat) -> String { String(format: "%g", Double(va
 
 @objc @implementation
 extension NSColor {
-    @nonobjc private var colorSpace: Space = .genericGray
+    @nonobjc private var componentSpace: Space = .genericGray
+    @nonobjc private var explicitColorSpace: NSColorSpace?
     @nonobjc private var colorComponents: [CGFloat] = [0, 1]
     private var catalogName: String?
     private var catalogColorName: String?
@@ -141,15 +144,67 @@ extension NSColor {
 
     @nonobjc private convenience init(_ space: Space, _ components: [CGFloat]) {
         self.init()
-        colorSpace = space
+        componentSpace = space
         colorComponents = components
     }
+
+    @nonobjc private static func componentKind(_ space: NSColorSpace) -> Space {
+        switch space.colorSpaceModel {
+        case .gray: return .genericGray
+        case .cmyk: return .deviceCMYK
+        default: return .srgb
+        }
+    }
+
+    /// Creates a color in an explicit component color space.
+    @nonobjc public convenience init(colorSpace space: NSColorSpace, components: UnsafePointer<CGFloat>, count: Int) {
+        guard count == space.numberOfColorComponents + 1, count > 1 else {
+            NSException(name: .invalidArgumentException, reason: "Component count does not match the color space", userInfo: nil).raise()
+            self.init()
+            return
+        }
+        self.init(Self.componentKind(space), Array(UnsafeBufferPointer(start: components, count: count)))
+        explicitColorSpace = space
+    }
+
+    @objc(colorWithColorSpace:components:count:) class func color(colorSpace space: NSColorSpace, components: UnsafePointer<CGFloat>, count: Int) -> NSColor {
+        NSColor(colorSpace: space, components: components, count: count)
+    }
+
+    /// Creates an HSB color in the given RGB color space.
+    @nonobjc public convenience init(colorSpace space: NSColorSpace, hue: CGFloat, saturation: CGFloat, brightness: CGFloat, alpha: CGFloat) {
+        guard space.colorSpaceModel == .rgb else {
+            NSException(name: .invalidArgumentException, reason: "An RGB color space is required", userInfo: nil).raise()
+            self.init()
+            return
+        }
+        let rgb = AppKitPrivate.rgb(hue: hue, saturation: saturation, brightness: brightness)
+        self.init(Self.componentKind(space), rgb + [alpha])
+        explicitColorSpace = space
+    }
+
+    @objc(colorWithColorSpace:hue:saturation:brightness:alpha:) class func color(colorSpace space: NSColorSpace, hue: CGFloat, saturation: CGFloat, brightness: CGFloat, alpha: CGFloat) -> NSColor {
+        NSColor(colorSpace: space, hue: hue, saturation: saturation, brightness: brightness, alpha: alpha)
+    }
+
+    /// Wraps a Core Graphics color in an AppKit color.
+    @nonobjc public convenience init?(cgColor: CGColor) {
+        guard let cgSpace = cgColor.colorSpace, let space = NSColorSpace(cgColorSpace: cgSpace),
+              let components = cgColor.components else { return nil }
+        self.init(Self.componentKind(space), components)
+        explicitColorSpace = space
+    }
+
+    @objc(colorWithCGColor:) class func color(cgColor: CGColor) -> NSColor? { NSColor(cgColor: cgColor) }
 
     /// An sRGB color.
     @objc(initWithSRGBRed:green:blue:alpha:) convenience init(srgbRed red: CGFloat, green: CGFloat, blue: CGFloat, alpha: CGFloat) { self.init(.srgb, [red, green, blue, alpha]) }
     @objc(colorWithSRGBRed:green:blue:alpha:) class func color(srgbRed red: CGFloat, green: CGFloat, blue: CGFloat, alpha: CGFloat) -> NSColor { NSColor(srgbRed: red, green: green, blue: blue, alpha: alpha) }
     /// An sRGB color.
-    @objc(initWithRed:green:blue:alpha:) convenience init(red: CGFloat, green: CGFloat, blue: CGFloat, alpha: CGFloat) { self.init(.srgb, [red, green, blue, alpha]) }
+    @objc(initWithRed:green:blue:alpha:) convenience init(red: CGFloat, green: CGFloat, blue: CGFloat, alpha: CGFloat) {
+        self.init(.srgb, [red, green, blue, alpha])
+        if [red, green, blue].contains(where: { $0 < 0 || $0 > 1 }) { explicitColorSpace = .extendedSRGB }
+    }
     @objc(colorWithRed:green:blue:alpha:) class func color(red: CGFloat, green: CGFloat, blue: CGFloat, alpha: CGFloat) -> NSColor { NSColor(red: red, green: green, blue: blue, alpha: alpha) }
     /// A Display P3 color.
     @objc(initWithDisplayP3Red:green:blue:alpha:) convenience init(displayP3Red red: CGFloat, green: CGFloat, blue: CGFloat, alpha: CGFloat) { self.init(.displayP3, [red, green, blue, alpha]) }
@@ -164,7 +219,10 @@ extension NSColor {
     @objc(initWithGenericGamma22White:alpha:) convenience init(genericGamma22White white: CGFloat, alpha: CGFloat) { self.init(.genericGray, [white, alpha]) }
     @objc(colorWithGenericGamma22White:alpha:) class func color(genericGamma22White white: CGFloat, alpha: CGFloat) -> NSColor { NSColor(genericGamma22White: white, alpha: alpha) }
     /// A generic gamma 2.2 gray.
-    @objc(initWithWhite:alpha:) convenience init(white: CGFloat, alpha: CGFloat) { self.init(.genericGray, [white, alpha]) }
+    @objc(initWithWhite:alpha:) convenience init(white: CGFloat, alpha: CGFloat) {
+        self.init(.genericGray, [white, alpha])
+        if white < 0 || white > 1 { explicitColorSpace = .extendedGenericGamma22Gray }
+    }
     @objc(colorWithWhite:alpha:) class func color(white: CGFloat, alpha: CGFloat) -> NSColor { NSColor(white: white, alpha: alpha) }
     /// A calibrated gray.
     @objc(initWithCalibratedWhite:alpha:) convenience init(calibratedWhite white: CGFloat, alpha: CGFloat) { self.init(.calibratedGray, [white, alpha]) }
@@ -173,32 +231,14 @@ extension NSColor {
     @objc(initWithDeviceWhite:alpha:) convenience init(deviceWhite white: CGFloat, alpha: CGFloat) { self.init(.deviceGray, [white, alpha]) }
     @objc(colorWithDeviceWhite:alpha:) class func color(deviceWhite white: CGFloat, alpha: CGFloat) -> NSColor { NSColor(deviceWhite: white, alpha: alpha) }
 
-    /// The red, green and blue of a hue, saturation and brightness.
-    private static func rgb(hue: CGFloat, saturation: CGFloat, brightness: CGFloat) -> [CGFloat] {
-        if saturation <= 0 { return [brightness, brightness, brightness] }
-        let h = (hue - hue.rounded(.down)) * 6
-        let sector = Int(h.rounded(.down)) % 6
-        let f = h - h.rounded(.down)
-        let p = brightness * (1 - saturation)
-        let q = brightness * (1 - saturation * f)
-        let t = brightness * (1 - saturation * (1 - f))
-        switch sector {
-        case 0: return [brightness, t, p]
-        case 1: return [q, brightness, p]
-        case 2: return [p, brightness, t]
-        case 3: return [p, q, brightness]
-        case 4: return [t, p, brightness]
-        default: return [brightness, p, q]
-        }
-    }
     /// An sRGB color from hue, saturation and brightness.
-    @objc(initWithHue:saturation:brightness:alpha:) convenience init(hue: CGFloat, saturation: CGFloat, brightness: CGFloat, alpha: CGFloat) { self.init(.srgb, NSColor.rgb(hue: hue, saturation: saturation, brightness: brightness) + [alpha]) }
+    @objc(initWithHue:saturation:brightness:alpha:) convenience init(hue: CGFloat, saturation: CGFloat, brightness: CGFloat, alpha: CGFloat) { self.init(.srgb, AppKitPrivate.rgb(hue: hue, saturation: saturation, brightness: brightness) + [alpha]) }
     @objc(colorWithHue:saturation:brightness:alpha:) class func color(hue: CGFloat, saturation: CGFloat, brightness: CGFloat, alpha: CGFloat) -> NSColor { NSColor(hue: hue, saturation: saturation, brightness: brightness, alpha: alpha) }
     /// A calibrated color from hue, saturation and brightness.
-    @objc(initWithCalibratedHue:saturation:brightness:alpha:) convenience init(calibratedHue hue: CGFloat, saturation: CGFloat, brightness: CGFloat, alpha: CGFloat) { self.init(.calibratedRGB, NSColor.rgb(hue: hue, saturation: saturation, brightness: brightness) + [alpha]) }
+    @objc(initWithCalibratedHue:saturation:brightness:alpha:) convenience init(calibratedHue hue: CGFloat, saturation: CGFloat, brightness: CGFloat, alpha: CGFloat) { self.init(.calibratedRGB, AppKitPrivate.rgb(hue: hue, saturation: saturation, brightness: brightness) + [alpha]) }
     @objc(colorWithCalibratedHue:saturation:brightness:alpha:) class func color(calibratedHue hue: CGFloat, saturation: CGFloat, brightness: CGFloat, alpha: CGFloat) -> NSColor { NSColor(calibratedHue: hue, saturation: saturation, brightness: brightness, alpha: alpha) }
     /// A device color from hue, saturation and brightness.
-    @objc(initWithDeviceHue:saturation:brightness:alpha:) convenience init(deviceHue hue: CGFloat, saturation: CGFloat, brightness: CGFloat, alpha: CGFloat) { self.init(.deviceRGB, NSColor.rgb(hue: hue, saturation: saturation, brightness: brightness) + [alpha]) }
+    @objc(initWithDeviceHue:saturation:brightness:alpha:) convenience init(deviceHue hue: CGFloat, saturation: CGFloat, brightness: CGFloat, alpha: CGFloat) { self.init(.deviceRGB, AppKitPrivate.rgb(hue: hue, saturation: saturation, brightness: brightness) + [alpha]) }
     @objc(colorWithDeviceHue:saturation:brightness:alpha:) class func color(deviceHue hue: CGFloat, saturation: CGFloat, brightness: CGFloat, alpha: CGFloat) -> NSColor { NSColor(deviceHue: hue, saturation: saturation, brightness: brightness, alpha: alpha) }
     /// A device CMYK color.
     @objc(initWithDeviceCyan:magenta:yellow:black:alpha:) convenience init(deviceCyan cyan: CGFloat, magenta: CGFloat, yellow: CGFloat, black: CGFloat, alpha: CGFloat) { self.init(.deviceCMYK, [cyan, magenta, yellow, black, alpha]) }
@@ -396,7 +436,7 @@ extension NSColor {
         if let name = catalogColorName, let bytes = catalogValues[name] {
             return (.srgb, [CGFloat(bytes.0) / 255, CGFloat(bytes.1) / 255, CGFloat(bytes.2) / 255, CGFloat(bytes.3) / 255])
         }
-        return (colorSpace, colorComponents)
+        return (componentSpace, colorComponents)
     }
 
     /// The kind of description.
@@ -416,8 +456,40 @@ extension NSColor {
         }
     }
 
+    /// The component color space, resolving catalog colors to their sRGB value.
+    @objc var colorSpace: NSColorSpace {
+        if let explicitColorSpace { return explicitColorSpace }
+        switch resolved.space {
+        case .srgb: return .sRGB
+        case .displayP3: return .displayP3
+        case .calibratedRGB: return .genericRGB
+        case .deviceRGB: return .deviceRGB
+        case .genericGray: return .genericGamma22Gray
+        case .calibratedGray: return .genericGray
+        case .deviceGray: return .deviceGray
+        case .deviceCMYK: return .deviceCMYK
+        }
+    }
+
+    /// A Core Graphics representation of the color's components.
+    @objc(CGColor) var cgColor: CGColor {
+        if let space = colorSpace.cgColorSpace, let color = CGColor(colorSpace: space, components: resolved.components) { return color }
+        return CGColor(red: 0, green: 0, blue: 0, alpha: alphaComponent)
+    }
+
+    /// Converts components into the requested color space.
+    @objc(colorUsingColorSpace:) func usingColorSpace(_ space: NSColorSpace) -> NSColor? {
+        guard let destination = space.cgColorSpace else { return nil }
+        if catalogColorName == nil, colorSpace.cgColorSpace == destination { return self }
+        guard let result = cgColor.converted(to: destination, intent: .defaultIntent, options: nil),
+              let components = result.components else { return nil }
+        let color = NSColor(Self.componentKind(space), components)
+        color.explicitColorSpace = space
+        return color
+    }
+
     /// The name of the color space.
-    @objc var colorSpaceName: NSColorSpaceName { NSColorSpaceName(rawValue: catalogColorName == nil ? colorSpace.name : "NSNamedColorSpace") }
+    @objc var colorSpaceName: NSColorSpaceName { NSColorSpaceName(rawValue: catalogColorName == nil ? (explicitColorSpace == nil ? componentSpace.name : "NSCustomColorSpace") : "NSNamedColorSpace") }
     /// The catalog of a catalog color.
     @objc var catalogNameComponent: String? { catalogName }
     /// The name of a catalog color.
@@ -434,7 +506,7 @@ extension NSColor {
 
     private func rgbValue(_ index: Int) -> CGFloat {
         let value = resolved
-        return value.space.isRGB ? value.components[index] : 0
+        return value.space.isRGB && value.components.indices.contains(index) ? value.components[index] : 0
     }
     /// Red.
     @objc var redComponent: CGFloat { rgbValue(0) }
@@ -449,16 +521,7 @@ extension NSColor {
 
     /// Hue, saturation and brightness of the RGB components.
     private final var hsb: (CGFloat, CGFloat, CGFloat) {
-        let r = redComponent, g = greenComponent, b = blueComponent
-        let high = max(r, g, b), low = min(r, g, b), delta = high - low
-        let brightness = high
-        guard high > 0, delta > 0 else { return (0, 0, brightness) }
-        var hue: CGFloat
-        if r == high { hue = (g - b) / delta } else if g == high { hue = 2 + (b - r) / delta } else { hue = 4 + (r - g) / delta }
-        hue /= 6
-        // QUIRK: a pure red has hue 1, not 0: a computed hue of 0 or less, with color present, gets 1 added. Observed with hueComponent of red and of other colors on macOS 27.0.1; pinned by ColorTests.
-        if hue <= 0 { hue += 1 }
-        return (hue, delta / high, brightness)
+        AppKitPrivate.hsb(red: redComponent, green: greenComponent, blue: blueComponent)
     }
     /// Hue.
     @objc var hueComponent: CGFloat { hsb.0 }
@@ -498,7 +561,9 @@ extension NSColor {
         let value = resolved
         var components = value.components
         components[components.count - 1] = alpha
-        return NSColor.make(value.space, components)
+        let color = NSColor.make(value.space, components)
+        color.explicitColorSpace = explicitColorSpace
+        return color
     }
 
     // MARK: Setting
@@ -523,7 +588,7 @@ extension NSColor {
         if catalogColorName != nil || other.catalogColorName != nil {
             return catalogName == other.catalogName && catalogColorName == other.catalogColorName
         }
-        return colorSpace == other.colorSpace && colorComponents == other.colorComponents
+        return colorSpace.cgColorSpace == other.colorSpace.cgColorSpace && componentSpace == other.componentSpace && colorComponents == other.colorComponents
     }
 
     /// A hash equal for equal colors.
@@ -531,7 +596,7 @@ extension NSColor {
         var hasher = Hasher()
         hasher.combine(catalogColorName)
         if catalogColorName == nil {
-            hasher.combine(colorSpace.name)
+            hasher.combine(componentSpace.name)
             for value in colorComponents { hasher.combine(value) }
         }
         return hasher.finalize()
@@ -540,7 +605,7 @@ extension NSColor {
     /// The space or catalog, then the components.
     @objc public override var description: String {
         if let name = catalogColorName { return "Catalog color: \(catalogName ?? "System") \(name)" }
-        return ([colorSpace.label] + colorComponents.map(format)).joined(separator: " ")
+        return ([componentSpace.label] + colorComponents.map(format)).joined(separator: " ")
     }
 }
 #endif

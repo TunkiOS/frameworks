@@ -67,6 +67,33 @@ private func autoresize(origin: CGFloat, length: CGFloat, superOrigin: CGFloat, 
 
 @objc @implementation
 extension NSView {
+    private var viewAppearance: NSAppearance?
+
+    @objc var appearance: NSAppearance? {
+        get { viewAppearance }
+        set {
+            let oldName = effectiveAppearance.name
+            viewAppearance = newValue
+            if oldName != effectiveAppearance.name {
+                viewDidChangeEffectiveAppearance()
+                for child in subviews { child.notifyInheritedAppearanceChange() }
+            }
+        }
+    }
+
+    @objc var effectiveAppearance: NSAppearance {
+        viewAppearance ?? superview?.effectiveAppearance ?? window?.effectiveAppearance ?? NSApplication.shared.effectiveAppearance
+    }
+
+    @objc func viewDidChangeEffectiveAppearance() {}
+
+    final func notifyInheritedAppearanceChange() {
+        guard viewAppearance == nil else { return }
+        needsDisplay = true
+        viewDidChangeEffectiveAppearance()
+        for child in subviews { child.notifyInheritedAppearanceChange() }
+    }
+
     private var viewFrame = NSRect.zero
     private var viewScale = NSSize(width: 1, height: 1)
     private var viewBoundsOrigin = NSPoint.zero
@@ -141,6 +168,7 @@ extension NSView {
         // A view cannot be its own ancestor.
         guard view !== self, !isDescendant(of: view) else { return }
         let alreadyHere = view.superview === self
+        let previousAppearance = view.effectiveAppearance.name
         if alreadyHere {
             viewSubviews.removeAll { $0 === view }
         } else {
@@ -158,6 +186,7 @@ extension NSView {
             view.viewDidMoveToSuperview()
             view.moveToWindow(window)
             didAddSubview(view)
+            if previousAppearance != view.effectiveAppearance.name { view.notifyInheritedAppearanceChange() }
         }
         view.attachLayerToSuperview()
         syncSublayers()

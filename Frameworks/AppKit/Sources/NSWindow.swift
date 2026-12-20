@@ -34,6 +34,32 @@ private func titleBarHeight(_ style: NSWindow.StyleMask) -> CGFloat {
 
 @objc @implementation
 extension NSWindow {
+    private var windowAppearance: NSAppearance?
+    private weak var inheritedAppearanceSource: (any NSAppearanceCustomization)?
+
+    @objc var appearance: NSAppearance? {
+        get { windowAppearance }
+        set {
+            let previous = effectiveAppearance.name
+            windowAppearance = newValue
+            if previous != effectiveAppearance.name { contentView?.notifyInheritedAppearanceChange() }
+        }
+    }
+
+    @objc(_appearanceSourceObject) private func appearanceSourceObject() -> AnyObject {
+        inheritedAppearanceSource ?? NSApplication.shared
+    }
+
+    @objc(_setAppearanceSourceObject:) private func setAppearanceSourceObject(_ newValue: AnyObject?) {
+        let previous = effectiveAppearance.name
+        inheritedAppearanceSource = newValue === self ? nil : newValue as? NSAppearanceCustomization
+        if previous != effectiveAppearance.name { contentView?.notifyInheritedAppearanceChange() }
+    }
+
+    @objc var effectiveAppearance: NSAppearance {
+        windowAppearance ?? inheritedAppearanceSource?.effectiveAppearance ?? NSApplication.shared.effectiveAppearance
+    }
+
     private var windowFrame = NSRect.zero
     private var windowStyle: NSWindow.StyleMask = []
     private var windowTitle = ""

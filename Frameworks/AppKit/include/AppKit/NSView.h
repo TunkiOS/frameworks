@@ -1,4 +1,5 @@
 #import <Foundation/Foundation.h>
+#import <AppKit/NSAppearance.h>
 #import <QuartzCore/CALayer.h>
 #import <AppKit/NSEvent.h>
 #import <AppKit/NSResponder.h>
@@ -34,7 +35,10 @@ typedef NS_OPTIONS(NSUInteger, NSAutoresizingMaskOptions) {
 /// backing, autoresizing and the pending-work flags as state; it does not
 /// draw, and a platform backend reads the state to composite a window.
 NS_SWIFT_UI_ACTOR
-@interface NSView : NSResponder
+@interface NSView : NSResponder <NSAppearanceCustomization>
+/// Called after the resolved appearance changes.
+- (void)viewDidChangeEffectiveAppearance API_AVAILABLE(macos(10.14));
+
 
 /// Makes a view with the frame, whose bounds start at the origin.
 - (instancetype)initWithFrame:(NSRect)frameRect NS_DESIGNATED_INITIALIZER;

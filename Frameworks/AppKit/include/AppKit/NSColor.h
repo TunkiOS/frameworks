@@ -1,4 +1,6 @@
 #import <Foundation/Foundation.h>
+#import <CoreGraphics/CoreGraphics.h>
+@class NSColorSpace;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -38,6 +40,12 @@ NS_SWIFT_UI_ACTOR
 /// Makes a color with no usable value: opaque black in the generic gray space.
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
 
+/// Creates a color with components in a specified color space.
++ (NSColor *)colorWithColorSpace:(NSColorSpace *)space components:(const CGFloat *)components count:(NSInteger)numberOfComponents NS_SWIFT_NAME(color(colorSpace:components:count:));
+/// Creates an RGB color from hue, saturation and brightness in the given space.
++ (NSColor *)colorWithColorSpace:(NSColorSpace *)space hue:(CGFloat)hue saturation:(CGFloat)saturation brightness:(CGFloat)brightness alpha:(CGFloat)alpha NS_SWIFT_NAME(color(colorSpace:hue:saturation:brightness:alpha:)) API_AVAILABLE(macos(10.12));
+/// Creates an AppKit color from a Core Graphics color.
++ (nullable NSColor *)colorWithCGColor:(CGColorRef)cgColor NS_SWIFT_NAME(color(cgColor:)) API_AVAILABLE(macos(10.8));
 /// A color in sRGB. The components are kept as given, not clamped.
 + (NSColor *)colorWithSRGBRed:(CGFloat)red green:(CGFloat)green blue:(CGFloat)blue alpha:(CGFloat)alpha NS_SWIFT_NAME(color(srgbRed:green:blue:alpha:));
 /// The initializer for the factory above, which is how Swift makes the color.
@@ -271,6 +279,12 @@ NS_SWIFT_UI_ACTOR
 @property (readonly) NSColorType type;
 /// The color with its components, for a catalog color: its value in sRGB in the light appearance. A color that already has components is returned as it is; a pattern color has none, so the answer is nil.
 - (nullable NSColor *)colorUsingType:(NSColorType)type NS_SWIFT_NAME(usingType(_:));
+/// The component color space.
+@property (readonly, strong) NSColorSpace *colorSpace;
+/// Converts the color to a different color space.
+- (nullable NSColor *)colorUsingColorSpace:(NSColorSpace *)space;
+/// Returns the corresponding Core Graphics color.
+@property (readonly) CGColorRef CGColor NS_RETURNS_INNER_POINTER API_AVAILABLE(macos(10.8));
 /// The name of the color space: for catalog colors "NSNamedColorSpace", for the calibrated and device spaces their historic names, and "NSCustomColorSpace" for the rest.
 @property (readonly, copy) NSColorSpaceName colorSpaceName;
 /// For a catalog color, the catalog it is in; nil for the others.

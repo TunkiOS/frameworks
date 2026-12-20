@@ -108,7 +108,7 @@ presentation options, user attention requests, service menus, the real
 effect of hiding and activating, and `applicationShouldTerminateAfterLastWindowClosed:`.
 In `NSMenu`: popping up and tracking, the highlighted item, font, identifier,
 alternate items, images, attributed titles and coding. In
-`NSColor`: `NSColorSpace`, conversion between spaces (only the identity and
+`NSColor`: the remaining color-space integration and conversions (only the identity and
 the catalog values are exact), blended, highlighted and shadowed colors,
 pattern colors, dynamic and asset colors, and coding. In `NSGraphicsContext`:
 `CGContext`, bitmap and CoreGraphics-backed contexts, since the repository has
@@ -142,3 +142,34 @@ and `NSImage(named:)` as initializers; here they are class methods
 a class method. A text field edits as its own first responder, without a
 field editor, so `window.firstResponder` is the field while it edits.
 And every other class of AppKit.
+
+## Shared color implementation
+
+`AppKitPrivate` exposes platform-independent color conversion and built-in
+color-space descriptors for use by the native framework and Linux providers.
+The native `NSColorSpace` class exposes the SDK's documented initializer,
+property, model and factory interface, using Core Graphics for the underlying
+space and ICC profiles. It supports built-in spaces and secure coding; listing
+all installed device profiles and full NSColor color-space integration remain
+pending.
+
+## Appearance
+
+`AppKitPrivate` shares appearance name resolution and matching. The native
+NSAppearance class implements its constructors, standard string constants,
+vibrancy, thread-local drawing appearance, nested drawing scopes, and secure
+coding of the appearance name. NSApplication, NSWindow and NSView expose
+appearance customization and resolve inherited appearances through the
+application, window, and view hierarchy. Appearance source changes resolve
+dynamically; KVO delivery from an arbitrary custom appearance source and
+desktop accessibility integration remain incomplete. Custom appearance-file
+loading is also pending; a bundled application receives nil for unsupported
+appearance resource requests.
+
+`Scripts/test-appkit-appearance.sh` exercises SDK clients against the system
+and standalone implementations.
+
+The macOS arm64 SDK ABI scan after adding the color-space class found 11,259 missing
+AppKit declarations and 2,134 missing documented exported symbols across the
+framework. The NSColorSpace class and metaclass exports are present. AppKit as
+a whole remains an incremental reimplementation.
