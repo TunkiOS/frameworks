@@ -1,4 +1,9 @@
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+import class Foundation.NSError
+#else
 import Foundation
+#endif
 
 /// Authenticates on a system with neither passcode nor biometric credentials.
 public final class AuthenticationContext {
