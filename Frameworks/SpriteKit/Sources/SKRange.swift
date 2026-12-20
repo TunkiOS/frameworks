@@ -30,9 +30,16 @@ extension SKRange {
     var lowerLimit: CGFloat { get { lowerBound } set { lowerBound = newValue } }
     var upperLimit: CGFloat { get { upperBound } set { upperBound = newValue } }
     @objc(init) public required override init() { super.init() }
-    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init() }
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init()
+        if coder.containsValue(forKey: "lowerLimit") { lowerBound = CGFloat(coder.decodeDouble(forKey: "lowerLimit")) }
+        if coder.containsValue(forKey: "upperLimit") { upperBound = CGFloat(coder.decodeDouble(forKey: "upperLimit")) }
+    }
     @objc(supportsSecureCoding) class var supportsSecureCoding: Bool { true }
-    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {}
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
+        coder.encode(Double(lowerBound), forKey: "lowerLimit")
+        coder.encode(Double(upperBound), forKey: "upperLimit")
+    }
     @objc(copyWithZone:) func copy(with zone: NSZone? = nil) -> Any { SKRange(lowerLimit: lowerBound, upperLimit: upperBound) }
 }
 
