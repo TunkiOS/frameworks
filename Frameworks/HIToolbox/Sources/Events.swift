@@ -26,7 +26,7 @@ func borrowed(_ event: EventReference) -> OpaquePointer {
     OpaquePointer(Unmanaged.passUnretained(event).toOpaque())
 }
 
-private func loop(_ pointer: OpaquePointer?) -> Loop? {
+func loop(_ pointer: OpaquePointer?) -> HIToolboxPrivate.EventLoop? {
     pointer.map { Unmanaged<Loop>.fromOpaque(UnsafeRawPointer($0)).takeUnretainedValue() }
 }
 
