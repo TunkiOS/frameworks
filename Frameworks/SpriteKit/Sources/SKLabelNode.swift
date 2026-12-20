@@ -30,7 +30,7 @@ extension SKLabelNode {
     @nonobjc final fileprivate var verticalValue: Int = 0
     @nonobjc final fileprivate var horizontalValue: Int = 0
     @nonobjc final fileprivate var linesValue: Int = 1
-    @nonobjc final fileprivate var lineBreakValue: UInt = NSLineBreakMode.byTruncatingTail.rawValue
+    @nonobjc final fileprivate var lineBreakValue: Int = Int(truncatingIfNeeded: NSLineBreakMode.byTruncatingTail.rawValue)
     @nonobjc final fileprivate var layoutWidthValue: CGFloat = 0
     @objc(labelNodeWithText:) convenience init(text: String?) { self.init(); self.text = text }
     @objc(labelNodeWithAttributedText:) convenience init(attributedText: NSAttributedString?) { self.init(); self.attributedText = attributedText }
@@ -50,8 +50,8 @@ extension SKLabelNode {
     }
     var numberOfLines: Int { get { linesValue } set { linesValue = newValue; refresh() } }
     var lineBreakMode: NSLineBreakMode {
-        get { NSLineBreakMode(rawValue: lineBreakValue) ?? .byTruncatingTail }
-        set { lineBreakValue = newValue.rawValue }
+        get { NSLineBreakMode(rawValue: .init(truncatingIfNeeded: lineBreakValue)) ?? .byTruncatingTail }
+        set { lineBreakValue = Int(truncatingIfNeeded: newValue.rawValue) }
     }
     var preferredMaxLayoutWidth: CGFloat { get { layoutWidthValue } set { layoutWidthValue = newValue; refresh() } }
     var fontName: String? { get { fontNameValue } set { fontNameValue = newValue; refresh() } }
