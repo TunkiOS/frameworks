@@ -110,6 +110,9 @@ let result = hook("MockLastServerResult", (@convention(c) () -> Int32).self)
 wait("server response") { result() == 0 }
 hook("MockInstanceSubscribe", (@convention(c) () -> Void).self)()
 wait("subscription") { server.subscribed != nil }
+hook("MockInstanceMTU", (@convention(c) (UInt16) -> Void).self)(100)
+wait("negotiated central update length") { server.subscribed?.maximumUpdateValueLength == 97 }
+precondition(peripheral.maximumWriteValueLength(for: .withoutResponse) == 97)
 precondition(serverManager.updateValue(Data([1]), for: local, onSubscribedCentrals: [server.subscribed!]))
 let count = hook("MockNotifyCount", (@convention(c) () -> Int32).self)
 wait("targeted notification") { count() == 1 }
