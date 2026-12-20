@@ -2,11 +2,12 @@ import CoreGraphics
 
 extension ImageNode {
     /// The image blurred by a Gaussian of standard deviation `sigma`, made of three box blurs; the edges are
-    /// transparent, so the extent grows by the blur's reach.
+    /// transparent, so the extent grows by three standard deviations (at least the blur's reach).
     public func blurred(sigma: Double) -> ImageNode {
         guard sigma >= 0.3 else { return self }
         let boxes = ImageNode.boxRadii(sigma: sigma)
-        let margin = boxes.reduce(0, +)
+        let reach = boxes.reduce(0, +)
+        let margin = max(reach, Int((3 * sigma).rounded(.up)))
         let source = self
         return ImageNode(extent: ImageGeometry.outset(extent, by: CGFloat(margin))) { rect in
             let padded = rect.outset(margin)
