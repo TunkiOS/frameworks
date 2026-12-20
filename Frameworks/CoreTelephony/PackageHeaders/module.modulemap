@@ -1,0 +1,4 @@
+module CoreTelephonyHeaders {
+    umbrella header "CoreTelephony/CoreTelephony.h"
+    export *
+}
