@@ -83,6 +83,7 @@ final class LayerState {
     var unnamedAnimations = 0
 
     var layoutManager: CALayoutManager?
+    var constraints: [CAConstraint] = []
     var needsLayout = true
     var needsDisplay = false
 
@@ -117,6 +118,7 @@ final class LayerState {
         repeatDuration = other.repeatDuration; autoreverses = other.autoreverses
         fillMode = other.fillMode
         layoutManager = other.layoutManager
+        constraints = other.constraints
     }
 }
 
@@ -1146,6 +1148,15 @@ extension CALayer {
     }
 
     /// The object that lays out the sublayers when the delegate does not.
+    /// The constraints that place the layer.
+    @objc var constraints: [CAConstraint]? {
+        get { state.constraints.isEmpty ? nil : state.constraints }
+        set { state.constraints = newValue ?? [] }
+    }
+
+    /// Adds a constraint after the ones the layer has.
+    @objc func addConstraint(_ c: CAConstraint) { state.constraints.append(c) }
+
     @objc var layoutManager: CALayoutManager? {
         get { state.layoutManager }
         set { state.layoutManager = newValue }
