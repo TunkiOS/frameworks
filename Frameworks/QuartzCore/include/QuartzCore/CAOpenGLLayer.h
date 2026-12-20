@@ -1,7 +1,7 @@
 #import <TargetConditionals.h>
 #import <QuartzCore/CALayer.h>
 
-#if TARGET_OS_OSX
+#if __has_include(<OpenGL/OpenGL.h>)
 
 #import <OpenGL/OpenGL.h>
 #import <CoreVideo/CVBase.h>
@@ -12,6 +12,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// its settings and calls the drawing methods a subclass overrides; there is
 /// no OpenGL context behind it, so it makes none and shows nothing.
 API_DEPRECATED("OpenGL is deprecated", macos(10.5, 10.14), macCatalyst(13.1, 13.1))
+API_UNAVAILABLE(ios, tvos, watchos, visionos)
 @interface CAOpenGLLayer : CALayer
 
 /// Makes a layer from an archive.
