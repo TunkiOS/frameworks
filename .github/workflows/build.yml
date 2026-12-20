@@ -82,7 +82,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: TunkiOS/Platform
-          ref: 1b64c28f7eafba1b7a10ec2564f9f2c6182ea7ad
+          ref: 92b9ae1c95f0b1ef529348a7ed28f61db42058f2
           path: .build/platform
 
       - name: Build CoreBluetooth
