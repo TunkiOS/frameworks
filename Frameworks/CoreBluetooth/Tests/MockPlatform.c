@@ -316,7 +316,7 @@ HOOK void MockDropPeripheral(void) { Event e = {.kind = kDisconnected, .status =
 
 
 HOOK void MockEnableGattInstances(void) {
-    radio.version = kTKPBluetoothInstanceVersion;
+    radio.version = kTKPBluetoothVersion;
     radio.gattClient = &instanceClient;
     radio.gattServer = &instanceServer;
 }
