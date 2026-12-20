@@ -13,5 +13,6 @@ let package = Package(
     ],
     targets: [
         .target(name: "QuartzCorePrivate", swiftSettings: [.swiftLanguageMode(.v5)]),
+        .testTarget(name: "QuartzCorePrivateTests", dependencies: ["QuartzCorePrivate"]),
     ]
 )
