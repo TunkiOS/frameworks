@@ -20,10 +20,10 @@ mkdir -p "$out"
 INSTALL_NAME=@rpath/CoreMIDI.framework/Versions/A/CoreMIDI \
     Scripts/build-framework.sh CoreMIDI "$out" >/dev/null
 darwin_clang macosx -target "$target" -isysroot "$sdk" -dynamiclib -Wall -I "$tkp" \
-    CoreMIDI/Tests/MockPlatform.c -o "$out/libMockPlatform.dylib"
+    Frameworks/CoreMIDI/Tests/MockPlatform.c -o "$out/libMockPlatform.dylib"
 # Swift finds the framework's module through -F; its headers need no -I.
 darwin_swiftc macosx -target "$target" -sdk "$sdk" -swift-version 5 -suppress-warnings -F "$out" -I "$tkp" \
-    CoreMIDI/Tests/main.swift -framework CoreMIDI \
+    Frameworks/CoreMIDI/Tests/main.swift -framework CoreMIDI \
     -Xlinker -rpath -Xlinker "@executable_path" -o "$out/coremidi-tests"
 DYLD_FRAMEWORK_PATH="$PWD/$out" "$out/coremidi-tests" "$PWD/$out/libMockPlatform.dylib"
 MOCK_NO_MIDI=1 DYLD_FRAMEWORK_PATH="$PWD/$out" "$out/coremidi-tests" "$PWD/$out/libMockPlatform.dylib" nomidi
