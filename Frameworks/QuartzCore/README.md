@@ -160,13 +160,17 @@ Everything else. In particular:
   delegate or subclass draws, sublayer transforms and opacity. It leaves out
   masks, filters, shadows and depth, as the system's does, and shape
   layers fill and stroke their path (the stroke cut to start and end by length) and
-  gradient layers draw axial and radial gradients; text layers set their
-  string from the top of the bounds (wrapping, alignment and truncation by
-  the paragraph style); replicators draw their sublayers once per instance
-  (without the color offsets). Tiled, emitter and conic gradient layers
-  draw nothing of their own yet. `shouldRasterize`, `filters`, `mask` and
-  shadows are kept but have no effect (hit testing ignores a layer's mask,
-  and the conversions use only the planar part of a transform, not its depth).
+  gradient layers draw axial, radial and conic gradients (the conic one turns
+  clockwise from the direction of the end point, a choice made without a
+  reference to check it against); text layers set their string from the top of
+  the bounds (wrapping, alignment and truncation by the paragraph style);
+  replicators draw their sublayers once per instance (without the color
+  offsets); emitters draw the particles of a seeded simulation at the time
+  since the layer was made (cell images tinted by the cell color; no nested
+  cells, color offsets or depth); tiled layers draw as one piece through
+  their delegate. `shouldRasterize`, `filters`, `mask` and shadows are kept
+  but have no effect (hit testing ignores a layer's mask, and the
+  conversions use only the planar part of a transform, not its depth).
 - No commit step runs layout or display: `layoutIfNeeded` and
   `displayIfNeeded` are called by the program.
 - The constants are exported data symbols, defined in `Sources/Constants.m`
