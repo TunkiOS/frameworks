@@ -78,7 +78,7 @@ OSStatus CreateEvent(CFAllocatorRef allocator, OSType eventClass, UInt32 kind,
                      EventTime time, EventAttributes attributes, EventRef *event);
 #define MacCreateEvent CreateEvent
 EventRef CopyEvent(EventRef event);
-EventRef CopyEventAs(EventRef event, OSType eventClass, UInt32 kind);
+EventRef CopyEventAs(CFAllocatorRef allocator, EventRef event, OSType eventClass, UInt32 kind);
 EventRef RetainEvent(EventRef event);
 void ReleaseEvent(EventRef event);
 ItemCount GetEventRetainCount(EventRef event);
