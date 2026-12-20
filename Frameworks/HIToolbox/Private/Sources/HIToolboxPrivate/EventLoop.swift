@@ -1,4 +1,5 @@
 import Foundation
+import CoreFoundation
 @_exported import GraphiteCore
 @_exported import GraphiteEvents
 
@@ -7,6 +8,9 @@ import Foundation
 public final class EventLoop: @unchecked Sendable {
     private let queue = EventReferenceQueue()
     private let condition = NSCondition()
+    public let runLoop: CFRunLoop
+    private let wakeSource: CFRunLoopSource
+    private var wakeTimer: CFRunLoopTimer?
     private var quitting = false
     private var waitDepth = 0
     private var timers: [Timer] = []
@@ -28,6 +32,20 @@ public final class EventLoop: @unchecked Sendable {
     }
 
     private static var now: Double { ProcessInfo.processInfo.systemUptime }
+    private static var commonMode: CFRunLoopMode {
+        #if canImport(Darwin)
+        .commonModes
+        #else
+        kCFRunLoopCommonModes
+        #endif
+    }
+    private static var defaultMode: CFRunLoopMode {
+        #if canImport(Darwin)
+        .defaultMode
+        #else
+        kCFRunLoopDefaultMode
+        #endif
+    }
 
     public enum Result {
         case event(EventReference)
@@ -35,9 +53,22 @@ public final class EventLoop: @unchecked Sendable {
         case quit
     }
 
-    public init() {}
+    public convenience init() { self.init(runLoop: CFRunLoopGetCurrent()) }
 
-    public static let main = EventLoop()
+    private init(runLoop: CFRunLoop) {
+        self.runLoop = runLoop
+        var context = CFRunLoopSourceContext()
+        context.perform = { _ in }
+        wakeSource = CFRunLoopSourceCreate(nil, 0, &context)
+        CFRunLoopAddSource(runLoop, wakeSource, Self.commonMode)
+    }
+
+    deinit {
+        CFRunLoopSourceInvalidate(wakeSource)
+        if let wakeTimer { CFRunLoopTimerInvalidate(wakeTimer) }
+    }
+
+    public static let main = EventLoop(runLoop: CFRunLoopGetMain())
     private static let key = "HIToolbox.EventLoop"
 
     public static var current: EventLoop {
@@ -53,7 +84,7 @@ public final class EventLoop: @unchecked Sendable {
         condition.lock()
         defer { condition.unlock() }
         guard queue.post(event, priority: priority) else { return false }
-        condition.broadcast()
+        wake()
         return true
     }
 
@@ -73,7 +104,8 @@ public final class EventLoop: @unchecked Sendable {
         defer { condition.unlock() }
         guard timer.loop === self, !timers.contains(where: { $0 === timer }) else { return }
         timers.append(timer)
-        condition.broadcast()
+        updateWakeTimer()
+        wake()
     }
 
     private func removeTimer(_ timer: Timer) -> Bool {
@@ -81,7 +113,8 @@ public final class EventLoop: @unchecked Sendable {
         defer { condition.unlock() }
         guard let index = timers.firstIndex(where: { $0 === timer }) else { return false }
         timers.remove(at: index)
-        condition.broadcast()
+        updateWakeTimer()
+        wake()
         return true
     }
 
@@ -90,7 +123,8 @@ public final class EventLoop: @unchecked Sendable {
         defer { condition.unlock() }
         guard timers.contains(where: { $0 === timer }), !delay.isNaN else { return false }
         timer.schedule.reschedule(now: Self.now, delay: delay)
-        condition.broadcast()
+        updateWakeTimer()
+        wake()
         return true
     }
 
@@ -101,15 +135,48 @@ public final class EventLoop: @unchecked Sendable {
         guard let timer = timers.filter({ ($0.schedule.deadline ?? .infinity) <= now })
             .min(by: { ($0.schedule.deadline ?? .infinity) < ($1.schedule.deadline ?? .infinity) }),
               timer.schedule.fire(at: now) else { return false }
+        updateWakeTimer()
         condition.unlock()
         timer.callback(timer)
         condition.lock()
         return true
     }
 
+    /// Called with the condition locked. The source wakes the owner thread's
+    /// CF run loop even when it is being driven by a Core Foundation client.
+    private func wake() {
+        condition.broadcast()
+        CFRunLoopSourceSignal(wakeSource)
+        CFRunLoopWakeUp(runLoop)
+    }
+
+    /// Keep the native run loop's next timer in sync with Graphite's schedule.
+    /// One-shot CF timers are recreated when a schedule changes so suspended
+    /// Carbon timers do not keep the run loop waking up.
+    private func updateWakeTimer() {
+        if let wakeTimer { CFRunLoopTimerInvalidate(wakeTimer) }
+        wakeTimer = nil
+        guard let deadline = timers.compactMap({ $0.schedule.deadline }).min() else { return }
+        let fireDate = CFAbsoluteTimeGetCurrent() + max(0, deadline - Self.now)
+        let timer = CFRunLoopTimerCreateWithHandler(nil, fireDate, 0, 0, 0) { [weak self] _ in
+            guard let self else { return }
+            condition.lock()
+            defer { condition.unlock() }
+            if !fireDueTimer() { updateWakeTimer() }
+        }
+        wakeTimer = timer
+        CFRunLoopAddTimer(runLoop, timer, Self.commonMode)
+    }
+
     private func wait(until deadline: Double?) {
         let nextTimer = timers.compactMap { $0.schedule.deadline }.min()
-        if let wake = [deadline, nextTimer].compactMap({ $0 }).min() {
+        let wake = [deadline, nextTimer].compactMap({ $0 }).min()
+        if CFRunLoopGetCurrent() === runLoop {
+            let duration = wake.map { max(0, $0 - Self.now) } ?? 86400
+            condition.unlock()
+            CFRunLoopRunInMode(Self.defaultMode, duration, true)
+            condition.lock()
+        } else if let wake {
             _ = condition.wait(until: Date(timeIntervalSinceNow: max(0, wake - Self.now)))
         } else {
             condition.wait()
@@ -161,6 +228,6 @@ public final class EventLoop: @unchecked Sendable {
         defer { condition.unlock() }
         guard waitDepth > 0 else { return }
         quitting = true
-        condition.broadcast()
+        wake()
     }
 }
