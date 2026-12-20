@@ -6,29 +6,51 @@ import CoreImage
 import GLKit
 #endif
 import SpriteKitPrivate
+import SpriteCore
+import SpriteGraph
 #if canImport(AppKit) && !targetEnvironment(macCatalyst)
 import AppKit
 #else
 import UIKit
 #endif
 
-@objc @implementation
+@objc @implementation @MainActor
 extension SKConstraint {
-    var enabled: Bool = false
-    var referenceNode: SKNode? = nil
-    @objc(positionX:) class func positionX(_ range: SKRange) -> Self { self.init() }
-    @objc(positionY:) class func positionY(_ range: SKRange) -> Self { self.init() }
-    @objc(positionX:Y:) class func positionX(_ xRange: SKRange, y yRange: SKRange) -> Self { self.init() }
-    @objc(distance:toNode:) class func distance(_ range: SKRange, to node: SKNode) -> Self { self.init() }
-    @objc(distance:toPoint:) class func distance(_ range: SKRange, to point: CGPoint) -> Self { self.init() }
-    @objc(distance:toPoint:inNode:) class func distance(_ range: SKRange, to point: CGPoint, in node: SKNode) -> Self { self.init() }
-    @objc(zRotation:) class func zRotation(_ zRange: SKRange) -> Self { self.init() }
-    @objc(orientToNode:offset:) class func orient(to node: SKNode, offset radians: SKRange) -> Self { self.init() }
-    @objc(orientToPoint:offset:) class func orient(to point: CGPoint, offset radians: SKRange) -> Self { self.init() }
-    @objc(orientToPoint:inNode:offset:) class func orient(to point: CGPoint, in node: SKNode, offset radians: SKRange) -> Self { self.init() }
+    /// The engine constraint that holds this one's state.
+    @nonobjc final var engineConstraint: Constraint = Constraint.zRotation(.unlimited)
+    var enabled: Bool { get { engineConstraint.isEnabled } set { engineConstraint.isEnabled = newValue } }
+    var referenceNode: SKNode? {
+        get { engineConstraint.referenceNode?.owner as? SKNode }
+        set { engineConstraint.referenceNode = newValue?.engineNode }
+    }
+    @objc(positionX:) class func positionX(_ range: SKRange) -> Self { made(.positionX(range.engineRange)) }
+    @objc(positionY:) class func positionY(_ range: SKRange) -> Self { made(.positionY(range.engineRange)) }
+    @objc(positionX:Y:) class func positionX(_ xRange: SKRange, y yRange: SKRange) -> Self { made(.position(x: xRange.engineRange, y: yRange.engineRange)) }
+    @objc(distance:toNode:) class func distance(_ range: SKRange, to node: SKNode) -> Self { made(.distance(range.engineRange, to: node.engineNode)) }
+    @objc(distance:toPoint:) class func distance(_ range: SKRange, to point: CGPoint) -> Self { made(.distance(range.engineRange, to: point.vector)) }
+    @objc(distance:toPoint:inNode:) class func distance(_ range: SKRange, to point: CGPoint, in node: SKNode) -> Self { made(.distance(range.engineRange, to: point.vector, in: node.engineNode)) }
+    @objc(zRotation:) class func zRotation(_ zRange: SKRange) -> Self { made(.zRotation(zRange.engineRange)) }
+    @objc(orientToNode:offset:) class func orient(to node: SKNode, offset radians: SKRange) -> Self { made(.orient(to: node.engineNode, offset: radians.engineRange)) }
+    @objc(orientToPoint:offset:) class func orient(to point: CGPoint, offset radians: SKRange) -> Self { made(.orient(to: point.vector, offset: radians.engineRange)) }
+    @objc(orientToPoint:inNode:offset:) class func orient(to point: CGPoint, in node: SKNode, offset radians: SKRange) -> Self { made(.orient(to: point.vector, in: node.engineNode, offset: radians.engineRange)) }
     @objc(init) public required override init() { super.init() }
     @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init() }
     @objc(supportsSecureCoding) class var supportsSecureCoding: Bool { true }
     @objc(encodeWithCoder:) func encode(with coder: NSCoder) {}
-    @objc(copyWithZone:) func copy(with zone: NSZone? = nil) -> Any { self }
+    @objc(copyWithZone:) func copy(with zone: NSZone? = nil) -> Any {
+        let copy = SKConstraint()
+        copy.engineConstraint = Constraint(engineConstraint.kind)
+        copy.engineConstraint.isEnabled = engineConstraint.isEnabled
+        copy.engineConstraint.referenceNode = engineConstraint.referenceNode
+        return copy
+    }
+}
+
+@MainActor extension SKConstraint {
+    /// A constraint of the engine's `constraint`.
+    @nonobjc fileprivate static func made(_ constraint: Constraint) -> Self {
+        let result = Self()
+        result.engineConstraint = constraint
+        return result
+    }
 }
