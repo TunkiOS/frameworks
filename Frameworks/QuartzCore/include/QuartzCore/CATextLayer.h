@@ -4,33 +4,34 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// The names of the ways text that does not fit is shortened ("none",
 /// "start", "end" and "middle").
-typedef NSString *CATextLayerTruncationMode NS_TYPED_ENUM;
+typedef NSString *CATextLayerTruncationMode NS_TYPED_ENUM API_AVAILABLE(macos(10.5), ios(3.2), macCatalyst(13.1));
 
 /// Text is not shortened.
-extern CATextLayerTruncationMode const kCATruncationNone NS_SWIFT_NAME(none);
+extern CATextLayerTruncationMode const kCATruncationNone NS_SWIFT_NAME(none) API_AVAILABLE(macos(10.5), ios(3.2), macCatalyst(13.1));
 /// Text that does not fit loses its start.
-extern CATextLayerTruncationMode const kCATruncationStart NS_SWIFT_NAME(start);
+extern CATextLayerTruncationMode const kCATruncationStart NS_SWIFT_NAME(start) API_AVAILABLE(macos(10.5), ios(3.2), macCatalyst(13.1));
 /// Text that does not fit loses its end.
-extern CATextLayerTruncationMode const kCATruncationEnd NS_SWIFT_NAME(end);
+extern CATextLayerTruncationMode const kCATruncationEnd NS_SWIFT_NAME(end) API_AVAILABLE(macos(10.5), ios(3.2), macCatalyst(13.1));
 /// Text that does not fit loses its middle.
-extern CATextLayerTruncationMode const kCATruncationMiddle NS_SWIFT_NAME(middle);
+extern CATextLayerTruncationMode const kCATruncationMiddle NS_SWIFT_NAME(middle) API_AVAILABLE(macos(10.5), ios(3.2), macCatalyst(13.1));
 /// The names of the ways text is placed across the layer ("natural",
 /// "left", "right", "center" and "justified").
-typedef NSString *CATextLayerAlignmentMode NS_TYPED_ENUM;
+typedef NSString *CATextLayerAlignmentMode NS_TYPED_ENUM API_AVAILABLE(macos(10.5), ios(3.2), macCatalyst(13.1));
 
 /// Aligns as the text's script does.
-extern CATextLayerAlignmentMode const kCAAlignmentNatural NS_SWIFT_NAME(natural);
+extern CATextLayerAlignmentMode const kCAAlignmentNatural NS_SWIFT_NAME(natural) API_AVAILABLE(macos(10.5), ios(3.2), macCatalyst(13.1));
 /// Aligns to the left edge.
-extern CATextLayerAlignmentMode const kCAAlignmentLeft NS_SWIFT_NAME(left);
+extern CATextLayerAlignmentMode const kCAAlignmentLeft NS_SWIFT_NAME(left) API_AVAILABLE(macos(10.5), ios(3.2), macCatalyst(13.1));
 /// Aligns to the right edge.
-extern CATextLayerAlignmentMode const kCAAlignmentRight NS_SWIFT_NAME(right);
+extern CATextLayerAlignmentMode const kCAAlignmentRight NS_SWIFT_NAME(right) API_AVAILABLE(macos(10.5), ios(3.2), macCatalyst(13.1));
 /// Centers each line.
-extern CATextLayerAlignmentMode const kCAAlignmentCenter NS_SWIFT_NAME(center);
+extern CATextLayerAlignmentMode const kCAAlignmentCenter NS_SWIFT_NAME(center) API_AVAILABLE(macos(10.5), ios(3.2), macCatalyst(13.1));
 /// Spreads each line to both edges.
-extern CATextLayerAlignmentMode const kCAAlignmentJustified NS_SWIFT_NAME(justified);
+extern CATextLayerAlignmentMode const kCAAlignmentJustified NS_SWIFT_NAME(justified) API_AVAILABLE(macos(10.5), ios(3.2), macCatalyst(13.1));
 
 /// A layer that shows a string. This class keeps the string and how it is
 /// to be set; no text is laid out or drawn.
+API_AVAILABLE(macos(10.5), ios(2.0), macCatalyst(13.1))
 @interface CATextLayer : CALayer
 
 /// Makes a layer from an archive.
