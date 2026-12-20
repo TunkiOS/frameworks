@@ -122,3 +122,331 @@ precondition(abs(square.position.x - 30) < 0.5 && abs(square.position.y - 30) < 
 precondition(!square.hasActions())
 let bits = skView.texture(from: square)
 precondition(bits?.size() == CGSize(width: 10, height: 10))
+
+// MARK: - Visual nodes, shaders and particles
+
+// Reads one pixel of a texture, counting rows from the top, as premultiplied 0...255 values.
+func texel(_ texture: SKTexture, _ x: Int, _ y: Int) -> [Int] {
+    let image = texture.cgImage()
+    let bytes = CFDataGetBytePtr(image.dataProvider!.data)!
+    let index = y * image.bytesPerRow + x * 4
+    return (0..<4).map { Int(bytes[index + $0]) }
+}
+// Draws a node on its own and returns the pixels, as the view does for `texture(from:)`.
+func snapshot(_ node: SKNode, crop: CGRect? = nil) -> SKTexture {
+    let view = SKView(frame: NSRect(x: 0, y: 0, width: 10, height: 10))
+    return crop.map { view.texture(from: node, crop: $0)! } ?? view.texture(from: node)!
+}
+func close(_ a: CGFloat, _ b: CGFloat, _ tolerance: CGFloat = 0.01) -> Bool { abs(a - b) <= tolerance }
+
+// SKKeyframeSequence: values recorded from the system's sequence of 0, 10 and 20 at 0, 0.5 and 1.
+let ramp = SKKeyframeSequence(keyframeValues: [0.0, 10.0, 20.0], times: [0, 0.5, 1])
+precondition(ramp.count() == 3 && ramp.interpolationMode == .linear && ramp.repeatMode == .clamp)
+precondition((ramp.sample(atTime: 0.25) as? NSNumber)?.doubleValue == 5)
+precondition((ramp.sample(atTime: 0.75) as? NSNumber)?.doubleValue == 15)
+precondition((ramp.sample(atTime: 2) as? NSNumber)?.doubleValue == 20 && (ramp.sample(atTime: -1) as? NSNumber)?.doubleValue == 0)
+ramp.interpolationMode = .spline
+precondition(close(CGFloat((ramp.sample(atTime: 0.25) as! NSNumber).doubleValue), 3.75) && close(CGFloat((ramp.sample(atTime: 0.75) as! NSNumber).doubleValue), 16.25))
+ramp.interpolationMode = .step
+precondition((ramp.sample(atTime: 0.25) as? NSNumber)?.doubleValue == 0 && (ramp.sample(atTime: 0.75) as? NSNumber)?.doubleValue == 10)
+ramp.interpolationMode = .linear
+ramp.repeatMode = .loop
+precondition((ramp.sample(atTime: 1.25) as? NSNumber)?.doubleValue == 5 && (ramp.sample(atTime: -0.25) as? NSNumber)?.doubleValue == 15)
+let rampCopy = ramp.copy() as! SKKeyframeSequence
+precondition(rampCopy !== ramp && rampCopy.count() == 3 && rampCopy.repeatMode == .loop)
+let colorRamp = SKKeyframeSequence(keyframeValues: [SKColor.red, SKColor.blue], times: [0, 1])
+var cr: CGFloat = 0, cg: CGFloat = 0, cb: CGFloat = 0, ca: CGFloat = 0
+(colorRamp.sample(atTime: 0.5) as! SKColor).usingColorSpace(.deviceRGB)!.getRed(&cr, green: &cg, blue: &cb, alpha: &ca)
+precondition(close(cr, 0.5) && close(cb, 0.5) && close(cg, 0) && ca == 1)
+let growing = SKKeyframeSequence(capacity: 4)
+precondition(growing.count() == 0 && growing.sample(atTime: 0) == nil)
+growing.addKeyframeValue(1.0, time: 0); growing.addKeyframeValue(2.0, time: 1); growing.addKeyframeValue(5.0, time: 0.5)
+precondition(growing.count() == 3 && growing.getKeyframeTime(for: 2) == 0.5 && (growing.getKeyframeValue(for: 2) as? NSNumber)?.doubleValue == 5)
+// Keyframes are not sorted: the first segment holding the time is used.
+precondition((growing.sample(atTime: 0.5) as? NSNumber)?.doubleValue == 1.5)
+growing.removeLastKeyframe(); growing.removeKeyframe(at: 0)
+precondition(growing.count() == 1 && (growing.getKeyframeValue(for: 0) as? NSNumber)?.doubleValue == 2)
+growing.setKeyframeValue(7.0, for: 0)
+precondition((growing.getKeyframeValue(for: 0) as? NSNumber)?.doubleValue == 7)
+
+// SKUniform: the type is fixed by the first value, and every value shares its storage (as the system's does).
+let plain = SKUniform(name: "plain")
+precondition(plain.name == "plain" && plain.uniformType == .none && plain.floatValue == 0)
+plain.floatValue = 2
+precondition(plain.uniformType == .float)
+let triple = SKUniform(name: "triple", vectorFloat3: vector_float3(1, 2, 3))
+precondition(triple.uniformType == .floatVector3 && triple.vectorFloat2Value == vector_float2(1, 2) && triple.floatValue == 1)
+precondition(triple.vectorFloat4Value == vector_float4(1, 2, 3, 0))
+triple.floatValue = 9
+precondition(triple.uniformType == .floatVector3 && triple.vectorFloat3Value == vector_float3(9, 2, 3))
+let twoByTwo = SKUniform(name: "m", matrixFloat2x2: matrix_float2x2(columns: (vector_float2(1, 2), vector_float2(3, 4))))
+precondition(twoByTwo.uniformType == .floatMatrix2 && twoByTwo.floatValue == 1 && twoByTwo.vectorFloat4Value == vector_float4(1, 2, 3, 4))
+let sampled = SKUniform(name: "t", texture: texture)
+precondition(sampled.uniformType == .texture && sampled.textureValue === texture)
+let tripleCopy = triple.copy() as! SKUniform
+precondition(tripleCopy !== triple && tripleCopy.name == "triple" && tripleCopy.vectorFloat3Value == vector_float3(9, 2, 3))
+
+// SKShader keeps its source and uniforms, replacing a uniform added twice under one name.
+let glow = SKShader(source: "void main() { gl_FragColor = vec4(1.0); }", uniforms: [triple])
+precondition(glow.source == "void main() { gl_FragColor = vec4(1.0); }" && glow.uniforms.count == 1 && glow.uniformNamed("triple") === triple)
+glow.addUniform(SKUniform(name: "g", float: 1))
+glow.addUniform(SKUniform(name: "g", float: 2))
+precondition(glow.uniforms.map { $0.name } == ["triple", "g"] && glow.uniformNamed("g")?.floatValue == 2)
+glow.removeUniformNamed("triple")
+precondition(glow.uniforms.map { $0.name } == ["g"] && glow.uniformNamed("triple") == nil)
+precondition(SKShader().source == "" && SKShader(fileNamed: "no-such-shader").source == nil)
+glow.attributes = [SKAttribute(name: "a_size", type: .vectorFloat2)]
+precondition(glow.attributes.count == 1 && glow.attributes[0].name == "a_size" && glow.attributes[0].type == .vectorFloat2)
+let shaded = SKSpriteNode(color: .red, size: CGSize(width: 4, height: 4))
+shaded.shader = glow
+precondition(shaded.shader === glow)
+
+// SKAttributeValue and the values a node keeps for its shaders' attributes.
+let attribute = SKAttributeValue(vectorFloat3: vector_float3(1, 2, 3))
+precondition(attribute.vectorFloat3Value == vector_float3(1, 2, 3) && attribute.floatValue == 1 && attribute.vectorFloat2Value == vector_float2(1, 2))
+attribute.floatValue = 9
+precondition(attribute.vectorFloat3Value == vector_float3(9, 2, 3))
+precondition(SKAttributeValue(float: 2).floatValue == 2 && SKAttributeValue().floatValue == 0)
+let holder = SKNode()
+precondition(holder.value(forAttributeNamed: "a") == nil)
+holder.setValue(attribute, forAttribute: "a")
+precondition(holder.value(forAttributeNamed: "a") === attribute && holder.attributeValues.keys.contains("a"))
+shaded.setValue(SKAttributeValue(float: 3), forAttribute: "a_size")
+precondition(shaded.value(forAttributeNamed: "a_size")?.floatValue == 3 && shaded.attributeValues.count == 1)
+
+// SKLabelNode: defaults and sizes recorded from the system's label.
+let hello = SKLabelNode(text: "Hello")
+precondition(hello.text == "Hello" && hello.attributedText == nil)
+precondition(hello.fontName == "HelveticaNeue-UltraLight" && hello.fontSize == 32 && hello.numberOfLines == 1)
+precondition(hello.horizontalAlignmentMode == .center && hello.verticalAlignmentMode == .baseline && hello.preferredMaxLayoutWidth == 0)
+// The system's frame for this label is 62 by 26; ours is built from our own glyph sheet, so it is near.
+precondition(abs(hello.frame.width - 62) <= 6 && abs(hello.frame.height - 26) <= 6, "label frame \(hello.frame)")
+precondition(abs(hello.frame.midX) <= 1.5, "centered on its origin \(hello.frame)")
+hello.fontName = "Helvetica"
+hello.fontSize = 20
+let small = hello.frame
+precondition(abs(small.width - 46) <= 4 && abs(small.height - 18) <= 4, "Helvetica 20 frame \(small)")
+hello.fontSize = 40
+precondition(hello.frame.width > small.width * 1.8 && hello.frame.width < small.width * 2.2, "size scales the frame")
+hello.fontSize = 20
+hello.horizontalAlignmentMode = .left
+precondition(abs(hello.frame.minX) <= 1.5, "left aligned \(hello.frame)")
+hello.horizontalAlignmentMode = .right
+precondition(abs(hello.frame.maxX) <= 1.5, "right aligned \(hello.frame)")
+hello.horizontalAlignmentMode = .center
+hello.verticalAlignmentMode = .top
+precondition(abs(hello.frame.maxY) <= 1.5, "top aligned \(hello.frame)")
+hello.verticalAlignmentMode = .center
+precondition(abs(hello.frame.midY) <= 1.5, "centered vertically \(hello.frame)")
+hello.verticalAlignmentMode = .baseline
+hello.text = "Hello World"
+precondition(hello.frame.width > small.width * 1.8, "longer text is wider")
+hello.text = nil
+precondition(hello.frame.width == 0 && hello.frame.height == 0)
+let lines = SKLabelNode(text: "Hi\nThere")
+lines.fontName = "Helvetica"; lines.fontSize = 20; lines.numberOfLines = 0
+let oneLine = SKLabelNode(text: "Hi There"); oneLine.fontName = "Helvetica"; oneLine.fontSize = 20
+precondition(lines.frame.height > oneLine.frame.height * 1.8, "two lines are about twice as tall: \(lines.frame) \(oneLine.frame)")
+let wrapped = SKLabelNode(text: "one two three four five six"); wrapped.fontName = "Helvetica"; wrapped.fontSize = 20; wrapped.numberOfLines = 0
+let unwrapped = wrapped.frame
+wrapped.preferredMaxLayoutWidth = 100
+precondition(wrapped.frame.width <= 104 && wrapped.frame.height > unwrapped.height * 1.8, "wraps at the preferred width \(wrapped.frame)")
+let styled = SKLabelNode(attributedText: NSAttributedString(string: "Abc", attributes: [.font: NSFont(name: "Helvetica", size: 30)!, .foregroundColor: NSColor.red]))
+precondition(styled.text == nil && styled.attributedText?.string == "Abc" && styled.fontSize == 32)
+precondition(abs(styled.frame.width - 53) <= 6, "attributed text takes the font of its run \(styled.frame)")
+let tinted = SKLabelNode(fontNamed: "Helvetica")
+precondition(tinted.fontName == "Helvetica" && tinted.text == nil)
+tinted.text = "MMMM"; tinted.fontSize = 40; tinted.fontColor = SKColor(red: 1, green: 0, blue: 0, alpha: 1)
+let tintedPixels = snapshot(tinted)
+precondition(tintedPixels.size().width > 20)
+var redPixels = 0, otherPixels = 0
+for y in 0..<Int(tintedPixels.size().height) { for x in 0..<Int(tintedPixels.size().width) {
+    let p = texel(tintedPixels, x, y)
+    if p[3] > 200 { if p[0] > 200 && p[1] < 30 && p[2] < 30 { redPixels += 1 } else { otherPixels += 1 } }
+} }
+precondition(redPixels > 50 && otherPixels == 0, "the label draws in its font color: \(redPixels) red, \(otherPixels) other")
+
+// SKShapeNode: frames recorded from the system's shapes (the outline grows by half the line width plus 1.2).
+let circle = SKShapeNode(circleOfRadius: 10)
+precondition(circle.lineWidth == 1 && circle.lineJoin == .bevel && circle.lineCap == .butt && circle.miterLimit == 0.5 && circle.isAntialiased)
+precondition(circle.glowWidth == 0 && circle.fillColor == SKColor.clear && circle.strokeColor == SKColor.white)
+precondition(close(circle.frame.width, 23.4, 0.3) && close(circle.frame.minX, -11.7, 0.15), "circle frame \(circle.frame)")
+circle.lineWidth = 11
+precondition(close(circle.frame.width, 33.4, 0.3), "wider line, wider frame \(circle.frame)")
+circle.lineWidth = 0
+precondition(close(circle.frame.width, 20, 0.2), "no stroke \(circle.frame)")
+circle.lineWidth = 1; circle.glowWidth = 5
+precondition(close(circle.frame.width, 33.4, 0.3), "glow widens the frame \(circle.frame)")
+let box = SKShapeNode(rectOf: CGSize(width: 100, height: 50))
+precondition(close(box.frame.width, 103.4, 0.5) && close(box.frame.height, 53.4, 0.5) && close(box.frame.midX, 0, 0.1), "rect frame \(box.frame)")
+let offsetBox = SKShapeNode(rect: CGRect(x: 10, y: 10, width: 20, height: 20))
+precondition(close(offsetBox.frame.minX, 8.3, 0.2) && close(offsetBox.frame.width, 23.4, 0.3), "rect in place \(offsetBox.frame)")
+var corner = [CGPoint(x: 0, y: 0), CGPoint(x: 10, y: 0), CGPoint(x: 10, y: 10)]
+let polyline = SKShapeNode(points: &corner, count: 3)
+// Butt ends do not reach past the ends of the line.
+precondition(close(polyline.frame.minX, 0, 0.2) && close(polyline.frame.minY, -1.7, 0.2) && close(polyline.frame.width, 11.7, 0.2) && close(polyline.frame.height, 11.7, 0.2), "polyline frame \(polyline.frame)")
+let curve = SKShapeNode(splinePoints: &corner, count: 3)
+precondition(curve.path != nil && curve.frame.width > 10 && curve.frame.height > 10)
+let rounded = SKShapeNode(rectOf: CGSize(width: 20, height: 20), cornerRadius: 5)
+precondition(close(rounded.frame.width, 23.4, 0.3))
+let centered = SKShapeNode(path: CGPath(rect: CGRect(x: 100, y: 100, width: 10, height: 10), transform: nil), centered: true)
+precondition(close(centered.frame.midX, 0, 0.1) && close(centered.frame.midY, 0, 0.1), "centered path \(centered.frame)")
+let ellipse = SKShapeNode(ellipseOf: CGSize(width: 40, height: 20))
+precondition(close(ellipse.frame.width, 43.4, 0.4) && close(ellipse.frame.height, 23.4, 0.4))
+precondition(SKShapeNode().frame == .zero)
+// Setting the path changes the frame.
+circle.glowWidth = 0; circle.lineWidth = 1
+circle.path = CGPath(ellipseIn: CGRect(x: -20, y: -20, width: 40, height: 40), transform: nil)
+precondition(close(circle.frame.width, 43.4, 0.4))
+// A filled shape draws its fill; its stroke draws in the stroke color.
+let filled = SKShapeNode(rectOf: CGSize(width: 10, height: 10))
+filled.fillColor = SKColor(red: 0, green: 1, blue: 0, alpha: 1)
+filled.lineWidth = 0
+let filledPixels = snapshot(filled)
+let center = texel(filledPixels, Int(filledPixels.size().width) / 2, Int(filledPixels.size().height) / 2)
+precondition(center[1] > 250 && center[0] < 5 && center[3] > 250, "fill color \(center)")
+let outline = SKShapeNode(rectOf: CGSize(width: 20, height: 20))
+outline.strokeColor = SKColor(red: 0, green: 0, blue: 1, alpha: 1); outline.lineWidth = 4; outline.isAntialiased = false
+let outlinePixels = snapshot(outline, crop: CGRect(x: -12, y: -12, width: 24, height: 24))
+let onEdge = texel(outlinePixels, 12, 2), inside = texel(outlinePixels, 12, 12)
+precondition(onEdge[2] > 250 && onEdge[3] > 250, "stroke color on the edge \(onEdge)")
+precondition(inside[3] == 0, "an unfilled shape is clear inside \(inside)")
+
+// SKEmitterNode: defaults, and particle counts after advancing the simulation.
+let sparks = SKEmitterNode()
+precondition(sparks.particleBirthRate == 0 && sparks.particleLifetime == 0 && sparks.particleAlpha == 1 && sparks.particleScale == 1)
+precondition(sparks.particleColorBlendFactor == 0 && close(sparks.emissionAngle, .pi / 2, 1e-5) && sparks.particleSize == .zero)
+typealias Count = @convention(c) (AnyObject, Selector) -> Int
+func particleCount(_ emitter: SKEmitterNode) -> Int {
+    let selector = NSSelectorFromString("sk_particleCount")
+    return unsafeBitCast(emitter.method(for: selector), to: Count.self)(emitter, selector)
+}
+precondition(particleCount(sparks) == 0)
+sparks.advanceSimulationTime(2)
+precondition(particleCount(sparks) == 0, "a zero birth rate emits nothing")
+sparks.particleBirthRate = 100
+sparks.particleLifetime = 1
+sparks.advanceSimulationTime(0.5)
+precondition((45...55).contains(particleCount(sparks)), "100 a second for half a second: \(particleCount(sparks))")
+sparks.advanceSimulationTime(5)
+precondition((95...105).contains(particleCount(sparks)), "particles die after their lifetime: \(particleCount(sparks))")
+sparks.resetSimulation()
+precondition(particleCount(sparks) == 0)
+sparks.numParticlesToEmit = 10
+sparks.advanceSimulationTime(0.5)
+precondition(particleCount(sparks) == 10 && sparks.numParticlesToEmit == 10)
+sparks.advanceSimulationTime(3)
+precondition(particleCount(sparks) == 0, "a finite emitter stops after its count")
+sparks.particleTexture = texture
+sparks.particleSize = CGSize(width: 6, height: 6)
+sparks.particleScaleSequence = SKKeyframeSequence(keyframeValues: [1.0, 0.5], times: [0, 1])
+sparks.particleColorSequence = SKKeyframeSequence(keyframeValues: [SKColor.red, SKColor.blue], times: [0, 1])
+precondition(sparks.particleTexture === texture && sparks.particleSize == CGSize(width: 6, height: 6) && sparks.particleScaleSequence != nil)
+sparks.fieldBitMask = 4; sparks.particleBlendMode = .add; sparks.particleZPosition = 2; sparks.particlePositionRange = CGVector(dx: 4, dy: 2)
+precondition(sparks.fieldBitMask == 4 && sparks.particleBlendMode == .add && sparks.particleZPosition == 2 && sparks.particlePositionRange == CGVector(dx: 4, dy: 2))
+let aim = SKNode()
+sparks.targetNode = aim
+precondition(sparks.targetNode === aim)
+// Particles are drawn: a steady emitter of solid red squares fills the middle of its snapshot.
+let burst = SKEmitterNode()
+burst.particleBirthRate = 1000; burst.particleLifetime = 10; burst.particleSize = CGSize(width: 6, height: 6)
+burst.particleColor = SKColor(red: 1, green: 0, blue: 0, alpha: 1); burst.particleColorBlendFactor = 1
+burst.particleAlpha = 1
+burst.advanceSimulationTime(0.2)
+precondition(particleCount(burst) > 100)
+let burstPixels = snapshot(burst, crop: CGRect(x: -3, y: -3, width: 6, height: 6))
+let burstCenter = texel(burstPixels, 3, 3)
+precondition(burstCenter[0] > 250 && burstCenter[1] < 5 && burstCenter[3] > 250, "particles draw in the particle color \(burstCenter)")
+
+// SKCropNode: only the part of the content under the mask's opaque pixels shows.
+let cropHost = SKNode()
+let cropper = SKCropNode()
+precondition(cropper.maskNode == nil && cropper.frame == .zero)
+let cropMask = SKSpriteNode(color: .white, size: CGSize(width: 10, height: 10))
+cropper.maskNode = cropMask
+precondition(cropper.maskNode === cropMask)
+cropper.addChild(SKSpriteNode(color: SKColor(red: 1, green: 0, blue: 0, alpha: 1), size: CGSize(width: 30, height: 30)))
+cropHost.addChild(cropper)
+let cropped = snapshot(cropHost, crop: CGRect(x: -15, y: -15, width: 30, height: 30))
+let croppedMiddle = texel(cropped, 15, 15), croppedOutside = texel(cropped, 3, 15)
+precondition(croppedMiddle[0] > 250 && croppedMiddle[3] > 250, "inside the mask \(croppedMiddle)")
+precondition(croppedOutside[3] == 0, "outside the mask \(croppedOutside)")
+cropper.maskNode = nil
+let uncropped = snapshot(cropHost, crop: CGRect(x: -15, y: -15, width: 30, height: 30))
+precondition(texel(uncropped, 3, 15)[3] > 250, "without a mask everything shows")
+
+// SKEffectNode: defaults from the system's, and filters drawn by the CPU renderer.
+let effect = SKEffectNode()
+precondition(effect.shouldEnableEffects && !effect.shouldRasterize && effect.shouldCenterFilter && effect.blendMode == .alpha && effect.filter == nil)
+let effectSquare = SKSpriteNode(color: SKColor(red: 1, green: 0, blue: 0, alpha: 1), size: CGSize(width: 10, height: 10))
+effect.addChild(effectSquare)
+let effectHost = SKNode()
+effectHost.addChild(effect)
+let effectCrop = CGRect(x: -15, y: -15, width: 30, height: 30)
+effect.filter = CIFilter(name: "CIColorInvert")
+precondition(effect.filter?.name == "CIColorInvert")
+let inverted = texel(snapshot(effectHost, crop: effectCrop), 15, 15)
+precondition(inverted[0] < 5 && inverted[1] > 250 && inverted[2] > 250 && inverted[3] > 250, "inverted red is cyan \(inverted)")
+effect.shouldEnableEffects = false
+let notInverted = texel(snapshot(effectHost, crop: effectCrop), 15, 15)
+precondition(notInverted[0] > 250 && notInverted[1] < 5, "effects off draws the children as they are \(notInverted)")
+effect.shouldEnableEffects = true
+let blur = CIFilter(name: "CIGaussianBlur")!
+blur.setValue(6, forKey: "inputRadius")
+effect.filter = blur
+let blurred = snapshot(effectHost, crop: effectCrop)
+let blurredEdge = texel(blurred, 15 + 5 + 2, 15), blurredMiddle = texel(blurred, 15, 15)
+precondition(blurredEdge[3] > 5 && blurredEdge[3] < 200, "blur spreads past the edge \(blurredEdge)")
+precondition(blurredMiddle[3] > 150 && blurredMiddle[3] < 255, "blur softens the middle \(blurredMiddle)")
+effect.filter = nil
+precondition(texel(snapshot(effectHost, crop: effectCrop), 15 + 5 + 2, 15)[3] == 0)
+
+// SKLightNode: defaults from the system's, and lit sprites drawn brighter near a light.
+let lamp = SKLightNode()
+precondition(lamp.isEnabled && lamp.falloff == 1 && lamp.categoryBitMask == 1)
+precondition(lamp.lightColor == SKColor.white && lamp.shadowColor == SKColor(red: 0, green: 0, blue: 0, alpha: 0.5))
+lamp.ambientColor = SKColor(red: 0, green: 0, blue: 0, alpha: 1)
+lamp.falloff = 0.5; lamp.categoryBitMask = 2
+precondition(lamp.falloff == 0.5 && lamp.categoryBitMask == 2)
+lamp.categoryBitMask = 1; lamp.falloff = 1
+let litHost = SKNode()
+// Lighting needs a texture to light.
+let wall = SKSpriteNode(texture: SKTexture(data: Data(repeating: 255, count: 64), size: CGSize(width: 4, height: 4)), size: CGSize(width: 40, height: 40))
+wall.lightingBitMask = 1
+litHost.addChild(wall)
+lamp.position = CGPoint(x: -15, y: 0)
+litHost.addChild(lamp)
+let litPixels = snapshot(litHost)
+let nearLight = texel(litPixels, 5, 20), farFromLight = texel(litPixels, 36, 20)
+precondition(nearLight[0] > farFromLight[0] + 40, "lit nearer the lamp: \(nearLight) against \(farFromLight)")
+lamp.isEnabled = false
+let unlit = snapshot(litHost)
+precondition(texel(unlit, 36, 20)[0] > 250, "a sprite no light reaches is drawn unlit")
+
+// SKTransformNode: rotations about x, y and z; the matrix is the one the system makes for these angles.
+let turned = SKTransformNode()
+turned.xRotation = 0.5; turned.yRotation = 0.25; turned.zRotation = 0.3
+let turnedMatrix = turned.rotationMatrix()
+precondition(close(CGFloat(turnedMatrix.columns.0.x), 0.92563736, 1e-4) && close(CGFloat(turnedMatrix.columns.0.y), 0.28633323, 1e-4) && close(CGFloat(turnedMatrix.columns.0.z), -0.24740396, 1e-4))
+precondition(close(CGFloat(turnedMatrix.columns.1.z), 0.4645214, 1e-4) && close(CGFloat(turnedMatrix.columns.2.z), 0.8503006, 1e-4))
+let turnedAngles = turned.eulerAngles()
+precondition(close(CGFloat(turnedAngles.x), 0.5, 1e-4) && close(CGFloat(turnedAngles.y), 0.25, 1e-4) && close(CGFloat(turnedAngles.z), 0.3, 1e-4))
+precondition(close(CGFloat(turned.quaternion().vector.w), 0.9551672, 1e-4) && close(CGFloat(turned.quaternion().vector.x), 0.22466527, 1e-4))
+turned.setEulerAngles(vector_float3(0.1, 0.2, 0.3))
+precondition(close(turned.xRotation, 0.1, 1e-5) && close(turned.yRotation, 0.2, 1e-5) && close(turned.zRotation, 0.3, 1e-5))
+// A matrix or quaternion replaces the rotation without changing the angle properties, as the system's does.
+turned.setRotationMatrix(matrix_float3x3(columns: (vector_float3(0, 1, 0), vector_float3(-1, 0, 0), vector_float3(0, 0, 1))))
+precondition(close(CGFloat(turned.eulerAngles().z), .pi / 2, 1e-5) && close(turned.xRotation, 0.1, 1e-5))
+turned.setQuaternion(simd_quatf(angle: 1, axis: SIMD3<Float>(0, 1, 0)))
+precondition(close(CGFloat(turned.eulerAngles().y), 1, 1e-4) && close(turned.yRotation, 0.2, 1e-5))
+// Turned about y, a node looks narrower from the front: a 10 wide child turned 60 degrees is 5 wide.
+let swivel = SKTransformNode()
+swivel.addChild(SKSpriteNode(color: .red, size: CGSize(width: 10, height: 10)))
+swivel.yRotation = .pi / 3
+let swivelFrame = swivel.calculateAccumulatedFrame()
+precondition(close(swivelFrame.width, 5, 1e-3) && close(swivelFrame.height, 10, 1e-3), "narrowed \(swivelFrame)")
+swivel.yRotation = 0; swivel.xRotation = .pi / 3
+precondition(close(swivel.calculateAccumulatedFrame().height, 5, 1e-3))
+swivel.xRotation = 0
+swivel.xScale = 2
+precondition(swivel.xScale == 2 && close(swivel.calculateAccumulatedFrame().width, 20, 1e-3))
