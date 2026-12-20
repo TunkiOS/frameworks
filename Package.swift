@@ -37,7 +37,7 @@ let frameworks = [
     Framework(name: "CarPlay", dependencies: ["UIKit"], hasConstants: true, objcPlatforms: [.iOS, .macCatalyst]),
     Framework(name: "MetricKit", hasPrivate: true),
     Framework(name: "LocalAuthentication", hasPrivate: true, hasConstants: true),
-    Framework(name: "SpriteKit", hasPrivate: true, privateDependencies: [.product(name: "SpriteCore", package: "swift-sprite"), .product(name: "SpriteGraph", package: "swift-sprite"), .product(name: "SpritePhysics", package: "swift-sprite")], privateIsDynamic: true, hasConstants: true),
+    Framework(name: "SpriteKit", hasPrivate: true, privateDependencies: [.product(name: "SpriteCore", package: "swift-sprite"), .product(name: "SpriteGraph", package: "swift-sprite"), .product(name: "SpritePhysics", package: "swift-sprite"), .product(name: "SpriteScene", package: "swift-sprite"), .product(name: "SpriteFormats", package: "swift-sprite")], privateIsDynamic: true, hasConstants: true),
 ]
 let packageDependencies: [Package.Dependency] = [
     .package(url: "https://github.com/TunkiOS/Platform.git", exact: "0.2.0"),
@@ -59,7 +59,7 @@ let frameworks = [
     Framework(name: "UIKit", hasPrivate: true),
     Framework(name: "CoreMIDI", hasPrivate: true),
     Framework(name: "MobileWiFi", hasPrivate: true),
-    Framework(name: "SpriteKit", hasPrivate: true, privateDependencies: [.product(name: "SpriteCore", package: "swift-sprite"), .product(name: "SpriteGraph", package: "swift-sprite"), .product(name: "SpritePhysics", package: "swift-sprite")], privateIsDynamic: true),
+    Framework(name: "SpriteKit", hasPrivate: true, privateDependencies: [.product(name: "SpriteCore", package: "swift-sprite"), .product(name: "SpriteGraph", package: "swift-sprite"), .product(name: "SpritePhysics", package: "swift-sprite"), .product(name: "SpriteScene", package: "swift-sprite"), .product(name: "SpriteFormats", package: "swift-sprite")], privateIsDynamic: true),
 ]
 let packageDependencies: [Package.Dependency] = []
 #endif
