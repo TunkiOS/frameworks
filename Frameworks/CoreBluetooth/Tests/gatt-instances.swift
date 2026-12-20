@@ -24,6 +24,7 @@ final class Client: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     var values = 0
     var writes = 0
     var subscribed = false
+    var rssi: Int?
 
     func centralManagerDidUpdateState(_ central: CBCentralManager) { ready = central.state == .poweredOn }
     func centralManager(_ central: CBCentralManager, didDiscover peripheral: CBPeripheral, advertisementData: [String: Any], rssi RSSI: NSNumber) {
@@ -33,6 +34,7 @@ final class Client: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
         central.connect(peripheral)
     }
     func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) { connected = true }
+    func peripheral(_ peripheral: CBPeripheral, didReadRSSI RSSI: NSNumber, error: Error?) { precondition(error == nil); rssi = RSSI.intValue }
     func peripheral(_ peripheral: CBPeripheral, didDiscoverServices error: Error?) { precondition(error == nil); discovered = true }
     func peripheral(_ peripheral: CBPeripheral, didDiscoverIncludedServicesFor service: CBService, error: Error?) { precondition(error == nil); included = true }
     func peripheral(_ peripheral: CBPeripheral, didDiscoverCharacteristicsFor service: CBService, error: Error?) { precondition(error == nil); characteristics = true }
@@ -49,6 +51,8 @@ wait("radio ready") { client.ready }
 manager.scanForPeripherals(withServices: nil)
 wait("connection") { client.connected }
 let peripheral = client.peripheral!
+peripheral.readRSSI()
+wait("connected signal strength") { client.rssi == -43 }
 peripheral.discoverServices(nil)
 wait("services") { client.discovered }
 let services = peripheral.services!
