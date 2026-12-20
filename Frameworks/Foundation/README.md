@@ -21,10 +21,19 @@ with the caller. It requires a working `NSString` class at runtime.
 SDK-compiled client, using the host's public NSString API for the string tests.
 `swift test --filter FoundationPrivateTests` tests the portable implementation.
 
+## Geometry operations
+
+On macOS and Mac Catalyst, the Foundation geometry structures, constants and
+standalone functions use the SDK's CGFloat and rectangle layouts, including
+NSRectEdge and NSAlignmentOptions. Geometry operations and text conversion
+are in FoundationPrivate. The SDK-compiled comparison in
+`Scripts/test-foundation-geometry.sh` exercises the native C interface against
+the host Foundation behavior.
+
 ## ABI status
 
-The current implementation covers the standalone range functions and inline
-range helpers. The `NSValue` range category, `NSString` itself, the other
+The current implementation covers the standalone range and geometry functions, constants, and inline
+helpers. The NSValue and NSCoder geometry categories remain outstanding. The `NSValue` range category, `NSString` itself, the other
 Foundation classes, protocols, functions, data symbols and Swift overlays
 remain to be implemented. This framework is not yet suitable as a general
 replacement for Foundation. The Private product is independent of the native
