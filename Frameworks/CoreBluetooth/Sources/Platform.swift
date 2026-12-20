@@ -86,12 +86,12 @@ final class CBPlatform: @unchecked Sendable {
     private(set) var radio: UnsafePointer<TKPBluetoothInterface>?
     private var library: UnsafeMutableRawPointer?
     var gattClient: UnsafePointer<TKPGATTClientInterface>? {
-        guard let radio, radio.pointee.version >= kTKPBluetoothInstanceVersion,
+        guard let radio, radio.pointee.version == kTKPBluetoothVersion,
               radio.pointee.size >= MemoryLayout<TKPBluetoothInterface>.size else { return nil }
         return radio.pointee.gattClient
     }
     var gattServer: UnsafePointer<TKPGATTServerInterface>? {
-        guard let radio, radio.pointee.version >= kTKPBluetoothInstanceVersion,
+        guard let radio, radio.pointee.version == kTKPBluetoothVersion,
               radio.pointee.size >= MemoryLayout<TKPBluetoothInterface>.size else { return nil }
         return radio.pointee.gattServer
     }
