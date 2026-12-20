@@ -8,3 +8,4 @@
 #import <Foundation/NSCoder.h>
 #import <Foundation/NSIndexPath.h>
 #import <Foundation/NSNull.h>
+#import <Foundation/NSUUID.h>
