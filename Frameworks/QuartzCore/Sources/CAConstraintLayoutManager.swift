@@ -43,6 +43,27 @@ extension CAConstraint {
     /// The amount added after scaling.
     @objc var offset: CGFloat { rule.offset }
 
+    /// Archiving is secure.
+    @objc class var supportsSecureCoding: Bool { true }
+
+    /// Archives the constraint's five values.
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
+        coder.encode(rule.attribute.rawValue, forKey: "attribute")
+        coder.encode(rule.sourceName, forKey: "sourceName")
+        coder.encode(rule.sourceAttribute.rawValue, forKey: "sourceAttribute")
+        coder.encode(Double(rule.scale), forKey: "scale")
+        coder.encode(Double(rule.offset), forKey: "offset")
+    }
+
+    /// Makes the constraint from an archive; nil without a source name.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        guard let name = coder.decodeObject(of: NSString.self, forKey: "sourceName") as String? else { return nil }
+        rule = ConstraintState(attribute: ConstraintAttribute(rawValue: coder.decodeInteger(forKey: "attribute")) ?? .minX, sourceName: name,
+                               sourceAttribute: ConstraintAttribute(rawValue: coder.decodeInteger(forKey: "sourceAttribute")) ?? .minX,
+                               scale: CGFloat(coder.decodeDouble(forKey: "scale")), offset: CGFloat(coder.decodeDouble(forKey: "offset")))
+        super.init()
+    }
+
     /// The frame with the constraint applied, given the layer's superlayer.
     @nonobjc final func apply(to layer: CALayer) -> CGRect {
         let frame = layer.frame
