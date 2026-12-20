@@ -69,13 +69,16 @@ extension SKNode {
     }
     subscript(name: String) -> [SKNode] { engineNode.nodes(matching: name).compactMap { $0.owner as? SKNode } }
     @objc(inParentHierarchy:) func inParentHierarchy(_ parent: SKNode) -> Bool { self === parent || engineNode.isDescendant(of: parent.engineNode) }
-    @objc(runAction:) func run(_ action: SKAction) {}
-    @objc(runAction:completion:) func run(_ action: SKAction, completion block: @escaping () -> Void) {}
-    @objc(runAction:withKey:) func run(_ action: SKAction, withKey key: String) {}
-    @objc(hasActions) func hasActions() -> Bool { false }
-    @objc(actionForKey:) func action(forKey key: String) -> SKAction? { nil }
-    @objc(removeActionForKey:) func removeAction(forKey key: String) {}
-    @objc(removeAllActions) func removeAllActions() {}
+    @objc(runAction:) func run(_ action: SKAction) { engineNode.run(action.engineAction) }
+    @objc(runAction:completion:) func run(_ action: SKAction, completion block: @escaping () -> Void) {
+        nonisolated(unsafe) let done = block
+        engineNode.run(action.engineAction, completion: { done() })
+    }
+    @objc(runAction:withKey:) func run(_ action: SKAction, withKey key: String) { engineNode.run(action.engineAction, withKey: key) }
+    @objc(hasActions) func hasActions() -> Bool { engineNode.hasActions }
+    @objc(actionForKey:) func action(forKey key: String) -> SKAction? { engineNode.action(forKey: key).map { SKAction.wrap($0) } }
+    @objc(removeActionForKey:) func removeAction(forKey key: String) { engineNode.removeAction(forKey: key) }
+    @objc(removeAllActions) func removeAllActions() { engineNode.removeAllActions() }
     @objc(containsPoint:) func contains(_ p: CGPoint) -> Bool { engineNode.contains(p.vector) }
     @objc(nodeAtPoint:) func atPoint(_ p: CGPoint) -> SKNode { engineNode.atPoint(p.vector).owner as? SKNode ?? self }
     @objc(nodesAtPoint:) func nodes(at p: CGPoint) -> [SKNode] { engineNode.nodes(at: p.vector).compactMap { $0.owner as? SKNode } }
