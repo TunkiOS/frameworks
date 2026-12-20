@@ -158,9 +158,10 @@ Everything else. In particular:
   draws the layer and its sublayers into a context: backgrounds, borders,
   rounded corners, images (by contents rectangle and gravity), what a
   delegate or subclass draws, sublayer transforms and opacity. It leaves out
-  masks, filters, shadows and depth, as the system's does, and it does not
-  yet draw what the shape, gradient, text, tiled, replicator and emitter
-  layers keep. `shouldRasterize`, `filters`, `mask` and shadows are kept but
+  masks, filters, shadows and depth, as the system's does, and shape
+  layers fill and stroke their path (not yet trimmed by start and end) and
+  gradient layers draw axial and radial gradients; text, tiled, replicator,
+  emitter and conic gradient layers draw nothing of their own yet. `shouldRasterize`, `filters`, `mask` and shadows are kept but
   have no effect (hit testing ignores a layer's mask, and the conversions
   use only the planar part of a transform, not its depth).
 - No commit step runs layout or display: `layoutIfNeeded` and
