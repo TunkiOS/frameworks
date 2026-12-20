@@ -143,18 +143,21 @@ static void store(id owner, void const *key, id value, objc_AssociationPolicy po
 @end
 @implementation SKMutableTexture (SKImplementation)
 + (instancetype) mutableTextureWithSize:(CGSize)size {
-    return [[self alloc] init];
+    return [[self alloc] initWithSize:size];
 }
+@end
+@interface SKNode (SKConfigure)
++ (nullable SKNode *)sk_loadNodeNamed:(NSString *)name class:(Class)cls error:(NSError **)error;
 @end
 @implementation SKNode (SKImplementation)
 + (instancetype) node {
     return [[self alloc] init];
 }
 + (nullable instancetype) nodeWithFileNamed:(NSString*)filename {
-    return [[self alloc] init];
+    return (id)[SKNode sk_loadNodeNamed:filename class:self error:NULL];
 }
 + (nullable instancetype) nodeWithFileNamed:(NSString *)filename securelyWithClasses:(NSSet<Class> *)classes andError:(NSError **)error {
-    return [[self alloc] init];
+    return (id)[SKNode sk_loadNodeNamed:filename class:self error:error];
 }
 @end
 #if !(TARGET_OS_OSX && !TARGET_OS_MACCATALYST)
@@ -212,12 +215,22 @@ static void store(id owner, void const *key, id value, objc_AssociationPolicy po
     return [[self alloc] init];
 }
 @end
+@interface SKRenderer (SKConfigure)
+- (void)sk_configureWithDevice:(id<MTLDevice>)device;
+@end
+@implementation SKRenderer (SKImplementation)
++ (SKRenderer *) rendererWithDevice:(id<MTLDevice>)device {
+    SKRenderer *renderer = [[self alloc] init];
+    [renderer sk_configureWithDevice:device];
+    return renderer;
+}
+@end
 @implementation SKReferenceNode (SKImplementation)
 + (instancetype) referenceNodeWithFileNamed:(NSString *)fileName {
     return [[self alloc] initWithFileNamed:fileName];
 }
 + (instancetype) referenceNodeWithURL:(NSURL *)referenceURL {
-    return [[self alloc] init];
+    return [[self alloc] initWithURL:referenceURL];
 }
 @end
 @implementation SKScene (SKImplementation)
@@ -296,6 +309,7 @@ static void store(id owner, void const *key, id value, objc_AssociationPolicy po
 }
 @end
 @interface SKTexture (SKConfigure)
+- (void)sk_configureWithNoiseSmoothness:(CGFloat)smoothness size:(CGSize)size kind:(NSInteger)kind;
 - (void)sk_configureWithImageNamed:(NSString *)name;
 - (void)sk_configureWithRect:(CGRect)rect inTexture:(SKTexture *)texture;
 - (void)sk_configureWithCGImage:(CGImageRef)image;
@@ -319,10 +333,14 @@ static void store(id owner, void const *key, id value, objc_AssociationPolicy po
     return result;
 }
 + (instancetype) textureVectorNoiseWithSmoothness:(CGFloat)smoothness size:(CGSize)size {
-    return [[self alloc] init];
+    SKTexture *texture = [[self alloc] init];
+    [texture sk_configureWithNoiseSmoothness:smoothness size:size kind:2];
+    return texture;
 }
 + (instancetype) textureNoiseWithSmoothness:(CGFloat)smoothness size:(CGSize)size grayscale:(BOOL)grayscale {
-    return [[self alloc] init];
+    SKTexture *texture = [[self alloc] init];
+    [texture sk_configureWithNoiseSmoothness:smoothness size:size kind:grayscale ? 0 : 1];
+    return texture;
 }
 + (instancetype) textureWithCGImage:(CGImageRef)image {
     SKTexture *texture = [[self alloc] init];
@@ -359,12 +377,20 @@ static void store(id owner, void const *key, id value, objc_AssociationPolicy po
     return texture;
 }
 @end
+@interface SKTextureAtlas (SKConfigure)
+- (BOOL)sk_configureWithName:(NSString *)name;
+- (void)sk_configureWithDictionary:(NSDictionary<NSString *, id> *)dictionary;
+@end
 @implementation SKTextureAtlas (SKImplementation)
 + (instancetype) atlasNamed:(NSString *)name {
-    return [[self alloc] init];
+    SKTextureAtlas *atlas = [[self alloc] init];
+    [atlas sk_configureWithName:name];
+    return atlas;
 }
 + (instancetype) atlasWithDictionary:(NSDictionary<NSString*, id> *)properties {
-    return [[self alloc] init];
+    SKTextureAtlas *atlas = [[self alloc] init];
+    [atlas sk_configureWithDictionary:properties];
+    return atlas;
 }
 @end
 @implementation SKTileDefinition (SKImplementation)
@@ -395,6 +421,10 @@ static void store(id owner, void const *key, id value, objc_AssociationPolicy po
     return [[self alloc] initWithTileSet:tileSet columns:columns rows:rows tileSize:tileSize tileGroupLayout:tileGroupLayout];
 }
 @end
+@interface SKTileSet (SKConfigure)
+- (BOOL)sk_configureWithName:(NSString *)name;
+- (BOOL)sk_configureWithURL:(NSURL *)url named:(nullable NSString *)name;
+@end
 @implementation SKTileSet (SKImplementation)
 + (instancetype) tileSetWithTileGroups:(NSArray<SKTileGroup *> *)tileGroups {
     return [[self alloc] initWithTileGroups:tileGroups];
@@ -403,10 +433,12 @@ static void store(id owner, void const *key, id value, objc_AssociationPolicy po
     return [[self alloc] initWithTileGroups:tileGroups tileSetType:tileSetType];
 }
 + (nullable instancetype) tileSetNamed:(NSString *)name {
-    return [[self alloc] init];
+    SKTileSet *tileSet = [[self alloc] init];
+    return [tileSet sk_configureWithName:name] ? tileSet : nil;
 }
 + (nullable instancetype) tileSetFromURL:(NSURL *)url {
-    return [[self alloc] init];
+    SKTileSet *tileSet = [[self alloc] init];
+    return [tileSet sk_configureWithURL:url named:nil] ? tileSet : nil;
 }
 @end
 @implementation SKTileGroup (SKImplementation)
