@@ -173,6 +173,17 @@ for framework in frameworks where !(withoutHIToolbox && framework.name == "HIToo
     products.append(.library(name: name, targets: ["\(name)Kit"]))
 }
 
+#if canImport(Darwin)
+// SpriteView is a separate framework in the SDK (a cross-import overlay of SpriteKit and SwiftUI).
+targets.append(.target(
+    name: "_SpriteKit_SwiftUI",
+    dependencies: [.target(name: "SpriteKit")],
+    path: "Frameworks/_SpriteKit_SwiftUI/Sources",
+    swiftSettings: [.swiftLanguageMode(.v5)]
+))
+products.append(.library(name: "_SpriteKit_SwiftUI", targets: ["_SpriteKit_SwiftUI"]))
+#endif
+
 let package = Package(
     name: "Frameworks",
     platforms: [.macOS(.v15), .iOS(.v18), .tvOS(.v18), .watchOS(.v11)],
