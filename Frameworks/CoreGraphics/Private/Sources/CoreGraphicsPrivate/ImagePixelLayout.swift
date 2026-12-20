@@ -199,11 +199,47 @@ public struct ImagePixelLayout: Equatable, Sendable {
         return (color, alpha)
     }
 
+    private func renderPremultipliedRGB(_ data: Data) -> Silica.Image? {
+        guard bitsPerComponent == 8, bitsPerPixel == 32, colorComponents == 3,
+              [UInt32(1), 2, 5, 6].contains(alphaInfo),
+              [UInt32(0), 0x2000, 0x4000].contains(byteOrder), pixelFormat == 0 else { return nil }
+        let first = alphaInfo == 2 || alphaInfo == 6
+        let opaque = alphaInfo == 5 || alphaInfo == 6
+        let reverse = byteOrder == 0x2000
+        let offsets = first ? (reverse ? (2, 1, 0, 3) : (1, 2, 3, 0))
+                            : (reverse ? (3, 2, 1, 0) : (0, 1, 2, 3))
+        var rgba = Data(count: width * height * 4)
+        data.withUnsafeBytes { (source: UnsafeRawBufferPointer) in
+            rgba.withUnsafeMutableBytes { (target: UnsafeMutableRawBufferPointer) in
+                for y in 0..<height {
+                    let row = y * bytesPerRow
+                    let output = y * width * 4
+                    if !first && !reverse && !opaque {
+                        target.baseAddress!.advanced(by: output).copyMemory(from: source.baseAddress!.advanced(by: row),
+                                                                            byteCount: width * 4)
+                        continue
+                    }
+                    for x in 0..<width {
+                        let input = row + x * 4
+                        let destination = output + x * 4
+                        target[destination] = source[input + offsets.0]
+                        target[destination + 1] = source[input + offsets.1]
+                        target[destination + 2] = source[input + offsets.2]
+                        target[destination + 3] = opaque ? 255 : source[input + offsets.3]
+                    }
+                }
+            }
+        }
+        return Silica.Image(width: width, height: height, data: rgba)
+    }
+
     /// Renders raw provider data as Silica's premultiplied RGBA bitmap.
     public func renderedImage(_ data: Data, space: ColorSpaceDescriptor?, decode: [Double]? = nil,
                               indexedTable: [UInt8] = [], base: ColorSpaceDescriptor? = nil,
                               maskingColors: [Double]? = nil) -> Silica.Image? {
         guard data.count >= minimumDataBytes, width <= Int.max / 4 / height else { return nil }
+        if decode == nil, maskingColors == nil, !isMask, space?.model == 1,
+           let image = renderPremultipliedRGB(data) { return image }
         var rgba = Data(count: width * height * 4)
         func byte(_ component: Double) -> UInt8 {
             guard component.isFinite else { return 0 }
@@ -244,4 +280,32 @@ public struct ImagePixelLayout: Equatable, Sendable {
         }
         return success ? Silica.Image(width: width, height: height, data: rgba) : nil
     }
+}
+
+
+/// Applies a grayscale or inverse-alpha bitmap mask to premultiplied image pixels.
+public func applyImageMask(_ image: Silica.Image, coverage: Silica.Image, inverseMask: Bool) -> Silica.Image? {
+    guard image.width > 0, image.height > 0, coverage.width > 0, coverage.height > 0,
+          image.width <= Int.max / 4 / image.height else { return nil }
+    var masked = Data(count: image.width * image.height * 4)
+    image.data.withUnsafeBytes { (pixels: UnsafeRawBufferPointer) in
+        coverage.data.withUnsafeBytes { (source: UnsafeRawBufferPointer) in
+            masked.withUnsafeMutableBytes { (output: UnsafeMutableRawBufferPointer) in
+                for y in 0..<image.height {
+                    for x in 0..<image.width {
+                        let sx = min(coverage.width - 1, Int(Double(x) * Double(coverage.width) / Double(image.width)))
+                        let sy = min(coverage.height - 1, Int(Double(y) * Double(coverage.height) / Double(image.height)))
+                        let input = sy * coverage.bytesPerRow + sx * 4
+                        let opacity = Int(inverseMask ? source[input + 3] : source[input])
+                        let original = y * image.bytesPerRow + x * 4
+                        let destination = (y * image.width + x) * 4
+                        for component in 0..<4 {
+                            output[destination + component] = UInt8((Int(pixels[original + component]) * opacity + 127) / 255)
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return Silica.Image(width: image.width, height: image.height, data: masked)
 }
