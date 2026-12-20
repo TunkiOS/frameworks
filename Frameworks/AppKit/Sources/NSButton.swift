@@ -1,3 +1,4 @@
+#if os(macOS)
 import Foundation
 
 // A button: a control whose cell is a button cell. Its value is its state.
@@ -235,3 +236,4 @@ extension NSButton {
         return true
     }
 }
+#endif
