@@ -160,31 +160,24 @@ Everything else. In particular:
   conversions use only the planar part of a transform, not its depth).
 - No commit step runs layout or display: `layoutIfNeeded` and
   `displayIfNeeded` are called by the program.
-- The exported constants: `CATransform3DIdentity`, the `kCAGravity…`,
-  `kCAFilter…`, `kCAContentsFormat…`, `kCACornerCurve…` names and the other
-  `NSString` constants. The typed-enum types exist, with no members; build
-  values with `init(rawValue:)`. Exported data symbols cannot be written in
-  Swift.
+- The constants are declared in the headers as `static` values, as the
+  animation ones already were, so the names compile and carry the right
+  strings but are not exported data symbols (Swift cannot write those).
 - `NSValue` boxing of `CATransform3D` (the Swift overlay in `QuartzCore/` has
   its bridging), `NSSecureCoding`, `CAConstraint`, `constraints`,
   `hasBeenCommitted`, `contentsAreFlipped`, the `onOrderIn` and `onOrderOut`
   actions, and the layer subclasses not listed above (`CAMetalLayer`,
   `CAEAGLLayer`, `CAOpenGLLayer`, `CABackdropLayer`, `CATransformLayer`'s
   hit-testing and flattening rules).
-- In the subclasses: the named constants (`kCALineCapRound`,
-  `kCAGradientLayerRadial`, `kCAScrollVertically`, `kCAAlignmentCenter`,
-  `kCAEmitterLayerCircle` and the rest), `CAEmitterCell`'s `CAMediaTiming`
+- In the subclasses: `CAEmitterCell`'s `CAMediaTiming`
   and secure-coding conformances, and everything that would use the state:
   drawing a path, text or gradient, tiling, producing the replicated
   instances, running particles. `CATextLayer`'s default font is made
   through CoreText.
-- In `CATransaction`: the timing function setting, the `kCATransaction…`
-  key constants, and waiting for animations before the completion block runs.
+- In `CATransaction`: the timing function setting.
 - The animation classes' `CAAction` and `NSSecureCoding` conformances;
   `preferredFrameRateRange`; `CATransition.filter`.
 - Applying `rotationMode` along a path (it is stored and copied only).
 - The settling time of a spring that is allowed to be overdamped: the
   system's figures were observed to follow a different rule (see
   `SpringSolver.swift`), so this framework's are later than the system's.
-- Telling the delegate that an animation started or stopped: that belongs to
-  whatever runs the animation.
