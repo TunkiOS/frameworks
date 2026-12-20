@@ -20,6 +20,7 @@ struct Framework {
 #if canImport(Darwin)
 let frameworks = [
     Framework(name: "QuartzCore", hasPrivate: true, hasConstants: true),
+    Framework(name: "HIToolbox", hasPrivate: true, privateDependencies: [.product(name: "GraphiteCore", package: "Graphite"), .product(name: "GraphiteEvents", package: "Graphite")], privateIsDynamic: true, objcPlatforms: [.macOS]),
     Framework(name: "AppKit", dependencies: ["QuartzCore"], hasPrivate: true, objcPlatforms: [.macOS]),
     Framework(name: "UIKit", dependencies: ["QuartzCore"], hasPrivate: true, objcPlatforms: [.iOS, .macCatalyst]),
     Framework(name: "CoreWLAN", hasPrivate: true, usesPlatform: true, hasConstants: true),
@@ -37,6 +38,7 @@ let packageDependencies: [Package.Dependency] = [
 // QuartzCorePrivate's portable subset is declared below.
 let frameworks = [
     Framework(name: "CoreWLAN", hasPrivate: true),
+    Framework(name: "HIToolbox", hasPrivate: true, privateDependencies: [.product(name: "GraphiteCore", package: "Graphite"), .product(name: "GraphiteEvents", package: "Graphite")], privateIsDynamic: true),
     Framework(name: "DeviceCheck", hasPrivate: true, hasConstants: true),
     Framework(name: "PushKit", hasPrivate: true),
     Framework(name: "BackgroundTasks", hasPrivate: true),
@@ -161,6 +163,7 @@ let package = Package(
         .package(url: "https://github.com/PureSwift/Bluetooth.git", exact: "8.2.2", traits: ["DisableCoreBluetoothInterop"]),
         .package(url: "https://github.com/PureSwift/Silica.git", exact: "3.2.1", traits: ["Onyx2D"]),
         .package(url: "https://github.com/PureSwift/swift-jpeg.git", exact: "0.1.1"),
+        .package(url: "https://github.com/PureSwift/Graphite.git", exact: "0.1.2", traits: []),
     ],
     targets: targets
 )
