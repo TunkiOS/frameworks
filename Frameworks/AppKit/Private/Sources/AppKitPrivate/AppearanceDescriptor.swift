@@ -32,6 +32,14 @@ public struct AppearanceDescriptor: Equatable, Hashable, Sendable {
         }
     }
 
+    /// Identifies the public built-in appearance names.
+    public var isStandard: Bool {
+        [Self.aqua, Self.darkAqua, Self.vibrantLight, Self.vibrantDark,
+         "NSAppearanceNameLightContent", "NSAppearanceNameAccessibilityAqua",
+         "NSAppearanceNameAccessibilityDarkAqua", "NSAppearanceNameAccessibilityVibrantLight",
+         "NSAppearanceNameAccessibilityVibrantDark"].contains(name)
+    }
+
     /// Indicates whether the built-in appearance supports vibrant colors.
     public var allowsVibrancy: Bool { name == Self.vibrantLight || name == Self.vibrantDark }
 
