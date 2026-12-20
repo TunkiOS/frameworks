@@ -132,6 +132,17 @@ fi
 if [ -d "$out/.package-modules" ]; then
     flags+=(-I "$out/.package-modules")
 fi
+# Umbrella frameworks preserve the SDK dylib reexport relationships.
+if [ -f "$src/Reexports" ]; then
+    if [ "$name" = Carbon ]; then
+        nested="$sdk/System/Library/Frameworks/Carbon.framework/Frameworks"
+        flags+=(-F "$nested")
+    fi
+    while IFS= read -r dependency; do
+        [ -n "$dependency" ] || continue
+        flags+=(-Xlinker -reexport_framework -Xlinker "$dependency")
+    done < "$src/Reexports"
+fi
 underlying=(-import-underlying-module)
 if [ -d "$src/include" ]; then
     mkdir -p "$bundle/Headers"
@@ -158,6 +169,9 @@ case $target in
 *-macabi) clang_flags+=(-isystem "$sdk/System/iOSSupport/usr/include" -iframework "$sdk/System/iOSSupport/System/Library/Frameworks") ;;
 esac
 [ -z "$variant" ] || clang_flags+=(-darwin-target-variant "$variant")
+if [ "$name" = Carbon ]; then
+    clang_flags+=(-F "$sdk/System/Library/Frameworks/Carbon.framework/Frameworks")
+fi
 mkdir -p "$out/.objects/$name"
 while IFS= read -r file; do
     object=$out/.objects/$name/$(basename "$file").o
