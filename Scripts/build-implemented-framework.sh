@@ -102,6 +102,36 @@ triple=$(echo "$target" | perl -pe 's/(ios|macos)[0-9.]+/$1/')
 bundle=$out/$name.framework
 rm -rf "$bundle"
 mkdir -p "$bundle/Modules/$name.swiftmodule"
+# Private modules that depend on externally packaged Swift libraries use
+# SwiftPM to build their dependency graph, including host plugins.
+if [ -f "$src/PackageBuild" ]; then
+    scratch=.build/native-private/$target
+    package_flags=(--build-system native --scratch-path "$scratch" --triple "$target" --sdk "$sdk" -c release --product "$name")
+    # Pass the variant only to Catalyst compiler invocations. SwiftPM also
+    # uses this compiler to build plugins and macros for the macOS host.
+    if [ -n "$variant" ]; then
+        export FRAMEWORK_SWIFTC=$(darwin_find swiftc)
+        export FRAMEWORK_SWIFT_TARGET_VARIANT=$variant
+        export SWIFT_EXEC="$PWD/Scripts/zippered-swiftc.sh"
+    fi
+    swift build "${package_flags[@]}" >&2
+    product_dir=$(swift build "${package_flags[@]}" --show-bin-path)
+    cp "$product_dir/lib$name.dylib" "$bundle/$name"
+    install_name_tool -id "$install_name" "$bundle/$name"
+    codesign --force --sign - "$bundle/$name" >&2
+    cp "$product_dir/Modules/$name.swiftmodule" "$bundle/Modules/$name.swiftmodule/$triple.swiftmodule"
+    mkdir -p "$out/.package-modules"
+    for module in "$product_dir/Modules/"*.swiftmodule; do
+        [ "$(basename "$module")" = "$name.swiftmodule" ] || cp "$module" "$out/.package-modules/"
+    done
+    rm -f "$out/.package-modules/$name.swiftmodule"
+    echo "$bundle"
+    exit 0
+fi
+
+if [ -d "$out/.package-modules" ]; then
+    flags+=(-I "$out/.package-modules")
+fi
 underlying=(-import-underlying-module)
 if [ -d "$src/include" ]; then
     mkdir -p "$bundle/Headers"

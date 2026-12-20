@@ -1,17 +1,9 @@
 import Foundation
-
-private let baseSuffix: [UInt8] = [0x00, 0x00, 0x10, 0x00, 0x80, 0x00, 0x00, 0x80, 0x5F, 0x9B, 0x34, 0xFB]
+import CoreBluetoothPrivate
 
 private func raise(_ reason: String) -> Never {
     NSException(name: .invalidArgumentException, reason: reason, userInfo: nil).raise()
     fatalError(reason)
-}
-
-/// Shortens a 128-bit UUID built on the Bluetooth base UUID to its 16-bit or 32-bit form.
-private func shortened(_ bytes: [UInt8]) -> [UInt8] {
-    guard bytes.count == 16, Array(bytes[4...]) == baseSuffix else { return bytes }
-    if bytes[0] == 0 && bytes[1] == 0 { return Array(bytes[2..<4]) }
-    return Array(bytes[0..<4])
 }
 
 @objc @implementation
@@ -22,19 +14,12 @@ extension CBUUID {
 
     @objc(UUIDString)
     var uuidString: String {
-        switch bytes.count {
-        case 2, 4: return hexText(bytes)
-        default:
-            let text = hexText(bytes)
-            let chars = Array(text)
-            func part(_ range: Range<Int>) -> String { String(chars[range]) }
-            return [part(0..<8), part(8..<12), part(12..<16), part(16..<20), part(20..<32)].joined(separator: "-")
-        }
+        bluetoothUUIDText(bytes)
     }
 
     @nonobjc convenience init(bytes: [UInt8]) {
         self.init()
-        self.bytes = shortened(bytes)
+        self.bytes = shortenedBluetoothUUID(bytes)
     }
 
     @objc(UUIDWithString:)
@@ -62,14 +47,7 @@ extension CBUUID {
 
     @objc(UUID)
     var uuid: UUID {
-        var full: [UInt8]
-        switch bytes.count {
-        case 2: full = [0, 0] + bytes + baseSuffix
-        case 4: full = bytes + baseSuffix
-        default: full = bytes
-        }
-        return UUID(uuid: (full[0], full[1], full[2], full[3], full[4], full[5], full[6], full[7],
-                           full[8], full[9], full[10], full[11], full[12], full[13], full[14], full[15]))
+        expandedBluetoothUUID(bytes)
     }
 
     @objc(copyWithZone:)
