@@ -1,8 +1,7 @@
 import Foundation
-import CoreGraphics
 
 /// The arithmetic of autoresizing, along one axis.
-enum Autoresizing {
+public enum Autoresizing {
     /// Where a span starts, and how long it is, once its container grew by `delta`.
     ///
     /// The span has a margin before it and one after it. Whichever of the
@@ -11,7 +10,7 @@ enum Autoresizing {
     /// flexible ones are empty. With none flexible, nothing moves. A negative
     /// margin or length counts as zero for the share, and the length never
     /// goes below zero.
-    static func resize(leading: CGFloat, length: CGFloat, trailing: CGFloat, by delta: CGFloat,
+    public static func resize(leading: CGFloat, length: CGFloat, trailing: CGFloat, by delta: CGFloat,
                        leadingFlexible: Bool, lengthFlexible: Bool, trailingFlexible: Bool) -> (start: CGFloat, length: CGFloat) {
         guard delta != 0 else { return (leading, length) }
         let flexible = [leadingFlexible, lengthFlexible, trailingFlexible]

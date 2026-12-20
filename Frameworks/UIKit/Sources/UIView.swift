@@ -1,3 +1,4 @@
+import UIKitPrivate
 import Foundation
 import CoreGraphics
 import QuartzCore

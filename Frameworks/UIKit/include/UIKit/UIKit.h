@@ -20,3 +20,4 @@
 #import <UIKit/UINavigationController.h>
 #import <UIKit/UITabBarController.h>
 #import <UIKit/UIApplication.h>
+#import <UIKit/UISceneDefinitions.h>
