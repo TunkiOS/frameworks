@@ -32,3 +32,22 @@ precondition(SKUniform(name: "u").isKind(of: SKUniform.self))
 precondition(SKSpriteNode(color: .red, size: CGSize(width: 4, height: 2)).anchorPoint == CGPoint(x: 0.5, y: 0.5))
 precondition(SKNode().xScale == 1 && SKNode().alpha == 1)
 precondition(SKScene(size: CGSize(width: 10, height: 10)) is SKNode)
+
+// SKWarpGeometryGrid keeps its size and vertex positions.
+let regular = SKWarpGeometryGrid(columns: 2, rows: 1)
+precondition(regular.numberOfColumns == 2 && regular.numberOfRows == 1 && regular.vertexCount == 6)
+precondition(regular.sourcePosition(at: 1) == SIMD2<Float>(0.5, 0))
+precondition(regular.destPosition(at: 5) == SIMD2<Float>(1, 1))
+let moved = (0..<6).map { SIMD2<Float>(Float($0), 0) }
+let custom = SKWarpGeometryGrid(columns: 2, rows: 1, sourcePositions: [], destinationPositions: moved)
+precondition(custom.destPosition(at: 3) == SIMD2<Float>(3, 0))
+precondition(custom.sourcePosition(at: 3) == regular.sourcePosition(at: 3))
+let replaced = custom.replacingBySourcePositions(positions: moved)
+precondition(replaced.sourcePosition(at: 4) == SIMD2<Float>(4, 0) && replaced.destPosition(at: 4) == custom.destPosition(at: 4))
+
+// The initializing entry point that code built against the SDK calls on an allocated object.
+@_silgen_name("$sSo18SKWarpGeometryGridC9SpriteKitE7columns4rows15sourcePositions011destinationI0ABSi_SiSays5SIMD2VySfGGAKtcfc")
+func sdkInitializer(_ columns: Int, _ rows: Int, _ source: [SIMD2<Float>], _ destination: [SIMD2<Float>], _ allocated: SKWarpGeometryGrid) -> SKWarpGeometryGrid
+let allocated = (SKWarpGeometryGrid.self as NSObject.Type).perform(NSSelectorFromString("alloc")).takeUnretainedValue() as! SKWarpGeometryGrid
+let viaSDK = sdkInitializer(2, 1, [], moved, allocated)
+precondition(viaSDK.vertexCount == 6 && viaSDK.destPosition(at: 2) == SIMD2<Float>(2, 0))
