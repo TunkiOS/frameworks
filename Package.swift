@@ -29,6 +29,7 @@ let frameworks = [
     Framework(name: "CoreMIDI", hasPrivate: true, usesPlatform: true, hasConstants: true),
     Framework(name: "MobileWiFi", hasPrivate: true, usesPlatform: true),
     Framework(name: "DeviceCheck", hasPrivate: true, hasConstants: true),
+    Framework(name: "CoreTelephony", hasPrivate: true, hasConstants: true),
 ]
 let packageDependencies: [Package.Dependency] = [
     .package(url: "https://github.com/TunkiOS/Platform.git", revision: "1b64c28f7eafba1b7a10ec2564f9f2c6182ea7ad"),
@@ -38,6 +39,7 @@ let packageDependencies: [Package.Dependency] = [
 let frameworks = [
     Framework(name: "CoreWLAN", hasPrivate: true),
     Framework(name: "DeviceCheck", hasPrivate: true, hasConstants: true),
+    Framework(name: "CoreTelephony", hasPrivate: true, hasConstants: true),
     Framework(name: "PushKit", hasPrivate: true),
     Framework(name: "BackgroundTasks", hasPrivate: true),
     Framework(name: "CoreBluetooth", hasPrivate: true, privateDependencies: [.product(name: "Bluetooth", package: "Bluetooth")], privateIsDynamic: true),
