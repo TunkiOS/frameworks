@@ -46,3 +46,13 @@ extern NSString *NSStringFromRange(NSRange range);
 /// Reads the first two integer values in a string.
 extern NSRange NSRangeFromString(NSString *aString);
 #endif
+
+#ifdef __OBJC__
+#import <Foundation/NSValue.h>
+#pragma clang assume_nonnull begin
+@interface NSValue (NSValueRangeExtensions)
++ (NSValue *)valueWithRange:(NSRange)range __attribute__((swift_name("value(range:)")));
+@property (readonly) NSRange rangeValue;
+@end
+#pragma clang assume_nonnull end
+#endif
