@@ -1,51 +1,21 @@
 #pragma once
-#import <Foundation/Foundation.h>
-
-NS_ASSUME_NONNULL_BEGIN
-
-/// Policy for an authentication request.
-typedef NS_ENUM(NSInteger, LAPolicy) {
-    LAPolicyDeviceOwnerAuthenticationWithBiometrics = 1,
-    LAPolicyDeviceOwnerAuthentication = 2,
-    LAPolicyDeviceOwnerAuthenticationWithWatch = 3,
-    LAPolicyDeviceOwnerAuthenticationWithBiometricsOrWatch = 4,
-    LAPolicyDeviceOwnerAuthenticationWithWristDetection = 5,
-};
-/// The available kind of biometric sensor.
-typedef NS_ENUM(NSInteger, LABiometryType) {
-    LABiometryTypeNone = 0,
-    LABiometryTypeTouchID = 1,
-    LABiometryTypeFaceID = 2,
-    LABiometryTypeOpticID = 4,
-};
-/// The type of credential supplied by an application.
-typedef NS_ENUM(NSInteger, LACredentialType) {
-    LACredentialTypeApplicationPassword = 0,
-    LACredentialTypeSmartCardPIN = -3,
-};
-FOUNDATION_EXPORT NSErrorDomain const LAErrorDomain;
-typedef NS_ERROR_ENUM(LAErrorDomain, LAError) {
-    LAErrorPasscodeNotSet = -5,
-};
-
-/// A context for requesting authentication.
-@interface LAContext : NSObject
-@property (nullable, nonatomic, copy) NSString *localizedFallbackTitle;
-@property (nullable, nonatomic, copy) NSString *localizedCancelTitle;
-@property (nonatomic, copy) NSString *localizedReason;
-@property (nonatomic) NSTimeInterval touchIDAuthenticationAllowableReuseDuration;
-@property (nonatomic) BOOL interactionNotAllowed;
-@property (readonly, nonatomic) LABiometryType biometryType;
-@property (nullable, readonly, nonatomic) NSData *evaluatedPolicyDomainState;
-- (BOOL)canEvaluatePolicy:(LAPolicy)policy error:(NSError * _Nullable * _Nullable)error NS_SWIFT_NOTHROW;
-- (void)evaluatePolicy:(LAPolicy)policy localizedReason:(NSString *)localizedReason reply:(void (^)(BOOL, NSError * _Nullable))reply;
-- (void)invalidate;
-- (BOOL)setCredential:(nullable NSData *)credential type:(LACredentialType)type;
-- (BOOL)isCredentialSet:(LACredentialType)type;
-@end
-
-NS_ASSUME_NONNULL_END
-
-#import "LABiometryType.h"
-#import "LAContext.h"
-#import "LAError.h"
+#import <LocalAuthentication/LABase.h>
+#import <LocalAuthentication/LABiometryType.h>
+#import <LocalAuthentication/LACompanionType.h>
+#import <LocalAuthentication/LAContext.h>
+#import <LocalAuthentication/LADomainState.h>
+#import <LocalAuthentication/LAEnvironment.h>
+#import <LocalAuthentication/LAEnvironmentMechanism.h>
+#import <LocalAuthentication/LAEnvironmentMechanismBiometry.h>
+#import <LocalAuthentication/LAEnvironmentMechanismCompanion.h>
+#import <LocalAuthentication/LAEnvironmentMechanismUserPassword.h>
+#import <LocalAuthentication/LAEnvironmentState.h>
+#import <LocalAuthentication/LAError.h>
+#import <LocalAuthentication/LAPublicDefines.h>
+#import <LocalAuthentication/LAPersistedRight.h>
+#import <LocalAuthentication/LAPrivateKey.h>
+#import <LocalAuthentication/LAPublicKey.h>
+#import <LocalAuthentication/LARequirement.h>
+#import <LocalAuthentication/LARight.h>
+#import <LocalAuthentication/LARightStore.h>
+#import <LocalAuthentication/LASecret.h>
