@@ -12,6 +12,12 @@ extension CAShapeLayer {
     }
 
     /// Makes the copy a presentation layer is: the shape's values come along.
+    /// Makes the layer from an archive.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
+
+    /// Archiving is secure.
+    @objc public override class var supportsSecureCoding: Bool { true }
+
     @objc(initWithLayer:) override init(layer: Any) {
         super.init(layer: layer)
         if let other = layer as? CAShapeLayer { shape.copyValues(from: other.shape) }
