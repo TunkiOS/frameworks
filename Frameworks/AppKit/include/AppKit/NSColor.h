@@ -1,6 +1,9 @@
 #import <Foundation/Foundation.h>
 #import <CoreGraphics/CoreGraphics.h>
+#import <AppKit/NSCell.h>
 @class NSColorSpace;
+@class NSAppearance;
+typedef NSString * NSColorName NS_SWIFT_BRIDGED_TYPEDEF;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -18,20 +21,30 @@ typedef NS_ENUM(NSInteger, NSColorType) {
 /// The name of a color space, as the older color API gives it.
 typedef NSString * NSColorSpaceName NS_TYPED_EXTENSIBLE_ENUM;
 
-/// Calibrated RGB, the color space of a plain image representation.
-static NSColorSpaceName const NSColorSpaceNameCalibratedRGB = @"NSCalibratedRGBColorSpace";
-/// Device RGB.
-static NSColorSpaceName const NSColorSpaceNameDeviceRGB = @"NSDeviceRGBColorSpace";
-/// Calibrated gray, 0 black and 1 white.
-static NSColorSpaceName const NSColorSpaceNameCalibratedWhite = @"NSCalibratedWhiteColorSpace";
-/// Device gray, 0 black and 1 white.
-static NSColorSpaceName const NSColorSpaceNameDeviceWhite = @"NSDeviceWhiteColorSpace";
+extern NSColorSpaceName NSCalibratedRGBColorSpace NS_SWIFT_NAME(NSColorSpaceName.calibratedRGB);
+extern NSColorSpaceName NSDeviceRGBColorSpace NS_SWIFT_NAME(NSColorSpaceName.deviceRGB);
+extern NSColorSpaceName NSCalibratedWhiteColorSpace NS_SWIFT_NAME(NSColorSpaceName.calibratedWhite);
+extern NSColorSpaceName NSDeviceWhiteColorSpace NS_SWIFT_NAME(NSColorSpaceName.deviceWhite);
+extern NSColorSpaceName NSDeviceCMYKColorSpace NS_SWIFT_NAME(NSColorSpaceName.deviceCMYK);
+extern NSColorSpaceName NSNamedColorSpace NS_SWIFT_NAME(NSColorSpaceName.named);
+extern NSColorSpaceName NSPatternColorSpace NS_SWIFT_NAME(NSColorSpaceName.pattern);
+extern NSColorSpaceName NSCustomColorSpace NS_SWIFT_NAME(NSColorSpaceName.custom);
+extern NSColorSpaceName NSCalibratedBlackColorSpace NS_SWIFT_NAME(NSColorSpaceName.calibratedBlack);
+extern NSColorSpaceName NSDeviceBlackColorSpace NS_SWIFT_NAME(NSColorSpaceName.deviceBlack);
+extern NSNotificationName NSSystemColorsDidChangeNotification;
+
+typedef NS_ENUM(NSInteger, NSColorSystemEffect) {
+    NSColorSystemEffectNone,
+    NSColorSystemEffectPressed,
+    NSColorSystemEffectDeepPressed,
+    NSColorSystemEffectDisabled,
+    NSColorSystemEffectRollover,
+} API_AVAILABLE(macos(10.14));
 
 /// A color: a set of components in one of a few color spaces (sRGB, Display
 /// P3, calibrated or device RGB, a gray scale, device CMYK), or a named system
-/// color. The system colors are catalog colors; here each has the value it
-/// has in the light appearance, and asking for its components, with
-/// colorUsingType:, gives that value in sRGB. The standard colors and the
+/// color. The system colors are catalog colors; each resolves against the current drawing appearance, and asking for its
+/// components with colorUsingType: gives that value in sRGB. The standard colors and the
 /// system colors are shared objects. Drawing is not done here: setting a
 /// color records it in the current graphics state.
 NS_SWIFT_UI_ACTOR
@@ -102,6 +115,13 @@ NS_SWIFT_UI_ACTOR
 + (nullable NSColor *)colorWithCatalogName:(NSString *)listName colorName:(NSString *)colorName NS_SWIFT_NAME(color(catalogName:colorName:));
 /// The initializer for the factory above, which is how Swift makes the color.
 - (nullable instancetype)initWithCatalogName:(NSString *)listName colorName:(NSString *)colorName NS_SWIFT_NAME(init(catalogName:colorName:));
+
++ (NSColor *)colorWithName:(nullable NSColorName)colorName dynamicProvider:(NSColor * (^)(NSAppearance *))dynamicProvider NS_SWIFT_NAME(color(name:dynamicProvider:)) API_AVAILABLE(macos(10.15));
++ (NSColor *)colorWithRed:(CGFloat)red green:(CGFloat)green blue:(CGFloat)blue alpha:(CGFloat)alpha exposure:(CGFloat)exposure NS_SWIFT_NAME(color(red:green:blue:alpha:exposure:)) API_AVAILABLE(macos(26.0));
++ (NSColor *)colorWithRed:(CGFloat)red green:(CGFloat)green blue:(CGFloat)blue alpha:(CGFloat)alpha linearExposure:(CGFloat)linearExposure NS_SWIFT_NAME(color(red:green:blue:alpha:linearExposure:)) API_AVAILABLE(macos(26.0));
+- (NSColor *)colorByApplyingContentHeadroom:(CGFloat)contentHeadroom API_AVAILABLE(macos(26.0));
+@property (readonly, copy) NSColor *standardDynamicRangeColor API_AVAILABLE(macos(26.0));
+@property (readonly) CGFloat linearExposure API_AVAILABLE(macos(26.0));
 
 // MARK: Standard colors
 
@@ -273,16 +293,26 @@ NS_SWIFT_UI_ACTOR
 /// The same two colors, by their older name.
 @property (class, strong, readonly) NSArray<NSColor *> *controlAlternatingRowBackgroundColors;
 
+@property (class, readonly) NSControlTint currentControlTint;
++ (NSColor *)colorForControlTint:(NSControlTint)controlTint NS_SWIFT_NAME(color(for:));
+@property (class) BOOL ignoresAlpha;
+- (nullable NSColor *)highlightWithLevel:(CGFloat)level;
+- (nullable NSColor *)shadowWithLevel:(CGFloat)level;
+- (NSColor *)colorWithSystemEffect:(NSColorSystemEffect)systemEffect API_AVAILABLE(macos(10.14));
+- (nullable NSColor *)blendedColorWithFraction:(CGFloat)fraction ofColor:(NSColor *)color;
+
 // MARK: Reading a color
 
 /// Whether the color is component based, a pattern, or a catalog color.
 @property (readonly) NSColorType type;
-/// The color with its components, for a catalog color: its value in sRGB in the light appearance. A color that already has components is returned as it is; a pattern color has none, so the answer is nil.
+/// The color with its components, for a catalog color: its value in the current appearance. A color that already has components is returned as it is; a pattern color has none, so the answer is nil.
 - (nullable NSColor *)colorUsingType:(NSColorType)type NS_SWIFT_NAME(usingType(_:));
 /// The component color space.
 @property (readonly, strong) NSColorSpace *colorSpace;
 /// Converts the color to a different color space.
 - (nullable NSColor *)colorUsingColorSpace:(NSColorSpace *)space;
+- (nullable NSColor *)colorUsingColorSpaceName:(nullable NSColorSpaceName)name device:(nullable NSDictionary *)deviceDescription NS_SWIFT_NAME(usingColorSpaceName(_:device:));
+- (nullable NSColor *)colorUsingColorSpaceName:(NSColorSpaceName)name NS_SWIFT_NAME(usingColorSpaceName(_:));
 /// Returns the corresponding Core Graphics color.
 @property (readonly) CGColorRef CGColor NS_RETURNS_INNER_POINTER API_AVAILABLE(macos(10.8));
 /// The name of the color space: for catalog colors "NSNamedColorSpace", for the calibrated and device spaces their historic names, and "NSCustomColorSpace" for the rest.
@@ -291,11 +321,13 @@ NS_SWIFT_UI_ACTOR
 @property (nullable, readonly, copy) NSString *catalogNameComponent;
 /// For a catalog color, its name in the catalog; nil for the others.
 @property (nullable, readonly, copy) NSString *colorNameComponent;
+@property (nullable, readonly, copy) NSString *localizedCatalogNameComponent;
+@property (nullable, readonly, copy) NSString *localizedColorNameComponent;
 /// How many numbers describe the color, alpha included: 4 for RGB, 2 for gray, 5 for CMYK, and 0 for a catalog color.
 @property (readonly) NSInteger numberOfComponents;
 /// Writes the components, alpha last, to the array, which has room for numberOfComponents of them.
 - (void)getComponents:(CGFloat *)components;
-/// The alpha of the color; for a catalog color, the alpha of its light-appearance value.
+/// The alpha of the color; for a catalog color, the alpha in the current drawing appearance.
 @property (readonly) CGFloat alphaComponent;
 /// The red component of an RGB color; 0 for another kind.
 @property (readonly) CGFloat redComponent;
