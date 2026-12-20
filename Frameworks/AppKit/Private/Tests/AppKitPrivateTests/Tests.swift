@@ -28,3 +28,16 @@ import Testing
     #expect(StandardColorSpace.deviceGray.components == 1)
     #expect(StandardColorSpace.allCases.count == 12)
 }
+
+@Test func appearanceMatching() {
+    let dark = AppearanceDescriptor(requestedName: AppearanceDescriptor.darkAqua)
+    let vibrant = AppearanceDescriptor(requestedName: AppearanceDescriptor.vibrantDark)
+    #expect(dark.bestMatch(in: [AppearanceDescriptor.aqua]) == nil)
+    #expect(vibrant.allowsVibrancy)
+    #expect(vibrant.bestMatch(in: [AppearanceDescriptor.aqua, AppearanceDescriptor.darkAqua]) == AppearanceDescriptor.darkAqua)
+    #expect(vibrant.bestMatch(in: [AppearanceDescriptor.darkAqua, AppearanceDescriptor.vibrantDark]) == AppearanceDescriptor.vibrantDark)
+    let highContrast = "NSAppearanceNameAccessibilityVibrantDark"
+    #expect(AppearanceDescriptor(requestedName: highContrast).name == AppearanceDescriptor.vibrantDark)
+    #expect(AppearanceDescriptor(name: highContrast).bestMatch(in: [AppearanceDescriptor.vibrantDark]) == nil)
+    #expect(AppearanceDescriptor(requestedName: "NSAppearanceNameLightContent").name == AppearanceDescriptor.aqua)
+}
