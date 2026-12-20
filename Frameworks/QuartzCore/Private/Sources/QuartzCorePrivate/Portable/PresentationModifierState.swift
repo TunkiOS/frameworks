@@ -1,4 +1,4 @@
-import Foundation
+import class Foundation.NSLock
 
 /// A value for a layer's key path that shows in place of the layer's own, or
 /// added to it, while the modifier is on the layer: in how the layer
