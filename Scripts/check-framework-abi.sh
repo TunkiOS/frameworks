@@ -32,6 +32,21 @@ mkdir -p "$output/reference" "$output/candidate"
 "$scanner" scan --sdk "$sdk" --framework "$framework" --target "$target" --out "$output/reference"
 "$scanner" scan --sdk "$sdk" --framework "$framework" --target "$target" \
     --framework-directory "$bundle" --out "$output/candidate"
+# A cross-import overlay framework (_<Framework>_SwiftUI, say) built beside this one holds Swift
+# declarations the SDK's reference lists under this framework. Add them to the candidate.
+for overlay in "$(dirname "$bundle")/_${framework}_"*.framework; do
+    [ -d "$overlay" ] || continue
+    overlay_name=$(basename "$overlay" .framework)
+    "$scanner" scan --sdk "$sdk" --framework "$overlay_name" --target "$target" \
+        --framework-directory "$overlay" --out "$output/candidate"
+    python3 -I - "$output/candidate/$framework.json" "$output/candidate/$overlay_name.json" <<'PY'
+import json, sys
+main, extra = (json.load(open(path)) for path in sys.argv[1:3])
+known = {item["path"] for item in main["swiftDeclarations"]}
+main["swiftDeclarations"] += [item for item in extra["swiftDeclarations"] if item["path"] not in known]
+json.dump(main, open(sys.argv[1], "w"), indent=2, sort_keys=True)
+PY
+done
 darwin_nm "$arch" -gU "$bundle/$framework" > "$output/candidate/$framework.symbols"
 "$scanner" coverage "$output/reference/$framework.json" "$output/candidate/$framework.json" \
     --symbols "$output/candidate/$framework.symbols" --out "$output/$framework.coverage.json"

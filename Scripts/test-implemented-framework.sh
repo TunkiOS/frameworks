@@ -24,6 +24,7 @@ else
     flags+=(-I "$support/usr/lib/swift" -Xcc -isystem -Xcc "$support/usr/include")
 fi
 FRAMEWORK_TARGET=$target FRAMEWORK_INSTALL_NAME=@rpath/$name.framework/$name Scripts/build-implemented-framework.sh "$name" "$out" >/dev/null
+[ ! -d "$out/.package-modules" ] || flags+=(-I "$out/.package-modules")
 darwin_swiftc macosx -target "$target" -sdk "$sdk" -swift-version 5 -F "$out" \
     ${flags[@]+"${flags[@]}"} \
     Frameworks/"$name"/Tests/*.swift -framework "$name" -Xlinker -rpath -Xlinker "$PWD/$out" \

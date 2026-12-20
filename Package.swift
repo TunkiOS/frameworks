@@ -14,6 +14,8 @@ struct Framework {
     var privateIsDynamic = false
     var usesPlatform = false
     var hasConstants = false
+    /// False while only the shared Swift module exists and the Objective-C interface is pending.
+    var hasNativeInterface = true
     var objcPlatforms: [Platform] = [.macOS, .iOS, .macCatalyst]
 }
 
@@ -35,6 +37,7 @@ let frameworks = [
     Framework(name: "CarPlay", dependencies: ["UIKit"], hasConstants: true, objcPlatforms: [.iOS, .macCatalyst]),
     Framework(name: "MetricKit", hasPrivate: true),
     Framework(name: "LocalAuthentication", hasPrivate: true, hasConstants: true),
+    Framework(name: "SpriteKit", hasPrivate: true, privateDependencies: [.product(name: "SpriteCore", package: "swift-sprite"), .product(name: "SpriteGraph", package: "swift-sprite"), .product(name: "SpritePhysics", package: "swift-sprite"), .product(name: "SpriteScene", package: "swift-sprite"), .product(name: "SpriteFormats", package: "swift-sprite")], privateIsDynamic: true, hasConstants: true),
 ]
 let packageDependencies: [Package.Dependency] = [
     .package(url: "https://github.com/TunkiOS/Platform.git", exact: "0.2.0"),
@@ -56,6 +59,7 @@ let frameworks = [
     Framework(name: "UIKit", hasPrivate: true),
     Framework(name: "CoreMIDI", hasPrivate: true),
     Framework(name: "MobileWiFi", hasPrivate: true),
+    Framework(name: "SpriteKit", hasPrivate: true, privateDependencies: [.product(name: "SpriteCore", package: "swift-sprite"), .product(name: "SpriteGraph", package: "swift-sprite"), .product(name: "SpritePhysics", package: "swift-sprite"), .product(name: "SpriteScene", package: "swift-sprite"), .product(name: "SpriteFormats", package: "swift-sprite")], privateIsDynamic: true),
 ]
 let packageDependencies: [Package.Dependency] = []
 #endif
@@ -123,6 +127,7 @@ for framework in frameworks where !(withoutHIToolbox && framework.name == "HIToo
     }
 
     #if canImport(Darwin)
+    if framework.hasNativeInterface {
     // A separate Clang target publishes the headers to the implementation and
     // downstream packages. Its suffixed module name avoids collisions with SDK
     // overlays and lets the Swift implementation retain the framework's name.
@@ -137,7 +142,11 @@ for framework in frameworks where !(withoutHIToolbox && framework.name == "HIToo
     ))
 
     var dependencies: [Target.Dependency] = [.target(name: "\(name)Headers")]
-    if framework.hasPrivate { dependencies.append(.target(name: "\(name)Private")) }
+    if framework.hasPrivate {
+        dependencies.append(.target(name: "\(name)Private"))
+        // The adapter names the engine's modules directly, as well as through the private module.
+        dependencies += framework.privateDependencies
+    }
     for other in framework.dependencies {
         dependencies.append(.target(name: other))
     }
@@ -156,6 +165,7 @@ for framework in frameworks where !(withoutHIToolbox && framework.name == "HIToo
         condition: .when(platforms: framework.objcPlatforms, traits: ["ObjC"])
     ))
     umbrellaSettings.append(.define("OBJC", .when(platforms: framework.objcPlatforms, traits: ["ObjC"])))
+    }
     #endif
 
     targets.append(.target(
@@ -167,6 +177,17 @@ for framework in frameworks where !(withoutHIToolbox && framework.name == "HIToo
     products.append(.library(name: name, targets: ["\(name)Kit"]))
 }
 
+#if canImport(Darwin)
+// SpriteView is a separate framework in the SDK (a cross-import overlay of SpriteKit and SwiftUI).
+targets.append(.target(
+    name: "_SpriteKit_SwiftUI",
+    dependencies: [.target(name: "SpriteKit")],
+    path: "Frameworks/_SpriteKit_SwiftUI/Sources",
+    swiftSettings: [.swiftLanguageMode(.v5)]
+))
+products.append(.library(name: "_SpriteKit_SwiftUI", targets: ["_SpriteKit_SwiftUI"]))
+#endif
+
 let package = Package(
     name: "Frameworks",
     platforms: [.macOS(.v15), .iOS(.v18), .tvOS(.v18), .watchOS(.v11)],
@@ -176,6 +197,8 @@ let package = Package(
         .default(enabledTraits: ["ObjC"]),
     ],
     dependencies: packageDependencies + [
+        // The 2D engine SpriteKitPrivate builds on.
+        .package(url: "https://github.com/PureSwift/swift-sprite.git", branch: "master"),
         .package(url: "https://github.com/PureSwift/Bluetooth.git", exact: "8.2.2", traits: ["DisableCoreBluetoothInterop"]),
         .package(url: "https://github.com/PureSwift/Silica.git", exact: "3.2.1", traits: ["Onyx2D"]),
         .package(url: "https://github.com/PureSwift/swift-jpeg.git", exact: "0.1.1"),

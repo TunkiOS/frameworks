@@ -1,0 +1,167 @@
+# SpriteKit
+
+Status: the native interface is complete for the documented Objective-C API.
+All 43 SDK headers are declared in `include/SpriteKit` and implemented with
+Swift `@objc @implementation` classes over `SpriteKitPrivate` (plus
+`Sources/Constants.m` for what Swift cannot express, below). The classes run
+on swift-sprite: nodes, scenes, actions, textures and atlases, sprites, labels,
+shapes, emitters, tile maps, physics, fields, constraints, transitions and scene
+files all have behavior, and `SKView` draws through a CPU renderer. What is not
+done is listed under each section below (3D nodes, parts of custom shaders, and
+the engine gaps noted there).
+
+`SpriteKitPrivate` is a direct SwiftPM library product that builds on
+[swift-sprite](https://github.com/PureSwift/swift-sprite) (MIT): its scene
+graph, physics, transitions, scene presenter and hit routing do the work, and
+this module holds the SpriteKit-specific values and decisions that both
+adapters (the native framework and Perry's provider) would otherwise each
+write: the SDK's numeric codes and how they map to engine types.
+
+## Contents
+
+- `TransitionStyle` and `TransitionDirectionCode`: a transition's style,
+  duration and pause flags, converted to the engine's `Transition`. Direction
+  codes follow the SDK's declaration order (up, down, right, left).
+- `TileAdjacency`, `TileRule` and `TileRuleResolver`: the eight-neighbour
+  adjacency bits for grid tile sets and the choice of a group's rule, which
+  requires the filled neighbours to match a rule's pattern exactly.
+
+## Content, tiles and media
+
+Texture atlases, mutable and generated textures, tile sets and maps, video and
+audio nodes, reference nodes, `.sks` loading and `SKRenderer` run on swift-sprite:
+
+- `TileNeighborhood` and `TilePlacement` find a cell's neighbours for each tile
+  layout (grid, isometric, flat and pointy hexagons) and choose among a rule's
+  definitions by weight; `AtlasBuilder` packs named images onto one sheet;
+  `NoiseTexture` makes noise textures; `SceneFileReader` reads `.sks` files.
+- `SKTileMapNode` keeps its cells and rebuilds the engine's `TileMap` when a new
+  tile definition appears. Maps loaded from a `.sks` file draw their cells, but
+  the groups and definitions behind them are not exposed by the engine's reader,
+  so `tileGroup(atColumn:row:)` is nil for them and `SKTileSet(named:)` restores
+  only a tile set's name and layout.
+- `SKVideoNode` and `SKAudioNode` use the engine's nodes; `SKHostedScene` gives
+  its scene AVPlayer and AVAudioPlayer outputs. `SKAudioNode(avAudioNode:)` keeps
+  the node but does not play through it, and `SKScene.audioEngine` is still a stub.
+- `SKRenderer` draws with the CPU renderer and puts the picture on the target
+  with a small Metal pipeline, so it needs a Metal device. The debug overlays
+  (`showsDrawCount` and the like) are kept but draw nothing.
+- `SKShader` sources run on the CPU renderer through a small interpreter of
+  GLSL ES 1.00 (`GLSLProgram`, `GLSLMachine`, `CustomShaderCache`), written from
+  the Khronos specification. Supported: `void main()` and user functions
+  (overloads, prototypes, `in`/`out`/`inout`); `float`, `int`, `bool`, `vec2-4`,
+  `mat2-4` and `sampler2D` with constructors, swizzles (`xyzw`, `rgba`, `stpq`,
+  also as assignment targets), indexing and the GLSL operators (scalar
+  broadcasting, matrix-vector and matrix-matrix products, `&&` `||` `^^`, `?:`,
+  `++` `--`, compound assignment); `if`/`else`, `for`, `while`, `do`, `break`,
+  `continue`, `return`, `discard`; `const`, `uniform`, `attribute` and `varying`
+  declarations, precision qualifiers, and `#define` of plain names with
+  `#if`/`#ifdef`/`#ifndef`/`#elif`/`#else`/`#endif`; the built-ins `sin cos tan
+  asin acos atan radians degrees pow exp log exp2 log2 sqrt inversesqrt abs sign
+  floor ceil fract trunc round mod min max clamp mix step smoothstep length
+  distance dot cross normalize reflect refract faceforward matrixCompMult
+  transpose texture2D`, and `SKDefaultShading()`. Inputs: `v_tex_coord`,
+  `v_color_mix`, `v_path_distance`, `u_time`, `u_path_length`, `u_sprite_size`,
+  `u_texture`, `gl_FragCoord`, `gl_FragColor`, plus every uniform (including
+  texture uniforms) and attribute without needing a declaration. Not supported
+  (the shader then draws as the standard one): arrays, structs, `ivec`/`bvec`,
+  bit operations, function-like macros, a `precision` statement (SpriteKit's own
+  compiler rejects it too). Loops and calls share a budget of 100 000 steps per
+  pixel, then stop with the color written so far; textures are sampled nearest
+  with clamped edges; `u_sprite_size` is the size of the box around the
+  batch's geometry, so it overstates a rotated sprite. A source that fails to
+  parse, or breaks the language's typing while running, draws as `SKDefaultShading()` would.
+- `SK3DNode` stays minimal: SceneKit is not imported into this module.
+- `SK3DNode` draws its SceneKit scene without linking SceneKit: `Sources/Constants.m` finds `SCNRenderer`
+  and its methods at run time (only when a scene was given, so the program already loaded SceneKit), takes
+  a snapshot of the viewport each frame into an engine sprite (`SK3DNodeSprite.swift`), advances `sceneTime`
+  while `playing` and wraps it at the scene's end time when `loops`, and answers `hitTest:options:`,
+  `projectPoint:` and `unprojectPoint:` through the renderer, in the picture's pixels with y up. Without
+  SceneKit, a Metal device or a scene the node stays a blank sprite. A scene with no end time does not loop.
+- A label's `lineBreakMode` property changes nothing, as in the system; a head, middle or tail truncating
+  paragraph style in an attributed text keeps each paragraph to one line of the layout width, with an ellipsis.
+- The engine's `.sks` loader joins physics bodies and joints inside the loaded
+  `Scene`; a loaded `SKScene` copies the world's gravity and speed, but not its joints.
+- `swift-sprite`'s `SpriteScene` and `SpriteFormats` products are linked into
+  `SpriteKitPrivate`; the build script copies the C module maps (`CSystemZlib`)
+  that `SpriteFormats` needs beside the Swift modules.
+
+## Dependencies
+
+`Package.swift` builds on swift-sprite's `master`, which has the engine pieces
+this needs (node owner and tree hook, `ScenePresenter`, `Transition`, hit
+routing).
+
+## Verification
+
+- `Scripts/test-spritekit.sh` builds the framework for macOS and runs a Swift
+  program and a separately compiled Objective-C client against it (class
+  identity and superclasses, method encodings, `NSCopying`, enum values,
+  starting values, factories), then builds the SwiftUI overlay and runs a
+  client compiled against the SDK's SwiftUI that creates `SpriteView`.
+- `Scripts/check-framework-abi.sh SpriteKit <target> <bundle>` reports no
+  missing declarations and no mismatches on all seven targets (macOS arm64 and
+  x86_64, iOS device, iOS simulator arm64 and x86_64, Mac Catalyst arm64 and
+  x86_64). Every class, metaclass and C export the SDK's headers document is
+  present. The scan reads the SDK's `SpriteKit.tbd` for the reference (96 documented
+  exports, none missing) and the built binary's `nm` for the candidate. The 94
+  other SDK exports are not declared in any SDK header (private classes such as
+  `SKButtonNode`, and C functions such as `SKGetVersionString`): the deferred
+  undocumented-export list.
+- `swift test --filter SpriteKitPrivateTests` tests the shared module.
+
+## SwiftUI overlay
+
+The SDK ships `SpriteView` in a separate framework, `_SpriteKit_SwiftUI`
+(`Frameworks/_SpriteKit_SwiftUI`, a Swift-only framework over this one and the
+SDK's SwiftUI). Its scan on all seven targets has no missing declarations except
+the implicit `SpriteView.Body` alias of an opaque type, which cannot be written.
+`Scripts/check-framework-abi.sh` folds a `_<Framework>_*` overlay built beside the
+framework into the framework's scan, so the SpriteKit scan reports that one
+declaration too. It is the only documented declaration left.
+It wraps `SKView` and applies its options to it; it inherits the stub behavior
+of the classes it uses.
+
+## Notes on the implementation
+
+- Swift imports a factory such as `+[SKUniform uniformWithName:]` as an
+  initializer, so it cannot be a Swift class method. Those factories, and the
+  `locationInNode:` helpers on `NSEvent` and `UITouch`, are small Objective-C
+  categories in `Sources/Constants.m` that forward to the matching initializer.
+- `SK3DNode` and the `NSAccessibility` category on `SKNode` are Objective-C:
+  their types are SceneKit objects (importing SceneKit into the Swift module
+  would load the system SpriteKit) or a weak property in a category.
+- The `///` comments in the headers are generated from the declaration names
+  and should be rewritten as behavior is implemented.
+- `SpriteKit.framework` builds against the SDK's AppKit or UIKit
+  (`UsesSDKFrameworks`). Build the Swift package with
+  `swift build --target SpriteKit` from a clean `.build/out/Products`: modules
+  left there by other frameworks shadow the SDK's.
+
+## Physics, fields and constraints
+
+`SKPhysicsBody`, `SKPhysicsWorld`, `SKPhysicsContact`, the joints, `SKFieldNode`,
+`SKRegion`, `SKRange`, `SKConstraint` and `SKReachConstraints` are backed by the
+engine's `SpritePhysics` and `SpriteGraph` types. Units were measured through the
+public API (150 points to the meter; see `PhysicsUnits`). Known gaps:
+
+- `SKAction.applyTorque` and `applyAngularImpulse` pass their value to the engine
+  unscaled, so they are 22 500 times weaker than SpriteKit's; the SKAction mapping
+  should multiply by `PhysicsUnits.engineAngular`.
+- `SKFieldNode.velocityField(with:)` keeps its texture but has no effect: the engine
+  has no field that reads velocities from a texture.
+- `SKPhysicsJoint.reactionForce` and `reactionTorque` are in the engine's units.
+- `SKPhysicsBody` and `SKRange` do not support archiving yet.
+
+## Not done
+
+- Behavior beyond `SKTransition` and physics (actions, rendering, texture
+  loading, scene presentation) in `SpriteKitPrivate` and the engine.
+- The undocumented exports named above.
+- Lazy textures and a resource locator in the engine.
+- Perry's provider still carries its own engine; moving it onto
+  `SpriteKitPrivate` and swift-sprite is a separate Perry change.
+
+The API is based on the public SDK declarations. Behavior comes from the
+public documentation, the engine's own measured tests and the original Perry
+provider.
