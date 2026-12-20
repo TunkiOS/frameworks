@@ -26,7 +26,7 @@ let frameworks = [
     Framework(name: "PushKit", hasPrivate: true, hasConstants: true),
     Framework(name: "BackgroundTasks", hasPrivate: true, hasConstants: true, objcPlatforms: [.iOS, .macCatalyst]),
     Framework(name: "CoreBluetooth", hasPrivate: true, privateDependencies: [.product(name: "Bluetooth", package: "Bluetooth")], privateIsDynamic: true, usesPlatform: true, hasConstants: true),
-    Framework(name: "CoreMIDI", usesPlatform: true, hasConstants: true),
+    Framework(name: "CoreMIDI", hasPrivate: true, usesPlatform: true, hasConstants: true),
     Framework(name: "MobileWiFi", usesPlatform: true),
     Framework(name: "DeviceCheck", hasPrivate: true, hasConstants: true),
 ]
@@ -42,6 +42,7 @@ let frameworks = [
     Framework(name: "BackgroundTasks", hasPrivate: true),
     Framework(name: "CoreBluetooth", hasPrivate: true, privateDependencies: [.product(name: "Bluetooth", package: "Bluetooth")], privateIsDynamic: true),
     Framework(name: "UIKit", hasPrivate: true),
+    Framework(name: "CoreMIDI", hasPrivate: true),
 ]
 let packageDependencies: [Package.Dependency] = []
 #endif
