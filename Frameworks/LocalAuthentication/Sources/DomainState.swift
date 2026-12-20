@@ -12,7 +12,7 @@ extension LADomainStateBiometry {
     @nonobjc static func make(from snapshot: EnvironmentSnapshot) -> LADomainStateBiometry {
         let made = LocalAuthentication.make(LADomainStateBiometry.self)
         made.kind = LABiometryType(rawValue: snapshot.biometryType) ?? .none
-        made.digest = snapshot.biometryStateHash
+        made.digest = snapshot.biometryStateHash.map { Data($0) }
         return made
     }
 }
