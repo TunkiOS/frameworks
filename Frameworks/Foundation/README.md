@@ -57,13 +57,24 @@ against the host's unkeyed archive behavior.
 
 `Scripts/test-foundation-values.sh` tests SDK-compiled value construction,
 extraction, invalid buffer sizes, pointer values, geometry and keyed archives
-with the host coder. NSNumber and the remaining Foundation object classes are
-still required.
+with the host coder.
+
+## Numeric objects
+
+NSNumber provides the scalar constructors and accessors, type encodings,
+comparison, equality, string formatting, numeric boxing, and the decimal
+representation category. FoundationPrivate shares numeric conversions and
+decimal mantissa conversion. The SDK-compiled test in
+`Scripts/test-foundation-numbers.sh` compares the public constructors,
+extraction methods, locale formatting, and decimal representation and
+exercises secure coding with the host coder. The replacement's keyed archive
+round trip uses its own representation; SDK archive interoperability and
+NSDecimalNumber arithmetic remain to be implemented.
 
 ## ABI status
 
 The current implementation covers the standalone range and geometry functions, constants, inline
-helpers, NSIndexPath, NSNull, NSUUID and NSValue. The remaining NSCoder geometry
+helpers, NSIndexPath, NSNull, NSUUID, NSValue and NSNumber. The remaining NSCoder geometry
 categories, `NSString`, other Foundation classes, protocols, functions, data
 symbols and Swift overlays
 remain to be implemented. This framework is not yet suitable as a general
