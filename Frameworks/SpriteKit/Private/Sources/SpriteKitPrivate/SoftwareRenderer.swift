@@ -3,8 +3,10 @@ import SpriteCore
 /// A renderer that draws the engine's frames on the CPU, into premultiplied
 /// RGBA pixels. Textures come from ``TextureStore``. The standard, lit,
 /// filtered, shadow and distance-field shaders are drawn as approximations
-/// (see ``BatchShading``); custom shaders draw as the standard shader.
+/// (see ``BatchShading``). Custom shaders run through the GLSL interpreter
+/// (see ``GLSLProgram``); one that does not parse draws as the standard shader.
 public final class SoftwareRenderer: SpriteRenderBackend {
+    private let shaders = CustomShaderCache()
     /// The pixels of the last frame drawn.
     public private(set) var image: PixelBuffer
     private var width: Int
@@ -39,17 +41,17 @@ public final class SoftwareRenderer: SpriteRenderBackend {
     }
 
     public func render(_ frame: SpriteFrame, clearColor: Color) throws {
-        image = Self.draw(frame, width: width, height: height, clear: clearColor)
+        image = draw(frame, width: width, height: height, clear: clearColor)
     }
 
     public func makeTexture(rendering frame: SpriteFrame, size: Vector2, clearColor: Color) throws -> Texture {
-        let drawn = Self.draw(frame, width: max(Int(size.x), 1), height: max(Int(size.y), 1), clear: clearColor)
+        let drawn = draw(frame, width: max(Int(size.x), 1), height: max(Int(size.y), 1), clear: clearColor)
         return TextureStore.shared.register(drawn)
     }
 
     // MARK: - Drawing
 
-    private static func draw(_ frame: SpriteFrame, width: Int, height: Int, clear: Color) -> PixelBuffer {
+    private func draw(_ frame: SpriteFrame, width: Int, height: Int, clear: Color) -> PixelBuffer {
         var layers: [PixelBuffer] = []
         for layer in frame.layers {
             layers.append(draw(layer.frame, width: width, height: height, clear: .clear, layers: layers))
@@ -57,7 +59,7 @@ public final class SoftwareRenderer: SpriteRenderBackend {
         return draw(frame, width: width, height: height, clear: clear, layers: layers)
     }
 
-    private static func draw(_ frame: SpriteFrame, width: Int, height: Int, clear: Color, layers: [PixelBuffer]) -> PixelBuffer {
+    private func draw(_ frame: SpriteFrame, width: Int, height: Int, clear: Color, layers: [PixelBuffer]) -> PixelBuffer {
         // Premultiplied floats, four per pixel.
         var target = [Float](repeating: 0, count: width * height * 4)
         let a = clear.alpha
@@ -83,12 +85,20 @@ public final class SoftwareRenderer: SpriteRenderBackend {
             let shading = BatchShading(batch.shader, source: source)
             if shading.drawsNothing { continue }
             let range = batch.indexRange
+            var custom: CustomShaderRun?
+            if case let .custom(program) = batch.shader {
+                custom = shaders.prepare(program, source: source, spriteSize: Self.extent(of: frame, range: range),
+                                         resolve: { id in
+                    if let index = id.layerIndex { return index < layers.count ? layers[index] : nil }
+                    return id == .none ? nil : TextureStore.shared.image(of: Texture(id: id, textureSize: .one))
+                })
+            }
             var i = range.lowerBound
             while i + 2 < range.upperBound {
                 let a = frame.vertices[Int(frame.indices[i])]
                 let b = frame.vertices[Int(frame.indices[i + 1])]
                 let c = frame.vertices[Int(frame.indices[i + 2])]
-                fill(a, b, c, source: shading.source, shading: shading, blend: batch.blendMode, into: &target, width: width, height: height)
+                Self.fill(a, b, c, source: shading.source, shading: shading, custom: custom, blend: batch.blendMode, into: &target, width: width, height: height)
                 i += 3
             }
         }
@@ -101,7 +111,18 @@ public final class SoftwareRenderer: SpriteRenderBackend {
         return result
     }
 
-    private static func fill(_ a: SpriteVertex, _ b: SpriteVertex, _ c: SpriteVertex, source: PixelBuffer?, shading: BatchShading, blend: BlendMode,
+    /// The size of the box around the positions a batch draws, in target pixels.
+    private static func extent(of frame: SpriteFrame, range: Range<Int>) -> Vector2 {
+        var low = Vector2(Float.infinity, Float.infinity), high = Vector2(-Float.infinity, -Float.infinity)
+        for i in range {
+            let position = frame.vertices[Int(frame.indices[i])].position
+            low = Vector2(min(low.x, position.x), min(low.y, position.y))
+            high = Vector2(max(high.x, position.x), max(high.y, position.y))
+        }
+        return high.x >= low.x ? high - low : .zero
+    }
+
+    private static func fill(_ a: SpriteVertex, _ b: SpriteVertex, _ c: SpriteVertex, source: PixelBuffer?, shading: BatchShading, custom: CustomShaderRun?, blend: BlendMode,
                              into target: inout [Float], width: Int, height: Int) {
         let area = (b.position.x - a.position.x) * (c.position.y - a.position.y) - (c.position.x - a.position.x) * (b.position.y - a.position.y)
         guard abs(area) > 1e-9 else { return }
@@ -126,13 +147,21 @@ public final class SoftwareRenderer: SpriteRenderBackend {
                     texel = (Float(source.pixels[index]) / 255, Float(source.pixels[index + 1]) / 255,
                              Float(source.pixels[index + 2]) / 255, Float(source.pixels[index + 3]) / 255)
                 }
-                let shaded = shading.shade(texel, pixel: p, uv: uv, target: Vector2(Float(width), Float(height)))
-                texel = (shaded.red, shaded.green, shaded.blue, shaded.alpha)
                 let red = a.color.red * w0 + b.color.red * w1 + c.color.red * w2
                 let green = a.color.green * w0 + b.color.green * w1 + c.color.green * w2
                 let blue = a.color.blue * w0 + b.color.blue * w1 + c.color.blue * w2
                 let alpha = a.color.alpha * w0 + b.color.alpha * w1 + c.color.alpha * w2
-                let source = (texel.0 * red * alpha, texel.1 * green * alpha, texel.2 * blue * alpha, texel.3 * alpha)
+                let source: (Float, Float, Float, Float)
+                if let custom {
+                    // The shader writes the whole color, premultiplied; a discarded pixel stays as it was.
+                    let mix = SIMD4(red * alpha, green * alpha, blue * alpha, alpha)
+                    guard let shaded = custom.shade(pixel: p, uv: uv, colorMix: mix, targetHeight: Float(height)) else { continue }
+                    source = (shaded.red, shaded.green, shaded.blue, shaded.alpha)
+                } else {
+                    let shaded = shading.shade(texel, pixel: p, uv: uv, target: Vector2(Float(width), Float(height)))
+                    texel = (shaded.red, shaded.green, shaded.blue, shaded.alpha)
+                    source = (texel.0 * red * alpha, texel.1 * green * alpha, texel.2 * blue * alpha, texel.3 * alpha)
+                }
                 let i = (y * width + x) * 4
                 let d = (target[i], target[i + 1], target[i + 2], target[i + 3])
                 let r: (Float, Float, Float, Float)
