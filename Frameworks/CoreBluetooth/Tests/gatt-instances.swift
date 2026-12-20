@@ -25,6 +25,7 @@ final class Client: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     var writes = 0
     var subscribed = false
     var rssi: Int?
+    var channel: CBL2CAPChannel?
 
     func centralManagerDidUpdateState(_ central: CBCentralManager) { ready = central.state == .poweredOn }
     func centralManager(_ central: CBCentralManager, didDiscover peripheral: CBPeripheral, advertisementData: [String: Any], rssi RSSI: NSNumber) {
@@ -34,6 +35,7 @@ final class Client: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
         central.connect(peripheral)
     }
     func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) { connected = true }
+    func peripheral(_ peripheral: CBPeripheral, didOpen channel: CBL2CAPChannel?, error: Error?) { precondition(error == nil); self.channel = channel }
     func peripheral(_ peripheral: CBPeripheral, didReadRSSI RSSI: NSNumber, error: Error?) { precondition(error == nil); rssi = RSSI.intValue }
     func peripheral(_ peripheral: CBPeripheral, didDiscoverServices error: Error?) { precondition(error == nil); discovered = true }
     func peripheral(_ peripheral: CBPeripheral, didDiscoverIncludedServicesFor service: CBService, error: Error?) { precondition(error == nil); included = true }
@@ -86,11 +88,17 @@ final class Server: NSObject, CBPeripheralManagerDelegate {
     var read: CBATTRequest?
     var subscribed: CBCentral?
     var readyToUpdate = 0
+    var psm: CBL2CAPPSM?
+    var incoming: CBL2CAPChannel?
+    var unpublished = false
     func peripheralManagerDidUpdateState(_ peripheral: CBPeripheralManager) { ready = peripheral.state == .poweredOn }
     func peripheralManager(_ peripheral: CBPeripheralManager, didAdd service: CBService, error: Error?) { precondition(error == nil); additions += 1 }
     func peripheralManager(_ peripheral: CBPeripheralManager, didReceiveRead request: CBATTRequest) { read = request }
     func peripheralManager(_ peripheral: CBPeripheralManager, central: CBCentral, didSubscribeTo characteristic: CBCharacteristic) { subscribed = central }
     func peripheralManagerIsReady(toUpdateSubscribers peripheral: CBPeripheralManager) { readyToUpdate += 1 }
+    func peripheralManager(_ peripheral: CBPeripheralManager, didPublishL2CAPChannel PSM: CBL2CAPPSM, error: Error?) { precondition(error == nil); psm = PSM }
+    func peripheralManager(_ peripheral: CBPeripheralManager, didUnpublishL2CAPChannel PSM: CBL2CAPPSM, error: Error?) { precondition(error == nil && PSM == psm); unpublished = true }
+    func peripheralManager(_ peripheral: CBPeripheralManager, didOpen channel: CBL2CAPChannel?, error: Error?) { precondition(error == nil); incoming = channel }
 }
 let server = Server()
 let serverManager = CBPeripheralManager(delegate: server, queue: nil)
@@ -126,6 +134,57 @@ wait("notification capacity") { server.readyToUpdate == 1 }
 precondition(serverManager.updateValue(Data([2]), for: local, onSubscribedCentrals: nil))
 wait("notification after readiness") { count() == 2 }
 precondition(server.readyToUpdate == 1)
+final class ChannelStreamDelegate: NSObject, StreamDelegate {
+    var received: Data?
+    var writable = false
+    func stream(_ stream: Stream, handle event: Stream.Event) {
+        if event == .hasBytesAvailable, let input = stream as? InputStream {
+            var bytes = [UInt8](repeating: 0, count: 32)
+            let count = input.read(&bytes, maxLength: bytes.count)
+            if count > 0 { received = Data(bytes.prefix(count)) }
+        } else if event == .hasSpaceAvailable { writable = true }
+        else if event == .errorOccurred { preconditionFailure("Unexpected stream error") }
+    }
+}
+peripheral.openL2CAPChannel(0x80)
+wait("outgoing L2CAP channel") { client.channel != nil }
+let channel = client.channel!
+precondition(channel.peer === peripheral && channel.psm == 0x80)
+let streamDelegate = ChannelStreamDelegate()
+channel.inputStream.delegate = streamDelegate
+channel.outputStream.delegate = streamDelegate
+channel.inputStream.schedule(in: .current, forMode: .default)
+channel.outputStream.schedule(in: .current, forMode: .default)
+channel.inputStream.open()
+channel.outputStream.open()
+let send = hook("MockChannelSend", (@convention(c) (UnsafePointer<UInt8>?, Int) -> Int32).self)
+let receive = hook("MockChannelRead", (@convention(c) (UnsafeMutablePointer<UInt8>?, Int) -> Int32).self)
+precondition(send([1,2,3], 3) == 3)
+wait("L2CAP socket input and output readiness") { streamDelegate.writable && streamDelegate.received == Data([1,2,3]) }
+precondition(channel.outputStream.write([4,5,6], maxLength: 3) == 3)
+var received = [UInt8](repeating: 0, count: 3)
+var receivedLength = 0
+wait("L2CAP socket output") {
+    if receivedLength < 3 {
+        let count = received.withUnsafeMutableBufferPointer { buffer in
+            receive(buffer.baseAddress!.advanced(by: receivedLength), 3 - receivedLength)
+        }
+        if count > 0 { receivedLength += Int(count) }
+    }
+    return receivedLength == 3
+}
+precondition(received == [4,5,6])
+channel.inputStream.close()
+channel.outputStream.close()
+serverManager.publishL2CAPChannel(withEncryption: true)
+wait("L2CAP publication") { server.psm == 0x80 }
+hook("MockIncomingChannel", (@convention(c) () -> Void).self)()
+wait("incoming L2CAP channel") { server.incoming != nil }
+precondition(server.incoming?.peer === server.subscribed && server.incoming?.psm == 0x80)
+server.incoming?.inputStream.close()
+server.incoming?.outputStream.close()
+serverManager.unpublishL2CAPChannel(0x80)
+wait("L2CAP unpublication") { server.unpublished }
 serverManager.remove(service)
 let published = hook("MockPublishedServiceCount", (@convention(c) () -> Int32).self)
 wait("service removal") { published() == 0 }
