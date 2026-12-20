@@ -21,10 +21,9 @@ write: the SDK's numeric codes and how they map to engine types.
 
 ## Dependencies
 
-`Package.swift` points at swift-sprite's `spritekit-engine` branch, which adds
-the engine pieces this needs (node owner and tree hook, `ScenePresenter`,
-`Transition`, hit routing). Push that branch, or switch the dependency to
-`master` once it is merged, before building elsewhere.
+`Package.swift` builds on swift-sprite's `master`, which has the engine pieces
+this needs (node owner and tree hook, `ScenePresenter`, `Transition`, hit
+routing).
 
 ## Not done
 
