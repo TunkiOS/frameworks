@@ -6,6 +6,7 @@ import CoreImage
 import GLKit
 #endif
 import SpriteKitPrivate
+import SpriteGraph
 #if canImport(AppKit) && !targetEnvironment(macCatalyst)
 import AppKit
 #else
@@ -14,17 +15,34 @@ import UIKit
 
 @objc @implementation
 extension SKRange {
-    @objc(initWithLowerLimit:upperLimit:) init(lowerLimit lower: CGFloat, upperLimit upper: CGFloat) { super.init() }
-    @objc(rangeWithLowerLimit:) convenience init(lowerLimit lower: CGFloat) { self.init() }
-    @objc(rangeWithUpperLimit:) convenience init(upperLimit upper: CGFloat) { self.init() }
-    @objc(rangeWithConstantValue:) convenience init(constantValue value: CGFloat) { self.init() }
-    @objc(rangeWithValue:variance:) convenience init(value: CGFloat, variance: CGFloat) { self.init() }
+    @objc(initWithLowerLimit:upperLimit:) init(lowerLimit lower: CGFloat, upperLimit upper: CGFloat) {
+        super.init()
+        lowerBound = lower
+        upperBound = upper
+    }
+    @objc(rangeWithLowerLimit:) convenience init(lowerLimit lower: CGFloat) { self.init(limits: .lowerOnly(Double(lower))) }
+    @objc(rangeWithUpperLimit:) convenience init(upperLimit upper: CGFloat) { self.init(limits: .upperOnly(Double(upper))) }
+    @objc(rangeWithConstantValue:) convenience init(constantValue value: CGFloat) { self.init(limits: .constant(Double(value))) }
+    @objc(rangeWithValue:variance:) convenience init(value: CGFloat, variance: CGFloat) { self.init(limits: .around(Double(value), variance: Double(variance))) }
     @objc(rangeWithNoLimits) class func withNoLimits() -> Self { self.init() }
-    var lowerLimit: CGFloat = 0
-    var upperLimit: CGFloat = 0
+    @nonobjc final fileprivate var lowerBound: CGFloat = -CGFloat.greatestFiniteMagnitude
+    @nonobjc final fileprivate var upperBound: CGFloat = CGFloat.greatestFiniteMagnitude
+    var lowerLimit: CGFloat { get { lowerBound } set { lowerBound = newValue } }
+    var upperLimit: CGFloat { get { upperBound } set { upperBound = newValue } }
     @objc(init) public required override init() { super.init() }
     @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init() }
     @objc(supportsSecureCoding) class var supportsSecureCoding: Bool { true }
     @objc(encodeWithCoder:) func encode(with coder: NSCoder) {}
-    @objc(copyWithZone:) func copy(with zone: NSZone? = nil) -> Any { self }
+    @objc(copyWithZone:) func copy(with zone: NSZone? = nil) -> Any { SKRange(lowerLimit: lowerBound, upperLimit: upperBound) }
+}
+
+extension SKRange {
+    @nonobjc fileprivate convenience init(limits: RangeLimits) {
+        self.init(lowerLimit: CGFloat(limits.lower), upperLimit: CGFloat(limits.upper))
+    }
+
+    /// The range as the engine's constraints take it.
+    @nonobjc final var engineRange: ConstraintRange {
+        RangeLimits(lower: Double(lowerBound), upper: Double(upperBound)).engine
+    }
 }
