@@ -154,7 +154,7 @@ let package = Package(
     ],
     dependencies: packageDependencies + [
         .package(url: "https://github.com/PureSwift/Bluetooth.git", exact: "8.2.2", traits: ["DisableCoreBluetoothInterop"]),
-        .package(url: "https://github.com/PureSwift/Silica.git", revision: "d250743c741481f6fffd9e976cd8fe9d0121b7b5", traits: ["Onyx2D"]),
+        .package(url: "https://github.com/PureSwift/Silica.git", exact: "3.2.1", traits: ["Onyx2D"]),
     ],
     targets: targets
 )
