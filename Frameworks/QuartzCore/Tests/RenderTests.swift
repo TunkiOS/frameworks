@@ -191,4 +191,42 @@ func runRenderTests() {
     let below = canvas.pixel(90, 38), above = canvas.pixel(90, 62), behind = canvas.pixel(10, 50)
     check(below[0] > 225 && below[2] < 30 && above[2] > 225 && above[0] < 30, "the conic gradient starts at the end point's direction")
     check(abs(behind[0] - behind[2]) < 20, "and is halfway on the opposite side")
+
+    // Cells a cell makes are born along its life, where it is then.
+    let spark = CAEmitterCell()
+    spark.contents = dotContext.makeImage()
+    spark.color = red
+    spark.birthRate = 2
+    spark.lifetime = 1
+    let source = CAEmitterCell()
+    source.birthRate = 1
+    source.lifetime = 10
+    source.velocity = 10
+    source.emitterCells = [spark]
+    let nested = CAEmitterLayer()
+    nested.bounds = CGRect(x: 0, y: 0, width: 100, height: 100)
+    nested.emitterPosition = CGPoint(x: 10, y: 50)
+    nested.emitterCells = [source]
+    nested._compatSetRenderTime(1.2)
+    canvas = Canvas(100, 100)
+    nested.render(in: canvas.context)
+    // Sparks are born at 0, 0.5 and 1.0, where the source was: x = 10, 15, 20; the first has ended.
+    check(near(canvas.pixel(15, 50), [255, 0, 0, 255]) && near(canvas.pixel(21, 50), [255, 0, 0, 255]) && canvas.pixel(40, 50)[3] == 0,
+          "nested cells start where their parent is")
+
+    // A particle's color moves from the cell's by its speed.
+    let fading = CAEmitterCell()
+    fading.contents = dotContext.makeImage()
+    fading.color = red
+    fading.birthRate = 1
+    fading.lifetime = 10
+    fading.blueSpeed = 1
+    let tinted = CAEmitterLayer()
+    tinted.bounds = CGRect(x: 0, y: 0, width: 100, height: 100)
+    tinted.emitterPosition = CGPoint(x: 50, y: 50)
+    tinted.emitterCells = [fading]
+    tinted._compatSetRenderTime(0.5)
+    canvas = Canvas(100, 100)
+    tinted.render(in: canvas.context)
+    check(near(canvas.pixel(50, 50), [255, 0, 128, 255]), "color offsets apply: \(canvas.pixel(50, 50))")
 }
