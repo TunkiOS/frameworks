@@ -180,6 +180,7 @@ jobs:
         run: |
           Scripts/test-appkit-appearance.sh
           Scripts/test-appkit-color-palette.sh
+          Scripts/test-appkit-color-effects.sh
 
       - name: Test Swift package consumers
         if: matrix.artifact == 'macos-arm64'
