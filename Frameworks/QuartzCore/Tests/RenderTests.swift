@@ -229,4 +229,34 @@ func runRenderTests() {
     canvas = Canvas(100, 100)
     tinted.render(in: canvas.context)
     check(near(canvas.pixel(50, 50), [255, 0, 128, 255]), "color offsets apply: \(canvas.pixel(50, 50))")
+
+    // Perspective shows: a layer turned about the y axis is taller on the side nearer the eye.
+    let stage = CALayer()
+    stage.bounds = CGRect(x: 0, y: 0, width: 100, height: 100)
+    let card = CALayer()
+    card.bounds = CGRect(x: 0, y: 0, width: 40, height: 40)
+    card.position = CGPoint(x: 50, y: 50)
+    card.backgroundColor = red
+    var turn = CATransform3DIdentity
+    turn.m34 = -1.0 / 100
+    card.transform = CATransform3DRotate(turn, .pi / 4, 0, 1, 0)
+    stage.addSublayer(card)
+    canvas = Canvas(100, 100)
+    stage.render(in: canvas.context)
+    check(near(canvas.pixel(50, 50), [255, 0, 0, 255]), "the turned layer is drawn")
+    check(near(canvas.pixel(36, 70), [255, 0, 0, 255]) && canvas.pixel(60, 70)[3] == 0,
+          "the near side is taller than the far side: \(canvas.pixel(36, 70)) \(canvas.pixel(60, 70))")
+    // Turned all the way round it shows its back, unless it is single sided.
+    // (The transform would animate from the old one, and rendering shows what is presented.)
+    CATransaction.begin()
+    CATransaction.disableActions = true
+    card.transform = CATransform3DRotate(turn, .pi, 0, 1, 0)
+    CATransaction.commit()
+    canvas = Canvas(100, 100)
+    stage.render(in: canvas.context)
+    check(near(canvas.pixel(50, 50), [255, 0, 0, 255]), "the back of a double sided layer shows")
+    card.isDoubleSided = false
+    canvas = Canvas(100, 100)
+    stage.render(in: canvas.context)
+    check(canvas.pixel(50, 50)[3] == 0, "and not that of a single sided one")
 }
