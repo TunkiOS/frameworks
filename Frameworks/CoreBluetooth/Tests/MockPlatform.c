@@ -14,7 +14,7 @@
 #define MAX_EVENTS 128
 #define DEVICE "AA:BB:CC:00:00:01"
 
-enum Kind { kState, kDiscovered, kConnected, kDisconnected, kServices, kCharacteristics, kValue, kWritten, kSubscribe, kServerRead, kServerWrite, kGATTServices, kGATTIncluded, kGATTCharacteristics, kGATTDescriptors, kGATTValue, kGATTWritten, kGATTNotify, kGATTRSSI, kGATTPublished, kGATTUnpublished, kGATTServerRead, kGATTSubscription, kGATTServerNotify };
+enum Kind { kState, kDiscovered, kConnected, kDisconnected, kServices, kCharacteristics, kValue, kWritten, kSubscribe, kServerRead, kServerWrite, kGATTServices, kGATTIncluded, kGATTCharacteristics, kGATTDescriptors, kGATTValue, kGATTWritten, kGATTNotify, kGATTRSSI, kGATTPublished, kGATTUnpublished, kGATTServerRead, kGATTSubscription, kGATTServerNotify, kGATTCapacity };
 
 typedef struct Event {
     enum Kind kind;
@@ -88,7 +88,11 @@ static size_t pump(double timeout) {
         case kGATTUnpublished: if (gattServer.unpublished) gattServer.unpublished(gattServer.context, e.request, e.instance, (TKPGATTResult){0}); break;
         case kGATTServerRead: if (gattServer.read) gattServer.read(gattServer.context, "test-transaction", e.a, e.instance, 0, 20); break;
         case kGATTSubscription: if (gattServer.subscriptionChanged) gattServer.subscriptionChanged(gattServer.context, e.a, e.instance, 1); break;
-        case kGATTServerNotify: if (gattServer.notificationFinished) gattServer.notificationFinished(gattServer.context, e.request, e.a, e.instance, (TKPGATTResult){0}); break;
+        case kGATTServerNotify:
+            if (gattServer.notificationFinished) gattServer.notificationFinished(gattServer.context, e.request, e.a, e.instance, (TKPGATTResult){0});
+            if (gattServer.notificationCapacityChanged) gattServer.notificationCapacityChanged(gattServer.context);
+            break;
+        case kGATTCapacity: if (gattServer.notificationCapacityChanged) gattServer.notificationCapacityChanged(gattServer.context); break;
         case kState: if (handler.stateChanged) handler.stateChanged(handler.context, radioState); break;
         case kDiscovered: if (handler.deviceDiscovered) handler.deviceDiscovered(handler.context, e.a, e.b, -40, e.bytes, e.length); break;
         case kConnected: if (handler.connected) handler.connected(handler.context, e.request, e.a, e.status); break;
@@ -245,7 +249,12 @@ static TKPStatus respondInstance(const char *transaction, uint8_t status, const 
     if (length) memcpy(lastServer, value, length);
     return kTKPStatusSuccess;
 }
+static TKPStatus canNotifyInstance(const char *const *centrals, size_t count, uint64_t attribute, size_t length) {
+    (void)centrals; (void)count; (void)attribute; (void)length;
+    return notifyFull ? kTKPStatusNoMemory : kTKPStatusSuccess;
+}
 static TKPStatus notifyInstance(uint64_t request, const char *device, uint64_t attribute, const uint8_t *value, size_t length) {
+    if (notifyFull) return kTKPStatusNoMemory;
     lastInstance = attribute; lastNotifyLength = length;
     if (length) memcpy(lastNotify, value, length);
     notifyCount++; return gattEvent(kGATTServerNotify, request, device, attribute);
@@ -257,7 +266,7 @@ static const TKPGATTClientInterface instanceClient = {
 };
 static const TKPGATTServerInterface instanceServer = {
     .size = sizeof instanceServer, .setHandler = setGattServer, .publish = publishInstance,
-    .unpublish = unpublishInstance, .respond = respondInstance, .notify = notifyInstance,
+    .unpublish = unpublishInstance, .respond = respondInstance, .notify = notifyInstance, .canNotify = canNotifyInstance,
 };
 
 static TKPBluetoothInterface radio = {
@@ -299,7 +308,11 @@ HOOK const char *MockAdvertisedName(void) { return advertisedName; }
 HOOK const char *MockAdvertisedServices(void) { return advertisedServices; }
 HOOK int MockIsScanning(void) { return scanning; }
 HOOK int MockIsNotifying(void) { return notifying; }
-HOOK void MockSetNotifyFull(int full) { notifyFull = full; }
+HOOK void MockSetNotifyFull(int full) {
+    bool wasFull = notifyFull;
+    notifyFull = full;
+    if (wasFull && !full) push((Event){.kind = kGATTCapacity});
+}
 HOOK int MockNotifyCount(void) { return notifyCount; }
 HOOK size_t MockLastNotify(uint8_t *out, size_t capacity) { size_t n = lastNotifyLength < capacity ? lastNotifyLength : capacity; memcpy(out, lastNotify, n); return n; }
 HOOK void MockSetState(int value) { radioState = (TKPBluetoothState)value; Event e = {.kind = kState}; push(e); }
