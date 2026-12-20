@@ -31,7 +31,7 @@ extension CAShapeLayer {
         }
     }
 
-    /// Fills and strokes the path, for rendering. The stroke runs the whole path; start and end are not applied.
+    /// Fills and strokes the path, for rendering. The stroke covers the part of the path's length between start and end.
     @objc(_compatDrawOwnContentsInContext:) public override func _compatDrawOwnContents(in ctx: CGContext) {
         guard let path = shape.path else { return }
         ctx.saveGState()
@@ -50,7 +50,18 @@ extension CAShapeLayer {
         if let dashes = shape.lineDashPattern, !dashes.isEmpty {
             ctx.setLineDash(phase: shape.lineDashPhase, lengths: dashes.map { CGFloat($0.doubleValue) })
         }
-        ctx.addPath(path)
+        let start = min(max(shape.strokeStart, 0), 1), end = min(max(shape.strokeEnd, 0), 1)
+        guard end > start else { return }
+        if start > 0 || end < 1 {
+            // Cut the stretch out of the path by length; curves become short straight pieces.
+            let trimmed = CGMutablePath()
+            for line in PathTrimming.trim(PathTrimming.polylines(of: path), from: start, to: end) {
+                trimmed.addLines(between: line)
+            }
+            ctx.addPath(trimmed)
+        } else {
+            ctx.addPath(path)
+        }
         ctx.strokePath()
     }
 
