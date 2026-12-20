@@ -88,7 +88,13 @@ targets.append(.testTarget(name: "AppKitPrivateTests", dependencies: ["AppKitPri
                            path: "Frameworks/AppKit/Private/Tests/AppKitPrivateTests"))
 #endif
 
-for framework in frameworks {
+// Graphite, under HIToolbox, declares a lower iOS version than its own
+// dependencies need, which SwiftPM's native build system rejects for any iOS
+// or Catalyst destination. HIToolbox is macOS only, so builds for those
+// destinations leave both out.
+let withoutHIToolbox = Context.environment["FRAMEWORKS_WITHOUT_HITOOLBOX"] != nil
+
+for framework in frameworks where !(withoutHIToolbox && framework.name == "HIToolbox") {
     let name = framework.name
     let directory = "Frameworks/\(name)"
     var umbrellaDependencies: [Target.Dependency] = []
@@ -167,7 +173,8 @@ let package = Package(
         .package(url: "https://github.com/PureSwift/Bluetooth.git", exact: "8.2.2", traits: ["DisableCoreBluetoothInterop"]),
         .package(url: "https://github.com/PureSwift/Silica.git", exact: "3.2.1", traits: ["Onyx2D"]),
         .package(url: "https://github.com/PureSwift/swift-jpeg.git", exact: "0.1.1"),
+    ] + (withoutHIToolbox ? [] : [
         .package(url: "https://github.com/PureSwift/Graphite.git", exact: "0.1.2", traits: []),
-    ],
+    ] as [Package.Dependency]),
     targets: targets
 )
