@@ -7,8 +7,8 @@ Swift `@objc @implementation` classes over `SpriteKitPrivate` (plus
 on swift-sprite: nodes, scenes, actions, textures and atlases, sprites, labels,
 shapes, emitters, tile maps, physics, fields, constraints, transitions and scene
 files all have behavior, and `SKView` draws through a CPU renderer. What is not
-done is listed under each section below (custom GLSL shaders, 3D nodes, and the
-engine gaps noted there).
+done is listed under each section below (3D nodes, parts of custom shaders, and
+the engine gaps noted there).
 
 `SpriteKitPrivate` is a direct SwiftPM library product that builds on
 [swift-sprite](https://github.com/PureSwift/swift-sprite) (MIT): its scene
@@ -46,6 +46,31 @@ audio nodes, reference nodes, `.sks` loading and `SKRenderer` run on swift-sprit
 - `SKRenderer` draws with the CPU renderer and puts the picture on the target
   with a small Metal pipeline, so it needs a Metal device. The debug overlays
   (`showsDrawCount` and the like) are kept but draw nothing.
+- `SKShader` sources run on the CPU renderer through a small interpreter of
+  GLSL ES 1.00 (`GLSLProgram`, `GLSLMachine`, `CustomShaderCache`), written from
+  the Khronos specification. Supported: `void main()` and user functions
+  (overloads, prototypes, `in`/`out`/`inout`); `float`, `int`, `bool`, `vec2-4`,
+  `mat2-4` and `sampler2D` with constructors, swizzles (`xyzw`, `rgba`, `stpq`,
+  also as assignment targets), indexing and the GLSL operators (scalar
+  broadcasting, matrix-vector and matrix-matrix products, `&&` `||` `^^`, `?:`,
+  `++` `--`, compound assignment); `if`/`else`, `for`, `while`, `do`, `break`,
+  `continue`, `return`, `discard`; `const`, `uniform`, `attribute` and `varying`
+  declarations, precision qualifiers, and `#define` of plain names with
+  `#if`/`#ifdef`/`#ifndef`/`#elif`/`#else`/`#endif`; the built-ins `sin cos tan
+  asin acos atan radians degrees pow exp log exp2 log2 sqrt inversesqrt abs sign
+  floor ceil fract trunc round mod min max clamp mix step smoothstep length
+  distance dot cross normalize reflect refract faceforward matrixCompMult
+  transpose texture2D`, and `SKDefaultShading()`. Inputs: `v_tex_coord`,
+  `v_color_mix`, `v_path_distance`, `u_time`, `u_path_length`, `u_sprite_size`,
+  `u_texture`, `gl_FragCoord`, `gl_FragColor`, plus every uniform (including
+  texture uniforms) and attribute without needing a declaration. Not supported
+  (the shader then draws as the standard one): arrays, structs, `ivec`/`bvec`,
+  bit operations, function-like macros, a `precision` statement (SpriteKit's own
+  compiler rejects it too). Loops and calls share a budget of 100 000 steps per
+  pixel, then stop with the color written so far; textures are sampled nearest
+  with clamped edges; `u_sprite_size` is the size of the box around the
+  batch's geometry, so it overstates a rotated sprite. A source that fails to
+  parse, or breaks the language's typing while running, draws as `SKDefaultShading()` would.
 - `SK3DNode` stays minimal: SceneKit is not imported into this module.
 - The engine's `.sks` loader joins physics bodies and joints inside the loaded
   `Scene`; a loaded `SKScene` copies the world's gravity and speed, but not its joints.

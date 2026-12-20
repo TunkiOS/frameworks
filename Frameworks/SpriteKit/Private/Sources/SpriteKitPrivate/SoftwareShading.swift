@@ -11,8 +11,8 @@ import SpriteCore
 typealias PremultipliedPixel = (red: Float, green: Float, blue: Float, alpha: Float)
 
 /// The shading of one draw batch on the CPU: the engine's lit, filtered, shadow and
-/// distance-field shaders, each as a plain approximation. Custom shaders need a GPU
-/// and shade as the standard shader does.
+/// distance-field shaders, each as a plain approximation. Custom shaders are run by
+/// ``CustomShaderRun`` instead; a batch that has none shades as the standard shader.
 struct BatchShading {
     private enum Kind {
         case standard
