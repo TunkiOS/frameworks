@@ -166,8 +166,8 @@ Everything else. In particular:
   the bounds (wrapping, alignment and truncation by the paragraph style);
   replicators draw their sublayers once per instance (without the color
   offsets); emitters draw the particles of a seeded simulation at the time
-  since the layer was made (cell images tinted by the cell color; no nested
-  cells, color offsets or depth); tiled layers draw as one piece through
+  since the layer was made (cell images tinted by the cell color, with its color offsets and
+  speeds; the cells a cell makes are born along its life; no depth); tiled layers draw as one piece through
   their delegate. `shouldRasterize`, `filters`, `mask` and shadows are kept
   but have no effect (hit testing ignores a layer's mask, and the
   conversions use only the planar part of a transform, not its depth).
@@ -182,7 +182,7 @@ Everything else. In particular:
   nothing is blurred. `CAMetalLayer` and `CAEAGLLayer` keep their settings but
   have no GPU behind them (`nextDrawable` is nil). `CAOpenGLLayer` (needs CGL,
   macOS only) is absent, and so are `CATransformLayer`'s hit-testing and flattening rules.
-- In the subclasses: `CAEmitterCell`'s `CAMediaTiming` conformance, and drawing with depth, nested emitter cells and color offsets.
+- In the subclasses: `CAEmitterCell`'s `CAMediaTiming` conformance, and drawing with depth.
 - In `CATransaction`: the timing function setting.
 - The animation classes' `CAAction` conformances;
   `preferredFrameRateRange`; `CATransition.filter`.
