@@ -169,6 +169,12 @@ appearance resource requests.
 `Scripts/test-appkit-appearance.sh` exercises SDK clients against the system
 and standalone implementations.
 
+The shared system color catalog resolves 67 named colors for Aqua, Dark Aqua,
+Vibrant Light, and Vibrant Dark drawing appearances, using the standard
+appearance palette and default accent color.
+`Scripts/test-appkit-color-palette.sh` compares their component values with
+the system framework using public SDK calls.
+
 The macOS arm64 SDK ABI scan after adding the color-space class found 11,259 missing
 AppKit declarations and 2,134 missing documented exported symbols across the
 framework. The NSColorSpace class and metaclass exports are present. AppKit as
