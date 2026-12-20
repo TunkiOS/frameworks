@@ -32,8 +32,10 @@ case $name in *Private) src=Frameworks/${name%Private}/Private ;; esac
 [ -d "$src/Sources" ] || { echo "$src/Sources: no such framework" >&2; exit 1; }
 out=${2:-.build/frameworks}
 default_target=arm64-apple-ios18.0-macabi
-# AppKit exists on macOS only.
-[ "$name" != AppKit ] || default_target=arm64-apple-macos15.0
+# AppKit and Carbon's HIToolbox exist on macOS only.
+case $name in
+    AppKit | Carbon | HIToolbox) default_target=arm64-apple-macos15.0 ;;
+esac
 target=${FRAMEWORK_TARGET:-$default_target}
 platform=macosx
 case $target in
@@ -47,6 +49,11 @@ install_name=${FRAMEWORK_INSTALL_NAME:-}
 flags=()
 stub=$sdk/System/Library/Frameworks/$name.framework/$name.tbd
 fallback=/System/Library/Frameworks/$name.framework/$name
+# Carbon's public subframework has a nested SDK install name.
+if [ "$name" = HIToolbox ]; then
+    stub=$sdk/System/Library/Frameworks/Carbon.framework/Frameworks/HIToolbox.framework/HIToolbox.tbd
+    fallback=/System/Library/Frameworks/Carbon.framework/Versions/A/Frameworks/HIToolbox.framework/Versions/A/HIToolbox
+fi
 case $target in
 *-macabi)
     support=$sdk/System/iOSSupport
