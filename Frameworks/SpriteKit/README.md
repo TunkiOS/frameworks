@@ -1,7 +1,9 @@
 # SpriteKit
 
-Status: shared Swift module only. The Objective-C headers and the `@objc
-@implementation` classes are not written yet, so the ABI coverage gate is open.
+Status: first native slice. `SKTransition` and its direction enum are declared
+in `include/SpriteKit` and implemented in Swift with `@objc @implementation`
+over `SpriteKitPrivate`. The rest of the framework is not written, so the ABI
+coverage gate is open.
 
 `SpriteKitPrivate` is a direct SwiftPM library product that builds on
 [swift-sprite](https://github.com/PureSwift/swift-sprite) (MIT): its scene
@@ -25,10 +27,23 @@ write: the SDK's numeric codes and how they map to engine types.
 this needs (node owner and tree hook, `ScenePresenter`, `Transition`, hit
 routing).
 
+## Verification
+
+- `Scripts/test-spritekit.sh` builds the framework for macOS and runs a Swift
+  program and a separately compiled Objective-C client against it (class
+  identity, method encodings, `NSCopying`, enum values).
+- `Scripts/check-framework-abi.sh SpriteKit arm64-apple-macos15.0
+  .build/framework-tests/SpriteKit.framework` compares against the SDK: the
+  `SKTransition` declarations and its class and metaclass exports match, with
+  no mismatches. 929 declarations and 94 documented exports are still missing.
+- `swift test --filter SpriteKitPrivateTests` tests the shared module.
+
 ## Not done
 
-- Headers and native classes for the 43 SDK headers (about 930 declarations).
-- Documented export manifest comparison (`Scripts/check-framework-abi.sh`).
+- Headers and native classes for the other 42 SDK headers (about 930
+  declarations). `SKTransition` filter transitions keep their `CIFilter` and
+  cross-fade, as the engine has no Core Image.
+- Other targets: only arm64 macOS has been checked.
 - Lazy textures and a resource locator in the engine.
 - Perry's provider still carries its own engine; moving it onto
   `SpriteKitPrivate` and swift-sprite is a separate Perry change.
