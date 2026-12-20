@@ -1,6 +1,8 @@
 #import <Foundation/Foundation.h>
 #import <AppKit/NSActionCell.h>
 #import <AppKit/NSApplication.h>
+#import <AppKit/NSAttributedString.h>
+#import <AppKit/NSBezierPath.h>
 #import <AppKit/NSBitmapImageRep.h>
 #import <AppKit/NSButton.h>
 #import <AppKit/NSButtonCell.h>
@@ -10,6 +12,7 @@
 #import <AppKit/NSCursor.h>
 #import <AppKit/NSEvent.h>
 #import <AppKit/NSFont.h>
+#import <AppKit/NSGraphics.h>
 #import <AppKit/NSGraphicsContext.h>
 #import <AppKit/NSImage.h>
 #import <AppKit/NSImageCell.h>
@@ -19,7 +22,9 @@
 #import <AppKit/NSParagraphStyle.h>
 #import <AppKit/NSResponder.h>
 #import <AppKit/NSScreen.h>
+#import <AppKit/NSStringDrawing.h>
 #import <AppKit/NSText.h>
+#import <AppKit/NSTextAttachment.h>
 #import <AppKit/NSTextField.h>
 #import <AppKit/NSTextFieldCell.h>
 #import <AppKit/NSTrackingArea.h>
