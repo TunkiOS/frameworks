@@ -1,4 +1,5 @@
 import Foundation
+import CoreGraphics
 
 /// The color spaces a color can be in. The names are those the older API gives.
 private enum Space {
@@ -112,6 +113,7 @@ private func format(_ value: CGFloat) -> String { String(format: "%g", Double(va
 extension NSColor {
     @nonobjc private var colorSpace: Space = .genericGray
     @nonobjc private var colorComponents: [CGFloat] = [0, 1]
+    @nonobjc private var cachedCGColor: CGColor?
     private var catalogName: String?
     private var catalogColorName: String?
 
@@ -508,6 +510,85 @@ extension NSColor {
     @objc func setFill() { NSGraphicsContext.current?._compatSetFill(self) }
     /// Sets the stroke of the current context.
     @objc func setStroke() { NSGraphicsContext.current?._compatSetStroke(self) }
+
+    /// Fills the rectangle with the color, and the upper left half of it with the color made opaque, so the transparency shows against a solid half.
+    /// QUIRK: a color with an alpha below 1 is drawn as the color over the rectangle and then the opaque color over the triangle with corners at the minimum x and y, the minimum x and maximum y, and the maximum x and y of the rectangle; observed on macOS 27.0.1 by drawing half transparent red, red and clear swatches over white, pinned by DrawingTests.
+    @objc(drawSwatchInRect:) func drawSwatch(in rect: NSRect) {
+        guard let context = NSGraphicsContext.current else { return }
+        let cg = context.cgContext
+        cg.saveGState()
+        cg.setFillColor(cgColor)
+        cg.fill(rect)
+        if alphaComponent < 1 {
+            cg.beginPath()
+            cg.move(to: CGPoint(x: rect.minX, y: rect.minY))
+            cg.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+            cg.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+            cg.closePath()
+            cg.setFillColor(withAlphaComponent(1).cgColor)
+            cg.fillPath()
+        }
+        cg.restoreGState()
+    }
+
+    // MARK: CoreGraphics
+
+    /// The color as CoreGraphics has it, in the color space of the matching name.
+    @objc(CGColor) var cgColor: CGColor {
+        @objc(CGColor) get {
+            if let cachedCGColor { return cachedCGColor }
+            let value = resolved
+            let space: CGColorSpace
+            switch value.space {
+            case .srgb: space = CGColorSpace(name: CGColorSpace.sRGB)!
+            case .displayP3: space = CGColorSpace(name: CGColorSpace.displayP3)!
+            case .calibratedRGB: space = CGColorSpace(name: "kCGColorSpaceGenericRGB" as CFString) ?? CGColorSpace(name: CGColorSpace.sRGB)!
+            case .deviceRGB: space = CGColorSpaceCreateDeviceRGB()
+            case .genericGray: space = CGColorSpace(name: CGColorSpace.genericGrayGamma2_2)!
+            case .calibratedGray: space = CGColorSpace(name: CGColorSpace.genericGray)!
+            case .deviceGray: space = CGColorSpaceCreateDeviceGray()
+            case .deviceCMYK: space = CGColorSpaceCreateDeviceCMYK()
+            }
+            let color = CGColor(colorSpace: space, components: value.components) ?? CGColor(gray: 0, alpha: 1)
+            cachedCGColor = color
+            return color
+        }
+    }
+
+    /// A color made from a CoreGraphics color.
+    @objc(colorWithCGColor:) class func color(cgColor: CGColor) -> NSColor? { NSColor(cgColor: cgColor) }
+
+    /// A color in the space the CoreGraphics color is in, when that is one this class has: its own space for RGB and gray ones, and sRGB, converted, for any other RGB-like one.
+    @objc(initWithCGColor:) convenience init?(cgColor: CGColor) {
+        var color = cgColor
+        var found: Space?
+        func space(of color: CGColor) -> Space? {
+            guard let colorSpace = color.colorSpace, let name = colorSpace.name as String? else { return nil }
+            switch name {
+            case CGColorSpace.sRGB as String: return .srgb
+            case CGColorSpace.displayP3 as String: return .displayP3
+            case "kCGColorSpaceGenericRGB": return .calibratedRGB
+            case CGColorSpace.genericGrayGamma2_2 as String: return .genericGray
+            case CGColorSpace.genericGray as String: return .calibratedGray
+            default:
+                switch colorSpace.model {
+                case .rgb where name == "kCGColorSpaceDeviceRGB": return .deviceRGB
+                case .monochrome where name == "kCGColorSpaceDeviceGray": return .deviceGray
+                case .cmyk where name == "kCGColorSpaceDeviceCMYK": return .deviceCMYK
+                default: return nil
+                }
+            }
+        }
+        found = space(of: color)
+        if found == nil {
+            guard let srgb = CGColorSpace(name: CGColorSpace.sRGB), color.colorSpace?.model == .rgb || color.colorSpace?.model == .monochrome,
+                  let converted = color.converted(to: srgb, intent: .defaultIntent, options: nil) else { return nil }
+            color = converted
+            found = .srgb
+        }
+        guard let kind = found, let components = color.components else { return nil }
+        self.init(kind, Array(components))
+    }
 
     // MARK: Identity
 
