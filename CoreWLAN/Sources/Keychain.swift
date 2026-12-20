@@ -1,22 +1,19 @@
+import CoreWLANPrivate
 import Foundation
-import CTKP
 
-// Wi-Fi credentials, kept in the platform's secret store. A password is
-// stored under a service of this framework's own and an account made from
-// the keychain domain and the network's name; an enterprise user name and
-// password are stored together, separated by a NUL byte.
+// Wi-Fi credentials. What is kept, and under which names, is the private
+// module's `CredentialStore`, over the platform's secret store.
 //
 // The functions take Foundation and Core Foundation objects, which Swift
 // cannot declare in an `@implementation` function, so each is exported by
 // name from a function that takes the objects as raw pointers. The header
 // declares them. Objects handed back are autoreleased.
 
-private let service = "org.tunki.CoreWLAN.credentials"
 private let success = OSStatus(errSecSuccess)
 private let unimplemented = OSStatus(errSecUnimplemented)
 
-private func name(_ pointer: UnsafeRawPointer) -> Data {
-    Unmanaged<NSData>.fromOpaque(pointer).takeUnretainedValue() as Data
+private func name(_ pointer: UnsafeRawPointer) -> [UInt8] {
+    Array(Unmanaged<NSData>.fromOpaque(pointer).takeUnretainedValue() as Data)
 }
 
 private func text(_ pointer: UnsafeRawPointer) -> String {
@@ -28,68 +25,39 @@ private func give(_ value: String, _ out: UnsafeMutablePointer<UnsafeRawPointer?
     out.pointee = UnsafeRawPointer(Unmanaged.passRetained(value as NSString).autorelease().toOpaque())
 }
 
-private func account(_ domain: Int, _ ssid: Data, enterprise: Bool) -> String {
-    "\(domain)/\(hexText(Array(ssid)))\(enterprise ? "/eap" : "")"
-}
-
-private func save(_ domain: Int, _ ssid: Data, enterprise: Bool, _ value: [UInt8]?) -> OSStatus {
-    guard let secrets = WLPlatform.shared.secretStore else { return unimplemented }
-    let key = account(domain, ssid, enterprise: enterprise)
-    return WLPlatform.shared.onQueue { () -> OSStatus in
-        let status: TKPStatus
-        if let value {
-            status = value.withUnsafeBytes { secrets.pointee.set(service, key, $0.baseAddress, $0.count) }
-        } else {
-            status = secrets.pointee.remove(service, key)
-        }
-        return status == .success ? success : OSStatus(errSecIO)
+/// The status a credential request ends with.
+private func osStatus(_ status: CredentialStatus) -> OSStatus {
+    switch status {
+    case .success: return success
+    case .unimplemented: return unimplemented
+    case .io: return OSStatus(errSecIO)
+    case .notFound: return OSStatus(errSecItemNotFound)
     }
 }
 
-private func load(_ domain: Int, _ ssid: Data, enterprise: Bool, into result: inout [UInt8]) -> OSStatus {
-    guard let secrets = WLPlatform.shared.secretStore, let core = WLPlatform.shared.core else { return unimplemented }
-    let key = account(domain, ssid, enterprise: enterprise)
-    var found: [UInt8]?
-    let outcome = WLPlatform.shared.onQueue { () -> OSStatus in
-        var bytes: UnsafeMutableRawPointer?
-        var length = 0
-        var present = false
-        guard secrets.pointee.copy(service, key, &bytes, &length, &present) == .success else { return OSStatus(errSecIO) }
-        guard present, let bytes else { return OSStatus(errSecItemNotFound) }
-        found = Array(UnsafeRawBufferPointer(start: bytes, count: length))
-        core.pointee.free(bytes)
-        return success
-    }
-    if let found { result = found }
-    return outcome
+private func save(_ domain: Int, _ ssid: [UInt8], enterprise: Bool, _ value: [UInt8]?) -> OSStatus {
+    osStatus(WL.credentials.save(domain: domain, ssid: ssid, enterprise: enterprise, value))
 }
 
-private func join(_ username: String?, _ password: String?) -> [UInt8] {
-    Array((username ?? "").utf8) + [0] + Array((password ?? "").utf8)
-}
-
-private func split(_ bytes: [UInt8]) -> (String, String) {
-    let at = bytes.firstIndex(of: 0) ?? bytes.count
-    return (String(decoding: bytes[..<at], as: UTF8.self), at < bytes.count ? String(decoding: bytes[(at + 1)...], as: UTF8.self) : "")
-}
-
-private func findPassword(_ domain: Int, _ ssid: Data, _ password: UnsafeMutablePointer<UnsafeRawPointer?>?) -> OSStatus {
+private func findPassword(_ domain: Int, _ ssid: [UInt8], _ password: UnsafeMutablePointer<UnsafeRawPointer?>?) -> OSStatus {
     var bytes: [UInt8] = []
-    let status = load(domain, ssid, enterprise: false, into: &bytes)
-    if status == success { give(String(decoding: bytes, as: UTF8.self), password) }
-    return status
+    let status = WL.credentials.load(domain: domain, ssid: ssid, enterprise: false, into: &bytes)
+    if status == .success { give(String(decoding: bytes, as: UTF8.self), password) }
+    return osStatus(status)
 }
 
-private func findCredentials(_ domain: Int, _ ssid: Data, _ username: UnsafeMutablePointer<UnsafeRawPointer?>?, _ password: UnsafeMutablePointer<UnsafeRawPointer?>?) -> OSStatus {
+private func findCredentials(_ domain: Int, _ ssid: [UInt8], _ username: UnsafeMutablePointer<UnsafeRawPointer?>?, _ password: UnsafeMutablePointer<UnsafeRawPointer?>?) -> OSStatus {
     var bytes: [UInt8] = []
-    let status = load(domain, ssid, enterprise: true, into: &bytes)
-    if status == success {
-        let (user, pass) = split(bytes)
+    let status = WL.credentials.load(domain: domain, ssid: ssid, enterprise: true, into: &bytes)
+    if status == .success {
+        let (user, pass) = CredentialStore.split(bytes)
         give(user, username)
         give(pass, password)
     }
-    return status
+    return osStatus(status)
 }
+
+private func join(_ username: String?, _ password: String?) -> [UInt8] { CredentialStore.joined(username: username, password: password) }
 
 @c(CWKeychainFindWiFiPassword)
 public func exportedFindWiFiPassword(_ domain: Int, _ ssid: UnsafeRawPointer, _ password: UnsafeMutablePointer<UnsafeRawPointer?>?) -> OSStatus {
