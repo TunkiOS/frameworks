@@ -1,53 +1,53 @@
 #pragma once
 #import <SpriteKit/SpriteKitBase.h>
-/// A set of related constants.
+/// Ways of interpolating between keyframes.
 typedef NS_ENUM(NSInteger, SKInterpolationMode) {
-    /// Interpolation mode linear.
+    /// Values change in a straight line between neighboring keyframes.
     SKInterpolationModeLinear   = 1,
-    /// Interpolation mode spline.
+    /// Values follow a smooth curve through the keyframes.
     SKInterpolationModeSpline   = 2,
-    /// Interpolation mode step.
+    /// Values hold at each keyframe until the next one is reached.
     SKInterpolationModeStep     = 3,
 };
-/// A set of related constants.
+/// Ways of interpolating between keyframes.
 typedef NS_ENUM(NSInteger, SKRepeatMode) {
-    /// Repeat mode clamp.
+    /// Sampling outside the time range returns the first or last keyframe value.
     SKRepeatModeClamp   = 1,
-    /// Repeat mode loop.
+    /// Sampling outside the time range wraps around to repeat the sequence.
     SKRepeatModeLoop    = 2,
 };
 NS_ASSUME_NONNULL_BEGIN
-/// The keyframe sequence class.
+/// An ordered list of values at specific times that can be sampled with interpolation.
 SK_EXPORT @interface SKKeyframeSequence : NSObject <NSSecureCoding, NSCopying>
-/// Instance method: init with keyframe values times.
+/// Initializes a sequence from parallel arrays of values and their times, which are normalized from 0 to 1.
 - (instancetype)initWithKeyframeValues:(NSArray*)values times:(NSArray<NSNumber*> *)times NS_DESIGNATED_INITIALIZER;
-/// Instance method: init with capacity.
+/// Initializes an empty sequence with room reserved for the given number of keyframes.
 - (instancetype)initWithCapacity:(NSUInteger)numItems;
-/// Instance method: init with coder.
+/// Initializes a sequence by decoding it from an archive.
 - (nullable instancetype)initWithCoder:(NSCoder *)aDecoder NS_DESIGNATED_INITIALIZER;
-/// Instance method: count.
+/// Returns the number of keyframes in the sequence.
 - (NSUInteger)count;
-/// Instance method: add keyframe value time.
+/// Appends a keyframe with the given value and time.
 - (void)addKeyframeValue:(id)value time:(CGFloat)time;
-/// Instance method: remove last keyframe.
+/// Removes the last keyframe.
 - (void)removeLastKeyframe;
-/// Instance method: remove keyframe at index.
+/// Removes the keyframe at the given index.
 - (void)removeKeyframeAtIndex:(NSUInteger)index;
-/// Instance method: set keyframe value for index.
+/// Replaces the value of the keyframe at the given index.
 - (void)setKeyframeValue:(id)value forIndex:(NSUInteger)index;
-/// Instance method: set keyframe time for index.
+/// Replaces the time of the keyframe at the given index.
 - (void)setKeyframeTime:(CGFloat)time forIndex:(NSUInteger)index;
-/// Instance method: set keyframe value time for index.
+/// Replaces both the value and the time of the keyframe at the given index.
 - (void)setKeyframeValue:(id)value time:(CGFloat)time forIndex:(NSUInteger)index;
-/// Instance method: get keyframe value for index.
+/// Returns the value of the keyframe at the given index.
 - (id)getKeyframeValueForIndex:(NSUInteger)index;
-/// Instance method: get keyframe time for index.
+/// Returns the time of the keyframe at the given index.
 - (CGFloat)getKeyframeTimeForIndex:(NSUInteger)index;
-/// Instance method: sample at time.
+/// Returns the interpolated value at the given time, or nil if the sequence has no keyframes.
 - (nullable id)sampleAtTime:(CGFloat)time;
-/// The interpolation mode.
+/// How values are interpolated between keyframes.
 @property (nonatomic) SKInterpolationMode interpolationMode;
-/// The repeat mode.
+/// How sampling behaves for times outside the keyframe range.
 @property (nonatomic) SKRepeatMode repeatMode;
 @end
 NS_ASSUME_NONNULL_END
