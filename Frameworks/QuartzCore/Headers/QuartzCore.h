@@ -21,3 +21,4 @@
 #import <QuartzCore/CAMetalLayer.h>
 #import <QuartzCore/CAFilter.h>
 #import <QuartzCore/CABackdropLayer.h>
+#import <QuartzCore/CAOpenGLLayer.h>
