@@ -46,3 +46,8 @@ extension SKColor {
         self.init(red: CGFloat(color.red), green: CGFloat(color.green), blue: CGFloat(color.blue), alpha: CGFloat(color.alpha))
     }
 }
+
+extension CGVector {
+    /// The vector as an engine vector.
+    var vector: Vector2 { Vector2(Float(dx), Float(dy)) }
+}
