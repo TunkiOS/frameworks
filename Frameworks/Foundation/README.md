@@ -32,9 +32,10 @@ the host Foundation behavior.
 
 ## Object primitives
 
-The native framework includes NSIndexPath and NSNull. NSIndexPath stores its
+The native framework includes NSIndexPath, NSNull and NSUUID. NSIndexPath stores its
 index paths, lexicographic comparison, range operations and archive byte
-encoding in FoundationPrivate. NSNull provides an immutable singleton.
+encoding in FoundationPrivate. NSNull provides an immutable singleton. NSUUID uses a portable 128-bit value
+for parsing, formatting, byte order, comparison and secure archive conversion.
 The common copying and coding protocols and comparison-result declarations
 form part of the Objective-C interface.
 
@@ -46,7 +47,7 @@ those foundational classes are implemented here.
 ## ABI status
 
 The current implementation covers the standalone range and geometry functions, constants, inline
-helpers, NSIndexPath and NSNull. The NSValue and NSCoder geometry categories remain outstanding. The `NSValue` range category, `NSString` itself, the other
+helpers, NSIndexPath, NSNull and NSUUID. The NSValue and NSCoder geometry categories remain outstanding. The `NSValue` range category, `NSString` itself, the other
 Foundation classes, protocols, functions, data symbols and Swift overlays
 remain to be implemented. This framework is not yet suitable as a general
 replacement for Foundation. The Private product is independent of the native
