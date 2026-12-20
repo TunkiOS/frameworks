@@ -8,6 +8,15 @@ NS_ASSUME_NONNULL_BEGIN
 /// when the run loop's current turn does. A transaction carries settings
 /// (whether implicit animations are off, their duration) that changes
 /// made within it read, and a block to run when it is done.
+/// The key of the setting that turns off the actions for changes made in the transaction.
+static NSString * const kCATransactionDisableActions = @"disableActions";
+/// The key of the duration the transaction gives the animations that changes in it start.
+static NSString * const kCATransactionAnimationDuration = @"animationDuration";
+/// The key of the timing function the transaction gives the animations that changes in it start.
+static NSString * const kCATransactionAnimationTimingFunction = @"animationTimingFunction";
+/// The key of the block that runs once the transaction's animations are done.
+static NSString * const kCATransactionCompletionBlock = @"completionBlock";
+
 NS_SWIFT_NAME(CATransaction)
 @interface CATransaction : NSObject
 

@@ -13,6 +13,14 @@ typedef struct CATransform3D {
     CGFloat m41, m42, m43, m44;
 } CATransform3D;
 
+/// The transform that leaves every point where it is.
+static const CATransform3D CATransform3DIdentity = {
+    1, 0, 0, 0,
+    0, 1, 0, 0,
+    0, 0, 1, 0,
+    0, 0, 0, 1
+};
+
 CF_EXTERN_C_BEGIN
 
 /// Whether the transform is exactly the identity.

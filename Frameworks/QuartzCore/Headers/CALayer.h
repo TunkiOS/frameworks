@@ -11,12 +11,63 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// The names the layer's contents can be positioned and scaled by within its bounds.
 typedef NSString *CALayerContentsGravity NS_TYPED_ENUM;
+
+/// Centered, at its own size.
+static CALayerContentsGravity const kCAGravityCenter NS_SWIFT_NAME(center) = @"center";
+/// Centered along the top edge.
+static CALayerContentsGravity const kCAGravityTop NS_SWIFT_NAME(top) = @"top";
+/// Centered along the bottom edge.
+static CALayerContentsGravity const kCAGravityBottom NS_SWIFT_NAME(bottom) = @"bottom";
+/// Centered along the left edge.
+static CALayerContentsGravity const kCAGravityLeft NS_SWIFT_NAME(left) = @"left";
+/// Centered along the right edge.
+static CALayerContentsGravity const kCAGravityRight NS_SWIFT_NAME(right) = @"right";
+/// In the top left corner.
+static CALayerContentsGravity const kCAGravityTopLeft NS_SWIFT_NAME(topLeft) = @"topLeft";
+/// In the top right corner.
+static CALayerContentsGravity const kCAGravityTopRight NS_SWIFT_NAME(topRight) = @"topRight";
+/// In the bottom left corner.
+static CALayerContentsGravity const kCAGravityBottomLeft NS_SWIFT_NAME(bottomLeft) = @"bottomLeft";
+/// In the bottom right corner.
+static CALayerContentsGravity const kCAGravityBottomRight NS_SWIFT_NAME(bottomRight) = @"bottomRight";
+/// Stretched to fill the bounds.
+static CALayerContentsGravity const kCAGravityResize NS_SWIFT_NAME(resize) = @"resize";
+/// Scaled to fit within the bounds, keeping its aspect.
+static CALayerContentsGravity const kCAGravityResizeAspect NS_SWIFT_NAME(resizeAspect) = @"resizeAspect";
+/// Scaled to cover the bounds, keeping its aspect.
+static CALayerContentsGravity const kCAGravityResizeAspectFill NS_SWIFT_NAME(resizeAspectFill) = @"resizeAspectFill";
 /// The names of the pixel formats a layer's contents can be kept in.
 typedef NSString *CALayerContentsFormat NS_TYPED_ENUM;
+
+/// Four 8-bit unsigned channels.
+static CALayerContentsFormat const kCAContentsFormatRGBA8Uint NS_SWIFT_NAME(RGBA8Uint) = @"RGBA8";
+/// Four 16-bit floating-point channels.
+static CALayerContentsFormat const kCAContentsFormatRGBA16Float NS_SWIFT_NAME(RGBA16Float) = @"RGBA16Float";
+/// One 8-bit unsigned channel.
+static CALayerContentsFormat const kCAContentsFormatGray8Uint NS_SWIFT_NAME(gray8Uint) = @"Gray8";
 /// The names of the filters used to scale a layer's contents.
 typedef NSString *CALayerContentsFilter NS_TYPED_ENUM;
+
+/// Uses the nearest pixel.
+static CALayerContentsFilter const kCAFilterNearest NS_SWIFT_NAME(nearest) = @"nearest";
+/// Blends the nearest pixels.
+static CALayerContentsFilter const kCAFilterLinear NS_SWIFT_NAME(linear) = @"linear";
+/// Blends the nearest pixels and the nearest sizes.
+static CALayerContentsFilter const kCAFilterTrilinear NS_SWIFT_NAME(trilinear) = @"trilinear";
 /// The names of the curves that shape a layer's rounded corners.
 typedef NSString *CALayerCornerCurve NS_TYPED_ENUM;
+
+/// Corners are circular arcs.
+static CALayerCornerCurve const kCACornerCurveCircular NS_SWIFT_NAME(circular) = @"circular";
+/// Corners blend smoothly into the edges.
+static CALayerCornerCurve const kCACornerCurveContinuous NS_SWIFT_NAME(continuous) = @"continuous";
+
+/// The action key for a layer that has been added to a layer tree.
+static NSString * const kCAOnOrderIn = @"onOrderIn";
+/// The action key for a layer that is about to be removed from a layer tree.
+static NSString * const kCAOnOrderOut = @"onOrderOut";
+/// The action key for a transition on a layer.
+static NSString * const kCATransition = @"transition";
 
 /// How a layer resizes when its superlayer's bounds change. The values
 /// combine; a layer with none keeps its size and place.
