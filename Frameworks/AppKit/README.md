@@ -45,7 +45,15 @@ What the library must keep to:
   conversion of points, sizes and rectangles between views, tags, hiding,
   alpha, layer backing over the QuartzCore layers of this repository,
   autoresizing by the documented arithmetic, the layout and display marks, and
-  tracking areas as state. It does not draw.
+  tracking areas as state.
+- Drawing in views: `display`, `displayIfNeeded`, `setNeedsDisplayInRect:`,
+  `drawRect:` in a context with the view's coordinates, flip and clip,
+  `lockFocus`, `visibleRect`, and
+  `bitmapImageRepForCachingDisplayInRect:` with
+  `cacheDisplayInRect:toBitmapImageRep:`. A window draws its views over its
+  background colour into a bitmap of its own, which a backend takes with
+  `_compatRenderedBitmap`; only a visible window draws from the display
+  methods.
 - `NSTrackingArea`: the rectangle, options, owner and user info of an area.
 - `NSWindow`: frame and content rectangles by style, the content view,
   title, style, show and hide, key and main status, the first responder,
@@ -70,14 +78,27 @@ What the library must keep to:
 - `NSColor`: the device, calibrated, sRGB, Display P3, gray and CMYK
   factories, hue/saturation/brightness, the standard colors, and the named
   system colors with their light-appearance values.
-- `NSGraphicsContext`: the current context and its save/restore stack, the
-  graphics state as plain values (flipping, antialiasing, interpolation,
-  compositing, pattern phase, fill and stroke color). It holds state only.
+- `NSGraphicsContext`: contexts over a `CGContext` and over 8 bit bitmaps,
+  the current context and its save/restore stack (kept with CoreGraphics's),
+  flipping, antialiasing, interpolation, compositing and pattern phase.
+  `NSColor.setFill`, `setStroke`, `set`, `drawSwatch` and `cgColor`.
+- `NSBezierPath`: path building, arcs, rounded rectangles, fill, stroke and
+  clip, winding rules, line width, caps, joins and dashes, transforms,
+  containment, bounds, flattening, reversal and `CGPath` conversion. The
+  `NSRectFill`, `NSFrameRect` and `NSRectClip` families and their `CGRect`
+  forms in Swift.
+- Text: `NSString` and `NSAttributedString` drawing and measuring over
+  CoreText, with font, colors, kern, underline, strike through, the paragraph
+  style's alignment, wrapping, truncation and spacing, and `NSTextAttachment`
+  images.
 - `NSImage`: size, the name registry (`imageNamed:`, `setName:`), the list of
-  representations, the template flag and the alignment rectangle, as state.
+  representations, the template flag and the alignment rectangle; images from
+  and to `CGImage`, `drawInRect:fromRect:operation:fraction:`,
+  `drawAtPoint:fromRect:operation:fraction:` and lock focus.
   `NSImageRep` and `NSBitmapImageRep` hold raw pixel buffers (chunky and planar
   layouts, the 32 byte row rule, 8 and 16 bit samples) with `colorAt`,
-  `setColor`, `getPixel` and `setPixel`. There is no file format code.
+  `setColor`, `getPixel`, `setPixel` and `CGImage`. There is no file format
+  code.
 - `NSFont`: system, bold, weighted, monospaced and user fonts with their
   metrics as state (the system face's metrics scale linearly with size), the
   standard sizes, and equality by name and size.
@@ -110,13 +131,19 @@ In `NSMenu`: popping up and tracking, the highlighted item, font, identifier,
 alternate items, images, attributed titles and coding. In
 `NSColor`: the remaining color-space integration and conversions (only the identity and
 the catalog values are exact), blended, highlighted and shadowed colors,
-pattern colors, dynamic and asset colors, and coding. In `NSGraphicsContext`:
-`CGContext`, bitmap and CoreGraphics-backed contexts, since the repository has
-no CoreGraphics context. `NSEvent.enterExit` events. Reading a component that
+pattern colors, dynamic and asset colors, and coding. In drawing: bitmap
+contexts of 16 bit, floating point, planar or unpremultiplied pixels, PDF and
+EPS output, printing, gradients, shadows, `imageWithSize:drawingHandler:`,
+glyph methods of `NSBezierPath`, layer contents and layer drawing (a view is
+drawn by its `drawRect:` alone), and `NSWindow` contexts on a screen. In text:
+`NSStringDrawingContext`, tab stops, text lists, the Swift `String` forms of
+the drawing methods, `NSAttributedString(attachment:)` as an initializer and
+`NSLayoutManager`; line heights and pixel placement follow the system's for
+the fonts tried and are not exact for every font. `NSEvent.enterExit` events. Reading a component that
 a color does not have, or giving a factory a bad kind, gives 0 or nil here
 where the Mac raises. `NSView.performKeyEquivalent:` does not reach subviews.
-Cursors made from an image, and showing any cursor. In `NSView`: drawing and
-graphics contexts, the frame and bounds change notifications, constraints and
+Cursors made from an image, and showing any cursor. In `NSView`: the
+frame and bounds change notifications, constraints and
 the layout guides, safe areas, the focus ring, tool tips, dragging, snapshots
 and the key view loop. In `NSWindow`: levels, sheets, panels, toolbars,
 animation, the frame autosave, minimum and maximum sizes as a constraint,
@@ -125,10 +152,9 @@ full screen and key equivalents. In
 details, swipe tracking, copying and coding. In `NSResponder`: the menu, key
 interpretation and the standard key bindings, and error presentation. In `NSImage`:
 reading and writing image files (TIFF, PNG and the others), the standard named
-images, copying, drawing, lock focus, and `CGImage` access, since the
-repository has no ImageIO or CoreGraphics image support. In `NSFont`: metrics
+images and copying, since the repository has no ImageIO. In `NSFont`: metrics
 other than the system face, Helvetica and Menlo, `preferredFontForTextStyle:`,
-font descriptors, glyph metrics and text measuring. In the controls: the
+font descriptors and glyph metrics. In the controls: the
 convenience constructors that size a field to its text do not (frames stay
 zero), attributed strings and `NSText`, the field editor and `currentEditor`,
 tab, escape and arrow keys while editing, sending the action while typing,
