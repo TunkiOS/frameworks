@@ -8,8 +8,20 @@ frameworks, and Swift-only frameworks, built for the Darwin ABI.
   compiled over the SDK's headers into a `libswift<Module>.dylib` that
   programs built against Apple's SDKs bind to.
 - `Frameworks/` holds the frameworks this project implements itself, with
-  their own Objective-C headers. A framework's `Private` folder is the Swift
-  package with its logic.
+  their own Objective-C headers (`include/<Name>`) and Swift implementation
+  (`Sources`). A framework's `Private` folder holds the Swift module with its
+  logic and that module's tests.
+- `Package.swift` declares each framework as one library product, named for
+  the framework, with its Private module and its Objective-C interface. The
+  `ObjC` trait, on by default, builds the Objective-C interface on Apple
+  platforms; without it (`--disable-default-traits`), or on Linux, only the
+  Private modules compile.
+
+```bash
+swift build --product CoreWLAN                           # both, on a Mac
+swift build --product CoreWLAN --disable-default-traits  # the Private module alone
+swift test --filter CoreWLANPrivateTests
+```
 
 ## Building
 
