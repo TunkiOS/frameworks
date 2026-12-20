@@ -173,7 +173,12 @@ The shared system color catalog resolves 67 named colors for Aqua, Dark Aqua,
 Vibrant Light, and Vibrant Dark drawing appearances, using the standard
 appearance palette and default accent color.
 `Scripts/test-appkit-color-palette.sh` compares their component values with
-the system framework using public SDK calls.
+the system framework using public SDK calls. Dynamic color providers, legacy tint and color-space interfaces,
+color blending, system effects and extended-range exposure are also available.
+The system effects use appearance-specific overlay arithmetic; individual
+8-bit color components may differ slightly from the SDK's quantization.
+`Scripts/test-appkit-color-effects.sh` checks these APIs and HDR headroom.
+
 
 The macOS arm64 SDK ABI scan after adding the color-space class found 11,259 missing
 AppKit declarations and 2,134 missing documented exported symbols across the
