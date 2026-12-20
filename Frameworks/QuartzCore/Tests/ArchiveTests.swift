@@ -12,7 +12,7 @@ private func roundTrip<T: NSObject & NSSecureCoding>(_ object: T) -> T? {
                                 CASpringAnimation.self, CATransition.self, CAAnimationGroup.self,
                                 CAMediaTimingFunction.self, CAValueFunction.self,
                                 CALayer.self, CAShapeLayer.self, CAGradientLayer.self, CATextLayer.self, CAReplicatorLayer.self,
-                                CATransformLayer.self, CAConstraint.self]
+                                CATransformLayer.self, CAConstraint.self, CAEmitterCell.self]
         for cls in ours { unarchiver.setClass(cls, forClassName: NSStringFromClass(cls).components(separatedBy: ".").last!) }
         defer { unarchiver.finishDecoding() }
         return unarchiver.decodeObject(of: ours + [NSNumber.self, NSString.self, NSArray.self, NSDictionary.self, NSValue.self], forKey: NSKeyedArchiveRootObjectKey) as? T
@@ -124,5 +124,20 @@ func runArchiveTests() {
         check(copy.attribute == .maxX && copy.sourceName == "other" && copy.sourceAttribute == .minX && copy.scale == 0.5 && copy.offset == -3, "a constraint keeps its values")
     } else {
         check(false, "a constraint archives")
+    }
+
+    let child = CAEmitterCell()
+    child.birthRate = 9
+    let parentCell = CAEmitterCell()
+    parentCell.name = "spark"
+    parentCell.velocity = 40
+    parentCell.lifetime = 3
+    parentCell.color = CGColor(srgbRed: 1, green: 0, blue: 0, alpha: 1)
+    parentCell.emitterCells = [child]
+    if let copy = roundTrip(parentCell) {
+        check(copy.name == "spark" && copy.velocity == 40 && copy.lifetime == 3 && copy.birthRate == 0, "a cell keeps what was set")
+        check(copy.color != nil && copy.emitterCells?.first?.birthRate == 9, "its color and nested cells")
+    } else {
+        check(false, "a cell archives")
     }
 }
