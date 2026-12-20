@@ -6,6 +6,7 @@ import CoreImage
 import GLKit
 #endif
 import SpriteKitPrivate
+import SpriteCore
 #if canImport(AppKit) && !targetEnvironment(macCatalyst)
 import AppKit
 #else
@@ -75,5 +76,15 @@ extension SKWarpGeometryGrid {
         sources = [[0, 0], [1, 0], [0, 1], [1, 1]]
         destinations = sources
         super.init()
+    }
+}
+
+extension SKWarpGeometryGrid {
+    /// The grid as the engine's warp grid.
+    @nonobjc final var engineGrid: WarpGeometryGrid {
+        let count = vertexCount
+        let source = (0..<count).map { sourcePosition(at: $0) }
+        let destination = (0..<count).map { destPosition(at: $0) }
+        return WarpGeometryGrid(columns: numberOfColumns, rows: numberOfRows, sourcePositions: source, destinationPositions: destination)!
     }
 }
