@@ -1,0 +1,52 @@
+#pragma once
+#include <CoreGraphics/CGColorSpace.h>
+#include <stddef.h>
+
+/// An immutable image.
+typedef struct CGImage *CGImageRef;
+
+/// Indicates whether and where a bitmap stores its alpha component.
+typedef enum CGImageAlphaInfo : uint32_t {
+    kCGImageAlphaNone = 0,
+    kCGImageAlphaPremultipliedLast = 1,
+    kCGImageAlphaPremultipliedFirst = 2,
+    kCGImageAlphaLast = 3,
+    kCGImageAlphaFirst = 4,
+    kCGImageAlphaNoneSkipLast = 5,
+    kCGImageAlphaNoneSkipFirst = 6,
+    kCGImageAlphaOnly = 7
+} CGImageAlphaInfo;
+/// Encodes component and byte ordering of the bitmap.
+typedef uint32_t CGBitmapInfo;
+enum {
+    kCGBitmapAlphaInfoMask = 31,
+    kCGBitmapFloatInfoMask = 0xF00,
+    kCGBitmapFloatComponents = 0x100,
+    kCGBitmapByteOrderMask = 0x7000,
+    kCGBitmapByteOrderDefault = 0,
+    kCGBitmapByteOrder16Little = 0x1000,
+    kCGBitmapByteOrder32Little = 0x2000,
+    kCGBitmapByteOrder16Big = 0x3000,
+    kCGBitmapByteOrder32Big = 0x4000
+};
+
+/// Retains an image.
+extern CGImageRef CGImageRetain(CGImageRef image);
+/// Releases an image.
+extern void CGImageRelease(CGImageRef image);
+/// Returns the image width in pixels.
+extern size_t CGImageGetWidth(CGImageRef image);
+/// Returns the image height in pixels.
+extern size_t CGImageGetHeight(CGImageRef image);
+/// Returns the bits in one image component.
+extern size_t CGImageGetBitsPerComponent(CGImageRef image);
+/// Returns the bits in one image pixel.
+extern size_t CGImageGetBitsPerPixel(CGImageRef image);
+/// Returns the image row stride.
+extern size_t CGImageGetBytesPerRow(CGImageRef image);
+/// Returns the image color space.
+extern CGColorSpaceRef CGImageGetColorSpace(CGImageRef image);
+/// Returns the layout of the image's alpha component.
+extern CGImageAlphaInfo CGImageGetAlphaInfo(CGImageRef image);
+/// Returns the image channel and byte order information.
+extern CGBitmapInfo CGImageGetBitmapInfo(CGImageRef image);
