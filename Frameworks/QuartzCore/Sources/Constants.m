@@ -163,3 +163,15 @@ NSString * const kCARendererMetalCommandQueue = @"kCARendererMetalCommandQueue";
     return [[self alloc] init];
 }
 @end
+
+@implementation NSValue (CATransform3DAdditions)
++ (NSValue *)valueWithCATransform3D:(CATransform3D)transform {
+    return [NSValue valueWithBytes:&transform objCType:@encode(CATransform3D)];
+}
+
+- (CATransform3D)CATransform3DValue {
+    CATransform3D transform;
+    [self getValue:&transform size:sizeof(transform)];
+    return transform;
+}
+@end
