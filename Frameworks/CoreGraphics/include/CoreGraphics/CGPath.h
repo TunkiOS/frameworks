@@ -4,8 +4,8 @@
 #include <CoreFoundation/CFArray.h>
 
 /// An immutable outline, or a mutable outline under construction.
-typedef const struct CGPath *CGPathRef;
-typedef struct CGPath *CGMutablePathRef;
+typedef const struct CF_BRIDGED_TYPE(id) CGPath *CGPathRef;
+typedef struct CF_BRIDGED_TYPE(id) CGPath *CGMutablePathRef;
 
 typedef CF_ENUM(int32_t, CGLineJoin) { kCGLineJoinMiter, kCGLineJoinRound, kCGLineJoinBevel };
 typedef CF_ENUM(int32_t, CGLineCap) { kCGLineCapButt, kCGLineCapRound, kCGLineCapSquare };
@@ -16,7 +16,7 @@ extern CGPathRef _Nullable CGPathCreateCopy(CGPathRef _Nullable path) API_AVAILA
 extern CGPathRef _Nullable CGPathCreateCopyByTransformingPath(CGPathRef _Nullable path, const CGAffineTransform * _Nullable transform) API_AVAILABLE(macos(10.7), ios(5.0));
 extern CGMutablePathRef _Nullable CGPathCreateMutableCopy(CGPathRef _Nullable path) API_AVAILABLE(macos(10.2), ios(2.0));
 extern CGMutablePathRef _Nullable CGPathCreateMutableCopyByTransformingPath(CGPathRef _Nullable path, const CGAffineTransform * _Nullable transform) API_AVAILABLE(macos(10.7), ios(5.0));
-extern CGPathRef CGPathCreateWithRect(CGRect rect, const CGAffineTransform * _Nullable transform) API_AVAILABLE(macos(10.7), ios(5.0));
+extern CGPathRef CGPathCreateWithRect(CGRect rect, const CGAffineTransform * _Nullable transform) API_AVAILABLE(macos(10.5), ios(4.0));
 extern CGPathRef CGPathCreateWithEllipseInRect(CGRect rect, const CGAffineTransform * _Nullable transform) API_AVAILABLE(macos(10.7), ios(5.0));
 extern CGPathRef CGPathCreateWithRoundedRect(CGRect rect, CGFloat cornerWidth, CGFloat cornerHeight, const CGAffineTransform * _Nullable transform) API_AVAILABLE(macos(10.9), ios(7.0));
 extern void CGPathAddRoundedRect(CGMutablePathRef _Nullable path, const CGAffineTransform * _Nullable transform, CGRect rect, CGFloat cornerWidth, CGFloat cornerHeight) API_AVAILABLE(macos(10.9), ios(7.0));
