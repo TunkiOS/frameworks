@@ -56,6 +56,8 @@ enum {
 #define kEventDurationForever (-1.0)
 #define kEventDurationSecond (1.0)
 #define kEventDurationMillisecond (0.001)
+#define kEventDurationMicrosecond (0.000001)
+#define kEventDurationNanosecond (0.000000001)
 #define kEventDurationMinute (60.0)
 #define kEventDurationHour (3600.0)
 #define kEventDurationDay (86400.0)
@@ -76,6 +78,7 @@ OSStatus CreateEvent(CFAllocatorRef allocator, OSType eventClass, UInt32 kind,
                      EventTime time, EventAttributes attributes, EventRef *event);
 #define MacCreateEvent CreateEvent
 EventRef CopyEvent(EventRef event);
+EventRef CopyEventAs(EventRef event, OSType eventClass, UInt32 kind);
 EventRef RetainEvent(EventRef event);
 void ReleaseEvent(EventRef event);
 ItemCount GetEventRetainCount(EventRef event);
@@ -107,6 +110,9 @@ EventLoopRef GetCurrentEventLoop(void);
 CFTypeRef GetCFRunLoopFromEventLoop(EventLoopRef loop);
 OSStatus RunCurrentEventLoop(EventTimeout timeout);
 OSStatus QuitEventLoop(EventLoopRef loop);
+OSStatus EnableSecureEventInput(void);
+OSStatus DisableSecureEventInput(void);
+Boolean IsSecureEventInputEnabled(void);
 
 #ifdef __cplusplus
 }
