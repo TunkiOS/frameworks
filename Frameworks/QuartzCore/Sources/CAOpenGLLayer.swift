@@ -1,4 +1,4 @@
-#if os(macOS) && !targetEnvironment(macCatalyst)
+#if os(macOS) || targetEnvironment(macCatalyst)
 import CoreGraphics
 import CoreVideo
 import Foundation
