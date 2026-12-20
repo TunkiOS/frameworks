@@ -68,8 +68,18 @@ decimal mantissa conversion. The SDK-compiled test in
 `Scripts/test-foundation-numbers.sh` compares the public constructors,
 extraction methods, locale formatting, and decimal representation and
 exercises secure coding with the host coder. The replacement's keyed archive
-round trip uses its own representation; SDK archive interoperability and
-NSDecimalNumber arithmetic remain to be implemented.
+round trip uses its own representation; SDK archive interoperability
+remains to be implemented.
+
+## Decimal arithmetic
+
+FoundationPrivate implements the fixed 20-byte decimal layout, 128-bit
+coefficient arithmetic, exponent alignment, rounding, formatting, and
+calculation status codes. The native framework exports NSDecimal copying,
+compaction, comparison, normalization, arithmetic, powers, and localized
+string conversion. `Scripts/test-foundation-decimal.sh` compares these
+functions with the SDK for ordinary and extreme values. The NSDecimalNumber
+class and its behavior protocol and handler remain pending.
 
 ## ABI status
 
