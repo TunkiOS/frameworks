@@ -67,6 +67,22 @@ uses Silica's gradient drawing with Onyx2D. Shadings are sampled when drawn;
 exact continuous callback rendering and ICC-aware color interpolation remain
 incomplete.
 
+## Bitmap images
+
+The CGImage C header and exports cover raw image and mask creation, copying,
+cropping, data-provider ownership, decode arrays, rendering intent, color-space
+interpretation, PNG loading, alpha and bitmap information, and HDR metadata.
+Bitmap-context snapshots retain their original row stride and byte layout.
+CoreGraphicsPrivate exposes image layouts, shared RGB conversion, mask coverage,
+the Onyx2D PNG decoder, and HDR metadata for both native and provider adapters.
+
+The current renderer converts images to premultiplied eight-bit RGBA. PNG
+decoding uses that backend, so higher-precision PNG samples and hidden color
+under zero alpha are not preserved. JPEG decoding awaits a released portable
+codec. Extended-range statistics are approximated from raw samples; calibrated
+HDR transfer functions, embedded tone-mapping metadata, special packed
+RGBCIF10 rendering, and mask resampling remain incomplete.
+
 ## Verification
 
 - `Scripts/test-coregraphics-affine.sh` builds a standalone framework and checks
@@ -85,6 +101,9 @@ incomplete.
   pattern ownership, HDR headroom and drawing color state.
 - `Scripts/test-coregraphics-gradients.sh` verifies gradient creation, extension
   flags, shading drawing and callback ownership against the public SDK.
+- `Scripts/test-coregraphics-images.sh` verifies image layout, data-provider lifetime,
+  crop and snapshot bytes, mask drawing, PNG decoding and HDR metadata against
+  the SDK and standalone framework.
 - The released dependency graph and path and bitmap tests have been verified
   on arm64 macOS.
 
