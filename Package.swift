@@ -20,7 +20,7 @@ struct Framework {
 #if canImport(Darwin)
 let frameworks = [
     Framework(name: "QuartzCore", hasPrivate: true, hasConstants: true),
-    Framework(name: "AppKit", dependencies: ["QuartzCore"], objcPlatforms: [.macOS]),
+    Framework(name: "AppKit", dependencies: ["QuartzCore"], hasPrivate: true, objcPlatforms: [.macOS]),
     Framework(name: "UIKit", dependencies: ["QuartzCore"], hasPrivate: true, objcPlatforms: [.iOS, .macCatalyst]),
     Framework(name: "CoreWLAN", hasPrivate: true, usesPlatform: true, hasConstants: true),
     Framework(name: "PushKit", hasPrivate: true, hasConstants: true),
@@ -68,6 +68,10 @@ targets.append(.target(name: "QuartzCorePrivate",
                        swiftSettings: [.swiftLanguageMode(.v5)]))
 targets.append(.testTarget(name: "QuartzCorePrivateTests", dependencies: ["QuartzCorePrivate"],
                            path: "Frameworks/QuartzCore/Private/Tests/QuartzCorePrivateTests/Portable"))
+products.append(.library(name: "AppKitPrivate", targets: ["AppKitPrivate"]))
+targets.append(.target(name: "AppKitPrivate", path: "Frameworks/AppKit/Private/Sources/AppKitPrivate"))
+targets.append(.testTarget(name: "AppKitPrivateTests", dependencies: ["AppKitPrivate"],
+                           path: "Frameworks/AppKit/Private/Tests/AppKitPrivateTests"))
 #endif
 
 for framework in frameworks {
