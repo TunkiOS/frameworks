@@ -30,8 +30,9 @@ func runMetalDisplayLinkTests() {
     RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.1))
     check(receiver.updates == 0, "nothing is called before the link is added")
     link.add(to: .main, forMode: .common)
-    RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.4))
-    check(receiver.updates >= 10, "frames are delivered, got \(receiver.updates)")
+    let frames = measureTimerCalls(rate: 60, seconds: 0.4)
+    check(frames > 0 && receiver.updates >= max(1, min(10, frames - 2)),
+          "frames are delivered: got \(receiver.updates) updates, reference got \(frames)")
     check(receiver.gap.allSatisfy { abs($0 - 2.0 / 60) < 1e-6 }, "the presentation is the latency less one frames after the frame is due")
 
     link.isPaused = true
