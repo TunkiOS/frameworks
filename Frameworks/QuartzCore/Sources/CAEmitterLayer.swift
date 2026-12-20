@@ -9,6 +9,7 @@ extension CAEmitterLayer {
     /// Makes an emitter layer with the defaults.
     @objc override init() {
         super.init()
+        emitter.started = CACurrentMediaTime()
     }
 
     /// Makes the copy a presentation layer is: the emitter's values come along.
@@ -25,6 +26,56 @@ extension CAEmitterLayer {
         case "emitterMode": return "volume"
         case "renderMode": return "unordered"
         default: return super.defaultValue(forKey: key)
+        }
+    }
+
+    /// Fixes the moment drawn, in seconds since the emitter began.
+    @objc func _compatSetRenderTime(_ time: CFTimeInterval) { emitter.fixedTime = time }
+
+    /// Draws the particles alive now (or at the fixed moment), for rendering: each cell's image, placed, turned and scaled, tinted by the cell's color through the image as a mask.
+    @objc(_compatDrawOwnContentsInContext:) public override func _compatDrawOwnContents(in ctx: CGContext) {
+        let cells = emitterCells ?? []
+        func number(_ x: CGFloat) -> Double { Double(x) }
+        let described: [ParticleCell] = cells.map { cell in
+            var d = ParticleCell()
+            if cell.isEnabled {
+                d.birthRate = Double(cell.birthRate); d.lifetime = Double(cell.lifetime); d.lifetimeRange = Double(cell.lifetimeRange)
+                d.velocity = number(cell.velocity); d.velocityRange = number(cell.velocityRange)
+                d.emissionLongitude = number(cell.emissionLongitude); d.emissionRange = number(cell.emissionRange)
+                d.xAcceleration = number(cell.xAcceleration); d.yAcceleration = number(cell.yAcceleration)
+                d.scale = number(cell.scale); d.scaleRange = number(cell.scaleRange); d.scaleSpeed = number(cell.scaleSpeed)
+                d.spin = number(cell.spin); d.spinRange = number(cell.spinRange)
+                d.alphaSpeed = Double(cell.alphaSpeed); d.alphaRange = Double(cell.alphaRange)
+            }
+            return d
+        }
+        var system = ParticleEmitter()
+        system.birthRate = Double(emitter.birthRate); system.lifetime = Double(emitter.lifetime)
+        system.velocity = Double(emitter.velocity); system.scale = Double(emitter.scale); system.spin = Double(emitter.spin)
+        system.position = emitter.emitterPosition; system.size = emitter.emitterSize
+        system.shape = emitter.emitterShape; system.seed = emitter.seed
+        let time = emitter.fixedTime ?? (CACurrentMediaTime() - emitter.started)
+        ctx.saveGState()
+        defer { ctx.restoreGState() }
+        for particle in ParticleSimulation.particles(of: system, cells: described, at: time) {
+            let cell = cells[particle.cell]
+            guard let object = cell.contents.flatMap({ $0 as CFTypeRef }), CFGetTypeID(object) == CGImage.typeID else { continue }
+            let image = object as! CGImage
+            let unit = max(cell.contentsScale, 1)
+            let size = CGSize(width: CGFloat(image.width) / unit * CGFloat(particle.scale), height: CGFloat(image.height) / unit * CGFloat(particle.scale))
+            ctx.saveGState()
+            ctx.translateBy(x: particle.position.x, y: particle.position.y)
+            ctx.rotate(by: CGFloat(particle.rotation))
+            let rect = CGRect(x: -size.width / 2, y: -size.height / 2, width: size.width, height: size.height)
+            ctx.setAlpha(CGFloat(particle.alpha))
+            if let color = cell.color {
+                ctx.clip(to: rect, mask: image)
+                ctx.setFillColor(color)
+                ctx.fill(rect)
+            } else {
+                ctx.draw(image, in: rect)
+            }
+            ctx.restoreGState()
         }
     }
 
