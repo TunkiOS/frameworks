@@ -78,8 +78,8 @@ the Onyx2D PNG decoder, and HDR metadata for both native and provider adapters.
 
 The current renderer converts images to premultiplied eight-bit RGBA. PNG
 decoding uses that backend, so higher-precision PNG samples and hidden color
-under zero alpha are not preserved. JPEG decoding awaits a released portable
-codec. Extended-range statistics are approximated from raw samples; calibrated
+under zero alpha are not preserved. JPEG decoding uses swift-jpeg for gray, RGB
+and CMYK samples. Extended-range statistics are approximated from raw samples; calibrated
 HDR transfer functions, embedded tone-mapping metadata, special packed
 RGBCIF10 rendering, and mask resampling remain incomplete.
 
