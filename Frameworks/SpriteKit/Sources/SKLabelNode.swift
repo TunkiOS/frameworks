@@ -115,7 +115,12 @@ extension SKLabelNode {
         case 3: .bottom
         default: .baseline
         }
-        if let attributed = attributedValue {
+        if var attributed = attributedValue {
+            if linesValue != 1, layoutWidthValue > 0, let mode = LabelTruncation.mode(of: attributed), LabelTruncation.keepsParagraphsOnOneLine(mode) {
+                // Each paragraph stays on one line: shortened to the width, or left whole when clipping.
+                attributed = LabelTruncation.truncated(attributed, mode: mode, width: layoutWidthValue)
+                label.preferredMaxLayoutWidth = 0
+            }
             label.text = attributed.string
             label.color = .white
             label.attributedText = runs(of: attributed)
