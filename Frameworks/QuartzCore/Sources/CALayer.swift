@@ -1409,15 +1409,6 @@ extension CALayer {
     }
 
     /// The object that lays out the sublayers when the delegate does not.
-    /// The constraints that place the layer.
-    @objc var constraints: [CAConstraint]? {
-        get { state.constraints.isEmpty ? nil : state.constraints }
-        set { state.constraints = newValue ?? [] }
-    }
-
-    /// Adds a constraint after the ones the layer has.
-    @objc func addConstraint(_ c: CAConstraint) { state.constraints.append(c) }
-
     @objc var layoutManager: CALayoutManager? {
         get { state.layoutManager }
         set { state.layoutManager = newValue }
@@ -1664,4 +1655,14 @@ extension CATransform3D {
     fileprivate var isPlanar: Bool {
         m13 == 0 && m14 == 0 && m23 == 0 && m24 == 0 && m31 == 0 && m32 == 0 && m34 == 0 && m43 == 0 && m33 == 1 && m44 == 1
     }
+}
+
+@objc(CAConstraintLayoutManager) @implementation
+extension CALayer {
+    @objc var constraints: [CAConstraint]? {
+        get { state.constraints.isEmpty ? nil : state.constraints }
+        set { state.constraints = newValue ?? [] }
+    }
+
+    @objc func addConstraint(_ c: CAConstraint) { state.constraints.append(c) }
 }
