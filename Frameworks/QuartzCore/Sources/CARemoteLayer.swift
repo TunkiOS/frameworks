@@ -1,6 +1,7 @@
-#if os(macOS) || targetEnvironment(macCatalyst)
 import Foundation
 import QuartzCorePrivate
+
+#if os(macOS) || targetEnvironment(macCatalyst)
 
 private let remoteClients = ContextRegistry()
 
@@ -41,22 +42,28 @@ extension CARemoteLayerServer {
     /// The cross-process Mach service is currently unavailable.
     @objc var serverPort: mach_port_t { 0 }
 }
+#endif
 
 @objc(CARemoteLayerServer) @implementation
 extension CALayer {
     @objc(layerWithRemoteClientId:) convenience init(remoteClientId identifier: UInt32) {
         self.init()
+        #if os(macOS) || targetEnvironment(macCatalyst)
         if let client = remoteClients.object(identifier) as? CARemoteLayerClient, let root = client.layer {
             bounds = root.bounds
             contents = root.contents
             backgroundColor = root.backgroundColor
         }
+        #endif
     }
 
     /// Creates a local copy of the known client's layer, or an empty layer.
     @objc(_layerForRemoteClientId:) private class func layerForRemoteClientId(_ identifier: UInt32) -> CALayer {
+        #if os(macOS) || targetEnvironment(macCatalyst)
         guard let client = remoteClients.object(identifier) as? CARemoteLayerClient, let root = client.layer else { return CALayer() }
         return root.presentation() ?? CALayer()
+        #else
+        return CALayer()
+        #endif
     }
 }
-#endif
