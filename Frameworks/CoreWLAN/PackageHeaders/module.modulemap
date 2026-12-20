@@ -1,0 +1,4 @@
+module CoreWLANHeaders {
+    umbrella header "CoreWLAN/CoreWLAN.h"
+    export *
+}
