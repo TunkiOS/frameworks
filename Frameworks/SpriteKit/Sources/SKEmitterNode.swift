@@ -105,7 +105,7 @@ extension SKEmitterNode {
         set { emitter.particleSize = newValue == .zero ? nil : newValue.vector }
     }
     /// Kept as given: particles run no action of their own in the engine.
-    var particleAction: SKAction? { get { actionReference } set { actionReference = newValue } }
+    var particleAction: SKAction? { get { actionReference } set { actionReference = newValue; emitter.particleAction = newValue?.engineAction } }
     var fieldBitMask: UInt32 {
         get { fieldMaskValue }
         set { fieldMaskValue = newValue; emitter.fieldBitMask = PhysicsCategory(rawValue: newValue) }
@@ -122,15 +122,15 @@ extension SKEmitterNode {
         get { _attributeValues }
         set { _attributeValues = newValue; emitter.attributeValues = newValue.engineValues }
     }
-    /// Kept as given: the engine draws every particle in the emitter's own order.
     var particleRenderOrder: SKParticleRenderOrder {
         get { SKParticleRenderOrder(rawValue: renderOrderValue) ?? SKParticleRenderOrder(rawValue: 0)! }
-        set { renderOrderValue = newValue.rawValue }
+        set {
+            renderOrderValue = newValue.rawValue
+            emitter.particleRenderOrder = ParticleEmitter.RenderOrder(rawValue: Int(newValue.rawValue)) ?? .oldestLast
+        }
     }
-    /// Kept as given: the engine gives every particle the same depth.
-    var particleZPositionRange: CGFloat { get { zRangeValue } set { zRangeValue = newValue } }
-    /// Kept as given: the engine gives every particle the same depth.
-    var particleZPositionSpeed: CGFloat { get { zSpeedValue } set { zSpeedValue = newValue } }
+    var particleZPositionRange: CGFloat { get { zRangeValue } set { zRangeValue = newValue; emitter.particleZPositionRange = Float(newValue) } }
+    var particleZPositionSpeed: CGFloat { get { zSpeedValue } set { zSpeedValue = newValue; emitter.particleZPositionSpeed = Float(newValue) } }
     @objc(init) public required override init() {
         super.init()
         install()
