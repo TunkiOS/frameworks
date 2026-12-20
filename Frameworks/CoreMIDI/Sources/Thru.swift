@@ -1,3 +1,4 @@
+import CoreMIDIPrivate
 import Foundation
 
 // Thru connections: routes held by the MIDI system that copy data from
