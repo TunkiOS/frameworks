@@ -29,10 +29,12 @@ extension CBCentral {
 
     fileprivate var updateLength: UInt = 20
 
-    var maximumUpdateValueLength: UInt { updateLength }
+    var maximumUpdateValueLength: UInt { CBPlatform.shared.locked { updateLength } }
 }
 
 extension CBCentral {
+    @nonobjc func setMaximumUpdateValueLength(_ length: Int) { updateLength = UInt(max(20, length)) }
+
     /// Makes a central for a device name the platform gave.
     @nonobjc convenience init(deviceName: String, maximumUpdateValueLength: Int = 20) {
         self.init()

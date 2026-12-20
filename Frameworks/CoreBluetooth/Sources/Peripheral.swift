@@ -24,9 +24,7 @@ extension CBPeripheral {
     var ancsAuthorized: Bool { false }
 
     func readRSSI() {
-        manager?.refuse(self, "reading the signal strength") { delegate, peripheral, error in
-            delegate.peripheral?(peripheral, didReadRSSI: NSNumber(value: 0), error: error)
-        }
+        manager?.readRSSI(of: self)
     }
 
     @objc(discoverServices:)
@@ -36,9 +34,7 @@ extension CBPeripheral {
 
     @objc(discoverIncludedServices:forService:)
     func discoverIncludedServices(_ includedServiceUUIDs: [CBUUID]?, for service: CBService) {
-        manager?.refuse(self, "discovering included services") { delegate, peripheral, error in
-            delegate.peripheral?(peripheral, didDiscoverIncludedServicesFor: service, error: error)
-        }
+        manager?.discoverIncludedServices(of: self, in: service, matching: includedServiceUUIDs)
     }
 
     @objc(discoverCharacteristics:forService:)
@@ -68,23 +64,17 @@ extension CBPeripheral {
 
     @objc(discoverDescriptorsForCharacteristic:)
     func discoverDescriptors(for characteristic: CBCharacteristic) {
-        manager?.refuse(self, "discovering descriptors") { delegate, peripheral, error in
-            delegate.peripheral?(peripheral, didDiscoverDescriptorsFor: characteristic, error: error)
-        }
+        manager?.discoverDescriptors(of: self, in: characteristic)
     }
 
     @objc(readValueForDescriptor:)
     func readValue(for descriptor: CBDescriptor) {
-        manager?.refuse(self, "reading a descriptor") { delegate, peripheral, error in
-            delegate.peripheral?(peripheral, didUpdateValueFor: descriptor, error: error)
-        }
+        manager?.read(descriptor, of: self)
     }
 
     @objc(writeValue:forDescriptor:)
     func writeValue(_ data: Data, for descriptor: CBDescriptor) {
-        manager?.refuse(self, "writing a descriptor") { delegate, peripheral, error in
-            delegate.peripheral?(peripheral, didWriteValueFor: descriptor, error: error)
-        }
+        manager?.write(data, to: descriptor, of: self)
     }
 
     @objc(startChannelSoundingSession:)
@@ -98,9 +88,7 @@ extension CBPeripheral {
 
     @objc(openL2CAPChannel:)
     func openL2CAPChannel(_ PSM: CBL2CAPPSM) {
-        manager?.refuse(self, "opening an L2CAP channel") { delegate, peripheral, error in
-            delegate.peripheral?(peripheral, didOpen: nil, error: error)
-        }
+        manager?.openL2CAPChannel(of: self, psm: PSM)
     }
 }
 

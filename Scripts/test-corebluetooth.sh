@@ -27,3 +27,7 @@ darwin_swiftc macosx -target "$target" -sdk "$sdk" -swift-version 5 -F "$out" -I
 cp -R "$out/CoreBluetooth.framework" "$out/Frameworks-link" 2>/dev/null || true
 rm -rf "$out/Frameworks-link"
 DYLD_FRAMEWORK_PATH="$PWD/$out" "$out/corebluetooth-tests" "$PWD/$out/libMockPlatform.dylib"
+darwin_swiftc macosx -target "$target" -sdk "$sdk" -swift-version 5 -F "$out" -I "$tkp" -I "$out/.package-modules" \
+    Frameworks/CoreBluetooth/Tests/gatt-instances.swift -framework CoreBluetooth \
+    -Xlinker -rpath -Xlinker "@executable_path" -o "$out/gatt-instance-tests"
+DYLD_FRAMEWORK_PATH="$PWD/$out" "$out/gatt-instance-tests" "$PWD/$out/libMockPlatform.dylib"
