@@ -18,10 +18,10 @@ GraphiteEvents supplies the event values, reference identity, queue ownership
 and secure-input state. HIToolboxPrivate supplies the portable thread loop
 and coercion integration.
 
-The text input source uses a retained Core Foundation dictionary as its
-internal reference, so its CF type ID matches the reference but is not a
-distinct registered type. Additional installed layouts, input methods and
-desktop selection changes remain pending.
+The text input source is a retained Core Foundation runtime object with its
+own registered type ID. Its properties come from Graphite’s keyboard layout.
+Additional installed layouts, input methods and desktop selection changes
+remain pending.
 
 The ABI fixture exercises reference lifetimes, copy identity and parameters
 against public Carbon APIs on macOS. Desktop input delivery, the platform's
