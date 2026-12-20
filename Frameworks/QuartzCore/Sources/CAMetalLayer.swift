@@ -87,6 +87,30 @@ extension CAMetalLayer {
         set { metal.displaySyncEnabled = newValue }
     }
 
+    /// Draws the texture of the drawable presented last, over the layer's bounds.
+    @objc(_compatDrawOwnContentsInContext:) public override func _compatDrawOwnContents(in ctx: CGContext) {
+        guard let texture = metal.presentedTexture as? MTLTexture, let image = Self.image(of: texture) else { return }
+        ctx.draw(image, in: bounds)
+    }
+
+    /// A picture of a texture's pixels, for the 8-bit formats; nil for others or for textures the CPU cannot read.
+    @nonobjc private final class func image(of texture: MTLTexture) -> CGImage? {
+        let bitmap: CGBitmapInfo
+        switch texture.pixelFormat {
+        case .bgra8Unorm, .bgra8Unorm_srgb: bitmap = [.byteOrder32Little, CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedFirst.rawValue)]
+        case .rgba8Unorm, .rgba8Unorm_srgb: bitmap = [.byteOrder32Big, CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue)]
+        default: return nil
+        }
+        guard texture.storageMode != .private else { return nil }
+        let width = texture.width, height = texture.height
+        var pixels = [UInt8](repeating: 0, count: width * height * 4)
+        pixels.withUnsafeMutableBytes { texture.getBytes($0.baseAddress!, bytesPerRow: width * 4, from: MTLRegionMake2D(0, 0, width, height), mipmapLevel: 0) }
+        guard let provider = CGDataProvider(data: Data(pixels) as CFData) else { return nil }
+        return CGImage(width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: width * 4,
+                       space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: bitmap, provider: provider, decode: nil,
+                       shouldInterpolate: false, intent: .defaultIntent)
+    }
+
     /// The next texture to draw into: nil when there is no device or drawable size, or when
     /// none comes free in a second (or at all, with timeouts off).
     @objc func nextDrawable() -> CAMetalDrawable? {
@@ -147,6 +171,7 @@ final class MetalDrawable: NSObject, CAMetalDrawable {
         let limit = state.maximumDrawableCount
         if presented {
             presentedTime = CACurrentMediaTime()
+            state.presentedTexture = texture
             state.pool.givePresented(texture, key: key, limit: limit, interval: state.displaySyncEnabled ? 16_666_667 : 0)
             for handler in handlers { handler(self) }
         } else {
