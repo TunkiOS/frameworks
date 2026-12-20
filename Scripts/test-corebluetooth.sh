@@ -19,10 +19,10 @@ mkdir -p "$out"
 INSTALL_NAME=@rpath/CoreBluetooth.framework/Versions/A/CoreBluetooth \
     Scripts/build-framework.sh CoreBluetooth "$out" >/dev/null
 darwin_clang macosx -target "$target" -isysroot "$sdk" -dynamiclib -Wall -I "$tkp" \
-    CoreBluetooth/Tests/MockPlatform.c -o "$out/libMockPlatform.dylib"
+    Frameworks/CoreBluetooth/Tests/MockPlatform.c -o "$out/libMockPlatform.dylib"
 # Swift finds the framework's module through -F; its headers need no -I.
 darwin_swiftc macosx -target "$target" -sdk "$sdk" -swift-version 5 -F "$out" -I "$tkp" \
-    CoreBluetooth/Tests/main.swift -framework CoreBluetooth \
+    Frameworks/CoreBluetooth/Tests/main.swift -framework CoreBluetooth \
     -Xlinker -rpath -Xlinker "@executable_path" -o "$out/corebluetooth-tests"
 cp -R "$out/CoreBluetooth.framework" "$out/Frameworks-link" 2>/dev/null || true
 rm -rf "$out/Frameworks-link"
