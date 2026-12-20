@@ -50,8 +50,15 @@ let packageDependencies: [Package.Dependency] = []
 
 var products: [Product] = [
     .library(name: "FoundationPrivate", targets: ["FoundationPrivate"]),
+    .library(name: "CoreGraphicsPrivate", type: .dynamic, targets: ["CoreGraphicsPrivate"]),
 ]
 var targets: [Target] = [
+    .target(name: "CoreGraphicsPrivate", dependencies: [
+        .product(name: "Silica", package: "Silica"),
+        .product(name: "SilicaOnyx2D", package: "Silica"),
+    ], path: "Frameworks/CoreGraphics/Private/Sources/CoreGraphicsPrivate"),
+    .testTarget(name: "CoreGraphicsPrivateTests", dependencies: ["CoreGraphicsPrivate"],
+                path: "Frameworks/CoreGraphics/Private/Tests/CoreGraphicsPrivateTests"),
     .target(name: "FoundationPrivate", path: "Frameworks/Foundation/Private/Sources/FoundationPrivate"),
     .testTarget(name: "FoundationPrivateTests", dependencies: ["FoundationPrivate"],
                 path: "Frameworks/Foundation/Private/Tests/FoundationPrivateTests"),
@@ -146,7 +153,8 @@ let package = Package(
         .default(enabledTraits: ["ObjC"]),
     ],
     dependencies: packageDependencies + [
-        .package(url: "https://github.com/PureSwift/Bluetooth.git", exact: "8.2.2", traits: ["DisableCoreBluetoothInterop"])
+        .package(url: "https://github.com/PureSwift/Bluetooth.git", exact: "8.2.2", traits: ["DisableCoreBluetoothInterop"]),
+        .package(url: "https://github.com/PureSwift/Silica.git", exact: "3.2.1", traits: ["Onyx2D"]),
     ],
     targets: targets
 )
