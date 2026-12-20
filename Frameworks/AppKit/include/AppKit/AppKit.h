@@ -1,6 +1,7 @@
 #import <Foundation/Foundation.h>
 #import <AppKit/NSActionCell.h>
 #import <AppKit/NSApplication.h>
+#import <AppKit/NSAppearance.h>
 #import <AppKit/NSBitmapImageRep.h>
 #import <AppKit/NSButton.h>
 #import <AppKit/NSButtonCell.h>
