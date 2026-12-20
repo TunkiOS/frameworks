@@ -51,6 +51,7 @@ static void verify(Class numberClass) {
     NSDecimal invalid = notANumber.decimalValue;
     assert(NSDecimalIsNotANumber(&invalid));
     assert([notANumber compare:integer] == NSOrderedAscending);
+    assert([notANumber compare:small] == NSOrderedDescending);
     assert([integer compare:notANumber] == NSOrderedDescending);
     assert([notANumber compare:[numberClass numberWithDouble:NAN]] == NSOrderedSame);
     assert([numberClass numberWithDouble:INFINITY].longLongValue == LLONG_MAX);
