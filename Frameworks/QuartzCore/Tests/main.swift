@@ -11,6 +11,7 @@ runConstantTests()
 
 runRenderTests()
 runConstraintTests()
+runArchiveTests()
 runSpecialLayerTests()
 runLayerAnimationTests()
 runAnimationLifecycleTests()
