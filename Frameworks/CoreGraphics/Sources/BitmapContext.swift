@@ -278,6 +278,110 @@ public func contextAddEllipse(_ value: OpaquePointer?, _ r: CGRect) {
     context(value)?.addEllipse(in: rect(r))
 }
 
+/// Appends rectangles to the current path.
+@c(CGContextAddRects)
+public func contextAddRects(_ value: OpaquePointer?, _ rectangles: UnsafePointer<CGRect>?, _ count: Int) {
+    guard let rectangles, count > 0 else { return }
+    context(value)?.addRects(UnsafeBufferPointer(start: rectangles, count: count).map(rect))
+}
+
+/// Appends connected points.
+@c(CGContextAddLines)
+public func contextAddLines(_ value: OpaquePointer?, _ points: UnsafePointer<CGPoint>?, _ count: Int) {
+    guard let points, count > 0 else { return }
+    context(value)?.addLines(between: UnsafeBufferPointer(start: points, count: count).map { Point(x: $0.x, y: $0.y) })
+}
+
+/// Adds an arc around a center.
+@c(CGContextAddArc)
+public func contextAddArc(_ value: OpaquePointer?, _ x: Double, _ y: Double, _ radius: Double,
+                          _ start: Double, _ end: Double, _ clockwise: Int32) {
+    context(value)?.addArc(center: Point(x: x, y: y), radius: radius, startAngle: start, endAngle: end, clockwise: clockwise != 0)
+}
+
+/// Adds a tangent arc.
+@c(CGContextAddArcToPoint)
+public func contextAddArcToPoint(_ value: OpaquePointer?, _ x1: Double, _ y1: Double, _ x2: Double, _ y2: Double, _ radius: Double) {
+    context(value)?.addArc(tangent1End: Point(x: x1, y: y1), tangent2End: Point(x: x2, y: y2), radius: radius)
+}
+
+/// Appends a path in user coordinates.
+@c(CGContextAddPath)
+public func contextAddPath(_ value: OpaquePointer?, _ path: OpaquePointer?) {
+    guard let path = pathValue(path) else { return }
+    context(value)?.addPath(path)
+}
+
+/// Reports whether the current path is empty.
+@c(CGContextIsPathEmpty)
+public func contextIsPathEmpty(_ value: OpaquePointer?) -> Bool { context(value)?.isPathEmpty ?? true }
+
+/// Returns the current path position.
+@c(CGContextGetPathCurrentPoint)
+public func contextCurrentPoint(_ value: OpaquePointer?) -> CGPoint {
+    let point = context(value)?.currentPoint ?? .zero
+    return CGPoint(x: point.x, y: point.y)
+}
+
+/// Returns the bounds including control points.
+@c(CGContextGetPathBoundingBox)
+public func contextPathBounds(_ value: OpaquePointer?) -> CGRect {
+    guard let graphics = context(value), !graphics.isPathEmpty else {
+        return CGRect(origin: CGPoint(x: .infinity, y: .infinity), size: CGSize(width: 0, height: 0))
+    }
+    let bounds = graphics.path.controlPointBounds
+    return CGRect(origin: CGPoint(x: bounds.origin.x, y: bounds.origin.y), size: CGSize(width: bounds.size.width, height: bounds.size.height))
+}
+
+/// Makes an immutable copy of the current path.
+@c(CGContextCopyPath)
+public func contextCopyPath(_ value: OpaquePointer?) -> OpaquePointer? {
+    guard let graphics = context(value), !graphics.isPathEmpty else { return nil }
+    return makePath(graphics.path)
+}
+
+private func drawMode(_ mode: CGPathDrawingMode) -> Silica.DrawingMode? {
+    Silica.DrawingMode(rawValue: UInt8(clamping: mode.rawValue))
+}
+
+/// Tests the filled or stroked area of the current path.
+@c(CGContextPathContainsPoint)
+public func contextContainsPoint(_ value: OpaquePointer?, _ point: CGPoint, _ mode: CGPathDrawingMode) -> Bool {
+    guard let graphics = context(value), let mode = drawMode(mode) else { return false }
+    let position = Point(x: point.x, y: point.y)
+    switch mode {
+    case .fill: return graphics.pathContains(position)
+    case .evenOddFill: return graphics.pathContains(position, using: .evenOdd)
+    case .stroke: return graphics.path.strokedPath(graphics.strokeStyle).contains(position)
+    case .fillStroke:
+        return graphics.pathContains(position) || graphics.path.strokedPath(graphics.strokeStyle).contains(position)
+    case .evenOddFillStroke:
+        return graphics.pathContains(position, using: .evenOdd) || graphics.path.strokedPath(graphics.strokeStyle).contains(position)
+    }
+}
+
+/// Paints the current path.
+@c(CGContextDrawPath)
+public func contextDrawPath(_ value: OpaquePointer?, _ mode: CGPathDrawingMode) {
+    guard let mode = drawMode(mode) else { return }
+    bitmap(value)?.storage.draw { $0.drawPath(using: mode) }
+}
+
+/// Uses the even-odd interior as the clipping region.
+@c(CGContextEOClip)
+public func contextEOClip(_ value: OpaquePointer?) {
+    context(value)?.clip(using: .evenOdd)
+}
+
+/// Replaces the current path with its stroked outline.
+@c(CGContextReplacePathWithStrokedPath)
+public func contextStrokeOutline(_ value: OpaquePointer?) {
+    guard let graphics = context(value) else { return }
+    let outline = graphics.path.strokedPath(graphics.strokeStyle)
+    graphics.beginPath()
+    graphics.addPath(outline)
+}
+
 /// Fills a path using nonzero winding.
 @c(CGContextFillPath)
 public func contextFillPath(_ value: OpaquePointer?) {
