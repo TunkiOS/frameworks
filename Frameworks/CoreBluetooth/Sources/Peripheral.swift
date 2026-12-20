@@ -1,3 +1,4 @@
+import CoreBluetoothPrivate
 import Foundation
 
 @objc @implementation
