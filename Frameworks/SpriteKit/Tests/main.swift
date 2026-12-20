@@ -26,3 +26,9 @@ let copy = original.copy() as! SKTransition
 precondition(!copy.pausesIncomingScene && copy.pausesOutgoingScene)
 copy.pausesOutgoingScene = false
 precondition(original.pausesOutgoingScene)
+
+// Factories that Swift imports as initializers still make objects of the right class.
+precondition(SKUniform(name: "u").isKind(of: SKUniform.self))
+precondition(SKSpriteNode(color: .red, size: CGSize(width: 4, height: 2)).anchorPoint == CGPoint(x: 0.5, y: 0.5))
+precondition(SKNode().xScale == 1 && SKNode().alpha == 1)
+precondition(SKScene(size: CGSize(width: 10, height: 10)) is SKNode)
