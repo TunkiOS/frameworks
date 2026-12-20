@@ -109,6 +109,8 @@ extension NSView {
     private var viewTranslatesMask = true
     private var viewNeedsLayout = true
     private var viewNeedsDisplay = false
+    /// The part that needs to be drawn again, in the view's coordinates; null when there is none.
+    @nonobjc var drawingDirtyRect = NSRect.null
     private var viewTrackingAreas: [NSTrackingArea] = []
 
     /// Makes a view with the frame; its bounds start at the origin.
@@ -241,8 +243,9 @@ extension NSView {
             // A view that joins a window has to lay out and to draw.
             viewNeedsLayout = true
             viewNeedsDisplay = true
+            drawingDirtyRect = .infinite
         } else {
-            viewNeedsDisplay = false
+            clearDisplayMark()
         }
         for subview in viewSubviews { subview.moveToWindow(newWindow) }
         viewDidMoveToWindow()
@@ -624,36 +627,38 @@ extension NSView {
     /// Whether the view must draw again. QUIRK: a view that is in no window cannot be marked; the mark stays off. Observed by marking a view that was in no window and reading the flag back, on macOS 27.0.1; pinned by ViewTests.
     @objc var needsDisplay: Bool {
         get { viewNeedsDisplay }
-        set { viewNeedsDisplay = newValue && window != nil }
+        set { if newValue { markNeedsDisplay() } else { clearDisplayMark() } }
     }
-    /// Marks the view as needing display; the rectangle is not kept.
-    @objc(setNeedsDisplayInRect:) func setNeedsDisplay(_ invalidRect: NSRect) { markNeedsDisplay() }
+    /// Marks the rectangle, in the view's coordinates, as needing to draw again.
+    @objc(setNeedsDisplayInRect:) func setNeedsDisplay(_ invalidRect: NSRect) { markNeedsDisplay(invalidRect) }
     /// Draws nothing; for a subclass.
     @objc(drawRect:) func draw(_ dirtyRect: NSRect) {}
     /// Called before drawing; nothing here.
     @objc func viewWillDraw() {}
 
-    private func markNeedsDisplay() { if window != nil { viewNeedsDisplay = true } }
-
-    private func displayTree(onlyMarked: Bool) {
-        if !onlyMarked || viewNeedsDisplay {
-            viewWillDraw()
-            viewNeedsDisplay = false
-        }
-        for subview in viewSubviews where !subview.viewHidden { subview.displayTree(onlyMarked: onlyMarked) }
+    private func markNeedsDisplay(_ rect: NSRect = .infinite) {
+        guard window != nil, !rect.isEmpty else { return }
+        viewNeedsDisplay = true
+        drawingDirtyRect = drawingDirtyRect.union(rect)
     }
 
-    /// Displays the view and its subviews if the window is visible; nothing is drawn, only the marks cleared.
+    /// Forgets that the view needs to draw.
+    @nonobjc final func clearDisplayMark() {
+        viewNeedsDisplay = false
+        drawingDirtyRect = .null
+    }
+
+    /// Draws the view and its subviews, and what is behind them, if the window is visible.
     @objc func display() {
         guard window?.isVisible == true else { return }
         layoutSubtreeIfNeeded()
-        displayTree(onlyMarked: false)
+        ViewRenderer.display(self, rect: nil, onlyMarked: false)
     }
-    /// Displays the marked views if the window is visible.
+    /// Draws the marked parts if the window is visible.
     @objc func displayIfNeeded() {
         guard window?.isVisible == true else { return }
         layoutSubtreeIfNeeded()
-        displayTree(onlyMarked: true)
+        ViewRenderer.display(self, rect: nil, onlyMarked: true)
     }
 
     // MARK: Tracking
