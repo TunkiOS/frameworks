@@ -358,6 +358,19 @@ let burstPixels = snapshot(burst, crop: CGRect(x: -3, y: -3, width: 6, height: 6
 let burstCenter = texel(burstPixels, 3, 3)
 precondition(burstCenter[0] > 250 && burstCenter[1] < 5 && burstCenter[3] > 250, "particles draw in the particle color \(burstCenter)")
 
+// A particle action runs on every particle: one that fades them out leaves nothing to draw.
+let fading = SKEmitterNode()
+fading.particleBirthRate = 1000; fading.particleLifetime = 10; fading.particleSize = CGSize(width: 6, height: 6)
+fading.particleColor = SKColor(red: 1, green: 0, blue: 0, alpha: 1); fading.particleColorBlendFactor = 1
+fading.particleAction = SKAction.fadeAlpha(to: 0, duration: 0.05)
+fading.numParticlesToEmit = 200
+fading.particleRenderOrder = .oldestFirst
+fading.particleZPositionRange = 4; fading.particleZPositionSpeed = 1
+fading.advanceSimulationTime(0.5)
+precondition(particleCount(fading) > 100)
+let fadedTexel = texel(snapshot(fading, crop: CGRect(x: -3, y: -3, width: 6, height: 6)), 3, 3)
+precondition(fadedTexel[3] < 5, "a fade-out particle action hides the particles \(fadedTexel) \(particleCount(fading))")
+
 // SKCropNode: only the part of the content under the mask's opaque pixels shows.
 let cropHost = SKNode()
 let cropper = SKCropNode()
