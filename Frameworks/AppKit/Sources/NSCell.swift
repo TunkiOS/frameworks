@@ -1,3 +1,4 @@
+#if os(macOS)
 import Foundation
 
 // A cell holds the value and the look of a control: an object value, a font,
@@ -382,3 +383,4 @@ extension NSCell {
     /// No: a plain cell is not followed with the mouse.
     @objc var _compatTracksMouse: Bool { false }
 }
+#endif

@@ -1,3 +1,4 @@
+#if os(macOS)
 import Foundation
 
 // The state of the pointer: which cursor is current, a stack for temporary
@@ -100,3 +101,4 @@ extension NSCursor {
     /// Does nothing.
     @objc(mouseExited:) func mouseExited(_ event: NSEvent) {}
 }
+#endif

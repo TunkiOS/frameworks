@@ -1,3 +1,4 @@
+#if os(macOS)
 import Foundation
 
 // A bitmap is a buffer of samples. Chunky bitmaps keep a pixel's samples side
@@ -196,3 +197,4 @@ extension NSBitmapImageRep {
         }
     }
 }
+#endif

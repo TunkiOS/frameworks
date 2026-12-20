@@ -8,16 +8,29 @@ import Foundation
 public enum Structure {
     case point(CGPoint), size(CGSize), rect(CGRect)
 
+    /// Reads the encoded geometry from a boxed value.
     public init?(_ value: Any?) {
         guard let value = value as? NSValue else { return nil }
         let encoding = String(cString: value.objCType)
-        if encoding.hasPrefix("{CGPoint") || encoding.hasPrefix("{NSPoint") {
-            self = .point(value.pointValue)
-        } else if encoding.hasPrefix("{CGSize") || encoding.hasPrefix("{NSSize") {
-            self = .size(value.sizeValue)
-        } else if encoding.hasPrefix("{CGRect") || encoding.hasPrefix("{NSRect") {
-            self = .rect(value.rectValue)
-        } else {
+        var size = 0
+        NSGetSizeAndAlignment(value.objCType, &size, nil)
+        switch encoding.prefix(while: { $0 != "=" }) {
+        case "{CGPoint", "{NSPoint", "{_NSPoint":
+            guard size == MemoryLayout<CGPoint>.size else { return nil }
+            var point = CGPoint.zero
+            value.getValue(&point, size: size)
+            self = .point(point)
+        case "{CGSize", "{NSSize", "{_NSSize":
+            guard size == MemoryLayout<CGSize>.size else { return nil }
+            var dimensions = CGSize.zero
+            value.getValue(&dimensions, size: size)
+            self = .size(dimensions)
+        case "{CGRect", "{NSRect", "{_NSRect":
+            guard size == MemoryLayout<CGRect>.size else { return nil }
+            var rect = CGRect.zero
+            value.getValue(&rect, size: size)
+            self = .rect(rect)
+        default:
             return nil
         }
     }

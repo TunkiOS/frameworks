@@ -1,3 +1,4 @@
+#if os(macOS)
 import Foundation
 
 private func menuNotification(_ name: String) -> Notification.Name { Notification.Name("NSMenu" + name + "Notification") }
@@ -248,3 +249,4 @@ extension NSMenu {
         return copy
     }
 }
+#endif

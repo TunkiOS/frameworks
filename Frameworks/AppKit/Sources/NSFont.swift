@@ -1,3 +1,4 @@
+#if os(macOS)
 import Foundation
 import CoreGraphics
 
@@ -295,3 +296,4 @@ extension NSFont {
         return hasher.finalize()
     }
 }
+#endif

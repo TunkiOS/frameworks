@@ -24,13 +24,12 @@ concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
-
 jobs:
   frameworks:
     name: Frameworks ${{ matrix.name }}
     runs-on: xcode-27
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     timeout-minutes: 120
     strategy:
       fail-fast: false
@@ -150,6 +149,19 @@ jobs:
           Scripts/test-implemented-framework.sh QuartzCore
           TEST_ON_MACOS=1 Scripts/test-implemented-framework.sh QuartzCore
 
+      - name: Test Swift package consumers
+        if: matrix.artifact == 'macos-arm64'
+        run: Scripts/test-swift-package.sh
+
+      - name: Build Swift package for iOS
+        if: startsWith(matrix.artifact, 'ios-')
+        env:
+          PACKAGE_TARGET: ${{ matrix.target }}
+        run: |
+          sdk=iphoneos
+          case "$PACKAGE_TARGET" in *-simulator) sdk=iphonesimulator ;; esac
+          swift build --triple "$PACKAGE_TARGET" --sdk "$(xcrun --sdk "$sdk" --show-sdk-path)"
+
       - name: Build System
         env:
           OVERLAY_TARGET: ${{ matrix.target }}
@@ -173,6 +185,15 @@ jobs:
           path: swift-overlays-${{ matrix.artifact }}.tar.gz
           retention-days: 7
 
+  swift-package-linux:
+    name: Swift package Linux
+    runs-on: ubuntu-latest
+    container: swift:6.4
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test
+      - run: swift build --product CoreWLAN --disable-default-traits
+
   # Swift's runtime and standard library from swift.org's sources
   # (Scripts/build-swift-runtime.sh) for iOS arm64 and for macOS on both
   # architectures. The first build takes about an hour; the cache keeps the
@@ -180,6 +201,8 @@ jobs:
   swift-stdlib:
     name: Swift standard library ${{ matrix.target }}
     runs-on: xcode-27
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     timeout-minutes: 240
     strategy:
       fail-fast: false
@@ -219,7 +242,7 @@ jobs:
   release:
     name: Release
     if: startsWith(github.ref, 'refs/tags/')
-    needs: [frameworks, swift-stdlib]
+    needs: [frameworks, swift-stdlib, swift-package-linux]
     runs-on: ubuntu-latest
     permissions:
       contents: write

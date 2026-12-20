@@ -1,3 +1,4 @@
+#if os(macOS)
 import Foundation
 
 // A view's geometry is a chain of transforms from its own coordinates to
@@ -646,3 +647,4 @@ extension NSView {
     /// Whether the activating click is also delivered; no here.
     @objc(acceptsFirstMouse:) func acceptsFirstMouse(for event: NSEvent?) -> Bool { false }
 }
+#endif

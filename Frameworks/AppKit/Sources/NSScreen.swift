@@ -1,3 +1,4 @@
+#if os(macOS)
 import Foundation
 
 // A screen is a few numbers a platform backend fills in. Until it does, the
@@ -67,3 +68,4 @@ extension NSScreen {
     /// Replaces the list of screens; for a platform backend.
     @objc(_compatSetScreens:) class func _compatSet(screens: [NSScreen]) { ScreenState.list = screens }
 }
+#endif

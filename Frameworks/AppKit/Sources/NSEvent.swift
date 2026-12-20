@@ -1,3 +1,4 @@
+#if os(macOS)
 import Foundation
 
 @objc @implementation
@@ -139,3 +140,4 @@ private final class StoredEvent: NSEvent {
     override var data1: Int { first }
     override var data2: Int { second }
 }
+#endif

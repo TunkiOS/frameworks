@@ -1,3 +1,4 @@
+#if os(macOS)
 import Foundation
 
 /// The settings a save and restore keep.
@@ -107,3 +108,4 @@ extension NSGraphicsContext {
     /// Records the stroke color.
     @objc(_compatSetStrokeColor:) func _compatSetStroke(_ color: NSColor) { contextState.stroke = color }
 }
+#endif

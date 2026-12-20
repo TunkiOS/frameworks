@@ -1,3 +1,4 @@
+#if os(macOS)
 import Foundation
 
 // Window state shared by every window: which one is key and which is main,
@@ -475,3 +476,4 @@ extension NSWindow {
     /// The delegate, not retained.
     @objc weak var delegate: (any NSWindowDelegate)?
 }
+#endif

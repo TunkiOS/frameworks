@@ -1,3 +1,4 @@
+#if os(macOS)
 import Foundation
 
 // A text field: a control with a text cell. A field that is editable and the
@@ -259,3 +260,4 @@ extension NSTextField {
         }
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if os(macOS)
 import Foundation
 
 // An image is a size, a list of representations, a template flag and an
@@ -83,3 +84,4 @@ extension NSImage {
         @objc(isValid) get { !imageReps.isEmpty || imageSize != .zero }
     }
 }
+#endif

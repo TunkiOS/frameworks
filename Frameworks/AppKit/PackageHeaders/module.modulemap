@@ -1,0 +1,5 @@
+module AppKitHeaders {
+    umbrella header "AppKit/AppKit.h"
+    export *
+    module * { export * }
+}

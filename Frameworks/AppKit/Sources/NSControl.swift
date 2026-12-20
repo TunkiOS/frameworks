@@ -1,3 +1,4 @@
+#if os(macOS)
 import Foundation
 
 // A control keeps its values in its cell. One made without a cell (NSControl
@@ -309,3 +310,4 @@ extension NSControl {
         if bounds.contains(point) && mask != 0 { performClick(nil) }
     }
 }
+#endif

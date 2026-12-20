@@ -1,0 +1,4 @@
+module MobileWiFiHeaders {
+    umbrella header "MobileWiFi/MobileWiFi.h"
+    export *
+}

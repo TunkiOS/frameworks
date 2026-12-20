@@ -11,17 +11,26 @@ frameworks, and Swift-only frameworks, built for the Darwin ABI.
   their own Objective-C headers (`include/<Name>`) and Swift implementation
   (`Sources`). A framework's `Private` folder holds the Swift module with its
   logic and that module's tests.
-- `Package.swift` declares each framework as one library product, named for
-  the framework, with its Private module and its Objective-C interface. The
-  `ObjC` trait, on by default, builds the Objective-C interface on Apple
-  platforms; without it (`--disable-default-traits`), or on Linux, only the
-  Private modules compile.
+- `Package.swift` declares one library product per supported framework. Each
+  product is imported as `<Name>Kit` and reexports the Private module (where
+  present), the Objective-C headers, and the Swift implementation. The
+  `ObjC` trait, on by default, includes the Objective-C interface on macOS,
+  iOS, and Mac Catalyst (AppKit is macOS only). Disable it when consuming a
+  product to use its Private module alone.
+- On a Linux host, the package exposes `CoreWLAN` with its portable Private
+  module and no external dependencies. QuartzCorePrivate requires CoreGraphics
+  and CoreText and is available on Darwin.
 
 ```bash
 swift build --product CoreWLAN                           # both, on a Mac
 swift build --product CoreWLAN --disable-default-traits  # the Private module alone
 swift test --filter CoreWLANPrivateTests
 ```
+
+An external Swift package can add the `UIKit` product normally and import
+`UIKitKit`. `CoreWLANKit` also works with the `ObjC` trait disabled, including
+on Linux. Framework header targets use the module maps in `PackageHeaders/`,
+which reference the same headers used by the standalone framework builds.
 
 ## Building
 
