@@ -2,13 +2,10 @@ import CoreGraphicsPrivate
 import Foundation
 import Silica
 
-private final class NativeColorSpace: NSObject {
-    let components = 3
-}
-
 private final class NativeBitmapContext: NSObject {
     let storage: BitmapStorage
     let colorSpace: NativeColorSpace
+    @objc(_cfTypeID) func cfTypeID() -> UInt { NativeGraphicsTypeID.context }
 
     init(storage: BitmapStorage, colorSpace: NativeColorSpace) {
         self.storage = storage
@@ -21,6 +18,7 @@ private final class NativeImage: NSObject {
     let colorSpace: NativeColorSpace
     let bytesPerRow: Int
     let bitmapInfo: UInt32
+    @objc(_cfTypeID) func cfTypeID() -> UInt { NativeGraphicsTypeID.image }
 
     init(image: Silica.Image, source: NativeBitmapContext) {
         self.image = image
@@ -34,10 +32,6 @@ private func image(_ value: OpaquePointer?) -> NativeImage? {
     value.map { Unmanaged<NativeImage>.fromOpaque(UnsafeRawPointer($0)).takeUnretainedValue() }
 }
 
-private func colorSpace(_ value: OpaquePointer?) -> NativeColorSpace? {
-    value.map { Unmanaged<NativeColorSpace>.fromOpaque(UnsafeRawPointer($0)).takeUnretainedValue() }
-}
-
 private func bitmap(_ value: OpaquePointer?) -> NativeBitmapContext? {
     value.map { Unmanaged<NativeBitmapContext>.fromOpaque(UnsafeRawPointer($0)).takeUnretainedValue() }
 }
@@ -45,30 +39,6 @@ private func bitmap(_ value: OpaquePointer?) -> NativeBitmapContext? {
 private func retained<T: AnyObject>(_ value: T) -> OpaquePointer {
     OpaquePointer(Unmanaged.passRetained(value).toOpaque())
 }
-
-/// Creates the device RGB color space.
-@c(CGColorSpaceCreateDeviceRGB)
-public func createDeviceRGB() -> OpaquePointer? { retained(NativeColorSpace()) }
-
-/// Retains a color space.
-@c(CGColorSpaceRetain)
-public func retainColorSpace(_ value: OpaquePointer?) -> OpaquePointer? {
-    colorSpace(value).map { retained($0) }
-}
-
-/// Releases a color space.
-@c(CGColorSpaceRelease)
-public func releaseColorSpace(_ value: OpaquePointer?) {
-    if let value { Unmanaged<NativeColorSpace>.fromOpaque(UnsafeRawPointer(value)).release() }
-}
-
-/// Returns the color space's component count.
-@c(CGColorSpaceGetNumberOfComponents)
-public func colorSpaceComponents(_ value: OpaquePointer?) -> Int { colorSpace(value)?.components ?? 0 }
-
-/// Returns the color space model.
-@c(CGColorSpaceGetModel)
-public func colorSpaceModel(_ value: OpaquePointer?) -> Int32 { value == nil ? -1 : 1 }
 
 /// Creates a bitmap context with a caller-provided or allocated buffer.
 @c(CGBitmapContextCreate)
@@ -83,7 +53,7 @@ public func bitmapCreateWithData(_ data: UnsafeMutableRawPointer?, _ width: Int,
                                  _ bits: Int, _ row: Int, _ space: OpaquePointer?, _ info: UInt32,
                                  _ callback: (@convention(c) (UnsafeMutableRawPointer?, UnsafeMutableRawPointer?) -> Void)?,
                                  _ releaseInfo: UnsafeMutableRawPointer?) -> OpaquePointer? {
-    guard bits == 8, let space = colorSpace(space) else { return nil }
+    guard bits == 8, let space = colorSpace(space), space.descriptor.model == 1 else { return nil }
     let release: ((UnsafeMutableRawPointer) -> Void)? = callback.map { function in
         { buffer in function(releaseInfo, buffer) }
     }
@@ -129,6 +99,10 @@ public func bitmapGetAlphaInfo(_ value: OpaquePointer?) -> UInt32 { bitmapGetInf
 /// Returns the bitmap information.
 @c(CGBitmapContextGetBitmapInfo)
 public func bitmapGetInfo(_ value: OpaquePointer?) -> UInt32 { bitmap(value)?.storage.bitmapInfo ?? 0 }
+
+/// Returns the context's Core Foundation identity.
+@c(CGContextGetTypeID)
+public func graphicsContextTypeID() -> UInt { NativeGraphicsTypeID.context }
 
 /// Retains a graphics context.
 @c(CGContextRetain)
@@ -439,6 +413,10 @@ public func contextDrawImage(_ value: OpaquePointer?, _ destination: CGRect, _ s
     guard let source = image(source) else { return }
     bitmap(value)?.storage.draw { $0.draw(source.image, in: rect(destination)) }
 }
+
+/// Returns the image's Core Foundation identity.
+@c(CGImageGetTypeID)
+public func imageTypeID() -> UInt { NativeGraphicsTypeID.image }
 
 /// Retains the image.
 @c(CGImageRetain)
