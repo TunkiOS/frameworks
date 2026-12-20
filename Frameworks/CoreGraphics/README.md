@@ -24,8 +24,8 @@ used by the provider adapter.
 caller-owned or allocated 32-bit RGB buffers, preserving row padding and
 supporting premultiplied or skipped alpha in default, big-endian and little-endian
 byte orders. Native context functions expose bitmap creation, drawing state,
-paths, clipping and immutable image snapshots. Public color spaces currently
-support device RGB. The renderer dependency is pinned to Silica 3.2.1.
+paths, clipping and immutable image snapshots. Bitmap rendering supports RGB
+color spaces. The renderer dependency is pinned to Silica 3.2.1.
 
 ## Path geometry
 
@@ -33,6 +33,18 @@ Native paths use the portable Silica path value. The path APIs include creation,
 copying, mutable edits, transforms, bounds, containment, element traversal,
 boolean operations, subdivision, dashing and stroking. Drawing contexts can
 copy or append paths and use them for drawing, clipping and hit testing.
+
+## Color spaces and data providers
+
+Native color spaces and providers use portable color space descriptors, ICC
+profile storage and data-provider storage. The C interfaces cover named,
+device, indexed, pattern and calibrated spaces, ICC profile data, property
+lists and direct and sequential data providers with callback ownership.
+The graphics object types expose distinct Core Foundation type identifiers.
+Generated RGB and grayscale profiles approximate the published color space
+primaries and transfer functions. Full color conversion, profiles for all
+named spaces, Lab calibration, network URL providers and platform color space
+creation remain incomplete.
 
 ## Verification
 
@@ -46,6 +58,8 @@ copy or append paths and use them for drawing, clipping and hit testing.
   against SDK behavior.
 - `Scripts/test-coregraphics-path.sh` runs the same path and context fixture
   against the system and the standalone implementation.
+- `Scripts/test-coregraphics-color-spaces.sh` compares color spaces, provider
+  callback lifetimes and Core Foundation type identifiers against SDK behavior.
 - The released dependency graph and path and bitmap tests have been verified
   on arm64 macOS.
 
@@ -54,6 +68,6 @@ copy or append paths and use them for drawing, clipping and hit testing.
 This is an incremental implementation. All declarations in
 `CGAffineTransform.h` have a corresponding exported symbol. The geometry header provides rectangle operations, constants and dictionary
 representations. All documented CGPath function exports are present. Additional
-color-space and image formats, CF type integration, drawing state, fonts, PDF,
+color conversion and image formats, CGColor, drawing state, fonts, PDF,
 display services and Swift overlay compatibility remain pending. The
 standalone framework is not yet a general replacement for CoreGraphics.
