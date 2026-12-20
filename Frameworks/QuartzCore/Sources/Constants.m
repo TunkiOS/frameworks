@@ -104,6 +104,8 @@ CAValueFunctionName const kCAValueFunctionTranslateX = @"translateX";
 CAValueFunctionName const kCAValueFunctionTranslateY = @"translateY";
 CAValueFunctionName const kCAValueFunctionTranslateZ = @"translateZ";
 
+const CAFrameRateRange CAFrameRateRangeDefault = { 0, 0, 0 };
+
 const CATransform3D CATransform3DIdentity = {
     1, 0, 0, 0,
     0, 1, 0, 0,
