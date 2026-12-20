@@ -117,7 +117,7 @@ jobs:
 
       - name: Test CoreWLANPrivate
         if: matrix.artifact == 'macos-arm64'
-        working-directory: Frameworks/CoreWLANPrivate
+        working-directory: Frameworks/CoreWLAN/Private
         run: swift test
 
       - name: Test CoreWLAN
@@ -143,7 +143,7 @@ jobs:
       # tested as built for Mac Catalyst and for macOS.
       - name: Test QuartzCorePrivate
         if: matrix.artifact == 'macos-arm64'
-        working-directory: Frameworks/QuartzCorePrivate
+        working-directory: Frameworks/QuartzCore/Private
         run: swift test
 
       - name: Test QuartzCore
