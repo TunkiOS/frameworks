@@ -123,6 +123,10 @@ private func rect(_ value: CGRect) -> Silica.Rect {
 
 private func context(_ value: OpaquePointer?) -> GraphicsContext? { bitmap(value)?.storage.bitmap.graphics }
 
+func drawBitmapContext(_ value: OpaquePointer?, _ operation: (GraphicsContext) -> Void) {
+    bitmap(value)?.storage.draw(operation)
+}
+
 /// Saves the drawing state.
 @c(CGContextSaveGState)
 public func contextSave(_ value: OpaquePointer?) {
