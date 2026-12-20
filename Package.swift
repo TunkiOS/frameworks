@@ -34,7 +34,7 @@ let frameworks = [
     Framework(name: "WatchConnectivity", hasPrivate: true, hasConstants: true, objcPlatforms: [.iOS, .macCatalyst]),
 ]
 let packageDependencies: [Package.Dependency] = [
-    .package(url: "https://github.com/TunkiOS/Platform.git", revision: "1b64c28f7eafba1b7a10ec2564f9f2c6182ea7ad"),
+    .package(url: "https://github.com/TunkiOS/Platform.git", exact: "0.2.0"),
 ]
 #else
 // QuartzCorePrivate's portable subset is declared below.
