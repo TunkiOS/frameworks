@@ -25,6 +25,14 @@ The provider models a device with no passcode, no biometric sensor and no compan
 Real credential verification needs a platform capability not yet defined; the platform layer would
 need a user-verification service (passcode state, biometric enrollment, a prompt) and a secret store.
 
+## Deferred exports
+
+The SDK's library also exports names no public header declares: the ratchet and storage classes
+(`LARatchet*`, `LAStorage`), the authentication-method classes (`LAAuthenticationMethod*`,
+`LAExtractablePassword`), some `_LA*` constants and functions, and the Swift symbols of its private
+overlay. They are not part of the documented interface and are not implemented; `Scripts/abi-inventory`
+lists them per target in `ABI-UNDOCUMENTED.md`.
+
 ## Building and testing
 
 ```sh
