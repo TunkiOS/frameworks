@@ -450,3 +450,10 @@ precondition(close(swivel.calculateAccumulatedFrame().height, 5, 1e-3))
 swivel.xRotation = 0
 swivel.xScale = 2
 precondition(swivel.xScale == 2 && close(swivel.calculateAccumulatedFrame().width, 20, 1e-3))
+
+// A child added without another reference keeps its wrapper alive.
+do {
+    let holder = SKNode()
+    holder.addChild(SKSpriteNode(color: .red, size: CGSize(width: 1, height: 1)))
+    precondition(holder.children.count == 1 && holder.children[0] is SKSpriteNode)
+}
