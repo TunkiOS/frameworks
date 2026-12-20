@@ -96,11 +96,12 @@ extension SKSpriteNode {
     var anchorPoint: CGPoint { get { CGPoint(sprite.anchorPoint) } set { sprite.anchorPoint = newValue.vector } }
     var size: CGSize { get { CGSize(sprite.size) } set { sprite.size = newValue.vector } }
     @objc(scaleToSize:) func scale(to size: CGSize) { sprite.size = size.vector }
-    var shader: SKShader? { get { shaderReference } set { shaderReference = newValue } }
+    var shader: SKShader? { get { shaderReference } set { shaderReference = newValue; sprite.shader = newValue?.engineShader } }
     @nonobjc private var _attributeValues: [String : SKAttributeValue] = [:]
-    public override var attributeValues: [String : SKAttributeValue] { get { _attributeValues } set { _attributeValues = newValue } }
-    @objc(valueForAttributeNamed:) public override func value(forAttributeNamed key: String) -> SKAttributeValue? { _attributeValues[key] }
-    @objc(setValue:forAttributeNamed:) public override func setValue(_ value: SKAttributeValue, forAttribute key: String) { _attributeValues[key] = value }
+    public override var attributeValues: [String : SKAttributeValue] {
+        get { _attributeValues }
+        set { _attributeValues = newValue; sprite.attributeValues = newValue.engineValues }
+    }
     @objc(init) public required override init() {
         super.init()
         install(SpriteGraph.Sprite(texture: nil, color: .white, size: .zero))
