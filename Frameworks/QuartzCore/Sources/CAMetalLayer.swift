@@ -70,7 +70,7 @@ extension CAMetalLayer {
     }
 
     /// Whether contents beyond the standard range are wanted.
-    @objc var wantsExtendedDynamicRangeContent: Bool {
+    @objc public override var wantsExtendedDynamicRangeContent: Bool {
         get { metal.wantsExtendedDynamicRangeContent }
         set { metal.wantsExtendedDynamicRangeContent = newValue }
     }
