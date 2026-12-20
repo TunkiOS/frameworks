@@ -1,0 +1,4 @@
+module SpriteKitHeaders {
+    umbrella header "SpriteKit/SpriteKit.h"
+    export *
+}
