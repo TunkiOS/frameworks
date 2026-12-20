@@ -32,6 +32,7 @@ protocol RadioListener: AnyObject {
     func radioInstanceWritten(request: UInt64, error: NSError?)
     func radioInstanceNotifications(request: UInt64, enabled: Bool, error: NSError?)
     func radioDatabaseInvalidated(device: String)
+    func radioRSSIRead(request: UInt64, rssi: Int, error: NSError?)
 }
 
 extension RadioListener {
@@ -48,6 +49,7 @@ extension RadioListener {
     func radioInstanceWritten(request: UInt64, error: NSError?) {}
     func radioInstanceNotifications(request: UInt64, enabled: Bool, error: NSError?) {}
     func radioDatabaseInvalidated(device: String) {}
+    func radioRSSIRead(request: UInt64, rssi: Int, error: NSError?) {}
 }
 
 /// What a peripheral manager needs from the radio's server side.
@@ -215,6 +217,10 @@ final class CBPlatform: @unchecked Sendable {
             handler.databaseInvalidated = { _, device in
                 let peer = String(cString: device!)
                 CBPlatform.shared.eachListener { $0.radioDatabaseInvalidated(device: peer) }
+            }
+            handler.rssiRead = { _, request, _, rssi, result in
+                let error = gattError(result)
+                CBPlatform.shared.routed(request) { $0.radioRSSIRead(request: request, rssi: Int(rssi), error: error) }
             }
             client.pointee.setHandler(&handler)
         }
