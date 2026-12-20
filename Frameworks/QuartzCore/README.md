@@ -137,7 +137,7 @@ public API, and `Tests/LayerTests.swift` pins them.
 ## QuartzCorePrivate
 
 The logic that does not depend on Objective-C types lives in the sibling
-`QuartzCorePrivate` framework (`Frameworks/QuartzCorePrivate`, also a Swift
+`QuartzCorePrivate` framework (`Frameworks/QuartzCore/Private`, also a Swift
 package): timing, Bézier and spring solvers, keyframes, the animation
 evaluator, value functions, key paths into structures and transforms, the
 transaction stack, the animation clock, and the stored values of the
