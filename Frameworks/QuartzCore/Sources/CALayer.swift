@@ -1200,6 +1200,9 @@ extension CALayer {
         perform("contents") { state.contents = image }
     }
 
+    /// Draws what a subclass keeps, for rendering; layers draw nothing here.
+    @objc(_compatDrawOwnContentsInContext:) func _compatDrawOwnContents(in ctx: CGContext) {}
+
     /// Draws the layer and its sublayers into the context; see the header.
     @objc(renderInContext:) func render(in ctx: CGContext) {
         let shown = presentation() ?? self
@@ -1231,6 +1234,7 @@ extension CALayer {
         } else if state.contents == nil, state.delegate != nil || subclassDraws {
             draw(in: ctx)
         }
+        _compatDrawOwnContents(in: ctx)
         let children = original.state.sublayers.enumerated()
             .sorted { ($0.element.state.zPosition, $0.offset) < ($1.element.state.zPosition, $1.offset) }
         for (_, child) in children {

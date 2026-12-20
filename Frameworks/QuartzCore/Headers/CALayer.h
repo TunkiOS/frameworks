@@ -420,6 +420,9 @@ typedef NS_OPTIONS(NSUInteger, CACornerMask) {
 /// opacity. Like the system's, it leaves out masks, filters, shadows and
 /// depth in transforms, and the layer's own transform and superlayers.
 - (void)renderInContext:(CGContextRef)ctx;
+/// Draws what a subclass keeps beyond a layer's own values, over the
+/// layer's background and contents, for rendering. Layers draw nothing here.
+- (void)_compatDrawOwnContentsInContext:(CGContextRef)ctx;
 
 @end
 
