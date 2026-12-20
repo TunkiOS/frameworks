@@ -1,4 +1,5 @@
 #import <Foundation/Foundation.h>
+#import <QuartzCore/CABase.h>
 #import <QuartzCore/CATransaction.h>
 #import <QuartzCore/CATransform3D.h>
 #import <QuartzCore/CALayer.h>
@@ -15,3 +16,9 @@
 #import <QuartzCore/CATransformLayer.h>
 #import <QuartzCore/CAEmitterCell.h>
 #import <QuartzCore/CAEmitterLayer.h>
+#import <QuartzCore/CAConstraintLayoutManager.h>
+#import <QuartzCore/CAEAGLLayer.h>
+#import <QuartzCore/CAMetalLayer.h>
+#import <QuartzCore/CAFilter.h>
+#import <QuartzCore/CABackdropLayer.h>
+#import <QuartzCore/CAOpenGLLayer.h>

@@ -5,36 +5,38 @@ import Foundation
 // settings and the time, so it can be checked with chosen times.
 
 /// The timing settings of one animation, copied out of it.
-struct AnimationTiming {
-    var beginTime: Double = 0
-    var duration: Double = 0
-    var speed: Float = 1
-    var timeOffset: Double = 0
-    var repeatCount: Float = 0
-    var repeatDuration: Double = 0
-    var autoreverses = false
-    var fillMode = "removed"
+public struct AnimationTiming {
+    public var beginTime: Double = 0
+    public var duration: Double = 0
+    public var speed: Float = 1
+    public var timeOffset: Double = 0
+    public var repeatCount: Float = 0
+    public var repeatDuration: Double = 0
+    public var autoreverses = false
+    public var fillMode = "removed"
+
+    public init() {}
 
     /// The length of a pass out and, when reversing, back.
-    func cycle(duration d: Double) -> Double { d * (autoreverses ? 2 : 1) }
+    public func cycle(duration d: Double) -> Double { d * (autoreverses ? 2 : 1) }
 
     /// How long the animation is active, in its own time, for a pass of
     /// `d` seconds: a repeat duration wins over a count, and a count of
     /// zero is one pass.
-    func activeDuration(duration d: Double) -> Double {
+    public func activeDuration(duration d: Double) -> Double {
         if repeatDuration > 0 { return repeatDuration }
         let count = repeatCount > 0 ? Double(repeatCount) : 1
         return count.isInfinite ? .infinity : cycle(duration: d) * count
     }
 
     /// The animation's own time at a time of its parent's clock.
-    func localTime(at parentTime: Double) -> Double {
+    public func localTime(at parentTime: Double) -> Double {
         (parentTime - beginTime) * Double(speed) + timeOffset
     }
 
     /// The time of the parent's clock when the animation ends; infinity
     /// when it never does (it repeats for ever, or does not move forward).
-    func endTime(duration d: Double) -> Double {
+    public func endTime(duration d: Double) -> Double {
         let rate = Double(speed)
         guard rate > 0 else { return .infinity }
         return beginTime + max(activeDuration(duration: d) - timeOffset, 0) / rate
@@ -45,7 +47,7 @@ struct AnimationTiming {
     /// has no effect then. `holdsEnd` makes the end count as a time at
     /// which the animation still has effect, which an animation inside a
     /// group needs while the group is still running.
-    func progress(at parentTime: Double, duration d: Double, holdsEnd: Bool = false) -> Double? {
+    public func progress(at parentTime: Double, duration d: Double, holdsEnd: Bool = false) -> Double? {
         let fillsBackwards = fillMode == "backwards" || fillMode == "both"
         var fillsForwards = fillMode == "forwards" || fillMode == "both"
         var t = localTime(at: parentTime)
@@ -71,7 +73,7 @@ struct AnimationTiming {
     /// How many whole passes have been completed at a time of the
     /// parent's clock, for cumulative animations; passes are counted
     /// to where the animation ends.
-    func completedPasses(at parentTime: Double, duration d: Double) -> Double {
+    public func completedPasses(at parentTime: Double, duration d: Double) -> Double {
         guard d > 0 else { return 0 }
         let t = min(max(localTime(at: parentTime), 0), activeDuration(duration: d))
         return (t / cycle(duration: d)).rounded(.down)

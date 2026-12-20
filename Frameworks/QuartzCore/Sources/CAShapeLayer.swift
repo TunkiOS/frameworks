@@ -1,29 +1,6 @@
 import CoreGraphics
 import Foundation
-
-/// The values of a shape layer, apart from the layer's own.
-private final class ShapeLayerState {
-    var path: CGPath?
-    var fillColor: CGColor? = sRGBColor(0, 0, 0)
-    var fillRule = CAShapeLayerFillRule(rawValue: "non-zero")
-    var strokeColor: CGColor?
-    var strokeStart: CGFloat = 0
-    var strokeEnd: CGFloat = 1
-    var lineWidth: CGFloat = 1
-    var miterLimit: CGFloat = 10
-    var lineCap = CAShapeLayerLineCap(rawValue: "butt")
-    var lineJoin = CAShapeLayerLineJoin(rawValue: "miter")
-    var lineDashPhase: CGFloat = 0
-    var lineDashPattern: [NSNumber]?
-
-    func copyValues(from other: ShapeLayerState) {
-        path = other.path; fillColor = other.fillColor; fillRule = other.fillRule
-        strokeColor = other.strokeColor; strokeStart = other.strokeStart; strokeEnd = other.strokeEnd
-        lineWidth = other.lineWidth; miterLimit = other.miterLimit
-        lineCap = other.lineCap; lineJoin = other.lineJoin
-        lineDashPhase = other.lineDashPhase; lineDashPattern = other.lineDashPattern
-    }
-}
+import QuartzCorePrivate
 
 @objc @implementation
 extension CAShapeLayer {
@@ -35,6 +12,12 @@ extension CAShapeLayer {
     }
 
     /// Makes the copy a presentation layer is: the shape's values come along.
+    /// Makes the layer from an archive.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
+
+    /// Archiving is secure.
+    @objc public override class var supportsSecureCoding: Bool { true }
+
     @objc(initWithLayer:) override init(layer: Any) {
         super.init(layer: layer)
         if let other = layer as? CAShapeLayer { shape.copyValues(from: other.shape) }
@@ -54,6 +37,40 @@ extension CAShapeLayer {
         }
     }
 
+    /// Fills and strokes the path, for rendering. The stroke covers the part of the path's length between start and end.
+    @objc(_compatDrawOwnContentsInContext:) public override func _compatDrawOwnContents(in ctx: CGContext) {
+        guard let path = shape.path else { return }
+        ctx.saveGState()
+        defer { ctx.restoreGState() }
+        if let fill = shape.fillColor {
+            ctx.setFillColor(fill)
+            ctx.addPath(path)
+            ctx.fillPath(using: shape.fillRule == "even-odd" ? .evenOdd : .winding)
+        }
+        guard let stroke = shape.strokeColor, shape.lineWidth > 0 else { return }
+        ctx.setStrokeColor(stroke)
+        ctx.setLineWidth(shape.lineWidth)
+        ctx.setMiterLimit(shape.miterLimit)
+        ctx.setLineCap(shape.lineCap == "round" ? .round : shape.lineCap == "square" ? .square : .butt)
+        ctx.setLineJoin(shape.lineJoin == "round" ? .round : shape.lineJoin == "bevel" ? .bevel : .miter)
+        if let dashes = shape.lineDashPattern, !dashes.isEmpty {
+            ctx.setLineDash(phase: shape.lineDashPhase, lengths: dashes.map { CGFloat($0.doubleValue) })
+        }
+        let start = min(max(shape.strokeStart, 0), 1), end = min(max(shape.strokeEnd, 0), 1)
+        guard end > start else { return }
+        if start > 0 || end < 1 {
+            // Cut the stretch out of the path by length; curves become short straight pieces.
+            let trimmed = CGMutablePath()
+            for line in PathTrimming.trim(PathTrimming.polylines(of: path), from: start, to: end) {
+                trimmed.addLines(between: line)
+            }
+            ctx.addPath(trimmed)
+        } else {
+            ctx.addPath(path)
+        }
+        ctx.strokePath()
+    }
+
     /// The outline that is filled and stroked.
     @objc var path: CGPath? {
         get { shape.path }
@@ -68,8 +85,8 @@ extension CAShapeLayer {
 
     /// The rule that decides what a self-crossing path fills.
     @objc var fillRule: CAShapeLayerFillRule {
-        get { shape.fillRule }
-        set { updateValue("fillRule", in: shape, \.fillRule, to: newValue) }
+        get { CAShapeLayerFillRule(rawValue: shape.fillRule) }
+        set { updateValue("fillRule", in: shape, \.fillRule, to: newValue.rawValue) }
     }
 
     /// The stroke color.
@@ -104,14 +121,14 @@ extension CAShapeLayer {
 
     /// The shape of the stroke's ends.
     @objc var lineCap: CAShapeLayerLineCap {
-        get { shape.lineCap }
-        set { updateValue("lineCap", in: shape, \.lineCap, to: newValue) }
+        get { CAShapeLayerLineCap(rawValue: shape.lineCap) }
+        set { updateValue("lineCap", in: shape, \.lineCap, to: newValue.rawValue) }
     }
 
     /// The shape of the stroke where segments meet.
     @objc var lineJoin: CAShapeLayerLineJoin {
-        get { shape.lineJoin }
-        set { updateValue("lineJoin", in: shape, \.lineJoin, to: newValue) }
+        get { CAShapeLayerLineJoin(rawValue: shape.lineJoin) }
+        set { updateValue("lineJoin", in: shape, \.lineJoin, to: newValue.rawValue) }
     }
 
     /// How far into the dash pattern the stroke starts.

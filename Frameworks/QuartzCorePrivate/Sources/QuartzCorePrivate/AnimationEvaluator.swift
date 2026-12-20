@@ -5,55 +5,52 @@ import Foundation
 // through it is, and the value at that point. The classes' `_compat`
 // methods call in here.
 
-enum AnimationEvaluator {
+public enum AnimationEvaluator {
     /// The length of a pass: the animation's duration if it has one; else
     /// a spring's settling time; else what a group around it lasts; else a quarter second.
-    static func duration(of animation: CAAnimation, inherited: Double? = nil) -> Double {
-        let state = animation.state
+    public static func duration(of state: AnimationState, inherited: Double? = nil) -> Double {
         if state.timing.duration > 0 { return state.timing.duration }
-        if animation is CASpringAnimation { return state.spring.settlingDuration }
+        if state.kind == .spring { return state.spring.settlingDuration }
         return inherited ?? 0.25
     }
 
     /// The values an animation gives, by key path, put into `result`.
     /// A group's children keep time on the group's own clock, and are
     /// held at their last value while the group still runs.
-    static func collect(_ animation: CAAnimation, at time: Double, models: [String: Any], inherited: Double? = nil,
+    public static func collect(_ state: AnimationState, at time: Double, models: [String: Any], inherited: Double? = nil,
                         inGroup: Bool = false, into result: inout [String: Any]) {
-        let state = animation.state
-        let d = duration(of: animation, inherited: inherited)
+        let d = duration(of: state, inherited: inherited)
         guard let progress = state.timing.progress(at: time, duration: d, holdsEnd: inGroup) else { return }
-        if animation is CAAnimationGroup {
-            for child in state.animations ?? [] {
+        if state.kind == .group {
+            for child in state.childStates ?? [] {
                 collect(child, at: progress * d, models: models, inherited: d, inGroup: true, into: &result)
             }
             return
         }
-        guard animation is CAPropertyAnimation, let key = state.keyPath,
-              let value = value(of: animation, progress: progress, duration: d, model: models[key], passes: state.timing.completedPasses(at: time, duration: d))
+        guard state.kind.isProperty, let key = state.keyPath,
+              let value = value(of: state, progress: progress, duration: d, model: models[key], passes: state.timing.completedPasses(at: time, duration: d))
         else { return }
         result[key] = value.object
     }
 
     /// A property animation's value at a given progress through a pass.
-    static func value(of animation: CAAnimation, progress: Double, duration d: Double, model: Any?, passes: Double) -> AnimatedValue? {
-        let state = animation.state
+    public static func value(of state: AnimationState, progress: Double, duration d: Double, model: Any?, passes: Double) -> AnimatedValue? {
         let base = AnimatedValue(model)
         var result: AnimatedValue?
-        if animation is CAKeyframeAnimation {
-            let eased = state.timingFunction?._compatValue(atProgress: progress) ?? progress
+        if state.kind == .keyframe {
+            let eased = state.easing?(progress) ?? progress
             result = keyframeValue(state, at: eased)
         } else {
-            let eased = animation is CASpringAnimation ? state.spring.progress(at: progress * d)
-                : state.timingFunction?._compatValue(atProgress: progress) ?? progress
+            let eased = state.kind == .spring ? state.spring.progress(at: progress * d)
+                : state.easing?(progress) ?? progress
             result = basicValue(state, base: base, at: eased)
         }
         guard var value = result else { return nil }
-        if let function = state.valueFunction { value = applying(function, to: value) }
+        if let transform = state.valueTransform { value = applying(transform, to: value) }
         if state.cumulative, passes > 0 {
-            let end = animation is CAKeyframeAnimation ? keyframeValue(state, at: 1) : basicValue(state, base: base, at: 1)
+            let end = state.kind == .keyframe ? keyframeValue(state, at: 1) : basicValue(state, base: base, at: 1)
             if var end {
-                if let function = state.valueFunction { end = applying(function, to: end) }
+                if let transform = state.valueTransform { end = applying(transform, to: end) }
                 for _ in 0..<Int(min(passes, 1000)) { value = AnimatedValue.add(value, end) }
             }
         }
@@ -83,7 +80,7 @@ enum AnimationEvaluator {
         let solver = KeyframeSolver(
             mode: state.calculationMode,
             keyTimes: state.keyTimes?.map { $0.doubleValue } ?? [],
-            easing: (state.timingFunctions ?? []).map { function in { function._compatValue(atProgress: $0) } },
+            easing: state.easings,
             tension: state.tensionValues?.map { $0.doubleValue } ?? [],
             continuity: state.continuityValues?.map { $0.doubleValue } ?? [],
             bias: state.biasValues?.map { $0.doubleValue } ?? [])
@@ -97,10 +94,10 @@ enum AnimationEvaluator {
 
     /// The transform a value function makes of numbers, as a transform
     /// value; anything that is not a number or a list of numbers stays as it is.
-    private static func applying(_ function: CAValueFunction, to value: AnimatedValue) -> AnimatedValue {
+    private static func applying(_ transform: ([Double]) -> [Double], to value: AnimatedValue) -> AnimatedValue {
         switch value.kind {
         case .number, .list:
-            let entries = function._compatTransformEntries(forValues: value.scalars.map { NSNumber(value: $0) }).map { $0.doubleValue }
+            let entries = transform(value.scalars)
             return AnimatedValue(kind: .structure(encoding: "{CATransform3D=dddddddddddddddd}", role: .transform3D), scalars: entries)
         default: return value
         }

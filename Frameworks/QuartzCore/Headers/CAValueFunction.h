@@ -6,32 +6,32 @@ NS_ASSUME_NONNULL_BEGIN
 typedef NSString * CAValueFunctionName NS_TYPED_ENUM;
 
 /// A rotation about the x axis, by an angle in radians.
-static CAValueFunctionName const kCAValueFunctionRotateX NS_SWIFT_NAME(rotateX) = @"rotateX";
+extern CAValueFunctionName const kCAValueFunctionRotateX NS_SWIFT_NAME(rotateX);
 /// A rotation about the y axis, by an angle in radians.
-static CAValueFunctionName const kCAValueFunctionRotateY NS_SWIFT_NAME(rotateY) = @"rotateY";
+extern CAValueFunctionName const kCAValueFunctionRotateY NS_SWIFT_NAME(rotateY);
 /// A rotation about the z axis, by an angle in radians.
-static CAValueFunctionName const kCAValueFunctionRotateZ NS_SWIFT_NAME(rotateZ) = @"rotateZ";
+extern CAValueFunctionName const kCAValueFunctionRotateZ NS_SWIFT_NAME(rotateZ);
 /// A scale by three factors, x, y and z; one number alone scales all three axes.
-static CAValueFunctionName const kCAValueFunctionScale NS_SWIFT_NAME(scale) = @"scale";
+extern CAValueFunctionName const kCAValueFunctionScale NS_SWIFT_NAME(scale);
 /// A scale on the x axis.
-static CAValueFunctionName const kCAValueFunctionScaleX NS_SWIFT_NAME(scaleX) = @"scaleX";
+extern CAValueFunctionName const kCAValueFunctionScaleX NS_SWIFT_NAME(scaleX);
 /// A scale on the y axis.
-static CAValueFunctionName const kCAValueFunctionScaleY NS_SWIFT_NAME(scaleY) = @"scaleY";
+extern CAValueFunctionName const kCAValueFunctionScaleY NS_SWIFT_NAME(scaleY);
 /// A scale on the z axis.
-static CAValueFunctionName const kCAValueFunctionScaleZ NS_SWIFT_NAME(scaleZ) = @"scaleZ";
+extern CAValueFunctionName const kCAValueFunctionScaleZ NS_SWIFT_NAME(scaleZ);
 /// A translation by three numbers, x, y and z.
-static CAValueFunctionName const kCAValueFunctionTranslate NS_SWIFT_NAME(translate) = @"translate";
+extern CAValueFunctionName const kCAValueFunctionTranslate NS_SWIFT_NAME(translate);
 /// A translation along the x axis.
-static CAValueFunctionName const kCAValueFunctionTranslateX NS_SWIFT_NAME(translateX) = @"translateX";
+extern CAValueFunctionName const kCAValueFunctionTranslateX NS_SWIFT_NAME(translateX);
 /// A translation along the y axis.
-static CAValueFunctionName const kCAValueFunctionTranslateY NS_SWIFT_NAME(translateY) = @"translateY";
+extern CAValueFunctionName const kCAValueFunctionTranslateY NS_SWIFT_NAME(translateY);
 /// A translation along the z axis.
-static CAValueFunctionName const kCAValueFunctionTranslateZ NS_SWIFT_NAME(translateZ) = @"translateZ";
+extern CAValueFunctionName const kCAValueFunctionTranslateZ NS_SWIFT_NAME(translateZ);
 
 /// Turns the plain numbers of an animation into a transform, so that an
 /// angle or a scale factor can be animated on its own. Create one by name.
 NS_SWIFT_NAME(CAValueFunction)
-@interface CAValueFunction : NSObject
+@interface CAValueFunction : NSObject <NSSecureCoding>
 
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
 

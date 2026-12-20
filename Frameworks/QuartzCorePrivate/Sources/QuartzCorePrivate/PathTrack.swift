@@ -5,19 +5,19 @@ import Foundation
 // for the end of each piece of the path, so that an animation along it
 // can treat the stops as keyframes, or move at one speed over its length.
 
-struct PathTrack {
+public struct PathTrack {
     /// One piece of the path, from where the previous one ended.
-    struct Piece {
-        enum Shape { case jump, line, quad, cubic }
-        var shape: Shape
-        var start: CGPoint
-        var control1: CGPoint
-        var control2: CGPoint
-        var end: CGPoint
+    public struct Piece {
+        public enum Shape { case jump, line, quad, cubic }
+        public var shape: Shape
+        public var start: CGPoint
+        public var control1: CGPoint
+        public var control2: CGPoint
+        public var end: CGPoint
         /// How long the piece is, found by walking points along it.
-        var length: Double = 0
+        public var length: Double = 0
 
-        func point(at u: Double) -> CGPoint {
+        public func point(at u: Double) -> CGPoint {
             let t = CGFloat(u)
             switch shape {
             case .jump: return u >= 1 ? end : start
@@ -35,11 +35,11 @@ struct PathTrack {
         }
     }
 
-    private(set) var pieces: [Piece] = []
+    public private(set) var pieces: [Piece] = []
     /// Where the path begins.
-    private(set) var origin = CGPoint.zero
+    public private(set) var origin = CGPoint.zero
 
-    init(_ path: CGPath) {
+    public init(_ path: CGPath) {
         var subpathStart = CGPoint.zero
         var current = CGPoint.zero
         var started = false
@@ -71,20 +71,20 @@ struct PathTrack {
     }
 
     /// The number of stops: the start, and the end of every piece.
-    var stopCount: Int { started ? pieces.count + 1 : 0 }
+    public var stopCount: Int { started ? pieces.count + 1 : 0 }
     private var started: Bool { !pieces.isEmpty || origin != .zero }
 
     /// The stop at an index.
-    func stop(_ index: Int) -> CGPoint { index == 0 ? origin : pieces[index - 1].end }
+    public func stop(_ index: Int) -> CGPoint { index == 0 ? origin : pieces[index - 1].end }
 
     /// The point a fraction of the way along a piece, following its own line or curve.
-    func point(inPiece index: Int, at u: Double) -> CGPoint { pieces[index].point(at: u) }
+    public func point(inPiece index: Int, at u: Double) -> CGPoint { pieces[index].point(at: u) }
 
     /// Total length of all the pieces, jumps counting for nothing.
-    var length: Double { pieces.reduce(0) { $0 + $1.length } }
+    public var length: Double { pieces.reduce(0) { $0 + $1.length } }
 
     /// The point a fraction of the whole length along the path.
-    func point(atFraction fraction: Double) -> CGPoint {
+    public func point(atFraction fraction: Double) -> CGPoint {
         guard !pieces.isEmpty else { return origin }
         let total = length
         guard total > 0 else { return origin }

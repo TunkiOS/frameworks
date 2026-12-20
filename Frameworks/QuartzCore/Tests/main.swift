@@ -7,7 +7,16 @@ func check(_ condition: @autoclosure () -> Bool, _ message: String, line: Int = 
 }
 
 runLayerTests()
+runConstantTests()
+
+runRenderTests()
+runConstraintTests()
+runArchiveTests()
+runOpenGLLayerTests()
+runImplicitAnimationTests()
 runSpecialLayerTests()
+runLayerAnimationTests()
+runAnimationLifecycleTests()
 
 // Transactions nest, carry settings, and run their completion block on commit.
 check(CATransaction.animationDuration == 0.25 && !CATransaction.disableActions, "defaults: a quarter second, actions on")
@@ -40,8 +49,12 @@ DispatchQueue.main.async {
     CATransaction.completionBlock = { done += 10; finished.signal() }
     DispatchQueue.main.async { DispatchQueue.main.async {
         check(done == 11, "an implicit transaction's block runs after the turn")
-        if failures == 0 { print("ok") }
-        exit(failures == 0 ? 0 : 1)
+        checkTransactionHolds {
+            checkRealTimeAnimations {
+                if failures == 0 { print("ok") }
+                exit(failures == 0 ? 0 : 1)
+            }
+        }
     } }
 }
 dispatchMain()

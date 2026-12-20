@@ -3,19 +3,19 @@ import Foundation
 // A mass on a spring with damping, pulled from 0 to 1: the motion of a
 // spring animation, found in closed form.
 
-struct SpringSolver {
-    var mass: Double
-    var stiffness: Double
-    var damping: Double
-    var velocity: Double
-    var allowsOverdamping: Bool
+public struct SpringSolver {
+    public var mass: Double
+    public var stiffness: Double
+    public var damping: Double
+    public var velocity: Double
+    public var allowsOverdamping: Bool
 
     /// Undamped angular frequency.
     private var omega: Double { (stiffness / mass).squareRoot() }
     /// The damping ratio: 1 is critical, under 1 oscillates.
-    var ratio: Double { damping / (2 * (stiffness * mass).squareRoot()) }
+    public var ratio: Double { damping / (2 * (stiffness * mass).squareRoot()) }
 
-    init(mass: Double, stiffness: Double, damping: Double, velocity: Double, allowsOverdamping: Bool) {
+    public init(mass: Double, stiffness: Double, damping: Double, velocity: Double, allowsOverdamping: Bool) {
         self.mass = max(mass, 1e-6)
         self.stiffness = max(stiffness, 1e-6)
         self.damping = max(damping, 0)
@@ -41,7 +41,7 @@ struct SpringSolver {
     }
 
     /// How far along the way from 0 to 1 the spring is, `t` seconds after it was let go.
-    func progress(at t: Double) -> Double { 1 - remaining(at: max(t, 0)) }
+    public func progress(at t: Double) -> Double { 1 - remaining(at: max(t, 0)) }
 
     /// How long until the spring stays within a thousandth of its end.
     ///
@@ -57,7 +57,7 @@ struct SpringSolver {
     /// that rule (they fall again as the damping grows) and are not
     /// reproduced: those use the same crossing as the critical case.
     /// Pinned by `springs()` in AnimationTests.swift.
-    var settlingDuration: Double {
+    public var settlingDuration: Double {
         if damping == 0 { return Double(Float.greatestFiniteMagnitude) }
         if damping.isInfinite { return 0 }
         let w = omega
@@ -99,15 +99,15 @@ struct SpringSolver {
     }
 
     /// Seconds of one swing with no damping: 2 pi over the angular frequency.
-    var perceptualDuration: Double { 2 * Double.pi / omega }
+    public var perceptualDuration: Double { 2 * Double.pi / omega }
 
     /// 1 minus the damping ratio while it oscillates; past critical, the
     /// ratio's reciprocal minus 1, which is negative.
-    var bounce: Double { ratio < 1 ? 1 - ratio : 1 / ratio - 1 }
+    public var bounce: Double { ratio < 1 ? 1 - ratio : 1 / ratio - 1 }
 
     /// The spring that takes `duration` for a swing with a given bounce:
     /// unit mass, and the damping ratio read back from the bounce.
-    static func perceptual(duration: Double, bounce: Double) -> SpringSolver {
+    public static func perceptual(duration: Double, bounce: Double) -> SpringSolver {
         let d = max(duration, 1e-6)
         let stiffness = pow(2 * Double.pi / d, 2)
         let b = min(max(bounce, -1), 1)

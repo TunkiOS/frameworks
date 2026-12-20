@@ -2,11 +2,15 @@ import Foundation
 
 // A cubic Bezier from (0, 0) to (1, 1) as an easing curve.
 
-struct BezierCurve {
-    var x1, y1, x2, y2: Double
+public struct BezierCurve {
+    public var x1, y1, x2, y2: Double
+
+    public init(x1: Double, y1: Double, x2: Double, y2: Double) {
+        (self.x1, self.y1, self.x2, self.y2) = (x1, y1, x2, y2)
+    }
 
     /// The control points of the standard curve with a name; nil for a name that is not one.
-    static func named(_ name: String) -> BezierCurve? {
+    public static func named(_ name: String) -> BezierCurve? {
         switch name {
         case "linear": return BezierCurve(x1: 0, y1: 0, x2: 1, y2: 1)
         case "easeIn": return BezierCurve(x1: 0.42, y1: 0, x2: 1, y2: 1)
@@ -31,7 +35,7 @@ struct BezierCurve {
 
     /// The curve's y where its x is `t`. Newton's method finds the
     /// parameter for `t`, with bisection for where the slope is too flat.
-    func value(at t: Double) -> Double {
+    public func value(at t: Double) -> Double {
         if x1 == y1, x2 == y2 { return t }
         if t <= 0 { return 0 }
         if t >= 1 { return 1 }

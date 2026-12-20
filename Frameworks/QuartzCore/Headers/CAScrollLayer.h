@@ -6,10 +6,24 @@ NS_ASSUME_NONNULL_BEGIN
 /// "vertically", "horizontally" and "both").
 typedef NSString *CAScrollLayerScrollMode NS_TYPED_ENUM;
 
+/// The layer does not scroll.
+extern CAScrollLayerScrollMode const kCAScrollNone NS_SWIFT_NAME(none);
+/// The layer scrolls up and down.
+extern CAScrollLayerScrollMode const kCAScrollVertically NS_SWIFT_NAME(vertically);
+/// The layer scrolls left and right.
+extern CAScrollLayerScrollMode const kCAScrollHorizontally NS_SWIFT_NAME(horizontally);
+/// The layer scrolls along both axes.
+extern CAScrollLayerScrollMode const kCAScrollBoth NS_SWIFT_NAME(both);
+
 /// A layer whose sublayers are seen through its bounds, and which scrolls
 /// by moving the origin of those bounds. It clips to its bounds from the
 /// start.
 @interface CAScrollLayer : CALayer
+
+/// Makes a layer from an archive.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder;
+/// Archiving is secure.
+@property (class, readonly) BOOL supportsSecureCoding;
 
 /// Moves the bounds' origin to the point, along the axes the scroll mode allows.
 - (void)scrollToPoint:(CGPoint)p;

@@ -7,6 +7,11 @@ NS_ASSUME_NONNULL_BEGIN
 /// class keeps the settings; nothing is copied or drawn.
 @interface CAReplicatorLayer : CALayer
 
+/// Makes a layer from an archive.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder;
+/// Archiving is secure.
+@property (class, readonly) BOOL supportsSecureCoding;
+
 /// How many copies there are, the original included; 1 at first.
 @property NSInteger instanceCount;
 /// Whether the copies keep their depth relative to one another.

@@ -1,16 +1,6 @@
 import CoreGraphics
 import Foundation
-
-/// The values of a tiled layer, apart from the layer's own.
-private final class TiledLayerState {
-    var tileSize = CGSize(width: 256, height: 256)
-    var levelsOfDetail = 1
-    var levelsOfDetailBias = 0
-
-    func copyValues(from other: TiledLayerState) {
-        tileSize = other.tileSize; levelsOfDetail = other.levelsOfDetail; levelsOfDetailBias = other.levelsOfDetailBias
-    }
-}
+import QuartzCorePrivate
 
 @objc @implementation
 extension CATiledLayer {
@@ -22,6 +12,12 @@ extension CATiledLayer {
     }
 
     /// Makes the copy a presentation layer is: the tiling's values come along.
+    /// Makes the layer from an archive.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
+
+    /// Archiving is secure.
+    @objc public override class var supportsSecureCoding: Bool { true }
+
     @objc(initWithLayer:) override init(layer: Any) {
         super.init(layer: layer)
         if let other = layer as? CATiledLayer { tiles.copyValues(from: other.tiles) }

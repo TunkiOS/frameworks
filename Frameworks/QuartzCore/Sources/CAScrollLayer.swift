@@ -1,10 +1,6 @@
 import CoreGraphics
 import Foundation
-
-/// The values of a scroll layer, apart from the layer's own.
-private final class ScrollLayerState {
-    var scrollMode = CAScrollLayerScrollMode(rawValue: "both")
-}
+import QuartzCorePrivate
 
 /// The nearest scroll layer from a layer up through its superlayers, the layer itself counting.
 private func scrollLayer(from layer: CALayer) -> CAScrollLayer? {
@@ -27,6 +23,12 @@ extension CAScrollLayer {
     }
 
     /// Makes the copy a presentation layer is: the scroll mode comes along.
+    /// Makes the layer from an archive.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
+
+    /// Archiving is secure.
+    @objc public override class var supportsSecureCoding: Bool { true }
+
     @objc(initWithLayer:) override init(layer: Any) {
         super.init(layer: layer)
         if let other = layer as? CAScrollLayer { scroller.scrollMode = other.scroller.scrollMode }
@@ -39,14 +41,14 @@ extension CAScrollLayer {
 
     /// The axes scrolling moves along.
     @objc var scrollMode: CAScrollLayerScrollMode {
-        get { scroller.scrollMode }
-        set { updateValue("scrollMode", in: scroller, \.scrollMode, to: newValue) }
+        get { CAScrollLayerScrollMode(rawValue: scroller.scrollMode) }
+        set { updateValue("scrollMode", in: scroller, \.scrollMode, to: newValue.rawValue) }
     }
 
     /// Moves the bounds' origin to the point on the axes the mode allows.
     @objc(scrollToPoint:) func scroll(to point: CGPoint) {
         var moved = bounds
-        let mode = scroller.scrollMode.rawValue
+        let mode = scroller.scrollMode
         if mode == "both" || mode == "horizontally" { moved.origin.x = point.x }
         if mode == "both" || mode == "vertically" { moved.origin.y = point.y }
         if moved != bounds { bounds = moved }

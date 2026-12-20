@@ -1,9 +1,16 @@
 import Foundation
+import QuartzCorePrivate
 
 @objc @implementation
 extension CASpringAnimation {
     /// Makes an animation with the default settings.
     @objc override init() { super.init() }
+
+    /// Makes the animation from an archive.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
+
+    /// Archiving is secure.
+    @objc public override class var supportsSecureCoding: Bool { true }
 
     /// Makes a spring that swings in about the given time with the given bounce, and lasts until it settles.
     @objc(initWithPerceptualDuration:bounce:)

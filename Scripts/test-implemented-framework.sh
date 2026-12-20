@@ -4,7 +4,8 @@
 # built framework's headers and Swift module, and run with the framework
 # loaded from the build directory.
 #
-# Usage: Scripts/test-implemented-framework.sh <Name>
+# Usage: [TEST_ON_MACOS=1] Scripts/test-implemented-framework.sh <Name>
+#   TEST_ON_MACOS builds and runs for macOS instead of Mac Catalyst, to reach what exists on macOS only.
 set -eu
 cd "$(dirname "$0")/.."
 . Scripts/darwin-toolchain.sh
@@ -15,7 +16,7 @@ case $(uname -m) in arm64) arch=arm64 ;; *) arch=x86_64 ;; esac
 # AppKit exists on macOS only; the others are built for Mac Catalyst.
 flags=()
 sdk=$(darwin_sdk macosx)
-if [ "$name" = AppKit ]; then
+if [ "$name" = AppKit ] || [ -n "${TEST_ON_MACOS:-}" ]; then
     target=$arch-apple-macos15.0
 else
     target=$arch-apple-ios18.0-macabi

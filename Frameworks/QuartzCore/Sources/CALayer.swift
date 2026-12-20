@@ -1,6 +1,7 @@
 import CoreGraphics
 import Foundation
 import ObjectiveC
+import QuartzCorePrivate
 
 // A layer's values live in an object of their own: stored properties of
 // types whose size can change under library evolution cannot sit in the
@@ -73,8 +74,17 @@ final class LayerState {
     var repeatCount: Float = 0
     var repeatDuration: CFTimeInterval = 0
     var autoreverses = false
+    var fillMode = "removed"
+
+    /// The animations running on the layer, in the order they were added,
+    /// each under the key it was added with.
+    var animations: [(key: String, animation: CAAnimation)] = []
+    /// Numbers the animations added without a key.
+    var unnamedAnimations = 0
 
     var layoutManager: CALayoutManager?
+    var constraints: [CAConstraint] = []
+    var committed = false
     var needsLayout = true
     var needsDisplay = false
 
@@ -107,7 +117,10 @@ final class LayerState {
         beginTime = other.beginTime; duration = other.duration; speed = other.speed
         timeOffset = other.timeOffset; repeatCount = other.repeatCount
         repeatDuration = other.repeatDuration; autoreverses = other.autoreverses
+        fillMode = other.fillMode
         layoutManager = other.layoutManager
+        constraints = other.constraints
+        committed = other.committed
     }
 }
 
@@ -116,21 +129,6 @@ final class LayerState {
 private func planar(_ t: CATransform3D) -> CGAffineTransform { CATransform3DGetAffineTransform(t) }
 
 private func isIdentity(_ t: CATransform3D) -> Bool { CATransform3DIsIdentity(t) }
-
-private func box(_ point: CGPoint) -> NSValue {
-    var value = point
-    return NSValue(bytes: &value, objCType: "{CGPoint=dd}")
-}
-
-private func box(_ size: CGSize) -> NSValue {
-    var value = size
-    return NSValue(bytes: &value, objCType: "{CGSize=dd}")
-}
-
-private func box(_ rect: CGRect) -> NSValue {
-    var value = rect
-    return NSValue(bytes: &value, objCType: "{CGRect={CGPoint=dd}{CGSize=dd}}")
-}
 
 /// Whether a value stands for "no action" where actions are looked up.
 private func isNull(_ value: Any?) -> Bool { value is NSNull }
@@ -143,72 +141,6 @@ private func lookup(in table: Any?, for key: String) -> (found: Bool, action: CA
 }
 
 private let drawSelector = NSSelectorFromString("drawInContext:")
-
-// MARK: - Key paths into structures
-
-/// A point, size or rectangle in an NSValue, taken apart as named numbers.
-private enum Structure {
-    case point(CGPoint), size(CGSize), rect(CGRect)
-
-    init?(_ value: Any?) {
-        guard let value = value as? NSValue else { return nil }
-        let encoding = String(cString: value.objCType)
-        if encoding.hasPrefix("{CGPoint") || encoding.hasPrefix("{NSPoint") {
-            self = .point(value.pointValue)
-        } else if encoding.hasPrefix("{CGSize") || encoding.hasPrefix("{NSSize") {
-            self = .size(value.sizeValue)
-        } else if encoding.hasPrefix("{CGRect") || encoding.hasPrefix("{NSRect") {
-            self = .rect(value.rectValue)
-        } else {
-            return nil
-        }
-    }
-
-    /// The part under a dotted path ("size.width"): a number, or a smaller structure.
-    func part(_ path: ArraySlice<Substring>) -> Any? {
-        guard let name = path.first else { return boxed }
-        let rest = path.dropFirst()
-        switch (self, name) {
-        case (.point(let p), "x"): return rest.isEmpty ? NSNumber(value: Double(p.x)) : nil
-        case (.point(let p), "y"): return rest.isEmpty ? NSNumber(value: Double(p.y)) : nil
-        case (.size(let s), "width"): return rest.isEmpty ? NSNumber(value: Double(s.width)) : nil
-        case (.size(let s), "height"): return rest.isEmpty ? NSNumber(value: Double(s.height)) : nil
-        case (.rect(let r), "origin"): return Structure.point(r.origin).part(rest)
-        case (.rect(let r), "size"): return Structure.size(r.size).part(rest)
-        default: return nil
-        }
-    }
-
-    /// This structure with the part under the path replaced; nil if the path or value does not fit.
-    func replacing(_ path: ArraySlice<Substring>, with value: Any?) -> Structure? {
-        guard let name = path.first else { return Structure(value) }
-        let rest = path.dropFirst()
-        let number = (value as? NSNumber).map { CGFloat($0.doubleValue) }
-        switch (self, name) {
-        case (.point(var p), "x"): guard rest.isEmpty, let number else { return nil }; p.x = number; return .point(p)
-        case (.point(var p), "y"): guard rest.isEmpty, let number else { return nil }; p.y = number; return .point(p)
-        case (.size(var s), "width"): guard rest.isEmpty, let number else { return nil }; s.width = number; return .size(s)
-        case (.size(var s), "height"): guard rest.isEmpty, let number else { return nil }; s.height = number; return .size(s)
-        case (.rect(var r), "origin"):
-            guard case .point(let p)? = Structure.point(r.origin).replacing(rest, with: value) else { return nil }
-            r.origin = p
-            return .rect(r)
-        case (.rect(var r), "size"):
-            guard case .size(let s)? = Structure.size(r.size).replacing(rest, with: value) else { return nil }
-            r.size = s
-            return .rect(r)
-        default: return nil
-        }
-    }
-
-    var boxed: NSValue {
-        switch self {
-        case .point(let p): return box(p)
-        case .size(let s): return box(s)
-        case .rect(let r): return box(r)
-        }
-    }
-}
 
 @objc @implementation
 extension CALayer {
@@ -227,8 +159,113 @@ extension CALayer {
         super.init()
     }
 
+    // MARK: Archiving
+
+    /// The keys a layer of this class archives: the layer's own, then those of the subclass.
+    @nonobjc private final var archivedKeys: [String] {
+        var keys = ["bounds", "position", "zPosition", "anchorPoint", "anchorPointZ", "transform", "sublayerTransform",
+                    "geometryFlipped", "doubleSided", "hidden", "contentsRect", "contentsCenter", "contentsGravity", "contentsScale",
+                    "contentsFormat", "minificationFilter", "magnificationFilter", "minificationFilterBias", "opaque",
+                    "needsDisplayOnBoundsChange", "drawsAsynchronously", "shouldRasterize", "rasterizationScale",
+                    "edgeAntialiasingMask", "allowsEdgeAntialiasing", "allowsGroupOpacity", "backgroundColor", "cornerRadius",
+                    "maskedCorners", "cornerCurve", "borderWidth", "borderColor", "opacity", "masksToBounds", "shadowColor",
+                    "shadowOpacity", "shadowOffset", "shadowRadius", "name", "autoresizingMask", "beginTime", "duration", "speed",
+                    "timeOffset", "repeatCount", "repeatDuration", "autoreverses", "fillMode", "sublayers", "mask"]
+        switch self {
+        case is CAShapeLayer:
+            keys += ["fillColor", "fillRule", "strokeColor", "strokeStart", "strokeEnd", "lineWidth", "miterLimit", "lineCap",
+                     "lineJoin", "lineDashPhase", "lineDashPattern"]
+        case is CAGradientLayer: keys += ["colors", "locations", "startPoint", "endPoint", "type"]
+        case is CATextLayer: keys += ["fontSize", "foregroundColor", "wrapped", "truncationMode", "alignmentMode"]
+        case is CAScrollLayer: keys += ["scrollMode"]
+        case is CATiledLayer: keys += ["tileSize", "levelsOfDetail", "levelsOfDetailBias"]
+        case is CAReplicatorLayer:
+            keys += ["instanceCount", "instanceDelay", "instanceTransform", "instanceColor", "preservesDepth",
+                     "instanceRedOffset", "instanceGreenOffset", "instanceBlueOffset", "instanceAlphaOffset"]
+        case is CAEmitterLayer:
+            keys += ["birthRate", "lifetime", "emitterPosition", "emitterSize", "emitterShape", "emitterMode", "renderMode",
+                     "preservesDepth", "velocity", "scale", "spin", "seed", "emitterDepth", "emitterZPosition"]
+        default: break
+        }
+        return keys
+    }
+
+    /// The classes an archived value may be.
+    @nonobjc private static let archivedClasses: [AnyClass] = [
+        NSNumber.self, NSString.self, NSValue.self, NSArray.self, NSDictionary.self, NSNull.self, NSData.self,
+        CALayer.self, CAShapeLayer.self, CAGradientLayer.self, CATextLayer.self, CAScrollLayer.self, CATiledLayer.self,
+        CAReplicatorLayer.self, CATransformLayer.self, CAEmitterLayer.self, CAMetalLayer.self, CAEAGLLayer.self, CABackdropLayer.self,
+    ]
+
+    /// The keys whose values are colors, which key-value coding does not hand over as objects.
+    @nonobjc private static let colorKeys: Set<String> = ["backgroundColor", "borderColor", "shadowColor", "fillColor", "strokeColor", "foregroundColor", "instanceColor"]
+
+    /// A color the layer keeps under a key.
+    @nonobjc private final func color(forKey key: String) -> CGColor? {
+        switch (key, self) {
+        case ("backgroundColor", _): return backgroundColor
+        case ("borderColor", _): return borderColor
+        case ("shadowColor", _): return shadowColor
+        case ("fillColor", let layer as CAShapeLayer): return layer.fillColor
+        case ("strokeColor", let layer as CAShapeLayer): return layer.strokeColor
+        case ("foregroundColor", let layer as CATextLayer): return layer.foregroundColor
+        case ("instanceColor", let layer as CAReplicatorLayer): return layer.instanceColor
+        default: return nil
+        }
+    }
+
+    /// Sets a color the layer keeps under a key.
+    @nonobjc private final func setColor(_ color: CGColor, forKey key: String) {
+        switch (key, self) {
+        case ("backgroundColor", _): backgroundColor = color
+        case ("borderColor", _): borderColor = color
+        case ("shadowColor", _): shadowColor = color
+        case ("fillColor", let layer as CAShapeLayer): layer.fillColor = color
+        case ("strokeColor", let layer as CAShapeLayer): layer.strokeColor = color
+        case ("foregroundColor", let layer as CATextLayer): layer.foregroundColor = color
+        case ("instanceColor", let layer as CAReplicatorLayer): layer.instanceColor = color
+        default: break
+        }
+    }
+
+    /// Archiving is secure.
+    @objc class var supportsSecureCoding: Bool { true }
+
+    /// Archives the layer's values, its sublayers and its mask. Contents, paths, fonts, filters, the delegate and the actions are left out.
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
+        for key in archivedKeys {
+            let value: Any?
+            if CALayer.colorKeys.contains(key) { value = color(forKey: key) } else { value = self.value(forKey: key) }
+            guard let value, let archived = ArchiveValues.archivable(value) else { continue }
+            coder.encode(archived, forKey: key)
+        }
+    }
+
+    /// Makes the layer from an archive; values it holds none for keep their defaults.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init()
+        for key in archivedKeys where coder.containsValue(forKey: key) {
+            guard let value = coder.decodeObject(of: CALayer.archivedClasses, forKey: key) else { continue }
+            switch key {
+            case "transform", "sublayerTransform", "instanceTransform":
+                if let numbers = (value as? [NSNumber])?.map({ $0.doubleValue }), let boxed = ArchiveValues.boxedTransform(numbers) {
+                    setValue(boxed, forKey: key)
+                }
+            default:
+                let restored = ArchiveValues.restored(value)
+                if CALayer.colorKeys.contains(key) {
+                    if CFGetTypeID(restored as CFTypeRef) == CGColor.typeID { setColor(restored as! CGColor, forKey: key) }
+                } else {
+                    setValue(restored, forKey: key)
+                }
+            }
+        }
+    }
+
     /// The layer's values as presented now; with no animations, a copy of the model's.
-    @objc(presentationLayer) func presentation() -> Self? {
+    @objc(presentationLayer) func presentation() -> Self? { presentation(at: nil) }
+
+    @nonobjc private final func presentation(at time: CFTimeInterval?) -> Self? {
         typealias Allocate = @convention(c) (AnyClass, Selector) -> UnsafeRawPointer
         typealias Initialize = @convention(c) (UnsafeRawPointer, Selector, UnsafeRawPointer) -> UnsafeRawPointer?
         let cls: AnyClass = type(of: self)
@@ -241,7 +278,14 @@ extension CALayer {
         let copy = unsafeDowncast(Unmanaged<CALayer>.fromOpaque(made).takeRetainedValue(), to: Self.self)
         copy.state.copyValues(from: state)
         copy.state.model = state.model ?? self
+        if state.model == nil { applyAnimations(to: copy, at: time ?? currentLocalTime()) }
         return copy
+    }
+
+    /// The presentation layer as it is at a time of the layer's own, which
+    /// is what the begin times of its animations are in.
+    @objc(_compatPresentationLayerAtTime:) func _compatPresentationLayer(atTime time: CFTimeInterval) -> Self? {
+        presentation(at: time)
     }
 
     /// The model layer: itself, or what a presentation layer copies.
@@ -253,13 +297,13 @@ extension CALayer {
     @objc(defaultValueForKey:) class func defaultValue(forKey key: String) -> Any? {
         switch key {
         case "opacity": return NSNumber(value: Float(1))
-        case "anchorPoint": return box(CGPoint(x: 0.5, y: 0.5))
+        case "anchorPoint": return boxedValue(CGPoint(x: 0.5, y: 0.5))
         case "hidden", "masksToBounds", "geometryFlipped", "needsDisplayOnBoundsChange", "opaque": return NSNumber(value: false)
         case "doubleSided": return NSNumber(value: true)
         case "shadowRadius": return NSNumber(value: Double(3))
-        case "shadowOffset": return box(CGSize(width: 0, height: -3))
+        case "shadowOffset": return boxedValue(CGSize(width: 0, height: -3))
         case "contentsScale", "rasterizationScale": return NSNumber(value: Double(1))
-        case "contentsRect": return box(CGRect(x: 0, y: 0, width: 1, height: 1))
+        case "contentsRect": return boxedValue(CGRect(x: 0, y: 0, width: 1, height: 1))
         case "speed": return NSNumber(value: Float(1))
         case "duration": return NSNumber(value: Double.infinity)
         case "maskedCorners": return NSNumber(value: UInt(15))
@@ -688,7 +732,32 @@ extension CALayer {
             let found = lookup(in: styled, for: event)
             if found.found { return found.action }
         }
-        return type(of: self).defaultAction(forKey: event)
+        return type(of: self).defaultAction(forKey: event) ?? implicitAction(forKey: event)
+    }
+
+    // MARK: Implicit animations
+
+    /// The keys whose changes animate on their own for a layer in a tree.
+    @nonobjc private static let implicitKeys: Set<String> = [
+        "position", "bounds", "anchorPoint", "anchorPointZ", "zPosition", "transform", "sublayerTransform", "opacity",
+        "backgroundColor", "borderColor", "borderWidth", "cornerRadius", "shadowColor", "shadowOpacity", "shadowOffset",
+        "shadowRadius", "contentsRect", "contentsCenter",
+        "fillColor", "strokeColor", "lineWidth", "miterLimit", "strokeStart", "strokeEnd", "lineDashPhase",
+        "colors", "locations", "startPoint", "endPoint", "foregroundColor", "fontSize",
+        "instanceCount", "instanceDelay", "instanceTransform", "instanceColor",
+    ]
+
+    /// The value a layer shows for an animatable key, as an animation takes it.
+    @nonobjc private final func presentedValue(forKey key: String) -> Any? {
+        if CALayer.colorKeys.contains(key) { return color(forKey: key) }
+        return value(forKey: key)
+    }
+
+    /// The action a change to a key starts when nothing supplies one: for a layer in a tree, an animation from the value shown now to the new one, over the transaction's duration.
+    @nonobjc private final func implicitAction(forKey key: String) -> CAAction? {
+        guard state.superlayer != nil, state.committed, CALayer.implicitKeys.contains(key) else { return nil }
+        guard let from = (presentation() ?? self).presentedValue(forKey: key) else { return nil }
+        return ImplicitAction(from: from)
     }
 
     // MARK: Undefined keys
@@ -705,6 +774,7 @@ extension CALayer {
 
     /// Reads a key path; the parts of a point, size or rectangle property ("bounds.size.width") are numbers.
     @objc(valueForKeyPath:) public override func value(forKeyPath keyPath: String) -> Any? {
+        if let part = TransformPart(keyPath) { return NSNumber(value: part.read(state.transform.doubles)) }
         let parts = keyPath.split(separator: ".")
         guard parts.count > 1, let first = parts.first,
               let structure = Structure(value(forKey: String(first))) else { return super.value(forKeyPath: keyPath) }
@@ -713,6 +783,10 @@ extension CALayer {
 
     /// Sets a key path; a part of a point, size or rectangle property is set alone.
     @objc(setValue:forKeyPath:) public override func setValue(_ value: Any?, forKeyPath keyPath: String) {
+        if let part = TransformPart(keyPath), let number = (value as? NSNumber)?.doubleValue {
+            transform = CATransform3D(doubles: part.write(number, into: state.transform.doubles))
+            return
+        }
         let parts = keyPath.split(separator: ".")
         guard parts.count > 1, let first = parts.first, let structure = Structure(self.value(forKey: String(first))) else {
             super.setValue(value, forKeyPath: keyPath)
@@ -743,12 +817,14 @@ extension CALayer {
                 }
                 state.needsLayout = true
             }
+            for layer in incoming { layer.joinedTree() }
         }
     }
 
     /// Takes the layer out of its superlayer.
     @objc func removeFromSuperlayer() {
         guard let parent = state.superlayer else { return }
+        runOrderAction("onOrderOut")
         parent.perform("sublayers") {
             if parent.state.mask === self {
                 parent.state.mask = nil
@@ -759,6 +835,31 @@ extension CALayer {
             parent.state.needsLayout = true
         }
     }
+
+    /// Runs the action for a layer entering or leaving a tree, if there is one and actions are on.
+    @nonobjc private final func runOrderAction(_ key: String) {
+        guard !CATransaction.disableActions, let action = action(forKey: key) else { return }
+        action.run(forKey: key, object: self, arguments: nil)
+    }
+
+    /// Notes that the layer, with what is under it, has joined a tree, and runs the action for it.
+    @nonobjc private final func joinedTree() {
+        LayerCommits.attach(self)
+        runOrderAction("onOrderIn")
+    }
+
+    /// Marks the layer and what is under it as committed.
+    @nonobjc final func markCommitted() {
+        state.committed = true
+        for layer in state.sublayers { layer.markCommitted() }
+        state.mask?.markCommitted()
+    }
+
+    /// Whether the layer has been committed: it joined a tree and a transaction has ended since.
+    @objc func hasBeenCommitted() -> Bool { state.committed }
+
+    /// Whether the layer's contents are drawn upside down: no.
+    @objc func contentsAreFlipped() -> Bool { false }
 
     /// Removes the layer from its superlayer without asking for an action.
     @nonobjc fileprivate final func removeFromSuperlayerQuietly() {
@@ -782,6 +883,7 @@ extension CALayer {
             layer.state.superlayer = self
             state.needsLayout = true
         }
+        layer.joinedTree()
     }
 
     @nonobjc private final func index(of layer: CALayer) -> Int? { state.sublayers.firstIndex { $0 === layer } }
@@ -1000,6 +1102,181 @@ extension CALayer {
         set { assign("autoreverses", \.autoreverses, newValue) }
     }
 
+    /// What the layer's time shows before it begins and after it ends.
+    @objc var fillMode: CAMediaTimingFillMode {
+        get { CAMediaTimingFillMode(rawValue: state.fillMode) }
+        set { assign("fillMode", \.fillMode, newValue.rawValue) }
+    }
+
+    // MARK: Animations
+
+    /// Runs a copy of an animation on the layer, under a key; one already
+    /// under that key is replaced. An animation with no begin time starts
+    /// now, in the layer's time. Without a key the animation runs but is not listed.
+    @objc(addAnimation:forKey:) func add(_ animation: CAAnimation, forKey key: String?) {
+        let added = animation.copy() as! CAAnimation
+        if added.state.timing.beginTime == 0 { added.state.timing.beginTime = currentLocalTime() }
+        added.state.transactionHold = Transactions.hold()
+        let name: String
+        if let key {
+            name = key
+        } else {
+            state.unnamedAnimations += 1
+            name = "\u{0}unnamed.\(state.unnamedAnimations)"
+        }
+        let replaced = state.animations.filter { $0.key == name }.map(\.animation)
+        state.animations.removeAll { $0.key == name }
+        state.animations.append((name, added))
+        for animation in replaced { retire(animation) }
+        AnimationClock.track(self, now: { CACurrentMediaTime() },
+                             hasAnimations: { [unowned self] in hasAnimations },
+                             run: { [unowned self] in runAnimationEventsNow() })
+    }
+
+    /// The animation running under a key; nil if none.
+    @objc(animationForKey:) func animation(forKey key: String) -> CAAnimation? {
+        state.animations.first { $0.key == key }?.animation
+    }
+
+    /// Stops the animation under a key.
+    @objc(removeAnimationForKey:) func removeAnimation(forKey key: String) {
+        let removed = state.animations.filter { $0.key == key }.map(\.animation)
+        state.animations.removeAll { $0.key == key }
+        for animation in removed { retire(animation) }
+    }
+
+    /// Stops every animation.
+    @objc func removeAllAnimations() {
+        let removed = state.animations.map(\.animation)
+        state.animations = []
+        for animation in removed { retire(animation) }
+    }
+
+    /// Whether the layer has animations to keep time for.
+    @nonobjc final var hasAnimations: Bool { !state.animations.isEmpty }
+
+    /// An animation taken off the layer before its end: its delegate is told if it had begun, and it lets go of its transaction.
+    @nonobjc private final func retire(_ animation: CAAnimation) {
+        stopped(animation, finished: false)
+        releaseHold(animation)
+    }
+
+    /// Lets go of the transaction an animation was holding, once.
+    @nonobjc private final func releaseHold(_ animation: CAAnimation) {
+        guard let hold = animation.state.transactionHold else { return }
+        animation.state.transactionHold = nil
+        Transactions.release(hold)
+    }
+
+    /// Tells the delegate of an animation that it stopped, if it had begun and has not been told.
+    @nonobjc private final func stopped(_ animation: CAAnimation, finished: Bool) {
+        guard animation.state.started, !animation.state.stopped else { return }
+        animation.state.stopped = true
+        animation.delegate?.animationDidStop?(animation, finished: finished)
+    }
+
+    /// Does what the animations' times call for at a time of the layer's own:
+    /// tells the delegates of those that have begun or ended, and removes
+    /// those that ended and are set to be removed. Returns the time, on the
+    /// media clock, of the next such event; nil if there is none to wait for.
+    @nonobjc final func runAnimationEvents(at time: CFTimeInterval) -> CFTimeInterval? {
+        var next: CFTimeInterval?
+        for entry in state.animations {
+            // A delegate may add or remove animations: check this one is still running.
+            guard state.animations.contains(where: { $0.animation === entry.animation }) else { continue }
+            let animation = entry.animation
+            let timing = animation.state.timing
+            if !animation.state.started, time >= timing.beginTime {
+                animation.state.started = true
+                animation.delegate?.animationDidStart?(animation)
+            }
+            let end = animation._compatEndTime()
+            if animation.state.started, !animation.state.stopped, end.isFinite, time >= end {
+                animation.state.stopped = true
+                animation.delegate?.animationDidStop?(animation, finished: true)
+                releaseHold(animation)
+                if animation.state.removedOnCompletion {
+                    state.animations.removeAll { $0.animation === animation }
+                }
+                continue
+            }
+            let due = animation.state.started ? (animation.state.stopped || !end.isFinite ? nil : end) : timing.beginTime
+            if let due, let media = mediaTime(ofLocal: due), next.map({ media < $0 }) ?? true { next = media }
+        }
+        return next
+    }
+
+    /// The time on the media clock of a time of the layer's own; nil when the layer's time is stopped.
+    @nonobjc private final func mediaTime(ofLocal time: CFTimeInterval) -> CFTimeInterval? {
+        ancestry.contains { $0.state.speed == 0 } ? nil : rootTime(ofLocal: time)
+    }
+
+    /// Runs the animation events as they stand at a time of the layer's own, for a program
+    /// that wants a chosen instant.
+    @objc(_compatRunAnimationEventsAtTime:) func _compatRunAnimationEvents(atTime time: CFTimeInterval) {
+        _ = runAnimationEvents(at: time)
+    }
+
+    /// Runs the animation events as they stand now.
+    @nonobjc final func runAnimationEventsNow() -> CFTimeInterval? {
+        runAnimationEvents(at: currentLocalTime())
+    }
+
+    /// The keys the animations were added with, in the order added; nil when there are none.
+    @objc func animationKeys() -> [String]? {
+        let keys = state.animations.map(\.key).filter { !$0.hasPrefix("\u{0}") }
+        return keys.isEmpty ? nil : keys
+    }
+
+    /// The layer's own time now.
+    @nonobjc private final func currentLocalTime() -> CFTimeInterval {
+        convertTime(CACurrentMediaTime(), from: nil)
+    }
+
+    /// The key paths an animation, or the animations of a group, change.
+    @nonobjc private final func keyPaths(of animation: CAAnimation) -> [String] {
+        keyPaths(of: animation.state)
+    }
+
+    @nonobjc private final func keyPaths(of state: AnimationState) -> [String] {
+        if state.kind == .group { return (state.childStates ?? []).flatMap { keyPaths(of: $0) } }
+        return state.keyPath.map { [$0] } ?? []
+    }
+
+    /// Gives a presentation layer the values the animations make at a time of this layer's.
+    @nonobjc private final func applyAnimations(to presented: CALayer, at time: CFTimeInterval) {
+        var models: [String: Any] = [:]
+        var results: [String: Any] = [:]
+        for (_, animation) in state.animations {
+            for path in keyPaths(of: animation) where models[path] == nil {
+                models[path] = CALayer.colorKeys.contains(path) ? color(forKey: path) : value(forKeyPath: path)
+            }
+            AnimationEvaluator.collect(animation.state, at: time, models: models, into: &results)
+        }
+        guard !results.isEmpty else { return }
+        // The presented values are not changes: nothing asks for an action.
+        CATransaction.begin()
+        CATransaction.disableActions = true
+        for (path, value) in results {
+            if CALayer.colorKeys.contains(path) {
+                if CFGetTypeID(value as CFTypeRef) == CGColor.typeID { presented.setColor(value as! CGColor, forKey: path) }
+            } else {
+                presented.setValue(value, forKeyPath: path)
+            }
+        }
+        CATransaction.commit()
+    }
+
+    /// Stops the animations that have ended by a time of the layer's own and are set to be
+    /// removed when they do, and returns how many it stopped.
+    @objc(_compatRemoveFinishedAnimationsAtTime:) @discardableResult
+    func _compatRemoveFinishedAnimations(atTime time: CFTimeInterval) -> Int {
+        let ended = state.animations.filter { $0.animation.state.removedOnCompletion && time >= $0.animation._compatEndTime() }
+        state.animations.removeAll { entry in ended.contains { $0.animation === entry.animation } }
+        for entry in ended { releaseHold(entry.animation) }
+        return ended.count
+    }
+
     // MARK: Layout
 
     /// Marks the layer as needing layout.
@@ -1037,6 +1314,15 @@ extension CALayer {
     }
 
     /// The object that lays out the sublayers when the delegate does not.
+    /// The constraints that place the layer.
+    @objc var constraints: [CAConstraint]? {
+        get { state.constraints.isEmpty ? nil : state.constraints }
+        set { state.constraints = newValue ?? [] }
+    }
+
+    /// Adds a constraint after the ones the layer has.
+    @objc func addConstraint(_ c: CAConstraint) { state.constraints.append(c) }
+
     @objc var layoutManager: CALayoutManager? {
         get { state.layoutManager }
         set { state.layoutManager = newValue }
@@ -1091,10 +1377,196 @@ extension CALayer {
         perform("contents") { state.contents = image }
     }
 
+    /// Draws what a subclass keeps, for rendering; layers draw nothing here.
+    @objc(_compatDrawOwnContentsInContext:) func _compatDrawOwnContents(in ctx: CGContext) {}
+
+    /// Draws the layer and its sublayers into the context; see the header.
+    @objc(renderInContext:) func render(in ctx: CGContext) {
+        let shown = presentation() ?? self
+        shown.renderTree(in: ctx, original: self)
+    }
+
+    /// Draws this layer's values, then its sublayers placed by their transforms.
+    @nonobjc private final func renderTree(in ctx: CGContext, original: CALayer) {
+        guard !state.hidden, state.opacity > 0 else { return }
+        let bounds = state.bounds
+        ctx.saveGState()
+        defer { ctx.restoreGState() }
+        let grouped = state.opacity < 1 && state.allowsGroupOpacity
+        if grouped { ctx.setAlpha(CGFloat(state.opacity)); ctx.beginTransparencyLayer(auxiliaryInfo: nil) }
+        defer { if grouped { ctx.endTransparencyLayer() } }
+
+        let radius = min(state.cornerRadius, min(bounds.width, bounds.height) / 2)
+        let outline = CGPath(roundedRect: bounds, cornerWidth: radius, cornerHeight: radius, transform: nil)
+        if let color = state.backgroundColor {
+            ctx.setFillColor(color)
+            ctx.addPath(outline)
+            ctx.fillPath()
+        }
+        // Contents and sublayers are clipped to the corners when the layer masks to its bounds.
+        ctx.saveGState()
+        if state.masksToBounds { ctx.addPath(outline); ctx.clip() }
+        if let image = state.contents.flatMap({ $0 as CFTypeRef }).flatMap({ CFGetTypeID($0) == CGImage.typeID ? ($0 as! CGImage) : nil }) {
+            renderContents(image, in: ctx)
+        } else if state.contents == nil, state.delegate != nil || subclassDraws {
+            draw(in: ctx)
+        }
+        _compatDrawOwnContents(in: ctx)
+        let children = original.state.sublayers.enumerated()
+            .sorted { ($0.element.state.zPosition, $0.offset) < ($1.element.state.zPosition, $1.offset) }
+        // A replicator draws its sublayers once for each instance, each carried
+        // one more instance transform (about the layer's anchor) from the last.
+        var step = CGAffineTransform.identity
+        var copies = 1
+        if let replicator = self as? CAReplicatorLayer {
+            copies = max(replicator.instanceCount, 0)
+            let anchor = CGPoint(x: bounds.minX + state.anchorPoint.x * bounds.width, y: bounds.minY + state.anchorPoint.y * bounds.height)
+            step = CGAffineTransform(translationX: -anchor.x, y: -anchor.y)
+                .concatenating(planar(replicator.instanceTransform))
+                .concatenating(CGAffineTransform(translationX: anchor.x, y: anchor.y))
+        }
+        var instance = CGAffineTransform.identity
+        for _ in 0..<copies {
+            for (_, child) in children {
+                ctx.saveGState()
+                let shown = child.presentation() ?? child
+                if shown.state.transform.isPlanar {
+                    ctx.concatenate(child.ownMatrix.concatenating(sublayerMatrix).concatenating(instance))
+                    shown.renderTree(in: ctx, original: child)
+                } else {
+                    ctx.concatenate(sublayerMatrix.concatenating(instance))
+                    shown.renderProjected(original: child, in: ctx)
+                }
+                ctx.restoreGState()
+            }
+            instance = instance.concatenating(step)
+        }
+        ctx.restoreGState()
+
+        if state.borderWidth > 0, let color = state.borderColor {
+            let inset = bounds.insetBy(dx: state.borderWidth / 2, dy: state.borderWidth / 2)
+            let r = max(radius - state.borderWidth / 2, 0)
+            ctx.setStrokeColor(color)
+            ctx.setLineWidth(state.borderWidth)
+            ctx.addPath(CGPath(roundedRect: inset, cornerWidth: r, cornerHeight: r, transform: nil))
+            ctx.strokePath()
+        }
+    }
+
+    /// Draws a layer whose transform reaches into depth: the layer and its sublayers are drawn flat into an image, which is then laid onto where the transform puts the layer's rectangle, in small pieces each moved by the affine map through its projected corners, so that perspective shows. The result is in the superlayer's coordinates, and the layer is left out when it is turned away and not double sided, or when part of it is behind the eye.
+    @nonobjc private final func renderProjected(original: CALayer, in ctx: CGContext) {
+        let b = state.bounds
+        guard !state.hidden, state.opacity > 0, b.width > 0, b.height > 0 else { return }
+        let anchor = CGPoint(x: b.minX + state.anchorPoint.x * b.width, y: b.minY + state.anchorPoint.y * b.height)
+        var m = CATransform3DMakeTranslation(-anchor.x, -anchor.y, -state.anchorPointZ)
+        m = CATransform3DConcat(m, state.transform)
+        m = CATransform3DConcat(m, CATransform3DMakeTranslation(state.position.x, state.position.y, state.zPosition))
+        // The rectangle lies in the plane z = 0 of the layer, so a point's w and its place need only its x and y.
+        func project(_ x: CGFloat, _ y: CGFloat) -> CGPoint? {
+            let w = x * m.m14 + y * m.m24 + m.m44
+            guard w > 1e-6 else { return nil }
+            return CGPoint(x: (x * m.m11 + y * m.m21 + m.m41) / w, y: (x * m.m12 + y * m.m22 + m.m42) / w)
+        }
+        let pieces = 16
+        var grid: [[CGPoint]] = []
+        for j in 0...pieces {
+            var row: [CGPoint] = []
+            for i in 0...pieces {
+                guard let p = project(b.minX + b.width * CGFloat(i) / CGFloat(pieces), b.minY + b.height * CGFloat(j) / CGFloat(pieces)) else { return }
+                row.append(p)
+            }
+            grid.append(row)
+        }
+        // Turned away: the corners run the other way round than the flat rectangle's.
+        let c = [grid[0][0], grid[0][pieces], grid[pieces][pieces], grid[pieces][0]]
+        var area: CGFloat = 0
+        for k in 0..<4 { area += c[k].x * c[(k + 1) % 4].y - c[(k + 1) % 4].x * c[k].y }
+        if area < 0 && !state.doubleSided { return }
+
+        let scale = max(min(state.contentsScale, 4), 1)
+        let width = Int((b.width * scale).rounded(.up)), height = Int((b.height * scale).rounded(.up))
+        guard width > 0, height > 0, width <= 4096, height <= 4096, let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let flat = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0, space: space,
+                                   bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return }
+        flat.scaleBy(x: scale, y: scale)
+        flat.translateBy(x: -b.minX, y: -b.minY)
+        renderTree(in: flat, original: original)
+        guard let image = flat.makeImage() else { return }
+        for j in 0..<pieces {
+            for i in 0..<pieces {
+                let x0 = b.minX + b.width * CGFloat(i) / CGFloat(pieces), x1 = b.minX + b.width * CGFloat(i + 1) / CGFloat(pieces)
+                let y0 = b.minY + b.height * CGFloat(j) / CGFloat(pieces), y1 = b.minY + b.height * CGFloat(j + 1) / CGFloat(pieces)
+                // Image rows start at the top of the layer's rectangle.
+                let crop = CGRect(x: (x0 - b.minX) * scale, y: (b.maxY - y1) * scale, width: (x1 - x0) * scale, height: (y1 - y0) * scale).integral
+                guard let piece = image.cropping(to: crop) else { continue }
+                let p00 = grid[j][i], p10 = grid[j][i + 1], p01 = grid[j + 1][i]
+                let a = CGAffineTransform(a: (p10.x - p00.x) / (x1 - x0), b: (p10.y - p00.y) / (x1 - x0),
+                                          c: (p01.x - p00.x) / (y1 - y0), d: (p01.y - p00.y) / (y1 - y0), tx: 0, ty: 0)
+                // The affine map takes the piece's lower left corner to p00.
+                let origin = CGPoint(x: p00.x - (x0 * a.a + y0 * a.c), y: p00.y - (x0 * a.b + y0 * a.d))
+                ctx.saveGState()
+                ctx.concatenate(CGAffineTransform(a: a.a, b: a.b, c: a.c, d: a.d, tx: origin.x, ty: origin.y))
+                ctx.draw(piece, in: CGRect(x: x0, y: y0, width: x1 - x0, height: y1 - y0))
+                ctx.restoreGState()
+            }
+        }
+    }
+
+    /// Draws an image into the bounds by the layer's contents rectangle and gravity.
+    @nonobjc private final func renderContents(_ image: CGImage, in ctx: CGContext) {
+        let bounds = state.bounds
+        let unit = state.contentsRect
+        // contentsRect is in unit coordinates with its origin at the bottom left; images start at the top.
+        let w = CGFloat(image.width), h = CGFloat(image.height)
+        let crop = CGRect(x: unit.minX * w, y: (1 - unit.maxY) * h, width: unit.width * w, height: unit.height * h).integral
+        guard let part = image.cropping(to: crop), bounds.width > 0, bounds.height > 0 else { return }
+        let scale = max(state.contentsScale, 1)
+        let size = CGSize(width: CGFloat(part.width) / scale, height: CGFloat(part.height) / scale)
+        let rect = contentsFrame(imageSize: size, bounds: bounds, gravity: state.contentsGravity.rawValue)
+        ctx.saveGState()
+        ctx.clip(to: bounds)
+        ctx.interpolationQuality = state.minificationFilter.rawValue == "nearest" ? .none : .default
+        ctx.draw(part, in: rect)
+        ctx.restoreGState()
+    }
+
     /// Draws into the context by asking the delegate; subclasses override this.
     @objc(drawInContext:) func draw(in ctx: CGContext) {
         if let delegate = state.delegate, (delegate as AnyObject).responds(to: #selector(CALayerDelegate.draw(_:in:))) {
             delegate.draw?(self, in: ctx)
         }
+    }
+}
+
+/// Where an image of a size goes within bounds, by a gravity name.
+private func contentsFrame(imageSize size: CGSize, bounds: CGRect, gravity: String) -> CGRect {
+    func placed(_ x: CGFloat?, _ y: CGFloat?, _ s: CGSize) -> CGRect {
+        // nil centers along the axis; the other values are 0 for the minimum edge and 1 for the maximum.
+        CGRect(x: bounds.minX + (bounds.width - s.width) * (x ?? 0.5),
+               y: bounds.minY + (bounds.height - s.height) * (y ?? 0.5), width: s.width, height: s.height)
+    }
+    switch gravity {
+    case "center": return placed(nil, nil, size)
+    case "top": return placed(nil, 1, size)
+    case "bottom": return placed(nil, 0, size)
+    case "left": return placed(0, nil, size)
+    case "right": return placed(1, nil, size)
+    case "topLeft": return placed(0, 1, size)
+    case "topRight": return placed(1, 1, size)
+    case "bottomLeft": return placed(0, 0, size)
+    case "bottomRight": return placed(1, 0, size)
+    case "resizeAspect", "resizeAspectFill":
+        guard size.width > 0, size.height > 0 else { return bounds }
+        let fx = bounds.width / size.width, fy = bounds.height / size.height
+        let f = gravity == "resizeAspect" ? min(fx, fy) : max(fx, fy)
+        return placed(nil, nil, CGSize(width: size.width * f, height: size.height * f))
+    default: return bounds
+    }
+}
+
+extension CATransform3D {
+    /// Whether the transform stays in the plane: nothing moves along z or varies with depth, and there is no perspective.
+    fileprivate var isPlanar: Bool {
+        m13 == 0 && m14 == 0 && m23 == 0 && m24 == 0 && m31 == 0 && m32 == 0 && m34 == 0 && m43 == 0 && m33 == 1 && m44 == 1
     }
 }

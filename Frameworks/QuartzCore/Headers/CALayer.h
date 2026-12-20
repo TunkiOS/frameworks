@@ -1,19 +1,74 @@
 #import <Foundation/Foundation.h>
 #import <CoreGraphics/CoreGraphics.h>
 #import <QuartzCore/CATransform3D.h>
+#import <QuartzCore/CABase.h>
+#import <QuartzCore/CAMediaTiming.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
 @class CALayer;
+@class CAAnimation;
+@class CAConstraint;
 
 /// The names the layer's contents can be positioned and scaled by within its bounds.
 typedef NSString *CALayerContentsGravity NS_TYPED_ENUM;
+
+/// Centered, at its own size.
+extern CALayerContentsGravity const kCAGravityCenter NS_SWIFT_NAME(center);
+/// Centered along the top edge.
+extern CALayerContentsGravity const kCAGravityTop NS_SWIFT_NAME(top);
+/// Centered along the bottom edge.
+extern CALayerContentsGravity const kCAGravityBottom NS_SWIFT_NAME(bottom);
+/// Centered along the left edge.
+extern CALayerContentsGravity const kCAGravityLeft NS_SWIFT_NAME(left);
+/// Centered along the right edge.
+extern CALayerContentsGravity const kCAGravityRight NS_SWIFT_NAME(right);
+/// In the top left corner.
+extern CALayerContentsGravity const kCAGravityTopLeft NS_SWIFT_NAME(topLeft);
+/// In the top right corner.
+extern CALayerContentsGravity const kCAGravityTopRight NS_SWIFT_NAME(topRight);
+/// In the bottom left corner.
+extern CALayerContentsGravity const kCAGravityBottomLeft NS_SWIFT_NAME(bottomLeft);
+/// In the bottom right corner.
+extern CALayerContentsGravity const kCAGravityBottomRight NS_SWIFT_NAME(bottomRight);
+/// Stretched to fill the bounds.
+extern CALayerContentsGravity const kCAGravityResize NS_SWIFT_NAME(resize);
+/// Scaled to fit within the bounds, keeping its aspect.
+extern CALayerContentsGravity const kCAGravityResizeAspect NS_SWIFT_NAME(resizeAspect);
+/// Scaled to cover the bounds, keeping its aspect.
+extern CALayerContentsGravity const kCAGravityResizeAspectFill NS_SWIFT_NAME(resizeAspectFill);
 /// The names of the pixel formats a layer's contents can be kept in.
 typedef NSString *CALayerContentsFormat NS_TYPED_ENUM;
+
+/// Four 8-bit unsigned channels.
+extern CALayerContentsFormat const kCAContentsFormatRGBA8Uint NS_SWIFT_NAME(RGBA8Uint);
+/// Four 16-bit floating-point channels.
+extern CALayerContentsFormat const kCAContentsFormatRGBA16Float NS_SWIFT_NAME(RGBA16Float);
+/// One 8-bit unsigned channel.
+extern CALayerContentsFormat const kCAContentsFormatGray8Uint NS_SWIFT_NAME(gray8Uint);
 /// The names of the filters used to scale a layer's contents.
 typedef NSString *CALayerContentsFilter NS_TYPED_ENUM;
+
+/// Uses the nearest pixel.
+extern CALayerContentsFilter const kCAFilterNearest NS_SWIFT_NAME(nearest);
+/// Blends the nearest pixels.
+extern CALayerContentsFilter const kCAFilterLinear NS_SWIFT_NAME(linear);
+/// Blends the nearest pixels and the nearest sizes.
+extern CALayerContentsFilter const kCAFilterTrilinear NS_SWIFT_NAME(trilinear);
 /// The names of the curves that shape a layer's rounded corners.
 typedef NSString *CALayerCornerCurve NS_TYPED_ENUM;
+
+/// Corners are circular arcs.
+extern CALayerCornerCurve const kCACornerCurveCircular NS_SWIFT_NAME(circular);
+/// Corners blend smoothly into the edges.
+extern CALayerCornerCurve const kCACornerCurveContinuous NS_SWIFT_NAME(continuous);
+
+/// The action key for a layer that has been added to a layer tree.
+extern NSString * const kCAOnOrderIn;
+/// The action key for a layer that is about to be removed from a layer tree.
+extern NSString * const kCAOnOrderOut;
+/// The action key for a transition on a layer.
+extern NSString * const kCATransition;
 
 /// How a layer resizes when its superlayer's bounds change. The values
 /// combine; a layer with none keeps its size and place.
@@ -104,12 +159,14 @@ typedef NS_OPTIONS(NSUInteger, CACornerMask) {
 /// it, in order. Setting a property asks the layer for an action first
 /// (its delegate, its actions, its style), so that changes can be
 /// observed or animated. This class keeps the state; it draws nothing.
-@interface CALayer : NSObject
+@interface CALayer : NSObject <CAMediaTiming, NSSecureCoding>
 
 /// Makes a layer with default values.
 + (instancetype)layer;
 /// Makes an empty layer.
 - (instancetype)init;
+/// Makes a layer from an archive.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder;
 /// Makes a layer that copies the values of another; the layer system uses
 /// this for presentation layers.
 - (instancetype)initWithLayer:(id)layer;
@@ -299,20 +356,37 @@ typedef NS_OPTIONS(NSUInteger, CACornerMask) {
 
 #pragma mark Timing
 
-/// When the layer's local time starts, in its superlayer's time.
-@property CFTimeInterval beginTime;
-/// How long one pass of the layer's time takes.
-@property CFTimeInterval duration;
-/// How fast local time runs against the superlayer's.
-@property float speed;
-/// An offset added to local time.
-@property CFTimeInterval timeOffset;
-/// How many times the layer's time repeats.
-@property float repeatCount;
-/// How long the layer's time repeats.
-@property CFTimeInterval repeatDuration;
-/// Whether each pass runs backward after the last.
-@property BOOL autoreverses;
+// The layer's own time is set by the CAMediaTiming properties it adopts:
+// beginTime, duration, speed, timeOffset, repeatCount, repeatDuration,
+// autoreverses and fillMode.
+
+#pragma mark Animations
+
+/// Runs a copy of an animation on the layer under a key; an animation
+/// already under that key is replaced. An animation whose begin time is
+/// zero starts now, in the layer's time. With no key the animation runs
+/// but is not listed in animationKeys.
+- (void)addAnimation:(CAAnimation *)anim forKey:(nullable NSString *)key;
+/// The animation running under a key, or nil.
+- (nullable CAAnimation *)animationForKey:(NSString *)key;
+/// Stops the animation under a key.
+- (void)removeAnimationForKey:(NSString *)key;
+/// Stops every animation.
+- (void)removeAllAnimations;
+/// The keys the animations were added with, in the order added; nil when none was.
+- (nullable NSArray<NSString *> *)animationKeys;
+
+/// The presentation layer as it is at a time in this layer's own time (the
+/// time the begin times of its animations are in), for a program that
+/// wants a chosen instant and not the present one.
+- (nullable instancetype)_compatPresentationLayerAtTime:(CFTimeInterval)time;
+/// Tells the delegates of the animations that have begun or ended by a time
+/// in the layer's own time, and removes those that ended and are set to be
+/// removed on completion; the layer system does this itself as time passes.
+- (void)_compatRunAnimationEventsAtTime:(CFTimeInterval)time;
+/// Stops the animations that have ended by a time in the layer's own time
+/// and are set to be removed on completion; returns how many it stopped.
+- (NSInteger)_compatRemoveFinishedAnimationsAtTime:(CFTimeInterval)time;
 
 #pragma mark Layout and display
 
@@ -328,6 +402,18 @@ typedef NS_OPTIONS(NSUInteger, CACornerMask) {
 - (CGSize)preferredFrameSize;
 /// The object that lays out the sublayers when the delegate does not.
 @property (nullable, strong) id<CALayoutManager> layoutManager;
+/// The constraints that place the layer, applied in order by a
+/// `CAConstraintLayoutManager` on its superlayer.
+@property (nullable, copy) NSArray<CAConstraint *> *constraints;
+/// Adds a constraint after the ones the layer has.
+- (void)addConstraint:(CAConstraint *)c;
+
+/// Whether the layer has been committed: it joined a layer tree and a
+/// transaction has ended, or the main queue has turned, since. A layer that
+/// has not been committed starts no implicit animations.
+- (BOOL)hasBeenCommitted;
+/// Whether the layer's contents are drawn upside down; no.
+- (BOOL)contentsAreFlipped;
 
 /// Marks the contents as out of date.
 - (void)setNeedsDisplay;
@@ -342,6 +428,16 @@ typedef NS_OPTIONS(NSUInteger, CACornerMask) {
 - (void)display;
 /// Draws into the context by asking the delegate; subclasses override this.
 - (void)drawInContext:(CGContextRef)ctx;
+
+/// Draws the layer and its sublayers into the context, in the layer's own
+/// coordinates and with the values they show now: backgrounds, borders,
+/// rounded corners, images and what the delegate or a subclass draws, with
+/// opacity. Like the system's, it leaves out masks, filters, shadows and
+/// depth in transforms, and the layer's own transform and superlayers.
+- (void)renderInContext:(CGContextRef)ctx;
+/// Draws what a subclass keeps beyond a layer's own values, over the
+/// layer's background and contents, for rendering. Layers draw nothing here.
+- (void)_compatDrawOwnContentsInContext:(CGContextRef)ctx;
 
 @end
 

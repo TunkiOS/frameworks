@@ -1,9 +1,16 @@
 import Foundation
+import QuartzCorePrivate
 
 @objc @implementation
 extension CATransition {
     /// Makes an animation with the default settings.
     @objc override init() { super.init() }
+
+    /// Makes the animation from an archive.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
+
+    /// Archiving is secure.
+    @objc public override class var supportsSecureCoding: Bool { true }
 
     /// The effect.
     @objc var type: CATransitionType {
@@ -27,5 +34,11 @@ extension CATransition {
     @objc var endProgress: Float {
         get { state.endProgress }
         set { state.endProgress = newValue }
+    }
+
+    /// A filter the transition applies.
+    @objc var filter: Any? {
+        get { state.transitionFilter }
+        set { state.transitionFilter = newValue }
     }
 }

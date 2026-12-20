@@ -7,22 +7,22 @@ NS_ASSUME_NONNULL_BEGIN
 typedef NSString * CAMediaTimingFunctionName NS_TYPED_ENUM;
 
 /// Constant speed.
-static CAMediaTimingFunctionName const kCAMediaTimingFunctionLinear NS_SWIFT_NAME(linear) = @"linear";
+extern CAMediaTimingFunctionName const kCAMediaTimingFunctionLinear NS_SWIFT_NAME(linear);
 /// Starts slowly and speeds up.
-static CAMediaTimingFunctionName const kCAMediaTimingFunctionEaseIn NS_SWIFT_NAME(easeIn) = @"easeIn";
+extern CAMediaTimingFunctionName const kCAMediaTimingFunctionEaseIn NS_SWIFT_NAME(easeIn);
 /// Starts quickly and slows down at the end.
-static CAMediaTimingFunctionName const kCAMediaTimingFunctionEaseOut NS_SWIFT_NAME(easeOut) = @"easeOut";
+extern CAMediaTimingFunctionName const kCAMediaTimingFunctionEaseOut NS_SWIFT_NAME(easeOut);
 /// Slow at both ends, fast in the middle.
-static CAMediaTimingFunctionName const kCAMediaTimingFunctionEaseInEaseOut NS_SWIFT_NAME(easeInEaseOut) = @"easeInEaseOut";
+extern CAMediaTimingFunctionName const kCAMediaTimingFunctionEaseInEaseOut NS_SWIFT_NAME(easeInEaseOut);
 /// The curve used when none is set: a gentle start and a longer ease at the end.
-static CAMediaTimingFunctionName const kCAMediaTimingFunctionDefault NS_SWIFT_NAME(default) = @"default";
+extern CAMediaTimingFunctionName const kCAMediaTimingFunctionDefault NS_SWIFT_NAME(default);
 
 /// A pacing curve: a cubic Bezier from (0, 0) to (1, 1) with two control
 /// points, mapping the fraction of time that has passed to the fraction of
 /// the change that has happened. Only the control points are public here;
 /// `-_compatValueAtProgress:` evaluates the curve.
 NS_SWIFT_NAME(CAMediaTimingFunction)
-@interface CAMediaTimingFunction : NSObject
+@interface CAMediaTimingFunction : NSObject <NSSecureCoding>
 
 /// Makes the linear curve.
 - (instancetype)init NS_DESIGNATED_INITIALIZER;

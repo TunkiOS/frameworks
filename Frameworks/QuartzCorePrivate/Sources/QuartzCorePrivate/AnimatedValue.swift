@@ -8,11 +8,11 @@ import Foundation
 // kind of object when it is done. Anything else is opaque and only
 // switches.
 
-struct AnimatedValue {
+public struct AnimatedValue {
     /// What a struct's numbers mean, where that decides how they mix.
-    enum Role { case plain, affine, transform3D }
+    public enum Role { case plain, affine, transform3D }
 
-    enum Kind {
+    public enum Kind {
         case number
         case list
         case structure(encoding: String, role: Role)
@@ -20,13 +20,13 @@ struct AnimatedValue {
         case opaque(AnyObject)
     }
 
-    var kind: Kind
-    var scalars: [Double]
+    public var kind: Kind
+    public var scalars: [Double]
 
     // MARK: Reading
 
     /// The value an object stands for; nil for nothing.
-    init?(_ object: Any?) {
+    public init?(_ object: Any?) {
         guard let object else { return nil }
         let ref = object as AnyObject
         if let number = ref as? NSNumber {
@@ -50,12 +50,12 @@ struct AnimatedValue {
         }
     }
 
-    init(kind: Kind, scalars: [Double]) {
+    public init(kind: Kind, scalars: [Double]) {
         self.kind = kind
         self.scalars = scalars
     }
 
-    static func number(_ x: Double) -> AnimatedValue { AnimatedValue(kind: .number, scalars: [x]) }
+    public static func number(_ x: Double) -> AnimatedValue { AnimatedValue(kind: .number, scalars: [x]) }
 
     /// The numbers of a boxed struct whose fields are all doubles (or all
     /// floats), with the type encoding; nil for any other.
@@ -81,7 +81,7 @@ struct AnimatedValue {
     // MARK: Writing
 
     /// The object for the value.
-    var object: Any {
+    public var object: Any {
         switch kind {
         case .number: return NSNumber(value: scalars[0])
         case .list: return scalars.map { NSNumber(value: $0) } as NSArray
@@ -112,7 +112,7 @@ struct AnimatedValue {
     }
 
     /// `a` at 0 and `b` at 1; values that cannot be mixed switch halfway.
-    static func interpolate(_ a: AnimatedValue, _ b: AnimatedValue, _ t: Double) -> AnimatedValue {
+    public static func interpolate(_ a: AnimatedValue, _ b: AnimatedValue, _ t: Double) -> AnimatedValue {
         let b = b.inSpace(of: a)
         guard a.matches(b) else { return t < 0.5 ? a : b }
         if case .structure(_, let role) = a.kind, case .structure(_, let other) = b.kind, role == other, role != .plain,
@@ -126,7 +126,7 @@ struct AnimatedValue {
 
     /// The sum of two values: the numbers added; for transforms, `delta`
     /// applied first and then `base`; for colors, the sum held to 1.
-    static func add(_ base: AnimatedValue, _ delta: AnimatedValue) -> AnimatedValue {
+    public static func add(_ base: AnimatedValue, _ delta: AnimatedValue) -> AnimatedValue {
         let delta = delta.inSpace(of: base)
         guard base.matches(delta) else { return delta }
         if let m = base.matrix, let n = delta.matrix { return base.withMatrix(Matrix4.multiply(n, m)) }
@@ -140,7 +140,7 @@ struct AnimatedValue {
     }
 
     /// `a` take `b`: the value that `add` would turn back into `a` from `b` as the delta.
-    static func subtract(_ a: AnimatedValue, _ b: AnimatedValue) -> AnimatedValue {
+    public static func subtract(_ a: AnimatedValue, _ b: AnimatedValue) -> AnimatedValue {
         let b = b.inSpace(of: a)
         guard a.matches(b) else { return a }
         if let m = a.matrix, let n = b.matrix, let inverse = Matrix4.inverse(n) { return a.withMatrix(Matrix4.multiply(inverse, m)) }
@@ -154,7 +154,7 @@ struct AnimatedValue {
     }
 
     /// The value of the same kind with nothing in it: zeros, the identity for a transform.
-    var zero: AnimatedValue {
+    public var zero: AnimatedValue {
         var result = self
         if case .structure(_, let role) = kind, role != .plain {
             result.scalars = role == .affine ? [1, 0, 0, 1, 0, 0] : Matrix4.identity
@@ -168,13 +168,13 @@ struct AnimatedValue {
 
     /// How far apart two values are, for pacing: the length of the
     /// difference of their numbers. Values that are not numbers are one apart.
-    func distance(to other: AnimatedValue) -> Double {
+    public func distance(to other: AnimatedValue) -> Double {
         guard matches(other) else { return 1 }
         return zip(scalars, other.scalars).reduce(0) { $0 + ($1.0 - $1.1) * ($1.0 - $1.1) }.squareRoot()
     }
 
     /// Whether the value is made of numbers (everything but an opaque object).
-    var isNumeric: Bool {
+    public var isNumeric: Bool {
         switch kind {
         case .opaque: return false
         default: return true
@@ -232,16 +232,16 @@ struct AnimatedValue {
 // MARK: - Matrices
 
 /// 4x4 matrices as 16 numbers, row by row, rows multiplied from the left by points (as CATransform3D is).
-enum Matrix4 {
-    static let identity: [Double] = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]
+public enum Matrix4 {
+    public static let identity: [Double] = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]
 
     /// Whether the matrix only acts in the x-y plane.
-    static func isFlat(_ m: [Double]) -> Bool {
+    public static func isFlat(_ m: [Double]) -> Bool {
         [2, 3, 6, 7, 8, 9, 11, 14].allSatisfy { m[$0] == 0 } && m[10] == 1 && m[15] == 1
     }
 
     /// `a` then `b`.
-    static func multiply(_ a: [Double], _ b: [Double]) -> [Double] {
+    public static func multiply(_ a: [Double], _ b: [Double]) -> [Double] {
         var r = [Double](repeating: 0, count: 16)
         for row in 0..<4 { for column in 0..<4 {
             for k in 0..<4 { r[row * 4 + column] += a[row * 4 + k] * b[k * 4 + column] }
@@ -250,7 +250,7 @@ enum Matrix4 {
     }
 
     /// The inverse by Gauss-Jordan elimination; nil if the matrix is singular.
-    static func inverse(_ m: [Double]) -> [Double]? {
+    public static func inverse(_ m: [Double]) -> [Double]? {
         var a = m
         var r = identity
         for column in 0..<4 {
@@ -274,10 +274,10 @@ enum Matrix4 {
 
 /// A flat transform as scale, rotation, then translation, so that
 /// mixing two turns instead of shearing.
-struct Decomposed2D {
-    var scaleX, scaleY, rotation, tx, ty: Double
+public struct Decomposed2D {
+    public var scaleX, scaleY, rotation, tx, ty: Double
 
-    init(a: Double, b: Double, c: Double, d: Double, tx: Double, ty: Double) {
+    public init(a: Double, b: Double, c: Double, d: Double, tx: Double, ty: Double) {
         scaleX = (a * a + b * b).squareRoot()
         rotation = atan2(b, a)
         // The y axis's length, signed so a mirror image stays mirrored.
@@ -287,12 +287,12 @@ struct Decomposed2D {
     }
 
     /// The four linear entries a, b, c, d.
-    var linear: (Double, Double, Double, Double) {
+    public var linear: (Double, Double, Double, Double) {
         let (c, s) = (cos(rotation), sin(rotation))
         return (scaleX * c, scaleX * s, -scaleY * s, scaleY * c)
     }
 
-    func mixed(with other: Decomposed2D, _ t: Double) -> Decomposed2D {
+    public func mixed(with other: Decomposed2D, _ t: Double) -> Decomposed2D {
         var r = self
         func mix(_ x: Double, _ y: Double) -> Double { x + (y - x) * t }
         (r.scaleX, r.scaleY, r.rotation) = (mix(scaleX, other.scaleX), mix(scaleY, other.scaleY), mix(rotation, other.rotation))

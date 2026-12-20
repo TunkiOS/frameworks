@@ -1,30 +1,7 @@
 import CoreGraphics
 import CoreText
 import Foundation
-
-/// The values of a text layer, apart from the layer's own.
-private final class TextLayerState {
-    var string: Any?
-    /// The font as set; `fontIsSet` tells a font set to nil from one never set.
-    var font: CFTypeRef?
-    var fontIsSet = false
-    var fontSize: CGFloat = 36
-    var foregroundColor: CGColor? = sRGBColor(1, 1, 1)
-    var wrapped = false
-    var truncationMode = CATextLayerTruncationMode(rawValue: "none")
-    var alignmentMode = CATextLayerAlignmentMode(rawValue: "natural")
-    var allowsFontSubpixelQuantization = false
-
-    func copyValues(from other: TextLayerState) {
-        string = other.string; font = other.font; fontIsSet = other.fontIsSet; fontSize = other.fontSize
-        foregroundColor = other.foregroundColor; wrapped = other.wrapped
-        truncationMode = other.truncationMode; alignmentMode = other.alignmentMode
-        allowsFontSubpixelQuantization = other.allowsFontSubpixelQuantization
-    }
-
-    /// The font reported while none has been set: Helvetica, at the default size.
-    static let defaultFont: CFTypeRef = CTFontCreateWithName("Helvetica" as CFString, 36, nil)
-}
+import QuartzCorePrivate
 
 /// The keys whose change asks for the text to be drawn again.
 private let keysThatRedraw: Set<String> = [
@@ -42,6 +19,12 @@ extension CATextLayer {
     }
 
     /// Makes the copy a presentation layer is: the text's values come along.
+    /// Makes the layer from an archive.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
+
+    /// Archiving is secure.
+    @objc public override class var supportsSecureCoding: Bool { true }
+
     @objc(initWithLayer:) override init(layer: Any) {
         super.init(layer: layer)
         if let other = layer as? CATextLayer { text.copyValues(from: other.text) }
@@ -82,6 +65,67 @@ extension CATextLayer {
         }
     }
 
+    /// Draws the string at the top of the bounds, for rendering: wrapped at the layer's width when `wrapped`, else on one line, aligned by the alignment mode. A plain string takes the font and foreground color; an attributed string brings its own.
+    @objc(_compatDrawOwnContentsInContext:) public override func _compatDrawOwnContents(in ctx: CGContext) {
+        let attributed: NSAttributedString
+        if let given = text.string as? NSAttributedString {
+            attributed = given
+        } else if let plain = text.string as? String {
+            let font: CTFont
+            switch text.fontIsSet ? text.font : nil {
+            case let object? where CFGetTypeID(object) == CTFontGetTypeID():
+                font = object as! CTFont
+            case let object? where CFGetTypeID(object) == CGFont.typeID:
+                font = CTFontCreateWithGraphicsFont(object as! CGFont, text.fontSize, nil, nil)
+            case let name as String:
+                font = CTFontCreateWithName(name as CFString, text.fontSize, nil)
+            default:
+                font = CTFontCreateWithName("Helvetica" as CFString, text.fontSize, nil)
+            }
+            var alignment: CTTextAlignment = .natural
+            switch text.alignmentMode {
+            case "left": alignment = .left
+            case "right": alignment = .right
+            case "center": alignment = .center
+            case "justified": alignment = .justified
+            default: break
+            }
+            var breakMode: CTLineBreakMode = text.wrapped ? .byWordWrapping : .byClipping
+            switch text.truncationMode {
+            case "start": breakMode = .byTruncatingHead
+            case "end": breakMode = .byTruncatingTail
+            case "middle": breakMode = .byTruncatingMiddle
+            default: break
+            }
+            let style = withUnsafePointer(to: &alignment) { alignmentPointer in
+                withUnsafePointer(to: &breakMode) { breakPointer in
+                    CTParagraphStyleCreate([
+                        CTParagraphStyleSetting(spec: .alignment, valueSize: MemoryLayout<CTTextAlignment>.size, value: alignmentPointer),
+                        CTParagraphStyleSetting(spec: .lineBreakMode, valueSize: MemoryLayout<CTLineBreakMode>.size, value: breakPointer),
+                    ], 2)
+                }
+            }
+            let color = text.foregroundColor ?? CGColor(gray: 1, alpha: 1)
+            attributed = NSAttributedString(string: plain, attributes: [
+                NSAttributedString.Key(kCTFontAttributeName as String): font,
+                NSAttributedString.Key(kCTForegroundColorAttributeName as String): color,
+                NSAttributedString.Key(kCTParagraphStyleAttributeName as String): style,
+            ])
+        } else {
+            return
+        }
+        let b = bounds
+        guard b.width > 0, b.height > 0 else { return }
+        let setter = CTFramesetterCreateWithAttributedString(attributed)
+        let path = CGPath(rect: b, transform: nil)
+        let frame = CTFramesetterCreateFrame(setter, CFRange(location: 0, length: 0), path, nil)
+        ctx.saveGState()
+        defer { ctx.restoreGState() }
+        ctx.clip(to: b)
+        ctx.textMatrix = .identity
+        CTFrameDraw(frame, ctx)
+    }
+
     /// The size used with a font given by name.
     @objc var fontSize: CGFloat {
         get { text.fontSize }
@@ -104,14 +148,14 @@ extension CATextLayer {
 
     /// How text that does not fit is shortened.
     @objc var truncationMode: CATextLayerTruncationMode {
-        get { text.truncationMode }
-        set { updateValue("truncationMode", in: text, \.truncationMode, to: newValue) }
+        get { CATextLayerTruncationMode(rawValue: text.truncationMode) }
+        set { updateValue("truncationMode", in: text, \.truncationMode, to: newValue.rawValue) }
     }
 
     /// How the text is placed across the layer.
     @objc var alignmentMode: CATextLayerAlignmentMode {
-        get { text.alignmentMode }
-        set { updateValue("alignmentMode", in: text, \.alignmentMode, to: newValue) }
+        get { CATextLayerAlignmentMode(rawValue: text.alignmentMode) }
+        set { updateValue("alignmentMode", in: text, \.alignmentMode, to: newValue.rawValue) }
     }
 
     /// Whether glyph positions may snap to whole points of the font's size.

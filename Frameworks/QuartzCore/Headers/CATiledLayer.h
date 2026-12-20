@@ -6,6 +6,11 @@ NS_ASSUME_NONNULL_BEGIN
 /// class keeps the tile size and the levels; it makes no tiles.
 @interface CATiledLayer : CALayer
 
+/// Makes a layer from an archive.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder;
+/// Archiving is secure.
+@property (class, readonly) BOOL supportsSecureCoding;
+
 /// How long a new tile takes to fade in, in seconds; a quarter of one.
 + (CFTimeInterval)fadeDuration;
 /// How many levels of detail the layer keeps, each half the size of the one before; 1 at first.

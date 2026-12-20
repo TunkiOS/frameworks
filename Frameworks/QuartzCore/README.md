@@ -79,6 +79,52 @@ public API, and `Tests/LayerTests.swift` pins them.
   and translation) and colors. A layer picks these up to draw the
   presentation; none of it touches a layer.
 
+- Animations on layers: `addAnimation:forKey:` runs a copy (one under the
+  same key is replaced; with no key it runs but is not listed),
+  `animationForKey:`, `removeAnimationForKey:`, `removeAllAnimations` and
+  `animationKeys`. An animation with a zero begin time starts at the layer's
+  current time. `CALayer` adopts `CAMediaTiming`, including `fillMode`.
+  `presentationLayer` shows the animations' values at the present time
+  (`-_compatPresentationLayerAtTime:` at a chosen time of the layer's own),
+  applied to a copy without asking for actions; the model layer keeps its
+  values. When several animations change one key path the one added last
+  shows. `-_compatRemoveFinishedAnimationsAtTime:` stops the ended ones
+  that are set to be removed on completion.
+- Key paths into the transform: `transform.rotation.z` (and `.x`, `.y`, and
+  a bare `transform.rotation`), `transform.scale` and its `.x`, `.y`, `.z`,
+  and `transform.translation.x`, `.y`, `.z`, to read and to set. Setting
+  one keeps the rest of the matrix; `CABasicAnimation` can use them.
+- `CACurrentMediaTime()`, the uptime clock that begin times are on.
+- The animations' lifecycle: a clock on the main queue tells an animation's
+  delegate `animationDidStart:` once its begin time has passed and
+  `animationDidStop:finished:` at its end (finished), then removes the animation if
+  it is set to be removed on completion. Removing or replacing one that is
+  running tells its delegate it did not finish; one that never began says
+  nothing (both as the system's layers behave). Nothing is called during
+  `addAnimation:forKey:`; `+[CATransaction flush]` handles what is due.
+  `CAAnimation` is a `CAAction`: run for a key, it is added to the layer
+  under that key. `-_compatRunAnimationEventsAtTime:` does the same at a
+  chosen time.
+- A transaction's completion block waits for the animations added while it
+  was open: it runs, on the main queue, after the last has finished or been
+  removed (at once if there were none). Animations of an inner transaction
+  hold only that one.
+
+## QuartzCorePrivate
+
+The logic that does not depend on Objective-C types lives in the sibling
+`QuartzCorePrivate` framework (`Frameworks/QuartzCorePrivate`, also a Swift
+package): timing, Bézier and spring solvers, keyframes, the animation
+evaluator, value functions, key paths into structures and transforms, the
+transaction stack, the animation clock, and the stored values of the
+shape, gradient, text, tiled, scroll, replicator and emitter layers and
+cells. Its API is public and documented, so other Swift code can use it
+without the Objective-C classes. `Dependencies` makes the build script build it first.
+
+Still in QuartzCore: `LayerState`, the stored values of `CALayer`, whose
+fields are typed by the Objective-C headers (enums, option sets,
+`CATransform3D`, `CAAnimation`).
+
 ## Notes
 
 - The name constants (`kCAFillModeForwards`, `kCAMediaTimingFunctionEaseIn`,
@@ -100,41 +146,70 @@ public API, and `Tests/LayerTests.swift` pins them.
 
 Everything else. In particular:
 
-- The layer's animation methods (`addAnimation:forKey:`, `animationForKey:`,
-  `removeAnimationForKey:`, `removeAllAnimations`, `animationKeys`), and
-  `CALayer`'s conformance to `CAMediaTiming` (its timing properties are
-  declared on the class itself, without `fillMode`).
-- Compositing and rendering: nothing is drawn to a screen, `renderInContext:`
-  is absent, and `shouldRasterize`, `filters`, `mask`, shadows and the like
-  are kept but have no effect (hit testing ignores a layer's mask, and the
-  conversions use only the planar part of a transform, not its depth).
+- Implicit animations follow the system's rule that a layer must be in a
+  tree and committed (`hasBeenCommitted`: a transaction has ended, or
+  `CATransaction.flush()` or the main queue's next turn has come, since it
+  joined). Its own standalone layers, read through the public API, ask no
+  action for any key and start none. Then `action(forKey:)`, when nothing
+  else answers, gives an animation from the value shown to the new one,
+  lasting `CATransaction.animationDuration`, for the geometry, color, opacity,
+  border and shadow keys and the shape, gradient, text and replicator keys
+  that are numbers or colors. A change from no color (nil) starts none.
+  The transaction's timing function is not applied. The first commit is
+  noted for a layer when it joins a tree, not when a render server would
+  take it, so it can differ in timing from the system's.
+- `transform.rotation.x` and `.y` read and set a rotation by the simple
+  rule (the angle of one row of the matrix), which is right for a single
+  rotation and not for a matrix that combines turns about several axes.
+- Compositing and rendering: nothing is drawn to a screen. `renderInContext:`
+  draws the layer and its sublayers into a context: backgrounds, borders,
+  rounded corners, images (by contents rectangle and gravity), what a
+  delegate or subclass draws, sublayer transforms and opacity. It leaves out
+  masks, filters and shadows, as the system's does, and shape
+  layers fill and stroke their path (the stroke cut to start and end by length) and
+  gradient layers draw axial, radial and conic gradients (the conic one turns
+  clockwise from the direction of the end point, a choice made without a
+  reference to check it against); text layers set their string from the top of
+  the bounds (wrapping, alignment and truncation by the paragraph style);
+  replicators draw their sublayers once per instance (without the color
+  offsets); emitters draw the particles of a seeded simulation at the time
+  since the layer was made (cell images tinted by the cell color, with its color offsets and
+  speeds; the cells a cell makes are born along its life); tiled layers draw as one piece through
+  their delegate. `shouldRasterize`, `filters`, `mask` and shadows are kept
+  but have no effect (hit testing ignores a layer's mask, and the
+  conversions use only the planar part of a transform, not its depth). A
+  sublayer whose transform reaches into depth (perspective, a turn about x or y)
+  is drawn flat into an image and laid on its projected rectangle in 16 by 16
+  pieces; the order of sublayers is still by `zPosition` alone, so layers that
+  pass through one another are not intersected, and a `sublayerTransform` is
+  applied in the plane only.
 - No commit step runs layout or display: `layoutIfNeeded` and
   `displayIfNeeded` are called by the program.
-- The exported constants: `CATransform3DIdentity`, the `kCAGravity…`,
-  `kCAFilter…`, `kCAContentsFormat…`, `kCACornerCurve…` names and the other
-  `NSString` constants. The typed-enum types exist, with no members; build
-  values with `init(rawValue:)`. Exported data symbols cannot be written in
-  Swift.
+- The constants are exported data symbols, defined in `Sources/Constants.m`
+  (the build script compiles C and Objective-C sources beside the Swift).
 - `NSValue` boxing of `CATransform3D` (the Swift overlay in `QuartzCore/` has
-  its bridging), `NSSecureCoding`, `CAConstraint`, `constraints`,
-  `hasBeenCommitted`, `contentsAreFlipped`, the `onOrderIn` and `onOrderOut`
-  actions, and the layer subclasses not listed above (`CAMetalLayer`,
-  `CAEAGLLayer`, `CAOpenGLLayer`, `CABackdropLayer`, `CATransformLayer`'s
-  hit-testing and flattening rules).
-- In the subclasses: the named constants (`kCALineCapRound`,
-  `kCAGradientLayerRadial`, `kCAScrollVertically`, `kCAAlignmentCenter`,
-  `kCAEmitterLayerCircle` and the rest), `CAEmitterCell`'s `CAMediaTiming`
-  and secure-coding conformances, and everything that would use the state:
-  drawing a path, text or gradient, tiling, producing the replicated
-  instances, running particles. `CATextLayer`'s default font is made
-  through CoreText.
-- In `CATransaction`: the timing function setting, the `kCATransaction…`
-  key constants, and waiting for animations before the completion block runs.
-- The animation classes' `CAAction` and `NSSecureCoding` conformances;
-  `preferredFrameRateRange`; `CATransition.filter`.
+  its bridging). `CAFilter` and `CABackdropLayer` (not in the public SDK) keep
+  their settings and read the blur and saturation the filters ask for;
+  nothing is blurred. `CAMetalLayer` and `CAEAGLLayer` keep their settings but
+  have no GPU behind them (`nextDrawable` is nil). `CAOpenGLLayer` (macOS only,
+  behind `TARGET_OS_OSX`) keeps its settings and draws nothing: there is no
+  OpenGL context. Absent are `CATransformLayer`'s hit-testing and flattening
+  rules. `preferredFrameRateRange` is kept and nothing uses it.
+- In the subclasses: `CAEmitterCell`'s `CAMediaTiming` conformance.
+- In `CATransaction`: the timing function setting.
 - Applying `rotationMode` along a path (it is stored and copied only).
 - The settling time of a spring that is allowed to be overdamped: the
   system's figures were observed to follow a different rule (see
   `SpringSolver.swift`), so this framework's are later than the system's.
-- Telling the delegate that an animation started or stopped: that belongs to
-  whatever runs the animation.
+
+## Archiving
+
+Layers, animations, timing and value functions and constraints adopt
+`NSSecureCoding`. A layer archives its own values (geometry, colors,
+transforms, the typed names, timing), its sublayers and its mask, and the
+values of its subclass that are numbers, strings, points, sizes, colors or
+lists of them. It leaves out contents, paths, fonts, filters, the delegate,
+actions, a shape's path and a text layer's string. An
+animation archives its settings that differ from the defaults and those of
+its class, leaving out the delegate and values that cannot be archived (a
+color, a path). An emitter cell archives the values that were set, its color and the cells it makes, not its image.

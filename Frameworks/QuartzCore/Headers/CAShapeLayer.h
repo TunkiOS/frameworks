@@ -5,17 +5,41 @@ NS_ASSUME_NONNULL_BEGIN
 /// The names of the rules that decide which points a path's fill covers
 /// ("non-zero" and "even-odd").
 typedef NSString *CAShapeLayerFillRule NS_TYPED_ENUM;
+
+/// Fills points whose path winding number is not zero.
+extern CAShapeLayerFillRule const kCAFillRuleNonZero NS_SWIFT_NAME(nonZero);
+/// Fills points a ray from them crosses the path an odd number of times.
+extern CAShapeLayerFillRule const kCAFillRuleEvenOdd NS_SWIFT_NAME(evenOdd);
 /// The names of the shapes put on the ends of stroked lines ("butt",
 /// "round" and "square").
 typedef NSString *CAShapeLayerLineCap NS_TYPED_ENUM;
+
+/// Ends the stroke square at the end point.
+extern CAShapeLayerLineCap const kCALineCapButt NS_SWIFT_NAME(butt);
+/// Ends the stroke with a semicircle.
+extern CAShapeLayerLineCap const kCALineCapRound NS_SWIFT_NAME(round);
+/// Ends the stroke square, half a line width past the end point.
+extern CAShapeLayerLineCap const kCALineCapSquare NS_SWIFT_NAME(square);
 /// The names of the shapes put where stroked segments meet ("miter",
 /// "round" and "bevel").
 typedef NSString *CAShapeLayerLineJoin NS_TYPED_ENUM;
+
+/// Joins segments at a sharp corner, up to the miter limit.
+extern CAShapeLayerLineJoin const kCALineJoinMiter NS_SWIFT_NAME(miter);
+/// Joins segments with a rounded corner.
+extern CAShapeLayerLineJoin const kCALineJoinRound NS_SWIFT_NAME(round);
+/// Joins segments with a flat cut.
+extern CAShapeLayerLineJoin const kCALineJoinBevel NS_SWIFT_NAME(bevel);
 
 /// A layer that shows a path, filled and stroked, over its background and
 /// under its sublayers. This class keeps the path and how it is to be
 /// painted; nothing is drawn.
 @interface CAShapeLayer : CALayer
+
+/// Makes a layer from an archive.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder;
+/// Archiving is secure.
+@property (class, readonly) BOOL supportsSecureCoding;
 
 /// The outline to fill and stroke, in the layer's coordinates; none at first.
 @property (nullable) CGPathRef path;

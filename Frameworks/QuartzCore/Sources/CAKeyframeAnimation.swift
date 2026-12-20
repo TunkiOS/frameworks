@@ -1,10 +1,17 @@
 import CoreGraphics
 import Foundation
+import QuartzCorePrivate
 
 @objc @implementation
 extension CAKeyframeAnimation {
     /// Makes an animation with the default settings.
     @objc override init() { super.init() }
+
+    /// Makes the animation from an archive.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
+
+    /// Archiving is secure.
+    @objc public override class var supportsSecureCoding: Bool { true }
 
     /// The values, in order.
     @objc var values: [Any]? {
@@ -26,8 +33,11 @@ extension CAKeyframeAnimation {
 
     /// The pacing between each value and the next.
     @objc var timingFunctions: [CAMediaTimingFunction]? {
-        get { state.timingFunctions }
-        set { state.timingFunctions = newValue }
+        get { state.timingFunctions as? [CAMediaTimingFunction] }
+        set {
+            state.timingFunctions = newValue
+            state.easings = (newValue ?? []).map { function in { function._compatValue(atProgress: $0) } }
+        }
     }
 
     /// How the values in between are found.

@@ -1,6 +1,7 @@
 #import <Foundation/Foundation.h>
 #import <CoreGraphics/CoreGraphics.h>
 #import <QuartzCore/CAMediaTiming.h>
+#import <QuartzCore/CALayer.h>
 #import <QuartzCore/CAMediaTimingFunction.h>
 #import <QuartzCore/CAValueFunction.h>
 
@@ -18,38 +19,38 @@ typedef NSString * CATransitionType NS_TYPED_ENUM;
 typedef NSString * CATransitionSubtype NS_TYPED_ENUM;
 
 /// Moves in a straight line from each value to the next.
-static CAAnimationCalculationMode const kCAAnimationLinear NS_SWIFT_NAME(linear) = @"linear";
+extern CAAnimationCalculationMode const kCAAnimationLinear NS_SWIFT_NAME(linear);
 /// Jumps from value to value with nothing between.
-static CAAnimationCalculationMode const kCAAnimationDiscrete NS_SWIFT_NAME(discrete) = @"discrete";
+extern CAAnimationCalculationMode const kCAAnimationDiscrete NS_SWIFT_NAME(discrete);
 /// Moves at one speed all along, so key times are ignored.
-static CAAnimationCalculationMode const kCAAnimationPaced NS_SWIFT_NAME(paced) = @"paced";
+extern CAAnimationCalculationMode const kCAAnimationPaced NS_SWIFT_NAME(paced);
 /// Moves along a smooth curve through the values.
-static CAAnimationCalculationMode const kCAAnimationCubic NS_SWIFT_NAME(cubic) = @"cubic";
+extern CAAnimationCalculationMode const kCAAnimationCubic NS_SWIFT_NAME(cubic);
 /// A smooth curve through the values, at one speed all along.
-static CAAnimationCalculationMode const kCAAnimationCubicPaced NS_SWIFT_NAME(cubicPaced) = @"cubicPaced";
+extern CAAnimationCalculationMode const kCAAnimationCubicPaced NS_SWIFT_NAME(cubicPaced);
 
 /// The layer turns to face the direction of travel.
-static CAAnimationRotationMode const kCAAnimationRotateAuto NS_SWIFT_NAME(rotateAuto) = @"auto";
+extern CAAnimationRotationMode const kCAAnimationRotateAuto NS_SWIFT_NAME(rotateAuto);
 /// The layer turns to face against the direction of travel.
-static CAAnimationRotationMode const kCAAnimationRotateAutoReverse NS_SWIFT_NAME(rotateAutoReverse) = @"autoReverse";
+extern CAAnimationRotationMode const kCAAnimationRotateAutoReverse NS_SWIFT_NAME(rotateAutoReverse);
 
 /// The new content fades in over the old.
-static CATransitionType const kCATransitionFade NS_SWIFT_NAME(fade) = @"fade";
+extern CATransitionType const kCATransitionFade NS_SWIFT_NAME(fade);
 /// The new content slides in over the old.
-static CATransitionType const kCATransitionMoveIn NS_SWIFT_NAME(moveIn) = @"moveIn";
+extern CATransitionType const kCATransitionMoveIn NS_SWIFT_NAME(moveIn);
 /// The new content pushes the old out.
-static CATransitionType const kCATransitionPush NS_SWIFT_NAME(push) = @"push";
+extern CATransitionType const kCATransitionPush NS_SWIFT_NAME(push);
 /// The old content slides away to show the new.
-static CATransitionType const kCATransitionReveal NS_SWIFT_NAME(reveal) = @"reveal";
+extern CATransitionType const kCATransitionReveal NS_SWIFT_NAME(reveal);
 
 /// The transition comes from the right edge.
-static CATransitionSubtype const kCATransitionFromRight NS_SWIFT_NAME(fromRight) = @"fromRight";
+extern CATransitionSubtype const kCATransitionFromRight NS_SWIFT_NAME(fromRight);
 /// The transition comes from the left edge.
-static CATransitionSubtype const kCATransitionFromLeft NS_SWIFT_NAME(fromLeft) = @"fromLeft";
+extern CATransitionSubtype const kCATransitionFromLeft NS_SWIFT_NAME(fromLeft);
 /// The transition comes from the top edge.
-static CATransitionSubtype const kCATransitionFromTop NS_SWIFT_NAME(fromTop) = @"fromTop";
+extern CATransitionSubtype const kCATransitionFromTop NS_SWIFT_NAME(fromTop);
 /// The transition comes from the bottom edge.
-static CATransitionSubtype const kCATransitionFromBottom NS_SWIFT_NAME(fromBottom) = @"fromBottom";
+extern CATransitionSubtype const kCATransitionFromBottom NS_SWIFT_NAME(fromBottom);
 
 /// What an object that runs an animation can be told as it goes.
 @protocol CAAnimationDelegate <NSObject>
@@ -64,9 +65,11 @@ static CATransitionSubtype const kCATransitionFromBottom NS_SWIFT_NAME(fromBotto
 /// it goes. An animation changes nothing by itself; the object it is
 /// added to reads its values at the current time. Copies are shallow.
 NS_SWIFT_NAME(CAAnimation)
-@interface CAAnimation : NSObject <CAMediaTiming, NSCopying>
+@interface CAAnimation : NSObject <CAMediaTiming, NSCopying, NSSecureCoding, CAAction>
 
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
+/// Makes an animation from an archive.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 
 /// A new animation with the default settings.
 + (instancetype)animation NS_SWIFT_NAME(animation());
@@ -82,6 +85,8 @@ NS_SWIFT_NAME(CAAnimation)
 @property (nonatomic, strong, nullable) id<CAAnimationDelegate> delegate;
 /// Whether the object running the animation drops it when it ends.
 @property (nonatomic, getter=isRemovedOnCompletion) BOOL removedOnCompletion NS_SWIFT_NAME(isRemovedOnCompletion);
+/// The frame rates the animation asks for; no preference at first. Nothing here runs a display, so this is only kept.
+@property (nonatomic) CAFrameRateRange preferredFrameRateRange;
 
 /// The time of the parent's clock at which the animation ends, repeats
 /// included and speed and time offset taken into account; infinity when
@@ -109,6 +114,10 @@ NS_SWIFT_NAME(CAPropertyAnimation)
 @interface CAPropertyAnimation : CAAnimation
 
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
+/// Makes an animation from an archive.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
+/// Archiving is secure.
+@property (class, readonly) BOOL supportsSecureCoding;
 
 /// Makes an animation of the key path; the same as `+animationWithKeyPath:`, spelled as an initializer.
 - (instancetype)initWithKeyPath:(nullable NSString *)path;
@@ -137,6 +146,10 @@ NS_SWIFT_NAME(CABasicAnimation)
 @interface CABasicAnimation : CAPropertyAnimation
 
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
+/// Makes an animation from an archive.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
+/// Archiving is secure.
+@property (class, readonly) BOOL supportsSecureCoding;
 
 /// Where the animation starts; with none, the property's current value.
 @property (nonatomic, strong, nullable) id fromValue;
@@ -153,6 +166,10 @@ NS_SWIFT_NAME(CAKeyframeAnimation)
 @interface CAKeyframeAnimation : CAPropertyAnimation
 
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
+/// Makes an animation from an archive.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
+/// Archiving is secure.
+@property (class, readonly) BOOL supportsSecureCoding;
 
 /// The values, in order.
 @property (nonatomic, copy, nullable) NSArray *values;
@@ -182,6 +199,10 @@ NS_SWIFT_NAME(CASpringAnimation)
 @interface CASpringAnimation : CABasicAnimation
 
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
+/// Makes an animation from an archive.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
+/// Archiving is secure.
+@property (class, readonly) BOOL supportsSecureCoding;
 
 /// Makes a spring that takes about the given time to swing and has the given bounce.
 - (instancetype)initWithPerceptualDuration:(CFTimeInterval)perceptualDuration bounce:(CGFloat)bounce NS_DESIGNATED_INITIALIZER;
@@ -214,6 +235,10 @@ NS_SWIFT_NAME(CATransition)
 @interface CATransition : CAAnimation
 
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
+/// Makes an animation from an archive.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
+/// Archiving is secure.
+@property (class, readonly) BOOL supportsSecureCoding;
 
 /// The effect.
 @property (nonatomic, copy) CATransitionType type;
@@ -223,6 +248,8 @@ NS_SWIFT_NAME(CATransition)
 @property (nonatomic) float startProgress;
 /// How far through the effect it ends, 0 to 1.
 @property (nonatomic) float endProgress;
+/// A filter the transition applies; none at first.
+@property (nonatomic, strong, nullable) id filter;
 
 @end
 
@@ -233,6 +260,10 @@ NS_SWIFT_NAME(CAAnimationGroup)
 @interface CAAnimationGroup : CAAnimation
 
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
+/// Makes an animation from an archive.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
+/// Archiving is secure.
+@property (class, readonly) BOOL supportsSecureCoding;
 
 /// The animations in the group.
 @property (nonatomic, copy, nullable) NSArray<CAAnimation *> *animations;

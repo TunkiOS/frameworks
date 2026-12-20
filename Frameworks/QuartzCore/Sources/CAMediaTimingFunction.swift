@@ -1,4 +1,5 @@
 import Foundation
+import QuartzCorePrivate
 
 @objc @implementation
 extension CAMediaTimingFunction {
@@ -61,6 +62,26 @@ extension CAMediaTimingFunction {
     /// The curve's y where its x is `progress`.
     @objc(_compatValueAtProgress:)
     func _compatValue(atProgress progress: Double) -> Double { curve.value.value(at: progress) }
+
+    /// Archiving is secure.
+    @objc class var supportsSecureCoding: Bool { true }
+
+    /// Archives the four control numbers.
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
+        var point: [Float] = [0, 0]
+        for index in 1...2 {
+            self.getControlPoint(at: index, values: &point)
+            coder.encode(point[0], forKey: "c\(index)x")
+            coder.encode(point[1], forKey: "c\(index)y")
+        }
+    }
+
+    /// Makes the curve from an archive; nil when it has no control numbers.
+    @objc(initWithCoder:) public required convenience init?(coder: NSCoder) {
+        guard coder.containsValue(forKey: "c1x"), coder.containsValue(forKey: "c2y") else { return nil }
+        self.init(controlPoints: coder.decodeFloat(forKey: "c1x"), coder.decodeFloat(forKey: "c1y"),
+                  coder.decodeFloat(forKey: "c2x"), coder.decodeFloat(forKey: "c2y"))
+    }
 }
 
 /// A curve in an object of its own.

@@ -1,48 +1,6 @@
 import CoreGraphics
 import Foundation
-
-/// The values of an emitter cell.
-private final class EmitterCellState {
-    var name: String?
-    var enabled = true
-    var birthRate: Float = 0
-    var lifetime: Float = 0
-    var lifetimeRange: Float = 0
-    var emissionLatitude: CGFloat = 0
-    var emissionLongitude: CGFloat = 0
-    var emissionRange: CGFloat = 0
-    var velocity: CGFloat = 0
-    var velocityRange: CGFloat = 0
-    var xAcceleration: CGFloat = 0
-    var yAcceleration: CGFloat = 0
-    var zAcceleration: CGFloat = 0
-    var scale: CGFloat = 1
-    var scaleRange: CGFloat = 0
-    var scaleSpeed: CGFloat = 0
-    var spin: CGFloat = 0
-    var spinRange: CGFloat = 0
-    var redRange: Float = 0
-    var greenRange: Float = 0
-    var blueRange: Float = 0
-    var alphaRange: Float = 0
-    var redSpeed: Float = 0
-    var greenSpeed: Float = 0
-    var blueSpeed: Float = 0
-    var alphaSpeed: Float = 0
-    var contentsScale: CGFloat = 1
-    var minificationFilterBias: Float = 0
-    var color: CGColor? = sRGBColor(1, 1, 1)
-    var contents: Any?
-    var contentsRect = CGRect(x: 0, y: 0, width: 1, height: 1)
-    var minificationFilter = "linear"
-    var magnificationFilter = "linear"
-    var emitterCells: [CAEmitterCell]?
-    var style: [AnyHashable: Any]?
-    /// Values stored under keys the cell does not define.
-    var extra: [String: Any] = [:]
-    /// The keys that have been set, which are the ones worth archiving.
-    var assigned: Set<String> = []
-}
+import QuartzCorePrivate
 
 @objc @implementation
 extension CAEmitterCell {
@@ -65,6 +23,49 @@ extension CAEmitterCell {
         case "enabled": return NSNumber(value: true)
         case "minificationFilter", "magnificationFilter": return "linear"
         default: return nil
+        }
+    }
+
+    // MARK: Archiving
+
+    /// The keys a cell archives when they have been set.
+    @nonobjc private static let archivedKeys = [
+        "name", "enabled", "birthRate", "lifetime", "lifetimeRange", "emissionLatitude", "emissionLongitude", "emissionRange",
+        "velocity", "velocityRange", "xAcceleration", "yAcceleration", "zAcceleration", "scale", "scaleRange", "scaleSpeed",
+        "spin", "spinRange", "redRange", "greenRange", "blueRange", "alphaRange", "redSpeed", "greenSpeed", "blueSpeed",
+        "alphaSpeed", "contentsScale", "minificationFilterBias", "contentsRect", "minificationFilter", "magnificationFilter",
+    ]
+
+    /// Archiving is secure.
+    @objc class var supportsSecureCoding: Bool { true }
+
+    /// Archives the values that have been set, the color and the cells the cell makes. The image is left out.
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
+        for key in CAEmitterCell.archivedKeys where cell.assigned.contains(key) {
+            guard let value = self.value(forKey: key) else { continue }
+            coder.encode(value, forKey: key)
+        }
+        if let color, let archived = ArchiveValues.archivable(color) { coder.encode(archived, forKey: "color") }
+        if let cells = emitterCells { coder.encode(cells as NSArray, forKey: "emitterCells") }
+    }
+
+    /// Makes the cell from an archive.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init()
+        let classes: [AnyClass] = [NSNumber.self, NSString.self, NSValue.self, NSArray.self, NSDictionary.self, CAEmitterCell.self]
+        for key in CAEmitterCell.archivedKeys where coder.containsValue(forKey: key) {
+            if let value = coder.decodeObject(of: classes, forKey: key) { setValue(value, forKey: key) }
+        }
+        if let archived = coder.decodeObject(of: classes, forKey: "color"),
+           let restored = ArchiveValues.restored(archived) as CFTypeRef?, CFGetTypeID(restored) == CGColor.typeID {
+            color = (restored as! CGColor)
+        }
+        if let array = coder.decodeObject(of: classes, forKey: "emitterCells") as? NSArray {
+            let cells = array.compactMap { element -> CAEmitterCell? in
+                let object = element as AnyObject
+                return object.isKind(of: CAEmitterCell.self) ? unsafeDowncast(object, to: CAEmitterCell.self) : nil
+            }
+            if cells.count == array.count { emitterCells = cells }
         }
     }
 
@@ -281,8 +282,8 @@ extension CAEmitterCell {
 
     /// Cells whose particles are made by each particle of this one.
     @objc var emitterCells: [CAEmitterCell]? {
-        get { cell.emitterCells }
-        set { put("emitterCells", \.emitterCells, newValue) }
+        get { cell.emitterCells as? [CAEmitterCell] }
+        set { put("emitterCells", \.emitterCells, newValue.map { $0 as [AnyObject] }) }
     }
 
     /// Values for the cell's properties, by key.

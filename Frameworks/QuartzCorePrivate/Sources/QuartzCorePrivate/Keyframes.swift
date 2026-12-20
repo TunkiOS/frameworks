@@ -4,14 +4,20 @@ import Foundation
 // Where a keyframe animation is at a fraction of its pass, from its
 // calculation mode, key times, and the pacing of each stretch.
 
-struct KeyframeSolver {
-    var mode: String
-    var keyTimes: [Double]
+public struct KeyframeSolver {
+    public var mode: String
+    public var keyTimes: [Double]
     /// How each stretch between two stops is eased; a stretch without one is not.
-    var easing: [(Double) -> Double]
-    var tension: [Double] = []
-    var continuity: [Double] = []
-    var bias: [Double] = []
+    public var easing: [(Double) -> Double]
+    public var tension: [Double] = []
+    public var continuity: [Double] = []
+    public var bias: [Double] = []
+
+    public init(mode: String, keyTimes: [Double], easing: [(Double) -> Double], tension: [Double] = [],
+                continuity: [Double] = [], bias: [Double] = []) {
+        (self.mode, self.keyTimes, self.easing) = (mode, keyTimes, easing)
+        (self.tension, self.continuity, self.bias) = (tension, continuity, bias)
+    }
 
     /// The stretch a fraction falls in and how far through it, clamped to 0...1.
     private func locate(_ f: Double, times: [Double]) -> (segment: Int, local: Double)? {
@@ -34,7 +40,7 @@ struct KeyframeSolver {
 
     // MARK: Values
 
-    func value(among values: [AnimatedValue], at f: Double) -> AnimatedValue? {
+    public func value(among values: [AnimatedValue], at f: Double) -> AnimatedValue? {
         guard let first = values.first else { return nil }
         guard values.count > 1 else { return first }
         let n = values.count
@@ -101,7 +107,7 @@ struct KeyframeSolver {
     /// The point of a path at a fraction. Paced animations go by length;
     /// the others treat each stop as a keyframe and follow the path's own
     /// line or curve between two.
-    func point(along track: PathTrack, at f: Double) -> CGPoint {
+    public func point(along track: PathTrack, at f: Double) -> CGPoint {
         if mode == "paced" || mode == "cubicPaced" { return track.point(atFraction: f) }
         let n = track.stopCount
         guard n > 1 else { return track.origin }
