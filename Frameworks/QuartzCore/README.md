@@ -214,9 +214,10 @@ Everything else. In particular:
 - `NSValue` boxing of `CATransform3D` (the Swift overlay in `QuartzCore/` has
   its bridging). `CAFilter` and `CABackdropLayer` (not in the public SDK) keep
   their settings and read the blur and saturation the filters ask for;
-  nothing is blurred. `CAEAGLLayer` keeps its settings and has no GPU behind it,
-  and a `CAMetalLayer`'s drawables show nowhere yet: the compositor does not
-  read a layer's presented texture. `CAOpenGLLayer` (macOS only,
+  nothing is blurred. `CAEAGLLayer` keeps its settings and has no GPU behind it.
+  A `CAMetalLayer` draws the texture of the drawable presented last (8-bit
+  BGRA or RGBA, not private storage), read when the layer is drawn, not when
+  the command buffer finishes. `CAOpenGLLayer` (macOS only,
   behind `TARGET_OS_OSX`) keeps its settings and draws nothing: there is no
   OpenGL context. Absent are `CATransformLayer`'s hit-testing and flattening
   rules. `preferredFrameRateRange` is kept and nothing uses it.
