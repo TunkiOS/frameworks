@@ -1,5 +1,6 @@
 #if os(macOS)
 import Foundation
+import CoreGraphics
 
 // A bitmap is a buffer of samples. Chunky bitmaps keep a pixel's samples side
 // by side; planar ones have a plane for each sample. The code here lays the
@@ -25,6 +26,8 @@ extension NSBitmapImageRep {
     private var planarValue = false
     private var ownedBuffer: UnsafeMutableRawPointer?
     @nonobjc private var planePointers = [UnsafeMutablePointer<UInt8>?](repeating: nil, count: 5)
+    /// The color space the samples are in when it is not the one the color space name stands for; set for bitmaps made from images and for the ones drawn into by windows.
+    @nonobjc var spaceOverride: CGColorSpace?
 
     /// Makes a bitmap, with a buffer of its own unless planes are given, and checks the numbers fit together.
     /// QUIRK: the system keeps a row's length a multiple of 32 bytes when the caller leaves it to the system (a 4 pixel wide RGBA row is 32 bytes, a 9 pixel wide one 64), and answers nil for numbers that do not fit; observed on macOS 27.0.1 with NSBitmapImageRep, pinned by ImageTests.
@@ -80,6 +83,82 @@ extension NSBitmapImageRep {
     }
 
     deinit { free(ownedBuffer) }
+
+    /// Makes a bitmap of an image's pixels, drawn into a buffer of eight bit RGBA with the color multiplied by the alpha.
+    @objc(initWithCGImage:) convenience init(cgImage: CGImage) {
+        let width = max(cgImage.width, 1), height = max(cgImage.height, 1)
+        self.init(bitmapDataPlanes: nil, pixelsWide: width, pixelsHigh: height, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true,
+                  isPlanar: false, colorSpaceName: NSColorSpaceName(rawValue: "NSCalibratedRGBColorSpace"), bytesPerRow: 0, bitsPerPixel: 0)!
+        isOpaque = false
+        var space = CGColorSpace(name: CGColorSpace.sRGB)!
+        if let own = cgImage.colorSpace, own.model == .rgb { space = own }
+        spaceOverride = space
+        if drawn(cgImage, in: space) == false {
+            spaceOverride = CGColorSpace(name: CGColorSpace.sRGB)
+            _ = drawn(cgImage, in: spaceOverride!)
+        }
+    }
+
+    /// Draws the image over the whole buffer; false if there is no bitmap context in that color space.
+    @nonobjc private final func drawn(_ image: CGImage, in space: CGColorSpace) -> Bool {
+        guard let base = planePointers[0],
+              let context = CGContext(data: base, width: pixelsWide, height: pixelsHigh, bitsPerComponent: 8, bytesPerRow: bytesPerRowValue,
+                                      space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+        memset(base, 0, bytesPerRowValue * pixelsHigh)
+        context.draw(image, in: CGRect(x: 0, y: 0, width: pixelsWide, height: pixelsHigh))
+        return true
+    }
+
+    /// How CoreGraphics reads the pixels, or nil if it cannot: only chunky eight bit RGB and gray, with the alpha first or last, in the layouts it has contexts or images for. A context also needs the color multiplied by the alpha and four bytes for an RGB pixel.
+    @nonobjc final func cgLayout(forContext: Bool) -> (info: CGBitmapInfo, space: CGColorSpace, bitsPerPixel: Int)? {
+        guard !planarValue, bitsPerSample == 8, !bitmapFormatValue.contains(.floatingPointSamples), planePointers[0] != nil else { return nil }
+        let alpha = hasAlpha, first = bitmapFormatValue.contains(.alphaFirst), plain = bitmapFormatValue.contains(.alphaNonpremultiplied)
+        let colors = samplesValue - (alpha ? 1 : 0)
+        guard colors == 1 || colors == 3, bitsPerPixelValue == samplesValue * 8 || (colors == 3 && !alpha && bitsPerPixelValue == 32) else { return nil }
+        if forContext && alpha && plain { return nil }
+        var space: CGColorSpace?
+        let name = colorSpaceName.rawValue
+        if let spaceOverride { space = spaceOverride } else if colors == 3 {
+            space = name == "NSDeviceRGBColorSpace" ? CGColorSpaceCreateDeviceRGB() : (CGColorSpace(name: "kCGColorSpaceGenericRGB" as CFString) ?? CGColorSpace(name: CGColorSpace.sRGB))
+        } else {
+            space = name == "NSDeviceWhiteColorSpace" ? CGColorSpaceCreateDeviceGray() : CGColorSpace(name: CGColorSpace.genericGrayGamma2_2)
+        }
+        guard let space, space.numberOfComponents == colors else { return nil }
+        var info: CGImageAlphaInfo
+        if alpha {
+            info = plain ? (first ? .first : .last) : (first ? .premultipliedFirst : .premultipliedLast)
+        } else if bitsPerPixelValue == 32 {
+            info = first ? .noneSkipFirst : .noneSkipLast
+        } else {
+            info = .none
+        }
+        return (CGBitmapInfo(rawValue: info.rawValue), space, bitsPerPixelValue)
+    }
+
+    /// A bitmap context drawing into the pixels, or nil if the layout has none. Its user space is in points, as the size says.
+    @nonobjc final func makeCGContext() -> CGContext? {
+        guard let layout = cgLayout(forContext: true), let base = planePointers[0],
+              let context = CGContext(data: base, width: pixelsWide, height: pixelsHigh, bitsPerComponent: 8, bytesPerRow: bytesPerRowValue,
+                                      space: layout.space, bitmapInfo: layout.info.rawValue) else { return nil }
+        if size.width > 0, size.height > 0, size != NSSize(width: pixelsWide, height: pixelsHigh) {
+            context.scaleBy(x: CGFloat(pixelsWide) / size.width, y: CGFloat(pixelsHigh) / size.height)
+        }
+        return context
+    }
+
+    /// The pixels as an image, copied now.
+    @objc(CGImage) var cgImage: CGImage? {
+        @objc(CGImage) get {
+            guard let layout = cgLayout(forContext: false), let base = planePointers[0] else { return nil }
+            let data = Data(bytes: base, count: bytesPerRowValue * pixelsHigh)
+            guard let provider = CGDataProvider(data: data as CFData) else { return nil }
+            return CGImage(width: pixelsWide, height: pixelsHigh, bitsPerComponent: 8, bitsPerPixel: layout.bitsPerPixel, bytesPerRow: bytesPerRowValue,
+                           space: layout.space, bitmapInfo: layout.info, provider: provider, decode: nil, shouldInterpolate: true, intent: .defaultIntent)
+        }
+    }
+
+    /// The image of the pixels.
+    @objc(CGImageForProposedRect:context:hints:) public override func cgImage(forProposedRect proposedDestRect: UnsafeMutablePointer<NSRect>?, context referenceContext: NSGraphicsContext?, hints: [String: Any]?) -> CGImage? { cgImage }
 
     /// The layout options.
     @objc var bitmapFormat: NSBitmapImageRep.Format { bitmapFormatValue }

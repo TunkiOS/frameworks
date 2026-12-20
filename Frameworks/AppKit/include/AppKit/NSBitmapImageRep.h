@@ -29,6 +29,11 @@ NS_SWIFT_UI_ACTOR
 /// The same with the plain bitmap format.
 - (nullable instancetype)initWithBitmapDataPlanes:(unsigned char * _Nullable * _Nullable)planes pixelsWide:(NSInteger)width pixelsHigh:(NSInteger)height bitsPerSample:(NSInteger)bps samplesPerPixel:(NSInteger)spp hasAlpha:(BOOL)alpha isPlanar:(BOOL)isPlanar colorSpaceName:(NSColorSpaceName)colorSpaceName bytesPerRow:(NSInteger)rBytes bitsPerPixel:(NSInteger)pBits;
 
+/// Makes a bitmap of the pixels of a CoreGraphics image: eight bits a sample, RGBA with the color multiplied by the alpha, in the image's color space when it is RGB and in sRGB otherwise. The size in points is the size in pixels.
+- (instancetype)initWithCGImage:(CGImageRef)cgImage NS_SWIFT_NAME(init(cgImage:));
+/// The pixels as a CoreGraphics image, copied when asked for, or nil if the layout cannot be shown by one (planar, or a sample size or color space CoreGraphics has no image for).
+@property (nullable, readonly) CGImageRef CGImage NS_RETURNS_INNER_POINTER NS_SWIFT_NAME(cgImage);
+
 /// The layout options.
 @property (readonly) NSBitmapFormat bitmapFormat;
 /// The number of samples in a pixel.

@@ -1,5 +1,6 @@
 #if os(macOS)
 import Foundation
+import CoreGraphics
 
 // An image is a size, a list of representations, a template flag and an
 // optional name in a registry. The registry keeps its images alive.
@@ -13,6 +14,9 @@ extension NSImage {
     @nonobjc private var imageAlignmentRect: NSRect?
     private var imageDescription: String?
     private var imageReps: [NSImageRep] = []
+    private var imageFlipped = false
+    /// The bitmaps being drawn into, newest last; nil where there was nothing to draw into.
+    @nonobjc private var focusStack: [NSBitmapImageRep?] = []
 
     /// Makes an image with no size and no representations.
     @objc override init() { super.init() }
@@ -82,6 +86,108 @@ extension NSImage {
     /// Whether there are representations or a size.
     @objc(valid) var isValid: Bool {
         @objc(isValid) get { !imageReps.isEmpty || imageSize != .zero }
+    }
+
+    /// Makes an image of a CoreGraphics image.
+    @objc(initWithCGImage:size:) convenience init(cgImage: CGImage, size: NSSize) {
+        let shown = size == .zero ? NSSize(width: cgImage.width, height: cgImage.height) : size
+        self.init(size: shown)
+        let rep = NSBitmapImageRep(cgImage: cgImage)
+        rep.size = shown
+        addRepresentation(rep)
+    }
+
+    // MARK: Drawing
+
+    /// Whether the image is turned over in a flipped context.
+    @objc(flipped) var isFlipped: Bool {
+        @objc(isFlipped) get { imageFlipped }
+        set { imageFlipped = newValue }
+    }
+
+    /// The representation with the most pixels.
+    @nonobjc private final var bestRepresentation: NSImageRep? {
+        var best: NSImageRep?
+        for rep in imageReps where best == nil || rep.pixelsWide > best!.pixelsWide { best = rep }
+        return best
+    }
+
+    /// Draws part of the image into the rectangle.
+    @objc(drawInRect:fromRect:operation:fraction:)
+    func draw(in rect: NSRect, from fromRect: NSRect, operation op: NSCompositingOperation, fraction delta: CGFloat) {
+        draw(in: rect, from: fromRect, operation: op, fraction: delta, respectFlipped: false, hints: nil)
+    }
+
+    /// Draws part of the image at the point, at its size.
+    @objc(drawAtPoint:fromRect:operation:fraction:)
+    func draw(at point: NSPoint, from fromRect: NSRect, operation op: NSCompositingOperation, fraction delta: CGFloat) {
+        let size = fromRect.width == 0 && fromRect.height == 0 ? imageSize : fromRect.size
+        draw(in: NSRect(origin: point, size: size), from: fromRect, operation: op, fraction: delta, respectFlipped: false, hints: nil)
+    }
+
+    /// Draws part of the image into the rectangle, turned over as the context and the image ask.
+    @objc(drawInRect:fromRect:operation:fraction:respectFlipped:hints:)
+    func draw(in dstSpacePortionRect: NSRect, from srcSpacePortionRect: NSRect, operation op: NSCompositingOperation, fraction requestedAlpha: CGFloat, respectFlipped respectContextIsFlipped: Bool, hints: [String: Any]?) {
+        guard let context = NSGraphicsContext.current, let rep = bestRepresentation else { return }
+        let flip = respectContextIsFlipped ? context.isFlipped != imageFlipped : imageFlipped
+        let size = imageSize == .zero ? rep.size : imageSize
+        if let image = rep.cgImage(forProposedRect: nil, context: context, hints: hints) {
+            drawImage(image, imageSize: size, in: dstSpacePortionRect, from: srcSpacePortionRect, operation: op,
+                      fraction: requestedAlpha, flipped: flip, context: context)
+        } else {
+            _ = rep.draw(in: dstSpacePortionRect, from: srcSpacePortionRect, operation: op, fraction: requestedAlpha,
+                         respectFlipped: flip, hints: hints)
+        }
+    }
+
+    /// The CoreGraphics image of the representation with the most pixels.
+    @objc(CGImageForProposedRect:context:hints:)
+    func cgImage(forProposedRect proposedDestRect: UnsafeMutablePointer<NSRect>?, context referenceContext: NSGraphicsContext?, hints: [String: Any]?) -> CGImage? {
+        bestRepresentation?.cgImage(forProposedRect: proposedDestRect, context: referenceContext, hints: hints)
+    }
+
+    /// Starts drawing into the image.
+    @objc func lockFocus() { lockFocusFlipped(false) }
+
+    /// Starts drawing into the image with the orientation.
+    @objc(lockFocusFlipped:) func lockFocusFlipped(_ flipped: Bool) {
+        NSGraphicsContext.saveGraphicsState()
+        let width = Int(imageSize.width.rounded(.up)), height = Int(imageSize.height.rounded(.up))
+        guard width > 0, height > 0,
+              let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: width, pixelsHigh: height, bitsPerSample: 8, samplesPerPixel: 4,
+                                         hasAlpha: true, isPlanar: false, colorSpaceName: NSColorSpaceName(rawValue: "NSCalibratedRGBColorSpace"),
+                                         bytesPerRow: 0, bitsPerPixel: 0) else {
+            focusStack.append(nil)
+            NSGraphicsContext.current = nil
+            return
+        }
+        rep.spaceOverride = CGColorSpace(name: CGColorSpace.sRGB)
+        rep.isOpaque = false
+        rep.size = imageSize
+        guard let context = NSGraphicsContext(bitmapImageRep: rep) else {
+            focusStack.append(nil)
+            NSGraphicsContext.current = nil
+            return
+        }
+        NSGraphicsContext.current = context
+        // What the image already shows stays under the new drawing.
+        draw(in: NSRect(origin: .zero, size: imageSize), from: .zero, operation: .sourceOver, fraction: 1)
+        if flipped {
+            let cg = context.cgContext
+            cg.translateBy(x: 0, y: imageSize.height)
+            cg.scaleBy(x: 1, y: -1)
+            NSGraphicsContext.current = NSGraphicsContext(cgContext: cg, flipped: true)
+        }
+        focusStack.append(rep)
+    }
+
+    /// Ends drawing into the image.
+    @objc func unlockFocus() {
+        guard !focusStack.isEmpty else { return }
+        let drawn = focusStack.removeLast()
+        NSGraphicsContext.current = nil
+        NSGraphicsContext.restoreGraphicsState()
+        if let drawn { imageReps = [drawn] }
     }
 }
 #endif

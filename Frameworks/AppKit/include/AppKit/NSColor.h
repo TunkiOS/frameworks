@@ -364,12 +364,14 @@ NS_SWIFT_UI_ACTOR
 
 // MARK: Setting a color
 
-/// Makes this the fill and stroke color of the current graphics context; nothing happens if there is none.
+/// Makes this the fill and stroke color of the current graphics context and its CoreGraphics context; nothing happens if there is none.
 - (void)set;
 /// Makes this the fill color of the current graphics context.
 - (void)setFill;
 /// Makes this the stroke color of the current graphics context.
 - (void)setStroke;
+/// Fills the rectangle with this color, source over, as a swatch; nothing happens if there is no current context.
+- (void)drawSwatchInRect:(NSRect)rect NS_SWIFT_NAME(drawSwatch(in:));
 
 @end
 

@@ -17,4 +17,14 @@ typedef NS_ENUM(NSInteger, NSTextAlignment) {
     NSTextAlignmentNatural = 4,
 };
 
+/// The direction text is written in.
+typedef NS_ENUM(NSInteger, NSWritingDirection) {
+    /// Whatever the text's language calls for.
+    NSWritingDirectionNatural = -1,
+    /// Left to right.
+    NSWritingDirectionLeftToRight = 0,
+    /// Right to left.
+    NSWritingDirectionRightToLeft = 1,
+};
+
 NS_ASSUME_NONNULL_END

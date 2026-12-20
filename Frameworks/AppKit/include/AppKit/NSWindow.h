@@ -3,10 +3,12 @@
 #import <AppKit/NSEvent.h>
 #import <AppKit/NSResponder.h>
 #import <AppKit/NSScreen.h>
+#import <AppKit/NSColor.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
 @class NSView;
+@class NSBitmapImageRep;
 @protocol NSWindowDelegate;
 
 /// Where a view is placed among its siblings, or a window among the others.
@@ -130,6 +132,8 @@ NS_SWIFT_UI_ACTOR
 
 /// The opacity of the whole window, from 0 to 1.
 @property CGFloat alphaValue;
+/// The color the window is painted with before its views are drawn; the window background color by default.
+@property (copy) NSColor *backgroundColor;
 /// Whether the window is opaque. Yes by default.
 @property (getter=isOpaque) BOOL opaque NS_SWIFT_NAME(isOpaque);
 /// Whether the window has a shadow. Yes by default.
@@ -208,6 +212,10 @@ NS_SWIFT_UI_ACTOR
 /// The object told about changes to the window. Not retained.
 @property (nullable, weak) id<NSWindowDelegate> delegate;
 
+/// The bitmap the window's views are drawn into, one pixel to a point times the backing scale, as sRGB with the color multiplied by the alpha; made when first asked for and again when the content size changes.
+- (NSBitmapImageRep *)_compatBackingBitmap NS_SWIFT_NAME(_compatBackingBitmap());
+/// Draws whatever needs it into the backing bitmap, whether the window is visible or not, and returns the bitmap, for a backend to show.
+- (NSBitmapImageRep *)_compatRenderedBitmap NS_SWIFT_NAME(_compatRenderedBitmap());
 /// The window whose number it is, or nil. For events, which carry only a number.
 + (nullable NSWindow *)_compatWindowWithNumber:(NSInteger)windowNumber NS_SWIFT_NAME(_compatWindow(withNumber:));
 /// Every window that was made and still exists, oldest first, whether or not it was shown. For the application.
