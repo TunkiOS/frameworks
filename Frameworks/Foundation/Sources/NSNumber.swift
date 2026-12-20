@@ -10,7 +10,7 @@ private final class NumericStorage {
 extension NSNumber {
     @nonobjc private let number = NumericStorage()
 
-    @nonobjc private final func assign(_ value: NumberValue) {
+    @nonobjc final func assign(_ value: NumberValue) {
         number.value = value
         if let boxed = value.boxed { assignBoxedValue(boxed) }
     }
