@@ -3,6 +3,12 @@ import CoreFoundation
 import Foundation
 import HIToolboxPrivate
 
+@_silgen_name("HIToolboxInputSourceTypeID")
+private func registeredInputSourceTypeID() -> UInt
+
+@_silgen_name("HIToolboxCreateInputSourceReference")
+private func createInputSourceReference() -> UnsafeRawPointer?
+
 private enum KeyboardSources {
     static let descriptor = KeyboardInputSource.us
     static let properties: CFDictionary = [
@@ -19,12 +25,17 @@ private enum KeyboardSources {
         "TISPropertyUnicodeKeyLayoutData": Data(descriptor.unicodeLayout),
     ] as CFDictionary
 
+    static let reference: CFTypeRef = {
+        guard let pointer = createInputSourceReference() else { preconditionFailure("Could not allocate input source") }
+        return Unmanaged<AnyObject>.fromOpaque(pointer).takeRetainedValue()
+    }()
+
     static let lock = NSLock()
     nonisolated(unsafe) static var override = false
 
-    static var source: OpaquePointer { OpaquePointer(Unmanaged.passUnretained(properties).toOpaque()) }
+    static var source: OpaquePointer { OpaquePointer(Unmanaged.passUnretained(reference).toOpaque()) }
 
-    static func copy() -> OpaquePointer { OpaquePointer(Unmanaged.passRetained(properties).toOpaque()) }
+    static func copy() -> OpaquePointer { OpaquePointer(Unmanaged.passRetained(reference).toOpaque()) }
 
     static func list(matching filter: UnsafeRawPointer? = nil) -> UnsafeRawPointer {
         var matches = true
@@ -44,13 +55,13 @@ private enum KeyboardSources {
                 }
             }
         }
-        let sources: [CFDictionary] = matches ? [properties] : []
+        let sources: [CFTypeRef] = matches ? [reference] : []
         return UnsafeRawPointer(Unmanaged.passRetained(sources as CFArray).toOpaque())
     }
 }
 
 @c(TISInputSourceGetTypeID)
-public func inputSourceTypeID() -> UInt { CFDictionaryGetTypeID() }
+public func inputSourceTypeID() -> UInt { registeredInputSourceTypeID() }
 
 @c(TISGetInputSourceProperty)
 public func inputSourceProperty(_ source: OpaquePointer?, _ key: UnsafeRawPointer?) -> UnsafeMutableRawPointer? {
