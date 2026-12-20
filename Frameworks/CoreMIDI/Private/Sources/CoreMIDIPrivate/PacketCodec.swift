@@ -204,4 +204,3 @@ public func midi1Messages(fromWords words: [UInt32], pending: inout [UInt8]) -> 
     }
     return result
 }
-
