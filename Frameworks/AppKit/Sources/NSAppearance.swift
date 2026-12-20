@@ -11,7 +11,8 @@ private enum AppearanceState {
         lock.lock()
         defer { lock.unlock() }
         if let cached = names[name] { return cached }
-        let appearance = NSAppearance(appearanceNamed: NSAppearance.Name(rawValue: name), bundle: nil)!
+        let appearance = NSAppearance()
+        appearance.assignDescriptor(AppearanceDescriptor(name: name))
         names[name] = appearance
         return appearance
     }
@@ -38,9 +39,19 @@ private final class AppearanceStorage {
 extension NSAppearance {
     @nonobjc private let appearanceStorage = AppearanceStorage()
 
+    @objc override init() { super.init() }
+
+    @nonobjc final func assignDescriptor(_ descriptor: AppearanceDescriptor) {
+        appearanceStorage.descriptor = descriptor
+    }
+
     @objc(initWithAppearanceNamed:bundle:)
     init?(appearanceNamed name: NSAppearance.Name, bundle: Bundle?) {
         super.init()
+        // QUIRK: an unbundled executable's main bundle can return a named
+        // appearance even when no resource exists (macOS 27.0.1).
+        // Bundled applications return nil if the appearance file is absent.
+        guard bundle == nil, Bundle.main.bundleURL.pathExtension != "app" else { return nil }
         appearanceStorage.descriptor = AppearanceDescriptor(name: name.rawValue)
     }
 
@@ -58,7 +69,9 @@ extension NSAppearance {
     @objc var name: NSAppearance.Name { NSAppearance.Name(rawValue: appearanceStorage.descriptor.name) }
 
     @objc(_appearanceNamed:) private class func namedAppearance(_ name: NSAppearance.Name) -> NSAppearance? {
-        AppearanceState.appearance(AppearanceDescriptor(requestedName: name.rawValue).name)
+        let descriptor = AppearanceDescriptor(requestedName: name.rawValue)
+        if descriptor.isStandard { return AppearanceState.appearance(descriptor.name) }
+        return NSAppearance(appearanceNamed: name, bundle: nil)
     }
 
     @objc(currentAppearance) class var current: NSAppearance! {
