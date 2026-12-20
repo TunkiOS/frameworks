@@ -1,8 +1,9 @@
 import SpriteCore
 
 /// A renderer that draws the engine's frames on the CPU, into premultiplied
-/// RGBA pixels. Textures come from ``TextureStore``. It draws the standard
-/// shader; effects that need a GPU draw as plain geometry.
+/// RGBA pixels. Textures come from ``TextureStore``. The standard, lit,
+/// filtered, shadow and distance-field shaders are drawn as approximations
+/// (see ``BatchShading``); custom shaders draw as the standard shader.
 public final class SoftwareRenderer: SpriteRenderBackend {
     /// The pixels of the last frame drawn.
     public private(set) var image: PixelBuffer
@@ -79,13 +80,15 @@ public final class SoftwareRenderer: SpriteRenderBackend {
                 source = TextureStore.shared.image(of: Texture(id: batch.texture, textureSize: .one))
                 if let source { cache[batch.texture.rawValue] = source }
             }
+            let shading = BatchShading(batch.shader, source: source)
+            if shading.drawsNothing { continue }
             let range = batch.indexRange
             var i = range.lowerBound
             while i + 2 < range.upperBound {
                 let a = frame.vertices[Int(frame.indices[i])]
                 let b = frame.vertices[Int(frame.indices[i + 1])]
                 let c = frame.vertices[Int(frame.indices[i + 2])]
-                fill(a, b, c, source: source, blend: batch.blendMode, into: &target, width: width, height: height)
+                fill(a, b, c, source: shading.source, shading: shading, blend: batch.blendMode, into: &target, width: width, height: height)
                 i += 3
             }
         }
@@ -98,7 +101,7 @@ public final class SoftwareRenderer: SpriteRenderBackend {
         return result
     }
 
-    private static func fill(_ a: SpriteVertex, _ b: SpriteVertex, _ c: SpriteVertex, source: PixelBuffer?, blend: BlendMode,
+    private static func fill(_ a: SpriteVertex, _ b: SpriteVertex, _ c: SpriteVertex, source: PixelBuffer?, shading: BatchShading, blend: BlendMode,
                              into target: inout [Float], width: Int, height: Int) {
         let area = (b.position.x - a.position.x) * (c.position.y - a.position.y) - (c.position.x - a.position.x) * (b.position.y - a.position.y)
         guard abs(area) > 1e-9 else { return }
@@ -115,8 +118,8 @@ public final class SoftwareRenderer: SpriteRenderBackend {
                 let w2 = 1 - w0 - w1
                 guard w0 >= -1e-5, w1 >= -1e-5, w2 >= -1e-5 else { continue }
                 var texel: (Float, Float, Float, Float) = (1, 1, 1, 1)
+                let uv = a.texCoord * w0 + b.texCoord * w1 + c.texCoord * w2
                 if let source {
-                    let uv = a.texCoord * w0 + b.texCoord * w1 + c.texCoord * w2
                     let sx = min(max(Int((uv.x * Float(source.width)).rounded(.down)), 0), source.width - 1)
                     let sy = min(max(Int((uv.y * Float(source.height)).rounded(.down)), 0), source.height - 1)
                     let index = (sy * source.width + sx) * 4
