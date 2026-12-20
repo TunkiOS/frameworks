@@ -2,7 +2,7 @@ import FoundationPrivate
 import ObjectiveC
 
 /// Reads the decimal struct using the shared representation.
-func decimalValue(_ value: NSDecimal) -> DecimalValue {
+func decodedDecimal(_ value: NSDecimal) -> DecimalValue {
     var value = value
     return withUnsafeBytes(of: &value) { DecimalValue(bytes: $0.baseAddress!) }
 }
@@ -20,7 +20,7 @@ private func binaryCalculation(_ result: UnsafeMutablePointer<NSDecimal>?, _ lhs
                                _ rhs: UnsafePointer<NSDecimal>?,
                                operation: (DecimalValue, DecimalValue) -> (value: DecimalValue, error: DecimalCalculation)) -> UInt {
     guard let result, let lhs, let rhs else { return DecimalCalculation.overflow.rawValue }
-    let calculated = operation(decimalValue(lhs.pointee), decimalValue(rhs.pointee))
+    let calculated = operation(decodedDecimal(lhs.pointee), decodedDecimal(rhs.pointee))
     result.pointee = decimalStruct(calculated.value)
     return calculated.error.rawValue
 }
@@ -36,28 +36,28 @@ public func copyDecimal(_ destination: UnsafeMutablePointer<NSDecimal>?, _ sourc
 @c(NSDecimalCompact)
 public func compactDecimal(_ value: UnsafeMutablePointer<NSDecimal>?) {
     guard let value else { return }
-    value.pointee = decimalStruct(decimalValue(value.pointee).compacted())
+    value.pointee = decimalStruct(decodedDecimal(value.pointee).compacted())
 }
 
 /// Compares two numeric values.
 @c(NSDecimalCompare)
 public func compareDecimals(_ lhs: UnsafePointer<NSDecimal>?, _ rhs: UnsafePointer<NSDecimal>?) -> Int {
     guard let lhs, let rhs else { return 0 }
-    return decimalValue(lhs.pointee).compare(decimalValue(rhs.pointee))
+    return decodedDecimal(lhs.pointee).compare(decodedDecimal(rhs.pointee))
 }
 
 /// Rounds to the requested scale.
 @c(NSDecimalRound)
 public func roundDecimal(_ result: UnsafeMutablePointer<NSDecimal>?, _ value: UnsafePointer<NSDecimal>?, _ scale: Int, _ mode: UInt) {
     guard let result, let value else { return }
-    result.pointee = decimalStruct(decimalValue(value.pointee).rounded(scale: scale, mode: roundingMode(mode)))
+    result.pointee = decimalStruct(decodedDecimal(value.pointee).rounded(scale: scale, mode: roundingMode(mode)))
 }
 
 /// Aligns two decimals to a common exponent.
 @c(NSDecimalNormalize)
 public func normalizeDecimals(_ lhs: UnsafeMutablePointer<NSDecimal>?, _ rhs: UnsafeMutablePointer<NSDecimal>?, _ mode: UInt) -> UInt {
     guard let lhs, let rhs else { return DecimalCalculation.overflow.rawValue }
-    let normalized = decimalValue(lhs.pointee).normalized(with: decimalValue(rhs.pointee), mode: roundingMode(mode))
+    let normalized = decodedDecimal(lhs.pointee).normalized(with: decodedDecimal(rhs.pointee), mode: roundingMode(mode))
     lhs.pointee = decimalStruct(normalized.left)
     rhs.pointee = decimalStruct(normalized.right)
     return normalized.error.rawValue
@@ -91,7 +91,7 @@ public func divideDecimals(_ result: UnsafeMutablePointer<NSDecimal>?, _ lhs: Un
 @c(NSDecimalPower)
 public func powerDecimal(_ result: UnsafeMutablePointer<NSDecimal>?, _ number: UnsafePointer<NSDecimal>?, _ power: UInt, _ mode: UInt) -> UInt {
     guard let result, let number else { return DecimalCalculation.overflow.rawValue }
-    let calculated = decimalValue(number.pointee).raised(to: power)
+    let calculated = decodedDecimal(number.pointee).raised(to: power)
     result.pointee = decimalStruct(calculated.value)
     return calculated.error.rawValue
 }
@@ -100,7 +100,7 @@ public func powerDecimal(_ result: UnsafeMutablePointer<NSDecimal>?, _ number: U
 @c(NSDecimalMultiplyByPowerOf10)
 public func scaleDecimal(_ result: UnsafeMutablePointer<NSDecimal>?, _ number: UnsafePointer<NSDecimal>?, _ power: Int16, _ mode: UInt) -> UInt {
     guard let result, let number else { return DecimalCalculation.overflow.rawValue }
-    let calculated = decimalValue(number.pointee).scaled(by: Int(power))
+    let calculated = decodedDecimal(number.pointee).scaled(by: Int(power))
     result.pointee = decimalStruct(calculated.value)
     return calculated.error.rawValue
 }
@@ -136,5 +136,5 @@ func decimalSeparator(_ locale: UnsafeMutableRawPointer?) -> String {
 @c(NSDecimalString)
 public func decimalString(_ value: UnsafePointer<NSDecimal>?, _ locale: UnsafeMutableRawPointer?) -> UnsafeMutableRawPointer? {
     guard let value else { return nil }
-    return makeNSString(decimalValue(value.pointee).string(separator: decimalSeparator(locale)))
+    return makeNSString(decodedDecimal(value.pointee).string(separator: decimalSeparator(locale)))
 }
