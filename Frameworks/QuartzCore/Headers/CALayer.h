@@ -8,6 +8,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 @class CALayer;
 @class CAAnimation;
+@class CAConstraint;
 
 /// The names the layer's contents can be positioned and scaled by within its bounds.
 typedef NSString *CALayerContentsGravity NS_TYPED_ENUM;
@@ -399,6 +400,11 @@ typedef NS_OPTIONS(NSUInteger, CACornerMask) {
 - (CGSize)preferredFrameSize;
 /// The object that lays out the sublayers when the delegate does not.
 @property (nullable, strong) id<CALayoutManager> layoutManager;
+/// The constraints that place the layer, applied in order by a
+/// `CAConstraintLayoutManager` on its superlayer.
+@property (nullable, copy) NSArray<CAConstraint *> *constraints;
+/// Adds a constraint after the ones the layer has.
+- (void)addConstraint:(CAConstraint *)c;
 
 /// Marks the contents as out of date.
 - (void)setNeedsDisplay;
