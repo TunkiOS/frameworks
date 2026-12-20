@@ -176,9 +176,8 @@ Everything else. In particular:
 - The constants are exported data symbols, defined in `Sources/Constants.m`
   (the build script compiles C and Objective-C sources beside the Swift).
 - `NSValue` boxing of `CATransform3D` (the Swift overlay in `QuartzCore/` has
-  its bridging), `NSSecureCoding`, `hasBeenCommitted`, `contentsAreFlipped`,
-  the `onOrderIn` and `onOrderOut` actions firing, and `CAConstraint`'s
-  secure coding. `CAFilter` and `CABackdropLayer` (not in the public SDK) keep
+  its bridging), `hasBeenCommitted`, `contentsAreFlipped`,
+  the `onOrderIn` and `onOrderOut` actions firing. `CAFilter` and `CABackdropLayer` (not in the public SDK) keep
   their settings and read the blur and saturation the filters ask for;
   nothing is blurred. `CAMetalLayer` and `CAEAGLLayer` keep their settings but
   have no GPU behind them (`nextDrawable` is nil). `CAOpenGLLayer` (needs CGL,
@@ -189,9 +188,21 @@ Everything else. In particular:
   instances, running particles. `CATextLayer`'s default font is made
   through CoreText.
 - In `CATransaction`: the timing function setting.
-- The animation classes' `CAAction` and `NSSecureCoding` conformances;
+- The animation classes' `CAAction` conformances;
   `preferredFrameRateRange`; `CATransition.filter`.
 - Applying `rotationMode` along a path (it is stored and copied only).
 - The settling time of a spring that is allowed to be overdamped: the
   system's figures were observed to follow a different rule (see
   `SpringSolver.swift`), so this framework's are later than the system's.
+
+## Archiving
+
+Layers, animations, timing and value functions and constraints adopt
+`NSSecureCoding`. A layer archives its own values (geometry, colors,
+transforms, the typed names, timing), its sublayers and its mask, and the
+values of its subclass that are numbers, strings, points, sizes, colors or
+lists of them. It leaves out contents, paths, fonts, filters, the delegate,
+actions, a shape's path, a text layer's string and an emitter's cells. An
+animation archives its settings that differ from the defaults and those of
+its class, leaving out the delegate and values that cannot be archived (a
+color, a path). `CAEmitterCell` does not archive.
