@@ -10,6 +10,11 @@ extern "C" {
 typedef struct OpaqueEventRef *EventRef;
 typedef struct OpaqueEventQueueRef *EventQueueRef;
 typedef struct OpaqueEventLoopRef *EventLoopRef;
+typedef struct OpaqueEventTargetRef *EventTargetRef;
+typedef struct OpaqueEventHandlerRef *EventHandlerRef;
+typedef struct OpaqueEventHandlerCallRef *EventHandlerCallRef;
+typedef OSStatus (*EventHandlerProcPtr)(EventHandlerCallRef call, EventRef event, void *userData);
+typedef EventHandlerProcPtr EventHandlerUPP;
 typedef double EventTime;
 typedef EventTime EventTimeout;
 typedef UInt32 EventAttributes;
@@ -110,6 +115,25 @@ EventLoopRef GetCurrentEventLoop(void);
 CFTypeRef GetCFRunLoopFromEventLoop(EventLoopRef loop);
 OSStatus RunCurrentEventLoop(EventTimeout timeout);
 OSStatus QuitEventLoop(EventLoopRef loop);
+EventTargetRef GetApplicationEventTarget(void);
+EventTargetRef GetEventDispatcherTarget(void);
+EventTargetRef GetEventMonitorTarget(void);
+EventHandlerUPP NewEventHandlerUPP(EventHandlerProcPtr procedure);
+void DisposeEventHandlerUPP(EventHandlerUPP procedure);
+OSStatus InvokeEventHandlerUPP(EventHandlerCallRef call, EventRef event, void *userData, EventHandlerUPP procedure);
+OSStatus InstallEventHandler(EventTargetRef target, EventHandlerUPP handler, ItemCount count,
+                             const EventTypeSpec *types, void *userData, EventHandlerRef *handlerRef);
+OSStatus RemoveEventHandler(EventHandlerRef handler);
+OSStatus AddEventTypesToHandler(EventHandlerRef handler, ItemCount count, const EventTypeSpec *types);
+OSStatus RemoveEventTypesFromHandler(EventHandlerRef handler, ItemCount count, const EventTypeSpec *types);
+OSStatus CallNextEventHandler(EventHandlerCallRef call, EventRef event);
+OSStatus SendEventToEventTarget(EventRef event, EventTargetRef target);
+OSStatus SendEventToEventTargetWithOptions(EventRef event, EventTargetRef target, OptionBits options);
+enum {
+    kEventTargetDontPropagate = 1 << 0,
+    kEventTargetSendToAllHandlers = 1 << 1
+};
+
 OSStatus EnableSecureEventInput(void);
 OSStatus DisableSecureEventInput(void);
 Boolean IsSecureEventInputEnabled(void);
