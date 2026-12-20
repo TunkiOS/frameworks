@@ -2,7 +2,7 @@ import Synchronization
 import SpriteCore
 
 /// Keeps the pixels behind every texture the framework has made, so a texture
-/// can be drawn by id and read back as an image.
+/// can be drawn by id and read back as an image. Pixels are premultiplied RGBA.
 public final class TextureStore: Sendable {
     /// The store every adapter shares.
     public static let shared = TextureStore()
@@ -22,6 +22,16 @@ public final class TextureStore: Sendable {
             return id
         }
         return Texture(id: TextureID(rawValue: id), textureSize: image.size)
+    }
+
+    /// Replaces the pixels behind a texture with new ones of the same size.
+    public func replace(_ texture: Texture, with image: PixelBuffer) {
+        state.withLock { $0.images[texture.id.rawValue] = image }
+    }
+
+    /// Forgets the image behind a texture.
+    public func remove(_ texture: Texture) {
+        state.withLock { _ = $0.images.removeValue(forKey: texture.id.rawValue) }
     }
 
     /// The pixels of the image a texture was cut from, if the store knows it.
