@@ -62,8 +62,12 @@ What the library must keep to:
   is the window, or the topmost view without one); autoresizing masks, the
   flexible parts sharing a change in proportion to their sizes;
   `setNeedsLayout`, `layoutIfNeeded` and `layoutSubviews`;
-  `setNeedsDisplay`, `setNeedsDisplayInRect:` and `drawRect:` as marks that
-  `_compatDisplayIfNeeded` acts on; `UIView` is a `UIResponder` whose next
+  `setNeedsDisplay`, `setNeedsDisplayInRect:` and `drawRect:`, called with a
+  current context when the layer is displayed (`displayIfNeeded` or
+  `_compatDisplayIfNeeded`), its bitmap becoming the layer's contents;
+  `drawViewHierarchyInRect:afterScreenUpdates:` and
+  `snapshotViewAfterScreenUpdates:` (background colors, contents, placement,
+  opacity and clipping of the view and its subviews); `UIView` is a `UIResponder` whose next
   responder is its superview, or the owning responder (`_compatSetOwning…`,
   for a view controller later) when one is set.
 - `UIWindow`: a hidden view the size of the screen to start with,
@@ -126,9 +130,23 @@ What the library must keep to:
   the delegate's should and did select (for a user choice, `_compatUserSelectIndex:`),
   and `UIViewController.tabBarController`; only the selected tab's view is in
   place and takes part in appearance.
+- Drawing: the context stack (`UIGraphicsGetCurrentContext`, push and pop),
+  image contexts, `UIRectFill`, `UIRectFrame` (which uses the stroke color, as
+  the system's does), `UIRectClip`, `UIGraphicsImageRenderer` with its format
+  and contexts, and `UIColor`'s `set`, `setFill` and `setStroke`.
+- `UIImage`: a `CGImage` with a scale and orientation; drawing with blend mode
+  and opacity, as a pattern, and resizable with caps; rendering mode, tint,
+  alignment insets; `imageNamed:` over images the program registers
+  (`_compatRegisterImage:named:`). No file is read or written.
+- `UIBezierPath`: building, transforming, reversing and inspecting paths, fill,
+  stroke and clip with width, caps, joins, dashes and fill rule.
+- Text: `NSString` and `NSAttributedString` measuring and drawing with font,
+  color, kern and paragraph style (alignment, line breaking, spacing, indents),
+  set by Core Text; `NSStringDrawingContext`. Swift's factories of paths that
+  have initializers are spelled `_compatPath` for Objective-C's sake.
 - `UIFont`: the system font (regular, bold, italic, by weight, monospaced),
-  named fonts from a small table, families, and metrics worked out from the
-  size, as state. Swift's `UIFont(name:size:)` is spelled
+  named fonts from a small table, families, and metrics from the Core Text
+  font. Swift's `UIFont(name:size:)` is spelled
   `UIFont.font(withName:size:)` here.
 
 ## Missing
@@ -137,8 +155,9 @@ Everything else: `UIWindowLevel` constants, `UIScene` and `UIWindowScene`
 (a window has no scene, and `UIApplication` has no scenes, background tasks,
 status bar, notifications or `UIApplicationMain`), `UIScreen`'s modes,
 brightness and coordinate space, views' content mode, tint, safe area,
-constraints and layout guides, view animation, snapshots, `UIView`'s
-rendering (layers are not drawn), `initWithCoder:`, `multipleTouchEnabled`
+constraints and layout guides, view animation, snapshots of a part of a view,
+compositing of layer borders, shadows, masks, 3D transforms and sublayers that
+are not views, `initWithCoder:`, `multipleTouchEnabled`
 and `exclusiveTouch`; presses (`UIPress`, `UIPressesEvent`) and the press
 methods of `UIResponder`; view controllers' navigation items, the navigation and tab bars and their
 items and appearance, the tab bar controller's more tab, customizing and tab
@@ -149,12 +168,25 @@ and the appearance of a child added after its parent appeared; gesture
 recognizers other than tap, long press, pan, pinch, rotation, swipe and
 screen edge pan (hover, for one), `allowedTouchTypes`, press and event delegate
 callbacks, and tap counts of a long press; `UIColor`'s dynamic and
-trait-dependent colors, pattern and named colors, `setFill` and `setStroke`,
+trait-dependent colors, pattern and named colors,
 `resolvedColorWithTraitCollection:`, and the label, background, fill and
 separator colors; `UIFont`'s font descriptors, text styles and Dynamic Type,
-real font metrics, and the `UIFont.Weight` constants as symbols (they are
-header constants); key commands and menu building, input views and text
+and the `UIFont.Weight` constants as symbols (they are
+header constants); image decoding and encoding (`imageWithData:`,
+`imageWithContentsOfFile:`, `UIImagePNGRepresentation`), asset catalogs, symbol
+and animated images; PDF renderers; wide color in renderers (the range is kept);
+the template color of a context whose fill color was set through Core Graphics
+and not `UIColor`; text attributes other than those listed, shrinking text to
+fit; key commands and menu building, input views and text
 input, user activities, and every other class and function of UIKit.
+
+## Known differences in drawing
+
+Compared with the system's UIKit on macOS (Darwin 27.0), Mac Catalyst:
+rounded corners are circular arcs, not the system's longer curve; line heights
+of some fonts are a point off (Helvetica 12 is 15, not 14), as is the origin of
+a one-line bounding rectangle for some; the system font is not tracked, so its
+text is a few percent narrower; a truncated line ends at a different letter.
 
 ## Portable Swift module
 
