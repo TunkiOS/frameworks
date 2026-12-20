@@ -23,10 +23,8 @@ typedef struct CAFrameRateRange {
 extern const CAFrameRateRange CAFrameRateRangeDefault;
 
 /// Makes a range.
-static inline CAFrameRateRange CAFrameRateRangeMake(float minimum, float maximum, float preferred) {
-    CAFrameRateRange range = { minimum, maximum, preferred };
-    return range;
-}
+CG_EXTERN CAFrameRateRange CAFrameRateRangeMake(float minimum, float maximum, float preferred)
+    API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0));
 
 /// Whether two ranges have the same three rates.
 CG_EXTERN bool CAFrameRateRangeIsEqualToRange(CAFrameRateRange range, CAFrameRateRange other);
