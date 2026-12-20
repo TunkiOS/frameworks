@@ -430,7 +430,7 @@ private func runActionTests() {
     recorder.asked = []
     recorder.ran = []
     CATransaction.begin()
-    CATransaction.disableActions = true
+    CATransaction.setDisableActions(true)
     l.opacity = 0.9
     CATransaction.commit()
     check(recorder.asked.isEmpty && recorder.ran.isEmpty && l.opacity == 0.9, "disableActions skips the actions, not the change")
