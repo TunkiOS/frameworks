@@ -112,3 +112,6 @@ const CATransform3D CATransform3DIdentity = {
     0, 0, 1, 0,
     0, 0, 0, 1
 };
+CAPackageType const kCAPackageTypeArchive = @"com.apple.coreanimation-archive";
+CAPackageType const kCAPackageTypeCAMLFile = @"com.apple.coreanimation-caml";
+CAPackageType const kCAPackageTypeCAMLBundle = @"com.apple.coreanimation-caml-bundle";
