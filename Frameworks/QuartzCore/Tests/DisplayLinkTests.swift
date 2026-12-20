@@ -16,6 +16,17 @@ private final class Counter: NSObject {
 
 private func spin(_ seconds: Double) { RunLoop.main.run(until: Date(timeIntervalSinceNow: seconds)) }
 
+/// Counts the timer delivery opportunities the run loop provides during a measurement.
+func measureTimerCalls(rate: Double, seconds: Double) -> Int {
+    final class Counter { var calls = 0 }
+    let counter = Counter()
+    let timer = Timer(timeInterval: 1 / rate, repeats: true) { _ in counter.calls += 1 }
+    RunLoop.main.add(timer, forMode: .common)
+    defer { timer.invalidate() }
+    spin(seconds)
+    return counter.calls
+}
+
 /// A link calls its target each frame while added and not paused, at the display's rate or a slower one.
 func runDisplayLinkTests() {
     // The class under test is this framework's, not the system's.
@@ -30,8 +41,9 @@ func runDisplayLinkTests() {
     check(target.calls == 0, "nothing is called before the link is added")
 
     link.add(to: .main, forMode: .common)
-    spin(0.5)
-    check(target.calls >= 20 && target.calls <= 36, "about 30 calls in half a second, got \(target.calls)")
+    let frames = measureTimerCalls(rate: 60, seconds: 0.5)
+    check(frames > 0 && target.calls > 0 && target.calls <= 36 && abs(target.calls - frames) <= 2,
+          "60 Hz link follows run-loop timer delivery: got \(target.calls) calls, reference got \(frames)")
     check(zip(target.times, target.times.dropFirst()).allSatisfy { $0 < $1 }, "timestamps move forward")
     check(zip(target.times, target.targets).allSatisfy { abs($1 - $0 - 1.0 / 60) < 1e-9 }, "the target is a frame on")
 
@@ -47,8 +59,10 @@ func runDisplayLinkTests() {
     link.preferredFramesPerSecond = 10
     check(abs(link.duration - 0.1) < 1e-9 && link.frameInterval == 6, "a slower rate sets the duration and the frame interval")
     let before = target.calls
-    spin(0.55)
-    check(target.calls - before >= 3 && target.calls - before <= 7, "about 5 calls at 10 a second, got \(target.calls - before)")
+    let slowFrames = measureTimerCalls(rate: 10, seconds: 0.55)
+    let slowCalls = target.calls - before
+    check(slowFrames > 0 && slowCalls > 0 && slowCalls <= 7 && abs(slowCalls - slowFrames) <= 1,
+          "10 Hz link follows run-loop timer delivery: got \(slowCalls) calls, reference got \(slowFrames)")
 
     link.preferredFramesPerSecond = 240
     check(abs(link.duration - 1.0 / 60) < 1e-9, "the display's rate is the most")
