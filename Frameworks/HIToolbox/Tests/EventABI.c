@@ -24,7 +24,7 @@ int main(void) {
     assert(RemoveEventParameter(event, 'miss') == noErr);
     assert(GetEventParameter(event, 'miss', typeUInt32, NULL, 0, NULL, NULL) == eventParameterNotFoundErr);
 
-    EventRef copy = CopyEventAs(event, 'copy', 43);
+    EventRef copy = CopyEventAs(NULL, event, 'copy', 43);
     assert(copy && copy != event && GetEventRetainCount(copy) == 1);
     assert(GetEventClass(copy) == 'copy' && GetEventKind(copy) == 43);
     ReleaseEvent(copy);
