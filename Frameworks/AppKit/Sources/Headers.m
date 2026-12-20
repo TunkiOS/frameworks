@@ -2,6 +2,18 @@
 #if TARGET_OS_OSX
 #import <AppKit/AppKit.h>
 
+NSColorSpaceName NSCalibratedRGBColorSpace = @"NSCalibratedRGBColorSpace";
+NSColorSpaceName NSDeviceRGBColorSpace = @"NSDeviceRGBColorSpace";
+NSColorSpaceName NSCalibratedWhiteColorSpace = @"NSCalibratedWhiteColorSpace";
+NSColorSpaceName NSDeviceWhiteColorSpace = @"NSDeviceWhiteColorSpace";
+NSColorSpaceName NSDeviceCMYKColorSpace = @"NSDeviceCMYKColorSpace";
+NSColorSpaceName NSNamedColorSpace = @"NSNamedColorSpace";
+NSColorSpaceName NSPatternColorSpace = @"NSPatternColorSpace";
+NSColorSpaceName NSCustomColorSpace = @"NSCustomColorSpace";
+NSColorSpaceName NSCalibratedBlackColorSpace = @"NSCalibratedBlackColorSpace";
+NSColorSpaceName NSDeviceBlackColorSpace = @"NSDeviceBlackColorSpace";
+NSNotificationName NSSystemColorsDidChangeNotification = @"NSSystemColorsDidChangeNotification";
+
 NSAppearanceName const NSAppearanceNameAqua = @"NSAppearanceNameAqua";
 NSAppearanceName const NSAppearanceNameDarkAqua = @"NSAppearanceNameDarkAqua";
 NSAppearanceName const NSAppearanceNameLightContent = @"NSAppearanceNameLightContent";

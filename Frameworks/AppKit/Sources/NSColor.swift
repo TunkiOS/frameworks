@@ -35,6 +35,7 @@ private enum Space {
 private enum Shared {
     nonisolated(unsafe) static var catalog: [String: NSColor] = [:]
     nonisolated(unsafe) static var standard: [String: NSColor] = [:]
+    nonisolated(unsafe) static var ignoresAlpha = false
 }
 
 /// Prints a number as a description does: up to six significant digits.
@@ -47,6 +48,8 @@ extension NSColor {
     @nonobjc private var colorComponents: [CGFloat] = [0, 1]
     private var catalogName: String?
     private var catalogColorName: String?
+    @nonobjc private var dynamicProvider: ((NSAppearance) -> NSColor)?
+    @nonobjc private var headroom: CGFloat = 1
 
     /// Makes opaque black in the generic gray space.
     @objc override init() { super.init() }
@@ -122,6 +125,7 @@ extension NSColor {
               let components = cgColor.components else { return nil }
         self.init(Self.componentKind(space), components)
         explicitColorSpace = space
+        if #available(macOS 26.0, *) { headroom = max(1, CGFloat(cgColor.contentHeadroom)) }
     }
 
     @objc(colorWithCGColor:) class func color(cgColor: CGColor) -> NSColor? { NSColor(cgColor: cgColor) }
@@ -185,6 +189,62 @@ extension NSColor {
         self.init()
         catalogName = "System"
         catalogColorName = colorName
+    }
+
+    @objc(colorWithName:dynamicProvider:) class func color(name: String?, dynamicProvider: @escaping (NSAppearance) -> NSColor) -> NSColor {
+        let color = NSColor()
+        color.catalogName = "#$customDynamic"
+        color.catalogColorName = name ?? UUID().uuidString
+        color.dynamicProvider = dynamicProvider
+        return color
+    }
+
+    @available(macOS 26.0, *)
+    @objc(colorWithRed:green:blue:alpha:exposure:) class func color(red: CGFloat, green: CGFloat, blue: CGFloat, alpha: CGFloat, exposure: CGFloat) -> NSColor {
+        color(red: red, green: green, blue: blue, alpha: alpha, linearExposure: CGFloat(ColorEffects.linearExposure(Double(exposure))))
+    }
+
+    @available(macOS 26.0, *)
+    @objc(colorWithRed:green:blue:alpha:linearExposure:) class func color(red: CGFloat, green: CGFloat, blue: CGFloat, alpha: CGFloat, linearExposure: CGFloat) -> NSColor {
+        let exposure = max(1, linearExposure)
+        let components = [red, green, blue].map { CGFloat(ColorEffects.exposedComponent(Double($0), multiplier: Double(exposure))) }
+        let color = NSColor(.srgb, components + [exposure > 1 ? max(0, min(1, alpha)) : alpha])
+        if exposure > 1 || components.contains(where: { $0 < 0 || $0 > 1 }) { color.explicitColorSpace = .extendedSRGB }
+        color.headroom = exposure
+        return color
+    }
+
+    @available(macOS 26.0, *)
+    @objc(colorByApplyingContentHeadroom:) func applyingContentHeadroom(_ contentHeadroom: CGFloat) -> NSColor {
+        guard let base = usingType(.componentBased), let space = base.colorSpace.cgColorSpace else { return self }
+        let extended: NSColorSpace
+        switch space.name as String? {
+        case "kCGColorSpaceSRGB", "kCGColorSpaceExtendedSRGB": extended = .extendedSRGB
+        case "kCGColorSpaceDisplayP3", "kCGColorSpaceExtendedDisplayP3":
+            guard let cgSpace = CGColorSpace(name: "kCGColorSpaceExtendedDisplayP3" as CFString),
+                  let colorSpace = NSColorSpace(cgColorSpace: cgSpace) else { return self }
+            extended = colorSpace
+        default: return self
+        }
+        let color = NSColor(base.componentSpace, base.colorComponents)
+        color.explicitColorSpace = extended
+        color.headroom = max(1, contentHeadroom)
+        return color
+    }
+
+    @available(macOS 26.0, *)
+    @objc var linearExposure: CGFloat { usingType(.componentBased)?.headroom ?? 1 }
+
+    @available(macOS 26.0, *)
+    @objc(standardDynamicRangeColor) var standardDynamicRange: NSColor {
+        guard let base = usingType(.componentBased), let space = base.colorSpace.cgColorSpace,
+              base.componentSpace.isRGB, ((space.name as String?)?.contains("Extended") == true) else { return self }
+        let components = base.colorComponents.dropLast().map {
+            max(0, min(1, CGFloat(ColorEffects.exposedComponent(Double($0), multiplier: 1 / Double(base.headroom)))))
+        } + [max(0, min(1, base.alphaComponent))]
+        let color = NSColor(base.componentSpace, components)
+        if space.name as String? == "kCGColorSpaceExtendedDisplayP3" { color.explicitColorSpace = .displayP3 }
+        return color
     }
 
     // MARK: Standard colors
@@ -358,15 +418,59 @@ extension NSColor {
     /// The two alternating row colors, by the older name.
     @objc class var controlAlternatingRowBackgroundColors: [NSColor] { [controlBackgroundColor, catalog("controlAlternatingRowColor")] }
 
+    @objc class var currentControlTint: NSControlTint { NSControlTint(rawValue: 1)! }
+
+    @objc(colorForControlTint:) class func color(for controlTint: NSControlTint) -> NSColor {
+        catalog(ColorEffects.tintName(controlTint.rawValue))
+    }
+
+    @objc class var ignoresAlpha: Bool {
+        get { Shared.ignoresAlpha }
+        set { Shared.ignoresAlpha = newValue }
+    }
+
+    @objc(blendedColorWithFraction:ofColor:) func blendedColor(withFraction fraction: CGFloat, of color: NSColor) -> NSColor? {
+        guard let first = usingColorSpaceName(.calibratedRGB), let second = color.usingColorSpaceName(.calibratedRGB) else { return nil }
+        return NSColor(.calibratedRGB, ColorEffects.blend(first.colorComponents, second.colorComponents, fraction: fraction))
+    }
+
+    @objc(highlightWithLevel:) func highlight(withLevel level: CGFloat) -> NSColor? {
+        blendedColor(withFraction: level, of: NSColor.highlightColor)
+    }
+
+    @objc(shadowWithLevel:) func shadow(withLevel level: CGFloat) -> NSColor? {
+        blendedColor(withFraction: level, of: NSColor.shadowColor)
+    }
+
+    @objc(colorWithSystemEffect:) func withSystemEffect(_ systemEffect: NSColorSystemEffect) -> NSColor {
+        let color = NSColor()
+        color.catalogName = "#$dynamic"
+        color.catalogColorName = description + "+systemEffect(\(systemEffect.rawValue))"
+        color.dynamicProvider = { appearance in
+            guard let base = self.usingType(.componentBased) else { return self }
+            if systemEffect.rawValue == 0 { return base }
+            guard let rgb = base.usingColorSpace(.sRGB) else { return base }
+            let components = ColorEffects.systemEffect(systemEffect.rawValue, color: rgb.colorComponents.map(Double.init), appearanceName: appearance.name.rawValue)
+            return NSColor(.srgb, components.map { CGFloat($0) })
+        }
+        return color
+    }
+
     // MARK: Reading a color
 
     /// Resolves a catalog color in the current drawing appearance.
     private final var resolved: (space: Space, components: [CGFloat]) {
+        if let color = resolvedDynamicColor { return color.resolved }
         if let name = catalogColorName,
            let value = SystemColorPalette.color(named: name, appearanceName: NSAppearance.currentDrawing.name.rawValue) {
             return (.srgb, [CGFloat(value.red), CGFloat(value.green), CGFloat(value.blue), CGFloat(value.alpha)])
         }
         return (componentSpace, colorComponents)
+    }
+
+    private var resolvedDynamicColor: NSColor? {
+        guard let color = dynamicProvider?(NSAppearance.currentDrawing), color !== self else { return nil }
+        return color
     }
 
     /// The kind of description.
@@ -377,6 +481,7 @@ extension NSColor {
         switch type {
         case .componentBased:
             if catalogColorName == nil { return self }
+            if let color = resolvedDynamicColor { return color.usingType(.componentBased) }
             let value = resolved
             return NSColor.make(value.space, value.components)
         case .catalog:
@@ -388,6 +493,7 @@ extension NSColor {
 
     /// The component color space, resolving catalog colors to their sRGB value.
     @objc var colorSpace: NSColorSpace {
+        if let color = resolvedDynamicColor { return color.colorSpace }
         if let explicitColorSpace { return explicitColorSpace }
         switch resolved.space {
         case .srgb: return .sRGB
@@ -403,7 +509,13 @@ extension NSColor {
 
     /// A Core Graphics representation of the color's components.
     @objc(CGColor) var cgColor: CGColor {
-        if let space = colorSpace.cgColorSpace, let color = CGColor(colorSpace: space, components: resolved.components) { return color }
+        if let color = resolvedDynamicColor { return color.cgColor }
+        if let space = colorSpace.cgColorSpace {
+            let value = resolved.components
+            if #available(macOS 26.0, *), headroom > 1, value.count == 4,
+               let color = CGColor(headroom: Float(headroom), colorSpace: space, red: value[0], green: value[1], blue: value[2], alpha: value[3]) { return color }
+            if let color = CGColor(colorSpace: space, components: value) { return color }
+        }
         return CGColor(red: 0, green: 0, blue: 0, alpha: alphaComponent)
     }
 
@@ -415,7 +527,30 @@ extension NSColor {
               let components = result.components else { return nil }
         let color = NSColor(Self.componentKind(space), components)
         color.explicitColorSpace = space
+        color.headroom = headroom
         return color
+    }
+
+    @objc(colorUsingColorSpaceName:device:) func usingColorSpaceName(_ name: NSColorSpaceName?, device: [AnyHashable: Any]?) -> NSColor? {
+        let name = name?.rawValue ?? "NSDeviceRGBColorSpace"
+        if name == colorSpaceName.rawValue { return self }
+        let target: (Space, NSColorSpace)
+        switch name {
+        case "NSCustomColorSpace":
+            return usingType(.componentBased)
+        case "NSCalibratedRGBColorSpace": target = (.calibratedRGB, .genericRGB)
+        case "NSDeviceRGBColorSpace": target = (.deviceRGB, .deviceRGB)
+        case "NSCalibratedWhiteColorSpace": target = (.calibratedGray, .genericGray)
+        case "NSDeviceWhiteColorSpace": target = (.deviceGray, .deviceGray)
+        case "NSDeviceCMYKColorSpace": target = (.deviceCMYK, .deviceCMYK)
+        default: return nil
+        }
+        guard let color = usingColorSpace(target.1) else { return nil }
+        return NSColor(target.0, color.colorComponents)
+    }
+
+    @objc(colorUsingColorSpaceName:) func usingColorSpaceName(_ name: NSColorSpaceName) -> NSColor? {
+        usingColorSpaceName(name, device: nil)
     }
 
     /// The name of the color space.
@@ -424,6 +559,8 @@ extension NSColor {
     @objc var catalogNameComponent: String? { catalogName }
     /// The name of a catalog color.
     @objc var colorNameComponent: String? { catalogColorName }
+    @objc var localizedCatalogNameComponent: String? { catalogName == "System" ? "Developer" : catalogName }
+    @objc var localizedColorNameComponent: String? { catalogColorName }
 
     /// The count of components.
     @objc var numberOfComponents: Int { catalogColorName == nil ? colorComponents.count : 0 }
@@ -493,6 +630,7 @@ extension NSColor {
         components[components.count - 1] = alpha
         let color = NSColor.make(value.space, components)
         color.explicitColorSpace = explicitColorSpace
+        color.headroom = headroom
         return color
     }
 
@@ -518,7 +656,7 @@ extension NSColor {
         if catalogColorName != nil || other.catalogColorName != nil {
             return catalogName == other.catalogName && catalogColorName == other.catalogColorName
         }
-        return colorSpace.cgColorSpace == other.colorSpace.cgColorSpace && componentSpace == other.componentSpace && colorComponents == other.colorComponents
+        return colorSpace.cgColorSpace == other.colorSpace.cgColorSpace && componentSpace == other.componentSpace && colorComponents == other.colorComponents && headroom == other.headroom
     }
 
     /// A hash equal for equal colors.
@@ -527,6 +665,7 @@ extension NSColor {
         hasher.combine(catalogColorName)
         if catalogColorName == nil {
             hasher.combine(componentSpace.name)
+            hasher.combine(headroom)
             for value in colorComponents { hasher.combine(value) }
         }
         return hasher.finalize()

@@ -10,6 +10,13 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+typedef NS_ENUM(NSUInteger, NSControlTint) {
+    NSDefaultControlTint = 0,
+    NSBlueControlTint = 1,
+    NSGraphiteControlTint = 6,
+    NSClearControlTint = 7,
+};
+
 /// The three values of a two-or-three-state element such as a check box or
 /// a menu item with a check mark.
 typedef NS_ENUM(NSInteger, NSControlStateValue) {

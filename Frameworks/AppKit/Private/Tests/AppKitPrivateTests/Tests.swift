@@ -55,3 +55,16 @@ import Testing
     #expect(!SystemColorPalette.contains("missingColor"))
     #expect(SystemColorPalette.color(named: "missingColor", appearanceName: AppearanceDescriptor.aqua) == nil)
 }
+
+@Test func colorEffects() {
+    let exposed = ColorEffects.exposedComponent(0.8, multiplier: 4)
+    #expect(abs(exposed - 1.468437) < 0.000001)
+    #expect(abs(ColorEffects.exposedComponent(exposed, multiplier: 0.25) - 0.8) < 0.000001)
+    #expect(ColorEffects.exposedComponent(-0.8, multiplier: 4) == -exposed)
+    #expect(ColorEffects.linearExposure(2) == 4)
+    #expect(ColorEffects.blend([0.0, 1.0], [1.0, 0.0], fraction: 0.25) == [0.25, 0.75])
+    let color = [0.2, 0.4, 0.8, 0.6]
+    #expect(ColorEffects.systemEffect(3, color: color, appearanceName: AppearanceDescriptor.aqua) == [0.2, 0.4, 0.8, 0.21])
+    #expect(ColorEffects.systemEffect(3, color: color, appearanceName: AppearanceDescriptor.darkAqua) == [0.2, 0.4, 0.8, 0.3])
+    #expect(ColorEffects.tintName(6) == "graphiteControlTintColor")
+}

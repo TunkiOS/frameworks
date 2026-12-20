@@ -28,6 +28,9 @@ public enum SystemColorPalette {
     // NSAppearance.performAsCurrentDrawingAppearance: on macOS 27.0.1 with
     // the default blue accent. ColorPaletteABI.m checks these observations.
     private static let colors: [String: AppearanceColors] = [
+        "blueControlTintColor": .init(aqua: 0x9BC1E8FF, darkAqua: 0x9BC1E8FF, vibrantLight: 0x9BC1E8FF, vibrantDark: 0x9BC1E8FF),
+        "graphiteControlTintColor": .init(aqua: 0xBAC1CCFF, darkAqua: 0xBAC1CCFF, vibrantLight: 0xBAC1CCFF, vibrantDark: 0xBAC1CCFF),
+        "clearControlTintColor": .init(aqua: 0xD1D1D1FF, darkAqua: 0xD1D1D1FF, vibrantLight: 0xD1D1D1FF, vibrantDark: 0xD1D1D1FF),
         "windowBackgroundColor": .init(aqua: 0xFFFFFFFF, darkAqua: 0x1E1E1EFF, vibrantLight: 0xFFFFFFFF, vibrantDark: 0x1E1E1EFF),
         "underPageBackgroundColor": .init(aqua: 0xF6F6F6FF, darkAqua: 0x282828FF, vibrantLight: 0xF6F6F6FF, vibrantDark: 0x282828FF),
         "controlBackgroundColor": .init(aqua: 0xFFFFFFFF, darkAqua: 0x1E1E1EFF, vibrantLight: 0xFFFFFFFF, vibrantDark: 0x1E1E1EFF),
