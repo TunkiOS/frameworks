@@ -6,6 +6,16 @@ public final class EmitterCellState {
     /// Makes the state with its defaults.
     public init() {}
 
+    /// The cell's local timing values.
+    public var beginTime = 0.0
+    public var duration = 0.0
+    public var speed: Float = 1
+    public var timeOffset = 0.0
+    public var repeatCount: Float = 0
+    public var repeatDuration = 0.0
+    public var autoreverses = false
+    public var fillMode = "removed"
+
     public var name: String?
     public var enabled = true
     public var birthRate: Float = 0
