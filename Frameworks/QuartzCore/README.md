@@ -182,8 +182,7 @@ Everything else. In particular:
   nothing is blurred. `CAMetalLayer` and `CAEAGLLayer` keep their settings but
   have no GPU behind them (`nextDrawable` is nil). `CAOpenGLLayer` (needs CGL,
   macOS only) is absent, and so are `CATransformLayer`'s hit-testing and flattening rules.
-- In the subclasses: `CAEmitterCell`'s `CAMediaTiming` and secure-coding
-  conformances, and drawing with depth, nested emitter cells and color offsets.
+- In the subclasses: `CAEmitterCell`'s `CAMediaTiming` conformance, and drawing with depth, nested emitter cells and color offsets.
 - In `CATransaction`: the timing function setting.
 - The animation classes' `CAAction` conformances;
   `preferredFrameRateRange`; `CATransition.filter`.
@@ -199,7 +198,7 @@ Layers, animations, timing and value functions and constraints adopt
 transforms, the typed names, timing), its sublayers and its mask, and the
 values of its subclass that are numbers, strings, points, sizes, colors or
 lists of them. It leaves out contents, paths, fonts, filters, the delegate,
-actions, a shape's path, a text layer's string and an emitter's cells. An
+actions, a shape's path and a text layer's string. An
 animation archives its settings that differ from the defaults and those of
 its class, leaving out the delegate and values that cannot be archived (a
-color, a path). `CAEmitterCell` does not archive.
+color, a path). An emitter cell archives the values that were set, its color and the cells it makes, not its image.
