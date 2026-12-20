@@ -1389,3 +1389,177 @@ do {
     audioView.presentScene(host)
     precondition(host.audioEngine.attachedNodes.contains(mixer))
 }
+
+// MARK: SKLabelNode truncation
+// Frames recorded from the system's label (Helvetica 20, a width of 150, numberOfLines 2): a head, middle or
+// tail truncating paragraph style makes one line about as wide as the limit, clipping makes one unbroken line,
+// word wrapping makes three, and the plain lineBreakMode property changes nothing.
+do {
+    func attributedLabel(_ text: String, _ mode: NSLineBreakMode, lines: Int = 2, width: CGFloat = 150) -> SKLabelNode {
+        let style = NSMutableParagraphStyle()
+        style.lineBreakMode = mode
+        let label = SKLabelNode(attributedText: NSAttributedString(string: text, attributes: [.font: NSFont(name: "Helvetica", size: 20)!, .foregroundColor: NSColor.white, .paragraphStyle: style]))
+        label.numberOfLines = lines
+        label.preferredMaxLayoutWidth = width
+        label.horizontalAlignmentMode = .left
+        label.verticalAlignmentMode = .top
+        return label
+    }
+    let long = "The quick brown fox jumps over the lazy dog and more words here"
+    let lineHeight = attributedLabel("Short", .byWordWrapping).frame.height
+    for mode in [NSLineBreakMode.byTruncatingHead, .byTruncatingMiddle, .byTruncatingTail] {
+        let frame = attributedLabel(long, mode).frame
+        precondition(abs(frame.width - 150) <= 10 && abs(frame.height - lineHeight) <= 6, "truncated frame \(mode.rawValue) \(frame)")
+        precondition(attributedLabel(long, mode, lines: 1).frame.width > 400, "a single line is never truncated")
+        precondition(attributedLabel(long, mode, width: 0).frame.width > 400, "no width, no truncation")
+        precondition(abs(attributedLabel("Short", mode).frame.width - 50) <= 6, "short text is left alone")
+    }
+    let clipped = attributedLabel(long, .byClipping).frame
+    precondition(clipped.width > 400 && abs(clipped.height - lineHeight) <= 6, "clipped frame \(clipped)")
+    let wrapped = attributedLabel(long, .byWordWrapping).frame
+    precondition(wrapped.width <= 152 && wrapped.height > lineHeight * 2, "wrapped frame \(wrapped)")
+    let paragraphs = attributedLabel("Line one is quite long indeed\nSecond line also long enough here", .byTruncatingTail, lines: 3, width: 120).frame
+    precondition(abs(paragraphs.height - lineHeight * 2) <= 8 && paragraphs.width <= 126, "each paragraph is a line: \(paragraphs)")
+
+    let plain = SKLabelNode(fontNamed: "Helvetica")
+    plain.fontSize = 20
+    plain.text = long
+    plain.numberOfLines = 2
+    plain.preferredMaxLayoutWidth = 150
+    let before = plain.frame
+    plain.lineBreakMode = .byTruncatingHead
+    precondition(plain.frame == before && plain.lineBreakMode == .byTruncatingHead, "the lineBreakMode property does not change the layout")
+
+    // Drawn pixels stay inside the width, ellipsis included.
+    let view = SKView(frame: NSRect(x: 0, y: 0, width: 400, height: 100))
+    let scene = SKScene(size: CGSize(width: 400, height: 100))
+    scene.backgroundColor = .black
+    let drawn = attributedLabel(long, .byTruncatingTail)
+    drawn.position = CGPoint(x: 20, y: 50)
+    scene.addChild(drawn)
+    view.presentScene(scene)
+    let renderSelector = NSSelectorFromString("sk_renderFrameAtTime:")
+    typealias RenderFrame = @convention(c) (AnyObject, Selector, Double) -> Void
+    unsafeBitCast(view.method(for: renderSelector), to: RenderFrame.self)(view, renderSelector, 0)
+    let image = view.texture(from: scene)!.cgImage()
+    var pixels = [UInt8](repeating: 0, count: image.width * image.height * 4)
+    let context = CGContext(data: &pixels, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: image.width * 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+    context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+    let scale = image.width / 400
+    var maxX = -1
+    for y in 0 ..< image.height { for x in 0 ..< image.width where pixels[(y * image.width + x) * 4] > 60 { maxX = max(maxX, x) } }
+    precondition(maxX >= 0 && maxX / scale <= 20 + 150 + 4, "drawn ink ends at \(maxX / scale)")
+}
+
+// MARK: SK3DNode
+// The node draws a SceneKit scene it finds at run time, so the test builds one through the Objective-C
+// runtime too. Without SceneKit only the defaults and the blank picture are checked.
+do {
+    let plain = SK3DNode(viewportSize: CGSize(width: 50, height: 40))
+    precondition(plain.frame == CGRect(x: -25, y: -20, width: 50, height: 40), "centered on its position: \(plain.frame)")
+    precondition(!plain.isPlaying && !plain.loops && plain.sceneTime == 0 && plain.autoenablesDefaultLighting)
+    // Swift cannot see the members whose types are SceneKit's, so they are reached by selector.
+    typealias HitTest = @convention(c) (AnyObject, Selector, CGPoint, AnyObject?) -> NSArray
+    let hitSelector = NSSelectorFromString("hitTest:options:")
+    func hitTest(_ node: SK3DNode, _ point: CGPoint) -> NSArray { unsafeBitCast(node.method(for: hitSelector), to: HitTest.self)(node, hitSelector, point, nil) }
+    precondition(hitTest(plain, .zero).count == 0)
+    precondition(plain.projectPoint(vector_float3(1, 2, 3)) == vector_float3(0, 0, 0) && plain.unprojectPoint(vector_float3(1, 2, 3)) == vector_float3(0, 0, 0))
+    plain.viewportSize = CGSize(width: 10, height: 10)
+    precondition(plain.frame == CGRect(x: -5, y: -5, width: 10, height: 10))
+    precondition(SK3DNode().viewportSize == CGSize(width: 1, height: 1))
+
+    let host = SKView(frame: NSRect(x: 0, y: 0, width: 200, height: 100))
+    let hostScene = SKScene(size: CGSize(width: 200, height: 100))
+    let backdrop = SKSpriteNode(color: .green, size: CGSize(width: 200, height: 100))
+    backdrop.position = CGPoint(x: 100, y: 50)
+    backdrop.zPosition = -1
+    hostScene.addChild(backdrop)
+    hostScene.addChild(plain)
+    plain.position = CGPoint(x: 100, y: 50)
+    plain.viewportSize = CGSize(width: 200, height: 100)
+    host.presentScene(hostScene)
+    let renderSelector = NSSelectorFromString("sk_renderFrameAtTime:")
+    typealias RenderFrame = @convention(c) (AnyObject, Selector, Double) -> Void
+    let render = unsafeBitCast(host.method(for: renderSelector), to: RenderFrame.self)
+    func pixels(_ node: SKNode) -> (data: [UInt8], width: Int, height: Int) {
+        let image = host.texture(from: node)!.cgImage()
+        var data = [UInt8](repeating: 0, count: image.width * image.height * 4)
+        let context = CGContext(data: &data, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: image.width * 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+        context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+        return (data, image.width, image.height)
+    }
+    render(host, renderSelector, 0)
+    let blank = pixels(hostScene)
+    precondition(blank.data[0] == 0 && blank.data[1] == 255 && blank.data[2] == 0, "a node without a scene draws nothing: \(Array(blank.data[0..<4])) \(blank.width)")
+
+    if dlopen("/System/Library/Frameworks/SceneKit.framework/SceneKit", RTLD_NOW) != nil, let sceneClass = NSClassFromString("SCNScene") as? NSObject.Type,
+       let nodeClass = NSClassFromString("SCNNode") as? NSObject.Type, let cameraClass = NSClassFromString("SCNCamera") as? NSObject.Type,
+       let boxClass = NSClassFromString("SCNBox") {
+        func vector(_ x: CGFloat, _ y: CGFloat, _ z: CGFloat) -> NSValue {
+            var value = (x, y, z)
+            return NSValue(bytes: &value, objCType: "{SCNVector3=ddd}")
+        }
+        typealias MakeBox = @convention(c) (AnyClass, Selector, CGFloat, CGFloat, CGFloat, CGFloat) -> AnyObject
+        let makeBox = unsafeBitCast(boxClass.method(for: NSSelectorFromString("boxWithWidth:height:length:chamferRadius:")), to: MakeBox.self)
+        let scene = sceneClass.init()
+        let camera = nodeClass.init()
+        camera.setValue(cameraClass.init(), forKey: "camera")
+        camera.setValue(vector(0, 0, 10), forKey: "position")
+        let box = nodeClass.init()
+        let geometry = makeBox(boxClass, NSSelectorFromString("boxWithWidth:height:length:chamferRadius:"), 2, 2, 2, 0)
+        (geometry.value(forKeyPath: "firstMaterial.diffuse") as AnyObject).setValue(NSColor.red, forKey: "contents")
+        box.setValue(geometry, forKey: "geometry")
+        box.setValue("box", forKey: "name")
+        box.setValue(vector(2, 1, 0), forKey: "position")
+        let root = scene.value(forKey: "rootNode") as AnyObject
+        _ = root.perform(NSSelectorFromString("addChildNode:"), with: camera)
+        _ = root.perform(NSSelectorFromString("addChildNode:"), with: box)
+        let node = SK3DNode(viewportSize: CGSize(width: 200, height: 100))
+        node.position = CGPoint(x: 100, y: 50)
+        node.setValue(scene, forKey: "scnScene")
+        node.setValue(camera, forKey: "pointOfView")
+        plain.removeFromParent()
+        hostScene.addChild(node)
+
+        // The scene is drawn upright: the box, up and to the right of the axis, is in the upper right of the node.
+        render(host, renderSelector, 1)
+        let picture = pixels(hostScene)
+        var sumX = 0, sumY = 0, count = 0
+        for y in 0 ..< picture.height { for x in 0 ..< picture.width {
+            let o = (y * picture.width + x) * 4
+            if picture.data[o] > 100 && picture.data[o + 1] < 80 && picture.data[o + 2] < 80 { sumX += x; sumY += y; count += 1 }
+        } }
+        precondition(count > 100, "the box is drawn red (\(count) pixels)")
+        precondition(sumX / count > picture.width / 2 && sumY / count < picture.height / 2, "upright, to the right: \(sumX / count), \(sumY / count) in \(picture.width) x \(picture.height)")
+
+        // QUIRK: projections are in pixels of the picture, from the bottom left, y up.
+        let scale = Float(NSScreen.main?.backingScaleFactor ?? 1)
+        let center = node.projectPoint(vector_float3(0, 0, 0))
+        precondition(abs(center.x - 100 * scale) < 1.5 && abs(center.y - 50 * scale) < 1.5, "origin projects to the middle: \(center)")
+        let boxPoint = node.projectPoint(vector_float3(2, 1, 0))
+        precondition(boxPoint.x > center.x + 10 && boxPoint.y > center.y + 5, "up and right: \(boxPoint)")
+        let back = node.unprojectPoint(boxPoint)
+        precondition(abs(back.x - 2) < 0.05 && abs(back.y - 1) < 0.05, "unproject undoes project: \(back)")
+        let hits = hitTest(node, CGPoint(x: CGFloat(boxPoint.x), y: CGFloat(boxPoint.y)))
+        precondition(hits.count > 0 && ((hits[0] as AnyObject).value(forKey: "node") as AnyObject).value(forKey: "name") as? String == "box")
+        precondition(hitTest(node, CGPoint(x: CGFloat(boxPoint.x), y: CGFloat(100 * scale * 2 - boxPoint.y) - 1)).count == 0, "the y axis is not flipped")
+
+        // Time: a node that plays moves the scene's clock with the frames and wraps at the scene's end when it loops.
+        precondition(node.sceneTime == 0, "paused scene time stays")
+        render(host, renderSelector, 2)
+        precondition(node.sceneTime == 0)
+        node.isPlaying = true
+        render(host, renderSelector, 2.5)
+        render(host, renderSelector, 3.0)
+        precondition(abs(node.sceneTime - 1.0) < 0.001, "time advances while playing: \(node.sceneTime)")
+        let endKey = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "SCNSceneEndTimeAttributeKey")!.assumingMemoryBound(to: NSString.self).pointee
+        _ = scene.perform(NSSelectorFromString("setAttribute:forKey:"), with: NSNumber(value: 1.5), with: endKey)
+        node.loops = true
+        render(host, renderSelector, 4.0)
+        precondition(abs(node.sceneTime - 0.5) < 0.001, "a looping scene wraps at its end: \(node.sceneTime)")
+        node.isPlaying = false
+        let frozen = node.sceneTime
+        render(host, renderSelector, 10)
+        precondition(node.sceneTime == frozen)
+    }
+}
