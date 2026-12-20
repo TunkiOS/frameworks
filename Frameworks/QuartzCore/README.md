@@ -1,7 +1,7 @@
 # QuartzCore
 
 Core Animation as a framework of its own, built like UIKit and AppKit: the
-Objective-C interface is the headers in `Headers/`, written for this
+Objective-C interface is the headers in `include/<Name>/`, written for this
 project from public documentation and the SDK's declarations, and the
 classes behind them are Swift with `@objc @implementation`. (The Swift
 overlay that bridges `CATransform3D` and `CAFrameRateRange` is a separate
@@ -137,8 +137,8 @@ public API, and `Tests/LayerTests.swift` pins them.
 ## QuartzCorePrivate
 
 The logic that does not depend on Objective-C types lives in the sibling
-`QuartzCorePrivate` framework (`Frameworks/QuartzCore/Private`, also a Swift
-package): timing, Bézier and spring solvers, keyframes, the animation
+`QuartzCorePrivate` framework (`Frameworks/QuartzCore/Private`, a Swift module of the root `Package.swift` and also a Swift
+framework): timing, Bézier and spring solvers, keyframes, the animation
 evaluator, value functions, key paths into structures and transforms, the
 transaction stack, the animation clock, and the stored values of the
 shape, gradient, text, tiled, scroll, replicator and emitter layers and
