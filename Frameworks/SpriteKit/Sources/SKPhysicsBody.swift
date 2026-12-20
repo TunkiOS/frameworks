@@ -84,9 +84,44 @@ extension SKPhysicsBody {
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init()
         SKPhysicsLinks.adopt(engineBody, into: self)
+        guard coder.containsValue(forKey: "mass") else { return }
+        isDynamic = coder.decodeBool(forKey: "dynamic")
+        affectedByGravity = coder.decodeBool(forKey: "affectedByGravity")
+        allowsRotation = coder.decodeBool(forKey: "allowsRotation")
+        usesPreciseCollisionDetection = coder.decodeBool(forKey: "usesPreciseCollisionDetection")
+        friction = CGFloat(coder.decodeDouble(forKey: "friction"))
+        restitution = CGFloat(coder.decodeDouble(forKey: "restitution"))
+        linearDamping = CGFloat(coder.decodeDouble(forKey: "linearDamping"))
+        angularDamping = CGFloat(coder.decodeDouble(forKey: "angularDamping"))
+        charge = CGFloat(coder.decodeDouble(forKey: "charge"))
+        mass = CGFloat(coder.decodeDouble(forKey: "mass"))
+        categoryBitMask = UInt32(truncatingIfNeeded: coder.decodeInt32(forKey: "categoryBitMask"))
+        collisionBitMask = UInt32(truncatingIfNeeded: coder.decodeInt32(forKey: "collisionBitMask"))
+        contactTestBitMask = UInt32(truncatingIfNeeded: coder.decodeInt32(forKey: "contactTestBitMask"))
+        fieldBitMask = UInt32(truncatingIfNeeded: coder.decodeInt32(forKey: "fieldBitMask"))
+        velocity = CGVector(dx: coder.decodeDouble(forKey: "velocityX"), dy: coder.decodeDouble(forKey: "velocityY"))
+        angularVelocity = CGFloat(coder.decodeDouble(forKey: "angularVelocity"))
     }
     @objc(supportsSecureCoding) class var supportsSecureCoding: Bool { true }
-    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {}
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
+        coder.encode(isDynamic, forKey: "dynamic")
+        coder.encode(affectedByGravity, forKey: "affectedByGravity")
+        coder.encode(allowsRotation, forKey: "allowsRotation")
+        coder.encode(usesPreciseCollisionDetection, forKey: "usesPreciseCollisionDetection")
+        coder.encode(Double(friction), forKey: "friction")
+        coder.encode(Double(restitution), forKey: "restitution")
+        coder.encode(Double(linearDamping), forKey: "linearDamping")
+        coder.encode(Double(angularDamping), forKey: "angularDamping")
+        coder.encode(Double(charge), forKey: "charge")
+        coder.encode(Double(mass), forKey: "mass")
+        coder.encode(Int32(bitPattern: categoryBitMask), forKey: "categoryBitMask")
+        coder.encode(Int32(bitPattern: collisionBitMask), forKey: "collisionBitMask")
+        coder.encode(Int32(bitPattern: contactTestBitMask), forKey: "contactTestBitMask")
+        coder.encode(Int32(bitPattern: fieldBitMask), forKey: "fieldBitMask")
+        coder.encode(Double(velocity.dx), forKey: "velocityX")
+        coder.encode(Double(velocity.dy), forKey: "velocityY")
+        coder.encode(Double(angularVelocity), forKey: "angularVelocity")
+    }
     @objc(copyWithZone:) func copy(with zone: NSZone? = nil) -> Any {
         let source = engineBody
         let engine = SKPhysicsLinks.makeBody(source.shape)
