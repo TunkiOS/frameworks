@@ -26,6 +26,7 @@ protocol RadioListener: AnyObject {
     func radioCharacteristicsDiscovered(request: UInt64, device: String, service: String, characteristics: [(String, UInt8)], status: TKPStatus)
     func radioValueUpdated(request: UInt64, device: String, characteristic: String, value: [UInt8], status: TKPStatus)
     func radioWriteFinished(request: UInt64, device: String, characteristic: String, status: TKPStatus)
+    func radioMTUChanged(device: String, mtu: UInt16)
 
     func radioInstancesDiscovered(request: UInt64, instances: [GATTInstance], error: NSError?)
     func radioInstanceValue(request: UInt64, device: String, instance: UInt64, value: [UInt8], error: NSError?)
@@ -44,6 +45,7 @@ extension RadioListener {
     func radioCharacteristicsDiscovered(request: UInt64, device: String, service: String, characteristics: [(String, UInt8)], status: TKPStatus) {}
     func radioValueUpdated(request: UInt64, device: String, characteristic: String, value: [UInt8], status: TKPStatus) {}
     func radioWriteFinished(request: UInt64, device: String, characteristic: String, status: TKPStatus) {}
+    func radioMTUChanged(device: String, mtu: UInt16) {}
     func radioInstancesDiscovered(request: UInt64, instances: [GATTInstance], error: NSError?) {}
     func radioInstanceValue(request: UInt64, device: String, instance: UInt64, value: [UInt8], error: NSError?) {}
     func radioInstanceWritten(request: UInt64, error: NSError?) {}
@@ -148,7 +150,7 @@ final class CBPlatform: @unchecked Sendable {
         guard let radio else { return }
         let size = UInt32(MemoryLayout<TKPBluetoothHandler>.size)
         var handler = TKPBluetoothHandler(size: size, context: nil, stateChanged: nil, deviceDiscovered: nil, connected: nil, disconnected: nil,
-                                          servicesDiscovered: nil, characteristicsDiscovered: nil, valueUpdated: nil, writeFinished: nil)
+                                          servicesDiscovered: nil, characteristicsDiscovered: nil, valueUpdated: nil, writeFinished: nil, mtuChanged: nil)
         handler.stateChanged = { _, _ in
             CBPlatform.shared.eachListener { $0.radioStateChanged() }
         }
@@ -194,6 +196,10 @@ final class CBPlatform: @unchecked Sendable {
             let id = String(cString: device!)
             let uuid = String(cString: characteristic!)
             CBPlatform.shared.routed(request) { $0.radioWriteFinished(request: request, device: id, characteristic: uuid, status: status) }
+        }
+        handler.mtuChanged = { _, device, mtu in
+            let peer = String(cString: device!)
+            CBPlatform.shared.eachListener { $0.radioMTUChanged(device: peer, mtu: mtu) }
         }
         radio.pointee.setHandler(&handler)
         if let client = gattClient {
