@@ -34,6 +34,7 @@ let frameworks = [
     Framework(name: "WatchConnectivity", hasPrivate: true, hasConstants: true, objcPlatforms: [.iOS, .macCatalyst]),
     Framework(name: "CarPlay", dependencies: ["UIKit"], hasConstants: true, objcPlatforms: [.iOS, .macCatalyst]),
     Framework(name: "MetricKit", hasPrivate: true),
+    Framework(name: "LocalAuthentication", hasPrivate: true, hasConstants: true),
 ]
 let packageDependencies: [Package.Dependency] = [
     .package(url: "https://github.com/TunkiOS/Platform.git", exact: "0.2.0"),
@@ -48,6 +49,7 @@ let frameworks = [
     Framework(name: "WatchConnectivity", hasPrivate: true, hasConstants: true, objcPlatforms: [.iOS, .macCatalyst]),
     Framework(name: "CarPlay", dependencies: ["UIKit"], hasConstants: true, objcPlatforms: [.iOS, .macCatalyst]),
     Framework(name: "MetricKit", hasPrivate: true),
+    Framework(name: "LocalAuthentication", hasPrivate: true, hasConstants: true),
     Framework(name: "PushKit", hasPrivate: true),
     Framework(name: "BackgroundTasks", hasPrivate: true),
     Framework(name: "CoreBluetooth", hasPrivate: true, privateDependencies: [.product(name: "Bluetooth", package: "Bluetooth")], privateIsDynamic: true),
