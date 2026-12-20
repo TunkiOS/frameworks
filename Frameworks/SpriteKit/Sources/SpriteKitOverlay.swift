@@ -45,11 +45,11 @@ extension SKTextureAtlas {
 extension SKSpriteNode {
     /// A text preview for playgrounds.
     @available(*, deprecated, message: "SKSpriteNode.customPlaygroundQuickLook will be removed in a future Swift version")
-    public var customPlaygroundQuickLook: PlaygroundQuickLook { .text(String(describing: self)) }
+    @MainActor @preconcurrency public var customPlaygroundQuickLook: PlaygroundQuickLook { .text(String(describing: self)) }
 }
 
 extension SKShapeNode {
     /// A text preview for playgrounds.
     @available(*, deprecated, message: "SKShapeNode.customPlaygroundQuickLook will be removed in a future Swift version")
-    public var customPlaygroundQuickLook: PlaygroundQuickLook { .text(String(describing: self)) }
+    @MainActor @preconcurrency public var customPlaygroundQuickLook: PlaygroundQuickLook { .text(String(describing: self)) }
 }
