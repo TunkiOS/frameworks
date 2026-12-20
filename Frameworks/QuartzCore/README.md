@@ -146,11 +146,16 @@ fields are typed by the Objective-C headers (enums, option sets,
 
 Everything else. In particular:
 
-- Implicit animations: a property change on a layer starts none. (The
-  system's own standalone layers, read through the public API, ask no
-  action for any key and start none either; it takes a layer in a
-  rendered tree.) Nothing else changes with them: an animation can be an
-  action, so a layer whose `actions` hold one runs it.
+- Implicit animations are an approximation. The system starts them only for
+  layers in a rendered tree, after the first commit (its own standalone
+  layers, read through the public API, ask no action for any key and start
+  none). Here a layer with a superlayer answers `action(forKey:)`, when
+  nothing else does, with an animation from the value shown to the new one,
+  lasting `CATransaction.animationDuration`, for the geometry, color, opacity,
+  border and shadow keys and the shape, gradient, text and replicator keys
+  that are numbers or colors. A change from no color (nil) starts none.
+  There is no first-commit rule, so a layer added to a tree and changed at
+  once animates here and does not in the system.
 - `transform.rotation.x` and `.y` read and set a rotation by the simple
   rule (the angle of one row of the matrix), which is right for a single
   rotation and not for a matrix that combines turns about several axes.
