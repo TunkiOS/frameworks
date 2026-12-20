@@ -1,3 +1,4 @@
+import CoreWLANPrivate
 import Foundation
 
 // CWWiFiClient: the entry point of the current API. It hands out
@@ -20,33 +21,33 @@ extension CWWiFiClient {
     class func shared() -> CWWiFiClient { sharedClient }
 
     func interface() -> CWInterface? {
-        WLPlatform.shared.interfaceNames().isEmpty ? nil : CWInterface(interfaceName: nil)
+        WL.service.interfaceNames().isEmpty ? nil : CWInterface(interfaceName: nil)
     }
 
     @objc(interfaceNames)
-    func interfaceNames() -> [String]? { WLPlatform.shared.interfaceNames() }
+    func interfaceNames() -> [String]? { WL.service.interfaceNames() }
 
     @objc(interfaceNames)
-    class func interfaceNames() -> [String]? { WLPlatform.shared.interfaceNames() }
+    class func interfaceNames() -> [String]? { WL.service.interfaceNames() }
 
     @objc(interfaceWithName:)
     func interface(withName interfaceName: String?) -> CWInterface? {
         guard let interfaceName else { return interface() }
-        return WLPlatform.shared.interfaceNames().contains(interfaceName) ? CWInterface(interfaceName: interfaceName) : nil
+        return WL.service.interfaceNames().contains(interfaceName) ? CWInterface(interfaceName: interfaceName) : nil
     }
 
     func interfaces() -> [CWInterface]? {
-        WLPlatform.shared.interfaceNames().map { CWInterface(interfaceName: $0) }
+        WL.service.interfaceNames().map { CWInterface(interfaceName: $0) }
     }
 
     @objc(startMonitoringEventWithType:error:)
     func startMonitoringEvent(with type: CWEventType) throws {
-        guard type != .none, type != .unknown else { throw makeError(WLCode.invalidParameter) }
-        guard type != .btCoexStats, WLPlatform.shared.available else { throw makeError(WLCode.notSupported) }
+        guard type != .none, type != .unknown else { throw makeError(CoreWLANErrorCode.invalidParameter) }
+        guard type != .btCoexStats, WL.service.available else { throw makeError(CoreWLANErrorCode.notSupported) }
         if watcher == nil {
             let created = ClientWatcher(client: self)
             watcher = created
-            WLPlatform.shared.observe(created)
+            WL.service.observe(created)
         }
         watched.insert(type.rawValue)
         watcher?.setTypes(watched)
@@ -87,16 +88,7 @@ final class ClientWatcher: LinkObserver, @unchecked Sendable {
         let wanted = types
         lock.unlock()
         for event in events {
-            let type: CWEventType
-            switch event {
-            case .power: type = .powerDidChange
-            case .ssid: type = .ssidDidChange
-            case .bssid: type = .bssidDidChange
-            case .link: type = .linkDidChange
-            case .linkQuality: type = .linkQualityDidChange
-            case .scanCache: type = .scanCacheUpdated
-            }
-            guard wanted.contains(type.rawValue) else { continue }
+            guard wanted.contains(event.eventTypeNumber) else { continue }
             DispatchQueue.main.async { [weak self] in
                 guard let delegate = self?.client?.delegate else { return }
                 switch event {

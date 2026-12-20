@@ -1,5 +1,5 @@
 import Foundation
-import CTKP
+import CoreWLANPrivate
 
 // CWInterface: a handle on one Wi-Fi adapter. It keeps only the adapter's
 // name; every question goes to the platform, and the scan results are
@@ -14,14 +14,14 @@ extension CWInterface {
     /// The adapter this handle is on: the name it was made with, or the first adapter the platform lists.
     fileprivate var resolved: String? {
         if let requestedName { return requestedName as String }
-        return WLPlatform.shared.interfaceNames().first
+        return WL.service.interfaceNames().first
     }
 
     var interfaceName: String? { resolved }
 
     func powerOn() -> Bool {
         guard let name = resolved else { return false }
-        return WLPlatform.shared.power(name)
+        return WL.service.power(name)
     }
 
     func supportedWLANChannels() -> Set<CWChannel>? { nil }
@@ -30,12 +30,7 @@ extension CWInterface {
 
     func activePHYMode() -> CWPHYMode {
         guard let record = current else { return .modeNone }
-        switch bandNumber(record.band) {
-        case 1: return .mode11g
-        case 2: return .mode11a
-        case 3: return .mode11ax
-        default: return .mode11n
-        }
+        return CWPHYMode(rawValue: PHYMode(band: record.band).rawValue) ?? .modeNone
     }
 
     func ssid() -> String? { current.flatMap { $0.ssid.isEmpty ? nil : $0.ssid } }
@@ -51,14 +46,14 @@ extension CWInterface {
 
     func hardwareAddress() -> String? {
         guard let name = resolved else { return nil }
-        return WLPlatform.shared.hardwareAddress(name)
+        return WL.service.hardwareAddress(name)
     }
 
     func serviceActive() -> Bool { powerOn() }
 
     func cachedScanResults() -> Set<CWNetwork>? {
         guard let name = resolved else { return nil }
-        let records = WLPlatform.shared.cachedScan(name)
+        let records = WL.service.cachedScan(name)
         return records.isEmpty ? nil : Set(records.map { CWNetwork(record: $0) })
     }
 
@@ -66,7 +61,7 @@ extension CWInterface {
 
     // MARK: Creating handles
 
-    class func interfaceNames() -> Set<String>? { Set(WLPlatform.shared.interfaceNames()) }
+    class func interfaceNames() -> Set<String>? { Set(WL.service.interfaceNames()) }
 
     class func interface() -> CWInterface { CWInterface(interfaceName: nil) }
 
@@ -82,16 +77,16 @@ extension CWInterface {
     // MARK: Operations
 
     func setPower(_ power: Bool) throws {
-        guard let name = resolved else { throw makeError(WLCode.notBound) }
-        let status = WLPlatform.shared.setPower(name, on: power)
+        guard let name = resolved else { throw makeError(CoreWLANErrorCode.notBound) }
+        let status = WL.service.setPower(name, on: power)
         if status != .success { throw makeError(status) }
     }
 
-    func setWLANChannel(_ channel: CWChannel) throws { throw makeError(WLCode.notSupported) }
+    func setWLANChannel(_ channel: CWChannel) throws { throw makeError(CoreWLANErrorCode.notSupported) }
 
-    func setPairwiseMasterKey(_ key: Data?) throws { throw makeError(WLCode.notSupported) }
+    func setPairwiseMasterKey(_ key: Data?) throws { throw makeError(CoreWLANErrorCode.notSupported) }
 
-    func setWEPKey(_ key: Data?, flags: CWCipherKeyFlags, index: Int) throws { throw makeError(WLCode.notSupported) }
+    func setWEPKey(_ key: Data?, flags: CWCipherKeyFlags, index: Int) throws { throw makeError(CoreWLANErrorCode.notSupported) }
 
     @objc(scanForNetworksWithSSID:error:)
     func scanForNetworks(withSSID ssid: Data?) throws -> Set<CWNetwork> {
@@ -112,44 +107,43 @@ extension CWInterface {
     @objc(scanForNetworksWithName:includeHidden:error:)
     func scanForNetworks(withName networkName: String?, includeHidden: Bool) throws -> Set<CWNetwork> {
         let records = try performScan()
-        let wanted = networkName.map { name in records.filter { $0.ssid == name } } ?? records
-        return Set(wanted.map { CWNetwork(record: $0) })
+        return Set(ScanResults.matching(name: networkName, in: records).map { CWNetwork(record: $0) })
     }
 
     @objc(associateToNetwork:password:error:)
     func associate(to network: CWNetwork, password: String?) throws {
-        guard let name = resolved else { throw makeError(WLCode.notBound) }
+        guard let name = resolved else { throw makeError(CoreWLANErrorCode.notBound) }
         let record = network.platformRecord
-        guard !record.ssid.isEmpty else { throw makeError(WLCode.invalidParameter) }
-        if record.security.rawValue != 0 && (password ?? "").isEmpty { throw makeError(WLCode.invalidParameter) }
-        let (status, timedOut) = WLPlatform.shared.join(name, ssid: record.ssid, passphrase: record.security.rawValue == 0 ? nil : password)
-        if timedOut { throw makeError(WLCode.timeout) }
-        if status != .success { throw makeError(status, failure: WLCode.associationDenied) }
+        guard !record.ssid.isEmpty else { throw makeError(CoreWLANErrorCode.invalidParameter) }
+        if record.security.needsPassphrase && (password ?? "").isEmpty { throw makeError(CoreWLANErrorCode.invalidParameter) }
+        let (status, timedOut) = WL.service.join(name, ssid: record.ssid, passphrase: record.security.needsPassphrase ? password : nil)
+        if timedOut { throw makeError(CoreWLANErrorCode.timeout) }
+        if status != .success { throw makeError(status, failure: CoreWLANErrorCode.associationDenied) }
     }
 
     func disassociate() {
         guard let name = resolved else { return }
-        WLPlatform.shared.leave(name)
+        WL.service.leave(name)
     }
 
     @objc(associateToEnterpriseNetwork:identity:username:password:error:)
     func associate(toEnterpriseNetwork network: CWNetwork, identity: SecIdentity?, username: String?, password: String?) throws {
-        throw makeError(WLCode.notSupported)
+        throw makeError(CoreWLANErrorCode.notSupported)
     }
 
     @objc(startIBSSModeWithSSID:security:channel:password:error:)
     func startIBSSMode(withSSID ssidData: Data, security: CWIBSSModeSecurity, channel: UInt, password: String?) throws {
-        throw makeError(WLCode.notSupported)
+        throw makeError(CoreWLANErrorCode.notSupported)
     }
 
     @objc(commitConfiguration:authorization:error:)
     func commitConfiguration(_ configuration: CWConfiguration, authorization: Any?) throws {
-        throw makeError(WLCode.notSupported)
+        throw makeError(CoreWLANErrorCode.notSupported)
     }
 
     // MARK: First generation
 
-    class func supportedInterfaces() -> [String] { WLPlatform.shared.interfaceNames() }
+    class func supportedInterfaces() -> [String] { WL.service.interfaceNames() }
 
     @objc(isEqualToInterface:)
     func isEqual(to interface: CWInterface) -> Bool { resolved == interface.resolved }
@@ -175,20 +169,13 @@ extension CWInterface {
     var rssi: NSNumber? { current.map { NSNumber(value: $0.rssi) } }
     var noise: NSNumber? { current == nil ? nil : NSNumber(value: 0) }
     var txRate: NSNumber? { current == nil ? nil : NSNumber(value: 0) }
-    var phyMode: NSNumber? {
-        guard current != nil else { return nil }
-        switch activePHYMode() {
-        case .mode11g: return NSNumber(value: kCWPHYMode11G)
-        case .mode11a: return NSNumber(value: kCWPHYMode11A)
-        default: return NSNumber(value: kCWPHYMode11N)
-        }
-    }
+    var phyMode: NSNumber? { current.map { NSNumber(value: PHYMode.legacyNumber(band: $0.band)) } }
     var securityMode: NSNumber? { current == nil ? nil : NSNumber(value: legacySecurityMode(security())) }
     var interfaceState: NSNumber? {
         NSNumber(value: current == nil ? kCWInterfaceStateInactive : kCWInterfaceStateRunning)
     }
     var opMode: NSNumber? { NSNumber(value: kCWOpModeStation) }
-    var bssidData: Data? { bssid().flatMap { addressBytes($0) }.map { Data($0) } }
+    var bssidData: Data? { bssid().flatMap { AddressFormat.bytes(of: $0) }.map { Data($0) } }
     var supportedChannels: [NSNumber]? { nil }
     var supportedPHYModes: [NSNumber]? { nil }
     var supportsWoW: Bool { false }
@@ -208,43 +195,42 @@ extension CWInterface {
 
     @objc(scanForNetworksWithParameters:error:)
     func scanForNetworks(withParameters parameters: [String: Any]?) throws -> [CWNetwork] {
-        var records = try performScan()
-        if let wanted = parameters?[kCWScanKeySSID] as? String { records = records.filter { $0.ssid == wanted } }
-        if let wanted = parameters?[kCWScanKeyBSSID] as? String { records = records.filter { $0.bssid.lowercased() == wanted.lowercased() } }
-        var networks = records.sorted { $0.rssi > $1.rssi }.map { CWNetwork(record: $0) }
+        let records = ScanResults.legacy(try performScan(), ssid: parameters?[kCWScanKeySSID] as? String,
+                                         bssid: parameters?[kCWScanKeyBSSID] as? String)
+        var networks = records.map { CWNetwork(record: $0) }
         if (parameters?[kCWScanKeyMerge] as? NSNumber)?.boolValue == true { networks = Array(mergedNetworks(Set(networks))) }
         return networks
     }
 
     @objc(associateToNetwork:parameters:error:)
     func associate(to network: CWNetwork, parameters: [String: Any]?) throws {
-        if parameters?[kCWAssocKey8021XProfile] != nil { throw makeError(WLCode.notSupported) }
+        if parameters?[kCWAssocKey8021XProfile] != nil { throw makeError(CoreWLANErrorCode.notSupported) }
         try associate(to: network, password: parameters?[kCWAssocKeyPassphrase] as? String)
     }
 
     @objc(enableIBSSWithParameters:error:)
-    func enableIBSS(withParameters parameters: [String: Any]?) throws { throw makeError(WLCode.notSupported) }
+    func enableIBSS(withParameters parameters: [String: Any]?) throws { throw makeError(CoreWLANErrorCode.notSupported) }
 
     @objc(setChannel:error:)
-    func setChannel(_ channel: UInt) throws { throw makeError(WLCode.notSupported) }
+    func setChannel(_ channel: UInt) throws { throw makeError(CoreWLANErrorCode.notSupported) }
 
     @objc(commitConfiguration:error:)
-    func commitConfiguration(_ configuration: CWConfiguration) throws { throw makeError(WLCode.notSupported) }
+    func commitConfiguration(_ configuration: CWConfiguration) throws { throw makeError(CoreWLANErrorCode.notSupported) }
 }
 
 extension CWInterface {
     /// The network the adapter is on now.
     @nonobjc fileprivate var current: ScanRecord? {
         guard let name = interfaceName else { return nil }
-        return WLPlatform.shared.currentNetwork(name)
+        return WL.service.currentNetwork(name)
     }
 
     /// Runs a scan, throwing the error the platform's answer maps to.
     @nonobjc fileprivate func performScan() throws -> [ScanRecord] {
-        guard let name = interfaceName else { throw makeError(WLCode.notBound) }
-        let (status, records, timedOut) = WLPlatform.shared.scan(name)
-        if timedOut { throw makeError(WLCode.timeout) }
-        if status == .success { return records }
-        throw makeError(status)
+        guard let name = interfaceName else { throw makeError(CoreWLANErrorCode.notBound) }
+        let outcome = WL.service.scan(name)
+        if outcome.timedOut { throw makeError(CoreWLANErrorCode.timeout) }
+        if outcome.status == .success { return outcome.records }
+        throw makeError(outcome.status)
     }
 }

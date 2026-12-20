@@ -15,6 +15,11 @@
 # INSTALL_NAME overrides the install name, for a copy that runs beside the
 # system's own.
 #
+# A framework built over another one of this repository's lists it in
+# <Module>/Dependencies, one name a line (a Swift framework in
+# Frameworks/<Name>, built by build-implemented-framework.sh). Each is built
+# first, into the same output directory, and found through -F.
+#
 # Usage: [OVERLAY_TARGET=<triple>] [INSTALL_NAME=<path>] [TKP_INCLUDE=<dir>] Scripts/build-framework.sh <Module> [output directory]
 #   default output: .build/frameworks
 #   default target: arm64-apple-macos15.0 (OVERLAY_TARGET names another)
@@ -39,6 +44,16 @@ sdk=$(darwin_sdk "$platform")
 rm -rf "$work"
 mkdir -p "$work" "$out"
 
+if [ -f "$module/Dependencies" ]; then
+    while IFS= read -r dependency; do
+        [ -n "$dependency" ] || continue
+        dependency_install=
+        case ${INSTALL_NAME:-} in @rpath/*) dependency_install=@rpath/$dependency.framework/$dependency ;; esac
+        FRAMEWORK_TARGET=$target FRAMEWORK_INSTALL_NAME=$dependency_install \
+            Scripts/build-implemented-framework.sh "$dependency" "$out" >/dev/null
+    done < "$module/Dependencies"
+fi
+
 # Objective-C sources.
 objects=()
 while IFS= read -r file; do
@@ -61,7 +76,7 @@ darwin_swiftc "$platform" -target "$target" -sdk "$sdk" \
     -enable-library-evolution -swift-version 5 -O -wmo \
     -emit-library -emit-module -emit-module-path "$work/$module.swiftmodule" \
     -emit-module-interface-path "$work/$module.swiftinterface" \
-    -I "$module/include" -I "$tkp" "${sources[@]}" ${objects[@]+"${objects[@]}"} \
+    -F "$out" -I "$module/include" -I "$tkp" "${sources[@]}" ${objects[@]+"${objects[@]}"} \
     -Xlinker -install_name -Xlinker "$install" \
     -o "$bundle/Versions/A/$module"
 

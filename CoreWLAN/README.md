@@ -8,6 +8,20 @@ through the platform layer's Wi-Fi extension (`org.tunki.wifi`, see
 (`org.tunki.secrets`). The framework opens the platform library named by
 `TKP_PLATFORM_LIBRARY` (default `libTunkiPlatform.dylib` or `.so`).
 
+## CoreWLANPrivate
+
+The logic lives in `Frameworks/CoreWLANPrivate`, a Swift package that is also
+built as a Swift-only framework (`CoreWLAN/Dependencies` lists it, and
+`Scripts/build-framework.sh` builds it first). It holds the Wi-Fi service
+(scan, join and event bookkeeping on one serial queue), scan-result matching
+and merging, security and PHY-mode mapping, error codes, address formatting
+and the credential store, all behind `WiFiBackend` and `SecretBackend`
+protocols so they run against fakes in `swift test`. It imports
+`FoundationEssentials` where that is available and falls back to Foundation
+elsewhere. CoreWLAN is the thin layer on top: the Objective-C classes, the
+platform library adapter (`Platform.swift`) and the translation to the
+framework's ABI.
+
 ## Two generations of the API
 
 - **Current** (macOS 10.10 and later): `CWWiFiClient`, `CWEventDelegate`,
