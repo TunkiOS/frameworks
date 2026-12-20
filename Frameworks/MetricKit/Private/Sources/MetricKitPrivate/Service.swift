@@ -1,4 +1,4 @@
-import Foundation
+import class Foundation.NSLock
 
 /// Subscribers and launch measurement state for a host without metrics collection.
 public final class MetricService {
