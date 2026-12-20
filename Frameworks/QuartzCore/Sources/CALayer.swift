@@ -1399,8 +1399,14 @@ extension CALayer {
         for _ in 0..<copies {
             for (_, child) in children {
                 ctx.saveGState()
-                ctx.concatenate(child.ownMatrix.concatenating(sublayerMatrix).concatenating(instance))
-                (child.presentation() ?? child).renderTree(in: ctx, original: child)
+                let shown = child.presentation() ?? child
+                if shown.state.transform.isPlanar {
+                    ctx.concatenate(child.ownMatrix.concatenating(sublayerMatrix).concatenating(instance))
+                    shown.renderTree(in: ctx, original: child)
+                } else {
+                    ctx.concatenate(sublayerMatrix.concatenating(instance))
+                    shown.renderProjected(original: child, in: ctx)
+                }
                 ctx.restoreGState()
             }
             instance = instance.concatenating(step)
@@ -1414,6 +1420,65 @@ extension CALayer {
             ctx.setLineWidth(state.borderWidth)
             ctx.addPath(CGPath(roundedRect: inset, cornerWidth: r, cornerHeight: r, transform: nil))
             ctx.strokePath()
+        }
+    }
+
+    /// Draws a layer whose transform reaches into depth: the layer and its sublayers are drawn flat into an image, which is then laid onto where the transform puts the layer's rectangle, in small pieces each moved by the affine map through its projected corners, so that perspective shows. The result is in the superlayer's coordinates, and the layer is left out when it is turned away and not double sided, or when part of it is behind the eye.
+    @nonobjc private final func renderProjected(original: CALayer, in ctx: CGContext) {
+        let b = state.bounds
+        guard !state.hidden, state.opacity > 0, b.width > 0, b.height > 0 else { return }
+        let anchor = CGPoint(x: b.minX + state.anchorPoint.x * b.width, y: b.minY + state.anchorPoint.y * b.height)
+        var m = CATransform3DMakeTranslation(-anchor.x, -anchor.y, -state.anchorPointZ)
+        m = CATransform3DConcat(m, state.transform)
+        m = CATransform3DConcat(m, CATransform3DMakeTranslation(state.position.x, state.position.y, state.zPosition))
+        // The rectangle lies in the plane z = 0 of the layer, so a point's w and its place need only its x and y.
+        func project(_ x: CGFloat, _ y: CGFloat) -> CGPoint? {
+            let w = x * m.m14 + y * m.m24 + m.m44
+            guard w > 1e-6 else { return nil }
+            return CGPoint(x: (x * m.m11 + y * m.m21 + m.m41) / w, y: (x * m.m12 + y * m.m22 + m.m42) / w)
+        }
+        let pieces = 16
+        var grid: [[CGPoint]] = []
+        for j in 0...pieces {
+            var row: [CGPoint] = []
+            for i in 0...pieces {
+                guard let p = project(b.minX + b.width * CGFloat(i) / CGFloat(pieces), b.minY + b.height * CGFloat(j) / CGFloat(pieces)) else { return }
+                row.append(p)
+            }
+            grid.append(row)
+        }
+        // Turned away: the corners run the other way round than the flat rectangle's.
+        let c = [grid[0][0], grid[0][pieces], grid[pieces][pieces], grid[pieces][0]]
+        var area: CGFloat = 0
+        for k in 0..<4 { area += c[k].x * c[(k + 1) % 4].y - c[(k + 1) % 4].x * c[k].y }
+        if area < 0 && !state.doubleSided { return }
+
+        let scale = max(min(state.contentsScale, 4), 1)
+        let width = Int((b.width * scale).rounded(.up)), height = Int((b.height * scale).rounded(.up))
+        guard width > 0, height > 0, width <= 4096, height <= 4096, let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let flat = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0, space: space,
+                                   bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return }
+        flat.scaleBy(x: scale, y: scale)
+        flat.translateBy(x: -b.minX, y: -b.minY)
+        renderTree(in: flat, original: original)
+        guard let image = flat.makeImage() else { return }
+        for j in 0..<pieces {
+            for i in 0..<pieces {
+                let x0 = b.minX + b.width * CGFloat(i) / CGFloat(pieces), x1 = b.minX + b.width * CGFloat(i + 1) / CGFloat(pieces)
+                let y0 = b.minY + b.height * CGFloat(j) / CGFloat(pieces), y1 = b.minY + b.height * CGFloat(j + 1) / CGFloat(pieces)
+                // Image rows start at the top of the layer's rectangle.
+                let crop = CGRect(x: (x0 - b.minX) * scale, y: (b.maxY - y1) * scale, width: (x1 - x0) * scale, height: (y1 - y0) * scale).integral
+                guard let piece = image.cropping(to: crop) else { continue }
+                let p00 = grid[j][i], p10 = grid[j][i + 1], p01 = grid[j + 1][i]
+                let a = CGAffineTransform(a: (p10.x - p00.x) / (x1 - x0), b: (p10.y - p00.y) / (x1 - x0),
+                                          c: (p01.x - p00.x) / (y1 - y0), d: (p01.y - p00.y) / (y1 - y0), tx: 0, ty: 0)
+                // The affine map takes the piece's lower left corner to p00.
+                let origin = CGPoint(x: p00.x - (x0 * a.a + y0 * a.c), y: p00.y - (x0 * a.b + y0 * a.d))
+                ctx.saveGState()
+                ctx.concatenate(CGAffineTransform(a: a.a, b: a.b, c: a.c, d: a.d, tx: origin.x, ty: origin.y))
+                ctx.draw(piece, in: CGRect(x: x0, y: y0, width: x1 - x0, height: y1 - y0))
+                ctx.restoreGState()
+            }
         }
     }
 
@@ -1466,5 +1531,12 @@ private func contentsFrame(imageSize size: CGSize, bounds: CGRect, gravity: Stri
         let f = gravity == "resizeAspect" ? min(fx, fy) : max(fx, fy)
         return placed(nil, nil, CGSize(width: size.width * f, height: size.height * f))
     default: return bounds
+    }
+}
+
+extension CATransform3D {
+    /// Whether the transform stays in the plane: nothing moves along z or varies with depth, and there is no perspective.
+    fileprivate var isPlanar: Bool {
+        m13 == 0 && m14 == 0 && m23 == 0 && m24 == 0 && m31 == 0 && m32 == 0 && m34 == 0 && m43 == 0 && m33 == 1 && m44 == 1
     }
 }
