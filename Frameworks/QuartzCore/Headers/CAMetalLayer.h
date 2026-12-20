@@ -17,6 +17,11 @@ NS_ASSUME_NONNULL_BEGIN
 /// there is no display to present to, so it never hands out a drawable.
 @interface CAMetalLayer : CALayer
 
+/// Makes a layer from an archive.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder;
+/// Archiving is secure.
+@property (class, readonly) BOOL supportsSecureCoding;
+
 /// The GPU the textures are made on.
 @property (nullable, strong) id<MTLDevice> device;
 /// The GPU the system would choose; none here.

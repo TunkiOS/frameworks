@@ -50,6 +50,11 @@ extern CAEmitterLayerRenderMode const kCAEmitterLayerAdditive NS_SWIFT_NAME(addi
 /// emitter's settings; no particles are made or drawn.
 @interface CAEmitterLayer : CALayer
 
+/// Makes a layer from an archive.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder;
+/// Archiving is secure.
+@property (class, readonly) BOOL supportsSecureCoding;
+
 /// The cells that make the particles.
 @property (nullable, copy) NSArray<CAEmitterCell *> *emitterCells;
 /// A multiplier for every cell's birth rate; 1 at first.

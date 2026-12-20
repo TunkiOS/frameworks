@@ -17,6 +17,11 @@ extern CAGradientLayerType const kCAGradientLayerConic NS_SWIFT_NAME(conic);
 /// keeps the stops and the geometry; nothing is drawn.
 @interface CAGradientLayer : CALayer
 
+/// Makes a layer from an archive.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder;
+/// Archiving is secure.
+@property (class, readonly) BOOL supportsSecureCoding;
+
 /// The colors of the stops, in order, as color objects; none at first.
 @property (nullable, copy) NSArray *colors;
 /// Where each stop sits, as numbers from 0 to 1 in ascending order; with

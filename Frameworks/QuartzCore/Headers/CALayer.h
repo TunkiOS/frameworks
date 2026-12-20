@@ -159,12 +159,14 @@ typedef NS_OPTIONS(NSUInteger, CACornerMask) {
 /// it, in order. Setting a property asks the layer for an action first
 /// (its delegate, its actions, its style), so that changes can be
 /// observed or animated. This class keeps the state; it draws nothing.
-@interface CALayer : NSObject <CAMediaTiming>
+@interface CALayer : NSObject <CAMediaTiming, NSSecureCoding>
 
 /// Makes a layer with default values.
 + (instancetype)layer;
 /// Makes an empty layer.
 - (instancetype)init;
+/// Makes a layer from an archive.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder;
 /// Makes a layer that copies the values of another; the layer system uses
 /// this for presentation layers.
 - (instancetype)initWithLayer:(id)layer;

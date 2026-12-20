@@ -33,6 +33,11 @@ extern CATextLayerAlignmentMode const kCAAlignmentJustified NS_SWIFT_NAME(justif
 /// to be set; no text is laid out or drawn.
 @interface CATextLayer : CALayer
 
+/// Makes a layer from an archive.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder;
+/// Archiving is secure.
+@property (class, readonly) BOOL supportsSecureCoding;
+
 /// What to show: a plain string, which takes the layer's font, size and
 /// color, or an attributed string, which brings its own. A copy is kept.
 @property (nullable, copy) id string;

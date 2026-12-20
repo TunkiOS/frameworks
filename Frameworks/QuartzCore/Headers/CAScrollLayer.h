@@ -20,6 +20,11 @@ extern CAScrollLayerScrollMode const kCAScrollBoth NS_SWIFT_NAME(both);
 /// start.
 @interface CAScrollLayer : CALayer
 
+/// Makes a layer from an archive.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder;
+/// Archiving is secure.
+@property (class, readonly) BOOL supportsSecureCoding;
+
 /// Moves the bounds' origin to the point, along the axes the scroll mode allows.
 - (void)scrollToPoint:(CGPoint)p;
 /// Scrolls the least distance that brings the rectangle, given in the

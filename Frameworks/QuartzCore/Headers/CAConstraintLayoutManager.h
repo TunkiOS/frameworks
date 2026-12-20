@@ -26,7 +26,7 @@ typedef NS_ENUM(int, CAConstraintAttribute) {
 /// A rule that ties one attribute of a layer's frame to an attribute of the
 /// superlayer's bounds or of a sibling's frame, as a scale and an offset:
 /// the layer's attribute is `scale` times the other's, plus `offset`.
-@interface CAConstraint : NSObject
+@interface CAConstraint : NSObject <NSSecureCoding>
 
 /// The attribute of the constrained layer.
 @property (readonly) CAConstraintAttribute attribute;

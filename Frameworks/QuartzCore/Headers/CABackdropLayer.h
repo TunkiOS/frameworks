@@ -7,6 +7,11 @@ NS_ASSUME_NONNULL_BEGIN
 /// keeps the settings and reads what its filters ask for; nothing is drawn.
 @interface CABackdropLayer : CALayer
 
+/// Makes a layer from an archive.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder;
+/// Archiving is secure.
+@property (class, readonly) BOOL supportsSecureCoding;
+
 /// The scale of what is behind, for filtering; 1 at first.
 @property CGFloat scale;
 /// Whether filtering may be done in place; no at first.

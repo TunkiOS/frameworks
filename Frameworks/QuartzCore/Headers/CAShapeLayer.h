@@ -36,6 +36,11 @@ extern CAShapeLayerLineJoin const kCALineJoinBevel NS_SWIFT_NAME(bevel);
 /// painted; nothing is drawn.
 @interface CAShapeLayer : CALayer
 
+/// Makes a layer from an archive.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder;
+/// Archiving is secure.
+@property (class, readonly) BOOL supportsSecureCoding;
+
 /// The outline to fill and stroke, in the layer's coordinates; none at first.
 @property (nullable) CGPathRef path;
 /// The color the inside of the path is filled with; opaque black at first.
