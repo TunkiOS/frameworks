@@ -22,6 +22,7 @@ let frameworks = [
     Framework(name: "UIKit", dependencies: ["QuartzCore"]),
     Framework(name: "CoreWLAN", hasPrivate: true, usesPlatform: true, hasConstants: true),
     Framework(name: "PushKit", hasPrivate: true, hasConstants: true),
+    Framework(name: "BackgroundTasks", hasPrivate: true, hasConstants: true, objcPlatforms: [.iOS, .macCatalyst]),
     Framework(name: "CoreBluetooth", usesPlatform: true, hasConstants: true),
     Framework(name: "CoreMIDI", usesPlatform: true, hasConstants: true),
     Framework(name: "MobileWiFi", usesPlatform: true),
@@ -37,6 +38,7 @@ let frameworks = [
     Framework(name: "CoreWLAN", hasPrivate: true),
     Framework(name: "DeviceCheck", hasPrivate: true, hasConstants: true),
     Framework(name: "PushKit", hasPrivate: true),
+    Framework(name: "BackgroundTasks", hasPrivate: true),
 ]
 let packageDependencies: [Package.Dependency] = []
 #endif
