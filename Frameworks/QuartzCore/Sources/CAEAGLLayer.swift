@@ -8,6 +8,7 @@ extension CAEAGLLayer {
     /// Makes the layer.
     @objc override init() {
         super.init()
+        isOpaque = true
     }
 
     /// Makes the copy a presentation layer is.
@@ -19,7 +20,15 @@ extension CAEAGLLayer {
 
     @objc(initWithLayer:) override init(layer: Any) {
         super.init(layer: layer)
-        if let other = layer as? CAEAGLLayer { eagl.drawableProperties = other.eagl.drawableProperties }
+        if let other = layer as? CAEAGLLayer {
+            eagl.drawableProperties = other.eagl.drawableProperties
+            eagl.presentsWithTransaction = other.eagl.presentsWithTransaction
+        }
+    }
+
+    @objc var presentsWithTransaction: Bool {
+        get { eagl.presentsWithTransaction }
+        set { eagl.presentsWithTransaction = newValue }
     }
 
     /// How the drawable is made.
