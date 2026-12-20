@@ -1,3 +1,4 @@
+#if os(macOS)
 import Foundation
 
 /// The color spaces a color can be in. The names are those the older API gives.
@@ -542,3 +543,4 @@ extension NSColor {
         return ([colorSpace.label] + colorComponents.map(format)).joined(separator: " ")
     }
 }
+#endif
