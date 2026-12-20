@@ -3,17 +3,17 @@
 #import <SpriteKit/SKPhysicsBody.h>
 #import <SpriteKit/SpriteKitBase.h>
 NS_ASSUME_NONNULL_BEGIN
-/// The physics contact class.
+/// Describes a contact between two physics bodies, delivered to the world's contact delegate.
 SK_EXPORT @interface SKPhysicsContact : NSObject
-/// The body a (read only).
+/// One of the two bodies involved in the contact.
 @property (nonatomic, readonly) SKPhysicsBody *bodyA;
-/// The body b (read only).
+/// The other body involved in the contact.
 @property (nonatomic, readonly) SKPhysicsBody *bodyB;
-/// The contact point (read only).
+/// The point of contact, in scene coordinates.
 @property (nonatomic, readonly) CGPoint contactPoint;
-/// The contact normal (read only).
+/// The direction of the contact surface's normal, pointing from the first body toward the second.
 @property (nonatomic, readonly) CGVector contactNormal;
-/// The collision impulse (read only).
+/// The size of the impulse applied by the collision, in newton-seconds.
 @property (nonatomic, readonly) CGFloat collisionImpulse;
 @end
 NS_ASSUME_NONNULL_END
