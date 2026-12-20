@@ -66,24 +66,7 @@ final class NativeImage: NSObject {
                                                 maskingColors: maskingColors) else { return nil }
         guard let mask else { return pixels }
         guard let coverage = mask.rendered() else { return nil }
-        var masked = pixels.data
-        coverage.data.withUnsafeBytes { (source: UnsafeRawBufferPointer) in
-            masked.withUnsafeMutableBytes { (output: UnsafeMutableRawBufferPointer) in
-                for y in 0..<layout.height {
-                    for x in 0..<layout.width {
-                        let sx = min(coverage.width - 1, Int(Double(x) * Double(coverage.width) / Double(layout.width)))
-                        let sy = min(coverage.height - 1, Int(Double(y) * Double(coverage.height) / Double(layout.height)))
-                        let input = sy * coverage.bytesPerRow + sx * 4
-                        let opacity = Int(mask.layout.isMask ? source[input + 3] : source[input])
-                        let destination = y * pixels.bytesPerRow + x * 4
-                        for component in 0..<4 {
-                            output[destination + component] = UInt8((Int(output[destination + component]) * opacity + 127) / 255)
-                        }
-                    }
-                }
-            }
-        }
-        return Silica.Image(width: layout.width, height: layout.height, data: masked)
+        return applyImageMask(pixels, coverage: coverage, inverseMask: mask.layout.isMask)
     }
 }
 
