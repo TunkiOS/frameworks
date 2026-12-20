@@ -2,6 +2,7 @@ import AppKitPrivate
 #if os(macOS)
 import CoreGraphics
 import Foundation
+import CoreGraphics
 
 /// The color spaces a color can be in. The names are those the older API gives.
 private enum Space {
@@ -642,6 +643,26 @@ extension NSColor {
     @objc func setFill() { NSGraphicsContext.current?._compatSetFill(self) }
     /// Sets the stroke of the current context.
     @objc func setStroke() { NSGraphicsContext.current?._compatSetStroke(self) }
+
+    /// Fills the rectangle with the color; behind a color that is not opaque the upper left half is made black first, so the transparency shows.
+    /// QUIRK: for an alpha below 1, the triangle with corners at the minimum x and y, the minimum x and maximum y, and the maximum x and y is filled with black and then the whole rectangle with the color; observed on macOS 27.0.1 by drawing half transparent red, red and clear swatches over white, pinned by DrawingTests.
+    @objc(drawSwatchInRect:) func drawSwatch(in rect: NSRect) {
+        guard let context = NSGraphicsContext.current else { return }
+        let cg = context.cgContext
+        cg.saveGState()
+        if alphaComponent < 1 {
+            cg.beginPath()
+            cg.move(to: CGPoint(x: rect.minX, y: rect.minY))
+            cg.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+            cg.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+            cg.closePath()
+            cg.setFillColor(NSColor.black.cgColor)
+            cg.fillPath()
+        }
+        cg.setFillColor(cgColor)
+        cg.fill(rect)
+        cg.restoreGState()
+    }
 
     // MARK: Identity
 
