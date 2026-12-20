@@ -182,11 +182,8 @@ Everything else. In particular:
   nothing is blurred. `CAMetalLayer` and `CAEAGLLayer` keep their settings but
   have no GPU behind them (`nextDrawable` is nil). `CAOpenGLLayer` (needs CGL,
   macOS only) is absent, and so are `CATransformLayer`'s hit-testing and flattening rules.
-- In the subclasses: `CAEmitterCell`'s `CAMediaTiming`
-  and secure-coding conformances, and everything that would use the state:
-  drawing a path, text or gradient, tiling, producing the replicated
-  instances, running particles. `CATextLayer`'s default font is made
-  through CoreText.
+- In the subclasses: `CAEmitterCell`'s `CAMediaTiming` and secure-coding
+  conformances, and drawing with depth, nested emitter cells and color offsets.
 - In `CATransaction`: the timing function setting.
 - The animation classes' `CAAction` conformances;
   `preferredFrameRateRange`; `CATransition.filter`.
