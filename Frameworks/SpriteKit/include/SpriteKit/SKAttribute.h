@@ -2,59 +2,59 @@
 #import <SpriteKit/SpriteKitBase.h>
 #import <simd/simd.h>
 NS_ASSUME_NONNULL_BEGIN
-/// A set of related constants.
+/// The data type of a shader attribute.
 typedef NS_ENUM(NSInteger, SKAttributeType) {
-    /// Attribute type none.
+    /// No type; the attribute is invalid.
     SKAttributeTypeNone                 =    0,
-    /// Attribute type float.
+    /// A single 32-bit float.
     SKAttributeTypeFloat                =    1,
-    /// Attribute type vector float2.
+    /// A vector of two 32-bit floats.
     SKAttributeTypeVectorFloat2         =    2,
-    /// Attribute type vector float3.
+    /// A vector of three 32-bit floats.
     SKAttributeTypeVectorFloat3         =    3,
-    /// Attribute type vector float4.
+    /// A vector of four 32-bit floats.
     SKAttributeTypeVectorFloat4         =    4,
-    /// Attribute type half float.
+    /// A single 16-bit float.
     SKAttributeTypeHalfFloat            =    5,
-    /// Attribute type vector half float2.
+    /// A vector of two 16-bit floats.
     SKAttributeTypeVectorHalfFloat2     =    6,
-    /// Attribute type vector half float3.
+    /// A vector of three 16-bit floats.
     SKAttributeTypeVectorHalfFloat3     =    7,
-    /// Attribute type vector half float4.
+    /// A vector of four 16-bit floats.
     SKAttributeTypeVectorHalfFloat4     =    8,
 } NS_ENUM_AVAILABLE(10_11, 9_0);
 NS_CLASS_AVAILABLE(10_11, 9_0)
-/// The attribute class.
+/// Declares a per-node input that a shader can read, identified by name and type.
 SK_EXPORT @interface SKAttribute : NSObject <NSSecureCoding>
-/// Class method: attribute with name type.
+/// Creates an attribute declaration with the given name and type.
 + (instancetype)attributeWithName:(NSString*)name type:(SKAttributeType)type;
-/// Instance method: init with name type.
+/// Initializes an attribute declaration with the given name and type.
 - (instancetype)initWithName:(NSString*)name type:(SKAttributeType)type NS_DESIGNATED_INITIALIZER;
-/// The name (read only).
+/// The name the shader uses to refer to the attribute.
 @property (readonly, nonatomic) NSString *name;
-/// The type (read only).
+/// The data type of the attribute.
 @property (readonly, nonatomic) SKAttributeType type;
 @end
 NS_CLASS_AVAILABLE(10_11, 9_0)
-/// The attribute value class.
+/// Holds the value a node supplies for a shader attribute.
 SK_EXPORT @interface SKAttributeValue : NSObject <NSSecureCoding>
-/// Class method: value with float.
+/// Creates a value holding a single float.
 + (instancetype)valueWithFloat:(float)value;
-/// Class method: value with vector float2.
+/// Creates a value holding a two-component float vector.
 + (instancetype)valueWithVectorFloat2:(vector_float2)value;
-/// Class method: value with vector float3.
+/// Creates a value holding a three-component float vector.
 + (instancetype)valueWithVectorFloat3:(vector_float3)value;
-/// Class method: value with vector float4.
+/// Creates a value holding a four-component float vector.
 + (instancetype)valueWithVectorFloat4:(vector_float4)value;
-/// Instance method: init.
+/// Initializes an empty attribute value.
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
-/// The float value.
+/// The value as a single float.
 @property (nonatomic) float floatValue;
-/// The vector float2 value.
+/// The value as a two-component float vector.
 @property (nonatomic) vector_float2 vectorFloat2Value;
-/// The vector float3 value.
+/// The value as a three-component float vector.
 @property (nonatomic) vector_float3 vectorFloat3Value;
-/// The vector float4 value.
+/// The value as a four-component float vector.
 @property (nonatomic) vector_float4 vectorFloat4Value;
 @end
 NS_ASSUME_NONNULL_END
