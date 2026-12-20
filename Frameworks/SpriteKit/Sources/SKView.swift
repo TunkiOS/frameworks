@@ -170,6 +170,11 @@ extension SKView {
         #if canImport(AppKit) && !targetEnvironment(macCatalyst)
         wantsLayer = true
         #endif
-        layer?.contents = snapshot()
+        let contents = snapshot()
+        #if canImport(AppKit) && !targetEnvironment(macCatalyst)
+        layer?.contents = contents
+        #else
+        layer.contents = contents
+        #endif
     }
 }
