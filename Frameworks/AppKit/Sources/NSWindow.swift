@@ -1,5 +1,6 @@
 #if os(macOS)
 import Foundation
+import CoreGraphics
 
 // Window state shared by every window: which one is key and which is main,
 // the numbers events name windows by, and the order they were shown in.
@@ -64,6 +65,11 @@ extension NSWindow {
     private var windowStyle: NSWindow.StyleMask = []
     private var windowTitle = ""
     private var windowContentView: NSView?
+    /// The bitmap the views are drawn into, made when first asked for.
+    private var windowBacking: NSBitmapImageRep?
+    /// Set while the backing bitmap holds nothing that was drawn, so the next drawing covers all of it.
+    @nonobjc final var backingIsStale = true
+    private var windowBackground: NSColor?
     private weak var windowFirstResponder: NSResponder?
     private var windowInitialFirstResponder: NSView?
     private var windowNumberValue = -1
@@ -490,6 +496,39 @@ extension NSWindow {
         case .flagsChanged: firstResponder.flagsChanged(with: event)
         default: break
         }
+    }
+
+    /// The color painted behind the views.
+    @objc var backgroundColor: NSColor {
+        get { windowBackground ?? NSColor.windowBackgroundColor }
+        set {
+            windowBackground = newValue
+            backingIsStale = true
+        }
+    }
+
+    /// The bitmap the views are drawn into, at the content size times the backing scale.
+    @objc func _compatBackingBitmap() -> NSBitmapImageRep {
+        let size = NSWindow.contentRect(forFrameRect: windowFrame, styleMask: windowStyle).size
+        let scale = backingScaleFactor
+        let width = max(1, Int((size.width * scale).rounded(.up))), height = max(1, Int((size.height * scale).rounded(.up)))
+        if let backing = windowBacking, backing.pixelsWide == width, backing.pixelsHigh == height, backing.size == size { return backing }
+        let backing = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: width, pixelsHigh: height, bitsPerSample: 8, samplesPerPixel: 4,
+                                       hasAlpha: true, isPlanar: false, colorSpaceName: NSColorSpaceName(rawValue: "NSCalibratedRGBColorSpace"),
+                                       bytesPerRow: 0, bitsPerPixel: 0)!
+        backing.spaceOverride = CGColorSpace(name: CGColorSpace.sRGB)
+        backing.isOpaque = false
+        backing.size = size
+        windowBacking = backing
+        backingIsStale = true
+        return backing
+    }
+
+    /// Brings the backing bitmap up to date, visible or not, and returns it.
+    @objc func _compatRenderedBitmap() -> NSBitmapImageRep {
+        let backing = _compatBackingBitmap()
+        ViewRenderer.render(self)
+        return backing
     }
 
     /// Displays the content view tree if the window is visible; the marks of the ones that need it are cleared.
