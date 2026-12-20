@@ -17,3 +17,8 @@ extension LAEnvironment.State {
         return state
     }
 }
+
+extension Failure {
+    /// This failure as a Foundation error.
+    var nsError: NSError { NSError(domain: domain, code: code) }
+}
