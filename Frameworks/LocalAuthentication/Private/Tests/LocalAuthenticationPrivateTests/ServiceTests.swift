@@ -1,4 +1,3 @@
-import Foundation
 import Testing
 @testable import LocalAuthenticationPrivate
 
@@ -44,12 +43,12 @@ import Testing
 @Test func credentialsAreRememberedPerKind() {
     let context = AuthenticationContext()
     #expect(!context.isCredentialSet(type: 0))
-    #expect(context.setCredential(Data([1, 2]), type: 0))
+    #expect(context.setCredential([1, 2], type: 0))
     #expect(context.isCredentialSet(type: 0))
     #expect(!context.isCredentialSet(type: -3))
     #expect(context.setCredential(nil, type: 0))
     #expect(!context.isCredentialSet(type: 0))
-    #expect(!context.setCredential(Data([1]), type: 42))
+    #expect(!context.setCredential([1], type: 42))
 }
 
 @Test func rightsCannotBeAuthorizedWithoutAPasscode() {
@@ -67,7 +66,7 @@ import Testing
     let store = RightStoreModel()
     let right = RightModel()
     right.tag = 7
-    let saved = store.save(right, identifier: "a", secret: Data([9]))
+    let saved = store.save(right, identifier: "a", secret: [9])
     #expect(saved.right !== right)
     #expect(saved.right.tag == 7)
     #expect(store.right(forIdentifier: "a") === saved)
