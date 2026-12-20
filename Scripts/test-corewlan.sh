@@ -20,10 +20,10 @@ mkdir -p "$out"
 INSTALL_NAME=@rpath/CoreWLAN.framework/Versions/A/CoreWLAN \
     Scripts/build-framework.sh CoreWLAN "$out" >/dev/null
 darwin_clang macosx -target "$target" -isysroot "$sdk" -dynamiclib -Wall -I "$tkp" \
-    CoreWLAN/Tests/MockPlatform.c -o "$out/libMockPlatform.dylib"
+    Frameworks/CoreWLAN/Tests/MockPlatform.c -o "$out/libMockPlatform.dylib"
 # Swift finds the framework's module through -F; its headers need no -I.
 darwin_swiftc macosx -target "$target" -sdk "$sdk" -swift-version 5 -suppress-warnings -F "$out" -I "$tkp" \
-    CoreWLAN/Tests/main.swift -framework CoreWLAN \
+    Frameworks/CoreWLAN/Tests/main.swift -framework CoreWLAN \
     -Xlinker -rpath -Xlinker "@executable_path" -o "$out/corewlan-tests"
 DYLD_FRAMEWORK_PATH="$PWD/$out" "$out/corewlan-tests" "$PWD/$out/libMockPlatform.dylib"
 MOCK_NO_WIFI=1 DYLD_FRAMEWORK_PATH="$PWD/$out" "$out/corewlan-tests" "$PWD/$out/libMockPlatform.dylib" nowifi
