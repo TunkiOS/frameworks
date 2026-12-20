@@ -414,6 +414,13 @@ typedef NS_OPTIONS(NSUInteger, CACornerMask) {
 /// Draws into the context by asking the delegate; subclasses override this.
 - (void)drawInContext:(CGContextRef)ctx;
 
+/// Draws the layer and its sublayers into the context, in the layer's own
+/// coordinates and with the values they show now: backgrounds, borders,
+/// rounded corners, images and what the delegate or a subclass draws, with
+/// opacity. Like the system's, it leaves out masks, filters, shadows and
+/// depth in transforms, and the layer's own transform and superlayers.
+- (void)renderInContext:(CGContextRef)ctx;
+
 @end
 
 NS_ASSUME_NONNULL_END
