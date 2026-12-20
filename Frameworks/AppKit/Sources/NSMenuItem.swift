@@ -1,3 +1,4 @@
+#if os(macOS)
 import Foundation
 
 private let maximumIndentation = 15
@@ -215,3 +216,4 @@ extension NSMenuItem {
         return copy
     }
 }
+#endif
