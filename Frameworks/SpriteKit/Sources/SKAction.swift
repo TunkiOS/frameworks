@@ -51,10 +51,10 @@ extension SKAction {
     @objc(changeMassBy:duration:) class func changeMass(by v: Float, duration: TimeInterval) -> SKAction { wrap(.changeMass(by: v, duration: .seconds(duration))) }
     @objc(applyForce:duration:) class func applyForce(_ force: CGVector, duration: TimeInterval) -> SKAction { wrap(.applyForce(force.vector, duration: .seconds(duration))) }
     @objc(applyForce:atPoint:duration:) class func applyForce(_ force: CGVector, at point: CGPoint, duration: TimeInterval) -> SKAction { wrap(.applyForce(force.vector, at: point.vector, duration: .seconds(duration))) }
-    @objc(applyTorque:duration:) class func applyTorque(_ torque: CGFloat, duration: TimeInterval) -> SKAction { wrap(.applyTorque(Float(torque), duration: .seconds(duration))) }
+    @objc(applyTorque:duration:) class func applyTorque(_ torque: CGFloat, duration: TimeInterval) -> SKAction { wrap(.applyTorque(PhysicsUnits.engineAngular(Float(torque)), duration: .seconds(duration))) }
     @objc(applyImpulse:duration:) class func applyImpulse(_ impulse: CGVector, duration: TimeInterval) -> SKAction { wrap(.applyImpulse(impulse.vector, duration: .seconds(duration))) }
     @objc(applyImpulse:atPoint:duration:) class func applyImpulse(_ impulse: CGVector, at point: CGPoint, duration: TimeInterval) -> SKAction { wrap(.applyImpulse(impulse.vector, at: point.vector, duration: .seconds(duration))) }
-    @objc(applyAngularImpulse:duration:) class func applyAngularImpulse(_ impulse: CGFloat, duration: TimeInterval) -> SKAction { wrap(.applyAngularImpulse(Float(impulse), duration: .seconds(duration))) }
+    @objc(applyAngularImpulse:duration:) class func applyAngularImpulse(_ impulse: CGFloat, duration: TimeInterval) -> SKAction { wrap(.applyAngularImpulse(PhysicsUnits.engineAngular(Float(impulse)), duration: .seconds(duration))) }
 }
 
 @objc(PlaybackControl) @implementation
