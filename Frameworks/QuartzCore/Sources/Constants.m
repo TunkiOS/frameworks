@@ -123,3 +123,43 @@ const CATransform3D CATransform3DIdentity = {
 CAPackageType const kCAPackageTypeArchive = @"com.apple.coreanimation-archive";
 CAPackageType const kCAPackageTypeCAMLFile = @"com.apple.coreanimation-caml";
 CAPackageType const kCAPackageTypeCAMLBundle = @"com.apple.coreanimation-caml-bundle";
+
+NSString * const kCARendererColorSpace = @"kCARendererColorSpace";
+NSString * const kCARendererMetalCommandQueue = @"kCARendererMetalCommandQueue";
+
+// Clang imports these SDK factory selectors as Swift initializers. Objective-C
+// category thunks keep them class methods while the Swift code owns their state.
+@interface CARenderer (FactoryImplementation)
++ (CARenderer *)_makeRendererWithMTLTexture:(id<MTLTexture>)texture options:(NSDictionary *)options;
+#if TARGET_OS_OSX || TARGET_OS_MACCATALYST
++ (CARenderer *)_makeRendererWithCGLContext:(void *)context options:(NSDictionary *)options;
+#endif
+@end
+
+@implementation CARenderer (FactoryBridge)
++ (CARenderer *)rendererWithMTLTexture:(id<MTLTexture>)texture options:(NSDictionary *)options {
+    return [self _makeRendererWithMTLTexture:texture options:options];
+}
+#if TARGET_OS_OSX || TARGET_OS_MACCATALYST
++ (CARenderer *)rendererWithCGLContext:(void *)context options:(NSDictionary *)options {
+    return [self _makeRendererWithCGLContext:context options:options];
+}
+#endif
+@end
+
+#if TARGET_OS_OSX || TARGET_OS_MACCATALYST
+@interface CALayer (RemoteFactoryImplementation)
++ (CALayer *)_layerForRemoteClientId:(uint32_t)identifier;
+@end
+@implementation CALayer (CARemoteLayerServer)
++ (CALayer *)layerWithRemoteClientId:(uint32_t)identifier {
+    return [self _layerForRemoteClientId:identifier];
+}
+@end
+#endif
+
+@implementation CALayer (LayerFactoryBridge)
++ (instancetype)layer {
+    return [[self alloc] init];
+}
+@end
