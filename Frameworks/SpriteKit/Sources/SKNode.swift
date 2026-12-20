@@ -43,8 +43,8 @@ extension SKNode {
     var reachConstraints: SKReachConstraints? = nil
     var constraints: [SKConstraint]? = nil
     var attributeValues: [String : SKAttributeValue] = [:]
-    @objc(valueForAttributeNamed:) func value(forAttributeNamed key: String) -> SKAttributeValue? { nil }
-    @objc(setValue:forAttributeNamed:) func setValue(_ value: SKAttributeValue, forAttribute key: String) {}
+    @objc(valueForAttributeNamed:) func value(forAttributeNamed key: String) -> SKAttributeValue? { attributeValues[key] }
+    @objc(setValue:forAttributeNamed:) func setValue(_ value: SKAttributeValue, forAttribute key: String) { attributeValues[key] = value }
     @objc(setScale:) func setScale(_ scale: CGFloat) { engineNode.xScale = Float(scale); engineNode.yScale = Float(scale) }
     @objc(addChild:) func addChild(_ node: SKNode) {
         if node.parent != nil { NSException(name: .invalidArgumentException, reason: "Attemped to add a SKNode which already has a parent", userInfo: nil).raise() }
