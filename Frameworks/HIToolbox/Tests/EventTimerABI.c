@@ -20,6 +20,12 @@ static void fired(EventLoopTimerRef timer, void *data) {
     assert(QuitEventLoop(state->loop) == noErr);
 }
 
+static void firedFromCFRunLoop(EventLoopTimerRef timer, void *data) {
+    unsigned *count = data;
+    ++*count;
+    assert(RemoveEventLoopTimer(timer) == noErr);
+}
+
 int main(void) {
     struct State state = {GetCurrentEventLoop(), NULL, 0};
     EventLoopTimerUPP procedure = NewEventLoopTimerUPP(fired);
@@ -37,6 +43,13 @@ int main(void) {
     assert(RunCurrentEventLoop(1) == eventLoopQuitErr);
     assert(state.count == 2 && !state.timer);
     DisposeEventLoopTimerUPP(procedure);
+    CFTypeRef cfLoop = GetCFRunLoopFromEventLoop(state.loop);
+    assert(cfLoop == CFRunLoopGetCurrent());
+    unsigned cfCount = 0;
+    assert(InstallEventLoopTimer(state.loop, 0.01, 0, firedFromCFRunLoop,
+                                &cfCount, &state.timer) == noErr);
+    CFRunLoopRunInMode(kCFRunLoopDefaultMode, 0.05, false);
+    assert(cfCount == 1);
     puts("Carbon event timer ABI checks passed");
     return 0;
 }
