@@ -30,10 +30,23 @@ are in FoundationPrivate. The SDK-compiled comparison in
 `Scripts/test-foundation-geometry.sh` exercises the native C interface against
 the host Foundation behavior.
 
+## Object primitives
+
+The native framework includes NSIndexPath and NSNull. NSIndexPath stores its
+index paths, lexicographic comparison, range operations and archive byte
+encoding in FoundationPrivate. NSNull provides an immutable singleton.
+The common copying and coding protocols and comparison-result declarations
+form part of the Objective-C interface.
+
+`Scripts/test-foundation-core-objects.sh` exercises SDK-compiled class
+factories, copying, comparisons, index extraction, and a keyed archive round
+trip. The test uses host NSString, NSData, and NSCoder implementations until
+those foundational classes are implemented here.
+
 ## ABI status
 
-The current implementation covers the standalone range and geometry functions, constants, and inline
-helpers. The NSValue and NSCoder geometry categories remain outstanding. The `NSValue` range category, `NSString` itself, the other
+The current implementation covers the standalone range and geometry functions, constants, inline
+helpers, NSIndexPath and NSNull. The NSValue and NSCoder geometry categories remain outstanding. The `NSValue` range category, `NSString` itself, the other
 Foundation classes, protocols, functions, data symbols and Swift overlays
 remain to be implemented. This framework is not yet suitable as a general
 replacement for Foundation. The Private product is independent of the native
