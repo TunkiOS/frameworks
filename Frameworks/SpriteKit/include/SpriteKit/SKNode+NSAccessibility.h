@@ -1,27 +1,27 @@
 #pragma once
 #import <SpriteKit/SKNode.h>
-/// Additions to node class (accessibility).
+/// Accessibility attributes that let assistive technology describe a node.
 @interface SKNode (NSAccessibility)
-/// Whether it is accessibility element.
+/// Whether the node is exposed to assistive technology as an element.
 @property (nonatomic, getter = isAccessibilityElement) BOOL accessibilityElement;
-/// The accessibility role.
+/// The role of the node, such as a button or image.
 @property (nonatomic, nullable, copy) NSString *accessibilityRole;
-/// The accessibility role description.
+/// A localized phrase describing the node's role.
 @property (nonatomic, nullable, copy) NSString *accessibilityRoleDescription;
-/// The accessibility subrole.
+/// A more specific refinement of the node's role.
 @property (nonatomic, nullable, copy) NSString *accessibilitySubrole;
-/// The accessibility frame.
+/// The node's frame in screen coordinates, as reported to assistive technology.
 @property (nonatomic) CGRect accessibilityFrame;
-/// The accessibility parent.
+/// The accessibility object that contains this node.
 @property (nonatomic, nullable, weak) id accessibilityParent;
-/// The accessibility children.
+/// The accessibility objects contained in this node.
 @property (nonatomic, nullable, copy) NSArray *accessibilityChildren;
-/// The accessibility help.
+/// A localized description of what the node does.
 @property (nonatomic, nullable, copy) NSString *accessibilityHelp;
-/// The accessibility label.
+/// A localized, concise name for the node.
 @property (nonatomic, nullable, copy) NSString *accessibilityLabel;
-/// Whether it is accessibility enabled.
+/// Whether the node is enabled for user interaction, as reported to assistive technology.
 @property (nonatomic, getter = isAccessibilityEnabled) BOOL accessibilityEnabled;
-/// Instance method: accessibility hit test.
+/// Returns the accessibility element at the given point, or nil.
 - (nullable id)accessibilityHitTest:(CGPoint)point;
 @end
