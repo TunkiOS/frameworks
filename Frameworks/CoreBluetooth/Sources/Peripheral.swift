@@ -24,9 +24,7 @@ extension CBPeripheral {
     var ancsAuthorized: Bool { false }
 
     func readRSSI() {
-        manager?.refuse(self, "reading the signal strength") { delegate, peripheral, error in
-            delegate.peripheral?(peripheral, didReadRSSI: NSNumber(value: 0), error: error)
-        }
+        manager?.readRSSI(of: self)
     }
 
     @objc(discoverServices:)
