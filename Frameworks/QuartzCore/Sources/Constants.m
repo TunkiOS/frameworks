@@ -147,7 +147,6 @@ NSString * const kCARendererMetalCommandQueue = @"kCARendererMetalCommandQueue";
 #endif
 @end
 
-#if TARGET_OS_OSX || TARGET_OS_MACCATALYST
 @interface CALayer (RemoteFactoryImplementation)
 + (CALayer *)_layerForRemoteClientId:(uint32_t)identifier;
 @end
@@ -156,7 +155,6 @@ NSString * const kCARendererMetalCommandQueue = @"kCARendererMetalCommandQueue";
     return [self _layerForRemoteClientId:identifier];
 }
 @end
-#endif
 
 @implementation CALayer (LayerFactoryBridge)
 + (instancetype)layer {
