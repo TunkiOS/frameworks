@@ -144,9 +144,7 @@ public func mainEventQueue() -> OpaquePointer? { pointer(Loop.main) }
 @c(GetCFRunLoopFromEventLoop)
 public func cfRunLoopFromEventLoop(_ eventLoop: OpaquePointer?) -> UnsafeRawPointer? {
     guard let eventLoop = loop(eventLoop) else { return nil }
-    if eventLoop === Loop.main { return UnsafeRawPointer(Unmanaged.passUnretained(CFRunLoopGetMain()).toOpaque()) }
-    if eventLoop === Loop.current { return UnsafeRawPointer(Unmanaged.passUnretained(CFRunLoopGetCurrent()).toOpaque()) }
-    return nil
+    return UnsafeRawPointer(Unmanaged.passUnretained(eventLoop.runLoop).toOpaque())
 }
 
 @c(PostEventToQueue)
