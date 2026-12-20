@@ -1,4 +1,4 @@
-import Foundation
+import struct Foundation.CGFloat
 
 /// The arithmetic of autoresizing, along one axis.
 public enum Autoresizing {
