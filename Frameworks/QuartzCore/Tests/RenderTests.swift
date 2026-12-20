@@ -107,4 +107,33 @@ func runRenderTests() {
     gradient.render(in: canvas.context)
     let left = canvas.pixel(2, 50), right = canvas.pixel(97, 50)
     check(left[0] > 230 && left[2] < 25 && right[2] > 230 && right[0] < 25, "the gradient runs from red to blue")
+
+    // A replicator draws its sublayers once per instance, moving by the instance transform.
+    let replicator = CAReplicatorLayer()
+    replicator.bounds = CGRect(x: 0, y: 0, width: 100, height: 100)
+    replicator.instanceCount = 3
+    replicator.instanceTransform = CATransform3DMakeTranslation(30, 0, 0)
+    let dot = CALayer()
+    dot.bounds = CGRect(x: 0, y: 0, width: 10, height: 10)
+    dot.position = CGPoint(x: 10, y: 50)
+    dot.backgroundColor = red
+    replicator.addSublayer(dot)
+    canvas = Canvas(100, 100)
+    replicator.render(in: canvas.context)
+    check(near(canvas.pixel(10, 50), [255, 0, 0, 255]) && near(canvas.pixel(40, 50), [255, 0, 0, 255])
+          && near(canvas.pixel(70, 50), [255, 0, 0, 255]) && canvas.pixel(25, 50)[3] == 0, "a replicator draws each instance")
+
+    // A text layer sets its string from the top of the bounds.
+    let label = CATextLayer()
+    label.bounds = CGRect(x: 0, y: 0, width: 100, height: 100)
+    label.string = "HHHH"
+    label.fontSize = 40
+    label.foregroundColor = red
+    canvas = Canvas(100, 100)
+    label.render(in: canvas.context)
+    func inked(_ rows: ClosedRange<Int>) -> Bool {
+        rows.contains { y in (0..<100).contains { canvas.pixel($0, y)[3] > 0 } }
+    }
+    check(inked(55...99), "the text is drawn in the top of the layer")
+    check(!inked(0...30), "and not in the bottom")
 }
