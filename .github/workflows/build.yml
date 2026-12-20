@@ -159,6 +159,7 @@ jobs:
           Scripts/test-coregraphics-bitmap.sh
           Scripts/test-coregraphics-path.sh
           Scripts/test-coregraphics-color-spaces.sh
+          Scripts/test-coregraphics-color-values.sh
 
       # QuartzCorePrivate holds the logic behind QuartzCore; QuartzCore is
       # tested as built for Mac Catalyst and for macOS.
