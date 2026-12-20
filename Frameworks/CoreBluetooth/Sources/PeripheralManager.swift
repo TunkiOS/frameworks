@@ -1,6 +1,7 @@
 import CoreBluetoothPrivate
 import Foundation
 import CTKP
+import Darwin
 
 /// How long a remote request waits for the application to answer.
 private let requestTimeout = 3.0
@@ -166,14 +167,34 @@ extension CBPeripheralManager {
 
     @objc(publishL2CAPChannelWithEncryption:)
     func publishL2CAPChannel(withEncryption encryptionRequired: Bool) {
-        let error = makeError(.operationNotSupported, "This platform does not support L2CAP channels.")
-        notify { $0.peripheralManager?(self, didPublishL2CAPChannel: 0, error: error) }
+        onPlatformQueue { [self] in
+            let request = CBPlatform.shared.newRequest(for: self)
+            let status = CBPlatform.shared.l2cap?.pointee.publish(request, encryptionRequired) ?? .unsupported
+            if status != .success {
+                CBPlatform.shared.discardRequest(request)
+                notify { $0.peripheralManager?(self, didPublishL2CAPChannel: 0, error: makeError(status)) }
+            }
+        }
     }
 
     @objc(unpublishL2CAPChannel:)
     func unpublishL2CAPChannel(_ PSM: CBL2CAPPSM) {
-        let error = makeError(.operationNotSupported, "This platform does not support L2CAP channels.")
-        notify { $0.peripheralManager?(self, didUnpublishL2CAPChannel: PSM, error: error) }
+        onPlatformQueue { [self] in
+            guard let l2cap = CBPlatform.shared.l2cap else {
+                notify { $0.peripheralManager?(self, didUnpublishL2CAPChannel: PSM, error: makeError(.unsupported)) }
+                return
+            }
+            guard CBPlatform.shared.ownsChannel(PSM, owner: self) else {
+                notify { $0.peripheralManager?(self, didUnpublishL2CAPChannel: PSM, error: makeError(.invalidParameters)) }
+                return
+            }
+            let request = CBPlatform.shared.newRequest(for: self)
+            let status = l2cap.pointee.unpublish(request, PSM)
+            if status != .success {
+                CBPlatform.shared.discardRequest(request)
+                notify { $0.peripheralManager?(self, didUnpublishL2CAPChannel: PSM, error: makeError(status)) }
+            }
+        }
     }
 }
 
@@ -491,6 +512,21 @@ extension CBPeripheralManager {
             if subscribed { delegate.peripheralManager?(self, central: who, didSubscribeTo: characteristic) }
             else { delegate.peripheralManager?(self, central: who, didUnsubscribeFrom: characteristic) }
         }
+    }
+
+    func serverChannelPublished(request: UInt64, psm: UInt16, status: TKPStatus) {
+        notify { $0.peripheralManager?(self, didPublishL2CAPChannel: psm, error: status == .success ? nil : makeError(status)) }
+    }
+
+    func serverChannelUnpublished(request: UInt64, psm: UInt16, status: TKPStatus) {
+        notify { $0.peripheralManager?(self, didUnpublishL2CAPChannel: psm, error: status == .success ? nil : makeError(status)) }
+    }
+
+    func serverChannelOpened(device: String, psm: UInt16, fd: Int32, status: TKPStatus) {
+        let channel = status == .success ? CBPlatform.shared.makeChannel(peer: central(named: device), psm: psm, fd: fd) : nil
+        if status != .success && fd >= 0 { Darwin.close(fd) }
+        let error: NSError? = channel != nil ? nil : makeError(status == .success ? .unavailable : status)
+        notify { $0.peripheralManager?(self, didOpen: channel, error: error) }
     }
 
     func serverInstanceNotified(request: UInt64, error: NSError?) {
