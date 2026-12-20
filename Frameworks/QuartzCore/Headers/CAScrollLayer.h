@@ -7,13 +7,13 @@ NS_ASSUME_NONNULL_BEGIN
 typedef NSString *CAScrollLayerScrollMode NS_TYPED_ENUM;
 
 /// The layer does not scroll.
-static CAScrollLayerScrollMode const kCAScrollNone NS_SWIFT_NAME(none) = @"none";
+extern CAScrollLayerScrollMode const kCAScrollNone NS_SWIFT_NAME(none);
 /// The layer scrolls up and down.
-static CAScrollLayerScrollMode const kCAScrollVertically NS_SWIFT_NAME(vertically) = @"vertically";
+extern CAScrollLayerScrollMode const kCAScrollVertically NS_SWIFT_NAME(vertically);
 /// The layer scrolls left and right.
-static CAScrollLayerScrollMode const kCAScrollHorizontally NS_SWIFT_NAME(horizontally) = @"horizontally";
+extern CAScrollLayerScrollMode const kCAScrollHorizontally NS_SWIFT_NAME(horizontally);
 /// The layer scrolls along both axes.
-static CAScrollLayerScrollMode const kCAScrollBoth NS_SWIFT_NAME(both) = @"both";
+extern CAScrollLayerScrollMode const kCAScrollBoth NS_SWIFT_NAME(both);
 
 /// A layer whose sublayers are seen through its bounds, and which scrolls
 /// by moving the origin of those bounds. It clips to its bounds from the

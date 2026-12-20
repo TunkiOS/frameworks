@@ -14,12 +14,7 @@ typedef struct CATransform3D {
 } CATransform3D;
 
 /// The transform that leaves every point where it is.
-static const CATransform3D CATransform3DIdentity = {
-    1, 0, 0, 0,
-    0, 1, 0, 0,
-    0, 0, 1, 0,
-    0, 0, 0, 1
-};
+extern const CATransform3D CATransform3DIdentity;
 
 CF_EXTERN_C_BEGIN
 

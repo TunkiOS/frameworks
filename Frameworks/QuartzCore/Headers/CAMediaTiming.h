@@ -6,13 +6,13 @@ NS_ASSUME_NONNULL_BEGIN
 typedef NSString * CAMediaTimingFillMode NS_TYPED_ENUM;
 
 /// Holds the first state before the begin time and the last state after the end.
-static CAMediaTimingFillMode const kCAFillModeBoth NS_SWIFT_NAME(both) = @"both";
+extern CAMediaTimingFillMode const kCAFillModeBoth NS_SWIFT_NAME(both);
 /// Holds the first state before the begin time; nothing is held after the end.
-static CAMediaTimingFillMode const kCAFillModeBackwards NS_SWIFT_NAME(backwards) = @"backwards";
+extern CAMediaTimingFillMode const kCAFillModeBackwards NS_SWIFT_NAME(backwards);
 /// Holds the last state after the end; nothing is held before the begin time.
-static CAMediaTimingFillMode const kCAFillModeForwards NS_SWIFT_NAME(forwards) = @"forwards";
+extern CAMediaTimingFillMode const kCAFillModeForwards NS_SWIFT_NAME(forwards);
 /// Has no effect before the begin time or after the end.
-static CAMediaTimingFillMode const kCAFillModeRemoved NS_SWIFT_NAME(removed) = @"removed";
+extern CAMediaTimingFillMode const kCAFillModeRemoved NS_SWIFT_NAME(removed);
 
 /// The settings that place an object's own time on its parent's clock:
 /// when it starts, how long one pass lasts, how fast it runs, how often

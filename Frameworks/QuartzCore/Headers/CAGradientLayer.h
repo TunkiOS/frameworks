@@ -7,11 +7,11 @@ NS_ASSUME_NONNULL_BEGIN
 typedef NSString *CAGradientLayerType NS_TYPED_ENUM;
 
 /// Colors change along the line from the start point to the end point.
-static CAGradientLayerType const kCAGradientLayerAxial NS_SWIFT_NAME(axial) = @"axial";
+extern CAGradientLayerType const kCAGradientLayerAxial NS_SWIFT_NAME(axial);
 /// Colors change outward from the start point.
-static CAGradientLayerType const kCAGradientLayerRadial NS_SWIFT_NAME(radial) = @"radial";
+extern CAGradientLayerType const kCAGradientLayerRadial NS_SWIFT_NAME(radial);
 /// Colors change around the start point.
-static CAGradientLayerType const kCAGradientLayerConic NS_SWIFT_NAME(conic) = @"conic";
+extern CAGradientLayerType const kCAGradientLayerConic NS_SWIFT_NAME(conic);
 
 /// A layer that shows a color gradient behind its sublayers. This class
 /// keeps the stops and the geometry; nothing is drawn.

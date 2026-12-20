@@ -7,29 +7,29 @@ NS_ASSUME_NONNULL_BEGIN
 typedef NSString *CAShapeLayerFillRule NS_TYPED_ENUM;
 
 /// Fills points whose path winding number is not zero.
-static CAShapeLayerFillRule const kCAFillRuleNonZero NS_SWIFT_NAME(nonZero) = @"non-zero";
+extern CAShapeLayerFillRule const kCAFillRuleNonZero NS_SWIFT_NAME(nonZero);
 /// Fills points a ray from them crosses the path an odd number of times.
-static CAShapeLayerFillRule const kCAFillRuleEvenOdd NS_SWIFT_NAME(evenOdd) = @"even-odd";
+extern CAShapeLayerFillRule const kCAFillRuleEvenOdd NS_SWIFT_NAME(evenOdd);
 /// The names of the shapes put on the ends of stroked lines ("butt",
 /// "round" and "square").
 typedef NSString *CAShapeLayerLineCap NS_TYPED_ENUM;
 
 /// Ends the stroke square at the end point.
-static CAShapeLayerLineCap const kCALineCapButt NS_SWIFT_NAME(butt) = @"butt";
+extern CAShapeLayerLineCap const kCALineCapButt NS_SWIFT_NAME(butt);
 /// Ends the stroke with a semicircle.
-static CAShapeLayerLineCap const kCALineCapRound NS_SWIFT_NAME(round) = @"round";
+extern CAShapeLayerLineCap const kCALineCapRound NS_SWIFT_NAME(round);
 /// Ends the stroke square, half a line width past the end point.
-static CAShapeLayerLineCap const kCALineCapSquare NS_SWIFT_NAME(square) = @"square";
+extern CAShapeLayerLineCap const kCALineCapSquare NS_SWIFT_NAME(square);
 /// The names of the shapes put where stroked segments meet ("miter",
 /// "round" and "bevel").
 typedef NSString *CAShapeLayerLineJoin NS_TYPED_ENUM;
 
 /// Joins segments at a sharp corner, up to the miter limit.
-static CAShapeLayerLineJoin const kCALineJoinMiter NS_SWIFT_NAME(miter) = @"miter";
+extern CAShapeLayerLineJoin const kCALineJoinMiter NS_SWIFT_NAME(miter);
 /// Joins segments with a rounded corner.
-static CAShapeLayerLineJoin const kCALineJoinRound NS_SWIFT_NAME(round) = @"round";
+extern CAShapeLayerLineJoin const kCALineJoinRound NS_SWIFT_NAME(round);
 /// Joins segments with a flat cut.
-static CAShapeLayerLineJoin const kCALineJoinBevel NS_SWIFT_NAME(bevel) = @"bevel";
+extern CAShapeLayerLineJoin const kCALineJoinBevel NS_SWIFT_NAME(bevel);
 
 /// A layer that shows a path, filled and stroked, over its background and
 /// under its sublayers. This class keeps the path and how it is to be
