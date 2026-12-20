@@ -14,15 +14,15 @@ private let eventLoopQuit: Int32 = -9876
 private let eventAlreadyPosted: Int32 = -9860
 private let eventNotInQueue: Int32 = -9877
 
-private func reference(_ event: OpaquePointer?) -> EventReference? {
+func reference(_ event: OpaquePointer?) -> EventReference? {
     event.map { Unmanaged<EventReference>.fromOpaque(UnsafeRawPointer($0)).takeUnretainedValue() }
 }
 
-private func owned(_ event: EventReference) -> OpaquePointer {
+func owned(_ event: EventReference) -> OpaquePointer {
     OpaquePointer(Unmanaged.passRetained(event).toOpaque())
 }
 
-private func borrowed(_ event: EventReference) -> OpaquePointer {
+func borrowed(_ event: EventReference) -> OpaquePointer {
     OpaquePointer(Unmanaged.passUnretained(event).toOpaque())
 }
 
@@ -34,7 +34,7 @@ private func pointer(_ loop: Loop) -> OpaquePointer {
     OpaquePointer(Unmanaged.passUnretained(loop).toOpaque())
 }
 
-private func types(_ count: UInt, _ list: UnsafePointer<EventTypeSpec>?) -> Set<EventType>? {
+func types(_ count: UInt, _ list: UnsafePointer<EventTypeSpec>?) -> Set<EventType>? {
     if count == 0 { return [] }
     guard let list, let count = Int(exactly: count) else { return nil }
     return Set(UnsafeBufferPointer(start: list, count: count).map {
