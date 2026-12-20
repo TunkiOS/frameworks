@@ -31,7 +31,7 @@ extern CAValueFunctionName const kCAValueFunctionTranslateZ NS_SWIFT_NAME(transl
 /// Turns the plain numbers of an animation into a transform, so that an
 /// angle or a scale factor can be animated on its own. Create one by name.
 NS_SWIFT_NAME(CAValueFunction)
-@interface CAValueFunction : NSObject
+@interface CAValueFunction : NSObject <NSSecureCoding>
 
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
 

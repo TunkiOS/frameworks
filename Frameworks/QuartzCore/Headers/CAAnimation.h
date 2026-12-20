@@ -65,9 +65,11 @@ extern CATransitionSubtype const kCATransitionFromBottom NS_SWIFT_NAME(fromBotto
 /// it goes. An animation changes nothing by itself; the object it is
 /// added to reads its values at the current time. Copies are shallow.
 NS_SWIFT_NAME(CAAnimation)
-@interface CAAnimation : NSObject <CAMediaTiming, NSCopying, CAAction>
+@interface CAAnimation : NSObject <CAMediaTiming, NSCopying, NSSecureCoding, CAAction>
 
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
+/// Makes an animation from an archive.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 
 /// A new animation with the default settings.
 + (instancetype)animation NS_SWIFT_NAME(animation());
@@ -110,6 +112,10 @@ NS_SWIFT_NAME(CAPropertyAnimation)
 @interface CAPropertyAnimation : CAAnimation
 
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
+/// Makes an animation from an archive.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
+/// Archiving is secure.
+@property (class, readonly) BOOL supportsSecureCoding;
 
 /// Makes an animation of the key path; the same as `+animationWithKeyPath:`, spelled as an initializer.
 - (instancetype)initWithKeyPath:(nullable NSString *)path;
@@ -138,6 +144,10 @@ NS_SWIFT_NAME(CABasicAnimation)
 @interface CABasicAnimation : CAPropertyAnimation
 
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
+/// Makes an animation from an archive.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
+/// Archiving is secure.
+@property (class, readonly) BOOL supportsSecureCoding;
 
 /// Where the animation starts; with none, the property's current value.
 @property (nonatomic, strong, nullable) id fromValue;
@@ -154,6 +164,10 @@ NS_SWIFT_NAME(CAKeyframeAnimation)
 @interface CAKeyframeAnimation : CAPropertyAnimation
 
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
+/// Makes an animation from an archive.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
+/// Archiving is secure.
+@property (class, readonly) BOOL supportsSecureCoding;
 
 /// The values, in order.
 @property (nonatomic, copy, nullable) NSArray *values;
@@ -183,6 +197,10 @@ NS_SWIFT_NAME(CASpringAnimation)
 @interface CASpringAnimation : CABasicAnimation
 
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
+/// Makes an animation from an archive.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
+/// Archiving is secure.
+@property (class, readonly) BOOL supportsSecureCoding;
 
 /// Makes a spring that takes about the given time to swing and has the given bounce.
 - (instancetype)initWithPerceptualDuration:(CFTimeInterval)perceptualDuration bounce:(CGFloat)bounce NS_DESIGNATED_INITIALIZER;
@@ -215,6 +233,10 @@ NS_SWIFT_NAME(CATransition)
 @interface CATransition : CAAnimation
 
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
+/// Makes an animation from an archive.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
+/// Archiving is secure.
+@property (class, readonly) BOOL supportsSecureCoding;
 
 /// The effect.
 @property (nonatomic, copy) CATransitionType type;
@@ -234,6 +256,10 @@ NS_SWIFT_NAME(CAAnimationGroup)
 @interface CAAnimationGroup : CAAnimation
 
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
+/// Makes an animation from an archive.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
+/// Archiving is secure.
+@property (class, readonly) BOOL supportsSecureCoding;
 
 /// The animations in the group.
 @property (nonatomic, copy, nullable) NSArray<CAAnimation *> *animations;

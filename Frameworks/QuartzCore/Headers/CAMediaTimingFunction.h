@@ -22,7 +22,7 @@ extern CAMediaTimingFunctionName const kCAMediaTimingFunctionDefault NS_SWIFT_NA
 /// the change that has happened. Only the control points are public here;
 /// `-_compatValueAtProgress:` evaluates the curve.
 NS_SWIFT_NAME(CAMediaTimingFunction)
-@interface CAMediaTimingFunction : NSObject
+@interface CAMediaTimingFunction : NSObject <NSSecureCoding>
 
 /// Makes the linear curve.
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
