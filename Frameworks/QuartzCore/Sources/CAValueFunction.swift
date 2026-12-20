@@ -22,6 +22,18 @@ extension CAValueFunction {
         CAValueFunction(name: name)
     }
 
+    /// Archiving is secure.
+    @objc class var supportsSecureCoding: Bool { true }
+
+    /// Archives the name.
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) { coder.encode(storedName.value, forKey: "name") }
+
+    /// Makes the function from an archive; nil when the name is none of the constants.
+    @objc(initWithCoder:) public required convenience init?(coder: NSCoder) {
+        guard let name = coder.decodeObject(of: NSString.self, forKey: "name") as String? else { return nil }
+        self.init(name: CAValueFunctionName(rawValue: name))
+    }
+
     /// The name the function was made with.
     @objc var name: CAValueFunctionName { CAValueFunctionName(rawValue: storedName.value) }
 
