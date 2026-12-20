@@ -178,7 +178,29 @@ public struct DecimalValue: Equatable, Sendable {
 
     /// Forms a decimal from an integer mantissa and a power of ten.
     public init(mantissa: UInt64, exponent: Int, isNegative: Bool) {
-        self = Self.fit(DecimalDigits(UInt128(mantissa)), exponent: exponent, negative: isNegative).value
+        var coefficient = UInt128(mantissa)
+        let initialExponent = Int8(truncatingIfNeeded: exponent)
+        guard coefficient != 0 else {
+            self.init(exponent: initialExponent, isNegative: isNegative)
+            return
+        }
+        var compactPower = 0
+        while coefficient % 10 == 0 { coefficient /= 10; compactPower += 1 }
+        self.init(coefficient: coefficient, exponent: Int8(min(127, Int(initialExponent) + compactPower)),
+                  isNegative: isNegative, isCompact: true)
+    }
+
+    /// Converts a binary floating-point number using a scaled 64-bit mantissa.
+    public init(binaryDouble: Double) {
+        guard binaryDouble.isFinite else { self = .notANumber; return }
+        guard binaryDouble != 0 else { self = .zero; return }
+        let limit = Double(UInt64.max)
+        var scaled = abs(binaryDouble), power = 0
+        while scaled < limit, power > -128 { scaled *= 10; power -= 1 }
+        while scaled >= limit, power < 127 { scaled /= 10; power += 1 }
+        let mantissa = scaled >= limit ? UInt64.max : UInt64(scaled)
+        if mantissa == 0 { self = .zero; return }
+        self = Self(coefficient: UInt128(mantissa), exponent: Int8(power), isNegative: binaryDouble < 0).compacted()
     }
 
     /// Parses a numeric prefix using the specified decimal separator.
