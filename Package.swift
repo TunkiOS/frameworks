@@ -31,7 +31,7 @@ let frameworks = [
     Framework(name: "DeviceCheck", hasPrivate: true, hasConstants: true),
 ]
 let packageDependencies: [Package.Dependency] = [
-    .package(url: "https://github.com/TunkiOS/Platform.git", revision: "36d0236a0782d17e3aed40c2917a2db2cc13dd26"),
+    .package(url: "https://github.com/TunkiOS/Platform.git", revision: "eced40821346ffc75fe4d3f7f832113a71b24376"),
 ]
 #else
 // QuartzCorePrivate's portable subset is declared below.
