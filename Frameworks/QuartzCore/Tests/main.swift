@@ -17,6 +17,13 @@ runImplicitAnimationTests()
 runSpecialLayerTests()
 runLayerAnimationTests()
 runAnimationLifecycleTests()
+runDisplayLinkTests()
+runLayerCompositorTests()
+runMetalDisplayLinkTests()
+runMetalDrawableTests()
+runImageQueueTests()
+runContextTests()
+runPresentationModifierTests()
 
 // Transactions nest, carry settings, and run their completion block on commit.
 check(CATransaction.animationDuration == 0.25 && !CATransaction.disableActions, "defaults: a quarter second, actions on")
