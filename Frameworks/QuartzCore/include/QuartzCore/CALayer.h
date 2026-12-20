@@ -98,6 +98,7 @@ extern NSString * const kCATransition API_AVAILABLE(macos(10.5), ios(2.0), macCa
 
 /// How a layer resizes when its superlayer's bounds change. The values
 /// combine; a layer with none keeps its size and place.
+API_AVAILABLE_BEGIN(macCatalyst(13.1))
 typedef NS_OPTIONS(unsigned int, CAAutoresizingMask) {
     /// The layer keeps its size and place.
     kCALayerNotSizable = 0,
@@ -114,6 +115,8 @@ typedef NS_OPTIONS(unsigned int, CAAutoresizingMask) {
     /// The distance to the superlayer's top edge stretches.
     kCALayerMaxYMargin NS_SWIFT_NAME(layerMaxYMargin) = 1U << 5,
 };
+
+API_AVAILABLE_END
 
 /// The edges of a layer that are smoothed when it is drawn at an angle.
 typedef NS_OPTIONS(unsigned int, CAEdgeAntialiasingMask) {
@@ -171,6 +174,7 @@ API_AVAILABLE(macos(10.12), ios(10.0), macCatalyst(13.1))
 @end
 
 /// An object that lays out a layer's sublayers in place of the layer's delegate.
+API_AVAILABLE(macCatalyst(13.1))
 @protocol CALayoutManager <NSObject>
 @optional
 /// Positions and sizes the sublayers of the layer.
@@ -452,11 +456,6 @@ API_AVAILABLE(macos(10.5), ios(2.0), macCatalyst(13.1))
 - (CGSize)preferredFrameSize;
 /// The object that lays out the sublayers when the delegate does not.
 @property (nullable, strong) id<CALayoutManager> layoutManager;
-/// The constraints that place the layer, applied in order by a
-/// `CAConstraintLayoutManager` on its superlayer.
-@property (nullable, copy) NSArray<CAConstraint *> *constraints API_AVAILABLE(macCatalyst(13.1));
-/// Adds a constraint after the ones the layer has.
-- (void)addConstraint:(CAConstraint *)c API_AVAILABLE(macCatalyst(13.1));
 
 /// Whether the layer has been committed: it joined a layer tree and a
 /// transaction has ended, or the main queue has turned, since. A layer that
