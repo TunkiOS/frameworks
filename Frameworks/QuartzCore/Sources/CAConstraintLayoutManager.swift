@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import ObjectiveC
 import QuartzCorePrivate
 
 @objc @implementation
@@ -16,20 +17,25 @@ extension CAConstraint {
 
     /// Makes a constraint with a scale and an offset.
     @objc(constraintWithAttribute:relativeTo:attribute:scale:offset:)
-    class func constraint(attribute attr: CAConstraintAttribute, relativeTo srcId: String, attribute srcAttr: CAConstraintAttribute, scale m: CGFloat, offset c: CGFloat) -> CAConstraint {
-        CAConstraint(attribute: attr, relativeTo: srcId, attribute: srcAttr, scale: m, offset: c)
+    class func constraint(attribute attr: CAConstraintAttribute, relativeTo srcId: String, attribute srcAttr: CAConstraintAttribute, scale m: CGFloat, offset c: CGFloat) -> Self {
+        let selector = sel_registerName("initWithAttribute:relativeTo:attribute:scale:offset:")
+        typealias Initialize = @convention(c) (UnsafeRawPointer, Selector, Int32, NSString, Int32, Double, Double) -> UnsafeRawPointer
+        let initialize = unsafeBitCast(class_getMethodImplementation(self, selector)!, to: Initialize.self)
+        let raw = allocateForFactory(self)
+        return Unmanaged<Self>.fromOpaque(initialize(raw, selector, attr.rawValue, srcId as NSString, srcAttr.rawValue,
+                                                      Double(m), Double(c))).takeRetainedValue()
     }
 
     /// Makes a constraint with an offset and a scale of one.
     @objc(constraintWithAttribute:relativeTo:attribute:offset:)
-    class func constraint(attribute attr: CAConstraintAttribute, relativeTo srcId: String, attribute srcAttr: CAConstraintAttribute, offset c: CGFloat) -> CAConstraint {
-        CAConstraint(attribute: attr, relativeTo: srcId, attribute: srcAttr, scale: 1, offset: c)
+    class func constraint(attribute attr: CAConstraintAttribute, relativeTo srcId: String, attribute srcAttr: CAConstraintAttribute, offset c: CGFloat) -> Self {
+        constraint(attribute: attr, relativeTo: srcId, attribute: srcAttr, scale: 1, offset: c)
     }
 
     /// Makes a constraint with a scale of one and no offset.
     @objc(constraintWithAttribute:relativeTo:attribute:)
-    class func constraint(attribute attr: CAConstraintAttribute, relativeTo srcId: String, attribute srcAttr: CAConstraintAttribute) -> CAConstraint {
-        CAConstraint(attribute: attr, relativeTo: srcId, attribute: srcAttr, scale: 1, offset: 0)
+    class func constraint(attribute attr: CAConstraintAttribute, relativeTo srcId: String, attribute srcAttr: CAConstraintAttribute) -> Self {
+        constraint(attribute: attr, relativeTo: srcId, attribute: srcAttr, scale: 1, offset: 0)
     }
 
     /// The attribute of the constrained layer.
@@ -83,7 +89,9 @@ extension CAConstraint {
 @objc @implementation
 extension CAConstraintLayoutManager {
     /// Makes a layout manager.
-    @objc class func layoutManager() -> CAConstraintLayoutManager { CAConstraintLayoutManager() }
+    @objc public required override init() { super.init() }
+
+    @objc class func layoutManager() -> Self { Self() }
 
     /// Applies each sublayer's constraints, in order.
     @objc(layoutSublayersOfLayer:) func layoutSublayers(of layer: CALayer) {
