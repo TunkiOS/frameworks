@@ -1,4 +1,5 @@
 #import <Foundation/Foundation.h>
+#import <CoreGraphics/CoreGraphics.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -318,12 +319,23 @@ NS_SWIFT_UI_ACTOR
 
 // MARK: Setting a color
 
-/// Makes this the fill and stroke color of the current graphics context; nothing happens if there is none.
+/// Makes this the fill and stroke color of the current graphics context and its CoreGraphics context; nothing happens if there is none.
 - (void)set;
 /// Makes this the fill color of the current graphics context.
 - (void)setFill;
 /// Makes this the stroke color of the current graphics context.
 - (void)setStroke;
+/// Fills the rectangle with this color, source over, as a swatch; nothing happens if there is no current context.
+- (void)drawSwatchInRect:(NSRect)rect NS_SWIFT_NAME(drawSwatch(in:));
+
+// MARK: CoreGraphics
+
+/// The color as a CoreGraphics color, in the matching color space: sRGB, Display P3, generic or device RGB, the gray spaces, or device CMYK. A catalog color gives its light-appearance value in sRGB. The color keeps it alive.
+@property (readonly) CGColorRef CGColor NS_SWIFT_NAME(cgColor);
+/// A color made from a CoreGraphics color; nil if it has no components of a color space this class knows.
++ (nullable NSColor *)colorWithCGColor:(CGColorRef)cgColor NS_SWIFT_NAME(color(cgColor:));
+/// The initializer for the factory above, which is how Swift makes the color.
+- (nullable instancetype)initWithCGColor:(CGColorRef)cgColor NS_SWIFT_NAME(init(cgColor:));
 
 @end
 
