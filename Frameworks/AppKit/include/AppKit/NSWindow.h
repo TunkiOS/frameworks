@@ -1,4 +1,5 @@
 #import <Foundation/Foundation.h>
+#import <AppKit/NSAppearance.h>
 #import <AppKit/NSEvent.h>
 #import <AppKit/NSResponder.h>
 #import <AppKit/NSScreen.h>
@@ -64,7 +65,8 @@ typedef NS_ENUM(NSUInteger, NSBackingStoreType) {
 /// nothing itself; a platform backend reads the state and feeds events in
 /// through sendEvent:.
 NS_SWIFT_UI_ACTOR
-@interface NSWindow : NSResponder
+@interface NSWindow : NSResponder <NSAppearanceCustomization>
+
 
 /// Makes a window whose content area is the rectangle, in screen coordinates.
 - (instancetype)initWithContentRect:(NSRect)contentRect
@@ -244,6 +246,11 @@ NS_SWIFT_UI_ACTOR
 - (void)windowDidMiniaturize:(NSNotification *)notification;
 /// The window was brought back from the minimized state.
 - (void)windowDidDeminiaturize:(NSNotification *)notification;
+@end
+
+@interface NSWindow (WindowAppearanceSource)
+/// The object from which this window inherits its appearance.
+@property (weak, null_resettable) NSObject<NSAppearanceCustomization> *appearanceSource API_AVAILABLE(macos(10.14));
 @end
 
 NS_ASSUME_NONNULL_END
