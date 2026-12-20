@@ -19,6 +19,7 @@ final class LayerState {
     var hidden = false
     var autoresizingMask: CAAutoresizingMask = []
 
+    var dynamicRange = LayerDynamicRange()
     var contents: Any?
     var contentsRect = CGRect(x: 0, y: 0, width: 1, height: 1)
     var contentsCenter = CGRect(x: 0, y: 0, width: 1, height: 1)
@@ -100,6 +101,7 @@ final class LayerState {
         contents = other.contents; contentsRect = other.contentsRect; contentsCenter = other.contentsCenter
         contentsGravity = other.contentsGravity; contentsScale = other.contentsScale
         contentsFormat = other.contentsFormat
+        dynamicRange = other.dynamicRange
         minificationFilter = other.minificationFilter; magnificationFilter = other.magnificationFilter
         minificationFilterBias = other.minificationFilterBias
         opaque = other.opaque; needsDisplayOnBoundsChange = other.needsDisplayOnBoundsChange
@@ -503,6 +505,34 @@ extension CALayer {
     }
 
     /// The pixel format of the contents.
+    /// Whether extended brightness is requested through the legacy flag.
+    @objc var wantsExtendedDynamicRangeContent: Bool {
+        get { state.dynamicRange.wantsExtendedContent }
+        set { state.dynamicRange.wantsExtendedContent = newValue }
+    }
+
+    /// The tone mapping policy for this layer.
+    @available(macOS 15.0, iOS 18.0, *)
+    @objc var toneMapMode: CALayer.ToneMapMode {
+        get { CALayer.ToneMapMode(rawValue: state.dynamicRange.toneMapMode) }
+        set { state.dynamicRange.toneMapMode = newValue.rawValue }
+    }
+
+    /// The requested display brightness range.
+    @available(macOS 26.0, iOS 26.0, *)
+    @objc var preferredDynamicRange: CALayer.DynamicRange {
+        get { CALayer.DynamicRange(rawValue: state.dynamicRange.preferredRange) }
+        set { state.dynamicRange.preferredRange = newValue.rawValue }
+    }
+
+    /// The brightness headroom encoded by the layer contents.
+    @available(macOS 26.0, iOS 26.0, *)
+    @objc var contentsHeadroom: CGFloat {
+        get { CGFloat(state.dynamicRange.headroom) }
+        set { state.dynamicRange.headroom = Double(newValue) }
+    }
+
+    /// The format used for the layer contents.
     @objc var contentsFormat: CALayerContentsFormat {
         get { state.contentsFormat }
         set { assign("contentsFormat", \.contentsFormat, newValue) }
