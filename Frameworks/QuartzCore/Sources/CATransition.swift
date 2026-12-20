@@ -35,4 +35,10 @@ extension CATransition {
         get { state.endProgress }
         set { state.endProgress = newValue }
     }
+
+    /// A filter the transition applies.
+    @objc var filter: Any? {
+        get { state.transitionFilter }
+        set { state.transitionFilter = newValue }
+    }
 }
