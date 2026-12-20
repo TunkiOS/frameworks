@@ -2,27 +2,6 @@ import CoreGraphics
 import Foundation
 import QuartzCorePrivate
 
-/// The values of a replicator layer, apart from the layer's own.
-private final class ReplicatorLayerState {
-    var instanceCount = 1
-    var preservesDepth = false
-    var instanceDelay: CFTimeInterval = 0
-    var instanceTransform = identityTransform()
-    var instanceColor: CGColor? = sRGBColor(1, 1, 1)
-    var instanceRedOffset: Float = 0
-    var instanceGreenOffset: Float = 0
-    var instanceBlueOffset: Float = 0
-    var instanceAlphaOffset: Float = 0
-
-    func copyValues(from other: ReplicatorLayerState) {
-        instanceCount = other.instanceCount; preservesDepth = other.preservesDepth
-        instanceDelay = other.instanceDelay; instanceTransform = other.instanceTransform
-        instanceColor = other.instanceColor
-        instanceRedOffset = other.instanceRedOffset; instanceGreenOffset = other.instanceGreenOffset
-        instanceBlueOffset = other.instanceBlueOffset; instanceAlphaOffset = other.instanceAlphaOffset
-    }
-}
-
 @objc @implementation
 extension CAReplicatorLayer {
     @nonobjc private let replicator = ReplicatorLayerState()
@@ -67,10 +46,10 @@ extension CAReplicatorLayer {
 
     /// The transform applied once more for each copy.
     @objc var instanceTransform: CATransform3D {
-        get { replicator.instanceTransform }
+        get { CATransform3D(doubles: replicator.instanceTransform) }
         set {
-            updateValue("instanceTransform", in: replicator, \.instanceTransform, to: newValue,
-                        equal: { CATransform3DEqualToTransform($0, $1) })
+            updateValue("instanceTransform", in: replicator, \.instanceTransform, to: newValue.doubles,
+                        equal: { $0 == $1 })
         }
     }
 

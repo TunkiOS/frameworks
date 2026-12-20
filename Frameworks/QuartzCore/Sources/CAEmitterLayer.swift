@@ -2,34 +2,6 @@ import CoreGraphics
 import Foundation
 import QuartzCorePrivate
 
-/// The values of an emitter layer, apart from the layer's own.
-private final class EmitterLayerState {
-    var emitterCells: [CAEmitterCell]?
-    var birthRate: Float = 1
-    var lifetime: Float = 1
-    var emitterPosition = CGPoint.zero
-    var emitterZPosition: CGFloat = 0
-    var emitterSize = CGSize.zero
-    var emitterDepth: CGFloat = 0
-    var emitterShape = CAEmitterLayerEmitterShape(rawValue: "point")
-    var emitterMode = CAEmitterLayerEmitterMode(rawValue: "volume")
-    var renderMode = CAEmitterLayerRenderMode(rawValue: "unordered")
-    var preservesDepth = false
-    var velocity: Float = 1
-    var scale: Float = 1
-    var spin: Float = 1
-    var seed: UInt32 = 0
-
-    func copyValues(from other: EmitterLayerState) {
-        emitterCells = other.emitterCells; birthRate = other.birthRate; lifetime = other.lifetime
-        emitterPosition = other.emitterPosition; emitterZPosition = other.emitterZPosition
-        emitterSize = other.emitterSize; emitterDepth = other.emitterDepth
-        emitterShape = other.emitterShape; emitterMode = other.emitterMode; renderMode = other.renderMode
-        preservesDepth = other.preservesDepth; velocity = other.velocity; scale = other.scale
-        spin = other.spin; seed = other.seed
-    }
-}
-
 @objc @implementation
 extension CAEmitterLayer {
     @nonobjc private let emitter = EmitterLayerState()
@@ -58,9 +30,9 @@ extension CAEmitterLayer {
 
     /// The cells that make the particles.
     @objc var emitterCells: [CAEmitterCell]? {
-        get { emitter.emitterCells }
+        get { emitter.emitterCells as? [CAEmitterCell] }
         set {
-            updateValue("emitterCells", in: emitter, \.emitterCells, to: newValue,
+            updateValue("emitterCells", in: emitter, \.emitterCells, to: newValue.map { $0 as [AnyObject] },
                         equal: { ($0 as NSArray?) == ($1 as NSArray?) })
         }
     }
@@ -103,20 +75,20 @@ extension CAEmitterLayer {
 
     /// The shape particles are born within.
     @objc var emitterShape: CAEmitterLayerEmitterShape {
-        get { emitter.emitterShape }
-        set { updateValue("emitterShape", in: emitter, \.emitterShape, to: newValue) }
+        get { CAEmitterLayerEmitterShape(rawValue: emitter.emitterShape) }
+        set { updateValue("emitterShape", in: emitter, \.emitterShape, to: newValue.rawValue) }
     }
 
     /// Where on the shape particles are born.
     @objc var emitterMode: CAEmitterLayerEmitterMode {
-        get { emitter.emitterMode }
-        set { updateValue("emitterMode", in: emitter, \.emitterMode, to: newValue) }
+        get { CAEmitterLayerEmitterMode(rawValue: emitter.emitterMode) }
+        set { updateValue("emitterMode", in: emitter, \.emitterMode, to: newValue.rawValue) }
     }
 
     /// The order particles are composited in.
     @objc var renderMode: CAEmitterLayerRenderMode {
-        get { emitter.renderMode }
-        set { updateValue("renderMode", in: emitter, \.renderMode, to: newValue) }
+        get { CAEmitterLayerRenderMode(rawValue: emitter.renderMode) }
+        set { updateValue("renderMode", in: emitter, \.renderMode, to: newValue.rawValue) }
     }
 
     /// Whether particles keep their depth relative to one another.

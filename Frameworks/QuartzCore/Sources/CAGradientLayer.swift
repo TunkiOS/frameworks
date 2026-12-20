@@ -2,20 +2,6 @@ import CoreGraphics
 import Foundation
 import QuartzCorePrivate
 
-/// The values of a gradient layer, apart from the layer's own.
-private final class GradientLayerState {
-    var colors: [Any]?
-    var locations: [NSNumber]?
-    var startPoint = CGPoint(x: 0.5, y: 0)
-    var endPoint = CGPoint(x: 0.5, y: 1)
-    var type = CAGradientLayerType(rawValue: "axial")
-
-    func copyValues(from other: GradientLayerState) {
-        colors = other.colors; locations = other.locations
-        startPoint = other.startPoint; endPoint = other.endPoint; type = other.type
-    }
-}
-
 /// Whether two lists of objects are both absent or equal element by element.
 private func sameList(_ a: [Any]?, _ b: [Any]?) -> Bool {
     switch (a, b) {
@@ -76,7 +62,7 @@ extension CAGradientLayer {
 
     /// The kind of gradient.
     @objc var type: CAGradientLayerType {
-        get { gradient.type }
-        set { updateValue("type", in: gradient, \.type, to: newValue) }
+        get { CAGradientLayerType(rawValue: gradient.type) }
+        set { updateValue("type", in: gradient, \.type, to: newValue.rawValue) }
     }
 }

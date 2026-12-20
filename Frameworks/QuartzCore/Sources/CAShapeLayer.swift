@@ -2,30 +2,6 @@ import CoreGraphics
 import Foundation
 import QuartzCorePrivate
 
-/// The values of a shape layer, apart from the layer's own.
-private final class ShapeLayerState {
-    var path: CGPath?
-    var fillColor: CGColor? = sRGBColor(0, 0, 0)
-    var fillRule = CAShapeLayerFillRule(rawValue: "non-zero")
-    var strokeColor: CGColor?
-    var strokeStart: CGFloat = 0
-    var strokeEnd: CGFloat = 1
-    var lineWidth: CGFloat = 1
-    var miterLimit: CGFloat = 10
-    var lineCap = CAShapeLayerLineCap(rawValue: "butt")
-    var lineJoin = CAShapeLayerLineJoin(rawValue: "miter")
-    var lineDashPhase: CGFloat = 0
-    var lineDashPattern: [NSNumber]?
-
-    func copyValues(from other: ShapeLayerState) {
-        path = other.path; fillColor = other.fillColor; fillRule = other.fillRule
-        strokeColor = other.strokeColor; strokeStart = other.strokeStart; strokeEnd = other.strokeEnd
-        lineWidth = other.lineWidth; miterLimit = other.miterLimit
-        lineCap = other.lineCap; lineJoin = other.lineJoin
-        lineDashPhase = other.lineDashPhase; lineDashPattern = other.lineDashPattern
-    }
-}
-
 @objc @implementation
 extension CAShapeLayer {
     @nonobjc private let shape = ShapeLayerState()
@@ -69,8 +45,8 @@ extension CAShapeLayer {
 
     /// The rule that decides what a self-crossing path fills.
     @objc var fillRule: CAShapeLayerFillRule {
-        get { shape.fillRule }
-        set { updateValue("fillRule", in: shape, \.fillRule, to: newValue) }
+        get { CAShapeLayerFillRule(rawValue: shape.fillRule) }
+        set { updateValue("fillRule", in: shape, \.fillRule, to: newValue.rawValue) }
     }
 
     /// The stroke color.
@@ -105,14 +81,14 @@ extension CAShapeLayer {
 
     /// The shape of the stroke's ends.
     @objc var lineCap: CAShapeLayerLineCap {
-        get { shape.lineCap }
-        set { updateValue("lineCap", in: shape, \.lineCap, to: newValue) }
+        get { CAShapeLayerLineCap(rawValue: shape.lineCap) }
+        set { updateValue("lineCap", in: shape, \.lineCap, to: newValue.rawValue) }
     }
 
     /// The shape of the stroke where segments meet.
     @objc var lineJoin: CAShapeLayerLineJoin {
-        get { shape.lineJoin }
-        set { updateValue("lineJoin", in: shape, \.lineJoin, to: newValue) }
+        get { CAShapeLayerLineJoin(rawValue: shape.lineJoin) }
+        set { updateValue("lineJoin", in: shape, \.lineJoin, to: newValue.rawValue) }
     }
 
     /// How far into the dash pattern the stroke starts.

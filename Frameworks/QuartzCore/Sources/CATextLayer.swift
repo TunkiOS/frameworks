@@ -3,30 +3,6 @@ import CoreText
 import Foundation
 import QuartzCorePrivate
 
-/// The values of a text layer, apart from the layer's own.
-private final class TextLayerState {
-    var string: Any?
-    /// The font as set; `fontIsSet` tells a font set to nil from one never set.
-    var font: CFTypeRef?
-    var fontIsSet = false
-    var fontSize: CGFloat = 36
-    var foregroundColor: CGColor? = sRGBColor(1, 1, 1)
-    var wrapped = false
-    var truncationMode = CATextLayerTruncationMode(rawValue: "none")
-    var alignmentMode = CATextLayerAlignmentMode(rawValue: "natural")
-    var allowsFontSubpixelQuantization = false
-
-    func copyValues(from other: TextLayerState) {
-        string = other.string; font = other.font; fontIsSet = other.fontIsSet; fontSize = other.fontSize
-        foregroundColor = other.foregroundColor; wrapped = other.wrapped
-        truncationMode = other.truncationMode; alignmentMode = other.alignmentMode
-        allowsFontSubpixelQuantization = other.allowsFontSubpixelQuantization
-    }
-
-    /// The font reported while none has been set: Helvetica, at the default size.
-    static let defaultFont: CFTypeRef = CTFontCreateWithName("Helvetica" as CFString, 36, nil)
-}
-
 /// The keys whose change asks for the text to be drawn again.
 private let keysThatRedraw: Set<String> = [
     "string", "font", "fontSize", "foregroundColor", "alignmentMode",
@@ -105,14 +81,14 @@ extension CATextLayer {
 
     /// How text that does not fit is shortened.
     @objc var truncationMode: CATextLayerTruncationMode {
-        get { text.truncationMode }
-        set { updateValue("truncationMode", in: text, \.truncationMode, to: newValue) }
+        get { CATextLayerTruncationMode(rawValue: text.truncationMode) }
+        set { updateValue("truncationMode", in: text, \.truncationMode, to: newValue.rawValue) }
     }
 
     /// How the text is placed across the layer.
     @objc var alignmentMode: CATextLayerAlignmentMode {
-        get { text.alignmentMode }
-        set { updateValue("alignmentMode", in: text, \.alignmentMode, to: newValue) }
+        get { CATextLayerAlignmentMode(rawValue: text.alignmentMode) }
+        set { updateValue("alignmentMode", in: text, \.alignmentMode, to: newValue.rawValue) }
     }
 
     /// Whether glyph positions may snap to whole points of the font's size.

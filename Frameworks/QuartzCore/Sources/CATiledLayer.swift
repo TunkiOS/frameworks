@@ -2,17 +2,6 @@ import CoreGraphics
 import Foundation
 import QuartzCorePrivate
 
-/// The values of a tiled layer, apart from the layer's own.
-private final class TiledLayerState {
-    var tileSize = CGSize(width: 256, height: 256)
-    var levelsOfDetail = 1
-    var levelsOfDetailBias = 0
-
-    func copyValues(from other: TiledLayerState) {
-        tileSize = other.tileSize; levelsOfDetail = other.levelsOfDetail; levelsOfDetailBias = other.levelsOfDetailBias
-    }
-}
-
 @objc @implementation
 extension CATiledLayer {
     @nonobjc private let tiles = TiledLayerState()

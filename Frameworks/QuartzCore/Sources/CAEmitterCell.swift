@@ -2,49 +2,6 @@ import CoreGraphics
 import Foundation
 import QuartzCorePrivate
 
-/// The values of an emitter cell.
-private final class EmitterCellState {
-    var name: String?
-    var enabled = true
-    var birthRate: Float = 0
-    var lifetime: Float = 0
-    var lifetimeRange: Float = 0
-    var emissionLatitude: CGFloat = 0
-    var emissionLongitude: CGFloat = 0
-    var emissionRange: CGFloat = 0
-    var velocity: CGFloat = 0
-    var velocityRange: CGFloat = 0
-    var xAcceleration: CGFloat = 0
-    var yAcceleration: CGFloat = 0
-    var zAcceleration: CGFloat = 0
-    var scale: CGFloat = 1
-    var scaleRange: CGFloat = 0
-    var scaleSpeed: CGFloat = 0
-    var spin: CGFloat = 0
-    var spinRange: CGFloat = 0
-    var redRange: Float = 0
-    var greenRange: Float = 0
-    var blueRange: Float = 0
-    var alphaRange: Float = 0
-    var redSpeed: Float = 0
-    var greenSpeed: Float = 0
-    var blueSpeed: Float = 0
-    var alphaSpeed: Float = 0
-    var contentsScale: CGFloat = 1
-    var minificationFilterBias: Float = 0
-    var color: CGColor? = sRGBColor(1, 1, 1)
-    var contents: Any?
-    var contentsRect = CGRect(x: 0, y: 0, width: 1, height: 1)
-    var minificationFilter = "linear"
-    var magnificationFilter = "linear"
-    var emitterCells: [CAEmitterCell]?
-    var style: [AnyHashable: Any]?
-    /// Values stored under keys the cell does not define.
-    var extra: [String: Any] = [:]
-    /// The keys that have been set, which are the ones worth archiving.
-    var assigned: Set<String> = []
-}
-
 @objc @implementation
 extension CAEmitterCell {
     @nonobjc private let cell = EmitterCellState()
@@ -282,8 +239,8 @@ extension CAEmitterCell {
 
     /// Cells whose particles are made by each particle of this one.
     @objc var emitterCells: [CAEmitterCell]? {
-        get { cell.emitterCells }
-        set { put("emitterCells", \.emitterCells, newValue) }
+        get { cell.emitterCells as? [CAEmitterCell] }
+        set { put("emitterCells", \.emitterCells, newValue.map { $0 as [AnyObject] }) }
     }
 
     /// Values for the cell's properties, by key.
