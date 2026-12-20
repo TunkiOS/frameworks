@@ -56,4 +56,3 @@ public final class WiFiNetworkState: @unchecked Sendable {
         lock.unlock()
     }
 }
-
