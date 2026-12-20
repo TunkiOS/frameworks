@@ -85,10 +85,12 @@ final class Server: NSObject, CBPeripheralManagerDelegate {
     var additions = 0
     var read: CBATTRequest?
     var subscribed: CBCentral?
+    var readyToUpdate = 0
     func peripheralManagerDidUpdateState(_ peripheral: CBPeripheralManager) { ready = peripheral.state == .poweredOn }
     func peripheralManager(_ peripheral: CBPeripheralManager, didAdd service: CBService, error: Error?) { precondition(error == nil); additions += 1 }
     func peripheralManager(_ peripheral: CBPeripheralManager, didReceiveRead request: CBATTRequest) { read = request }
     func peripheralManager(_ peripheral: CBPeripheralManager, central: CBCentral, didSubscribeTo characteristic: CBCharacteristic) { subscribed = central }
+    func peripheralManagerIsReady(toUpdateSubscribers peripheral: CBPeripheralManager) { readyToUpdate += 1 }
 }
 let server = Server()
 let serverManager = CBPeripheralManager(delegate: server, queue: nil)
@@ -111,6 +113,16 @@ wait("subscription") { server.subscribed != nil }
 precondition(serverManager.updateValue(Data([1]), for: local, onSubscribedCentrals: [server.subscribed!]))
 let count = hook("MockNotifyCount", (@convention(c) () -> Int32).self)
 wait("targeted notification") { count() == 1 }
+let setFull = hook("MockSetNotifyFull", (@convention(c) (Int32) -> Void).self)
+setFull(1)
+precondition(!serverManager.updateValue(Data([2]), for: local, onSubscribedCentrals: [server.subscribed!]))
+precondition(!serverManager.updateValue(Data([3]), for: local, onSubscribedCentrals: nil))
+precondition(count() == 1)
+setFull(0)
+wait("notification capacity") { server.readyToUpdate == 1 }
+precondition(serverManager.updateValue(Data([2]), for: local, onSubscribedCentrals: nil))
+wait("notification after readiness") { count() == 2 }
+precondition(server.readyToUpdate == 1)
 serverManager.remove(service)
 let published = hook("MockPublishedServiceCount", (@convention(c) () -> Int32).self)
 wait("service removal") { published() == 0 }
