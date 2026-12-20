@@ -5,7 +5,7 @@
 #include <CoreGraphics/CGPath.h>
 
 /// An opaque graphics drawing destination.
-typedef struct CGContext *CGContextRef;
+typedef struct CF_BRIDGED_TYPE(id) CGContext *CGContextRef;
 
 /// How a path is filled or stroked.
 typedef CF_ENUM(int32_t, CGPathDrawingMode) {
@@ -15,6 +15,9 @@ typedef CF_ENUM(int32_t, CGPathDrawingMode) {
     kCGPathFillStroke,
     kCGPathEOFillStroke
 };
+
+/// The Core Foundation type identity of a context.
+extern CFTypeID CGContextGetTypeID(void) API_AVAILABLE(macos(10.2), ios(2.0));
 
 /// Retains a graphics context.
 extern CGContextRef CGContextRetain(CGContextRef c) API_AVAILABLE(macos(10.0), ios(2.0));
