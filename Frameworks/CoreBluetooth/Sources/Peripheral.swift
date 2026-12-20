@@ -88,9 +88,7 @@ extension CBPeripheral {
 
     @objc(openL2CAPChannel:)
     func openL2CAPChannel(_ PSM: CBL2CAPPSM) {
-        manager?.refuse(self, "opening an L2CAP channel") { delegate, peripheral, error in
-            delegate.peripheral?(peripheral, didOpen: nil, error: error)
-        }
+        manager?.openL2CAPChannel(of: self, psm: PSM)
     }
 }
 
