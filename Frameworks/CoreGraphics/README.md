@@ -57,6 +57,16 @@ saved drawing states and accept color objects and component arrays.
 Color matching uses model conversion and indexed palettes. ICC-aware matching
 and native pattern tiling remain incomplete.
 
+## Gradients, functions and shadings
+
+The documented CGGradient, CGFunction and CGShading interfaces include HDR
+headroom, reference lifetimes, function input and output bounds, axial and
+radial geometry, and independent extension flags. CoreGraphicsPrivate contains
+the gradient values, callback storage and shading sampling. Bitmap rendering
+uses Silica's gradient drawing with Onyx2D. Shadings are sampled when drawn;
+exact continuous callback rendering and ICC-aware color interpolation remain
+incomplete.
+
 ## Verification
 
 - `Scripts/test-coregraphics-affine.sh` builds a standalone framework and checks
@@ -73,6 +83,8 @@ and native pattern tiling remain incomplete.
   callback lifetimes and Core Foundation type identifiers against SDK behavior.
 - `Scripts/test-coregraphics-color-values.sh` checks color component ranges,
   pattern ownership, HDR headroom and drawing color state.
+- `Scripts/test-coregraphics-gradients.sh` verifies gradient creation, extension
+  flags, shading drawing and callback ownership against the public SDK.
 - The released dependency graph and path and bitmap tests have been verified
   on arm64 macOS.
 
