@@ -1,10 +1,23 @@
 import Foundation
 import SpriteCore
 import SpriteGraph
+import SpriteKitPrivate
+import SpritePhysics
 
 /// The engine scene behind an SKScene. It passes the engine's per-frame and
 /// view callbacks to the SKScene, and to its delegate when it has one.
 final class SKHostedScene: SpriteGraph.Scene {
+    /// The SKPhysicsWorld that wraps this scene's engine world, made when first asked for.
+    var physicsWrapper: SKPhysicsWorld?
+
+    override init(size: Vector2) {
+        super.init(size: size)
+        // SpriteKit's world: gravity of 9.8 meters a second squared at 150 points to the meter, and
+        // bodies pushed only by what their own collision masks name.
+        physicsWorld.gravity = PhysicsUnits.engineGravity(Vector2(0, -9.8))
+        physicsWorld.collisionRule = .oneSided
+    }
+
     private var host: SKScene? { owner as? SKScene }
     private var clock: TimeInterval { ProcessInfo.processInfo.systemUptime }
 
