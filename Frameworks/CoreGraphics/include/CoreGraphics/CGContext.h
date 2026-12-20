@@ -5,7 +5,8 @@
 #include <CoreGraphics/CGPath.h>
 
 /// An opaque graphics drawing destination.
-typedef struct CGContext *CGContextRef;
+typedef struct CF_BRIDGED_TYPE(id) CGContext *CGContextRef;
+#include <CoreGraphics/CGColor.h>
 
 /// How a path is filled or stroked.
 typedef CF_ENUM(int32_t, CGPathDrawingMode) {
@@ -15,6 +16,9 @@ typedef CF_ENUM(int32_t, CGPathDrawingMode) {
     kCGPathFillStroke,
     kCGPathEOFillStroke
 };
+
+/// The Core Foundation type identity of a context.
+extern CFTypeID CGContextGetTypeID(void) API_AVAILABLE(macos(10.2), ios(2.0));
 
 /// Retains a graphics context.
 extern CGContextRef CGContextRetain(CGContextRef c) API_AVAILABLE(macos(10.0), ios(2.0));
@@ -28,6 +32,26 @@ extern void CGContextRestoreGState(CGContextRef c) API_AVAILABLE(macos(10.0), io
 extern void CGContextSetRGBFillColor(CGContextRef c, CGFloat red, CGFloat green, CGFloat blue, CGFloat alpha) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Sets the red, green, blue and alpha components of the stroke.
 extern void CGContextSetRGBStrokeColor(CGContextRef c, CGFloat red, CGFloat green, CGFloat blue, CGFloat alpha) API_AVAILABLE(macos(10.0), ios(2.0));
+/// Selects a device-gray fill color.
+extern void CGContextSetGrayFillColor(CGContextRef _Nullable c, CGFloat gray, CGFloat alpha) API_AVAILABLE(macos(10.0), ios(2.0));
+/// Selects a device-gray stroke color.
+extern void CGContextSetGrayStrokeColor(CGContextRef _Nullable c, CGFloat gray, CGFloat alpha) API_AVAILABLE(macos(10.0), ios(2.0));
+/// Selects a device-CMYK fill color.
+extern void CGContextSetCMYKFillColor(CGContextRef _Nullable c, CGFloat cyan, CGFloat magenta, CGFloat yellow, CGFloat black, CGFloat alpha) API_AVAILABLE(macos(10.0), ios(2.0));
+/// Selects a device-CMYK stroke color.
+extern void CGContextSetCMYKStrokeColor(CGContextRef _Nullable c, CGFloat cyan, CGFloat magenta, CGFloat yellow, CGFloat black, CGFloat alpha) API_AVAILABLE(macos(10.0), ios(2.0));
+/// Sets the fill color and space using a color object.
+extern void CGContextSetFillColorWithColor(CGContextRef _Nullable c, CGColorRef _Nullable color) API_AVAILABLE(macos(10.3), ios(2.0));
+/// Sets the stroke color and space using a color object.
+extern void CGContextSetStrokeColorWithColor(CGContextRef _Nullable c, CGColorRef _Nullable color) API_AVAILABLE(macos(10.3), ios(2.0));
+/// Selects a fill color space and resets the color.
+extern void CGContextSetFillColorSpace(CGContextRef _Nullable c, CGColorSpaceRef _Nullable space) API_AVAILABLE(macos(10.0), ios(2.0));
+/// Selects a stroke color space and resets the color.
+extern void CGContextSetStrokeColorSpace(CGContextRef _Nullable c, CGColorSpaceRef _Nullable space) API_AVAILABLE(macos(10.0), ios(2.0));
+/// Sets fill components in the current fill space.
+extern void CGContextSetFillColor(CGContextRef _Nullable c, const CGFloat * _Nullable components) API_AVAILABLE(macos(10.0), ios(2.0));
+/// Sets stroke components in the current stroke space.
+extern void CGContextSetStrokeColor(CGContextRef _Nullable c, const CGFloat * _Nullable components) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Sets global opacity.
 extern void CGContextSetAlpha(CGContextRef c, CGFloat alpha) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Sets the stroke width.

@@ -5,6 +5,7 @@ import Silica
 
 private final class NativePath: NSObject {
     let storage: PathStorage
+    @objc(_cfTypeID) func cfTypeID() -> UInt { NativeGraphicsTypeID.path }
     init(_ path: Silica.Path = Silica.Path()) { storage = PathStorage(path: path) }
 }
 
@@ -44,7 +45,7 @@ private func edit(_ handle: OpaquePointer?, _ matrix: UnsafePointer<CGAffineTran
 }
 
 @c(CGPathGetTypeID)
-public func pathTypeID() -> UInt { CFGetTypeID(NativePath()) }
+public func pathTypeID() -> UInt { NativeGraphicsTypeID.path }
 
 @c(CGPathCreateMutable)
 public func createMutablePath() -> OpaquePointer { makePath(Silica.Path()) }

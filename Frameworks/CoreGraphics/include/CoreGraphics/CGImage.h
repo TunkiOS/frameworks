@@ -3,7 +3,7 @@
 #include <stddef.h>
 
 /// An immutable image.
-typedef struct CGImage *CGImageRef;
+typedef struct CF_BRIDGED_TYPE(id) CGImage *CGImageRef;
 
 /// Indicates whether and where a bitmap stores its alpha component.
 typedef CF_ENUM(uint32_t, CGImageAlphaInfo) {
@@ -29,6 +29,9 @@ enum {
     kCGBitmapByteOrder16Big = 0x3000,
     kCGBitmapByteOrder32Big = 0x4000
 };
+
+/// The Core Foundation type identity of an image.
+extern CFTypeID CGImageGetTypeID(void) API_AVAILABLE(macos(10.2), ios(2.0));
 
 /// Retains an image.
 extern CGImageRef CGImageRetain(CGImageRef image) API_AVAILABLE(macos(10.0), ios(2.0));
