@@ -1,5 +1,6 @@
 import AppKit
 import Foundation
+import CoreGraphics
 
 private func near(_ a: CGFloat, _ b: CGFloat, _ tolerance: CGFloat = 0.0001) -> Bool { abs(a - b) < tolerance }
 
@@ -19,6 +20,18 @@ func runColorTests() {
         let decoded = NSColorSpace(iccProfileData: data)
         check(decoded?.colorSpaceModel == .rgb, "ICC profile can construct RGB space")
     }
+    let p3 = [CGFloat(0.2), 0.3, 0.4, 0.5].withUnsafeBufferPointer {
+        NSColor(colorSpace: .displayP3, components: $0.baseAddress!, count: $0.count)
+    }
+    check(p3.colorSpace === NSColorSpace.displayP3 && near(p3.alphaComponent, 0.5), "an explicit color preserves its original space")
+    check(p3.cgColor.colorSpace == NSColorSpace.displayP3.cgColorSpace, "the CGColor uses the original color space")
+    let converted = p3.usingColorSpace(.sRGB)
+    check(converted?.colorSpace === NSColorSpace.sRGB && near(converted?.alphaComponent ?? 0, 0.5), "color conversion preserves alpha and destination space")
+    check(p3.usingColorSpace(.displayP3) === p3, "conversion to the same space preserves identity")
+    let bridged = NSColor(cgColor: p3.cgColor)
+    check(bridged?.colorSpace.cgColorSpace == p3.colorSpace.cgColorSpace, "CGColor bridges back with its space")
+    check(NSColor(red: 2, green: -1, blue: 0, alpha: 1).colorSpace === NSColorSpace.extendedSRGB, "RGB outside unit range uses extended sRGB")
+    check(NSColor(white: 2, alpha: 1).colorSpace === NSColorSpace.extendedGenericGamma22Gray, "white outside unit range uses extended gray")
     let outside = NSColor(hue: 1.2, saturation: 0, brightness: 0.4, alpha: 1)
     check(outside.redComponent == 0 && outside.greenComponent == 0 && outside.blueComponent == 0, "invalid hue gives black")
     let extended = NSColor(hue: 0.2, saturation: -1, brightness: 1, alpha: 1)
