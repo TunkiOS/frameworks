@@ -1,3 +1,4 @@
+#if os(macOS)
 import Foundation
 
 // A button cell: its value is its state, its text is a separate title.
@@ -189,3 +190,4 @@ extension NSButtonCell {
     /// Yes: buttons are followed with the mouse.
     @objc public override var _compatTracksMouse: Bool { true }
 }
+#endif
