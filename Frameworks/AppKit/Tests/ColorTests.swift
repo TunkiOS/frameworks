@@ -9,6 +9,21 @@ private func bytes(_ color: NSColor) -> [Int] {
 }
 
 func runColorTests() {
+    let standard = NSColorSpace.sRGB
+    check(standard.numberOfColorComponents == 3 && standard.colorSpaceModel == .rgb, "standard color-space model and components")
+    check(standard.cgColorSpace != nil && standard.iccProfileData != nil, "standard profile")
+    check(NSColorSpace.sRGB === standard && NSColorSpace.deviceGray.numberOfColorComponents == 1, "shared spaces")
+    check(NSColorSpace.genericCMYK.numberOfColorComponents == 4, "CMYK components")
+    check(NSColorSpace.availableColorSpaces(with: .gray).allSatisfy { $0.colorSpaceModel == .gray }, "filter color spaces by model")
+    if let data = standard.iccProfileData {
+        let decoded = NSColorSpace(iccProfileData: data)
+        check(decoded?.colorSpaceModel == .rgb, "ICC profile can construct RGB space")
+    }
+    let outside = NSColor(hue: 1.2, saturation: 0, brightness: 0.4, alpha: 1)
+    check(outside.redComponent == 0 && outside.greenComponent == 0 && outside.blueComponent == 0, "invalid hue gives black")
+    let extended = NSColor(hue: 0.2, saturation: -1, brightness: 1, alpha: 1)
+    check(near(extended.redComponent, 1.2) && near(extended.greenComponent, 1) && near(extended.blueComponent, 2), "extended saturation")
+
     // Spaces and kinds.
     let rgb = NSColor(red: 0.1, green: 0.2, blue: 0.3, alpha: 0.4)
     check(rgb.type == .componentBased && rgb.colorSpaceName.rawValue == "NSCustomColorSpace" && rgb.numberOfComponents == 4, "red:green:blue:alpha: is sRGB with four components")
