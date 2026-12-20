@@ -16,6 +16,8 @@ struct Framework {
     var hasConstants = false
     /// False while only the shared Swift module exists and the Objective-C interface is pending.
     var hasNativeInterface = true
+    /// Frameworks the Swift implementation imports, by platform, without importing their headers.
+    var platformDependencies: [(name: String, platforms: [Platform])] = []
     var objcPlatforms: [Platform] = [.macOS, .iOS, .macCatalyst]
 }
 
@@ -37,7 +39,8 @@ let frameworks = [
     Framework(name: "CarPlay", dependencies: ["UIKit"], hasConstants: true, objcPlatforms: [.iOS, .macCatalyst]),
     Framework(name: "MetricKit", hasPrivate: true),
     Framework(name: "LocalAuthentication", hasPrivate: true, hasConstants: true),
-    Framework(name: "SpriteKit", hasPrivate: true, privateDependencies: [.product(name: "SpriteCore", package: "swift-sprite"), .product(name: "SpriteGraph", package: "swift-sprite"), .product(name: "SpritePhysics", package: "swift-sprite")], hasNativeInterface: false),
+    Framework(name: "SpriteKit", hasPrivate: true, privateDependencies: [.product(name: "SpriteCore", package: "swift-sprite"), .product(name: "SpriteGraph", package: "swift-sprite"), .product(name: "SpritePhysics", package: "swift-sprite")], privateIsDynamic: true,
+              platformDependencies: [("AppKit", [.macOS]), ("UIKit", [.iOS, .macCatalyst])]),
 ]
 let packageDependencies: [Package.Dependency] = [
     .package(url: "https://github.com/TunkiOS/Platform.git", exact: "0.2.0"),
@@ -59,7 +62,7 @@ let frameworks = [
     Framework(name: "UIKit", hasPrivate: true),
     Framework(name: "CoreMIDI", hasPrivate: true),
     Framework(name: "MobileWiFi", hasPrivate: true),
-    Framework(name: "SpriteKit", hasPrivate: true, privateDependencies: [.product(name: "SpriteCore", package: "swift-sprite"), .product(name: "SpriteGraph", package: "swift-sprite"), .product(name: "SpritePhysics", package: "swift-sprite")], hasNativeInterface: false),
+    Framework(name: "SpriteKit", hasPrivate: true, privateDependencies: [.product(name: "SpriteCore", package: "swift-sprite"), .product(name: "SpriteGraph", package: "swift-sprite"), .product(name: "SpritePhysics", package: "swift-sprite")], privateIsDynamic: true),
 ]
 let packageDependencies: [Package.Dependency] = []
 #endif
@@ -145,6 +148,9 @@ for framework in frameworks where !(withoutHIToolbox && framework.name == "HIToo
     if framework.hasPrivate { dependencies.append(.target(name: "\(name)Private")) }
     for other in framework.dependencies {
         dependencies.append(.target(name: other))
+    }
+    for other in framework.platformDependencies {
+        dependencies.append(.target(name: other.name, condition: .when(platforms: other.platforms)))
     }
     if framework.usesPlatform {
         dependencies.append(.product(name: "CTKP", package: "Platform"))
