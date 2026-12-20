@@ -51,3 +51,30 @@ func sdkInitializer(_ columns: Int, _ rows: Int, _ source: [SIMD2<Float>], _ des
 let allocated = (SKWarpGeometryGrid.self as NSObject.Type).perform(NSSelectorFromString("alloc")).takeUnretainedValue() as! SKWarpGeometryGrid
 let viaSDK = sdkInitializer(2, 1, [], moved, allocated)
 precondition(viaSDK.vertexCount == 6 && viaSDK.destPosition(at: 2) == SIMD2<Float>(2, 0))
+
+// The scene graph: hierarchy, transforms, names and coordinate conversion.
+let root = SKNode()
+let childA = SKNode(), childB = SKNode()
+childA.name = "a"; childB.name = "b"
+root.addChild(childA); root.insertChild(childB, at: 0)
+precondition(root.children == [childB, childA])
+precondition(childA.parent === root && root.childNode(withName: "b") === childB)
+childA.position = CGPoint(x: 10, y: 20)
+childA.zRotation = 0
+precondition(childA.convert(CGPoint(x: 1, y: 1), to: root) == CGPoint(x: 11, y: 21))
+childA.setScale(2)
+precondition(childA.xScale == 2 && childA.yScale == 2)
+childB.removeFromParent()
+precondition(root.children == [childA] && childB.parent == nil)
+let world = SKScene(size: CGSize(width: 320, height: 480))
+world.addChild(root)
+precondition(root.scene === world && childA.scene === world && world.size.height == 480)
+world.scaleMode = .aspectFit
+precondition(world.scaleMode == .aspectFit)
+world.backgroundColor = SKColor(red: 1, green: 0, blue: 0, alpha: 1)
+var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+world.backgroundColor.getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+precondition(red == 1 && green == 0)
+let camera = SKCameraNode()
+world.camera = camera
+precondition(world.camera === camera)
