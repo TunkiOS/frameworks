@@ -2,6 +2,7 @@
 #import <Metal/Metal.h>
 #import <Foundation/Foundation.h>
 #include <assert.h>
+#include <math.h>
 
 int main() {
     @autoreleasepool {
@@ -37,6 +38,22 @@ int main() {
         assert(copy && CGRectEqualToRect(copy.bounds, root.bounds));
         [client invalidate];
         assert(client.layer == nil);
-        puts("QuartzCore renderer, EDR and remote-layer ABI passed");
+        assert(fabs([CALayer cornerCurveExpansionFactor:kCACornerCurveContinuous] - 1.528665) < 0.000001);
+        CALayer *parent = [CALayer layer], *child = [CALayer layer];
+        parent.bounds = CGRectMake(0, 0, 100, 100);
+        child.frame = CGRectMake(10, 20, 30, 40);
+        child.autoresizingMask = kCALayerMinXMargin | kCALayerWidthSizable;
+        [parent addSublayer:child];
+        parent.bounds = CGRectMake(0, 0, 160, 100);
+        assert(CGRectEqualToRect(child.frame, CGRectMake(50, 20, 50, 40)));
+        assert([child shouldArchiveValueForKey:@"bounds"]);
+        CATransform3D transform = CATransform3DMakeTranslation(1, 2, 3);
+        NSValue *wrapped = [NSValue valueWithCATransform3D:transform];
+        assert(CATransform3DEqualToTransform(wrapped.CATransform3DValue, transform));
+        [CATransaction begin];
+        [CATransaction setAnimationTimingFunction:[CAMediaTimingFunction functionWithName:kCAMediaTimingFunctionLinear]];
+        assert(CATransaction.animationTimingFunction != nil);
+        [CATransaction commit];
+        puts("QuartzCore renderer, EDR and layer layout ABI passed");
     }
 }
