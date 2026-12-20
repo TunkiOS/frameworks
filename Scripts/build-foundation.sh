@@ -8,7 +8,7 @@
 # libswiftFoundation.dylib in the directory given.
 #
 # The Swift module is built over the SDK's Objective-C Foundation headers,
-# as Apple's Foundation overlay is, and takes in Foundation/Sources: the
+# as Apple's Foundation overlay is, and takes in Overlays/Foundation/Sources: the
 # bridging between the two, the part of Apple's Foundation that
 # swift-foundation leaves to Apple's own build.
 #
@@ -132,7 +132,7 @@ done
 settings+=(-enable-upcoming-feature InferSendableFromCaptures -enable-upcoming-feature MemberImportVisibility)
 
 sources=()
-while IFS= read -r file; do sources+=("$file"); done < <(find "$merged" "$root/Foundation/Sources" -name '*.swift' | sort)
+while IFS= read -r file; do sources+=("$file"); done < <(find "$merged" "$root/Overlays/Foundation/Sources" -name '*.swift' | sort)
 shims=$foundation/Sources/_FoundationCShims/include
 icu=$packages/swift-foundation-icu/icuSources/include
 xcrun --sdk "$platform" swiftc -target "$target" -sdk "$sdk" ${cpu[@]+"${cpu[@]}"} \
