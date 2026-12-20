@@ -14,11 +14,11 @@
 #define MAX_EVENTS 128
 #define DEVICE "AA:BB:CC:00:00:01"
 
-enum Kind { kState, kDiscovered, kConnected, kDisconnected, kServices, kCharacteristics, kValue, kWritten, kSubscribe, kServerRead, kServerWrite };
+enum Kind { kState, kDiscovered, kConnected, kDisconnected, kServices, kCharacteristics, kValue, kWritten, kSubscribe, kServerRead, kServerWrite, kGATTServices, kGATTIncluded, kGATTCharacteristics, kGATTDescriptors, kGATTValue, kGATTWritten, kGATTNotify, kGATTPublished, kGATTUnpublished, kGATTServerRead, kGATTSubscription, kGATTServerNotify };
 
 typedef struct Event {
     enum Kind kind;
-    uint64_t request;
+    uint64_t request, instance;
     TKPStatus status;
     char a[48], b[48];
     uint8_t bytes[64];
@@ -31,6 +31,9 @@ static Event queue[MAX_EVENTS];
 static size_t head, tail;
 static TKPBluetoothHandler handler;
 static TKPBluetoothServerHandler server;
+static TKPGATTClientHandler gattClient;
+static TKPGATTServerHandler gattServer;
+static uint64_t publishedInstance, lastInstance;
 static TKPBluetoothState radioState = kTKPBluetoothStatePoweredOn;
 static bool scanning, advertising, notifyFull, notifying;
 static char advertisedName[48], advertisedServices[128];
@@ -65,6 +68,26 @@ static size_t pump(double timeout) {
         pthread_mutex_unlock(&lock);
         count++;
         switch (e.kind) {
+        case kGATTServices: case kGATTIncluded: case kGATTCharacteristics: case kGATTDescriptors: {
+            TKPGATTAttributeInstance entries[2] = {{1, kTKPGATTServiceInstance, "180D", 0, true}, {2, kTKPGATTServiceInstance, "180D", 0, true}};
+            size_t length = 2;
+            if (e.kind == kGATTIncluded) { entries[0].identifier = 3; entries[0].primary = false; length = 1; }
+            if (e.kind == kGATTCharacteristics) {
+                entries[0] = (TKPGATTAttributeInstance){10, kTKPGATTCharacteristicInstance, "2A37", 0x12, false};
+                entries[1] = (TKPGATTAttributeInstance){11, kTKPGATTCharacteristicInstance, "2A37", 0x1A, false};
+            }
+            if (e.kind == kGATTDescriptors) { entries[0] = (TKPGATTAttributeInstance){20, kTKPGATTDescriptorInstance, "2901", 0, false}; length = 1; }
+            if (gattClient.discovered) gattClient.discovered(gattClient.context, e.request, e.a, e.instance, entries[0].kind, entries, length, (TKPGATTResult){kTKPStatusSuccess, NULL, 0});
+            break;
+        }
+        case kGATTValue: if (gattClient.valueUpdated) gattClient.valueUpdated(gattClient.context, e.request, e.a, e.instance, e.bytes, e.length, (TKPGATTResult){0}); break;
+        case kGATTWritten: if (gattClient.writeFinished) gattClient.writeFinished(gattClient.context, e.request, e.a, e.instance, (TKPGATTResult){0}); break;
+        case kGATTNotify: if (gattClient.notificationsChanged) gattClient.notificationsChanged(gattClient.context, e.request, e.a, e.instance, e.flag, (TKPGATTResult){0}); break;
+        case kGATTPublished: if (gattServer.published) gattServer.published(gattServer.context, e.request, e.instance, (TKPGATTResult){0}); break;
+        case kGATTUnpublished: if (gattServer.unpublished) gattServer.unpublished(gattServer.context, e.request, e.instance, (TKPGATTResult){0}); break;
+        case kGATTServerRead: if (gattServer.read) gattServer.read(gattServer.context, "test-transaction", e.a, e.instance, 0, 20); break;
+        case kGATTSubscription: if (gattServer.subscriptionChanged) gattServer.subscriptionChanged(gattServer.context, e.a, e.instance, 1); break;
+        case kGATTServerNotify: if (gattServer.notificationFinished) gattServer.notificationFinished(gattServer.context, e.request, e.a, e.instance, (TKPGATTResult){0}); break;
         case kState: if (handler.stateChanged) handler.stateChanged(handler.context, radioState); break;
         case kDiscovered: if (handler.deviceDiscovered) handler.deviceDiscovered(handler.context, e.a, e.b, -40, e.bytes, e.length); break;
         case kConnected: if (handler.connected) handler.connected(handler.context, e.request, e.a, e.status); break;
@@ -186,6 +209,55 @@ static TKPStatus notifyValue(const char *characteristic, const uint8_t *value, s
     return kTKPStatusSuccess;
 }
 
+static void setGattClient(const TKPGATTClientHandler *value) { if (value) gattClient = *value; }
+static void setGattServer(const TKPGATTServerHandler *value) { if (value) gattServer = *value; }
+static TKPStatus gattEvent(enum Kind kind, uint64_t request, const char *device, uint64_t instance) {
+    Event e = {.kind = kind, .request = request, .instance = instance}; copy(e.a, device); push(e); return kTKPStatusSuccess;
+}
+static TKPStatus discoverInstances(uint64_t request, const char *device, bool primary) {
+    (void)primary; return gattEvent(kGATTServices, request, device, 0);
+}
+static TKPStatus discoverIncludes(uint64_t request, const char *device, uint64_t service) { return gattEvent(kGATTIncluded, request, device, service); }
+static TKPStatus discoverChars(uint64_t request, const char *device, uint64_t service) { return gattEvent(kGATTCharacteristics, request, device, service); }
+static TKPStatus discoverDescriptors(uint64_t request, const char *device, uint64_t characteristic) { return gattEvent(kGATTDescriptors, request, device, characteristic); }
+static TKPStatus gattRead(uint64_t request, const char *device, uint64_t attribute, uint16_t offset) {
+    (void)offset; Event e = {.kind = kGATTValue, .request = request, .instance = attribute, .length = 1};
+    copy(e.a, device); e.bytes[0] = (uint8_t)attribute; lastInstance = attribute; push(e); return kTKPStatusSuccess;
+}
+static TKPStatus gattWrite(uint64_t request, const char *device, uint64_t attribute, uint16_t offset, const uint8_t *value, size_t length, bool response) {
+    (void)offset; (void)value; (void)length; (void)response; lastInstance = attribute; return gattEvent(kGATTWritten, request, device, attribute);
+}
+static TKPStatus gattNotify(uint64_t request, const char *device, uint64_t attribute, bool enabled) {
+    Event e = {.kind = kGATTNotify, .request = request, .instance = attribute, .flag = enabled}; copy(e.a, device); push(e); return kTKPStatusSuccess;
+}
+static TKPStatus publishInstance(uint64_t request, const TKPGATTLocalService *service) {
+    publishedServices++; publishedCharacteristics += (int)service->characteristicCount;
+    if (service->characteristicCount) publishedInstance = service->characteristics[0].attribute.identifier;
+    return gattEvent(kGATTPublished, request, NULL, service->identifier);
+}
+static TKPStatus unpublishInstance(uint64_t request, uint64_t service) {
+    publishedServices--; return gattEvent(kGATTUnpublished, request, NULL, service);
+}
+static TKPStatus respondInstance(const char *transaction, uint8_t status, const uint8_t *value, size_t length) {
+    (void)transaction; lastServerResult = status; lastServerLength = length;
+    if (length) memcpy(lastServer, value, length);
+    return kTKPStatusSuccess;
+}
+static TKPStatus notifyInstance(uint64_t request, const char *device, uint64_t attribute, const uint8_t *value, size_t length) {
+    lastInstance = attribute; lastNotifyLength = length;
+    if (length) memcpy(lastNotify, value, length);
+    notifyCount++; return gattEvent(kGATTServerNotify, request, device, attribute);
+}
+static const TKPGATTClientInterface instanceClient = {
+    .size = sizeof instanceClient, .setHandler = setGattClient, .discoverServices = discoverInstances,
+    .discoverIncludedServices = discoverIncludes, .discoverCharacteristics = discoverChars,
+    .discoverDescriptors = discoverDescriptors, .read = gattRead, .write = gattWrite, .setNotifications = gattNotify,
+};
+static const TKPGATTServerInterface instanceServer = {
+    .size = sizeof instanceServer, .setHandler = setGattServer, .publish = publishInstance,
+    .unpublish = unpublishInstance, .respond = respondInstance, .notify = notifyInstance,
+};
+
 static TKPBluetoothInterface radio = {
     .size = sizeof(TKPBluetoothInterface), .version = kTKPBluetoothVersion,
     .setHandler = setHandler, .state = state, .startScan = startScan, .stopScan = stopScan,
@@ -241,3 +313,13 @@ HOOK void MockCentralWrite(const char *central, const char *characteristic, cons
 HOOK int MockLastServerResult(void) { return lastServerResult; }
 HOOK size_t MockLastServerBytes(uint8_t *out, size_t capacity) { size_t n = lastServerLength < capacity ? lastServerLength : capacity; memcpy(out, lastServer, n); return n; }
 HOOK void MockDropPeripheral(void) { Event e = {.kind = kDisconnected, .status = kTKPStatusUnavailable}; copy(e.a, DEVICE); push(e); }
+
+
+HOOK void MockEnableGattInstances(void) {
+    radio.version = kTKPBluetoothInstanceVersion;
+    radio.gattClient = &instanceClient;
+    radio.gattServer = &instanceServer;
+}
+HOOK uint64_t MockLastInstance(void) { return lastInstance; }
+HOOK void MockInstanceRead(void) { lastServerResult = -100; gattEvent(kGATTServerRead, 0, DEVICE, publishedInstance); }
+HOOK void MockInstanceSubscribe(void) { gattEvent(kGATTSubscription, 0, DEVICE, publishedInstance); }
