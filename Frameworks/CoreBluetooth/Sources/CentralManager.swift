@@ -1,6 +1,7 @@
 import CoreBluetoothPrivate
 import Foundation
 import CTKP
+import Darwin
 
 /// A request to the platform that has not finished.
 private enum Pending {
@@ -15,6 +16,7 @@ private enum Pending {
     case writeDescriptor(CBPeripheral, CBDescriptor)
     case notifications(CBPeripheral, CBCharacteristic)
     case rssi(CBPeripheral)
+    case l2cap(CBPeripheral)
 }
 
 @objc @implementation
@@ -194,6 +196,15 @@ extension CBCentralManager {
 // MARK: Requests on a peripheral
 
 extension CBCentralManager {
+    @nonobjc func openL2CAPChannel(of peripheral: CBPeripheral, psm: UInt16) {
+        guard requireConnection(peripheral, { $0.peripheral?(peripheral, didOpen: nil, error: $1) }) else { return }
+        submit(.l2cap(peripheral), call: { number in
+            CBPlatform.shared.l2cap?.pointee.open(number, peripheral.deviceName, psm) ?? .unsupported
+        }, failed: { [self] status in
+            notify(peripheral) { $0.peripheral?(peripheral, didOpen: nil, error: makeError(status)) }
+        })
+    }
+
     @nonobjc func readRSSI(of peripheral: CBPeripheral) {
         guard requireConnection(peripheral, { $0.peripheral?(peripheral, didReadRSSI: NSNumber(value: 127), error: $1) }) else { return }
         submit(.rssi(peripheral), call: { number in
@@ -558,6 +569,17 @@ extension CBCentralManager {
         guard case .notifications(let peripheral, let characteristic)? = pending.removeValue(forKey: request) else { return }
         if error == nil { CBPlatform.shared.locked { characteristic.setNotifying(enabled) } }
         notify(peripheral) { $0.peripheral?(peripheral, didUpdateNotificationStateFor: characteristic, error: error) }
+    }
+
+    func radioChannelOpened(request: UInt64, device: String, psm: UInt16, fd: Int32, status: TKPStatus) {
+        guard case .l2cap(let peripheral)? = pending.removeValue(forKey: request) else {
+            if fd >= 0 { Darwin.close(fd) }
+            return
+        }
+        let channel = status == .success ? CBPlatform.shared.makeChannel(peer: peripheral, psm: psm, fd: fd) : nil
+        if status != .success && fd >= 0 { Darwin.close(fd) }
+        let error: NSError? = channel != nil ? nil : makeError(status == .success ? .unavailable : status)
+        notify(peripheral) { $0.peripheral?(peripheral, didOpen: channel, error: error) }
     }
 
     func radioRSSIRead(request: UInt64, rssi: Int, error: NSError?) {
