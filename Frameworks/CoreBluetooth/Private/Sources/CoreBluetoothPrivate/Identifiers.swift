@@ -1,6 +1,5 @@
+import Bluetooth
 import Foundation
-
-private let baseSuffix: [UInt8] = [0x00, 0x00, 0x10, 0x00, 0x80, 0x00, 0x00, 0x80, 0x5F, 0x9B, 0x34, 0xFB]
 
 /// Hex digits of a byte string, upper case.
 public func hexText(_ bytes: [UInt8]) -> String {
@@ -37,36 +36,31 @@ public func hexBytes(_ text: String) -> [UInt8]? {
     return bytes
 }
 
-/// Shortens a 128-bit UUID built on the Bluetooth base UUID to its 16-bit or 32-bit form.
+/// Shortens a 128-bit Bluetooth UUID to its smallest assigned-number form.
 public func shortenedBluetoothUUID(_ bytes: [UInt8]) -> [UInt8] {
-    guard bytes.count == 16, Array(bytes[4...]) == baseSuffix else { return bytes }
-    if bytes[0] == 0 && bytes[1] == 0 { return Array(bytes[2..<4]) }
-    return Array(bytes[0..<4])
+    guard bytes.count == 16, let encoded = BluetoothUUID(data: Data(bytes)) else { return bytes }
+    let value = UUID(bluetooth: BluetoothUUID(bigEndian: encoded))
+    if let short = UInt16(bluetooth: value) {
+        return Array(Data(BluetoothUUID.bit16(short).bigEndian))
+    }
+    if let short = UInt32(bluetooth: value) {
+        return Array(Data(BluetoothUUID.bit32(short).bigEndian))
+    }
+    return bytes
 }
 
-
-/// Formats a valid two-, four-, or sixteen-byte Bluetooth UUID.
+/// Formats a big-endian Bluetooth UUID of two, four, or sixteen bytes.
 public func bluetoothUUIDText(_ bytes: [UInt8]) -> String {
-    switch bytes.count {
-    case 2, 4: return hexText(bytes)
-    default:
-        let text = hexText(bytes)
-        let chars = Array(text)
-        func part(_ range: Range<Int>) -> String { String(chars[range]) }
-        return [part(0..<8), part(8..<12), part(12..<16), part(16..<20), part(20..<32)].joined(separator: "-")
-    }
+    guard let encoded = BluetoothUUID(data: Data(bytes)) else { return hexText(bytes) }
+    return BluetoothUUID(bigEndian: encoded).rawValue
 }
 
-/// Expands a valid short or full Bluetooth UUID into a Foundation UUID.
+/// Expands a valid big-endian short or full Bluetooth UUID to a Foundation UUID.
 public func expandedBluetoothUUID(_ bytes: [UInt8]) -> UUID {
-    var full: [UInt8]
-    switch bytes.count {
-    case 2: full = [0, 0] + bytes + baseSuffix
-    case 4: full = bytes + baseSuffix
-    default: full = bytes
+    guard let encoded = BluetoothUUID(data: Data(bytes)) else {
+        preconditionFailure("Bluetooth UUIDs contain 2, 4, or 16 bytes")
     }
-    return UUID(uuid: (full[0], full[1], full[2], full[3], full[4], full[5], full[6], full[7],
-                       full[8], full[9], full[10], full[11], full[12], full[13], full[14], full[15]))
+    return UUID(bluetooth: BluetoothUUID(bigEndian: encoded))
 }
 
 /// Maps the platform's device names (an address or a platform identifier) to the stable UUIDs the framework shows, and back.
