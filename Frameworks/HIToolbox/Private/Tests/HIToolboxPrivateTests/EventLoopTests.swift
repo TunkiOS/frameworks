@@ -1,4 +1,5 @@
 import HIToolboxPrivate
+import CoreFoundation
 import Testing
 
 @Test func eventLoopQueueKeepsReferences() throws {
@@ -70,4 +71,21 @@ import Testing
     } else {
         Issue.record("Expected the timer to post a matching event")
     }
+}
+
+@Test func coreFoundationRunLoopServicesCarbonTimers() {
+    let loop = HIToolboxPrivate.EventLoop()
+    #expect(loop.runLoop === CFRunLoopGetCurrent())
+    var fired = false
+    let timer = loop.makeTimer(delay: 0.01, interval: 0) { timer in
+        fired = true
+        #expect(timer.remove())
+    }
+    loop.installTimer(timer)
+    #if canImport(Darwin)
+    CFRunLoopRunInMode(.defaultMode, 0.05, false)
+    #else
+    CFRunLoopRunInMode(kCFRunLoopDefaultMode, 0.05, false)
+    #endif
+    #expect(fired)
 }
