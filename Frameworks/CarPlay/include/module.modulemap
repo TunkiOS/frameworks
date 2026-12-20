@@ -1,0 +1,4 @@
+module CarPlay {
+    umbrella header "CarPlay/CarPlay.h"
+    export *
+}
