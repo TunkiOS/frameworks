@@ -30,6 +30,7 @@ extension CAEmitterCell {
 
     /// The keys a cell archives when they have been set.
     @nonobjc private static let archivedKeys = [
+        "beginTime", "duration", "speed", "timeOffset", "repeatCount", "repeatDuration", "autoreverses", "fillMode",
         "name", "enabled", "birthRate", "lifetime", "lifetimeRange", "emissionLatitude", "emissionLongitude", "emissionRange",
         "velocity", "velocityRange", "xAcceleration", "yAcceleration", "zAcceleration", "scale", "scaleRange", "scaleSpeed",
         "spin", "spinRange", "redRange", "greenRange", "blueRange", "alphaRange", "redSpeed", "greenSpeed", "blueSpeed",
@@ -78,6 +79,54 @@ extension CAEmitterCell {
     @nonobjc private final func put<Value>(_ key: String, _ path: ReferenceWritableKeyPath<EmitterCellState, Value>, _ value: Value) {
         cell[keyPath: path] = value
         cell.assigned.insert(key)
+    }
+
+    /// The cell's beginTime timing setting.
+    @objc var beginTime: CFTimeInterval {
+        get { cell.beginTime }
+        set { put("beginTime", \.beginTime, newValue) }
+    }
+
+    /// The cell's duration timing setting.
+    @objc var duration: CFTimeInterval {
+        get { cell.duration }
+        set { put("duration", \.duration, newValue) }
+    }
+
+    /// The cell's speed timing setting.
+    @objc var speed: Float {
+        get { cell.speed }
+        set { put("speed", \.speed, newValue) }
+    }
+
+    /// The cell's timeOffset timing setting.
+    @objc var timeOffset: CFTimeInterval {
+        get { cell.timeOffset }
+        set { put("timeOffset", \.timeOffset, newValue) }
+    }
+
+    /// The cell's repeatCount timing setting.
+    @objc var repeatCount: Float {
+        get { cell.repeatCount }
+        set { put("repeatCount", \.repeatCount, newValue) }
+    }
+
+    /// The cell's repeatDuration timing setting.
+    @objc var repeatDuration: CFTimeInterval {
+        get { cell.repeatDuration }
+        set { put("repeatDuration", \.repeatDuration, newValue) }
+    }
+
+    /// The cell's autoreverses timing setting.
+    @objc var autoreverses: Bool {
+        get { cell.autoreverses }
+        set { put("autoreverses", \.autoreverses, newValue) }
+    }
+
+    /// The timing fill mode.
+    @objc var fillMode: CAMediaTimingFillMode {
+        get { CAMediaTimingFillMode(rawValue: cell.fillMode) }
+        set { put("fillMode", \.fillMode, newValue.rawValue) }
     }
 
     /// A name for finding the cell.
