@@ -35,6 +35,7 @@ private func bit(of type: NSEvent.EventType) -> UInt64 { UInt64(1) << UInt64(typ
 
 @objc @implementation
 extension NSApplication {
+    private var applicationAppearance: NSAppearance?
     private var appMainMenu: NSMenu?
     private var appWindowsMenu: NSMenu?
     private var appHelpMenu: NSMenu?
@@ -377,5 +378,24 @@ extension NSApplication {
     @objc(_compatSetEventSource:) func _compatSetEventSource(_ source: ((Date) -> Void)?) { appEventSource = source }
     /// Installs what ends the program.
     @objc(_compatSetTerminationHandler:) func _compatSetTerminationHandler(_ handler: (() -> Void)?) { appTerminationHandler = handler }
+}
+@objc(NSAppearanceCustomization) @implementation
+extension NSApplication {
+    @objc var appearance: NSAppearance? {
+        get { applicationAppearance }
+        set {
+            let oldName = effectiveAppearance.name
+            applicationAppearance = newValue
+            if oldName != effectiveAppearance.name {
+                for window in windows where window.appearance == nil {
+                    window.contentView?.notifyInheritedAppearanceChange()
+                }
+            }
+        }
+    }
+
+    @objc var effectiveAppearance: NSAppearance {
+        applicationAppearance ?? NSAppearance.systemAppearance
+    }
 }
 #endif
