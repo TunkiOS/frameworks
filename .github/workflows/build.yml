@@ -144,6 +144,7 @@ jobs:
           Scripts/test-foundation-values.sh
           Scripts/test-foundation-numbers.sh
           Scripts/test-foundation-decimal.sh
+          Scripts/test-foundation-decimal-numbers.sh
 
       # QuartzCorePrivate holds the logic behind QuartzCore; QuartzCore is
       # tested as built for Mac Catalyst and for macOS.
