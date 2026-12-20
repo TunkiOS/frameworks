@@ -173,11 +173,12 @@ Everything else. In particular:
   animation ones already were, so the names compile and carry the right
   strings but are not exported data symbols (Swift cannot write those).
 - `NSValue` boxing of `CATransform3D` (the Swift overlay in `QuartzCore/` has
-  its bridging), `NSSecureCoding`, `CAConstraint`, `constraints`,
-  `hasBeenCommitted`, `contentsAreFlipped`, the `onOrderIn` and `onOrderOut`
-  actions, and the layer subclasses not listed above (`CAMetalLayer`,
-  `CAEAGLLayer`, `CAOpenGLLayer`, `CABackdropLayer`, `CATransformLayer`'s
-  hit-testing and flattening rules).
+  its bridging), `NSSecureCoding`, `hasBeenCommitted`, `contentsAreFlipped`,
+  the `onOrderIn` and `onOrderOut` actions firing, and `CAConstraint`'s
+  secure coding. `CAMetalLayer` and `CAEAGLLayer` keep their settings but
+  have no GPU behind them (`nextDrawable` is nil). `CAOpenGLLayer` (needs CGL,
+  macOS only) and `CABackdropLayer` (not in the public SDK) are absent, and
+  so are `CATransformLayer`'s hit-testing and flattening rules.
 - In the subclasses: `CAEmitterCell`'s `CAMediaTiming`
   and secure-coding conformances, and everything that would use the state:
   drawing a path, text or gradient, tiling, producing the replicated
