@@ -31,6 +31,10 @@ extension NSValue {
         storage.assign(value)
     }
 
+    @nonobjc final func assignBoxedValue(_ value: BoxedValue) {
+        storage.assign(value)
+    }
+
     @objc var objCType: UnsafePointer<CChar> { UnsafePointer(storage.cType) }
 
     @objc(getValue:size:)
