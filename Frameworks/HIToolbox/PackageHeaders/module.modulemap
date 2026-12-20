@@ -1,0 +1,4 @@
+module HIToolboxHeaders {
+    umbrella header "HIToolbox/HIToolbox.h"
+    export *
+}
