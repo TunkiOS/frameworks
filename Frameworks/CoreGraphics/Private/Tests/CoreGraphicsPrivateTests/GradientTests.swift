@@ -46,7 +46,8 @@ import Silica
         return [input[0], 0, 1 - input[0], 1]
     }, release: { released += 1 })
     do {
-        let shading = try #require(ShadingValue(space: space, function: #require(function),
+        let callback = try #require(function)
+        let shading = try #require(ShadingValue(space: space, function: callback,
                                                geometry: .axial(.zero, Point(x: 4, y: 0)), extendStart: false, extendEnd: true))
         function = nil
         #expect(calls == 0 && released == 0)
