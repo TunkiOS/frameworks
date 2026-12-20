@@ -39,7 +39,20 @@ extension SKNode {
     var name: String? { get { engineNode.name } set { engineNode.name = newValue } }
     var scene: SKScene? { engineNode.scene?.owner as? SKScene }
     var physicsBody: SKPhysicsBody? = nil
-    var userData: NSMutableDictionary? = nil
+    @nonobjc final private var userDataStore: NSMutableDictionary? = nil
+    /// App-defined values kept with the node, shared with the engine node.
+    var userData: NSMutableDictionary? {
+        get {
+            // Values the node was loaded with appear the first time they are asked for.
+            if userDataStore == nil, let loaded = engineNode.userData { userDataStore = SKUserDataBridge.dictionary(from: loaded) }
+            if let store = userDataStore { engineNode.userData = SKUserDataBridge.engine(from: store) }
+            return userDataStore
+        }
+        set {
+            userDataStore = newValue
+            engineNode.userData = newValue.map { SKUserDataBridge.engine(from: $0) }
+        }
+    }
     var reachConstraints: SKReachConstraints? = nil
     var constraints: [SKConstraint]? = nil
     var attributeValues: [String : SKAttributeValue] = [:]
