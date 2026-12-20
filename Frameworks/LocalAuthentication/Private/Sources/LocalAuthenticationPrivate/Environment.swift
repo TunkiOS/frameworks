@@ -1,8 +1,3 @@
-#if canImport(FoundationEssentials)
-import FoundationEssentials
-#else
-import Foundation
-#endif
 
 /// A snapshot of the authentication mechanisms of a device with none configured.
 public struct EnvironmentSnapshot: Sendable, Equatable {
@@ -20,7 +15,7 @@ public struct EnvironmentSnapshot: Sendable, Equatable {
     /// Creates the snapshot of a device with no credentials.
     public init() {}
     /// A hash of the biometric state; nil when there is no sensor.
-    public var biometryStateHash: Data? { biometryType == 0 ? nil : Data([UInt8(truncatingIfNeeded: biometryEnrolled ? 1 : 0)]) }
+    public var biometryStateHash: [UInt8]? { biometryType == 0 ? nil : [biometryEnrolled ? 1 : 0] }
 }
 
 /// Holds the current environment and the observers to tell when it changes.
