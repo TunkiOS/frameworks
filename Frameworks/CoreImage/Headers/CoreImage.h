@@ -1,0 +1,14 @@
+#import <Foundation/Foundation.h>
+#import <CoreImage/CoreImageDefines.h>
+#import <CoreImage/CIVector.h>
+#import <CoreImage/CIColor.h>
+#import <CoreImage/CIImage.h>
+#import <CoreImage/CIContext.h>
+#import <CoreImage/CIFilterConstructor.h>
+#import <CoreImage/CIFilter.h>
+#import <CoreImage/CIFilterShape.h>
+#import <CoreImage/CIKernel.h>
+#import <CoreImage/CISampler.h>
+#import <CoreImage/CIFeature.h>
+#import <CoreImage/CIDetector.h>
+#import <CoreImage/CIPlugIn.h>
