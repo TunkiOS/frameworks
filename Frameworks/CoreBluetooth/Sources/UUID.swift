@@ -19,7 +19,7 @@ extension CBUUID {
 
     @nonobjc convenience init(bytes: [UInt8]) {
         self.init()
-        self.bytes = shortenedBluetoothUUID(bytes)
+        self.bytes = bytes
     }
 
     @objc(UUIDWithString:)
@@ -55,10 +55,10 @@ extension CBUUID {
 
     public override func isEqual(_ object: Any?) -> Bool {
         guard let other = object as? CBUUID else { return false }
-        return other.bytes == bytes
+        return other.uuid == uuid
     }
 
-    public override var hash: Int { bytes.reduce(into: Hasher()) { $0.combine($1) }.finalize() }
+    public override var hash: Int { uuid.hashValue }
 
     public override var description: String { uuidString }
 }
@@ -88,6 +88,6 @@ extension CBUUID {
     @nonobjc static func fromPlatform(_ text: String) -> CBUUID? {
         let compact = text.replacingOccurrences(of: "-", with: "")
         guard let parsed = hexBytes(compact), [2, 4, 16].contains(parsed.count) else { return nil }
-        return CBUUID(bytes: parsed)
+        return CBUUID(bytes: shortenedBluetoothUUID(parsed))
     }
 }
