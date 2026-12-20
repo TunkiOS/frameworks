@@ -39,6 +39,26 @@ int main(int argc, char **argv) {
         NSNull *null = [nullClass null];
         assert(null && [nullClass new] == null);
         assert([nullClass supportsSecureCoding] && [null copy] == null);
-        puts("NSIndexPath and NSNull ABI passed");
+        Class uuidClass = (__bridge Class)dlsym(handle, "OBJC_CLASS_$_NSUUID");
+        assert(uuidClass);
+        NSUUID *uuid = [[uuidClass alloc] initWithUUIDString:@"00112233-4455-6677-8899-aabbccddeeff"];
+        assert(uuid && [uuid.UUIDString isEqualToString:@"00112233-4455-6677-8899-AABBCCDDEEFF"]);
+        assert(![[uuidClass alloc] initWithUUIDString:@"invalid"]);
+        uuid_t bytes = {0};
+        [uuid getUUIDBytes:bytes];
+        assert(bytes[0] == 0 && bytes[1] == 0x11 && bytes[15] == 0xff);
+        NSUUID *fromBytes = [[uuidClass alloc] initWithUUIDBytes:bytes];
+        assert([uuid isEqual:fromBytes] && [uuid compare:fromBytes] == NSOrderedSame);
+        NSUUID *nilBytes = [[uuidClass alloc] initWithUUIDBytes:NULL];
+        assert([nilBytes.UUIDString isEqualToString:@"00000000-0000-0000-0000-000000000000"]);
+        assert([uuidClass supportsSecureCoding] && [uuid copy] == uuid);
+        NSData *uuidArchive = [NSKeyedArchiver archivedDataWithRootObject:uuid requiringSecureCoding:YES error:&error];
+        assert(uuidArchive && !error);
+        NSKeyedUnarchiver *uuidUnarchiver = [[NSKeyedUnarchiver alloc] initForReadingFromData:uuidArchive error:&error];
+        [uuidUnarchiver setClass:uuidClass forClassName:@"NSUUID"];
+        NSUUID *decodedUUID = [uuidUnarchiver decodeObjectOfClass:uuidClass forKey:NSKeyedArchiveRootObjectKey];
+        [uuidUnarchiver finishDecoding];
+        assert([decodedUUID isEqual:uuid]);
+        puts("NSIndexPath, NSNull and NSUUID ABI passed");
     }
 }
