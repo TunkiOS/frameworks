@@ -65,3 +65,7 @@ advertisement carries only the local name and service UUIDs.
 Apple's public documentation for behavior, and the SDK's headers for the
 names of symbols, which `nm` on the framework was compared with. No other
 source was used, and no Apple source code.
+
+## Portable Swift module
+
+The new CoreBluetoothPrivate module contains Bluetooth UUID encoding, shortening and expansion, along with stable device identifier mapping. Other Bluetooth state and platform operations still need extraction.
