@@ -1,0 +1,4 @@
+module Carbon {
+    umbrella header "Carbon/Carbon.h"
+    export *
+}
