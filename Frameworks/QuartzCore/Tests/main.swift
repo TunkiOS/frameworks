@@ -19,6 +19,7 @@ runLayerTests()
 runConstantTests()
 
 runRenderTests()
+runRenderEffectTests()
 runConstraintTests()
 runArchiveTests()
 runOpenGLLayerTests()
