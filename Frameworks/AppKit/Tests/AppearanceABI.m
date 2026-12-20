@@ -17,7 +17,11 @@ int main(void) {
         assert([light bestMatchFromAppearancesWithNames:@[NSAppearanceNameDarkAqua]] == nil);
         assert([[NSAppearance appearanceNamed:NSAppearanceNameLightContent].name isEqualToString:NSAppearanceNameAqua]);
         NSAppearance *explicit = [[NSAppearance alloc] initWithAppearanceNamed:NSAppearanceNameAccessibilityHighContrastDarkAqua bundle:nil];
-        assert([explicit.name isEqualToString:NSAppearanceNameAccessibilityHighContrastDarkAqua]);
+        if ([NSBundle.mainBundle.bundlePath.pathExtension isEqualToString:@"app"]) {
+            assert(explicit == nil && [NSAppearance appearanceNamed:@"MissingAppearance"] == nil);
+        } else {
+            assert([explicit.name isEqualToString:NSAppearanceNameAccessibilityHighContrastDarkAqua]);
+        }
 
         NSAppearance.currentAppearance = light;
         [dark performAsCurrentDrawingAppearance:^{
