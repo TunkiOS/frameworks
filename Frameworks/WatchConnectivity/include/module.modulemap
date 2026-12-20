@@ -1,0 +1,4 @@
+module WatchConnectivity {
+    umbrella header "WatchConnectivity/WatchConnectivity.h"
+    export *
+}
