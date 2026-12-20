@@ -83,4 +83,28 @@ func runRenderTests() {
     canvas = Canvas(50, 50)
     drawn.render(in: canvas.context)
     check(near(canvas.pixel(5, 5), [0, 0, 255, 255]) && canvas.pixel(30, 30)[3] == 0, "the delegate draws")
+
+    // A shape layer fills and strokes its path.
+    let shape = CAShapeLayer()
+    shape.bounds = CGRect(x: 0, y: 0, width: 100, height: 100)
+    shape.path = CGPath(rect: CGRect(x: 20, y: 20, width: 40, height: 40), transform: nil)
+    shape.fillColor = red
+    shape.strokeColor = green
+    shape.lineWidth = 6
+    canvas = Canvas(100, 100)
+    shape.render(in: canvas.context)
+    check(near(canvas.pixel(40, 40), [255, 0, 0, 255]), "the path is filled")
+    check(near(canvas.pixel(20, 40), [0, 255, 0, 255]), "the path is stroked")
+    check(canvas.pixel(5, 5)[3] == 0, "outside the path is clear")
+
+    // A gradient layer runs from its start point to its end point.
+    let gradient = CAGradientLayer()
+    gradient.bounds = CGRect(x: 0, y: 0, width: 100, height: 100)
+    gradient.colors = [red, CGColor(srgbRed: 0, green: 0, blue: 1, alpha: 1)]
+    gradient.startPoint = CGPoint(x: 0, y: 0.5)
+    gradient.endPoint = CGPoint(x: 1, y: 0.5)
+    canvas = Canvas(100, 100)
+    gradient.render(in: canvas.context)
+    let left = canvas.pixel(2, 50), right = canvas.pixel(97, 50)
+    check(left[0] > 230 && left[2] < 25 && right[2] > 230 && right[0] < 25, "the gradient runs from red to blue")
 }
