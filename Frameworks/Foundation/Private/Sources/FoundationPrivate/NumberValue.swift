@@ -92,8 +92,11 @@ public struct NumberValue: Sendable {
     public func compare(_ other: NumberValue) -> Int {
         if isFloatingPoint || other.isFloatingPoint {
             let left = double, right = other.double
-            if left.isNaN { return right.isNaN ? 0 : -1 }
-            if right.isNaN { return 1 }
+            // QUIRK: NSNumber orders NaN between negative and nonnegative
+            // numbers, including between negative and positive zero. This was
+            // observed using compare: on macOS 27.0.1.
+            if left.isNaN { return right.isNaN ? 0 : right.sign == .minus ? 1 : -1 }
+            if right.isNaN { return left.sign == .minus ? -1 : 1 }
             return left < right ? -1 : left > right ? 1 : 0
         }
         switch (value, other.value) {
