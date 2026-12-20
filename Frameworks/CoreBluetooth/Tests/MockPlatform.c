@@ -10,11 +10,13 @@
 #include <string.h>
 #include "TKP.h"
 #include "TKPBluetooth.h"
+#include <sys/socket.h>
+#include <unistd.h>
 
 #define MAX_EVENTS 128
 #define DEVICE "AA:BB:CC:00:00:01"
 
-enum Kind { kState, kDiscovered, kConnected, kDisconnected, kServices, kCharacteristics, kValue, kWritten, kSubscribe, kServerRead, kServerWrite, kGATTServices, kGATTIncluded, kGATTCharacteristics, kGATTDescriptors, kGATTValue, kGATTWritten, kGATTNotify, kGATTRSSI, kGATTPublished, kGATTUnpublished, kGATTServerRead, kGATTSubscription, kGATTServerNotify, kGATTCapacity, kMTU };
+enum Kind { kState, kDiscovered, kConnected, kDisconnected, kServices, kCharacteristics, kValue, kWritten, kSubscribe, kServerRead, kServerWrite, kGATTServices, kGATTIncluded, kGATTCharacteristics, kGATTDescriptors, kGATTValue, kGATTWritten, kGATTNotify, kGATTRSSI, kGATTPublished, kGATTUnpublished, kGATTServerRead, kGATTSubscription, kGATTServerNotify, kGATTCapacity, kMTU, kL2CAPPublished, kL2CAPUnpublished, kL2CAPOpened };
 
 typedef struct Event {
     enum Kind kind;
@@ -33,6 +35,8 @@ static TKPBluetoothHandler handler;
 static TKPBluetoothServerHandler server;
 static TKPGATTClientHandler gattClient;
 static TKPGATTServerHandler gattServer;
+static TKPL2CAPHandler channelHandler;
+static int mockChannelFD = -1;
 static uint64_t publishedInstance, lastInstance;
 static TKPBluetoothState radioState = kTKPBluetoothStatePoweredOn;
 static bool scanning, advertising, notifyFull, notifying;
@@ -94,6 +98,12 @@ static size_t pump(double timeout) {
             break;
         case kGATTCapacity: if (gattServer.notificationCapacityChanged) gattServer.notificationCapacityChanged(gattServer.context); break;
         case kMTU: if (handler.mtuChanged) handler.mtuChanged(handler.context, e.a, (uint16_t)e.flag); break;
+        case kL2CAPPublished: if (channelHandler.published) channelHandler.published(channelHandler.context, e.request, (uint16_t)e.instance, e.status); break;
+        case kL2CAPUnpublished: if (channelHandler.unpublished) channelHandler.unpublished(channelHandler.context, e.request, (uint16_t)e.instance, e.status); break;
+        case kL2CAPOpened:
+            if (channelHandler.opened) channelHandler.opened(channelHandler.context, e.request, e.a, (uint16_t)e.instance, e.flag, e.status);
+            else if (e.flag >= 0) close(e.flag);
+            break;
         case kState: if (handler.stateChanged) handler.stateChanged(handler.context, radioState); break;
         case kDiscovered: if (handler.deviceDiscovered) handler.deviceDiscovered(handler.context, e.a, e.b, -40, e.bytes, e.length); break;
         case kConnected: if (handler.connected) handler.connected(handler.context, e.request, e.a, e.status); break;
@@ -149,7 +159,7 @@ static TKPStatus startScan(const char *const *services, size_t count, bool dupli
 }
 static void stopScan(void) { scanning = false; }
 
-static TKPStatus connect(uint64_t request, const char *device) {
+static TKPStatus connectDevice(uint64_t request, const char *device) {
     Event e = {.kind = kConnected, .request = request, .status = strcmp(device, DEVICE) == 0 ? kTKPStatusSuccess : kTKPStatusUnavailable};
     copy(e.a, device);
     push(e);
@@ -260,6 +270,27 @@ static TKPStatus notifyInstance(uint64_t request, const char *device, uint64_t a
     if (length) memcpy(lastNotify, value, length);
     notifyCount++; return gattEvent(kGATTServerNotify, request, device, attribute);
 }
+static void setChannelHandler(const TKPL2CAPHandler *value) { if (value) channelHandler = *value; }
+static TKPStatus publishChannel(uint64_t request, bool encrypted) {
+    (void)encrypted;
+    return gattEvent(kL2CAPPublished, request, NULL, 0x80);
+}
+static TKPStatus unpublishChannel(uint64_t request, uint16_t psm) {
+    return gattEvent(kL2CAPUnpublished, request, NULL, psm);
+}
+static TKPStatus openChannel(uint64_t request, const char *device, uint16_t psm) {
+    int fds[2];
+    if (socketpair(AF_UNIX, SOCK_STREAM, 0, fds)) return kTKPStatusUnavailable;
+    if (mockChannelFD >= 0) close(mockChannelFD);
+    mockChannelFD = fds[0];
+    Event e = {.kind = kL2CAPOpened, .request = request, .instance = psm, .flag = fds[1], .status = kTKPStatusSuccess};
+    copy(e.a, device); push(e); return kTKPStatusSuccess;
+}
+static const TKPL2CAPInterface channelInterface = {
+    .size = sizeof channelInterface, .setHandler = setChannelHandler,
+    .publish = publishChannel, .unpublish = unpublishChannel, .open = openChannel,
+};
+
 static const TKPGATTClientInterface instanceClient = {
     .size = sizeof instanceClient, .setHandler = setGattClient, .discoverServices = discoverInstances,
     .discoverIncludedServices = discoverIncludes, .discoverCharacteristics = discoverChars,
@@ -273,7 +304,7 @@ static const TKPGATTServerInterface instanceServer = {
 static TKPBluetoothInterface radio = {
     .size = sizeof(TKPBluetoothInterface), .version = kTKPBluetoothVersion,
     .setHandler = setHandler, .state = state, .startScan = startScan, .stopScan = stopScan,
-    .connect = connect, .disconnect = disconnect, .maximumWriteLength = maximumWriteLength,
+    .connect = connectDevice, .disconnect = disconnect, .maximumWriteLength = maximumWriteLength,
     .discoverServices = discoverServices, .discoverCharacteristics = discoverCharacteristics,
     .read = readValue, .write = writeValue, .setNotifications = setNotifications,
     .setServerHandler = setServerHandler, .publishServices = publishServices, .unpublishServices = unpublishServices,
@@ -335,6 +366,7 @@ HOOK void MockEnableGattInstances(void) {
     radio.version = kTKPBluetoothVersion;
     radio.gattClient = &instanceClient;
     radio.gattServer = &instanceServer;
+    radio.l2cap = &channelInterface;
 }
 HOOK uint64_t MockLastInstance(void) { return lastInstance; }
 HOOK void MockInstanceRead(void) { lastServerResult = -100; gattEvent(kGATTServerRead, 0, DEVICE, publishedInstance); }
@@ -342,3 +374,11 @@ HOOK void MockInstanceSubscribe(void) { gattEvent(kGATTSubscription, 0, DEVICE, 
 HOOK void MockInstanceMTU(uint16_t mtu) {
     Event e = {.kind = kMTU, .flag = mtu}; copy(e.a, DEVICE); push(e);
 }
+
+HOOK int MockChannelSend(const uint8_t *data, size_t length) {
+    return mockChannelFD >= 0 ? (int)write(mockChannelFD, data, length) : -1;
+}
+HOOK int MockChannelRead(uint8_t *data, size_t length) {
+    return mockChannelFD >= 0 ? (int)recv(mockChannelFD, data, length, MSG_DONTWAIT) : -1;
+}
+HOOK void MockIncomingChannel(void) { (void)openChannel(0, DEVICE, 0x80); }
