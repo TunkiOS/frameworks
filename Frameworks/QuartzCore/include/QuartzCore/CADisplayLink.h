@@ -6,6 +6,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// A timer that calls its target once for each frame of the display, while
 /// it is added to a run loop and not paused. There is one display, which
 /// runs at 60 frames a second.
+API_AVAILABLE(macos(14.0), ios(3.1), macCatalyst(13.1))
 @interface CADisplayLink : NSObject
 
 /// Makes a link that sends `selector` to `target` each frame. The selector
