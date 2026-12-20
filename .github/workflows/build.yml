@@ -182,6 +182,20 @@ jobs:
           Scripts/test-appkit-color-palette.sh
           Scripts/test-appkit-color-effects.sh
 
+      - name: Test HIToolboxPrivate
+        if: matrix.artifact == 'macos-arm64'
+        run: swift test --filter HIToolboxPrivateTests
+
+      - name: Build HIToolbox
+        if: startsWith(matrix.artifact, 'macos-')
+        env:
+          FRAMEWORK_TARGET: ${{ matrix.target }}
+        run: Scripts/build-implemented-framework.sh HIToolbox .build/swift-runtime/${{ matrix.artifact }}
+
+      - name: Test HIToolbox event ABI
+        if: matrix.artifact == 'macos-arm64'
+        run: Scripts/test-hitoolbox-events.sh
+
       - name: Test Swift package consumers
         if: matrix.artifact == 'macos-arm64'
         run: Scripts/test-swift-package.sh

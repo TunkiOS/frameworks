@@ -1,0 +1,58 @@
+#ifndef TUNKI_TEXT_INPUT_SOURCES_H
+#define TUNKI_TEXT_INPUT_SOURCES_H
+#include <CoreFoundation/CoreFoundation.h>
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+typedef struct __TISInputSource *TISInputSourceRef;
+CFTypeID TISInputSourceGetTypeID(void);
+
+extern const CFStringRef kTISPropertyInputSourceCategory;
+extern const CFStringRef kTISPropertyInputSourceType;
+extern const CFStringRef kTISPropertyInputSourceIsASCIICapable;
+extern const CFStringRef kTISPropertyInputSourceIsEnableCapable;
+extern const CFStringRef kTISPropertyInputSourceIsSelectCapable;
+extern const CFStringRef kTISPropertyInputSourceIsEnabled;
+extern const CFStringRef kTISPropertyInputSourceIsSelected;
+extern const CFStringRef kTISPropertyInputSourceID;
+extern const CFStringRef kTISPropertyBundleID;
+extern const CFStringRef kTISPropertyInputModeID;
+extern const CFStringRef kTISPropertyLocalizedName;
+extern const CFStringRef kTISPropertyInputSourceLanguages;
+extern const CFStringRef kTISPropertyUnicodeKeyLayoutData;
+extern const CFStringRef kTISPropertyIconRef;
+extern const CFStringRef kTISPropertyIconImageURL;
+extern const CFStringRef kTISCategoryKeyboardInputSource;
+extern const CFStringRef kTISCategoryPaletteInputSource;
+extern const CFStringRef kTISCategoryInkInputSource;
+extern const CFStringRef kTISTypeKeyboardLayout;
+extern const CFStringRef kTISTypeKeyboardInputMethodWithoutModes;
+extern const CFStringRef kTISTypeKeyboardInputMethodModeEnabled;
+extern const CFStringRef kTISTypeKeyboardInputMode;
+extern const CFStringRef kTISTypeCharacterPalette;
+extern const CFStringRef kTISTypeKeyboardViewer;
+extern const CFStringRef kTISTypeInk;
+extern const CFStringRef kTISNotifySelectedKeyboardInputSourceChanged;
+extern const CFStringRef kTISNotifyEnabledKeyboardInputSourcesChanged;
+
+void *TISGetInputSourceProperty(TISInputSourceRef inputSource, CFStringRef propertyKey);
+CFArrayRef TISCreateInputSourceList(CFDictionaryRef properties, Boolean includeAllInstalled);
+TISInputSourceRef TISCopyCurrentKeyboardInputSource(void);
+TISInputSourceRef TISCopyCurrentKeyboardLayoutInputSource(void);
+TISInputSourceRef TISCopyCurrentASCIICapableKeyboardInputSource(void);
+TISInputSourceRef TISCopyCurrentASCIICapableKeyboardLayoutInputSource(void);
+TISInputSourceRef TISCopyInputSourceForLanguage(CFStringRef language);
+CFArrayRef TISCreateASCIICapableInputSourceList(void);
+OSStatus TISSelectInputSource(TISInputSourceRef inputSource);
+OSStatus TISDeselectInputSource(TISInputSourceRef inputSource);
+OSStatus TISEnableInputSource(TISInputSourceRef inputSource);
+OSStatus TISDisableInputSource(TISInputSourceRef inputSource);
+OSStatus TISSetInputMethodKeyboardLayoutOverride(TISInputSourceRef keyboardLayout);
+TISInputSourceRef TISCopyInputMethodKeyboardLayoutOverride(void);
+OSStatus TISRegisterInputSource(CFURLRef location);
+
+#ifdef __cplusplus
+}
+#endif
+#endif
