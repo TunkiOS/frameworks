@@ -2,21 +2,21 @@
 #import <Foundation/Foundation.h>
 #import <SpriteKit/SKTexture.h>
 NS_ASSUME_NONNULL_BEGIN
-/// The texture atlas class.
+/// A collection of named textures packed together and loaded as a unit.
 SK_EXPORT @interface SKTextureAtlas : NSObject <NSSecureCoding>
-/// Class method: atlas named.
+/// Returns the atlas with the given name from the app's resources.
 + (instancetype)atlasNamed:(NSString *)name;
-/// Class method: atlas with dictionary.
+/// Creates an atlas from a dictionary that maps texture names to image objects.
 + (instancetype)atlasWithDictionary:(NSDictionary<NSString*, id> *)properties API_AVAILABLE(ios(8.0), tvos(9.0), watchos(1.0), macos(10.10));
-/// Instance method: texture named.
+/// Returns the texture in this atlas with the given name.
 - (SKTexture *)textureNamed:(NSString *)name;
-/// Class method: preload texture atlases with completion handler.
+/// Loads the given atlases into memory in the background and calls the handler when done.
 + (void)preloadTextureAtlases:(NSArray<SKTextureAtlas*> *)textureAtlases withCompletionHandler:(void(^)(void))completionHandler;
-/// Class method: preload texture atlases named with completion handler.
+/// Finds atlases by name and loads them in the background; the handler receives an error, if any, and the atlases that were found.
 + (void)preloadTextureAtlasesNamed:(NSArray<NSString *> *)atlasNames withCompletionHandler:(void (^)(NSError * __nullable error, NSArray<SKTextureAtlas *> *foundAtlases))completionHandler API_AVAILABLE(ios(9.0), tvos(9.0), watchos(2.0), macos(10.11));
-/// Instance method: preload with completion handler.
+/// Loads this atlas into memory in the background and calls the handler when done.
 - (void)preloadWithCompletionHandler:(void(^)(void))completionHandler;
-/// The texture names (read only).
+/// The names of the textures contained in this atlas.
 @property (nonatomic, readonly) NSArray<NSString*> *textureNames;
 @end
 NS_ASSUME_NONNULL_END
