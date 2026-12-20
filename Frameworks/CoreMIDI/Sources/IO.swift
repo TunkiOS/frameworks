@@ -1,3 +1,4 @@
+import CoreMIDIPrivate
 import Foundation
 import CoreFoundation
 
