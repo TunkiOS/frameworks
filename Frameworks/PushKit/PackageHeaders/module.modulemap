@@ -1,0 +1,4 @@
+module PushKitHeaders {
+    umbrella header "PushKit/PushKit.h"
+    export *
+}
