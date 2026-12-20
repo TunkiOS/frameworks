@@ -1,3 +1,4 @@
+#if os(macOS)
 import Foundation
 
 // The numbers every representation of a picture has. A plain representation
@@ -52,3 +53,4 @@ extension NSImageRep {
         set { repColorSpace = newValue }
     }
 }
+#endif
