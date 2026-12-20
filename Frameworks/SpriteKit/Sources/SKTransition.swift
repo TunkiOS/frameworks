@@ -1,5 +1,6 @@
 import Foundation
 import SpriteKitPrivate
+import SpriteGraph
 #if canImport(AppKit) && !targetEnvironment(macCatalyst)
 import AppKit
 #else
@@ -39,6 +40,8 @@ private func code(_ direction: SKTransitionDirection) -> TransitionDirectionCode
 extension SKTransition {
     /// The style, duration and pause flags shared with the other runtime's adapter.
     @nonobjc fileprivate var style = TransitionStyle(.crossFade, duration: 0)
+    /// The engine transition that draws this one.
+    @nonobjc final var engineTransition: SpriteGraph.Transition { MainActor.assumeIsolated { style.engine } }
     /// The Core Image filter of a filter transition, kept for the caller.
     @nonobjc fileprivate var filter: AnyObject?
 
