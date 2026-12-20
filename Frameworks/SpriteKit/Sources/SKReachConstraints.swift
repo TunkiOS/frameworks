@@ -6,19 +6,47 @@ import CoreImage
 import GLKit
 #endif
 import SpriteKitPrivate
+import SpriteGraph
 #if canImport(AppKit) && !targetEnvironment(macCatalyst)
 import AppKit
 #else
 import UIKit
 #endif
 
-@objc @implementation
+@objc @implementation @MainActor
 extension SKReachConstraints {
-    var lowerAngleLimit: CGFloat = 0
-    var upperAngleLimit: CGFloat = 0
-    @objc(initWithLowerAngleLimit:upperAngleLimit:) init!(lowerAngleLimit: CGFloat, upperAngleLimit: CGFloat) { super.init() }
+    @nonobjc final fileprivate var lowerLimit: CGFloat = 0
+    @nonobjc final fileprivate var upperLimit: CGFloat = 2 * CGFloat.pi
+    @nonobjc final fileprivate var watchers: [SKWeakBox<SKNode>] = []
+    var lowerAngleLimit: CGFloat { get { lowerLimit } set { lowerLimit = newValue; publish() } }
+    var upperAngleLimit: CGFloat { get { upperLimit } set { upperLimit = newValue; publish() } }
+    @objc(initWithLowerAngleLimit:upperAngleLimit:) init!(lowerAngleLimit: CGFloat, upperAngleLimit: CGFloat) {
+        super.init()
+        lowerLimit = lowerAngleLimit
+        upperLimit = upperAngleLimit
+    }
     @objc(init) public required override init() { super.init() }
     @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init() }
     @objc(supportsSecureCoding) class var supportsSecureCoding: Bool { true }
     @objc(encodeWithCoder:) func encode(with coder: NSCoder) {}
+}
+
+@MainActor extension SKReachConstraints {
+    /// The limits as the engine's nodes take them.
+    @nonobjc final var engineLimits: ReachConstraints {
+        ReachConstraints(lowerAngleLimit: Float(lowerLimit), upperAngleLimit: Float(upperLimit))
+    }
+
+    /// Passes later changes of the limits on to `node`.
+    @nonobjc final func watch(_ node: SKNode) {
+        watchers.removeAll { $0.value == nil }
+        if !watchers.contains(where: { $0.value === node }) { watchers.append(SKWeakBox(node)) }
+    }
+
+    /// Updates the nodes that use these limits.
+    @nonobjc fileprivate func publish() {
+        for node in watchers.compactMap(\.value) where node.linkedReachConstraints === self {
+            node.engineNode.reachConstraints = engineLimits
+        }
+    }
 }
