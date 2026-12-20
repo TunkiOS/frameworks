@@ -155,3 +155,7 @@ separator colors; `UIFont`'s font descriptors, text styles and Dynamic Type,
 real font metrics, and the `UIFont.Weight` constants as symbols (they are
 header constants); key commands and menu building, input views and text
 input, user activities, and every other class and function of UIKit.
+
+## Portable Swift module
+
+The new UIKitPrivate module contains the portable autoresizing arithmetic used by UIView. Other UIKit implementation areas still need extraction.
