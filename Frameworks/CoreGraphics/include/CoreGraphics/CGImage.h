@@ -64,32 +64,32 @@ typedef CF_OPTIONS(uint32_t, CGBitmapInfo) {
     kCGBitmapByteOrder16Big = kCGImageByteOrder16Big,
     kCGBitmapByteOrder32Big = kCGImageByteOrder32Big
 };
-#define kCGBitmapByteOrder16Host ((CGBitmapInfo)kCGImageByteOrder16Host)
-#define kCGBitmapByteOrder32Host ((CGBitmapInfo)kCGImageByteOrder32Host)
+static const CGBitmapInfo kCGBitmapByteOrder16Host = (CGBitmapInfo)kCGImageByteOrder16Host;
+static const CGBitmapInfo kCGBitmapByteOrder32Host = (CGBitmapInfo)kCGImageByteOrder32Host;
 
 /// The Core Foundation type identity of an image.
 extern CFTypeID CGImageGetTypeID(void) API_AVAILABLE(macos(10.2), ios(2.0));
 
 /// Retains an image.
-extern CGImageRef CGImageRetain(CGImageRef image) API_AVAILABLE(macos(10.0), ios(2.0));
+extern CGImageRef _Nullable CGImageRetain(CGImageRef _Nullable image) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Releases an image.
-extern void CGImageRelease(CGImageRef image) API_AVAILABLE(macos(10.0), ios(2.0));
+extern void CGImageRelease(CGImageRef _Nullable image) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Returns the image width in pixels.
-extern size_t CGImageGetWidth(CGImageRef image) API_AVAILABLE(macos(10.0), ios(2.0));
+extern size_t CGImageGetWidth(CGImageRef _Nullable image) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Returns the image height in pixels.
-extern size_t CGImageGetHeight(CGImageRef image) API_AVAILABLE(macos(10.0), ios(2.0));
+extern size_t CGImageGetHeight(CGImageRef _Nullable image) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Returns the bits in one image component.
-extern size_t CGImageGetBitsPerComponent(CGImageRef image) API_AVAILABLE(macos(10.0), ios(2.0));
+extern size_t CGImageGetBitsPerComponent(CGImageRef _Nullable image) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Returns the bits in one image pixel.
-extern size_t CGImageGetBitsPerPixel(CGImageRef image) API_AVAILABLE(macos(10.0), ios(2.0));
+extern size_t CGImageGetBitsPerPixel(CGImageRef _Nullable image) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Returns the image row stride.
-extern size_t CGImageGetBytesPerRow(CGImageRef image) API_AVAILABLE(macos(10.0), ios(2.0));
+extern size_t CGImageGetBytesPerRow(CGImageRef _Nullable image) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Returns the image color space.
-extern CGColorSpaceRef CGImageGetColorSpace(CGImageRef image) API_AVAILABLE(macos(10.0), ios(2.0));
+extern CGColorSpaceRef _Nullable CGImageGetColorSpace(CGImageRef _Nullable image) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Returns the layout of the image's alpha component.
-extern CGImageAlphaInfo CGImageGetAlphaInfo(CGImageRef image) API_AVAILABLE(macos(10.0), ios(2.0));
+extern CGImageAlphaInfo CGImageGetAlphaInfo(CGImageRef _Nullable image) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Returns the image channel and byte order information.
-extern CGBitmapInfo CGImageGetBitmapInfo(CGImageRef image) API_AVAILABLE(macos(10.4), ios(2.0));
+extern CGBitmapInfo CGImageGetBitmapInfo(CGImageRef _Nullable image) API_AVAILABLE(macos(10.4), ios(2.0));
 
 
 /// Creates an image with the supplied source pixel data.
@@ -137,7 +137,7 @@ extern bool CGImageIsMask(CGImageRef _Nullable image) API_AVAILABLE(macos(10.0),
 
 /// Returns the source provider held by the image.
 extern CGDataProviderRef _Nullable CGImageGetDataProvider(CGImageRef _Nullable image)
-    API_AVAILABLE(macos(10.2), ios(2.0));
+    API_AVAILABLE(macos(10.0), ios(2.0));
 
 /// Returns the stored sample-decoding range pairs.
 extern const CGFloat * _Nullable CGImageGetDecode(CGImageRef _Nullable image) API_AVAILABLE(macos(10.0), ios(2.0));
