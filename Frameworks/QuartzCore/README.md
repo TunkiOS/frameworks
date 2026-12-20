@@ -258,7 +258,10 @@ and local remote-client registration. The renderer draws into CPU-accessible BGR
 Metal textures; cross-process Mach layer transport and EDR display processing
 require platform implementations.
 
-Against the macOS arm64 SDK the updated audit now finds all 191 documented
-exports, with 31 missing declarations and 511 signature or availability
-mismatches. The renderer changes built for all seven supported SDK targets.
-Full SDK declaration and behavior coverage remains pending.
+Against the macOS arm64 SDK, the audit finds all 615 documented declarations
+and all 191 documented exports. Three declaration differences remain: the
+availability annotations on the two CALayer constraint-layout members and
+the nullable residency-set getter, which returns nil when the Metal device
+cannot create a residency set. The framework builds for all seven supported
+SDK targets. The portable layer autoresizing and renderer frame state tests
+also cover implementations shared with Perry.
