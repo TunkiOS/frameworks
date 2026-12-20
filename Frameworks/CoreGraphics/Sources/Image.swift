@@ -139,8 +139,13 @@ public func createPNGImage(_ value: OpaquePointer?, _ decode: UnsafePointer<Doub
 @c(CGImageCreateWithJPEGDataProvider)
 public func createJPEGImage(_ value: OpaquePointer?, _ decode: UnsafePointer<Double>?, _ interpolate: Bool,
                             _ intent: Int32) -> OpaquePointer? {
-    // JPEG decoding requires a portable decoder.
-    nil
+    guard let bytes = dataProvider(value)?.storage.data(), let jpeg = JPEGImage(data: bytes),
+          let metadata = ImageMetadata(space: jpeg.space, isMask: false) else { return nil }
+    let provider = NativeDataProvider(storage: DataProviderStorage(read: { jpeg.data }), info: nil)
+    let ranges = decode.map { Array(UnsafeBufferPointer(start: $0, count: jpeg.layout.colorComponents * 2)) }
+    return retainedImage(NativeImage(layout: jpeg.layout, colorSpace: NativeColorSpace(jpeg.space), provider: provider,
+                                     decode: ranges, shouldInterpolate: interpolate, renderingIntent: intent,
+                                     metadata: metadata, typeIdentifier: "public.jpeg" as CFString))
 }
 
 /// Copies the image object, sharing its immutable source references.
