@@ -1,3 +1,4 @@
+import Darwin
 import Foundation
 import QuartzCore
 
@@ -10,6 +11,9 @@ nonisolated(unsafe) var failures = 0
 func check(_ condition: @autoclosure () -> Bool, _ message: String, line: Int = #line) {
     if !condition() { print("FAIL line \(line): \(message)"); failures += 1 }
 }
+
+// A runner may start children with Darwin background scheduling, which delays timers.
+check(setpriority(PRIO_DARWIN_PROCESS, 0, 0) == 0, "normal scheduling priority for timing tests")
 
 runLayerTests()
 runConstantTests()
