@@ -9,6 +9,15 @@
 /// A description of how color component values are interpreted.
 typedef struct CF_BRIDGED_TYPE(id) CGColorSpace *CGColorSpaceRef;
 
+/// Controls how out-of-gamut colors are mapped when matching color spaces.
+typedef CF_ENUM(int32_t, CGColorRenderingIntent) {
+    kCGRenderingIntentDefault,
+    kCGRenderingIntentAbsoluteColorimetric,
+    kCGRenderingIntentRelativeColorimetric,
+    kCGRenderingIntentPerceptual,
+    kCGRenderingIntentSaturation
+};
+
 /// Identifies a color space's coordinate model.
 typedef CF_ENUM(int32_t, CGColorSpaceModel) {
     kCGColorSpaceModelUnknown = -1,
