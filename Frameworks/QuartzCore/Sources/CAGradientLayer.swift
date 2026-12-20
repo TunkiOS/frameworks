@@ -36,6 +36,34 @@ extension CAGradientLayer {
         }
     }
 
+    /// Draws the gradient over the bounds, for rendering: axial along the line from the start point to the end point, radial outward from the start point, and conic (not drawn yet) as nothing.
+    @objc(_compatDrawOwnContentsInContext:) public override func _compatDrawOwnContents(in ctx: CGContext) {
+        let colors = (gradient.colors ?? []).compactMap { value -> CGColor? in
+            let object = value as CFTypeRef
+            return CFGetTypeID(object) == CGColor.typeID ? (object as! CGColor) : nil
+        }
+        guard colors.count > 1, let space = CGColorSpace(name: CGColorSpace.sRGB) else { return }
+        let stops = gradient.locations?.map { CGFloat($0.doubleValue) }
+        let usable = stops.flatMap { $0.count == colors.count ? $0 : nil }
+        guard let made = CGGradient(colorsSpace: space, colors: colors as CFArray, locations: usable) else { return }
+        let b = bounds
+        func point(_ p: CGPoint) -> CGPoint { CGPoint(x: b.minX + p.x * b.width, y: b.minY + p.y * b.height) }
+        let start = point(gradient.startPoint), end = point(gradient.endPoint)
+        ctx.saveGState()
+        defer { ctx.restoreGState() }
+        ctx.clip(to: b)
+        let extend: CGGradientDrawingOptions = [.drawsBeforeStartLocation, .drawsAfterEndLocation]
+        switch gradient.type {
+        case "radial":
+            // The end point is the corner of the box the circle just fits.
+            let radius = hypot((end.x - start.x), (end.y - start.y))
+            ctx.drawRadialGradient(made, startCenter: start, startRadius: 0, endCenter: start, endRadius: radius, options: .drawsAfterEndLocation)
+        case "axial":
+            ctx.drawLinearGradient(made, start: start, end: end, options: extend)
+        default: break
+        }
+    }
+
     /// The colors of the stops, in order.
     @objc var colors: [Any]? {
         get { gradient.colors }
