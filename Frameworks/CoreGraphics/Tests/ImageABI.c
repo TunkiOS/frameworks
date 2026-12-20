@@ -88,6 +88,34 @@ int main(void) {
     assert(released == 1);
     CGColorSpaceRelease(rgb);
 
+    CGColorSpaceRef drawSpace = CGColorSpaceCreateDeviceRGB();
+    const unsigned char rgbPixels[] = {255, 0, 0, 0, 255, 0};
+    const unsigned char maskPixels[] = {0, 255};
+    CGDataProviderRef rgbSource = CGDataProviderCreateWithData(NULL, rgbPixels, sizeof(rgbPixels), NULL);
+    CGDataProviderRef maskSource = CGDataProviderCreateWithData(NULL, maskPixels, sizeof(maskPixels), NULL);
+    CGImageRef rgbImage = CGImageCreate(2, 1, 8, 24, 6, drawSpace, 0, rgbSource, NULL, false, 0);
+    CGImageRef coverage = CGImageMaskCreate(2, 1, 8, 8, 2, maskSource, NULL, false);
+    CGImageRef masked = CGImageCreateWithMask(rgbImage, coverage);
+    assert(masked && CGImageGetBitsPerPixel(masked) == 24);
+    checkBytes(masked, rgbPixels, sizeof(rgbPixels));
+    unsigned char destination[8] = {0};
+    CGContextRef canvas = CGBitmapContextCreate(destination, 2, 1, 8, 8, drawSpace, kCGImageAlphaPremultipliedLast);
+    CGContextDrawImage(canvas, CGRectMake(0, 0, 2, 1), masked);
+    assert(memcmp(destination, (unsigned char[]){255,0,0,255,0,0,0,0}, 8) == 0);
+    CGContextClearRect(canvas, CGRectMake(0, 0, 2, 1));
+    CGImageRef keyed = CGImageCreateWithMaskingColors(rgbImage, (CGFloat[]){255,255,0,0,0,0});
+    assert(keyed);
+    CGContextDrawImage(canvas, CGRectMake(0, 0, 2, 1), keyed);
+    assert(memcmp(destination, (unsigned char[]){0,0,0,0,0,255,0,255}, 8) == 0);
+    CGImageRelease(keyed);
+    CGContextRelease(canvas);
+    CGImageRelease(masked);
+    CGImageRelease(coverage);
+    CGImageRelease(rgbImage);
+    CGDataProviderRelease(rgbSource);
+    CGDataProviderRelease(maskSource);
+    CGColorSpaceRelease(drawSpace);
+
     const unsigned char pngBytes[] = {
         0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d,
         0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
