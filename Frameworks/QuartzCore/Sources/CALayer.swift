@@ -1237,11 +1237,26 @@ extension CALayer {
         _compatDrawOwnContents(in: ctx)
         let children = original.state.sublayers.enumerated()
             .sorted { ($0.element.state.zPosition, $0.offset) < ($1.element.state.zPosition, $1.offset) }
-        for (_, child) in children {
-            ctx.saveGState()
-            ctx.concatenate(child.ownMatrix.concatenating(sublayerMatrix))
-            (child.presentation() ?? child).renderTree(in: ctx, original: child)
-            ctx.restoreGState()
+        // A replicator draws its sublayers once for each instance, each carried
+        // one more instance transform (about the layer's anchor) from the last.
+        var step = CGAffineTransform.identity
+        var copies = 1
+        if let replicator = self as? CAReplicatorLayer {
+            copies = max(replicator.instanceCount, 0)
+            let anchor = CGPoint(x: bounds.minX + state.anchorPoint.x * bounds.width, y: bounds.minY + state.anchorPoint.y * bounds.height)
+            step = CGAffineTransform(translationX: -anchor.x, y: -anchor.y)
+                .concatenating(planar(replicator.instanceTransform))
+                .concatenating(CGAffineTransform(translationX: anchor.x, y: anchor.y))
+        }
+        var instance = CGAffineTransform.identity
+        for _ in 0..<copies {
+            for (_, child) in children {
+                ctx.saveGState()
+                ctx.concatenate(child.ownMatrix.concatenating(sublayerMatrix).concatenating(instance))
+                (child.presentation() ?? child).renderTree(in: ctx, original: child)
+                ctx.restoreGState()
+            }
+            instance = instance.concatenating(step)
         }
         ctx.restoreGState()
 
