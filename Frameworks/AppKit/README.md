@@ -153,7 +153,21 @@ space and ICC profiles. It supports built-in spaces and secure coding; listing
 all installed device profiles and full NSColor color-space integration remain
 pending.
 
-The macOS arm64 SDK ABI scan after adding this class found 11,259 missing
+## Appearance
+
+`AppKitPrivate` shares appearance name resolution and matching. The native
+NSAppearance class implements its constructors, standard string constants,
+vibrancy, thread-local drawing appearance, nested drawing scopes, and secure
+coding of the appearance name. NSApplication, NSWindow and NSView expose
+appearance customization and resolve inherited appearances through the
+application, window, and view hierarchy. Appearance source changes resolve
+dynamically; KVO delivery from an arbitrary custom appearance source and
+desktop accessibility integration remain incomplete.
+
+`Scripts/test-appkit-appearance.sh` exercises SDK clients against the system
+and standalone implementations.
+
+The macOS arm64 SDK ABI scan after adding the color-space class found 11,259 missing
 AppKit declarations and 2,134 missing documented exported symbols across the
 framework. The NSColorSpace class and metaclass exports are present. AppKit as
 a whole remains an incremental reimplementation.
