@@ -75,7 +75,9 @@ int main(void) {
     checkBytes(snapshot, bytes, sizeof(bytes));
     unsigned char original = bytes[0];
     bytes[0] = 255;
-    assert(CFDataGetBytePtr(CGDataProviderCopyData(CGImageGetDataProvider(snapshot)))[0] == original);
+    CFDataRef unchanged = CGDataProviderCopyData(CGImageGetDataProvider(snapshot));
+    assert(unchanged && CFDataGetBytePtr(unchanged)[0] == original);
+    CFRelease(unchanged);
     CGImageRelease(snapshot);
     CGContextRelease(context);
     bytes[0] = original;
@@ -85,6 +87,23 @@ int main(void) {
     CGImageRelease(image);
     assert(released == 1);
     CGColorSpaceRelease(rgb);
+
+    const unsigned char pngBytes[] = {
+        0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d,
+        0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
+        0x08, 0x06, 0x00, 0x00, 0x00, 0x1f, 0x15, 0xc4, 0x89, 0x00, 0x00, 0x00,
+        0x0d, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9c, 0x63, 0xf8, 0xcf, 0xc0, 0xd0,
+        0x00, 0x00, 0x04, 0x81, 0x01, 0x80, 0x2c, 0x55, 0xce, 0xb0, 0x00, 0x00,
+        0x00, 0x00, 0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82,
+    };
+    CGDataProviderRef pngProvider = CGDataProviderCreateWithData(NULL, pngBytes, sizeof(pngBytes), NULL);
+    CGImageRef png = CGImageCreateWithPNGDataProvider(pngProvider, NULL, false, kCGRenderingIntentDefault);
+    assert(png && CGImageGetWidth(png) == 1 && CGImageGetHeight(png) == 1);
+    assert(CGImageGetBitmapInfo(png) == kCGImageAlphaLast);
+    assert(CGImageGetDataProvider(png) != pngProvider && CFEqual(CGImageGetUTType(png), CFSTR("public.png")));
+    checkBytes(png, (unsigned char[]){255, 0, 0, 128}, 4);
+    CGImageRelease(png);
+    CGDataProviderRelease(pngProvider);
 
     puts("CGImage ABI checks passed");
     return 0;
