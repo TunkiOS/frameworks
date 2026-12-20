@@ -21,6 +21,7 @@ let frameworks = [
     Framework(name: "AppKit", dependencies: ["QuartzCore"], objcPlatforms: [.macOS]),
     Framework(name: "UIKit", dependencies: ["QuartzCore"]),
     Framework(name: "CoreWLAN", hasPrivate: true, usesPlatform: true, hasConstants: true),
+    Framework(name: "PushKit", hasPrivate: true, hasConstants: true),
     Framework(name: "CoreBluetooth", usesPlatform: true, hasConstants: true),
     Framework(name: "CoreMIDI", usesPlatform: true, hasConstants: true),
     Framework(name: "MobileWiFi", usesPlatform: true),
@@ -35,11 +36,12 @@ let packageDependencies: [Package.Dependency] = [
 let frameworks = [
     Framework(name: "CoreWLAN", hasPrivate: true),
     Framework(name: "DeviceCheck", hasPrivate: true, hasConstants: true),
+    Framework(name: "PushKit", hasPrivate: true),
 ]
 let packageDependencies: [Package.Dependency] = []
 #endif
 
-var products: [Product] = []
+var products: [Product] = [.library(name: "PushKitPrivate", targets: ["PushKitPrivate"])]
 var targets: [Target] = []
 
 for framework in frameworks {
