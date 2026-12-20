@@ -65,6 +65,26 @@ public final class EventLoop: @unchecked Sendable {
         return .quit
     }
 
+    /// Waits for quit or timeout without removing pending events.
+    public func run(timeout: Double) -> Bool {
+        let deadline: Date? = timeout >= 0 ? Date(timeIntervalSinceNow: timeout) : nil
+        condition.lock()
+        waitDepth += 1
+        defer {
+            waitDepth -= 1
+            if waitDepth == 0 { quitting = false }
+            condition.unlock()
+        }
+        while !quitting {
+            if let deadline {
+                if !condition.wait(until: deadline) { return false }
+            } else {
+                condition.wait()
+            }
+        }
+        return true
+    }
+
     /// Wakes a waiting event loop without leaving a pending quit for the
     /// next invocation when there was no active waiter.
     public func quit() {
