@@ -159,7 +159,7 @@ Everything else. In particular:
   rounded corners, images (by contents rectangle and gravity), what a
   delegate or subclass draws, sublayer transforms and opacity. It leaves out
   masks, filters, shadows and depth, as the system's does, and shape
-  layers fill and stroke their path (not yet trimmed by start and end) and
+  layers fill and stroke their path (the stroke cut to start and end by length) and
   gradient layers draw axial and radial gradients; text layers set their
   string from the top of the bounds (wrapping, alignment and truncation by
   the paragraph style); replicators draw their sublayers once per instance
@@ -174,10 +174,11 @@ Everything else. In particular:
 - `NSValue` boxing of `CATransform3D` (the Swift overlay in `QuartzCore/` has
   its bridging), `NSSecureCoding`, `hasBeenCommitted`, `contentsAreFlipped`,
   the `onOrderIn` and `onOrderOut` actions firing, and `CAConstraint`'s
-  secure coding. `CAMetalLayer` and `CAEAGLLayer` keep their settings but
+  secure coding. `CAFilter` and `CABackdropLayer` (not in the public SDK) keep
+  their settings and read the blur and saturation the filters ask for;
+  nothing is blurred. `CAMetalLayer` and `CAEAGLLayer` keep their settings but
   have no GPU behind them (`nextDrawable` is nil). `CAOpenGLLayer` (needs CGL,
-  macOS only) and `CABackdropLayer` (not in the public SDK) are absent, and
-  so are `CATransformLayer`'s hit-testing and flattening rules.
+  macOS only) is absent, and so are `CATransformLayer`'s hit-testing and flattening rules.
 - In the subclasses: `CAEmitterCell`'s `CAMediaTiming`
   and secure-coding conformances, and everything that would use the state:
   drawing a path, text or gradient, tiling, producing the replicated
