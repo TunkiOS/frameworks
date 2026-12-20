@@ -96,3 +96,29 @@ precondition(solid.colorBlendFactor == 1 && solid.texture == nil)
 solid.blendMode = .add
 precondition(solid.blendMode == .add)
 precondition(texture.cgImage().width == 2)
+
+// Presenting a scene draws it, runs its actions and calls its callbacks.
+final class Probe: SKScene {
+    var updates = 0, moved = false
+    override func update(_ currentTime: TimeInterval) { updates += 1 }
+    override func didMove(to view: SKView) { moved = true }
+}
+let probe = Probe(size: CGSize(width: 40, height: 40))
+probe.backgroundColor = SKColor(red: 0, green: 0, blue: 1, alpha: 1)
+let square = SKSpriteNode(color: SKColor(red: 1, green: 0, blue: 0, alpha: 1), size: CGSize(width: 10, height: 10))
+square.position = CGPoint(x: 10, y: 10)
+probe.addChild(square)
+square.run(SKAction.move(to: CGPoint(x: 30, y: 30), duration: 1))
+let skView = SKView(frame: NSRect(x: 0, y: 0, width: 40, height: 40))
+skView.presentScene(probe)
+precondition(probe.view === skView && probe.moved && skView.scene === probe)
+let renderSel = NSSelectorFromString("sk_renderFrameAtTime:")
+typealias Render = @convention(c) (AnyObject, Selector, Double) -> Void
+let render = unsafeBitCast(skView.method(for: renderSel), to: Render.self)
+render(skView, renderSel, 0)
+render(skView, renderSel, 1.0)
+precondition(probe.updates >= 1)
+precondition(abs(square.position.x - 30) < 0.5 && abs(square.position.y - 30) < 0.5, "moved to \(square.position)")
+precondition(!square.hasActions())
+let bits = skView.texture(from: square)
+precondition(bits?.size() == CGSize(width: 10, height: 10))
