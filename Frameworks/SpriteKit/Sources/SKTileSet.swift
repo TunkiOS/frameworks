@@ -77,6 +77,37 @@ extension SKTileSet {
         case .hexagonalFlat: type = SKTileSetType(rawValue: 2)!
         case .hexagonalPointy: type = SKTileSetType(rawValue: 3)!
         }
+        tileGroups = SKTileSet.groups(of: archive)
         return true
+    }
+}
+
+extension SKTileSet {
+    /// The tile groups a tile set archive describes, one tile definition per archived definition.
+    @nonobjc final fileprivate class func groups(of archive: SpriteKitTileSetArchive) -> [SKTileGroup] {
+        let definitions = archive.definitions.map { definition -> SKTileDefinition in
+            let textures = definition.textures.map { archived -> SKTexture in
+                let whole = SKTexture()
+                if let pixels = archived.reference.image {
+                    whole.engineTexture = TextureStore.shared.register(pixels)
+                } else {
+                    whole.configure(imageNamed: archived.reference.imageName)
+                }
+                let rect = archived.rect
+                // The archive's rectangle starts at the top left; SpriteKit's starts at the bottom left.
+                return SKTexture(rect: CGRect(x: CGFloat(rect.origin.x), y: CGFloat(1 - rect.origin.y - rect.size.y), width: CGFloat(rect.size.x), height: CGFloat(rect.size.y)), in: whole)
+            }
+            let made = SKTileDefinition(textures: textures, size: CGSize(definition.size), timePerFrame: CGFloat(definition.timePerFrame))
+            made.flipHorizontally = definition.flipHorizontally
+            made.flipVertically = definition.flipVertically
+            return made
+        }
+        return archive.groups.map { members in
+            SKTileGroup(tileDefinition: definitions[members.min() ?? 0])
+        }.enumerated().map { index, group in
+            let members = archive.groups[index].sorted().compactMap { $0 < definitions.count ? definitions[$0] : nil }
+            if members.count > 1 { return SKTileGroup(rules: [SKTileGroupRule(adjacency: SKTileAdjacencyMask(rawValue: 0xFF), tileDefinitions: members)]) }
+            return group
+        }
     }
 }
