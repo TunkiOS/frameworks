@@ -1,4 +1,3 @@
-import Foundation
 
 // The clock of an animation: how a time of its parent turns into a place in
 // one pass of the animation. Everything here is a pure function of the

@@ -1,4 +1,3 @@
-import Foundation
 
 /// Colors along a gradient's stops, as arrays of components.
 public enum GradientSampling {

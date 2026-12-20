@@ -1,4 +1,3 @@
-import Foundation
 
 // A cubic Bezier from (0, 0) to (1, 1) as an easing curve.
 

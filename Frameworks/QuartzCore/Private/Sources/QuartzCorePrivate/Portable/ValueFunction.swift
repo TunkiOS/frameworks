@@ -1,4 +1,8 @@
-import Foundation
+#if canImport(Darwin)
+import Darwin
+#elseif canImport(Glibc)
+import Glibc
+#endif
 
 /// What the named value functions do: the transform a list of numbers
 /// stands for, as 16 numbers row by row.

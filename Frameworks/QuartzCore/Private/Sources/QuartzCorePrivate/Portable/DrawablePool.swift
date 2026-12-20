@@ -1,4 +1,10 @@
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+import class Foundation.NSCondition
+#else
 import Foundation
+#endif
+import Dispatch
 
 /// The drawables a Metal layer has out, and the textures of those it has
 /// back. At most as many drawables as a limit are out at once; asking for

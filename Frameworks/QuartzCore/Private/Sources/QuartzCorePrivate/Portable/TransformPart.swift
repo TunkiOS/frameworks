@@ -1,5 +1,8 @@
-import CoreGraphics
-import Foundation
+#if canImport(Darwin)
+import Darwin
+#elseif canImport(Glibc)
+import Glibc
+#endif
 
 /// A number inside a layer's transform, reached by a key path such as
 /// "transform.rotation.z" or "transform.scale.x": the rotation about an

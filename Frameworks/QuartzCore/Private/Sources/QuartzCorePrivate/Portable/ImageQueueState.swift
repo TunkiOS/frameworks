@@ -1,4 +1,4 @@
-import Foundation
+import class Foundation.NSLock
 
 /// A picture a queue shows: 8-bit pixels in the order blue, green, red,
 /// alpha, premultiplied, as a bitmap context takes them.

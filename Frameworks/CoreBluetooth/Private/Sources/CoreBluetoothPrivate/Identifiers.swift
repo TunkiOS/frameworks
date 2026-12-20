@@ -1,5 +1,10 @@
 import Bluetooth
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+#else
 import Foundation
+#endif
+import Synchronization
 
 /// Hex digits of a byte string, upper case.
 public func hexText(_ bytes: [UInt8]) -> String {
@@ -65,8 +70,7 @@ public func expandedBluetoothUUID(_ bytes: [UInt8]) -> UUID {
 
 /// Maps the platform's device names (an address or a platform identifier) to the stable UUIDs the framework shows, and back.
 public enum DeviceIdentity {
-    private static let lock = NSLock()
-    private nonisolated(unsafe) static var names: [UUID: String] = [:]
+    private static let names = Mutex<[UUID: String]>([:])
 
     /// The UUID for a device name: the name itself when it is UUID text, otherwise 128 bits derived from the name, the same every time.
     public static func uuid(for name: String) -> UUID {
@@ -91,16 +95,12 @@ public enum DeviceIdentity {
             result = UUID(uuid: (bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], bytes[7],
                                  bytes[8], bytes[9], bytes[10], bytes[11], bytes[12], bytes[13], bytes[14], bytes[15]))
         }
-        lock.lock()
-        names[result] = name
-        lock.unlock()
+        names.withLock { $0[result] = name }
         return result
     }
 
     /// The device name a UUID was made from, if this process has seen it.
     public static func name(for uuid: UUID) -> String? {
-        lock.lock()
-        defer { lock.unlock() }
-        return names[uuid]
+        names.withLock { $0[uuid] }
     }
 }

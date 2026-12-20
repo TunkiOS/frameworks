@@ -1,4 +1,3 @@
-import Foundation
 
 /// An OpenGL ES layer's own value: the properties of its drawable.
 public final class EAGLLayerState {
