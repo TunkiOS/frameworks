@@ -19,9 +19,9 @@ mkdir -p "$out"
 INSTALL_NAME=@rpath/MobileWiFi.framework/Versions/A/MobileWiFi TKP_INCLUDE=$tkp \
     Scripts/build-framework.sh MobileWiFi "$out" >/dev/null
 darwin_clang macosx -target "$target" -isysroot "$sdk" -dynamiclib -Wall -I "$tkp" \
-    MobileWiFi/Tests/MockPlatform.c -o "$out/libMockPlatform.dylib"
+    Frameworks/MobileWiFi/Tests/MockPlatform.c -o "$out/libMockPlatform.dylib"
 darwin_clang macosx -target "$target" -isysroot "$sdk" -fobjc-arc -fmodules -Wall -F "$out" \
-    MobileWiFi/Tests/main.m -framework MobileWiFi -framework Foundation "$out/libMockPlatform.dylib" \
+    Frameworks/MobileWiFi/Tests/main.m -framework MobileWiFi -framework Foundation "$out/libMockPlatform.dylib" \
     -Xlinker -rpath -Xlinker "@executable_path" -o "$out/mobilewifi-tests"
 DYLD_FRAMEWORK_PATH="$PWD/$out" "$out/mobilewifi-tests" "$PWD/$out/libMockPlatform.dylib"
 DYLD_FRAMEWORK_PATH="$PWD/$out" "$out/mobilewifi-tests" "$PWD/$out/libMockPlatform.dylib" nowifi
