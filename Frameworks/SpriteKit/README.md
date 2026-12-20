@@ -76,9 +76,24 @@ of the classes it uses.
   `swift build --target SpriteKit` from a clean `.build/out/Products`: modules
   left there by other frameworks shadow the SDK's.
 
+## Physics, fields and constraints
+
+`SKPhysicsBody`, `SKPhysicsWorld`, `SKPhysicsContact`, the joints, `SKFieldNode`,
+`SKRegion`, `SKRange`, `SKConstraint` and `SKReachConstraints` are backed by the
+engine's `SpritePhysics` and `SpriteGraph` types. Units were measured through the
+public API (150 points to the meter; see `PhysicsUnits`). Known gaps:
+
+- `SKAction.applyTorque` and `applyAngularImpulse` pass their value to the engine
+  unscaled, so they are 22 500 times weaker than SpriteKit's; the SKAction mapping
+  should multiply by `PhysicsUnits.engineAngular`.
+- `SKFieldNode.velocityField(with:)` keeps its texture but has no effect: the engine
+  has no field that reads velocities from a texture.
+- `SKPhysicsJoint.reactionForce` and `reactionTorque` are in the engine's units.
+- `SKPhysicsBody` and `SKRange` do not support archiving yet.
+
 ## Not done
 
-- Behavior beyond `SKTransition` (actions, physics, rendering, texture
+- Behavior beyond `SKTransition` and physics (actions, rendering, texture
   loading, scene presentation) in `SpriteKitPrivate` and the engine.
 - The undocumented exports named above.
 - Lazy textures and a resource locator in the engine.
