@@ -1,10 +1,10 @@
 #!/bin/bash
 # Builds a framework implemented in Swift behind headers of its own:
-# Frameworks/<Name>/Headers is the Objective-C interface, written for this
-# project, and Frameworks/<Name>/Sources the Swift that implements it with
+# Frameworks/<Name>/include/<Name> is the Objective-C interface, written for
+# this project (with a module.modulemap in include, as a Swift package lays it out), and Frameworks/<Name>/Sources the Swift that implements it with
 # @objc @implementation. The result is <Name>.framework in the output
 # directory, with the Headers, the module map and the Swift module beside
-# the binary. A framework with no Headers directory is Swift only (the
+# the binary. A framework with no include directory is Swift only (the
 # Sources may be in Sources/<Name>, as a Swift package lays them out), and
 # has a Swift module and no module map.
 #
@@ -77,10 +77,16 @@ bundle=$out/$name.framework
 rm -rf "$bundle"
 mkdir -p "$bundle/Modules/$name.swiftmodule"
 underlying=(-import-underlying-module)
-if [ -d "$src/Headers" ]; then
+if [ -d "$src/include" ]; then
     mkdir -p "$bundle/Headers"
-    cp "$src"/Headers/*.h "$bundle/Headers/"
-    cp "$src/Modules/module.modulemap" "$bundle/Modules/module.modulemap"
+    cp "$src/include/$name"/*.h "$bundle/Headers/"
+    cat > "$bundle/Modules/module.modulemap" <<MAP
+framework module $name {
+    umbrella header "$name.h"
+    export *
+    module * { export * }
+}
+MAP
 else
     underlying=()
 fi
