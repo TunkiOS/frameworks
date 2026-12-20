@@ -51,7 +51,25 @@ extension SKScene {
         get { engineScene.listener?.owner as? SKNode }
         set { engineScene.listener = newValue?.engineNode }
     }
-    var audioEngine: AVAudioEngine { AVAudioEngine() }
+    @nonobjc final fileprivate var engineForAudio: AVAudioEngine?
+    var audioEngine: AVAudioEngine {
+        if let engineForAudio { return engineForAudio }
+        let made = AVAudioEngine()
+        engineForAudio = made
+        return made
+    }
+    /// Connects the audio engine nodes of audio nodes in the scene to the scene's audio engine and starts it.
+    @nonobjc final func attachAudioEngineNodes() {
+        let engine = audioEngine
+        var attached = false
+        engineNode.enumerateDescendants { node, _ in
+            guard let audio = node.owner as? SKAudioNode, let source = audio.avAudioNode, !engine.attachedNodes.contains(source) else { return }
+            engine.attach(source)
+            engine.connect(source, to: engine.mainMixerNode, format: nil)
+            attached = true
+        }
+        if attached, !engine.isRunning { try? engine.start() }
+    }
     var backgroundColor: SKColor { get { SKColor(engine: engineScene.backgroundColor) } set { engineScene.backgroundColor = newValue.engine } }
     weak var delegate: (any SKSceneDelegate)?
     var anchorPoint: CGPoint { get { CGPoint(engineScene.anchorPoint) } set { engineScene.anchorPoint = newValue.vector } }
