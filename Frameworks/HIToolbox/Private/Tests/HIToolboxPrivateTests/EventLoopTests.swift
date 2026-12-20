@@ -33,3 +33,41 @@ import Testing
     #expect(converted.bytes == Array("42".utf8))
     #expect(ParameterConversion.convert(parameter, to: "long")?.bytes == bytes)
 }
+
+@Test func eventLoopTimerCanSuspendReactivateAndRemoveItself() {
+    let loop = HIToolboxPrivate.EventLoop()
+    var count = 0
+    let timer = loop.makeTimer(delay: -1, interval: 0) { timer in
+        count += 1
+        if count == 2 { #expect(timer.remove()) }
+        loop.quit()
+    }
+    loop.installTimer(timer)
+    #expect(!loop.run(timeout: 0.01))
+    #expect(count == 0)
+    #expect(timer.reschedule(after: 0))
+    #expect(loop.run(timeout: 0.5))
+    #expect(count == 1)
+    #expect(!loop.run(timeout: 0.01))
+    #expect(timer.reschedule(after: 0.01))
+    #expect(loop.run(timeout: 0.5))
+    #expect(count == 2)
+    #expect(!timer.reschedule(after: 0))
+}
+
+@Test func eventLoopTimerCanPostMatchingEvents() {
+    let loop = HIToolboxPrivate.EventLoop()
+    let type = EventType(eventClass: "test", kind: 2)
+    let event = EventReference(CarbonEvent(type: type, time: 0))
+    let timer = loop.makeTimer(delay: 0.01, interval: 0) { timer in
+        #expect(loop.post(event, priority: .standard))
+        #expect(timer.remove())
+    }
+    loop.installTimer(timer)
+    if case .event(let received) = loop.receive(matching: [type], timeout: 0.5, pull: true) {
+        #expect(received === event)
+        received.release()
+    } else {
+        Issue.record("Expected the timer to post a matching event")
+    }
+}
