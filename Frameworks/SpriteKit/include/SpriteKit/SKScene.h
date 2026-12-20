@@ -7,83 +7,83 @@
 #endif
 @class SKPhysicsWorld, AVAudioEngine;
 NS_ASSUME_NONNULL_BEGIN
-/// A set of related constants.
+/// How a scene is scaled to fit the view that presents it.
 typedef NS_ENUM(NSInteger, SKSceneScaleMode) {
-    /// Scene scale mode fill.
+    /// Stretches the scene to fill the view, ignoring aspect ratio.
     SKSceneScaleModeFill,
-    /// Scene scale mode aspect fill.
+    /// Scales uniformly so the view is completely covered, cropping the excess.
     SKSceneScaleModeAspectFill,
-    /// Scene scale mode aspect fit.
+    /// Scales uniformly so the whole scene is visible, leaving letterbox bars.
     SKSceneScaleModeAspectFit,
-    /// Scene scale mode resize fill.
+    /// Resizes the scene to match the view's size, without scaling.
     SKSceneScaleModeResizeFill
 } NS_ENUM_AVAILABLE(10_9, 7_0);
 API_AVAILABLE(ios(8.0), tvos(9.0), watchos(1.0), macos(10.10)) @protocol SKSceneDelegate <NSObject>
 @optional
-/// Instance method: update for scene.
+/// Called once per frame before actions are evaluated, in place of the scene's own update method.
 - (void)update:(NSTimeInterval)currentTime forScene:(SKScene *)scene;
-/// Instance method: did evaluate actions for scene.
+/// Called each frame after actions have been evaluated.
 - (void)didEvaluateActionsForScene:(SKScene *)scene;
-/// Instance method: did simulate physics for scene.
+/// Called each frame after physics has been simulated.
 - (void)didSimulatePhysicsForScene:(SKScene *)scene;
-/// Instance method: did apply constraints for scene.
+/// Called each frame after constraints have been applied.
 - (void)didApplyConstraintsForScene:(SKScene *)scene;
-/// Instance method: did finish update for scene.
+/// Called at the end of each frame's update, just before rendering.
 - (void)didFinishUpdateForScene:(SKScene *)scene;
 @end
-/// The scene class.
+/// The root node of a scene graph; it defines the coordinate space, runs the per-frame update cycle and owns the physics world.
 SK_EXPORT @interface SKScene : SKEffectNode
-/// Instance method: init with size.
+/// Creates a scene with the given size in points.
 - (instancetype)initWithSize:(CGSize)size;
-/// Class method: scene with size.
+/// Creates a scene with the given size in points.
 + (instancetype)sceneWithSize:(CGSize)size;
-/// Instance method: scene did load.
+/// Called once after the scene has been created or unarchived.
 - (void)sceneDidLoad API_AVAILABLE(ios(10.0), tvos(10.0), watchos(3.0), macos(10.12));
-/// The size.
+/// The visible area of the scene in its own coordinate units.
 @property (nonatomic) CGSize size;
-/// The scale mode.
+/// How the scene is mapped onto its view.
 @property (nonatomic) SKSceneScaleMode scaleMode;
-/// The camera.
+/// The camera node that determines which part of the scene is shown, or nil for the default view.
 @property (nonatomic, weak, nullable) SKCameraNode *camera API_AVAILABLE(ios(9.0), tvos(9.0), watchos(2.0), macos(10.11));
-/// The listener.
+/// The node whose position defines where positional audio is heard from.
 @property (nonatomic, weak, nullable) SKNode *listener API_AVAILABLE(ios(9.0), tvos(9.0), watchos(2.0), macos(10.11));
 #if __has_include(<AVFoundation/AVAudioEngine.h>)
-/// The audio engine (read only).
+/// The audio engine used to play the scene's positional audio.
 @property (nonatomic, retain, readonly) AVAudioEngine *audioEngine API_AVAILABLE(ios(9.0), tvos(9.0), watchos(2.0), macos(10.11));
 #endif
-/// The background color.
+/// The color the scene is cleared to before drawing.
 @property (nonatomic, retain) SKColor *backgroundColor;
-/// The delegate.
+/// Receives callbacks at the stages of each frame's update cycle.
 @property (nonatomic, weak, nullable) id<SKSceneDelegate> delegate API_AVAILABLE(ios(8.0), tvos(9.0), watchos(2.0), macos(10.10));
-/// The anchor point.
+/// The point of the scene, in unit coordinates, that is placed at the view's origin; (0, 0) is the lower left.
 @property (nonatomic) CGPoint anchorPoint;
-/// The physics world (read only).
+/// The physics world that simulates bodies in this scene.
 @property (nonatomic, readonly) SKPhysicsWorld *physicsWorld;
 #if SKVIEW_AVAILABLE
-/// The view (read only).
+/// The view currently presenting the scene, or nil.
 @property (nonatomic, weak, readonly, nullable) SKView *view;
-/// Instance method: convert point from view.
+/// Converts a point from the presenting view's coordinates into scene coordinates.
 - (CGPoint)convertPointFromView:(CGPoint)point;
-/// Instance method: convert point to view.
+/// Converts a point from scene coordinates into the presenting view's coordinates.
 - (CGPoint)convertPointToView:(CGPoint)point;
 #endif
-/// Instance method: update.
+/// Override to perform per-frame logic; called before actions are evaluated, with the current system time in seconds.
 - (void)update:(NSTimeInterval)currentTime;
-/// Instance method: did evaluate actions.
+/// Called after the frame's actions have been evaluated.
 - (void)didEvaluateActions;
-/// Instance method: did simulate physics.
+/// Called after the frame's physics simulation.
 - (void)didSimulatePhysics;
-/// Instance method: did apply constraints.
+/// Called after the frame's constraints have been applied.
 - (void)didApplyConstraints API_AVAILABLE(ios(8.0), tvos(9.0), watchos(1.0), macos(10.10));
-/// Instance method: did finish update.
+/// Called at the end of the update cycle, just before the frame is drawn.
 - (void)didFinishUpdate API_AVAILABLE(ios(8.0), tvos(9.0), watchos(1.0), macos(10.10));
 #if SKVIEW_AVAILABLE
-/// Instance method: did move to view.
+/// Called when the scene is presented by a view.
 - (void)didMoveToView:(SKView *)view;
-/// Instance method: will move from view.
+/// Called just before the scene is removed from its view.
 - (void)willMoveFromView:(SKView *)view;
 #endif
-/// Instance method: did change size.
+/// Called after the scene's size changes, with the previous size.
 - (void)didChangeSize:(CGSize)oldSize;
 @end
 NS_ASSUME_NONNULL_END
