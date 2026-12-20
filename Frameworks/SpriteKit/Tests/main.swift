@@ -78,3 +78,21 @@ precondition(red == 1 && green == 0)
 let camera = SKCameraNode()
 world.camera = camera
 precondition(world.camera === camera)
+
+// Sprites: size, color, anchor and textures made from pixel data.
+let pixels = Data([255, 0, 0, 255,  0, 255, 0, 255,  0, 0, 255, 255,  255, 255, 255, 255])
+let texture = SKTexture(data: pixels, size: CGSize(width: 2, height: 2), flipped: true)
+precondition(texture.size() == CGSize(width: 2, height: 2))
+let half = SKTexture(rect: CGRect(x: 0, y: 0.5, width: 1, height: 0.5), in: texture)
+precondition(half.size() == CGSize(width: 2, height: 1) && half.textureRect() == CGRect(x: 0, y: 0.5, width: 1, height: 0.5))
+let sprite = SKSpriteNode(texture: texture)
+precondition(sprite.size == CGSize(width: 2, height: 2) && sprite.anchorPoint == CGPoint(x: 0.5, y: 0.5) && sprite.texture === texture)
+sprite.scale(to: CGSize(width: 10, height: 6))
+precondition(sprite.frame == CGRect(x: -5, y: -3, width: 10, height: 6))
+sprite.position = CGPoint(x: 100, y: 50)
+precondition(sprite.frame.origin == CGPoint(x: 95, y: 47))
+let solid = SKSpriteNode(color: .blue, size: CGSize(width: 4, height: 4))
+precondition(solid.colorBlendFactor == 1 && solid.texture == nil)
+solid.blendMode = .add
+precondition(solid.blendMode == .add)
+precondition(texture.cgImage().width == 2)
