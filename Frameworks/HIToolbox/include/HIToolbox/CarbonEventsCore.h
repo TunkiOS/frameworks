@@ -10,6 +10,9 @@ extern "C" {
 typedef struct OpaqueEventRef *EventRef;
 typedef struct OpaqueEventQueueRef *EventQueueRef;
 typedef struct OpaqueEventLoopRef *EventLoopRef;
+typedef struct __EventLoopTimer *EventLoopTimerRef;
+typedef void (*EventLoopTimerProcPtr)(EventLoopTimerRef timer, void *userData);
+typedef EventLoopTimerProcPtr EventLoopTimerUPP;
 typedef struct OpaqueEventTargetRef *EventTargetRef;
 typedef struct OpaqueEventHandlerRef *EventHandlerRef;
 typedef struct OpaqueEventHandlerCallRef *EventHandlerCallRef;
@@ -17,6 +20,7 @@ typedef OSStatus (*EventHandlerProcPtr)(EventHandlerCallRef call, EventRef event
 typedef EventHandlerProcPtr EventHandlerUPP;
 typedef double EventTime;
 typedef EventTime EventTimeout;
+typedef EventTime EventTimerInterval;
 typedef UInt32 EventAttributes;
 typedef SInt16 EventPriority;
 typedef OSType EventParamName;
@@ -115,6 +119,13 @@ EventLoopRef GetCurrentEventLoop(void);
 CFTypeRef GetCFRunLoopFromEventLoop(EventLoopRef loop);
 OSStatus RunCurrentEventLoop(EventTimeout timeout);
 OSStatus QuitEventLoop(EventLoopRef loop);
+#define NewEventLoopTimerUPP(procedure) ((EventLoopTimerUPP)(procedure))
+#define DisposeEventLoopTimerUPP(procedure) ((void)0)
+#define InvokeEventLoopTimerUPP(timer, data, procedure) ((procedure)((timer), (data)))
+OSStatus InstallEventLoopTimer(EventLoopRef loop, EventTimerInterval delay, EventTimerInterval interval,
+                               EventLoopTimerUPP procedure, void *userData, EventLoopTimerRef *timer);
+OSStatus RemoveEventLoopTimer(EventLoopTimerRef timer);
+OSStatus SetEventLoopTimerNextFireTime(EventLoopTimerRef timer, EventTimerInterval delay);
 EventTargetRef GetApplicationEventTarget(void);
 EventTargetRef GetEventDispatcherTarget(void);
 EventTargetRef GetEventMonitorTarget(void);
