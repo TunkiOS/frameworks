@@ -16,6 +16,8 @@ final class SKHostedScene: SpriteGraph.Scene {
         // bodies pushed only by what their own collision masks name.
         physicsWorld.gravity = PhysicsUnits.engineGravity(Vector2(0, -9.8))
         physicsWorld.collisionRule = .oneSided
+        audioOutput = SKAVAudioOutput()
+        videoOutput = SKAVVideoOutput()
     }
 
     private var host: SKScene? { owner as? SKScene }

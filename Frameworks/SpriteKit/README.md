@@ -24,6 +24,33 @@ write: the SDK's numeric codes and how they map to engine types.
   adjacency bits for grid tile sets and the choice of a group's rule, which
   requires the filled neighbours to match a rule's pattern exactly.
 
+## Content, tiles and media
+
+Texture atlases, mutable and generated textures, tile sets and maps, video and
+audio nodes, reference nodes, `.sks` loading and `SKRenderer` run on swift-sprite:
+
+- `TileNeighborhood` and `TilePlacement` find a cell's neighbours for each tile
+  layout (grid, isometric, flat and pointy hexagons) and choose among a rule's
+  definitions by weight; `AtlasBuilder` packs named images onto one sheet;
+  `NoiseTexture` makes noise textures; `SceneFileReader` reads `.sks` files.
+- `SKTileMapNode` keeps its cells and rebuilds the engine's `TileMap` when a new
+  tile definition appears. Maps loaded from a `.sks` file draw their cells, but
+  the groups and definitions behind them are not exposed by the engine's reader,
+  so `tileGroup(atColumn:row:)` is nil for them and `SKTileSet(named:)` restores
+  only a tile set's name and layout.
+- `SKVideoNode` and `SKAudioNode` use the engine's nodes; `SKHostedScene` gives
+  its scene AVPlayer and AVAudioPlayer outputs. `SKAudioNode(avAudioNode:)` keeps
+  the node but does not play through it, and `SKScene.audioEngine` is still a stub.
+- `SKRenderer` draws with the CPU renderer and puts the picture on the target
+  with a small Metal pipeline, so it needs a Metal device. The debug overlays
+  (`showsDrawCount` and the like) are kept but draw nothing.
+- `SK3DNode` stays minimal: SceneKit is not imported into this module.
+- The engine's `.sks` loader joins physics bodies and joints inside the loaded
+  `Scene`; a loaded `SKScene` copies the world's gravity and speed, but not its joints.
+- `swift-sprite`'s `SpriteScene` and `SpriteFormats` products are linked into
+  `SpriteKitPrivate`; the build script copies the C module maps (`CSystemZlib`)
+  that `SpriteFormats` needs beside the Swift modules.
+
 ## Dependencies
 
 `Package.swift` builds on swift-sprite's `master`, which has the engine pieces
