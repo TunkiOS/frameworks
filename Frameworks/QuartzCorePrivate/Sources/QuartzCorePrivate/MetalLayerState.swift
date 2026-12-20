@@ -1,0 +1,37 @@
+import CoreGraphics
+import Foundation
+
+/// A Metal layer's own values. The device is held as an object, the pixel format as its raw number.
+public final class MetalLayerState {
+    /// Makes the state with its defaults.
+    public init() {}
+    /// The GPU device, if one was set.
+    public var device: AnyObject?
+    /// The pixel format's raw value; 80 is 8-bit BGRA.
+    public var pixelFormat: UInt = 80
+    /// Whether textures are used only as render targets.
+    public var framebufferOnly = true
+    /// The size of the textures, once set; otherwise the layer's bounds in pixels.
+    public var drawableSize: CGSize?
+    /// How many drawables may be in use at once.
+    public var maximumDrawableCount = 3
+    /// Whether presenting waits for the layer's transaction.
+    public var presentsWithTransaction = false
+    /// The color space of the textures.
+    public var colorspace: CGColorSpace?
+    /// Whether content beyond the standard range is wanted.
+    public var wantsExtendedDynamicRangeContent = false
+    /// Whether asking for a drawable gives up after a second.
+    public var allowsNextDrawableTimeout = true
+    /// Whether presenting waits for the display.
+    public var displaySyncEnabled = true
+
+    /// Takes every value from another state.
+    public func copyValues(from o: MetalLayerState) {
+        device = o.device; pixelFormat = o.pixelFormat; framebufferOnly = o.framebufferOnly
+        drawableSize = o.drawableSize; maximumDrawableCount = o.maximumDrawableCount
+        presentsWithTransaction = o.presentsWithTransaction; colorspace = o.colorspace
+        wantsExtendedDynamicRangeContent = o.wantsExtendedDynamicRangeContent
+        allowsNextDrawableTimeout = o.allowsNextDrawableTimeout; displaySyncEnabled = o.displaySyncEnabled
+    }
+}
