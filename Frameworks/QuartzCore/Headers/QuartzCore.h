@@ -19,3 +19,5 @@
 #import <QuartzCore/CAConstraintLayoutManager.h>
 #import <QuartzCore/CAEAGLLayer.h>
 #import <QuartzCore/CAMetalLayer.h>
+#import <QuartzCore/CAFilter.h>
+#import <QuartzCore/CABackdropLayer.h>
