@@ -161,13 +161,13 @@ public func contextRestore(_ value: OpaquePointer?) {
 /// Sets the fill color.
 @c(CGContextSetRGBFillColor)
 public func contextSetRGBFill(_ value: OpaquePointer?, _ r: Double, _ g: Double, _ b: Double, _ a: Double) {
-    context(value)?.fillColor = Color(red: r, green: g, blue: b, alpha: a)
+    context(value)?.fillColor = bitmapColor(Color(red: r, green: g, blue: b, alpha: a))
 }
 
 /// Sets the stroke color.
 @c(CGContextSetRGBStrokeColor)
 public func contextSetRGBStroke(_ value: OpaquePointer?, _ r: Double, _ g: Double, _ b: Double, _ a: Double) {
-    context(value)?.strokeColor = Color(red: r, green: g, blue: b, alpha: a)
+    context(value)?.strokeColor = bitmapColor(Color(red: r, green: g, blue: b, alpha: a))
 }
 
 /// Sets global opacity.
