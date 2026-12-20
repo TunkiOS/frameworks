@@ -1,4 +1,4 @@
-import Foundation
+import class Foundation.NSError
 
 /// Device-attestation behavior when no attestation backend is available.
 public enum DeviceAttestation {
