@@ -1,5 +1,6 @@
 import Foundation
 import CTKP
+import Darwin
 
 struct GATTInstance {
     let identifier: UInt64
@@ -27,6 +28,7 @@ protocol RadioListener: AnyObject {
     func radioValueUpdated(request: UInt64, device: String, characteristic: String, value: [UInt8], status: TKPStatus)
     func radioWriteFinished(request: UInt64, device: String, characteristic: String, status: TKPStatus)
     func radioMTUChanged(device: String, mtu: UInt16)
+    func radioChannelOpened(request: UInt64, device: String, psm: UInt16, fd: Int32, status: TKPStatus)
 
     func radioInstancesDiscovered(request: UInt64, instances: [GATTInstance], error: NSError?)
     func radioInstanceValue(request: UInt64, device: String, instance: UInt64, value: [UInt8], error: NSError?)
@@ -46,6 +48,7 @@ extension RadioListener {
     func radioValueUpdated(request: UInt64, device: String, characteristic: String, value: [UInt8], status: TKPStatus) {}
     func radioWriteFinished(request: UInt64, device: String, characteristic: String, status: TKPStatus) {}
     func radioMTUChanged(device: String, mtu: UInt16) {}
+    func radioChannelOpened(request: UInt64, device: String, psm: UInt16, fd: Int32, status: TKPStatus) { if fd >= 0 { close(fd) } }
     func radioInstancesDiscovered(request: UInt64, instances: [GATTInstance], error: NSError?) {}
     func radioInstanceValue(request: UInt64, device: String, instance: UInt64, value: [UInt8], error: NSError?) {}
     func radioInstanceWritten(request: UInt64, error: NSError?) {}
@@ -69,6 +72,9 @@ protocol ServerListener: AnyObject {
     func serverInstanceSubscription(central: String, attribute: UInt64, subscribed: Bool)
     func serverInstanceNotified(request: UInt64, error: NSError?)
     func serverNotificationCapacityChanged()
+    func serverChannelPublished(request: UInt64, psm: UInt16, status: TKPStatus)
+    func serverChannelUnpublished(request: UInt64, psm: UInt16, status: TKPStatus)
+    func serverChannelOpened(device: String, psm: UInt16, fd: Int32, status: TKPStatus)
 }
 
 /// The framework's one link to the platform layer: it opens the platform
@@ -91,15 +97,22 @@ final class CBPlatform: @unchecked Sendable {
     private(set) var core: UnsafePointer<TKPInterface>?
     private(set) var radio: UnsafePointer<TKPBluetoothInterface>?
     private var library: UnsafeMutableRawPointer?
-    var gattClient: UnsafePointer<TKPGATTClientInterface>? {
+    private func hasRadioField<T>(_ field: KeyPath<TKPBluetoothInterface, T>) -> Bool {
         guard let radio, radio.pointee.version == kTKPBluetoothVersion,
-              radio.pointee.size >= MemoryLayout<TKPBluetoothInterface>.size else { return nil }
-        return radio.pointee.gattClient
+              let offset = MemoryLayout<TKPBluetoothInterface>.offset(of: field) else { return false }
+        return radio.pointee.size >= offset + MemoryLayout<T>.size
+    }
+    var gattClient: UnsafePointer<TKPGATTClientInterface>? {
+        guard hasRadioField(\.gattClient) else { return nil }
+        return radio?.pointee.gattClient
     }
     var gattServer: UnsafePointer<TKPGATTServerInterface>? {
-        guard let radio, radio.pointee.version == kTKPBluetoothVersion,
-              radio.pointee.size >= MemoryLayout<TKPBluetoothInterface>.size else { return nil }
-        return radio.pointee.gattServer
+        guard hasRadioField(\.gattServer) else { return nil }
+        return radio?.pointee.gattServer
+    }
+    var l2cap: UnsafePointer<TKPL2CAPInterface>? {
+        guard hasRadioField(\.l2cap) else { return nil }
+        return radio?.pointee.l2cap
     }
     private var listeners: [WeakBox<AnyObject>] = []
     private var servers: [WeakBox<AnyObject>] = []
@@ -107,6 +120,12 @@ final class CBPlatform: @unchecked Sendable {
     private var loaded = false
     private var nextRequest: UInt64 = 1
     private var owners: [UInt64: WeakBox<AnyObject>] = [:]
+    private var channelPublications: [UInt16: WeakBox<AnyObject>] = [:]
+    private var activeChannels = 0
+
+    private final class ChannelLifetime {
+        deinit { CBPlatform.shared.channelReleased() }
+    }
 
     private init() {
         queue.setSpecific(key: queueKey, value: true)
@@ -202,6 +221,7 @@ final class CBPlatform: @unchecked Sendable {
             CBPlatform.shared.eachListener { $0.radioMTUChanged(device: peer, mtu: mtu) }
         }
         radio.pointee.setHandler(&handler)
+        installChannelHandler()
         if let client = gattClient {
             var handler = TKPGATTClientHandler()
             handler.size = UInt32(MemoryLayout<TKPGATTClientHandler>.size)
@@ -313,6 +333,67 @@ final class CBPlatform: @unchecked Sendable {
         }
     }
 
+    private func installChannelHandler() {
+        guard let l2cap else { return }
+        var handler = TKPL2CAPHandler()
+        handler.size = UInt32(MemoryLayout<TKPL2CAPHandler>.size)
+        handler.published = { _, request, psm, status in
+            let platform = CBPlatform.shared
+            let handled = platform.routed(request) { listener in
+                if status == .success { platform.locked { platform.channelPublications[psm] = WeakBox(listener) } }
+                (listener as? ServerListener)?.serverChannelPublished(request: request, psm: psm, status: status)
+            }
+            if !handled, status == .success { _ = platform.l2cap?.pointee.unpublish(0, psm) }
+        }
+        handler.unpublished = { _, request, psm, status in
+            let platform = CBPlatform.shared
+            if status == .success { platform.locked { _ = platform.channelPublications.removeValue(forKey: psm) } }
+            platform.routed(request) { ($0 as? ServerListener)?.serverChannelUnpublished(request: request, psm: psm, status: status) }
+        }
+        handler.opened = { _, request, device, psm, fd, status in
+            let platform = CBPlatform.shared
+            guard let device else { if fd >= 0 { close(fd) }; return }
+            let peer = String(cString: device)
+            if request == 0 {
+                let server = platform.locked { platform.channelPublications[psm]?.value as? ServerListener }
+                if let server { server.serverChannelOpened(device: peer, psm: psm, fd: fd, status: status) }
+                else if fd >= 0 { close(fd) }
+            } else {
+                let handled = platform.routed(request) { $0.radioChannelOpened(request: request, device: peer, psm: psm, fd: fd, status: status) }
+                if !handled && fd >= 0 { close(fd) }
+            }
+        }
+        l2cap.pointee.setHandler(&handler)
+    }
+
+    func ownsChannel(_ psm: UInt16, owner: AnyObject) -> Bool {
+        locked { channelPublications[psm]?.value === owner }
+    }
+
+    func makeChannel(peer: CBPeer, psm: UInt16, fd: Int32) -> CBL2CAPChannel? {
+        guard fd >= 0 else { return nil }
+        locked { activeChannels += 1 }
+        let lifetime = ChannelLifetime()
+        guard let (input, output) = makeL2CAPStreams(fd: fd, lifetime: lifetime) else { return nil }
+        return CBL2CAPChannel(peer: peer, input: input, output: output, psm: psm)
+    }
+
+    private func channelReleased() {
+        queue.async { [self] in
+            // Process the socket EOF before an otherwise idle platform stops pumping.
+            _ = core?.pointee.pumpEvents(0)
+            locked { activeChannels -= 1 }
+        }
+    }
+
+    private func removeAbandonedChannelPublications() {
+        let abandoned = locked { channelPublications.filter { $0.value.value == nil }.map(\.key) }
+        for psm in abandoned {
+            _ = l2cap?.pointee.unpublish(0, psm)
+            locked { _ = channelPublications.removeValue(forKey: psm) }
+        }
+    }
+
     // MARK: Registration
 
     /// Tells the platform a manager is using the radio, opening the platform if this is the first. Returns the radio table, or nil when the platform has no radio.
@@ -397,11 +478,12 @@ final class CBPlatform: @unchecked Sendable {
         for listener in live { body(listener) }
     }
 
-    private func routed(_ request: UInt64, _ body: (RadioListener) -> Void) {
+    @discardableResult private func routed(_ request: UInt64, _ body: (RadioListener) -> Void) -> Bool {
         lock.lock()
         let owner = owners.removeValue(forKey: request)?.value as? RadioListener
         lock.unlock()
-        if let owner { body(owner) }
+        if let owner { body(owner); return true }
+        return false
     }
 
     private func eachServer(_ body: (ServerListener) -> Void) {
@@ -429,10 +511,11 @@ final class CBPlatform: @unchecked Sendable {
         timer.setEventHandler { [weak self] in
             guard let self else { return }
             _ = core.pointee.pumpEvents(0)
+            self.removeAbandonedChannelPublications()
             self.lock.lock()
             self.listeners.removeAll { $0.value == nil }
             self.servers.removeAll { $0.value == nil }
-            let idle = self.listeners.isEmpty && self.servers.isEmpty
+            let idle = self.listeners.isEmpty && self.servers.isEmpty && self.activeChannels == 0
             self.lock.unlock()
             if idle { self.pumpTimer?.cancel(); self.pumpTimer = nil }
         }
