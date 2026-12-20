@@ -1,31 +1,217 @@
 #import <SpriteKit/SpriteKit.h>
+#import <objc/message.h>
 #import <objc/runtime.h>
+#import <dlfcn.h>
+#import <Metal/Metal.h>
+#if TARGET_OS_IPHONE
+#import <UIKit/UIKit.h>
+#else
+#import <AppKit/AppKit.h>
+#endif
 
-// SK3DNode is written here, not in Swift: its properties are SceneKit objects, and importing SceneKit
-// into the Swift module would link the whole of it (and, through it, the system's own SpriteKit).
-@implementation SK3DNode
+// SK3DNode is written in Objective-C, not Swift: its properties are SceneKit objects, and importing
+// SceneKit into the Swift module would link the whole of it (and, through it, the system's own SpriteKit).
+// SceneKit is not linked here either. Every SceneKit class and method is found at run time, and only
+// when a scene was given, which means the program already loaded SceneKit; nothing is dlopen'ed, because
+// loading it from here would bring in a second SpriteKit. Without SceneKit the node stays a blank sprite.
+
+// What the Swift side of the node (SK3DNodeSprite.swift) provides: an engine sprite that calls back before
+// each frame it is drawn, whose picture the node replaces.
+@interface SKNode (SK3DSupport)
+- (void)sk_install3DWithSize:(CGSize)size frameHandler:(void (^)(NSTimeInterval time))handler;
+- (void)sk_set3DSize:(CGSize)size;
+- (void)sk_set3DImage:(nullable CGImageRef)image;
+@end
+
+#if TARGET_OS_IPHONE || TARGET_OS_WATCH
+typedef float SK3DFloat;
+#else
+typedef CGFloat SK3DFloat;
+#endif
+/// The layout of SceneKit's vector, which this file cannot name without importing SceneKit.
+typedef struct { SK3DFloat x, y, z; } SK3DVector3;
+
+static SK3DVector3 SK3DSendVector(id target, SEL selector, SK3DVector3 argument) {
+#if defined(__x86_64__)
+    SK3DVector3 result;
+    ((void (*)(SK3DVector3 *, id, SEL, SK3DVector3))objc_msgSend_stret)(&result, target, selector, argument);
+    return result;
+#else
+    return ((SK3DVector3 (*)(id, SEL, SK3DVector3))objc_msgSend)(target, selector, argument);
+#endif
+}
+
+/// Pixels drawn for each point of the viewport.
+static CGFloat SK3DScale(void) {
+#if TARGET_OS_IPHONE
+    return UIScreen.mainScreen.scale;
+#else
+    return NSScreen.mainScreen.backingScaleFactor ?: 1;
+#endif
+}
+
+@implementation SK3DNode {
+    id _renderer;
+    NSTimeInterval _lastTime;
+    BOOL _hasTime;
+    /// Whether the renderer's picture, and so its projection, is older than a property that changes it.
+    BOOL _stale;
+    /// Whether a picture was made since the node got its scene.
+    BOOL _rendered;
+}
 
 @synthesize viewportSize = _viewportSize;
 @synthesize scnScene = _scnScene;
+@synthesize pointOfView = _pointOfView;
+@synthesize autoenablesDefaultLighting = _autoenablesDefaultLighting;
 @synthesize sceneTime = _sceneTime;
 @synthesize playing = _playing;
 @synthesize loops = _loops;
-@synthesize pointOfView = _pointOfView;
-@synthesize autoenablesDefaultLighting = _autoenablesDefaultLighting;
 
 - (instancetype)initWithViewportSize:(CGSize)viewportSize {
     self = [super init];
-    if (self) _viewportSize = viewportSize;
+    if (self) [self sk_setUpWithViewportSize:viewportSize];
     return self;
 }
+- (instancetype)init { return [self initWithViewportSize:CGSizeMake(1, 1)]; }
 - (nullable instancetype)initWithCoder:(NSCoder *)decoder {
     self = [super initWithCoder:decoder];
+    if (self) [self sk_setUpWithViewportSize:CGSizeMake(1, 1)];
     return self;
 }
 + (instancetype)nodeWithViewportSize:(CGSize)viewportSize { return [[self alloc] initWithViewportSize:viewportSize]; }
-- (NSArray<SCNHitTestResult *> *)hitTest:(CGPoint)point options:(NSDictionary<NSString *, id> *)options { return @[]; }
-- (vector_float3)projectPoint:(vector_float3)point { return point; }
-- (vector_float3)unprojectPoint:(vector_float3)point { return point; }
+
+- (void)sk_setUpWithViewportSize:(CGSize)size {
+    _viewportSize = size;
+    // QUIRK: a new node lights its scene with the default light. Observed on macOS 27 by reading
+    // autoenablesDefaultLighting of SK3DNode(viewportSize:); pinned by the "SK3DNode" block of Tests/main.swift.
+    _autoenablesDefaultLighting = YES;
+    _stale = YES;
+    __weak SK3DNode *weakSelf = self;
+    [self sk_install3DWithSize:size frameHandler:^(NSTimeInterval time) { [weakSelf sk_drawAtTime:time]; }];
+}
+
+- (CGSize)viewportSize { return _viewportSize; }
+- (void)setViewportSize:(CGSize)size {
+    _viewportSize = size;
+    _stale = YES;
+    [self sk_set3DSize:size];
+}
+- (SCNScene *)scnScene { return _scnScene; }
+- (void)setScnScene:(SCNScene *)scene {
+    _scnScene = scene;
+    _stale = YES;
+    _rendered = NO;
+}
+- (SCNNode *)pointOfView { return _pointOfView; }
+- (void)setPointOfView:(SCNNode *)node {
+    _pointOfView = node;
+    _stale = YES;
+}
+- (BOOL)autoenablesDefaultLighting { return _autoenablesDefaultLighting; }
+- (void)setAutoenablesDefaultLighting:(BOOL)value {
+    _autoenablesDefaultLighting = value;
+    _stale = YES;
+}
+
+/// The SceneKit renderer for the node's scene, or nil when there is no scene, no SceneKit or no Metal device.
+- (id)sk_rendererForScene {
+    if (!_scnScene) return nil;
+    if (!_renderer) {
+        Class rendererClass = NSClassFromString(@"SCNRenderer");
+        id<MTLDevice> device = MTLCreateSystemDefaultDevice();
+        if (!rendererClass || !device) return nil;
+        _renderer = ((id (*)(Class, SEL, id, id))objc_msgSend)(rendererClass, NSSelectorFromString(@"rendererWithDevice:options:"), device, nil);
+    }
+    if (!_renderer) return nil;
+    // Set on every picture: the scene's own objects change without telling the node.
+    ((void (*)(id, SEL, id))objc_msgSend)(_renderer, NSSelectorFromString(@"setScene:"), _scnScene);
+    ((void (*)(id, SEL, id))objc_msgSend)(_renderer, NSSelectorFromString(@"setPointOfView:"), _pointOfView);
+    ((void (*)(id, SEL, BOOL))objc_msgSend)(_renderer, NSSelectorFromString(@"setAutoenablesDefaultLighting:"), _autoenablesDefaultLighting);
+    ((void (*)(id, SEL, NSTimeInterval))objc_msgSend)(_renderer, NSSelectorFromString(@"setSceneTime:"), _sceneTime);
+    return _renderer;
+}
+
+/// The end of the scene's animation timeline, or zero when the scene does not say.
+- (NSTimeInterval)sk_sceneDuration {
+    id scene = (id)_scnScene;
+    if (![scene respondsToSelector:NSSelectorFromString(@"attributeForKey:")]) return 0;
+    NSString *const *key = (NSString *const *)dlsym(RTLD_DEFAULT, "SCNSceneEndTimeAttributeKey");
+    id end = ((id (*)(id, SEL, id))objc_msgSend)(scene, NSSelectorFromString(@"attributeForKey:"), key ? *key : @"endTime");
+    return [end respondsToSelector:@selector(doubleValue)] ? [end doubleValue] : 0;
+}
+
+/// Moves the scene's clock on by the time since the last frame, while the node plays.
+- (void)sk_advanceToTime:(NSTimeInterval)time {
+    NSTimeInterval step = _hasTime ? MAX(time - _lastTime, 0) : 0;
+    _lastTime = time;
+    _hasTime = YES;
+    if (!_playing || step == 0) return;
+    _sceneTime += step;
+    NSTimeInterval duration = _loops ? [self sk_sceneDuration] : 0;
+    if (duration > 0 && _sceneTime >= duration) _sceneTime = fmod(_sceneTime, duration);
+}
+
+/// Draws the scene into the engine sprite, and leaves the renderer with the viewport the projections use.
+- (void)sk_renderPicture {
+    _stale = NO;
+    id renderer = [self sk_rendererForScene];
+    CGSize points = _viewportSize;
+    CGFloat scale = SK3DScale();
+    CGSize pixels = CGSizeMake(round(points.width * scale), round(points.height * scale));
+    if (!renderer || pixels.width < 1 || pixels.height < 1 || pixels.width > 8192 || pixels.height > 8192) {
+        [self sk_set3DImage:NULL];
+        return;
+    }
+    // SCNAntialiasingModeNone is 0.
+    id picture = ((id (*)(id, SEL, CFTimeInterval, CGSize, NSUInteger))objc_msgSend)(
+        renderer, NSSelectorFromString(@"snapshotAtTime:withSize:antialiasingMode:"), _sceneTime, pixels, 0);
+    CGImageRef image = NULL;
+#if TARGET_OS_IPHONE
+    image = [(UIImage *)picture CGImage];
+#else
+    image = [(NSImage *)picture CGImageForProposedRect:NULL context:nil hints:nil];
+#endif
+    _rendered = image != NULL;
+    [self sk_set3DImage:image];
+}
+
+/// Called by the engine sprite before it draws a frame.
+- (void)sk_drawAtTime:(NSTimeInterval)time {
+    [self sk_advanceToTime:time];
+    [self sk_renderPicture];
+}
+
+/// The renderer, once it has drawn the current scene, point of view and size, so its projections are valid.
+- (id)sk_rendererForQueries {
+    if (!_scnScene) return nil;
+    if (_stale || !_rendered) [self sk_renderPicture];
+    return _rendered ? _renderer : nil;
+}
+
+// QUIRK: SK3DNode answers in the viewport's pixels, with the origin at the bottom left and y growing up:
+// for a 200 x 100 point viewport on a 2x display, a box at the scene's (2, 1, 0) up and to the right of the
+// camera's axis projected to (234.6, 117.3) of a 400 x 200 picture, and hitTest(_:) found the box there and
+// not at (234.6, 82.7). Observed by driving SK3DNode and SCNRenderer through their public API on macOS 27;
+// pinned by the "SK3DNode" block of Tests/main.swift. Before the node's first frame the system answers zero
+// and an empty list; this node draws once on demand instead.
+- (NSArray<SCNHitTestResult *> *)hitTest:(CGPoint)point options:(NSDictionary<NSString *, id> *)options {
+    id renderer = [self sk_rendererForQueries];
+    if (!renderer) return @[];
+    return ((NSArray *(*)(id, SEL, CGPoint, id))objc_msgSend)(renderer, NSSelectorFromString(@"hitTest:options:"), point, options) ?: @[];
+}
+- (vector_float3)projectPoint:(vector_float3)point {
+    id renderer = [self sk_rendererForQueries];
+    if (!renderer) return (vector_float3){0, 0, 0};
+    SK3DVector3 result = SK3DSendVector(renderer, NSSelectorFromString(@"projectPoint:"), (SK3DVector3){point.x, point.y, point.z});
+    return (vector_float3){(float)result.x, (float)result.y, (float)result.z};
+}
+- (vector_float3)unprojectPoint:(vector_float3)point {
+    id renderer = [self sk_rendererForQueries];
+    if (!renderer) return (vector_float3){0, 0, 0};
+    SK3DVector3 result = SK3DSendVector(renderer, NSSelectorFromString(@"unprojectPoint:"), (SK3DVector3){point.x, point.y, point.z});
+    return (vector_float3){(float)result.x, (float)result.y, (float)result.z};
+}
 
 @end
 

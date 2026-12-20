@@ -72,6 +72,14 @@ audio nodes, reference nodes, `.sks` loading and `SKRenderer` run on swift-sprit
   batch's geometry, so it overstates a rotated sprite. A source that fails to
   parse, or breaks the language's typing while running, draws as `SKDefaultShading()` would.
 - `SK3DNode` stays minimal: SceneKit is not imported into this module.
+- `SK3DNode` draws its SceneKit scene without linking SceneKit: `Sources/Constants.m` finds `SCNRenderer`
+  and its methods at run time (only when a scene was given, so the program already loaded SceneKit), takes
+  a snapshot of the viewport each frame into an engine sprite (`SK3DNodeSprite.swift`), advances `sceneTime`
+  while `playing` and wraps it at the scene's end time when `loops`, and answers `hitTest:options:`,
+  `projectPoint:` and `unprojectPoint:` through the renderer, in the picture's pixels with y up. Without
+  SceneKit, a Metal device or a scene the node stays a blank sprite. A scene with no end time does not loop.
+- A label's `lineBreakMode` property changes nothing, as in the system; a head, middle or tail truncating
+  paragraph style in an attributed text keeps each paragraph to one line of the layout width, with an ellipsis.
 - The engine's `.sks` loader joins physics bodies and joints inside the loaded
   `Scene`; a loaded `SKScene` copies the world's gravity and speed, but not its joints.
 - `swift-sprite`'s `SpriteScene` and `SpriteFormats` products are linked into
