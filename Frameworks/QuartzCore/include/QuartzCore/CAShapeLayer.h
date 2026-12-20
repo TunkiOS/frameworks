@@ -4,36 +4,37 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// The names of the rules that decide which points a path's fill covers
 /// ("non-zero" and "even-odd").
-typedef NSString *CAShapeLayerFillRule NS_TYPED_ENUM;
+typedef NSString *CAShapeLayerFillRule NS_TYPED_ENUM API_AVAILABLE(macos(10.6), ios(3.0), macCatalyst(13.1));
 
 /// Fills points whose path winding number is not zero.
-extern CAShapeLayerFillRule const kCAFillRuleNonZero NS_SWIFT_NAME(nonZero);
+extern CAShapeLayerFillRule const kCAFillRuleNonZero NS_SWIFT_NAME(nonZero) API_AVAILABLE(macos(10.6), ios(3.0), macCatalyst(13.1));
 /// Fills points a ray from them crosses the path an odd number of times.
-extern CAShapeLayerFillRule const kCAFillRuleEvenOdd NS_SWIFT_NAME(evenOdd);
+extern CAShapeLayerFillRule const kCAFillRuleEvenOdd NS_SWIFT_NAME(evenOdd) API_AVAILABLE(macos(10.6), ios(3.0), macCatalyst(13.1));
 /// The names of the shapes put on the ends of stroked lines ("butt",
 /// "round" and "square").
-typedef NSString *CAShapeLayerLineCap NS_TYPED_ENUM;
+typedef NSString *CAShapeLayerLineCap NS_TYPED_ENUM API_AVAILABLE(macos(10.6), ios(3.0), macCatalyst(13.1));
 
 /// Ends the stroke square at the end point.
-extern CAShapeLayerLineCap const kCALineCapButt NS_SWIFT_NAME(butt);
+extern CAShapeLayerLineCap const kCALineCapButt NS_SWIFT_NAME(butt) API_AVAILABLE(macos(10.6), ios(3.0), macCatalyst(13.1));
 /// Ends the stroke with a semicircle.
-extern CAShapeLayerLineCap const kCALineCapRound NS_SWIFT_NAME(round);
+extern CAShapeLayerLineCap const kCALineCapRound NS_SWIFT_NAME(round) API_AVAILABLE(macos(10.6), ios(3.0), macCatalyst(13.1));
 /// Ends the stroke square, half a line width past the end point.
-extern CAShapeLayerLineCap const kCALineCapSquare NS_SWIFT_NAME(square);
+extern CAShapeLayerLineCap const kCALineCapSquare NS_SWIFT_NAME(square) API_AVAILABLE(macos(10.6), ios(3.0), macCatalyst(13.1));
 /// The names of the shapes put where stroked segments meet ("miter",
 /// "round" and "bevel").
-typedef NSString *CAShapeLayerLineJoin NS_TYPED_ENUM;
+typedef NSString *CAShapeLayerLineJoin NS_TYPED_ENUM API_AVAILABLE(macos(10.6), ios(3.0), macCatalyst(13.1));
 
 /// Joins segments at a sharp corner, up to the miter limit.
-extern CAShapeLayerLineJoin const kCALineJoinMiter NS_SWIFT_NAME(miter);
+extern CAShapeLayerLineJoin const kCALineJoinMiter NS_SWIFT_NAME(miter) API_AVAILABLE(macos(10.6), ios(3.0), macCatalyst(13.1));
 /// Joins segments with a rounded corner.
-extern CAShapeLayerLineJoin const kCALineJoinRound NS_SWIFT_NAME(round);
+extern CAShapeLayerLineJoin const kCALineJoinRound NS_SWIFT_NAME(round) API_AVAILABLE(macos(10.6), ios(3.0), macCatalyst(13.1));
 /// Joins segments with a flat cut.
-extern CAShapeLayerLineJoin const kCALineJoinBevel NS_SWIFT_NAME(bevel);
+extern CAShapeLayerLineJoin const kCALineJoinBevel NS_SWIFT_NAME(bevel) API_AVAILABLE(macos(10.6), ios(3.0), macCatalyst(13.1));
 
 /// A layer that shows a path, filled and stroked, over its background and
 /// under its sublayers. This class keeps the path and how it is to be
 /// painted; nothing is drawn.
+API_AVAILABLE(macos(10.6), ios(3.0), macCatalyst(13.1))
 @interface CAShapeLayer : CALayer
 
 /// Makes a layer from an archive.
