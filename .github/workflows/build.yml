@@ -24,13 +24,12 @@ concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
-
 jobs:
   frameworks:
     name: Frameworks ${{ matrix.name }}
     runs-on: xcode-27
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     timeout-minutes: 120
     strategy:
       fail-fast: false
@@ -202,6 +201,8 @@ jobs:
   swift-stdlib:
     name: Swift standard library ${{ matrix.target }}
     runs-on: xcode-27
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     timeout-minutes: 240
     strategy:
       fail-fast: false
