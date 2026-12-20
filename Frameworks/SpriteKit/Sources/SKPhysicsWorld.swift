@@ -18,7 +18,7 @@ import UIKit
 @objc @implementation @MainActor
 extension SKPhysicsWorld {
     @nonobjc final fileprivate var storedWorld: PhysicsWorld? = nil
-    @nonobjc final fileprivate var sceneBox: SKWeakBox<SpriteGraph.Scene>? = nil
+    @nonobjc final fileprivate var sceneBox: SKWeakReference<SpriteGraph.Scene>? = nil
     /// The joints added to this world, which keeps them alive.
     @nonobjc final fileprivate var addedJoints: [SKPhysicsJoint] = []
     /// The engine world behind this one, made on first use for a world that is not a scene's.
@@ -126,7 +126,7 @@ extension SKPhysicsWorld {
         if let existing = hosted?.physicsWrapper { return existing }
         let wrapper = SKPhysicsWorld()
         wrapper.install(scene.physicsWorld)
-        wrapper.sceneBox = SKWeakBox(scene)
+        wrapper.sceneBox = SKWeakReference(scene)
         hosted?.physicsWrapper = wrapper
         return wrapper
     }
