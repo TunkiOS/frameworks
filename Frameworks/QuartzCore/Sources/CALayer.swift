@@ -84,6 +84,7 @@ final class LayerState {
 
     var layoutManager: CALayoutManager?
     var constraints: [CAConstraint] = []
+    var committed = false
     var needsLayout = true
     var needsDisplay = false
 
@@ -119,6 +120,7 @@ final class LayerState {
         fillMode = other.fillMode
         layoutManager = other.layoutManager
         constraints = other.constraints
+        committed = other.committed
     }
 }
 
@@ -753,7 +755,7 @@ extension CALayer {
 
     /// The action a change to a key starts when nothing supplies one: for a layer in a tree, an animation from the value shown now to the new one, over the transaction's duration.
     @nonobjc private final func implicitAction(forKey key: String) -> CAAction? {
-        guard state.superlayer != nil, CALayer.implicitKeys.contains(key) else { return nil }
+        guard state.superlayer != nil, state.committed, CALayer.implicitKeys.contains(key) else { return nil }
         guard let from = (presentation() ?? self).presentedValue(forKey: key) else { return nil }
         return ImplicitAction(from: from)
     }
@@ -815,12 +817,14 @@ extension CALayer {
                 }
                 state.needsLayout = true
             }
+            for layer in incoming { layer.joinedTree() }
         }
     }
 
     /// Takes the layer out of its superlayer.
     @objc func removeFromSuperlayer() {
         guard let parent = state.superlayer else { return }
+        runOrderAction("onOrderOut")
         parent.perform("sublayers") {
             if parent.state.mask === self {
                 parent.state.mask = nil
@@ -831,6 +835,31 @@ extension CALayer {
             parent.state.needsLayout = true
         }
     }
+
+    /// Runs the action for a layer entering or leaving a tree, if there is one and actions are on.
+    @nonobjc private final func runOrderAction(_ key: String) {
+        guard !CATransaction.disableActions, let action = action(forKey: key) else { return }
+        action.run(forKey: key, object: self, arguments: nil)
+    }
+
+    /// Notes that the layer, with what is under it, has joined a tree, and runs the action for it.
+    @nonobjc private final func joinedTree() {
+        LayerCommits.attach(self)
+        runOrderAction("onOrderIn")
+    }
+
+    /// Marks the layer and what is under it as committed.
+    @nonobjc final func markCommitted() {
+        state.committed = true
+        for layer in state.sublayers { layer.markCommitted() }
+        state.mask?.markCommitted()
+    }
+
+    /// Whether the layer has been committed: it joined a tree and a transaction has ended since.
+    @objc func hasBeenCommitted() -> Bool { state.committed }
+
+    /// Whether the layer's contents are drawn upside down: no.
+    @objc func contentsAreFlipped() -> Bool { false }
 
     /// Removes the layer from its superlayer without asking for an action.
     @nonobjc fileprivate final func removeFromSuperlayerQuietly() {
@@ -854,6 +883,7 @@ extension CALayer {
             layer.state.superlayer = self
             state.needsLayout = true
         }
+        layer.joinedTree()
     }
 
     @nonobjc private final func index(of layer: CALayer) -> Int? { state.sublayers.firstIndex { $0 === layer } }
