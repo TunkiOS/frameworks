@@ -1,3 +1,4 @@
+import Darwin
 import Foundation
 import QuartzCore
 
@@ -19,6 +20,13 @@ func runConstantTests() {
     check(CAEmitterLayerRenderMode.backToFront.rawValue == "backToFront", "render mode names")
     check(kCATransactionDisableActions == "disableActions" && kCATransactionCompletionBlock == "completionBlock", "transaction keys")
     check(kCAOnOrderIn == "onOrderIn" && kCAOnOrderOut == "onOrderOut" && kCATransition == "transition", "action keys")
+
+    // They are data symbols of the framework itself.
+    for symbol in ["kCAFillModeBoth", "kCAGravityCenter", "kCATransactionDisableActions", "CATransform3DIdentity"] {
+        var info = Dl_info()
+        let address = dlsym(UnsafeMutableRawPointer(bitPattern: -2), symbol)
+        check(address != nil && dladdr(address, &info) != 0 && String(cString: info.dli_fname).contains("QuartzCore.framework"), "\(symbol) is exported")
+    }
 
     // A layer's defaults are the named values.
     check(CALayer().contentsGravity == .resize, "a layer's default gravity")
