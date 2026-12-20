@@ -75,8 +75,17 @@ public struct ObjectiveCTypeLayout: Equatable, Sendable {
             case "*", "#", ":": return (Self.word, Self.word)
             case "v", "?": return (0, 1)
             case "@":
-                if current == 63 { index += 1 }
-                else if !quotedName() { return nil }
+                if current == 63 {
+                    index += 1
+                    if current == 60 {
+                        index += 1
+                        while let next = current, next != 62 {
+                            guard type(depth: depth + 1) != nil else { return nil }
+                        }
+                        guard current == 62 else { return nil }
+                        index += 1
+                    }
+                } else if !quotedName() { return nil }
                 return (Self.word, Self.word)
             case "^":
                 guard type(depth: depth + 1) != nil else { return nil }

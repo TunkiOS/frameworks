@@ -10,3 +10,5 @@
 #import <Foundation/NSNull.h>
 #import <Foundation/NSUUID.h>
 #import <Foundation/NSValue.h>
+#import <Foundation/NSDecimal.h>
+#import <Foundation/NSDecimalNumber.h>

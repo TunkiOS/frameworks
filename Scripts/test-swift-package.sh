@@ -9,13 +9,13 @@ revision=$(git rev-parse HEAD)
 git clone --quiet --shared --no-checkout "$PWD" "$work/frameworks"
 # A local tag exercises release resolution without publishing a release.
 git -C "$work/frameworks" tag 999.0.0 "$revision"
-mkdir -p "$work/consumer/Sources"
+mkdir -p "$work/consumer/Sources" "$work/consumer/UIKitSources"
 cat > "$work/consumer/Package.swift" <<MANIFEST
 // swift-tools-version: 6.1
 import PackageDescription
 let package = Package(
     name: "Consumer",
-    platforms: [.macOS(.v15)],
+    platforms: [.macOS(.v15), .iOS(.v18)],
     dependencies: [.package(url: "file://$work/frameworks", exact: "999.0.0")],
     targets: [.executableTarget(
         name: "Consumer",
@@ -29,6 +29,10 @@ let package = Package(
             .product(name: "UIKit", package: "frameworks"),
         ],
         path: "Sources"
+    ), .executableTarget(
+        name: "UIKitConsumer",
+        dependencies: [.product(name: "UIKit", package: "frameworks")],
+        path: "UIKitSources"
     )]
 )
 MANIFEST
@@ -41,8 +45,9 @@ import MobileWiFiKit
 import QuartzCoreKit
 import UIKitKit
 
-let view = UIView(frame: .zero)
-precondition(view.frame == .zero)
+let span = Autoresizing.resize(leading: 0, length: 10, trailing: 0, by: 5,
+                               leadingFlexible: false, lengthFlexible: true, trailingFlexible: false)
+precondition(span.start == 0 && span.length == 15)
 let _ = NSView.self
 let _ = CWInterface.self
 let _ = WiFiBackend.self
@@ -52,7 +57,18 @@ let _ = MIDIClientRef.self
 let _ = WiFiManagerClientRef.self
 print("Swift package products are usable")
 SWIFT
-swift run --package-path "$work/consumer"
+cat > "$work/consumer/UIKitSources/main.swift" <<'SWIFT'
+import UIKitKit
+
+let view = UIView(frame: .zero)
+precondition(view.frame == .zero)
+SWIFT
+swift run --package-path "$work/consumer" Consumer
+
+# UIKit's Objective-C interface is available on iOS and Catalyst.
+swift build --package-path "$work/consumer" \
+    --triple arm64-apple-ios18.0-simulator --sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" \
+    --product UIKitConsumer
 
 # The trait-disabled product needs no Objective-C implementation.
 swift build --product CoreWLAN --disable-default-traits

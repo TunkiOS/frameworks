@@ -21,3 +21,11 @@ import Testing
     #expect(BoxedValue(bytes: [0], type: "Q") == nil)
     #expect(boxed?.value(as: UInt32.self) == nil)
 }
+
+@Test func annotatedBlockEncoding() {
+    let encoding = "@?<v@?i>q"
+    let layout = ObjectiveCTypeLayout(encoding: encoding)
+    #expect(layout?.size == MemoryLayout<UnsafeRawPointer>.size)
+    #expect(layout?.consumedBytes == encoding.utf8.count - 1)
+    #expect(ObjectiveCTypeLayout(encoding: "@?<v@?") == nil)
+}
