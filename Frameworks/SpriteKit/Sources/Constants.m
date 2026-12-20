@@ -104,16 +104,24 @@ static void store(id owner, void const *key, id value, objc_AssociationPolicy po
 @end
 @implementation SKAttributeValue (SKImplementation)
 + (instancetype) valueWithFloat:(float)value {
-    return [[self alloc] init];
+    SKAttributeValue *result = [[self alloc] init];
+    result.floatValue = value;
+    return result;
 }
 + (instancetype) valueWithVectorFloat2:(vector_float2)value {
-    return [[self alloc] init];
+    SKAttributeValue *result = [[self alloc] init];
+    result.vectorFloat2Value = value;
+    return result;
 }
 + (instancetype) valueWithVectorFloat3:(vector_float3)value {
-    return [[self alloc] init];
+    SKAttributeValue *result = [[self alloc] init];
+    result.vectorFloat3Value = value;
+    return result;
 }
 + (instancetype) valueWithVectorFloat4:(vector_float4)value {
-    return [[self alloc] init];
+    SKAttributeValue *result = [[self alloc] init];
+    result.vectorFloat4Value = value;
+    return result;
 }
 @end
 @implementation SKRange (SKImplementation)
@@ -134,8 +142,15 @@ static void store(id owner, void const *key, id value, objc_AssociationPolicy po
 }
 @end
 @implementation SKLabelNode (SKImplementation)
++ (instancetype) labelNodeWithText:(nullable NSString *)text {
+    SKLabelNode *label = [[self alloc] init];
+    label.text = text;
+    return label;
+}
 + (instancetype) labelNodeWithAttributedText:(nullable NSAttributedString *)attributedText {
-    return [[self alloc] init];
+    SKLabelNode *label = [[self alloc] init];
+    label.attributedText = attributedText;
+    return label;
 }
 + (instancetype) labelNodeWithFontNamed:(nullable NSString *)fontName {
     return [[self alloc] initWithFontNamed:fontName];
@@ -225,6 +240,9 @@ static void store(id owner, void const *key, id value, objc_AssociationPolicy po
     return [[self alloc] init];
 }
 @end
+@interface SKShader (SKConfigure)
+- (void)sk_configureWithFileNamed:(NSString *)name;
+@end
 @implementation SKShader (SKImplementation)
 + (instancetype) shader {
     return [[self alloc] init];
@@ -236,39 +254,68 @@ static void store(id owner, void const *key, id value, objc_AssociationPolicy po
     return [[self alloc] initWithSource:source uniforms:uniforms];
 }
 + (instancetype) shaderWithFileNamed:(NSString *)name {
-    return [[self alloc] init];
+    SKShader *shader = [[self alloc] init];
+    [shader sk_configureWithFileNamed:name];
+    return shader;
 }
 @end
+@interface SKShapeNode (SKConfigure)
+- (void)sk_configureWithPath:(CGPathRef)path centered:(BOOL)centered;
+- (void)sk_configureWithRoundedRect:(CGRect)rect cornerRadius:(CGFloat)cornerRadius;
+- (void)sk_configureWithPoints:(CGPoint *)points count:(size_t)count;
+- (void)sk_configureWithSplinePoints:(CGPoint *)points count:(size_t)count;
+@end
 @implementation SKShapeNode (SKImplementation)
++ (instancetype) shapeNodeWithPath:(CGPathRef)path {
+    SKShapeNode *shape = [[self alloc] init];
+    shape.path = path;
+    return shape;
+}
 + (instancetype) shapeNodeWithPath:(CGPathRef)path centered:(BOOL)centered {
-    return [[self alloc] init];
+    SKShapeNode *shape = [[self alloc] init];
+    [shape sk_configureWithPath:path centered:centered];
+    return shape;
 }
 + (instancetype) shapeNodeWithRect:(CGRect)rect {
-    return [[self alloc] init];
+    SKShapeNode *shape = [[self alloc] init];
+    CGPathRef path = CGPathCreateWithRect(rect, NULL);
+    shape.path = path;
+    CGPathRelease(path);
+    return shape;
 }
 + (instancetype) shapeNodeWithRectOfSize:(CGSize)size {
-    return [[self alloc] init];
+    return [self shapeNodeWithRect:CGRectMake(-size.width / 2, -size.height / 2, size.width, size.height)];
 }
 + (instancetype) shapeNodeWithRect:(CGRect)rect cornerRadius:(CGFloat)cornerRadius {
-    return [[self alloc] init];
+    SKShapeNode *shape = [[self alloc] init];
+    [shape sk_configureWithRoundedRect:rect cornerRadius:cornerRadius];
+    return shape;
 }
 + (instancetype) shapeNodeWithRectOfSize:(CGSize)size cornerRadius:(CGFloat)cornerRadius {
-    return [[self alloc] init];
+    return [self shapeNodeWithRect:CGRectMake(-size.width / 2, -size.height / 2, size.width, size.height) cornerRadius:cornerRadius];
 }
 + (instancetype) shapeNodeWithCircleOfRadius:(CGFloat)radius {
-    return [[self alloc] init];
+    return [self shapeNodeWithEllipseInRect:CGRectMake(-radius, -radius, radius * 2, radius * 2)];
 }
 + (instancetype) shapeNodeWithEllipseInRect:(CGRect)rect {
-    return [[self alloc] init];
+    SKShapeNode *shape = [[self alloc] init];
+    CGPathRef path = CGPathCreateWithEllipseInRect(rect, NULL);
+    shape.path = path;
+    CGPathRelease(path);
+    return shape;
 }
 + (instancetype) shapeNodeWithEllipseOfSize:(CGSize)size {
-    return [[self alloc] init];
+    return [self shapeNodeWithEllipseInRect:CGRectMake(-size.width / 2, -size.height / 2, size.width, size.height)];
 }
 + (instancetype) shapeNodeWithPoints:(CGPoint *)points count:(size_t)numPoints {
-    return [[self alloc] init];
+    SKShapeNode *shape = [[self alloc] init];
+    [shape sk_configureWithPoints:points count:numPoints];
+    return shape;
 }
 + (instancetype) shapeNodeWithSplinePoints:(CGPoint *)points count:(size_t)numPoints {
-    return [[self alloc] init];
+    SKShapeNode *shape = [[self alloc] init];
+    [shape sk_configureWithSplinePoints:points count:numPoints];
+    return shape;
 }
 @end
 @implementation SKSpriteNode (SKImplementation)
