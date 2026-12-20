@@ -1,3 +1,4 @@
+#if canImport(simd)
 import Darwin
 import simd
 
@@ -39,3 +40,4 @@ public enum RotationMath {
         return (rotation, scaleX, scaleY)
     }
 }
+#endif
