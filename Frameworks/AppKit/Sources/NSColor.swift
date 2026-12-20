@@ -32,77 +32,6 @@ private enum Space {
     }
 }
 
-/// The light-appearance values of the system colors, as sRGB bytes: red, green, blue, alpha. Measured by reading the components of each system color under the light appearance with the default blue accent on macOS 27.0.1; pinned by ColorTests.
-private let catalogValues: [String: (Int, Int, Int, Int)] = [
-    "windowBackgroundColor": (255, 255, 255, 255),
-    "underPageBackgroundColor": (246, 246, 246, 255),
-    "controlBackgroundColor": (255, 255, 255, 255),
-    "controlColor": (255, 255, 255, 255),
-    "controlTextColor": (0, 0, 0, 216),
-    "disabledControlTextColor": (0, 0, 0, 63),
-    "labelColor": (0, 0, 0, 216),
-    "secondaryLabelColor": (0, 0, 0, 127),
-    "tertiaryLabelColor": (0, 0, 0, 66),
-    "quaternaryLabelColor": (0, 0, 0, 25),
-    "quinaryLabelColor": (0, 0, 0, 12),
-    "textColor": (0, 0, 0, 255),
-    "textBackgroundColor": (255, 255, 255, 255),
-    "textInsertionPointColor": (0, 122, 255, 255),
-    "placeholderTextColor": (0, 0, 0, 127),
-    "selectedTextColor": (0, 0, 0, 255),
-    "selectedTextBackgroundColor": (179, 215, 255, 255),
-    "selectedControlColor": (179, 215, 255, 255),
-    "selectedControlTextColor": (0, 0, 0, 216),
-    "selectedContentBackgroundColor": (0, 100, 225, 255),
-    "unemphasizedSelectedContentBackgroundColor": (220, 220, 220, 255),
-    "unemphasizedSelectedTextColor": (0, 0, 0, 255),
-    "unemphasizedSelectedTextBackgroundColor": (220, 220, 220, 255),
-    "alternateSelectedControlTextColor": (255, 255, 255, 255),
-    "selectedMenuItemTextColor": (255, 255, 255, 255),
-    "headerColor": (170, 170, 170, 255),
-    "headerTextColor": (0, 0, 0, 216),
-    "gridColor": (230, 230, 230, 255),
-    "separatorColor": (0, 0, 0, 25),
-    "linkColor": (0, 104, 218, 255),
-    "shadowColor": (0, 0, 0, 255),
-    "highlightColor": (255, 255, 255, 255),
-    "keyboardFocusIndicatorColor": (0, 103, 244, 127),
-    "windowFrameColor": (170, 170, 170, 255),
-    "windowFrameTextColor": (0, 0, 0, 216),
-    "scrollBarColor": (170, 170, 170, 255),
-    "knobColor": (153, 153, 187, 255),
-    "selectedKnobColor": (102, 102, 153, 255),
-    "controlShadowColor": (0, 0, 0, 68),
-    "controlDarkShadowColor": (0, 0, 0, 255),
-    "controlHighlightColor": (255, 255, 255, 255),
-    "controlLightHighlightColor": (255, 255, 255, 255),
-    "findHighlightColor": (255, 255, 0, 255),
-    "controlAccentColor": (0, 122, 255, 255),
-    "systemBlueColor": (0, 136, 255, 255),
-    "systemBrownColor": (172, 127, 94, 255),
-    "systemGrayColor": (142, 142, 147, 255),
-    "systemGreenColor": (52, 199, 89, 255),
-    "systemIndigoColor": (97, 85, 245, 255),
-    "systemOrangeColor": (255, 141, 40, 255),
-    "systemPinkColor": (255, 45, 85, 255),
-    "systemPurpleColor": (203, 48, 224, 255),
-    "systemRedColor": (255, 56, 60, 255),
-    "systemTealColor": (0, 195, 208, 255),
-    "systemYellowColor": (255, 204, 0, 255),
-    "systemMintColor": (0, 200, 179, 255),
-    "systemCyanColor": (0, 192, 232, 255),
-    "systemFillColor": (0, 0, 0, 25),
-    "secondarySystemFillColor": (0, 0, 0, 20),
-    "tertiarySystemFillColor": (0, 0, 0, 12),
-    "quaternarySystemFillColor": (0, 0, 0, 7),
-    "quinarySystemFillColor": (0, 0, 0, 2),
-    "secondarySelectedControlColor": (220, 220, 220, 255),
-    "alternateSelectedControlColor": (0, 100, 225, 255),
-    "selectedMenuItemColor": (66, 119, 244, 255),
-    "alternatingContentBackgroundColor": (244, 245, 245, 255),
-    "controlAlternatingRowColor": (244, 245, 245, 255),
-]
-
 private enum Shared {
     nonisolated(unsafe) static var catalog: [String: NSColor] = [:]
     nonisolated(unsafe) static var standard: [String: NSColor] = [:]
@@ -246,13 +175,13 @@ extension NSColor {
 
     /// The system color with the name, the shared one.
     @objc(colorWithCatalogName:colorName:) class func color(catalogName listName: String, colorName: String) -> NSColor? {
-        guard listName == "System", catalogValues[colorName] != nil else { return nil }
+        guard listName == "System", SystemColorPalette.contains(colorName) else { return nil }
         return catalog(colorName)
     }
 
     /// The system color with the name; a new object for the same catalog entry, equal to the shared one.
     @objc(initWithCatalogName:colorName:) convenience init?(catalogName listName: String, colorName: String) {
-        guard listName == "System", catalogValues[colorName] != nil else { return nil }
+        guard listName == "System", SystemColorPalette.contains(colorName) else { return nil }
         self.init()
         catalogName = "System"
         catalogColorName = colorName
@@ -431,10 +360,11 @@ extension NSColor {
 
     // MARK: Reading a color
 
-    /// The value of a catalog color in light-appearance sRGB, as components.
+    /// Resolves a catalog color in the current drawing appearance.
     private final var resolved: (space: Space, components: [CGFloat]) {
-        if let name = catalogColorName, let bytes = catalogValues[name] {
-            return (.srgb, [CGFloat(bytes.0) / 255, CGFloat(bytes.1) / 255, CGFloat(bytes.2) / 255, CGFloat(bytes.3) / 255])
+        if let name = catalogColorName,
+           let value = SystemColorPalette.color(named: name, appearanceName: NSAppearance.currentDrawing.name.rawValue) {
+            return (.srgb, [CGFloat(value.red), CGFloat(value.green), CGFloat(value.blue), CGFloat(value.alpha)])
         }
         return (componentSpace, colorComponents)
     }
