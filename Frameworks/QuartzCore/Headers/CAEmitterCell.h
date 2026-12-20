@@ -6,7 +6,10 @@ NS_ASSUME_NONNULL_BEGIN
 /// with a range, the most a particle may differ from it, or a speed, how
 /// fast it changes during the particle's life. The cell keeps the values;
 /// no particles are made.
-@interface CAEmitterCell : NSObject
+@interface CAEmitterCell : NSObject <NSSecureCoding>
+
+/// Makes a cell from an archive.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder;
 
 /// Makes a cell with default values.
 + (instancetype)emitterCell NS_SWIFT_NAME(emitterCell());
