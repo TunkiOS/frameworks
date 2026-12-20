@@ -18,7 +18,7 @@ import UIKit
 extension SKScene {
     @objc(initWithSize:) init(size: CGSize) {
         super.init()
-        let scene = SpriteGraph.Scene(size: size.vector)
+        let scene = SKHostedScene(size: size.vector)
         scene.owner = self
         engineNode = scene
     }
@@ -69,7 +69,7 @@ extension SKScene {
     @objc(didChangeSize:) func didChangeSize(_ oldSize: CGSize) {}
     @objc(init) public required override init() {
         super.init()
-        let scene = SpriteGraph.Scene(size: .zero)
+        let scene = SKHostedScene(size: .zero)
         scene.owner = self
         engineNode = scene
     }
