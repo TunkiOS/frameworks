@@ -56,6 +56,12 @@ if [ -f "$dir/Dependencies" ]; then
     done < "$dir/Dependencies"
 fi
 
+# Swift package dependencies can contribute modules to the private framework.
+module_flags=()
+if [ -d "$out/.package-modules" ]; then
+    module_flags+=(-I "$out/.package-modules")
+fi
+
 # Objective-C sources.
 objects=()
 while IFS= read -r file; do
@@ -78,7 +84,7 @@ darwin_swiftc "$platform" -target "$target" -sdk "$sdk" \
     -enable-library-evolution -swift-version 5 -O -wmo \
     -emit-library -emit-module -emit-module-path "$work/$module.swiftmodule" \
     -emit-module-interface-path "$work/$module.swiftinterface" \
-    -F "$out" -I "$dir/include" -I "$tkp" "${sources[@]}" ${objects[@]+"${objects[@]}"} \
+    -F "$out" -I "$dir/include" -I "$tkp" ${module_flags[@]+"${module_flags[@]}"} "${sources[@]}" ${objects[@]+"${objects[@]}"} \
     -Xlinker -install_name -Xlinker "$install" \
     -o "$bundle/Versions/A/$module"
 
