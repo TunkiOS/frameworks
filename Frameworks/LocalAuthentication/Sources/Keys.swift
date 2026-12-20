@@ -1,7 +1,7 @@
 import Foundation
 import LocalAuthenticationPrivate
 
-private let unauthorized = AuthenticationFailure.authenticationFailed.error
+private let unauthorized = AuthenticationFailure.authenticationFailed.error.nsError
 
 @objc @implementation
 extension LAPrivateKey {
