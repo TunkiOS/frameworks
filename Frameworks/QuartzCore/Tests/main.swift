@@ -36,26 +36,26 @@ runContextTests()
 runPresentationModifierTests()
 
 // Transactions nest, carry settings, and run their completion block on commit.
-check(CATransaction.animationDuration == 0.25 && !CATransaction.disableActions, "defaults: a quarter second, actions on")
+check(CATransaction.animationDuration() == 0.25 && !CATransaction.disableActions(), "defaults: a quarter second, actions on")
 
 CATransaction.begin()
-CATransaction.animationDuration = 2
-CATransaction.disableActions = true
+CATransaction.setAnimationDuration(2)
+CATransaction.setDisableActions(true)
 CATransaction.setValue("x", forKey: "mine")
-check(CATransaction.animationDuration == 2 && CATransaction.disableActions, "settings read back")
+check(CATransaction.animationDuration() == 2 && CATransaction.disableActions(), "settings read back")
 check(CATransaction.value(forKey: "mine") as? String == "x", "values read back")
 
 CATransaction.begin()
-check(CATransaction.animationDuration == 0.25 && !CATransaction.disableActions, "an inner transaction starts from the defaults")
-CATransaction.animationDuration = 1
+check(CATransaction.animationDuration() == 0.25 && !CATransaction.disableActions(), "an inner transaction starts from the defaults")
+CATransaction.setAnimationDuration(1)
 CATransaction.commit()
-check(CATransaction.animationDuration == 2, "committing the inner one restores the outer settings")
+check(CATransaction.animationDuration() == 2, "committing the inner one restores the outer settings")
 
 var done = 0
-CATransaction.completionBlock = { done += 1 }
+CATransaction.setCompletionBlock { done += 1 }
 check(done == 0, "the completion block waits for commit")
 CATransaction.commit()
-check(CATransaction.animationDuration == 0.25, "settings are gone after commit")
+check(CATransaction.animationDuration() == 0.25, "settings are gone after commit")
 CATransaction.commit()
 
 runAnimationTests()
@@ -63,7 +63,7 @@ runAnimationTests()
 let finished = DispatchSemaphore(value: 0)
 DispatchQueue.main.async {
     check(done == 1, "the completion block ran once after commit")
-    CATransaction.completionBlock = { done += 10; finished.signal() }
+    CATransaction.setCompletionBlock { done += 10; finished.signal() }
     DispatchQueue.main.async { DispatchQueue.main.async {
         check(done == 11, "an implicit transaction's block runs after the turn")
         checkTransactionHolds {
