@@ -1,0 +1,6 @@
+import CarPlay
+import UIKit
+
+precondition(UISceneSessionRole.carTemplateApplication.rawValue == "CPTemplateApplicationSceneSessionRoleApplication")
+precondition(UISceneSessionRole.CPTemplateApplicationDashboardSceneSessionRoleApplication.rawValue == "CPTemplateApplicationDashboardSceneSessionRoleApplication")
+precondition(UISceneSessionRole.CPTemplateApplicationInstrumentClusterSceneSessionRoleApplication.rawValue == "CPTemplateApplicationInstrumentClusterSceneSessionRoleApplication")
