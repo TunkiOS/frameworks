@@ -1,4 +1,4 @@
-import Foundation
+import class Foundation.NSLock
 
 /// The contexts of this process, found by their ids. Ids are 32-bit
 /// numbers of no order. A context is held weakly; invalidating one leaves
