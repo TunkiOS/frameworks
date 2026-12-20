@@ -81,6 +81,10 @@ extern CAEmitterLayerRenderMode const kCAEmitterLayerAdditive NS_SWIFT_NAME(addi
 /// The seed of the random numbers the emitter draws from.
 @property unsigned int seed;
 
+/// Fixes the moment drawn, in seconds since the emitter began, instead of
+/// the time now; for drawing the same particles every time.
+- (void)_compatSetRenderTime:(CFTimeInterval)time;
+
 @end
 
 NS_ASSUME_NONNULL_END
