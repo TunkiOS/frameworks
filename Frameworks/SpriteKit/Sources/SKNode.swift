@@ -47,10 +47,10 @@ extension SKNode {
     var children: [SKNode] { engineNode.children.compactMap { $0.owner as? SKNode } }
     var name: String? { get { engineNode.name } set { engineNode.name = newValue } }
     var scene: SKScene? { engineNode.scene?.owner as? SKScene }
-    var physicsBody: SKPhysicsBody? = nil
+    var physicsBody: SKPhysicsBody? { get { linkedPhysicsBody } set { linkedPhysicsBody = newValue } }
     var userData: NSMutableDictionary? = nil
-    var reachConstraints: SKReachConstraints? = nil
-    var constraints: [SKConstraint]? = nil
+    var reachConstraints: SKReachConstraints? { get { linkedReachConstraints } set { linkedReachConstraints = newValue } }
+    var constraints: [SKConstraint]? { get { linkedConstraints } set { linkedConstraints = newValue } }
     var attributeValues: [String : SKAttributeValue] = [:]
     @objc(valueForAttributeNamed:) func value(forAttributeNamed key: String) -> SKAttributeValue? { attributeValues[key] }
     @objc(setValue:forAttributeNamed:) func setValue(_ value: SKAttributeValue, forAttribute key: String) { attributeValues[key] = value }

@@ -129,16 +129,16 @@ static void store(id owner, void const *key, id value, objc_AssociationPolicy po
     return [[self alloc] initWithLowerLimit:lower upperLimit:upper];
 }
 + (instancetype) rangeWithLowerLimit:(CGFloat)lower {
-    return [[self alloc] init];
+    return [[self alloc] initWithLowerLimit:lower upperLimit:CGFLOAT_MAX];
 }
 + (instancetype) rangeWithUpperLimit:(CGFloat)upper {
-    return [[self alloc] init];
+    return [[self alloc] initWithLowerLimit:-CGFLOAT_MAX upperLimit:upper];
 }
 + (instancetype) rangeWithConstantValue:(CGFloat)value {
-    return [[self alloc] init];
+    return [[self alloc] initWithLowerLimit:value upperLimit:value];
 }
 + (instancetype) rangeWithValue:(CGFloat)value variance:(CGFloat)variance {
-    return [[self alloc] init];
+    return [[self alloc] initWithLowerLimit:value - variance upperLimit:value + variance];
 }
 @end
 @implementation SKLabelNode (SKImplementation)
@@ -189,42 +189,77 @@ static void store(id owner, void const *key, id value, objc_AssociationPolicy po
 }
 @end
 #endif
+@interface SKPhysicsBody (SKConfigure)
+- (void)sk_configureWithCircleOfRadius:(CGFloat)radius center:(CGPoint)center;
+- (void)sk_configureWithRectangleOfSize:(CGSize)size center:(CGPoint)center;
+- (void)sk_configureWithPolygonFromPath:(CGPathRef)path;
+- (void)sk_configureWithEdgeFromPoint:(CGPoint)start toPoint:(CGPoint)end;
+- (void)sk_configureWithEdgeChainFromPath:(CGPathRef)path;
+- (void)sk_configureWithEdgeLoopFromPath:(CGPathRef)path;
+- (void)sk_configureWithEdgeLoopFromRect:(CGRect)rect;
+- (void)sk_configureWithTexture:(SKTexture *)texture alphaThreshold:(float)alphaThreshold size:(CGSize)size;
+- (void)sk_configureWithBodies:(NSArray<SKPhysicsBody *> *)bodies;
+@end
 @implementation SKPhysicsBody (SKImplementation)
 + (SKPhysicsBody *) bodyWithCircleOfRadius:(CGFloat)r {
-    return [[self alloc] init];
+    SKPhysicsBody *body = [[self alloc] init];
+    [body sk_configureWithCircleOfRadius:r center:CGPointZero];
+    return body;
 }
 + (SKPhysicsBody *) bodyWithCircleOfRadius:(CGFloat)r center:(CGPoint)center {
-    return [[self alloc] init];
+    SKPhysicsBody *body = [[self alloc] init];
+    [body sk_configureWithCircleOfRadius:r center:center];
+    return body;
 }
 + (SKPhysicsBody *) bodyWithRectangleOfSize:(CGSize)s {
-    return [[self alloc] init];
+    SKPhysicsBody *body = [[self alloc] init];
+    [body sk_configureWithRectangleOfSize:s center:CGPointZero];
+    return body;
 }
 + (SKPhysicsBody *) bodyWithRectangleOfSize:(CGSize)s center:(CGPoint)center {
-    return [[self alloc] init];
+    SKPhysicsBody *body = [[self alloc] init];
+    [body sk_configureWithRectangleOfSize:s center:center];
+    return body;
 }
 + (SKPhysicsBody *) bodyWithPolygonFromPath:(CGPathRef)path {
-    return [[self alloc] init];
+    SKPhysicsBody *body = [[self alloc] init];
+    [body sk_configureWithPolygonFromPath:path];
+    return body;
 }
 + (SKPhysicsBody *) bodyWithEdgeFromPoint:(CGPoint)p1 toPoint:(CGPoint)p2 {
-    return [[self alloc] init];
+    SKPhysicsBody *body = [[self alloc] init];
+    [body sk_configureWithEdgeFromPoint:p1 toPoint:p2];
+    return body;
 }
 + (SKPhysicsBody *) bodyWithEdgeChainFromPath:(CGPathRef)path {
-    return [[self alloc] init];
+    SKPhysicsBody *body = [[self alloc] init];
+    [body sk_configureWithEdgeChainFromPath:path];
+    return body;
 }
 + (SKPhysicsBody *) bodyWithEdgeLoopFromPath:(CGPathRef)path {
-    return [[self alloc] init];
+    SKPhysicsBody *body = [[self alloc] init];
+    [body sk_configureWithEdgeLoopFromPath:path];
+    return body;
 }
 + (SKPhysicsBody *) bodyWithEdgeLoopFromRect:(CGRect)rect {
-    return [[self alloc] init];
+    SKPhysicsBody *body = [[self alloc] init];
+    [body sk_configureWithEdgeLoopFromRect:rect];
+    return body;
 }
 + (SKPhysicsBody *) bodyWithTexture:(SKTexture*)texture size:(CGSize)size {
-    return [[self alloc] init];
+    SKPhysicsBody *body = [[self alloc] init];
+    [body sk_configureWithTexture:texture alphaThreshold:0 size:size];
+    return body;
 }
 + (SKPhysicsBody *) bodyWithTexture:(SKTexture*)texture alphaThreshold:(float)alphaThreshold size:(CGSize)size {
-    return [[self alloc] init];
+    SKPhysicsBody *body = [[self alloc] init];
+    [body sk_configureWithTexture:texture alphaThreshold:alphaThreshold size:size];
+    return body;
 }
 + (SKPhysicsBody *) bodyWithBodies:(NSArray<SKPhysicsBody*> *)bodies {
-    return [[self alloc] init];
+    SKPhysicsBody *body = [[self alloc] init];
+    [body sk_configureWithBodies:bodies];
+    return body;
 }
 @end
 @implementation SKReferenceNode (SKImplementation)

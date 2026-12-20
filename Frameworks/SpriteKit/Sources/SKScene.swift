@@ -55,7 +55,7 @@ extension SKScene {
     var backgroundColor: SKColor { get { SKColor(engine: engineScene.backgroundColor) } set { engineScene.backgroundColor = newValue.engine } }
     weak var delegate: (any SKSceneDelegate)?
     var anchorPoint: CGPoint { get { CGPoint(engineScene.anchorPoint) } set { engineScene.anchorPoint = newValue.vector } }
-    var physicsWorld: SKPhysicsWorld { SKPhysicsWorld() }
+    var physicsWorld: SKPhysicsWorld { SKPhysicsWorld.wrapper(for: engineScene) }
     weak var view: SKView?
     @objc(convertPointFromView:) func convertPoint(fromView point: CGPoint) -> CGPoint { CGPoint(engineScene.convertPoint(fromView: point.vector)) }
     @objc(convertPointToView:) func convertPoint(toView point: CGPoint) -> CGPoint { CGPoint(engineScene.convertPoint(toView: point.vector)) }
