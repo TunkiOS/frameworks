@@ -968,7 +968,9 @@ extension CALayer {
         state.animations.removeAll { $0.key == name }
         state.animations.append((name, added))
         for animation in replaced { retire(animation) }
-        AnimationClock.track(self)
+        AnimationClock.track(self, now: { CACurrentMediaTime() },
+                             hasAnimations: { [unowned self] in hasAnimations },
+                             run: { [unowned self] in runAnimationEventsNow() })
     }
 
     /// The animation running under a key; nil if none.
