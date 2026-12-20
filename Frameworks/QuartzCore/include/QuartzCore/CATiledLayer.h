@@ -4,6 +4,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// A layer meant to be drawn in pieces, at several levels of detail. This
 /// class keeps the tile size and the levels; it makes no tiles.
+API_AVAILABLE(macos(10.5), ios(2.0), macCatalyst(13.1))
 @interface CATiledLayer : CALayer
 
 /// Makes a layer from an archive.
