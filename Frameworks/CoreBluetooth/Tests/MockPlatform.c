@@ -14,7 +14,7 @@
 #define MAX_EVENTS 128
 #define DEVICE "AA:BB:CC:00:00:01"
 
-enum Kind { kState, kDiscovered, kConnected, kDisconnected, kServices, kCharacteristics, kValue, kWritten, kSubscribe, kServerRead, kServerWrite, kGATTServices, kGATTIncluded, kGATTCharacteristics, kGATTDescriptors, kGATTValue, kGATTWritten, kGATTNotify, kGATTPublished, kGATTUnpublished, kGATTServerRead, kGATTSubscription, kGATTServerNotify };
+enum Kind { kState, kDiscovered, kConnected, kDisconnected, kServices, kCharacteristics, kValue, kWritten, kSubscribe, kServerRead, kServerWrite, kGATTServices, kGATTIncluded, kGATTCharacteristics, kGATTDescriptors, kGATTValue, kGATTWritten, kGATTNotify, kGATTRSSI, kGATTPublished, kGATTUnpublished, kGATTServerRead, kGATTSubscription, kGATTServerNotify };
 
 typedef struct Event {
     enum Kind kind;
@@ -82,6 +82,7 @@ static size_t pump(double timeout) {
         }
         case kGATTValue: if (gattClient.valueUpdated) gattClient.valueUpdated(gattClient.context, e.request, e.a, e.instance, e.bytes, e.length, (TKPGATTResult){0}); break;
         case kGATTWritten: if (gattClient.writeFinished) gattClient.writeFinished(gattClient.context, e.request, e.a, e.instance, (TKPGATTResult){0}); break;
+        case kGATTRSSI: if (gattClient.rssiRead) gattClient.rssiRead(gattClient.context, e.request, e.a, -43, (TKPGATTResult){0}); break;
         case kGATTNotify: if (gattClient.notificationsChanged) gattClient.notificationsChanged(gattClient.context, e.request, e.a, e.instance, e.flag, (TKPGATTResult){0}); break;
         case kGATTPublished: if (gattServer.published) gattServer.published(gattServer.context, e.request, e.instance, (TKPGATTResult){0}); break;
         case kGATTUnpublished: if (gattServer.unpublished) gattServer.unpublished(gattServer.context, e.request, e.instance, (TKPGATTResult){0}); break;
@@ -227,6 +228,7 @@ static TKPStatus gattRead(uint64_t request, const char *device, uint64_t attribu
 static TKPStatus gattWrite(uint64_t request, const char *device, uint64_t attribute, uint16_t offset, const uint8_t *value, size_t length, bool response) {
     (void)offset; (void)value; (void)length; (void)response; lastInstance = attribute; return gattEvent(kGATTWritten, request, device, attribute);
 }
+static TKPStatus gattRSSI(uint64_t request, const char *device) { return gattEvent(kGATTRSSI, request, device, 0); }
 static TKPStatus gattNotify(uint64_t request, const char *device, uint64_t attribute, bool enabled) {
     Event e = {.kind = kGATTNotify, .request = request, .instance = attribute, .flag = enabled}; copy(e.a, device); push(e); return kTKPStatusSuccess;
 }
@@ -251,7 +253,7 @@ static TKPStatus notifyInstance(uint64_t request, const char *device, uint64_t a
 static const TKPGATTClientInterface instanceClient = {
     .size = sizeof instanceClient, .setHandler = setGattClient, .discoverServices = discoverInstances,
     .discoverIncludedServices = discoverIncludes, .discoverCharacteristics = discoverChars,
-    .discoverDescriptors = discoverDescriptors, .read = gattRead, .write = gattWrite, .setNotifications = gattNotify,
+    .discoverDescriptors = discoverDescriptors, .read = gattRead, .write = gattWrite, .setNotifications = gattNotify, .readRSSI = gattRSSI,
 };
 static const TKPGATTServerInterface instanceServer = {
     .size = sizeof instanceServer, .setHandler = setGattServer, .publish = publishInstance,
