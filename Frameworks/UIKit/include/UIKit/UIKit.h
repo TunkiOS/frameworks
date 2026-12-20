@@ -21,3 +21,9 @@
 #import <UIKit/UITabBarController.h>
 #import <UIKit/UIApplication.h>
 #import <UIKit/UISceneDefinitions.h>
+#import <UIKit/UIEdgeInsets.h>
+#import <UIKit/UIGraphics.h>
+#import <UIKit/UIImage.h>
+#import <UIKit/UIGraphicsRenderer.h>
+#import <UIKit/UIBezierPath.h>
+#import <UIKit/UIStringDrawing.h>
