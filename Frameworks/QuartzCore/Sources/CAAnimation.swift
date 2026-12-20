@@ -53,6 +53,12 @@ extension CAAnimation {
         }
     }
 
+    /// The frame rates the animation asks for.
+    @objc var preferredFrameRateRange: CAFrameRateRange {
+        get { CAFrameRateRange(minimum: state.frameRate.minimum, maximum: state.frameRate.maximum, preferred: state.frameRate.preferred) }
+        set { state.frameRate = (newValue.minimum, newValue.maximum, newValue.preferred) }
+    }
+
     // MARK: Archiving
 
     /// The keys an animation of this class archives: the timing ones, then those of the class's own.
