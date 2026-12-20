@@ -251,9 +251,14 @@ The current SDK audit adds the `CAFrameRateRangeMake` C export and the missing
 contents-format, dynamic-range and tone-mapping constants, plus their CALayer
 properties. The display settings are stored and copied to presentation layers.
 
-Against the macOS arm64 SDK, the C/Objective-C scan initially reported 96
-missing declarations, 490 signature or annotation mismatches and 19 missing
-documented exports. After the changes in this section, 83 missing declarations,
-490 mismatches and 10 missing documented exports remain. The missing symbols
-include CAEDRMetadata, CARenderer, CARemoteLayerClient and CARemoteLayerServer,
-plus the renderer option constants. Full SDK ABI compatibility remains pending.
+The renderer classes, EDR metadata, remote-layer classes and renderer options
+are now exported. The SDK-compiled renderer ABI test checks Objective-C factory
+dispatch, immutable metadata copy and secure archive, frame update regions,
+and local remote-client registration. The renderer draws into CPU-accessible BGRA
+Metal textures; cross-process Mach layer transport and EDR display processing
+require platform implementations.
+
+Against the macOS arm64 SDK the updated audit now finds all 191 documented
+exports, with 31 missing declarations and 511 signature or availability
+mismatches. The renderer changes built for all seven supported SDK targets.
+Full SDK declaration and behavior coverage remains pending.
