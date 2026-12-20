@@ -6,6 +6,9 @@ import CoreImage
 import GLKit
 #endif
 import SpriteKitPrivate
+import SpriteCore
+import SpriteGraph
+import simd
 #if canImport(AppKit) && !targetEnvironment(macCatalyst)
 import AppKit
 #else
@@ -14,7 +17,26 @@ import UIKit
 
 @objc @implementation
 extension SKCropNode {
-    var maskNode: SKNode? = nil
-    @objc(init) public required override init() { super.init() }
-    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
+    @nonobjc final fileprivate var maskReference: SKNode?
+    var maskNode: SKNode? {
+        get { maskReference }
+        set { maskReference = newValue; (engineNode as? SpriteGraph.CropNode)?.maskNode = newValue?.engineNode }
+    }
+    @objc(init) public required override init() {
+        super.init()
+        install()
+    }
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        install()
+    }
+}
+
+extension SKCropNode {
+    /// Replaces the engine node with a crop node.
+    @nonobjc final fileprivate func install() {
+        let node = SpriteGraph.CropNode()
+        node.owner = self
+        engineNode = node
+    }
 }
