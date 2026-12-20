@@ -41,8 +41,16 @@ let frameworks = [
 let packageDependencies: [Package.Dependency] = []
 #endif
 
-var products: [Product] = []
-var targets: [Target] = []
+var products: [Product] = [
+    .library(name: "FoundationPrivate", targets: ["FoundationPrivate"]),
+]
+var targets: [Target] = [
+    .target(name: "FoundationPrivate", path: "Frameworks/Foundation/Private/Sources/FoundationPrivate"),
+    .testTarget(name: "FoundationPrivateTests", dependencies: ["FoundationPrivate"],
+                path: "Frameworks/Foundation/Private/Tests/FoundationPrivateTests"),
+]
+// The standalone Foundation library is being developed in dependency order.
+// Its Private product can be consumed independently of the complete ABI.
 
 for framework in frameworks {
     let name = framework.name
