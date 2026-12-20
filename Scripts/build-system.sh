@@ -4,7 +4,7 @@
 # libswiftSystem from the same sources, rather than as the package's
 # SystemPackage. It is built with library evolution, the availability each
 # release gives it (the package's own table, as SYSTEM_ABI_STABLE has it),
-# and the Swift 6 language mode, with System/Sources added: the entry points
+# and the Swift 6 language mode, with Overlays/System/Sources added: the entry points
 # the SDK's library exports that the package declares differently. CSystem's
 # C shims are linked in. IORing, which is for Linux, is left out.
 #
@@ -54,7 +54,7 @@ esac
 
 sources=()
 while IFS= read -r file; do sources+=("$file"); done < <(
-    { find "$source/Sources/System" -name '*.swift' -not -path '*/IORing/*'; find System/Sources -name '*.swift'; } | sort)
+    { find "$source/Sources/System" -name '*.swift' -not -path '*/IORing/*'; find Overlays/System/Sources -name '*.swift'; } | sort)
 darwin_clang "$platform" -target "$target" -isysroot "$sdk" -O2 -fPIC -I "$source/Sources/CSystem/include" \
     -c "$source/Sources/CSystem/shims.c" -o "$work/shims.o"
 darwin_swiftc "$platform" -target "$target" -sdk "$sdk" ${catalyst[@]+"${catalyst[@]}"} \

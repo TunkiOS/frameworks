@@ -1,7 +1,7 @@
 #!/bin/bash
 # Builds a framework that this project implements itself, rather than an
-# overlay over the SDK's: <Module>/include holds its Objective-C headers
-# (<Module>/include/<Module>/*.h and a module.modulemap) and <Module>/Sources
+# overlay over the SDK's: Frameworks/<Module>/include holds its Objective-C headers
+# (include/<Module>/*.h and a module.modulemap) and Frameworks/<Module>/Sources
 # its implementation, in Swift (classes implemented with
 # `@objc @implementation` over the headers) and any Objective-C that Swift
 # cannot express. The result is <Module>.framework in the output directory,
@@ -16,8 +16,9 @@
 # system's own.
 #
 # A framework built over another one of this repository's lists it in
-# <Module>/Dependencies, one name a line (a Swift framework in
-# Frameworks/<Name>, built by build-implemented-framework.sh). Each is built
+# Frameworks/<Module>/Dependencies, one name a line (a Swift framework in
+# Frameworks/<Name>, or <Name>Private in Frameworks/<Name>/Private, built by
+# build-implemented-framework.sh). Each is built
 # first, into the same output directory, and found through -F.
 #
 # Usage: [OVERLAY_TARGET=<triple>] [INSTALL_NAME=<path>] [TKP_INCLUDE=<dir>] Scripts/build-framework.sh <Module> [output directory]
@@ -29,7 +30,8 @@ cd "$(dirname "$0")/.."
 [ $# -ge 1 ] || { echo "usage: $0 <Module> [output directory]" >&2; exit 1; }
 
 module=$1
-[ -d "$module/Sources" ] && [ -d "$module/include" ] || { echo "$module: needs include and Sources" >&2; exit 1; }
+dir=Frameworks/$module
+[ -d "$dir/Sources" ] && [ -d "$dir/include" ] || { echo "$dir: needs include and Sources" >&2; exit 1; }
 out=${2:-.build/frameworks}
 work=.build/frameworks-work/$module
 tkp=${TKP_INCLUDE:-}
@@ -44,14 +46,14 @@ sdk=$(darwin_sdk "$platform")
 rm -rf "$work"
 mkdir -p "$work" "$out"
 
-if [ -f "$module/Dependencies" ]; then
+if [ -f "$dir/Dependencies" ]; then
     while IFS= read -r dependency; do
         [ -n "$dependency" ] || continue
         dependency_install=
         case ${INSTALL_NAME:-} in @rpath/*) dependency_install=@rpath/$dependency.framework/$dependency ;; esac
         FRAMEWORK_TARGET=$target FRAMEWORK_INSTALL_NAME=$dependency_install \
             Scripts/build-implemented-framework.sh "$dependency" "$out" >/dev/null
-    done < "$module/Dependencies"
+    done < "$dir/Dependencies"
 fi
 
 # Objective-C sources.
@@ -59,12 +61,12 @@ objects=()
 while IFS= read -r file; do
     object=$work/$(basename "${file%.m}").o
     darwin_clang "$platform" -target "$target" -isysroot "$sdk" -fobjc-arc -fmodules -O2 -fPIC \
-        -I "$module/include" -c "$file" -o "$object"
+        -I "$dir/include" -c "$file" -o "$object"
     objects+=("$object")
-done < <(find "$module/Sources" -name '*.m' | sort)
+done < <(find "$dir/Sources" -name '*.m' | sort)
 
 sources=()
-while IFS= read -r file; do sources+=("$file"); done < <(find "$module/Sources" -name '*.swift' | sort)
+while IFS= read -r file; do sources+=("$file"); done < <(find "$dir/Sources" -name '*.swift' | sort)
 
 bundle=$out/$module.framework
 install=${INSTALL_NAME:-/System/Library/Frameworks/$module.framework/Versions/A/$module}
@@ -76,11 +78,11 @@ darwin_swiftc "$platform" -target "$target" -sdk "$sdk" \
     -enable-library-evolution -swift-version 5 -O -wmo \
     -emit-library -emit-module -emit-module-path "$work/$module.swiftmodule" \
     -emit-module-interface-path "$work/$module.swiftinterface" \
-    -F "$out" -I "$module/include" -I "$tkp" "${sources[@]}" ${objects[@]+"${objects[@]}"} \
+    -F "$out" -I "$dir/include" -I "$tkp" "${sources[@]}" ${objects[@]+"${objects[@]}"} \
     -Xlinker -install_name -Xlinker "$install" \
     -o "$bundle/Versions/A/$module"
 
-cp -R "$module/include/$module/." "$bundle/Versions/A/Headers/"
+cp -R "$dir/include/$module/." "$bundle/Versions/A/Headers/"
 # The Swift module beside the Objective-C one, named by architecture and system.
 arch=${target%%-*}
 system=${target#*-apple-}

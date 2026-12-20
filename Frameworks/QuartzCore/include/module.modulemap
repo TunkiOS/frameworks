@@ -1,0 +1,5 @@
+module QuartzCore {
+    umbrella header "QuartzCore/QuartzCore.h"
+    export *
+    module * { export * }
+}

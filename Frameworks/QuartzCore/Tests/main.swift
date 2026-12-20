@@ -1,10 +1,19 @@
+import Darwin
 import Foundation
 import QuartzCore
+
+// The display-link and animation tests measure short intervals on the run loop.
+// Request precise timer delivery, including on headless runners.
+let timingActivity = ProcessInfo.processInfo.beginActivity(
+    options: [.userInitiated, .latencyCritical], reason: "QuartzCore timing tests")
 
 nonisolated(unsafe) var failures = 0
 func check(_ condition: @autoclosure () -> Bool, _ message: String, line: Int = #line) {
     if !condition() { print("FAIL line \(line): \(message)"); failures += 1 }
 }
+
+// A runner may start children with Darwin background scheduling, which delays timers.
+check(setpriority(PRIO_DARWIN_PROCESS, 0, 0) == 0, "normal scheduling priority for timing tests")
 
 runLayerTests()
 runConstantTests()
@@ -60,6 +69,7 @@ DispatchQueue.main.async {
         checkTransactionHolds {
             checkRealTimeAnimations {
                 if failures == 0 { print("ok") }
+                ProcessInfo.processInfo.endActivity(timingActivity)
                 exit(failures == 0 ? 0 : 1)
             }
         }

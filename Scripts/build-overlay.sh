@@ -1,11 +1,11 @@
 #!/bin/bash
-# Builds a Swift overlay on a Mac with Xcode: <Module>/Sources compiled as
+# Builds a Swift overlay on a Mac with Xcode: Overlays/<Module>/Sources compiled as
 # the Swift module <Module> over the SDK's Objective-C or C headers of the
 # same name, as Apple builds its overlays, with library evolution, and
 # linked as libswift<Module>.dylib in the directory given, with the install
 # name Apple's has, so programs built against the SDK bind to it.
 #
-# An overlay of additions (<Name>/module-name names the module it adds to)
+# An overlay of additions (Overlays/<Name>/module-name names the module it adds to)
 # is Swift API newer than that module's overlay: it is compiled as that
 # module, for its symbols, and linked as libswift<Name>.dylib.
 #
@@ -22,15 +22,16 @@ cd "$(dirname "$0")/.."
 [ $# -ge 1 ] || { echo "usage: $0 <Module> [output directory]" >&2; exit 1; }
 
 module=$1
-[ -d "$module/Sources" ] || { echo "$module/Sources: no such module" >&2; exit 1; }
+src=Overlays/$module
+[ -d "$src/Sources" ] || { echo "$src/Sources: no such module" >&2; exit 1; }
 out=${2:-.build/swift-runtime}
 work=.build/overlays/$module
 swift_module=$module
-[ -f "$module/module-name" ] && swift_module=$(tr -d '[:space:]' < "$module/module-name")
+[ -f "$src/module-name" ] && swift_module=$(tr -d '[:space:]' < "$src/module-name")
 # A macOS overlay (<Module>/platform says macosx) is built over the macOS
 # SDK; OVERLAY_PLATFORM=macosx builds any other for macOS too.
 platform=iphoneos
-[ -f "$module/platform" ] && platform=$(tr -d '[:space:]' < "$module/platform")
+[ -f "$src/platform" ] && platform=$(tr -d '[:space:]' < "$src/platform")
 # Without OVERLAY_PLATFORM, a target names its SDK: the simulator's for
 # -simulator, macOS's for macos and -macabi.
 case ${OVERLAY_TARGET:-} in
@@ -44,22 +45,22 @@ target=arm64-apple-ios18.0
 target=${OVERLAY_TARGET:-$target}
 # A module whose declarations need newer releases than the target's names
 # them in <Module>/deployment (26.0, say), for macOS and iOS alike.
-if [ -f "$module/deployment" ]; then
-    target=$(printf '%s' "$target" | sed -E "s/(macos|ios)[0-9.]+/\1$(tr -d '[:space:]' < "$module/deployment")/")
+if [ -f "$src/deployment" ]; then
+    target=$(printf '%s' "$target" | sed -E "s/(macos|ios)[0-9.]+/\1$(tr -d '[:space:]' < "$src/deployment")/")
 fi
 mkdir -p "$work" "$out"
 
 # Declarations the SDK's public headers lack, in <Module>/include.
 includes=()
-[ -d "$module/include" ] && includes=(-I "$module/include")
+[ -d "$src/include" ] && includes=(-I "$src/include")
 
-# Compiler flags of the module's own, one per line, in <Module>/swiftc-flags.
+# Compiler flags of the module's own, one per line, in Overlays/<Module>/swiftc-flags.
 # $SDK_DIR in one is the SDK being built against, and $PLATFORM_DIR in one is the SDK's platform directory, the selected
 # Xcode's (XCTest's frameworks are there, not in the SDK).
 platform_dir=$(darwin_platform_path "$platform")
 flags=()
-if [ -f "$module/swiftc-flags" ]; then
-    while IFS= read -r flag; do [ -n "$flag" ] && flag=${flag//\$PLATFORM_DIR/$platform_dir}; flags+=("${flag//\$SDK_DIR/$sdk}"); done < "$module/swiftc-flags"
+if [ -f "$src/swiftc-flags" ]; then
+    while IFS= read -r flag; do [ -n "$flag" ] && flag=${flag//\$PLATFORM_DIR/$platform_dir}; flags+=("${flag//\$SDK_DIR/$sdk}"); done < "$src/swiftc-flags"
 fi
 
 # Mac Catalyst's frameworks and Swift modules are under the macOS SDK's
@@ -84,11 +85,11 @@ done
 # module of its own to import underneath it.
 underlying=(-import-underlying-module)
 for dir in "$sdk/System/Library/Frameworks" "$sdk/System/iOSSupport/System/Library/Frameworks"; do
-    [ -d "$dir/$swift_module.framework" ] && [ ! -d "$dir/$swift_module.framework/Headers" ] && [ ! -d "$module/include" ] && underlying=()
+    [ -d "$dir/$swift_module.framework" ] && [ ! -d "$dir/$swift_module.framework/Headers" ] && [ ! -d "$src/include" ] && underlying=()
 done
 
 sources=()
-while IFS= read -r file; do sources+=("$file"); done < <(find "$module/Sources" -name '*.swift' | sort)
+while IFS= read -r file; do sources+=("$file"); done < <(find "$src/Sources" -name '*.swift' | sort)
 
 # C in <Module>/Sources, for what Swift cannot call itself (a C function's
 # variadic arguments), linked into the same library.
@@ -97,7 +98,7 @@ while IFS= read -r file; do
     object=$work/$(basename "${file%.c}").o
     darwin_clang "$platform" -target "$target" -isysroot "$sdk" -O2 -fPIC ${c_flags[@]+"${c_flags[@]}"} -c "$file" -o "$object"
     objects+=("$object")
-done < <(find "$module/Sources" -name '*.c' | sort)
+done < <(find "$src/Sources" -name '*.c' | sort)
 
 darwin_swiftc "$platform" -target "$target" -sdk "$sdk" \
     -module-name "$swift_module" -parse-as-library ${underlying[@]+"${underlying[@]}"} \
