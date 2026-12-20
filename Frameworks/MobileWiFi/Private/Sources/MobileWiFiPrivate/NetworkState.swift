@@ -1,4 +1,12 @@
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+import class Foundation.NSDate
+import class Foundation.NSNumber
+import class Foundation.NSString
+import class Foundation.NSLock
+#else
 import Foundation
+#endif
 
 /// The behavior behind a network reference: a record, a password kept only in memory, and dates.
 public final class WiFiNetworkState: @unchecked Sendable {
