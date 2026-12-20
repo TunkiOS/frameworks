@@ -73,6 +73,10 @@ final class LayerState {
     var repeatCount: Float = 0
     var repeatDuration: CFTimeInterval = 0
     var autoreverses = false
+    var fillMode = "removed"
+
+    /// The animations added to the layer, in the order they were added.
+    var animations: [AnimationEntry] = []
 
     var layoutManager: CALayoutManager?
     var needsLayout = true
@@ -107,7 +111,19 @@ final class LayerState {
         beginTime = other.beginTime; duration = other.duration; speed = other.speed
         timeOffset = other.timeOffset; repeatCount = other.repeatCount
         repeatDuration = other.repeatDuration; autoreverses = other.autoreverses
+        fillMode = other.fillMode
         layoutManager = other.layoutManager
+    }
+}
+
+/// An animation on a layer, with the key it was added under.
+final class AnimationEntry {
+    let key: String?
+    let animation: CAAnimation
+
+    init(key: String?, animation: CAAnimation) {
+        self.key = key
+        self.animation = animation
     }
 }
 
@@ -212,7 +228,7 @@ private enum Structure {
 
 @objc @implementation
 extension CALayer {
-    @nonobjc private let state = LayerState()
+    @nonobjc final let state = LayerState()
 
     // MARK: Making layers
 
@@ -229,6 +245,11 @@ extension CALayer {
 
     /// The layer's values as presented now; with no animations, a copy of the model's.
     @objc(presentationLayer) func presentation() -> Self? {
+        presentation(atMediaTime: LayerClock.now())
+    }
+
+    /// A copy of the layer with the model's values and no animations applied.
+    @nonobjc final func makePresentationCopy() -> Self? {
         typealias Allocate = @convention(c) (AnyClass, Selector) -> UnsafeRawPointer
         typealias Initialize = @convention(c) (UnsafeRawPointer, Selector, UnsafeRawPointer) -> UnsafeRawPointer?
         let cls: AnyClass = type(of: self)
@@ -823,7 +844,7 @@ extension CALayer {
     // MARK: Coordinates
 
     /// The matrix applied to sublayers, about this layer's anchor point.
-    @nonobjc private final var sublayerMatrix: CGAffineTransform {
+    @nonobjc final var sublayerMatrix: CGAffineTransform {
         guard !isIdentity(state.sublayerTransform) else { return .identity }
         let b = state.bounds
         let center = CGPoint(x: b.minX + state.anchorPoint.x * b.width, y: b.minY + state.anchorPoint.y * b.height)
@@ -833,7 +854,7 @@ extension CALayer {
     }
 
     /// From this layer's coordinates to its superlayer's space before that layer's sublayer transform.
-    @nonobjc private final var ownMatrix: CGAffineTransform {
+    @nonobjc final var ownMatrix: CGAffineTransform {
         let b = state.bounds
         let anchor = CGPoint(x: b.minX + state.anchorPoint.x * b.width, y: b.minY + state.anchorPoint.y * b.height)
         var m = CGAffineTransform(translationX: -anchor.x, y: -anchor.y)
@@ -1000,6 +1021,12 @@ extension CALayer {
         set { assign("autoreverses", \.autoreverses, newValue) }
     }
 
+    /// What the layer's time shows before it begins and after it ends.
+    @objc var fillMode: CAMediaTimingFillMode {
+        get { CAMediaTimingFillMode(rawValue: state.fillMode) }
+        set { assign("fillMode", \.fillMode, newValue.rawValue) }
+    }
+
     // MARK: Layout
 
     /// Marks the layer as needing layout.
@@ -1077,9 +1104,7 @@ extension CALayer {
         let size = state.bounds.size
         let scale = max(state.contentsScale, 1)
         let width = Int((size.width * scale).rounded(.up)), height = Int((size.height * scale).rounded(.up))
-        guard width > 0, height > 0, let space = CGColorSpace(name: CGColorSpace.sRGB),
-              let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0, space: space,
-                                      bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue) else {
+        guard width > 0, height > 0, let context = backingContext(width: width, height: height) else {
             perform("contents") { state.contents = nil }
             return
         }
@@ -1089,6 +1114,31 @@ extension CALayer {
         draw(in: context)
         let image = context.makeImage()
         perform("contents") { state.contents = image }
+    }
+
+    /// A bitmap for the contents in the layer's pixel format: 8-bit sRGB with
+    /// premultiplied alpha by default (the alpha skipped for an opaque layer),
+    /// 16-bit float components in linear extended sRGB for "RGBAh", and a
+    /// single gray channel for an opaque "Gray8".
+    @nonobjc private final func backingContext(width: Int, height: Int) -> CGContext? {
+        let format = state.contentsFormat.rawValue
+        if format == "RGBAh", let space = CGColorSpace(name: CGColorSpace.extendedLinearSRGB) {
+            let info = (state.opaque ? CGImageAlphaInfo.noneSkipLast : CGImageAlphaInfo.premultipliedLast).rawValue
+                | CGBitmapInfo.floatComponents.rawValue | CGBitmapInfo.byteOrder16Little.rawValue
+            if let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 16, bytesPerRow: 0,
+                                       space: space, bitmapInfo: info) {
+                return context
+            }
+        }
+        if format == "Gray8", state.opaque, let space = CGColorSpace(name: CGColorSpace.genericGrayGamma2_2),
+           let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+                                   space: space, bitmapInfo: CGImageAlphaInfo.none.rawValue) {
+            return context
+        }
+        guard let space = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
+        let alpha: CGImageAlphaInfo = state.opaque ? .noneSkipFirst : .premultipliedFirst
+        return CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0, space: space,
+                         bitmapInfo: alpha.rawValue)
     }
 
     /// Draws into the context by asking the delegate; subclasses override this.
