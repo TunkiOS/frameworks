@@ -35,16 +35,17 @@ routing).
 - `Scripts/test-spritekit.sh` builds the framework for macOS and runs a Swift
   program and a separately compiled Objective-C client against it (class
   identity and superclasses, method encodings, `NSCopying`, enum values,
-  starting values, factories).
+  starting values, factories), then builds the SwiftUI overlay and runs a
+  client compiled against the SDK's SwiftUI that creates `SpriteView`.
 - `Scripts/check-framework-abi.sh SpriteKit <target> <bundle>` reports no
   missing declarations and no mismatches on all seven targets (macOS arm64 and
   x86_64, iOS device, iOS simulator arm64 and x86_64, Mac Catalyst arm64 and
   x86_64). Every class, metaclass and C export the SDK's headers document is
-  present. The scan does not find the SDK's `.tbd` for this framework, so the
-  export check was repeated by comparing the SDK's `SpriteKit.tbd` with
-  `nm` of each built binary: the only names absent are not declared in any
-  SDK header (private classes such as `SKButtonNode`, and C functions such as
-  `SKGetVersionString`). They are the deferred undocumented-export list.
+  present. The scan reads the SDK's `SpriteKit.tbd` for the reference (96 documented
+  exports, none missing) and the built binary's `nm` for the candidate. The 94
+  other SDK exports are not declared in any SDK header (private classes such as
+  `SKButtonNode`, and C functions such as `SKGetVersionString`): the deferred
+  undocumented-export list.
 - `swift test --filter SpriteKitPrivateTests` tests the shared module.
 
 ## SwiftUI overlay
