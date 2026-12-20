@@ -66,6 +66,7 @@ protocol ServerListener: AnyObject {
     func serverInstanceWrite(transaction: String, central: String, writes: [(UInt64, Data)]) -> Bool
     func serverInstanceSubscription(central: String, attribute: UInt64, subscribed: Bool)
     func serverInstanceNotified(request: UInt64, error: NSError?)
+    func serverNotificationCapacityChanged()
 }
 
 /// The framework's one link to the platform layer: it opens the platform
@@ -81,6 +82,7 @@ final class CBPlatform: @unchecked Sendable {
 
     /// The queue the platform is called and pumped on.
     let queue = DispatchQueue(label: "org.tunki.CoreBluetooth.platform")
+    private let queueKey = DispatchSpecificKey<Bool>()
     /// Guards the state managers share with the platform queue.
     let lock = NSRecursiveLock()
 
@@ -104,7 +106,15 @@ final class CBPlatform: @unchecked Sendable {
     private var nextRequest: UInt64 = 1
     private var owners: [UInt64: WeakBox<AnyObject>] = [:]
 
-    private init() {}
+    private init() {
+        queue.setSpecific(key: queueKey, value: true)
+    }
+
+    /// Synchronous admission queries must execute on the platform event queue.
+    func synchronized<T>(_ body: () -> T) -> T {
+        if DispatchQueue.getSpecific(key: queueKey) == true { return body() }
+        return queue.sync(execute: body)
+    }
 
     /// The environment variable naming the platform library to open.
     static let libraryVariable = "TKP_PLATFORM_LIBRARY"
@@ -289,6 +299,9 @@ final class CBPlatform: @unchecked Sendable {
             handler.notificationFinished = { _, request, _, _, result in
                 let error = gattError(result)
                 CBPlatform.shared.routed(request) { ($0 as? ServerListener)?.serverInstanceNotified(request: request, error: error) }
+            }
+            handler.notificationCapacityChanged = { _ in
+                CBPlatform.shared.eachServer { $0.serverNotificationCapacityChanged() }
             }
             gatt.pointee.setHandler(&handler)
         }
