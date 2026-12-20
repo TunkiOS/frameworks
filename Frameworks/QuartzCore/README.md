@@ -109,6 +109,30 @@ public API, and `Tests/LayerTests.swift` pins them.
   was open: it runs, on the main queue, after the last has finished or been
   removed (at once if there were none). Animations of an inner transaction
   hold only that one.
+- `CADisplayLink`: calls its target once a frame (60 a second, or slower by
+  `preferredFramesPerSecond`, `frameInterval` or `preferredFrameRateRange`)
+  on the run loop and mode it is added to; paused links make no calls.
+- `CAMetalLayer` drawables: with a device and a size, `nextDrawable` hands out
+  textures of the layer's device, up to `maximumDrawableCount` at once. Asking
+  for one beyond that waits a second (or for ever with timeouts off). A
+  presented drawable comes free a display interval after the one presented
+  before it (at once with `displaySyncEnabled` off), and its texture is
+  reused; one let go comes back at once. `CAMetalDisplayLink` gives its
+  delegate the next drawable each frame, with when the frame is due and shown.
+- `CAPresentationModifier` and `CAPresentationModifierGroup` (private in the
+  system): a modifier on a layer shows its value in the presentation layer in
+  place of the layer's or added to it; in a group the values show when the
+  group is flushed. The model keeps its own values.
+- `CAContext`, `CALayerHost` and `CAPackage` (private in the system): contexts
+  are found by id in the process, hosts keep their context id and settings,
+  and a package loads with an empty root layer (the archive formats are not
+  read). The `CAImageQueue` functions take buffers of pixels and show the
+  latest picture inserted.
+- `LayerCompositor`: draws a layer tree into BGRA frames, once a tick (the
+  caller's, or a `CADisplayLink` through `start`), when a frame was asked for
+  or any layer has an animation, and hands each frame to a
+  `LayerCompositorSink`. A platform layer adapter shows the frames with the
+  display extension's `present`.
 
 ## QuartzCorePrivate
 
@@ -190,8 +214,10 @@ Everything else. In particular:
 - `NSValue` boxing of `CATransform3D` (the Swift overlay in `QuartzCore/` has
   its bridging). `CAFilter` and `CABackdropLayer` (not in the public SDK) keep
   their settings and read the blur and saturation the filters ask for;
-  nothing is blurred. `CAMetalLayer` and `CAEAGLLayer` keep their settings but
-  have no GPU behind them (`nextDrawable` is nil). `CAOpenGLLayer` (macOS only,
+  nothing is blurred. `CAEAGLLayer` keeps its settings and has no GPU behind it.
+  A `CAMetalLayer` draws the texture of the drawable presented last (8-bit
+  BGRA or RGBA, not private storage), read when the layer is drawn, not when
+  the command buffer finishes. `CAOpenGLLayer` (macOS only,
   behind `TARGET_OS_OSX`) keeps its settings and draws nothing: there is no
   OpenGL context. Absent are `CATransformLayer`'s hit-testing and flattening
   rules. `preferredFrameRateRange` is kept and nothing uses it.

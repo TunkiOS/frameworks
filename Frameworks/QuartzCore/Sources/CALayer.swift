@@ -79,6 +79,8 @@ final class LayerState {
     /// The animations running on the layer, in the order they were added,
     /// each under the key it was added with.
     var animations: [(key: String, animation: CAAnimation)] = []
+    /// The presentation modifiers on the layer, in the order they were added.
+    var modifiers: [PresentationModifierState] = []
     /// Numbers the animations added without a key.
     var unnamedAnimations = 0
 
@@ -1243,6 +1245,31 @@ extension CALayer {
         return state.keyPath.map { [$0] } ?? []
     }
 
+    @nonobjc final func addModifier(_ modifier: PresentationModifierState) {
+        guard !state.modifiers.contains(where: { $0 === modifier }) else { return }
+        modifier.prepare()
+        state.modifiers.append(modifier)
+    }
+
+    @nonobjc final func removeModifier(_ modifier: PresentationModifierState) {
+        state.modifiers.removeAll { $0 === modifier }
+    }
+
+    /// Lets the presentation modifiers' shown values replace the presented values, or add to them.
+    @nonobjc private final func applyModifiers(models: inout [String: Any], results: inout [String: Any]) {
+        for modifier in state.modifiers {
+            guard let shown = modifier.shown, !CALayer.colorKeys.contains(modifier.keyPath),
+                  let value = AnimatedValue(shown) else { continue }
+            var result = value
+            if modifier.additive {
+                if models[modifier.keyPath] == nil { models[modifier.keyPath] = self.value(forKeyPath: modifier.keyPath) }
+                let base = AnimatedValue(results[modifier.keyPath] ?? models[modifier.keyPath])
+                if let base { result = AnimatedValue.add(base, value) }
+            }
+            results[modifier.keyPath] = result.object
+        }
+    }
+
     /// Gives a presentation layer the values the animations make at a time of this layer's.
     @nonobjc private final func applyAnimations(to presented: CALayer, at time: CFTimeInterval) {
         var models: [String: Any] = [:]
@@ -1253,6 +1280,7 @@ extension CALayer {
             }
             AnimationEvaluator.collect(animation.state, at: time, models: models, into: &results)
         }
+        applyModifiers(models: &models, results: &results)
         guard !results.isEmpty else { return }
         // The presented values are not changes: nothing asks for an action.
         CATransaction.begin()

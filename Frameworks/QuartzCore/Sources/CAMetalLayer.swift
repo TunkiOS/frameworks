@@ -87,6 +87,112 @@ extension CAMetalLayer {
         set { metal.displaySyncEnabled = newValue }
     }
 
-    /// The next texture to draw into; nil, as nothing presents it.
-    @objc func nextDrawable() -> CAMetalDrawable? { nil }
+    /// Draws the texture of the drawable presented last, over the layer's bounds.
+    @objc(_compatDrawOwnContentsInContext:) public override func _compatDrawOwnContents(in ctx: CGContext) {
+        guard let texture = metal.presentedTexture as? MTLTexture, let image = Self.image(of: texture) else { return }
+        ctx.draw(image, in: bounds)
+    }
+
+    /// A picture of a texture's pixels, for the 8-bit formats; nil for others or for textures the CPU cannot read.
+    @nonobjc private final class func image(of texture: MTLTexture) -> CGImage? {
+        let bitmap: CGBitmapInfo
+        switch texture.pixelFormat {
+        case .bgra8Unorm, .bgra8Unorm_srgb: bitmap = [.byteOrder32Little, CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedFirst.rawValue)]
+        case .rgba8Unorm, .rgba8Unorm_srgb: bitmap = [.byteOrder32Big, CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue)]
+        default: return nil
+        }
+        guard texture.storageMode != .private else { return nil }
+        let width = texture.width, height = texture.height
+        var pixels = [UInt8](repeating: 0, count: width * height * 4)
+        pixels.withUnsafeMutableBytes { texture.getBytes($0.baseAddress!, bytesPerRow: width * 4, from: MTLRegionMake2D(0, 0, width, height), mipmapLevel: 0) }
+        guard let provider = CGDataProvider(data: Data(pixels) as CFData) else { return nil }
+        return CGImage(width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: width * 4,
+                       space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: bitmap, provider: provider, decode: nil,
+                       shouldInterpolate: false, intent: .defaultIntent)
+    }
+
+    /// The next texture to draw into: nil when there is no device or drawable size, or when
+    /// none comes free in a second (or at all, with timeouts off).
+    @objc func nextDrawable() -> CAMetalDrawable? {
+        guard let device = device else { return nil }
+        let size = drawableSize
+        guard size.width >= 1, size.height >= 1 else { return nil }
+        let usage: MTLTextureUsage = framebufferOnly ? [.renderTarget] : [.renderTarget, .shaderRead, .shaderWrite]
+        let key = DrawablePool<AnyObject>.Key(width: UInt(size.width), height: UInt(size.height), format: metal.pixelFormat, usage: usage.rawValue)
+        let limit = metal.maximumDrawableCount
+        guard metal.pool.take(limit: limit, timeout: metal.allowsNextDrawableTimeout ? 1 : nil) else { return nil }
+        let texture: MTLTexture
+        if let kept = metal.pool.reuse(key) as? MTLTexture {
+            texture = kept
+        } else {
+            let descriptor = MTLTextureDescriptor.texture2DDescriptor(
+                pixelFormat: pixelFormat, width: Int(key.width), height: Int(key.height), mipmapped: false)
+            descriptor.usage = usage
+            guard let made = device.makeTexture(descriptor: descriptor) else {
+                metal.pool.give(nil, key: key, limit: limit)
+                return nil
+            }
+            texture = made
+        }
+        return MetalDrawable(texture: texture, key: key, layer: self, id: metal.nextDrawableID(), state: metal)
+    }
+}
+
+/// A texture a Metal layer hands out. Presenting it, or letting it go, gives its place back:
+/// a presented one comes free as the display would let go of it, a refresh after the last.
+final class MetalDrawable: NSObject, CAMetalDrawable {
+    let texture: MTLTexture
+    let layer: CAMetalLayer
+    let drawableID: Int
+    private let key: DrawablePool<AnyObject>.Key
+    private let state: MetalLayerState
+    private let lock = NSLock()
+    private var finished = false
+    private var handlers: [MTLDrawablePresentedHandler] = []
+    private(set) var presentedTime: CFTimeInterval = 0
+
+    init(texture: MTLTexture, key: DrawablePool<AnyObject>.Key, layer: CAMetalLayer, id: UInt, state: MetalLayerState) {
+        self.texture = texture
+        self.key = key
+        self.layer = layer
+        self.drawableID = Int(id)
+        self.state = state
+    }
+
+    deinit { finish(presented: false) }
+
+    /// Gives the place back, once.
+    private func finish(presented: Bool) {
+        let handlers: [MTLDrawablePresentedHandler] = lock.withLock {
+            guard !finished else { return [] }
+            finished = true
+            return self.handlers
+        }
+        let limit = state.maximumDrawableCount
+        if presented {
+            presentedTime = CACurrentMediaTime()
+            state.presentedTexture = texture
+            state.pool.givePresented(texture, key: key, limit: limit, interval: state.displaySyncEnabled ? 16_666_667 : 0)
+            for handler in handlers { handler(self) }
+        } else {
+            state.pool.give(texture, key: key, limit: limit)
+        }
+    }
+
+    /// Shows the drawable at the next refresh.
+    func present() { finish(presented: true) }
+    /// Shows the drawable at a time.
+    func present(at presentationTime: CFTimeInterval) { finish(presented: true) }
+    /// Shows the drawable, no sooner than a time after the one before.
+    func present(afterMinimumDuration duration: CFTimeInterval) { finish(presented: true) }
+
+    /// Calls the handler once the drawable has been presented.
+    func addPresentedHandler(_ block: @escaping MTLDrawablePresentedHandler) {
+        let now = lock.withLock { () -> Bool in
+            if finished { return true }
+            handlers.append(block)
+            return false
+        }
+        if now { block(self) }
+    }
 }

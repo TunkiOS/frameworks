@@ -19,6 +19,13 @@
 #import <QuartzCore/CAConstraintLayoutManager.h>
 #import <QuartzCore/CAEAGLLayer.h>
 #import <QuartzCore/CAMetalLayer.h>
+#import <QuartzCore/CADisplayLink.h>
 #import <QuartzCore/CAFilter.h>
 #import <QuartzCore/CABackdropLayer.h>
 #import <QuartzCore/CAOpenGLLayer.h>
+#import <QuartzCore/CAPresentationModifier.h>
+#import <QuartzCore/CAContext.h>
+#import <QuartzCore/CALayerHost.h>
+#import <QuartzCore/CAPackage.h>
+#import <QuartzCore/CAImageQueue.h>
+#import <QuartzCore/CAMetalDisplayLink.h>

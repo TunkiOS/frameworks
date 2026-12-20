@@ -26,9 +26,18 @@ public final class MetalLayerState {
     /// Whether presenting waits for the display.
     public var displaySyncEnabled = true
 
+    /// The texture of the drawable presented last, which the layer shows.
+    public var presentedTexture: AnyObject?
+
+    /// The drawables out and the textures kept for reuse.
+    public let pool = DrawablePool<AnyObject>()
+    private var counter: UInt = 0
+    /// The next drawable's number, from 1.
+    public func nextDrawableID() -> UInt { counter += 1; return counter }
+
     /// Takes every value from another state.
     public func copyValues(from o: MetalLayerState) {
-        device = o.device; pixelFormat = o.pixelFormat; framebufferOnly = o.framebufferOnly
+        device = o.device; pixelFormat = o.pixelFormat; presentedTexture = o.presentedTexture; framebufferOnly = o.framebufferOnly
         drawableSize = o.drawableSize; maximumDrawableCount = o.maximumDrawableCount
         presentsWithTransaction = o.presentsWithTransaction; colorspace = o.colorspace
         wantsExtendedDynamicRangeContent = o.wantsExtendedDynamicRangeContent
