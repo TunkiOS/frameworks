@@ -19,6 +19,4 @@ checks those missing declarations against the current SDK.
 
 Additional available SDK calls in the fixture include the Resource/Memory
 Manager APIs, Gestalt, TickCount and Apple Event handler registration.
-A native 64-bit compatibility fixture also needs to preserve window
-identity when the classic 32-bit EventRecord message carries a window
-reference. The application runner remains pending.
+The original i386 application is a [Perry regression fixture](https://github.com/MillerTechnologyPeru/Perry/pull/884). It exercises the legacy Carbon drawing, menu, resource and event-loop interfaces through `perry32`. The native Carbon ABI follows the current 64-bit macOS SDK.
