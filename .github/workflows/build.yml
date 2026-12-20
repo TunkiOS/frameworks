@@ -138,6 +138,12 @@ jobs:
           TKP_INCLUDE: ${{ github.workspace }}/.build/platform/include
         run: Scripts/test-mobilewifi.sh
 
+      - name: Test Foundation object ABI
+        if: matrix.artifact == 'macos-arm64'
+        run: |
+          Scripts/test-foundation-values.sh
+          Scripts/test-foundation-numbers.sh
+
       # QuartzCorePrivate holds the logic behind QuartzCore; QuartzCore is
       # tested as built for Mac Catalyst and for macOS.
       - name: Test QuartzCorePrivate
