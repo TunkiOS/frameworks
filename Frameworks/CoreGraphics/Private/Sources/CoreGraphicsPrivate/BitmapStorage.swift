@@ -1,4 +1,8 @@
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+#else
 import Foundation
+#endif
 import Silica
 
 /// A bitmap with stable caller-visible storage and an Onyx2D drawing context.
