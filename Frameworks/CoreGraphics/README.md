@@ -25,7 +25,14 @@ caller-owned or allocated 32-bit RGB buffers, preserving row padding and
 supporting premultiplied or skipped alpha in default, big-endian and little-endian
 byte orders. Native context functions expose bitmap creation, drawing state,
 paths, clipping and immutable image snapshots. Public color spaces currently
-support device RGB.
+support device RGB. The renderer dependency is pinned to Silica 3.2.1.
+
+## Path geometry
+
+Native paths use the portable Silica path value. The path APIs include creation,
+copying, mutable edits, transforms, bounds, containment, element traversal,
+boolean operations, subdivision, dashing and stroking. Drawing contexts can
+copy or append paths and use them for drawing, clipping and hit testing.
 
 ## Verification
 
@@ -37,15 +44,16 @@ support device RGB.
   macOS client, including direct writes, row padding and image snapshots.
 - `Scripts/test-coregraphics-geometry.sh` compares the native geometry exports
   against SDK behavior.
-- The affine-only revision built on all seven SDK targets. The Onyx2D revision
-  has been verified on macOS. Catalyst currently needs a transitive SwiftPM
-  deployment-target correction before the cross-platform build can pass.
+- `Scripts/test-coregraphics-path.sh` runs the same path and context fixture
+  against the system and the standalone implementation.
+- The released dependency graph and path and bitmap tests have been verified
+  on arm64 macOS.
 
 ## ABI status
 
 This is an incremental implementation. All declarations in
-`CGAffineTransform.h` have a corresponding exported symbol. The geometry header now provides the rectangle operations, constants and
-dictionary representations. Additional color-space and image formats, CF type
-integration, many drawing and path functions, fonts, PDF and display services
-are pending. The
+`CGAffineTransform.h` have a corresponding exported symbol. The geometry header provides rectangle operations, constants and dictionary
+representations. All documented CGPath function exports are present. Additional
+color-space and image formats, CF type integration, drawing state, fonts, PDF,
+display services and Swift overlay compatibility remain pending. The
 standalone framework is not yet a general replacement for CoreGraphics.
