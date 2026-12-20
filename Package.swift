@@ -142,7 +142,11 @@ for framework in frameworks where !(withoutHIToolbox && framework.name == "HIToo
     ))
 
     var dependencies: [Target.Dependency] = [.target(name: "\(name)Headers")]
-    if framework.hasPrivate { dependencies.append(.target(name: "\(name)Private")) }
+    if framework.hasPrivate {
+        dependencies.append(.target(name: "\(name)Private"))
+        // The adapter names the engine's modules directly, as well as through the private module.
+        dependencies += framework.privateDependencies
+    }
     for other in framework.dependencies {
         dependencies.append(.target(name: other))
     }
