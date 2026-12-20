@@ -1,4 +1,8 @@
-import Foundation
+#if canImport(Darwin)
+import Darwin
+#elseif canImport(Glibc)
+import Glibc
+#endif
 
 // A mass on a spring with damping, pulled from 0 to 1: the motion of a
 // spring animation, found in closed form.
