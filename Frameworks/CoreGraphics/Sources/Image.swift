@@ -304,52 +304,26 @@ public func imageCopyAverageLightLevel(_ value: OpaquePointer?, _ level: Float) 
     return retainedImage(source.copy(metadata: metadata))
 }
 
-/// Estimates the largest component value for raw extended RGB sources.
-@c(CGImageCalculateContentHeadroom)
-public func imageCalculateHeadroom(_ value: OpaquePointer?) -> Float {
-    guard let source = image(value), let space = source.colorSpace?.descriptor,
-          space.usesExtendedRange || space.isHDR, let data = source.provider.storage.data() else { return 0 }
-    return data.withUnsafeBytes { raw in
-        var peak = 1.0
-        for y in 0..<source.layout.height {
-            for x in 0..<source.layout.width {
-                if let pixel = source.layout.components(raw, x: x, y: y, decode: source.decode),
-                   let maximum = pixel.color.max(), maximum.isFinite {
-                    peak = max(peak, maximum)
-                }
-            }
-        }
-        return Float(peak)
-    }
+private func calculatedStats(_ value: OpaquePointer?) -> (headroom: Float, averageLightLevel: Float) {
+    guard let source = image(value), let data = source.provider.storage.data() else { return (0, 0) }
+    return ImageMetadata.measured(layout: source.layout, data: data, space: source.colorSpace?.descriptor, decode: source.decode)
 }
 
-/// Estimates mean luminance for extended RGB sources.
+/// Estimates peak brightness from the image's samples.
+@c(CGImageCalculateContentHeadroom)
+public func imageCalculateHeadroom(_ value: OpaquePointer?) -> Float { calculatedStats(value).headroom }
+
+/// Estimates average brightness from the image's samples.
 @c(CGImageCalculateContentAverageLightLevel)
-public func imageCalculateAverageLightLevel(_ value: OpaquePointer?) -> Float {
-    guard let source = image(value), let space = source.colorSpace?.descriptor,
-          space.model == 1, space.usesExtendedRange || space.isHDR,
-          let data = source.provider.storage.data() else { return 0 }
-    return data.withUnsafeBytes { raw in
-        var sum = 0.0
-        var count = 0
-        for y in 0..<source.layout.height {
-            for x in 0..<source.layout.width {
-                if let pixel = source.layout.components(raw, x: x, y: y, decode: source.decode), pixel.color.count == 3 {
-                    sum += 0.2126 * pixel.color[0] + 0.7152 * pixel.color[1] + 0.0722 * pixel.color[2]
-                    count += 1
-                }
-            }
-        }
-        return count == 0 ? 0 : Float(sum / Double(count) * 203).rounded() / 203
-    }
-}
+public func imageCalculateAverageLightLevel(_ value: OpaquePointer?) -> Float { calculatedStats(value).averageLightLevel }
 
 /// Copies the image with estimated HDR statistics.
 @c(CGImageCreateCopyWithCalculatedHDRStats)
 public func imageCopyCalculatedStats(_ value: OpaquePointer?) -> OpaquePointer? {
-    guard let source = image(value),
-          let metadata = ImageMetadata(space: source.colorSpace?.descriptor, isMask: source.layout.isMask,
-                                       headroom: max(source.metadata.headroom, imageCalculateHeadroom(value)),
-                                       averageLightLevel: imageCalculateAverageLightLevel(value)) else { return nil }
+    guard let source = image(value) else { return nil }
+    let stats = calculatedStats(value)
+    guard let metadata = ImageMetadata(space: source.colorSpace?.descriptor, isMask: source.layout.isMask,
+                                       headroom: max(source.metadata.headroom, stats.headroom),
+                                       averageLightLevel: stats.averageLightLevel) else { return nil }
     return retainedImage(source.copy(metadata: metadata))
 }
