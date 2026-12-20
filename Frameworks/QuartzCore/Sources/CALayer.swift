@@ -1200,10 +1200,105 @@ extension CALayer {
         perform("contents") { state.contents = image }
     }
 
+    /// Draws the layer and its sublayers into the context; see the header.
+    @objc(renderInContext:) func render(in ctx: CGContext) {
+        let shown = presentation() ?? self
+        shown.renderTree(in: ctx, original: self)
+    }
+
+    /// Draws this layer's values, then its sublayers placed by their transforms.
+    @nonobjc private final func renderTree(in ctx: CGContext, original: CALayer) {
+        guard !state.hidden, state.opacity > 0 else { return }
+        let bounds = state.bounds
+        ctx.saveGState()
+        defer { ctx.restoreGState() }
+        let grouped = state.opacity < 1 && state.allowsGroupOpacity
+        if grouped { ctx.setAlpha(CGFloat(state.opacity)); ctx.beginTransparencyLayer(auxiliaryInfo: nil) }
+        defer { if grouped { ctx.endTransparencyLayer() } }
+
+        let radius = min(state.cornerRadius, min(bounds.width, bounds.height) / 2)
+        let outline = CGPath(roundedRect: bounds, cornerWidth: radius, cornerHeight: radius, transform: nil)
+        if let color = state.backgroundColor {
+            ctx.setFillColor(color)
+            ctx.addPath(outline)
+            ctx.fillPath()
+        }
+        // Contents and sublayers are clipped to the corners when the layer masks to its bounds.
+        ctx.saveGState()
+        if state.masksToBounds { ctx.addPath(outline); ctx.clip() }
+        if let image = state.contents.flatMap({ $0 as CFTypeRef }).flatMap({ CFGetTypeID($0) == CGImage.typeID ? ($0 as! CGImage) : nil }) {
+            renderContents(image, in: ctx)
+        } else if state.contents == nil, state.delegate != nil || subclassDraws {
+            draw(in: ctx)
+        }
+        let children = original.state.sublayers.enumerated()
+            .sorted { ($0.element.state.zPosition, $0.offset) < ($1.element.state.zPosition, $1.offset) }
+        for (_, child) in children {
+            ctx.saveGState()
+            ctx.concatenate(child.ownMatrix.concatenating(sublayerMatrix))
+            (child.presentation() ?? child).renderTree(in: ctx, original: child)
+            ctx.restoreGState()
+        }
+        ctx.restoreGState()
+
+        if state.borderWidth > 0, let color = state.borderColor {
+            let inset = bounds.insetBy(dx: state.borderWidth / 2, dy: state.borderWidth / 2)
+            let r = max(radius - state.borderWidth / 2, 0)
+            ctx.setStrokeColor(color)
+            ctx.setLineWidth(state.borderWidth)
+            ctx.addPath(CGPath(roundedRect: inset, cornerWidth: r, cornerHeight: r, transform: nil))
+            ctx.strokePath()
+        }
+    }
+
+    /// Draws an image into the bounds by the layer's contents rectangle and gravity.
+    @nonobjc private final func renderContents(_ image: CGImage, in ctx: CGContext) {
+        let bounds = state.bounds
+        let unit = state.contentsRect
+        // contentsRect is in unit coordinates with its origin at the bottom left; images start at the top.
+        let w = CGFloat(image.width), h = CGFloat(image.height)
+        let crop = CGRect(x: unit.minX * w, y: (1 - unit.maxY) * h, width: unit.width * w, height: unit.height * h).integral
+        guard let part = image.cropping(to: crop), bounds.width > 0, bounds.height > 0 else { return }
+        let scale = max(state.contentsScale, 1)
+        let size = CGSize(width: CGFloat(part.width) / scale, height: CGFloat(part.height) / scale)
+        let rect = contentsFrame(imageSize: size, bounds: bounds, gravity: state.contentsGravity.rawValue)
+        ctx.saveGState()
+        ctx.clip(to: bounds)
+        ctx.interpolationQuality = state.minificationFilter.rawValue == "nearest" ? .none : .default
+        ctx.draw(part, in: rect)
+        ctx.restoreGState()
+    }
+
     /// Draws into the context by asking the delegate; subclasses override this.
     @objc(drawInContext:) func draw(in ctx: CGContext) {
         if let delegate = state.delegate, (delegate as AnyObject).responds(to: #selector(CALayerDelegate.draw(_:in:))) {
             delegate.draw?(self, in: ctx)
         }
+    }
+}
+
+/// Where an image of a size goes within bounds, by a gravity name.
+private func contentsFrame(imageSize size: CGSize, bounds: CGRect, gravity: String) -> CGRect {
+    func placed(_ x: CGFloat?, _ y: CGFloat?, _ s: CGSize) -> CGRect {
+        // nil centers along the axis; the other values are 0 for the minimum edge and 1 for the maximum.
+        CGRect(x: bounds.minX + (bounds.width - s.width) * (x ?? 0.5),
+               y: bounds.minY + (bounds.height - s.height) * (y ?? 0.5), width: s.width, height: s.height)
+    }
+    switch gravity {
+    case "center": return placed(nil, nil, size)
+    case "top": return placed(nil, 1, size)
+    case "bottom": return placed(nil, 0, size)
+    case "left": return placed(0, nil, size)
+    case "right": return placed(1, nil, size)
+    case "topLeft": return placed(0, 1, size)
+    case "topRight": return placed(1, 1, size)
+    case "bottomLeft": return placed(0, 0, size)
+    case "bottomRight": return placed(1, 0, size)
+    case "resizeAspect", "resizeAspectFill":
+        guard size.width > 0, size.height > 0 else { return bounds }
+        let fx = bounds.width / size.width, fy = bounds.height / size.height
+        let f = gravity == "resizeAspect" ? min(fx, fy) : max(fx, fy)
+        return placed(nil, nil, CGSize(width: size.width * f, height: size.height * f))
+    default: return bounds
     }
 }
