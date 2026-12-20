@@ -59,6 +59,67 @@ extension CATextLayer {
         }
     }
 
+    /// Draws the string at the top of the bounds, for rendering: wrapped at the layer's width when `wrapped`, else on one line, aligned by the alignment mode. A plain string takes the font and foreground color; an attributed string brings its own.
+    @objc(_compatDrawOwnContentsInContext:) public override func _compatDrawOwnContents(in ctx: CGContext) {
+        let attributed: NSAttributedString
+        if let given = text.string as? NSAttributedString {
+            attributed = given
+        } else if let plain = text.string as? String {
+            let font: CTFont
+            switch text.fontIsSet ? text.font : nil {
+            case let object? where CFGetTypeID(object) == CTFontGetTypeID():
+                font = object as! CTFont
+            case let object? where CFGetTypeID(object) == CGFont.typeID:
+                font = CTFontCreateWithGraphicsFont(object as! CGFont, text.fontSize, nil, nil)
+            case let name as String:
+                font = CTFontCreateWithName(name as CFString, text.fontSize, nil)
+            default:
+                font = CTFontCreateWithName("Helvetica" as CFString, text.fontSize, nil)
+            }
+            var alignment: CTTextAlignment = .natural
+            switch text.alignmentMode {
+            case "left": alignment = .left
+            case "right": alignment = .right
+            case "center": alignment = .center
+            case "justified": alignment = .justified
+            default: break
+            }
+            var breakMode: CTLineBreakMode = text.wrapped ? .byWordWrapping : .byClipping
+            switch text.truncationMode {
+            case "start": breakMode = .byTruncatingHead
+            case "end": breakMode = .byTruncatingTail
+            case "middle": breakMode = .byTruncatingMiddle
+            default: break
+            }
+            let style = withUnsafePointer(to: &alignment) { alignmentPointer in
+                withUnsafePointer(to: &breakMode) { breakPointer in
+                    CTParagraphStyleCreate([
+                        CTParagraphStyleSetting(spec: .alignment, valueSize: MemoryLayout<CTTextAlignment>.size, value: alignmentPointer),
+                        CTParagraphStyleSetting(spec: .lineBreakMode, valueSize: MemoryLayout<CTLineBreakMode>.size, value: breakPointer),
+                    ], 2)
+                }
+            }
+            let color = text.foregroundColor ?? CGColor(gray: 1, alpha: 1)
+            attributed = NSAttributedString(string: plain, attributes: [
+                NSAttributedString.Key(kCTFontAttributeName as String): font,
+                NSAttributedString.Key(kCTForegroundColorAttributeName as String): color,
+                NSAttributedString.Key(kCTParagraphStyleAttributeName as String): style,
+            ])
+        } else {
+            return
+        }
+        let b = bounds
+        guard b.width > 0, b.height > 0 else { return }
+        let setter = CTFramesetterCreateWithAttributedString(attributed)
+        let path = CGPath(rect: b, transform: nil)
+        let frame = CTFramesetterCreateFrame(setter, CFRange(location: 0, length: 0), path, nil)
+        ctx.saveGState()
+        defer { ctx.restoreGState() }
+        ctx.clip(to: b)
+        ctx.textMatrix = .identity
+        CTFrameDraw(frame, ctx)
+    }
+
     /// The size used with a font given by name.
     @objc var fontSize: CGFloat {
         get { text.fontSize }
