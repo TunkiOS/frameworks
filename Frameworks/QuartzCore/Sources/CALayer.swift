@@ -62,6 +62,7 @@ final class LayerState {
     var style: [AnyHashable: Any]?
     /// Values stored under keys the layer does not define.
     var extra: [String: Any] = [:]
+    var explicitlySetKeys: Set<String> = []
 
     weak var superlayer: CALayer?
     var sublayers: [CALayer] = []
@@ -118,6 +119,7 @@ final class LayerState {
         shadowOffset = other.shadowOffset; shadowRadius = other.shadowRadius; shadowPath = other.shadowPath
         name = other.name; delegate = other.delegate; actions = other.actions; style = other.style
         extra = other.extra
+        explicitlySetKeys = other.explicitlySetKeys
         beginTime = other.beginTime; duration = other.duration; speed = other.speed
         timeOffset = other.timeOffset; repeatCount = other.repeatCount
         repeatDuration = other.repeatDuration; autoreverses = other.autoreverses
@@ -235,6 +237,11 @@ extension CALayer {
     /// Archiving is secure.
     @objc class var supportsSecureCoding: Bool { true }
 
+    /// A key is archived after its corresponding layer value has been set.
+    @objc(shouldArchiveValueForKey:) func shouldArchiveValue(forKey key: String) -> Bool {
+        state.explicitlySetKeys.contains(key) && archivedKeys.contains(key)
+    }
+
     /// Archives the layer's values, its sublayers and its mask. Contents, paths, fonts, filters, the delegate and the actions are left out.
     @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
         for key in archivedKeys {
@@ -326,12 +333,13 @@ extension CALayer {
 
     /// Asks for the action for a key, if actions are on; the transaction's switch turns them all off.
     @nonobjc private final func pendingAction(_ key: String) -> CAAction? {
-        CATransaction.disableActions ? nil : action(forKey: key)
+        CATransaction.disableActions() ? nil : action(forKey: key)
     }
 
     /// Changes a value, with the action for its key asked before and run after.
     @nonobjc private final func assign<T>(_ key: String, _ path: ReferenceWritableKeyPath<LayerState, T>, _ value: T,
                                     equal: (T, T) -> Bool, then: (() -> Void)? = nil) {
+        state.explicitlySetKeys.insert(key)
         guard !equal(state[keyPath: path], value) else { return }
         let pending = pendingAction(key)
         state[keyPath: path] = value
@@ -347,6 +355,7 @@ extension CALayer {
 
     /// Asks before and runs after a change that is not one value being replaced.
     @nonobjc private final func perform(_ key: String, _ change: () -> Void) {
+        state.explicitlySetKeys.insert(key)
         let pending = pendingAction(key)
         change()
         pending?.run(forKey: key, object: self, arguments: nil)
@@ -358,8 +367,12 @@ extension CALayer {
     @objc var bounds: CGRect {
         get { state.bounds }
         set {
+            let oldSize = state.bounds.size
             assign("bounds", \.bounds, newValue) { [self] in
                 state.needsLayout = true
+                #if os(macOS) || targetEnvironment(macCatalyst)
+                if oldSize != newValue.size { resizeSublayers(withOldSize: oldSize) }
+                #endif
             }
             if state.needsDisplayOnBoundsChange { setNeedsDisplay() }
         }
@@ -463,11 +476,30 @@ extension CALayer {
         set { assign("hidden", \.hidden, newValue) }
     }
 
-    /// Kept as set; no layout uses it.
+    /// Springs and struts applied when a superlayer changes size.
     @objc var autoresizingMask: CAAutoresizingMask {
         get { state.autoresizingMask }
         set { assign("autoresizingMask", \.autoresizingMask, newValue) }
     }
+
+    #if os(macOS) || targetEnvironment(macCatalyst)
+    /// Resizes each sublayer in response to a change in this layer's bounds size.
+    @objc(resizeSublayersWithOldSize:) func resizeSublayers(withOldSize size: CGSize) {
+        for child in state.sublayers { child.resize(withOldSuperlayerSize: size) }
+    }
+
+    /// Applies the layer's autoresizing mask along each axis.
+    @objc(resizeWithOldSuperlayerSize:) func resize(withOldSuperlayerSize size: CGSize) {
+        guard let parent = superlayer else { return }
+        let frame = self.frame
+        let mask = autoresizingMask.rawValue
+        let x = autoresizedAxis(origin: frame.origin.x, extent: frame.width, oldSize: size.width,
+                                newSize: parent.bounds.width, mask: mask & 7)
+        let y = autoresizedAxis(origin: frame.origin.y, extent: frame.height, oldSize: size.height,
+                                newSize: parent.bounds.height, mask: (mask >> 3) & 7)
+        self.frame = CGRect(x: x.origin, y: y.origin, width: x.extent, height: y.extent)
+    }
+    #endif
 
     // MARK: Contents
 
@@ -627,6 +659,11 @@ extension CALayer {
     }
 
     /// The curve of the rounded corners.
+    /// The expansion of the curve's corner bounding box.
+    @objc(cornerCurveExpansionFactor:) class func cornerCurveExpansionFactor(_ curve: CALayerCornerCurve) -> CGFloat {
+        CGFloat(QuartzCorePrivate.cornerCurveExpansionFactor(curve.rawValue))
+    }
+
     @objc var cornerCurve: CALayerCornerCurve {
         get { state.cornerCurve }
         set { assign("cornerCurve", \.cornerCurve, newValue) }
@@ -870,7 +907,7 @@ extension CALayer {
 
     /// Runs the action for a layer entering or leaving a tree, if there is one and actions are on.
     @nonobjc private final func runOrderAction(_ key: String) {
-        guard !CATransaction.disableActions, let action = action(forKey: key) else { return }
+        guard !CATransaction.disableActions(), let action = action(forKey: key) else { return }
         action.run(forKey: key, object: self, arguments: nil)
     }
 
@@ -1314,7 +1351,7 @@ extension CALayer {
         guard !results.isEmpty else { return }
         // The presented values are not changes: nothing asks for an action.
         CATransaction.begin()
-        CATransaction.disableActions = true
+        CATransaction.setDisableActions(true)
         for (path, value) in results {
             if CALayer.colorKeys.contains(path) {
                 if CFGetTypeID(value as CFTypeRef) == CGColor.typeID { presented.setColor(value as! CGColor, forKey: path) }
