@@ -1,9 +1,12 @@
 # SpriteKit
 
-Status: first native slice. `SKTransition` and its direction enum are declared
-in `include/SpriteKit` and implemented in Swift with `@objc @implementation`
-over `SpriteKitPrivate`. The rest of the framework is not written, so the ABI
-coverage gate is open.
+Status: the native interface is complete for the documented Objective-C API.
+All 43 SDK headers are declared in `include/SpriteKit` and implemented with
+Swift `@objc @implementation` classes over `SpriteKitPrivate` (plus
+`Sources/Constants.m` for what Swift cannot express, below). Only
+`SKTransition` has real behavior so far; the other classes return their
+documented starting values and do nothing else. Their behavior moves into
+`SpriteKitPrivate` and swift-sprite next.
 
 `SpriteKitPrivate` is a direct SwiftPM library product that builds on
 [swift-sprite](https://github.com/PureSwift/swift-sprite) (MIT): its scene
@@ -31,19 +34,42 @@ routing).
 
 - `Scripts/test-spritekit.sh` builds the framework for macOS and runs a Swift
   program and a separately compiled Objective-C client against it (class
-  identity, method encodings, `NSCopying`, enum values).
-- `Scripts/check-framework-abi.sh SpriteKit arm64-apple-macos15.0
-  .build/framework-tests/SpriteKit.framework` compares against the SDK: the
-  `SKTransition` declarations and its class and metaclass exports match, with
-  no mismatches. 929 declarations and 94 documented exports are still missing.
+  identity and superclasses, method encodings, `NSCopying`, enum values,
+  starting values, factories).
+- `Scripts/check-framework-abi.sh SpriteKit <target> <bundle>` reports no
+  missing declarations and no mismatches on all seven targets (macOS arm64 and
+  x86_64, iOS device, iOS simulator arm64 and x86_64, Mac Catalyst arm64 and
+  x86_64). Every class, metaclass and C export the SDK's headers document is
+  present. The scan does not find the SDK's `.tbd` for this framework, so the
+  export check was repeated by comparing the SDK's `SpriteKit.tbd` with
+  `nm` of each built binary: the only names absent are not declared in any
+  SDK header (private classes such as `SKButtonNode`, and C functions such as
+  `SKGetVersionString`). They are the deferred undocumented-export list.
 - `swift test --filter SpriteKitPrivateTests` tests the shared module.
+
+## Notes on the implementation
+
+- Swift imports a factory such as `+[SKUniform uniformWithName:]` as an
+  initializer, so it cannot be a Swift class method. Those factories, and the
+  `locationInNode:` helpers on `NSEvent` and `UITouch`, are small Objective-C
+  categories in `Sources/Constants.m` that forward to the matching initializer.
+- `SK3DNode` and the `NSAccessibility` category on `SKNode` are Objective-C:
+  their types are SceneKit objects (importing SceneKit into the Swift module
+  would load the system SpriteKit) or a weak property in a category.
+- The `///` comments in the headers are generated from the declaration names
+  and should be rewritten as behavior is implemented.
+- `SpriteKit.framework` builds against the SDK's AppKit or UIKit
+  (`UsesSDKFrameworks`). Build the Swift package with
+  `swift build --target SpriteKit` from a clean `.build/out/Products`: modules
+  left there by other frameworks shadow the SDK's.
 
 ## Not done
 
-- Headers and native classes for the other 42 SDK headers (about 930
-  declarations). `SKTransition` filter transitions keep their `CIFilter` and
-  cross-fade, as the engine has no Core Image.
-- Other targets: only arm64 macOS has been checked.
+- Behavior beyond `SKTransition` (actions, physics, rendering, texture
+  loading, scene presentation) in `SpriteKitPrivate` and the engine.
+- The SwiftUI overlay: `SpriteView` (29 declarations on macOS and iOS, 27 on
+  Mac Catalyst).
+- The undocumented exports named above.
 - Lazy textures and a resource locator in the engine.
 - Perry's provider still carries its own engine; moving it onto
   `SpriteKitPrivate` and swift-sprite is a separate Perry change.
