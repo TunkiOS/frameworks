@@ -21,11 +21,11 @@ extension LARight {
 
     @objc(authorizeWithLocalizedReason:completion:)
     func authorize(localizedReason: String, completion handler: @escaping (Error?) -> Void) {
-        model.authorize { handler($0) }
+        model.authorize { handler($0?.nsError) }
     }
     @objc(checkCanAuthorizeWithCompletion:)
     func checkCanAuthorize(completion handler: @escaping (Error?) -> Void) {
-        model.checkCanAuthorize { handler($0) }
+        model.checkCanAuthorize { handler($0?.nsError) }
     }
     @objc(deauthorizeWithCompletion:)
     func deauthorize(completion handler: @escaping () -> Void) {
@@ -64,8 +64,8 @@ extension LASecret {
 
     @objc(loadDataWithCompletion:)
     func loadData(completion handler: @escaping (Data?, Error?) -> Void) {
-        guard let saved else { handler(nil, AuthenticationFailure.authenticationFailed.error); return }
-        saved.loadSecret { handler($0, $1) }
+        guard let saved else { handler(nil, AuthenticationFailure.authenticationFailed.error.nsError); return }
+        saved.loadSecret { handler($0.map { Data($0) }, $1?.nsError) }
     }
 
     @nonobjc static func make(for saved: PersistedRightModel) -> LASecret {
