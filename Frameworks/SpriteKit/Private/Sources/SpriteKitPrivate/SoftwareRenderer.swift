@@ -126,6 +126,8 @@ public final class SoftwareRenderer: SpriteRenderBackend {
                     texel = (Float(source.pixels[index]) / 255, Float(source.pixels[index + 1]) / 255,
                              Float(source.pixels[index + 2]) / 255, Float(source.pixels[index + 3]) / 255)
                 }
+                let shaded = shading.shade(texel, pixel: p, uv: uv, target: Vector2(Float(width), Float(height)))
+                texel = (shaded.red, shaded.green, shaded.blue, shaded.alpha)
                 let red = a.color.red * w0 + b.color.red * w1 + c.color.red * w2
                 let green = a.color.green * w0 + b.color.green * w1 + c.color.green * w2
                 let blue = a.color.blue * w0 + b.color.blue * w1 + c.color.blue * w2
