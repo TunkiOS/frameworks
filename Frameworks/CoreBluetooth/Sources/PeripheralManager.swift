@@ -264,7 +264,8 @@ extension CBPeripheralManager {
     @nonobjc fileprivate func central(named device: String) -> CBCentral {
         CBPlatform.shared.locked {
             if let existing = centrals[device] { return existing }
-            let made = CBCentral(deviceName: device)
+            let limit = CBPlatform.shared.gattServer != nil ? Int(table?.pointee.maximumWriteLength(device) ?? 20) : 20
+            let made = CBCentral(deviceName: device, maximumUpdateValueLength: max(20, limit))
             centrals[device] = made
             return made
         }
@@ -274,6 +275,12 @@ extension CBPeripheralManager {
 // MARK: Events from the platform
 
 extension CBPeripheralManager: RadioListener {
+    func radioMTUChanged(device: String, mtu: UInt16) {
+        CBPlatform.shared.locked {
+            centrals[device]?.setMaximumUpdateValueLength(Int(mtu) - 3)
+        }
+    }
+
     func radioStateChanged() {
         let state = CBPlatform.shared.radioState
         let changed = CBPlatform.shared.locked { () -> Bool in
