@@ -13,8 +13,9 @@ NS_ASSUME_NONNULL_BEGIN
 @property (readonly) CAMetalLayer *layer;
 @end
 
-/// A layer that shows what Metal draws. This class keeps its settings;
-/// there is no display to present to, so it never hands out a drawable.
+/// A layer that shows what Metal draws. It hands out drawables over textures
+/// of its device, up to its maximum at once, and takes them back when they
+/// are presented or let go.
 @interface CAMetalLayer : CALayer
 
 /// Makes a layer from an archive.
@@ -45,7 +46,8 @@ NS_ASSUME_NONNULL_BEGIN
 /// Whether presenting waits for the display's refresh; yes at first.
 @property BOOL displaySyncEnabled;
 
-/// The next texture to draw into; nil here, as nothing presents it.
+/// The next texture to draw into; nil when there is no device, the size is
+/// under a pixel, or none comes free in a second (or at all, with timeouts off).
 - (nullable id<CAMetalDrawable>)nextDrawable;
 
 @end
