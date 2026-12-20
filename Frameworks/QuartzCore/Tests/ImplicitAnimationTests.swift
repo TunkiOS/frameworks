@@ -1,0 +1,60 @@
+import CoreGraphics
+import Foundation
+import QuartzCore
+
+/// A change to an animatable property of a layer in a tree starts an animation from the value shown to the new one.
+func runImplicitAnimationTests() {
+    let parent = CALayer()
+    let layer = CALayer()
+    parent.addSublayer(layer)
+
+    layer.opacity = 0.2
+    check(layer.animationKeys() == ["opacity"], "a change starts an animation: \(String(describing: layer.animationKeys()))")
+    check(layer.opacity == 0.2, "the model value is the new one at once")
+    let shown = layer.presentation()?.opacity ?? 0
+    check(shown > 0.9, "the presentation starts from the old value: \(shown)")
+    let animation = layer.animation(forKey: "opacity") as? CABasicAnimation
+    check(animation?.duration == 0.25 && animation?.keyPath == "opacity", "the transaction's duration is used")
+
+    // Changing it again starts from what is shown, not from the model value.
+    layer.removeAllAnimations()
+    layer.opacity = 0.2
+    check(layer.animationKeys() == nil, "no change, no animation")
+
+    // Position and color animate too.
+    layer.backgroundColor = CGColor(srgbRed: 0, green: 0, blue: 1, alpha: 1)
+    layer.removeAllAnimations()
+    layer.position = CGPoint(x: 40, y: 0)
+    layer.backgroundColor = CGColor(srgbRed: 1, green: 0, blue: 0, alpha: 1)
+    check(Set(layer.animationKeys() ?? []) == ["position", "backgroundColor"], "position and color: \(String(describing: layer.animationKeys()))")
+    check((layer.presentation()?.position.x ?? 99) < 1, "the position starts where it was")
+    let tint = layer.presentation()?.backgroundColor?.components ?? []
+    check(tint.count == 4 && tint[2] > 0.9, "the color starts where it was: \(tint)")
+
+    // A layer outside a tree animates nothing.
+    let alone = CALayer()
+    alone.opacity = 0.5
+    check(alone.animationKeys() == nil, "a layer with no superlayer starts none")
+
+    // The transaction can turn them off or set the duration.
+    layer.removeAllAnimations()
+    CATransaction.begin()
+    CATransaction.disableActions = true
+    layer.opacity = 0.9
+    CATransaction.commit()
+    check(layer.animationKeys() == nil, "disabled actions start none")
+    CATransaction.begin()
+    CATransaction.animationDuration = 3
+    layer.opacity = 0.1
+    CATransaction.commit()
+    check((layer.animation(forKey: "opacity") as? CABasicAnimation)?.duration == 3, "the duration comes from the transaction")
+
+    // Keys that do not animate start none, and a layer's own actions win.
+    layer.removeAllAnimations()
+    layer.isHidden = true
+    layer.name = "x"
+    check(layer.animationKeys() == nil, "hidden and name do not animate")
+    layer.actions = ["opacity": NSNull()]
+    layer.opacity = 0.7
+    check(layer.animationKeys() == nil, "NSNull in the layer's actions ends the search")
+}
