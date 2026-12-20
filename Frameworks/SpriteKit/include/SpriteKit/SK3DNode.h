@@ -6,33 +6,33 @@
 @class SCNHitTestResult;
 NS_ASSUME_NONNULL_BEGIN
 NS_CLASS_AVAILABLE(10_10, 8_0)
-/// The sk3 d node class.
+/// A node that draws a SceneKit scene as part of a SpriteKit scene.
 SK_EXPORT @interface SK3DNode : SKNode
-/// Instance method: init with viewport size.
+/// Initializes the node with the size of the area in which the 3D scene is drawn.
 - (instancetype)initWithViewportSize:(CGSize)viewportSize NS_DESIGNATED_INITIALIZER;
-/// Instance method: init with coder.
+/// Initializes the node from an archive.
 - (nullable instancetype)initWithCoder:(NSCoder *)aDecoder NS_DESIGNATED_INITIALIZER;
-/// Class method: node with viewport size.
+/// Creates a node with the given viewport size.
 + (instancetype)nodeWithViewportSize:(CGSize)viewportSize;
-/// The viewport size.
+/// The size, in points, of the area in which the 3D scene is drawn.
 @property CGSize viewportSize;
-/// The scn scene.
+/// The SceneKit scene the node displays.
 @property (nonatomic, retain, nullable) SCNScene *scnScene;
-/// The scene time.
+/// The time, in seconds, used to evaluate the scene's animations.
 @property(nonatomic) NSTimeInterval sceneTime;
-/// Instance method: hit test options.
+/// Returns the 3D scene objects found at a point in the node's 2D coordinate space.
 - (NSArray<SCNHitTestResult *> *)hitTest:(CGPoint)point options:(nullable NSDictionary<NSString *, id> *)options;
-/// Instance method: project point.
+/// Converts a point in the 3D scene to viewport coordinates.
 - (vector_float3)projectPoint:(vector_float3)point;
-/// Instance method: unproject point.
+/// Converts a point in viewport coordinates, with depth, to the 3D scene.
 - (vector_float3)unprojectPoint:(vector_float3)point;
-/// Whether it is playing.
+/// Whether the scene's animations advance automatically.
 @property(getter=isPlaying) BOOL playing;
-/// Whether loops.
+/// Whether the scene's animations restart when they reach the end.
 @property(nonatomic) BOOL loops;
-/// The point of view.
+/// The camera node used to view the scene.
 @property(nonatomic, retain, nullable) SCNNode *pointOfView;
-/// Whether autoenables default lighting.
+/// Whether a default light is added when the scene has none.
 @property(nonatomic) BOOL autoenablesDefaultLighting;
 @end
 NS_ASSUME_NONNULL_END
