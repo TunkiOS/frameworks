@@ -22,7 +22,7 @@ int main(void) {
     assert(GetEventParameter(event, 'data', typeUInt32, &type, 1, &size, &output) == noErr);
     assert(size == sizeof(input) && output == 0x44);
     assert(RemoveEventParameter(event, 'miss') == noErr);
-    assert(GetEventParameter(event, 'miss', typeUInt32, NULL, 0, NULL, NULL) == eventParameterNotFoundErr);
+    assert(GetEventParameter(event, 'miss', typeUInt32, NULL, 0, &size, NULL) == eventParameterNotFoundErr);
 
     EventRef copy = CopyEventAs(NULL, event, 'copy', 43);
     assert(copy && copy != event && GetEventRetainCount(copy) == 1);
