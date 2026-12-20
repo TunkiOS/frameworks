@@ -11,7 +11,7 @@ import SpritePhysics
 // is looked up here, and nodes keep their wrappers alive.
 
 /// A reference that does not keep its target alive.
-struct SKWeakBox<Target: AnyObject> {
+struct SKWeakReference<Target: AnyObject> {
     weak var value: Target?
     init(_ value: Target) { self.value = value }
 }
@@ -19,8 +19,8 @@ struct SKWeakBox<Target: AnyObject> {
 /// The wrappers of engine objects that are not owned by a node.
 enum SKPhysicsLinks {
     private static let lock = NSLock()
-    nonisolated(unsafe) private static var bodies: [ObjectIdentifier: SKWeakBox<SKPhysicsBody>] = [:]
-    nonisolated(unsafe) private static var joints: [SKWeakBox<SKPhysicsJoint>] = []
+    nonisolated(unsafe) private static var bodies: [ObjectIdentifier: SKWeakReference<SKPhysicsBody>] = [:]
+    nonisolated(unsafe) private static var joints: [SKWeakReference<SKPhysicsJoint>] = []
 
     /// Drops the entries whose wrappers are gone, once a table has grown past a size.
     private static func prune() {
@@ -34,7 +34,7 @@ enum SKPhysicsLinks {
         defer { lock.unlock() }
         wrapper.engineBody = engine
         prune()
-        bodies[ObjectIdentifier(engine)] = SKWeakBox(wrapper)
+        bodies[ObjectIdentifier(engine)] = SKWeakReference(wrapper)
     }
 
     /// The wrapper of an engine body, made when the body came from somewhere else.
@@ -62,7 +62,7 @@ enum SKPhysicsLinks {
         lock.lock()
         defer { lock.unlock() }
         prune()
-        if !joints.contains(where: { $0.value === joint }) { joints.append(SKWeakBox(joint)) }
+        if !joints.contains(where: { $0.value === joint }) { joints.append(SKWeakReference(joint)) }
     }
 
     /// Forgets a joint that has left its world.
