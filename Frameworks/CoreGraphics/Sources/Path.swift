@@ -12,7 +12,11 @@ private func pathObject(_ handle: OpaquePointer?) -> NativePath? {
     handle.map { Unmanaged<NativePath>.fromOpaque(UnsafeRawPointer($0)).takeUnretainedValue() }
 }
 
-private func makePath(_ path: Silica.Path) -> OpaquePointer {
+func pathValue(_ handle: OpaquePointer?) -> Silica.Path? {
+    pathObject(handle)?.storage.path
+}
+
+func makePath(_ path: Silica.Path) -> OpaquePointer {
     OpaquePointer(Unmanaged.passRetained(NativePath(path)).toOpaque())
 }
 
