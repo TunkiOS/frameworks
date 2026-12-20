@@ -26,6 +26,49 @@ extension CAEmitterCell {
         }
     }
 
+    // MARK: Archiving
+
+    /// The keys a cell archives when they have been set.
+    @nonobjc private static let archivedKeys = [
+        "name", "enabled", "birthRate", "lifetime", "lifetimeRange", "emissionLatitude", "emissionLongitude", "emissionRange",
+        "velocity", "velocityRange", "xAcceleration", "yAcceleration", "zAcceleration", "scale", "scaleRange", "scaleSpeed",
+        "spin", "spinRange", "redRange", "greenRange", "blueRange", "alphaRange", "redSpeed", "greenSpeed", "blueSpeed",
+        "alphaSpeed", "contentsScale", "minificationFilterBias", "contentsRect", "minificationFilter", "magnificationFilter",
+    ]
+
+    /// Archiving is secure.
+    @objc class var supportsSecureCoding: Bool { true }
+
+    /// Archives the values that have been set, the color and the cells the cell makes. The image is left out.
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
+        for key in CAEmitterCell.archivedKeys where cell.assigned.contains(key) {
+            guard let value = self.value(forKey: key) else { continue }
+            coder.encode(value, forKey: key)
+        }
+        if let color, let archived = ArchiveValues.archivable(color) { coder.encode(archived, forKey: "color") }
+        if let cells = emitterCells { coder.encode(cells as NSArray, forKey: "emitterCells") }
+    }
+
+    /// Makes the cell from an archive.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init()
+        let classes: [AnyClass] = [NSNumber.self, NSString.self, NSValue.self, NSArray.self, NSDictionary.self, CAEmitterCell.self]
+        for key in CAEmitterCell.archivedKeys where coder.containsValue(forKey: key) {
+            if let value = coder.decodeObject(of: classes, forKey: key) { setValue(value, forKey: key) }
+        }
+        if let archived = coder.decodeObject(of: classes, forKey: "color"),
+           let restored = ArchiveValues.restored(archived) as CFTypeRef?, CFGetTypeID(restored) == CGColor.typeID {
+            color = (restored as! CGColor)
+        }
+        if let array = coder.decodeObject(of: classes, forKey: "emitterCells") as? NSArray {
+            let cells = array.compactMap { element -> CAEmitterCell? in
+                let object = element as AnyObject
+                return object.isKind(of: CAEmitterCell.self) ? unsafeDowncast(object, to: CAEmitterCell.self) : nil
+            }
+            if cells.count == array.count { emitterCells = cells }
+        }
+    }
+
     /// Whether the key has been set on this cell.
     @objc(shouldArchiveValueForKey:) func shouldArchiveValue(forKey key: String) -> Bool {
         cell.assigned.contains(key)
