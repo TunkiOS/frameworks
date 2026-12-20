@@ -1371,3 +1371,21 @@ do {
         precondition(Array(bytes[(2 * 16 + 2) * 4 ..< (2 * 16 + 2) * 4 + 4]) == [0, 255, 0, 255], "patch \(bytes[(2 * 16 + 2) * 4 ..< (2 * 16 + 2) * 4 + 4])")
     }
 }
+
+// Archiving keeps physics body and range values; audio engine nodes reach the scene's engine.
+do {
+    let body = SKPhysicsBody(circleOfRadius: 5)
+    body.friction = 0.25; body.restitution = 0.5; body.categoryBitMask = 6; body.mass = 3
+    let data = try NSKeyedArchiver.archivedData(withRootObject: body, requiringSecureCoding: true)
+    let back = try NSKeyedUnarchiver.unarchivedObject(ofClass: SKPhysicsBody.self, from: data)!
+    precondition(back.friction == 0.25 && back.restitution == 0.5 && back.categoryBitMask == 6 && abs(back.mass - 3) < 0.001)
+    let range = SKRange(lowerLimit: 1, upperLimit: 4)
+    let rangeBack = try NSKeyedUnarchiver.unarchivedObject(ofClass: SKRange.self, from: NSKeyedArchiver.archivedData(withRootObject: range, requiringSecureCoding: true))!
+    precondition(rangeBack.lowerLimit == 1 && rangeBack.upperLimit == 4)
+    let host = SKScene(size: CGSize(width: 10, height: 10))
+    let mixer = AVAudioMixerNode()
+    host.addChild(SKAudioNode(avAudioNode: mixer))
+    let audioView = SKView(frame: NSRect(x: 0, y: 0, width: 10, height: 10))
+    audioView.presentScene(host)
+    precondition(host.audioEngine.attachedNodes.contains(mixer))
+}
