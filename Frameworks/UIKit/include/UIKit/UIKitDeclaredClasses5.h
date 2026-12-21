@@ -23,7 +23,7 @@
 @end
 
 @interface UIHoverStyle : NSObject <NSCopying>
-@property (nonatomic, strong) id<UIHoverEffect> effect;
+@property (nonatomic, strong) id<UIHoverEffect> effect NS_SWIFT_NAME(effect);
 @property (nonatomic, getter=isEnabled) BOOL enabled;
 @property (nonatomic, strong) UIShape *shape;
 + (id)automaticStyle;
@@ -31,13 +31,14 @@
 + (id)styleWithShape:(id)a0;
 @end
 
-@interface UIImage (UIKitDeclared)
+@interface UIImage (UIKitDeclared) <NSItemProviderReading, NSItemProviderWriting, NSSecureCoding, UIAccessibilityIdentification, UIItemProviderPresentationSizeProviding>
 @property (class, readonly, strong) UIImage *actionsImage;
 @property (class, readonly, strong) UIImage *addImage;
 @property (class, readonly, strong) UIImage *checkmarkImage;
 @property (class, readonly, strong) UIImage *removeImage;
 @property (class, readonly, strong) UIImage *strokedCheckmarkImage;
 @property (nonatomic, readonly) CIImage *CIImage;
+@property (copy, nonatomic) NSString *accessibilityIdentifier;
 @property (nonatomic, readonly) double baselineOffsetFromBottom;
 @property (copy, nonatomic, readonly) UIImageConfiguration *configuration;
 @property (nonatomic, readonly) double duration;
@@ -48,6 +49,7 @@
 @property (nonatomic, readonly) NSArray *images;
 @property (assign, nonatomic, readonly) BOOL isHighDynamicRange;
 @property (nonatomic, readonly) NSInteger leftCapWidth;
+@property (nonatomic, readonly) CGSize preferredPresentationSizeForItemProvider;
 @property (copy, nonatomic, readonly) UIImageSymbolConfiguration *symbolConfiguration;
 @property (nonatomic, readonly, getter=isSymbolImage) BOOL symbolImage;
 @property (nonatomic, readonly) NSInteger topCapHeight;
@@ -64,10 +66,14 @@
 + (id)imageWithContentsOfFile:(id)a0;
 + (id)imageWithData:(id)a0;
 + (id)imageWithData:(id)a0 scale:(double)a1;
++ (id)objectWithItemProviderData:(id)a0 typeIdentifier:(id)a1 error:(id *)a2;
++ (id)readableTypeIdentifiersForItemProvider;
++ (BOOL)supportsSecureCoding;
 + (id)systemImageNamed:(id)a0;
 + (id)systemImageNamed:(id)a0 compatibleWithTraitCollection:(id)a1;
 + (id)systemImageNamed:(id)a0 variableValue:(double)a1 withConfiguration:(id)a2;
 + (id)systemImageNamed:(id)a0 withConfiguration:(id)a1;
+- (void)encodeWithCoder:(NSCoder *)a0;
 - (id)imageByApplyingSymbolConfiguration:(id)a0;
 - (id)imageByPreparingForDisplay;
 - (id)imageByPreparingThumbnailOfSize:(CGSize)a0;
@@ -78,19 +84,22 @@
 - (id)imageWithoutBaseline;
 - (id)initWithCIImage:(id)a0;
 - (id)initWithCIImage:(id)a0 scale:(double)a1 orientation:(NSInteger)a2;
+- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithContentsOfFile:(id)a0;
 - (id)initWithData:(id)a0;
 - (id)initWithData:(id)a0 scale:(double)a1;
+- (id)loadDataWithTypeIdentifier:(id)a0 forItemProviderCompletionHandler:(void (^)(void))a1;
 - (void)prepareForDisplayWithCompletionHandler:(void (^)(void))a0;
 - (void)prepareThumbnailOfSize:(CGSize)a0 completionHandler:(void (^)(void))a1;
 - (id)stretchableImageWithLeftCapWidth:(NSInteger)a0 topCapHeight:(NSInteger)a1;
+- (id)writableTypeIdentifiersForItemProvider;
 @end
 
 @interface UIImageAsset : NSObject <NSSecureCoding>
 - (id)imageWithConfiguration:(id)a0;
 - (id)imageWithTraitCollection:(id)a0;
 - (id)init;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (void)registerImage:(id)a0 withConfiguration:(id)a1;
 - (void)registerImage:(id)a0 withTraitCollection:(id)a1;
 - (void)unregisterImageWithConfiguration:(id)a0;
@@ -115,7 +124,7 @@
 @property (nonatomic) NSInteger cameraFlashMode;
 @property (nonatomic, strong) UIView *cameraOverlayView;
 @property (nonatomic) CGAffineTransform cameraViewTransform;
-@property (nonatomic, weak) id<UINavigationControllerDelegate, UIImagePickerControllerDelegate> delegate;
+@property (nonatomic, weak) id<UINavigationControllerDelegate, UIImagePickerControllerDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (nonatomic) NSInteger imageExportPreset;
 @property (copy, nonatomic) NSArray *mediaTypes;
 @property (nonatomic) BOOL showsCameraControls;
@@ -218,7 +227,7 @@
 @end
 
 @interface UIIndirectScribbleInteraction : NSObject <UIInteraction>
-@property (nonatomic, readonly, weak) id<UIIndirectScribbleInteractionDelegate> delegate;
+@property (nonatomic, readonly, weak) id<UIIndirectScribbleInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (nonatomic, readonly, getter=isHandlingWriting) BOOL handlingWriting;
 - (id)initWithDelegate:(id)a0;
 @end
@@ -229,7 +238,7 @@
 @interface UIInputView : UIView
 @property (assign, nonatomic) BOOL allowsSelfSizing;
 @property (nonatomic, readonly) NSInteger inputViewStyle;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithFrame:(CGRect)a0 inputViewStyle:(NSInteger)a1;
 @end
 
@@ -239,7 +248,7 @@
 @property (nonatomic, strong) UIInputView *inputView;
 @property (nonatomic, readonly) BOOL needsInputModeSwitchKey;
 @property (copy, nonatomic) NSString *primaryLanguage;
-@property (nonatomic, readonly) id<UITextDocumentProxy> textDocumentProxy;
+@property (nonatomic, readonly) id<UITextDocumentProxy> textDocumentProxy NS_SWIFT_NAME(textDocumentProxy);
 - (void)advanceToNextInputMode;
 - (void)dismissKeyboard;
 - (void)handleInputModeListFromView:(id)a0 withEvent:(id)a1;
@@ -248,7 +257,7 @@
 
 @interface UIMotionEffect : NSObject <NSCoding, NSCopying>
 - (id)init;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (id)keyPathsAndRelativeValuesForViewerOffset:(UIOffset)a0;
 @end
 
@@ -257,7 +266,7 @@
 @property (nonatomic, strong) id maximumRelativeValue;
 @property (nonatomic, strong) id minimumRelativeValue;
 @property (nonatomic, readonly) NSInteger type;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithKeyPath:(id)a0 type:(NSInteger)a1;
 @end
 
@@ -287,7 +296,7 @@
 + (id)keyCommandWithInput:(id)a0 modifierFlags:(NSInteger)a1 action:(SEL)a2;
 + (id)keyCommandWithInput:(id)a0 modifierFlags:(NSInteger)a1 action:(SEL)a2 discoverabilityTitle:(id)a3;
 - (id)init;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 @end
 
 @interface UITrackingLayoutGuide : UILayoutGuide
@@ -334,7 +343,7 @@
 
 @interface UILargeContentViewerInteraction : NSObject <UIInteraction>
 @property (class, nonatomic, readonly, getter=isEnabled) BOOL enabled;
-@property (nonatomic, readonly, weak) id<UILargeContentViewerInteractionDelegate> delegate;
+@property (nonatomic, readonly, weak) id<UILargeContentViewerInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (nonatomic, readonly, strong) UIGestureRecognizer *gestureRecognizerForExclusionRelationship;
 - (id)initWithDelegate:(id)a0;
 @end
@@ -418,7 +427,7 @@
 @property (nonatomic, readonly, strong) UILayoutGuide *imageLayoutGuide;
 @property (nonatomic, readonly, strong) UILayoutGuide *secondaryTextLayoutGuide;
 @property (nonatomic, readonly, strong) UILayoutGuide *textLayoutGuide;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithConfiguration:(id)a0;
 @end
 
@@ -450,7 +459,7 @@
 @property (copy, nonatomic) NSTimeZone *timeZone;
 @property (copy, nonatomic) NSDictionary *userInfo;
 - (id)init;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 @end
 
 @interface UILocalizedIndexedCollation : NSObject
@@ -532,7 +541,7 @@
 + (id)menuWithChildren:(id)a0;
 + (id)menuWithTitle:(id)a0 children:(id)a1;
 + (id)menuWithTitle:(id)a0 image:(id)a1 identifier:(id)a2 options:(NSUInteger)a3 children:(id)a4;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (id)menuByReplacingChildren:(id)a0;
 @end
 
@@ -595,7 +604,7 @@
 @property (copy, nonatomic, readonly) NSDictionary *parameters;
 @property (copy, nonatomic, readonly) NSString *title;
 - (id)init;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 @end
 
 @interface UIMutableUserNotificationAction : UIUserNotificationAction
@@ -612,7 +621,7 @@
 @property (copy, nonatomic, readonly) NSString *identifier;
 - (id)actionsForContext:(NSUInteger)a0;
 - (id)init;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 @end
 
 @interface UIMutableUserNotificationCategory : UIUserNotificationCategory
@@ -630,7 +639,7 @@
 @property (copy, nonatomic, readwrite) UINavigationBarAppearance *compactAppearance;
 @property (copy, nonatomic, readwrite) UINavigationBarAppearance *compactScrollEdgeAppearance;
 @property (assign, nonatomic, readonly) NSInteger currentNSToolbarSection;
-@property (nonatomic, weak) id<UINavigationBarDelegate> delegate;
+@property (nonatomic, weak) id<UINavigationBarDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (copy, nonatomic) NSArray *items;
 @property (copy, nonatomic) NSDictionary *largeTitleTextAttributes;
 @property (assign, nonatomic, readwrite) NSUInteger preferredBehavioralStyle;
@@ -680,7 +689,6 @@
 @property (nonatomic, readonly) UIGestureRecognizer *interactivePopGestureRecognizer;
 @property (nonatomic, readonly) UINavigationBar *navigationBar;
 @property (nonatomic, readonly) UIToolbar *toolbar;
-- (id)initWithCoder:(id)a0;
 - (id)initWithNavigationBarClass:(Class)a0 toolbarClass:(Class)a1;
 - (void)showViewController:(id)a0 sender:(id)a1;
 @end
@@ -710,11 +718,11 @@
 @property (copy, nonatomic, readwrite) NSArray *leftBarButtonItems;
 @property (assign, nonatomic, readwrite) BOOL leftItemsSupplementBackButton;
 @property (copy, nonatomic, readwrite) UIBarMinimization *navigationBarMinimization;
-@property (nonatomic, readonly, strong) id<UIPopoverPresentationControllerSourceItem> overflowPresentationSource;
+@property (nonatomic, readonly, strong) id<UIPopoverPresentationControllerSourceItem> overflowPresentationSource NS_SWIFT_NAME(overflowPresentationSource);
 @property (nonatomic, readwrite, strong) UIBarButtonItemGroup *pinnedTrailingGroup;
 @property (assign, nonatomic, readwrite) NSInteger preferredSearchBarPlacement;
 @property (copy, nonatomic, readwrite) NSString *prompt;
-@property (nonatomic, readwrite, weak) id<UINavigationItemRenameDelegate> renameDelegate;
+@property (nonatomic, readwrite, weak) id<UINavigationItemRenameDelegate> renameDelegate NS_SWIFT_NAME(renameDelegate);
 @property (nonatomic, readwrite, strong) UIBarButtonItem *rightBarButtonItem;
 @property (copy, nonatomic, readwrite) NSArray *rightBarButtonItems;
 @property (copy, nonatomic, readwrite) UINavigationBarAppearance *scrollEdgeAppearance;
@@ -733,7 +741,7 @@
 @property (nonatomic, readwrite, strong) UIView *titleView;
 @property (copy, nonatomic, readwrite) NSArray *trailingItemGroups;
 @property (assign, nonatomic, readwrite) NSInteger verticalBarCompressionBehavior;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithTitle:(id)a0;
 - (void)setHidesBackButton:(BOOL)a0 animated:(BOOL)a1;
 - (void)setLeftBarButtonItem:(id)a0 animated:(BOOL)a1;
