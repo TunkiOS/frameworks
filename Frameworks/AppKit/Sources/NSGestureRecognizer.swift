@@ -27,6 +27,14 @@ extension NSGestureRecognizer {
     private var touchTypes = NSTouch.TouchTypeMask.direct
     /// Where the last event happened, in the window's coordinates.
     private var lastLocation = NSPoint.zero
+    private var pressure = NSPressureConfiguration(pressureBehavior: .primaryDefault)
+    private var cancellable = false
+    private var debugName: String?
+    /// The modifier keys of the last event a built-in recognizer followed.
+    private var flags = NSEvent.ModifierFlags()
+
+    /// Makes a recognizer with no target or action.
+    @objc override convenience init() { self.init(target: nil, action: nil) }
 
     /// Makes a recognizer that sends the action to the target.
     @objc(initWithTarget:action:) init(target: Any?, action: Selector?) {
@@ -98,6 +106,26 @@ extension NSGestureRecognizer {
     @objc var delaysMagnificationEvents: Bool { get { delaysMagnify } set { delaysMagnify = newValue } }
     @objc var delaysRotationEvents: Bool { get { delaysRotate } set { delaysRotate = newValue } }
 
+    @objc var pressureConfiguration: NSPressureConfiguration {
+        get { pressure }
+        set { pressure = newValue }
+    }
+
+    @objc(cancellableByScrollGesture) var isCancellableByScrollGesture: Bool {
+        @objc(isCancellableByScrollGesture) get { cancellable }
+        set { cancellable = newValue }
+    }
+
+    /// Not archived.
+    @objc var name: String? {
+        get { debugName }
+        set { debugName = newValue.map { String($0) } }
+    }
+
+    /// QUIRK: only the built-in recognizers note the keys, as they take in an event; a direct
+    /// subclass of NSGestureRecognizer keeps none (observed on macOS 27.0.1); pinned by ViewControllerAdditionTests.
+    @objc var modifierFlags: NSEvent.ModifierFlags { flags }
+
     /// Where the last event was, in the view's coordinates; nil asks for the window's.
     @objc(locationInView:) func location(in view: NSView?) -> NSPoint {
         guard let view else { return lastLocation }
@@ -120,14 +148,38 @@ extension NSGestureRecognizer {
             lastLocation = event.locationInWindow
         default: break
         }
+        switch event.type {
+        case .leftMouseDown: mouseDown(with: event)
+        case .rightMouseDown: rightMouseDown(with: event)
+        case .otherMouseDown: otherMouseDown(with: event)
+        case .leftMouseUp: mouseUp(with: event)
+        case .rightMouseUp: rightMouseUp(with: event)
+        case .otherMouseUp: otherMouseUp(with: event)
+        case .leftMouseDragged: mouseDragged(with: event)
+        case .rightMouseDragged: rightMouseDragged(with: event)
+        case .otherMouseDragged: otherMouseDragged(with: event)
+        case .keyDown: keyDown(with: event)
+        case .keyUp: keyUp(with: event)
+        case .flagsChanged: flagsChanged(with: event)
+        case .tabletPoint: tabletPoint(with: event)
+        case .magnify: magnify(with: event)
+        case .rotate: rotate(with: event)
+        case .pressure: pressureChange(with: event)
+        default: break
+        }
+    }
+
+    /// The built-in recognizers' following of the event, which the event methods of the base class run.
+    @nonobjc final func trackBuiltIn(_ event: NSEvent) {
         switch self {
         case let click as NSClickGestureRecognizer: click.track(event)
         case let pan as NSPanGestureRecognizer: pan.track(event)
         case let press as NSPressGestureRecognizer: press.track(event)
         case let magnify as NSMagnificationGestureRecognizer: if event.type == .magnify { magnify.track(event) }
         case let rotate as NSRotationGestureRecognizer: if event.type == .rotate { rotate.track(event) }
-        default: break
+        default: return
         }
+        flags = event.modifierFlags
     }
 
     /// A gesture that ended, was cancelled or failed goes back to possible.
@@ -169,6 +221,54 @@ extension NSGestureRecognizer {
 extension NSGestureRecognizer {
     /// Back to possible, without sending the action.
     @objc func reset() { recognizerState = .possible }
+
+    /// QUIRK: any recognizer can prevent another, except that a click recognizer cannot prevent
+    /// one that needs more clicks (observed on macOS 27.0.1); pinned by ViewControllerAdditionTests.
+    @objc(canPreventGestureRecognizer:) func canPrevent(_ preventedGestureRecognizer: NSGestureRecognizer) -> Bool {
+        guard let mine = self as? NSClickGestureRecognizer, let theirs = preventedGestureRecognizer as? NSClickGestureRecognizer else { return true }
+        return mine.numberOfClicksRequired >= theirs.numberOfClicksRequired
+    }
+
+    /// Any recognizer can be prevented, except a click recognizer by one that needs fewer clicks.
+    @objc(canBePreventedByGestureRecognizer:) func canBePrevented(by preventingGestureRecognizer: NSGestureRecognizer) -> Bool {
+        guard let mine = self as? NSClickGestureRecognizer, let theirs = preventingGestureRecognizer as? NSClickGestureRecognizer else { return true }
+        return theirs.numberOfClicksRequired >= mine.numberOfClicksRequired
+    }
+
+    @objc(shouldRequireFailureOfGestureRecognizer:) func shouldRequireFailure(of otherGestureRecognizer: NSGestureRecognizer) -> Bool { false }
+
+    @objc(shouldBeRequiredToFailByGestureRecognizer:) func shouldBeRequiredToFail(by otherGestureRecognizer: NSGestureRecognizer) -> Bool { false }
+
+    @objc(mouseDown:) func mouseDown(with event: NSEvent) { trackBuiltIn(event) }
+    @objc(rightMouseDown:) func rightMouseDown(with event: NSEvent) { trackBuiltIn(event) }
+    @objc(otherMouseDown:) func otherMouseDown(with event: NSEvent) { trackBuiltIn(event) }
+    @objc(mouseUp:) func mouseUp(with event: NSEvent) { trackBuiltIn(event) }
+    @objc(rightMouseUp:) func rightMouseUp(with event: NSEvent) { trackBuiltIn(event) }
+    @objc(otherMouseUp:) func otherMouseUp(with event: NSEvent) { trackBuiltIn(event) }
+    @objc(mouseDragged:) func mouseDragged(with event: NSEvent) { trackBuiltIn(event) }
+    @objc(rightMouseDragged:) func rightMouseDragged(with event: NSEvent) { trackBuiltIn(event) }
+    @objc(otherMouseDragged:) func otherMouseDragged(with event: NSEvent) { trackBuiltIn(event) }
+
+    /// A cancelled mouse gesture cancels one in progress, and fails one not yet begun.
+    @objc(mouseCancelled:) func mouseCancelled(with event: NSEvent) {
+        switch state {
+        case .began, .changed: state = .cancelled
+        case .possible: state = .failed
+        default: break
+        }
+    }
+
+    @objc(keyDown:) func keyDown(with event: NSEvent) {}
+    @objc(keyUp:) func keyUp(with event: NSEvent) {}
+    @objc(flagsChanged:) func flagsChanged(with event: NSEvent) {}
+    @objc(tabletPoint:) func tabletPoint(with event: NSEvent) {}
+    @objc(magnifyWithEvent:) func magnify(with event: NSEvent) { trackBuiltIn(event) }
+    @objc(rotateWithEvent:) func rotate(with event: NSEvent) { trackBuiltIn(event) }
+    @objc(pressureChangeWithEvent:) func pressureChange(with event: NSEvent) {}
+    @objc(touchesBeganWithEvent:) func touchesBegan(with event: NSEvent) {}
+    @objc(touchesMovedWithEvent:) func touchesMoved(with event: NSEvent) {}
+    @objc(touchesEndedWithEvent:) func touchesEnded(with event: NSEvent) {}
+    @objc(touchesCancelledWithEvent:) func touchesCancelled(with event: NSEvent) {}
 }
 
 @objc @implementation
@@ -232,6 +332,7 @@ extension NSClickGestureRecognizer {
 extension NSPanGestureRecognizer {
     private var mask: UInt = 1
     private var minimumTouches = 1
+    private var maximumTouches = Int.max
     @nonobjc private let trackerBox = TrackerBox(GestureTracking.Pan())
     @nonobjc private final var tracker: GestureTracking.Pan {
         get { trackerBox.value }
@@ -252,7 +353,11 @@ extension NSPanGestureRecognizer {
     }
 
     @objc var buttonMask: UInt { get { mask } set { mask = newValue } }
+    /// The same number as the minimum.
     @objc var numberOfTouchesRequired: Int { get { minimumTouches } set { minimumTouches = newValue } }
+    @objc var minimumNumberOfTouches: Int { get { minimumTouches } set { minimumTouches = newValue } }
+    /// QUIRK: no limit, Int.max, until set (observed on macOS 27.0.1); pinned by ViewControllerAdditionTests.
+    @objc var maximumNumberOfTouches: Int { get { maximumTouches } set { maximumTouches = newValue } }
 
     @objc(translationInView:) func translation(in view: NSView?) -> NSPoint {
         let t = tracker.translation
@@ -330,6 +435,7 @@ private final class PressTimer: NSObject {
 @objc @implementation
 extension NSPressGestureRecognizer {
     private var mask: UInt = 1
+    private var touches = 1
     @nonobjc private let trackerBox = TrackerBox(GestureTracking.Press(minimumDuration: 0.25, allowableMovement: 5))
     @nonobjc private final var tracker: GestureTracking.Press {
         get { trackerBox.value }
@@ -340,6 +446,7 @@ extension NSPressGestureRecognizer {
 
     @objc var buttonMask: UInt { get { mask } set { mask = newValue } }
     /// QUIRK: a quarter of a second at first; observed on macOS 27.0.1, pinned by GestureTests.
+    @objc var numberOfTouchesRequired: Int { get { touches } set { touches = newValue } }
     @objc var minimumPressDuration: TimeInterval {
         get { tracker.minimumDuration }
         set { tracker.minimumDuration = max(0, newValue) }
@@ -442,6 +549,11 @@ extension NSRotationGestureRecognizer {
     @objc var rotation: CGFloat {
         get { CGFloat(tracker.total * .pi / 180) }
         set { tracker.total = Double(newValue) * 180 / .pi }
+    }
+
+    @objc var rotationInDegrees: CGFloat {
+        get { CGFloat(tracker.total) }
+        set { tracker.total = Double(newValue) }
     }
 
 
