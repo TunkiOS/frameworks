@@ -23,13 +23,13 @@ typedef NSString * NSColorListName NS_SWIFT_BRIDGED_TYPEDEF NS_SWIFT_NAME(NSColo
 /// The list's name, or nil for a list that has none.
 @property (nullable, readonly, copy) NSColorListName name;
 /// Sets the color of the key, replacing it in place or adding it at the end.
-- (void)setColor:(NSColor *)color forKey:(NSColorName)key;
+- (void)setColor:(NSColor *)color forKey:(NSColorName)key API_UNAVAILABLE(macCatalyst);
 /// Inserts the color under the key at the index; a key already in the list moves.
-- (void)insertColor:(NSColor *)color key:(NSColorName)key atIndex:(NSUInteger)loc NS_SWIFT_NAME(insertColor(_:key:at:));
+- (void)insertColor:(NSColor *)color key:(NSColorName)key atIndex:(NSUInteger)loc NS_SWIFT_NAME(insertColor(_:key:at:)) API_UNAVAILABLE(macCatalyst);
 /// Takes the key out of the list.
 - (void)removeColorWithKey:(NSColorName)key;
 /// The color of the key, or nil.
-- (nullable NSColor *)colorWithKey:(NSColorName)key;
+- (nullable NSColor *)colorWithKey:(NSColorName)key API_UNAVAILABLE(macCatalyst);
 /// The keys in order.
 @property (readonly, copy) NSArray<NSColorName> *allKeys;
 /// Whether the list can be changed.
