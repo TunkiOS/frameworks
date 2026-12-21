@@ -103,5 +103,51 @@ extension NSSlider {
     @objc(closestTickMarkValueToValue:) func closestTickMarkValue(toValue value: Double) -> Double {
         sliderCell?.closestTickMarkValue(toValue: value) ?? value
     }
+    // MARK: Keys
+
+    /// Moves the value by a key step and sends the action; a disabled slider does not move.
+    @nonobjc private final func step(_ direction: Int) {
+        guard isEnabled, let cell = sliderCell else { return }
+        cell.doubleValue = cell.keyStepValue(direction: direction)
+        needsDisplay = true
+        _ = sendAction(action, to: target)
+    }
+
+    /// Moves the value to an end and sends the action.
+    /// QUIRK: pageUp: takes a slider to its maximum and pageDown: to its minimum, sending the action; observed on macOS 27.0.1, pinned by ValueControlTests.
+    @nonobjc private final func jump(toMaximum: Bool) {
+        guard isEnabled, let cell = sliderCell else { return }
+        cell.doubleValue = toMaximum ? cell.maxValue : cell.minValue
+        needsDisplay = true
+        _ = sendAction(action, to: target)
+    }
+
+    /// One step up.
+    @objc(moveUp:) public override func moveUp(_ sender: Any?) { step(1) }
+    /// One step up.
+    @objc(moveRight:) public override func moveRight(_ sender: Any?) { step(1) }
+    /// One step down.
+    @objc(moveDown:) public override func moveDown(_ sender: Any?) { step(-1) }
+    /// One step down.
+    @objc(moveLeft:) public override func moveLeft(_ sender: Any?) { step(-1) }
+    /// To the maximum.
+    @objc(pageUp:) public override func pageUp(_ sender: Any?) { jump(toMaximum: true) }
+    /// To the minimum.
+    @objc(pageDown:) public override func pageDown(_ sender: Any?) { jump(toMaximum: false) }
+
+    /// The arrow keys step the value and the page keys take it to an end; other keys go up the responder chain.
+    @objc(keyDown:) public override func keyDown(with event: NSEvent) {
+        guard let key = event.charactersIgnoringModifiers?.unicodeScalars.first else {
+            super.keyDown(with: event)
+            return
+        }
+        switch key.value {
+        case 0xF700, 0xF703: step(1)
+        case 0xF701, 0xF702: step(-1)
+        case 0xF72C: jump(toMaximum: true)
+        case 0xF72D: jump(toMaximum: false)
+        default: super.keyDown(with: event)
+        }
+    }
 }
 #endif
