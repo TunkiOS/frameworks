@@ -535,6 +535,7 @@ extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Sel
     get { .init() }
   }
 }
+/// Something that marks a view as needing new layout, display or measurement when a property it wraps changes.
 @available(swift 5.1)
 @available(macOS 12, *)
 public protocol NSViewInvalidating {
