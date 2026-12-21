@@ -4023,9 +4023,28 @@ extension AppKit::NSWindow {
     public static var name: Foundation::Notification.Foundation::Name {
     get { Notification.Name("NSWindowDidChangeBackingPropertiesNotification") }
   }
-    public var window: AppKit::NSWindow {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+    /// The window the notification carries.
+    public var window: AppKit::NSWindow
+    /// The backing scale factor before the change, when it changed.
+    public var oldScaleFactor: CoreFoundation::CGFloat?
+    /// The color space before the change, when it changed.
+    public var oldColorSpace: AppKit::NSColorSpace?
+    /// A message with these values.
+    public init(window: AppKit::NSWindow, oldScaleFactor: CoreFoundation::CGFloat? = nil, oldColorSpace: AppKit::NSColorSpace? = nil) { self.window = window; self.oldScaleFactor = oldScaleFactor; self.oldColorSpace = oldColorSpace }
+    /// Reads the message from a posted notification; nil when the notification lacks what the message needs.
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSWindow.AppKit::DidChangeBackingPropertiesMessage? {
+      guard let window = notification.object as? NSWindow else { return nil }
+      let oldScaleFactor = notification.userInfo?["NSBackingPropertyOldScaleFactorKey"] as? CGFloat
+      let oldColorSpace = notification.userInfo?["NSBackingPropertyOldColorSpaceKey"] as? NSColorSpace
+      return Self(window: window, oldScaleFactor: oldScaleFactor, oldColorSpace: oldColorSpace)
+    }
+    /// The notification that carries the message.
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSWindow.AppKit::DidChangeBackingPropertiesMessage) -> Foundation::Notification {
+      var info: [AnyHashable: Any] = [:]
+      if let value = message.oldScaleFactor { info["NSBackingPropertyOldScaleFactorKey"] = value }
+      if let value = message.oldColorSpace { info["NSBackingPropertyOldColorSpaceKey"] = value }
+      return Notification(name: name, object: message.window, userInfo: info.isEmpty ? nil : info)
+    }
   }
     public var oldScaleFactor: CoreFoundation::CGFloat? {
     get { fatalError("not implemented") }
