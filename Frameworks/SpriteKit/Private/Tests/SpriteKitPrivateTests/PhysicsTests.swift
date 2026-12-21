@@ -32,6 +32,29 @@ import Testing
     #expect(abs(body.angularVelocity - 32228.87) < 5)
 }
 
+// A body held still by a fixed joint reads its weight over 120 steps a second: 0.0011403 for the ten-point
+// circle at a gravity of -9.8, and the weight times the 0.1 meter arm for the torque.
+@Test func jointReactionsAreImpulsesOfAStep() {
+    let world = PhysicsWorld()
+    world.gravity = PhysicsUnits.engineGravity(Vector2(0, -9.8))
+    let anchor = PhysicsBody(circleOfRadius: 5)
+    anchor.isDynamic = false
+    anchor.position = Vector2(200, 300)
+    anchor.collisionBitMask = .none
+    let weight = PhysicsBody(circleOfRadius: 10)
+    weight.density = PhysicsUnits.engineDensity(1)
+    weight.position = Vector2(230, 300)
+    weight.collisionBitMask = .none
+    world.add(anchor)
+    world.add(weight)
+    let joint = FixedJoint(bodyA: anchor, bodyB: weight, anchor: Vector2(215, 300))
+    world.add(joint)
+    for _ in 0 ..< 12 { world.step(1.0 / 60) }
+    let force = PhysicsUnits.reactionForce(fromEngine: joint.reactionForce)
+    #expect(abs(force.y - 0.0011403) < 1e-5 && abs(force.x) < 1e-5)
+    #expect(abs(PhysicsUnits.reactionTorque(fromEngine: joint.reactionTorque) - 0.00011403) < 2e-6)
+}
+
 // A circle includes its rim and a rectangle leaves out its edges.
 @Test func regionsTreatEdgesAsSpriteKitDoes() {
     let circle = PhysicsFieldRegion.circle(radius: 10)
