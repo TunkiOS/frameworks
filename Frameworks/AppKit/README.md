@@ -402,6 +402,29 @@ What the library must keep to:
 - `NSDrawer`, shown as a borderless child window beside its parent;
   `NSDraggingItem`; `NSGlassEffectView`, drawn as a rounded tinted fill.
 
+- Touch Bar: `NSTouchBar` (items from the templates, then those made
+  before, then the bar's own spaces, then the delegate; coding),
+  `NSTouchBarItem`, `NSCustomTouchBarItem`, `NSGroupTouchBarItem` (its bar,
+  label, direction and equal widths), the responder's `touchBar` and
+  `makeTouchBar`, and the view's `allowedTouchTypes`. Whether a bar is on a
+  Touch Bar is asked of the sink in `AppKitPrivate.TouchBarSinks.current`,
+  which by default has none.
+- Scrubbers: `NSScrubber` (data source count on reload, selection, mode,
+  alignment, selection styles, background colour, item classes by
+  identifier), `NSScrubberLayout`, `NSScrubberFlowLayout`'s spacing and
+  size, and `NSScrubberArrangedView`'s selected and highlighted state. Items
+  are not laid out or shown.
+- Accessibility: every responder, cell, menu, menu item and
+  `NSAccessibilityElement` keeps its role, subrole, role description, label,
+  title, help, value, value description, identifier, children, parent, title
+  element, frame and element, enabled, focused and selected flags; a view
+  without a frame of its own reports its bounds on screen. Objects answer the
+  older attribute interface from these (`accessibilityAttributeNames`,
+  `accessibilityAttributeValue:`, overrides). The role and action
+  descriptions, `NSAccessibilityFrameInView` and `NSAccessibilityPointInView`
+  work; notifications go to the sink in `AppKitPrivate.AccessibilitySinks.current`,
+  which by default drops them.
+
 AppKit's headers import QuartzCore's, so `Scripts/build-implemented-framework.sh`
 builds the in-repo QuartzCore into the output directory first.
 
@@ -486,6 +509,19 @@ placeholder generator drops the Swift names that the SDK's API notes give
 global constants, so the print job dispositions are declared by hand; so are
 the toolbar identifiers, which did not import from the placeholders as
 members of `NSToolbarItem.Identifier`.
+In the Touch Bar: the other item classes (popover, slider, stepper,
+button, colour picker, picker, sharing and candidate list), compression
+options, the application's customization palette, and showing anything.
+Scrubbers: layout attributes, the proportional layout, selection styles'
+views, text and image item views, batch updates, and laying out items;
+item views are not given their identifier (`NSView.identifier` is still a
+placeholder). Accessibility: the protocol's other properties and the role
+protocols, per-class roles and defaults (every object starts with no role),
+custom actions and rotors, the unignored-element functions, which return
+what they are given, and the older interface's settable attributes,
+parameterized attributes and actions. The accessibility types (`NSAccessibility.Role`
+and the rest) import into Swift as strings here, and the functions keep their
+C names, because there is no `NSAccessibility` namespace for them.
 And every other class of AppKit.
 
 ## Shared color implementation
