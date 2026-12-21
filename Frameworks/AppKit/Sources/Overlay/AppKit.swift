@@ -4802,8 +4802,9 @@ extension Foundation::CocoaError.Foundation::Code {
   public static var textWriteInapplicableDocumentType: Foundation::CocoaError.Foundation::Code {
     get { Foundation::CocoaError.Code(rawValue: NSTextWriteInapplicableDocumentTypeError) }
   }
+  /// The application that provides a service could not be found.
   public static var serviceApplicationNotFound: Foundation::CocoaError.Foundation::Code {
-    get { fatalError("not implemented") }
+    get { Foundation::CocoaError.Code(rawValue: NSServiceApplicationNotFoundError) }
   }
   public static var serviceApplicationLaunchFailed: Foundation::CocoaError.Foundation::Code {
     get { fatalError("not implemented") }
