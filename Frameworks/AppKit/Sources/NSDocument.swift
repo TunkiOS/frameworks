@@ -268,7 +268,7 @@ extension NSDocument {
     /// Runs a save panel; when it is not cancelled, saves at the file chosen.
     @objc(runModalSavePanelForSaveOperation:delegate:didSaveSelector:contextInfo:)
     func runModalSavePanel(for saveOperation: NSDocument.SaveOperationType, delegate: Any?, didSave didSaveSelector: Selector?, contextInfo: UnsafeMutableRawPointer?) {
-        let panel = NSSavePanel.savePanel()
+        let panel = NSSavePanel()
         panel.nameFieldStringValue = displayName
         if let directory = fileURL?.deletingLastPathComponent() { panel.directoryURL = directory }
         guard prepareSavePanel(panel), panel.runModal() == .OK, let url = panel.url,
