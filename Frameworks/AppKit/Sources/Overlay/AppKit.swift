@@ -1140,15 +1140,12 @@ extension AppKit::NSOutlineView {
     public static var name: Foundation::Notification.Foundation::Name {
     get { Notification.Name("NSOutlineViewItemWillExpandNotification") }
   }
-    public var outlineView: AppKit::NSOutlineView {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public var item: Any {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public init(outlineView: AppKit::NSOutlineView, item: Any) { fatalError("not implemented") }
+    /// The outlineView the notification carries.
+    public var outlineView: AppKit::NSOutlineView
+    /// The item the notification is about.
+    public var item: Any
+    /// A message with these values.
+    public init(outlineView: AppKit::NSOutlineView, item: Any) { self.outlineView = outlineView; self.item = item }
     @available(macOS 27.0, *)
     public typealias Subject = AppKit::NSOutlineView
   }
