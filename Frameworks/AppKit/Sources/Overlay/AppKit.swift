@@ -5818,8 +5818,9 @@ extension AppKit::NSToolbar {
 }
 @available(macOS 27.0, macCatalyst 27.0, *)
 extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSToolbar.AppKit::WillAddItemMessage> {
+  /// Identifies the message when observing or listing messages.
   @_alwaysEmitIntoClient public static var willAddItem: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSToolbar.AppKit::WillAddItemMessage> {
-    get { fatalError("not implemented") }
+    get { .init() }
   }
 }
 @available(macOS 27.0, macCatalyst 27.0, *)
