@@ -5832,6 +5832,7 @@ extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Sel
 }
 @available(macOS 27.0, *)
 extension AppKit::NSTextAlternatives {
+  /// The typed form of `NSTextAlternativesSelectedAlternativeStringNotification`: what the notification carries, as properties.
   public struct SelectedAlternativeStringMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = AppKit::NSTextAlternatives
     public static var name: Foundation::Notification.Foundation::Name {
