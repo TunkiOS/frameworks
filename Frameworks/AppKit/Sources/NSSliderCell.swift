@@ -37,6 +37,12 @@ extension NSSliderCell {
     private var sliderTickPosition = NSSlider.TickMarkPosition.below
     private var sliderKnobLength: CGFloat = 20
 
+    /// Makes a slider cell from an archive.
+    @objc(initWithCoder:) public required init(coder: NSCoder) {
+        super.init(coder: coder)
+        setUpSlider()
+    }
+
     /// Makes a slider cell.
     @objc override init() {
         super.init()
