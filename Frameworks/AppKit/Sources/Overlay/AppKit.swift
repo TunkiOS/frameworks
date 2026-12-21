@@ -3484,8 +3484,9 @@ extension AppKit::NSTableView {
 }
 @available(macOS 27.0, *)
 extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSTableView.AppKit::SelectionDidChangeMessage> {
+  /// Identifies the message when observing or listing messages.
   @_alwaysEmitIntoClient public static var selectionDidChange: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSTableView.AppKit::SelectionDidChangeMessage> {
-    get { fatalError("not implemented") }
+    get { .init() }
   }
 }
 @available(macOS 27.0, *)
