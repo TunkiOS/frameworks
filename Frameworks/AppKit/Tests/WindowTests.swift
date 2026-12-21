@@ -32,6 +32,7 @@ final class Message: NSEvent {
         self.kind = kind; self.point = point; self.number = window?.windowNumber ?? 0; self.area = area
         super.init()
     }
+    required init?(coder: NSCoder) { nil }
     override var type: NSEvent.EventType { kind }
     override var locationInWindow: NSPoint { point }
     override var windowNumber: Int { number }
