@@ -645,5 +645,6 @@ do {
 // MARK: - areas tested in their own files
 
 testMessages()
+testArchiving()
 
 print("CoreData tests passed")
