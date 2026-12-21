@@ -2191,6 +2191,7 @@ extension AppKit::NSMenuItemBadge : Swift::Codable {
 }
 @available(macOS 27.0, *)
 extension AppKit::NSApplication {
+  /// The typed form of `NSApplicationDidBecomeActiveNotification`: what the notification carries, as properties.
   public struct DidBecomeActiveMessage {
     public static var name: Foundation::Notification.Foundation::Name {
     get { fatalError("not implemented") }
