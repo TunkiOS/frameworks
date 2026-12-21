@@ -58,12 +58,27 @@ The Core Data stack works end to end:
   counts. Batch update, delete and insert requests run; the fetched results controller groups
   objects into sections and reports changes to its delegate.
 
-Still stopping with `not implemented`: migration (`NSMigrationManager`, mapping models, staged
-migration, `migratePersistentStore`), persistent history, query generations other than the
-current one, archiving (`NSCoding`) of models, descriptions and contexts, atomic and incremental
-store subclasses, CloudKit mirroring and sharing, Core Spotlight indexing, the XPC store, and the
-notification message types of `CoreDataOverlay.swift`. Undo registers nothing with the context's
-undo manager. Validation runs when an object is saved, not in the `validateFor…` methods.
+- Models, every description, fetch requests and contexts archive with `NSCoding` under the keys
+  the model compiler writes, and decode archives of the system framework (and it decodes ours);
+  subclasses add their own keys. Store metadata keeps values of every property list type and the
+  model the store was made for.
+- Mapping models load from `.cdm` files, are found in bundles and inferred; migration managers
+  run entity mappings through migration policies, and coordinators migrate stores made for
+  another model when they are added, and move stores with `migratePersistentStore`.
+- SQLite stores added with history tracking record a transaction for each save, with its author,
+  context name and changes (and the values attributes keep on deletion); history requests fetch
+  and delete them, and coordinators give history tokens.
+- Subclasses of `NSAtomicStore` and `NSIncrementalStore` registered for a store type are added,
+  read and told about saves through the methods they override.
+
+Not implemented, or acting as if there is nothing to do: no store syncs with CloudKit (CloudKit
+containers act as local ones, with no events, records or shares), Core Spotlight delegates turn
+indexing on and off but hand no items to Core Spotlight, the external-record and ubiquitous
+content methods fail as the system framework's now do, and the XPC store is absent. Objects of an
+atomic or incremental store keep the engine's IDs for objects they insert, so a new object's URI
+names the engine's row rather than the reference object the store chose. Undo registers nothing
+with the context's undo manager. Validation runs when an object is saved, not in the
+`validateFor…` methods.
 
 A Swift subclass of `NSManagedObject` compiled against this framework's own Swift module does
 not inherit `init(context:)`, which the module declares in an extension; programs built against
