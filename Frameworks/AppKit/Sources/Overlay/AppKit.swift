@@ -4844,8 +4844,9 @@ extension Foundation::CocoaError.Foundation::Code {
     get { Foundation::CocoaError.Code(rawValue: NSTextReadInapplicableDocumentTypeError) }
   }
   @available(*, deprecated, renamed: "textWriteInapplicableDocumentType")
+  /// The older name of `textWriteInapplicableDocumentType`.
   public static var textWriteInapplicableDocumentTypeError: Foundation::CocoaError.Foundation::Code {
-    get { fatalError("not implemented") }
+    get { Foundation::CocoaError.Code(rawValue: NSTextWriteInapplicableDocumentTypeError) }
   }
   @available(*, deprecated, renamed: "serviceApplicationNotFound")
   public static var serviceApplicationNotFoundError: Foundation::CocoaError.Foundation::Code {
