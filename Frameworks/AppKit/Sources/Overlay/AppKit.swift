@@ -373,6 +373,7 @@ extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Sel
 extension AppKit::NSView {
   /// A part of a view to lay content out in: its safe area or its margins, optionally kept clear of the window's rounded corners.
   public struct LayoutRegion : Swift::Hashable, Swift::Equatable {
+    /// The axis along which a region gives way to a rounded corner.
     public enum AdaptivityAxis : Swift::Equatable {
       case horizontal
       case vertical
