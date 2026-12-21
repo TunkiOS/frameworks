@@ -1,7 +1,7 @@
 #import <Foundation/Foundation.h>
 #import <AppKit/NSEvent.h>
 
-@class NSImage;
+@class NSColor, NSImage;
 #if TARGET_OS_IPHONE
 @class UIImage;
 #endif
@@ -12,11 +12,15 @@ NS_ASSUME_NONNULL_BEGIN
 /// setting one makes it current, and pushing and popping keep a stack so a
 /// temporary shape can be undone. Hiding is counted: each hide needs its own unhide.
 NS_SWIFT_UI_ACTOR
-@interface NSCursor : NSObject
+@interface NSCursor : NSObject <NSSecureCoding>
 
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
 /// Makes a cursor that shows the image with the hot spot, in the image's coordinates from its top left, at the pointer.
 - (instancetype)initWithImage:(NSImage *)newImage hotSpot:(NSPoint)point NS_DESIGNATED_INITIALIZER;
+/// Makes a cursor from an archive: a standard one reads back as the shared cursor of its shape.
+- (instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
+/// Makes a cursor with the image and hot spot; the colour hints are not used.
+- (instancetype)initWithImage:(NSImage *)newImage foregroundColorHint:(nullable NSColor *)fg backgroundColorHint:(nullable NSColor *)bg hotSpot:(NSPoint)hotSpot API_DEPRECATED("Color hints are ignored. Use -initWithImage:hotSpot: instead", macos(10.0,10.12));
 /// The image the cursor shows; an empty one for the standard shapes.
 #if !TARGET_OS_IPHONE
 @property (readonly, strong) NSImage *image;
@@ -62,6 +66,20 @@ NS_SWIFT_UI_ACTOR
 @property (class, readonly, strong) NSCursor *contextualMenuCursor NS_SWIFT_NAME(contextualMenu);
 /// The standard iBeamCursorForVerticalLayout shape.
 @property (class, readonly, strong) NSCursor *IBeamCursorForVerticalLayout NS_SWIFT_NAME(iBeamCursorForVerticalLayout);
+/// The standard shape for zooming in.
+@property (class, readonly, strong) NSCursor *zoomInCursor API_AVAILABLE(macos(15.0));
+/// The standard shape for zooming out.
+@property (class, readonly, strong) NSCursor *zoomOutCursor API_AVAILABLE(macos(15.0));
+/// The standard shape for moving a vertical divider either way; the same cursor as resizeLeftRightCursor.
+@property (class, readonly, strong) NSCursor *columnResizeCursor NS_SWIFT_NAME(columnResize) API_AVAILABLE(macos(15.0));
+/// The shape for moving a vertical divider the ways given: the left, right or both-ways resize cursor, or the arrow for none.
++ (NSCursor *)columnResizeCursorInDirections:(NSHorizontalDirections)directions NS_REFINED_FOR_SWIFT API_AVAILABLE(macos(15.0));
+/// The standard shape for moving a horizontal divider either way; the same cursor as resizeUpDownCursor.
+@property (class, readonly, strong) NSCursor *rowResizeCursor NS_SWIFT_NAME(rowResize) API_AVAILABLE(macos(15.0));
+/// The shape for moving a horizontal divider the ways given: the up, down or both-ways resize cursor, or the arrow for none.
++ (NSCursor *)rowResizeCursorInDirections:(NSVerticalDirections)directions NS_REFINED_FOR_SWIFT API_AVAILABLE(macos(15.0));
+/// The shape for dragging the edge or corner of a frame the ways given, or the arrow for none.
++ (NSCursor *)frameResizeCursorFromPosition:(NSCursorFrameResizePosition)position inDirections:(NSCursorFrameResizeDirections)directions NS_REFINED_FOR_SWIFT API_AVAILABLE(macos(15.0));
 
 /// The cursor that is in effect.
 @property (class, readonly, strong) NSCursor *currentCursor NS_SWIFT_NAME(current);
