@@ -53,5 +53,11 @@ extension NSTextFieldCell {
         get { fieldBezelStyle }
         set { fieldBezelStyle = newValue }
     }
+
+    /// Makes a text field cell from an archive: the cell, then its colors, background and placeholder.
+    @objc(initWithCoder:) public required init(coder: NSCoder) {
+        super.init(coder: coder)
+        applyArchivedTextFieldState(coder)
+    }
 }
 #endif
