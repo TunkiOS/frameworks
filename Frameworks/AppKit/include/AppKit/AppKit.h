@@ -46,6 +46,7 @@
 #import <AppKit/NSOutlineView.h>
 #import <AppKit/NSObjectController.h>
 #import <AppKit/NSPanel.h>
+#import <AppKit/NSNib.h>
 #import <AppKit/NSParagraphStyle.h>
 #import <AppKit/NSPopUpButton.h>
 #import <AppKit/NSPopUpButtonCell.h>
@@ -75,6 +76,8 @@
 #import <AppKit/NSTableView.h>
 #import <AppKit/NSStepper.h>
 #import <AppKit/NSShadow.h>
+#import <AppKit/NSStoryboard.h>
+#import <AppKit/NSStoryboardSegue.h>
 #import <AppKit/NSStringDrawing.h>
 #import <AppKit/NSLayoutManager.h>
 #import <AppKit/NSText.h>
@@ -90,8 +93,8 @@
 #import <AppKit/NSUserDefaultsController.h>
 #import <AppKit/NSUserInterfaceValidation.h>
 #import <AppKit/NSView.h>
-#import <AppKit/NSWindow.h>
 #import <AppKit/NSViewController.h>
+#import <AppKit/NSWindow.h>
 #import <AppKit/NSWindowController.h>
 #import <AppKit/NSPopover.h>
 #import <AppKit/NSSplitViewController.h>
