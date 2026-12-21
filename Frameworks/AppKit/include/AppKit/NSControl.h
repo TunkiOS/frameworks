@@ -22,7 +22,7 @@ NS_SWIFT_UI_ACTOR
 /// The cell the control keeps its values in, or nil. Setting a cell makes this its control view.
 @property (nullable, strong) NSCell *cell;
 /// The class of cell a new control of this class makes for itself, or nil for none: NSButtonCell for a button, NSTextFieldCell for a text field.
-@property (class, nullable, readonly) Class cellClass;
+@property (class, nullable) Class cellClass;
 /// The cell of the selection; the cell itself here.
 - (nullable NSCell *)selectedCell;
 /// The tag of the selected cell, or -1 if there is none; the control's own here.
