@@ -5614,9 +5614,12 @@ public struct NSSuggestionItemResponse<SuggestionItemType> {
     phase = .final
     preferredHighlight = .automatic
   }
-  public init(itemSections: [AppKit::NSSuggestionItemResponse<SuggestionItemType>.AppKit::ItemSection]) { fatalError("not implemented") }
-  public init(items: [AppKit::NSSuggestionItemResponse<SuggestionItemType>.AppKit::Item]) { fatalError("not implemented") }
-  public init() { fatalError("not implemented") }
+  /// A final response of one untitled section of the items, even when there are none.
+  public init(items: [AppKit::NSSuggestionItemResponse<SuggestionItemType>.AppKit::Item]) {
+    self.init(itemSections: [ItemSection(items: items)])
+  }
+  /// A final response with no sections.
+  public init() { self.init(itemSections: []) }
 }
 @available(macOS 15.0, *)
 extension AppKit::NSSuggestionItemResponse : Swift::Equatable where SuggestionItemType : Swift::Equatable {
