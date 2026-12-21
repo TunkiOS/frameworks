@@ -8,7 +8,7 @@ import CoreText
 // under and through the text and attachments come from the attributes.
 
 /// The CoreText font for a font, 12 point Helvetica for none. The system font's other names are turned into ones CoreText accepts.
-private func coreTextFont(_ font: NSFont?) -> CTFont {
+func coreTextFont(_ font: NSFont?) -> CTFont {
     guard let font else { return CTFontCreateWithName("Helvetica" as CFString, 12, nil) }
     var name = font.fontName
     let system = ".AppleSystemUIFont"
