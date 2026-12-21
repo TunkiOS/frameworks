@@ -1,5 +1,6 @@
 #import <Foundation/Foundation.h>
 #import <CoreGraphics/CoreGraphics.h>
+#import <AppKit/AppKitPlaceholderTypes.h>
 
 @class NSGraphicsContext;
 @class NSTrackingArea;
@@ -274,6 +275,77 @@ NS_SWIFT_UI_ACTOR
 @interface NSEvent (NSEventCGEvent)
 /// An event for a Core Graphics event, with no window: its kind, flags, place in screen coordinates from the bottom left, and for a key its code and text.
 + (nullable NSEvent *)eventWithCGEvent:(CGEventRef)cgEvent API_AVAILABLE(macos(10.5));
+@end
+
+/// Tablet, touch, pressure and swipe details of an event, and its archiving. An event made here
+/// has no tablet or pressure details, so they read as zero.
+@interface NSEvent (NSEventDetails)
+/// The Carbon event the event came from; none here.
+@property (nullable, readonly) const void * eventRef NS_RETURNS_INNER_POINTER API_AVAILABLE(macos(10.5));
+/// The pen's place on the tablet along the first axis; 0.
+@property (readonly) NSInteger absoluteX;
+/// The pen's place on the tablet along the second axis; 0.
+@property (readonly) NSInteger absoluteY;
+/// The pen's place on the tablet along the third axis; 0.
+@property (readonly) NSInteger absoluteZ;
+/// The pen buttons held; none.
+@property (readonly) NSEventButtonMask buttonMask;
+/// The pen's tilt; none.
+@property (readonly) NSPoint tilt;
+/// The pressure on the pen's barrel; 0.
+@property (readonly) float tangentialPressure;
+/// Three values the tablet's maker defines; all 0.
+@property (readonly, strong) id vendorDefined;
+/// The tablet maker's number; 0.
+@property (readonly) NSUInteger vendorID;
+/// The tablet's number; 0.
+@property (readonly) NSUInteger tabletID;
+/// The pointing device's number on the tablet; 0.
+@property (readonly) NSUInteger pointingDeviceID;
+/// The tablet's number in the system; 0.
+@property (readonly) NSUInteger systemTabletID;
+/// The maker's kind of pointing device; 0.
+@property (readonly) NSUInteger vendorPointingDeviceType;
+/// The pointing device's serial number; 0.
+@property (readonly) NSUInteger pointingDeviceSerialNumber;
+/// The pointing device's unique number; 0.
+@property (readonly) unsigned long long uniqueID;
+/// What the tablet can report; nothing.
+@property (readonly) NSUInteger capabilityMask;
+/// The kind of pointing device; unknown.
+@property (readonly) NSPointingDeviceType pointingDeviceType;
+/// Whether a pen is coming near the tablet rather than leaving it; no.
+@property (getter=isEnteringProximity, readonly) BOOL enteringProximity;
+/// The event's touches in the phase given that are in the view, or anywhere for nil.
+- (NSSet<NSTouch *> *)touchesMatchingPhase:(NSTouchPhase)phase inView:(nullable NSView *)view API_AVAILABLE(macos(10.6));
+/// The event's direct touches in the view, and the indirect ones.
+- (NSSet <NSTouch *> *)touchesForView:(NSView *)view API_AVAILABLE(macos(10.12));
+/// The touches merged into the touch since the last event: the touch itself.
+- (NSArray <NSTouch *> *)coalescedTouchesForTouch:(NSTouch *)touch API_AVAILABLE(macos(10.12.2));
+/// The click stage of a pressure event; 0 for an event made here.
+@property (readonly) NSInteger stage API_AVAILABLE(macos(10.10.3));
+/// How far a pressure event is toward the next stage; 0.
+@property (readonly) CGFloat stageTransition API_AVAILABLE(macos(10.10.3));
+/// The kinds of gesture event that come with a pressure event; none.
+@property (readonly) NSEventMask associatedEventsMask API_AVAILABLE(macos(10.10.3));
+/// How the trackpad responded to pressure; unknown.
+@property (readonly) NSPressureBehavior pressureBehavior API_AVAILABLE(macos(10.11));
+/// Whether swiping on a touch screen may go back and forward; no.
+@property (class, readonly, getter=isTouchSwipeNavigationEnabled) BOOL touchSwipeNavigationEnabled API_AVAILABLE(macos(27));
+/// Follows the scroll gesture that began with this event as a swipe, calling the handler with
+/// its amount, from the scroll events that follow, until it ends.
+- (void)trackSwipeEventWithOptions:(NSEventSwipeTrackingOptions)options dampenAmountThresholdMin:(CGFloat)minDampenThreshold max:(CGFloat)maxDampenThreshold usingHandler:(void (^)(CGFloat gestureAmount, NSEventPhase phase, BOOL isComplete, BOOL *stop))trackingHandler API_AVAILABLE(macos(10.7));
+/// An event for entering or leaving a tracking rectangle, with its number and data.
++ (nullable NSEvent *)enterExitEventWithType:(NSEventType)type location:(NSPoint)location modifierFlags:(NSEventModifierFlags)flags timestamp:(NSTimeInterval)time windowNumber:(NSInteger)wNum context:(nullable NSGraphicsContext* __unused)unusedPassNil eventNumber:(NSInteger)eNum trackingNumber:(NSInteger)tNum userData:(nullable void *)data;
+@end
+
+/// Archiving and copying, and the factory for Carbon events, which Swift sees as an initializer;
+/// written in Objective-C, as decoding gives back an event made by a factory.
+/// Archiving an event writes its kind, time, window, flags and the details of its kind; reading
+/// one back, or copying one, makes a new event with the same details.
+@interface NSEvent (NSEventCoding) <NSCopying, NSCoding>
+/// An event for a Carbon event; none, as Carbon events are not read here.
++ (nullable NSEvent *)eventWithEventRef:(const void * )eventRef API_AVAILABLE(macos(10.5));
 @end
 
 NS_ASSUME_NONNULL_END
