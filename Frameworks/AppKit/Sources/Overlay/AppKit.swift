@@ -1134,6 +1134,7 @@ extension AppKit::NSOutlineView {
     @available(macOS 27.0, *)
     public typealias Subject = AppKit::NSOutlineView
   }
+  /// The typed form of `NSOutlineViewItemWillExpandNotification`: what the notification carries, as properties.
   public struct ItemWillExpandMessage {
     public static var name: Foundation::Notification.Foundation::Name {
     get { fatalError("not implemented") }
