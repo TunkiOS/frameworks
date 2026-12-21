@@ -2,6 +2,7 @@
 #import <AppKit/NSActionCell.h>
 #import <AppKit/NSApplication.h>
 #import <AppKit/NSAppearance.h>
+#import <AppKit/NSArrayController.h>
 #import <AppKit/NSAttributedString.h>
 #import <AppKit/NSBezierPath.h>
 #import <AppKit/NSBitmapImageRep.h>
@@ -14,6 +15,7 @@
 #import <AppKit/NSCollectionViewLayout.h>
 #import <AppKit/NSColor.h>
 #import <AppKit/NSColorSpace.h>
+#import <AppKit/NSController.h>
 #import <AppKit/NSDatePicker.h>
 #import <AppKit/NSControl.h>
 #import <AppKit/NSCursor.h>
@@ -25,10 +27,12 @@
 #import <AppKit/NSImageCell.h>
 #import <AppKit/NSImageRep.h>
 #import <AppKit/NSImageView.h>
+#import <AppKit/NSKeyValueBinding.h>
 #import <AppKit/NSLevelIndicator.h>
 #import <AppKit/NSMenu.h>
 #import <AppKit/NSMenuItem.h>
 #import <AppKit/NSOutlineView.h>
+#import <AppKit/NSObjectController.h>
 #import <AppKit/NSParagraphStyle.h>
 #import <AppKit/NSProgressIndicator.h>
 #import <AppKit/NSResponder.h>
@@ -39,6 +43,9 @@
 #import <AppKit/NSTableHeaderCell.h>
 #import <AppKit/NSTableHeaderView.h>
 #import <AppKit/NSTableRowView.h>
+#import <AppKit/NSStatusBar.h>
+#import <AppKit/NSStatusBarButton.h>
+#import <AppKit/NSStatusItem.h>
 #import <AppKit/NSTableView.h>
 #import <AppKit/NSStepper.h>
 #import <AppKit/NSStringDrawing.h>
@@ -47,6 +54,9 @@
 #import <AppKit/NSTextField.h>
 #import <AppKit/NSTextFieldCell.h>
 #import <AppKit/NSTrackingArea.h>
+#import <AppKit/NSTreeController.h>
+#import <AppKit/NSTreeNode.h>
+#import <AppKit/NSUserDefaultsController.h>
 #import <AppKit/NSUserInterfaceValidation.h>
 #import <AppKit/NSView.h>
 #import <AppKit/NSWindow.h>
