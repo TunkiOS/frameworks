@@ -3,6 +3,8 @@ import Foundation
 @objc @implementation
 extension NSBatchDeleteRequest {
     @nonobjc final private var storedFetchRequest: NSFetchRequest<any NSFetchRequestResult>?
+    /// The IDs a request made from object IDs deletes.
+    @nonobjc final var deletedObjectIDs: [NSManagedObjectID]?
     @nonobjc final private var storedResultType: NSBatchDeleteRequestResultType = NSBatchDeleteRequestResultType(rawValue: 0)!
 
     /// Makes a request deleting the objects the fetch request matches; the request keeps a copy of it.
@@ -11,13 +13,18 @@ extension NSBatchDeleteRequest {
     // "requests" block of Tests/main.swift.
     @objc(initWithFetchRequest:)
     init(fetchRequest fetch: NSFetchRequest<any NSFetchRequestResult>) {
-        storedFetchRequest = fetch.copy() as? NSFetchRequest<any NSFetchRequestResult>
+        storedFetchRequest = unsafeBitCast(fetch.copy() as AnyObject, to: NSFetchRequest<any NSFetchRequestResult>.self)
         super.init()
     }
 
+    /// Makes a request deleting the objects with the given IDs.
     @objc(initWithObjectIDs:)
     convenience init(objectIDs objects: [NSManagedObjectID]) {
-        fatalError("not implemented")
+        let entityName = objects.first?.entity.name ?? ""
+        let fetch = NSFetchRequest<any NSFetchRequestResult>(entityName: entityName)
+        fetch.predicate = NSPredicate(format: "self IN %@", objects)
+        self.init(fetchRequest: fetch)
+        deletedObjectIDs = objects
     }
 
     /// What the request reports back; only a status by default.
