@@ -45,7 +45,7 @@ public final class PersistentStore: @unchecked Sendable {
     let historyNumbering = Mutex<(Int64, Int64)?>(nil)
 
     init(type: StoreType, url: URL?, configuration: String?, options: [String: String], isReadOnly: Bool,
-         backend: StoreBackend) throws {
+         backend: StoreBackend, identifier preferred: String? = nil) throws {
         self.type = type
         self.url = url
         self.configuration = configuration
@@ -56,7 +56,7 @@ public final class PersistentStore: @unchecked Sendable {
         if let identifier = saved[PersistentStore.identifierKey] {
             self.identifier = identifier
         } else {
-            identifier = UUID().uuidString
+            identifier = preferred ?? UUID().uuidString
             try PersistentStore.writeMetadata([PersistentStore.identifierKey: identifier], backend, removing: [])
         }
     }
