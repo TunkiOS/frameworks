@@ -243,11 +243,8 @@ final class GLSLMachine {
             return evaluate(builtin, arguments.map { eval($0) })
         case let .construct(type, arguments):
             return construct(type, arguments.map { eval($0) })
-        case let .swizzle(base, components):
-            guard case let .vector(count, lanes) = eval(base), components.allSatisfy({ $0 < count }) else { return fault() }
-            var result = SIMD4<Float>()
-            for (i, component) in components.enumerated() { result[i] = lanes[component] }
-            return .lanes(components.count, result)
+        case let .member(base, name, swizzle):
+            return member(eval(base), name, swizzle)
         case let .index(base, index):
             return element(eval(base), eval(index))
         case let .assign(op, target, valueExpression):
@@ -288,11 +285,35 @@ final class GLSLMachine {
         }
     }
 
+    /// A member of a structure, or the components of a vector that a swizzle names.
+    private func member(_ base: GLSLValue, _ name: String, _ swizzle: [Int]?) -> GLSLValue {
+        if case let .structure(structure, values) = base {
+            guard let index = structure.index(of: name) else { return fault() }
+            return values[index]
+        }
+        guard let swizzle else { return fault() }
+        if case let .vector(count, lanes) = base {
+            guard swizzle.allSatisfy({ $0 < count }) else { return fault() }
+            var result = SIMD4<Float>()
+            for (i, component) in swizzle.enumerated() { result[i] = lanes[component] }
+            return .lanes(swizzle.count, result)
+        }
+        guard let scalars = base.scalarComponents, swizzle.allSatisfy({ $0 < scalars.count }),
+              let result = GLSLValue.vector(of: swizzle.map { scalars[$0] }) else { return fault() }
+        return result
+    }
+
+    /// An element of an array or vector, or a column of a matrix. An index past the end
+    /// reads the last element, as the language leaves that case undefined.
     private func element(_ base: GLSLValue, _ index: GLSLValue) -> GLSLValue {
         guard case let .int(i) = index else { return fault() }
+        func clamped(_ count: Int) -> Int { Swift.min(Swift.max(i, 0), count - 1) }
         switch base {
-        case let .vector(count, lanes): return .float(lanes[Swift.min(Swift.max(i, 0), count - 1)])
-        case let .matrix(size, matrix): return .vector(size, matrix[Swift.min(Swift.max(i, 0), size - 1)])
+        case let .vector(count, lanes): return .float(lanes[clamped(count)])
+        case let .intVector(count, lanes): return .int(Int(lanes[clamped(count)]))
+        case let .boolVector(count, lanes): return .bool(lanes[clamped(count)] != 0)
+        case let .matrix(size, matrix): return .vector(size, matrix[clamped(size)])
+        case let .array(elements): return elements[clamped(elements.count)]
         default: return fault()
         }
     }
@@ -316,6 +337,20 @@ final class GLSLMachine {
             var result = SIMD4<Float>()
             for i in 0..<size { result[i] = parts[i] }
             return .vector(size, result)
+        case .ivec2, .ivec3, .ivec4, .bvec2, .bvec3, .bvec4:
+            let size = type.dimension
+            let parts = arguments.flatMap(\.components)
+            guard parts.count == 1 && arguments.count == 1 || parts.count >= size else { return fault() }
+            var lanes = SIMD4<Int32>()
+            for i in 0..<size {
+                let part = parts[parts.count == 1 ? 0 : i]
+                lanes[i] = type.isIntVector ? Int32(truncatingIfNeeded: Int(pinning: part)) : (part != 0 ? 1 : 0)
+            }
+            return type.isIntVector ? .intVector(size, lanes) : .boolVector(size, lanes)
+        case let .structure(structure):
+            guard arguments.count == structure.members.count,
+                  zip(arguments, structure.members).allSatisfy({ $0.fits($1.type, widening: true) }) else { return fault() }
+            return .structure(structure, zip(arguments, structure.members).map { $0.coerced(to: $1.type) })
         case .mat2, .mat3, .mat4:
             let size = type.dimension
             if arguments.count == 1, case let .matrix(other, source) = arguments[0] {
@@ -345,15 +380,40 @@ final class GLSLMachine {
             locals[slot] = value.coerced(to: locals[slot].type)
         case let .global(slot):
             globals[slot] = value.coerced(to: globals[slot].type)
-        case let .swizzle(base, components):
-            guard case let .vector(count, lanes) = eval(base), let new = value.laneForm, new.count == components.count,
-                  components.allSatisfy({ $0 < count }), Set(components).count == components.count else {
+        case let .member(base, name, swizzle):
+            let container = eval(base)
+            if case let .structure(structure, values) = container {
+                guard let index = structure.index(of: name), value.fits(structure.members[index].type, widening: true) else {
+                    faulted = true
+                    return
+                }
+                var result = values
+                result[index] = value.coerced(to: structure.members[index].type)
+                store(.structure(structure, result), in: base)
+                return
+            }
+            guard let swizzle, let shape = container.vectorShape, let old = container.scalarComponents,
+                  swizzle.allSatisfy({ $0 < shape.count }), Set(swizzle).count == swizzle.count else {
                 faulted = true
                 return
             }
-            var result = lanes
-            for (i, component) in components.enumerated() { result[component] = new.lanes[i] }
-            store(.vector(count, result), in: base)
+            // Each assigned component must be of the kind the vector holds; numbers widen to floats.
+            let parts: [GLSLValue] = (value.scalarComponents ?? [value]).compactMap { part in
+                switch (shape.kind, part) {
+                case (.float, _): part.scalar.map { .float($0) }
+                case (.int, .int), (.bool, .bool): part
+                default: nil
+                }
+            }
+            guard parts.count == swizzle.count else {
+                faulted = true
+                return
+            }
+            let new = parts
+            var scalars = old
+            for (i, component) in swizzle.enumerated() { scalars[component] = new[i] }
+            guard let result = GLSLValue.vector(of: scalars) else { faulted = true; return }
+            store(result, in: base)
         case let .index(base, indexExpression):
             guard case let .int(i) = eval(indexExpression) else {
                 faulted = true
@@ -365,11 +425,29 @@ final class GLSLMachine {
                 var result = lanes
                 result[i] = new
                 store(.vector(count, result), in: base)
+            case let .intVector(count, lanes):
+                guard case let .int(new) = value, i >= 0, i < count else { faulted = true; return }
+                var result = lanes
+                result[i] = Int32(truncatingIfNeeded: new)
+                store(.intVector(count, result), in: base)
+            case let .boolVector(count, lanes):
+                guard case let .bool(new) = value, i >= 0, i < count else { faulted = true; return }
+                var result = lanes
+                result[i] = new ? 1 : 0
+                store(.boolVector(count, result), in: base)
             case let .matrix(size, matrix):
                 guard case let .vector(count, column) = value, count == size, i >= 0, i < size else { faulted = true; return }
                 var result = matrix
                 result[i] = column
                 store(.matrix(size, result), in: base)
+            case let .array(elements):
+                guard i >= 0, i < elements.count, value.type == elements[0].type || value.fits(elements[0].type, widening: true) else {
+                    faulted = true
+                    return
+                }
+                var result = elements
+                result[i] = value.coerced(to: elements[0].type)
+                store(.array(result), in: base)
             default:
                 faulted = true
             }
