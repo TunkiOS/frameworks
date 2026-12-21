@@ -233,6 +233,9 @@ jobs:
         run: |
           sdk=iphoneos
           case "$PACKAGE_TARGET" in *-simulator) sdk=iphonesimulator ;; esac
+          # SpriteKit goes first: in a clean whole-package build its Swift compile is
+          # scanned before the Objective-C header modules it imports exist.
+          swift build --triple "$PACKAGE_TARGET" --sdk "$(xcrun --sdk "$sdk" --show-sdk-path)" --product SpriteKit
           swift build --triple "$PACKAGE_TARGET" --sdk "$(xcrun --sdk "$sdk" --show-sdk-path)"
 
       - name: Build System
