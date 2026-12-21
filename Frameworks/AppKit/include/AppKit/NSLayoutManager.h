@@ -147,10 +147,6 @@ NS_ASSUME_NONNULL_BEGIN
 @property (strong) __kindof NSTypesetter *typesetter;
 /// The typesetter behavior followed: the 10.4 behavior by default.
 @property NSTypesetterBehavior typesetterBehavior;
-/// The text view of the first container, not retained.
-@property (nullable, readonly, assign) NSTextView *firstTextView;
-/// The text view showing the start of the selection: the first container's.
-@property (nullable, readonly, assign) NSTextView *textViewForBeginningOfSelection;
 /// Whether screen fonts are used; no by default, and the same as printer fonts here.
 @property BOOL usesScreenFonts;
 /// The font to lay out with in place of the font: the font itself.
@@ -167,6 +163,10 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// The text, not retained.
 @property (nullable, assign) NSTextStorage *textStorage;
+/// The text view of the first container, not retained.
+@property (nullable, readonly, assign) NSTextView *firstTextView;
+/// The text view showing the start of the selection: the first container's.
+@property (nullable, readonly, assign) NSTextView *textViewForBeginningOfSelection;
 
 @end
 
