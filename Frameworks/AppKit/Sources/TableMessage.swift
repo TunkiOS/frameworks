@@ -110,6 +110,15 @@ enum TableMessage {
         return true
     }
 
+    /// (object, object, object) -> void; whether it was sent.
+    @discardableResult
+    static func send(_ receiver: AnyObject?, _ selector: Selector, _ a: AnyObject?, _ b: AnyObject?, _ c: AnyObject?) -> Bool {
+        typealias F = @convention(c) (AnyObject, Selector, AnyObject?, AnyObject?, AnyObject?) -> Void
+        guard let (object, call) = function(receiver, selector, as: F.self) else { return false }
+        call(object, selector, a, b, c)
+        return true
+    }
+
     /// (object, object, NSInteger) -> void, as tableView:didAddRowView:forRow:; whether it was sent.
     @discardableResult
     static func send(_ receiver: AnyObject?, _ selector: Selector, _ a: AnyObject?, _ b: AnyObject?, row: Int) -> Bool {
