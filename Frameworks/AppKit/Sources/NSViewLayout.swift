@@ -12,6 +12,9 @@ final class ViewLayoutInfo {
     var horizontalActive = true
     var verticalActive = true
     var needsUpdateConstraints = true
+    var additionalSafeAreaInsets = NSEdgeInsets()
+    var safeAreaGuide: NSLayoutGuide?
+    var marginsGuide: NSLayoutGuide?
 }
 
 @objc(NSViewLayout) @implementation
@@ -85,15 +88,22 @@ extension NSView {
 
     // MARK: Alignment and intrinsic size
 
+    /// QUIRK: the inset at the low y edge is the bottom one unless the
+    /// superview is flipped. Observed with a view in no superview and in a
+    /// flipped one on macOS 27.0.1; pinned by LayoutGapTests.
+    @nonobjc private final var lowEdgeInset: CGFloat {
+        superview?.isFlipped == true ? alignmentRectInsets.top : alignmentRectInsets.bottom
+    }
+
     @objc(alignmentRectForFrame:) func alignmentRect(forFrame frame: NSRect) -> NSRect {
         let insets = alignmentRectInsets
-        return NSRect(x: frame.minX + insets.left, y: frame.minY + insets.top, width: frame.width - insets.left - insets.right,
+        return NSRect(x: frame.minX + insets.left, y: frame.minY + lowEdgeInset, width: frame.width - insets.left - insets.right,
                       height: frame.height - insets.top - insets.bottom)
     }
 
     @objc(frameForAlignmentRect:) func frame(forAlignmentRect alignmentRect: NSRect) -> NSRect {
         let insets = alignmentRectInsets
-        return NSRect(x: alignmentRect.minX - insets.left, y: alignmentRect.minY - insets.top,
+        return NSRect(x: alignmentRect.minX - insets.left, y: alignmentRect.minY - lowEdgeInset,
                       width: alignmentRect.width + insets.left + insets.right, height: alignmentRect.height + insets.top + insets.bottom)
     }
 
@@ -157,7 +167,11 @@ extension NSView {
         return found
     }
 
-    @objc var hasAmbiguousLayout: Bool { false }
+    /// QUIRK: only a view in a window reports an ambiguous layout; outside
+    /// one the answer is always no. Observed with a view pinned only by its
+    /// leading edge, in and outside a window, on macOS 27.0.1; pinned by
+    /// LayoutGapTests.
+    @objc var hasAmbiguousLayout: Bool { window != nil && LayoutEngine.isAmbiguous(self) }
     @objc func exerciseAmbiguityInLayout() {}
 
     @objc(addLayoutGuide:) func addLayoutGuide(_ guide: NSLayoutGuide) {
@@ -212,18 +226,27 @@ enum LayoutEngine {
         var w: LayoutExpression { LayoutExpression(width) }
         var h: LayoutExpression { LayoutExpression(height) }
 
+        /// A view's alignment rectangle is inset from its frame; a guide's is its frame.
+        lazy var insets: NSEdgeInsets = guide == nil ? view.alignmentRectInsets : NSEdgeInsets()
+
+        /// The alignment rectangle's sides and size.
+        var alignLeft: LayoutExpression { l + LayoutScalar(insets.left) }
+        var alignTop: LayoutExpression { t + LayoutScalar(insets.top) }
+        var alignWidth: LayoutExpression { w + -LayoutScalar(insets.left + insets.right) }
+        var alignHeight: LayoutExpression { h + -LayoutScalar(insets.top + insets.bottom) }
+
         func attribute(_ attribute: Int) -> LayoutExpression? {
             switch attribute {
-            case 1, 5: return l
-            case 2, 6: return l + w
-            case 3: return t
-            case 4: return t + h
-            case 12: return guide == nil ? t + LayoutScalar(view.firstBaselineOffsetFromTop) : nil
-            case 11: return guide == nil ? t + h + -LayoutScalar(view.lastBaselineOffsetFromBottom) : nil
-            case 7: return w
-            case 8: return h
-            case 9: return l + w * 0.5
-            case 10: return t + h * 0.5
+            case 1, 5: return alignLeft
+            case 2, 6: return alignLeft + alignWidth
+            case 3: return alignTop
+            case 4: return alignTop + alignHeight
+            case 12: return guide == nil ? alignTop + LayoutScalar(view.firstBaselineOffsetFromTop) : nil
+            case 11: return guide == nil ? alignTop + alignHeight + -LayoutScalar(view.lastBaselineOffsetFromBottom) : nil
+            case 7: return alignWidth
+            case 8: return alignHeight
+            case 9: return alignLeft + alignWidth * 0.5
+            case 10: return alignTop + alignHeight * 0.5
             default: return nil
             }
         }
@@ -257,7 +280,11 @@ enum LayoutEngine {
 
     private static func weight(_ priority: Float) -> Double { LayoutSolver.strength(priority) }
 
-    private static func solve(_ top: NSView, fitting: Bool) -> [Box]? {
+    /// `shift` moves where views placed by constraints would rather stay,
+    /// to find out whether anything else decides where they go.
+    /// `sizingWindow` lets a window's content view change size to meet its
+    /// constraints.
+    private static func solve(_ top: NSView, fitting: Bool, shift: CGFloat = 0, sizingWindow: Bool = false) -> [Box]? {
         let boxes = boxes(top)
         var byObject: [ObjectIdentifier: Box] = [:]
         for box in boxes { byObject[ObjectIdentifier(box.guide ?? box.view)] = box }
@@ -289,6 +316,17 @@ enum LayoutEngine {
             add(root.h, .greaterOrEqual, LayoutSolver.required)
             add(root.w, .equal, weight(50))
             add(root.h, .equal, weight(50))
+        } else if sizingWindow {
+            // QUIRK: a window's content view keeps its size at priority 500
+            // (the window's stay-put priority), so required constraints
+            // resize the window and weaker ones do not. Observed with a
+            // content view whose subview needed 300 by 150 points, and
+            // another needing at least 250 wide, on macOS 27.0.1; pinned by
+            // LayoutGapTests.
+            add(root.w, .greaterOrEqual, LayoutSolver.required)
+            add(root.h, .greaterOrEqual, LayoutSolver.required)
+            add(root.w + -LayoutScalar(root.rect.width), .equal, weight(500))
+            add(root.h + -LayoutScalar(root.rect.height), .equal, weight(500))
         } else {
             add(root.w + -LayoutScalar(root.rect.width), .equal, LayoutSolver.required)
             add(root.h + -LayoutScalar(root.rect.height), .equal, LayoutSolver.required)
@@ -297,6 +335,14 @@ enum LayoutEngine {
         for box in boxes.dropFirst() {
             guard let parent = box.parent else { continue }
             let view = box.view
+            // The safe area and margins guides follow their view's insets.
+            if let guide = box.guide, let insets = view.specialGuideInsets(guide) {
+                add(box.l - parent.l + -LayoutScalar(insets.left), .equal, LayoutSolver.required)
+                add(box.t - parent.t + -LayoutScalar(insets.top), .equal, LayoutSolver.required)
+                add(box.w - parent.w + LayoutScalar(insets.left + insets.right), .equal, LayoutSolver.required)
+                add(box.h - parent.h + LayoutScalar(insets.top + insets.bottom), .equal, LayoutSolver.required)
+                continue
+            }
             // A guide is placed by constraints; where none decides it is empty at its owner's origin.
             if box.guide != nil {
                 add(box.l - parent.l, .equal, 1)
@@ -335,13 +381,14 @@ enum LayoutEngine {
             add(box.h, .greaterOrEqual, LayoutSolver.required)
             var intrinsic = view.intrinsicContentSize
             if let stack = view as? NSStackView, !stack.arrangedSubviews.isEmpty { intrinsic = stack.fittingSize }
+            // The intrinsic size is the alignment rectangle's.
             if intrinsic.width >= 0, view.isHorizontalContentSizeConstraintActive {
-                add(box.w + -LayoutScalar(intrinsic.width), .greaterOrEqual, weight(view.layoutInfo.compression[0]))
-                add(box.w + -LayoutScalar(intrinsic.width), .lessOrEqual, weight(view.layoutInfo.hugging[0]))
+                add(box.alignWidth + -LayoutScalar(intrinsic.width), .greaterOrEqual, weight(view.layoutInfo.compression[0]))
+                add(box.alignWidth + -LayoutScalar(intrinsic.width), .lessOrEqual, weight(view.layoutInfo.hugging[0]))
             }
             if intrinsic.height >= 0, view.isVerticalContentSizeConstraintActive {
-                add(box.h + -LayoutScalar(intrinsic.height), .greaterOrEqual, weight(view.layoutInfo.compression[1]))
-                add(box.h + -LayoutScalar(intrinsic.height), .lessOrEqual, weight(view.layoutInfo.hugging[1]))
+                add(box.alignHeight + -LayoutScalar(intrinsic.height), .greaterOrEqual, weight(view.layoutInfo.compression[1]))
+                add(box.alignHeight + -LayoutScalar(intrinsic.height), .lessOrEqual, weight(view.layoutInfo.hugging[1]))
             }
         }
 
@@ -367,10 +414,10 @@ enum LayoutEngine {
         }
         // Where nothing else decides, frames stay as they are.
         for box in boxes.dropFirst() where box.guide == nil && !box.view.translatesAutoresizingMaskIntoConstraints {
-            add(box.l + -LayoutScalar(box.rect.minX), .equal, 1)
-            add(box.t + -LayoutScalar(box.rect.minY), .equal, 1)
-            add(box.w + -LayoutScalar(box.rect.width), .equal, 1)
-            add(box.h + -LayoutScalar(box.rect.height), .equal, 1)
+            add(box.l + -LayoutScalar(box.rect.minX + shift), .equal, 1)
+            add(box.t + -LayoutScalar(box.rect.minY + shift), .equal, 1)
+            add(box.w + -LayoutScalar(box.rect.width + shift), .equal, 1)
+            add(box.h + -LayoutScalar(box.rect.height + shift), .equal, 1)
         }
         solver.updateVariables()
         return boxes
@@ -383,7 +430,13 @@ enum LayoutEngine {
         while let superview = top.superview { top = superview }
         solving = true
         defer { solving = false }
-        guard let boxes = solve(top, fitting: false) else { return }
+        updateSpecialGuides(top)
+        let window = top.window.flatMap { $0.contentView === top ? $0 : nil }
+        guard let boxes = solve(top, fitting: false, sizingWindow: window != nil) else { return }
+        if let window {
+            let size = NSSize(width: boxes[0].width.value.rounded(), height: boxes[0].height.value.rounded())
+            if size != top.frame.size { window.setContentSize(size) }
+        }
         for box in boxes.dropFirst() {
             guard let parent = box.parent else { continue }
             let superview = parent.view
@@ -395,11 +448,38 @@ enum LayoutEngine {
             let y = superview.isFlipped ? down + superview.bounds.origin.y : parent.height.value - down - height + superview.bounds.origin.y
             let frame = CGRect(x: pixel(x), y: pixel(y), width: max(0, pixel(box.width.value)), height: max(0, pixel(height)))
             if let guide = box.guide {
-                guide.solvedFrame = frame
+                if box.view.specialGuideInsets(guide) == nil { guide.solvedFrame = frame }
             } else if !box.view.translatesAutoresizingMaskIntoConstraints, frame != box.view.frame {
                 box.view.frame = frame
             }
         }
+    }
+
+    /// Sets the safe area and margins guides' frames from their views' insets.
+    private static func updateSpecialGuides(_ view: NSView) {
+        for guide in view.layoutGuides {
+            guard let insets = view.specialGuideInsets(guide) else { continue }
+            let bounds = view.bounds
+            guide.solvedFrame = NSRect(x: bounds.minX + insets.left, y: bounds.minY + (view.isFlipped ? insets.top : insets.bottom),
+                                       width: max(0, bounds.width - insets.left - insets.right),
+                                       height: max(0, bounds.height - insets.top - insets.bottom))
+        }
+        for subview in view.subviews { updateSpecialGuides(subview) }
+    }
+
+    /// Whether the view's frame is left undecided by the constraints: moving
+    /// where views would rather stay moves it.
+    static func isAmbiguous(_ view: NSView) -> Bool {
+        guard !solving, !view.translatesAutoresizingMaskIntoConstraints else { return false }
+        var top = view
+        while let superview = top.superview { top = superview }
+        solving = true
+        defer { solving = false }
+        guard let first = solve(top, fitting: false), let second = solve(top, fitting: false, shift: 37) else { return false }
+        guard let a = first.first(where: { $0.view === view && $0.guide == nil }),
+              let b = second.first(where: { $0.view === view && $0.guide == nil }) else { return false }
+        let pairs = [(a.left, b.left), (a.top, b.top), (a.width, b.width), (a.height, b.height)]
+        return pairs.contains { abs($0.value - $1.value) > 0.5 }
     }
 
     /// The size a view needs: its intrinsic size, or the smallest its subviews' constraints allow.
