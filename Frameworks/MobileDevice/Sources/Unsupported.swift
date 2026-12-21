@@ -1,3 +1,4 @@
+import Foundation
 import MobileDevicePrivate
 
 // Calls that clients look up by name before they will use a device. Their
@@ -63,10 +64,11 @@ public func unsupportedAMDeviceRequestAbbreviatedSendSync(_ a: Int, _ b: Int, _ 
 @c(AMDeviceSecureArchiveApplication)
 public func unsupportedAMDeviceSecureArchiveApplication(_ a: Int, _ b: Int, _ c: Int, _ d: Int, _ e: Int, _ f: Int) -> Int { Int(AMDError.undefined) }
 
-/// The fifth argument receives what does not match: nothing, as every capability is taken to be there.
+/// Every capability is taken to match: the fifth argument receives a
+/// dictionary that says so and that no application is blocked.
 @c(AMDeviceSecureCheckCapabilitiesMatch)
 public func unsupportedAMDeviceSecureCheckCapabilitiesMatch(_ a: Int, _ b: Int, _ c: Int, _ d: Int, _ e: UnsafeMutablePointer<UnsafeRawPointer?>?, _ f: Int) -> Int {
-    e?.pointee = nil
+    e?.pointee = References.retained(["CapabilitiesMatch": true, "AppBlacklisted": false] as NSDictionary)
     return 0
 }
 
@@ -228,9 +230,6 @@ public func unsupportedAMRestoreSetLogLevel(_ a: Int, _ b: Int, _ c: Int, _ d: I
 
 @c(AMSArchiveBackup)
 public func unsupportedAMSArchiveBackup(_ a: Int, _ b: Int, _ c: Int, _ d: Int, _ e: Int, _ f: Int) -> Int { 0 }
-
-@c(AMSBackupWithOptions)
-public func unsupportedAMSBackupWithOptions(_ a: Int, _ b: Int, _ c: Int, _ d: Int, _ e: Int, _ f: Int) -> Int { 0 }
 
 @c(AMSBeginSync)
 public func unsupportedAMSBeginSync(_ a: Int, _ b: Int, _ c: Int, _ d: Int, _ e: Int, _ f: Int) -> Int { 0 }
