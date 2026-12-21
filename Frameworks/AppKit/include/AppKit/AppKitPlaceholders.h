@@ -9595,6 +9595,78 @@ extern NSNotificationName NSTextContentStorageUnsupportedAttributeAddedNotificat
 - (void)establishConnection;
 @end
 
+@interface NSApplication (AppKitProtocols) <NSAccessibility, NSAccessibilityElement>
+@end
+
+@interface NSAttributedString (AppKitProtocols) <NSPasteboardReading, NSPasteboardWriting>
+@end
+
+@interface NSBezierPath (AppKitProtocols) <NSSecureCoding>
+@end
+
+@interface NSBitmapImageRep (AppKitProtocols) <NSSecureCoding>
+@end
+
+@interface NSButton (AppKitProtocols) <NSAccessibilityButton, NSUserInterfaceCompression, NSUserInterfaceValidations>
+@end
+
+@interface NSCell (AppKitProtocols) <NSAccessibility, NSAccessibilityElement, NSCoding, NSCopying, NSUserInterfaceItemIdentification>
+@end
+
+@interface NSColor (AppKitProtocols) <NSAccessibilityColor, NSPasteboardReading, NSPasteboardWriting, NSSecureCoding>
+@end
+
+@interface NSCursor (AppKitProtocols) <NSSecureCoding>
+@end
+
+@interface NSEvent (AppKitProtocols) <NSCoding, NSCopying>
+@end
+
+@interface NSFont (AppKitProtocols) <NSSecureCoding>
+@end
+
+@interface NSImage (AppKitProtocols) <NSCopying, NSItemProviderReading, NSItemProviderWriting, NSPasteboardReading, NSPasteboardWriting, NSSecureCoding>
+@end
+
+@interface NSImageRep (AppKitProtocols) <NSCoding, NSCopying>
+@end
+
+@interface NSManagedObjectContext (AppKitProtocols) <NSEditor, NSEditorRegistration>
+@end
+
+@interface NSMenu (AppKitProtocols) <NSAccessibility, NSAccessibilityElement, NSAppearanceCustomization, NSCoding, NSUserInterfaceItemIdentification>
+@end
+
+@interface NSMenuItem (AppKitProtocols) <NSAccessibility, NSAccessibilityElement, NSCoding, NSUserInterfaceItemIdentification>
+@end
+
+@interface NSParagraphStyle (AppKitProtocols) <NSSecureCoding>
+@end
+
+@interface NSResponder (AppKitProtocols) <NSCoding, NSStandardKeyBindingResponding, NSTouchBarProvider, NSUserActivityRestoring>
+@end
+
+@interface NSString (AppKitProtocols) <NSPasteboardReading, NSPasteboardWriting>
+@end
+
+@interface NSTextAttachment (AppKitProtocols) <NSSecureCoding, NSTextAttachmentContainer, NSTextAttachmentLayout>
+@end
+
+@interface NSTextField (AppKitProtocols) <NSAccessibilityNavigableStaticText, NSTextContent, NSUserInterfaceValidations>
+@end
+
+@interface NSTrackingArea (AppKitProtocols) <NSCoding, NSCopying>
+@end
+
+@interface NSURL (AppKitProtocols) <NSPasteboardReading, NSPasteboardWriting>
+@end
+
+@interface NSView (AppKitProtocols) <NSAccessibility, NSAccessibilityElement, NSAnimatablePropertyContainer, NSDraggingDestination, NSUserInterfaceItemIdentification>
+@end
+
+@interface NSWindow (AppKitProtocols) <NSAccessibility, NSAccessibilityElement, NSAnimatablePropertyContainer, NSMenuItemValidation, NSUserInterfaceItemIdentification, NSUserInterfaceValidations>
+@end
+
 @interface CIColor (AppKitPlaceholders)
 - (nullable instancetype)initWithColor:(nonnull NSColor *)color;
 @end
