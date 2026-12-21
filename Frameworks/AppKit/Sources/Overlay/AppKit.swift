@@ -3891,9 +3891,10 @@ extension AppKit::NSWindow {
     public static var name: Foundation::Notification.Foundation::Name {
     get { Notification.Name("NSWindowDidMiniaturizeNotification") }
   }
-    public var window: AppKit::NSWindow {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+    /// The window the notification carries.
+    public var window: AppKit::NSWindow
+    /// A message with these values.
+    public init(window: AppKit::NSWindow) { self.window = window }
   }
     public init(window: AppKit::NSWindow) { fatalError("not implemented") }
   }
