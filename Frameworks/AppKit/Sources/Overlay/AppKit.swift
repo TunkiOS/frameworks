@@ -1861,9 +1861,33 @@ extension AppKit::NSWorkspace {
     public static var name: Foundation::Notification.Foundation::Name {
     get { Notification.Name("NSWorkspaceDidRenameVolumeNotification") }
   }
-    public var localizedVolumeName: Swift::String {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+    /// The volume's name as shown to the user.
+    public var localizedVolumeName: Swift::String
+    /// The location of the volume.
+    public var volumeURL: Foundation::URL
+    /// The name the volume had before it was renamed.
+    public var oldLocalizedVolumeName: Swift::String
+    /// The location the volume had before it was renamed.
+    public var oldVolumeURL: Foundation::URL
+    /// A message with these values.
+    public init(localizedVolumeName: Swift::String, volumeURL: Foundation::URL, oldLocalizedVolumeName: Swift::String, oldVolumeURL: Foundation::URL) { self.localizedVolumeName = localizedVolumeName; self.volumeURL = volumeURL; self.oldLocalizedVolumeName = oldLocalizedVolumeName; self.oldVolumeURL = oldVolumeURL }
+    /// Reads the message from a posted notification; nil when the notification lacks what the message needs.
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSWorkspace.AppKit::DidRenameVolumeMessage? {
+      guard let localizedVolumeName = notification.userInfo?["NSWorkspaceVolumeLocalizedNameKey"] as? String else { return nil }
+      guard let volumeURL = notification.userInfo?["NSWorkspaceVolumeURLKey"] as? URL else { return nil }
+      guard let oldLocalizedVolumeName = notification.userInfo?["NSWorkspaceVolumeOldLocalizedNameKey"] as? String else { return nil }
+      guard let oldVolumeURL = notification.userInfo?["NSWorkspaceVolumeOldURLKey"] as? URL else { return nil }
+      return Self(localizedVolumeName: localizedVolumeName, volumeURL: volumeURL, oldLocalizedVolumeName: oldLocalizedVolumeName, oldVolumeURL: oldVolumeURL)
+    }
+    /// The notification that carries the message.
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSWorkspace.AppKit::DidRenameVolumeMessage) -> Foundation::Notification {
+      var info: [AnyHashable: Any] = [:]
+      info["NSWorkspaceVolumeLocalizedNameKey"] = message.localizedVolumeName
+      info["NSWorkspaceVolumeURLKey"] = message.volumeURL
+      info["NSWorkspaceVolumeOldLocalizedNameKey"] = message.oldLocalizedVolumeName
+      info["NSWorkspaceVolumeOldURLKey"] = message.oldVolumeURL
+      return Notification(name: name, object: NSWorkspace.shared, userInfo: info.isEmpty ? nil : info)
+    }
   }
     public var volumeURL: Foundation::URL {
     get { fatalError("not implemented") }
