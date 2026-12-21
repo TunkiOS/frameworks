@@ -19,5 +19,7 @@ runShadowTests()
 runColorListTests()
 runWindowDepthTests()
 runImageFileTests()
+runColorCodingTests()
+runColorListFileTests()
 if failures == 0 { print("ok") }
 exit(failures == 0 ? 0 : 1)
