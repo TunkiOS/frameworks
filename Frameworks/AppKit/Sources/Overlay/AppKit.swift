@@ -3615,29 +3615,36 @@ extension AppKit::NSFontCollection {
     public static var name: Foundation::Notification.Foundation::Name {
     get { Notification.Name("NSFontCollectionDidChange") }
   }
-    public var fontCollection: AppKit::NSFontCollection {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public var action: AppKit::NSFontCollection.AppKit::ActionTypeKey {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public var collectionName: Swift::String? {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public var oldName: Swift::String? {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public var visibility: AppKit::NSFontCollection.AppKit::Visibility? {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public init(fontCollection: AppKit::NSFontCollection, action: AppKit::NSFontCollection.AppKit::ActionTypeKey, collectionName: Swift::String? = nil, oldName: Swift::String? = nil, visibility: AppKit::NSFontCollection.AppKit::Visibility? = nil) { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSFontCollection.AppKit::DidChangeMessage? { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSFontCollection.AppKit::DidChangeMessage) -> Foundation::Notification { fatalError("not implemented") }
+    /// The fontCollection the notification carries.
+    public var fontCollection: AppKit::NSFontCollection
+    /// What happened to the collection.
+    public var action: AppKit::NSFontCollection.AppKit::ActionTypeKey
+    /// The collection's name.
+    public var collectionName: Swift::String?
+    /// The name the collection had before it was renamed.
+    public var oldName: Swift::String?
+    /// Where the collection is visible.
+    public var visibility: AppKit::NSFontCollection.AppKit::Visibility?
+    /// A message with these values.
+    public init(fontCollection: AppKit::NSFontCollection, action: AppKit::NSFontCollection.AppKit::ActionTypeKey, collectionName: Swift::String? = nil, oldName: Swift::String? = nil, visibility: AppKit::NSFontCollection.AppKit::Visibility? = nil) { self.fontCollection = fontCollection; self.action = action; self.collectionName = collectionName; self.oldName = oldName; self.visibility = visibility }
+    /// Reads the message from a posted notification; nil when the notification lacks what the message needs.
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSFontCollection.AppKit::DidChangeMessage? {
+      guard let fontCollection = notification.object as? NSFontCollection else { return nil }
+      guard let action = notification.userInfo?["NSFontCollectionAction"] as? NSFontCollection.ActionTypeKey else { return nil }
+      let collectionName = notification.userInfo?["NSFontCollectionName"] as? String
+      let oldName = notification.userInfo?["NSFontCollectionOldName"] as? String
+      let visibility = notification.userInfo?["NSFontCollectionVisibility"] as? NSFontCollection.Visibility
+      return Self(fontCollection: fontCollection, action: action, collectionName: collectionName, oldName: oldName, visibility: visibility)
+    }
+    /// The notification that carries the message.
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSFontCollection.AppKit::DidChangeMessage) -> Foundation::Notification {
+      var info: [AnyHashable: Any] = [:]
+      info["NSFontCollectionAction"] = message.action
+      if let value = message.collectionName { info["NSFontCollectionName"] = value }
+      if let value = message.oldName { info["NSFontCollectionOldName"] = value }
+      if let value = message.visibility { info["NSFontCollectionVisibility"] = value }
+      return Notification(name: name, object: message.fontCollection, userInfo: info.isEmpty ? nil : info)
+    }
   }
 }
 @available(macOS 27.0, *)
