@@ -33,3 +33,5 @@
 #import <AppKit/NSUserInterfaceValidation.h>
 #import <AppKit/NSView.h>
 #import <AppKit/NSWindow.h>
+#import <AppKit/AppKitPlaceholderTypes.h>
+#import <AppKit/AppKitPlaceholders.h>
