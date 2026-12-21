@@ -38,7 +38,7 @@ extension NSTextAttachmentCell {
     @objc(highlight:withFrame:inView:) public override func highlight(_ flag: Bool, withFrame cellFrame: NSRect, in controlView: NSView?) {}
 
     /// Whether the mouse went up inside the frame.
-    @objc(trackMouse:inRect:ofView:untilMouseUp:) public override func trackMouse(_ theEvent: NSEvent, in cellFrame: NSRect, of controlView: NSView?, untilMouseUp flag: Bool) -> Bool {
+    @objc(trackMouse:inRect:ofView:untilMouseUp:) public override func trackMouse(with theEvent: NSEvent, in cellFrame: NSRect, of controlView: NSView?, untilMouseUp flag: Bool) -> Bool {
         let point = controlView.map { $0.convert(theEvent.locationInWindow, from: nil) } ?? theEvent.locationInWindow
         return cellFrame.contains(point)
     }
@@ -47,8 +47,8 @@ extension NSTextAttachmentCell {
     @objc(wantsToTrackMouseForEvent:inRect:ofView:atCharacterIndex:) func wantsToTrackMouse(for theEvent: NSEvent, in cellFrame: NSRect, of controlView: NSView?, atCharacterIndex charIndex: UInt) -> Bool { true }
 
     /// Follows the mouse as for any frame.
-    @objc(trackMouse:inRect:ofView:atCharacterIndex:untilMouseUp:) func trackMouse(_ theEvent: NSEvent, in cellFrame: NSRect, of controlView: NSView?, atCharacterIndex charIndex: UInt, untilMouseUp flag: Bool) -> Bool {
-        trackMouse(theEvent, in: cellFrame, of: controlView, untilMouseUp: flag)
+    @objc(trackMouse:inRect:ofView:atCharacterIndex:untilMouseUp:) func trackMouse(with theEvent: NSEvent, in cellFrame: NSRect, of controlView: NSView?, atCharacterIndex charIndex: UInt, untilMouseUp flag: Bool) -> Bool {
+        trackMouse(with: theEvent, in: cellFrame, of: controlView, untilMouseUp: flag)
     }
 
     /// The cell's size at the origin, with the baseline offset.
