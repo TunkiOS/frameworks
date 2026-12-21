@@ -2891,8 +2891,9 @@ extension AppKit::NSColorPanel {
 }
 @available(macOS 27.0, *)
 extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSColorPanel.AppKit::ColorDidChangeMessage> {
+  /// Identifies the message when observing or listing messages.
   @_alwaysEmitIntoClient public static var colorDidChange: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSColorPanel.AppKit::ColorDidChangeMessage> {
-    get { fatalError("not implemented") }
+    get { .init() }
   }
 }
 extension AppKit::NSScreen {
