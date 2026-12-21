@@ -344,8 +344,12 @@ def matching(e, i, open_, close):
 
 def parse_type(e, i):
     """The type at e[i:] as (C declarator with % for the name, next index)."""
+    start = i
     i = skip_qualifiers(e, i)
+    quals = e[start:i]
     c = e[i]
+    if c == "^" and e.startswith("{CGContext=}", i + 1):
+        return "CGContextRef %", i + 1 + len("{CGContext=}")
     if c == "@":
         if i + 1 < len(e) and e[i + 1] == '"':
             j = e.index('"', i + 2)
@@ -377,7 +381,12 @@ def parse_type(e, i):
             return "void *%", skip_any(e, i + 1)
         if "(^" in inner or "(*" in inner:
             return "void *%", j
-        return inner.replace("%", "*%"), j
+        pointer = inner.replace("%", "*%")
+        if "r" in quals:
+            pointer = "const " + pointer
+        if "N" in quals:
+            pointer = "inout " + pointer
+        return pointer, j
     if c == "{":
         end = matching(e, i, "{", "}")
         body = e[i + 1:end]
@@ -533,6 +542,85 @@ for _d in list(classes.values()) + list(protocols.values()):
     _d["protocols"] = [p for p in _d.get("protocols", []) if usable_protocol(p)]
 
 # ----------------------------------------------------------------------
+# protocols the SDK's classes adopt that the hand-written headers leave out
+#
+# A class that says it conforms must answer the protocol's required methods,
+# so each one that nothing in the class or its superclasses declares gets a
+# stub that stops with a message naming it. The two protocols below belong to
+# CoreLocation and CoreMotion, and UICoordinateSpace has no definition in the
+# scan; they are left out.
+ADOPTING_FOUNDATION_CLASSES = {"NSAttributedString", "NSUserActivity"}
+NOT_ADOPTED = {"CLBodyIdentifiable", "CMBodyIdentifiable", "UICoordinateSpace", "NSObject"}
+
+# Required members of the Foundation protocols the scan has no entries for.
+FOUNDATION_REQUIRED = {
+    "NSCoding": [("-", "encodeWithCoder:", 'v24@0:8@"NSCoder"16'),
+                  ("-", "initWithCoder:", '@24@0:8@"NSCoder"16')],
+    "NSSecureCoding": [("+", "supportsSecureCoding", "B16@0:8")],
+    "NSItemProviderReading": [("+", "readableTypeIdentifiersForItemProvider", "@16@0:8"),
+                              ("+", "objectWithItemProviderData:typeIdentifier:error:", "@40@0:8@16@24^@32")],
+    "NSItemProviderWriting": [("-", "writableTypeIdentifiersForItemProvider", "@16@0:8"),
+                              ("-", "loadDataWithTypeIdentifier:forItemProviderCompletionHandler:",
+                               "@32@0:8@16@?24")],
+}
+FOUNDATION_PARENTS = {"NSSecureCoding": ["NSCoding"]}
+
+
+def protocol_closure(p):
+    out = [p]
+    for parent in FOUNDATION_PARENTS.get(p, []) + sdk_all.get(f"protocol {p}", {}).get("protocols", []):
+        if parent not in NOT_ADOPTED:
+            out.extend(protocol_closure(parent))
+    return out
+
+
+def ancestors(n):
+    seen = []
+    while n and n not in seen:
+        seen.append(n)
+        n = (sdk_all.get(f"class {n}") or have.get(f"class {n}") or {}).get("superclass")
+    return seen
+
+
+def declared_in_chain(n, sign, sel):
+    return any(f"method {sign}[{a} {sel}]" in have or f"method {sign}[{a} {sel}]" in sdk_all
+               for a in ancestors(n))
+
+
+for key, sdk_entry in sorted(sdk_all.items()):
+    cname = key.split(" ", 1)[1] if key.startswith("class ") else ""
+    # Foundation's classes are adopted into too, though no header here declares them.
+    if not cname or (key not in have and cname not in ADOPTING_FOUNDATION_CLASSES):
+        continue
+    adopted = [p for p in sdk_entry.get("protocols", [])
+               if p not in have.get(key, {}).get("protocols", []) and p not in NOT_ADOPTED and usable_protocol(p)]
+    if not adopted:
+        continue
+    entry = classes.setdefault(cname, {"kind": "class", "protocols": [], "category": True})
+    entry["adopted"] = adopted
+    entry["existing"] = True
+    entry.setdefault("superclass", sdk_entry.get("superclass"))
+    ms = members[cname]
+    for p in adopted:
+        for q in protocol_closure(p):
+            if q in FOUNDATION_REQUIRED:
+                found = [(sign, sel, {"encoding": enc}) for sign, sel, enc in FOUNDATION_REQUIRED[q]]
+            else:
+                found = []
+                for k, v in sdk_all.items():
+                    m = re.match(r"(method|property) ([+-])\[<%s> (.*)\]$" % re.escape(q), k)
+                    if m and not v.get("optional"):
+                        found.append((m.group(2), m.group(3), v, m.group(1)))
+                found = [(f[0], f[1], f[2]) if len(f) == 3 else f for f in found]
+            for item in found:
+                sign, name, v = item[0], item[1], item[2]
+                is_prop = len(item) == 4 and item[3] == "property"
+                getter = v.get("getter", name) if is_prop else name
+                if declared_in_chain(cname, sign, getter):
+                    continue
+                ms["props" if is_prop else "methods"][(sign, name)] = v
+
+# ----------------------------------------------------------------------
 # emit helpers
 
 
@@ -545,6 +633,8 @@ def selector_decl(sign, sel, ret, args):
     out = []
     for n, piece in enumerate(pieces[:-1]):
         a = bare(args[n + 2])
+        if sel in ("initWithCoder:", "encodeWithCoder:"):
+            a = "NSCoder *"
         out.append(f"{piece}:({a})a{n}")
     return f"{sign} ({r})" + " ".join(out)
 
@@ -589,13 +679,17 @@ def emit_property(owner, name, entry, is_proto, is_category):
     if flags["weak"] and "weak" not in attrs:
         attrs.append("weak")
     getter = entry["getter"]
-    if getter != name:
+    if getter != name or f",G{getter}" in entry["encoding"]:
         attrs.append(f"getter={getter}")
     setter = entry.get("setter")
     default_setter = "set" + name[0].upper() + name[1:] + ":"
-    if setter and setter != default_setter:
+    if setter and (setter != default_setter or f",S{setter}" in entry["encoding"]):
         attrs.append(f"setter={setter}")
-    decl = f"@property ({', '.join(attrs)}) {named(t, name)};" if attrs else f"@property {named(t, name)};"
+    decl = f"@property ({', '.join(attrs)}) {named(t, name)}" if attrs else f"@property {named(t, name)}"
+    if t.startswith("id<"):
+        # keeps Swift from dropping the type's name from the end of the property's
+        decl += f" NS_SWIFT_NAME({name})"
+    decl += ";"
     return decl, sign, t, flags, getter, setter
 
 
@@ -790,10 +884,12 @@ for n in order:
     entry = classes[n]
     iface, impl = build_class(n, entry)
     if entry["existing"] or entry.get("superclass") is None:
-        if not iface and not entry.get("protocols"):
+        if not iface and not entry.get("protocols") and not entry.get("adopted"):
             continue
         conf = [p for p in entry.get("protocols", []) if p in protocols or True]
-        protos = ""
+        adopted = entry.get("adopted", [])
+        referenced_protocols.update(adopted)
+        protos = f" <{', '.join(sorted(adopted))}>" if adopted else ""
         head = f"@interface {n} (UIKitDeclared)" + protos
         if entry["existing"] and "category" not in entry:
             pass
@@ -804,6 +900,15 @@ for n in order:
         referenced_protocols.update(conf)
         pl = f" <{', '.join(sorted(conf))}>" if conf else ""
         head = f"@interface {n} : {sup}{pl}"
+        ivars = []
+        for ikey, ivalue in sorted(sdk_all.items()):
+            if ikey.startswith(f"ivar {n}."):
+                try:
+                    ivars.append("    " + named(parse_type(ivalue["encoding"], 0)[0], ikey.split(".", 1)[1]) + ";")
+                except Unsupported:
+                    unsupported.append(ikey)
+        if ivars:
+            head += " {\n" + "\n".join(ivars) + "\n}"
         tail_impl = f"@implementation {n}"
         referenced_classes.add(sup)
     class_blocks.append((n, head, iface, tail_impl, impl))
