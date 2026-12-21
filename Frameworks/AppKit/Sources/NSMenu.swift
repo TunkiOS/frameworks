@@ -16,6 +16,9 @@ private let menuBarHeightValue: CGFloat = 30
 
 @objc @implementation
 extension NSMenu {
+    /// Menus are not made in a zone of their own.
+    @objc class func menuZone() -> NSZone! { nil }
+
     private var menuTitle = ""
     private var menuItems: [NSMenuItem] = []
     private var menuAutoenables = true
