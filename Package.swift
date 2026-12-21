@@ -257,7 +257,7 @@ let package = Package(
         // The 2D engine SpriteKitPrivate builds on.
         .package(url: "https://github.com/PureSwift/swift-sprite.git", branch: "master"),
         .package(url: "https://github.com/PureSwift/Bluetooth.git", exact: "8.2.2", traits: ["DisableCoreBluetoothInterop"]),
-        .package(url: "https://github.com/PureSwift/Silica.git", exact: "3.2.1", traits: ["Onyx2D"]),
+        .package(url: "https://github.com/PureSwift/Silica.git", exact: "3.2.1"),
         .package(url: "https://github.com/PureSwift/swift-jpeg.git", exact: "0.1.1"),
     ] + (withoutHIToolbox ? [] : [
         .package(url: "https://github.com/PureSwift/Graphite.git", exact: "0.1.2", traits: []),
