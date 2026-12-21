@@ -19,14 +19,24 @@ extension NSEntityDescription {
     /// The properties as handed out to fast enumeration, kept alive while it runs.
     @nonobjc final private var enumeratedProperties: NSArray = []
 
+    /// The entity of a name in the model of the context's coordinator.
     @objc(entityForName:inManagedObjectContext:)
     class func entity(forEntityName entityName: String, in context: NSManagedObjectContext) -> NSEntityDescription? {
-        fatalError("not implemented")
+        guard let coordinator = context.persistentStoreCoordinator else {
+            raiseException(.internalInconsistencyException, "Looking up the entity '\(entityName)' needs a context with a coordinator.")
+        }
+        return coordinator.entityDescription(named: entityName)
     }
 
+    /// Makes an object of the named entity, of the entity's class, and inserts it into the context.
     @objc(insertNewObjectForEntityForName:inManagedObjectContext:)
     class func insertNewObject(forEntityName entityName: String, into context: NSManagedObjectContext) -> NSManagedObject {
-        fatalError("not implemented")
+        guard let entity = entity(forEntityName: entityName, in: context) else {
+            raiseException(.internalInconsistencyException, "The context's model has no entity named '\(entityName)'.")
+        }
+        let object = makeManagedObject(of: entity)
+        context.insert(object)
+        return object
     }
 
     /// The model the entity belongs to. It is not retained; an entity in no model reports nil to
@@ -132,8 +142,9 @@ extension NSEntityDescription {
         return false
     }
 
+    /// A digest of what decides how the entity is stored; equal for versions that store alike.
     @objc(versionHash)
-    var versionHash: Data { fatalError("not implemented") }
+    var versionHash: Data { VersionHashes.entity(self) }
 
     /// A string mixed into the version hash, to tell apart versions with the same structure.
     @objc(versionHashModifier)
