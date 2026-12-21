@@ -2623,7 +2623,8 @@ extension Foundation::AttributeScopes.AppKit::AppKitAttributes {
   /// The attribute key: Points of tracking spread over the characters.
   @frozen public enum TrackingAttribute : Foundation::CodableAttributedStringKey {
     public typealias Value = CoreFoundation::CGFloat
-    public static var name: Swift::String { fatalError("not implemented") }
+    /// The key the attribute has in an `NSAttributedString`.
+    public static var name: Swift::String { "CTTracking" }
   }
   @frozen public enum StrikethroughStyleAttribute : Foundation::CodableAttributedStringKey, Foundation::ObjectiveCConvertibleAttributedStringKey {
     public typealias Value = AppKit::NSUnderlineStyle
