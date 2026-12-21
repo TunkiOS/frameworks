@@ -9,7 +9,7 @@ typedef struct UIEdgeInsets {
 } UIEdgeInsets;
 
 /// The insets of no distance on any side.
-static const UIEdgeInsets UIEdgeInsetsZero NS_SWIFT_NAME(UIEdgeInsets.zero) = {0, 0, 0, 0};
+extern const UIEdgeInsets UIEdgeInsetsZero NS_SWIFT_NAME(UIEdgeInsets.zero);
 
 /// Makes insets from the four distances.
 static inline UIEdgeInsets UIEdgeInsetsMake(CGFloat top, CGFloat left, CGFloat bottom, CGFloat right) {
@@ -30,5 +30,88 @@ static inline CGRect UIEdgeInsetsInsetRect(CGRect rect, UIEdgeInsets insets) {
 static inline BOOL UIEdgeInsetsEqualToEdgeInsets(UIEdgeInsets a, UIEdgeInsets b) {
     return a.top == b.top && a.left == b.left && a.bottom == b.bottom && a.right == b.right;
 }
+
+/// Distances for each side of a rectangle in a layout whose leading and trailing sides follow the reading direction.
+typedef struct NSDirectionalEdgeInsets {
+    CGFloat top, leading, bottom, trailing;
+} NSDirectionalEdgeInsets;
+
+/// Directional insets of no distance on any side.
+extern const NSDirectionalEdgeInsets NSDirectionalEdgeInsetsZero NS_SWIFT_NAME(NSDirectionalEdgeInsets.zero);
+
+/// Makes directional insets from the four distances.
+static inline NSDirectionalEdgeInsets NSDirectionalEdgeInsetsMake(CGFloat top, CGFloat leading, CGFloat bottom, CGFloat trailing) {
+    NSDirectionalEdgeInsets insets = {top, leading, bottom, trailing};
+    return insets;
+}
+
+/// A shift of something by a horizontal and a vertical distance.
+typedef struct UIOffset {
+    CGFloat horizontal, vertical;
+} UIOffset;
+
+/// The offset that moves nothing.
+extern const UIOffset UIOffsetZero NS_SWIFT_NAME(UIOffset.zero);
+
+/// Makes an offset from its two distances.
+static inline UIOffset UIOffsetMake(CGFloat horizontal, CGFloat vertical) {
+    UIOffset offset = {horizontal, vertical};
+    return offset;
+}
+
+/// Whether both distances are equal.
+static inline BOOL UIOffsetEqualToOffset(UIOffset a, UIOffset b) {
+    return a.horizontal == b.horizontal && a.vertical == b.vertical;
+}
+
+/// A closed range of numbers.
+typedef struct {
+    CGFloat minimum, maximum;
+} UIFloatRange;
+
+/// The range from zero to zero.
+extern const UIFloatRange UIFloatRangeZero NS_SWIFT_NAME(UIFloatRange.zero);
+
+/// The range from negative to positive infinity.
+extern const UIFloatRange UIFloatRangeInfinite NS_SWIFT_NAME(UIFloatRange.infinite);
+
+/// Makes a range from its ends.
+static inline UIFloatRange UIFloatRangeMake(CGFloat minimum, CGFloat maximum) {
+    UIFloatRange range = {minimum, maximum};
+    return range;
+}
+
+/// Whether both ends are equal.
+static inline BOOL UIFloatRangeIsEqualToRange(UIFloatRange a, UIFloatRange b) {
+    return a.minimum == b.minimum && a.maximum == b.maximum;
+}
+
+/// Whether the range reaches from negative to positive infinity.
+extern BOOL UIFloatRangeIsInfinite(UIFloatRange range);
+
+/// A spot around a pointer, given by a distance from it and an angle in radians clockwise from the top.
+typedef struct {
+    CGFloat offset, angle;
+} UIPointerAccessoryPosition;
+
+/// The text forms of the geometry types, as `{x, y}`, `{{x, y}, {width, height}}` and `[a, b, c, d, tx, ty]`.
+extern NSString *NSStringFromCGPoint(CGPoint point);
+extern NSString *NSStringFromCGSize(CGSize size);
+extern NSString *NSStringFromCGRect(CGRect rect);
+extern NSString *NSStringFromCGVector(CGVector vector);
+extern NSString *NSStringFromCGAffineTransform(CGAffineTransform transform);
+extern NSString *NSStringFromUIEdgeInsets(UIEdgeInsets insets);
+extern NSString *NSStringFromDirectionalEdgeInsets(NSDirectionalEdgeInsets insets);
+extern NSString *NSStringFromUIOffset(UIOffset offset);
+
+/// The geometry a text form describes, or the zero value (the identity for a transform) when it does not parse.
+extern CGPoint CGPointFromString(NSString *string);
+extern CGSize CGSizeFromString(NSString *string);
+extern CGRect CGRectFromString(NSString *string);
+extern CGVector CGVectorFromString(NSString *string);
+extern CGAffineTransform CGAffineTransformFromString(NSString *string);
+extern UIEdgeInsets UIEdgeInsetsFromString(NSString *string);
+extern NSDirectionalEdgeInsets NSDirectionalEdgeInsetsFromString(NSString *string);
+extern UIOffset UIOffsetFromString(NSString *string);
 
 NS_ASSUME_NONNULL_END
