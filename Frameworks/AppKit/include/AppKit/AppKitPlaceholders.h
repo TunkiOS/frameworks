@@ -197,6 +197,12 @@ static const NSEventSubtype NSTabletProximityEventSubtype = NSEventSubtypeTablet
 
 static const NSEventSubtype NSTouchEventSubtype = NSEventSubtypeTouch;
 
+enum __attribute__((swift_name("NSView.ExclusiveGestureBehavior"))) NSViewExclusiveGestureBehavior : NSInteger {
+ NSViewExclusiveGestureBehaviorInherit = 0,
+ NSViewExclusiveGestureBehaviorExclusive = 1,
+ NSViewExclusiveGestureBehaviorNotExclusive = 2
+};
+
 static const NSTextAlignment NSLeftTextAlignment = NSTextAlignmentLeft;
 
 static const NSTextAlignment NSRightTextAlignment = NSTextAlignmentRight;
@@ -211,8 +217,7 @@ static const NSBackgroundStyle NSBackgroundStyleLight = NSBackgroundStyleNormal;
 
 static const NSBackgroundStyle NSBackgroundStyleDark = NSBackgroundStyleEmphasized;
 
-typedef NSControlStateValue NSCellStateValue;
-
+typedef NSControlStateValue NSCellStateValue __attribute__((swift_name("NSCell.StateValue")));
 static const NSControlStateValue NSMixedState = NSControlStateValueMixed;
 
 static const NSControlStateValue NSOffState = NSControlStateValueOff;
@@ -224,6 +229,49 @@ static const NSControlSize NSRegularControlSize = NSControlSizeRegular;
 static const NSControlSize NSSmallControlSize = NSControlSizeSmall;
 
 static const NSControlSize NSMiniControlSize = NSControlSizeMini;
+
+enum __attribute__((swift_name("NSMenuItem.ImageVisibility"))) NSMenuItemImageVisibility : NSInteger {
+ NSMenuItemImageVisibilityAutomatic = 0,
+ NSMenuItemImageVisibilityVisible = 1,
+ NSMenuItemImageVisibilityHidden = 2
+};
+
+enum __attribute__((swift_name("NSMenu.PresentationStyle"))) NSMenuPresentationStyle : NSInteger {
+ NSMenuPresentationStyleRegular = 0,
+ NSMenuPresentationStylePalette = 1
+};
+
+enum __attribute__((swift_name("NSMenu.SelectionMode"))) NSMenuSelectionMode : NSInteger {
+ NSMenuSelectionModeAutomatic = 0,
+ NSMenuSelectionModeSelectOne = 1,
+ NSMenuSelectionModeSelectAny = 2
+};
+
+enum __attribute__((swift_name("NSControl.BorderShape"))) NSControlBorderShape : NSInteger {
+ NSControlBorderShapeAutomatic ,
+ NSControlBorderShapeCapsule ,
+ NSControlBorderShapeRoundedRectangle ,
+ NSControlBorderShapeCircle
+};
+
+enum __attribute__((swift_name("NSControl.Events"))) NSControlEvents : NSUInteger {
+ NSControlEventTrackingBegan = 1 << 0,
+ NSControlEventTrackingRepeated = 1 << 1,
+ NSControlEventTrackingInside = 1 << 2,
+ NSControlEventTrackingOutside = 1 << 3,
+ NSControlEventTrackingEntered = 1 << 4,
+ NSControlEventTrackingExited = 1 << 5,
+ NSControlEventTrackingEndedInside = 1 << 6,
+ NSControlEventTrackingEndedOutside = 1 << 7,
+ NSControlEventTrackingCancelled = 1 << 8,
+ NSControlEventValueChanged = 1 << 12,
+ NSControlEventPrimaryActionTriggered = 1 << 13,
+ NSControlEventMenuActionTriggered = 1 << 14,
+ NSControlEventAllTrackingEvents = 4095,
+ NSControlEventApplicationReserved = 251658240,
+ NSControlEventSystemReserved = 4026531840U,
+ NSControlEventAllEvents = 4294967295U
+};
 
 static const NSButtonType NSMomentaryLightButton = NSButtonTypeMomentaryLight;
 
@@ -324,6 +372,47 @@ static const NSBitmapFormat NS32BitLittleEndianBitmapFormat = NSBitmapFormatThir
 static const NSBitmapFormat NS16BitBigEndianBitmapFormat = NSBitmapFormatSixteenBitBigEndian;
 
 static const NSBitmapFormat NS32BitBigEndianBitmapFormat = NSBitmapFormatThirtyTwoBitBigEndian;
+
+enum __attribute__((swift_name("NSCursor.FrameResizePosition"))) NSCursorFrameResizePosition : NSUInteger {
+ NSCursorFrameResizePositionTop = (1 << 0),
+ NSCursorFrameResizePositionLeft = (1 << 1),
+ NSCursorFrameResizePositionBottom = (1 << 2),
+ NSCursorFrameResizePositionRight = (1 << 3),
+ NSCursorFrameResizePositionTopLeft = (NSCursorFrameResizePositionTop | NSCursorFrameResizePositionLeft),
+ NSCursorFrameResizePositionTopRight = (NSCursorFrameResizePositionTop | NSCursorFrameResizePositionRight),
+ NSCursorFrameResizePositionBottomLeft = (NSCursorFrameResizePositionBottom | NSCursorFrameResizePositionLeft),
+ NSCursorFrameResizePositionBottomRight = (NSCursorFrameResizePositionBottom | NSCursorFrameResizePositionRight)
+};
+
+enum __attribute__((swift_name("NSImage.SymbolScale"))) NSImageSymbolScale : NSInteger {
+ NSImageSymbolScaleSmall = 1,
+ NSImageSymbolScaleMedium = 2,
+ NSImageSymbolScaleLarge = 3
+};
+
+enum __attribute__((swift_name("NSImage.SymbolVariableValueMode"))) NSImageSymbolVariableValueMode : NSInteger {
+ NSImageSymbolVariableValueModeAutomatic = 0,
+ NSImageSymbolVariableValueModeColor ,
+ NSImageSymbolVariableValueModeDraw
+};
+
+enum __attribute__((swift_name("NSImage.SymbolColorRenderingMode"))) NSImageSymbolColorRenderingMode : NSInteger {
+ NSImageSymbolColorRenderingModeAutomatic = 0,
+ NSImageSymbolColorRenderingModeFlat ,
+ NSImageSymbolColorRenderingModeGradient
+};
+
+enum __attribute__((swift_name("NSImage.DynamicRange"))) NSImageDynamicRange : NSInteger {
+ NSImageDynamicRangeUnspecified = -1,
+ NSImageDynamicRangeStandard = 0,
+ NSImageDynamicRangeConstrainedHigh = 1,
+ NSImageDynamicRangeHigh = 2
+};
+
+enum __attribute__((swift_name("NSScreen.TouchCapabilities"))) NSScreenTouchCapabilities : NSUInteger {
+ NSScreenTouchCapabilitiesNone = 0,
+ NSScreenTouchCapabilitiesMultiTouch = 1 << 0
+};
 
 static const NSUnderlineStyle NSUnderlinePatternSolid = NSUnderlineStylePatternSolid;
 
@@ -1652,13 +1741,13 @@ extern const NSAccessibilityRole NSAccessibilitySortButtonRole;
 @property(weak, nullable) id<NSAccessibilityElementLoading> itemLoadingDelegate;
 @end
 
-@interface NSAccessibilityCustomRotorSearchParameters : NSObject
+__attribute__((swift_name("NSAccessibilityCustomRotor.SearchParameters"))) @interface NSAccessibilityCustomRotorSearchParameters : NSObject
 @property(strong, nullable) NSAccessibilityCustomRotorItemResult *currentItem;
 @property NSAccessibilityCustomRotorSearchDirection searchDirection;
 @property(copy) NSString * _Nonnull filterString;
 @end
 
-@interface NSAccessibilityCustomRotorItemResult : NSObject
+__attribute__((swift_name("NSAccessibilityCustomRotor.ItemResult"))) @interface NSAccessibilityCustomRotorItemResult : NSObject
 - (nonnull instancetype)initWithTargetElement:(nonnull id<NSAccessibilityElement>)targetElement;
 - (nonnull instancetype)initWithItemLoadingToken:(nonnull NSAccessibilityLoadingToken)itemLoadingToken customLabel:(nonnull NSString *)customLabel;
 @property(readonly, weak, nullable) id<NSAccessibilityElement> targetElement;
@@ -1711,7 +1800,7 @@ extern const NSAccessibilityRole NSAccessibilitySortButtonRole;
 @property(readonly, strong, nullable) NSRunningApplication *menuBarOwningApplication;
 @end
 
-@interface NSWorkspaceOpenConfiguration : NSObject<NSCopying>
+__attribute__((swift_name("NSWorkspace.OpenConfiguration"))) @interface NSWorkspaceOpenConfiguration : NSObject<NSCopying>
 + (nonnull instancetype)configuration;
 @property BOOL promptsUserIfNeeded;
 @property BOOL addsToRecentItems;
@@ -1734,7 +1823,7 @@ extern const NSWorkspaceDesktopImageOptionKey NSWorkspaceDesktopImageAllowClippi
 
 extern const NSWorkspaceDesktopImageOptionKey NSWorkspaceDesktopImageFillColorKey;
 
-@interface NSWorkspaceAuthorization : NSObject
+__attribute__((swift_name("NSWorkspace.Authorization"))) @interface NSWorkspaceAuthorization : NSObject
 @end
 
 extern NSString *const NSWorkspaceApplicationKey;
@@ -2162,7 +2251,7 @@ extern NSPasteboardType NSPICTPboardType;
 @property(readonly) NSInteger executableArchitecture;
 - (BOOL)hide;
 - (BOOL)unhide;
-- (BOOL)activateFromApplication:(nonnull NSRunningApplication *)application options:(NSApplicationActivationOptions)options;
+- (BOOL)activateFromApplication:(nonnull NSRunningApplication *)application options:(NSApplicationActivationOptions)options __attribute__((swift_name("activate(from:options:)")));
 - (BOOL)activateWithOptions:(NSApplicationActivationOptions)options;
 - (BOOL)terminate;
 - (BOOL)forceTerminate;
@@ -3302,7 +3391,7 @@ extern const NSTouchBarItemIdentifier NSTouchBarItemIdentifierCandidateList;
 @property NSRect positioningRect;
 @property BOOL hasFullSizeContent;
 - (void)showRelativeToRect:(NSRect)positioningRect ofView:(nonnull NSView *)positioningView preferredEdge:(NSRectEdge)preferredEdge;
-- (void)showRelativeToToolbarItem:(nonnull NSToolbarItem *)toolbarItem;
+- (void)showRelativeToToolbarItem:(nonnull NSToolbarItem *)toolbarItem __attribute__((swift_name("show(relativeTo:)")));
 - (void)performClose:(nullable id)sender;
 - (void)close;
 @end
@@ -3772,7 +3861,7 @@ extern const NSDirectionalEdgeInsets NSDirectionalEdgeInsetsZero;
 - (void)showSamplerWithSelectionHandler:(nonnull void (^)(NSColor * _Nullable __strong))selectionHandler;
 @end
 
-@interface NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType> : NSObject<NSCopying>
+__attribute__((swift_name("NSDiffableDataSourceSnapshotReference"))) @interface NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType> : NSObject<NSCopying>
 @property(readonly, nonatomic) NSInteger numberOfItems;
 @property(readonly, nonatomic) NSInteger numberOfSections;
 @property(readonly, nonatomic) NSArray<SectionIdentifierType> * _Nonnull sectionIdentifiers;
@@ -3800,7 +3889,7 @@ extern const NSDirectionalEdgeInsets NSDirectionalEdgeInsetsZero;
 - (void)reloadSectionsWithIdentifiers:(nonnull NSArray<SectionIdentifierType> *)sectionIdentifiers;
 @end
 
-@interface NSCollectionViewDiffableDataSource<SectionIdentifierType, ItemIdentifierType> : NSObject<NSCollectionViewDataSource>
+__attribute__((swift_name("NSCollectionViewDiffableDataSourceReference"))) @interface NSCollectionViewDiffableDataSource<SectionIdentifierType, ItemIdentifierType> : NSObject<NSCollectionViewDataSource>
 - (nonnull instancetype)initWithCollectionView:(nonnull NSCollectionView *)collectionView itemProvider:(nonnull NSCollectionViewDiffableDataSourceItemProvider)itemProvider;
 - (nonnull NSDiffableDataSourceSnapshot<SectionIdentifierType,ItemIdentifierType> *)snapshot;
 - (void)applySnapshot:(nonnull NSDiffableDataSourceSnapshot<SectionIdentifierType,ItemIdentifierType> *)snapshot animatingDifferences:(BOOL)animatingDifferences;
@@ -4298,12 +4387,12 @@ extern void NSReleaseAlertPanel( id panel);
 @end
 
 @interface NSMenuItemBadge : NSObject<NSCopying>
-+ (nonnull instancetype)updatesWithCount:(NSInteger)itemCount;
-+ (nonnull instancetype)newItemsWithCount:(NSInteger)itemCount;
-+ (nonnull instancetype)alertsWithCount:(NSInteger)itemCount;
++ (nonnull instancetype)updatesWithCount:(NSInteger)itemCount __attribute__((swift_name("updates(count:)")));
++ (nonnull instancetype)newItemsWithCount:(NSInteger)itemCount __attribute__((swift_name("newItems(count:)")));
++ (nonnull instancetype)alertsWithCount:(NSInteger)itemCount __attribute__((swift_name("alerts(count:)")));
 - (nonnull instancetype)initWithCount:(NSInteger)itemCount type:(NSMenuItemBadgeType)type;
-- (nonnull instancetype)initWithCount:(NSInteger)itemCount;
-- (nonnull instancetype)initWithString:(nonnull NSString *)string;
+- (nonnull instancetype)initWithCount:(NSInteger)itemCount __attribute__((swift_name("init(count:)")));
+- (nonnull instancetype)initWithString:(nonnull NSString *)string __attribute__((swift_name("init(string:)")));
 @property(readonly) NSInteger itemCount;
 @property(readonly) NSMenuItemBadgeType type;
 @property(readonly, nullable) NSString *stringValue;
@@ -5186,17 +5275,17 @@ extern const NSImageName _Nonnull NSImageNameTouchBarVolumeUpTemplate;
 
 extern const NSImageName NSImageNameTouchBarPlayheadTemplate;
 
-@interface NSImageSymbolConfiguration : NSObject<NSCopying, NSSecureCoding>
+__attribute__((swift_name("NSImage.SymbolConfiguration"))) @interface NSImageSymbolConfiguration : NSObject<NSCopying, NSSecureCoding>
 + (nonnull instancetype)configurationWithPointSize:(CGFloat)pointSize weight:(NSFontWeight)weight scale:(NSImageSymbolScale)scale;
 + (nonnull instancetype)configurationWithPointSize:(CGFloat)pointSize weight:(NSFontWeight)weight;
 + (nonnull instancetype)configurationWithTextStyle:(nonnull NSFontTextStyle)style scale:(NSImageSymbolScale)scale;
 + (nonnull instancetype)configurationWithTextStyle:(nonnull NSFontTextStyle)style;
 + (nonnull instancetype)configurationWithScale:(NSImageSymbolScale)scale;
-+ (nonnull instancetype)configurationPreferringMonochrome;
-+ (nonnull instancetype)configurationPreferringHierarchical;
++ (nonnull instancetype)configurationPreferringMonochrome __attribute__((swift_name("preferringMonochrome()")));
++ (nonnull instancetype)configurationPreferringHierarchical __attribute__((swift_name("preferringHierarchical()")));
 + (nonnull instancetype)configurationWithHierarchicalColor:(nonnull NSColor *)hierarchicalColor;
 + (nonnull instancetype)configurationWithPaletteColors:(nonnull NSArray<NSColor *> *)paletteColors;
-+ (nonnull instancetype)configurationPreferringMulticolor;
++ (nonnull instancetype)configurationPreferringMulticolor __attribute__((swift_name("preferringMulticolor()")));
 + (nonnull instancetype)configurationWithVariableValueMode:(NSImageSymbolVariableValueMode)variableValueMode;
 + (nonnull instancetype)configurationWithColorRenderingMode:(NSImageSymbolColorRenderingMode)mode;
 - (nonnull instancetype)configurationByApplyingConfiguration:(nonnull NSImageSymbolConfiguration *)configuration;
@@ -6368,7 +6457,7 @@ extern const NSNotificationName NSScrollViewDidEndLiveScrollNotification;
 - (void)drawSegment:(NSInteger)segment inFrame:(NSRect)frame withView:(nonnull NSView *)controlView;
 @end
 
-@interface NSSharingCollaborationModeRestriction : NSObject<NSCopying, NSSecureCoding>
+__attribute__((swift_name("NSSharingServicePicker.CollaborationModeRestriction"))) @interface NSSharingCollaborationModeRestriction : NSObject<NSCopying, NSSecureCoding>
 @property(readonly) NSSharingCollaborationMode disabledMode;
 @property(readonly, copy, nullable) NSString *alertTitle;
 @property(readonly, copy, nullable) NSString *alertMessage;
@@ -6534,7 +6623,7 @@ extern const CGFloat NSGridViewSizeForContent;
 @property(readonly) NSRect unionRectInVisibleSelectedRange;
 @property(readonly) NSRect documentVisibleRect;
 @property(readonly) BOOL supportsAdaptiveImageGlyph;
-- (void)insertAdaptiveImageGlyph:(nonnull NSAdaptiveImageGlyph *)adaptiveImageGlyph replacementRange:(NSRange)replacementRange;
+- (void)insertAdaptiveImageGlyph:(nonnull NSAdaptiveImageGlyph *)adaptiveImageGlyph replacementRange:(NSRange)replacementRange __attribute__((swift_name("insert(_:replacementRange:)")));
 @end
 
 @protocol NSTextInputTraits
@@ -7128,7 +7217,7 @@ extern const NSToolbarUserInfoKey NSToolbarNewIndexKey;
 - (nonnull instancetype)init;
 - (void)insertItemWithItemIdentifier:(nonnull NSToolbarItemIdentifier)itemIdentifier atIndex:(NSInteger)index;
 - (void)removeItemAtIndex:(NSInteger)index;
-- (void)removeItemWithItemIdentifier:(nonnull NSToolbarItemIdentifier)itemIdentifier;
+- (void)removeItemWithItemIdentifier:(nonnull NSToolbarItemIdentifier)itemIdentifier __attribute__((swift_name("removeItem(identifier:)")));
 @property(weak, nullable) id<NSToolbarDelegate> delegate;
 @property(getter=isVisible) BOOL visible;
 - (void)runCustomizationPalette:(nullable id)sender;
@@ -7237,24 +7326,24 @@ extern NSToolbarItemIdentifier NSToolbarCustomizeToolbarItemIdentifier;
 @end
 
 @interface NSViewCornerRadius : NSObject<NSCopying>
-+ (nonnull NSViewCornerRadius *)fixedRadius:(CGFloat)radius;
-+ (nonnull NSViewCornerRadius *)containerConcentricRadiusWithMinimum:(CGFloat)minimumRadius;
++ (nonnull NSViewCornerRadius *)fixedRadius:(CGFloat)radius __attribute__((swift_name("fixed(_:)")));
++ (nonnull NSViewCornerRadius *)containerConcentricRadiusWithMinimum:(CGFloat)minimumRadius __attribute__((swift_name("containerConcentric(_:)")));
 @property(readonly, copy, class) NSViewCornerRadius *containerConcentricRadius;
 @end
 
 @interface NSViewCornerConfiguration : NSObject
-+ (nonnull NSViewCornerConfiguration *)configurationWithRadius:(nonnull NSViewCornerRadius *)radius;
-+ (nonnull NSViewCornerConfiguration *)configurationWithTopLeftRadius:(nullable NSViewCornerRadius *)topLeftRadius topRightRadius:(nullable NSViewCornerRadius *)topRightRadius bottomLeftRadius:(nullable NSViewCornerRadius *)bottomLeftRadius bottomRightRadius:(nullable NSViewCornerRadius *)bottomRightRadius;
++ (nonnull NSViewCornerConfiguration *)configurationWithRadius:(nonnull NSViewCornerRadius *)radius __attribute__((swift_name("corners(radius:)")));
++ (nonnull NSViewCornerConfiguration *)configurationWithTopLeftRadius:(nullable NSViewCornerRadius *)topLeftRadius topRightRadius:(nullable NSViewCornerRadius *)topRightRadius bottomLeftRadius:(nullable NSViewCornerRadius *)bottomLeftRadius bottomRightRadius:(nullable NSViewCornerRadius *)bottomRightRadius __attribute__((swift_name("corners(topLeftRadius:topRightRadius:bottomLeftRadius:bottomRightRadius:)")));
 @property(readonly, copy, class) NSViewCornerConfiguration *capsuleCornerConfiguration;
-+ (nonnull NSViewCornerConfiguration *)capsuleCornerConfigurationWithMaximumRadius:(CGFloat)maximumRadius;
-+ (nonnull NSViewCornerConfiguration *)configurationWithUniformRadius:(nonnull NSViewCornerRadius *)radius;
-+ (nonnull NSViewCornerConfiguration *)configurationWithUniformRadius:(nonnull NSViewCornerRadius *)radius topLeftRadius:(nullable NSViewCornerRadius *)topLeftRadius topRightRadius:(nullable NSViewCornerRadius *)topRightRadius bottomLeftRadius:(nullable NSViewCornerRadius *)bottomLeftRadius bottomRightRadius:(nullable NSViewCornerRadius *)bottomRightRadius;
-+ (nonnull NSViewCornerConfiguration *)configurationWithUniformTopRadius:(nonnull NSViewCornerRadius *)topRadius bottomRadius:(nonnull NSViewCornerRadius *)bottomRadius;
-+ (nonnull NSViewCornerConfiguration *)configurationWithUniformLeftRadius:(nonnull NSViewCornerRadius *)leftRadius rightRadius:(nonnull NSViewCornerRadius *)rightRadius;
-+ (nonnull NSViewCornerConfiguration *)configurationWithUniformTopRadius:(nonnull NSViewCornerRadius *)topRadius bottomLeftRadius:(nullable NSViewCornerRadius *)bottomLeftRadius bottomRightRadius:(nullable NSViewCornerRadius *)bottomRightRadius;
-+ (nonnull NSViewCornerConfiguration *)configurationWithUniformBottomRadius:(nonnull NSViewCornerRadius *)bottomRadius topLeftRadius:(nullable NSViewCornerRadius *)topLeftRadius topRightRadius:(nullable NSViewCornerRadius *)topRightRadius;
-+ (nonnull NSViewCornerConfiguration *)configurationWithUniformLeftRadius:(nonnull NSViewCornerRadius *)leftRadius topRightRadius:(nullable NSViewCornerRadius *)topRightRadius bottomRightRadius:(nullable NSViewCornerRadius *)bottomRightRadius;
-+ (nonnull NSViewCornerConfiguration *)configurationWithUniformRightRadius:(nonnull NSViewCornerRadius *)rightRadius topLeftRadius:(nullable NSViewCornerRadius *)topLeftRadius bottomLeftRadius:(nullable NSViewCornerRadius *)bottomLeftRadius;
++ (nonnull NSViewCornerConfiguration *)capsuleCornerConfigurationWithMaximumRadius:(CGFloat)maximumRadius __attribute__((swift_name("capsule(maximumRadius:)")));
++ (nonnull NSViewCornerConfiguration *)configurationWithUniformRadius:(nonnull NSViewCornerRadius *)radius __attribute__((swift_name("uniformCorners(radius:)")));
++ (nonnull NSViewCornerConfiguration *)configurationWithUniformRadius:(nonnull NSViewCornerRadius *)radius topLeftRadius:(nullable NSViewCornerRadius *)topLeftRadius topRightRadius:(nullable NSViewCornerRadius *)topRightRadius bottomLeftRadius:(nullable NSViewCornerRadius *)bottomLeftRadius bottomRightRadius:(nullable NSViewCornerRadius *)bottomRightRadius __attribute__((swift_name("uniformCorners(radius:topLeftRadius:topRightRadius:bottomLeftRadius:bottomRightRadius:)")));
++ (nonnull NSViewCornerConfiguration *)configurationWithUniformTopRadius:(nonnull NSViewCornerRadius *)topRadius bottomRadius:(nonnull NSViewCornerRadius *)bottomRadius __attribute__((swift_name("uniformEdges(topRadius:bottomRadius:)")));
++ (nonnull NSViewCornerConfiguration *)configurationWithUniformLeftRadius:(nonnull NSViewCornerRadius *)leftRadius rightRadius:(nonnull NSViewCornerRadius *)rightRadius __attribute__((swift_name("uniformEdges(leftRadius:rightRadius:)")));
++ (nonnull NSViewCornerConfiguration *)configurationWithUniformTopRadius:(nonnull NSViewCornerRadius *)topRadius bottomLeftRadius:(nullable NSViewCornerRadius *)bottomLeftRadius bottomRightRadius:(nullable NSViewCornerRadius *)bottomRightRadius __attribute__((swift_name("uniformTopRadius(_:bottomLeftRadius:bottomRightRadius:)")));
++ (nonnull NSViewCornerConfiguration *)configurationWithUniformBottomRadius:(nonnull NSViewCornerRadius *)bottomRadius topLeftRadius:(nullable NSViewCornerRadius *)topLeftRadius topRightRadius:(nullable NSViewCornerRadius *)topRightRadius __attribute__((swift_name("uniformBottomRadius(_:topLeftRadius:topRightRadius:)")));
++ (nonnull NSViewCornerConfiguration *)configurationWithUniformLeftRadius:(nonnull NSViewCornerRadius *)leftRadius topRightRadius:(nullable NSViewCornerRadius *)topRightRadius bottomRightRadius:(nullable NSViewCornerRadius *)bottomRightRadius __attribute__((swift_name("uniformLeftRadius(_:topRightRadius:bottomRightRadius:)")));
++ (nonnull NSViewCornerConfiguration *)configurationWithUniformRightRadius:(nonnull NSViewCornerRadius *)rightRadius topLeftRadius:(nullable NSViewCornerRadius *)topLeftRadius bottomLeftRadius:(nullable NSViewCornerRadius *)bottomLeftRadius __attribute__((swift_name("uniformRightRadius(_:topLeftRadius:bottomLeftRadius:)")));
 @end
 
 @interface NSViewCornerRadii : NSObject<NSCopying>
@@ -7796,8 +7885,8 @@ extern NSPasteboardTypeFindPanelSearchOptionKey NSFindPanelSubstringMatch;
 - (CGFloat)tableView:(nonnull NSTableView *)tableView sizeToFitWidthOfColumn:(NSInteger)column;
 - (BOOL)tableView:(nonnull NSTableView *)tableView shouldReorderColumn:(NSInteger)columnIndex toColumn:(NSInteger)newColumnIndex;
 - (nonnull NSArray<NSTableViewRowAction *> *)tableView:(nonnull NSTableView *)tableView rowActionsForRow:(NSInteger)row edge:(NSTableRowActionEdge)edge;
-- (BOOL)tableView:(nonnull NSTableView *)tableView userCanChangeVisibilityOfTableColumn:(nonnull NSTableColumn *)column;
-- (void)tableView:(nonnull NSTableView *)tableView userDidChangeVisibilityOfTableColumns:(nonnull NSArray<NSTableColumn *> *)columns;
+- (BOOL)tableView:(nonnull NSTableView *)tableView userCanChangeVisibilityOfTableColumn:(nonnull NSTableColumn *)column __attribute__((swift_name("tableView(_:userCanChangeVisibilityOf:)")));
+- (void)tableView:(nonnull NSTableView *)tableView userDidChangeVisibilityOfTableColumns:(nonnull NSArray<NSTableColumn *> *)columns __attribute__((swift_name("tableView(_:userDidChangeVisibilityOf:)")));
 - (void)tableViewSelectionDidChange:(nonnull NSNotification *)notification;
 - (void)tableViewColumnDidMove:(nonnull NSNotification *)notification;
 - (void)tableViewColumnDidResize:(nonnull NSNotification *)notification;
@@ -7892,7 +7981,7 @@ extern const NSUserInterfaceItemIdentifier NSTableViewRowViewKey;
 @property(readonly) NSInteger numberOfColumns;
 @end
 
-@interface NSTableViewDiffableDataSource<SectionIdentifierType, ItemIdentifierType> : NSObject<NSTableViewDataSource>
+__attribute__((swift_name("NSTableViewDiffableDataSourceReference"))) @interface NSTableViewDiffableDataSource<SectionIdentifierType, ItemIdentifierType> : NSObject<NSTableViewDataSource>
 - (nonnull instancetype)initWithTableView:(nonnull NSTableView *)tableView cellProvider:(nonnull NSTableViewDiffableDataSourceCellProvider)cellProvider;
 - (nonnull NSDiffableDataSourceSnapshot<SectionIdentifierType,ItemIdentifierType> *)snapshot;
 - (void)applySnapshot:(nonnull NSDiffableDataSourceSnapshot<SectionIdentifierType,ItemIdentifierType> *)snapshot animatingDifferences:(BOOL)animatingDifferences;
@@ -7999,8 +8088,8 @@ extern const NSUserInterfaceItemIdentifier NSTableViewRowViewKey;
 - (CGFloat)outlineView:(nonnull NSOutlineView *)outlineView sizeToFitWidthOfColumn:(NSInteger)column;
 - (BOOL)outlineView:(nonnull NSOutlineView *)outlineView shouldReorderColumn:(NSInteger)columnIndex toColumn:(NSInteger)newColumnIndex;
 - (BOOL)outlineView:(nonnull NSOutlineView *)outlineView shouldShowOutlineCellForItem:(nonnull id)item;
-- (BOOL)outlineView:(nonnull NSOutlineView *)outlineView userCanChangeVisibilityOfTableColumn:(nonnull NSTableColumn *)column;
-- (void)outlineView:(nonnull NSOutlineView *)outlineView userDidChangeVisibilityOfTableColumns:(nonnull NSArray<NSTableColumn *> *)columns;
+- (BOOL)outlineView:(nonnull NSOutlineView *)outlineView userCanChangeVisibilityOfTableColumn:(nonnull NSTableColumn *)column __attribute__((swift_name("outlineView(_:userCanChangeVisibilityOf:)")));
+- (void)outlineView:(nonnull NSOutlineView *)outlineView userDidChangeVisibilityOfTableColumns:(nonnull NSArray<NSTableColumn *> *)columns __attribute__((swift_name("outlineView(_:userDidChangeVisibilityOf:)")));
 - (void)outlineViewSelectionDidChange:(nonnull NSNotification *)notification;
 - (void)outlineViewColumnDidMove:(nonnull NSNotification *)notification;
 - (void)outlineViewColumnDidResize:(nonnull NSNotification *)notification;
@@ -8093,7 +8182,7 @@ extern NSNotificationName _Nonnull NSOutlineViewItemDidCollapseNotification;
 - (void)selectionManagerDidEndSelection:(nonnull NSTextSelectionManager *)selectionManager;
 - (nullable id<NSTextLocation>)selectionManager:(nonnull NSTextSelectionManager *)selectionManager locationOfTextContainerAtPoint:(NSPoint)point;
 - (NSRect)selectionManager:(nonnull NSTextSelectionManager *)selectionManager frameOfTextContainerAtPoint:(NSPoint)point;
-- (nullable NSDraggingSession *)selectionManager:(nonnull NSTextSelectionManager *)selectionManager makeDraggingSessionWithGesture:(nonnull NSGestureRecognizer *)gesture;
+- (nullable NSDraggingSession *)selectionManager:(nonnull NSTextSelectionManager *)selectionManager makeDraggingSessionWithGesture:(nonnull NSGestureRecognizer *)gesture __attribute__((swift_name("selectionManager(_:makeDraggingSession:)")));
 @end
 
 @protocol NSInputServiceProvider
@@ -9514,14 +9603,14 @@ extern NSNotificationName NSTextContentStorageUnsupportedAttributeAddedNotificat
 @property(readonly, class) UTType * _Nonnull contentType;
 @end
 
-@interface NSWritingToolsCoordinatorAnimationParameters : NSObject
+__attribute__((swift_name("NSWritingToolsCoordinator.AnimationParameters"))) @interface NSWritingToolsCoordinatorAnimationParameters : NSObject
 @property(readonly) CGFloat duration;
 @property(readonly) CGFloat delay;
 @property(copy, nullable) void (^progressHandler)(float);
 @property(copy, nullable) void (^completionHandler)(void);
 @end
 
-@interface NSWritingToolsCoordinatorContext : NSObject
+__attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWritingToolsCoordinatorContext : NSObject
 - (nonnull instancetype)initWithAttributedString:(nonnull NSAttributedString *)attributedString range:(NSRange)range;
 @property(readonly, copy) NSAttributedString * _Nonnull attributedString;
 @property(readonly) NSRange range;
@@ -9543,10 +9632,10 @@ extern NSNotificationName NSTextContentStorageUnsupportedAttributeAddedNotificat
 @property NSWritingToolsResultOptions preferredResultOptions;
 @property(readonly) NSWritingToolsResultOptions resultOptions;
 @property BOOL includesTextListMarkers;
-- (void)updateRange:(NSRange)range withText:(nonnull NSAttributedString *)replacementText reason:(NSWritingToolsCoordinatorTextUpdateReason)reason forContextWithIdentifier:(nonnull NSUUID *)contextID;
-- (void)updateForReflowedTextInContextWithIdentifier:(nonnull NSUUID *)contextID;
-- (nullable NSUUID *)startTextAnimation:(NSWritingToolsCoordinatorTextAnimation)textAnimation forRange:(NSRange)range inContext:(nonnull NSWritingToolsCoordinatorContext *)context writingDirection:(NSWritingDirection)writingDirection;
-- (void)cancelTextAnimationsWithIdentifiers:(nonnull NSArray<NSUUID *> *)identifiers;
+- (void)updateRange:(NSRange)range withText:(nonnull NSAttributedString *)replacementText reason:(NSWritingToolsCoordinatorTextUpdateReason)reason forContextWithIdentifier:(nonnull NSUUID *)contextID __attribute__((swift_name("updateRange(_:with:reason:forContextWithIdentifier:)")));
+- (void)updateForReflowedTextInContextWithIdentifier:(nonnull NSUUID *)contextID __attribute__((swift_name("updateForReflowedTextInContextWithIdentifier(_:)")));
+- (nullable NSUUID *)startTextAnimation:(NSWritingToolsCoordinatorTextAnimation)textAnimation forRange:(NSRange)range inContext:(nonnull NSWritingToolsCoordinatorContext *)context writingDirection:(NSWritingDirection)writingDirection __attribute__((swift_name("startTextAnimation(_:for:in:writingDirection:)")));
+- (void)cancelTextAnimationsWithIdentifiers:(nonnull NSArray<NSUUID *> *)identifiers __attribute__((swift_name("cancelTextAnimations(identifiers:)")));
 - (BOOL)showGrammarPresentationForRange:(NSRange)range inContext:(nonnull NSWritingToolsCoordinatorContext *)context;
 @end
 
@@ -9554,7 +9643,7 @@ extern NSNotificationName NSTextContentStorageUnsupportedAttributeAddedNotificat
 @required
 - (void)writingToolsCoordinator:(nonnull NSWritingToolsCoordinator *)writingToolsCoordinator requestsContextsForScope:(NSWritingToolsCoordinatorContextScope)scope completion:(nonnull void (^)(NSArray<NSWritingToolsCoordinatorContext *> * _Nonnull __strong))completion;
 - (void)writingToolsCoordinator:(nonnull NSWritingToolsCoordinator *)writingToolsCoordinator replaceRange:(NSRange)range inContext:(nonnull NSWritingToolsCoordinatorContext *)context proposedText:(nonnull NSAttributedString *)replacementText reason:(NSWritingToolsCoordinatorTextReplacementReason)reason animationParameters:(NSWritingToolsCoordinatorAnimationParameters * _Nullable)animationParameters completion:(nonnull void (^)(NSAttributedString * _Nullable __strong))completion;
-- (void)writingToolsCoordinator:(nonnull NSWritingToolsCoordinator *)writingToolsCoordinator selectRanges:(nonnull NSArray<NSValue *> *)ranges inContext:(nonnull NSWritingToolsCoordinatorContext *)context completion:(nonnull void (^)(void))completion;
+- (void)writingToolsCoordinator:(nonnull NSWritingToolsCoordinator *)writingToolsCoordinator selectRanges:(nonnull NSArray<NSValue *> *)ranges inContext:(nonnull NSWritingToolsCoordinatorContext *)context completion:(nonnull void (^)(void))completion __attribute__((swift_name("writingToolsCoordinator(_:select:in:completion:)")));
 - (void)writingToolsCoordinator:(nonnull NSWritingToolsCoordinator *)writingToolsCoordinator requestsBoundingBezierPathsForRange:(NSRange)range inContext:(nonnull NSWritingToolsCoordinatorContext *)context completion:(nonnull void (^)(NSArray<NSBezierPath *> * _Nonnull __strong))completion;
 - (void)writingToolsCoordinator:(nonnull NSWritingToolsCoordinator *)writingToolsCoordinator requestsUnderlinePathsForRange:(NSRange)range inContext:(nonnull NSWritingToolsCoordinatorContext *)context completion:(nonnull void (^)(NSArray<NSBezierPath *> * _Nonnull __strong))completion;
 - (void)writingToolsCoordinator:(nonnull NSWritingToolsCoordinator *)writingToolsCoordinator prepareForTextAnimation:(NSWritingToolsCoordinatorTextAnimation)textAnimation forRange:(NSRange)range inContext:(nonnull NSWritingToolsCoordinatorContext *)context completion:(nonnull void (^)(void))completion;
@@ -9730,8 +9819,8 @@ extern NSNotificationName NSTextContentStorageUnsupportedAttributeAddedNotificat
 
 @interface NSApplication (AppKitPlaceholders)
 @property(readonly) BOOL applicationShouldSuppressHighDynamicRangeContent;
-- (void)yieldActivationToApplication:(nonnull NSRunningApplication *)application;
-- (void)yieldActivationToApplicationWithBundleIdentifier:(nonnull NSString *)bundleIdentifier;
+- (void)yieldActivationToApplication:(nonnull NSRunningApplication *)application __attribute__((swift_name("yieldActivation(to:)")));
+- (void)yieldActivationToApplicationWithBundleIdentifier:(nonnull NSString *)bundleIdentifier __attribute__((swift_name("yieldActivation(toApplicationWithBundleIdentifier:)")));
 - (void)hideOtherApplications:(nullable id)sender;
 - (void)unhideAllApplications:(nullable id)sender;
 - (NSModalResponse)runModalForWindow:(nonnull NSWindow *)window;
@@ -10398,7 +10487,7 @@ extern NSNotificationName NSTextContentStorageUnsupportedAttributeAddedNotificat
 @property NSImageResizingMode resizingMode;
 - (nullable NSImage *)imageWithSymbolConfiguration:(nonnull NSImageSymbolConfiguration *)configuration;
 @property(readonly, copy) NSImageSymbolConfiguration *symbolConfiguration;
-- (nonnull NSImage *)imageWithLocale:(nullable NSLocale *)locale;
+- (nonnull NSImage *)imageWithLocale:(nullable NSLocale *)locale __attribute__((swift_name("withLocale(_:)")));
 @property(readonly, copy, nullable) NSLocale *locale;
 + (nonnull NSArray<NSString *> *)imageUnfilteredFileTypes;
 + (nonnull NSArray<NSPasteboardType> *)imageUnfilteredPasteboardTypes;
@@ -11069,7 +11158,7 @@ extern NSNotificationName NSTextContentStorageUnsupportedAttributeAddedNotificat
 
 @interface NSTextContainer (AppKitPlaceholders)
 @property(assign, nullable) NSLayoutManager *layoutManager;
-- (void)replaceLayoutManager:(nonnull NSLayoutManager *)newLayoutManager;
+- (void)replaceLayoutManager:(nonnull NSLayoutManager *)newLayoutManager __attribute__((swift_name("replaceLayoutManager(_:)")));
 - (nonnull instancetype)initWithContainerSize:(NSSize)aContainerSize;
 @property NSSize containerSize;
 - (NSRect)lineFragmentRectForProposedRect:(NSRect)proposedRect sweepDirection:(NSLineSweepDirection)sweepDirection movementDirection:(NSLineMovementDirection)movementDirection remainingRect:(nullable NSRectPointer)remainingRect;
@@ -11412,7 +11501,7 @@ extern NSNotificationName NSTextContentStorageUnsupportedAttributeAddedNotificat
 - (void)endDocument;
 - (void)beginPageInRect:(NSRect)rect atPlacement:(NSPoint)location;
 - (void)endPage;
-- (nullable NSDraggingSession *)beginDraggingSessionWithItems:(nonnull NSArray<NSDraggingItem *> *)items gesture:(nonnull NSGestureRecognizer *)gesture source:(nonnull id<NSDraggingSource>)source;
+- (nullable NSDraggingSession *)beginDraggingSessionWithItems:(nonnull NSArray<NSDraggingItem *> *)items gesture:(nonnull NSGestureRecognizer *)gesture source:(nonnull id<NSDraggingSource>)source __attribute__((swift_name("beginDraggingSession(items:gesture:source:)")));
 - (nonnull NSDraggingSession *)beginDraggingSessionWithItems:(nonnull NSArray<NSDraggingItem *> *)items event:(nonnull NSEvent *)event source:(nonnull id<NSDraggingSource>)source;
 @property(readonly, copy) NSArray<NSPasteboardType> * _Nonnull registeredDraggedTypes;
 - (void)registerForDraggedTypes:(nonnull NSArray<NSPasteboardType> *)newTypes;
@@ -11444,7 +11533,7 @@ extern NSNotificationName NSTextContentStorageUnsupportedAttributeAddedNotificat
 - (void)resetCursorRects;
 - (NSTrackingRectTag)addTrackingRect:(NSRect)rect owner:(nonnull id)owner userData:(nullable void *)data assumeInside:(BOOL)flag;
 - (void)removeTrackingRect:(NSTrackingRectTag)tag;
-- (nonnull CADisplayLink *)displayLinkWithTarget:(nonnull id)target selector:(nonnull SEL)selector;
+- (nonnull CADisplayLink *)displayLinkWithTarget:(nonnull id)target selector:(nonnull SEL)selector __attribute__((swift_name("displayLink(target:selector:)")));
 - (void)dragImage:(nonnull NSImage *)image at:(NSPoint)viewLocation offset:(NSSize)initialOffset event:(nonnull NSEvent *)event pasteboard:(nonnull NSPasteboard *)pboard source:(nonnull id)sourceObj slideBack:(BOOL)slideFlag;
 - (BOOL)dragFile:(nonnull NSString *)filename fromRect:(NSRect)rect slideBack:(BOOL)flag event:(nonnull NSEvent *)event;
 - (BOOL)dragPromisedFilesOfTypes:(nonnull NSArray<NSString *> *)typeArray fromRect:(NSRect)rect source:(nonnull id)sourceObject slideBack:(BOOL)flag event:(nonnull NSEvent *)event;
@@ -11701,8 +11790,8 @@ extern NSNotificationName NSTextContentStorageUnsupportedAttributeAddedNotificat
 @property(readonly, weak) NSWindowTabGroup *tabGroup;
 - (void)transferWindowSharingToWindow:(nonnull NSWindow *)window completionHandler:(nonnull void (^)(NSError * _Nullable __strong))completionHandler;
 @property(readonly) BOOL hasActiveWindowSharingSession;
-- (void)requestSharingOfWindow:(nonnull NSWindow *)window completionHandler:(nonnull void (^)(NSError * _Nullable __strong))completionHandler;
-- (void)requestSharingOfWindowUsingPreview:(nonnull NSImage *)image title:(nonnull NSString *)title completionHandler:(nonnull void (^)(NSError * _Nullable __strong))completionHandler;
+- (void)requestSharingOfWindow:(nonnull NSWindow *)window completionHandler:(nonnull void (^)(NSError * _Nullable __strong))completionHandler __attribute__((swift_name("requestSharingOfWindow(_:completionHandler:)")));
+- (void)requestSharingOfWindowUsingPreview:(nonnull NSImage *)image title:(nonnull NSString *)title completionHandler:(nonnull void (^)(NSError * _Nullable __strong))completionHandler __attribute__((swift_name("requestSharingOfWindow(usingPreview:title:completionHandler:)")));
 @property(readonly) NSUserInterfaceLayoutDirection windowTitlebarLayoutDirection;
 - (void)trackEventsMatchingMask:(NSEventMask)mask timeout:(NSTimeInterval)timeout mode:(nonnull NSRunLoopMode)mode handler:(nonnull void (^)(NSEvent * _Nullable __strong, BOOL * _Nonnull))trackingHandler;
 - (nullable NSEvent *)nextEventMatchingMask:(NSEventMask)mask;
