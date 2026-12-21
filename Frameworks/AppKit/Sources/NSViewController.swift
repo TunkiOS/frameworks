@@ -49,6 +49,8 @@ extension NSViewController {
     /// What shows this controller while it is presented.
     private final var host: PresentationHost?
     private var controllerSourceItemView: NSView?
+    private var screenOrigin = NSPoint.zero
+    private var controllerIdentifier: NSUserInterfaceItemIdentifier?
 
     /// Makes a controller whose view comes from the nib of that name in the bundle.
     @objc(initWithNibName:bundle:) init(nibName nibNameOrNil: NSNib.Name?, bundle nibBundleOrNil: Bundle?) {
@@ -197,6 +199,45 @@ extension NSViewController {
     /// Drops editing in progress; there is none.
     @objc func discardEditing() {}
 
+    /// Ends editing and sends the delegate `editor:didCommit:contextInfo:`, or the selector given, with the outcome.
+    @objc(commitEditingWithDelegate:didCommitSelector:contextInfo:)
+    func commitEditing(withDelegate delegate: Any?, didCommit didCommitSelector: Selector?, contextInfo: UnsafeMutableRawPointer?) {
+        sendDocumentCallback(delegate, didCommitSelector, self, commitEditing(), contextInfo)
+    }
+
+    /// Ends editing; there is nothing pending, so no error.
+    @objc(commitEditingAndReturnError:) func commitEditingWithoutPresentingError() throws {
+        guard commitEditing() else { throw NSError(domain: NSCocoaErrorDomain, code: NSValidationErrorMinimum) }
+    }
+
+    @objc var preferredScreenOrigin: NSPoint {
+        get { screenOrigin }
+        set { screenOrigin = newValue }
+    }
+
+    @objc var identifier: NSUserInterfaceItemIdentifier? {
+        get { controllerIdentifier }
+        set { controllerIdentifier = newValue.map { NSUserInterfaceItemIdentifier(String($0.rawValue)) } }
+    }
+
+    /// Puts the second child's view where the first's is, in the same superview, then runs the completion;
+    /// the change is made at once, whatever animation the options ask for.
+    /// Raises NSInvalidArgumentException unless both are this controller's children and the first's view has a superview.
+    @objc(transitionFromViewController:toViewController:options:completionHandler:)
+    func transition(from fromViewController: NSViewController, to toViewController: NSViewController,
+                    options: NSViewController.TransitionOptions = [], completionHandler completion: (() -> Void)? = nil) {
+        guard fromViewController.parent === self, toViewController.parent === self, let superview = fromViewController.view.superview else {
+            NSException(name: .invalidArgumentException, reason: "Children to transition between must have this parent, and the first a view in a superview").raise()
+            return
+        }
+        let old = fromViewController.view
+        let new = toViewController.view
+        new.frame = old.frame
+        superview.addSubview(new, positioned: .above, relativeTo: old)
+        old.removeFromSuperview()
+        completion?()
+    }
+
     // MARK: Children
 
     /// The parent.
@@ -301,6 +342,14 @@ extension NSViewController {
         popover.show(relativeTo: positioningRect, of: positioningView, preferredEdge: preferredEdge)
     }
 
+    /// Presents the controller in a popover, its content reaching under the arrow when asked.
+    @objc(presentViewController:asPopoverRelativeToRect:ofView:preferredEdge:behavior:hasFullSizeContent:)
+    func present(_ viewController: NSViewController, asPopoverRelativeTo positioningRect: NSRect, of positioningView: NSView,
+                 preferredEdge: NSRectEdge, behavior: NSPopover.Behavior, hasFullSizeContent: Bool) {
+        present(viewController, asPopoverRelativeTo: positioningRect, of: positioningView, preferredEdge: preferredEdge, behavior: behavior)
+        if case .popover(let popover)? = viewController.host { popover.hasFullSizeContent = hasFullSizeContent }
+    }
+
     /// Takes away a controller this one presented, the way it was shown.
     @objc(dismissViewController:) func dismiss(_ viewController: NSViewController) {
         guard presentations.list.dismiss(viewController) != nil else { return }
@@ -354,4 +403,10 @@ extension NSViewController {
 }
 
 extension NSViewController: NibOutletReceiving {}
+
+@objc(NSExtensionAdditions) @implementation
+extension NSViewController {
+    /// Nothing runs the controller as an extension here, so the request is not kept.
+    @objc(beginRequestWithExtensionContext:) func beginRequest(with context: NSExtensionContext) {}
+}
 #endif
