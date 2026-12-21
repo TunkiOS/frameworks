@@ -1,28 +1,32 @@
 #import <Foundation/Foundation.h>
 #import <AppKit/NSColor.h>
-#import <AppKit/AppKitPlaceholderTypes.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
-/// A named list of colors, each under a key, in order. A list made by a
-/// program can be changed.
-@interface NSColorList : NSObject
+/// The name of a color list.
+typedef NSString * NSColorListName NS_SWIFT_BRIDGED_TYPEDEF NS_SWIFT_NAME(NSColorList.Name);
 
-/// The lists the system offers; none here.
+/// An ordered list of colors with names, such as the palettes a color panel offers.
+@interface NSColorList : NSObject <NSSecureCoding>
+
+/// The lists that exist: the ones made with a name and the ones read from files.
 @property (class, readonly, copy) NSArray<NSColorList *> *availableColorLists;
-/// The list made with the name, or nil.
+/// The list of the name, or nil.
 + (nullable NSColorList *)colorListNamed:(NSColorListName)name NS_SWIFT_NAME(colorListNamed(_:));
-/// Makes an empty list with the name.
+/// Makes an empty list with the name and makes it available by that name.
 - (instancetype)initWithName:(NSColorListName)name;
-/// Makes an empty list with the name; the file is not read.
-- (nullable instancetype)initWithName:(NSColorListName)name fromFile:(nullable NSString *)path;
-/// The name, or nil.
-@property (readonly, copy, nullable) NSColorListName name;
-/// Sets the color of the key; a new key goes at the end.
+/// Makes the list of the name from the file at the path, or an empty list if the path is nil; nil if the file cannot be read.
+- (nullable instancetype)initWithName:(NSColorListName)name fromFile:(nullable NSString *)path NS_DESIGNATED_INITIALIZER;
+/// Reads a list from an archive.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
+
+/// The list's name, or nil for a list that has none.
+@property (nullable, readonly, copy) NSColorListName name;
+/// Sets the color of the key, replacing it in place or adding it at the end.
 - (void)setColor:(NSColor *)color forKey:(NSColorName)key;
-/// Inserts the key with the color at the index; a key the list has is moved there.
+/// Inserts the color under the key at the index; a key already in the list moves.
 - (void)insertColor:(NSColor *)color key:(NSColorName)key atIndex:(NSUInteger)loc NS_SWIFT_NAME(insertColor(_:key:at:));
-/// Removes the key and its color.
+/// Takes the key out of the list.
 - (void)removeColorWithKey:(NSColorName)key;
 /// The color of the key, or nil.
 - (nullable NSColor *)colorWithKey:(NSColorName)key;
@@ -30,11 +34,12 @@ NS_ASSUME_NONNULL_BEGIN
 @property (readonly, copy) NSArray<NSColorName> *allKeys;
 /// Whether the list can be changed.
 @property (readonly, getter=isEditable) BOOL editable;
-/// Answers no with an error: color list files are not written here.
+
+/// Writes the list to a file; the error is set when it cannot be written.
 - (BOOL)writeToURL:(nullable NSURL *)url error:(NSError **)errPtr;
-/// Answers no: color list files are not written here.
+/// Writes the list to a file at the path, or to the user's color directory if the path is nil.
 - (BOOL)writeToFile:(nullable NSString *)path;
-/// Nothing: no file was written.
+/// Takes the list out of the available lists and deletes its file.
 - (void)removeFile;
 
 @end
