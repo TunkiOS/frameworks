@@ -60,7 +60,7 @@ NS_SWIFT_UI_ACTOR
 /// Whether the button draws nothing, and only acts.
 @property (getter=isTransparent) BOOL transparent NS_SWIFT_NAME(isTransparent);
 /// The color of the bezel, or nil for the system's.
-@property (nullable, strong) NSColor *bezelColor;
+@property (nullable, copy) NSColor *bezelColor;
 /// Whether the bezel shows only while the pointer is over the button.
 @property BOOL showsBorderOnlyWhileMouseInside;
 /// Sets how the button reacts to a press. A check box or radio button loses its border, puts its image first and aligns by the reading direction.
