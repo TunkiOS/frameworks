@@ -281,6 +281,7 @@ extension AppKit::NSScrollView {
     @available(macOS 27.0, *)
     public typealias Subject = AppKit::NSScrollView
   }
+  /// The typed form of `NSScrollViewDidEndLiveMagnifyNotification`: what the notification carries, as properties.
   public struct DidEndLiveMagnifyMessage {
     public static var name: Foundation::Notification.Foundation::Name {
     get { fatalError("not implemented") }
