@@ -153,6 +153,12 @@
 #import <AppKit/NSScrubber.h>
 #import <AppKit/NSAccessibility.h>
 #import <AppKit/NSAccessibilityElement.h>
+#import <AppKit/NSAttributedStringAdditions.h>
+#import <AppKit/NSTypesetter.h>
+#import <AppKit/NSTextLayoutManager.h>
+#import <AppKit/NSTextCheckingController.h>
+#import <AppKit/NSFontPanel.h>
+#import <AppKit/NSSearchField.h>
 #import <AppKit/AppKitPlaceholderTypes.h>
 #import <AppKit/AppKitPlaceholders.h>
 #import <AppKit/AppKitInitializers.h>
