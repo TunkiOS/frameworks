@@ -550,19 +550,23 @@ differing, 4,044 missing symbols.
 
 | Target | Missing declarations | Differing | Missing symbols |
 |---|---|---|---|
-| arm64-macos | 0 | 9 | 8 |
-| x86_64-macos | 0 | 9 | 8 |
+| arm64-macos | 0 | 15 | 8 |
+| x86_64-macos | 0 | 15 | 8 |
 | arm64-maccatalyst | 0 | 13 | not built |
 | x86_64-maccatalyst | 0 | 13 | not built |
 
-The nine differing declarations are ownership attributes whose storage
-cannot match the SDK's without changing behavior: `NSApplication.keyWindow` and
+The fifteen differing declarations on macOS are ownership attributes whose
+storage cannot match the SDK's without changing behavior: `NSApplication.keyWindow` and
 `mainWindow`, `NSEvent.window` and `NSWindow.firstResponder` are `weak` in the
 SDK and computed here (Swift cannot declare a computed property `weak`),
 `NSCell.controlView` and `NSMenuItem.menu` are `assign`, `NSMenuItem.parentItem`
 `assign` and `NSView.window` and `superview` `unsafe_unretained`, where
 this framework keeps zeroing weak references so that a view that outlives its
-window cannot dangle.
+window cannot dangle. The text system's back references, `NSText.delegate`,
+`NSLayoutManager.textStorage`, `NSTextContainer.layoutManager` and
+`NSTextView.textContainer`, `layoutManager` and `textStorage`, are `assign` in
+the SDK; here they are weak, strong for the text view's container, or
+computed from it.
 
 The eight missing symbols are the initializing entry points of eight
 `convenience init`s of extensions: `NSColor(resource:)`, `NSImage(resource:)`,
@@ -575,5 +579,4 @@ has made it emit the other.
 Mac Catalyst is not built: the Catalyst SDK declares AppKit's `NSColor`,
 `NSImage` and `NSAppearance` as unavailable, with UIKit types in their place.
 The 13 differences there are those (properties of `UIColor` and `UIImage` type,
-protocol lists of `NSColor`, `NSImage`, `NSSliderAccessory` and `NSToolbarItem`),
-besides the nine above.
+protocol lists of `NSColor`, `NSImage`, `NSSliderAccessory` and `NSToolbarItem`).
