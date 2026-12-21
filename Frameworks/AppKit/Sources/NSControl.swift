@@ -417,5 +417,12 @@ extension NSControl {
     @objc(drawRect:) public override func draw(_ dirtyRect: NSRect) {
         controlCell?.draw(withFrame: bounds, in: self)
     }
+
+    /// Makes a control from an archive: the view, then its cell, enabled state and tag.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        applyArchivedControlState(coder)
+        if cell == nil { makeOwnCell() }
+    }
 }
 #endif
