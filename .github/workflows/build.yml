@@ -62,6 +62,22 @@ jobs:
           plist="$HOME/Library/Developer/Toolchains/swift-6.4.4-RELEASE.xctoolchain/Info.plist"
           echo "TOOLCHAINS=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist")" >> "$GITHUB_ENV"
 
+      # MobileDevicePrivate links libimobiledevice and libplist, from
+      # Homebrew, which has them for arm64 only: the x86_64 framework links
+      # stubs of them (Scripts/library-stubs.sh). They are macOS libraries, so
+      # MobileDevice is built for macOS only.
+      - name: Install libimobiledevice
+        if: startsWith(matrix.artifact, 'macos-')
+        run: |
+          brew install pkgconf libimobiledevice
+          target="${{ matrix.target }}"
+          case "$target" in
+            arm64-*) ;;
+            *)
+              Scripts/library-stubs.sh "${target%%-*}" .build/library-stubs libimobiledevice-1.0 libplist-2.0
+              echo "PKG_CONFIG_PATH=$PWD/.build/library-stubs/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}" >> "$GITHUB_ENV" ;;
+          esac
+
       - name: Show Xcode
         run: |
           xcodebuild -version
@@ -146,22 +162,6 @@ jobs:
         env:
           TKP_INCLUDE: ${{ github.workspace }}/.build/platform/include
         run: Scripts/test-mobilewifi.sh
-
-      # MobileDevicePrivate links libimobiledevice and libplist, from
-      # Homebrew, which has them for arm64 only: the x86_64 framework links
-      # stubs of them (Scripts/library-stubs.sh). They are macOS libraries, so
-      # MobileDevice is built for macOS only.
-      - name: Install libimobiledevice
-        if: startsWith(matrix.artifact, 'macos-')
-        run: |
-          brew install pkgconf libimobiledevice
-          target="${{ matrix.target }}"
-          case "$target" in
-            arm64-*) ;;
-            *)
-              Scripts/library-stubs.sh "${target%%-*}" .build/library-stubs libimobiledevice-1.0 libplist-2.0
-              echo "PKG_CONFIG_PATH=$PWD/.build/library-stubs/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}" >> "$GITHUB_ENV" ;;
-          esac
 
       - name: Build MobileDevice
         if: startsWith(matrix.artifact, 'macos-')
