@@ -29,8 +29,10 @@ NS_SWIFT_UI_ACTOR
 /// Makes a controller with an empty stack; the nib is not read.
 - (instancetype)initWithNibName:(nullable NSString *)nibNameOrNil bundle:(nullable NSBundle *)nibBundleOrNil NS_DESIGNATED_INITIALIZER;
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
+/// Reading a controller from an archive is not written yet.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 
-@property (nullable, nonatomic) id<UINavigationControllerDelegate> delegate;
+@property (nullable, nonatomic, weak) id<UINavigationControllerDelegate> delegate;
 
 /// The stack, root first. Setting it replaces the stack: controllers that
 /// are gone leave, new ones join as children, the last is shown.
