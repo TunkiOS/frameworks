@@ -102,11 +102,11 @@ extension CADisplayLink {
     @objc var preferredFrameRateRange: CAFrameRateRange {
         get {
             let rate = Float(run.clock.preferredFramesPerSecond)
-            return CAFrameRateRange(minimum: 0, maximum: rate, preferred: rate)
+            return CAFrameRateRange(minimum: 0, maximum: rate, __preferred: rate)
         }
         set {
             preferredFramesPerSecond = FrameClock.framesPerSecond(
-                minimum: newValue.minimum, maximum: newValue.maximum, preferred: newValue.preferred)
+                minimum: newValue.minimum, maximum: newValue.maximum, preferred: newValue.__preferred)
         }
     }
 }
