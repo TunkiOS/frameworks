@@ -94,7 +94,7 @@ extension NSButtonCell {
         set { buttonImageScaling = newValue }
     }
     /// The key equivalent.
-    @objc var keyEquivalent: String {
+    @objc public override var keyEquivalent: String {
         get { buttonKeyEquivalent }
         set { buttonKeyEquivalent = newValue }
     }
