@@ -5211,6 +5211,7 @@ extension AppKit::NSControl {
     @available(macOS 27.0, *)
     public typealias Subject = AppKit::NSControl
   }
+  /// The typed form of `NSControlTextDidChangeNotification`: what the notification carries, as properties.
   public struct TextDidChangeMessage {
     public static var name: Foundation::Notification.Foundation::Name {
     get { fatalError("not implemented") }
