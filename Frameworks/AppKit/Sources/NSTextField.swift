@@ -1,25 +1,15 @@
 #if os(macOS)
 import Foundation
 
-// A text field: a control with a text cell. A field that is editable and the
-// first responder is editing. There is no field editor here, so the field
-// itself stays the window's first responder while it edits, and the keys it
-// is given change its text directly: characters add to it (or replace all of
-// it when everything is selected, as it is when editing begins), the delete
-// key takes one off, return sends the action, and the delegate and observers
-// hear of the first change, every change, and the end of editing.
-
-private func post(_ name: String, from field: NSTextField, to call: (any NSTextFieldDelegate, Notification) -> Void) {
-    let notification = Notification(name: Notification.Name(name), object: field, userInfo: ["NSTextMovement": NSNumber(value: 0)])
-    if let delegate = field.delegate { call(delegate, notification) }
-    NotificationCenter.default.post(notification)
-}
+// A text field: a control with a text cell. A field that is editable edits
+// through its window's field editor: becoming first responder puts the editor
+// over the text and hands it the focus, the field is the editor's delegate,
+// and the field's own delegate and observers hear of the first change, every
+// change and the end of editing.
 
 @objc @implementation
 extension NSTextField {
-    private var fieldEditing = false
     private var fieldChanged = false
-    private var fieldSelectsAll = false
     private var fieldTextBeforeEditing = ""
     private var fieldMaximumLines = 0
     private var fieldPreferredWidth: CGFloat = 0
@@ -36,9 +26,11 @@ extension NSTextField {
         setUpField()
     }
 
-    /// A field made in code is an editable, bezeled box that draws its background. Its cell is made editable, which makes it selectable.
+    /// A field made in code is an empty, editable, bezeled box that draws its background. Its cell is made editable, which makes it selectable.
+    /// QUIRK: a field made in code holds the empty string, although its cell alone would hold "Field"; observed on macOS 27.0.1, pinned by TextFieldTests.
     private func setUpField() {
         guard let cell = cell as? NSTextFieldCell else { return }
+        cell.stringValue = ""
         cell.isEditable = true
         cell.isBezeled = true
         cell.drawsBackground = true
@@ -166,95 +158,123 @@ extension NSTextField {
 
     // MARK: Editing
 
-    /// Whether the field is editing.
-    @objc var _compatIsEditing: Bool { fieldEditing }
+    /// Whether the field is editing: its window's field editor edits for it.
+    @objc var _compatIsEditing: Bool { currentEditor() != nil }
 
-    /// The selection while editing: all of the text until the user types, then an empty range after it. Outside editing, an empty range at the start.
-    @objc var _compatSelectedRange: NSRange {
-        guard fieldEditing else { return NSRange(location: 0, length: 0) }
-        let length = stringValue.utf16.count
-        return fieldSelectsAll ? NSRange(location: 0, length: length) : NSRange(location: length, length: 0)
+    /// The field editor's selection while editing; outside editing, an empty range at the start.
+    @objc var _compatSelectedRange: NSRange { currentEditor()?.selectedRange ?? NSRange(location: 0, length: 0) }
+
+    /// The rectangle the field editor covers: the text area inside the bezel or border.
+    /// QUIRK: inside a bezel the editor is inset 4 points from the sides and centred on a 16 point line, at most 4 points from the top and bottom; inside a plain border 2 from the sides, 3 from the top and 2 from the bottom; without either it covers the bounds; observed on macOS 27.0.1, pinned by TextFieldTests.
+    @nonobjc final var editingFrame: NSRect {
+        let area = bounds
+        if isBezeled {
+            let inset = min(4, max(0, ((area.height - 16) / 2).rounded(.down)))
+            return NSRect(x: area.minX + 4, y: area.minY + inset, width: max(0, area.width - 8), height: max(0, area.height - 2 * inset))
+        }
+        if isBordered { return NSRect(x: area.minX + 2, y: area.minY + 3, width: max(0, area.width - 4), height: max(0, area.height - 5)) }
+        return area
     }
 
-    /// Takes the keyboard focus and selects everything.
+    /// Puts the window's field editor over the text with all of it selected.
+    @nonobjc private final func beginFieldEditing() {
+        guard let window, let cell, let editor = window.fieldEditor(true, for: self) else { return }
+        fieldTextBeforeEditing = stringValue
+        fieldChanged = false
+        cell.select(withFrame: editingFrame, in: self, editor: editor, delegate: self, start: 0, length: (stringValue as NSString).length)
+    }
+
+    /// Selects all the text: an editing field's editor selects everything, another field takes the focus, which selects everything.
     @objc(selectText:) func selectText(_ sender: Any?) {
-        _ = window?.makeFirstResponder(self)
-        if fieldEditing { fieldSelectsAll = true }
+        if let editor = currentEditor() {
+            editor.selectAll(sender)
+        } else if window?.firstResponder !== self {
+            _ = window?.makeFirstResponder(self)
+        }
     }
 
     /// An editable, enabled field takes the focus.
     /// QUIRK: a field that is only selectable (a selectable label) does not accept first responder, nor does a disabled one; observed on macOS 27.0.1, pinned by TextFieldTests.
     @objc public override var acceptsFirstResponder: Bool { isEnabled && isEditable && !refusesFirstResponder }
 
-    /// Begins editing, with everything selected, if the field is editable.
+    /// Begins editing: the window's field editor is put over the text with all of it selected and becomes first responder in the field's place.
+    /// QUIRK: after makeFirstResponder: with a text field the window's first responder is the field editor, a text view whose delegate is the field; observed on macOS 27.0.1, pinned by TextFieldTests.
     @objc public override func becomeFirstResponder() -> Bool {
-        if isEditable {
-            fieldEditing = true
-            fieldChanged = false
-            fieldSelectsAll = true
-            fieldTextBeforeEditing = stringValue
-        }
+        if isSelectable { beginFieldEditing() }
         return true
     }
 
-    /// Ends editing. If the text changed, the delegate is asked whether the value is valid, and a no keeps the focus on the field. Everyone hears that editing ended, with no text movement; and if the cell asks for it and the text changed, the action is sent.
-    /// QUIRK: the end of editing is announced whether or not the text changed, and a validity question comes only after a change; observed on macOS 27.0.1 with a delegate on NSTextField, pinned by TextFieldTests.
-    @objc public override func resignFirstResponder() -> Bool {
-        guard fieldEditing else { return true }
-        if fieldChanged, let delegate, delegate.control?(self, isValidObject: objectValue) == false { return false }
-        fieldEditing = false
-        fieldSelectsAll = false
-        post("NSControlTextDidEndEditingNotification", from: self) { $0.controlTextDidEndEditing?($1) }
-        if fieldChanged, fieldCell?.sendsActionOnEndEditing == true { _ = sendAction(action, to: target) }
-        fieldChanged = false
-        needsDisplay = true
-        return true
-    }
-
-    /// Stops editing and puts the text back as it was when editing began; whether the field was editing.
+    /// Stops editing and puts the text back as it was when editing began, without telling the delegate; whether the field was editing. The window becomes first responder.
+    /// QUIRK: aborting tells no one and leaves the window as its own first responder; observed on macOS 27.0.1, pinned by TextFieldTests.
     @objc public override func abortEditing() -> Bool {
-        guard fieldEditing else { return false }
-        fieldEditing = false
-        fieldSelectsAll = false
-        fieldChanged = false
+        guard let editor = currentEditor() else { return false }
         stringValue = fieldTextBeforeEditing
+        fieldChanged = false
+        cell?.endEditing(editor)
         return true
     }
 
-    /// A change of the text by the user: the first one announces the beginning of editing, and each is announced.
-    private func userChanged(to text: String) {
-        if !fieldChanged {
-            fieldChanged = true
-            post("NSControlTextDidBeginEditingNotification", from: self) { $0.controlTextDidBeginEditing?($1) }
-        }
-        fieldSelectsAll = false
-        stringValue = text
-        post("NSControlTextDidChangeNotification", from: self) { $0.controlTextDidChange?($1) }
+    /// Takes the field editor's text as the value.
+    @objc public override func validateEditing() {
+        guard let editor = currentEditor() else { return }
+        if stringValue != editor.string { stringValue = editor.string }
     }
 
-    /// While editing: return sends the action and selects all again, delete takes the last character (or everything if all is selected), and ordinary characters are added (or replace all). Other keys go up the responder chain.
-    @objc(keyDown:) public override func keyDown(with event: NSEvent) {
-        guard fieldEditing, let typed = event.characters, !typed.isEmpty else {
-            super.keyDown(with: event)
-            return
+    /// Posts a control text notification with the field editor, to the delegate and the notification center.
+    @nonobjc private final func post(_ name: String, editor: NSText?, movement: Int? = nil, to call: (any NSTextFieldDelegate, Notification) -> Void) {
+        var info: [String: Any] = [:]
+        if let editor { info["NSFieldEditor"] = editor }
+        if let movement { info["NSTextMovement"] = NSNumber(value: movement) }
+        let notification = Notification(name: Notification.Name(name), object: self, userInfo: info)
+        if let delegate { call(delegate, notification) }
+        NotificationCenter.default.post(notification)
+    }
+
+    /// Whether the field editor may begin a change: the delegate is asked.
+    @objc(textShouldBeginEditing:) func textShouldBeginEditing(_ textObject: NSText) -> Bool {
+        delegate?.control?(self, textShouldBeginEditing: textObject) ?? true
+    }
+
+    /// The first change: the delegate and observers hear that editing began.
+    @objc(textDidBeginEditing:) func textDidBeginEditing(_ notification: Notification) {
+        fieldChanged = true
+        post("NSControlTextDidBeginEditingNotification", editor: notification.object as? NSText) { $0.controlTextDidBeginEditing?($1) }
+    }
+
+    /// A change: the value follows the editor's text, the delegate and observers hear of it, and a continuous field sends its action.
+    @objc(textDidChange:) func textDidChange(_ notification: Notification) {
+        let editor = notification.object as? NSText
+        if let editor { stringValue = editor.string }
+        post("NSControlTextDidChangeNotification", editor: editor) { $0.controlTextDidChange?($1) }
+        if isContinuous { _ = sendAction(action, to: target) }
+    }
+
+    /// Whether editing may end after a change: the delegate is asked whether the value is valid, then whether editing may end.
+    /// QUIRK: control:isValidObject: comes before control:textShouldEndEditing:, with the edited string as the object; observed on macOS 27.0.1, pinned by TextFieldTests.
+    @objc(textShouldEndEditing:) func textShouldEndEditing(_ textObject: NSText) -> Bool {
+        if delegate?.control?(self, isValidObject: textObject.string) == false { return false }
+        return delegate?.control?(self, textShouldEndEditing: textObject) ?? true
+    }
+
+    /// Editing ended: the value is taken, the editor leaves, the delegate and observers hear of it with the movement, and the action is sent after return, or after a change when the cell asks for that. Return, tab and backtab go on editing the field, as there is no key view loop to move along.
+    /// QUIRK: return sends the action whether or not the text changed, and leaves the field editing with all its text selected; a tab with no next key view does the same without the action; observed on macOS 27.0.1, pinned by TextFieldTests.
+    @objc(textDidEndEditing:) func textDidEndEditing(_ notification: Notification) {
+        let editor = notification.object as? NSText
+        let movement = (notification.userInfo?["NSTextMovement"] as? NSNumber)?.intValue ?? TextMovement.other
+        if let editor {
+            if stringValue != editor.string { stringValue = editor.string }
+            cell?.endEditing(editor)
         }
-        switch typed {
-        case "\r", "\u{3}":
-            _ = sendAction(action, to: target)
-            fieldSelectsAll = true
-        case "\u{7f}", "\u{8}":
-            var text = stringValue
-            guard !text.isEmpty else { return }
-            if fieldSelectsAll { text = "" } else { text.removeLast() }
-            userChanged(to: text)
-        default:
-            let printable = typed.unicodeScalars.allSatisfy { $0.value >= 0x20 && !(0xF700...0xF8FF).contains($0.value) && $0.value != 0x7f }
-            guard printable, !event.modifierFlags.contains(.command), !event.modifierFlags.contains(.control) else {
-                super.keyDown(with: event)
-                return
-            }
-            userChanged(to: fieldSelectsAll ? typed : stringValue + typed)
-        }
+        let changed = fieldChanged
+        fieldChanged = false
+        post("NSControlTextDidEndEditingNotification", editor: editor, movement: movement) { $0.controlTextDidEndEditing?($1) }
+        if movement == TextMovement.return || (changed && cell?.sendsActionOnEndEditing == true) { _ = sendAction(action, to: target) }
+        if [TextMovement.return, TextMovement.tab, TextMovement.backtab].contains(movement), window != nil { beginFieldEditing() }
+    }
+
+    /// Lets the delegate take a command of the field editor first.
+    @objc(textView:doCommandBySelector:) func textView(_ textView: NSTextView, doCommandBy commandSelector: Selector) -> Bool {
+        delegate?.control?(self, textView: textView, doCommandBy: commandSelector) ?? false
     }
 }
 #endif
