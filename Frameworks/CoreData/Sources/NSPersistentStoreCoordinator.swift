@@ -221,16 +221,22 @@ extension NSPersistentStoreCoordinator {
 #endif
 
 #if os(macOS)
+    // QUIRK: external records for Spotlight are no longer read: the elements of any file are nil.
+    // Observed on macOS 27 by passing a missing file; pinned by Tests/Remaining.swift.
+    /// The elements of an external record file; there are none, as external records are gone.
     @objc(elementsDerivedFromExternalRecordURL:)
-    class func elementsDerived(fromExternalRecordAt fileURL: URL) -> [AnyHashable : Any] {
-        fatalError("not implemented")
+    class func elementsDerived(fromExternalRecordAt fileURL: URL) -> [AnyHashable : Any]! {
+        nil
     }
 #endif
 
 #if os(macOS)
     @objc(importStoreWithIdentifier:fromExternalRecordsDirectory:toURL:options:withType:error:)
+    // QUIRK: importing a store from external records fails with NSFeatureUnsupportedError (3328).
+    // Observed on macOS 27 by importing from an empty directory; pinned by Tests/Remaining.swift.
+    /// Fails: stores are no longer made from external records.
     func importStore(withIdentifier storeIdentifier: String?, fromExternalRecordsDirectoryAt externalRecordsURL: URL, to destinationURL: URL, options: [AnyHashable : Any]? = nil, ofType storeType: String) throws -> NSPersistentStore {
-        fatalError("not implemented")
+        throw NSError(domain: NSCocoaErrorDomain, code: NSFeatureUnsupportedError)
     }
 #endif
 
@@ -357,9 +363,14 @@ extension NSPersistentStoreCoordinator {
         try StoreFiles.setMetadata(metadata ?? [:], type: storeType, at: url)
     }
 
+    // QUIRK: removing ubiquitous content always fails with error 134060 and leaves the store file
+    // alone. Observed on macOS 27 with an existing and a missing store file; pinned by
+    // Tests/Remaining.swift.
+    /// Fails: iCloud ubiquitous content is no longer supported, so nothing is removed.
     @objc(removeUbiquitousContentAndPersistentStoreAtURL:options:error:)
     class func removeUbiquitousContentAndPersistentStore(at storeURL: URL, options: [AnyHashable : Any]? = nil) throws {
-        fatalError("not implemented")
+        throw NSError(domain: NSCocoaErrorDomain, code: NSCoreDataError, userInfo: [
+            NSLocalizedFailureReasonErrorKey: "Ubiquitous content is no longer supported; use NSPersistentCloudKitContainer instead."])
     }
 }
 
