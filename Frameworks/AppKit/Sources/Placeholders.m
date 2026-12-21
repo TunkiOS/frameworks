@@ -4032,9 +4032,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 + (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
 @end
 
-@implementation NSVisualEffectView
-@end
-
 @implementation NSItemBadge
 + (nonnull NSItemBadge *)badgeWithCount:(NSInteger)count { AppKitPlaceholder(__func__); }
 + (nonnull NSItemBadge *)badgeWithText:(nonnull NSString *)text { AppKitPlaceholder(__func__); }
@@ -6262,6 +6259,9 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)setPreferredScreenOrigin:(NSPoint)value { AppKitPlaceholder(__func__); }
 - (NSSize)preferredMinimumSize { AppKitPlaceholder(__func__); }
 - (NSSize)preferredMaximumSize { AppKitPlaceholder(__func__); }
+@end
+
+@implementation NSVisualEffectView (AppKitPlaceholders)
 @end
 
 @implementation NSWindow (AppKitPlaceholders)
