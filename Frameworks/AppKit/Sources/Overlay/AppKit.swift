@@ -2779,6 +2779,7 @@ extension AppKit::NSAdaptiveImageGlyph {
 }
 @available(macOS 15.0, iOS 18.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, *)
 extension Foundation::AttributeScopes.AppKit::AppKitAttributes {
+  /// The attribute key: The adaptive image glyph the run shows.
   @frozen public enum AdaptiveImageGlyphAttribute : Foundation::CodableAttributedStringKey, Foundation::ObjectiveCConvertibleAttributedStringKey, Swift::Sendable {
     public typealias Value = Foundation::AttributedString.CoreText::AdaptiveImageGlyph
     public typealias ObjectiveCValue = AppKit::NSAdaptiveImageGlyph
