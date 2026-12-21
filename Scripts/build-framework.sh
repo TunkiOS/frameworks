@@ -15,6 +15,16 @@
 # INSTALL_NAME overrides the install name, for a copy that runs beside the
 # system's own.
 #
+# A framework over a C library of the machine lists it in
+# Frameworks/<Module>/SystemLibraries, a line for each: the directory (in
+# Frameworks/<Module>) holding the library's module map, then its pkg-config
+# name. When pkg-config finds every one and the target is macOS, the module
+# maps and the headers are put on the Swift compiler's path (so that the
+# Swift code sees the module, as `canImport` tells it) and the library is
+# linked. Otherwise the framework is built without them, and the Swift code
+# falls back to opening the library at run time. SYSTEM_LIBRARIES=0 forces
+# the fallback.
+#
 # A framework built over another one of this repository's lists it in
 # Frameworks/<Module>/Dependencies, one name a line (a Swift framework in
 # Frameworks/<Name>, or <Name>Private in Frameworks/<Name>/Private, built by
@@ -66,6 +76,24 @@ fi
 rm -rf "$work"
 mkdir -p "$work" "$out"
 
+# System libraries, when they can be linked (see above).
+system_flags=()
+if [ -f "$dir/SystemLibraries" ] && [ "${SYSTEM_LIBRARIES:-1}" != 0 ] && [ "$platform" = macosx ] && case $target in *-macabi) false ;; *) true ;; esac && command -v pkg-config >/dev/null; then
+    found=1
+    candidate_flags=()
+    while read -r library_dir package; do
+        [ -n "$library_dir" ] || continue
+        if pkg-config --exists "$package"; then
+            candidate_flags+=(-I "$dir/$library_dir")
+            for flag in $(pkg-config --cflags "$package"); do candidate_flags+=(-Xcc "$flag"); done
+            for flag in $(pkg-config --libs "$package"); do candidate_flags+=("$flag"); done
+        else
+            found=0
+        fi
+    done < "$dir/SystemLibraries"
+    [ "$found" = 1 ] && system_flags=(${candidate_flags[@]+"${candidate_flags[@]}"} -Xlinker -not_for_dyld_shared_cache)
+fi
+
 if [ -f "$dir/Dependencies" ]; then
     while IFS= read -r dependency; do
         [ -n "$dependency" ] || continue
@@ -103,7 +131,7 @@ darwin_swiftc "$platform" -target "$target" -sdk "$sdk" \
     -enable-library-evolution -swift-version 5 -O -wmo \
     -emit-library -emit-module -emit-module-path "$work/$module.swiftmodule" \
     -emit-module-interface-path "$work/$module.swiftinterface" \
-    -F "$out" -I "$dir/include" -I "$tkp" ${module_flags[@]+"${module_flags[@]}"} ${swift_platform_flags[@]+"${swift_platform_flags[@]}"} "${sources[@]}" ${objects[@]+"${objects[@]}"} \
+    -F "$out" -I "$dir/include" -I "$tkp" ${module_flags[@]+"${module_flags[@]}"} ${swift_platform_flags[@]+"${swift_platform_flags[@]}"} ${system_flags[@]+"${system_flags[@]}"} "${sources[@]}" ${objects[@]+"${objects[@]}"} \
     -Xlinker -install_name -Xlinker "$install" \
     -o "$bundle/Versions/A/$module"
 

@@ -1,0 +1,4 @@
+module MobileDevice {
+    umbrella header "MobileDevice/MobileDevice.h"
+    export *
+}
