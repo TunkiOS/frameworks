@@ -77,7 +77,8 @@ extension NSPersistentStoreCoordinator {
         }
         var strings: [String: String] = [:]
         for (key, value) in options ?? [:] {
-            if let key = key as? String, let value = value as? String { strings[key] = value }
+            guard let key = key as? String else { continue }
+            if let value = value as? String { strings[key] = value } else if let value = value as? NSNumber { strings[key] = value.stringValue }
         }
         let engineStore = try translatingErrors {
             try engineCoordinator.addStore(type: engineType, url: storeURL, configuration: configuration,
@@ -277,9 +278,21 @@ extension NSPersistentStoreCoordinator {
     }
 
     /// The history token of the stores; nil, as the stores here keep no history.
+    // QUIRK: the token names every tracking store among those given (all of them for nil or an
+    // empty array) with its last transaction number, 0 before the first save; with no tracking store
+    // there is no token. Observed on macOS 27 by reading the token before and after saves, of
+    // tracking and untracked stores; pinned by Tests/History.swift.
+    /// A token marking the last transaction of each store that records history.
     @objc(currentPersistentHistoryTokenFromStores:)
     func currentPersistentHistoryToken(fromStores stores: [Any]?) -> NSPersistentHistoryToken? {
-        nil
+        let chosen = (stores ?? []).compactMap { $0 as? NSPersistentStore }
+        var numbers: [String: Int64] = [:]
+        for store in chosen.isEmpty ? addedStores : chosen {
+            guard let engineStore = store.engineStore, engineStore.tracksHistory,
+                  let number = try? engineStore.lastHistoryTransactionNumber() else { continue }
+            numbers[engineStore.identifier] = number
+        }
+        return numbers.isEmpty ? nil : NSPersistentHistoryToken.make(numbers)
     }
 
     /// Finishes migrations left for later; stores here are never left mid-migration.
