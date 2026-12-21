@@ -36,7 +36,7 @@ extension SKCropNode {
     /// Replaces the engine node with a crop node.
     @nonobjc final fileprivate func install() {
         let node = SpriteGraph.CropNode()
-        node.owner = self
+        node.retainedOwner = self
         engineNode = node
     }
 }
