@@ -4,6 +4,9 @@ import UIKit
 // UIScreen, UIWindow, event routing and the touch's view and location.
 
 final class Recorder: UIView {
+    override init(frame: CGRect) { super.init(frame: frame) }
+    override init() { super.init() }
+    required init?(coder: NSCoder) { fatalError("archives are not read") }
     var log: [String] = []
     var handles = true
     var accepts = false
@@ -18,6 +21,9 @@ final class Recorder: UIView {
 }
 
 final class KeyWatcher: UIWindow {
+    override init(frame: CGRect) { super.init(frame: frame) }
+    override init() { super.init() }
+    required init?(coder: NSCoder) { fatalError("archives are not read") }
     var log: [String] = []
     override func becomeKeyWindow() { log.append("become") }
     override func resignKeyWindow() { log.append("resign") }
