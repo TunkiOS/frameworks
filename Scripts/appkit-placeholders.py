@@ -303,6 +303,11 @@ class Output:
         self.type_params.update(L.spelling(m) for m in children if m.kind == TYPE_PARAM)
         if f"class {name}" in self.missing:
             first = strip_attributes(pretty(cursor)).strip().split("\n")[0].strip()
+            # The printer leaves out a protocol that is only declared ahead at that point.
+            adopted = self.class_protocols.get(name, [])
+            first = re.sub(r"<[^>]*>\s*$", "", first).rstrip()
+            if adopted:
+                first += "<" + ", ".join(adopted) + ">"
             header, stubs = self.members(cursor, name, True)
             self.forward_classes.append(name)
             self.declared_classes.add(name)
@@ -637,6 +642,8 @@ def main():
 
     out = Output(missing, defined)
     out.taken = taken
+    out.class_protocols = {k.split(" ", 1)[1]: v.get("protocols", []) for k, v in manifest["declarations"].items()
+                           if v["kind"] == "class"}
     out.superclasses = {k.split(" ", 1)[1]: v.get("superclass") for k, v in manifest["declarations"].items()
                         if v["kind"] == "class"}
     out.categories, out.data, out.function_stubs = {}, [], []
@@ -711,11 +718,14 @@ def main():
         + "".join(f"@class {n};\n" for n in sorted(set(out.forward_classes)))
         + "".join(f"@protocol {n};\n" for n in sorted(set(out.forward_protocols))) + "\n"
         + "\n".join(early) + "\nNS_ASSUME_NONNULL_END\n")
+    # The printer decays an array parameter to a pointer; the SDK spells the array.
+    out.header = [t.replace("NSRect * _Nonnull)exposedRects", "NSRect[_Nonnull 4])exposedRects") for t in out.header]
     HEADER.write_text(
         note + "// Declarations of the SDK that have no hand-written header yet; each is a placeholder\n"
         "// that stops the program when it is called.\n"
         "#import <AppKit/AppKitPlaceholderTypes.h>\n\nNS_ASSUME_NONNULL_BEGIN\n\n"
         + "\n".join(late) + "\n" + "\n".join(out.header) + "\nNS_ASSUME_NONNULL_END\n")
+    out.stubs = [t.replace("NSRect * _Nonnull)exposedRects", "NSRect[_Nonnull 4])exposedRects") for t in out.stubs]
     if generic:
         out.stubs = [pattern.sub("id", t) for t in out.stubs]
         out.function_stubs = [pattern.sub("id", t) for t in out.function_stubs]
