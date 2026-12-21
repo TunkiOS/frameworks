@@ -1,5 +1,6 @@
 #import <Foundation/Foundation.h>
 #import <AppKit/NSEvent.h>
+#import <AppKit/NSPasteboard.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -7,11 +8,13 @@ NS_ASSUME_NONNULL_BEGIN
 /// knows the next one up the chain; each event message it doesn't handle is
 /// passed to that next responder, until one handles it or the chain ends.
 NS_SWIFT_UI_ACTOR
-@interface NSResponder : NSObject
+@interface NSResponder : NSObject <NSCoding>
 
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
-/// Makes a responder from an archive; a responder archives nothing of its own.
+/// Makes a responder from an archive; the next responder it names is not read back.
 - (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
+/// Archives the next responder, as a reference kept only if something else archives it.
+- (void)encodeWithCoder:(NSCoder *)coder;
 
 /// The next responder up the chain. Not retained: whoever sets it keeps it alive.
 @property (nullable, unsafe_unretained) NSResponder *nextResponder NS_SWIFT_NAME(nextResponder);
@@ -30,7 +33,7 @@ NS_SWIFT_UI_ACTOR
 /// Whether the responder handles the key event as a shortcut; no by default, and no until it is passed up.
 - (BOOL)performKeyEquivalent:(NSEvent *)event NS_SWIFT_NAME(performKeyEquivalent(with:));
 /// The first responder up the chain that can supply and take the data types, or nil.
-- (nullable id)validRequestorForSendType:(nullable NSString *)sendType returnType:(nullable NSString *)returnType;
+- (nullable id)validRequestorForSendType:(nullable NSPasteboardType)sendType returnType:(nullable NSPasteboardType)returnType;
 
 /// The undo manager of the nearest responder up the chain that has one.
 @property (nullable, readonly, strong) NSUndoManager *undoManager;
@@ -96,6 +99,70 @@ NS_SWIFT_UI_ACTOR
 - (void)updateUserActivityState:(NSUserActivity *)userActivity API_AVAILABLE(macos(10.10));
 /// Notes that the state to restore changed; windows are not restored, so nothing here.
 - (void)invalidateRestorableState API_AVAILABLE(macos(10.7));
+@end
+
+@class NSError, NSOperationQueue, NSWindow;
+
+@interface NSResponder (NSResponderAdditions)
+/// Drops the key events held back to be read later; none are held here.
+- (void)flushBufferedKeyEvents;
+/// Shows the help the help manager keeps for the responder, or passes the request up the chain.
+- (void)showContextHelp:(nullable id)sender;
+/// The start of a gesture, passed up the chain; such events are no longer sent.
+- (void)beginGestureWithEvent:(NSEvent *)event API_DEPRECATED("Begin/end gesture events are no longer delivered. Use the phase property on NSEvent or NSGestureRecognizer instead.", macos(10.5, API_TO_BE_DEPRECATED));
+/// The end of a gesture, passed up the chain; such events are no longer sent.
+- (void)endGestureWithEvent:(NSEvent *)event API_DEPRECATED("Begin/end gesture events are no longer delivered. Use the phase property on NSEvent or NSGestureRecognizer instead.", macos(10.5, API_TO_BE_DEPRECATED));
+/// Whether the responder tracks swipes from scroll events along the axis; no.
+- (BOOL)wantsScrollEventsForSwipeTrackingOnAxis:(NSEventGestureAxis)axis API_AVAILABLE(macos(10.7));
+/// Whether scroll events along the axis that a view inside does not use come here; no.
+- (BOOL)wantsForwardedScrollEventsForAxis:(NSEventGestureAxis)axis API_AVAILABLE(macos(10.7));
+/// Another object to send the action to when the responder cannot; none.
+- (nullable id)supplementalTargetForAction:(SEL)action sender:(nullable id)sender API_AVAILABLE(macos(10.7));
+@end
+
+@interface NSResponder (NSErrorPresentation)
+/// Lets the responder change the error, then passes it up the chain; at the end the application
+/// shows it as a sheet on the window and tells the delegate whether it recovered.
+- (void)presentError:(NSError *)error modalForWindow:(NSWindow *)window delegate:(nullable id)delegate didPresentSelector:(nullable SEL)didPresentSelector contextInfo:(nullable void *)contextInfo;
+/// Lets the responder change the error, then passes it up the chain; at the end the application
+/// shows it in an alert, and answers whether the error was recovered from.
+- (BOOL)presentError:(NSError *)error;
+/// The error to show in place of the one given; the same one unless a subclass changes it.
+- (NSError *)willPresentError:(NSError *)error;
+@end
+
+/// Actions a plain responder does not answer, though they are declared for it: subclasses that
+/// can do them implement them.
+@interface NSResponder (NSResponderSubclassActions)
+/// Runs the find bar action the sender's tag names.
+- (void)performTextFinderAction:(nullable id)sender API_AVAILABLE(macos(10.7));
+/// Opens a new window as a tab of the window.
+- (IBAction)newWindowForTab:(nullable id)sender API_AVAILABLE(macos(10.12));
+/// Shows the Writing Tools for the selection.
+- (IBAction)showWritingTools:(nullable id)sender API_AVAILABLE(macos(15.2));
+@end
+
+/// Members the SDK deprecated before Swift could call them; written in Objective-C.
+@interface NSResponder (NSResponderDeprecated)
+/// Whether the responder acted on the keyboard mnemonic; never.
+- (BOOL)performMnemonic:(NSString *)string API_DEPRECATED("This has always returned NO and had no effect on macOS", macos(10.0,10.8));
+/// The interface style of the responder; always none.
+- (NSInterfaceStyle)interfaceStyle API_DEPRECATED("", macos(10.0,10.8));
+/// Does nothing: the style stays none.
+- (void)setInterfaceStyle:(NSInterfaceStyle)interfaceStyle API_DEPRECATED("", macos(10.0,10.8));
+@end
+
+@interface NSResponder (NSRestorableState)
+/// Writes the responder's own restorable state; none for a plain responder.
+- (void)encodeRestorableStateWithCoder:(NSCoder *)coder API_AVAILABLE(macos(10.7));
+/// Writes the restorable state, as encodeRestorableStateWithCoder: does, on the calling thread.
+- (void)encodeRestorableStateWithCoder:(NSCoder *)coder backgroundQueue:(NSOperationQueue *)queue API_AVAILABLE(macos(10.13));
+/// Reads back the responder's own restorable state; none for a plain responder.
+- (void)restoreStateWithCoder:(NSCoder *)coder API_AVAILABLE(macos(10.7));
+/// The key paths whose values are saved with the responder's state; none.
+@property (class, readonly, copy) NSArray<NSString *> *restorableStateKeyPaths API_AVAILABLE(macos(10.7));
+/// The classes a restorable key path's saved value may be read back as; none.
++ (NSArray<Class> *)allowedClassesForRestorableStateKeyPath:(NSString *)keyPath API_AVAILABLE(macos(12.0));
 @end
 
 NS_ASSUME_NONNULL_END
