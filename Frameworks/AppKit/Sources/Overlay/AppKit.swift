@@ -912,7 +912,7 @@ public struct NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifier
   public init() { reference = AppKit::NSDiffableDataSourceSnapshotReference() }
   /// How many items there are in all sections.
   public var numberOfItems: Swift::Int {
-    get { fatalError("not implemented") }
+    get { reference.numberOfItems }
   }
   public var numberOfSections: Swift::Int {
     get { fatalError("not implemented") }
