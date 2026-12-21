@@ -15,6 +15,7 @@ runTextFieldTests()
 runValueControlTests()
 runSegmentTests()
 runTableTests()
+runDatePickerTests()
 runDrawingTests()
 runBezierPathTests()
 if failures == 0 { print("ok") }
