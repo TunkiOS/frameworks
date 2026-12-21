@@ -1502,10 +1502,21 @@ open class NSTableViewDiffableDataSource<SectionIdentifierType, ItemIdentifierTy
   public typealias CellProvider = (_ tableView: AppKit::NSTableView, _ tableColumn: AppKit::NSTableColumn, _ row: Swift::Int, _ identifier: ItemIdentifierType) -> AppKit::NSView
   public typealias SectionHeaderViewProvider = (_ tableView: AppKit::NSTableView, _ row: Swift::Int, _ identifier: SectionIdentifierType) -> AppKit::NSView
   public typealias RowProvider = (_ tableView: AppKit::NSTableView, _ row: Swift::Int, _ identifier: Swift::AnyHashable) -> AppKit::NSTableRowView
-  public var rowViewProvider: AppKit::NSTableViewDiffableDataSource<SectionIdentifierType, ItemIdentifierType>.AppKit::RowProvider? {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+  /// What a row stands for.
+  private enum Row {
+    case header(SectionIdentifierType)
+    case item(ItemIdentifierType)
   }
+  private weak var tableView: AppKit::NSTableView?
+  /// Makes the view of an item's cell.
+  private let cellProvider: AppKit::NSTableViewDiffableDataSource<SectionIdentifierType, ItemIdentifierType>.AppKit::CellProvider
+  /// The snapshot shown.
+  private var current = AppKit::NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType>()
+  /// The rows of the snapshot shown, in order.
+  private var rows: [Row] = []
+  /// Makes the row views, when set.
+  public var rowViewProvider: AppKit::NSTableViewDiffableDataSource<SectionIdentifierType, ItemIdentifierType>.AppKit::RowProvider?
+  /// Makes the views of section header rows; while it is nil, sections have no rows of their own.
   public var sectionHeaderViewProvider: AppKit::NSTableViewDiffableDataSource<SectionIdentifierType, ItemIdentifierType>.AppKit::SectionHeaderViewProvider? {
     get { fatalError("not implemented") }
     set { fatalError("not implemented") }
