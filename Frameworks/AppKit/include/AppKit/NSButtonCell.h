@@ -163,6 +163,10 @@ NS_SWIFT_UI_ACTOR
 @property (nullable, copy) NSColor *backgroundColor API_UNAVAILABLE(macCatalyst);
 /// Sets the delay before a held button repeats its action and the time between repeats.
 - (void)setPeriodicDelay:(float)delay interval:(float)interval;
+/// The delay before a held button repeats its action and the time between repeats.
+- (void)getPeriodicDelay:(float *)delay interval:(float *)interval;
+/// Clicks the button the cell belongs to, or highlights the cell and sends its action when it has no control.
+- (void)performClick:(nullable id)sender;
 /// Draws the bezel alone.
 - (void)drawBezelWithFrame:(NSRect)frame inView:(NSView *)controlView;
 /// Draws the image fitted into the frame.
@@ -180,7 +184,20 @@ NS_SWIFT_UI_ACTOR
 /// Notes that the mouse left such a button.
 - (void)mouseExited:(NSEvent *)event NS_SWIFT_NAME(mouseExited(with:));
 
+
 @end
 
+@interface NSButtonCell (NSDeprecated)
+/// Sets the title with the first ampersand taken out.
+- (void)setTitleWithMnemonic:(null_unspecified NSString *)stringWithAmpersand API_DEPRECATED("Mnemonics are not used on macOS. Set the title property directly instead.", macos(10.0,10.8));
+/// Sets the alternate title with the first ampersand taken out.
+- (void)setAlternateTitleWithMnemonic:(null_unspecified NSString *)stringWithAmpersand API_DEPRECATED("Mnemonics are not used on macOS. Set the alternateTitle property directly instead.", macos(10.0,10.8));
+/// Does nothing: macOS does not use mnemonics.
+- (void)setAlternateMnemonicLocation:(NSUInteger)location API_DEPRECATED("Mnemonics are not used on macOS. Calling this method has no effect.", macos(10.0,10.8));
+/// Always NSNotFound.
+- (NSUInteger)alternateMnemonicLocation API_DEPRECATED("Mnemonics are not used on macOS. This property always returns NSNotFound.", macos(10.0,10.8));
+/// Always empty.
+- (null_unspecified NSString *)alternateMnemonic API_DEPRECATED("Mnemonics are not used on macOS. This property always returns an empty string.", macos(10.0,10.8));
+@end
 
 NS_ASSUME_NONNULL_END
