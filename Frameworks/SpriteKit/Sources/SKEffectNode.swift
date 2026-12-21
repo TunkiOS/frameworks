@@ -86,7 +86,7 @@ extension SKEffectNode {
     /// Replaces the engine node with an effect node.
     @nonobjc final fileprivate func install() {
         let node = SpriteGraph.EffectNode()
-        node.owner = self
+        node.retainedOwner = self
         engineNode = node
     }
 }
