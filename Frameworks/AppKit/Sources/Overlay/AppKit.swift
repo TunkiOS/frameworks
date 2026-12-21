@@ -4575,27 +4575,403 @@ extension AppKit::NSView.AppKit::FrameDidChangeMessage : Foundation::Notificatio
 extension AppKit::NSView.AppKit::BoundsDidChangeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
 
 
-// The delegates that `appending` makes. They are stubs: asking them for suggestions stops the program.
-@MainActor private final class AppendedSuggestions<First: NSTextSuggestionsDelegate, Second: NSTextSuggestionsDelegate>: NSTextSuggestionsDelegate where First.SuggestionItemType == Second.SuggestionItemType {
+// The delegates that `appending` makes.
+
+/// The suggestions of two delegates of one item type, the first's sections before the second's.
+/// The combined response is sent once each delegate has answered, and again whenever either
+/// answers again; it is final when both latest answers are. A completion or a choice goes to
+/// the delegate whose latest answer holds a suggestion of the item's value, and to neither
+/// when none does.
+@MainActor private final class AppendedSuggestions<First: NSTextSuggestionsDelegate, Second: NSTextSuggestionsDelegate>: NSTextSuggestionsDelegate where First.SuggestionItemType == Second.SuggestionItemType, First.SuggestionItemType: Hashable {
   typealias SuggestionItemType = First.SuggestionItemType
   let first: First, second: Second
+  /// Counts requests, so that answers to an earlier one are dropped.
+  private var request = 0
+  private var firstAnswer: ItemResponse?
+  private var secondAnswer: ItemResponse?
   init(first: First, second: Second) { self.first = first; self.second = second }
-  func textField(_ textField: NSTextField, provideUpdatedSuggestions responseHandler: @escaping (ItemResponse) -> Void) { fatalError("not implemented") }
-  func textField(_ textField: NSTextField, textCompletionFor item: Item) -> String? { fatalError("not implemented") }
-  func textField(_ textField: NSTextField, didSelect item: Item) { fatalError("not implemented") }
+  func textField(_ textField: NSTextField, provideUpdatedSuggestions responseHandler: @escaping (ItemResponse) -> Void) {
+    request += 1
+    let current = request
+    firstAnswer = nil
+    secondAnswer = nil
+    first.textField(textField) { [self] response in
+      guard current == request else { return }
+      firstAnswer = response
+      combine(responseHandler)
+    }
+    second.textField(textField) { [self] response in
+      guard current == request else { return }
+      secondAnswer = response
+      combine(responseHandler)
+    }
+  }
+  private func combine(_ responseHandler: (ItemResponse) -> Void) {
+    guard let firstAnswer, let secondAnswer else { return }
+    var response = ItemResponse(itemSections: firstAnswer.itemSections + secondAnswer.itemSections)
+    response.phase = firstAnswer.phase == .final && secondAnswer.phase == .final ? .final : .intermediate
+    response.preferredHighlight = firstAnswer.preferredHighlight
+    responseHandler(response)
+  }
+  private static func holds(_ response: ItemResponse?, _ item: Item) -> Bool {
+    response?.itemSections.contains { $0.items.contains { $0.representedValue == item.representedValue } } ?? false
+  }
+  func textField(_ textField: NSTextField, textCompletionFor item: Item) -> String? {
+    if Self.holds(firstAnswer, item) { return first.textField(textField, textCompletionFor: item) }
+    if Self.holds(secondAnswer, item) { return second.textField(textField, textCompletionFor: item) }
+    return nil
+  }
+  func textField(_ textField: NSTextField, didSelect item: Item) {
+    if Self.holds(firstAnswer, item) {
+      first.textField(textField, didSelect: item)
+    } else if Self.holds(secondAnswer, item) {
+      second.textField(textField, didSelect: item)
+    }
+  }
 }
 
+/// A delegate's suggestions with their values wrapped in `AnyHashable`. Items handed back are
+/// unwrapped for it; one whose value is not of its type is passed over.
 @MainActor private final class ErasedSuggestions<Base: NSTextSuggestionsDelegate>: NSTextSuggestionsDelegate where Base.SuggestionItemType: Hashable {
   typealias SuggestionItemType = AnyHashable
   let base: Base
   init(_ base: Base) { self.base = base }
-  func textField(_ textField: NSTextField, provideUpdatedSuggestions responseHandler: @escaping (ItemResponse) -> Void) { fatalError("not implemented") }
-  func textField(_ textField: NSTextField, textCompletionFor item: Item) -> String? { fatalError("not implemented") }
-  func textField(_ textField: NSTextField, didSelect item: Item) { fatalError("not implemented") }
+  private static func converted<From, To>(_ item: NSSuggestionItem<From>, _ value: To) -> NSSuggestionItem<To> {
+    var copy = NSSuggestionItem(representedValue: value, attributedTitle: item.attributedTitle)
+    copy.attributedSecondaryTitle = item.attributedSecondaryTitle
+    copy.toolTip = item.toolTip
+    copy.image = item.image
+    return copy
+  }
+  private static func unwrapped(_ item: Item) -> Base.Item? {
+    guard let value = item.representedValue.base as? Base.SuggestionItemType else { return nil }
+    return converted(item, value)
+  }
+  func textField(_ textField: NSTextField, provideUpdatedSuggestions responseHandler: @escaping (ItemResponse) -> Void) {
+    base.textField(textField) { response in
+      var erased = ItemResponse(itemSections: response.itemSections.map { section in
+        NSSuggestionItemSection(title: section.title, items: section.items.map { Self.converted($0, AnyHashable($0.representedValue)) })
+      })
+      erased.phase = response.phase == .final ? .final : .intermediate
+      erased.preferredHighlight = response.preferredHighlight == .automatic ? .automatic : .firstSelectableItem
+      responseHandler(erased)
+    }
+  }
+  func textField(_ textField: NSTextField, textCompletionFor item: Item) -> String? {
+    Self.unwrapped(item).flatMap { base.textField(textField, textCompletionFor: $0) }
+  }
+  func textField(_ textField: NSTextField, didSelect item: Item) {
+    if let typed = Self.unwrapped(item) { base.textField(textField, didSelect: typed) }
+  }
+}
+
+/// What the dynamic-member subscript of attribute lookup gives: it names attribute keys in key
+/// paths, and the key types have no values, so reading one stops the program.
+func attributeKeyPathOnly<T>() -> T {
+  fatalError("Attribute scope members name attribute keys in key paths and have no value")
+}
+
+/// Whether text added after an adaptive image glyph takes the attribute.
+nonisolated(unsafe) var adaptiveImageGlyphInheritedByAddedText = false
+
+/// The text of a menu item badge: see `NSMenuItemBadge.stringValue`.
+@available(macOS 14.0, *)
+func menuItemBadgeText(_ badge: NSMenuItemBadge) -> String? {
+  let count = badge.itemCount
+  switch badge.type {
+  case .updates: return count == 0 ? nil : count == 1 ? "1 update" : "\(count) updates"
+  case .newItems: return count == 0 ? nil : "\(count) new"
+  case .alerts: return count == 0 ? nil : count == 1 ? "1 alert" : "\(count) alerts"
+  default: return count == 0 ? menuItemBadgeOwnString(badge) : "\(count)"
+  }
+}
+
+/// The string a badge was made with, which its Objective-C class keeps as `customString`:
+/// `stringValue` itself is answered here, in Swift. Nil for a badge made with a count.
+@available(macOS 14.0, *)
+func menuItemBadgeOwnString(_ badge: NSMenuItemBadge) -> String? {
+  let selector = Selector(("customString"))
+  guard badge.responds(to: selector) else { return nil }
+  return badge.perform(selector)?.takeUnretainedValue() as? String
+}
+
+@available(macOS 14.0, *)
+extension MenuItemBadgeArchive: Encodable {
+  private enum ArchiveKeys: String, CodingKey {
+    case itemCount, usesPreferredLocalization, type, stringValue
+  }
+
+  /// What the badge is archived as.
+  init(_ badge: NSMenuItemBadge) {
+    self.init(itemCount: badge.itemCount, usesPreferredLocalization: false, type: badge.type,
+              stringValue: badge.type.rawValue == 0 ? menuItemBadgeOwnString(badge) : nil)
+  }
+
+  /// Writes the four keys; a badge made with a count has a null stringValue.
+  func encode(to encoder: any Encoder) throws {
+    var container = encoder.container(keyedBy: ArchiveKeys.self)
+    try container.encode(itemCount, forKey: .itemCount)
+    try container.encode(usesPreferredLocalization, forKey: .usesPreferredLocalization)
+    try container.encode(type.rawValue, forKey: .type)
+    try container.encode(stringValue, forKey: .stringValue)
+  }
+}
+
+/// The badge `NSItemBadge.indicator` gives: no text, no count.
+@available(macOS 26.0, *)
+nonisolated(unsafe) var itemBadgeIndicator = NSItemBadge.text("")
+
+/// Runs the handler of `NSAnimationEffect.show` when the effect calls back.
+private final class AnimationEffectEnding: NSObject {
+  let handler: () -> Void
+  init(_ handler: @escaping () -> Void) { self.handler = handler }
+  /// The effect's end: `context` is this object, retained when the effect began.
+  @objc func effectDidEnd(_ context: UnsafeMutableRawPointer?) {
+    handler()
+    if let context { Unmanaged<AnimationEffectEnding>.fromOpaque(context).release() }
+  }
+}
+
+/// Stops the program: previews are made by Xcode's preview agent, through an initializer of
+/// `Preview` that is not public.
+func previewsNeedXcode(_ name: String?) -> Never {
+  fatalError("The preview \(name.map { "'\($0)' " } ?? "")can only be made by Xcode's preview agent")
+}
+
+/// The stored properties of a value, by label, with optionals unwrapped (nil ones left out).
+private func reflectedFields(_ value: Any) -> [String: Any] {
+  var fields: [String: Any] = [:]
+  for child in Mirror(reflecting: value).children {
+    guard let label = child.label else { continue }
+    let mirror = Mirror(reflecting: child.value)
+    if mirror.displayStyle == .optional {
+      if let wrapped = mirror.children.first?.value { fields[label] = wrapped }
+    } else {
+      fields[label] = child.value
+    }
+  }
+  return fields
+}
+
+/// The case name of an enum value, for a reflected style.
+private func caseName(_ value: Any?) -> String? {
+  guard let value else { return nil }
+  let mirror = Mirror(reflecting: value)
+  if mirror.displayStyle == .enum, let payload = mirror.children.first { return payload.label }
+  return "\(value)".split(separator: ".").last.map(String.init)
+}
+
+/// The Objective-C symbol effect of a Swift one, made from what the Swift value holds: its kind,
+/// direction, style and whether it animates by layer.
+@available(macOS 14.0, *)
+func symbolEffectObject(_ effect: some SymbolEffect) -> __NSSymbolEffect {
+  let fields = reflectedFields(effect)
+  let up = fields["isUp"] as? Bool
+  let layered = fields["isLayered"] as? Bool
+  func layering<E: __NSSymbolEffect>(_ object: E, byLayer: (E) -> E, wholeSymbol: (E) -> E) -> E {
+    switch layered {
+    case true?: byLayer(object)
+    case false?: wholeSymbol(object)
+    case nil: object
+    }
+  }
+  switch effect {
+  case is BounceSymbolEffect:
+    let base = up == true ? __NSSymbolBounceEffect.bounceUp() : up == false ? .bounceDown() : __NSSymbolBounceEffect()
+    return layering(base, byLayer: { $0.withByLayer() }, wholeSymbol: { $0.withWholeSymbol() })
+  case is PulseSymbolEffect:
+    return layering(__NSSymbolPulseEffect(), byLayer: { $0.withByLayer() }, wholeSymbol: { $0.withWholeSymbol() })
+  case is ScaleSymbolEffect:
+    let base = up == true ? __NSSymbolScaleEffect.scaleUp() : up == false ? .scaleDown() : __NSSymbolScaleEffect()
+    return layering(base, byLayer: { $0.withByLayer() }, wholeSymbol: { $0.withWholeSymbol() })
+  case is AppearSymbolEffect:
+    let base = up == true ? __NSSymbolAppearEffect.appearUp() : up == false ? .appearDown() : __NSSymbolAppearEffect()
+    return layering(base, byLayer: { $0.withByLayer() }, wholeSymbol: { $0.withWholeSymbol() })
+  case is DisappearSymbolEffect:
+    let base = up == true ? __NSSymbolDisappearEffect.disappearUp() : up == false ? .disappearDown() : __NSSymbolDisappearEffect()
+    return layering(base, byLayer: { $0.withByLayer() }, wholeSymbol: { $0.withWholeSymbol() })
+  case is VariableColorSymbolEffect:
+    var object = __NSSymbolVariableColorEffect()
+    if let iterative = fields["isIterative"] as? Bool { object = iterative ? object.withIterative() : object.withCumulative() }
+    if let reversing = fields["isReversing"] as? Bool { object = reversing ? object.withReversing() : object.withNonReversing() }
+    if let reveal = fields["hasReveal"] as? Bool { object = reveal ? object.withHideInactiveLayers() : object.withDimInactiveLayers() }
+    return object
+  default:
+    break
+  }
+  if #available(macOS 15.0, *) {
+    switch effect {
+    case is WiggleSymbolEffect:
+      var base = __NSSymbolWiggleEffect()
+      if let style = fields["style"], let mirror = Mirror(reflecting: style).children.first {
+        if let clockwise = mirror.value as? Bool {
+          base = clockwise ? .wiggleClockwise() : .wiggleCounterClockwise()
+        } else if let angle = mirror.value as? Double {
+          base = .wiggleCustomAngleEffect(angle)
+        }
+      }
+      return layering(base, byLayer: { $0.withByLayer() }, wholeSymbol: { $0.withWholeSymbol() })
+    case is RotateSymbolEffect:
+      let clockwise = fields["isClockwise"] as? Bool
+      let base = clockwise == true ? __NSSymbolRotateEffect.rotateClockwise() : clockwise == false ? .rotateCounterClockwise() : __NSSymbolRotateEffect()
+      return layering(base, byLayer: { $0.withByLayer() }, wholeSymbol: { $0.withWholeSymbol() })
+    case is BreatheSymbolEffect:
+      let style = caseName(fields["style"])
+      let base = style == nil ? __NSSymbolBreatheEffect() : style == "plain" ? .breathePlain() : .breathePulse()
+      return layering(base, byLayer: { $0.withByLayer() }, wholeSymbol: { $0.withWholeSymbol() })
+    default:
+      break
+    }
+  }
+  if #available(macOS 26.0, *) {
+    switch effect {
+    case is DrawOnSymbolEffect:
+      var object = __NSSymbolDrawOnEffect()
+      switch caseName(fields["layerBehavior"]) {
+      case "byLayer": object = object.withByLayer()
+      case "wholeSymbol": object = object.withWholeSymbol()
+      case "individually": object = object.withIndividually()
+      default: break
+      }
+      return object
+    case is DrawOffSymbolEffect:
+      var object = __NSSymbolDrawOffEffect()
+      switch caseName(fields["layerBehavior"]) {
+      case "byLayer": object = object.withByLayer()
+      case "wholeSymbol": object = object.withWholeSymbol()
+      case "individually": object = object.withIndividually()
+      default: break
+      }
+      if let reversed = fields["isReversed"] as? Bool { object = reversed ? object.withReversed() : object.withNonReversed() }
+      return object
+    default:
+      break
+    }
+  }
+  // An effect of another kind: a plain bounce stands in, as the most general discrete effect.
+  return __NSSymbolBounceEffect()
+}
+
+/// The Objective-C options of Swift symbol effect options: speed and how the effect repeats.
+@available(macOS 14.0, *)
+func symbolEffectOptionsObject(_ options: SymbolEffectOptions) -> __NSSymbolEffectOptions {
+  let fields = reflectedFields(options)
+  var object = __NSSymbolEffectOptions()
+  if let speed = fields["speed"] as? Double, speed != 1 { object = object.withSpeed(speed) }
+  let delay = fields["repeatDelay"] as? Double
+  let continuous = fields["prefersContinuous"] as? Bool ?? false
+  guard let repetition = fields["repeat"] else { return object }
+  let count = Mirror(reflecting: repetition).children.first?.value as? Int
+  if #available(macOS 15.0, *) {
+    let behavior: __NSSymbolEffectOptionsRepeatBehavior
+    switch (count, delay) {
+    case (nil, _) where continuous: behavior = .behaviorContinuous()
+    case let (count?, delay?): behavior = __NSSymbolEffectOptionsRepeatBehavior(periodicWithCount: count, delay: delay)
+    case let (count?, nil): behavior = __NSSymbolEffectOptionsRepeatBehavior(periodicWithCount: count)
+    case let (nil, delay?): behavior = __NSSymbolEffectOptionsRepeatBehavior(periodicWithDelay: delay)
+    case (nil, nil): behavior = .behaviorPeriodic()
+    }
+    return object.withRepeatBehavior(behavior)
+  }
+  if let count { return count == 1 ? object.withNonRepeating() : object.withRepeatCount(count) }
+  return object.withRepeating()
+}
+
+/// The Objective-C content transition of a Swift one: a replace transition with its style, or the automatic one.
+@available(macOS 14.0, *)
+func symbolContentTransitionObject(_ transition: some ContentTransitionSymbolEffect) -> __NSSymbolContentTransition {
+  guard transition is ReplaceSymbolEffect else { return __NSSymbolAutomaticContentTransition() }
+  let fields = reflectedFields(transition)
+  var object: __NSSymbolReplaceContentTransition
+  switch caseName(fields["style"]) {
+  case "downUp": object = .replaceDownUp()
+  case "upUp": object = .replaceUpUp()
+  case "offUp": object = .replaceOffUp()
+  default: object = __NSSymbolReplaceContentTransition()
+  }
+  switch fields["isLayered"] as? Bool {
+  case true?: object = object.withByLayer()
+  case false?: object = object.withWholeSymbol()
+  case nil: break
+  }
+  return object
+}
+
+/// Holds an object weakly, for a weak property kept as an associated object.
+private final class WeakReference {
+  weak var object: AnyObject?
+  init(_ object: AnyObject) { self.object = object }
+}
+nonisolated(unsafe) private var textSuggestionsDelegateKey: UInt8 = 0
+
+/// Holds a toolbar item's badge as an associated object.
+@available(macOS 26.0, *)
+private final class ItemBadgeBox {
+  let badge: NSItemBadge
+  init(_ badge: NSItemBadge) { self.badge = badge }
+}
+nonisolated(unsafe) private var toolbarItemBadgeKey: UInt8 = 0
+
+/// The Objective-C detection pattern of each key path of `NSPasteboard.DetectedValues`.
+@available(macOS 15.4, *)
+private let detectionPatterns: [(PartialKeyPath<NSPasteboard.DetectedValues>, NSPasteboardDetectionPattern)] = [
+  (\.probableWebURL, .probableWebURL), (\.probableWebSearch, .probableWebSearch), (\.number, .number),
+  (\.links, .link), (\.phoneNumbers, .phoneNumber), (\.emailAddresses, .emailAddress),
+  (\.postalAddresses, .postalAddress), (\.calendarEvents, .calendarEvent),
+  (\.shipmentTrackingNumbers, .shipmentTrackingNumber), (\.flightNumbers, .flightNumber),
+  (\.moneyAmounts, .moneyAmount),
+]
+
+@available(macOS 15.4, *)
+private func detectionPatternSet(_ keyPaths: Set<PartialKeyPath<NSPasteboard.DetectedValues>>) -> Set<NSPasteboardDetectionPattern> {
+  Set(detectionPatterns.filter { keyPaths.contains($0.0) }.map(\.1))
+}
+
+/// Asks which patterns content matches, through the Objective-C detector, and answers in key paths.
+@available(macOS 15.4, *)
+func detectedPatternKeyPaths(_ keyPaths: Set<PartialKeyPath<NSPasteboard.DetectedValues>>,
+                             _ detect: (Set<NSPasteboardDetectionPattern>, @escaping @Sendable (Set<NSPasteboardDetectionPattern>?, (any Error)?) -> Void) -> Void) async throws -> Set<PartialKeyPath<NSPasteboard.DetectedValues>> {
+  let found = try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Set<NSPasteboardDetectionPattern>, any Error>) in
+    detect(detectionPatternSet(keyPaths)) { patterns, error in
+      if let error { continuation.resume(throwing: error) } else { continuation.resume(returning: patterns ?? []) }
+    }
+  }
+  return Set(detectionPatterns.filter { found.contains($0.1) }.map(\.0))
+}
+
+/// Asks what content holds for the patterns, through the Objective-C detector.
+@available(macOS 15.4, *)
+func detectedPatternValues(_ keyPaths: Set<PartialKeyPath<NSPasteboard.DetectedValues>>,
+                           _ detect: (Set<NSPasteboardDetectionPattern>, @escaping @Sendable ([NSPasteboardDetectionPattern: Any]?, (any Error)?) -> Void) -> Void) async throws -> NSPasteboard.DetectedValues {
+  let values = try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<[NSPasteboardDetectionPattern: Any], any Error>) in
+    detect(detectionPatternSet(keyPaths)) { values, error in
+      if let error { continuation.resume(throwing: error) } else { continuation.resume(returning: values ?? [:]) }
+    }
+  }
+  var found: [PartialKeyPath<NSPasteboard.DetectedValues>: Any] = [:]
+  for (keyPath, pattern) in detectionPatterns { if let value = values[pattern] { found[keyPath] = value } }
+  return NSPasteboard.DetectedValues(found: found)
+}
+
+/// Asks what is known about content for the kinds of metadata, through the Objective-C detector.
+@available(macOS 15.4, *)
+func detectedMetadataValues(_ keyPaths: Set<PartialKeyPath<NSPasteboard.DetectedMetadata>>,
+                            _ detect: (Set<NSPasteboardMetadataType>, @escaping @Sendable ([NSPasteboardMetadataType: Any]?, (any Error)?) -> Void) -> Void) async throws -> NSPasteboard.DetectedMetadata {
+  let kinds: [(PartialKeyPath<NSPasteboard.DetectedMetadata>, NSPasteboardMetadataType)] = [(\.contentType, .contentType)]
+  let asked = Set(kinds.filter { keyPaths.contains($0.0) }.map(\.1))
+  let values = try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<[NSPasteboardMetadataType: Any], any Error>) in
+    detect(asked) { values, error in
+      if let error { continuation.resume(throwing: error) } else { continuation.resume(returning: values ?? [:]) }
+    }
+  }
+  var found: [PartialKeyPath<NSPasteboard.DetectedMetadata>: Any] = [:]
+  for (keyPath, kind) in kinds { if let value = values[kind] { found[keyPath] = value } }
+  return NSPasteboard.DetectedMetadata(found: found)
 }
 
 @available(macOS 10.9, *)
 extension AppKit::NSColor {
+  /// The older name of `quinaryLabelColor`.
   @backDeployed(before: macOS 27.0)
   @available(*, deprecated, renamed: "quinaryLabelColor")
   public static var quinaryLabel: AppKit::NSColor {
