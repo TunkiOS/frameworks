@@ -51,7 +51,7 @@ NS_SWIFT_UI_ACTOR
 /// The shape of the slider.
 @property NSSliderType sliderType;
 /// Whether the track runs up and down. Until set, a track taller than wide does.
-@property (getter=isVertical) BOOL vertical;
+@property (readwrite, getter=isVertical) BOOL vertical;
 /// The area the track lies in: the bounds of the control view.
 @property (readonly) NSRect trackRect;
 /// How long the knob is along the track; 20 unless set.
@@ -114,7 +114,7 @@ NS_SWIFT_UI_ACTOR
 /// The shape of the slider.
 @property NSSliderType sliderType;
 /// Whether the track runs up and down.
-@property (getter=isVertical) BOOL vertical;
+@property (readwrite, getter=isVertical) BOOL vertical;
 /// How long the knob is along the track.
 @property (readonly) CGFloat knobThickness;
 /// Sets how long the knob is along the track.
