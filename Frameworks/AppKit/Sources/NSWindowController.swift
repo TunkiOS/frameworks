@@ -24,6 +24,13 @@ extension NSWindowController {
     private var nibLoaded = false
     /// The storyboard the controller came from, given by its scene's nib.
     private var controllerStoryboard: NSStoryboard?
+    private var previewItems: [any NSPreviewRepresentableActivityItem]?
+
+    /// The items set, copied; the document's are not consulted.
+    @objc var previewRepresentableActivityItems: [any NSPreviewRepresentableActivityItem]? {
+        get { previewItems }
+        set { previewItems = newValue.map { Array($0) } }
+    }
 
     /// Makes a controller for the window.
     @objc(initWithWindow:) init(window: NSWindow?) {

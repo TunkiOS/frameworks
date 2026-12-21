@@ -44,7 +44,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSAccessibilityCustomRotorSearchParameters;
 @class NSAdaptiveImageGlyph;
 @class NSAffineTransform;
-@class NSAlignmentFeedbackFilter;
 @class NSAnimation;
 @class NSAppearance;
 @class NSAppleEventDescriptor;
@@ -132,7 +131,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSGridCell;
 @class NSGridColumn;
 @class NSGridRow;
-@class NSHapticFeedbackManager;
 @class NSImage;
 @class NSImageRep;
 @class NSImageSymbolConfiguration;
@@ -201,7 +199,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSPrintPanel;
 @class NSPrinter;
 @class NSProgressIndicator;
-@class NSRefreshController;
 @class NSRuleEditor;
 @class NSRulerMarker;
 @class NSRulerView;
@@ -304,15 +301,12 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSUndoManager;
 @class NSUserActivity;
 @class NSUserDefaults;
-@class NSUserInterfaceCompressionOptions;
 @class NSValue;
 @class NSView;
 @class NSViewAnimation;
 @class NSViewController;
 @class NSViewCornerConfiguration;
 @class NSViewCornerRadii;
-@class NSViewCornerRadius;
-@class NSViewLayoutRegion;
 @class NSWindow;
 @class NSWindowController;
 @class NSWindowTab;
@@ -352,8 +346,6 @@ NS_ASSUME_NONNULL_BEGIN
 @protocol NSAccessibilitySwitch;
 @protocol NSAccessibilityTable;
 @protocol NSAlertDelegate;
-@protocol NSAlignmentFeedbackToken;
-@protocol NSAnimatablePropertyContainer;
 @protocol NSAnimationDelegate;
 @protocol NSApplicationDelegate;
 @protocol NSBrowserDelegate;
@@ -377,8 +369,6 @@ NS_ASSUME_NONNULL_BEGIN
 @protocol NSComboBoxDataSource;
 @protocol NSComboBoxDelegate;
 @protocol NSDatePickerCellDelegate;
-@protocol NSDraggingDestination;
-@protocol NSDraggingInfo;
 @protocol NSDraggingSource;
 @protocol NSDrawerDelegate;
 @protocol NSExtensionRequestHandling;
@@ -386,7 +376,6 @@ NS_ASSUME_NONNULL_BEGIN
 @protocol NSFontChanging;
 @protocol NSGestureRecognizerDelegate;
 @protocol NSGlyphStorage;
-@protocol NSHapticFeedbackPerformer;
 @protocol NSIgnoreMisspelledWords;
 @protocol NSImageDelegate;
 @protocol NSInputServerMouseTracker;
@@ -420,7 +409,6 @@ NS_ASSUME_NONNULL_BEGIN
 @protocol NSSpeechRecognizerDelegate;
 @protocol NSSpeechSynthesizerDelegate;
 @protocol NSSplitViewDelegate;
-@protocol NSSpringLoadingDestination;
 @protocol NSStackViewDelegate;
 @protocol NSStandardKeyBindingResponding;
 @protocol NSTabViewDelegate;
@@ -459,13 +447,8 @@ NS_ASSUME_NONNULL_BEGIN
 @protocol NSTouchBarDelegate;
 @protocol NSTouchBarProvider;
 @protocol NSUserActivityRestoring;
-@protocol NSUserInterfaceCompression;
-@protocol NSUserInterfaceItemIdentification;
 @protocol NSUserInterfaceItemSearching;
-@protocol NSViewContentSelectionInfo;
 @protocol NSViewControllerPresentationAnimator;
-@protocol NSViewLayerContentScaleDelegate;
-@protocol NSViewToolTipOwner;
 @protocol NSWindowDelegate;
 @protocol NSWindowRestoration;
 @protocol NSWritingToolsCoordinatorDelegate;

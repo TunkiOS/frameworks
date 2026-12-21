@@ -4,27 +4,54 @@ import Foundation
 // The state of the pointer: which cursor is current, a stack for temporary
 // ones, and how many times the pointer has been hidden. Nothing here draws;
 // a platform backend reads this state.
+/// The number of each standard shape, as an archive of the cursor records it.
+/// QUIRK: these are the NSCursorType values the system's cursors archive with, and a shape
+/// reached by two names (the column resize cursor and resizeLeftRight, say) is one object
+/// (observed on macOS 27.0.1); pinned by ApplicationPlaceholderTests.
+private let shapeNumbers: [String: Int] = [
+    "arrow": 0, "IBeam": 1, "dragLink": 2, "operationNotAllowed": 3, "dragCopy": 5, "closedHand": 11, "openHand": 12,
+    "pointingHand": 13, "resizeLeft": 17, "resizeRight": 18, "resizeLeftRight": 19, "crosshair": 20, "resizeUp": 21,
+    "resizeDown": 22, "resizeUpDown": 23, "contextualMenu": 24, "disappearingItem": 25, "IBeamVertical": 26,
+    "zoomIn": 42, "zoomOut": 43,
+]
+
+/// The shapes for dragging a frame's edge or corner, by position, for inward, outward and both
+/// ways. An edge dragged inward shows the shape of the opposite edge dragged outward.
+private let frameShapes: [UInt: (inward: Int, outward: Int, both: Int)] = [
+    1: (36, 31, 32), 2: (27, 38, 28), 4: (31, 36, 32), 8: (38, 27, 28),
+    3: (35, 33, 34), 9: (37, 29, 30), 6: (29, 37, 30), 12: (33, 35, 34),
+]
+
+// The state of the pointer: which cursor is current, a stack for temporary
+// ones, and how many times the pointer has been hidden. Nothing here draws;
+// a platform backend reads this state.
 private enum CursorState {
-    nonisolated(unsafe) static var shared: [String: NSCursor] = [:]
-    nonisolated(unsafe) static var names: [ObjectIdentifier: String] = [:]
+    nonisolated(unsafe) static var shared: [Int: NSCursor] = [:]
+    nonisolated(unsafe) static var numbers: [ObjectIdentifier: Int] = [:]
     nonisolated(unsafe) static var current: NSCursor?
     nonisolated(unsafe) static var stack: [NSCursor] = []
     nonisolated(unsafe) static var hideCount = 0
     nonisolated(unsafe) static var flags: [ObjectIdentifier: (entered: Bool, exited: Bool)] = [:]
 
-    static func standard(_ name: String) -> NSCursor {
-        if let cursor = shared[name] { return cursor }
+    /// The shared cursor of the shape with the number.
+    static func shape(_ number: Int) -> NSCursor {
+        if let cursor = shared[number] { return cursor }
         let cursor = NSCursor()
-        shared[name] = cursor
-        names[ObjectIdentifier(cursor)] = name
+        shared[number] = cursor
+        numbers[ObjectIdentifier(cursor)] = number
         return cursor
     }
+
+    /// The shared cursor of the named standard shape.
+    static func standard(_ name: String) -> NSCursor { shape(shapeNumbers[name] ?? 0) }
 }
 
 @objc @implementation
 extension NSCursor {
     private var cursorImage: NSImage?
     private var cursorHotSpot = NSPoint.zero
+    /// The standard shape an archive named, read back as the shared cursor of that shape.
+    @nonobjc private var archivedShape: Int?
 
     /// Makes a cursor with no standard shape.
     @objc override init() { super.init() }
@@ -35,6 +62,42 @@ extension NSCursor {
         cursorHotSpot = point
         super.init()
     }
+
+    /// Reads a standard cursor's shape number, or a custom cursor's image, and the hot spot, which
+    /// is kept as a string such as "{3, 4}".
+    @objc(initWithCoder:) public required init(coder: NSCoder) {
+        if coder.containsValue(forKey: "NSCursorType") {
+            archivedShape = coder.decodeInteger(forKey: "NSCursorType")
+        } else {
+            cursorImage = coder.decodeObject(of: NSImage.self, forKey: "NSImage")
+        }
+        if let spot = coder.decodeObject(of: NSString.self, forKey: "NSHotSpot") {
+            cursorHotSpot = NSPointFromString(spot as String)
+        }
+        super.init()
+    }
+
+    /// A cursor read from an archive that named a standard shape is that shape's shared cursor.
+    @objc(awakeAfterUsingCoder:) public override func awakeAfter(using coder: NSCoder) -> Any? {
+        archivedShape.map { CursorState.shape($0) } ?? self
+    }
+
+    @objc(initWithImage:foregroundColorHint:backgroundColorHint:hotSpot:)
+    convenience init(image newImage: NSImage, foregroundColorHint fg: NSColor?, backgroundColorHint bg: NSColor?, hotSpot: NSPoint) {
+        self.init(image: newImage, hotSpot: hotSpot)
+    }
+
+    /// Writes a standard cursor's shape number, or a custom cursor's image, and the hot spot.
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
+        if let number = CursorState.numbers[ObjectIdentifier(self)] {
+            coder.encode(number, forKey: "NSCursorType")
+        } else {
+            coder.encode(image, forKey: "NSImage")
+        }
+        coder.encode(NSStringFromPoint(hotSpot) as NSString, forKey: "NSHotSpot")
+    }
+
+    @objc class var supportsSecureCoding: Bool { true }
 
     /// The image given, or an empty one.
     @objc var image: NSImage {
@@ -82,6 +145,47 @@ extension NSCursor {
     @objc(contextualMenuCursor) class var contextualMenu: NSCursor { CursorState.standard("contextualMenu") }
     /// The standard shape.
     @objc(IBeamCursorForVerticalLayout) class var iBeamCursorForVerticalLayout: NSCursor { CursorState.standard("IBeamVertical") }
+
+    /// The standard shape.
+    @objc(zoomInCursor) class var zoomIn: NSCursor { CursorState.standard("zoomIn") }
+    /// The standard shape.
+    @objc(zoomOutCursor) class var zoomOut: NSCursor { CursorState.standard("zoomOut") }
+    /// The standard shape; the same cursor as resizeLeftRightCursor.
+    @objc(columnResizeCursor) class var columnResize: NSCursor { CursorState.standard("resizeLeftRight") }
+    /// The standard shape; the same cursor as resizeUpDownCursor.
+    @objc(rowResizeCursor) class var rowResize: NSCursor { CursorState.standard("resizeUpDown") }
+
+    /// The left, right or both-ways resize cursor; the arrow for no direction.
+    @objc(columnResizeCursorInDirections:) class func __columnResize(in directions: NSHorizontalDirections) -> NSCursor {
+        switch directions.rawValue & NSHorizontalDirections.all.rawValue {
+        case NSHorizontalDirections.left.rawValue: return resizeLeft
+        case NSHorizontalDirections.right.rawValue: return resizeRight
+        case 0: return arrow
+        default: return columnResize
+        }
+    }
+
+    /// The up, down or both-ways resize cursor; the arrow for no direction.
+    @objc(rowResizeCursorInDirections:) class func __rowResize(in directions: NSVerticalDirections) -> NSCursor {
+        switch directions.rawValue & NSVerticalDirections.all.rawValue {
+        case NSVerticalDirections.up.rawValue: return resizeUp
+        case NSVerticalDirections.down.rawValue: return resizeDown
+        case 0: return arrow
+        default: return rowResize
+        }
+    }
+
+    /// The arrow for no direction or an unknown position.
+    @objc(frameResizeCursorFromPosition:inDirections:)
+    class func __frameResize(from position: NSCursor.FrameResizePosition, in directions: NSCursorFrameResizeDirections) -> NSCursor {
+        guard let shapes = frameShapes[position.rawValue] else { return arrow }
+        switch directions.rawValue & 3 {
+        case 1: return CursorState.shape(shapes.inward)
+        case 2: return CursorState.shape(shapes.outward)
+        case 3: return CursorState.shape(shapes.both)
+        default: return arrow
+        }
+    }
 
     /// The cursor in effect, the arrow if none was set.
     @objc(currentCursor) class var current: NSCursor { CursorState.current ?? CursorState.standard("arrow") }

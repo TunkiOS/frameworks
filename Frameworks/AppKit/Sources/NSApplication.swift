@@ -373,6 +373,21 @@ extension NSApplication {
     /// Yes for every action.
     @objc(validateUserInterfaceItem:) func validateUserInterfaceItem(_ item: any NSValidatedUserInterfaceItem) -> Bool { true }
 
+    @objc(tryToPerform:with:) public override func tryToPerform(_ action: Selector, with object: Any?) -> Bool {
+        if super.tryToPerform(action, with: object) { return true }
+        guard let delegate = delegate as? NSObject, delegate.responds(to: action) else { return false }
+        _ = delegate.perform(action, with: object)
+        return true
+    }
+
+    @objc(validRequestorForSendType:returnType:)
+    public override func validRequestor(forSendType sendType: NSPasteboard.PasteboardType?, returnType: NSPasteboard.PasteboardType?) -> Any? {
+        let selector = #selector(NSResponder.validRequestor(forSendType:returnType:))
+        guard let delegate = delegate as? NSObject, delegate.responds(to: selector) else { return nil }
+        typealias Ask = @convention(c) (AnyObject, Selector, NSString?, NSString?) -> AnyObject?
+        return unsafeBitCast(delegate.method(for: selector), to: Ask.self)(delegate, selector, sendType?.rawValue as NSString?, returnType?.rawValue as NSString?)
+    }
+
     // MARK: For a platform backend
 
     /// Installs the function that waits for events.

@@ -1,5 +1,6 @@
 #import <Foundation/Foundation.h>
 #import <AppKit/AppKitPlaceholderTypes.h>
+#import <AppKit/NSToolbar.h>
 #import <AppKit/NSViewController.h>
 #import <AppKit/NSTabView.h>
 
@@ -13,7 +14,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// child's title can become the controller's, and a window showing the
 /// controller takes the selected page's size.
 NS_SWIFT_UI_ACTOR
-@interface NSTabViewController : NSViewController <NSTabViewDelegate>
+@interface NSTabViewController : NSViewController <NSTabViewDelegate, NSToolbarDelegate>
 
 /// How the tabs are shown: a segmented control on top or at the bottom, a toolbar, or not at all.
 @property NSTabViewControllerTabStyle tabStyle;
@@ -43,6 +44,14 @@ NS_SWIFT_UI_ACTOR
 - (void)tabView:(NSTabView *)tabView willSelectTabViewItem:(nullable NSTabViewItem *)tabViewItem;
 /// Called after an item is selected: the child's title becomes the controller's, and a window showing it takes its size.
 - (void)tabView:(NSTabView *)tabView didSelectTabViewItem:(nullable NSTabViewItem *)tabViewItem;
+/// An item for the tab with the identifier, in the toolbar of a controller with the toolbar style.
+- (nullable NSToolbarItem *)toolbar:(NSToolbar *)toolbar itemForItemIdentifier:(NSToolbarItemIdentifier)itemIdentifier willBeInsertedIntoToolbar:(BOOL)flag NS_REQUIRES_SUPER;
+/// The identifiers of the tabs, for the toolbar of a controller with the toolbar style; none for another toolbar.
+- (NSArray<NSToolbarItemIdentifier> *)toolbarDefaultItemIdentifiers:(NSToolbar *)toolbar NS_REQUIRES_SUPER;
+/// The identifiers of the tabs, as for the default items.
+- (NSArray<NSToolbarItemIdentifier> *)toolbarAllowedItemIdentifiers:(NSToolbar *)toolbar NS_REQUIRES_SUPER;
+/// The identifiers of the tabs, as for the default items: every tab can be selected.
+- (NSArray<NSToolbarItemIdentifier> *)toolbarSelectableItemIdentifiers:(NSToolbar *)toolbar NS_REQUIRES_SUPER;
 
 @end
 

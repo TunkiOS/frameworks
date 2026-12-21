@@ -327,7 +327,7 @@ extension NSButton {
     }
     /// The options last given, together.
     @objc var activeCompressionOptions: NSUserInterfaceCompressionOptions {
-        NSUserInterfaceCompressionOptions(compressionOptions: Set(buttonCompression))
+        NSUserInterfaceCompressionOptions(options: Set(buttonCompression))
     }
     /// The shape of the border.
     @objc var borderShape: NSControl.BorderShape {

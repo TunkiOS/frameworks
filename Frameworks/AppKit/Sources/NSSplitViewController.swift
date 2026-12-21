@@ -507,5 +507,29 @@ extension NSSplitViewController {
 
     /// No divider is hidden.
     @objc(splitView:shouldHideDividerAtIndex:) func splitView(_ splitView: NSSplitView, shouldHideDividerAt dividerIndex: Int) -> Bool { false }
+
+    /// QUIRK: toggling the sidebar or the inspector is valid only when there is a pane to toggle;
+    /// every other action is valid (observed on macOS 27.0.1); pinned by ViewControllerAdditionTests.
+    @objc(validateUserInterfaceItem:) func validateUserInterfaceItem(_ item: any NSValidatedUserInterfaceItem) -> Bool {
+        switch item.action {
+        case #selector(toggleSidebar(_:))?:
+            return SplitItemDefaults.sidebarIndex(behaviors: items.map(\.behavior.rawValue), canCollapse: items.map(\.canCollapse)) != nil
+        case #selector(toggleInspector(_:))?:
+            return SplitItemDefaults.inspectorIndex(behaviors: items.map(\.behavior.rawValue)) != nil
+        default:
+            return true
+        }
+    }
+
+    @objc(splitView:shouldCollapseSubview:forDoubleClickOnDividerAtIndex:)
+    func splitView(_ splitView: NSSplitView, shouldCollapseSubview subview: NSView, forDoubleClickOnDividerAt dividerIndex: Int) -> Bool { false }
+
+    @objc(splitView:effectiveRect:forDrawnRect:ofDividerAtIndex:)
+    func splitView(_ splitView: NSSplitView, effectiveRect proposedEffectiveRect: NSRect, forDrawnRect drawnRect: NSRect, ofDividerAt dividerIndex: Int) -> NSRect {
+        proposedEffectiveRect
+    }
+
+    @objc(splitView:additionalEffectiveRectOfDividerAtIndex:)
+    func splitView(_ splitView: NSSplitView, additionalEffectiveRectOfDividerAt dividerIndex: Int) -> NSRect { .zero }
 }
 #endif

@@ -32,5 +32,32 @@ static char previousKeyViewKey;
     return nil;
 }
 
+- (NSView *)previousValidKeyView {
+    NSHashTable<NSView *> *seen = [NSHashTable hashTableWithOptions:NSPointerFunctionsObjectPointerPersonality | NSPointerFunctionsWeakMemory];
+    for (NSView *view = self.previousKeyView; view != nil && ![seen containsObject:view]; view = view.previousKeyView) {
+        if (view.canBecomeKeyView) return view;
+        [seen addObject:view];
+    }
+    return nil;
+}
+
+@end
+
+// The nearest opaque view, which the view does not retain; it is always in the view's own
+// superview chain, so it lives as long as the view is in it.
+@implementation NSView (NSOpaqueAncestor)
+
+// QUIRK: outside a window there is none, and in one the window's outermost view answers when no
+// view on the way up is opaque (observed on macOS 27.0.1); pinned by ViewAdditionTests.
+- (NSView *)opaqueAncestor {
+    if (self.window == nil) return nil;
+    NSView *top = self;
+    for (NSView *view = self; view != nil; view = view.superview) {
+        if (view.isOpaque) return view;
+        top = view;
+    }
+    return top;
+}
+
 @end
 #endif

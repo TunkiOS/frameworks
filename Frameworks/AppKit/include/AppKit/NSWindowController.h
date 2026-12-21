@@ -14,7 +14,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// nib to load it from, stands in the responder chain after it, applies the
 /// frame autosave name to it, and titles it after its document.
 NS_SWIFT_UI_ACTOR
-@interface NSWindowController : NSResponder
+@interface NSWindowController : NSResponder <NSSeguePerforming>
 
 /// Makes a controller for the window, which may be nil.
 - (instancetype)initWithWindow:(nullable NSWindow *)window NS_DESIGNATED_INITIALIZER;
@@ -75,6 +75,8 @@ NS_SWIFT_UI_ACTOR
 /// Whether the segue of the identifier should be performed; yes by default.
 - (BOOL)shouldPerformSegueWithIdentifier:(NSStoryboardSegueIdentifier)identifier sender:(nullable id)sender;
 
+/// The items shown when the window is shared; none until set.
+@property (nullable, copy) NSArray<id<NSPreviewRepresentableActivityItem>> *previewRepresentableActivityItems API_AVAILABLE(macos(13.2)) API_UNAVAILABLE(ios);
 @end
 
 /// The factory method of windows for a view controller, declared apart because Swift sees it as an initializer.

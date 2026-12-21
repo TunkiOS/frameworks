@@ -1,5 +1,8 @@
 #import <Foundation/Foundation.h>
 #import <AppKit/AppKitPlaceholderTypes.h>
+#import <AppKit/NSPopover.h>
+#import <AppKit/NSUserInterfaceItemIdentification.h>
+#import <AppKit/NSKeyValueBinding.h>
 #import <AppKit/NSNib.h>
 #import <AppKit/NSResponder.h>
 #import <AppKit/NSStoryboard.h>
@@ -15,7 +18,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// object the view shows, holds child controllers, and presents other
 /// controllers as sheets, windows, popovers or through an animator.
 NS_SWIFT_UI_ACTOR
-@interface NSViewController : NSResponder
+@interface NSViewController : NSResponder <NSEditor, NSSeguePerforming, NSUserInterfaceItemIdentification>
 
 /// Makes a controller whose view comes from the nib of that name in the bundle; with no name, a plain view is made.
 - (instancetype)initWithNibName:(nullable NSNibName)nibNameOrNil bundle:(nullable NSBundle *)nibBundleOrNil NS_DESIGNATED_INITIALIZER;
@@ -64,6 +67,16 @@ NS_SWIFT_UI_ACTOR
 - (BOOL)commitEditing;
 /// Drops editing in progress; there is none.
 - (void)discardEditing;
+/// Ends editing and tells the delegate it succeeded, through the selector given.
+- (void)commitEditingWithDelegate:(nullable id)delegate didCommitSelector:(nullable SEL)didCommitSelector contextInfo:(nullable void *)contextInfo;
+/// Ends editing; there is nothing pending, so it succeeds and gives no error.
+- (BOOL)commitEditingAndReturnError:(NSError **)error NS_SWIFT_NAME(commitEditingWithoutPresentingError());
+/// Presents the controller in a popover against the rectangle, its content optionally reaching under the arrow.
+- (void)presentViewController:(NSViewController *)viewController asPopoverRelativeToRect:(NSRect)positioningRect ofView:(NSView *)positioningView preferredEdge:(NSRectEdge)preferredEdge behavior:(NSPopoverBehavior)behavior hasFullSizeContent:(BOOL)hasFullSizeContent API_AVAILABLE(macos(14.0));
+/// Swaps one child's view for another's in their shared superview; the completion runs afterwards.
+- (void)transitionFromViewController:(NSViewController *)fromViewController toViewController:(NSViewController *)toViewController options:(NSViewControllerTransitionOptions)options completionHandler:(void (^ _Nullable)(void))completion API_AVAILABLE(macos(10.10));
+/// Where a service's view would like to be on screen; only kept.
+@property NSPoint preferredScreenOrigin API_AVAILABLE(macos(10.10));
 
 /// Presents the controller through the animator, which shows it.
 - (void)presentViewController:(NSViewController *)viewController animator:(id<NSViewControllerPresentationAnimator>)animator NS_SWIFT_NAME(present(_:animator:));
@@ -117,6 +130,12 @@ NS_SWIFT_UI_ACTOR
 /// The view the controller's content was presented from, as the presenter sets it.
 @property (strong, nullable) NSView *sourceItemView;
 
+@end
+
+/// A view controller as the principal object of an app extension.
+@interface NSViewController (NSExtensionAdditions) <NSExtensionRequestHandling>
+/// Keeps the context the extension's request came with.
+- (void)beginRequestWithExtensionContext:(NSExtensionContext *)context;
 @end
 
 NS_ASSUME_NONNULL_END

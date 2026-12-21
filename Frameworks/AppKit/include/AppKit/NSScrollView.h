@@ -1,5 +1,8 @@
 #import <Foundation/Foundation.h>
 #import <AppKit/AppKitPlaceholderTypes.h>
+#import <AppKit/NSGestureRecognizer.h>
+#import <AppKit/NSRefreshController.h>
+#import <AppKit/NSTextFinder.h>
 #import <AppKit/NSView.h>
 #import <AppKit/NSClipView.h>
 #import <AppKit/NSScroller.h>
@@ -14,7 +17,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// with scrollers that show and change the part in view, and optional rulers.
 /// It is flipped, and lays out its parts when its size or settings change.
 NS_SWIFT_UI_ACTOR
-@interface NSScrollView : NSView
+@interface NSScrollView : NSView <NSTextFinderBarContainer>
 
 /// Makes a scroll view with the frame and an empty clip view filling it.
 - (instancetype)initWithFrame:(NSRect)frameRect NS_DESIGNATED_INITIALIZER;
@@ -135,6 +138,14 @@ NS_SWIFT_UI_ACTOR
 @interface NSScrollView (NSFindBarSupport)
 /// Where the find bar goes; only kept.
 @property NSScrollViewFindBarPosition findBarPosition;
+/// The pan recognizer that scrolls the view, for other recognizers to be related to.
+@property (readonly, strong) NSGestureRecognizer *scrollGestureForRelationships API_AVAILABLE(macos(27.0));
+/// The pull-to-refresh controller of the view; setting one attaches it, nil removes it.
+@property (nullable, strong) NSRefreshController *refreshController API_AVAILABLE(macos(27.0));
+/// The find bar, placed along the top of the view while it is visible.
+@property (nullable, strong) NSView *findBarView;
+/// Whether the find bar shows.
+@property (getter=isFindBarVisible) BOOL findBarVisible;
 @end
 
 /// Scrolling for views inside a scroll view.

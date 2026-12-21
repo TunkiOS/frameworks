@@ -16,6 +16,10 @@ API_AVAILABLE(macos(26.0))
 @property (nullable, copy) NSColor *tintColor;
 /// How clear the glass is.
 @property NSGlassEffectViewStyle style;
+/// The radius of the glass's corners.
+@property CGFloat cornerRadius;
+/// Whether the glass reacts to the pointer and to presses.
+@property BOOL effectIsInteractive API_AVAILABLE(macos(27.0));
 @end
 
 NS_ASSUME_NONNULL_END

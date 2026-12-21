@@ -15,7 +15,7 @@ final class Link: NSResponder {
     override func keyDown(with event: NSEvent) { log.append("keyDown") }
     override func scrollWheel(with event: NSEvent) { log.append("scrollWheel") }
     override func performKeyEquivalent(with event: NSEvent) -> Bool { keyEquivalent }
-    override func validRequestor(forSendType sendType: String?, returnType: String?) -> Any? {
+    override func validRequestor(forSendType sendType: NSPasteboard.PasteboardType?, returnType: NSPasteboard.PasteboardType?) -> Any? {
         requestor ? self : super.validRequestor(forSendType: sendType, returnType: returnType)
     }
     @objc func doIt(_ sender: Any?) { log.append("doIt") }
@@ -75,9 +75,9 @@ func runResponderTests() {
     check(leaf.performKeyEquivalent(with: event), "a subclass handles key equivalents")
 
     // Services and undo find the nearest responder up the chain.
-    check(bottom.validRequestor(forSendType: "public.utf8-plain-text", returnType: nil) == nil, "no requestor on a chain that has none")
+    check(bottom.validRequestor(forSendType: .string, returnType: nil) == nil, "no requestor on a chain that has none")
     top.requestor = true
-    check(bottom.validRequestor(forSendType: "public.utf8-plain-text", returnType: nil) as AnyObject === top, "the requestor is found up the chain")
+    check(bottom.validRequestor(forSendType: .string, returnType: nil) as AnyObject === top, "the requestor is found up the chain")
     let manager = UndoManager()
     check(bottom.undoManager == nil, "no undo manager on the chain")
     top.manager = manager

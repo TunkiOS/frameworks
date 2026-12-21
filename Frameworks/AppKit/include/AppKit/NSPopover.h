@@ -1,8 +1,9 @@
 #import <Foundation/Foundation.h>
 #import <AppKit/AppKitPlaceholderTypes.h>
+#import <AppKit/NSAppearance.h>
 #import <AppKit/NSResponder.h>
 
-@class NSView, NSViewController, NSAppearance;
+@class NSView, NSViewController, NSAppearance, NSToolbarItem, NSWindow;
 @protocol NSPopoverDelegate;
 
 NS_ASSUME_NONNULL_BEGIN
@@ -12,7 +13,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// edge it prefers or, where the screen has no room there, another. It closes
 /// when told to, or when its delegate agrees to a request to close.
 NS_SWIFT_UI_ACTOR
-@interface NSPopover : NSResponder
+@interface NSPopover : NSResponder <NSAppearanceCustomization>
 
 /// Makes a popover with no content, closed.
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
@@ -46,7 +47,32 @@ NS_SWIFT_UI_ACTOR
 - (void)performClose:(nullable id)sender;
 /// Closes the popover.
 - (void)close;
+/// Whether the content reaches under the arrow, to the edges of the popover's window.
+@property BOOL hasFullSizeContent API_AVAILABLE(macos(14.0));
+/// Shows the content against the view of the toolbar item, below it; raises NSInvalidArgumentException when the item is not in a window's toolbar.
+- (void)showRelativeToToolbarItem:(NSToolbarItem *)toolbarItem NS_SWIFT_NAME(show(relativeTo:)) API_AVAILABLE(macos(14.0));
 
+@end
+
+/// What a popover tells its delegate, and what it asks it.
+@protocol NSPopoverDelegate <NSObject>
+@optional
+/// Whether the popover may close when asked to.
+- (BOOL)popoverShouldClose:(NSPopover *)popover NS_SWIFT_UI_ACTOR;
+/// Whether the popover may be dragged off into a window of its own.
+- (BOOL)popoverShouldDetach:(NSPopover *)popover NS_SWIFT_UI_ACTOR API_AVAILABLE(macos(10.10));
+/// The popover was dragged off into a window of its own.
+- (void)popoverDidDetach:(NSPopover *)popover NS_SWIFT_UI_ACTOR API_AVAILABLE(macos(10.10));
+/// The window a dragged-off popover becomes.
+- (nullable NSWindow *)detachableWindowForPopover:(NSPopover *)popover NS_SWIFT_UI_ACTOR;
+/// The popover is about to show.
+- (void)popoverWillShow:(NSNotification *)notification NS_SWIFT_UI_ACTOR;
+/// The popover showed.
+- (void)popoverDidShow:(NSNotification *)notification NS_SWIFT_UI_ACTOR;
+/// The popover is about to close.
+- (void)popoverWillClose:(NSNotification *)notification NS_SWIFT_UI_ACTOR;
+/// The popover closed.
+- (void)popoverDidClose:(NSNotification *)notification NS_SWIFT_UI_ACTOR;
 @end
 
 NS_ASSUME_NONNULL_END

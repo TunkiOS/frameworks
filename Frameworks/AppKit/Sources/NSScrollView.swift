@@ -44,11 +44,18 @@ final class ScrollState {
     /// Fingers it takes to scroll by touch; more than one leaves a finger's drag to the content.
     var minimumNumberOfTouches = 1
     var maximumNumberOfTouches = Int.max
+    var findBarView: NSView?
+    var findBarVisible = false
+    var scrollGesture: NSPanGestureRecognizer?
+    var refreshController: AnyObject?
 }
 
 @objc @implementation
 extension NSScrollView {
     @nonobjc final let scrollState = ScrollState()
+
+    /// Places the find bar again after its height changed.
+    @objc func findBarViewDidChangeHeight() { placeFindBar() }
 
     /// Makes a scroll view from an archive, with the clip view of a new one.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
@@ -362,6 +369,7 @@ extension NSScrollView {
     }
 
     @objc func tile() {
+        placeFindBar()
         guard let clip = scrollState.contentClip else { return }
         // A document with a header view (a table's) has it shown above it,
         // in a clip view of its own made for it.
@@ -559,6 +567,60 @@ extension NSScrollView {
 
 @objc(NSFindBarSupport) @implementation
 extension NSScrollView {
+    @objc var findBarView: NSView? {
+        get { scrollState.findBarView }
+        set {
+            guard newValue !== scrollState.findBarView else { return }
+            if scrollState.findBarView?.superview === self { scrollState.findBarView?.removeFromSuperview() }
+            scrollState.findBarView = newValue
+            placeFindBar()
+        }
+    }
+
+    @objc(findBarVisible) var isFindBarVisible: Bool {
+        @objc(isFindBarVisible) get { scrollState.findBarVisible }
+        set {
+            scrollState.findBarVisible = newValue
+            placeFindBar()
+        }
+    }
+
+    /// Puts a visible find bar along the top of the view, the view's width and its own height; takes a hidden one out.
+    /// QUIRK: the document's clip view keeps its frame under the bar (observed on macOS 27.0.1); pinned by ViewControllerAdditionTests.
+    @nonobjc final func placeFindBar() {
+        guard let bar = scrollState.findBarView else { return }
+        guard scrollState.findBarVisible else {
+            if bar.superview === self { bar.removeFromSuperview() }
+            return
+        }
+        if bar.superview !== self { addSubview(bar) }
+        let height = bar.frame.height
+        bar.frame = NSRect(x: 0, y: isFlipped ? 0 : bounds.height - height, width: bounds.width, height: height)
+    }
+
+    /// A pan recognizer on the view that scrolls it, made when first asked for.
+    @objc var scrollGestureForRelationships: NSGestureRecognizer {
+        if let gesture = scrollState.scrollGesture { return gesture }
+        let gesture = NSPanGestureRecognizer(target: self, action: nil)
+        gesture.buttonMask = 0
+        addGestureRecognizer(gesture)
+        scrollState.scrollGesture = gesture
+        return gesture
+    }
+
+    @available(macOS 27.0, *)
+    @objc var refreshController: NSRefreshController? {
+        get { scrollState.refreshController as? NSRefreshController }
+        set {
+            let old = scrollState.refreshController as? NSRefreshController
+            guard newValue !== old else { return }
+            old?.endRefreshing()
+            old?.scrollView = nil
+            scrollState.refreshController = newValue
+            newValue?.scrollView = self
+        }
+    }
+
     @objc var findBarPosition: NSScrollView.FindBarPosition {
         get { scrollState.findBarPosition }
         set { scrollState.findBarPosition = newValue }

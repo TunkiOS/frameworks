@@ -101,6 +101,11 @@ runOverlayTests()
 // Speaking loads the system's speech stack, which brings the system's own
 // AppKit and its categories on Foundation classes in with it, so it runs
 // after everything that would see them.
+runWindowPlaceholderTests()
+runApplicationPlaceholderTests()
+runViewAdditionTests()
+runEventDetailTests()
+runViewControllerAdditionTests()
 runSpeechTests()
 runAppSettingsTests()
 if failures == 0 { print("ok") }

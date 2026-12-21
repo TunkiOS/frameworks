@@ -9,6 +9,7 @@ extension NSTitlebarAccessoryViewController {
     private var minimumFullScreenHeight: CGFloat = 0
     private var accessoryHidden = false
     private var adjustsSize = true
+    private var edgeEffectStyle: AnyObject?
 
     /// Where the view goes in the title bar.
     @objc var layoutAttribute: NSLayoutConstraint.Attribute {
@@ -32,6 +33,13 @@ extension NSTitlebarAccessoryViewController {
     @objc var automaticallyAdjustsSize: Bool {
         get { adjustsSize }
         set { adjustsSize = newValue }
+    }
+
+    /// QUIRK: the automatic style until set (observed on macOS 27.0.1); pinned by ViewControllerAdditionTests.
+    @available(macOS 26.1, *)
+    @objc var preferredScrollEdgeEffectStyle: NSScrollEdgeEffectStyle {
+        get { (edgeEffectStyle as? NSScrollEdgeEffectStyle) ?? .automatic }
+        set { edgeEffectStyle = newValue }
     }
 
     /// Called before the view goes on screen.

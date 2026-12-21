@@ -42,6 +42,8 @@ NS_SWIFT_UI_ACTOR
 @property (readonly) NSScrollerPart hitPart;
 /// How much of the document is in view, from 0 to 1; values outside are clamped.
 @property CGFloat knobProportion;
+/// The size the scroller is drawn at, which sets its width.
+@property NSControlSize controlSize;
 
 @end
 

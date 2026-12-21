@@ -75,6 +75,19 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)animation:(NSAnimation *)animation didReachProgressMark:(NSAnimationProgress)progress NS_SWIFT_NONISOLATED;
 @end
 
+/// An object whose property changes can be animated: changes made through its animator use the
+/// animation found for the property's key.
+@protocol NSAnimatablePropertyContainer
+/// The object to make animated changes through.
+- (instancetype)animator API_AVAILABLE(macos(10.5));
+/// The animations by key, consulted before the class's defaults.
+@property (readwrite, copy) NSDictionary<NSAnimatablePropertyKey, id> *animations API_AVAILABLE(macos(10.5));
+/// The animation for the key: the object's own, or the class's default.
+- (nullable id)animationForKey:(NSAnimatablePropertyKey)key API_AVAILABLE(macos(10.5));
+/// The class's animation for the key, nil when it animates no such change.
++ (nullable id)defaultAnimationForKey:(NSAnimatablePropertyKey)key API_AVAILABLE(macos(10.5));
+@end
+
 /// An animation of the frames and visibility of views and windows, described by dictionaries with the
 /// view animation keys. It runs half a second without blocking, unless told otherwise.
 @interface NSViewAnimation : NSAnimation

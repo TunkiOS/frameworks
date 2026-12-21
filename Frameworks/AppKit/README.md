@@ -503,6 +503,25 @@ What the library must keep to:
   principal class, loads the main nib or storyboard (its menu and its initial
   controller) and runs it; `NSApplicationLoad`, `NSBeep` (silent),
   `NSCountWindows` and `NSWindowList`.
+- Every member of `NSView`, `NSWindow`, `NSWindowController`, `NSApplication`,
+  `NSEvent`, `NSResponder`, `NSScreen`, `NSCursor` and `NSTouch`, and of the
+  protocols they adopt: among them view printing and EPS and PDF output, the
+  animator and default animations, layout regions, corner configurations and
+  effective corner radii, pressure configurations, focus ring and live
+  resize members, dragging sessions, window tabs and tab groups
+  (`NSWindowTab`, `NSWindowTabGroup`), window validation of the standard
+  actions, tablet and touch details of events, swipe tracking, and archiving
+  and copying events.
+- Every member of the gesture recognizers (subclass hooks, failure
+  requirements, pressure configuration), `NSViewCornerConfiguration`,
+  `NSViewCornerRadii`, `NSViewCornerRadius`, `NSAlignmentFeedbackFilter` and
+  haptic feedback (performed through a sink that is silent by default),
+  `NSUserInterfaceCompressionOptions`, `NSGlassEffectView`,
+  `NSTitlebarAccessoryViewController`, `NSPopover` (showing from a toolbar
+  item), `NSScroller`, `NSScrollView` (find bar, refresh controller, scroll
+  gesture), `NSBox`, `NSViewController` (editing, transitions, extension
+  requests), `NSSplitViewController` and `NSTabViewController` (its toolbar
+  delegate methods), and `NSRefreshController`.
 
 AppKit's headers import QuartzCore's, so `Scripts/build-implemented-framework.sh`
 builds the in-repo QuartzCore into the output directory first.
@@ -516,10 +535,9 @@ menu, the real effect of hiding and activating, and
 `applicationShouldTerminateAfterLastWindowClosed:`.
 In `NSMenu`: drawing the menus and the menu bar (a backend draws them from the
 state kept here), alternate items shown on a modifier, and status menus. In view
-controllers:
-`transitionFromViewController:toViewController:options:completionHandler:`, and
-the split view and tab view themselves (`splitView`, `tabView`). In `NSPopover`:
-the arrow drawn, transient closing, detaching, and showing from a toolbar item. In
+controllers: animated transitions, and the split view and tab view themselves
+(`splitView`, `tabView`). In `NSPopover`:
+the arrow drawn, transient closing and detaching. In
 `NSColor`: the remaining color-space integration and conversions (only the identity and
 the catalog values are exact), blended, highlighted and shadowed colors,
 and dynamic colors. In drawing: bitmap
@@ -531,19 +549,16 @@ laying text out at tab stops and in lists and
 blocks, the Swift `String` forms of
 the drawing methods and `NSAttributedString(attachment:)` as an initializer;
 line heights and pixel placement follow the system's for
-the fonts tried and are not exact for every font. `NSEvent.enterExit` events. Reading a component that
+the fonts tried and are not exact for every font. Reading a component that
 a color does not have, or giving a factory a bad kind, gives 0 or nil here
 where the Mac raises.
-Showing any cursor. In `NSView`: layout regions, the safe area a window's title bar and toolbar add,
-drawing the focus ring, showing tool tips, dragging sessions, snapshots and
-corner configurations. In `NSWindow`: the effect of levels and collection
-behavior, animation, minimum and maximum sizes as a constraint on resizing,
-tabs and tab groups, and key equivalents. In
-`NSEvent`: tablet and touch details (`NSTouch`), swipe tracking, copying and
-coding. In `NSResponder`: error presentation. Gesture recognizers' failure
-requirements and pressure configuration, dragging sessions and image
-components, haptic and alignment feedback, the glass effect container,
-and compression options. In `NSImage`:
+Showing any cursor. In `NSView`: the safe area a window's title bar and toolbar add,
+drawing the focus ring, showing tool tips, and snapshots. In `NSWindow`: the
+effect of levels and collection behavior, minimum and maximum sizes as a
+constraint on resizing, showing tabs, and key equivalents. Tablet and touch
+events come only from programs, never from devices. In `NSResponder`: error
+presentation. Haptic feedback is felt only through a platform sink, and the
+glass effect container is a placeholder. In `NSImage`:
 the pictures of the standard named images. In `NSFont`: metrics
 other than the system face, Helvetica and Menlo. In the text system, the
 members of the text, font, TextKit 2, spelling and search field classes that
@@ -560,12 +575,11 @@ controls (`NSTokenField` and so on). Combo box lists are never shown or
 tracked; the color panel draws no pickers. In browsers and path controls:
 the delegate's rows, columns and paths, path items and drawing. The rule and
 predicate editors, `NSComboButton`, the color picker and sampler, menu item
-badges, `NSRefreshController`, the collection view layout classes beyond flow
+badges, the collection view layout classes beyond flow
 and grid, and the members of the control classes not listed above remain
 placeholders. In tables: the inset style's padding, `scrollRowToVisible:`,
 real in-place editing, drag and drop, table bindings, hidden rows, column
-selection, dragging and resizing, and cell view reuse by identifier
-(`NSView.identifier` is still a placeholder). In collection views: the flow
+selection, dragging and resizing, and cell view reuse by identifier. In collection views: the flow
 delegate's per-item sizes, supplementary views and archived layouts;
 `NSCollectionViewItem` is still a placeholder class. In bindings: the marker
 constants and option descriptions. Status items never appear in a menu bar. The system's Swift overlay shows
@@ -598,8 +612,7 @@ button, colour picker, picker, sharing and candidate list), compression
 options, the application's customization palette, and showing anything.
 Scrubbers: layout attributes, the proportional layout, selection styles'
 views, text and image item views, batch updates, and laying out items;
-item views are not given their identifier (`NSView.identifier` is still a
-placeholder). Accessibility: the protocol's other properties and the role
+item views are not given their identifier. Accessibility: the protocol's other properties and the role
 protocols, per-class roles and defaults (every object starts with no role),
 custom actions and rotors, the unignored-element functions, which return
 what they are given, and the older interface's settable attributes,

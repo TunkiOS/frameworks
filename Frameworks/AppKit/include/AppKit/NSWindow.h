@@ -527,9 +527,9 @@ NS_SWIFT_UI_ACTOR
 @property NSWindowTabbingMode tabbingMode API_AVAILABLE(macos(10.12));
 /// The name that windows sharing tabs have in common; empty until set.
 @property (copy) NSWindowTabbingIdentifier tabbingIdentifier API_AVAILABLE(macos(10.12));
-/// The windows in the window's tabs; none, as windows have no tabs here.
+/// The windows in the window's tab group, when it has more than one.
 @property (readonly, copy, nullable) NSArray<NSWindow *> *tabbedWindows API_AVAILABLE(macos(10.12));
-/// The window's tab group; none.
+/// The window's tab group, made when first asked for.
 @property (readonly, weak) NSWindowTabGroup *tabGroup API_AVAILABLE(macos(10.12));
 /// Waits for the next event in the mask in the tracking mode and takes it off the queue.
 - (nullable NSEvent *)nextEventMatchingMask:(NSEventMask)mask;
@@ -587,6 +587,159 @@ NS_SWIFT_UI_ACTOR
 @property (nullable, assign) Class<NSWindowRestoration> restorationClass API_AVAILABLE(macos(10.7));
 @end
 
+@class NSCloseCommand, NSDraggingItem, NSDraggingSession, NSImage, NSLayoutConstraint, NSMenu, NSScriptCommand, NSWindowTab;
+@protocol NSDraggingSource;
+
+/// The window's remaining members: sizing, depth, full screen, tabs, sharing, events and drags.
+@interface NSWindow (NSWindowAdditions)
+/// The depth a window's backing store has unless limited.
+@property (class, readonly) NSWindowDepth defaultDepthLimit;
+/// A guide over the content area, for constraints.
+@property (nullable, readonly) id contentLayoutGuide API_AVAILABLE(macos(10.10));
+/// The frame new windows cascade from: the window's frame.
+@property (readonly) NSRect cascadingReferenceFrame API_AVAILABLE(macos(15.0));
+/// How long animating to the frame takes, longer for larger moves.
+- (NSTimeInterval)animationResizeTime:(NSRect)newFrame;
+/// The modifier keys held while a live resize runs; none outside one.
+@property (readonly) NSEventModifierFlags resizeFlags;
+/// Sends the action to the window, or else its delegate; whether one of them took it.
+- (BOOL)tryToPerform:(SEL)action with:(nullable id)object;
+/// The picture shown when the window is minimized; none until set.
+@property (nullable, strong) NSImage *miniwindowImage;
+/// Whether the window takes events while a modal window runs; no for a plain window.
+@property (readonly) BOOL worksWhenModal;
+/// Minimizes the window as its button would, or beeps when it cannot be minimized.
+- (void)performMiniaturize:(nullable id)sender;
+/// Zooms the window as its button would, or beeps when it cannot be zoomed.
+- (void)performZoom:(nullable id)sender;
+/// The window's drawing in the rectangle, as Encapsulated PostScript.
+- (NSData *)dataWithEPSInsideRect:(NSRect)rect;
+/// The window's drawing in the rectangle, as PDF.
+- (NSData *)dataWithPDFInsideRect:(NSRect)rect;
+/// Prints the window's content view.
+- (void)print:(nullable id)sender NS_SWIFT_NAME(printWindow(_:));
+/// Sets whether the depth limit follows the screen the window is on.
+- (void)setDynamicDepthLimit:(BOOL)flag;
+/// Whether the depth limit follows the screen; yes until set.
+@property (readonly) BOOL hasDynamicDepthLimit;
+/// The smallest content size the window may have in full screen.
+@property NSSize minFullScreenContentSize API_AVAILABLE(macos(10.11));
+/// The largest content size the window may have in full screen.
+@property NSSize maxFullScreenContentSize API_AVAILABLE(macos(10.11));
+/// Whether the window's screen can show colours of the gamut.
+- (BOOL)canRepresentDisplayGamut:(NSDisplayGamut)displayGamut API_AVAILABLE(macos(10.12));
+/// The number of the frontmost window under the point, below the given one; 0 when there is none.
++ (NSInteger)windowNumberAtPoint:(NSPoint)point belowWindowWithWindowNumber:(NSInteger)windowNumber API_AVAILABLE(macos(10.6));
+/// Moves the window with the mouse from the mouse-down event until the button comes up.
+- (void)performWindowDragWithEvent:(NSEvent *)event API_AVAILABLE(macos(10.11));
+/// Stops Return from pressing the default button.
+- (void)disableKeyEquivalentForDefaultButtonCell;
+/// Lets Return press the default button again.
+- (void)enableKeyEquivalentForDefaultButtonCell;
+/// Shows the next tab of the window's group, round to the first.
+- (IBAction)selectNextTab:(nullable id)sender API_AVAILABLE(macos(10.12));
+/// Shows the previous tab of the window's group, round to the last.
+- (IBAction)selectPreviousTab:(nullable id)sender API_AVAILABLE(macos(10.12));
+/// Takes the window out of its tab group into a group of its own.
+- (IBAction)moveTabToNewWindow:(nullable id)sender API_AVAILABLE(macos(10.12));
+/// Puts every window that shares the tabbing identifier into the window's group.
+- (IBAction)mergeAllWindows:(nullable id)sender API_AVAILABLE(macos(10.12));
+/// Shows or hides the tab bar of a group with one window.
+- (IBAction)toggleTabBar:(nullable id)sender API_AVAILABLE(macos(10.12));
+/// Shows or hides the overview of the group's tabs.
+- (IBAction)toggleTabOverview:(nullable id)sender API_AVAILABLE(macos(10.13));
+/// Puts the other window into the window's group, just after or before it.
+- (void)addTabbedWindow:(NSWindow *)window ordered:(NSWindowOrderingMode)ordered API_AVAILABLE(macos(10.12));
+/// The window's tab, made when first asked for.
+@property (strong, readonly) NSWindowTab *tab API_AVAILABLE(macos(10.13));
+/// Hands the window's sharing session to the other window; fails, as nothing is shared here.
+- (void)transferWindowSharingToWindow:(NSWindow *)window completionHandler:(void(^)(NSError * _Nullable error))completionHandler API_AVAILABLE(macos(13.3));
+/// Whether the window is being shared; never here.
+@property (readonly) BOOL hasActiveWindowSharingSession API_AVAILABLE(macos(13.3));
+/// Asks to share the other window; fails, as nothing is shared here.
+- (void)requestSharingOfWindow:(NSWindow *)window completionHandler:(void (^)(NSError * _Nullable error))completionHandler NS_SWIFT_NAME(requestSharingOfWindow(_:completionHandler:)) API_AVAILABLE(macos(15.0));
+/// Asks to share a window shown by the picture and title; the user cannot be asked here, so it fails.
+- (void)requestSharingOfWindowUsingPreview:(NSImage *)image title:(NSString *)title completionHandler:(void (^)(NSError * _Nullable error))completionHandler NS_SWIFT_NAME(requestSharingOfWindow(usingPreview:title:completionHandler:)) API_AVAILABLE(macos(15.0));
+/// The direction the title bar is laid out in: the application's.
+@property (readonly) NSUserInterfaceLayoutDirection windowTitlebarLayoutDirection API_AVAILABLE(macos(10.12));
+/// Hands the events in the mask to the handler until it stops or the timeout passes.
+- (void)trackEventsMatchingMask:(NSEventMask)mask timeout:(NSTimeInterval)timeout mode:(NSRunLoopMode)mode handler:(void (NS_NOESCAPE ^)(NSEvent *_Nullable event, BOOL *stop))trackingHandler API_AVAILABLE(macos(10.10));
+/// Throws away the queued events in the mask that came before the event.
+- (void)discardEventsMatchingMask:(NSEventMask)mask beforeEvent:(nullable NSEvent *)lastEvent;
+/// Forgets the cursor rectangles of every view.
+- (void)discardCursorRects;
+/// Whether the cursor rectangles set the cursor.
+@property (readonly) BOOL areCursorRectsEnabled;
+/// Starts a drag of the items from the event, with the source told how it goes.
+- (NSDraggingSession *)beginDraggingSessionWithItems:(NSArray<NSDraggingItem *> *)items event:(NSEvent *)event source:(id<NSDraggingSource>)source NS_SWIFT_NAME(beginDraggingSession(items:event:source:)) API_AVAILABLE(macos(15.0));
+/// Drags the image from the point in the window's coordinates.
+- (void)dragImage:(NSImage *)image at:(NSPoint)baseLocation offset:(NSSize)initialOffset event:(NSEvent *)event pasteboard:(NSPasteboard *)pboard source:(id)sourceObj slideBack:(BOOL)slideFlag API_DEPRECATED("Use -[NSWindow beginDraggingSessionWithItems:event:source:] instead.", macos(10.0, API_TO_BE_DEPRECATED));
+/// A display link that sends the selector to the target as the window's screen refreshes.
+- (CADisplayLink *)displayLinkWithTarget:(id)target selector:(SEL)selector NS_SWIFT_NAME(displayLink(target:selector:));
+/// Whether the system's own gestures for direct touches are turned off in the window; no until set.
+@property BOOL disablesDirectTouchSystemGestures API_AVAILABLE(macos(27.3));
+/// Keeps a copy of the window's drawing in the rectangle.
+- (void)cacheImageInRect:(NSRect)rect API_DEPRECATED("This method shouldn’t be used as it doesn’t work in all drawing situations; instead, a subview should be used that implements the desired drawing behavior", macos(10.0,10.13));
+/// Draws the kept copy back.
+- (void)restoreCachedImage API_DEPRECATED("This method shouldn’t be used as it doesn’t work in all drawing situations; instead, a subview should be used that implements the desired drawing behavior", macos(10.0,10.13));
+/// Forgets the kept copy.
+- (void)discardCachedImage API_DEPRECATED("This method shouldn’t be used as it doesn’t work in all drawing situations; instead, a subview should be used that implements the desired drawing behavior", macos(10.0,10.13));
+/// Kept only; it changes nothing.
+@property (getter=isOneShot) BOOL oneShot API_DEPRECATED("This property does not do anything and should not be used", macos(10.0,10.14));
+/// Kept only; it changes nothing.
+@property NSWindowBackingLocation preferredBackingLocation API_DEPRECATED("This property does not do anything and should not be used", macos(10.5,10.14));
+/// Where the backing store is: main memory.
+@property (readonly) NSWindowBackingLocation backingLocation API_DEPRECATED("This property does not do anything and should not be used", macos(10.5,10.14));
+/// Updates the constraints of the views that need it.
+- (void)updateConstraintsIfNeeded API_AVAILABLE(macos(10.7));
+/// The edge that stays put when the window resizes to fit its constraints along the orientation.
+- (NSLayoutAttribute)anchorAttributeForOrientation:(NSLayoutConstraintOrientation)orientation;
+/// Sets the edge that stays put; a size or other non-positional attribute raises.
+- (void)setAnchorAttribute:(NSLayoutAttribute)attr forOrientation:(NSLayoutConstraintOrientation)orientation;
+/// Keeps the constraints to show while debugging; nothing is drawn here.
+- (void)visualizeConstraints:(nullable NSArray<NSLayoutConstraint *> *)constraints API_AVAILABLE(macos(10.7));
+@end
+
+/// Services requests, answered in Objective-C over the responder's declaration.
+@interface NSWindow (NSWindowServices)
+/// The delegate, if it can send and take the types, else nil.
+- (nullable id)validRequestorForSendType:(nullable NSPasteboardType)sendType returnType:(nullable NSPasteboardType)returnType;
+@end
+
+/// What scripts ask a window.
+@interface NSWindow (NSScripting)
+/// Whether the window has a close button.
+@property (readonly) BOOL hasCloseBox;
+/// Whether the window has a title bar.
+@property (readonly) BOOL hasTitleBar;
+/// Whether the window is a panel that floats.
+@property (getter=isFloatingPanel, readonly) BOOL floatingPanel;
+/// Whether the window is a panel run modally.
+@property (getter=isModalPanel, readonly) BOOL modalPanel;
+/// Whether the window can be zoomed.
+@property (getter=isZoomable, readonly) BOOL zoomable;
+/// The window's place, from 1, among the application's windows front to back.
+@property NSInteger orderedIndex;
+/// Minimizes or restores the window.
+- (void)setIsMiniaturized:(BOOL)flag;
+/// Zooms or unzooms the window.
+- (void)setIsZoomed:(BOOL)flag;
+/// Closes the window, for the script's close command.
+- (nullable id)handleCloseScriptCommand:(NSCloseCommand *)command NS_SWIFT_NAME(handleClose(_:));
+/// Prints the window, for the script's print command.
+- (nullable id)handlePrintScriptCommand:(NSScriptCommand *)command;
+/// Saves the window's document, for the script's save command.
+- (nullable id)handleSaveScriptCommand:(NSScriptCommand *)command;
+@end
+
+/// Snapshots used when the window is restored.
+@interface NSWindow (NSUserInterfaceRestoration)
+/// Stops the window's snapshot from being used to restore it, until a matching enable.
+- (void)disableSnapshotRestoration;
+/// Ends one disableSnapshotRestoration.
+- (void)enableSnapshotRestoration;
+@end
+
 /// Members the SDK deprecated before Swift could call them; written in Objective-C.
 @interface NSWindow (NSWindowDeprecated)
 /// A point in the window's coordinates in screen coordinates.
@@ -595,6 +748,30 @@ NS_SWIFT_UI_ACTOR
 - (NSPoint)convertScreenToBase:(NSPoint)point API_DEPRECATED("Use -convertRectFromScreen or -convertPointFromScreen: instead", macos(10.0,10.7));
 /// The scale from user space to points: 1.
 - (CGFloat)userSpaceScaleFactor API_DEPRECATED("Use -convertRectToBacking: and -backingScaleFactor instead", macos(10.4,10.7));
+/// No window: there are no Carbon windows to wrap.
+- (nullable NSWindow *)initWithWindowRef:(void * /* WindowRef */)windowRef API_DEPRECATED("This method should not be used.", macos(10.0,15.0));
+/// Does nothing.
++ (void)menuChanged:(NSMenu *)menu API_DEPRECATED("This method does not do anything and should not be called.", macos(10.0,10.11));
+/// No graphics state: 0.
+- (NSInteger)gState API_DEPRECATED("This method is unused and should not be called.", macos(10.0,10.10));
+/// Yes: every window can show colour.
+- (BOOL)canStoreColor API_DEPRECATED("This method does not do anything and should not be called.", macos(10.0,10.10));
+@end
+
+NS_ASSUME_NONNULL_END
+
+#import <AppKit/NSAnimation.h>
+#import <AppKit/NSMenu.h>
+#import <AppKit/NSUserInterfaceValidation.h>
+#import <AppKit/NSUserInterfaceItemIdentification.h>
+
+NS_ASSUME_NONNULL_BEGIN
+
+/// A window as an animatable property container, an identified object, and a validator of its
+/// menu items and actions.
+@interface NSWindow (NSWindowAnimatablePropertyContainer) <NSAnimatablePropertyContainer, NSMenuItemValidation, NSUserInterfaceValidations, NSUserInterfaceItemIdentification>
+/// Whether the window can do the item's action now.
+- (BOOL)validateUserInterfaceItem:(id<NSValidatedUserInterfaceItem>)item;
 @end
 
 NS_ASSUME_NONNULL_END

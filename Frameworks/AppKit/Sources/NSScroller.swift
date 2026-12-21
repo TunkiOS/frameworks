@@ -21,6 +21,15 @@ final class ScrollerState {
 extension NSScroller {
     @nonobjc final let scrollerState = ScrollerState()
 
+    /// The size the scroller is drawn at; a change redraws it.
+    @objc public override var controlSize: NSControl.ControlSize {
+        get { super.controlSize }
+        set {
+            super.controlSize = newValue
+            needsDisplay = true
+        }
+    }
+
     // QUIRK: a new scroller is disabled, in the legacy style, with its knob
     // proportion and value at 0 and no usable parts. Observed by reading a
     // new 15 by 200 scroller on macOS 27.0.1; pinned by ScrollViewTests.

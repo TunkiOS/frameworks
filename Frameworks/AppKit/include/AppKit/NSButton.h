@@ -1,6 +1,7 @@
 #import <Foundation/Foundation.h>
 #import <AppKit/NSControl.h>
 #import <AppKit/NSButtonCell.h>
+#import <AppKit/NSUserInterfaceCompression.h>
 
 @class NSImage;
 @class NSColor;

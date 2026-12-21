@@ -419,7 +419,7 @@ extension AppKit::NSView {
     get { _hashValue(for: self) }
   }
     /// The Objective-C region object of the same area.
-    fileprivate var objectiveCRegion: AppKit::NSViewLayoutRegion {
+    fileprivate var objectiveCRegion: AppKit::__NSViewLayoutRegion {
       let axis: AppKit::NSViewLayoutRegionAdaptivityAxis
       switch cornerAdaptation {
       case nil: axis = .none
@@ -430,11 +430,11 @@ extension AppKit::NSView {
     }
   }
   /// A layout guide that follows the region.
-  @_Concurrency::MainActor @preconcurrency public func layoutGuide(for region: AppKit::NSView.AppKit::LayoutRegion) -> AppKit::NSLayoutGuide { layoutGuide(for: region.objectiveCRegion) }
+  @_Concurrency::MainActor @preconcurrency public func layoutGuide(for region: AppKit::NSView.AppKit::LayoutRegion) -> AppKit::NSLayoutGuide { __layoutGuide(for: region.objectiveCRegion) }
   /// How far the region lies inside each edge of the view's bounds.
-  @_Concurrency::MainActor @preconcurrency public func edgeInsets(for region: AppKit::NSView.AppKit::LayoutRegion) -> Foundation::NSEdgeInsets { edgeInsets(for: region.objectiveCRegion) }
+  @_Concurrency::MainActor @preconcurrency public func edgeInsets(for region: AppKit::NSView.AppKit::LayoutRegion) -> Foundation::NSEdgeInsets { __edgeInsets(for: region.objectiveCRegion) }
   /// The region's rectangle, in the view's coordinates.
-  @_Concurrency::MainActor @preconcurrency public func rect(for region: AppKit::NSView.AppKit::LayoutRegion) -> Foundation::NSRect { rect(for: region.objectiveCRegion) }
+  @_Concurrency::MainActor @preconcurrency public func rect(for region: AppKit::NSView.AppKit::LayoutRegion) -> Foundation::NSRect { __rect(for: region.objectiveCRegion) }
 }
 @available(macOS 27.0, *)
 extension AppKit::NSTextView {
@@ -1258,14 +1258,14 @@ extension AppKit::NSCursor {
     var objectiveC: AppKit::NSHorizontalDirections = []
     if directions.contains(.left) { objectiveC.insert(.left) }
     if directions.contains(.right) { objectiveC.insert(.right) }
-    return columnResize(in: objectiveC)
+    return __columnResize(in: objectiveC)
   }
   /// The cursor for moving a horizontal divider in the directions it can go.
   public class func rowResize(directions: AppKit::NSVerticalDirection.AppKit::Set) -> AppKit::NSCursor {
     var objectiveC: AppKit::NSVerticalDirections = []
     if directions.contains(.up) { objectiveC.insert(.up) }
     if directions.contains(.down) { objectiveC.insert(.down) }
-    return rowResize(in: objectiveC)
+    return __rowResize(in: objectiveC)
   }
   /// Which way a frame's edge or corner can be dragged: toward the inside or the outside of the frame.
   public enum FrameResizeDirection : Swift::Int8, Swift::CaseIterable {
@@ -1323,7 +1323,7 @@ extension AppKit::NSCursor {
     var objectiveC: AppKit::NSCursorFrameResizeDirections = []
     if directions.contains(.inward) { objectiveC.insert(.inward) }
     if directions.contains(.outward) { objectiveC.insert(.outward) }
-    return frameResize(from: position, in: objectiveC)
+    return __frameResize(from: position, in: objectiveC)
   }
 }
 extension AppKit::NSCursor.AppKit::FrameResizeDirection.AppKit::Set {

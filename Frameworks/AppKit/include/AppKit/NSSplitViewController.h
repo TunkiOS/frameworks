@@ -1,5 +1,6 @@
 #import <Foundation/Foundation.h>
 #import <AppKit/AppKitPlaceholderTypes.h>
+#import <AppKit/NSUserInterfaceValidation.h>
 #import <AppKit/NSViewController.h>
 #import <AppKit/NSSplitView.h>
 
@@ -96,7 +97,7 @@ NS_SWIFT_UI_ACTOR
 /// the panes described by split view items. The panes are those of a split
 /// view, which is the controller's view and whose delegate it is.
 NS_SWIFT_UI_ACTOR
-@interface NSSplitViewController : NSViewController <NSSplitViewDelegate>
+@interface NSSplitViewController : NSViewController <NSSplitViewDelegate, NSUserInterfaceValidations>
 
 /// The panes, in order; setting them replaces the old ones.
 @property (copy) NSArray<__kindof NSSplitViewItem *> *splitViewItems;
@@ -122,6 +123,14 @@ NS_SWIFT_UI_ACTOR
 - (BOOL)splitView:(NSSplitView *)splitView canCollapseSubview:(NSView *)subview;
 /// Whether the divider is hidden: never.
 - (BOOL)splitView:(NSSplitView *)splitView shouldHideDividerAtIndex:(NSInteger)dividerIndex;
+/// Whether the item's action can be done: toggling the sidebar or inspector only when there is one.
+- (BOOL)validateUserInterfaceItem:(id<NSValidatedUserInterfaceItem>)item API_AVAILABLE(macos(10.11));
+/// Whether a double click on the divider collapses the pane: never.
+- (BOOL)splitView:(NSSplitView *)splitView shouldCollapseSubview:(NSView *)subview forDoubleClickOnDividerAtIndex:(NSInteger)dividerIndex NS_REQUIRES_SUPER API_DEPRECATED("NSSplitView no longer supports collapsing sections via double-click. This delegate method is never called, and NSSplitViewController's implementation always returns NO.", macos(10.5,10.15));
+/// The part of the divider that takes clicks: the rectangle proposed.
+- (NSRect)splitView:(NSSplitView *)splitView effectiveRect:(NSRect)proposedEffectiveRect forDrawnRect:(NSRect)drawnRect ofDividerAtIndex:(NSInteger)dividerIndex NS_REQUIRES_SUPER;
+/// More of the window that drags the divider: none.
+- (NSRect)splitView:(NSSplitView *)splitView additionalEffectiveRectOfDividerAtIndex:(NSInteger)dividerIndex NS_REQUIRES_SUPER;
 
 @end
 

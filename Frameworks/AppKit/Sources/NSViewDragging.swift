@@ -79,24 +79,46 @@ private final class DragInfo: NSObject, NSDraggingInfo {
     func resetSpringLoading() {}
 }
 
+/// What a drag tells whoever started it, and what that allows.
+struct DragReports {
+    var mask: NSDragOperation
+    var began: (NSPoint) -> Void
+    var moved: (NSPoint) -> Void
+    var ended: (NSPoint, NSDragOperation) -> Void
+}
+
 /// Runs a drag of the image from a point in the view, started by the mouse-down event.
 func runViewDrag(from view: NSView, image: NSImage?, at origin: NSPoint, offset: NSSize, event: NSEvent,
                  pasteboard: NSPasteboard, source: AnyObject?) {
+    let reports = DragReports(mask: sourceMask(source),
+                              began: { tellSource(source, "draggedImage:beganAt:", image, $0) },
+                              moved: { tellSource(source, "draggedImage:movedTo:", image, $0) },
+                              ended: { tellSourceEnded(source, image, $0, $1) })
+    runDrag(from: view, image: image, at: origin, offset: offset, event: event, pasteboard: pasteboard, source: source, reports: reports)
+}
+
+/// Follows the mouse events of the view's window until the button comes up or escape is
+/// pressed, asking the destinations under the pointer, and reports to the source.
+private func runDrag(from view: NSView, image: NSImage?, at origin: NSPoint, offset: NSSize, event: NSEvent,
+                     pasteboard: NSPasteboard, source: AnyObject?, reports: DragReports,
+                     session: NSDraggingSession? = nil) {
     guard let sourceWindow = view.window else { return }
     let info = DragInfo()
     info.source = source
     info.image = image
     info.pasteboard = pasteboard
     info.sequence = event.eventNumber
-    info.sourceMask = sourceMask(source)
+    info.sourceMask = reports.mask
+    if let session { info.formation = session.draggingFormation }
     let imageOrigin = view.convert(origin, to: nil)
     let imageOffset = NSPoint(x: imageOrigin.x - event.locationInWindow.x + offset.width, y: imageOrigin.y - event.locationInWindow.y + offset.height)
     var target: NSObject?
     var operation: NSDragOperation = []
     var screenPoint = sourceWindow.convertPoint(toScreen: event.locationInWindow)
-    tellSource(source, "draggedImage:beganAt:", image, screenPoint)
+    session?.dragLocation = screenPoint
+    reports.began(screenPoint)
     let mask: NSEvent.EventTypeMask = [.leftMouseDragged, .leftMouseUp, .keyDown]
-    while let next = sourceWindow.nextEvent(matching: mask) {
+    while let next = sourceWindow.nextEvent(matching: mask, until: .distantFuture, inMode: RunLoop.Mode("NSEventTrackingRunLoopMode"), dequeue: true) {
         if next.type == .keyDown {
             if next.keyCode == 53 { break }
             continue
@@ -106,6 +128,7 @@ func runViewDrag(from view: NSView, image: NSImage?, at origin: NSPoint, offset:
         info.location = next.locationInWindow
         info.imageLocation = NSPoint(x: info.location.x + imageOffset.x, y: info.location.y + imageOffset.y)
         screenPoint = destination.convertPoint(toScreen: info.location)
+        session?.dragLocation = screenPoint
         let current = dropTarget(in: destination, at: info.location, for: pasteboard)
         if current !== target {
             (target as? NSDraggingDestination)?.draggingExited?(info)
@@ -117,15 +140,40 @@ func runViewDrag(from view: NSView, image: NSImage?, at origin: NSPoint, offset:
         operation = operation.intersection(info.sourceMask)
         if next.type == .leftMouseUp {
             if !operation.isEmpty, let target = target as? NSDraggingDestination, finishDrop(on: target, info) {
-                tellSourceEnded(source, image, screenPoint, operation)
+                target.draggingEnded?(info)
+                reports.ended(screenPoint, operation)
                 return
             }
             break
         }
-        tellSource(source, "draggedImage:movedTo:", image, screenPoint)
+        reports.moved(screenPoint)
     }
     (target as? NSDraggingDestination)?.draggingExited?(info)
-    tellSourceEnded(source, image, screenPoint, [])
+    reports.ended(screenPoint, [])
+}
+
+/// Starts a drag of the items from the mouse-down event. The drag runs once control is back
+/// in the run loop, as the caller's mouse-down handling has returned.
+func beginSessionDrag(from view: NSView, items: [NSDraggingItem], event: NSEvent, source: NSDraggingSource) -> NSDraggingSession {
+    let pasteboard = NSPasteboard.pasteboard(withName: .drag)
+    pasteboard.clearContents()
+    pasteboard.writeObjects(items.compactMap { $0.item as? NSPasteboardWriting })
+    let session = NSDraggingSession()
+    session.dragPasteboard = pasteboard
+    session.dragSequence = event.eventNumber
+    let image = (items.first?.imageComponents?.first?.contents as? NSImage)
+    let origin = items.first?.draggingFrame.origin ?? view.convert(event.locationInWindow, from: nil)
+    RunLoop.current.perform(inModes: [.default, RunLoop.Mode("NSEventTrackingRunLoopMode"), RunLoop.Mode("NSModalPanelRunLoopMode")]) {
+        let context: NSDraggingContext = .withinApplication
+        let reports = DragReports(
+            mask: source.draggingSession(session, sourceOperationMaskFor: context),
+            began: { source.draggingSession?(session, willBeginAt: $0) },
+            moved: { source.draggingSession?(session, movedTo: $0) },
+            ended: { source.draggingSession?(session, endedAt: $0, operation: $1) })
+        runDrag(from: view, image: image, at: origin, offset: .zero, event: event, pasteboard: pasteboard,
+                source: source, reports: reports, session: session)
+    }
+    return session
 }
 
 /// The view under the point, or one of its superviews, or the window, that takes drops of a type on the pasteboard.
@@ -143,7 +191,7 @@ private func dropTarget(in window: NSWindow, at point: NSPoint, for pasteboard: 
 }
 
 private func finishDrop(on target: NSDraggingDestination, _ info: DragInfo) -> Bool {
-    if target.responds(to: #selector(NSDraggingDestination.prepare(forDragOperation:))), !target.prepare!(forDragOperation: info) { return false }
+    if target.responds(to: #selector(NSDraggingDestination.prepareForDragOperation(_:))), !target.prepareForDragOperation!(info) { return false }
     guard target.responds(to: #selector(NSDraggingDestination.performDragOperation(_:))), target.performDragOperation!(info) else { return false }
     target.concludeDragOperation?(info)
     return true
@@ -169,5 +217,20 @@ private func tellSourceEnded(_ source: AnyObject?, _ image: NSImage?, _ point: N
     guard let source = source as? NSObject, source.responds(to: selector) else { return }
     typealias Call = @convention(c) (AnyObject, Selector, NSImage?, NSPoint, UInt) -> Void
     unsafeBitCast(source.method(for: selector), to: Call.self)(source, selector, image, point, operation.rawValue)
+}
+
+@objc(NSDraggingSessions) @implementation
+extension NSView {
+    /// Starts the drag from the event that the gesture's window is handling.
+    @objc(beginDraggingSessionWithItems:gesture:source:)
+    func beginDraggingSession(items: [NSDraggingItem], gesture: NSGestureRecognizer, source: any NSDraggingSource) -> NSDraggingSession? {
+        guard let window = gesture.view?.window ?? self.window, let event = window.currentEvent ?? NSApplication.shared.currentEvent else { return nil }
+        return beginSessionDrag(from: self, items: items, event: event, source: source)
+    }
+
+    @objc(beginDraggingSessionWithItems:event:source:)
+    func beginDraggingSession(with items: [NSDraggingItem], event: NSEvent, source: any NSDraggingSource) -> NSDraggingSession {
+        beginSessionDrag(from: self, items: items, event: event, source: source)
+    }
 }
 #endif

@@ -7,6 +7,8 @@ extension NSGlassEffectView {
     private var content: NSView?
     private var tint: NSColor?
     private var glassStyle = NSGlassEffectView.Style.regular
+    private var radius: CGFloat = 8
+    private var interactive = false
     private var contentConstraints: [NSLayoutConstraint] = []
 
     /// Puts the view on the glass, pinned to the glass's four edges so that its constraints can size it.
@@ -39,13 +41,25 @@ extension NSGlassEffectView {
         set { glassStyle = newValue; needsDisplay = true }
     }
 
+    /// QUIRK: 8 points until set (observed on macOS 27.0.1); pinned by ViewControllerAdditionTests.
+    @objc var cornerRadius: CGFloat {
+        get { radius }
+        set { radius = newValue; needsDisplay = true }
+    }
+
+    /// Only kept: the glass is drawn the same either way.
+    @objc var effectIsInteractive: Bool {
+        get { interactive }
+        set { interactive = newValue }
+    }
+
     /// A rounded fill: the tint, or a light or dark gray that is more see-through for the clear style.
     @objc(drawRect:) public override func draw(_ dirtyRect: NSRect) {
         let dark = effectiveAppearance.bestMatchFromAppearances(withNames: [.aqua, .darkAqua]) == .darkAqua
         let alpha: CGFloat = glassStyle == .clear ? 0.32 : 0.73
         (tint ?? NSColor(white: dark ? 0.19 : 0.94, alpha: alpha)).setFill()
-        let radius = min(8, min(bounds.width, bounds.height) / 2)
-        NSBezierPath(roundedRect: bounds, xRadius: radius, yRadius: radius).fill()
+        let corner = min(max(radius, 0), min(bounds.width, bounds.height) / 2)
+        NSBezierPath(roundedRect: bounds, xRadius: corner, yRadius: corner).fill()
     }
 }
 #endif

@@ -165,7 +165,7 @@ extension NSSegmentedControl {
     }
     /// The options last given, together.
     @objc var activeCompressionOptions: NSUserInterfaceCompressionOptions {
-        NSUserInterfaceCompressionOptions(compressionOptions: Set(segmentCompression))
+        NSUserInterfaceCompressionOptions(options: Set(segmentCompression))
     }
     /// The shape of the border.
     @objc var borderShape: NSControl.BorderShape {

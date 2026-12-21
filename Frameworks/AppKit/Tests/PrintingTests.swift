@@ -12,7 +12,7 @@ private final class PagedView: NSView {
         range.pointee = NSRange(location: 1, length: 3)
         return true
     }
-    override func rect(forPage page: Int) -> NSRect { NSRect(x: 0, y: CGFloat(page - 1) * 10, width: 30, height: 10) }
+    override func rectForPage(_ page: Int) -> NSRect { NSRect(x: 0, y: CGFloat(page - 1) * 10, width: 30, height: 10) }
     override func draw(_ dirtyRect: NSRect) {
         pagesDrawn.append(NSPrintOperation.current?.currentPage ?? 0)
         NSColor.red.setFill()

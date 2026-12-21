@@ -105,7 +105,7 @@ extension NSEvent {
 }
 
 /// An event that keeps the details it was made with.
-private final class StoredEvent: NSEvent {
+final class StoredEvent: NSEvent {
     var kind: NSEvent.EventType = .applicationDefined
     var point = NSPoint()
     var flags: NSEvent.ModifierFlags = []
@@ -121,6 +121,13 @@ private final class StoredEvent: NSEvent {
     var sub: Int16 = 0
     var first = 0
     var second = 0
+    var trackNumber = 0
+    var user: UnsafeMutableRawPointer?
+
+    override init() { super.init() }
+
+    /// Never reached: archives name NSEvent, whose decoding makes the event through a factory.
+    required init?(coder: NSCoder) { nil }
 
     override var type: NSEvent.EventType { kind }
     override var locationInWindow: NSPoint { point }
@@ -137,5 +144,7 @@ private final class StoredEvent: NSEvent {
     override var subtype: NSEvent.EventSubtype { NSEvent.EventSubtype(rawValue: sub) ?? NSEvent.EventSubtype(rawValue: 0)! }
     override var data1: Int { first }
     override var data2: Int { second }
+    override var trackingNumber: Int { trackNumber }
+    override var userData: UnsafeMutableRawPointer? { user }
 }
 #endif

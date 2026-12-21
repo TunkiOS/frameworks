@@ -108,6 +108,28 @@ extern NSNotificationName NSToolbarWillAddItemNotification NS_SWIFT_NAME(NSToolb
 /// Posted after an item is removed from a toolbar.
 extern NSNotificationName NSToolbarDidRemoveItemNotification NS_SWIFT_NAME(NSToolbar.didRemoveItemNotification);
 
+/// What a toolbar asks its delegate for: its items and their identifiers, and what it tells it.
+@protocol NSToolbarDelegate <NSObject>
+@optional
+/// A new item for the identifier, or nil for none.
+- (nullable NSToolbarItem *)toolbar:(NSToolbar *)toolbar itemForItemIdentifier:(NSToolbarItemIdentifier)itemIdentifier willBeInsertedIntoToolbar:(BOOL)flag NS_SWIFT_UI_ACTOR;
+/// The identifiers of the items the toolbar starts with, in order.
+- (NSArray<NSToolbarItemIdentifier> *)toolbarDefaultItemIdentifiers:(NSToolbar *)toolbar NS_SWIFT_UI_ACTOR;
+/// The identifiers of every item the toolbar may hold.
+- (NSArray<NSToolbarItemIdentifier> *)toolbarAllowedItemIdentifiers:(NSToolbar *)toolbar NS_SWIFT_UI_ACTOR;
+@optional
+/// The identifiers of the items that show as selected when chosen.
+- (NSArray<NSToolbarItemIdentifier> *)toolbarSelectableItemIdentifiers:(NSToolbar *)toolbar NS_SWIFT_UI_ACTOR;
+/// The identifiers of the items the user may not move or remove.
+- (NSSet<NSToolbarItemIdentifier> *)toolbarImmovableItemIdentifiers:(NSToolbar *)toolbar NS_SWIFT_UI_ACTOR API_AVAILABLE(macos(13.0), ios(16.0));
+/// Whether the item may go at the index; NSNotFound asks about removing it.
+- (BOOL)toolbar:(NSToolbar *)toolbar itemIdentifier:(NSToolbarItemIdentifier)itemIdentifier canBeInsertedAtIndex:(NSInteger)index NS_SWIFT_UI_ACTOR API_AVAILABLE(macos(13.0), ios(16.0));
+/// An item is about to be added to the toolbar.
+- (void)toolbarWillAddItem:(NSNotification *)notification NS_SWIFT_UI_ACTOR;
+/// An item was removed from the toolbar.
+- (void)toolbarDidRemoveItem:(NSNotification *)notification NS_SWIFT_UI_ACTOR;
+@end
+
 /// A window's toolbar.
 @interface NSWindow (NSToolbarSupport)
 /// The window's toolbar; setting one shows it and loads its items.

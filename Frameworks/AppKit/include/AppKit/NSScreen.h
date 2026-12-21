@@ -46,7 +46,7 @@ NS_SWIFT_UI_ACTOR
 
 @end
 
-@class NSColorSpace;
+@class CADisplayLink, NSColorSpace;
 
 @interface NSScreen (NSScreenMore)
 /// Whether each screen has its own spaces; no.
@@ -79,6 +79,16 @@ NS_SWIFT_UI_ACTOR
 @property (readonly) NSTimeInterval displayUpdateGranularity API_AVAILABLE(macos(12.0));
 /// When the screen last showed a frame: now, by the system's uptime.
 @property (readonly) NSTimeInterval lastDisplayUpdateTimestamp API_AVAILABLE(macos(12.0));
+/// The depths windows on the screen can have, ending with a zero.
+@property (readonly) const NSWindowDepth *supportedWindowDepths NS_RETURNS_INNER_POINTER;
+/// Whether the screen can show the colours of the gamut: sRGB always, P3 on a wide-gamut screen.
+- (BOOL)canRepresentDisplayGamut:(NSDisplayGamut)displayGamut API_AVAILABLE(macos(10.12));
+/// The number Core Graphics knows the display by: the screen number of its device description.
+@property (readonly) CGDirectDisplayID CGDirectDisplayID API_AVAILABLE(macos(26.0)) NS_REFINED_FOR_SWIFT;
+/// What touch input the screen takes; none.
+@property (readonly) NSScreenTouchCapabilities touchCapabilities API_AVAILABLE(macos(27.0));
+/// A display link that calls the selector on the target as the screen refreshes.
+- (CADisplayLink *)displayLinkWithTarget:(id)target selector:(SEL)selector NS_SWIFT_NAME(displayLink(target:selector:)) API_AVAILABLE(macos(14.0));
 @end
 
 /// Members the SDK deprecated before Swift could call them; written in Objective-C.

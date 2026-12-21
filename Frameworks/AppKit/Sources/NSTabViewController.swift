@@ -166,5 +166,67 @@ extension NSTabViewController {
             tabView.setFrameSize(size)
         }
     }
+
+    // MARK: The toolbar's delegate
+
+    /// The tabs' identifiers, for a toolbar showing them: that of a controller with the toolbar
+    /// style, which is its window's or has the controller as its delegate.
+    /// QUIRK: another toolbar gets none, and a tab item without a string identifier is named by its
+    /// address (observed on macOS 27.0.1); pinned by ViewControllerAdditionTests.
+    private func tabIdentifiers(for toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
+        guard style == .toolbar, isViewLoaded,
+              toolbar === viewIfLoaded?.window?.toolbar || toolbar.delegate === self else { return [] }
+        return tabViewItems.map(toolbarIdentifier(of:))
+    }
+
+    private func toolbarIdentifier(of item: NSTabViewItem) -> NSToolbarItem.Identifier {
+        if let name = item.identifier as? String { return NSToolbarItem.Identifier(name) }
+        return NSToolbarItem.Identifier(String(format: "%p", unsafeBitCast(item, to: Int.self)))
+    }
+
+    /// An item labelled as the tab, that selects it.
+    @objc(toolbar:itemForItemIdentifier:willBeInsertedIntoToolbar:)
+    func toolbar(_ toolbar: NSToolbar, itemForItemIdentifier itemIdentifier: NSToolbarItem.Identifier, willBeInsertedIntoToolbar flag: Bool) -> NSToolbarItem? {
+        guard tabIdentifiers(for: toolbar).contains(itemIdentifier),
+              let index = tabViewItems.firstIndex(where: { toolbarIdentifier(of: $0) == itemIdentifier }) else { return nil }
+        let tab = tabViewItems[index]
+        let item = NSToolbarItem(itemIdentifier: itemIdentifier)
+        item.label = tab.label
+        item.paletteLabel = tab.label
+        item.image = tab.image
+        item.target = ToolbarTabSelector.shared
+        item.action = #selector(ToolbarTabSelector.select(_:))
+        ToolbarTabSelector.shared.controllers.setObject(self, forKey: item)
+        return item
+    }
+
+    @objc(toolbarDefaultItemIdentifiers:) func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
+        tabIdentifiers(for: toolbar)
+    }
+
+    @objc(toolbarAllowedItemIdentifiers:) func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
+        tabIdentifiers(for: toolbar)
+    }
+
+    @objc(toolbarSelectableItemIdentifiers:) func toolbarSelectableItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
+        tabIdentifiers(for: toolbar)
+    }
+
+    /// Selects the tab whose toolbar item was chosen.
+    @nonobjc final func selectTab(for item: NSToolbarItem) {
+        if let index = tabViewItems.firstIndex(where: { toolbarIdentifier(of: $0) == item.itemIdentifier }) { selectedTabViewItemIndex = index }
+    }
+}
+
+/// The target of the toolbar items of tab view controllers: it selects the item's tab in its controller.
+private final class ToolbarTabSelector: NSObject {
+    nonisolated(unsafe) static let shared = ToolbarTabSelector()
+    /// Each item's controller, held weakly both ways.
+    let controllers = NSMapTable<NSToolbarItem, NSTabViewController>.weakToWeakObjects()
+
+    @objc func select(_ sender: Any?) {
+        guard let item = sender as? NSToolbarItem, let controller = controllers.object(forKey: item) else { return }
+        controller.selectTab(for: item)
+    }
 }
 #endif
