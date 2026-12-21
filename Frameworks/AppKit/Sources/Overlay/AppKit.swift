@@ -2940,8 +2940,11 @@ public struct NSItemBadge : Swift::Equatable {
   public var text: Swift::String {
     get { label }
   }
+  /// Whether the badges show the same text and the same count, if any.
   @available(macOS 26.0, *)
-  public static func == (lhs: AppKit::NSItemBadge, rhs: AppKit::NSItemBadge) -> Swift::Bool { fatalError("not implemented") }
+  public static func == (lhs: AppKit::NSItemBadge, rhs: AppKit::NSItemBadge) -> Swift::Bool {
+    lhs.label == rhs.label && lhs.number == rhs.number
+  }
 }
 @available(macOS 27.0, *)
 extension AppKit::NSColor {
