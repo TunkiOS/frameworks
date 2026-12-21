@@ -3671,8 +3671,9 @@ extension AppKit::NSPopover {
   }
   /// The typed form of `NSPopoverDidShowNotification`: what the notification carries, as properties.
   public struct DidShowMessage {
+    /// The name of the notification this message is posted as.
     public static var name: Foundation::Notification.Foundation::Name {
-    get { fatalError("not implemented") }
+    get { Notification.Name("NSPopoverDidShowNotification") }
   }
     public var popover: AppKit::NSPopover {
     get { fatalError("not implemented") }
