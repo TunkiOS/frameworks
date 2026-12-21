@@ -2504,6 +2504,8 @@ extension Foundation::AttributeScopes {
   public var appKit: Foundation::AttributeScopes.AppKit::AppKitAttributes.Type {
     get { Foundation::AttributeScopes.AppKitAttributes.self }
   }
+  /// The attributes AppKit draws text with, and those of the scopes it includes. The members
+  /// only name attribute keys in key paths; no value of the scope is ever made.
   public struct AppKitAttributes : Foundation::AttributeScope {
     public var font: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::FontAttribute { fatalError("not implemented") }
     public var paragraphStyle: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::ParagraphStyleAttribute { fatalError("not implemented") }
