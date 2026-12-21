@@ -5592,8 +5592,16 @@ public struct NSSuggestionItemResponse<SuggestionItemType> {
     case automatic
     /// The first suggestion that can be chosen.
     case firstSelectableItem
-    public static func == (a: AppKit::NSSuggestionItemResponse<SuggestionItemType>.AppKit::Highlight, b: AppKit::NSSuggestionItemResponse<SuggestionItemType>.AppKit::Highlight) -> Swift::Bool { fatalError("not implemented") }
-    public func hash(into hasher: inout Swift::Hasher) { fatalError("not implemented") }
+    /// Whether the choices are the same.
+    public static func == (a: AppKit::NSSuggestionItemResponse<SuggestionItemType>.AppKit::Highlight, b: AppKit::NSSuggestionItemResponse<SuggestionItemType>.AppKit::Highlight) -> Swift::Bool {
+      switch (a, b) {
+      case (.automatic, .automatic), (.firstSelectableItem, .firstSelectableItem): true
+      default: false
+      }
+    }
+    /// Hashes which choice it is.
+    public func hash(into hasher: inout Swift::Hasher) { hasher.combine(self == .firstSelectableItem) }
+    /// The hash of which choice it is.
     public var hashValue: Swift::Int {
     get { fatalError("not implemented") }
   }
