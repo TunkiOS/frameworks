@@ -17,6 +17,8 @@ NS_SWIFT_UI_ACTOR
 - (instancetype)init;
 /// Makes an item. The key equivalent's modifier mask starts as the command key.
 - (instancetype)initWithTitle:(NSString *)string action:(nullable SEL)selector keyEquivalent:(NSString *)charCode NS_DESIGNATED_INITIALIZER;
+/// Makes an item from an archive: its title, key equivalent, action, state, tag and submenu.
+- (instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 
 /// A separator: it has no title or action, and is never enabled.
 + (NSMenuItem *)separatorItem NS_SWIFT_NAME(separator());
