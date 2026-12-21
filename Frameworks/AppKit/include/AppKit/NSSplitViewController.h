@@ -1,10 +1,24 @@
 #import <Foundation/Foundation.h>
 #import <AppKit/AppKitPlaceholderTypes.h>
 #import <AppKit/NSViewController.h>
+#import <AppKit/NSSplitView.h>
 
-@class NSSplitView;
+@class NSSplitViewItemAccessoryViewController;
 
 NS_ASSUME_NONNULL_BEGIN
+
+/// How the edge of a scroll view's content fades under a bar over it:
+/// chosen automatically, softly or with a hard edge. Each style is one
+/// shared object.
+API_UNAVAILABLE(macCatalyst)
+@interface NSScrollEdgeEffectStyle : NSObject
+/// The style the system picks for the place.
+@property (class, readonly, strong) NSScrollEdgeEffectStyle *automaticStyle;
+/// A soft, gradual fade.
+@property (class, readonly, strong) NSScrollEdgeEffectStyle *softStyle;
+/// A hard edge.
+@property (class, readonly, strong) NSScrollEdgeEffectStyle *hardStyle;
+@end
 
 /// One pane of a split view controller: the controller whose view fills it
 /// and how it sizes and collapses. Its factories set the values for a
@@ -43,6 +57,26 @@ NS_SWIFT_UI_ACTOR
 
 /// Gives a new pane its behavior, that behavior's values, and its controller; the factories use it.
 - (void)_compatSetBehavior:(NSSplitViewItemBehavior)behavior viewController:(NSViewController *)viewController;
+/// The item itself, as changes here are not animated.
+- (instancetype)animator;
+/// Whether the pane's safe area insets follow what overlaps it; no by default.
+@property BOOL automaticallyAdjustsSafeAreaInsets;
+/// The accessories stacked above the pane's content, top first; setting them replaces the old ones.
+@property (copy) NSArray<NSSplitViewItemAccessoryViewController *> *topAlignedAccessoryViewControllers;
+/// Puts an accessory last above the content; its controller becomes a child of the pane's.
+- (void)addTopAlignedAccessoryViewController:(NSSplitViewItemAccessoryViewController *)childViewController;
+/// Puts an accessory above the content at the index.
+- (void)insertTopAlignedAccessoryViewController:(NSSplitViewItemAccessoryViewController *)childViewController atIndex:(NSInteger)index;
+/// Takes out the accessory above the content at the index.
+- (void)removeTopAlignedAccessoryViewControllerAtIndex:(NSInteger)index;
+/// The accessories stacked below the pane's content, top first; setting them replaces the old ones.
+@property (copy) NSArray<NSSplitViewItemAccessoryViewController *> *bottomAlignedAccessoryViewControllers;
+/// Puts an accessory last below the content; its controller becomes a child of the pane's.
+- (void)addBottomAlignedAccessoryViewController:(NSSplitViewItemAccessoryViewController *)childViewController;
+/// Puts an accessory below the content at the index.
+- (void)insertBottomAlignedAccessoryViewController:(NSSplitViewItemAccessoryViewController *)childViewController atIndex:(NSInteger)index;
+/// Takes out the accessory below the content at the index.
+- (void)removeBottomAlignedAccessoryViewControllerAtIndex:(NSInteger)index;
 
 @end
 
@@ -59,9 +93,10 @@ NS_SWIFT_UI_ACTOR
 @end
 
 /// A view controller that shows its children side by side, one in each pane,
-/// the panes described by split view items.
+/// the panes described by split view items. The panes are those of a split
+/// view, which is the controller's view and whose delegate it is.
 NS_SWIFT_UI_ACTOR
-@interface NSSplitViewController : NSViewController
+@interface NSSplitViewController : NSViewController <NSSplitViewDelegate>
 
 /// The panes, in order; setting them replaces the old ones.
 @property (copy) NSArray<__kindof NSSplitViewItem *> *splitViewItems;
@@ -79,9 +114,38 @@ NS_SWIFT_UI_ACTOR
 - (void)toggleSidebar:(nullable id)sender;
 /// Collapses the inspector, or expands it.
 - (void)toggleInspector:(nullable id)sender;
-/// Adds the panes' views once the view is loaded.
+/// Lays the panes out once the view, the split view, is loaded.
 - (void)viewDidLoad;
+/// The split view holding the panes, made side by side when first asked for. One set before the view loads takes the panes; setting one after raises NSInternalInconsistencyException.
+@property (strong) NSSplitView *splitView;
+/// Whether the pane may collapse: its item's answer.
+- (BOOL)splitView:(NSSplitView *)splitView canCollapseSubview:(NSView *)subview;
+/// Whether the divider is hidden: never.
+- (BOOL)splitView:(NSSplitView *)splitView shouldHideDividerAtIndex:(NSInteger)dividerIndex;
 
+@end
+
+/// A view controller whose view sits above or below the content of a split
+/// view item's pane, as wide as the pane: as tall as its preferred content
+/// size, or else its view's fitting height, and none while hidden.
+API_UNAVAILABLE(macCatalyst)
+@interface NSSplitViewItemAccessoryViewController : NSViewController
+/// Whether the accessory is hidden, taking no height.
+@property (getter=isHidden) BOOL hidden;
+/// Whether the content's insets make room for the accessory; yes by default.
+@property BOOL automaticallyAppliesContentInsets;
+/// Called before the view goes on screen.
+- (void)viewWillAppear;
+/// Called after the view went on screen.
+- (void)viewDidAppear;
+/// Called before the view leaves the screen.
+- (void)viewWillDisappear;
+/// Called after the view left the screen.
+- (void)viewDidDisappear;
+/// How the content's edge fades under the accessory; the automatic style unless set.
+@property (strong) NSScrollEdgeEffectStyle *preferredScrollEdgeEffectStyle;
+/// The controller itself, as changes here are not animated.
+- (instancetype)animator;
 @end
 
 NS_ASSUME_NONNULL_END
