@@ -99,6 +99,22 @@ What the library must keep to:
   layouts, the 32 byte row rule, 8 and 16 bit samples) with `colorAt`,
   `setColor`, `getPixel`, `setPixel` and `CGImage`. There is no file format
   code.
+- `NSGradient`: colors at locations in a color space (sRGB unless given), stops
+  kept sorted, a lone color given a twin, `interpolatedColorAtLocation:`,
+  drawing along a line, at an angle across a rectangle or path, between
+  circles and radially, and coding.
+- `NSShadow`: offset, blur radius and color (black at a third by default),
+  `set` on the current context, copying and coding.
+- `NSColorList`: ordered named colors made by name and found by name, with
+  insertion, replacement, removal and change notifications. Files of color
+  lists are not read or written.
+- Window depths: `NSWindow.Depth.bestDepth`, `availableDepths`, `bitsPerPixel`,
+  `bitsPerSample`, `isPlanar`, `colorSpaceName` and
+  `NSColorSpaceName.numberOfColorComponents`.
+- Image files over ImageIO: `NSBitmapImageRep(data:)`, `imageReps(with:)`,
+  `representation(using:properties:)` for TIFF, BMP, GIF, JPEG (with
+  `NSImageCompressionFactor`), PNG and JPEG 2000, `tiffRepresentation`, and
+  `NSImage(data:)`, `NSImage(contentsOf...)` and `tiffRepresentation`.
 - `NSFont`: system, bold, weighted, monospaced and user fonts with their
   metrics as state (the system face's metrics scale linearly with size), the
   standard sizes, and equality by name and size.
