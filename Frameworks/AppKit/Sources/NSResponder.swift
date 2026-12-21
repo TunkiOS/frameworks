@@ -31,7 +31,7 @@ extension NSResponder {
     /// Whether the responder handles the key event as a shortcut; no here.
     @objc(performKeyEquivalent:) func performKeyEquivalent(with event: NSEvent) -> Bool { false }
     /// The first responder up the chain that can supply and take the data types.
-    @objc(validRequestorForSendType:returnType:) func validRequestor(forSendType sendType: String?, returnType: String?) -> Any? {
+    @objc(validRequestorForSendType:returnType:) func validRequestor(forSendType sendType: NSPasteboard.PasteboardType?, returnType: NSPasteboard.PasteboardType?) -> Any? {
         nextResponder?.validRequestor(forSendType: sendType, returnType: returnType)
     }
 
@@ -112,7 +112,15 @@ extension NSResponder {
     /// Whether a pen event is for handwriting; no here.
     @objc(shouldBeTreatedAsInkEvent:) func shouldBeTreatedAsInkEvent(_ event: NSEvent) -> Bool { false }
 
-    /// Makes a responder from an archive; a responder archives nothing of its own.
+    /// Makes a responder from an archive. The next responder is left unset: it is not retained,
+    /// so one read back here would outlive nothing that keeps it.
     @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init() }
+
+    /// Writes the next responder under NSNextResponder, as a reference kept only if something else
+    /// in the archive writes it.
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
+        guard coder.allowsKeyedCoding else { return }
+        coder.encodeConditionalObject(nextResponder, forKey: "NSNextResponder")
+    }
 }
 #endif
