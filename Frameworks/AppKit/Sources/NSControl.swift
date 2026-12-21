@@ -262,6 +262,9 @@ extension NSControl {
 
     /// Sends the action through the application.
     @objc(sendAction:to:) func sendAction(_ action: Selector?, to target: Any?) -> Bool {
+        // A bound value or choice goes to the bound object first, whether or not there is an action.
+        BindingTable.pushValue(of: self)
+        BindingTable.pushChoice(of: self)
         guard let action else { return false }
         return NSApplication.shared.sendAction(action, to: target, from: self)
     }
