@@ -4814,8 +4814,9 @@ extension Foundation::CocoaError.Foundation::Code {
   public static var serviceRequestTimedOut: Foundation::CocoaError.Foundation::Code {
     get { Foundation::CocoaError.Code(rawValue: NSServiceRequestTimedOutError) }
   }
+  /// A service returned pasteboard data it should not have.
   public static var serviceInvalidPasteboardData: Foundation::CocoaError.Foundation::Code {
-    get { fatalError("not implemented") }
+    get { Foundation::CocoaError.Code(rawValue: NSServiceInvalidPasteboardDataError) }
   }
   public static var serviceMalformedServiceDictionary: Foundation::CocoaError.Foundation::Code {
     get { fatalError("not implemented") }
