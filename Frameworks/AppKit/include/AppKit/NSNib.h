@@ -48,4 +48,20 @@ NS_SWIFT_UI_ACTOR
 
 @end
 
+/// The older way to make a nib's objects.
+@interface NSNib (NSDeprecated)
+/// Makes the nib's objects with the owner as File's Owner, the top-level objects coming back through the pointer.
+- (BOOL)instantiateNibWithOwner:(null_unspecified id)owner topLevelObjects:(NSArray * _Null_unspecified * _Null_unspecified)topLevelObjects;
+@end
+
+/// The older ways to load a nib through a bundle.
+@interface NSBundle (NSNibLoadingDeprecated)
+/// Makes the objects of the nib at the path, the owner and other outside objects coming from the table.
++ (BOOL)loadNibFile:(null_unspecified NSString *)fileName externalNameTable:(null_unspecified NSDictionary *)context withZone:(null_unspecified NSZone *)zone;
+/// Makes the objects of the nib of that name, looked for in the owner's bundle and then the main one.
++ (BOOL)loadNibNamed:(null_unspecified NSString *)nibName owner:(null_unspecified id)owner;
+/// Makes the objects of the bundle's nib of that name, or of the nib at that path.
+- (BOOL)loadNibFile:(null_unspecified NSString *)fileName externalNameTable:(null_unspecified NSDictionary *)context withZone:(null_unspecified NSZone *)zone;
+@end
+
 NS_ASSUME_NONNULL_END
