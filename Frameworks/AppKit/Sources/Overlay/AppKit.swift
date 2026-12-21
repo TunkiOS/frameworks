@@ -4886,8 +4886,9 @@ extension Foundation::CocoaError.Foundation::Code {
 }
 @available(macOS 10.9, *)
 extension Foundation::CocoaError {
+  /// Reading text failed because the document is not of a type the reader handles.
   public static var textReadInapplicableDocumentType: Foundation::CocoaError.Foundation::Code {
-    get { fatalError("not implemented") }
+    get { Foundation::CocoaError.Code(rawValue: NSTextReadInapplicableDocumentTypeError) }
   }
   public static var textWriteInapplicableDocumentType: Foundation::CocoaError.Foundation::Code {
     get { fatalError("not implemented") }
