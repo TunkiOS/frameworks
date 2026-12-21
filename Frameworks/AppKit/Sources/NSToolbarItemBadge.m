@@ -1,3 +1,5 @@
+#import <TargetConditionals.h>
+#if TARGET_OS_OSX
 #import <AppKit/AppKit.h>
 #import <objc/runtime.h>
 
@@ -19,3 +21,4 @@ static char NSToolbarItemBadgeKey;
 @end
 
 NS_ASSUME_NONNULL_END
+#endif
