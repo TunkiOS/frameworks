@@ -257,6 +257,12 @@ private final class LoadingWindowController: NSWindowController {
     check(windowController.loads == 0, "setting does not load the window")
     let thing = windowController.thing
     check(thing == "T" && windowController.loads == 1, "reading loads it first")
+    _ = windowController.thing
+    check(windowController.loads == 2, "every read asks for the window again")
+    let withWindow = LoadingWindowController(window: NSWindow())
+    withWindow.thing = "set"
+    _ = withWindow.thing
+    check(withWindow.loads == 1, "even when the controller already has a window")
 }
 
 @MainActor private func runDiffableTests() {
