@@ -279,8 +279,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSSearchField;
 @class NSSearchFieldCell;
 @class NSSearchToolbarItem;
-@class NSSecureTextField;
-@class NSSecureTextFieldCell;
 @class NSSegmentedCell;
 @class NSSegmentedControl;
 @class NSSet;
@@ -299,7 +297,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSSound;
 @class NSSpeechRecognizer;
 @class NSSpeechSynthesizer;
-@class NSSpellChecker;
 @class NSSplitView;
 @class NSSplitViewController;
 @class NSSplitViewItem;
@@ -355,9 +352,7 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSTextSelectionManager;
 @class NSTextSelectionNavigation;
 @class NSTextStorage;
-@class NSTextTab;
 @class NSTextTable;
-@class NSTextTableBlock;
 @class NSTextView;
 @class NSTextViewportLayoutController;
 @class NSTimeZone;
@@ -3848,63 +3843,14 @@ enum __attribute__((swift_name("NSTextList.Options"))) NSTextListOptions : NSUIn
 typedef NSString *NSTextListMarkerFormat __attribute__((swift_wrapper(struct))) __attribute__((swift_name("NSTextList.MarkerFormat")));
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTextBlock.ValueType"))) NSTextBlockValueType : NSInteger;
 typedef enum NSTextBlockValueType NSTextBlockValueType __attribute__((swift_name("NSTextBlock.ValueType")));
-enum __attribute__((swift_name("NSTextBlock.ValueType"))) NSTextBlockValueType : NSInteger {
- NSTextBlockValueTypeAbsolute = 0,
- NSTextBlockValueTypePercentage = 1,
- NSTextBlockAbsoluteValueType __attribute__((swift_name("absoluteValueType"))) = NSTextBlockValueTypeAbsolute,
- NSTextBlockPercentageValueType __attribute__((swift_name("percentageValueType"))) = NSTextBlockValueTypePercentage
-};
-
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTextBlock.Dimension"))) NSTextBlockDimension : NSInteger;
 typedef enum NSTextBlockDimension NSTextBlockDimension __attribute__((swift_name("NSTextBlock.Dimension")));
-enum __attribute__((swift_name("NSTextBlock.Dimension"))) NSTextBlockDimension : NSInteger {
- NSTextBlockDimensionWidth = 0,
- NSTextBlockDimensionMinimumWidth = 1,
- NSTextBlockDimensionMaximumWidth = 2,
- NSTextBlockDimensionHeight = 4,
- NSTextBlockDimensionMinimumHeight = 5,
- NSTextBlockDimensionMaximumHeight = 6,
- NSTextBlockWidth = NSTextBlockDimensionWidth,
- NSTextBlockMinimumWidth = NSTextBlockDimensionMinimumWidth,
- NSTextBlockMaximumWidth = NSTextBlockDimensionMaximumWidth,
- NSTextBlockHeight = NSTextBlockDimensionHeight,
- NSTextBlockMinimumHeight = NSTextBlockDimensionMinimumHeight,
- NSTextBlockMaximumHeight = NSTextBlockDimensionMaximumHeight
-};
-
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTextBlock.Layer"))) NSTextBlockLayer : NSInteger;
 typedef enum NSTextBlockLayer NSTextBlockLayer __attribute__((swift_name("NSTextBlock.Layer")));
-enum __attribute__((swift_name("NSTextBlock.Layer"))) NSTextBlockLayer : NSInteger {
- NSTextBlockLayerPadding = -1,
- NSTextBlockLayerBorder = 0,
- NSTextBlockLayerMargin = 1,
- NSTextBlockPadding = NSTextBlockLayerPadding,
- NSTextBlockBorder = NSTextBlockLayerBorder,
- NSTextBlockMargin = NSTextBlockLayerMargin
-};
-
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTextBlock.VerticalAlignment"))) NSTextBlockVerticalAlignment : NSInteger;
 typedef enum NSTextBlockVerticalAlignment NSTextBlockVerticalAlignment __attribute__((swift_name("NSTextBlock.VerticalAlignment")));
-enum __attribute__((swift_name("NSTextBlock.VerticalAlignment"))) NSTextBlockVerticalAlignment : NSInteger {
- NSTextBlockVerticalAlignmentTop = 0,
- NSTextBlockVerticalAlignmentMiddle = 1,
- NSTextBlockVerticalAlignmentBottom = 2,
- NSTextBlockVerticalAlignmentBaseline = 3,
- NSTextBlockTopAlignment __attribute__((swift_name("topAlignment"))) = NSTextBlockVerticalAlignmentTop,
- NSTextBlockMiddleAlignment __attribute__((swift_name("middleAlignment"))) = NSTextBlockVerticalAlignmentMiddle,
- NSTextBlockBottomAlignment __attribute__((swift_name("bottomAlignment"))) = NSTextBlockVerticalAlignmentBottom,
- NSTextBlockBaselineAlignment __attribute__((swift_name("baselineAlignment"))) = NSTextBlockVerticalAlignmentBaseline
-};
-
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTextTable.LayoutAlgorithm"))) NSTextTableLayoutAlgorithm : NSInteger;
 typedef enum NSTextTableLayoutAlgorithm NSTextTableLayoutAlgorithm __attribute__((swift_name("NSTextTable.LayoutAlgorithm")));
-enum __attribute__((swift_name("NSTextTable.LayoutAlgorithm"))) NSTextTableLayoutAlgorithm : NSInteger {
- NSTextTableLayoutAlgorithmAutomatic = 0,
- NSTextTableLayoutAlgorithmFixed = 1,
- NSTextTableAutomaticLayoutAlgorithm __attribute__((swift_name("automaticLayoutAlgorithm"))) = NSTextTableLayoutAlgorithmAutomatic,
- NSTextTableFixedLayoutAlgorithm __attribute__((swift_name("fixedLayoutAlgorithm"))) = NSTextTableLayoutAlgorithmFixed
-};
-
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSDatePicker.Style"))) NSDatePickerStyle : NSUInteger;
 typedef enum NSDatePickerStyle NSDatePickerStyle __attribute__((swift_name("NSDatePicker.Style")));
 enum __attribute__((swift_name("NSDatePicker.Style"))) NSDatePickerStyle : NSUInteger {
@@ -4011,8 +3957,6 @@ enum __attribute__((swift_name("NSPageController.TransitionStyle"))) NSPageContr
  NSPageControllerTransitionStyleStackBook ,
  NSPageControllerTransitionStyleHorizontalStrip
 };
-
-typedef NSString *NSTextInputSourceIdentifier __attribute__((swift_bridged_typedef));
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSVisualEffectView.Material"))) NSVisualEffectMaterial : NSInteger;
 typedef enum NSVisualEffectMaterial NSVisualEffectMaterial __attribute__((swift_name("NSVisualEffectView.Material")));
