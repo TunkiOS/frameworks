@@ -17,6 +17,13 @@ NS_SWIFT_UI_ACTOR
 /// Makes an action cell from an archive, with its action and target.
 - (instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 
+/// The object the action goes to; not retained. Nil sends it along the responder chain.
+@property (nullable, weak) id target;
+/// The message sent to the target.
+@property (nullable) SEL action;
+/// A number that identifies the cell.
+@property NSInteger tag;
+
 @end
 
 NS_ASSUME_NONNULL_END
