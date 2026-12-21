@@ -455,8 +455,9 @@ extension NSWindow {
     /// The deepest view at a point in the window's coordinates.
     private func view(at point: NSPoint) -> NSView? { windowContentView?.hitTest(point) }
 
-    /// Routes an event. A button press goes to the view under the pointer, which becomes first responder if it accepts that; the drags and the release go to that view; scrolling goes to the view under the pointer; entering and leaving goes to the tracking area's owner; keys go to the first responder. Where there is no view the window itself is the target.
+    /// Routes an event, after the gesture recognizers have seen it. A button press goes to the view under the pointer, which becomes first responder if it accepts that; the drags and the release go to that view; scrolling goes to the view under the pointer; entering and leaving goes to the tracking area's owner; keys go to the first responder. Where there is no view the window itself is the target.
     @objc(sendEvent:) func sendEvent(_ event: NSEvent) {
+        if offerToGestureRecognizers(event) { return }
         switch event.type {
         case .leftMouseDown, .rightMouseDown, .otherMouseDown:
             guard !windowIgnoresMouse else { return }
