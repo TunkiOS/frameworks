@@ -1396,7 +1396,8 @@ public func NSApplicationMain(_ argc: Swift::Int32, _ argv: Swift::UnsafeMutable
   AppKit.NSApplicationMain(argc, Swift::UnsafeMutablePointer<Swift::UnsafePointer<Swift::CChar>>(Swift::OpaquePointer(argv)))
 }
 extension AppKit::NSApplicationDelegate {
-  @_alwaysEmitIntoClient public static func main() { fatalError("not implemented") }
+  /// The entry point of a program whose application delegate is marked `@main`: starts the application.
+  @_alwaysEmitIntoClient public static func main() { _ = NSApplicationMain(CommandLine.argc, CommandLine.unsafeArgv) }
 }
 extension AppKit::NSApplication {
   @available(swift 4)
