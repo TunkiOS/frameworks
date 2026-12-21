@@ -99,8 +99,12 @@ extension AppKit::NSHorizontalDirection.AppKit::Set {
   }
 }
 extension AppKit::NSHorizontalDirection {
+  /// The direction toward the start of a line: left in left-to-right layout, right otherwise.
   @available(macOS 15.0, *)
-  public static func leading(relativeTo layoutDirection: AppKit::NSUserInterfaceLayoutDirection) -> AppKit::NSHorizontalDirection { fatalError("not implemented") }
+  public static func leading(relativeTo layoutDirection: AppKit::NSUserInterfaceLayoutDirection) -> AppKit::NSHorizontalDirection {
+    layoutDirection == .rightToLeft ? .right : .left
+  }
+  /// The direction toward the end of a line: right in left-to-right layout, left otherwise.
   @available(macOS 15.0, *)
   public static func trailing(relativeTo layoutDirection: AppKit::NSUserInterfaceLayoutDirection) -> AppKit::NSHorizontalDirection { fatalError("not implemented") }
 }
