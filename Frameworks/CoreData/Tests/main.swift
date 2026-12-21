@@ -642,4 +642,8 @@ do {
     precondition(counted == 2)
 }
 
+// MARK: - areas tested in their own files
+
+testMessages()
+
 print("CoreData tests passed")
