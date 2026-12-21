@@ -495,7 +495,10 @@ extension NSManagedObjectContext {
     @objc(transactionAuthor)
     var transactionAuthor: String? {
         get { storedTransactionAuthor }
-        set { storedTransactionAuthor = newValue }
+        set {
+            storedTransactionAuthor = newValue
+            engineContext?.transactionAuthor = newValue
+        }
     }
 
     // QUIRK: an archived context keeps its concurrency type, staleness interval, merge policy and
@@ -582,6 +585,9 @@ extension NSManagedObjectContext {
     /// Takes a new engine context, set up as this context is.
     @nonobjc final func adopt(_ engine: ObjectContext) {
         engine.name = storedName
+        engine.transactionAuthor = storedTransactionAuthor
+        engine.historySaver = (Bundle.main.bundleIdentifier ?? ProcessInfo.processInfo.processName,
+                               ProcessInfo.processInfo.processName)
         engine.mergePolicy = NSManagedObjectContext.engineMergePolicy(storedMergePolicy)
         engine.retainsRegisteredObjects = storedRetainsObjects
         engine.lifecycleHandler = { [unowned self] object, event in lifecycle(object, event) }
