@@ -47,4 +47,26 @@ NSAppearanceName const NSAppearanceNameAccessibilityHighContrastVibrantDark = @"
     [self _setAppearanceSourceObject:source];
 }
 @end
+
+// Attribute keys and font weights, which are exported data.
+NSAttributedStringKey const NSFontAttributeName = @"NSFont";
+NSAttributedStringKey const NSParagraphStyleAttributeName = @"NSParagraphStyle";
+NSAttributedStringKey const NSForegroundColorAttributeName = @"NSColor";
+NSAttributedStringKey const NSBackgroundColorAttributeName = @"NSBackgroundColor";
+NSAttributedStringKey const NSUnderlineStyleAttributeName = @"NSUnderline";
+NSAttributedStringKey const NSStrikethroughStyleAttributeName = @"NSStrikethrough";
+NSAttributedStringKey const NSUnderlineColorAttributeName = @"NSUnderlineColor";
+NSAttributedStringKey const NSStrikethroughColorAttributeName = @"NSStrikethroughColor";
+NSAttributedStringKey const NSKernAttributeName = @"NSKern";
+NSAttributedStringKey const NSBaselineOffsetAttributeName = @"NSBaselineOffset";
+NSAttributedStringKey const NSAttachmentAttributeName = @"NSAttachment";
+const NSFontWeight NSFontWeightUltraLight = -0.8;
+const NSFontWeight NSFontWeightThin = -0.6;
+const NSFontWeight NSFontWeightLight = -0.4;
+const NSFontWeight NSFontWeightRegular = 0.0;
+const NSFontWeight NSFontWeightMedium = 0.23;
+const NSFontWeight NSFontWeightSemibold = 0.3;
+const NSFontWeight NSFontWeightBold = 0.4;
+const NSFontWeight NSFontWeightHeavy = 0.56;
+const NSFontWeight NSFontWeightBlack = 0.62;
 #endif
