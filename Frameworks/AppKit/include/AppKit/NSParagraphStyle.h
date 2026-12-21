@@ -1,6 +1,9 @@
 #import <Foundation/Foundation.h>
 #import <CoreGraphics/CoreGraphics.h>
 #import <AppKit/NSText.h>
+#import <AppKit/AppKitPlaceholderTypes.h>
+
+@class NSTextList, NSTextBlock;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -19,6 +22,26 @@ typedef NS_ENUM(NSUInteger, NSLineBreakMode) {
     /// The middle of the line is replaced with an ellipsis.
     NSLineBreakByTruncatingMiddle = 5,
 };
+
+/// A tab stop: where a tab moves the text to, and how the text after it lines up there.
+@interface NSTextTab : NSObject <NSCopying>
+/// The characters that end a column at a decimal tab: the locale's decimal separator, or the current locale's.
++ (NSCharacterSet *)columnTerminatorsForLocale:(nullable NSLocale *)aLocale;
+/// A tab stop at the location, lining text up by the alignment.
+- (instancetype)initWithTextAlignment:(NSTextAlignment)alignment location:(CGFloat)loc options:(NSDictionary<NSTextTabOptionKey, id> *)options;
+/// A tab stop of a type: left, right, center, or decimal (right aligned at the decimal separator).
+- (instancetype)initWithType:(NSTextTabType)type location:(CGFloat)loc;
+/// How the text lines up at the stop.
+@property (readonly) NSTextAlignment alignment;
+/// The distance from the start of the line.
+@property (readonly) CGFloat location;
+/// The options, such as the column terminators.
+@property (readonly) NSDictionary<NSTextTabOptionKey, id> *options;
+/// The type the alignment stands for.
+@property (readonly) NSTextTabType tabStopType;
+/// Equal when the alignment, location and options are.
+- (BOOL)isEqual:(nullable id)object;
+@end
 
 /// How a paragraph of text is laid out: its alignment, the spacing of its
 /// lines and the indents, and what happens at the end of a line. A plain
@@ -53,6 +76,28 @@ NS_SWIFT_UI_ACTOR
 @property (readonly) CGFloat maximumLineHeight;
 /// What the natural height of a line is multiplied by; 0 or 1 for no change.
 @property (readonly) CGFloat lineHeightMultiple;
+/// The direction of the paragraph's text; natural by default.
+@property (readonly) NSWritingDirection baseWritingDirection;
+/// How eagerly words are hyphenated, from 0 to 1.
+@property (readonly) float hyphenationFactor;
+/// Whether the system's hyphenation setting applies.
+@property (readonly) BOOL usesDefaultHyphenation;
+/// The tab stops, by location; twelve left stops 28 points apart by default.
+@property (readonly, copy) NSArray<NSTextTab *> *tabStops;
+/// The distance between tab stops after the last one; 0 for none.
+@property (readonly) CGFloat defaultTabInterval;
+/// The lists the paragraph is in, outermost first.
+@property (readonly, copy) NSArray<NSTextList *> *textLists;
+/// The blocks the paragraph is in, outermost first.
+@property (readonly, copy) NSArray<__kindof NSTextBlock *> *textBlocks;
+/// Whether text may be tightened before it is truncated.
+@property (readonly) BOOL allowsDefaultTighteningForTruncation;
+/// How lines are broken.
+@property (readonly) NSLineBreakStrategy lineBreakStrategy;
+/// How much text may be tightened before it is truncated.
+@property (readonly) float tighteningFactorForTruncation;
+/// The heading level, 0 for none.
+@property (readonly) NSInteger headerLevel;
 
 @end
 
@@ -82,6 +127,24 @@ NS_SWIFT_UI_ACTOR
 @property CGFloat maximumLineHeight;
 /// What the natural height of a line is multiplied by.
 @property CGFloat lineHeightMultiple;
+@property NSWritingDirection baseWritingDirection;
+@property float hyphenationFactor;
+@property (readwrite) BOOL usesDefaultHyphenation;
+/// The tab stops, in the order given.
+@property (copy) NSArray<NSTextTab *> *tabStops;
+@property CGFloat defaultTabInterval;
+@property BOOL allowsDefaultTighteningForTruncation;
+@property NSLineBreakStrategy lineBreakStrategy;
+@property (atomic, copy) NSArray<NSTextList *> *textLists;
+@property (copy) NSArray<__kindof NSTextBlock *> *textBlocks;
+@property float tighteningFactorForTruncation;
+@property NSInteger headerLevel;
+/// Adds a tab stop in its place by location.
+- (void)addTabStop:(NSTextTab *)anObject;
+/// Removes the tab stops equal to this one.
+- (void)removeTabStop:(NSTextTab *)anObject;
+/// Takes every value of another style.
+- (void)setParagraphStyle:(NSParagraphStyle *)obj;
 
 @end
 
