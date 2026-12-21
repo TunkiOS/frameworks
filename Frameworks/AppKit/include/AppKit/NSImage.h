@@ -15,7 +15,11 @@ typedef NSString * NSImageName NS_TYPED_EXTENSIBLE_ENUM NS_SWIFT_NAME(NSImage.Na
 /// named images. It reads no files and draws nothing; the pixels live in
 /// the representations, such as NSBitmapImageRep.
 NS_SWIFT_UI_ACTOR
+#if !TARGET_OS_IPHONE
 @interface NSImage : NSObject <NSCopying, NSSecureCoding>
+#else
+@interface NSImage : NSObject
+#endif
 
 /// Makes an image with no size and no representations.
 - (instancetype)init;
