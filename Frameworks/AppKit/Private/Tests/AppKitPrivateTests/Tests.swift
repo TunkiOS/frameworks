@@ -1,4 +1,5 @@
 import Testing
+import Foundation
 @testable import AppKitPrivate
 
 @Test func hueConversions() {
@@ -109,4 +110,30 @@ private func units(_ s: String) -> [UInt16] { Array(s.utf16) }
     #expect(TextNavigation.position(5, afterReplacing: (1, 2), withLength: 5) == 8)
     #expect(TextNavigation.position(2, afterReplacing: (1, 2), withLength: 5) == 1)
     #expect(TextNavigation.position(0, afterReplacing: (1, 2), withLength: 5) == 0)
+}
+
+@Test func lineHeights() {
+    #expect(LineMetrics.lineHeight(ascent: 12.568359375, descent: 2.7421875, size: 13) == 16)
+    #expect(LineMetrics.lineHeight(ascent: 9.240234375, descent: 2.759765625, size: 12) == 14)
+    #expect(LineMetrics.lineHeight(ascent: 10.21044921875, descent: 2.59423828125, size: 11) == 13)
+    #expect(LineMetrics.lineHeight(ascent: 23.203125, descent: 5.0625, size: 24) == 28)
+    #expect(LineMetrics.lineHeight(ascent: 12, descent: 4, size: 16) == 19)
+    #expect(LineMetrics.baselineOffset(lineHeight: 14, descent: 2.76) == 11)
+    #expect(LineMetrics.baselineOffset(lineHeight: 28, descent: 5.06) == 23)
+}
+
+@Test func lineFragments() {
+    let whole = LineFragmentGeometry.fragment(proposed: CGRect(x: 0, y: 0, width: 100, height: 10), container: CGSize(width: 50, height: 60), exclusions: [])
+    #expect(whole.fragment == CGRect(x: 0, y: 0, width: 50, height: 10) && whole.remaining == .zero)
+    let below = LineFragmentGeometry.fragment(proposed: CGRect(x: 0, y: 55, width: 100, height: 10), container: CGSize(width: 50, height: 60), exclusions: [])
+    #expect(below.fragment == .zero)
+    let split = LineFragmentGeometry.fragment(proposed: CGRect(x: 0, y: 0, width: 50, height: 10), container: CGSize(width: 50, height: 60),
+                                              exclusions: [CGRect(x: 20, y: 0, width: 10, height: 100)])
+    #expect(split.fragment == CGRect(x: 0, y: 0, width: 20, height: 10) && split.remaining == CGRect(x: 30, y: 0, width: 20, height: 10))
+    let reversed = LineFragmentGeometry.fragment(proposed: CGRect(x: 0, y: 0, width: 50, height: 10), container: CGSize(width: 50, height: 60),
+                                                 exclusions: [CGRect(x: 20, y: 0, width: 10, height: 100)], rightToLeft: true)
+    #expect(reversed.fragment == CGRect(x: 30, y: 0, width: 20, height: 10) && reversed.remaining == CGRect(x: 0, y: 0, width: 20, height: 10))
+    let clear = LineFragmentGeometry.fragment(proposed: CGRect(x: 0, y: 20, width: 50, height: 10), container: CGSize(width: 50, height: 60),
+                                              exclusions: [CGRect(x: 20, y: 0, width: 10, height: 10)])
+    #expect(clear.fragment == CGRect(x: 0, y: 20, width: 50, height: 10))
 }
