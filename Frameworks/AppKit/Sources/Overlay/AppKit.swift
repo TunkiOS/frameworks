@@ -2748,6 +2748,7 @@ extension Foundation::AttributeScopes.AppKit::AppKitAttributes {
     /// The key the attribute has in an `NSAttributedString`.
     public static var name: Swift::String { "NSSuperScript" }
   }
+  /// The attribute key: Other strings the text could be replaced with.
   @frozen public enum TextAlternativesAttribute : Foundation::CodableAttributedStringKey {
     public typealias Value = AppKit::NSTextAlternatives
     public static var name: Swift::String { fatalError("not implemented") }
