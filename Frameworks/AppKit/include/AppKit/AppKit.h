@@ -122,5 +122,8 @@
 #import <AppKit/NSRunningApplication.h>
 #import <AppKit/NSWorkspace.h>
 #import <AppKit/NSSound.h>
+#import <AppKit/NSToolbar.h>
+#import <AppKit/NSToolbarItem.h>
+#import <AppKit/NSToolbarItemGroup.h>
 #import <AppKit/AppKitPlaceholderTypes.h>
 #import <AppKit/AppKitPlaceholders.h>
