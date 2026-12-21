@@ -1054,11 +1054,10 @@ extension AppKit::NSOutlineView {
     public static var name: Foundation::Notification.Foundation::Name {
     get { Notification.Name("NSOutlineViewSelectionDidChangeNotification") }
   }
-    public var outlineView: AppKit::NSOutlineView {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public init(outlineView: AppKit::NSOutlineView) { fatalError("not implemented") }
+    /// The outlineView the notification carries.
+    public var outlineView: AppKit::NSOutlineView
+    /// A message with these values.
+    public init(outlineView: AppKit::NSOutlineView) { self.outlineView = outlineView }
     @available(macOS 27.0, *)
     public typealias Subject = AppKit::NSOutlineView
   }
