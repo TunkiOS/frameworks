@@ -145,7 +145,7 @@ extension SKEmitterNode {
     /// Replaces the engine node with an emitter that starts with the values SpriteKit's emitters have.
     @nonobjc final fileprivate func install() {
         let node = SpriteGraph.ParticleEmitter()
-        node.owner = self
+        node.retainedOwner = self
         node.particleLifetime = 0
         node.particleColorBlendFactor = 0
         node.particleColor = colorReference.engine
