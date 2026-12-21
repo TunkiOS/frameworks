@@ -51,7 +51,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 
 /// The collection view the layout belongs to, or nil. Not retained.
-@property (readonly, nullable) NSCollectionView *collectionView;
+@property (nullable, readonly, weak) NSCollectionView *collectionView;
 /// Asks for the layout to be worked out again; the collection view lays out its items again.
 - (void)invalidateLayout;
 /// The class of the attributes the layout makes.
