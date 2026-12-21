@@ -4918,8 +4918,9 @@ extension Foundation::CocoaError {
   public static var serviceMiscellaneous: Foundation::CocoaError.Foundation::Code {
     get { Foundation::CocoaError.Code(rawValue: NSServiceMiscellaneousError) }
   }
+  /// A sharing service has not been set up.
   public static var sharingServiceNotConfigured: Foundation::CocoaError.Foundation::Code {
-    get { fatalError("not implemented") }
+    get { Foundation::CocoaError.Code(rawValue: NSSharingServiceNotConfiguredError) }
   }
   @available(macOS 10.13, *)
   public static var fontAssetDownloadError: Foundation::CocoaError.Foundation::Code {
