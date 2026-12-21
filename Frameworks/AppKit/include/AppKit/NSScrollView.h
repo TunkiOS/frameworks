@@ -18,10 +18,16 @@ NS_SWIFT_UI_ACTOR
 
 /// Makes a scroll view with the frame and an empty clip view filling it.
 - (instancetype)initWithFrame:(NSRect)frameRect NS_DESIGNATED_INITIALIZER;
+/// Makes a scroll view from an archive, with a new clip view.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 /// The frame size a scroll view needs around a content size.
 + (NSSize)frameSizeForContentSize:(NSSize)cSize horizontalScrollerClass:(nullable Class)horizontalScrollerClass verticalScrollerClass:(nullable Class)verticalScrollerClass borderType:(NSBorderType)type controlSize:(NSControlSize)controlSize scrollerStyle:(NSScrollerStyle)scrollerStyle;
 /// The content size inside a scroll view of a frame size.
 + (NSSize)contentSizeForFrameSize:(NSSize)fSize horizontalScrollerClass:(nullable Class)horizontalScrollerClass verticalScrollerClass:(nullable Class)verticalScrollerClass borderType:(NSBorderType)type controlSize:(NSControlSize)controlSize scrollerStyle:(NSScrollerStyle)scrollerStyle;
+/// The frame size around a content size, in the form from before scroller classes: scrollers lie over the content, so only the border counts.
++ (NSSize)frameSizeForContentSize:(NSSize)cSize hasHorizontalScroller:(BOOL)hFlag hasVerticalScroller:(BOOL)vFlag borderType:(NSBorderType)type;
+/// The content size inside a frame size, in the form from before scroller classes: only the border counts.
++ (NSSize)contentSizeForFrameSize:(NSSize)fSize hasHorizontalScroller:(BOOL)hFlag hasVerticalScroller:(BOOL)vFlag borderType:(NSBorderType)type;
 /// The part of the document in view, in the document's coordinates.
 @property (readonly) NSRect documentVisibleRect;
 /// The size of the clip view.
