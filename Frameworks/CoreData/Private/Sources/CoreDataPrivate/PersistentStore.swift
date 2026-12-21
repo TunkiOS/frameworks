@@ -41,6 +41,8 @@ public final class PersistentStore: @unchecked Sendable {
 
     let backend: StoreBackend
     private let numbering = Mutex<[String: Int]>([:])
+    /// The highest transaction and change numbers of the store's history, once read.
+    let historyNumbering = Mutex<(Int64, Int64)?>(nil)
 
     init(type: StoreType, url: URL?, configuration: String?, options: [String: String], isReadOnly: Bool,
          backend: StoreBackend) throws {
