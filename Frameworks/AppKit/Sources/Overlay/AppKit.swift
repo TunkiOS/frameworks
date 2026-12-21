@@ -212,9 +212,24 @@ extension AppKit::NSTextView {
     public static var name: Foundation::Notification.Foundation::Name {
     get { Notification.Name("NSTextDidEndEditingNotification") }
   }
-    public var text: AppKit::NSText {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+    /// The text object the notification is about.
+    public var text: AppKit::NSText
+    /// How editing ended: one of the NSTextMovement values, when the poster gave one.
+    public var textMovement: Swift::Int?
+    /// A message with these values.
+    public init(text: AppKit::NSText, textMovement: Swift::Int? = nil) { self.text = text; self.textMovement = textMovement }
+    /// Reads the message from a posted notification; nil when the notification lacks what the message needs.
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSTextView.AppKit::DidEndEditingMessage? {
+      guard let text = notification.object as? NSText else { return nil }
+      let textMovement = notification.userInfo?["NSTextMovement"] as? Int
+      return Self(text: text, textMovement: textMovement)
+    }
+    /// The notification that carries the message.
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSTextView.AppKit::DidEndEditingMessage) -> Foundation::Notification {
+      var info: [AnyHashable: Any] = [:]
+      if let value = message.textMovement { info["NSTextMovement"] = value }
+      return Notification(name: name, object: message.text, userInfo: info.isEmpty ? nil : info)
+    }
   }
     public var textMovement: Swift::Int? {
     get { fatalError("not implemented") }
