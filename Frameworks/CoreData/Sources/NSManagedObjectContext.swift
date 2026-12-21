@@ -53,15 +53,7 @@ extension NSManagedObjectContext {
     @objc(initWithConcurrencyType:)
     init(concurrencyType ct: NSManagedObjectContextConcurrencyType) {
         super.init()
-        storedConcurrencyType = ct
-        switch ct {
-        case .privateQueueConcurrencyType:
-            let queue = DispatchQueue(label: "NSManagedObjectContext")
-            queue.setSpecific(key: contextQueueKey, value: ObjectIdentifier(self))
-            contextQueue = queue
-        case .mainQueueConcurrencyType: contextQueue = .main
-        default: contextQueue = nil
-        }
+        setUpQueue(ct)
     }
 
     /// Runs a block on the context's queue, later, then processes the changes it made.
@@ -506,14 +498,31 @@ extension NSManagedObjectContext {
         set { storedTransactionAuthor = newValue }
     }
 
+    // QUIRK: an archived context keeps its concurrency type, staleness interval, merge policy and
+    // flags, but not its name, coordinator or objects. Observed on macOS 27 by archiving a named
+    // private-queue context with a coordinator and reading it back; pinned by the "archiving" tests.
+    /// Archives the context's settings: its concurrency type, staleness interval, merge policy type
+    /// and flags.
     @objc(encodeWithCoder:)
     func encode(with coder: NSCoder) {
-        fatalError("not implemented")
+        coder.encodeInteger(Int(storedConcurrencyType.rawValue), forKey: .concurrencyType)
+        coder.encode(storedStalenessInterval, forKey: ArchiveKey.stalenessInterval.rawValue)
+        coder.encodeInteger(Int((storedMergePolicy as? NSMergePolicy)?.mergeType.rawValue ?? 0), forKey: .mergePolicyType)
+        coder.encodeBool(storedPropagatesDeletes, forKey: .propagatesDeletes)
+        coder.encodeBool(storedRetainsObjects, forKey: .retainsRegisteredObjects)
     }
 
+    /// Makes a context with the settings an archive holds, with no coordinator or parent yet.
     @objc(initWithCoder:)
     public required init?(coder: NSCoder) {
-        fatalError("not implemented")
+        super.init()
+        setUpQueue(NSManagedObjectContextConcurrencyType(rawValue: UInt(clamping: coder.decodeInteger(.concurrencyType))) ?? NSManagedObjectContextConcurrencyType(rawValue: 0)!)
+        if coder.contains(.stalenessInterval) { storedStalenessInterval = coder.decodeDouble(forKey: ArchiveKey.stalenessInterval.rawValue) }
+        if let type = NSMergePolicyType(rawValue: UInt(clamping: coder.decodeInteger(.mergePolicyType))), type != .errorMergePolicyType {
+            storedMergePolicy = NSMergePolicy(merge: type)
+        }
+        if coder.contains(.propagatesDeletes) { storedPropagatesDeletes = coder.decodeFlag(.propagatesDeletes) }
+        storedRetainsObjects = coder.decodeFlag(.retainsRegisteredObjects)
     }
 
     deinit {
@@ -527,6 +536,19 @@ extension NSManagedObjectContext {
 private func makeContext(_ cls: AnyObject) -> NSManagedObjectContext
 
 extension NSManagedObjectContext {
+    /// Records the concurrency type and makes the queue the context's blocks run on.
+    @nonobjc final func setUpQueue(_ type: NSManagedObjectContextConcurrencyType) {
+        storedConcurrencyType = type
+        switch type {
+        case .privateQueueConcurrencyType:
+            let queue = DispatchQueue(label: "NSManagedObjectContext")
+            queue.setSpecific(key: contextQueueKey, value: ObjectIdentifier(self))
+            contextQueue = queue
+        case .mainQueueConcurrencyType: contextQueue = .main
+        default: contextQueue = nil
+        }
+    }
+
     /// The engine's concurrency type for the context's.
     @nonobjc final var engineConcurrencyType: CoreDataPrivate.ConcurrencyType {
         CoreDataPrivate.ConcurrencyType(rawValue: storedConcurrencyType.rawValue) ?? .confinement
