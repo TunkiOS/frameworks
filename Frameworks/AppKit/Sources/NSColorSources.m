@@ -1,3 +1,5 @@
+#import <TargetConditionals.h>
+#if TARGET_OS_OSX
 #import <AppKit/AppKit.h>
 
 // Swift sees these factories as initializers, which an @implementation in
@@ -27,3 +29,4 @@
 }
 
 @end
+#endif
