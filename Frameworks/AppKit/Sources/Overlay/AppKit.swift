@@ -198,11 +198,10 @@ extension AppKit::NSTextView {
     public static var name: Foundation::Notification.Foundation::Name {
     get { Notification.Name("NSTextDidBeginEditingNotification") }
   }
-    public var text: AppKit::NSText {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public init(text: AppKit::NSText) { fatalError("not implemented") }
+    /// The text object the notification is about.
+    public var text: AppKit::NSText
+    /// A message with these values.
+    public init(text: AppKit::NSText) { self.text = text }
     @available(macOS 27.0, *)
     public typealias Subject = AppKit::NSText
   }
