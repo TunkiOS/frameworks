@@ -187,4 +187,7 @@ typedef NS_OPTIONS(NSUInteger, NSPasteboardReadingOptions) {
 
 @end
 
+/// The older pasteboard type for the contents of files of a type, or nil for an empty type.
+extern NSPasteboardType _Nullable NSCreateFileContentsPboardType(NSString *fileType);
+
 NS_ASSUME_NONNULL_END
