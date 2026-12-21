@@ -414,6 +414,12 @@ enum __attribute__((swift_name("NSScreen.TouchCapabilities"))) NSScreenTouchCapa
  NSScreenTouchCapabilitiesMultiTouch = 1 << 0
 };
 
+enum __attribute__((swift_name("NSSegmentedControl.Role"))) NSSegmentedControlRole : NSInteger {
+ NSSegmentedControlRoleAutomatic = 0,
+ NSSegmentedControlRoleTabs = 1,
+ NSSegmentedControlRoleValueSelection = 2
+};
+
 static const NSTickMarkPosition NSTickMarkBelow = NSTickMarkPositionBelow;
 
 static const NSTickMarkPosition NSTickMarkAbove = NSTickMarkPositionAbove;
@@ -439,6 +445,8 @@ static const NSUnderlineStyle NSUnderlinePatternDashDotDot = NSUnderlineStylePat
 static const NSUnderlineStyle NSUnderlineByWord = NSUnderlineStyleByWord;
 
 typedef NSView * _Nonnull (^NSTableViewDiffableDataSourceCellProvider)(NSTableView * _Nonnull __strong, NSTableColumn * _Nonnull __strong, NSInteger, id _Nonnull __strong);
+
+typedef NSTableRowView * _Nonnull (^NSTableViewDiffableDataSourceRowProvider)(NSTableView * _Nonnull __strong, NSInteger, id _Nonnull __strong);
 
 typedef NSView * _Nonnull (^NSTableViewDiffableDataSourceSectionHeaderViewProvider)(NSTableView * _Nonnull __strong, NSInteger, id _Nonnull __strong);
 
@@ -469,6 +477,28 @@ static const NSBezierPathElement NSLineToBezierPathElement = NSBezierPathElement
 static const NSBezierPathElement NSCurveToBezierPathElement = NSBezierPathElementCurveTo;
 
 static const NSBezierPathElement NSClosePathBezierPathElement = NSBezierPathElementClosePath;
+
+static const NSDatePickerStyle NSTextFieldAndStepperDatePickerStyle = NSDatePickerStyleTextFieldAndStepper;
+
+static const NSDatePickerStyle NSClockAndCalendarDatePickerStyle = NSDatePickerStyleClockAndCalendar;
+
+static const NSDatePickerStyle NSTextFieldDatePickerStyle = NSDatePickerStyleTextField;
+
+static const NSDatePickerMode NSSingleDateMode = NSDatePickerModeSingle;
+
+static const NSDatePickerMode NSRangeDateMode = NSDatePickerModeRange;
+
+static const NSDatePickerElementFlags NSHourMinuteDatePickerElementFlag = NSDatePickerElementFlagHourMinute;
+
+static const NSDatePickerElementFlags NSHourMinuteSecondDatePickerElementFlag = NSDatePickerElementFlagHourMinuteSecond;
+
+static const NSDatePickerElementFlags NSTimeZoneDatePickerElementFlag = NSDatePickerElementFlagTimeZone;
+
+static const NSDatePickerElementFlags NSYearMonthDatePickerElementFlag = NSDatePickerElementFlagYearMonth;
+
+static const NSDatePickerElementFlags NSYearMonthDayDatePickerElementFlag = NSDatePickerElementFlagYearMonthDay;
+
+static const NSDatePickerElementFlags NSEraDatePickerElementFlag = NSDatePickerElementFlagEra;
 
 static const NSLevelIndicatorStyle NSRelevancyLevelIndicatorStyle = NSLevelIndicatorStyleRelevancy;
 
@@ -6412,75 +6442,6 @@ extern const NSNotificationName NSScrollViewDidLiveScrollNotification;
 
 extern const NSNotificationName NSScrollViewDidEndLiveScrollNotification;
 
-@interface NSSegmentedControl : NSControl<NSUserInterfaceCompression>
-@property NSInteger segmentCount;
-@property NSInteger selectedSegment;
-- (BOOL)selectSegmentWithTag:(NSInteger)tag;
-- (void)setWidth:(CGFloat)width forSegment:(NSInteger)segment;
-- (CGFloat)widthForSegment:(NSInteger)segment;
-- (void)setImage:(nullable NSImage *)image forSegment:(NSInteger)segment;
-- (nullable NSImage *)imageForSegment:(NSInteger)segment;
-- (void)setImageScaling:(NSImageScaling)scaling forSegment:(NSInteger)segment;
-- (NSImageScaling)imageScalingForSegment:(NSInteger)segment;
-- (void)setLabel:(nonnull NSString *)label forSegment:(NSInteger)segment;
-- (nullable NSString *)labelForSegment:(NSInteger)segment;
-- (void)setMenu:(nullable NSMenu *)menu forSegment:(NSInteger)segment;
-- (nullable NSMenu *)menuForSegment:(NSInteger)segment;
-- (void)setSelected:(BOOL)selected forSegment:(NSInteger)segment;
-- (BOOL)isSelectedForSegment:(NSInteger)segment;
-- (void)setEnabled:(BOOL)enabled forSegment:(NSInteger)segment;
-- (BOOL)isEnabledForSegment:(NSInteger)segment;
-- (void)setToolTip:(nullable NSString *)toolTip forSegment:(NSInteger)segment;
-- (nullable NSString *)toolTipForSegment:(NSInteger)segment;
-- (void)setTag:(NSInteger)tag forSegment:(NSInteger)segment;
-- (NSInteger)tagForSegment:(NSInteger)segment;
-- (void)setShowsMenuIndicator:(BOOL)showsMenuIndicator forSegment:(NSInteger)segment;
-- (BOOL)showsMenuIndicatorForSegment:(NSInteger)segment;
-@property NSSegmentStyle segmentStyle;
-@property NSSegmentedControlRole role;
-@property(getter=isSpringLoaded) BOOL springLoaded;
-@property NSSegmentSwitchTracking trackingMode;
-@property(readonly) double doubleValueForSelectedSegment;
-@property(copy, nullable) NSColor *selectedSegmentBezelColor;
-@property(readonly) NSInteger indexOfSelectedItem;
-- (void)setAlignment:(NSTextAlignment)alignment forSegment:(NSInteger)segment;
-- (NSTextAlignment)alignmentForSegment:(NSInteger)segment;
-@property NSSegmentDistribution segmentDistribution;
-- (void)compressWithPrioritizedCompressionOptions:(nonnull NSArray<NSUserInterfaceCompressionOptions *> *)prioritizedOptions;
-- (NSSize)minimumSizeWithPrioritizedCompressionOptions:(nonnull NSArray<NSUserInterfaceCompressionOptions *> *)prioritizedOptions;
-@property(readonly, copy) NSUserInterfaceCompressionOptions *activeCompressionOptions;
-@property NSControlBorderShape borderShape;
-@end
-
-@interface NSSegmentedCell : NSActionCell
-@property NSInteger segmentCount;
-@property NSInteger selectedSegment;
-- (BOOL)selectSegmentWithTag:(NSInteger)tag;
-- (void)makeNextSegmentKey;
-- (void)makePreviousSegmentKey;
-@property NSSegmentSwitchTracking trackingMode;
-- (void)setWidth:(CGFloat)width forSegment:(NSInteger)segment;
-- (CGFloat)widthForSegment:(NSInteger)segment;
-- (void)setImage:(nullable NSImage *)image forSegment:(NSInteger)segment;
-- (nullable NSImage *)imageForSegment:(NSInteger)segment;
-- (void)setImageScaling:(NSImageScaling)scaling forSegment:(NSInteger)segment;
-- (NSImageScaling)imageScalingForSegment:(NSInteger)segment;
-- (void)setLabel:(nonnull NSString *)label forSegment:(NSInteger)segment;
-- (nullable NSString *)labelForSegment:(NSInteger)segment;
-- (void)setSelected:(BOOL)selected forSegment:(NSInteger)segment;
-- (BOOL)isSelectedForSegment:(NSInteger)segment;
-- (void)setEnabled:(BOOL)enabled forSegment:(NSInteger)segment;
-- (BOOL)isEnabledForSegment:(NSInteger)segment;
-- (void)setMenu:(nullable NSMenu *)menu forSegment:(NSInteger)segment;
-- (nullable NSMenu *)menuForSegment:(NSInteger)segment;
-- (void)setToolTip:(nullable NSString *)toolTip forSegment:(NSInteger)segment;
-- (nullable NSString *)toolTipForSegment:(NSInteger)segment;
-- (void)setTag:(NSInteger)tag forSegment:(NSInteger)segment;
-- (NSInteger)tagForSegment:(NSInteger)segment;
-@property NSSegmentStyle segmentStyle;
-- (void)drawSegment:(NSInteger)segment inFrame:(NSRect)frame withView:(nonnull NSView *)controlView;
-@end
-
 __attribute__((swift_name("NSSharingServicePicker.CollaborationModeRestriction"))) @interface NSSharingCollaborationModeRestriction : NSObject<NSCopying, NSSecureCoding>
 @property(readonly) NSSharingCollaborationMode disabledMode;
 @property(readonly, copy, nullable) NSString *alertTitle;
@@ -7743,116 +7704,6 @@ extern NSPasteboardTypeFindPanelSearchOptionKey NSFindPanelCaseInsensitiveSearch
 
 extern NSPasteboardTypeFindPanelSearchOptionKey NSFindPanelSubstringMatch;
 
-@interface NSTableView : NSControl<NSAccessibilityTable, NSDraggingSource, NSTextViewDelegate, NSUserInterfaceValidations>
-- (nonnull instancetype)initWithFrame:(NSRect)frameRect;
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
-@property(weak, nullable) id<NSTableViewDataSource> dataSource;
-@property(weak, nullable) id<NSTableViewDelegate> delegate;
-@property(strong, nullable) NSTableHeaderView *headerView;
-@property(strong, nullable) NSView *cornerView;
-@property BOOL allowsColumnReordering;
-@property BOOL allowsColumnResizing;
-@property NSTableViewColumnAutoresizingStyle columnAutoresizingStyle;
-@property NSTableViewGridLineStyle gridStyleMask;
-@property NSSize intercellSpacing;
-@property BOOL usesAlternatingRowBackgroundColors;
-@property(copy) NSColor * _Nonnull backgroundColor;
-@property(copy) NSColor * _Nonnull gridColor;
-@property NSTableViewRowSizeStyle rowSizeStyle;
-@property(readonly) NSTableViewRowSizeStyle effectiveRowSizeStyle;
-@property CGFloat rowHeight;
-- (void)noteHeightOfRowsWithIndexesChanged:(nonnull NSIndexSet *)indexSet;
-@property(readonly, copy) NSArray<NSTableColumn *> * _Nonnull tableColumns;
-@property(readonly) NSInteger numberOfColumns;
-@property(readonly) NSInteger numberOfRows;
-- (void)addTableColumn:(nonnull NSTableColumn *)tableColumn;
-- (void)removeTableColumn:(nonnull NSTableColumn *)tableColumn;
-- (void)moveColumn:(NSInteger)oldIndex toColumn:(NSInteger)newIndex;
-- (NSInteger)columnWithIdentifier:(nonnull NSUserInterfaceItemIdentifier)identifier;
-- (nullable NSTableColumn *)tableColumnWithIdentifier:(nonnull NSUserInterfaceItemIdentifier)identifier;
-- (void)tile;
-- (void)sizeToFit;
-- (void)sizeLastColumnToFit;
-- (void)scrollRowToVisible:(NSInteger)row;
-- (void)scrollColumnToVisible:(NSInteger)column;
-- (void)reloadData;
-- (void)noteNumberOfRowsChanged;
-- (void)reloadDataForRowIndexes:(nonnull NSIndexSet *)rowIndexes columnIndexes:(nonnull NSIndexSet *)columnIndexes;
-@property(readonly) NSInteger editedColumn;
-@property(readonly) NSInteger editedRow;
-@property(readonly) NSInteger clickedColumn;
-@property(readonly) NSInteger clickedRow;
-@property(nullable) SEL doubleAction;
-@property(copy) NSArray<NSSortDescriptor *> * _Nonnull sortDescriptors;
-- (void)setIndicatorImage:(nullable NSImage *)image inTableColumn:(nonnull NSTableColumn *)tableColumn;
-- (nullable NSImage *)indicatorImageInTableColumn:(nonnull NSTableColumn *)tableColumn;
-@property(weak, nullable) NSTableColumn *highlightedTableColumn;
-@property BOOL verticalMotionCanBeginDrag;
-- (BOOL)canDragRowsWithIndexes:(nonnull NSIndexSet *)rowIndexes atPoint:(NSPoint)mouseDownPoint;
-- (nonnull NSImage *)dragImageForRowsWithIndexes:(nonnull NSIndexSet *)dragRows tableColumns:(nonnull NSArray<NSTableColumn *> *)tableColumns event:(nonnull NSEvent *)dragEvent offset:(nonnull NSPointPointer)dragImageOffset;
-- (void)setDraggingSourceOperationMask:(NSDragOperation)mask forLocal:(BOOL)isLocal;
-- (void)setDropRow:(NSInteger)row dropOperation:(NSTableViewDropOperation)dropOperation;
-@property BOOL allowsMultipleSelection;
-@property BOOL allowsEmptySelection;
-@property BOOL allowsColumnSelection;
-- (void)selectAll:(nullable id)sender;
-- (void)deselectAll:(nullable id)sender;
-- (void)selectColumnIndexes:(nonnull NSIndexSet *)indexes byExtendingSelection:(BOOL)extend;
-- (void)selectRowIndexes:(nonnull NSIndexSet *)indexes byExtendingSelection:(BOOL)extend;
-@property(readonly, copy) NSIndexSet * _Nonnull selectedColumnIndexes;
-@property(readonly, copy) NSIndexSet * _Nonnull selectedRowIndexes;
-- (void)deselectColumn:(NSInteger)column;
-- (void)deselectRow:(NSInteger)row;
-@property(readonly) NSInteger selectedColumn;
-@property(readonly) NSInteger selectedRow;
-- (BOOL)isColumnSelected:(NSInteger)column;
-- (BOOL)isRowSelected:(NSInteger)row;
-@property(readonly) NSInteger numberOfSelectedColumns;
-@property(readonly) NSInteger numberOfSelectedRows;
-@property BOOL allowsTypeSelect;
-@property NSTableViewStyle style;
-@property(readonly) NSTableViewStyle effectiveStyle;
-@property NSTableViewSelectionHighlightStyle selectionHighlightStyle;
-@property NSTableViewDraggingDestinationFeedbackStyle draggingDestinationFeedbackStyle;
-- (NSRect)rectOfColumn:(NSInteger)column;
-- (NSRect)rectOfRow:(NSInteger)row;
-- (nonnull NSIndexSet *)columnIndexesInRect:(NSRect)rect;
-- (NSRange)rowsInRect:(NSRect)rect;
-- (NSInteger)columnAtPoint:(NSPoint)point;
-- (NSInteger)rowAtPoint:(NSPoint)point;
-- (NSRect)frameOfCellAtColumn:(NSInteger)column row:(NSInteger)row;
-@property(copy, nullable) NSTableViewAutosaveName autosaveName;
-@property BOOL autosaveTableColumns;
-- (void)editColumn:(NSInteger)column row:(NSInteger)row withEvent:(nullable NSEvent *)event select:(BOOL)select;
-- (void)drawRow:(NSInteger)row clipRect:(NSRect)clipRect;
-- (void)highlightSelectionInClipRect:(NSRect)clipRect;
-- (void)drawGridInClipRect:(NSRect)clipRect;
-- (void)drawBackgroundInClipRect:(NSRect)clipRect;
-- (nullable __kindof NSView *)viewAtColumn:(NSInteger)column row:(NSInteger)row makeIfNecessary:(BOOL)makeIfNecessary;
-- (nullable __kindof NSTableRowView *)rowViewAtRow:(NSInteger)row makeIfNecessary:(BOOL)makeIfNecessary;
-- (NSInteger)rowForView:(nonnull NSView *)view;
-- (NSInteger)columnForView:(nonnull NSView *)view;
-- (nullable __kindof NSView *)makeViewWithIdentifier:(nonnull NSUserInterfaceItemIdentifier)identifier owner:(nullable id)owner;
-- (void)enumerateAvailableRowViewsUsingBlock:(nonnull void (^)(__kindof NSTableRowView * _Nonnull __strong, NSInteger))handler;
-@property BOOL floatsGroupRows;
-@property BOOL rowActionsVisible;
-- (void)beginUpdates;
-- (void)endUpdates;
-- (void)insertRowsAtIndexes:(nonnull NSIndexSet *)indexes withAnimation:(NSTableViewAnimationOptions)animationOptions;
-- (void)removeRowsAtIndexes:(nonnull NSIndexSet *)indexes withAnimation:(NSTableViewAnimationOptions)animationOptions;
-- (void)moveRowAtIndex:(NSInteger)oldIndex toIndex:(NSInteger)newIndex;
-- (void)hideRowsAtIndexes:(nonnull NSIndexSet *)indexes withAnimation:(NSTableViewAnimationOptions)rowAnimation;
-- (void)unhideRowsAtIndexes:(nonnull NSIndexSet *)indexes withAnimation:(NSTableViewAnimationOptions)rowAnimation;
-@property(readonly, copy) NSIndexSet *hiddenRowIndexes;
-- (void)registerNib:(nullable NSNib *)nib forIdentifier:(nonnull NSUserInterfaceItemIdentifier)identifier;
-@property(readonly, copy, nullable) NSDictionary<NSUserInterfaceItemIdentifier,NSNib *> *registeredNibsByIdentifier;
-- (void)didAddRowView:(nonnull NSTableRowView *)rowView forRow:(NSInteger)row;
-- (void)didRemoveRowView:(nonnull NSTableRowView *)rowView forRow:(NSInteger)row;
-@property BOOL usesStaticContents;
-@property NSUserInterfaceLayoutDirection userInterfaceLayoutDirection;
-@property BOOL usesAutomaticRowHeights;
-@end
-
 @protocol NSTableViewDelegate<NSControlTextEditingDelegate>
 @optional
 - (nullable NSView *)tableView:(nonnull NSTableView *)tableView viewForTableColumn:(nullable NSTableColumn *)tableColumn row:(NSInteger)row;
@@ -7921,24 +7772,6 @@ extern const NSUserInterfaceItemIdentifier NSTableViewRowViewKey;
 @property NSBackgroundStyle backgroundStyle;
 @property NSTableViewRowSizeStyle rowSizeStyle;
 @property(readonly, strong) NSArray<NSDraggingImageComponent *> * _Nonnull draggingImageComponents;
-@end
-
-@interface NSTableColumn : NSObject<NSCoding, NSUserInterfaceItemIdentification>
-- (nonnull instancetype)initWithIdentifier:(nonnull NSUserInterfaceItemIdentifier)identifier;
-- (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder;
-@property(copy) NSUserInterfaceItemIdentifier _Nonnull identifier;
-@property(weak, nullable) NSTableView *tableView;
-@property CGFloat width;
-@property CGFloat minWidth;
-@property CGFloat maxWidth;
-@property(copy) NSString * _Nonnull title;
-@property(strong) __kindof NSTableHeaderCell * _Nonnull headerCell;
-@property(getter=isEditable) BOOL editable;
-- (void)sizeToFit;
-@property(copy, nullable) NSSortDescriptor *sortDescriptorPrototype;
-@property NSTableColumnResizingOptions resizingMask;
-@property(copy, nullable) NSString *headerToolTip;
-@property(getter=isHidden) BOOL hidden;
 @end
 
 @interface NSTableHeaderCell : NSTextFieldCell
@@ -8931,48 +8764,9 @@ extern const NSTextListMarkerFormat _Nonnull NSTextListMarkerDecimal;
 - (void)drawBackgroundForBlock:(nonnull NSTextTableBlock *)block withFrame:(NSRect)frameRect inView:(nonnull NSView *)controlView characterRange:(NSRange)charRange layoutManager:(nonnull NSLayoutManager *)layoutManager;
 @end
 
-@interface NSDatePickerCell : NSActionCell
-- (nonnull instancetype)initTextCell:(nonnull NSString *)string;
-- (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder;
-@property NSDatePickerStyle datePickerStyle;
-@property BOOL drawsBackground;
-@property(copy) NSColor * _Nonnull backgroundColor;
-@property(copy) NSColor * _Nonnull textColor;
-@property NSDatePickerMode datePickerMode;
-@property NSDatePickerElementFlags datePickerElements;
-@property(copy, nullable) NSCalendar *calendar;
-@property(copy, nullable) NSLocale *locale;
-@property(copy, nullable) NSTimeZone *timeZone;
-@property(copy) NSDate * _Nonnull dateValue;
-@property NSTimeInterval timeInterval;
-@property(copy, nullable) NSDate *minDate;
-@property(copy, nullable) NSDate *maxDate;
-@property(weak, nullable) id<NSDatePickerCellDelegate> delegate;
-@end
-
 @protocol NSDatePickerCellDelegate<NSObject>
 @optional
 - (void)datePickerCell:(nonnull NSDatePickerCell *)datePickerCell validateProposedDateValue:(NSDate * _Nonnull __autoreleasing * _Nonnull)proposedDateValue timeInterval:(nullable NSTimeInterval *)proposedTimeInterval;
-@end
-
-@interface NSDatePicker : NSControl
-@property NSDatePickerStyle datePickerStyle;
-@property(getter=isBezeled) BOOL bezeled;
-@property(getter=isBordered) BOOL bordered;
-@property BOOL drawsBackground;
-@property(copy) NSColor * _Nonnull backgroundColor;
-@property(copy) NSColor * _Nonnull textColor;
-@property NSDatePickerMode datePickerMode;
-@property NSDatePickerElementFlags datePickerElements;
-@property(copy, nullable) NSCalendar *calendar;
-@property(copy, nullable) NSLocale *locale;
-@property(copy, nullable) NSTimeZone *timeZone;
-@property(copy) NSDate * _Nonnull dateValue;
-@property NSTimeInterval timeInterval;
-@property(copy, nullable) NSDate *minDate;
-@property(copy, nullable) NSDate *maxDate;
-@property BOOL presentsCalendarOverlay;
-@property(weak, nullable) id<NSDatePickerCellDelegate> delegate;
 @end
 
 @interface NSPersistentDocument : NSDocument
@@ -9666,6 +9460,9 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @interface NSResponder (AppKitProtocols) <NSCoding, NSStandardKeyBindingResponding, NSTouchBarProvider, NSUserActivityRestoring>
 @end
 
+@interface NSSegmentedControl (AppKitProtocols) <NSUserInterfaceCompression>
+@end
+
 @interface NSSlider (AppKitProtocols) <NSAccessibilitySlider>
 @end
 
@@ -9673,6 +9470,12 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @end
 
 @interface NSString (AppKitProtocols) <NSPasteboardReading, NSPasteboardWriting>
+@end
+
+@interface NSTableColumn (AppKitProtocols) <NSCoding, NSUserInterfaceItemIdentification>
+@end
+
+@interface NSTableView (AppKitProtocols) <NSAccessibilityTable, NSDraggingSource, NSTextViewDelegate, NSUserInterfaceValidations>
 @end
 
 @interface NSTextAttachment (AppKitProtocols) <NSSecureCoding, NSTextAttachmentContainer, NSTextAttachmentLayout>
@@ -10161,6 +9964,19 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 + (nonnull NSCursor *)rowResizeCursorInDirections:(NSVerticalDirections)directions;
 + (nonnull NSCursor *)frameResizeCursorFromPosition:(NSCursorFrameResizePosition)position inDirections:(NSCursorFrameResizeDirections)directions;
 - (nonnull instancetype)initWithImage:(nonnull NSImage *)newImage foregroundColorHint:(nullable NSColor *)fg backgroundColorHint:(nullable NSColor *)bg hotSpot:(NSPoint)hotSpot;
+@end
+
+@interface NSDatePicker (AppKitPlaceholders)
+@property(copy) NSColor * _Nonnull backgroundColor;
+@property(copy) NSColor * _Nonnull textColor;
+@property(weak, nullable) id<NSDatePickerCellDelegate> delegate;
+@end
+
+@interface NSDatePickerCell (AppKitPlaceholders)
+- (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder;
+@property(copy) NSColor * _Nonnull backgroundColor;
+@property(copy) NSColor * _Nonnull textColor;
+@property(weak, nullable) id<NSDatePickerCellDelegate> delegate;
 @end
 
 @interface NSDocument (AppKitPlaceholders)
@@ -10945,12 +10761,26 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @end
 
 @interface NSSegmentedCell (AppKitPlaceholders)
+- (void)makeNextSegmentKey;
+- (void)makePreviousSegmentKey;
+- (void)drawSegment:(NSInteger)segment inFrame:(NSRect)frame withView:(nonnull NSView *)controlView;
 - (NSBackgroundStyle)interiorBackgroundStyleForSegment:(NSInteger)segment;
 @end
 
 @interface NSSegmentedControl (AppKitPlaceholders)
-+ (nonnull instancetype)segmentedControlWithLabels:(nonnull NSArray<NSString *> *)labels trackingMode:(NSSegmentSwitchTracking)trackingMode target:(nullable id)target action:(nullable SEL)action;
-+ (nonnull instancetype)segmentedControlWithImages:(nonnull NSArray<NSImage *> *)images trackingMode:(NSSegmentSwitchTracking)trackingMode target:(nullable id)target action:(nullable SEL)action;
+- (void)setShowsMenuIndicator:(BOOL)showsMenuIndicator forSegment:(NSInteger)segment;
+- (BOOL)showsMenuIndicatorForSegment:(NSInteger)segment;
+@property NSSegmentedControlRole role;
+@property(getter=isSpringLoaded) BOOL springLoaded;
+@property(readonly) double doubleValueForSelectedSegment;
+@property(copy, nullable) NSColor *selectedSegmentBezelColor;
+- (void)setAlignment:(NSTextAlignment)alignment forSegment:(NSInteger)segment;
+- (NSTextAlignment)alignmentForSegment:(NSInteger)segment;
+@property NSSegmentDistribution segmentDistribution;
+- (void)compressWithPrioritizedCompressionOptions:(nonnull NSArray<NSUserInterfaceCompressionOptions *> *)prioritizedOptions;
+- (NSSize)minimumSizeWithPrioritizedCompressionOptions:(nonnull NSArray<NSUserInterfaceCompressionOptions *> *)prioritizedOptions;
+@property(readonly, copy) NSUserInterfaceCompressionOptions *activeCompressionOptions;
+@property NSControlBorderShape borderShape;
 @end
 
 @interface NSSet (AppKitPlaceholders)
@@ -11045,6 +10875,9 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @end
 
 @interface NSTableColumn (AppKitPlaceholders)
+- (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder;
+@property(strong) __kindof NSTableHeaderCell * _Nonnull headerCell;
+- (void)sizeToFit;
 - (void)setResizable:(BOOL)flag;
 - (BOOL)isResizable;
 @property(strong) id _Nonnull dataCell;
@@ -11052,6 +10885,66 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @end
 
 @interface NSTableView (AppKitPlaceholders)
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
+@property(copy) NSColor * _Nonnull backgroundColor;
+@property(copy) NSColor * _Nonnull gridColor;
+@property(readonly) NSTableViewRowSizeStyle effectiveRowSizeStyle;
+- (void)noteHeightOfRowsWithIndexesChanged:(nonnull NSIndexSet *)indexSet;
+- (void)tile;
+- (void)sizeToFit;
+- (void)sizeLastColumnToFit;
+- (void)scrollRowToVisible:(NSInteger)row;
+- (void)scrollColumnToVisible:(NSInteger)column;
+- (void)reloadDataForRowIndexes:(nonnull NSIndexSet *)rowIndexes columnIndexes:(nonnull NSIndexSet *)columnIndexes;
+@property(readonly) NSInteger editedColumn;
+@property(readonly) NSInteger editedRow;
+@property(copy) NSArray<NSSortDescriptor *> * _Nonnull sortDescriptors;
+- (void)setIndicatorImage:(nullable NSImage *)image inTableColumn:(nonnull NSTableColumn *)tableColumn;
+- (nullable NSImage *)indicatorImageInTableColumn:(nonnull NSTableColumn *)tableColumn;
+@property(weak, nullable) NSTableColumn *highlightedTableColumn;
+@property BOOL verticalMotionCanBeginDrag;
+- (BOOL)canDragRowsWithIndexes:(nonnull NSIndexSet *)rowIndexes atPoint:(NSPoint)mouseDownPoint;
+- (nonnull NSImage *)dragImageForRowsWithIndexes:(nonnull NSIndexSet *)dragRows tableColumns:(nonnull NSArray<NSTableColumn *> *)tableColumns event:(nonnull NSEvent *)dragEvent offset:(nonnull NSPointPointer)dragImageOffset;
+- (void)setDraggingSourceOperationMask:(NSDragOperation)mask forLocal:(BOOL)isLocal;
+- (void)setDropRow:(NSInteger)row dropOperation:(NSTableViewDropOperation)dropOperation;
+- (void)selectColumnIndexes:(nonnull NSIndexSet *)indexes byExtendingSelection:(BOOL)extend;
+@property(readonly, copy) NSIndexSet * _Nonnull selectedColumnIndexes;
+- (void)deselectColumn:(NSInteger)column;
+- (BOOL)isColumnSelected:(NSInteger)column;
+@property(readonly) NSInteger numberOfSelectedColumns;
+@property(readonly) NSTableViewStyle effectiveStyle;
+@property NSTableViewDraggingDestinationFeedbackStyle draggingDestinationFeedbackStyle;
+- (nonnull NSIndexSet *)columnIndexesInRect:(NSRect)rect;
+@property(copy, nullable) NSTableViewAutosaveName autosaveName;
+@property BOOL autosaveTableColumns;
+- (void)editColumn:(NSInteger)column row:(NSInteger)row withEvent:(nullable NSEvent *)event select:(BOOL)select;
+- (void)drawRow:(NSInteger)row clipRect:(NSRect)clipRect;
+- (void)highlightSelectionInClipRect:(NSRect)clipRect;
+- (void)drawGridInClipRect:(NSRect)clipRect;
+- (void)drawBackgroundInClipRect:(NSRect)clipRect;
+- (nullable __kindof NSView *)viewAtColumn:(NSInteger)column row:(NSInteger)row makeIfNecessary:(BOOL)makeIfNecessary;
+- (nullable __kindof NSTableRowView *)rowViewAtRow:(NSInteger)row makeIfNecessary:(BOOL)makeIfNecessary;
+- (NSInteger)rowForView:(nonnull NSView *)view;
+- (NSInteger)columnForView:(nonnull NSView *)view;
+- (nullable __kindof NSView *)makeViewWithIdentifier:(nonnull NSUserInterfaceItemIdentifier)identifier owner:(nullable id)owner;
+- (void)enumerateAvailableRowViewsUsingBlock:(nonnull void (^)(__kindof NSTableRowView * _Nonnull __strong, NSInteger))handler;
+@property BOOL floatsGroupRows;
+@property BOOL rowActionsVisible;
+- (void)beginUpdates;
+- (void)endUpdates;
+- (void)insertRowsAtIndexes:(nonnull NSIndexSet *)indexes withAnimation:(NSTableViewAnimationOptions)animationOptions;
+- (void)removeRowsAtIndexes:(nonnull NSIndexSet *)indexes withAnimation:(NSTableViewAnimationOptions)animationOptions;
+- (void)moveRowAtIndex:(NSInteger)oldIndex toIndex:(NSInteger)newIndex;
+- (void)hideRowsAtIndexes:(nonnull NSIndexSet *)indexes withAnimation:(NSTableViewAnimationOptions)rowAnimation;
+- (void)unhideRowsAtIndexes:(nonnull NSIndexSet *)indexes withAnimation:(NSTableViewAnimationOptions)rowAnimation;
+@property(readonly, copy) NSIndexSet *hiddenRowIndexes;
+- (void)registerNib:(nullable NSNib *)nib forIdentifier:(nonnull NSUserInterfaceItemIdentifier)identifier;
+@property(readonly, copy, nullable) NSDictionary<NSUserInterfaceItemIdentifier,NSNib *> *registeredNibsByIdentifier;
+- (void)didAddRowView:(nonnull NSTableRowView *)rowView forRow:(NSInteger)row;
+- (void)didRemoveRowView:(nonnull NSTableRowView *)rowView forRow:(NSInteger)row;
+@property BOOL usesStaticContents;
+@property NSUserInterfaceLayoutDirection userInterfaceLayoutDirection;
+@property BOOL usesAutomaticRowHeights;
 - (void)setDrawsGrid:(BOOL)flag;
 - (BOOL)drawsGrid;
 - (void)selectColumn:(NSInteger)column byExtendingSelection:(BOOL)extend;

@@ -119,8 +119,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSData;
 @class NSDataAsset;
 @class NSDate;
-@class NSDatePicker;
-@class NSDatePickerCell;
 @class NSDictionary;
 @class NSDictionaryController;
 @class NSDictionaryControllerKeyValuePair;
@@ -279,8 +277,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSSearchToolbarItem;
 @class NSSecureTextField;
 @class NSSecureTextFieldCell;
-@class NSSegmentedCell;
-@class NSSegmentedControl;
 @class NSSet;
 @class NSShadow;
 @class NSSharingCollaborationModeRestriction;
@@ -2894,28 +2890,6 @@ enum __attribute__((swift_name("NSScrollView.FindBarPosition"))) NSScrollViewFin
  NSScrollViewFindBarPositionBelowContent = 2
 };
 
-enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSSegmentedControl.SwitchTracking"))) NSSegmentSwitchTracking : NSUInteger;
-typedef enum NSSegmentSwitchTracking NSSegmentSwitchTracking __attribute__((swift_name("NSSegmentedControl.SwitchTracking")));
-enum __attribute__((swift_name("NSSegmentedControl.SwitchTracking"))) NSSegmentSwitchTracking : NSUInteger {
- NSSegmentSwitchTrackingSelectOne = 0,
- NSSegmentSwitchTrackingSelectAny = 1,
- NSSegmentSwitchTrackingMomentary = 2,
- NSSegmentSwitchTrackingMomentaryAccelerator = 3
-};
-
-enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSSegmentedControl.Style"))) NSSegmentStyle : NSInteger;
-typedef enum NSSegmentStyle NSSegmentStyle __attribute__((swift_name("NSSegmentedControl.Style")));
-enum __attribute__((swift_name("NSSegmentedControl.Style"))) NSSegmentStyle : NSInteger {
- NSSegmentStyleAutomatic = 0,
- NSSegmentStyleRounded = 1,
- NSSegmentStyleRoundRect = 3,
- NSSegmentStyleTexturedSquare = 4,
- NSSegmentStyleSmallSquare = 6,
- NSSegmentStyleSeparated = 8,
- NSSegmentStyleTexturedRounded = 2,
- NSSegmentStyleCapsule = 5
-};
-
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSSegmentedControl.Distribution"))) NSSegmentDistribution : NSInteger;
 typedef enum NSSegmentDistribution NSSegmentDistribution __attribute__((swift_name("NSSegmentedControl.Distribution")));
 enum __attribute__((swift_name("NSSegmentedControl.Distribution"))) NSSegmentDistribution : NSInteger {
@@ -2928,12 +2902,6 @@ enum __attribute__((swift_name("NSSegmentedControl.Distribution"))) NSSegmentDis
 enum __attribute__((enum_extensibility(open))) NSSegmentedControlRole : NSInteger;
 
 typedef enum NSSegmentedControlRole NSSegmentedControlRole;
-
-enum __attribute__((swift_name("NSSegmentedControl.Role"))) NSSegmentedControlRole : NSInteger {
- NSSegmentedControlRoleAutomatic = 0,
- NSSegmentedControlRoleTabs = 1,
- NSSegmentedControlRoleValueSelection = 2
-};
 
 enum __attribute__((enum_extensibility(open))) NSSharingCollaborationMode : NSInteger;
 
@@ -3348,54 +3316,6 @@ enum __attribute__((swift_name("NSTableView.DropOperation"))) NSTableViewDropOpe
  NSTableViewDropAbove
 };
 
-enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTableView.ColumnAutoresizingStyle"))) NSTableViewColumnAutoresizingStyle : NSUInteger;
-typedef enum NSTableViewColumnAutoresizingStyle NSTableViewColumnAutoresizingStyle __attribute__((swift_name("NSTableView.ColumnAutoresizingStyle")));
-enum __attribute__((swift_name("NSTableView.ColumnAutoresizingStyle"))) NSTableViewColumnAutoresizingStyle : NSUInteger {
- NSTableViewNoColumnAutoresizing = 0,
- NSTableViewUniformColumnAutoresizingStyle ,
- NSTableViewSequentialColumnAutoresizingStyle ,
- NSTableViewReverseSequentialColumnAutoresizingStyle ,
- NSTableViewLastColumnOnlyAutoresizingStyle ,
- NSTableViewFirstColumnOnlyAutoresizingStyle
-};
-
-enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTableView.GridLineStyle"))) NSTableViewGridLineStyle : NSUInteger;
-typedef enum NSTableViewGridLineStyle NSTableViewGridLineStyle __attribute__((swift_name("NSTableView.GridLineStyle")));
-enum __attribute__((swift_name("NSTableView.GridLineStyle"))) NSTableViewGridLineStyle : NSUInteger {
- NSTableViewGridNone = 0,
- NSTableViewSolidVerticalGridLineMask = 1 << 0,
- NSTableViewSolidHorizontalGridLineMask = 1 << 1,
- NSTableViewDashedHorizontalGridLineMask = 1 << 3
-};
-
-enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTableView.RowSizeStyle"))) NSTableViewRowSizeStyle : NSInteger;
-typedef enum NSTableViewRowSizeStyle NSTableViewRowSizeStyle __attribute__((swift_name("NSTableView.RowSizeStyle")));
-enum __attribute__((swift_name("NSTableView.RowSizeStyle"))) NSTableViewRowSizeStyle : NSInteger {
- NSTableViewRowSizeStyleDefault = -1,
- NSTableViewRowSizeStyleCustom = 0,
- NSTableViewRowSizeStyleSmall = 1,
- NSTableViewRowSizeStyleMedium = 2,
- NSTableViewRowSizeStyleLarge = 3
-};
-
-enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTableView.Style"))) NSTableViewStyle : NSInteger;
-typedef enum NSTableViewStyle NSTableViewStyle __attribute__((swift_name("NSTableView.Style")));
-enum __attribute__((swift_name("NSTableView.Style"))) NSTableViewStyle : NSInteger {
- NSTableViewStyleAutomatic ,
- NSTableViewStyleFullWidth ,
- NSTableViewStyleInset ,
- NSTableViewStyleSourceList ,
- NSTableViewStylePlain
-};
-
-enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTableView.SelectionHighlightStyle"))) NSTableViewSelectionHighlightStyle : NSInteger;
-typedef enum NSTableViewSelectionHighlightStyle NSTableViewSelectionHighlightStyle __attribute__((swift_name("NSTableView.SelectionHighlightStyle")));
-enum __attribute__((swift_name("NSTableView.SelectionHighlightStyle"))) NSTableViewSelectionHighlightStyle : NSInteger {
- NSTableViewSelectionHighlightStyleNone = -1,
- NSTableViewSelectionHighlightStyleRegular = 0,
- NSTableViewSelectionHighlightStyleSourceList = 1
-};
-
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTableView.DraggingDestinationFeedbackStyle"))) NSTableViewDraggingDestinationFeedbackStyle : NSInteger;
 typedef enum NSTableViewDraggingDestinationFeedbackStyle NSTableViewDraggingDestinationFeedbackStyle __attribute__((swift_name("NSTableView.DraggingDestinationFeedbackStyle")));
 enum __attribute__((swift_name("NSTableView.DraggingDestinationFeedbackStyle"))) NSTableViewDraggingDestinationFeedbackStyle : NSInteger {
@@ -3424,16 +3344,6 @@ enum __attribute__((swift_name("NSTableView.AnimationOptions"))) NSTableViewAnim
  NSTableViewAnimationSlideLeft = 48,
  NSTableViewAnimationSlideRight = 64
 };
-
-enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTableColumn.ResizingOptions"))) NSTableColumnResizingOptions : NSUInteger;
-typedef enum NSTableColumnResizingOptions NSTableColumnResizingOptions __attribute__((swift_name("NSTableColumn.ResizingOptions")));
-enum __attribute__((swift_name("NSTableColumn.ResizingOptions"))) NSTableColumnResizingOptions : NSUInteger {
- NSTableColumnNoResizing = 0,
- NSTableColumnAutoresizingMask = (1 << 0),
- NSTableColumnUserResizingMask = (1 << 1)
-};
-
-typedef NSTableRowView * _Nonnull (^NSTableViewDiffableDataSourceRowProvider)(NSTableView * _Nonnull __strong, NSInteger, id _Nonnull __strong);
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTableViewRowAction.Style"))) NSTableViewRowActionStyle : NSInteger;
 typedef enum NSTableViewRowActionStyle NSTableViewRowActionStyle __attribute__((swift_name("NSTableViewRowAction.Style")));
@@ -3860,54 +3770,6 @@ enum __attribute__((swift_name("NSTextTable.LayoutAlgorithm"))) NSTextTableLayou
  NSTextTableAutomaticLayoutAlgorithm __attribute__((swift_name("automaticLayoutAlgorithm"))) = NSTextTableLayoutAlgorithmAutomatic,
  NSTextTableFixedLayoutAlgorithm __attribute__((swift_name("fixedLayoutAlgorithm"))) = NSTextTableLayoutAlgorithmFixed
 };
-
-enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSDatePicker.Style"))) NSDatePickerStyle : NSUInteger;
-typedef enum NSDatePickerStyle NSDatePickerStyle __attribute__((swift_name("NSDatePicker.Style")));
-enum __attribute__((swift_name("NSDatePicker.Style"))) NSDatePickerStyle : NSUInteger {
- NSDatePickerStyleTextFieldAndStepper = 0,
- NSDatePickerStyleClockAndCalendar = 1,
- NSDatePickerStyleTextField = 2
-};
-
-enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSDatePicker.Mode"))) NSDatePickerMode : NSUInteger;
-typedef enum NSDatePickerMode NSDatePickerMode __attribute__((swift_name("NSDatePicker.Mode")));
-enum __attribute__((swift_name("NSDatePicker.Mode"))) NSDatePickerMode : NSUInteger {
- NSDatePickerModeSingle = 0,
- NSDatePickerModeRange = 1
-};
-
-enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSDatePicker.ElementFlags"))) NSDatePickerElementFlags : NSUInteger;
-typedef enum NSDatePickerElementFlags NSDatePickerElementFlags __attribute__((swift_name("NSDatePicker.ElementFlags")));
-enum __attribute__((swift_name("NSDatePicker.ElementFlags"))) NSDatePickerElementFlags : NSUInteger {
- NSDatePickerElementFlagHourMinute = 12,
- NSDatePickerElementFlagHourMinuteSecond = 14,
- NSDatePickerElementFlagTimeZone = 16,
- NSDatePickerElementFlagYearMonth = 192,
- NSDatePickerElementFlagYearMonthDay = 224,
- NSDatePickerElementFlagEra = 256
-};
-
-static const NSDatePickerStyle NSTextFieldAndStepperDatePickerStyle = NSDatePickerStyleTextFieldAndStepper;
-
-static const NSDatePickerStyle NSClockAndCalendarDatePickerStyle = NSDatePickerStyleClockAndCalendar;
-
-static const NSDatePickerStyle NSTextFieldDatePickerStyle = NSDatePickerStyleTextField;
-
-static const NSDatePickerMode NSSingleDateMode = NSDatePickerModeSingle;
-
-static const NSDatePickerMode NSRangeDateMode = NSDatePickerModeRange;
-
-static const NSDatePickerElementFlags NSHourMinuteDatePickerElementFlag = NSDatePickerElementFlagHourMinute;
-
-static const NSDatePickerElementFlags NSHourMinuteSecondDatePickerElementFlag = NSDatePickerElementFlagHourMinuteSecond;
-
-static const NSDatePickerElementFlags NSTimeZoneDatePickerElementFlag = NSDatePickerElementFlagTimeZone;
-
-static const NSDatePickerElementFlags NSYearMonthDatePickerElementFlag = NSDatePickerElementFlagYearMonth;
-
-static const NSDatePickerElementFlags NSYearMonthDayDatePickerElementFlag = NSDatePickerElementFlagYearMonthDay;
-
-static const NSDatePickerElementFlags NSEraDatePickerElementFlag = NSDatePickerElementFlagEra;
 
 typedef NSString *NSRuleEditorPredicatePartKey __attribute__((swift_wrapper(enum))) __attribute__((swift_name("NSRuleEditor.PredicatePartKey")));
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSRuleEditor.NestingMode"))) NSRuleEditorNestingMode : NSUInteger;
