@@ -665,6 +665,7 @@ extension AppKit::NSView {
       /// Invalidates the view's intrinsic content size of the view given.
       public func invalidate(view: AppKit::NSView) { view.invalidateIntrinsicContentSize() }
     }
+    /// Marks the view's restorable state as changed.
     public struct RestorableState : AppKit::NSViewInvalidating {
       public init() { fatalError("not implemented") }
       public func invalidate(view: AppKit::NSView) { fatalError("not implemented") }
