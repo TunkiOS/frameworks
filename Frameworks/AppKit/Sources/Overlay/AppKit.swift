@@ -1892,8 +1892,9 @@ extension AppKit::NSWorkspace {
   /// The typed form of `NSWorkspaceSessionDidBecomeActiveNotification`: what the notification carries, as properties.
   public struct SessionDidBecomeActiveMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = AppKit::NSWorkspace
+    /// The name of the notification this message is posted as.
     public static var name: Foundation::Notification.Foundation::Name {
-    get { fatalError("not implemented") }
+    get { Notification.Name("NSWorkspaceSessionDidBecomeActiveNotification") }
   }
     public init() { fatalError("not implemented") }
     @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSWorkspace.AppKit::SessionDidBecomeActiveMessage? { fatalError("not implemented") }
