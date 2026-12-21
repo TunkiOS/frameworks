@@ -3743,6 +3743,7 @@ extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Sel
 }
 @available(macOS 27.0, *)
 extension AppKit::NSTextInputContext {
+  /// The typed form of `NSTextInputContextKeyboardSelectionDidChangeNotification`: what the notification carries, as properties.
   public struct KeyboardSelectionDidChangeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = AppKit::NSTextInputContext
     public static var name: Foundation::Notification.Foundation::Name {
