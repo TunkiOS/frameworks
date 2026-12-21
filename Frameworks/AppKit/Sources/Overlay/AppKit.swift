@@ -2642,6 +2642,7 @@ extension Foundation::AttributeScopes.AppKit::AppKitAttributes {
       AppKit::NSUnderlineStyle(rawValue: try decoder.singleValueContainer().decode(Swift::Int.self))
     }
   }
+  /// The attribute key: How the text is underlined.
   @frozen public enum UnderlineStyleAttribute : Foundation::CodableAttributedStringKey, Foundation::ObjectiveCConvertibleAttributedStringKey {
     public typealias Value = AppKit::NSUnderlineStyle
     public typealias ObjectiveCValue = Foundation::NSNumber
