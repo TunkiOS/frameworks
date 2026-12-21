@@ -18,7 +18,9 @@ final class WindowExtras {
     var autorecalculatesKeyViewLoop = false
     var showsToolbarButton = true
     var tabbingMode = NSWindow.TabbingMode.automatic
-    var tabbingIdentifier = ""
+    var tabbingIdentifier: String?
+    var tab: NSWindowTab?
+    var tabGroup: NSWindowTabGroup?
     var cursorRectsDisabled = 0
     var flushDisabled = 0
     var autodisplay = true
@@ -28,6 +30,21 @@ final class WindowExtras {
     weak var gestureView: NSView?
     var heldEvents: [NSEvent] = []
     var replaying = false
+    var contentLayoutGuide: NSLayoutGuide?
+    var miniwindowImage: NSImage?
+    var dynamicDepthLimit = true
+    var minFullScreenContentSize = NSSize(width: 87, height: 33)
+    var maxFullScreenContentSize = NSSize(width: 100_000, height: 100_000)
+    var defaultButtonKeyDisabled = 0
+    var disablesDirectTouchSystemGestures = false
+    var cachedImage: (rect: NSRect, bitmap: NSBitmapImageRep)?
+    var oneShot = false
+    var preferredBackingLocation = NSWindow.BackingLocation.default
+    var horizontalAnchor = NSLayoutConstraint.Attribute.left
+    var verticalAnchor = NSLayoutConstraint.Attribute.top
+    var visualizedConstraints: [NSLayoutConstraint] = []
+    var snapshotRestorationDisabled = 0
+    var sharingRequestPending = false
 }
 
 private let windowExtrasKey = UnsafeMutableRawPointer.allocate(byteCount: 1, alignment: 1)
@@ -288,13 +305,39 @@ extension NSWindow {
         set { windowExtras.tabbingMode = newValue }
     }
 
+    /// The identifier set, or one made from the class's name.
+    /// QUIRK: a window whose identifier was never set answers its class's name followed by
+    /// "-(null)-(null)-VT-", as the system does (observed on macOS 27.0.1, a Swift subclass giving
+    /// its module-qualified name); pinned by ViewControllerAdditionTests.
     @objc var tabbingIdentifier: NSWindow.TabbingIdentifier {
-        get { windowExtras.tabbingIdentifier }
-        set { windowExtras.tabbingIdentifier = newValue }
+        get { windowExtras.tabbingIdentifier ?? NSStringFromClass(type(of: self)) + "-(null)-(null)-VT-" }
+        set {
+            windowExtras.tabbingIdentifier = newValue
+            _ = tabGroup
+        }
     }
 
-    @objc var tabbedWindows: [NSWindow]? { nil }
-    @objc weak var tabGroup: NSWindowTabGroup? { nil }
+    /// The windows of the group, when there is more than one.
+    @objc var tabbedWindows: [NSWindow]? {
+        guard let windows = windowExtras.tabGroup?.windows, windows.count > 1 else { return nil }
+        return windows
+    }
+
+    /// The window's group, made when first asked for.
+    /// QUIRK: only a titled window that can be closed and resized, and is not a panel, has a group
+    /// of its own from the start, and any window does once its tabbing identifier is set; a window
+    /// whose tabbing is disallowed has none; the window stays the group's selected one as others
+    /// join (observed on macOS 27.0.1); pinned by ViewControllerAdditionTests and WindowPlaceholderTests.
+    @objc weak var tabGroup: NSWindowTabGroup? {
+        if let group = windowExtras.tabGroup { return group }
+        guard tabbingMode != .disallowed else { return nil }
+        let eligible = styleMask.isSuperset(of: [.titled, .closable, .resizable]) && !(self is NSPanel)
+        guard eligible || windowExtras.tabbingIdentifier != nil else { return nil }
+        let group = NSWindowTabGroup()
+        group.addWindow(self)
+        group.selectedWindow = self
+        return group
+    }
 
     @objc(nextEventMatchingMask:) func nextEvent(matching mask: NSEvent.EventTypeMask) -> NSEvent? {
         nextEvent(matching: mask, until: .distantFuture, inMode: RunLoop.Mode("NSEventTrackingRunLoopMode"), dequeue: true)
