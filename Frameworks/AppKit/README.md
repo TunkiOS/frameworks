@@ -125,6 +125,16 @@ What the library must keep to:
   `AppKitPrivate`. Drawing, arrow keys, auto-repeat and the level indicator's
   colors and rating images are not written.
 
+- `NSSegmentedControl`, `NSSegmentedCell`: segments with label, image, width,
+  tag, menu, tool tip and flags, and the selection by tracking mode.
+- `NSTableView`, `NSTableColumn`: columns, the row count from the data source,
+  the selection rules (single, multiple, empty, command and shift clicks),
+  row and column geometry by row height and spacing, and the selection
+  notification. No cell or view drawing, `NSOutlineView`, row views, sorting,
+  editing, or the exact insets the system adds around rows.
+- `NSDatePicker`, `NSDatePickerCell`: the date inside optional limits, style,
+  mode, elements, calendar, locale and time zone.
+
 AppKit's headers import QuartzCore's, so `Scripts/build-implemented-framework.sh`
 builds the in-repo QuartzCore into the output directory first.
 
