@@ -7,6 +7,18 @@ import Foundation
 // action live in an action cell; a control whose cell is of another kind
 // keeps them in that private one.
 
+/// The cell classes set on control classes; a class without an entry uses its default.
+private enum CellClassTable {
+    nonisolated(unsafe) static var entries: [ObjectIdentifier: AnyClass?] = [:]
+}
+
+/// The cell class of a control class that nobody set one on: a button's is a button cell and a text field's a text field cell.
+private func defaultCellClass(of kind: AnyClass) -> AnyClass? {
+    if kind is NSButton.Type { return NSButtonCell.self }
+    if kind is NSTextField.Type { return NSTextFieldCell.self }
+    return nil
+}
+
 @objc @implementation
 extension NSControl {
     private var controlCell: NSCell?
@@ -50,7 +62,14 @@ extension NSControl {
 
     /// The class of the cell a control of this class makes for itself: none for a plain control.
     /// QUIRK: NSControl has no cell class, NSButton's is NSButtonCell and NSTextField's NSTextFieldCell; observed on macOS 27.0.1, pinned by ControlTests.
-    @objc class var cellClass: AnyClass? { nil }
+    @objc class var cellClass: AnyClass? {
+        get {
+            if let entry = CellClassTable.entries[ObjectIdentifier(self)] { return entry }
+            return defaultCellClass(of: self)
+        }
+        set { CellClassTable.entries.updateValue(newValue, forKey: ObjectIdentifier(self)) }
+    }
+
 
     /// The cell that holds the values: the control's own, or the private one.
     private var valueCell: NSCell { controlCell ?? controlOwnCell }
