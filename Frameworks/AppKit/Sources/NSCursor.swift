@@ -23,8 +23,28 @@ private enum CursorState {
 
 @objc @implementation
 extension NSCursor {
+    private var cursorImage: NSImage?
+    private var cursorHotSpot = NSPoint.zero
+
     /// Makes a cursor with no standard shape.
     @objc override init() { super.init() }
+
+    /// Keeps the image and the hot spot as given.
+    @objc(initWithImage:hotSpot:) init(image newImage: NSImage, hotSpot point: NSPoint) {
+        cursorImage = newImage
+        cursorHotSpot = point
+        super.init()
+    }
+
+    /// The image given, or an empty one.
+    @objc var image: NSImage {
+        if let cursorImage { return cursorImage }
+        let empty = NSImage(size: .zero)
+        cursorImage = empty
+        return empty
+    }
+
+    @objc var hotSpot: NSPoint { cursorHotSpot }
 
     /// The standard shape.
     @objc(arrowCursor) class var arrow: NSCursor { CursorState.standard("arrow") }
