@@ -5133,6 +5133,8 @@ extension AppKit::NSTouchBarItem : Swift::__DefaultCustomPlaygroundQuickLookable
     }
   }
 }
+/// A wrapper of a number, such as a window level or a layout priority, that adds, subtracts and
+/// compares through its raw value.
 @available(swift 4)
 @available(macOS 10.13, *)
 public protocol _AppKitKitNumericRawRepresentable : Swift::Comparable, Swift::RawRepresentable where Self.RawValue : Swift::Comparable, Self.RawValue : Swift::Numeric {
