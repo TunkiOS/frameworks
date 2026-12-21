@@ -18,19 +18,22 @@ public struct OrderedKeyList<Value> {
     }
 
     /// Inserts a value at an index from 0 through the count, answering false
-    /// for an index beyond it. A key that is already in the list keeps its
-    /// place and takes the new value.
+    /// for an index beyond it. A key that is already in the list is taken out
+    /// of its place first, and an index past that place counts one less.
     ///
-    /// QUIRK: inserting under a key the list has replaces the value without
-    /// moving the key; observed on macOS 27.0.1, pinned by ColorTests.
+    /// QUIRK: insertColor:key:atIndex: with a key the list has moves the key:
+    /// out of its place, then in at the index, less one when the index was
+    /// past the old place; observed on macOS 27.0.1 with NSColorList, pinned
+    /// by ChoiceTests and ServicesTests.
     public mutating func insert(_ value: Value, forKey key: String, at index: Int) -> Bool {
         guard index >= 0, index <= keys.count else { return false }
-        if values[key] != nil {
-            values[key] = value
-        } else {
-            keys.insert(key, at: index)
-            values[key] = value
+        var target = index
+        if let old = keys.firstIndex(of: key) {
+            keys.remove(at: old)
+            if old < target { target -= 1 }
         }
+        keys.insert(key, at: min(target, keys.count))
+        values[key] = value
         return true
     }
 
