@@ -50,6 +50,8 @@ NS_SWIFT_UI_ACTOR
 - (instancetype)initWithFrame:(NSRect)frameRect NS_DESIGNATED_INITIALIZER;
 /// Makes a view with an empty frame.
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
+/// Makes a view from an archive, such as a nib: its frame, flags, subviews and identifier.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 
 // MARK: Hierarchy
 
