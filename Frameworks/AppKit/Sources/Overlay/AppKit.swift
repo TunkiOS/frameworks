@@ -5902,7 +5902,7 @@ extension AppKit::NSPasteboard {
     }
     /// The key paths of the patterns that were found.
     public var patterns: Swift::Set<Swift::PartialKeyPath<AppKit::NSPasteboard.AppKit::DetectedValues>> {
-    get { fatalError("not implemented") }
+    get { Swift::Set(found.keys) }
   }
     public var probableWebURL: Swift::String {
     get { fatalError("not implemented") }
