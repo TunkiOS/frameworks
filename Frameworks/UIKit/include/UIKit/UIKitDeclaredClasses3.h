@@ -14,7 +14,7 @@
 @interface UICellAccessoryPopUpMenu : UICellAccessory
 @property (copy, nonatomic, readonly) UIMenu *menu;
 @property (copy, nonatomic) void (^selectedElementDidChangeHandler)(void);
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithMenu:(id)a0;
 @end
 
@@ -29,7 +29,7 @@
 @property (nonatomic, getter=isPinned) BOOL pinned;
 @property (nonatomic, getter=isSelected) BOOL selected;
 @property (nonatomic, strong) UITraitCollection *traitCollection;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithTraitCollection:(id)a0;
 @end
 
@@ -44,7 +44,7 @@
 
 @interface UICloudSharingController : UIViewController
 @property (nonatomic) NSUInteger availablePermissions;
-@property (nonatomic, weak) id<UICloudSharingControllerDelegate> delegate;
+@property (nonatomic, weak) id<UICloudSharingControllerDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (nonatomic, readonly, strong) CKShare *share;
 - (id)activityItemSource;
 - (id)initWithPreparationHandler:(void (^)(void))a0;
@@ -101,7 +101,7 @@
 @property (nonatomic, readonly, getter=isDecelerating) BOOL decelerating;
 @property (nonatomic) double decelerationRate;
 @property (nonatomic) BOOL delaysContentTouches;
-@property (nonatomic, weak) id<UIScrollViewDelegate> delegate;
+@property (nonatomic, weak) id<UIScrollViewDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (nonatomic, getter=isDirectionalLockEnabled) BOOL directionalLockEnabled;
 @property (nonatomic, readonly) UIGestureRecognizer *directionalPressGestureRecognizer;
 @property (nonatomic, readonly, getter=isDragging) BOOL dragging;
@@ -155,11 +155,11 @@
 @property (nonatomic, strong) UIView *backgroundView;
 @property (nonatomic, strong) UICollectionViewLayout *collectionViewLayout;
 @property (nonatomic, readonly) UIContextMenuInteraction *contextMenuInteraction;
-@property (nonatomic, weak) id<UICollectionViewDataSource> dataSource;
-@property (nonatomic, weak) id<UICollectionViewDelegate> delegate;
-@property (nonatomic, weak) id<UICollectionViewDragDelegate> dragDelegate;
+@property (nonatomic, weak) id<UICollectionViewDataSource> dataSource NS_SWIFT_NAME(dataSource);
+@property (nonatomic, weak) id<UICollectionViewDelegate> delegate NS_SWIFT_NAME(delegate);
+@property (nonatomic, weak) id<UICollectionViewDragDelegate> dragDelegate NS_SWIFT_NAME(dragDelegate);
 @property (nonatomic) BOOL dragInteractionEnabled;
-@property (nonatomic, weak) id<UICollectionViewDropDelegate> dropDelegate;
+@property (nonatomic, weak) id<UICollectionViewDropDelegate> dropDelegate NS_SWIFT_NAME(dropDelegate);
 @property (nonatomic, getter=isEditing) BOOL editing;
 @property (nonatomic, readonly) BOOL hasActiveDrag;
 @property (nonatomic, readonly) BOOL hasActiveDrop;
@@ -167,7 +167,7 @@
 @property (nonatomic, readonly) NSArray *indexPathsForSelectedItems;
 @property (nonatomic, readonly) NSArray *indexPathsForVisibleItems;
 @property (nonatomic, readonly) NSInteger numberOfSections;
-@property (nonatomic, weak) id<UICollectionViewDataSourcePrefetching> prefetchDataSource;
+@property (nonatomic, weak) id<UICollectionViewDataSourcePrefetching> prefetchDataSource NS_SWIFT_NAME(prefetchDataSource);
 @property (nonatomic, getter=isPrefetchingEnabled) BOOL prefetchingEnabled;
 @property (nonatomic) BOOL remembersLastFocusedIndexPath;
 @property (nonatomic) NSInteger reorderingCadence;
@@ -191,7 +191,7 @@
 - (id)indexPathForItemAtPoint:(CGPoint)a0;
 - (id)indexPathForSupplementaryView:(id)a0;
 - (id)indexPathsForVisibleSupplementaryElementsOfKind:(id)a0;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithFrame:(CGRect)a0 collectionViewLayout:(id)a1;
 - (void)insertItemsAtIndexPaths:(id)a0;
 - (void)insertSections:(id)a0;
@@ -226,7 +226,7 @@
 @property (nonatomic, strong) UIView *backgroundView;
 @property (nonatomic, readonly) UICellConfigurationState *configurationState;
 @property (copy, nonatomic) void (^configurationUpdateHandler)(void);
-@property (copy, nonatomic) id<UIContentConfiguration> contentConfiguration;
+@property (copy, nonatomic) id<UIContentConfiguration> contentConfiguration NS_SWIFT_NAME(contentConfiguration);
 @property (nonatomic, readonly) UIView *contentView;
 @property (nonatomic, getter=isHighlighted) BOOL highlighted;
 @property (nonatomic, getter=isSelected) BOOL selected;
@@ -263,7 +263,7 @@
 - (id)indexPathsToInsertForDecorationViewOfKind:(id)a0;
 - (id)indexPathsToInsertForSupplementaryViewOfKind:(id)a0;
 - (id)init;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (id)initialLayoutAttributesForAppearingDecorationElementOfKind:(id)a0 atIndexPath:(id)a1;
 - (id)initialLayoutAttributesForAppearingItemAtIndexPath:(id)a0;
 - (id)initialLayoutAttributesForAppearingSupplementaryElementOfKind:(id)a0 atIndexPath:(id)a1;
@@ -314,7 +314,7 @@
 @property (nonatomic, readonly) UICollectionViewLayout *collectionViewLayout;
 @property (nonatomic) BOOL installsStandardGestureForInteractiveMovement;
 @property (assign, nonatomic) BOOL useLayoutToLayoutNavigationTransitions;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithCollectionViewLayout:(id)a0;
 - (id)initWithNibName:(id)a0 bundle:(id)a1;
 @end
@@ -410,9 +410,9 @@
 
 @interface UIFocusUpdateContext : NSObject
 @property (assign, nonatomic, readonly) NSUInteger focusHeading;
-@property (nonatomic, readonly, weak) id<UIFocusItem> nextFocusedItem;
+@property (nonatomic, readonly, weak) id<UIFocusItem> nextFocusedItem NS_SWIFT_NAME(nextFocusedItem);
 @property (nonatomic, readonly, weak) UIView *nextFocusedView;
-@property (nonatomic, readonly, weak) id<UIFocusItem> previouslyFocusedItem;
+@property (nonatomic, readonly, weak) id<UIFocusItem> previouslyFocusedItem NS_SWIFT_NAME(previouslyFocusedItem);
 @property (nonatomic, readonly, weak) UIView *previouslyFocusedView;
 @end
 
@@ -461,7 +461,7 @@
 @property (nonatomic, readonly) UICollectionViewLayout *currentLayout;
 @property (nonatomic, readonly) UICollectionViewLayout *nextLayout;
 @property (assign, nonatomic) double transitionProgress;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithCurrentLayout:(id)a0 nextLayout:(id)a1;
 - (void)updateValue:(double)a0 forAnimatedKey:(id)a1;
 - (double)valueForAnimatedKey:(id)a0;
@@ -475,7 +475,7 @@
 
 @interface UICollisionBehavior : UIDynamicBehavior
 @property (copy, nonatomic, readonly) NSArray *boundaryIdentifiers;
-@property (nonatomic, readwrite, weak) id<UICollisionBehaviorDelegate> collisionDelegate;
+@property (nonatomic, readwrite, weak) id<UICollisionBehaviorDelegate> collisionDelegate NS_SWIFT_NAME(collisionDelegate);
 @property (nonatomic, readwrite) NSUInteger collisionMode;
 @property (copy, nonatomic, readonly) NSArray *items;
 @property (nonatomic, readwrite) BOOL translatesReferenceBoundsIntoBoundary;
@@ -490,7 +490,7 @@
 - (void)setTranslatesReferenceBoundsIntoBoundaryWithInsets:(UIEdgeInsets)a0;
 @end
 
-@interface UIColor (UIKitDeclared)
+@interface UIColor (UIKitDeclared) <NSItemProviderReading, NSItemProviderWriting, NSSecureCoding>
 @property (class, nonatomic, readonly) UIColor *darkTextColor;
 @property (class, nonatomic, readonly) UIColor *groupTableViewBackgroundColor;
 @property (class, nonatomic, readonly) UIColor *labelColor;
@@ -531,15 +531,22 @@
 + (id)colorWithPatternImage:(id)a0;
 + (id)colorWithRed:(double)a0 green:(double)a1 blue:(double)a2 alpha:(double)a3 exposure:(double)a4;
 + (id)colorWithRed:(double)a0 green:(double)a1 blue:(double)a2 alpha:(double)a3 linearExposure:(double)a4;
++ (id)objectWithItemProviderData:(id)a0 typeIdentifier:(id)a1 error:(id *)a2;
++ (id)readableTypeIdentifiersForItemProvider;
++ (BOOL)supportsSecureCoding;
 - (id)colorByApplyingContentHeadroom:(double)a0;
 - (id)colorWithProminence:(NSInteger)a0;
+- (void)encodeWithCoder:(NSCoder *)a0;
 - (id)initWithCIColor:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithDisplayP3Red:(double)a0 green:(double)a1 blue:(double)a2 alpha:(double)a3;
 - (id)initWithDynamicProvider:(void (^)(void))a0;
 - (id)initWithPatternImage:(id)a0;
 - (id)initWithRed:(double)a0 green:(double)a1 blue:(double)a2 alpha:(double)a3 exposure:(double)a4;
 - (id)initWithRed:(double)a0 green:(double)a1 blue:(double)a2 alpha:(double)a3 linearExposure:(double)a4;
+- (id)loadDataWithTypeIdentifier:(id)a0 forItemProviderCompletionHandler:(void (^)(void))a1;
 - (id)resolvedColorWithTraitCollection:(id)a0;
+- (id)writableTypeIdentifiersForItemProvider;
 @end
 
 @interface UIColorEffect : UIVisualEffect
@@ -547,7 +554,7 @@
 @end
 
 @interface UIColorPickerViewController : UIViewController
-@property (nonatomic, weak) id<UIColorPickerViewControllerDelegate> delegate;
+@property (nonatomic, weak) id<UIColorPickerViewControllerDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (nonatomic) double maximumLinearExposure;
 @property (nonatomic, strong) UIColor *selectedColor;
 @property (nonatomic) BOOL supportsAlpha;
@@ -574,7 +581,7 @@
 @property (copy, nonatomic) NSString *title;
 + (id)commandWithTitle:(id)a0 image:(id)a1 action:(SEL)a2 propertyList:(id)a3;
 + (id)commandWithTitle:(id)a0 image:(id)a1 action:(SEL)a2 propertyList:(id)a3 alternates:(id)a4;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 @end
 
 @interface UICommandAlternate : NSObject <NSCopying, NSSecureCoding>
@@ -582,7 +589,7 @@
 @property (nonatomic, readonly) NSInteger modifierFlags;
 @property (nonatomic, readonly) NSString *title;
 + (id)alternateWithTitle:(id)a0 action:(SEL)a1 modifierFlags:(NSInteger)a2;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 @end
 
 @interface UIContentUnavailableButtonProperties : NSObject <NSCopying, NSSecureCoding>
@@ -621,7 +628,7 @@
 @interface UIContentUnavailableConfigurationState : NSObject <UIConfigurationState>
 @property (nonatomic, strong) NSString *searchText;
 @property (nonatomic, strong) UITraitCollection *traitCollection;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithTraitCollection:(id)a0;
 @end
 
@@ -646,21 +653,21 @@
 @interface UIContentUnavailableView : UIView <UIContentView>
 @property (copy, nonatomic) UIContentUnavailableConfiguration *configuration;
 @property (nonatomic, getter=isScrollEnabled) BOOL scrollEnabled;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithConfiguration:(id)a0;
 @end
 
 @interface UIContextMenuConfiguration : NSObject
 @property (nonatomic) BOOL allowsTypeSelect;
 @property (nonatomic) NSInteger badgeCount;
-@property (nonatomic, readonly) id<NSCopying> identifier;
+@property (nonatomic, readonly) id<NSCopying> identifier NS_SWIFT_NAME(identifier);
 @property (nonatomic) NSInteger preferredMenuElementOrder;
 @property (copy, nonatomic) NSSet *secondaryItemIdentifiers;
 + (id)configurationWithIdentifier:(id)a0 previewProvider:(void (^)(void))a1 actionProvider:(void (^)(void))a2;
 @end
 
 @interface UIContextMenuInteraction : NSObject <UIInteraction>
-@property (nonatomic, readonly, weak) id<UIContextMenuInteractionDelegate> delegate;
+@property (nonatomic, readonly, weak) id<UIContextMenuInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (nonatomic, readonly) NSInteger menuAppearance;
 - (void)dismissMenu;
 - (id)initWithDelegate:(id)a0;
@@ -731,7 +738,7 @@
 @property (nonatomic, readonly) CGPoint controlPoint2;
 - (id)init;
 - (id)initWithAnimationCurve:(NSInteger)a0;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithControlPoint1:(CGPoint)a0 controlPoint2:(CGPoint)a1;
 @end
 
