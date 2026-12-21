@@ -5924,8 +5924,9 @@ extension AppKit::NSPasteboard {
     public var phoneNumbers: [DataDetection::DDMatchPhoneNumber] {
     get { list(\.phoneNumbers) }
   }
+    /// The email addresses found.
     public var emailAddresses: [DataDetection::DDMatchEmailAddress] {
-    get { fatalError("not implemented") }
+    get { list(\.emailAddresses) }
   }
     public var postalAddresses: [DataDetection::DDMatchPostalAddress] {
     get { fatalError("not implemented") }
