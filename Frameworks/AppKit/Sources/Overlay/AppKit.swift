@@ -3305,8 +3305,13 @@ extension AppKit::NSSound {
 @available(macOS 10.9, *)
 extension AppKit::NSView : Swift::__DefaultCustomPlaygroundQuickLookable {
   @available(*, deprecated, message: "NSView._defaultCustomPlaygroundQuickLook will be removed in a future Swift version")
+  /// A picture of the view: a bitmap of its bounds as drawn, or the view itself if it cannot be cached.
   @_Concurrency::MainActor @preconcurrency public var _defaultCustomPlaygroundQuickLook: Swift::PlaygroundQuickLook {
-    get { fatalError("not implemented") }
+    get {
+      guard let bitmap = bitmapImageRepForCachingDisplay(in: bounds) else { return .view(self) }
+      cacheDisplay(in: bounds, to: bitmap)
+      return .view(bitmap)
+    }
   }
 }
 @available(macOS 14.0, *)
