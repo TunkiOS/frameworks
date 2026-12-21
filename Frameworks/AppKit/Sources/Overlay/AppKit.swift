@@ -926,26 +926,72 @@ public struct NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifier
   public var itemIdentifiers: [ItemIdentifierType] {
     get { reference.itemIdentifiers.map { $0 as! ItemIdentifierType } }
   }
-  public func numberOfItems(inSection identifier: SectionIdentifierType) -> Swift::Int { fatalError("not implemented") }
-  public func itemIdentifiers(inSection identifier: SectionIdentifierType) -> [ItemIdentifierType] { fatalError("not implemented") }
-  public func sectionIdentifier(containingItem identifier: ItemIdentifierType) -> SectionIdentifierType? { fatalError("not implemented") }
-  public func indexOfItem(_ identifier: ItemIdentifierType) -> Swift::Int? { fatalError("not implemented") }
-  public func indexOfSection(_ identifier: SectionIdentifierType) -> Swift::Int? { fatalError("not implemented") }
-  public mutating func appendItems(_ identifiers: [ItemIdentifierType], toSection sectionIdentifier: SectionIdentifierType? = nil) { fatalError("not implemented") }
-  public mutating func insertItems(_ identifiers: [ItemIdentifierType], beforeItem beforeIdentifier: ItemIdentifierType) { fatalError("not implemented") }
-  public mutating func insertItems(_ identifiers: [ItemIdentifierType], afterItem afterIdentifier: ItemIdentifierType) { fatalError("not implemented") }
-  public mutating func deleteItems(_ identifiers: [ItemIdentifierType]) { fatalError("not implemented") }
-  public mutating func deleteAllItems() { fatalError("not implemented") }
-  public mutating func moveItem(_ identifier: ItemIdentifierType, beforeItem toIdentifier: ItemIdentifierType) { fatalError("not implemented") }
-  public mutating func moveItem(_ identifier: ItemIdentifierType, afterItem toIdentifier: ItemIdentifierType) { fatalError("not implemented") }
-  public mutating func reloadItems(_ identifiers: [ItemIdentifierType]) { fatalError("not implemented") }
-  public mutating func appendSections(_ identifiers: [SectionIdentifierType]) { fatalError("not implemented") }
-  public mutating func insertSections(_ identifiers: [SectionIdentifierType], beforeSection toIdentifier: SectionIdentifierType) { fatalError("not implemented") }
-  public mutating func insertSections(_ identifiers: [SectionIdentifierType], afterSection toIdentifier: SectionIdentifierType) { fatalError("not implemented") }
-  public mutating func deleteSections(_ identifiers: [SectionIdentifierType]) { fatalError("not implemented") }
-  public mutating func moveSection(_ identifier: SectionIdentifierType, beforeSection toIdentifier: SectionIdentifierType) { fatalError("not implemented") }
-  public mutating func moveSection(_ identifier: SectionIdentifierType, afterSection toIdentifier: SectionIdentifierType) { fatalError("not implemented") }
-  public mutating func reloadSections(_ identifiers: [SectionIdentifierType]) { fatalError("not implemented") }
+  /// How many items the section holds; the section must be in the snapshot.
+  public func numberOfItems(inSection identifier: SectionIdentifierType) -> Swift::Int { reference.numberOfItems(inSection: Self.object(identifier)) }
+  /// The items of the section, in order; the section must be in the snapshot.
+  public func itemIdentifiers(inSection identifier: SectionIdentifierType) -> [ItemIdentifierType] {
+    reference.itemIdentifiersInSection(withIdentifier: Self.object(identifier)).map { $0 as! ItemIdentifierType }
+  }
+  /// The section holding the item, or nil when the snapshot lacks the item.
+  public func sectionIdentifier(containingItem identifier: ItemIdentifierType) -> SectionIdentifierType? {
+    reference.sectionIdentifier(forSectionContainingItemIdentifier: Self.object(identifier)).map { $0 as! SectionIdentifierType }
+  }
+  /// Where the item is among all items, or nil.
+  public func indexOfItem(_ identifier: ItemIdentifierType) -> Swift::Int? { Self.found(reference.index(ofItemIdentifier: Self.object(identifier))) }
+  /// Where the section is, or nil.
+  public func indexOfSection(_ identifier: SectionIdentifierType) -> Swift::Int? { Self.found(reference.index(ofSectionIdentifier: Self.object(identifier))) }
+  /// Adds the items at the end of the section, or of the last section when none is named.
+  public mutating func appendItems(_ identifiers: [ItemIdentifierType], toSection sectionIdentifier: SectionIdentifierType? = nil) {
+    if let sectionIdentifier {
+      unique().appendItems(withIdentifiers: Self.objects(identifiers), intoSectionWithIdentifier: Self.object(sectionIdentifier))
+    } else {
+      unique().appendItems(withIdentifiers: Self.objects(identifiers))
+    }
+  }
+  /// Puts the items just before an item already in the snapshot.
+  public mutating func insertItems(_ identifiers: [ItemIdentifierType], beforeItem beforeIdentifier: ItemIdentifierType) {
+    unique().insertItems(withIdentifiers: Self.objects(identifiers), beforeItemWithIdentifier: Self.object(beforeIdentifier))
+  }
+  /// Puts the items just after an item already in the snapshot.
+  public mutating func insertItems(_ identifiers: [ItemIdentifierType], afterItem afterIdentifier: ItemIdentifierType) {
+    unique().insertItems(withIdentifiers: Self.objects(identifiers), afterItemWithIdentifier: Self.object(afterIdentifier))
+  }
+  /// Takes the items out; ones the snapshot lacks are passed over.
+  public mutating func deleteItems(_ identifiers: [ItemIdentifierType]) { unique().deleteItems(withIdentifiers: Self.objects(identifiers)) }
+  /// Takes every section and item out.
+  public mutating func deleteAllItems() { unique().deleteAllItems() }
+  /// Moves the item just before another.
+  public mutating func moveItem(_ identifier: ItemIdentifierType, beforeItem toIdentifier: ItemIdentifierType) {
+    unique().moveItem(withIdentifier: Self.object(identifier), beforeItemWithIdentifier: Self.object(toIdentifier))
+  }
+  /// Moves the item just after another.
+  public mutating func moveItem(_ identifier: ItemIdentifierType, afterItem toIdentifier: ItemIdentifierType) {
+    unique().moveItem(withIdentifier: Self.object(identifier), afterItemWithIdentifier: Self.object(toIdentifier))
+  }
+  /// Marks the items to be shown again when the snapshot is applied.
+  public mutating func reloadItems(_ identifiers: [ItemIdentifierType]) { unique().reloadItems(withIdentifiers: Self.objects(identifiers)) }
+  /// Adds the sections at the end.
+  public mutating func appendSections(_ identifiers: [SectionIdentifierType]) { unique().appendSections(withIdentifiers: Self.objects(identifiers)) }
+  /// Puts the sections just before a section already in the snapshot.
+  public mutating func insertSections(_ identifiers: [SectionIdentifierType], beforeSection toIdentifier: SectionIdentifierType) {
+    unique().insertSections(withIdentifiers: Self.objects(identifiers), beforeSectionWithIdentifier: Self.object(toIdentifier))
+  }
+  /// Puts the sections just after a section already in the snapshot.
+  public mutating func insertSections(_ identifiers: [SectionIdentifierType], afterSection toIdentifier: SectionIdentifierType) {
+    unique().insertSections(withIdentifiers: Self.objects(identifiers), afterSectionWithIdentifier: Self.object(toIdentifier))
+  }
+  /// Takes the sections out, with their items.
+  public mutating func deleteSections(_ identifiers: [SectionIdentifierType]) { unique().deleteSections(withIdentifiers: Self.objects(identifiers)) }
+  /// Moves the section just before another.
+  public mutating func moveSection(_ identifier: SectionIdentifierType, beforeSection toIdentifier: SectionIdentifierType) {
+    unique().moveSection(withIdentifier: Self.object(identifier), beforeSectionWithIdentifier: Self.object(toIdentifier))
+  }
+  /// Moves the section just after another.
+  public mutating func moveSection(_ identifier: SectionIdentifierType, afterSection toIdentifier: SectionIdentifierType) {
+    unique().moveSection(withIdentifier: Self.object(identifier), afterSectionWithIdentifier: Self.object(toIdentifier))
+  }
+  /// Marks the sections to be shown again when the snapshot is applied.
+  public mutating func reloadSections(_ identifiers: [SectionIdentifierType]) { unique().reloadSections(withIdentifiers: Self.objects(identifiers)) }
 }
 @available(macOS 10.15.1, *)
 extension AppKit::NSDiffableDataSourceSnapshot : Swift::_ObjectiveCBridgeable {
