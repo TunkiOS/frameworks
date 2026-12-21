@@ -36,4 +36,25 @@ public enum PhysicsUnits {
 
     /// The engine's torque, or angular impulse, for SpriteKit's.
     public static func engineAngular(_ value: Float) -> Float { value * pointsSquaredPerSquareMeter }
+
+    /// Steps in a second of the simulation whose impulse a joint's reaction reports.
+    public static let reactionStepsPerSecond: Float = 120
+
+    /// SpriteKit's `reactionForce` for the engine's joint force, which is in kilogram points per
+    /// second squared.
+    ///
+    /// QUIRK: a joint's reaction is a force in newtons shared out over 1/120 of a second, which is
+    /// the impulse of one step: a ten-point circle (0.01396 kilograms) hanging still from a pin,
+    /// fixed or limit joint reads 0.0011403 at gravity -9.8, which is its weight divided by 120.
+    /// The same holds for the torque about the anchor. Observed on macOS 27.0.1 with those joints
+    /// between a static body and a dynamic one, at gravities of -9.8 and -19.6, as a scratch program's
+    /// readings; pinned by `jointReactionsAreImpulsesOfAStep`.
+    public static func reactionForce(fromEngine force: Vector2) -> Vector2 {
+        force / pointsPerMeter / reactionStepsPerSecond
+    }
+
+    /// SpriteKit's `reactionTorque` for the engine's joint torque.
+    public static func reactionTorque(fromEngine torque: Float) -> Float {
+        torque / pointsSquaredPerSquareMeter / reactionStepsPerSecond
+    }
 }

@@ -17,18 +17,9 @@ import UIKit
 @objc @implementation
 extension SKNode {
     /// The engine node that holds this node's state.
-    @nonobjc final var engineNode: SpriteGraph.Node = SpriteGraph.Node() {
-        didSet { watchChildren() }
-    }
-    /// The wrappers of the engine children, held strongly because the engine only refers to them weakly.
-    @nonobjc final private var childWrappers: [SKNode] = []
-    @nonobjc final private func watchChildren() {
-        engineNode.onChildrenChange = { [weak self] parent in
-            self?.childWrappers = parent.children.compactMap { $0.owner as? SKNode }
-        }
-    }
-    @objc(init) public required override init() { super.init(); engineNode.owner = self; watchChildren() }
-    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(); engineNode.owner = self; watchChildren() }
+    @nonobjc final var engineNode: SpriteGraph.Node = SpriteGraph.Node()
+    @objc(init) public required override init() { super.init(); engineNode.retainedOwner = self }
+    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(); engineNode.retainedOwner = self }
     @objc(nodeWithFileNamed:) convenience init?(fileNamed filename: String) { self.init() }
     @objc(nodeWithFileNamed:securelyWithClasses:andError:) convenience init(fileNamed filename: String, securelyWithClasses classes: Set<AnyHashable>) throws { self.init() }
     var frame: CGRect { CGRect(engineNode.frame) }

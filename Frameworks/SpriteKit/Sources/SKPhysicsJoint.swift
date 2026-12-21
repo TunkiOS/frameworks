@@ -22,9 +22,10 @@ extension SKPhysicsJoint {
     var bodyB: SKPhysicsBody = SKPhysicsBody()
     var reactionForce: CGVector {
         guard let force = engineJoint?.reactionForce else { return .zero }
-        return CGVector(dx: CGFloat(force.x), dy: CGFloat(force.y))
+        let converted = PhysicsUnits.reactionForce(fromEngine: force)
+        return CGVector(dx: CGFloat(converted.x), dy: CGFloat(converted.y))
     }
-    var reactionTorque: CGFloat { CGFloat(engineJoint?.reactionTorque ?? 0) }
+    var reactionTorque: CGFloat { CGFloat(PhysicsUnits.reactionTorque(fromEngine: engineJoint?.reactionTorque ?? 0)) }
     @objc(init) public required override init() { super.init() }
     @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init() }
     @objc(supportsSecureCoding) class var supportsSecureCoding: Bool { true }

@@ -23,7 +23,7 @@ extension SKSpriteNode {
     @nonobjc final private var warpReference: SKWarpGeometry?
     @nonobjc final private var blendModeValue: Int = 0
     @nonobjc final private func install(_ sprite: SpriteGraph.Sprite) {
-        sprite.owner = self
+        sprite.retainedOwner = self
         engineNode = sprite
     }
     @objc(spriteNodeWithTexture:size:) convenience init(texture: SKTexture?, size: CGSize) { self.init(texture: texture, color: SKColor.white, size: size) }

@@ -35,7 +35,7 @@ audio nodes, reference nodes, `.sks` loading and `SKRenderer` run on swift-sprit
   layout (grid, isometric, flat and pointy hexagons) and choose among a rule's
   definitions by weight; `AtlasBuilder` packs named images onto one sheet;
   `NoiseTexture` makes noise textures; `SceneFileReader` reads `.sks` files.
-- `SKTileMapNode` keeps its cells and rebuilds the engine's `TileMap` when a new
+- `SKTileMapNode` keeps its cells and reconfigures the engine's `TileMap` in place when a new
   tile definition appears. Maps loaded from a `.sks` file draw their cells, but
   the groups and definitions behind them are not exposed by the engine's reader,
   so `tileGroup(atColumn:row:)` is nil for them and `SKTileSet(named:)` restores
@@ -44,8 +44,29 @@ audio nodes, reference nodes, `.sks` loading and `SKRenderer` run on swift-sprit
   its scene AVPlayer and AVAudioPlayer outputs. `SKAudioNode(avAudioNode:)` keeps
   the node but does not play through it, and `SKScene.audioEngine` is still a stub.
 - `SKRenderer` draws with the CPU renderer and puts the picture on the target
-  with a small Metal pipeline, so it needs a Metal device. The debug overlays
-  (`showsDrawCount` and the like) are kept but draw nothing.
+  with a small Metal pipeline, so it needs a Metal device. Its debug overlays
+  (`showsNodeCount`, `showsDrawCount`, `showsQuadCount`, `showsPhysics`,
+  `showsFields`) and the same on `SKView` (plus `showsFPS`) are drawn by the CPU
+  renderer over the finished picture: the counters are white text at the
+  bottom-right on one line (`nodes:3 draws:1 quads:1`, laid out from what the
+  system's renderer draws), physics bodies are outlined and field regions
+  drawn with spokes from the field's position, both in the system's teal. The
+  counts are the scene's node count (the scene included), the frame's draw
+  batches and its quads. `SKView.showsFPS` adds a smoothed `NN fps` in front of
+  the counters once a second frame has been drawn; where the system puts it was
+  not observed. The field overlay is a simplified picture, not the system's
+  rays. `SKRenderer` has no `showsFPS`, as in the SDK.
+- `SKTexture.filteringMode` is honored by the CPU renderer: nearest picks the
+  texel under each pixel, linear (the default) blends the four around it with the
+  edges clamped. A setting applies to every texture cut from the same image, such
+  as the cells of an atlas sheet, and to sprites already showing it, because
+  sampling is chosen by the image. Custom shaders still sample nearest, and
+  `usesMipmaps` is kept only.
+- `SKEffectNode.shouldCenterFilter` is kept and forwarded to the engine. Observed
+  against the system with blur, bump, vortex, pinch, zoom blur and vignette filters,
+  contents on and off the node's origin and a scaled, rotated node, through
+  `SKRenderer` and `texture(from:)`, the picture is identical for both values, so
+  the engine draws the same either way.
 - `SKShader` sources run on the CPU renderer through a small interpreter of
   GLSL ES 1.00 (`GLSLProgram`, `GLSLMachine`, `CustomShaderCache`), written from
   the Khronos specification. Supported: `void main()` and user functions
@@ -85,6 +106,20 @@ audio nodes, reference nodes, `.sks` loading and `SKRenderer` run on swift-sprit
   around the batch's geometry, so it overstates a rotated sprite. A source that
   fails to parse, or breaks the language's typing while running, draws as
   `SKDefaultShading()` would.
+  (the shader then draws as the standard one): arrays, structs, `ivec`/`bvec`,
+  bit operations, function-like macros, a `precision` statement (SpriteKit's own
+  compiler rejects it too). Loops and calls share a budget of 100 000 steps per
+  pixel, then stop with the color written so far; textures are sampled nearest
+  with clamped edges; `u_sprite_size` is the size of the box around the
+  batch's geometry, so it overstates a rotated sprite. A source that fails to
+  parse, or breaks the language's typing while running, draws as `SKDefaultShading()` would.
+- `SKTransformNode` shows its children as the system does, seen straight on without
+  perspective: the engine node's `linearMap` is the rotation matrix's transpose with its
+  depth dropped (`RotationMath.projection`), so x and y rotations foreshorten, rotating
+  about z alone turns clockwise on screen, and the scale acts after the rotation; the
+  matrix, quaternion and Euler angles agree. Frames, hit tests and `convert` follow.
+  Limits: nothing is drawn in depth (no z ordering between tilted nodes, no lighting
+  change), and physics bodies on a tilted node follow the engine's rotation and scale only.
 - `SK3DNode` stays minimal: SceneKit is not imported into this module.
 - `SK3DNode` draws its SceneKit scene without linking SceneKit: `Sources/Constants.m` finds `SCNRenderer`
   and its methods at run time (only when a scene was given, so the program already loaded SceneKit), takes
@@ -103,7 +138,8 @@ audio nodes, reference nodes, `.sks` loading and `SKRenderer` run on swift-sprit
 ## Dependencies
 
 `Package.swift` builds on swift-sprite's `master`, which has the engine pieces
-this needs (node owner and tree hook, `ScenePresenter`, `Transition`, hit
+this needs (node `retainedOwner`, which keeps wrappers alive while a node is in a tree,
+`TileMap.reconfigure`, the tree hook, `ScenePresenter`, `Transition`, hit
 routing).
 
 ## Verification
@@ -162,9 +198,18 @@ public API (150 points to the meter; see `PhysicsUnits`). Known gaps:
 - `SKAction.applyTorque` and `applyAngularImpulse` pass their value to the engine
   unscaled, so they are 22 500 times weaker than SpriteKit's; the SKAction mapping
   should multiply by `PhysicsUnits.engineAngular`.
-- `SKFieldNode.velocityField(with:)` keeps its texture but has no effect: the engine
-  has no field that reads velocities from a texture.
-- `SKPhysicsJoint.reactionForce` and `reactionTorque` are in the engine's units.
+- `SKFieldNode.velocityField(with:)` and the `texture` property work as observed in the
+  system: a texture's red and green bytes give `(byte - 127) / 127` meters a second, read
+  from the middle texel whatever the body's position, times the strength squared (so a
+  negative strength does not reverse it); the property reads nil, and setting nil gives the
+  field its `direction` again. Not matched: how the system's reading flickers between
+  frames, whether a rotated or scaled field node changes the sample, and other field
+  kinds given a texture, which ignore it.
+- `SKPhysicsJoint.reactionForce` and `reactionTorque` are the system's: the force and
+  torque of the last step in newtons and newton-meters over 120 steps a second (see
+  `PhysicsUnits.reactionForce(fromEngine:)`). Measured with pin, fixed and limit joints
+  holding a body at rest, where they match to 1e-6; moving, spring and sliding joints
+  use the same conversion but were not compared.
 - `SKPhysicsBody` and `SKRange` do not support archiving yet.
 
 ## Not done

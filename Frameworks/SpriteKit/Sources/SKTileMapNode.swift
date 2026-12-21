@@ -188,7 +188,7 @@ extension SKTileMapNode {
         cellGroups = Array(repeating: nil, count: columns * rows)
         cellDefinitions = Array(repeating: nil, count: columns * rows)
         let map = makeEngineMap()
-        map.owner = self
+        map.retainedOwner = self
         engineNode = map
     }
 
@@ -210,8 +210,8 @@ extension SKTileMapNode {
         Tile(id: id, quarterTurns: Int(definition.rotation.rawValue), flipHorizontally: definition.flipHorizontally, flipVertically: definition.flipVertically)
     }
 
-    /// An engine map holding the known definitions and every cell.
-    @nonobjc final fileprivate func makeEngineMap() -> SpriteGraph.TileMap {
+    /// What the engine map is built from: the known definitions as a tile set, the size and layout, and every cell.
+    @nonobjc final fileprivate func engineParts() -> (tileSet: TileSet, columns: Int, rows: Int, tileSize: Vector2, layout: SpriteGraph.TileMap.Layout, cells: [Tile?]) {
         var textures: [UInt32: Texture] = [:]
         var animations: [UInt32: TileAnimation] = [:]
         var sizes: [UInt32: Vector2] = [:]
@@ -234,43 +234,26 @@ extension SKTileMapNode {
         default: layout = .grid
         }
         let drawnSize = tileSize.x > 0 && tileSize.y > 0 ? tileSize : Vector2(1, 1)
-        let map = SpriteGraph.TileMap(tileSet: TileSet(textures: textures, animations: animations, sizes: sizes), columns: max(columnCount, 1), rows: max(rowCount, 1), tileSize: drawnSize, layout: layout)
+        var cells = [Tile?](repeating: nil, count: columnCount * rowCount)
         for cell in cellDefinitions.indices {
             guard let definition = cellDefinitions[cell], let known = definitionIDs[ObjectIdentifier(definition)] else { continue }
-            map[cell % columnCount, cell / columnCount] = tile(for: definition, id: known)
+            cells[cell] = tile(for: definition, id: known)
         }
+        return (TileSet(textures: textures, animations: animations, sizes: sizes), max(columnCount, 1), max(rowCount, 1), drawnSize, layout, cells)
+    }
+
+    /// A new engine map holding the known definitions and every cell.
+    @nonobjc final fileprivate func makeEngineMap() -> SpriteGraph.TileMap {
+        let parts = engineParts()
+        let map = SpriteGraph.TileMap(tileSet: parts.tileSet, columns: parts.columns, rows: parts.rows, tileSize: parts.tileSize, layout: parts.layout)
+        map.reconfigure(tileSet: parts.tileSet, columns: parts.columns, rows: parts.rows, tileSize: parts.tileSize, layout: parts.layout, cells: parts.cells)
         return map
     }
 
-    /// Replaces the engine map with a fresh one, keeping the node's place in the tree and its settings.
+    /// Updates the engine map in place, so the node keeps its place in the tree, its actions and its children.
     @nonobjc final fileprivate func rebuild() {
-        let old = engineMap
-        let new = makeEngineMap()
-        new.owner = self
-        new.name = old.name
-        new.position = old.position
-        new.zPosition = old.zPosition
-        new.zRotation = old.zRotation
-        new.scale = old.scale
-        new.speed = old.speed
-        new.alpha = old.alpha
-        new.isPaused = old.isPaused
-        new.isHidden = old.isHidden
-        new.isUserInteractionEnabled = old.isUserInteractionEnabled
-        new.userData = old.userData
-        new.anchorPoint = old.anchorPoint
-        new.color = old.color
-        new.blendMode = old.blendMode
-        let body = old.physicsBody
-        old.physicsBody = nil
-        new.physicsBody = body
-        for child in old.children { new.addChild(child) }
-        if let parent = old.parent, let slot = parent.children.firstIndex(where: { $0 === old }) {
-            old.removeFromParent()
-            parent.insertChild(new, at: slot)
-        }
-        old.owner = nil
-        engineNode = new
+        let parts = engineParts()
+        engineMap.reconfigure(tileSet: parts.tileSet, columns: parts.columns, rows: parts.rows, tileSize: parts.tileSize, layout: parts.layout, cells: parts.cells)
     }
 
     /// Keeps the cells that still fit when the map changes size.
@@ -380,7 +363,7 @@ extension SKTileMapNode {
         case .hexagonalPointy: kind = 3
         }
         tileSetValue.type = SKTileSetType(rawValue: UInt(kind))!
-        map.owner = self
+        map.retainedOwner = self
         engineNode = map
     }
 }

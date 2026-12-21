@@ -19,7 +19,7 @@ extension SKScene {
     @objc(initWithSize:) init(size: CGSize) {
         super.init()
         let scene = SKHostedScene(size: size.vector)
-        scene.owner = self
+        scene.retainedOwner = self
         engineNode = scene
     }
     @objc(sceneDidLoad) func sceneDidLoad() {}
@@ -88,7 +88,7 @@ extension SKScene {
     @objc(init) public required override init() {
         super.init()
         let scene = SKHostedScene(size: .zero)
-        scene.owner = self
+        scene.retainedOwner = self
         engineNode = scene
     }
     @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }

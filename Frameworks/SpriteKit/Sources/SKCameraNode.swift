@@ -21,7 +21,7 @@ extension SKCameraNode {
     @objc(init) public required override init() {
         super.init()
         let camera = SpriteGraph.Camera()
-        camera.owner = self
+        camera.retainedOwner = self
         engineNode = camera
     }
     @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }

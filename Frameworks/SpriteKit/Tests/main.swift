@@ -1149,6 +1149,23 @@ do {
     // Resizing keeps the cells that still fit and the node's place in the tree.
     drawn.numberOfColumns = 3
     precondition(drawn.numberOfColumns == 3 && drawn.tileGroup(atColumn: 0, row: 0) === redGroup && drawn.tileGroup(atColumn: 1, row: 1) === greenGroup)
+    // Editing tiles, even with a new definition or a new size, keeps the node's running action, children and place.
+    let slide = SKTileMapNode(tileSet: set, columns: 2, rows: 2, tileSize: CGSize(width: 20, height: 20))
+    let blueGroup = SKTileGroup(tileDefinition: SKTileDefinition(texture: contentSolidTexture(0, 0, 255), size: CGSize(width: 10, height: 10)))
+    let slideChild = SKNode()
+    slide.addChild(slideChild)
+    tileScene.addChild(slide)
+    slide.run(SKAction.moveBy(x: 20, y: 0, duration: 2), withKey: "slide")
+    let slideRender = unsafeBitCast(tileView.method(for: NSSelectorFromString("sk_renderFrameAtTime:")), to: Render.self)
+    slideRender(tileView, NSSelectorFromString("sk_renderFrameAtTime:"), 100)
+    slideRender(tileView, NSSelectorFromString("sk_renderFrameAtTime:"), 101)
+    let before = slide.position.x
+    precondition(before > 5 && before < 15, "slid to \(before)")
+    slide.setTileGroup(blueGroup, forColumn: 0, row: 0)
+    slide.numberOfRows = 3
+    precondition(slide.action(forKey: "slide") != nil && slideChild.parent === slide && slide.parent === tileScene)
+    slideRender(tileView, NSSelectorFromString("sk_renderFrameAtTime:"), 101.5)
+    precondition(slide.position.x > before && slide.tileGroup(atColumn: 0, row: 0) === blueGroup, "kept sliding: \(slide.position.x)")
     precondition(drawn.parent === tileScene && drawn.position == CGPoint(x: 10, y: 10))
 }
 
@@ -1611,4 +1628,297 @@ do {
         render(host, renderSelector, 10)
         precondition(node.sceneTime == frozen)
     }
+}
+
+// Texture filtering, the effect node's filter centering and the debug overlays, end to end through a view.
+@MainActor func shownPixels(_ view: SKView) -> (data: [UInt8], width: Int, height: Int) {
+    let image = view.layer!.contents as! CGImage
+    var data = [UInt8](repeating: 0, count: image.width * image.height * 4)
+    let context = CGContext(data: &data, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: image.width * 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+    context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+    return (data, image.width, image.height)
+}
+MainActor.assumeIsolated {
+    let selector = NSSelectorFromString("sk_renderFrameAtTime:")
+    typealias RenderFrame = @convention(c) (AnyObject, Selector, Double) -> Void
+    var clock = 0.0
+    func draw(_ view: SKView) {
+        let render = unsafeBitCast(view.method(for: selector), to: RenderFrame.self)
+        clock += 1.0 / 60
+        render(view, selector, clock)
+    }
+
+    // A two pixel texture stretched over eight pixels: nearest keeps a hard edge, linear ramps across it.
+    for mode in [SKTextureFilteringMode.nearest, .linear] {
+        let texture = SKTexture(data: Data([0, 0, 0, 255, 255, 255, 255, 255]), size: CGSize(width: 2, height: 1))
+        precondition(texture.filteringMode == .linear, "linear by default")
+        texture.filteringMode = mode
+        precondition(texture.filteringMode == mode)
+        let scene = SKScene(size: CGSize(width: 8, height: 2))
+        scene.anchorPoint = .zero
+        let sprite = SKSpriteNode(texture: texture, size: CGSize(width: 8, height: 2))
+        sprite.anchorPoint = .zero
+        scene.addChild(sprite)
+        let view = SKView(frame: NSRect(x: 0, y: 0, width: 8, height: 2))
+        view.presentScene(scene)
+        draw(view)
+        let shown = shownPixels(view)
+        let row = (0..<8).map { Int(shown.data[$0 * 4]) }
+        if mode == .nearest {
+            precondition(row[0...3].allSatisfy { $0 < 3 } && row[4...7].allSatisfy { $0 > 252 }, "nearest keeps a hard edge: \(row)")
+        } else {
+            precondition(row[3] > 40 && row[3] < 140 && row[4] > 115 && row[4] < 215, "linear blends across the edge: \(row)")
+            // Changing the mode after the sprite has the texture takes effect on the next frame.
+            texture.filteringMode = .nearest
+            draw(view)
+            let again = shownPixels(view)
+            let hard = (0..<8).map { Int(again.data[$0 * 4]) }
+            precondition(hard[3] < 3 && hard[4] > 252, "a change reaches sprites already drawing the texture: \(hard)")
+        }
+    }
+    // A texture made from another keeps its filtering mode.
+    let nearestSource = SKTexture(data: Data([255, 0, 0, 255]), size: CGSize(width: 1, height: 1))
+    nearestSource.filteringMode = .nearest
+    precondition(nearestSource.generatingNormalMap().filteringMode == .nearest)
+
+    // The filter's centering is kept, and a node draws the same either way.
+    do {
+        @MainActor func effectPixels(centered: Bool) -> [UInt8] {
+            let scene = SKScene(size: CGSize(width: 40, height: 40))
+            scene.anchorPoint = .zero
+            let effect = SKEffectNode()
+            effect.filter = CIFilter(name: "CIGaussianBlur", parameters: ["inputRadius": 2])
+            effect.shouldCenterFilter = centered
+            precondition(effect.shouldCenterFilter == centered)
+            effect.position = CGPoint(x: 20, y: 20)
+            let child = SKSpriteNode(color: .red, size: CGSize(width: 10, height: 10))
+            child.position = CGPoint(x: 8, y: -5)
+            effect.addChild(child)
+            scene.addChild(effect)
+            let view = SKView(frame: NSRect(x: 0, y: 0, width: 40, height: 40))
+            view.presentScene(scene)
+            draw(view)
+            return shownPixels(view).data
+        }
+        precondition(effectPixels(centered: true) == effectPixels(centered: false), "centering the filter does not move the picture")
+    }
+
+    // Debug overlays on a view: counters at the bottom-right, outlines and field regions in teal.
+    do {
+        @MainActor func overlaid(_ configure: (SKView) -> Void) -> (data: [UInt8], width: Int, height: Int) {
+            let scene = SKScene(size: CGSize(width: 200, height: 100))
+            scene.anchorPoint = .zero
+            scene.backgroundColor = .black
+            let box = SKSpriteNode(color: .black, size: CGSize(width: 40, height: 20))
+            box.position = CGPoint(x: 100, y: 50)
+            box.physicsBody = SKPhysicsBody(rectangleOf: CGSize(width: 40, height: 20))
+            box.physicsBody?.affectedByGravity = false
+            scene.addChild(box)
+            let field = SKFieldNode.radialGravityField()
+            field.position = CGPoint(x: 40, y: 50)
+            field.region = SKRegion(radius: 25)
+            scene.addChild(field)
+            let view = SKView(frame: NSRect(x: 0, y: 0, width: 200, height: 100))
+            view.presentScene(scene)
+            configure(view)
+            draw(view)
+            return shownPixels(view)
+        }
+        func differences(_ a: (data: [UInt8], width: Int, height: Int), _ b: (data: [UInt8], width: Int, height: Int)) -> [(x: Int, y: Int)] {
+            (0..<(a.width * a.height)).filter { Array(a.data[$0 * 4 ..< $0 * 4 + 4]) != Array(b.data[$0 * 4 ..< $0 * 4 + 4]) }.map { ($0 % a.width, $0 / a.width) }
+        }
+        let plain = overlaid { _ in }
+        precondition(differences(plain, overlaid { _ in }).isEmpty, "no overlay, no change")
+        let counted = overlaid { $0.showsNodeCount = true }
+        let changed = differences(plain, counted)
+        precondition(!changed.isEmpty && changed.allSatisfy { $0.x > 200 / 2 && $0.y > 100 / 2 }, "counters stay in the bottom-right half")
+        precondition(changed.map(\.x).max()! <= 200 - 11, "text ends inside the right margin")
+        let physics = overlaid { $0.showsPhysics = true }
+        let outline = differences(plain, physics)
+        precondition(outline.count > 100 && outline.allSatisfy { $0.x >= 78 && $0.x <= 122 && $0.y >= 38 && $0.y <= 62 }, "the body's outline: \(outline.count)")
+        let fields = overlaid { $0.showsFields = true }
+        let spokes = differences(plain, fields)
+        precondition(spokes.count > 50 && spokes.allSatisfy { $0.x >= 13 && $0.x <= 67 && $0.y >= 22 && $0.y <= 78 }, "the field's region: \(spokes.count)")
+        let fps = overlaid { $0.showsFPS = true }
+        precondition(differences(plain, fps).isEmpty, "the first frame has no frame rate to show yet")
+    }
+}
+
+// SKRenderer draws the counters, outlines and fields over its picture.
+do {
+    if let device = MTLCreateSystemDefaultDevice(), let queue = device.makeCommandQueue() {
+        func rendered(_ configure: (SKRenderer) -> Void) -> [UInt8] {
+            let scene = SKScene(size: CGSize(width: 200, height: 100))
+            scene.anchorPoint = .zero
+            scene.backgroundColor = .black
+            let box = SKSpriteNode(color: .black, size: CGSize(width: 40, height: 20))
+            box.position = CGPoint(x: 100, y: 50)
+            box.physicsBody = SKPhysicsBody(rectangleOf: CGSize(width: 40, height: 20))
+            scene.addChild(box)
+            let renderer = SKRenderer(device: device)
+            renderer.scene = scene
+            configure(renderer)
+            renderer.update(atTime: 0)
+            let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm, width: 200, height: 100, mipmapped: false)
+            descriptor.usage = [.renderTarget, .shaderRead]
+            descriptor.storageMode = device.hasUnifiedMemory ? .shared : .managed
+            let target = device.makeTexture(descriptor: descriptor)!
+            let pass = MTLRenderPassDescriptor()
+            pass.colorAttachments[0].texture = target
+            pass.colorAttachments[0].loadAction = .clear
+            pass.colorAttachments[0].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 1)
+            pass.colorAttachments[0].storeAction = .store
+            let buffer = queue.makeCommandBuffer()!
+            renderer.render(withViewport: CGRect(x: 0, y: 0, width: 200, height: 100), commandBuffer: buffer, renderPassDescriptor: pass)
+            if !device.hasUnifiedMemory { let blit = buffer.makeBlitCommandEncoder()!; blit.synchronize(resource: target); blit.endEncoding() }
+            buffer.commit()
+            buffer.waitUntilCompleted()
+            var bytes = [UInt8](repeating: 0, count: 200 * 100 * 4)
+            target.getBytes(&bytes, bytesPerRow: 800, from: MTLRegionMake2D(0, 0, 200, 100), mipmapLevel: 0)
+            return bytes
+        }
+        func changedPixels(_ a: [UInt8], _ b: [UInt8]) -> [(x: Int, y: Int)] {
+            (0..<20000).filter { Array(a[$0 * 4 ..< $0 * 4 + 4]) != Array(b[$0 * 4 ..< $0 * 4 + 4]) }.map { ($0 % 200, $0 / 200) }
+        }
+        let plain = rendered { _ in }
+        let counted = changedPixels(plain, rendered { $0.showsNodeCount = true })
+        precondition(!counted.isEmpty && counted.allSatisfy { $0.x > 100 && $0.y > 50 } && counted.map(\.x).max()! <= 189, "counters at the bottom-right")
+        let outline = changedPixels(plain, rendered { $0.showsPhysics = true })
+        precondition(outline.count > 100 && outline.allSatisfy { $0.x >= 78 && $0.x <= 122 && $0.y >= 38 && $0.y <= 62 }, "outline: \(outline.count)")
+        precondition(changedPixels(plain, rendered { _ in }).isEmpty)
+    }
+}
+
+// MARK: Texture velocity fields, joint reactions and 3D rotation of transform nodes
+
+MainActor.assumeIsolated {
+    // A velocity field reads its texture's red and green channels: a byte c is (c - 127) / 127 meters a second,
+    // at 150 points to the meter, from the texel at the middle of the texture, wherever the body is. As observed on macOS 27.0.1.
+    @MainActor func textureField(_ red: UInt8, _ green: UInt8, side: Int = 4, strength: Float = 1) -> (SKFieldNode, PhysicsHarness) {
+        var bytes = [UInt8]()
+        for _ in 0 ..< side * side { bytes += [red, green, 128, 255] }
+        let field = SKFieldNode.velocityField(with: SKTexture(data: Data(bytes), size: CGSize(width: side, height: side)))
+        field.strength = strength
+        field.position = CGPoint(x: 200, y: 200)
+        let harness = PhysicsHarness(gravity: .zero)
+        harness.scene.addChild(field)
+        return (field, harness)
+    }
+    @MainActor func settledVelocity(_ red: UInt8, _ green: UInt8, side: Int = 4, strength: Float = 1, at point: CGPoint = CGPoint(x: 200, y: 200)) -> CGVector {
+        let (_, harness) = textureField(red, green, side: side, strength: strength)
+        let ball = ballNode(radius: 2, at: point)
+        ball.physicsBody!.linearDamping = 0
+        ball.physicsBody!.collisionBitMask = 0
+        harness.scene.addChild(ball)
+        harness.step(0.1)
+        return ball.physicsBody!.velocity
+    }
+    let low = settledVelocity(0, 64)
+    precondition(close(low.dx, -150, 0.5) && close(low.dy, -74.4, 0.5), "texel bytes 0 and 64: \(low)")
+    let high = settledVelocity(192, 255)
+    precondition(close(high.dx, 76.8, 0.5) && close(high.dy, 151.2, 0.5), "texel bytes 192 and 255: \(high)")
+    let far = settledVelocity(192, 64, at: CGPoint(x: 20, y: 380))
+    precondition(close(far.dx, 76.8, 0.5) && close(far.dy, -74.4, 0.5), "the texture does not vary with position: \(far)")
+    let doubled = settledVelocity(192, 64, strength: 2)
+    precondition(close(doubled.dx, 307.1, 1) && close(doubled.dy, -297.6, 1), "strength acts twice: \(doubled)")
+    let reversed = settledVelocity(192, 64, strength: -1)
+    precondition(close(reversed.dx, 76.8, 0.5), "a negative strength does not turn it: \(reversed)")
+
+    // The property reads nil, a texture set on a vector field takes over from the direction, and nil gives it back.
+    let (made, _) = textureField(255, 255)
+    precondition(made.texture == nil && made.direction.x == .greatestFiniteMagnitude)
+    let vectorHarness = PhysicsHarness(gravity: .zero)
+    let vectorField = SKFieldNode.velocityField(withVector: vector_float3(0.5, 0, 0))
+    vectorField.position = CGPoint(x: 200, y: 200)
+    vectorHarness.scene.addChild(vectorField)
+    let drifter = ballNode(radius: 2, at: CGPoint(x: 200, y: 200))
+    drifter.physicsBody!.linearDamping = 0
+    vectorHarness.scene.addChild(drifter)
+    vectorHarness.step(0.1)
+    precondition(close(drifter.physicsBody!.velocity.dx, 75, 0.5) && close(drifter.physicsBody!.velocity.dy, 0, 0.5))
+    var bytes = [UInt8]()
+    for _ in 0 ..< 16 { bytes += [255, 127, 128, 255] }
+    vectorField.texture = SKTexture(data: Data(bytes), size: CGSize(width: 4, height: 4))
+    precondition(vectorField.texture == nil)
+    vectorHarness.step(0.1)
+    precondition(close(drifter.physicsBody!.velocity.dx, 151.2, 0.5) && close(drifter.physicsBody!.velocity.dy, 0, 0.5), "texture velocity: \(drifter.physicsBody!.velocity)")
+    vectorField.texture = nil
+    vectorHarness.step(0.1)
+    precondition(close(drifter.physicsBody!.velocity.dx, 75, 0.5), "direction again: \(drifter.physicsBody!.velocity)")
+
+    // A joint's reaction is the impulse of a 1/120 s step in newtons: a ten-point circle held still by a joint
+    // reads its weight (0.0136834) over 120, and its torque about the anchor reads the same over the anchor's arm in meters.
+    @MainActor func hangingReaction(_ joint: (SKPhysicsBody, SKPhysicsBody) -> SKPhysicsJoint, gravity: CGFloat) -> (CGVector, CGFloat) {
+        let harness = PhysicsHarness(gravity: CGVector(dx: 0, dy: gravity))
+        let anchor = ballNode(radius: 5, at: CGPoint(x: 200, y: 300))
+        anchor.physicsBody!.isDynamic = false
+        anchor.physicsBody!.collisionBitMask = 0
+        let weight = ballNode(radius: 10, at: CGPoint(x: 230, y: 300))
+        weight.physicsBody!.collisionBitMask = 0
+        harness.scene.addChild(anchor)
+        harness.scene.addChild(weight)
+        let made = joint(anchor.physicsBody!, weight.physicsBody!)
+        harness.scene.physicsWorld.add(made)
+        harness.step(0.2)
+        return (made.reactionForce, made.reactionTorque)
+    }
+    let fixedReaction = hangingReaction({ SKPhysicsJointFixed.joint(withBodyA: $0, bodyB: $1, anchor: CGPoint(x: 215, y: 300)) }, gravity: -9.8)
+    precondition(close(fixedReaction.0.dy, 0.0011403, 1e-6) && abs(fixedReaction.0.dx) < 2e-5, "fixed joint force \(fixedReaction.0)")
+    precondition(close(fixedReaction.1, 0.00011403, 2e-6), "fixed joint torque \(fixedReaction.1)")
+    let doubleGravity = hangingReaction({ SKPhysicsJointFixed.joint(withBodyA: $0, bodyB: $1, anchor: CGPoint(x: 215, y: 300)) }, gravity: -19.6)
+    precondition(close(doubleGravity.0.dy, 0.0022806, 4e-5), "twice the gravity \(doubleGravity.0)")
+    let hung = PhysicsHarness(gravity: CGVector(dx: 0, dy: -9.8))
+    let pinAnchor = ballNode(radius: 5, at: CGPoint(x: 200, y: 300))
+    pinAnchor.physicsBody!.isDynamic = false
+    pinAnchor.physicsBody!.collisionBitMask = 0
+    let bob = ballNode(radius: 10, at: CGPoint(x: 200, y: 240))
+    bob.physicsBody!.collisionBitMask = 0
+    hung.scene.addChild(pinAnchor)
+    hung.scene.addChild(bob)
+    let pin = SKPhysicsJointPin.joint(withBodyA: pinAnchor.physicsBody!, bodyB: bob.physicsBody!, anchor: CGPoint(x: 200, y: 300))
+    hung.scene.physicsWorld.add(pin)
+    hung.step(0.2)
+    precondition(close(pin.reactionForce.dy, 0.0011403, 2e-5) && abs(pin.reactionTorque) < 2e-5, "pin \(pin.reactionForce) \(pin.reactionTorque)")
+
+    // A transform node shows its children as seen straight on, with no perspective. As observed on macOS 27.0.1:
+    // turned about x its children are as tall as the cosine of the angle, about y as wide, and about z alone
+    // it turns the other way, clockwise, with the rotation matrix's transpose.
+    @MainActor func seen(x: CGFloat = 0, y: CGFloat = 0, z: CGFloat = 0, scale: (CGFloat, CGFloat) = (1, 1)) -> (CGPoint, CGPoint) {
+        let node = SKTransformNode()
+        let child = SKNode()
+        node.addChild(child)
+        let scene = SKScene(size: CGSize(width: 400, height: 400))
+        scene.addChild(node)
+        node.xRotation = x; node.yRotation = y; node.zRotation = z
+        node.xScale = scale.0; node.yScale = scale.1
+        let o = child.convert(.zero, to: scene)
+        let ex = child.convert(CGPoint(x: 1, y: 0), to: scene), ey = child.convert(CGPoint(x: 0, y: 1), to: scene)
+        return (CGPoint(x: ex.x - o.x, y: ex.y - o.y), CGPoint(x: ey.x - o.x, y: ey.y - o.y))
+    }
+    let tilted = seen(x: 0.7854)
+    precondition(close(tilted.0.x, 1, 1e-3) && close(tilted.0.y, 0, 1e-3) && close(tilted.1.x, 0, 1e-3) && close(tilted.1.y, 0.7071, 1e-3), "x rotation \(tilted)")
+    let swung = seen(y: 0.7854)
+    precondition(close(swung.0.x, 0.7071, 1e-3) && close(swung.1.y, 1, 1e-3), "y rotation \(swung)")
+    let spun = seen(z: 0.5236)
+    precondition(close(spun.0.x, 0.8660, 1e-3) && close(spun.0.y, -0.5, 1e-3) && close(spun.1.x, 0.5, 1e-3) && close(spun.1.y, 0.8660, 1e-3), "z rotation \(spun)")
+    let both = seen(x: 0.7854, y: 0.7854)
+    precondition(close(both.0.x, 0.7071, 1e-3) && close(both.0.y, 0.5, 1e-3) && close(both.1.x, 0, 1e-3) && close(both.1.y, 0.7071, 1e-3), "x and y \(both)")
+    let all = seen(x: 0.7854, y: 0.3, z: 0.5, scale: (2, 3))
+    precondition(close(all.0.x, 1.6768, 2e-3) && close(all.0.y, -0.4669, 2e-3) && close(all.1.x, 0.9160, 2e-3) && close(all.1.y, 2.1622, 2e-3), "turned and scaled \(all)")
+
+    // Drawn, a 100 by 60 box on a node turned a quarter turn about y is 71 wide, and its center is where the child puts it.
+    let rotatedHost = PhysicsHarness(gravity: .zero)
+    rotatedHost.scene.backgroundColor = .clear
+    let turnedNode = SKTransformNode()
+    turnedNode.position = CGPoint(x: 200, y: 200)
+    let box = SKSpriteNode(color: .red, size: CGSize(width: 100, height: 60))
+    box.position = CGPoint(x: 40, y: 30)
+    turnedNode.addChild(box)
+    rotatedHost.scene.addChild(turnedNode)
+    turnedNode.yRotation = 0.7853981634
+    let turnedFrame = turnedNode.calculateAccumulatedFrame()
+    precondition(close(turnedFrame.width, 70.71, 0.05) && close(turnedFrame.height, 60, 0.05) && close(turnedFrame.minX, 192.93, 0.05), "frame \(turnedFrame)")
+    turnedNode.xRotation = 0.7853981634
+    let centre = box.convert(.zero, to: rotatedHost.scene)
+    precondition(close(centre.x, 228.28, 0.05) && close(centre.y, 241.21, 0.05), "center \(centre)")
 }

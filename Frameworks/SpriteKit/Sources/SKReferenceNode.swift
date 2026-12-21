@@ -43,17 +43,14 @@ extension SKReferenceNode {
         if let scene = loaded as? SKScene {
             content = SKNode()
             content.name = scene.name
-            let held = scene.children
-            for child in held {
+            for child in scene.children {
                 child.removeFromParent()
                 content.addChild(child)
             }
-            content.keepAlive(held)
         } else {
             content = loaded
         }
         addChild(content)
-        keepAlive([content])
         didLoad(content)
     }
     @objc(init) public required override init() { super.init() }

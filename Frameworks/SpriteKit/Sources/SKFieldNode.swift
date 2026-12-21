@@ -19,10 +19,9 @@ import UIKit
 extension SKFieldNode {
     @nonobjc final fileprivate var field: FieldNode { engineNode as! FieldNode }
     @nonobjc final fileprivate var regionReference: SKRegion? = nil
-    @nonobjc final fileprivate var textureReference: SKTexture? = nil
     @nonobjc final fileprivate var directionValue: vector_float3 = vector_float3()
     @nonobjc final fileprivate func install(_ field: FieldNode) {
-        field.owner = self
+        field.retainedOwner = self
         engineNode = field
     }
     var region: SKRegion? {
@@ -53,7 +52,28 @@ extension SKFieldNode {
         get { PhysicsFieldKindMath.noise(of: field.kind).animationSpeed }
         set { field.kind = PhysicsFieldKindMath.kind(field.kind, animationSpeed: newValue) }
     }
-    var texture: SKTexture? { get { textureReference } set { textureReference = newValue } }
+    /// Gives a velocity field the velocities of a texture, or back its direction with nil.
+    ///
+    /// QUIRK: observed on macOS 27.0.1 by setting a texture on a field made with a vector and
+    /// reading bodies' velocities and the property; pinned by the texture velocity checks in
+    /// Tests/main.swift. Setting a texture makes the field use it, setting nil makes it use
+    /// `direction` again, and the getter returns nil in both cases.
+    var texture: SKTexture? {
+        get { nil }
+        set {
+            switch field.kind {
+            case .velocity, .velocityTexture: break
+            default: return
+            }
+            if let newValue {
+                guard let pixels = TextureStore.shared.pixels(of: newValue.engineTexture) else { return }
+                field.kind = .velocityTexture(pixels)
+            } else {
+                let sane = directionValue.x.isFinite && abs(directionValue.x) < .greatestFiniteMagnitude
+                field.kind = .velocity(sane ? Vector2(directionValue.x, directionValue.y) : .zero)
+            }
+        }
+    }
     @objc(dragField) class func dragField() -> SKFieldNode { made(FieldNode.drag()) }
     @objc(vortexField) class func vortexField() -> SKFieldNode { made(FieldNode.vortex()) }
     @objc(radialGravityField) class func radialGravityField() -> SKFieldNode { made(FieldNode.radialGravity()) }
@@ -63,10 +83,13 @@ extension SKFieldNode {
     @objc(velocityFieldWithVector:) class func velocityField(withVector direction: vector_float3) -> SKFieldNode {
         made(FieldNode.velocity(vector: Vector2(direction.x, direction.y)), direction: direction)
     }
+    /// A velocity field whose velocities come from the texture's red and green channels.
+    ///
+    /// QUIRK: a field made this way has a `direction` of `Float.greatestFiniteMagnitude` in each
+    /// component, observed on macOS 27.0.1 and pinned by the texture velocity checks in Tests/main.swift.
     @objc(velocityFieldWithTexture:) class func velocityField(with velocityTexture: SKTexture) -> SKFieldNode {
-        // The engine has no field that reads velocities from a texture, so this one pushes with no force.
-        let node = made(FieldNode.custom { _ in .zero })
-        node.textureReference = velocityTexture
+        let node = made(FieldNode.velocity(vector: .zero), direction: vector_float3(repeating: .greatestFiniteMagnitude))
+        node.texture = velocityTexture
         return node
     }
     @objc(noiseFieldWithSmoothness:animationSpeed:) class func noiseField(withSmoothness smoothness: CGFloat, animationSpeed speed: CGFloat) -> SKFieldNode {
