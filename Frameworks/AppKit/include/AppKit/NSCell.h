@@ -280,6 +280,35 @@ NS_SWIFT_UI_ACTOR
 /// Makes another cell of the same class with the same values.
 - (id)copyWithZone:(nullable NSZone *)zone;
 
+/// A string of the bullet character as long as the string given, as a secure field shows it.
++ (NSString *)_bulletStringForString:(NSString *)string bulletCharacter:(unichar)bulletChar;
+/// Gives the view an I-beam cursor over the text of a cell that edits or selects text.
+- (void)resetCursorRect:(NSRect)cellFrame inView:(NSView *)controlView;
+/// The text view the cell edits with in the view, or nil to use the window's.
+- (nullable NSTextView *)fieldEditorForView:(NSView *)controlView API_AVAILABLE(macos(10.6));
+/// The parts of the image a drag of the cell shows: its image and its text.
+- (NSArray<NSDraggingImageComponent *> *)draggingImageComponentsWithFrame:(NSRect)frame inView:(NSView *)view API_AVAILABLE(macos(10.7));
+
+@end
+
+/// The interfaces cells had before formatters, and mnemonics, which macOS does not use.
+@interface NSCell (NSDeprecated)
+/// The kind of number the cell accepts, set through its formatter.
+- (NSInteger)entryType API_DEPRECATED("", macos(10.0,10.0));
+/// Sets the kind of number the cell accepts by giving it a number formatter.
+- (void)setEntryType:(NSInteger)type API_DEPRECATED("", macos(10.0,10.0));
+/// Whether the formatter, if any, reads the string as a value.
+- (BOOL)isEntryAcceptable:(NSString *)string API_DEPRECATED("", macos(10.0,10.0));
+/// Gives the cell a number formatter with the digits given.
+- (void)setFloatingPointFormat:(BOOL)autoRange left:(NSUInteger)leftDigits right:(NSUInteger)rightDigits API_DEPRECATED("", macos(10.0,10.0));
+/// Does nothing: macOS does not use mnemonics.
+- (void)setMnemonicLocation:(NSUInteger)location API_DEPRECATED("", macos(10.0,10.8));
+/// Always NSNotFound.
+- (NSUInteger)mnemonicLocation API_DEPRECATED("", macos(10.0,10.8));
+/// Always empty.
+- (NSString *)mnemonic API_DEPRECATED("", macos(10.0,10.8));
+/// Sets the title with the first ampersand taken out.
+- (void)setTitleWithMnemonic:(NSString *)stringWithAmpersand API_DEPRECATED("", macos(10.0,10.8));
 @end
 
 /// References the system declares as not retained (assign, unsafe_unretained or weak). Here each
