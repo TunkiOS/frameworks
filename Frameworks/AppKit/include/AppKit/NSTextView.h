@@ -42,7 +42,7 @@ NS_SWIFT_UI_ACTOR
 /// Whether the background is filled.
 @property BOOL drawsBackground;
 /// The background color.
-@property (copy, nullable) NSColor *backgroundColor;
+@property (copy, nullable) NSColor *backgroundColor API_UNAVAILABLE(macCatalyst);
 /// Whether a ruler shows. Never here.
 @property (readonly, getter=isRulerVisible) BOOL rulerVisible NS_SWIFT_NAME(isRulerVisible);
 /// The selected range; its length is zero for an insertion point.
@@ -52,13 +52,13 @@ NS_SWIFT_UI_ACTOR
 /// The font of the text, or of the first character.
 @property (strong, nullable) NSFont *font;
 /// The color of the text, or of the first character.
-@property (copy, nullable) NSColor *textColor;
+@property (copy, nullable) NSColor *textColor API_UNAVAILABLE(macCatalyst);
 /// How lines sit between the edges.
 @property NSTextAlignment alignment;
 /// The direction of text.
 @property NSWritingDirection baseWritingDirection;
 /// Gives the characters of the range a color.
-- (void)setTextColor:(nullable NSColor *)color range:(NSRange)range;
+- (void)setTextColor:(nullable NSColor *)color range:(NSRange)range API_UNAVAILABLE(macCatalyst);
 /// Gives the characters of the range a font.
 - (void)setFont:(NSFont *)font range:(NSRange)range;
 /// The largest size the view takes when it resizes itself to its text.
@@ -156,7 +156,7 @@ NS_SWIFT_UI_ACTOR
 /// The look of links.
 @property (copy, nullable) NSDictionary<NSAttributedStringKey, id> *linkTextAttributes;
 /// The color of the insertion point.
-@property (copy) NSColor *insertionPointColor;
+@property (copy) NSColor *insertionPointColor API_UNAVAILABLE(macCatalyst);
 /// The paragraph style new paragraphs get.
 @property (copy, nullable) NSParagraphStyle *defaultParagraphStyle;
 /// Whether changes register undo actions with the undo manager.
@@ -242,7 +242,7 @@ NS_SWIFT_UI_ACTOR
 /// Whether the insertion point is drawn.
 @property (readonly) BOOL shouldDrawInsertionPoint;
 /// Draws the insertion point.
-- (void)drawInsertionPointInRect:(NSRect)rect color:(NSColor *)color turnedOn:(BOOL)flag;
+- (void)drawInsertionPointInRect:(NSRect)rect color:(NSColor *)color turnedOn:(BOOL)flag API_UNAVAILABLE(macCatalyst);
 /// Draws the background.
 - (void)drawViewBackgroundInRect:(NSRect)rect;
 /// Shows or hides the ruler.
