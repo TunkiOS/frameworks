@@ -2169,8 +2169,10 @@ extension AppKit::NSImage : Swift::_ExpressibleByImageLiteral {
 public typealias _ImageLiteralType = AppKit::NSImage
 @available(macOS 14.0, *)
 extension AppKit::NSMenuItemBadge {
+  /// The text the badge shows: its own string for a badge made with one; otherwise its count,
+  /// worded for its type ("2 updates", "4 new", "1 alert"), or nil when the count is 0.
   @objc dynamic public var stringValue: Swift::String? {
-    @objc get { fatalError("not implemented") }
+    @objc get { menuItemBadgeText(self) }
   }
 }
 @available(macOS 15.0, *)
