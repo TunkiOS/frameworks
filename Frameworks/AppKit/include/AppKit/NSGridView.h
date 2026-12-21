@@ -19,10 +19,6 @@ NS_SWIFT_UI_ACTOR
 
 /// Makes an empty grid with the frame.
 - (instancetype)initWithFrame:(NSRect)frameRect NS_DESIGNATED_INITIALIZER;
-/// Makes a grid of empty cells.
-+ (instancetype)gridViewWithNumberOfColumns:(NSInteger)columnCount rows:(NSInteger)rowCount;
-/// Makes a grid with a row for each array of views; an empty content view leaves a cell empty.
-+ (instancetype)gridViewWithViews:(NSArray<NSArray<NSView *> *> *)rows;
 /// How many rows there are.
 @property (readonly) NSInteger numberOfRows;
 /// How many columns there are.
@@ -68,6 +64,13 @@ NS_SWIFT_UI_ACTOR
 /// Makes the cells in the ranges one cell, showing the first one's view.
 - (void)mergeCellsInHorizontalRange:(NSRange)hRange verticalRange:(NSRange)vRange;
 
+@end
+
+@interface NSGridView (NSGridViewFactory)
+/// Makes a grid of empty cells.
++ (instancetype)gridViewWithNumberOfColumns:(NSInteger)columnCount rows:(NSInteger)rowCount;
+/// Makes a grid with a row for each array of views; an empty content view leaves a cell empty.
++ (instancetype)gridViewWithViews:(NSArray<NSArray<NSView *> *> *)rows;
 @end
 
 /// A row of a grid view.
