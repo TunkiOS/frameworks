@@ -19,6 +19,7 @@
 #import <AppKit/NSImage.h>
 #import <AppKit/NSImageCell.h>
 #import <AppKit/NSImageRep.h>
+#import <AppKit/NSLayoutConstraint.h>
 #import <AppKit/NSMenu.h>
 #import <AppKit/NSMenuItem.h>
 #import <AppKit/NSParagraphStyle.h>
