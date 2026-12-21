@@ -4729,6 +4729,7 @@ extension AppKit::NSMenu {
     @available(macOS 27.0, *)
     public typealias Subject = AppKit::NSMenu
   }
+  /// The typed form of `NSMenuDidEndTrackingNotification`: what the notification carries, as properties.
   public struct DidEndTrackingMessage {
     public static var name: Foundation::Notification.Foundation::Name {
     get { fatalError("not implemented") }
