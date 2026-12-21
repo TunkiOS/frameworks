@@ -3865,9 +3865,24 @@ extension AppKit::NSWindow {
     public static var name: Foundation::Notification.Foundation::Name {
     get { Notification.Name("NSWindowDidExposeNotification") }
   }
-    public var window: AppKit::NSWindow {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+    /// The window the notification carries.
+    public var window: AppKit::NSWindow
+    /// The part of the window that needs drawing.
+    public var exposedRect: Foundation::NSRect
+    /// A message with these values.
+    public init(window: AppKit::NSWindow, exposedRect: Foundation::NSRect) { self.window = window; self.exposedRect = exposedRect }
+    /// Reads the message from a posted notification; nil when the notification lacks what the message needs.
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSWindow.AppKit::DidExposeMessage? {
+      guard let window = notification.object as? NSWindow else { return nil }
+      guard let exposedRect = notification.userInfo?["NSExposedRect"] as? NSRect else { return nil }
+      return Self(window: window, exposedRect: exposedRect)
+    }
+    /// The notification that carries the message.
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSWindow.AppKit::DidExposeMessage) -> Foundation::Notification {
+      var info: [AnyHashable: Any] = [:]
+      info["NSExposedRect"] = message.exposedRect
+      return Notification(name: name, object: message.window, userInfo: info.isEmpty ? nil : info)
+    }
   }
     public var exposedRect: Foundation::NSRect {
     get { fatalError("not implemented") }
