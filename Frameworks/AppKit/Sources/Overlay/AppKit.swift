@@ -750,8 +750,9 @@ extension AppKit::NSSpellChecker {
   }
   /// The typed form of `NSSpellCheckerDidChangeAutomaticDashSubstitutionNotification`: what the notification carries, as properties.
   public struct DidChangeAutomaticDashSubstitutionMessage {
+    /// The name of the notification this message is posted as.
     public static var name: Foundation::Notification.Foundation::Name {
-    get { fatalError("not implemented") }
+    get { Notification.Name("NSSpellCheckerDidChangeAutomaticDashSubstitutionNotification") }
   }
     public init() { fatalError("not implemented") }
     @available(macOS 27.0, *)
