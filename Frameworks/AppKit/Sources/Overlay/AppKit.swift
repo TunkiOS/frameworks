@@ -2935,9 +2935,10 @@ public struct NSItemBadge : Swift::Equatable {
     get { itemBadgeIndicator }
     set { itemBadgeIndicator = newValue }
   }
+  /// The text the badge shows: the formatted count, the text, or nothing for the indicator.
   @available(macOS 26.0, *)
   public var text: Swift::String {
-    get { fatalError("not implemented") }
+    get { label }
   }
   @available(macOS 26.0, *)
   public static func == (lhs: AppKit::NSItemBadge, rhs: AppKit::NSItemBadge) -> Swift::Bool { fatalError("not implemented") }
