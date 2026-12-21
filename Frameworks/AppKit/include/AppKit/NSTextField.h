@@ -48,6 +48,8 @@ NS_SWIFT_UI_ACTOR
 - (instancetype)initWithFrame:(NSRect)frameRect NS_DESIGNATED_INITIALIZER;
 /// Makes an editable field with an empty frame.
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
+/// Makes a field from an archive, with the text field cell it was archived with.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 
 /// A label: not editable or selectable, without a border or background, aligned by the reading direction.
 + (NSTextField *)labelWithString:(NSString *)stringValue NS_SWIFT_NAME(label(string:));
