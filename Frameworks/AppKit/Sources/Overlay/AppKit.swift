@@ -1529,14 +1529,50 @@ open class NSTableViewDiffableDataSource<SectionIdentifierType, ItemIdentifierTy
     super.init()
     tableView.dataSource = self
   }
-  public init(tableView: AppKit::NSTableView, cellProvider: @escaping AppKit::NSTableViewDiffableDataSource<SectionIdentifierType, ItemIdentifierType>.AppKit::CellProvider) { fatalError("not implemented") }
-  public func snapshot() -> AppKit::NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType> { fatalError("not implemented") }
-  public func apply(_ snapshot: AppKit::NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType>, animatingDifferences: Swift::Bool, completion: (() -> Swift::Void)? = nil) { fatalError("not implemented") }
-  public func itemIdentifier(forRow row: Swift::Int) -> ItemIdentifierType? { fatalError("not implemented") }
-  public func row(forItemIdentifier identifier: ItemIdentifierType) -> Swift::Int? { fatalError("not implemented") }
-  public func sectionIdentifier(forRow row: Swift::Int) -> SectionIdentifierType? { fatalError("not implemented") }
-  public func row(forSectionIdentifier identifier: SectionIdentifierType) -> Swift::Int? { fatalError("not implemented") }
-  @_Concurrency::MainActor @preconcurrency @objc public func numberOfRows(in tableView: AppKit::NSTableView) -> Swift::Int { fatalError("not implemented") }
+  /// Lists the rows of the snapshot: a header row first in each section when there is a header provider, then its items.
+  private func layOutRows() {
+    var list: [Row] = []
+    let headers = sectionHeaderViewProvider != nil
+    for section in current.sectionIdentifiers {
+      if headers { list.append(.header(section)) }
+      list += current.itemIdentifiers(inSection: section).map { Row.item($0) }
+    }
+    rows = list
+  }
+  /// A copy of the snapshot shown.
+  public func snapshot() -> AppKit::NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType> { current }
+  /// Shows the snapshot: the table reloads. Without animation the completion runs before this returns; with it, on a later turn of the main queue.
+  public func apply(_ snapshot: AppKit::NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType>, animatingDifferences: Swift::Bool, completion: (() -> Swift::Void)? = nil) {
+    current = snapshot
+    layOutRows()
+    tableView?.reloadData()
+    guard let completion else { return }
+    if animatingDifferences {
+      DispatchQueue.main.async { completion() }
+    } else {
+      completion()
+    }
+  }
+  /// The item shown in the row; nil for a header row or a row past the end.
+  public func itemIdentifier(forRow row: Swift::Int) -> ItemIdentifierType? {
+    guard rows.indices.contains(row), case .item(let item) = rows[row] else { return nil }
+    return item
+  }
+  /// The row showing the item, or nil.
+  public func row(forItemIdentifier identifier: ItemIdentifierType) -> Swift::Int? {
+    rows.firstIndex { if case .item(let item) = $0 { item == identifier } else { false } }
+  }
+  /// The section whose header the row is; nil for item rows.
+  public func sectionIdentifier(forRow row: Swift::Int) -> SectionIdentifierType? {
+    guard rows.indices.contains(row), case .header(let section) = rows[row] else { return nil }
+    return section
+  }
+  /// The header row of the section, or nil when sections have no rows.
+  public func row(forSectionIdentifier identifier: SectionIdentifierType) -> Swift::Int? {
+    rows.firstIndex { if case .header(let section) = $0 { section == identifier } else { false } }
+  }
+  /// How many rows the snapshot makes.
+  @_Concurrency::MainActor @preconcurrency @objc public func numberOfRows(in tableView: AppKit::NSTableView) -> Swift::Int { rows.count }
 }
 @available(macOS 26.0, *)
 extension AppKit::NSWorkspace {
