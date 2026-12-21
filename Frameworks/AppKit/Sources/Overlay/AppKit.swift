@@ -2281,8 +2281,9 @@ extension AppKit::NSApplication {
   }
   /// The typed form of `NSApplicationWillBecomeActiveNotification`: what the notification carries, as properties.
   public struct WillBecomeActiveMessage {
+    /// The name of the notification this message is posted as.
     public static var name: Foundation::Notification.Foundation::Name {
-    get { fatalError("not implemented") }
+    get { Notification.Name("NSApplicationWillBecomeActiveNotification") }
   }
     public init() { fatalError("not implemented") }
     @available(macOS 27.0, *)
