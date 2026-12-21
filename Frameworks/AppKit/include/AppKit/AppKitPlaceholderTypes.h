@@ -53,7 +53,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSAppearance;
 @class NSAppleEventDescriptor;
 @class NSArray;
-@class NSArrayController;
 @class NSAttributeDescription;
 @class NSAttributedString;
 @class NSBackgroundExtensionView;
@@ -68,7 +67,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSButtonCell;
 @class NSButtonTouchBarItem;
 @class NSCIImageRep;
-@class NSCachedImageRep;
 @class NSCalendar;
 @class NSCandidateListTouchBarItem;
 @class NSCell;
@@ -91,9 +89,7 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSCollectionViewCompositionalLayout;
 @class NSCollectionViewCompositionalLayoutConfiguration;
 @class NSCollectionViewDiffableDataSource;
-@class NSCollectionViewFlowLayout;
 @class NSCollectionViewFlowLayoutInvalidationContext;
-@class NSCollectionViewGridLayout;
 @class NSCollectionViewItem;
 @class NSCollectionViewLayout;
 @class NSCollectionViewLayoutAttributes;
@@ -107,32 +103,24 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSColorPickerTouchBarItem;
 @class NSColorSampler;
 @class NSColorSpace;
-@class NSColorWell;
 @class NSComboBox;
-@class NSComboBoxCell;
 @class NSComboButton;
 @class NSControl;
-@class NSController;
 @class NSCursor;
-@class NSCustomImageRep;
 @class NSCustomTouchBarItem;
 @class NSData;
 @class NSDataAsset;
 @class NSDate;
-@class NSDatePicker;
-@class NSDatePickerCell;
 @class NSDictionary;
 @class NSDictionaryController;
 @class NSDictionaryControllerKeyValuePair;
 @class NSDiffableDataSourceSnapshot;
 @class NSDockTile;
 @class NSDocument;
-@class NSDocumentController;
 @class NSDraggingImageComponent;
 @class NSDraggingItem;
 @class NSDraggingSession;
 @class NSDrawer;
-@class NSEPSImageRep;
 @class NSEntityDescription;
 @class NSError;
 @class NSEvent;
@@ -147,7 +135,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSFontDescriptor;
 @class NSFontManager;
 @class NSFontPanel;
-@class NSForm;
 @class NSFormCell;
 @class NSFormatter;
 @class NSGestureRecognizer;
@@ -155,17 +142,13 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSGlassEffectView;
 @class NSGlyphGenerator;
 @class NSGlyphInfo;
-@class NSGradient;
 @class NSGraphicsContext;
 @class NSGridCell;
 @class NSGridColumn;
 @class NSGridRow;
-@class NSGridView;
 @class NSGroupTouchBarItem;
 @class NSHapticFeedbackManager;
-@class NSHelpManager;
 @class NSImage;
-@class NSImageCell;
 @class NSImageRep;
 @class NSImageSymbolConfiguration;
 @class NSImageView;
@@ -175,15 +158,12 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSInputServer;
 @class NSItemBadge;
 @class NSItemProvider;
-@class NSLayoutAnchor;
 @class NSLayoutConstraint;
 @class NSLayoutDimension;
 @class NSLayoutGuide;
 @class NSLayoutManager;
 @class NSLayoutXAxisAnchor;
 @class NSLayoutYAxisAnchor;
-@class NSLevelIndicator;
-@class NSLevelIndicatorCell;
 @class NSLocale;
 @class NSLock;
 @class NSMagnificationGestureRecognizer;
@@ -194,7 +174,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSMenu;
 @class NSMenuItem;
 @class NSMenuItemBadge;
-@class NSMenuItemCell;
 @class NSMenuToolbarItem;
 @class NSMovie;
 @class NSMutableArray;
@@ -209,7 +188,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSNibOutletConnector;
 @class NSNotification;
 @class NSNotificationCenter;
-@class NSObjectController;
 @class NSOpenGLContext;
 @class NSOpenGLLayer;
 @class NSOpenGLPixelBuffer;
@@ -218,12 +196,9 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSOpenPanel;
 @class NSOperationQueue;
 @class NSOrthography;
-@class NSOutlineView;
-@class NSPDFImageRep;
 @class NSPDFInfo;
 @class NSPDFPanel;
 @class NSPICTImageRep;
-@class NSPageController;
 @class NSPageLayout;
 @class NSPanGestureRecognizer;
 @class NSPanel;
@@ -237,9 +212,7 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSPersistentDocument;
 @class NSPickerTouchBarItem;
 @class NSPointerArray;
-@class NSPopUpButton;
 @class NSPopUpButtonCell;
-@class NSPopover;
 @class NSPopoverTouchBarItem;
 @class NSPredicate;
 @class NSPredicateEditor;
@@ -279,10 +252,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSSearchField;
 @class NSSearchFieldCell;
 @class NSSearchToolbarItem;
-@class NSSecureTextField;
-@class NSSecureTextFieldCell;
-@class NSSegmentedCell;
-@class NSSegmentedControl;
 @class NSSet;
 @class NSShadow;
 @class NSSharingCollaborationModeRestriction;
@@ -293,32 +262,23 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSSlider;
 @class NSSliderAccessory;
 @class NSSliderAccessoryBehavior;
-@class NSSliderCell;
 @class NSSliderTouchBarItem;
 @class NSSortDescriptor;
 @class NSSound;
 @class NSSpeechRecognizer;
 @class NSSpeechSynthesizer;
-@class NSSpellChecker;
 @class NSSplitView;
-@class NSSplitViewController;
-@class NSSplitViewItem;
 @class NSSplitViewItemAccessoryViewController;
-@class NSStackView;
 @class NSStatusBar;
 @class NSStatusBarButton;
 @class NSStatusItem;
 @class NSStatusItemExpandedInterfaceSession;
-@class NSStepper;
-@class NSStepperCell;
 @class NSStepperTouchBarItem;
 @class NSStoryboard;
-@class NSStoryboardSegue;
 @class NSString;
 @class NSStringDrawingContext;
 @class NSSwitch;
 @class NSTabView;
-@class NSTabViewController;
 @class NSTabViewItem;
 @class NSTableCellView;
 @class NSTableColumn;
@@ -355,9 +315,7 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSTextSelectionManager;
 @class NSTextSelectionNavigation;
 @class NSTextStorage;
-@class NSTextTab;
 @class NSTextTable;
-@class NSTextTableBlock;
 @class NSTextView;
 @class NSTextViewportLayoutController;
 @class NSTimeZone;
@@ -368,7 +326,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSTokenFieldCell;
 @class NSToolbar;
 @class NSToolbarItem;
-@class NSToolbarItemGroup;
 @class NSTouch;
 @class NSTouchBar;
 @class NSTouchBarItem;
@@ -382,7 +339,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSUndoManager;
 @class NSUserActivity;
 @class NSUserDefaults;
-@class NSUserDefaultsController;
 @class NSUserInterfaceCompressionOptions;
 @class NSValue;
 @class NSView;
@@ -392,12 +348,10 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSViewCornerRadii;
 @class NSViewCornerRadius;
 @class NSViewLayoutRegion;
-@class NSVisualEffectView;
 @class NSWindow;
 @class NSWindowController;
 @class NSWindowTab;
 @class NSWindowTabGroup;
-@class NSWorkspace;
 @class NSWorkspaceAuthorization;
 @class NSWorkspaceOpenConfiguration;
 @class NSWritingToolsCoordinator;
@@ -456,13 +410,10 @@ NS_ASSUME_NONNULL_BEGIN
 @protocol NSComboBoxDataSource;
 @protocol NSComboBoxDelegate;
 @protocol NSDatePickerCellDelegate;
-@protocol NSDockTilePlugIn;
 @protocol NSDraggingDestination;
 @protocol NSDraggingInfo;
 @protocol NSDraggingSource;
 @protocol NSDrawerDelegate;
-@protocol NSEditor;
-@protocol NSEditorRegistration;
 @protocol NSExtensionRequestHandling;
 @protocol NSFilePromiseProviderDelegate;
 @protocol NSFontChanging;
@@ -482,8 +433,6 @@ NS_ASSUME_NONNULL_BEGIN
 @protocol NSOutlineViewDelegate;
 @protocol NSPageControllerDelegate;
 @protocol NSPasteboardItemDataProvider;
-@protocol NSPasteboardReading;
-@protocol NSPasteboardTypeOwner;
 @protocol NSPasteboardWriting;
 @protocol NSPathCellDelegate;
 @protocol NSPathControlDelegate;
@@ -495,7 +444,6 @@ NS_ASSUME_NONNULL_BEGIN
 @protocol NSScrubberDelegate;
 @protocol NSScrubberFlowLayoutDelegate;
 @protocol NSSearchFieldDelegate;
-@protocol NSSeguePerforming;
 @protocol NSServicesMenuRequestor;
 @protocol NSSharingServiceDelegate;
 @protocol NSSharingServicePickerDelegate;
@@ -508,7 +456,6 @@ NS_ASSUME_NONNULL_BEGIN
 @protocol NSSpringLoadingDestination;
 @protocol NSStackViewDelegate;
 @protocol NSStandardKeyBindingResponding;
-@protocol NSStatusItemExpandedInterfaceDelegate;
 @protocol NSTabViewDelegate;
 @protocol NSTableViewDataSource;
 @protocol NSTableViewDelegate;
@@ -622,14 +569,6 @@ enum NSColorRenderingIntent : NSInteger {
  NSColorRenderingIntentRelativeColorimetric ,
  NSColorRenderingIntentPerceptual ,
  NSColorRenderingIntentSaturation
-};
-
-enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSWindow.Depth"))) NSWindowDepth : int32_t;
-typedef enum NSWindowDepth NSWindowDepth __attribute__((swift_name("NSWindow.Depth")));
-enum __attribute__((swift_name("NSWindow.Depth"))) NSWindowDepth : int32_t {
- NSWindowDepthTwentyfourBitRGB = 520,
- NSWindowDepthSixtyfourBitRGB = 528,
- NSWindowDepthOnehundredtwentyeightBitRGB = 544
 };
 
 enum __attribute__((enum_extensibility(open))) NSDisplayGamut : NSInteger;
@@ -965,44 +904,9 @@ enum {
  NSModeSwitchFunctionKey = 63303
 };
 
-typedef NSString *NSPasteboardType __attribute__((swift_wrapper(struct))) __attribute__((swift_name("NSPasteboard.PasteboardType")));
-typedef NSString *NSPasteboardName __attribute__((swift_wrapper(struct))) __attribute__((swift_name("NSPasteboard.Name")));
-enum __attribute__((enum_extensibility(open))) NSPasteboardAccessBehavior : NSInteger;
-
-typedef enum NSPasteboardAccessBehavior NSPasteboardAccessBehavior;
-
-enum __attribute__((swift_name("NSPasteboard.AccessBehavior"))) NSPasteboardAccessBehavior : NSInteger {
- NSPasteboardAccessBehaviorDefault = 0,
- NSPasteboardAccessBehaviorAsk = 1,
- NSPasteboardAccessBehaviorAlwaysAllow = 2,
- NSPasteboardAccessBehaviorAlwaysDeny = 3
-};
-
 typedef NSString *NSPasteboardDetectionPattern __attribute__((swift_wrapper(enum)));
 
 typedef NSString *NSPasteboardMetadataType __attribute__((swift_wrapper(enum)));
-
-enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSPasteboard.ContentsOptions"))) NSPasteboardContentsOptions : NSUInteger;
-typedef enum NSPasteboardContentsOptions NSPasteboardContentsOptions __attribute__((swift_name("NSPasteboard.ContentsOptions")));
-enum __attribute__((swift_name("NSPasteboard.ContentsOptions"))) NSPasteboardContentsOptions : NSUInteger {
- NSPasteboardContentsCurrentHostOnly = 1 << 0
-};
-
-typedef NSString *NSPasteboardReadingOptionKey __attribute__((swift_wrapper(enum))) __attribute__((swift_name("NSPasteboard.ReadingOptionKey")));
-enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSPasteboard.WritingOptions"))) NSPasteboardWritingOptions : NSUInteger;
-typedef enum NSPasteboardWritingOptions NSPasteboardWritingOptions __attribute__((swift_name("NSPasteboard.WritingOptions")));
-enum __attribute__((swift_name("NSPasteboard.WritingOptions"))) NSPasteboardWritingOptions : NSUInteger {
- NSPasteboardWritingPromised = 1 << 9
-};
-
-enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSPasteboard.ReadingOptions"))) NSPasteboardReadingOptions : NSUInteger;
-typedef enum NSPasteboardReadingOptions NSPasteboardReadingOptions __attribute__((swift_name("NSPasteboard.ReadingOptions")));
-enum __attribute__((swift_name("NSPasteboard.ReadingOptions"))) NSPasteboardReadingOptions : NSUInteger {
- NSPasteboardReadingAsData = 0,
- NSPasteboardReadingAsString = 1 << 0,
- NSPasteboardReadingAsPropertyList = 1 << 1,
- NSPasteboardReadingAsKeyedArchive = 1 << 2
-};
 
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSApplication.ActivationOptions"))) NSApplicationActivationOptions : NSUInteger;
 typedef enum NSApplicationActivationOptions NSApplicationActivationOptions __attribute__((swift_name("NSApplication.ActivationOptions")));
@@ -1011,7 +915,6 @@ enum __attribute__((swift_name("NSApplication.ActivationOptions"))) NSApplicatio
  NSApplicationActivateIgnoringOtherApps = 1 << 1
 };
 
-typedef NSString *NSNibName __attribute__((swift_bridged_typedef)) __attribute__((swift_name("NSNib.Name")));
 typedef NSString *NSUserInterfaceItemIdentifier __attribute__((swift_wrapper(struct)));
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSAnimation.Curve"))) NSAnimationCurve : NSUInteger;
@@ -1622,7 +1525,6 @@ enum {
  NSRunContinuesResponse = (-1002)
 };
 
-typedef NSString *NSColorListName __attribute__((swift_bridged_typedef)) __attribute__((swift_name("NSColorList.Name")));
 static const NSAppKitVersion NSAppKitVersionNumberWithPatternColorLeakFix = 641.;
 
 typedef NSString *NSHelpBookName __attribute__((swift_bridged_typedef)) __attribute__((swift_name("NSHelpManager.BookName")));
@@ -1735,11 +1637,6 @@ enum __attribute__((swift_name("NSPopover.Behavior"))) NSPopoverBehavior : NSInt
 };
 
 typedef NSString *NSPopoverCloseReasonValue __attribute__((swift_wrapper(enum))) __attribute__((swift_name("NSPopover.CloseReason")));
-typedef NSString *NSStoryboardName __attribute__((swift_bridged_typedef)) __attribute__((swift_name("NSStoryboard.Name")));
-typedef NSString *NSStoryboardSceneIdentifier __attribute__((swift_bridged_typedef)) __attribute__((swift_name("NSStoryboard.SceneIdentifier")));
-typedef id _Nullable (^NSStoryboardControllerCreator)(NSCoder * _Nonnull __strong);
-
-typedef NSString *NSStoryboardSegueIdentifier __attribute__((swift_bridged_typedef)) __attribute__((swift_name("NSStoryboardSegue.Identifier")));
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSViewController.TransitionOptions"))) NSViewControllerTransitionOptions : NSUInteger;
 typedef enum NSViewControllerTransitionOptions NSViewControllerTransitionOptions __attribute__((swift_name("NSViewController.TransitionOptions")));
 enum __attribute__((swift_name("NSViewController.TransitionOptions"))) NSViewControllerTransitionOptions : NSUInteger {
@@ -1874,8 +1771,6 @@ typedef void (^NSCollectionLayoutSectionVisibleItemsInvalidationHandler)(NSArray
 typedef NSArray<NSCollectionLayoutGroupCustomItem *> * _Nonnull (^NSCollectionLayoutGroupCustomItemProvider)(id<NSCollectionLayoutEnvironment> _Nonnull __strong);
 
 typedef NSString *NSCollectionViewTransitionLayoutAnimatedKey __attribute__((swift_bridged_typedef)) __attribute__((swift_name("NSCollectionViewTransitionLayout.AnimatedKey")));
-typedef NSCollectionViewItem * _Nullable (^NSCollectionViewDiffableDataSourceItemProvider)(NSCollectionView * _Nonnull __strong, NSIndexPath * _Nonnull __strong, id _Nonnull __strong);
-
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) NSHorizontalDirections : NSUInteger;
 
 typedef enum NSHorizontalDirections NSHorizontalDirections;
@@ -1895,8 +1790,6 @@ enum NSVerticalDirections : NSUInteger {
  NSVerticalDirectionsDown = (1 << 1),
  NSVerticalDirectionsAll = (NSVerticalDirectionsUp | NSVerticalDirectionsDown)
 };
-
-static const NSAppKitVersion NSAppKitVersionNumberWithDockTilePlugInSupport = 1001.;
 
 typedef uint32_t NSFontSymbolicTraits;
 
@@ -2323,17 +2216,6 @@ enum __attribute__((swift_name("NSBitmapImageRep.TIFFCompression"))) NSTIFFCompr
  NSTIFFCompressionOldJPEG = 32865
 };
 
-enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSBitmapImageRep.FileType"))) NSBitmapImageFileType : NSUInteger;
-typedef enum NSBitmapImageFileType NSBitmapImageFileType __attribute__((swift_name("NSBitmapImageRep.FileType")));
-enum __attribute__((swift_name("NSBitmapImageRep.FileType"))) NSBitmapImageFileType : NSUInteger {
- NSBitmapImageFileTypeTIFF ,
- NSBitmapImageFileTypeBMP ,
- NSBitmapImageFileTypeGIF ,
- NSBitmapImageFileTypeJPEG ,
- NSBitmapImageFileTypePNG ,
- NSBitmapImageFileTypeJPEG2000
-};
-
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSBitmapImageRep.LoadStatus"))) NSImageRepLoadStatus : NSInteger;
 typedef enum NSImageRepLoadStatus NSImageRepLoadStatus __attribute__((swift_name("NSBitmapImageRep.LoadStatus")));
 enum __attribute__((swift_name("NSBitmapImageRep.LoadStatus"))) NSImageRepLoadStatus : NSInteger {
@@ -2351,19 +2233,6 @@ enum : NSUInteger {
  NSBitmapFormatSixteenBitBigEndian = 1024,
  NSBitmapFormatThirtyTwoBitBigEndian = 2048
 };
-
-typedef NSString *NSBitmapImageRepPropertyKey __attribute__((swift_wrapper(struct))) __attribute__((swift_name("NSBitmapImageRep.PropertyKey")));
-static const NSBitmapImageFileType NSTIFFFileType = NSBitmapImageFileTypeTIFF;
-
-static const NSBitmapImageFileType NSBMPFileType = NSBitmapImageFileTypeBMP;
-
-static const NSBitmapImageFileType NSGIFFileType = NSBitmapImageFileTypeGIF;
-
-static const NSBitmapImageFileType NSJPEGFileType = NSBitmapImageFileTypeJPEG;
-
-static const NSBitmapImageFileType NSPNGFileType = NSBitmapImageFileTypePNG;
-
-static const NSBitmapImageFileType NSJPEG2000FileType = NSBitmapImageFileTypeJPEG2000;
 
 static const NSAppKitVersion NSAppKitVersionNumberWithContinuousScrollingBrowser = 680.;
 
@@ -2435,12 +2304,6 @@ enum __attribute__((enum_extensibility(open))) NSColorWellStyle : NSInteger;
 
 typedef enum NSColorWellStyle NSColorWellStyle;
 
-enum __attribute__((swift_name("NSColorWell.Style"))) NSColorWellStyle : NSInteger {
- NSColorWellStyleDefault = 0,
- NSColorWellStyleMinimal ,
- NSColorWellStyleExpanded
-};
-
 enum __attribute__((enum_extensibility(closed))) NSCursorFrameResizePosition : NSUInteger;
 
 typedef enum NSCursorFrameResizePosition NSCursorFrameResizePosition;
@@ -2458,13 +2321,6 @@ enum NSCursorFrameResizeDirections : NSUInteger {
 static const NSAppKitVersion NSAppKitVersionNumberWithCursorSizeSupport = 682.;
 
 typedef NSString *NSDraggingImageComponentKey __attribute__((swift_wrapper(struct))) __attribute__((swift_name("NSDraggingItem.ImageComponentKey")));
-enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSGradient.DrawingOptions"))) NSGradientDrawingOptions : NSUInteger;
-typedef enum NSGradientDrawingOptions NSGradientDrawingOptions __attribute__((swift_name("NSGradient.DrawingOptions")));
-enum __attribute__((swift_name("NSGradient.DrawingOptions"))) NSGradientDrawingOptions : NSUInteger {
- NSGradientDrawsBeforeStartingLocation = (1 << 0),
- NSGradientDrawsAfterEndingLocation = (1 << 1)
-};
-
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSGestureRecognizer.State"))) NSGestureRecognizerState : NSInteger;
 typedef enum NSGestureRecognizerState NSGestureRecognizerState __attribute__((swift_name("NSGestureRecognizer.State")));
 enum __attribute__((swift_name("NSGestureRecognizer.State"))) NSGestureRecognizerState : NSInteger {
@@ -2731,11 +2587,6 @@ enum __attribute__((enum_extensibility(open))) NSPageLayoutResult : NSInteger;
 
 typedef enum NSPageLayoutResult NSPageLayoutResult;
 
-enum __attribute__((swift_name("NSPageLayout.Result"))) NSPageLayoutResult : NSInteger {
- NSPageLayoutResultCancelled = 0,
- NSPageLayoutResultChanged
-};
-
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSPopUpButton.ArrowPosition"))) NSPopUpArrowPosition : NSUInteger;
 typedef enum NSPopUpArrowPosition NSPopUpArrowPosition __attribute__((swift_name("NSPopUpButton.ArrowPosition")));
 enum __attribute__((swift_name("NSPopUpButton.ArrowPosition"))) NSPopUpArrowPosition : NSUInteger {
@@ -2763,11 +2614,6 @@ enum __attribute__((swift_name("NSPrintOperation.RenderingQuality"))) NSPrintRen
 enum __attribute__((enum_extensibility(open))) NSPrintPanelResult : NSInteger;
 
 typedef enum NSPrintPanelResult NSPrintPanelResult;
-
-enum __attribute__((swift_name("NSPrintPanel.Result"))) NSPrintPanelResult : NSInteger {
- NSPrintPanelResultCancelled = 0,
- NSPrintPanelResultPrinted
-};
 
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSPrintPanel.Options"))) NSPrintPanelOptions : NSUInteger;
 typedef enum NSPrintPanelOptions NSPrintPanelOptions __attribute__((swift_name("NSPrintPanel.Options")));
@@ -2899,28 +2745,6 @@ enum __attribute__((swift_name("NSScrollView.FindBarPosition"))) NSScrollViewFin
  NSScrollViewFindBarPositionBelowContent = 2
 };
 
-enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSSegmentedControl.SwitchTracking"))) NSSegmentSwitchTracking : NSUInteger;
-typedef enum NSSegmentSwitchTracking NSSegmentSwitchTracking __attribute__((swift_name("NSSegmentedControl.SwitchTracking")));
-enum __attribute__((swift_name("NSSegmentedControl.SwitchTracking"))) NSSegmentSwitchTracking : NSUInteger {
- NSSegmentSwitchTrackingSelectOne = 0,
- NSSegmentSwitchTrackingSelectAny = 1,
- NSSegmentSwitchTrackingMomentary = 2,
- NSSegmentSwitchTrackingMomentaryAccelerator = 3
-};
-
-enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSSegmentedControl.Style"))) NSSegmentStyle : NSInteger;
-typedef enum NSSegmentStyle NSSegmentStyle __attribute__((swift_name("NSSegmentedControl.Style")));
-enum __attribute__((swift_name("NSSegmentedControl.Style"))) NSSegmentStyle : NSInteger {
- NSSegmentStyleAutomatic = 0,
- NSSegmentStyleRounded = 1,
- NSSegmentStyleRoundRect = 3,
- NSSegmentStyleTexturedSquare = 4,
- NSSegmentStyleSmallSquare = 6,
- NSSegmentStyleSeparated = 8,
- NSSegmentStyleTexturedRounded = 2,
- NSSegmentStyleCapsule = 5
-};
-
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSSegmentedControl.Distribution"))) NSSegmentDistribution : NSInteger;
 typedef enum NSSegmentDistribution NSSegmentDistribution __attribute__((swift_name("NSSegmentedControl.Distribution")));
 enum __attribute__((swift_name("NSSegmentedControl.Distribution"))) NSSegmentDistribution : NSInteger {
@@ -2934,12 +2758,6 @@ enum __attribute__((enum_extensibility(open))) NSSegmentedControlRole : NSIntege
 
 typedef enum NSSegmentedControlRole NSSegmentedControlRole;
 
-enum __attribute__((swift_name("NSSegmentedControl.Role"))) NSSegmentedControlRole : NSInteger {
- NSSegmentedControlRoleAutomatic = 0,
- NSSegmentedControlRoleTabs = 1,
- NSSegmentedControlRoleValueSelection = 2
-};
-
 enum __attribute__((enum_extensibility(open))) NSSharingCollaborationMode : NSInteger;
 
 typedef enum NSSharingCollaborationMode NSSharingCollaborationMode;
@@ -2948,34 +2766,6 @@ enum NSSharingCollaborationMode : NSInteger {
  NSSharingCollaborationModeSendCopy ,
  NSSharingCollaborationModeCollaborate
 };
-
-enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSSlider.TickMarkPosition"))) NSTickMarkPosition : NSUInteger;
-typedef enum NSTickMarkPosition NSTickMarkPosition __attribute__((swift_name("NSSlider.TickMarkPosition")));
-enum __attribute__((swift_name("NSSlider.TickMarkPosition"))) NSTickMarkPosition : NSUInteger {
- NSTickMarkPositionBelow = 0,
- NSTickMarkPositionAbove = 1,
- NSTickMarkPositionLeading = NSTickMarkPositionAbove,
- NSTickMarkPositionTrailing = NSTickMarkPositionBelow
-};
-
-enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSSlider.SliderType"))) NSSliderType : NSUInteger;
-typedef enum NSSliderType NSSliderType __attribute__((swift_name("NSSlider.SliderType")));
-enum __attribute__((swift_name("NSSlider.SliderType"))) NSSliderType : NSUInteger {
- NSSliderTypeLinear = 0,
- NSSliderTypeCircular = 1
-};
-
-static const NSTickMarkPosition NSTickMarkBelow = NSTickMarkPositionBelow;
-
-static const NSTickMarkPosition NSTickMarkAbove = NSTickMarkPositionAbove;
-
-static const NSTickMarkPosition NSTickMarkLeft = NSTickMarkPositionLeading;
-
-static const NSTickMarkPosition NSTickMarkRight = NSTickMarkPositionTrailing;
-
-static const NSSliderType NSLinearSlider = NSSliderTypeLinear;
-
-static const NSSliderType NSCircularSlider = NSSliderTypeCircular;
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSStackView.Gravity"))) NSStackViewGravity : NSInteger;
 typedef enum NSStackViewGravity NSStackViewGravity __attribute__((swift_name("NSStackView.Gravity")));
@@ -3255,45 +3045,6 @@ static const NSTokenStyle NSPlainTextTokenStyle = NSTokenStyleNone;
 
 static const NSTokenStyle NSRoundedTokenStyle = NSTokenStyleRounded;
 
-typedef NSString *NSToolbarIdentifier __attribute__((swift_bridged_typedef)) __attribute__((swift_name("NSToolbar.Identifier")));
-typedef NSString *NSToolbarItemIdentifier __attribute__((swift_wrapper(struct))) __attribute__((swift_name("NSToolbarItem.Identifier")));
-typedef NSString *NSToolbarUserInfoKey __attribute__((swift_wrapper(enum)));
-
-enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSToolbar.DisplayMode"))) NSToolbarDisplayMode : NSUInteger;
-typedef enum NSToolbarDisplayMode NSToolbarDisplayMode __attribute__((swift_name("NSToolbar.DisplayMode")));
-enum __attribute__((swift_name("NSToolbar.DisplayMode"))) NSToolbarDisplayMode : NSUInteger {
- NSToolbarDisplayModeDefault,
- NSToolbarDisplayModeIconAndLabel,
- NSToolbarDisplayModeIconOnly,
- NSToolbarDisplayModeLabelOnly
-};
-
-enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSToolbar.SizeMode"))) NSToolbarSizeMode : NSUInteger;
-typedef enum NSToolbarSizeMode NSToolbarSizeMode __attribute__((swift_name("NSToolbar.SizeMode")));
-enum __attribute__((swift_name("NSToolbar.SizeMode"))) NSToolbarSizeMode : NSUInteger {
- NSToolbarSizeModeDefault,
- NSToolbarSizeModeRegular,
- NSToolbarSizeModeSmall
-};
-
-enum __attribute__((enum_extensibility(open))) NSToolbarItemStyle : NSInteger;
-
-typedef enum NSToolbarItemStyle NSToolbarItemStyle;
-
-enum __attribute__((swift_name("NSToolbarItem.Style"))) NSToolbarItemStyle : NSInteger {
- NSToolbarItemStylePlain,
- NSToolbarItemStyleProminent
-};
-
-typedef NSInteger NSToolbarItemVisibilityPriority __attribute__((swift_wrapper(struct))) __attribute__((swift_name("NSToolbarItem.VisibilityPriority")));
-static const NSToolbarItemVisibilityPriority NSToolbarItemVisibilityPriorityStandard = 0;
-
-static const NSToolbarItemVisibilityPriority NSToolbarItemVisibilityPriorityLow = -1000;
-
-static const NSToolbarItemVisibilityPriority NSToolbarItemVisibilityPriorityHigh = 1000;
-
-static const NSToolbarItemVisibilityPriority NSToolbarItemVisibilityPriorityUser = 2000;
-
 enum __attribute__((enum_extensibility(open))) NSViewLayoutRegionAdaptivityAxis : NSInteger;
 
 typedef enum NSViewLayoutRegionAdaptivityAxis NSViewLayoutRegionAdaptivityAxis;
@@ -3381,54 +3132,6 @@ enum __attribute__((swift_name("NSTableView.DropOperation"))) NSTableViewDropOpe
  NSTableViewDropAbove
 };
 
-enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTableView.ColumnAutoresizingStyle"))) NSTableViewColumnAutoresizingStyle : NSUInteger;
-typedef enum NSTableViewColumnAutoresizingStyle NSTableViewColumnAutoresizingStyle __attribute__((swift_name("NSTableView.ColumnAutoresizingStyle")));
-enum __attribute__((swift_name("NSTableView.ColumnAutoresizingStyle"))) NSTableViewColumnAutoresizingStyle : NSUInteger {
- NSTableViewNoColumnAutoresizing = 0,
- NSTableViewUniformColumnAutoresizingStyle ,
- NSTableViewSequentialColumnAutoresizingStyle ,
- NSTableViewReverseSequentialColumnAutoresizingStyle ,
- NSTableViewLastColumnOnlyAutoresizingStyle ,
- NSTableViewFirstColumnOnlyAutoresizingStyle
-};
-
-enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTableView.GridLineStyle"))) NSTableViewGridLineStyle : NSUInteger;
-typedef enum NSTableViewGridLineStyle NSTableViewGridLineStyle __attribute__((swift_name("NSTableView.GridLineStyle")));
-enum __attribute__((swift_name("NSTableView.GridLineStyle"))) NSTableViewGridLineStyle : NSUInteger {
- NSTableViewGridNone = 0,
- NSTableViewSolidVerticalGridLineMask = 1 << 0,
- NSTableViewSolidHorizontalGridLineMask = 1 << 1,
- NSTableViewDashedHorizontalGridLineMask = 1 << 3
-};
-
-enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTableView.RowSizeStyle"))) NSTableViewRowSizeStyle : NSInteger;
-typedef enum NSTableViewRowSizeStyle NSTableViewRowSizeStyle __attribute__((swift_name("NSTableView.RowSizeStyle")));
-enum __attribute__((swift_name("NSTableView.RowSizeStyle"))) NSTableViewRowSizeStyle : NSInteger {
- NSTableViewRowSizeStyleDefault = -1,
- NSTableViewRowSizeStyleCustom = 0,
- NSTableViewRowSizeStyleSmall = 1,
- NSTableViewRowSizeStyleMedium = 2,
- NSTableViewRowSizeStyleLarge = 3
-};
-
-enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTableView.Style"))) NSTableViewStyle : NSInteger;
-typedef enum NSTableViewStyle NSTableViewStyle __attribute__((swift_name("NSTableView.Style")));
-enum __attribute__((swift_name("NSTableView.Style"))) NSTableViewStyle : NSInteger {
- NSTableViewStyleAutomatic ,
- NSTableViewStyleFullWidth ,
- NSTableViewStyleInset ,
- NSTableViewStyleSourceList ,
- NSTableViewStylePlain
-};
-
-enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTableView.SelectionHighlightStyle"))) NSTableViewSelectionHighlightStyle : NSInteger;
-typedef enum NSTableViewSelectionHighlightStyle NSTableViewSelectionHighlightStyle __attribute__((swift_name("NSTableView.SelectionHighlightStyle")));
-enum __attribute__((swift_name("NSTableView.SelectionHighlightStyle"))) NSTableViewSelectionHighlightStyle : NSInteger {
- NSTableViewSelectionHighlightStyleNone = -1,
- NSTableViewSelectionHighlightStyleRegular = 0,
- NSTableViewSelectionHighlightStyleSourceList = 1
-};
-
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTableView.DraggingDestinationFeedbackStyle"))) NSTableViewDraggingDestinationFeedbackStyle : NSInteger;
 typedef enum NSTableViewDraggingDestinationFeedbackStyle NSTableViewDraggingDestinationFeedbackStyle __attribute__((swift_name("NSTableView.DraggingDestinationFeedbackStyle")));
 enum __attribute__((swift_name("NSTableView.DraggingDestinationFeedbackStyle"))) NSTableViewDraggingDestinationFeedbackStyle : NSInteger {
@@ -3457,16 +3160,6 @@ enum __attribute__((swift_name("NSTableView.AnimationOptions"))) NSTableViewAnim
  NSTableViewAnimationSlideLeft = 48,
  NSTableViewAnimationSlideRight = 64
 };
-
-enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTableColumn.ResizingOptions"))) NSTableColumnResizingOptions : NSUInteger;
-typedef enum NSTableColumnResizingOptions NSTableColumnResizingOptions __attribute__((swift_name("NSTableColumn.ResizingOptions")));
-enum __attribute__((swift_name("NSTableColumn.ResizingOptions"))) NSTableColumnResizingOptions : NSUInteger {
- NSTableColumnNoResizing = 0,
- NSTableColumnAutoresizingMask = (1 << 0),
- NSTableColumnUserResizingMask = (1 << 1)
-};
-
-typedef NSTableRowView * _Nonnull (^NSTableViewDiffableDataSourceRowProvider)(NSTableView * _Nonnull __strong, NSInteger, id _Nonnull __strong);
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTableViewRowAction.Style"))) NSTableViewRowActionStyle : NSInteger;
 typedef enum NSTableViewRowActionStyle NSTableViewRowActionStyle __attribute__((swift_name("NSTableViewRowAction.Style")));
@@ -3574,13 +3267,6 @@ enum {
 
 typedef NSUInteger NSInterfaceStyle;
 
-enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSProgressIndicator.Style"))) NSProgressIndicatorStyle : NSUInteger;
-typedef enum NSProgressIndicatorStyle NSProgressIndicatorStyle __attribute__((swift_name("NSProgressIndicator.Style")));
-enum __attribute__((swift_name("NSProgressIndicator.Style"))) NSProgressIndicatorStyle : NSUInteger {
- NSProgressIndicatorStyleBar = 0,
- NSProgressIndicatorStyleSpinning = 1
-};
-
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSProgressIndicator.Thickness"))) NSProgressIndicatorThickness : NSUInteger;
 typedef enum NSProgressIndicatorThickness NSProgressIndicatorThickness __attribute__((swift_name("NSProgressIndicator.Thickness")));
 enum __attribute__((swift_name("NSProgressIndicator.Thickness"))) NSProgressIndicatorThickness : NSUInteger {
@@ -3589,10 +3275,6 @@ enum __attribute__((swift_name("NSProgressIndicator.Thickness"))) NSProgressIndi
  NSProgressIndicatorPreferredLargeThickness = 18,
  NSProgressIndicatorPreferredAquaThickness = 12
 };
-
-static const NSProgressIndicatorStyle NSProgressIndicatorBarStyle = NSProgressIndicatorStyleBar;
-
-static const NSProgressIndicatorStyle NSProgressIndicatorSpinningStyle = NSProgressIndicatorStyleSpinning;
 
 static const NSAppKitVersion NSAppKitVersionNumberWithDirectionalTabs = 631.;
 
@@ -3641,18 +3323,6 @@ enum __attribute__((swift_name("NSTabViewItem.State"))) NSTabState : NSUInteger 
  NSSelectedTab = 0,
  NSBackgroundTab = 1,
  NSPressedTab = 2
-};
-
-static const CGFloat NSVariableStatusItemLength = -1.;
-
-static const CGFloat NSSquareStatusItemLength = -2.;
-
-typedef NSString *NSStatusItemAutosaveName __attribute__((swift_bridged_typedef)) __attribute__((swift_name("NSStatusItem.AutosaveName")));
-enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSStatusItem.Behavior"))) NSStatusItemBehavior : NSUInteger;
-typedef enum NSStatusItemBehavior NSStatusItemBehavior __attribute__((swift_name("NSStatusItem.Behavior")));
-enum __attribute__((swift_name("NSStatusItem.Behavior"))) NSStatusItemBehavior : NSUInteger {
- NSStatusItemBehaviorRemovalAllowed = (1 << 1),
- NSStatusItemBehaviorTerminationOnRemoval = (1 << 2)
 };
 
 typedef NSString *NSSoundName __attribute__((swift_bridged_typedef)) __attribute__((swift_name("NSSound.Name")));
@@ -3778,32 +3448,6 @@ static const NSOpenGLContextParameter NSOpenGLCPStateValidation = NSOpenGLContex
 
 static const NSOpenGLContextParameter NSOpenGLCPSurfaceSurfaceVolatile = NSOpenGLContextParameterSurfaceSurfaceVolatile;
 
-enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSToolbarItemGroup.SelectionMode"))) NSToolbarItemGroupSelectionMode : NSInteger;
-typedef enum NSToolbarItemGroupSelectionMode NSToolbarItemGroupSelectionMode __attribute__((swift_name("NSToolbarItemGroup.SelectionMode")));
-enum __attribute__((swift_name("NSToolbarItemGroup.SelectionMode"))) NSToolbarItemGroupSelectionMode : NSInteger {
- NSToolbarItemGroupSelectionModeSelectOne = 0,
- NSToolbarItemGroupSelectionModeSelectAny = 1,
- NSToolbarItemGroupSelectionModeMomentary = 2
-};
-
-enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSToolbarItemGroup.ControlRepresentation"))) NSToolbarItemGroupControlRepresentation : NSInteger;
-typedef enum NSToolbarItemGroupControlRepresentation NSToolbarItemGroupControlRepresentation __attribute__((swift_name("NSToolbarItemGroup.ControlRepresentation")));
-enum __attribute__((swift_name("NSToolbarItemGroup.ControlRepresentation"))) NSToolbarItemGroupControlRepresentation : NSInteger {
- NSToolbarItemGroupControlRepresentationAutomatic,
- NSToolbarItemGroupControlRepresentationExpanded,
- NSToolbarItemGroupControlRepresentationCollapsed
-};
-
-enum __attribute__((enum_extensibility(open))) NSToolbarItemGroupRole : NSInteger;
-
-typedef enum NSToolbarItemGroupRole NSToolbarItemGroupRole;
-
-enum __attribute__((swift_name("NSToolbarItemGroup.Role"))) NSToolbarItemGroupRole : NSInteger {
- NSToolbarItemGroupRoleAutomatic = 0,
- NSToolbarItemGroupRoleTabs = 1,
- NSToolbarItemGroupRoleValueSelection = 2
-};
-
 enum __attribute__((enum_extensibility(open))) NSCharacterCollection : NSUInteger;
 
 typedef enum NSCharacterCollection NSCharacterCollection;
@@ -3848,136 +3492,14 @@ enum __attribute__((swift_name("NSTextList.Options"))) NSTextListOptions : NSUIn
 typedef NSString *NSTextListMarkerFormat __attribute__((swift_wrapper(struct))) __attribute__((swift_name("NSTextList.MarkerFormat")));
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTextBlock.ValueType"))) NSTextBlockValueType : NSInteger;
 typedef enum NSTextBlockValueType NSTextBlockValueType __attribute__((swift_name("NSTextBlock.ValueType")));
-enum __attribute__((swift_name("NSTextBlock.ValueType"))) NSTextBlockValueType : NSInteger {
- NSTextBlockValueTypeAbsolute = 0,
- NSTextBlockValueTypePercentage = 1,
- NSTextBlockAbsoluteValueType __attribute__((swift_name("absoluteValueType"))) = NSTextBlockValueTypeAbsolute,
- NSTextBlockPercentageValueType __attribute__((swift_name("percentageValueType"))) = NSTextBlockValueTypePercentage
-};
-
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTextBlock.Dimension"))) NSTextBlockDimension : NSInteger;
 typedef enum NSTextBlockDimension NSTextBlockDimension __attribute__((swift_name("NSTextBlock.Dimension")));
-enum __attribute__((swift_name("NSTextBlock.Dimension"))) NSTextBlockDimension : NSInteger {
- NSTextBlockDimensionWidth = 0,
- NSTextBlockDimensionMinimumWidth = 1,
- NSTextBlockDimensionMaximumWidth = 2,
- NSTextBlockDimensionHeight = 4,
- NSTextBlockDimensionMinimumHeight = 5,
- NSTextBlockDimensionMaximumHeight = 6,
- NSTextBlockWidth = NSTextBlockDimensionWidth,
- NSTextBlockMinimumWidth = NSTextBlockDimensionMinimumWidth,
- NSTextBlockMaximumWidth = NSTextBlockDimensionMaximumWidth,
- NSTextBlockHeight = NSTextBlockDimensionHeight,
- NSTextBlockMinimumHeight = NSTextBlockDimensionMinimumHeight,
- NSTextBlockMaximumHeight = NSTextBlockDimensionMaximumHeight
-};
-
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTextBlock.Layer"))) NSTextBlockLayer : NSInteger;
 typedef enum NSTextBlockLayer NSTextBlockLayer __attribute__((swift_name("NSTextBlock.Layer")));
-enum __attribute__((swift_name("NSTextBlock.Layer"))) NSTextBlockLayer : NSInteger {
- NSTextBlockLayerPadding = -1,
- NSTextBlockLayerBorder = 0,
- NSTextBlockLayerMargin = 1,
- NSTextBlockPadding = NSTextBlockLayerPadding,
- NSTextBlockBorder = NSTextBlockLayerBorder,
- NSTextBlockMargin = NSTextBlockLayerMargin
-};
-
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTextBlock.VerticalAlignment"))) NSTextBlockVerticalAlignment : NSInteger;
 typedef enum NSTextBlockVerticalAlignment NSTextBlockVerticalAlignment __attribute__((swift_name("NSTextBlock.VerticalAlignment")));
-enum __attribute__((swift_name("NSTextBlock.VerticalAlignment"))) NSTextBlockVerticalAlignment : NSInteger {
- NSTextBlockVerticalAlignmentTop = 0,
- NSTextBlockVerticalAlignmentMiddle = 1,
- NSTextBlockVerticalAlignmentBottom = 2,
- NSTextBlockVerticalAlignmentBaseline = 3,
- NSTextBlockTopAlignment __attribute__((swift_name("topAlignment"))) = NSTextBlockVerticalAlignmentTop,
- NSTextBlockMiddleAlignment __attribute__((swift_name("middleAlignment"))) = NSTextBlockVerticalAlignmentMiddle,
- NSTextBlockBottomAlignment __attribute__((swift_name("bottomAlignment"))) = NSTextBlockVerticalAlignmentBottom,
- NSTextBlockBaselineAlignment __attribute__((swift_name("baselineAlignment"))) = NSTextBlockVerticalAlignmentBaseline
-};
-
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTextTable.LayoutAlgorithm"))) NSTextTableLayoutAlgorithm : NSInteger;
 typedef enum NSTextTableLayoutAlgorithm NSTextTableLayoutAlgorithm __attribute__((swift_name("NSTextTable.LayoutAlgorithm")));
-enum __attribute__((swift_name("NSTextTable.LayoutAlgorithm"))) NSTextTableLayoutAlgorithm : NSInteger {
- NSTextTableLayoutAlgorithmAutomatic = 0,
- NSTextTableLayoutAlgorithmFixed = 1,
- NSTextTableAutomaticLayoutAlgorithm __attribute__((swift_name("automaticLayoutAlgorithm"))) = NSTextTableLayoutAlgorithmAutomatic,
- NSTextTableFixedLayoutAlgorithm __attribute__((swift_name("fixedLayoutAlgorithm"))) = NSTextTableLayoutAlgorithmFixed
-};
-
-enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSDatePicker.Style"))) NSDatePickerStyle : NSUInteger;
-typedef enum NSDatePickerStyle NSDatePickerStyle __attribute__((swift_name("NSDatePicker.Style")));
-enum __attribute__((swift_name("NSDatePicker.Style"))) NSDatePickerStyle : NSUInteger {
- NSDatePickerStyleTextFieldAndStepper = 0,
- NSDatePickerStyleClockAndCalendar = 1,
- NSDatePickerStyleTextField = 2
-};
-
-enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSDatePicker.Mode"))) NSDatePickerMode : NSUInteger;
-typedef enum NSDatePickerMode NSDatePickerMode __attribute__((swift_name("NSDatePicker.Mode")));
-enum __attribute__((swift_name("NSDatePicker.Mode"))) NSDatePickerMode : NSUInteger {
- NSDatePickerModeSingle = 0,
- NSDatePickerModeRange = 1
-};
-
-enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSDatePicker.ElementFlags"))) NSDatePickerElementFlags : NSUInteger;
-typedef enum NSDatePickerElementFlags NSDatePickerElementFlags __attribute__((swift_name("NSDatePicker.ElementFlags")));
-enum __attribute__((swift_name("NSDatePicker.ElementFlags"))) NSDatePickerElementFlags : NSUInteger {
- NSDatePickerElementFlagHourMinute = 12,
- NSDatePickerElementFlagHourMinuteSecond = 14,
- NSDatePickerElementFlagTimeZone = 16,
- NSDatePickerElementFlagYearMonth = 192,
- NSDatePickerElementFlagYearMonthDay = 224,
- NSDatePickerElementFlagEra = 256
-};
-
-static const NSDatePickerStyle NSTextFieldAndStepperDatePickerStyle = NSDatePickerStyleTextFieldAndStepper;
-
-static const NSDatePickerStyle NSClockAndCalendarDatePickerStyle = NSDatePickerStyleClockAndCalendar;
-
-static const NSDatePickerStyle NSTextFieldDatePickerStyle = NSDatePickerStyleTextField;
-
-static const NSDatePickerMode NSSingleDateMode = NSDatePickerModeSingle;
-
-static const NSDatePickerMode NSRangeDateMode = NSDatePickerModeRange;
-
-static const NSDatePickerElementFlags NSHourMinuteDatePickerElementFlag = NSDatePickerElementFlagHourMinute;
-
-static const NSDatePickerElementFlags NSHourMinuteSecondDatePickerElementFlag = NSDatePickerElementFlagHourMinuteSecond;
-
-static const NSDatePickerElementFlags NSTimeZoneDatePickerElementFlag = NSDatePickerElementFlagTimeZone;
-
-static const NSDatePickerElementFlags NSYearMonthDatePickerElementFlag = NSDatePickerElementFlagYearMonth;
-
-static const NSDatePickerElementFlags NSYearMonthDayDatePickerElementFlag = NSDatePickerElementFlagYearMonthDay;
-
-static const NSDatePickerElementFlags NSEraDatePickerElementFlag = NSDatePickerElementFlagEra;
-
-enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSLevelIndicator.Style"))) NSLevelIndicatorStyle : NSUInteger;
-typedef enum NSLevelIndicatorStyle NSLevelIndicatorStyle __attribute__((swift_name("NSLevelIndicator.Style")));
-enum __attribute__((swift_name("NSLevelIndicator.Style"))) NSLevelIndicatorStyle : NSUInteger {
- NSLevelIndicatorStyleRelevancy ,
- NSLevelIndicatorStyleContinuousCapacity ,
- NSLevelIndicatorStyleDiscreteCapacity ,
- NSLevelIndicatorStyleRating
-};
-
-static const NSLevelIndicatorStyle NSRelevancyLevelIndicatorStyle = NSLevelIndicatorStyleRelevancy;
-
-static const NSLevelIndicatorStyle NSContinuousCapacityLevelIndicatorStyle = NSLevelIndicatorStyleContinuousCapacity;
-
-static const NSLevelIndicatorStyle NSDiscreteCapacityLevelIndicatorStyle = NSLevelIndicatorStyleDiscreteCapacity;
-
-static const NSLevelIndicatorStyle NSRatingLevelIndicatorStyle = NSLevelIndicatorStyleRating;
-
-enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSLevelIndicator.PlaceholderVisibility"))) NSLevelIndicatorPlaceholderVisibility : NSInteger;
-typedef enum NSLevelIndicatorPlaceholderVisibility NSLevelIndicatorPlaceholderVisibility __attribute__((swift_name("NSLevelIndicator.PlaceholderVisibility")));
-enum __attribute__((swift_name("NSLevelIndicator.PlaceholderVisibility"))) NSLevelIndicatorPlaceholderVisibility : NSInteger {
- NSLevelIndicatorPlaceholderVisibilityAutomatic = 0,
- NSLevelIndicatorPlaceholderVisibilityAlways = 1,
- NSLevelIndicatorPlaceholderVisibilityWhileEditing = 2
-};
-
 typedef NSString *NSRuleEditorPredicatePartKey __attribute__((swift_wrapper(enum))) __attribute__((swift_name("NSRuleEditor.PredicatePartKey")));
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSRuleEditor.NestingMode"))) NSRuleEditorNestingMode : NSUInteger;
 typedef enum NSRuleEditorNestingMode NSRuleEditorNestingMode __attribute__((swift_name("NSRuleEditor.NestingMode")));
@@ -4011,8 +3533,6 @@ enum __attribute__((swift_name("NSPageController.TransitionStyle"))) NSPageContr
  NSPageControllerTransitionStyleStackBook ,
  NSPageControllerTransitionStyleHorizontalStrip
 };
-
-typedef NSString *NSTextInputSourceIdentifier __attribute__((swift_bridged_typedef));
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSVisualEffectView.Material"))) NSVisualEffectMaterial : NSInteger;
 typedef enum NSVisualEffectMaterial NSVisualEffectMaterial __attribute__((swift_name("NSVisualEffectView.Material")));
