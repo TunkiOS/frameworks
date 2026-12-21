@@ -619,8 +619,9 @@ extension AppKit::NSViewInvalidating where Self == AppKit::NSView.AppKit::Invali
 @available(swift 5.1)
 @available(macOS 12, *)
 extension AppKit::NSViewInvalidating where Self == AppKit::NSView.AppKit::Invalidations.AppKit::IntrinsicContentSize {
+  /// Invalidates the view's intrinsic content size.
   @_alwaysEmitIntoClient public static var intrinsicContentSize: AppKit::NSView.AppKit::Invalidations.AppKit::IntrinsicContentSize {
-    get { fatalError("not implemented") }
+    get { .init() }
   }
 }
 @available(swift 5.1)
