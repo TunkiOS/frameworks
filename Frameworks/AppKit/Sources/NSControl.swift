@@ -394,8 +394,6 @@ extension NSControl {
     @objc(drawWithExpansionFrame:inView:) func draw(withExpansionFrame contentFrame: NSRect, in view: NSView) {
         controlCell?.draw(withExpansionFrame: contentFrame, in: view)
     }
-    /// No editor: editing happens in the field itself.
-    @objc func currentEditor() -> NSText? { nil }
     /// The cell keeps nothing to recompute.
     @objc func calcSize() { controlCell?.calcDrawInfo(bounds) }
     /// Draws again.
