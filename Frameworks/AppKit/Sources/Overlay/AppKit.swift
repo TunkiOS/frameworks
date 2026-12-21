@@ -1277,12 +1277,18 @@ extension AppKit::NSCursor {
     public struct Set : Swift::OptionSet, Swift::Equatable, Swift::Hashable {
       public typealias Element = AppKit::NSCursor.AppKit::FrameResizeDirection.AppKit::Set
       public typealias RawValue = Swift::Int8
-      public var rawValue: AppKit::NSCursor.AppKit::FrameResizeDirection.AppKit::Set.AppKit::RawValue { fatalError("not implemented") }
-      public init(rawValue: AppKit::NSCursor.AppKit::FrameResizeDirection.AppKit::Set.AppKit::RawValue) { fatalError("not implemented") }
-      public static var inward: AppKit::NSCursor.AppKit::FrameResizeDirection.AppKit::Set { fatalError("not implemented") }
-      public static var outward: AppKit::NSCursor.AppKit::FrameResizeDirection.AppKit::Set { fatalError("not implemented") }
-      public static var all: AppKit::NSCursor.AppKit::FrameResizeDirection.AppKit::Set { fatalError("not implemented") }
-      public init(_ direction: AppKit::NSCursor.AppKit::FrameResizeDirection) { fatalError("not implemented") }
+      /// The bits of the set: bit n stands for the direction whose raw value is n.
+      public let rawValue: AppKit::NSCursor.AppKit::FrameResizeDirection.AppKit::Set.AppKit::RawValue
+      /// A set with these bits.
+      public init(rawValue: AppKit::NSCursor.AppKit::FrameResizeDirection.AppKit::Set.AppKit::RawValue) { self.rawValue = rawValue }
+      /// Inward alone.
+      public static var inward: AppKit::NSCursor.AppKit::FrameResizeDirection.AppKit::Set { Self(.inward) }
+      /// Outward alone.
+      public static var outward: AppKit::NSCursor.AppKit::FrameResizeDirection.AppKit::Set { Self(.outward) }
+      /// Both directions.
+      public static var all: AppKit::NSCursor.AppKit::FrameResizeDirection.AppKit::Set { [.inward, .outward] }
+      /// The set of one direction.
+      public init(_ direction: AppKit::NSCursor.AppKit::FrameResizeDirection) { self.init(rawValue: 1 << direction.rawValue) }
       @available(macOS 15.0, macCatalyst 18.0, *)
       public typealias ArrayLiteralElement = AppKit::NSCursor.AppKit::FrameResizeDirection.AppKit::Set.AppKit::Element
     }
