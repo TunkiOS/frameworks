@@ -112,6 +112,11 @@ NS_SWIFT_UI_ACTOR
 /// Whether the segue of the identifier should be performed; yes by default.
 - (BOOL)shouldPerformSegueWithIdentifier:(NSStoryboardSegueIdentifier)identifier sender:(nullable id)sender;
 
+/// The context of the app extension the controller serves; nil, as no extension runs it here.
+@property (readonly, retain, nullable) NSExtensionContext *extensionContext;
+/// The view the controller's content was presented from, as the presenter sets it.
+@property (strong, nullable) NSView *sourceItemView;
+
 @end
 
 NS_ASSUME_NONNULL_END
