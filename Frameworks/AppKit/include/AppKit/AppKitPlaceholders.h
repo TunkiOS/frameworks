@@ -9173,17 +9173,6 @@ extern const NSNotificationName NSApplicationDidFinishRestoringWindowsNotificati
 
 extern NSNotificationName NSTextAlternativesSelectedAlternativeStringNotification;
 
-@interface NSVisualEffectView : NSView
-@property NSVisualEffectMaterial material;
-@property(readonly) NSBackgroundStyle interiorBackgroundStyle;
-@property NSVisualEffectBlendingMode blendingMode;
-@property NSVisualEffectState state;
-@property(retain, nullable) NSImage *maskImage;
-@property(getter=isEmphasized) BOOL emphasized;
-- (void)viewDidMoveToWindow;
-- (void)viewWillMoveToWindow:(nullable NSWindow *)newWindow;
-@end
-
 @interface NSItemBadge : NSObject
 + (nonnull NSItemBadge *)badgeWithCount:(NSInteger)count;
 + (nonnull NSItemBadge *)badgeWithText:(nonnull NSString *)text;
@@ -11473,6 +11462,11 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @property NSPoint preferredScreenOrigin;
 @property(readonly) NSSize preferredMinimumSize;
 @property(readonly) NSSize preferredMaximumSize;
+@end
+
+@interface NSVisualEffectView (AppKitPlaceholders)
+- (void)viewDidMoveToWindow;
+- (void)viewWillMoveToWindow:(nullable NSWindow *)newWindow;
 @end
 
 @interface NSWindow (AppKitPlaceholders)
