@@ -3513,9 +3513,14 @@ extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Sel
 @available(macOS, introduced: 10.9, deprecated: 10.14, message: "Please use Metal or MetalKit.")
 extension AppKit::NSOpenGLGlobalOption {
   @available(swift 4)
+  /// The option's value for every OpenGL context of the process.
   public var globalValue: OpenGL::GLint {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+    get {
+      var value: OpenGL::GLint = 0
+      NSOpenGLGetOption(self, &value)
+      return value
+    }
+    set { NSOpenGLSetOption(self, newValue) }
   }
 }
 @available(macOS, introduced: 10.9, deprecated: 10.14, message: "Please use Metal or MetalKit.")
