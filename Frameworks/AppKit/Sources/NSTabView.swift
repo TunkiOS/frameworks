@@ -30,14 +30,6 @@ extension NSTabViewItem {
 
     @objc override convenience init() { self.init(identifier: nil) }
 
-    /// An item that shows the controller's view, labelled with its title.
-    @objc(tabViewItemWithViewController:) convenience init(viewController: NSViewController) {
-        self.init(identifier: nil)
-        itemState.view = nil
-        itemState.viewController = viewController
-        itemState.label = viewController.title ?? ""
-    }
-
     @objc var identifier: Any? {
         get { itemState.identifier }
         set { itemState.identifier = newValue }
