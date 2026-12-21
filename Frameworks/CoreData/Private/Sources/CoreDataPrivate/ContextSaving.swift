@@ -1,3 +1,8 @@
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+#else
+import Foundation
+#endif
 import CoreModel
 
 // Saving, and the other ways a context's changes end: rollback, reset,
@@ -109,6 +114,10 @@ extension ObjectContext {
         for conflict in conflicts { _ = mergePolicy.resolve(conflict, in: self) }
 
         let saved = SavedChanges(inserted: inserted, updated: updated, deleted: deleted)
+        let updatedKeys = saved.updated.map { object in
+            (object.objectID, ChangeComparison.changedKeys(object.storedData, object.snapshot).map(StoredName.propertyName))
+        }
+        let tombstones = saved.deleted.map { object in (object.objectID, object.tombstone()) }
         do {
             try store.backend.write((saved.inserted + saved.updated).map(\.storedData),
                                     deleting: saved.deleted.map { (EntityName(rawValue: $0.entityName), $0.rowKey) })
@@ -118,6 +127,16 @@ extension ObjectContext {
         for object in saved.inserted {
             object.store = store
             object.objectID = ManagedObjectID(entityName: object.entityName, storeIdentifier: store.identifier, rowKey: object.rowKey)
+        }
+        if store.tracksHistory {
+            let saver = HistoryAuthor(author: transactionAuthor, contextName: name,
+                                      bundleID: historySaver.bundleID, processID: historySaver.processID)
+            do {
+                try store.recordHistory(inserted: saved.inserted.map(\.objectID), updated: updatedKeys, deleted: tombstones,
+                                        by: saver, at: Date().timeIntervalSinceReferenceDate)
+            } catch {
+                throw CoreDataError(code: CoreDataError.storeSave, message: "The store's history could not be saved: \(error)")
+            }
         }
         settle(saved)
         return saved
