@@ -3241,25 +3241,6 @@ extern NSNotificationName _Nonnull NSContextHelpModeDidDeactivateNotification;
 @property(assign, nonatomic) BOOL automaticallyPlacesContentView;
 @end
 
-@interface NSBox : NSView
-@property NSBoxType boxType;
-@property NSTitlePosition titlePosition;
-@property(copy) NSString * _Nonnull title;
-@property(strong) NSFont * _Nonnull titleFont;
-@property(readonly) NSRect borderRect;
-@property(readonly) NSRect titleRect;
-@property(readonly, strong) id _Nonnull titleCell;
-@property NSSize contentViewMargins;
-- (void)sizeToFit;
-- (void)setFrameFromContentFrame:(NSRect)contentFrame;
-@property(strong, nullable) __kindof NSView *contentView;
-@property(getter=isTransparent) BOOL transparent;
-@property CGFloat borderWidth;
-@property CGFloat cornerRadius;
-@property(copy) NSColor *borderColor;
-@property(copy) NSColor *fillColor;
-@end
-
 extern NSNotificationName _Nonnull NSControlTextDidBeginEditingNotification;
 
 extern NSNotificationName _Nonnull NSControlTextDidEndEditingNotification;
@@ -3359,22 +3340,6 @@ extern const NSTouchBarItemIdentifier _Nonnull NSTouchBarItemIdentifierOtherItem
 @end
 
 extern const NSTouchBarItemIdentifier NSTouchBarItemIdentifierCandidateList;
-
-@interface NSClipView : NSView
-@property(copy) NSColor * _Nonnull backgroundColor;
-@property BOOL drawsBackground;
-@property(strong, nullable) __kindof NSView *documentView;
-@property(readonly) NSRect documentRect;
-@property(strong, nullable) NSCursor *documentCursor;
-@property(readonly) NSRect documentVisibleRect;
-- (void)viewFrameChanged:(nonnull NSNotification *)notification;
-- (void)viewBoundsChanged:(nonnull NSNotification *)notification;
-- (BOOL)autoscroll:(nonnull NSEvent *)event;
-- (void)scrollToPoint:(NSPoint)newOrigin;
-- (NSRect)constrainBoundsRect:(NSRect)proposedBounds;
-@property NSEdgeInsets contentInsets;
-@property BOOL automaticallyAdjustsContentInsets;
-@end
 
 @interface NSPopover : NSResponder<NSAccessibility, NSAccessibilityElement, NSAppearanceCustomization>
 - (nonnull instancetype)init;
@@ -5758,39 +5723,6 @@ extern const NSNotificationName NSSpellCheckerDidChangeAutomaticTextCompletionNo
 
 extern const NSNotificationName NSSpellCheckerDidChangeAutomaticInlinePredictionNotification;
 
-@interface NSSplitView : NSView
-@property(getter=isVertical) BOOL vertical;
-@property NSSplitViewDividerStyle dividerStyle;
-@property(copy, nullable) NSSplitViewAutosaveName autosaveName;
-@property(weak, nullable) id<NSSplitViewDelegate> delegate;
-- (void)drawDividerInRect:(NSRect)rect;
-@property(readonly, copy) NSColor *dividerColor;
-@property(readonly) CGFloat dividerThickness;
-- (void)adjustSubviews;
-- (BOOL)isSubviewCollapsed:(nonnull NSView *)subview;
-- (CGFloat)minPossiblePositionOfDividerAtIndex:(NSInteger)dividerIndex;
-- (CGFloat)maxPossiblePositionOfDividerAtIndex:(NSInteger)dividerIndex;
-- (void)setPosition:(CGFloat)position ofDividerAtIndex:(NSInteger)dividerIndex;
-- (NSLayoutPriority)holdingPriorityForSubviewAtIndex:(NSInteger)subviewIndex;
-- (void)setHoldingPriority:(NSLayoutPriority)priority forSubviewAtIndex:(NSInteger)subviewIndex;
-@end
-
-@protocol NSSplitViewDelegate<NSObject>
-@optional
-- (BOOL)splitView:(nonnull NSSplitView *)splitView canCollapseSubview:(nonnull NSView *)subview;
-- (BOOL)splitView:(nonnull NSSplitView *)splitView shouldCollapseSubview:(nonnull NSView *)subview forDoubleClickOnDividerAtIndex:(NSInteger)dividerIndex;
-- (CGFloat)splitView:(nonnull NSSplitView *)splitView constrainMinCoordinate:(CGFloat)proposedMinimumPosition ofSubviewAt:(NSInteger)dividerIndex;
-- (CGFloat)splitView:(nonnull NSSplitView *)splitView constrainMaxCoordinate:(CGFloat)proposedMaximumPosition ofSubviewAt:(NSInteger)dividerIndex;
-- (CGFloat)splitView:(nonnull NSSplitView *)splitView constrainSplitPosition:(CGFloat)proposedPosition ofSubviewAt:(NSInteger)dividerIndex;
-- (void)splitView:(nonnull NSSplitView *)splitView resizeSubviewsWithOldSize:(NSSize)oldSize;
-- (BOOL)splitView:(nonnull NSSplitView *)splitView shouldAdjustSizeOfSubview:(nonnull NSView *)view;
-- (BOOL)splitView:(nonnull NSSplitView *)splitView shouldHideDividerAtIndex:(NSInteger)dividerIndex;
-- (NSRect)splitView:(nonnull NSSplitView *)splitView effectiveRect:(NSRect)proposedEffectiveRect forDrawnRect:(NSRect)drawnRect ofDividerAtIndex:(NSInteger)dividerIndex;
-- (NSRect)splitView:(nonnull NSSplitView *)splitView additionalEffectiveRectOfDividerAtIndex:(NSInteger)dividerIndex;
-- (void)splitViewWillResizeSubviews:(nonnull NSNotification *)notification;
-- (void)splitViewDidResizeSubviews:(nonnull NSNotification *)notification;
-@end
-
 extern NSNotificationName _Nonnull NSSplitViewWillResizeSubviewsNotification;
 
 extern NSNotificationName _Nonnull NSSplitViewDidResizeSubviewsNotification;
@@ -6181,24 +6113,6 @@ extern const NSPrintPanelAccessorySummaryKey NSPrintPanelAccessorySummaryItemDes
 
 extern const NSNotificationName NSScreenColorSpaceDidChangeNotification;
 
-@interface NSScroller : NSControl
-@property(readonly, getter=isCompatibleWithOverlayScrollers, class) BOOL compatibleWithOverlayScrollers;
-+ (CGFloat)scrollerWidthForControlSize:(NSControlSize)controlSize scrollerStyle:(NSScrollerStyle)scrollerStyle;
-@property(readonly, class) NSScrollerStyle preferredScrollerStyle;
-@property NSScrollerStyle scrollerStyle;
-@property NSScrollerKnobStyle knobStyle;
-- (NSRect)rectForPart:(NSScrollerPart)partCode;
-- (void)checkSpaceForParts;
-@property(readonly) NSUsableScrollerParts usableParts;
-@property NSControlSize controlSize;
-- (void)drawKnob;
-- (void)drawKnobSlotInRect:(NSRect)slotRect highlight:(BOOL)flag;
-- (NSScrollerPart)testPart:(NSPoint)point;
-- (void)trackKnob:(nonnull NSEvent *)event;
-@property(readonly) NSScrollerPart hitPart;
-@property CGFloat knobProportion;
-@end
-
 extern const NSNotificationName NSPreferredScrollerStyleDidChangeNotification;
 
 extern const NSPasteboardTypeTextFinderOptionKey NSTextFinderCaseInsensitiveKey;
@@ -6248,58 +6162,6 @@ extern const NSPasteboardTypeTextFinderOptionKey NSTextFinderMatchingTypeKey;
 - (void)findBarViewDidChangeHeight;
 @optional
 - (nullable NSView *)contentView;
-@end
-
-@interface NSScrollView : NSView<NSTextFinderBarContainer>
-- (nonnull instancetype)initWithFrame:(NSRect)frameRect;
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
-+ (NSSize)frameSizeForContentSize:(NSSize)cSize horizontalScrollerClass:(nullable Class)horizontalScrollerClass verticalScrollerClass:(nullable Class)verticalScrollerClass borderType:(NSBorderType)type controlSize:(NSControlSize)controlSize scrollerStyle:(NSScrollerStyle)scrollerStyle;
-+ (NSSize)contentSizeForFrameSize:(NSSize)fSize horizontalScrollerClass:(nullable Class)horizontalScrollerClass verticalScrollerClass:(nullable Class)verticalScrollerClass borderType:(NSBorderType)type controlSize:(NSControlSize)controlSize scrollerStyle:(NSScrollerStyle)scrollerStyle;
-+ (NSSize)frameSizeForContentSize:(NSSize)cSize hasHorizontalScroller:(BOOL)hFlag hasVerticalScroller:(BOOL)vFlag borderType:(NSBorderType)type;
-+ (NSSize)contentSizeForFrameSize:(NSSize)fSize hasHorizontalScroller:(BOOL)hFlag hasVerticalScroller:(BOOL)vFlag borderType:(NSBorderType)type;
-@property(readonly) NSRect documentVisibleRect;
-@property(readonly) NSSize contentSize;
-@property(strong, nullable) __kindof NSView *documentView;
-@property(strong) NSClipView * _Nonnull contentView;
-@property(strong, nullable) NSCursor *documentCursor;
-@property NSBorderType borderType;
-@property(copy) NSColor * _Nonnull backgroundColor;
-@property BOOL drawsBackground;
-@property BOOL hasVerticalScroller;
-@property BOOL hasHorizontalScroller;
-@property(strong, nullable) NSScroller *verticalScroller;
-@property(strong, nullable) NSScroller *horizontalScroller;
-@property BOOL autohidesScrollers;
-@property CGFloat horizontalLineScroll;
-@property CGFloat verticalLineScroll;
-@property CGFloat lineScroll;
-@property CGFloat horizontalPageScroll;
-@property CGFloat verticalPageScroll;
-@property CGFloat pageScroll;
-@property BOOL scrollsDynamically;
-- (void)tile;
-- (void)reflectScrolledClipView:(nonnull NSClipView *)cView;
-- (void)scrollWheel:(nonnull NSEvent *)event;
-@property NSScrollerStyle scrollerStyle;
-@property NSScrollerKnobStyle scrollerKnobStyle;
-- (void)flashScrollers;
-@property NSScrollElasticity horizontalScrollElasticity;
-@property NSScrollElasticity verticalScrollElasticity;
-@property BOOL usesPredominantAxisScrolling;
-@property BOOL allowsMagnification;
-@property CGFloat magnification;
-@property CGFloat maxMagnification;
-@property CGFloat minMagnification;
-- (void)magnifyToFitRect:(NSRect)rect;
-- (void)setMagnification:(CGFloat)magnification centeredAtPoint:(NSPoint)point;
-- (void)addFloatingSubview:(nonnull NSView *)view forAxis:(NSEventGestureAxis)axis;
-@property BOOL automaticallyAdjustsContentInsets;
-@property NSEdgeInsets contentInsets;
-@property NSEdgeInsets scrollerInsets;
-@property(getter=isTouchScrollingEnabled) BOOL touchScrollingEnabled;
-@property NSInteger minimumNumberOfTouchesForScrolling;
-@property NSInteger maximumNumberOfTouchesForScrolling;
-@property(readonly, strong) NSGestureRecognizer *scrollGestureForRelationships;
 @end
 
 extern const NSNotificationName NSScrollViewWillStartLiveMagnifyNotification;
@@ -6431,73 +6293,6 @@ __attribute__((swift_name("NSSharingServicePicker.CollaborationModeRestriction")
 
 @interface NSSwitch : NSControl<NSAccessibilitySwitch>
 @property NSControlStateValue state;
-@end
-
-extern const CGFloat NSGridViewSizeForContent;
-
-@interface NSGridView : NSView
-- (nonnull instancetype)initWithFrame:(NSRect)frameRect;
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
-+ (nonnull instancetype)gridViewWithNumberOfColumns:(NSInteger)columnCount rows:(NSInteger)rowCount;
-+ (nonnull instancetype)gridViewWithViews:(nonnull NSArray<NSArray<NSView *> *> *)rows;
-@property(readonly) NSInteger numberOfRows;
-@property(readonly) NSInteger numberOfColumns;
-- (nonnull NSGridRow *)rowAtIndex:(NSInteger)index;
-- (NSInteger)indexOfRow:(nonnull NSGridRow *)row;
-- (nonnull NSGridColumn *)columnAtIndex:(NSInteger)index;
-- (NSInteger)indexOfColumn:(nonnull NSGridColumn *)column;
-- (nonnull NSGridCell *)cellAtColumnIndex:(NSInteger)columnIndex rowIndex:(NSInteger)rowIndex;
-- (nullable NSGridCell *)cellForView:(nonnull NSView *)view;
-- (nonnull NSGridRow *)addRowWithViews:(nonnull NSArray<NSView *> *)views;
-- (nonnull NSGridRow *)insertRowAtIndex:(NSInteger)index withViews:(nonnull NSArray<NSView *> *)views;
-- (void)moveRowAtIndex:(NSInteger)fromIndex toIndex:(NSInteger)toIndex;
-- (void)removeRowAtIndex:(NSInteger)index;
-- (nonnull NSGridColumn *)addColumnWithViews:(nonnull NSArray<NSView *> *)views;
-- (nonnull NSGridColumn *)insertColumnAtIndex:(NSInteger)index withViews:(nonnull NSArray<NSView *> *)views;
-- (void)moveColumnAtIndex:(NSInteger)fromIndex toIndex:(NSInteger)toIndex;
-- (void)removeColumnAtIndex:(NSInteger)index;
-@property NSGridCellPlacement xPlacement;
-@property NSGridCellPlacement yPlacement;
-@property NSGridRowAlignment rowAlignment;
-@property CGFloat rowSpacing;
-@property CGFloat columnSpacing;
-- (void)mergeCellsInHorizontalRange:(NSRange)hRange verticalRange:(NSRange)vRange;
-@end
-
-@interface NSGridRow : NSObject<NSCoding>
-@property(readonly, weak) NSGridView * _Nullable gridView;
-@property(readonly) NSInteger numberOfCells;
-- (nonnull NSGridCell *)cellAtIndex:(NSInteger)index;
-@property NSGridCellPlacement yPlacement;
-@property NSGridRowAlignment rowAlignment;
-@property CGFloat height;
-@property CGFloat topPadding;
-@property CGFloat bottomPadding;
-@property(getter=isHidden) BOOL hidden;
-- (void)mergeCellsInRange:(NSRange)range;
-@end
-
-@interface NSGridColumn : NSObject<NSCoding>
-@property(readonly, weak) NSGridView * _Nullable gridView;
-@property(readonly) NSInteger numberOfCells;
-- (nonnull NSGridCell *)cellAtIndex:(NSInteger)index;
-@property NSGridCellPlacement xPlacement;
-@property CGFloat width;
-@property CGFloat leadingPadding;
-@property CGFloat trailingPadding;
-@property(getter=isHidden) BOOL hidden;
-- (void)mergeCellsInRange:(NSRange)range;
-@end
-
-@interface NSGridCell : NSObject<NSCoding>
-@property(strong, nullable) __kindof NSView *contentView;
-@property(readonly, strong, class) NSView * _Nonnull emptyContentView;
-@property(readonly, weak) NSGridRow * _Nullable row;
-@property(readonly, weak) NSGridColumn * _Nullable column;
-@property NSGridCellPlacement xPlacement;
-@property NSGridCellPlacement yPlacement;
-@property NSGridRowAlignment rowAlignment;
-@property(copy) NSArray<NSLayoutConstraint *> * _Nonnull customPlacementConstraints;
 @end
 
 @protocol NSTextInputClient<NSObject>
@@ -8146,32 +7941,6 @@ extern const NSRulerViewUnitName NSRulerViewUnitPoints;
 
 extern const NSRulerViewUnitName NSRulerViewUnitPicas;
 
-@interface NSRulerView : NSView
-+ (void)registerUnitWithName:(nonnull NSRulerViewUnitName)unitName abbreviation:(nonnull NSString *)abbreviation unitToPointsConversionFactor:(CGFloat)conversionFactor stepUpCycle:(nonnull NSArray<NSNumber *> *)stepUpCycle stepDownCycle:(nonnull NSArray<NSNumber *> *)stepDownCycle;
-- (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder;
-- (nonnull instancetype)initWithScrollView:(nullable NSScrollView *)scrollView orientation:(NSRulerOrientation)orientation;
-@property(weak, nullable) NSScrollView *scrollView;
-@property NSRulerOrientation orientation;
-@property(readonly) CGFloat baselineLocation;
-@property(readonly) CGFloat requiredThickness;
-@property CGFloat ruleThickness;
-@property CGFloat reservedThicknessForMarkers;
-@property CGFloat reservedThicknessForAccessoryView;
-@property(copy) NSRulerViewUnitName _Nonnull measurementUnits;
-@property CGFloat originOffset;
-@property(weak, nullable) NSView *clientView;
-- (void)addMarker:(nonnull NSRulerMarker *)marker;
-- (void)removeMarker:(nonnull NSRulerMarker *)marker;
-@property(copy, nullable) NSArray<NSRulerMarker *> *markers;
-- (BOOL)trackMarker:(nonnull NSRulerMarker *)marker withMouseEvent:(nonnull NSEvent *)event;
-@property(strong, nullable) NSView *accessoryView;
-- (void)moveRulerlineFromLocation:(CGFloat)oldLocation toLocation:(CGFloat)newLocation;
-- (void)invalidateHashMarks;
-- (void)drawHashMarksAndLabelsInRect:(NSRect)rect;
-- (void)drawMarkersInRect:(NSRect)rect;
-@property(readonly, getter=isFlipped) BOOL flipped;
-@end
-
 @interface NSSecureTextField : NSTextField
 @end
 
@@ -8199,46 +7968,6 @@ extern NSString *NSInterfaceStyleDefault;
 @property(getter=isDisplayedWhenStopped) BOOL displayedWhenStopped;
 @end
 
-@interface NSTabView : NSView
-- (void)selectTabViewItem:(nullable NSTabViewItem *)tabViewItem;
-- (void)selectTabViewItemAtIndex:(NSInteger)index;
-- (void)selectTabViewItemWithIdentifier:(nonnull id)identifier;
-- (void)takeSelectedTabViewItemFromSender:(nullable id)sender;
-- (void)selectFirstTabViewItem:(nullable id)sender;
-- (void)selectLastTabViewItem:(nullable id)sender;
-- (void)selectNextTabViewItem:(nullable id)sender;
-- (void)selectPreviousTabViewItem:(nullable id)sender;
-@property(readonly, strong, nullable) NSTabViewItem *selectedTabViewItem;
-@property(strong) NSFont * _Nonnull font;
-@property NSTabViewType tabViewType;
-@property NSTabPosition tabPosition;
-@property NSTabViewBorderType tabViewBorderType;
-@property(copy) NSArray<__kindof NSTabViewItem *> * _Nonnull tabViewItems;
-@property BOOL allowsTruncatedLabels;
-@property(readonly) NSSize minimumSize;
-@property BOOL drawsBackground;
-@property NSControlSize controlSize;
-- (void)addTabViewItem:(nonnull NSTabViewItem *)tabViewItem;
-- (void)insertTabViewItem:(nonnull NSTabViewItem *)tabViewItem atIndex:(NSInteger)index;
-- (void)removeTabViewItem:(nonnull NSTabViewItem *)tabViewItem;
-@property(weak, nullable) id<NSTabViewDelegate> delegate;
-- (nullable NSTabViewItem *)tabViewItemAtPoint:(NSPoint)point;
-@property(readonly) NSRect contentRect;
-@property(readonly) NSInteger numberOfTabViewItems;
-- (NSInteger)indexOfTabViewItem:(nonnull NSTabViewItem *)tabViewItem;
-- (nonnull NSTabViewItem *)tabViewItemAtIndex:(NSInteger)index;
-- (NSInteger)indexOfTabViewItemWithIdentifier:(nonnull id)identifier;
-@property NSControlTint controlTint;
-@end
-
-@protocol NSTabViewDelegate<NSObject>
-@optional
-- (BOOL)tabView:(nonnull NSTabView *)tabView shouldSelectTabViewItem:(nullable NSTabViewItem *)tabViewItem;
-- (void)tabView:(nonnull NSTabView *)tabView willSelectTabViewItem:(nullable NSTabViewItem *)tabViewItem;
-- (void)tabView:(nonnull NSTabView *)tabView didSelectTabViewItem:(nullable NSTabViewItem *)tabViewItem;
-- (void)tabViewDidChangeNumberOfTabViewItems:(nonnull NSTabView *)tabView;
-@end
-
 @interface NSTabViewController : NSViewController<NSTabViewDelegate, NSToolbarDelegate>
 @property NSTabViewControllerTabStyle tabStyle;
 @property(strong) NSTabView * _Nonnull tabView;
@@ -8258,23 +7987,6 @@ extern NSString *NSInterfaceStyleDefault;
 - (nonnull NSArray<NSToolbarItemIdentifier> *)toolbarDefaultItemIdentifiers:(nonnull NSToolbar *)toolbar;
 - (nonnull NSArray<NSToolbarItemIdentifier> *)toolbarAllowedItemIdentifiers:(nonnull NSToolbar *)toolbar;
 - (nonnull NSArray<NSToolbarItemIdentifier> *)toolbarSelectableItemIdentifiers:(nonnull NSToolbar *)toolbar;
-@end
-
-@interface NSTabViewItem : NSObject<NSCoding>
-+ (nonnull instancetype)tabViewItemWithViewController:(nonnull NSViewController *)viewController;
-- (nonnull instancetype)initWithIdentifier:(nullable id)identifier;
-@property(strong, nullable) id identifier;
-@property(copy) NSColor * _Nonnull color;
-@property(copy) NSString * _Nonnull label;
-@property(strong, nullable) NSImage *image;
-@property(strong, nullable) NSView *view;
-@property(strong, nullable) NSViewController *viewController;
-@property(readonly) NSTabState tabState;
-@property(readonly, nullable) NSTabView *tabView;
-@property(weak, nullable) NSView *initialFirstResponder;
-@property(copy, nullable) NSString *toolTip;
-- (void)drawLabel:(BOOL)shouldTruncateLabel inRect:(NSRect)labelRect;
-- (NSSize)sizeOfLabel:(BOOL)computeMin;
 @end
 
 @interface NSPICTImageRep : NSImageRep
@@ -9603,6 +9315,15 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @interface NSFont (AppKitProtocols) <NSSecureCoding>
 @end
 
+@interface NSGridCell (AppKitProtocols) <NSCoding>
+@end
+
+@interface NSGridColumn (AppKitProtocols) <NSCoding>
+@end
+
+@interface NSGridRow (AppKitProtocols) <NSCoding>
+@end
+
 @interface NSImage (AppKitProtocols) <NSCopying, NSItemProviderReading, NSItemProviderWriting, NSPasteboardReading, NSPasteboardWriting, NSSecureCoding>
 @end
 
@@ -9630,7 +9351,13 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @interface NSResponder (AppKitProtocols) <NSCoding, NSStandardKeyBindingResponding, NSTouchBarProvider, NSUserActivityRestoring>
 @end
 
+@interface NSScrollView (AppKitProtocols) <NSTextFinderBarContainer>
+@end
+
 @interface NSString (AppKitProtocols) <NSPasteboardReading, NSPasteboardWriting>
+@end
+
+@interface NSTabViewItem (AppKitProtocols) <NSCoding>
 @end
 
 @interface NSTextAttachment (AppKitProtocols) <NSSecureCoding, NSTextAttachmentContainer, NSTextAttachmentLayout>
@@ -9851,7 +9578,6 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @end
 
 @interface NSBox (AppKitPlaceholders)
-@property NSBorderType borderType;
 - (void)setTitleWithMnemonic:(null_unspecified NSString *)stringWithAmpersand;
 @end
 
@@ -9991,11 +9717,6 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 - (NSUInteger)mnemonicLocation;
 - (nonnull NSString *)mnemonic;
 - (void)setTitleWithMnemonic:(nonnull NSString *)stringWithAmpersand;
-@end
-
-@interface NSClipView (AppKitPlaceholders)
-- (NSPoint)constrainScrollPoint:(NSPoint)newOrigin;
-@property BOOL copiesOnScroll;
 @end
 
 @interface NSCoder (AppKitPlaceholders)
@@ -10322,6 +10043,10 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 - (void)setFocusStack:(null_unspecified id)stack;
 + (nonnull NSGraphicsContext *)graphicsContextWithGraphicsPort:(nonnull void *)graphicsPort flipped:(BOOL)initialFlippedState;
 @property(readonly) void *graphicsPort;
+@end
+
+@interface NSGridView (AppKitPlaceholders)
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
 @end
 
 @interface NSImage (AppKitPlaceholders)
@@ -10801,6 +10526,10 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 + (nonnull NSArray<Class> *)allowedClassesForRestorableStateKeyPath:(nonnull NSString *)keyPath;
 @end
 
+@interface NSRulerView (AppKitPlaceholders)
+- (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder;
+@end
+
 @interface NSSavePanel (AppKitPlaceholders)
 - (nonnull NSString *)filename;
 - (nonnull NSString *)directory;
@@ -10838,26 +10567,15 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @end
 
 @interface NSScrollView (AppKitPlaceholders)
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
++ (NSSize)frameSizeForContentSize:(NSSize)cSize hasHorizontalScroller:(BOOL)hFlag hasVerticalScroller:(BOOL)vFlag borderType:(NSBorderType)type;
++ (NSSize)contentSizeForFrameSize:(NSSize)fSize hasHorizontalScroller:(BOOL)hFlag hasVerticalScroller:(BOOL)vFlag borderType:(NSBorderType)type;
+@property(readonly, strong) NSGestureRecognizer *scrollGestureForRelationships;
 @property(strong, nullable) NSRefreshController *refreshController;
-@property(class, null_resettable) Class rulerViewClass;
-@property BOOL rulersVisible;
-@property BOOL hasHorizontalRuler;
-@property BOOL hasVerticalRuler;
-@property(strong, nullable) NSRulerView *horizontalRulerView;
-@property(strong, nullable) NSRulerView *verticalRulerView;
-@property NSScrollViewFindBarPosition findBarPosition;
 @end
 
 @interface NSScroller (AppKitPlaceholders)
-+ (CGFloat)scrollerWidthForControlSize:(NSControlSize)controlSize;
-+ (CGFloat)scrollerWidth;
-- (void)setFloatValue:(float)value knobProportion:(CGFloat)proportion;
-@property NSScrollArrowPosition arrowsPosition;
-@property NSControlTint controlTint;
-- (void)highlight:(BOOL)flag;
-- (void)trackScrollButtons:(nonnull NSEvent *)event;
-- (void)drawParts;
-- (void)drawArrow:(NSScrollerArrow)whichArrow highlight:(BOOL)flag;
+@property NSControlSize controlSize;
 @end
 
 @interface NSSearchField (AppKitPlaceholders)
@@ -10937,16 +10655,6 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @interface NSSpellChecker (AppKitPlaceholders)
 - (null_unspecified NSArray *)guessesForWord:(null_unspecified NSString *)word;
 - (void)forgetWord:(null_unspecified NSString *)word;
-@end
-
-@interface NSSplitView (AppKitPlaceholders)
-@property BOOL arrangesAllSubviews;
-@property(readonly, copy) NSArray<__kindof NSView *> *arrangedSubviews;
-- (void)addArrangedSubview:(nonnull NSView *)view;
-- (void)insertArrangedSubview:(nonnull NSView *)view atIndex:(NSInteger)index;
-- (void)removeArrangedSubview:(nonnull NSView *)view;
-- (void)setIsPaneSplitter:(BOOL)flag;
-- (BOOL)isPaneSplitter;
 @end
 
 @interface NSSplitViewController (AppKitPlaceholders)
@@ -11283,11 +10991,6 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 - (void)displayRectIgnoringOpacity:(NSRect)rect;
 - (void)displayIfNeededInRectIgnoringOpacity:(NSRect)rect;
 - (void)displayRectIgnoringOpacity:(NSRect)rect inContext:(nonnull NSGraphicsContext *)context;
-- (void)scrollPoint:(NSPoint)point;
-- (BOOL)scrollRectToVisible:(NSRect)rect;
-- (BOOL)autoscroll:(nonnull NSEvent *)event;
-- (NSRect)adjustScroll:(NSRect)newVisible;
-- (void)scrollRect:(NSRect)rect by:(NSSize)delta;
 - (void)translateRectsNeedingDisplayInRect:(NSRect)clipRect by:(NSSize)delta;
 - (BOOL)performKeyEquivalent:(nonnull NSEvent *)event;
 - (BOOL)shouldDelayWindowOrderingForEvent:(nonnull NSEvent *)event;
@@ -11307,7 +11010,6 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @property(copy, nullable) NSShadow *shadow;
 @property BOOL clipsToBounds;
 @property BOOL postsBoundsChangedNotifications;
-@property(readonly, strong, nullable) NSScrollView *enclosingScrollView;
 - (nullable NSMenu *)menuForEvent:(nonnull NSEvent *)event;
 @property(readonly, strong, class, nullable) NSMenu *defaultMenu;
 - (void)willOpenMenu:(nonnull NSMenu *)menu withEvent:(nonnull NSEvent *)event;
@@ -11378,11 +11080,6 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 - (void)removeGestureRecognizer:(nonnull NSGestureRecognizer *)gestureRecognizer;
 @property NSViewExclusiveGestureBehavior exclusiveGestureBehavior;
 @property NSTouchTypeMask allowedTouchTypes;
-@property(readonly) NSEdgeInsets safeAreaInsets;
-@property NSEdgeInsets additionalSafeAreaInsets;
-@property(readonly, strong) NSLayoutGuide *safeAreaLayoutGuide;
-@property(readonly) NSRect safeAreaRect;
-@property(readonly, strong) NSLayoutGuide *layoutMarginsGuide;
 @property(readonly, copy, nullable) NSViewCornerConfiguration *cornerConfiguration;
 @property(readonly, copy, nullable) NSViewCornerRadii *effectiveCornerRadii;
 - (void)viewDidChangeEffectiveCornerRadii;
@@ -11414,8 +11111,6 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @property(nullable) NSWritingToolsCoordinator *writingToolsCoordinator;
 @property(readonly, strong, nullable) NSMenuItem *enclosingMenuItem;
 @property(readonly, strong, nullable) NSCandidateListTouchBarItem *candidateListTouchBarItem;
-- (void)reflectScrolledClipView:(nonnull NSClipView *)clipView;
-- (void)scrollClipView:(nonnull NSClipView *)clipView toPoint:(NSPoint)point;
 - (nonnull NSLayoutGuide *)layoutGuideForLayoutRegion:(nonnull NSViewLayoutRegion *)layoutRegion;
 - (NSEdgeInsets)edgeInsetsForLayoutRegion:(nonnull NSViewLayoutRegion *)layoutRegion;
 - (NSRect)rectForLayoutRegion:(nonnull NSViewLayoutRegion *)layoutRegion;

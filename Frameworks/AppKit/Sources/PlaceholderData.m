@@ -1189,7 +1189,6 @@ const NSNotificationName NSScrollViewDidEndLiveMagnifyNotification = @"NSScrollV
 const NSNotificationName NSScrollViewWillStartLiveScrollNotification = @"NSScrollViewWillStartLiveScrollNotification";
 const NSNotificationName NSScrollViewDidLiveScrollNotification = @"NSScrollViewDidLiveScrollNotification";
 const NSNotificationName NSScrollViewDidEndLiveScrollNotification = @"NSScrollViewDidEndLiveScrollNotification";
-const CGFloat NSGridViewSizeForContent = 1.1754943508222875e-38;
 const NSTextContentType _Nonnull NSTextContentTypeUsername = @"username";
 const NSTextContentType _Nonnull NSTextContentTypePassword = @"password";
 const NSTextContentType _Nonnull NSTextContentTypeOneTimeCode = @"one-time-code";

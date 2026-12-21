@@ -741,11 +741,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @implementation NSBackgroundExtensionView
 @end
 
-@implementation NSBox
-- (void)sizeToFit { AppKitPlaceholder(__func__); }
-- (void)setFrameFromContentFrame:(NSRect)contentFrame { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSUserInterfaceCompressionOptions
 - (nonnull instancetype)init { AppKitPlaceholder(__func__); }
 - (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
@@ -782,14 +777,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @implementation NSCandidateListTouchBarItem
 - (void)updateWithInsertionPointVisibility:(BOOL)isVisible { AppKitPlaceholder(__func__); }
 - (void)setCandidates:(nonnull NSArray<id> *)candidates forSelectedRange:(NSRange)selectedRange inString:(nullable NSString *)originalString { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSClipView
-- (void)viewFrameChanged:(nonnull NSNotification *)notification { AppKitPlaceholder(__func__); }
-- (void)viewBoundsChanged:(nonnull NSNotification *)notification { AppKitPlaceholder(__func__); }
-- (BOOL)autoscroll:(nonnull NSEvent *)event { AppKitPlaceholder(__func__); }
-- (void)scrollToPoint:(NSPoint)newOrigin { AppKitPlaceholder(__func__); }
-- (NSRect)constrainBoundsRect:(NSRect)proposedBounds { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSPopover
@@ -2245,17 +2232,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (BOOL)setLanguage:(nonnull NSString *)language { AppKitPlaceholder(__func__); }
 @end
 
-@implementation NSSplitView
-- (void)drawDividerInRect:(NSRect)rect { AppKitPlaceholder(__func__); }
-- (void)adjustSubviews { AppKitPlaceholder(__func__); }
-- (BOOL)isSubviewCollapsed:(nonnull NSView *)subview { AppKitPlaceholder(__func__); }
-- (CGFloat)minPossiblePositionOfDividerAtIndex:(NSInteger)dividerIndex { AppKitPlaceholder(__func__); }
-- (CGFloat)maxPossiblePositionOfDividerAtIndex:(NSInteger)dividerIndex { AppKitPlaceholder(__func__); }
-- (void)setPosition:(CGFloat)position ofDividerAtIndex:(NSInteger)dividerIndex { AppKitPlaceholder(__func__); }
-- (NSLayoutPriority)holdingPriorityForSubviewAtIndex:(NSInteger)subviewIndex { AppKitPlaceholder(__func__); }
-- (void)setHoldingPriority:(NSLayoutPriority)priority forSubviewAtIndex:(NSInteger)subviewIndex { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSSplitViewItem
 + (nonnull instancetype)splitViewItemWithViewController:(nonnull NSViewController *)viewController { AppKitPlaceholder(__func__); }
 + (nonnull instancetype)sidebarWithViewController:(nonnull NSViewController *)viewController { AppKitPlaceholder(__func__); }
@@ -2479,19 +2455,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)togglePanel:(nullable id)sender { AppKitPlaceholder(__func__); }
 @end
 
-@implementation NSScroller
-+ (BOOL)isCompatibleWithOverlayScrollers { AppKitPlaceholder(__func__); }
-+ (CGFloat)scrollerWidthForControlSize:(NSControlSize)controlSize scrollerStyle:(NSScrollerStyle)scrollerStyle { AppKitPlaceholder(__func__); }
-+ (NSScrollerStyle)preferredScrollerStyle { AppKitPlaceholder(__func__); }
-- (NSRect)rectForPart:(NSScrollerPart)partCode { AppKitPlaceholder(__func__); }
-- (void)checkSpaceForParts { AppKitPlaceholder(__func__); }
-@dynamic controlSize;
-- (void)drawKnob { AppKitPlaceholder(__func__); }
-- (void)drawKnobSlotInRect:(NSRect)slotRect highlight:(BOOL)flag { AppKitPlaceholder(__func__); }
-- (NSScrollerPart)testPart:(NSPoint)point { AppKitPlaceholder(__func__); }
-- (void)trackKnob:(nonnull NSEvent *)event { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSTextFinder
 - (nonnull instancetype)init { AppKitPlaceholder(__func__); }
 - (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
@@ -2501,25 +2464,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 + (void)drawIncrementalMatchHighlightInRect:(NSRect)rect { AppKitPlaceholder(__func__); }
 - (void)noteClientStringWillChange { AppKitPlaceholder(__func__); }
 - (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSScrollView
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-+ (NSSize)frameSizeForContentSize:(NSSize)cSize horizontalScrollerClass:(nullable Class)horizontalScrollerClass verticalScrollerClass:(nullable Class)verticalScrollerClass borderType:(NSBorderType)type controlSize:(NSControlSize)controlSize scrollerStyle:(NSScrollerStyle)scrollerStyle { AppKitPlaceholder(__func__); }
-+ (NSSize)contentSizeForFrameSize:(NSSize)fSize horizontalScrollerClass:(nullable Class)horizontalScrollerClass verticalScrollerClass:(nullable Class)verticalScrollerClass borderType:(NSBorderType)type controlSize:(NSControlSize)controlSize scrollerStyle:(NSScrollerStyle)scrollerStyle { AppKitPlaceholder(__func__); }
-+ (NSSize)frameSizeForContentSize:(NSSize)cSize hasHorizontalScroller:(BOOL)hFlag hasVerticalScroller:(BOOL)vFlag borderType:(NSBorderType)type { AppKitPlaceholder(__func__); }
-+ (NSSize)contentSizeForFrameSize:(NSSize)fSize hasHorizontalScroller:(BOOL)hFlag hasVerticalScroller:(BOOL)vFlag borderType:(NSBorderType)type { AppKitPlaceholder(__func__); }
-- (void)tile { AppKitPlaceholder(__func__); }
-- (void)reflectScrolledClipView:(nonnull NSClipView *)cView { AppKitPlaceholder(__func__); }
-- (void)flashScrollers { AppKitPlaceholder(__func__); }
-- (void)magnifyToFitRect:(NSRect)rect { AppKitPlaceholder(__func__); }
-- (void)setMagnification:(CGFloat)magnification centeredAtPoint:(NSPoint)point { AppKitPlaceholder(__func__); }
-- (void)addFloatingSubview:(nonnull NSView *)view forAxis:(NSEventGestureAxis)axis { AppKitPlaceholder(__func__); }
-- (NSView *)findBarView { AppKitPlaceholder(__func__); }
-- (void)setFindBarView:(NSView *)value { AppKitPlaceholder(__func__); }
-- (BOOL)isFindBarVisible { AppKitPlaceholder(__func__); }
-- (void)setFindBarVisible:(BOOL)value { AppKitPlaceholder(__func__); }
-- (void)findBarViewDidChangeHeight { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSSegmentedControl
@@ -2599,47 +2543,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @end
 
 @implementation NSSwitch
-@end
-
-@implementation NSGridView
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-+ (nonnull instancetype)gridViewWithNumberOfColumns:(NSInteger)columnCount rows:(NSInteger)rowCount { AppKitPlaceholder(__func__); }
-+ (nonnull instancetype)gridViewWithViews:(nonnull NSArray<NSArray<NSView *> *> *)rows { AppKitPlaceholder(__func__); }
-- (nonnull NSGridRow *)rowAtIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
-- (NSInteger)indexOfRow:(nonnull NSGridRow *)row { AppKitPlaceholder(__func__); }
-- (nonnull NSGridColumn *)columnAtIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
-- (NSInteger)indexOfColumn:(nonnull NSGridColumn *)column { AppKitPlaceholder(__func__); }
-- (nonnull NSGridCell *)cellAtColumnIndex:(NSInteger)columnIndex rowIndex:(NSInteger)rowIndex { AppKitPlaceholder(__func__); }
-- (nullable NSGridCell *)cellForView:(nonnull NSView *)view { AppKitPlaceholder(__func__); }
-- (nonnull NSGridRow *)addRowWithViews:(nonnull NSArray<NSView *> *)views { AppKitPlaceholder(__func__); }
-- (nonnull NSGridRow *)insertRowAtIndex:(NSInteger)index withViews:(nonnull NSArray<NSView *> *)views { AppKitPlaceholder(__func__); }
-- (void)moveRowAtIndex:(NSInteger)fromIndex toIndex:(NSInteger)toIndex { AppKitPlaceholder(__func__); }
-- (void)removeRowAtIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
-- (nonnull NSGridColumn *)addColumnWithViews:(nonnull NSArray<NSView *> *)views { AppKitPlaceholder(__func__); }
-- (nonnull NSGridColumn *)insertColumnAtIndex:(NSInteger)index withViews:(nonnull NSArray<NSView *> *)views { AppKitPlaceholder(__func__); }
-- (void)moveColumnAtIndex:(NSInteger)fromIndex toIndex:(NSInteger)toIndex { AppKitPlaceholder(__func__); }
-- (void)removeColumnAtIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
-- (void)mergeCellsInHorizontalRange:(NSRange)hRange verticalRange:(NSRange)vRange { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSGridRow
-- (nonnull NSGridCell *)cellAtIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
-- (void)mergeCellsInRange:(NSRange)range { AppKitPlaceholder(__func__); }
-- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSGridColumn
-- (nonnull NSGridCell *)cellAtIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
-- (void)mergeCellsInRange:(NSRange)range { AppKitPlaceholder(__func__); }
-- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSGridCell
-+ (NSView *)emptyContentView { AppKitPlaceholder(__func__); }
-- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSTextCheckingController
@@ -3234,20 +3137,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
 @end
 
-@implementation NSRulerView
-+ (void)registerUnitWithName:(nonnull NSRulerViewUnitName)unitName abbreviation:(nonnull NSString *)abbreviation unitToPointsConversionFactor:(CGFloat)conversionFactor stepUpCycle:(nonnull NSArray<NSNumber *> *)stepUpCycle stepDownCycle:(nonnull NSArray<NSNumber *> *)stepDownCycle { AppKitPlaceholder(__func__); }
-- (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-- (nonnull instancetype)initWithScrollView:(nullable NSScrollView *)scrollView orientation:(NSRulerOrientation)orientation { AppKitPlaceholder(__func__); }
-- (void)addMarker:(nonnull NSRulerMarker *)marker { AppKitPlaceholder(__func__); }
-- (void)removeMarker:(nonnull NSRulerMarker *)marker { AppKitPlaceholder(__func__); }
-- (BOOL)trackMarker:(nonnull NSRulerMarker *)marker withMouseEvent:(nonnull NSEvent *)event { AppKitPlaceholder(__func__); }
-- (void)moveRulerlineFromLocation:(CGFloat)oldLocation toLocation:(CGFloat)newLocation { AppKitPlaceholder(__func__); }
-- (void)invalidateHashMarks { AppKitPlaceholder(__func__); }
-- (void)drawHashMarksAndLabelsInRect:(NSRect)rect { AppKitPlaceholder(__func__); }
-- (void)drawMarkersInRect:(NSRect)rect { AppKitPlaceholder(__func__); }
-@dynamic flipped;
-@end
-
 @implementation NSSecureTextField
 @end
 
@@ -3259,24 +3148,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)startAnimation:(nullable id)sender { AppKitPlaceholder(__func__); }
 - (void)stopAnimation:(nullable id)sender { AppKitPlaceholder(__func__); }
 - (void)sizeToFit { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSTabView
-- (void)selectTabViewItem:(nullable NSTabViewItem *)tabViewItem { AppKitPlaceholder(__func__); }
-- (void)selectTabViewItemAtIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
-- (void)selectTabViewItemWithIdentifier:(nonnull id)identifier { AppKitPlaceholder(__func__); }
-- (void)takeSelectedTabViewItemFromSender:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)selectFirstTabViewItem:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)selectLastTabViewItem:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)selectNextTabViewItem:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)selectPreviousTabViewItem:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)addTabViewItem:(nonnull NSTabViewItem *)tabViewItem { AppKitPlaceholder(__func__); }
-- (void)insertTabViewItem:(nonnull NSTabViewItem *)tabViewItem atIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
-- (void)removeTabViewItem:(nonnull NSTabViewItem *)tabViewItem { AppKitPlaceholder(__func__); }
-- (nullable NSTabViewItem *)tabViewItemAtPoint:(NSPoint)point { AppKitPlaceholder(__func__); }
-- (NSInteger)indexOfTabViewItem:(nonnull NSTabViewItem *)tabViewItem { AppKitPlaceholder(__func__); }
-- (nonnull NSTabViewItem *)tabViewItemAtIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
-- (NSInteger)indexOfTabViewItemWithIdentifier:(nonnull id)identifier { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSTabViewController
@@ -3292,15 +3163,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (nonnull NSArray<NSToolbarItemIdentifier> *)toolbarDefaultItemIdentifiers:(nonnull NSToolbar *)toolbar { AppKitPlaceholder(__func__); }
 - (nonnull NSArray<NSToolbarItemIdentifier> *)toolbarAllowedItemIdentifiers:(nonnull NSToolbar *)toolbar { AppKitPlaceholder(__func__); }
 - (nonnull NSArray<NSToolbarItemIdentifier> *)toolbarSelectableItemIdentifiers:(nonnull NSToolbar *)toolbar { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSTabViewItem
-+ (nonnull instancetype)tabViewItemWithViewController:(nonnull NSViewController *)viewController { AppKitPlaceholder(__func__); }
-- (nonnull instancetype)initWithIdentifier:(nullable id)identifier { AppKitPlaceholder(__func__); }
-- (void)drawLabel:(BOOL)shouldTruncateLabel inRect:(NSRect)labelRect { AppKitPlaceholder(__func__); }
-- (NSSize)sizeOfLabel:(BOOL)computeMin { AppKitPlaceholder(__func__); }
-- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSPICTImageRep
@@ -4473,8 +4335,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @end
 
 @implementation NSBox (AppKitPlaceholders)
-- (NSBorderType)borderType { AppKitPlaceholder(__func__); }
-- (void)setBorderType:(NSBorderType)value { AppKitPlaceholder(__func__); }
 - (void)setTitleWithMnemonic:(null_unspecified NSString *)stringWithAmpersand { AppKitPlaceholder(__func__); }
 @end
 
@@ -4644,12 +4504,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (NSUInteger)mnemonicLocation { AppKitPlaceholder(__func__); }
 - (nonnull NSString *)mnemonic { AppKitPlaceholder(__func__); }
 - (void)setTitleWithMnemonic:(nonnull NSString *)stringWithAmpersand { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSClipView (AppKitPlaceholders)
-- (NSPoint)constrainScrollPoint:(NSPoint)newOrigin { AppKitPlaceholder(__func__); }
-- (BOOL)copiesOnScroll { AppKitPlaceholder(__func__); }
-- (void)setCopiesOnScroll:(BOOL)value { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSCoder (AppKitPlaceholders)
@@ -4993,6 +4847,10 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)setFocusStack:(null_unspecified id)stack { AppKitPlaceholder(__func__); }
 + (nonnull NSGraphicsContext *)graphicsContextWithGraphicsPort:(nonnull void *)graphicsPort flipped:(BOOL)initialFlippedState { AppKitPlaceholder(__func__); }
 - (void *)graphicsPort { AppKitPlaceholder(__func__); }
+@end
+
+@implementation NSGridView (AppKitPlaceholders)
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSImage (AppKitPlaceholders)
@@ -5461,6 +5319,10 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 + (nonnull NSArray<Class> *)allowedClassesForRestorableStateKeyPath:(nonnull NSString *)keyPath { AppKitPlaceholder(__func__); }
 @end
 
+@implementation NSRulerView (AppKitPlaceholders)
+- (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+@end
+
 @implementation NSSavePanel (AppKitPlaceholders)
 - (nonnull NSString *)filename { AppKitPlaceholder(__func__); }
 - (nonnull NSString *)directory { AppKitPlaceholder(__func__); }
@@ -5499,36 +5361,15 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @end
 
 @implementation NSScrollView (AppKitPlaceholders)
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
++ (NSSize)frameSizeForContentSize:(NSSize)cSize hasHorizontalScroller:(BOOL)hFlag hasVerticalScroller:(BOOL)vFlag borderType:(NSBorderType)type { AppKitPlaceholder(__func__); }
++ (NSSize)contentSizeForFrameSize:(NSSize)fSize hasHorizontalScroller:(BOOL)hFlag hasVerticalScroller:(BOOL)vFlag borderType:(NSBorderType)type { AppKitPlaceholder(__func__); }
+- (NSGestureRecognizer *)scrollGestureForRelationships { AppKitPlaceholder(__func__); }
 - (NSRefreshController *)refreshController { AppKitPlaceholder(__func__); }
 - (void)setRefreshController:(NSRefreshController *)value { AppKitPlaceholder(__func__); }
-+ (Class)rulerViewClass { AppKitPlaceholder(__func__); }
-+ (void)setRulerViewClass:(Class)value { AppKitPlaceholder(__func__); }
-- (BOOL)rulersVisible { AppKitPlaceholder(__func__); }
-- (void)setRulersVisible:(BOOL)value { AppKitPlaceholder(__func__); }
-- (BOOL)hasHorizontalRuler { AppKitPlaceholder(__func__); }
-- (void)setHasHorizontalRuler:(BOOL)value { AppKitPlaceholder(__func__); }
-- (BOOL)hasVerticalRuler { AppKitPlaceholder(__func__); }
-- (void)setHasVerticalRuler:(BOOL)value { AppKitPlaceholder(__func__); }
-- (NSRulerView *)horizontalRulerView { AppKitPlaceholder(__func__); }
-- (void)setHorizontalRulerView:(NSRulerView *)value { AppKitPlaceholder(__func__); }
-- (NSRulerView *)verticalRulerView { AppKitPlaceholder(__func__); }
-- (void)setVerticalRulerView:(NSRulerView *)value { AppKitPlaceholder(__func__); }
-- (NSScrollViewFindBarPosition)findBarPosition { AppKitPlaceholder(__func__); }
-- (void)setFindBarPosition:(NSScrollViewFindBarPosition)value { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSScroller (AppKitPlaceholders)
-+ (CGFloat)scrollerWidthForControlSize:(NSControlSize)controlSize { AppKitPlaceholder(__func__); }
-+ (CGFloat)scrollerWidth { AppKitPlaceholder(__func__); }
-- (void)setFloatValue:(float)value knobProportion:(CGFloat)proportion { AppKitPlaceholder(__func__); }
-- (NSScrollArrowPosition)arrowsPosition { AppKitPlaceholder(__func__); }
-- (void)setArrowsPosition:(NSScrollArrowPosition)value { AppKitPlaceholder(__func__); }
-- (NSControlTint)controlTint { AppKitPlaceholder(__func__); }
-- (void)setControlTint:(NSControlTint)value { AppKitPlaceholder(__func__); }
-- (void)highlight:(BOOL)flag { AppKitPlaceholder(__func__); }
-- (void)trackScrollButtons:(nonnull NSEvent *)event { AppKitPlaceholder(__func__); }
-- (void)drawParts { AppKitPlaceholder(__func__); }
-- (void)drawArrow:(NSScrollerArrow)whichArrow highlight:(BOOL)flag { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSSearchField (AppKitPlaceholders)
@@ -5611,17 +5452,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @implementation NSSpellChecker (AppKitPlaceholders)
 - (null_unspecified NSArray *)guessesForWord:(null_unspecified NSString *)word { AppKitPlaceholder(__func__); }
 - (void)forgetWord:(null_unspecified NSString *)word { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSSplitView (AppKitPlaceholders)
-- (BOOL)arrangesAllSubviews { AppKitPlaceholder(__func__); }
-- (void)setArrangesAllSubviews:(BOOL)value { AppKitPlaceholder(__func__); }
-- (NSArray<__kindof NSView *> *)arrangedSubviews { AppKitPlaceholder(__func__); }
-- (void)addArrangedSubview:(nonnull NSView *)view { AppKitPlaceholder(__func__); }
-- (void)insertArrangedSubview:(nonnull NSView *)view atIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
-- (void)removeArrangedSubview:(nonnull NSView *)view { AppKitPlaceholder(__func__); }
-- (void)setIsPaneSplitter:(BOOL)flag { AppKitPlaceholder(__func__); }
-- (BOOL)isPaneSplitter { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSSplitViewController (AppKitPlaceholders)
@@ -6051,11 +5881,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)displayRectIgnoringOpacity:(NSRect)rect { AppKitPlaceholder(__func__); }
 - (void)displayIfNeededInRectIgnoringOpacity:(NSRect)rect { AppKitPlaceholder(__func__); }
 - (void)displayRectIgnoringOpacity:(NSRect)rect inContext:(nonnull NSGraphicsContext *)context { AppKitPlaceholder(__func__); }
-- (void)scrollPoint:(NSPoint)point { AppKitPlaceholder(__func__); }
-- (BOOL)scrollRectToVisible:(NSRect)rect { AppKitPlaceholder(__func__); }
-- (BOOL)autoscroll:(nonnull NSEvent *)event { AppKitPlaceholder(__func__); }
-- (NSRect)adjustScroll:(NSRect)newVisible { AppKitPlaceholder(__func__); }
-- (void)scrollRect:(NSRect)rect by:(NSSize)delta { AppKitPlaceholder(__func__); }
 - (void)translateRectsNeedingDisplayInRect:(NSRect)clipRect by:(NSSize)delta { AppKitPlaceholder(__func__); }
 - (BOOL)shouldDelayWindowOrderingForEvent:(nonnull NSEvent *)event { AppKitPlaceholder(__func__); }
 - (BOOL)needsPanelToBecomeKey { AppKitPlaceholder(__func__); }
@@ -6086,7 +5911,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)setClipsToBounds:(BOOL)value { AppKitPlaceholder(__func__); }
 - (BOOL)postsBoundsChangedNotifications { AppKitPlaceholder(__func__); }
 - (void)setPostsBoundsChangedNotifications:(BOOL)value { AppKitPlaceholder(__func__); }
-- (NSScrollView *)enclosingScrollView { AppKitPlaceholder(__func__); }
 - (nullable NSMenu *)menuForEvent:(nonnull NSEvent *)event { AppKitPlaceholder(__func__); }
 + (NSMenu *)defaultMenu { AppKitPlaceholder(__func__); }
 - (void)willOpenMenu:(nonnull NSMenu *)menu withEvent:(nonnull NSEvent *)event { AppKitPlaceholder(__func__); }
@@ -6165,12 +5989,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)setExclusiveGestureBehavior:(NSViewExclusiveGestureBehavior)value { AppKitPlaceholder(__func__); }
 - (NSTouchTypeMask)allowedTouchTypes { AppKitPlaceholder(__func__); }
 - (void)setAllowedTouchTypes:(NSTouchTypeMask)value { AppKitPlaceholder(__func__); }
-- (NSEdgeInsets)safeAreaInsets { AppKitPlaceholder(__func__); }
-- (NSEdgeInsets)additionalSafeAreaInsets { AppKitPlaceholder(__func__); }
-- (void)setAdditionalSafeAreaInsets:(NSEdgeInsets)value { AppKitPlaceholder(__func__); }
-- (NSLayoutGuide *)safeAreaLayoutGuide { AppKitPlaceholder(__func__); }
-- (NSRect)safeAreaRect { AppKitPlaceholder(__func__); }
-- (NSLayoutGuide *)layoutMarginsGuide { AppKitPlaceholder(__func__); }
 - (NSViewCornerConfiguration *)cornerConfiguration { AppKitPlaceholder(__func__); }
 - (NSViewCornerRadii *)effectiveCornerRadii { AppKitPlaceholder(__func__); }
 - (void)viewDidChangeEffectiveCornerRadii { AppKitPlaceholder(__func__); }
@@ -6204,8 +6022,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)setWritingToolsCoordinator:(NSWritingToolsCoordinator *)value { AppKitPlaceholder(__func__); }
 - (NSMenuItem *)enclosingMenuItem { AppKitPlaceholder(__func__); }
 - (NSCandidateListTouchBarItem *)candidateListTouchBarItem { AppKitPlaceholder(__func__); }
-- (void)reflectScrolledClipView:(nonnull NSClipView *)clipView { AppKitPlaceholder(__func__); }
-- (void)scrollClipView:(nonnull NSClipView *)clipView toPoint:(NSPoint)point { AppKitPlaceholder(__func__); }
 - (nonnull NSLayoutGuide *)layoutGuideForLayoutRegion:(nonnull NSViewLayoutRegion *)layoutRegion { AppKitPlaceholder(__func__); }
 - (NSEdgeInsets)edgeInsetsForLayoutRegion:(nonnull NSViewLayoutRegion *)layoutRegion { AppKitPlaceholder(__func__); }
 - (NSRect)rectForLayoutRegion:(nonnull NSViewLayoutRegion *)layoutRegion { AppKitPlaceholder(__func__); }
@@ -6811,6 +6627,21 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 + (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
 @end
 
+@implementation NSGridCell (AppKitProtocolStubs)
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+@end
+
+@implementation NSGridColumn (AppKitProtocolStubs)
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+@end
+
+@implementation NSGridRow (AppKitProtocolStubs)
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+@end
+
 @implementation NSImage (AppKitProtocolStubs)
 - (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
 + (NSArray<NSString *> *)readableTypeIdentifiersForItemProvider { AppKitPlaceholder(__func__); }
@@ -7414,6 +7245,11 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @implementation NSResponder (AppKitProtocolStubs)
 - (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 - (void)restoreUserActivityState:(nonnull NSUserActivity *)userActivity { AppKitPlaceholder(__func__); }
+@end
+
+@implementation NSTabViewItem (AppKitProtocolStubs)
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSTextAttachment (AppKitProtocolStubs)
@@ -8281,6 +8117,14 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (NSUserInterfaceItemIdentifier)identifier { AppKitPlaceholder(__func__); }
 - (void)setIdentifier:(NSUserInterfaceItemIdentifier)value { AppKitPlaceholder(__func__); }
 - (BOOL)validateUserInterfaceItem:(nonnull id<NSValidatedUserInterfaceItem>)item { AppKitPlaceholder(__func__); }
+@end
+
+@implementation NSScrollView (AppKitProtocolStubs)
+- (NSView *)findBarView { AppKitPlaceholder(__func__); }
+- (void)setFindBarView:(NSView *)value { AppKitPlaceholder(__func__); }
+- (BOOL)isFindBarVisible { AppKitPlaceholder(__func__); }
+- (void)setFindBarVisible:(BOOL)value { AppKitPlaceholder(__func__); }
+- (void)findBarViewDidChangeHeight { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSButton (AppKitProtocolStubs)

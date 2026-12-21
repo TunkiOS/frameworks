@@ -160,7 +160,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSGridCell;
 @class NSGridColumn;
 @class NSGridRow;
-@class NSGridView;
 @class NSGroupTouchBarItem;
 @class NSHapticFeedbackManager;
 @class NSHelpManager;
