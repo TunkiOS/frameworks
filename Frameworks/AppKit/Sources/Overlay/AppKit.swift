@@ -3217,11 +3217,10 @@ extension AppKit::NSRuleEditor {
     public static var name: Foundation::Notification.Foundation::Name {
     get { Notification.Name("NSRuleEditorRowsDidChangeNotification") }
   }
-    public var ruleEditor: AppKit::NSRuleEditor {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public init(ruleEditor: AppKit::NSRuleEditor) { fatalError("not implemented") }
+    /// The ruleEditor the notification carries.
+    public var ruleEditor: AppKit::NSRuleEditor
+    /// A message with these values.
+    public init(ruleEditor: AppKit::NSRuleEditor) { self.ruleEditor = ruleEditor }
     @available(macOS 27.0, *)
     public typealias Subject = AppKit::NSRuleEditor
   }
