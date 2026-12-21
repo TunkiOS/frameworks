@@ -2569,8 +2569,13 @@ enum __attribute__((swift_name("NSImage.CacheMode"))) NSImageCacheMode : NSUInte
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSImage.ResizingMode"))) NSImageResizingMode : NSInteger;
 typedef enum NSImageResizingMode NSImageResizingMode __attribute__((swift_name("NSImage.ResizingMode")));
 enum __attribute__((swift_name("NSImage.ResizingMode"))) NSImageResizingMode : NSInteger {
+#if TARGET_ABI_USES_IOS_VALUES
  NSImageResizingModeTile = 0,
  NSImageResizingModeStretch = 1
+#else
+ NSImageResizingModeStretch = 0,
+ NSImageResizingModeTile = 1
+#endif
 };
 
 enum __attribute__((enum_extensibility(open))) NSImageSymbolScale : NSInteger;
