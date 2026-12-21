@@ -172,6 +172,8 @@ underlying=(-import-underlying-module)
 if [ -d "$src/include" ]; then
     mkdir -p "$bundle/Headers"
     cp "$src/include/$name"/*.h "$bundle/Headers/"
+    # API notes beside the headers tell Swift what a header cannot.
+    for notes in "$src/include/$name"/*.apinotes; do [ ! -f "$notes" ] || cp "$notes" "$bundle/Headers/"; done
     cat > "$bundle/Modules/module.modulemap" <<MAP
 framework module $name {
     umbrella header "$name.h"
