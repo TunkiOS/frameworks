@@ -82,4 +82,24 @@ NS_SWIFT_UI_ACTOR
 
 @end
 
+@class NSMenu, NSTouchBar, NSUserActivity;
+
+@interface NSResponder (NSResponderMore)
+/// Turns key-down events into text and commands by the standard key bindings: commands go to
+/// doCommandBySelector: if the responder has it, else up the chain; text goes to insertText:.
+- (void)interpretKeyEvents:(NSArray<NSEvent *> *)eventArray;
+/// The menu for the responder.
+@property (nullable, strong) NSMenu *menu;
+/// The activity the responder keeps for handing off.
+@property (nullable, strong) NSUserActivity *userActivity API_AVAILABLE(macos(10.10));
+/// Brings the activity up to date; nothing here, as nothing hands activities off.
+- (void)updateUserActivityState:(NSUserActivity *)userActivity API_AVAILABLE(macos(10.10));
+/// The responder's touch bar, made by makeTouchBar the first time it is asked for.
+@property (strong, readwrite, nullable) NSTouchBar *touchBar API_AVAILABLE(macos(10.12.2));
+/// Makes the touch bar; none here.
+- (nullable NSTouchBar *)makeTouchBar API_AVAILABLE(macos(10.12.2));
+/// Notes that the state to restore changed; windows are not restored, so nothing here.
+- (void)invalidateRestorableState API_AVAILABLE(macos(10.7));
+@end
+
 NS_ASSUME_NONNULL_END
