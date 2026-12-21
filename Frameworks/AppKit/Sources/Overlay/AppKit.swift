@@ -5232,15 +5232,12 @@ extension AppKit::NSControl {
     public static var name: Foundation::Notification.Foundation::Name {
     get { Notification.Name("NSControlTextDidEndEditingNotification") }
   }
-    public var control: AppKit::NSControl {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public var fieldEditor: AppKit::NSText {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public init(control: AppKit::NSControl, fieldEditor: AppKit::NSText) { fatalError("not implemented") }
+    /// The control whose text is being edited.
+    public var control: AppKit::NSControl
+    /// The field editor doing the editing.
+    public var fieldEditor: AppKit::NSText
+    /// A message with these values.
+    public init(control: AppKit::NSControl, fieldEditor: AppKit::NSText) { self.control = control; self.fieldEditor = fieldEditor }
     @available(macOS 27.0, *)
     public typealias Subject = AppKit::NSControl
   }
