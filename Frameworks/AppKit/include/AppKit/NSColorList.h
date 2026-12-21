@@ -9,13 +9,13 @@ typedef NSString * NSColorListName NS_SWIFT_BRIDGED_TYPEDEF NS_SWIFT_NAME(NSColo
 /// An ordered list of colors with names, such as the palettes a color panel offers.
 @interface NSColorList : NSObject <NSSecureCoding>
 
-/// The lists that exist: the ones made with a name and the ones read from files.
+/// The lists kept in files of the Colors directories (the user's, the local and the system's).
 @property (class, readonly, copy) NSArray<NSColorList *> *availableColorLists;
 /// The list of the name, or nil.
 + (nullable NSColorList *)colorListNamed:(NSColorListName)name NS_SWIFT_NAME(colorListNamed(_:));
 /// Makes an empty list with the name and makes it available by that name.
 - (instancetype)initWithName:(NSColorListName)name;
-/// Makes the list of the name from the file at the path, or an empty list if the path is nil; nil if the file cannot be read.
+/// Makes the list of the name from the file at the path, or an empty list if the path is nil; nil if the file cannot be read as a color list.
 - (nullable instancetype)initWithName:(NSColorListName)name fromFile:(nullable NSString *)path NS_DESIGNATED_INITIALIZER;
 /// Reads a list from an archive.
 - (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
