@@ -29,19 +29,6 @@ extension NSGridView {
     @objc(initWithFrame:) override init(frame frameRect: NSRect) { super.init(frame: frameRect) }
     @objc override init() { super.init() }
 
-    /// A grid of empty cells.
-    @objc(gridViewWithNumberOfColumns:rows:) convenience init(numberOfColumns columnCount: Int, rows rowCount: Int) {
-        self.init(frame: .zero)
-        for _ in 0..<max(0, columnCount) { _ = insertColumn(at: numberOfColumns, with: []) }
-        for _ in 0..<max(0, rowCount) { _ = insertRow(at: numberOfRows, with: []) }
-    }
-
-    /// A grid with a row for each array of views.
-    @objc(gridViewWithViews:) convenience init(views rows: [[NSView]]) {
-        self.init(frame: .zero)
-        for row in rows { _ = insertRow(at: numberOfRows, with: row) }
-    }
-
     @objc var numberOfRows: Int { gridState.rows.count }
     @objc var numberOfColumns: Int { gridState.columns.count }
     @objc(rowAtIndex:) func row(at index: Int) -> NSGridRow { gridState.rows[index] }
