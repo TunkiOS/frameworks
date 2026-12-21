@@ -221,22 +221,92 @@ declares are declared without a body, so the superclass answers. Categories
 on `NSObject` (informal protocols) are declared, hidden from Swift, and have
 no bodies. Protocol members missing from hand-written protocols were added in
 place. Protocol adoption (`NSCoding`, `NSCopying` and the like) is declared on
-the hand-written classes before the methods exist.
+the classes that adopt them in the SDK, and the script also writes a body
+for each required member of those protocols that the class or a class above
+it does not already answer, so that a class that conforms answers every
+required message; a body stops the program with a message naming it. A
+class that adopts `NSCoding` therefore has a required `init(coder:)` for its
+Swift subclasses, as in the SDK.
 
-When a class gets real behavior, write its declarations in a hand-written
-header and its body in Swift, then run the script again: its entries leave
-the placeholder files. Missing Swift symbols (`_$s...`, the overlay of the
-SDK) are not started.
+The Swift names of types come from the SDK's API notes (`Scripts/appkit-placeholders.py`
+reads `AppKit.apinotes` for the classes, protocols, enumerations and typedefs
+the placeholders declare) and are written as `swift_name`, `swift_wrapper` and
+`swift_bridged_typedef` attributes. What a header cannot carry, a generic
+class imported without its parameters, goes into `include/AppKit/AppKit.apinotes`,
+which the build copies into the framework's headers. Enumerations the SDK
+numbers by target (`NSTextAlignment`, `NSImageResizingMode`) follow
+`TARGET_ABI_USES_IOS_VALUES`.
+
+The placeholder classes stay Objective-C. They are 14,000 members printed from
+the SDK's headers, with their selectors, nullability, blocks, generics and
+out-parameters as the headers state them, and an `@objc @implementation` body
+would have to be a hand translation of each. The ones that matter are written
+by hand in Swift as the headers are written; when a class gets real behavior,
+write its declarations in a hand-written header and its body in Swift, then
+run the script again: its entries leave the placeholder files.
+
+`NSLayoutConstraint` and `NSMutableFontCollection` are placeholders here and
+classes of lower layers of the system's own libraries, so a test program that
+loads both prints "implemented in both"; the class stays here because the
+framework must export its class symbol, and the duplicate disappears when the
+system's AppKit is not loaded beside this one.
+
+## Swift API
+
+`Sources/Overlay/AppKit.swift` declares the API of the SDK's module interface
+that has no Objective-C header: `NSTableViewDiffableDataSource`, `NSDiffableDataSourceSnapshot`,
+the notification messages, the suggestion items, `NSView.Invalidations`, the
+`NSHorizontalDirection` and `NSVerticalDirection` enumerations, `NSImage` and
+`NSColor` initializers from resources and the rest. It started as the output of
+`Scripts/stub-interface.py` over the interface (declarations only; its inlinable
+bodies are dropped), with these changes: members the hand-written Swift already
+has were removed; `appending(_:)` returns a delegate type of its own whose
+methods are stubs; the `Transferable` conformances of `NSImage`, `NSSound` and
+`NSColor` carry small `DataRepresentation`s (TIFF, audio, an archive), because
+an opaque result type cannot be a stub; the notification-message extensions
+carry `@available(macOS 26.0, *)` because the build's deployment target is
+older than the interface's.
+
+The file imports Swift modules the SDK provides for its declarations:
+`CoreTransferable`, `Symbols`, `DeveloperToolsSupport`, `DataDetection`,
+`OSLog`, `UniformTypeIdentifiers`, `OpenGL`, `IOKit`, `CoreText` and `Accessibility`.
+Those that are Swift-only (`CoreTransferable`, `Symbols`, `DeveloperToolsSupport`)
+are the one place this framework depends on another framework's Swift API
+rather than its Objective-C headers.
 
 ## ABI inventory (Xcode 27.3 SDK)
 
 Before the placeholders, arm64 macOS: 14,477 missing declarations, 54
-differing, 4,044 missing symbols. Now: arm64 5 missing, 46 differing, 1,954
-missing symbols; x86_64 5, 50, 1,954. The missing symbols are all Swift overlay
-exports. The differing ones are properties whose written attributes (weak,
-copy, assign) or width (`NSLineBreakMode` is unsigned in the SDK) differ from
-the hand-written headers, and protocol lists of a few classes. The missing
-declarations are `+[NSControl setCellClass:]`, the `isSetOnMouseEntered` and
-`isSetOnMouseExited` getters of `NSCursor`, and `rotatedFromBase` and
-`rotatedOrScaledFromBase` of `NSView` (the headers spell them as properties with
-other getter names). Mac Catalyst was not built.
+differing, 4,044 missing symbols.
+
+| Target | Missing declarations | Differing | Missing symbols |
+|---|---|---|---|
+| arm64-macos | 0 | 9 | 8 |
+| x86_64-macos | 0 | 9 | 8 |
+| arm64-maccatalyst | 0 | 13 | not built |
+| x86_64-maccatalyst | 0 | 13 | not built |
+
+The nine differing declarations are ownership attributes whose storage
+cannot match the SDK's without changing behavior: `NSApplication.keyWindow` and
+`mainWindow`, `NSEvent.window` and `NSWindow.firstResponder` are `weak` in the
+SDK and computed here (Swift cannot declare a computed property `weak`),
+`NSCell.controlView` and `NSMenuItem.menu` are `assign`, `NSMenuItem.parentItem`
+`assign` and `NSView.window` and `superview` `unsafe_unretained`, where
+this framework keeps zeroing weak references so that a view that outlives its
+window cannot dangle.
+
+The eight missing symbols are the allocating-less `convenience init`
+entry points of `NSColor(resource:)`, `NSImage(resource:)`,
+`NSImage(imageLiteralResourceName:)`, `NSAdaptiveImageGlyph(_:)`,
+`NSMenuItemBadge(from:)` and three `NSPopUpButton` initializers (the
+SDK exports the initializing entry point of these extension initializers; the
+compiler here emits the allocating one only), and the generic
+`NSStoryboard.instantiateController(identifier:creator:)` for view and window
+controllers and `NSCollectionViewDiffableDataSource`'s supplementary view
+method, which is a class-extension override.
+
+Mac Catalyst is not built: the Catalyst SDK declares AppKit's `NSColor`,
+`NSImage` and `NSAppearance` as unavailable, with UIKit types in their place.
+The 13 differences there are those (properties of `UIColor` and `UIImage` type,
+protocol lists of `NSColor`, `NSImage`, `NSSliderAccessory` and `NSToolbarItem`),
+besides the nine above.
