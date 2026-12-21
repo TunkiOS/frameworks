@@ -6,6 +6,8 @@
 #import <AppKit/NSLayoutConstraint.h>
 #import <AppKit/NSTrackingArea.h>
 #import <AppKit/NSWindow.h>
+#import <AppKit/NSPasteboard.h>
+#import <AppKit/AppKitPlaceholderTypes.h>
 
 @class NSBitmapImageRep;
 
@@ -224,7 +226,7 @@ NS_SWIFT_UI_ACTOR
 /// Draws the part of the view inside the rectangle, in the view's coordinates, if the window is visible.
 - (void)displayRect:(NSRect)rect;
 /// Draws the part of the view inside the rectangle only where it is marked.
-- (void)displayIfNeededInRect:(NSRect)rect;
+- (void)displayIfNeededInRect:(NSRect)rect NS_SWIFT_NAME(displayIfNeeded(_:));
 /// Whether the view can be drawn in: it is in a window.
 @property (readonly) BOOL canDraw;
 /// The part of the bounds inside its ancestors' bounds, in the view's coordinates.
@@ -339,6 +341,210 @@ NS_SWIFT_UI_ACTOR
 @property (readonly) NSRect safeAreaRect;
 /// A guide over the safe area inside the standard 20-point margins.
 @property (readonly, strong) NSLayoutGuide *layoutMarginsGuide;
+@end
+
+@class CIFilter, NSCursor, NSGestureRecognizer, NSImage, NSMenu, NSMenuItem, NSPasteboard, NSScreen, NSShadow;
+
+@interface NSView (NSViewDisplay)
+/// Gives the rectangles being drawn: the dirty rectangle while drawRect: runs, none otherwise.
+- (void)getRectsBeingDrawn:(const NSRect * _Nullable * _Nullable)rects count:(nullable NSInteger *)count;
+/// Whether drawing is clipped to the view's bounds; yes.
+@property (readonly) BOOL wantsDefaultClipping;
+/// Called when the view, or an ancestor, is hidden; nothing here.
+- (void)viewDidHide API_AVAILABLE(macos(10.5));
+/// Called when the view, or an ancestor, is shown again; nothing here.
+- (void)viewDidUnhide API_AVAILABLE(macos(10.5));
+/// Puts the subviews in the order the function gives: it answers ascending when the first goes behind the second.
+- (void)sortSubviewsUsingFunction:(NSComparisonResult (NS_NOESCAPE *)(__kindof NSView *, __kindof NSView *, void * _Nullable))compare context:(nullable void *)context;
+/// Takes the view out of its superview, like removeFromSuperview.
+- (void)removeFromSuperviewWithoutNeedingDisplay;
+/// Called when the backing scale or colour space changes; nothing here.
+- (void)viewDidChangeBackingProperties API_AVAILABLE(macos(10.7));
+/// Whether a frame change posts NSViewFrameDidChangeNotification; yes at first.
+@property BOOL postsFrameChangedNotifications;
+/// Whether a bounds change posts NSViewBoundsDidChangeNotification; yes at first.
+@property BOOL postsBoundsChangedNotifications;
+/// The rectangle with its edges moved onto whole backing pixels by the options.
+- (NSRect)backingAlignedRect:(NSRect)rect options:(NSAlignmentOptions)options API_AVAILABLE(macos(10.7));
+/// The rectangle with its edges moved to the nearest whole backing pixels.
+- (NSRect)centerScanRect:(NSRect)rect;
+/// The point in backing pixels.
+- (NSPoint)convertPointToBacking:(NSPoint)point NS_SWIFT_NAME(convertToBacking(_:)) API_AVAILABLE(macos(10.7));
+/// The point in the view's coordinates, from backing pixels.
+- (NSPoint)convertPointFromBacking:(NSPoint)point NS_SWIFT_NAME(convertFromBacking(_:)) API_AVAILABLE(macos(10.7));
+/// The size in backing pixels.
+- (NSSize)convertSizeToBacking:(NSSize)size NS_SWIFT_NAME(convertToBacking(_:)) API_AVAILABLE(macos(10.7));
+/// The size in the view's coordinates, from backing pixels.
+- (NSSize)convertSizeFromBacking:(NSSize)size NS_SWIFT_NAME(convertFromBacking(_:)) API_AVAILABLE(macos(10.7));
+/// The rectangle in backing pixels.
+- (NSRect)convertRectToBacking:(NSRect)rect NS_SWIFT_NAME(convertToBacking(_:)) API_AVAILABLE(macos(10.7));
+/// The rectangle in the view's coordinates, from backing pixels.
+- (NSRect)convertRectFromBacking:(NSRect)rect NS_SWIFT_NAME(convertFromBacking(_:)) API_AVAILABLE(macos(10.7));
+/// The point in the coordinates of the view's layer.
+- (NSPoint)convertPointToLayer:(NSPoint)point NS_SWIFT_NAME(convertToLayer(_:)) API_AVAILABLE(macos(10.7));
+/// The point in the view's coordinates, from its layer's.
+- (NSPoint)convertPointFromLayer:(NSPoint)point NS_SWIFT_NAME(convertFromLayer(_:)) API_AVAILABLE(macos(10.7));
+/// The size in the coordinates of the view's layer.
+- (NSSize)convertSizeToLayer:(NSSize)size NS_SWIFT_NAME(convertToLayer(_:)) API_AVAILABLE(macos(10.7));
+/// The size in the view's coordinates, from its layer's.
+- (NSSize)convertSizeFromLayer:(NSSize)size NS_SWIFT_NAME(convertFromLayer(_:)) API_AVAILABLE(macos(10.7));
+/// The rectangle in the coordinates of the view's layer.
+- (NSRect)convertRectToLayer:(NSRect)rect NS_SWIFT_NAME(convertToLayer(_:)) API_AVAILABLE(macos(10.7));
+/// The rectangle in the view's coordinates, from its layer's.
+- (NSRect)convertRectFromLayer:(NSRect)rect NS_SWIFT_NAME(convertFromLayer(_:)) API_AVAILABLE(macos(10.7));
+/// Locking focus is not supported; no.
+- (BOOL)lockFocusIfCanDraw API_DEPRECATED("To draw, subclass NSView and implement -drawRect:; AppKit's automatic deferred display mechanism will call -drawRect: as necessary to display the view.", macos(10.0,10.14));
+/// The view drawing now, if any.
+@property (class, readonly, nullable, strong) NSView *focusView NS_SWIFT_NAME(focusView);
+/// Draws the marked parts, like displayIfNeeded.
+- (void)displayIfNeededIgnoringOpacity;
+/// Draws the rectangle, like displayRect:.
+- (void)displayRectIgnoringOpacity:(NSRect)rect NS_SWIFT_NAME(displayIgnoringOpacity(_:));
+/// Draws the marked parts in the rectangle, like displayIfNeededInRect:.
+- (void)displayIfNeededInRectIgnoringOpacity:(NSRect)rect NS_SWIFT_NAME(displayIfNeededIgnoringOpacity(_:));
+/// Marks the view to draw again after content in the rectangle moved by the offset.
+- (void)translateRectsNeedingDisplayInRect:(NSRect)clipRect by:(NSSize)delta API_AVAILABLE(macos(10.5));
+/// Whether a click needs a panel to become key; no.
+@property (readonly) BOOL needsPanelToBecomeKey;
+/// Whether dragging the view moves its window; no.
+@property (readonly) BOOL mouseDownCanMoveWindow;
+/// Whether the view gets touch events.
+@property BOOL acceptsTouchEvents API_DEPRECATED("Use allowedTouchTypes instead", macos(10.6,10.12.2));
+/// Whether the view gets resting touches.
+@property BOOL wantsRestingTouches API_AVAILABLE(macos(10.6));
+/// When the layer redraws; on setNeedsDisplay at first.
+@property NSViewLayerContentsRedrawPolicy layerContentsRedrawPolicy API_AVAILABLE(macos(10.6));
+/// Where the layer's contents sit when the size changes.
+@property NSViewLayerContentsPlacement layerContentsPlacement API_AVAILABLE(macos(10.6));
+/// Whether the view fills its layer in updateLayer rather than drawRect:; no.
+@property (readonly) BOOL wantsUpdateLayer API_AVAILABLE(macos(10.8));
+/// Fills the layer; nothing here.
+- (void)updateLayer API_AVAILABLE(macos(10.8));
+/// Whether the subviews draw into this view's layer.
+@property BOOL canDrawSubviewsIntoLayer API_AVAILABLE(macos(10.9));
+/// Whether the layer may use Core Image filters.
+@property BOOL layerUsesCoreImageFilters API_AVAILABLE(macos(10.9));
+/// The filter compositing the view over what is behind it, also given to the layer.
+@property (nullable, strong) CIFilter *compositingFilter API_AVAILABLE(macos(10.5));
+/// The filters applied to the view's content, also given to the layer.
+@property (copy) NSArray<__kindof CIFilter *> *contentFilters API_AVAILABLE(macos(10.5));
+/// The shadow the view casts.
+@property (nullable, copy) NSShadow *shadow API_AVAILABLE(macos(10.5));
+/// Whether the view clips its content and subviews to its bounds; follows the layer's masking when there is one.
+@property BOOL clipsToBounds API_AVAILABLE(macos(10.9));
+/// Called before a live resize; nothing here.
+- (void)viewWillStartLiveResize;
+/// Called after a live resize; nothing here.
+- (void)viewDidEndLiveResize;
+/// Whether a live resize is going on.
+@property (readonly) BOOL inLiveResize;
+/// Whether the view lays out left to right or right to left; inherited from the application when not set.
+@property NSUserInterfaceLayoutDirection userInterfaceLayoutDirection API_AVAILABLE(macos(10.8));
+/// Makes a recycled view look new: shown and opaque.
+- (void)prepareForReuse API_AVAILABLE(macos(10.7));
+/// The menu item the view is in; none.
+@property (nullable, readonly, strong) NSMenuItem *enclosingMenuItem API_AVAILABLE(macos(10.5));
+/// Whether an OpenGL surface uses the full backing resolution.
+@property BOOL wantsBestResolutionOpenGLSurface API_DEPRECATED("Use NSOpenGLView instead.", macos(10.7,10.14));
+/// Whether an OpenGL surface may hold extended range colour.
+@property BOOL wantsExtendedDynamicRangeOpenGLSurface API_DEPRECATED("Use NSOpenGLView instead.", macos(10.11,10.14));
+@end
+
+@interface NSView (NSKeyboardUI)
+/// Offers the key equivalent to the shown subviews, front to back; whether one took it.
+- (BOOL)performKeyEquivalent:(NSEvent *)event NS_SWIFT_NAME(performKeyEquivalent(with:));
+/// Whether the view can take keyboard focus: it accepts first responder and is not hidden.
+@property (readonly) BOOL canBecomeKeyView;
+/// Marks the focus ring to draw again.
+- (void)setKeyboardFocusRingNeedsDisplayInRect:(NSRect)rect NS_SWIFT_NAME(setKeyboardFocusRingNeedsDisplay(_:));
+/// The kind of focus ring the view draws.
+@property NSFocusRingType focusRingType;
+/// The kind of focus ring views draw unless told otherwise: the default.
+@property (class, readonly) NSFocusRingType defaultFocusRingType;
+/// The menu for a click: the view's menu.
+- (nullable NSMenu *)menuForEvent:(NSEvent *)event;
+@end
+
+@interface NSView (NSToolTipSupport)
+/// The text shown when the pointer rests on the view.
+@property (nullable, copy) NSString *toolTip;
+/// Adds a tooltip rectangle; there is no tooltip service, so its tag is 0.
+- (NSToolTipTag)addToolTipRect:(NSRect)rect owner:(id)owner userData:(nullable void *)data;
+/// Removes a tooltip rectangle.
+- (void)removeToolTip:(NSToolTipTag)tag;
+/// Removes the tooltip and the tooltip rectangles.
+- (void)removeAllToolTips;
+@end
+
+@interface NSView (NSTrackingRectSupport)
+/// Adds a cursor rectangle; the cursor is not changed here.
+- (void)addCursorRect:(NSRect)rect cursor:(NSCursor *)object;
+/// Removes a cursor rectangle.
+- (void)removeCursorRect:(NSRect)rect cursor:(NSCursor *)object;
+/// Removes the cursor rectangles.
+- (void)discardCursorRects;
+/// Sets the cursor rectangles up again; nothing here.
+- (void)resetCursorRects;
+/// Adds a rectangle that sends the owner mouseEntered: and mouseExited:, and returns its tag.
+- (NSTrackingRectTag)addTrackingRect:(NSRect)rect owner:(id)owner userData:(nullable void *)data assumeInside:(BOOL)flag;
+/// Removes the tracking rectangle with the tag.
+- (void)removeTrackingRect:(NSTrackingRectTag)tag;
+@end
+
+@interface NSView (NSDrag)
+/// The pasteboard types the view takes in drops.
+@property (readonly, copy) NSArray<NSPasteboardType> *registeredDraggedTypes;
+/// Adds pasteboard types the view takes in drops.
+- (void)registerForDraggedTypes:(NSArray<NSPasteboardType> *)newTypes NS_SWIFT_NAME(registerForDraggedTypes(_:));
+/// Takes no more drops.
+- (void)unregisterDraggedTypes;
+@end
+
+@interface NSView (NSFullScreenMode)
+/// Makes the view fill its window, which fills the screen.
+- (BOOL)enterFullScreenMode:(NSScreen *)screen withOptions:(nullable NSDictionary<NSViewFullScreenModeOptionKey, id> *)options API_AVAILABLE(macos(10.5));
+/// Puts the view and its window back.
+- (void)exitFullScreenModeWithOptions:(nullable NSDictionary<NSViewFullScreenModeOptionKey, id> *)options API_AVAILABLE(macos(10.5));
+/// Whether the view fills the screen.
+@property (getter=isInFullScreenMode, readonly) BOOL inFullScreenMode API_AVAILABLE(macos(10.5));
+@end
+
+@interface NSView (NSGestureRecognizer)
+/// The recognizers attached to the view.
+@property (copy) NSArray<__kindof NSGestureRecognizer *> *gestureRecognizers API_AVAILABLE(macos(10.10));
+/// Attaches a recognizer, taking it from any other view.
+- (void)addGestureRecognizer:(NSGestureRecognizer *)gestureRecognizer API_AVAILABLE(macos(10.10));
+/// Detaches a recognizer.
+- (void)removeGestureRecognizer:(NSGestureRecognizer *)gestureRecognizer API_AVAILABLE(macos(10.10));
+@end
+
+@interface NSView (NSTouchBar)
+/// The kinds of touches the view takes.
+@property NSTouchTypeMask allowedTouchTypes API_AVAILABLE(macos(10.12.2));
+@end
+
+/// Members the SDK deprecated before Swift could call them; written in Objective-C.
+@interface NSView (NSViewDeprecated)
+/// The point in the window's coordinates.
+- (NSPoint)convertPointToBase:(NSPoint)point API_DEPRECATED("", macos(10.5,10.7));
+/// The point in the view's coordinates, from the window's.
+- (NSPoint)convertPointFromBase:(NSPoint)point API_DEPRECATED("", macos(10.5,10.7));
+/// The rectangle in the window's coordinates.
+- (NSRect)convertRectToBase:(NSRect)rect API_DEPRECATED("", macos(10.5,10.7));
+/// The rectangle in the view's coordinates, from the window's.
+- (NSRect)convertRectFromBase:(NSRect)rect API_DEPRECATED("", macos(10.5,10.7));
+/// Drags the image with the pasteboard's data until the button comes up, telling the source and the destinations under the pointer.
+- (void)dragImage:(NSImage *)image at:(NSPoint)viewLocation offset:(NSSize)initialOffset event:(NSEvent *)event pasteboard:(NSPasteboard *)pboard source:(id)sourceObj slideBack:(BOOL)slideFlag API_DEPRECATED("Use -beginDraggingSessionWithItems:event:source: instead", macos(10.0,10.7));
+@end
+
+/// The key view loop, whose links do not retain the views, which Swift cannot write; in Objective-C.
+@interface NSView (NSKeyViewLoop)
+/// The view the Tab key goes to next; setting it makes this view the other's previous key view.
+@property (nullable, assign) NSView *nextKeyView NS_SWIFT_NAME(nextKeyView);
+/// The view whose next key view this one is.
+@property (nullable, readonly, assign) NSView *previousKeyView NS_SWIFT_NAME(previousKeyView);
+/// The first view along the key view loop, from the next key view, that can become key; nil when the loop comes round without one.
+@property (nullable, readonly, assign) NSView *nextValidKeyView NS_SWIFT_NAME(nextValidKeyView);
 @end
 
 NS_ASSUME_NONNULL_END
