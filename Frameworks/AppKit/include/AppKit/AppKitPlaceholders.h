@@ -454,6 +454,55 @@ static const NSBezierPathElement NSCurveToBezierPathElement = NSBezierPathElemen
 
 static const NSBezierPathElement NSClosePathBezierPathElement = NSBezierPathElementClosePath;
 
+enum __attribute__((swift_name("NSTextBlock.ValueType"))) NSTextBlockValueType : NSInteger {
+ NSTextBlockValueTypeAbsolute = 0,
+ NSTextBlockValueTypePercentage = 1,
+ NSTextBlockAbsoluteValueType __attribute__((swift_name("absoluteValueType"))) = NSTextBlockValueTypeAbsolute,
+ NSTextBlockPercentageValueType __attribute__((swift_name("percentageValueType"))) = NSTextBlockValueTypePercentage
+};
+
+enum __attribute__((swift_name("NSTextBlock.Dimension"))) NSTextBlockDimension : NSInteger {
+ NSTextBlockDimensionWidth = 0,
+ NSTextBlockDimensionMinimumWidth = 1,
+ NSTextBlockDimensionMaximumWidth = 2,
+ NSTextBlockDimensionHeight = 4,
+ NSTextBlockDimensionMinimumHeight = 5,
+ NSTextBlockDimensionMaximumHeight = 6,
+ NSTextBlockWidth = NSTextBlockDimensionWidth,
+ NSTextBlockMinimumWidth = NSTextBlockDimensionMinimumWidth,
+ NSTextBlockMaximumWidth = NSTextBlockDimensionMaximumWidth,
+ NSTextBlockHeight = NSTextBlockDimensionHeight,
+ NSTextBlockMinimumHeight = NSTextBlockDimensionMinimumHeight,
+ NSTextBlockMaximumHeight = NSTextBlockDimensionMaximumHeight
+};
+
+enum __attribute__((swift_name("NSTextBlock.Layer"))) NSTextBlockLayer : NSInteger {
+ NSTextBlockLayerPadding = -1,
+ NSTextBlockLayerBorder = 0,
+ NSTextBlockLayerMargin = 1,
+ NSTextBlockPadding = NSTextBlockLayerPadding,
+ NSTextBlockBorder = NSTextBlockLayerBorder,
+ NSTextBlockMargin = NSTextBlockLayerMargin
+};
+
+enum __attribute__((swift_name("NSTextBlock.VerticalAlignment"))) NSTextBlockVerticalAlignment : NSInteger {
+ NSTextBlockVerticalAlignmentTop = 0,
+ NSTextBlockVerticalAlignmentMiddle = 1,
+ NSTextBlockVerticalAlignmentBottom = 2,
+ NSTextBlockVerticalAlignmentBaseline = 3,
+ NSTextBlockTopAlignment __attribute__((swift_name("topAlignment"))) = NSTextBlockVerticalAlignmentTop,
+ NSTextBlockMiddleAlignment __attribute__((swift_name("middleAlignment"))) = NSTextBlockVerticalAlignmentMiddle,
+ NSTextBlockBottomAlignment __attribute__((swift_name("bottomAlignment"))) = NSTextBlockVerticalAlignmentBottom,
+ NSTextBlockBaselineAlignment __attribute__((swift_name("baselineAlignment"))) = NSTextBlockVerticalAlignmentBaseline
+};
+
+enum __attribute__((swift_name("NSTextTable.LayoutAlgorithm"))) NSTextTableLayoutAlgorithm : NSInteger {
+ NSTextTableLayoutAlgorithmAutomatic = 0,
+ NSTextTableLayoutAlgorithmFixed = 1,
+ NSTextTableAutomaticLayoutAlgorithm __attribute__((swift_name("automaticLayoutAlgorithm"))) = NSTextTableLayoutAlgorithmAutomatic,
+ NSTextTableFixedLayoutAlgorithm __attribute__((swift_name("fixedLayoutAlgorithm"))) = NSTextTableLayoutAlgorithmFixed
+};
+
 extern NSWindowDepth NSBestDepth( NSColorSpaceName _Nonnull colorSpace, NSInteger bps, NSInteger bpp, BOOL planar, BOOL * _Nullable exactMatch);
 
 extern BOOL NSPlanarFromDepth( NSWindowDepth depth);
@@ -2454,14 +2503,6 @@ extern NSString *const NSTextMovementUserInfoKey;
 
 extern NSTextTabOptionKey _Nonnull NSTabColumnTerminatorsAttributeName;
 
-@interface NSTextTab : NSObject<NSCoding, NSCopying, NSSecureCoding>
-+ (nonnull NSCharacterSet *)columnTerminatorsForLocale:(nullable NSLocale *)aLocale;
-- (nonnull instancetype)initWithTextAlignment:(NSTextAlignment)alignment location:(CGFloat)loc options:(nonnull NSDictionary<NSTextTabOptionKey,id> *)options;
-@property(readonly) NSTextAlignment alignment;
-@property(readonly) CGFloat location;
-@property(readonly) NSDictionary<NSTextTabOptionKey,id> * _Nonnull options;
-@end
-
 extern void NSDrawThreePartImage( NSRect frame, NSImage * _Nullable startCap, NSImage * _Nullable centerFill, NSImage * _Nullable endCap, BOOL vertical, NSCompositingOperation op, CGFloat alphaFraction, BOOL flipped);
 
 extern void NSDrawNinePartImage( NSRect frame, NSImage * _Nullable topLeftCorner, NSImage * _Nullable topEdgeFill, NSImage * _Nullable topRightCorner, NSImage * _Nullable leftEdgeFill, NSImage * _Nullable centerFill, NSImage * _Nullable rightEdgeFill, NSImage * _Nullable bottomLeftCorner, NSImage * _Nullable bottomEdgeFill, NSImage * _Nullable bottomRightCorner, NSCompositingOperation op, CGFloat alphaFraction, BOOL flipped);
@@ -3969,48 +4010,6 @@ extern const NSFontCollectionName NSFontCollectionUser;
 extern const NSFontCollectionName NSFontCollectionFavorites;
 
 extern const NSFontCollectionName NSFontCollectionRecentlyUsed;
-
-@interface NSFontManager : NSObject<NSMenuItemValidation>
-+ (void)setFontPanelFactory:(nullable Class)factoryId;
-+ (void)setFontManagerFactory:(nullable Class)factoryId;
-@property(readonly, strong, class) NSFontManager * _Nonnull sharedFontManager;
-@property(readonly, getter=isMultiple) BOOL multiple;
-@property(readonly, strong, nullable) NSFont *selectedFont;
-- (void)setSelectedFont:(nonnull NSFont *)fontObj isMultiple:(BOOL)flag;
-- (void)setFontMenu:(nonnull NSMenu *)newMenu;
-- (nullable NSMenu *)fontMenu:(BOOL)create;
-- (nullable NSFontPanel *)fontPanel:(BOOL)create;
-- (nullable NSFont *)fontWithFamily:(nonnull NSString *)family traits:(NSFontTraitMask)traits weight:(NSInteger)weight size:(CGFloat)size;
-- (NSFontTraitMask)traitsOfFont:(nonnull NSFont *)fontObj;
-- (NSInteger)weightOfFont:(nonnull NSFont *)fontObj;
-@property(readonly, copy) NSArray<NSString *> * _Nonnull availableFonts;
-@property(readonly, copy) NSArray<NSString *> * _Nonnull availableFontFamilies;
-- (nullable NSArray<NSArray *> *)availableMembersOfFontFamily:(nonnull NSString *)fam;
-- (nonnull NSFont *)convertFont:(nonnull NSFont *)fontObj;
-- (nonnull NSFont *)convertFont:(nonnull NSFont *)fontObj toSize:(CGFloat)size;
-- (nullable NSFont *)convertFont:(nonnull NSFont *)fontObj toFace:(nonnull NSString *)typeface;
-- (nonnull NSFont *)convertFont:(nonnull NSFont *)fontObj toFamily:(nonnull NSString *)family;
-- (nonnull NSFont *)convertFont:(nonnull NSFont *)fontObj toHaveTrait:(NSFontTraitMask)trait;
-- (nonnull NSFont *)convertFont:(nonnull NSFont *)fontObj toNotHaveTrait:(NSFontTraitMask)trait;
-- (nonnull NSFont *)convertWeight:(BOOL)upFlag ofFont:(nonnull NSFont *)fontObj;
-@property(getter=isEnabled) BOOL enabled;
-@property SEL _Nonnull action;
-@property(assign, nullable) id delegate;
-- (BOOL)sendAction;
-- (nonnull NSString *)localizedNameForFamily:(nonnull NSString *)family face:(nullable NSString *)faceKey;
-- (void)setSelectedAttributes:(nonnull NSDictionary<NSString *,id> *)attributes isMultiple:(BOOL)flag;
-- (nonnull NSDictionary<NSString *,id> *)convertAttributes:(nonnull NSDictionary<NSString *,id> *)attributes;
-- (nullable NSArray *)availableFontNamesMatchingFontDescriptor:(nonnull NSFontDescriptor *)descriptor;
-@property(readonly, copy) NSArray *collectionNames;
-- (nullable NSArray *)fontDescriptorsInCollection:(nonnull NSString *)collectionNames;
-- (BOOL)addCollection:(nonnull NSString *)collectionName options:(NSFontCollectionOptions)collectionOptions;
-- (BOOL)removeCollection:(nonnull NSString *)collectionName;
-- (void)addFontDescriptors:(nonnull NSArray *)descriptors toCollection:(nonnull NSString *)collectionName;
-- (void)removeFontDescriptor:(nonnull NSFontDescriptor *)descriptor fromCollection:(nonnull NSString *)collection;
-@property(readonly) NSFontAction currentFontAction;
-- (NSFontTraitMask)convertFontTraits:(NSFontTraitMask)traits;
-@property(weak, nullable) id target;
-@end
 
 extern NSNotificationName _Nonnull NSWindowDidBecomeKeyNotification;
 
@@ -5635,61 +5634,6 @@ extern NSTextCheckingOptionKey NSTextCheckingAutomaticCapitalizationEnabledKey;
 
 extern NSTextCheckingOptionKey NSTextCheckingWaitForAllGrammarCheckingResultsKey;
 
-@interface NSSpellChecker : NSObject
-@property(readonly, strong, class) NSSpellChecker * _Nonnull sharedSpellChecker;
-@property(readonly, class) BOOL sharedSpellCheckerExists;
-+ (NSInteger)uniqueSpellDocumentTag;
-- (NSRange)checkSpellingOfString:(nonnull NSString *)stringToCheck startingAt:(NSInteger)startingOffset language:(nullable NSString *)language wrap:(BOOL)wrapFlag inSpellDocumentWithTag:(NSInteger)tag wordCount:(nullable NSInteger *)wordCount;
-- (NSRange)checkSpellingOfString:(nonnull NSString *)stringToCheck startingAt:(NSInteger)startingOffset;
-- (NSInteger)countWordsInString:(nonnull NSString *)stringToCount language:(nullable NSString *)language;
-- (NSRange)checkGrammarOfString:(nonnull NSString *)stringToCheck startingAt:(NSInteger)startingOffset language:(nullable NSString *)language wrap:(BOOL)wrapFlag inSpellDocumentWithTag:(NSInteger)tag details:(NSArray<NSDictionary<NSString *,id> *> * _Nullable __autoreleasing * _Nullable)details;
-- (nonnull NSArray<NSTextCheckingResult *> *)checkString:(nonnull NSString *)stringToCheck range:(NSRange)range types:(NSTextCheckingTypes)checkingTypes options:(nullable NSDictionary<NSTextCheckingOptionKey,id> *)options inSpellDocumentWithTag:(NSInteger)tag orthography:(NSOrthography * _Nullable __autoreleasing * _Nullable)orthography wordCount:(nullable NSInteger *)wordCount;
-- (NSInteger)requestCheckingOfString:(nonnull NSString *)stringToCheck range:(NSRange)range types:(NSTextCheckingTypes)checkingTypes options:(nullable NSDictionary<NSTextCheckingOptionKey,id> *)options inSpellDocumentWithTag:(NSInteger)tag completionHandler:(void (^ _Nullable __strong)(NSInteger, NSArray<NSTextCheckingResult *> * _Nonnull __strong, NSOrthography * _Nonnull __strong, NSInteger))completionHandler;
-- (NSInteger)requestCandidatesForSelectedRange:(NSRange)selectedRange inString:(nonnull NSString *)stringToCheck types:(NSTextCheckingTypes)checkingTypes options:(nullable NSDictionary<NSTextCheckingOptionKey,id> *)options inSpellDocumentWithTag:(NSInteger)tag completionHandler:(void (^ _Nullable __strong)(NSInteger, NSArray<NSTextCheckingResult *> * _Nonnull __strong))completionHandler;
-- (nullable NSMenu *)menuForResult:(nonnull NSTextCheckingResult *)result string:(nonnull NSString *)checkedString options:(nullable NSDictionary<NSTextCheckingOptionKey,id> *)options atLocation:(NSPoint)location inView:(nonnull NSView *)view;
-- (nonnull NSArray<NSString *> *)userQuotesArrayForLanguage:(nonnull NSString *)language;
-@property(readonly, copy) NSDictionary<NSString *,NSString *> *userReplacementsDictionary;
-- (void)updateSpellingPanelWithMisspelledWord:(nonnull NSString *)word;
-- (void)updateSpellingPanelWithGrammarString:(nonnull NSString *)string detail:(nonnull NSDictionary<NSString *,id> *)detail;
-@property(readonly, strong) NSPanel * _Nonnull spellingPanel;
-@property(strong, nullable) NSView *accessoryView;
-@property(readonly, strong) NSPanel *substitutionsPanel;
-@property(strong, nullable) NSViewController *substitutionsPanelAccessoryViewController;
-- (void)updatePanels;
-- (void)ignoreWord:(nonnull NSString *)wordToIgnore inSpellDocumentWithTag:(NSInteger)tag;
-- (nullable NSArray<NSString *> *)ignoredWordsInSpellDocumentWithTag:(NSInteger)tag;
-- (void)setIgnoredWords:(nonnull NSArray<NSString *> *)words inSpellDocumentWithTag:(NSInteger)tag;
-- (void)ignoreGrammarRange:(NSRange)grammarRange inSentence:(nonnull NSString *)sentence inSpellDocumentWithTag:(NSInteger)tag;
-- (nullable NSArray<NSString *> *)guessesForWordRange:(NSRange)range inString:(nonnull NSString *)string language:(nullable NSString *)language inSpellDocumentWithTag:(NSInteger)tag;
-- (nullable NSString *)correctionForWordRange:(NSRange)range inString:(nonnull NSString *)string language:(nonnull NSString *)language inSpellDocumentWithTag:(NSInteger)tag;
-- (nullable NSArray<NSString *> *)completionsForPartialWordRange:(NSRange)range inString:(nonnull NSString *)string language:(nullable NSString *)language inSpellDocumentWithTag:(NSInteger)tag;
-- (nullable NSString *)languageForWordRange:(NSRange)range inString:(nonnull NSString *)string orthography:(nullable NSOrthography *)orthography;
-- (void)closeSpellDocumentWithTag:(NSInteger)tag;
-- (void)recordResponse:(NSCorrectionResponse)response toCorrection:(nonnull NSString *)correction forWord:(nonnull NSString *)word language:(nullable NSString *)language inSpellDocumentWithTag:(NSInteger)tag;
-- (void)showCorrectionIndicatorOfType:(NSCorrectionIndicatorType)type primaryString:(nonnull NSString *)primaryString alternativeStrings:(nonnull NSArray<NSString *> *)alternativeStrings forStringInRect:(NSRect)rectOfTypedString view:(nonnull NSView *)view completionHandler:(void (^ _Nullable __strong)(NSString * _Null_unspecified __strong))completionBlock;
-- (void)dismissCorrectionIndicatorForView:(nonnull NSView *)view;
-- (void)showInlinePredictionForCandidates:(nonnull NSArray<NSTextCheckingResult *> *)candidates client:(nonnull id<NSTextInputClient>)client;
-- (BOOL)preventsAutocorrectionBeforeString:(nonnull NSString *)string language:(nullable NSString *)language;
-- (BOOL)deletesAutospaceBetweenString:(nonnull NSString *)precedingString andString:(nonnull NSString *)followingString language:(nullable NSString *)language;
-@property(readonly, copy) NSArray<NSString *> *availableLanguages;
-@property(readonly, copy) NSArray<NSString *> *userPreferredLanguages;
-@property BOOL automaticallyIdentifiesLanguages;
-- (void)setWordFieldStringValue:(nonnull NSString *)string;
-- (void)learnWord:(nonnull NSString *)word;
-- (BOOL)hasLearnedWord:(nonnull NSString *)word;
-- (void)unlearnWord:(nonnull NSString *)word;
-@property(readonly, getter=isAutomaticTextReplacementEnabled, class) BOOL automaticTextReplacementEnabled;
-@property(readonly, getter=isAutomaticSpellingCorrectionEnabled, class) BOOL automaticSpellingCorrectionEnabled;
-@property(readonly, getter=isAutomaticQuoteSubstitutionEnabled, class) BOOL automaticQuoteSubstitutionEnabled;
-@property(readonly, getter=isAutomaticDashSubstitutionEnabled, class) BOOL automaticDashSubstitutionEnabled;
-@property(readonly, getter=isAutomaticCapitalizationEnabled, class) BOOL automaticCapitalizationEnabled;
-@property(readonly, getter=isAutomaticPeriodSubstitutionEnabled, class) BOOL automaticPeriodSubstitutionEnabled;
-@property(readonly, getter=isAutomaticTextCompletionEnabled, class) BOOL automaticTextCompletionEnabled;
-@property(readonly, getter=isAutomaticInlinePredictionEnabled, class) BOOL automaticInlinePredictionEnabled;
-- (nonnull NSString *)language;
-- (BOOL)setLanguage:(nonnull NSString *)language;
-@end
-
 extern const NSNotificationName NSSpellCheckerDidChangeAutomaticSpellingCorrectionNotification;
 
 extern const NSNotificationName NSSpellCheckerDidChangeAutomaticTextReplacementNotification;
@@ -7276,25 +7220,6 @@ extern NSNotificationName _Nonnull NSComboBoxSelectionIsChangingNotification;
 - (CGRect)attachmentBoundsForTextContainer:(nullable NSTextContainer *)textContainer proposedLineFragment:(CGRect)lineFrag glyphPosition:(CGPoint)position characterIndex:(NSUInteger)charIndex;
 @end
 
-@protocol NSTextAttachmentCell<NSObject>
-@required
-- (void)drawWithFrame:(NSRect)cellFrame inView:(nullable NSView *)controlView;
-- (BOOL)wantsToTrackMouse;
-- (void)highlight:(BOOL)flag withFrame:(NSRect)cellFrame inView:(nullable NSView *)controlView;
-- (BOOL)trackMouse:(nonnull NSEvent *)theEvent inRect:(NSRect)cellFrame ofView:(nullable NSView *)controlView untilMouseUp:(BOOL)flag;
-- (NSSize)cellSize;
-- (NSPoint)cellBaselineOffset;
-@property(assign, nullable) NSTextAttachment *attachment;
-- (void)drawWithFrame:(NSRect)cellFrame inView:(nullable NSView *)controlView characterIndex:(NSUInteger)charIndex;
-- (void)drawWithFrame:(NSRect)cellFrame inView:(nullable NSView *)controlView characterIndex:(NSUInteger)charIndex layoutManager:(nonnull NSLayoutManager *)layoutManager;
-- (BOOL)wantsToTrackMouseForEvent:(nonnull NSEvent *)theEvent inRect:(NSRect)cellFrame ofView:(nullable NSView *)controlView atCharacterIndex:(NSUInteger)charIndex;
-- (BOOL)trackMouse:(nonnull NSEvent *)theEvent inRect:(NSRect)cellFrame ofView:(nullable NSView *)controlView atCharacterIndex:(NSUInteger)charIndex untilMouseUp:(BOOL)flag;
-- (NSRect)cellFrameForTextContainer:(nonnull NSTextContainer *)textContainer proposedLineFragment:(NSRect)lineFrag glyphPosition:(NSPoint)position characterIndex:(NSUInteger)charIndex;
-@end
-
-@interface NSTextAttachmentCell : NSCell<NSTextAttachmentCell>
-@end
-
 @protocol NSTextViewportRenderingSurface<NSObject>
 @end
 
@@ -7914,13 +7839,6 @@ extern const NSRulerViewUnitName NSRulerViewUnitPicas;
 - (void)drawHashMarksAndLabelsInRect:(NSRect)rect;
 - (void)drawMarkersInRect:(NSRect)rect;
 @property(readonly, getter=isFlipped) BOOL flipped;
-@end
-
-@interface NSSecureTextField : NSTextField
-@end
-
-@interface NSSecureTextFieldCell : NSTextFieldCell
-@property BOOL echosBullets;
 @end
 
 extern NSInterfaceStyle NSInterfaceStyleForKey( NSString *key, NSResponder *responder);
@@ -8552,66 +8470,6 @@ extern const NSTextListMarkerFormat _Nonnull NSTextListMarkerUppercaseRoman;
 
 extern const NSTextListMarkerFormat _Nonnull NSTextListMarkerDecimal;
 
-@interface NSTextList : NSObject<NSCopying, NSSecureCoding>
-- (nonnull instancetype)initWithMarkerFormat:(nonnull NSTextListMarkerFormat)markerFormat options:(NSTextListOptions)options startingItemNumber:(NSInteger)startingItemNumber;
-- (nonnull instancetype)initWithMarkerFormat:(nonnull NSTextListMarkerFormat)markerFormat options:(NSUInteger)options;
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
-@property(readonly, strong) NSTextListMarkerFormat _Nonnull markerFormat;
-@property(readonly) NSTextListOptions listOptions;
-@property NSInteger startingItemNumber;
-@property(readonly, getter=isOrdered) BOOL ordered;
-- (nonnull NSString *)markerForItemNumber:(NSInteger)itemNumber;
-@property(readonly, class) BOOL includesTextListMarkers;
-@end
-
-@interface NSTextBlock : NSObject<NSCopying, NSSecureCoding>
-- (nonnull instancetype)init;
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
-- (void)setValue:(CGFloat)value type:(NSTextBlockValueType)type forDimension:(NSTextBlockDimension)dimension;
-- (CGFloat)valueForDimension:(NSTextBlockDimension)dimension;
-- (NSTextBlockValueType)valueTypeForDimension:(NSTextBlockDimension)dimension;
-- (void)setContentWidth:(CGFloat)contentWidth type:(NSTextBlockValueType)type;
-@property(readonly) CGFloat contentWidth;
-@property(readonly) NSTextBlockValueType contentWidthValueType;
-- (void)setWidth:(CGFloat)width type:(NSTextBlockValueType)type forLayer:(NSTextBlockLayer)layer;
-- (void)setWidth:(CGFloat)width type:(NSTextBlockValueType)type forLayer:(NSTextBlockLayer)layer rectEdge:(CGRectEdge)rectEdge;
-- (CGFloat)widthForLayer:(NSTextBlockLayer)layer rectEdge:(CGRectEdge)rectEdge;
-- (NSTextBlockValueType)widthValueTypeForLayer:(NSTextBlockLayer)layer rectEdge:(CGRectEdge)rectEdge;
-- (CGFloat)widthForLayer:(NSTextBlockLayer)layer edge:(NSRectEdge)edge;
-- (void)setWidth:(CGFloat)val type:(NSTextBlockValueType)type forLayer:(NSTextBlockLayer)layer edge:(NSRectEdge)edge;
-- (NSTextBlockValueType)widthValueTypeForLayer:(NSTextBlockLayer)layer edge:(NSRectEdge)edge;
-@property NSTextBlockVerticalAlignment verticalAlignment;
-@property(copy, nullable) NSColor *backgroundColor;
-- (void)setBorderColor:(nullable NSColor *)color;
-- (void)setBorderColor:(nullable NSColor *)borderColor rectEdge:(CGRectEdge)rectEdge;
-- (nullable NSColor *)borderColorForRectEdge:(CGRectEdge)rectEdge;
-- (void)setBorderColor:(nullable NSColor *)color forEdge:(NSRectEdge)edge;
-- (nullable NSColor *)borderColorForEdge:(NSRectEdge)edge;
-- (NSRect)rectForLayoutAtPoint:(NSPoint)startingPoint inRect:(NSRect)rect textContainer:(nonnull NSTextContainer *)textContainer characterRange:(NSRange)charRange;
-- (NSRect)boundsRectForContentRect:(NSRect)contentRect inRect:(NSRect)rect textContainer:(nonnull NSTextContainer *)textContainer characterRange:(NSRange)charRange;
-- (void)drawBackgroundWithFrame:(NSRect)frameRect inView:(nullable NSView *)controlView characterRange:(NSRange)charRange layoutManager:(nonnull NSLayoutManager *)layoutManager;
-@end
-
-@interface NSTextTableBlock : NSTextBlock
-- (nonnull instancetype)initWithTable:(nonnull NSTextTable *)table startingRow:(NSInteger)row rowSpan:(NSInteger)rowSpan startingColumn:(NSInteger)column columnSpan:(NSInteger)columnSpan;
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
-@property(readonly, strong) NSTextTable * _Nonnull table;
-@property(readonly) NSInteger startingRow;
-@property(readonly) NSInteger rowSpan;
-@property(readonly) NSInteger startingColumn;
-@property(readonly) NSInteger columnSpan;
-@end
-
-@interface NSTextTable : NSTextBlock
-@property NSInteger numberOfColumns;
-@property NSTextTableLayoutAlgorithm layoutAlgorithm;
-@property BOOL collapsesBorders;
-@property BOOL hidesEmptyCells;
-- (NSRect)rectForBlock:(nonnull NSTextTableBlock *)block layoutAtPoint:(NSPoint)startingPoint inRect:(NSRect)rect textContainer:(nonnull NSTextContainer *)textContainer characterRange:(NSRange)charRange;
-- (NSRect)boundsRectForBlock:(nonnull NSTextTableBlock *)block contentRect:(NSRect)contentRect inRect:(NSRect)rect textContainer:(nonnull NSTextContainer *)textContainer characterRange:(NSRange)charRange;
-- (void)drawBackgroundForBlock:(nonnull NSTextTableBlock *)block withFrame:(NSRect)frameRect inView:(nonnull NSView *)controlView characterRange:(NSRange)charRange layoutManager:(nonnull NSLayoutManager *)layoutManager;
-@end
-
 @interface NSDatePickerCell : NSActionCell
 - (nonnull instancetype)initTextCell:(nonnull NSString *)string;
 - (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder;
@@ -8868,26 +8726,6 @@ extern const NSNotificationName _Nonnull NSRuleEditorRowsDidChangeNotification;
 - (void)pageController:(nonnull NSPageController *)pageController didTransitionToObject:(nonnull id)object;
 - (void)pageControllerWillStartLiveTransition:(nonnull NSPageController *)pageController;
 - (void)pageControllerDidEndLiveTransition:(nonnull NSPageController *)pageController;
-@end
-
-@interface NSTextInputContext : NSObject
-@property(readonly, strong, class, nullable) NSTextInputContext *currentInputContext;
-- (nonnull instancetype)initWithClient:(nonnull id<NSTextInputClient>)client;
-@property(readonly) id<NSTextInputClient> _Nonnull client;
-@property BOOL acceptsGlyphInfo;
-@property(copy, nullable) NSArray<NSString *> *allowedInputSourceLocales;
-- (void)activate;
-- (void)deactivate;
-- (BOOL)handleEvent:(nonnull NSEvent *)event;
-- (void)discardMarkedText;
-- (void)invalidateCharacterCoordinates;
-- (void)textInputClientWillStartScrollingOrZooming;
-- (void)textInputClientDidEndScrollingOrZooming;
-- (void)textInputClientDidUpdateSelection;
-- (void)textInputClientDidScroll;
-@property(readonly, nullable) NSArray<NSTextInputSourceIdentifier> *keyboardInputSources;
-@property(copy, nullable) NSTextInputSourceIdentifier selectedKeyboardInputSource;
-+ (nullable NSString *)localizedNameForInputSource:(nonnull NSTextInputSourceIdentifier)inputSourceIdentifier;
 @end
 
 extern NSNotificationName NSTextInputContextKeyboardSelectionDidChangeNotification;
@@ -9358,6 +9196,9 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @interface NSFont (AppKitProtocols) <NSSecureCoding>
 @end
 
+@interface NSFontManager (AppKitProtocols) <NSMenuItemValidation>
+@end
+
 @interface NSImage (AppKitProtocols) <NSCopying, NSItemProviderReading, NSItemProviderWriting, NSPasteboardReading, NSPasteboardWriting, NSSecureCoding>
 @end
 
@@ -9391,10 +9232,19 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @interface NSTextAttachment (AppKitProtocols) <NSSecureCoding, NSTextAttachmentContainer, NSTextAttachmentLayout>
 @end
 
+@interface NSTextBlock (AppKitProtocols) <NSSecureCoding>
+@end
+
 @interface NSTextContainer (AppKitProtocols) <NSTextLayoutOrientationProvider>
 @end
 
 @interface NSTextField (AppKitProtocols) <NSAccessibilityNavigableStaticText, NSTextContent, NSUserInterfaceValidations>
+@end
+
+@interface NSTextList (AppKitProtocols) <NSSecureCoding>
+@end
+
+@interface NSTextTab (AppKitProtocols) <NSCoding, NSSecureCoding>
 @end
 
 @interface NSTextView (AppKitProtocols) <NSAccessibilityNavigableStaticText, NSCandidateListTouchBarItemDelegate, NSColorChanging, NSDraggingSource, NSMenuItemValidation, NSStandardKeyBindingResponding, NSTextContent, NSTextInput, NSTextInputClient, NSTextLayoutOrientationProvider, NSTextViewportLayoutControllerDelegate, NSTouchBarDelegate, NSUserInterfaceValidations>
@@ -9727,16 +9577,12 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 - (NSSize)cellSizeForBounds:(NSRect)rect;
 - (nullable NSColor *)highlightColorWithFrame:(NSRect)cellFrame inView:(nonnull NSView *)controlView;
 - (void)calcDrawInfo:(NSRect)rect;
-- (nonnull NSText *)setUpFieldEditorAttributes:(nonnull NSText *)textObj;
 - (void)drawInteriorWithFrame:(NSRect)cellFrame inView:(nonnull NSView *)controlView;
 - (void)drawWithFrame:(NSRect)cellFrame inView:(nonnull NSView *)controlView;
 - (void)highlight:(BOOL)flag withFrame:(NSRect)cellFrame inView:(nonnull NSView *)controlView;
 @property(readonly) NSInteger mouseDownFlags;
 - (void)getPeriodicDelay:(nonnull float *)delay interval:(nonnull float *)interval;
 - (BOOL)trackMouse:(nonnull NSEvent *)event inRect:(NSRect)cellFrame ofView:(nonnull NSView *)controlView untilMouseUp:(BOOL)flag;
-- (void)editWithFrame:(NSRect)rect inView:(nonnull NSView *)controlView editor:(nonnull NSText *)textObj delegate:(nullable id)delegate event:(nullable NSEvent *)event;
-- (void)selectWithFrame:(NSRect)rect inView:(nonnull NSView *)controlView editor:(nonnull NSText *)textObj delegate:(nullable id)delegate start:(NSInteger)selStart length:(NSInteger)selLength;
-- (void)endEditing:(nonnull NSText *)textObj;
 - (void)resetCursorRect:(NSRect)cellFrame inView:(nonnull NSView *)controlView;
 @property(strong, nullable) NSMenu *menu;
 - (nullable NSMenu *)menuForEvent:(nonnull NSEvent *)event inRect:(NSRect)cellFrame ofView:(nonnull NSView *)view;
@@ -9850,10 +9696,6 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @property BOOL allowsExpansionToolTips;
 - (NSRect)expansionFrameWithFrame:(NSRect)contentFrame;
 - (void)drawWithExpansionFrame:(NSRect)contentFrame inView:(nonnull NSView *)view;
-- (nullable NSText *)currentEditor;
-- (void)editWithFrame:(NSRect)rect editor:(nonnull NSText *)textObj delegate:(nullable id)delegate event:(nonnull NSEvent *)event;
-- (void)selectWithFrame:(NSRect)rect editor:(nonnull NSText *)textObj delegate:(nullable id)delegate start:(NSInteger)selStart length:(NSInteger)selLength;
-- (void)endEditing:(nonnull NSText *)textObj;
 - (void)setFloatingPointFormat:(BOOL)autoRange left:(NSUInteger)leftDigits right:(NSUInteger)rightDigits;
 - (void)setNeedsDisplay;
 - (void)calcSize;
@@ -10001,13 +9843,10 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 
 @interface NSFont (AppKitPlaceholders)
 + (nullable NSFont *)fontWithName:(nonnull NSString *)fontName matrix:(nonnull const CGFloat *)fontMatrix;
-+ (nullable NSFont *)fontWithDescriptor:(nonnull NSFontDescriptor *)fontDescriptor size:(CGFloat)fontSize;
-+ (nullable NSFont *)fontWithDescriptor:(nonnull NSFontDescriptor *)fontDescriptor textTransform:(nullable NSAffineTransform *)textTransform;
 + (void)setUserFont:(nullable NSFont *)font;
 + (void)setUserFixedPitchFont:(nullable NSFont *)font;
 + (nonnull NSFont *)systemFontOfSize:(CGFloat)fontSize weight:(NSFontWeight)weight width:(NSFontWidth)width;
 @property(readonly) const CGFloat *matrix;
-@property(readonly, strong) NSFontDescriptor * _Nonnull fontDescriptor;
 @property(readonly, copy) NSAffineTransform * _Nonnull textTransform;
 @property(readonly) NSUInteger numberOfGlyphs;
 @property(readonly) NSStringEncoding mostCompatibleStringEncoding;
@@ -10035,17 +9874,6 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 
 @interface NSFontDescriptor (AppKitPlaceholders)
 + (nonnull NSFontDescriptor *)preferredFontDescriptorForTextStyle:(nonnull NSFontTextStyle)style options:(nonnull NSDictionary<NSFontTextStyleOptionKey,id> *)options;
-@end
-
-@interface NSFontManager (AppKitPlaceholders)
-- (BOOL)fontNamed:(nonnull NSString *)fName hasTraits:(NSFontTraitMask)someTraits;
-- (nullable NSArray<NSString *> *)availableFontNamesWithTraits:(NSFontTraitMask)someTraits;
-- (void)addFontTrait:(nullable id)sender;
-- (void)removeFontTrait:(nullable id)sender;
-- (void)modifyFontViaPanel:(nullable id)sender;
-- (void)modifyFont:(nullable id)sender;
-- (void)orderFrontFontPanel:(nullable id)sender;
-- (void)orderFrontStylesPanel:(nullable id)sender;
 @end
 
 @interface NSFormCell (AppKitPlaceholders)
@@ -10392,23 +10220,6 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 - (void)updateAttachmentsFromPath:(nonnull NSString *)path;
 @end
 
-@interface NSMutableParagraphStyle (AppKitPlaceholders)
-@property NSWritingDirection baseWritingDirection;
-@property float hyphenationFactor;
-@property(readwrite) BOOL usesDefaultHyphenation;
-@property(copy, null_resettable) NSArray<NSTextTab *> *tabStops;
-@property CGFloat defaultTabInterval;
-@property BOOL allowsDefaultTighteningForTruncation;
-@property NSLineBreakStrategy lineBreakStrategy;
-@property(copy, atomic) NSArray<NSTextList *> * _Nonnull textLists;
-@property(copy) NSArray<__kindof NSTextBlock *> * _Nonnull textBlocks;
-- (void)addTabStop:(nonnull NSTextTab *)anObject;
-- (void)removeTabStop:(nonnull NSTextTab *)anObject;
-- (void)setParagraphStyle:(nonnull NSParagraphStyle *)obj;
-@property float tighteningFactorForTruncation;
-@property NSInteger headerLevel;
-@end
-
 @interface NSNib (AppKitPlaceholders)
 - (null_unspecified id)initWithContentsOfURL:(null_unspecified NSURL *)nibFileURL;
 - (BOOL)instantiateNibWithExternalNameTable:(null_unspecified NSDictionary *)externalNameTable;
@@ -10513,20 +10324,6 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 - (null_unspecified NSView *)accessoryView;
 - (void)readPrintInfo;
 - (void)writePrintInfo;
-@end
-
-@interface NSParagraphStyle (AppKitPlaceholders)
-@property(readonly) NSWritingDirection baseWritingDirection;
-@property(readonly) float hyphenationFactor;
-@property(readonly) BOOL usesDefaultHyphenation;
-@property(readonly, copy) NSArray<NSTextTab *> * _Nonnull tabStops;
-@property(readonly) CGFloat defaultTabInterval;
-@property(readonly, copy) NSArray<NSTextList *> * _Nonnull textLists;
-@property(readonly, copy) NSArray<__kindof NSTextBlock *> * _Nonnull textBlocks;
-@property(readonly) BOOL allowsDefaultTighteningForTruncation;
-@property(readonly) NSLineBreakStrategy lineBreakStrategy;
-@property(readonly) float tighteningFactorForTruncation;
-@property(readonly) NSInteger headerLevel;
 @end
 
 @interface NSPasteboard (AppKitPlaceholders)
@@ -10766,6 +10563,35 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @end
 
 @interface NSSpellChecker (AppKitPlaceholders)
+- (NSRange)checkGrammarOfString:(nonnull NSString *)stringToCheck startingAt:(NSInteger)startingOffset language:(nullable NSString *)language wrap:(BOOL)wrapFlag inSpellDocumentWithTag:(NSInteger)tag details:(NSArray<NSDictionary<NSString *,id> *> * _Nullable __autoreleasing * _Nullable)details;
+- (nonnull NSArray<NSTextCheckingResult *> *)checkString:(nonnull NSString *)stringToCheck range:(NSRange)range types:(NSTextCheckingTypes)checkingTypes options:(nullable NSDictionary<NSTextCheckingOptionKey,id> *)options inSpellDocumentWithTag:(NSInteger)tag orthography:(NSOrthography * _Nullable __autoreleasing * _Nullable)orthography wordCount:(nullable NSInteger *)wordCount;
+- (NSInteger)requestCheckingOfString:(nonnull NSString *)stringToCheck range:(NSRange)range types:(NSTextCheckingTypes)checkingTypes options:(nullable NSDictionary<NSTextCheckingOptionKey,id> *)options inSpellDocumentWithTag:(NSInteger)tag completionHandler:(void (^ _Nullable __strong)(NSInteger, NSArray<NSTextCheckingResult *> * _Nonnull __strong, NSOrthography * _Nonnull __strong, NSInteger))completionHandler;
+- (NSInteger)requestCandidatesForSelectedRange:(NSRange)selectedRange inString:(nonnull NSString *)stringToCheck types:(NSTextCheckingTypes)checkingTypes options:(nullable NSDictionary<NSTextCheckingOptionKey,id> *)options inSpellDocumentWithTag:(NSInteger)tag completionHandler:(void (^ _Nullable __strong)(NSInteger, NSArray<NSTextCheckingResult *> * _Nonnull __strong))completionHandler;
+- (nullable NSMenu *)menuForResult:(nonnull NSTextCheckingResult *)result string:(nonnull NSString *)checkedString options:(nullable NSDictionary<NSTextCheckingOptionKey,id> *)options atLocation:(NSPoint)location inView:(nonnull NSView *)view;
+- (nonnull NSArray<NSString *> *)userQuotesArrayForLanguage:(nonnull NSString *)language;
+@property(readonly, copy) NSDictionary<NSString *,NSString *> *userReplacementsDictionary;
+- (void)updateSpellingPanelWithGrammarString:(nonnull NSString *)string detail:(nonnull NSDictionary<NSString *,id> *)detail;
+@property(readonly, strong) NSPanel * _Nonnull spellingPanel;
+@property(strong, nullable) NSView *accessoryView;
+@property(readonly, strong) NSPanel *substitutionsPanel;
+@property(strong, nullable) NSViewController *substitutionsPanelAccessoryViewController;
+- (void)updatePanels;
+- (void)ignoreGrammarRange:(NSRange)grammarRange inSentence:(nonnull NSString *)sentence inSpellDocumentWithTag:(NSInteger)tag;
+- (nullable NSString *)languageForWordRange:(NSRange)range inString:(nonnull NSString *)string orthography:(nullable NSOrthography *)orthography;
+- (void)recordResponse:(NSCorrectionResponse)response toCorrection:(nonnull NSString *)correction forWord:(nonnull NSString *)word language:(nullable NSString *)language inSpellDocumentWithTag:(NSInteger)tag;
+- (void)showCorrectionIndicatorOfType:(NSCorrectionIndicatorType)type primaryString:(nonnull NSString *)primaryString alternativeStrings:(nonnull NSArray<NSString *> *)alternativeStrings forStringInRect:(NSRect)rectOfTypedString view:(nonnull NSView *)view completionHandler:(void (^ _Nullable __strong)(NSString * _Null_unspecified __strong))completionBlock;
+- (void)showInlinePredictionForCandidates:(nonnull NSArray<NSTextCheckingResult *> *)candidates client:(nonnull id<NSTextInputClient>)client;
+- (BOOL)preventsAutocorrectionBeforeString:(nonnull NSString *)string language:(nullable NSString *)language;
+- (BOOL)deletesAutospaceBetweenString:(nonnull NSString *)precedingString andString:(nonnull NSString *)followingString language:(nullable NSString *)language;
+- (void)setWordFieldStringValue:(nonnull NSString *)string;
+@property(readonly, getter=isAutomaticTextReplacementEnabled, class) BOOL automaticTextReplacementEnabled;
+@property(readonly, getter=isAutomaticSpellingCorrectionEnabled, class) BOOL automaticSpellingCorrectionEnabled;
+@property(readonly, getter=isAutomaticQuoteSubstitutionEnabled, class) BOOL automaticQuoteSubstitutionEnabled;
+@property(readonly, getter=isAutomaticDashSubstitutionEnabled, class) BOOL automaticDashSubstitutionEnabled;
+@property(readonly, getter=isAutomaticCapitalizationEnabled, class) BOOL automaticCapitalizationEnabled;
+@property(readonly, getter=isAutomaticPeriodSubstitutionEnabled, class) BOOL automaticPeriodSubstitutionEnabled;
+@property(readonly, getter=isAutomaticTextCompletionEnabled, class) BOOL automaticTextCompletionEnabled;
+@property(readonly, getter=isAutomaticInlinePredictionEnabled, class) BOOL automaticInlinePredictionEnabled;
 - (null_unspecified NSArray *)guessesForWord:(null_unspecified NSString *)word;
 - (void)forgetWord:(null_unspecified NSString *)word;
 @end
@@ -10856,7 +10682,6 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 - (void)pasteFont:(nullable id)sender;
 - (void)pasteRuler:(nullable id)sender;
 - (void)selectAll:(nullable id)sender;
-- (void)changeFont:(nullable id)sender;
 - (void)subscript:(nullable id)sender;
 - (void)superscript:(nullable id)sender;
 - (void)underline:(nullable id)sender;
@@ -10867,17 +10692,12 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @end
 
 @interface NSTextAttachment (AppKitPlaceholders)
-- (nonnull instancetype)initWithData:(nullable NSData *)contentData ofType:(nullable NSString *)uti;
-- (nonnull instancetype)initWithFileWrapper:(nullable NSFileWrapper *)fileWrapper;
-@property(copy, nullable) NSData *contents;
-@property(copy, nullable) NSString *fileType;
-@property(strong, nullable) NSFileWrapper *fileWrapper;
-@property(strong, nullable) id<NSTextAttachmentCell> attachmentCell;
-@property CGFloat lineLayoutPadding;
 + (nullable Class)textAttachmentViewProviderClassForFileType:(nonnull NSString *)fileType;
 + (void)registerTextAttachmentViewProviderClass:(nonnull Class)textAttachmentViewProviderClass forFileType:(nonnull NSString *)fileType;
-@property BOOL allowsTextAttachmentView;
-@property(readonly) BOOL usesTextAttachmentView;
+@end
+
+@interface NSTextBlock (AppKitPlaceholders)
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
 @end
 
 @interface NSTextContainer (AppKitPlaceholders)
@@ -10888,11 +10708,6 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 
 @interface NSTextField (AppKitPlaceholders)
 @property(copy, nullable) NSAttributedString *placeholderAttributedString;
-- (BOOL)textShouldBeginEditing:(nonnull NSText *)textObject;
-- (BOOL)textShouldEndEditing:(nonnull NSText *)textObject;
-- (void)textDidBeginEditing:(nonnull NSNotification *)notification;
-- (void)textDidEndEditing:(nonnull NSNotification *)notification;
-- (void)textDidChange:(nonnull NSNotification *)notification;
 @property NSControlBorderShape borderShape;
 @property BOOL allowsDefaultTighteningForTruncation;
 @property NSLineBreakStrategy lineBreakStrategy;
@@ -10917,6 +10732,10 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @property(copy, nullable) NSArray<NSString *> *allowedInputSourceLocales;
 @end
 
+@interface NSTextList (AppKitPlaceholders)
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
+@end
+
 @interface NSTextStorage (AppKitPlaceholders)
 @property(weak, nullable) id<NSTextStorageObserving> textStorageObserver;
 @property(copy) NSArray<NSTextStorage *> * _Nonnull attributeRuns;
@@ -10927,9 +10746,8 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @property(strong, nullable) NSColor *foregroundColor;
 @end
 
-@interface NSTextTab (AppKitPlaceholders)
-- (nonnull instancetype)initWithType:(NSTextTabType)type location:(CGFloat)loc;
-@property(readonly) NSTextTabType tabStopType;
+@interface NSTextTableBlock (AppKitPlaceholders)
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
 @end
 
 @interface NSTextView (AppKitPlaceholders)
@@ -10970,14 +10788,7 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 - (CGFloat)rulerView:(nonnull NSRulerView *)ruler willAddMarker:(nonnull NSRulerMarker *)marker atLocation:(CGFloat)location;
 - (void)rulerView:(nonnull NSRulerView *)ruler handleMouseDown:(nonnull NSEvent *)event;
 - (void)setNeedsDisplayInRect:(NSRect)rect avoidAdditionalLayout:(BOOL)flag;
-@property(readonly) BOOL shouldDrawInsertionPoint;
-- (void)drawInsertionPointInRect:(NSRect)rect color:(nonnull NSColor *)color turnedOn:(BOOL)flag;
-- (void)drawViewBackgroundInRect:(NSRect)rect;
-- (void)updateRuler;
-- (void)updateFontPanel;
 - (void)updateDragTypeRegistration;
-- (NSRange)selectionRangeForProposedRange:(NSRange)proposedCharRange granularity:(NSSelectionGranularity)granularity;
-- (void)clickedOnLink:(nonnull id)link atIndex:(NSUInteger)charIndex;
 - (void)startSpeaking:(nullable id)sender;
 - (void)stopSpeaking:(nullable id)sender;
 - (void)setLayoutOrientation:(NSTextLayoutOrientation)orientation;
@@ -11005,27 +10816,8 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @property(readonly, copy) NSArray<NSPasteboardType> * _Nonnull acceptableDragTypes;
 - (NSDragOperation)dragOperationForDraggingInfo:(nonnull id<NSDraggingInfo>)dragInfo type:(nonnull NSPasteboardType)type;
 - (void)cleanUpAfterDragOperation;
-@property NSSelectionGranularity selectionGranularity;
 - (void)updateInsertionPointStateAndRestartTimer:(BOOL)restartFlag;
-@property(copy, nullable) NSDictionary<NSAttributedStringKey,id> *markedTextAttributes;
-@property BOOL displaysLinkToolTips;
-@property BOOL acceptsGlyphInfo;
-@property BOOL usesInspectorBar;
-- (void)toggleContinuousSpellChecking:(nullable id)sender;
-@property(readonly) NSInteger spellCheckerDocumentTag;
-@property(getter=isGrammarCheckingEnabled) BOOL grammarCheckingEnabled;
-- (void)toggleGrammarChecking:(nullable id)sender;
 - (void)setSpellingState:(NSInteger)value range:(NSRange)charRange;
-- (BOOL)shouldChangeTextInRanges:(nonnull NSArray<NSValue *> *)affectedRanges replacementStrings:(nullable NSArray<NSString *> *)replacementStrings;
-@property(readonly, copy, nullable) NSArray<NSValue *> *rangesForUserTextChange;
-@property(readonly, copy, nullable) NSArray<NSValue *> *rangesForUserCharacterAttributeChange;
-@property(readonly, copy, nullable) NSArray<NSValue *> *rangesForUserParagraphAttributeChange;
-@property(readonly) NSRange rangeForUserTextChange;
-@property(readonly) NSRange rangeForUserCharacterAttributeChange;
-@property(readonly) NSRange rangeForUserParagraphAttributeChange;
-- (void)breakUndoCoalescing;
-@property(readonly, getter=isCoalescingUndo) BOOL coalescingUndo;
-@property BOOL allowsImageEditing;
 - (void)showFindIndicatorForRange:(NSRange)charRange;
 @property BOOL usesRolloverButtonForSelection;
 @property(weak, nullable) id<NSTextViewDelegate> delegate;
@@ -11037,38 +10829,20 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @property(copy) NSColor * _Nonnull backgroundColor;
 @property(getter=isFieldEditor) BOOL fieldEditor;
 @property BOOL usesFontPanel;
-@property(getter=isRulerVisible) BOOL rulerVisible;
 - (void)setSelectedRange:(NSRange)charRange;
 @property(copy, nullable) NSArray<NSString *> *allowedInputSourceLocales;
 @property(readonly, getter=isWritingToolsActive, nonatomic) BOOL writingToolsActive;
 @property NSWritingToolsBehavior writingToolsBehavior;
 @property NSWritingToolsResultOptions allowedWritingToolsResultOptions;
-@property BOOL smartInsertDeleteEnabled;
 - (NSRange)smartDeleteRangeForProposedRange:(NSRange)proposedCharRange;
-- (void)toggleSmartInsertDelete:(nullable id)sender;
 - (void)smartInsertForString:(nonnull NSString *)pasteString replacingRange:(NSRange)charRangeToReplace beforeString:(NSString * _Nullable __autoreleasing * _Nullable)beforeString afterString:(NSString * _Nullable __autoreleasing * _Nullable)afterString;
 - (nullable NSString *)smartInsertBeforeStringForString:(nonnull NSString *)pasteString replacingRange:(NSRange)charRangeToReplace;
 - (nullable NSString *)smartInsertAfterStringForString:(nonnull NSString *)pasteString replacingRange:(NSRange)charRangeToReplace;
-- (void)toggleAutomaticQuoteSubstitution:(nullable id)sender;
-@property(getter=isAutomaticLinkDetectionEnabled) BOOL automaticLinkDetectionEnabled;
-- (void)toggleAutomaticLinkDetection:(nullable id)sender;
-@property(getter=isAutomaticDataDetectionEnabled) BOOL automaticDataDetectionEnabled;
-- (void)toggleAutomaticDataDetection:(nullable id)sender;
-@property(getter=isAutomaticDashSubstitutionEnabled) BOOL automaticDashSubstitutionEnabled;
-- (void)toggleAutomaticDashSubstitution:(nullable id)sender;
-@property(getter=isAutomaticTextReplacementEnabled) BOOL automaticTextReplacementEnabled;
-- (void)toggleAutomaticTextReplacement:(nullable id)sender;
-@property(getter=isAutomaticSpellingCorrectionEnabled) BOOL automaticSpellingCorrectionEnabled;
-- (void)toggleAutomaticSpellingCorrection:(nullable id)sender;
-@property NSTextCheckingTypes enabledTextCheckingTypes;
 - (void)checkTextInRange:(NSRange)range types:(NSTextCheckingTypes)checkingTypes options:(nonnull NSDictionary<NSTextCheckingOptionKey,id> *)options;
 - (void)handleTextCheckingResults:(nonnull NSArray<NSTextCheckingResult *> *)results forRange:(NSRange)range types:(NSTextCheckingTypes)checkingTypes options:(nonnull NSDictionary<NSTextCheckingOptionKey,id> *)options orthography:(nonnull NSOrthography *)orthography wordCount:(NSInteger)wordCount;
 - (void)orderFrontSubstitutionsPanel:(nullable id)sender;
 - (void)checkTextInSelection:(nullable id)sender;
 - (void)checkTextInDocument:(nullable id)sender;
-@property BOOL usesFindPanel;
-@property BOOL usesFindBar;
-@property(getter=isIncrementalSearchingEnabled) BOOL incrementalSearchingEnabled;
 @property NSTextInputTraitType inlinePredictionType;
 @property NSTextInputTraitType mathExpressionCompletionType;
 - (void)registerTextAttachmentViewProviderReusePolicy:(NSTextAttachmentViewProviderReusePolicy)policy forTextAttachmentViewProviderType:(nonnull Class)viewProviderType;
@@ -11216,7 +10990,6 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @property(readonly) BOOL preservesContentDuringLiveResize;
 @property(readonly) NSRect rectPreservedDuringLiveResize;
 - (void)getRectsExposedDuringLiveResize:(NSRect[_Nonnull 4])exposedRects count:(nonnull NSInteger *)count;
-@property(readonly, strong, nullable) NSTextInputContext *inputContext;
 - (NSRect)rectForSmartMagnificationAtPoint:(NSPoint)location inRect:(NSRect)visibleRect;
 @property NSUserInterfaceLayoutDirection userInterfaceLayoutDirection;
 - (void)prepareForReuse;
@@ -11416,8 +11189,6 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @property(copy) NSString * _Nonnull representedFilename;
 - (void)setTitleWithRepresentedFilename:(nonnull NSString *)filename;
 @property(getter=isExcludedFromWindowsMenu) BOOL excludedFromWindowsMenu;
-- (nullable NSText *)fieldEditor:(BOOL)createFlag forObject:(nullable id)object;
-- (void)endEditingFor:(nullable id)object;
 - (NSRect)constrainFrameRect:(NSRect)frameRect toScreen:(nullable NSScreen *)screen;
 - (NSPoint)cascadeTopLeftFromPoint:(NSPoint)topLeftPoint;
 @property(readonly) NSRect cascadingReferenceFrame;
