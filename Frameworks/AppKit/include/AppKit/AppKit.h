@@ -44,6 +44,7 @@
 #import <AppKit/NSTextField.h>
 #import <AppKit/NSTextFieldCell.h>
 #import <AppKit/NSTextStorage.h>
+#import <AppKit/NSTextView.h>
 #import <AppKit/NSTrackingArea.h>
 #import <AppKit/NSUserInterfaceValidation.h>
 #import <AppKit/NSView.h>
