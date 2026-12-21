@@ -66,14 +66,14 @@ NS_SWIFT_UI_ACTOR
 /// A paragraph style whose values can be set.
 NS_SWIFT_UI_ACTOR
 @interface NSMutableParagraphStyle : NSParagraphStyle
-@property (nonatomic, readwrite) NSTextAlignment alignment;
-@property (nonatomic, readwrite) NSLineBreakMode lineBreakMode;
-@property (nonatomic, readwrite) CGFloat lineSpacing;
-@property (nonatomic, readwrite) CGFloat paragraphSpacing;
-@property (nonatomic, readwrite) CGFloat firstLineHeadIndent;
-@property (nonatomic, readwrite) CGFloat headIndent;
-@property (nonatomic, readwrite) CGFloat tailIndent;
-@property (nonatomic, readwrite) CGFloat lineHeightMultiple;
+@property (nonatomic) NSTextAlignment alignment;
+@property (nonatomic) NSLineBreakMode lineBreakMode;
+@property (nonatomic) CGFloat lineSpacing;
+@property (nonatomic) CGFloat paragraphSpacing;
+@property (nonatomic) CGFloat firstLineHeadIndent;
+@property (nonatomic) CGFloat headIndent;
+@property (nonatomic) CGFloat tailIndent;
+@property (nonatomic) CGFloat lineHeightMultiple;
 @end
 
 /// What measuring and drawing a string reports back.
