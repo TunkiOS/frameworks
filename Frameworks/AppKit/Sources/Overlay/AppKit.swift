@@ -2763,7 +2763,8 @@ extension Foundation::AttributeScopes.AppKit::AppKitAttributes {
   /// The attribute key: The cursor shown over the text.
   @frozen public enum CursorAttribute : Foundation::AttributedStringKey {
     public typealias Value = AppKit::NSCursor
-    public static var name: Swift::String { fatalError("not implemented") }
+    /// The key the attribute has in an `NSAttributedString`.
+    public static var name: Swift::String { "NSCursor" }
   }
 }
 @available(macOS 15.0, iOS 18.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, *)
