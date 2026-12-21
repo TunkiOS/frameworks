@@ -2,11 +2,14 @@
 #import <AppKit/NSEvent.h>
 #import <AppKit/NSText.h>
 #import <AppKit/NSParagraphStyle.h>
+#import <AppKit/AppKitPlaceholderTypes.h>
 
 @class NSFont;
 @class NSImage;
 @class NSView;
 @class NSFormatter;
+@class NSMenu;
+@class NSColor;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -179,6 +182,103 @@ NS_SWIFT_UI_ACTOR
 @property (readonly) BOOL _compatTracksMouse;
 /// The events that send the action, as the mask sendActionOn: takes, read without changing it.
 @property (readonly) NSInteger _compatActionMask;
+
+/// Whether the cell keeps tracking the mouse until it comes up, wherever it goes. No for a plain cell.
+@property (readonly, class) BOOL prefersTrackingUntilMouseUp;
+/// Whether the cell covers its whole frame when it draws. No for a plain cell.
+@property (readonly, getter=isOpaque) BOOL opaque;
+/// Sets the value to the sender's int value.
+- (void)takeIntValueFrom:(nullable id)sender NS_SWIFT_NAME(takeIntValueFrom(_:));
+/// Sets the value to the sender's float value.
+- (void)takeFloatValueFrom:(nullable id)sender NS_SWIFT_NAME(takeFloatValueFrom(_:));
+/// Sets the value to the sender's double value.
+- (void)takeDoubleValueFrom:(nullable id)sender NS_SWIFT_NAME(takeDoubleValueFrom(_:));
+/// Sets the value to the sender's string value.
+- (void)takeStringValueFrom:(nullable id)sender NS_SWIFT_NAME(takeStringValueFrom(_:));
+/// Sets the value to the sender's object value.
+- (void)takeObjectValueFrom:(nullable id)sender NS_SWIFT_NAME(takeObjectValueFrom(_:));
+/// Sets the value to the sender's integer value.
+- (void)takeIntegerValueFrom:(nullable id)sender NS_SWIFT_NAME(takeIntegerValueFrom(_:));
+/// One of the cell's settings by its old attribute number; 0 for an attribute the cell does not have.
+- (NSInteger)cellAttribute:(NSCellAttribute)parameter;
+/// Changes one of the cell's settings by its old attribute number.
+- (void)setCellAttribute:(NSCellAttribute)parameter to:(NSInteger)value;
+/// Where the image goes in the bounds: centered at its own size where it fits.
+- (NSRect)imageRectForBounds:(NSRect)rect;
+/// Where the text goes in the bounds: inside the border or bezel.
+- (NSRect)titleRectForBounds:(NSRect)rect;
+/// The part of the bounds the cell draws its contents in.
+- (NSRect)drawingRectForBounds:(NSRect)rect;
+/// The smallest size that shows the whole contents, with no limit on the width.
+@property (readonly) NSSize cellSize;
+/// The size that shows the contents inside the bounds' width, wrapping text that wraps.
+- (NSSize)cellSizeForBounds:(NSRect)rect;
+/// The color a highlighted cell is filled with; nil for a plain cell.
+- (nullable NSColor *)highlightColorWithFrame:(NSRect)cellFrame inView:(NSView *)controlView;
+/// Recomputes cached drawing values; a plain cell keeps none.
+- (void)calcDrawInfo:(NSRect)rect;
+/// Draws the contents: the image, or the text in its font and color.
+- (void)drawInteriorWithFrame:(NSRect)cellFrame inView:(NSView *)controlView;
+/// Draws the border or bezel and then the contents.
+- (void)drawWithFrame:(NSRect)cellFrame inView:(NSView *)controlView;
+/// Shows the cell pressed or not, and draws it again.
+- (void)highlight:(BOOL)flag withFrame:(NSRect)cellFrame inView:(NSView *)controlView;
+/// The modifier keys of the mouse-down that started the current tracking; 0 when not tracking.
+@property (readonly) NSInteger mouseDownFlags;
+/// The delay before a held cell repeats its action, and the time between repeats, in seconds.
+- (void)getPeriodicDelay:(float *)delay interval:(float *)interval;
+/// Follows the mouse from the event until it comes up (or, without the flag, until it leaves the frame), calling the tracking methods; whether the mouse came up.
+- (BOOL)trackMouse:(NSEvent *)event inRect:(NSRect)cellFrame ofView:(NSView *)controlView untilMouseUp:(BOOL)flag NS_SWIFT_NAME(trackMouse(with:in:of:untilMouseUp:));
+/// The menu the cell shows on a right click, or nil.
+@property (nullable, strong) NSMenu *menu;
+/// The menu for an event: the cell's own.
+- (nullable NSMenu *)menuForEvent:(NSEvent *)event inRect:(NSRect)cellFrame ofView:(NSView *)view;
+/// The menu every cell of the class starts with; nil for a plain cell.
+@property (readonly, strong, class, nullable) NSMenu *defaultMenu;
+/// The direction the text is written in; natural by default.
+@property NSWritingDirection baseWritingDirection;
+/// Whether editing the text can be undone. Yes by default.
+@property BOOL allowsUndo;
+/// Whether the last line that fits ends in an ellipsis when the text is cut off.
+@property BOOL truncatesLastVisibleLine;
+/// Whether the cell is laid out left to right or right to left.
+@property NSUserInterfaceLayoutDirection userInterfaceLayoutDirection;
+/// Whether the text stays on one line while it is edited.
+@property BOOL usesSingleLineMode;
+/// Whether the cell can become the first responder: when it is enabled and does not refuse.
+@property (readonly) BOOL acceptsFirstResponder;
+/// Whether the cell draws its keyboard focus ring.
+@property BOOL showsFirstResponder;
+/// Sends the action as if the user clicked the cell, highlighting it for the moment.
+- (void)performClick:(nullable id)sender;
+/// How the focus ring is drawn.
+@property NSFocusRingType focusRingType;
+/// The focus ring type every cell of the class starts with.
+@property (readonly, class) NSFocusRingType defaultFocusRingType;
+/// Draws the shape the focus ring follows: nothing for a plain cell.
+- (void)drawFocusRingMaskWithFrame:(NSRect)cellFrame inView:(NSView *)controlView;
+/// The bounds of the focus ring's shape; empty for a plain cell.
+- (NSRect)focusRingMaskBoundsForFrame:(NSRect)cellFrame inView:(NSView *)controlView;
+/// Whether the cell wants to hear about marked text while it is edited. No.
+@property (readonly) BOOL wantsNotificationForMarkedText;
+/// The value as attributed text: an attributed value as it is, else the text in the cell's font, color and alignment.
+@property (copy) NSAttributedString *attributedStringValue;
+/// Whether the user may change the text's attributes while editing.
+@property BOOL allowsEditingTextAttributes;
+/// Whether the user may put pictures into the text while editing.
+@property BOOL importsGraphics;
+/// What a mouse event at a point in the frame reaches: the content, editable text or a part that tracks.
+- (NSCellHitResult)hitTestForEvent:(NSEvent *)event inRect:(NSRect)cellFrame ofView:(NSView *)controlView;
+/// The frame that would show text cut off by the cell's frame; empty when nothing is cut off or the cell does not expand.
+- (NSRect)expansionFrameWithFrame:(NSRect)cellFrame inView:(NSView *)view;
+/// Draws the cell in its expansion frame.
+- (void)drawWithExpansionFrame:(NSRect)cellFrame inView:(NSView *)view;
+/// The background style of what the cell draws inside its border.
+@property (readonly) NSBackgroundStyle interiorBackgroundStyle;
+/// The tint of the control's parts.
+@property NSControlTint controlTint;
+/// Makes another cell of the same class with the same values.
+- (id)copyWithZone:(nullable NSZone *)zone;
 
 @end
 
