@@ -416,8 +416,18 @@ extension AppKit::NSView {
     }
     /// The hash of the region.
     public var hashValue: Swift::Int {
-    get { fatalError("not implemented") }
+    get { _hashValue(for: self) }
   }
+    /// The Objective-C region object of the same area.
+    fileprivate var objectiveCRegion: AppKit::NSViewLayoutRegion {
+      let axis: AppKit::NSViewLayoutRegionAdaptivityAxis
+      switch cornerAdaptation {
+      case nil: axis = .none
+      case .horizontal?: axis = .horizontal
+      case .vertical?: axis = .vertical
+      }
+      return isSafeArea ? .safeAreaLayoutRegion(withCornerAdaptation: axis) : .marginsLayoutRegion(withCornerAdaptation: axis)
+    }
   }
   @_Concurrency::MainActor @preconcurrency public func layoutGuide(for region: AppKit::NSView.AppKit::LayoutRegion) -> AppKit::NSLayoutGuide { fatalError("not implemented") }
   @_Concurrency::MainActor @preconcurrency public func edgeInsets(for region: AppKit::NSView.AppKit::LayoutRegion) -> Foundation::NSEdgeInsets { fatalError("not implemented") }
