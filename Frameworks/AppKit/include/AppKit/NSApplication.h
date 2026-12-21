@@ -3,6 +3,7 @@
 #import <AppKit/NSAppearance.h>
 #import <AppKit/NSEvent.h>
 #import <AppKit/NSMenu.h>
+#import <AppKit/NSPasteboard.h>
 #import <AppKit/NSResponder.h>
 #import <AppKit/NSUserInterfaceValidation.h>
 #import <AppKit/NSWindow.h>
@@ -292,6 +293,59 @@ NS_SWIFT_UI_ACTOR
 /// The application's icon: a copy of the one set, else the bundle's, else a blank 128 by 128 image.
 @property (null_resettable, strong) NSImage *applicationIconImage;
 
+@end
+
+@class NSDocument, NSGraphicsContext, NSRunningApplication;
+
+@interface NSApplication (NSApplicationMore)
+/// Lets another application activate in this one's place; there is no other here, so nothing happens.
+- (void)yieldActivationToApplication:(NSRunningApplication *)application API_AVAILABLE(macos(14.0)) NS_SWIFT_NAME(yieldActivation(to:));
+/// Starts a modal session for the window, showing it as key, and returns its token.
+- (NSModalSession)beginModalSessionForWindow:(NSWindow *)window NS_RETURNS_INNER_POINTER;
+/// Sends the events waiting, without waiting for more; continue while the session runs, else the code it was stopped with.
+- (NSModalResponse)runModalSession:(NSModalSession)session NS_SWIFT_NAME(runModalSession(_:));
+/// Ends a modal session.
+- (void)endModalSession:(NSModalSession)session NS_SWIFT_NAME(endModalSession(_:));
+/// Writes the exception's name and reason to the log.
+- (void)reportException:(NSException *)exception NS_SWIFT_NAME(reportException(_:));
+/// Answers a request to open or print; nothing waits for it here.
+- (void)replyToOpenOrPrint:(NSApplicationDelegateReply)reply;
+/// Retitles the Window menu's item for the window, to the file's name when the title is a path.
+- (void)changeWindowsItem:(NSWindow *)win title:(NSString *)string filename:(BOOL)isFilename;
+/// Names the kinds of data the application's services take and give; there is no Services menu here.
+- (void)registerServicesMenuSendTypes:(NSArray<NSPasteboardType> *)sendTypes returnTypes:(NSArray<NSPasteboardType> *)returnTypes;
+/// Shows the standard About panel; there is none here.
+- (void)orderFrontStandardAboutPanel:(nullable id)sender;
+/// Shows the standard About panel with the options; there is none here.
+- (void)orderFrontStandardAboutPanelWithOptions:(NSDictionary<NSAboutPanelOptionKey, id> *)optionsDictionary;
+/// Asks for remote notifications; there is no service for them here.
+- (void)registerForRemoteNotifications API_AVAILABLE(macos(10.14));
+/// Stops remote notifications.
+- (void)unregisterForRemoteNotifications API_AVAILABLE(macos(10.7));
+/// Whether the application gets remote notifications; no.
+@property(readonly, getter=isRegisteredForRemoteNotifications) BOOL registeredForRemoteNotifications API_AVAILABLE(macos(10.14));
+/// Asks for remote notifications of the kinds; there is no service for them here.
+- (void)registerForRemoteNotificationTypes:(NSRemoteNotificationType)types API_AVAILABLE(macos(10.7)) NS_SWIFT_NAME(registerForRemoteNotifications(matching:));
+/// The kinds of remote notification the application gets; none.
+@property (readonly) NSRemoteNotificationType enabledRemoteNotificationTypes API_AVAILABLE(macos(10.7));
+/// Shows the sheet on the window; when it ends, sends the selector to the delegate with the sheet, the code and the context.
+- (void)beginSheet:(NSWindow *)sheet modalForWindow:(NSWindow *)docWindow modalDelegate:(nullable id)modalDelegate didEndSelector:(nullable SEL)didEndSelector contextInfo:(null_unspecified void *)contextInfo API_DEPRECATED("Use -[NSWindow beginSheet:completionHandler:] instead", macos(10.0,10.10));
+/// Ends the sheet with the stop code.
+- (void)endSheet:(NSWindow *)sheet API_DEPRECATED("Use -[NSWindow endSheet:] instead", macos(10.0,10.10));
+/// Ends the sheet with the code.
+- (void)endSheet:(NSWindow *)sheet returnCode:(NSInteger)returnCode API_DEPRECATED("Use -[NSWindow endSheet:returnCode:] instead", macos(10.0,10.10));
+/// The application's graphics context; always nil.
+@property (nullable, readonly, strong) NSGraphicsContext *context API_DEPRECATED("This method always returns nil. If you need access to the current drawing context, use [NSGraphicsContext currentContext] inside of a draw operation.", macos(10.0,10.12));
+/// Whether a Customize Touch Bar item is added to the View menu; no, and setting it changes nothing.
+@property (getter=isAutomaticCustomizeTouchBarMenuItemEnabled) BOOL automaticCustomizeTouchBarMenuItemEnabled API_AVAILABLE(macos(10.12.2));
+/// Brings the shared colour panel to the front.
+- (void)orderFrontColorPanel:(nullable id)sender;
+/// The open documents, the most recently opened first.
+@property (readonly, copy) NSArray<NSDocument *> *orderedDocuments;
+/// Adds a source for the Help menu's search; there is no such search here.
+- (void)registerUserInterfaceItemSearchHandler:(id<NSUserInterfaceItemSearching>)handler API_AVAILABLE(macos(10.6));
+/// Removes a source for the Help menu's search.
+- (void)unregisterUserInterfaceItemSearchHandler:(id<NSUserInterfaceItemSearching>)handler API_AVAILABLE(macos(10.6));
 @end
 
 NS_ASSUME_NONNULL_END
