@@ -1318,7 +1318,13 @@ extension AppKit::NSCursor {
     }
   }
   }
-  public class func frameResize(position: AppKit::NSCursor.AppKit::FrameResizePosition, directions: AppKit::NSCursor.AppKit::FrameResizeDirection.AppKit::Set) -> AppKit::NSCursor { fatalError("not implemented") }
+  /// The cursor for dragging an edge or corner of a frame in the directions it can go.
+  public class func frameResize(position: AppKit::NSCursor.AppKit::FrameResizePosition, directions: AppKit::NSCursor.AppKit::FrameResizeDirection.AppKit::Set) -> AppKit::NSCursor {
+    var objectiveC: AppKit::NSCursorFrameResizeDirections = []
+    if directions.contains(.inward) { objectiveC.insert(.inward) }
+    if directions.contains(.outward) { objectiveC.insert(.outward) }
+    return frameResize(from: position, in: objectiveC)
+  }
 }
 extension AppKit::NSCursor.AppKit::FrameResizeDirection.AppKit::Set {
   @available(macCatalyst 18.0, macOS 15.0, *)
