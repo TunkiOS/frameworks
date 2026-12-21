@@ -46,9 +46,6 @@ extension NSTextField {
 
     private var fieldCell: NSTextFieldCell? { cell as? NSTextFieldCell }
 
-    /// A text field's cell is a text field cell.
-    @objc public override class var cellClass: AnyClass? { NSTextFieldCell.self }
-
     /// Fields are laid out from the top.
     @objc(flipped) public override var isFlipped: Bool { @objc(isFlipped) get { true } }
 
