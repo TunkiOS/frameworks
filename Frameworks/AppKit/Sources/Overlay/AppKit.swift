@@ -438,6 +438,7 @@ extension AppKit::NSView {
 }
 @available(macOS 27.0, *)
 extension AppKit::NSTextView {
+  /// The typed form of `NSTextViewWillChangeNotifyingTextViewNotification`: what the notification carries, as properties.
   public struct WillChangeNotifyingTextViewMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = AppKit::NSTextView
     public static var name: Foundation::Notification.Foundation::Name {
