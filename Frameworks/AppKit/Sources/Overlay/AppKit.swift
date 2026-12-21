@@ -115,6 +115,7 @@ extension AppKit::NSHorizontalDirection {
 @frozen public enum NSVerticalDirection : Swift::Int8, Swift::CaseIterable, Swift::Codable {
   case up
   case down
+  /// A set of directions, one bit each.
   @frozen public struct Set : Swift::OptionSet, Swift::Equatable, Swift::Hashable {
     public typealias Element = AppKit::NSVerticalDirection.AppKit::Set
     public typealias RawValue = Swift::Int8
