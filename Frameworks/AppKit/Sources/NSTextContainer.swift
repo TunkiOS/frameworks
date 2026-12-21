@@ -124,8 +124,8 @@ extension NSTextContainer {
     /// The text view that shows the container.
     @objc weak var textView: NSTextView? { didSet { layoutManager?.textContainerChangedTextView(self) } }
 
-    /// The layout manager that fills the container.
-    @objc weak var layoutManager: NSLayoutManager?
+    /// The layout manager that fills the container; read and set through `layoutManager` (UnretainedReferences.m).
+    @objc(_compatContainerLayoutManager) private weak var managerRef: NSLayoutManager?
 
     /// Hands the container to another layout manager: the old one stops using it, the new one takes it in the same place.
     @objc(replaceLayoutManager:) func replaceLayoutManager(_ newLayoutManager: NSLayoutManager) {
