@@ -773,6 +773,12 @@ def main():
         else:
             early.append(text)
     early, late = swift_named_types(early, out.notes), swift_named_types(late, out.notes)
+    # The only enumeration the SDK numbers by target; the printer shows the values of this one.
+    target_values = ("{\n NSImageResizingModeTile = 0,\n NSImageResizingModeStretch = 1\n}",
+                     "{\n#if TARGET_ABI_USES_IOS_VALUES\n NSImageResizingModeTile = 0,\n NSImageResizingModeStretch = 1\n"
+                     "#else\n NSImageResizingModeStretch = 0,\n NSImageResizingModeTile = 1\n#endif\n}")
+    early = [t.replace(*target_values) for t in early]
+    late = [t.replace(*target_values) for t in late]
     prologue = ("#import <Foundation/Foundation.h>\n#import <ApplicationServices/ApplicationServices.h>\n"
                 + "".join(f"#import <{f}>\n" for f in frameworks))
     note = ("// Written by Scripts/appkit-placeholders.py from the SDK's declarations.\n")
