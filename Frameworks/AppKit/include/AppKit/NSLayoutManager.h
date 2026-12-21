@@ -18,8 +18,6 @@ NS_ASSUME_NONNULL_BEGIN
 /// Makes a layout manager with no text and no containers.
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
 - (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
-/// The text, not retained.
-@property (weak, nullable) NSTextStorage *textStorage;
 /// Makes another text storage the text, and drops the layout.
 - (void)replaceTextStorage:(NSTextStorage *)newTextStorage;
 /// The containers the text flows through, in order.
@@ -137,6 +135,15 @@ NS_ASSUME_NONNULL_BEGIN
 - (CGFloat)defaultLineHeightForFont:(NSFont *)theFont;
 /// The distance from the top of a line of the font to its baseline.
 - (CGFloat)defaultBaselineOffsetForFont:(NSFont *)theFont;
+
+@end
+
+/// References the system declares as not retained (assign, unsafe_unretained or weak). Here each
+/// reads nil once its object is gone, where an assign reference of the system would dangle.
+@interface NSLayoutManager (UnretainedReferences)
+
+/// The text, not retained.
+@property (nullable, assign) NSTextStorage *textStorage;
 
 @end
 
