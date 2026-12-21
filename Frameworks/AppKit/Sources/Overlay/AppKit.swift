@@ -3438,18 +3438,7 @@ extension AppKit::NSTableView {
       return Notification(name: name, object: message.tableView, userInfo: info.isEmpty ? nil : info)
     }
   }
-    public var oldColumn: Swift::Int {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public var newColumn: Swift::Int {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public init(tableView: AppKit::NSTableView, oldColumn: Swift::Int, newColumn: Swift::Int) { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSTableView.AppKit::ColumnDidMoveMessage? { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSTableView.AppKit::ColumnDidMoveMessage) -> Foundation::Notification { fatalError("not implemented") }
-  }
+  /// The typed form of `NSTableViewColumnDidResizeNotification`: what the notification carries, as properties.
   public struct ColumnDidResizeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = AppKit::NSTableView
     public static var name: Foundation::Notification.Foundation::Name {
