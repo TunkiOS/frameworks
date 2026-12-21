@@ -6,7 +6,7 @@
 @property (class, assign, nonatomic, readonly) BOOL isWritingToolsAvailable;
 @property (nonatomic, readonly) NSInteger behavior;
 @property (nonatomic, weak) UIView *decorationContainerView;
-@property (nonatomic, readonly, weak) id<UIWritingToolsCoordinatorDelegate> delegate;
+@property (nonatomic, readonly, weak) id<UIWritingToolsCoordinatorDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (nonatomic, weak) UIView *effectContainerView;
 @property BOOL includesTextListMarkers;
 @property (nonatomic) NSInteger preferredBehavior;
