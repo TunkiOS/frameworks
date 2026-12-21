@@ -5351,13 +5351,19 @@ extension AppKit::NSPopUpButtonCell {
     public static var name: Foundation::Notification.Foundation::Name {
     get { Notification.Name("NSPopUpButtonCellWillPopUpNotification") }
   }
-    public var popUpButtonCell: AppKit::NSPopUpButtonCell {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public init(popUpButtonCell: AppKit::NSPopUpButtonCell) { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSPopUpButtonCell.AppKit::WillPopUpMessage? { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSPopUpButtonCell.AppKit::WillPopUpMessage) -> Foundation::Notification { fatalError("not implemented") }
+    /// The popUpButtonCell the notification carries.
+    public var popUpButtonCell: AppKit::NSPopUpButtonCell
+    /// A message with these values.
+    public init(popUpButtonCell: AppKit::NSPopUpButtonCell) { self.popUpButtonCell = popUpButtonCell }
+    /// Reads the message from a posted notification; nil when the notification lacks what the message needs.
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSPopUpButtonCell.AppKit::WillPopUpMessage? {
+      guard let popUpButtonCell = notification.object as? NSPopUpButtonCell else { return nil }
+      return Self(popUpButtonCell: popUpButtonCell)
+    }
+    /// The notification that carries the message.
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSPopUpButtonCell.AppKit::WillPopUpMessage) -> Foundation::Notification {
+      Notification(name: name, object: message.popUpButtonCell)
+    }
   }
 }
 @available(macOS 27.0, *)
