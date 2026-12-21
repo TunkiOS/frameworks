@@ -65,15 +65,17 @@ CA_EXTERN CFTimeInterval CACurrentMediaTime(void) API_AVAILABLE(macos(10.5), ios
 
 /// A range of frame rates, in frames per second: the lowest and highest an
 /// animation can use, and the one it prefers. All zeros mean no preference.
-struct API_AVAILABLE(macos(12.0), ios(15.0), macCatalyst(15.0)) CAFrameRateRange {
+struct CAFrameRateRange {
     /// The lowest rate the animation looks right at.
     float minimum;
     /// The highest rate it can use.
     float maximum;
     /// The rate it prefers.
-    float preferred;
-};
-typedef struct CA_BOXABLE CAFrameRateRange CAFrameRateRange;
+    float preferred CF_REFINED_FOR_SWIFT;
+} API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0)) API_UNAVAILABLE(watchos);
+
+typedef struct CAFrameRateRange CAFrameRateRange
+    API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0)) API_UNAVAILABLE(watchos);
 
 /// The range that states no preference.
 CA_EXTERN const CAFrameRateRange CAFrameRateRangeDefault API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0));
