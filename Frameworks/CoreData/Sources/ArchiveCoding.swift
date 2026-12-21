@@ -120,7 +120,7 @@ extension NSCoder {
     @nonobjc static var descriptionClasses: [AnyClass] {
         [NSManagedObjectModel.self, NSEntityDescription.self, NSPropertyDescription.self, NSFetchIndexDescription.self,
          NSFetchIndexElementDescription.self, NSPersistentStoreRequest.self, NSPredicate.self, NSExpression.self,
-         NSSortDescriptor.self] + propertyListClasses
+         NSSortDescriptor.self, NSMappingModel.self, NSEntityMapping.self, NSPropertyMapping.self] + propertyListClasses
     }
 }
 
@@ -176,4 +176,19 @@ func decodeFetchRequest(_ request: NSFetchRequest<any NSFetchRequestResult>, _ c
     }
     request.returnsDistinctResults = coder.decodeFlag(.returnsDistinctResults)
     request.shouldRefreshRefetchedObjects = coder.decodeFlag(.shouldRefreshRefetchedObjects)
+}
+
+extension NSKeyedUnarchiver {
+    /// Reads the model and mapping classes' archived names as this framework's classes: when two
+    /// frameworks of these class names are loaded, looking a name up could find the other one.
+    @nonobjc final func useFrameworkClasses() {
+        let classes: [AnyClass] = [
+            NSManagedObjectModel.self, NSEntityDescription.self, NSPropertyDescription.self, NSAttributeDescription.self,
+            NSRelationshipDescription.self, NSFetchedPropertyDescription.self, NSExpressionDescription.self,
+            NSDerivedAttributeDescription.self, NSCompositeAttributeDescription.self, NSFetchIndexDescription.self,
+            NSFetchIndexElementDescription.self, NSFetchRequestExpression.self, NSMappingModel.self, NSEntityMapping.self,
+            NSPropertyMapping.self, object_getClass(makeFetchRequest("")) ?? NSPersistentStoreRequest.self,
+        ]
+        for cls in classes { setClass(cls, forClassName: NSStringFromClass(cls)) }
+    }
 }
