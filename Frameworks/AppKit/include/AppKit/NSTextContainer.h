@@ -41,9 +41,6 @@ NS_ASSUME_NONNULL_BEGIN
 /// Gives the container another layout manager, which takes its place in the text storage's list, and hands this one's text to it.
 - (void)replaceLayoutManager:(NSLayoutManager *)newLayoutManager NS_SWIFT_NAME(replaceLayoutManager(_:));
 
-/// The TextKit 2 layout manager the container belongs to, not retained.
-@property (nullable, readonly, weak) NSTextLayoutManager *textLayoutManager;
-
 @end
 
 /// References the system declares as not retained (assign, unsafe_unretained or weak). Here each
@@ -52,6 +49,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// The layout manager that fills the container, not retained.
 @property (nullable, assign) NSLayoutManager *layoutManager;
+/// The TextKit 2 layout manager the container belongs to, not retained.
+@property (nullable, readonly, weak) NSTextLayoutManager *textLayoutManager;
 
 @end
 
