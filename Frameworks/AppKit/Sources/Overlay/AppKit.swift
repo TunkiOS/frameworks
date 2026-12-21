@@ -1409,8 +1409,9 @@ extension AppKit::NSApplication {
   @available(macOS 26.0, *)
   /// The typed form of `NSApplicationShouldBeginSuppressingHighDynamicRangeContentNotification`: what the notification carries, as properties.
   public struct ShouldBeginSuppressingHighDynamicRangeContent : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    /// The name of the notification this message is posted as.
     public static var name: Foundation::Notification.Foundation::Name {
-    get { fatalError("not implemented") }
+    get { Notification.Name("NSApplicationShouldBeginSuppressingHighDynamicRangeContentNotification") }
   }
     public typealias Subject = AppKit::NSApplication
     @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSApplication.AppKit::ShouldBeginSuppressingHighDynamicRangeContent? { fatalError("not implemented") }
