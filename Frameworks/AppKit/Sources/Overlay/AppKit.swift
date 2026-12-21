@@ -4718,8 +4718,9 @@ extension AppKit::NSMenu {
   }
   /// The typed form of `NSMenuDidBeginTrackingNotification`: what the notification carries, as properties.
   public struct DidBeginTrackingMessage {
+    /// The name of the notification this message is posted as.
     public static var name: Foundation::Notification.Foundation::Name {
-    get { fatalError("not implemented") }
+    get { Notification.Name("NSMenuDidBeginTrackingNotification") }
   }
     public var menu: AppKit::NSMenu {
     get { fatalError("not implemented") }
