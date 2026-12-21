@@ -94,4 +94,12 @@ NS_SWIFT_UI_ACTOR
 
 @end
 
+/// More of a bitmap.
+@interface NSBitmapImageRep (NSBitmapImageRepAdditions)
+/// A bitmap of the pixels under the rectangle in the current bitmap context, or nil when there are none.
+- (nullable instancetype)initWithFocusedViewRect:(NSRect)rect;
+/// The color space the pixels are in.
+@property (readonly, strong) NSColorSpace *colorSpace;
+@end
+
 NS_ASSUME_NONNULL_END
