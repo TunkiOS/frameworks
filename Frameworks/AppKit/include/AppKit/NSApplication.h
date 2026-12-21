@@ -282,7 +282,7 @@ NS_SWIFT_UI_ACTOR
 - (void)unhideAllApplications:(nullable id)sender;
 /// Keeps the window the current mouse-down event would bring forward where it is; nothing is reordered here.
 - (void)preventWindowOrdering;
-/// The application's icon: the one set, or a blank 128 by 128 image.
+/// The application's icon: a copy of the one set, else the bundle's, else a blank 128 by 128 image.
 @property (null_resettable, strong) NSImage *applicationIconImage;
 
 @end
