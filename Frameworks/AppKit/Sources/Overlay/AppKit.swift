@@ -1730,8 +1730,9 @@ extension AppKit::NSWorkspace {
   /// The typed form of `NSWorkspaceDidMountNotification`: what the notification carries, as properties.
   public struct DidMountVolumeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = AppKit::NSWorkspace
+    /// The name of the notification this message is posted as.
     public static var name: Foundation::Notification.Foundation::Name {
-    get { fatalError("not implemented") }
+    get { Notification.Name("NSWorkspaceDidMountNotification") }
   }
     public var localizedVolumeName: Swift::String {
     get { fatalError("not implemented") }
