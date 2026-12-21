@@ -5198,8 +5198,9 @@ extension AppKit::NSFont.AppKit::Width : AppKit::_AppKitKitNumericRawRepresentab
 extension AppKit::NSControl {
   /// The typed form of `NSControlTextDidBeginEditingNotification`: what the notification carries, as properties.
   public struct TextDidBeginEditingMessage {
+    /// The name of the notification this message is posted as.
     public static var name: Foundation::Notification.Foundation::Name {
-    get { fatalError("not implemented") }
+    get { Notification.Name("NSControlTextDidBeginEditingNotification") }
   }
     public var control: AppKit::NSControl {
     get { fatalError("not implemented") }
