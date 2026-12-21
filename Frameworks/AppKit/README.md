@@ -173,8 +173,17 @@ What the library must keep to:
 - `NSShadow`: offset, blur radius and color (black at a third by default),
   `set` on the current context, copying and coding.
 - `NSColorList`: ordered named colors made by name and found by name, with
-  insertion, replacement, removal and change notifications. Files of color
-  lists are not read or written.
+  insertion, replacement, removal and change notifications, and `.clr` files
+  in the system's keyed-archive layout (read, written, found in the Colors
+  folders and removed).
+- `NSColor` secure coding in the archive layout the system reads and writes
+  (calibrated, device, gray, CMYK and catalog colors, others with their
+  components and color space).
+- `NSPasteboard` and `NSPasteboardItem`: named and unique pasteboards in this
+  process, change counts, items with flavors, the older type names listed
+  next to the current ones, promised data from the owner or a data provider,
+  property lists, and `writeObjects`/`readObjects` for strings, URLs and
+  pasteboard items.
 - Window depths: `NSWindow.Depth.bestDepth`, `availableDepths`, `bitsPerPixel`,
   `bitsPerSample`, `isPlanar`, `colorSpaceName` and
   `NSColorSpaceName.numberOfColorComponents`.
