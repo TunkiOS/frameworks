@@ -1,6 +1,7 @@
 #if os(macOS)
 import Foundation
 import CoreGraphics
+import CoreText
 import AppKitPrivate
 
 // Fonts here are values: a name, a size and the metrics of the face. There is
@@ -321,6 +322,83 @@ extension NSFont {
     @objc var boundingRectForFont: NSRect { faceValue.bounds }
     /// The widest advance, with a height of zero.
     @objc var maximumAdvancement: NSSize { NSSize(width: faceValue.advance, height: 0) }
+
+    // MARK: Archiving
+
+    /// The font named in the archive, at its size; the system font for a name that is not known.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init()
+        let name = coder.decodeObject(of: NSString.self, forKey: "NSName") as String? ?? ".AppleSystemUIFont"
+        let size = CGFloat(coder.decodeDouble(forKey: "NSSize"))
+        let found = NSFont.font(withName: name, size: size) ?? NSFont.system(size, weight: 0)
+        fontNameValue = found.fontNameValue
+        familyNameValue = found.familyNameValue
+        displayNameValue = found.displayNameValue
+        pointSizeValue = found.pointSizeValue
+        faceValue = found.faceValue
+    }
+
+    /// The name, the size, and the flags value 16 that the system writes.
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
+        coder.encode(fontNameValue as NSString, forKey: "NSName")
+        coder.encode(Double(pointSizeValue), forKey: "NSSize")
+        coder.encode(16, forKey: "NSfFlags")
+    }
+
+    // MARK: Glyphs and drawing
+
+    /// The characters CoreText finds glyphs for in the font.
+    @objc var coveredCharacterSet: CharacterSet { CTFontCopyCharacterSet(coreTextFont(self)) as CharacterSet }
+
+    /// Sets the font in the current context, if there is one.
+    @objc func set() {
+        if let context = NSGraphicsContext.current { set(in: context) }
+    }
+
+    /// Sets the font and its size in the context's CoreGraphics state; a flipped context gets a flipped text matrix.
+    @objc(setInContext:) func set(in graphicsContext: NSGraphicsContext) {
+        let context = graphicsContext.cgContext
+        let font = coreTextFont(self)
+        context.setFont(CTFontCopyGraphicsFont(font, nil) as CGFont)
+        context.setFontSize(pointSizeValue)
+        let position = context.textPosition
+        context.textMatrix = CGAffineTransform(a: 1, b: 0, c: 0, d: graphicsContext.isFlipped ? -1 : 1, tx: position.x, ty: position.y)
+    }
+
+    /// The glyph's bounds, from CoreText.
+    @objc(boundingRectForGlyph:) func boundingRect(forGlyph glyph: NSGlyph) -> NSRect {
+        guard var index = CGGlyph(exactly: glyph) else { return .zero }
+        return CTFontGetBoundingRectsForGlyphs(coreTextFont(self), .default, &index, nil, 1)
+    }
+
+    /// The glyph's advance, from CoreText.
+    @objc(advancementForGlyph:) func advancement(forGlyph glyph: NSGlyph) -> NSSize {
+        guard var index = CGGlyph(exactly: glyph) else { return .zero }
+        var advance = CGSize.zero
+        CTFontGetAdvancesForGlyphs(coreTextFont(self), .default, &index, &advance, 1)
+        return advance
+    }
+
+    /// The font itself.
+    @objc(printerFont) var printer: NSFont { self }
+    /// The font itself.
+    @objc(screenFont) var screen: NSFont { self }
+    /// The font itself.
+    @objc(screenFontWithRenderingMode:) func screenFont(with renderingMode: NSFontRenderingMode) -> NSFont { self }
+    /// Antialiased.
+    /// QUIRK: a font's rendering mode is NSFontAntialiasedRenderingMode (1); observed on macOS 27.0.1, pinned by TextKitTests.
+    @objc var renderingMode: NSFontRenderingMode { .antialiasedRenderingMode }
+
+    /// The system font for a text style: 26 points for the large title, 22, 17 and 15 for the titles, 13 for the headline (bold) and the body,
+    /// 11 for the subheadline, 12 for the callout and 10 for the footnote and captions.
+    @objc(preferredFontForTextStyle:options:) class func preferredFont(forTextStyle style: NSFont.TextStyle, options: [NSFont.TextStyleOptionKey: Any] = [:]) -> NSFont {
+        let raw = style.rawValue
+        guard let prefix = ["UICTFontTextStyle", "NSCTFontUIFontTextStyle"].first(where: { raw.hasPrefix($0) }) else { return system(13, weight: 0) }
+        let name = raw.dropFirst(prefix.count)
+        let sizes: [Substring: CGFloat] = ["Title0": 26, "LargeTitle": 26, "Title1": 22, "Title2": 17, "Title3": 15, "Headline": 13,
+                                          "Subhead": 11, "Body": 13, "Callout": 12, "Footnote": 10, "Caption1": 10, "Caption2": 10]
+        return system(sizes[name] ?? 13, weight: name == "Headline" ? 0.4 : 0)
+    }
 
     // MARK: Descriptors
 
