@@ -3569,7 +3569,12 @@ extension AppKit::NSViewController {
 extension AppKit::NSWindowController {
   @available(swift 5.1)
   @available(macOS 13.3, *)
+  /// Wraps a property of a NSWindowController subclass that is set when the window loads: reading it loads
+  /// the window first, so the value is there; setting it only stores the value.
   @propertyWrapper public struct WindowLoading<Value> {
+    /// The value, nil until set.
+    private var stored: Value?
+    /// Not available: the property must belong to a NSWindowController subclass.
     @available(*, unavailable, message: "@NSWindowController.WindowLoading can only be used on subclasses of NSWindowController")
     public var wrappedValue: Value {
     get { fatalError("not implemented") }
