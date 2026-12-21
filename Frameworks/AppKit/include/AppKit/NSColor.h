@@ -179,7 +179,7 @@ NS_SWIFT_UI_ACTOR
 /// Text that is the least important, such as a disabled label.
 @property (class, strong, readonly) NSColor *quaternaryLabelColor NS_SWIFT_NAME(quaternaryLabelColor);
 /// A label color fainter than the quaternary one.
-@property (class, strong, readonly) NSColor *quinaryLabelColor NS_SWIFT_NAME(quinaryLabel);
+@property (class, strong, readonly) NSColor *quinaryLabelColor NS_SWIFT_NAME(quinaryLabelColor);
 /// The text of a document.
 @property (class, strong, readonly) NSColor *textColor NS_SWIFT_NAME(textColor);
 /// The background of document text.
