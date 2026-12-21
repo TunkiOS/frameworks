@@ -10,6 +10,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 @class NSView;
 @class NSBitmapImageRep;
+@class NSViewController;
+@class NSWindowController;
 @protocol NSWindowDelegate;
 
 /// Where a view is placed among its siblings, or a window among the others.
@@ -83,6 +85,7 @@ NS_SWIFT_UI_ACTOR
                               defer:(BOOL)flag
                              screen:(nullable NSScreen *)screen NS_DESIGNATED_INITIALIZER;
 - (instancetype)init NS_UNAVAILABLE;
+- (instancetype)initWithCoder:(NSCoder *)coder NS_UNAVAILABLE;
 
 // MARK: Frame and content
 
@@ -212,6 +215,11 @@ NS_SWIFT_UI_ACTOR
 
 /// The object told about changes to the window. Not retained.
 @property (nullable, weak) id<NSWindowDelegate> delegate;
+
+/// The controller whose view is the content view; setting it makes its view the content view.
+@property (nullable, strong) NSViewController *contentViewController;
+/// The window controller that manages the window. Not retained.
+@property (nullable, weak) __kindof NSWindowController *windowController;
 
 /// The bitmap the window's views are drawn into, one pixel to a point times the backing scale, as sRGB with the color multiplied by the alpha; made when first asked for and again when the content size changes.
 - (NSBitmapImageRep *)_compatBackingBitmap NS_SWIFT_NAME(_compatBackingBitmap());
