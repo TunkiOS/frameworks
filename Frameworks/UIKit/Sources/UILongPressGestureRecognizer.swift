@@ -18,15 +18,15 @@ extension UILongPressGestureRecognizer {
     }
 
     /// Fingers that must be down.
-    @objc var numberOfTouchesRequired: Int {
-        get { press.touchesRequired }
-        set { press.touchesRequired = max(newValue, 1) }
+    @objc var numberOfTouchesRequired: UInt {
+        get { UInt(press.touchesRequired) }
+        set { press.touchesRequired = max(Int(clamping: newValue), 1) }
     }
 
     /// Taps before the hold; kept, but not counted: the hold alone is recognized.
-    @objc var numberOfTapsRequired: Int {
-        get { press.tapsRequired }
-        set { press.tapsRequired = max(newValue, 0) }
+    @objc var numberOfTapsRequired: UInt {
+        get { UInt(press.tapsRequired) }
+        set { press.tapsRequired = Int(clamping: newValue) }
     }
 
     /// The hold starts when the required number of fingers is down; more fingers fail it.
