@@ -99,7 +99,7 @@ let packageDependencies: [Package.Dependency] = []
 ///
 /// - Parameter frameworks: SDK frameworks that keep their Swift module in the framework itself
 ///   (the rest are in the SDK's `usr/lib/swift`, which is always searched).
-func sdkModuleFlags(frameworks sdkFrameworks: [String] = ["AppKit"]) -> [SwiftSetting] {
+func sdkModuleFlags(frameworks sdkFrameworks: [String] = ["AppKit", "CoreData"]) -> [SwiftSetting] {
     guard let sdk = Context.environment["SDKROOT"] else { return [] }
     let directories = ["\(sdk)/usr/lib/swift"] + sdkFrameworks.map { "\(sdk)/System/Library/Frameworks/\($0).framework/Modules" }
     let existing = directories.filter { FileManager.default.fileExists(atPath: $0) }
