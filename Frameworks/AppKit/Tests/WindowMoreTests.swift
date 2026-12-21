@@ -20,7 +20,7 @@ func runWindowMoreTests() {
     // Defaults (observed on macOS 27.0.1).
     check(!window.isZoomed && window.preventsApplicationTerminationWhenModal && window.showsToolbarButton, "not zoomed, keeps the app from quitting when modal, shows a toolbar button")
     check(window.isResizable && !window.isMiniaturizable, "the style says what can be done to it")
-    check(window.tabbingMode == .automatic && window.tabbedWindows == nil && window.tabGroup == nil, "no tabs")
+    check(window.tabbingMode == .automatic && window.tabbedWindows == nil && window.tabGroup?.windows.count == 1, "a tab group of its own, with no other tabs")
     check(!NSWindow.allowsAutomaticWindowTabbing && NSWindow.userTabbingPreference == .inFullScreen, "tabbing is off")
     check(window.keyViewSelectionDirection == .directSelection && !window.autorecalculatesKeyViewLoop, "the key view loop is direct and kept")
     check(window.isAutodisplaying && !window.isFlushingDisabled && !window.showsResizeIndicator, "it draws by itself and flushes")
