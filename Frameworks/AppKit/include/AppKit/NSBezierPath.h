@@ -188,4 +188,12 @@ NS_SWIFT_UI_ACTOR
 
 @end
 
+/// The older caching of a path's drawing.
+@interface NSBezierPath (NSBezierPathDeprecated)
+/// Always NO: paths are not cached.
+- (BOOL)cachesBezierPath;
+/// Paths are not cached; the flag is not used.
+- (void)setCachesBezierPath:(BOOL)flag;
+@end
+
 NS_ASSUME_NONNULL_END
