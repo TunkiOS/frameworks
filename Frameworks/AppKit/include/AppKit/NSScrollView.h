@@ -92,7 +92,7 @@ NS_SWIFT_UI_ACTOR
 - (void)magnifyToFitRect:(NSRect)rect;
 /// Magnifies about a point of the document, which stays where it is in the view.
 - (void)setMagnification:(CGFloat)magnification centeredAtPoint:(NSPoint)point;
-/// Adds a view that keeps its place along an axis as the document scrolls; here it is added to the document.
+/// Adds a view that keeps its place along an axis as the document scrolls; here it is added to the scroll view itself.
 - (void)addFloatingSubview:(NSView *)view forAxis:(NSEventGestureAxis)axis;
 /// Whether the insets follow the window's toolbar and title bar; only kept.
 @property BOOL automaticallyAdjustsContentInsets;
