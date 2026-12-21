@@ -5492,9 +5492,14 @@ extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Sel
 /// secondary title, tool tip and image. Titles are kept as attributed strings; setting a plain
 /// title replaces the attributed one with one of no attributes.
 public struct NSSuggestionItem<SuggestionItemType> {
-  public var representedValue: SuggestionItemType {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+  private var styledTitle: Foundation::AttributedString
+  private var styledSecondaryTitle: Foundation::AttributedString?
+  /// The value the suggestion stands for.
+  public var representedValue: SuggestionItemType
+  /// The title, as plain text.
+  public var title: Swift::String {
+    get { Swift::String(styledTitle.characters) }
+    set { styledTitle = Foundation::AttributedString(newValue) }
   }
   public var title: Swift::String {
     get { fatalError("not implemented") }
