@@ -3183,6 +3183,7 @@ open class NSCollectionViewDiffableDataSource<SectionIdentifierType, ItemIdentif
 }
 @available(macOS 27.0, *)
 extension AppKit::NSScroller {
+  /// The typed form of `NSPreferredScrollerStyleDidChangeNotification`: what the notification carries, as properties.
   public struct PreferredScrollerStyleDidChangeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = AppKit::NSScroller
     public static var name: Foundation::Notification.Foundation::Name {
