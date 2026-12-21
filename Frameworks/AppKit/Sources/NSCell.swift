@@ -389,5 +389,12 @@ extension NSCell {
 
     /// No: a plain cell is not followed with the mouse.
     @objc var _compatTracksMouse: Bool { false }
+
+    /// Makes a cell from an archive: its flags, contents, font, tag and control view.
+    @objc(initWithCoder:) public required init(coder: NSCoder) {
+        super.init()
+        cellTag = 0
+        applyArchivedCellState(coder)
+    }
 }
 #endif
