@@ -4966,8 +4966,9 @@ extension Foundation::CocoaError {
     get { Foundation::CocoaError.Code(rawValue: NSServiceMalformedServiceDictionaryError) }
   }
   @available(*, deprecated, renamed: "serviceMiscellaneous")
+  /// The older name of `serviceMiscellaneous`.
   public static var serviceMiscellaneousError: Foundation::CocoaError.Foundation::Code {
-    get { fatalError("not implemented") }
+    get { Foundation::CocoaError.Code(rawValue: NSServiceMiscellaneousError) }
   }
   @available(*, deprecated, renamed: "sharingServiceNotConfigured")
   public static var sharingServiceNotConfiguredError: Foundation::CocoaError.Foundation::Code {
