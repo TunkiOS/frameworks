@@ -4424,8 +4424,25 @@ extension AppKit::NSEvent {
     @available(macOS 10.9, *)
     public typealias RawValue = Swift::Int
   }
+  /// The special key the event's characters, read without modifiers, stand for: nil unless they
+  /// are a single character that is a function key (U+F700 to U+F8FF) or one of the control
+  /// characters `SpecialKey` names. Like `charactersIgnoringModifiers`, it is for key events only.
   public var specialKey: AppKit::NSEvent.AppKit::SpecialKey? {
-    get { fatalError("not implemented") }
+    get {
+      guard let characters = charactersIgnoringModifiers else { return nil }
+      let scalars = characters.unicodeScalars
+      guard scalars.count == 1, let scalar = scalars.first else { return nil }
+      let code = Swift::Int(scalar.value)
+      switch code {
+      case 0xF700...0xF8FF,
+           NSEnterCharacter, NSBackspaceCharacter, NSTabCharacter, NSNewlineCharacter, NSFormFeedCharacter,
+           NSCarriageReturnCharacter, NSBackTabCharacter, NSDeleteCharacter, NSLineSeparatorCharacter,
+           NSParagraphSeparatorCharacter:
+        return SpecialKey(rawValue: code)
+      default:
+        return nil
+      }
+    }
   }
 }
 @available(macOS 10.9, *)
