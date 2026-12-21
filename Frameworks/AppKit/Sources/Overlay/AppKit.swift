@@ -5912,8 +5912,9 @@ extension AppKit::NSPasteboard {
     public var probableWebSearch: Swift::String {
     get { found[\.probableWebSearch] as? Swift::String ?? "" }
   }
+    /// The number the content holds.
     public var number: Swift::Double? {
-    get { fatalError("not implemented") }
+    get { (found[\.number] as? Foundation::NSNumber)?.doubleValue }
   }
     public var links: [DataDetection::DDMatchLink] {
     get { fatalError("not implemented") }
