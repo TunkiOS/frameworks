@@ -69,11 +69,15 @@ public final class LockdownClient: @unchecked Sendable {
     // MARK: Services
 
     /// Starts a service on the device, which needs a session, and connects to
-    /// it, over SSL when the device asks for it. Fails with `AMDError.mux` when
-    /// the connection cannot be made.
-    public func startService(_ name: String) throws(MobileDeviceError) -> ServiceClient {
+    /// it, over SSL when the device asks for it. With `escrowBag`, the escrow
+    /// bag of the pair record goes with the request, which a service that
+    /// writes protected files while the device is locked needs. Fails with
+    /// `AMDError.mux` when the connection cannot be made.
+    public func startService(_ name: String, escrowBag: Bool = false) throws(MobileDeviceError) -> ServiceClient {
         var descriptor: lockdownd_service_descriptor_t?
-        let status = name.withCString { lockdownd_start_service(handle, $0, &descriptor) }
+        let status = name.withCString {
+            escrowBag ? lockdownd_start_service_with_escrow_bag(handle, $0, &descriptor) : lockdownd_start_service(handle, $0, &descriptor)
+        }
         try check(status)
         guard let descriptor else { throw MobileDeviceError(AMDError.startService) }
         defer { _ = lockdownd_service_descriptor_free(descriptor) }
