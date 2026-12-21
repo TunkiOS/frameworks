@@ -40,6 +40,7 @@
 #import <AppKit/NSTabView.h>
 #import <AppKit/NSGridView.h>
 #import <AppKit/NSSlider.h>
+#import <AppKit/NSTableView.h>
 #import <AppKit/NSStepper.h>
 #import <AppKit/NSStringDrawing.h>
 #import <AppKit/NSLayoutManager.h>
