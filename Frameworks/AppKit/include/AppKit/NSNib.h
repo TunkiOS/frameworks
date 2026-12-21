@@ -1,0 +1,51 @@
+#import <Foundation/Foundation.h>
+
+NS_ASSUME_NONNULL_BEGIN
+
+/// The name of a nib file in a bundle, without its extension.
+typedef NSString * NSNibName NS_SWIFT_BRIDGED_TYPEDEF NS_SWIFT_NAME(NSNib.Name);
+
+/// A compiled Interface Builder file held in memory. Each instantiation makes
+/// a fresh copy of the objects it describes, connects their outlets and
+/// actions, and sends them -awakeFromNib. Nibs compiled by current and older
+/// versions of Interface Builder are read alike.
+NS_SWIFT_UI_ACTOR
+@interface NSNib : NSObject <NSCoding>
+
+/// Reads the nib of that name from the bundle's resources (the main bundle's if
+/// nil), looking in the Base and English localizations too; nil if there is none.
+- (nullable instancetype)initWithNibNamed:(NSNibName)nibName bundle:(nullable NSBundle *)bundle;
+/// Holds the nib's bytes; resources it names are looked for in the bundle.
+- (instancetype)initWithNibData:(NSData *)nibData bundle:(nullable NSBundle *)bundle;
+/// Makes the nib's objects with the owner standing for File's Owner. The
+/// top-level objects come back through the pointer; returns no if the nib
+/// could not be read.
+- (BOOL)instantiateWithOwner:(nullable id)owner topLevelObjects:(NSArray * _Nullable * _Nullable)topLevelObjects NS_SWIFT_NAME(instantiate(withOwner:topLevelObjects:));
+
+/// Reads a nib held in an archive, as a table keeps the nibs of its cells.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder;
+/// Writes the nib's bytes into an archive.
+- (void)encodeWithCoder:(NSCoder *)coder;
+
+@end
+
+/// Loading nibs through a bundle.
+@interface NSBundle (NSNibLoading)
+
+/// Makes the objects of the bundle's nib of that name with the owner as
+/// File's Owner; returns no if there is no such nib.
+- (BOOL)loadNibNamed:(NSNibName)nibName owner:(nullable id)owner topLevelObjects:(NSArray * _Nullable * _Nullable)topLevelObjects NS_SWIFT_NAME(loadNibNamed(_:owner:topLevelObjects:)) NS_SWIFT_UI_ACTOR;
+
+@end
+
+/// What every object a nib makes is told once the nib's objects are connected.
+@interface NSObject (NSNibAwaking)
+
+/// Told after every object of the nib has been made and connected; does nothing here.
+- (void)awakeFromNib NS_REQUIRES_SUPER NS_SWIFT_UI_ACTOR;
+/// Told when Interface Builder draws the object; does nothing here.
+- (void)prepareForInterfaceBuilder NS_SWIFT_UI_ACTOR;
+
+@end
+
+NS_ASSUME_NONNULL_END
