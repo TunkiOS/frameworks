@@ -13,6 +13,9 @@ extension NSScrubberArrangedView {
     /// Makes a view from an archive.
     @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
 
+    /// Takes nothing from the layout's attributes; subclasses do.
+    @objc(applyLayoutAttributes:) func apply(_ layoutAttributes: NSScrubberLayoutAttributes) {}
+
     /// Whether the item is selected; redraws when it changes.
     @objc(selected) var isSelected: Bool {
         @objc(isSelected) get { isItemSelected }
