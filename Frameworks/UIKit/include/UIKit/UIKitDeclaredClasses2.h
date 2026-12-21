@@ -3,7 +3,7 @@
 #import <UIKit/UIKit.h>
 
 @interface UIAccelerometer : NSObject
-@property (nonatomic, weak) id<UIAccelerometerDelegate> delegate;
+@property (nonatomic, weak) id<UIAccelerometerDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (nonatomic) double updateInterval;
 + (id)sharedAccelerometer;
 @end
@@ -37,7 +37,7 @@
 @end
 
 @interface UIAccessibilityCustomRotorItemResult : NSObject
-@property (nonatomic, weak) id<NSObject> targetElement;
+@property (nonatomic, weak) id<NSObject> targetElement NS_SWIFT_NAME(targetElement);
 @property (nonatomic, retain) UITextRange *targetRange;
 - (id)initWithTargetElement:(id)a0 targetRange:(id)a1;
 @end
@@ -75,7 +75,7 @@
 @property (nonatomic) NSInteger preferredImageVisibility;
 @property (copy, nonatomic) NSString *subtitle;
 @property (nonatomic, readonly) NSString *title;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 @end
 
 @interface UIAction : UIMenuElement <UIMenuLeaf>
@@ -94,7 +94,7 @@
 @interface UIActionSheet : UIView
 @property (nonatomic) NSInteger actionSheetStyle;
 @property (nonatomic) NSInteger cancelButtonIndex;
-@property (nonatomic, weak) id<UIActionSheetDelegate> delegate;
+@property (nonatomic, weak) id<UIActionSheetDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (nonatomic) NSInteger destructiveButtonIndex;
 @property (nonatomic, readonly) NSInteger firstOtherButtonIndex;
 @property (nonatomic, readonly) NSInteger numberOfButtons;
@@ -143,7 +143,7 @@
 @property (nonatomic, readwrite, strong) UIColor *color;
 @property (nonatomic) BOOL hidesWhenStopped;
 - (id)initWithActivityIndicatorStyle:(NSInteger)a0;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithFrame:(CGRect)a0;
 - (void)startAnimating;
 - (void)stopAnimating;
@@ -211,7 +211,7 @@
 - (NSInteger)addButtonWithTitle:(id)a0;
 - (id)buttonTitleAtIndex:(NSInteger)a0;
 - (void)dismissWithClickedButtonIndex:(NSInteger)a0 animated:(BOOL)a1;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithFrame:(CGRect)a0;
 - (id)initWithTitle:(id)a0 message:(id)a1 delegate:(id)a2 cancelButtonTitle:(id)a3 otherButtonTitles:(id)a4;
 - (void)show;
@@ -408,7 +408,7 @@
 - (id)copy;
 - (id)init;
 - (id)initWithBarAppearance:(id)a0;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithIdiom:(NSInteger)a0;
 @end
 
@@ -423,7 +423,7 @@
 @property (nonatomic) NSInteger tag;
 @property (copy, nonatomic) NSString *title;
 - (id)init;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (void)setTitleTextAttributes:(id)a0 forState:(NSUInteger)a1;
 - (id)titleTextAttributesForState:(NSUInteger)a0;
 @end
@@ -440,7 +440,7 @@
 @property (copy, nonatomic) NSString *identifier;
 @property (copy, nonatomic, readwrite) UIMenu *menu;
 @property (copy, nonatomic, readwrite) UIMenuElement *menuRepresentation;
-@property (nonatomic, readwrite, getter=isPaddingRemoved) BOOL paddingRemoved;
+@property (nonatomic, readwrite, getter=isPaddingRemoved, setter=setPaddingRemoved:) BOOL paddingRemoved;
 @property (copy, nonatomic, readwrite) NSSet *possibleTitles;
 @property (nonatomic) NSInteger preferredMenuElementOrder;
 @property (copy, nonatomic, readwrite) UIAction *primaryAction;
@@ -472,7 +472,7 @@
 - (id)initWithBarButtonSystemItem:(NSInteger)a0 primaryAction:(id)a1;
 - (id)initWithBarButtonSystemItem:(NSInteger)a0 primaryAction:(id)a1 menu:(id)a2;
 - (id)initWithBarButtonSystemItem:(NSInteger)a0 target:(id)a1 action:(SEL)a2;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithCustomView:(id)a0;
 - (id)initWithImage:(id)a0 landscapeImagePhone:(id)a1 style:(NSInteger)a2 target:(id)a3 action:(SEL)a4;
 - (id)initWithImage:(id)a0 menu:(id)a1;
@@ -508,7 +508,7 @@
 - (void)configureWithDefaultForStyle:(NSInteger)a0;
 - (id)copy;
 - (id)init;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithStyle:(NSInteger)a0;
 @end
 
@@ -535,7 +535,7 @@
 + (id)movableGroupWithCustomizationIdentifier:(id)a0 representativeItem:(id)a1 items:(id)a2;
 + (id)optionalGroupWithCustomizationIdentifier:(id)a0 inDefaultCustomization:(BOOL)a1 representativeItem:(id)a2 items:(id)a3;
 - (id)initWithBarButtonItems:(id)a0 representativeItem:(id)a1;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 @end
 
 @interface UIBarButtonItemStateAppearance : NSObject
@@ -551,8 +551,10 @@
 @property (assign, nonatomic) NSInteger safeAreaAdjustment;
 @end
 
-@interface UIBezierPath (UIKitDeclared)
-- (id)initWithCoder:(id)a0;
+@interface UIBezierPath (UIKitDeclared) <NSSecureCoding>
++ (BOOL)supportsSecureCoding;
+- (void)encodeWithCoder:(NSCoder *)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 @end
 
 @interface UIVisualEffect : NSObject <NSCopying, NSSecureCoding>
@@ -593,7 +595,7 @@
 - (BOOL)continueTrackingWithTouch:(id)a0 withEvent:(id)a1;
 - (void)endTrackingWithTouch:(id)a0 withEvent:(id)a1;
 - (void)enumerateEventHandlers:(void (^)(void))a0;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithFrame:(CGRect)a0;
 - (id)initWithFrame:(CGRect)a0 primaryAction:(id)a1;
 - (CGPoint)menuAttachmentPointForConfiguration:(id)a0;
@@ -653,7 +655,7 @@
 - (CGRect)contentRectForBounds:(CGRect)a0;
 - (id)imageForState:(NSUInteger)a0;
 - (CGRect)imageRectForContentRect:(CGRect)a0;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithFrame:(CGRect)a0;
 - (id)initWithFrame:(CGRect)a0 primaryAction:(id)a1;
 - (id)preferredSymbolConfigurationForImageInState:(NSUInteger)a0;
@@ -722,21 +724,21 @@
 @end
 
 @interface UICalendarSelectionMultiDate : UICalendarSelection
-@property (nonatomic, readonly, weak) id<UICalendarSelectionMultiDateDelegate> delegate;
+@property (nonatomic, readonly, weak) id<UICalendarSelectionMultiDateDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (copy, nonatomic) NSArray *selectedDates;
 - (id)initWithDelegate:(id)a0;
 - (void)setSelectedDates:(id)a0 animated:(BOOL)a1;
 @end
 
 @interface UICalendarSelectionSingleDate : UICalendarSelection
-@property (nonatomic, readonly, weak) id<UICalendarSelectionSingleDateDelegate> delegate;
+@property (nonatomic, readonly, weak) id<UICalendarSelectionSingleDateDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (copy, nonatomic) NSDateComponents *selectedDate;
 - (id)initWithDelegate:(id)a0;
 - (void)setSelectedDate:(id)a0 animated:(BOOL)a1;
 @end
 
 @interface UICalendarSelectionWeekOfYear : UICalendarSelection
-@property (nonatomic, readonly, weak) id<UICalendarSelectionWeekOfYearDelegate> delegate;
+@property (nonatomic, readonly, weak) id<UICalendarSelectionWeekOfYearDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (copy, nonatomic) NSDateComponents *selectedWeekOfYear;
 - (id)initWithDelegate:(id)a0;
 - (void)setSelectedWeekOfYear:(id)a0 animated:(BOOL)a1;
@@ -745,7 +747,7 @@
 @interface UICalendarView : UIView
 @property (copy, nonatomic) NSDateInterval *availableDateRange;
 @property (copy, nonatomic) NSCalendar *calendar;
-@property (nonatomic, weak) id<UICalendarViewDelegate> delegate;
+@property (nonatomic, weak) id<UICalendarViewDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (copy, nonatomic) NSString *fontDesign;
 @property (nonatomic, strong) NSLocale *locale;
 @property (nonatomic, strong) UICalendarSelection *selectionBehavior;
@@ -783,7 +785,7 @@
 @property (nonatomic) double reservedLayoutWidth;
 @property (nonatomic, strong) UIColor *tintColor;
 - (id)init;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 @end
 
 @interface UICellAccessoryCheckmark : UICellAccessory
@@ -794,7 +796,7 @@
 @property (nonatomic) BOOL maintainsFixedSize;
 @property (nonatomic, readonly) NSInteger placement;
 @property (copy, nonatomic) void (^position)(void);
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithCustomView:(id)a0 placement:(NSInteger)a1;
 @end
 
@@ -819,6 +821,6 @@
 @property (nonatomic) BOOL adjustsFontForContentSizeCategory;
 @property (nonatomic, strong) UIFont *font;
 @property (copy, nonatomic, readonly) NSString *text;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithText:(id)a0;
 @end
