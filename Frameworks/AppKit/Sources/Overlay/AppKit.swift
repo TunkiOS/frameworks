@@ -1253,8 +1253,21 @@ extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Sel
 }
 @available(macCatalyst 18.0, macOS 15.0, *)
 extension AppKit::NSCursor {
-  public class func columnResize(directions: AppKit::NSHorizontalDirection.AppKit::Set) -> AppKit::NSCursor { fatalError("not implemented") }
-  public class func rowResize(directions: AppKit::NSVerticalDirection.AppKit::Set) -> AppKit::NSCursor { fatalError("not implemented") }
+  /// The cursor for moving a vertical divider in the directions it can go; the plain column resize cursor for both or neither.
+  public class func columnResize(directions: AppKit::NSHorizontalDirection.AppKit::Set) -> AppKit::NSCursor {
+    var objectiveC: AppKit::NSHorizontalDirections = []
+    if directions.contains(.left) { objectiveC.insert(.left) }
+    if directions.contains(.right) { objectiveC.insert(.right) }
+    return columnResize(in: objectiveC)
+  }
+  /// The cursor for moving a horizontal divider in the directions it can go.
+  public class func rowResize(directions: AppKit::NSVerticalDirection.AppKit::Set) -> AppKit::NSCursor {
+    var objectiveC: AppKit::NSVerticalDirections = []
+    if directions.contains(.up) { objectiveC.insert(.up) }
+    if directions.contains(.down) { objectiveC.insert(.down) }
+    return rowResize(in: objectiveC)
+  }
+  /// Which way a frame's edge or corner can be dragged: toward the inside or the outside of the frame.
   public enum FrameResizeDirection : Swift::Int8, Swift::CaseIterable {
     case inward
     case outward
