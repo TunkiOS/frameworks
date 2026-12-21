@@ -2760,6 +2760,7 @@ extension Foundation::AttributeScopes.AppKit::AppKitAttributes {
     /// The key the attribute has in an `NSAttributedString`.
     public static var name: Swift::String { "NSGlyphInfo" }
   }
+  /// The attribute key: The cursor shown over the text.
   @frozen public enum CursorAttribute : Foundation::AttributedStringKey {
     public typealias Value = AppKit::NSCursor
     public static var name: Swift::String { fatalError("not implemented") }
