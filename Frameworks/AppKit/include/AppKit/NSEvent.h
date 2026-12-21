@@ -156,8 +156,6 @@ NS_SWIFT_UI_ACTOR
 @property (readonly) NSTimeInterval timestamp;
 /// The number of the window the event is for; zero if none.
 @property (readonly) NSInteger windowNumber;
-/// The window the event is for: the one with its number, or nil.
-@property (nullable, readonly, strong) NSWindow *window;
 
 /// For mouse events, the number of clicks in the sequence.
 @property (readonly) NSInteger clickCount;
@@ -214,6 +212,15 @@ NS_SWIFT_UI_ACTOR
 + (nullable NSEvent *)keyEventWithType:(NSEventType)type location:(NSPoint)location modifierFlags:(NSEventModifierFlags)flags timestamp:(NSTimeInterval)time windowNumber:(NSInteger)wNum context:(nullable NSGraphicsContext *)unusedPassNil characters:(NSString *)keys charactersIgnoringModifiers:(NSString *)ukeys isARepeat:(BOOL)flag keyCode:(unsigned short)code NS_SWIFT_NAME(keyEvent(with:location:modifierFlags:timestamp:windowNumber:context:characters:charactersIgnoringModifiers:isARepeat:keyCode:));
 /// An application-kit-defined, system-defined, application-defined or periodic event, with a subtype and two words of data. Another kind gives nil, where a Mac raises an exception.
 + (nullable NSEvent *)otherEventWithType:(NSEventType)type location:(NSPoint)location modifierFlags:(NSEventModifierFlags)flags timestamp:(NSTimeInterval)time windowNumber:(NSInteger)wNum context:(nullable NSGraphicsContext *)unusedPassNil subtype:(short)subtype data1:(NSInteger)d1 data2:(NSInteger)d2 NS_SWIFT_NAME(otherEvent(with:location:modifierFlags:timestamp:windowNumber:context:subtype:data1:data2:));
+
+@end
+
+/// References the system declares as not retained (assign, unsafe_unretained or weak). Here each
+/// reads nil once its object is gone, where an assign reference of the system would dangle.
+@interface NSEvent (UnretainedReferences)
+
+/// The window the event is for: the one with its number, or nil.
+@property (readonly, nullable, weak) NSWindow *window;
 
 @end
 
