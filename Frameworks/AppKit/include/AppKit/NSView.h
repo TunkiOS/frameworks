@@ -3,6 +3,7 @@
 #import <QuartzCore/CALayer.h>
 #import <AppKit/NSEvent.h>
 #import <AppKit/NSResponder.h>
+#import <AppKit/NSLayoutConstraint.h>
 #import <AppKit/NSTrackingArea.h>
 #import <AppKit/NSWindow.h>
 
@@ -165,7 +166,7 @@ NS_SWIFT_UI_ACTOR
 - (void)resizeSubviewsWithOldSize:(NSSize)oldSize NS_SWIFT_NAME(resizeSubviews(withOldSize:));
 /// Resizes this view according to its mask after its superview changed size.
 - (void)resizeWithOldSuperviewSize:(NSSize)oldSize NS_SWIFT_NAME(resize(withOldSuperviewSize:));
-/// Whether constraints are made from the mask. Only the flag is kept here.
+/// Whether the view's autoresizing mask places it, rather than constraints. A view with constraints of its own sets this to no.
 @property BOOL translatesAutoresizingMaskIntoConstraints;
 
 // MARK: Layout and display
@@ -229,6 +230,91 @@ NS_SWIFT_UI_ACTOR
 - (nullable NSBitmapImageRep *)bitmapImageRepForCachingDisplayInRect:(NSRect)rect NS_SWIFT_NAME(bitmapImageRepForCachingDisplay(in:));
 /// Draws the rectangle of the view and its subviews into the bitmap, which should come from bitmapImageRepForCachingDisplayInRect:. The window need not be visible.
 - (void)cacheDisplayInRect:(NSRect)rect toBitmapImageRep:(NSBitmapImageRep *)bitmapImageRep NS_SWIFT_NAME(cacheDisplay(in:to:));
+
+@end
+
+/// Auto Layout: constraints on the views of a tree, anchors to make them from,
+/// intrinsic sizes and the priorities that weigh them.
+@interface NSView (NSViewLayout)
+
+/// The anchors of the view's edges, centers and sizes.
+@property (readonly, strong) NSLayoutXAxisAnchor *leadingAnchor;
+@property (readonly, strong) NSLayoutXAxisAnchor *trailingAnchor;
+@property (readonly, strong) NSLayoutXAxisAnchor *leftAnchor;
+@property (readonly, strong) NSLayoutXAxisAnchor *rightAnchor;
+@property (readonly, strong) NSLayoutYAxisAnchor *topAnchor;
+@property (readonly, strong) NSLayoutYAxisAnchor *bottomAnchor;
+@property (readonly, strong) NSLayoutDimension *widthAnchor;
+@property (readonly, strong) NSLayoutDimension *heightAnchor;
+@property (readonly, strong) NSLayoutXAxisAnchor *centerXAnchor;
+@property (readonly, strong) NSLayoutYAxisAnchor *centerYAnchor;
+@property (readonly, strong) NSLayoutYAxisAnchor *firstBaselineAnchor;
+@property (readonly, strong) NSLayoutYAxisAnchor *lastBaselineAnchor;
+
+/// The constraints held by this view: those between it and its descendants, or among them.
+@property (readonly, copy) NSArray<NSLayoutConstraint *> *constraints;
+/// Adds a constraint; the view must be the nearest one that holds all the items it names.
+- (void)addConstraint:(NSLayoutConstraint *)constraint;
+/// Adds each constraint.
+- (void)addConstraints:(NSArray<NSLayoutConstraint *> *)constraints;
+/// Removes a constraint.
+- (void)removeConstraint:(NSLayoutConstraint *)constraint;
+/// Removes each constraint.
+- (void)removeConstraints:(NSArray<NSLayoutConstraint *> *)constraints;
+/// Lets this view and each below it refresh its constraints if they need it.
+- (void)updateConstraintsForSubtreeIfNeeded;
+/// Called when the view's constraints should be refreshed; a subclass adds its own, then calls super.
+- (void)updateConstraints;
+/// Whether `updateConstraints` should run before the next layout.
+@property BOOL needsUpdateConstraints;
+/// Whether the class needs Auto Layout; no by default.
+@property (readonly, class) BOOL requiresConstraintBasedLayout;
+
+/// The rectangle that constraints align, for a frame; the frame less the alignment insets.
+- (NSRect)alignmentRectForFrame:(NSRect)frame;
+/// The frame for an alignment rectangle.
+- (NSRect)frameForAlignmentRect:(NSRect)alignmentRect;
+/// The insets between the frame and the alignment rectangle; zero by default.
+@property (readonly) NSEdgeInsets alignmentRectInsets;
+/// The distance from the top of the alignment rectangle to the first baseline; zero by default.
+@property (readonly) CGFloat firstBaselineOffsetFromTop;
+/// The distance from the last baseline to the bottom of the alignment rectangle; zero by default.
+@property (readonly) CGFloat lastBaselineOffsetFromBottom;
+/// The same as `lastBaselineOffsetFromBottom`.
+@property (readonly) CGFloat baselineOffsetFromBottom;
+
+/// The size the view wants when nothing else decides; -1 in a direction for none.
+@property (readonly) NSSize intrinsicContentSize;
+/// Tells the layout that `intrinsicContentSize` changed.
+- (void)invalidateIntrinsicContentSize;
+/// How strongly the view resists being larger than its intrinsic size, in a direction.
+- (NSLayoutPriority)contentHuggingPriorityForOrientation:(NSLayoutConstraintOrientation)orientation;
+/// Sets how strongly the view resists being larger than its intrinsic size.
+- (void)setContentHuggingPriority:(NSLayoutPriority)priority forOrientation:(NSLayoutConstraintOrientation)orientation;
+/// How strongly the view resists being smaller than its intrinsic size, in a direction.
+- (NSLayoutPriority)contentCompressionResistancePriorityForOrientation:(NSLayoutConstraintOrientation)orientation;
+/// Sets how strongly the view resists being smaller than its intrinsic size.
+- (void)setContentCompressionResistancePriority:(NSLayoutPriority)priority forOrientation:(NSLayoutConstraintOrientation)orientation;
+/// Whether the intrinsic width takes part in the layout; yes by default.
+@property (getter=isHorizontalContentSizeConstraintActive) BOOL horizontalContentSizeConstraintActive;
+/// Whether the intrinsic height takes part in the layout; yes by default.
+@property (getter=isVerticalContentSizeConstraintActive) BOOL verticalContentSizeConstraintActive;
+/// The smallest size the view's constraints allow, or its intrinsic size.
+@property (readonly) NSSize fittingSize;
+
+/// The constraints that determine the view's size or position in one direction.
+- (NSArray<NSLayoutConstraint *> *)constraintsAffectingLayoutForOrientation:(NSLayoutConstraintOrientation)orientation;
+/// Whether the constraints leave the view's frame ambiguous; never, here.
+@property (readonly) BOOL hasAmbiguousLayout;
+/// Tries another solution of an ambiguous layout; nothing, here.
+- (void)exerciseAmbiguityInLayout;
+
+/// Adds a layout guide to the view.
+- (void)addLayoutGuide:(NSLayoutGuide *)guide;
+/// Removes a layout guide.
+- (void)removeLayoutGuide:(NSLayoutGuide *)guide;
+/// The view's layout guides.
+@property (readonly, copy) NSArray<NSLayoutGuide *> *layoutGuides;
 
 @end
 
