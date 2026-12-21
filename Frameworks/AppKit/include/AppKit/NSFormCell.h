@@ -14,11 +14,15 @@ NS_SWIFT_UI_ACTOR
 
 /// Makes a form cell with the title and an empty field.
 - (instancetype)initTextCell:(nullable NSString *)string NS_DESIGNATED_INITIALIZER;
+/// Makes a form cell from an archive.
+- (instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 
 /// The width the title takes in a cell of the size.
 - (CGFloat)titleWidth:(NSSize)size;
 /// The width the title takes: its text and a margin unless set.
 @property CGFloat titleWidth;
+/// The title shown before the field.
+@property (copy) NSString *title;
 /// The title's font.
 @property (strong) NSFont *titleFont;
 /// The text the empty field shows, or nil.
@@ -33,7 +37,14 @@ NS_SWIFT_UI_ACTOR
 @property CGFloat preferredTextFieldWidth;
 /// The title with its font and alignment.
 @property (copy) NSAttributedString *attributedTitle;
+/// Whether the cell covers its frame: a bezeled cell with no title does.
+@property (getter=isOpaque, readonly) BOOL opaque;
 
+@end
+
+@interface NSFormCell (NSDeprecated)
+/// Sets the title with the first ampersand taken out.
+- (void)setTitleWithMnemonic:(null_unspecified NSString *)stringWithAmpersand API_DEPRECATED("", macos(10.0,10.8));
 @end
 
 NS_ASSUME_NONNULL_END
