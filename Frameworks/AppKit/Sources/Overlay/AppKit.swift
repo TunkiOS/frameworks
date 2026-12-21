@@ -3675,11 +3675,10 @@ extension AppKit::NSPopover {
     public static var name: Foundation::Notification.Foundation::Name {
     get { Notification.Name("NSPopoverDidShowNotification") }
   }
-    public var popover: AppKit::NSPopover {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public init(popover: AppKit::NSPopover) { fatalError("not implemented") }
+    /// The popover the notification carries.
+    public var popover: AppKit::NSPopover
+    /// A message with these values.
+    public init(popover: AppKit::NSPopover) { self.popover = popover }
     @available(macOS 27.0, *)
     public typealias Subject = AppKit::NSPopover
   }
