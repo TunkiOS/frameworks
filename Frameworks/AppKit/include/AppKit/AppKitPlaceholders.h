@@ -2444,62 +2444,6 @@ extern NSNotificationName NSViewDidUpdateTrackingAreasNotification;
 - (void)ignoreSpelling:(nullable id)sender;
 @end
 
-@interface NSText : NSView<NSChangeSpelling, NSIgnoreMisspelledWords>
-- (nonnull instancetype)initWithFrame:(NSRect)frameRect;
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
-@property(copy) NSString * _Nonnull string;
-- (void)replaceCharactersInRange:(NSRange)range withString:(nonnull NSString *)string;
-- (void)replaceCharactersInRange:(NSRange)range withRTF:(nonnull NSData *)rtfData;
-- (void)replaceCharactersInRange:(NSRange)range withRTFD:(nonnull NSData *)rtfdData;
-- (nullable NSData *)RTFFromRange:(NSRange)range;
-- (nullable NSData *)RTFDFromRange:(NSRange)range;
-- (BOOL)writeRTFDToFile:(nonnull NSString *)path atomically:(BOOL)flag;
-- (BOOL)readRTFDFromFile:(nonnull NSString *)path;
-@property(assign, nullable) id<NSTextDelegate> delegate;
-@property(getter=isEditable) BOOL editable;
-@property(getter=isSelectable) BOOL selectable;
-@property(getter=isRichText) BOOL richText;
-@property BOOL importsGraphics;
-@property(getter=isFieldEditor) BOOL fieldEditor;
-@property BOOL usesFontPanel;
-@property BOOL drawsBackground;
-@property(copy, nullable) NSColor *backgroundColor;
-@property(readonly, getter=isRulerVisible) BOOL rulerVisible;
-@property NSRange selectedRange;
-- (void)scrollRangeToVisible:(NSRange)range;
-@property(strong, nullable) NSFont *font;
-@property(copy, nullable) NSColor *textColor;
-@property NSTextAlignment alignment;
-@property NSWritingDirection baseWritingDirection;
-- (void)setTextColor:(nullable NSColor *)color range:(NSRange)range;
-- (void)setFont:(nonnull NSFont *)font range:(NSRange)range;
-@property NSSize maxSize;
-@property NSSize minSize;
-@property(getter=isHorizontallyResizable) BOOL horizontallyResizable;
-@property(getter=isVerticallyResizable) BOOL verticallyResizable;
-- (void)sizeToFit;
-- (void)copy:(nullable id)sender;
-- (void)copyFont:(nullable id)sender;
-- (void)copyRuler:(nullable id)sender;
-- (void)cut:(nullable id)sender;
-- (void)delete:(nullable id)sender;
-- (void)paste:(nullable id)sender;
-- (void)pasteFont:(nullable id)sender;
-- (void)pasteRuler:(nullable id)sender;
-- (void)selectAll:(nullable id)sender;
-- (void)changeFont:(nullable id)sender;
-- (void)alignLeft:(nullable id)sender;
-- (void)alignRight:(nullable id)sender;
-- (void)alignCenter:(nullable id)sender;
-- (void)subscript:(nullable id)sender;
-- (void)superscript:(nullable id)sender;
-- (void)underline:(nullable id)sender;
-- (void)unscript:(nullable id)sender;
-- (void)showGuessPanel:(nullable id)sender;
-- (void)checkSpelling:(nullable id)sender;
-- (void)toggleRuler:(nullable id)sender;
-@end
-
 extern NSNotificationName _Nonnull NSTextDidBeginEditingNotification;
 
 extern NSNotificationName _Nonnull NSTextDidEndEditingNotification;
@@ -2507,15 +2451,6 @@ extern NSNotificationName _Nonnull NSTextDidEndEditingNotification;
 extern NSNotificationName _Nonnull NSTextDidChangeNotification;
 
 extern NSString *const NSTextMovementUserInfoKey;
-
-@protocol NSTextDelegate<NSObject>
-@optional
-- (BOOL)textShouldBeginEditing:(nonnull NSText *)textObject;
-- (BOOL)textShouldEndEditing:(nonnull NSText *)textObject;
-- (void)textDidBeginEditing:(nonnull NSNotification *)notification;
-- (void)textDidEndEditing:(nonnull NSNotification *)notification;
-- (void)textDidChange:(nonnull NSNotification *)notification;
-@end
 
 extern NSTextTabOptionKey _Nonnull NSTabColumnTerminatorsAttributeName;
 
@@ -3914,61 +3849,6 @@ __attribute__((swift_name("NSCollectionViewDiffableDataSourceReference"))) @inte
 - (nullable NSMenu *)dockMenu;
 @end
 
-@interface NSFontDescriptor : NSObject<NSCopying, NSSecureCoding>
-@property(readonly, copy, nullable) NSString *postscriptName;
-@property(readonly) CGFloat pointSize;
-@property(readonly, copy, nullable) NSAffineTransform *matrix;
-@property(readonly) NSFontDescriptorSymbolicTraits symbolicTraits;
-@property(readonly) BOOL requiresFontAssetRequest;
-- (nullable id)objectForKey:(nonnull NSFontDescriptorAttributeName)attribute;
-@property(readonly, copy) NSDictionary<NSFontDescriptorAttributeName,id> * _Nonnull fontAttributes;
-+ (nonnull NSFontDescriptor *)fontDescriptorWithFontAttributes:(nullable NSDictionary<NSFontDescriptorAttributeName,id> *)attributes;
-+ (nonnull NSFontDescriptor *)fontDescriptorWithName:(nonnull NSString *)fontName size:(CGFloat)size;
-+ (nonnull NSFontDescriptor *)fontDescriptorWithName:(nonnull NSString *)fontName matrix:(nonnull NSAffineTransform *)matrix;
-- (nonnull instancetype)initWithFontAttributes:(nullable NSDictionary<NSFontDescriptorAttributeName,id> *)attributes;
-- (nonnull NSArray<NSFontDescriptor *> *)matchingFontDescriptorsWithMandatoryKeys:(nullable NSSet<NSFontDescriptorAttributeName> *)mandatoryKeys;
-- (nullable NSFontDescriptor *)matchingFontDescriptorWithMandatoryKeys:(nullable NSSet<NSFontDescriptorAttributeName> *)mandatoryKeys;
-- (nonnull NSFontDescriptor *)fontDescriptorByAddingAttributes:(nonnull NSDictionary<NSFontDescriptorAttributeName,id> *)attributes;
-- (nonnull NSFontDescriptor *)fontDescriptorWithSymbolicTraits:(NSFontDescriptorSymbolicTraits)symbolicTraits;
-- (nonnull NSFontDescriptor *)fontDescriptorWithSize:(CGFloat)newPointSize;
-- (nonnull NSFontDescriptor *)fontDescriptorWithMatrix:(nonnull NSAffineTransform *)matrix;
-- (nonnull NSFontDescriptor *)fontDescriptorWithFace:(nonnull NSString *)newFace;
-- (nonnull NSFontDescriptor *)fontDescriptorWithFamily:(nonnull NSString *)newFamily;
-- (nullable instancetype)fontDescriptorWithDesign:(nonnull NSFontDescriptorSystemDesign)design;
-@end
-
-extern NSFontDescriptorAttributeName _Nonnull NSFontFamilyAttribute;
-
-extern NSFontDescriptorAttributeName _Nonnull NSFontNameAttribute;
-
-extern NSFontDescriptorAttributeName _Nonnull NSFontFaceAttribute;
-
-extern NSFontDescriptorAttributeName _Nonnull NSFontSizeAttribute;
-
-extern NSFontDescriptorAttributeName _Nonnull NSFontVisibleNameAttribute;
-
-extern NSFontDescriptorAttributeName _Nonnull NSFontMatrixAttribute;
-
-extern NSFontDescriptorAttributeName _Nonnull NSFontVariationAttribute;
-
-extern NSFontDescriptorAttributeName _Nonnull NSFontCharacterSetAttribute;
-
-extern NSFontDescriptorAttributeName _Nonnull NSFontCascadeListAttribute;
-
-extern NSFontDescriptorAttributeName _Nonnull NSFontTraitsAttribute;
-
-extern NSFontDescriptorAttributeName _Nonnull NSFontFixedAdvanceAttribute;
-
-extern NSFontDescriptorAttributeName NSFontFeatureSettingsAttribute;
-
-extern NSFontDescriptorTraitKey _Nonnull NSFontSymbolicTrait;
-
-extern NSFontDescriptorTraitKey _Nonnull NSFontWeightTrait;
-
-extern NSFontDescriptorTraitKey _Nonnull NSFontWidthTrait;
-
-extern NSFontDescriptorTraitKey _Nonnull NSFontSlantTrait;
-
 extern NSFontDescriptorVariationKey _Nonnull NSFontVariationAxisIdentifierKey;
 
 extern NSFontDescriptorVariationKey _Nonnull NSFontVariationAxisMinimumValueKey;
@@ -3990,14 +3870,6 @@ extern const NSFontWidth NSFontWidthCondensed;
 extern const NSFontWidth NSFontWidthStandard;
 
 extern const NSFontWidth NSFontWidthExpanded;
-
-extern const NSFontDescriptorSystemDesign NSFontDescriptorSystemDesignDefault;
-
-extern const NSFontDescriptorSystemDesign NSFontDescriptorSystemDesignSerif;
-
-extern const NSFontDescriptorSystemDesign NSFontDescriptorSystemDesignMonospaced;
-
-extern const NSFontDescriptorSystemDesign NSFontDescriptorSystemDesignRounded;
 
 extern const NSFontTextStyle NSFontTextStyleLargeTitle;
 
@@ -6972,25 +6844,6 @@ extern NSUInteger NSUnderlineStrikethroughMask;
 
 extern NSUInteger NSUnderlineByWordMask;
 
-@interface NSTextStorage : NSMutableAttributedString<NSSecureCoding>
-@property(readonly) NSTextStorageEditActions editedMask;
-@property(readonly) NSRange editedRange;
-@property(readonly) NSInteger changeInLength;
-@property(weak, nullable) id<NSTextStorageDelegate> delegate;
-- (void)edited:(NSTextStorageEditActions)editedMask range:(NSRange)editedRange changeInLength:(NSInteger)delta;
-- (void)processEditing;
-@property(readonly) BOOL fixesAttributesLazily;
-- (void)invalidateAttributesInRange:(NSRange)range;
-- (void)ensureAttributesAreFixedInRange:(NSRange)range;
-@property(weak, nullable) id<NSTextStorageObserving> textStorageObserver;
-@end
-
-@protocol NSTextStorageDelegate<NSObject>
-@optional
-- (void)textStorage:(nonnull NSTextStorage *)textStorage willProcessEditing:(NSTextStorageEditActions)editedMask range:(NSRange)editedRange changeInLength:(NSInteger)delta;
-- (void)textStorage:(nonnull NSTextStorage *)textStorage didProcessEditing:(NSTextStorageEditActions)editedMask range:(NSRange)editedRange changeInLength:(NSInteger)delta;
-@end
-
 extern NSNotificationName NSTextStorageWillProcessEditingNotification;
 
 extern NSNotificationName NSTextStorageDidProcessEditingNotification;
@@ -7018,148 +6871,6 @@ extern NSNotificationName NSTextStorageDidProcessEditingNotification;
 @protocol NSTextLayoutOrientationProvider
 @required
 @property(readonly) NSTextLayoutOrientation layoutOrientation;
-@end
-
-@interface NSLayoutManager : NSObject<NSGlyphStorage, NSSecureCoding>
-- (nonnull instancetype)init;
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
-@property(assign, nullable) NSTextStorage *textStorage;
-- (void)replaceTextStorage:(nonnull NSTextStorage *)newTextStorage;
-@property(readonly) NSArray<NSTextContainer *> * _Nonnull textContainers;
-- (void)addTextContainer:(nonnull NSTextContainer *)container;
-- (void)insertTextContainer:(nonnull NSTextContainer *)container atIndex:(NSUInteger)index;
-- (void)removeTextContainerAtIndex:(NSUInteger)index;
-- (void)textContainerChangedGeometry:(nonnull NSTextContainer *)container;
-- (void)textContainerChangedTextView:(nonnull NSTextContainer *)container;
-@property(weak, nullable) id<NSLayoutManagerDelegate> delegate;
-@property BOOL showsInvisibleCharacters;
-@property BOOL showsControlCharacters;
-@property BOOL usesDefaultHyphenation;
-@property BOOL usesFontLeading;
-@property BOOL allowsNonContiguousLayout;
-@property(readonly) BOOL hasNonContiguousLayout;
-@property BOOL limitsLayoutForSuspiciousContents;
-@property BOOL backgroundLayoutEnabled;
-@property NSImageScaling defaultAttachmentScaling;
-@property(strong) __kindof NSTypesetter * _Nonnull typesetter;
-@property NSTypesetterBehavior typesetterBehavior;
-- (void)invalidateGlyphsForCharacterRange:(NSRange)charRange changeInLength:(NSInteger)delta actualCharacterRange:(nullable NSRangePointer)actualCharRange;
-- (void)invalidateLayoutForCharacterRange:(NSRange)charRange actualCharacterRange:(nullable NSRangePointer)actualCharRange;
-- (void)invalidateDisplayForCharacterRange:(NSRange)charRange;
-- (void)invalidateDisplayForGlyphRange:(NSRange)glyphRange;
-- (void)processEditingForTextStorage:(nonnull NSTextStorage *)textStorage edited:(NSTextStorageEditActions)editMask range:(NSRange)newCharRange changeInLength:(NSInteger)delta invalidatedRange:(NSRange)invalidatedCharRange;
-- (void)ensureGlyphsForCharacterRange:(NSRange)charRange;
-- (void)ensureGlyphsForGlyphRange:(NSRange)glyphRange;
-- (void)ensureLayoutForCharacterRange:(NSRange)charRange;
-- (void)ensureLayoutForGlyphRange:(NSRange)glyphRange;
-- (void)ensureLayoutForTextContainer:(nonnull NSTextContainer *)container;
-- (void)ensureLayoutForBoundingRect:(NSRect)bounds inTextContainer:(nonnull NSTextContainer *)container;
-- (void)setGlyphs:(nonnull const CGGlyph *)glyphs properties:(nonnull const NSGlyphProperty *)props characterIndexes:(nonnull const NSUInteger *)charIndexes font:(nonnull NSFont *)aFont forGlyphRange:(NSRange)glyphRange;
-@property(readonly) NSUInteger numberOfGlyphs;
-- (CGGlyph)CGGlyphAtIndex:(NSUInteger)glyphIndex isValidIndex:(nullable BOOL *)isValidIndex;
-- (CGGlyph)CGGlyphAtIndex:(NSUInteger)glyphIndex;
-- (BOOL)isValidGlyphIndex:(NSUInteger)glyphIndex;
-- (NSGlyphProperty)propertyForGlyphAtIndex:(NSUInteger)glyphIndex;
-- (NSUInteger)characterIndexForGlyphAtIndex:(NSUInteger)glyphIndex;
-- (NSUInteger)glyphIndexForCharacterAtIndex:(NSUInteger)charIndex;
-- (NSUInteger)getGlyphsInRange:(NSRange)glyphRange glyphs:(nullable CGGlyph *)glyphBuffer properties:(nullable NSGlyphProperty *)props characterIndexes:(nullable NSUInteger *)charIndexBuffer bidiLevels:(nullable unsigned char *)bidiLevelBuffer;
-- (void)setTextContainer:(nonnull NSTextContainer *)container forGlyphRange:(NSRange)glyphRange;
-- (void)setLineFragmentRect:(NSRect)fragmentRect forGlyphRange:(NSRange)glyphRange usedRect:(NSRect)usedRect;
-- (void)setExtraLineFragmentRect:(NSRect)fragmentRect usedRect:(NSRect)usedRect textContainer:(nonnull NSTextContainer *)container;
-- (void)setLocation:(NSPoint)location forStartOfGlyphRange:(NSRange)glyphRange;
-- (void)setNotShownAttribute:(BOOL)flag forGlyphAtIndex:(NSUInteger)glyphIndex;
-- (void)setDrawsOutsideLineFragment:(BOOL)flag forGlyphAtIndex:(NSUInteger)glyphIndex;
-- (void)setAttachmentSize:(NSSize)attachmentSize forGlyphRange:(NSRange)glyphRange;
-- (void)getFirstUnlaidCharacterIndex:(nullable NSUInteger *)charIndex glyphIndex:(nullable NSUInteger *)glyphIndex;
-- (NSUInteger)firstUnlaidCharacterIndex;
-- (NSUInteger)firstUnlaidGlyphIndex;
-- (nullable NSTextContainer *)textContainerForGlyphAtIndex:(NSUInteger)glyphIndex effectiveRange:(nullable NSRangePointer)effectiveGlyphRange;
-- (nullable NSTextContainer *)textContainerForGlyphAtIndex:(NSUInteger)glyphIndex effectiveRange:(nullable NSRangePointer)effectiveGlyphRange withoutAdditionalLayout:(BOOL)flag;
-- (NSRect)usedRectForTextContainer:(nonnull NSTextContainer *)container;
-- (NSRect)lineFragmentRectForGlyphAtIndex:(NSUInteger)glyphIndex effectiveRange:(nullable NSRangePointer)effectiveGlyphRange;
-- (NSRect)lineFragmentRectForGlyphAtIndex:(NSUInteger)glyphIndex effectiveRange:(nullable NSRangePointer)effectiveGlyphRange withoutAdditionalLayout:(BOOL)flag;
-- (NSRect)lineFragmentUsedRectForGlyphAtIndex:(NSUInteger)glyphIndex effectiveRange:(nullable NSRangePointer)effectiveGlyphRange;
-- (NSRect)lineFragmentUsedRectForGlyphAtIndex:(NSUInteger)glyphIndex effectiveRange:(nullable NSRangePointer)effectiveGlyphRange withoutAdditionalLayout:(BOOL)flag;
-@property(readonly) NSRect extraLineFragmentRect;
-@property(readonly) NSRect extraLineFragmentUsedRect;
-@property(readonly, nullable) NSTextContainer *extraLineFragmentTextContainer;
-- (NSPoint)locationForGlyphAtIndex:(NSUInteger)glyphIndex;
-- (BOOL)notShownAttributeForGlyphAtIndex:(NSUInteger)glyphIndex;
-- (BOOL)drawsOutsideLineFragmentForGlyphAtIndex:(NSUInteger)glyphIndex;
-- (NSSize)attachmentSizeForGlyphAtIndex:(NSUInteger)glyphIndex;
-- (NSRange)truncatedGlyphRangeInLineFragmentForGlyphAtIndex:(NSUInteger)glyphIndex;
-- (NSRange)glyphRangeForCharacterRange:(NSRange)charRange actualCharacterRange:(nullable NSRangePointer)actualCharRange;
-- (NSRange)characterRangeForGlyphRange:(NSRange)glyphRange actualGlyphRange:(nullable NSRangePointer)actualGlyphRange;
-- (NSRange)glyphRangeForTextContainer:(nonnull NSTextContainer *)container;
-- (NSRange)rangeOfNominallySpacedGlyphsContainingIndex:(NSUInteger)glyphIndex;
-- (NSRect)boundingRectForGlyphRange:(NSRange)glyphRange inTextContainer:(nonnull NSTextContainer *)container;
-- (NSRange)glyphRangeForBoundingRect:(NSRect)bounds inTextContainer:(nonnull NSTextContainer *)container;
-- (NSRange)glyphRangeForBoundingRectWithoutAdditionalLayout:(NSRect)bounds inTextContainer:(nonnull NSTextContainer *)container;
-- (NSUInteger)glyphIndexForPoint:(NSPoint)point inTextContainer:(nonnull NSTextContainer *)container fractionOfDistanceThroughGlyph:(nullable CGFloat *)partialFraction;
-- (NSUInteger)glyphIndexForPoint:(NSPoint)point inTextContainer:(nonnull NSTextContainer *)container;
-- (CGFloat)fractionOfDistanceThroughGlyphForPoint:(NSPoint)point inTextContainer:(nonnull NSTextContainer *)container;
-- (NSUInteger)characterIndexForPoint:(NSPoint)point inTextContainer:(nonnull NSTextContainer *)container fractionOfDistanceBetweenInsertionPoints:(nullable CGFloat *)partialFraction;
-- (NSUInteger)getLineFragmentInsertionPointsForCharacterAtIndex:(NSUInteger)charIndex alternatePositions:(BOOL)aFlag inDisplayOrder:(BOOL)dFlag positions:(nullable CGFloat *)positions characterIndexes:(nullable NSUInteger *)charIndexes;
-- (void)enumerateLineFragmentsForGlyphRange:(NSRange)glyphRange usingBlock:(nonnull void (^)(NSRect, NSRect, NSTextContainer * _Nonnull __strong, NSRange, BOOL * _Nonnull))block;
-- (void)enumerateEnclosingRectsForGlyphRange:(NSRange)glyphRange withinSelectedGlyphRange:(NSRange)selectedRange inTextContainer:(nonnull NSTextContainer *)textContainer usingBlock:(nonnull void (^)(NSRect, BOOL * _Nonnull))block;
-- (void)drawBackgroundForGlyphRange:(NSRange)glyphsToShow atPoint:(NSPoint)origin;
-- (void)drawGlyphsForGlyphRange:(NSRange)glyphsToShow atPoint:(NSPoint)origin;
-- (void)showCGGlyphs:(nonnull const CGGlyph *)glyphs positions:(nonnull const CGPoint *)positions count:(NSInteger)glyphCount font:(nonnull NSFont *)font textMatrix:(CGAffineTransform)textMatrix attributes:(nonnull NSDictionary<NSAttributedStringKey,id> *)attributes inContext:(nonnull CGContextRef)CGContext;
-- (void)fillBackgroundRectArray:(nonnull const NSRect *)rectArray count:(NSUInteger)rectCount forCharacterRange:(NSRange)charRange color:(nonnull NSColor *)color;
-- (void)drawUnderlineForGlyphRange:(NSRange)glyphRange underlineType:(NSUnderlineStyle)underlineVal baselineOffset:(CGFloat)baselineOffset lineFragmentRect:(NSRect)lineRect lineFragmentGlyphRange:(NSRange)lineGlyphRange containerOrigin:(NSPoint)containerOrigin;
-- (void)underlineGlyphRange:(NSRange)glyphRange underlineType:(NSUnderlineStyle)underlineVal lineFragmentRect:(NSRect)lineRect lineFragmentGlyphRange:(NSRange)lineGlyphRange containerOrigin:(NSPoint)containerOrigin;
-- (void)drawStrikethroughForGlyphRange:(NSRange)glyphRange strikethroughType:(NSUnderlineStyle)strikethroughVal baselineOffset:(CGFloat)baselineOffset lineFragmentRect:(NSRect)lineRect lineFragmentGlyphRange:(NSRange)lineGlyphRange containerOrigin:(NSPoint)containerOrigin;
-- (void)strikethroughGlyphRange:(NSRange)glyphRange strikethroughType:(NSUnderlineStyle)strikethroughVal lineFragmentRect:(NSRect)lineRect lineFragmentGlyphRange:(NSRange)lineGlyphRange containerOrigin:(NSPoint)containerOrigin;
-- (void)showAttachmentCell:(nonnull NSCell *)cell inRect:(NSRect)rect characterIndex:(NSUInteger)attachmentIndex;
-- (void)setLayoutRect:(NSRect)rect forTextBlock:(nonnull NSTextBlock *)block glyphRange:(NSRange)glyphRange;
-- (void)setBoundsRect:(NSRect)rect forTextBlock:(nonnull NSTextBlock *)block glyphRange:(NSRange)glyphRange;
-- (NSRect)layoutRectForTextBlock:(nonnull NSTextBlock *)block glyphRange:(NSRange)glyphRange;
-- (NSRect)boundsRectForTextBlock:(nonnull NSTextBlock *)block glyphRange:(NSRange)glyphRange;
-- (NSRect)layoutRectForTextBlock:(nonnull NSTextBlock *)block atIndex:(NSUInteger)glyphIndex effectiveRange:(nullable NSRangePointer)effectiveGlyphRange;
-- (NSRect)boundsRectForTextBlock:(nonnull NSTextBlock *)block atIndex:(NSUInteger)glyphIndex effectiveRange:(nullable NSRangePointer)effectiveGlyphRange;
-- (nonnull NSDictionary<NSAttributedStringKey,id> *)temporaryAttributesAtCharacterIndex:(NSUInteger)charIndex effectiveRange:(nullable NSRangePointer)effectiveCharRange;
-- (void)setTemporaryAttributes:(nonnull NSDictionary<NSAttributedStringKey,id> *)attrs forCharacterRange:(NSRange)charRange;
-- (void)addTemporaryAttributes:(nonnull NSDictionary<NSAttributedStringKey,id> *)attrs forCharacterRange:(NSRange)charRange;
-- (void)removeTemporaryAttribute:(nonnull NSAttributedStringKey)attrName forCharacterRange:(NSRange)charRange;
-- (nullable id)temporaryAttribute:(nonnull NSAttributedStringKey)attrName atCharacterIndex:(NSUInteger)location effectiveRange:(nullable NSRangePointer)range;
-- (nullable id)temporaryAttribute:(nonnull NSAttributedStringKey)attrName atCharacterIndex:(NSUInteger)location longestEffectiveRange:(nullable NSRangePointer)range inRange:(NSRange)rangeLimit;
-- (nonnull NSDictionary<NSAttributedStringKey,id> *)temporaryAttributesAtCharacterIndex:(NSUInteger)location longestEffectiveRange:(nullable NSRangePointer)range inRange:(NSRange)rangeLimit;
-- (void)addTemporaryAttribute:(nonnull NSAttributedStringKey)attrName value:(nonnull id)value forCharacterRange:(NSRange)charRange;
-- (CGFloat)defaultLineHeightForFont:(nonnull NSFont *)theFont;
-- (CGFloat)defaultBaselineOffsetForFont:(nonnull NSFont *)theFont;
-@end
-
-@protocol NSLayoutManagerDelegate<NSObject>
-@optional
-- (NSUInteger)layoutManager:(nonnull NSLayoutManager *)layoutManager shouldGenerateGlyphs:(nonnull const CGGlyph *)glyphs properties:(nonnull const NSGlyphProperty *)props characterIndexes:(nonnull const NSUInteger *)charIndexes font:(nonnull NSFont *)aFont forGlyphRange:(NSRange)glyphRange;
-- (CGFloat)layoutManager:(nonnull NSLayoutManager *)layoutManager lineSpacingAfterGlyphAtIndex:(NSUInteger)glyphIndex withProposedLineFragmentRect:(NSRect)rect;
-- (CGFloat)layoutManager:(nonnull NSLayoutManager *)layoutManager paragraphSpacingBeforeGlyphAtIndex:(NSUInteger)glyphIndex withProposedLineFragmentRect:(NSRect)rect;
-- (CGFloat)layoutManager:(nonnull NSLayoutManager *)layoutManager paragraphSpacingAfterGlyphAtIndex:(NSUInteger)glyphIndex withProposedLineFragmentRect:(NSRect)rect;
-- (NSControlCharacterAction)layoutManager:(nonnull NSLayoutManager *)layoutManager shouldUseAction:(NSControlCharacterAction)action forControlCharacterAtIndex:(NSUInteger)charIndex;
-- (BOOL)layoutManager:(nonnull NSLayoutManager *)layoutManager shouldBreakLineByWordBeforeCharacterAtIndex:(NSUInteger)charIndex;
-- (BOOL)layoutManager:(nonnull NSLayoutManager *)layoutManager shouldBreakLineByHyphenatingBeforeCharacterAtIndex:(NSUInteger)charIndex;
-- (NSRect)layoutManager:(nonnull NSLayoutManager *)layoutManager boundingBoxForControlGlyphAtIndex:(NSUInteger)glyphIndex forTextContainer:(nonnull NSTextContainer *)textContainer proposedLineFragment:(NSRect)proposedRect glyphPosition:(NSPoint)glyphPosition characterIndex:(NSUInteger)charIndex;
-- (BOOL)layoutManager:(nonnull NSLayoutManager *)layoutManager shouldSetLineFragmentRect:(inout nonnull NSRect *)lineFragmentRect lineFragmentUsedRect:(inout nonnull NSRect *)lineFragmentUsedRect baselineOffset:(inout nonnull CGFloat *)baselineOffset inTextContainer:(nonnull NSTextContainer *)textContainer forGlyphRange:(NSRange)glyphRange;
-- (void)layoutManagerDidInvalidateLayout:(nonnull NSLayoutManager *)sender;
-- (void)layoutManager:(nonnull NSLayoutManager *)layoutManager didCompleteLayoutForTextContainer:(nullable NSTextContainer *)textContainer atEnd:(BOOL)layoutFinishedFlag;
-- (void)layoutManager:(nonnull NSLayoutManager *)layoutManager textContainer:(nonnull NSTextContainer *)textContainer didChangeGeometryFromSize:(NSSize)oldSize;
-- (nullable NSDictionary<NSAttributedStringKey,id> *)layoutManager:(nonnull NSLayoutManager *)layoutManager shouldUseTemporaryAttributes:(nonnull NSDictionary<NSAttributedStringKey,id> *)attrs forDrawingToScreen:(BOOL)toScreen atCharacterIndex:(NSUInteger)charIndex effectiveRange:(nullable NSRangePointer)effectiveCharRange;
-@end
-
-@interface NSTextContainer : NSObject<NSSecureCoding, NSTextLayoutOrientationProvider>
-- (nonnull instancetype)initWithSize:(CGSize)size;
-- (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder;
-@property(readonly, weak, nullable) NSTextLayoutManager *textLayoutManager;
-@property CGSize size;
-@property NSLineBreakMode lineBreakMode;
-@property(copy) NSArray<NSBezierPath *> *exclusionPaths;
-@property CGFloat lineFragmentPadding;
-@property NSUInteger maximumNumberOfLines;
-- (CGRect)lineFragmentRectForProposedRect:(CGRect)proposedRect atIndex:(NSUInteger)characterIndex writingDirection:(NSWritingDirection)baseWritingDirection remainingRect:(nullable CGRect *)remainingRect;
-@property(readonly, getter=isSimpleRectangularTextContainer) BOOL simpleRectangularTextContainer;
-@property BOOL widthTracksTextView;
-@property BOOL heightTracksTextView;
-@property(weak, nullable) NSTextView *textView;
 @end
 
 @interface NSTokenFieldCell : NSTextFieldCell
@@ -7614,73 +7325,6 @@ extern NSNotificationName _Nonnull NSComboBoxSelectionIsChangingNotification;
 @end
 
 extern NSString *NSAllRomanInputSourcesLocaleIdentifier;
-
-@interface NSTextView : NSText<NSAccessibilityNavigableStaticText, NSCandidateListTouchBarItemDelegate, NSColorChanging, NSDraggingSource, NSMenuItemValidation, NSStandardKeyBindingResponding, NSTextContent, NSTextInput, NSTextInputClient, NSTextLayoutOrientationProvider, NSTextViewportLayoutControllerDelegate, NSTouchBarDelegate, NSUserInterfaceValidations>
-- (nonnull instancetype)initWithFrame:(NSRect)frameRect textContainer:(nullable NSTextContainer *)container;
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
-- (nonnull instancetype)initWithFrame:(NSRect)frameRect;
-- (nonnull instancetype)initUsingTextLayoutManager:(BOOL)usingTextLayoutManager;
-+ (nonnull instancetype)textViewUsingTextLayoutManager:(BOOL)usingTextLayoutManager;
-@property(assign, nullable) NSTextContainer *textContainer;
-- (void)replaceTextContainer:(nonnull NSTextContainer *)newContainer;
-@property NSSize textContainerInset;
-@property(readonly) NSPoint textContainerOrigin;
-- (void)invalidateTextContainerOrigin;
-@property(readonly, assign, nullable) NSLayoutManager *layoutManager;
-@property(readonly, assign, nullable) NSTextStorage *textStorage;
-@property(readonly, weak, nullable) NSTextLayoutManager *textLayoutManager;
-@property(readonly, weak, nullable) NSTextContentStorage *textContentStorage;
-- (void)insertText:(nonnull id)insertString;
-- (void)setConstrainedFrameSize:(NSSize)desiredSize;
-- (void)setAlignment:(NSTextAlignment)alignment range:(NSRange)range;
-- (void)setBaseWritingDirection:(NSWritingDirection)writingDirection range:(NSRange)range;
-- (void)turnOffKerning:(nullable id)sender;
-- (void)tightenKerning:(nullable id)sender;
-- (void)loosenKerning:(nullable id)sender;
-- (void)useStandardKerning:(nullable id)sender;
-- (void)turnOffLigatures:(nullable id)sender;
-- (void)useStandardLigatures:(nullable id)sender;
-- (void)useAllLigatures:(nullable id)sender;
-- (void)raiseBaseline:(nullable id)sender;
-- (void)lowerBaseline:(nullable id)sender;
-- (void)toggleTraditionalCharacterShape:(nullable id)sender;
-- (void)outline:(nullable id)sender;
-- (void)performFindPanelAction:(nullable id)sender;
-- (void)alignJustified:(nullable id)sender;
-- (void)changeColor:(nullable id)sender;
-- (void)changeAttributes:(nullable id)sender;
-- (void)changeDocumentBackgroundColor:(nullable id)sender;
-- (void)orderFrontSpacingPanel:(nullable id)sender;
-- (void)orderFrontLinkPanel:(nullable id)sender;
-- (void)orderFrontListPanel:(nullable id)sender;
-- (void)orderFrontTablePanel:(nullable id)sender;
-- (void)rulerView:(nonnull NSRulerView *)ruler didMoveMarker:(nonnull NSRulerMarker *)marker;
-- (void)rulerView:(nonnull NSRulerView *)ruler didRemoveMarker:(nonnull NSRulerMarker *)marker;
-- (void)rulerView:(nonnull NSRulerView *)ruler didAddMarker:(nonnull NSRulerMarker *)marker;
-- (BOOL)rulerView:(nonnull NSRulerView *)ruler shouldMoveMarker:(nonnull NSRulerMarker *)marker;
-- (BOOL)rulerView:(nonnull NSRulerView *)ruler shouldAddMarker:(nonnull NSRulerMarker *)marker;
-- (CGFloat)rulerView:(nonnull NSRulerView *)ruler willMoveMarker:(nonnull NSRulerMarker *)marker toLocation:(CGFloat)location;
-- (BOOL)rulerView:(nonnull NSRulerView *)ruler shouldRemoveMarker:(nonnull NSRulerMarker *)marker;
-- (CGFloat)rulerView:(nonnull NSRulerView *)ruler willAddMarker:(nonnull NSRulerMarker *)marker atLocation:(CGFloat)location;
-- (void)rulerView:(nonnull NSRulerView *)ruler handleMouseDown:(nonnull NSEvent *)event;
-- (void)setNeedsDisplayInRect:(NSRect)rect avoidAdditionalLayout:(BOOL)flag;
-@property(readonly) BOOL shouldDrawInsertionPoint;
-- (void)drawInsertionPointInRect:(NSRect)rect color:(nonnull NSColor *)color turnedOn:(BOOL)flag;
-- (void)drawViewBackgroundInRect:(NSRect)rect;
-- (void)updateRuler;
-- (void)updateFontPanel;
-- (void)updateDragTypeRegistration;
-- (NSRange)selectionRangeForProposedRange:(NSRange)proposedCharRange granularity:(NSSelectionGranularity)granularity;
-- (void)clickedOnLink:(nonnull id)link atIndex:(NSUInteger)charIndex;
-- (void)startSpeaking:(nullable id)sender;
-- (void)stopSpeaking:(nullable id)sender;
-- (void)setLayoutOrientation:(NSTextLayoutOrientation)orientation;
-- (void)changeLayoutOrientation:(nullable id)sender;
-- (NSUInteger)characterIndexForInsertionAtPoint:(NSPoint)point;
-@property(readonly, class) BOOL stronglyReferencesTextStorage;
-- (BOOL)performValidatedReplacementInRange:(NSRange)range withAttributedString:(nonnull NSAttributedString *)attributedString;
-@property BOOL usesAdaptiveColorMappingForDarkAppearance;
-@end
 
 @protocol NSTextViewDelegate<NSTextDelegate>
 @optional
@@ -9720,6 +9364,9 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @interface NSImageRep (AppKitProtocols) <NSCoding, NSCopying>
 @end
 
+@interface NSLayoutManager (AppKitProtocols) <NSGlyphStorage>
+@end
+
 @interface NSManagedObjectContext (AppKitProtocols) <NSEditor, NSEditorRegistration>
 @end
 
@@ -9738,10 +9385,19 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @interface NSString (AppKitProtocols) <NSPasteboardReading, NSPasteboardWriting>
 @end
 
+@interface NSText (AppKitProtocols) <NSChangeSpelling, NSIgnoreMisspelledWords>
+@end
+
 @interface NSTextAttachment (AppKitProtocols) <NSSecureCoding, NSTextAttachmentContainer, NSTextAttachmentLayout>
 @end
 
+@interface NSTextContainer (AppKitProtocols) <NSTextLayoutOrientationProvider>
+@end
+
 @interface NSTextField (AppKitProtocols) <NSAccessibilityNavigableStaticText, NSTextContent, NSUserInterfaceValidations>
+@end
+
+@interface NSTextView (AppKitProtocols) <NSAccessibilityNavigableStaticText, NSCandidateListTouchBarItemDelegate, NSColorChanging, NSDraggingSource, NSMenuItemValidation, NSStandardKeyBindingResponding, NSTextContent, NSTextInput, NSTextInputClient, NSTextLayoutOrientationProvider, NSTextViewportLayoutControllerDelegate, NSTouchBarDelegate, NSUserInterfaceValidations>
 @end
 
 @interface NSTrackingArea (AppKitProtocols) <NSCoding, NSCopying>
@@ -10572,6 +10228,52 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @end
 
 @interface NSLayoutManager (AppKitPlaceholders)
+@property BOOL limitsLayoutForSuspiciousContents;
+@property NSImageScaling defaultAttachmentScaling;
+@property(strong) __kindof NSTypesetter * _Nonnull typesetter;
+@property NSTypesetterBehavior typesetterBehavior;
+- (void)setGlyphs:(nonnull const CGGlyph *)glyphs properties:(nonnull const NSGlyphProperty *)props characterIndexes:(nonnull const NSUInteger *)charIndexes font:(nonnull NSFont *)aFont forGlyphRange:(NSRange)glyphRange;
+- (CGGlyph)CGGlyphAtIndex:(NSUInteger)glyphIndex isValidIndex:(nullable BOOL *)isValidIndex;
+- (CGGlyph)CGGlyphAtIndex:(NSUInteger)glyphIndex;
+- (NSGlyphProperty)propertyForGlyphAtIndex:(NSUInteger)glyphIndex;
+- (NSUInteger)getGlyphsInRange:(NSRange)glyphRange glyphs:(nullable CGGlyph *)glyphBuffer properties:(nullable NSGlyphProperty *)props characterIndexes:(nullable NSUInteger *)charIndexBuffer bidiLevels:(nullable unsigned char *)bidiLevelBuffer;
+- (void)setTextContainer:(nonnull NSTextContainer *)container forGlyphRange:(NSRange)glyphRange;
+- (void)setLineFragmentRect:(NSRect)fragmentRect forGlyphRange:(NSRange)glyphRange usedRect:(NSRect)usedRect;
+- (void)setExtraLineFragmentRect:(NSRect)fragmentRect usedRect:(NSRect)usedRect textContainer:(nonnull NSTextContainer *)container;
+- (void)setLocation:(NSPoint)location forStartOfGlyphRange:(NSRange)glyphRange;
+- (void)setNotShownAttribute:(BOOL)flag forGlyphAtIndex:(NSUInteger)glyphIndex;
+- (void)setDrawsOutsideLineFragment:(BOOL)flag forGlyphAtIndex:(NSUInteger)glyphIndex;
+- (void)setAttachmentSize:(NSSize)attachmentSize forGlyphRange:(NSRange)glyphRange;
+- (BOOL)notShownAttributeForGlyphAtIndex:(NSUInteger)glyphIndex;
+- (BOOL)drawsOutsideLineFragmentForGlyphAtIndex:(NSUInteger)glyphIndex;
+- (NSSize)attachmentSizeForGlyphAtIndex:(NSUInteger)glyphIndex;
+- (NSRange)truncatedGlyphRangeInLineFragmentForGlyphAtIndex:(NSUInteger)glyphIndex;
+- (NSRange)rangeOfNominallySpacedGlyphsContainingIndex:(NSUInteger)glyphIndex;
+- (CGFloat)fractionOfDistanceThroughGlyphForPoint:(NSPoint)point inTextContainer:(nonnull NSTextContainer *)container;
+- (NSUInteger)getLineFragmentInsertionPointsForCharacterAtIndex:(NSUInteger)charIndex alternatePositions:(BOOL)aFlag inDisplayOrder:(BOOL)dFlag positions:(nullable CGFloat *)positions characterIndexes:(nullable NSUInteger *)charIndexes;
+- (void)enumerateLineFragmentsForGlyphRange:(NSRange)glyphRange usingBlock:(nonnull void (^)(NSRect, NSRect, NSTextContainer * _Nonnull __strong, NSRange, BOOL * _Nonnull))block;
+- (void)enumerateEnclosingRectsForGlyphRange:(NSRange)glyphRange withinSelectedGlyphRange:(NSRange)selectedRange inTextContainer:(nonnull NSTextContainer *)textContainer usingBlock:(nonnull void (^)(NSRect, BOOL * _Nonnull))block;
+- (void)showCGGlyphs:(nonnull const CGGlyph *)glyphs positions:(nonnull const CGPoint *)positions count:(NSInteger)glyphCount font:(nonnull NSFont *)font textMatrix:(CGAffineTransform)textMatrix attributes:(nonnull NSDictionary<NSAttributedStringKey,id> *)attributes inContext:(nonnull CGContextRef)CGContext;
+- (void)fillBackgroundRectArray:(nonnull const NSRect *)rectArray count:(NSUInteger)rectCount forCharacterRange:(NSRange)charRange color:(nonnull NSColor *)color;
+- (void)drawUnderlineForGlyphRange:(NSRange)glyphRange underlineType:(NSUnderlineStyle)underlineVal baselineOffset:(CGFloat)baselineOffset lineFragmentRect:(NSRect)lineRect lineFragmentGlyphRange:(NSRange)lineGlyphRange containerOrigin:(NSPoint)containerOrigin;
+- (void)underlineGlyphRange:(NSRange)glyphRange underlineType:(NSUnderlineStyle)underlineVal lineFragmentRect:(NSRect)lineRect lineFragmentGlyphRange:(NSRange)lineGlyphRange containerOrigin:(NSPoint)containerOrigin;
+- (void)drawStrikethroughForGlyphRange:(NSRange)glyphRange strikethroughType:(NSUnderlineStyle)strikethroughVal baselineOffset:(CGFloat)baselineOffset lineFragmentRect:(NSRect)lineRect lineFragmentGlyphRange:(NSRange)lineGlyphRange containerOrigin:(NSPoint)containerOrigin;
+- (void)strikethroughGlyphRange:(NSRange)glyphRange strikethroughType:(NSUnderlineStyle)strikethroughVal lineFragmentRect:(NSRect)lineRect lineFragmentGlyphRange:(NSRange)lineGlyphRange containerOrigin:(NSPoint)containerOrigin;
+- (void)showAttachmentCell:(nonnull NSCell *)cell inRect:(NSRect)rect characterIndex:(NSUInteger)attachmentIndex;
+- (void)setLayoutRect:(NSRect)rect forTextBlock:(nonnull NSTextBlock *)block glyphRange:(NSRange)glyphRange;
+- (void)setBoundsRect:(NSRect)rect forTextBlock:(nonnull NSTextBlock *)block glyphRange:(NSRange)glyphRange;
+- (NSRect)layoutRectForTextBlock:(nonnull NSTextBlock *)block glyphRange:(NSRange)glyphRange;
+- (NSRect)boundsRectForTextBlock:(nonnull NSTextBlock *)block glyphRange:(NSRange)glyphRange;
+- (NSRect)layoutRectForTextBlock:(nonnull NSTextBlock *)block atIndex:(NSUInteger)glyphIndex effectiveRange:(nullable NSRangePointer)effectiveGlyphRange;
+- (NSRect)boundsRectForTextBlock:(nonnull NSTextBlock *)block atIndex:(NSUInteger)glyphIndex effectiveRange:(nullable NSRangePointer)effectiveGlyphRange;
+- (nonnull NSDictionary<NSAttributedStringKey,id> *)temporaryAttributesAtCharacterIndex:(NSUInteger)charIndex effectiveRange:(nullable NSRangePointer)effectiveCharRange;
+- (void)setTemporaryAttributes:(nonnull NSDictionary<NSAttributedStringKey,id> *)attrs forCharacterRange:(NSRange)charRange;
+- (void)addTemporaryAttributes:(nonnull NSDictionary<NSAttributedStringKey,id> *)attrs forCharacterRange:(NSRange)charRange;
+- (void)removeTemporaryAttribute:(nonnull NSAttributedStringKey)attrName forCharacterRange:(NSRange)charRange;
+- (nullable id)temporaryAttribute:(nonnull NSAttributedStringKey)attrName atCharacterIndex:(NSUInteger)location effectiveRange:(nullable NSRangePointer)range;
+- (nullable id)temporaryAttribute:(nonnull NSAttributedStringKey)attrName atCharacterIndex:(NSUInteger)location longestEffectiveRange:(nullable NSRangePointer)range inRange:(NSRange)rangeLimit;
+- (nonnull NSDictionary<NSAttributedStringKey,id> *)temporaryAttributesAtCharacterIndex:(NSUInteger)location longestEffectiveRange:(nullable NSRangePointer)range inRange:(NSRange)rangeLimit;
+- (void)addTemporaryAttribute:(nonnull NSAttributedStringKey)attrName value:(nonnull id)value forCharacterRange:(NSRange)charRange;
 - (nonnull NSArray<NSRulerMarker *> *)rulerMarkersForTextView:(nonnull NSTextView *)view paragraphStyle:(nonnull NSParagraphStyle *)style ruler:(nonnull NSRulerView *)ruler;
 - (nullable __kindof NSView *)rulerAccessoryViewForTextView:(nonnull NSTextView *)view paragraphStyle:(nonnull NSParagraphStyle *)style ruler:(nonnull NSRulerView *)ruler enabled:(BOOL)isEnabled;
 - (BOOL)layoutManagerOwnsFirstResponderInWindow:(nonnull NSWindow *)window;
@@ -11142,6 +10844,28 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 - (void)performClickOnCellAtColumn:(NSInteger)column row:(NSInteger)row;
 @end
 
+@interface NSText (AppKitPlaceholders)
+- (void)replaceCharactersInRange:(NSRange)range withRTF:(nonnull NSData *)rtfData;
+- (void)replaceCharactersInRange:(NSRange)range withRTFD:(nonnull NSData *)rtfdData;
+- (nullable NSData *)RTFFromRange:(NSRange)range;
+- (nullable NSData *)RTFDFromRange:(NSRange)range;
+- (BOOL)writeRTFDToFile:(nonnull NSString *)path atomically:(BOOL)flag;
+- (BOOL)readRTFDFromFile:(nonnull NSString *)path;
+- (void)copyFont:(nullable id)sender;
+- (void)copyRuler:(nullable id)sender;
+- (void)pasteFont:(nullable id)sender;
+- (void)pasteRuler:(nullable id)sender;
+- (void)selectAll:(nullable id)sender;
+- (void)changeFont:(nullable id)sender;
+- (void)subscript:(nullable id)sender;
+- (void)superscript:(nullable id)sender;
+- (void)underline:(nullable id)sender;
+- (void)unscript:(nullable id)sender;
+- (void)showGuessPanel:(nullable id)sender;
+- (void)checkSpelling:(nullable id)sender;
+- (void)toggleRuler:(nullable id)sender;
+@end
+
 @interface NSTextAttachment (AppKitPlaceholders)
 - (nonnull instancetype)initWithData:(nullable NSData *)contentData ofType:(nullable NSString *)uti;
 - (nonnull instancetype)initWithFileWrapper:(nullable NSFileWrapper *)fileWrapper;
@@ -11157,10 +10881,7 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @end
 
 @interface NSTextContainer (AppKitPlaceholders)
-@property(assign, nullable) NSLayoutManager *layoutManager;
-- (void)replaceLayoutManager:(nonnull NSLayoutManager *)newLayoutManager __attribute__((swift_name("replaceLayoutManager(_:)")));
-- (nonnull instancetype)initWithContainerSize:(NSSize)aContainerSize;
-@property NSSize containerSize;
+@property(readonly, weak, nullable) NSTextLayoutManager *textLayoutManager;
 - (NSRect)lineFragmentRectForProposedRect:(NSRect)proposedRect sweepDirection:(NSLineSweepDirection)sweepDirection movementDirection:(NSLineMovementDirection)movementDirection remainingRect:(nullable NSRectPointer)remainingRect;
 - (BOOL)containsPoint:(NSPoint)point;
 @end
@@ -11197,9 +10918,7 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @end
 
 @interface NSTextStorage (AppKitPlaceholders)
-@property(readonly, copy) NSArray<NSLayoutManager *> * _Nonnull layoutManagers;
-- (void)addLayoutManager:(nonnull NSLayoutManager *)aLayoutManager;
-- (void)removeLayoutManager:(nonnull NSLayoutManager *)aLayoutManager;
+@property(weak, nullable) id<NSTextStorageObserving> textStorageObserver;
 @property(copy) NSArray<NSTextStorage *> * _Nonnull attributeRuns;
 @property(copy) NSArray<NSTextStorage *> * _Nonnull paragraphs;
 @property(copy) NSArray<NSTextStorage *> * _Nonnull words;
@@ -11214,6 +10933,58 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @end
 
 @interface NSTextView (AppKitPlaceholders)
+- (nonnull instancetype)initUsingTextLayoutManager:(BOOL)usingTextLayoutManager;
++ (nonnull instancetype)textViewUsingTextLayoutManager:(BOOL)usingTextLayoutManager;
+- (void)invalidateTextContainerOrigin;
+@property(readonly, weak, nullable) NSTextLayoutManager *textLayoutManager;
+@property(readonly, weak, nullable) NSTextContentStorage *textContentStorage;
+- (void)setConstrainedFrameSize:(NSSize)desiredSize;
+- (void)setBaseWritingDirection:(NSWritingDirection)writingDirection range:(NSRange)range;
+- (void)turnOffKerning:(nullable id)sender;
+- (void)tightenKerning:(nullable id)sender;
+- (void)loosenKerning:(nullable id)sender;
+- (void)useStandardKerning:(nullable id)sender;
+- (void)turnOffLigatures:(nullable id)sender;
+- (void)useStandardLigatures:(nullable id)sender;
+- (void)useAllLigatures:(nullable id)sender;
+- (void)raiseBaseline:(nullable id)sender;
+- (void)lowerBaseline:(nullable id)sender;
+- (void)toggleTraditionalCharacterShape:(nullable id)sender;
+- (void)outline:(nullable id)sender;
+- (void)performFindPanelAction:(nullable id)sender;
+- (void)alignJustified:(nullable id)sender;
+- (void)changeColor:(nullable id)sender;
+- (void)changeAttributes:(nullable id)sender;
+- (void)changeDocumentBackgroundColor:(nullable id)sender;
+- (void)orderFrontSpacingPanel:(nullable id)sender;
+- (void)orderFrontLinkPanel:(nullable id)sender;
+- (void)orderFrontListPanel:(nullable id)sender;
+- (void)orderFrontTablePanel:(nullable id)sender;
+- (void)rulerView:(nonnull NSRulerView *)ruler didMoveMarker:(nonnull NSRulerMarker *)marker;
+- (void)rulerView:(nonnull NSRulerView *)ruler didRemoveMarker:(nonnull NSRulerMarker *)marker;
+- (void)rulerView:(nonnull NSRulerView *)ruler didAddMarker:(nonnull NSRulerMarker *)marker;
+- (BOOL)rulerView:(nonnull NSRulerView *)ruler shouldMoveMarker:(nonnull NSRulerMarker *)marker;
+- (BOOL)rulerView:(nonnull NSRulerView *)ruler shouldAddMarker:(nonnull NSRulerMarker *)marker;
+- (CGFloat)rulerView:(nonnull NSRulerView *)ruler willMoveMarker:(nonnull NSRulerMarker *)marker toLocation:(CGFloat)location;
+- (BOOL)rulerView:(nonnull NSRulerView *)ruler shouldRemoveMarker:(nonnull NSRulerMarker *)marker;
+- (CGFloat)rulerView:(nonnull NSRulerView *)ruler willAddMarker:(nonnull NSRulerMarker *)marker atLocation:(CGFloat)location;
+- (void)rulerView:(nonnull NSRulerView *)ruler handleMouseDown:(nonnull NSEvent *)event;
+- (void)setNeedsDisplayInRect:(NSRect)rect avoidAdditionalLayout:(BOOL)flag;
+@property(readonly) BOOL shouldDrawInsertionPoint;
+- (void)drawInsertionPointInRect:(NSRect)rect color:(nonnull NSColor *)color turnedOn:(BOOL)flag;
+- (void)drawViewBackgroundInRect:(NSRect)rect;
+- (void)updateRuler;
+- (void)updateFontPanel;
+- (void)updateDragTypeRegistration;
+- (NSRange)selectionRangeForProposedRange:(NSRange)proposedCharRange granularity:(NSSelectionGranularity)granularity;
+- (void)clickedOnLink:(nonnull id)link atIndex:(NSUInteger)charIndex;
+- (void)startSpeaking:(nullable id)sender;
+- (void)stopSpeaking:(nullable id)sender;
+- (void)setLayoutOrientation:(NSTextLayoutOrientation)orientation;
+- (void)changeLayoutOrientation:(nullable id)sender;
+@property(readonly, class) BOOL stronglyReferencesTextStorage;
+- (BOOL)performValidatedReplacementInRange:(NSRange)range withAttributedString:(nonnull NSAttributedString *)attributedString;
+@property BOOL usesAdaptiveColorMappingForDarkAppearance;
 - (void)complete:(nullable id)sender;
 @property(readonly) NSRange rangeForUserCompletion;
 - (nullable NSArray<NSString *> *)completionsForPartialWordRange:(NSRange)charRange indexOfSelectedItem:(nonnull NSInteger *)index;
@@ -11234,39 +11005,24 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @property(readonly, copy) NSArray<NSPasteboardType> * _Nonnull acceptableDragTypes;
 - (NSDragOperation)dragOperationForDraggingInfo:(nonnull id<NSDraggingInfo>)dragInfo type:(nonnull NSPasteboardType)type;
 - (void)cleanUpAfterDragOperation;
-@property(copy) NSArray<NSValue *> * _Nonnull selectedRanges;
-- (void)setSelectedRanges:(nonnull NSArray<NSValue *> *)ranges affinity:(NSSelectionAffinity)affinity stillSelecting:(BOOL)stillSelectingFlag;
-- (void)setSelectedRange:(NSRange)charRange affinity:(NSSelectionAffinity)affinity stillSelecting:(BOOL)stillSelectingFlag;
-@property(readonly) NSSelectionAffinity selectionAffinity;
 @property NSSelectionGranularity selectionGranularity;
-@property(copy) NSDictionary<NSAttributedStringKey,id> * _Nonnull selectedTextAttributes;
-@property(copy, null_resettable) NSColor *insertionPointColor;
 - (void)updateInsertionPointStateAndRestartTimer:(BOOL)restartFlag;
 @property(copy, nullable) NSDictionary<NSAttributedStringKey,id> *markedTextAttributes;
-@property(copy, nullable) NSDictionary<NSAttributedStringKey,id> *linkTextAttributes;
 @property BOOL displaysLinkToolTips;
 @property BOOL acceptsGlyphInfo;
-@property BOOL usesRuler;
 @property BOOL usesInspectorBar;
-@property(getter=isContinuousSpellCheckingEnabled) BOOL continuousSpellCheckingEnabled;
 - (void)toggleContinuousSpellChecking:(nullable id)sender;
 @property(readonly) NSInteger spellCheckerDocumentTag;
 @property(getter=isGrammarCheckingEnabled) BOOL grammarCheckingEnabled;
 - (void)toggleGrammarChecking:(nullable id)sender;
 - (void)setSpellingState:(NSInteger)value range:(NSRange)charRange;
-@property(copy) NSDictionary<NSAttributedStringKey,id> * _Nonnull typingAttributes;
 - (BOOL)shouldChangeTextInRanges:(nonnull NSArray<NSValue *> *)affectedRanges replacementStrings:(nullable NSArray<NSString *> *)replacementStrings;
 @property(readonly, copy, nullable) NSArray<NSValue *> *rangesForUserTextChange;
 @property(readonly, copy, nullable) NSArray<NSValue *> *rangesForUserCharacterAttributeChange;
 @property(readonly, copy, nullable) NSArray<NSValue *> *rangesForUserParagraphAttributeChange;
-- (BOOL)shouldChangeTextInRange:(NSRange)affectedCharRange replacementString:(nullable NSString *)replacementString;
-- (void)didChangeText;
 @property(readonly) NSRange rangeForUserTextChange;
 @property(readonly) NSRange rangeForUserCharacterAttributeChange;
 @property(readonly) NSRange rangeForUserParagraphAttributeChange;
-@property BOOL allowsDocumentBackgroundColorChange;
-@property(copy, nullable) NSParagraphStyle *defaultParagraphStyle;
-@property BOOL allowsUndo;
 - (void)breakUndoCoalescing;
 @property(readonly, getter=isCoalescingUndo) BOOL coalescingUndo;
 @property BOOL allowsImageEditing;
@@ -11293,7 +11049,6 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 - (void)smartInsertForString:(nonnull NSString *)pasteString replacingRange:(NSRange)charRangeToReplace beforeString:(NSString * _Nullable __autoreleasing * _Nullable)beforeString afterString:(NSString * _Nullable __autoreleasing * _Nullable)afterString;
 - (nullable NSString *)smartInsertBeforeStringForString:(nonnull NSString *)pasteString replacingRange:(NSRange)charRangeToReplace;
 - (nullable NSString *)smartInsertAfterStringForString:(nonnull NSString *)pasteString replacingRange:(NSRange)charRangeToReplace;
-@property(getter=isAutomaticQuoteSubstitutionEnabled) BOOL automaticQuoteSubstitutionEnabled;
 - (void)toggleAutomaticQuoteSubstitution:(nullable id)sender;
 @property(getter=isAutomaticLinkDetectionEnabled) BOOL automaticLinkDetectionEnabled;
 - (void)toggleAutomaticLinkDetection:(nullable id)sender;
