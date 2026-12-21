@@ -21,6 +21,12 @@ extension NSLevelIndicatorCell {
     private var levelTickPosition = NSSlider.TickMarkPosition.below
     private var levelMajorTicks = 0
 
+    /// Makes a level indicator cell from an archive.
+    @objc(initWithCoder:) public required init(coder: NSCoder) {
+        super.init(coder: coder)
+        setUpLevel(.discreteCapacity)
+    }
+
     /// Makes a cell of the style.
     @objc(initWithLevelIndicatorStyle:) init(levelIndicatorStyle style: NSLevelIndicator.Style) {
         super.init()
