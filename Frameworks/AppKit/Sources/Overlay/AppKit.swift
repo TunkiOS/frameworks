@@ -2739,7 +2739,8 @@ extension Foundation::AttributeScopes.AppKit::AppKitAttributes {
   /// The attribute key: The index of the clause segment in marked text.
   @frozen public enum MarkedClauseSegmentAttribute : Foundation::CodableAttributedStringKey {
     public typealias Value = Swift::Int
-    public static var name: Swift::String { fatalError("not implemented") }
+    /// The key the attribute has in an `NSAttributedString`.
+    public static var name: Swift::String { "NSMarkedClauseSegment" }
   }
   @frozen public enum SuperscriptAttribute : Foundation::CodableAttributedStringKey {
     public typealias Value = Swift::Int
