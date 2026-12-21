@@ -117,6 +117,14 @@ What the library must keep to:
   and the begin, change and end editing notifications, and a reduced editing
   session (below).
 
+- `NSSlider`, `NSSliderCell`, `NSStepper`, `NSStepperCell`,
+  `NSProgressIndicator`, `NSLevelIndicator`, `NSLevelIndicatorCell`: ranges and
+  clamping, tick marks and snapping, the slider's knob, bar and tick geometry
+  and mouse tracking, stepper steps with wrapping, the progress value and
+  `observedProgress`, level thresholds and tick values. The numbers live in
+  `AppKitPrivate`. Drawing, arrow keys, auto-repeat and the level indicator's
+  colors and rating images are not written.
+
 AppKit's headers import QuartzCore's, so `Scripts/build-implemented-framework.sh`
 builds the in-repo QuartzCore into the output directory first.
 
