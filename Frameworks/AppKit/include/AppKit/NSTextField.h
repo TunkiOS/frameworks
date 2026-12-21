@@ -63,9 +63,9 @@ NS_SWIFT_UI_ACTOR
 /// Text shown while the field is empty, or nil.
 @property (nullable, copy) NSString *placeholderString;
 /// The color of the text.
-@property (nullable, strong) NSColor *textColor;
+@property (nullable, copy) NSColor *textColor;
 /// The color of the background.
-@property (nullable, strong) NSColor *backgroundColor;
+@property (nullable, copy) NSColor *backgroundColor;
 /// Whether the background is drawn.
 @property BOOL drawsBackground;
 /// Whether the field has a bezel.
