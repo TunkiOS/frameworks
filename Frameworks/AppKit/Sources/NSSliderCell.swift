@@ -130,6 +130,11 @@ extension NSSliderCell {
     /// Sets the knob's length.
     @objc(setKnobThickness:) func setKnobThickness(_ thickness: CGFloat) { sliderKnobLength = thickness }
 
+    /// The value one key step up (1) or down (-1) from the current one.
+    @nonobjc final func keyStepValue(direction: Int) -> Double {
+        sliderScale.keyStep(from: doubleValue, direction: direction, altIncrement: sliderAltIncrement, circular: sliderKind == .circular)
+    }
+
     @nonobjc private final func layout(flipped: Bool) -> SliderLayout {
         SliderLayout(bounds: SliderRect(x: area.minX, y: area.minY, width: area.width, height: area.height), isVertical: isVertical, knobThickness: sliderKnobLength, isFlipped: flipped)
     }
