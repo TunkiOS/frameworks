@@ -492,13 +492,7 @@ extension AppKit::NSTextView {
       return Notification(name: name, object: message.textView, userInfo: info.isEmpty ? nil : info)
     }
   }
-    public var oldSelectedCharacterRange: Foundation::NSRange? {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSTextView.AppKit::DidChangeSelectionMessage? { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSTextView.AppKit::DidChangeSelectionMessage) -> Foundation::Notification { fatalError("not implemented") }
-  }
+  /// The typed form of `NSTextViewDidChangeTypingAttributesNotification`: what the notification carries, as properties.
   public struct DidChangeTypingAttributesMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = AppKit::NSTextView
     public static var name: Foundation::Notification.Foundation::Name {
