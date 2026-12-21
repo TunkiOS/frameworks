@@ -27,6 +27,7 @@
 #import <AppKit/NSParagraphStyle.h>
 #import <AppKit/NSProgressIndicator.h>
 #import <AppKit/NSResponder.h>
+#import <AppKit/NSSegmentedControl.h>
 #import <AppKit/NSScreen.h>
 #import <AppKit/NSStackView.h>
 #import <AppKit/NSVisualEffectView.h>
