@@ -3272,6 +3272,7 @@ extension AppKit::NSWindow.AppKit::Depth {
     let depth = __NSBestDepth(colorSpaceName, bitsPerSample, bitsPerPixel, isPlanar, &exact)
     return (depth, exact.boolValue)
   }
+  /// The depths windows can have on this machine.
   @available(swift 4)
   public static var availableDepths: [AppKit::NSWindow.AppKit::Depth] {
     get {
