@@ -30,7 +30,9 @@ What the library must keep to:
 - `NSEvent`: the event kinds, masks, modifier flags and phases with their
   values, and the read-only properties of key, mouse, scroll, gesture and
   application events. The base class is an application-defined event with
-  every detail zero; a subclass reports its own.
+  every detail zero; a subclass reports its own. `window` (by window number)
+  and `trackingArea`; the factory methods for mouse, key and other events,
+  and `subtype`.
 - `NSResponder`: the responder chain (`nextResponder`, not retained), first
   responder hand-over, every event message passed up the chain,
   `tryToPerform:with:`, key equivalents, service requestors and the undo
@@ -99,11 +101,14 @@ What the library must keep to:
 - `NSWindow`: frame and content rectangles by style, the content view,
   title, style, show and hide, key and main status, the first responder,
   the delegate protocol, the screen, and `sendEvent:` routing of mouse and
-  key events. It shows nothing; a platform backend reads the state.
+  key events. Its settings (level, movability, hiding, collection and
+  animation behavior, title visibility, toolbar style, subtitle, represented
+  file, sharing, size limits, increments and aspect ratios), centering,
+  cascading and constraining to a screen, backing conversions, child windows,
+  sheets with their completion handlers, and saved frames by name. It shows
+  nothing; a platform backend reads the state.
 - `NSScreen`: frame, visible frame, scale and name, which a backend sets
   through the `_compat` methods.
-- `NSEvent`: `window` (by window number) and `trackingArea`; the factory
-  methods for mouse, key and other events, and `subtype`.
 - `NSApplication`: the shared application, its delegate, activation policy,
   active, hidden and running state, `windows`, `keyWindow` and `mainWindow`,
   the event queue (`postEvent:atStart:`, `nextEvent`, `discardEvents`),
@@ -112,6 +117,12 @@ What the library must keep to:
   `applicationShouldTerminate:`. A platform backend feeds it through
   `_compatSetEventSource:`, `_compatSetActive:` and
   `_compatSetTerminationHandler:`; no operating system call is made here.
+  The modal loop (`runModalForWindow:`, `stopModal`, `abortModal`),
+  `orderedWindows` and `enumerateWindowsWithOptions:usingBlock:`, presentation
+  options, occlusion state, the services menu and provider as state,
+  `hideOtherApplications:`, `unhideAllApplications:` and
+  `preventWindowOrdering`. The application icon and attention requests are
+  under Dock below.
 - `NSMenu` and `NSMenuItem`: the item tree, titles, key equivalents and
   masks, target and action, state, enabled and hidden flags, separators,
   section headers, submenus, copying, change notifications, `update` with
@@ -121,20 +132,19 @@ What the library must keep to:
   submenus; the delegate's update, highlight, open and close messages; menu sizes and the font; the highlighted
   item; the remaining item properties; keyed coding of menus and items; and the menu bar model a backend reads
   through `_compatMenuBarEntries`, `_compatPrepareMenuBarMenuAtPath:` and `_compatChooseMenuBarItemAtPath:`.
-- `NSViewController`: view loading (`loadView` makes an empty view when there is no nib), `viewDidLoad` and the
-  appearance callbacks, the represented object, the title (which a window's content view controller gives the
+- `NSViewController`: view loading (`loadView` loads the controller's nib, the one a storyboard names or the one
+  named for its class, and makes an empty view when there is none), `viewDidLoad` and the appearance callbacks, the represented object, the title (which a window's content view controller gives the
   window), children, and presentation through an animator, as a sheet, as a window or in a popover, with
-  `dismissViewController:` and `dismissController:`.
-- `NSWindowController`: the window or its nib name, path and owner, the frame autosave name, cascading, the
-  document and the window title taken from it, and showing and closing. `NSWindow.contentViewController`,
+  `dismissViewController:` and `dismissController:`, the storyboard it came from and its segues.
+- `NSWindowController`: the window, given, made from a storyboard scene or loaded from its nib (by name or path,
+  with its owner as File's Owner), the frame autosave name, cascading, the document and the window title taken
+  from it, and showing and closing. `NSWindow.contentViewController`,
   `windowController` and `windowWithContentViewController:`, and title bar accessory controllers.
 - `NSSplitViewController` and `NSSplitViewItem` (the factories' sizing and collapsing values, toggling the sidebar
   and inspector), `NSTabViewController` (its items, selection and title), `NSPageController` (the arranged
   objects, history navigation, the delegate's controllers) and `NSTitlebarAccessoryViewController`.
 - `NSPopover`: showing against a rectangle of a view on the preferred edge or where the screen has room, content
   size, behavior, `performClose:` with the delegate's consent, and the show and close notifications.
-- `NSApplication`: `hideOtherApplications:`, `unhideAllApplications:`, `preventWindowOrdering` and
-  `applicationIconImage`.
 - `NSColor`: the device, calibrated, sRGB, Display P3, gray and CMYK
   factories, hue/saturation/brightness, the standard colors, and the named
   system colors with their light-appearance values.
@@ -164,8 +174,7 @@ What the library must keep to:
   `drawAtPoint:fromRect:operation:fraction:` and lock focus.
   `NSImageRep` and `NSBitmapImageRep` hold raw pixel buffers (chunky and planar
   layouts, the 32 byte row rule, 8 and 16 bit samples) with `colorAt`,
-  `setColor`, `getPixel`, `setPixel` and `CGImage`. There is no file format
-  code.
+  `setColor`, `getPixel`, `setPixel` and `CGImage`.
 - `NSGradient`: colors at locations in a color space (sRGB unless given), stops
   kept sorted, a lone color given a twin, `interpolatedColorAtLocation:`,
   drawing along a line, at an angle across a rectangle or path, between
@@ -173,7 +182,7 @@ What the library must keep to:
 - `NSShadow`: offset, blur radius and color (black at a third by default),
   `set` on the current context, copying and coding.
 - `NSColorList`: ordered named colors made by name and found by name, with
-  insertion, replacement, removal and change notifications, and `.clr` files
+  insertion (a key the list has moves to the index), replacement, removal and change notifications, and `.clr` files
   in the system's keyed-archive layout (read, written, found in the Colors
   folders and removed).
 - `NSColor` secure coding in the archive layout the system reads and writes
@@ -270,8 +279,8 @@ What the library must keep to:
   rules, sizing and actions. `NSPopUpButton`, `NSPopUpButtonCell`,
   `NSMenuItemCell`: items, the chosen item, pull-down menus, sizes.
   `NSComboBox`, `NSComboBoxCell`: their own list or a data source, the
-  chosen index and completion. `NSColorWell`, `NSColorList`, `NSPanel` and
-  `NSColorPanel`: the shared panel's color, action and settings.
+  chosen index and completion. `NSColorWell` and `NSColorPanel`: the shared
+  panel's color, action and settings, with the color lists it is given.
 - Bindings: `bind:toObject:withKeyPath:options:`, `unbind:`,
   `infoForBinding:`, `exposedBindings` and the editor protocols, for text
   fields, buttons, sliders, pop-ups, combo boxes, segmented controls,
@@ -284,8 +293,7 @@ What the library must keep to:
   mode, elements, calendar, locale and time zone.
 
 - Nibs and storyboards: `NSNib`, `-[NSBundle loadNibNamed:owner:topLevelObjects:]`,
-  `NSStoryboard`, `NSStoryboardSegue`, `NSViewController` and
-  `NSWindowController`. Compiled nibs are read in all three forms ibtool and
+  `NSStoryboard` and `NSStoryboardSegue`, with the controllers above. Compiled nibs are read in all three forms ibtool and
   older tools write (NIBArchive, keyed archives and typedstreams), flat or as
   `.nib` directories, from the bundle's resources and its Base and English
   localizations. Loading makes the objects through `-initWithCoder:` with a
@@ -296,7 +304,9 @@ What the library must keep to:
   action, runtime attribute and tool tip connections, sends `-awakeFromNib`
   and shows the windows marked visible. `-initWithCoder:` reads the archived
   state of `NSView`, `NSControl`, `NSButton`, `NSTextField`, the cells,
-  `NSMenu` (the main menu becomes the application's) and `NSMenuItem`. A
+  `NSMenu` (the main, services, help and windows menus become the
+  application's) and `NSMenuItem`; the other views and cells take their
+  view or cell state from it. A
   storyboard makes its controllers scene by scene, loads a view
   controller's view from its own nib when it is first asked for, and
   performs the segues of its triggers with `prepareForSegue:sender:`.
@@ -313,8 +323,9 @@ What the library must keep to:
   printing system's printer list, `NSPageLayout`, `NSPrintPanel` and
   `NSHelpManager`. There are no print or page setup dialogs: the panels
   answer at once as if accepted.
-- File panels: `NSPanel`, `NSSavePanel` and `NSOpenPanel` with the system's
-  defaults, allowed types and their delegate hooks. A panel shows nothing by
+- Panels: `NSPanel` (floating, key only if needed, working when modal, never
+  main), and `NSSavePanel` and `NSOpenPanel`, made with `init` or their
+  factory methods, with the system's defaults, allowed types and their delegate hooks. A panel shows nothing by
   itself: it asks the file chooser the platform installs in
   `AppKitPrivate.FileChoosers.current`, and cancels at once when none is
   installed.
@@ -331,9 +342,10 @@ What the library must keep to:
   toolbar is state only: nothing draws it yet, and there is no
   customization sheet.
 - Dock: `NSDockTile` for the application and for windows, the application
-  icon and user attention requests. The badge, the picture that `display`
-  renders from the content view, attention requests and Dock menu changes
-  go to the sink the platform installs in `AppKitPrivate.DockTileSinks.current`;
+  icon (`applicationIconImage`, kept as a copy, else the bundle's icon) and
+  user attention requests, numbered in order. The badge, the application
+  icon, the picture that `display` renders from the content view, attention
+  requests and Dock menu changes go to the sink the platform installs in `AppKitPrivate.DockTileSinks.current`;
   the default sink drops them.
 - Sharing: `NSSharingService` (block services, and the system's named
   services with the items each takes; Mail starts a message through a
@@ -351,9 +363,10 @@ builds the in-repo QuartzCore into the output directory first.
 
 The `NSApp` global and the exported string constants, notification names
 among them (Swift cannot define data symbols here; the notifications are
-posted under their documented names). Modal sessions and sheets,
-presentation options, service menus, the real
-effect of hiding and activating, and `applicationShouldTerminateAfterLastWindowClosed:`.
+posted under their documented names). Modal sessions other than
+`runModalForWindow:`, the effect of presentation options and of the services
+menu, the real effect of hiding and activating, and
+`applicationShouldTerminateAfterLastWindowClosed:`.
 In `NSMenu`: drawing the menus and the menu bar (a backend draws them from the
 state kept here), alternate items shown on a modifier, and status menus. In view
 controllers:
@@ -362,37 +375,35 @@ the split view and tab view themselves (`splitView`, `tabView`). In `NSPopover`:
 the arrow drawn, transient closing, detaching, and showing from a toolbar item. In
 `NSColor`: the remaining color-space integration and conversions (only the identity and
 the catalog values are exact), blended, highlighted and shadowed colors,
-pattern colors, dynamic and asset colors, and coding. In drawing: bitmap
-contexts of 16 bit, floating point, planar or unpremultiplied pixels, PDF and
-EPS output, printing, gradients, shadows, `imageWithSize:drawingHandler:`,
+pattern colors, and dynamic and asset colors. In drawing: bitmap
+contexts of 16 bit, floating point, planar or unpremultiplied pixels, EPS
+output, `imageWithSize:drawingHandler:`,
 glyph methods of `NSBezierPath`, layer contents and layer drawing (a view is
 drawn by its `drawRect:` alone), and `NSWindow` contexts on a screen. In text:
 `NSStringDrawingContext`, laying text out at tab stops and in lists and
 blocks, the Swift `String` forms of
-the drawing methods, `NSAttributedString(attachment:)` as an initializer and
-`NSLayoutManager`; line heights and pixel placement follow the system's for
+the drawing methods and `NSAttributedString(attachment:)` as an initializer;
+line heights and pixel placement follow the system's for
 the fonts tried and are not exact for every font. `NSEvent.enterExit` events. Reading a component that
 a color does not have, or giving a factory a bad kind, gives 0 or nil here
 where the Mac raises. `NSView.performKeyEquivalent:` does not reach subviews.
 Cursors made from an image, and showing any cursor. In `NSView`: the
 frame and bounds change notifications, layout regions, the safe area a window's title bar and toolbar add, the focus ring, tool tips, dragging, snapshots
-and the key view loop. In `NSWindow`: levels, sheets,
-animation, the frame autosave, minimum and maximum sizes as a constraint,
+and the key view loop. In `NSWindow`: the effect of levels and collection
+behavior, animation, minimum and maximum sizes as a constraint on resizing,
 full screen and key equivalents. In
 `NSEvent`: CoreGraphics events, tablet and touch
 details, swipe tracking, copying and coding. In `NSResponder`: the menu, key
-interpretation and the standard key bindings, and error presentation. In `NSImage`:
-reading and writing image files (TIFF, PNG and the others), the pictures of
-the standard named images and copying, since the repository has no ImageIO. In `NSFont`: metrics
+interpretation outside text views, and error presentation. In `NSImage`:
+the pictures of the standard named images, and copying. In `NSFont`: metrics
 other than the system face, Helvetica and Menlo, `preferredFontForTextStyle:`
 and glyph metrics. In the controls: the
 convenience constructors that size a field to its text do not (frames stay
 zero), attributed strings in the field editor,
 `setCellClass:`, `NSColorSpaceName` constants other than the RGB and white
-ones, encoding (decoding from nibs is done), accessibility, and the other controls (`NSSecureTextField`,
-`NSSearchField` and so on). Menus and combo box lists are never shown or
-tracked; the color panel draws no pickers; color list files are neither read
-nor written. In tables: the inset style's padding, `scrollRowToVisible:`,
+ones, encoding (decoding from nibs is done), accessibility, and the other
+controls (`NSSearchField` and so on). Combo box lists are never shown or
+tracked; the color panel draws no pickers. In tables: the inset style's padding, `scrollRowToVisible:`,
 real in-place editing, drag and drop, table bindings, hidden rows, column
 selection, dragging and resizing, and cell view reuse by identifier
 (`NSView.identifier` is still a placeholder). In collection views: the flow
@@ -405,9 +416,7 @@ and `NSImage(named:)` as initializers; here they are class methods
 `NSImage.imageNamed(_:)`), because an implemented initializer cannot stand for
 a class method. In scrolling: touch and trackpad gestures beyond the scroll wheel, and
 drawing of scrollers and rulers. `NSSplitView` stores its autosave name
-without saving positions. `NSTabViewItem`'s view controller is the
-placeholder `NSViewController` until view controllers are implemented, and
-tabs are not drawn. `NSGridRow`, `NSGridColumn` and `NSGridCell` made directly
+without saving positions. Tabs are not drawn. `NSGridRow`, `NSGridColumn` and `NSGridCell` made directly
 rather than by their grid view are not refused as on the Mac.
 In nibs and storyboards: Cocoa bindings are read but not made; segues
 other than a custom one's handler show their destination in a window of its
