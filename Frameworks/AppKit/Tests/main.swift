@@ -65,6 +65,7 @@ runSoundTests()
 runToolbarTests()
 runDockTileTests()
 runSharingTests()
+runImageRepTests()
 runAppSettingsTests()
 if failures == 0 { print("ok") }
 exit(failures == 0 ? 0 : 1)
