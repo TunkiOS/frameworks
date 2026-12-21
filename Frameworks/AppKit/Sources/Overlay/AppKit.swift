@@ -3289,7 +3289,12 @@ extension AppKit::NSWindow.AppKit::Depth {
 @available(macOS, introduced: 10.9, deprecated: 14.0, message: "Use NSCursor.disappearingItemCursor instead")
 extension AppKit::NSAnimationEffect {
   @available(swift 4)
-  public func show(centeredAt centerLocation: Foundation::NSPoint, size: Foundation::NSSize, completionHandler: @escaping () -> Swift::Void = { }) { fatalError("not implemented") }
+  /// Plays the effect centered at the point, in screen coordinates, at the size; the handler runs when it ends.
+  public func show(centeredAt centerLocation: Foundation::NSPoint, size: Foundation::NSSize, completionHandler: @escaping () -> Swift::Void = { }) {
+    let ending = AnimationEffectEnding(completionHandler)
+    // The ending object is the context, retained until the effect calls it back.
+    NSShowAnimationEffect(self, centerLocation, size, ending, #selector(AnimationEffectEnding.effectDidEnd(_:)), Swift::Unmanaged.passRetained(ending).toOpaque())
+  }
 }
 @available(macOS 10.9, *)
 extension AppKit::NSSound {
