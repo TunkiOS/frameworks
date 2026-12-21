@@ -5696,8 +5696,10 @@ extension AppKit::NSTextField {
   @_Concurrency::MainActor func textField(_ textField: AppKit::NSTextField, didSelect item: Self.Item)
 }
 extension AppKit::NSTextSuggestionsDelegate {
+  /// Completes the field's text with the suggestion's title.
   @available(macOS 15.0, *)
-  @_Concurrency::MainActor public func textField(_ textField: AppKit::NSTextField, textCompletionFor item: Self.Item) -> Swift::String? { fatalError("not implemented") }
+  @_Concurrency::MainActor public func textField(_ textField: AppKit::NSTextField, textCompletionFor item: Self.Item) -> Swift::String? { item.title }
+  /// Does nothing when a suggestion is chosen.
   @available(macOS 15.0, *)
   @_Concurrency::MainActor public func textField(_ textField: AppKit::NSTextField, didSelect item: Self.Item) { fatalError("not implemented") }
 }
