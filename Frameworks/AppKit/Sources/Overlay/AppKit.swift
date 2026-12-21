@@ -5434,8 +5434,9 @@ extension AppKit::NSComboBox {
   }
   /// The typed form of `NSComboBoxWillDismissNotification`: what the notification carries, as properties.
   public struct WillDismissMessage {
+    /// The name of the notification this message is posted as.
     public static var name: Foundation::Notification.Foundation::Name {
-    get { fatalError("not implemented") }
+    get { Notification.Name("NSComboBoxWillDismissNotification") }
   }
     public var comboBox: AppKit::NSComboBox {
     get { fatalError("not implemented") }
