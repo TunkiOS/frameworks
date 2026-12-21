@@ -635,6 +635,7 @@ extension AppKit::NSViewInvalidating where Self == AppKit::NSView.AppKit::Invali
 extension AppKit::NSView {
   @available(swift 5.1)
   @available(macOS 12, *)
+  /// The invalidations an `Invalidating` property can apply.
   public enum Invalidations {
     public struct Display : AppKit::NSViewInvalidating {
       public init() { fatalError("not implemented") }
