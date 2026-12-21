@@ -9,23 +9,23 @@ NS_ASSUME_NONNULL_BEGIN
 typedef CGFloat NSFontWeight NS_TYPED_EXTENSIBLE_ENUM NS_SWIFT_NAME(NSFont.Weight);
 
 /// The thinnest weight.
-static const NSFontWeight NSFontWeightUltraLight NS_SWIFT_NAME(ultraLight) = -0.8;
+extern const NSFontWeight NSFontWeightUltraLight NS_SWIFT_NAME(ultraLight);
 /// A very thin weight.
-static const NSFontWeight NSFontWeightThin NS_SWIFT_NAME(thin) = -0.6;
+extern const NSFontWeight NSFontWeightThin NS_SWIFT_NAME(thin);
 /// A light weight.
-static const NSFontWeight NSFontWeightLight NS_SWIFT_NAME(light) = -0.4;
+extern const NSFontWeight NSFontWeightLight NS_SWIFT_NAME(light);
 /// The normal weight.
-static const NSFontWeight NSFontWeightRegular NS_SWIFT_NAME(regular) = 0.0;
+extern const NSFontWeight NSFontWeightRegular NS_SWIFT_NAME(regular);
 /// A little heavier than regular.
-static const NSFontWeight NSFontWeightMedium NS_SWIFT_NAME(medium) = 0.23;
+extern const NSFontWeight NSFontWeightMedium NS_SWIFT_NAME(medium);
 /// Heavier than medium.
-static const NSFontWeight NSFontWeightSemibold NS_SWIFT_NAME(semibold) = 0.3;
+extern const NSFontWeight NSFontWeightSemibold NS_SWIFT_NAME(semibold);
 /// The usual bold.
-static const NSFontWeight NSFontWeightBold NS_SWIFT_NAME(bold) = 0.4;
+extern const NSFontWeight NSFontWeightBold NS_SWIFT_NAME(bold);
 /// Heavier than bold.
-static const NSFontWeight NSFontWeightHeavy NS_SWIFT_NAME(heavy) = 0.56;
+extern const NSFontWeight NSFontWeightHeavy NS_SWIFT_NAME(heavy);
 /// The heaviest weight.
-static const NSFontWeight NSFontWeightBlack NS_SWIFT_NAME(black) = 0.62;
+extern const NSFontWeight NSFontWeightBlack NS_SWIFT_NAME(black);
 
 /// A typeface at a size. This holds the name, the size and the metrics of the
 /// font as plain values; it has no glyphs and measures no text. The system
