@@ -405,8 +405,8 @@ What the library must keep to:
   from Core Graphics events, the pointer, buttons and modifiers the
   application last sent, local monitors (global monitors never fire),
   periodic events, and the standard intervals.
-- `NSResponder`: key interpretation by the standard key bindings, the menu,
-  user activity and touch bar (made once by `makeTouchBar`).
+- `NSResponder`: key interpretation by the standard key bindings, the menu
+  and user activity (its touch bar is under Touch Bar below).
 - `NSScreen`: depth, device description, colour space, backing alignment,
   safe area and the extended range and refresh figures of a plain screen.
 - `NSApplication`: modal sessions, old-style sheets with a delegate's
