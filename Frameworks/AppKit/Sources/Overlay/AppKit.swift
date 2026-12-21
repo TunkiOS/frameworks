@@ -4614,6 +4614,7 @@ extension AppKit::NSEvent.AppKit::SpecialKey {
 }
 @available(macOS 27.0, *)
 extension AppKit::NSBrowser {
+  /// The typed form of `NSBrowserColumnConfigurationDidChangeNotification`: what the notification carries, as properties.
   public struct ColumnConfigurationDidChangeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = AppKit::NSBrowser
     public static var name: Foundation::Notification.Foundation::Name {
