@@ -1,3 +1,5 @@
+#import <TargetConditionals.h>
+#if TARGET_OS_OSX
 #import <AppKit/AppKit.h>
 
 NS_ASSUME_NONNULL_BEGIN
@@ -43,3 +45,4 @@ static NSDate *_Nullable modificationDateOfFile(NSURL *url) {
 @end
 
 NS_ASSUME_NONNULL_END
+#endif
