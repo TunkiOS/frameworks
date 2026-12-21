@@ -390,7 +390,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSViewCornerRadii;
 @class NSViewCornerRadius;
 @class NSViewLayoutRegion;
-@class NSVisualEffectView;
 @class NSWindow;
 @class NSWindowController;
 @class NSWindowTab;
