@@ -1,4 +1,5 @@
 #if os(macOS)
+import AppKitPrivate
 import Foundation
 
 // A segmented control forwards everything to its segmented cell.
@@ -6,6 +7,8 @@ import Foundation
 @objc @implementation
 extension NSSegmentedControl {
     private var segmentedCell: NSSegmentedCell? { cell as? NSSegmentedCell }
+    /// The segment the mouse went down in, while it is down.
+    @nonobjc private final var trackedSegment: Int?
 
     /// A control with a text segment for each label.
     @objc(segmentedControlWithLabels:trackingMode:target:action:) class func segmentedControl(labels: [String], trackingMode: NSSegmentedControl.SwitchTracking, target: Any?, action: Selector?) -> NSSegmentedControl {
@@ -93,5 +96,45 @@ extension NSSegmentedControl {
     @objc(setTag:forSegment:) func setTag(_ tag: Int, forSegment segment: Int) { segmentedCell?.setTag(tag, forSegment: segment) }
     /// A segment's tag.
     @objc(tagForSegment:) func tag(forSegment segment: Int) -> Int { segmentedCell?.tag(forSegment: segment) ?? 0 }
+    // MARK: Mouse
+
+    /// The segment under a point in the control, if it is one the user can press.
+    @nonobjc private final func pressableSegment(at point: NSPoint) -> Int? {
+        guard let cell = segmentedCell else { return nil }
+        let widths = (0..<cell.segmentCount).map { Double(cell.width(forSegment: $0)) }
+        guard let index = SegmentLayout.segment(at: Double(point.x), y: Double(point.y), widths: widths, in: LayoutRect(bounds)),
+              cell.isEnabled(forSegment: index) else { return nil }
+        return index
+    }
+
+    /// Notes the segment the mouse went down in and shows the control pressed.
+    @objc(mouseDown:) public override func mouseDown(with event: NSEvent) {
+        guard isEnabled, let index = pressableSegment(at: convert(event.locationInWindow, from: nil)) else {
+            super.mouseDown(with: event)
+            return
+        }
+        trackedSegment = index
+        isHighlighted = true
+    }
+
+    /// Following the mouse changes nothing until it comes up.
+    @objc(mouseDragged:) public override func mouseDragged(with event: NSEvent) {
+        if trackedSegment == nil { super.mouseDragged(with: event) }
+    }
+
+    /// The release applies the click to the segment the mouse went down in and sends the action; a momentary control lets the segment go afterwards.
+    /// QUIRK: the segment pressed counts wherever the mouse comes up, over another segment, beside or above the control; observed on macOS 27.0.1 by clicking an NSSegmentedControl, pinned by SegmentTests.
+    @objc(mouseUp:) public override func mouseUp(with event: NSEvent) {
+        guard let pressed = trackedSegment, let cell = segmentedCell else {
+            super.mouseUp(with: event)
+            return
+        }
+        trackedSegment = nil
+        isHighlighted = false
+        cell.press(segment: pressed)
+        needsDisplay = true
+        _ = sendAction(action, to: target)
+        cell.releasePress()
+    }
 }
 #endif
