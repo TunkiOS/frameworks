@@ -19,6 +19,7 @@ extension NSPopover {
     private var preferredEdge: NSRectEdge = .minY
     /// The window the content shows in while the popover is shown.
     private var popoverWindow: NSWindow?
+    private var fullSizeContent = false
     /// The side of the window the arrow is on, and its tip's place along that side.
     private final var arrow: (edge: Int, tip: Double) = (3, 0)
 
@@ -124,6 +125,25 @@ extension NSPopover {
         window.setFrame(frame, display: false)
         let margin = CGFloat(PopoverPlacement.margin)
         popoverContent?.viewIfLoaded?.frame = NSRect(x: margin, y: margin, width: popoverContentSize.width, height: popoverContentSize.height)
+    }
+
+    @objc var hasFullSizeContent: Bool {
+        get { fullSizeContent }
+        set { fullSizeContent = newValue }
+    }
+
+    /// Shows the content below the item's view, or below the top edge of the window whose toolbar holds the item.
+    @objc(showRelativeToToolbarItem:) func show(relativeTo toolbarItem: NSToolbarItem) {
+        guard let window = NSApplication.shared.windows.first(where: { $0.toolbar?.items.contains { $0 === toolbarItem } ?? false }) else {
+            NSException(name: .invalidArgumentException, reason: "\(toolbarItem) is not in the toolbar of a window").raise()
+            return
+        }
+        if let view = toolbarItem.view, view.window === window {
+            show(relativeTo: view.bounds, of: view, preferredEdge: view.isFlipped ? .maxY : .minY)
+        } else if let content = window.contentView {
+            let top = NSRect(x: content.bounds.midX, y: content.isFlipped ? content.bounds.minY : content.bounds.maxY - 1, width: 1, height: 1)
+            show(relativeTo: top, of: content, preferredEdge: content.isFlipped ? .minY : .maxY)
+        }
     }
 
     /// Closes the popover if the delegate agrees.
