@@ -2754,6 +2754,7 @@ extension Foundation::AttributeScopes.AppKit::AppKitAttributes {
     /// The key the attribute has in an `NSAttributedString`.
     public static var name: Swift::String { "NSTextAlternatives" }
   }
+  /// The attribute key: A glyph that stands in for the run's characters.
   @frozen public enum GlyphInfoAttribute : Foundation::CodableAttributedStringKey {
     public typealias Value = AppKit::NSGlyphInfo
     public static var name: Swift::String { fatalError("not implemented") }
