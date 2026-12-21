@@ -5535,7 +5535,12 @@ public struct NSSuggestionItem<SuggestionItemType> {
 }
 @available(macOS 15.0, *)
 extension AppKit::NSSuggestionItem : Swift::Equatable where SuggestionItemType : Swift::Equatable {
-  public static func == (lhs: AppKit::NSSuggestionItem<SuggestionItemType>, rhs: AppKit::NSSuggestionItem<SuggestionItemType>) -> Swift::Bool { fatalError("not implemented") }
+  /// Whether the suggestions have equal values, titles with their attributes, secondary titles
+  /// and tool tips; the images are not compared.
+  public static func == (lhs: AppKit::NSSuggestionItem<SuggestionItemType>, rhs: AppKit::NSSuggestionItem<SuggestionItemType>) -> Swift::Bool {
+    lhs.representedValue == rhs.representedValue && lhs.attributedTitle == rhs.attributedTitle
+      && lhs.attributedSecondaryTitle == rhs.attributedSecondaryTitle && lhs.toolTip == rhs.toolTip
+  }
 }
 @available(macOS 15.0, *)
 extension AppKit::NSSuggestionItem : Swift::Hashable where SuggestionItemType : Swift::Hashable {
