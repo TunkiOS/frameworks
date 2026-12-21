@@ -34,7 +34,7 @@ NS_SWIFT_UI_ACTOR
 /// The configuration of a symbol image, or nil.
 @property (nullable, copy) NSImageSymbolConfiguration *symbolConfiguration;
 /// The color template images are drawn in, or nil for the default.
-@property (nullable, copy) NSColor *contentTintColor;
+@property (nullable, copy) NSColor *contentTintColor API_UNAVAILABLE(macCatalyst);
 /// Whether an animated picture plays.
 @property BOOL animates;
 /// Whether the picture can be cut, copied and pasted.
