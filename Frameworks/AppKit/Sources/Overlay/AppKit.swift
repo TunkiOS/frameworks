@@ -1496,6 +1496,8 @@ extension AppKit::NSAppKitVersion {
   }
 }
 @available(macOS 11.0, *)
+/// The data source of a table view that shows a snapshot: it becomes the table's data source, and applying a snapshot reloads the table.
+/// With a section header provider, each section takes a row of its own before its items.
 open class NSTableViewDiffableDataSource<SectionIdentifierType, ItemIdentifierType> : ObjectiveC::NSObject, AppKit::NSTableViewDataSource where SectionIdentifierType : Swift::Hashable, ItemIdentifierType : Swift::Hashable {
   public typealias CellProvider = (_ tableView: AppKit::NSTableView, _ tableColumn: AppKit::NSTableColumn, _ row: Swift::Int, _ identifier: ItemIdentifierType) -> AppKit::NSView
   public typealias SectionHeaderViewProvider = (_ tableView: AppKit::NSTableView, _ row: Swift::Int, _ identifier: SectionIdentifierType) -> AppKit::NSView
