@@ -137,3 +137,24 @@ private func units(_ s: String) -> [UInt16] { Array(s.utf16) }
                                               exclusions: [CGRect(x: 20, y: 0, width: 10, height: 10)])
     #expect(clear.fragment == CGRect(x: 0, y: 20, width: 50, height: 10))
 }
+
+@Test func selectionMovement() {
+    let text = units("one two\nthree")
+    var s = TextSelection(location: 4, length: 0)
+    #expect(s.movingEnd == 4)
+    #expect(s.collapsedMove(left: false, in: text) == 5)
+    #expect(s.word(forward: true, in: text) == 7)
+    s.move(to: 7, extending: true, textLength: text.count)
+    #expect(s.location == 4 && s.length == 3 && s.anchor == 4 && s.movingEnd == 7)
+    #expect(s.collapsedMove(left: true, in: text) == 4 && s.collapsedMove(left: false, in: text) == 7)
+    s.move(to: 1, extending: true, textLength: text.count)
+    #expect(s.location == 1 && s.length == 3 && s.movingEnd == 1)
+    s.move(to: 99, extending: false, textLength: text.count)
+    #expect(s.location == text.count && s.length == 0)
+    #expect(s.deletionRange(to: 3) == (3, text.count - 3))
+    var t = TextSelection(location: 2, length: 4)
+    t.clamp(toLength: 3)
+    #expect(t.location == 2 && t.length == 1)
+    t.select(location: 1, length: 100, textLength: 3)
+    #expect(t.length == 2 && t.anchor == 1)
+}
