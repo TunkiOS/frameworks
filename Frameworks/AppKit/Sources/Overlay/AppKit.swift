@@ -2914,7 +2914,14 @@ extension AppKit::NSScreen {
   }
 }
 @available(macOS 26.0, *)
+/// A badge on an item such as a toolbar item: a count, a short text, or a plain indicator.
 public struct NSItemBadge : Swift::Equatable {
+  /// The text the badge shows.
+  private var label: Swift::String
+  /// The count it shows, for a count badge.
+  private var number: Swift::Int?
+  fileprivate init(label: Swift::String, number: Swift::Int?) { self.label = label; self.number = number }
+  /// A badge showing the count, formatted as a number for the current locale ("1,000").
   @available(macOS 26.0, *)
   public static func count(_ count: Swift::Int) -> AppKit::NSItemBadge { fatalError("not implemented") }
   @available(macOS 26.0, *)
