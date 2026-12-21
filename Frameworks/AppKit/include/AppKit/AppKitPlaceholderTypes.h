@@ -53,7 +53,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSAppearance;
 @class NSAppleEventDescriptor;
 @class NSArray;
-@class NSArrayController;
 @class NSAttributeDescription;
 @class NSAttributedString;
 @class NSBackgroundExtensionView;
@@ -91,9 +90,7 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSCollectionViewCompositionalLayout;
 @class NSCollectionViewCompositionalLayoutConfiguration;
 @class NSCollectionViewDiffableDataSource;
-@class NSCollectionViewFlowLayout;
 @class NSCollectionViewFlowLayoutInvalidationContext;
-@class NSCollectionViewGridLayout;
 @class NSCollectionViewItem;
 @class NSCollectionViewLayout;
 @class NSCollectionViewLayoutAttributes;
@@ -107,12 +104,9 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSColorPickerTouchBarItem;
 @class NSColorSampler;
 @class NSColorSpace;
-@class NSColorWell;
 @class NSComboBox;
-@class NSComboBoxCell;
 @class NSComboButton;
 @class NSControl;
-@class NSController;
 @class NSCursor;
 @class NSCustomImageRep;
 @class NSCustomTouchBarItem;
@@ -145,7 +139,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSFontDescriptor;
 @class NSFontManager;
 @class NSFontPanel;
-@class NSForm;
 @class NSFormCell;
 @class NSFormatter;
 @class NSGestureRecognizer;
@@ -163,7 +156,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSHapticFeedbackManager;
 @class NSHelpManager;
 @class NSImage;
-@class NSImageCell;
 @class NSImageRep;
 @class NSImageSymbolConfiguration;
 @class NSImageView;
@@ -190,7 +182,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSMenu;
 @class NSMenuItem;
 @class NSMenuItemBadge;
-@class NSMenuItemCell;
 @class NSMenuToolbarItem;
 @class NSMovie;
 @class NSMutableArray;
@@ -205,7 +196,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSNibOutletConnector;
 @class NSNotification;
 @class NSNotificationCenter;
-@class NSObjectController;
 @class NSOpenGLContext;
 @class NSOpenGLLayer;
 @class NSOpenGLPixelBuffer;
@@ -214,7 +204,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSOpenPanel;
 @class NSOperationQueue;
 @class NSOrthography;
-@class NSOutlineView;
 @class NSPDFImageRep;
 @class NSPDFInfo;
 @class NSPDFPanel;
@@ -233,7 +222,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSPersistentDocument;
 @class NSPickerTouchBarItem;
 @class NSPointerArray;
-@class NSPopUpButton;
 @class NSPopUpButtonCell;
 @class NSPopover;
 @class NSPopoverTouchBarItem;
@@ -373,7 +361,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSUndoManager;
 @class NSUserActivity;
 @class NSUserDefaults;
-@class NSUserDefaultsController;
 @class NSUserInterfaceCompressionOptions;
 @class NSValue;
 @class NSView;
@@ -452,8 +439,6 @@ NS_ASSUME_NONNULL_BEGIN
 @protocol NSDraggingInfo;
 @protocol NSDraggingSource;
 @protocol NSDrawerDelegate;
-@protocol NSEditor;
-@protocol NSEditorRegistration;
 @protocol NSExtensionRequestHandling;
 @protocol NSFilePromiseProviderDelegate;
 @protocol NSFontChanging;
@@ -499,7 +484,6 @@ NS_ASSUME_NONNULL_BEGIN
 @protocol NSSpringLoadingDestination;
 @protocol NSStackViewDelegate;
 @protocol NSStandardKeyBindingResponding;
-@protocol NSStatusItemExpandedInterfaceDelegate;
 @protocol NSTabViewDelegate;
 @protocol NSTableViewDataSource;
 @protocol NSTableViewDelegate;
@@ -1865,8 +1849,6 @@ typedef void (^NSCollectionLayoutSectionVisibleItemsInvalidationHandler)(NSArray
 typedef NSArray<NSCollectionLayoutGroupCustomItem *> * _Nonnull (^NSCollectionLayoutGroupCustomItemProvider)(id<NSCollectionLayoutEnvironment> _Nonnull __strong);
 
 typedef NSString *NSCollectionViewTransitionLayoutAnimatedKey __attribute__((swift_bridged_typedef)) __attribute__((swift_name("NSCollectionViewTransitionLayout.AnimatedKey")));
-typedef NSCollectionViewItem * _Nullable (^NSCollectionViewDiffableDataSourceItemProvider)(NSCollectionView * _Nonnull __strong, NSIndexPath * _Nonnull __strong, id _Nonnull __strong);
-
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) NSHorizontalDirections : NSUInteger;
 
 typedef enum NSHorizontalDirections NSHorizontalDirections;
@@ -2425,12 +2407,6 @@ static const NSColorPanelMode NSCrayonModeColorPanel = NSColorPanelModeCrayon;
 enum __attribute__((enum_extensibility(open))) NSColorWellStyle : NSInteger;
 
 typedef enum NSColorWellStyle NSColorWellStyle;
-
-enum __attribute__((swift_name("NSColorWell.Style"))) NSColorWellStyle : NSInteger {
- NSColorWellStyleDefault = 0,
- NSColorWellStyleMinimal ,
- NSColorWellStyleExpanded
-};
 
 enum __attribute__((enum_extensibility(closed))) NSCursorFrameResizePosition : NSUInteger;
 
@@ -3507,18 +3483,6 @@ enum __attribute__((swift_name("NSTabViewItem.State"))) NSTabState : NSUInteger 
  NSSelectedTab = 0,
  NSBackgroundTab = 1,
  NSPressedTab = 2
-};
-
-static const CGFloat NSVariableStatusItemLength = -1.;
-
-static const CGFloat NSSquareStatusItemLength = -2.;
-
-typedef NSString *NSStatusItemAutosaveName __attribute__((swift_bridged_typedef)) __attribute__((swift_name("NSStatusItem.AutosaveName")));
-enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSStatusItem.Behavior"))) NSStatusItemBehavior : NSUInteger;
-typedef enum NSStatusItemBehavior NSStatusItemBehavior __attribute__((swift_name("NSStatusItem.Behavior")));
-enum __attribute__((swift_name("NSStatusItem.Behavior"))) NSStatusItemBehavior : NSUInteger {
- NSStatusItemBehaviorRemovalAllowed = (1 << 1),
- NSStatusItemBehaviorTerminationOnRemoval = (1 << 2)
 };
 
 typedef NSString *NSSoundName __attribute__((swift_bridged_typedef)) __attribute__((swift_name("NSSound.Name")));
