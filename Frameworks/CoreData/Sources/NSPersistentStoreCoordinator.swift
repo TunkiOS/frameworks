@@ -65,6 +65,20 @@ extension NSPersistentStoreCoordinator {
     /// in memory. Binary and XML stores are kept in memory too.
     @objc(addPersistentStoreWithType:configuration:URL:options:error:)
     func addPersistentStore(ofType storeType: String, configurationName configuration: String?, at storeURL: URL?, options: [AnyHashable : Any]? = nil) throws -> NSPersistentStore {
+        if StoreFiles.engineType(storeType) == nil, let storeClass = CustomStores.storeClass(for: storeType) {
+            let store = try CustomStores.add(storeClass, type: storeType, to: self, configuration: configuration, url: storeURL, options: options)
+            addedStores.append(store)
+            do {
+                try CustomStores.load(store, coordinator: self)
+            } catch {
+                addedStores.removeAll { $0 === store }
+                if let engineStore = store.engineStore { engineCoordinator.removeStore(engineStore) }
+                throw error
+            }
+            store.didAdd(to: self)
+            postStoresDidChange([NSAddedPersistentStoresKey: [store]])
+            return store
+        }
         guard var engineType = StoreFiles.engineType(storeType) else { throw StoreFiles.invalidType(storeType) }
         // QUIRK: an SQLite store at /dev/null works and keeps its rows in memory (programs use it for
         // previews), still reporting the SQLite type. Observed on macOS 27 by adding such a store,
