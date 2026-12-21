@@ -5097,6 +5097,7 @@ extension AppKit::NSMenuItem {
   /// The older name of `sectionHeader(title:)`.
   @available(*, deprecated, renamed: "sectionHeader(title:)", message: "Use sectionHeader(title:) instead.")
   public static func sectionHeader(withTitle title: Swift::String) -> AppKit::NSMenuItem { __sectionHeader(withTitle: title) }
+  /// A disabled item that heads a section of a menu with the title.
   public static func sectionHeader(title: Swift::String) -> AppKit::NSMenuItem { __sectionHeader(withTitle: title) }
 }
 @available(macOS 14.0, *)
