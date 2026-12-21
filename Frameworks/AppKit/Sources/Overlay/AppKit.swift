@@ -3656,6 +3656,7 @@ extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Sel
 }
 @available(macOS 27.0, *)
 extension AppKit::NSPopover {
+  /// The typed form of `NSPopoverWillShowNotification`: what the notification carries, as properties.
   public struct WillShowMessage {
     public static var name: Foundation::Notification.Foundation::Name {
     get { fatalError("not implemented") }
