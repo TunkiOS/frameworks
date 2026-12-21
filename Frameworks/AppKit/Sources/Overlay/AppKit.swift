@@ -1061,6 +1061,7 @@ extension AppKit::NSOutlineView {
     @available(macOS 27.0, *)
     public typealias Subject = AppKit::NSOutlineView
   }
+  /// The typed form of `NSOutlineViewColumnDidMoveNotification`: what the notification carries, as properties.
   public struct ColumnDidMoveMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = AppKit::NSOutlineView
     public static var name: Foundation::Notification.Foundation::Name {
