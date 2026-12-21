@@ -67,9 +67,9 @@ func runDisplayLinkTests() {
     link.preferredFramesPerSecond = 240
     check(abs(link.duration - 1.0 / 60) < 1e-9, "the display's rate is the most")
 
-    link.preferredFrameRateRange = CAFrameRateRange(minimum: 20, maximum: 40, preferred: 30)
+    link.preferredFrameRateRange = CAFrameRateRange(minimum: 20, maximum: 40, __preferred: 30)
     check(link.preferredFramesPerSecond == 30, "the preferred rate of a range sets the rate")
-    link.preferredFrameRateRange = CAFrameRateRange(minimum: 10, maximum: 20, preferred: 0)
+    link.preferredFrameRateRange = CAFrameRateRange(minimum: 10, maximum: 20, __preferred: 0)
     check(link.preferredFramesPerSecond == 20, "else its maximum")
     link.frameInterval = 3
     check(link.preferredFramesPerSecond == 20, "an interval of 3 is 20 a second")
