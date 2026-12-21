@@ -5,6 +5,7 @@ enum GLSLBuiltin: String {
     case abs, sign, floor, ceil, fract, trunc, round, mod, min, max, clamp, mix, step, smoothstep
     case length, distance, dot, cross, normalize, reflect, refract, faceforward
     case matrixCompMult, transpose
+    case lessThan, lessThanEqual, greaterThan, greaterThanEqual, equal, notEqual, any, all, not
     case texture2D, texture
     case SKDefaultShading
 }
@@ -24,7 +25,9 @@ indirect enum GLSLExpression {
     case call([Int], [GLSLExpression])
     case builtin(GLSLBuiltin, [GLSLExpression])
     case construct(GLSLType, [GLSLExpression])
-    case swizzle(GLSLExpression, [Int])
+    /// A member of a structure, or the components of a vector when the name is a swizzle
+    /// of one; the value of the base decides which.
+    case member(GLSLExpression, name: String, swizzle: [Int]?)
     case index(GLSLExpression, GLSLExpression)
     /// `target = value`, or `target op= value` when an operator is given.
     case assign(GLSLBinaryOperator?, GLSLExpression, GLSLExpression)
