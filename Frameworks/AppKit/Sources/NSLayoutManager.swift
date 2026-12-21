@@ -49,12 +49,61 @@ extension NSLayoutManager {
     private var hyphenates = false
     private var nonContiguous = false
     private var background = true
+    private var attachmentScaling = NSImageScaling.scaleNone
+    private var heldTypesetter: NSTypesetter?
+    private var behavior = defaultBehavior
+    private var screenFonts = false
+    private var hyphenation: Float = 0
 
     /// A layout manager with no text.
     @objc override init() { super.init() }
 
     /// Reads nothing: the text system is rebuilt by its owner.
     @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init() }
+
+    // MARK: Settings kept for the program
+
+    /// How attachments are scaled.
+    @objc var defaultAttachmentScaling: NSImageScaling {
+        get { attachmentScaling }
+        set { attachmentScaling = newValue }
+    }
+    /// The typesetter, the shared one unless set.
+    @objc var typesetter: NSTypesetter {
+        get { heldTypesetter ?? NSATSTypesetter.shared }
+        set { heldTypesetter = newValue }
+    }
+    /// The behavior.
+    @objc var typesetterBehavior: NSLayoutManager.TypesetterBehavior {
+        get { behavior }
+        set { behavior = newValue }
+    }
+    /// The first container's text view, not retained.
+    @objc unowned(unsafe) var firstTextView: NSTextView?
+    /// The first container's text view, not retained.
+    @objc unowned(unsafe) var textViewForBeginningOfSelection: NSTextView?
+
+    /// Follows the first container's text view.
+    @nonobjc private final func refreshTextViews() {
+        let view = containers.first?.textView
+        setStoredProperty(of: self, setter: "setFirstTextView:", to: view)
+        setStoredProperty(of: self, setter: "setTextViewForBeginningOfSelection:", to: view)
+    }
+    /// Whether screen fonts are used.
+    /// QUIRK: no by default; observed on macOS 27.0.1, pinned by TextKitTests.
+    @objc var usesScreenFonts: Bool {
+        get { screenFonts }
+        set { screenFonts = newValue }
+    }
+    /// The font itself.
+    @objc(substituteFontForFont:) func substituteFont(for originalFont: NSFont) -> NSFont { originalFont }
+    /// Zero.
+    @objc(intAttribute:forGlyphAtIndex:) func intAttribute(_ attributeTag: Int, forGlyphAt glyphIndex: UInt) -> Int { 0 }
+    /// The hyphenation factor.
+    @objc var hyphenationFactor: Float {
+        get { hyphenation }
+        set { hyphenation = newValue }
+    }
 
     /// Layout managers archive securely.
     @objc(supportsSecureCoding) class var supportsSecureCoding: Bool { true }
@@ -82,6 +131,7 @@ extension NSLayoutManager {
     @objc(insertTextContainer:atIndex:) func insertTextContainer(_ container: NSTextContainer, at index: UInt) {
         containers.insert(container, at: min(Int(index), containers.count))
         container.layoutManager = self
+        refreshTextViews()
         dropLayout()
     }
 
@@ -90,6 +140,7 @@ extension NSLayoutManager {
         guard containers.indices.contains(Int(index)) else { return }
         let container = containers.remove(at: Int(index))
         if container.layoutManager === self { container.layoutManager = nil }
+        refreshTextViews()
         dropLayout()
     }
 
@@ -97,7 +148,10 @@ extension NSLayoutManager {
     @objc(textContainerChangedGeometry:) func textContainerChangedGeometry(_ container: NSTextContainer) { containerGeometryChanged(container, from: container.size) }
 
     /// A container's text view changed.
-    @objc(textContainerChangedTextView:) func textContainerChangedTextView(_ container: NSTextContainer) { dropLayout() }
+    @objc(textContainerChangedTextView:) func textContainerChangedTextView(_ container: NSTextContainer) {
+        refreshTextViews()
+        dropLayout()
+    }
 
     @nonobjc final func containerGeometryChanged(_ container: NSTextContainer, from old: CGSize) {
         dropLayout()
