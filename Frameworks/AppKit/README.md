@@ -197,8 +197,11 @@ What the library must keep to:
 - `NSCell`, `NSActionCell`, `NSButtonCell`, `NSTextFieldCell`: values and their
   conversions between text and numbers (grouped digits as a control shows
   them), formatter hooks, the state and its next state with the mixed state,
-  the editable and selectable coupling, the button type masks and the
-  tracking hooks.
+  the editable and selectable coupling, the button type masks, the tracking
+  loop, cell attributes, sizes and the title, image and drawing rectangles,
+  hit testing, copying, and drawing of text cells, push buttons, check boxes
+  and radio buttons. `NSImageCell` and `NSImageView`: the image with its
+  alignment, scaling and frame styles.
 - `NSControl`: target and action, tag, enabled, values, `sendAction:to:`,
   `sendActionOn:`, `performClick:`, and following the mouse for cells that ask
   for it.
@@ -214,16 +217,44 @@ What the library must keep to:
   clamping, tick marks and snapping, the slider's knob, bar and tick geometry
   and mouse tracking, stepper steps with wrapping, the progress value and
   `observedProgress`, level thresholds and tick values. The numbers live in
-  `AppKitPrivate`. Drawing, arrow keys, auto-repeat and the level indicator's
-  colors and rating images are not written.
+  `AppKitPrivate`. The slider steps with the arrow keys (a twentieth of the
+  range, the alternate increment, the next tick, wrapping when circular) and
+  the page keys. Drawing, auto-repeat and the level indicator's colors and
+  rating images are not written.
 
 - `NSSegmentedControl`, `NSSegmentedCell`: segments with label, image, width,
-  tag, menu, tool tip and flags, and the selection by tracking mode.
-- `NSTableView`, `NSTableColumn`: columns, the row count from the data source,
-  the selection rules (single, multiple, empty, command and shift clicks),
-  row and column geometry by row height and spacing, and the selection
-  notification. No cell or view drawing, `NSOutlineView`, row views, sorting,
-  editing, or the exact insets the system adds around rows.
+  tag, menu, tool tip and flags, the selection by tracking mode, and clicks
+  (the segment the mouse went down in, toggled in select-any, let go after
+  the action when momentary).
+- `NSTableView`, `NSTableColumn`: columns with header and data cells, the
+  row count from the data source, the selection rules (single, multiple,
+  empty, command and shift clicks, arrow keys) and notification, rows of
+  their own heights, `tile`, cell-based drawing (background, alternating
+  colors, grid, selection), view-based rows with the delegate's cell views
+  reused after their rows go, and sorting through the header with indicator
+  images and the highlighted column. `NSTableHeaderView`, `NSTableHeaderCell`,
+  `NSTableRowView`, `NSTableCellView`.
+- `NSOutlineView`: the data-source tree, expanding and collapsing (with
+  children, and nil for the whole tree), levels, parents, child indexes, item
+  and row lookups, disclosure clicks and keys, and the selection kept across
+  changes.
+- `NSCollectionView`: data-source items placed by `NSCollectionViewFlowLayout`
+  or `NSCollectionViewGridLayout`, the content and prototype grid, registered
+  item classes, selection and hit testing.
+- `NSMatrix`, `NSForm`, `NSFormCell`: the cell grid, its modes and selection
+  rules, sizing and actions. `NSPopUpButton`, `NSPopUpButtonCell`,
+  `NSMenuItemCell`: items, the chosen item, pull-down menus, sizes.
+  `NSComboBox`, `NSComboBoxCell`: their own list or a data source, the
+  chosen index and completion. `NSColorWell`, `NSColorList`, `NSPanel` and
+  `NSColorPanel`: the shared panel's color, action and settings.
+- Bindings: `bind:toObject:withKeyPath:options:`, `unbind:`,
+  `infoForBinding:`, `exposedBindings` and the editor protocols, for text
+  fields, buttons, sliders, pop-ups, combo boxes, segmented controls,
+  matrices, tab views and progress indicators. `NSController`,
+  `NSObjectController`, `NSArrayController`, `NSTreeController`, `NSTreeNode`,
+  `NSUserDefaultsController`.
+- `NSStatusBar`, `NSStatusItem`, `NSStatusBarButton`: items, lengths,
+  buttons, menus, visibility and autosave names, as state.
 - `NSDatePicker`, `NSDatePickerCell`: the date inside optional limits, style,
   mode, elements, calendar, locale and time zone.
 
@@ -270,9 +301,18 @@ images and copying, since the repository has no ImageIO. In `NSFont`: metrics
 other than the system face, Helvetica and Menlo, `preferredFontForTextStyle:`
 and glyph metrics. In the controls: the
 convenience constructors that size a field to its text do not (frames stay
-zero), attributed strings in the field editor, `setCellClass:`, `NSColorSpaceName` constants other than the RGB and white
-ones, coding, accessibility, and the other controls (`NSImageView`,
-`NSSlider` and so on). The system's Swift overlay shows
+zero), attributed strings in the field editor,
+`setCellClass:`, `NSColorSpaceName` constants other than the RGB and white
+ones, coding, accessibility, and the other controls (`NSSecureTextField`,
+`NSSearchField` and so on). Menus and combo box lists are never shown or
+tracked; the color panel draws no pickers; color list files are neither read
+nor written. In tables: the inset style's padding, `scrollRowToVisible:`,
+real in-place editing, drag and drop, table bindings, hidden rows, column
+selection, dragging and resizing, and cell view reuse by identifier
+(`NSView.identifier` is still a placeholder). In collection views: the flow
+delegate's per-item sizes, supplementary views and archived layouts;
+`NSCollectionViewItem` is still a placeholder class. In bindings: the marker
+constants and option descriptions. Status items never appear in a menu bar. The system's Swift overlay shows
 `NSButton` and `NSTextField` factories as initializers and `NSFont(name:size:)`
 and `NSImage(named:)` as initializers; here they are class methods
 (`NSButton.button(title:target:action:)`, `NSFont.font(withName:size:)`,
