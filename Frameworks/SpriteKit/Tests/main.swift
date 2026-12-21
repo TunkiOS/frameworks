@@ -1149,6 +1149,23 @@ do {
     // Resizing keeps the cells that still fit and the node's place in the tree.
     drawn.numberOfColumns = 3
     precondition(drawn.numberOfColumns == 3 && drawn.tileGroup(atColumn: 0, row: 0) === redGroup && drawn.tileGroup(atColumn: 1, row: 1) === greenGroup)
+    // Editing tiles, even with a new definition or a new size, keeps the node's running action, children and place.
+    let slide = SKTileMapNode(tileSet: set, columns: 2, rows: 2, tileSize: CGSize(width: 20, height: 20))
+    let blueGroup = SKTileGroup(tileDefinition: SKTileDefinition(texture: contentSolidTexture(0, 0, 255), size: CGSize(width: 10, height: 10)))
+    let slideChild = SKNode()
+    slide.addChild(slideChild)
+    tileScene.addChild(slide)
+    slide.run(SKAction.moveBy(x: 20, y: 0, duration: 2), withKey: "slide")
+    let slideRender = unsafeBitCast(tileView.method(for: NSSelectorFromString("sk_renderFrameAtTime:")), to: Render.self)
+    slideRender(tileView, NSSelectorFromString("sk_renderFrameAtTime:"), 100)
+    slideRender(tileView, NSSelectorFromString("sk_renderFrameAtTime:"), 101)
+    let before = slide.position.x
+    precondition(before > 5 && before < 15, "slid to \(before)")
+    slide.setTileGroup(blueGroup, forColumn: 0, row: 0)
+    slide.numberOfRows = 3
+    precondition(slide.action(forKey: "slide") != nil && slideChild.parent === slide && slide.parent === tileScene)
+    slideRender(tileView, NSSelectorFromString("sk_renderFrameAtTime:"), 101.5)
+    precondition(slide.position.x > before && slide.tileGroup(atColumn: 0, row: 0) === blueGroup, "kept sliding: \(slide.position.x)")
     precondition(drawn.parent === tileScene && drawn.position == CGPoint(x: 10, y: 10))
 }
 
