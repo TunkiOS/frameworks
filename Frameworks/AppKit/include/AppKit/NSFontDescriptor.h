@@ -41,8 +41,6 @@ NS_ASSUME_NONNULL_BEGIN
 - (nullable NSFontDescriptor *)matchingFontDescriptorWithMandatoryKeys:(nullable NSSet<NSFontDescriptorAttributeName> *)mandatoryKeys NS_SWIFT_NAME(matchingFontDescriptor(withMandatoryKeys:));
 /// A descriptor with these attributes added to (and replacing) this one's.
 - (NSFontDescriptor *)fontDescriptorByAddingAttributes:(NSDictionary<NSFontDescriptorAttributeName, id> *)attributes NS_SWIFT_NAME(addingAttributes(_:));
-/// The descriptor of the font with the style bits among the faces of the font these attributes pick out, or nil if it has none.
-- (nullable NSFontDescriptor *)fontDescriptorWithSymbolicTraits:(NSFontDescriptorSymbolicTraits)symbolicTraits NS_SWIFT_NAME(withSymbolicTraits(_:));
 /// A descriptor of the size.
 - (NSFontDescriptor *)fontDescriptorWithSize:(CGFloat)newPointSize NS_SWIFT_NAME(withSize(_:));
 /// A descriptor with the matrix.
@@ -59,6 +57,13 @@ NS_ASSUME_NONNULL_BEGIN
 /// A hash of the attributes.
 @property (readonly) NSUInteger hash;
 
+@end
+
+/// The look-up of a face by its style bits, written in Objective-C because
+/// the system answers nil where its header promises a descriptor.
+@interface NSFontDescriptor (NSFontDescriptorSymbolicTraits)
+/// The descriptor of the font with the style bits among the faces of the font these attributes pick out.
+- (NSFontDescriptor *)fontDescriptorWithSymbolicTraits:(NSFontDescriptorSymbolicTraits)symbolicTraits NS_SWIFT_NAME(withSymbolicTraits(_:));
 @end
 
 /// The name of an attribute of a font descriptor.
