@@ -17,7 +17,8 @@ let textDidEndEditing = Notification.Name("NSTextDidEndEditingNotification")
 extension NSText {
     private var plainString = ""
     private var plainSelection = NSRange(location: 0, length: 0)
-    private weak var delegateObject: AnyObject?
+    /// The delegate as it was given; read and set through `delegate` (UnretainedReferences.m).
+    @objc(_compatTextDelegate) private weak var delegateObject: AnyObject?
     private var editableFlag = true
     private var selectableFlag = true
     private var richFlag = true
@@ -68,12 +69,6 @@ extension NSText {
         let ns = plainString as NSString
         guard NSMaxRange(range) <= ns.length else { return }
         plainString = ns.replacingCharacters(in: range, with: string)
-    }
-
-    /// The delegate. A control that a field editor edits for is its delegate without adopting the protocol, as Objective-C allows, so the object is kept as it is given.
-    @objc weak var delegate: (any NSTextDelegate)? {
-        get { delegateObject.map { unsafeBitCast($0, to: (any NSTextDelegate).self) } }
-        set { delegateObject = newValue }
     }
 
     /// Sets the delegate to any object, as a cell does for the control it edits.
