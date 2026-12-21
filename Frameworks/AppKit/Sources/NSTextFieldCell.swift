@@ -10,6 +10,8 @@ extension NSTextFieldCell {
     private var fieldDrawsBackground = false
     private var fieldPlaceholder: String?
     private var fieldBezelStyle = NSTextField.BezelStyle.squareBezel
+    private var fieldAttributedPlaceholder: NSAttributedString?
+    private var fieldInputLocales: [String]?
 
     /// Makes a cell holding "Field": a text cell that cannot be edited or selected.
     /// QUIRK: a plain text field cell holds the string "Field"; observed on macOS 27.0.1, pinned by TextFieldTests.
@@ -52,6 +54,17 @@ extension NSTextFieldCell {
     @objc var bezelStyle: NSTextField.BezelStyle {
         get { fieldBezelStyle }
         set { fieldBezelStyle = newValue }
+    }
+
+    /// The attributed placeholder.
+    @objc var placeholderAttributedString: NSAttributedString? {
+        get { fieldAttributedPlaceholder }
+        set { fieldAttributedPlaceholder = newValue }
+    }
+    /// The locales allowed while editing; kept, as input sources are not switched here.
+    @objc var allowedInputSourceLocales: [String]? {
+        get { fieldInputLocales }
+        set { fieldInputLocales = newValue }
     }
 
     /// Makes a text field cell from an archive: the cell, then its colors, background and placeholder.
