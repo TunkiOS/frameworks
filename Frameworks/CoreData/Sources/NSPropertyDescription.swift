@@ -77,8 +77,9 @@ extension NSPropertyDescription {
         set { storedIndexed = newValue }
     }
 
+    /// A digest of what decides how the property is stored; equal for versions that store alike.
     @objc(versionHash)
-    var versionHash: Data { fatalError("not implemented") }
+    var versionHash: Data { VersionHashes.property(self) }
 
     /// A string mixed into the version hash, to tell apart versions with the same structure.
     @objc(versionHashModifier)
