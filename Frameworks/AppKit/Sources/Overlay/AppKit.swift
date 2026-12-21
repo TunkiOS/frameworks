@@ -208,8 +208,9 @@ extension AppKit::NSTextView {
   /// The typed form of `NSTextDidEndEditingNotification`: what the notification carries, as properties.
   public struct DidEndEditingMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = AppKit::NSText
+    /// The name of the notification this message is posted as.
     public static var name: Foundation::Notification.Foundation::Name {
-    get { fatalError("not implemented") }
+    get { Notification.Name("NSTextDidEndEditingNotification") }
   }
     public var text: AppKit::NSText {
     get { fatalError("not implemented") }
