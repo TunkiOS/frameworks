@@ -34,7 +34,7 @@ NS_SWIFT_UI_ACTOR
 /// How the cell views should draw: emphasized on an emphasized selection, else normal.
 @property (readonly) NSBackgroundStyle interiorBackgroundStyle;
 /// The color behind the row, or nil for none.
-@property (nullable, copy) NSColor *backgroundColor;
+@property (nullable, copy) NSColor *backgroundColor API_UNAVAILABLE(macCatalyst);
 
 /// Fills the background color, or a group row's band.
 - (void)drawBackgroundInRect:(NSRect)dirtyRect;
