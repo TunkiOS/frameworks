@@ -219,6 +219,13 @@ NSMappingModel *CDMappingModelFromBundles(NSArray *bundles, NSManagedObjectModel
 }
 @end
 
+// A store of a program's class, for Sources/CustomStores.swift: Swift cannot call an initializer
+// that the class does not mark as required.
+NS_RETURNS_RETAINED NSPersistentStore *CDMakeStore(Class cls, NSPersistentStoreCoordinator *coordinator, NSString *configuration,
+                                                   NSURL *url, NSDictionary *options) {
+    return [[cls alloc] initWithPersistentStoreCoordinator:coordinator configurationName:configuration URL:url options:options];
+}
+
 // The NSCoding work of fetch requests, in Sources/ArchiveCoding.swift.
 void CDEncodeFetchRequest(NSFetchRequest *request, NSCoder *coder);
 void CDDecodeFetchRequest(NSFetchRequest *request, NSCoder *coder);
