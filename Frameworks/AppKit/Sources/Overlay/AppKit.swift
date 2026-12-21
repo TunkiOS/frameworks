@@ -5014,8 +5014,9 @@ extension Foundation::CocoaError {
     get { Foundation::CocoaError.Code(rawValue: NSServiceApplicationNotFoundError) }
   }
   @available(*, deprecated, renamed: "serviceApplicationLaunchFailed")
+  /// The older name of `serviceApplicationLaunchFailed`.
   public static var ServiceApplicationLaunchFailedError: Foundation::CocoaError.Foundation::Code {
-    get { fatalError("not implemented") }
+    get { Foundation::CocoaError.Code(rawValue: NSServiceApplicationLaunchFailedError) }
   }
   @available(*, deprecated, renamed: "serviceRequestTimedOut")
   public static var ServiceRequestTimedOutError: Foundation::CocoaError.Foundation::Code {
