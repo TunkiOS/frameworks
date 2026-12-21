@@ -3474,23 +3474,10 @@ extension AppKit::NSTableView {
     public static var name: Foundation::Notification.Foundation::Name {
     get { Notification.Name("NSTableViewSelectionIsChangingNotification") }
   }
-    public var oldWidth: CoreFoundation::CGFloat {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public init(tableView: AppKit::NSTableView, tableColumn: AppKit::NSTableColumn, oldWidth: CoreFoundation::CGFloat) { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSTableView.AppKit::ColumnDidResizeMessage? { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSTableView.AppKit::ColumnDidResizeMessage) -> Foundation::Notification { fatalError("not implemented") }
-  }
-  public struct SelectionIsChangingMessage {
-    public static var name: Foundation::Notification.Foundation::Name {
-    get { fatalError("not implemented") }
-  }
-    public var tableView: AppKit::NSTableView {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public init(tableView: AppKit::NSTableView) { fatalError("not implemented") }
+    /// The tableView the notification carries.
+    public var tableView: AppKit::NSTableView
+    /// A message with these values.
+    public init(tableView: AppKit::NSTableView) { self.tableView = tableView }
     @available(macOS 27.0, *)
     public typealias Subject = AppKit::NSTableView
   }
