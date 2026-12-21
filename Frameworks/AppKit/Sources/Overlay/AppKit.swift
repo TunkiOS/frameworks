@@ -3608,6 +3608,7 @@ extension AppKit::NSGradient {
 }
 @available(macOS 27.0, *)
 extension AppKit::NSFontCollection {
+  /// The typed form of `NSFontCollectionDidChange`: what the notification carries, as properties.
   public struct DidChangeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = AppKit::NSFontCollection
     public static var name: Foundation::Notification.Foundation::Name {
