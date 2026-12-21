@@ -1629,3 +1629,162 @@ do {
         precondition(node.sceneTime == frozen)
     }
 }
+
+// Texture filtering, the effect node's filter centering and the debug overlays, end to end through a view.
+@MainActor func shownPixels(_ view: SKView) -> (data: [UInt8], width: Int, height: Int) {
+    let image = view.layer!.contents as! CGImage
+    var data = [UInt8](repeating: 0, count: image.width * image.height * 4)
+    let context = CGContext(data: &data, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: image.width * 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+    context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+    return (data, image.width, image.height)
+}
+MainActor.assumeIsolated {
+    let selector = NSSelectorFromString("sk_renderFrameAtTime:")
+    typealias RenderFrame = @convention(c) (AnyObject, Selector, Double) -> Void
+    var clock = 0.0
+    func draw(_ view: SKView) {
+        let render = unsafeBitCast(view.method(for: selector), to: RenderFrame.self)
+        clock += 1.0 / 60
+        render(view, selector, clock)
+    }
+
+    // A two pixel texture stretched over eight pixels: nearest keeps a hard edge, linear ramps across it.
+    for mode in [SKTextureFilteringMode.nearest, .linear] {
+        let texture = SKTexture(data: Data([0, 0, 0, 255, 255, 255, 255, 255]), size: CGSize(width: 2, height: 1))
+        precondition(texture.filteringMode == .linear, "linear by default")
+        texture.filteringMode = mode
+        precondition(texture.filteringMode == mode)
+        let scene = SKScene(size: CGSize(width: 8, height: 2))
+        scene.anchorPoint = .zero
+        let sprite = SKSpriteNode(texture: texture, size: CGSize(width: 8, height: 2))
+        sprite.anchorPoint = .zero
+        scene.addChild(sprite)
+        let view = SKView(frame: NSRect(x: 0, y: 0, width: 8, height: 2))
+        view.presentScene(scene)
+        draw(view)
+        let shown = shownPixels(view)
+        let row = (0..<8).map { Int(shown.data[$0 * 4]) }
+        if mode == .nearest {
+            precondition(row[0...3].allSatisfy { $0 < 3 } && row[4...7].allSatisfy { $0 > 252 }, "nearest keeps a hard edge: \(row)")
+        } else {
+            precondition(row[3] > 40 && row[3] < 140 && row[4] > 115 && row[4] < 215, "linear blends across the edge: \(row)")
+            // Changing the mode after the sprite has the texture takes effect on the next frame.
+            texture.filteringMode = .nearest
+            draw(view)
+            let again = shownPixels(view)
+            let hard = (0..<8).map { Int(again.data[$0 * 4]) }
+            precondition(hard[3] < 3 && hard[4] > 252, "a change reaches sprites already drawing the texture: \(hard)")
+        }
+    }
+    // A texture made from another keeps its filtering mode.
+    let nearestSource = SKTexture(data: Data([255, 0, 0, 255]), size: CGSize(width: 1, height: 1))
+    nearestSource.filteringMode = .nearest
+    precondition(nearestSource.generatingNormalMap().filteringMode == .nearest)
+
+    // The filter's centering is kept, and a node draws the same either way.
+    do {
+        @MainActor func effectPixels(centered: Bool) -> [UInt8] {
+            let scene = SKScene(size: CGSize(width: 40, height: 40))
+            scene.anchorPoint = .zero
+            let effect = SKEffectNode()
+            effect.filter = CIFilter(name: "CIGaussianBlur", parameters: ["inputRadius": 2])
+            effect.shouldCenterFilter = centered
+            precondition(effect.shouldCenterFilter == centered)
+            effect.position = CGPoint(x: 20, y: 20)
+            let child = SKSpriteNode(color: .red, size: CGSize(width: 10, height: 10))
+            child.position = CGPoint(x: 8, y: -5)
+            effect.addChild(child)
+            scene.addChild(effect)
+            let view = SKView(frame: NSRect(x: 0, y: 0, width: 40, height: 40))
+            view.presentScene(scene)
+            draw(view)
+            return shownPixels(view).data
+        }
+        precondition(effectPixels(centered: true) == effectPixels(centered: false), "centering the filter does not move the picture")
+    }
+
+    // Debug overlays on a view: counters at the bottom-right, outlines and field regions in teal.
+    do {
+        @MainActor func overlaid(_ configure: (SKView) -> Void) -> (data: [UInt8], width: Int, height: Int) {
+            let scene = SKScene(size: CGSize(width: 200, height: 100))
+            scene.anchorPoint = .zero
+            scene.backgroundColor = .black
+            let box = SKSpriteNode(color: .black, size: CGSize(width: 40, height: 20))
+            box.position = CGPoint(x: 100, y: 50)
+            box.physicsBody = SKPhysicsBody(rectangleOf: CGSize(width: 40, height: 20))
+            box.physicsBody?.affectedByGravity = false
+            scene.addChild(box)
+            let field = SKFieldNode.radialGravityField()
+            field.position = CGPoint(x: 40, y: 50)
+            field.region = SKRegion(radius: 25)
+            scene.addChild(field)
+            let view = SKView(frame: NSRect(x: 0, y: 0, width: 200, height: 100))
+            view.presentScene(scene)
+            configure(view)
+            draw(view)
+            return shownPixels(view)
+        }
+        func differences(_ a: (data: [UInt8], width: Int, height: Int), _ b: (data: [UInt8], width: Int, height: Int)) -> [(x: Int, y: Int)] {
+            (0..<(a.width * a.height)).filter { Array(a.data[$0 * 4 ..< $0 * 4 + 4]) != Array(b.data[$0 * 4 ..< $0 * 4 + 4]) }.map { ($0 % a.width, $0 / a.width) }
+        }
+        let plain = overlaid { _ in }
+        precondition(differences(plain, overlaid { _ in }).isEmpty, "no overlay, no change")
+        let counted = overlaid { $0.showsNodeCount = true }
+        let changed = differences(plain, counted)
+        precondition(!changed.isEmpty && changed.allSatisfy { $0.x > 200 / 2 && $0.y > 100 / 2 }, "counters stay in the bottom-right half")
+        precondition(changed.map(\.x).max()! <= 200 - 11, "text ends inside the right margin")
+        let physics = overlaid { $0.showsPhysics = true }
+        let outline = differences(plain, physics)
+        precondition(outline.count > 100 && outline.allSatisfy { $0.x >= 78 && $0.x <= 122 && $0.y >= 38 && $0.y <= 62 }, "the body's outline: \(outline.count)")
+        let fields = overlaid { $0.showsFields = true }
+        let spokes = differences(plain, fields)
+        precondition(spokes.count > 50 && spokes.allSatisfy { $0.x >= 13 && $0.x <= 67 && $0.y >= 22 && $0.y <= 78 }, "the field's region: \(spokes.count)")
+        let fps = overlaid { $0.showsFPS = true }
+        precondition(differences(plain, fps).isEmpty, "the first frame has no frame rate to show yet")
+    }
+}
+
+// SKRenderer draws the counters, outlines and fields over its picture.
+do {
+    if let device = MTLCreateSystemDefaultDevice(), let queue = device.makeCommandQueue() {
+        func rendered(_ configure: (SKRenderer) -> Void) -> [UInt8] {
+            let scene = SKScene(size: CGSize(width: 200, height: 100))
+            scene.anchorPoint = .zero
+            scene.backgroundColor = .black
+            let box = SKSpriteNode(color: .black, size: CGSize(width: 40, height: 20))
+            box.position = CGPoint(x: 100, y: 50)
+            box.physicsBody = SKPhysicsBody(rectangleOf: CGSize(width: 40, height: 20))
+            scene.addChild(box)
+            let renderer = SKRenderer(device: device)
+            renderer.scene = scene
+            configure(renderer)
+            renderer.update(atTime: 0)
+            let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm, width: 200, height: 100, mipmapped: false)
+            descriptor.usage = [.renderTarget, .shaderRead]
+            descriptor.storageMode = device.hasUnifiedMemory ? .shared : .managed
+            let target = device.makeTexture(descriptor: descriptor)!
+            let pass = MTLRenderPassDescriptor()
+            pass.colorAttachments[0].texture = target
+            pass.colorAttachments[0].loadAction = .clear
+            pass.colorAttachments[0].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 1)
+            pass.colorAttachments[0].storeAction = .store
+            let buffer = queue.makeCommandBuffer()!
+            renderer.render(withViewport: CGRect(x: 0, y: 0, width: 200, height: 100), commandBuffer: buffer, renderPassDescriptor: pass)
+            if !device.hasUnifiedMemory { let blit = buffer.makeBlitCommandEncoder()!; blit.synchronize(resource: target); blit.endEncoding() }
+            buffer.commit()
+            buffer.waitUntilCompleted()
+            var bytes = [UInt8](repeating: 0, count: 200 * 100 * 4)
+            target.getBytes(&bytes, bytesPerRow: 800, from: MTLRegionMake2D(0, 0, 200, 100), mipmapLevel: 0)
+            return bytes
+        }
+        func changedPixels(_ a: [UInt8], _ b: [UInt8]) -> [(x: Int, y: Int)] {
+            (0..<20000).filter { Array(a[$0 * 4 ..< $0 * 4 + 4]) != Array(b[$0 * 4 ..< $0 * 4 + 4]) }.map { ($0 % 200, $0 / 200) }
+        }
+        let plain = rendered { _ in }
+        let counted = changedPixels(plain, rendered { $0.showsNodeCount = true })
+        precondition(!counted.isEmpty && counted.allSatisfy { $0.x > 100 && $0.y > 50 } && counted.map(\.x).max()! <= 189, "counters at the bottom-right")
+        let outline = changedPixels(plain, rendered { $0.showsPhysics = true })
+        precondition(outline.count > 100 && outline.allSatisfy { $0.x >= 78 && $0.x <= 122 && $0.y >= 38 && $0.y <= 62 }, "outline: \(outline.count)")
+        precondition(changedPixels(plain, rendered { _ in }).isEmpty)
+    }
+}
