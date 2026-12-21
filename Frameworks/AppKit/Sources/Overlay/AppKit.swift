@@ -5488,6 +5488,9 @@ extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Sel
   }
 }
 @available(macOS 15.0, *)
+/// One suggestion a text field offers: the value it stands for, the title shown, and optional
+/// secondary title, tool tip and image. Titles are kept as attributed strings; setting a plain
+/// title replaces the attributed one with one of no attributes.
 public struct NSSuggestionItem<SuggestionItemType> {
   public var representedValue: SuggestionItemType {
     get { fatalError("not implemented") }
