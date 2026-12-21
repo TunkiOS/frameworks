@@ -1761,9 +1761,25 @@ extension AppKit::NSWorkspace {
     public static var name: Foundation::Notification.Foundation::Name {
     get { Notification.Name("NSWorkspaceWillUnmountNotification") }
   }
-    public var localizedVolumeName: Swift::String {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+    /// The volume's name as shown to the user.
+    public var localizedVolumeName: Swift::String
+    /// The location of the volume.
+    public var volumeURL: Foundation::URL
+    /// A message with these values.
+    public init(localizedVolumeName: Swift::String, volumeURL: Foundation::URL) { self.localizedVolumeName = localizedVolumeName; self.volumeURL = volumeURL }
+    /// Reads the message from a posted notification; nil when the notification lacks what the message needs.
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSWorkspace.AppKit::WillUnmountVolumeMessage? {
+      guard let localizedVolumeName = notification.userInfo?["NSWorkspaceVolumeLocalizedNameKey"] as? String else { return nil }
+      guard let volumeURL = notification.userInfo?["NSWorkspaceVolumeURLKey"] as? URL else { return nil }
+      return Self(localizedVolumeName: localizedVolumeName, volumeURL: volumeURL)
+    }
+    /// The notification that carries the message.
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSWorkspace.AppKit::WillUnmountVolumeMessage) -> Foundation::Notification {
+      var info: [AnyHashable: Any] = [:]
+      info["NSWorkspaceVolumeLocalizedNameKey"] = message.localizedVolumeName
+      info["NSWorkspaceVolumeURLKey"] = message.volumeURL
+      return Notification(name: name, object: NSWorkspace.shared, userInfo: info.isEmpty ? nil : info)
+    }
   }
     public var volumeURL: Foundation::URL {
     get { fatalError("not implemented") }
