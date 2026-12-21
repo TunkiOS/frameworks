@@ -142,6 +142,26 @@ What the library must keep to:
   and the begin, change and end editing notifications, and a reduced editing
   session (below).
 
+- Nibs and storyboards: `NSNib`, `-[NSBundle loadNibNamed:owner:topLevelObjects:]`,
+  `NSStoryboard`, `NSStoryboardSegue`, `NSViewController` and
+  `NSWindowController`. Compiled nibs are read in all three forms ibtool and
+  older tools write (NIBArchive, keyed archives and typedstreams), flat or as
+  `.nib` directories, from the bundle's resources and its Base and English
+  localizations. Loading makes the objects through `-initWithCoder:` with a
+  coder over the archive, stands in the owner, the application and the
+  placeholders passed in, turns window templates into windows and custom
+  objects, views and class swappers into the classes they name (a class
+  from the main program is found under its module), makes the outlet,
+  action, runtime attribute and tool tip connections, sends `-awakeFromNib`
+  and shows the windows marked visible. `-initWithCoder:` reads the archived
+  state of `NSView`, `NSControl`, `NSButton`, `NSTextField`, the cells,
+  `NSMenu` (the main menu becomes the application's) and `NSMenuItem`. A
+  storyboard makes its controllers scene by scene, loads a view
+  controller's view from its own nib when it is first asked for, and
+  performs the segues of its triggers with `prepareForSegue:sender:`.
+  The archive formats are read in `AppKitPrivate` (`NibArchive`,
+  `NibObjectData`, `StoryboardInfo`).
+
 AppKit's headers import QuartzCore's, so `Scripts/build-implemented-framework.sh`
 builds the in-repo QuartzCore into the output directory first.
 
@@ -153,7 +173,7 @@ posted under their documented names). Modal sessions and sheets, dock tile,
 presentation options, user attention requests, service menus, the real
 effect of hiding and activating, and `applicationShouldTerminateAfterLastWindowClosed:`.
 In `NSMenu`: popping up and tracking, the highlighted item, font, identifier,
-alternate items, images, attributed titles and coding. In
+alternate items, images, attributed titles and encoding (decoding is done). In
 `NSColor`: the remaining color-space integration and conversions (only the identity and
 the catalog values are exact), blended, highlighted and shadowed colors,
 pattern colors, dynamic and asset colors, and coding. In drawing: bitmap
@@ -184,7 +204,7 @@ convenience constructors that size a field to its text do not (frames stay
 zero), attributed strings and `NSText`, the field editor and `currentEditor`,
 tab, escape and arrow keys while editing, sending the action while typing,
 `setCellClass:`, `NSColorSpaceName` constants other than the RGB and white
-ones, coding, accessibility, and the other controls (`NSImageView`,
+ones, encoding (decoding from nibs is done), accessibility, and the other controls (`NSImageView`,
 `NSSecureTextField`, `NSSlider` and so on). The system's Swift overlay shows
 `NSButton` and `NSTextField` factories as initializers and `NSFont(name:size:)`
 and `NSImage(named:)` as initializers; here they are class methods
@@ -192,6 +212,14 @@ and `NSImage(named:)` as initializers; here they are class methods
 `NSImage.imageNamed(_:)`), because an implemented initializer cannot stand for
 a class method. A text field edits as its own first responder, without a
 field editor, so `window.firstResponder` is the field while it edits.
+In nibs and storyboards: Cocoa bindings are read but not made; segues
+other than a custom one's handler show their destination in a window of its
+own rather than as a sheet, popover or modal; `NSWindowController` keeps no
+segues of its own; and there is no main storyboard. `NSNib(nibNamed:bundle:)`
+gives nil for a nib that is not there, where the Mac raises. `NSStoryboard`
+and `NSStoryboardSegue` factories are class methods here
+(`NSStoryboard.storyboard(name:bundle:)`), for the reason above, and the
+controller creator blocks are escaping.
 And every other class of AppKit.
 
 ## Shared color implementation
