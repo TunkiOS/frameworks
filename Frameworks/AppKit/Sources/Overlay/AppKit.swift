@@ -5684,6 +5684,7 @@ extension AppKit::NSTextField {
     set { objc_setAssociatedObject(self, &textSuggestionsDelegateKey, newValue.map { WeakReference($0) }, .OBJC_ASSOCIATION_RETAIN_NONATOMIC) }
   }
 }
+/// An object that gives a text field the suggestions to show as the user types, and hears which one is used.
 @available(macOS 15.0, *)
 @_Concurrency::MainActor public protocol NSTextSuggestionsDelegate<SuggestionItemType> : AnyObject {
   associatedtype SuggestionItemType
