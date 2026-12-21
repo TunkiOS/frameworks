@@ -162,7 +162,7 @@ extension NSPrintOperation {
         var range = NSRange(location: 1, length: 0)
         guard view.knowsPageRange(&range) else { return [(1, view.bounds)] }
         guard range.location > 0, range.length > 0 else { return [] }
-        return (range.location..<(range.location + range.length)).map { ($0, view.rect(forPage: $0)) }
+        return (range.location..<(range.location + range.length)).map { ($0, view.rectForPage($0)) }
     }
 
     /// Draws one page's rectangle of the view, scaled to fit the page and centered on it.
