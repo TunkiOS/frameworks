@@ -2730,6 +2730,7 @@ extension Foundation::AttributeScopes.AppKit::AppKitAttributes {
     /// The key the attribute has in an `NSAttributedString`.
     public static var name: Swift::String { "NSExpansion" }
   }
+  /// The attribute key: The tool tip shown over the text.
   @frozen public enum ToolTipAttribute : Foundation::CodableAttributedStringKey {
     public typealias Value = Swift::String
     public static var name: Swift::String { fatalError("not implemented") }
