@@ -3360,6 +3360,7 @@ extension AppKit::NSHelpManager {
       Notification(name: name, object: NSHelpManager.shared)
     }
   }
+  /// The typed form of `NSContextHelpModeDidDeactivateNotification`: what the notification carries, as properties.
   public struct ContextHelpModeDidDeactivateMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = AppKit::NSHelpManager
     public static var name: Foundation::Notification.Foundation::Name {
