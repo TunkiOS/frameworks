@@ -10,6 +10,8 @@ NS_SWIFT_UI_ACTOR
 @interface NSResponder : NSObject
 
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
+/// Makes a responder from an archive; a responder archives nothing of its own.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 
 /// The next responder up the chain. Not retained: whoever sets it keeps it alive.
 @property (nullable, unsafe_unretained) NSResponder *nextResponder NS_SWIFT_NAME(nextResponder);
