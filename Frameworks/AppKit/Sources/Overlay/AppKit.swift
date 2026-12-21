@@ -1136,8 +1136,9 @@ extension AppKit::NSOutlineView {
   }
   /// The typed form of `NSOutlineViewItemWillExpandNotification`: what the notification carries, as properties.
   public struct ItemWillExpandMessage {
+    /// The name of the notification this message is posted as.
     public static var name: Foundation::Notification.Foundation::Name {
-    get { fatalError("not implemented") }
+    get { Notification.Name("NSOutlineViewItemWillExpandNotification") }
   }
     public var outlineView: AppKit::NSOutlineView {
     get { fatalError("not implemented") }
