@@ -4125,9 +4125,19 @@ extension AppKit::NSWindow {
     public static var name: Foundation::Notification.Foundation::Name {
     get { Notification.Name("NSWindowDidExitFullScreenNotification") }
   }
-    public var window: AppKit::NSWindow {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+    /// The window the notification carries.
+    public var window: AppKit::NSWindow
+    /// A message with these values.
+    public init(window: AppKit::NSWindow) { self.window = window }
+    /// Reads the message from a posted notification; nil when the notification lacks what the message needs.
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSWindow.AppKit::DidExitFullScreenMessage? {
+      guard let window = notification.object as? NSWindow else { return nil }
+      return Self(window: window)
+    }
+    /// The notification that carries the message.
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSWindow.AppKit::DidExitFullScreenMessage) -> Foundation::Notification {
+      Notification(name: name, object: message.window)
+    }
   }
     public init(window: AppKit::NSWindow) { fatalError("not implemented") }
     @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSWindow.AppKit::DidExitFullScreenMessage? { fatalError("not implemented") }
