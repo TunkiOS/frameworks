@@ -525,6 +525,8 @@ import SpriteGraph
         #expect(fails("void main() { gl_FragColor = missing(1.0); }") != nil)
         #expect(fails("void main() { int a = 1 << 2; }") != nil)
         #expect(fails("precision mediump float;\nvoid main() {}") != nil)
+        #expect(fails("void main() { float a[3] = float[2](1.0, 2.0); }") != nil)
+        #expect(fails("#define F(x) x\n#define G F(1.0, 2.0)\nvoid main() { float a = G; }") != nil)
         #expect(fails("void main() { 1.0 = 2.0; }") != nil)
         #expect(fails("void main() { vec2 v; v.k = 1.0; }") != nil)
         #expect(fails("#define F(x) x\nvoid main() { float a = F(1.0, 2.0); }") != nil)
@@ -685,6 +687,108 @@ import SpriteGraph
         #expect(fails("void main() { float a[2.0]; }") != nil)
     }
 
+    @Test func arraysDeclareIndexAndAssign() throws {
+        let source = """
+            float total(float a[3]) { return a[0] + a[1] + a[2]; }
+            void main() {
+                float a[3];
+                a[0] = 1.0; a[1] = 2.0; a[2] = 4.0;
+                int i = 1;
+                a[i] += 10.0;
+                a[i + 1]++;
+                gl_FragColor = vec4(a[0], a[1], a[2], total(a));
+            }
+            """
+        #expect(try shade(source) == SIMD4(1, 12, 5, 18))
+    }
+
+    @Test func arraysStartAsZeroAndConstructFromElements() throws {
+        #expect(try evaluate("a[1]", prelude: "float a[2];") == [0])
+        let source = """
+            const int N = 2 + 1;
+            const float table[N] = float[N](0.5, 1.5, 2.5);
+            void main() {
+                vec2 points[2] = vec2[2](vec2(1.0, 2.0), vec2(3.0, 4.0));
+                int inferred[] = int[](7, 8, 9, 10);
+                float braces[2] = {1.0, 2.0};
+                gl_FragColor = vec4(table[N - 1] + points[1].y, float(inferred[3]), braces[1], points[0].x);
+            }
+            """
+        #expect(try shade(source) == SIMD4(6.5, 10, 2, 1))
+    }
+
+    @Test func arraysCopyOnAssignmentAndPassing() throws {
+        let source = """
+            void bump(inout float a[2]) { a[0] += 1.0; }
+            float first(float a[2]) { a[0] = 99.0; return a[0]; }
+            void main() {
+                float a[2] = float[2](1.0, 2.0);
+                float b[2] = a;
+                b[1] = 5.0;
+                float f = first(a);
+                bump(a);
+                gl_FragColor = vec4(a[0], a[1], b[1], f);
+            }
+            """
+        #expect(try shade(source) == SIMD4(2, 2, 5, 99))
+    }
+
+    @Test func arrayReturnsAndLoops() throws {
+        let source = """
+            float[3] make() { return float[3](1.0, 2.0, 3.0); }
+            void main() {
+                float a[3] = make();
+                float sum = 0.0;
+                for (int i = 0; i < 3; i++) { sum += a[i] * float(i); }
+                gl_FragColor = vec4(sum, a[2], 0.0, 1.0);
+            }
+            """
+        #expect(try shade(source) == SIMD4(8, 3, 0, 1))
+    }
+
+    @Test func arraysOfVectorsAssignComponents() throws {
+        let source = """
+            void main() {
+                vec3 c[2];
+                c[1].xy = vec2(0.25, 0.5);
+                c[1].z = 0.75;
+                c[0] = c[1].zyx;
+                gl_FragColor = vec4(c[0].x, c[0].y, c[1].x, c[1].z);
+            }
+            """
+        #expect(try shade(source) == SIMD4(0.75, 0.5, 0.25, 0.75))
+    }
+
+    @Test func uniformArraysTakeTheirValuesFromTheCaller() throws {
+        let type = GLSLType.array(.float, 3)
+        let weights = GLSLValue.array([.float(0.25), .float(0.5), .float(2)])
+        let source = "uniform float weights[3]; void main() { gl_FragColor = vec4(weights[0], weights[1], weights[2], 1.0); }"
+        #expect(try shade(source, uniforms: [("weights", type, weights)]) == SIMD4(0.25, 0.5, 2, 1))
+        // Declared by the caller only, an array is still reachable by name.
+        #expect(try shade("void main() { gl_FragColor = vec4(weights[2]); }", uniforms: [("weights", type, weights)])?.x == 2)
+        // Never set, a uniform array is zero.
+        #expect(try shade(source)?.z == 0)
+    }
+
+    @Test func indexingOutOfRangeStaysInTheArray() throws {
+        #expect(try shade("float a[2] = float[2](1.0, 2.0); void main() { int i = 5; gl_FragColor = vec4(a[i], a[-1], 0.0, 1.0); }") == SIMD4(2, 1, 0, 1))
+    }
+
+    @Test func arrayInitializersAreChecked() throws {
+        #expect(fails("void main() { float a[2] = vec2(1.0); }") != nil)
+        #expect(fails("void main() { float a[2] = {1.0}; }") != nil)
+        #expect(fails("void main() { float a[2] = {1.0, 2.0, 3.0}; }") != nil)
+        #expect(fails("void main() { float a[2] = int[2](1, 2); }") != nil)
+        #expect(fails("void main() { float a[] = 1.0; }") != nil)
+        #expect(fails("void main() { float a[] = {}; }") != nil)
+        #expect(fails("void main() { float x = {1.0}; }") != nil)
+        #expect(fails("void main() { float a[2] = float[3](1.0, 2.0); }") != nil)
+        #expect(fails("struct S { float a; vec2 b; };\nvoid main() { S s = {1.0}; }") != nil)
+        #expect(fails("struct S { float a; };\nvoid main() { S s = {1.0, 2.0}; }") != nil)
+        #expect(try faults("void main() { float b[3]; float a[2] = b; }"))
+        #expect(try faults("void main() { vec2 a[2] = vec2[2](vec2(1.0), 1.0); }"))
+    }
+
     // MARK: - Structures
 
     @Test func structuresAreBuiltFromTheirMembers() throws {
@@ -833,6 +937,73 @@ import SpriteGraph
         #expect(try faults("struct S { float a; };\nvoid main() { float f = 1.0; gl_FragColor = vec4(f.a); }"))
     }
 
+    private let lightStruct = """
+        struct Light { vec3 color; float power; vec2 pos[2]; };
+        """
+
+    @Test func structuresDeclareConstructAndReadMembers() throws {
+        let source = lightStruct + """
+            \nvoid main() {
+                Light l = Light(vec3(0.1, 0.2, 0.3), 2, vec2[2](vec2(5.0, 6.0), vec2(7.0, 8.0)));
+                gl_FragColor = vec4(l.color.z, l.power, l.pos[1].x, l.pos[0].y);
+            }
+            """
+        #expect(try shade(source) == SIMD4(0.3, 2, 7, 6))
+    }
+
+    @Test func structureMembersAssign() throws {
+        let source = lightStruct + """
+            \nvoid main() {
+                Light l;
+                l.power = 3.0;
+                l.power *= 2.0;
+                l.color.yz = vec2(0.5, 0.25);
+                l.pos[1] = vec2(9.0, 1.0);
+                l.pos[1].y += 1.0;
+                gl_FragColor = vec4(l.power, l.color.y + l.color.z, l.pos[1].x, l.pos[1].y);
+            }
+            """
+        #expect(try shade(source) == SIMD4(6, 0.75, 9, 2))
+    }
+
+    @Test func structuresPassAndReturnByValue() throws {
+        let source = """
+            struct Pair { float a; float b; };
+            Pair swap(Pair p) { return Pair(p.b, p.a); }
+            void bump(inout Pair p) { p.a += 1.0; }
+            void fill(out Pair p) { p = Pair(8.0, 9.0); }
+            float sum(Pair p) { p.a = 100.0; return p.b; }
+            void main() {
+                Pair p = Pair(1.0, 2.0);
+                Pair q = swap(p);
+                float s = sum(p);
+                bump(p);
+                Pair r;
+                fill(r);
+                gl_FragColor = vec4(q.a + q.b * 10.0, p.a, s, r.a + r.b);
+            }
+            """
+        #expect(try shade(source) == SIMD4(12, 2, 2, 17))
+    }
+
+    @Test func structureDeclarationsHaveEveryForm() throws {
+        let source = """
+            struct A { float x; } first, second = A(4.0);
+            struct { float y; } anonymous;
+            const A constant = A(0.5);
+            uniform A fromCaller;
+            struct Nested { A inner; int count; };
+            void main() {
+                A local = A(1.0), other = {2.0};
+                Nested n = Nested(A(3.0), 7);
+                n.inner.x += 1.0;
+                anonymous.y = 6.0;
+                gl_FragColor = vec4(first.x + second.x + constant.x, local.x + other.x, n.inner.x, float(n.count) + anonymous.y);
+            }
+            """
+        #expect(try shade(source) == SIMD4(4.5, 3, 4, 13))
+    }
+
     // MARK: - Integer and boolean vectors
 
     @Test func integerVectorsAreConstructed() throws {
@@ -954,6 +1125,14 @@ import SpriteGraph
         #expect(try faults("void main() { ivec2 v = ivec2(1) * mat2(1.0); }"))
         #expect(try faults("void main() { bool x = ivec2(1) == vec2(1.0); }"))
         #expect(try faults("void main() { float x = dot(ivec2(1), ivec2(1)); }"))
+    }
+
+    @Test func integerVectorInputsCanBeSet() throws {
+        let source = "uniform ivec2 size; uniform bvec2 flags; void main() { gl_FragColor = vec4(float(size.x), float(size.y), float(flags.x), float(flags.y)); }"
+        let result = try shade(source, uniforms: [
+            ("size", .ivec2, .intVector(2, SIMD4(3, 4, 0, 0))), ("flags", .bvec2, .boolVector(2, SIMD4(0, 1, 0, 0))),
+        ])
+        #expect(result == SIMD4(3, 4, 0, 1))
     }
 
     // MARK: - Preprocessor
@@ -1109,6 +1288,103 @@ import SpriteGraph
         #expect(fails("void main() {}\nprecision lowp float;") != nil)
         // The qualifiers on declarations are not statements and stay accepted.
         #expect(fails("uniform lowp float x;\nvoid main() { highp float y = x; }") == nil)
+    }
+
+    @Test func macroCallsMayContinueOnTheNextLine() throws {
+        let source = """
+            #define ADD(a, b) ((a) + (b))
+            void main() {
+                gl_FragColor = vec4(ADD(1.0,
+                                        2.0), 0.0, 0.0, ADD
+                                        (3.0, 4.0));
+            }
+            """
+        #expect(try shade(source) == SIMD4(3, 0, 0, 7))
+    }
+
+    @Test func aMacroNeverExpandsInsideItself() throws {
+        // `F` without a call is not an invocation; inside its own expansion it stays a name,
+        // which is then unknown as a function.
+        #expect(try shade("#define F(x) x\nvoid main() { float F = 2.0; gl_FragColor = vec4(F); }") == SIMD4(2, 2, 2, 2))
+        #expect(fails("#define F(x) (F(x) + 1.0)\nvoid main() { float a = F(1.0); }") != nil)
+        #expect(try shade("#define A B\n#define B A\nvoid main() { float A = 1.0; gl_FragColor = vec4(A); }") != nil)
+    }
+
+    @Test func macrosCanBeRedefinedAndUndefined() throws {
+        let source = """
+            #define A(x) (x + 1.0)
+            #define B A(1.0)
+            #undef A
+            #define A(x) (x + 10.0)
+            #define V 1.0
+            #undef V
+            #define V 2.0
+            #define W 5.0
+            #undef W
+            #ifdef W
+            #error W was undefined
+            #endif
+            void main() { gl_FragColor = vec4(A(1.0), B, V, 0.0); }
+            """
+        // `B` expands when used, so it sees the macro `A` as it is then.
+        #expect(try shade(source) == SIMD4(11, 11, 2, 0))
+    }
+
+    @Test func conditionsUseDefinedAndExpressions() throws {
+        let source = """
+            #define A 1
+            #define B 0
+            #define LEVEL 3
+            #define ADD(x, y) ((x) + (y))
+            #if defined(A) && !defined NOPE && defined ( LEVEL ) && defined B
+            #define R 1.0
+            #else
+            #define R 0.0
+            #endif
+            #if LEVEL >= 2 && LEVEL < 4 || UNKNOWN
+            #define G 1.0
+            #else
+            #define G 0.0
+            #endif
+            #if ADD(LEVEL, 1) == 4 && (LEVEL * 2 - 1) % 5 == 0
+            #define BL 1.0
+            #else
+            #define BL 0.0
+            #endif
+            #if defined(NOPE) || NOPE
+            #define AL 0.0
+            #elif !(LEVEL == 3)
+            #define AL 0.0
+            #elif defined(A)
+            #define AL 1.0
+            #endif
+            void main() { gl_FragColor = vec4(R, G, BL, AL); }
+            """
+        #expect(try shade(source) == SIMD4(1, 1, 1, 1))
+    }
+
+    @Test func conditionsInSkippedBranchesAreNotEvaluated() throws {
+        let source = """
+            #if 0
+            #if 1 / 0
+            #endif
+            #elif 0
+            #else
+            #define OK 1.0
+            #endif
+            void main() { gl_FragColor = vec4(OK); }
+            """
+        #expect(try shade(source)?.x == 1)
+    }
+
+    @Test func predefinedLineAndVersionMacros() throws {
+        let source = "\n\nvoid main() {\n  gl_FragColor = vec4(float(__LINE__), float(__VERSION__), 0.0, 0.0);\n}"
+        #expect(try shade(source) == SIMD4(4, 100, 0, 0))
+        let inMacro = "#define LINE __LINE__\n\nvoid main() { gl_FragColor = vec4(float(LINE)); }"
+        #expect(try shade(inMacro)?.x == 3)
+        // GL_ES is not defined, so the precision guard shaders carry is skipped rather than rejected.
+        #expect(try shade("#ifdef GL_ES\nprecision mediump float;\n#endif\nvoid main() { gl_FragColor = vec4(1.0); }") == SIMD4(1, 1, 1, 1))
+        #expect(fails("#if __LINE__ == 1\nprecision mediump float;\n#endif\nvoid main() {}") != nil)
     }
 
     // MARK: - Drawing with the software renderer
