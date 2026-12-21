@@ -33,6 +33,11 @@ extern CAValueFunctionName const kCAValueFunctionTranslateZ NS_SWIFT_NAME(transl
 NS_SWIFT_NAME(CAValueFunction)
 API_AVAILABLE(macos(10.6), ios(3.0), macCatalyst(13.1))
 @interface CAValueFunction : NSObject <NSSecureCoding>
+{
+@protected
+  NSString *_string;
+  void *_impl;
+}
 
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
 
