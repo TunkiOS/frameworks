@@ -205,6 +205,7 @@ extension NSTextField {
         fieldEditing = false
         fieldSelectsAll = false
         post("NSControlTextDidEndEditingNotification", from: self) { $0.controlTextDidEndEditing?($1) }
+        if fieldChanged { BindingTable.pushValue(of: self) }
         if fieldChanged, fieldCell?.sendsActionOnEndEditing == true { _ = sendAction(action, to: target) }
         fieldChanged = false
         needsDisplay = true
@@ -229,6 +230,7 @@ extension NSTextField {
         }
         fieldSelectsAll = false
         stringValue = text
+        BindingTable.pushValue(of: self, continuously: true)
         post("NSControlTextDidChangeNotification", from: self) { $0.controlTextDidChange?($1) }
     }
 
