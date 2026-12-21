@@ -142,6 +142,29 @@ id NSMergeByPropertyObjectTrumpMergePolicy = nil;
 id NSOverwriteMergePolicy = nil;
 id NSRollbackMergePolicy = nil;
 
+// QUIRK: the system framework's models, entities, properties (of every kind), fetch indexes, index elements and
+// fetch requests adopt NSSecureCoding, though their headers declare only NSCoding. Observed on
+// macOS 27 by asking each class for NSSecureCoding conformance and +supportsSecureCoding; pinned
+// by the secure round trip in Tests/Archiving.swift. Their coding is in Swift
+// (Sources/ArchiveCoding.swift); these categories only declare that it is secure.
+#define CD_SECURE_CODING(cls) \
+    @interface cls (CDSecureCoding) <NSSecureCoding> @end \
+    @implementation cls (CDSecureCoding) \
+    + (BOOL)supportsSecureCoding { return YES; } \
+    @end
+CD_SECURE_CODING(NSManagedObjectModel)
+CD_SECURE_CODING(NSEntityDescription)
+CD_SECURE_CODING(NSPropertyDescription)
+CD_SECURE_CODING(NSAttributeDescription)
+CD_SECURE_CODING(NSDerivedAttributeDescription)
+CD_SECURE_CODING(NSCompositeAttributeDescription)
+CD_SECURE_CODING(NSRelationshipDescription)
+CD_SECURE_CODING(NSFetchedPropertyDescription)
+CD_SECURE_CODING(NSExpressionDescription)
+CD_SECURE_CODING(NSFetchIndexDescription)
+CD_SECURE_CODING(NSFetchIndexElementDescription)
+CD_SECURE_CODING(NSFetchRequest)
+
 @interface NSMergePolicy (CDSharedPolicies)
 @end
 
@@ -171,6 +194,10 @@ id NSRollbackMergePolicy = nil;
 
 /// The thread dictionary key under which a context's perform block keeps the context.
 static NSString *const CDExecutingContextKey = @"NSManagedObjectContextExecuting";
+
+// The NSCoding work of fetch requests, in Sources/ArchiveCoding.swift.
+void CDEncodeFetchRequest(NSFetchRequest *request, NSCoder *coder);
+void CDDecodeFetchRequest(NSFetchRequest *request, NSCoder *coder);
 
 @implementation NSFetchRequest {
     NSString *_namedEntity;
@@ -218,12 +245,16 @@ static NSString *const CDExecutingContextKey = @"NSManagedObjectContextExecuting
     return self;
 }
 
+/// Reads a request archived by -encodeWithCoder:, through the Swift side, which holds the keys.
 - (nullable instancetype)initWithCoder:(NSCoder *)coder {
-    CDNotImplemented("-[NSFetchRequest initWithCoder:]");
+    self = [self init];
+    if (self) CDDecodeFetchRequest(self, coder);
+    return self;
 }
 
+/// Archives the request through the Swift side, which holds the keys.
 - (void)encodeWithCoder:(NSCoder *)coder {
-    CDNotImplemented("-[NSFetchRequest encodeWithCoder:]");
+    CDEncodeFetchRequest(self, coder);
 }
 
 - (NSPersistentStoreRequestType)requestType {
