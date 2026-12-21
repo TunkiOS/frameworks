@@ -250,6 +250,11 @@ enum LayoutEngine {
         return boxes
     }
 
+    /// Whether a stack view places the view, which then keeps the frame the stack gives it.
+    private static func arrangedByStack(_ view: NSView) -> Bool {
+        (view.superview as? NSStackView)?.arrangedSubviews.contains { $0 === view } ?? false
+    }
+
     private static func weight(_ priority: Float) -> Double { LayoutSolver.strength(priority) }
 
     private static func solve(_ top: NSView, fitting: Bool) -> [Box]? {
@@ -300,7 +305,7 @@ enum LayoutEngine {
                 add(box.h, .equal, 1)
                 continue
             }
-            if view.translatesAutoresizingMaskIntoConstraints || !constrained.contains(ObjectIdentifier(view)) {
+            if view.translatesAutoresizingMaskIntoConstraints || !constrained.contains(ObjectIdentifier(view)) || arrangedByStack(view) {
                 // The autoresizing mask as constraints: a change in the
                 // superview's size is shared among the flexible parts by
                 // their lengths, as resizing shares it.
@@ -328,7 +333,8 @@ enum LayoutEngine {
             }
             add(box.w, .greaterOrEqual, LayoutSolver.required)
             add(box.h, .greaterOrEqual, LayoutSolver.required)
-            let intrinsic = view.intrinsicContentSize
+            var intrinsic = view.intrinsicContentSize
+            if let stack = view as? NSStackView, !stack.arrangedSubviews.isEmpty { intrinsic = stack.fittingSize }
             if intrinsic.width >= 0, view.isHorizontalContentSizeConstraintActive {
                 add(box.w + -LayoutScalar(intrinsic.width), .greaterOrEqual, weight(view.layoutInfo.compression[0]))
                 add(box.w + -LayoutScalar(intrinsic.width), .lessOrEqual, weight(view.layoutInfo.hugging[0]))
