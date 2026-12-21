@@ -18,6 +18,12 @@ extension NSOutlineView {
     private var outlineAutosaves = false
     private var outlineStrong = true
 
+    /// Makes an outline view from an archive.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        installQueries()
+    }
+
     /// Makes an outline with no columns.
     @objc(initWithFrame:) override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
