@@ -106,7 +106,9 @@ extension AppKit::NSHorizontalDirection {
   }
   /// The direction toward the end of a line: right in left-to-right layout, left otherwise.
   @available(macOS 15.0, *)
-  public static func trailing(relativeTo layoutDirection: AppKit::NSUserInterfaceLayoutDirection) -> AppKit::NSHorizontalDirection { fatalError("not implemented") }
+  public static func trailing(relativeTo layoutDirection: AppKit::NSUserInterfaceLayoutDirection) -> AppKit::NSHorizontalDirection {
+    layoutDirection == .rightToLeft ? .left : .right
+  }
 }
 @available(macCatalyst 18.0, macOS 15.0, *)
 @frozen public enum NSVerticalDirection : Swift::Int8, Swift::CaseIterable, Swift::Codable {
