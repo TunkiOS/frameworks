@@ -43,6 +43,8 @@ runCellTests()
 runTablePartsTests()
 runOutlineTests()
 runCollectionTests()
+runBindingTests()
+runStatusBarTests()
 runAppSettingsTests()
 if failures == 0 { print("ok") }
 exit(failures == 0 ? 0 : 1)
