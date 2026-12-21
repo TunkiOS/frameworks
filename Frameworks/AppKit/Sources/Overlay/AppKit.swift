@@ -1341,7 +1341,12 @@ extension AppKit::NSCursor.AppKit::FrameResizeDirection.AppKit::Set {
   /// Takes the direction out; returns it if the set held it.
   @available(macCatalyst 18.0, macOS 15.0, *)
   @discardableResult
-  public mutating func remove(_ member: AppKit::NSCursor.AppKit::FrameResizeDirection) -> AppKit::NSCursor.AppKit::FrameResizeDirection? { fatalError("not implemented") }
+  public mutating func remove(_ member: AppKit::NSCursor.AppKit::FrameResizeDirection) -> AppKit::NSCursor.AppKit::FrameResizeDirection? {
+    guard contains(member) else { return nil }
+    self = Self(rawValue: rawValue & ~Self(member).rawValue)
+    return member
+  }
+  /// Adds the direction; returns it if the set already held it.
   @available(macCatalyst 18.0, macOS 15.0, *)
   @discardableResult
   public mutating func update(with newMember: __owned AppKit::NSCursor.AppKit::FrameResizeDirection) -> AppKit::NSCursor.AppKit::FrameResizeDirection? { fatalError("not implemented") }
