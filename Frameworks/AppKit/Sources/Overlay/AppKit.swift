@@ -2596,6 +2596,7 @@ extension Foundation::AttributeScopes.AppKit::AppKitAttributes {
     /// The key the attribute has in an `NSAttributedString`.
     public static var name: Swift::String { "NSParagraphStyle" }
   }
+  /// The attribute key: The color of the glyphs.
   @frozen public enum ForegroundColorAttribute : Foundation::CodableAttributedStringKey {
     public typealias Value = AppKit::NSColor
     public static var name: Swift::String { fatalError("not implemented") }
