@@ -151,6 +151,13 @@ What the library must keep to:
   CoreText, with font, colors, kern, underline, strike through, the paragraph
   style's alignment, wrapping, truncation and spacing, and `NSTextAttachment`
   images.
+- `NSParagraphStyle`: tab stops (`NSTextTab`), writing direction,
+  hyphenation, tightening, header level, text lists and text blocks as
+  state. `NSTextList` markers in every numbering and bullet format (in
+  `AppKitPrivate`). `NSTextBlock`, `NSTextTable` and `NSTextTableBlock` keep
+  their sizes, edge widths and colors and give content and bounds rectangles.
+- `NSTextAttachment`: data, file wrapper and type, the lazily made
+  `NSTextAttachmentCell`, layout padding and the attachment view flags.
 - `NSImage`: size, the name registry (`imageNamed:`, `setName:`), the list of
   representations, the template flag and the alignment rectangle; images from
   and to `CGImage`, `drawInRect:fromRect:operation:fraction:`,
@@ -161,17 +168,32 @@ What the library must keep to:
   code.
 - `NSFont`: system, bold, weighted, monospaced and user fonts with their
   metrics as state (the system face's metrics scale linearly with size), the
-  standard sizes, and equality by name and size.
+  standard sizes, equality by name and size, the Helvetica and Menlo bold and
+  italic faces, `fontDescriptor` and `fontWithDescriptor:size:`.
+- `NSFontManager`: the selected font, trait, weight, size, family and face
+  conversions over a table of families (in `AppKitPrivate`), available fonts
+  and members, `changeFont:` actions and the standard collections. The font
+  panel itself is not written.
 - `NSFontDescriptor`: attributes, symbolic traits, design and name
   resolution through CoreText, secure coding.
 - `NSTextStorage`, `NSTextContainer`, `NSLayoutManager`: editing with
   notifications and delegate calls, exclusion paths, line fragments from a
   CoreText typesetter, bounding rects, hit testing and drawing.
 - `NSText`, `NSTextView`: editing, selection, movement and deletion commands,
-  mouse selection, typing attributes, notifications and drawing. Selection
-  and word logic are in `AppKitPrivate`. Not yet written: undo, the ruler,
-  the font panel, spell checking, text attachments and links in views, and a
-  field editor for `NSTextField`.
+  mouse selection, typing attributes, notifications and drawing; undo with
+  coalesced typing, several selected ranges, marked text and the text input
+  client methods, link and attachment clicks, paging by the visible height,
+  the ruler and font panel hooks as state, and the spelling commands.
+  Selection and word logic are in `AppKitPrivate`.
+- The field editor: `NSWindow`'s `fieldEditor:forObject:` and
+  `endEditingFor:`, `NSCell`'s edit and select methods and `NSControl`'s
+  `currentEditor`, with the return, tab and backtab movements.
+- `NSTextInputContext`: one per text view, turning key events into text or
+  commands through the standard key bindings (in `AppKitPrivate`).
+- `NSSpellChecker`: checking, guesses, completions, ignored and learned
+  words against the system word list `/usr/share/dict/words` (in
+  `AppKitPrivate`). Grammar checking, text checking results and the
+  spelling panel are not written.
 - `NSCell`, `NSActionCell`, `NSButtonCell`, `NSTextFieldCell`: values and their
   conversions between text and numbers (grouped digits as a control shows
   them), formatter hooks, the state and its next state with the mixed state,
@@ -183,9 +205,9 @@ What the library must keep to:
 - `NSButton`: title, state, type (push, switch, radio and the rest), key
   equivalent, bezel state, `performClick:` with radio groups, and the
   factory methods.
-- `NSTextField`: value, placeholder, editable and selectable, the delegate
-  and the begin, change and end editing notifications, and a reduced editing
-  session (below).
+- `NSTextField`, `NSSecureTextField`: value, placeholder, editable and
+  selectable, editing through the window's field editor with the delegate
+  calls, notifications and validation, and bullets in a secure field.
 
 AppKit's headers import QuartzCore's, so `Scripts/build-implemented-framework.sh`
 builds the in-repo QuartzCore into the output directory first.
@@ -210,7 +232,8 @@ contexts of 16 bit, floating point, planar or unpremultiplied pixels, PDF and
 EPS output, printing, gradients, shadows, `imageWithSize:drawingHandler:`,
 glyph methods of `NSBezierPath`, layer contents and layer drawing (a view is
 drawn by its `drawRect:` alone), and `NSWindow` contexts on a screen. In text:
-`NSStringDrawingContext`, tab stops, text lists, the Swift `String` forms of
+`NSStringDrawingContext`, laying text out at tab stops and in lists and
+blocks, the Swift `String` forms of
 the drawing methods, `NSAttributedString(attachment:)` as an initializer and
 `NSLayoutManager`; line heights and pixel placement follow the system's for
 the fonts tried and are not exact for every font. `NSEvent.enterExit` events. Reading a component that
@@ -226,21 +249,17 @@ details, swipe tracking, copying and coding. In `NSResponder`: the menu, key
 interpretation and the standard key bindings, and error presentation. In `NSImage`:
 reading and writing image files (TIFF, PNG and the others), the standard named
 images and copying, since the repository has no ImageIO. In `NSFont`: metrics
-other than the system face, Helvetica and Menlo, `preferredFontForTextStyle:`,
-font descriptors and glyph metrics. In the controls: the
+other than the system face, Helvetica and Menlo, `preferredFontForTextStyle:`
+and glyph metrics. In the controls: the
 convenience constructors that size a field to its text do not (frames stay
-zero), attributed strings and `NSText`, the field editor and `currentEditor`,
-tab, escape and arrow keys while editing, sending the action while typing,
-`setCellClass:`, `NSColorSpaceName` constants other than the RGB and white
+zero), attributed strings in the field editor, `setCellClass:`, `NSColorSpaceName` constants other than the RGB and white
 ones, coding, accessibility, and the other controls (`NSImageView`,
-`NSSecureTextField`, `NSSlider` and so on). The system's Swift overlay shows
+`NSSlider` and so on). The system's Swift overlay shows
 `NSButton` and `NSTextField` factories as initializers and `NSFont(name:size:)`
 and `NSImage(named:)` as initializers; here they are class methods
 (`NSButton.button(title:target:action:)`, `NSFont.font(withName:size:)`,
 `NSImage.imageNamed(_:)`), because an implemented initializer cannot stand for
-a class method. A text field edits as its own first responder, without a
-field editor, so `window.firstResponder` is the field while it edits.
-In scrolling: touch and trackpad gestures beyond the scroll wheel, and
+a class method. In scrolling: touch and trackpad gestures beyond the scroll wheel, and
 drawing of scrollers and rulers. `NSSplitView` stores its autosave name
 without saving positions. `NSTabViewItem`'s view controller is the
 placeholder `NSViewController` until view controllers are implemented, and
