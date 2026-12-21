@@ -3237,8 +3237,9 @@ extension AppKit::NSImageRep {
   /// The typed form of `NSImageRepRegistryDidChangeNotification`: what the notification carries, as properties.
   public struct RegistryDidChangeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = AppKit::NSImageRep
+    /// The name of the notification this message is posted as.
     public static var name: Foundation::Notification.Foundation::Name {
-    get { fatalError("not implemented") }
+    get { Notification.Name("NSImageRepRegistryDidChangeNotification") }
   }
     public var imageRep: AppKit::NSImageRep {
     get { fatalError("not implemented") }
