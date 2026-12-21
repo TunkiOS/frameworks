@@ -26,6 +26,9 @@ private let emptyCellView = NSView(frame: .zero)
 extension NSGridView {
     @nonobjc final let gridState = GridState()
 
+    /// Makes a grid view from an archive.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
+
     @objc(initWithFrame:) override init(frame frameRect: NSRect) { super.init(frame: frameRect) }
     @objc override init() { super.init() }
 
