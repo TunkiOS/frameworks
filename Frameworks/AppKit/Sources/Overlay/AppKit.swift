@@ -3526,8 +3526,13 @@ extension AppKit::NSOpenGLGlobalOption {
 @available(macOS, introduced: 10.9, deprecated: 10.14, message: "Please use Metal or MetalKit.")
 extension AppKit::NSOpenGLContext {
   @available(swift 4)
+  /// The version of AppKit's OpenGL support.
   public static var openGLVersion: (major: OpenGL::GLint, minor: OpenGL::GLint) {
-    get { fatalError("not implemented") }
+    get {
+      var major: OpenGL::GLint = 0, minor: OpenGL::GLint = 0
+      NSOpenGLGetVersion(&major, &minor)
+      return (major, minor)
+    }
   }
 }
 extension AppKit::NSViewController {
