@@ -1757,8 +1757,9 @@ extension AppKit::NSWorkspace {
   /// The typed form of `NSWorkspaceWillUnmountNotification`: what the notification carries, as properties.
   public struct WillUnmountVolumeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = AppKit::NSWorkspace
+    /// The name of the notification this message is posted as.
     public static var name: Foundation::Notification.Foundation::Name {
-    get { fatalError("not implemented") }
+    get { Notification.Name("NSWorkspaceWillUnmountNotification") }
   }
     public var localizedVolumeName: Swift::String {
     get { fatalError("not implemented") }
