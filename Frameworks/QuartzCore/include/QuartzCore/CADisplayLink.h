@@ -8,6 +8,10 @@ NS_ASSUME_NONNULL_BEGIN
 /// runs at 60 frames a second.
 API_AVAILABLE(macos(14.0), ios(3.1), macCatalyst(13.1))
 @interface CADisplayLink : NSObject
+{
+@private
+  void *_impl;
+}
 
 /// Makes a link that sends `selector` to `target` each frame. The selector
 /// takes the link: `- (void)step:(CADisplayLink *)link`. The link keeps the
