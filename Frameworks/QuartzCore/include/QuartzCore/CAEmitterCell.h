@@ -9,6 +9,12 @@ NS_ASSUME_NONNULL_BEGIN
 /// no particles are made.
 API_AVAILABLE(macos(10.6), ios(5.0), macCatalyst(13.1))
 @interface CAEmitterCell : NSObject <NSSecureCoding, CAMediaTiming>
+{
+@private
+  void *_attr[2];
+  void *_state;
+  uint32_t _flags;
+}
 
 /// Makes a cell from an archive.
 - (nullable instancetype)initWithCoder:(NSCoder *)coder;
