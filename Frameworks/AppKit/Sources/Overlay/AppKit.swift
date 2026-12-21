@@ -1349,7 +1349,9 @@ extension AppKit::NSCursor.AppKit::FrameResizeDirection.AppKit::Set {
   /// Adds the direction; returns it if the set already held it.
   @available(macCatalyst 18.0, macOS 15.0, *)
   @discardableResult
-  public mutating func update(with newMember: __owned AppKit::NSCursor.AppKit::FrameResizeDirection) -> AppKit::NSCursor.AppKit::FrameResizeDirection? { fatalError("not implemented") }
+  public mutating func update(with newMember: __owned AppKit::NSCursor.AppKit::FrameResizeDirection) -> AppKit::NSCursor.AppKit::FrameResizeDirection? {
+    insert(newMember).inserted ? nil : newMember
+  }
 }
 @available(macCatalyst 18.0, macOS 15.0, *)
 extension AppKit::NSCursor.AppKit::FrameResizePosition : Swift::CaseIterable {
