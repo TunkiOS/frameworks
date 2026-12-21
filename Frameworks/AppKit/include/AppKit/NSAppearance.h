@@ -54,9 +54,9 @@ extern NSAppearanceName const NSAppearanceNameAccessibilityHighContrastVibrantDa
 @protocol NSAppearanceCustomization <NSObject>
 @required
 /// The explicitly assigned appearance, or nil to inherit one.
-@property (nullable, strong) NSAppearance *appearance API_AVAILABLE(macos(10.9));
+@property (nullable, strong) NSAppearance *appearance API_AVAILABLE(macos(10.9)) API_UNAVAILABLE(macCatalyst);
 /// The appearance resolved through inheritance.
-@property (readonly, strong) NSAppearance *effectiveAppearance API_AVAILABLE(macos(10.9));
+@property (readonly, strong) NSAppearance *effectiveAppearance API_AVAILABLE(macos(10.9)) API_UNAVAILABLE(macCatalyst);
 @end
 
 NS_ASSUME_NONNULL_END
