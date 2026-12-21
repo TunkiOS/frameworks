@@ -8,6 +8,12 @@ import Foundation
 @objc @implementation
 extension NSForm {
     /// Makes an empty form.
+    /// Makes a form from an archive.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        setUp()
+    }
+
     @objc(initWithFrame:) override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
         setUp()
