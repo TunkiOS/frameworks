@@ -55,10 +55,6 @@ NS_SWIFT_UI_ACTOR
 
 // MARK: Hierarchy
 
-/// The window the view is in, or nil if its tree is not in one. The view does not keep the window alive.
-@property (nullable, readonly, strong) NSWindow *window;
-/// The view this one is a subview of. The view does not keep it alive.
-@property (nullable, readonly, strong) NSView *superview;
 /// The subviews, back to front. Setting it replaces them.
 @property (copy) NSArray<__kindof NSView *> *subviews;
 /// Whether the view is the other one or inside it.
@@ -208,6 +204,17 @@ NS_SWIFT_UI_ACTOR
 
 /// Whether a click that activates the window is also delivered to the view; no by default.
 - (BOOL)acceptsFirstMouse:(nullable NSEvent *)event NS_SWIFT_NAME(acceptsFirstMouse(for:));
+
+@end
+
+/// References the system declares as not retained (assign, unsafe_unretained or weak). Here each
+/// reads nil once its object is gone, where an assign reference of the system would dangle.
+@interface NSView (UnretainedReferences)
+
+/// The window the view is in, or nil if its tree is not in one. The view does not keep the window alive.
+@property (nullable, readonly, unsafe_unretained) NSWindow *window;
+/// The view this one is a subview of. The view does not keep it alive.
+@property (nullable, readonly, unsafe_unretained) NSView *superview;
 
 @end
 
