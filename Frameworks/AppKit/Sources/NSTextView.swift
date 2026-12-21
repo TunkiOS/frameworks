@@ -1091,16 +1091,16 @@ extension NSTextView {
 
     // MARK: TextKit 2 and other settings
 
-    /// The container's TextKit 2 layout manager.
-    @objc weak var textLayoutManager: NSTextLayoutManager?
-    /// That layout manager's content storage.
-    @objc weak var textContentStorage: NSTextContentStorage?
+    /// The container's TextKit 2 layout manager; behind textLayoutManager.
+    @objc(_compatViewTextLayoutManager) private weak var modernManagerRef: NSTextLayoutManager?
+    /// That layout manager's content storage; behind textContentStorage.
+    @objc(_compatViewTextContentStorage) private weak var contentStorageRef: NSTextContentStorage?
 
     /// Follows the container's TextKit 2 layout manager and its content storage.
     @nonobjc final func refreshModernText() {
         let manager = heldContainer?.textLayoutManager
-        setStoredProperty(of: self, setter: "setTextLayoutManager:", to: manager)
-        setStoredProperty(of: self, setter: "setTextContentStorage:", to: manager?.textContentManager as? NSTextContentStorage)
+        modernManagerRef = manager
+        contentStorageRef = manager?.textContentManager as? NSTextContentStorage
     }
 
     /// The orientation set.
