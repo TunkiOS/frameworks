@@ -5532,12 +5532,6 @@ public struct NSSuggestionItem<SuggestionItemType> {
     toolTip = nil
     image = nil
   }
-  public var image: AppKit::NSImage? {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-  public init(representedValue: SuggestionItemType, title: Swift::String) { fatalError("not implemented") }
-  public init(representedValue: SuggestionItemType, attributedTitle: Foundation::AttributedString) { fatalError("not implemented") }
 }
 @available(macOS 15.0, *)
 extension AppKit::NSSuggestionItem : Swift::Equatable where SuggestionItemType : Swift::Equatable {
