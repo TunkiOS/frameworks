@@ -1932,9 +1932,16 @@ extension AppKit::NSWorkspace {
     public static var name: Foundation::Notification.Foundation::Name {
     get { Notification.Name("NSWorkspaceDidChangeFileLabelsNotification") }
   }
-    public init() { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSWorkspace.AppKit::DidChangeFileLabelsMessage? { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSWorkspace.AppKit::DidChangeFileLabelsMessage) -> Foundation::Notification { fatalError("not implemented") }
+    /// The message, which carries nothing but its name.
+    public init() {}
+    /// Reads the message from a posted notification; nil when the notification lacks what the message needs.
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSWorkspace.AppKit::DidChangeFileLabelsMessage? {
+      return Self()
+    }
+    /// The notification that carries the message.
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSWorkspace.AppKit::DidChangeFileLabelsMessage) -> Foundation::Notification {
+      Notification(name: name, object: NSWorkspace.shared)
+    }
   }
   public struct ScreensDidSleepMessage : Foundation::NotificationCenter.Foundation::AsyncMessage {
     public typealias Subject = AppKit::NSWorkspace
