@@ -8,6 +8,7 @@ import Foundation
 private final class Sized: NSView {
     let size: NSSize
     init(_ width: CGFloat, _ height: CGFloat) { size = NSSize(width: width, height: height); super.init(frame: .zero) }
+    required init?(coder: NSCoder) { size = .zero; super.init(coder: coder) }
     override var intrinsicContentSize: NSSize { size }
 }
 
