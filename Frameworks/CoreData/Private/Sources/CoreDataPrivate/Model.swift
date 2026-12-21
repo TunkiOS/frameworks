@@ -22,6 +22,8 @@ public struct ModelAttribute: Hashable, Sendable {
     public var valueClassName: String?
     /// The name of the transformer for a transformable attribute, if any.
     public var valueTransformerName: String?
+    /// Whether persistent history keeps the value when its object is deleted.
+    public var preservesValueInHistoryOnDeletion = false
 
     /// Describes an attribute.
     public init(name: String, kind: AttributeKind, isOptional: Bool = true, isTransient: Bool = false,
