@@ -20,7 +20,7 @@ NS_SWIFT_UI_ACTOR
 /// An object that names the item.
 @property (strong, nullable) id identifier;
 /// The colour of the item's tab.
-@property (copy) NSColor *color;
+@property (copy) NSColor *color API_UNAVAILABLE(macCatalyst);
 /// The text on the item's tab.
 @property (copy) NSString *label;
 /// An image for the item's tab.
