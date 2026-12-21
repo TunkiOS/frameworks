@@ -1788,8 +1788,6 @@ do {
         precondition(changedPixels(plain, rendered { _ in }).isEmpty)
     }
 }
-    }
-}
 
 // MARK: Texture velocity fields, joint reactions and 3D rotation of transform nodes
 
