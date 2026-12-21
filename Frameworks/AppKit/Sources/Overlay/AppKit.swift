@@ -4831,8 +4831,9 @@ extension Foundation::CocoaError.Foundation::Code {
     get { Foundation::CocoaError.Code(rawValue: NSSharingServiceNotConfiguredError) }
   }
   @available(macOS 10.13, *)
+  /// A font asset could not be downloaded.
   public static var fontAssetDownloadError: Foundation::CocoaError.Foundation::Code {
-    get { fatalError("not implemented") }
+    get { Foundation::CocoaError.Code(rawValue: NSFontAssetDownloadError) }
   }
 }
 @available(macOS 10.9, *)
