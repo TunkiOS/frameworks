@@ -4978,8 +4978,9 @@ extension Foundation::CocoaError {
 }
 @available(macOS 10.9, *)
 extension Foundation::CocoaError {
+  /// Whether the code is in the range of the errors of services.
   public var isServiceError: Swift::Bool {
-    get { fatalError("not implemented") }
+    get { (NSServiceErrorMinimum...NSServiceErrorMaximum).contains(code.rawValue) }
   }
   public var isSharingServiceError: Swift::Bool {
     get { fatalError("not implemented") }
