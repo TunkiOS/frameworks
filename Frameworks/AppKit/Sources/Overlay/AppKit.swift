@@ -581,8 +581,14 @@ extension AppKit::NSView {
     public init<InvalidationType1, InvalidationType2, InvalidationType3, InvalidationType4, InvalidationType5, InvalidationType6, InvalidationType7, InvalidationType8, InvalidationType9, InvalidationType10>(wrappedValue: Value, _ invalidation1: InvalidationType1, _ invalidation2: InvalidationType2, _ invalidation3: InvalidationType3, _ invalidation4: InvalidationType4, _ invalidation5: InvalidationType5, _ invalidation6: InvalidationType6, _ invalidation7: InvalidationType7, _ invalidation8: InvalidationType8, _ invalidation9: InvalidationType9, _ invalidation10: InvalidationType10) where InvalidationType == AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<InvalidationType1, InvalidationType2>, AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<InvalidationType3, InvalidationType4>>, AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<InvalidationType5, InvalidationType6>, AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<InvalidationType7, InvalidationType8>>>, AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<InvalidationType9, InvalidationType10>>, InvalidationType1 : AppKit::NSViewInvalidating, InvalidationType2 : AppKit::NSViewInvalidating, InvalidationType3 : AppKit::NSViewInvalidating, InvalidationType4 : AppKit::NSViewInvalidating, InvalidationType5 : AppKit::NSViewInvalidating, InvalidationType6 : AppKit::NSViewInvalidating, InvalidationType7 : AppKit::NSViewInvalidating, InvalidationType8 : AppKit::NSViewInvalidating, InvalidationType9 : AppKit::NSViewInvalidating, InvalidationType10 : AppKit::NSViewInvalidating { self.init(wrappedValue: wrappedValue, Invalidations.Tuple(Invalidations.Tuple(Invalidations.Tuple(Invalidations.Tuple(invalidation1, invalidation2), Invalidations.Tuple(invalidation3, invalidation4)), Invalidations.Tuple(Invalidations.Tuple(invalidation5, invalidation6), Invalidations.Tuple(invalidation7, invalidation8))), Invalidations.Tuple(invalidation9, invalidation10))) }
     /// Reads the value from the view, or stores a new one and, when it differs, invalidates the view.
     public static subscript<EnclosingSelf>(_enclosingInstance observed: EnclosingSelf, wrapped wrappedKeyPath: Swift::ReferenceWritableKeyPath<EnclosingSelf, Value>, storage storageKeyPath: Swift::ReferenceWritableKeyPath<EnclosingSelf, AppKit::NSView.AppKit::Invalidating<Value, InvalidationType>>) -> Value where EnclosingSelf : AppKit::NSView {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+    get { observed[keyPath: storageKeyPath].storedValue }
+    set {
+      let oldValue = observed[keyPath: storageKeyPath].storedValue
+      observed[keyPath: storageKeyPath].storedValue = newValue
+      if oldValue != newValue {
+        observed[keyPath: storageKeyPath].invalidation.invalidate(view: observed)
+      }
+    }
   }
   }
 }
