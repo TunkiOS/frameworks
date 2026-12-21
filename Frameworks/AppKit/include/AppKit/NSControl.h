@@ -4,6 +4,7 @@
 
 @class NSFont;
 @class NSFormatter;
+@class NSText;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -99,6 +100,43 @@ NS_SWIFT_UI_ACTOR
 - (BOOL)abortEditing;
 /// Applies what the user has typed to the value. A control that does not edit does nothing.
 - (void)validateEditing;
+
+/// The value as attributed text, through the cell.
+@property (copy) NSAttributedString *attributedStringValue;
+/// The size that fits the cell's contents within the size given: the cell's own size.
+- (NSSize)sizeThatFits:(NSSize)size;
+/// Resizes the control to the size of its cell's contents.
+- (void)sizeToFit;
+/// Whether the text stays on one line while it is edited, through the cell.
+@property BOOL usesSingleLineMode;
+/// The direction the text is written in, through the cell.
+@property NSWritingDirection baseWritingDirection;
+/// Whether text cut off by the control is shown whole in a tool tip.
+@property BOOL allowsExpansionToolTips;
+/// The frame that would show cut off text whole; empty when nothing is cut off.
+- (NSRect)expansionFrameWithFrame:(NSRect)contentFrame;
+/// Draws the cell in the expansion frame.
+- (void)drawWithExpansionFrame:(NSRect)contentFrame inView:(NSView *)view;
+/// The text object editing the control's text, or nil when it is not being edited.
+- (nullable NSText *)currentEditor;
+/// Recomputes the cell's drawing values.
+- (void)calcSize;
+/// Marks the control for drawing after a cell changed.
+- (void)updateCell:(NSCell *)cell;
+/// Marks the control for drawing after the inside of a cell changed.
+- (void)updateCellInside:(NSCell *)cell NS_SWIFT_NAME(updateCellInside(_:));
+/// Draws the inside of a cell again.
+- (void)drawCellInside:(NSCell *)cell NS_SWIFT_NAME(drawCellInside(_:));
+/// Draws a cell again.
+- (void)drawCell:(NSCell *)cell;
+/// Selects the cell when it is the control's own, and draws it again.
+- (void)selectCell:(NSCell *)cell;
+/// Marks the whole control for drawing.
+- (void)setNeedsDisplay;
+/// Notes that a cell's size changed.
+- (void)invalidateIntrinsicContentSizeForCell:(NSCell *)cell;
+/// Draws the cell in the bounds.
+- (void)drawRect:(NSRect)dirtyRect NS_SWIFT_NAME(draw(_:));
 
 @end
 
