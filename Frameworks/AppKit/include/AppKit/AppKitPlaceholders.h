@@ -9579,6 +9579,22 @@ extern NSNotificationName NSTextContentStorageUnsupportedAttributeAddedNotificat
 @property(readonly) NSArray<NSValue *> * _Nonnull candidateRects;
 @end
 
+@interface NSNibConnector : NSObject<NSCoding>
+@property(weak, nullable) id source;
+@property(weak, nullable) id destination;
+@property(copy) NSString * _Nonnull label;
+- (void)replaceObject:(nonnull id)oldObject withObject:(nonnull id)newObject;
+- (void)establishConnection;
+@end
+
+@interface NSNibControlConnector : NSNibConnector
+- (void)establishConnection;
+@end
+
+@interface NSNibOutletConnector : NSNibConnector
+- (void)establishConnection;
+@end
+
 @interface CIColor (AppKitPlaceholders)
 - (nullable instancetype)initWithColor:(nonnull NSColor *)color;
 @end
