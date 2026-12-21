@@ -715,6 +715,7 @@ extension AppKit::NSView.AppKit::Invalidations.AppKit::Tuple : Swift::Sendable {
 }
 @available(macOS 27.0, *)
 extension AppKit::NSSpellChecker {
+  /// The typed form of `NSSpellCheckerDidChangeAutomaticSpellingCorrectionNotification`: what the notification carries, as properties.
   public struct DidChangeAutomaticSpellingCorrectionMessage {
     public static var name: Foundation::Notification.Foundation::Name {
     get { fatalError("not implemented") }
