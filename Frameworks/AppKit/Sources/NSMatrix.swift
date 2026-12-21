@@ -48,6 +48,12 @@ extension NSMatrix {
         setUp()
     }
 
+    /// Makes an empty matrix from an archive.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        setUp()
+    }
+
     /// A matrix's cells are its grid's: it keeps no cell of its own, and new cells are of its class's cell class.
     /// QUIRK: NSMatrix's class cell class is NSActionCell but a matrix's cell is nil; observed on macOS 27.0.1, pinned by MatrixTests.
     @nonobjc private final func setUp() {
