@@ -200,7 +200,7 @@ NS_SWIFT_UI_ACTOR
 /// Makes the responder first responder if the current one resigns and it accepts. Nil, or the window, resets it.
 - (BOOL)makeFirstResponder:(nullable NSResponder *)responder;
 /// The view that is made first responder when the window first shows.
-@property (nullable, strong) NSView *initialFirstResponder;
+@property (nullable, weak) NSView *initialFirstResponder;
 /// Routes an event: mouse events to the view under the pointer, or for a drag or release to the view the press started on; key events to the first responder; scroll wheel events to the view under the pointer; and enter and exit events to the owner of their tracking area.
 - (void)sendEvent:(NSEvent *)event NS_SWIFT_NAME(sendEvent(_:));
 /// Marks the window as needing to display; displays the views that are marked if it is visible.
