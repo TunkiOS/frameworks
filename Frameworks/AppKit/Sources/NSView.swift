@@ -112,6 +112,8 @@ extension NSView {
     /// The part that needs to be drawn again, in the view's coordinates; null when there is none.
     @nonobjc var drawingDirtyRect = NSRect.null
     private var viewTrackingAreas: [NSTrackingArea] = []
+    /// What Auto Layout keeps for the view.
+    @nonobjc let layoutInfo = ViewLayoutInfo()
 
     /// Makes a view with the frame; its bounds start at the origin.
     @objc(initWithFrame:) init(frame frameRect: NSRect) {
@@ -286,6 +288,7 @@ extension NSView {
         guard newSize != viewFrame.size else { return }
         viewFrame.size = newSize
         syncLayerGeometry()
+        if !layoutInfo.constraints.isEmpty { markLayoutNeeded() }
         markNeedsDisplay()
         if viewAutoresizesSubviews, !viewSubviews.isEmpty { resizeSubviews(withOldSize: oldBoundsSize) }
     }
@@ -607,10 +610,13 @@ extension NSView {
         let result = NSRect(x: across.0, y: up.0, width: across.1, height: up.1)
         if result != viewFrame { frame = result }
     }
-    /// Whether the mask would become constraints; only the flag is kept.
+    /// Whether the autoresizing mask places the view, as opposed to constraints.
     @objc var translatesAutoresizingMaskIntoConstraints: Bool {
         get { viewTranslatesMask }
-        set { viewTranslatesMask = newValue }
+        set {
+            viewTranslatesMask = newValue
+            markLayoutNeeded()
+        }
     }
 
     // MARK: Layout and display
@@ -624,7 +630,15 @@ extension NSView {
     @objc func layout() { viewNeedsLayout = false }
     /// Lays out this view if it is marked, and then every view below it that is.
     @objc func layoutSubtreeIfNeeded() {
-        if viewNeedsLayout { layout() }
+        let outermost = LayoutEngine.enterPass()
+        defer { if outermost { LayoutEngine.leavePass() } }
+        if viewNeedsLayout {
+            if outermost {
+                updateConstraintsForSubtreeIfNeeded()
+                LayoutEngine.apply(self)
+            }
+            layout()
+        }
         for subview in viewSubviews { subview.layoutSubtreeIfNeeded() }
     }
 
