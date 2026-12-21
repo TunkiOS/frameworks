@@ -781,6 +781,7 @@ extension AppKit::NSSpellChecker {
     @available(macOS 27.0, *)
     public typealias Subject = AppKit::NSSpellChecker
   }
+  /// The typed form of `NSSpellCheckerDidChangeAutomaticTextCompletionNotification`: what the notification carries, as properties.
   public struct DidChangeAutomaticTextCompletionMessage {
     public static var name: Foundation::Notification.Foundation::Name {
     get { fatalError("not implemented") }
