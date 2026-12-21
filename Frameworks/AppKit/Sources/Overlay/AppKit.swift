@@ -300,11 +300,10 @@ extension AppKit::NSScrollView {
     public static var name: Foundation::Notification.Foundation::Name {
     get { Notification.Name("NSScrollViewWillStartLiveScrollNotification") }
   }
-    public var scrollView: AppKit::NSScrollView {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public init(scrollView: AppKit::NSScrollView) { fatalError("not implemented") }
+    /// The scrollView the notification carries.
+    public var scrollView: AppKit::NSScrollView
+    /// A message with these values.
+    public init(scrollView: AppKit::NSScrollView) { self.scrollView = scrollView }
     @available(macOS 27.0, *)
     public typealias Subject = AppKit::NSScrollView
   }
