@@ -12,6 +12,8 @@ final class SegmentRecord: NSObject {
     var toolTip: String?
     var tag = 0
     var isEnabled = true
+    var showsMenuIndicator = false
+    var alignment = NSTextAlignment.center
 }
 
 /// The segments of a cell and which are selected.
@@ -28,6 +30,8 @@ final class SegmentStore: NSObject {
 extension NSSegmentedCell {
     private var segmentStore = SegmentStore()
     private var segmentLook = NSSegmentedControl.Style.automatic
+    /// The segment with the keyboard focus.
+    private var segmentKey = 0
 
     /// Makes a segmented cell from an archive.
     @objc(initWithCoder:) public required init(coder: NSCoder) { super.init(coder: coder) }
@@ -115,5 +119,98 @@ extension NSSegmentedCell {
     @objc(setTag:forSegment:) func setTag(_ tag: Int, forSegment segment: Int) { segmentStore.record(segment)?.tag = tag }
     /// A segment's tag.
     @objc(tagForSegment:) func tag(forSegment segment: Int) -> Int { segmentStore.record(segment)?.tag ?? 0 }
+
+    /// The record of a segment, for the control's own settings.
+    @nonobjc final func segmentRecord(_ segment: Int) -> SegmentRecord? { segmentStore.record(segment) }
+
+    // MARK: Keyboard focus
+
+    /// The focus goes to the next segment, round to the first.
+    @objc func makeNextSegmentKey() {
+        guard segmentCount > 0 else { return }
+        segmentKey = (segmentKey + 1) % segmentCount
+        controlView?.needsDisplay = true
+    }
+    /// The focus goes to the previous segment, round to the last.
+    @objc func makePreviousSegmentKey() {
+        guard segmentCount > 0 else { return }
+        segmentKey = (segmentKey + segmentCount - 1) % segmentCount
+        controlView?.needsDisplay = true
+    }
+    /// The segment with the focus, as a key read by the system's tools.
+    @objc private var keySegment: Int { segmentKey }
+
+    // MARK: Drawing
+
+    /// Each segment's frame in the cell's frame.
+    @nonobjc final func segmentFrames(in cellFrame: NSRect) -> [NSRect] {
+        let widths = (0..<segmentCount).map { Double(width(forSegment: $0)) }
+        return SegmentLayout.frames(widths: widths, in: LayoutRect(cellFrame)).map { NSRect(x: $0.minX, y: $0.minY, width: $0.width, height: $0.height) }
+    }
+
+    /// A rounded frame, the selected segments filled, dividers, then each segment's content.
+    @objc(drawWithFrame:inView:) public override func draw(withFrame cellFrame: NSRect, in controlView: NSView) {
+        let frames = segmentFrames(in: cellFrame)
+        let outline = NSBezierPath(roundedRect: cellFrame.insetBy(dx: 0.5, dy: 0.5), xRadius: 5, yRadius: 5)
+        NSColor.controlBackgroundColor.setFill()
+        outline.fill()
+        for (index, frame) in frames.enumerated() where isSelected(forSegment: index) {
+            ((controlView as? NSSegmentedControl)?.selectedSegmentBezelColor ?? NSColor.controlAccentColor).setFill()
+            NSBezierPath(roundedRect: frame.insetBy(dx: 1, dy: 1), xRadius: 4, yRadius: 4).fill()
+        }
+        NSColor.separatorColor.setFill()
+        for frame in frames.dropFirst() { NSRectFill(NSRect(x: frame.minX, y: frame.minY + 3, width: 1, height: max(frame.height - 6, 0))) }
+        NSColor.separatorColor.setStroke()
+        outline.stroke()
+        drawInterior(withFrame: cellFrame, in: controlView)
+    }
+
+    /// Each segment's content in its frame.
+    @objc(drawInteriorWithFrame:inView:) public override func drawInterior(withFrame cellFrame: NSRect, in controlView: NSView) {
+        for (index, frame) in segmentFrames(in: cellFrame).enumerated() { drawSegment(index, inFrame: frame, with: controlView) }
+    }
+
+    /// The segment's image, then its label, placed as its alignment says; a disabled segment is drawn faded.
+    @objc(drawSegment:inFrame:withView:) func drawSegment(_ segment: Int, inFrame frame: NSRect, with controlView: NSView) {
+        guard let record = segmentStore.record(segment) else { return }
+        let enabled = record.isEnabled && isEnabled
+        let selected = isSelected(forSegment: segment)
+        let color = !enabled ? NSColor.disabledControlTextColor : (selected ? NSColor.alternateSelectedControlTextColor : NSColor.controlTextColor)
+        let attributes: [NSAttributedString.Key: Any] = [.font: font ?? NSFont.systemFont(ofSize: NSFont.systemFontSize), .foregroundColor: color]
+        let label = record.label.map { NSAttributedString(string: $0, attributes: attributes) }
+        let labelSize = label?.size() ?? .zero
+        var imageSize = record.image?.size ?? .zero
+        let inner = frame.insetBy(dx: 6, dy: 2)
+        if imageSize.height > inner.height, imageSize.height > 0 {
+            imageSize = NSSize(width: imageSize.width * inner.height / imageSize.height, height: inner.height)
+        }
+        let gap: CGFloat = record.image != nil && label != nil ? 4 : 0
+        let total = imageSize.width + gap + labelSize.width
+        var x: CGFloat
+        switch record.alignment {
+        case .left: x = inner.minX
+        case .right: x = inner.maxX - total
+        default: x = inner.midX - total / 2
+        }
+        if let image = record.image {
+            image.draw(in: NSRect(x: x, y: inner.midY - imageSize.height / 2, width: imageSize.width, height: imageSize.height),
+                       from: .zero, operation: .sourceOver, fraction: enabled ? 1 : 0.5, respectFlipped: true, hints: nil)
+            x += imageSize.width + gap
+        }
+        label?.draw(at: NSPoint(x: x, y: inner.midY - labelSize.height / 2))
+        if record.showsMenuIndicator && record.menu != nil {
+            color.setFill()
+            let tip = NSBezierPath()
+            tip.move(to: NSPoint(x: frame.maxX - 9, y: frame.midY - 1))
+            tip.line(to: NSPoint(x: frame.maxX - 3, y: frame.midY - 1))
+            tip.line(to: NSPoint(x: frame.maxX - 6, y: frame.midY + 2))
+            tip.close()
+            tip.fill()
+        }
+    }
+
+    /// Segment content is drawn on the plain background.
+    /// QUIRK: every segment answers the normal style, selected or not; observed on macOS 27.0.1, pinned by ControlFillTests.
+    @objc(interiorBackgroundStyleForSegment:) func interiorBackgroundStyle(forSegment segment: Int) -> NSView.BackgroundStyle { .normal }
 }
 #endif
