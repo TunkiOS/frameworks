@@ -77,7 +77,7 @@ NS_SWIFT_UI_ACTOR
 - (void)takeDoubleValueFrom:(nullable id)sender NS_SWIFT_NAME(takeDoubleValueFrom(_:));
 
 /// The font of the control's text, or nil.
-@property (nullable, strong) NSFont *font;
+@property (nullable, copy) NSFont *font;
 /// How the text lines up.
 @property NSTextAlignment alignment;
 /// What happens to text that does not fit.
