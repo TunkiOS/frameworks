@@ -653,8 +653,10 @@ extension AppKit::NSView {
     }
     /// Marks the view's constraints as needing an update.
     public struct Constraints : AppKit::NSViewInvalidating {
-      public init() { fatalError("not implemented") }
-      public func invalidate(view: AppKit::NSView) { fatalError("not implemented") }
+      /// The invalidation.
+      public init() {}
+      /// Marks the view's constraints as needing an update of the view given.
+      public func invalidate(view: AppKit::NSView) { view.needsUpdateConstraints = true }
     }
     public struct IntrinsicContentSize : AppKit::NSViewInvalidating {
       public init() { fatalError("not implemented") }
