@@ -3415,9 +3415,28 @@ extension AppKit::NSTableView {
     public static var name: Foundation::Notification.Foundation::Name {
     get { Notification.Name("NSTableViewColumnDidMoveNotification") }
   }
-    public var tableView: AppKit::NSTableView {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+    /// The tableView the notification carries.
+    public var tableView: AppKit::NSTableView
+    /// The index the column had before it moved.
+    public var oldColumn: Swift::Int
+    /// The index the column has now.
+    public var newColumn: Swift::Int
+    /// A message with these values.
+    public init(tableView: AppKit::NSTableView, oldColumn: Swift::Int, newColumn: Swift::Int) { self.tableView = tableView; self.oldColumn = oldColumn; self.newColumn = newColumn }
+    /// Reads the message from a posted notification; nil when the notification lacks what the message needs.
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSTableView.AppKit::ColumnDidMoveMessage? {
+      guard let tableView = notification.object as? NSTableView else { return nil }
+      guard let oldColumn = notification.userInfo?["NSOldColumn"] as? Int else { return nil }
+      guard let newColumn = notification.userInfo?["NSNewColumn"] as? Int else { return nil }
+      return Self(tableView: tableView, oldColumn: oldColumn, newColumn: newColumn)
+    }
+    /// The notification that carries the message.
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSTableView.AppKit::ColumnDidMoveMessage) -> Foundation::Notification {
+      var info: [AnyHashable: Any] = [:]
+      info["NSOldColumn"] = message.oldColumn
+      info["NSNewColumn"] = message.newColumn
+      return Notification(name: name, object: message.tableView, userInfo: info.isEmpty ? nil : info)
+    }
   }
     public var oldColumn: Swift::Int {
     get { fatalError("not implemented") }
