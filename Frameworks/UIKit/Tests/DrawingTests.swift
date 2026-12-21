@@ -171,7 +171,7 @@ private func runStringTests() {
     check(ink(cut).maxX <= 60 && ink(cut).maxX > 40 && ink(cut).maxY <= 20, "truncated to one line in the width")
     let copy = style.copy() as! NSParagraphStyle
     check(!(copy is NSMutableParagraphStyle) && copy.lineBreakMode == .byTruncatingTail, "an immutable copy")
-    check(NSParagraphStyle.default().alignment == .natural, "the default style")
+    check(NSParagraphStyle.default.alignment == .natural, "the default style")
 
     let styled = NSAttributedString(string: "HH", attributes: [.font: helvetica, .foregroundColor: UIColor.red])
     check(abs(styled.size().width - 24.55) < 0.05 && styled.size().height == 20, "an attributed string's size")

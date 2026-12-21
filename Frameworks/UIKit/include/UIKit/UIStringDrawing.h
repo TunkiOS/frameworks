@@ -41,17 +41,12 @@ typedef NS_OPTIONS(NSInteger, NSStringDrawingOptions) {
     NSStringDrawingUsesDeviceMetrics = 1 << 3,
 };
 
-/// The keys of the attributes of a string that drawing looks at.
-static NSAttributedStringKey const NSFontAttributeName = @"NSFont";
-static NSAttributedStringKey const NSParagraphStyleAttributeName = @"NSParagraphStyle";
-static NSAttributedStringKey const NSForegroundColorAttributeName = @"NSColor";
-static NSAttributedStringKey const NSKernAttributeName = @"NSKern";
 
 /// How a paragraph is laid out: alignment, line breaking and spacing.
 NS_SWIFT_UI_ACTOR
 @interface NSParagraphStyle : NSObject <NSCopying, NSMutableCopying>
 /// The default style: left-aligned natural text that wraps at words.
-+ (NSParagraphStyle *)defaultParagraphStyle;
+@property (class, nonatomic, readonly, copy) NSParagraphStyle *defaultParagraphStyle;
 /// The writing direction a language starts with; Core Text asks this when it sets text.
 + (NSWritingDirection)defaultWritingDirectionForLanguage:(nullable NSString *)languageName;
 @property (nonatomic, readonly) NSTextAlignment alignment;

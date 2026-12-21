@@ -38,7 +38,7 @@ extension NSParagraphStyle {
     @objc override init() { super.init() }
 
     /// A shared style with every value at its default.
-    @objc(defaultParagraphStyle) class func `default`() -> NSParagraphStyle { sharedDefault }
+    @objc(defaultParagraphStyle) class var `default`: NSParagraphStyle { sharedDefault }
 
     /// Right to left for the languages written that way, left to right otherwise.
     @objc(defaultWritingDirectionForLanguage:) class func defaultWritingDirection(forLanguage languageName: String?) -> NSWritingDirection {
