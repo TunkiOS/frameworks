@@ -1,4 +1,5 @@
 import Foundation
+import CoreDataPrivate
 
 @objc @implementation
 extension NSManagedObjectModel {
@@ -12,14 +13,25 @@ extension NSManagedObjectModel {
     /// The entities as handed out to fast enumeration, kept alive while it runs.
     @nonobjc final private var enumeratedEntities: NSArray = []
 
+    /// The models compiled into the bundles' resources (the main bundle's when nil) merged into
+    /// one; nil when there are none.
     @objc(mergedModelFromBundles:)
     class func mergedModel(from bundles: [Bundle]?) -> NSManagedObjectModel? {
-        fatalError("not implemented")
+        let models = (bundles ?? [Bundle.main]).flatMap { bundle -> [ManagedModel] in
+            guard let resources = bundle.resourcePath else { return [] }
+            return ModelFiles.models(inDirectory: resources).compactMap { try? ManagedModel(contentsOf: URL(fileURLWithPath: $0)) }
+        }
+        guard !models.isEmpty else { return nil }
+        return described(models.reduce(ManagedModel()) { $0.merged(with: $1) })
     }
 
+    /// A model holding the entities of every model given.
     @objc(modelByMergingModels:)
     /*not inherited*/ init?(byMerging models: [NSManagedObjectModel]?) {
-        fatalError("not implemented")
+        guard let models else { return nil }
+        let merged = NSManagedObjectModel.described(models.reduce(ManagedModel()) { $0.merged(with: $1.engineModel) })
+        super.init()
+        entities = merged.entities
     }
 
     /// Creates an empty model.
@@ -29,9 +41,12 @@ extension NSManagedObjectModel {
         super.init()
     }
 
+    /// Reads a compiled model: a .mom file, or the current version in a .momd directory.
     @objc(initWithContentsOfURL:)
     convenience init?(contentsOf url: URL) {
-        fatalError("not implemented")
+        guard let model = try? ManagedModel(contentsOf: url) else { return nil }
+        self.init()
+        entities = NSManagedObjectModel.described(model).entities
     }
 
     /// The model's entities keyed by name.
@@ -82,9 +97,13 @@ extension NSManagedObjectModel {
         templates[name]
     }
 
+    /// A copy of the fetch request kept under a name, with the variables of its predicate replaced.
     @objc(fetchRequestFromTemplateWithName:substitutionVariables:)
     func fetchRequestFromTemplate(withName name: String, substitutionVariables variables: [String : Any]) -> NSFetchRequest<any NSFetchRequestResult>? {
-        fatalError("not implemented")
+        guard let template = templates[name] else { return nil }
+        let request = unsafeBitCast(template.copy() as AnyObject, to: NSFetchRequest<any NSFetchRequestResult>.self)
+        request.predicate = template.predicate?.withSubstitutionVariables(variables)
+        return request
     }
 
     /// Translations of entity and property names, for error messages.
@@ -94,14 +113,20 @@ extension NSManagedObjectModel {
         set { storedLocalization = newValue }
     }
 
+    /// The merged model of the bundles, if a store with the metadata can use it.
     @objc(mergedModelFromBundles:forStoreMetadata:)
     class func mergedModel(from bundles: [Bundle]?, forStoreMetadata metadata: [String : Any]) -> NSManagedObjectModel? {
-        fatalError("not implemented")
+        guard let model = mergedModel(from: bundles), model.isConfiguration(withName: nil, compatibleWithStoreMetadata: metadata) else { return nil }
+        return model
     }
 
+    /// The merge of the models, if a store with the metadata can use it.
     @objc(modelByMergingModels:forStoreMetadata:)
     /*not inherited*/ init?(byMerging models: [NSManagedObjectModel], forStoreMetadata metadata: [String : Any]) {
-        fatalError("not implemented")
+        let merged = NSManagedObjectModel.described(models.reduce(ManagedModel()) { $0.merged(with: $1.engineModel) })
+        super.init()
+        entities = merged.entities
+        guard isConfiguration(withName: nil, compatibleWithStoreMetadata: metadata) else { return nil }
     }
 
     /// The kept fetch requests keyed by name.
@@ -115,20 +140,45 @@ extension NSManagedObjectModel {
         set { storedVersionIdentifiers = newValue }
     }
 
+    /// Whether the entities of a configuration (all when nil) hash as the metadata's version
+    /// hashes record; metadata without hashes accepts any model.
     @objc(isConfiguration:compatibleWithStoreMetadata:)
     func isConfiguration(withName configuration: String?, compatibleWithStoreMetadata metadata: [String : Any]) -> Bool {
-        fatalError("not implemented")
+        guard let recorded = metadata[NSStoreModelVersionHashesKey] as? [String: Data] else { return true }
+        let entities = self.entities(forConfigurationName: configuration) ?? []
+        guard Set(entities.compactMap(\.name)) == Set(recorded.keys) else { return false }
+        return entities.allSatisfy { recorded[$0.name ?? ""] == VersionHashes.entity($0) }
     }
 
+    /// Each entity's version hash, by name.
     @objc(entityVersionHashesByName)
-    var entityVersionHashesByName: [String : Data] { fatalError("not implemented") }
+    var entityVersionHashesByName: [String : Data] {
+        var hashes: [String: Data] = [:]
+        for entity in storedEntities { hashes[entity.name ?? ""] = VersionHashes.entity(entity) }
+        return hashes
+    }
 
+    /// A digest of every entity's version hash, in Base64.
     @objc(versionChecksum)
-    var versionChecksum: String { fatalError("not implemented") }
+    var versionChecksum: String {
+        let joined = entityVersionHashesByName.sorted { $0.key < $1.key }.map { $0.key + "=" + $0.value.base64EncodedString() }
+        return VersionHashes.digest(joined.joined(separator: "\u{1}")).base64EncodedString()
+    }
 
+    /// The checksum of each version in a .momd directory, by version name.
     @objc(checksumsForVersionedModelAtURL:error:)
     class func __checksumsForVersionedModel(at modelURL: URL) throws -> [String : String] {
-        fatalError("not implemented")
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: modelURL.path)) ?? []
+        var checksums: [String: String] = [:]
+        for name in names where name.hasSuffix(".mom") {
+            guard let model = NSManagedObjectModel(contentsOf: modelURL.appendingPathComponent(name)) else { continue }
+            checksums[String(name.dropLast(4))] = model.versionChecksum
+        }
+        guard !checksums.isEmpty else {
+            throw NSError(domain: NSCocoaErrorDomain, code: NSFileReadCorruptFileError,
+                          userInfo: [NSFilePathErrorKey: modelURL.path])
+        }
+        return checksums
     }
 
     @objc(encodeWithCoder:)
