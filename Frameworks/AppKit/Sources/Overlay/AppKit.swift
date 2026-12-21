@@ -2948,6 +2948,7 @@ public struct NSItemBadge : Swift::Equatable {
 }
 @available(macOS 27.0, *)
 extension AppKit::NSColor {
+  /// The typed form of `NSSystemColorsDidChangeNotification`: what the notification carries, as properties.
   public struct SystemColorsDidChangeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = AppKit::NSColor
     public static var name: Foundation::Notification.Foundation::Name {
