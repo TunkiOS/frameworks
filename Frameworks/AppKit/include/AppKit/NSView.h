@@ -8,6 +8,10 @@
 #import <AppKit/NSWindow.h>
 #import <AppKit/NSPasteboard.h>
 #import <AppKit/AppKitPlaceholderTypes.h>
+#import <AppKit/NSDragging.h>
+#import <AppKit/NSDraggingSession.h>
+#import <AppKit/NSUserInterfaceItemIdentification.h>
+#import <AppKit/NSAnimation.h>
 
 @class NSBitmapImageRep;
 
@@ -530,6 +534,30 @@ NS_SWIFT_UI_ACTOR
 - (NSRect)convertRectFromBase:(NSRect)rect API_DEPRECATED("", macos(10.5,10.7));
 /// Drags the image with the pasteboard's data until the button comes up, telling the source and the destinations under the pointer.
 - (void)dragImage:(NSImage *)image at:(NSPoint)viewLocation offset:(NSSize)initialOffset event:(NSEvent *)event pasteboard:(NSPasteboard *)pboard source:(id)sourceObj slideBack:(BOOL)slideFlag API_DEPRECATED("Use -beginDraggingSessionWithItems:event:source: instead", macos(10.0,10.7));
+/// Drags a file from a rectangle of the view, as a file URL on the drag pasteboard; yes when the drag ran.
+- (BOOL)dragFile:(NSString *)filename fromRect:(NSRect)rect slideBack:(BOOL)flag event:(NSEvent *)event API_DEPRECATED("Use -beginDraggingSessionWithItems:event:source: instead", macos(10.0,10.13));
+/// Drags a promise of files of the types from a rectangle of the view; yes when the drag ran.
+- (BOOL)dragPromisedFilesOfTypes:(NSArray<NSString *> *)typeArray fromRect:(NSRect)rect source:(id)sourceObject slideBack:(BOOL)flag event:(NSEvent *)event API_DEPRECATED("Use -beginDraggingSessionWithItems:event:source: with an NSFilePromiseProvider instead", macos(10.0,10.13));
+/// The size in the window's coordinates.
+- (NSSize)convertSizeToBase:(NSSize)size API_DEPRECATED("", macos(10.5,10.7));
+/// The size in the view's coordinates, from the window's.
+- (NSSize)convertSizeFromBase:(NSSize)size API_DEPRECATED("", macos(10.5,10.7));
+/// Mnemonics do nothing on the Mac: no.
+- (BOOL)performMnemonic:(NSString *)string API_DEPRECATED("This has always returned NO and had no effect on macOS", macos(10.0,10.8));
+/// Whether the view should draw in colour: yes.
+- (BOOL)shouldDrawColor API_DEPRECATED("This method no longer does anything", macos(10.0,10.10));
+/// The graphics state of the view: 0, as views keep none.
+- (NSInteger)gState API_DEPRECATED("", macos(10.0,10.10));
+/// Does nothing.
+- (void)allocateGState API_DEPRECATED("", macos(10.0,10.10));
+/// Does nothing.
+- (oneway void)releaseGState API_DEPRECATED("", macos(10.0,10.10));
+/// Does nothing.
+- (void)setUpGState API_DEPRECATED("", macos(10.0,10.10));
+/// Does nothing.
+- (void)renewGState API_DEPRECATED("", macos(10.0,10.10));
+/// Makes the context current with the view's coordinates and clip, as lockFocus does for the window; yes.
+- (BOOL)lockFocusIfCanDrawInContext:(NSGraphicsContext *)context API_DEPRECATED("Use -[NSView displayRectIgnoringOpacity:inContext:] to draw a view subtree into a graphics context.", macos(10.4,10.13));
 @end
 
 /// The key view loop, whose links do not retain the views, which Swift cannot write; in Objective-C.
@@ -540,6 +568,179 @@ NS_SWIFT_UI_ACTOR
 @property (nullable, readonly, assign) NSView *previousKeyView NS_SWIFT_NAME(previousKeyView);
 /// The first view along the key view loop, from the next key view, that can become key; nil when the loop comes round without one.
 @property (nullable, readonly, assign) NSView *nextValidKeyView NS_SWIFT_NAME(nextValidKeyView);
+/// The first view back along the key view loop, from the previous key view, that can become key; nil when the loop comes round without one.
+@property (nullable, readonly, assign) NSView *previousValidKeyView NS_SWIFT_NAME(previousValidKeyView);
+@end
+
+/// Members of the view kept as state, or drawn into a context given.
+@interface NSView (NSViewAdditions) <NSUserInterfaceItemIdentification, NSDraggingDestination>
+/// The rotation of the frame about its center, in degrees; setting it moves the origin so the center stays.
+@property CGFloat frameCenterRotation API_AVAILABLE(macos(10.5));
+/// Whether the view may draw on a thread of its own; no until set.
+@property BOOL canDrawConcurrently API_AVAILABLE(macos(10.6));
+/// Draws the rectangle of the view and its subviews into the context, whether or not the view is opaque.
+- (void)displayRectIgnoringOpacity:(NSRect)rect inContext:(NSGraphicsContext *)context NS_SWIFT_NAME(displayIgnoringOpacity(_:in:));
+/// Whether a click should leave the window where it is in the order until the mouse comes up; no.
+- (BOOL)shouldDelayWindowOrderingForEvent:(NSEvent *)event;
+/// The filters for what is behind the view; none until set.
+@property (copy) NSArray<__kindof CIFilter *> *backgroundFilters API_AVAILABLE(macos(10.5));
+/// The menu views of this class show by default; none.
+@property (class, readonly, nullable, strong) NSMenu *defaultMenu;
+/// Told before the view's context menu opens.
+- (void)willOpenMenu:(NSMenu *)menu withEvent:(NSEvent *)event API_AVAILABLE(macos(10.11));
+/// Told after the view's context menu closed.
+- (void)didCloseMenu:(NSMenu *)menu withEvent:(nullable NSEvent *)event API_AVAILABLE(macos(10.11));
+/// Whether the view keeps its drawing during a live resize; no.
+@property (readonly) BOOL preservesContentDuringLiveResize;
+/// The rectangle kept during a live resize; empty, as nothing is kept.
+@property (readonly) NSRect rectPreservedDuringLiveResize;
+/// The rectangles a live resize uncovered: the whole bounds, as one rectangle.
+- (void)getRectsExposedDuringLiveResize:(NSRect[_Nonnull 4])exposedRects count:(NSInteger *)count;
+/// The rectangle a smart zoom at the point should show; empty, for no particular part.
+- (NSRect)rectForSmartMagnificationAtPoint:(NSPoint)location inRect:(NSRect)visibleRect API_AVAILABLE(macos(10.8));
+/// Whether views of the class can scroll without drawing again: yes unless the class overrides lockFocus.
+@property (class, readonly, getter=isCompatibleWithResponsiveScrolling) BOOL compatibleWithResponsiveScrolling API_AVAILABLE(macos(10.9));
+/// Notes the rectangle the view should have ready to show.
+- (void)prepareContentInRect:(NSRect)rect API_AVAILABLE(macos(10.9));
+/// The rectangle the view has ready to show; empty until prepared.
+@property NSRect preparedContentRect API_AVAILABLE(macos(10.9));
+/// Whether the view's drawing may blend with what is behind it; no.
+@property (readonly) BOOL allowsVibrancy API_AVAILABLE(macos(10.10));
+/// Draws the shape of the focus ring: the view's bounds.
+- (void)drawFocusRingMask API_AVAILABLE(macos(10.7));
+/// The rectangle the focus ring takes; empty for a plain view.
+@property (readonly) NSRect focusRingMaskBounds API_AVAILABLE(macos(10.7));
+/// The shape of the focus ring changed; it is drawn again.
+- (void)noteFocusRingMaskChanged API_AVAILABLE(macos(10.7));
+/// Shows the dictionary entry for the text; nothing is shown here.
+- (void)showDefinitionForAttributedString:(nullable NSAttributedString *)attrString atPoint:(NSPoint)textBaselineOrigin API_AVAILABLE(macos(10.6));
+/// Shows the dictionary entry for a range of the text; nothing is shown here.
+- (void)showDefinitionForAttributedString:(nullable NSAttributedString *)attrString range:(NSRange)targetRange options:(nullable NSDictionary<NSDefinitionOptionKey, id> *)options baselineOriginProvider:(NSPoint (^ _Nullable)(NSRange adjustedRange))originProvider API_AVAILABLE(macos(10.6));
+/// Whether the view is drawing for a find indicator; no.
+@property (getter=isDrawingFindIndicator, readonly) BOOL drawingFindIndicator API_AVAILABLE(macos(10.7));
+/// How the view's gestures share events with its superviews'; automatic until set.
+@property NSViewExclusiveGestureBehavior exclusiveGestureBehavior API_AVAILABLE(macos(27.0));
+/// The corners the view asks for; none for a plain view, which subclasses override.
+@property (readonly, nullable, copy) NSViewCornerConfiguration *cornerConfiguration API_AVAILABLE(macos(27.0));
+/// The radii the configuration gives the corners, worked out once and kept until invalidated; nil without a configuration.
+@property (readonly, nullable, copy) NSViewCornerRadii *effectiveCornerRadii API_AVAILABLE(macos(27.0));
+/// Told when the effective corner radii changed.
+- (void)viewDidChangeEffectiveCornerRadii API_AVAILABLE(macos(27.0));
+/// Drops the kept radii of the view and its subviews, to be worked out again.
+- (void)invalidateCornerConfiguration API_AVAILABLE(macos(27.0));
+/// Whether controls in the view should use their compact sizes; no until set.
+@property BOOL prefersCompactControlSizeMetrics API_AVAILABLE(macos(26.0));
+/// A display link that sends the selector to the target once a frame.
+- (CADisplayLink *)displayLinkWithTarget:(id)target selector:(SEL)selector NS_SWIFT_NAME(displayLink(target:selector:));
+/// The writing tools coordinator of the view; none until set.
+@property (nullable) NSWritingToolsCoordinator *writingToolsCoordinator;
+/// The candidate list item of the view's Touch Bar; none for a plain view.
+@property (nullable, readonly, strong) NSCandidateListTouchBarItem *candidateListTouchBarItem API_AVAILABLE(macos(10.12.2));
+/// The text selection manager of the view; none until set.
+@property (nullable, strong) NSTextSelectionManager *textSelectionManager API_AVAILABLE(macos(27.0));
+/// A name that tells the view apart; none until set.
+@property (nullable, copy) NSUserInterfaceItemIdentifier identifier;
+@end
+
+/// Animating the view's changes; here they apply at once, and the animations are only kept.
+@interface NSView (NSAnimation) <NSAnimatablePropertyContainer>
+@end
+
+/// Printing and writing the view's drawing out as PDF or EPS.
+@interface NSView (NSPrinting)
+/// Writes the rectangle's drawing to the pasteboard as EPS.
+- (void)writeEPSInsideRect:(NSRect)rect toPasteboard:(NSPasteboard *)pasteboard;
+/// The rectangle's drawing as EPS: an image of it in a PostScript wrapper.
+- (NSData *)dataWithEPSInsideRect:(NSRect)rect;
+/// Writes the rectangle's drawing to the pasteboard as PDF.
+- (void)writePDFInsideRect:(NSRect)rect toPasteboard:(NSPasteboard *)pasteboard;
+/// The rectangle's drawing as a one-page PDF.
+- (NSData *)dataWithPDFInsideRect:(NSRect)rect;
+/// Prints the view through a print operation.
+- (void)print:(nullable id)sender NS_SWIFT_NAME(printView(_:));
+/// Whether the view gives its own pages; no, so its bounds are paginated.
+- (BOOL)knowsPageRange:(NSRangePointer)range;
+/// How much of a page's height pagination may move a page break up: a fifth.
+@property (readonly) CGFloat heightAdjustLimit;
+/// How much of a page's width pagination may move a page break left: a fifth.
+@property (readonly) CGFloat widthAdjustLimit;
+/// Moves a page's right edge to a better place; it stays where it is.
+- (void)adjustPageWidthNew:(CGFloat *)newRight left:(CGFloat)oldLeft right:(CGFloat)oldRight limit:(CGFloat)rightLimit;
+/// Moves a page's bottom edge to a better place; it stays where it is.
+- (void)adjustPageHeightNew:(CGFloat *)newBottom top:(CGFloat)oldTop bottom:(CGFloat)oldBottom limit:(CGFloat)bottomLimit;
+/// The rectangle of a page, for a view that gives its own pages; empty.
+- (NSRect)rectForPage:(NSInteger)page NS_SWIFT_NAME(rectForPage(_:));
+/// Where the rectangle goes on the page.
+- (NSPoint)locationOfPrintRect:(NSRect)rect NS_SWIFT_NAME(locationOfPrintRect(_:));
+/// Draws the page's header and footer.
+- (void)drawPageBorderWithSize:(NSSize)borderSize;
+/// The page header: the job's title and the date.
+@property (readonly, copy) NSAttributedString *pageHeader;
+/// The page footer: the page number and the page count.
+@property (readonly, copy) NSAttributedString *pageFooter;
+/// Does nothing.
+- (void)drawSheetBorderWithSize:(NSSize)borderSize API_DEPRECATED("This is never invoked and the NSView implementation does nothing", macos(10.0,10.14));
+/// The title of a print job of the view: its window's title or Untitled.
+@property (readonly, copy) NSString *printJobTitle;
+/// Told when printing begins.
+- (void)beginDocument;
+/// Told when printing ends.
+- (void)endDocument;
+/// Told before a page is drawn, with the rectangle and where it goes.
+- (void)beginPageInRect:(NSRect)rect atPlacement:(NSPoint)location;
+/// Told after a page is drawn.
+- (void)endPage;
+@end
+
+/// Drags that start in the view.
+@interface NSView (NSDraggingSessions)
+/// Starts a drag of the items from the pointer of the gesture; nil when the gesture has no window.
+- (nullable NSDraggingSession *)beginDraggingSessionWithItems:(NSArray<NSDraggingItem *> *)items gesture:(NSGestureRecognizer *)gesture source:(id<NSDraggingSource>)source NS_SWIFT_NAME(beginDraggingSession(items:gesture:source:)) API_AVAILABLE(macos(27.0));
+/// Starts a drag of the items from the mouse-down event; it runs as the mouse moves.
+- (NSDraggingSession *)beginDraggingSessionWithItems:(NSArray<NSDraggingItem *> *)items event:(NSEvent *)event source:(id<NSDraggingSource>)source API_AVAILABLE(macos(10.7));
+@end
+
+/// Messages a ruler view sends its client view. A plain view answers none of them; a client
+/// implements those it needs.
+@interface NSView (NSRulerMarkerClientViewDelegation)
+- (BOOL)rulerView:(NSRulerView *)ruler shouldMoveMarker:(NSRulerMarker *)marker;
+- (CGFloat)rulerView:(NSRulerView *)ruler willMoveMarker:(NSRulerMarker *)marker toLocation:(CGFloat)location;
+- (void)rulerView:(NSRulerView *)ruler didMoveMarker:(NSRulerMarker *)marker;
+- (BOOL)rulerView:(NSRulerView *)ruler shouldRemoveMarker:(NSRulerMarker *)marker;
+- (void)rulerView:(NSRulerView *)ruler didRemoveMarker:(NSRulerMarker *)marker;
+- (BOOL)rulerView:(NSRulerView *)ruler shouldAddMarker:(NSRulerMarker *)marker;
+- (CGFloat)rulerView:(NSRulerView *)ruler willAddMarker:(NSRulerMarker *)marker atLocation:(CGFloat)location;
+- (void)rulerView:(NSRulerView *)ruler didAddMarker:(NSRulerMarker *)marker;
+- (void)rulerView:(NSRulerView *)ruler handleMouseDown:(NSEvent *)event NS_SWIFT_NAME(rulerView(_:handleMouseDownWith:));
+- (void)rulerView:(NSRulerView *)ruler willSetClientView:(NSView *)newClient;
+- (CGFloat)rulerView:(NSRulerView *)ruler locationForPoint:(NSPoint)point API_AVAILABLE(macos(10.7));
+- (NSPoint)rulerView:(NSRulerView *)ruler pointForLocation:(CGFloat)point API_AVAILABLE(macos(10.7));
+@end
+
+/// The view's closest ancestor that draws opaquely, which Swift cannot declare unretained; in Objective-C.
+@interface NSView (NSOpaqueAncestor)
+/// The view itself or the nearest superview that is opaque; nil outside a window.
+@property (nullable, readonly, assign) NSView *opaqueAncestor;
+@end
+
+/// What a layer of a view answers about taking the window's scale.
+@protocol NSViewLayerContentScaleDelegate <NSObject>
+@optional
+/// Whether the layer takes the window's new backing scale.
+- (BOOL)layer:(CALayer *)layer shouldInheritContentsScale:(CGFloat)newScale fromWindow:(NSWindow *)window NS_SWIFT_NONISOLATED API_AVAILABLE(macos(10.7)); 
+@end
+
+/// What gives the text of a help tag a view added with an owner.
+@protocol NSViewToolTipOwner <NSObject>
+/// The text of the tag at the point.
+- (NSString *)view:(NSView *)view stringForToolTip:(NSToolTipTag)tag point:(NSPoint)point userData:(nullable void *)data NS_SWIFT_UI_ACTOR;
+@end
+
+/// What a view answers about where its selection is.
+@protocol NSViewContentSelectionInfo <NSObject>
+@optional
+/// The rectangle that menus about the selection point at.
+@property (readonly) NSRect selectionAnchorRect API_AVAILABLE(macos(15.0));
 @end
 
 NS_ASSUME_NONNULL_END
