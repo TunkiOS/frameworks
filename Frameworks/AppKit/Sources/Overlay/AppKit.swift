@@ -3115,6 +3115,11 @@ extension AppKit::NSSound : CoreTransferable::Transferable {
 open class NSCollectionViewDiffableDataSource<SectionIdentifierType, ItemIdentifierType> : ObjectiveC::NSObject, AppKit::NSCollectionViewDataSource where SectionIdentifierType : Swift::Hashable, ItemIdentifierType : Swift::Hashable {
   public typealias ItemProvider = (AppKit::NSCollectionView, Foundation::IndexPath, ItemIdentifierType) -> AppKit::NSCollectionViewItem?
   public typealias SupplementaryViewProvider = (AppKit::NSCollectionView, Swift::String, Foundation::IndexPath) -> (any AppKit::NSView & AppKit::NSCollectionViewElement)?
+  /// The Objective-C data source that keeps the snapshot and answers for it.
+  private let reference: AppKit::NSCollectionViewDiffableDataSourceReference
+  private weak var collectionView: AppKit::NSCollectionView?
+  private var supplementaryProvider: SupplementaryViewProvider?
+  /// Makes the supplementary views, such as headers; nil until set.
   public var supplementaryViewProvider: AppKit::NSCollectionViewDiffableDataSource<SectionIdentifierType, ItemIdentifierType>.AppKit::SupplementaryViewProvider? {
     get { fatalError("not implemented") }
     set { fatalError("not implemented") }
