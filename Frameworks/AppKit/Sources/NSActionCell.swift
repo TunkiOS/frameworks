@@ -22,5 +22,8 @@ extension NSActionCell {
         super.init(imageCell: image)
         tag = 0
     }
+
+    /// Makes an action cell from an archive.
+    @objc(initWithCoder:) public required init(coder: NSCoder) { super.init(coder: coder) }
 }
 #endif
