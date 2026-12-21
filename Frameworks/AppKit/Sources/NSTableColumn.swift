@@ -30,6 +30,23 @@ extension NSTableColumn {
     /// Makes a column with an empty identifier.
     @objc override init() { super.init() }
 
+    /// Makes a column from an archive; anything missing keeps a new column's value.
+    @objc(initWithCoder:) public required init(coder: NSCoder) {
+        super.init()
+        if let identifier = coder.decodeObject(forKey: "NSIdentifier") as? String { columnIdentifier = NSUserInterfaceItemIdentifier(identifier) }
+        if coder.containsValue(forKey: "NSWidth") { columnWidth = CGFloat(coder.decodeDouble(forKey: "NSWidth")) }
+        if coder.containsValue(forKey: "NSMinWidth") { columnMin = CGFloat(coder.decodeDouble(forKey: "NSMinWidth")) }
+        if coder.containsValue(forKey: "NSMaxWidth") { columnMax = CGFloat(coder.decodeDouble(forKey: "NSMaxWidth")) }
+        if let header = coder.decodeObject(forKey: "NSHeaderCell") as? NSTableHeaderCell { columnHeaderCell = header }
+        if let data = coder.decodeObject(forKey: "NSDataCell") as? NSCell { columnDataCell = data }
+        if coder.containsValue(forKey: "NSResizingMask") { columnResizing = NSTableColumn.ResizingOptions(rawValue: UInt(coder.decodeInteger(forKey: "NSResizingMask"))) }
+        columnHidden = coder.decodeBool(forKey: "NSHidden")
+        columnEditable = coder.decodeBool(forKey: "NSIsEditable")
+        columnSort = coder.decodeObject(forKey: "NSSortDescriptorPrototype") as? NSSortDescriptor
+        columnTip = coder.decodeObject(forKey: "NSHeaderToolTip") as? String
+        tableView = coder.decodeObject(forKey: "NSTableView") as? NSTableView
+    }
+
     /// The identifier.
     @objc var identifier: NSUserInterfaceItemIdentifier {
         get { columnIdentifier }
