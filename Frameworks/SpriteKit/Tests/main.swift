@@ -1788,3 +1788,139 @@ do {
         precondition(changedPixels(plain, rendered { _ in }).isEmpty)
     }
 }
+    }
+}
+
+// MARK: Texture velocity fields, joint reactions and 3D rotation of transform nodes
+
+MainActor.assumeIsolated {
+    // A velocity field reads its texture's red and green channels: a byte c is (c - 127) / 127 meters a second,
+    // at 150 points to the meter, from the texel at the middle of the texture, wherever the body is. As observed on macOS 27.0.1.
+    @MainActor func textureField(_ red: UInt8, _ green: UInt8, side: Int = 4, strength: Float = 1) -> (SKFieldNode, PhysicsHarness) {
+        var bytes = [UInt8]()
+        for _ in 0 ..< side * side { bytes += [red, green, 128, 255] }
+        let field = SKFieldNode.velocityField(with: SKTexture(data: Data(bytes), size: CGSize(width: side, height: side)))
+        field.strength = strength
+        field.position = CGPoint(x: 200, y: 200)
+        let harness = PhysicsHarness(gravity: .zero)
+        harness.scene.addChild(field)
+        return (field, harness)
+    }
+    @MainActor func settledVelocity(_ red: UInt8, _ green: UInt8, side: Int = 4, strength: Float = 1, at point: CGPoint = CGPoint(x: 200, y: 200)) -> CGVector {
+        let (_, harness) = textureField(red, green, side: side, strength: strength)
+        let ball = ballNode(radius: 2, at: point)
+        ball.physicsBody!.linearDamping = 0
+        ball.physicsBody!.collisionBitMask = 0
+        harness.scene.addChild(ball)
+        harness.step(0.1)
+        return ball.physicsBody!.velocity
+    }
+    let low = settledVelocity(0, 64)
+    precondition(close(low.dx, -150, 0.5) && close(low.dy, -74.4, 0.5), "texel bytes 0 and 64: \(low)")
+    let high = settledVelocity(192, 255)
+    precondition(close(high.dx, 76.8, 0.5) && close(high.dy, 151.2, 0.5), "texel bytes 192 and 255: \(high)")
+    let far = settledVelocity(192, 64, at: CGPoint(x: 20, y: 380))
+    precondition(close(far.dx, 76.8, 0.5) && close(far.dy, -74.4, 0.5), "the texture does not vary with position: \(far)")
+    let doubled = settledVelocity(192, 64, strength: 2)
+    precondition(close(doubled.dx, 307.1, 1) && close(doubled.dy, -297.6, 1), "strength acts twice: \(doubled)")
+    let reversed = settledVelocity(192, 64, strength: -1)
+    precondition(close(reversed.dx, 76.8, 0.5), "a negative strength does not turn it: \(reversed)")
+
+    // The property reads nil, a texture set on a vector field takes over from the direction, and nil gives it back.
+    let (made, _) = textureField(255, 255)
+    precondition(made.texture == nil && made.direction.x == .greatestFiniteMagnitude)
+    let vectorHarness = PhysicsHarness(gravity: .zero)
+    let vectorField = SKFieldNode.velocityField(withVector: vector_float3(0.5, 0, 0))
+    vectorField.position = CGPoint(x: 200, y: 200)
+    vectorHarness.scene.addChild(vectorField)
+    let drifter = ballNode(radius: 2, at: CGPoint(x: 200, y: 200))
+    drifter.physicsBody!.linearDamping = 0
+    vectorHarness.scene.addChild(drifter)
+    vectorHarness.step(0.1)
+    precondition(close(drifter.physicsBody!.velocity.dx, 75, 0.5) && close(drifter.physicsBody!.velocity.dy, 0, 0.5))
+    var bytes = [UInt8]()
+    for _ in 0 ..< 16 { bytes += [255, 127, 128, 255] }
+    vectorField.texture = SKTexture(data: Data(bytes), size: CGSize(width: 4, height: 4))
+    precondition(vectorField.texture == nil)
+    vectorHarness.step(0.1)
+    precondition(close(drifter.physicsBody!.velocity.dx, 151.2, 0.5) && close(drifter.physicsBody!.velocity.dy, 0, 0.5), "texture velocity: \(drifter.physicsBody!.velocity)")
+    vectorField.texture = nil
+    vectorHarness.step(0.1)
+    precondition(close(drifter.physicsBody!.velocity.dx, 75, 0.5), "direction again: \(drifter.physicsBody!.velocity)")
+
+    // A joint's reaction is the impulse of a 1/120 s step in newtons: a ten-point circle held still by a joint
+    // reads its weight (0.0136834) over 120, and its torque about the anchor reads the same over the anchor's arm in meters.
+    @MainActor func hangingReaction(_ joint: (SKPhysicsBody, SKPhysicsBody) -> SKPhysicsJoint, gravity: CGFloat) -> (CGVector, CGFloat) {
+        let harness = PhysicsHarness(gravity: CGVector(dx: 0, dy: gravity))
+        let anchor = ballNode(radius: 5, at: CGPoint(x: 200, y: 300))
+        anchor.physicsBody!.isDynamic = false
+        anchor.physicsBody!.collisionBitMask = 0
+        let weight = ballNode(radius: 10, at: CGPoint(x: 230, y: 300))
+        weight.physicsBody!.collisionBitMask = 0
+        harness.scene.addChild(anchor)
+        harness.scene.addChild(weight)
+        let made = joint(anchor.physicsBody!, weight.physicsBody!)
+        harness.scene.physicsWorld.add(made)
+        harness.step(0.2)
+        return (made.reactionForce, made.reactionTorque)
+    }
+    let fixedReaction = hangingReaction({ SKPhysicsJointFixed.joint(withBodyA: $0, bodyB: $1, anchor: CGPoint(x: 215, y: 300)) }, gravity: -9.8)
+    precondition(close(fixedReaction.0.dy, 0.0011403, 1e-6) && abs(fixedReaction.0.dx) < 2e-5, "fixed joint force \(fixedReaction.0)")
+    precondition(close(fixedReaction.1, 0.00011403, 2e-6), "fixed joint torque \(fixedReaction.1)")
+    let doubleGravity = hangingReaction({ SKPhysicsJointFixed.joint(withBodyA: $0, bodyB: $1, anchor: CGPoint(x: 215, y: 300)) }, gravity: -19.6)
+    precondition(close(doubleGravity.0.dy, 0.0022806, 4e-5), "twice the gravity \(doubleGravity.0)")
+    let hung = PhysicsHarness(gravity: CGVector(dx: 0, dy: -9.8))
+    let pinAnchor = ballNode(radius: 5, at: CGPoint(x: 200, y: 300))
+    pinAnchor.physicsBody!.isDynamic = false
+    pinAnchor.physicsBody!.collisionBitMask = 0
+    let bob = ballNode(radius: 10, at: CGPoint(x: 200, y: 240))
+    bob.physicsBody!.collisionBitMask = 0
+    hung.scene.addChild(pinAnchor)
+    hung.scene.addChild(bob)
+    let pin = SKPhysicsJointPin.joint(withBodyA: pinAnchor.physicsBody!, bodyB: bob.physicsBody!, anchor: CGPoint(x: 200, y: 300))
+    hung.scene.physicsWorld.add(pin)
+    hung.step(0.2)
+    precondition(close(pin.reactionForce.dy, 0.0011403, 2e-5) && abs(pin.reactionTorque) < 2e-5, "pin \(pin.reactionForce) \(pin.reactionTorque)")
+
+    // A transform node shows its children as seen straight on, with no perspective. As observed on macOS 27.0.1:
+    // turned about x its children are as tall as the cosine of the angle, about y as wide, and about z alone
+    // it turns the other way, clockwise, with the rotation matrix's transpose.
+    @MainActor func seen(x: CGFloat = 0, y: CGFloat = 0, z: CGFloat = 0, scale: (CGFloat, CGFloat) = (1, 1)) -> (CGPoint, CGPoint) {
+        let node = SKTransformNode()
+        let child = SKNode()
+        node.addChild(child)
+        let scene = SKScene(size: CGSize(width: 400, height: 400))
+        scene.addChild(node)
+        node.xRotation = x; node.yRotation = y; node.zRotation = z
+        node.xScale = scale.0; node.yScale = scale.1
+        let o = child.convert(.zero, to: scene)
+        let ex = child.convert(CGPoint(x: 1, y: 0), to: scene), ey = child.convert(CGPoint(x: 0, y: 1), to: scene)
+        return (CGPoint(x: ex.x - o.x, y: ex.y - o.y), CGPoint(x: ey.x - o.x, y: ey.y - o.y))
+    }
+    let tilted = seen(x: 0.7854)
+    precondition(close(tilted.0.x, 1, 1e-3) && close(tilted.0.y, 0, 1e-3) && close(tilted.1.x, 0, 1e-3) && close(tilted.1.y, 0.7071, 1e-3), "x rotation \(tilted)")
+    let swung = seen(y: 0.7854)
+    precondition(close(swung.0.x, 0.7071, 1e-3) && close(swung.1.y, 1, 1e-3), "y rotation \(swung)")
+    let spun = seen(z: 0.5236)
+    precondition(close(spun.0.x, 0.8660, 1e-3) && close(spun.0.y, -0.5, 1e-3) && close(spun.1.x, 0.5, 1e-3) && close(spun.1.y, 0.8660, 1e-3), "z rotation \(spun)")
+    let both = seen(x: 0.7854, y: 0.7854)
+    precondition(close(both.0.x, 0.7071, 1e-3) && close(both.0.y, 0.5, 1e-3) && close(both.1.x, 0, 1e-3) && close(both.1.y, 0.7071, 1e-3), "x and y \(both)")
+    let all = seen(x: 0.7854, y: 0.3, z: 0.5, scale: (2, 3))
+    precondition(close(all.0.x, 1.6768, 2e-3) && close(all.0.y, -0.4669, 2e-3) && close(all.1.x, 0.9160, 2e-3) && close(all.1.y, 2.1622, 2e-3), "turned and scaled \(all)")
+
+    // Drawn, a 100 by 60 box on a node turned a quarter turn about y is 71 wide, and its center is where the child puts it.
+    let rotatedHost = PhysicsHarness(gravity: .zero)
+    rotatedHost.scene.backgroundColor = .clear
+    let turnedNode = SKTransformNode()
+    turnedNode.position = CGPoint(x: 200, y: 200)
+    let box = SKSpriteNode(color: .red, size: CGSize(width: 100, height: 60))
+    box.position = CGPoint(x: 40, y: 30)
+    turnedNode.addChild(box)
+    rotatedHost.scene.addChild(turnedNode)
+    turnedNode.yRotation = 0.7853981634
+    let turnedFrame = turnedNode.calculateAccumulatedFrame()
+    precondition(close(turnedFrame.width, 70.71, 0.05) && close(turnedFrame.height, 60, 0.05) && close(turnedFrame.minX, 192.93, 0.05), "frame \(turnedFrame)")
+    turnedNode.xRotation = 0.7853981634
+    let centre = box.convert(.zero, to: rotatedHost.scene)
+    precondition(close(centre.x, 228.28, 0.05) && close(centre.y, 241.21, 0.05), "center \(centre)")
+}
