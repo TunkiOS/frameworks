@@ -119,8 +119,6 @@ NS_SWIFT_UI_ACTOR
 - (NSRect)expansionFrameWithFrame:(NSRect)contentFrame;
 /// Draws the cell in the expansion frame.
 - (void)drawWithExpansionFrame:(NSRect)contentFrame inView:(NSView *)view;
-/// The text object editing the control's text, or nil when it is not being edited.
-- (nullable NSText *)currentEditor;
 /// Recomputes the cell's drawing values.
 - (void)calcSize;
 /// Marks the control for drawing after a cell changed.
