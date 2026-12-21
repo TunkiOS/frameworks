@@ -9,6 +9,9 @@ import Foundation
 extension NSSlider {
     private var sliderNeutral = 0.0
     private var sliderFill: NSColor?
+    private var sliderProminence = NSTintProminence.automatic
+    private var sliderMinimumAccessory: NSSliderAccessory?
+    private var sliderMaximumAccessory: NSSliderAccessory?
 
     private var sliderCell: NSSliderCell? { cell as? NSSliderCell }
 
@@ -73,6 +76,33 @@ extension NSSlider {
     @objc var trackFillColor: NSColor? {
         get { sliderFill }
         set { sliderFill = newValue; needsDisplay = true }
+    }
+
+    /// How strongly the filled part of the track shows its tint.
+    @objc var tintProminence: NSTintProminence {
+        get { sliderProminence }
+        set { sliderProminence = newValue; needsDisplay = true }
+    }
+
+    /// The accessory at the minimum's end, which its behavior acts on the slider through.
+    @objc private var minimumValueAccessory: NSSliderAccessory? {
+        get { sliderMinimumAccessory }
+        set {
+            sliderMinimumAccessory?.attachedSlider = nil
+            sliderMinimumAccessory = newValue
+            newValue?.attachedSlider = self
+            newValue?.isAtMinimum = true
+        }
+    }
+    /// The accessory at the maximum's end.
+    @objc private var maximumValueAccessory: NSSliderAccessory? {
+        get { sliderMaximumAccessory }
+        set {
+            sliderMaximumAccessory?.attachedSlider = nil
+            sliderMaximumAccessory = newValue
+            newValue?.attachedSlider = self
+            newValue?.isAtMinimum = false
+        }
     }
 
     /// A slider takes the click that brings its window forward.
