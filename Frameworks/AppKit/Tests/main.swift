@@ -80,6 +80,8 @@ runResponderMoreTests()
 runApplicationMoreTests()
 runGlassEffectTests()
 runCursorImageTests()
+runTouchBarTests()
+runAccessibilityTests()
 runAppSettingsTests()
 if failures == 0 { print("ok") }
 exit(failures == 0 ? 0 : 1)
