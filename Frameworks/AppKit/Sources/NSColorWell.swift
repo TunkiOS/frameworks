@@ -21,6 +21,9 @@ extension NSColorWell {
     private var wellSupportsAlpha = true
     private var wellExposure: CGFloat = 0
 
+    /// Makes a color well from an archive.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
+
     /// Makes a white, bordered well.
     @objc(initWithFrame:) override init(frame frameRect: NSRect) { super.init(frame: frameRect) }
 
