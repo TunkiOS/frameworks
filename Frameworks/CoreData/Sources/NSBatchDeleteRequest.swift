@@ -17,12 +17,21 @@ extension NSBatchDeleteRequest {
         super.init()
     }
 
+    // QUIRK: a request made from object IDs needs at least one, or raises
+    // NSInvalidArgumentException; its fetch request is for the first ID's entity, matches SELF IN
+    // the IDs and returns IDs without property values or pending changes. Observed on macOS 27 by
+    // making requests from no IDs and from one; pinned by Tests/Remaining.swift.
     /// Makes a request deleting the objects with the given IDs.
     @objc(initWithObjectIDs:)
     convenience init(objectIDs objects: [NSManagedObjectID]) {
-        let entityName = objects.first?.entity.name ?? ""
-        let fetch = NSFetchRequest<any NSFetchRequestResult>(entityName: entityName)
-        fetch.predicate = NSPredicate(format: "self IN %@", objects)
+        guard let first = objects.first else {
+            raiseException(.invalidArgumentException, "A batch delete request needs at least one object ID.")
+        }
+        let fetch = makeFetchRequest((first.entity.name ?? "") as NSString)
+        fetch.predicate = NSPredicate(format: "SELF IN %@", objects)
+        fetch.resultType = .managedObjectIDResultType
+        fetch.includesPropertyValues = false
+        fetch.includesPendingChanges = false
         self.init(fetchRequest: fetch)
         deletedObjectIDs = objects
     }
@@ -34,10 +43,21 @@ extension NSBatchDeleteRequest {
         set { storedResultType = newValue }
     }
 
+    /// A request deleting the same objects, with the same result type.
+    public override func copy(with zone: NSZone? = nil) -> Any {
+        guard let storedFetchRequest else { return self }
+        let copy = NSBatchDeleteRequest(fetchRequest: storedFetchRequest)
+        copy.deletedObjectIDs = deletedObjectIDs
+        copy.storedResultType = storedResultType
+        return copy
+    }
+
     /// The fetch request choosing the objects to delete.
     @objc(fetchRequest)
     var fetchRequest: NSFetchRequest<any NSFetchRequestResult> {
-        guard let request = storedFetchRequest else { fatalError("not implemented") }
+        guard let request = storedFetchRequest else {
+            raiseException(.internalInconsistencyException, "The batch delete request was made without a fetch request.")
+        }
         return request
     }
 }
