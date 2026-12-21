@@ -88,4 +88,17 @@ func runImageAdditionTests() {
           && fromCI.colorSpaceName.rawValue == "NSCustomColorSpace", "a Core Image color's components")
     check(NSColor(named: "labelColor") == nil && NSColor(named: "nothing-\(getpid())") == nil, "no catalog color of a name the app has not")
     check(NSDataAsset(name: "nothing-\(getpid())") == nil, "no data asset of a name the app has not")
+
+    // Archiving keeps the size and the pixels.
+    let painted = NSImage(size: NSSize(width: 3, height: 3))
+    painted.lockFocus()
+    NSColor.green.setFill()
+    NSRect(x: 0, y: 0, width: 3, height: 3).fill()
+    painted.unlockFocus()
+    let archive = try? NSKeyedArchiver.archivedData(withRootObject: painted, requiringSecureCoding: true)
+    let restored = archive.flatMap { try? NSKeyedUnarchiver.unarchivedObject(ofClass: NSImage.self, from: $0) }
+    check(restored?.size == NSSize(width: 3, height: 3), "an archived image keeps its size: \(String(describing: restored?.size))")
+    if let restored, let shown = imageAdditionBitmap({ restored.draw(in: NSRect(x: 0, y: 0, width: 8, height: 8)) }) {
+        check(imageAdditionPixel(shown, 4, 4) == [0, 255, 0, 255], "an archived image keeps its pixels: \(imageAdditionPixel(shown, 4, 4))")
+    }
 }
