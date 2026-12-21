@@ -328,7 +328,7 @@ extension NSManagedObjectContext {
         guard let engine = engineContext else { return }
         processPendingChanges()
         guard engine.hasChanges else { return }
-        NotificationCenter.default.post(name: .NSManagedObjectContextWillSave, object: self)
+        post(.NSManagedObjectContextWillSave, nil)
         var owners: [ObjectIdentifier: NSManagedObject] = [:]
         for object in engine.registeredObjects {
             if let owner = object.owner as? NSManagedObject { owners[ObjectIdentifier(object)] = owner }
@@ -347,12 +347,9 @@ extension NSManagedObjectContext {
         if !updated.isEmpty { info[NSUpdatedObjectsKey] = NSSet(array: updated) }
         if !deleted.isEmpty { info[NSDeletedObjectsKey] = NSSet(array: deleted) }
         let didSave = Notification(name: .NSManagedObjectContextDidSave, object: self, userInfo: info)
-        NotificationCenter.default.post(didSave)
-        NotificationCenter.default.post(name: .NSManagedObjectContextDidSaveObjectIDs, object: self, userInfo: [
-            NSInsertedObjectIDsKey: NSSet(array: inserted.map(\.objectID)),
-            NSUpdatedObjectIDsKey: NSSet(array: updated.map(\.objectID)),
-            NSDeletedObjectIDsKey: NSSet(array: deleted.map(\.objectID)),
-        ])
+        post(.NSManagedObjectContextDidSave, info)
+        post(.NSManagedObjectContextDidSaveObjectIDs, idInfo(inserted: inserted.map(\.objectID), updated: updated.map(\.objectID),
+                                                            deleted: deleted.map(\.objectID)))
         if let parent = storedParent { parent.noteChange(nil) }
         guard announcesSaves else { return }
         contextLock.lock()
@@ -649,7 +646,7 @@ extension NSManagedObjectContext {
         // Observed on macOS 27 by printing the keys of an objects-did-change notification after
         // inserting an object; pinned by the "notifications" block of Tests/main.swift.
         info["managedObjectContext"] = self
-        NotificationCenter.default.post(name: .NSManagedObjectContextObjectsDidChange, object: self, userInfo: info)
+        post(.NSManagedObjectContextObjectsDidChange, info)
     }
 
     /// Merges another context's save on this context's queue.
@@ -673,6 +670,32 @@ extension NSManagedObjectContext {
         let updatedOwners = updated.compactMap { engine.registeredObject(for: $0.engineID) }.map(owner(for:))
         postObjectsDidChange([NSInsertedObjectsKey: insertedOwners, NSUpdatedObjectsKey: updatedOwners,
                               NSDeletedObjectsKey: deletedOwners])
+        // QUIRK: every merge posts the did-merge notification, with the non-empty ID sets and the
+        // context. Observed on macOS 27 by merging a did-save notification, an automatic merge and an
+        // empty remote save; pinned by the "messages" block of Tests/main.swift.
+        post(.NSManagedObjectContextDidMergeChangesObjectIDs, idInfo(inserted: inserted, updated: updated, deleted: deleted))
+    }
+
+    /// The user info of an ID notification: the non-empty ID sets and the context.
+    @nonobjc final func idInfo(inserted: [NSManagedObjectID], updated: [NSManagedObjectID], deleted: [NSManagedObjectID]) -> [String: Any] {
+        // QUIRK: the ID notifications hold only the non-empty sets, and the context under
+        // "managedObjectContext". Observed on macOS 27 by printing the user info of the
+        // did-save-IDs notification of a save that only inserted; pinned by the "messages" block of
+        // Tests/main.swift.
+        var info: [String: Any] = ["managedObjectContext": self]
+        if !inserted.isEmpty { info[NSInsertedObjectIDsKey] = NSSet(array: inserted) }
+        if !updated.isEmpty { info[NSUpdatedObjectIDsKey] = NSSet(array: updated) }
+        if !deleted.isEmpty { info[NSDeletedObjectIDsKey] = NSSet(array: deleted) }
+        return info
+    }
+
+    /// Posts a notification from the context, then the notifications of the same content that the
+    /// Swift message types observe.
+    @nonobjc final func post(_ name: Notification.Name, _ info: [String: Any]?) {
+        NotificationCenter.default.post(name: name, object: self, userInfo: info)
+        for companion in MessageNames.companions(of: name, mainQueue: storedConcurrencyType == .mainQueueConcurrencyType) {
+            NotificationCenter.default.post(name: companion, object: self, userInfo: info)
+        }
     }
 }
 
