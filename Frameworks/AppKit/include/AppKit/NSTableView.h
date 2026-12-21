@@ -134,6 +134,8 @@ NS_SWIFT_UI_ACTOR
 - (id)dataCellForRow:(NSInteger)row;
 /// Makes the column as wide as its header's title, inside its limits.
 - (void)sizeToFit;
+/// Makes a column from an archive: identifier, widths, cells, resizing, and whether it is hidden or editable.
+- (instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 
 @end
 
@@ -362,6 +364,24 @@ NS_SWIFT_UI_ACTOR
 - (void)drawBackgroundInClipRect:(NSRect)clipRect;
 /// The cell drawn at a column and row, set up with the row's value.
 - (nullable NSCell *)preparedCellAtColumn:(NSInteger)column row:(NSInteger)row;
+/// Makes a table from an archive.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
+/// Scrolls the enclosing scroll view so the row shows.
+- (void)scrollRowToVisible:(NSInteger)row;
+/// Every column shows already: nothing to scroll.
+- (void)scrollColumnToVisible:(NSInteger)column;
+/// Whether a vertical drag can start dragging rows.
+@property BOOL verticalMotionCanBeginDrag;
+/// Takes the operations a row drag allows; drags do not start here.
+- (void)setDraggingSourceOperationMask:(NSDragOperation)mask forLocal:(BOOL)isLocal;
+/// Takes where a drop goes; drops are not taken here.
+- (void)setDropRow:(NSInteger)row dropOperation:(NSTableViewDropOperation)dropOperation;
+/// How a drop target is shown.
+@property NSTableViewDraggingDestinationFeedbackStyle draggingDestinationFeedbackStyle API_AVAILABLE(macos(10.6));
+/// The direction the columns run in.
+@property NSUserInterfaceLayoutDirection userInterfaceLayoutDirection API_AVAILABLE(macos(10.8));
+/// Editing ends with the text; nothing is edited here.
+- (void)textDidEndEditing:(NSNotification *)notification;
 
 @end
 
