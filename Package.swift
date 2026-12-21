@@ -63,7 +63,7 @@ let frameworks = [
     Framework(name: "SpriteKit", hasPrivate: true, privateDependencies: [.product(name: "SpriteCore", package: "swift-sprite"), .product(name: "SpriteGraph", package: "swift-sprite"), .product(name: "SpritePhysics", package: "swift-sprite"), .product(name: "SpriteScene", package: "swift-sprite"), .product(name: "SpriteFormats", package: "swift-sprite")], privateIsDynamic: true, hasConstants: true),
 ]
 let packageDependencies: [Package.Dependency] = [
-    .package(url: "https://github.com/TunkiOS/Platform.git", exact: "0.2.0"),
+    .package(url: "https://github.com/TunkiOS/Platform.git", from: "0.2.0"),
 ]
 #else
 // QuartzCorePrivate's portable subset is declared below.
@@ -256,11 +256,11 @@ let package = Package(
     dependencies: packageDependencies + [
         // The 2D engine SpriteKitPrivate builds on.
         .package(url: "https://github.com/PureSwift/swift-sprite.git", branch: "master"),
-        .package(url: "https://github.com/PureSwift/Bluetooth.git", exact: "8.2.2", traits: ["DisableCoreBluetoothInterop"]),
-        .package(url: "https://github.com/PureSwift/Silica.git", exact: "3.2.1"),
-        .package(url: "https://github.com/PureSwift/swift-jpeg.git", exact: "0.1.1"),
+        .package(url: "https://github.com/PureSwift/Bluetooth.git", from: "8.2.2", traits: ["DisableCoreBluetoothInterop"]),
+        .package(url: "https://github.com/PureSwift/Silica.git", from: "3.2.1"),
+        .package(url: "https://github.com/PureSwift/swift-jpeg.git", from: "0.1.1"),
     ] + (withoutHIToolbox ? [] : [
-        .package(url: "https://github.com/PureSwift/Graphite.git", exact: "0.1.2", traits: []),
+        .package(url: "https://github.com/PureSwift/Graphite.git", from: "0.1.2", traits: []),
     ] as [Package.Dependency]),
     targets: targets
 )
