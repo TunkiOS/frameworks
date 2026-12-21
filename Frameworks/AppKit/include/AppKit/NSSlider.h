@@ -78,6 +78,39 @@ NS_SWIFT_UI_ACTOR
 /// The tick mark value nearest the value.
 - (double)closestTickMarkValueToValue:(double)value;
 
+/// Draws the knob in the rectangle.
+- (void)drawKnob:(NSRect)knobRect;
+/// Draws the knob where the value puts it.
+- (void)drawKnob;
+/// Draws the track bar in the rectangle.
+- (void)drawBarInside:(NSRect)rect flipped:(BOOL)flipped;
+/// Draws the tick marks.
+- (void)drawTickMarks API_AVAILABLE(macos(10.9));
+
+@end
+
+/// The title and image sliders once had; they show nothing.
+@interface NSSliderCell (NSSliderCellDeprecated)
+/// Does nothing.
+- (void)setTitleCell:(null_unspecified NSCell *)cell API_DEPRECATED("-setTitleCell: had no effect since 10.0", macos(10.0,10.9));
+/// Always nil.
+- (null_unspecified id)titleCell API_DEPRECATED("-titleCell has returned nil since 10.0", macos(10.0,10.9));
+/// Does nothing.
+- (void)setTitleColor:(null_unspecified NSColor *)newColor API_DEPRECATED("-setTitleColor: had no effect since 10.0", macos(10.0,10.9));
+/// Always nil.
+- (null_unspecified NSColor *)titleColor API_DEPRECATED("-titleColor has returned nil since 10.0", macos(10.0,10.9));
+/// Does nothing.
+- (void)setTitleFont:(null_unspecified NSFont *)fontObj API_DEPRECATED("-setTitleFont: had no effect since 10.0", macos(10.0,10.9));
+/// Always nil.
+- (null_unspecified NSFont *)titleFont API_DEPRECATED("-titleFont has returned nil since 10.0", macos(10.0,10.9));
+/// Always empty.
+- (null_unspecified NSString *)title API_DEPRECATED("-title has returned nil since 10.0", macos(10.0,10.9));
+/// Does nothing.
+- (void)setTitle:(null_unspecified NSString *)string API_DEPRECATED("-setTitle: had no effect since 10.0", macos(10.0,10.9));
+/// Does nothing.
+- (void)setImage:(null_unspecified NSImage *)backgroundImage API_DEPRECATED("-setImage: had no effect since 10.0", macos(10.0,10.9));
+/// Always nil.
+- (null_unspecified NSImage *)image API_DEPRECATED("-image has returned nil since 10.0", macos(10.0,10.9));
 @end
 
 /// The reading side of the orientation, as the system declares it.
@@ -139,6 +172,33 @@ NS_SWIFT_UI_ACTOR
 /// The tick mark value nearest the value.
 - (double)closestTickMarkValueToValue:(double)value;
 
+/// How strongly the filled part of the track shows its tint.
+@property NSTintProminence tintProminence API_AVAILABLE(macos(26.0));
+
+@end
+
+/// The title and image sliders once had; they show nothing.
+@interface NSSlider (NSSliderDeprecated)
+/// Does nothing.
+- (void)setTitleCell:(null_unspecified NSCell *)cell API_DEPRECATED("-setTitleCell: had no effect since 10.0", macos(10.0,10.9));
+/// Always nil.
+- (null_unspecified id)titleCell API_DEPRECATED("-titleCell has returned nil since 10.0", macos(10.0,10.9));
+/// Does nothing.
+- (void)setTitleColor:(null_unspecified NSColor *)newColor API_DEPRECATED("-setTitleColor: had no effect since 10.0", macos(10.0,10.9));
+/// Always nil.
+- (null_unspecified NSColor *)titleColor API_DEPRECATED("-titleColor has returned nil since 10.0", macos(10.0,10.9));
+/// Does nothing.
+- (void)setTitleFont:(null_unspecified NSFont *)fontObj API_DEPRECATED("-setTitleFont: had no effect since 10.0", macos(10.0,10.9));
+/// Always nil.
+- (null_unspecified NSFont *)titleFont API_DEPRECATED("-titleFont has returned nil since 10.0", macos(10.0,10.9));
+/// Always empty.
+- (null_unspecified NSString *)title API_DEPRECATED("-title has returned nil since 10.0", macos(10.0,10.9));
+/// Does nothing.
+- (void)setTitle:(null_unspecified NSString *)string API_DEPRECATED("-setTitle: had no effect since 10.0", macos(10.0,10.9));
+/// Does nothing.
+- (void)setImage:(null_unspecified NSImage *)backgroundImage API_DEPRECATED("-setImage: had no effect since 10.0", macos(10.0,10.9));
+/// Always nil.
+- (null_unspecified NSImage *)image API_DEPRECATED("-image has returned nil since 10.0", macos(10.0,10.9));
 @end
 
 /// The reading side of the orientation, as the system declares it.
