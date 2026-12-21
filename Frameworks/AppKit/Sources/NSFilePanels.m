@@ -1,3 +1,5 @@
+#import <TargetConditionals.h>
+#if TARGET_OS_OSX
 #import <AppKit/AppKit.h>
 #import <objc/message.h>
 
@@ -113,3 +115,4 @@ static void sendDidEnd(id _Nullable delegate, SEL _Nullable selector, NSSavePane
 @end
 
 NS_ASSUME_NONNULL_END
+#endif
