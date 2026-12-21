@@ -5789,18 +5789,7 @@ extension AppKit::NSToolbar {
       return Notification(name: name, object: message.toolbar, userInfo: info.isEmpty ? nil : info)
     }
   }
-    public var item: AppKit::NSToolbarItem {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public var newIndex: Swift::Int {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public init(toolbar: AppKit::NSToolbar, item: AppKit::NSToolbarItem, newIndex: Swift::Int) { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSToolbar.AppKit::WillAddItemMessage? { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSToolbar.AppKit::WillAddItemMessage) -> Foundation::Notification { fatalError("not implemented") }
-  }
+  /// The typed form of `NSToolbarDidRemoveItemNotification`: what the notification carries, as properties.
   public struct DidRemoveItemMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = AppKit::NSToolbar
     public static var name: Foundation::Notification.Foundation::Name {
