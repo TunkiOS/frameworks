@@ -119,12 +119,18 @@ extension AppKit::NSHorizontalDirection {
   @frozen public struct Set : Swift::OptionSet, Swift::Equatable, Swift::Hashable {
     public typealias Element = AppKit::NSVerticalDirection.AppKit::Set
     public typealias RawValue = Swift::Int8
-    public var rawValue: AppKit::NSVerticalDirection.AppKit::Set.AppKit::RawValue { fatalError("not implemented") }
-    public init(rawValue: AppKit::NSVerticalDirection.AppKit::Set.AppKit::RawValue) { fatalError("not implemented") }
-    public static var up: AppKit::NSVerticalDirection.AppKit::Set { fatalError("not implemented") }
-    public static var down: AppKit::NSVerticalDirection.AppKit::Set { fatalError("not implemented") }
-    public static var all: AppKit::NSVerticalDirection.AppKit::Set { fatalError("not implemented") }
-    public init(_ direction: AppKit::NSVerticalDirection) { fatalError("not implemented") }
+    /// The bits of the set: bit n stands for the direction whose raw value is n.
+    public let rawValue: AppKit::NSVerticalDirection.AppKit::Set.AppKit::RawValue
+    /// A set with these bits.
+    public init(rawValue: AppKit::NSVerticalDirection.AppKit::Set.AppKit::RawValue) { self.rawValue = rawValue }
+    /// The set of the up direction alone.
+    public static var up: AppKit::NSVerticalDirection.AppKit::Set { Self(.up) }
+    /// The set of the down direction alone.
+    public static var down: AppKit::NSVerticalDirection.AppKit::Set { Self(.down) }
+    /// Both directions.
+    public static var all: AppKit::NSVerticalDirection.AppKit::Set { [.up, .down] }
+    /// The set of one direction.
+    public init(_ direction: AppKit::NSVerticalDirection) { self.init(rawValue: 1 << direction.rawValue) }
     @available(macOS 15.0, macCatalyst 18.0, *)
     public typealias ArrayLiteralElement = AppKit::NSVerticalDirection.AppKit::Set.AppKit::Element
   }
