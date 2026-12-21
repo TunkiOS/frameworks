@@ -5796,17 +5796,24 @@ extension AppKit::NSToolbar {
     public static var name: Foundation::Notification.Foundation::Name {
     get { Notification.Name("NSToolbarDidRemoveItemNotification") }
   }
-    public var toolbar: AppKit::NSToolbar {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public var item: AppKit::NSToolbarItem {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public init(toolbar: AppKit::NSToolbar, item: AppKit::NSToolbarItem) { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSToolbar.AppKit::DidRemoveItemMessage? { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSToolbar.AppKit::DidRemoveItemMessage) -> Foundation::Notification { fatalError("not implemented") }
+    /// The toolbar the notification carries.
+    public var toolbar: AppKit::NSToolbar
+    /// The item the notification is about.
+    public var item: AppKit::NSToolbarItem
+    /// A message with these values.
+    public init(toolbar: AppKit::NSToolbar, item: AppKit::NSToolbarItem) { self.toolbar = toolbar; self.item = item }
+    /// Reads the message from a posted notification; nil when the notification lacks what the message needs.
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSToolbar.AppKit::DidRemoveItemMessage? {
+      guard let toolbar = notification.object as? NSToolbar else { return nil }
+      guard let item = notification.userInfo?["item"] as? NSToolbarItem else { return nil }
+      return Self(toolbar: toolbar, item: item)
+    }
+    /// The notification that carries the message.
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSToolbar.AppKit::DidRemoveItemMessage) -> Foundation::Notification {
+      var info: [AnyHashable: Any] = [:]
+      info["item"] = message.item
+      return Notification(name: name, object: message.toolbar, userInfo: info.isEmpty ? nil : info)
+    }
   }
 }
 @available(macOS 27.0, macCatalyst 27.0, *)
