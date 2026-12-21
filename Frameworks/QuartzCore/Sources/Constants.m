@@ -173,3 +173,11 @@ NSString * const kCARendererMetalCommandQueue = @"kCARendererMetalCommandQueue";
     return transform;
 }
 @end
+
+// The header gives CAValueFunction two protected instance variables, which clients that subclass it
+// find through these offset symbols. The class keeps them as its first two stored properties
+// (see CAValueFunction.swift), after the superclass's isa pointer.
+extern unsigned long CAValueFunctionStringOffset __asm__("_OBJC_IVAR_$_CAValueFunction._string");
+extern unsigned long CAValueFunctionImplOffset __asm__("_OBJC_IVAR_$_CAValueFunction._impl");
+__attribute__((visibility("default"), used, section("__DATA,__objc_ivar"))) unsigned long CAValueFunctionStringOffset = sizeof(void *);
+__attribute__((visibility("default"), used, section("__DATA,__objc_ivar"))) unsigned long CAValueFunctionImplOffset = 2 * sizeof(void *);
