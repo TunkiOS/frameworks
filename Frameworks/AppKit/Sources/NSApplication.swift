@@ -381,6 +381,9 @@ extension NSApplication {
     @objc(_compatSetEventSource:) func _compatSetEventSource(_ source: ((Date) -> Void)?) { appEventSource = source }
     /// Installs what ends the program.
     @objc(_compatSetTerminationHandler:) func _compatSetTerminationHandler(_ handler: (() -> Void)?) { appTerminationHandler = handler }
+
+    /// Makes an application object from an archive; the shared application is made with +sharedApplication.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
 }
 @objc(NSAppearanceCustomization) @implementation
 extension NSApplication {
