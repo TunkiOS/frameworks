@@ -54,6 +54,19 @@ What the library must keep to:
   background colour into a bitmap of its own, which a backend takes with
   `_compatRenderedBitmap`; only a visible window draws from the display
   methods.
+- Auto Layout: `NSLayoutConstraint`, the anchor classes (`NSLayoutAnchor`
+  and its x, y and dimension kinds, including system spacing and the
+  difference of two anchors), `NSLayoutGuide`, and the layout members of
+  `NSView`: its anchors, `constraints` with add and remove, activation,
+  intrinsic content size, hugging and compression resistance priorities,
+  `fittingSize`, alignment rectangles, and layout guides. The visual format
+  language is read by `AppKitPrivate`, which also holds the constraint solver
+  (a simplex solver with weighted strengths). `layoutSubtreeIfNeeded` solves
+  the whole tree the view is in: views that translate their autoresizing
+  masks keep their frames as the mask would resize them, views with
+  constraints are placed by them, and the rest stay where they are. Frames are
+  rounded to the backing scale of the window or main screen. Constraints on a
+  guide stand for a rectangle of its own that is empty until constrained.
 - `NSTrackingArea`: the rectangle, options, owner and user info of an area.
 - `NSWindow`: frame and content rectangles by style, the content view,
   title, style, show and hide, key and main status, the first responder,
@@ -143,10 +156,9 @@ the fonts tried and are not exact for every font. `NSEvent.enterExit` events. Re
 a color does not have, or giving a factory a bad kind, gives 0 or nil here
 where the Mac raises. `NSView.performKeyEquivalent:` does not reach subviews.
 Cursors made from an image, and showing any cursor. In `NSView`: the
-frame and bounds change notifications, constraints and
-the layout guides, safe areas, the focus ring, tool tips, dragging, snapshots
+frame and bounds change notifications, `safeAreaLayoutGuide`, `layoutMarginsGuide`, layout regions, alignment insets in the solver, ambiguity detection, safe areas, the focus ring, tool tips, dragging, snapshots
 and the key view loop. In `NSWindow`: levels, sheets, panels, toolbars,
-animation, the frame autosave, minimum and maximum sizes as a constraint,
+animation, the frame autosave, minimum and maximum sizes as a constraint, the window's size from its content's constraints,
 full screen and key equivalents. In
 `NSEvent`: CoreGraphics events, tablet and touch
 details, swipe tracking, copying and coding. In `NSResponder`: the menu, key
