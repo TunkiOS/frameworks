@@ -1094,8 +1094,9 @@ extension AppKit::NSOutlineView {
   /// The typed form of `NSOutlineViewColumnDidResizeNotification`: what the notification carries, as properties.
   public struct ColumnDidResizeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = AppKit::NSOutlineView
+    /// The name of the notification this message is posted as.
     public static var name: Foundation::Notification.Foundation::Name {
-    get { fatalError("not implemented") }
+    get { Notification.Name("NSOutlineViewColumnDidResizeNotification") }
   }
     public var outlineView: AppKit::NSOutlineView {
     get { fatalError("not implemented") }
