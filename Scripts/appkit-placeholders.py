@@ -17,6 +17,11 @@ hand-written header and the next run no longer lists them. A protocol the
 hand-written headers declare gets its missing members added in place.
 The data symbols come from Sources/PlaceholderData.m, which is written by
 Scripts/appkit-placeholder-data.py.
+
+The headers serve Mac Catalyst as well, as the SDK's do: a placeholder the SDK
+does not declare for Catalyst is marked unavailable there, and one that names
+an image or a color names UIKit's on Catalyst. That needs the Catalyst scan of
+the SDK too (abi-inventory.py scan --framework AppKit --target arm64-maccatalyst).
 """
 import argparse
 import json
@@ -47,6 +52,32 @@ MARKER = "AppKitPlaceholders.h"
 INCLUDE = ROOT / "Frameworks/AppKit/include/AppKit"
 HEADER = INCLUDE / MARKER
 TYPES = INCLUDE / "AppKitPlaceholderTypes.h"
+# What the SDK's AppKit declares for Mac Catalyst (abi-inventory.py scan --target arm64-maccatalyst).
+CATALYST = ROOT / ".build/abi-inventory/sdk/arm64-maccatalyst/AppKit.json"
+UNAVAILABLE_ON_CATALYST = "API_UNAVAILABLE(macCatalyst)"
+
+
+def catalyst_view(catalyst, key, text):
+    """The declaration as Mac Catalyst programs see it. What the SDK does not declare for
+    Catalyst is unavailable there; what it does, and that names an image or a color, names
+    UIKit's on Catalyst, as the SDK's headers do."""
+    if catalyst is None:
+        return text
+    body = text[:-1].rstrip() if text.endswith(";") else text
+    if key not in catalyst:
+        return f"{body} {UNAVAILABLE_ON_CATALYST};"
+    if re.search(r"\bNS(Image|Color)\b", body):
+        uikit = re.sub(r"\bNS(Image|Color)\b", r"UI\1", body)
+        return f"#if !TARGET_OS_IPHONE\n{body};\n#else\n{uikit};\n#endif"
+    return f"{body};"
+
+
+def catalyst_protocols(catalyst, name, adopted):
+    """The protocols of the list that the class adopts on Mac Catalyst too, and the others."""
+    if catalyst is None or f"class {name}" not in catalyst:
+        return adopted, []
+    there = set(catalyst[f"class {name}"].get("protocols", []))
+    return [p for p in adopted if p in there], [p for p in adopted if p not in there]
 STUBS = ROOT / "Frameworks/AppKit/Sources/Placeholders.m"
 
 (STRUCT, UNION, ENUM, FIELD, ENUMERATOR, FUNCTION, VARIABLE) = 2, 3, 5, 6, 7, 8, 9
@@ -247,6 +278,7 @@ class Output:
         self.declared_classes = set()
         self.protocol_additions = {}
         self.forward_classes, self.forward_protocols = [], []
+        self.catalyst = None
 
     # -- members
 
@@ -344,7 +376,7 @@ class Output:
                     stubs.append(self.property_stub(member, owner))
             elif not inherited:
                 stubs.append(self.method_stub(pretty(member)))
-            header.append(text if text.endswith(";") else text + ";")
+            header.append(catalyst_view(self.catalyst, member_key(owner, member), text))
         return header, stubs
 
     # -- entities
@@ -358,10 +390,12 @@ class Output:
         if f"class {name}" in self.missing:
             first = declaration_head(strip_attributes(pretty(cursor)).strip())
             # The printer leaves out a protocol that is only declared ahead at that point.
-            adopted = self.class_protocols.get(name, [])
+            adopted, elsewhere = catalyst_protocols(self.catalyst, name, self.class_protocols.get(name, []))
             first = re.sub(r"<[^>]*>\s*$", "", first).rstrip()
             if adopted:
                 first += "<" + ", ".join(adopted) + ">"
+            if self.catalyst is not None and f"class {name}" not in self.catalyst:
+                first = f"{UNAVAILABLE_ON_CATALYST} " + first
             entry = self.notes.get("Classes", {}).get(name, {})
             swift = entry.get("SwiftName")
             if swift and swift != name and "swift_name" not in first:
@@ -370,6 +404,8 @@ class Output:
             self.forward_classes.append(name)
             self.declared_classes.add(name)
             self.header.append(first + "\n" + "\n".join(header) + ("\n" if header else "") + "@end\n")
+            if elsewhere:
+                self.header.append(f"#if !TARGET_OS_IPHONE\n@interface {name} (AppKitMacProtocols) <{', '.join(elsewhere)}>\n@end\n#endif\n")
             self.stubs.append(f"@implementation {name}\n" + "".join(stubs) + "@end\n")
         else:
             self.category_members(cursor, name)
@@ -408,7 +444,7 @@ class Output:
             if optional != last:
                 lines.append("@optional" if optional else "@required")
                 last = optional
-            lines.append(text if text.endswith(";") else text + ";")
+            lines.append(catalyst_view(self.catalyst, member_key(owner, member), text))
         if f"protocol {name}" in self.missing:
             first = declaration_head(strip_attributes(pretty(cursor)).strip())
             swift = self.notes.get("Protocols", {}).get(name, {}).get("SwiftName")
@@ -428,7 +464,7 @@ class Output:
                 return
             text = strip_attributes(pretty(cursor)).strip()
             text = re.sub(r"^extern\s+", "", text)
-            self.header.append(f"extern {text};\n")
+            self.header.append("extern " + catalyst_view(self.catalyst, f"function {name}", text) + "\n")
             self.function_stub(cursor, text)
         elif kind == VARIABLE and lib.clang_Cursor_getStorageClass(cursor) == 3:
             # A static constant: every includer has its own copy.
@@ -439,7 +475,7 @@ class Output:
                 return
             text = strip_attributes(pretty(cursor)).strip()
             text = re.sub(r"^extern\s+", "", text)
-            self.header.append(f"extern {text};\n")
+            self.header.append("extern " + catalyst_view(self.catalyst, f"data {name}", text) + "\n")
             canonical = type_text(lib.clang_getCanonicalType(lib.clang_getCursorType(cursor)))
             self.data.append((name, text, canonical))
         elif kind == ENUM:
@@ -704,6 +740,9 @@ def main():
 
     out = Output(missing, defined)
     out.taken = taken
+    if not CATALYST.exists():
+        sys.exit(f"{CATALYST} is missing: run Scripts/abi-inventory/abi-inventory.py scan --framework AppKit --target arm64-maccatalyst")
+    out.catalyst = json.load(open(CATALYST))["declarations"]
     out.notes = api_notes(target)
     out.class_protocols = {k.split(" ", 1)[1]: v.get("protocols", []) for k, v in manifest["declarations"].items()
                            if v["kind"] == "class"}
@@ -743,7 +782,11 @@ def main():
         have = set(ours.get(key, {}).get("protocols", []))
         adopted = [p for p in entry.get("protocols", []) if p not in have]
         if adopted and (key in ours or key in missing) and not (key in missing and name in out.declared_classes):
-            out.header.append(f"@interface {name} (AppKitProtocols) <{', '.join(adopted)}>\n@end\n")
+            everywhere, elsewhere = catalyst_protocols(out.catalyst, name, adopted)
+            if everywhere:
+                out.header.append(f"@interface {name} (AppKitProtocols) <{', '.join(everywhere)}>\n@end\n")
+            if elsewhere:
+                out.header.append(f"#if !TARGET_OS_IPHONE\n@interface {name} (AppKitMacProtocols) <{', '.join(elsewhere)}>\n@end\n#endif\n")
     protocol_stubs = conformance_stubs(out, manifest, ours, missing, sdk_unit)
     for owner, (header, _stubs) in sorted(out.categories.items()):
         text = f"@interface {owner} (AppKitPlaceholders)\n" + "\n".join(header) + "\n@end\n"
@@ -786,6 +829,7 @@ def main():
         note + "// The types that the placeholders, and the hand-written headers that name them, need.\n"
         + prologue + "\nNS_ASSUME_NONNULL_BEGIN\n\n"
         + "".join(f"@class {n};\n" for n in sorted(set(out.forward_classes)))
+        + ("#if TARGET_OS_IPHONE\n@class UIImage, UIColor;\n#endif\n" if out.catalyst is not None else "")
         + "".join(f"@protocol {n};\n" for n in sorted(set(out.forward_protocols))) + "\n"
         + "\n".join(early) + "\nNS_ASSUME_NONNULL_END\n")
     # The printer decays an array parameter to a pointer; the SDK spells the array.
