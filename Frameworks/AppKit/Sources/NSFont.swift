@@ -1,6 +1,7 @@
 #if os(macOS)
 import Foundation
 import CoreGraphics
+import AppKitPrivate
 
 // Fonts here are values: a name, a size and the metrics of the face. There is
 // no font engine behind them, so the metrics are tables, taken from what the
@@ -21,6 +22,7 @@ private struct Face {
     var bounds: NSRect
     var advance: CGFloat
     var fixedPitch = false
+    var italicAngle: CGFloat = 0
 
     func scaled(_ size: CGFloat) -> Face {
         let k = size / reference
@@ -28,7 +30,18 @@ private struct Face {
                     capHeight: capHeight * k, xHeight: xHeight * k, underlinePosition: underlinePosition * k,
                     underlineThickness: underlineThickness * k,
                     bounds: NSRect(x: bounds.minX * k, y: bounds.minY * k, width: bounds.width * k, height: bounds.height * k),
-                    advance: advance * k, fixedPitch: fixedPitch)
+                    advance: advance * k, fixedPitch: fixedPitch, italicAngle: italicAngle)
+    }
+
+    /// The face with other glyph bounds, advance and slant, as a slanted or heavier companion has.
+    func with(cap: CGFloat? = nil, x: CGFloat? = nil, bounds: NSRect, advance: CGFloat? = nil, italicAngle: CGFloat = 0) -> Face {
+        var face = self
+        if let cap { face.capHeight = cap }
+        if let x { face.xHeight = x }
+        face.bounds = bounds
+        if let advance { face.advance = advance }
+        face.italicAngle = italicAngle
+        return face
     }
 }
 
@@ -57,11 +70,13 @@ private let monospacedWeights: [(name: String, weight: CGFloat, x: CGFloat)] = [
     ("Heavy", 0.56, 6.982421875),
 ]
 
-private func systemFace(index: Int) -> Face {
+private func systemFace(index: Int, italic: Bool = false) -> Face {
     let w = systemWeights[index]
-    return Face(reference: 13, ascender: 12.568359375, descender: -2.7421875, capHeight: 9.15966796875, xHeight: w.x,
-                underlinePosition: w.position, underlineThickness: w.thickness,
-                bounds: NSRect(x: -8.3916015625, y: -3.580078125, width: 40.447265625, height: 16.021484375), advance: 32.4111328125)
+    let face = Face(reference: 13, ascender: 12.568359375, descender: -2.7421875, capHeight: 9.15966796875, xHeight: w.x,
+                    underlinePosition: w.position, underlineThickness: w.thickness,
+                    bounds: NSRect(x: -8.3916015625, y: -3.580078125, width: 40.447265625, height: 16.021484375), advance: 32.4111328125)
+    guard italic else { return face }
+    return face.with(bounds: NSRect(x: -5.0400390625, y: -3.1357421875, width: 22.5341796875, height: 17.138671875), advance: 16.986328125, italicAngle: 12.5)
 }
 
 private func monospacedFace(index: Int) -> Face {
@@ -76,6 +91,23 @@ private let helveticaFace = Face(reference: 12, ascender: 9.240234375, descender
 private let menloFace = Face(reference: 11, ascender: 10.21044921875, descender: -2.59423828125, capHeight: 8.01904296875,
                              xHeight: 6.015625, underlinePosition: -0.6982421875, underlineThickness: 0.4833984375,
                              bounds: NSRect(x: -6.13916015625, y: -4.11962890625, width: 14.03466796875, height: 15.576171875), advance: 6.62255859375, fixedPitch: true)
+
+/// The other faces of the known families, by PostScript name: the family, the name shown, and the metrics.
+private let familyFaces: [String: (family: String, display: String, face: Face)] = {
+    let lightHelvetica = Face(reference: 12, ascender: 9.24005126953125, descender: -2.75994873046875, capHeight: 8.616, xHeight: 6.288,
+                              underlinePosition: -0.9, underlineThickness: 0.6,
+                              bounds: NSRect(x: -5.436, y: -4.25994873046875, width: 21.576, height: 18.73187255859375), advance: 17.34)
+    return [
+        "Helvetica-Bold": ("Helvetica", "Helvetica Bold", helveticaFace.with(cap: 8.63671875, x: 6.38671875, bounds: NSRect(x: -12.2109375, y: -5.771484375, width: 28.67578125, height: 17.3203125))),
+        "Helvetica-Oblique": ("Helvetica", "Helvetica Oblique", helveticaFace.with(bounds: NSRect(x: -11.19140625, y: -5.771484375, width: 30.046875, height: 19.4296875), italicAngle: -12)),
+        "Helvetica-BoldOblique": ("Helvetica", "Helvetica Bold Oblique", helveticaFace.with(cap: 8.63671875, x: 6.474609375, bounds: NSRect(x: -12.01171875, y: -5.771484375, width: 28.998046875, height: 17.3203125), italicAngle: -12)),
+        "Helvetica-Light": ("Helvetica", "Helvetica Light", lightHelvetica),
+        "Helvetica-LightOblique": ("Helvetica", "Helvetica Light Oblique", lightHelvetica.with(bounds: NSRect(x: -5.6160000000000005, y: -4.5479736328125, width: 23.532, height: 19.0198974609375), italicAngle: -15)),
+        "Menlo-Bold": ("Menlo", "Menlo Bold", menloFace.with(cap: 8.02978515625, bounds: NSRect(x: -4.90380859375, y: -4.33447265625, width: 12.94970703125, height: 15.90380859375))),
+        "Menlo-Italic": ("Menlo", "Menlo Italic", menloFace.with(bounds: NSRect(x: -4.6298828125, y: -4.11962890625, width: 12.8369140625, height: 15.42578125), italicAngle: -11)),
+        "Menlo-BoldItalic": ("Menlo", "Menlo Bold Italic", menloFace.with(cap: 8.02978515625, bounds: NSRect(x: -4.9091796875, y: -4.33447265625, width: 13.79296875, height: 15.919921875), italicAngle: -11)),
+    ]
+}()
 
 /// The index of the lightest weight at or above the value, or the heaviest if there is none.
 private func ceilingIndex(_ weight: CGFloat, in weights: [CGFloat]) -> Int {
@@ -112,14 +144,24 @@ private func knownSpec(_ name: String, size fontSize: CGFloat) -> FontSpec? {
         return FontSpec(name: name, family: "Helvetica", display: "Helvetica", size: size, face: helveticaFace)
     case "Menlo-Regular":
         return FontSpec(name: name, family: "Menlo", display: "Menlo Regular", size: size, face: menloFace)
-    case "Menlo-Bold":
-        return FontSpec(name: name, family: "Menlo", display: "Menlo Bold", size: size, face: menloFace)
     default:
+        if let known = familyFaces[name] {
+            return FontSpec(name: name, family: known.family, display: known.display, size: size, face: known.face)
+        }
+        let monoPrefix = ".AppleSystemUIFontMonospaced-"
+        if name.hasPrefix(monoPrefix), let index = monospacedWeights.firstIndex(where: { $0.name == name.dropFirst(monoPrefix.count) }) {
+            return FontSpec(name: name, family: ".AppleSystemUIFontMonospaced", display: "SF NS Mono Light " + monospacedWeights[index].name,
+                            size: size, face: monospacedFace(index: index))
+        }
         let prefix = ".AppleSystemUIFont"
         guard name.hasPrefix(prefix) else { return nil }
-        let rest = String(name.dropFirst(prefix.count))
+        var rest = String(name.dropFirst(prefix.count))
+        let italic = rest.hasSuffix("Italic")
+        if italic { rest.removeLast("Italic".count) }
         guard let index = systemWeights.firstIndex(where: { $0.name == rest }) else { return nil }
-        return systemSpec(size, weight: systemWeights[index].weight)
+        guard italic else { return systemSpec(size, weight: systemWeights[index].weight) }
+        let display = systemWeights[index].display == "Regular" ? "System Font Italic" : "System Font \(systemWeights[index].display) Italic"
+        return FontSpec(name: name, family: prefix, display: display, size: size, face: systemFace(index: index, italic: true))
     }
 }
 
@@ -130,6 +172,7 @@ extension NSFont {
     private var displayNameValue: String?
     private var pointSizeValue: CGFloat = 13
     @nonobjc private var faceValue: Face = systemFace(index: 3)
+    private var descriptorValue: NSFontDescriptor?
 
     @nonobjc private static func make(_ spec: FontSpec) -> NSFont {
         let font = NSFont()
@@ -266,8 +309,8 @@ extension NSFont {
     @objc var capHeight: CGFloat { faceValue.capHeight }
     /// The x height.
     @objc var xHeight: CGFloat { faceValue.xHeight }
-    /// Zero: none of the known faces is slanted.
-    @objc var italicAngle: CGFloat { 0 }
+    /// The slant in degrees: negative for most slanted faces, positive for the system font's italics.
+    @objc var italicAngle: CGFloat { faceValue.italicAngle }
     /// The underline position.
     @objc var underlinePosition: CGFloat { faceValue.underlinePosition }
     /// The underline thickness.
@@ -278,6 +321,61 @@ extension NSFont {
     @objc var boundingRectForFont: NSRect { faceValue.bounds }
     /// The widest advance, with a height of zero.
     @objc var maximumAdvancement: NSSize { NSSize(width: faceValue.advance, height: 0) }
+
+    // MARK: Descriptors
+
+    /// A descriptor of the font: the system fonts by their use, the others by name, with the size.
+    /// QUIRK: the regular and bold system fonts are described by the NSCTFontUIUsageAttribute values CTFontRegularUsage and CTFontBoldUsage, other fonts by NSFontNameAttribute; the same descriptor object comes back each time; observed on macOS 27.0.1, pinned by FontManagerTests.
+    @objc var fontDescriptor: NSFontDescriptor {
+        if let made = descriptorValue { return made }
+        let size = NSNumber(value: Double(pointSizeValue))
+        let usage: String? = switch fontNameValue {
+        case ".AppleSystemUIFont": "CTFontRegularUsage"
+        case ".AppleSystemUIFontBold": "CTFontBoldUsage"
+        default: nil
+        }
+        var attributes: [NSFontDescriptor.AttributeName: Any] = [NSFontDescriptor.AttributeName("NSFontSizeAttribute"): size]
+        if let usage {
+            attributes[NSFontDescriptor.AttributeName("NSCTFontUIUsageAttribute")] = usage
+        } else {
+            attributes[NSFontDescriptor.AttributeName("NSFontNameAttribute")] = fontNameValue
+        }
+        let made = NSFontDescriptor(fontAttributes: attributes)
+        descriptorValue = made
+        return made
+    }
+
+    /// The font a descriptor picks out at a size: by use for a system font, by name, or by family with its face or bold and italic traits; Helvetica when it names none. A size of zero or less is the descriptor's, or twelve points. Nil when no known font fits.
+    /// QUIRK: an empty descriptor gives Helvetica at twelve points, and an unknown name gives nil; observed on macOS 27.0.1 through NSFont(descriptor:size:), pinned by FontManagerTests.
+    @objc(fontWithDescriptor:size:) class func font(descriptor fontDescriptor: NSFontDescriptor, size fontSize: CGFloat) -> NSFont? {
+        let attributes = fontDescriptor.fontAttributes
+        let size = fontSize > 0 ? fontSize : (fontDescriptor.pointSize > 0 ? fontDescriptor.pointSize : 12)
+        var bits: UInt = 0
+        if let traits = attributes[NSFontDescriptor.AttributeName("NSCTFontTraitsAttribute")] as? [String: Any],
+           let symbolic = traits["NSCTFontSymbolicTrait"] as? NSNumber {
+            bits = UInt(symbolic.uint32Value) & (FontFamilies.bold | FontFamilies.italic)
+        }
+        if let usage = attributes[NSFontDescriptor.AttributeName("NSCTFontUIUsageAttribute")] as? String {
+            let bold = usage == "CTFontBoldUsage" || bits & FontFamilies.bold != 0
+            return system(size, weight: bold ? 0.4 : 0)
+        }
+        if let name = attributes[NSFontDescriptor.AttributeName("NSFontNameAttribute")] as? String {
+            return font(withName: FontFamilies.adding(bits, to: name), size: size)
+        }
+        let family = attributes[NSFontDescriptor.AttributeName("NSFontFamilyAttribute")] as? String ?? "Helvetica"
+        if let face = attributes[NSFontDescriptor.AttributeName("NSFontFaceAttribute")] as? String {
+            guard let member = FontFamilies.family(named: family)?.members.first(where: { $0.style.lowercased() == face.lowercased() }) else { return nil }
+            return font(withName: member.name, size: size)
+        }
+        guard let name = FontFamilies.choose(family: family, traits: bits, weight: bits & FontFamilies.bold != 0 ? 9 : 5) else { return nil }
+        return font(withName: name, size: size)
+    }
+
+    /// The font a descriptor picks out, at the size the transform scales to; the rest of the transform is not kept.
+    @objc(fontWithDescriptor:textTransform:) class func font(descriptor fontDescriptor: NSFontDescriptor, textTransform: AffineTransform?) -> NSFont? {
+        let size = textTransform.map { CGFloat(abs($0.m22)) } ?? 0
+        return font(descriptor: fontDescriptor, size: size)
+    }
 
     /// Fonts are values: a copy is the font itself.
     @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any { self }
