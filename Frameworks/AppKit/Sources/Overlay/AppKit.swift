@@ -4971,8 +4971,9 @@ extension Foundation::CocoaError {
     get { Foundation::CocoaError.Code(rawValue: NSServiceMiscellaneousError) }
   }
   @available(*, deprecated, renamed: "sharingServiceNotConfigured")
+  /// The older name of `sharingServiceNotConfigured`.
   public static var sharingServiceNotConfiguredError: Foundation::CocoaError.Foundation::Code {
-    get { fatalError("not implemented") }
+    get { Foundation::CocoaError.Code(rawValue: NSSharingServiceNotConfiguredError) }
   }
 }
 @available(macOS 10.9, *)
