@@ -29,6 +29,9 @@ extension NSSegmentedCell {
     private var segmentStore = SegmentStore()
     private var segmentLook = NSSegmentedControl.Style.automatic
 
+    /// Makes a segmented cell from an archive.
+    @objc(initWithCoder:) public required init(coder: NSCoder) { super.init(coder: coder) }
+
     /// Makes a cell with no segments.
     @objc override init() { super.init() }
     /// Makes a cell with no segments; the text is not shown.
