@@ -2670,6 +2670,7 @@ extension Foundation::AttributeScopes.AppKit::AppKitAttributes {
     /// The key the attribute has in an `NSAttributedString`.
     public static var name: Swift::String { "NSStrokeWidth" }
   }
+  /// The attribute key: The shadow drawn under the text.
   @frozen public enum ShadowAttribute : Foundation::CodableAttributedStringKey {
     public typealias Value = AppKit::NSShadow
     public static var name: Swift::String { fatalError("not implemented") }
