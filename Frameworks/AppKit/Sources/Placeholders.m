@@ -54,10 +54,6 @@ NSInterfaceStyle NSInterfaceStyleForKey( NSString *key, NSResponder *responder) 
 - (nonnull instancetype)initWithItemLoadingToken:(nonnull NSAccessibilityLoadingToken)itemLoadingToken customLabel:(nonnull NSString *)customLabel { AppKitPlaceholder(__func__); }
 @end
 
-@implementation NSTouch
-- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSBindingSelectionMarker
 + (NSBindingSelectionMarker *)multipleValuesSelectionMarker { AppKitPlaceholder(__func__); }
 + (NSBindingSelectionMarker *)noSelectionMarker { AppKitPlaceholder(__func__); }
@@ -76,24 +72,6 @@ NSInterfaceStyle NSInterfaceStyleForKey( NSString *key, NSResponder *responder) 
 @implementation NSBackgroundExtensionView
 @end
 
-@implementation NSUserInterfaceCompressionOptions
-- (nonnull instancetype)init { AppKitPlaceholder(__func__); }
-- (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-- (nonnull instancetype)initWithIdentifier:(nonnull NSString *)identifier { AppKitPlaceholder(__func__); }
-- (nonnull instancetype)initWithCompressionOptions:(nonnull NSSet<NSUserInterfaceCompressionOptions *> *)options { AppKitPlaceholder(__func__); }
-- (BOOL)containsOptions:(nonnull NSUserInterfaceCompressionOptions *)options { AppKitPlaceholder(__func__); }
-- (BOOL)intersectsOptions:(nonnull NSUserInterfaceCompressionOptions *)options { AppKitPlaceholder(__func__); }
-- (nonnull NSUserInterfaceCompressionOptions *)optionsByAddingOptions:(nonnull NSUserInterfaceCompressionOptions *)options { AppKitPlaceholder(__func__); }
-- (nonnull NSUserInterfaceCompressionOptions *)optionsByRemovingOptions:(nonnull NSUserInterfaceCompressionOptions *)options { AppKitPlaceholder(__func__); }
-+ (NSUserInterfaceCompressionOptions *)hideImagesOption { AppKitPlaceholder(__func__); }
-+ (NSUserInterfaceCompressionOptions *)hideTextOption { AppKitPlaceholder(__func__); }
-+ (NSUserInterfaceCompressionOptions *)reduceMetricsOption { AppKitPlaceholder(__func__); }
-+ (NSUserInterfaceCompressionOptions *)breakEqualWidthsOption { AppKitPlaceholder(__func__); }
-+ (NSUserInterfaceCompressionOptions *)standardOptions { AppKitPlaceholder(__func__); }
-- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSCandidateListTouchBarItem
 - (void)updateWithInsertionPointVisibility:(BOOL)isVisible { AppKitPlaceholder(__func__); }
 - (void)setCandidates:(nonnull NSArray<id> *)candidates forSelectedRange:(NSRange)selectedRange inString:(nullable NSString *)originalString { AppKitPlaceholder(__func__); }
@@ -101,6 +79,8 @@ NSInterfaceStyle NSInterfaceStyleForKey( NSString *key, NSResponder *responder) 
 @end
 
 @implementation NSCollectionViewItem
+- (NSUserInterfaceItemIdentifier)identifier { AppKitPlaceholder(__func__); }
+- (void)setIdentifier:(NSUserInterfaceItemIdentifier)value { AppKitPlaceholder(__func__); }
 - (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
 @end
 
@@ -273,15 +253,6 @@ NSInterfaceStyle NSInterfaceStyleForKey( NSString *key, NSResponder *responder) 
 @dynamic customizationLabel;
 @end
 
-@implementation NSDraggingImageComponent
-+ (nonnull NSDraggingImageComponent *)draggingImageComponentWithKey:(nonnull NSDraggingImageComponentKey)key { AppKitPlaceholder(__func__); }
-- (nonnull instancetype)initWithKey:(nonnull NSDraggingImageComponentKey)key { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSDraggingSession
-- (void)enumerateDraggingItemsWithOptions:(NSDraggingItemEnumerationOptions)enumOpts forView:(nullable NSView *)view classes:(nonnull NSArray<Class> *)classArray searchOptions:(nonnull NSDictionary<NSPasteboardReadingOptionKey,id> *)searchOptions usingBlock:(nonnull void (^)(NSDraggingItem * _Nonnull __strong, NSInteger, BOOL * _Nonnull))block { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSFilePromiseReceiver
 + (NSArray<NSString *> *)readableDraggedTypes { AppKitPlaceholder(__func__); }
 - (void)receivePromisedFilesAtDestination:(nonnull NSURL *)destinationDir options:(nonnull NSDictionary *)options operationQueue:(nonnull NSOperationQueue *)operationQueue reader:(nonnull void (^)(NSURL * _Nonnull __strong, NSError * _Nullable __strong))reader { AppKitPlaceholder(__func__); }
@@ -342,11 +313,6 @@ NSInterfaceStyle NSInterfaceStyleForKey( NSString *key, NSResponder *responder) 
 - (void)beginSheetWithPDFInfo:(nonnull NSPDFInfo *)pdfInfo modalForWindow:(nullable NSWindow *)docWindow completionHandler:(nonnull void (^)(NSInteger))completionHandler { AppKitPlaceholder(__func__); }
 @end
 
-@implementation NSRefreshController
-- (void)beginRefreshing { AppKitPlaceholder(__func__); }
-- (void)endRefreshing { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSMediaLibraryBrowserController
 + (NSMediaLibraryBrowserController *)sharedMediaLibraryBrowserController { AppKitPlaceholder(__func__); }
 - (void)togglePanel:(nullable id)sender { AppKitPlaceholder(__func__); }
@@ -391,46 +357,6 @@ NSInterfaceStyle NSInterfaceStyleForKey( NSString *key, NSResponder *responder) 
 @dynamic delegate;
 + (NSTimeInterval)defaultCompletionDelay { AppKitPlaceholder(__func__); }
 + (NSCharacterSet *)defaultTokenizingCharacterSet { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSViewCornerRadius
-+ (nonnull NSViewCornerRadius *)fixedRadius:(CGFloat)radius __attribute__((swift_name("fixed(_:)"))) { AppKitPlaceholder(__func__); }
-+ (nonnull NSViewCornerRadius *)containerConcentricRadiusWithMinimum:(CGFloat)minimumRadius __attribute__((swift_name("containerConcentric(_:)"))) { AppKitPlaceholder(__func__); }
-+ (NSViewCornerRadius *)containerConcentricRadius { AppKitPlaceholder(__func__); }
-- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSViewCornerConfiguration
-+ (nonnull NSViewCornerConfiguration *)configurationWithRadius:(nonnull NSViewCornerRadius *)radius __attribute__((swift_name("corners(radius:)"))) { AppKitPlaceholder(__func__); }
-+ (nonnull NSViewCornerConfiguration *)configurationWithTopLeftRadius:(nullable NSViewCornerRadius *)topLeftRadius topRightRadius:(nullable NSViewCornerRadius *)topRightRadius bottomLeftRadius:(nullable NSViewCornerRadius *)bottomLeftRadius bottomRightRadius:(nullable NSViewCornerRadius *)bottomRightRadius __attribute__((swift_name("corners(topLeftRadius:topRightRadius:bottomLeftRadius:bottomRightRadius:)"))) { AppKitPlaceholder(__func__); }
-+ (NSViewCornerConfiguration *)capsuleCornerConfiguration { AppKitPlaceholder(__func__); }
-+ (nonnull NSViewCornerConfiguration *)capsuleCornerConfigurationWithMaximumRadius:(CGFloat)maximumRadius __attribute__((swift_name("capsule(maximumRadius:)"))) { AppKitPlaceholder(__func__); }
-+ (nonnull NSViewCornerConfiguration *)configurationWithUniformRadius:(nonnull NSViewCornerRadius *)radius __attribute__((swift_name("uniformCorners(radius:)"))) { AppKitPlaceholder(__func__); }
-+ (nonnull NSViewCornerConfiguration *)configurationWithUniformRadius:(nonnull NSViewCornerRadius *)radius topLeftRadius:(nullable NSViewCornerRadius *)topLeftRadius topRightRadius:(nullable NSViewCornerRadius *)topRightRadius bottomLeftRadius:(nullable NSViewCornerRadius *)bottomLeftRadius bottomRightRadius:(nullable NSViewCornerRadius *)bottomRightRadius __attribute__((swift_name("uniformCorners(radius:topLeftRadius:topRightRadius:bottomLeftRadius:bottomRightRadius:)"))) { AppKitPlaceholder(__func__); }
-+ (nonnull NSViewCornerConfiguration *)configurationWithUniformTopRadius:(nonnull NSViewCornerRadius *)topRadius bottomRadius:(nonnull NSViewCornerRadius *)bottomRadius __attribute__((swift_name("uniformEdges(topRadius:bottomRadius:)"))) { AppKitPlaceholder(__func__); }
-+ (nonnull NSViewCornerConfiguration *)configurationWithUniformLeftRadius:(nonnull NSViewCornerRadius *)leftRadius rightRadius:(nonnull NSViewCornerRadius *)rightRadius __attribute__((swift_name("uniformEdges(leftRadius:rightRadius:)"))) { AppKitPlaceholder(__func__); }
-+ (nonnull NSViewCornerConfiguration *)configurationWithUniformTopRadius:(nonnull NSViewCornerRadius *)topRadius bottomLeftRadius:(nullable NSViewCornerRadius *)bottomLeftRadius bottomRightRadius:(nullable NSViewCornerRadius *)bottomRightRadius __attribute__((swift_name("uniformTopRadius(_:bottomLeftRadius:bottomRightRadius:)"))) { AppKitPlaceholder(__func__); }
-+ (nonnull NSViewCornerConfiguration *)configurationWithUniformBottomRadius:(nonnull NSViewCornerRadius *)bottomRadius topLeftRadius:(nullable NSViewCornerRadius *)topLeftRadius topRightRadius:(nullable NSViewCornerRadius *)topRightRadius __attribute__((swift_name("uniformBottomRadius(_:topLeftRadius:topRightRadius:)"))) { AppKitPlaceholder(__func__); }
-+ (nonnull NSViewCornerConfiguration *)configurationWithUniformLeftRadius:(nonnull NSViewCornerRadius *)leftRadius topRightRadius:(nullable NSViewCornerRadius *)topRightRadius bottomRightRadius:(nullable NSViewCornerRadius *)bottomRightRadius __attribute__((swift_name("uniformLeftRadius(_:topRightRadius:bottomRightRadius:)"))) { AppKitPlaceholder(__func__); }
-+ (nonnull NSViewCornerConfiguration *)configurationWithUniformRightRadius:(nonnull NSViewCornerRadius *)rightRadius topLeftRadius:(nullable NSViewCornerRadius *)topLeftRadius bottomLeftRadius:(nullable NSViewCornerRadius *)bottomLeftRadius __attribute__((swift_name("uniformRightRadius(_:topLeftRadius:bottomLeftRadius:)"))) { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSViewCornerRadii
-- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSViewLayoutRegion
-+ (nonnull NSViewLayoutRegion *)safeAreaLayoutRegionWithCornerAdaptation:(NSViewLayoutRegionAdaptivityAxis)adaptivityAxis { AppKitPlaceholder(__func__); }
-+ (nonnull NSViewLayoutRegion *)marginsLayoutRegionWithCornerAdaptation:(NSViewLayoutRegionAdaptivityAxis)adaptivityAxis { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSWindowTab
-@end
-
-@implementation NSWindowTabGroup
-- (void)addWindow:(nonnull NSWindow *)window { AppKitPlaceholder(__func__); }
-- (void)insertWindow:(nonnull NSWindow *)window atIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
-- (void)removeWindow:(nonnull NSWindow *)window { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSComboButton
@@ -644,25 +570,6 @@ NSInterfaceStyle NSInterfaceStyleForKey( NSString *key, NSResponder *responder) 
 + (nonnull NSItemBadge *)indicatorBadge { AppKitPlaceholder(__func__); }
 @end
 
-@implementation NSHapticFeedbackManager
-+ (id<NSHapticFeedbackPerformer>)defaultPerformer { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSAlignmentFeedbackFilter
-+ (NSEventMask)inputEventMask { AppKitPlaceholder(__func__); }
-- (void)updateWithEvent:(nonnull NSEvent *)event { AppKitPlaceholder(__func__); }
-- (void)updateWithPanRecognizer:(nonnull NSPanGestureRecognizer *)panRecognizer { AppKitPlaceholder(__func__); }
-- (nullable id<NSAlignmentFeedbackToken>)alignmentFeedbackTokenForMovementInView:(nullable NSView *)view previousPoint:(NSPoint)previousPoint alignedPoint:(NSPoint)alignedPoint defaultPoint:(NSPoint)defaultPoint { AppKitPlaceholder(__func__); }
-- (nullable id<NSAlignmentFeedbackToken>)alignmentFeedbackTokenForHorizontalMovementInView:(nullable NSView *)view previousX:(CGFloat)previousX alignedX:(CGFloat)alignedX defaultX:(CGFloat)defaultX { AppKitPlaceholder(__func__); }
-- (nullable id<NSAlignmentFeedbackToken>)alignmentFeedbackTokenForVerticalMovementInView:(nullable NSView *)view previousY:(CGFloat)previousY alignedY:(CGFloat)alignedY defaultY:(CGFloat)defaultY { AppKitPlaceholder(__func__); }
-- (void)performFeedback:(nonnull NSArray<id<NSAlignmentFeedbackToken>> *)alignmentFeedbackTokens performanceTime:(NSHapticFeedbackPerformanceTime)performanceTime { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSPressureConfiguration
-- (nonnull instancetype)initWithPressureBehavior:(NSPressureBehavior)pressureBehavior { AppKitPlaceholder(__func__); }
-- (void)set { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSButtonTouchBarItem
 + (nonnull instancetype)buttonTouchBarItemWithIdentifier:(nonnull NSTouchBarItemIdentifier)identifier title:(nonnull NSString *)title target:(nullable id)target action:(nullable SEL)action { AppKitPlaceholder(__func__); }
 + (nonnull instancetype)buttonTouchBarItemWithIdentifier:(nonnull NSTouchBarItemIdentifier)identifier image:(nonnull NSImage *)image target:(nullable id)target action:(nullable SEL)action { AppKitPlaceholder(__func__); }
@@ -810,29 +717,6 @@ NSInterfaceStyle NSInterfaceStyleForKey( NSString *key, NSResponder *responder) 
 - (NSAttributedString *)richTextSource { AppKitPlaceholder(__func__); }
 @end
 
-@implementation NSApplication (AppKitPlaceholders)
-- (BOOL)applicationShouldSuppressHighDynamicRangeContent { AppKitPlaceholder(__func__); }
-- (void)yieldActivationToApplicationWithBundleIdentifier:(nonnull NSString *)bundleIdentifier __attribute__((swift_name("yieldActivation(toApplicationWithBundleIdentifier:)"))) { AppKitPlaceholder(__func__); }
-+ (void)detachDrawingThread:(nonnull SEL)selector toTarget:(nonnull id)target withObject:(nullable id)argument { AppKitPlaceholder(__func__); }
-- (void)orderFrontCharacterPalette:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)removeWindowsItem:(nonnull NSWindow *)win { AppKitPlaceholder(__func__); }
-- (void)addWindowsItem:(nonnull NSWindow *)win title:(nonnull NSString *)string filename:(BOOL)isFilename { AppKitPlaceholder(__func__); }
-- (void)updateWindowsItem:(nonnull NSWindow *)win { AppKitPlaceholder(__func__); }
-- (void)disableRelaunchOnLogin { AppKitPlaceholder(__func__); }
-- (void)enableRelaunchOnLogin { AppKitPlaceholder(__func__); }
-- (NSInteger)runModalForWindow:(null_unspecified NSWindow *)window relativeToWindow:(null_unspecified NSWindow *)docWindow { AppKitPlaceholder(__func__); }
-- (nonnull NSModalSession)beginModalSessionForWindow:(null_unspecified NSWindow *)window relativeToWindow:(null_unspecified NSWindow *)docWindow { AppKitPlaceholder(__func__); }
-- (void)application:(null_unspecified NSApplication *)sender printFiles:(null_unspecified NSArray<NSString *> *)filenames { AppKitPlaceholder(__func__); }
-- (void)activateContextHelpMode:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)showHelp:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)toggleTouchBarCustomizationPalette:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)runPageLayout:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (BOOL)searchString:(nonnull NSString *)searchString inUserInterfaceItemString:(nonnull NSString *)stringToSearch searchRange:(NSRange)searchRange foundRange:(nullable NSRange *)foundRange { AppKitPlaceholder(__func__); }
-- (BOOL)restoreWindowWithIdentifier:(nonnull NSUserInterfaceItemIdentifier)identifier state:(nonnull NSCoder *)state completionHandler:(nonnull void (^)(NSWindow * _Nullable __strong, NSError * _Nullable __strong))completionHandler { AppKitPlaceholder(__func__); }
-- (void)extendStateRestoration { AppKitPlaceholder(__func__); }
-- (void)completeStateRestoration { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSBezierPath (AppKitPlaceholders)
 + (nonnull NSBezierPath *)bezierPathWithCGPath:(nonnull CGPathRef)cgPath { AppKitPlaceholder(__func__); }
 + (void)drawPackedGlyphs:(nonnull const char *)packedGlyphs atPoint:(NSPoint)point { AppKitPlaceholder(__func__); }
@@ -862,10 +746,6 @@ NSInterfaceStyle NSInterfaceStyleForKey( NSString *key, NSResponder *responder) 
 + (nullable NSData *)representationOfImageRepsInArray:(nonnull NSArray<NSImageRep *> *)imageReps usingType:(NSBitmapImageFileType)storageType properties:(nonnull NSDictionary<NSBitmapImageRepPropertyKey,id> *)properties { AppKitPlaceholder(__func__); }
 - (void)setProperty:(nonnull NSBitmapImageRepPropertyKey)property withValue:(nullable id)value { AppKitPlaceholder(__func__); }
 - (nullable id)valueForProperty:(nonnull NSBitmapImageRepPropertyKey)property { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSBox (AppKitPlaceholders)
-- (void)setTitleWithMnemonic:(null_unspecified NSString *)stringWithAmpersand { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSBrowser (AppKitPlaceholders)
@@ -1018,18 +898,6 @@ NSInterfaceStyle NSInterfaceStyleForKey( NSString *key, NSResponder *responder) 
 @implementation NSComboBox (AppKitPlaceholders)
 @end
 
-@implementation NSCursor (AppKitPlaceholders)
-- (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-+ (NSCursor *)zoomInCursor { AppKitPlaceholder(__func__); }
-+ (NSCursor *)zoomOutCursor { AppKitPlaceholder(__func__); }
-+ (NSCursor *)columnResizeCursor { AppKitPlaceholder(__func__); }
-+ (nonnull NSCursor *)columnResizeCursorInDirections:(NSHorizontalDirections)directions { AppKitPlaceholder(__func__); }
-+ (NSCursor *)rowResizeCursor { AppKitPlaceholder(__func__); }
-+ (nonnull NSCursor *)rowResizeCursorInDirections:(NSVerticalDirections)directions { AppKitPlaceholder(__func__); }
-+ (nonnull NSCursor *)frameResizeCursorFromPosition:(NSCursorFrameResizePosition)position inDirections:(NSCursorFrameResizeDirections)directions { AppKitPlaceholder(__func__); }
-- (nonnull instancetype)initWithImage:(nonnull NSImage *)newImage foregroundColorHint:(nullable NSColor *)fg backgroundColorHint:(nullable NSColor *)bg hotSpot:(NSPoint)hotSpot { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSDatePicker (AppKitPlaceholders)
 - (NSColor *)backgroundColor { AppKitPlaceholder(__func__); }
 - (void)setBackgroundColor:(NSColor *)value { AppKitPlaceholder(__func__); }
@@ -1117,38 +985,6 @@ NSInterfaceStyle NSInterfaceStyleForKey( NSString *key, NSResponder *responder) 
 - (void)presentError:(nonnull NSError *)error modalForWindow:(nonnull NSWindow *)window delegate:(nullable id)delegate didPresentSelector:(nullable SEL)didPresentSelector contextInfo:(nullable void *)contextInfo { AppKitPlaceholder(__func__); }
 @end
 
-@implementation NSEvent (AppKitPlaceholders)
-- (const void *)eventRef { AppKitPlaceholder(__func__); }
-+ (nullable NSEvent *)eventWithEventRef:(nonnull const void *)eventRef { AppKitPlaceholder(__func__); }
-- (NSInteger)absoluteX { AppKitPlaceholder(__func__); }
-- (NSInteger)absoluteY { AppKitPlaceholder(__func__); }
-- (NSInteger)absoluteZ { AppKitPlaceholder(__func__); }
-- (NSEventButtonMask)buttonMask { AppKitPlaceholder(__func__); }
-- (NSPoint)tilt { AppKitPlaceholder(__func__); }
-- (float)tangentialPressure { AppKitPlaceholder(__func__); }
-- (id)vendorDefined { AppKitPlaceholder(__func__); }
-- (NSUInteger)vendorID { AppKitPlaceholder(__func__); }
-- (NSUInteger)tabletID { AppKitPlaceholder(__func__); }
-- (NSUInteger)pointingDeviceID { AppKitPlaceholder(__func__); }
-- (NSUInteger)systemTabletID { AppKitPlaceholder(__func__); }
-- (NSUInteger)vendorPointingDeviceType { AppKitPlaceholder(__func__); }
-- (NSUInteger)pointingDeviceSerialNumber { AppKitPlaceholder(__func__); }
-- (unsigned long long)uniqueID { AppKitPlaceholder(__func__); }
-- (NSUInteger)capabilityMask { AppKitPlaceholder(__func__); }
-- (NSPointingDeviceType)pointingDeviceType { AppKitPlaceholder(__func__); }
-- (BOOL)isEnteringProximity { AppKitPlaceholder(__func__); }
-- (nonnull NSSet<NSTouch *> *)touchesMatchingPhase:(NSTouchPhase)phase inView:(nullable NSView *)view { AppKitPlaceholder(__func__); }
-- (nonnull NSSet<NSTouch *> *)touchesForView:(nonnull NSView *)view { AppKitPlaceholder(__func__); }
-- (nonnull NSArray<NSTouch *> *)coalescedTouchesForTouch:(nonnull NSTouch *)touch { AppKitPlaceholder(__func__); }
-- (NSInteger)stage { AppKitPlaceholder(__func__); }
-- (CGFloat)stageTransition { AppKitPlaceholder(__func__); }
-- (NSEventMask)associatedEventsMask { AppKitPlaceholder(__func__); }
-- (NSPressureBehavior)pressureBehavior { AppKitPlaceholder(__func__); }
-+ (BOOL)isTouchSwipeNavigationEnabled { AppKitPlaceholder(__func__); }
-- (void)trackSwipeEventWithOptions:(NSEventSwipeTrackingOptions)options dampenAmountThresholdMin:(CGFloat)minDampenThreshold max:(CGFloat)maxDampenThreshold usingHandler:(nonnull void (^)(CGFloat, NSEventPhase, BOOL, BOOL * _Nonnull))trackingHandler { AppKitPlaceholder(__func__); }
-+ (nullable NSEvent *)enterExitEventWithType:(NSEventType)type location:(NSPoint)location modifierFlags:(NSEventModifierFlags)flags timestamp:(NSTimeInterval)time windowNumber:(NSInteger)wNum context:(nullable NSGraphicsContext *)unusedPassNil eventNumber:(NSInteger)eNum trackingNumber:(NSInteger)tNum userData:(nullable void *)data { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSFileWrapper (AppKitPlaceholders)
 - (NSImage *)icon { AppKitPlaceholder(__func__); }
 - (void)setIcon:(NSImage *)value { AppKitPlaceholder(__func__); }
@@ -1177,48 +1013,6 @@ NSInterfaceStyle NSInterfaceStyleForKey( NSString *key, NSResponder *responder) 
 
 @implementation NSFontDescriptor (AppKitPlaceholders)
 + (nonnull NSFontDescriptor *)preferredFontDescriptorForTextStyle:(nonnull NSFontTextStyle)style options:(nonnull NSDictionary<NSFontTextStyleOptionKey,id> *)options { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSGestureRecognizer (AppKitPlaceholders)
-- (NSPressureConfiguration *)pressureConfiguration { AppKitPlaceholder(__func__); }
-- (void)setPressureConfiguration:(NSPressureConfiguration *)value { AppKitPlaceholder(__func__); }
-- (BOOL)isCancellableByScrollGesture { AppKitPlaceholder(__func__); }
-- (void)setCancellableByScrollGesture:(BOOL)value { AppKitPlaceholder(__func__); }
-- (NSString *)name { AppKitPlaceholder(__func__); }
-- (void)setName:(NSString *)value { AppKitPlaceholder(__func__); }
-- (NSEventModifierFlags)modifierFlags { AppKitPlaceholder(__func__); }
-- (BOOL)canPreventGestureRecognizer:(nonnull NSGestureRecognizer *)preventedGestureRecognizer { AppKitPlaceholder(__func__); }
-- (BOOL)canBePreventedByGestureRecognizer:(nonnull NSGestureRecognizer *)preventingGestureRecognizer { AppKitPlaceholder(__func__); }
-- (BOOL)shouldRequireFailureOfGestureRecognizer:(nonnull NSGestureRecognizer *)otherGestureRecognizer { AppKitPlaceholder(__func__); }
-- (BOOL)shouldBeRequiredToFailByGestureRecognizer:(nonnull NSGestureRecognizer *)otherGestureRecognizer { AppKitPlaceholder(__func__); }
-- (void)mouseDown:(nonnull NSEvent *)event { AppKitPlaceholder(__func__); }
-- (void)rightMouseDown:(nonnull NSEvent *)event { AppKitPlaceholder(__func__); }
-- (void)otherMouseDown:(nonnull NSEvent *)event { AppKitPlaceholder(__func__); }
-- (void)mouseUp:(nonnull NSEvent *)event { AppKitPlaceholder(__func__); }
-- (void)rightMouseUp:(nonnull NSEvent *)event { AppKitPlaceholder(__func__); }
-- (void)otherMouseUp:(nonnull NSEvent *)event { AppKitPlaceholder(__func__); }
-- (void)mouseDragged:(nonnull NSEvent *)event { AppKitPlaceholder(__func__); }
-- (void)rightMouseDragged:(nonnull NSEvent *)event { AppKitPlaceholder(__func__); }
-- (void)otherMouseDragged:(nonnull NSEvent *)event { AppKitPlaceholder(__func__); }
-- (void)mouseCancelled:(nonnull NSEvent *)event { AppKitPlaceholder(__func__); }
-- (void)keyDown:(nonnull NSEvent *)event { AppKitPlaceholder(__func__); }
-- (void)keyUp:(nonnull NSEvent *)event { AppKitPlaceholder(__func__); }
-- (void)flagsChanged:(nonnull NSEvent *)event { AppKitPlaceholder(__func__); }
-- (void)tabletPoint:(nonnull NSEvent *)event { AppKitPlaceholder(__func__); }
-- (void)magnifyWithEvent:(nonnull NSEvent *)event { AppKitPlaceholder(__func__); }
-- (void)rotateWithEvent:(nonnull NSEvent *)event { AppKitPlaceholder(__func__); }
-- (void)pressureChangeWithEvent:(nonnull NSEvent *)event { AppKitPlaceholder(__func__); }
-- (void)touchesBeganWithEvent:(nonnull NSEvent *)event { AppKitPlaceholder(__func__); }
-- (void)touchesMovedWithEvent:(nonnull NSEvent *)event { AppKitPlaceholder(__func__); }
-- (void)touchesEndedWithEvent:(nonnull NSEvent *)event { AppKitPlaceholder(__func__); }
-- (void)touchesCancelledWithEvent:(nonnull NSEvent *)event { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSGlassEffectView (AppKitPlaceholders)
-- (CGFloat)cornerRadius { AppKitPlaceholder(__func__); }
-- (void)setCornerRadius:(CGFloat)value { AppKitPlaceholder(__func__); }
-- (BOOL)effectIsInteractive { AppKitPlaceholder(__func__); }
-- (void)setEffectIsInteractive:(BOOL)value { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSGlyphInfo (AppKitPlaceholders)
@@ -1525,13 +1319,6 @@ NSInterfaceStyle NSInterfaceStyleForKey( NSString *key, NSResponder *responder) 
 - (void)writePrintInfo { AppKitPlaceholder(__func__); }
 @end
 
-@implementation NSPanGestureRecognizer (AppKitPlaceholders)
-- (NSInteger)minimumNumberOfTouches { AppKitPlaceholder(__func__); }
-- (void)setMinimumNumberOfTouches:(NSInteger)value { AppKitPlaceholder(__func__); }
-- (NSInteger)maximumNumberOfTouches { AppKitPlaceholder(__func__); }
-- (void)setMaximumNumberOfTouches:(NSInteger)value { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSPasteboard (AppKitPlaceholders)
 - (NSPasteboardAccessBehavior)accessBehavior { AppKitPlaceholder(__func__); }
 - (void)detectPatternsForPatterns:(nonnull NSSet<NSPasteboardDetectionPattern> *)patterns completionHandler:(nonnull void (^)(NSSet<NSPasteboardDetectionPattern> * _Nullable __strong, NSError * _Nullable __strong))completionHandler { AppKitPlaceholder(__func__); }
@@ -1587,17 +1374,6 @@ NSInterfaceStyle NSInterfaceStyleForKey( NSString *key, NSResponder *responder) 
 @implementation NSPopUpButtonCell (AppKitPlaceholders)
 @end
 
-@implementation NSPopover (AppKitPlaceholders)
-- (BOOL)hasFullSizeContent { AppKitPlaceholder(__func__); }
-- (void)setHasFullSizeContent:(BOOL)value { AppKitPlaceholder(__func__); }
-- (void)showRelativeToToolbarItem:(nonnull NSToolbarItem *)toolbarItem __attribute__((swift_name("show(relativeTo:)"))) { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSPressGestureRecognizer (AppKitPlaceholders)
-- (NSInteger)numberOfTouchesRequired { AppKitPlaceholder(__func__); }
-- (void)setNumberOfTouchesRequired:(NSInteger)value { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSPrintInfo (AppKitPlaceholders)
 - (NSPrinter *)printer { AppKitPlaceholder(__func__); }
 - (void)setPrinter:(NSPrinter *)value { AppKitPlaceholder(__func__); }
@@ -1640,55 +1416,9 @@ NSInterfaceStyle NSInterfaceStyleForKey( NSString *key, NSResponder *responder) 
 - (void)setControlTint:(NSControlTint)value { AppKitPlaceholder(__func__); }
 @end
 
-@implementation NSResponder (AppKitPlaceholders)
-- (void)beginGestureWithEvent:(nonnull NSEvent *)event { AppKitPlaceholder(__func__); }
-- (void)endGestureWithEvent:(nonnull NSEvent *)event { AppKitPlaceholder(__func__); }
-- (void)flushBufferedKeyEvents { AppKitPlaceholder(__func__); }
-- (void)showContextHelp:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (BOOL)wantsScrollEventsForSwipeTrackingOnAxis:(NSEventGestureAxis)axis { AppKitPlaceholder(__func__); }
-- (BOOL)wantsForwardedScrollEventsForAxis:(NSEventGestureAxis)axis { AppKitPlaceholder(__func__); }
-- (nullable id)supplementalTargetForAction:(nonnull SEL)action sender:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)presentError:(nonnull NSError *)error modalForWindow:(nonnull NSWindow *)window delegate:(nullable id)delegate didPresentSelector:(nullable SEL)didPresentSelector contextInfo:(nullable void *)contextInfo { AppKitPlaceholder(__func__); }
-- (BOOL)presentError:(nonnull NSError *)error { AppKitPlaceholder(__func__); }
-- (nonnull NSError *)willPresentError:(nonnull NSError *)error { AppKitPlaceholder(__func__); }
-- (void)performTextFinderAction:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)newWindowForTab:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)showWritingTools:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (BOOL)performMnemonic:(nonnull NSString *)string { AppKitPlaceholder(__func__); }
-- (NSInterfaceStyle)interfaceStyle { AppKitPlaceholder(__func__); }
-- (void)setInterfaceStyle:(NSInterfaceStyle)interfaceStyle { AppKitPlaceholder(__func__); }
-- (void)encodeRestorableStateWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-- (void)encodeRestorableStateWithCoder:(nonnull NSCoder *)coder backgroundQueue:(nonnull NSOperationQueue *)queue { AppKitPlaceholder(__func__); }
-- (void)restoreStateWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-+ (NSArray<NSString *> *)restorableStateKeyPaths { AppKitPlaceholder(__func__); }
-+ (nonnull NSArray<Class> *)allowedClassesForRestorableStateKeyPath:(nonnull NSString *)keyPath { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSRotationGestureRecognizer (AppKitPlaceholders)
-- (CGFloat)rotationInDegrees { AppKitPlaceholder(__func__); }
-- (void)setRotationInDegrees:(CGFloat)value { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSSavePanel (AppKitPlaceholders)
 - (NSUserInterfaceItemIdentifier)identifier { AppKitPlaceholder(__func__); }
 - (void)setIdentifier:(NSUserInterfaceItemIdentifier)value { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSScreen (AppKitPlaceholders)
-- (const NSWindowDepth *)supportedWindowDepths { AppKitPlaceholder(__func__); }
-- (BOOL)canRepresentDisplayGamut:(NSDisplayGamut)displayGamut { AppKitPlaceholder(__func__); }
-- (CGDirectDisplayID)CGDirectDisplayID { AppKitPlaceholder(__func__); }
-- (NSScreenTouchCapabilities)touchCapabilities { AppKitPlaceholder(__func__); }
-- (nonnull CADisplayLink *)displayLinkWithTarget:(nonnull id)target selector:(nonnull SEL)selector { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSScrollView (AppKitPlaceholders)
-- (NSGestureRecognizer *)scrollGestureForRelationships { AppKitPlaceholder(__func__); }
-- (NSRefreshController *)refreshController { AppKitPlaceholder(__func__); }
-- (void)setRefreshController:(NSRefreshController *)value { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSScroller (AppKitPlaceholders)
 @end
 
 @implementation NSScrubber (AppKitPlaceholders)
@@ -1778,20 +1508,6 @@ NSInterfaceStyle NSInterfaceStyleForKey( NSString *key, NSResponder *responder) 
 + (BOOL)isAutomaticInlinePredictionEnabled { AppKitPlaceholder(__func__); }
 - (null_unspecified NSArray *)guessesForWord:(null_unspecified NSString *)word { AppKitPlaceholder(__func__); }
 - (void)forgetWord:(null_unspecified NSString *)word { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSSplitViewController (AppKitPlaceholders)
-- (BOOL)validateUserInterfaceItem:(nonnull id<NSValidatedUserInterfaceItem>)item { AppKitPlaceholder(__func__); }
-- (BOOL)splitView:(nonnull NSSplitView *)splitView shouldCollapseSubview:(nonnull NSView *)subview forDoubleClickOnDividerAtIndex:(NSInteger)dividerIndex { AppKitPlaceholder(__func__); }
-- (NSRect)splitView:(nonnull NSSplitView *)splitView effectiveRect:(NSRect)proposedEffectiveRect forDrawnRect:(NSRect)drawnRect ofDividerAtIndex:(NSInteger)dividerIndex { AppKitPlaceholder(__func__); }
-- (NSRect)splitView:(nonnull NSSplitView *)splitView additionalEffectiveRectOfDividerAtIndex:(NSInteger)dividerIndex { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSTabViewController (AppKitPlaceholders)
-- (nullable NSToolbarItem *)toolbar:(nonnull NSToolbar *)toolbar itemForItemIdentifier:(nonnull NSToolbarItemIdentifier)itemIdentifier willBeInsertedIntoToolbar:(BOOL)flag { AppKitPlaceholder(__func__); }
-- (nonnull NSArray<NSToolbarItemIdentifier> *)toolbarDefaultItemIdentifiers:(nonnull NSToolbar *)toolbar { AppKitPlaceholder(__func__); }
-- (nonnull NSArray<NSToolbarItemIdentifier> *)toolbarAllowedItemIdentifiers:(nonnull NSToolbar *)toolbar { AppKitPlaceholder(__func__); }
-- (nonnull NSArray<NSToolbarItemIdentifier> *)toolbarSelectableItemIdentifiers:(nonnull NSToolbar *)toolbar { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSTableColumn (AppKitPlaceholders)
@@ -2003,15 +1719,6 @@ NSInterfaceStyle NSInterfaceStyleForKey( NSString *key, NSResponder *responder) 
 - (void)orderFrontLinkPanel:(nullable id)sender { AppKitPlaceholder(__func__); }
 - (void)orderFrontListPanel:(nullable id)sender { AppKitPlaceholder(__func__); }
 - (void)orderFrontTablePanel:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)rulerView:(nonnull NSRulerView *)ruler didMoveMarker:(nonnull NSRulerMarker *)marker { AppKitPlaceholder(__func__); }
-- (void)rulerView:(nonnull NSRulerView *)ruler didRemoveMarker:(nonnull NSRulerMarker *)marker { AppKitPlaceholder(__func__); }
-- (void)rulerView:(nonnull NSRulerView *)ruler didAddMarker:(nonnull NSRulerMarker *)marker { AppKitPlaceholder(__func__); }
-- (BOOL)rulerView:(nonnull NSRulerView *)ruler shouldMoveMarker:(nonnull NSRulerMarker *)marker { AppKitPlaceholder(__func__); }
-- (BOOL)rulerView:(nonnull NSRulerView *)ruler shouldAddMarker:(nonnull NSRulerMarker *)marker { AppKitPlaceholder(__func__); }
-- (CGFloat)rulerView:(nonnull NSRulerView *)ruler willMoveMarker:(nonnull NSRulerMarker *)marker toLocation:(CGFloat)location { AppKitPlaceholder(__func__); }
-- (BOOL)rulerView:(nonnull NSRulerView *)ruler shouldRemoveMarker:(nonnull NSRulerMarker *)marker { AppKitPlaceholder(__func__); }
-- (CGFloat)rulerView:(nonnull NSRulerView *)ruler willAddMarker:(nonnull NSRulerMarker *)marker atLocation:(CGFloat)location { AppKitPlaceholder(__func__); }
-- (void)rulerView:(nonnull NSRulerView *)ruler handleMouseDown:(nonnull NSEvent *)event { AppKitPlaceholder(__func__); }
 - (void)setNeedsDisplayInRect:(NSRect)rect avoidAdditionalLayout:(BOOL)flag { AppKitPlaceholder(__func__); }
 - (void)updateDragTypeRegistration { AppKitPlaceholder(__func__); }
 - (void)startSpeaking:(nullable id)sender { AppKitPlaceholder(__func__); }
@@ -2080,7 +1787,6 @@ NSInterfaceStyle NSInterfaceStyleForKey( NSString *key, NSResponder *responder) 
 - (void)updateTouchBarItemIdentifiers { AppKitPlaceholder(__func__); }
 - (void)updateTextTouchBarItems { AppKitPlaceholder(__func__); }
 - (void)updateCandidates { AppKitPlaceholder(__func__); }
-- (NSCandidateListTouchBarItem *)candidateListTouchBarItem { AppKitPlaceholder(__func__); }
 + (nonnull instancetype)fieldEditor { AppKitPlaceholder(__func__); }
 + (nonnull NSScrollView *)scrollableDocumentContentTextView { AppKitPlaceholder(__func__); }
 + (nonnull NSScrollView *)scrollablePlainDocumentContentTextView { AppKitPlaceholder(__func__); }
@@ -2098,11 +1804,6 @@ NSInterfaceStyle NSInterfaceStyleForKey( NSString *key, NSResponder *responder) 
 - (void)adjustViewportByVerticalOffset:(CGFloat)verticalOffset { AppKitPlaceholder(__func__); }
 @end
 
-@implementation NSTitlebarAccessoryViewController (AppKitPlaceholders)
-- (NSScrollEdgeEffectStyle *)preferredScrollEdgeEffectStyle { AppKitPlaceholder(__func__); }
-- (void)setPreferredScrollEdgeEffectStyle:(NSScrollEdgeEffectStyle *)value { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSToolbar (AppKitPlaceholders)
 - (NSView *)fullScreenAccessoryView { AppKitPlaceholder(__func__); }
 - (void)setFullScreenAccessoryView:(NSView *)value { AppKitPlaceholder(__func__); }
@@ -2110,12 +1811,6 @@ NSInterfaceStyle NSInterfaceStyleForKey( NSString *key, NSResponder *responder) 
 - (void)setFullScreenAccessoryViewMinHeight:(CGFloat)value { AppKitPlaceholder(__func__); }
 - (CGFloat)fullScreenAccessoryViewMaxHeight { AppKitPlaceholder(__func__); }
 - (void)setFullScreenAccessoryViewMaxHeight:(CGFloat)value { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSTouch (AppKitPlaceholders)
-- (NSTouchType)type { AppKitPlaceholder(__func__); }
-- (NSPoint)locationInView:(nullable NSView *)view { AppKitPlaceholder(__func__); }
-- (NSPoint)previousLocationInView:(nullable NSView *)view { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSTreeController (AppKitPlaceholders)
@@ -2175,195 +1870,6 @@ NSInterfaceStyle NSInterfaceStyleForKey( NSString *key, NSResponder *responder) 
 @implementation NSURL (AppKitPlaceholders)
 + (nullable NSURL *)URLFromPasteboard:(nonnull NSPasteboard *)pasteBoard { AppKitPlaceholder(__func__); }
 - (void)writeToPasteboard:(nonnull NSPasteboard *)pasteBoard { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSView (AppKitPlaceholders)
-- (NSView *)opaqueAncestor { AppKitPlaceholder(__func__); }
-- (CGFloat)frameCenterRotation { AppKitPlaceholder(__func__); }
-- (void)setFrameCenterRotation:(CGFloat)value { AppKitPlaceholder(__func__); }
-- (BOOL)canDrawConcurrently { AppKitPlaceholder(__func__); }
-- (void)setCanDrawConcurrently:(BOOL)value { AppKitPlaceholder(__func__); }
-- (BOOL)lockFocusIfCanDrawInContext:(nonnull NSGraphicsContext *)context { AppKitPlaceholder(__func__); }
-- (void)displayRectIgnoringOpacity:(NSRect)rect inContext:(nonnull NSGraphicsContext *)context { AppKitPlaceholder(__func__); }
-- (BOOL)shouldDelayWindowOrderingForEvent:(nonnull NSEvent *)event { AppKitPlaceholder(__func__); }
-- (NSArray<__kindof CIFilter *> *)backgroundFilters { AppKitPlaceholder(__func__); }
-- (void)setBackgroundFilters:(NSArray<__kindof CIFilter *> *)value { AppKitPlaceholder(__func__); }
-+ (NSMenu *)defaultMenu { AppKitPlaceholder(__func__); }
-- (void)willOpenMenu:(nonnull NSMenu *)menu withEvent:(nonnull NSEvent *)event { AppKitPlaceholder(__func__); }
-- (void)didCloseMenu:(nonnull NSMenu *)menu withEvent:(nullable NSEvent *)event { AppKitPlaceholder(__func__); }
-- (BOOL)preservesContentDuringLiveResize { AppKitPlaceholder(__func__); }
-- (NSRect)rectPreservedDuringLiveResize { AppKitPlaceholder(__func__); }
-- (void)getRectsExposedDuringLiveResize:(NSRect[_Nonnull 4])exposedRects count:(nonnull NSInteger *)count { AppKitPlaceholder(__func__); }
-- (NSRect)rectForSmartMagnificationAtPoint:(NSPoint)location inRect:(NSRect)visibleRect { AppKitPlaceholder(__func__); }
-+ (BOOL)isCompatibleWithResponsiveScrolling { AppKitPlaceholder(__func__); }
-- (void)prepareContentInRect:(NSRect)rect { AppKitPlaceholder(__func__); }
-- (NSRect)preparedContentRect { AppKitPlaceholder(__func__); }
-- (void)setPreparedContentRect:(NSRect)value { AppKitPlaceholder(__func__); }
-- (BOOL)allowsVibrancy { AppKitPlaceholder(__func__); }
-- (NSView *)previousValidKeyView { AppKitPlaceholder(__func__); }
-- (void)drawFocusRingMask { AppKitPlaceholder(__func__); }
-- (NSRect)focusRingMaskBounds { AppKitPlaceholder(__func__); }
-- (void)noteFocusRingMaskChanged { AppKitPlaceholder(__func__); }
-- (void)writeEPSInsideRect:(NSRect)rect toPasteboard:(nonnull NSPasteboard *)pasteboard { AppKitPlaceholder(__func__); }
-- (nonnull NSData *)dataWithEPSInsideRect:(NSRect)rect { AppKitPlaceholder(__func__); }
-- (void)writePDFInsideRect:(NSRect)rect toPasteboard:(nonnull NSPasteboard *)pasteboard { AppKitPlaceholder(__func__); }
-- (nonnull NSData *)dataWithPDFInsideRect:(NSRect)rect { AppKitPlaceholder(__func__); }
-- (void)print:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (BOOL)knowsPageRange:(nonnull NSRangePointer)range { AppKitPlaceholder(__func__); }
-- (CGFloat)heightAdjustLimit { AppKitPlaceholder(__func__); }
-- (CGFloat)widthAdjustLimit { AppKitPlaceholder(__func__); }
-- (void)adjustPageWidthNew:(nonnull CGFloat *)newRight left:(CGFloat)oldLeft right:(CGFloat)oldRight limit:(CGFloat)rightLimit { AppKitPlaceholder(__func__); }
-- (void)adjustPageHeightNew:(nonnull CGFloat *)newBottom top:(CGFloat)oldTop bottom:(CGFloat)oldBottom limit:(CGFloat)bottomLimit { AppKitPlaceholder(__func__); }
-- (NSRect)rectForPage:(NSInteger)page { AppKitPlaceholder(__func__); }
-- (NSPoint)locationOfPrintRect:(NSRect)rect { AppKitPlaceholder(__func__); }
-- (void)drawPageBorderWithSize:(NSSize)borderSize { AppKitPlaceholder(__func__); }
-- (NSAttributedString *)pageHeader { AppKitPlaceholder(__func__); }
-- (NSAttributedString *)pageFooter { AppKitPlaceholder(__func__); }
-- (void)drawSheetBorderWithSize:(NSSize)borderSize { AppKitPlaceholder(__func__); }
-- (NSString *)printJobTitle { AppKitPlaceholder(__func__); }
-- (void)beginDocument { AppKitPlaceholder(__func__); }
-- (void)endDocument { AppKitPlaceholder(__func__); }
-- (void)beginPageInRect:(NSRect)rect atPlacement:(NSPoint)location { AppKitPlaceholder(__func__); }
-- (void)endPage { AppKitPlaceholder(__func__); }
-- (nullable NSDraggingSession *)beginDraggingSessionWithItems:(nonnull NSArray<NSDraggingItem *> *)items gesture:(nonnull NSGestureRecognizer *)gesture source:(nonnull id<NSDraggingSource>)source __attribute__((swift_name("beginDraggingSession(items:gesture:source:)"))) { AppKitPlaceholder(__func__); }
-- (nonnull NSDraggingSession *)beginDraggingSessionWithItems:(nonnull NSArray<NSDraggingItem *> *)items event:(nonnull NSEvent *)event source:(nonnull id<NSDraggingSource>)source { AppKitPlaceholder(__func__); }
-- (void)showDefinitionForAttributedString:(nullable NSAttributedString *)attrString atPoint:(NSPoint)textBaselineOrigin { AppKitPlaceholder(__func__); }
-- (void)showDefinitionForAttributedString:(nullable NSAttributedString *)attrString range:(NSRange)targetRange options:(nullable NSDictionary<NSDefinitionOptionKey,id> *)options baselineOriginProvider:(NSPoint (^ _Nullable __strong)(NSRange))originProvider { AppKitPlaceholder(__func__); }
-- (BOOL)isDrawingFindIndicator { AppKitPlaceholder(__func__); }
-- (NSViewExclusiveGestureBehavior)exclusiveGestureBehavior { AppKitPlaceholder(__func__); }
-- (void)setExclusiveGestureBehavior:(NSViewExclusiveGestureBehavior)value { AppKitPlaceholder(__func__); }
-- (NSViewCornerConfiguration *)cornerConfiguration { AppKitPlaceholder(__func__); }
-- (NSViewCornerRadii *)effectiveCornerRadii { AppKitPlaceholder(__func__); }
-- (void)viewDidChangeEffectiveCornerRadii { AppKitPlaceholder(__func__); }
-- (void)invalidateCornerConfiguration { AppKitPlaceholder(__func__); }
-- (BOOL)prefersCompactControlSizeMetrics { AppKitPlaceholder(__func__); }
-- (void)setPrefersCompactControlSizeMetrics:(BOOL)value { AppKitPlaceholder(__func__); }
-- (nonnull CADisplayLink *)displayLinkWithTarget:(nonnull id)target selector:(nonnull SEL)selector __attribute__((swift_name("displayLink(target:selector:)"))) { AppKitPlaceholder(__func__); }
-- (BOOL)dragFile:(nonnull NSString *)filename fromRect:(NSRect)rect slideBack:(BOOL)flag event:(nonnull NSEvent *)event { AppKitPlaceholder(__func__); }
-- (BOOL)dragPromisedFilesOfTypes:(nonnull NSArray<NSString *> *)typeArray fromRect:(NSRect)rect source:(nonnull id)sourceObject slideBack:(BOOL)flag event:(nonnull NSEvent *)event { AppKitPlaceholder(__func__); }
-- (NSSize)convertSizeToBase:(NSSize)size { AppKitPlaceholder(__func__); }
-- (NSSize)convertSizeFromBase:(NSSize)size { AppKitPlaceholder(__func__); }
-- (BOOL)performMnemonic:(nonnull NSString *)string { AppKitPlaceholder(__func__); }
-- (BOOL)shouldDrawColor { AppKitPlaceholder(__func__); }
-- (NSInteger)gState { AppKitPlaceholder(__func__); }
-- (void)allocateGState { AppKitPlaceholder(__func__); }
-- (oneway void)releaseGState { AppKitPlaceholder(__func__); }
-- (void)setUpGState { AppKitPlaceholder(__func__); }
-- (void)renewGState { AppKitPlaceholder(__func__); }
-- (NSWritingToolsCoordinator *)writingToolsCoordinator { AppKitPlaceholder(__func__); }
-- (void)setWritingToolsCoordinator:(NSWritingToolsCoordinator *)value { AppKitPlaceholder(__func__); }
-- (NSCandidateListTouchBarItem *)candidateListTouchBarItem { AppKitPlaceholder(__func__); }
-- (nonnull NSLayoutGuide *)layoutGuideForLayoutRegion:(nonnull NSViewLayoutRegion *)layoutRegion { AppKitPlaceholder(__func__); }
-- (NSEdgeInsets)edgeInsetsForLayoutRegion:(nonnull NSViewLayoutRegion *)layoutRegion { AppKitPlaceholder(__func__); }
-- (NSRect)rectForLayoutRegion:(nonnull NSViewLayoutRegion *)layoutRegion { AppKitPlaceholder(__func__); }
-- (NSTextSelectionManager *)textSelectionManager { AppKitPlaceholder(__func__); }
-- (void)setTextSelectionManager:(NSTextSelectionManager *)value { AppKitPlaceholder(__func__); }
-- (BOOL)rulerView:(nonnull NSRulerView *)ruler shouldMoveMarker:(nonnull NSRulerMarker *)marker { AppKitPlaceholder(__func__); }
-- (CGFloat)rulerView:(nonnull NSRulerView *)ruler willMoveMarker:(nonnull NSRulerMarker *)marker toLocation:(CGFloat)location { AppKitPlaceholder(__func__); }
-- (void)rulerView:(nonnull NSRulerView *)ruler didMoveMarker:(nonnull NSRulerMarker *)marker { AppKitPlaceholder(__func__); }
-- (BOOL)rulerView:(nonnull NSRulerView *)ruler shouldRemoveMarker:(nonnull NSRulerMarker *)marker { AppKitPlaceholder(__func__); }
-- (void)rulerView:(nonnull NSRulerView *)ruler didRemoveMarker:(nonnull NSRulerMarker *)marker { AppKitPlaceholder(__func__); }
-- (BOOL)rulerView:(nonnull NSRulerView *)ruler shouldAddMarker:(nonnull NSRulerMarker *)marker { AppKitPlaceholder(__func__); }
-- (CGFloat)rulerView:(nonnull NSRulerView *)ruler willAddMarker:(nonnull NSRulerMarker *)marker atLocation:(CGFloat)location { AppKitPlaceholder(__func__); }
-- (void)rulerView:(nonnull NSRulerView *)ruler didAddMarker:(nonnull NSRulerMarker *)marker { AppKitPlaceholder(__func__); }
-- (void)rulerView:(nonnull NSRulerView *)ruler handleMouseDown:(nonnull NSEvent *)event { AppKitPlaceholder(__func__); }
-- (void)rulerView:(nonnull NSRulerView *)ruler willSetClientView:(nonnull NSView *)newClient { AppKitPlaceholder(__func__); }
-- (CGFloat)rulerView:(nonnull NSRulerView *)ruler locationForPoint:(NSPoint)point { AppKitPlaceholder(__func__); }
-- (NSPoint)rulerView:(nonnull NSRulerView *)ruler pointForLocation:(CGFloat)point { AppKitPlaceholder(__func__); }
-- (NSPressureConfiguration *)pressureConfiguration { AppKitPlaceholder(__func__); }
-- (void)setPressureConfiguration:(NSPressureConfiguration *)value { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSViewController (AppKitPlaceholders)
-- (void)commitEditingWithDelegate:(nullable id)delegate didCommitSelector:(nullable SEL)didCommitSelector contextInfo:(nullable void *)contextInfo { AppKitPlaceholder(__func__); }
-- (void)presentViewController:(nonnull NSViewController *)viewController asPopoverRelativeToRect:(NSRect)positioningRect ofView:(nonnull NSView *)positioningView preferredEdge:(NSRectEdge)preferredEdge behavior:(NSPopoverBehavior)behavior hasFullSizeContent:(BOOL)hasFullSizeContent { AppKitPlaceholder(__func__); }
-- (void)transitionFromViewController:(nonnull NSViewController *)fromViewController toViewController:(nonnull NSViewController *)toViewController options:(NSViewControllerTransitionOptions)options completionHandler:(void (^ _Nullable __strong)(void))completion { AppKitPlaceholder(__func__); }
-- (NSPoint)preferredScreenOrigin { AppKitPlaceholder(__func__); }
-- (void)setPreferredScreenOrigin:(NSPoint)value { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSWindow (AppKitPlaceholders)
-+ (NSWindowDepth)defaultDepthLimit { AppKitPlaceholder(__func__); }
-- (id)contentLayoutGuide { AppKitPlaceholder(__func__); }
-- (NSRect)cascadingReferenceFrame { AppKitPlaceholder(__func__); }
-- (NSTimeInterval)animationResizeTime:(NSRect)newFrame { AppKitPlaceholder(__func__); }
-- (NSEventModifierFlags)resizeFlags { AppKitPlaceholder(__func__); }
-- (NSImage *)miniwindowImage { AppKitPlaceholder(__func__); }
-- (void)setMiniwindowImage:(NSImage *)value { AppKitPlaceholder(__func__); }
-- (BOOL)worksWhenModal { AppKitPlaceholder(__func__); }
-- (void)performMiniaturize:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)performZoom:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (nonnull NSData *)dataWithEPSInsideRect:(NSRect)rect { AppKitPlaceholder(__func__); }
-- (nonnull NSData *)dataWithPDFInsideRect:(NSRect)rect { AppKitPlaceholder(__func__); }
-- (void)print:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)setDynamicDepthLimit:(BOOL)flag { AppKitPlaceholder(__func__); }
-- (BOOL)hasDynamicDepthLimit { AppKitPlaceholder(__func__); }
-- (NSSize)minFullScreenContentSize { AppKitPlaceholder(__func__); }
-- (void)setMinFullScreenContentSize:(NSSize)value { AppKitPlaceholder(__func__); }
-- (NSSize)maxFullScreenContentSize { AppKitPlaceholder(__func__); }
-- (void)setMaxFullScreenContentSize:(NSSize)value { AppKitPlaceholder(__func__); }
-- (BOOL)canRepresentDisplayGamut:(NSDisplayGamut)displayGamut { AppKitPlaceholder(__func__); }
-+ (NSInteger)windowNumberAtPoint:(NSPoint)point belowWindowWithWindowNumber:(NSInteger)windowNumber { AppKitPlaceholder(__func__); }
-- (void)performWindowDragWithEvent:(nonnull NSEvent *)event { AppKitPlaceholder(__func__); }
-- (void)disableKeyEquivalentForDefaultButtonCell { AppKitPlaceholder(__func__); }
-- (void)enableKeyEquivalentForDefaultButtonCell { AppKitPlaceholder(__func__); }
-- (void)selectNextTab:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)selectPreviousTab:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)moveTabToNewWindow:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)mergeAllWindows:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)toggleTabBar:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)toggleTabOverview:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)addTabbedWindow:(nonnull NSWindow *)window ordered:(NSWindowOrderingMode)ordered { AppKitPlaceholder(__func__); }
-- (NSWindowTab *)tab { AppKitPlaceholder(__func__); }
-- (void)transferWindowSharingToWindow:(nonnull NSWindow *)window completionHandler:(nonnull void (^)(NSError * _Nullable __strong))completionHandler { AppKitPlaceholder(__func__); }
-- (BOOL)hasActiveWindowSharingSession { AppKitPlaceholder(__func__); }
-- (void)requestSharingOfWindow:(nonnull NSWindow *)window completionHandler:(nonnull void (^)(NSError * _Nullable __strong))completionHandler __attribute__((swift_name("requestSharingOfWindow(_:completionHandler:)"))) { AppKitPlaceholder(__func__); }
-- (void)requestSharingOfWindowUsingPreview:(nonnull NSImage *)image title:(nonnull NSString *)title completionHandler:(nonnull void (^)(NSError * _Nullable __strong))completionHandler __attribute__((swift_name("requestSharingOfWindow(usingPreview:title:completionHandler:)"))) { AppKitPlaceholder(__func__); }
-- (NSUserInterfaceLayoutDirection)windowTitlebarLayoutDirection { AppKitPlaceholder(__func__); }
-- (void)trackEventsMatchingMask:(NSEventMask)mask timeout:(NSTimeInterval)timeout mode:(nonnull NSRunLoopMode)mode handler:(nonnull void (^)(NSEvent * _Nullable __strong, BOOL * _Nonnull))trackingHandler { AppKitPlaceholder(__func__); }
-- (void)discardEventsMatchingMask:(NSEventMask)mask beforeEvent:(nullable NSEvent *)lastEvent { AppKitPlaceholder(__func__); }
-- (void)discardCursorRects { AppKitPlaceholder(__func__); }
-- (BOOL)areCursorRectsEnabled { AppKitPlaceholder(__func__); }
-- (nonnull NSDraggingSession *)beginDraggingSessionWithItems:(nonnull NSArray<NSDraggingItem *> *)items event:(nonnull NSEvent *)event source:(nonnull id<NSDraggingSource>)source { AppKitPlaceholder(__func__); }
-- (void)dragImage:(nonnull NSImage *)image at:(NSPoint)baseLocation offset:(NSSize)initialOffset event:(nonnull NSEvent *)event pasteboard:(nonnull NSPasteboard *)pboard source:(nonnull id)sourceObj slideBack:(BOOL)slideFlag { AppKitPlaceholder(__func__); }
-- (nonnull CADisplayLink *)displayLinkWithTarget:(nonnull id)target selector:(nonnull SEL)selector { AppKitPlaceholder(__func__); }
-- (BOOL)disablesDirectTouchSystemGestures { AppKitPlaceholder(__func__); }
-- (void)setDisablesDirectTouchSystemGestures:(BOOL)value { AppKitPlaceholder(__func__); }
-- (void)cacheImageInRect:(NSRect)rect { AppKitPlaceholder(__func__); }
-- (void)restoreCachedImage { AppKitPlaceholder(__func__); }
-- (void)discardCachedImage { AppKitPlaceholder(__func__); }
-+ (void)menuChanged:(nonnull NSMenu *)menu { AppKitPlaceholder(__func__); }
-- (NSInteger)gState { AppKitPlaceholder(__func__); }
-- (BOOL)canStoreColor { AppKitPlaceholder(__func__); }
-- (BOOL)isOneShot { AppKitPlaceholder(__func__); }
-- (void)setOneShot:(BOOL)value { AppKitPlaceholder(__func__); }
-- (NSWindowBackingLocation)preferredBackingLocation { AppKitPlaceholder(__func__); }
-- (void)setPreferredBackingLocation:(NSWindowBackingLocation)value { AppKitPlaceholder(__func__); }
-- (NSWindowBackingLocation)backingLocation { AppKitPlaceholder(__func__); }
-- (nullable NSWindow *)initWithWindowRef:(nonnull void *)windowRef { AppKitPlaceholder(__func__); }
-- (void)updateConstraintsIfNeeded { AppKitPlaceholder(__func__); }
-- (NSLayoutAttribute)anchorAttributeForOrientation:(NSLayoutConstraintOrientation)orientation { AppKitPlaceholder(__func__); }
-- (void)setAnchorAttribute:(NSLayoutAttribute)attr forOrientation:(NSLayoutConstraintOrientation)orientation { AppKitPlaceholder(__func__); }
-- (void)visualizeConstraints:(nullable NSArray<NSLayoutConstraint *> *)constraints { AppKitPlaceholder(__func__); }
-- (BOOL)hasCloseBox { AppKitPlaceholder(__func__); }
-- (BOOL)hasTitleBar { AppKitPlaceholder(__func__); }
-- (BOOL)isFloatingPanel { AppKitPlaceholder(__func__); }
-- (BOOL)isModalPanel { AppKitPlaceholder(__func__); }
-- (BOOL)isZoomable { AppKitPlaceholder(__func__); }
-- (NSInteger)orderedIndex { AppKitPlaceholder(__func__); }
-- (void)setOrderedIndex:(NSInteger)value { AppKitPlaceholder(__func__); }
-- (void)setIsMiniaturized:(BOOL)flag { AppKitPlaceholder(__func__); }
-- (void)setIsZoomed:(BOOL)flag { AppKitPlaceholder(__func__); }
-- (nullable id)handleCloseScriptCommand:(nonnull NSCloseCommand *)command { AppKitPlaceholder(__func__); }
-- (nullable id)handlePrintScriptCommand:(nonnull NSScriptCommand *)command { AppKitPlaceholder(__func__); }
-- (nullable id)handleSaveScriptCommand:(nonnull NSScriptCommand *)command { AppKitPlaceholder(__func__); }
-- (void)disableSnapshotRestoration { AppKitPlaceholder(__func__); }
-- (void)enableSnapshotRestoration { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSWindowController (AppKitPlaceholders)
-- (NSArray<id<NSPreviewRepresentableActivityItem>> *)previewRepresentableActivityItems { AppKitPlaceholder(__func__); }
-- (void)setPreviewRepresentableActivityItems:(NSArray<id<NSPreviewRepresentableActivityItem>> *)value { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSAccessibilityElement (AppKitProtocolStubs)
@@ -2872,11 +2378,6 @@ NSInterfaceStyle NSInterfaceStyleForKey( NSString *key, NSResponder *responder) 
 - (nullable id)pasteboardPropertyListForType:(nonnull NSPasteboardType)type { AppKitPlaceholder(__func__); }
 @end
 
-@implementation NSCursor (AppKitProtocolStubs)
-- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-+ (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSDocument (AppKitProtocolStubs)
 - (NSOperationQueue *)presentedItemOperationQueue { AppKitPlaceholder(__func__); }
 - (void)restoreUserActivityState:(nonnull NSUserActivity *)userActivity { AppKitPlaceholder(__func__); }
@@ -2885,12 +2386,6 @@ NSInterfaceStyle NSInterfaceStyleForKey( NSString *key, NSResponder *responder) 
 @implementation NSDocumentController (AppKitProtocolStubs)
 - (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 + (void)restoreWindowWithIdentifier:(nonnull NSUserInterfaceItemIdentifier)identifier state:(nonnull NSCoder *)state completionHandler:(nonnull void (^)(NSWindow * _Nullable __strong, NSError * _Nullable __strong))completionHandler { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSEvent (AppKitProtocolStubs)
-- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSFont (AppKitProtocolStubs)
@@ -2925,19 +2420,6 @@ NSInterfaceStyle NSInterfaceStyleForKey( NSString *key, NSResponder *responder) 
 @implementation NSImageRep (AppKitProtocolStubs)
 - (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 - (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSLayoutConstraint (AppKitProtocolStubs)
-- (nonnull instancetype)animator { AppKitPlaceholder(__func__); }
-- (NSDictionary<NSAnimatablePropertyKey,id> *)animations { AppKitPlaceholder(__func__); }
-- (void)setAnimations:(NSDictionary<NSAnimatablePropertyKey,id> *)value { AppKitPlaceholder(__func__); }
-- (nullable id)animationForKey:(nonnull NSAnimatablePropertyKey)key { AppKitPlaceholder(__func__); }
-+ (nullable id)defaultAnimationForKey:(nonnull NSAnimatablePropertyKey)key { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSLayoutGuide (AppKitProtocolStubs)
-- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSLayoutManager (AppKitProtocolStubs)
@@ -3450,11 +2932,6 @@ NSInterfaceStyle NSInterfaceStyleForKey( NSString *key, NSResponder *responder) 
 - (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 - (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 + (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSResponder (AppKitProtocolStubs)
-- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-- (void)restoreUserActivityState:(nonnull NSUserActivity *)userActivity { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSScrubberLayout (AppKitProtocolStubs)
@@ -4792,19 +4269,6 @@ NSInterfaceStyle NSInterfaceStyleForKey( NSString *key, NSResponder *responder) 
 - (BOOL)accessibilityPerformShowDefaultUI { AppKitPlaceholder(__func__); }
 - (BOOL)accessibilityPerformShowMenu { AppKitPlaceholder(__func__); }
 - (BOOL)isAccessibilitySelectorAllowed:(nonnull SEL)selector { AppKitPlaceholder(__func__); }
-- (nonnull instancetype)animator { AppKitPlaceholder(__func__); }
-- (NSDictionary<NSAnimatablePropertyKey,id> *)animations { AppKitPlaceholder(__func__); }
-- (void)setAnimations:(NSDictionary<NSAnimatablePropertyKey,id> *)value { AppKitPlaceholder(__func__); }
-- (nullable id)animationForKey:(nonnull NSAnimatablePropertyKey)key { AppKitPlaceholder(__func__); }
-+ (nullable id)defaultAnimationForKey:(nonnull NSAnimatablePropertyKey)key { AppKitPlaceholder(__func__); }
-- (NSUserInterfaceItemIdentifier)identifier { AppKitPlaceholder(__func__); }
-- (void)setIdentifier:(NSUserInterfaceItemIdentifier)value { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSViewController (AppKitProtocolStubs)
-- (void)beginRequestWithExtensionContext:(nonnull NSExtensionContext *)context { AppKitPlaceholder(__func__); }
-- (NSUserInterfaceItemIdentifier)identifier { AppKitPlaceholder(__func__); }
-- (void)setIdentifier:(NSUserInterfaceItemIdentifier)value { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSWindow (AppKitProtocolStubs)
@@ -5048,14 +4512,6 @@ NSInterfaceStyle NSInterfaceStyleForKey( NSString *key, NSResponder *responder) 
 - (BOOL)accessibilityPerformShowDefaultUI { AppKitPlaceholder(__func__); }
 - (BOOL)accessibilityPerformShowMenu { AppKitPlaceholder(__func__); }
 - (BOOL)isAccessibilitySelectorAllowed:(nonnull SEL)selector { AppKitPlaceholder(__func__); }
-- (nonnull instancetype)animator { AppKitPlaceholder(__func__); }
-- (NSDictionary<NSAnimatablePropertyKey,id> *)animations { AppKitPlaceholder(__func__); }
-- (void)setAnimations:(NSDictionary<NSAnimatablePropertyKey,id> *)value { AppKitPlaceholder(__func__); }
-- (nullable id)animationForKey:(nonnull NSAnimatablePropertyKey)key { AppKitPlaceholder(__func__); }
-+ (nullable id)defaultAnimationForKey:(nonnull NSAnimatablePropertyKey)key { AppKitPlaceholder(__func__); }
-- (NSUserInterfaceItemIdentifier)identifier { AppKitPlaceholder(__func__); }
-- (void)setIdentifier:(NSUserInterfaceItemIdentifier)value { AppKitPlaceholder(__func__); }
-- (BOOL)validateUserInterfaceItem:(nonnull id<NSValidatedUserInterfaceItem>)item { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSCollectionView (AppKitProtocolStubs)
@@ -5070,14 +4526,6 @@ NSInterfaceStyle NSInterfaceStyleForKey( NSString *key, NSResponder *responder) 
 + (nullable id)defaultAnimationForKey:(nonnull NSAnimatablePropertyKey)key { AppKitPlaceholder(__func__); }
 @end
 
-@implementation NSScrollView (AppKitProtocolStubs)
-- (NSView *)findBarView { AppKitPlaceholder(__func__); }
-- (void)setFindBarView:(NSView *)value { AppKitPlaceholder(__func__); }
-- (BOOL)isFindBarVisible { AppKitPlaceholder(__func__); }
-- (void)setFindBarVisible:(BOOL)value { AppKitPlaceholder(__func__); }
-- (void)findBarViewDidChangeHeight { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSSplitViewItemAccessoryViewController (AppKitProtocolStubs)
 - (NSDictionary<NSAnimatablePropertyKey,id> *)animations { AppKitPlaceholder(__func__); }
 - (void)setAnimations:(NSDictionary<NSAnimatablePropertyKey,id> *)value { AppKitPlaceholder(__func__); }
@@ -5088,14 +4536,6 @@ NSInterfaceStyle NSInterfaceStyleForKey( NSString *key, NSResponder *responder) 
 @implementation NSText (AppKitProtocolStubs)
 - (void)changeSpelling:(nullable id)sender { AppKitPlaceholder(__func__); }
 - (void)ignoreSpelling:(nullable id)sender { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSTitlebarAccessoryViewController (AppKitProtocolStubs)
-- (nonnull instancetype)animator { AppKitPlaceholder(__func__); }
-- (NSDictionary<NSAnimatablePropertyKey,id> *)animations { AppKitPlaceholder(__func__); }
-- (void)setAnimations:(NSDictionary<NSAnimatablePropertyKey,id> *)value { AppKitPlaceholder(__func__); }
-- (nullable id)animationForKey:(nonnull NSAnimatablePropertyKey)key { AppKitPlaceholder(__func__); }
-+ (nullable id)defaultAnimationForKey:(nonnull NSAnimatablePropertyKey)key { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSButton (AppKitProtocolStubs)
