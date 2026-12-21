@@ -2679,9 +2679,17 @@ extension Foundation::AttributeScopes.AppKit::AppKitAttributes {
   /// The attribute key: A text effect, such as letterpress.
   @frozen public enum TextEffectAttribute : Foundation::CodableAttributedStringKey {
     public typealias Value = Foundation::NSAttributedString.AppKit::TextEffectStyle
-    public static var name: Swift::String { fatalError("not implemented") }
-    public static func encode(_ value: Foundation::NSAttributedString.AppKit::TextEffectStyle, to encoder: any Swift::Encoder) throws { fatalError("not implemented") }
-    public static func decode(from decoder: any Swift::Decoder) throws -> Foundation::NSAttributedString.AppKit::TextEffectStyle { fatalError("not implemented") }
+    /// The key the attribute has in an `NSAttributedString`.
+    public static var name: Swift::String { "NSTextEffect" }
+    /// Archives the effect as its raw value, a string.
+    public static func encode(_ value: Foundation::NSAttributedString.AppKit::TextEffectStyle, to encoder: any Swift::Encoder) throws {
+      var container = encoder.singleValueContainer()
+      try container.encode(value.rawValue)
+    }
+    /// Reads an effect archived as its raw value; any string is taken.
+    public static func decode(from decoder: any Swift::Decoder) throws -> Foundation::NSAttributedString.AppKit::TextEffectStyle {
+      Foundation::NSAttributedString.TextEffectStyle(rawValue: try decoder.singleValueContainer().decode(Swift::String.self))
+    }
   }
   @frozen public enum AttachmentAttribute : Foundation::CodableAttributedStringKey {
     public typealias Value = AppKit::NSTextAttachment
