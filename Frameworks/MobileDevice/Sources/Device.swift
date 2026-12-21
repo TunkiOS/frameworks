@@ -10,9 +10,8 @@ final class DeviceObject: NSObject, @unchecked Sendable {
     let connectionID: UInt32
 
     private let lock = NSLock()
-    private var device: OpaquePointer?
-    private var client: OpaquePointer?
-    private var connected = false
+    private var device: IDevice?
+    private var client: LockdownClient?
     private var inSession = false
     private var attached = true
 
@@ -22,12 +21,11 @@ final class DeviceObject: NSObject, @unchecked Sendable {
         References.register(self)
     }
 
-    deinit {
-        References.unregister(self)
-        closeLocked()
-    }
+    deinit { References.unregister(self) }
 
     var isAttached: Bool { lock.withLock { attached } }
+    var isConnected: Bool { lock.withLock { client != nil } }
+    var hasSession: Bool { lock.withLock { inSession } }
 
     /// Marks the device as gone and closes it.
     func detach() {
@@ -40,19 +38,17 @@ final class DeviceObject: NSObject, @unchecked Sendable {
     // MARK: Connecting
 
     func connect() -> Int32 {
-        guard let backend = Libraries.backend else { return AMDError.notConnected }
-        return lock.withLock {
+        lock.withLock {
             guard attached else { return AMDError.notConnected }
-            if connected { return AMDError.success }
-            let (opened, status) = backend.deviceNew(udid: udid, network: interface == 2)
-            guard status == 0, let opened else { return AMDError.notConnected }
-            let (made, lockdownStatus) = backend.lockdownNew(device: opened, handshake: false)
-            guard lockdownStatus == 0, let made else {
-                backend.deviceFree(opened)
-                return AMDError.error(forLockdownStatus: lockdownStatus)
+            if client != nil { return AMDError.success }
+            do throws(MobileDeviceError) {
+                let opened = try IDevice(udid: udid, network: interface == 2)
+                client = try LockdownClient(device: opened, handshake: false)
+                device = opened
+                return AMDError.success
+            } catch {
+                return error.code
             }
-            (device, client, connected) = (opened, made, true)
-            return AMDError.success
         }
     }
 
@@ -63,50 +59,51 @@ final class DeviceObject: NSObject, @unchecked Sendable {
         }
     }
 
+    /// Lets go of the client and the device; a service still open keeps the device until it closes.
     private func closeLocked() {
-        guard let backend = Libraries.backend else { return }
-        if let client { backend.lockdownFree(client) }
-        if let device { backend.deviceFree(device) }
-        (client, device, connected, inSession) = (nil, nil, false, false)
+        (client, device, inSession) = (nil, nil, false)
     }
 
     // MARK: Pairing and sessions
 
-    private func withClient(_ body: (Backend, OpaquePointer) -> Int32) -> Int32 {
-        guard let backend = Libraries.backend else { return AMDError.notConnected }
-        return lock.withLock {
-            guard connected, let client else { return AMDError.notConnected }
-            return AMDError.error(forLockdownStatus: body(backend, client))
+    private func withClient(_ body: (LockdownClient) throws(MobileDeviceError) -> Void) -> Int32 {
+        lock.withLock {
+            guard let client else { return AMDError.notConnected }
+            do throws(MobileDeviceError) {
+                try body(client)
+                return AMDError.success
+            } catch {
+                return error.code
+            }
         }
     }
 
-    func validatePairing() -> Int32 { withClient { $0.validatePair(client: $1) } }
-    func pair() -> Int32 { withClient { $0.pair(client: $1) } }
-    func unpair() -> Int32 { withClient { $0.unpair(client: $1) } }
+    func validatePairing() -> Int32 { withClient { client throws(MobileDeviceError) in try client.validatePairing() } }
+    func pair() -> Int32 { withClient { client throws(MobileDeviceError) in try client.pair() } }
+    func unpair() -> Int32 { withClient { client throws(MobileDeviceError) in try client.unpair() } }
 
     /// Starts a session. libimobiledevice's handshake checks the pairing and
     /// starts the session on a client of its own, which replaces the first.
     func startSession() -> Int32 {
-        guard let backend = Libraries.backend else { return AMDError.notConnected }
-        return lock.withLock {
-            guard connected, let device else { return AMDError.notConnected }
+        lock.withLock {
+            guard let device, client != nil else { return AMDError.notConnected }
             if inSession { return AMDError.success }
-            let (made, status) = backend.lockdownNew(device: device, handshake: true)
-            guard status == 0, let made else { return AMDError.error(forLockdownStatus: status) }
-            if let client { backend.lockdownFree(client) }
-            (client, inSession) = (made, true)
-            return AMDError.success
+            do throws(MobileDeviceError) {
+                client = try LockdownClient(device: device, handshake: true)
+                inSession = true
+                return AMDError.success
+            } catch {
+                return error.code
+            }
         }
     }
 
     /// Ends the session: freeing the client says goodbye to lockdownd, and a fresh client is opened for the values that need none.
     func stopSession() -> Int32 {
-        guard let backend = Libraries.backend else { return AMDError.notConnected }
-        return lock.withLock {
+        lock.withLock {
             guard inSession else { return AMDError.sessionInactive }
-            if let client { backend.lockdownFree(client) }
             (client, inSession) = (nil, false)
-            if let device { client = backend.lockdownNew(device: device, handshake: false).0 }
+            if let device { client = try? LockdownClient(device: device, handshake: false) }
             return AMDError.success
         }
     }
@@ -115,58 +112,47 @@ final class DeviceObject: NSObject, @unchecked Sendable {
 
     /// A value of the device, as a property list object, or the error.
     func copyValue(domain: String?, key: String?) -> (value: Any?, error: Int32) {
-        guard let backend = Libraries.backend else { return (nil, AMDError.notConnected) }
-        return lock.withLock {
-            guard connected, let client else { return (nil, AMDError.notConnected) }
-            let (xml, status) = backend.getValue(client: client, domain: domain, key: key)
-            guard status == 0, let xml else { return (nil, AMDError.error(forLockdownStatus: status)) }
-            guard let value = try? PropertyListSerialization.propertyList(from: Data(xml), options: [], format: nil) else {
-                return (nil, AMDError.invalidResponse)
+        lock.withLock {
+            guard let client else { return (nil, AMDError.notConnected) }
+            do throws(MobileDeviceError) {
+                return (try client.value(domain: domain, key: key), AMDError.success)
+            } catch {
+                return (nil, error.code)
             }
-            return (value, AMDError.success)
         }
     }
 
     func setValue(domain: String?, key: String?, value: Any) -> Int32 {
-        guard let xml = try? PropertyListSerialization.data(fromPropertyList: value, format: .xml, options: 0) else {
-            return AMDError.invalidArgument
-        }
-        return withClient { $0.setValue(client: $1, domain: domain, key: key, xml: Array(xml)) }
+        withClient { client throws(MobileDeviceError) in try client.setValue(value, domain: domain, key: key) }
     }
 
     func removeValue(domain: String?, key: String?) -> Int32 {
-        withClient { $0.removeValue(client: $1, domain: domain, key: key) }
+        withClient { client throws(MobileDeviceError) in try client.removeValue(domain: domain, key: key) }
     }
 
     // MARK: Services
 
     /// Starts a service on the device, which needs a session, and connects to it.
     func startService(_ name: String) -> (connection: ServiceConnectionObject?, error: Int32) {
-        guard let backend = Libraries.backend else { return (nil, AMDError.notConnected) }
-        return lock.withLock {
-            guard connected, let device, let client else { return (nil, AMDError.notConnected) }
+        lock.withLock {
+            guard let client else { return (nil, AMDError.notConnected) }
             guard inSession else { return (nil, AMDError.sessionInactive) }
-            let (descriptor, status) = backend.startService(client: client, name: name)
-            guard status == 0, let descriptor else { return (nil, AMDError.error(forLockdownStatus: status)) }
-            defer { backend.descriptorFree(descriptor) }
-            let (service, serviceStatus) = backend.serviceNew(device: device, descriptor: descriptor)
-            guard serviceStatus == 0, let service else { return (nil, AMDError.mux) }
-            if backend.descriptorWantsSSL(descriptor) { backend.serviceEnableSSL(service) }
-            return (ServiceConnectionObject(service: service, device: self), AMDError.success)
+            do throws(MobileDeviceError) {
+                return (ServiceConnectionObject(service: try client.startService(name), name: name, device: self), AMDError.success)
+            } catch {
+                return (nil, error.code)
+            }
         }
     }
 
     func lookupApplications(options: Any?) -> (result: [String: Any]?, error: Int32) {
-        guard let backend = Libraries.backend else { return (nil, AMDError.notConnected) }
-        return lock.withLock {
-            guard connected, let device, inSession else { return (nil, AMDError.sessionInactive) }
-            let query = options.flatMap { try? PropertyListSerialization.data(fromPropertyList: $0, format: .xml, options: 0) }
-            let (xml, status) = backend.browseApplications(device: device, queryXML: query.map { Array($0) })
-            guard status == 0, let xml else { return (nil, AMDError.startService) }
-            guard let list = (try? PropertyListSerialization.propertyList(from: Data(xml), options: [], format: nil)) as? [Any] else {
-                return (nil, AMDError.invalidResponse)
+        lock.withLock {
+            guard let device, inSession else { return (nil, AMDError.sessionInactive) }
+            do throws(MobileDeviceError) {
+                return (DeviceEvents.applicationTable(try InstallationProxy.browse(device: device, query: options)), AMDError.success)
+            } catch {
+                return (nil, error.code)
             }
-            return (DeviceEvents.applicationTable(list), AMDError.success)
         }
     }
 }
