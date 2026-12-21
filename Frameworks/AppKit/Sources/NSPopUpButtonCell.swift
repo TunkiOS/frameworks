@@ -28,6 +28,12 @@ extension NSPopUpButtonCell {
     private var popUpAltersState = true
     private var popUpArrow = NSPopUpButton.ArrowPosition.arrowAtBottom
 
+    /// Makes a pop-up button cell from an archive.
+    @objc(initWithCoder:) public required init(coder: NSCoder) {
+        super.init(coder: coder)
+        setUp(pullsDown: false)
+    }
+
     /// Makes a pop-up cell with an empty menu.
     @objc override init() {
         super.init(textCell: "")
