@@ -78,16 +78,13 @@ extension NSLayoutManager {
         get { behavior }
         set { behavior = newValue }
     }
-    /// The first container's text view, not retained.
-    @objc unowned(unsafe) var firstTextView: NSTextView?
-    /// The first container's text view, not retained.
-    @objc unowned(unsafe) var textViewForBeginningOfSelection: NSTextView?
+    /// The first container's text view, behind firstTextView and textViewForBeginningOfSelection.
+    @objc(_compatManagerFirstTextView) private weak var firstViewRef: NSTextView?
 
     /// Follows the first container's text view.
     @nonobjc private final func refreshTextViews() {
         let view = containers.first?.textView
-        setStoredProperty(of: self, setter: "setFirstTextView:", to: view)
-        setStoredProperty(of: self, setter: "setTextViewForBeginningOfSelection:", to: view)
+        firstViewRef = view
     }
     /// Whether screen fonts are used.
     /// QUIRK: no by default; observed on macOS 27.0.1, pinned by TextKitTests.
