@@ -89,8 +89,7 @@ extension NSPersistentStoreCoordinator {
         store.reportedType = storeType
         addedStores.append(store)
         store.didAdd(to: self)
-        NotificationCenter.default.post(name: .NSPersistentStoreCoordinatorStoresDidChange,
-                                        object: self, userInfo: [NSAddedPersistentStoresKey: [store]])
+        postStoresDidChange([NSAddedPersistentStoresKey: [store]])
         return store
     }
 
@@ -127,8 +126,7 @@ extension NSPersistentStoreCoordinator {
         NotificationCenter.default.post(name: .NSPersistentStoreCoordinatorWillRemoveStore, object: store)
         if let engineStore = store.engineStore { engineCoordinator.removeStore(engineStore) }
         addedStores.remove(at: index)
-        NotificationCenter.default.post(name: .NSPersistentStoreCoordinatorStoresDidChange,
-                                        object: self, userInfo: [NSRemovedPersistentStoresKey: [store]])
+        postStoresDidChange([NSRemovedPersistentStoresKey: [store]])
     }
 
     /// Replaces the metadata a program keeps in a store.
@@ -322,6 +320,14 @@ extension NSPersistentStoreCoordinator {
     /// The ID a URI string names.
     @nonobjc final func managedObjectID(forURIString string: String) -> NSManagedObjectID? {
         engineCoordinator.objectID(forURI: string).map(objectID(for:))
+    }
+
+    /// Posts the stores-did-change notification, then the ones the Swift message types observe.
+    @nonobjc final func postStoresDidChange(_ info: [String: Any]) {
+        NotificationCenter.default.post(name: .NSPersistentStoreCoordinatorStoresDidChange, object: self, userInfo: info)
+        for companion in MessageNames.companions(of: .NSPersistentStoreCoordinatorStoresDidChange, mainQueue: false) {
+            NotificationCenter.default.post(name: companion, object: self, userInfo: info)
+        }
     }
 
     /// Remembers a context that saves straight to the stores.
