@@ -59,7 +59,7 @@ NS_SWIFT_UI_ACTOR
 /// step is ignored. A recognizer goes back to possible once its touches are
 /// over.
 @property (nonatomic) UIGestureRecognizerState state;
-@property (nullable, nonatomic) id<UIGestureRecognizerDelegate> delegate;
+@property (nullable, nonatomic, weak) id<UIGestureRecognizerDelegate> delegate;
 /// Whether the recognizer takes part; disabling one in progress cancels it.
 @property (nonatomic, getter=isEnabled) BOOL enabled;
 /// The view the recognizer is attached to.
