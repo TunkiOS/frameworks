@@ -30,7 +30,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// The greatest size of an item; 0 on an axis for no limit.
 @property NSSize maximumItemSize;
 /// The colors drawn behind the items, or nil.
-@property (copy, null_resettable) NSArray<NSColor *> *backgroundColors;
+@property (copy, null_resettable) NSArray<NSColor *> *backgroundColors API_UNAVAILABLE(macCatalyst);
 
 @end
 
