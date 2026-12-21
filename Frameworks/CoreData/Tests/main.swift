@@ -646,5 +646,6 @@ do {
 
 testMessages()
 testArchiving()
+testReferences()
 
 print("CoreData tests passed")
