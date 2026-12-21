@@ -42,12 +42,6 @@ static const NSAppKitVersion NSAppKitVersionNumberWithDockTilePlugInSupport = 10
 
 /// The application's place in the Dock.
 @interface NSApplication (NSDockTileSupport)
-/// Bounces the tile; a critical request goes on until cancelled. Gives the request's number.
-- (NSInteger)requestUserAttention:(NSRequestUserAttentionType)requestType;
-/// Stops a request for attention.
-- (void)cancelUserAttentionRequest:(NSInteger)request;
-/// The icon in the Dock; setting nil goes back to the bundle's icon.
-@property (strong, null_resettable) NSImage *applicationIconImage;
 /// The application's tile.
 @property (readonly, strong) NSDockTile *dockTile;
 @end
