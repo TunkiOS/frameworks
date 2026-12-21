@@ -131,6 +131,8 @@
 #import <AppKit/NSEPSImageRep.h>
 #import <AppKit/NSCachedImageRep.h>
 #import <AppKit/NSCustomImageRep.h>
+#import <AppKit/NSSwitch.h>
+#import <AppKit/NSSliderAccessory.h>
 #import <AppKit/AppKitPlaceholderTypes.h>
 #import <AppKit/AppKitPlaceholders.h>
 #import <AppKit/AppKitInitializers.h>
