@@ -1,4 +1,5 @@
 #if os(macOS)
+import AppKitPrivate
 import Foundation
 
 // A cell holds the value and the look of a control: an object value, a font,
@@ -88,6 +89,19 @@ extension NSCell {
     private var cellRefuses = false
     private var cellSendsOnEnd = false
     private var cellActionMask = 1 << Int(NSEvent.EventType.leftMouseUp.rawValue)
+    private var cellTint = NSControlTint.defaultControlTint
+    private var cellTruncates = false
+    private var cellSingleLine = false
+    private var cellFocusRing = NSFocusRingType.default
+    private var cellShowsFirstResponder = false
+    private var cellEditsAttributes = false
+    private var cellImportsGraphics = false
+    private var cellAllowsUndo = true
+    private var cellLayoutDirection = NSUserInterfaceLayoutDirection.leftToRight
+    private var cellWritingDirection = NSWritingDirection.natural
+    private var cellMenu: NSMenu?
+    /// The modifier flags of the mouse-down being tracked.
+    private var cellMouseDownFlags = 0
 
     /// Makes a cell that shows nothing: no value and no font.
     @objc override init() { super.init() }
@@ -389,5 +403,366 @@ extension NSCell {
 
     /// No: a plain cell is not followed with the mouse.
     @objc var _compatTracksMouse: Bool { false }
+    // MARK: More settings
+
+    /// No: a plain cell stops tracking when the mouse leaves it.
+    @objc class var prefersTrackingUntilMouseUp: Bool { false }
+    /// No: a plain cell does not cover its frame.
+    @objc(opaque) var isOpaque: Bool {
+        @objc(isOpaque) get { false }
+    }
+    /// The tint.
+    @objc var controlTint: NSControlTint {
+        get { cellTint }
+        set { cellTint = newValue }
+    }
+    /// Whether the last visible line is truncated.
+    @objc var truncatesLastVisibleLine: Bool {
+        get { cellTruncates }
+        set { cellTruncates = newValue }
+    }
+    /// Whether editing keeps one line.
+    @objc var usesSingleLineMode: Bool {
+        get { cellSingleLine }
+        set { cellSingleLine = newValue }
+    }
+    /// The focus ring type.
+    @objc var focusRingType: NSFocusRingType {
+        get { cellFocusRing }
+        set { cellFocusRing = newValue }
+    }
+    /// QUIRK: NSCell.defaultFocusRingType is the exterior ring (2); observed on macOS 27.0.1, pinned by ControlTests.
+    @objc class var defaultFocusRingType: NSFocusRingType { .exterior }
+    /// Whether the focus ring is drawn.
+    @objc var showsFirstResponder: Bool {
+        get { cellShowsFirstResponder }
+        set { cellShowsFirstResponder = newValue }
+    }
+    /// Whether attributes can be edited.
+    @objc var allowsEditingTextAttributes: Bool {
+        get { cellEditsAttributes }
+        set { cellEditsAttributes = newValue }
+    }
+    /// Whether pictures can be put into the text.
+    @objc var importsGraphics: Bool {
+        get { cellImportsGraphics }
+        set { cellImportsGraphics = newValue }
+    }
+    /// QUIRK: a new cell allows undo; observed on macOS 27.0.1 with NSCell, pinned by ControlTests.
+    @objc var allowsUndo: Bool {
+        get { cellAllowsUndo }
+        set { cellAllowsUndo = newValue }
+    }
+    /// The layout direction.
+    @objc var userInterfaceLayoutDirection: NSUserInterfaceLayoutDirection {
+        get { cellLayoutDirection }
+        set { cellLayoutDirection = newValue }
+    }
+    /// The writing direction; natural (-1) by default.
+    @objc var baseWritingDirection: NSWritingDirection {
+        get { cellWritingDirection }
+        set { cellWritingDirection = newValue }
+    }
+    /// The menu.
+    @objc var menu: NSMenu? {
+        get { cellMenu }
+        set { cellMenu = newValue }
+    }
+    /// The cell's menu.
+    @objc(menuForEvent:inRect:ofView:) func menu(for event: NSEvent, in cellFrame: NSRect, of view: NSView) -> NSMenu? { cellMenu }
+    /// No default menu.
+    @objc class var defaultMenu: NSMenu? { nil }
+    /// Enabled and not refusing.
+    @objc var acceptsFirstResponder: Bool { cellEnabled && !cellRefuses }
+    /// No marked text notifications.
+    @objc var wantsNotificationForMarkedText: Bool { false }
+    /// The background style inside the border: the cell's own.
+    @objc var interiorBackgroundStyle: NSView.BackgroundStyle { cellBackgroundStyle }
+    /// The modifier flags of the tracked mouse-down.
+    @objc var mouseDownFlags: Int { cellMouseDownFlags }
+
+    /// QUIRK: a plain cell repeats after 0.2 seconds every 0.025 seconds; observed on macOS 27.0.1 with NSCell.getPeriodicDelay(_:interval:), pinned by ControlTests.
+    @objc(getPeriodicDelay:interval:) func getPeriodicDelay(_ delay: UnsafeMutablePointer<Float>, interval: UnsafeMutablePointer<Float>) {
+        delay.pointee = 0.2
+        interval.pointee = 0.025
+    }
+
+    // MARK: Taking values from others
+
+    /// Takes the sender's int value.
+    @objc(takeIntValueFrom:) func takeIntValueFrom(_ sender: Any?) {
+        intValue = (sender as AnyObject?)?.intValue ?? 0
+    }
+    /// Takes the sender's float value.
+    @objc(takeFloatValueFrom:) func takeFloatValueFrom(_ sender: Any?) {
+        floatValue = (sender as AnyObject?)?.floatValue ?? 0
+    }
+    /// Takes the sender's double value.
+    @objc(takeDoubleValueFrom:) func takeDoubleValueFrom(_ sender: Any?) {
+        doubleValue = (sender as AnyObject?)?.doubleValue ?? 0
+    }
+    /// Takes the sender's string value.
+    @objc(takeStringValueFrom:) func takeStringValueFrom(_ sender: Any?) {
+        stringValue = ((sender as AnyObject?)?.value(forKey: "stringValue") as? String) ?? ""
+    }
+    /// Takes the sender's object value.
+    @objc(takeObjectValueFrom:) func takeObjectValueFrom(_ sender: Any?) {
+        objectValue = (sender as AnyObject?)?.value(forKey: "objectValue")
+    }
+    /// Takes the sender's integer value.
+    @objc(takeIntegerValueFrom:) func takeIntegerValueFrom(_ sender: Any?) {
+        integerValue = (sender as AnyObject?)?.integerValue ?? 0
+    }
+
+    // MARK: Attributes by number
+
+    /// The disabled, state, editable, highlighted and bordered attributes; 0 for the others.
+    @objc(cellAttribute:) func cellAttribute(_ parameter: NSCell.Attribute) -> Int {
+        switch parameter.rawValue {
+        case 0: return cellEnabled ? 0 : 1
+        case 1: return cellState
+        case 3: return cellEditable ? 1 : 0
+        case 5: return cellHighlighted ? 1 : 0
+        case 10: return cellBordered ? 1 : 0
+        case 16: return cellAllowsMixed ? 1 : 0
+        default: return 0
+        }
+    }
+
+    /// Sets the disabled, state, editable, highlighted or bordered attribute; the others are ignored.
+    @objc(setCellAttribute:to:) func setCellAttribute(_ parameter: NSCell.Attribute, to value: Int) {
+        switch parameter.rawValue {
+        case 0: isEnabled = value == 0
+        case 1: state = value == 0 ? .off : value < 0 ? .mixed : .on
+        case 3: isEditable = value != 0
+        case 5: isHighlighted = value != 0
+        case 10: isBordered = value != 0
+        case 16: allowsMixedState = value != 0
+        default: break
+        }
+    }
+
+    // MARK: Geometry
+
+    /// The border the flags give.
+    @nonobjc private final var border: CellBorder { CellBorder(bordered: cellBordered, bezeled: cellBezeled) }
+
+    /// The font text is measured and drawn in.
+    @nonobjc final var effectiveFont: NSFont { cellFont ?? NSFont.systemFont(ofSize: 13) }
+
+    /// The height of one line of text in the font.
+    @nonobjc final var lineHeight: CGFloat { ("X" as NSString).size(withAttributes: [.font: effectiveFont]).height }
+
+    /// The image centered at its size where it fits; the bounds themselves for a cell with no image.
+    /// QUIRK: an NSCell without an image answers its bounds; observed on macOS 27.0.1, pinned by ControlTests.
+    @objc(imageRectForBounds:) func imageRect(forBounds rect: NSRect) -> NSRect {
+        guard let image else { return rect }
+        return CellLayout.imageRect(for: LayoutSize(image.size), in: LayoutRect(rect)).rect
+    }
+
+    /// Inside the border or bezel.
+    @objc(titleRectForBounds:) func titleRect(forBounds rect: NSRect) -> NSRect {
+        CellLayout.titleRect(forBounds: LayoutRect(rect), border: border).rect
+    }
+
+    /// The title rectangle.
+    @objc(drawingRectForBounds:) func drawingRect(forBounds rect: NSRect) -> NSRect { titleRect(forBounds: rect) }
+
+    /// The size with no limit.
+    /// QUIRK: a null cell asks for 40000 by 40000; observed on macOS 27.0.1 with NSCell().cellSize, pinned by ControlTests.
+    @objc var cellSize: NSSize {
+        if cellTypeValue == .nullCellType { return NSSize(width: 40000, height: 40000) }
+        return cellSize(forBounds: NSRect(x: 0, y: 0, width: 40000, height: 40000))
+    }
+
+    /// The size of the image, or of the text wrapped to the bounds' width when it wraps and cut to it when it does not, with the border's padding.
+    @objc(cellSizeForBounds:) func cellSize(forBounds rect: NSRect) -> NSSize {
+        if cellTypeValue == .imageCellType, let image { return image.size }
+        let padding = border.sizePadding.size
+        let text = attributedStringValue
+        var measured: NSSize
+        if cellWraps && !cellSingleLine {
+            measured = text.boundingRect(with: NSSize(width: max(0, rect.width - padding.width), height: 0), options: .usesLineFragmentOrigin).size
+        } else {
+            measured = text.size()
+        }
+        measured.height = max(measured.height, lineHeight)
+        var size = CellLayout.textCellSize(text: LayoutSize(measured), lineHeight: Double(lineHeight), border: border).size
+        // QUIRK: a cell that does not wrap is no wider than the bounds; observed on macOS 27.0.1 with NSCell.cellSize(forBounds:), pinned by ControlTests.
+        if !cellWraps { size.width = min(size.width, rect.width) }
+        return size
+    }
+
+    /// No highlight color for a plain cell.
+    @objc(highlightColorWithFrame:inView:) func highlightColor(withFrame cellFrame: NSRect, in controlView: NSView) -> NSColor? { nil }
+
+    /// Nothing is cached.
+    @objc(calcDrawInfo:) func calcDrawInfo(_ rect: NSRect) {}
+
+    // MARK: Text
+
+    /// The color text is drawn in: disabled text is dimmed, and dark text on an emphasized background turns white.
+    @nonobjc final func displayColor(_ color: NSColor?) -> NSColor {
+        let base = color ?? NSColor.controlTextColor
+        if !cellEnabled { return NSColor.disabledControlTextColor }
+        if cellBackgroundStyle == .emphasized { return NSColor.alternateSelectedControlTextColor }
+        return base
+    }
+
+    /// The attributes of the cell's text: font, color and a paragraph style with the alignment and line break mode.
+    @nonobjc final func textAttributes(color: NSColor?) -> [NSAttributedString.Key: Any] {
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.alignment = cellAlignment
+        paragraph.lineBreakMode = cellLineBreak
+        var attributes: [NSAttributedString.Key: Any] = [.font: effectiveFont, .paragraphStyle: paragraph]
+        if let color { attributes[.foregroundColor] = color }
+        return attributes
+    }
+
+    /// An attributed value as it is; else the text with the cell's attributes.
+    /// QUIRK: the attributed value of a plain text cell carries its font, the control text color and a paragraph style with its alignment; observed on macOS 27.0.1, pinned by ControlTests.
+    @objc var attributedStringValue: NSAttributedString {
+        get {
+            if let attributed = objectValue as? NSAttributedString { return attributed }
+            return NSAttributedString(string: stringValue, attributes: textAttributes(color: NSColor.controlTextColor))
+        }
+        set { objectValue = newValue }
+    }
+
+    // MARK: Drawing
+
+    /// The bezel or border, then the interior.
+    @objc(drawWithFrame:inView:) func draw(withFrame cellFrame: NSRect, in controlView: NSView) {
+        if cellBezeled || cellBordered {
+            NSGraphicsContext.saveGraphicsState()
+            if cellBezeled {
+                NSColor.textBackgroundColor.setFill()
+                NSRectFill(cellFrame)
+            }
+            NSColor(white: 0.72, alpha: 1).setFill()
+            NSFrameRect(cellFrame)
+            NSGraphicsContext.restoreGraphicsState()
+        }
+        drawInterior(withFrame: cellFrame, in: controlView)
+    }
+
+    /// The image fitted to the frame, or the text in its title rectangle.
+    @objc(drawInteriorWithFrame:inView:) func drawInterior(withFrame cellFrame: NSRect, in controlView: NSView) {
+        if cellTypeValue == .imageCellType || (cellImage != nil && stringValue.isEmpty) {
+            if let image = cellImage {
+                let rect = CellLayout.fittedRect(for: LayoutSize(image.size), in: LayoutRect(cellFrame)).rect
+                if rect.width > 0, rect.height > 0 {
+                    image.draw(in: rect, from: .zero, operation: .sourceOver, fraction: cellEnabled ? 1 : 0.5, respectFlipped: true, hints: nil)
+                }
+            }
+            return
+        }
+        let rect = titleRect(forBounds: cellFrame)
+        let text = NSMutableAttributedString(attributedString: attributedStringValue)
+        text.addAttribute(.foregroundColor, value: displayColor(nil), range: NSRange(location: 0, length: text.length))
+        var options: NSStringDrawingOptions = .usesLineFragmentOrigin
+        if cellTruncates || !cellWraps { options.insert(.truncatesLastVisibleLine) }
+        if !cellWraps { options.remove(.usesLineFragmentOrigin) }
+        text.draw(with: rect, options: options)
+    }
+
+    /// Sets the highlight; the control draws again.
+    @objc(highlight:withFrame:inView:) func highlight(_ flag: Bool, withFrame cellFrame: NSRect, in controlView: NSView) {
+        isHighlighted = flag
+        controlView.needsDisplay = true
+    }
+
+    /// Nothing: a plain cell has no focus shape.
+    @objc(drawFocusRingMaskWithFrame:inView:) func drawFocusRingMask(withFrame cellFrame: NSRect, in controlView: NSView) {}
+
+    /// QUIRK: the focus ring bounds of plain, text field and button cells are empty; observed on macOS 27.0.1, pinned by ControlTests.
+    @objc(focusRingMaskBoundsForFrame:inView:) func focusRingMaskBounds(forFrame cellFrame: NSRect, in controlView: NSView) -> NSRect { .zero }
+
+    /// QUIRK: a plain cell's expansion frame is empty, even when its text is cut off; observed on macOS 27.0.1, pinned by ControlTests.
+    @objc(expansionFrameWithFrame:inView:) func expansionFrame(withFrame cellFrame: NSRect, in view: NSView) -> NSRect { .zero }
+
+    /// Draws the cell in the frame.
+    @objc(drawWithExpansionFrame:inView:) func draw(withExpansionFrame cellFrame: NSRect, in view: NSView) {
+        draw(withFrame: cellFrame, in: view)
+    }
+
+    // MARK: Tracking
+
+    /// What the event's point reaches in the frame.
+    @objc(hitTestForEvent:inRect:ofView:) func hitTest(for event: NSEvent, in cellFrame: NSRect, of controlView: NSView) -> NSCell.HitResult {
+        let point = controlView.convert(event.locationInWindow, from: nil)
+        let onImage = cellImage.map { CellLayout.imageRect(for: LayoutSize($0.size), in: LayoutRect(cellFrame)).rect.contains(point) } ?? false
+        let hit = CellHit.of(inside: cellFrame.contains(point), isImage: cellTypeValue == .imageCellType, onImage: onImage,
+                             editable: cellEditable, tracks: _compatTracksMouse)
+        return NSCell.HitResult(rawValue: hit.rawValue)
+    }
+
+    /// Follows the mouse from the event: startTracking first, continueTracking as it moves while it answers yes, and stopTracking when the mouse comes up or (without the flag) leaves the frame. The action is sent on the way as the action mask asks.
+    @objc(trackMouse:inRect:ofView:untilMouseUp:) func trackMouse(with event: NSEvent, in cellFrame: NSRect, of controlView: NSView, untilMouseUp flag: Bool) -> Bool {
+        cellMouseDownFlags = Int(event.modifierFlags.rawValue)
+        defer { cellMouseDownFlags = 0 }
+        var last = controlView.convert(event.locationInWindow, from: nil)
+        let control = controlView as? NSControl
+        guard startTracking(at: last, in: controlView) else { return false }
+        if cellActionMask & (1 << Int(NSEvent.EventType.leftMouseDown.rawValue)) != 0 { _ = control?.sendAction(action, to: target) }
+        let mask: NSEvent.EventTypeMask = [.leftMouseUp, .leftMouseDragged]
+        while let next = NSApplication.shared.nextEvent(matching: mask, until: .distantFuture, inMode: RunLoop.Mode("NSEventTrackingRunLoopMode"), dequeue: true) {
+            let point = controlView.convert(next.locationInWindow, from: nil)
+            if next.type == .leftMouseUp {
+                stopTracking(last: last, current: point, in: controlView, mouseIsUp: true)
+                return true
+            }
+            if !flag && !cellFrame.contains(point) {
+                stopTracking(last: last, current: point, in: controlView, mouseIsUp: false)
+                return false
+            }
+            if !continueTracking(last: last, current: point, in: controlView) {
+                stopTracking(last: last, current: point, in: controlView, mouseIsUp: false)
+                return false
+            }
+            if cellContinuous { _ = control?.sendAction(action, to: target) }
+            last = point
+        }
+        return false
+    }
+
+    /// Highlights the cell and sends its action through its control.
+    @objc(performClick:) func performClick(_ sender: Any?) {
+        guard cellEnabled else { return }
+        isHighlighted = true
+        if let control = controlView as? NSControl {
+            _ = control.sendAction(action, to: target)
+        } else if let action {
+            _ = NSApplication.shared.sendAction(action, to: target, from: self)
+        }
+        isHighlighted = false
+    }
+
+    // MARK: Copying
+
+    /// Another cell of the class with the same values; the target is shared and the control view dropped.
+    @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any {
+        let copy = (Swift.type(of: self) as NSObject.Type).init() as! NSCell
+        copy.copyCellValues(from: self)
+        return copy
+    }
+
+    /// Takes the values of another cell.
+    @nonobjc final func copyCellValues(from other: NSCell) {
+        cellTypeValue = other.cellTypeValue; cellValue = other.cellValue; cellInvalidText = other.cellInvalidText
+        cellFont = other.cellFont; cellImage = other.cellImage; cellAlignment = other.cellAlignment
+        cellLineBreak = other.cellLineBreak; cellWraps = other.cellWraps; cellScrollable = other.cellScrollable
+        cellEnabled = other.cellEnabled; cellEditable = other.cellEditable; cellSelectableFlag = other.cellSelectableFlag
+        cellBordered = other.cellBordered; cellBezeled = other.cellBezeled; cellContinuous = other.cellContinuous
+        cellHighlighted = other.cellHighlighted; cellState = other.cellState; cellAllowsMixed = other.cellAllowsMixed
+        cellTag = other.cellTag; cellControlSize = other.cellControlSize; cellBackgroundStyle = other.cellBackgroundStyle
+        cellFormatter = other.cellFormatter; cellRepresented = other.cellRepresented; cellRefuses = other.cellRefuses
+        cellSendsOnEnd = other.cellSendsOnEnd; cellActionMask = other.cellActionMask; cellTint = other.cellTint
+        cellTruncates = other.cellTruncates; cellSingleLine = other.cellSingleLine; cellFocusRing = other.cellFocusRing
+        cellShowsFirstResponder = other.cellShowsFirstResponder; cellEditsAttributes = other.cellEditsAttributes
+        cellImportsGraphics = other.cellImportsGraphics; cellAllowsUndo = other.cellAllowsUndo
+        cellLayoutDirection = other.cellLayoutDirection; cellWritingDirection = other.cellWritingDirection
+        cellMenu = other.cellMenu; target = other.target; action = other.action
+    }
 }
 #endif
