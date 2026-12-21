@@ -85,7 +85,7 @@ extension SKLabelNode {
     /// Replaces the engine node with a label and gives it the starting state.
     @nonobjc final fileprivate func setUpLabel() {
         let node = SpriteGraph.Label(text: "", font: nil, fontSize: 32)
-        node.owner = self
+        node.retainedOwner = self
         engineNode = node
         refresh()
     }
