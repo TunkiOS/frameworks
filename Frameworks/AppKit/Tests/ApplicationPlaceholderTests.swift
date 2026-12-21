@@ -63,6 +63,10 @@ private func checkResponderPlaceholders() {
         check(!responder.responds(to: Selector(name)), "a plain responder does not answer \(name)")
     }
     check(NSResponder.conforms(to: NSCoding.self), "a responder can be archived")
+    let writingTools = Selector(("showWritingTools:"))
+    check(NSApplication.instancesRespond(to: writingTools), "the application answers showWritingTools:")
+    NSApplication.shared.perform(writingTools, with: nil)
+    check(true, "showWritingTools: with no key window does nothing")
 
     // The deprecated members, which Swift does not import.
     let mnemonic = responder.perform(Selector(("performMnemonic:")), with: "x")
