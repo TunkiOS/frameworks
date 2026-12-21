@@ -93,6 +93,20 @@ extension NSScrollView {
                                  legacy: scrollerStyle == .legacy))
     }
 
+    /// The frame size around a content size, counting the border only: scrollers lie over the content.
+    /// QUIRK: the scroller flags change nothing, as the preferred scrollers overlay the content; observed with
+    /// bezel and line borders on macOS 27.0.1, pinned by ClassAdditionTests.
+    @objc(frameSizeForContentSize:hasHorizontalScroller:hasVerticalScroller:borderType:)
+    class func frameSize(forContentSize cSize: NSSize, hasHorizontalScroller hFlag: Bool, hasVerticalScroller vFlag: Bool, borderType type: NSBorderType) -> NSSize {
+        frameSize(forContentSize: cSize, horizontalScrollerClass: nil, verticalScrollerClass: nil, borderType: type, controlSize: .regular, scrollerStyle: .legacy)
+    }
+
+    /// The content size inside a frame size, counting the border only.
+    @objc(contentSizeForFrameSize:hasHorizontalScroller:hasVerticalScroller:borderType:)
+    class func contentSize(forFrameSize fSize: NSSize, hasHorizontalScroller hFlag: Bool, hasVerticalScroller vFlag: Bool, borderType type: NSBorderType) -> NSSize {
+        contentSize(forFrameSize: fSize, horizontalScrollerClass: nil, verticalScrollerClass: nil, borderType: type, controlSize: .regular, scrollerStyle: .legacy)
+    }
+
     // MARK: Parts
 
     @objc var contentView: NSClipView {
