@@ -80,7 +80,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSCollectionView;
 @class NSCollectionViewCompositionalLayout;
 @class NSCollectionViewCompositionalLayoutConfiguration;
-@class NSCollectionViewDiffableDataSource;
 @class NSCollectionViewFlowLayoutInvalidationContext;
 @class NSCollectionViewItem;
 @class NSCollectionViewLayout;
@@ -211,7 +210,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSScreen;
 @class NSScriptCommand;
 @class NSScriptObjectSpecifier;
-@class NSScrollEdgeEffectStyle;
 @class NSScrollView;
 @class NSScroller;
 @class NSScrubber;
