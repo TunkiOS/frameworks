@@ -3127,16 +3127,59 @@ open class NSCollectionViewDiffableDataSource<SectionIdentifierType, ItemIdentif
       reference.supplementaryViewProvider = newValue.map { provider in { collectionView, kind, indexPath in provider(collectionView, kind, indexPath as Foundation::IndexPath) } }
     }
   }
-  public init(collectionView: AppKit::NSCollectionView, itemProvider: @escaping AppKit::NSCollectionViewDiffableDataSource<SectionIdentifierType, ItemIdentifierType>.AppKit::ItemProvider) { fatalError("not implemented") }
-  open func apply(_ snapshot: AppKit::NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType>, animatingDifferences: Swift::Bool = true, completion: (() -> Swift::Void)? = nil) { fatalError("not implemented") }
-  open func snapshot() -> AppKit::NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType> { fatalError("not implemented") }
-  open func itemIdentifier(for indexPath: Foundation::IndexPath) -> ItemIdentifierType? { fatalError("not implemented") }
-  open func indexPath(for itemIdentifier: ItemIdentifierType) -> Foundation::IndexPath? { fatalError("not implemented") }
-  @_Concurrency::MainActor @preconcurrency @objc open func numberOfSections(in collectionView: AppKit::NSCollectionView) -> Swift::Int { fatalError("not implemented") }
-  @_Concurrency::MainActor @preconcurrency @objc open func collectionView(_ collectionView: AppKit::NSCollectionView, numberOfItemsInSection section: Swift::Int) -> Swift::Int { fatalError("not implemented") }
-  @_Concurrency::MainActor @preconcurrency @objc open func collectionView(_ collectionView: AppKit::NSCollectionView, itemForRepresentedObjectAt indexPath: Foundation::IndexPath) -> AppKit::NSCollectionViewItem { fatalError("not implemented") }
-  @_Concurrency::MainActor @preconcurrency @objc open func collectionView(_ collectionView: AppKit::NSCollectionView, viewForSupplementaryElementOfKind kind: AppKit::NSCollectionView.AppKit::SupplementaryElementKind, at indexPath: Foundation::IndexPath) -> AppKit::NSView { fatalError("not implemented") }
-  public func description() -> Swift::String { fatalError("not implemented") }
+  /// An empty data source that becomes the collection view's data source.
+  public init(collectionView: AppKit::NSCollectionView, itemProvider: @escaping AppKit::NSCollectionViewDiffableDataSource<SectionIdentifierType, ItemIdentifierType>.AppKit::ItemProvider) {
+    reference = AppKit::NSCollectionViewDiffableDataSourceReference(collectionView: collectionView) { collectionView, indexPath, identifier in
+      itemProvider(collectionView, indexPath as Foundation::IndexPath, identifier as! ItemIdentifierType)
+    }
+    self.collectionView = collectionView
+    super.init()
+    collectionView.dataSource = self
+  }
+  /// Shows the snapshot: the collection view reloads from it. The completion runs right away
+  /// without animation, and on the main queue's next turn with it.
+  open func apply(_ snapshot: AppKit::NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType>, animatingDifferences: Swift::Bool = true, completion: (() -> Swift::Void)? = nil) {
+    reference.applySnapshot(snapshot._bridgeToObjectiveC(), animatingDifferences: animatingDifferences)
+    guard let completion else { return }
+    if animatingDifferences {
+      DispatchQueue.main.async(execute: completion)
+    } else {
+      completion()
+    }
+  }
+  /// A copy of the snapshot shown; an empty one before any is applied.
+  open func snapshot() -> AppKit::NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType> {
+    AppKit::NSDiffableDataSourceSnapshot._unconditionallyBridgeFromObjectiveC(reference.snapshot())
+  }
+  /// The item shown at the index path, or nil when there is none.
+  open func itemIdentifier(for indexPath: Foundation::IndexPath) -> ItemIdentifierType? {
+    guard indexPath.count == 2 else { return nil }
+    return reference.itemIdentifier(for: indexPath).map { $0 as! ItemIdentifierType }
+  }
+  /// Where the item is shown, or nil when the snapshot lacks it.
+  open func indexPath(for itemIdentifier: ItemIdentifierType) -> Foundation::IndexPath? {
+    reference.indexPath(forItemIdentifier: itemIdentifier as Swift::AnyObject).map { $0 as Foundation::IndexPath }
+  }
+  /// How many sections the snapshot has.
+  @_Concurrency::MainActor @preconcurrency @objc open func numberOfSections(in collectionView: AppKit::NSCollectionView) -> Swift::Int { reference.numberOfSections(in: collectionView) }
+  /// How many items the snapshot's section has.
+  @_Concurrency::MainActor @preconcurrency @objc open func collectionView(_ collectionView: AppKit::NSCollectionView, numberOfItemsInSection section: Swift::Int) -> Swift::Int {
+    reference.collectionView(collectionView, numberOfItemsInSection: section)
+  }
+  /// The item the item provider makes for the identifier at the index path.
+  @_Concurrency::MainActor @preconcurrency @objc open func collectionView(_ collectionView: AppKit::NSCollectionView, itemForRepresentedObjectAt indexPath: Foundation::IndexPath) -> AppKit::NSCollectionViewItem {
+    reference.collectionView(collectionView, itemForRepresentedObjectAt: indexPath)
+  }
+  /// The view the supplementary view provider makes.
+  @_Concurrency::MainActor @preconcurrency @objc open func collectionView(_ collectionView: AppKit::NSCollectionView, viewForSupplementaryElementOfKind kind: AppKit::NSCollectionView.AppKit::SupplementaryElementKind, at indexPath: Foundation::IndexPath) -> AppKit::NSView {
+    reference.collectionView(collectionView, viewForSupplementaryElementOfKind: kind, at: indexPath)
+  }
+  /// A description for debugging: the class, and how many items each section of the snapshot holds.
+  public func description() -> Swift::String {
+    let shown = reference.snapshot()
+    let counts = shown.sectionIdentifiers.map { "\(shown.numberOfItems(inSection: $0))" }.joined(separator: ", ")
+    return "<\(type(of: self)): \(UnsafeRawPointer(Unmanaged.passUnretained(self).toOpaque())); sections=\(shown.numberOfSections); items=[\(counts)]>"
+  }
 }
 @available(macOS 27.0, *)
 extension AppKit::NSScroller {
