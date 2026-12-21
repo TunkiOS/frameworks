@@ -3211,6 +3211,7 @@ extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Sel
 }
 @available(macOS 27.0, *)
 extension AppKit::NSRuleEditor {
+  /// The typed form of `NSRuleEditorRowsDidChangeNotification`: what the notification carries, as properties.
   public struct RowsDidChangeMessage {
     public static var name: Foundation::Notification.Foundation::Name {
     get { fatalError("not implemented") }
