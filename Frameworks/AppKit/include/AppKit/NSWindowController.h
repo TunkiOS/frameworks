@@ -1,6 +1,9 @@
 #import <Foundation/Foundation.h>
 #import <AppKit/AppKitPlaceholderTypes.h>
+#import <AppKit/NSNib.h>
 #import <AppKit/NSResponder.h>
+#import <AppKit/NSStoryboard.h>
+#import <AppKit/NSStoryboardSegue.h>
 #import <AppKit/NSWindow.h>
 
 @class NSViewController;
@@ -15,7 +18,7 @@ NS_SWIFT_UI_ACTOR
 
 /// Makes a controller for the window, which may be nil.
 - (instancetype)initWithWindow:(nullable NSWindow *)window NS_DESIGNATED_INITIALIZER;
-/// Makes a controller from an archive.
+/// Makes a controller from an archive, as a storyboard's scene holds one.
 - (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 /// Makes a controller whose window is in the nib of that name, owned by the controller.
 - (instancetype)initWithWindowNibName:(NSNibName)windowNibName;
@@ -54,7 +57,7 @@ NS_SWIFT_UI_ACTOR
 - (void)windowWillLoad;
 /// Called after the window is loaded from the nib; does nothing.
 - (void)windowDidLoad;
-/// Loads the window from the nib.
+/// Loads the window from the nib, with the owner as File's Owner.
 - (void)loadWindow;
 /// Closes the window.
 - (void)close;
@@ -63,24 +66,21 @@ NS_SWIFT_UI_ACTOR
 /// Closes the window.
 - (void)dismissController:(nullable id)sender;
 
+/// The storyboard the controller came from.
+@property (nullable, readonly, strong) NSStoryboard *storyboard;
+/// Performs the storyboard segue of the identifier, from this controller.
+- (void)performSegueWithIdentifier:(NSStoryboardSegueIdentifier)identifier sender:(nullable id)sender;
+/// Told before a segue from this controller is performed.
+- (void)prepareForSegue:(NSStoryboardSegue *)segue sender:(nullable id)sender;
+/// Whether the segue of the identifier should be performed; yes by default.
+- (BOOL)shouldPerformSegueWithIdentifier:(NSStoryboardSegueIdentifier)identifier sender:(nullable id)sender;
+
 @end
 
 /// The factory method of windows for a view controller, declared apart because Swift sees it as an initializer.
 @interface NSWindow (NSWindowControllerFactory)
 /// Makes a titled, closable, minimizable and resizable window around the controller's view, titled after it.
 + (instancetype)windowWithContentViewController:(NSViewController *)contentViewController;
-@end
-
-/// A window's content view controller.
-@interface NSWindow (NSWindowControllers)
-/// The controller whose view is the content view; setting it sizes the window to the view.
-@property (nullable, strong) NSViewController *contentViewController;
-@end
-
-/// A window's controller, declared apart because it is held weakly, which Swift extensions cannot do.
-@interface NSWindow (NSWindowControllerOwner)
-/// The window's controller. Not retained.
-@property (nullable, weak) __kindof NSWindowController *windowController;
 @end
 
 NS_ASSUME_NONNULL_END
