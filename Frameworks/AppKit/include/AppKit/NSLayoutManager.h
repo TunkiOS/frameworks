@@ -3,6 +3,10 @@
 #import <AppKit/NSTextStorage.h>
 #import <AppKit/NSTextContainer.h>
 
+@class NSTypesetter;
+@class NSTextView;
+@class NSFont;
+
 NS_ASSUME_NONNULL_BEGIN
 
 @protocol NSLayoutManagerDelegate;
@@ -136,6 +140,25 @@ NS_ASSUME_NONNULL_BEGIN
 /// The distance from the top of a line of the font to its baseline.
 - (CGFloat)defaultBaselineOffsetForFont:(NSFont *)theFont;
 
+
+/// How attachments' images are scaled to fit; not scaled by default.
+@property NSImageScaling defaultAttachmentScaling;
+/// The typesetter given to the layout manager, the shared one by default; it keeps settings, the layout manager lays out.
+@property (strong) __kindof NSTypesetter *typesetter;
+/// The typesetter behavior followed: the 10.4 behavior by default.
+@property NSTypesetterBehavior typesetterBehavior;
+/// The text view of the first container, not retained.
+@property (nullable, readonly, assign) NSTextView *firstTextView;
+/// The text view showing the start of the selection: the first container's.
+@property (nullable, readonly, assign) NSTextView *textViewForBeginningOfSelection;
+/// Whether screen fonts are used; no by default, and the same as printer fonts here.
+@property BOOL usesScreenFonts;
+/// The font to lay out with in place of the font: the font itself.
+- (NSFont *)substituteFontForFont:(NSFont *)originalFont;
+/// A glyph's attribute: 0 for every glyph, as glyphs here are neither elastic nor embedded.
+- (NSInteger)intAttribute:(NSInteger)attributeTag forGlyphAtIndex:(NSUInteger)glyphIndex;
+/// How eagerly words are hyphenated, from 0 to 1; 0 by default.
+@property float hyphenationFactor;
 @end
 
 /// References the system declares as not retained (assign, unsafe_unretained or weak). Here each
