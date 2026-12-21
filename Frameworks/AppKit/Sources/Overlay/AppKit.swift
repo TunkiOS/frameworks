@@ -4703,8 +4703,9 @@ extension AppKit::NSMenu {
   }
   /// The typed form of `NSMenuDidChangeItemNotification`: what the notification carries, as properties.
   public struct DidChangeItemMessage {
+    /// The name of the notification this message is posted as.
     public static var name: Foundation::Notification.Foundation::Name {
-    get { fatalError("not implemented") }
+    get { Notification.Name("NSMenuDidChangeItemNotification") }
   }
     public var menu: AppKit::NSMenu {
     get { fatalError("not implemented") }
