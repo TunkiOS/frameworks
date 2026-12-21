@@ -312,6 +312,13 @@ extension NSCell {
     @objc func setNextState() { cellState = nextState }
 
     /// The tag.
+    /// The target; not retained.
+    @objc weak var target: AnyObject?
+    /// The action.
+    @objc var action: Selector?
+    /// No key equivalent, for a cell that has none.
+    @objc var keyEquivalent: String { "" }
+
     @objc var tag: Int {
         get { cellTag }
         set { cellTag = newValue }
