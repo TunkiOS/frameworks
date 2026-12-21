@@ -26,6 +26,7 @@ import Darwin.Mach.message
 @frozen public enum NSHorizontalDirection : Swift::Int8, Swift::CaseIterable, Swift::Codable {
   case left
   case right
+  /// A set of directions, one bit each.
   @frozen public struct Set : Swift::OptionSet, Swift::Equatable, Swift::Hashable {
     public typealias Element = AppKit::NSHorizontalDirection.AppKit::Set
     public typealias RawValue = Swift::Int8
