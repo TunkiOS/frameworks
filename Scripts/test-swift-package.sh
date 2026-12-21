@@ -1,5 +1,5 @@
 #!/bin/bash
-# Exercises the public products through a versioned dependency in another package.
+# Exercises the public products through a dependency from another package.
 set -eu
 cd "$(dirname "$0")/.."
 
@@ -7,8 +7,8 @@ work=$(mktemp -d "${TMPDIR:-/tmp}/frameworks-package.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 revision=$(git rev-parse HEAD)
 git clone --quiet --shared --no-checkout "$PWD" "$work/frameworks"
-# A local tag exercises release resolution without publishing a release.
-git -C "$work/frameworks" tag 999.0.0 "$revision"
+# The package depends on engine packages that are still tracked by branch, so a
+# release version could not resolve them; the exact commit is requested instead.
 mkdir -p "$work/consumer/Sources" "$work/consumer/UIKitSources"
 cat > "$work/consumer/Package.swift" <<MANIFEST
 // swift-tools-version: 6.1
@@ -16,7 +16,7 @@ import PackageDescription
 let package = Package(
     name: "Consumer",
     platforms: [.macOS(.v15), .iOS(.v18)],
-    dependencies: [.package(url: "file://$work/frameworks", exact: "999.0.0")],
+    dependencies: [.package(url: "file://$work/frameworks", revision: "$revision")],
     targets: [.executableTarget(
         name: "Consumer",
         dependencies: [
