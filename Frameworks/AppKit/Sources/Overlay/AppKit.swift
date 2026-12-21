@@ -5718,8 +5718,9 @@ extension AppKit::NSTextSuggestionsDelegate where Self.SuggestionItemType : Swif
 extension AppKit::NSView {
   /// The typed form of `NSViewFrameDidChangeNotification`: what the notification carries, as properties.
   public struct FrameDidChangeMessage {
+    /// The name of the notification this message is posted as.
     public static var name: Foundation::Notification.Foundation::Name {
-    get { fatalError("not implemented") }
+    get { Notification.Name("NSViewFrameDidChangeNotification") }
   }
     public var view: AppKit::NSView {
     get { fatalError("not implemented") }
