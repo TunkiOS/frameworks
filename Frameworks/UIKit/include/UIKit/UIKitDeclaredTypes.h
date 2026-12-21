@@ -604,7 +604,10 @@ typedef void (^UIKitDeclaredBlock)(void);
 @protocol NSCollectionLayoutEnvironment;
 @protocol NSCollectionLayoutVisibleItem;
 @protocol NSCopying;
+@protocol NSExtensionRequestHandling;
 @protocol NSFilePresenter;
+@protocol NSItemProviderReading;
+@protocol NSItemProviderWriting;
 @protocol NSLayoutManagerDelegate;
 @protocol NSMutableCopying;
 @protocol NSObject;
@@ -2530,7 +2533,7 @@ extern id _NSDictionaryOfVariableBindings(id a0, id a1);
 
 @protocol NSCollectionLayoutEnvironment <NSObject>
 @property (nonatomic, readonly) UITraitCollection *traitCollection;
-@property (nonatomic, readonly) id<NSCollectionLayoutContainer> container;
+@property (nonatomic, readonly) id<NSCollectionLayoutContainer> container NS_SWIFT_NAME(container);
 @end
 
 @protocol UIDynamicItem <NSObject>
@@ -2561,10 +2564,10 @@ extern id _NSDictionaryOfVariableBindings(id a0, id a1);
 @optional
 - (BOOL)layoutManager:(id)a0 shouldBreakLineByHyphenatingBeforeCharacterAtIndex:(NSUInteger)a1;
 - (BOOL)layoutManager:(id)a0 shouldBreakLineByWordBeforeCharacterAtIndex:(NSUInteger)a1;
-- (BOOL)layoutManager:(id)a0 shouldSetLineFragmentRect:(CGRect *)a1 lineFragmentUsedRect:(CGRect *)a2 baselineOffset:(double *)a3 inTextContainer:(id)a4 forGlyphRange:(NSRange)a5;
+- (BOOL)layoutManager:(id)a0 shouldSetLineFragmentRect:(inout CGRect *)a1 lineFragmentUsedRect:(inout CGRect *)a2 baselineOffset:(inout double *)a3 inTextContainer:(id)a4 forGlyphRange:(NSRange)a5;
 - (CGRect)layoutManager:(id)a0 boundingBoxForControlGlyphAtIndex:(NSUInteger)a1 forTextContainer:(id)a2 proposedLineFragment:(CGRect)a3 glyphPosition:(CGPoint)a4 characterIndex:(NSUInteger)a5;
 - (NSInteger)layoutManager:(id)a0 shouldUseAction:(NSInteger)a1 forControlCharacterAtIndex:(NSUInteger)a2;
-- (NSUInteger)layoutManager:(id)a0 shouldGenerateGlyphs:(unsigned short *)a1 properties:(NSInteger *)a2 characterIndexes:(NSUInteger *)a3 font:(id)a4 forGlyphRange:(NSRange)a5;
+- (NSUInteger)layoutManager:(id)a0 shouldGenerateGlyphs:(const unsigned short *)a1 properties:(const NSInteger *)a2 characterIndexes:(const NSUInteger *)a3 font:(id)a4 forGlyphRange:(NSRange)a5;
 - (double)layoutManager:(id)a0 lineSpacingAfterGlyphAtIndex:(NSUInteger)a1 withProposedLineFragmentRect:(CGRect)a2;
 - (double)layoutManager:(id)a0 paragraphSpacingAfterGlyphAtIndex:(NSUInteger)a1 withProposedLineFragmentRect:(CGRect)a2;
 - (double)layoutManager:(id)a0 paragraphSpacingBeforeGlyphAtIndex:(NSUInteger)a1 withProposedLineFragmentRect:(CGRect)a2;
@@ -2728,7 +2731,7 @@ extern id _NSDictionaryOfVariableBindings(id a0, id a1);
 @end
 
 @protocol UIActivityItemsConfigurationProviding <NSObject>
-@property (nonatomic, readonly, strong) id<UIActivityItemsConfigurationReading> activityItemsConfiguration;
+@property (nonatomic, readonly, strong) id<UIActivityItemsConfigurationReading> activityItemsConfiguration NS_SWIFT_NAME(activityItemsConfiguration);
 @end
 
 @protocol UIActivityItemsConfigurationReading <NSObject>
@@ -2866,7 +2869,7 @@ extern id _NSDictionaryOfVariableBindings(id a0, id a1);
 - (void)scrollViewWillBeginDecelerating:(id)a0;
 - (void)scrollViewWillBeginDragging:(id)a0;
 - (void)scrollViewWillBeginZooming:(id)a0 withView:(id)a1;
-- (void)scrollViewWillEndDragging:(id)a0 withVelocity:(CGPoint)a1 targetContentOffset:(CGPoint *)a2;
+- (void)scrollViewWillEndDragging:(id)a0 withVelocity:(CGPoint)a1 targetContentOffset:(inout CGPoint *)a2;
 @end
 
 @protocol UICollectionViewDelegate <UIScrollViewDelegate>
@@ -2942,7 +2945,7 @@ extern id _NSDictionaryOfVariableBindings(id a0, id a1);
 @property (nonatomic, readonly) NSArray *items;
 @property (nonatomic, readonly) NSIndexPath *destinationIndexPath;
 @property (nonatomic, readonly) UICollectionViewDropProposal *proposal;
-@property (nonatomic, readonly) id<UIDropSession> session;
+@property (nonatomic, readonly) id<UIDropSession> session NS_SWIFT_NAME(session);
 @end
 
 @protocol UICollectionViewDropDelegate <NSObject>
@@ -3017,7 +3020,7 @@ extern id _NSDictionaryOfVariableBindings(id a0, id a1);
 @end
 
 @protocol UIContentView <NSObject>
-@property (copy, nonatomic) id<UIContentConfiguration> configuration;
+@property (copy, nonatomic) id<UIContentConfiguration> configuration NS_SWIFT_NAME(configuration);
 @optional
 - (BOOL)supportsConfiguration:(id)a0;
 @end
@@ -3147,7 +3150,7 @@ extern id _NSDictionaryOfVariableBindings(id a0, id a1);
 @protocol UIDropSession <NSProgressReporting, UIDragDropSession>
 - (id)loadObjectsOfClass:(Class)a0 completion:(void (^)(void))a1;
 @property (nonatomic) NSUInteger progressIndicatorStyle;
-@property (nonatomic, readonly) id<UIDragSession> localDragSession;
+@property (nonatomic, readonly) id<UIDragSession> localDragSession NS_SWIFT_NAME(localDragSession);
 @end
 
 @protocol UIDynamicAnimatorDelegate <NSObject>
@@ -3189,8 +3192,8 @@ extern id _NSDictionaryOfVariableBindings(id a0, id a1);
 - (void)setNeedsFocusUpdate;
 - (void)updateFocusIfNeeded;
 @property (copy, nonatomic, readonly) NSArray *preferredFocusEnvironments;
-@property (nonatomic, readonly, strong) id<UIFocusItemContainer> focusItemContainer;
-@property (nonatomic, readonly, weak) id<UIFocusEnvironment> parentFocusEnvironment;
+@property (nonatomic, readonly, strong) id<UIFocusItemContainer> focusItemContainer NS_SWIFT_NAME(focusItemContainer);
+@property (nonatomic, readonly, weak) id<UIFocusEnvironment> parentFocusEnvironment NS_SWIFT_NAME(parentFocusEnvironment);
 @optional
 @property (copy, nonatomic, readonly) NSString *focusGroupIdentifier;
 @property (nonatomic, readonly, weak) UIView *preferredFocusedView;
@@ -3209,7 +3212,7 @@ extern id _NSDictionaryOfVariableBindings(id a0, id a1);
 
 @protocol UIFocusItemContainer <NSObject>
 - (id)focusItemsInRect:(CGRect)a0;
-@property (nonatomic, readonly, strong) id<UICoordinateSpace> coordinateSpace;
+@property (nonatomic, readonly, strong) id<UICoordinateSpace> coordinateSpace NS_SWIFT_NAME(coordinateSpace);
 @end
 
 @protocol UIFocusItemScrollableContainer <UIFocusItemContainer>
@@ -3381,7 +3384,7 @@ extern id _NSDictionaryOfVariableBindings(id a0, id a1);
 @property (nonatomic) NSInteger state;
 @property (nonatomic) NSUInteger attributes;
 @property (nonatomic, readonly) id sender;
-@property (nonatomic, readonly) id<UIPopoverPresentationControllerSourceItem> presentationSourceItem;
+@property (nonatomic, readonly) id<UIPopoverPresentationControllerSourceItem> presentationSourceItem NS_SWIFT_NAME(presentationSourceItem);
 @end
 
 @protocol UIMutableTraits <NSObject>
@@ -3433,7 +3436,7 @@ extern id _NSDictionaryOfVariableBindings(id a0, id a1);
 @optional
 - (BOOL)navigationItem:(id)a0 shouldEndRenamingWithTitle:(id)a1;
 - (BOOL)navigationItemShouldBeginRenaming:(id)a0;
-- (id)navigationItem:(id)a0 willBeginRenamingWithSuggestedTitle:(id)a1 selectedRange:(NSRange *)a2;
+- (id)navigationItem:(id)a0 willBeginRenamingWithSuggestedTitle:(id)a1 selectedRange:(inout NSRange *)a2;
 @end
 
 @protocol UIObjectRestoration
@@ -3441,7 +3444,7 @@ extern id _NSDictionaryOfVariableBindings(id a0, id a1);
 @end
 
 @protocol UIObjectTraitDefinition <UITraitDefinition>
-@property (class, nonatomic, readonly) id<NSObject> defaultValue;
+@property (class, nonatomic, readonly) id<NSObject> defaultValue NS_SWIFT_NAME(defaultValue);
 @end
 
 @protocol UIPageControlProgressDelegate <NSObject>
@@ -3534,14 +3537,14 @@ extern id _NSDictionaryOfVariableBindings(id a0, id a1);
 @protocol UIPopoverControllerDelegate <NSObject>
 @optional
 - (BOOL)popoverControllerShouldDismissPopover:(id)a0;
-- (void)popoverController:(id)a0 willRepositionPopoverToRect:(CGRect *)a1 inView:(id *)a2;
+- (void)popoverController:(id)a0 willRepositionPopoverToRect:(inout CGRect *)a1 inView:(inout id *)a2;
 - (void)popoverControllerDidDismissPopover:(id)a0;
 @end
 
 @protocol UIPopoverPresentationControllerDelegate <UIAdaptivePresentationControllerDelegate>
 @optional
 - (BOOL)popoverPresentationControllerShouldDismissPopover:(id)a0;
-- (void)popoverPresentationController:(id)a0 willRepositionPopoverToRect:(CGRect *)a1 inView:(id *)a2;
+- (void)popoverPresentationController:(id)a0 willRepositionPopoverToRect:(inout CGRect *)a1 inView:(inout id *)a2;
 - (void)popoverPresentationControllerDidDismissPopover:(id)a0;
 - (void)prepareForPopoverPresentation:(id)a0;
 @end
@@ -3830,7 +3833,7 @@ extern id _NSDictionaryOfVariableBindings(id a0, id a1);
 - (void)decodeRestorableStateWithCoder:(id)a0;
 - (void)encodeRestorableStateWithCoder:(id)a0;
 @property (nonatomic, readonly) Class objectRestorationClass;
-@property (nonatomic, readonly) id<UIStateRestoring> restorationParent;
+@property (nonatomic, readonly) id<UIStateRestoring> restorationParent NS_SWIFT_NAME(restorationParent);
 @end
 
 @protocol UITabBarControllerSidebarAnimating <NSObject>
@@ -3961,7 +3964,7 @@ extern id _NSDictionaryOfVariableBindings(id a0, id a1);
 @property (nonatomic, readonly) NSArray *items;
 @property (nonatomic, readonly) NSIndexPath *destinationIndexPath;
 @property (nonatomic, readonly) UITableViewDropProposal *proposal;
-@property (nonatomic, readonly) id<UIDropSession> session;
+@property (nonatomic, readonly) id<UIDropSession> session NS_SWIFT_NAME(session);
 @end
 
 @protocol UITableViewDropDelegate <NSObject>
@@ -4016,7 +4019,7 @@ extern id _NSDictionaryOfVariableBindings(id a0, id a1);
 @property (nonatomic, readonly) NSArray *existingItems;
 @property (nonatomic, readonly) NSArray *suggestedItems;
 @property (nonatomic, readonly) UITextRange *dragRange;
-@property (nonatomic, readonly) id<UIDragSession> dragSession;
+@property (nonatomic, readonly) id<UIDragSession> dragSession NS_SWIFT_NAME(dragSession);
 @property (nonatomic, readonly, getter=isSelected) BOOL selected;
 @end
 
@@ -4045,8 +4048,8 @@ extern id _NSDictionaryOfVariableBindings(id a0, id a1);
 @property (nonatomic, readonly) UITextPosition *beginningOfDocument;
 @property (nonatomic, readonly) UITextPosition *endOfDocument;
 @property (nonatomic, readonly) UITextRange *markedTextRange;
-@property (nonatomic, readonly) id<UITextInputTokenizer> tokenizer;
-@property (nonatomic, weak) id<UITextInputDelegate> inputDelegate;
+@property (nonatomic, readonly) id<UITextInputTokenizer> tokenizer NS_SWIFT_NAME(tokenizer);
+@property (nonatomic, weak) id<UITextInputDelegate> inputDelegate NS_SWIFT_NAME(inputDelegate);
 @optional
 - (BOOL)shouldChangeTextInRange:(id)a0 replacementText:(id)a1;
 - (CGAffineTransform)caretTransformForPosition:(id)a0;
@@ -4087,7 +4090,7 @@ extern id _NSDictionaryOfVariableBindings(id a0, id a1);
 @property (nonatomic) NSInteger textDragOptions;
 @property (nonatomic, readonly) UIDragInteraction *textDragInteraction;
 @property (nonatomic, readonly, getter=isTextDragActive) BOOL textDragActive;
-@property (nonatomic, weak) id<UITextDragDelegate> textDragDelegate;
+@property (nonatomic, weak) id<UITextDragDelegate> textDragDelegate NS_SWIFT_NAME(textDragDelegate);
 @end
 
 @protocol UITextDropDelegate <NSObject>
@@ -4105,18 +4108,18 @@ extern id _NSDictionaryOfVariableBindings(id a0, id a1);
 @protocol UITextDropRequest <NSObject>
 @property (nonatomic, readonly) UITextDropProposal *suggestedProposal;
 @property (nonatomic, readonly) UITextPosition *dropPosition;
-@property (nonatomic, readonly) id<UIDropSession> dropSession;
+@property (nonatomic, readonly) id<UIDropSession> dropSession NS_SWIFT_NAME(dropSession);
 @property (nonatomic, readonly, getter=isSameView) BOOL sameView;
 @end
 
 @protocol UITextPasteConfigurationSupporting <UIPasteConfigurationSupporting>
-@property (nonatomic, weak) id<UITextPasteDelegate> pasteDelegate;
+@property (nonatomic, weak) id<UITextPasteDelegate> pasteDelegate NS_SWIFT_NAME(pasteDelegate);
 @end
 
 @protocol UITextDroppable <UITextInput, UITextPasteConfigurationSupporting>
 @property (nonatomic, readonly) UIDropInteraction *textDropInteraction;
 @property (nonatomic, readonly, getter=isTextDropActive) BOOL textDropActive;
-@property (nonatomic, weak) id<UITextDropDelegate> textDropDelegate;
+@property (nonatomic, weak) id<UITextDropDelegate> textDropDelegate NS_SWIFT_NAME(textDropDelegate);
 @end
 
 @protocol UITextFormattingCoordinatorDelegate <NSObject>
@@ -4183,7 +4186,7 @@ extern id _NSDictionaryOfVariableBindings(id a0, id a1);
 - (void)scrollRangeToVisible:(id)a0 inDocument:(id)a1;
 - (void)willHighlightFoundTextRange:(id)a0 inDocument:(id)a1;
 @property (nonatomic, readonly) BOOL supportsTextReplacement;
-@property (readonly) id<NSObject, NSCopying> selectedTextSearchDocument;
+@property (readonly) id<NSObject, NSCopying> selectedTextSearchDocument NS_SWIFT_NAME(selectedTextSearchDocument);
 @end
 
 @protocol UITextSelectionDisplayInteractionDelegate <NSObject>
@@ -4329,7 +4332,7 @@ extern id _NSDictionaryOfVariableBindings(id a0, id a1);
 @property (nonatomic) CGRect sourceRect;
 @property (nonatomic, readonly) UIGestureRecognizer *previewingGestureRecognizerForFailureRelationship;
 @property (nonatomic, readonly) UIView *sourceView;
-@property (nonatomic, readonly) id<UIViewControllerPreviewingDelegate> delegate;
+@property (nonatomic, readonly) id<UIViewControllerPreviewingDelegate> delegate NS_SWIFT_NAME(delegate);
 @end
 
 @protocol UIViewControllerPreviewingDelegate <NSObject>
