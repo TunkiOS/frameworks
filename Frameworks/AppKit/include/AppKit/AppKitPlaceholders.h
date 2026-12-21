@@ -1951,15 +1951,6 @@ extern const NSNotificationName NSWorkspaceAccessibilityDisplayOptionsDidChangeN
 
 extern void NSAccessibilityRaiseBadArgumentException( id _Null_unspecified element, NSAccessibilityAttributeName _Null_unspecified attribute, id _Null_unspecified value) API_UNAVAILABLE(macCatalyst);
 
-API_UNAVAILABLE(macCatalyst) @interface NSTouch : NSObject<NSCopying>
-@property(readonly, strong) id<NSObject,NSCopying> _Nonnull identity API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSTouchPhase phase API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSPoint normalizedPosition API_UNAVAILABLE(macCatalyst);
-@property(readonly, getter=isResting) BOOL resting API_UNAVAILABLE(macCatalyst);
-@property(readonly, strong, nullable) id device API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSSize deviceSize API_UNAVAILABLE(macCatalyst);
-@end
-
 extern const NSPasteboardType NSPasteboardTypeString API_UNAVAILABLE(macCatalyst);
 
 extern const NSPasteboardType NSPasteboardTypeTabularText API_UNAVAILABLE(macCatalyst);
@@ -2178,11 +2169,6 @@ extern NSString *NSNibOwner API_UNAVAILABLE(macCatalyst);
 
 extern NSString *NSNibTopLevelObjects API_UNAVAILABLE(macCatalyst);
 
-@protocol NSUserInterfaceItemIdentification
-@required
-@property(copy, nullable) NSUserInterfaceItemIdentifier identifier API_UNAVAILABLE(macCatalyst);
-@end
-
 extern NSNotificationName _Nonnull NSAnimationProgressMarkNotification API_UNAVAILABLE(macCatalyst);
 
 extern NSString * _Nonnull NSAnimationProgressMark API_UNAVAILABLE(macCatalyst);
@@ -2199,86 +2185,9 @@ extern NSViewAnimationEffectName _Nonnull NSViewAnimationFadeInEffect API_UNAVAI
 
 extern NSViewAnimationEffectName _Nonnull NSViewAnimationFadeOutEffect API_UNAVAILABLE(macCatalyst);
 
-@protocol NSAnimatablePropertyContainer
-@required
-- (nonnull instancetype)animator API_UNAVAILABLE(macCatalyst);
-@property(readwrite, copy) NSDictionary<NSAnimatablePropertyKey,id> *animations API_UNAVAILABLE(macCatalyst);
-- (nullable id)animationForKey:(nonnull NSAnimatablePropertyKey)key API_UNAVAILABLE(macCatalyst);
-+ (nullable id)defaultAnimationForKey:(nonnull NSAnimatablePropertyKey)key API_UNAVAILABLE(macCatalyst);
-@end
-
 extern NSAnimatablePropertyKey NSAnimationTriggerOrderIn API_UNAVAILABLE(macCatalyst);
 
 extern NSAnimatablePropertyKey NSAnimationTriggerOrderOut API_UNAVAILABLE(macCatalyst);
-
-@protocol NSDraggingInfo<NSObject>
-@required
-@property(readonly, nullable) NSWindow *draggingDestinationWindow API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSDragOperation draggingSourceOperationMask API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSPoint draggingLocation API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSPoint draggedImageLocation API_UNAVAILABLE(macCatalyst);
-@property(readonly, nullable) NSImage *draggedImage API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSPasteboard *draggingPasteboard API_UNAVAILABLE(macCatalyst);
-@property(readonly, nullable) id draggingSource API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSInteger draggingSequenceNumber API_UNAVAILABLE(macCatalyst);
-- (void)slideDraggedImageTo:(NSPoint)screenPoint API_UNAVAILABLE(macCatalyst);
-- (nullable NSArray<NSString *> *)namesOfPromisedFilesDroppedAtDestination:(nonnull NSURL *)dropDestination API_UNAVAILABLE(macCatalyst);
-@property NSDraggingFormation draggingFormation API_UNAVAILABLE(macCatalyst);
-@property BOOL animatesToDestination API_UNAVAILABLE(macCatalyst);
-@property NSInteger numberOfValidItemsForDrop API_UNAVAILABLE(macCatalyst);
-- (void)enumerateDraggingItemsWithOptions:(NSDraggingItemEnumerationOptions)enumOpts forView:(nullable NSView *)view classes:(nonnull NSArray<Class> *)classArray searchOptions:(nonnull NSDictionary<NSPasteboardReadingOptionKey,id> *)searchOptions usingBlock:(nonnull void (^)(NSDraggingItem * _Nonnull __strong, NSInteger, BOOL * _Nonnull))block API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSSpringLoadingHighlight springLoadingHighlight API_UNAVAILABLE(macCatalyst);
-- (void)resetSpringLoading API_UNAVAILABLE(macCatalyst);
-@end
-
-@protocol NSDraggingDestination<NSObject>
-@optional
-- (NSDragOperation)draggingEntered:(nonnull id<NSDraggingInfo>)sender API_UNAVAILABLE(macCatalyst);
-- (NSDragOperation)draggingUpdated:(nonnull id<NSDraggingInfo>)sender API_UNAVAILABLE(macCatalyst);
-- (void)draggingExited:(nullable id<NSDraggingInfo>)sender API_UNAVAILABLE(macCatalyst);
-- (BOOL)prepareForDragOperation:(nonnull id<NSDraggingInfo>)sender API_UNAVAILABLE(macCatalyst);
-- (BOOL)performDragOperation:(nonnull id<NSDraggingInfo>)sender API_UNAVAILABLE(macCatalyst);
-- (void)concludeDragOperation:(nullable id<NSDraggingInfo>)sender API_UNAVAILABLE(macCatalyst);
-- (void)draggingEnded:(nonnull id<NSDraggingInfo>)sender API_UNAVAILABLE(macCatalyst);
-- (BOOL)wantsPeriodicDraggingUpdates API_UNAVAILABLE(macCatalyst);
-- (void)updateDraggingItemsForDrag:(nullable id<NSDraggingInfo>)sender API_UNAVAILABLE(macCatalyst);
-@end
-
-@protocol NSDraggingSource<NSObject>
-@required
-- (NSDragOperation)draggingSession:(nonnull NSDraggingSession *)session sourceOperationMaskForDraggingContext:(NSDraggingContext)context API_UNAVAILABLE(macCatalyst);
-@optional
-- (void)draggingSession:(nonnull NSDraggingSession *)session willBeginAtPoint:(NSPoint)screenPoint API_UNAVAILABLE(macCatalyst);
-- (void)draggingSession:(nonnull NSDraggingSession *)session movedToPoint:(NSPoint)screenPoint API_UNAVAILABLE(macCatalyst);
-- (void)draggingSession:(nonnull NSDraggingSession *)session endedAtPoint:(NSPoint)screenPoint operation:(NSDragOperation)operation API_UNAVAILABLE(macCatalyst);
-- (BOOL)ignoreModifierKeysForDraggingSession:(nonnull NSDraggingSession *)session API_UNAVAILABLE(macCatalyst);
-@end
-
-@protocol NSSpringLoadingDestination<NSObject>
-@required
-- (void)springLoadingActivated:(BOOL)activated draggingInfo:(nonnull id<NSDraggingInfo>)draggingInfo API_UNAVAILABLE(macCatalyst);
-- (void)springLoadingHighlightChanged:(nonnull id<NSDraggingInfo>)draggingInfo API_UNAVAILABLE(macCatalyst);
-@optional
-- (NSSpringLoadingOptions)springLoadingEntered:(nonnull id<NSDraggingInfo>)draggingInfo API_UNAVAILABLE(macCatalyst);
-- (NSSpringLoadingOptions)springLoadingUpdated:(nonnull id<NSDraggingInfo>)draggingInfo API_UNAVAILABLE(macCatalyst);
-- (void)springLoadingExited:(nonnull id<NSDraggingInfo>)draggingInfo API_UNAVAILABLE(macCatalyst);
-- (void)draggingEnded:(nonnull id<NSDraggingInfo>)draggingInfo API_UNAVAILABLE(macCatalyst);
-@end
-
-@protocol NSViewLayerContentScaleDelegate<NSObject>
-@optional
-- (BOOL)layer:(nonnull CALayer *)layer shouldInheritContentsScale:(CGFloat)newScale fromWindow:(nonnull NSWindow *)window API_UNAVAILABLE(macCatalyst);
-@end
-
-@protocol NSViewToolTipOwner<NSObject>
-@required
-- (nonnull NSString *)view:(nonnull NSView *)view stringForToolTip:(NSToolTipTag)tag point:(NSPoint)point userData:(nullable void *)data API_UNAVAILABLE(macCatalyst);
-@end
-
-@protocol NSViewContentSelectionInfo<NSObject>
-@optional
-@property(readonly) NSRect selectionAnchorRect API_UNAVAILABLE(macCatalyst);
-@end
 
 extern const NSViewFullScreenModeOptionKey NSFullScreenModeAllScreens API_UNAVAILABLE(macCatalyst);
 
@@ -2774,30 +2683,6 @@ extern NSNotificationName _Nonnull NSControlTextDidEndEditingNotification API_UN
 
 extern NSNotificationName _Nonnull NSControlTextDidChangeNotification API_UNAVAILABLE(macCatalyst);
 
-API_UNAVAILABLE(macCatalyst) @interface NSUserInterfaceCompressionOptions : NSObject<NSCoding, NSCopying>
-- (nonnull instancetype)init API_UNAVAILABLE(macCatalyst);
-- (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder API_UNAVAILABLE(macCatalyst);
-- (nonnull instancetype)initWithIdentifier:(nonnull NSString *)identifier API_UNAVAILABLE(macCatalyst);
-- (nonnull instancetype)initWithCompressionOptions:(nonnull NSSet<NSUserInterfaceCompressionOptions *> *)options API_UNAVAILABLE(macCatalyst);
-- (BOOL)containsOptions:(nonnull NSUserInterfaceCompressionOptions *)options API_UNAVAILABLE(macCatalyst);
-- (BOOL)intersectsOptions:(nonnull NSUserInterfaceCompressionOptions *)options API_UNAVAILABLE(macCatalyst);
-@property(readonly, getter=isEmpty) BOOL empty API_UNAVAILABLE(macCatalyst);
-- (nonnull NSUserInterfaceCompressionOptions *)optionsByAddingOptions:(nonnull NSUserInterfaceCompressionOptions *)options API_UNAVAILABLE(macCatalyst);
-- (nonnull NSUserInterfaceCompressionOptions *)optionsByRemovingOptions:(nonnull NSUserInterfaceCompressionOptions *)options API_UNAVAILABLE(macCatalyst);
-@property(readonly, copy, class) NSUserInterfaceCompressionOptions * _Nonnull hideImagesOption API_UNAVAILABLE(macCatalyst);
-@property(readonly, copy, class) NSUserInterfaceCompressionOptions * _Nonnull hideTextOption API_UNAVAILABLE(macCatalyst);
-@property(readonly, copy, class) NSUserInterfaceCompressionOptions * _Nonnull reduceMetricsOption API_UNAVAILABLE(macCatalyst);
-@property(readonly, copy, class) NSUserInterfaceCompressionOptions * _Nonnull breakEqualWidthsOption API_UNAVAILABLE(macCatalyst);
-@property(readonly, copy, class) NSUserInterfaceCompressionOptions * _Nonnull standardOptions API_UNAVAILABLE(macCatalyst);
-@end
-
-@protocol NSUserInterfaceCompression
-@required
-- (void)compressWithPrioritizedCompressionOptions:(nonnull NSArray<NSUserInterfaceCompressionOptions *> *)prioritizedOptions API_UNAVAILABLE(macCatalyst);
-- (NSSize)minimumSizeWithPrioritizedCompressionOptions:(nonnull NSArray<NSUserInterfaceCompressionOptions *> *)prioritizedOptions API_UNAVAILABLE(macCatalyst);
-@property(readonly, copy) NSUserInterfaceCompressionOptions * _Nonnull activeCompressionOptions API_UNAVAILABLE(macCatalyst);
-@end
-
 API_UNAVAILABLE(macCatalyst) @interface NSCandidateListTouchBarItem<CandidateType> : NSTouchBarItem
 @property(weak, nullable) NSView<NSTextInputClient> *client API_UNAVAILABLE(macCatalyst);
 @property(weak, nullable) id<NSCandidateListTouchBarItemDelegate> delegate API_UNAVAILABLE(macCatalyst);
@@ -2835,18 +2720,6 @@ extern const NSNotificationName NSPopoverDidShowNotification API_UNAVAILABLE(mac
 extern const NSNotificationName NSPopoverWillCloseNotification API_UNAVAILABLE(macCatalyst);
 
 extern const NSNotificationName NSPopoverDidCloseNotification API_UNAVAILABLE(macCatalyst);
-
-@protocol NSPopoverDelegate<NSObject>
-@optional
-- (BOOL)popoverShouldClose:(nonnull NSPopover *)popover API_UNAVAILABLE(macCatalyst);
-- (BOOL)popoverShouldDetach:(nonnull NSPopover *)popover API_UNAVAILABLE(macCatalyst);
-- (void)popoverDidDetach:(nonnull NSPopover *)popover API_UNAVAILABLE(macCatalyst);
-- (nullable NSWindow *)detachableWindowForPopover:(nonnull NSPopover *)popover API_UNAVAILABLE(macCatalyst);
-- (void)popoverWillShow:(nonnull NSNotification *)notification API_UNAVAILABLE(macCatalyst);
-- (void)popoverDidShow:(nonnull NSNotification *)notification API_UNAVAILABLE(macCatalyst);
-- (void)popoverWillClose:(nonnull NSNotification *)notification API_UNAVAILABLE(macCatalyst);
-- (void)popoverDidClose:(nonnull NSNotification *)notification API_UNAVAILABLE(macCatalyst);
-@end
 
 @protocol NSViewControllerPresentationAnimator<NSObject>
 @required
@@ -3482,24 +3355,6 @@ extern const NSDraggingImageComponentKey NSDraggingImageComponentIconKey API_UNA
 
 extern const NSDraggingImageComponentKey NSDraggingImageComponentLabelKey API_UNAVAILABLE(macCatalyst);
 
-API_UNAVAILABLE(macCatalyst) @interface NSDraggingImageComponent : NSObject
-+ (nonnull NSDraggingImageComponent *)draggingImageComponentWithKey:(nonnull NSDraggingImageComponentKey)key API_UNAVAILABLE(macCatalyst);
-- (nonnull instancetype)initWithKey:(nonnull NSDraggingImageComponentKey)key API_UNAVAILABLE(macCatalyst);
-@property(copy) NSDraggingImageComponentKey _Nonnull key API_UNAVAILABLE(macCatalyst);
-@property(strong, nullable) id contents API_UNAVAILABLE(macCatalyst);
-@property NSRect frame API_UNAVAILABLE(macCatalyst);
-@end
-
-API_UNAVAILABLE(macCatalyst) @interface NSDraggingSession : NSObject
-@property NSDraggingFormation draggingFormation API_UNAVAILABLE(macCatalyst);
-@property BOOL animatesToStartingPositionsOnCancelOrFail API_UNAVAILABLE(macCatalyst);
-@property NSInteger draggingLeaderIndex API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSPasteboard * _Nonnull draggingPasteboard API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSInteger draggingSequenceNumber API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSPoint draggingLocation API_UNAVAILABLE(macCatalyst);
-- (void)enumerateDraggingItemsWithOptions:(NSDraggingItemEnumerationOptions)enumOpts forView:(nullable NSView *)view classes:(nonnull NSArray<Class> *)classArray searchOptions:(nonnull NSDictionary<NSPasteboardReadingOptionKey,id> *)searchOptions usingBlock:(nonnull void (^)(NSDraggingItem * _Nonnull __strong, NSInteger, BOOL * _Nonnull))block API_UNAVAILABLE(macCatalyst);
-@end
-
 @protocol NSFilePromiseProviderDelegate<NSObject>
 @required
 - (nonnull NSString *)filePromiseProvider:(nonnull NSFilePromiseProvider *)filePromiseProvider fileNameForType:(nonnull NSString *)fileType API_UNAVAILABLE(macCatalyst);
@@ -3513,16 +3368,6 @@ API_UNAVAILABLE(macCatalyst) @interface NSFilePromiseReceiver : NSObject<NSPaste
 @property(readonly, copy) NSArray<NSString *> * _Nonnull fileTypes API_UNAVAILABLE(macCatalyst);
 @property(readonly, copy) NSArray<NSString *> * _Nonnull fileNames API_UNAVAILABLE(macCatalyst);
 - (void)receivePromisedFilesAtDestination:(nonnull NSURL *)destinationDir options:(nonnull NSDictionary *)options operationQueue:(nonnull NSOperationQueue *)operationQueue reader:(nonnull void (^)(NSURL * _Nonnull __strong, NSError * _Nullable __strong))reader API_UNAVAILABLE(macCatalyst);
-@end
-
-@protocol NSGestureRecognizerDelegate<NSObject>
-@optional
-- (BOOL)gestureRecognizer:(nonnull NSGestureRecognizer *)gestureRecognizer shouldAttemptToRecognizeWithEvent:(nonnull NSEvent *)event API_UNAVAILABLE(macCatalyst);
-- (BOOL)gestureRecognizerShouldBegin:(nonnull NSGestureRecognizer *)gestureRecognizer API_UNAVAILABLE(macCatalyst);
-- (BOOL)gestureRecognizer:(nonnull NSGestureRecognizer *)gestureRecognizer shouldRecognizeSimultaneouslyWithGestureRecognizer:(nonnull NSGestureRecognizer *)otherGestureRecognizer API_UNAVAILABLE(macCatalyst);
-- (BOOL)gestureRecognizer:(nonnull NSGestureRecognizer *)gestureRecognizer shouldRequireFailureOfGestureRecognizer:(nonnull NSGestureRecognizer *)otherGestureRecognizer API_UNAVAILABLE(macCatalyst);
-- (BOOL)gestureRecognizer:(nonnull NSGestureRecognizer *)gestureRecognizer shouldBeRequiredToFailByGestureRecognizer:(nonnull NSGestureRecognizer *)otherGestureRecognizer API_UNAVAILABLE(macCatalyst);
-- (BOOL)gestureRecognizer:(nonnull NSGestureRecognizer *)gestureRecognizer shouldReceiveTouch:(nonnull NSTouch *)touch API_UNAVAILABLE(macCatalyst);
 @end
 
 extern NSDictionary<NSString *,id> * _Nonnull _NSDictionaryOfVariableBindings( NSString * _Nonnull commaSeparatedKeysString, id _Nullable firstValue, ...) API_UNAVAILABLE(macCatalyst);
@@ -4225,16 +4070,6 @@ API_UNAVAILABLE(macCatalyst) @interface NSPDFPanel : NSObject
 - (void)beginSheetWithPDFInfo:(nonnull NSPDFInfo *)pdfInfo modalForWindow:(nullable NSWindow *)docWindow completionHandler:(nonnull void (^)(NSInteger))completionHandler API_UNAVAILABLE(macCatalyst);
 @end
 
-API_UNAVAILABLE(macCatalyst) @interface NSRefreshController : NSObject
-@property(readonly) BOOL isRefreshing API_UNAVAILABLE(macCatalyst);
-@property(strong, nullable) NSColor *tintColor API_UNAVAILABLE(macCatalyst);
-@property(copy, nullable) NSAttributedString *attributedTitle API_UNAVAILABLE(macCatalyst);
-@property(weak, nullable) id target API_UNAVAILABLE(macCatalyst);
-@property(nullable) SEL action API_UNAVAILABLE(macCatalyst);
-- (void)beginRefreshing API_UNAVAILABLE(macCatalyst);
-- (void)endRefreshing API_UNAVAILABLE(macCatalyst);
-@end
-
 API_UNAVAILABLE(macCatalyst) @interface NSMediaLibraryBrowserController : NSObject
 @property(readonly, strong, class) NSMediaLibraryBrowserController * _Nonnull sharedMediaLibraryBrowserController API_UNAVAILABLE(macCatalyst);
 @property(getter=isVisible) BOOL visible API_UNAVAILABLE(macCatalyst);
@@ -4285,15 +4120,6 @@ API_UNAVAILABLE(macCatalyst) @interface NSTextFinder : NSObject<NSCoding>
 - (nullable NSArray<NSValue *> *)rectsForCharacterRange:(NSRange)range API_UNAVAILABLE(macCatalyst);
 @property(readonly, copy) NSArray<NSValue *> * _Nonnull visibleCharacterRanges API_UNAVAILABLE(macCatalyst);
 - (void)drawCharactersInRange:(NSRange)range forContentView:(nonnull NSView *)view API_UNAVAILABLE(macCatalyst);
-@end
-
-@protocol NSTextFinderBarContainer<NSObject>
-@required
-@property(strong, nullable) NSView *findBarView API_UNAVAILABLE(macCatalyst);
-@property(getter=isFindBarVisible) BOOL findBarVisible API_UNAVAILABLE(macCatalyst);
-- (void)findBarViewDidChangeHeight API_UNAVAILABLE(macCatalyst);
-@optional
-- (nullable NSView *)contentView API_UNAVAILABLE(macCatalyst);
 @end
 
 extern const NSNotificationName NSScrollViewWillStartLiveMagnifyNotification API_UNAVAILABLE(macCatalyst);
@@ -4750,18 +4576,6 @@ API_UNAVAILABLE(macCatalyst) @interface NSTokenField : NSTextField
 @property(readonly, copy, class) NSCharacterSet * _Nonnull defaultTokenizingCharacterSet API_UNAVAILABLE(macCatalyst);
 @end
 
-@protocol NSToolbarDelegate<NSObject>
-@optional
-- (nullable NSToolbarItem *)toolbar:(nonnull NSToolbar *)toolbar itemForItemIdentifier:(nonnull NSToolbarItemIdentifier)itemIdentifier willBeInsertedIntoToolbar:(BOOL)flag;
-- (nonnull NSArray<NSToolbarItemIdentifier> *)toolbarDefaultItemIdentifiers:(nonnull NSToolbar *)toolbar;
-- (nonnull NSArray<NSToolbarItemIdentifier> *)toolbarAllowedItemIdentifiers:(nonnull NSToolbar *)toolbar;
-- (nonnull NSArray<NSToolbarItemIdentifier> *)toolbarSelectableItemIdentifiers:(nonnull NSToolbar *)toolbar;
-- (nonnull NSSet<NSToolbarItemIdentifier> *)toolbarImmovableItemIdentifiers:(nonnull NSToolbar *)toolbar;
-- (BOOL)toolbar:(nonnull NSToolbar *)toolbar itemIdentifier:(nonnull NSToolbarItemIdentifier)itemIdentifier canBeInsertedAtIndex:(NSInteger)index;
-- (void)toolbarWillAddItem:(nonnull NSNotification *)notification;
-- (void)toolbarDidRemoveItem:(nonnull NSNotification *)notification;
-@end
-
 @protocol NSToolbarItemValidation<NSObject>
 @required
 - (BOOL)validateToolbarItem:(nonnull NSToolbarItem *)item API_UNAVAILABLE(macCatalyst);
@@ -4770,57 +4584,6 @@ API_UNAVAILABLE(macCatalyst) @interface NSTokenField : NSTextField
 @protocol NSCloudSharingValidation<NSObject>
 @required
 - (nullable CKShare *)cloudShareForUserInterfaceItem:(nonnull id<NSValidatedUserInterfaceItem>)item API_UNAVAILABLE(macCatalyst);
-@end
-
-@interface NSViewCornerRadius : NSObject<NSCopying>
-+ (nonnull NSViewCornerRadius *)fixedRadius:(CGFloat)radius __attribute__((swift_name("fixed(_:)")));
-+ (nonnull NSViewCornerRadius *)containerConcentricRadiusWithMinimum:(CGFloat)minimumRadius __attribute__((swift_name("containerConcentric(_:)")));
-@property(readonly, copy, class) NSViewCornerRadius *containerConcentricRadius;
-@end
-
-API_UNAVAILABLE(macCatalyst) @interface NSViewCornerConfiguration : NSObject
-+ (nonnull NSViewCornerConfiguration *)configurationWithRadius:(nonnull NSViewCornerRadius *)radius __attribute__((swift_name("corners(radius:)"))) API_UNAVAILABLE(macCatalyst);
-+ (nonnull NSViewCornerConfiguration *)configurationWithTopLeftRadius:(nullable NSViewCornerRadius *)topLeftRadius topRightRadius:(nullable NSViewCornerRadius *)topRightRadius bottomLeftRadius:(nullable NSViewCornerRadius *)bottomLeftRadius bottomRightRadius:(nullable NSViewCornerRadius *)bottomRightRadius __attribute__((swift_name("corners(topLeftRadius:topRightRadius:bottomLeftRadius:bottomRightRadius:)"))) API_UNAVAILABLE(macCatalyst);
-@property(readonly, copy, class) NSViewCornerConfiguration *capsuleCornerConfiguration API_UNAVAILABLE(macCatalyst);
-+ (nonnull NSViewCornerConfiguration *)capsuleCornerConfigurationWithMaximumRadius:(CGFloat)maximumRadius __attribute__((swift_name("capsule(maximumRadius:)"))) API_UNAVAILABLE(macCatalyst);
-+ (nonnull NSViewCornerConfiguration *)configurationWithUniformRadius:(nonnull NSViewCornerRadius *)radius __attribute__((swift_name("uniformCorners(radius:)"))) API_UNAVAILABLE(macCatalyst);
-+ (nonnull NSViewCornerConfiguration *)configurationWithUniformRadius:(nonnull NSViewCornerRadius *)radius topLeftRadius:(nullable NSViewCornerRadius *)topLeftRadius topRightRadius:(nullable NSViewCornerRadius *)topRightRadius bottomLeftRadius:(nullable NSViewCornerRadius *)bottomLeftRadius bottomRightRadius:(nullable NSViewCornerRadius *)bottomRightRadius __attribute__((swift_name("uniformCorners(radius:topLeftRadius:topRightRadius:bottomLeftRadius:bottomRightRadius:)"))) API_UNAVAILABLE(macCatalyst);
-+ (nonnull NSViewCornerConfiguration *)configurationWithUniformTopRadius:(nonnull NSViewCornerRadius *)topRadius bottomRadius:(nonnull NSViewCornerRadius *)bottomRadius __attribute__((swift_name("uniformEdges(topRadius:bottomRadius:)"))) API_UNAVAILABLE(macCatalyst);
-+ (nonnull NSViewCornerConfiguration *)configurationWithUniformLeftRadius:(nonnull NSViewCornerRadius *)leftRadius rightRadius:(nonnull NSViewCornerRadius *)rightRadius __attribute__((swift_name("uniformEdges(leftRadius:rightRadius:)"))) API_UNAVAILABLE(macCatalyst);
-+ (nonnull NSViewCornerConfiguration *)configurationWithUniformTopRadius:(nonnull NSViewCornerRadius *)topRadius bottomLeftRadius:(nullable NSViewCornerRadius *)bottomLeftRadius bottomRightRadius:(nullable NSViewCornerRadius *)bottomRightRadius __attribute__((swift_name("uniformTopRadius(_:bottomLeftRadius:bottomRightRadius:)"))) API_UNAVAILABLE(macCatalyst);
-+ (nonnull NSViewCornerConfiguration *)configurationWithUniformBottomRadius:(nonnull NSViewCornerRadius *)bottomRadius topLeftRadius:(nullable NSViewCornerRadius *)topLeftRadius topRightRadius:(nullable NSViewCornerRadius *)topRightRadius __attribute__((swift_name("uniformBottomRadius(_:topLeftRadius:topRightRadius:)"))) API_UNAVAILABLE(macCatalyst);
-+ (nonnull NSViewCornerConfiguration *)configurationWithUniformLeftRadius:(nonnull NSViewCornerRadius *)leftRadius topRightRadius:(nullable NSViewCornerRadius *)topRightRadius bottomRightRadius:(nullable NSViewCornerRadius *)bottomRightRadius __attribute__((swift_name("uniformLeftRadius(_:topRightRadius:bottomRightRadius:)"))) API_UNAVAILABLE(macCatalyst);
-+ (nonnull NSViewCornerConfiguration *)configurationWithUniformRightRadius:(nonnull NSViewCornerRadius *)rightRadius topLeftRadius:(nullable NSViewCornerRadius *)topLeftRadius bottomLeftRadius:(nullable NSViewCornerRadius *)bottomLeftRadius __attribute__((swift_name("uniformRightRadius(_:topLeftRadius:bottomLeftRadius:)"))) API_UNAVAILABLE(macCatalyst);
-@end
-
-API_UNAVAILABLE(macCatalyst) @interface NSViewCornerRadii : NSObject<NSCopying>
-@property(readonly) CGFloat topLeft API_UNAVAILABLE(macCatalyst);
-@property(readonly) CGFloat topRight API_UNAVAILABLE(macCatalyst);
-@property(readonly) CGFloat bottomLeft API_UNAVAILABLE(macCatalyst);
-@property(readonly) CGFloat bottomRight API_UNAVAILABLE(macCatalyst);
-@end
-
-API_UNAVAILABLE(macCatalyst) @interface NSViewLayoutRegion : NSObject
-+ (nonnull NSViewLayoutRegion *)safeAreaLayoutRegionWithCornerAdaptation:(NSViewLayoutRegionAdaptivityAxis)adaptivityAxis API_UNAVAILABLE(macCatalyst);
-+ (nonnull NSViewLayoutRegion *)marginsLayoutRegionWithCornerAdaptation:(NSViewLayoutRegionAdaptivityAxis)adaptivityAxis API_UNAVAILABLE(macCatalyst);
-@end
-
-API_UNAVAILABLE(macCatalyst) @interface NSWindowTab : NSObject
-@property(copy, null_resettable) NSString *title API_UNAVAILABLE(macCatalyst);
-@property(copy, nullable) NSAttributedString *attributedTitle API_UNAVAILABLE(macCatalyst);
-@property(copy, null_resettable) NSString *toolTip API_UNAVAILABLE(macCatalyst);
-@property(strong, nullable) NSView *accessoryView API_UNAVAILABLE(macCatalyst);
-@end
-
-API_UNAVAILABLE(macCatalyst) @interface NSWindowTabGroup : NSObject
-@property(readonly, copy) NSWindowTabbingIdentifier _Nonnull identifier API_UNAVAILABLE(macCatalyst);
-@property(readonly, copy) NSArray<NSWindow *> * _Nonnull windows API_UNAVAILABLE(macCatalyst);
-@property(getter=isOverviewVisible) BOOL overviewVisible API_UNAVAILABLE(macCatalyst);
-@property(readonly, getter=isTabBarVisible) BOOL tabBarVisible API_UNAVAILABLE(macCatalyst);
-@property(weak) NSWindow * _Nullable selectedWindow API_UNAVAILABLE(macCatalyst);
-- (void)addWindow:(nonnull NSWindow *)window API_UNAVAILABLE(macCatalyst);
-- (void)insertWindow:(nonnull NSWindow *)window atIndex:(NSInteger)index API_UNAVAILABLE(macCatalyst);
-- (void)removeWindow:(nonnull NSWindow *)window API_UNAVAILABLE(macCatalyst);
 @end
 
 extern NSNotificationName _Nonnull NSComboBoxWillPopUpNotification API_UNAVAILABLE(macCatalyst);
@@ -5587,34 +5350,6 @@ extern NSString *const NSTypeIdentifierPhoneNumberText;
 
 extern NSString *const NSTypeIdentifierTransitInformationText;
 
-@protocol NSHapticFeedbackPerformer<NSObject>
-@required
-- (void)performFeedbackPattern:(NSHapticFeedbackPattern)pattern performanceTime:(NSHapticFeedbackPerformanceTime)performanceTime API_UNAVAILABLE(macCatalyst);
-@end
-
-API_UNAVAILABLE(macCatalyst) @interface NSHapticFeedbackManager : NSObject
-@property(readonly, strong, class) id<NSHapticFeedbackPerformer> _Nonnull defaultPerformer API_UNAVAILABLE(macCatalyst);
-@end
-
-@protocol NSAlignmentFeedbackToken<NSObject>
-@end
-
-API_UNAVAILABLE(macCatalyst) @interface NSAlignmentFeedbackFilter : NSObject
-@property(readonly, class) NSEventMask inputEventMask API_UNAVAILABLE(macCatalyst);
-- (void)updateWithEvent:(nonnull NSEvent *)event API_UNAVAILABLE(macCatalyst);
-- (void)updateWithPanRecognizer:(nonnull NSPanGestureRecognizer *)panRecognizer API_UNAVAILABLE(macCatalyst);
-- (nullable id<NSAlignmentFeedbackToken>)alignmentFeedbackTokenForMovementInView:(nullable NSView *)view previousPoint:(NSPoint)previousPoint alignedPoint:(NSPoint)alignedPoint defaultPoint:(NSPoint)defaultPoint API_UNAVAILABLE(macCatalyst);
-- (nullable id<NSAlignmentFeedbackToken>)alignmentFeedbackTokenForHorizontalMovementInView:(nullable NSView *)view previousX:(CGFloat)previousX alignedX:(CGFloat)alignedX defaultX:(CGFloat)defaultX API_UNAVAILABLE(macCatalyst);
-- (nullable id<NSAlignmentFeedbackToken>)alignmentFeedbackTokenForVerticalMovementInView:(nullable NSView *)view previousY:(CGFloat)previousY alignedY:(CGFloat)alignedY defaultY:(CGFloat)defaultY API_UNAVAILABLE(macCatalyst);
-- (void)performFeedback:(nonnull NSArray<id<NSAlignmentFeedbackToken>> *)alignmentFeedbackTokens performanceTime:(NSHapticFeedbackPerformanceTime)performanceTime API_UNAVAILABLE(macCatalyst);
-@end
-
-API_UNAVAILABLE(macCatalyst) @interface NSPressureConfiguration : NSObject
-@property(readonly) NSPressureBehavior pressureBehavior API_UNAVAILABLE(macCatalyst);
-- (nonnull instancetype)initWithPressureBehavior:(NSPressureBehavior)pressureBehavior API_UNAVAILABLE(macCatalyst);
-- (void)set API_UNAVAILABLE(macCatalyst);
-@end
-
 @interface NSButtonTouchBarItem : NSTouchBarItem
 + (nonnull instancetype)buttonTouchBarItemWithIdentifier:(nonnull NSTouchBarItemIdentifier)identifier title:(nonnull NSString *)title target:(nullable id)target action:(nullable SEL)action;
 #if !TARGET_OS_IPHONE
@@ -5926,9 +5661,6 @@ API_UNAVAILABLE(macCatalyst) @interface NSTextPreview : NSObject
 @end
 #endif
 
-@interface NSCursor (AppKitProtocols) <NSSecureCoding>
-@end
-
 @interface NSDocument (AppKitProtocols) <NSEditorRegistration, NSFilePresenter, NSMenuItemValidation, NSUserActivityRestoring, NSUserInterfaceValidations>
 @end
 
@@ -5936,9 +5668,6 @@ API_UNAVAILABLE(macCatalyst) @interface NSTextPreview : NSObject
 @end
 
 @interface NSDrawer (AppKitProtocols) <NSAccessibility, NSAccessibilityElement>
-@end
-
-@interface NSEvent (AppKitProtocols) <NSCoding, NSCopying>
 @end
 
 @interface NSFont (AppKitProtocols) <NSSecureCoding>
@@ -5968,12 +5697,6 @@ API_UNAVAILABLE(macCatalyst) @interface NSTextPreview : NSObject
 @end
 
 @interface NSImageView (AppKitProtocols) <NSAccessibilityImage, NSMenuItemValidation>
-@end
-
-@interface NSLayoutConstraint (AppKitProtocols) <NSAnimatablePropertyContainer>
-@end
-
-@interface NSLayoutGuide (AppKitProtocols) <NSCoding, NSUserInterfaceItemIdentification>
 @end
 
 @interface NSLayoutManager (AppKitProtocols) <NSGlyphStorage>
@@ -6009,16 +5732,10 @@ API_UNAVAILABLE(macCatalyst) @interface NSTextPreview : NSObject
 @interface NSPathCell (AppKitProtocols) <NSMenuItemValidation, NSOpenSavePanelDelegate>
 @end
 
-@interface NSPopover (AppKitProtocols) <NSAccessibility, NSAccessibilityElement, NSAppearanceCustomization>
+@interface NSPopover (AppKitProtocols) <NSAccessibility, NSAccessibilityElement>
 @end
 
 @interface NSProgressIndicator (AppKitProtocols) <NSAccessibilityProgressIndicator>
-@end
-
-@interface NSResponder (AppKitProtocols) <NSCoding, NSStandardKeyBindingResponding, NSUserActivityRestoring>
-@end
-
-@interface NSScrollView (AppKitProtocols) <NSTextFinderBarContainer>
 @end
 
 @interface NSScrubberLayout (AppKitProtocols) <NSCoding>
@@ -6035,9 +5752,6 @@ API_UNAVAILABLE(macCatalyst) @interface NSTextPreview : NSObject
 @end
 #endif
 
-@interface NSSplitViewController (AppKitProtocols) <NSUserInterfaceValidations>
-@end
-
 @interface NSSplitViewItem (AppKitProtocols) <NSAnimatablePropertyContainer, NSCoding>
 @end
 
@@ -6051,9 +5765,6 @@ API_UNAVAILABLE(macCatalyst) @interface NSTextPreview : NSObject
 @end
 
 @interface NSSwitch (AppKitProtocols) <NSAccessibilitySwitch>
-@end
-
-@interface NSTabViewController (AppKitProtocols) <NSToolbarDelegate>
 @end
 
 @interface NSTabViewItem (AppKitProtocols) <NSCoding>
@@ -6104,25 +5815,16 @@ API_UNAVAILABLE(macCatalyst) @interface NSTextPreview : NSObject
 @interface NSTextView (AppKitProtocols) <NSAccessibilityNavigableStaticText, NSCandidateListTouchBarItemDelegate, NSColorChanging, NSDraggingSource, NSMenuItemValidation, NSStandardKeyBindingResponding, NSTextContent, NSTextInput, NSTextInputClient, NSTextLayoutOrientationProvider, NSTextViewportLayoutControllerDelegate, NSTouchBarDelegate, NSUserInterfaceValidations>
 @end
 
-@interface NSTitlebarAccessoryViewController (AppKitProtocols) <NSAnimatablePropertyContainer, NSAnimationDelegate>
-@end
-
 @interface NSTrackingArea (AppKitProtocols) <NSCoding, NSCopying>
 @end
 
 @interface NSURL (AppKitProtocols) <NSPasteboardReading, NSPasteboardWriting>
 @end
 
-@interface NSView (AppKitProtocols) <NSAccessibility, NSAccessibilityElement, NSAnimatablePropertyContainer, NSDraggingDestination, NSUserInterfaceItemIdentification>
+@interface NSView (AppKitProtocols) <NSAccessibility, NSAccessibilityElement>
 @end
 
-@interface NSViewController (AppKitProtocols) <NSEditor, NSExtensionRequestHandling, NSSeguePerforming, NSUserInterfaceItemIdentification>
-@end
-
-@interface NSWindow (AppKitProtocols) <NSAccessibility, NSAccessibilityElement, NSAnimatablePropertyContainer, NSMenuItemValidation, NSUserInterfaceItemIdentification, NSUserInterfaceValidations>
-@end
-
-@interface NSWindowController (AppKitProtocols) <NSSeguePerforming>
+@interface NSWindow (AppKitProtocols) <NSAccessibility, NSAccessibilityElement>
 @end
 
 @interface CIColor (AppKitPlaceholders)
@@ -6169,31 +5871,6 @@ API_UNAVAILABLE(macCatalyst) @interface NSTextPreview : NSObject
 @property(readonly, strong, nullable) NSAttributedString *richTextSource API_UNAVAILABLE(macCatalyst);
 @end
 
-@interface NSApplication (AppKitPlaceholders)
-@property(readonly) BOOL applicationShouldSuppressHighDynamicRangeContent API_UNAVAILABLE(macCatalyst);
-- (void)yieldActivationToApplicationWithBundleIdentifier:(nonnull NSString *)bundleIdentifier __attribute__((swift_name("yieldActivation(toApplicationWithBundleIdentifier:)"))) API_UNAVAILABLE(macCatalyst);
-+ (void)detachDrawingThread:(nonnull SEL)selector toTarget:(nonnull id)target withObject:(nullable id)argument API_UNAVAILABLE(macCatalyst);
-- (void)orderFrontCharacterPalette:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (BOOL)tryToPerform:(nonnull SEL)action with:(nullable id)object API_UNAVAILABLE(macCatalyst);
-- (nullable id)validRequestorForSendType:(nullable NSPasteboardType)sendType returnType:(nullable NSPasteboardType)returnType API_UNAVAILABLE(macCatalyst);
-- (void)removeWindowsItem:(nonnull NSWindow *)win API_UNAVAILABLE(macCatalyst);
-- (void)addWindowsItem:(nonnull NSWindow *)win title:(nonnull NSString *)string filename:(BOOL)isFilename API_UNAVAILABLE(macCatalyst);
-- (void)updateWindowsItem:(nonnull NSWindow *)win API_UNAVAILABLE(macCatalyst);
-- (void)disableRelaunchOnLogin API_UNAVAILABLE(macCatalyst);
-- (void)enableRelaunchOnLogin API_UNAVAILABLE(macCatalyst);
-- (NSInteger)runModalForWindow:(null_unspecified NSWindow *)window relativeToWindow:(null_unspecified NSWindow *)docWindow API_UNAVAILABLE(macCatalyst);
-- (nonnull NSModalSession)beginModalSessionForWindow:(null_unspecified NSWindow *)window relativeToWindow:(null_unspecified NSWindow *)docWindow API_UNAVAILABLE(macCatalyst);
-- (void)application:(null_unspecified NSApplication *)sender printFiles:(null_unspecified NSArray<NSString *> *)filenames API_UNAVAILABLE(macCatalyst);
-- (void)activateContextHelpMode:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)showHelp:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)toggleTouchBarCustomizationPalette:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)runPageLayout:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (BOOL)searchString:(nonnull NSString *)searchString inUserInterfaceItemString:(nonnull NSString *)stringToSearch searchRange:(NSRange)searchRange foundRange:(nullable NSRange *)foundRange API_UNAVAILABLE(macCatalyst);
-- (BOOL)restoreWindowWithIdentifier:(nonnull NSUserInterfaceItemIdentifier)identifier state:(nonnull NSCoder *)state completionHandler:(nonnull void (^)(NSWindow * _Nullable __strong, NSError * _Nullable __strong))completionHandler API_UNAVAILABLE(macCatalyst);
-- (void)extendStateRestoration API_UNAVAILABLE(macCatalyst);
-- (void)completeStateRestoration API_UNAVAILABLE(macCatalyst);
-@end
-
 @interface NSBezierPath (AppKitPlaceholders)
 + (nonnull NSBezierPath *)bezierPathWithCGPath:(nonnull CGPathRef)cgPath API_UNAVAILABLE(macCatalyst);
 + (void)drawPackedGlyphs:(nonnull const char *)packedGlyphs atPoint:(NSPoint)point API_UNAVAILABLE(macCatalyst);
@@ -6223,10 +5900,6 @@ API_UNAVAILABLE(macCatalyst) @interface NSTextPreview : NSObject
 + (nullable NSData *)representationOfImageRepsInArray:(nonnull NSArray<NSImageRep *> *)imageReps usingType:(NSBitmapImageFileType)storageType properties:(nonnull NSDictionary<NSBitmapImageRepPropertyKey,id> *)properties API_UNAVAILABLE(macCatalyst);
 - (void)setProperty:(nonnull NSBitmapImageRepPropertyKey)property withValue:(nullable id)value API_UNAVAILABLE(macCatalyst);
 - (nullable id)valueForProperty:(nonnull NSBitmapImageRepPropertyKey)property API_UNAVAILABLE(macCatalyst);
-@end
-
-@interface NSBox (AppKitPlaceholders)
-- (void)setTitleWithMnemonic:(null_unspecified NSString *)stringWithAmpersand API_UNAVAILABLE(macCatalyst);
 @end
 
 @interface NSBrowser (AppKitPlaceholders)
@@ -6368,18 +6041,6 @@ API_UNAVAILABLE(macCatalyst) @interface NSTextPreview : NSObject
 @property(weak, nullable) id<NSComboBoxDelegate> delegate API_UNAVAILABLE(macCatalyst);
 @end
 
-@interface NSCursor (AppKitPlaceholders)
-- (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder;
-@property(readonly, strong, class) NSCursor *zoomInCursor;
-@property(readonly, strong, class) NSCursor *zoomOutCursor;
-@property(readonly, strong, class) NSCursor *columnResizeCursor;
-+ (nonnull NSCursor *)columnResizeCursorInDirections:(NSHorizontalDirections)directions;
-@property(readonly, strong, class) NSCursor *rowResizeCursor;
-+ (nonnull NSCursor *)rowResizeCursorInDirections:(NSVerticalDirections)directions;
-+ (nonnull NSCursor *)frameResizeCursorFromPosition:(NSCursorFrameResizePosition)position inDirections:(NSCursorFrameResizeDirections)directions;
-- (nonnull instancetype)initWithImage:(nonnull NSImage *)newImage foregroundColorHint:(nullable NSColor *)fg backgroundColorHint:(nullable NSColor *)bg hotSpot:(NSPoint)hotSpot API_UNAVAILABLE(macCatalyst);
-@end
-
 @interface NSDatePicker (AppKitPlaceholders)
 @property(copy) NSColor * _Nonnull backgroundColor API_UNAVAILABLE(macCatalyst);
 @property(copy) NSColor * _Nonnull textColor API_UNAVAILABLE(macCatalyst);
@@ -6461,38 +6122,6 @@ API_UNAVAILABLE(macCatalyst) @interface NSTextPreview : NSObject
 - (void)presentError:(nonnull NSError *)error modalForWindow:(nonnull NSWindow *)window delegate:(nullable id)delegate didPresentSelector:(nullable SEL)didPresentSelector contextInfo:(nullable void *)contextInfo API_UNAVAILABLE(macCatalyst);
 @end
 
-@interface NSEvent (AppKitPlaceholders)
-@property(readonly, nullable) const void *eventRef API_UNAVAILABLE(macCatalyst);
-+ (nullable NSEvent *)eventWithEventRef:(nonnull const void *)eventRef API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSInteger absoluteX API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSInteger absoluteY API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSInteger absoluteZ API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSEventButtonMask buttonMask API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSPoint tilt API_UNAVAILABLE(macCatalyst);
-@property(readonly) float tangentialPressure API_UNAVAILABLE(macCatalyst);
-@property(readonly, strong) id _Nonnull vendorDefined API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSUInteger vendorID API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSUInteger tabletID API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSUInteger pointingDeviceID API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSUInteger systemTabletID API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSUInteger vendorPointingDeviceType API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSUInteger pointingDeviceSerialNumber API_UNAVAILABLE(macCatalyst);
-@property(readonly) unsigned long long uniqueID API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSUInteger capabilityMask API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSPointingDeviceType pointingDeviceType API_UNAVAILABLE(macCatalyst);
-@property(readonly, getter=isEnteringProximity) BOOL enteringProximity API_UNAVAILABLE(macCatalyst);
-- (nonnull NSSet<NSTouch *> *)touchesMatchingPhase:(NSTouchPhase)phase inView:(nullable NSView *)view API_UNAVAILABLE(macCatalyst);
-- (nonnull NSSet<NSTouch *> *)touchesForView:(nonnull NSView *)view API_UNAVAILABLE(macCatalyst);
-- (nonnull NSArray<NSTouch *> *)coalescedTouchesForTouch:(nonnull NSTouch *)touch API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSInteger stage API_UNAVAILABLE(macCatalyst);
-@property(readonly) CGFloat stageTransition API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSEventMask associatedEventsMask API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSPressureBehavior pressureBehavior API_UNAVAILABLE(macCatalyst);
-@property(readonly, getter=isTouchSwipeNavigationEnabled, class) BOOL touchSwipeNavigationEnabled API_UNAVAILABLE(macCatalyst);
-- (void)trackSwipeEventWithOptions:(NSEventSwipeTrackingOptions)options dampenAmountThresholdMin:(CGFloat)minDampenThreshold max:(CGFloat)maxDampenThreshold usingHandler:(nonnull void (^)(CGFloat, NSEventPhase, BOOL, BOOL * _Nonnull))trackingHandler API_UNAVAILABLE(macCatalyst);
-+ (nullable NSEvent *)enterExitEventWithType:(NSEventType)type location:(NSPoint)location modifierFlags:(NSEventModifierFlags)flags timestamp:(NSTimeInterval)time windowNumber:(NSInteger)wNum context:(nullable NSGraphicsContext *)unusedPassNil eventNumber:(NSInteger)eNum trackingNumber:(NSInteger)tNum userData:(nullable void *)data API_UNAVAILABLE(macCatalyst);
-@end
-
 @interface NSFileWrapper (AppKitPlaceholders)
 @property(strong, nullable) NSImage *icon API_UNAVAILABLE(macCatalyst);
 @end
@@ -6520,43 +6149,6 @@ API_UNAVAILABLE(macCatalyst) @interface NSTextPreview : NSObject
 
 @interface NSFontDescriptor (AppKitPlaceholders)
 + (nonnull NSFontDescriptor *)preferredFontDescriptorForTextStyle:(nonnull NSFontTextStyle)style options:(nonnull NSDictionary<NSFontTextStyleOptionKey,id> *)options API_UNAVAILABLE(macCatalyst);
-@end
-
-@interface NSGestureRecognizer (AppKitPlaceholders)
-@property(strong) NSPressureConfiguration *pressureConfiguration API_UNAVAILABLE(macCatalyst);
-@property(getter=isCancellableByScrollGesture) BOOL cancellableByScrollGesture API_UNAVAILABLE(macCatalyst);
-@property(copy, nullable) NSString *name API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSEventModifierFlags modifierFlags API_UNAVAILABLE(macCatalyst);
-- (BOOL)canPreventGestureRecognizer:(nonnull NSGestureRecognizer *)preventedGestureRecognizer API_UNAVAILABLE(macCatalyst);
-- (BOOL)canBePreventedByGestureRecognizer:(nonnull NSGestureRecognizer *)preventingGestureRecognizer API_UNAVAILABLE(macCatalyst);
-- (BOOL)shouldRequireFailureOfGestureRecognizer:(nonnull NSGestureRecognizer *)otherGestureRecognizer API_UNAVAILABLE(macCatalyst);
-- (BOOL)shouldBeRequiredToFailByGestureRecognizer:(nonnull NSGestureRecognizer *)otherGestureRecognizer API_UNAVAILABLE(macCatalyst);
-- (void)mouseDown:(nonnull NSEvent *)event API_UNAVAILABLE(macCatalyst);
-- (void)rightMouseDown:(nonnull NSEvent *)event API_UNAVAILABLE(macCatalyst);
-- (void)otherMouseDown:(nonnull NSEvent *)event API_UNAVAILABLE(macCatalyst);
-- (void)mouseUp:(nonnull NSEvent *)event API_UNAVAILABLE(macCatalyst);
-- (void)rightMouseUp:(nonnull NSEvent *)event API_UNAVAILABLE(macCatalyst);
-- (void)otherMouseUp:(nonnull NSEvent *)event API_UNAVAILABLE(macCatalyst);
-- (void)mouseDragged:(nonnull NSEvent *)event API_UNAVAILABLE(macCatalyst);
-- (void)rightMouseDragged:(nonnull NSEvent *)event API_UNAVAILABLE(macCatalyst);
-- (void)otherMouseDragged:(nonnull NSEvent *)event API_UNAVAILABLE(macCatalyst);
-- (void)mouseCancelled:(nonnull NSEvent *)event API_UNAVAILABLE(macCatalyst);
-- (void)keyDown:(nonnull NSEvent *)event API_UNAVAILABLE(macCatalyst);
-- (void)keyUp:(nonnull NSEvent *)event API_UNAVAILABLE(macCatalyst);
-- (void)flagsChanged:(nonnull NSEvent *)event API_UNAVAILABLE(macCatalyst);
-- (void)tabletPoint:(nonnull NSEvent *)event API_UNAVAILABLE(macCatalyst);
-- (void)magnifyWithEvent:(nonnull NSEvent *)event API_UNAVAILABLE(macCatalyst);
-- (void)rotateWithEvent:(nonnull NSEvent *)event API_UNAVAILABLE(macCatalyst);
-- (void)pressureChangeWithEvent:(nonnull NSEvent *)event API_UNAVAILABLE(macCatalyst);
-- (void)touchesBeganWithEvent:(nonnull NSEvent *)event API_UNAVAILABLE(macCatalyst);
-- (void)touchesMovedWithEvent:(nonnull NSEvent *)event API_UNAVAILABLE(macCatalyst);
-- (void)touchesEndedWithEvent:(nonnull NSEvent *)event API_UNAVAILABLE(macCatalyst);
-- (void)touchesCancelledWithEvent:(nonnull NSEvent *)event API_UNAVAILABLE(macCatalyst);
-@end
-
-@interface NSGlassEffectView (AppKitPlaceholders)
-@property CGFloat cornerRadius API_UNAVAILABLE(macCatalyst);
-@property BOOL effectIsInteractive API_UNAVAILABLE(macCatalyst);
 @end
 
 @interface NSGlyphInfo (AppKitPlaceholders)
@@ -6892,11 +6484,6 @@ API_UNAVAILABLE(macCatalyst) @interface NSTextPreview : NSObject
 - (void)writePrintInfo API_UNAVAILABLE(macCatalyst);
 @end
 
-@interface NSPanGestureRecognizer (AppKitPlaceholders)
-@property NSInteger minimumNumberOfTouches API_UNAVAILABLE(macCatalyst);
-@property NSInteger maximumNumberOfTouches API_UNAVAILABLE(macCatalyst);
-@end
-
 @interface NSPasteboard (AppKitPlaceholders)
 @property(readonly, assign) NSPasteboardAccessBehavior accessBehavior API_UNAVAILABLE(macCatalyst);
 - (void)detectPatternsForPatterns:(nonnull NSSet<NSPasteboardDetectionPattern> *)patterns completionHandler:(nonnull void (^)(NSSet<NSPasteboardDetectionPattern> * _Nullable __strong, NSError * _Nullable __strong))completionHandler API_UNAVAILABLE(macCatalyst);
@@ -6950,15 +6537,6 @@ API_UNAVAILABLE(macCatalyst) @interface NSTextPreview : NSObject
 - (void)setTitle:(nullable NSString *)string API_UNAVAILABLE(macCatalyst);
 @end
 
-@interface NSPopover (AppKitPlaceholders)
-@property BOOL hasFullSizeContent API_UNAVAILABLE(macCatalyst);
-- (void)showRelativeToToolbarItem:(nonnull NSToolbarItem *)toolbarItem __attribute__((swift_name("show(relativeTo:)"))) API_UNAVAILABLE(macCatalyst);
-@end
-
-@interface NSPressGestureRecognizer (AppKitPlaceholders)
-@property NSInteger numberOfTouchesRequired API_UNAVAILABLE(macCatalyst);
-@end
-
 @interface NSPrintInfo (AppKitPlaceholders)
 @property(copy) NSPrinter * _Nonnull printer API_UNAVAILABLE(macCatalyst);
 @property(readonly, strong, class, nullable) NSPrinter *defaultPrinter API_UNAVAILABLE(macCatalyst);
@@ -6998,55 +6576,10 @@ API_UNAVAILABLE(macCatalyst) @interface NSTextPreview : NSObject
 @property NSControlTint controlTint API_UNAVAILABLE(macCatalyst);
 @end
 
-@interface NSResponder (AppKitPlaceholders)
-- (void)beginGestureWithEvent:(nonnull NSEvent *)event API_UNAVAILABLE(macCatalyst);
-- (void)endGestureWithEvent:(nonnull NSEvent *)event API_UNAVAILABLE(macCatalyst);
-- (void)flushBufferedKeyEvents API_UNAVAILABLE(macCatalyst);
-- (void)showContextHelp:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (BOOL)wantsScrollEventsForSwipeTrackingOnAxis:(NSEventGestureAxis)axis API_UNAVAILABLE(macCatalyst);
-- (BOOL)wantsForwardedScrollEventsForAxis:(NSEventGestureAxis)axis API_UNAVAILABLE(macCatalyst);
-- (nullable id)supplementalTargetForAction:(nonnull SEL)action sender:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)presentError:(nonnull NSError *)error modalForWindow:(nonnull NSWindow *)window delegate:(nullable id)delegate didPresentSelector:(nullable SEL)didPresentSelector contextInfo:(nullable void *)contextInfo API_UNAVAILABLE(macCatalyst);
-- (BOOL)presentError:(nonnull NSError *)error API_UNAVAILABLE(macCatalyst);
-- (nonnull NSError *)willPresentError:(nonnull NSError *)error API_UNAVAILABLE(macCatalyst);
-- (void)performTextFinderAction:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)newWindowForTab:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)showWritingTools:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (BOOL)performMnemonic:(nonnull NSString *)string API_UNAVAILABLE(macCatalyst);
-- (NSInterfaceStyle)interfaceStyle API_UNAVAILABLE(macCatalyst);
-- (void)setInterfaceStyle:(NSInterfaceStyle)interfaceStyle API_UNAVAILABLE(macCatalyst);
-- (void)encodeRestorableStateWithCoder:(nonnull NSCoder *)coder API_UNAVAILABLE(macCatalyst);
-- (void)encodeRestorableStateWithCoder:(nonnull NSCoder *)coder backgroundQueue:(nonnull NSOperationQueue *)queue API_UNAVAILABLE(macCatalyst);
-- (void)restoreStateWithCoder:(nonnull NSCoder *)coder API_UNAVAILABLE(macCatalyst);
-@property(readonly, copy, class) NSArray<NSString *> *restorableStateKeyPaths API_UNAVAILABLE(macCatalyst);
-+ (nonnull NSArray<Class> *)allowedClassesForRestorableStateKeyPath:(nonnull NSString *)keyPath API_UNAVAILABLE(macCatalyst);
-@end
-
-@interface NSRotationGestureRecognizer (AppKitPlaceholders)
-@property CGFloat rotationInDegrees API_UNAVAILABLE(macCatalyst);
-@end
-
 @interface NSSavePanel (AppKitPlaceholders)
 @property(copy, nullable) NSUserInterfaceItemIdentifier identifier API_UNAVAILABLE(macCatalyst);
 @property(weak, nullable) id<NSOpenSavePanelDelegate> delegate API_UNAVAILABLE(macCatalyst);
 @property(copy, null_resettable) NSString *title API_UNAVAILABLE(macCatalyst);
-@end
-
-@interface NSScreen (AppKitPlaceholders)
-@property(readonly) const NSWindowDepth *supportedWindowDepths API_UNAVAILABLE(macCatalyst);
-- (BOOL)canRepresentDisplayGamut:(NSDisplayGamut)displayGamut API_UNAVAILABLE(macCatalyst);
-@property(readonly) CGDirectDisplayID CGDirectDisplayID API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSScreenTouchCapabilities touchCapabilities API_UNAVAILABLE(macCatalyst);
-- (nonnull CADisplayLink *)displayLinkWithTarget:(nonnull id)target selector:(nonnull SEL)selector API_UNAVAILABLE(macCatalyst);
-@end
-
-@interface NSScrollView (AppKitPlaceholders)
-@property(readonly, strong) NSGestureRecognizer *scrollGestureForRelationships API_UNAVAILABLE(macCatalyst);
-@property(strong, nullable) NSRefreshController *refreshController API_UNAVAILABLE(macCatalyst);
-@end
-
-@interface NSScroller (AppKitPlaceholders)
-@property NSControlSize controlSize API_UNAVAILABLE(macCatalyst);
 @end
 
 @interface NSScrubber (AppKitPlaceholders)
@@ -7132,20 +6665,6 @@ API_UNAVAILABLE(macCatalyst) @interface NSTextPreview : NSObject
 @property(readonly, getter=isAutomaticInlinePredictionEnabled, class) BOOL automaticInlinePredictionEnabled API_UNAVAILABLE(macCatalyst);
 - (null_unspecified NSArray *)guessesForWord:(null_unspecified NSString *)word API_UNAVAILABLE(macCatalyst);
 - (void)forgetWord:(null_unspecified NSString *)word API_UNAVAILABLE(macCatalyst);
-@end
-
-@interface NSSplitViewController (AppKitPlaceholders)
-- (BOOL)validateUserInterfaceItem:(nonnull id<NSValidatedUserInterfaceItem>)item API_UNAVAILABLE(macCatalyst);
-- (BOOL)splitView:(nonnull NSSplitView *)splitView shouldCollapseSubview:(nonnull NSView *)subview forDoubleClickOnDividerAtIndex:(NSInteger)dividerIndex API_UNAVAILABLE(macCatalyst);
-- (NSRect)splitView:(nonnull NSSplitView *)splitView effectiveRect:(NSRect)proposedEffectiveRect forDrawnRect:(NSRect)drawnRect ofDividerAtIndex:(NSInteger)dividerIndex API_UNAVAILABLE(macCatalyst);
-- (NSRect)splitView:(nonnull NSSplitView *)splitView additionalEffectiveRectOfDividerAtIndex:(NSInteger)dividerIndex API_UNAVAILABLE(macCatalyst);
-@end
-
-@interface NSTabViewController (AppKitPlaceholders)
-- (nullable NSToolbarItem *)toolbar:(nonnull NSToolbar *)toolbar itemForItemIdentifier:(nonnull NSToolbarItemIdentifier)itemIdentifier willBeInsertedIntoToolbar:(BOOL)flag API_UNAVAILABLE(macCatalyst);
-- (nonnull NSArray<NSToolbarItemIdentifier> *)toolbarDefaultItemIdentifiers:(nonnull NSToolbar *)toolbar API_UNAVAILABLE(macCatalyst);
-- (nonnull NSArray<NSToolbarItemIdentifier> *)toolbarAllowedItemIdentifiers:(nonnull NSToolbar *)toolbar API_UNAVAILABLE(macCatalyst);
-- (nonnull NSArray<NSToolbarItemIdentifier> *)toolbarSelectableItemIdentifiers:(nonnull NSToolbar *)toolbar API_UNAVAILABLE(macCatalyst);
 @end
 
 @interface NSTableColumn (AppKitPlaceholders)
@@ -7415,20 +6934,10 @@ API_UNAVAILABLE(macCatalyst) @interface NSTextPreview : NSObject
 - (void)adjustViewportByVerticalOffset:(CGFloat)verticalOffset API_UNAVAILABLE(macCatalyst);
 @end
 
-@interface NSTitlebarAccessoryViewController (AppKitPlaceholders)
-@property(strong) NSScrollEdgeEffectStyle *preferredScrollEdgeEffectStyle API_UNAVAILABLE(macCatalyst);
-@end
-
 @interface NSToolbar (AppKitPlaceholders)
 @property(strong, nullable) NSView *fullScreenAccessoryView API_UNAVAILABLE(macCatalyst);
 @property CGFloat fullScreenAccessoryViewMinHeight API_UNAVAILABLE(macCatalyst);
 @property CGFloat fullScreenAccessoryViewMaxHeight API_UNAVAILABLE(macCatalyst);
-@end
-
-@interface NSTouch (AppKitPlaceholders)
-@property(readonly) NSTouchType type API_UNAVAILABLE(macCatalyst);
-- (NSPoint)locationInView:(nullable NSView *)view API_UNAVAILABLE(macCatalyst);
-- (NSPoint)previousLocationInView:(nullable NSView *)view API_UNAVAILABLE(macCatalyst);
 @end
 
 @interface NSTreeController (AppKitPlaceholders)
@@ -7491,179 +7000,6 @@ API_UNAVAILABLE(macCatalyst) @interface NSTextPreview : NSObject
 @interface NSURL (AppKitPlaceholders)
 + (nullable NSURL *)URLFromPasteboard:(nonnull NSPasteboard *)pasteBoard API_UNAVAILABLE(macCatalyst);
 - (void)writeToPasteboard:(nonnull NSPasteboard *)pasteBoard API_UNAVAILABLE(macCatalyst);
-@end
-
-@interface NSView (AppKitPlaceholders)
-@property(readonly, assign, nullable) NSView *opaqueAncestor API_UNAVAILABLE(macCatalyst);
-@property CGFloat frameCenterRotation API_UNAVAILABLE(macCatalyst);
-@property BOOL canDrawConcurrently API_UNAVAILABLE(macCatalyst);
-- (BOOL)lockFocusIfCanDrawInContext:(nonnull NSGraphicsContext *)context API_UNAVAILABLE(macCatalyst);
-- (void)displayRectIgnoringOpacity:(NSRect)rect inContext:(nonnull NSGraphicsContext *)context API_UNAVAILABLE(macCatalyst);
-- (BOOL)shouldDelayWindowOrderingForEvent:(nonnull NSEvent *)event API_UNAVAILABLE(macCatalyst);
-@property(copy) NSArray<__kindof CIFilter *> *backgroundFilters API_UNAVAILABLE(macCatalyst);
-@property(readonly, strong, class, nullable) NSMenu *defaultMenu API_UNAVAILABLE(macCatalyst);
-- (void)willOpenMenu:(nonnull NSMenu *)menu withEvent:(nonnull NSEvent *)event API_UNAVAILABLE(macCatalyst);
-- (void)didCloseMenu:(nonnull NSMenu *)menu withEvent:(nullable NSEvent *)event API_UNAVAILABLE(macCatalyst);
-@property(readonly) BOOL preservesContentDuringLiveResize API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSRect rectPreservedDuringLiveResize API_UNAVAILABLE(macCatalyst);
-- (void)getRectsExposedDuringLiveResize:(NSRect[_Nonnull 4])exposedRects count:(nonnull NSInteger *)count API_UNAVAILABLE(macCatalyst);
-- (NSRect)rectForSmartMagnificationAtPoint:(NSPoint)location inRect:(NSRect)visibleRect API_UNAVAILABLE(macCatalyst);
-@property(readonly, getter=isCompatibleWithResponsiveScrolling, class) BOOL compatibleWithResponsiveScrolling API_UNAVAILABLE(macCatalyst);
-- (void)prepareContentInRect:(NSRect)rect API_UNAVAILABLE(macCatalyst);
-@property NSRect preparedContentRect API_UNAVAILABLE(macCatalyst);
-@property(readonly) BOOL allowsVibrancy API_UNAVAILABLE(macCatalyst);
-@property(readonly, assign, nullable) NSView *previousValidKeyView API_UNAVAILABLE(macCatalyst);
-- (void)drawFocusRingMask API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSRect focusRingMaskBounds API_UNAVAILABLE(macCatalyst);
-- (void)noteFocusRingMaskChanged API_UNAVAILABLE(macCatalyst);
-- (void)writeEPSInsideRect:(NSRect)rect toPasteboard:(nonnull NSPasteboard *)pasteboard API_UNAVAILABLE(macCatalyst);
-- (nonnull NSData *)dataWithEPSInsideRect:(NSRect)rect API_UNAVAILABLE(macCatalyst);
-- (void)writePDFInsideRect:(NSRect)rect toPasteboard:(nonnull NSPasteboard *)pasteboard API_UNAVAILABLE(macCatalyst);
-- (nonnull NSData *)dataWithPDFInsideRect:(NSRect)rect API_UNAVAILABLE(macCatalyst);
-- (void)print:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (BOOL)knowsPageRange:(nonnull NSRangePointer)range API_UNAVAILABLE(macCatalyst);
-@property(readonly) CGFloat heightAdjustLimit API_UNAVAILABLE(macCatalyst);
-@property(readonly) CGFloat widthAdjustLimit API_UNAVAILABLE(macCatalyst);
-- (void)adjustPageWidthNew:(nonnull CGFloat *)newRight left:(CGFloat)oldLeft right:(CGFloat)oldRight limit:(CGFloat)rightLimit API_UNAVAILABLE(macCatalyst);
-- (void)adjustPageHeightNew:(nonnull CGFloat *)newBottom top:(CGFloat)oldTop bottom:(CGFloat)oldBottom limit:(CGFloat)bottomLimit API_UNAVAILABLE(macCatalyst);
-- (NSRect)rectForPage:(NSInteger)page API_UNAVAILABLE(macCatalyst);
-- (NSPoint)locationOfPrintRect:(NSRect)rect API_UNAVAILABLE(macCatalyst);
-- (void)drawPageBorderWithSize:(NSSize)borderSize API_UNAVAILABLE(macCatalyst);
-@property(readonly, copy) NSAttributedString * _Nonnull pageHeader API_UNAVAILABLE(macCatalyst);
-@property(readonly, copy) NSAttributedString * _Nonnull pageFooter API_UNAVAILABLE(macCatalyst);
-- (void)drawSheetBorderWithSize:(NSSize)borderSize API_UNAVAILABLE(macCatalyst);
-@property(readonly, copy) NSString * _Nonnull printJobTitle API_UNAVAILABLE(macCatalyst);
-- (void)beginDocument API_UNAVAILABLE(macCatalyst);
-- (void)endDocument API_UNAVAILABLE(macCatalyst);
-- (void)beginPageInRect:(NSRect)rect atPlacement:(NSPoint)location API_UNAVAILABLE(macCatalyst);
-- (void)endPage API_UNAVAILABLE(macCatalyst);
-- (nullable NSDraggingSession *)beginDraggingSessionWithItems:(nonnull NSArray<NSDraggingItem *> *)items gesture:(nonnull NSGestureRecognizer *)gesture source:(nonnull id<NSDraggingSource>)source __attribute__((swift_name("beginDraggingSession(items:gesture:source:)"))) API_UNAVAILABLE(macCatalyst);
-- (nonnull NSDraggingSession *)beginDraggingSessionWithItems:(nonnull NSArray<NSDraggingItem *> *)items event:(nonnull NSEvent *)event source:(nonnull id<NSDraggingSource>)source API_UNAVAILABLE(macCatalyst);
-- (void)showDefinitionForAttributedString:(nullable NSAttributedString *)attrString atPoint:(NSPoint)textBaselineOrigin API_UNAVAILABLE(macCatalyst);
-- (void)showDefinitionForAttributedString:(nullable NSAttributedString *)attrString range:(NSRange)targetRange options:(nullable NSDictionary<NSDefinitionOptionKey,id> *)options baselineOriginProvider:(NSPoint (^ _Nullable __strong)(NSRange))originProvider API_UNAVAILABLE(macCatalyst);
-@property(readonly, getter=isDrawingFindIndicator) BOOL drawingFindIndicator API_UNAVAILABLE(macCatalyst);
-@property NSViewExclusiveGestureBehavior exclusiveGestureBehavior API_UNAVAILABLE(macCatalyst);
-@property(readonly, copy, nullable) NSViewCornerConfiguration *cornerConfiguration API_UNAVAILABLE(macCatalyst);
-@property(readonly, copy, nullable) NSViewCornerRadii *effectiveCornerRadii API_UNAVAILABLE(macCatalyst);
-- (void)viewDidChangeEffectiveCornerRadii API_UNAVAILABLE(macCatalyst);
-- (void)invalidateCornerConfiguration API_UNAVAILABLE(macCatalyst);
-@property BOOL prefersCompactControlSizeMetrics API_UNAVAILABLE(macCatalyst);
-- (nonnull CADisplayLink *)displayLinkWithTarget:(nonnull id)target selector:(nonnull SEL)selector __attribute__((swift_name("displayLink(target:selector:)"))) API_UNAVAILABLE(macCatalyst);
-- (BOOL)dragFile:(nonnull NSString *)filename fromRect:(NSRect)rect slideBack:(BOOL)flag event:(nonnull NSEvent *)event API_UNAVAILABLE(macCatalyst);
-- (BOOL)dragPromisedFilesOfTypes:(nonnull NSArray<NSString *> *)typeArray fromRect:(NSRect)rect source:(nonnull id)sourceObject slideBack:(BOOL)flag event:(nonnull NSEvent *)event API_UNAVAILABLE(macCatalyst);
-- (NSSize)convertSizeToBase:(NSSize)size API_UNAVAILABLE(macCatalyst);
-- (NSSize)convertSizeFromBase:(NSSize)size API_UNAVAILABLE(macCatalyst);
-- (BOOL)performMnemonic:(nonnull NSString *)string API_UNAVAILABLE(macCatalyst);
-- (BOOL)shouldDrawColor API_UNAVAILABLE(macCatalyst);
-- (NSInteger)gState API_UNAVAILABLE(macCatalyst);
-- (void)allocateGState API_UNAVAILABLE(macCatalyst);
-- (oneway void)releaseGState API_UNAVAILABLE(macCatalyst);
-- (void)setUpGState API_UNAVAILABLE(macCatalyst);
-- (void)renewGState API_UNAVAILABLE(macCatalyst);
-@property(nullable) NSWritingToolsCoordinator *writingToolsCoordinator API_UNAVAILABLE(macCatalyst);
-@property(readonly, strong, nullable) NSCandidateListTouchBarItem *candidateListTouchBarItem API_UNAVAILABLE(macCatalyst);
-- (nonnull NSLayoutGuide *)layoutGuideForLayoutRegion:(nonnull NSViewLayoutRegion *)layoutRegion API_UNAVAILABLE(macCatalyst);
-- (NSEdgeInsets)edgeInsetsForLayoutRegion:(nonnull NSViewLayoutRegion *)layoutRegion API_UNAVAILABLE(macCatalyst);
-- (NSRect)rectForLayoutRegion:(nonnull NSViewLayoutRegion *)layoutRegion API_UNAVAILABLE(macCatalyst);
-@property(strong, nullable) NSTextSelectionManager *textSelectionManager API_UNAVAILABLE(macCatalyst);
-- (BOOL)rulerView:(nonnull NSRulerView *)ruler shouldMoveMarker:(nonnull NSRulerMarker *)marker API_UNAVAILABLE(macCatalyst);
-- (CGFloat)rulerView:(nonnull NSRulerView *)ruler willMoveMarker:(nonnull NSRulerMarker *)marker toLocation:(CGFloat)location API_UNAVAILABLE(macCatalyst);
-- (void)rulerView:(nonnull NSRulerView *)ruler didMoveMarker:(nonnull NSRulerMarker *)marker API_UNAVAILABLE(macCatalyst);
-- (BOOL)rulerView:(nonnull NSRulerView *)ruler shouldRemoveMarker:(nonnull NSRulerMarker *)marker API_UNAVAILABLE(macCatalyst);
-- (void)rulerView:(nonnull NSRulerView *)ruler didRemoveMarker:(nonnull NSRulerMarker *)marker API_UNAVAILABLE(macCatalyst);
-- (BOOL)rulerView:(nonnull NSRulerView *)ruler shouldAddMarker:(nonnull NSRulerMarker *)marker API_UNAVAILABLE(macCatalyst);
-- (CGFloat)rulerView:(nonnull NSRulerView *)ruler willAddMarker:(nonnull NSRulerMarker *)marker atLocation:(CGFloat)location API_UNAVAILABLE(macCatalyst);
-- (void)rulerView:(nonnull NSRulerView *)ruler didAddMarker:(nonnull NSRulerMarker *)marker API_UNAVAILABLE(macCatalyst);
-- (void)rulerView:(nonnull NSRulerView *)ruler handleMouseDown:(nonnull NSEvent *)event API_UNAVAILABLE(macCatalyst);
-- (void)rulerView:(nonnull NSRulerView *)ruler willSetClientView:(nonnull NSView *)newClient API_UNAVAILABLE(macCatalyst);
-- (CGFloat)rulerView:(nonnull NSRulerView *)ruler locationForPoint:(NSPoint)point API_UNAVAILABLE(macCatalyst);
-- (NSPoint)rulerView:(nonnull NSRulerView *)ruler pointForLocation:(CGFloat)point API_UNAVAILABLE(macCatalyst);
-@property(strong, nullable) NSPressureConfiguration *pressureConfiguration API_UNAVAILABLE(macCatalyst);
-@end
-
-@interface NSViewController (AppKitPlaceholders)
-- (void)commitEditingWithDelegate:(nullable id)delegate didCommitSelector:(nullable SEL)didCommitSelector contextInfo:(nullable void *)contextInfo API_UNAVAILABLE(macCatalyst);
-- (void)presentViewController:(nonnull NSViewController *)viewController asPopoverRelativeToRect:(NSRect)positioningRect ofView:(nonnull NSView *)positioningView preferredEdge:(NSRectEdge)preferredEdge behavior:(NSPopoverBehavior)behavior hasFullSizeContent:(BOOL)hasFullSizeContent API_UNAVAILABLE(macCatalyst);
-- (void)transitionFromViewController:(nonnull NSViewController *)fromViewController toViewController:(nonnull NSViewController *)toViewController options:(NSViewControllerTransitionOptions)options completionHandler:(void (^ _Nullable __strong)(void))completion API_UNAVAILABLE(macCatalyst);
-@property NSPoint preferredScreenOrigin API_UNAVAILABLE(macCatalyst);
-@end
-
-@interface NSWindow (AppKitPlaceholders)
-@property(readonly, class) NSWindowDepth defaultDepthLimit API_UNAVAILABLE(macCatalyst);
-@property(readonly, nullable) id contentLayoutGuide API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSRect cascadingReferenceFrame API_UNAVAILABLE(macCatalyst);
-- (NSTimeInterval)animationResizeTime:(NSRect)newFrame API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSEventModifierFlags resizeFlags API_UNAVAILABLE(macCatalyst);
-- (BOOL)tryToPerform:(nonnull SEL)action with:(nullable id)object API_UNAVAILABLE(macCatalyst);
-- (nullable id)validRequestorForSendType:(nullable NSPasteboardType)sendType returnType:(nullable NSPasteboardType)returnType API_UNAVAILABLE(macCatalyst);
-@property(strong, nullable) NSImage *miniwindowImage API_UNAVAILABLE(macCatalyst);
-@property(readonly) BOOL worksWhenModal API_UNAVAILABLE(macCatalyst);
-- (void)performMiniaturize:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)performZoom:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (nonnull NSData *)dataWithEPSInsideRect:(NSRect)rect API_UNAVAILABLE(macCatalyst);
-- (nonnull NSData *)dataWithPDFInsideRect:(NSRect)rect API_UNAVAILABLE(macCatalyst);
-- (void)print:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)setDynamicDepthLimit:(BOOL)flag API_UNAVAILABLE(macCatalyst);
-@property(readonly) BOOL hasDynamicDepthLimit API_UNAVAILABLE(macCatalyst);
-@property NSSize minFullScreenContentSize API_UNAVAILABLE(macCatalyst);
-@property NSSize maxFullScreenContentSize API_UNAVAILABLE(macCatalyst);
-- (BOOL)canRepresentDisplayGamut:(NSDisplayGamut)displayGamut API_UNAVAILABLE(macCatalyst);
-+ (NSInteger)windowNumberAtPoint:(NSPoint)point belowWindowWithWindowNumber:(NSInteger)windowNumber API_UNAVAILABLE(macCatalyst);
-- (void)performWindowDragWithEvent:(nonnull NSEvent *)event API_UNAVAILABLE(macCatalyst);
-- (void)disableKeyEquivalentForDefaultButtonCell API_UNAVAILABLE(macCatalyst);
-- (void)enableKeyEquivalentForDefaultButtonCell API_UNAVAILABLE(macCatalyst);
-- (void)selectNextTab:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)selectPreviousTab:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)moveTabToNewWindow:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)mergeAllWindows:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)toggleTabBar:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)toggleTabOverview:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)addTabbedWindow:(nonnull NSWindow *)window ordered:(NSWindowOrderingMode)ordered API_UNAVAILABLE(macCatalyst);
-@property(readonly, strong) NSWindowTab *tab API_UNAVAILABLE(macCatalyst);
-- (void)transferWindowSharingToWindow:(nonnull NSWindow *)window completionHandler:(nonnull void (^)(NSError * _Nullable __strong))completionHandler API_UNAVAILABLE(macCatalyst);
-@property(readonly) BOOL hasActiveWindowSharingSession API_UNAVAILABLE(macCatalyst);
-- (void)requestSharingOfWindow:(nonnull NSWindow *)window completionHandler:(nonnull void (^)(NSError * _Nullable __strong))completionHandler __attribute__((swift_name("requestSharingOfWindow(_:completionHandler:)"))) API_UNAVAILABLE(macCatalyst);
-- (void)requestSharingOfWindowUsingPreview:(nonnull NSImage *)image title:(nonnull NSString *)title completionHandler:(nonnull void (^)(NSError * _Nullable __strong))completionHandler __attribute__((swift_name("requestSharingOfWindow(usingPreview:title:completionHandler:)"))) API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSUserInterfaceLayoutDirection windowTitlebarLayoutDirection API_UNAVAILABLE(macCatalyst);
-- (void)trackEventsMatchingMask:(NSEventMask)mask timeout:(NSTimeInterval)timeout mode:(nonnull NSRunLoopMode)mode handler:(nonnull void (^)(NSEvent * _Nullable __strong, BOOL * _Nonnull))trackingHandler API_UNAVAILABLE(macCatalyst);
-- (void)discardEventsMatchingMask:(NSEventMask)mask beforeEvent:(nullable NSEvent *)lastEvent API_UNAVAILABLE(macCatalyst);
-- (void)discardCursorRects API_UNAVAILABLE(macCatalyst);
-@property(readonly) BOOL areCursorRectsEnabled API_UNAVAILABLE(macCatalyst);
-- (nonnull NSDraggingSession *)beginDraggingSessionWithItems:(nonnull NSArray<NSDraggingItem *> *)items event:(nonnull NSEvent *)event source:(nonnull id<NSDraggingSource>)source API_UNAVAILABLE(macCatalyst);
-- (void)dragImage:(nonnull NSImage *)image at:(NSPoint)baseLocation offset:(NSSize)initialOffset event:(nonnull NSEvent *)event pasteboard:(nonnull NSPasteboard *)pboard source:(nonnull id)sourceObj slideBack:(BOOL)slideFlag API_UNAVAILABLE(macCatalyst);
-- (nonnull CADisplayLink *)displayLinkWithTarget:(nonnull id)target selector:(nonnull SEL)selector API_UNAVAILABLE(macCatalyst);
-@property BOOL disablesDirectTouchSystemGestures API_UNAVAILABLE(macCatalyst);
-- (void)cacheImageInRect:(NSRect)rect API_UNAVAILABLE(macCatalyst);
-- (void)restoreCachedImage API_UNAVAILABLE(macCatalyst);
-- (void)discardCachedImage API_UNAVAILABLE(macCatalyst);
-+ (void)menuChanged:(nonnull NSMenu *)menu API_UNAVAILABLE(macCatalyst);
-- (NSInteger)gState API_UNAVAILABLE(macCatalyst);
-- (BOOL)canStoreColor API_UNAVAILABLE(macCatalyst);
-@property(getter=isOneShot) BOOL oneShot API_UNAVAILABLE(macCatalyst);
-@property NSWindowBackingLocation preferredBackingLocation API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSWindowBackingLocation backingLocation API_UNAVAILABLE(macCatalyst);
-- (nullable NSWindow *)initWithWindowRef:(nonnull void *)windowRef API_UNAVAILABLE(macCatalyst);
-- (void)updateConstraintsIfNeeded API_UNAVAILABLE(macCatalyst);
-- (NSLayoutAttribute)anchorAttributeForOrientation:(NSLayoutConstraintOrientation)orientation API_UNAVAILABLE(macCatalyst);
-- (void)setAnchorAttribute:(NSLayoutAttribute)attr forOrientation:(NSLayoutConstraintOrientation)orientation API_UNAVAILABLE(macCatalyst);
-- (void)visualizeConstraints:(nullable NSArray<NSLayoutConstraint *> *)constraints API_UNAVAILABLE(macCatalyst);
-@property(readonly) BOOL hasCloseBox API_UNAVAILABLE(macCatalyst);
-@property(readonly) BOOL hasTitleBar API_UNAVAILABLE(macCatalyst);
-@property(readonly, getter=isFloatingPanel) BOOL floatingPanel API_UNAVAILABLE(macCatalyst);
-@property(readonly, getter=isModalPanel) BOOL modalPanel API_UNAVAILABLE(macCatalyst);
-@property(readonly, getter=isZoomable) BOOL zoomable API_UNAVAILABLE(macCatalyst);
-@property NSInteger orderedIndex API_UNAVAILABLE(macCatalyst);
-- (void)setIsMiniaturized:(BOOL)flag API_UNAVAILABLE(macCatalyst);
-- (void)setIsZoomed:(BOOL)flag API_UNAVAILABLE(macCatalyst);
-- (nullable id)handleCloseScriptCommand:(nonnull NSCloseCommand *)command API_UNAVAILABLE(macCatalyst);
-- (nullable id)handlePrintScriptCommand:(nonnull NSScriptCommand *)command API_UNAVAILABLE(macCatalyst);
-- (nullable id)handleSaveScriptCommand:(nonnull NSScriptCommand *)command API_UNAVAILABLE(macCatalyst);
-- (void)disableSnapshotRestoration API_UNAVAILABLE(macCatalyst);
-- (void)enableSnapshotRestoration API_UNAVAILABLE(macCatalyst);
-@end
-
-@interface NSWindowController (AppKitPlaceholders)
-@property(copy, nullable) NSArray<id<NSPreviewRepresentableActivityItem>> *previewRepresentableActivityItems API_UNAVAILABLE(macCatalyst);
 @end
 
 NS_ASSUME_NONNULL_END
