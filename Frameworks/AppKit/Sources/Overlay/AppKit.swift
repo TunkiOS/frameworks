@@ -268,6 +268,7 @@ extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Sel
 }
 @available(macOS 27.0, *)
 extension AppKit::NSScrollView {
+  /// The typed form of `NSScrollViewWillStartLiveMagnifyNotification`: what the notification carries, as properties.
   public struct WillStartLiveMagnifyMessage {
     public static var name: Foundation::Notification.Foundation::Name {
     get { fatalError("not implemented") }
