@@ -131,7 +131,7 @@ extension NSDocumentController {
 
     /// Runs an open panel that chooses several files; nil if it was cancelled.
     @objc(URLsFromRunningOpenPanel) func urlsFromRunningOpenPanel() -> [URL]? {
-        let panel = NSOpenPanel()
+        let panel = NSOpenPanel.openPanel()
         panel.allowsMultipleSelection = true
         return runModalOpenPanel(panel, forTypes: nil) == NSApplication.ModalResponse.OK.rawValue ? panel.urls : nil
     }
@@ -145,7 +145,7 @@ extension NSDocumentController {
 
     /// Runs an open panel and gives the handler the files chosen.
     @objc(beginOpenPanelWithCompletionHandler:) func beginOpenPanel(completionHandler: @escaping ([URL]?) -> Void) {
-        let panel = NSOpenPanel()
+        let panel = NSOpenPanel.openPanel()
         panel.allowsMultipleSelection = true
         beginOpenPanel(panel, forTypes: nil) { result in
             completionHandler(result == NSApplication.ModalResponse.OK.rawValue ? panel.urls : nil)
