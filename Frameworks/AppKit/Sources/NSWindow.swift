@@ -539,5 +539,39 @@ extension NSWindow {
 
     /// The delegate, not retained.
     @objc weak var delegate: (any NSWindowDelegate)?
+
+    private var windowContentController: NSViewController?
+
+    /// The controller whose view is the content view. Setting it loads the
+    /// controller's view, sizes the window to that view, makes it the content
+    /// view with the controller between the view and the window in the
+    /// responder chain, and titles the window after the controller.
+    @objc var contentViewController: NSViewController? {
+        get { windowContentController }
+        set {
+            let old = windowContentController
+            guard newValue !== old else { return }
+            if let old, old.nextResponder === self { old.nextResponder = nil }
+            windowContentController = newValue
+            guard let controller = newValue else { return }
+            let view = controller.view
+            let size = view.frame.size
+            if size.width > 0, size.height > 0 { setContentSize(size) }
+            contentView = view
+            view.nextResponder = controller
+            controller.nextResponder = self
+            if let title = controller.title { self.title = title }
+        }
+    }
+
+    /// The window controller that manages the window, not retained.
+    @objc weak var windowController: NSWindowController?
+
+    /// Not available: a nib keeps a window as a template, and windows are
+    /// made with -initWithContentRect:styleMask:backing:defer:.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        NSException(name: .invalidArgumentException, reason: "NSWindow does not support keyed coding; use a window template").raise()
+        return nil
+    }
 }
 #endif
