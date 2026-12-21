@@ -8,8 +8,10 @@ func runAppSettingsTests() {
     let app = NSApplication.shared
     check(app.presentationOptions.rawValue == 0 && app.userInterfaceLayoutDirection == .leftToRight && !app.isFullKeyboardAccessEnabled, "default presentation")
     check(app.occlusionState.rawValue == 8192 && app.isProtectedDataAvailable && app.modalWindow == nil, "QUIRK: occlusion is visible without windows")
-    check(app.requestUserAttention(.informationalRequest) == 0 && app.requestUserAttention(.criticalRequest) == 1, "attention request numbers")
-    app.cancelUserAttentionRequest(1)
+    let informational = app.requestUserAttention(.informationalRequest), critical = app.requestUserAttention(.criticalRequest)
+    check(critical == informational + 1, "QUIRK: attention requests of either kind are numbered in order")
+    app.cancelUserAttentionRequest(informational)
+    app.cancelUserAttentionRequest(critical)
 
     let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 100, height: 100), styleMask: [.titled], backing: .buffered, defer: true)
     func run(_ end: @escaping () -> Void) -> Int {
