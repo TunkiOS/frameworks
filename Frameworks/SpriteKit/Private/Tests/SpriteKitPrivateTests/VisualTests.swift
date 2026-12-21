@@ -1,7 +1,9 @@
 import SpriteCore
 import SpriteGraph
 import Testing
+#if canImport(simd)
 import simd
+#endif
 @testable import SpriteKitPrivate
 
 // Values below come from black-box sampling of the system keyframe sequence on three
@@ -44,6 +46,7 @@ import simd
     #expect(sampler.sample(at: 0.5) == [0.5, 0, 0.5, 1])
 }
 
+#if canImport(simd)
 @Test func eulerAnglesRoundTripThroughTheMatrix() {
     let angles = SIMD3<Float>(0.5, 0.25, 0.3)
     let matrix = RotationMath.matrix(euler: angles)
@@ -68,6 +71,7 @@ import simd
     let behind = RotationMath.flatten(RotationMath.matrix(euler: SIMD3(0, .pi, 0)))
     #expect(abs(abs(behind.rotation) - Float.pi) < 1e-4 && abs(behind.scaleX - 1) < 1e-5 && abs(behind.scaleY + 1) < 1e-5)
 }
+#endif
 
 @Test func splinePassesThroughItsPoints() {
     let points: [Vector2] = [Vector2(0, 0), Vector2(10, 0), Vector2(10, 10)]
