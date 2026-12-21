@@ -5,8 +5,11 @@
 #import <AppKit/NSTextStorage.h>
 #import <AppKit/NSTextContainer.h>
 #import <AppKit/NSLayoutManager.h>
+#import <AppKit/NSPasteboard.h>
 
 NS_ASSUME_NONNULL_BEGIN
+
+@class NSScrollView;
 
 @protocol NSTextViewDelegate;
 
@@ -336,6 +339,21 @@ NS_SWIFT_UI_ACTOR
 - (void)selectAll:(nullable id)sender;
 - (void)insertText:(id)insertString;
 
+
+/// The TextKit 2 layout manager of the container, if it has one.
+@property (nullable, readonly, weak) NSTextLayoutManager *textLayoutManager;
+/// The content storage of that layout manager, if it has one.
+@property (nullable, readonly, weak) NSTextContentStorage *textContentStorage;
+/// Which way lines run: horizontal unless set; text is laid out horizontally here either way.
+@property (readonly) NSTextLayoutOrientation layoutOrientation;
+/// Sets which way lines run, and redraws.
+- (void)setLayoutOrientation:(NSTextLayoutOrientation)orientation;
+/// Whether colors are changed to suit a dark appearance; no by default.
+@property BOOL usesAdaptiveColorMappingForDarkAppearance;
+/// The pasteboard types the view reads when pasting: plain text.
+@property (readonly, copy) NSArray<NSPasteboardType> *readablePasteboardTypes;
+/// A scroll view holding a text view that resizes with it and scrolls vertically.
++ (NSScrollView *)scrollableTextView;
 @end
 
 /// References the system declares as not retained (assign, unsafe_unretained or weak). Here each
