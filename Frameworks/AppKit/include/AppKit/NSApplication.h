@@ -348,4 +348,9 @@ NS_SWIFT_UI_ACTOR
 - (void)unregisterUserInterfaceItemSearchHandler:(id<NSUserInterfaceItemSearching>)handler API_AVAILABLE(macos(10.6));
 @end
 
+/// Refreshes the system's list of services; no application here registers any, so there is nothing to refresh.
+extern void NSUpdateDynamicServices(void) API_UNAVAILABLE(macCatalyst);
+/// Performs the named service on the pasteboard's data; no application here offers services, so it returns NO, as macOS does for a service it lacks.
+extern BOOL NSPerformService(NSString *itemName, NSPasteboard * _Nullable pboard) API_UNAVAILABLE(macCatalyst);
+
 NS_ASSUME_NONNULL_END
