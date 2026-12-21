@@ -2574,8 +2574,9 @@ extension Foundation::AttributeScopes {
 }
 @available(macOS 12, *)
 extension Foundation::AttributeDynamicLookup {
+  /// Reaches AppKit's attribute keys by name, as in `\.font`; only the key path's type is used.
   @_disfavoredOverload public subscript<T>(dynamicMember keyPath: Swift::KeyPath<Foundation::AttributeScopes.AppKit::AppKitAttributes, T>) -> T where T : Foundation::AttributedStringKey {
-    get { fatalError("not implemented") }
+    get { attributeKeyPathOnly() }
   }
 }
 @available(macOS 12, *)
