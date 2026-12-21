@@ -24,7 +24,7 @@ NS_SWIFT_UI_ACTOR
 /// Draws a divider in the rectangle.
 - (void)drawDividerInRect:(NSRect)rect;
 /// The colour of the dividers.
-@property (readonly, copy) NSColor *dividerColor;
+@property (readonly, copy) NSColor *dividerColor API_UNAVAILABLE(macCatalyst);
 /// The thickness of each divider.
 @property (readonly) CGFloat dividerThickness;
 /// Lays the panes out to fill the split view along the split.
