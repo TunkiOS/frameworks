@@ -1,3 +1,5 @@
+#import <TargetConditionals.h>
+#if TARGET_OS_OSX
 #import <AppKit/AppKit.h>
 #import <objc/runtime.h>
 
@@ -27,3 +29,4 @@ static const void *NSObjectControllerEntityNameKey = &NSObjectControllerEntityNa
 }
 
 @end
+#endif
