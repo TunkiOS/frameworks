@@ -6,6 +6,18 @@ import Foundation
 public protocol TouchBarSink: AnyObject {
     /// Whether a bar or an item is on the Touch Bar now.
     func isShowing(_ object: AnyObject) -> Bool
+    /// Puts a popover item's bar over the Touch Bar, with a button that
+    /// closes it when asked for.
+    func present(_ bar: AnyObject, for item: AnyObject, showsCloseButton: Bool)
+    /// Takes a popover item's bar away again.
+    func dismiss(_ bar: AnyObject, for item: AnyObject)
+}
+
+extension TouchBarSink {
+    /// Shows nothing: there is no Touch Bar to show the bar on.
+    public func present(_ bar: AnyObject, for item: AnyObject, showsCloseButton: Bool) {}
+    /// Nothing is shown, so nothing is taken away.
+    public func dismiss(_ bar: AnyObject, for item: AnyObject) {}
 }
 
 /// The sink used when the platform has installed none: there is no Touch
