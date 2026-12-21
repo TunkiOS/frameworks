@@ -132,7 +132,7 @@ func runMenuTests() {
     file.submenu = fileMenu
     check(file.hasSubmenu && fileMenu.supermenu === bar && file.submenu === fileMenu, "a submenu knows the menu above it")
     let inner = fileMenu.addItem(withTitle: "Inner", action: nil, keyEquivalent: "")
-    check(inner.parentItem === file && file.parentItem == nil, "an item knows the item that opens its menu")
+    check(inner.parent === file && file.parent == nil, "an item knows the item that opens its menu")
     file.isHidden = true
     check(inner.isHiddenOrHasHiddenAncestor && !inner.isHidden, "an item under a hidden item is hidden too")
     file.isHidden = false
