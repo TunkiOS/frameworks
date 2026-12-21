@@ -25,7 +25,7 @@ extension NSTrackingArea {
     /// What the area reports and when it is active.
     @objc var options: NSTrackingArea.Options { areaOptions }
     /// The object that hears about the pointer, not retained.
-    @objc unowned(unsafe) let owner: AnyObject?
+    @objc private(set) weak var owner: AnyObject?
     /// The dictionary given at creation.
     @objc var userInfo: [AnyHashable: Any]? { areaUserInfo }
 }
