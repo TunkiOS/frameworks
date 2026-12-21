@@ -28,6 +28,12 @@ extension NSComboBoxCell {
     private var comboItemHeight: CGFloat = 18
     private var comboSpacing = NSSize(width: 17, height: 0)
 
+    /// Makes a combo box cell from an archive.
+    @objc(initWithCoder:) public required init(coder: NSCoder) {
+        super.init(coder: coder)
+        setUp()
+    }
+
     /// Makes an empty combo box cell.
     @objc override init() {
         super.init(textCell: "")
