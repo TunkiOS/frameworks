@@ -304,7 +304,7 @@ extension NSColor {
     /// Text that is the least important, such as a disabled label.
     @objc(quaternaryLabelColor) class var quaternaryLabelColor: NSColor { catalog("quaternaryLabelColor") }
     /// A label color fainter than the quaternary one.
-    @objc(quinaryLabelColor) class var quinaryLabel: NSColor { catalog("quinaryLabelColor") }
+    @objc(quinaryLabelColor) class var quinaryLabelColor: NSColor { catalog("quinaryLabelColor") }
     /// The text of a document.
     @objc(textColor) class var textColor: NSColor { catalog("textColor") }
     /// The background of document text.
