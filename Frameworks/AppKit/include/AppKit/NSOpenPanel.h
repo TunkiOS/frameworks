@@ -27,7 +27,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// The way to make an open panel.
 @interface NSOpenPanel (NSOpenPanelFactory)
 /// A new open panel.
-+ (NSOpenPanel *)openPanel NS_SWIFT_NAME(openPanel());
++ (NSOpenPanel *)openPanel;
 @end
 
 @interface NSOpenPanel (NSDeprecated)
