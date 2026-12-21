@@ -28,7 +28,10 @@
 - (void)playInputClick;
 @end
 
-@interface UIDictationPhrase : NSObject
+@interface UIDictationPhrase : NSObject {
+    id _alternativeInterpretations;
+    id _text;
+}
 @property (nonatomic, readonly) NSArray *alternativeInterpretations;
 @property (nonatomic, readonly) NSString *text;
 @end
@@ -96,7 +99,7 @@
 @property (copy, nonatomic, readonly) NSArray *contentTypesForRecentDocuments;
 @property (copy, nonatomic) NSArray *customActions;
 @property (assign, nonatomic) double defaultDocumentAspectRatio;
-@property (nonatomic, weak) id<UIDocumentBrowserViewControllerDelegate> delegate;
+@property (nonatomic, weak) id<UIDocumentBrowserViewControllerDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (copy, nonatomic) NSString *localizedCreateDocumentActionTitle;
 @property (copy, nonatomic, readonly) NSArray *recentDocumentsContentTypes;
 @property (assign, nonatomic) BOOL shouldShowFileExtensions;
@@ -113,7 +116,7 @@
 @property (strong) NSURL *URL;
 @property (copy, nonatomic) NSString *UTI;
 @property (nonatomic, strong) id annotation;
-@property (nonatomic, weak) id<UIDocumentInteractionControllerDelegate> delegate;
+@property (nonatomic, weak) id<UIDocumentInteractionControllerDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (nonatomic, readonly) NSArray *gestureRecognizers;
 @property (nonatomic, readonly) NSArray *icons;
 @property (copy) NSString *name;
@@ -128,9 +131,9 @@
 @end
 
 @interface UIDocumentMenuViewController : UIViewController
-@property (nonatomic, weak) id<UIDocumentMenuDelegate> delegate;
+@property (nonatomic, weak) id<UIDocumentMenuDelegate> delegate NS_SWIFT_NAME(delegate);
 - (void)addOptionWithTitle:(id)a0 image:(id)a1 order:(NSUInteger)a2 handler:(void (^)(void))a3;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithDocumentTypes:(id)a0 inMode:(NSUInteger)a1;
 - (id)initWithURL:(id)a0 inMode:(NSUInteger)a1;
 @end
@@ -147,7 +150,7 @@
 
 @interface UIDocumentPickerViewController : UIViewController
 @property (assign, nonatomic) BOOL allowsMultipleSelection;
-@property (nonatomic, weak) id<UIDocumentPickerDelegate> delegate;
+@property (nonatomic, weak) id<UIDocumentPickerDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (copy, nonatomic) NSURL *directoryURL;
 @property (assign, nonatomic, readonly) NSUInteger documentPickerMode;
 @property (assign, nonatomic) BOOL shouldShowFileExtensions;
@@ -155,7 +158,7 @@
 - (id)initForExportingURLs:(id)a0 asCopy:(BOOL)a1;
 - (id)initForOpeningContentTypes:(id)a0;
 - (id)initForOpeningContentTypes:(id)a0 asCopy:(BOOL)a1;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithDocumentTypes:(id)a0 inMode:(NSUInteger)a1;
 - (id)initWithURL:(id)a0 inMode:(NSUInteger)a1;
 - (id)initWithURLs:(id)a0 inMode:(NSUInteger)a1;
@@ -197,7 +200,7 @@
 @property (class, nonatomic, readonly, getter=isEnabledByDefault) BOOL enabledByDefault;
 @property (assign, nonatomic) BOOL allowsPointerDragBeforeLiftDelay;
 @property (assign, nonatomic) BOOL allowsSimultaneousRecognitionDuringLift;
-@property (nonatomic, readonly, weak) id<UIDragInteractionDelegate> delegate;
+@property (nonatomic, readonly, weak) id<UIDragInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (nonatomic, getter=isEnabled) BOOL enabled;
 @property (assign, nonatomic) NSUInteger liftBehavior;
 - (id)initWithDelegate:(id)a0;
@@ -244,13 +247,13 @@
 
 @interface UIDropInteraction : NSObject <UIInteraction>
 @property (assign, nonatomic) BOOL allowsSimultaneousDropSessions;
-@property (nonatomic, readonly, weak) id<UIDropInteractionDelegate> delegate;
+@property (nonatomic, readonly, weak) id<UIDropInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
 - (id)initWithDelegate:(id)a0;
 @end
 
 @interface UIDynamicAnimator : NSObject
 @property (copy, nonatomic, readonly) NSArray *behaviors;
-@property (nonatomic, weak) id<UIDynamicAnimatorDelegate> delegate;
+@property (nonatomic, weak) id<UIDynamicAnimatorDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (nonatomic, readonly) double elapsedTime;
 @property (nonatomic, readonly) UIView *referenceView;
 @property (nonatomic, readonly, getter=isRunning) BOOL running;
@@ -291,14 +294,14 @@
 @end
 
 @interface UIEditMenuConfiguration : NSObject
-@property (copy, nonatomic, readonly) id<NSCopying> identifier;
+@property (copy, nonatomic, readonly) id<NSCopying> identifier NS_SWIFT_NAME(identifier);
 @property (assign, nonatomic) NSInteger preferredArrowDirection;
 @property (assign, nonatomic, readonly) CGPoint sourcePoint;
 + (id)configurationWithIdentifier:(id)a0 sourcePoint:(CGPoint)a1;
 @end
 
 @interface UIEditMenuInteraction : NSObject <UIInteraction>
-@property (nonatomic, readonly, weak) id<UIEditMenuInteractionDelegate> delegate;
+@property (nonatomic, readonly, weak) id<UIEditMenuInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
 - (void)dismissMenu;
 - (id)initWithDelegate:(id)a0;
 - (CGPoint)locationInView:(id)a0;
@@ -352,7 +355,7 @@
 
 @interface UIFindInteraction : NSObject <UIInteraction>
 @property (nonatomic, readonly) UIFindSession *activeFindSession;
-@property (nonatomic, readonly, weak) id<UIFindInteractionDelegate> delegate;
+@property (nonatomic, readonly, weak) id<UIFindInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (nonatomic, readonly, getter=isFindNavigatorVisible) BOOL findNavigatorVisible;
 @property (copy, nonatomic, readwrite) void (^optionsMenuProvider)(void);
 @property (copy, nonatomic) NSString *replacementText;
@@ -440,20 +443,23 @@
 @end
 
 @interface UIFocusSystem : NSObject
-@property (nonatomic, readonly, weak) id<UIFocusItem> focusedItem;
+@property (nonatomic, readonly, weak) id<UIFocusItem> focusedItem NS_SWIFT_NAME(focusedItem);
 + (BOOL)environment:(id)a0 containsEnvironment:(id)a1;
 + (id)focusSystemForEnvironment:(id)a0;
 - (void)requestFocusUpdateToEnvironment:(id)a0;
 - (void)updateFocusIfNeeded;
 @end
 
-@interface UIFont (UIKitDeclared)
+@interface UIFont (UIKitDeclared) <NSSecureCoding>
 @property (nonatomic, readonly) UIFontDescriptor *fontDescriptor;
 + (id)fontWithDescriptor:(id)a0 size:(double)a1;
 + (id)monospacedDigitSystemFontOfSize:(double)a0 weight:(double)a1;
 + (id)preferredFontForTextStyle:(id)a0;
 + (id)preferredFontForTextStyle:(id)a0 compatibleWithTraitCollection:(id)a1;
++ (BOOL)supportsSecureCoding;
 + (id)systemFontOfSize:(double)a0 weight:(double)a1 width:(double)a2;
+- (void)encodeWithCoder:(NSCoder *)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 @end
 
 @interface UIFontDescriptor : NSObject <NSCopying, NSSecureCoding>
@@ -475,7 +481,7 @@
 - (id)fontDescriptorWithSize:(double)a0;
 - (id)fontDescriptorWithSymbolicTraits:(unsigned int)a0;
 - (id)init;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithFontAttributes:(id)a0;
 - (id)matchingFontDescriptorsWithMandatoryKeys:(id)a0;
 - (id)objectForKey:(id)a0;
@@ -495,7 +501,7 @@
 
 @interface UIFontPickerViewController : UIViewController
 @property (copy, nonatomic, readonly) UIFontPickerViewControllerConfiguration *configuration;
-@property (nonatomic, weak) id<UIFontPickerViewControllerDelegate> delegate;
+@property (nonatomic, weak) id<UIFontPickerViewControllerDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (nonatomic, strong) UIFontDescriptor *selectedFontDescriptor;
 - (id)initWithConfiguration:(id)a0;
 @end
@@ -515,7 +521,7 @@
 @property (nonatomic, readonly) NSInteger modifierFlags;
 @property (nonatomic) BOOL requiresExclusiveTouchType;
 - (void)ignorePress:(id)a0 forEvent:(id)a1;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (void)pressesBegan:(id)a0 withEvent:(id)a1;
 - (void)pressesCancelled:(id)a0 withEvent:(id)a1;
 - (void)pressesChanged:(id)a0 withEvent:(id)a1;
@@ -532,17 +538,6 @@
 @property (nonatomic, getter=isInteractive) BOOL interactive;
 @property (copy, nonatomic) UIColor *tintColor;
 + (id)effectWithStyle:(NSInteger)a0;
-@end
-
-@interface UIGraphicsRenderer : NSObject
-@property (nonatomic, readonly) BOOL allowsImageOutput;
-@property (nonatomic, readonly) UIGraphicsRendererFormat *format;
-+ (void *)contextWithFormat:(id)a0;
-+ (void)prepareCGContext:(void *)a0 withRendererContext:(id)a1;
-+ (Class)rendererContextClass;
-- (id)initWithBounds:(CGRect)a0;
-- (id)initWithBounds:(CGRect)a0 format:(id)a1;
-- (BOOL)runDrawingActions:(void (^)(void))a0 completionActions:(void (^)(void))a1 error:(id *)a2;
 @end
 
 @interface UIGraphicsImageRenderer (UIKitDeclared)
@@ -573,6 +568,15 @@
 
 @interface UIGraphicsPDFRendererFormat : UIGraphicsRendererFormat
 @property (copy, nonatomic) NSDictionary *documentInfo;
+@end
+
+@interface UIGraphicsRenderer (UIKitDeclared)
+@property (nonatomic, readonly) BOOL allowsImageOutput;
+@property (nonatomic, readonly) UIGraphicsRendererFormat *format;
++ (CGContextRef)contextWithFormat:(id)a0;
++ (void)prepareCGContext:(CGContextRef)a0 withRendererContext:(id)a1;
++ (Class)rendererContextClass;
+- (BOOL)runDrawingActions:(void (^)(void))a0 completionActions:(void (^)(void))a1 error:(id *)a2;
 @end
 
 @interface UIGraphicsRendererFormat (UIKitDeclared)
