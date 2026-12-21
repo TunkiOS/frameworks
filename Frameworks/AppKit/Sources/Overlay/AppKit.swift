@@ -2507,23 +2507,40 @@ extension Foundation::AttributeScopes {
   /// The attributes AppKit draws text with, and those of the scopes it includes. The members
   /// only name attribute keys in key paths; no value of the scope is ever made.
   public struct AppKitAttributes : Foundation::AttributeScope {
-    public var font: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::FontAttribute { fatalError("not implemented") }
-    public var paragraphStyle: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::ParagraphStyleAttribute { fatalError("not implemented") }
-    public var foregroundColor: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::ForegroundColorAttribute { fatalError("not implemented") }
-    public var backgroundColor: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::BackgroundColorAttribute { fatalError("not implemented") }
-    public var ligature: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::LigatureAttribute { fatalError("not implemented") }
-    public var kern: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::KernAttribute { fatalError("not implemented") }
-    public var tracking: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::TrackingAttribute { fatalError("not implemented") }
-    public var strikethroughStyle: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::StrikethroughStyleAttribute { fatalError("not implemented") }
-    public var underlineStyle: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::UnderlineStyleAttribute { fatalError("not implemented") }
-    public var strokeColor: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::StrokeColorAttribute { fatalError("not implemented") }
-    public var strokeWidth: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::StrokeWidthAttribute { fatalError("not implemented") }
-    public var shadow: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::ShadowAttribute { fatalError("not implemented") }
-    public var textEffect: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::TextEffectAttribute { fatalError("not implemented") }
-    public var attachment: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::AttachmentAttribute { fatalError("not implemented") }
-    public var baselineOffset: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::BaselineOffsetAttribute { fatalError("not implemented") }
-    public var underlineColor: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::UnderlineColorAttribute { fatalError("not implemented") }
-    public var strikethroughColor: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::StrikethroughColorAttribute { fatalError("not implemented") }
+    /// Names the attribute key in key paths, such as `\.appKit.font`; a scope is never made, so it holds no value.
+    public let font: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::FontAttribute
+    /// Names the attribute key in key paths, such as `\.appKit.paragraphStyle`; a scope is never made, so it holds no value.
+    public let paragraphStyle: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::ParagraphStyleAttribute
+    /// Names the attribute key in key paths, such as `\.appKit.foregroundColor`; a scope is never made, so it holds no value.
+    public let foregroundColor: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::ForegroundColorAttribute
+    /// Names the attribute key in key paths, such as `\.appKit.backgroundColor`; a scope is never made, so it holds no value.
+    public let backgroundColor: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::BackgroundColorAttribute
+    /// Names the attribute key in key paths, such as `\.appKit.ligature`; a scope is never made, so it holds no value.
+    public let ligature: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::LigatureAttribute
+    /// Names the attribute key in key paths, such as `\.appKit.kern`; a scope is never made, so it holds no value.
+    public let kern: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::KernAttribute
+    /// Names the attribute key in key paths, such as `\.appKit.tracking`; a scope is never made, so it holds no value.
+    public let tracking: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::TrackingAttribute
+    /// Names the attribute key in key paths, such as `\.appKit.strikethroughStyle`; a scope is never made, so it holds no value.
+    public let strikethroughStyle: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::StrikethroughStyleAttribute
+    /// Names the attribute key in key paths, such as `\.appKit.underlineStyle`; a scope is never made, so it holds no value.
+    public let underlineStyle: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::UnderlineStyleAttribute
+    /// Names the attribute key in key paths, such as `\.appKit.strokeColor`; a scope is never made, so it holds no value.
+    public let strokeColor: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::StrokeColorAttribute
+    /// Names the attribute key in key paths, such as `\.appKit.strokeWidth`; a scope is never made, so it holds no value.
+    public let strokeWidth: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::StrokeWidthAttribute
+    /// Names the attribute key in key paths, such as `\.appKit.shadow`; a scope is never made, so it holds no value.
+    public let shadow: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::ShadowAttribute
+    /// Names the attribute key in key paths, such as `\.appKit.textEffect`; a scope is never made, so it holds no value.
+    public let textEffect: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::TextEffectAttribute
+    /// Names the attribute key in key paths, such as `\.appKit.attachment`; a scope is never made, so it holds no value.
+    public let attachment: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::AttachmentAttribute
+    /// Names the attribute key in key paths, such as `\.appKit.baselineOffset`; a scope is never made, so it holds no value.
+    public let baselineOffset: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::BaselineOffsetAttribute
+    /// Names the attribute key in key paths, such as `\.appKit.underlineColor`; a scope is never made, so it holds no value.
+    public let underlineColor: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::UnderlineColorAttribute
+    /// Names the attribute key in key paths, such as `\.appKit.strikethroughColor`; a scope is never made, so it holds no value.
+    public let strikethroughColor: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::StrikethroughColorAttribute
     @available(macOS, introduced: 12.0, deprecated: 100000.0, message: "This attribute is not supported with TextKit 2")
     public var obliqueness: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::ObliquenessAttribute { fatalError("not implemented") }
     @available(macOS, introduced: 12.0, deprecated: 100000.0, message: "This attribute is not supported with TextKit 2")
