@@ -54,9 +54,18 @@ jobs:
         with:
           fetch-depth: 0
 
+      # Builds with swift.org's 6.4.4 release toolchain; Xcode still supplies the SDKs.
+      - name: Install the Swift toolchain
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/swift.pkg" https://download.swift.org/swift-6.4.4-release/xcode/swift-6.4.4-RELEASE/swift-6.4.4-RELEASE-osx.pkg
+          installer -pkg "$RUNNER_TEMP/swift.pkg" -target CurrentUserHomeDirectory
+          plist="$HOME/Library/Developer/Toolchains/swift-6.4.4-RELEASE.xctoolchain/Info.plist"
+          echo "TOOLCHAINS=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist")" >> "$GITHUB_ENV"
+
       - name: Show Xcode
         run: |
           xcodebuild -version
+          xcrun --toolchain "$TOOLCHAINS" swift --version
           xcrun --sdk macosx --show-sdk-version
           xcrun --sdk iphoneos --show-sdk-version
 
