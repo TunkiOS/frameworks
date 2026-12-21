@@ -133,3 +133,4 @@
 #import <AppKit/NSCustomImageRep.h>
 #import <AppKit/AppKitPlaceholderTypes.h>
 #import <AppKit/AppKitPlaceholders.h>
+#import <AppKit/AppKitInitializers.h>
