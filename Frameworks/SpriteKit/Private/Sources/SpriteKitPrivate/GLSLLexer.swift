@@ -19,26 +19,47 @@ struct GLSLToken {
     var text: String
     var value: Double = 0
     var line: Int
+    /// Whether no white space separates the token from the one before it.
+    var tight = false
+}
+
+/// A name defined with `#define`: replaced by its body, and when `parameters` is given,
+/// only where it is followed by an argument list.
+struct GLSLMacro {
+    var parameters: [String]?
+    var body: [GLSLToken]
 }
 
 /// Turns a shader source into tokens: removes comments, applies the preprocessor lines the
-/// subset knows (`#define` of plain names, `#undef`, `#ifdef`, `#ifndef`, `#if`, `#elif`,
-/// `#else`, `#endif`; `#version`, `#extension`, `#pragma` and `#line` are ignored) and
-/// substitutes the defined names. The source is read as ASCII bytes.
+/// subset knows (`#define` of names and of macros with parameters, `#undef`, `#ifdef`,
+/// `#ifndef`, `#if`, `#elif`, `#else`, `#endif`, `#error`; `#version`, `#extension`,
+/// `#pragma` and `#line` are ignored) and substitutes the defined names. The source is
+/// read as ASCII bytes.
 enum GLSLLexer {
+
+    /// The most tokens one source may expand to.
+    private static let expansionLimit = 200_000
 
     static func tokens(_ source: String) throws -> [GLSLToken] {
         let lines = stripComments(Array(source.utf8))
-        var macros: [String: [GLSLToken]] = [:]
+        var macros: [String: GLSLMacro] = [:]
         var conditions: [(parentActive: Bool, active: Bool, taken: Bool)] = []
         var active = true
         var result: [GLSLToken] = []
+        /// Tokens read since the last directive that changes the macros; expanded together,
+        /// so that a macro's arguments may continue on the next line.
+        var pending: [GLSLToken] = []
+        var produced = 0
+        func flush() throws {
+            try expand(pending, macros: macros, hidden: [], into: &result, produced: &produced, depth: 0)
+            pending = []
+        }
         var number = 0
         for bytes in lines {
             number += 1
             let trimmed = bytes.drop { $0 == 0x20 || $0 == 0x09 }
             if trimmed.first == 0x23 {
-                let directive = try tokenize(Array(trimmed.dropFirst()), line: number, directive: true)
+                let directive = try tokenize(Array(trimmed.dropFirst()), line: number)
                 guard let name = directive.first, name.kind == .identifier || name.kind == .integer else { continue }
                 let rest = Array(directive.dropFirst())
                 switch name.text {
@@ -49,14 +70,12 @@ enum GLSLLexer {
                     conditions.append((active, take, take))
                     active = take
                 case "if":
-                    let truth = try evaluate(rest, macros: macros, line: number)
-                    let take = active && truth
+                    let take = try active && evaluate(rest, macros: macros, line: number)
                     conditions.append((active, take, take))
                     active = take
                 case "elif":
                     guard var top = conditions.popLast() else { throw GLSLError("#elif without #if", line: number) }
-                    let truth = try evaluate(rest, macros: macros, line: number)
-                    let take = top.parentActive && !top.taken && truth
+                    let take = try top.parentActive && !top.taken && evaluate(rest, macros: macros, line: number)
                     top.active = take
                     top.taken = top.taken || take
                     conditions.append(top)
@@ -71,20 +90,22 @@ enum GLSLLexer {
                     guard let top = conditions.popLast() else { throw GLSLError("#endif without #if", line: number) }
                     active = top.parentActive
                 case "define" where active:
+                    try flush()
                     guard let macro = rest.first, macro.kind == .identifier else {
                         throw GLSLError("#define needs a name", line: number)
                     }
-                    // A function-like macro has its parenthesis right after the name.
-                    if rest.count > 1, rest[1].text == "(", rest[1].line == -1 {
-                        throw GLSLError("macros with parameters are not supported", line: number)
-                    }
-                    macros[macro.text] = Array(rest.dropFirst())
+                    macros[macro.text] = try definition(Array(rest.dropFirst()), line: number)
                 case "undef" where active:
-                    if let macro = rest.first { macros[macro.text] = nil }
+                    try flush()
+                    guard let macro = rest.first, macro.kind == .identifier else {
+                        throw GLSLError("#undef needs a name", line: number)
+                    }
+                    macros[macro.text] = nil
                 case "define", "undef", "version", "extension", "pragma", "line":
                     break
                 case "error" where active:
-                    throw GLSLError("#error", line: number)
+                    let message = rest.map(\.text).joined(separator: " ")
+                    throw GLSLError(message.isEmpty ? "#error" : "#error \(message)", line: number)
                 case "error":
                     break
                 default:
@@ -93,52 +114,189 @@ enum GLSLLexer {
                 continue
             }
             guard active else { continue }
-            for token in try tokenize(bytes, line: number) {
-                try expand(token, macros: macros, expanding: [], into: &result, depth: 0)
-            }
+            pending += try tokenize(bytes, line: number)
         }
         if !conditions.isEmpty { throw GLSLError("#if without #endif", line: number) }
+        try flush()
         result.append(GLSLToken(kind: .end, text: "", line: number))
         return result
     }
 
-    private static func expand(_ token: GLSLToken, macros: [String: [GLSLToken]], expanding: Set<String>,
-                               into result: inout [GLSLToken], depth: Int) throws {
-        guard token.kind == .identifier, let body = macros[token.text], !expanding.contains(token.text) else {
-            result.append(token)
-            return
+    /// The macro a `#define` makes from the tokens after its name.
+    private static func definition(_ tokens: [GLSLToken], line: Int) throws -> GLSLMacro {
+        // A macro with parameters has its parenthesis right after the name.
+        guard let open = tokens.first, open.text == "(", open.kind == .punctuation, open.tight else {
+            return GLSLMacro(parameters: nil, body: tokens)
         }
-        guard depth < 16 else { throw GLSLError("macros nest too deeply", line: token.line) }
-        for var piece in body {
-            piece.line = token.line
-            try expand(piece, macros: macros, expanding: expanding.union([token.text]), into: &result, depth: depth + 1)
+        var parameters: [String] = []
+        var index = 1
+        if tokens.count > index, tokens[index].text == ")" {
+            index += 1
+        } else {
+            while true {
+                guard index < tokens.count, tokens[index].kind == .identifier else {
+                    throw GLSLError("a macro's parameter list is malformed", line: line)
+                }
+                if parameters.contains(tokens[index].text) { throw GLSLError("a macro repeats the parameter \(tokens[index].text)", line: line) }
+                parameters.append(tokens[index].text)
+                index += 1
+                guard index < tokens.count else { throw GLSLError("a macro's parameter list is not closed", line: line) }
+                if tokens[index].text == "," { index += 1; continue }
+                guard tokens[index].text == ")" else { throw GLSLError("a macro's parameter list is malformed", line: line) }
+                index += 1
+                break
+            }
+        }
+        return GLSLMacro(parameters: parameters, body: Array(tokens[index...]))
+    }
+
+    /// Replaces the names of macros in `tokens`. A name is not replaced inside its own
+    /// replacement; a name with parameters is replaced only when an argument list follows.
+    private static func expand(_ tokens: [GLSLToken], macros: [String: GLSLMacro], hidden: Set<String>,
+                               into result: inout [GLSLToken], produced: inout Int, depth: Int) throws {
+        guard depth < 64 else { throw GLSLError("macros nest too deeply", line: tokens.first?.line ?? 0) }
+        var i = 0
+        while i < tokens.count {
+            let token = tokens[i]
+            i += 1
+            guard token.kind == .identifier, let macro = macros[token.text], !hidden.contains(token.text) else {
+                produced += 1
+                if produced > expansionLimit { throw GLSLError("macros expand to too much", line: token.line) }
+                result.append(token)
+                continue
+            }
+            var replacement: [GLSLToken]
+            if let parameters = macro.parameters {
+                guard i < tokens.count, tokens[i].kind == .punctuation, tokens[i].text == "(" else {
+                    result.append(token)
+                    continue
+                }
+                var arguments: [[GLSLToken]] = [[]]
+                var nesting = 0
+                var closed = false
+                i += 1
+                while i < tokens.count {
+                    let piece = tokens[i]
+                    i += 1
+                    if piece.kind == .punctuation {
+                        if piece.text == "(" { nesting += 1 }
+                        if piece.text == ")" {
+                            if nesting == 0 { closed = true; break }
+                            nesting -= 1
+                        }
+                        if piece.text == ",", nesting == 0 { arguments.append([]); continue }
+                    }
+                    arguments[arguments.count - 1].append(piece)
+                }
+                guard closed else { throw GLSLError("the arguments of \(token.text) are not closed", line: token.line) }
+                if parameters.isEmpty, arguments.count == 1, arguments[0].isEmpty { arguments = [] }
+                guard arguments.count == parameters.count else {
+                    throw GLSLError("\(token.text) takes \(parameters.count) arguments but \(arguments.count) were given", line: token.line)
+                }
+                // Arguments are expanded before they replace the parameters.
+                var expanded: [String: [GLSLToken]] = [:]
+                for (name, argument) in zip(parameters, arguments) {
+                    var done: [GLSLToken] = []
+                    try expand(argument, macros: macros, hidden: hidden, into: &done, produced: &produced, depth: depth + 1)
+                    expanded[name] = done
+                }
+                replacement = []
+                for piece in macro.body {
+                    if piece.kind == .identifier, let argument = expanded[piece.text] {
+                        replacement += argument
+                    } else {
+                        replacement.append(piece)
+                    }
+                }
+            } else {
+                replacement = macro.body
+            }
+            for k in replacement.indices { replacement[k].line = token.line }
+            try expand(replacement, macros: macros, hidden: hidden.union([token.text]), into: &result,
+                       produced: &produced, depth: depth + 1)
         }
     }
 
-    /// The truth of a `#if` condition: integers, names of macros, `defined`, and `!`.
-    private static func evaluate(_ tokens: [GLSLToken], macros: [String: [GLSLToken]], line: Int) throws -> Bool {
-        var words = tokens
-        var negate = false
-        while words.first?.text == "!" {
-            negate.toggle()
-            words.removeFirst()
+    /// The truth of a `#if` condition: integers, macros, `defined`, parentheses, and the
+    /// operators of the language's integer expressions that make sense here. A name that is
+    /// not a macro is zero.
+    private static func evaluate(_ tokens: [GLSLToken], macros: [String: GLSLMacro], line: Int) throws -> Bool {
+        guard !tokens.isEmpty else { throw GLSLError("#if needs a condition", line: line) }
+        // `defined` looks at the names before they are replaced.
+        var words: [GLSLToken] = []
+        var i = 0
+        while i < tokens.count {
+            let token = tokens[i]
+            i += 1
+            guard token.kind == .identifier, token.text == "defined" else {
+                words.append(token)
+                continue
+            }
+            let parenthesized = i < tokens.count && tokens[i].text == "("
+            if parenthesized { i += 1 }
+            guard i < tokens.count, tokens[i].kind == .identifier else { throw GLSLError("defined needs a name", line: line) }
+            let defined = macros[tokens[i].text] != nil
+            i += 1
+            if parenthesized {
+                guard i < tokens.count, tokens[i].text == ")" else { throw GLSLError("defined needs a closing parenthesis", line: line) }
+                i += 1
+            }
+            words.append(GLSLToken(kind: .integer, text: defined ? "1" : "0", value: defined ? 1 : 0, line: line))
         }
-        guard let first = words.first else { throw GLSLError("#if needs a condition", line: line) }
-        var truth: Bool
-        if first.text == "defined" {
-            let names = words.dropFirst().filter { $0.kind == .identifier }
-            guard let name = names.first else { throw GLSLError("defined needs a name", line: line) }
-            truth = macros[name.text] != nil
-        } else if first.kind == .integer {
-            truth = first.value != 0
-        } else if first.kind == .identifier {
-            guard let body = macros[first.text] else { return negate }
-            truth = body.first.map { $0.kind == .integer ? $0.value != 0 : true } ?? false
-        } else {
-            throw GLSLError("unsupported #if condition", line: line)
+        var expanded: [GLSLToken] = []
+        var produced = 0
+        try expand(words, macros: macros, hidden: [], into: &expanded, produced: &produced, depth: 0)
+        var position = 0
+        let value = try condition(expanded, &position, minimum: 1, line: line)
+        guard position == expanded.count else { throw GLSLError("unsupported #if condition", line: line) }
+        return value != 0
+    }
+
+    private static let conditionOperators: [String: Int] = [
+        "||": 1, "&&": 2, "==": 3, "!=": 3, "<": 4, ">": 4, "<=": 4, ">=": 4, "+": 5, "-": 5, "*": 6, "/": 6, "%": 6,
+    ]
+
+    /// Precedence climbing over the tokens of a `#if` condition.
+    private static func condition(_ tokens: [GLSLToken], _ position: inout Int, minimum: Int, line: Int) throws -> Int {
+        guard position < tokens.count else { throw GLSLError("unsupported #if condition", line: line) }
+        let token = tokens[position]
+        position += 1
+        var left: Int
+        switch (token.kind, token.text) {
+        case (.integer, _): left = Int(token.value)
+        case (.identifier, _): left = 0
+        case (.punctuation, "("):
+            left = try condition(tokens, &position, minimum: 1, line: line)
+            guard position < tokens.count, tokens[position].text == ")" else { throw GLSLError("unsupported #if condition", line: line) }
+            position += 1
+        case (.punctuation, "!"): left = try condition(tokens, &position, minimum: 7, line: line) == 0 ? 1 : 0
+        case (.punctuation, "-"): left = -(try condition(tokens, &position, minimum: 7, line: line))
+        case (.punctuation, "+"): left = try condition(tokens, &position, minimum: 7, line: line)
+        default: throw GLSLError("unsupported #if condition", line: line)
         }
-        if negate { truth.toggle() }
-        return truth
+        while position < tokens.count, tokens[position].kind == .punctuation,
+              let level = conditionOperators[tokens[position].text], level >= minimum {
+            let symbol = tokens[position].text
+            position += 1
+            let right = try condition(tokens, &position, minimum: level + 1, line: line)
+            switch symbol {
+            case "||": left = (left != 0 || right != 0) ? 1 : 0
+            case "&&": left = (left != 0 && right != 0) ? 1 : 0
+            case "==": left = left == right ? 1 : 0
+            case "!=": left = left != right ? 1 : 0
+            case "<": left = left < right ? 1 : 0
+            case ">": left = left > right ? 1 : 0
+            case "<=": left = left <= right ? 1 : 0
+            case ">=": left = left >= right ? 1 : 0
+            case "+": left = left &+ right
+            case "-": left = left &- right
+            case "*": left = left &* right
+            default:
+                guard right != 0 else { throw GLSLError("#if divides by zero", line: line) }
+                left = symbol == "/" ? left / right : left % right
+            }
+        }
+        return left
     }
 
     /// The source's lines with comments replaced by a space, keeping every newline.
@@ -181,15 +339,19 @@ enum GLSLLexer {
         (byte >= 0x41 && byte <= 0x5A) || (byte >= 0x61 && byte <= 0x7A) || byte == 0x5F
     }
 
-    private static func tokenize(_ bytes: [UInt8], line: Int, directive: Bool = false) throws -> [GLSLToken] {
+    private static func isSpace(_ byte: UInt8) -> Bool { byte == 0x20 || byte == 0x09 || byte == 0x0B || byte == 0x0C }
+
+    private static func tokenize(_ bytes: [UInt8], line: Int) throws -> [GLSLToken] {
         var tokens: [GLSLToken] = []
         var i = 0
         while i < bytes.count {
             let byte = bytes[i]
-            if byte == 0x20 || byte == 0x09 || byte == 0x0B || byte == 0x0C {
+            if isSpace(byte) {
                 i += 1
-            } else if isLetter(byte) {
-                let start = i
+                continue
+            }
+            let start = i
+            if isLetter(byte) {
                 while i < bytes.count, isLetter(bytes[i]) || isDigit(bytes[i]) { i += 1 }
                 tokens.append(GLSLToken(kind: .identifier, text: String(decoding: bytes[start..<i], as: UTF8.self), line: line))
             } else if isDigit(byte) || (byte == 0x2E && i + 1 < bytes.count && isDigit(bytes[i + 1])) {
@@ -198,14 +360,12 @@ enum GLSLLexer {
                 let m = Array(mark.utf8)
                 return i + m.count <= bytes.count && Array(bytes[i..<(i + m.count)]) == m
             }) {
-                var token = GLSLToken(kind: .punctuation, text: mark, line: line)
-                // Remember that a parenthesis follows a name directly, for `#define`.
-                if directive, mark == "(", i > 0, isLetter(bytes[i - 1]) || isDigit(bytes[i - 1]) { token.line = -1 }
-                tokens.append(token)
+                tokens.append(GLSLToken(kind: .punctuation, text: mark, line: line))
                 i += mark.utf8.count
             } else {
                 throw GLSLError("unexpected character \(byte)", line: line)
             }
+            tokens[tokens.count - 1].tight = start > 0 && !isSpace(bytes[start - 1])
         }
         return tokens
     }
