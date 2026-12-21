@@ -5408,8 +5408,9 @@ extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Sel
 extension AppKit::NSComboBox {
   /// The typed form of `NSComboBoxSelectionDidChangeNotification`: what the notification carries, as properties.
   public struct SelectionDidChangeMessage {
+    /// The name of the notification this message is posted as.
     public static var name: Foundation::Notification.Foundation::Name {
-    get { fatalError("not implemented") }
+    get { Notification.Name("NSComboBoxSelectionDidChangeNotification") }
   }
     public var comboBox: AppKit::NSComboBox {
     get { fatalError("not implemented") }
