@@ -27,6 +27,14 @@
 #import <AppKit/NSScreen.h>
 #import <AppKit/NSStackView.h>
 #import <AppKit/NSVisualEffectView.h>
+#import <AppKit/NSScroller.h>
+#import <AppKit/NSClipView.h>
+#import <AppKit/NSRulerView.h>
+#import <AppKit/NSScrollView.h>
+#import <AppKit/NSBox.h>
+#import <AppKit/NSSplitView.h>
+#import <AppKit/NSTabView.h>
+#import <AppKit/NSGridView.h>
 #import <AppKit/NSStringDrawing.h>
 #import <AppKit/NSText.h>
 #import <AppKit/NSTextAttachment.h>
