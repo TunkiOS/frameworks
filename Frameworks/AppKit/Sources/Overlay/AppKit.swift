@@ -5557,6 +5557,8 @@ extension AppKit::NSSuggestionItem : Swift::Hashable where SuggestionItemType : 
   }
 }
 @available(macOS 15.0, *)
+/// What a suggestions delegate answers with: sections of suggestions, whether more answers
+/// follow, and which suggestion to highlight first.
 public struct NSSuggestionItemResponse<SuggestionItemType> {
   public typealias Item = AppKit::NSSuggestionItem<SuggestionItemType>
   public typealias ItemSection = AppKit::NSSuggestionItemSection<SuggestionItemType>
