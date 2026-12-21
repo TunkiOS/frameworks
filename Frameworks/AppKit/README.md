@@ -67,13 +67,34 @@ What the library must keep to:
   constraints are placed by them, and the rest stay where they are. Frames are
   rounded to the backing scale of the window or main screen. Constraints on a
   guide stand for a rectangle of its own that is empty until constrained.
+  Constraints place a view's alignment rectangle. Safe area insets (the
+  additional ones and the part of the superview's safe area a view
+  overlaps), `safeAreaRect`, `safeAreaLayoutGuide` and `layoutMarginsGuide`
+  (20 points inside the safe area) are kept; a window's content view grows to
+  meet its content's required constraints; `hasAmbiguousLayout` reports, in a
+  window, a view the constraints leave undecided. A visual format that cannot
+  be read raises `NSInvalidArgumentException`.
 - `NSStackView`: arranged views in a row or column with spacing, custom
   spacing, edge insets, alignment, the five distributions, detaching of hidden
   views, gravity groups and the priorities as state. The arrangement is
   computed by `AppKitPrivate` and placed by the stack's own layout; inside
-  Auto Layout the stack takes the size its views need. Shrinking below the
-  views' lengths, visibility priorities and baseline alignment are not
-  followed.
+  Auto Layout the stack takes the size its views need. A row too short for
+  its views shrinks those resisting compression below priority 500, a view
+  whose visibility priority is "not visible" is detached, and rows align
+  first and last baselines. Other visibility priorities do not hide views as
+  the stack narrows.
+- Scroll views: `NSScrollView` with its clip view, scrollers, rulers,
+  borders, scroller styles and autohiding, content insets, magnification,
+  line and page scrolling, scroll-wheel and scroller tracking with momentum,
+  floating subviews and the find bar slot; `NSClipView` with bounds
+  constraining and copies-on-scroll state; `NSScroller` with its parts, knob
+  geometry and widths; `NSRulerView` with its markers and thickness.
+- Containers: `NSBox` (title positions, box types, borders, fills and
+  separators), `NSSplitView` (dividers, holding priorities, collapsing,
+  arranged subviews and the delegate's constraints), `NSTabView` and
+  `NSTabViewItem` (tab positions and borders, selection, the delegate and
+  content rectangles) and `NSGridView` with its rows, columns and cells
+  (placement, padding, spacing, hidden tracks and merged cells).
 - `NSTrackingArea`: the rectangle, options, owner and user info of an area.
 - `NSWindow`: frame and content rectangles by style, the content view,
   title, style, show and hide, key and main status, the first responder,
@@ -163,9 +184,9 @@ the fonts tried and are not exact for every font. `NSEvent.enterExit` events. Re
 a color does not have, or giving a factory a bad kind, gives 0 or nil here
 where the Mac raises. `NSView.performKeyEquivalent:` does not reach subviews.
 Cursors made from an image, and showing any cursor. In `NSView`: the
-frame and bounds change notifications, `safeAreaLayoutGuide`, `layoutMarginsGuide`, layout regions, alignment insets in the solver, ambiguity detection, safe areas, the focus ring, tool tips, dragging, snapshots
+frame and bounds change notifications, layout regions, the safe area a window's title bar and toolbar add, the focus ring, tool tips, dragging, snapshots
 and the key view loop. In `NSWindow`: levels, sheets, panels, toolbars,
-animation, the frame autosave, minimum and maximum sizes as a constraint, the window's size from its content's constraints,
+animation, the frame autosave, minimum and maximum sizes as a constraint,
 full screen and key equivalents. In
 `NSEvent`: CoreGraphics events, tablet and touch
 details, swipe tracking, copying and coding. In `NSResponder`: the menu, key
@@ -186,6 +207,12 @@ and `NSImage(named:)` as initializers; here they are class methods
 `NSImage.imageNamed(_:)`), because an implemented initializer cannot stand for
 a class method. A text field edits as its own first responder, without a
 field editor, so `window.firstResponder` is the field while it edits.
+In scrolling: touch and trackpad gestures beyond the scroll wheel, and
+drawing of scrollers and rulers. `NSSplitView` stores its autosave name
+without saving positions. `NSTabViewItem`'s view controller is the
+placeholder `NSViewController` until view controllers are implemented, and
+tabs are not drawn. `NSGridRow`, `NSGridColumn` and `NSGridCell` made directly
+rather than by their grid view are not refused as on the Mac.
 And every other class of AppKit.
 
 ## Shared color implementation
