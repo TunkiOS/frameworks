@@ -1576,6 +1576,7 @@ open class NSTableViewDiffableDataSource<SectionIdentifierType, ItemIdentifierTy
 }
 @available(macOS 26.0, *)
 extension AppKit::NSWorkspace {
+  /// The typed form of `NSWorkspaceDidHideApplicationNotification`: what the notification carries, as properties.
   public struct DidHideApplicationMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = AppKit::NSWorkspace
     public static var name: Foundation::Notification.Foundation::Name {
