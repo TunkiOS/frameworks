@@ -283,8 +283,9 @@ extension AppKit::NSScrollView {
   }
   /// The typed form of `NSScrollViewDidEndLiveMagnifyNotification`: what the notification carries, as properties.
   public struct DidEndLiveMagnifyMessage {
+    /// The name of the notification this message is posted as.
     public static var name: Foundation::Notification.Foundation::Name {
-    get { fatalError("not implemented") }
+    get { Notification.Name("NSScrollViewDidEndLiveMagnifyNotification") }
   }
     public var scrollView: AppKit::NSScrollView {
     get { fatalError("not implemented") }
