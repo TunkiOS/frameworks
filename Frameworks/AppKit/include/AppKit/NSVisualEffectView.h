@@ -20,6 +20,10 @@ NS_SWIFT_UI_ACTOR
 @property (nullable, retain) NSImage *maskImage;
 /// The background style the subviews draw for; always normal.
 @property (readonly) NSBackgroundStyle interiorBackgroundStyle;
+/// Redraws for the window the view is now in, whose active state it may follow.
+- (void)viewDidMoveToWindow NS_REQUIRES_SUPER;
+/// Called before the view moves to another window.
+- (void)viewWillMoveToWindow:(nullable NSWindow *)newWindow NS_REQUIRES_SUPER NS_SWIFT_NAME(viewWillMove(toWindow:));
 
 @end
 
