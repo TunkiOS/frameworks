@@ -2367,6 +2367,7 @@ extension AppKit::NSApplication {
     @available(macOS 27.0, *)
     public typealias Subject = AppKit::NSApplication
   }
+  /// The typed form of `NSApplicationProtectedDataWillBecomeUnavailableNotification`: what the notification carries, as properties.
   public struct ProtectedDataWillBecomeUnavailableMessage {
     public static var name: Foundation::Notification.Foundation::Name {
     get { fatalError("not implemented") }
