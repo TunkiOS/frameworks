@@ -2430,8 +2430,9 @@ extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Sel
 }
 @available(macOS 27.0, *)
 extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSApplication.AppKit::DidUpdateWindowsMessage> {
+  /// Identifies the message when observing or listing messages.
   @_alwaysEmitIntoClient public static var didUpdateWindows: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSApplication.AppKit::DidUpdateWindowsMessage> {
-    get { fatalError("not implemented") }
+    get { .init() }
   }
 }
 @available(macOS 27.0, *)
