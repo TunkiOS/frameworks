@@ -59,6 +59,23 @@ public struct SliderScale: Equatable {
     public func value(atFraction fraction: Double) -> Double {
         stored(minValue + (maxValue - minValue) * min(max(fraction, 0), 1))
     }
+
+    /// The value one key step up (direction 1) or down (-1) from a value: by the alternate increment when there is one, else a twentieth of the range; on a scale that snaps, to the next tick mark that way; a circular slider wraps around its range, a linear one stops at the ends.
+    /// QUIRK: moveRight: on a 0 to 50 slider at 10 gives 12.5, with an alternate increment of 7 gives 17, with six tick marks and tick values only gives 20; a circular 0 to 100 slider at 99 gives 4; observed on macOS 27.0.1 through NSSlider, pinned by ValueControlTests.
+    public func keyStep(from value: Double, direction: Int, altIncrement: Double, circular: Bool) -> Double {
+        if snapsToTicks && tickCount > 1 {
+            let ticks = (0..<tickCount).map { tickValue(at: $0) }
+            let next = direction > 0 ? ticks.first { $0 > value + 1e-9 } : ticks.last { $0 < value - 1e-9 }
+            return next ?? (direction > 0 ? maxValue : minValue)
+        }
+        let step = altIncrement > 0 ? altIncrement : (maxValue - minValue) / 20
+        let moved = value + step * Double(direction)
+        guard circular, maxValue > minValue else { return clamped(moved) }
+        let span = maxValue - minValue
+        var wrapped = (moved - minValue).truncatingRemainder(dividingBy: span)
+        if wrapped < 0 { wrapped += span }
+        return minValue + wrapped
+    }
 }
 
 /// A rectangle in the slider's area, in plain numbers.
