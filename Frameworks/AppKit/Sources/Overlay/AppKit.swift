@@ -865,8 +865,9 @@ extension AppKit::NSColorList {
   /// The typed form of `NSColorListDidChangeNotification`: what the notification carries, as properties.
   public struct DidChangeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = AppKit::NSColorList
+    /// The name of the notification this message is posted as.
     public static var name: Foundation::Notification.Foundation::Name {
-    get { fatalError("not implemented") }
+    get { Notification.Name("NSColorListDidChangeNotification") }
   }
     public var colorList: AppKit::NSColorList {
     get { fatalError("not implemented") }
