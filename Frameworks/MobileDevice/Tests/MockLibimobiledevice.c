@@ -122,6 +122,10 @@ int lockdownd_start_service(void *client, const char *name, void **descriptor) {
     return 0;
 }
 
+int lockdownd_start_service_with_escrow_bag(void *client, const char *name, void **descriptor) {
+    return lockdownd_start_service(client, name, descriptor);
+}
+
 int lockdownd_service_descriptor_free(void *descriptor) { free(descriptor); return 0; }
 
 int service_client_new(void *device, void *descriptor, void **client) {
