@@ -31,7 +31,7 @@ NS_SWIFT_UI_ACTOR
 /// Sets the picker the panel will show when it is made.
 + (void)setPickerMode:(NSColorPanelMode)mode;
 /// Answers no: colors are not dragged here.
-+ (BOOL)dragColor:(NSColor *)color withEvent:(NSEvent *)event fromView:(NSView *)sourceView NS_SWIFT_NAME(dragColor(_:with:from:));
++ (BOOL)dragColor:(NSColor *)color withEvent:(NSEvent *)event fromView:(NSView *)sourceView NS_SWIFT_NAME(dragColor(_:with:from:)) API_UNAVAILABLE(macCatalyst);
 /// Whether the action goes out as the color changes rather than when it is set.
 @property (getter=isContinuous) BOOL continuous;
 /// Whether the panel offers transparency.
@@ -39,7 +39,7 @@ NS_SWIFT_UI_ACTOR
 /// The picker shown.
 @property NSColorPanelMode mode;
 /// The color; setting it sends the action.
-@property (copy) NSColor *color;
+@property (copy) NSColor *color API_UNAVAILABLE(macCatalyst);
 /// The color's opacity, 1 without transparency.
 @property (readonly) CGFloat alpha;
 /// The brightest a picked color may be, in multiples of standard white; 0 for no extended range.
