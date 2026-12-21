@@ -253,9 +253,9 @@ NS_SWIFT_UI_ACTOR
 - (NSIndexSet *)columnIndexesInRect:(NSRect)rect;
 
 /// The background behind the rows.
-@property (copy) NSColor *backgroundColor;
+@property (copy) NSColor *backgroundColor API_UNAVAILABLE(macCatalyst);
 /// The color of the grid lines.
-@property (copy) NSColor *gridColor;
+@property (copy) NSColor *gridColor API_UNAVAILABLE(macCatalyst);
 /// Whether both grid lines are drawn.
 - (BOOL)drawsGrid;
 /// Draws both grid lines, or none.
