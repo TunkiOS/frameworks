@@ -43,7 +43,6 @@ func engineEffectFilter(_ filter: CIFilter?) -> EffectFilter? {
 extension SKEffectNode {
     @nonobjc final fileprivate var effect: SpriteGraph.EffectNode { engineNode as! SpriteGraph.EffectNode }
     @nonobjc final fileprivate var filterReference: CIFilter?
-    @nonobjc final fileprivate var centersFilter: Bool = true
     @nonobjc final fileprivate var blendModeValue: Int = 0
     @nonobjc final fileprivate var shaderReference: SKShader?
     @nonobjc final fileprivate var warpReference: SKWarpGeometry?
@@ -51,7 +50,8 @@ extension SKEffectNode {
         get { filterReference }
         set { filterReference = newValue; effect.filter = engineEffectFilter(newValue) }
     }
-    var shouldCenterFilter: Bool { get { centersFilter } set { centersFilter = newValue } }
+    /// Whether the filter is centered on the node's contents. Measured against the system with blur, distortion and vignette filters, a node draws the same either way, so the value is only kept.
+    var shouldCenterFilter: Bool { get { effect.shouldCenterFilter } set { effect.shouldCenterFilter = newValue } }
     var shouldEnableEffects: Bool { get { effect.shouldEnableEffects } set { effect.shouldEnableEffects = newValue } }
     var shouldRasterize: Bool { get { effect.shouldRasterize } set { effect.shouldRasterize = newValue } }
     var blendMode: SKBlendMode {
