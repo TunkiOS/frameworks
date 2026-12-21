@@ -113,7 +113,7 @@ extension NSView {
     @nonobjc var drawingDirtyRect = NSRect.null
     private var viewTrackingAreas: [NSTrackingArea] = []
     /// What Auto Layout keeps for the view.
-    @nonobjc let layoutInfo = ViewLayoutInfo()
+    @nonobjc final let layoutInfo = ViewLayoutInfo()
 
     /// Makes a view with the frame; its bounds start at the origin.
     @objc(initWithFrame:) init(frame frameRect: NSRect) {
@@ -498,6 +498,7 @@ extension NSView {
         set {
             guard newValue != viewHidden else { return }
             viewHidden = newValue
+            if let stack = superview as? NSStackView { stack.needsLayout = true }
             syncLayerGeometry()
             if !newValue { markNeedsDisplay() }
         }
