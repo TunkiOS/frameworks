@@ -3715,8 +3715,9 @@ extension AppKit::NSPopover {
 }
 @available(macOS 27.0, *)
 extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSPopover.AppKit::WillShowMessage> {
+  /// Identifies the message when observing or listing messages.
   @_alwaysEmitIntoClient public static var willShow: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSPopover.AppKit::WillShowMessage> {
-    get { fatalError("not implemented") }
+    get { .init() }
   }
 }
 @available(macOS 27.0, *)
