@@ -27,9 +27,9 @@ NS_SWIFT_UI_ACTOR
 - (instancetype)initImageCell:(nullable NSImage *)image NS_DESIGNATED_INITIALIZER;
 
 /// The color of the text: the system's control text color unless set.
-@property (nullable, strong) NSColor *textColor;
+@property (nullable, copy) NSColor *textColor;
 /// The color of the background: the system's text background color unless set.
-@property (nullable, strong) NSColor *backgroundColor;
+@property (nullable, copy) NSColor *backgroundColor;
 /// Whether the background is drawn.
 @property BOOL drawsBackground;
 /// Text shown in gray while the cell is empty, or nil.
