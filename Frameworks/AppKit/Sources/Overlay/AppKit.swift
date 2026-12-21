@@ -371,6 +371,7 @@ extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Sel
 }
 @available(macOS 26.0, *)
 extension AppKit::NSView {
+  /// A part of a view to lay content out in: its safe area or its margins, optionally kept clear of the window's rounded corners.
   public struct LayoutRegion : Swift::Hashable, Swift::Equatable {
     public enum AdaptivityAxis : Swift::Equatable {
       case horizontal
