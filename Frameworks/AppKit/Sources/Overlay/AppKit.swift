@@ -4140,7 +4140,7 @@ extension AppKit::NSColor : CoreTransferable::Transferable {
 extension AppKit::NSPasteboard {
   @available(macOS 15.4, *)
   @objc dynamic public var accessBehavior: AppKit::NSPasteboard.AppKit::AccessBehavior {
-    @objc get { fatalError("not implemented") }
+    @objc get { .alwaysAllow }
   }
 }
 extension AppKit::NSPasteboard {
