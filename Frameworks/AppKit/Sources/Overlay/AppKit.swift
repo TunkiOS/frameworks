@@ -2874,13 +2874,19 @@ extension AppKit::NSColorPanel {
     public static var name: Foundation::Notification.Foundation::Name {
     get { Notification.Name("NSColorPanelColorDidChangeNotification") }
   }
-    public var colorPanel: AppKit::NSColorPanel {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public init(colorPanel: AppKit::NSColorPanel) { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSColorPanel.AppKit::ColorDidChangeMessage? { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSColorPanel.AppKit::ColorDidChangeMessage) -> Foundation::Notification { fatalError("not implemented") }
+    /// The colorPanel the notification carries.
+    public var colorPanel: AppKit::NSColorPanel
+    /// A message with these values.
+    public init(colorPanel: AppKit::NSColorPanel) { self.colorPanel = colorPanel }
+    /// Reads the message from a posted notification; nil when the notification lacks what the message needs.
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSColorPanel.AppKit::ColorDidChangeMessage? {
+      guard let colorPanel = notification.object as? NSColorPanel else { return nil }
+      return Self(colorPanel: colorPanel)
+    }
+    /// The notification that carries the message.
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSColorPanel.AppKit::ColorDidChangeMessage) -> Foundation::Notification {
+      Notification(name: name, object: message.colorPanel)
+    }
   }
 }
 @available(macOS 27.0, *)
