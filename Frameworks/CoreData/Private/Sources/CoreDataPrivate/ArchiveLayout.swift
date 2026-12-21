@@ -172,6 +172,14 @@ public enum ArchiveKey: String, CaseIterable, Sendable {
     /// Whether refetched objects are refreshed.
     case shouldRefreshRefetchedObjects = "CDShouldRefreshRefetchedObjects"
 
+    // NSFetchRequestExpression
+    /// The expression that gives the fetch request.
+    case requestExpression = "NSFRExpression"
+    /// The expression that gives the context.
+    case contextExpression = "NSMOCExpression"
+    /// Whether the expression gives only a count.
+    case countOnly = "NSCountOnlyFlag"
+
     // NSManagedObjectContext
     /// The concurrency type code.
     case concurrencyType = "NSConcurrencyType"
