@@ -1961,6 +1961,7 @@ extension AppKit::NSWorkspace {
       Notification(name: name, object: NSWorkspace.shared)
     }
   }
+  /// The typed form of `NSWorkspaceScreensDidWakeNotification`: what the notification carries, as properties.
   public struct ScreensDidWakeMessage : Foundation::NotificationCenter.Foundation::AsyncMessage {
     public typealias Subject = AppKit::NSWorkspace
     public static var name: Foundation::Notification.Foundation::Name {
