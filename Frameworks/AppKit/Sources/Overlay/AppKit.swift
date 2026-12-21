@@ -2088,8 +2088,9 @@ extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Sel
 }
 @available(macOS 26.0, *)
 extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWorkspace.AppKit::DidActivateApplicationMessage> {
+  /// Identifies the message when observing or listing messages.
   @_alwaysEmitIntoClient public static var didActivateApplication: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWorkspace.AppKit::DidActivateApplicationMessage> {
-    get { fatalError("not implemented") }
+    get { .init() }
   }
 }
 @available(macOS 26.0, *)
