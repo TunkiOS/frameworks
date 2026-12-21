@@ -2626,6 +2626,7 @@ extension Foundation::AttributeScopes.AppKit::AppKitAttributes {
     /// The key the attribute has in an `NSAttributedString`.
     public static var name: Swift::String { "CTTracking" }
   }
+  /// The attribute key: How the text is struck through.
   @frozen public enum StrikethroughStyleAttribute : Foundation::CodableAttributedStringKey, Foundation::ObjectiveCConvertibleAttributedStringKey {
     public typealias Value = AppKit::NSUnderlineStyle
     public typealias ObjectiveCValue = Foundation::NSNumber
