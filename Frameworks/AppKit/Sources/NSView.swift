@@ -126,12 +126,10 @@ extension NSView {
 
     // MARK: Hierarchy
 
-    /// The window the view is in.
-    private weak var viewWindowRef: NSWindow?
-    @objc var window: NSWindow? { viewWindowRef }
-    /// The view this one is in.
-    private weak var viewSuperviewRef: NSView?
-    @objc var superview: NSView? { viewSuperviewRef }
+    /// The window the view is in; read through `window` (UnretainedReferences.m).
+    @objc(_compatViewWindow) private weak var viewWindowRef: NSWindow?
+    /// The view this one is in; read through `superview` (UnretainedReferences.m).
+    @objc(_compatViewSuperview) private weak var viewSuperviewRef: NSView?
     /// The subviews, back to front. Setting it keeps the ones that stay, in the new order, and moves the others in or out.
     @objc var subviews: [NSView] {
         get { viewSubviews }
