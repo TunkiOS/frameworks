@@ -94,10 +94,6 @@ NS_SWIFT_UI_ACTOR
 @property (nullable, strong) NSUserActivity *userActivity API_AVAILABLE(macos(10.10));
 /// Brings the activity up to date; nothing here, as nothing hands activities off.
 - (void)updateUserActivityState:(NSUserActivity *)userActivity API_AVAILABLE(macos(10.10));
-/// The responder's touch bar, made by makeTouchBar the first time it is asked for.
-@property (strong, readwrite, nullable) NSTouchBar *touchBar API_AVAILABLE(macos(10.12.2));
-/// Makes the touch bar; none here.
-- (nullable NSTouchBar *)makeTouchBar API_AVAILABLE(macos(10.12.2));
 /// Notes that the state to restore changed; windows are not restored, so nothing here.
 - (void)invalidateRestorableState API_AVAILABLE(macos(10.7));
 @end
