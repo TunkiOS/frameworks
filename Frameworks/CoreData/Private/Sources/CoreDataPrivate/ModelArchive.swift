@@ -6,9 +6,10 @@ import Foundation
 import CoreModel
 
 // Compiled models. The model compiler writes a .mom file as a keyed archive
-// of the model's descriptions, each encoded under the keys its class reads
-// back: the model's entities by name; each entity's name, class name,
-// abstract flag, superentity and properties by name; each property's name
+// of the model's descriptions, each encoded under the keys ArchiveKey lists
+// (ArchiveLayout.swift): the model's entities by name; each entity's name,
+// class name, abstract flag, superentity and properties by name; each
+// property's name
 // and optional and transient flags, plus an attribute's type and default
 // value, or a relationship's destination, inverse, delete rule and counts.
 // A flag or count that is false or zero is left out. A .momd directory holds
@@ -29,7 +30,7 @@ extension ManagedModel {
         let model = archive.topObject(forKey: "root").flatMap { $0.className == "NSManagedObjectModel" ? $0 : nil }
             ?? archive.objects(ofClass: "NSManagedObjectModel").first
         guard let model else { throw ModelFileError.noModel }
-        let entities = model.object(forKey: "NSEntities")?.entries.compactMap { entry -> ModelEntity? in
+        let entities = model.object(forKey: ArchiveKey.entities.rawValue)?.entries.compactMap { entry -> ModelEntity? in
             guard case .uid(let index) = entry.value, let object = archive.object(at: index) else { return nil }
             return ModelArchiveReader.entity(object)
         } ?? []
@@ -96,50 +97,50 @@ public enum ModelFiles {
 /// Reads the descriptions in a model archive.
 enum ModelArchiveReader {
     static func entity(_ object: KeyedObject) -> ModelEntity? {
-        guard let name = object.string(forKey: "NSEntityName") else { return nil }
+        guard let name = object.string(forKey: ArchiveKey.entityName.rawValue) else { return nil }
         var properties: [ModelProperty] = []
-        for entry in object.object(forKey: "NSProperties")?.entries ?? [] {
+        for entry in object.object(forKey: ArchiveKey.properties.rawValue)?.entries ?? [] {
             guard case .uid(let index) = entry.value, let property = object.archive.object(at: index),
                   let described = self.property(property) else { continue }
             properties.append(described)
         }
         return ModelEntity(
             name: name,
-            className: object.string(forKey: "NSClassNameForEntity") ?? "NSManagedObject",
-            isAbstract: object.bool(forKey: "NSIsAbstract"),
-            superentityName: object.object(forKey: "NSSuperentity")?.string(forKey: "NSEntityName"),
+            className: object.string(forKey: ArchiveKey.className.rawValue) ?? "NSManagedObject",
+            isAbstract: object.bool(forKey: ArchiveKey.isAbstract.rawValue),
+            superentityName: object.object(forKey: ArchiveKey.superentity.rawValue)?.string(forKey: ArchiveKey.entityName.rawValue),
             properties: properties)
     }
 
     static func property(_ object: KeyedObject) -> ModelProperty? {
-        guard let name = object.string(forKey: "NSPropertyName") else { return nil }
-        let optional = object.bool(forKey: "NSIsOptional")
-        let transient = object.bool(forKey: "NSIsTransient")
+        guard let name = object.string(forKey: ArchiveKey.propertyName.rawValue) else { return nil }
+        let optional = object.bool(forKey: ArchiveKey.isOptional.rawValue)
+        let transient = object.bool(forKey: ArchiveKey.isTransient.rawValue)
         let classes = object.classHierarchy
         if classes.contains("NSRelationshipDescription") {
-            let destination = object.object(forKey: "NSDestinationEntity")?.string(forKey: "NSEntityName")
-                ?? object.string(forKey: "_NSDestinationEntityName") ?? ""
-            let inverse = object.object(forKey: "NSInverseRelationship")?.string(forKey: "NSPropertyName")
-                ?? object.string(forKey: "_NSInverseRelationshipName")
+            let destination = object.object(forKey: ArchiveKey.destinationEntity.rawValue)?.string(forKey: ArchiveKey.entityName.rawValue)
+                ?? object.string(forKey: ArchiveKey.destinationEntityName.rawValue) ?? ""
+            let inverse = object.object(forKey: ArchiveKey.inverseRelationship.rawValue)?.string(forKey: ArchiveKey.propertyName.rawValue)
+                ?? object.string(forKey: ArchiveKey.inverseRelationshipName.rawValue)
             return .relationship(ModelRelationship(
                 name: name, destinationEntity: destination, inverseName: inverse,
-                minCount: Int(object.integer(forKey: "NSMinCount")), maxCount: Int(object.integer(forKey: "NSMaxCount")),
-                deleteRule: DeleteRule(rawValue: UInt(clamping: object.integer(forKey: "NSDeleteRule"))) ?? .nullify,
+                minCount: Int(object.integer(forKey: ArchiveKey.minCount.rawValue)), maxCount: Int(object.integer(forKey: ArchiveKey.maxCount.rawValue)),
+                deleteRule: ArchiveLayout.deleteRule(code: object.integer(forKey: ArchiveKey.deleteRule.rawValue)),
                 isOptional: optional, isTransient: transient))
         }
         guard classes.contains("NSAttributeDescription") else { return nil }
-        let kind = AttributeKind(code: UInt(clamping: object.integer(forKey: "NSAttributeType")))
+        let kind = AttributeKind(code: UInt(clamping: object.integer(forKey: ArchiveKey.attributeType.rawValue)))
         return .attribute(ModelAttribute(
             name: name, kind: kind, isOptional: optional, isTransient: transient,
             defaultValue: defaultValue(object, kind: kind),
-            valueClassName: object.string(forKey: "NSAttributeValueClassName"),
-            valueTransformerName: object.string(forKey: "NSValueTransformerName")))
+            valueClassName: object.string(forKey: ArchiveKey.attributeValueClassName.rawValue),
+            valueTransformerName: object.string(forKey: ArchiveKey.valueTransformerName.rawValue)))
     }
 
     /// An attribute's default value, from the archived number, string, date,
     /// data, UUID or URL object.
     static func defaultValue(_ object: KeyedObject, kind: AttributeKind) -> AttributeValue {
-        guard let raw = object["NSDefaultValue"] else { return .null }
+        guard let raw = object[ArchiveKey.defaultValue.rawValue] else { return .null }
         let value: AttributeValue
         if case .uid(let index) = raw, let archived = object.archive.object(at: index), case .dictionary = archived.value {
             value = archivedValue(archived)
