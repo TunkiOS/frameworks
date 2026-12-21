@@ -5506,9 +5506,10 @@ public struct NSSuggestionItem<SuggestionItemType> {
     get { styledTitle }
     set { styledTitle = newValue }
   }
-  public var attributedTitle: Foundation::AttributedString {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+  /// The secondary title, as plain text; nil when there is none.
+  public var secondaryTitle: Swift::String? {
+    get { styledSecondaryTitle.map { Swift::String($0.characters) } }
+    set { styledSecondaryTitle = newValue.map { Foundation::AttributedString($0) } }
   }
   public var secondaryTitle: Swift::String? {
     get { fatalError("not implemented") }
