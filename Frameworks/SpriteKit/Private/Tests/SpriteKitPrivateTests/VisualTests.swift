@@ -65,11 +65,20 @@ import simd
     #expect(abs(angles.z - Float.pi / 2) < 1e-5 && abs(angles.x) < 1e-5 && abs(angles.y) < 1e-5)
 }
 
-@Test func turningAboutYNarrowsTheFlatView() {
-    let flat = RotationMath.flatten(RotationMath.matrix(euler: SIMD3(0, .pi / 3, 0)))
-    #expect(abs(flat.scaleX - 0.5) < 1e-5 && abs(flat.scaleY - 1) < 1e-5 && abs(flat.rotation) < 1e-5)
-    let behind = RotationMath.flatten(RotationMath.matrix(euler: SIMD3(0, .pi, 0)))
-    #expect(abs(abs(behind.rotation) - Float.pi) < 1e-4 && abs(behind.scaleX - 1) < 1e-5 && abs(behind.scaleY + 1) < 1e-5)
+@Test func aNodeTurnedAboutXAndYIsSeenOrthographically() {
+    // Turned about y alone, a node is as wide as the cosine of the angle.
+    let narrow = RotationMath.projection(RotationMath.matrix(euler: SIMD3(0, .pi / 3, 0)))
+    #expect(abs(narrow.x.x - 0.5) < 1e-5 && abs(narrow.x.y) < 1e-5 && abs(narrow.y.y - 1) < 1e-5)
+    // Facing away mirrors it.
+    let behind = RotationMath.projection(RotationMath.matrix(euler: SIMD3(0, .pi, 0)))
+    #expect(abs(behind.x.x + 1) < 1e-5 && abs(behind.y.y - 1) < 1e-5)
+    // Turned about z alone the picture turns the other way, as measured from the system.
+    let spun = RotationMath.projection(RotationMath.matrix(euler: SIMD3(0, 0, 0.5236)))
+    #expect(abs(spun.x.x - 0.8660) < 1e-3 && abs(spun.x.y + 0.5) < 1e-3)
+    // The unit vectors' images measured for angles of 0.7854, 0.3 and 0.5 about x, y and z.
+    let all = RotationMath.projection(RotationMath.matrix(euler: SIMD3(0.7854, 0.3, 0.5)))
+    #expect(abs(all.x.x - 0.8384) < 1e-3 && abs(all.x.y + 0.1556) < 1e-3)
+    #expect(abs(all.y.x - 0.4580) < 1e-3 && abs(all.y.y - 0.7207) < 1e-3)
 }
 #endif
 
