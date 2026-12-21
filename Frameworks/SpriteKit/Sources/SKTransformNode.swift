@@ -20,7 +20,7 @@ extension SKTransformNode {
     @nonobjc final fileprivate var xAngle: CGFloat = 0
     @nonobjc final fileprivate var yAngle: CGFloat = 0
     @nonobjc final fileprivate var zAngle: CGFloat = 0
-    /// The scale the program gave; the node's drawn scale is this times the foreshortening.
+    /// The scale the program gave, which acts after the rotation.
     @nonobjc final fileprivate var ownScaleX: CGFloat = 1
     @nonobjc final fileprivate var ownScaleY: CGFloat = 1
     /// The rotation, which the angles make but a matrix or quaternion can replace.
@@ -63,12 +63,13 @@ extension SKTransformNode {
         flatten()
     }
 
-    /// Gives the engine node the flat view of the rotation: the engine turns nodes in the plane
-    /// only, so a node turned about x or y shows as a narrower one, as seen from the front.
+    /// Gives the engine node the view from the front of the rotation: the engine node keeps the
+    /// scale the program gave, and its linear map shows the turned content without perspective.
     @nonobjc final fileprivate func flatten() {
-        let flat = RotationMath.flatten(turn)
-        engineNode.zRotation = flat.rotation
-        engineNode.xScale = Float(ownScaleX) * flat.scaleX
-        engineNode.yScale = Float(ownScaleY) * flat.scaleY
+        let seen = RotationMath.projection(turn)
+        engineNode.zRotation = 0
+        engineNode.xScale = Float(ownScaleX)
+        engineNode.yScale = Float(ownScaleY)
+        engineNode.linearMap = Matrix3x3(SIMD3(seen.x.x, seen.x.y, 0), SIMD3(seen.y.x, seen.y.y, 0), SIMD3(0, 0, 1))
     }
 }
