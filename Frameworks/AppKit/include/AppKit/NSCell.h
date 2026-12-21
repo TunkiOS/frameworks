@@ -142,6 +142,12 @@ NS_SWIFT_UI_ACTOR
 - (void)setNextState;
 /// A number the program may use to tell cells apart; -1 for a plain cell.
 @property NSInteger tag;
+/// The object the action goes to, or nil to find one along the responder chain. Not retained.
+@property (nullable, weak) id target;
+/// The action, or nil.
+@property (nullable) SEL action;
+/// The key equivalent of the cell: empty, unless a subclass has one.
+@property (readonly, copy) NSString *keyEquivalent;
 /// The size the cell is made in.
 @property NSControlSize controlSize;
 /// What the cell is on, so it can choose its colors.
