@@ -12,6 +12,12 @@ NSColorSpaceName NSPatternColorSpace = @"NSPatternColorSpace";
 NSColorSpaceName NSCustomColorSpace = @"NSCustomColorSpace";
 NSColorSpaceName NSCalibratedBlackColorSpace = @"NSCalibratedBlackColorSpace";
 NSColorSpaceName NSDeviceBlackColorSpace = @"NSDeviceBlackColorSpace";
+const NSPasteboardType NSPasteboardTypeHTML = @"public.html";
+const NSPasteboardType NSPasteboardTypePDF = @"com.adobe.pdf";
+const NSPasteboardType NSPasteboardTypePNG = @"public.png";
+const NSPasteboardType NSPasteboardTypeRTF = @"public.rtf";
+const NSPasteboardType NSPasteboardTypeRTFD = @"com.apple.flat-rtfd";
+const NSPasteboardType NSPasteboardTypeTIFF = @"public.tiff";
 NSNotificationName NSSystemColorsDidChangeNotification = @"NSSystemColorsDidChangeNotification";
 
 NSAppearanceName const NSAppearanceNameAqua = @"NSAppearanceNameAqua";
