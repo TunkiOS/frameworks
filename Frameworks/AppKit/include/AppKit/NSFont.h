@@ -2,6 +2,8 @@
 #import <CoreGraphics/CoreGraphics.h>
 #import <AppKit/NSCell.h>
 
+@class NSFontDescriptor;
+
 NS_ASSUME_NONNULL_BEGIN
 
 /// How heavy a font's strokes are, from -1 (thinnest) to 1 (heaviest). The
@@ -110,6 +112,13 @@ NS_SWIFT_UI_ACTOR
 @property (readonly) NSRect boundingRectForFont;
 /// The widest advance and tallest of any glyph.
 @property (readonly) NSSize maximumAdvancement;
+
+/// A descriptor of the font, made once: the regular and bold system fonts by their use, others by name, with the size.
+@property (readonly, strong) NSFontDescriptor *fontDescriptor;
+/// The font a descriptor picks out, at the size (the descriptor's, or twelve points, when zero); nil when no known font fits.
++ (nullable NSFont *)fontWithDescriptor:(NSFontDescriptor *)fontDescriptor size:(CGFloat)fontSize NS_SWIFT_NAME(font(descriptor:size:));
+/// The font a descriptor picks out, at the size the transform scales to.
++ (nullable NSFont *)fontWithDescriptor:(NSFontDescriptor *)fontDescriptor textTransform:(nullable NSAffineTransform *)textTransform NS_SWIFT_NAME(font(descriptor:textTransform:));
 
 /// Two fonts are equal when their names and sizes are.
 - (BOOL)isEqual:(nullable id)object;
