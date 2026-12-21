@@ -57,8 +57,9 @@ import Darwin.Mach.message
   public typealias AllCases = [AppKit::NSHorizontalDirection]
   @available(macOS 15.0, macCatalyst 18.0, *)
   public typealias RawValue = Swift::Int8
+  /// Both directions, left first.
   nonisolated public static var allCases: [AppKit::NSHorizontalDirection] {
-    get { fatalError("not implemented") }
+    get { [.left, .right] }
   }
   public var rawValue: Swift::Int8 {
     get { fatalError("not implemented") }
