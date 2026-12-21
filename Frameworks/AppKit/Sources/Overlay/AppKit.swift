@@ -4408,8 +4408,11 @@ extension AppKit::NSEvent {
   /// A key that types no printable character: an arrow, a function key, or one of the
   /// control characters keys send. Its raw value is the character the key's events carry.
   public struct SpecialKey : Swift::RawRepresentable, Swift::Equatable, Swift::Hashable {
-    public init(rawValue: Swift::Int) { fatalError("not implemented") }
-    public var rawValue: Swift::Int { fatalError("not implemented") }
+    /// The key whose events carry the character of this code; any value is kept as given.
+    public init(rawValue: Swift::Int) { self.rawValue = rawValue }
+    /// The code of the character the key's events carry.
+    public let rawValue: Swift::Int
+    /// The character the key's events carry; the program stops if the raw value is not a Unicode scalar.
     public var unicodeScalar: Swift::Unicode.Swift::Scalar {
     get { fatalError("not implemented") }
   }
