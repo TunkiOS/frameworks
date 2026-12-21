@@ -527,7 +527,7 @@ coding. In `NSResponder`: error presentation. Gesture recognizers' failure
 requirements and pressure configuration, dragging sessions and image
 components, haptic and alignment feedback, the glass effect container,
 and compression options. In `NSImage`:
-the pictures of the standard named images, and copying. In `NSFont`: metrics
+the pictures of the standard named images. In `NSFont`: metrics
 other than the system face, Helvetica and Menlo. In the text system, the
 members of the text, font, TextKit 2, spelling and search field classes that
 are still placeholders (about 590): among them TextKit 2 layout fragments and
@@ -535,26 +535,17 @@ rendering attributes, text lists, blocks and tables, glyph info, font
 collections and asset requests, token fields, the writing tools coordinator,
 text alternatives and previews, and the glyph generation and typesetting
 entry points of `NSTypesetter`. In the controls: the
-full screen and key equivalents. In
-`NSEvent`: CoreGraphics events, tablet and touch
-details, swipe tracking, copying and coding. In `NSResponder`: the menu, key
-interpretation outside text views, and error presentation. In `NSImage`:
-the pictures of the standard named images. In `NSFont`: metrics
-other than the system face, Helvetica and Menlo, `preferredFontForTextStyle:`
-and glyph metrics. In the controls: the
 convenience constructors that size a field to its text do not (frames stay
 zero), attributed strings in the field editor,
 `setCellClass:`, `NSColorSpaceName` constants other than the RGB and white
 ones, encoding (decoding from nibs is done), accessibility, and the other
-controls (`NSSearchField` and so on). Combo box lists are never shown or
+controls (`NSTokenField` and so on). Combo box lists are never shown or
 tracked; the color panel draws no pickers. In browsers and path controls:
 the delegate's rows, columns and paths, path items and drawing. The rule and
 predicate editors, `NSComboButton`, the color picker and sampler, menu item
 badges, `NSRefreshController`, the collection view layout classes beyond flow
 and grid, and the members of the control classes not listed above remain
-placeholders. In tables: the inset style's padding,
-controls (`NSTokenField` and so on). Combo box lists are never shown or
-tracked; the color panel draws no pickers. In tables: the inset style's padding, `scrollRowToVisible:`,
+placeholders. In tables: the inset style's padding, `scrollRowToVisible:`,
 real in-place editing, drag and drop, table bindings, hidden rows, column
 selection, dragging and resizing, and cell view reuse by identifier
 (`NSView.identifier` is still a placeholder). In collection views: the flow
