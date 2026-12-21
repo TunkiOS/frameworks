@@ -304,7 +304,7 @@ NS_SWIFT_UI_ACTOR
 
 /// The constraints that determine the view's size or position in one direction.
 - (NSArray<NSLayoutConstraint *> *)constraintsAffectingLayoutForOrientation:(NSLayoutConstraintOrientation)orientation;
-/// Whether the constraints leave the view's frame ambiguous; never, here.
+/// Whether the constraints leave the view's frame undecided; only a view in a window says so.
 @property (readonly) BOOL hasAmbiguousLayout;
 /// Tries another solution of an ambiguous layout; nothing, here.
 - (void)exerciseAmbiguityInLayout;
@@ -316,6 +316,20 @@ NS_SWIFT_UI_ACTOR
 /// The view's layout guides.
 @property (readonly, copy) NSArray<NSLayoutGuide *> *layoutGuides;
 
+@end
+
+@interface NSView (NSSafeAreas)
+/// How far content should stay from each edge: the extra insets given, and
+/// the part of the superview's safe area edges the view overlaps.
+@property (readonly) NSEdgeInsets safeAreaInsets;
+/// Insets added to the safe area.
+@property NSEdgeInsets additionalSafeAreaInsets;
+/// A guide over the bounds inside the safe area insets.
+@property (readonly, strong) NSLayoutGuide *safeAreaLayoutGuide;
+/// The bounds inside the safe area insets.
+@property (readonly) NSRect safeAreaRect;
+/// A guide over the safe area inside the standard 20-point margins.
+@property (readonly, strong) NSLayoutGuide *layoutMarginsGuide;
 @end
 
 NS_ASSUME_NONNULL_END
