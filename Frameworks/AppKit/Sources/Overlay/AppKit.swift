@@ -3190,9 +3190,16 @@ extension AppKit::NSScroller {
     public static var name: Foundation::Notification.Foundation::Name {
     get { Notification.Name("NSPreferredScrollerStyleDidChangeNotification") }
   }
-    public init() { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSScroller.AppKit::PreferredScrollerStyleDidChangeMessage? { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSScroller.AppKit::PreferredScrollerStyleDidChangeMessage) -> Foundation::Notification { fatalError("not implemented") }
+    /// The message, which carries nothing but its name.
+    public init() {}
+    /// Reads the message from a posted notification; nil when the notification lacks what the message needs.
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSScroller.AppKit::PreferredScrollerStyleDidChangeMessage? {
+      return Self()
+    }
+    /// The notification that carries the message.
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSScroller.AppKit::PreferredScrollerStyleDidChangeMessage) -> Foundation::Notification {
+      Notification(name: name, object: nil)
+    }
   }
 }
 @available(macOS 27.0, *)
