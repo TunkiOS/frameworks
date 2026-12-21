@@ -3034,21 +3034,28 @@ extension AppKit::NSSplitView {
     public static var name: Foundation::Notification.Foundation::Name {
     get { Notification.Name("NSSplitViewDidResizeSubviewsNotification") }
   }
-    public var splitView: AppKit::NSSplitView {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public var dividerIndex: Swift::Int? {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public var userResize: Swift::Bool {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public init(splitView: AppKit::NSSplitView, dividerIndex: Swift::Int? = nil, userResize: Swift::Bool? = nil) { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSSplitView.AppKit::DidResizeSubviewsMessage? { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSSplitView.AppKit::DidResizeSubviewsMessage) -> Foundation::Notification { fatalError("not implemented") }
+    /// The splitView the notification carries.
+    public var splitView: AppKit::NSSplitView
+    /// The divider being dragged, when the change comes from one.
+    public var dividerIndex: Swift::Int?
+    /// Whether the user is resizing the subviews.
+    public var userResize: Swift::Bool
+    /// A message with these values.
+    public init(splitView: AppKit::NSSplitView, dividerIndex: Swift::Int? = nil, userResize: Swift::Bool? = nil) { self.splitView = splitView; self.dividerIndex = dividerIndex; self.userResize = userResize ?? false }
+    /// Reads the message from a posted notification; nil when the notification lacks what the message needs.
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSSplitView.AppKit::DidResizeSubviewsMessage? {
+      guard let splitView = notification.object as? NSSplitView else { return nil }
+      let dividerIndex = notification.userInfo?["NSSplitViewDividerIndex"] as? Int
+      let userResize = notification.userInfo?["NSSplitViewUserResizeKey"] as? Bool ?? false
+      return Self(splitView: splitView, dividerIndex: dividerIndex, userResize: userResize)
+    }
+    /// The notification that carries the message.
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSSplitView.AppKit::DidResizeSubviewsMessage) -> Foundation::Notification {
+      var info: [AnyHashable: Any] = [:]
+      if let value = message.dividerIndex { info["NSSplitViewDividerIndex"] = value }
+      info["NSSplitViewUserResizeKey"] = message.userResize
+      return Notification(name: name, object: message.splitView, userInfo: info.isEmpty ? nil : info)
+    }
   }
 }
 @available(macOS 27.0, *)
