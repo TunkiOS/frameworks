@@ -340,10 +340,6 @@ NS_SWIFT_UI_ACTOR
 - (void)insertText:(id)insertString;
 
 
-/// The TextKit 2 layout manager of the container, if it has one.
-@property (nullable, readonly, weak) NSTextLayoutManager *textLayoutManager;
-/// The content storage of that layout manager, if it has one.
-@property (nullable, readonly, weak) NSTextContentStorage *textContentStorage;
 /// Which way lines run: horizontal unless set; text is laid out horizontally here either way.
 @property (readonly) NSTextLayoutOrientation layoutOrientation;
 /// Sets which way lines run, and redraws.
@@ -366,6 +362,10 @@ NS_SWIFT_UI_ACTOR
 @property (nullable, readonly, assign) NSLayoutManager *layoutManager;
 /// The text of the layout manager.
 @property (nullable, readonly, assign) NSTextStorage *textStorage;
+/// The TextKit 2 layout manager of the container, if it has one.
+@property (nullable, readonly, weak) NSTextLayoutManager *textLayoutManager;
+/// The content storage of that layout manager, if it has one.
+@property (nullable, readonly, weak) NSTextContentStorage *textContentStorage;
 
 @end
 
