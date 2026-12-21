@@ -1355,8 +1355,9 @@ extension AppKit::NSCursor.AppKit::FrameResizeDirection.AppKit::Set {
 }
 @available(macCatalyst 18.0, macOS 15.0, *)
 extension AppKit::NSCursor.AppKit::FrameResizePosition : Swift::CaseIterable {
+  /// The four edges (top, left, bottom, right), then the four corners (top left, top right, bottom left, bottom right).
   public static var allCases: [AppKit::NSCursor.AppKit::FrameResizePosition] {
-    get { fatalError("not implemented") }
+    get { [.top, .left, .bottom, .right, .topLeft, .topRight, .bottomLeft, .bottomRight] }
   }
   @available(macOS 15.0, macCatalyst 18.0, *)
   public typealias AllCases = [AppKit::NSCursor.AppKit::FrameResizePosition]
