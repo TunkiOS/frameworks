@@ -38,18 +38,14 @@ NS_ASSUME_NONNULL_BEGIN
 @class CKShare;
 @class CKShareMetadata;
 @class INIntent;
-@class NSATSTypesetter;
 @class NSAccessibilityCustomAction;
 @class NSAccessibilityCustomRotor;
 @class NSAccessibilityCustomRotorItemResult;
 @class NSAccessibilityCustomRotorSearchParameters;
-@class NSAccessibilityElement;
 @class NSAdaptiveImageGlyph;
 @class NSAffineTransform;
-@class NSAlert;
 @class NSAlignmentFeedbackFilter;
 @class NSAnimation;
-@class NSAnimationContext;
 @class NSAppearance;
 @class NSAppleEventDescriptor;
 @class NSArray;
@@ -60,17 +56,13 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSBindingSelectionMarker;
 @class NSBitmapImageRep;
 @class NSBox;
-@class NSBrowser;
-@class NSBrowserCell;
 @class NSBundle;
 @class NSButton;
 @class NSButtonCell;
 @class NSButtonTouchBarItem;
-@class NSCIImageRep;
 @class NSCalendar;
 @class NSCandidateListTouchBarItem;
 @class NSCell;
-@class NSClickGestureRecognizer;
 @class NSClipView;
 @class NSCloseCommand;
 @class NSCollectionLayoutAnchor;
@@ -107,9 +99,7 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSComboButton;
 @class NSControl;
 @class NSCursor;
-@class NSCustomTouchBarItem;
 @class NSData;
-@class NSDataAsset;
 @class NSDate;
 @class NSDictionary;
 @class NSDictionaryController;
@@ -120,13 +110,11 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSDraggingImageComponent;
 @class NSDraggingItem;
 @class NSDraggingSession;
-@class NSDrawer;
 @class NSEntityDescription;
 @class NSError;
 @class NSEvent;
 @class NSException;
 @class NSFetchRequest;
-@class NSFilePromiseProvider;
 @class NSFilePromiseReceiver;
 @class NSFileWrapper;
 @class NSFont;
@@ -139,14 +127,12 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSFormatter;
 @class NSGestureRecognizer;
 @class NSGlassEffectContainerView;
-@class NSGlassEffectView;
 @class NSGlyphGenerator;
 @class NSGlyphInfo;
 @class NSGraphicsContext;
 @class NSGridCell;
 @class NSGridColumn;
 @class NSGridRow;
-@class NSGroupTouchBarItem;
 @class NSHapticFeedbackManager;
 @class NSImage;
 @class NSImageRep;
@@ -166,7 +152,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSLayoutYAxisAnchor;
 @class NSLocale;
 @class NSLock;
-@class NSMagnificationGestureRecognizer;
 @class NSManagedObjectContext;
 @class NSManagedObjectModel;
 @class NSMatrix;
@@ -174,7 +159,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSMenu;
 @class NSMenuItem;
 @class NSMenuItemBadge;
-@class NSMenuToolbarItem;
 @class NSMovie;
 @class NSMutableArray;
 @class NSMutableData;
@@ -183,16 +167,11 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSMutableIndexSet;
 @class NSMutableSet;
 @class NSNib;
-@class NSNibConnector;
-@class NSNibControlConnector;
-@class NSNibOutletConnector;
 @class NSNotification;
 @class NSNotificationCenter;
 @class NSOpenGLContext;
 @class NSOpenGLLayer;
-@class NSOpenGLPixelBuffer;
 @class NSOpenGLPixelFormat;
-@class NSOpenGLView;
 @class NSOpenPanel;
 @class NSOperationQueue;
 @class NSOrthography;
@@ -205,9 +184,7 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSParagraphStyle;
 @class NSPasteboard;
 @class NSPasteboardItem;
-@class NSPathCell;
 @class NSPathComponentCell;
-@class NSPathControl;
 @class NSPathControlItem;
 @class NSPersistentDocument;
 @class NSPickerTouchBarItem;
@@ -226,7 +203,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSPrinter;
 @class NSProgressIndicator;
 @class NSRefreshController;
-@class NSRotationGestureRecognizer;
 @class NSRuleEditor;
 @class NSRulerMarker;
 @class NSRulerView;
@@ -239,7 +215,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSScrollView;
 @class NSScroller;
 @class NSScrubber;
-@class NSScrubberArrangedView;
 @class NSScrubberFlowLayout;
 @class NSScrubberImageItemView;
 @class NSScrubberItemView;
@@ -250,8 +225,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSScrubberSelectionView;
 @class NSScrubberTextItemView;
 @class NSSearchField;
-@class NSSearchFieldCell;
-@class NSSearchToolbarItem;
 @class NSSet;
 @class NSShadow;
 @class NSSharingCollaborationModeRestriction;
@@ -265,8 +238,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSSliderTouchBarItem;
 @class NSSortDescriptor;
 @class NSSound;
-@class NSSpeechRecognizer;
-@class NSSpeechSynthesizer;
 @class NSSplitView;
 @class NSSplitViewItemAccessoryViewController;
 @class NSStatusBar;
@@ -277,7 +248,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSStoryboard;
 @class NSString;
 @class NSStringDrawingContext;
-@class NSSwitch;
 @class NSTabView;
 @class NSTabViewItem;
 @class NSTableCellView;
@@ -294,7 +264,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSTextAttachmentCell;
 @class NSTextAttachmentViewProvider;
 @class NSTextBlock;
-@class NSTextCheckingController;
 @class NSTextContainer;
 @class NSTextContentManager;
 @class NSTextContentStorage;
@@ -328,9 +297,7 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSToolbarItem;
 @class NSTouch;
 @class NSTouchBar;
-@class NSTouchBarItem;
 @class NSTrackingArea;
-@class NSTrackingSeparatorToolbarItem;
 @class NSTreeController;
 @class NSTreeNode;
 @class NSTypesetter;
@@ -352,7 +319,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSWindowController;
 @class NSWindowTab;
 @class NSWindowTabGroup;
-@class NSWorkspaceAuthorization;
 @class NSWorkspaceOpenConfiguration;
 @class NSWritingToolsCoordinator;
 @class NSWritingToolsCoordinatorAnimationParameters;
@@ -2177,11 +2143,6 @@ enum __attribute__((enum_extensibility(open))) NSGlassEffectViewStyle : NSIntege
 
 typedef enum NSGlassEffectViewStyle NSGlassEffectViewStyle;
 
-enum __attribute__((swift_name("NSGlassEffectView.Style"))) NSGlassEffectViewStyle : NSInteger {
- NSGlassEffectViewStyleRegular ,
- NSGlassEffectViewStyleClear
-};
-
 enum __attribute__((enum_extensibility(open))) NSMenuItemBadgeType : NSInteger;
 
 typedef enum NSMenuItemBadgeType NSMenuItemBadgeType;
@@ -2478,22 +2439,6 @@ enum __attribute__((swift_name("NSImageView.FrameStyle"))) NSImageFrameStyle : N
 enum __attribute__((enum_extensibility(open))) NSImageDynamicRange : NSInteger;
 
 typedef enum NSImageDynamicRange NSImageDynamicRange;
-
-enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSScrubber.Mode"))) NSScrubberMode : NSInteger;
-typedef enum NSScrubberMode NSScrubberMode __attribute__((swift_name("NSScrubber.Mode")));
-enum __attribute__((swift_name("NSScrubber.Mode"))) NSScrubberMode : NSInteger {
- NSScrubberModeFixed = 0,
- NSScrubberModeFree
-};
-
-enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSScrubber.Alignment"))) NSScrubberAlignment : NSInteger;
-typedef enum NSScrubberAlignment NSScrubberAlignment __attribute__((swift_name("NSScrubber.Alignment")));
-enum __attribute__((swift_name("NSScrubber.Alignment"))) NSScrubberAlignment : NSInteger {
- NSScrubberAlignmentNone = 0,
- NSScrubberAlignmentLeading ,
- NSScrubberAlignmentTrailing ,
- NSScrubberAlignmentCenter
-};
 
 typedef NSString *NSSharingServiceName __attribute__((swift_wrapper(struct))) __attribute__((swift_name("NSSharingService.Name")));
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSSharingService.SharingContentScope"))) NSSharingContentScope : NSInteger;
