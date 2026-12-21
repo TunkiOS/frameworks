@@ -1,0 +1,561 @@
+#!/usr/bin/env python3
+"""Writes the placeholder declarations of AppKit: what the SDK declares and
+the hand-written headers of Frameworks/AppKit/include/AppKit do not yet.
+
+Usage: Scripts/appkit-placeholders.py [--target arm64-macos]
+
+Reads the declarations (never the comments) of the SDK's AppKit headers
+through libclang, compares them with what the hand-written headers declare,
+and writes
+
+  include/AppKit/AppKitPlaceholders.h   the missing declarations
+  Sources/Placeholders.m                bodies that stop the program
+
+A class that is not written yet gets an Objective-C placeholder here;
+once its behavior is written in Swift, its declarations move into a
+hand-written header and the next run no longer lists them. A protocol the
+hand-written headers declare gets its missing members added in place.
+The data symbols come from Sources/PlaceholderData.m, which is written by
+Scripts/appkit-placeholder-data.py.
+"""
+import argparse
+import ctypes as c
+import os
+import pathlib
+import re
+import shutil
+import sys
+import tempfile
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "Scripts" / "abi-inventory"))
+from abi import declarations, libclang as L, sdk  # noqa: E402
+
+lib = L.library()
+lib.clang_getCursorPrintingPolicy.restype = c.c_void_p
+lib.clang_getCursorPrintingPolicy.argtypes = [L.Cursor]
+lib.clang_getCursorPrettyPrinted.restype = L.String
+lib.clang_getCursorPrettyPrinted.argtypes = [L.Cursor, c.c_void_p]
+lib.clang_getTypeSpelling.restype = L.String
+lib.clang_getTypeSpelling.argtypes = [L.Type]
+lib.clang_Cursor_getObjCPropertyAttributes.restype = c.c_uint
+
+MARKER = "AppKitPlaceholders.h"
+INCLUDE = ROOT / "Frameworks/AppKit/include/AppKit"
+HEADER = INCLUDE / MARKER
+TYPES = INCLUDE / "AppKitPlaceholderTypes.h"
+STUBS = ROOT / "Frameworks/AppKit/Sources/Placeholders.m"
+
+(STRUCT, UNION, ENUM, FIELD, ENUMERATOR, FUNCTION, VARIABLE) = 2, 3, 5, 6, 7, 8, 9
+(INTERFACE, CATEGORY, PROTOCOL, PROPERTY, IVAR, IMETHOD, CMETHOD) = range(11, 18)
+TYPEDEF, LINKAGE, SUPERCLASS_REF, PROTOCOL_REF, CLASS_REF = 20, 23, 40, 41, 42
+TYPE_PARAM = 27
+ATTRIBUTE_KEEP = ("enum_extensibility", "flag_enum")
+
+
+def pretty(cursor):
+    return L.text(lib.clang_getCursorPrettyPrinted(cursor, lib.clang_getCursorPrintingPolicy(cursor)))
+
+
+def strip_attributes(text):
+    """The declaration without its attributes and availability macros,
+    keeping the ones that give an enum its kind."""
+    out, i = [], 0
+    while i < len(text):
+        if text.startswith("__attribute__((", i):
+            depth, j = 2, i + len("__attribute__((")
+            while depth and j < len(text):
+                depth += (text[j] == "(") - (text[j] == ")")
+                j += 1
+            body = text[i + len("__attribute__(("):j - 2]
+            if body.startswith(ATTRIBUTE_KEEP):
+                out.append(text[i:j])
+            i = j
+        else:
+            out.append(text[i])
+            i += 1
+    text = re.sub(r'enum_extensibility\("(\w+)"\)', r"enum_extensibility(\1)", "".join(out))
+    text = re.sub(r"\b(API_[A-Z_]+|NS_[A-Z_]+|APPKIT_EXTERN|APPKIT_[A-Z_]+)\b(\([^()]*(\([^()]*\))*[^()]*\))?", "", text)
+    text = re.sub(r"^\s*@(required|optional)\s*", "", text)
+    text = re.sub(r"\s*_Nonnull(\s+\w+\[)", r"\1", text)
+    text = re.sub(r"[ \t]+\n", "\n", text)
+    return re.sub(r" {2,}", " ", text)
+
+
+def declared_in(cursor, prefixes, cache):
+    file = L.filename(cursor)
+    if file not in cache:
+        cache[file] = bool(file) and os.path.realpath(file).startswith(prefixes)
+    return cache[file]
+
+
+def parse(source, arguments):
+    index = lib.clang_createIndex(0, 0)
+    unit = c.c_void_p()
+    with tempfile.TemporaryDirectory(prefix="appkit-placeholders-") as directory:
+        path = pathlib.Path(directory) / "scan.m"
+        path.write_text(source)
+        full = ["-x", "objective-c", "-fobjc-arc", "-fblocks", "-ferror-limit=0", "-w",
+                "-resource-dir", L.resource_directory(), *arguments]
+        array = (c.c_char_p * len(full))(*[a.encode() for a in full])
+        status = lib.clang_parseTranslationUnit2(index, str(path).encode(), array, len(array),
+                                                 None, 0, 0x40, c.byref(unit))
+        assert status == 0, status
+    return unit
+
+
+def top_cursors(unit, prefixes):
+    cache = {}
+
+    def walk(cursor):
+        for child in L.children(cursor):
+            if child.kind == LINKAGE:
+                yield from walk(child)
+            elif declared_in(child, prefixes, cache):
+                yield child
+
+    yield from walk(lib.clang_getTranslationUnitCursor(unit))
+
+
+def defined_names(unit, prefixes):
+    """Every name the hand-written headers define at file scope."""
+    names = set()
+    for cursor in top_cursors(unit, prefixes):
+        if cursor.kind == ENUM:
+            for child in L.children(cursor):
+                if child.kind == ENUMERATOR:
+                    names.add(L.spelling(child))
+        name = L.spelling(cursor)
+        if name and cursor.kind in (TYPEDEF, STRUCT, UNION, ENUM, FUNCTION, VARIABLE, INTERFACE, PROTOCOL):
+            names.add(name)
+    return names
+
+
+def type_text(type_):
+    return L.text(lib.clang_getTypeSpelling(type_))
+
+
+def named(type_spelling, name):
+    """A declaration of `name` with the spelled type, for block and function pointers."""
+    match = re.match(r"^(.*\(\^[^)]*?)\)(\(.*\).*)$", type_spelling)
+    if match:
+        return f"{match.group(1)}{name}){match.group(2)}"
+    return f"{type_spelling} {name}"
+
+
+def member_key(owner, cursor):
+    name = L.spelling(cursor)
+    if cursor.kind in (IMETHOD, CMETHOD):
+        return f"method {'-' if cursor.kind == IMETHOD else '+'}[{owner} {name}]"
+    bits = lib.clang_Cursor_getObjCPropertyAttributes(cursor, 0)
+    sign = "+" if bits & (1 << 12) else "-"
+    return f"property {sign}[{owner} {name}]"
+
+
+PROPERTY_BITS = ["readonly", "getter", "assign", "readwrite", "retain", "copy", "nonatomic", "setter",
+                 "atomic", "weak", "strong", "unsafe_unretained", "class"]
+NULLABILITY = ("nullable", "nonnull", "null_resettable", "null_unspecified")
+
+
+def clean_property(text, cursor):
+    """The property as written: the attributes the declaration names, which the
+    printer pads with the ones it implies, and a block type with its name inside."""
+    bits = lib.clang_Cursor_getObjCPropertyAttributes(cursor, 0)
+    written = []
+    for index, name in enumerate(PROPERTY_BITS):
+        if not bits & (1 << index):
+            continue
+        if name == "getter":
+            name = "getter=" + L.text(lib.clang_Cursor_getObjCPropertyGetterName(cursor))
+        elif name == "setter":
+            name = "setter=" + L.text(lib.clang_Cursor_getObjCPropertySetterName(cursor))
+        written.append(name)
+    m = re.match(r"^@property(?:\(([^)]*)\))?\s*(.*)$", text, re.S)
+    assert m, text
+    given = [a.strip() for a in (m.group(1) or "").split(",")]
+    written += [a for a in given if a.startswith(NULLABILITY)]
+    rest = m.group(2)
+    # A block property is printed with its name after the whole type.
+    block = re.match(r"^(.*?\(\^[^()]*?)\)(\(.*\))\s+(\w+);?$", rest, re.S)
+    if block:
+        rest = f"{block.group(1)}{block.group(3)}){block.group(2)};"
+    return f"@property({', '.join(written)}) {rest}" if written else f"@property {rest}"
+
+
+class Output:
+    def __init__(self, missing_keys, defined):
+        self.missing, self.defined = missing_keys, defined
+        self.header, self.stubs, self.types = [], [], []
+        self.type_params = set()
+        self.protocol_additions = {}
+        self.forward_classes, self.forward_protocols = [], []
+
+    # -- members
+
+    def method_stub(self, text):
+        body = strip_attributes(text).strip()
+        body = body.rstrip(";").rstrip()
+        return f"{body} {{ AppKitPlaceholder(__func__); }}\n"
+
+    def property_stub(self, cursor, owner_class):
+        """Accessors for a property that has no storage of its own."""
+        bits = lib.clang_Cursor_getObjCPropertyAttributes(cursor, 0)
+        readonly = bits & (1 << 0)
+        is_class = bits & (1 << 12)
+        getter = L.text(lib.clang_Cursor_getObjCPropertyGetterName(cursor))
+        setter = L.text(lib.clang_Cursor_getObjCPropertySetterName(cursor))
+        type_ = type_text(lib.clang_getCursorType(cursor))
+        sign = "+" if is_class else "-"
+        out = f"{sign} ({type_}){getter} {{ AppKitPlaceholder(__func__); }}\n"
+        if not readonly:
+            out += f"{sign} (void){setter}({type_})value {{ AppKitPlaceholder(__func__); }}\n"
+        return out
+
+    def selectors(self, member):
+        if member.kind == PROPERTY:
+            bits = lib.clang_Cursor_getObjCPropertyAttributes(member, 0)
+            sign = "+" if bits & (1 << 12) else "-"
+            names = [L.text(lib.clang_Cursor_getObjCPropertyGetterName(member))]
+            if not bits & 1:
+                names.append(L.text(lib.clang_Cursor_getObjCPropertySetterName(member)))
+        else:
+            sign = "-" if member.kind == IMETHOD else "+"
+            names = [L.spelling(member)]
+        return sign, names
+
+    def inherited(self, owner, member):
+        """Whether a hand-written superclass already declares the selector, so that the
+        class gets an implementation from it."""
+        sign, names = self.selectors(member)
+        parent = self.superclasses.get(owner)
+        while parent:
+            if any((sign, parent, n) in self.taken for n in names):
+                return True
+            parent = self.superclasses.get(parent)
+        return False
+
+    def is_taken(self, owner, member):
+        """Whether the hand-written headers declare one of the selectors, as a method or a property."""
+        if owner.startswith("<"):
+            return False
+        if member.kind == PROPERTY:
+            bits = lib.clang_Cursor_getObjCPropertyAttributes(member, 0)
+            sign = "+" if bits & (1 << 12) else "-"
+            names = [L.text(lib.clang_Cursor_getObjCPropertyGetterName(member))]
+            if not bits & 1:
+                names.append(L.text(lib.clang_Cursor_getObjCPropertySetterName(member)))
+        else:
+            sign = "-" if member.kind == IMETHOD else "+"
+            names = [L.spelling(member)]
+        return any((sign, owner, n) in self.taken for n in names)
+
+    def accessors(self, children):
+        """The accessor methods of the properties among the children: the property declares them."""
+        names = set()
+        for member in children:
+            if member.kind == PROPERTY:
+                bits = lib.clang_Cursor_getObjCPropertyAttributes(member, 0)
+                kind = CMETHOD if bits & (1 << 12) else IMETHOD
+                names.add((kind, L.text(lib.clang_Cursor_getObjCPropertyGetterName(member))))
+                if not bits & 1:
+                    names.add((kind, L.text(lib.clang_Cursor_getObjCPropertySetterName(member))))
+        return names
+
+    def members(self, cursor, owner, new_class):
+        header, stubs = [], []
+        children = L.children(cursor)
+        implicit = self.accessors(children)
+        for member in children:
+            if member.kind not in (IMETHOD, CMETHOD, PROPERTY):
+                continue
+            if member.kind != PROPERTY and (member.kind, L.spelling(member)) in implicit:
+                continue
+            if lib.clang_getCursorAvailability(member) == 2:
+                continue
+            if member_key(owner, member) not in self.missing or self.is_taken(owner, member):
+                continue
+            text = strip_attributes(pretty(member)).strip()
+            inherited = self.inherited(owner, member)
+            if member.kind == PROPERTY:
+                text = clean_property(text, member)
+                bits = lib.clang_Cursor_getObjCPropertyAttributes(cursor_of(member), 0)
+                is_class = bool(bits & (1 << 12))
+                if inherited and new_class and not is_class:
+                    stubs.append(f"@dynamic {L.spelling(member)};\n")
+                if not inherited and (not new_class or is_class):
+                    stubs.append(self.property_stub(member, owner))
+            elif not inherited:
+                stubs.append(self.method_stub(pretty(member)))
+            header.append(text if text.endswith(";") else text + ";")
+        return header, stubs
+
+    # -- entities
+
+    def interface(self, cursor):
+        name = L.spelling(cursor)
+        children = L.children(cursor)
+        if not any(m.kind != CLASS_REF for m in children):
+            return
+        self.type_params.update(L.spelling(m) for m in children if m.kind == TYPE_PARAM)
+        if f"class {name}" in self.missing:
+            first = strip_attributes(pretty(cursor)).strip().split("\n")[0].strip()
+            header, stubs = self.members(cursor, name, True)
+            self.forward_classes.append(name)
+            self.header.append(first + "\n" + "\n".join(header) + ("\n" if header else "") + "@end\n")
+            self.stubs.append(f"@implementation {name}\n" + "".join(stubs) + "@end\n")
+        else:
+            self.category_members(cursor, name)
+
+    def category(self, cursor):
+        owner = next((L.spelling(m) for m in L.children(cursor) if m.kind == CLASS_REF), "")
+        self.category_members(cursor, owner)
+
+    def category_members(self, cursor, owner):
+        header, stubs = self.members(cursor, owner, False)
+        if not header:
+            return
+        entry = self.categories.setdefault(owner, ([], []))
+        entry[0].extend(header)
+        entry[1].extend(stubs)
+
+    def protocol(self, cursor):
+        name = L.spelling(cursor)
+        children = L.children(cursor)
+        if not children:
+            return
+        owner = f"<{name}>"
+        lines, last = [], None
+        implicit = self.accessors(children)
+        for member in children:
+            if member.kind not in (IMETHOD, CMETHOD, PROPERTY):
+                continue
+            if member.kind != PROPERTY and (member.kind, L.spelling(member)) in implicit:
+                continue
+            if lib.clang_getCursorAvailability(member) == 2 or member_key(owner, member) not in self.missing:
+                continue
+            optional = bool(lib.clang_Cursor_isObjCOptional(member))
+            text = strip_attributes(pretty(member)).strip()
+            if member.kind == PROPERTY:
+                text = clean_property(text, member)
+            if optional != last:
+                lines.append("@optional" if optional else "@required")
+                last = optional
+            lines.append(text if text.endswith(";") else text + ";")
+        if f"protocol {name}" in self.missing:
+            first = strip_attributes(pretty(cursor)).strip().split("\n")[0].strip()
+            self.forward_protocols.append(name)
+            self.header.append(first + "\n" + "\n".join(lines) + ("\n" if lines else "") + "@end\n")
+        elif lines:
+            self.protocol_additions[name] = lines
+
+    def record(self, cursor):
+        kind, name = cursor.kind, L.spelling(cursor)
+        if kind in (FUNCTION,):
+            if name in self.defined or f"function {name}" not in self.missing:
+                return
+            if lib.clang_Cursor_isFunctionInlined(cursor) or lib.clang_Cursor_getStorageClass(cursor) == 3:
+                return
+            text = strip_attributes(pretty(cursor)).strip()
+            text = re.sub(r"^extern\s+", "", text)
+            self.header.append(f"extern {text};\n")
+            self.function_stub(cursor, text)
+        elif kind == VARIABLE and lib.clang_Cursor_getStorageClass(cursor) == 3:
+            # A static constant: every includer has its own copy.
+            if name not in self.defined:
+                self.types.append(strip_attributes(pretty(cursor)).strip() + ";\n")
+        elif kind == VARIABLE:
+            if name in self.defined or f"data {name}" not in self.missing:
+                return
+            text = strip_attributes(pretty(cursor)).strip()
+            text = re.sub(r"^extern\s+", "", text)
+            self.header.append(f"extern {text};\n")
+            self.data.append((name, text))
+        elif kind == ENUM:
+            constants = [(L.spelling(ch), lib.clang_getEnumConstantDeclValue(ch))
+                         for ch in L.children(cursor) if ch.kind == ENUMERATOR
+                         and lib.clang_getCursorAvailability(ch) != 2]
+            text = strip_attributes(pretty(cursor)).strip()
+            if not text:
+                return
+            absent = [(n, v) for n, v in constants if n not in self.defined]
+            if (name and name in self.defined) or len(absent) != len(constants):
+                # The type or some of its constants are written already: the rest
+                # become constants of an unnamed enumeration of the same width.
+                if "{" not in text or not absent:
+                    return
+                under = re.search(r":\s*([A-Za-z_]\w*)\s*\{", text)
+                width = f" : {under.group(1)}" if under else ""
+                body = ",\n".join(f" {n} = {v}" for n, v in absent)
+                self.types.append(f"enum{width} {{\n{body}\n}};\n")
+                return
+            self.types.append(text + ";\n")
+        elif kind == TYPEDEF:
+            if name in self.defined:
+                return
+            text = strip_attributes(pretty(cursor)).strip()
+            self.types.append(text + ";\n")
+        elif kind in (STRUCT, UNION):
+            if not name or name.startswith("(") or name in self.defined:
+                return
+            text = strip_attributes(pretty(cursor)).strip()
+            if text:
+                self.types.append(text + ";\n")
+
+    @staticmethod
+    def type_names(text):
+        """The names a type declaration introduces: its tag, typedef name and constants."""
+        names = set(re.findall(r"\btypedef\b.*?\b(\w+)\s*;?$", text.split("\n")[0]))
+        names.update(re.findall(r"^\s*(\w+)\s*(?:=|,|$)", text, re.M))
+        names.update(re.findall(r"\b(?:enum|struct|union)\s+(?:__attribute__\(\(\w+(?:\(\w+\))?\)\)\s*)*(\w+)", text))
+        names.update(re.findall(r"\bconst\s+\w+\s*\*?\s*(\w+)\s*=", text))
+        names.update(re.findall(r"\(\^(\w+)\)", text))
+        names.update(re.findall(r"(\w+)\s*;$", text.strip()))
+        return names
+
+    def function_stub(self, cursor, text):
+        self.function_stubs.append(text + " { AppKitPlaceholder(__func__); }\n")
+
+
+def cursor_of(cursor):
+    return cursor
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--target", default="arm64-macos")
+    options = parser.parse_args()
+    target = sdk.TARGETS[options.target]
+    arguments = target.clang_arguments()
+
+    # What the hand-written headers declare: the umbrella without the placeholders.
+    with tempfile.TemporaryDirectory(prefix="appkit-ours-") as temp:
+        shutil.copytree(INCLUDE, pathlib.Path(temp) / "AppKit")
+        for name in (MARKER, TYPES.name):
+            (pathlib.Path(temp) / "AppKit" / name).unlink(missing_ok=True)
+        umbrella = pathlib.Path(temp) / "AppKit" / "AppKit.h"
+        umbrella.write_text("".join(l for l in umbrella.read_text().splitlines(True) if MARKER not in l and TYPES.name not in l))
+        headers = declarations.headers_in(pathlib.Path(temp) / "AppKit")
+        ours, _errors = declarations.scan("AppKit", headers, arguments + ["-I", temp],
+                                          [pathlib.Path(temp) / "AppKit"])
+        source = "".join(f"#import <AppKit/{h}>\n" for h in headers)
+        unit = parse(source, arguments + ["-I", temp])
+        prefix = (os.path.realpath(temp) + os.sep,)
+        defined = defined_names(unit, prefix)
+
+    taken = set()
+    for key, entry in ours.items():
+        if entry["kind"] == "method":
+            m = re.match(r"method ([-+])\[(\S+) (.*)\]$", key)
+            taken.add((m.group(1), m.group(2), m.group(3)))
+        elif entry["kind"] == "property":
+            m = re.match(r"property ([-+])\[(\S+) (.*)\]$", key)
+            for name in (entry.get("getter"), entry.get("setter")):
+                if name:
+                    taken.add((m.group(1), m.group(2), name))
+    sdk_dir = sdk.framework_directory(target, "AppKit") / "Headers"
+    import json
+    manifest = json.load(open(ROOT / ".build/abi-inventory/sdk" / options.target / "AppKit.json"))
+    missing = {key for key in manifest["declarations"] if key not in ours}
+    sdk_unit = parse("#import <AppKit/AppKit.h>\n", arguments)
+    prefixes = (os.path.realpath(sdk_dir) + os.sep,)
+
+    out = Output(missing, defined)
+    out.taken = taken
+    out.superclasses = {k.split(" ", 1)[1]: v.get("superclass") for k, v in manifest["declarations"].items()
+                        if v["kind"] == "class"}
+    out.categories, out.data, out.function_stubs = {}, [], []
+    categories_after = []
+    for cursor in top_cursors(sdk_unit, prefixes):
+        kind = cursor.kind
+        if kind == INTERFACE:
+            out.interface(cursor)
+        elif kind == CATEGORY:
+            out.category(cursor)
+        elif kind == PROTOCOL:
+            out.protocol(cursor)
+        elif kind == CLASS_REF:
+            out.forward_classes.append(L.spelling(cursor))
+        elif kind == PROTOCOL_REF:
+            out.forward_protocols.append(L.spelling(cursor))
+        else:
+            out.record(cursor)
+
+    imports = set()
+    for path in sorted(pathlib.Path(sdk_dir).glob("*.h")):
+        for line in path.read_text(errors="ignore").splitlines():
+            m = re.match(r"#\s*(?:import|include)\s+<((?!AppKit/)[A-Za-z]+/[^>]+)>", line)
+            if m and not m.group(1).startswith(("os/", "mach/", "limits")):
+                imports.add(m.group(1))
+    frameworks = sorted(i for i in imports if i.split("/")[0] not in ("Foundation", "UIFoundation") and i != "ApplicationServices/ApplicationServices.h")
+
+    for owner, (header, _stubs) in sorted(out.categories.items()):
+        text = f"@interface {owner} (AppKitPlaceholders)\n" + "\n".join(header) + "\n@end\n"
+        # Informal protocols of every object stay out of Swift, where they would
+        # clash with the methods of Swift classes that adopt the delegate protocols.
+        out.header.append(f"#ifndef __swift__\n{text}#endif\n" if owner == "NSObject" else text)
+    for owner, (_header, stubs) in sorted(out.categories.items()):
+        if owner == "NSObject":
+            continue  # Informal protocols: an object must not answer to what it does not implement.
+        out.stubs.append(f"@implementation {owner} (AppKitPlaceholders)\n" + "".join(stubs) + "@end\n")
+
+    generic = set(out.type_params)
+    if generic:
+        pattern = re.compile(r"\b(" + "|".join(sorted(generic)) + r")\b")
+        out.types = [pattern.sub("id", t) for t in out.types]
+    # Types that name nothing the hand-written headers define come first, in a header the
+    # hand-written ones may import; the others follow the hand-written headers.
+    words = re.compile(r"[A-Za-z_]\w*")
+    late_names, early, late = set(), [], []
+    for text in out.types:
+        used = set(words.findall(text))
+        if used & defined or used & late_names:
+            late.append(text)
+            late_names.update(out.type_names(text))
+        else:
+            early.append(text)
+    prologue = ("#import <Foundation/Foundation.h>\n#import <ApplicationServices/ApplicationServices.h>\n"
+                + "".join(f"#import <{f}>\n" for f in frameworks))
+    note = ("// Written by Scripts/appkit-placeholders.py from the SDK's declarations.\n")
+    TYPES.write_text(
+        note + "// The types that the placeholders, and the hand-written headers that name them, need.\n"
+        + prologue + "\nNS_ASSUME_NONNULL_BEGIN\n\n"
+        + "".join(f"@class {n};\n" for n in sorted(set(out.forward_classes)))
+        + "".join(f"@protocol {n};\n" for n in sorted(set(out.forward_protocols))) + "\n"
+        + "\n".join(early) + "\nNS_ASSUME_NONNULL_END\n")
+    HEADER.write_text(
+        note + "// Declarations of the SDK that have no hand-written header yet; each is a placeholder\n"
+        "// that stops the program when it is called.\n"
+        "#import <AppKit/AppKitPlaceholderTypes.h>\n\nNS_ASSUME_NONNULL_BEGIN\n\n"
+        + "\n".join(late) + "\n" + "\n".join(out.header) + "\nNS_ASSUME_NONNULL_END\n")
+    if generic:
+        out.stubs = [pattern.sub("id", t) for t in out.stubs]
+        out.function_stubs = [pattern.sub("id", t) for t in out.function_stubs]
+    STUBS.write_text(
+        "// Placeholder bodies for AppKitPlaceholders.h. Written by Scripts/appkit-placeholders.py.\n"
+        "#import <TargetConditionals.h>\n#if TARGET_OS_OSX\n#import <AppKit/AppKit.h>\n"
+        "#import <AppKit/AppKitPlaceholders.h>\n\n"
+        "__attribute__((noreturn)) static void AppKitPlaceholder(const char *name) {\n"
+        "    fprintf(stderr, \"AppKit: %s is not implemented\\n\", name);\n    abort();\n}\n\n"
+        + "".join(out.function_stubs) + "\n" + "\n".join(out.stubs) + "\n#endif\n")
+
+    # Protocol members go into the hand-written headers, where the protocol is.
+    for name, lines in out.protocol_additions.items():
+        for path in sorted(INCLUDE.glob("*.h")):
+            if path.name in (MARKER, TYPES.name):
+                continue
+            text = path.read_text()
+            m = re.search(rf"^@protocol {name}\b[^;\n]*\n", text, re.M)
+            if not m:
+                continue
+            end = text.index("\n@end", m.end() - 1)
+            text = text[:end] + "\n" + "\n".join(lines) + text[end:]
+            if "AppKitPlaceholderTypes.h" not in text:
+                text = text.replace("\n#import", "\n#import <AppKit/AppKitPlaceholderTypes.h>\n#import", 1)
+            path.write_text(text)
+            break
+    json.dump(out.data, open(ROOT / ".build/appkit-placeholder-data.json", "w"))
+    print(f"{len(missing)} missing; {len(out.header)} header entities; {len(out.data)} data")
+
+
+if __name__ == "__main__":
+    main()
