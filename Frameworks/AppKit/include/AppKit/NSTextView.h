@@ -27,8 +27,6 @@ NS_SWIFT_UI_ACTOR
 @property (copy) NSString *string;
 /// Replaces the characters of the range.
 - (void)replaceCharactersInRange:(NSRange)range withString:(NSString *)string;
-/// The delegate, not retained.
-@property (weak, nullable) id<NSTextDelegate> delegate;
 /// Whether the user may change the text.
 @property (getter=isEditable) BOOL editable NS_SWIFT_NAME(isEditable);
 /// Whether the user may select the text.
@@ -92,6 +90,15 @@ NS_SWIFT_UI_ACTOR
 
 @end
 
+/// References the system declares as not retained (assign, unsafe_unretained or weak). Here each
+/// reads nil once its object is gone, where an assign reference of the system would dangle.
+@interface NSText (UnretainedReferences)
+
+/// The delegate, not retained.
+@property (nullable, assign) id<NSTextDelegate> delegate;
+
+@end
+
 /// What the delegate of a text view hears. Every method is optional.
 @protocol NSTextDelegate <NSObject>
 @optional
@@ -122,18 +129,12 @@ NS_SWIFT_UI_ACTOR
 - (instancetype)initWithFrame:(NSRect)frameRect textContainer:(nullable NSTextContainer *)container NS_DESIGNATED_INITIALIZER;
 - (instancetype)initWithFrame:(NSRect)frameRect;
 - (nullable instancetype)initWithCoder:(NSCoder *)coder;
-/// The container the text flows into.
-@property (strong, nullable) NSTextContainer *textContainer;
 /// Gives the view another container, with its layout manager and text storage.
 - (void)replaceTextContainer:(NSTextContainer *)newContainer;
 /// The space kept around the container.
 @property NSSize textContainerInset;
 /// Where the container's top left is in the view.
 @property (readonly) NSPoint textContainerOrigin;
-/// The layout manager of the container.
-@property (readonly, strong, nullable) NSLayoutManager *layoutManager;
-/// The text of the layout manager.
-@property (readonly, strong, nullable) NSTextStorage *textStorage;
 /// Types over the range, or the selection when the range's location is NSNotFound.
 - (void)insertText:(id)string replacementRange:(NSRange)replacementRange;
 /// Whether the text may change in the range to the string; the delegate is asked.
@@ -334,6 +335,19 @@ NS_SWIFT_UI_ACTOR
 - (void)insertTabIgnoringFieldEditor:(nullable id)sender;
 - (void)selectAll:(nullable id)sender;
 - (void)insertText:(id)insertString;
+
+@end
+
+/// References the system declares as not retained (assign, unsafe_unretained or weak). Here each
+/// reads nil once its object is gone, where an assign reference of the system would dangle.
+@interface NSTextView (UnretainedReferences)
+
+/// The container the text flows into.
+@property (nullable, assign) NSTextContainer *textContainer;
+/// The layout manager of the container.
+@property (nullable, readonly, assign) NSLayoutManager *layoutManager;
+/// The text of the layout manager.
+@property (nullable, readonly, assign) NSTextStorage *textStorage;
 
 @end
 
