@@ -42,6 +42,13 @@ extension NSForm {
         return cells.firstIndex { $0 === key } ?? -1
     }
 
+    /// The entries take the form's new width.
+    /// QUIRK: resizing a form sets its cell width to the new width, wider or narrower; observed on macOS 27.0.1, pinned by CellTests.
+    @objc(setFrameSize:) public override func setFrameSize(_ newSize: NSSize) {
+        super.setFrameSize(newSize)
+        cellSize = NSSize(width: newSize.width, height: cellSize.height)
+    }
+
     /// The width of every entry.
     @objc(setEntryWidth:) func setEntryWidth(_ width: CGFloat) { cellSize = NSSize(width: width, height: cellSize.height) }
     /// The space between entries.
