@@ -245,6 +245,7 @@ extension NSTextField {
     @objc(textDidChange:) func textDidChange(_ notification: Notification) {
         let editor = notification.object as? NSText
         if let editor { stringValue = editor.string }
+        BindingTable.pushValue(of: self, continuously: true)
         post("NSControlTextDidChangeNotification", editor: editor) { $0.controlTextDidChange?($1) }
         if isContinuous { _ = sendAction(action, to: target) }
     }
@@ -267,6 +268,7 @@ extension NSTextField {
         }
         let changed = fieldChanged
         fieldChanged = false
+        if changed { BindingTable.pushValue(of: self) }
         post("NSControlTextDidEndEditingNotification", editor: editor, movement: movement) { $0.controlTextDidEndEditing?($1) }
         if movement == TextMovement.return || (changed && cell?.sendsActionOnEndEditing == true) { _ = sendAction(action, to: target) }
         if [TextMovement.return, TextMovement.tab, TextMovement.backtab].contains(movement), window != nil { beginFieldEditing() }
