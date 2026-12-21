@@ -5916,8 +5916,9 @@ extension AppKit::NSPasteboard {
     public var number: Swift::Double? {
     get { (found[\.number] as? Foundation::NSNumber)?.doubleValue }
   }
+    /// The links found.
     public var links: [DataDetection::DDMatchLink] {
-    get { fatalError("not implemented") }
+    get { list(\.links) }
   }
     public var phoneNumbers: [DataDetection::DDMatchPhoneNumber] {
     get { fatalError("not implemented") }
