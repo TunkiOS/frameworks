@@ -204,6 +204,9 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSMutableIndexSet;
 @class NSMutableSet;
 @class NSNib;
+@class NSNibConnector;
+@class NSNibControlConnector;
+@class NSNibOutletConnector;
 @class NSNotification;
 @class NSNotificationCenter;
 @class NSObjectController;
