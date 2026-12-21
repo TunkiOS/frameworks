@@ -5958,7 +5958,7 @@ extension AppKit::NSPasteboard {
     fileprivate init(found: [Swift::PartialKeyPath<AppKit::NSPasteboard.AppKit::DetectedMetadata> : Any]) { self.found = found }
     /// The key paths of the kinds of metadata that were found.
     public var metadataTypes: Swift::Set<Swift::PartialKeyPath<AppKit::NSPasteboard.AppKit::DetectedMetadata>> {
-    get { fatalError("not implemented") }
+    get { Swift::Set(found.keys) }
   }
     public var contentType: UniformTypeIdentifiers::UTType? {
     get { fatalError("not implemented") }
