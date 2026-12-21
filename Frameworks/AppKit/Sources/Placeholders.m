@@ -9,13 +9,6 @@ __attribute__((noreturn)) static void AppKitPlaceholder(const char *name) {
     abort();
 }
 
-NSWindowDepth NSBestDepth( NSColorSpaceName _Nonnull colorSpace, NSInteger bps, NSInteger bpp, BOOL planar, BOOL * _Nullable exactMatch) { AppKitPlaceholder(__func__); }
-BOOL NSPlanarFromDepth( NSWindowDepth depth) { AppKitPlaceholder(__func__); }
-NSColorSpaceName _Nullable NSColorSpaceFromDepth( NSWindowDepth depth) { AppKitPlaceholder(__func__); }
-NSInteger NSBitsPerSampleFromDepth( NSWindowDepth depth) { AppKitPlaceholder(__func__); }
-NSInteger NSBitsPerPixelFromDepth( NSWindowDepth depth) { AppKitPlaceholder(__func__); }
-NSInteger NSNumberOfColorComponents( NSColorSpaceName _Nonnull colorSpaceName) { AppKitPlaceholder(__func__); }
-const NSWindowDepth * _Nonnull NSAvailableWindowDepths(void) { AppKitPlaceholder(__func__); }
 NSRect NSDrawTiledRects( NSRect boundsRect, NSRect clipRect, const NSRectEdge * _Nonnull sides, const CGFloat * _Nonnull grays, NSInteger count) { AppKitPlaceholder(__func__); }
 void NSDrawGrayBezel( NSRect rect, NSRect clipRect) { AppKitPlaceholder(__func__); }
 void NSDrawGroove( NSRect rect, NSRect clipRect) { AppKitPlaceholder(__func__); }
@@ -690,23 +683,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)presentedItemDidResolveConflictVersion:(nonnull NSFileVersion *)version { AppKitPlaceholder(__func__); }
 - (NSOperationQueue *)presentedItemOperationQueue { AppKitPlaceholder(__func__); }
 - (void)restoreUserActivityState:(nonnull NSUserActivity *)userActivity { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSColorList
-+ (NSArray<NSColorList *> *)availableColorLists { AppKitPlaceholder(__func__); }
-+ (nullable NSColorList *)colorListNamed:(nonnull NSColorListName)name { AppKitPlaceholder(__func__); }
-- (nonnull instancetype)initWithName:(nonnull NSColorListName)name { AppKitPlaceholder(__func__); }
-- (nullable instancetype)initWithName:(nonnull NSColorListName)name fromFile:(nullable NSString *)path { AppKitPlaceholder(__func__); }
-- (void)setColor:(nonnull NSColor *)color forKey:(nonnull NSColorName)key { AppKitPlaceholder(__func__); }
-- (void)insertColor:(nonnull NSColor *)color key:(nonnull NSColorName)key atIndex:(NSUInteger)loc { AppKitPlaceholder(__func__); }
-- (void)removeColorWithKey:(nonnull NSColorName)key { AppKitPlaceholder(__func__); }
-- (nullable NSColor *)colorWithKey:(nonnull NSColorName)key { AppKitPlaceholder(__func__); }
-- (BOOL)writeToURL:(nullable NSURL *)url error:(NSError *__autoreleasing _Nullable * _Nullable)errPtr { AppKitPlaceholder(__func__); }
-- (BOOL)writeToFile:(nullable NSString *)path { AppKitPlaceholder(__func__); }
-- (void)removeFile { AppKitPlaceholder(__func__); }
-- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-+ (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSHelpManager
@@ -1713,25 +1689,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 + (nullable instancetype)imageRepWithData:(nonnull NSData *)epsData { AppKitPlaceholder(__func__); }
 - (nullable instancetype)initWithData:(nonnull NSData *)epsData { AppKitPlaceholder(__func__); }
 - (void)prepareGState { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSGradient
-- (nullable instancetype)initWithStartingColor:(nonnull NSColor *)startingColor endingColor:(nonnull NSColor *)endingColor { AppKitPlaceholder(__func__); }
-- (nullable instancetype)initWithColors:(nonnull NSArray<NSColor *> *)colorArray { AppKitPlaceholder(__func__); }
-- (nullable instancetype)initWithColorsAndLocations:(nonnull NSColor *)firstColor, ... { AppKitPlaceholder(__func__); }
-- (nullable instancetype)initWithColors:(nonnull NSArray<NSColor *> *)colorArray atLocations:(nullable const CGFloat *)locations colorSpace:(nonnull NSColorSpace *)colorSpace { AppKitPlaceholder(__func__); }
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-- (void)drawFromPoint:(NSPoint)startingPoint toPoint:(NSPoint)endingPoint options:(NSGradientDrawingOptions)options { AppKitPlaceholder(__func__); }
-- (void)drawInRect:(NSRect)rect angle:(CGFloat)angle { AppKitPlaceholder(__func__); }
-- (void)drawInBezierPath:(nonnull NSBezierPath *)path angle:(CGFloat)angle { AppKitPlaceholder(__func__); }
-- (void)drawFromCenter:(NSPoint)startCenter radius:(CGFloat)startRadius toCenter:(NSPoint)endCenter radius:(CGFloat)endRadius options:(NSGradientDrawingOptions)options { AppKitPlaceholder(__func__); }
-- (void)drawInRect:(NSRect)rect relativeCenterPosition:(NSPoint)relativeCenterPosition { AppKitPlaceholder(__func__); }
-- (void)drawInBezierPath:(nonnull NSBezierPath *)path relativeCenterPosition:(NSPoint)relativeCenterPosition { AppKitPlaceholder(__func__); }
-- (void)getColor:(NSColor * _Nonnull __autoreleasing * _Nullable)color location:(nullable CGFloat *)location atIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
-- (nonnull NSColor *)interpolatedColorAtLocation:(CGFloat)location { AppKitPlaceholder(__func__); }
-- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
-- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-+ (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSGroupTouchBarItem
@@ -3795,15 +3752,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 + (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
 @end
 
-@implementation NSShadow
-- (nonnull instancetype)init { AppKitPlaceholder(__func__); }
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-- (void)set { AppKitPlaceholder(__func__); }
-- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
-- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-+ (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSTypesetter
 - (nonnull NSFont *)substituteFontForFont:(nonnull NSFont *)originalFont { AppKitPlaceholder(__func__); }
 - (nullable NSTextTab *)textTabForGlyphLocation:(CGFloat)glyphLocation writingDirection:(NSWritingDirection)direction maxLocation:(CGFloat)maxLocation { AppKitPlaceholder(__func__); }
@@ -4545,12 +4493,8 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @implementation NSBitmapImageRep (AppKitPlaceholders)
 - (nullable instancetype)initWithFocusedViewRect:(NSRect)rect { AppKitPlaceholder(__func__); }
 - (nonnull instancetype)initWithCIImage:(nonnull CIImage *)ciImage { AppKitPlaceholder(__func__); }
-+ (nonnull NSArray<NSImageRep *> *)imageRepsWithData:(nonnull NSData *)data { AppKitPlaceholder(__func__); }
-+ (nullable instancetype)imageRepWithData:(nonnull NSData *)data { AppKitPlaceholder(__func__); }
-- (nullable instancetype)initWithData:(nonnull NSData *)data { AppKitPlaceholder(__func__); }
 - (void)getCompression:(nullable NSTIFFCompression *)compression factor:(nullable float *)factor { AppKitPlaceholder(__func__); }
 - (void)setCompression:(NSTIFFCompression)compression factor:(float)factor { AppKitPlaceholder(__func__); }
-- (NSData *)TIFFRepresentation { AppKitPlaceholder(__func__); }
 - (nullable NSData *)TIFFRepresentationUsingCompression:(NSTIFFCompression)comp factor:(float)factor { AppKitPlaceholder(__func__); }
 + (nullable NSData *)TIFFRepresentationOfImageRepsInArray:(nonnull NSArray<NSImageRep *> *)array { AppKitPlaceholder(__func__); }
 + (nullable NSData *)TIFFRepresentationOfImageRepsInArray:(nonnull NSArray<NSImageRep *> *)array usingCompression:(NSTIFFCompression)comp factor:(float)factor { AppKitPlaceholder(__func__); }
@@ -4564,7 +4508,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (nullable NSBitmapImageRep *)bitmapImageRepByConvertingToColorSpace:(nonnull NSColorSpace *)targetSpace renderingIntent:(NSColorRenderingIntent)renderingIntent { AppKitPlaceholder(__func__); }
 - (nullable NSBitmapImageRep *)bitmapImageRepByRetaggingWithColorSpace:(nonnull NSColorSpace *)newSpace { AppKitPlaceholder(__func__); }
 + (nullable NSData *)representationOfImageRepsInArray:(nonnull NSArray<NSImageRep *> *)imageReps usingType:(NSBitmapImageFileType)storageType properties:(nonnull NSDictionary<NSBitmapImageRepPropertyKey,id> *)properties { AppKitPlaceholder(__func__); }
-- (nullable NSData *)representationUsingType:(NSBitmapImageFileType)storageType properties:(nonnull NSDictionary<NSBitmapImageRepPropertyKey,id> *)properties { AppKitPlaceholder(__func__); }
 - (void)setProperty:(nonnull NSBitmapImageRepPropertyKey)property withValue:(nullable id)value { AppKitPlaceholder(__func__); }
 - (nullable id)valueForProperty:(nonnull NSBitmapImageRepPropertyKey)property { AppKitPlaceholder(__func__); }
 @end
@@ -5098,9 +5041,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 + (nullable instancetype)imageWithSymbolName:(nonnull NSString *)name variableValue:(double)value { AppKitPlaceholder(__func__); }
 + (nullable instancetype)imageWithSymbolName:(nonnull NSString *)name bundle:(nullable NSBundle *)bundle variableValue:(double)value { AppKitPlaceholder(__func__); }
 - (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-- (nullable instancetype)initWithData:(nonnull NSData *)data { AppKitPlaceholder(__func__); }
-- (nullable instancetype)initWithContentsOfFile:(nonnull NSString *)fileName { AppKitPlaceholder(__func__); }
-- (nullable instancetype)initWithContentsOfURL:(nonnull NSURL *)url { AppKitPlaceholder(__func__); }
 - (nullable instancetype)initByReferencingFile:(nonnull NSString *)fileName { AppKitPlaceholder(__func__); }
 - (nonnull instancetype)initByReferencingURL:(nonnull NSURL *)url { AppKitPlaceholder(__func__); }
 - (nullable instancetype)initWithPasteboard:(nonnull NSPasteboard *)pasteboard { AppKitPlaceholder(__func__); }
@@ -5119,7 +5059,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (BOOL)drawRepresentation:(nonnull NSImageRep *)imageRep inRect:(NSRect)rect { AppKitPlaceholder(__func__); }
 - (void)drawInRect:(NSRect)rect { AppKitPlaceholder(__func__); }
 - (void)recache { AppKitPlaceholder(__func__); }
-- (NSData *)TIFFRepresentation { AppKitPlaceholder(__func__); }
 - (nullable NSData *)TIFFRepresentationUsingCompression:(NSTIFFCompression)comp factor:(float)factor { AppKitPlaceholder(__func__); }
 - (void)addRepresentations:(nonnull NSArray<NSImageRep *> *)imageReps { AppKitPlaceholder(__func__); }
 - (id<NSImageDelegate>)delegate { AppKitPlaceholder(__func__); }

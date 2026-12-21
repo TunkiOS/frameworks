@@ -359,6 +359,18 @@ static const NSWindowStyleMask NSHUDWindowMask = NSWindowStyleMaskHUDWindow;
 
 static const NSWindowStyleMask NSUnscaledWindowMask = 1 << 11;
 
+static const NSBitmapImageFileType NSTIFFFileType = NSBitmapImageFileTypeTIFF;
+
+static const NSBitmapImageFileType NSBMPFileType = NSBitmapImageFileTypeBMP;
+
+static const NSBitmapImageFileType NSGIFFileType = NSBitmapImageFileTypeGIF;
+
+static const NSBitmapImageFileType NSJPEGFileType = NSBitmapImageFileTypeJPEG;
+
+static const NSBitmapImageFileType NSPNGFileType = NSBitmapImageFileTypePNG;
+
+static const NSBitmapImageFileType NSJPEG2000FileType = NSBitmapImageFileTypeJPEG2000;
+
 static const NSBitmapFormat NSAlphaFirstBitmapFormat = NSBitmapFormatAlphaFirst;
 
 static const NSBitmapFormat NSAlphaNonpremultipliedBitmapFormat = NSBitmapFormatAlphaNonpremultiplied;
@@ -453,20 +465,6 @@ static const NSBezierPathElement NSLineToBezierPathElement = NSBezierPathElement
 static const NSBezierPathElement NSCurveToBezierPathElement = NSBezierPathElementCurveTo;
 
 static const NSBezierPathElement NSClosePathBezierPathElement = NSBezierPathElementClosePath;
-
-extern NSWindowDepth NSBestDepth( NSColorSpaceName _Nonnull colorSpace, NSInteger bps, NSInteger bpp, BOOL planar, BOOL * _Nullable exactMatch);
-
-extern BOOL NSPlanarFromDepth( NSWindowDepth depth);
-
-extern NSColorSpaceName _Nullable NSColorSpaceFromDepth( NSWindowDepth depth);
-
-extern NSInteger NSBitsPerSampleFromDepth( NSWindowDepth depth);
-
-extern NSInteger NSBitsPerPixelFromDepth( NSWindowDepth depth);
-
-extern NSInteger NSNumberOfColorComponents( NSColorSpaceName _Nonnull colorSpaceName);
-
-extern const NSWindowDepth * _Nonnull NSAvailableWindowDepths(void);
 
 extern const CGFloat NSWhite;
 
@@ -3159,23 +3157,6 @@ extern NSString *const NSApplicationLaunchRemoteNotificationKey;
 
 extern const NSNotificationName NSApplicationDidChangeOcclusionStateNotification;
 
-@interface NSColorList : NSObject<NSSecureCoding>
-@property(readonly, copy, class) NSArray<NSColorList *> * _Nonnull availableColorLists;
-+ (nullable NSColorList *)colorListNamed:(nonnull NSColorListName)name;
-- (nonnull instancetype)initWithName:(nonnull NSColorListName)name;
-- (nullable instancetype)initWithName:(nonnull NSColorListName)name fromFile:(nullable NSString *)path;
-@property(readonly, copy, nullable) NSColorListName name;
-- (void)setColor:(nonnull NSColor *)color forKey:(nonnull NSColorName)key;
-- (void)insertColor:(nonnull NSColor *)color key:(nonnull NSColorName)key atIndex:(NSUInteger)loc;
-- (void)removeColorWithKey:(nonnull NSColorName)key;
-- (nullable NSColor *)colorWithKey:(nonnull NSColorName)key;
-@property(readonly, copy) NSArray<NSColorName> * _Nonnull allKeys;
-@property(readonly, getter=isEditable) BOOL editable;
-- (BOOL)writeToURL:(nullable NSURL *)url error:(NSError *__autoreleasing _Nullable * _Nullable)errPtr;
-- (BOOL)writeToFile:(nullable NSString *)path;
-- (void)removeFile;
-@end
-
 extern NSNotificationName _Nonnull NSColorListDidChangeNotification;
 
 @protocol NSAccessibilityColor
@@ -4803,24 +4784,6 @@ extern const NSDraggingImageComponentKey NSDraggingImageComponentLabelKey;
 @property(readonly) NSRect boundingBox;
 @property(readonly, copy) NSData * _Nonnull EPSRepresentation;
 - (void)prepareGState;
-@end
-
-@interface NSGradient : NSObject<NSCopying, NSSecureCoding>
-- (nullable instancetype)initWithStartingColor:(nonnull NSColor *)startingColor endingColor:(nonnull NSColor *)endingColor;
-- (nullable instancetype)initWithColors:(nonnull NSArray<NSColor *> *)colorArray;
-- (nullable instancetype)initWithColorsAndLocations:(nonnull NSColor *)firstColor, ...;
-- (nullable instancetype)initWithColors:(nonnull NSArray<NSColor *> *)colorArray atLocations:(nullable const CGFloat *)locations colorSpace:(nonnull NSColorSpace *)colorSpace;
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
-- (void)drawFromPoint:(NSPoint)startingPoint toPoint:(NSPoint)endingPoint options:(NSGradientDrawingOptions)options;
-- (void)drawInRect:(NSRect)rect angle:(CGFloat)angle;
-- (void)drawInBezierPath:(nonnull NSBezierPath *)path angle:(CGFloat)angle;
-- (void)drawFromCenter:(NSPoint)startCenter radius:(CGFloat)startRadius toCenter:(NSPoint)endCenter radius:(CGFloat)endRadius options:(NSGradientDrawingOptions)options;
-- (void)drawInRect:(NSRect)rect relativeCenterPosition:(NSPoint)relativeCenterPosition;
-- (void)drawInBezierPath:(nonnull NSBezierPath *)path relativeCenterPosition:(NSPoint)relativeCenterPosition;
-@property(readonly, strong) NSColorSpace * _Nonnull colorSpace;
-@property(readonly) NSInteger numberOfColorStops;
-- (void)getColor:(NSColor * _Nonnull __autoreleasing * _Nullable)color location:(nullable CGFloat *)location atIndex:(NSInteger)index;
-- (nonnull NSColor *)interpolatedColorAtLocation:(CGFloat)location;
 @end
 
 @interface NSGroupTouchBarItem : NSTouchBarItem
@@ -8630,15 +8593,6 @@ extern void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor
 @property(readonly, copy) NSString * _Nonnull baseString;
 @end
 
-@interface NSShadow : NSObject<NSCopying, NSSecureCoding>
-- (nonnull instancetype)init;
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
-@property CGSize shadowOffset;
-@property CGFloat shadowBlurRadius;
-@property(copy, nullable) NSColor *shadowColor;
-- (void)set;
-@end
-
 @interface NSTypesetter : NSObject
 @property BOOL usesFontLeading;
 @property NSTypesetterBehavior typesetterBehavior;
@@ -9951,12 +9905,8 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @interface NSBitmapImageRep (AppKitPlaceholders)
 - (nullable instancetype)initWithFocusedViewRect:(NSRect)rect;
 - (nonnull instancetype)initWithCIImage:(nonnull CIImage *)ciImage;
-+ (nonnull NSArray<NSImageRep *> *)imageRepsWithData:(nonnull NSData *)data;
-+ (nullable instancetype)imageRepWithData:(nonnull NSData *)data;
-- (nullable instancetype)initWithData:(nonnull NSData *)data;
 - (void)getCompression:(nullable NSTIFFCompression *)compression factor:(nullable float *)factor;
 - (void)setCompression:(NSTIFFCompression)compression factor:(float)factor;
-@property(readonly, copy, nullable) NSData *TIFFRepresentation;
 - (nullable NSData *)TIFFRepresentationUsingCompression:(NSTIFFCompression)comp factor:(float)factor;
 + (nullable NSData *)TIFFRepresentationOfImageRepsInArray:(nonnull NSArray<NSImageRep *> *)array;
 + (nullable NSData *)TIFFRepresentationOfImageRepsInArray:(nonnull NSArray<NSImageRep *> *)array usingCompression:(NSTIFFCompression)comp factor:(float)factor;
@@ -9970,7 +9920,6 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 - (nullable NSBitmapImageRep *)bitmapImageRepByConvertingToColorSpace:(nonnull NSColorSpace *)targetSpace renderingIntent:(NSColorRenderingIntent)renderingIntent;
 - (nullable NSBitmapImageRep *)bitmapImageRepByRetaggingWithColorSpace:(nonnull NSColorSpace *)newSpace;
 + (nullable NSData *)representationOfImageRepsInArray:(nonnull NSArray<NSImageRep *> *)imageReps usingType:(NSBitmapImageFileType)storageType properties:(nonnull NSDictionary<NSBitmapImageRepPropertyKey,id> *)properties;
-- (nullable NSData *)representationUsingType:(NSBitmapImageFileType)storageType properties:(nonnull NSDictionary<NSBitmapImageRepPropertyKey,id> *)properties;
 - (void)setProperty:(nonnull NSBitmapImageRepPropertyKey)property withValue:(nullable id)value;
 - (nullable id)valueForProperty:(nonnull NSBitmapImageRepPropertyKey)property;
 @end
@@ -10455,9 +10404,6 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 + (nullable instancetype)imageWithSymbolName:(nonnull NSString *)name variableValue:(double)value;
 + (nullable instancetype)imageWithSymbolName:(nonnull NSString *)name bundle:(nullable NSBundle *)bundle variableValue:(double)value;
 - (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder;
-- (nullable instancetype)initWithData:(nonnull NSData *)data;
-- (nullable instancetype)initWithContentsOfFile:(nonnull NSString *)fileName;
-- (nullable instancetype)initWithContentsOfURL:(nonnull NSURL *)url;
 - (nullable instancetype)initByReferencingFile:(nonnull NSString *)fileName;
 - (nonnull instancetype)initByReferencingURL:(nonnull NSURL *)url;
 - (nullable instancetype)initWithPasteboard:(nonnull NSPasteboard *)pasteboard;
@@ -10471,7 +10417,6 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 - (BOOL)drawRepresentation:(nonnull NSImageRep *)imageRep inRect:(NSRect)rect;
 - (void)drawInRect:(NSRect)rect;
 - (void)recache;
-@property(readonly, strong, nullable) NSData *TIFFRepresentation;
 - (nullable NSData *)TIFFRepresentationUsingCompression:(NSTIFFCompression)comp factor:(float)factor;
 - (void)addRepresentations:(nonnull NSArray<NSImageRep *> *)imageReps;
 @property(weak, nullable) id<NSImageDelegate> delegate;

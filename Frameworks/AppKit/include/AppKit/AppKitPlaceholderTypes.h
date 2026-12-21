@@ -155,7 +155,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSGlassEffectView;
 @class NSGlyphGenerator;
 @class NSGlyphInfo;
-@class NSGradient;
 @class NSGraphicsContext;
 @class NSGridCell;
 @class NSGridColumn;
@@ -622,14 +621,6 @@ enum NSColorRenderingIntent : NSInteger {
  NSColorRenderingIntentRelativeColorimetric ,
  NSColorRenderingIntentPerceptual ,
  NSColorRenderingIntentSaturation
-};
-
-enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSWindow.Depth"))) NSWindowDepth : int32_t;
-typedef enum NSWindowDepth NSWindowDepth __attribute__((swift_name("NSWindow.Depth")));
-enum __attribute__((swift_name("NSWindow.Depth"))) NSWindowDepth : int32_t {
- NSWindowDepthTwentyfourBitRGB = 520,
- NSWindowDepthSixtyfourBitRGB = 528,
- NSWindowDepthOnehundredtwentyeightBitRGB = 544
 };
 
 enum __attribute__((enum_extensibility(open))) NSDisplayGamut : NSInteger;
@@ -1622,7 +1613,6 @@ enum {
  NSRunContinuesResponse = (-1002)
 };
 
-typedef NSString *NSColorListName __attribute__((swift_bridged_typedef)) __attribute__((swift_name("NSColorList.Name")));
 static const NSAppKitVersion NSAppKitVersionNumberWithPatternColorLeakFix = 641.;
 
 typedef NSString *NSHelpBookName __attribute__((swift_bridged_typedef)) __attribute__((swift_name("NSHelpManager.BookName")));
@@ -2323,17 +2313,6 @@ enum __attribute__((swift_name("NSBitmapImageRep.TIFFCompression"))) NSTIFFCompr
  NSTIFFCompressionOldJPEG = 32865
 };
 
-enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSBitmapImageRep.FileType"))) NSBitmapImageFileType : NSUInteger;
-typedef enum NSBitmapImageFileType NSBitmapImageFileType __attribute__((swift_name("NSBitmapImageRep.FileType")));
-enum __attribute__((swift_name("NSBitmapImageRep.FileType"))) NSBitmapImageFileType : NSUInteger {
- NSBitmapImageFileTypeTIFF ,
- NSBitmapImageFileTypeBMP ,
- NSBitmapImageFileTypeGIF ,
- NSBitmapImageFileTypeJPEG ,
- NSBitmapImageFileTypePNG ,
- NSBitmapImageFileTypeJPEG2000
-};
-
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSBitmapImageRep.LoadStatus"))) NSImageRepLoadStatus : NSInteger;
 typedef enum NSImageRepLoadStatus NSImageRepLoadStatus __attribute__((swift_name("NSBitmapImageRep.LoadStatus")));
 enum __attribute__((swift_name("NSBitmapImageRep.LoadStatus"))) NSImageRepLoadStatus : NSInteger {
@@ -2351,19 +2330,6 @@ enum : NSUInteger {
  NSBitmapFormatSixteenBitBigEndian = 1024,
  NSBitmapFormatThirtyTwoBitBigEndian = 2048
 };
-
-typedef NSString *NSBitmapImageRepPropertyKey __attribute__((swift_wrapper(struct))) __attribute__((swift_name("NSBitmapImageRep.PropertyKey")));
-static const NSBitmapImageFileType NSTIFFFileType = NSBitmapImageFileTypeTIFF;
-
-static const NSBitmapImageFileType NSBMPFileType = NSBitmapImageFileTypeBMP;
-
-static const NSBitmapImageFileType NSGIFFileType = NSBitmapImageFileTypeGIF;
-
-static const NSBitmapImageFileType NSJPEGFileType = NSBitmapImageFileTypeJPEG;
-
-static const NSBitmapImageFileType NSPNGFileType = NSBitmapImageFileTypePNG;
-
-static const NSBitmapImageFileType NSJPEG2000FileType = NSBitmapImageFileTypeJPEG2000;
 
 static const NSAppKitVersion NSAppKitVersionNumberWithContinuousScrollingBrowser = 680.;
 
@@ -2458,13 +2424,6 @@ enum NSCursorFrameResizeDirections : NSUInteger {
 static const NSAppKitVersion NSAppKitVersionNumberWithCursorSizeSupport = 682.;
 
 typedef NSString *NSDraggingImageComponentKey __attribute__((swift_wrapper(struct))) __attribute__((swift_name("NSDraggingItem.ImageComponentKey")));
-enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSGradient.DrawingOptions"))) NSGradientDrawingOptions : NSUInteger;
-typedef enum NSGradientDrawingOptions NSGradientDrawingOptions __attribute__((swift_name("NSGradient.DrawingOptions")));
-enum __attribute__((swift_name("NSGradient.DrawingOptions"))) NSGradientDrawingOptions : NSUInteger {
- NSGradientDrawsBeforeStartingLocation = (1 << 0),
- NSGradientDrawsAfterEndingLocation = (1 << 1)
-};
-
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSGestureRecognizer.State"))) NSGestureRecognizerState : NSInteger;
 typedef enum NSGestureRecognizerState NSGestureRecognizerState __attribute__((swift_name("NSGestureRecognizer.State")));
 enum __attribute__((swift_name("NSGestureRecognizer.State"))) NSGestureRecognizerState : NSInteger {
