@@ -17,6 +17,7 @@ private func defaultCellClass(of kind: AnyClass) -> AnyClass? {
     if kind is NSButton.Type { return NSButtonCell.self }
     if kind is NSTextField.Type { return NSTextFieldCell.self }
     if kind is NSSegmentedControl.Type { return NSSegmentedCell.self }
+    if kind is NSDatePicker.Type { return NSDatePickerCell.self }
     if kind is NSSlider.Type { return NSSliderCell.self }
     if kind is NSStepper.Type { return NSStepperCell.self }
     if kind is NSLevelIndicator.Type { return NSLevelIndicatorCell.self }
