@@ -1269,6 +1269,7 @@ extension AppKit::NSCursor {
   }
   /// Which way a frame's edge or corner can be dragged: toward the inside or the outside of the frame.
   public enum FrameResizeDirection : Swift::Int8, Swift::CaseIterable {
+    /// Toward the inside, shrinking the frame.
     case inward
     case outward
     public struct Set : Swift::OptionSet, Swift::Equatable, Swift::Hashable {
