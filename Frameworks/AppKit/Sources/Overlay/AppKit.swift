@@ -5524,9 +5524,13 @@ public struct NSSuggestionItem<SuggestionItemType> {
   public init(representedValue: SuggestionItemType, title: Swift::String) {
     self.init(representedValue: representedValue, attributedTitle: Foundation::AttributedString(title))
   }
-  public var toolTip: Swift::String? {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+  /// A suggestion for the value with an attributed title.
+  public init(representedValue: SuggestionItemType, attributedTitle: Foundation::AttributedString) {
+    self.representedValue = representedValue
+    styledTitle = attributedTitle
+    styledSecondaryTitle = nil
+    toolTip = nil
+    image = nil
   }
   public var image: AppKit::NSImage? {
     get { fatalError("not implemented") }
