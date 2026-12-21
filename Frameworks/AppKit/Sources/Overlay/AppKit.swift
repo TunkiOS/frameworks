@@ -5271,7 +5271,10 @@ extension AppKit::NSImageView {
   }
   /// Starts the symbol effect on the image, with the options.
   @available(macOS 14.0, *)
-  @_Concurrency::MainActor @preconcurrency public func addSymbolEffect(_ effect: some Symbols.SymbolEffect & Symbols.IndefiniteSymbolEffect, options: Symbols::SymbolEffectOptions = .default, animated: Swift::Bool = true) { fatalError("not implemented") }
+  @_Concurrency::MainActor @preconcurrency public func addSymbolEffect(_ effect: some Symbols.SymbolEffect & Symbols.IndefiniteSymbolEffect, options: Symbols::SymbolEffectOptions = .default, animated: Swift::Bool = true) {
+    add(symbolEffectObject(effect), options: symbolEffectOptionsObject(options), animated: animated)
+  }
+  /// Starts the symbol effect on the image, with the options.
   @available(macOS 14.0, *)
   @_Concurrency::MainActor @preconcurrency public func addSymbolEffect(_ effect: some Symbols.SymbolEffect & Symbols.IndefiniteSymbolEffect & Symbols.DiscreteSymbolEffect, options: Symbols::SymbolEffectOptions = .default, animated: Swift::Bool = true) { fatalError("not implemented") }
   @available(macOS 14.0, *)
