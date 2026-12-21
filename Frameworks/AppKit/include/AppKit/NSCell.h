@@ -161,8 +161,6 @@ NS_SWIFT_UI_ACTOR
 @property (nullable, strong) NSFormatter *formatter;
 /// An object the program associates with the cell.
 @property (nullable, strong) id representedObject;
-/// The control the cell is in, or nil. Not retained.
-@property (nullable, weak) NSView *controlView;
 /// Whether the cell may not take the keyboard focus.
 @property BOOL refusesFirstResponder;
 /// Whether the action is sent when editing ends, not only when the user presses return.
@@ -281,6 +279,15 @@ NS_SWIFT_UI_ACTOR
 @property NSControlTint controlTint;
 /// Makes another cell of the same class with the same values.
 - (id)copyWithZone:(nullable NSZone *)zone;
+
+@end
+
+/// References the system declares as not retained (assign, unsafe_unretained or weak). Here each
+/// reads nil once its object is gone, where an assign reference of the system would dangle.
+@interface NSCell (UnretainedReferences)
+
+/// The control the cell is in, or nil. Not retained.
+@property (nullable, assign) NSView *controlView;
 
 @end
 
