@@ -3,6 +3,8 @@
 #import <AppKit/NSImageCell.h>
 
 @class NSColor;
+@class NSSound;
+@class NSFont;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -145,6 +147,38 @@ NS_SWIFT_UI_ACTOR
 /// Sets how the button reacts to a press: what it shows by its state and what lights while pressed, and for a switch or radio button a plain look.
 - (void)setButtonType:(NSButtonType)type;
 
+/// The title as attributed text: the plain title in the cell's font, color and alignment unless an attributed one was set.
+@property (copy) NSAttributedString *attributedTitle;
+/// The alternate title as attributed text.
+@property (copy) NSAttributedString *attributedAlternateTitle;
+/// Whether the cell covers its frame: a bordered button with a background color does.
+@property (readonly, getter=isOpaque) BOOL opaque;
+/// Whether the image is drawn dimmed while the button is disabled.
+@property BOOL imageDimsWhenDisabled;
+/// The sound played when the button is pressed, or nil.
+@property (nullable, strong) NSSound *sound;
+/// The color behind a borderless button, or nil for none.
+@property (nullable, copy) NSColor *backgroundColor;
+/// Sets the delay before a held button repeats its action and the time between repeats.
+- (void)setPeriodicDelay:(float)delay interval:(float)interval;
+/// Draws the bezel alone.
+- (void)drawBezelWithFrame:(NSRect)frame inView:(NSView *)controlView;
+/// Draws the image fitted into the frame.
+- (void)drawImage:(NSImage *)image withFrame:(NSRect)frame inView:(NSView *)controlView;
+/// Draws the title centered in the frame and answers the rectangle it took.
+- (NSRect)drawTitle:(NSAttributedString *)title withFrame:(NSRect)frame inView:(NSView *)controlView;
+/// The gradient of an old square button's bezel.
+@property NSGradientType gradientType;
+/// The font the key equivalent is shown in.
+@property (nullable, strong) NSFont *keyEquivalentFont;
+/// Sets the key equivalent's font by name and size.
+- (void)setKeyEquivalentFont:(NSString *)fontName size:(CGFloat)fontSize;
+/// Notes that the mouse entered a button that shows its border only while the mouse is inside.
+- (void)mouseEntered:(NSEvent *)event NS_SWIFT_NAME(mouseEntered(with:));
+/// Notes that the mouse left such a button.
+- (void)mouseExited:(NSEvent *)event NS_SWIFT_NAME(mouseExited(with:));
+
 @end
+
 
 NS_ASSUME_NONNULL_END
