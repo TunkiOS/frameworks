@@ -140,13 +140,13 @@ NS_SWIFT_UI_ACTOR
 @property NSCompositingOperation compositingOperation;
 
 /// The fill color set by -[NSColor setFill]; black until one is set.
-@property (readonly, strong) NSColor *_compatFillColor NS_SWIFT_NAME(_compatFillColor);
+@property (readonly, strong) NSColor *_compatFillColor NS_SWIFT_NAME(_compatFillColor) API_UNAVAILABLE(macCatalyst);
 /// The stroke color set by -[NSColor setStroke]; black until one is set.
-@property (readonly, strong) NSColor *_compatStrokeColor NS_SWIFT_NAME(_compatStrokeColor);
+@property (readonly, strong) NSColor *_compatStrokeColor NS_SWIFT_NAME(_compatStrokeColor) API_UNAVAILABLE(macCatalyst);
 /// For -[NSColor setFill]: records the fill color.
-- (void)_compatSetFillColor:(NSColor *)color NS_SWIFT_NAME(_compatSetFill(_:));
+- (void)_compatSetFillColor:(NSColor *)color NS_SWIFT_NAME(_compatSetFill(_:)) API_UNAVAILABLE(macCatalyst);
 /// For -[NSColor setStroke]: records the stroke color.
-- (void)_compatSetStrokeColor:(NSColor *)color NS_SWIFT_NAME(_compatSetStroke(_:));
+- (void)_compatSetStrokeColor:(NSColor *)color NS_SWIFT_NAME(_compatSetStroke(_:)) API_UNAVAILABLE(macCatalyst);
 
 @end
 
