@@ -6,7 +6,7 @@ and measures the frameworks in this repository against it.
 ```sh
 Scripts/abi-inventory/abi-inventory.py scan     # read the SDKs
 Scripts/abi-inventory/abi-inventory.py build    # build the frameworks here
-Scripts/abi-inventory/abi-inventory.py report   # write ABI-PROGRESS.md and ABI-UNDOCUMENTED.md
+Scripts/abi-inventory/abi-inventory.py report   # write docs/ABI-PROGRESS.md and docs/ABI-UNDOCUMENTED.md
 ```
 
 `--framework <name>` and `--target <name>` (both repeatable) limit any of them.
