@@ -48,6 +48,7 @@ extension NSViewController {
     @nonobjc private final let presentations = Presentations()
     /// What shows this controller while it is presented.
     private final var host: PresentationHost?
+    private var controllerSourceItemView: NSView?
 
     /// Makes a controller whose view comes from the nib of that name in the bundle.
     @objc(initWithNibName:bundle:) init(nibName nibNameOrNil: NSNib.Name?, bundle nibBundleOrNil: Bundle?) {
@@ -83,6 +84,15 @@ extension NSViewController {
     @objc var nibName: NSNib.Name? { controllerNibName }
     /// The bundle the nib is looked for in.
     @objc var nibBundle: Bundle? { controllerNibBundle }
+    /// No app extension runs the controller here, so it has no extension context.
+    @objc var extensionContext: NSExtensionContext? { nil }
+
+    /// The view the content was presented from.
+    @objc var sourceItemView: NSView? {
+        get { controllerSourceItemView }
+        set { controllerSourceItemView = newValue }
+    }
+
     /// The object the view shows.
     @objc var representedObject: Any? {
         get { controllerRepresentedObject }
