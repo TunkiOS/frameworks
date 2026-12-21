@@ -445,6 +445,47 @@ What the library must keep to:
   descriptions, `NSAccessibilityFrameInView` and `NSAccessibilityPointInView`
   work; notifications go to the sink in `AppKitPrivate.AccessibilitySinks.current`,
   which by default drops them.
+- Alerts: `NSAlert` (its text, buttons with their return codes and key
+  equivalents, icon, style, suppression button, accessory view, help and
+  layout), and the older panel functions, which build an alert. Running one
+  modally returns the first button's code, as nobody can be asked here.
+- Speech: `NSSpeechSynthesizer` over the system's speech synthesis, with its
+  voices, rate, volume, properties and delegate messages, and
+  `NSSpeechRecognizer`, which keeps its commands and hears nothing.
+- `NSWorkspace` additions: the open configuration, icons for files and
+  types, file labels, the older launching and file operation methods, and
+  authorization.
+- Drawing: `NSAffineTransform`'s `set`, `concat` and path transforms; the
+  tiled rectangle, bezel and groove functions; the older graphics context
+  parts (`graphicsPort`, `focusStack`, `CIContext`, `attributes`, and
+  `graphicsContextWithGraphicsPort:flipped:`); pattern colors, which tile
+  their image when filled; colors from Core Image and from asset catalogs
+  (through `AppKitPrivate.AssetCatalogs.reader`, which finds nothing by
+  default), and `NSDataAsset` through the same reader.
+- `NSImage`: copying, archiving (`NSImageData`, `NSReps`, a name, `NSSize`),
+  `imageWithSize:flipped:drawingHandler:`, the older composite and dissolve
+  methods and flags, the file and pasteboard types, `bestRepresentation`,
+  symbol images (through `AppKitPrivate.SymbolImages.provider`, none by
+  default), and `NSBundle`'s `imageForResource:`.
+- `NSCIImageRep`, which renders its Core Image image when drawn, and
+  `NSBitmapImageRep`'s `colorSpace` and `initWithFocusedViewRect:`, which
+  copies pixels from the current bitmap context.
+- Printing: the older `NSPrinter` queries, the Printing Manager accessors of
+  `NSPrintInfo`, and the older `NSPrintPanel` methods.
+- OpenGL: `NSOpenGLPixelFormat`, `NSOpenGLContext`, `NSOpenGLPixelBuffer`,
+  `NSOpenGLView` and the global options, over the system's CGL. Surfaces go to
+  the host in `AppKitPrivate.OpenGLSurfaces.host`, which does nothing by
+  default.
+- Toolbar items: `NSMenuToolbarItem`, `NSSearchToolbarItem` and
+  `NSTrackingSeparatorToolbarItem`.
+- Nibs: the older loading methods of `NSNib` and `NSBundle`, and the
+  connector classes `NSNibConnector`, `NSNibOutletConnector` and
+  `NSNibControlConnector`.
+- `NSDocument`: `presentedItemURL`, `locked` and
+  `shouldCloseWindowController:delegate:shouldCloseSelector:contextInfo:`;
+  `printDocument:` and `runPageLayout:` do nothing.
+- `NSFilePromiseProvider`, which writes the file promise types and property
+  lists to a pasteboard, and `NSCreateFileContentsPboardType`.
 
 AppKit's headers import QuartzCore's, so `Scripts/build-implemented-framework.sh`
 builds the in-repo QuartzCore into the output directory first.
@@ -464,9 +505,9 @@ the split view and tab view themselves (`splitView`, `tabView`). In `NSPopover`:
 the arrow drawn, transient closing, detaching, and showing from a toolbar item. In
 `NSColor`: the remaining color-space integration and conversions (only the identity and
 the catalog values are exact), blended, highlighted and shadowed colors,
-pattern colors, and dynamic and asset colors. In drawing: bitmap
+and dynamic colors. In drawing: bitmap
 contexts of 16 bit, floating point, planar or unpremultiplied pixels, EPS
-output, `imageWithSize:drawingHandler:`,
+output,
 glyph methods of `NSBezierPath`, layer contents and layer drawing (a view is
 drawn by its `drawRect:` alone), and `NSWindow` contexts on a screen. In text:
 laying text out at tab stops and in lists and
@@ -494,6 +535,13 @@ rendering attributes, text lists, blocks and tables, glyph info, font
 collections and asset requests, token fields, the writing tools coordinator,
 text alternatives and previews, and the glyph generation and typesetting
 entry points of `NSTypesetter`. In the controls: the
+full screen and key equivalents. In
+`NSEvent`: CoreGraphics events, tablet and touch
+details, swipe tracking, copying and coding. In `NSResponder`: the menu, key
+interpretation outside text views, and error presentation. In `NSImage`:
+the pictures of the standard named images. In `NSFont`: metrics
+other than the system face, Helvetica and Menlo, `preferredFontForTextStyle:`
+and glyph metrics. In the controls: the
 convenience constructors that size a field to its text do not (frames stay
 zero), attributed strings in the field editor,
 `setCellClass:`, `NSColorSpaceName` constants other than the RGB and white
@@ -550,6 +598,12 @@ what they are given, and the older interface's settable attributes,
 parameterized attributes and actions. The accessibility types (`NSAccessibility.Role`
 and the rest) import into Swift as strings here, and the functions keep their
 C names, because there is no `NSAccessibility` namespace for them.
+Printing, page layout and printer panels show nothing and print nothing;
+`NSPICTImageRep`, `NSPersistentDocument`, `NSFilePromiseReceiver`,
+`NSSound`, `NSMovie`, `NSOpenGLLayer`, `NSPDFInfo`, `NSPDFPanel`,
+`NSTintConfiguration`, `NSMediaLibraryBrowserController` and
+`NSPreviewRepresentingActivityItem` are placeholders, as are the user activity
+and restorable state parts of `NSDocument`.
 And every other class of AppKit.
 
 ## Shared color implementation
