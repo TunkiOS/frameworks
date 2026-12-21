@@ -1121,9 +1121,11 @@ extension AppKit::NSOutlineView {
       return Notification(name: name, object: message.outlineView, userInfo: info.isEmpty ? nil : info)
     }
   }
-    public var tableColumn: AppKit::NSTableColumn {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+  /// The typed form of `NSOutlineViewSelectionIsChangingNotification`: what the notification carries, as properties.
+  public struct SelectionIsChangingMessage {
+    /// The name of the notification this message is posted as.
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { Notification.Name("NSOutlineViewSelectionIsChangingNotification") }
   }
     public var oldWidth: CoreFoundation::CGFloat {
     get { fatalError("not implemented") }
