@@ -1385,8 +1385,9 @@ extension AppKit::NSCursor.AppKit::FrameResizePosition {
 @available(macOS 10.9, *)
 extension AppKit::NSCursor : Swift::__DefaultCustomPlaygroundQuickLookable {
   @available(*, deprecated, message: "NSCursor._defaultCustomPlaygroundQuickLook will be removed in a future Swift version")
+  /// The cursor's image, for a playground to show.
   public var _defaultCustomPlaygroundQuickLook: Swift::PlaygroundQuickLook {
-    get { fatalError("not implemented") }
+    get { .image(image) }
   }
 }
 @available(macOS 10.9, *)
