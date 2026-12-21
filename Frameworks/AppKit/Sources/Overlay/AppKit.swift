@@ -45,7 +45,14 @@ import Darwin.Mach.message
     @available(macOS 15.0, macCatalyst 18.0, *)
     public typealias ArrayLiteralElement = AppKit::NSHorizontalDirection.AppKit::Set.AppKit::Element
   }
-  public init?(rawValue: Swift::Int8) { fatalError("not implemented") }
+  /// The direction of a raw value: 0 for left, 1 for right; nil for any other.
+  public init?(rawValue: Swift::Int8) {
+    switch rawValue {
+    case 0: self = .left
+    case 1: self = .right
+    default: return nil
+    }
+  }
   @available(macOS 15.0, macCatalyst 18.0, *)
   public typealias AllCases = [AppKit::NSHorizontalDirection]
   @available(macOS 15.0, macCatalyst 18.0, *)
