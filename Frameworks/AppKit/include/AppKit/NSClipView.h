@@ -17,7 +17,7 @@ NS_SWIFT_UI_ACTOR
 - (instancetype)initWithFrame:(NSRect)frameRect NS_DESIGNATED_INITIALIZER;
 
 /// The colour drawn behind the document.
-@property (copy) NSColor *backgroundColor;
+@property (copy) NSColor *backgroundColor API_UNAVAILABLE(macCatalyst);
 /// Whether the background colour is drawn; yes by default.
 @property BOOL drawsBackground;
 /// The view scrolled, which becomes the only subview of its kind.
