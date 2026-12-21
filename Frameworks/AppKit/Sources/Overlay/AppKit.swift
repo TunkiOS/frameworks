@@ -2707,7 +2707,8 @@ extension Foundation::AttributeScopes.AppKit::AppKitAttributes {
   /// The attribute key: The color of the underline.
   @frozen public enum UnderlineColorAttribute : Foundation::CodableAttributedStringKey {
     public typealias Value = AppKit::NSColor
-    public static var name: Swift::String { fatalError("not implemented") }
+    /// The key the attribute has in an `NSAttributedString`.
+    public static var name: Swift::String { "NSUnderlineColor" }
   }
   @frozen public enum StrikethroughColorAttribute : Foundation::CodableAttributedStringKey {
     public typealias Value = AppKit::NSColor
