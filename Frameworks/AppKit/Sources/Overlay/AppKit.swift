@@ -5447,8 +5447,9 @@ extension AppKit::NSComboBox {
   }
   /// The typed form of `NSComboBoxWillPopUpNotification`: what the notification carries, as properties.
   public struct WillPopUpMessage {
+    /// The name of the notification this message is posted as.
     public static var name: Foundation::Notification.Foundation::Name {
-    get { fatalError("not implemented") }
+    get { Notification.Name("NSComboBoxWillPopUpNotification") }
   }
     public var comboBox: AppKit::NSComboBox {
     get { fatalError("not implemented") }
