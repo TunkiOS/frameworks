@@ -5678,9 +5678,10 @@ extension AppKit::NSSuggestionItemSection : Swift::Hashable where SuggestionItem
 }
 extension AppKit::NSTextField {
   @available(macOS 15.0, *)
+  /// The object that gives the field's suggestions as text is typed; held weakly.
   @_Concurrency::MainActor @preconcurrency weak public var suggestionsDelegate: (any AppKit::NSTextSuggestionsDelegate)? {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+    get { (objc_getAssociatedObject(self, &textSuggestionsDelegateKey) as? WeakReference)?.object as? any NSTextSuggestionsDelegate }
+    set { objc_setAssociatedObject(self, &textSuggestionsDelegateKey, newValue.map { WeakReference($0) }, .OBJC_ASSOCIATION_RETAIN_NONATOMIC) }
   }
 }
 @available(macOS 15.0, *)
