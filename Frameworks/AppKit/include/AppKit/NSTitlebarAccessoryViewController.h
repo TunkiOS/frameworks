@@ -2,6 +2,8 @@
 #import <AppKit/AppKitPlaceholderTypes.h>
 #import <AppKit/NSViewController.h>
 #import <AppKit/NSWindow.h>
+#import <AppKit/NSAnimation.h>
+#import <AppKit/NSSplitViewController.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -24,6 +26,8 @@ NS_SWIFT_UI_ACTOR
 - (void)viewDidAppear;
 /// Called after the view left the screen; does nothing.
 - (void)viewDidDisappear;
+/// The edge effect the controller would like the window's scroll views to show under it.
+@property (strong) NSScrollEdgeEffectStyle *preferredScrollEdgeEffectStyle API_AVAILABLE(macos(26.1));
 
 @end
 
@@ -39,6 +43,10 @@ NS_SWIFT_UI_ACTOR
 /// Takes out the accessory at the index.
 - (void)removeTitlebarAccessoryViewControllerAtIndex:(NSInteger)index;
 
+@end
+
+/// An accessory as an animatable property container and an animation delegate.
+@interface NSTitlebarAccessoryViewController (NSTitlebarAccessoryAnimatablePropertyContainer) <NSAnimationDelegate, NSAnimatablePropertyContainer>
 @end
 
 NS_ASSUME_NONNULL_END
