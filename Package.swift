@@ -20,26 +20,14 @@ struct Framework {
     /// False while only the shared Swift module exists and the Objective-C interface is pending.
     var hasNativeInterface = true
     var objcPlatforms: [Platform] = [.macOS, .iOS, .macCatalyst]
-    /// A C library of the machine that the implementation links when its headers are installed (see `systemLibraries`).
-    var systemLibrary: String?
 }
 
-// C libraries of the machine. A framework that uses one links it only where
-// its headers are installed, so that a machine without them still builds the
-// package; the Swift code then opens the library at run time instead.
-// SYSTEM_LIBRARIES=0 forces that fallback.
-let systemLibraries: [(name: String, directory: String, headers: [String])] = [
-    (name: "CLibimobiledevice", directory: "Frameworks/MobileDevice/CLibimobiledevice", headers: ["libimobiledevice/libimobiledevice.h", "plist/plist.h"]),
-]
-func isInstalled(_ library: (name: String, directory: String, headers: [String])) -> Bool {
-    guard Context.environment["SYSTEM_LIBRARIES"] != "0" else { return false }
-    #if canImport(Darwin)
-    let prefixes = ["/opt/homebrew/include", "/usr/local/include", "/opt/local/include", "/usr/include"]
-    return library.headers.allSatisfy { header in prefixes.contains { FileManager.default.fileExists(atPath: "\($0)/\(header)") } }
-    #else
-    return false
-    #endif
-}
+// MobileDevicePrivate wraps libimobiledevice and libplist, C libraries of the
+// machine found with pkg-config, which every platform that builds it must
+// have installed. They are macOS and Linux libraries, so builds for iOS and
+// Catalyst destinations leave MobileDevice out (FRAMEWORKS_WITHOUT_MOBILEDEVICE).
+let withoutMobileDevice = Context.environment["FRAMEWORKS_WITHOUT_MOBILEDEVICE"] != nil
+let libimobiledevice: Target.Dependency = .target(name: "CLibimobiledevice")
 
 #if canImport(Darwin)
 let frameworks = [
@@ -53,7 +41,7 @@ let frameworks = [
     Framework(name: "CoreBluetooth", hasPrivate: true, privateDependencies: [.product(name: "Bluetooth", package: "Bluetooth")], privateIsDynamic: true, usesPlatform: true, hasConstants: true),
     Framework(name: "CoreMIDI", hasPrivate: true, usesPlatform: true, hasConstants: true),
     Framework(name: "MobileWiFi", hasPrivate: true, usesPlatform: true),
-    Framework(name: "MobileDevice", hasPrivate: true, systemLibrary: "CLibimobiledevice"),
+    Framework(name: "MobileDevice", hasPrivate: true, privateDependencies: [libimobiledevice], objcPlatforms: [.macOS]),
     Framework(name: "DeviceCheck", hasPrivate: true, hasConstants: true),
     Framework(name: "CoreTelephony", hasPrivate: true, hasConstants: true),
     Framework(name: "WatchConnectivity", hasPrivate: true, hasConstants: true, objcPlatforms: [.iOS, .macCatalyst]),
@@ -84,7 +72,7 @@ let frameworks = [
     Framework(name: "UIKit", hasPrivate: true),
     Framework(name: "CoreMIDI", hasPrivate: true),
     Framework(name: "MobileWiFi", hasPrivate: true),
-    Framework(name: "MobileDevice", hasPrivate: true),
+    Framework(name: "MobileDevice", hasPrivate: true, privateDependencies: [libimobiledevice]),
     Framework(name: "SpriteKit", hasPrivate: true, privateDependencies: [.product(name: "SpriteCore", package: "swift-sprite"), .product(name: "SpriteGraph", package: "swift-sprite"), .product(name: "SpritePhysics", package: "swift-sprite"), .product(name: "SpriteScene", package: "swift-sprite"), .product(name: "SpriteFormats", package: "swift-sprite")], privateIsDynamic: true),
 ]
 let packageDependencies: [Package.Dependency] = []
@@ -167,7 +155,7 @@ targets.append(.testTarget(name: "AppKitPrivateTests", dependencies: ["AppKitPri
 // destinations leave both out.
 let withoutHIToolbox = Context.environment["FRAMEWORKS_WITHOUT_HITOOLBOX"] != nil
 
-for framework in frameworks where !(withoutHIToolbox && framework.name == "HIToolbox") {
+for framework in frameworks where !(withoutHIToolbox && framework.name == "HIToolbox") && !(withoutMobileDevice && framework.name == "MobileDevice") {
     let name = framework.name
     let directory = "Frameworks/\(name)"
     var umbrellaDependencies: [Target.Dependency] = []
@@ -219,9 +207,6 @@ for framework in frameworks where !(withoutHIToolbox && framework.name == "HIToo
     if framework.usesPlatform {
         dependencies.append(.product(name: "CTKP", package: "Platform"))
     }
-    if let library = framework.systemLibrary, let entry = systemLibraries.first(where: { $0.name == library }), isInstalled(entry) {
-        dependencies.append(.target(name: library))
-    }
     targets.append(.target(
         name: name,
         dependencies: dependencies,
@@ -246,18 +231,17 @@ for framework in frameworks where !(withoutHIToolbox && framework.name == "HIToo
     products.append(.library(name: name, targets: ["\(name)Kit"]))
 }
 
-#if canImport(Darwin)
-// libimobiledevice and libplist (which it needs), from pkg-config. A target
-// for a library is declared only where its headers are installed.
-for library in systemLibraries where isInstalled(library) {
+// libimobiledevice and libplist (which it needs), from pkg-config.
+if !withoutMobileDevice {
     targets.append(.systemLibrary(
-        name: library.name,
-        path: library.directory,
+        name: "CLibimobiledevice",
+        path: "Frameworks/MobileDevice/CLibimobiledevice",
         pkgConfig: "libimobiledevice-1.0",
         providers: [.brew(["libimobiledevice"]), .apt(["libimobiledevice-dev"])]
     ))
 }
 
+#if canImport(Darwin)
 // SpriteView is a separate framework in the SDK (a cross-import overlay of SpriteKit and SwiftUI).
 targets.append(.target(
     name: "_SpriteKit_SwiftUI",

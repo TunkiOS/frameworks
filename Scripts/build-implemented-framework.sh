@@ -20,6 +20,11 @@
 #   A framework that depends on another of this repository's (a
 #   Dependencies file beside its Sources) builds that one first, into the
 #   same output directory.
+#   A framework over C libraries of the machine lists them in a
+#   SystemLibraries file beside its Sources, a line for each: the directory
+#   (relative to that file) holding the library's module map, then its
+#   pkg-config name. The module map and the headers go on the compiler's
+#   path and the library is linked; pkg-config must find every one.
 set -eu
 cd "$(dirname "$0")/.."
 . Scripts/darwin-toolchain.sh
@@ -135,10 +140,11 @@ if [ -f "$src/PackageBuild" ]; then
         export FRAMEWORK_SWIFT_TARGET_VARIANT=$variant
         export SWIFT_EXEC="$PWD/Scripts/zippered-swiftc.sh"
     fi
-    # HIToolbox's dependency only resolves for macOS (see Package.swift).
+    # HIToolbox's dependency only resolves for macOS, and MobileDevice's
+    # libraries are the machine's (see Package.swift).
     case $target in
         *-macos*) ;;
-        *) export FRAMEWORKS_WITHOUT_HITOOLBOX=1 ;;
+        *) export FRAMEWORKS_WITHOUT_HITOOLBOX=1 FRAMEWORKS_WITHOUT_MOBILEDEVICE=1 ;;
     esac
     swift build "${package_flags[@]}" >&2
     product_dir=$(swift build "${package_flags[@]}" --show-bin-path)
@@ -178,6 +184,18 @@ if [ -f "$src/Reexports" ]; then
         [ -n "$dependency" ] || continue
         flags+=(-Xlinker -reexport_framework -Xlinker "$dependency")
     done < "$src/Reexports"
+fi
+# C libraries of the machine (see above). They are not in the dyld shared
+# cache, so neither is the framework.
+if [ -f "$src/SystemLibraries" ]; then
+    while read -r library_dir package; do
+        [ -n "$library_dir" ] || continue
+        pkg-config --exists "$package" || { echo "$name: pkg-config does not find $package" >&2; exit 1; }
+        flags+=(-I "$src/$library_dir")
+        for flag in $(pkg-config --cflags "$package"); do flags+=(-Xcc "$flag"); done
+        for flag in $(pkg-config --libs "$package"); do flags+=("$flag"); done
+    done < "$src/SystemLibraries"
+    flags+=(-Xlinker -not_for_dyld_shared_cache)
 fi
 underlying=(-import-underlying-module)
 if [ -d "$src/include" ]; then

@@ -5,7 +5,10 @@ public typealias AFCCallback = @convention(c) (UnsafeRawPointer?, Int32, UnsafeR
 
 /// A connection to a device's file service over a descriptor: the object behind an `AFCConnectionRef`.
 final class AFCConnectionObject: NSObject, @unchecked Sendable {
-    let socket: Int32
+    /// The descriptor the operations run on; a new one once the device has closed the first.
+    private var socket: Int32
+    /// The service connection started again for the new descriptor, kept open while this connection is.
+    private var restarted: ServiceConnectionObject?
     private let callback: AFCCallback?
     private let lock = NSLock()
     private var valid = true
@@ -57,9 +60,18 @@ final class AFCConnectionObject: NSObject, @unchecked Sendable {
         for operation in done { callback(References.address(self), 1, References.address(operation)) }
     }
 
-    /// Carries the operation out on the calling thread and waits.
+    /// Carries the operation out on the calling thread and waits. If the
+    /// device had closed the service (it does when a sync ends, while the
+    /// program still holds the connection), the service is started again on
+    /// a new descriptor and the operation tried once more.
     func performSynchronously(_ operation: AFCOperationObject) {
         ioLock.withLock {
+            packet += 1
+            operation.run(on: socket, packet: packet)
+            guard operation.connectionFailed, let service = ServiceConnectionObject.find(socket: socket),
+                  let fresh = service.restart() else { return }
+            (socket, restarted) = (fresh.socket(), fresh)
+            operation.resetForRetry()
             packet += 1
             operation.run(on: socket, packet: packet)
         }
@@ -116,6 +128,12 @@ final class AFCOperationObject: NSObject, @unchecked Sendable {
 
     var resultStatus: UInt32 { lock.withLock { finished ? status : AMDError.afcPending } }
     var resultObject: AnyObject? { lock.withLock { result } }
+
+    /// Whether the operation failed because the request could not be sent or its reply read.
+    var connectionFailed: Bool { lock.withLock { finished && status == AMDError.afcTransport } }
+
+    /// Makes the operation pending again, to be run once more.
+    func resetForRetry() { lock.withLock { (finished, status, result) = (false, 0, nil) } }
 
     private func finish(status: UInt32, result: AnyObject?) {
         lock.withLock { (finished, self.status, self.result) = (true, status, result) }

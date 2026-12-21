@@ -2,7 +2,9 @@
 // that answers the way the real libraries' functions do for the calls the
 // framework makes. Property lists are XML text in a box. The service on port 1
 // is a file service that knows a few requests; the one on port 2 is the
-// notification proxy.
+// notification proxy; installation_proxy lists one application. The test
+// script builds it under the libraries' file names, so that it is loaded in
+// their place.
 #include <pthread.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -217,5 +219,16 @@ int service_receive_with_timeout(void *client, char *data, uint32_t size, uint32
     service->length -= count;
     pthread_mutex_unlock(&service->lock);
     *received = (uint32_t)count;
+    return 0;
+}
+
+// MARK: installation_proxy
+
+int instproxy_client_start_service(void *device, void **client, const char *label) { *client = malloc(1); return 0; }
+int instproxy_client_free(void *client) { free(client); return 0; }
+
+int instproxy_browse(void *client, void *options, void **result) {
+    *result = makeNode(HEAD "<array><dict><key>CFBundleIdentifier</key><string>com.example.app</string>"
+                       "<key>CFBundleName</key><string>Example</string></dict></array></plist>");
     return 0;
 }
