@@ -5603,7 +5603,7 @@ public struct NSSuggestionItemResponse<SuggestionItemType> {
     public func hash(into hasher: inout Swift::Hasher) { hasher.combine(self == .firstSelectableItem) }
     /// The hash of which choice it is.
     public var hashValue: Swift::Int {
-    get { fatalError("not implemented") }
+    get { _hashValue(for: self) }
   }
   }
   public var preferredHighlight: AppKit::NSSuggestionItemResponse<SuggestionItemType>.AppKit::Highlight {
