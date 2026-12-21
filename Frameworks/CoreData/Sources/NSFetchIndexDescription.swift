@@ -1,4 +1,5 @@
 import Foundation
+import CoreDataPrivate
 
 @objc @implementation
 extension NSFetchIndexDescription {
@@ -44,14 +45,22 @@ extension NSFetchIndexDescription {
         set { storedPartialPredicate = newValue }
     }
 
+    /// Archives the index's name, elements, predicate and entity.
     @objc(encodeWithCoder:)
     func encode(with coder: NSCoder) {
-        fatalError("not implemented")
+        coder.encodeObject(storedName, forKey: .indexName)
+        coder.encodeObject(storedElements as NSArray, forKey: .indexElements)
+        coder.encodeObject(storedPartialPredicate, forKey: .partialIndexPredicate)
+        coder.encodeObject(owningEntity, forKey: .entity)
     }
 
+    /// Reads an index archived by -encodeWithCoder:; the entity that holds it becomes its owner.
     @objc(initWithCoder:)
     public required init?(coder: NSCoder) {
-        fatalError("not implemented")
+        super.init()
+        storedName = coder.decodeString(.indexName) ?? ""
+        elements = coder.decodeDescriptionArray(.indexElements, of: NSFetchIndexElementDescription.self) ?? []
+        storedPartialPredicate = coder.decodePredicate(.partialIndexPredicate)
     }
 
     /// An index with the same name, predicate and copies of the elements, in no entity.
