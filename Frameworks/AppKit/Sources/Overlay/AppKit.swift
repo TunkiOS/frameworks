@@ -2969,8 +2969,9 @@ extension AppKit::NSColor {
 }
 @available(macOS 27.0, *)
 extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSColor.AppKit::SystemColorsDidChangeMessage> {
+  /// Identifies the message when observing or listing messages.
   @_alwaysEmitIntoClient public static var systemColorsDidChange: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSColor.AppKit::SystemColorsDidChangeMessage> {
-    get { fatalError("not implemented") }
+    get { .init() }
   }
 }
 @available(macOS 27.0, *)
