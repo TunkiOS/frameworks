@@ -2923,7 +2923,10 @@ public struct NSItemBadge : Swift::Equatable {
   fileprivate init(label: Swift::String, number: Swift::Int?) { self.label = label; self.number = number }
   /// A badge showing the count, formatted as a number for the current locale ("1,000").
   @available(macOS 26.0, *)
-  public static func count(_ count: Swift::Int) -> AppKit::NSItemBadge { fatalError("not implemented") }
+  public static func count(_ count: Swift::Int) -> AppKit::NSItemBadge {
+    NSItemBadge(label: count.formatted(.number), number: count)
+  }
+  /// A badge showing the text.
   @available(macOS 26.0, *)
   public static func text(_ text: Swift::String) -> AppKit::NSItemBadge { fatalError("not implemented") }
   @available(macOS 26.0, *)
