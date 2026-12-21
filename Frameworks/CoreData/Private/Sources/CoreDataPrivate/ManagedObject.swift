@@ -199,6 +199,16 @@ public final class ManagedObject {
         return data
     }
 
+    /// The values of the attributes whose values history keeps when the object is deleted.
+    func tombstone() -> [String: AttributeValue] {
+        guard let model = context?.model else { return [:] }
+        var values: [String: AttributeValue] = [:]
+        for attribute in model.attributes(of: entity.name) where attribute.preservesValueInHistoryOnDeletion {
+            values[attribute.name] = attributes[attribute.name] ?? snapshot?.attributes[StoredName.key(attribute.name)] ?? .null
+        }
+        return values
+    }
+
     /// Takes values from a store row, keeping only the entity's properties,
     /// and, unless told otherwise, remembers them as the last saved values.
     func load(_ data: ModelData, model: ManagedModel, asSnapshot: Bool = true) {
