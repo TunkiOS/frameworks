@@ -4692,15 +4692,12 @@ extension AppKit::NSMenu {
     public static var name: Foundation::Notification.Foundation::Name {
     get { Notification.Name("NSMenuDidRemoveItemNotification") }
   }
-    public var menu: AppKit::NSMenu {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public var itemIndex: Swift::Int {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public init(menu: AppKit::NSMenu, itemIndex: Swift::Int) { fatalError("not implemented") }
+    /// The menu the notification carries.
+    public var menu: AppKit::NSMenu
+    /// The index of the item in the menu.
+    public var itemIndex: Swift::Int
+    /// A message with these values.
+    public init(menu: AppKit::NSMenu, itemIndex: Swift::Int) { self.menu = menu; self.itemIndex = itemIndex }
     @available(macOS 27.0, *)
     public typealias Subject = AppKit::NSMenu
   }
