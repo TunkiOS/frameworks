@@ -10,6 +10,8 @@ public final class TextureStore: Sendable {
     private struct State {
         var next: UInt32 = 1
         var images: [UInt32: PixelBuffer] = [:]
+        /// Images drawn with nearest sampling; every other image is sampled linearly.
+        var nearest: Set<UInt32> = []
     }
     private let state = Mutex(State())
 
@@ -31,7 +33,28 @@ public final class TextureStore: Sendable {
 
     /// Forgets the image behind a texture.
     public func remove(_ texture: Texture) {
-        state.withLock { _ = $0.images.removeValue(forKey: texture.id.rawValue) }
+        state.withLock {
+            _ = $0.images.removeValue(forKey: texture.id.rawValue)
+            $0.nearest.remove(texture.id.rawValue)
+        }
+    }
+
+    /// Chooses how the image behind a texture is sampled when it is drawn. Textures cut from
+    /// the same image share the choice. A new image is sampled linearly.
+    public func setFiltering(_ filtering: TextureFiltering, for texture: Texture) {
+        state.withLock {
+            if filtering == .nearest { $0.nearest.insert(texture.id.rawValue) } else { $0.nearest.remove(texture.id.rawValue) }
+        }
+    }
+
+    /// How the image behind a texture is sampled when it is drawn.
+    public func filtering(of texture: Texture) -> TextureFiltering {
+        filtering(ofID: texture.id)
+    }
+
+    /// How the image behind a texture identifier is sampled when it is drawn.
+    public func filtering(ofID id: TextureID) -> TextureFiltering {
+        state.withLock { $0.nearest.contains(id.rawValue) ? .nearest : .linear }
     }
 
     /// The pixels of the image a texture was cut from, if the store knows it.
