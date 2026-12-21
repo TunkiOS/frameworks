@@ -390,7 +390,7 @@ extension AppKit::NSView {
       public func hash(into hasher: inout Swift::Hasher) { hasher.combine(self == .horizontal ? 0 : 1) }
       /// The hash of the axis.
       public var hashValue: Swift::Int {
-    get { fatalError("not implemented") }
+    get { _hashValue(for: self) }
   }
     }
     public static func safeArea(cornerAdaptation: AppKit::NSView.AppKit::LayoutRegion.AppKit::AdaptivityAxis? = nil) -> AppKit::NSView.AppKit::LayoutRegion { fatalError("not implemented") }
