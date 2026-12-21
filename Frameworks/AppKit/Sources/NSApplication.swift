@@ -1,5 +1,6 @@
 #if os(macOS)
 import Foundation
+import AppKitPrivate
 
 // The one application. Its event queue and loop are state and logic only:
 // a platform backend posts events (from any thread) or installs a function
@@ -41,6 +42,8 @@ extension NSApplication {
     private var appHelpMenu: NSMenu?
     @nonobjc private var appPolicy: NSApplication.ActivationPolicy?
     private var appLaunched = false
+    /// What the settings category of the application keeps.
+    @nonobjc final let settings = ApplicationSettings()
     private var appDidFinishPending = false
     private var appRunning = false
     private var appActive = false
