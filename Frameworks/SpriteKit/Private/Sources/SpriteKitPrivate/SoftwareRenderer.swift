@@ -9,6 +9,8 @@ public final class SoftwareRenderer: SpriteRenderBackend {
     private let shaders = CustomShaderCache()
     /// The pixels of the last frame drawn.
     public private(set) var image: PixelBuffer
+    /// The geometry of the last frame drawn, which debug overlays count.
+    public private(set) var lastFrame: SpriteFrame?
     private var width: Int
     private var height: Int
 
@@ -29,7 +31,9 @@ public final class SoftwareRenderer: SpriteRenderBackend {
     public var drawableSize: Vector2 { Vector2(Float(width), Float(height)) }
 
     public func makeTexture(_ pixels: PixelBuffer, filtering: TextureFiltering) throws -> Texture {
-        TextureStore.shared.register(pixels)
+        let texture = TextureStore.shared.register(pixels)
+        TextureStore.shared.setFiltering(filtering, for: texture)
+        return texture
     }
 
     public func updateTexture(_ texture: Texture, with pixels: PixelBuffer) throws {
@@ -41,6 +45,7 @@ public final class SoftwareRenderer: SpriteRenderBackend {
     }
 
     public func render(_ frame: SpriteFrame, clearColor: Color) throws {
+        lastFrame = frame
         image = draw(frame, width: width, height: height, clear: clearColor)
     }
 
@@ -82,6 +87,8 @@ public final class SoftwareRenderer: SpriteRenderBackend {
                 source = TextureStore.shared.image(of: Texture(id: batch.texture, textureSize: .one))
                 if let source { cache[batch.texture.rawValue] = source }
             }
+            // Layers are drawn pixel for pixel, so they need no filtering.
+            let linear = batch.texture.layerIndex == nil && TextureStore.shared.filtering(ofID: batch.texture) == .linear
             let shading = BatchShading(batch.shader, source: source)
             if shading.drawsNothing { continue }
             let range = batch.indexRange
@@ -98,7 +105,7 @@ public final class SoftwareRenderer: SpriteRenderBackend {
                 let a = frame.vertices[Int(frame.indices[i])]
                 let b = frame.vertices[Int(frame.indices[i + 1])]
                 let c = frame.vertices[Int(frame.indices[i + 2])]
-                Self.fill(a, b, c, source: shading.source, shading: shading, custom: custom, blend: batch.blendMode, into: &target, width: width, height: height)
+                Self.fill(a, b, c, source: shading.source, linear: linear, shading: shading, custom: custom, blend: batch.blendMode, into: &target, width: width, height: height)
                 i += 3
             }
         }
@@ -122,7 +129,34 @@ public final class SoftwareRenderer: SpriteRenderBackend {
         return high.x >= low.x ? high - low : .zero
     }
 
-    private static func fill(_ a: SpriteVertex, _ b: SpriteVertex, _ c: SpriteVertex, source: PixelBuffer?, shading: BatchShading, custom: CustomShaderRun?, blend: BlendMode,
+    private static func sampleNearest(_ source: PixelBuffer, _ uv: Vector2) -> (Float, Float, Float, Float) {
+        let sx = min(max(Int((uv.x * Float(source.width)).rounded(.down)), 0), source.width - 1)
+        let sy = min(max(Int((uv.y * Float(source.height)).rounded(.down)), 0), source.height - 1)
+        return texel(source, sx, sy)
+    }
+
+    /// The four neighbouring texels around the point, mixed by how near each is, with the
+    /// edges clamped. At a texel's center this is that texel.
+    private static func sampleLinear(_ source: PixelBuffer, _ uv: Vector2) -> (Float, Float, Float, Float) {
+        let fx = uv.x * Float(source.width) - 0.5, fy = uv.y * Float(source.height) - 0.5
+        let x0 = fx.rounded(.down), y0 = fy.rounded(.down)
+        let tx = fx - x0, ty = fy - y0
+        let ax = min(max(Int(x0), 0), source.width - 1), bx = min(max(Int(x0) + 1, 0), source.width - 1)
+        let ay = min(max(Int(y0), 0), source.height - 1), by = min(max(Int(y0) + 1, 0), source.height - 1)
+        let p00 = texel(source, ax, ay), p10 = texel(source, bx, ay), p01 = texel(source, ax, by), p11 = texel(source, bx, by)
+        func mix(_ a: Float, _ b: Float, _ c: Float, _ d: Float) -> Float {
+            (a * (1 - tx) + b * tx) * (1 - ty) + (c * (1 - tx) + d * tx) * ty
+        }
+        return (mix(p00.0, p10.0, p01.0, p11.0), mix(p00.1, p10.1, p01.1, p11.1), mix(p00.2, p10.2, p01.2, p11.2), mix(p00.3, p10.3, p01.3, p11.3))
+    }
+
+    private static func texel(_ source: PixelBuffer, _ x: Int, _ y: Int) -> (Float, Float, Float, Float) {
+        let index = (y * source.width + x) * 4
+        return (Float(source.pixels[index]) / 255, Float(source.pixels[index + 1]) / 255,
+                Float(source.pixels[index + 2]) / 255, Float(source.pixels[index + 3]) / 255)
+    }
+
+    private static func fill(_ a: SpriteVertex, _ b: SpriteVertex, _ c: SpriteVertex, source: PixelBuffer?, linear: Bool, shading: BatchShading, custom: CustomShaderRun?, blend: BlendMode,
                              into target: inout [Float], width: Int, height: Int) {
         let area = (b.position.x - a.position.x) * (c.position.y - a.position.y) - (c.position.x - a.position.x) * (b.position.y - a.position.y)
         guard abs(area) > 1e-9 else { return }
@@ -141,11 +175,7 @@ public final class SoftwareRenderer: SpriteRenderBackend {
                 var texel: (Float, Float, Float, Float) = (1, 1, 1, 1)
                 let uv = a.texCoord * w0 + b.texCoord * w1 + c.texCoord * w2
                 if let source {
-                    let sx = min(max(Int((uv.x * Float(source.width)).rounded(.down)), 0), source.width - 1)
-                    let sy = min(max(Int((uv.y * Float(source.height)).rounded(.down)), 0), source.height - 1)
-                    let index = (sy * source.width + sx) * 4
-                    texel = (Float(source.pixels[index]) / 255, Float(source.pixels[index + 1]) / 255,
-                             Float(source.pixels[index + 2]) / 255, Float(source.pixels[index + 3]) / 255)
+                    texel = linear ? Self.sampleLinear(source, uv) : Self.sampleNearest(source, uv)
                 }
                 let red = a.color.red * w0 + b.color.red * w1 + c.color.red * w2
                 let green = a.color.green * w0 + b.color.green * w1 + c.color.green * w2
