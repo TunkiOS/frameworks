@@ -377,63 +377,11 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (nonnull instancetype)initWithItemLoadingToken:(nonnull NSAccessibilityLoadingToken)itemLoadingToken customLabel:(nonnull NSString *)customLabel { AppKitPlaceholder(__func__); }
 @end
 
-@implementation NSWorkspace
-+ (NSWorkspace *)sharedWorkspace { AppKitPlaceholder(__func__); }
-- (BOOL)openURL:(nonnull NSURL *)url { AppKitPlaceholder(__func__); }
-- (void)openURL:(nonnull NSURL *)url configuration:(nonnull NSWorkspaceOpenConfiguration *)configuration completionHandler:(void (^ _Nullable __strong)(NSRunningApplication * _Nullable __strong, NSError * _Nullable __strong))completionHandler { AppKitPlaceholder(__func__); }
-- (void)openURLs:(nonnull NSArray<NSURL *> *)urls withApplicationAtURL:(nonnull NSURL *)applicationURL configuration:(nonnull NSWorkspaceOpenConfiguration *)configuration completionHandler:(void (^ _Nullable __strong)(NSRunningApplication * _Nullable __strong, NSError * _Nullable __strong))completionHandler { AppKitPlaceholder(__func__); }
-- (void)openApplicationAtURL:(nonnull NSURL *)applicationURL configuration:(nonnull NSWorkspaceOpenConfiguration *)configuration completionHandler:(void (^ _Nullable __strong)(NSRunningApplication * _Nullable __strong, NSError * _Nullable __strong))completionHandler { AppKitPlaceholder(__func__); }
-- (BOOL)selectFile:(nullable NSString *)fullPath inFileViewerRootedAtPath:(nonnull NSString *)rootFullPath { AppKitPlaceholder(__func__); }
-- (void)activateFileViewerSelectingURLs:(nonnull NSArray<NSURL *> *)fileURLs { AppKitPlaceholder(__func__); }
-- (BOOL)showSearchResultsForQueryString:(nonnull NSString *)queryString { AppKitPlaceholder(__func__); }
-- (void)noteFileSystemChanged:(nonnull NSString *)path { AppKitPlaceholder(__func__); }
-- (BOOL)isFilePackageAtPath:(nonnull NSString *)fullPath { AppKitPlaceholder(__func__); }
-- (nonnull NSImage *)iconForFile:(nonnull NSString *)fullPath { AppKitPlaceholder(__func__); }
-- (nullable NSImage *)iconForFiles:(nonnull NSArray<NSString *> *)fullPaths { AppKitPlaceholder(__func__); }
-- (nonnull NSImage *)iconForContentType:(nonnull UTType *)contentType { AppKitPlaceholder(__func__); }
-- (BOOL)setIcon:(nullable NSImage *)image forFile:(nonnull NSString *)fullPath options:(NSWorkspaceIconCreationOptions)options { AppKitPlaceholder(__func__); }
-- (void)recycleURLs:(nonnull NSArray<NSURL *> *)URLs completionHandler:(void (^ _Nullable __strong)(NSDictionary<NSURL *,NSURL *> * _Nonnull __strong, NSError * _Nullable __strong))handler { AppKitPlaceholder(__func__); }
-- (void)duplicateURLs:(nonnull NSArray<NSURL *> *)URLs completionHandler:(void (^ _Nullable __strong)(NSDictionary<NSURL *,NSURL *> * _Nonnull __strong, NSError * _Nullable __strong))handler { AppKitPlaceholder(__func__); }
-- (BOOL)getFileSystemInfoForPath:(nonnull NSString *)fullPath isRemovable:(nullable BOOL *)removableFlag isWritable:(nullable BOOL *)writableFlag isUnmountable:(nullable BOOL *)unmountableFlag description:(NSString * _Nullable __autoreleasing * _Nullable)description type:(NSString * _Nullable __autoreleasing * _Nullable)fileSystemType { AppKitPlaceholder(__func__); }
-- (BOOL)unmountAndEjectDeviceAtPath:(nonnull NSString *)path { AppKitPlaceholder(__func__); }
-- (BOOL)unmountAndEjectDeviceAtURL:(nonnull NSURL *)url error:(NSError *__autoreleasing _Nullable * _Nullable)error { AppKitPlaceholder(__func__); }
-- (NSInteger)extendPowerOffBy:(NSInteger)requested { AppKitPlaceholder(__func__); }
-- (void)hideOtherApplications { AppKitPlaceholder(__func__); }
-- (nullable NSURL *)URLForApplicationWithBundleIdentifier:(nonnull NSString *)bundleIdentifier { AppKitPlaceholder(__func__); }
-- (nonnull NSArray<NSURL *> *)URLsForApplicationsWithBundleIdentifier:(nonnull NSString *)bundleIdentifier { AppKitPlaceholder(__func__); }
-- (nullable NSURL *)URLForApplicationToOpenURL:(nonnull NSURL *)url { AppKitPlaceholder(__func__); }
-- (nonnull NSArray<NSURL *> *)URLsForApplicationsToOpenURL:(nonnull NSURL *)url { AppKitPlaceholder(__func__); }
-- (void)setDefaultApplicationAtURL:(nonnull NSURL *)applicationURL toOpenContentTypeOfFileAtURL:(nonnull NSURL *)url completionHandler:(void (^ _Nullable __strong)(NSError * _Nullable __strong))completionHandler { AppKitPlaceholder(__func__); }
-- (void)setDefaultApplicationAtURL:(nonnull NSURL *)applicationURL toOpenURLsWithScheme:(nonnull NSString *)urlScheme completionHandler:(void (^ _Nullable __strong)(NSError * _Nullable __strong))completionHandler { AppKitPlaceholder(__func__); }
-- (void)setDefaultApplicationAtURL:(nonnull NSURL *)applicationURL toOpenFileAtURL:(nonnull NSURL *)url completionHandler:(void (^ _Nullable __strong)(NSError * _Nullable __strong))completionHandler { AppKitPlaceholder(__func__); }
-- (nullable NSURL *)URLForApplicationToOpenContentType:(nonnull UTType *)contentType { AppKitPlaceholder(__func__); }
-- (nonnull NSArray<NSURL *> *)URLsForApplicationsToOpenContentType:(nonnull UTType *)contentType { AppKitPlaceholder(__func__); }
-- (void)setDefaultApplicationAtURL:(nonnull NSURL *)applicationURL toOpenContentType:(nonnull UTType *)contentType completionHandler:(void (^ _Nullable __strong)(NSError * _Nullable __strong))completionHandler { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSWorkspaceOpenConfiguration
-+ (nonnull instancetype)configuration { AppKitPlaceholder(__func__); }
-- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSWorkspaceAuthorization
 @end
 
 @implementation NSTouch
 - (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSRunningApplication
-- (BOOL)hide { AppKitPlaceholder(__func__); }
-- (BOOL)unhide { AppKitPlaceholder(__func__); }
-- (BOOL)activateFromApplication:(nonnull NSRunningApplication *)application options:(NSApplicationActivationOptions)options __attribute__((swift_name("activate(from:options:)"))) { AppKitPlaceholder(__func__); }
-- (BOOL)activateWithOptions:(NSApplicationActivationOptions)options { AppKitPlaceholder(__func__); }
-- (BOOL)terminate { AppKitPlaceholder(__func__); }
-- (BOOL)forceTerminate { AppKitPlaceholder(__func__); }
-+ (nonnull NSArray<NSRunningApplication *> *)runningApplicationsWithBundleIdentifier:(nonnull NSString *)bundleIdentifier { AppKitPlaceholder(__func__); }
-+ (nullable instancetype)runningApplicationWithProcessIdentifier:(pid_t)pid { AppKitPlaceholder(__func__); }
-+ (__kindof NSRunningApplication *)currentApplication { AppKitPlaceholder(__func__); }
-+ (void)terminateAutomaticallyTerminableApplications { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSNib
@@ -509,36 +457,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 + (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
 @end
 
-@implementation NSPrinter
-+ (NSArray<NSString *> *)printerNames { AppKitPlaceholder(__func__); }
-+ (NSArray<NSPrinterTypeName> *)printerTypes { AppKitPlaceholder(__func__); }
-+ (nullable NSPrinter *)printerWithName:(nonnull NSString *)name { AppKitPlaceholder(__func__); }
-+ (nullable NSPrinter *)printerWithType:(nonnull NSPrinterTypeName)type { AppKitPlaceholder(__func__); }
-- (NSSize)pageSizeForPaper:(nonnull NSPrinterPaperName)paperName { AppKitPlaceholder(__func__); }
-- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSPrintInfo
-+ (NSPrintInfo *)sharedPrintInfo { AppKitPlaceholder(__func__); }
-+ (void)setSharedPrintInfo:(NSPrintInfo *)value { AppKitPlaceholder(__func__); }
-- (nonnull instancetype)initWithDictionary:(nonnull NSDictionary<NSPrintInfoAttributeKey,id> *)attributes { AppKitPlaceholder(__func__); }
-- (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-- (nonnull instancetype)init { AppKitPlaceholder(__func__); }
-- (nonnull NSMutableDictionary<NSPrintInfoAttributeKey,id> *)dictionary { AppKitPlaceholder(__func__); }
-- (void)setUpPrintOperationDefaultValues { AppKitPlaceholder(__func__); }
-+ (NSPrinter *)defaultPrinter { AppKitPlaceholder(__func__); }
-- (nonnull void *)PMPrintSession { AppKitPlaceholder(__func__); }
-- (nonnull void *)PMPageFormat { AppKitPlaceholder(__func__); }
-- (nonnull void *)PMPrintSettings { AppKitPlaceholder(__func__); }
-- (void)updateFromPMPageFormat { AppKitPlaceholder(__func__); }
-- (void)updateFromPMPrintSettings { AppKitPlaceholder(__func__); }
-- (void)takeSettingsFromPDFInfo:(nonnull NSPDFInfo *)inPDFInfo { AppKitPlaceholder(__func__); }
-- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSBindingSelectionMarker
 + (NSBindingSelectionMarker *)multipleValuesSelectionMarker { AppKitPlaceholder(__func__); }
 + (NSBindingSelectionMarker *)noSelectionMarker { AppKitPlaceholder(__func__); }
@@ -552,124 +470,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (nonnull instancetype)initWithItem:(nonnull id)item title:(nullable NSString *)title image:(nullable NSImage *)image icon:(nullable NSImage *)icon { AppKitPlaceholder(__func__); }
 - (nonnull instancetype)initWithItem:(nonnull id)item title:(nullable NSString *)title imageProvider:(nullable NSItemProvider *)imageProvider iconProvider:(nullable NSItemProvider *)iconProvider { AppKitPlaceholder(__func__); }
 - (id)item { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSDocument
-- (nonnull instancetype)init { AppKitPlaceholder(__func__); }
-- (nullable instancetype)initWithType:(nonnull NSString *)typeName error:(NSError *__autoreleasing _Nullable * _Nullable)outError { AppKitPlaceholder(__func__); }
-+ (BOOL)canConcurrentlyReadDocumentsOfType:(nonnull NSString *)typeName { AppKitPlaceholder(__func__); }
-- (nullable instancetype)initWithContentsOfURL:(nonnull NSURL *)url ofType:(nonnull NSString *)typeName error:(NSError *__autoreleasing _Nullable * _Nullable)outError { AppKitPlaceholder(__func__); }
-- (nullable instancetype)initForURL:(nullable NSURL *)urlOrNil withContentsOfURL:(nonnull NSURL *)contentsURL ofType:(nonnull NSString *)typeName error:(NSError *__autoreleasing _Nullable * _Nullable)outError { AppKitPlaceholder(__func__); }
-- (void)performActivityWithSynchronousWaiting:(BOOL)waitSynchronously usingBlock:(nonnull void (^)(void (^ _Nonnull __strong)(void)))block { AppKitPlaceholder(__func__); }
-- (void)continueActivityUsingBlock:(nonnull void (^)(void))block { AppKitPlaceholder(__func__); }
-- (void)continueAsynchronousWorkOnMainThreadUsingBlock:(nonnull void (^)(void))block { AppKitPlaceholder(__func__); }
-- (void)performSynchronousFileAccessUsingBlock:(nonnull void (^)(void))block { AppKitPlaceholder(__func__); }
-- (void)performAsynchronousFileAccessUsingBlock:(nonnull void (^)(void (^ _Nonnull __strong)(void)))block { AppKitPlaceholder(__func__); }
-- (void)revertDocumentToSaved:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (BOOL)revertToContentsOfURL:(nonnull NSURL *)url ofType:(nonnull NSString *)typeName error:(NSError *__autoreleasing _Nullable * _Nullable)outError { AppKitPlaceholder(__func__); }
-- (BOOL)readFromURL:(nonnull NSURL *)url ofType:(nonnull NSString *)typeName error:(NSError *__autoreleasing _Nullable * _Nullable)outError { AppKitPlaceholder(__func__); }
-- (BOOL)readFromFileWrapper:(nonnull NSFileWrapper *)fileWrapper ofType:(nonnull NSString *)typeName error:(NSError *__autoreleasing _Nullable * _Nullable)outError { AppKitPlaceholder(__func__); }
-- (BOOL)readFromData:(nonnull NSData *)data ofType:(nonnull NSString *)typeName error:(NSError *__autoreleasing _Nullable * _Nullable)outError { AppKitPlaceholder(__func__); }
-- (BOOL)writeToURL:(nonnull NSURL *)url ofType:(nonnull NSString *)typeName error:(NSError *__autoreleasing _Nullable * _Nullable)outError { AppKitPlaceholder(__func__); }
-- (nullable NSFileWrapper *)fileWrapperOfType:(nonnull NSString *)typeName error:(NSError *__autoreleasing _Nullable * _Nullable)outError { AppKitPlaceholder(__func__); }
-- (nullable NSData *)dataOfType:(nonnull NSString *)typeName error:(NSError *__autoreleasing _Nullable * _Nullable)outError { AppKitPlaceholder(__func__); }
-- (void)unblockUserInteraction { AppKitPlaceholder(__func__); }
-- (BOOL)writeSafelyToURL:(nonnull NSURL *)url ofType:(nonnull NSString *)typeName forSaveOperation:(NSSaveOperationType)saveOperation error:(NSError *__autoreleasing _Nullable * _Nullable)outError { AppKitPlaceholder(__func__); }
-- (BOOL)writeToURL:(nonnull NSURL *)url ofType:(nonnull NSString *)typeName forSaveOperation:(NSSaveOperationType)saveOperation originalContentsURL:(nullable NSURL *)absoluteOriginalContentsURL error:(NSError *__autoreleasing _Nullable * _Nullable)outError { AppKitPlaceholder(__func__); }
-- (nullable NSDictionary<NSString *,id> *)fileAttributesToWriteToURL:(nonnull NSURL *)url ofType:(nonnull NSString *)typeName forSaveOperation:(NSSaveOperationType)saveOperation originalContentsURL:(nullable NSURL *)absoluteOriginalContentsURL error:(NSError *__autoreleasing _Nullable * _Nullable)outError { AppKitPlaceholder(__func__); }
-- (void)saveDocument:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)saveDocumentAs:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)saveDocumentTo:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)saveDocumentWithDelegate:(nullable id)delegate didSaveSelector:(nullable SEL)didSaveSelector contextInfo:(nullable void *)contextInfo { AppKitPlaceholder(__func__); }
-- (void)runModalSavePanelForSaveOperation:(NSSaveOperationType)saveOperation delegate:(nullable id)delegate didSaveSelector:(nullable SEL)didSaveSelector contextInfo:(nullable void *)contextInfo { AppKitPlaceholder(__func__); }
-- (BOOL)prepareSavePanel:(nonnull NSSavePanel *)savePanel { AppKitPlaceholder(__func__); }
-- (void)saveToURL:(nonnull NSURL *)url ofType:(nonnull NSString *)typeName forSaveOperation:(NSSaveOperationType)saveOperation delegate:(nullable id)delegate didSaveSelector:(nullable SEL)didSaveSelector contextInfo:(nullable void *)contextInfo { AppKitPlaceholder(__func__); }
-- (void)saveToURL:(nonnull NSURL *)url ofType:(nonnull NSString *)typeName forSaveOperation:(NSSaveOperationType)saveOperation completionHandler:(nonnull void (^)(NSError * _Nullable __strong))completionHandler { AppKitPlaceholder(__func__); }
-- (BOOL)canAsynchronouslyWriteToURL:(nonnull NSURL *)url ofType:(nonnull NSString *)typeName forSaveOperation:(NSSaveOperationType)saveOperation { AppKitPlaceholder(__func__); }
-- (BOOL)checkAutosavingSafetyAndReturnError:(NSError *__autoreleasing _Nullable * _Nullable)outError { AppKitPlaceholder(__func__); }
-- (void)scheduleAutosaving { AppKitPlaceholder(__func__); }
-- (void)autosaveDocumentWithDelegate:(nullable id)delegate didAutosaveSelector:(nullable SEL)didAutosaveSelector contextInfo:(nullable void *)contextInfo { AppKitPlaceholder(__func__); }
-- (void)autosaveWithImplicitCancellability:(BOOL)autosavingIsImplicitlyCancellable completionHandler:(nonnull void (^)(NSError * _Nullable __strong))completionHandler { AppKitPlaceholder(__func__); }
-+ (BOOL)autosavesInPlace { AppKitPlaceholder(__func__); }
-+ (BOOL)preservesVersions { AppKitPlaceholder(__func__); }
-- (void)browseDocumentVersions:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)stopBrowsingVersionsWithCompletionHandler:(void (^ _Nullable __strong)(void))completionHandler { AppKitPlaceholder(__func__); }
-+ (BOOL)autosavesDrafts { AppKitPlaceholder(__func__); }
-- (void)canCloseDocumentWithDelegate:(nonnull id)delegate shouldCloseSelector:(nullable SEL)shouldCloseSelector contextInfo:(nullable void *)contextInfo { AppKitPlaceholder(__func__); }
-- (void)close { AppKitPlaceholder(__func__); }
-- (void)duplicateDocument:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)duplicateDocumentWithDelegate:(nullable id)delegate didDuplicateSelector:(nullable SEL)didDuplicateSelector contextInfo:(nullable void *)contextInfo { AppKitPlaceholder(__func__); }
-- (nullable __kindof NSDocument *)duplicateAndReturnError:(NSError *__autoreleasing _Nullable * _Nullable)outError { AppKitPlaceholder(__func__); }
-- (void)renameDocument:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)moveDocumentToUbiquityContainer:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)moveDocument:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)moveDocumentWithCompletionHandler:(void (^ _Nullable __strong)(BOOL))completionHandler { AppKitPlaceholder(__func__); }
-- (void)moveToURL:(nonnull NSURL *)url completionHandler:(void (^ _Nullable __strong)(NSError * _Nullable __strong))completionHandler { AppKitPlaceholder(__func__); }
-- (void)lockDocument:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)unlockDocument:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)lockDocumentWithCompletionHandler:(void (^ _Nullable __strong)(BOOL))completionHandler { AppKitPlaceholder(__func__); }
-- (void)lockWithCompletionHandler:(void (^ _Nullable __strong)(NSError * _Nullable __strong))completionHandler { AppKitPlaceholder(__func__); }
-- (void)unlockDocumentWithCompletionHandler:(void (^ _Nullable __strong)(BOOL))completionHandler { AppKitPlaceholder(__func__); }
-- (void)unlockWithCompletionHandler:(void (^ _Nullable __strong)(NSError * _Nullable __strong))completionHandler { AppKitPlaceholder(__func__); }
-- (void)runPageLayout:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)runModalPageLayoutWithPrintInfo:(nonnull NSPrintInfo *)printInfo delegate:(nullable id)delegate didRunSelector:(nullable SEL)didRunSelector contextInfo:(nullable void *)contextInfo { AppKitPlaceholder(__func__); }
-- (BOOL)preparePageLayout:(nonnull NSPageLayout *)pageLayout { AppKitPlaceholder(__func__); }
-- (BOOL)shouldChangePrintInfo:(nonnull NSPrintInfo *)newPrintInfo { AppKitPlaceholder(__func__); }
-- (void)printDocument:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)printDocumentWithSettings:(nonnull NSDictionary<NSPrintInfoAttributeKey,id> *)printSettings showPrintPanel:(BOOL)showPrintPanel delegate:(nullable id)delegate didPrintSelector:(nullable SEL)didPrintSelector contextInfo:(nullable void *)contextInfo { AppKitPlaceholder(__func__); }
-- (nullable NSPrintOperation *)printOperationWithSettings:(nonnull NSDictionary<NSPrintInfoAttributeKey,id> *)printSettings error:(NSError *__autoreleasing _Nullable * _Nullable)outError { AppKitPlaceholder(__func__); }
-- (void)runModalPrintOperation:(nonnull NSPrintOperation *)printOperation delegate:(nullable id)delegate didRunSelector:(nullable SEL)didRunSelector contextInfo:(nullable void *)contextInfo { AppKitPlaceholder(__func__); }
-- (void)saveDocumentToPDF:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)shareDocumentWithSharingService:(nonnull NSSharingService *)sharingService completionHandler:(void (^ _Nullable __strong)(BOOL))completionHandler { AppKitPlaceholder(__func__); }
-- (void)prepareSharingServicePicker:(nonnull NSSharingServicePicker *)sharingServicePicker { AppKitPlaceholder(__func__); }
-- (void)updateChangeCount:(NSDocumentChangeType)change { AppKitPlaceholder(__func__); }
-- (nonnull id)changeCountTokenForSaveOperation:(NSSaveOperationType)saveOperation { AppKitPlaceholder(__func__); }
-- (void)updateChangeCountWithToken:(nonnull id)changeCountToken forSaveOperation:(NSSaveOperationType)saveOperation { AppKitPlaceholder(__func__); }
-- (void)presentError:(nonnull NSError *)error modalForWindow:(nonnull NSWindow *)window delegate:(nullable id)delegate didPresentSelector:(nullable SEL)didPresentSelector contextInfo:(nullable void *)contextInfo { AppKitPlaceholder(__func__); }
-- (BOOL)presentError:(nonnull NSError *)error { AppKitPlaceholder(__func__); }
-- (nonnull NSError *)willPresentError:(nonnull NSError *)error { AppKitPlaceholder(__func__); }
-- (void)willNotPresentError:(nonnull NSError *)error { AppKitPlaceholder(__func__); }
-- (void)makeWindowControllers { AppKitPlaceholder(__func__); }
-- (void)windowControllerWillLoadNib:(nonnull NSWindowController *)windowController { AppKitPlaceholder(__func__); }
-- (void)windowControllerDidLoadNib:(nonnull NSWindowController *)windowController { AppKitPlaceholder(__func__); }
-- (void)setWindow:(nullable NSWindow *)window { AppKitPlaceholder(__func__); }
-- (void)addWindowController:(nonnull NSWindowController *)windowController { AppKitPlaceholder(__func__); }
-- (void)removeWindowController:(nonnull NSWindowController *)windowController { AppKitPlaceholder(__func__); }
-- (void)showWindows { AppKitPlaceholder(__func__); }
-- (void)shouldCloseWindowController:(nonnull NSWindowController *)windowController delegate:(nullable id)delegate shouldCloseSelector:(nullable SEL)shouldCloseSelector contextInfo:(nullable void *)contextInfo { AppKitPlaceholder(__func__); }
-- (nonnull NSString *)defaultDraftName { AppKitPlaceholder(__func__); }
-+ (NSArray<NSString *> *)readableTypes { AppKitPlaceholder(__func__); }
-+ (NSArray<NSString *> *)writableTypes { AppKitPlaceholder(__func__); }
-+ (BOOL)isNativeType:(nonnull NSString *)type { AppKitPlaceholder(__func__); }
-- (nonnull NSArray<NSString *> *)writableTypesForSaveOperation:(NSSaveOperationType)saveOperation { AppKitPlaceholder(__func__); }
-- (nullable NSString *)fileNameExtensionForType:(nonnull NSString *)typeName saveOperation:(NSSaveOperationType)saveOperation { AppKitPlaceholder(__func__); }
-- (BOOL)validateUserInterfaceItem:(nonnull id<NSValidatedUserInterfaceItem>)item { AppKitPlaceholder(__func__); }
-+ (BOOL)usesUbiquitousStorage { AppKitPlaceholder(__func__); }
-- (void)relinquishPresentedItemToReader:(nonnull void (^)(void (^ _Nullable __strong)(void)))reader { AppKitPlaceholder(__func__); }
-- (void)relinquishPresentedItemToWriter:(nonnull void (^)(void (^ _Nullable __strong)(void)))writer { AppKitPlaceholder(__func__); }
-- (void)savePresentedItemChangesWithCompletionHandler:(nonnull void (^)(NSError * _Nullable __strong))completionHandler { AppKitPlaceholder(__func__); }
-- (void)accommodatePresentedItemDeletionWithCompletionHandler:(nonnull void (^)(NSError * _Nullable __strong))completionHandler { AppKitPlaceholder(__func__); }
-- (void)presentedItemDidMoveToURL:(nonnull NSURL *)newURL { AppKitPlaceholder(__func__); }
-- (void)presentedItemDidChange { AppKitPlaceholder(__func__); }
-- (void)presentedItemDidChangeUbiquityAttributes:(nonnull NSSet<NSURLResourceKey> *)attributes { AppKitPlaceholder(__func__); }
-- (void)presentedItemDidGainVersion:(nonnull NSFileVersion *)version { AppKitPlaceholder(__func__); }
-- (void)presentedItemDidLoseVersion:(nonnull NSFileVersion *)version { AppKitPlaceholder(__func__); }
-- (void)presentedItemDidResolveConflictVersion:(nonnull NSFileVersion *)version { AppKitPlaceholder(__func__); }
-- (NSOperationQueue *)presentedItemOperationQueue { AppKitPlaceholder(__func__); }
-- (void)restoreUserActivityState:(nonnull NSUserActivity *)userActivity { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSHelpManager
-+ (NSHelpManager *)sharedHelpManager { AppKitPlaceholder(__func__); }
-+ (BOOL)isContextHelpModeActive { AppKitPlaceholder(__func__); }
-+ (void)setContextHelpModeActive:(BOOL)value { AppKitPlaceholder(__func__); }
-- (void)setContextHelp:(nonnull NSAttributedString *)attrString forObject:(nonnull id)object { AppKitPlaceholder(__func__); }
-- (void)removeContextHelpForObject:(nonnull id)object { AppKitPlaceholder(__func__); }
-- (nullable NSAttributedString *)contextHelpForObject:(nonnull id)object { AppKitPlaceholder(__func__); }
-- (BOOL)showContextHelpForObject:(nonnull id)object locationHint:(NSPoint)pt { AppKitPlaceholder(__func__); }
-- (void)openHelpAnchor:(nonnull NSHelpAnchorName)anchor inBook:(nullable NSHelpBookName)book { AppKitPlaceholder(__func__); }
-- (void)findString:(nonnull NSString *)query inBook:(nullable NSHelpBookName)book { AppKitPlaceholder(__func__); }
-- (BOOL)registerBooksInBundle:(nonnull NSBundle *)bundle { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSAlert
@@ -1272,10 +1072,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (nonnull NSCollectionViewItem *)collectionView:(nonnull NSCollectionView *)collectionView itemForRepresentedObjectAtIndexPath:(nonnull NSIndexPath *)indexPath { AppKitPlaceholder(__func__); }
 @end
 
-@implementation NSDockTile
-- (void)display { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSFontDescriptor
 - (nullable id)objectForKey:(nonnull NSFontDescriptorAttributeName)attribute { AppKitPlaceholder(__func__); }
 + (nonnull NSFontDescriptor *)fontDescriptorWithFontAttributes:(nullable NSDictionary<NSFontDescriptorAttributeName,id> *)attributes { AppKitPlaceholder(__func__); }
@@ -1363,14 +1159,12 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (NSFontTraitMask)convertFontTraits:(NSFontTraitMask)traits { AppKitPlaceholder(__func__); }
 @end
 
-@implementation NSPanel
-@end
-
 @implementation NSFontPanel
 + (NSFontPanel *)sharedFontPanel { AppKitPlaceholder(__func__); }
 + (BOOL)sharedFontPanelExists { AppKitPlaceholder(__func__); }
 - (void)setPanelFont:(nonnull NSFont *)fontObj isMultiple:(BOOL)flag { AppKitPlaceholder(__func__); }
 - (nonnull NSFont *)panelConvertFont:(nonnull NSFont *)fontObj { AppKitPlaceholder(__func__); }
+@dynamic worksWhenModal;
 - (void)reloadDefaultFontFamilies { AppKitPlaceholder(__func__); }
 @end
 
@@ -1536,13 +1330,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @dynamic image;
 @end
 
-@implementation NSCachedImageRep
-- (id)initWithWindow:(NSWindow *)win rect:(NSRect)rect { AppKitPlaceholder(__func__); }
-- (id)initWithSize:(NSSize)size depth:(NSWindowDepth)depth separate:(BOOL)flag alpha:(BOOL)alpha { AppKitPlaceholder(__func__); }
-- (NSWindow *)window { AppKitPlaceholder(__func__); }
-- (NSRect)rect { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSCIImageRep
 + (nonnull instancetype)imageRepWithCIImage:(nonnull CIImage *)image { AppKitPlaceholder(__func__); }
 - (nonnull instancetype)initWithCIImage:(nonnull CIImage *)image { AppKitPlaceholder(__func__); }
@@ -1585,51 +1372,7 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)takeColorFrom:(nullable id)sender { AppKitPlaceholder(__func__); }
 @end
 
-@implementation NSCustomImageRep
-- (nonnull instancetype)initWithSize:(NSSize)size flipped:(BOOL)drawingHandlerShouldBeCalledWithFlippedContext drawingHandler:(nonnull BOOL (^)(NSRect))drawingHandler { AppKitPlaceholder(__func__); }
-- (nonnull instancetype)initWithDrawSelector:(nonnull SEL)selector delegate:(nonnull id)delegate { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSCustomTouchBarItem
-@end
-
-@implementation NSDocumentController
-+ (__kindof NSDocumentController *)sharedDocumentController { AppKitPlaceholder(__func__); }
-- (nonnull instancetype)init { AppKitPlaceholder(__func__); }
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-- (nullable __kindof NSDocument *)documentForURL:(nonnull NSURL *)url { AppKitPlaceholder(__func__); }
-- (nullable __kindof NSDocument *)documentForWindow:(nonnull NSWindow *)window { AppKitPlaceholder(__func__); }
-- (void)addDocument:(nonnull NSDocument *)document { AppKitPlaceholder(__func__); }
-- (void)removeDocument:(nonnull NSDocument *)document { AppKitPlaceholder(__func__); }
-- (void)newDocument:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (nullable __kindof NSDocument *)openUntitledDocumentAndDisplay:(BOOL)displayDocument error:(NSError *__autoreleasing _Nullable * _Nullable)outError { AppKitPlaceholder(__func__); }
-- (nullable __kindof NSDocument *)makeUntitledDocumentOfType:(nonnull NSString *)typeName error:(NSError *__autoreleasing _Nullable * _Nullable)outError { AppKitPlaceholder(__func__); }
-- (void)openDocument:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (nullable NSArray<NSURL *> *)URLsFromRunningOpenPanel { AppKitPlaceholder(__func__); }
-- (NSInteger)runModalOpenPanel:(nonnull NSOpenPanel *)openPanel forTypes:(nullable NSArray<NSString *> *)types { AppKitPlaceholder(__func__); }
-- (void)beginOpenPanelWithCompletionHandler:(nonnull void (^)(NSArray<NSURL *> * _Nullable __strong))completionHandler { AppKitPlaceholder(__func__); }
-- (void)beginOpenPanel:(nonnull NSOpenPanel *)openPanel forTypes:(nullable NSArray<NSString *> *)inTypes completionHandler:(nonnull void (^)(NSInteger))completionHandler { AppKitPlaceholder(__func__); }
-- (void)openDocumentWithContentsOfURL:(nonnull NSURL *)url display:(BOOL)displayDocument completionHandler:(nonnull void (^)(NSDocument * _Nullable __strong, BOOL, NSError * _Nullable __strong))completionHandler { AppKitPlaceholder(__func__); }
-- (nullable __kindof NSDocument *)makeDocumentWithContentsOfURL:(nonnull NSURL *)url ofType:(nonnull NSString *)typeName error:(NSError *__autoreleasing _Nullable * _Nullable)outError { AppKitPlaceholder(__func__); }
-- (void)reopenDocumentForURL:(nullable NSURL *)urlOrNil withContentsOfURL:(nonnull NSURL *)contentsURL display:(BOOL)displayDocument completionHandler:(nonnull void (^)(NSDocument * _Nullable __strong, BOOL, NSError * _Nullable __strong))completionHandler { AppKitPlaceholder(__func__); }
-- (nullable __kindof NSDocument *)makeDocumentForURL:(nullable NSURL *)urlOrNil withContentsOfURL:(nonnull NSURL *)contentsURL ofType:(nonnull NSString *)typeName error:(NSError *__autoreleasing _Nullable * _Nullable)outError { AppKitPlaceholder(__func__); }
-- (void)saveAllDocuments:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)reviewUnsavedDocumentsWithAlertTitle:(nullable NSString *)title cancellable:(BOOL)cancellable delegate:(nullable id)delegate didReviewAllSelector:(nullable SEL)didReviewAllSelector contextInfo:(nullable void *)contextInfo { AppKitPlaceholder(__func__); }
-- (void)closeAllDocumentsWithDelegate:(nullable id)delegate didCloseAllSelector:(nullable SEL)didCloseAllSelector contextInfo:(nullable void *)contextInfo { AppKitPlaceholder(__func__); }
-- (nullable __kindof NSDocument *)duplicateDocumentWithContentsOfURL:(nonnull NSURL *)url copying:(BOOL)duplicateByCopying displayName:(nullable NSString *)displayNameOrNil error:(NSError *__autoreleasing _Nullable * _Nullable)outError { AppKitPlaceholder(__func__); }
-- (nonnull NSMenuItem *)standardShareMenuItem { AppKitPlaceholder(__func__); }
-- (void)presentError:(nonnull NSError *)error modalForWindow:(nonnull NSWindow *)window delegate:(nullable id)delegate didPresentSelector:(nullable SEL)didPresentSelector contextInfo:(nullable void *)contextInfo { AppKitPlaceholder(__func__); }
-- (BOOL)presentError:(nonnull NSError *)error { AppKitPlaceholder(__func__); }
-- (nonnull NSError *)willPresentError:(nonnull NSError *)error { AppKitPlaceholder(__func__); }
-- (void)clearRecentDocuments:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)noteNewRecentDocument:(nonnull NSDocument *)document { AppKitPlaceholder(__func__); }
-- (void)noteNewRecentDocumentURL:(nonnull NSURL *)url { AppKitPlaceholder(__func__); }
-- (nullable NSString *)typeForContentsOfURL:(nonnull NSURL *)url error:(NSError *__autoreleasing _Nullable * _Nullable)outError { AppKitPlaceholder(__func__); }
-- (nullable Class)documentClassForType:(nonnull NSString *)typeName { AppKitPlaceholder(__func__); }
-- (nullable NSString *)displayNameForType:(nonnull NSString *)typeName { AppKitPlaceholder(__func__); }
-- (BOOL)validateUserInterfaceItem:(nonnull id<NSValidatedUserInterfaceItem>)item { AppKitPlaceholder(__func__); }
-- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-+ (void)restoreWindowWithIdentifier:(nonnull NSUserInterfaceItemIdentifier)identifier state:(nonnull NSCoder *)state completionHandler:(nonnull void (^)(NSWindow * _Nullable __strong, NSError * _Nullable __strong))completionHandler { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSDraggingImageComponent
@@ -1657,12 +1400,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 + (NSArray<NSString *> *)readableDraggedTypes { AppKitPlaceholder(__func__); }
 - (void)receivePromisedFilesAtDestination:(nonnull NSURL *)destinationDir options:(nonnull NSDictionary *)options operationQueue:(nonnull NSOperationQueue *)operationQueue reader:(nonnull void (^)(NSURL * _Nonnull __strong, NSError * _Nullable __strong))reader { AppKitPlaceholder(__func__); }
 + (nonnull NSArray<NSPasteboardType> *)readableTypesForPasteboard:(nonnull NSPasteboard *)pasteboard { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSEPSImageRep
-+ (nullable instancetype)imageRepWithData:(nonnull NSData *)epsData { AppKitPlaceholder(__func__); }
-- (nullable instancetype)initWithData:(nonnull NSData *)epsData { AppKitPlaceholder(__func__); }
-- (void)prepareGState { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSGroupTouchBarItem
@@ -1845,20 +1582,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @implementation NSScrubberProportionalLayout
 - (nonnull instancetype)initWithNumberOfVisibleItems:(NSInteger)numberOfVisibleItems { AppKitPlaceholder(__func__); }
 - (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSSharingService
-+ (nonnull NSArray<NSSharingService *> *)sharingServicesForItems:(nonnull NSArray *)items { AppKitPlaceholder(__func__); }
-+ (nullable NSSharingService *)sharingServiceNamed:(nonnull NSSharingServiceName)serviceName { AppKitPlaceholder(__func__); }
-- (nonnull instancetype)initWithTitle:(nonnull NSString *)title image:(nonnull NSImage *)image alternateImage:(nullable NSImage *)alternateImage handler:(nonnull void (^)(void))block { AppKitPlaceholder(__func__); }
-- (BOOL)canPerformWithItems:(nullable NSArray *)items { AppKitPlaceholder(__func__); }
-- (void)performWithItems:(nonnull NSArray *)items { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSSharingServicePicker
-- (nonnull instancetype)initWithItems:(nonnull NSArray *)items { AppKitPlaceholder(__func__); }
-- (void)showRelativeToRect:(NSRect)rect ofView:(nonnull NSView *)view preferredEdge:(NSRectEdge)preferredEdge { AppKitPlaceholder(__func__); }
-- (void)close { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSSharingServicePickerTouchBarItem
@@ -2295,32 +2018,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 + (nullable id)defaultAnimationForKey:(nonnull NSAnimatablePropertyKey)key { AppKitPlaceholder(__func__); }
 @end
 
-@implementation NSSavePanel
-+ (nonnull NSSavePanel *)savePanel { AppKitPlaceholder(__func__); }
-@dynamic delegate;
-@dynamic title;
-- (void)validateVisibleColumns { AppKitPlaceholder(__func__); }
-- (void)ok:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)cancel:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)beginSheetModalForWindow:(nonnull NSWindow *)window completionHandler:(nonnull void (^)(NSModalResponse))handler { AppKitPlaceholder(__func__); }
-- (void)beginWithCompletionHandler:(nonnull void (^)(NSModalResponse))handler { AppKitPlaceholder(__func__); }
-- (NSModalResponse)runModal { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSOpenPanel
-+ (nonnull NSOpenPanel *)openPanel { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSPageLayout
-+ (nonnull NSPageLayout *)pageLayout { AppKitPlaceholder(__func__); }
-- (void)addAccessoryController:(nonnull NSViewController *)accessoryController { AppKitPlaceholder(__func__); }
-- (void)removeAccessoryController:(nonnull NSViewController *)accessoryController { AppKitPlaceholder(__func__); }
-- (void)beginSheetUsingPrintInfo:(nonnull NSPrintInfo *)printInfo onWindow:(nonnull NSWindow *)parentWindow completionHandler:(void (^ _Nullable __strong)(NSPageLayoutResult))handler { AppKitPlaceholder(__func__); }
-- (void)beginSheetWithPrintInfo:(nonnull NSPrintInfo *)printInfo modalForWindow:(nonnull NSWindow *)docWindow delegate:(nullable id)delegate didEndSelector:(nullable SEL)didEndSelector contextInfo:(nullable void *)contextInfo { AppKitPlaceholder(__func__); }
-- (NSInteger)runModalWithPrintInfo:(nonnull NSPrintInfo *)printInfo { AppKitPlaceholder(__func__); }
-- (NSInteger)runModal { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSPopoverTouchBarItem
 - (void)showPopover:(nullable id)sender { AppKitPlaceholder(__func__); }
 - (void)dismissPopover:(nullable id)sender { AppKitPlaceholder(__func__); }
@@ -2395,37 +2092,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @dynamic selectedTag;
 - (void)synchronizeTitleAndSelectedItem { AppKitPlaceholder(__func__); }
 - (nonnull NSString *)itemTitleAtIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSPrintOperation
-+ (nonnull NSPrintOperation *)printOperationWithView:(nonnull NSView *)view printInfo:(nonnull NSPrintInfo *)printInfo { AppKitPlaceholder(__func__); }
-+ (nonnull NSPrintOperation *)PDFOperationWithView:(nonnull NSView *)view insideRect:(NSRect)rect toData:(nonnull NSMutableData *)data printInfo:(nonnull NSPrintInfo *)printInfo { AppKitPlaceholder(__func__); }
-+ (nonnull NSPrintOperation *)PDFOperationWithView:(nonnull NSView *)view insideRect:(NSRect)rect toPath:(nonnull NSString *)path printInfo:(nonnull NSPrintInfo *)printInfo { AppKitPlaceholder(__func__); }
-+ (nonnull NSPrintOperation *)EPSOperationWithView:(nonnull NSView *)view insideRect:(NSRect)rect toData:(nonnull NSMutableData *)data printInfo:(nonnull NSPrintInfo *)printInfo { AppKitPlaceholder(__func__); }
-+ (nonnull NSPrintOperation *)EPSOperationWithView:(nonnull NSView *)view insideRect:(NSRect)rect toPath:(nonnull NSString *)path printInfo:(nonnull NSPrintInfo *)printInfo { AppKitPlaceholder(__func__); }
-+ (nonnull NSPrintOperation *)printOperationWithView:(nonnull NSView *)view { AppKitPlaceholder(__func__); }
-+ (nonnull NSPrintOperation *)PDFOperationWithView:(nonnull NSView *)view insideRect:(NSRect)rect toData:(nonnull NSMutableData *)data { AppKitPlaceholder(__func__); }
-+ (nonnull NSPrintOperation *)EPSOperationWithView:(nonnull NSView *)view insideRect:(NSRect)rect toData:(nullable NSMutableData *)data { AppKitPlaceholder(__func__); }
-+ (NSPrintOperation *)currentOperation { AppKitPlaceholder(__func__); }
-+ (void)setCurrentOperation:(NSPrintOperation *)value { AppKitPlaceholder(__func__); }
-- (void)runOperationModalForWindow:(nonnull NSWindow *)docWindow delegate:(nullable id)delegate didRunSelector:(nullable SEL)didRunSelector contextInfo:(nullable void *)contextInfo { AppKitPlaceholder(__func__); }
-- (BOOL)runOperation { AppKitPlaceholder(__func__); }
-- (nullable NSGraphicsContext *)createContext { AppKitPlaceholder(__func__); }
-- (void)destroyContext { AppKitPlaceholder(__func__); }
-- (BOOL)deliverResult { AppKitPlaceholder(__func__); }
-- (void)cleanUpOperation { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSPrintPanel
-+ (nonnull NSPrintPanel *)printPanel { AppKitPlaceholder(__func__); }
-- (void)addAccessoryController:(nonnull NSViewController<NSPrintPanelAccessorizing> *)accessoryController { AppKitPlaceholder(__func__); }
-- (void)removeAccessoryController:(nonnull NSViewController<NSPrintPanelAccessorizing> *)accessoryController { AppKitPlaceholder(__func__); }
-- (void)setDefaultButtonTitle:(nullable NSString *)defaultButtonTitle { AppKitPlaceholder(__func__); }
-- (nullable NSString *)defaultButtonTitle { AppKitPlaceholder(__func__); }
-- (void)beginSheetUsingPrintInfo:(nonnull NSPrintInfo *)printInfo onWindow:(nonnull NSWindow *)parentWindow completionHandler:(void (^ _Nullable __strong)(NSPrintPanelResult))handler { AppKitPlaceholder(__func__); }
-- (void)beginSheetWithPrintInfo:(nonnull NSPrintInfo *)printInfo modalForWindow:(nonnull NSWindow *)docWindow delegate:(nullable id)delegate didEndSelector:(nullable SEL)didEndSelector contextInfo:(nullable void *)contextInfo { AppKitPlaceholder(__func__); }
-- (NSInteger)runModalWithPrintInfo:(nonnull NSPrintInfo *)printInfo { AppKitPlaceholder(__func__); }
-- (NSInteger)runModal { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSPDFInfo
@@ -2778,22 +2444,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @dynamic delegate;
 + (NSTimeInterval)defaultCompletionDelay { AppKitPlaceholder(__func__); }
 + (NSCharacterSet *)defaultTokenizingCharacterSet { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSToolbar
-- (nonnull instancetype)initWithIdentifier:(nonnull NSToolbarIdentifier)identifier { AppKitPlaceholder(__func__); }
-- (nonnull instancetype)init { AppKitPlaceholder(__func__); }
-- (void)insertItemWithItemIdentifier:(nonnull NSToolbarItemIdentifier)itemIdentifier atIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
-- (void)removeItemAtIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
-- (void)removeItemWithItemIdentifier:(nonnull NSToolbarItemIdentifier)itemIdentifier __attribute__((swift_name("removeItem(identifier:)"))) { AppKitPlaceholder(__func__); }
-- (void)runCustomizationPalette:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)validateVisibleItems { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSToolbarItem
-- (nonnull instancetype)initWithItemIdentifier:(nonnull NSToolbarItemIdentifier)itemIdentifier { AppKitPlaceholder(__func__); }
-- (void)validate { AppKitPlaceholder(__func__); }
-- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSTrackingSeparatorToolbarItem
@@ -3309,42 +2959,12 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)cancel { AppKitPlaceholder(__func__); }
 @end
 
-@implementation NSSound
-+ (nullable NSSound *)soundNamed:(nonnull NSSoundName)name { AppKitPlaceholder(__func__); }
-- (nullable instancetype)initWithContentsOfURL:(nonnull NSURL *)url byReference:(BOOL)byRef { AppKitPlaceholder(__func__); }
-- (nullable instancetype)initWithContentsOfFile:(nonnull NSString *)path byReference:(BOOL)byRef { AppKitPlaceholder(__func__); }
-- (nullable instancetype)initWithData:(nonnull NSData *)data { AppKitPlaceholder(__func__); }
-- (BOOL)setName:(nullable NSSoundName)string { AppKitPlaceholder(__func__); }
-+ (BOOL)canInitWithPasteboard:(nonnull NSPasteboard *)pasteboard { AppKitPlaceholder(__func__); }
-+ (NSArray<NSString *> *)soundUnfilteredTypes { AppKitPlaceholder(__func__); }
-- (nullable instancetype)initWithPasteboard:(nonnull NSPasteboard *)pasteboard { AppKitPlaceholder(__func__); }
-- (void)writeToPasteboard:(nonnull NSPasteboard *)pasteboard { AppKitPlaceholder(__func__); }
-- (BOOL)play { AppKitPlaceholder(__func__); }
-- (BOOL)pause { AppKitPlaceholder(__func__); }
-- (BOOL)resume { AppKitPlaceholder(__func__); }
-- (BOOL)stop { AppKitPlaceholder(__func__); }
-- (void)setChannelMapping:(null_unspecified NSArray *)channelMapping { AppKitPlaceholder(__func__); }
-- (null_unspecified NSArray *)channelMapping { AppKitPlaceholder(__func__); }
-- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
-+ (nonnull NSArray<NSPasteboardType> *)readableTypesForPasteboard:(nonnull NSPasteboard *)pasteboard { AppKitPlaceholder(__func__); }
-- (nonnull NSArray<NSPasteboardType> *)writableTypesForPasteboard:(nonnull NSPasteboard *)pasteboard { AppKitPlaceholder(__func__); }
-- (nullable id)pasteboardPropertyListForType:(nonnull NSPasteboardType)type { AppKitPlaceholder(__func__); }
-- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-+ (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSMovie
 - (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 - (nullable instancetype)init { AppKitPlaceholder(__func__); }
 - (nullable instancetype)initWithMovie:(nonnull QTMovie *)movie { AppKitPlaceholder(__func__); }
 - (nullable QTMovie *)QTMovie { AppKitPlaceholder(__func__); }
 - (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSPDFImageRep
-+ (nullable instancetype)imageRepWithData:(nonnull NSData *)pdfData { AppKitPlaceholder(__func__); }
-- (nullable instancetype)initWithData:(nonnull NSData *)pdfData { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSDrawer
@@ -3682,13 +3302,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)prepareOpenGL { AppKitPlaceholder(__func__); }
 @end
 
-@implementation NSToolbarItemGroup
-+ (nonnull instancetype)groupWithItemIdentifier:(nonnull NSToolbarItemIdentifier)itemIdentifier titles:(nonnull NSArray<NSString *> *)titles selectionMode:(NSToolbarItemGroupSelectionMode)selectionMode labels:(nullable NSArray<NSString *> *)labels target:(nullable id)target action:(nullable SEL)action { AppKitPlaceholder(__func__); }
-+ (nonnull instancetype)groupWithItemIdentifier:(nonnull NSToolbarItemIdentifier)itemIdentifier images:(nonnull NSArray<NSImage *> *)images selectionMode:(NSToolbarItemGroupSelectionMode)selectionMode labels:(nullable NSArray<NSString *> *)labels target:(nullable id)target action:(nullable SEL)action { AppKitPlaceholder(__func__); }
-- (void)setSelected:(BOOL)selected atIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
-- (BOOL)isSelectedAtIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSMenuToolbarItem
 @end
 
@@ -3913,9 +3526,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @implementation NSPersistentDocument
 - (BOOL)configurePersistentStoreCoordinatorForURL:(nonnull NSURL *)url ofType:(nonnull NSString *)fileType modelConfiguration:(nullable NSString *)configuration storeOptions:(nullable NSDictionary<NSString *,id> *)storeOptions error:(NSError *__autoreleasing _Nullable * _Nullable)error { AppKitPlaceholder(__func__); }
 - (nonnull NSString *)persistentStoreTypeForFileType:(nonnull NSString *)fileType { AppKitPlaceholder(__func__); }
-- (BOOL)writeToURL:(nonnull NSURL *)absoluteURL ofType:(nonnull NSString *)typeName forSaveOperation:(NSSaveOperationType)saveOperation originalContentsURL:(nullable NSURL *)absoluteOriginalContentsURL error:(NSError *__autoreleasing _Nullable * _Nullable)error { AppKitPlaceholder(__func__); }
-- (BOOL)readFromURL:(nonnull NSURL *)absoluteURL ofType:(nonnull NSString *)typeName error:(NSError *__autoreleasing _Nullable * _Nullable)error { AppKitPlaceholder(__func__); }
-- (BOOL)revertToContentsOfURL:(nonnull NSURL *)inAbsoluteURL ofType:(nonnull NSString *)inTypeName error:(NSError *__autoreleasing _Nullable * _Nullable)outError { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSRuleEditor
@@ -4327,13 +3937,8 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (nonnull NSModalSession)beginModalSessionForWindow:(nonnull NSWindow *)window { AppKitPlaceholder(__func__); }
 - (NSModalResponse)runModalSession:(nonnull NSModalSession)session { AppKitPlaceholder(__func__); }
 - (void)endModalSession:(nonnull NSModalSession)session { AppKitPlaceholder(__func__); }
-- (NSInteger)requestUserAttention:(NSRequestUserAttentionType)requestType { AppKitPlaceholder(__func__); }
-- (void)cancelUserAttentionRequest:(NSInteger)request { AppKitPlaceholder(__func__); }
 - (void)enumerateWindowsWithOptions:(NSWindowListOptions)options usingBlock:(nonnull void (^)(NSWindow * _Nonnull __strong, BOOL * _Nonnull))block { AppKitPlaceholder(__func__); }
 - (void)preventWindowOrdering { AppKitPlaceholder(__func__); }
-- (NSImage *)applicationIconImage { AppKitPlaceholder(__func__); }
-- (void)setApplicationIconImage:(NSImage *)value { AppKitPlaceholder(__func__); }
-- (NSDockTile *)dockTile { AppKitPlaceholder(__func__); }
 - (void)reportException:(nonnull NSException *)exception { AppKitPlaceholder(__func__); }
 + (void)detachDrawingThread:(nonnull SEL)selector toTarget:(nonnull id)target withObject:(nullable id)argument { AppKitPlaceholder(__func__); }
 - (void)replyToOpenOrPrint:(NSApplicationDelegateReply)reply { AppKitPlaceholder(__func__); }
@@ -4497,7 +4102,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 + (BOOL)loadNibFile:(null_unspecified NSString *)fileName externalNameTable:(null_unspecified NSDictionary *)context withZone:(null_unspecified NSZone *)zone { AppKitPlaceholder(__func__); }
 + (BOOL)loadNibNamed:(null_unspecified NSString *)nibName owner:(null_unspecified id)owner { AppKitPlaceholder(__func__); }
 - (BOOL)loadNibFile:(null_unspecified NSString *)fileName externalNameTable:(null_unspecified NSDictionary *)context withZone:(null_unspecified NSZone *)zone { AppKitPlaceholder(__func__); }
-- (nullable NSString *)pathForSoundResource:(nonnull NSSoundName)name { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSButton (AppKitPlaceholders)
@@ -4761,28 +4365,60 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @end
 
 @implementation NSDocument (AppKitPlaceholders)
-- (BOOL)shouldRunSavePanelWithAccessoryView { AppKitPlaceholder(__func__); }
-- (BOOL)saveToURL:(nonnull NSURL *)url ofType:(nonnull NSString *)typeName forSaveOperation:(NSSaveOperationType)saveOperation error:(NSError *__autoreleasing _Nullable * _Nullable)outError { AppKitPlaceholder(__func__); }
-- (nullable NSData *)dataRepresentationOfType:(nonnull NSString *)type { AppKitPlaceholder(__func__); }
-- (nullable NSDictionary *)fileAttributesToWriteToFile:(nonnull NSString *)fullDocumentPath ofType:(nonnull NSString *)documentTypeName saveOperation:(NSSaveOperationType)saveOperationType { AppKitPlaceholder(__func__); }
-- (nullable NSString *)fileName { AppKitPlaceholder(__func__); }
-- (nullable NSFileWrapper *)fileWrapperRepresentationOfType:(nonnull NSString *)type { AppKitPlaceholder(__func__); }
-- (nullable id)initWithContentsOfFile:(nonnull NSString *)absolutePath ofType:(nonnull NSString *)typeName { AppKitPlaceholder(__func__); }
-- (nullable id)initWithContentsOfURL:(nonnull NSURL *)url ofType:(nonnull NSString *)typeName { AppKitPlaceholder(__func__); }
-- (BOOL)loadDataRepresentation:(nonnull NSData *)data ofType:(nonnull NSString *)type { AppKitPlaceholder(__func__); }
-- (BOOL)loadFileWrapperRepresentation:(nonnull NSFileWrapper *)wrapper ofType:(nonnull NSString *)type { AppKitPlaceholder(__func__); }
-- (void)printShowingPrintPanel:(BOOL)flag { AppKitPlaceholder(__func__); }
-- (BOOL)readFromFile:(nonnull NSString *)fileName ofType:(nonnull NSString *)type { AppKitPlaceholder(__func__); }
-- (BOOL)readFromURL:(nonnull NSURL *)url ofType:(nonnull NSString *)type { AppKitPlaceholder(__func__); }
-- (BOOL)revertToSavedFromFile:(nonnull NSString *)fileName ofType:(nonnull NSString *)type { AppKitPlaceholder(__func__); }
-- (BOOL)revertToSavedFromURL:(nonnull NSURL *)url ofType:(nonnull NSString *)type { AppKitPlaceholder(__func__); }
-- (NSInteger)runModalPageLayoutWithPrintInfo:(nonnull NSPrintInfo *)printInfo { AppKitPlaceholder(__func__); }
-- (void)saveToFile:(nonnull NSString *)fileName saveOperation:(NSSaveOperationType)saveOperation delegate:(nullable id)delegate didSaveSelector:(nullable SEL)didSaveSelector contextInfo:(nullable void *)contextInfo { AppKitPlaceholder(__func__); }
-- (void)setFileName:(nullable NSString *)fileName { AppKitPlaceholder(__func__); }
-- (BOOL)writeToFile:(nonnull NSString *)fileName ofType:(nonnull NSString *)type { AppKitPlaceholder(__func__); }
-- (BOOL)writeToFile:(nonnull NSString *)fullDocumentPath ofType:(nonnull NSString *)documentTypeName originalFile:(nullable NSString *)fullOriginalDocumentPath saveOperation:(NSSaveOperationType)saveOperationType { AppKitPlaceholder(__func__); }
-- (BOOL)writeToURL:(nonnull NSURL *)url ofType:(nonnull NSString *)type { AppKitPlaceholder(__func__); }
-- (BOOL)writeWithBackupToFile:(nonnull NSString *)fullDocumentPath ofType:(nonnull NSString *)documentTypeName saveOperation:(NSSaveOperationType)saveOperationType { AppKitPlaceholder(__func__); }
+- (void)performActivityWithSynchronousWaiting:(BOOL)waitSynchronously usingBlock:(nonnull void (^)(void (^ _Nonnull __strong)(void)))block { AppKitPlaceholder(__func__); }
+- (void)continueActivityUsingBlock:(nonnull void (^)(void))block { AppKitPlaceholder(__func__); }
+- (void)continueAsynchronousWorkOnMainThreadUsingBlock:(nonnull void (^)(void))block { AppKitPlaceholder(__func__); }
+- (void)performSynchronousFileAccessUsingBlock:(nonnull void (^)(void))block { AppKitPlaceholder(__func__); }
+- (void)performAsynchronousFileAccessUsingBlock:(nonnull void (^)(void (^ _Nonnull __strong)(void)))block { AppKitPlaceholder(__func__); }
+- (void)unblockUserInteraction { AppKitPlaceholder(__func__); }
+- (BOOL)autosavingIsImplicitlyCancellable { AppKitPlaceholder(__func__); }
+- (BOOL)savePanelShowsFileFormatsControl { AppKitPlaceholder(__func__); }
+- (void)browseDocumentVersions:(nullable id)sender { AppKitPlaceholder(__func__); }
+- (BOOL)isBrowsingVersions { AppKitPlaceholder(__func__); }
+- (void)stopBrowsingVersionsWithCompletionHandler:(void (^ _Nullable __strong)(void))completionHandler { AppKitPlaceholder(__func__); }
+- (void)duplicateDocument:(nullable id)sender { AppKitPlaceholder(__func__); }
+- (void)duplicateDocumentWithDelegate:(nullable id)delegate didDuplicateSelector:(nullable SEL)didDuplicateSelector contextInfo:(nullable void *)contextInfo { AppKitPlaceholder(__func__); }
+- (nullable __kindof NSDocument *)duplicateAndReturnError:(NSError *__autoreleasing _Nullable * _Nullable)outError { AppKitPlaceholder(__func__); }
+- (void)renameDocument:(nullable id)sender { AppKitPlaceholder(__func__); }
+- (void)moveDocumentToUbiquityContainer:(nullable id)sender { AppKitPlaceholder(__func__); }
+- (void)moveDocument:(nullable id)sender { AppKitPlaceholder(__func__); }
+- (void)moveDocumentWithCompletionHandler:(void (^ _Nullable __strong)(BOOL))completionHandler { AppKitPlaceholder(__func__); }
+- (void)moveToURL:(nonnull NSURL *)url completionHandler:(void (^ _Nullable __strong)(NSError * _Nullable __strong))completionHandler { AppKitPlaceholder(__func__); }
+- (void)lockDocument:(nullable id)sender { AppKitPlaceholder(__func__); }
+- (void)unlockDocument:(nullable id)sender { AppKitPlaceholder(__func__); }
+- (void)lockDocumentWithCompletionHandler:(void (^ _Nullable __strong)(BOOL))completionHandler { AppKitPlaceholder(__func__); }
+- (void)lockWithCompletionHandler:(void (^ _Nullable __strong)(NSError * _Nullable __strong))completionHandler { AppKitPlaceholder(__func__); }
+- (void)unlockDocumentWithCompletionHandler:(void (^ _Nullable __strong)(BOOL))completionHandler { AppKitPlaceholder(__func__); }
+- (void)unlockWithCompletionHandler:(void (^ _Nullable __strong)(NSError * _Nullable __strong))completionHandler { AppKitPlaceholder(__func__); }
+- (BOOL)isLocked { AppKitPlaceholder(__func__); }
+- (void)runPageLayout:(nullable id)sender { AppKitPlaceholder(__func__); }
+- (void)runModalPageLayoutWithPrintInfo:(nonnull NSPrintInfo *)printInfo delegate:(nullable id)delegate didRunSelector:(nullable SEL)didRunSelector contextInfo:(nullable void *)contextInfo { AppKitPlaceholder(__func__); }
+- (BOOL)preparePageLayout:(nonnull NSPageLayout *)pageLayout { AppKitPlaceholder(__func__); }
+- (void)printDocument:(nullable id)sender { AppKitPlaceholder(__func__); }
+- (void)printDocumentWithSettings:(nonnull NSDictionary<NSPrintInfoAttributeKey,id> *)printSettings showPrintPanel:(BOOL)showPrintPanel delegate:(nullable id)delegate didPrintSelector:(nullable SEL)didPrintSelector contextInfo:(nullable void *)contextInfo { AppKitPlaceholder(__func__); }
+- (nullable NSPrintOperation *)printOperationWithSettings:(nonnull NSDictionary<NSPrintInfoAttributeKey,id> *)printSettings error:(NSError *__autoreleasing _Nullable * _Nullable)outError { AppKitPlaceholder(__func__); }
+- (void)runModalPrintOperation:(nonnull NSPrintOperation *)printOperation delegate:(nullable id)delegate didRunSelector:(nullable SEL)didRunSelector contextInfo:(nullable void *)contextInfo { AppKitPlaceholder(__func__); }
+- (void)saveDocumentToPDF:(nullable id)sender { AppKitPlaceholder(__func__); }
+- (NSPrintOperation *)PDFPrintOperation { AppKitPlaceholder(__func__); }
+- (BOOL)allowsDocumentSharing { AppKitPlaceholder(__func__); }
+- (void)shareDocumentWithSharingService:(nonnull NSSharingService *)sharingService completionHandler:(void (^ _Nullable __strong)(BOOL))completionHandler { AppKitPlaceholder(__func__); }
+- (void)prepareSharingServicePicker:(nonnull NSSharingServicePicker *)sharingServicePicker { AppKitPlaceholder(__func__); }
+- (NSArray<id<NSPreviewRepresentableActivityItem>> *)previewRepresentableActivityItems { AppKitPlaceholder(__func__); }
+- (void)setPreviewRepresentableActivityItems:(NSArray<id<NSPreviewRepresentableActivityItem>> *)value { AppKitPlaceholder(__func__); }
+- (void)presentError:(nonnull NSError *)error modalForWindow:(nonnull NSWindow *)window delegate:(nullable id)delegate didPresentSelector:(nullable SEL)didPresentSelector contextInfo:(nullable void *)contextInfo { AppKitPlaceholder(__func__); }
+- (void)shouldCloseWindowController:(nonnull NSWindowController *)windowController delegate:(nullable id)delegate shouldCloseSelector:(nullable SEL)shouldCloseSelector contextInfo:(nullable void *)contextInfo { AppKitPlaceholder(__func__); }
+- (NSURL *)presentedItemURL { AppKitPlaceholder(__func__); }
+- (NSSet<NSURLResourceKey> *)observedPresentedItemUbiquityAttributes { AppKitPlaceholder(__func__); }
+- (void)relinquishPresentedItemToReader:(nonnull void (^)(void (^ _Nullable __strong)(void)))reader { AppKitPlaceholder(__func__); }
+- (void)relinquishPresentedItemToWriter:(nonnull void (^)(void (^ _Nullable __strong)(void)))writer { AppKitPlaceholder(__func__); }
+- (void)savePresentedItemChangesWithCompletionHandler:(nonnull void (^)(NSError * _Nullable __strong))completionHandler { AppKitPlaceholder(__func__); }
+- (void)accommodatePresentedItemDeletionWithCompletionHandler:(nonnull void (^)(NSError * _Nullable __strong))completionHandler { AppKitPlaceholder(__func__); }
+- (void)presentedItemDidMoveToURL:(nonnull NSURL *)newURL { AppKitPlaceholder(__func__); }
+- (void)presentedItemDidChange { AppKitPlaceholder(__func__); }
+- (void)presentedItemDidChangeUbiquityAttributes:(nonnull NSSet<NSURLResourceKey> *)attributes { AppKitPlaceholder(__func__); }
+- (void)presentedItemDidGainVersion:(nonnull NSFileVersion *)version { AppKitPlaceholder(__func__); }
+- (void)presentedItemDidLoseVersion:(nonnull NSFileVersion *)version { AppKitPlaceholder(__func__); }
+- (void)presentedItemDidResolveConflictVersion:(nonnull NSFileVersion *)version { AppKitPlaceholder(__func__); }
 - (NSUserActivity *)userActivity { AppKitPlaceholder(__func__); }
 - (void)setUserActivity:(NSUserActivity *)value { AppKitPlaceholder(__func__); }
 - (void)updateUserActivityState:(nonnull NSUserActivity *)activity { AppKitPlaceholder(__func__); }
@@ -4802,20 +4438,10 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @end
 
 @implementation NSDocumentController (AppKitPlaceholders)
-- (nullable id)openDocumentWithContentsOfURL:(nonnull NSURL *)url display:(BOOL)displayDocument error:(NSError *__autoreleasing _Nullable * _Nullable)outError { AppKitPlaceholder(__func__); }
-- (BOOL)reopenDocumentForURL:(nullable NSURL *)url withContentsOfURL:(nonnull NSURL *)contentsURL error:(NSError *__autoreleasing _Nullable * _Nullable)outError { AppKitPlaceholder(__func__); }
-- (nullable NSArray *)fileExtensionsFromType:(nonnull NSString *)typeName { AppKitPlaceholder(__func__); }
-- (nullable NSString *)typeFromFileExtension:(nonnull NSString *)fileNameExtensionOrHFSFileType { AppKitPlaceholder(__func__); }
-- (nullable id)documentForFileName:(nonnull NSString *)fileName { AppKitPlaceholder(__func__); }
-- (nullable NSArray *)fileNamesFromRunningOpenPanel { AppKitPlaceholder(__func__); }
-- (nullable id)makeDocumentWithContentsOfFile:(nonnull NSString *)fileName ofType:(nonnull NSString *)type { AppKitPlaceholder(__func__); }
-- (nullable id)makeDocumentWithContentsOfURL:(nonnull NSURL *)url ofType:(null_unspecified NSString *)type { AppKitPlaceholder(__func__); }
-- (nullable id)makeUntitledDocumentOfType:(nonnull NSString *)type { AppKitPlaceholder(__func__); }
-- (nullable id)openDocumentWithContentsOfFile:(nonnull NSString *)fileName display:(BOOL)display { AppKitPlaceholder(__func__); }
-- (nullable id)openDocumentWithContentsOfURL:(nonnull NSURL *)url display:(BOOL)display { AppKitPlaceholder(__func__); }
-- (nullable id)openUntitledDocumentOfType:(nonnull NSString *)type display:(BOOL)display { AppKitPlaceholder(__func__); }
-- (void)setShouldCreateUI:(BOOL)flag { AppKitPlaceholder(__func__); }
-- (BOOL)shouldCreateUI { AppKitPlaceholder(__func__); }
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (BOOL)allowsAutomaticShareMenu { AppKitPlaceholder(__func__); }
+- (nonnull NSMenuItem *)standardShareMenuItem { AppKitPlaceholder(__func__); }
+- (void)presentError:(nonnull NSError *)error modalForWindow:(nonnull NSWindow *)window delegate:(nullable id)delegate didPresentSelector:(nullable SEL)didPresentSelector contextInfo:(nullable void *)contextInfo { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSEvent (AppKitPlaceholders)
@@ -5321,15 +4947,8 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)setTextureImageToPixelBuffer:(nonnull NSOpenGLPixelBuffer *)pixelBuffer colorBuffer:(GLenum)source { AppKitPlaceholder(__func__); }
 @end
 
-@implementation NSOpenPanel (AppKitPlaceholders)
-- (nonnull NSArray *)filenames { AppKitPlaceholder(__func__); }
-- (void)beginSheetForDirectory:(nullable NSString *)path file:(nullable NSString *)name types:(nullable NSArray *)fileTypes modalForWindow:(nullable NSWindow *)docWindow modalDelegate:(nullable id)delegate didEndSelector:(nullable SEL)didEndSelector contextInfo:(nullable void *)contextInfo { AppKitPlaceholder(__func__); }
-- (void)beginForDirectory:(nullable NSString *)path file:(nullable NSString *)name types:(nullable NSArray *)fileTypes modelessDelegate:(nullable id)delegate didEndSelector:(nullable SEL)didEndSelector contextInfo:(nullable void *)contextInfo { AppKitPlaceholder(__func__); }
-- (NSInteger)runModalForDirectory:(nullable NSString *)path file:(nullable NSString *)name types:(nullable NSArray *)fileTypes { AppKitPlaceholder(__func__); }
-- (NSInteger)runModalForTypes:(nullable NSArray *)fileTypes { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSPageLayout (AppKitPlaceholders)
+- (void)beginSheetWithPrintInfo:(nonnull NSPrintInfo *)printInfo modalForWindow:(nonnull NSWindow *)docWindow delegate:(nullable id)delegate didEndSelector:(nullable SEL)didEndSelector contextInfo:(nullable void *)contextInfo { AppKitPlaceholder(__func__); }
 - (void)setAccessoryView:(null_unspecified NSView *)accessoryView { AppKitPlaceholder(__func__); }
 - (null_unspecified NSView *)accessoryView { AppKitPlaceholder(__func__); }
 - (void)readPrintInfo { AppKitPlaceholder(__func__); }
@@ -5382,11 +5001,26 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @end
 
 @implementation NSPrintInfo (AppKitPlaceholders)
+- (NSPrinter *)printer { AppKitPlaceholder(__func__); }
+- (void)setPrinter:(NSPrinter *)value { AppKitPlaceholder(__func__); }
++ (NSPrinter *)defaultPrinter { AppKitPlaceholder(__func__); }
+- (NSMutableDictionary<NSPrintInfoSettingKey,id> *)printSettings { AppKitPlaceholder(__func__); }
+- (nonnull void *)PMPrintSession { AppKitPlaceholder(__func__); }
+- (nonnull void *)PMPageFormat { AppKitPlaceholder(__func__); }
+- (nonnull void *)PMPrintSettings { AppKitPlaceholder(__func__); }
+- (void)updateFromPMPageFormat { AppKitPlaceholder(__func__); }
+- (void)updateFromPMPrintSettings { AppKitPlaceholder(__func__); }
+- (void)takeSettingsFromPDFInfo:(nonnull NSPDFInfo *)inPDFInfo { AppKitPlaceholder(__func__); }
 + (void)setDefaultPrinter:(nullable NSPrinter *)printer { AppKitPlaceholder(__func__); }
 + (NSSize)sizeForPaperName:(nullable NSPrinterPaperName)name { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSPrintOperation (AppKitPlaceholders)
++ (nonnull NSPrintOperation *)EPSOperationWithView:(nonnull NSView *)view insideRect:(NSRect)rect toData:(nonnull NSMutableData *)data printInfo:(nonnull NSPrintInfo *)printInfo { AppKitPlaceholder(__func__); }
++ (nonnull NSPrintOperation *)EPSOperationWithView:(nonnull NSView *)view insideRect:(NSRect)rect toPath:(nonnull NSString *)path printInfo:(nonnull NSPrintInfo *)printInfo { AppKitPlaceholder(__func__); }
++ (nonnull NSPrintOperation *)EPSOperationWithView:(nonnull NSView *)view insideRect:(NSRect)rect toData:(nullable NSMutableData *)data { AppKitPlaceholder(__func__); }
+- (NSPDFPanel *)PDFPanel { AppKitPlaceholder(__func__); }
+- (void)setPDFPanel:(NSPDFPanel *)value { AppKitPlaceholder(__func__); }
 - (void)setAccessoryView:(nullable NSView *)view { AppKitPlaceholder(__func__); }
 - (nullable NSView *)accessoryView { AppKitPlaceholder(__func__); }
 - (void)setJobStyleHint:(nullable NSString *)hint { AppKitPlaceholder(__func__); }
@@ -5396,6 +5030,7 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @end
 
 @implementation NSPrintPanel (AppKitPlaceholders)
+- (void)beginSheetWithPrintInfo:(nonnull NSPrintInfo *)printInfo modalForWindow:(nonnull NSWindow *)docWindow delegate:(nullable id)delegate didEndSelector:(nullable SEL)didEndSelector contextInfo:(nullable void *)contextInfo { AppKitPlaceholder(__func__); }
 - (void)setAccessoryView:(nullable NSView *)accessoryView { AppKitPlaceholder(__func__); }
 - (nullable NSView *)accessoryView { AppKitPlaceholder(__func__); }
 - (void)updateFromPrintInfo { AppKitPlaceholder(__func__); }
@@ -5469,16 +5104,8 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @end
 
 @implementation NSSavePanel (AppKitPlaceholders)
-- (nonnull NSString *)filename { AppKitPlaceholder(__func__); }
-- (nonnull NSString *)directory { AppKitPlaceholder(__func__); }
-- (void)setDirectory:(nullable NSString *)path { AppKitPlaceholder(__func__); }
-- (nullable NSString *)requiredFileType { AppKitPlaceholder(__func__); }
-- (void)setRequiredFileType:(nullable NSString *)type { AppKitPlaceholder(__func__); }
-- (void)beginSheetForDirectory:(nullable NSString *)path file:(nullable NSString *)name modalForWindow:(nullable NSWindow *)docWindow modalDelegate:(nullable id)delegate didEndSelector:(nullable SEL)didEndSelector contextInfo:(nullable void *)contextInfo { AppKitPlaceholder(__func__); }
-- (NSInteger)runModalForDirectory:(nullable NSString *)path file:(nullable NSString *)name { AppKitPlaceholder(__func__); }
-- (void)selectText:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (NSArray<NSString *> *)allowedFileTypes { AppKitPlaceholder(__func__); }
-- (void)setAllowedFileTypes:(NSArray<NSString *> *)value { AppKitPlaceholder(__func__); }
+- (NSUserInterfaceItemIdentifier)identifier { AppKitPlaceholder(__func__); }
+- (void)setIdentifier:(NSUserInterfaceItemIdentifier)value { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSScreen (AppKitPlaceholders)
@@ -5611,6 +5238,8 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @end
 
 @implementation NSSound (AppKitPlaceholders)
+- (void)setChannelMapping:(null_unspecified NSArray *)channelMapping { AppKitPlaceholder(__func__); }
+- (null_unspecified NSArray *)channelMapping { AppKitPlaceholder(__func__); }
 + (null_unspecified NSArray *)soundUnfilteredFileTypes { AppKitPlaceholder(__func__); }
 + (null_unspecified NSArray *)soundUnfilteredPasteboardTypes { AppKitPlaceholder(__func__); }
 @end
@@ -5982,20 +5611,12 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @end
 
 @implementation NSToolbar (AppKitPlaceholders)
-- (NSToolbarSizeMode)sizeMode { AppKitPlaceholder(__func__); }
-- (void)setSizeMode:(NSToolbarSizeMode)value { AppKitPlaceholder(__func__); }
-- (NSToolbarItemIdentifier)centeredItemIdentifier { AppKitPlaceholder(__func__); }
-- (void)setCenteredItemIdentifier:(NSToolbarItemIdentifier)value { AppKitPlaceholder(__func__); }
 - (NSView *)fullScreenAccessoryView { AppKitPlaceholder(__func__); }
 - (void)setFullScreenAccessoryView:(NSView *)value { AppKitPlaceholder(__func__); }
 - (CGFloat)fullScreenAccessoryViewMinHeight { AppKitPlaceholder(__func__); }
 - (void)setFullScreenAccessoryViewMinHeight:(CGFloat)value { AppKitPlaceholder(__func__); }
 - (CGFloat)fullScreenAccessoryViewMaxHeight { AppKitPlaceholder(__func__); }
 - (void)setFullScreenAccessoryViewMaxHeight:(CGFloat)value { AppKitPlaceholder(__func__); }
-- (BOOL)showsBaselineSeparator { AppKitPlaceholder(__func__); }
-- (void)setShowsBaselineSeparator:(BOOL)value { AppKitPlaceholder(__func__); }
-- (NSDictionary<NSString *,id> *)configurationDictionary { AppKitPlaceholder(__func__); }
-- (void)setConfigurationFromDictionary:(nonnull NSDictionary<NSString *,id> *)configDict { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSTouch (AppKitPlaceholders)
@@ -6390,7 +6011,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)setMiniwindowImage:(NSImage *)value { AppKitPlaceholder(__func__); }
 - (NSString *)miniwindowTitle { AppKitPlaceholder(__func__); }
 - (void)setMiniwindowTitle:(NSString *)value { AppKitPlaceholder(__func__); }
-- (NSDockTile *)dockTile { AppKitPlaceholder(__func__); }
 - (BOOL)isDocumentEdited { AppKitPlaceholder(__func__); }
 - (void)setDocumentEdited:(BOOL)value { AppKitPlaceholder(__func__); }
 - (BOOL)worksWhenModal { AppKitPlaceholder(__func__); }
@@ -6490,10 +6110,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (BOOL)autorecalculatesKeyViewLoop { AppKitPlaceholder(__func__); }
 - (void)setAutorecalculatesKeyViewLoop:(BOOL)value { AppKitPlaceholder(__func__); }
 - (void)recalculateKeyViewLoop { AppKitPlaceholder(__func__); }
-- (NSToolbar *)toolbar { AppKitPlaceholder(__func__); }
-- (void)setToolbar:(NSToolbar *)value { AppKitPlaceholder(__func__); }
-- (void)toggleToolbarShown:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)runToolbarCustomizationPalette:(nullable id)sender { AppKitPlaceholder(__func__); }
 - (BOOL)showsToolbarButton { AppKitPlaceholder(__func__); }
 - (void)setShowsToolbarButton:(BOOL)value { AppKitPlaceholder(__func__); }
 + (BOOL)allowsAutomaticWindowTabbing { AppKitPlaceholder(__func__); }
@@ -6645,7 +6261,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (BOOL)accessibilityDisplayShouldInvertColors { AppKitPlaceholder(__func__); }
 - (BOOL)isVoiceOverEnabled { AppKitPlaceholder(__func__); }
 - (BOOL)isSwitchControlEnabled { AppKitPlaceholder(__func__); }
-- (NSArray<NSRunningApplication *> *)runningApplications { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSBezierPath (AppKitProtocolStubs)
@@ -6945,6 +6560,16 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @implementation NSCursor (AppKitProtocolStubs)
 - (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 + (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
+@end
+
+@implementation NSDocument (AppKitProtocolStubs)
+- (NSOperationQueue *)presentedItemOperationQueue { AppKitPlaceholder(__func__); }
+- (void)restoreUserActivityState:(nonnull NSUserActivity *)userActivity { AppKitPlaceholder(__func__); }
+@end
+
+@implementation NSDocumentController (AppKitProtocolStubs)
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
++ (void)restoreWindowWithIdentifier:(nonnull NSUserInterfaceItemIdentifier)identifier state:(nonnull NSCoder *)state completionHandler:(nonnull void (^)(NSWindow * _Nullable __strong, NSError * _Nullable __strong))completionHandler { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSEvent (AppKitProtocolStubs)

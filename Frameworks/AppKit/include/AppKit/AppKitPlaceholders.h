@@ -421,6 +421,16 @@ enum __attribute__((swift_name("NSImage.DynamicRange"))) NSImageDynamicRange : N
  NSImageDynamicRangeHigh = 2
 };
 
+enum __attribute__((swift_name("NSPageLayout.Result"))) NSPageLayoutResult : NSInteger {
+ NSPageLayoutResultCancelled = 0,
+ NSPageLayoutResultChanged
+};
+
+enum __attribute__((swift_name("NSPrintPanel.Result"))) NSPrintPanelResult : NSInteger {
+ NSPrintPanelResultCancelled = 0,
+ NSPrintPanelResultPrinted
+};
+
 enum __attribute__((swift_name("NSScreen.TouchCapabilities"))) NSScreenTouchCapabilities : NSUInteger {
  NSScreenTouchCapabilitiesNone = 0,
  NSScreenTouchCapabilitiesMultiTouch = 1 << 0
@@ -1759,62 +1769,6 @@ __attribute__((swift_name("NSAccessibilityCustomRotor.ItemResult"))) @interface 
 - (nullable NSAccessibilityCustomRotorItemResult *)rotor:(nonnull NSAccessibilityCustomRotor *)rotor resultForSearchParameters:(nonnull NSAccessibilityCustomRotorSearchParameters *)searchParameters;
 @end
 
-@interface NSWorkspace : NSObject
-@property(readonly, strong, class) NSWorkspace * _Nonnull sharedWorkspace;
-@property(readonly, strong) NSNotificationCenter * _Nonnull notificationCenter;
-- (BOOL)openURL:(nonnull NSURL *)url;
-- (void)openURL:(nonnull NSURL *)url configuration:(nonnull NSWorkspaceOpenConfiguration *)configuration completionHandler:(void (^ _Nullable __strong)(NSRunningApplication * _Nullable __strong, NSError * _Nullable __strong))completionHandler;
-- (void)openURLs:(nonnull NSArray<NSURL *> *)urls withApplicationAtURL:(nonnull NSURL *)applicationURL configuration:(nonnull NSWorkspaceOpenConfiguration *)configuration completionHandler:(void (^ _Nullable __strong)(NSRunningApplication * _Nullable __strong, NSError * _Nullable __strong))completionHandler;
-- (void)openApplicationAtURL:(nonnull NSURL *)applicationURL configuration:(nonnull NSWorkspaceOpenConfiguration *)configuration completionHandler:(void (^ _Nullable __strong)(NSRunningApplication * _Nullable __strong, NSError * _Nullable __strong))completionHandler;
-- (BOOL)selectFile:(nullable NSString *)fullPath inFileViewerRootedAtPath:(nonnull NSString *)rootFullPath;
-- (void)activateFileViewerSelectingURLs:(nonnull NSArray<NSURL *> *)fileURLs;
-- (BOOL)showSearchResultsForQueryString:(nonnull NSString *)queryString;
-- (void)noteFileSystemChanged:(nonnull NSString *)path;
-- (BOOL)isFilePackageAtPath:(nonnull NSString *)fullPath;
-- (nonnull NSImage *)iconForFile:(nonnull NSString *)fullPath;
-- (nullable NSImage *)iconForFiles:(nonnull NSArray<NSString *> *)fullPaths;
-- (nonnull NSImage *)iconForContentType:(nonnull UTType *)contentType;
-- (BOOL)setIcon:(nullable NSImage *)image forFile:(nonnull NSString *)fullPath options:(NSWorkspaceIconCreationOptions)options;
-@property(readonly, copy) NSArray<NSString *> *fileLabels;
-@property(readonly, copy) NSArray<NSColor *> *fileLabelColors;
-- (void)recycleURLs:(nonnull NSArray<NSURL *> *)URLs completionHandler:(void (^ _Nullable __strong)(NSDictionary<NSURL *,NSURL *> * _Nonnull __strong, NSError * _Nullable __strong))handler;
-- (void)duplicateURLs:(nonnull NSArray<NSURL *> *)URLs completionHandler:(void (^ _Nullable __strong)(NSDictionary<NSURL *,NSURL *> * _Nonnull __strong, NSError * _Nullable __strong))handler;
-- (BOOL)getFileSystemInfoForPath:(nonnull NSString *)fullPath isRemovable:(nullable BOOL *)removableFlag isWritable:(nullable BOOL *)writableFlag isUnmountable:(nullable BOOL *)unmountableFlag description:(NSString * _Nullable __autoreleasing * _Nullable)description type:(NSString * _Nullable __autoreleasing * _Nullable)fileSystemType;
-- (BOOL)unmountAndEjectDeviceAtPath:(nonnull NSString *)path;
-- (BOOL)unmountAndEjectDeviceAtURL:(nonnull NSURL *)url error:(NSError *__autoreleasing _Nullable * _Nullable)error;
-- (NSInteger)extendPowerOffBy:(NSInteger)requested;
-- (void)hideOtherApplications;
-- (nullable NSURL *)URLForApplicationWithBundleIdentifier:(nonnull NSString *)bundleIdentifier;
-- (nonnull NSArray<NSURL *> *)URLsForApplicationsWithBundleIdentifier:(nonnull NSString *)bundleIdentifier;
-- (nullable NSURL *)URLForApplicationToOpenURL:(nonnull NSURL *)url;
-- (nonnull NSArray<NSURL *> *)URLsForApplicationsToOpenURL:(nonnull NSURL *)url;
-- (void)setDefaultApplicationAtURL:(nonnull NSURL *)applicationURL toOpenContentTypeOfFileAtURL:(nonnull NSURL *)url completionHandler:(void (^ _Nullable __strong)(NSError * _Nullable __strong))completionHandler;
-- (void)setDefaultApplicationAtURL:(nonnull NSURL *)applicationURL toOpenURLsWithScheme:(nonnull NSString *)urlScheme completionHandler:(void (^ _Nullable __strong)(NSError * _Nullable __strong))completionHandler;
-- (void)setDefaultApplicationAtURL:(nonnull NSURL *)applicationURL toOpenFileAtURL:(nonnull NSURL *)url completionHandler:(void (^ _Nullable __strong)(NSError * _Nullable __strong))completionHandler;
-- (nullable NSURL *)URLForApplicationToOpenContentType:(nonnull UTType *)contentType;
-- (nonnull NSArray<NSURL *> *)URLsForApplicationsToOpenContentType:(nonnull UTType *)contentType;
-- (void)setDefaultApplicationAtURL:(nonnull NSURL *)applicationURL toOpenContentType:(nonnull UTType *)contentType completionHandler:(void (^ _Nullable __strong)(NSError * _Nullable __strong))completionHandler;
-@property(readonly, strong, nullable) NSRunningApplication *frontmostApplication;
-@property(readonly, strong, nullable) NSRunningApplication *menuBarOwningApplication;
-@end
-
-__attribute__((swift_name("NSWorkspace.OpenConfiguration"))) @interface NSWorkspaceOpenConfiguration : NSObject<NSCopying>
-+ (nonnull instancetype)configuration;
-@property BOOL promptsUserIfNeeded;
-@property BOOL addsToRecentItems;
-@property BOOL activates;
-@property BOOL hides;
-@property BOOL hidesOthers;
-@property(getter=isForPrinting) BOOL forPrinting;
-@property BOOL createsNewApplicationInstance;
-@property BOOL allowsRunningApplicationSubstitution;
-@property(copy) NSArray<NSString *> * _Nonnull arguments;
-@property(copy) NSDictionary<NSString *,NSString *> * _Nonnull environment;
-@property(strong, nullable) NSAppleEventDescriptor *appleEvent;
-@property cpu_type_t architecture;
-@property BOOL requiresUniversalLinks;
-@end
-
 extern const NSWorkspaceDesktopImageOptionKey NSWorkspaceDesktopImageScalingKey;
 
 extern const NSWorkspaceDesktopImageOptionKey NSWorkspaceDesktopImageAllowClippingKey;
@@ -2165,33 +2119,6 @@ extern NSPasteboardType NSPICTPboardType;
 - (void)showContextMenuForSelection:(nullable id)sender;
 @end
 
-@interface NSRunningApplication : NSObject
-@property(readonly, getter=isTerminated) BOOL terminated;
-@property(readonly, getter=isFinishedLaunching) BOOL finishedLaunching;
-@property(readonly, getter=isHidden) BOOL hidden;
-@property(readonly, getter=isActive) BOOL active;
-@property(readonly) BOOL ownsMenuBar;
-@property(readonly) NSApplicationActivationPolicy activationPolicy;
-@property(readonly, copy, nullable) NSString *localizedName;
-@property(readonly, copy, nullable) NSString *bundleIdentifier;
-@property(readonly, copy, nullable) NSURL *bundleURL;
-@property(readonly, copy, nullable) NSURL *executableURL;
-@property(readonly) pid_t processIdentifier;
-@property(readonly, copy, nullable) NSDate *launchDate;
-@property(readonly, strong, nullable) NSImage *icon;
-@property(readonly) NSInteger executableArchitecture;
-- (BOOL)hide;
-- (BOOL)unhide;
-- (BOOL)activateFromApplication:(nonnull NSRunningApplication *)application options:(NSApplicationActivationOptions)options __attribute__((swift_name("activate(from:options:)")));
-- (BOOL)activateWithOptions:(NSApplicationActivationOptions)options;
-- (BOOL)terminate;
-- (BOOL)forceTerminate;
-+ (nonnull NSArray<NSRunningApplication *> *)runningApplicationsWithBundleIdentifier:(nonnull NSString *)bundleIdentifier;
-+ (nullable instancetype)runningApplicationWithProcessIdentifier:(pid_t)pid;
-@property(readonly, strong, class) __kindof NSRunningApplication * _Nonnull currentApplication;
-+ (void)terminateAutomaticallyTerminableApplications;
-@end
-
 @interface NSNib : NSObject<NSCoding>
 - (nullable instancetype)initWithNibNamed:(nonnull NSNibName)nibName bundle:(nullable NSBundle *)bundle;
 - (nonnull instancetype)initWithNibData:(nonnull NSData *)nibData bundle:(nullable NSBundle *)bundle;
@@ -2480,18 +2407,6 @@ extern NSNotificationName _Nonnull NSMenuDidBeginTrackingNotification;
 
 extern NSNotificationName _Nonnull NSMenuDidEndTrackingNotification;
 
-@interface NSPrinter : NSObject<NSCoding, NSCopying>
-@property(readonly, copy, class) NSArray<NSString *> * _Nonnull printerNames;
-@property(readonly, copy, class) NSArray<NSPrinterTypeName> * _Nonnull printerTypes;
-+ (nullable NSPrinter *)printerWithName:(nonnull NSString *)name;
-+ (nullable NSPrinter *)printerWithType:(nonnull NSPrinterTypeName)type;
-@property(readonly, copy) NSString * _Nonnull name;
-@property(readonly, copy) NSPrinterTypeName _Nonnull type;
-@property(readonly) NSInteger languageLevel;
-- (NSSize)pageSizeForPaper:(nonnull NSPrinterPaperName)paperName;
-@property(readonly, copy) NSDictionary<NSDeviceDescriptionKey,id> * _Nonnull deviceDescription;
-@end
-
 extern const NSPrintInfoAttributeKey _Nonnull NSPrintPaperName;
 
 extern const NSPrintInfoAttributeKey _Nonnull NSPrintPaperSize;
@@ -2551,48 +2466,6 @@ extern const NSPrintInfoAttributeKey NSPrintJobSavingURL;
 extern const NSPrintInfoAttributeKey NSPrintJobSavingFileNameExtensionHidden;
 
 extern const NSPrintInfoAttributeKey _Nonnull NSPrintHeaderAndFooter;
-
-extern const NSPrintJobDispositionValue _Nonnull NSPrintSpoolJob;
-
-extern const NSPrintJobDispositionValue _Nonnull NSPrintPreviewJob;
-
-extern const NSPrintJobDispositionValue _Nonnull NSPrintSaveJob;
-
-extern const NSPrintJobDispositionValue _Nonnull NSPrintCancelJob;
-
-@interface NSPrintInfo : NSObject<NSCoding, NSCopying>
-@property(strong, class) NSPrintInfo * _Nonnull sharedPrintInfo;
-- (nonnull instancetype)initWithDictionary:(nonnull NSDictionary<NSPrintInfoAttributeKey,id> *)attributes;
-- (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder;
-- (nonnull instancetype)init;
-- (nonnull NSMutableDictionary<NSPrintInfoAttributeKey,id> *)dictionary;
-@property(copy, nullable) NSPrinterPaperName paperName;
-@property NSSize paperSize;
-@property NSPaperOrientation orientation;
-@property CGFloat scalingFactor;
-@property CGFloat leftMargin;
-@property CGFloat rightMargin;
-@property CGFloat topMargin;
-@property CGFloat bottomMargin;
-@property(getter=isHorizontallyCentered) BOOL horizontallyCentered;
-@property(getter=isVerticallyCentered) BOOL verticallyCentered;
-@property NSPrintingPaginationMode horizontalPagination;
-@property NSPrintingPaginationMode verticalPagination;
-@property(copy) NSPrintJobDispositionValue _Nonnull jobDisposition;
-@property(copy) NSPrinter * _Nonnull printer;
-- (void)setUpPrintOperationDefaultValues;
-@property(readonly) NSRect imageablePageBounds;
-@property(readonly, copy, nullable) NSString *localizedPaperName;
-@property(readonly, strong, class, nullable) NSPrinter *defaultPrinter;
-@property(readonly, strong) NSMutableDictionary<NSPrintInfoSettingKey,id> *printSettings;
-- (nonnull void *)PMPrintSession;
-- (nonnull void *)PMPageFormat;
-- (nonnull void *)PMPrintSettings;
-- (void)updateFromPMPageFormat;
-- (void)updateFromPMPrintSettings;
-@property(getter=isSelectionOnly) BOOL selectionOnly;
-- (void)takeSettingsFromPDFInfo:(nonnull NSPDFInfo *)inPDFInfo;
-@end
 
 extern NSString *const NSPrintFormName;
 
@@ -2866,139 +2739,6 @@ extern NSBindingOption _Nonnull NSValueTransformerBindingOption;
 - (nonnull instancetype)initWithItem:(nonnull id)item title:(nullable NSString *)title imageProvider:(nullable NSItemProvider *)imageProvider iconProvider:(nullable NSItemProvider *)iconProvider;
 @end
 
-@interface NSDocument : NSObject<NSEditorRegistration, NSFilePresenter, NSMenuItemValidation, NSUserActivityRestoring, NSUserInterfaceValidations>
-- (nonnull instancetype)init;
-- (nullable instancetype)initWithType:(nonnull NSString *)typeName error:(NSError *__autoreleasing _Nullable * _Nullable)outError;
-+ (BOOL)canConcurrentlyReadDocumentsOfType:(nonnull NSString *)typeName;
-- (nullable instancetype)initWithContentsOfURL:(nonnull NSURL *)url ofType:(nonnull NSString *)typeName error:(NSError *__autoreleasing _Nullable * _Nullable)outError;
-- (nullable instancetype)initForURL:(nullable NSURL *)urlOrNil withContentsOfURL:(nonnull NSURL *)contentsURL ofType:(nonnull NSString *)typeName error:(NSError *__autoreleasing _Nullable * _Nullable)outError;
-@property(copy, nullable) NSString *fileType;
-@property(copy, nullable) NSURL *fileURL;
-@property(copy, nullable) NSDate *fileModificationDate;
-@property(getter=isDraft) BOOL draft;
-- (void)performActivityWithSynchronousWaiting:(BOOL)waitSynchronously usingBlock:(nonnull void (^)(void (^ _Nonnull __strong)(void)))block;
-- (void)continueActivityUsingBlock:(nonnull void (^)(void))block;
-- (void)continueAsynchronousWorkOnMainThreadUsingBlock:(nonnull void (^)(void))block;
-- (void)performSynchronousFileAccessUsingBlock:(nonnull void (^)(void))block;
-- (void)performAsynchronousFileAccessUsingBlock:(nonnull void (^)(void (^ _Nonnull __strong)(void)))block;
-- (void)revertDocumentToSaved:(nullable id)sender;
-- (BOOL)revertToContentsOfURL:(nonnull NSURL *)url ofType:(nonnull NSString *)typeName error:(NSError *__autoreleasing _Nullable * _Nullable)outError;
-- (BOOL)readFromURL:(nonnull NSURL *)url ofType:(nonnull NSString *)typeName error:(NSError *__autoreleasing _Nullable * _Nullable)outError;
-- (BOOL)readFromFileWrapper:(nonnull NSFileWrapper *)fileWrapper ofType:(nonnull NSString *)typeName error:(NSError *__autoreleasing _Nullable * _Nullable)outError;
-- (BOOL)readFromData:(nonnull NSData *)data ofType:(nonnull NSString *)typeName error:(NSError *__autoreleasing _Nullable * _Nullable)outError;
-@property(readonly, getter=isEntireFileLoaded) BOOL entireFileLoaded;
-- (BOOL)writeToURL:(nonnull NSURL *)url ofType:(nonnull NSString *)typeName error:(NSError *__autoreleasing _Nullable * _Nullable)outError;
-- (nullable NSFileWrapper *)fileWrapperOfType:(nonnull NSString *)typeName error:(NSError *__autoreleasing _Nullable * _Nullable)outError;
-- (nullable NSData *)dataOfType:(nonnull NSString *)typeName error:(NSError *__autoreleasing _Nullable * _Nullable)outError;
-- (void)unblockUserInteraction;
-@property(readonly) BOOL autosavingIsImplicitlyCancellable;
-- (BOOL)writeSafelyToURL:(nonnull NSURL *)url ofType:(nonnull NSString *)typeName forSaveOperation:(NSSaveOperationType)saveOperation error:(NSError *__autoreleasing _Nullable * _Nullable)outError;
-- (BOOL)writeToURL:(nonnull NSURL *)url ofType:(nonnull NSString *)typeName forSaveOperation:(NSSaveOperationType)saveOperation originalContentsURL:(nullable NSURL *)absoluteOriginalContentsURL error:(NSError *__autoreleasing _Nullable * _Nullable)outError;
-- (nullable NSDictionary<NSString *,id> *)fileAttributesToWriteToURL:(nonnull NSURL *)url ofType:(nonnull NSString *)typeName forSaveOperation:(NSSaveOperationType)saveOperation originalContentsURL:(nullable NSURL *)absoluteOriginalContentsURL error:(NSError *__autoreleasing _Nullable * _Nullable)outError;
-@property(readonly) BOOL keepBackupFile;
-@property(readonly, copy, nullable) NSURL *backupFileURL;
-- (void)saveDocument:(nullable id)sender;
-- (void)saveDocumentAs:(nullable id)sender;
-- (void)saveDocumentTo:(nullable id)sender;
-- (void)saveDocumentWithDelegate:(nullable id)delegate didSaveSelector:(nullable SEL)didSaveSelector contextInfo:(nullable void *)contextInfo;
-- (void)runModalSavePanelForSaveOperation:(NSSaveOperationType)saveOperation delegate:(nullable id)delegate didSaveSelector:(nullable SEL)didSaveSelector contextInfo:(nullable void *)contextInfo;
-@property(readonly) BOOL savePanelShowsFileFormatsControl;
-- (BOOL)prepareSavePanel:(nonnull NSSavePanel *)savePanel;
-@property(readonly) BOOL fileNameExtensionWasHiddenInLastRunSavePanel;
-@property(readonly, copy, nullable) NSString *fileTypeFromLastRunSavePanel;
-- (void)saveToURL:(nonnull NSURL *)url ofType:(nonnull NSString *)typeName forSaveOperation:(NSSaveOperationType)saveOperation delegate:(nullable id)delegate didSaveSelector:(nullable SEL)didSaveSelector contextInfo:(nullable void *)contextInfo;
-- (void)saveToURL:(nonnull NSURL *)url ofType:(nonnull NSString *)typeName forSaveOperation:(NSSaveOperationType)saveOperation completionHandler:(nonnull void (^)(NSError * _Nullable __strong))completionHandler;
-- (BOOL)canAsynchronouslyWriteToURL:(nonnull NSURL *)url ofType:(nonnull NSString *)typeName forSaveOperation:(NSSaveOperationType)saveOperation;
-- (BOOL)checkAutosavingSafetyAndReturnError:(NSError *__autoreleasing _Nullable * _Nullable)outError;
-- (void)scheduleAutosaving;
-@property(readonly) BOOL hasUnautosavedChanges;
-- (void)autosaveDocumentWithDelegate:(nullable id)delegate didAutosaveSelector:(nullable SEL)didAutosaveSelector contextInfo:(nullable void *)contextInfo;
-- (void)autosaveWithImplicitCancellability:(BOOL)autosavingIsImplicitlyCancellable completionHandler:(nonnull void (^)(NSError * _Nullable __strong))completionHandler;
-@property(readonly, class) BOOL autosavesInPlace;
-@property(readonly, class) BOOL preservesVersions;
-- (void)browseDocumentVersions:(nullable id)sender;
-@property(readonly, getter=isBrowsingVersions) BOOL browsingVersions;
-- (void)stopBrowsingVersionsWithCompletionHandler:(void (^ _Nullable __strong)(void))completionHandler;
-@property(readonly, class) BOOL autosavesDrafts;
-@property(readonly, copy, nullable) NSString *autosavingFileType;
-@property(copy, nullable) NSURL *autosavedContentsFileURL;
-- (void)canCloseDocumentWithDelegate:(nonnull id)delegate shouldCloseSelector:(nullable SEL)shouldCloseSelector contextInfo:(nullable void *)contextInfo;
-- (void)close;
-- (void)duplicateDocument:(nullable id)sender;
-- (void)duplicateDocumentWithDelegate:(nullable id)delegate didDuplicateSelector:(nullable SEL)didDuplicateSelector contextInfo:(nullable void *)contextInfo;
-- (nullable __kindof NSDocument *)duplicateAndReturnError:(NSError *__autoreleasing _Nullable * _Nullable)outError;
-- (void)renameDocument:(nullable id)sender;
-- (void)moveDocumentToUbiquityContainer:(nullable id)sender;
-- (void)moveDocument:(nullable id)sender;
-- (void)moveDocumentWithCompletionHandler:(void (^ _Nullable __strong)(BOOL))completionHandler;
-- (void)moveToURL:(nonnull NSURL *)url completionHandler:(void (^ _Nullable __strong)(NSError * _Nullable __strong))completionHandler;
-- (void)lockDocument:(nullable id)sender;
-- (void)unlockDocument:(nullable id)sender;
-- (void)lockDocumentWithCompletionHandler:(void (^ _Nullable __strong)(BOOL))completionHandler;
-- (void)lockWithCompletionHandler:(void (^ _Nullable __strong)(NSError * _Nullable __strong))completionHandler;
-- (void)unlockDocumentWithCompletionHandler:(void (^ _Nullable __strong)(BOOL))completionHandler;
-- (void)unlockWithCompletionHandler:(void (^ _Nullable __strong)(NSError * _Nullable __strong))completionHandler;
-@property(readonly, getter=isLocked) BOOL locked;
-- (void)runPageLayout:(nullable id)sender;
-- (void)runModalPageLayoutWithPrintInfo:(nonnull NSPrintInfo *)printInfo delegate:(nullable id)delegate didRunSelector:(nullable SEL)didRunSelector contextInfo:(nullable void *)contextInfo;
-- (BOOL)preparePageLayout:(nonnull NSPageLayout *)pageLayout;
-- (BOOL)shouldChangePrintInfo:(nonnull NSPrintInfo *)newPrintInfo;
-@property(copy) NSPrintInfo * _Nonnull printInfo;
-- (void)printDocument:(nullable id)sender;
-- (void)printDocumentWithSettings:(nonnull NSDictionary<NSPrintInfoAttributeKey,id> *)printSettings showPrintPanel:(BOOL)showPrintPanel delegate:(nullable id)delegate didPrintSelector:(nullable SEL)didPrintSelector contextInfo:(nullable void *)contextInfo;
-- (nullable NSPrintOperation *)printOperationWithSettings:(nonnull NSDictionary<NSPrintInfoAttributeKey,id> *)printSettings error:(NSError *__autoreleasing _Nullable * _Nullable)outError;
-- (void)runModalPrintOperation:(nonnull NSPrintOperation *)printOperation delegate:(nullable id)delegate didRunSelector:(nullable SEL)didRunSelector contextInfo:(nullable void *)contextInfo;
-- (void)saveDocumentToPDF:(nullable id)sender;
-@property(readonly, strong) NSPrintOperation *PDFPrintOperation;
-@property(readonly) BOOL allowsDocumentSharing;
-- (void)shareDocumentWithSharingService:(nonnull NSSharingService *)sharingService completionHandler:(void (^ _Nullable __strong)(BOOL))completionHandler;
-- (void)prepareSharingServicePicker:(nonnull NSSharingServicePicker *)sharingServicePicker;
-@property(copy, nullable) NSArray<id<NSPreviewRepresentableActivityItem>> *previewRepresentableActivityItems;
-@property(readonly, getter=isDocumentEdited) BOOL documentEdited;
-@property(readonly, getter=isInViewingMode) BOOL inViewingMode;
-- (void)updateChangeCount:(NSDocumentChangeType)change;
-- (nonnull id)changeCountTokenForSaveOperation:(NSSaveOperationType)saveOperation;
-- (void)updateChangeCountWithToken:(nonnull id)changeCountToken forSaveOperation:(NSSaveOperationType)saveOperation;
-@property(strong, nullable) NSUndoManager *undoManager;
-@property BOOL hasUndoManager;
-- (void)presentError:(nonnull NSError *)error modalForWindow:(nonnull NSWindow *)window delegate:(nullable id)delegate didPresentSelector:(nullable SEL)didPresentSelector contextInfo:(nullable void *)contextInfo;
-- (BOOL)presentError:(nonnull NSError *)error;
-- (nonnull NSError *)willPresentError:(nonnull NSError *)error;
-- (void)willNotPresentError:(nonnull NSError *)error;
-- (void)makeWindowControllers;
-@property(readonly, copy, nullable) NSNibName windowNibName;
-- (void)windowControllerWillLoadNib:(nonnull NSWindowController *)windowController;
-- (void)windowControllerDidLoadNib:(nonnull NSWindowController *)windowController;
-- (void)setWindow:(nullable NSWindow *)window;
-- (void)addWindowController:(nonnull NSWindowController *)windowController;
-- (void)removeWindowController:(nonnull NSWindowController *)windowController;
-- (void)showWindows;
-@property(readonly, copy) NSArray<__kindof NSWindowController *> * _Nonnull windowControllers;
-- (void)shouldCloseWindowController:(nonnull NSWindowController *)windowController delegate:(nullable id)delegate shouldCloseSelector:(nullable SEL)shouldCloseSelector contextInfo:(nullable void *)contextInfo;
-@property(copy, null_resettable) NSString *displayName;
-- (nonnull NSString *)defaultDraftName;
-@property(readonly, strong, nullable) NSWindow *windowForSheet;
-@property(readonly, copy, class) NSArray<NSString *> * _Nonnull readableTypes;
-@property(readonly, copy, class) NSArray<NSString *> * _Nonnull writableTypes;
-+ (BOOL)isNativeType:(nonnull NSString *)type;
-- (nonnull NSArray<NSString *> *)writableTypesForSaveOperation:(NSSaveOperationType)saveOperation;
-- (nullable NSString *)fileNameExtensionForType:(nonnull NSString *)typeName saveOperation:(NSSaveOperationType)saveOperation;
-- (BOOL)validateUserInterfaceItem:(nonnull id<NSValidatedUserInterfaceItem>)item;
-@property(readonly, class) BOOL usesUbiquitousStorage;
-@property(readonly, copy, nullable) NSURL *presentedItemURL;
-@property(readonly, strong) NSSet<NSURLResourceKey> *observedPresentedItemUbiquityAttributes;
-- (void)relinquishPresentedItemToReader:(nonnull void (^)(void (^ _Nullable __strong)(void)))reader;
-- (void)relinquishPresentedItemToWriter:(nonnull void (^)(void (^ _Nullable __strong)(void)))writer;
-- (void)savePresentedItemChangesWithCompletionHandler:(nonnull void (^)(NSError * _Nullable __strong))completionHandler;
-- (void)accommodatePresentedItemDeletionWithCompletionHandler:(nonnull void (^)(NSError * _Nullable __strong))completionHandler;
-- (void)presentedItemDidMoveToURL:(nonnull NSURL *)newURL;
-- (void)presentedItemDidChange;
-- (void)presentedItemDidChangeUbiquityAttributes:(nonnull NSSet<NSURLResourceKey> *)attributes;
-- (void)presentedItemDidGainVersion:(nonnull NSFileVersion *)version;
-- (void)presentedItemDidLoseVersion:(nonnull NSFileVersion *)version;
-- (void)presentedItemDidResolveConflictVersion:(nonnull NSFileVersion *)version;
-@end
-
 @protocol NSUserActivityRestoring<NSObject>
 @required
 - (void)restoreUserActivityState:(nonnull NSUserActivity *)userActivity;
@@ -3095,18 +2835,6 @@ extern NSNotificationName _Nonnull NSColorListDidChangeNotification;
 @protocol NSAccessibilityColor
 @required
 @property(readonly) NSString * _Nonnull accessibilityName;
-@end
-
-@interface NSHelpManager : NSObject
-@property(readonly, strong, class) NSHelpManager * _Nonnull sharedHelpManager;
-@property(getter=isContextHelpModeActive, class) BOOL contextHelpModeActive;
-- (void)setContextHelp:(nonnull NSAttributedString *)attrString forObject:(nonnull id)object;
-- (void)removeContextHelpForObject:(nonnull id)object;
-- (nullable NSAttributedString *)contextHelpForObject:(nonnull id)object;
-- (BOOL)showContextHelpForObject:(nonnull id)object locationHint:(NSPoint)pt;
-- (void)openHelpAnchor:(nonnull NSHelpAnchorName)anchor inBook:(nullable NSHelpBookName)book;
-- (void)findString:(nonnull NSString *)query inBook:(nullable NSHelpBookName)book;
-- (BOOL)registerBooksInBundle:(nonnull NSBundle *)bundle;
 @end
 
 extern NSNotificationName _Nonnull NSContextHelpModeDidActivateNotification;
@@ -3812,22 +3540,6 @@ __attribute__((swift_name("NSCollectionViewDiffableDataSourceReference"))) @inte
 @property(copy, nullable) NSCollectionViewDiffableDataSourceSupplementaryViewProvider supplementaryViewProvider;
 @end
 
-@interface NSDockTile : NSObject
-@property(readonly) NSSize size;
-@property(strong, nullable) NSView *contentView;
-- (void)display;
-@property BOOL showsApplicationBadge;
-@property(copy, nullable) NSString *badgeLabel;
-@property(readonly, weak) id _Nullable owner;
-@end
-
-@protocol NSDockTilePlugIn<NSObject>
-@required
-- (void)setDockTile:(nullable NSDockTile *)dockTile;
-@optional
-- (nullable NSMenu *)dockMenu;
-@end
-
 @interface NSFontDescriptor : NSObject<NSCopying, NSSecureCoding>
 @property(readonly, copy, nullable) NSString *postscriptName;
 @property(readonly) CGFloat pointSize;
@@ -4115,12 +3827,6 @@ extern const NSNotificationName NSWindowWillExitVersionBrowserNotification;
 extern const NSNotificationName NSWindowDidExitVersionBrowserNotification;
 
 extern const NSNotificationName NSWindowDidChangeOcclusionStateNotification;
-
-@interface NSPanel : NSWindow
-@property(getter=isFloatingPanel) BOOL floatingPanel;
-@property BOOL becomesKeyOnlyIfNeeded;
-@property BOOL worksWhenModal;
-@end
 
 extern NSInteger NSRunAlertPanelRelativeToWindow( NSString *title, NSString *msgFormat, NSString *defaultButton, NSString *alternateButton, NSString *otherButton, NSWindow *docWindow, ...);
 
@@ -4490,13 +4196,6 @@ extern NSNotificationName _Nonnull NSBrowserColumnConfigurationDidChangeNotifica
 @property(strong, nullable) NSImage *alternateImage;
 @end
 
-@interface NSCachedImageRep : NSImageRep
-- (id)initWithWindow:(NSWindow *)win rect:(NSRect)rect;
-- (id)initWithSize:(NSSize)size depth:(NSWindowDepth)depth separate:(BOOL)flag alpha:(BOOL)alpha;
-- (NSWindow *)window;
-- (NSRect)rect;
-@end
-
 @interface NSCIImageRep : NSImageRep
 + (nonnull instancetype)imageRepWithCIImage:(nonnull CIImage *)image;
 - (nonnull instancetype)initWithCIImage:(nonnull CIImage *)image;
@@ -4596,65 +4295,10 @@ extern NSNotificationName _Nonnull NSColorPanelColorDidChangeNotification;
 @property CGFloat maximumLinearExposure;
 @end
 
-@interface NSCustomImageRep : NSImageRep
-- (nonnull instancetype)initWithSize:(NSSize)size flipped:(BOOL)drawingHandlerShouldBeCalledWithFlippedContext drawingHandler:(nonnull BOOL (^)(NSRect))drawingHandler;
-@property(readonly, copy, nullable) BOOL (^drawingHandler)(NSRect);
-- (nonnull instancetype)initWithDrawSelector:(nonnull SEL)selector delegate:(nonnull id)delegate;
-@property(readonly, nullable) SEL drawSelector;
-@property(readonly, weak, nullable) id delegate;
-@end
-
 @interface NSCustomTouchBarItem : NSTouchBarItem
 @property(readwrite, strong) __kindof NSView * _Nonnull view;
 @property(readwrite, strong, nullable) __kindof NSViewController *viewController;
 @property(readwrite, copy, null_resettable) NSString *customizationLabel;
-@end
-
-@interface NSDocumentController : NSObject<NSCoding, NSMenuItemValidation, NSUserInterfaceValidations, NSWindowRestoration>
-@property(readonly, strong, class) __kindof NSDocumentController * _Nonnull sharedDocumentController;
-- (nonnull instancetype)init;
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
-@property(readonly, copy) NSArray<__kindof NSDocument *> * _Nonnull documents;
-@property(readonly, strong, nullable) __kindof NSDocument *currentDocument;
-@property(readonly, copy, nullable) NSString *currentDirectory;
-- (nullable __kindof NSDocument *)documentForURL:(nonnull NSURL *)url;
-- (nullable __kindof NSDocument *)documentForWindow:(nonnull NSWindow *)window;
-- (void)addDocument:(nonnull NSDocument *)document;
-- (void)removeDocument:(nonnull NSDocument *)document;
-- (void)newDocument:(nullable id)sender;
-- (nullable __kindof NSDocument *)openUntitledDocumentAndDisplay:(BOOL)displayDocument error:(NSError *__autoreleasing _Nullable * _Nullable)outError;
-- (nullable __kindof NSDocument *)makeUntitledDocumentOfType:(nonnull NSString *)typeName error:(NSError *__autoreleasing _Nullable * _Nullable)outError;
-- (void)openDocument:(nullable id)sender;
-- (nullable NSArray<NSURL *> *)URLsFromRunningOpenPanel;
-- (NSInteger)runModalOpenPanel:(nonnull NSOpenPanel *)openPanel forTypes:(nullable NSArray<NSString *> *)types;
-- (void)beginOpenPanelWithCompletionHandler:(nonnull void (^)(NSArray<NSURL *> * _Nullable __strong))completionHandler;
-- (void)beginOpenPanel:(nonnull NSOpenPanel *)openPanel forTypes:(nullable NSArray<NSString *> *)inTypes completionHandler:(nonnull void (^)(NSInteger))completionHandler;
-- (void)openDocumentWithContentsOfURL:(nonnull NSURL *)url display:(BOOL)displayDocument completionHandler:(nonnull void (^)(NSDocument * _Nullable __strong, BOOL, NSError * _Nullable __strong))completionHandler;
-- (nullable __kindof NSDocument *)makeDocumentWithContentsOfURL:(nonnull NSURL *)url ofType:(nonnull NSString *)typeName error:(NSError *__autoreleasing _Nullable * _Nullable)outError;
-- (void)reopenDocumentForURL:(nullable NSURL *)urlOrNil withContentsOfURL:(nonnull NSURL *)contentsURL display:(BOOL)displayDocument completionHandler:(nonnull void (^)(NSDocument * _Nullable __strong, BOOL, NSError * _Nullable __strong))completionHandler;
-- (nullable __kindof NSDocument *)makeDocumentForURL:(nullable NSURL *)urlOrNil withContentsOfURL:(nonnull NSURL *)contentsURL ofType:(nonnull NSString *)typeName error:(NSError *__autoreleasing _Nullable * _Nullable)outError;
-@property NSTimeInterval autosavingDelay;
-- (void)saveAllDocuments:(nullable id)sender;
-@property(readonly) BOOL hasEditedDocuments;
-- (void)reviewUnsavedDocumentsWithAlertTitle:(nullable NSString *)title cancellable:(BOOL)cancellable delegate:(nullable id)delegate didReviewAllSelector:(nullable SEL)didReviewAllSelector contextInfo:(nullable void *)contextInfo;
-- (void)closeAllDocumentsWithDelegate:(nullable id)delegate didCloseAllSelector:(nullable SEL)didCloseAllSelector contextInfo:(nullable void *)contextInfo;
-- (nullable __kindof NSDocument *)duplicateDocumentWithContentsOfURL:(nonnull NSURL *)url copying:(BOOL)duplicateByCopying displayName:(nullable NSString *)displayNameOrNil error:(NSError *__autoreleasing _Nullable * _Nullable)outError;
-@property(readonly) BOOL allowsAutomaticShareMenu;
-- (nonnull NSMenuItem *)standardShareMenuItem;
-- (void)presentError:(nonnull NSError *)error modalForWindow:(nonnull NSWindow *)window delegate:(nullable id)delegate didPresentSelector:(nullable SEL)didPresentSelector contextInfo:(nullable void *)contextInfo;
-- (BOOL)presentError:(nonnull NSError *)error;
-- (nonnull NSError *)willPresentError:(nonnull NSError *)error;
-@property(readonly) NSUInteger maximumRecentDocumentCount;
-- (void)clearRecentDocuments:(nullable id)sender;
-- (void)noteNewRecentDocument:(nonnull NSDocument *)document;
-- (void)noteNewRecentDocumentURL:(nonnull NSURL *)url;
-@property(readonly, copy) NSArray<NSURL *> * _Nonnull recentDocumentURLs;
-@property(readonly, nullable) NSString *defaultType;
-- (nullable NSString *)typeForContentsOfURL:(nonnull NSURL *)url error:(NSError *__autoreleasing _Nullable * _Nullable)outError;
-@property(readonly, copy) NSArray<NSString *> * _Nonnull documentClassNames;
-- (nullable Class)documentClassForType:(nonnull NSString *)typeName;
-- (nullable NSString *)displayNameForType:(nonnull NSString *)typeName;
-- (BOOL)validateUserInterfaceItem:(nonnull id<NSValidatedUserInterfaceItem>)item;
 @end
 
 extern const NSDraggingImageComponentKey NSDraggingImageComponentIconKey;
@@ -4709,14 +4353,6 @@ extern const NSDraggingImageComponentKey NSDraggingImageComponentLabelKey;
 @property(readonly, copy) NSArray<NSString *> * _Nonnull fileTypes;
 @property(readonly, copy) NSArray<NSString *> * _Nonnull fileNames;
 - (void)receivePromisedFilesAtDestination:(nonnull NSURL *)destinationDir options:(nonnull NSDictionary *)options operationQueue:(nonnull NSOperationQueue *)operationQueue reader:(nonnull void (^)(NSURL * _Nonnull __strong, NSError * _Nullable __strong))reader;
-@end
-
-@interface NSEPSImageRep : NSImageRep
-+ (nullable instancetype)imageRepWithData:(nonnull NSData *)epsData;
-- (nullable instancetype)initWithData:(nonnull NSData *)epsData;
-@property(readonly) NSRect boundingBox;
-@property(readonly, copy) NSData * _Nonnull EPSRepresentation;
-- (void)prepareGState;
 @end
 
 @interface NSGroupTouchBarItem : NSTouchBarItem
@@ -5369,25 +5005,6 @@ extern const NSSharingServiceName NSSharingServiceNamePostVideoOnTudou;
 
 extern const NSSharingServiceName NSSharingServiceNameCloudSharing;
 
-@interface NSSharingService : NSObject
-@property(weak, nullable) id<NSSharingServiceDelegate> delegate;
-@property(readonly, copy) NSString * _Nonnull title;
-@property(readonly, strong) NSImage * _Nonnull image;
-@property(readonly, strong, nullable) NSImage *alternateImage;
-@property(copy) NSString *menuItemTitle;
-@property(copy, nullable) NSArray<NSString *> *recipients;
-@property(copy, nullable) NSString *subject;
-@property(readonly, copy, nullable) NSString *messageBody;
-@property(readonly, copy, nullable) NSURL *permanentLink;
-@property(readonly, copy, nullable) NSString *accountName;
-@property(readonly, copy, nullable) NSArray<NSURL *> *attachmentFileURLs;
-+ (nonnull NSArray<NSSharingService *> *)sharingServicesForItems:(nonnull NSArray *)items;
-+ (nullable NSSharingService *)sharingServiceNamed:(nonnull NSSharingServiceName)serviceName;
-- (nonnull instancetype)initWithTitle:(nonnull NSString *)title image:(nonnull NSImage *)image alternateImage:(nullable NSImage *)alternateImage handler:(nonnull void (^)(void))block;
-- (BOOL)canPerformWithItems:(nullable NSArray *)items;
-- (void)performWithItems:(nonnull NSArray *)items;
-@end
-
 @protocol NSSharingServiceDelegate<NSObject>
 @optional
 - (void)sharingService:(nonnull NSSharingService *)sharingService willShareItems:(nonnull NSArray *)items;
@@ -5405,14 +5022,6 @@ extern const NSSharingServiceName NSSharingServiceNameCloudSharing;
 - (NSCloudKitSharingServiceOptions)optionsForSharingService:(nonnull NSSharingService *)cloudKitSharingService shareProvider:(nonnull NSItemProvider *)provider;
 - (void)sharingService:(nonnull NSSharingService *)sharingService didSaveShare:(nonnull CKShare *)share;
 - (void)sharingService:(nonnull NSSharingService *)sharingService didStopSharing:(nonnull CKShare *)share;
-@end
-
-@interface NSSharingServicePicker : NSObject
-@property(weak, nullable) id<NSSharingServicePickerDelegate> delegate;
-- (nonnull instancetype)initWithItems:(nonnull NSArray *)items;
-- (void)showRelativeToRect:(NSRect)rect ofView:(nonnull NSView *)view preferredEdge:(NSRectEdge)preferredEdge;
-- (void)close;
-@property(readonly) NSMenuItem *standardShareMenuItem;
 @end
 
 @protocol NSSharingServicePickerDelegate<NSObject>
@@ -5834,38 +5443,6 @@ extern const CGFloat NSSplitViewControllerAutomaticDimension;
 @property(strong) NSScrollEdgeEffectStyle *preferredScrollEdgeEffectStyle;
 @end
 
-@interface NSSavePanel : NSPanel
-+ (nonnull NSSavePanel *)savePanel;
-@property(readonly, copy, nullable) NSURL *URL;
-@property(copy, nullable) NSUserInterfaceItemIdentifier identifier;
-@property(copy, nullable) NSURL *directoryURL;
-@property(copy) NSArray<UTType *> *allowedContentTypes;
-@property BOOL allowsOtherFileTypes;
-@property(copy, nullable) UTType *currentContentType;
-@property(strong, nullable) NSView *accessoryView;
-@property(weak, nullable) id<NSOpenSavePanelDelegate> delegate;
-@property(readonly, getter=isExpanded) BOOL expanded;
-@property BOOL canCreateDirectories;
-@property BOOL canSelectHiddenExtension;
-@property(getter=isExtensionHidden) BOOL extensionHidden;
-@property BOOL treatsFilePackagesAsDirectories;
-@property(copy, null_resettable) NSString *prompt;
-@property(copy, null_resettable) NSString *title;
-@property(copy, null_resettable) NSString *nameFieldLabel;
-@property(copy) NSString *nameFieldStringValue;
-@property(copy, null_resettable) NSString *message;
-@property BOOL showsHiddenFiles;
-@property BOOL showsTagField;
-@property(copy, nullable) NSArray<NSString *> *tagNames;
-@property BOOL showsContentTypes;
-- (void)validateVisibleColumns;
-- (void)ok:(nullable id)sender;
-- (void)cancel:(nullable id)sender;
-- (void)beginSheetModalForWindow:(nonnull NSWindow *)window completionHandler:(nonnull void (^)(NSModalResponse))handler;
-- (void)beginWithCompletionHandler:(nonnull void (^)(NSModalResponse))handler;
-- (NSModalResponse)runModal;
-@end
-
 @protocol NSOpenSavePanelDelegate<NSObject>
 @optional
 - (BOOL)panel:(nonnull id)sender shouldEnableURL:(nonnull NSURL *)url;
@@ -5876,30 +5453,6 @@ extern const CGFloat NSSplitViewControllerAutomaticDimension;
 - (void)panelSelectionDidChange:(nullable id)sender;
 - (nullable NSString *)panel:(nonnull id)sender displayNameForType:(nonnull UTType *)type;
 - (void)panel:(nonnull id)sender didSelectType:(nullable UTType *)type;
-@end
-
-@interface NSOpenPanel : NSSavePanel
-+ (nonnull NSOpenPanel *)openPanel;
-@property(readonly, copy) NSArray<NSURL *> * _Nonnull URLs;
-@property BOOL resolvesAliases;
-@property BOOL allowsMultipleSelection;
-@property BOOL canChooseFiles;
-@property BOOL canChooseDirectories;
-@property BOOL canResolveUbiquitousConflicts;
-@property BOOL canDownloadUbiquitousContents;
-@property(getter=isAccessoryViewDisclosed) BOOL accessoryViewDisclosed;
-@end
-
-@interface NSPageLayout : NSObject
-+ (nonnull NSPageLayout *)pageLayout;
-- (void)addAccessoryController:(nonnull NSViewController *)accessoryController;
-- (void)removeAccessoryController:(nonnull NSViewController *)accessoryController;
-@property(readonly, copy) NSArray<__kindof NSViewController *> *accessoryControllers;
-- (void)beginSheetUsingPrintInfo:(nonnull NSPrintInfo *)printInfo onWindow:(nonnull NSWindow *)parentWindow completionHandler:(void (^ _Nullable __strong)(NSPageLayoutResult))handler;
-- (void)beginSheetWithPrintInfo:(nonnull NSPrintInfo *)printInfo modalForWindow:(nonnull NSWindow *)docWindow delegate:(nullable id)delegate didEndSelector:(nullable SEL)didEndSelector contextInfo:(nullable void *)contextInfo;
-- (NSInteger)runModalWithPrintInfo:(nonnull NSPrintInfo *)printInfo;
-- (NSInteger)runModal;
-@property(readonly, strong, nullable) NSPrintInfo *printInfo;
 @end
 
 @interface NSPopoverTouchBarItem : NSTouchBarItem
@@ -6028,38 +5581,6 @@ extern NSNotificationName _Nonnull NSPopUpButtonWillPopUpNotification;
 
 extern NSExceptionName _Nonnull NSPrintOperationExistsException;
 
-@interface NSPrintOperation : NSObject
-+ (nonnull NSPrintOperation *)printOperationWithView:(nonnull NSView *)view printInfo:(nonnull NSPrintInfo *)printInfo;
-+ (nonnull NSPrintOperation *)PDFOperationWithView:(nonnull NSView *)view insideRect:(NSRect)rect toData:(nonnull NSMutableData *)data printInfo:(nonnull NSPrintInfo *)printInfo;
-+ (nonnull NSPrintOperation *)PDFOperationWithView:(nonnull NSView *)view insideRect:(NSRect)rect toPath:(nonnull NSString *)path printInfo:(nonnull NSPrintInfo *)printInfo;
-+ (nonnull NSPrintOperation *)EPSOperationWithView:(nonnull NSView *)view insideRect:(NSRect)rect toData:(nonnull NSMutableData *)data printInfo:(nonnull NSPrintInfo *)printInfo;
-+ (nonnull NSPrintOperation *)EPSOperationWithView:(nonnull NSView *)view insideRect:(NSRect)rect toPath:(nonnull NSString *)path printInfo:(nonnull NSPrintInfo *)printInfo;
-+ (nonnull NSPrintOperation *)printOperationWithView:(nonnull NSView *)view;
-+ (nonnull NSPrintOperation *)PDFOperationWithView:(nonnull NSView *)view insideRect:(NSRect)rect toData:(nonnull NSMutableData *)data;
-+ (nonnull NSPrintOperation *)EPSOperationWithView:(nonnull NSView *)view insideRect:(NSRect)rect toData:(nullable NSMutableData *)data;
-@property(strong, class, nullable) NSPrintOperation *currentOperation;
-@property(readonly, getter=isCopyingOperation) BOOL copyingOperation;
-@property(readonly) NSPrintRenderingQuality preferredRenderingQuality;
-@property(copy, nullable) NSString *jobTitle;
-@property BOOL showsPrintPanel;
-@property BOOL showsProgressPanel;
-@property(strong) NSPrintPanel * _Nonnull printPanel;
-@property(strong) NSPDFPanel *PDFPanel;
-@property BOOL canSpawnSeparateThread;
-@property NSPrintingPageOrder pageOrder;
-- (void)runOperationModalForWindow:(nonnull NSWindow *)docWindow delegate:(nullable id)delegate didRunSelector:(nullable SEL)didRunSelector contextInfo:(nullable void *)contextInfo;
-- (BOOL)runOperation;
-@property(readonly, strong, nullable) NSView *view;
-@property(copy) NSPrintInfo * _Nonnull printInfo;
-@property(readonly, strong, nullable) NSGraphicsContext *context;
-@property(readonly) NSRange pageRange;
-@property(readonly) NSInteger currentPage;
-- (nullable NSGraphicsContext *)createContext;
-- (void)destroyContext;
-- (BOOL)deliverResult;
-- (void)cleanUpOperation;
-@end
-
 extern const NSPrintPanelJobStyleHint _Nonnull NSPrintPhotoJobStyleHint;
 
 extern const NSPrintPanelJobStyleHint NSPrintAllPresetsJobStyleHint;
@@ -6075,23 +5596,6 @@ extern const NSPrintPanelAccessorySummaryKey NSPrintPanelAccessorySummaryItemDes
 - (nonnull NSArray<NSDictionary<NSPrintPanelAccessorySummaryKey,NSString *> *> *)localizedSummaryItems;
 @optional
 - (nonnull NSSet<NSString *> *)keyPathsForValuesAffectingPreview;
-@end
-
-@interface NSPrintPanel : NSObject
-+ (nonnull NSPrintPanel *)printPanel;
-- (void)addAccessoryController:(nonnull NSViewController<NSPrintPanelAccessorizing> *)accessoryController;
-- (void)removeAccessoryController:(nonnull NSViewController<NSPrintPanelAccessorizing> *)accessoryController;
-@property(readonly, copy) NSArray<__kindof NSViewController *> *accessoryControllers;
-@property NSPrintPanelOptions options;
-- (void)setDefaultButtonTitle:(nullable NSString *)defaultButtonTitle;
-- (nullable NSString *)defaultButtonTitle;
-@property(copy, nullable) NSHelpAnchorName helpAnchor;
-@property(copy, nullable) NSPrintPanelJobStyleHint jobStyleHint;
-- (void)beginSheetUsingPrintInfo:(nonnull NSPrintInfo *)printInfo onWindow:(nonnull NSWindow *)parentWindow completionHandler:(void (^ _Nullable __strong)(NSPrintPanelResult))handler;
-- (void)beginSheetWithPrintInfo:(nonnull NSPrintInfo *)printInfo modalForWindow:(nonnull NSWindow *)docWindow delegate:(nullable id)delegate didEndSelector:(nullable SEL)didEndSelector contextInfo:(nullable void *)contextInfo;
-- (NSInteger)runModalWithPrintInfo:(nonnull NSPrintInfo *)printInfo;
-- (NSInteger)runModal;
-@property(readonly, strong) NSPrintInfo *printInfo;
 @end
 
 @interface NSPDFInfo : NSObject<NSCoding, NSCopying>
@@ -7082,34 +6586,6 @@ extern NSNotificationName NSTextStorageDidProcessEditingNotification;
 @property(readonly, copy, class) NSCharacterSet * _Nonnull defaultTokenizingCharacterSet;
 @end
 
-extern const NSToolbarUserInfoKey NSToolbarItemKey;
-
-extern const NSToolbarUserInfoKey NSToolbarNewIndexKey;
-
-@interface NSToolbar : NSObject
-- (nonnull instancetype)initWithIdentifier:(nonnull NSToolbarIdentifier)identifier;
-- (nonnull instancetype)init;
-- (void)insertItemWithItemIdentifier:(nonnull NSToolbarItemIdentifier)itemIdentifier atIndex:(NSInteger)index;
-- (void)removeItemAtIndex:(NSInteger)index;
-- (void)removeItemWithItemIdentifier:(nonnull NSToolbarItemIdentifier)itemIdentifier __attribute__((swift_name("removeItem(identifier:)")));
-@property(weak, nullable) id<NSToolbarDelegate> delegate;
-@property(getter=isVisible) BOOL visible;
-- (void)runCustomizationPalette:(nullable id)sender;
-@property(readonly) BOOL customizationPaletteIsRunning;
-@property NSToolbarDisplayMode displayMode;
-@property(copy, nullable) NSToolbarItemIdentifier selectedItemIdentifier;
-@property BOOL allowsUserCustomization;
-@property BOOL allowsDisplayModeCustomization;
-@property(readonly, copy) NSToolbarIdentifier _Nonnull identifier;
-@property(readonly, copy) NSArray<__kindof NSToolbarItem *> * _Nonnull items;
-@property(readonly, copy, nullable) NSArray<__kindof NSToolbarItem *> *visibleItems;
-@property(copy) NSArray<NSToolbarItemIdentifier> * _Nonnull itemIdentifiers;
-@property(copy) NSSet<NSToolbarItemIdentifier> * _Nonnull centeredItemIdentifiers;
-@property BOOL autosavesConfiguration;
-- (void)validateVisibleItems;
-@property BOOL allowsExtensionItems;
-@end
-
 @protocol NSToolbarDelegate<NSObject>
 @optional
 - (nullable NSToolbarItem *)toolbar:(nonnull NSToolbar *)toolbar itemForItemIdentifier:(nonnull NSToolbarItemIdentifier)itemIdentifier willBeInsertedIntoToolbar:(BOOL)flag;
@@ -7122,41 +6598,6 @@ extern const NSToolbarUserInfoKey NSToolbarNewIndexKey;
 - (void)toolbarDidRemoveItem:(nonnull NSNotification *)notification;
 @end
 
-extern NSNotificationName NSToolbarWillAddItemNotification;
-
-extern NSNotificationName NSToolbarDidRemoveItemNotification;
-
-@interface NSToolbarItem : NSObject<NSCopying, NSMenuItemValidation, NSValidatedUserInterfaceItem>
-- (nonnull instancetype)initWithItemIdentifier:(nonnull NSToolbarItemIdentifier)itemIdentifier;
-@property(readonly, copy) NSToolbarItemIdentifier _Nonnull itemIdentifier;
-@property(readonly, weak, nullable) NSToolbar *toolbar;
-@property(copy) NSString * _Nonnull label;
-@property(copy) NSString * _Nonnull paletteLabel;
-@property(copy) NSSet<NSString *> *possibleLabels;
-@property(copy, nullable) NSString *toolTip;
-@property(strong, nullable) NSMenuItem *menuFormRepresentation;
-@property NSInteger tag;
-@property(weak, nullable) id target;
-@property(nullable) SEL action;
-@property(getter=isEnabled) BOOL enabled;
-@property(strong, nullable) NSImage *image;
-@property(copy) NSString * _Nonnull title;
-@property(getter=isBordered) BOOL bordered;
-@property(copy, nullable) NSColor *backgroundTintColor;
-@property NSToolbarItemStyle style;
-@property(getter=isNavigational) BOOL navigational;
-@property(strong, nullable) NSView *view;
-@property(readonly, getter=isVisible) BOOL visible;
-@property(getter=isHidden) BOOL hidden;
-@property NSSize minSize;
-@property NSSize maxSize;
-@property NSToolbarItemVisibilityPriority visibilityPriority;
-@property(copy, nullable) NSItemBadge *badge;
-- (void)validate;
-@property BOOL autovalidates;
-@property(readonly) BOOL allowsDuplicatesInToolbar;
-@end
-
 @protocol NSToolbarItemValidation<NSObject>
 @required
 - (BOOL)validateToolbarItem:(nonnull NSToolbarItem *)item;
@@ -7166,32 +6607,6 @@ extern NSNotificationName NSToolbarDidRemoveItemNotification;
 @required
 - (nullable CKShare *)cloudShareForUserInterfaceItem:(nonnull id<NSValidatedUserInterfaceItem>)item;
 @end
-
-extern NSToolbarItemIdentifier NSToolbarSpaceItemIdentifier;
-
-extern NSToolbarItemIdentifier NSToolbarFlexibleSpaceItemIdentifier;
-
-extern NSToolbarItemIdentifier NSToolbarShowColorsItemIdentifier;
-
-extern NSToolbarItemIdentifier NSToolbarShowFontsItemIdentifier;
-
-extern NSToolbarItemIdentifier NSToolbarPrintItemIdentifier;
-
-extern NSToolbarItemIdentifier _Nonnull NSToolbarToggleSidebarItemIdentifier;
-
-extern NSToolbarItemIdentifier _Nonnull NSToolbarToggleInspectorItemIdentifier;
-
-extern NSToolbarItemIdentifier NSToolbarCloudSharingItemIdentifier;
-
-extern NSToolbarItemIdentifier NSToolbarWritingToolsItemIdentifier;
-
-extern NSToolbarItemIdentifier NSToolbarSidebarTrackingSeparatorItemIdentifier;
-
-extern NSToolbarItemIdentifier NSToolbarInspectorTrackingSeparatorItemIdentifier;
-
-extern NSToolbarItemIdentifier NSToolbarSeparatorItemIdentifier;
-
-extern NSToolbarItemIdentifier NSToolbarCustomizeToolbarItemIdentifier;
 
 @interface NSTrackingSeparatorToolbarItem : NSToolbarItem
 + (nonnull instancetype)trackingSeparatorToolbarItemWithIdentifier:(nonnull NSToolbarItemIdentifier)identifier splitView:(nonnull NSSplitView *)splitView dividerIndex:(NSInteger)dividerIndex;
@@ -8297,32 +7712,6 @@ extern NSString *NSInterfaceStyleDefault;
 
 extern const NSPasteboardType _Nonnull NSSoundPboardType;
 
-@interface NSSound : NSObject<NSCopying, NSPasteboardReading, NSPasteboardWriting, NSSecureCoding>
-+ (nullable NSSound *)soundNamed:(nonnull NSSoundName)name;
-- (nullable instancetype)initWithContentsOfURL:(nonnull NSURL *)url byReference:(BOOL)byRef;
-- (nullable instancetype)initWithContentsOfFile:(nonnull NSString *)path byReference:(BOOL)byRef;
-- (nullable instancetype)initWithData:(nonnull NSData *)data;
-- (BOOL)setName:(nullable NSSoundName)string;
-@property(readonly, copy, nullable) NSSoundName name;
-+ (BOOL)canInitWithPasteboard:(nonnull NSPasteboard *)pasteboard;
-@property(readonly, copy, class) NSArray<NSString *> *soundUnfilteredTypes;
-- (nullable instancetype)initWithPasteboard:(nonnull NSPasteboard *)pasteboard;
-- (void)writeToPasteboard:(nonnull NSPasteboard *)pasteboard;
-- (BOOL)play;
-- (BOOL)pause;
-- (BOOL)resume;
-- (BOOL)stop;
-@property(readonly, getter=isPlaying) BOOL playing;
-@property(weak, nullable) id<NSSoundDelegate> delegate;
-@property(readonly) NSTimeInterval duration;
-@property float volume;
-@property NSTimeInterval currentTime;
-@property BOOL loops;
-@property(copy, nullable) NSSoundPlaybackDeviceIdentifier playbackDeviceIdentifier;
-- (void)setChannelMapping:(null_unspecified NSArray *)channelMapping;
-- (null_unspecified NSArray *)channelMapping;
-@end
-
 @protocol NSSoundDelegate<NSObject>
 @optional
 - (void)sound:(nonnull NSSound *)sound didFinishPlaying:(BOOL)flag;
@@ -8333,15 +7722,6 @@ extern const NSPasteboardType _Nonnull NSSoundPboardType;
 - (nullable instancetype)init;
 - (nullable instancetype)initWithMovie:(nonnull QTMovie *)movie;
 - (nullable QTMovie *)QTMovie;
-@end
-
-@interface NSPDFImageRep : NSImageRep
-+ (nullable instancetype)imageRepWithData:(nonnull NSData *)pdfData;
-- (nullable instancetype)initWithData:(nonnull NSData *)pdfData;
-@property(readonly, strong) NSData * _Nonnull PDFRepresentation;
-@property(readonly) NSRect bounds;
-@property NSInteger currentPage;
-@property(readonly) NSInteger pageCount;
 @end
 
 @interface NSDrawer : NSResponder<NSAccessibility, NSAccessibilityElement>
@@ -8454,18 +7834,6 @@ extern void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor
 - (void)prepareOpenGL;
 @property BOOL wantsBestResolutionOpenGLSurface;
 @property BOOL wantsExtendedDynamicRangeOpenGLSurface;
-@end
-
-@interface NSToolbarItemGroup : NSToolbarItem
-+ (nonnull instancetype)groupWithItemIdentifier:(nonnull NSToolbarItemIdentifier)itemIdentifier titles:(nonnull NSArray<NSString *> *)titles selectionMode:(NSToolbarItemGroupSelectionMode)selectionMode labels:(nullable NSArray<NSString *> *)labels target:(nullable id)target action:(nullable SEL)action;
-+ (nonnull instancetype)groupWithItemIdentifier:(nonnull NSToolbarItemIdentifier)itemIdentifier images:(nonnull NSArray<NSImage *> *)images selectionMode:(NSToolbarItemGroupSelectionMode)selectionMode labels:(nullable NSArray<NSString *> *)labels target:(nullable id)target action:(nullable SEL)action;
-@property(copy) NSArray<__kindof NSToolbarItem *> * _Nonnull subitems;
-@property NSToolbarItemGroupControlRepresentation controlRepresentation;
-@property NSToolbarItemGroupSelectionMode selectionMode;
-@property NSToolbarItemGroupRole role;
-@property NSInteger selectedIndex;
-- (void)setSelected:(BOOL)selected atIndex:(NSInteger)index;
-- (BOOL)isSelectedAtIndex:(NSInteger)index;
 @end
 
 @interface NSMenuToolbarItem : NSToolbarItem
@@ -9573,6 +8941,12 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @interface NSCursor (AppKitProtocols) <NSSecureCoding>
 @end
 
+@interface NSDocument (AppKitProtocols) <NSEditorRegistration, NSFilePresenter, NSMenuItemValidation, NSUserActivityRestoring, NSUserInterfaceValidations>
+@end
+
+@interface NSDocumentController (AppKitProtocols) <NSCoding, NSMenuItemValidation, NSUserInterfaceValidations, NSWindowRestoration>
+@end
+
 @interface NSEvent (AppKitProtocols) <NSCoding, NSCopying>
 @end
 
@@ -9696,12 +9070,8 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 - (nonnull NSModalSession)beginModalSessionForWindow:(nonnull NSWindow *)window;
 - (NSModalResponse)runModalSession:(nonnull NSModalSession)session;
 - (void)endModalSession:(nonnull NSModalSession)session;
-- (NSInteger)requestUserAttention:(NSRequestUserAttentionType)requestType;
-- (void)cancelUserAttentionRequest:(NSInteger)request;
 - (void)enumerateWindowsWithOptions:(NSWindowListOptions)options usingBlock:(nonnull void (^)(NSWindow * _Nonnull __strong, BOOL * _Nonnull))block;
 - (void)preventWindowOrdering;
-@property(strong, null_resettable) NSImage *applicationIconImage;
-@property(readonly, strong) NSDockTile *dockTile;
 - (void)reportException:(nonnull NSException *)exception;
 + (void)detachDrawingThread:(nonnull SEL)selector toTarget:(nonnull id)target withObject:(nullable id)argument;
 - (void)replyToOpenOrPrint:(NSApplicationDelegateReply)reply;
@@ -9862,7 +9232,6 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 + (BOOL)loadNibFile:(null_unspecified NSString *)fileName externalNameTable:(null_unspecified NSDictionary *)context withZone:(null_unspecified NSZone *)zone;
 + (BOOL)loadNibNamed:(null_unspecified NSString *)nibName owner:(null_unspecified id)owner;
 - (BOOL)loadNibFile:(null_unspecified NSString *)fileName externalNameTable:(null_unspecified NSDictionary *)context withZone:(null_unspecified NSZone *)zone;
-- (nullable NSString *)pathForSoundResource:(nonnull NSSoundName)name;
 @end
 
 @interface NSButton (AppKitPlaceholders)
@@ -10086,28 +9455,59 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @end
 
 @interface NSDocument (AppKitPlaceholders)
-@property(readonly) BOOL shouldRunSavePanelWithAccessoryView;
-- (BOOL)saveToURL:(nonnull NSURL *)url ofType:(nonnull NSString *)typeName forSaveOperation:(NSSaveOperationType)saveOperation error:(NSError *__autoreleasing _Nullable * _Nullable)outError;
-- (nullable NSData *)dataRepresentationOfType:(nonnull NSString *)type;
-- (nullable NSDictionary *)fileAttributesToWriteToFile:(nonnull NSString *)fullDocumentPath ofType:(nonnull NSString *)documentTypeName saveOperation:(NSSaveOperationType)saveOperationType;
-- (nullable NSString *)fileName;
-- (nullable NSFileWrapper *)fileWrapperRepresentationOfType:(nonnull NSString *)type;
-- (nullable id)initWithContentsOfFile:(nonnull NSString *)absolutePath ofType:(nonnull NSString *)typeName;
-- (nullable id)initWithContentsOfURL:(nonnull NSURL *)url ofType:(nonnull NSString *)typeName;
-- (BOOL)loadDataRepresentation:(nonnull NSData *)data ofType:(nonnull NSString *)type;
-- (BOOL)loadFileWrapperRepresentation:(nonnull NSFileWrapper *)wrapper ofType:(nonnull NSString *)type;
-- (void)printShowingPrintPanel:(BOOL)flag;
-- (BOOL)readFromFile:(nonnull NSString *)fileName ofType:(nonnull NSString *)type;
-- (BOOL)readFromURL:(nonnull NSURL *)url ofType:(nonnull NSString *)type;
-- (BOOL)revertToSavedFromFile:(nonnull NSString *)fileName ofType:(nonnull NSString *)type;
-- (BOOL)revertToSavedFromURL:(nonnull NSURL *)url ofType:(nonnull NSString *)type;
-- (NSInteger)runModalPageLayoutWithPrintInfo:(nonnull NSPrintInfo *)printInfo;
-- (void)saveToFile:(nonnull NSString *)fileName saveOperation:(NSSaveOperationType)saveOperation delegate:(nullable id)delegate didSaveSelector:(nullable SEL)didSaveSelector contextInfo:(nullable void *)contextInfo;
-- (void)setFileName:(nullable NSString *)fileName;
-- (BOOL)writeToFile:(nonnull NSString *)fileName ofType:(nonnull NSString *)type;
-- (BOOL)writeToFile:(nonnull NSString *)fullDocumentPath ofType:(nonnull NSString *)documentTypeName originalFile:(nullable NSString *)fullOriginalDocumentPath saveOperation:(NSSaveOperationType)saveOperationType;
-- (BOOL)writeToURL:(nonnull NSURL *)url ofType:(nonnull NSString *)type;
-- (BOOL)writeWithBackupToFile:(nonnull NSString *)fullDocumentPath ofType:(nonnull NSString *)documentTypeName saveOperation:(NSSaveOperationType)saveOperationType;
+- (void)performActivityWithSynchronousWaiting:(BOOL)waitSynchronously usingBlock:(nonnull void (^)(void (^ _Nonnull __strong)(void)))block;
+- (void)continueActivityUsingBlock:(nonnull void (^)(void))block;
+- (void)continueAsynchronousWorkOnMainThreadUsingBlock:(nonnull void (^)(void))block;
+- (void)performSynchronousFileAccessUsingBlock:(nonnull void (^)(void))block;
+- (void)performAsynchronousFileAccessUsingBlock:(nonnull void (^)(void (^ _Nonnull __strong)(void)))block;
+- (void)unblockUserInteraction;
+@property(readonly) BOOL autosavingIsImplicitlyCancellable;
+@property(readonly) BOOL savePanelShowsFileFormatsControl;
+- (void)browseDocumentVersions:(nullable id)sender;
+@property(readonly, getter=isBrowsingVersions) BOOL browsingVersions;
+- (void)stopBrowsingVersionsWithCompletionHandler:(void (^ _Nullable __strong)(void))completionHandler;
+- (void)duplicateDocument:(nullable id)sender;
+- (void)duplicateDocumentWithDelegate:(nullable id)delegate didDuplicateSelector:(nullable SEL)didDuplicateSelector contextInfo:(nullable void *)contextInfo;
+- (nullable __kindof NSDocument *)duplicateAndReturnError:(NSError *__autoreleasing _Nullable * _Nullable)outError;
+- (void)renameDocument:(nullable id)sender;
+- (void)moveDocumentToUbiquityContainer:(nullable id)sender;
+- (void)moveDocument:(nullable id)sender;
+- (void)moveDocumentWithCompletionHandler:(void (^ _Nullable __strong)(BOOL))completionHandler;
+- (void)moveToURL:(nonnull NSURL *)url completionHandler:(void (^ _Nullable __strong)(NSError * _Nullable __strong))completionHandler;
+- (void)lockDocument:(nullable id)sender;
+- (void)unlockDocument:(nullable id)sender;
+- (void)lockDocumentWithCompletionHandler:(void (^ _Nullable __strong)(BOOL))completionHandler;
+- (void)lockWithCompletionHandler:(void (^ _Nullable __strong)(NSError * _Nullable __strong))completionHandler;
+- (void)unlockDocumentWithCompletionHandler:(void (^ _Nullable __strong)(BOOL))completionHandler;
+- (void)unlockWithCompletionHandler:(void (^ _Nullable __strong)(NSError * _Nullable __strong))completionHandler;
+@property(readonly, getter=isLocked) BOOL locked;
+- (void)runPageLayout:(nullable id)sender;
+- (void)runModalPageLayoutWithPrintInfo:(nonnull NSPrintInfo *)printInfo delegate:(nullable id)delegate didRunSelector:(nullable SEL)didRunSelector contextInfo:(nullable void *)contextInfo;
+- (BOOL)preparePageLayout:(nonnull NSPageLayout *)pageLayout;
+- (void)printDocument:(nullable id)sender;
+- (void)printDocumentWithSettings:(nonnull NSDictionary<NSPrintInfoAttributeKey,id> *)printSettings showPrintPanel:(BOOL)showPrintPanel delegate:(nullable id)delegate didPrintSelector:(nullable SEL)didPrintSelector contextInfo:(nullable void *)contextInfo;
+- (nullable NSPrintOperation *)printOperationWithSettings:(nonnull NSDictionary<NSPrintInfoAttributeKey,id> *)printSettings error:(NSError *__autoreleasing _Nullable * _Nullable)outError;
+- (void)runModalPrintOperation:(nonnull NSPrintOperation *)printOperation delegate:(nullable id)delegate didRunSelector:(nullable SEL)didRunSelector contextInfo:(nullable void *)contextInfo;
+- (void)saveDocumentToPDF:(nullable id)sender;
+@property(readonly, strong) NSPrintOperation *PDFPrintOperation;
+@property(readonly) BOOL allowsDocumentSharing;
+- (void)shareDocumentWithSharingService:(nonnull NSSharingService *)sharingService completionHandler:(void (^ _Nullable __strong)(BOOL))completionHandler;
+- (void)prepareSharingServicePicker:(nonnull NSSharingServicePicker *)sharingServicePicker;
+@property(copy, nullable) NSArray<id<NSPreviewRepresentableActivityItem>> *previewRepresentableActivityItems;
+- (void)presentError:(nonnull NSError *)error modalForWindow:(nonnull NSWindow *)window delegate:(nullable id)delegate didPresentSelector:(nullable SEL)didPresentSelector contextInfo:(nullable void *)contextInfo;
+- (void)shouldCloseWindowController:(nonnull NSWindowController *)windowController delegate:(nullable id)delegate shouldCloseSelector:(nullable SEL)shouldCloseSelector contextInfo:(nullable void *)contextInfo;
+@property(readonly, copy, nullable) NSURL *presentedItemURL;
+@property(readonly, strong) NSSet<NSURLResourceKey> *observedPresentedItemUbiquityAttributes;
+- (void)relinquishPresentedItemToReader:(nonnull void (^)(void (^ _Nullable __strong)(void)))reader;
+- (void)relinquishPresentedItemToWriter:(nonnull void (^)(void (^ _Nullable __strong)(void)))writer;
+- (void)savePresentedItemChangesWithCompletionHandler:(nonnull void (^)(NSError * _Nullable __strong))completionHandler;
+- (void)accommodatePresentedItemDeletionWithCompletionHandler:(nonnull void (^)(NSError * _Nullable __strong))completionHandler;
+- (void)presentedItemDidMoveToURL:(nonnull NSURL *)newURL;
+- (void)presentedItemDidChange;
+- (void)presentedItemDidChangeUbiquityAttributes:(nonnull NSSet<NSURLResourceKey> *)attributes;
+- (void)presentedItemDidGainVersion:(nonnull NSFileVersion *)version;
+- (void)presentedItemDidLoseVersion:(nonnull NSFileVersion *)version;
+- (void)presentedItemDidResolveConflictVersion:(nonnull NSFileVersion *)version;
 @property(strong, nullable) NSUserActivity *userActivity;
 - (void)updateUserActivityState:(nonnull NSUserActivity *)activity;
 @property(copy) NSString * _Nonnull lastComponentOfFileName;
@@ -10125,20 +9525,10 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @end
 
 @interface NSDocumentController (AppKitPlaceholders)
-- (nullable id)openDocumentWithContentsOfURL:(nonnull NSURL *)url display:(BOOL)displayDocument error:(NSError *__autoreleasing _Nullable * _Nullable)outError;
-- (BOOL)reopenDocumentForURL:(nullable NSURL *)url withContentsOfURL:(nonnull NSURL *)contentsURL error:(NSError *__autoreleasing _Nullable * _Nullable)outError;
-- (nullable NSArray *)fileExtensionsFromType:(nonnull NSString *)typeName;
-- (nullable NSString *)typeFromFileExtension:(nonnull NSString *)fileNameExtensionOrHFSFileType;
-- (nullable id)documentForFileName:(nonnull NSString *)fileName;
-- (nullable NSArray *)fileNamesFromRunningOpenPanel;
-- (nullable id)makeDocumentWithContentsOfFile:(nonnull NSString *)fileName ofType:(nonnull NSString *)type;
-- (nullable id)makeDocumentWithContentsOfURL:(nonnull NSURL *)url ofType:(null_unspecified NSString *)type;
-- (nullable id)makeUntitledDocumentOfType:(nonnull NSString *)type;
-- (nullable id)openDocumentWithContentsOfFile:(nonnull NSString *)fileName display:(BOOL)display;
-- (nullable id)openDocumentWithContentsOfURL:(nonnull NSURL *)url display:(BOOL)display;
-- (nullable id)openUntitledDocumentOfType:(nonnull NSString *)type display:(BOOL)display;
-- (void)setShouldCreateUI:(BOOL)flag;
-- (BOOL)shouldCreateUI;
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
+@property(readonly) BOOL allowsAutomaticShareMenu;
+- (nonnull NSMenuItem *)standardShareMenuItem;
+- (void)presentError:(nonnull NSError *)error modalForWindow:(nonnull NSWindow *)window delegate:(nullable id)delegate didPresentSelector:(nullable SEL)didPresentSelector contextInfo:(nullable void *)contextInfo;
 @end
 
 @interface NSEvent (AppKitPlaceholders)
@@ -10653,15 +10043,8 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 - (void)setTextureImageToPixelBuffer:(nonnull NSOpenGLPixelBuffer *)pixelBuffer colorBuffer:(GLenum)source;
 @end
 
-@interface NSOpenPanel (AppKitPlaceholders)
-- (nonnull NSArray *)filenames;
-- (void)beginSheetForDirectory:(nullable NSString *)path file:(nullable NSString *)name types:(nullable NSArray *)fileTypes modalForWindow:(nullable NSWindow *)docWindow modalDelegate:(nullable id)delegate didEndSelector:(nullable SEL)didEndSelector contextInfo:(nullable void *)contextInfo;
-- (void)beginForDirectory:(nullable NSString *)path file:(nullable NSString *)name types:(nullable NSArray *)fileTypes modelessDelegate:(nullable id)delegate didEndSelector:(nullable SEL)didEndSelector contextInfo:(nullable void *)contextInfo;
-- (NSInteger)runModalForDirectory:(nullable NSString *)path file:(nullable NSString *)name types:(nullable NSArray *)fileTypes;
-- (NSInteger)runModalForTypes:(nullable NSArray *)fileTypes;
-@end
-
 @interface NSPageLayout (AppKitPlaceholders)
+- (void)beginSheetWithPrintInfo:(nonnull NSPrintInfo *)printInfo modalForWindow:(nonnull NSWindow *)docWindow delegate:(nullable id)delegate didEndSelector:(nullable SEL)didEndSelector contextInfo:(nullable void *)contextInfo;
 - (void)setAccessoryView:(null_unspecified NSView *)accessoryView;
 - (null_unspecified NSView *)accessoryView;
 - (void)readPrintInfo;
@@ -10714,11 +10097,24 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @end
 
 @interface NSPrintInfo (AppKitPlaceholders)
+@property(copy) NSPrinter * _Nonnull printer;
+@property(readonly, strong, class, nullable) NSPrinter *defaultPrinter;
+@property(readonly, strong) NSMutableDictionary<NSPrintInfoSettingKey,id> *printSettings;
+- (nonnull void *)PMPrintSession;
+- (nonnull void *)PMPageFormat;
+- (nonnull void *)PMPrintSettings;
+- (void)updateFromPMPageFormat;
+- (void)updateFromPMPrintSettings;
+- (void)takeSettingsFromPDFInfo:(nonnull NSPDFInfo *)inPDFInfo;
 + (void)setDefaultPrinter:(nullable NSPrinter *)printer;
 + (NSSize)sizeForPaperName:(nullable NSPrinterPaperName)name;
 @end
 
 @interface NSPrintOperation (AppKitPlaceholders)
++ (nonnull NSPrintOperation *)EPSOperationWithView:(nonnull NSView *)view insideRect:(NSRect)rect toData:(nonnull NSMutableData *)data printInfo:(nonnull NSPrintInfo *)printInfo;
++ (nonnull NSPrintOperation *)EPSOperationWithView:(nonnull NSView *)view insideRect:(NSRect)rect toPath:(nonnull NSString *)path printInfo:(nonnull NSPrintInfo *)printInfo;
++ (nonnull NSPrintOperation *)EPSOperationWithView:(nonnull NSView *)view insideRect:(NSRect)rect toData:(nullable NSMutableData *)data;
+@property(strong) NSPDFPanel *PDFPanel;
 - (void)setAccessoryView:(nullable NSView *)view;
 - (nullable NSView *)accessoryView;
 - (void)setJobStyleHint:(nullable NSString *)hint;
@@ -10728,6 +10124,7 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @end
 
 @interface NSPrintPanel (AppKitPlaceholders)
+- (void)beginSheetWithPrintInfo:(nonnull NSPrintInfo *)printInfo modalForWindow:(nonnull NSWindow *)docWindow delegate:(nullable id)delegate didEndSelector:(nullable SEL)didEndSelector contextInfo:(nullable void *)contextInfo;
 - (void)setAccessoryView:(nullable NSView *)accessoryView;
 - (nullable NSView *)accessoryView;
 - (void)updateFromPrintInfo;
@@ -10796,15 +10193,9 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @end
 
 @interface NSSavePanel (AppKitPlaceholders)
-- (nonnull NSString *)filename;
-- (nonnull NSString *)directory;
-- (void)setDirectory:(nullable NSString *)path;
-- (nullable NSString *)requiredFileType;
-- (void)setRequiredFileType:(nullable NSString *)type;
-- (void)beginSheetForDirectory:(nullable NSString *)path file:(nullable NSString *)name modalForWindow:(nullable NSWindow *)docWindow modalDelegate:(nullable id)delegate didEndSelector:(nullable SEL)didEndSelector contextInfo:(nullable void *)contextInfo;
-- (NSInteger)runModalForDirectory:(nullable NSString *)path file:(nullable NSString *)name;
-- (void)selectText:(nullable id)sender;
-@property(copy, nullable) NSArray<NSString *> *allowedFileTypes;
+@property(copy, nullable) NSUserInterfaceItemIdentifier identifier;
+@property(weak, nullable) id<NSOpenSavePanelDelegate> delegate;
+@property(copy, null_resettable) NSString *title;
 @end
 
 @interface NSScreen (AppKitPlaceholders)
@@ -10924,6 +10315,8 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @end
 
 @interface NSSound (AppKitPlaceholders)
+- (void)setChannelMapping:(null_unspecified NSArray *)channelMapping;
+- (null_unspecified NSArray *)channelMapping;
 + (null_unspecified NSArray *)soundUnfilteredFileTypes;
 + (null_unspecified NSArray *)soundUnfilteredPasteboardTypes;
 @end
@@ -11209,14 +10602,9 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @end
 
 @interface NSToolbar (AppKitPlaceholders)
-@property NSToolbarSizeMode sizeMode;
-@property(copy, nullable) NSToolbarItemIdentifier centeredItemIdentifier;
 @property(strong, nullable) NSView *fullScreenAccessoryView;
 @property CGFloat fullScreenAccessoryViewMinHeight;
 @property CGFloat fullScreenAccessoryViewMaxHeight;
-@property BOOL showsBaselineSeparator;
-@property(readonly, copy) NSDictionary<NSString *,id> *configurationDictionary;
-- (void)setConfigurationFromDictionary:(nonnull NSDictionary<NSString *,id> *)configDict;
 @end
 
 @interface NSTouch (AppKitPlaceholders)
@@ -11558,7 +10946,6 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 - (void)orderWindow:(NSWindowOrderingMode)place relativeTo:(NSInteger)otherWin;
 @property(strong, nullable) NSImage *miniwindowImage;
 @property(copy, null_resettable) NSString *miniwindowTitle;
-@property(readonly, strong) NSDockTile *dockTile;
 @property(getter=isDocumentEdited) BOOL documentEdited;
 @property(readonly) BOOL worksWhenModal;
 @property BOOL preventsApplicationTerminationWhenModal;
@@ -11635,9 +11022,6 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 - (void)enableKeyEquivalentForDefaultButtonCell;
 @property BOOL autorecalculatesKeyViewLoop;
 - (void)recalculateKeyViewLoop;
-@property(strong, nullable) NSToolbar *toolbar;
-- (void)toggleToolbarShown:(nullable id)sender;
-- (void)runToolbarCustomizationPalette:(nullable id)sender;
 @property BOOL showsToolbarButton;
 @property(class) BOOL allowsAutomaticWindowTabbing;
 @property(readonly, class) NSWindowUserTabbingPreference userTabbingPreference;
@@ -11777,7 +11161,6 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @property(readonly) BOOL accessibilityDisplayShouldInvertColors;
 @property(readonly, getter=isVoiceOverEnabled) BOOL voiceOverEnabled;
 @property(readonly, getter=isSwitchControlEnabled) BOOL switchControlEnabled;
-@property(readonly, copy) NSArray<NSRunningApplication *> *runningApplications;
 @end
 
 NS_ASSUME_NONNULL_END

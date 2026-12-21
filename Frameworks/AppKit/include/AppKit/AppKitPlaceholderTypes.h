@@ -68,7 +68,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSButtonCell;
 @class NSButtonTouchBarItem;
 @class NSCIImageRep;
-@class NSCachedImageRep;
 @class NSCalendar;
 @class NSCandidateListTouchBarItem;
 @class NSCell;
@@ -114,7 +113,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSControl;
 @class NSController;
 @class NSCursor;
-@class NSCustomImageRep;
 @class NSCustomTouchBarItem;
 @class NSData;
 @class NSDataAsset;
@@ -127,12 +125,10 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSDiffableDataSourceSnapshot;
 @class NSDockTile;
 @class NSDocument;
-@class NSDocumentController;
 @class NSDraggingImageComponent;
 @class NSDraggingItem;
 @class NSDraggingSession;
 @class NSDrawer;
-@class NSEPSImageRep;
 @class NSEntityDescription;
 @class NSError;
 @class NSEvent;
@@ -162,7 +158,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSGridView;
 @class NSGroupTouchBarItem;
 @class NSHapticFeedbackManager;
-@class NSHelpManager;
 @class NSImage;
 @class NSImageCell;
 @class NSImageRep;
@@ -218,7 +213,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSOperationQueue;
 @class NSOrthography;
 @class NSOutlineView;
-@class NSPDFImageRep;
 @class NSPDFInfo;
 @class NSPDFPanel;
 @class NSPICTImageRep;
@@ -367,7 +361,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSTokenFieldCell;
 @class NSToolbar;
 @class NSToolbarItem;
-@class NSToolbarItemGroup;
 @class NSTouch;
 @class NSTouchBar;
 @class NSTouchBarItem;
@@ -396,7 +389,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSWindowController;
 @class NSWindowTab;
 @class NSWindowTabGroup;
-@class NSWorkspace;
 @class NSWorkspaceAuthorization;
 @class NSWorkspaceOpenConfiguration;
 @class NSWritingToolsCoordinator;
@@ -455,7 +447,6 @@ NS_ASSUME_NONNULL_BEGIN
 @protocol NSComboBoxDataSource;
 @protocol NSComboBoxDelegate;
 @protocol NSDatePickerCellDelegate;
-@protocol NSDockTilePlugIn;
 @protocol NSDraggingDestination;
 @protocol NSDraggingInfo;
 @protocol NSDraggingSource;
@@ -1849,8 +1840,6 @@ enum NSVerticalDirections : NSUInteger {
  NSVerticalDirectionsAll = (NSVerticalDirectionsUp | NSVerticalDirectionsDown)
 };
 
-static const NSAppKitVersion NSAppKitVersionNumberWithDockTilePlugInSupport = 1001.;
-
 typedef uint32_t NSFontSymbolicTraits;
 
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSFontDescriptor.SymbolicTraits"))) NSFontDescriptorSymbolicTraits : uint32_t;
@@ -2653,11 +2642,6 @@ enum __attribute__((enum_extensibility(open))) NSPageLayoutResult : NSInteger;
 
 typedef enum NSPageLayoutResult NSPageLayoutResult;
 
-enum __attribute__((swift_name("NSPageLayout.Result"))) NSPageLayoutResult : NSInteger {
- NSPageLayoutResultCancelled = 0,
- NSPageLayoutResultChanged
-};
-
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSPopUpButton.ArrowPosition"))) NSPopUpArrowPosition : NSUInteger;
 typedef enum NSPopUpArrowPosition NSPopUpArrowPosition __attribute__((swift_name("NSPopUpButton.ArrowPosition")));
 enum __attribute__((swift_name("NSPopUpButton.ArrowPosition"))) NSPopUpArrowPosition : NSUInteger {
@@ -2685,11 +2669,6 @@ enum __attribute__((swift_name("NSPrintOperation.RenderingQuality"))) NSPrintRen
 enum __attribute__((enum_extensibility(open))) NSPrintPanelResult : NSInteger;
 
 typedef enum NSPrintPanelResult NSPrintPanelResult;
-
-enum __attribute__((swift_name("NSPrintPanel.Result"))) NSPrintPanelResult : NSInteger {
- NSPrintPanelResultCancelled = 0,
- NSPrintPanelResultPrinted
-};
 
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSPrintPanel.Options"))) NSPrintPanelOptions : NSUInteger;
 typedef enum NSPrintPanelOptions NSPrintPanelOptions __attribute__((swift_name("NSPrintPanel.Options")));
@@ -3177,45 +3156,6 @@ static const NSTokenStyle NSPlainTextTokenStyle = NSTokenStyleNone;
 
 static const NSTokenStyle NSRoundedTokenStyle = NSTokenStyleRounded;
 
-typedef NSString *NSToolbarIdentifier __attribute__((swift_bridged_typedef)) __attribute__((swift_name("NSToolbar.Identifier")));
-typedef NSString *NSToolbarItemIdentifier __attribute__((swift_wrapper(struct))) __attribute__((swift_name("NSToolbarItem.Identifier")));
-typedef NSString *NSToolbarUserInfoKey __attribute__((swift_wrapper(enum)));
-
-enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSToolbar.DisplayMode"))) NSToolbarDisplayMode : NSUInteger;
-typedef enum NSToolbarDisplayMode NSToolbarDisplayMode __attribute__((swift_name("NSToolbar.DisplayMode")));
-enum __attribute__((swift_name("NSToolbar.DisplayMode"))) NSToolbarDisplayMode : NSUInteger {
- NSToolbarDisplayModeDefault,
- NSToolbarDisplayModeIconAndLabel,
- NSToolbarDisplayModeIconOnly,
- NSToolbarDisplayModeLabelOnly
-};
-
-enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSToolbar.SizeMode"))) NSToolbarSizeMode : NSUInteger;
-typedef enum NSToolbarSizeMode NSToolbarSizeMode __attribute__((swift_name("NSToolbar.SizeMode")));
-enum __attribute__((swift_name("NSToolbar.SizeMode"))) NSToolbarSizeMode : NSUInteger {
- NSToolbarSizeModeDefault,
- NSToolbarSizeModeRegular,
- NSToolbarSizeModeSmall
-};
-
-enum __attribute__((enum_extensibility(open))) NSToolbarItemStyle : NSInteger;
-
-typedef enum NSToolbarItemStyle NSToolbarItemStyle;
-
-enum __attribute__((swift_name("NSToolbarItem.Style"))) NSToolbarItemStyle : NSInteger {
- NSToolbarItemStylePlain,
- NSToolbarItemStyleProminent
-};
-
-typedef NSInteger NSToolbarItemVisibilityPriority __attribute__((swift_wrapper(struct))) __attribute__((swift_name("NSToolbarItem.VisibilityPriority")));
-static const NSToolbarItemVisibilityPriority NSToolbarItemVisibilityPriorityStandard = 0;
-
-static const NSToolbarItemVisibilityPriority NSToolbarItemVisibilityPriorityLow = -1000;
-
-static const NSToolbarItemVisibilityPriority NSToolbarItemVisibilityPriorityHigh = 1000;
-
-static const NSToolbarItemVisibilityPriority NSToolbarItemVisibilityPriorityUser = 2000;
-
 enum __attribute__((enum_extensibility(open))) NSViewLayoutRegionAdaptivityAxis : NSInteger;
 
 typedef enum NSViewLayoutRegionAdaptivityAxis NSViewLayoutRegionAdaptivityAxis;
@@ -3699,32 +3639,6 @@ static const NSOpenGLContextParameter NSOpenGLCPRasterizationEnable = NSOpenGLCo
 static const NSOpenGLContextParameter NSOpenGLCPStateValidation = NSOpenGLContextParameterStateValidation;
 
 static const NSOpenGLContextParameter NSOpenGLCPSurfaceSurfaceVolatile = NSOpenGLContextParameterSurfaceSurfaceVolatile;
-
-enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSToolbarItemGroup.SelectionMode"))) NSToolbarItemGroupSelectionMode : NSInteger;
-typedef enum NSToolbarItemGroupSelectionMode NSToolbarItemGroupSelectionMode __attribute__((swift_name("NSToolbarItemGroup.SelectionMode")));
-enum __attribute__((swift_name("NSToolbarItemGroup.SelectionMode"))) NSToolbarItemGroupSelectionMode : NSInteger {
- NSToolbarItemGroupSelectionModeSelectOne = 0,
- NSToolbarItemGroupSelectionModeSelectAny = 1,
- NSToolbarItemGroupSelectionModeMomentary = 2
-};
-
-enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSToolbarItemGroup.ControlRepresentation"))) NSToolbarItemGroupControlRepresentation : NSInteger;
-typedef enum NSToolbarItemGroupControlRepresentation NSToolbarItemGroupControlRepresentation __attribute__((swift_name("NSToolbarItemGroup.ControlRepresentation")));
-enum __attribute__((swift_name("NSToolbarItemGroup.ControlRepresentation"))) NSToolbarItemGroupControlRepresentation : NSInteger {
- NSToolbarItemGroupControlRepresentationAutomatic,
- NSToolbarItemGroupControlRepresentationExpanded,
- NSToolbarItemGroupControlRepresentationCollapsed
-};
-
-enum __attribute__((enum_extensibility(open))) NSToolbarItemGroupRole : NSInteger;
-
-typedef enum NSToolbarItemGroupRole NSToolbarItemGroupRole;
-
-enum __attribute__((swift_name("NSToolbarItemGroup.Role"))) NSToolbarItemGroupRole : NSInteger {
- NSToolbarItemGroupRoleAutomatic = 0,
- NSToolbarItemGroupRoleTabs = 1,
- NSToolbarItemGroupRoleValueSelection = 2
-};
 
 enum __attribute__((enum_extensibility(open))) NSCharacterCollection : NSUInteger;
 
