@@ -22,7 +22,7 @@ extension SKFieldNode {
     @nonobjc final fileprivate var textureReference: SKTexture? = nil
     @nonobjc final fileprivate var directionValue: vector_float3 = vector_float3()
     @nonobjc final fileprivate func install(_ field: FieldNode) {
-        field.owner = self
+        field.retainedOwner = self
         engineNode = field
     }
     var region: SKRegion? {
