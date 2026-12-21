@@ -60,6 +60,10 @@ extension NSSegmentedCell {
         return true
     }
 
+    /// Applies a click on a segment as the tracking mode says.
+    @nonobjc final func press(segment: Int) { segmentStore.selection.press(segment) }
+    /// Ends a click, letting go of a momentary segment.
+    @nonobjc final func releasePress() { segmentStore.selection.release() }
     /// The tracking mode.
     @objc var trackingMode: NSSegmentedControl.SwitchTracking {
         get { NSSegmentedControl.SwitchTracking(rawValue: UInt(segmentStore.selection.mode.rawValue)) ?? .selectOne }
