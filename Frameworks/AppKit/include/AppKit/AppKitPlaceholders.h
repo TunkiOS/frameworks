@@ -2191,7 +2191,7 @@ extern NSNotificationName _Nonnull NSAnimationProgressMarkNotification;
 
 extern NSString * _Nonnull NSAnimationProgressMark;
 
-@interface NSAnimation : NSObject<NSCopying,NSCoding>
+@interface NSAnimation : NSObject<NSCoding, NSCopying>
 - (nonnull instancetype)initWithDuration:(NSTimeInterval)duration animationCurve:(NSAnimationCurve)animationCurve;
 - (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
 - (void)startAnimation;
@@ -2355,7 +2355,7 @@ extern NSNotificationName NSViewDidUpdateTrackingAreasNotification;
 - (void)ignoreSpelling:(nullable id)sender;
 @end
 
-@interface NSText : NSView<NSChangeSpelling,NSIgnoreMisspelledWords>
+@interface NSText : NSView<NSChangeSpelling, NSIgnoreMisspelledWords>
 - (nonnull instancetype)initWithFrame:(NSRect)frameRect;
 - (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
 @property(copy) NSString * _Nonnull string;
@@ -2430,7 +2430,7 @@ extern NSString *const NSTextMovementUserInfoKey;
 
 extern NSTextTabOptionKey _Nonnull NSTabColumnTerminatorsAttributeName;
 
-@interface NSTextTab : NSObject<NSCopying,NSCoding,NSSecureCoding>
+@interface NSTextTab : NSObject<NSCoding, NSCopying, NSSecureCoding>
 + (nonnull NSCharacterSet *)columnTerminatorsForLocale:(nullable NSLocale *)aLocale;
 - (nonnull instancetype)initWithTextAlignment:(NSTextAlignment)alignment location:(CGFloat)loc options:(nonnull NSDictionary<NSTextTabOptionKey,id> *)options;
 @property(readonly) NSTextAlignment alignment;
@@ -2460,7 +2460,7 @@ extern NSNotificationName _Nonnull NSMenuDidBeginTrackingNotification;
 
 extern NSNotificationName _Nonnull NSMenuDidEndTrackingNotification;
 
-@interface NSPrinter : NSObject<NSCopying,NSCoding>
+@interface NSPrinter : NSObject<NSCoding, NSCopying>
 @property(readonly, copy, class) NSArray<NSString *> * _Nonnull printerNames;
 @property(readonly, copy, class) NSArray<NSPrinterTypeName> * _Nonnull printerTypes;
 + (nullable NSPrinter *)printerWithName:(nonnull NSString *)name;
@@ -2540,7 +2540,7 @@ extern const NSPrintJobDispositionValue _Nonnull NSPrintSaveJob;
 
 extern const NSPrintJobDispositionValue _Nonnull NSPrintCancelJob;
 
-@interface NSPrintInfo : NSObject<NSCopying,NSCoding>
+@interface NSPrintInfo : NSObject<NSCoding, NSCopying>
 @property(strong, class) NSPrintInfo * _Nonnull sharedPrintInfo;
 - (nonnull instancetype)initWithDictionary:(nonnull NSDictionary<NSPrintInfoAttributeKey,id> *)attributes;
 - (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder;
@@ -2846,7 +2846,7 @@ extern NSBindingOption _Nonnull NSValueTransformerBindingOption;
 - (nonnull instancetype)initWithItem:(nonnull id)item title:(nullable NSString *)title imageProvider:(nullable NSItemProvider *)imageProvider iconProvider:(nullable NSItemProvider *)iconProvider;
 @end
 
-@interface NSDocument : NSObject<NSEditorRegistration,NSFilePresenter,NSMenuItemValidation,NSUserInterfaceValidations>
+@interface NSDocument : NSObject<NSEditorRegistration, NSFilePresenter, NSMenuItemValidation, NSUserActivityRestoring, NSUserInterfaceValidations>
 - (nonnull instancetype)init;
 - (nullable instancetype)initWithType:(nonnull NSString *)typeName error:(NSError *__autoreleasing _Nullable * _Nullable)outError;
 + (BOOL)canConcurrentlyReadDocumentsOfType:(nonnull NSString *)typeName;
@@ -3177,7 +3177,7 @@ extern NSNotificationName _Nonnull NSControlTextDidEndEditingNotification;
 
 extern NSNotificationName _Nonnull NSControlTextDidChangeNotification;
 
-@interface NSUserInterfaceCompressionOptions : NSObject<NSCopying,NSCoding>
+@interface NSUserInterfaceCompressionOptions : NSObject<NSCoding, NSCopying>
 - (nonnull instancetype)init;
 - (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder;
 - (nonnull instancetype)initWithIdentifier:(nonnull NSString *)identifier;
@@ -3287,7 +3287,7 @@ extern const NSTouchBarItemIdentifier NSTouchBarItemIdentifierCandidateList;
 @property BOOL automaticallyAdjustsContentInsets;
 @end
 
-@interface NSPopover : NSResponder<NSAppearanceCustomization,NSAccessibilityElement,NSAccessibility>
+@interface NSPopover : NSResponder<NSAccessibility, NSAccessibilityElement, NSAppearanceCustomization>
 - (nonnull instancetype)init;
 - (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
 @property(weak, nullable) id<NSPopoverDelegate> delegate;
@@ -3358,7 +3358,7 @@ extern const NSNotificationName NSPopoverDidCloseNotification;
 - (BOOL)shouldPerformSegueWithIdentifier:(nonnull NSStoryboardSegueIdentifier)identifier sender:(nullable id)sender;
 @end
 
-@interface NSViewController : NSResponder<NSEditor,NSSeguePerforming,NSUserInterfaceItemIdentification>
+@interface NSViewController : NSResponder<NSEditor, NSExtensionRequestHandling, NSSeguePerforming, NSUserInterfaceItemIdentification>
 - (nonnull instancetype)initWithNibName:(nullable NSNibName)nibNameOrNil bundle:(nullable NSBundle *)nibBundleOrNil;
 - (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
 @property(readonly, copy, nullable) NSNibName nibName;
@@ -3404,7 +3404,7 @@ extern const NSNotificationName NSPopoverDidCloseNotification;
 @property(weak, nullable) NSButton *sectionCollapseButton;
 @end
 
-@interface NSCollectionViewItem : NSViewController<NSCopying,NSCollectionViewElement>
+@interface NSCollectionViewItem : NSViewController<NSCollectionViewElement, NSCopying>
 @property(readonly, weak, nullable) NSCollectionView *collectionView;
 @property(getter=isSelected) BOOL selected;
 @property NSCollectionViewItemHighlightState highlightState;
@@ -3413,7 +3413,7 @@ extern const NSNotificationName NSPopoverDidCloseNotification;
 @property(readonly) NSArray<NSDraggingImageComponent *> *draggingImageComponents;
 @end
 
-@interface NSCollectionView : NSView<NSDraggingSource,NSDraggingDestination>
+@interface NSCollectionView : NSView<NSDraggingDestination, NSDraggingSource>
 @property(weak, nullable) id<NSCollectionViewDataSource> dataSource;
 @property(weak, nullable) id<NSCollectionViewPrefetching> prefetchDataSource;
 @property(copy) NSArray<id> * _Nonnull content;
@@ -3825,7 +3825,7 @@ extern const NSDirectionalEdgeInsets NSDirectionalEdgeInsetsZero;
 - (nullable NSMenu *)dockMenu;
 @end
 
-@interface NSFontDescriptor : NSObject<NSCopying,NSSecureCoding>
+@interface NSFontDescriptor : NSObject<NSCopying, NSSecureCoding>
 @property(readonly, copy, nullable) NSString *postscriptName;
 @property(readonly) CGFloat pointSize;
 @property(readonly, copy, nullable) NSAffineTransform *matrix;
@@ -3955,7 +3955,7 @@ extern const NSFontCollectionMatchingOptionKey NSFontCollectionRemoveDuplicatesO
 
 extern const NSFontCollectionMatchingOptionKey NSFontCollectionDisallowAutoActivationOption;
 
-@interface NSFontCollection : NSObject<NSCopying,NSMutableCopying,NSCoding>
+@interface NSFontCollection : NSObject<NSCoding, NSCopying, NSMutableCopying>
 + (nonnull NSFontCollection *)fontCollectionWithDescriptors:(nonnull NSArray<NSFontDescriptor *> *)queryDescriptors;
 @property(readonly, copy, class) NSFontCollection * _Nonnull fontCollectionWithAllAvailableDescriptors;
 + (nullable NSFontCollection *)fontCollectionWithLocale:(nonnull NSLocale *)locale;
@@ -4162,7 +4162,7 @@ extern void NSReleaseAlertPanel( id panel);
 - (void)reloadDefaultFontFamilies;
 @end
 
-@interface NSMatrix : NSControl<NSUserInterfaceValidations,NSViewToolTipOwner>
+@interface NSMatrix : NSControl<NSUserInterfaceValidations, NSViewToolTipOwner>
 - (nonnull instancetype)initWithFrame:(NSRect)frameRect;
 - (nonnull instancetype)initWithFrame:(NSRect)frameRect mode:(NSMatrixMode)mode prototype:(nonnull NSCell *)cell numberOfRows:(NSInteger)rowsHigh numberOfColumns:(NSInteger)colsWide;
 - (nonnull instancetype)initWithFrame:(NSRect)frameRect mode:(NSMatrixMode)mode cellClass:(nullable Class)factoryId numberOfRows:(NSInteger)rowsHigh numberOfColumns:(NSInteger)colsWide;
@@ -4607,7 +4607,7 @@ extern NSNotificationName _Nonnull NSColorPanelColorDidChangeNotification;
 @property(readwrite, copy, null_resettable) NSString *customizationLabel;
 @end
 
-@interface NSDocumentController : NSObject<NSCoding,NSMenuItemValidation,NSUserInterfaceValidations>
+@interface NSDocumentController : NSObject<NSCoding, NSMenuItemValidation, NSUserInterfaceValidations, NSWindowRestoration>
 @property(readonly, strong, class) __kindof NSDocumentController * _Nonnull sharedDocumentController;
 - (nonnull instancetype)init;
 - (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
@@ -4716,7 +4716,7 @@ extern const NSDraggingImageComponentKey NSDraggingImageComponentLabelKey;
 - (void)prepareGState;
 @end
 
-@interface NSGradient : NSObject<NSCopying,NSSecureCoding>
+@interface NSGradient : NSObject<NSCopying, NSSecureCoding>
 - (nullable instancetype)initWithStartingColor:(nonnull NSColor *)startingColor endingColor:(nonnull NSColor *)endingColor;
 - (nullable instancetype)initWithColors:(nonnull NSArray<NSColor *> *)colorArray;
 - (nullable instancetype)initWithColorsAndLocations:(nonnull NSColor *)firstColor, ...;
@@ -4811,7 +4811,7 @@ extern const NSDraggingImageComponentKey NSDraggingImageComponentLabelKey;
 @property CGFloat rotationInDegrees;
 @end
 
-@interface NSLayoutAnchor<AnchorType> : NSObject<NSCopying,NSCoding>
+@interface NSLayoutAnchor<AnchorType> : NSObject<NSCoding, NSCopying>
 - (nonnull NSLayoutConstraint *)constraintEqualToAnchor:(nonnull NSLayoutAnchor<AnchorType> *)anchor;
 - (nonnull NSLayoutConstraint *)constraintGreaterThanOrEqualToAnchor:(nonnull NSLayoutAnchor<AnchorType> *)anchor;
 - (nonnull NSLayoutConstraint *)constraintLessThanOrEqualToAnchor:(nonnull NSLayoutAnchor<AnchorType> *)anchor;
@@ -4824,21 +4824,21 @@ extern const NSDraggingImageComponentKey NSDraggingImageComponentLabelKey;
 @property(readonly) NSArray<NSLayoutConstraint *> *constraintsAffectingLayout;
 @end
 
-@interface NSLayoutXAxisAnchor : NSLayoutAnchor<NSLayoutXAxisAnchor *>
+@interface NSLayoutXAxisAnchor : NSLayoutAnchor
 - (nonnull NSLayoutDimension *)anchorWithOffsetToAnchor:(nonnull NSLayoutXAxisAnchor *)otherAnchor;
 - (nonnull NSLayoutConstraint *)constraintEqualToSystemSpacingAfterAnchor:(nonnull NSLayoutXAxisAnchor *)anchor multiplier:(CGFloat)multiplier;
 - (nonnull NSLayoutConstraint *)constraintGreaterThanOrEqualToSystemSpacingAfterAnchor:(nonnull NSLayoutXAxisAnchor *)anchor multiplier:(CGFloat)multiplier;
 - (nonnull NSLayoutConstraint *)constraintLessThanOrEqualToSystemSpacingAfterAnchor:(nonnull NSLayoutXAxisAnchor *)anchor multiplier:(CGFloat)multiplier;
 @end
 
-@interface NSLayoutYAxisAnchor : NSLayoutAnchor<NSLayoutYAxisAnchor *>
+@interface NSLayoutYAxisAnchor : NSLayoutAnchor
 - (nonnull NSLayoutDimension *)anchorWithOffsetToAnchor:(nonnull NSLayoutYAxisAnchor *)otherAnchor;
 - (nonnull NSLayoutConstraint *)constraintEqualToSystemSpacingBelowAnchor:(nonnull NSLayoutYAxisAnchor *)anchor multiplier:(CGFloat)multiplier;
 - (nonnull NSLayoutConstraint *)constraintGreaterThanOrEqualToSystemSpacingBelowAnchor:(nonnull NSLayoutYAxisAnchor *)anchor multiplier:(CGFloat)multiplier;
 - (nonnull NSLayoutConstraint *)constraintLessThanOrEqualToSystemSpacingBelowAnchor:(nonnull NSLayoutYAxisAnchor *)anchor multiplier:(CGFloat)multiplier;
 @end
 
-@interface NSLayoutDimension : NSLayoutAnchor<NSLayoutDimension *>
+@interface NSLayoutDimension : NSLayoutAnchor
 - (nonnull NSLayoutConstraint *)constraintEqualToConstant:(CGFloat)c;
 - (nonnull NSLayoutConstraint *)constraintGreaterThanOrEqualToConstant:(CGFloat)c;
 - (nonnull NSLayoutConstraint *)constraintLessThanOrEqualToConstant:(CGFloat)c;
@@ -4850,7 +4850,7 @@ extern const NSDraggingImageComponentKey NSDraggingImageComponentLabelKey;
 - (nonnull NSLayoutConstraint *)constraintLessThanOrEqualToAnchor:(nonnull NSLayoutDimension *)anchor multiplier:(CGFloat)m constant:(CGFloat)c;
 @end
 
-@interface NSLayoutConstraint : NSObject
+@interface NSLayoutConstraint : NSObject<NSAnimatablePropertyContainer>
 + (nonnull NSArray<NSLayoutConstraint *> *)constraintsWithVisualFormat:(nonnull NSString *)format options:(NSLayoutFormatOptions)opts metrics:(nullable NSDictionary<NSString *,id> *)metrics views:(nonnull NSDictionary<NSString *,id> *)views;
 + (nonnull instancetype)constraintWithItem:(nonnull id)view1 attribute:(NSLayoutAttribute)attr1 relatedBy:(NSLayoutRelation)relation toItem:(nullable id)view2 attribute:(NSLayoutAttribute)attr2 multiplier:(CGFloat)multiplier constant:(CGFloat)c;
 @property NSLayoutPriority priority;
@@ -4875,7 +4875,7 @@ extern const CGFloat NSViewNoInstrinsicMetric;
 
 extern const CGFloat NSViewNoIntrinsicMetric;
 
-@interface NSLayoutGuide : NSObject<NSCoding,NSUserInterfaceItemIdentification>
+@interface NSLayoutGuide : NSObject<NSCoding, NSUserInterfaceItemIdentification>
 @property(readonly) NSRect frame;
 @property(weak, nullable) NSView *owningView;
 @property(copy) NSUserInterfaceItemIdentifier _Nonnull identifier;
@@ -5186,7 +5186,7 @@ extern const NSImageName _Nonnull NSImageNameTouchBarVolumeUpTemplate;
 
 extern const NSImageName NSImageNameTouchBarPlayheadTemplate;
 
-@interface NSImageSymbolConfiguration : NSObject<NSCopying,NSSecureCoding>
+@interface NSImageSymbolConfiguration : NSObject<NSCopying, NSSecureCoding>
 + (nonnull instancetype)configurationWithPointSize:(CGFloat)pointSize weight:(NSFontWeight)weight scale:(NSImageSymbolScale)scale;
 + (nonnull instancetype)configurationWithPointSize:(CGFloat)pointSize weight:(NSFontWeight)weight;
 + (nonnull instancetype)configurationWithTextStyle:(nonnull NSFontTextStyle)style scale:(NSImageSymbolScale)scale;
@@ -5202,13 +5202,13 @@ extern const NSImageName NSImageNameTouchBarPlayheadTemplate;
 - (nonnull instancetype)configurationByApplyingConfiguration:(nonnull NSImageSymbolConfiguration *)configuration;
 @end
 
-@interface NSImageCell : NSCell<NSCopying,NSCoding>
+@interface NSImageCell : NSCell<NSCoding, NSCopying>
 @property NSImageAlignment imageAlignment;
 @property NSImageScaling imageScaling;
 @property NSImageFrameStyle imageFrameStyle;
 @end
 
-@interface NSImageView : NSControl<NSAccessibilityImage,NSMenuItemValidation>
+@interface NSImageView : NSControl<NSAccessibilityImage, NSMenuItemValidation>
 + (nonnull instancetype)imageViewWithImage:(nonnull NSImage *)image;
 @property(strong, nullable) NSImage *image;
 @property(getter=isEditable) BOOL editable;
@@ -5450,13 +5450,13 @@ extern const NSSharingServiceName NSSharingServiceNameCloudSharing;
 - (nonnull NSArray *)itemsForSharingServicePickerTouchBarItem:(nonnull NSSharingServicePickerTouchBarItem *)pickerTouchBarItem;
 @end
 
-@interface NSSliderAccessory : NSObject<NSCoding>
+@interface NSSliderAccessory : NSObject<NSAccessibility, NSAccessibilityElement, NSCoding>
 + (nonnull NSSliderAccessory *)accessoryWithImage:(nonnull NSImage *)image;
 @property(copy) NSSliderAccessoryBehavior * _Nonnull behavior;
 @property(getter=isEnabled) BOOL enabled;
 @end
 
-@interface NSSliderAccessoryBehavior : NSObject<NSCoding,NSCopying>
+@interface NSSliderAccessoryBehavior : NSObject<NSCoding, NSCopying>
 @property(readonly, copy, class) NSSliderAccessoryBehavior * _Nonnull automaticBehavior;
 @property(readonly, copy, class) NSSliderAccessoryBehavior * _Nonnull valueStepBehavior;
 @property(readonly, copy, class) NSSliderAccessoryBehavior * _Nonnull valueResetBehavior;
@@ -5784,7 +5784,7 @@ extern NSNotificationName _Nonnull NSSplitViewDidResizeSubviewsNotification;
 
 extern const CGFloat NSSplitViewItemUnspecifiedDimension;
 
-@interface NSSplitViewItem : NSObject<NSAnimatablePropertyContainer,NSCoding>
+@interface NSSplitViewItem : NSObject<NSAnimatablePropertyContainer, NSCoding>
 + (nonnull instancetype)splitViewItemWithViewController:(nonnull NSViewController *)viewController;
 + (nonnull instancetype)sidebarWithViewController:(nonnull NSViewController *)viewController;
 + (nonnull instancetype)contentListWithViewController:(nonnull NSViewController *)viewController;
@@ -5816,7 +5816,7 @@ extern const CGFloat NSSplitViewItemUnspecifiedDimension;
 
 extern const CGFloat NSSplitViewControllerAutomaticDimension;
 
-@interface NSSplitViewController : NSViewController<NSSplitViewDelegate,NSUserInterfaceValidations>
+@interface NSSplitViewController : NSViewController<NSSplitViewDelegate, NSUserInterfaceValidations>
 @property(strong) NSSplitView * _Nonnull splitView;
 @property(copy) NSArray<__kindof NSSplitViewItem *> * _Nonnull splitViewItems;
 - (void)addSplitViewItem:(nonnull NSSplitViewItem *)splitViewItem;
@@ -5917,7 +5917,7 @@ extern const CGFloat NSSplitViewControllerAutomaticDimension;
 @property(readonly, strong, nullable) NSPrintInfo *printInfo;
 @end
 
-@interface NSPasteboardItem : NSObject<NSPasteboardWriting,NSPasteboardReading>
+@interface NSPasteboardItem : NSObject<NSPasteboardReading, NSPasteboardWriting>
 @property(readonly, copy) NSArray<NSPasteboardType> * _Nonnull types;
 - (nullable NSPasteboardType)availableTypeFromArray:(nonnull NSArray<NSPasteboardType> *)types;
 - (BOOL)setDataProvider:(nonnull id<NSPasteboardItemDataProvider>)dataProvider forTypes:(nonnull NSArray<NSPasteboardType> *)types;
@@ -6131,7 +6131,7 @@ extern const NSPrintPanelAccessorySummaryKey NSPrintPanelAccessorySummaryItemDes
 @property(readonly, strong) NSPrintInfo *printInfo;
 @end
 
-@interface NSPDFInfo : NSObject<NSCopying,NSCoding>
+@interface NSPDFInfo : NSObject<NSCoding, NSCopying>
 @property(copy, nullable) NSURL *URL;
 @property(getter=isFileExtensionHidden) BOOL fileExtensionHidden;
 @property(copy) NSArray<NSString *> * _Nonnull tagNames;
@@ -6368,7 +6368,7 @@ extern const NSNotificationName NSScrollViewDidEndLiveScrollNotification;
 - (void)drawSegment:(NSInteger)segment inFrame:(NSRect)frame withView:(nonnull NSView *)controlView;
 @end
 
-@interface NSSharingCollaborationModeRestriction : NSObject<NSSecureCoding,NSCopying>
+@interface NSSharingCollaborationModeRestriction : NSObject<NSCopying, NSSecureCoding>
 @property(readonly) NSSharingCollaborationMode disabledMode;
 @property(readonly, copy, nullable) NSString *alertTitle;
 @property(readonly, copy, nullable) NSString *alertMessage;
@@ -6931,7 +6931,7 @@ extern NSNotificationName NSTextStorageDidProcessEditingNotification;
 @property(readonly) NSTextLayoutOrientation layoutOrientation;
 @end
 
-@interface NSLayoutManager : NSObject<NSSecureCoding>
+@interface NSLayoutManager : NSObject<NSGlyphStorage, NSSecureCoding>
 - (nonnull instancetype)init;
 - (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
 @property(assign, nullable) NSTextStorage *textStorage;
@@ -7057,7 +7057,7 @@ extern NSNotificationName NSTextStorageDidProcessEditingNotification;
 - (nullable NSDictionary<NSAttributedStringKey,id> *)layoutManager:(nonnull NSLayoutManager *)layoutManager shouldUseTemporaryAttributes:(nonnull NSDictionary<NSAttributedStringKey,id> *)attrs forDrawingToScreen:(BOOL)toScreen atCharacterIndex:(NSUInteger)charIndex effectiveRange:(nullable NSRangePointer)effectiveCharRange;
 @end
 
-@interface NSTextContainer : NSObject<NSSecureCoding,NSTextLayoutOrientationProvider>
+@interface NSTextContainer : NSObject<NSSecureCoding, NSTextLayoutOrientationProvider>
 - (nonnull instancetype)initWithSize:(CGSize)size;
 - (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder;
 @property(readonly, weak, nullable) NSTextLayoutManager *textLayoutManager;
@@ -7163,7 +7163,7 @@ extern NSNotificationName NSToolbarWillAddItemNotification;
 
 extern NSNotificationName NSToolbarDidRemoveItemNotification;
 
-@interface NSToolbarItem : NSObject<NSCopying>
+@interface NSToolbarItem : NSObject<NSCopying, NSMenuItemValidation, NSValidatedUserInterfaceItem>
 - (nonnull instancetype)initWithItemIdentifier:(nonnull NSToolbarItemIdentifier)itemIdentifier;
 @property(readonly, copy) NSToolbarItemIdentifier _Nonnull itemIdentifier;
 @property(readonly, weak, nullable) NSToolbar *toolbar;
@@ -7526,7 +7526,7 @@ extern NSNotificationName _Nonnull NSComboBoxSelectionIsChangingNotification;
 
 extern NSString *NSAllRomanInputSourcesLocaleIdentifier;
 
-@interface NSTextView : NSText<NSColorChanging,NSMenuItemValidation,NSUserInterfaceValidations,NSTextInputClient,NSTextLayoutOrientationProvider,NSDraggingSource,NSStandardKeyBindingResponding,NSTextInput,NSAccessibilityNavigableStaticText,NSTextContent,NSTextViewportLayoutControllerDelegate>
+@interface NSTextView : NSText<NSAccessibilityNavigableStaticText, NSCandidateListTouchBarItemDelegate, NSColorChanging, NSDraggingSource, NSMenuItemValidation, NSStandardKeyBindingResponding, NSTextContent, NSTextInput, NSTextInputClient, NSTextLayoutOrientationProvider, NSTextViewportLayoutControllerDelegate, NSTouchBarDelegate, NSUserInterfaceValidations>
 - (nonnull instancetype)initWithFrame:(NSRect)frameRect textContainer:(nullable NSTextContainer *)container;
 - (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
 - (nonnull instancetype)initWithFrame:(NSRect)frameRect;
@@ -7659,7 +7659,7 @@ extern NSPasteboardTypeFindPanelSearchOptionKey NSFindPanelCaseInsensitiveSearch
 
 extern NSPasteboardTypeFindPanelSearchOptionKey NSFindPanelSubstringMatch;
 
-@interface NSTableView : NSControl<NSUserInterfaceValidations,NSTextViewDelegate,NSDraggingSource,NSAccessibilityTable>
+@interface NSTableView : NSControl<NSAccessibilityTable, NSDraggingSource, NSTextViewDelegate, NSUserInterfaceValidations>
 - (nonnull instancetype)initWithFrame:(NSRect)frameRect;
 - (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
 @property(weak, nullable) id<NSTableViewDataSource> dataSource;
@@ -7839,7 +7839,7 @@ extern const NSUserInterfaceItemIdentifier NSTableViewRowViewKey;
 @property(readonly, strong) NSArray<NSDraggingImageComponent *> * _Nonnull draggingImageComponents;
 @end
 
-@interface NSTableColumn : NSObject<NSCoding,NSUserInterfaceItemIdentification>
+@interface NSTableColumn : NSObject<NSCoding, NSUserInterfaceItemIdentification>
 - (nonnull instancetype)initWithIdentifier:(nonnull NSUserInterfaceItemIdentifier)identifier;
 - (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder;
 @property(copy) NSUserInterfaceItemIdentifier _Nonnull identifier;
@@ -8122,7 +8122,7 @@ extern NSNotificationName _Nonnull NSOutlineViewItemDidCollapseNotification;
 - (void)mouseUpOnCharacterIndex:(NSUInteger)index atCoordinate:(NSPoint)point withModifier:(NSUInteger)flags client:(null_unspecified id)sender;
 @end
 
-@interface NSInputServer : NSObject<NSInputServiceProvider,NSInputServerMouseTracker>
+@interface NSInputServer : NSObject<NSInputServerMouseTracker, NSInputServiceProvider>
 - (nonnull instancetype)initWithDelegate:(null_unspecified id)delegate name:(null_unspecified NSString *)name;
 @end
 
@@ -8132,7 +8132,7 @@ extern NSNotificationName _Nonnull NSOutlineViewItemDidCollapseNotification;
 @property(readonly) CGRect totalBounds;
 @end
 
-@interface NSRulerMarker : NSObject<NSCopying,NSCoding>
+@interface NSRulerMarker : NSObject<NSCoding, NSCopying>
 - (nonnull instancetype)initWithRulerView:(nonnull NSRulerView *)ruler markerLocation:(CGFloat)location image:(nonnull NSImage *)image imageOrigin:(NSPoint)imageOrigin;
 - (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder;
 @property(readonly, weak) NSRulerView * _Nullable ruler;
@@ -8250,7 +8250,7 @@ extern NSString *NSInterfaceStyleDefault;
 - (void)tabViewDidChangeNumberOfTabViewItems:(nonnull NSTabView *)tabView;
 @end
 
-@interface NSTabViewController : NSViewController<NSTabViewDelegate,NSToolbarDelegate>
+@interface NSTabViewController : NSViewController<NSTabViewDelegate, NSToolbarDelegate>
 @property NSTabViewControllerTabStyle tabStyle;
 @property(strong) NSTabView * _Nonnull tabView;
 @property NSViewControllerTransitionOptions transitionOptions;
@@ -8334,7 +8334,7 @@ extern NSString *NSInterfaceStyleDefault;
 
 extern const NSPasteboardType _Nonnull NSSoundPboardType;
 
-@interface NSSound : NSObject<NSCopying,NSSecureCoding,NSPasteboardReading,NSPasteboardWriting>
+@interface NSSound : NSObject<NSCopying, NSPasteboardReading, NSPasteboardWriting, NSSecureCoding>
 + (nullable NSSound *)soundNamed:(nonnull NSSoundName)name;
 - (nullable instancetype)initWithContentsOfURL:(nonnull NSURL *)url byReference:(BOOL)byRef;
 - (nullable instancetype)initWithContentsOfFile:(nonnull NSString *)path byReference:(BOOL)byRef;
@@ -8381,7 +8381,7 @@ extern const NSPasteboardType _Nonnull NSSoundPboardType;
 @property(readonly) NSInteger pageCount;
 @end
 
-@interface NSDrawer : NSResponder<NSAccessibilityElement,NSAccessibility>
+@interface NSDrawer : NSResponder<NSAccessibility, NSAccessibilityElement>
 - (nonnull instancetype)initWithContentSize:(NSSize)contentSize preferredEdge:(NSRectEdge)edge;
 @property(assign, nullable) NSWindow *parentWindow;
 @property(strong, nullable) NSView *contentView;
@@ -8535,13 +8535,13 @@ extern void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor
 @property BOOL autorepeat;
 @end
 
-@interface NSGlyphInfo : NSObject<NSCopying,NSSecureCoding>
+@interface NSGlyphInfo : NSObject<NSCopying, NSSecureCoding>
 + (nullable NSGlyphInfo *)glyphInfoWithCGGlyph:(CGGlyph)glyph forFont:(nonnull NSFont *)font baseString:(nonnull NSString *)string;
 @property(readonly) CGGlyph glyphID;
 @property(readonly, copy) NSString * _Nonnull baseString;
 @end
 
-@interface NSShadow : NSObject<NSCopying,NSSecureCoding>
+@interface NSShadow : NSObject<NSCopying, NSSecureCoding>
 - (nonnull instancetype)init;
 - (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
 @property CGSize shadowOffset;
@@ -8629,7 +8629,7 @@ extern void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor
 @property BOOL sendsSearchStringImmediately;
 @end
 
-@interface NSController : NSObject<NSCoding,NSEditor,NSEditorRegistration>
+@interface NSController : NSObject<NSCoding, NSEditor, NSEditorRegistration>
 - (nonnull instancetype)init;
 - (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
 - (void)objectDidBeginEditing:(nonnull id<NSEditor>)editor;
@@ -8819,7 +8819,7 @@ extern const NSTextListMarkerFormat _Nonnull NSTextListMarkerUppercaseRoman;
 
 extern const NSTextListMarkerFormat _Nonnull NSTextListMarkerDecimal;
 
-@interface NSTextList : NSObject<NSSecureCoding,NSCopying>
+@interface NSTextList : NSObject<NSCopying, NSSecureCoding>
 - (nonnull instancetype)initWithMarkerFormat:(nonnull NSTextListMarkerFormat)markerFormat options:(NSTextListOptions)options startingItemNumber:(NSInteger)startingItemNumber;
 - (nonnull instancetype)initWithMarkerFormat:(nonnull NSTextListMarkerFormat)markerFormat options:(NSUInteger)options;
 - (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
@@ -8831,7 +8831,7 @@ extern const NSTextListMarkerFormat _Nonnull NSTextListMarkerDecimal;
 @property(readonly, class) BOOL includesTextListMarkers;
 @end
 
-@interface NSTextBlock : NSObject<NSSecureCoding,NSCopying>
+@interface NSTextBlock : NSObject<NSCopying, NSSecureCoding>
 - (nonnull instancetype)init;
 - (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
 - (void)setValue:(CGFloat)value type:(NSTextBlockValueType)type forDimension:(NSTextBlockDimension)dimension;
@@ -9031,7 +9031,7 @@ extern const NSNotificationName _Nonnull NSRuleEditorRowsDidChangeNotification;
 @property(copy) NSArray<NSPredicateEditorRowTemplate *> * _Nonnull rowTemplates;
 @end
 
-@interface NSPredicateEditorRowTemplate : NSObject<NSCoding,NSCopying>
+@interface NSPredicateEditorRowTemplate : NSObject<NSCoding, NSCopying>
 - (double)matchForPredicate:(nonnull NSPredicate *)predicate;
 @property(readonly, copy) NSArray<NSView *> * _Nonnull templateViews;
 - (void)setPredicate:(nonnull NSPredicate *)predicate;
@@ -9050,7 +9050,7 @@ extern const NSNotificationName _Nonnull NSRuleEditorRowsDidChangeNotification;
 + (nonnull NSArray<NSPredicateEditorRowTemplate *> *)templatesWithAttributeKeyPaths:(nonnull NSArray<NSString *> *)keyPaths inEntityDescription:(nonnull NSEntityDescription *)entityDescription;
 @end
 
-@interface NSPathCell : NSActionCell<NSMenuItemValidation,NSOpenSavePanelDelegate>
+@interface NSPathCell : NSActionCell<NSMenuItemValidation, NSOpenSavePanelDelegate>
 @property NSPathStyle pathStyle;
 @property(copy, nullable) NSURL *URL;
 - (void)setObjectValue:(nullable id<NSCopying>)obj;
@@ -9113,7 +9113,7 @@ extern const NSNotificationName _Nonnull NSRuleEditorRowsDidChangeNotification;
 @property(readonly, nullable) NSURL *URL;
 @end
 
-@interface NSPageController : NSViewController<NSAnimatablePropertyContainer,NSCoding>
+@interface NSPageController : NSViewController<NSAnimatablePropertyContainer, NSCoding>
 @property(weak, nullable) id<NSPageControllerDelegate> delegate;
 @property(readonly, strong, nullable) NSViewController *selectedViewController;
 @property NSPageControllerTransitionStyle transitionStyle;
@@ -9210,7 +9210,7 @@ extern NSString *const NSTypeIdentifierPhoneNumberText;
 
 extern NSString *const NSTypeIdentifierTransitInformationText;
 
-@interface NSTitlebarAccessoryViewController : NSViewController<NSAnimationDelegate,NSAnimatablePropertyContainer>
+@interface NSTitlebarAccessoryViewController : NSViewController<NSAnimatablePropertyContainer, NSAnimationDelegate>
 @property NSLayoutAttribute layoutAttribute;
 @property CGFloat fullScreenMinHeight;
 @property(getter=isHidden) BOOL hidden;
@@ -9304,7 +9304,7 @@ extern NSString *const NSTypeIdentifierTransitInformationText;
 @property(copy, null_resettable) NSString *customizationLabel;
 @end
 
-@interface NSTintConfiguration : NSObject<NSCopying,NSSecureCoding>
+@interface NSTintConfiguration : NSObject<NSCopying, NSSecureCoding>
 @property(readonly, strong, class) NSTintConfiguration * _Nonnull defaultTintConfiguration;
 @property(readonly, strong, class) NSTintConfiguration * _Nonnull monochromeTintConfiguration;
 + (nonnull instancetype)tintConfigurationWithPreferredColor:(nonnull NSColor *)color;
@@ -9355,7 +9355,7 @@ extern NSString *const NSTypeIdentifierTransitInformationText;
 - (nullable NSTextRange *)adjustedRangeFromRange:(nonnull NSTextRange *)textRange forEditingTextSelection:(BOOL)forEditingTextSelection;
 @end
 
-@interface NSTextContentManager : NSObject<NSTextElementProvider,NSSecureCoding>
+@interface NSTextContentManager : NSObject<NSSecureCoding, NSTextElementProvider>
 - (nonnull instancetype)init;
 - (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
 @property(weak, nullable) id<NSTextContentManagerDelegate> delegate;
@@ -9424,7 +9424,7 @@ extern NSNotificationName NSTextContentStorageUnsupportedAttributeAddedNotificat
 @property(readonly, weak, nullable) NSTextListElement *parentElement;
 @end
 
-@interface NSTextLayoutFragment : NSObject<NSSecureCoding,NSTextViewportRenderingSurfaceKey>
+@interface NSTextLayoutFragment : NSObject<NSSecureCoding, NSTextViewportRenderingSurfaceKey>
 - (nonnull instancetype)initWithTextElement:(nonnull NSTextElement *)textElement range:(nullable NSTextRange *)rangeInElement;
 - (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
 @property(readonly, weak, nullable) NSTextLayoutManager *textLayoutManager;
@@ -9447,7 +9447,7 @@ extern NSNotificationName NSTextContentStorageUnsupportedAttributeAddedNotificat
 - (CGRect)frameForTextAttachmentAtLocation:(nonnull id<NSTextLocation>)location;
 @end
 
-@interface NSTextLayoutManager : NSObject<NSSecureCoding,NSTextSelectionDataSource>
+@interface NSTextLayoutManager : NSObject<NSSecureCoding, NSTextSelectionDataSource>
 - (nonnull instancetype)init;
 - (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
 @property(weak, nullable) id<NSTextLayoutManagerDelegate> delegate;
@@ -9505,7 +9505,7 @@ extern NSNotificationName NSTextContentStorageUnsupportedAttributeAddedNotificat
 - (CGFloat)fractionOfDistanceThroughGlyphForPoint:(CGPoint)point;
 @end
 
-@interface NSAdaptiveImageGlyph : NSObject<NSCopying,NSSecureCoding,CTAdaptiveImageProviding>
+@interface NSAdaptiveImageGlyph : NSObject<CTAdaptiveImageProviding, NSCopying, NSSecureCoding>
 - (nonnull instancetype)initWithImageContent:(nonnull NSData *)imageContent;
 - (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder;
 @property(readonly) NSData * _Nonnull imageContent;
@@ -11371,7 +11371,7 @@ extern NSNotificationName NSTextContentStorageUnsupportedAttributeAddedNotificat
 @property(readonly) BOOL inLiveResize;
 @property(readonly) BOOL preservesContentDuringLiveResize;
 @property(readonly) NSRect rectPreservedDuringLiveResize;
-- (void)getRectsExposedDuringLiveResize:(NSRect * _Nonnull)exposedRects count:(nonnull NSInteger *)count;
+- (void)getRectsExposedDuringLiveResize:(NSRect[_Nonnull 4])exposedRects count:(nonnull NSInteger *)count;
 @property(readonly, strong, nullable) NSTextInputContext *inputContext;
 - (NSRect)rectForSmartMagnificationAtPoint:(NSPoint)location inRect:(NSRect)visibleRect;
 @property NSUserInterfaceLayoutDirection userInterfaceLayoutDirection;
