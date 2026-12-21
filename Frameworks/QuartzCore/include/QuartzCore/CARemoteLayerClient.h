@@ -10,6 +10,10 @@ NS_ASSUME_NONNULL_BEGIN
 /// A client that supplies a layer tree to a remote layer server.
 API_AVAILABLE(macos(10.7), macCatalyst(13.1)) API_UNAVAILABLE(ios, tvos, watchos, visionos)
 @interface CARemoteLayerClient : NSObject
+{
+@private
+  id _impl;
+}
 /// Creates a client associated with the given server port.
 - (instancetype)initWithServerPort:(mach_port_t)port;
 /// Discards the client's connection and layer.
