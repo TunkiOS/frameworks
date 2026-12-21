@@ -5835,8 +5835,9 @@ extension AppKit::NSTextAlternatives {
   /// The typed form of `NSTextAlternativesSelectedAlternativeStringNotification`: what the notification carries, as properties.
   public struct SelectedAlternativeStringMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = AppKit::NSTextAlternatives
+    /// The name of the notification this message is posted as.
     public static var name: Foundation::Notification.Foundation::Name {
-    get { fatalError("not implemented") }
+    get { Notification.Name("NSTextAlternativesSelectedAlternativeStringNotification") }
   }
     public var textAlternatives: AppKit::NSTextAlternatives {
     get { fatalError("not implemented") }
