@@ -134,7 +134,14 @@ extension AppKit::NSHorizontalDirection {
     @available(macOS 15.0, macCatalyst 18.0, *)
     public typealias ArrayLiteralElement = AppKit::NSVerticalDirection.AppKit::Set.AppKit::Element
   }
-  public init?(rawValue: Swift::Int8) { fatalError("not implemented") }
+  /// The direction of a raw value: 0 for up, 1 for down; nil for any other.
+  public init?(rawValue: Swift::Int8) {
+    switch rawValue {
+    case 0: self = .up
+    case 1: self = .down
+    default: return nil
+    }
+  }
   @available(macOS 15.0, macCatalyst 18.0, *)
   public typealias AllCases = [AppKit::NSVerticalDirection]
   @available(macOS 15.0, macCatalyst 18.0, *)
