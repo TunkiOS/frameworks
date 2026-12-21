@@ -5196,6 +5196,7 @@ extension AppKit::NSFont.AppKit::Width : AppKit::_AppKitKitNumericRawRepresentab
 }
 @available(macOS 27.0, *)
 extension AppKit::NSControl {
+  /// The typed form of `NSControlTextDidBeginEditingNotification`: what the notification carries, as properties.
   public struct TextDidBeginEditingMessage {
     public static var name: Foundation::Notification.Foundation::Name {
     get { fatalError("not implemented") }
