@@ -21,6 +21,10 @@ if CommandLine.arguments.count > 1 {
         let context = NSManagedObjectContext(concurrencyType: .privateQueueConcurrencyType)
         context.persistentStoreCoordinator = coordinator
         context.performAndWait { _ = Book.made(in: context).value(forKey: "missing") }
+    case "named-update-entity":
+        _ = NSBatchUpdateRequest(entityName: "Item").entity
+    case "empty-batch-delete":
+        _ = NSBatchDeleteRequest(objectIDs: [])
     default:
         break
     }
@@ -650,5 +654,6 @@ testReferences()
 testMigration()
 testHistory()
 testCustomStores()
+testRemaining()
 
 print("CoreData tests passed")
