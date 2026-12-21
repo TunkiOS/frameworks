@@ -253,13 +253,24 @@ What the library must keep to:
   `observedProgress`, level thresholds and tick values. The numbers live in
   `AppKitPrivate`. The slider steps with the arrow keys (a twentieth of the
   range, the alternate increment, the next tick, wrapping when circular) and
-  the page keys. Drawing, auto-repeat and the level indicator's colors and
-  rating images are not written.
+  the page keys, and draws its bar, tick marks and knob. `NSSliderAccessory`
+  and `NSSliderAccessoryBehavior`: the standard behaviors move the slider to
+  an end or step it, the others send a message or call a block. Auto-repeat
+  and the level indicator's colors and rating images are not written.
+- `NSSwitch`: its state, the click that turns it over and mouse tracking.
+- Cells and controls: control events (`addTarget:action:forControlEvents:`),
+  the older entry types, number formats and mnemonics, button tints,
+  accelerator levels and compression, cell drag images and cursor rects.
 
 - `NSSegmentedControl`, `NSSegmentedCell`: segments with label, image, width,
   tag, menu, tool tip and flags, the selection by tracking mode, and clicks
   (the segment the mouse went down in, toggled in select-any, let go after
-  the action when momentary).
+  the action when momentary). Segments are drawn, with alignment and menu
+  indicators, and the key segment moves.
+- `NSBrowser`, `NSBrowserCell`: settings, column titles and the row selected
+  in each column, as state; columns are not laid out or drawn.
+- `NSPathControl`, `NSPathCell`, `NSPathComponentCell`: the location, a
+  component cell for each part of its path, style and colors, as state.
 - `NSTableView`, `NSTableColumn`: columns with header and data cells, the
   row count from the data source, the selection rules (single, multiple,
   empty, command and shift clicks, arrow keys) and notification, rows of
@@ -403,7 +414,12 @@ zero), attributed strings in the field editor,
 `setCellClass:`, `NSColorSpaceName` constants other than the RGB and white
 ones, encoding (decoding from nibs is done), accessibility, and the other
 controls (`NSSearchField` and so on). Combo box lists are never shown or
-tracked; the color panel draws no pickers. In tables: the inset style's padding, `scrollRowToVisible:`,
+tracked; the color panel draws no pickers. In browsers and path controls:
+the delegate's rows, columns and paths, path items and drawing. The rule and
+predicate editors, `NSComboButton`, the color picker and sampler, menu item
+badges, `NSRefreshController`, the collection view layout classes beyond flow
+and grid, and the members of the control classes not listed above remain
+placeholders. In tables: the inset style's padding,
 real in-place editing, drag and drop, table bindings, hidden rows, column
 selection, dragging and resizing, and cell view reuse by identifier
 (`NSView.identifier` is still a placeholder). In collection views: the flow
