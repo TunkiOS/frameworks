@@ -44,5 +44,12 @@
 #import <AppKit/NSUserInterfaceValidation.h>
 #import <AppKit/NSView.h>
 #import <AppKit/NSWindow.h>
+#import <AppKit/NSViewController.h>
+#import <AppKit/NSWindowController.h>
+#import <AppKit/NSPopover.h>
+#import <AppKit/NSSplitViewController.h>
+#import <AppKit/NSTabViewController.h>
+#import <AppKit/NSPageController.h>
+#import <AppKit/NSTitlebarAccessoryViewController.h>
 #import <AppKit/AppKitPlaceholderTypes.h>
 #import <AppKit/AppKitPlaceholders.h>
