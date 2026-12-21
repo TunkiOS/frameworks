@@ -63,14 +63,14 @@ extension NSMappingModel {
     }
 }
 
-extension NSMappingModel {
-    /// The mapping model in the bundles' resources whose entity mappings match the two models, as
-    /// the class method the header declares, which compiled callers send.
-    @objc(mappingModelFromBundles:forSourceModel:destinationModel:)
-    class func mappingModel(fromBundles bundles: [Bundle]?, source: NSManagedObjectModel?, destination: NSManagedObjectModel?) -> NSMappingModel? {
-        MappingFiles.mappingModel(in: bundles, source: source, destination: destination)
-    }
+/// The mapping model in the bundles' resources whose entity mappings match the two models, for
+/// the class method the header declares, in Constants.m.
+@_cdecl("CDMappingModelFromBundles")
+func mappingModel(fromBundles bundles: NSArray?, source: NSManagedObjectModel?, destination: NSManagedObjectModel?) -> NSMappingModel? {
+    MappingFiles.mappingModel(in: bundles?.compactMap { $0 as? Bundle }, source: source, destination: destination)
+}
 
+extension NSMappingModel {
     /// Archives the mappings, as a list and by name.
     @objc(encodeWithCoder:)
     func encode(with coder: NSCoder) {
