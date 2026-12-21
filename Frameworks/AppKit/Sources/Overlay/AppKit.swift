@@ -2373,7 +2373,8 @@ extension AppKit::NSApplication {
     public static var name: Foundation::Notification.Foundation::Name {
     get { Notification.Name("NSApplicationProtectedDataWillBecomeUnavailableNotification") }
   }
-    public init() { fatalError("not implemented") }
+    /// The message, which carries nothing but its name.
+    public init() {}
     @available(macOS 27.0, *)
     public typealias Subject = AppKit::NSApplication
   }
