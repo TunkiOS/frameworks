@@ -161,8 +161,10 @@ extension AppKit::NSHorizontalDirection {
   }
 }
 extension AppKit::NSVerticalDirection.AppKit::Set {
+  /// Whether the set holds the direction.
   @available(macCatalyst 18.0, macOS 15.0, *)
-  public func contains(_ member: AppKit::NSVerticalDirection) -> Swift::Bool { fatalError("not implemented") }
+  public func contains(_ member: AppKit::NSVerticalDirection) -> Swift::Bool { contains(Self(member)) }
+  /// Adds the direction; reports whether it was missing.
   @available(macCatalyst 18.0, macOS 15.0, *)
   @discardableResult
   public mutating func insert(_ newMember: __owned AppKit::NSVerticalDirection) -> (inserted: Swift::Bool, memberAfterInsert: AppKit::NSVerticalDirection) { fatalError("not implemented") }
