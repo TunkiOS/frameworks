@@ -108,5 +108,13 @@
 #import <AppKit/NSTextList.h>
 #import <AppKit/NSTextTable.h>
 #import <AppKit/NSSpellChecker.h>
+#import <AppKit/NSDocument.h>
+#import <AppKit/NSDocumentController.h>
+#import <AppKit/NSHelpManager.h>
+#import <AppKit/NSPageLayout.h>
+#import <AppKit/NSPrintInfo.h>
+#import <AppKit/NSPrintOperation.h>
+#import <AppKit/NSPrintPanel.h>
+#import <AppKit/NSPrinter.h>
 #import <AppKit/AppKitPlaceholderTypes.h>
 #import <AppKit/AppKitPlaceholders.h>
