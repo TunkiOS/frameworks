@@ -5606,9 +5606,13 @@ public struct NSSuggestionItemResponse<SuggestionItemType> {
     get { _hashValue(for: self) }
   }
   }
-  public var preferredHighlight: AppKit::NSSuggestionItemResponse<SuggestionItemType>.AppKit::Highlight {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+  /// Which suggestion to highlight; automatic unless set.
+  public var preferredHighlight: AppKit::NSSuggestionItemResponse<SuggestionItemType>.AppKit::Highlight
+  /// A final response of the sections.
+  public init(itemSections: [AppKit::NSSuggestionItemResponse<SuggestionItemType>.AppKit::ItemSection]) {
+    self.itemSections = itemSections
+    phase = .final
+    preferredHighlight = .automatic
   }
   public init(itemSections: [AppKit::NSSuggestionItemResponse<SuggestionItemType>.AppKit::ItemSection]) { fatalError("not implemented") }
   public init(items: [AppKit::NSSuggestionItemResponse<SuggestionItemType>.AppKit::Item]) { fatalError("not implemented") }
