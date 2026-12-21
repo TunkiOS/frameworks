@@ -3342,6 +3342,7 @@ extension DeveloperToolsSupport::Preview {
 @freestanding(declaration) public macro Preview<T>(_ name: Swift::String? = nil, traits: DeveloperToolsSupport::PreviewTrait<DeveloperToolsSupport::Preview.DeveloperToolsSupport::ViewTraits>..., arguments: [T], @DeveloperToolsSupport::PreviewBodyBuilder<AppKit::NSViewController> body: @escaping @_Concurrency::MainActor (T) -> AppKit::NSViewController) = #externalMacro(module: "PreviewsMacros", type: "PreviewCommonGroup")
 @available(macOS 27.0, *)
 extension AppKit::NSHelpManager {
+  /// The typed form of `NSContextHelpModeDidActivateNotification`: what the notification carries, as properties.
   public struct ContextHelpModeDidActivateMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = AppKit::NSHelpManager
     public static var name: Foundation::Notification.Foundation::Name {
