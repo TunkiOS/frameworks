@@ -5568,6 +5568,7 @@ public struct NSSuggestionItemResponse<SuggestionItemType> {
   public enum Phase : Swift::Equatable, Swift::Hashable {
     /// More responses follow for the same text.
     case intermediate
+    /// The last response for the text.
     case final
     public static func == (a: AppKit::NSSuggestionItemResponse<SuggestionItemType>.AppKit::Phase, b: AppKit::NSSuggestionItemResponse<SuggestionItemType>.AppKit::Phase) -> Swift::Bool { fatalError("not implemented") }
     public func hash(into hasher: inout Swift::Hasher) { fatalError("not implemented") }
