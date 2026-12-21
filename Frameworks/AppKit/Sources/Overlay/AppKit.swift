@@ -5908,8 +5908,9 @@ extension AppKit::NSPasteboard {
     public var probableWebURL: Swift::String {
     get { found[\.probableWebURL] as? Swift::String ?? "" }
   }
+    /// The text that looks like something to search the web for.
     public var probableWebSearch: Swift::String {
-    get { fatalError("not implemented") }
+    get { found[\.probableWebSearch] as? Swift::String ?? "" }
   }
     public var number: Swift::Double? {
     get { fatalError("not implemented") }
