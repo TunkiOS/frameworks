@@ -225,4 +225,50 @@ NS_SWIFT_UI_ACTOR
 #pragma clang diagnostic pop
 @end
 
+/// Modal windows, user attention requests, presentation options and other application-wide settings. Nothing here reaches the operating system; a backend reads the state.
+@interface NSApplication (NSApplicationSettings)
+
+/// Runs a modal loop for a window until `stopModal`, `stopModalWithCode:` or `abortModal` ends it; returns the code.
+- (NSModalResponse)runModalForWindow:(NSWindow *)window NS_SWIFT_NAME(runModal(for:));
+/// Ends the modal loop with the stop response.
+- (void)stopModal;
+/// Ends the modal loop with a code.
+- (void)stopModalWithCode:(NSModalResponse)returnCode NS_SWIFT_NAME(stopModal(withCode:));
+/// Ends the modal loop with the abort response.
+- (void)abortModal;
+/// The window of the modal loop that is running, or nil.
+@property (readonly, strong, nullable) NSWindow *modalWindow;
+/// Asks for the user's attention; returns a number to cancel the request with.
+- (NSInteger)requestUserAttention:(NSRequestUserAttentionType)requestType;
+/// Cancels a request for attention.
+- (void)cancelUserAttentionRequest:(NSInteger)request;
+/// Calls the block for each window, front first, until it sets the stop flag.
+- (void)enumerateWindowsWithOptions:(NSWindowListOptions)options usingBlock:(void (NS_NOESCAPE ^)(NSWindow *window, BOOL *stop))block NS_SWIFT_NAME(enumerateWindows(options:using:));
+/// The windows, front to back.
+@property (readonly, copy) NSArray<NSWindow *> *orderedWindows;
+/// Sends a message to each window, front first; returns the first that answers yes.
+- (nullable NSWindow *)makeWindowsPerform:(SEL)selector inOrder:(BOOL)inOrder;
+/// Brings every window of the application to the front.
+- (void)arrangeInFront:(nullable id)sender;
+/// Miniaturizes every window.
+- (void)miniaturizeAll:(nullable id)sender;
+/// What the system interface hides while the application is active.
+@property NSApplicationPresentationOptions presentationOptions;
+/// What the system interface hides now.
+@property (readonly) NSApplicationPresentationOptions currentSystemPresentationOptions;
+/// Whether any of the application's windows can be seen.
+@property (readonly) NSApplicationOcclusionState occlusionState;
+/// The direction the interface runs in; left to right.
+@property (readonly) NSUserInterfaceLayoutDirection userInterfaceLayoutDirection;
+/// Whether keyboard navigation reaches every control; no.
+@property (readonly, getter=isFullKeyboardAccessEnabled) BOOL fullKeyboardAccessEnabled;
+/// Whether protected data can be read; yes.
+@property (readonly, getter=isProtectedDataAvailable) BOOL protectedDataAvailable;
+/// The menu services are listed in.
+@property (nullable, strong) NSMenu *servicesMenu;
+/// The object that provides services.
+@property (nullable, strong) id servicesProvider;
+
+@end
+
 NS_ASSUME_NONNULL_END
