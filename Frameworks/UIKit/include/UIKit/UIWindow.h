@@ -15,9 +15,11 @@ NS_SWIFT_UI_ACTOR
 
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
 - (instancetype)initWithFrame:(CGRect)frame NS_DESIGNATED_INITIALIZER;
+/// Reading a window from an archive is not written yet.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 
 /// The screen the window is on.
-@property (nonatomic, readonly) UIScreen *screen;
+@property (nonatomic, strong) UIScreen *screen;
 /// The window's depth order among windows.
 @property (nonatomic) UIWindowLevel windowLevel;
 /// The controller whose view fills the window; setting one takes the old
