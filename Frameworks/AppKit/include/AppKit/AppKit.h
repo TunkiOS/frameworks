@@ -30,6 +30,7 @@
 #import <AppKit/NSForm.h>
 #import <AppKit/NSFormCell.h>
 #import <AppKit/NSGraphics.h>
+#import <AppKit/NSGradient.h>
 #import <AppKit/NSGraphicsContext.h>
 #import <AppKit/NSImage.h>
 #import <AppKit/NSImageCell.h>
@@ -72,6 +73,7 @@
 #import <AppKit/NSStatusItem.h>
 #import <AppKit/NSTableView.h>
 #import <AppKit/NSStepper.h>
+#import <AppKit/NSShadow.h>
 #import <AppKit/NSStringDrawing.h>
 #import <AppKit/NSLayoutManager.h>
 #import <AppKit/NSText.h>
