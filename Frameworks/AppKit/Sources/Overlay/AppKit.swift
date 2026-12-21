@@ -1327,8 +1327,10 @@ extension AppKit::NSCursor {
   }
 }
 extension AppKit::NSCursor.AppKit::FrameResizeDirection.AppKit::Set {
+  /// Whether the set holds the direction.
   @available(macCatalyst 18.0, macOS 15.0, *)
-  public func contains(_ member: AppKit::NSCursor.AppKit::FrameResizeDirection) -> Swift::Bool { fatalError("not implemented") }
+  public func contains(_ member: AppKit::NSCursor.AppKit::FrameResizeDirection) -> Swift::Bool { contains(Self(member)) }
+  /// Adds the direction; reports whether it was missing.
   @available(macCatalyst 18.0, macOS 15.0, *)
   @discardableResult
   public mutating func insert(_ newMember: __owned AppKit::NSCursor.AppKit::FrameResizeDirection) -> (inserted: Swift::Bool, memberAfterInsert: AppKit::NSCursor.AppKit::FrameResizeDirection) { fatalError("not implemented") }
