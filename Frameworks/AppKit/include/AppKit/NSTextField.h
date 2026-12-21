@@ -1,4 +1,5 @@
 #import <Foundation/Foundation.h>
+#import <AppKit/AppKitPlaceholderTypes.h>
 #import <AppKit/NSControl.h>
 #import <AppKit/NSTextFieldCell.h>
 
@@ -18,10 +19,21 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)controlTextDidChange:(NSNotification *)obj;
 /// Asked when editing ends after a change, whether the value is acceptable.
 - (BOOL)control:(NSControl *)control isValidObject:(nullable id)obj;
+@optional
+- (BOOL)control:(nonnull NSControl *)control textShouldBeginEditing:(nonnull NSText *)fieldEditor;
+- (BOOL)control:(nonnull NSControl *)control textShouldEndEditing:(nonnull NSText *)fieldEditor;
+- (BOOL)control:(nonnull NSControl *)control didFailToFormatString:(nonnull NSString *)string errorDescription:(nullable NSString *)error;
+- (void)control:(nonnull NSControl *)control didFailToValidatePartialString:(nonnull NSString *)string errorDescription:(nullable NSString *)error;
+- (BOOL)control:(nonnull NSControl *)control textView:(nonnull NSTextView *)textView doCommandBySelector:(nonnull SEL)commandSelector;
+- (nonnull NSArray<NSString *> *)control:(nonnull NSControl *)control textView:(nonnull NSTextView *)textView completions:(nonnull NSArray<NSString *> *)words forPartialWordRange:(NSRange)charRange indexOfSelectedItem:(nonnull NSInteger *)index;
 @end
 
 /// What a text field's delegate hears of editing. It adds nothing to a control's.
 @protocol NSTextFieldDelegate <NSControlTextEditingDelegate>
+@optional
+- (nullable NSArray *)textField:(nonnull NSTextField *)textField textView:(nonnull NSTextView *)textView candidatesForSelectedRange:(NSRange)selectedRange;
+- (nonnull NSArray<NSTextCheckingResult *> *)textField:(nonnull NSTextField *)textField textView:(nonnull NSTextView *)textView candidates:(nonnull NSArray<NSTextCheckingResult *> *)candidates forSelectedRange:(NSRange)selectedRange;
+- (BOOL)textField:(nonnull NSTextField *)textField textView:(nonnull NSTextView *)textView shouldSelectCandidateAtIndex:(NSUInteger)index;
 @end
 
 /// A control that shows a line of text, a label, or lets the user edit it. A
