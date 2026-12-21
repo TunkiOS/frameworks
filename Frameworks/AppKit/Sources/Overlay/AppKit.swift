@@ -3611,8 +3611,9 @@ extension AppKit::NSFontCollection {
   /// The typed form of `NSFontCollectionDidChange`: what the notification carries, as properties.
   public struct DidChangeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = AppKit::NSFontCollection
+    /// The name of the notification this message is posted as.
     public static var name: Foundation::Notification.Foundation::Name {
-    get { fatalError("not implemented") }
+    get { Notification.Name("NSFontCollectionDidChange") }
   }
     public var fontCollection: AppKit::NSFontCollection {
     get { fatalError("not implemented") }
