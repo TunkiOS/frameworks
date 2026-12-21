@@ -248,5 +248,14 @@ extension NSMenu {
         }
         return copy
     }
+
+    /// Makes a menu from an archive: "NSTitle" and "NSMenuItems". A menu named
+    /// "_NSMainMenu" becomes the application's main menu.
+    @objc(initWithCoder:) public required init(coder: NSCoder) {
+        super.init()
+        menuTitle = coder.decodeObject(forKey: "NSTitle") as? String ?? ""
+        for case let item as NSMenuItem in coder.decodeObject(forKey: "NSMenuItems") as? [Any] ?? [] where item.menu == nil { addItem(item) }
+        if coder.decodeObject(forKey: "NSName") as? String == "_NSMainMenu" { NSApplication.shared.mainMenu = self }
+    }
 }
 #endif
