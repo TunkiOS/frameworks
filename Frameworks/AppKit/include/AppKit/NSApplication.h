@@ -135,6 +135,10 @@ NS_SWIFT_UI_ACTOR
 - (BOOL)validateMenuItem:(NSMenuItem *)menuItem NS_SWIFT_NAME(validateMenuItem(_:));
 /// Whether the item's action can be performed on the application; yes for all of them.
 - (BOOL)validateUserInterfaceItem:(id <NSValidatedUserInterfaceItem>)item NS_SWIFT_NAME(validateUserInterfaceItem(_:));
+/// Performs the action as a responder does, here or up the chain, and failing that has the delegate perform it if it can.
+- (BOOL)tryToPerform:(SEL)action with:(nullable id)object NS_SWIFT_NAME(tryToPerform(_:with:));
+/// The delegate, when it answers for the types; otherwise nil.
+- (nullable id)validRequestorForSendType:(nullable NSPasteboardType)sendType returnType:(nullable NSPasteboardType)returnType;
 
 // MARK: For a platform backend
 
@@ -346,6 +350,58 @@ NS_SWIFT_UI_ACTOR
 - (void)registerUserInterfaceItemSearchHandler:(id<NSUserInterfaceItemSearching>)handler API_AVAILABLE(macos(10.6));
 /// Removes a source for the Help menu's search.
 - (void)unregisterUserInterfaceItemSearchHandler:(id<NSUserInterfaceItemSearching>)handler API_AVAILABLE(macos(10.6));
+@end
+
+@interface NSApplication (NSApplicationAdditions)
+/// Whether the application should keep high dynamic range content to the standard range.
+@property (readonly) BOOL applicationShouldSuppressHighDynamicRangeContent API_AVAILABLE(macos(26.0));
+/// Lets the application with the bundle identifier activate in this one's place; there is none to activate here.
+- (void)yieldActivationToApplicationWithBundleIdentifier:(NSString *)bundleIdentifier API_AVAILABLE(macos(14.0)) NS_SWIFT_NAME(yieldActivation(toApplicationWithBundleIdentifier:));
+/// Sends the selector to the target with the argument on a new thread, inside an autorelease pool.
++ (void)detachDrawingThread:(SEL)selector toTarget:(id)target withObject:(nullable id)argument;
+/// Shows the character palette; there is none here.
+- (void)orderFrontCharacterPalette:(nullable id)sender;
+/// Takes the window's item out of the Windows menu.
+- (void)removeWindowsItem:(NSWindow *)win;
+/// Adds an item for the window to the Windows menu, titled with the string or the file name of the path; a window with an item keeps it.
+- (void)addWindowsItem:(NSWindow *)win title:(NSString *)string filename:(BOOL)isFilename;
+/// Brings the window's item in the Windows menu up to date; its title stays as it was given.
+- (void)updateWindowsItem:(NSWindow *)win;
+/// Asks that the application not be opened again at the next log in; nothing opens it here.
+- (void)disableRelaunchOnLogin API_AVAILABLE(macos(10.7));
+/// Undoes disableRelaunchOnLogin.
+- (void)enableRelaunchOnLogin API_AVAILABLE(macos(10.7));
+/// Turns on context help, so the next click shows the help of what it is on.
+- (void)activateContextHelpMode:(nullable id)sender;
+/// Shows the application's help book; there is no help viewer here.
+- (void)showHelp:(nullable id)sender;
+/// Shows the panel for customizing the Touch Bar; there is no Touch Bar here.
+- (IBAction)toggleTouchBarCustomizationPalette:(nullable id)sender API_AVAILABLE(macos(10.12.2));
+/// Runs the page layout panel for the shared print settings.
+- (void)runPageLayout:(nullable id)sender;
+/// Whether the search string matches, ignoring case, the start of a word in the range of the
+/// string; the found range then runs from that start to the end of the word the match ends in.
+- (BOOL)searchString:(NSString *)searchString inUserInterfaceItemString:(NSString *)stringToSearch searchRange:(NSRange)searchRange foundRange:(nullable NSRange *)foundRange API_AVAILABLE(macos(10.6)) NS_SWIFT_NAME(searchString(_:inUserInterfaceItemString:range:found:));
+/// Restores the saved window with the identifier; none is saved here, so the answer is no.
+- (BOOL)restoreWindowWithIdentifier:(NSUserInterfaceItemIdentifier)identifier state:(NSCoder *)state completionHandler:(void (^)(NSWindow * _Nullable, NSError * _Nullable))completionHandler API_AVAILABLE(macos(10.7));
+/// Holds off the end of state restoration until completeStateRestoration; restoration is not run here.
+- (void)extendStateRestoration API_AVAILABLE(macos(10.7));
+/// Undoes one extendStateRestoration.
+- (void)completeStateRestoration API_AVAILABLE(macos(10.7));
+@end
+
+/// Members the SDK deprecated before Swift could call them; written in Objective-C.
+@interface NSApplication (NSApplicationDeprecated)
+/// Runs the window modally, as runModalForWindow: does; the other window is not used.
+- (NSInteger)runModalForWindow:(null_unspecified NSWindow *)window relativeToWindow:(null_unspecified NSWindow *)docWindow API_DEPRECATED("Use -[NSWindow beginSheet:completionHandler:] instead", macos(10.0,10.0));
+/// Begins a modal session for the window, as beginModalSessionForWindow: does; the other window is not used.
+- (NSModalSession)beginModalSessionForWindow:(null_unspecified NSWindow *)window relativeToWindow:(null_unspecified NSWindow *)docWindow NS_RETURNS_INNER_POINTER API_DEPRECATED("Use -[NSWindow beginSheet:completionHandler:] instead", macos(10.0,10.0));
+@end
+
+/// A delegate message the SDK also declares on the application, which does not answer it.
+@interface NSApplication (NSApplicationUnansweredMessages)
+/// Prints the files; only a delegate answers it.
+- (void)application:(null_unspecified NSApplication *)sender printFiles:(null_unspecified NSArray<NSString *> *)filenames API_DEPRECATED("", macos(10.3,10.4));
 @end
 
 /// Refreshes the system's list of services; no application here registers any, so there is nothing to refresh.
