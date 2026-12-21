@@ -1,7 +1,7 @@
 #import <Foundation/Foundation.h>
 #import <CoreGraphics/CoreGraphics.h>
 #import <AppKit/NSCell.h>
-@class NSColorSpace;
+@class NSColorSpace, NSImage, NSBundle;
 @class NSAppearance;
 typedef NSString * NSColorName NS_SWIFT_BRIDGED_TYPEDEF;
 
@@ -375,6 +375,23 @@ NS_SWIFT_UI_ACTOR API_UNAVAILABLE(macCatalyst)
 /// Fills the rectangle with this color, source over, as a swatch; nothing happens if there is no current context.
 - (void)drawSwatchInRect:(NSRect)rect NS_SWIFT_NAME(drawSwatch(in:));
 
+/// The image a pattern color tiles; a copy of the image it was made with.
+@property (readonly, copy) NSImage *patternImage;
+
+@end
+
+@class CIColor;
+
+/// Colors from asset catalogs, images and Core Image.
+@interface NSColor (NSColorSources)
+/// The color of the name in the bundle's asset catalog (the main bundle's when nil), or nil.
++ (nullable NSColor *)colorNamed:(NSColorName)name bundle:(nullable NSBundle *)bundle;
+/// The color of the name in the main bundle's asset catalog, or nil.
++ (nullable NSColor *)colorNamed:(NSColorName)name;
+/// A color that fills by tiling the image.
++ (NSColor *)colorWithPatternImage:(NSImage *)image;
+/// The Core Image color's components in its color space.
++ (NSColor *)colorWithCIColor:(CIColor *)color;
 @end
 
 NS_ASSUME_NONNULL_END
