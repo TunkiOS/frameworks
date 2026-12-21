@@ -3299,7 +3299,8 @@ extension AppKit::NSAnimationEffect {
 @available(macOS 10.9, *)
 extension AppKit::NSSound {
   @available(swift 4)
-  public static func beep() { fatalError("not implemented") }
+  /// Plays the system's alert sound.
+  public static func beep() { NSBeep() }
 }
 @available(macOS 10.9, *)
 extension AppKit::NSView : Swift::__DefaultCustomPlaygroundQuickLookable {
