@@ -5985,7 +5985,9 @@ extension AppKit::NSPasteboard {
   }
   /// What is known about the pasteboard's content for the kinds of metadata.
   @available(macOS 15.4, *)
-  public func detectedMetadata(for keyPaths: Swift::Set<Swift::PartialKeyPath<AppKit::NSPasteboard.AppKit::DetectedMetadata>>) async throws -> AppKit::NSPasteboard.AppKit::DetectedMetadata { fatalError("not implemented") }
+  public func detectedMetadata(for keyPaths: Swift::Set<Swift::PartialKeyPath<AppKit::NSPasteboard.AppKit::DetectedMetadata>>) async throws -> AppKit::NSPasteboard.AppKit::DetectedMetadata {
+    try await detectedMetadataValues(keyPaths) { types, done in detectMetadata(forTypes: types, completionHandler: done) }
+  }
 }
 @available(macOS 26.0, *)
 extension AppKit::NSToolbarItem {
