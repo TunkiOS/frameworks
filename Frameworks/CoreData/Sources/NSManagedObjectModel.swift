@@ -181,14 +181,39 @@ extension NSManagedObjectModel {
         return checksums
     }
 
+    /// Archives the model under the keys and in the shapes the model compiler writes: its entities
+    /// and fetch request templates keyed by name, its configurations as sets of entities, and its
+    /// version identifiers.
     @objc(encodeWithCoder:)
     func encode(with coder: NSCoder) {
-        fatalError("not implemented")
+        coder.encodeObject(NSDictionary(dictionary: entitiesByName), forKey: .entities)
+        var configurations: [String: NSSet] = [:]
+        for name in configurationNames { configurations[name] = NSSet(array: configurationEntities[name] ?? []) }
+        coder.encodeObject(configurations as NSDictionary, forKey: .configurations)
+        coder.encodeObject(templates as NSDictionary, forKey: .fetchRequestTemplates)
+        coder.encodeObject(NSSet(set: storedVersionIdentifiers), forKey: .versionIdentifiers)
+        coder.encodeObject(storedLocalization.map { $0 as NSDictionary }, forKey: .localizationDictionary)
     }
 
+    // QUIRK: the system framework's archive of a model has no localization dictionary, so a model it
+    // archived comes back without one; this framework keeps it under a key of its own. Observed on
+    // macOS 27 by archiving a model with a localization dictionary and reading it back; pinned by
+    // the "archiving" tests.
+    /// Reads a model archived by -encodeWithCoder: or compiled by the model compiler. Entities come
+    /// back in name order.
     @objc(initWithCoder:)
     public required init?(coder: NSCoder) {
-        fatalError("not implemented")
+        super.init()
+        let byName = coder.decodeDescriptionDictionary(.entities, of: NSEntityDescription.self) ?? [:]
+        entities = byName.sorted { $0.key < $1.key }.map(\.value)
+        let configurations = coder.decodeDescriptionDictionary(.configurations, of: NSSet.self) ?? [:]
+        for (name, members) in configurations.sorted(by: { $0.key < $1.key }) {
+            let chosen = members.compactMap { $0 as? NSEntityDescription }
+            setEntities(storedEntities.filter { entity in chosen.contains { $0 === entity } }, forConfigurationName: name)
+        }
+        templates = coder.decodeFetchRequestDictionary(.fetchRequestTemplates) ?? [:]
+        storedVersionIdentifiers = (coder.decodePropertyList(.versionIdentifiers) as? NSSet).map { Set($0.compactMap { $0 as? AnyHashable }) } ?? []
+        storedLocalization = coder.decodePropertyList(.localizationDictionary) as? [String: String]
     }
 
     /// A model with copies of the entities, the same configurations (naming the copies), fetch
