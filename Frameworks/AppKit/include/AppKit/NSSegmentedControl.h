@@ -2,6 +2,7 @@
 #import <AppKit/NSControl.h>
 #import <AppKit/NSActionCell.h>
 #import <AppKit/NSImageCell.h>
+#import <AppKit/NSUserInterfaceCompression.h>
 
 @class NSImage;
 @class NSMenu;
