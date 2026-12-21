@@ -1,6 +1,8 @@
 #import <Foundation/Foundation.h>
+#import <AppKit/AppKitPlaceholderTypes.h>
 
 @class NSView;
+@class NSPanel;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -54,6 +56,20 @@ NS_SWIFT_UI_ACTOR
 - (NSString *)language;
 /// Checks a language from now on, if it can be checked.
 - (BOOL)setLanguage:(NSString *)language;
+/// The spelling panel: made when first asked for and never shown, as there are no panel controls here.
+@property (readonly, strong) NSPanel *spellingPanel;
+/// The substitutions panel: made when first asked for and never shown.
+@property (readonly, strong) NSPanel *substitutionsPanel;
+/// Shows a correction for typed text; no indicator is shown here, so the handler is not called.
+- (void)showCorrectionIndicatorOfType:(NSCorrectionIndicatorType)type primaryString:(NSString *)primaryString alternativeStrings:(NSArray<NSString *> *)alternativeStrings forStringInRect:(NSRect)rectOfTypedString view:(NSView *)view completionHandler:(void (^ _Nullable)(NSString * _Null_unspecified acceptedString))completionBlock;
+/// The user's setting NSAutomaticTextReplacementEnabled.
+@property (class, readonly, getter=isAutomaticTextReplacementEnabled) BOOL automaticTextReplacementEnabled;
+/// The user's setting NSAutomaticSpellingCorrectionEnabled.
+@property (class, readonly, getter=isAutomaticSpellingCorrectionEnabled) BOOL automaticSpellingCorrectionEnabled;
+/// The user's setting NSAutomaticQuoteSubstitutionEnabled.
+@property (class, readonly, getter=isAutomaticQuoteSubstitutionEnabled) BOOL automaticQuoteSubstitutionEnabled;
+/// The user's setting NSAutomaticDashSubstitutionEnabled.
+@property (class, readonly, getter=isAutomaticDashSubstitutionEnabled) BOOL automaticDashSubstitutionEnabled;
 @end
 
 NS_ASSUME_NONNULL_END
