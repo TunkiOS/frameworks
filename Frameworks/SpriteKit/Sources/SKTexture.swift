@@ -45,7 +45,14 @@ extension SKTexture {
         return CGRect(x: CGFloat(region.origin.x / whole.x), y: CGFloat(1 - (region.origin.y + region.size.y) / whole.y), width: CGFloat(region.size.x / whole.x), height: CGFloat(region.size.y / whole.y))
     }
     @objc(size) func size() -> CGSize { CGSize(engineTexture.size) }
-    var filteringMode: SKTextureFilteringMode { get { SKTextureFilteringMode(rawValue: filtering)! } set { filtering = newValue.rawValue } }
+    /// How the texture is sampled when it is drawn larger or smaller than its pixels. Textures cut from the same image share the choice.
+    var filteringMode: SKTextureFilteringMode {
+        get { SKTextureFilteringMode(rawValue: filtering)! }
+        set {
+            filtering = newValue.rawValue
+            TextureStore.shared.setFiltering(newValue == .nearest ? .nearest : .linear, for: engineTexture)
+        }
+    }
     var usesMipmaps: Bool { get { mipmaps } set { mipmaps = newValue } }
     @objc(CGImage) func cgImage() -> CGImage {
         let pixels = TextureStore.shared.pixels(of: engineTexture) ?? PixelBuffer(width: 1, height: 1)
@@ -87,6 +94,7 @@ extension SKTexture {
         let result = Self()
         result.engineTexture = TextureStore.shared.register(pixels)
         result.filtering = filtering
+        TextureStore.shared.setFiltering(TextureStore.shared.filtering(of: engineTexture), for: result.engineTexture)
         result.mipmaps = mipmaps
         return result
     }
