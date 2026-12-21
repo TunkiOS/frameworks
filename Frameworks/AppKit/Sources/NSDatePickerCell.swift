@@ -18,6 +18,8 @@ extension NSDatePickerCell {
     private var dateInterval: TimeInterval = 0
     private var dateOverlay = false
     private var dateDrawsBackground = false
+    private var dateTextColor = NSColor.controlTextColor
+    private var dateBackgroundColor = NSColor.controlBackgroundColor
 
     /// Makes a date picker cell from an archive.
     @objc(initWithCoder:) public required init(coder: NSCoder) {
@@ -117,6 +119,17 @@ extension NSDatePickerCell {
     @objc var drawsBackground: Bool {
         get { dateDrawsBackground }
         set { dateDrawsBackground = newValue }
+    }
+
+    /// The color of the date's text.
+    @objc var textColor: NSColor {
+        get { dateTextColor }
+        set { dateTextColor = newValue.copy() as! NSColor }
+    }
+    /// The color behind the date.
+    @objc var backgroundColor: NSColor {
+        get { dateBackgroundColor }
+        set { dateBackgroundColor = newValue.copy() as! NSColor }
     }
 }
 #endif
