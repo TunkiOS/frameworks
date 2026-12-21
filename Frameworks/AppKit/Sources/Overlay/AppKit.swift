@@ -2736,6 +2736,7 @@ extension Foundation::AttributeScopes.AppKit::AppKitAttributes {
     /// The key the attribute has in an `NSAttributedString`.
     public static var name: Swift::String { "NSToolTip" }
   }
+  /// The attribute key: The index of the clause segment in marked text.
   @frozen public enum MarkedClauseSegmentAttribute : Foundation::CodableAttributedStringKey {
     public typealias Value = Swift::Int
     public static var name: Swift::String { fatalError("not implemented") }
