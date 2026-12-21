@@ -232,5 +232,8 @@ extension NSButton {
         performClick(nil)
         return true
     }
+
+    /// Makes a button from an archive, with the button cell it was archived with.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
 }
 #endif
