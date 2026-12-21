@@ -83,8 +83,31 @@ extension NSLayoutConstraint {
         var numbers: [String: Double] = [:]
         for (key, value) in metrics ?? [:] { if let number = value as? NSNumber { numbers[key] = number.doubleValue } }
         let alignment = opts.rawValue & 0xFFFF
-        guard let specs = try? VisualFormat.constraints(format, alignment: alignment, metrics: numbers, known: { views[$0] != nil }) else { return [] }
+        // QUIRK: a format that cannot be read raises NSInvalidArgumentException,
+        // its reason starting "Unable to parse constraint format: ": a syntax
+        // error, an unknown view or metric, an edge of a superview the views
+        // lack, or an empty string. Observed on macOS 27.0.1; pinned by
+        // LayoutGapTests.
+        func refuse(_ why: String) -> [NSLayoutConstraint] {
+            NSException(name: .invalidArgumentException, reason: "Unable to parse constraint format: \(why)").raise()
+            return []
+        }
+        if format.allSatisfy(\.isWhitespace) { return refuse("It's an empty string.") }
+        let specs: [VisualFormatConstraint]
+        do {
+            specs = try VisualFormat.constraints(format, alignment: alignment, metrics: numbers, known: { views[$0] != nil })
+        } catch let error as VisualFormatError {
+            return refuse(error.message)
+        } catch {
+            return refuse("\(error)")
+        }
         let superview = views.values.lazy.compactMap { ($0 as? NSView)?.superview }.first
+        let usesSuperview = specs.contains { spec in
+            if case .superview = spec.first { return true }
+            if case .superview? = spec.second { return true }
+            return false
+        }
+        if usesSuperview, superview == nil { return refuse("Unable to interpret '|' character, because the related view doesn't have a superview\n\(format)") }
         func item(_ spec: VisualFormatItem?) -> Any? {
             switch spec {
             case .superview: return superview
