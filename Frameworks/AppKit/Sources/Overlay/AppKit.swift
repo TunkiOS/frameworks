@@ -2897,9 +2897,10 @@ extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Sel
   }
 }
 extension AppKit::NSScreen {
+  /// The area left of the camera housing at the top of the screen, or nil on a screen without one.
   @available(macOS 12, *)
   public var auxiliaryTopLeftArea: Foundation::NSRect? {
-    get { fatalError("not implemented") }
+    get { let area = __auxiliaryTopLeftArea; return area.isEmpty ? nil : area }
   }
   @available(macOS 12, *)
   public var auxiliaryTopRightArea: Foundation::NSRect? {
