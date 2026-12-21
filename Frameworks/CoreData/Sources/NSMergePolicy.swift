@@ -11,8 +11,13 @@ extension NSMergeConflict {
     @objc(sourceObject)
     var sourceObject: NSManagedObject { storedSource! }
 
+    /// The object's current attribute values.
     @objc(objectSnapshot)
-    var objectSnapshot: [String : Any]? { fatalError("not implemented") }
+    var objectSnapshot: [String : Any]? {
+        guard let source = storedSource else { return nil }
+        let keys = source.entity.allProperties.compactMap { ($0 as? NSAttributeDescription)?.name }
+        return source.dictionaryWithValues(forKeys: keys)
+    }
 
     /// The values the coordinator had cached for the object.
     @objc(cachedSnapshot)
@@ -44,27 +49,50 @@ extension NSMergeConflict {
 
 @objc @implementation
 extension NSConstraintConflict {
+    @nonobjc final private var storedConstraint: [String] = []
+    @nonobjc final private var storedDatabaseObject: NSManagedObject?
+    @nonobjc final private var storedDatabaseSnapshot: [String: Any]?
+    @nonobjc final private var storedConflictingObjects: [NSManagedObject] = []
+    @nonobjc final private var storedConflictingSnapshots: [[AnyHashable: Any]] = []
+
+    /// The property names of the uniqueness constraint that was broken.
     @objc(constraint)
-    var constraint: [String] { fatalError("not implemented") }
+    var constraint: [String] { storedConstraint }
 
+    /// The values the conflicting objects share for the constraint's properties.
     @objc(constraintValues)
-    var constraintValues: [String : Any] { fatalError("not implemented") }
+    var constraintValues: [String : Any] {
+        guard let object = storedConflictingObjects.first ?? storedDatabaseObject else { return [:] }
+        return object.dictionaryWithValues(forKeys: storedConstraint)
+    }
 
+    /// The stored object the new ones conflict with, if any.
     @objc(databaseObject)
-    var databaseObject: NSManagedObject? { fatalError("not implemented") }
+    var databaseObject: NSManagedObject? { storedDatabaseObject }
 
+    /// The stored object's values.
     @objc(databaseSnapshot)
-    var databaseSnapshot: [String : Any]? { fatalError("not implemented") }
+    var databaseSnapshot: [String : Any]? { storedDatabaseSnapshot }
 
+    /// The objects being saved that break the constraint.
     @objc(conflictingObjects)
-    var conflictingObjects: [NSManagedObject] { fatalError("not implemented") }
+    var conflictingObjects: [NSManagedObject] { storedConflictingObjects }
 
+    /// The values of those objects, in the same order.
     @objc(conflictingSnapshots)
-    var conflictingSnapshots: [[AnyHashable : Any]] { fatalError("not implemented") }
+    var conflictingSnapshots: [[AnyHashable : Any]] { storedConflictingSnapshots }
 
+    /// Makes a record of a broken uniqueness constraint.
     @objc(initWithConstraint:databaseObject:databaseSnapshot:conflictingObjects:conflictingSnapshots:)
     init(constraint contraint: [String], database databaseObject: NSManagedObject?, databaseSnapshot: [AnyHashable : Any]?, conflicting conflictingObjects: [NSManagedObject], conflictingSnapshots: [Any]) {
-        fatalError("not implemented")
+        storedConstraint = contraint
+        storedDatabaseObject = databaseObject
+        storedDatabaseSnapshot = databaseSnapshot.map { snapshot in
+            Dictionary(uniqueKeysWithValues: snapshot.compactMap { key, value in (key.base as? String).map { ($0, value) } })
+        }
+        storedConflictingObjects = conflictingObjects
+        storedConflictingSnapshots = conflictingSnapshots.compactMap { $0 as? [AnyHashable: Any] }
+        super.init()
     }
 }
 
@@ -103,18 +131,46 @@ extension NSMergePolicy {
         super.init()
     }
 
+    /// Settles conflicts of either kind as the merge type says.
     @objc(resolveConflicts:error:)
     func resolve(mergeConflicts list: [Any]) throws {
-        fatalError("not implemented")
+        try resolve(optimisticLockingConflicts: list.compactMap { $0 as? NSMergeConflict })
+        try resolve(constraintConflicts: list.compactMap { $0 as? NSConstraintConflict })
     }
 
+    /// Settles version conflicts: the error policy fails; the others keep the object's values, the
+    /// store's, or a mix by property, on the object.
     @objc(resolveOptimisticLockingVersionConflicts:error:)
     func resolve(optimisticLockingConflicts list: [NSMergeConflict]) throws {
-        fatalError("not implemented")
+        guard !list.isEmpty else { return }
+        switch storedMergeType {
+        case .errorMergePolicyType:
+            throw NSError(domain: NSCocoaErrorDomain, code: NSManagedObjectMergeError,
+                          userInfo: [NSPersistentStoreSaveConflictsErrorKey: list])
+        case .rollbackMergePolicyType:
+            for conflict in list {
+                conflict.sourceObject.managedObjectContext?.refresh(conflict.sourceObject, mergeChanges: false)
+            }
+        case .mergeByPropertyStoreTrumpMergePolicyType, .mergeByPropertyObjectTrumpMergePolicyType:
+            let storeWins = storedMergeType == .mergeByPropertyStoreTrumpMergePolicyType
+            for conflict in list {
+                let object = conflict.sourceObject
+                let changed = object.changedValues()
+                for (key, value) in conflict.persistedSnapshot ?? [:] where storeWins || changed[key] == nil {
+                    object.setPrimitiveValue(value is NSNull ? nil : value, forKey: key)
+                }
+            }
+        default:
+            break
+        }
     }
 
+    /// Settles broken uniqueness constraints: the error policy fails; the others leave the
+    /// objects as they are.
     @objc(resolveConstraintConflicts:error:)
     func resolve(constraintConflicts list: [NSConstraintConflict]) throws {
-        fatalError("not implemented")
+        guard !list.isEmpty, storedMergeType == .errorMergePolicyType else { return }
+        throw NSError(domain: NSCocoaErrorDomain, code: NSManagedObjectConstraintMergeError,
+                      userInfo: [NSPersistentStoreSaveConflictsErrorKey: list])
     }
 }
