@@ -4898,8 +4898,9 @@ extension Foundation::CocoaError {
   public static var serviceApplicationNotFound: Foundation::CocoaError.Foundation::Code {
     get { Foundation::CocoaError.Code(rawValue: NSServiceApplicationNotFoundError) }
   }
+  /// The application that provides a service failed to launch.
   public static var serviceApplicationLaunchFailed: Foundation::CocoaError.Foundation::Code {
-    get { fatalError("not implemented") }
+    get { Foundation::CocoaError.Code(rawValue: NSServiceApplicationLaunchFailedError) }
   }
   public static var serviceRequestTimedOut: Foundation::CocoaError.Foundation::Code {
     get { fatalError("not implemented") }
