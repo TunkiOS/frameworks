@@ -71,6 +71,235 @@ if errors:
 missing = {k: v for k, v in sdk_all.items() if k not in have}
 
 # ----------------------------------------------------------------------
+# typedefs: the named enumerations, option sets, string and block types of
+# the SDK's headers, kept as declarations (comments left out)
+
+import ctypes as c  # noqa: E402
+import tempfile  # noqa: E402
+from abi import libclang  # noqa: E402
+
+
+class _Range(c.Structure):
+    _fields_ = [("data", c.c_void_p * 2), ("begin", c.c_uint), ("end", c.c_uint)]
+
+
+def _setup_clang():
+    lib = libclang.library()
+    lib.clang_getCursorExtent.restype = _Range
+    lib.clang_getCursorExtent.argtypes = [libclang.Cursor]
+    lib.clang_getRangeStart.restype = libclang.Location
+    lib.clang_getRangeStart.argtypes = [_Range]
+    return lib
+
+
+def strip_comments(text):
+    out = []
+    i = 0
+    n = len(text)
+    while i < n:
+        ch = text[i]
+        if text.startswith("//", i):
+            j = text.find("\n", i)
+            i = n if j < 0 else j
+        elif text.startswith("/*", i):
+            j = text.find("*/", i + 2)
+            i = n if j < 0 else j + 2
+            out.append(" ")
+        elif ch == '"':
+            j = i + 1
+            while j < n and text[j] != '"':
+                j += 2 if text[j] == "\\" else 1
+            out.append(text[i:j + 1])
+            i = j + 1
+        else:
+            out.append(ch)
+            i += 1
+    return "".join(out)
+
+
+def statements(text):
+    """Top-level statements of a header as (start, end) offsets; the text has
+    no comments and preprocessor lines are blanked out."""
+    lines = []
+    for line in text.split("\n"):
+        lines.append(" " * len(line) if line.lstrip().startswith("#") else line)
+    flat = "\n".join(lines)
+    found = []
+    depth = 0
+    start = None
+    i = 0
+    n = len(flat)
+    while i < n:
+        ch = flat[i]
+        if start is None and not ch.isspace():
+            start = i
+        if depth == 0 and ch == "@":
+            m = re.match(r"@(interface|implementation|protocol)\b", flat[i:])
+            if m:
+                semi = flat.find(";", i)
+                nxt = flat.find("@end", i)
+                brace = [k for k in (flat.find("\n", i),) if k >= 0]
+                head_end = min([k for k in (flat.find("\n", i),) if k >= 0] or [n])
+                if m.group(1) == "protocol" and re.match(r"@protocol\s+\w+\s*(,\s*\w+\s*)*;", flat[i:]):
+                    i = semi + 1
+                    start = None
+                    continue
+                if nxt < 0:
+                    break
+                i = nxt + 4
+                start = None
+                continue
+        if ch == '"':
+            j = i + 1
+            while j < n and flat[j] != '"':
+                j += 2 if flat[j] == "\\" else 1
+            i = j + 1
+            continue
+        if ch in "({[":
+            depth += 1
+        elif ch in ")}]":
+            depth -= 1
+        elif ch == ";" and depth == 0:
+            found.append((start, i + 1))
+            start = None
+        i += 1
+    return flat, found
+
+
+def collect_typedefs():
+    lib = _setup_clang()
+    arguments = sdk.TARGETS["arm64-ios"].clang_arguments()
+    framework = pathlib.Path(arguments[arguments.index("-isysroot") + 1]) / "System/Library/Frameworks/UIKit.framework/Headers"
+    headers = [h for h in declarations.headers_in(framework) if h != "UIKit.h"]
+    source = "#import <UIKit/UIKit.h>\n" + "".join(f"#import <UIKit/{h}>\n" for h in sorted(headers))
+    with tempfile.TemporaryDirectory(prefix="uikit-typedefs-") as directory:
+        path = pathlib.Path(directory) / "scan.m"
+        path.write_text(source)
+        all_arguments = ["-x", "objective-c", "-fobjc-arc", "-fblocks", "-ferror-limit=0", "-w",
+                         "-resource-dir", libclang.resource_directory(), *arguments]
+        array = (c.c_char_p * len(all_arguments))(*[a.encode() for a in all_arguments])
+        index = lib.clang_createIndex(0, 0)
+        unit = c.c_void_p()
+        if lib.clang_parseTranslationUnit2(index, str(path).encode(), array, len(array), None, 0, 0x40, c.byref(unit)):
+            raise RuntimeError("could not parse UIKit")
+        marks = collections.defaultdict(list)   # file -> [(offset, typedef name, enumerators)]
+        for cursor in libclang.children(lib.clang_getTranslationUnitCursor(unit)):
+            if cursor.kind not in (20, 5):
+                continue
+            file = libclang.filename(cursor)
+            if "UIKit.framework/Headers" not in file:
+                continue
+            handle = c.c_void_p()
+            offset = c.c_uint()
+            lib.clang_getExpansionLocation(lib.clang_getCursorLocation(cursor), c.byref(handle), None, None, c.byref(offset))
+            name = libclang.spelling(cursor)
+            enumerators = []
+            if cursor.kind == 5:
+                enumerators = [libclang.spelling(ch) for ch in libclang.children(cursor) if ch.kind == 7]
+            marks[file].append((offset.value, name, cursor.kind, enumerators))
+        lib.clang_disposeTranslationUnit(unit)
+        lib.clang_disposeIndex(index)
+    return marks
+
+
+def typedef_statements():
+    marks = collect_typedefs()
+    result = []
+    for file in sorted(marks):
+        raw = open(file, encoding="utf-8", errors="replace").read()
+        text = strip_comments(raw)
+        # offsets from libclang are in the original text; map them through a
+        # comment-free copy by keeping the length equal
+        keep = []
+        i = 0
+        n = len(raw)
+        out = list(raw)
+        # blank comments in place so that offsets stay valid
+        while i < n:
+            if raw.startswith("//", i):
+                j = raw.find("\n", i)
+                j = n if j < 0 else j
+                for k in range(i, j):
+                    out[k] = " "
+                i = j
+            elif raw.startswith("/*", i):
+                j = raw.find("*/", i + 2)
+                j = n if j < 0 else j + 2
+                for k in range(i, j):
+                    if out[k] != "\n":
+                        out[k] = " "
+                i = j
+            elif raw[i] == '"':
+                j = i + 1
+                while j < n and raw[j] != '"':
+                    j += 2 if raw[j] == "\\" else 1
+                i = j + 1
+            else:
+                i += 1
+        blank = "".join(out)
+        flat, spans = statements(blank)
+        for start, end in spans:
+            names = [m for m in marks[file] if start <= m[0] < end]
+            body = flat[start:end]
+            if not names or not body.lstrip().startswith("typedef"):
+                continue
+            result.append({
+                "file": file, "start": start,
+                "text": re.sub(r"\s+", " ", body).strip(),
+                "names": [m[1] for m in names if m[2] == 20],
+                "enumerators": [e for m in names for e in m[3]],
+            })
+    return result
+
+
+typedefs = typedef_statements()
+def visible_names():
+    """Typedef, enum and enumerator names the hand-written headers and the
+    system frameworks they import already make."""
+    lib = _setup_clang()
+    arguments = sdk.TARGETS["arm64-ios"].clang_arguments() + ["-I", str(include)]
+    source = ("#import <Foundation/Foundation.h>\n#import <CoreGraphics/CoreGraphics.h>\n"
+              "#import <QuartzCore/QuartzCore.h>\n#import <CoreText/CoreText.h>\n"
+              "#import <UIKit/UIKit.h>\n")
+    names = set()
+    with tempfile.TemporaryDirectory(prefix="uikit-visible-") as directory:
+        path = pathlib.Path(directory) / "scan.m"
+        path.write_text(source)
+        all_arguments = ["-x", "objective-c", "-fobjc-arc", "-fblocks", "-ferror-limit=0", "-w",
+                         "-resource-dir", libclang.resource_directory(), *arguments]
+        array = (c.c_char_p * len(all_arguments))(*[a.encode() for a in all_arguments])
+        index = lib.clang_createIndex(0, 0)
+        unit = c.c_void_p()
+        if lib.clang_parseTranslationUnit2(index, str(path).encode(), array, len(array), None, 0, 0x40, c.byref(unit)):
+            raise RuntimeError("could not parse the hand-written headers")
+        for cursor in libclang.children(lib.clang_getTranslationUnitCursor(unit)):
+            if cursor.kind in (20, 5, 2, 3, 11, 13):
+                names.add(libclang.spelling(cursor))
+            if cursor.kind == 5:
+                names.update(libclang.spelling(ch) for ch in libclang.children(cursor) if ch.kind == 7)
+        lib.clang_disposeTranslationUnit(unit)
+        lib.clang_disposeIndex(index)
+    names.discard("")
+    return names
+
+
+_visible = visible_names()
+typedefs = [t for t in typedefs
+            if not ((set(t["names"]) | set(t["enumerators"])) & _visible)]
+
+
+def defines_twice(t):
+    """A conditional inside the statement that defines an enumerator in both branches."""
+    return any(len(re.findall(r"[{,]\s*" + re.escape(e) + r"\b", t["text"])) > 1 for e in t["enumerators"])
+
+
+typedefs = [t for t in typedefs if not defines_twice(t)]
+# A typedef the hand-written headers have under its name but with fewer
+# enumerators leaves the others to be declared on their own.
+typed_enumerators = {e for t in typedefs for e in t["enumerators"]}
+missing = {k: v for k, v in missing.items() if not (k.startswith("enumerator ") and k.split(" ", 1)[1] in typed_enumerators)}
+
+# ----------------------------------------------------------------------
 # type encodings
 
 STRUCTS = {
@@ -711,12 +940,20 @@ cls_fwd = "\n".join(f"@class {c};" for c in sorted(referenced_classes))
 proto_fwd = "\n".join(f"@protocol {p};" for p in sorted(referenced_protocols | set(protocols)))
 
 # 1: types
-h = [PREAMBLE, "#import <Foundation/Foundation.h>", "typedef void (^UIKitDeclaredBlock)(void);", "#import <CoreGraphics/CoreGraphics.h>",
+h = [PREAMBLE, "#import <Foundation/Foundation.h>", "typedef void (^UIKitDeclaredBlock)(void);", "#define UIKIT_AVAILABLE_TVOS_ONLY(...)", "#import <CoreGraphics/CoreGraphics.h>",
      "#import <QuartzCore/QuartzCore.h>", "#import <CoreText/CoreText.h>", "#import <UIKit/UIGeometry.h>", "#import <UIKit/UIEdgeInsets.h>", "",
      tag_lines, "", cls_fwd, "", proto_fwd, ""]
+h.extend(l for l in data_decl if l)
+h.append("")
 h.extend(enum_blocks)
 h.append("")
-h.extend(l for l in data_decl if l)
+h.append("// typedefs")
+seen_text = set()
+for t in typedefs:
+    if t["text"] in seen_text:
+        continue
+    seen_text.add(t["text"])
+    h.append(t["text"])
 h.append("")
 h.extend(func_decl)
 h.append("")
