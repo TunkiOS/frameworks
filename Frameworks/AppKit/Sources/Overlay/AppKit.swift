@@ -2997,6 +2997,7 @@ extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Sel
 }
 @available(macOS 27.0, *)
 extension AppKit::NSSplitView {
+  /// The typed form of `NSSplitViewWillResizeSubviewsNotification`: what the notification carries, as properties.
   public struct WillResizeSubviewsMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = AppKit::NSSplitView
     public static var name: Foundation::Notification.Foundation::Name {
