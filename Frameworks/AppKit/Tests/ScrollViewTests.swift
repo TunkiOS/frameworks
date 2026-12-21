@@ -25,7 +25,7 @@ func checkRaises(_ id: String, _ name: String, _ message: String, line: Int = #l
     check(process.terminationStatus != 0 && output.contains(name), message, line: line)
 }
 
-private final class ScrollFlippedView: NSView {
+final class ScrollFlippedView: NSView {
     override var isFlipped: Bool { true }
 }
 
