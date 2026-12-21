@@ -2661,7 +2661,8 @@ extension Foundation::AttributeScopes.AppKit::AppKitAttributes {
   /// The attribute key: The color of the outline of the glyphs.
   @frozen public enum StrokeColorAttribute : Foundation::CodableAttributedStringKey {
     public typealias Value = AppKit::NSColor
-    public static var name: Swift::String { fatalError("not implemented") }
+    /// The key the attribute has in an `NSAttributedString`.
+    public static var name: Swift::String { "NSStrokeColor" }
   }
   @frozen public enum StrokeWidthAttribute : Foundation::CodableAttributedStringKey {
     public typealias Value = CoreFoundation::CGFloat
