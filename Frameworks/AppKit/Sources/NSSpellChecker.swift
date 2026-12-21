@@ -25,6 +25,56 @@ extension NSSpellChecker {
     @nonobjc private var ignored: [Int: [String]] = [:]
     private var checkedLanguage = "en"
     private var identifiesLanguages = true
+    private var madeSpellingPanel: NSPanel?
+    private var madeSubstitutionsPanel: NSPanel?
+
+    /// A panel that is never shown: the spelling and substitutions panels have no controls here.
+    @nonobjc private static func hiddenPanel(_ title: String) -> NSPanel {
+        let panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 400, height: 300), styleMask: [.titled, .closable, .utilityWindow],
+                            backing: .buffered, defer: true)
+        panel.title = title
+        return panel
+    }
+
+    /// The spelling panel, made the first time it is asked for.
+    @objc var spellingPanel: NSPanel {
+        if let madeSpellingPanel { return madeSpellingPanel }
+        let panel = Self.hiddenPanel("Spelling and Grammar")
+        madeSpellingPanel = panel
+        return panel
+    }
+
+    /// The substitutions panel, made the first time it is asked for.
+    @objc var substitutionsPanel: NSPanel {
+        if let madeSubstitutionsPanel { return madeSubstitutionsPanel }
+        let panel = Self.hiddenPanel("Substitutions")
+        madeSubstitutionsPanel = panel
+        return panel
+    }
+
+    /// No correction indicator is shown, so the handler is never called.
+    @objc(showCorrectionIndicatorOfType:primaryString:alternativeStrings:forStringInRect:view:completionHandler:)
+    func showCorrectionIndicator(of type: NSSpellChecker.CorrectionIndicatorType, primaryString: String, alternativeStrings: [String],
+                                 forStringIn rectOfTypedString: NSRect, view: NSView, completionHandler completionBlock: ((String?) -> Void)?) {}
+
+    @nonobjc private static func userSetting(_ key: String) -> Bool { UserDefaults.standard.bool(forKey: key) }
+
+    /// The user's text replacement setting.
+    @objc(automaticTextReplacementEnabled) class var isAutomaticTextReplacementEnabled: Bool {
+        @objc(isAutomaticTextReplacementEnabled) get { userSetting("NSAutomaticTextReplacementEnabled") }
+    }
+    /// The user's spelling correction setting.
+    @objc(automaticSpellingCorrectionEnabled) class var isAutomaticSpellingCorrectionEnabled: Bool {
+        @objc(isAutomaticSpellingCorrectionEnabled) get { userSetting("NSAutomaticSpellingCorrectionEnabled") }
+    }
+    /// The user's smart quotes setting.
+    @objc(automaticQuoteSubstitutionEnabled) class var isAutomaticQuoteSubstitutionEnabled: Bool {
+        @objc(isAutomaticQuoteSubstitutionEnabled) get { userSetting("NSAutomaticQuoteSubstitutionEnabled") }
+    }
+    /// The user's smart dashes setting.
+    @objc(automaticDashSubstitutionEnabled) class var isAutomaticDashSubstitutionEnabled: Bool {
+        @objc(isAutomaticDashSubstitutionEnabled) get { userSetting("NSAutomaticDashSubstitutionEnabled") }
+    }
 
     /// The shared checker, made the first time it is asked for.
     @objc(sharedSpellChecker) class var shared: NSSpellChecker {
