@@ -47,7 +47,7 @@ typedef NS_ENUM(NSInteger, NSColorSystemEffect) {
 /// components with colorUsingType: gives that value in sRGB. The standard colors and the
 /// system colors are shared objects. Drawing is not done here: setting a
 /// color records it in the current graphics state.
-NS_SWIFT_UI_ACTOR
+NS_SWIFT_UI_ACTOR API_UNAVAILABLE(macCatalyst)
 @interface NSColor : NSObject <NSCopying, NSSecureCoding>
 
 /// Makes a color with no usable value: opaque black in the generic gray space.
