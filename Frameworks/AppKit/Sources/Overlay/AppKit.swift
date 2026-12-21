@@ -3241,13 +3241,19 @@ extension AppKit::NSImageRep {
     public static var name: Foundation::Notification.Foundation::Name {
     get { Notification.Name("NSImageRepRegistryDidChangeNotification") }
   }
-    public var imageRep: AppKit::NSImageRep {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public init(imageRep: AppKit::NSImageRep) { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSImageRep.AppKit::RegistryDidChangeMessage? { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSImageRep.AppKit::RegistryDidChangeMessage) -> Foundation::Notification { fatalError("not implemented") }
+    /// The imageRep the notification carries.
+    public var imageRep: AppKit::NSImageRep
+    /// A message with these values.
+    public init(imageRep: AppKit::NSImageRep) { self.imageRep = imageRep }
+    /// Reads the message from a posted notification; nil when the notification lacks what the message needs.
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSImageRep.AppKit::RegistryDidChangeMessage? {
+      guard let imageRep = notification.object as? NSImageRep else { return nil }
+      return Self(imageRep: imageRep)
+    }
+    /// The notification that carries the message.
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSImageRep.AppKit::RegistryDidChangeMessage) -> Foundation::Notification {
+      Notification(name: name, object: message.imageRep)
+    }
   }
 }
 @available(macOS 27.0, *)
