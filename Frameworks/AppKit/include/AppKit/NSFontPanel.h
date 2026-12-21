@@ -26,6 +26,8 @@ NS_SWIFT_UI_ACTOR
 @property (getter=isEnabled) BOOL enabled;
 /// Reads the default font families again; there are none to read here.
 - (void)reloadDefaultFontFamilies;
+/// Whether the panel works while a modal window runs: always, whatever is set.
+@property BOOL worksWhenModal;
 @end
 
 NS_ASSUME_NONNULL_END
