@@ -3546,8 +3546,8 @@ extension AppKit::NSViewController {
     /// Not available: the property must belong to a NSViewController subclass.
     @available(*, unavailable, message: "@NSViewController.ViewLoading can only be used on subclasses of NSViewController")
     public var wrappedValue: Value {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+    get { fatalError("@NSViewController.ViewLoading can only be used on subclasses of NSViewController") }
+    set { fatalError("@NSViewController.ViewLoading can only be used on subclasses of NSViewController") }
   }
     public init() { fatalError("not implemented") }
     public init(wrappedValue: Value) { fatalError("not implemented") }
