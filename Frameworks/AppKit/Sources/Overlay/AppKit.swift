@@ -674,8 +674,18 @@ extension AppKit::NSView {
     }
     /// Two invalidations applied one after the other.
     public struct Tuple<Invalidation1, Invalidation2> : AppKit::NSViewInvalidating where Invalidation1 : AppKit::NSViewInvalidating, Invalidation2 : AppKit::NSViewInvalidating {
-      public init(_ invalidation1: Invalidation1, _ invalidation2: Invalidation2) { fatalError("not implemented") }
-      public func invalidate(view: AppKit::NSView) { fatalError("not implemented") }
+      private let first: Invalidation1
+      private let second: Invalidation2
+      /// The pair, applied first then second.
+      public init(_ invalidation1: Invalidation1, _ invalidation2: Invalidation2) {
+        first = invalidation1
+        second = invalidation2
+      }
+      /// Applies both invalidations to the view, in order.
+      public func invalidate(view: AppKit::NSView) {
+        first.invalidate(view: view)
+        second.invalidate(view: view)
+      }
     }
   }
 }
