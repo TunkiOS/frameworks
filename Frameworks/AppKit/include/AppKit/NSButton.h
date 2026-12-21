@@ -68,8 +68,6 @@ NS_SWIFT_UI_ACTOR
 /// Shows the button pressed or not.
 - (void)highlight:(BOOL)flag;
 
-/// The class of a button's cell: NSButtonCell.
-@property (class, nullable, readonly) Class cellClass;
 /// Yes: a button reacts to the click that brings its window forward.
 - (BOOL)acceptsFirstMouse:(nullable NSEvent *)event NS_SWIFT_NAME(acceptsFirstMouse(for:));
 /// Yes: a button's coordinates start at the top.
