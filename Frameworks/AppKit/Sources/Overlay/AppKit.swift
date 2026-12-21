@@ -1444,8 +1444,9 @@ extension AppKit::NSApplication {
 @available(macOS 26.0, *)
 extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSApplication.AppKit::ShouldBeginSuppressingHighDynamicRangeContent> {
   @available(macOS 26.0, *)
+  /// Identifies the message when observing or listing messages.
   public static var shouldBeginSuppressingHighDynamicRangeContent: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSApplication.AppKit::ShouldBeginSuppressingHighDynamicRangeContent> {
-    get { fatalError("not implemented") }
+    get { .init() }
   }
 }
 @available(macOS 26.0, *)
