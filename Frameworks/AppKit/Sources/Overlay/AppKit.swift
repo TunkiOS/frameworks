@@ -2783,7 +2783,9 @@ extension Foundation::AttributeScopes.AppKit::AppKitAttributes {
   @frozen public enum AdaptiveImageGlyphAttribute : Foundation::CodableAttributedStringKey, Foundation::ObjectiveCConvertibleAttributedStringKey, Swift::Sendable {
     public typealias Value = Foundation::AttributedString.CoreText::AdaptiveImageGlyph
     public typealias ObjectiveCValue = AppKit::NSAdaptiveImageGlyph
-    public static var name: Swift::String { fatalError("not implemented") }
+    /// The key the attribute has in an `NSAttributedString`.
+    public static var name: Swift::String { "CTAdaptiveImageProvider" }
+    /// Whether text typed after the glyph takes the attribute too: false unless set.
     public static var inheritedByAddedText: Swift::Bool {
     get { fatalError("not implemented") }
     set { fatalError("not implemented") }
