@@ -51,4 +51,31 @@ typedef NS_OPTIONS(NSInteger, NSStringDrawingOptions) {
 
 @end
 
+/// Settings and results of one drawing or measuring of a string: how far
+/// fonts may shrink for the text to fit, and the scale and bounds used.
+@interface NSStringDrawingContext : NSObject
+/// The smallest scale fonts may be shrunk to for the text to fit; 0 lets nothing shrink.
+@property CGFloat minimumScaleFactor;
+/// The scale the fonts were last drawn or measured at.
+@property (readonly) CGFloat actualScaleFactor;
+/// The rectangle the text took when last drawn or measured.
+@property (readonly) CGRect totalBounds;
+@end
+
+/// Drawing and measuring with a context.
+@interface NSString (NSExtendedStringDrawing)
+/// Draws the string in the rectangle, shrinking it as the context allows.
+- (void)drawWithRect:(CGRect)rect options:(NSStringDrawingOptions)options attributes:(nullable NSDictionary<NSAttributedStringKey, id> *)attributes context:(nullable NSStringDrawingContext *)context API_AVAILABLE(macos(10.11));
+/// The rectangle the string takes, shrunk as the context allows.
+- (CGRect)boundingRectWithSize:(CGSize)size options:(NSStringDrawingOptions)options attributes:(nullable NSDictionary<NSAttributedStringKey, id> *)attributes context:(nullable NSStringDrawingContext *)context API_AVAILABLE(macos(10.11));
+@end
+
+/// The same for attributed strings.
+@interface NSAttributedString (NSExtendedStringDrawing)
+/// Draws the text in the rectangle, shrinking it as the context allows.
+- (void)drawWithRect:(CGRect)rect options:(NSStringDrawingOptions)options context:(nullable NSStringDrawingContext *)context API_AVAILABLE(macos(10.11));
+/// The rectangle the text takes, shrunk as the context allows.
+- (CGRect)boundingRectWithSize:(CGSize)size options:(NSStringDrawingOptions)options context:(nullable NSStringDrawingContext *)context API_AVAILABLE(macos(10.11));
+@end
+
 NS_ASSUME_NONNULL_END
