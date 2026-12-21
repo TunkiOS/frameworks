@@ -55,8 +55,8 @@ extension CAAnimation {
 
     /// The frame rates the animation asks for.
     @objc var preferredFrameRateRange: CAFrameRateRange {
-        get { CAFrameRateRange(minimum: state.frameRate.minimum, maximum: state.frameRate.maximum, preferred: state.frameRate.preferred) }
-        set { state.frameRate = (newValue.minimum, newValue.maximum, newValue.preferred) }
+        get { CAFrameRateRange(minimum: state.frameRate.minimum, maximum: state.frameRate.maximum, __preferred: state.frameRate.preferred) }
+        set { state.frameRate = (newValue.minimum, newValue.maximum, newValue.__preferred) }
     }
 
     // MARK: Archiving
