@@ -28,16 +28,17 @@ public enum RotationMath {
         return SIMD3(atan2(matrix.columns.1.z, matrix.columns.2.z), y, atan2(matrix.columns.0.y, matrix.columns.0.x))
     }
 
-    /// How a node turned by the matrix looks from the front, as a turn, then a stretch of
-    /// each axis. A negative `scaleY` means the node faces away.
-    public static func flatten(_ matrix: simd_float3x3) -> (rotation: Float, scaleX: Float, scaleY: Float) {
-        let column0 = SIMD2(matrix.columns.0.x, matrix.columns.0.y)
-        let column1 = SIMD2(matrix.columns.1.x, matrix.columns.1.y)
-        let scaleX = length(column0)
-        let facing: Float = (column0.x * column1.y - column0.y * column1.x) < 0 ? -1 : 1
-        let scaleY = length(column1) * facing
-        let rotation = scaleX > 1e-6 ? atan2(column0.y, column0.x) : atan2(column1.x * -facing, column1.y * facing)
-        return (rotation, scaleX, scaleY)
+    /// Where the unit vectors along x and y of a node turned by the matrix land on the screen, as
+    /// seen straight on without perspective: the node's own x axis goes to `x` and its y axis to `y`.
+    ///
+    /// QUIRK: observed on macOS 27.0.1 by converting points of a child of a transform node to
+    /// the scene at several angles and by drawing it. The picture is the matrix's transpose with
+    /// its depth dropped: `x` is `(columns.0.x, columns.1.x)`
+    /// and `y` is `(columns.0.y, columns.1.y)`. A node turned about z alone therefore turns clockwise on
+    /// the screen, and one turned about x alone is as tall as the cosine of the angle. Pinned by
+    /// `aNodeTurnedAboutXAndYIsSeenOrthographically`.
+    public static func projection(_ matrix: simd_float3x3) -> (x: SIMD2<Float>, y: SIMD2<Float>) {
+        (SIMD2(matrix.columns.0.x, matrix.columns.1.x), SIMD2(matrix.columns.0.y, matrix.columns.1.y))
     }
 }
 #endif
