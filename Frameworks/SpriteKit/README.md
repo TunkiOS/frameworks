@@ -50,27 +50,41 @@ audio nodes, reference nodes, `.sks` loading and `SKRenderer` run on swift-sprit
   GLSL ES 1.00 (`GLSLProgram`, `GLSLMachine`, `CustomShaderCache`), written from
   the Khronos specification. Supported: `void main()` and user functions
   (overloads, prototypes, `in`/`out`/`inout`); `float`, `int`, `bool`, `vec2-4`,
-  `mat2-4` and `sampler2D` with constructors, swizzles (`xyzw`, `rgba`, `stpq`,
-  also as assignment targets), indexing and the GLSL operators (scalar
-  broadcasting, matrix-vector and matrix-matrix products, `&&` `||` `^^`, `?:`,
-  `++` `--`, compound assignment); `if`/`else`, `for`, `while`, `do`, `break`,
-  `continue`, `return`, `discard`; `const`, `uniform`, `attribute` and `varying`
-  declarations, precision qualifiers, and `#define` of plain names with
-  `#if`/`#ifdef`/`#ifndef`/`#elif`/`#else`/`#endif`; the built-ins `sin cos tan
-  asin acos atan radians degrees pow exp log exp2 log2 sqrt inversesqrt abs sign
-  floor ceil fract trunc round mod min max clamp mix step smoothstep length
-  distance dot cross normalize reflect refract faceforward matrixCompMult
-  transpose texture2D`, and `SKDefaultShading()`. Inputs: `v_tex_coord`,
+  `ivec2-4`, `bvec2-4`, `mat2-4` and `sampler2D` with constructors, swizzles
+  (`xyzw`, `rgba`, `stpq`, also as assignment targets), indexing and the GLSL
+  operators (scalar broadcasting, matrix-vector and matrix-matrix products,
+  integer-vector arithmetic, `&&` `||` `^^`, `?:`, `++` `--`, compound
+  assignment); fixed-size one-dimensional arrays of any type (indexing, as
+  members, as function parameters, as uniforms; sizes are constant integers);
+  structures (declaration, constructors, member access and assignment, nesting,
+  comparison, as function parameters and results, as uniforms); `if`/`else`,
+  `for`, `while`, `do`, `break`, `continue`, `return`, `discard`; `const`,
+  `uniform`, `attribute` and `varying` declarations and precision qualifiers;
+  the preprocessor: `#define` of names and of macros with parameters, `#undef`,
+  `#if`/`#ifdef`/`#ifndef`/`#elif`/`#else`/`#endif` (with `defined`, integer
+  arithmetic and comparisons, macros), `#error`, and `#version`, `#extension`,
+  `#pragma` and `#line` read and ignored; the built-ins `sin cos tan asin acos
+  atan radians degrees pow exp log exp2 log2 sqrt inversesqrt abs sign floor
+  ceil fract trunc round mod min max clamp mix step smoothstep length distance
+  dot cross normalize reflect refract faceforward matrixCompMult transpose
+  lessThan lessThanEqual greaterThan greaterThanEqual equal notEqual any all
+  not texture2D`, and `SKDefaultShading()`. Inputs: `v_tex_coord`,
   `v_color_mix`, `v_path_distance`, `u_time`, `u_path_length`, `u_sprite_size`,
   `u_texture`, `gl_FragCoord`, `gl_FragColor`, plus every uniform (including
   texture uniforms) and attribute without needing a declaration. Not supported
-  (the shader then draws as the standard one): arrays, structs, `ivec`/`bvec`,
-  bit operations, function-like macros, a `precision` statement (SpriteKit's own
-  compiler rejects it too). Loops and calls share a budget of 100 000 steps per
-  pixel, then stop with the color written so far; textures are sampled nearest
-  with clamped edges; `u_sprite_size` is the size of the box around the
-  batch's geometry, so it overstates a rotated sprite. A source that fails to
-  parse, or breaks the language's typing while running, draws as `SKDefaultShading()` would.
+  (the shader then draws as the standard one): bit operations, arrays of arrays,
+  initialized arrays, array constructors, and a `precision` statement
+  (SpriteKit's own compiler rejects it too). `GLSLProgram` takes array and
+  structure uniforms, but the engine's `ShaderValue` has no array or structure
+  cases yet, so `SKUniform` cannot carry them. SpriteKit's own compiler also
+  rejects `ivecN`/`bvecN` (observed on macOS 27: unknown type name),
+  structure constructors, `#version` and `#extension`; the interpreter accepts them
+  as the language specification describes. Loops and calls share a budget of
+  100 000 steps per pixel, then stop with the color written so far; textures
+  are sampled nearest with clamped edges; `u_sprite_size` is the size of the box
+  around the batch's geometry, so it overstates a rotated sprite. A source that
+  fails to parse, or breaks the language's typing while running, draws as
+  `SKDefaultShading()` would.
 - `SK3DNode` stays minimal: SceneKit is not imported into this module.
 - `SK3DNode` draws its SceneKit scene without linking SceneKit: `Sources/Constants.m` finds `SCNRenderer`
   and its methods at run time (only when a scene was given, so the program already loaded SceneKit), takes

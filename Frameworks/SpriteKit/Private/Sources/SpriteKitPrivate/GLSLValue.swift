@@ -1,10 +1,43 @@
 // The values the shader interpreter computes with. The language they follow is the
 // published OpenGL ES Shading Language 1.00 (Khronos); only the subset the interpreter
-// supports is modelled: float, int, bool, vec2-4, mat2-4 and sampler2D.
+// supports is modelled: float, int, bool, the vector types, mat2-4, sampler2D, fixed-size
+// arrays and structures.
+
+/// A structure type a shader declares: its name and its members, in declaration order.
+/// Two structure types are the same type only when they are the same declaration.
+final class GLSLStructure: Equatable {
+    let name: String
+    let members: [(name: String, type: GLSLType)]
+    private let indexes: [String: Int]
+
+    init(name: String, members: [(name: String, type: GLSLType)]) {
+        self.name = name
+        self.members = members
+        var indexes: [String: Int] = [:]
+        for (i, member) in members.enumerated() { indexes[member.name] = i }
+        self.indexes = indexes
+    }
+
+    /// The position of the member called `name`, if there is one.
+    func index(of name: String) -> Int? { indexes[name] }
+
+    static func == (left: GLSLStructure, right: GLSLStructure) -> Bool { left === right }
+
+    /// Whether `other` declares the same structure under the same name and member names. A
+    /// uniform whose type the caller describes is such a structure to the shader that declares it.
+    func isCompatible(with other: GLSLStructure) -> Bool {
+        self === other || (name == other.name && members.count == other.members.count
+                           && zip(members, other.members).allSatisfy { $0.name == $1.name })
+    }
+}
 
 /// A GLSL type the interpreter knows.
-enum GLSLType: Equatable {
+indirect enum GLSLType: Equatable {
     case void, float, int, bool, vec2, vec3, vec4, mat2, mat3, mat4, sampler2D
+    case ivec2, ivec3, ivec4, bvec2, bvec3, bvec4
+    /// A one-dimensional array of a fixed number of elements.
+    case array(GLSLType, Int)
+    case structure(GLSLStructure)
 
     /// The type a keyword names, if it names a supported one.
     init?(keyword: String) {
@@ -16,6 +49,12 @@ enum GLSLType: Equatable {
         case "vec2": self = .vec2
         case "vec3": self = .vec3
         case "vec4": self = .vec4
+        case "ivec2": self = .ivec2
+        case "ivec3": self = .ivec3
+        case "ivec4": self = .ivec4
+        case "bvec2": self = .bvec2
+        case "bvec3": self = .bvec3
+        case "bvec4": self = .bvec4
         case "mat2": self = .mat2
         case "mat3": self = .mat3
         case "mat4": self = .mat4
@@ -27,19 +66,26 @@ enum GLSLType: Equatable {
     /// Components of a vector type, or columns of a matrix type; zero for the rest.
     var dimension: Int {
         switch self {
-        case .vec2, .mat2: 2
-        case .vec3, .mat3: 3
-        case .vec4, .mat4: 4
+        case .vec2, .mat2, .ivec2, .bvec2: 2
+        case .vec3, .mat3, .ivec3, .bvec3: 3
+        case .vec4, .mat4, .ivec4, .bvec4: 4
         default: 0
         }
     }
 
     var isVector: Bool { self == .vec2 || self == .vec3 || self == .vec4 }
     var isMatrix: Bool { self == .mat2 || self == .mat3 || self == .mat4 }
+    var isIntVector: Bool { self == .ivec2 || self == .ivec3 || self == .ivec4 }
+    var isBoolVector: Bool { self == .bvec2 || self == .bvec3 || self == .bvec4 }
 
     static func vector(_ size: Int) -> GLSLType { size == 2 ? .vec2 : size == 3 ? .vec3 : .vec4 }
     static func matrix(_ size: Int) -> GLSLType { size == 2 ? .mat2 : size == 3 ? .mat3 : .mat4 }
+    static func intVector(_ size: Int) -> GLSLType { size == 2 ? .ivec2 : size == 3 ? .ivec3 : .ivec4 }
+    static func boolVector(_ size: Int) -> GLSLType { size == 2 ? .bvec2 : size == 3 ? .bvec3 : .bvec4 }
 }
+
+/// The kind of scalar a vector holds.
+enum GLSLScalarKind { case float, int, bool }
 
 /// A square matrix of up to four columns, stored as four four-lane columns.
 struct GLSLMatrix {
@@ -84,6 +130,14 @@ enum GLSLValue {
     case matrix(Int, GLSLMatrix)
     /// A texture unit, by index into the machine's images.
     case sampler(Int)
+    /// A vector of two to four integers; unused lanes are zero.
+    case intVector(Int, SIMD4<Int32>)
+    /// A vector of two to four booleans, each lane zero or one; unused lanes are zero.
+    case boolVector(Int, SIMD4<Int32>)
+    /// The elements of an array, at least one.
+    case array([GLSLValue])
+    /// The members of a structure, in the order of its declaration.
+    case structure(GLSLStructure, [GLSLValue])
 
     /// A scalar for one lane, otherwise a vector.
     static func lanes(_ count: Int, _ value: SIMD4<Float>) -> GLSLValue {
@@ -99,6 +153,10 @@ enum GLSLValue {
         case .vec2, .vec3, .vec4: .vector(type.dimension, SIMD4<Float>())
         case .mat2, .mat3, .mat4: .matrix(type.dimension, GLSLMatrix())
         case .sampler2D: .sampler(0)
+        case .ivec2, .ivec3, .ivec4: .intVector(type.dimension, SIMD4<Int32>())
+        case .bvec2, .bvec3, .bvec4: .boolVector(type.dimension, SIMD4<Int32>())
+        case let .array(element, count): .array(Array(repeating: zero(element), count: count))
+        case let .structure(structure): .structure(structure, structure.members.map { zero($0.type) })
         }
     }
 
@@ -111,6 +169,62 @@ enum GLSLValue {
         case let .vector(count, _): .vector(count)
         case let .matrix(size, _): .matrix(size)
         case .sampler: .sampler2D
+        case let .intVector(count, _): .intVector(count)
+        case let .boolVector(count, _): .boolVector(count)
+        case let .array(elements): .array(elements.first?.type ?? .void, elements.count)
+        case let .structure(structure, _): .structure(structure)
+        }
+    }
+
+    /// The kind and size of a vector value; nil for the rest.
+    var vectorShape: (kind: GLSLScalarKind, count: Int)? {
+        switch self {
+        case let .vector(count, _): (.float, count)
+        case let .intVector(count, _): (.int, count)
+        case let .boolVector(count, _): (.bool, count)
+        default: nil
+        }
+    }
+
+    /// The components of a vector, each as a scalar value; nil for the rest.
+    var scalarComponents: [GLSLValue]? {
+        switch self {
+        case let .vector(count, lanes): (0..<count).map { .float(lanes[$0]) }
+        case let .intVector(count, lanes): (0..<count).map { .int(Int(lanes[$0])) }
+        case let .boolVector(count, lanes): (0..<count).map { .bool(lanes[$0] != 0) }
+        default: nil
+        }
+    }
+
+    /// A scalar for one component, otherwise the vector of the scalars' kind. The scalars
+    /// must all be of one kind.
+    static func vector(of scalars: [GLSLValue]) -> GLSLValue? {
+        guard (1...4).contains(scalars.count) else { return nil }
+        if scalars.count == 1 { return scalars[0] }
+        switch scalars[0] {
+        case .float:
+            var lanes = SIMD4<Float>()
+            for (i, scalar) in scalars.enumerated() {
+                guard case let .float(x) = scalar else { return nil }
+                lanes[i] = x
+            }
+            return .vector(scalars.count, lanes)
+        case .int:
+            var lanes = SIMD4<Int32>()
+            for (i, scalar) in scalars.enumerated() {
+                guard case let .int(x) = scalar else { return nil }
+                lanes[i] = Int32(truncatingIfNeeded: x)
+            }
+            return .intVector(scalars.count, lanes)
+        case .bool:
+            var lanes = SIMD4<Int32>()
+            for (i, scalar) in scalars.enumerated() {
+                guard case let .bool(x) = scalar else { return nil }
+                lanes[i] = x ? 1 : 0
+            }
+            return .boolVector(scalars.count, lanes)
+        default:
+            return nil
         }
     }
 
@@ -140,16 +254,23 @@ enum GLSLValue {
     var components: [Float] {
         switch self {
         case let .vector(count, lanes): (0..<count).map { lanes[$0] }
+        case let .intVector(count, lanes), let .boolVector(count, lanes): (0..<count).map { Float(lanes[$0]) }
         case let .matrix(size, matrix): (0..<size).flatMap { column in (0..<size).map { matrix[column][$0] } }
         default: scalar.map { [$0] } ?? []
         }
     }
 
-    /// Integers widen to floats where the declared type asks for one.
+    /// Integers widen to floats where the declared type asks for one, also inside arrays
+    /// and structures.
     func coerced(to type: GLSLType) -> GLSLValue {
-        if case let .int(x) = self, type == .float { return .float(Float(x)) }
-        if case let .float(x) = self, type == .int { return .int(Int(pinning: x)) }
-        return self
+        switch (self, type) {
+        case let (.int(x), .float): return .float(Float(x))
+        case let (.float(x), .int): return .int(Int(pinning: x))
+        case let (.array(elements), .array(element, _)): return .array(elements.map { $0.coerced(to: element) })
+        case let (.structure(structure, values), .structure(target)) where structure.isCompatible(with: target):
+            return .structure(target, zip(values, target.members).map { $0.coerced(to: $1.type) })
+        default: return self
+        }
     }
 
     /// Whether this value can be passed where `type` is declared.

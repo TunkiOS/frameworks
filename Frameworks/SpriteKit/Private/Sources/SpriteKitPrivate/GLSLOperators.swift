@@ -38,7 +38,8 @@ enum GLSLOperators {
     static func unary(_ op: GLSLUnaryOperator, _ a: GLSLValue) -> GLSLValue? {
         switch (op, a) {
         case let (.not, .bool(x)): return .bool(!x)
-        case (.plus, .float), (.plus, .int), (.plus, .vector), (.plus, .matrix): return a
+        case (.plus, .float), (.plus, .int), (.plus, .vector), (.plus, .matrix), (.plus, .intVector): return a
+        case let (.negate, .intVector(n, v)): return .intVector(n, SIMD4<Int32>() &- v)
         case let (.negate, .float(x)): return .float(-x)
         case let (.negate, .int(x)): return .int(-x)
         case let (.negate, .vector(n, v)): return .vector(n, -v)
@@ -59,6 +60,16 @@ enum GLSLOperators {
         switch (a, b) {
         case let (.bool(x), .bool(y)): return x == y
         case (.bool, _), (_, .bool): return nil
+        case let (.array(x), .array(y)):
+            guard x.count == y.count else { return nil }
+            return all(zip(x, y))
+        case let (.structure(s, x), .structure(t, y)):
+            guard s.isCompatible(with: t) else { return nil }
+            return all(zip(x, y))
+        case let (.intVector(n, x), .intVector(m, y)), let (.boolVector(n, x), .boolVector(m, y)):
+            return n == m ? x == y : nil
+        case (.array, _), (_, .array), (.structure, _), (_, .structure), (.boolVector, _), (_, .boolVector): return nil
+        case (.intVector, _), (_, .intVector): return nil
         case let (.sampler(x), .sampler(y)): return x == y
         case (.sampler, _), (_, .sampler), (.void, _), (_, .void): return nil
         default:
@@ -66,6 +77,16 @@ enum GLSLOperators {
             guard a.type == b.type else { return nil }
             return a.components == b.components
         }
+    }
+
+    /// Whether every pair is equal; nil when a pair cannot be compared.
+    private static func all(_ pairs: Zip2Sequence<[GLSLValue], [GLSLValue]>) -> Bool? {
+        var result = true
+        for (x, y) in pairs {
+            guard let same = equals(x, y) else { return nil }
+            if !same { result = false }
+        }
+        return result
     }
 
     private static func scalarOperation(_ op: GLSLBinaryOperator, _ x: Float, _ y: Float) -> Float {
@@ -89,6 +110,8 @@ enum GLSLOperators {
             }
         }
         switch (a, b) {
+        case (.intVector, _), (_, .intVector):
+            return intArithmetic(op, a, b)
         case let (.matrix(n, x), .matrix(m, y)):
             guard n == m else { return nil }
             if op == .multiply { return .matrix(n, product(n, x, y)) }
@@ -127,6 +150,33 @@ enum GLSLOperators {
             let right = y.count == 1 ? SIMD4(repeating: y.lanes.x) : y.lanes
             return .lanes(count, combine(op, left, right))
         }
+    }
+
+    /// Arithmetic on integer vectors: lane by lane, with an integer scalar standing for every
+    /// lane. A lane divided by zero is zero, and a lane that overflows wraps.
+    private static func intArithmetic(_ op: GLSLBinaryOperator, _ a: GLSLValue, _ b: GLSLValue) -> GLSLValue? {
+        func lanes(_ value: GLSLValue) -> (count: Int, lanes: SIMD4<Int32>)? {
+            switch value {
+            case let .intVector(count, lanes): (count, lanes)
+            case let .int(x): (1, SIMD4(repeating: Int32(truncatingIfNeeded: x)))
+            default: nil
+            }
+        }
+        guard let x = lanes(a), let y = lanes(b), x.count == y.count || x.count == 1 || y.count == 1 else { return nil }
+        let count = max(x.count, y.count)
+        var result = SIMD4<Int32>()
+        for i in 0..<count {
+            let left = x.lanes[x.count == 1 ? 0 : i], right = y.lanes[y.count == 1 ? 0 : i]
+            switch op {
+            case .add: result[i] = left &+ right
+            case .subtract: result[i] = left &- right
+            case .multiply: result[i] = left &* right
+            case .divide: result[i] = right == 0 ? 0 : left.dividedReportingOverflow(by: right).partialValue
+            case .remainder: result[i] = right == 0 ? 0 : left.remainderReportingOverflow(dividingBy: right).partialValue
+            default: return nil
+            }
+        }
+        return .intVector(count, result)
     }
 
     private static func combine(_ op: GLSLBinaryOperator, _ x: SIMD4<Float>, _ y: SIMD4<Float>) -> SIMD4<Float> {

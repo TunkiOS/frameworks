@@ -76,6 +76,12 @@ final class GLSLParser {
     private var scopes: [[String: Int]] = []
     private var slotCount = 0
     private var returnType = GLSLType.void
+    private var structures: [String: GLSLStructure] = [:]
+    private var structureMemberNames: Set<String> = []
+    /// Values of the integer constants declared so far, for sizes of arrays.
+    private var globalConstants: [Int: Int] = [:]
+    private var localConstants: [Int: Int] = [:]
+    private static let arrayLimit = 4096
 
     init(tokens: [GLSLToken]) { self.tokens = tokens }
 
@@ -120,26 +126,89 @@ final class GLSLParser {
 
     private static let precisionQualifiers: Set<String> = ["lowp", "mediump", "highp"]
     private static let unsupportedTypes: Set<String> = [
-        "ivec2", "ivec3", "ivec4", "bvec2", "bvec3", "bvec4", "struct", "samplerCube", "mat2x2", "mat3x3", "mat4x4",
-        "uint", "double", "dvec2", "dvec3", "dvec4",
+        "samplerCube", "mat2x2", "mat3x3", "mat4x4", "uint", "double", "dvec2", "dvec3", "dvec4",
     ]
 
+    /// The type a word names: a built-in type or a structure declared earlier.
     private func typeKeyword(_ token: GLSLToken) -> GLSLType? {
-        token.kind == .identifier ? GLSLType(keyword: token.text) : nil
+        guard token.kind == .identifier else { return nil }
+        if let type = GLSLType(keyword: token.text) { return type }
+        return structures[token.text].map { .structure($0) }
     }
 
     private func parseType() throws -> GLSLType {
+        if isWord("struct") { return .structure(try parseStructure()) }
         if Self.unsupportedTypes.contains(current.text) { throw fail("the type \(current.text) is not supported") }
         guard let type = typeKeyword(current) else { throw fail("expected a type but found '\(current.text)'") }
         position += 1
         return type
     }
 
+    /// `struct name { members }`, which declares the structure.
+    private func parseStructure() throws -> GLSLStructure {
+        try expect("struct")
+        var name = ""
+        if current.kind == .identifier {
+            name = try identifier()
+            if structures[name] != nil || GLSLType(keyword: name) != nil { throw fail("the type \(name) is declared twice") }
+        }
+        try expect("{")
+        var members: [(name: String, type: GLSLType)] = []
+        while !isWord("}") {
+            guard current.kind != .end else { throw fail("the structure \(name) is not closed") }
+            while Self.precisionQualifiers.contains(current.text) { position += 1 }
+            let type = try parseType()
+            repeat {
+                let member = try identifier()
+                if members.contains(where: { $0.name == member }) { throw fail("the structure \(name) has two members called \(member)") }
+                members.append((member, try parseArraySuffix(type)))
+            } while accept(",")
+            try expect(";")
+        }
+        position += 1
+        guard !members.isEmpty else { throw fail("the structure \(name) has no members") }
+        let structure = GLSLStructure(name: name, members: members)
+        if !name.isEmpty { structures[name] = structure }
+        for member in members { structureMemberNames.insert(member.name) }
+        return structure
+    }
+
+    /// The type of a declarator whose name may be followed by `[size]`.
+    private func parseArraySuffix(_ type: GLSLType) throws -> GLSLType {
+        guard accept("[") else { return type }
+        let size = try parseExpression()
+        try expect("]")
+        guard let count = constantInteger(size) else { throw fail("the size of an array must be a constant integer") }
+        guard count > 0, count <= Self.arrayLimit else { throw fail("an array has from 1 to \(Self.arrayLimit) elements") }
+        if case .array = type { throw fail("arrays of arrays are not supported") }
+        return .array(type, count)
+    }
+
+    /// The value of an expression made of integer literals, constants and operators.
+    private func constantInteger(_ expression: GLSLExpression) -> Int? {
+        switch expression {
+        case let .constant(.int(x)): return x
+        case let .global(slot): return globalConstants[slot]
+        case let .local(slot): return localConstants[slot]
+        case let .unary(op, operand):
+            guard let x = constantInteger(operand), let value = GLSLOperators.unary(op, .int(x)), case let .int(result) = value else { return nil }
+            return result
+        case let .binary(op, left, right):
+            guard let x = constantInteger(left), let y = constantInteger(right),
+                  let value = GLSLOperators.binary(op, .int(x), .int(y)), case let .int(result) = value else { return nil }
+            return result
+        default: return nil
+        }
+    }
+
     func parseProgram() throws {
         while current.kind != .end {
             if accept(";") { continue }
+            // QUIRK: SpriteKit's own compiler rejects a precision statement: a shader that has one
+            // fails to compile and logs "unknown type name 'precision'". Observed by compiling
+            // `precision mediump float;` and `precision highp int;` through SKShader and SKRenderer
+            // on macOS 27 (Darwin 27.0.0); pinned by `precisionStatementsAreRejected`.
             if isWord("precision") { throw fail("precision statements are not accepted") }
-            if isWord("struct") { throw fail("structures are not supported") }
             var storage: String?
             while true {
                 if isWord("uniform") || isWord("attribute") || isWord("varying") || isWord("const") {
@@ -152,6 +221,8 @@ final class GLSLParser {
                 }
             }
             let type = try parseType()
+            // A structure declaration with no variables.
+            if case .structure = type, accept(";") { continue }
             let name = try identifier()
             if isWord("(") {
                 try parseFunction(returns: type, name: name)
@@ -161,18 +232,24 @@ final class GLSLParser {
         }
     }
 
-    private func parseGlobalDeclarators(type: GLSLType, first: String, storage: String?) throws {
+    private func parseGlobalDeclarators(type declaredType: GLSLType, first: String, storage: String?) throws {
         var name = first
         while true {
-            if isWord("[") { throw fail("arrays are not supported") }
+            let type = try parseArraySuffix(declaredType)
             var initial: GLSLExpression?
-            if accept("=") { initial = try parseAssignment() }
+            if accept("=") {
+                if case .array = type { throw fail("arrays cannot be initialized") }
+                initial = try parseAssignment()
+            }
             let declaredByCaller = ["uniform", "attribute", "varying"].contains(storage ?? "")
             if declaredByCaller, globalNames[name] != nil {
                 // The shader's own declaration of a value SpriteKit already provides.
             } else {
                 let slot = declareGlobal(name, type)
-                if let initial { initializers.append(.init(slot: slot, type: type, value: initial)) }
+                if let initial {
+                    initializers.append(.init(slot: slot, type: type, value: initial))
+                    if storage == "const", type == .int, let value = constantInteger(initial) { globalConstants[slot] = value }
+                }
             }
             if accept(",") { name = try identifier(); continue }
             try expect(";")
@@ -184,6 +261,7 @@ final class GLSLParser {
         try expect("(")
         scopes = [[:]]
         slotCount = 0
+        localConstants = [:]
         var parameters: [GLSLParameter] = []
         if isWord("void"), tokens[position + 1].text == ")" { position += 1 }
         while !isWord(")") {
@@ -201,11 +279,11 @@ final class GLSLParser {
                     break
                 }
             }
-            let parameterType = try parseType()
+            var parameterType = try parseType()
             let slot = slotCount
             slotCount += 1
             if current.kind == .identifier { scopes[0][try identifier()] = slot }
-            if isWord("[") { throw fail("arrays are not supported") }
+            parameterType = try parseArraySuffix(parameterType)
             parameters.append(GLSLParameter(type: parameterType, direction: direction, slot: slot))
             if !accept(",") { break }
         }
@@ -242,7 +320,7 @@ final class GLSLParser {
 
     private func isDeclarationStart() -> Bool {
         if isWord("const") || Self.precisionQualifiers.contains(current.text) { return true }
-        if Self.unsupportedTypes.contains(current.text) { return true }
+        if Self.unsupportedTypes.contains(current.text) || isWord("struct") { return true }
         guard typeKeyword(current) != nil else { return false }
         return tokens[position + 1].text != "("
     }
@@ -329,6 +407,7 @@ final class GLSLParser {
                 try expect(";")
                 return .discard
             case "precision":
+                // QUIRK: rejected inside a function too; see the same check in `parseProgram`.
                 throw fail("precision statements are not accepted")
             default:
                 if isDeclarationStart() { return try parseDeclaration() }
@@ -341,16 +420,26 @@ final class GLSLParser {
 
     /// A local declaration, through its semicolon.
     private func parseDeclaration() throws -> GLSLStatement {
-        while accept("const") || Self.precisionQualifiers.contains(current.text) && accept(current.text) {}
-        let type = try parseType()
+        var isConstant = false
+        while true {
+            if accept("const") { isConstant = true } else if Self.precisionQualifiers.contains(current.text) { position += 1 } else { break }
+        }
+        let declaredType = try parseType()
+        // A structure declaration with no variables.
+        if case .structure = declaredType, accept(";") { return .block([]) }
         var declarations: [GLSLStatement] = []
         while true {
             let name = try identifier()
-            if isWord("[") { throw fail("arrays are not supported") }
-            let initial = accept("=") ? try parseAssignment() : nil
+            let type = try parseArraySuffix(declaredType)
+            var initial: GLSLExpression?
+            if accept("=") {
+                if case .array = type { throw fail("arrays cannot be initialized") }
+                initial = try parseAssignment()
+            }
             let slot = slotCount
             slotCount += 1
             scopes[scopes.count - 1][name] = slot
+            if isConstant, type == .int, let initial, let value = constantInteger(initial) { localConstants[slot] = value }
             declarations.append(.declare(slot: slot, type: type, initial: initial))
             if !accept(",") { break }
         }
@@ -377,7 +466,7 @@ final class GLSLParser {
             return target
         }
         switch target {
-        case .local, .global, .swizzle, .index: break
+        case .local, .global, .member, .index: break
         default: throw fail("the left side of an assignment must be a variable")
         }
         position += 1
@@ -450,7 +539,9 @@ final class GLSLParser {
                 result = .index(result, index)
             } else if accept(".") {
                 let name = try identifier()
-                result = .swizzle(result, try Self.components(of: name, line: current.line))
+                let swizzle = Self.components(of: name)
+                if swizzle == nil, !structureMemberNames.contains(name) { throw fail("unknown member \(name)") }
+                result = .member(result, name: name, swizzle: swizzle)
             } else if isWord("++") || isWord("--") {
                 let delta = current.text == "++" ? 1 : -1
                 position += 1
@@ -461,15 +552,14 @@ final class GLSLParser {
         }
     }
 
-    private static func components(of name: String, line: Int) throws -> [Int] {
+    /// The lanes a swizzle names, or nil when the name is not one: one to four letters of
+    /// a single set of `xyzw`, `rgba` or `stpq`.
+    private static func components(of name: String) -> [Int]? {
         let sets = ["xyzw", "rgba", "stpq"].map { Array($0.utf8) }
         let letters = Array(name.utf8)
-        guard (1...4).contains(letters.count),
-              let set = sets.first(where: { $0.contains(letters[0]) }) else { throw GLSLError("unknown member \(name)", line: line) }
-        return try letters.map { letter in
-            guard let index = set.firstIndex(of: letter) else { throw GLSLError("unknown member \(name)", line: line) }
-            return index
-        }
+        guard (1...4).contains(letters.count), let set = sets.first(where: { $0.contains(letters[0]) }) else { return nil }
+        let indexes = letters.compactMap { set.firstIndex(of: $0) }
+        return indexes.count == letters.count ? indexes : nil
     }
 
     private func parseArguments() throws -> [GLSLExpression] {
