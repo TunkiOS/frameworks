@@ -195,6 +195,10 @@ CD_SECURE_CODING(NSFetchRequest)
 /// The thread dictionary key under which a context's perform block keeps the context.
 static NSString *const CDExecutingContextKey = @"NSManagedObjectContextExecuting";
 
+// A fetch request of this framework's class, for Swift code here: a Swift reference to the generic
+// class looks it up by name, which finds another framework's class when two are loaded.
+NS_RETURNS_RETAINED NSFetchRequest *CDMakeFetchRequest(NSString *entityName);
+
 // The NSCoding work of fetch requests, in Sources/ArchiveCoding.swift.
 void CDEncodeFetchRequest(NSFetchRequest *request, NSCoder *coder);
 void CDDecodeFetchRequest(NSFetchRequest *request, NSCoder *coder);
@@ -818,3 +822,7 @@ CD_INITIALIZING_ENTRY("$sSo22NSCustomMigrationStageC8CoreDataE13migratingFrom2to
 CD_INITIALIZING_ENTRY("$sSo27NSLightweightMigrationStageC8CoreDataEyABSaySSGcfc", CD_SELF_ARG1, "CDLightweightStageInitializing");
 // NSStagedMigrationManager.init(_: [NSMigrationStage])
 CD_INITIALIZING_ENTRY("$sSo24NSStagedMigrationManagerC8CoreDataEyABSaySo16NSMigrationStageCGcfc", CD_SELF_ARG1, "CDStagedManagerInitializing");
+
+NS_RETURNS_RETAINED NSFetchRequest *CDMakeFetchRequest(NSString *entityName) {
+    return [[NSFetchRequest alloc] initWithEntityName:entityName];
+}
