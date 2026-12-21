@@ -3213,8 +3213,9 @@ extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Sel
 extension AppKit::NSRuleEditor {
   /// The typed form of `NSRuleEditorRowsDidChangeNotification`: what the notification carries, as properties.
   public struct RowsDidChangeMessage {
+    /// The name of the notification this message is posted as.
     public static var name: Foundation::Notification.Foundation::Name {
-    get { fatalError("not implemented") }
+    get { Notification.Name("NSRuleEditorRowsDidChangeNotification") }
   }
     public var ruleEditor: AppKit::NSRuleEditor {
     get { fatalError("not implemented") }
