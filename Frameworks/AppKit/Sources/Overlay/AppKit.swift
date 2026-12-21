@@ -5630,7 +5630,13 @@ extension AppKit::NSSuggestionItemResponse : Swift::Equatable where SuggestionIt
 }
 @available(macOS 15.0, *)
 extension AppKit::NSSuggestionItemResponse : Swift::Hashable where SuggestionItemType : Swift::Hashable {
-  public func hash(into hasher: inout Swift::Hasher) { fatalError("not implemented") }
+  /// Hashes what `==` compares.
+  public func hash(into hasher: inout Swift::Hasher) {
+    hasher.combine(itemSections)
+    hasher.combine(phase)
+    hasher.combine(preferredHighlight)
+  }
+  /// The hash of what `==` compares.
   public var hashValue: Swift::Int {
     get { fatalError("not implemented") }
   }
