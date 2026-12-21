@@ -251,6 +251,7 @@ extension NSView {
         }
         for subview in viewSubviews { subview.moveToWindow(newWindow) }
         viewDidMoveToWindow()
+        if newWindow != nil { noteCornersJoinedWindow() }
     }
 
     /// The view's number for viewWithTag:; none (-1) unless a subclass has one.
