@@ -862,6 +862,7 @@ extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Sel
 }
 @available(macOS 27.0, *)
 extension AppKit::NSColorList {
+  /// The typed form of `NSColorListDidChangeNotification`: what the notification carries, as properties.
   public struct DidChangeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = AppKit::NSColorList
     public static var name: Foundation::Notification.Foundation::Name {
