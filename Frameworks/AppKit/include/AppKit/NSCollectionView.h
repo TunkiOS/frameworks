@@ -41,7 +41,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// The frame of the item at an index; the count is not needed.
 - (NSRect)frameForItemAtIndex:(NSUInteger)index withNumberOfItems:(NSUInteger)numberOfItems;
 /// The colors drawn behind the items; nil resets them to the control background.
-@property (copy, null_resettable) NSArray<NSColor *> *backgroundColors;
+@property (copy, null_resettable) NSArray<NSColor *> *backgroundColors API_UNAVAILABLE(macCatalyst);
 /// The number of sections: the data source's, else one.
 @property (readonly) NSInteger numberOfSections;
 /// The number of items in a section: the data source's, else the content's.
