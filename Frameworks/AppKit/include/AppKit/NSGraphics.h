@@ -1,10 +1,21 @@
 #import <Foundation/Foundation.h>
 #import <CoreGraphics/CoreGraphics.h>
 #import <AppKit/NSGraphicsContext.h>
+#import <AppKit/NSColor.h>
 
 @class NSColor;
 
 NS_ASSUME_NONNULL_BEGIN
+
+/// The number of bits a window keeps for each pixel, as a value that also names the color space and the bits of a sample.
+typedef NS_ENUM(int32_t, NSWindowDepth) {
+    /// Eight bits for each of red, green and blue.
+    NSWindowDepthTwentyfourBitRGB = 0x208,
+    /// Sixteen bits for each of red, green and blue.
+    NSWindowDepthSixtyfourBitRGB = 0x210,
+    /// Thirty-two bits for each of red, green and blue.
+    NSWindowDepthOnehundredtwentyeightBitRGB = 0x220,
+} NS_SWIFT_NAME(NSWindow.Depth);
 
 /// Fills the rectangle with the current fill color, replacing what is there.
 extern void NSRectFill(NSRect rect);
@@ -34,5 +45,20 @@ extern void NSFrameRectWithWidthUsingOperation(NSRect rect, CGFloat frameWidth, 
 extern void NSEraseRect(NSRect rect);
 /// Fills the rectangle with the window background color.
 extern void NSDrawWindowBackground(NSRect rect);
+
+/// The depth closest to what is asked for, and whether it is exactly that.
+extern NSWindowDepth NSBestDepth(NSColorSpaceName colorSpace, NSInteger bps, NSInteger bpp, BOOL planar, BOOL * _Nullable exactMatch) NS_REFINED_FOR_SWIFT;
+/// Whether a depth keeps its samples in separate planes.
+extern BOOL NSPlanarFromDepth(NSWindowDepth depth) NS_SWIFT_NAME(getter:NSWindow.Depth.isPlanar(self:));
+/// The name of a depth's color space, or nil if it has none.
+extern NSColorSpaceName _Nullable NSColorSpaceFromDepth(NSWindowDepth depth) NS_SWIFT_NAME(getter:NSWindow.Depth.colorSpaceName(self:));
+/// The bits of a sample at a depth.
+extern NSInteger NSBitsPerSampleFromDepth(NSWindowDepth depth) NS_SWIFT_NAME(getter:NSWindow.Depth.bitsPerSample(self:));
+/// The bits of a pixel at a depth, 0 if it is not one windows had.
+extern NSInteger NSBitsPerPixelFromDepth(NSWindowDepth depth) NS_SWIFT_NAME(getter:NSWindow.Depth.bitsPerPixel(self:));
+/// The number of color components of a color space, 0 if it is not known.
+extern NSInteger NSNumberOfColorComponents(NSColorSpaceName colorSpaceName) NS_SWIFT_NAME(getter:NSColorSpaceName.numberOfColorComponents(self:));
+/// The depths available, as a list ended by 0.
+extern const NSWindowDepth *NSAvailableWindowDepths(void) NS_REFINED_FOR_SWIFT;
 
 NS_ASSUME_NONNULL_END
