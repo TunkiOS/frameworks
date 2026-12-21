@@ -5347,8 +5347,9 @@ extension AppKit::NSPopUpButtonCell {
   /// The typed form of `NSPopUpButtonCellWillPopUpNotification`: what the notification carries, as properties.
   public struct WillPopUpMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = AppKit::NSPopUpButtonCell
+    /// The name of the notification this message is posted as.
     public static var name: Foundation::Notification.Foundation::Name {
-    get { fatalError("not implemented") }
+    get { Notification.Name("NSPopUpButtonCellWillPopUpNotification") }
   }
     public var popUpButtonCell: AppKit::NSPopUpButtonCell {
     get { fatalError("not implemented") }
