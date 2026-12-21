@@ -2713,7 +2713,8 @@ extension Foundation::AttributeScopes.AppKit::AppKitAttributes {
   /// The attribute key: The color of the strikethrough line.
   @frozen public enum StrikethroughColorAttribute : Foundation::CodableAttributedStringKey {
     public typealias Value = AppKit::NSColor
-    public static var name: Swift::String { fatalError("not implemented") }
+    /// The key the attribute has in an `NSAttributedString`.
+    public static var name: Swift::String { "NSStrikethroughColor" }
   }
   @available(macOS, introduced: 12.0, deprecated: 100000.0, message: "This attribute is not supported with TextKit 2")
   @frozen public enum ObliquenessAttribute : Foundation::CodableAttributedStringKey {
