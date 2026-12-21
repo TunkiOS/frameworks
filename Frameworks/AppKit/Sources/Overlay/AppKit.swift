@@ -3586,8 +3586,14 @@ extension AppKit::NSWindowController {
     public init(wrappedValue: Value) { stored = wrappedValue }
     /// Reads the property after loading the window, stopping the program if it still has no value; or sets it.
     public static subscript<EnclosingSelf>(_enclosingInstance observed: EnclosingSelf, wrapped wrappedKeyPath: Swift::ReferenceWritableKeyPath<EnclosingSelf, Value>, storage storageKeyPath: Swift::ReferenceWritableKeyPath<EnclosingSelf, AppKit::NSWindowController.AppKit::WindowLoading<Value>>) -> Value where EnclosingSelf : AppKit::NSWindowController {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+    get {
+      if observed.window == nil { observed.loadWindow() }
+      guard let value = observed[keyPath: storageKeyPath].stored else {
+        fatalError("\(wrappedKeyPath) has no value after the window loaded")
+      }
+      return value
+    }
+    set { observed[keyPath: storageKeyPath].stored = newValue }
   }
   }
 }
