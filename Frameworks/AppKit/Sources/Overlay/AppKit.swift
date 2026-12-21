@@ -2646,9 +2646,17 @@ extension Foundation::AttributeScopes.AppKit::AppKitAttributes {
   @frozen public enum UnderlineStyleAttribute : Foundation::CodableAttributedStringKey, Foundation::ObjectiveCConvertibleAttributedStringKey {
     public typealias Value = AppKit::NSUnderlineStyle
     public typealias ObjectiveCValue = Foundation::NSNumber
-    public static var name: Swift::String { fatalError("not implemented") }
-    public static func encode(_ value: AppKit::NSUnderlineStyle, to encoder: any Swift::Encoder) throws { fatalError("not implemented") }
-    public static func decode(from decoder: any Swift::Decoder) throws -> AppKit::NSUnderlineStyle { fatalError("not implemented") }
+    /// The key the attribute has in an `NSAttributedString`.
+    public static var name: Swift::String { "NSUnderline" }
+    /// Archives the style as its raw value, a single integer.
+    public static func encode(_ value: AppKit::NSUnderlineStyle, to encoder: any Swift::Encoder) throws {
+      var container = encoder.singleValueContainer()
+      try container.encode(value.rawValue)
+    }
+    /// Reads a style archived as its raw value.
+    public static func decode(from decoder: any Swift::Decoder) throws -> AppKit::NSUnderlineStyle {
+      AppKit::NSUnderlineStyle(rawValue: try decoder.singleValueContainer().decode(Swift::Int.self))
+    }
   }
   @frozen public enum StrokeColorAttribute : Foundation::CodableAttributedStringKey {
     public typealias Value = AppKit::NSColor
