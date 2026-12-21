@@ -2769,7 +2769,8 @@ extension Foundation::AttributeScopes.AppKit::AppKitAttributes {
 }
 @available(macOS 15.0, iOS 18.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, *)
 extension Foundation::AttributedString.CoreText::AdaptiveImageGlyph {
-  public init(_ nsAdaptiveImageGlyph: AppKit::NSAdaptiveImageGlyph) { fatalError("not implemented") }
+  /// The glyph of the Objective-C glyph's image content.
+  public init(_ nsAdaptiveImageGlyph: AppKit::NSAdaptiveImageGlyph) { self.init(imageContent: nsAdaptiveImageGlyph.imageContent) }
 }
 @available(macOS 15.0, iOS 18.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, *)
 extension AppKit::NSAdaptiveImageGlyph {
