@@ -41,17 +41,17 @@ NS_ASSUME_NONNULL_BEGIN
 /// Where the content sits in a taller box.
 @property NSTextBlockVerticalAlignment verticalAlignment;
 /// The background, or none.
-@property (copy, nullable) NSColor *backgroundColor;
+@property (copy, nullable) NSColor *backgroundColor API_UNAVAILABLE(macCatalyst);
 /// Sets the border color of every edge.
-- (void)setBorderColor:(nullable NSColor *)color;
+- (void)setBorderColor:(nullable NSColor *)color API_UNAVAILABLE(macCatalyst);
 /// Sets the border color of one edge.
-- (void)setBorderColor:(nullable NSColor *)borderColor rectEdge:(CGRectEdge)rectEdge;
+- (void)setBorderColor:(nullable NSColor *)borderColor rectEdge:(CGRectEdge)rectEdge API_UNAVAILABLE(macCatalyst);
 /// The border color of one edge.
-- (nullable NSColor *)borderColorForRectEdge:(CGRectEdge)rectEdge;
+- (nullable NSColor *)borderColorForRectEdge:(CGRectEdge)rectEdge API_UNAVAILABLE(macCatalyst);
 /// Sets the border color of one edge.
-- (void)setBorderColor:(nullable NSColor *)color forEdge:(NSRectEdge)edge;
+- (void)setBorderColor:(nullable NSColor *)color forEdge:(NSRectEdge)edge API_UNAVAILABLE(macCatalyst);
 /// The border color of one edge.
-- (nullable NSColor *)borderColorForEdge:(NSRectEdge)edge;
+- (nullable NSColor *)borderColorForEdge:(NSRectEdge)edge API_UNAVAILABLE(macCatalyst);
 /// The rectangle the block's content is laid out in, from the starting point inside the rectangle.
 - (NSRect)rectForLayoutAtPoint:(NSPoint)startingPoint inRect:(NSRect)rect textContainer:(NSTextContainer *)textContainer characterRange:(NSRange)charRange;
 /// The block's whole rectangle around its content: the content grown by the padding, border and margin.
