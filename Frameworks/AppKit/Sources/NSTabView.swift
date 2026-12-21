@@ -68,6 +68,8 @@ extension NSTabViewItem {
         set {
             let old = view
             itemState.viewController = newValue
+            // The controller's view takes the place of the item's own.
+            if newValue != nil { itemState.view = nil }
             if let tabView = itemState.tabView, tabView.selectedTabViewItem === self {
                 old?.removeFromSuperview()
                 tabView.showSelected()
