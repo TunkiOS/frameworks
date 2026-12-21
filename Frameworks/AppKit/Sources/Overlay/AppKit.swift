@@ -1292,7 +1292,14 @@ extension AppKit::NSCursor {
       @available(macOS 15.0, macCatalyst 18.0, *)
       public typealias ArrayLiteralElement = AppKit::NSCursor.AppKit::FrameResizeDirection.AppKit::Set.AppKit::Element
     }
-    public init?(rawValue: Swift::Int8) { fatalError("not implemented") }
+    /// The direction of a raw value: 1 for inward, 2 for outward; nil for any other.
+    public init?(rawValue: Swift::Int8) {
+      switch rawValue {
+      case 1: self = .inward
+      case 2: self = .outward
+      default: return nil
+      }
+    }
     @available(macOS 15.0, macCatalyst 18.0, *)
     public typealias AllCases = [AppKit::NSCursor.AppKit::FrameResizeDirection]
     @available(macOS 15.0, macCatalyst 18.0, *)
