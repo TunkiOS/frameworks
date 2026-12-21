@@ -49,4 +49,16 @@ NS_ASSUME_NONNULL_BEGIN
 
 @end
 
+@class NSManagedObjectContext;
+
+/// The managed object settings of a controller. No store is fetched from here.
+@interface NSObjectController (NSManagedController)
+/// The context objects would be fetched from; always nil.
+@property (nullable, strong) NSManagedObjectContext *managedObjectContext;
+/// The name of the entity of new objects.
+@property (nullable, copy) NSString *entityName;
+/// Fetches nothing: there is no context.
+- (void)fetch:(nullable id)sender;
+@end
+
 NS_ASSUME_NONNULL_END
