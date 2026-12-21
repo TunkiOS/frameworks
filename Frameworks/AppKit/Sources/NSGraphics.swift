@@ -1,5 +1,6 @@
 #if os(macOS)
 import Foundation
+import AppKitPrivate
 import CoreGraphics
 
 /// Fills the rectangle in the current fill color, combining it with what is there as the operation says.
@@ -138,6 +139,55 @@ extension CGRect {
     /// Intersects the current clip with the rectangle.
     public func clip() { NSRectClip(self) }
 }
+
+// The depth functions are declared in the header with the Swift names the
+// SDK gives them (properties of the depth), which an implementation written in
+// Swift cannot take; NSGraphicsDepth.m defines them over these.
+
+/// The depth nearest the color space and bits per sample asked for; writes whether it is exact.
+@_cdecl("_AppKitBestDepth")
+public func appKitBestDepth(_ colorSpace: UnsafePointer<CChar>, _ bitsPerSample: Int, _ exact: UnsafeMutablePointer<Bool>?) -> Int32 {
+    let best = WindowDepth.best(colorSpaceName: String(cString: colorSpace), bitsPerSample: bitsPerSample)
+    exact?.pointee = best.exact
+    return best.depth
+}
+
+/// The depth's color space as a number: 0 black, 1 white, 2 RGB, or -1 for none.
+@_cdecl("_AppKitDepthColorSpace")
+public func appKitDepthColorSpace(_ depth: Int32) -> Int32 {
+    switch WindowDepth.colorSpaceName(depth) {
+    case "NSCalibratedBlackColorSpace": return 0
+    case "NSCalibratedWhiteColorSpace": return 1
+    case "NSCalibratedRGBColorSpace": return 2
+    default: return -1
+    }
+}
+
+/// Whether the depth is planar.
+@_cdecl("_AppKitDepthIsPlanar")
+public func appKitDepthIsPlanar(_ depth: Int32) -> Bool { WindowDepth.isPlanar(depth) }
+
+/// The bits of a sample at the depth.
+@_cdecl("_AppKitDepthBitsPerSample")
+public func appKitDepthBitsPerSample(_ depth: Int32) -> Int { WindowDepth.bitsPerSample(depth) }
+
+/// The bits of a pixel at the depth.
+@_cdecl("_AppKitDepthBitsPerPixel")
+public func appKitDepthBitsPerPixel(_ depth: Int32) -> Int { WindowDepth.bitsPerPixel(depth) }
+
+/// The number of components of the named color space.
+@_cdecl("_AppKitColorSpaceComponents")
+public func appKitColorSpaceComponents(_ name: UnsafePointer<CChar>) -> Int { WindowDepth.numberOfColorComponents(String(cString: name)) }
+
+private let availableDepths: UnsafeMutablePointer<Int32> = {
+    let list = UnsafeMutablePointer<Int32>.allocate(capacity: WindowDepth.available.count)
+    list.initialize(from: WindowDepth.available, count: WindowDepth.available.count)
+    return list
+}()
+
+/// The list of depths a window may have, ended by 0.
+@_cdecl("_AppKitAvailableDepths")
+public func appKitAvailableDepths() -> UnsafePointer<Int32> { UnsafePointer(availableDepths) }
 
 extension Sequence where Element == CGRect {
     /// Fills each rectangle with the current fill color.

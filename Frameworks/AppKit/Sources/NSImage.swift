@@ -1,6 +1,7 @@
 #if os(macOS)
 import Foundation
 import CoreGraphics
+import ImageIO
 
 // An image is a size, a list of representations, a template flag and an
 // optional name in a registry. The registry keeps its images alive.
@@ -27,8 +28,43 @@ extension NSImage {
         imageSize = size
     }
 
-    /// The image registered under the name, or nil.
-    @objc(imageNamed:) class func imageNamed(_ name: NSImage.Name) -> NSImage? { namedImages[name.rawValue] }
+    /// Reads "NSImageData" (image file bytes), else "NSReps" (representations,
+    /// alone or in arrays), else the image named by "NSResourceName" or
+    /// "NSName"; then "NSSize" when the archive has it.
+    @objc(initWithCoder:) public required init(coder: NSCoder) {
+        super.init()
+        if let data = coder.decodeObject(forKey: "NSImageData") as? Data {
+            imageReps = NSBitmapImageRep.imageReps(with: data)
+        } else if let reps = coder.decodeObject(forKey: "NSReps") as? [Any] {
+            for entry in reps {
+                if let rep = entry as? NSImageRep { imageReps.append(rep) }
+                if let group = entry as? [Any] { imageReps += group.compactMap { $0 as? NSImageRep } }
+            }
+        } else if let name = (coder.decodeObject(forKey: "NSResourceName") ?? coder.decodeObject(forKey: "NSName")) as? String,
+                  let named = NSImage.imageNamed(NSImage.Name(rawValue: name)) {
+            imageReps = named.representations
+            imageSize = named.size
+            imageTemplate = named.isTemplate
+        }
+        if coder.containsValue(forKey: "NSSize") {
+            imageSize = coder.decodeSize(forKey: "NSSize")
+        } else if imageSize == .zero, let first = imageReps.first {
+            imageSize = first.size
+        }
+    }
+
+    /// Writes "NSSize", "NSName" when the image has one, and "NSImageData", the image as a TIFF file.
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
+        coder.encode(imageSize, forKey: "NSSize")
+        if let imageName { coder.encode(imageName, forKey: "NSName") }
+        if let data = tiffRepresentation { coder.encode(data, forKey: "NSImageData") }
+    }
+
+    /// Images can be read from archives that check classes.
+    @objc class var supportsSecureCoding: Bool { true }
+
+    /// The image registered under the name, else the system's image of that name, or nil.
+    @objc(imageNamed:) class func imageNamed(_ name: NSImage.Name) -> NSImage? { namedImages[name.rawValue] ?? systemImage(named: name.rawValue) }
 
     /// Registers the image under the name. The name must not be held by another image; the old name is let go, and nil removes the image from the registry.
     /// QUIRK: an empty name is accepted and kept as the image's name, but looking it up gives nil, as a registry lookup of the empty name does not find it; observed on macOS 27.0.1, pinned by ImageTests.
@@ -95,6 +131,31 @@ extension NSImage {
         let rep = NSBitmapImageRep(cgImage: cgImage)
         rep.size = shown
         addRepresentation(rep)
+    }
+
+    /// Makes an image of the bitmaps in image file data, as large as the first.
+    @objc(initWithData:) convenience init?(data: Data) {
+        let reps = NSBitmapImageRep.imageReps(with: data)
+        guard let first = reps.first else { return nil }
+        self.init(size: first.size)
+        for rep in reps { addRepresentation(rep) }
+    }
+
+    /// Makes an image of the file at the path.
+    @objc(initWithContentsOfFile:) convenience init?(contentsOfFile fileName: String) {
+        guard let data = FileManager.default.contents(atPath: fileName) else { return nil }
+        self.init(data: data)
+    }
+
+    /// Makes an image of the file at the URL.
+    @objc(initWithContentsOfURL:) convenience init?(contentsOf url: URL) {
+        guard let data = try? Data(contentsOf: url) else { return nil }
+        self.init(data: data)
+    }
+
+    /// The image as a TIFF file of its first bitmap.
+    @objc(TIFFRepresentation) var tiffRepresentation: Data? {
+        (imageReps.first { $0 is NSBitmapImageRep } as? NSBitmapImageRep)?.tiffRepresentation
     }
 
     // MARK: Drawing
@@ -179,6 +240,17 @@ extension NSImage {
             NSGraphicsContext.current = NSGraphicsContext(cgContext: cg, flipped: true)
         }
         focusStack.append(rep)
+    }
+
+    /// A new image of the same size, representations, orientation and template flag, with no name.
+    @objc(copyWithZone:) func copy(with zone: NSZone? = nil) -> Any {
+        let copy = NSImage(size: imageSize)
+        copy.imageReps = imageReps
+        copy.imageTemplate = imageTemplate
+        copy.imageFlipped = imageFlipped
+        copy.imageAlignmentRect = imageAlignmentRect
+        copy.imageDescription = imageDescription
+        return copy
     }
 
     /// Ends drawing into the image.

@@ -47,7 +47,7 @@ extension NSColorSpace {
            let descriptor = StandardColorSpace(rawValue: name) {
             storage.descriptor = descriptor
             storage.space = Self.makeCGSpace(descriptor)
-        } else if let data = coder.decodeObject(of: NSData.self, forKey: "profile") as Data? {
+        } else if let data = (coder.decodeObject(of: NSData.self, forKey: "profile") ?? coder.decodeObject(of: NSData.self, forKey: "NSICC")) as Data? {
             storage.space = CGColorSpace(iccData: data as CFData)
         }
         guard storage.space != nil else { return nil }
@@ -59,6 +59,7 @@ extension NSColorSpace {
             coder.encode(descriptor.rawValue as NSString, forKey: "name")
         } else if let data = iccProfileData {
             coder.encode(data as NSData, forKey: "profile")
+            coder.encode(data as NSData, forKey: "NSICC")
         }
     }
 

@@ -112,6 +112,10 @@ extension NSView {
     /// The part that needs to be drawn again, in the view's coordinates; null when there is none.
     @nonobjc var drawingDirtyRect = NSRect.null
     private var viewTrackingAreas: [NSTrackingArea] = []
+    /// What Auto Layout keeps for the view.
+    @nonobjc final let layoutInfo = ViewLayoutInfo()
+    /// What the view's other categories keep.
+    @nonobjc final let extras = ViewExtras()
 
     /// Makes a view with the frame; its bounds start at the origin.
     @objc(initWithFrame:) init(frame frameRect: NSRect) {
@@ -124,12 +128,10 @@ extension NSView {
 
     // MARK: Hierarchy
 
-    /// The window the view is in.
-    private weak var viewWindowRef: NSWindow?
-    @objc var window: NSWindow? { viewWindowRef }
-    /// The view this one is in.
-    private weak var viewSuperviewRef: NSView?
-    @objc var superview: NSView? { viewSuperviewRef }
+    /// The window the view is in; read through `window` (UnretainedReferences.m).
+    @objc(_compatViewWindow) private weak var viewWindowRef: NSWindow?
+    /// The view this one is in; read through `superview` (UnretainedReferences.m).
+    @objc(_compatViewSuperview) private weak var viewSuperviewRef: NSView?
     /// The subviews, back to front. Setting it keeps the ones that stay, in the new order, and moves the others in or out.
     @objc var subviews: [NSView] {
         get { viewSubviews }
@@ -278,6 +280,7 @@ extension NSView {
         guard newOrigin != viewFrame.origin else { return }
         viewFrame.origin = newOrigin
         syncLayerGeometry()
+        postFrameChange()
     }
 
     /// Resizes the frame; the bounds follow at the same scale, and the subviews autoresize.
@@ -286,6 +289,8 @@ extension NSView {
         guard newSize != viewFrame.size else { return }
         viewFrame.size = newSize
         syncLayerGeometry()
+        postFrameChange()
+        if !layoutInfo.constraints.isEmpty { markLayoutNeeded() }
         markNeedsDisplay()
         if viewAutoresizesSubviews, !viewSubviews.isEmpty { resizeSubviews(withOldSize: oldBoundsSize) }
     }
@@ -317,6 +322,7 @@ extension NSView {
                 viewScale = NSSize(width: viewFrame.width / newValue.width, height: viewFrame.height / newValue.height)
             }
             markNeedsDisplay()
+            postBoundsChange()
         }
     }
 
@@ -324,6 +330,7 @@ extension NSView {
     @objc(setBoundsOrigin:) func setBoundsOrigin(_ newOrigin: NSPoint) {
         viewBoundsOrigin = newOrigin
         markNeedsDisplay()
+        postBoundsChange()
     }
 
     /// Resizes the bounds, which scales the contents. A size that is not positive, or a frame with no area, changes nothing.
@@ -355,23 +362,27 @@ extension NSView {
     @objc(rotateByAngle:) func rotate(byDegrees angle: CGFloat) { boundsRotation += angle }
 
     /// Whether this view or an ancestor is rotated.
-    @objc var isRotatedFromBase: Bool {
-        var current: NSView? = self
-        while let view = current {
-            if view.viewFrameRotation != 0 || view.viewBoundsRotation != 0 { return true }
-            current = view.superview
+    @objc(rotatedFromBase) var isRotatedFromBase: Bool {
+        @objc(isRotatedFromBase) get {
+            var current: NSView? = self
+            while let view = current {
+                if view.viewFrameRotation != 0 || view.viewBoundsRotation != 0 { return true }
+                current = view.superview
+            }
+            return false
         }
-        return false
     }
 
     /// Whether this view or an ancestor is rotated or has its bounds scaled.
-    @objc var isRotatedOrScaledFromBase: Bool {
-        var current: NSView? = self
-        while let view = current {
-            if view.viewFrameRotation != 0 || view.viewBoundsRotation != 0 || view.viewScale != NSSize(width: 1, height: 1) { return true }
-            current = view.superview
+    @objc(rotatedOrScaledFromBase) var isRotatedOrScaledFromBase: Bool {
+        @objc(isRotatedOrScaledFromBase) get {
+            var current: NSView? = self
+            while let view = current {
+                if view.viewFrameRotation != 0 || view.viewBoundsRotation != 0 || view.viewScale != NSSize(width: 1, height: 1) { return true }
+                current = view.superview
+            }
+            return false
         }
-        return false
     }
 
     /// Whether y grows downward; no here.
@@ -491,8 +502,10 @@ extension NSView {
         set {
             guard newValue != viewHidden else { return }
             viewHidden = newValue
+            if let stack = superview as? NSStackView { stack.needsLayout = true }
             syncLayerGeometry()
             if !newValue { markNeedsDisplay() }
+            if newValue { viewDidHide() } else { viewDidUnhide() }
         }
     }
 
@@ -603,10 +616,13 @@ extension NSView {
         let result = NSRect(x: across.0, y: up.0, width: across.1, height: up.1)
         if result != viewFrame { frame = result }
     }
-    /// Whether the mask would become constraints; only the flag is kept.
+    /// Whether the autoresizing mask places the view, as opposed to constraints.
     @objc var translatesAutoresizingMaskIntoConstraints: Bool {
         get { viewTranslatesMask }
-        set { viewTranslatesMask = newValue }
+        set {
+            viewTranslatesMask = newValue
+            markLayoutNeeded()
+        }
     }
 
     // MARK: Layout and display
@@ -620,7 +636,15 @@ extension NSView {
     @objc func layout() { viewNeedsLayout = false }
     /// Lays out this view if it is marked, and then every view below it that is.
     @objc func layoutSubtreeIfNeeded() {
-        if viewNeedsLayout { layout() }
+        let outermost = LayoutEngine.enterPass()
+        defer { if outermost { LayoutEngine.leavePass() } }
+        if viewNeedsLayout {
+            if outermost {
+                updateConstraintsForSubtreeIfNeeded()
+                LayoutEngine.apply(self)
+            }
+            layout()
+        }
         for subview in viewSubviews { subview.layoutSubtreeIfNeeded() }
     }
 
@@ -680,5 +704,12 @@ extension NSView {
 
     /// Whether the activating click is also delivered; no here.
     @objc(acceptsFirstMouse:) func acceptsFirstMouse(for event: NSEvent?) -> Bool { false }
+
+    /// Makes a view from an archive: its frame, flags and subviews.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        viewFrame = NibViews.frame(coder)
+        applyArchivedState(coder)
+    }
 }
 #endif

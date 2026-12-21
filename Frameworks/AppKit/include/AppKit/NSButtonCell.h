@@ -3,6 +3,8 @@
 #import <AppKit/NSImageCell.h>
 
 @class NSColor;
+@class NSSound;
+@class NSFont;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -100,6 +102,8 @@ NS_SWIFT_UI_ACTOR
 - (instancetype)initTextCell:(NSString *)string NS_DESIGNATED_INITIALIZER;
 /// Makes a push button cell for the image.
 - (instancetype)initImageCell:(nullable NSImage *)image NS_DESIGNATED_INITIALIZER;
+/// Makes a button cell from an archive: its title, type, bezel, key equivalent and images.
+- (instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 
 /// The state as an NSNumber. Setting it sets the state from a number, or from the leading integer of text; anything else reads as 0.
 @property (nullable, copy) id objectValue;
@@ -135,7 +139,7 @@ NS_SWIFT_UI_ACTOR
 /// Whether the button draws nothing, and only acts.
 @property (getter=isTransparent) BOOL transparent NS_SWIFT_NAME(isTransparent);
 /// The color of the bezel, or nil for the system's.
-@property (nullable, strong) NSColor *bezelColor;
+@property (nullable, strong) NSColor *bezelColor API_UNAVAILABLE(macCatalyst);
 /// Whether the bezel shows only while the pointer is over the button.
 @property BOOL showsBorderOnlyWhileMouseInside;
 /// What of the button changes with its state.
@@ -145,6 +149,55 @@ NS_SWIFT_UI_ACTOR
 /// Sets how the button reacts to a press: what it shows by its state and what lights while pressed, and for a switch or radio button a plain look.
 - (void)setButtonType:(NSButtonType)type;
 
+/// The title as attributed text: the plain title in the cell's font, color and alignment unless an attributed one was set.
+@property (copy) NSAttributedString *attributedTitle;
+/// The alternate title as attributed text.
+@property (copy) NSAttributedString *attributedAlternateTitle;
+/// Whether the cell covers its frame: a bordered button with a background color does.
+@property (readonly, getter=isOpaque) BOOL opaque;
+/// Whether the image is drawn dimmed while the button is disabled.
+@property BOOL imageDimsWhenDisabled;
+/// The sound played when the button is pressed, or nil.
+@property (nullable, strong) NSSound *sound;
+/// The color behind a borderless button, or nil for none.
+@property (nullable, copy) NSColor *backgroundColor API_UNAVAILABLE(macCatalyst);
+/// Sets the delay before a held button repeats its action and the time between repeats.
+- (void)setPeriodicDelay:(float)delay interval:(float)interval;
+/// The delay before a held button repeats its action and the time between repeats.
+- (void)getPeriodicDelay:(float *)delay interval:(float *)interval;
+/// Clicks the button the cell belongs to, or highlights the cell and sends its action when it has no control.
+- (void)performClick:(nullable id)sender;
+/// Draws the bezel alone.
+- (void)drawBezelWithFrame:(NSRect)frame inView:(NSView *)controlView;
+/// Draws the image fitted into the frame.
+- (void)drawImage:(NSImage *)image withFrame:(NSRect)frame inView:(NSView *)controlView;
+/// Draws the title centered in the frame and answers the rectangle it took.
+- (NSRect)drawTitle:(NSAttributedString *)title withFrame:(NSRect)frame inView:(NSView *)controlView;
+/// The gradient of an old square button's bezel.
+@property NSGradientType gradientType;
+/// The font the key equivalent is shown in.
+@property (nullable, strong) NSFont *keyEquivalentFont;
+/// Sets the key equivalent's font by name and size.
+- (void)setKeyEquivalentFont:(NSString *)fontName size:(CGFloat)fontSize;
+/// Notes that the mouse entered a button that shows its border only while the mouse is inside.
+- (void)mouseEntered:(NSEvent *)event NS_SWIFT_NAME(mouseEntered(with:));
+/// Notes that the mouse left such a button.
+- (void)mouseExited:(NSEvent *)event NS_SWIFT_NAME(mouseExited(with:));
+
+
+@end
+
+@interface NSButtonCell (NSDeprecated)
+/// Sets the title with the first ampersand taken out.
+- (void)setTitleWithMnemonic:(null_unspecified NSString *)stringWithAmpersand API_DEPRECATED("Mnemonics are not used on macOS. Set the title property directly instead.", macos(10.0,10.8));
+/// Sets the alternate title with the first ampersand taken out.
+- (void)setAlternateTitleWithMnemonic:(null_unspecified NSString *)stringWithAmpersand API_DEPRECATED("Mnemonics are not used on macOS. Set the alternateTitle property directly instead.", macos(10.0,10.8));
+/// Does nothing: macOS does not use mnemonics.
+- (void)setAlternateMnemonicLocation:(NSUInteger)location API_DEPRECATED("Mnemonics are not used on macOS. Calling this method has no effect.", macos(10.0,10.8));
+/// Always NSNotFound.
+- (NSUInteger)alternateMnemonicLocation API_DEPRECATED("Mnemonics are not used on macOS. This property always returns NSNotFound.", macos(10.0,10.8));
+/// Always empty.
+- (null_unspecified NSString *)alternateMnemonic API_DEPRECATED("Mnemonics are not used on macOS. This property always returns an empty string.", macos(10.0,10.8));
 @end
 
 NS_ASSUME_NONNULL_END

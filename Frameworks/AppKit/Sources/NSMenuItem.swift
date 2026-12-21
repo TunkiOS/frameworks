@@ -3,6 +3,10 @@ import Foundation
 
 private let maximumIndentation = 15
 
+private enum MenuItemState {
+    nonisolated(unsafe) static var usesUserKeyEquivalents = true
+}
+
 @objc @implementation
 extension NSMenuItem {
     private var itemTitle = "NSMenuItem"
@@ -20,6 +24,18 @@ extension NSMenuItem {
     private var itemRepresentedObject: AnyObject?
     private var itemIndentation = 0
     private var itemToolTip: String?
+    private var itemIdentifier: NSUserInterfaceItemIdentifier?
+    private var itemAttributedTitle: NSAttributedString?
+    private var itemSubtitle: String?
+    private var itemLocalizesKey = true
+    private var itemMirrorsKey = true
+    private var itemImage: NSImage?
+    private var itemImageVisibility = NSMenuItem.ImageVisibility(rawValue: 0)!
+    private var itemOnImage: NSImage?
+    private var itemOffImage: NSImage?
+    private var itemMixedImage: NSImage?
+    private var itemAlternate = false
+    private var itemView: NSView?
 
     /// Makes an item titled "NSMenuItem" with no action and no key equivalent.
     /// QUIRK: a plain init gives the title "NSMenuItem", as the class name; observed by reading the title of NSMenuItem() on macOS 27.0.1, pinned by MenuTests.
@@ -34,6 +50,55 @@ extension NSMenuItem {
         itemKeyEquivalent = charCode
     }
 
+    /// Makes an item from an archive, with the keys a nib writes.
+    @objc(initWithCoder:) public required init(coder: NSCoder) {
+        super.init()
+        itemSeparator = coder.decodeBool(forKey: "NSIsSeparator")
+        itemTitle = coder.decodeObject(of: NSString.self, forKey: "NSTitle") as String? ?? ""
+        itemIdentifier = (coder.decodeObject(of: NSString.self, forKey: "NSMenuItemIdentifier") as String?).map { NSUserInterfaceItemIdentifier(rawValue: $0) }
+        itemKeyEquivalent = coder.decodeObject(of: NSString.self, forKey: "NSKeyEquiv") as String? ?? ""
+        if coder.containsValue(forKey: "NSKeyEquivModMask") {
+            itemModifierMask = NSEvent.ModifierFlags(rawValue: UInt(truncatingIfNeeded: coder.decodeInteger(forKey: "NSKeyEquivModMask")))
+        }
+        itemEnabled = !coder.decodeBool(forKey: "NSIsDisabled") && !itemSeparator
+        itemHidden = coder.decodeBool(forKey: "NSIsHidden")
+        itemTag = coder.decodeInteger(forKey: "NSTag")
+        itemState = NSControl.StateValue(rawValue: coder.decodeInteger(forKey: "NSState")) ?? .off
+        itemAction = (coder.decodeObject(of: NSString.self, forKey: "NSAction") as String?).map(NSSelectorFromString)
+        target = coder.decodeObject(forKey: "NSTarget") as AnyObject?
+        itemRepresentedObject = coder.decodeObject(forKey: "NSRepObject") as AnyObject?
+        itemImage = coder.decodeObject(of: NSImage.self, forKey: "NSImage")
+        itemToolTip = coder.decodeObject(of: NSString.self, forKey: "NSToolTip") as String?
+        itemIndentation = min(max(coder.decodeInteger(forKey: "NSIndent"), 0), maximumIndentation)
+        itemOnImage = coder.decodeObject(of: NSImage.self, forKey: "NSOnImage")
+        itemMixedImage = coder.decodeObject(of: NSImage.self, forKey: "NSMixedImage")
+        if let submenu = coder.decodeObject(of: NSMenu.self, forKey: "NSSubmenu") { itemSubmenu = submenu }
+    }
+
+    /// Writes the item with the keys a nib uses.
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
+        if let menu { coder.encodeConditionalObject(menu, forKey: "NSMenu") }
+        if itemSeparator { coder.encode(true, forKey: "NSIsSeparator") }
+        if !itemEnabled && !itemSeparator { coder.encode(true, forKey: "NSIsDisabled") }
+        if itemHidden { coder.encode(true, forKey: "NSIsHidden") }
+        coder.encode(itemTitle as NSString, forKey: "NSTitle")
+        if let itemIdentifier { coder.encode(itemIdentifier.rawValue as NSString, forKey: "NSMenuItemIdentifier") }
+        coder.encode(itemKeyEquivalent as NSString, forKey: "NSKeyEquiv")
+        coder.encode(Int(bitPattern: itemModifierMask.rawValue), forKey: "NSKeyEquivModMask")
+        coder.encode(Int(Int32.max), forKey: "NSMnemonicLoc")
+        if let itemOnImage { coder.encode(itemOnImage, forKey: "NSOnImage") }
+        if let itemMixedImage { coder.encode(itemMixedImage, forKey: "NSMixedImage") }
+        if let itemImage { coder.encode(itemImage, forKey: "NSImage") }
+        if let itemAction { coder.encode(NSStringFromSelector(itemAction) as NSString, forKey: "NSAction") }
+        if let target { coder.encodeConditionalObject(target, forKey: "NSTarget") }
+        if itemTag != 0 { coder.encode(itemTag, forKey: "NSTag") }
+        if itemState != .off { coder.encode(itemState.rawValue, forKey: "NSState") }
+        if let itemRepresentedObject { coder.encode(itemRepresentedObject, forKey: "NSRepObject") }
+        if let itemToolTip { coder.encode(itemToolTip as NSString, forKey: "NSToolTip") }
+        if itemIndentation != 0 { coder.encode(itemIndentation, forKey: "NSIndent") }
+        if let itemSubmenu { coder.encode(itemSubmenu, forKey: "NSSubmenu") }
+    }
+
     /// A separator: no title, never enabled.
     @objc(separatorItem) class func separator() -> NSMenuItem {
         let item = NSMenuItem(title: "", action: nil, keyEquivalent: "")
@@ -44,14 +109,14 @@ extension NSMenuItem {
 
     /// A heading with the title; unlike a separator it stays enabled.
     /// QUIRK: a section header reports isEnabled as true; observed on macOS 27.0.1, pinned by MenuTests.
-    @objc(sectionHeaderWithTitle:) class func sectionHeader(title: String) -> NSMenuItem {
+    @objc(sectionHeaderWithTitle:) class func __sectionHeader(withTitle title: String) -> NSMenuItem {
         let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
         item.itemSectionHeader = true
         return item
     }
 
-    /// The menu the item is in; set by the menu.
-    @objc weak var menu: NSMenu?
+    /// The menu the item is in; set by the menu. Read and set through `menu` (UnretainedReferences.m).
+    @objc(_compatItemMenu) private weak var menuRef: NSMenu?
 
     /// The title.
     @objc var title: String {
@@ -136,7 +201,7 @@ extension NSMenuItem {
 
     /// Whether this item or the item that opens its menu, or one above that, is hidden.
     @objc(hiddenOrHasHiddenAncestor) var isHiddenOrHasHiddenAncestor: Bool {
-        @objc(isHiddenOrHasHiddenAncestor) get { itemHidden || (parentItem?.isHiddenOrHasHiddenAncestor ?? false) }
+        @objc(isHiddenOrHasHiddenAncestor) get { itemHidden || (parent?.isHiddenOrHasHiddenAncestor ?? false) }
     }
 
     /// Whether the item is a separator.
@@ -160,8 +225,8 @@ extension NSMenuItem {
     /// Whether the item has a submenu.
     @objc var hasSubmenu: Bool { itemSubmenu != nil }
 
-    /// The item of the supermenu that opens the menu this item is in.
-    @objc(parentItem) var parentItem: NSMenuItem? {
+    /// The item of the supermenu that opens the menu this item is in; read through `parentItem` (UnretainedReferences.m).
+    @objc(_compatItemParent) private var parentItemLookup: NSMenuItem? {
         guard let supermenu = menu?.supermenu else { return nil }
         return supermenu.items.first { $0.submenu === menu }
     }
@@ -194,6 +259,99 @@ extension NSMenuItem {
         }
     }
 
+    /// Whether user key equivalents replace the items' own.
+    @objc class var usesUserKeyEquivalents: Bool {
+        get { MenuItemState.usesUserKeyEquivalents }
+        set { MenuItemState.usesUserKeyEquivalents = newValue }
+    }
+
+    /// Empty: the user's key equivalents are not read.
+    @objc var userKeyEquivalent: String { "" }
+
+    /// The identifier.
+    @objc var identifier: NSUserInterfaceItemIdentifier? {
+        get { itemIdentifier }
+        set { itemIdentifier = newValue }
+    }
+
+    /// The title with attributes.
+    @objc var attributedTitle: NSAttributedString? {
+        get { itemAttributedTitle }
+        set {
+            itemAttributedTitle = newValue?.copy() as? NSAttributedString
+            menu?.itemChanged(self)
+        }
+    }
+
+    /// The second line.
+    @objc var subtitle: String? {
+        get { itemSubtitle }
+        set {
+            itemSubtitle = newValue
+            menu?.itemChanged(self)
+        }
+    }
+
+    /// Whether the key equivalent follows the keyboard layout.
+    @objc var allowsAutomaticKeyEquivalentLocalization: Bool {
+        get { itemLocalizesKey }
+        set { itemLocalizesKey = newValue }
+    }
+
+    /// Whether the key equivalent is mirrored right to left.
+    @objc var allowsAutomaticKeyEquivalentMirroring: Bool {
+        get { itemMirrorsKey }
+        set { itemMirrorsKey = newValue }
+    }
+
+    /// The image.
+    @objc var image: NSImage? {
+        get { itemImage }
+        set {
+            itemImage = newValue
+            menu?.itemChanged(self)
+        }
+    }
+
+    /// Whether the image shows.
+    @objc var preferredImageVisibility: NSMenuItem.ImageVisibility {
+        get { itemImageVisibility }
+        set { itemImageVisibility = newValue }
+    }
+
+    /// The on state's image; nil until one is set.
+    @objc var onStateImage: NSImage! {
+        get { itemOnImage }
+        set { itemOnImage = newValue }
+    }
+
+    /// The off state's image.
+    @objc var offStateImage: NSImage? {
+        get { itemOffImage }
+        set { itemOffImage = newValue }
+    }
+
+    /// The mixed state's image; nil until one is set.
+    @objc var mixedStateImage: NSImage! {
+        get { itemMixedImage }
+        set { itemMixedImage = newValue }
+    }
+
+    /// Whether the item is an alternate of the one before.
+    @objc(alternate) var isAlternate: Bool {
+        @objc(isAlternate) get { itemAlternate }
+        set { itemAlternate = newValue }
+    }
+
+    /// The view shown in place of the title.
+    @objc var view: NSView? {
+        get { itemView }
+        set { itemView = newValue }
+    }
+
+    /// Whether a tracked menu has the item highlighted.
+    @objc(highlighted) var isHighlighted: Bool { @objc(isHighlighted) get { menu?.highlightedItem === self } }
+
     /// A copy with the same values in no menu, and a copy of the submenu.
     @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any {
         let copy = NSMenuItem(title: itemTitle, action: itemAction, keyEquivalent: itemKeyEquivalent)
@@ -209,6 +367,14 @@ extension NSMenuItem {
         copy.itemRepresentedObject = itemRepresentedObject
         copy.itemIndentation = itemIndentation
         copy.itemToolTip = itemToolTip
+        copy.itemIdentifier = itemIdentifier
+        copy.itemAttributedTitle = itemAttributedTitle
+        copy.itemSubtitle = itemSubtitle
+        copy.itemImage = itemImage
+        copy.itemOnImage = itemOnImage
+        copy.itemOffImage = itemOffImage
+        copy.itemMixedImage = itemMixedImage
+        copy.itemAlternate = itemAlternate
         if let submenu = itemSubmenu, let menuCopy = submenu.copy() as? NSMenu {
             copy.itemSubmenu = menuCopy
             menuCopy.supermenu = nil

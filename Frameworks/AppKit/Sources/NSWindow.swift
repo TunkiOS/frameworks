@@ -62,6 +62,8 @@ extension NSWindow {
     }
 
     private var windowFrame = NSRect.zero
+    /// What the settings category of the window keeps.
+    @nonobjc final let settings = WindowSettings()
     private var windowStyle: NSWindow.StyleMask = []
     private var windowTitle = ""
     private var windowContentView: NSView?
@@ -71,7 +73,6 @@ extension NSWindow {
     @nonobjc final var backingIsStale = true
     private var windowBackground: NSColor?
     private weak var windowFirstResponder: NSResponder?
-    private var windowInitialFirstResponder: NSView?
     private var windowNumberValue = -1
     private var windowVisible = false
     private var windowMiniaturized = false
@@ -100,6 +101,13 @@ extension NSWindow {
     init(contentRect: NSRect, styleMask style: NSWindow.StyleMask, backing backingStoreType: NSWindow.BackingStoreType, `defer` flag: Bool, screen: NSScreen?) {
         super.init()
         setUp(contentRect: contentRect, style: style, screen: screen)
+    }
+
+    /// Makes a titled window with a 100 by 100 point content area at (100, 100).
+    /// QUIRK: NSWindow() is a titled window whose content rectangle is (100, 100, 100, 100); observed on macOS 27.0.1,
+    /// pinned by WindowTests.
+    @objc public override convenience init() {
+        self.init(contentRect: NSRect(x: 100, y: 100, width: 100, height: 100), styleMask: [.titled], backing: .buffered, defer: false)
     }
 
     private func setUp(contentRect: NSRect, style: NSWindow.StyleMask, screen: NSScreen?) {
@@ -307,7 +315,7 @@ extension NSWindow {
         guard !windowVisible else { return }
         if windowNumberValue < 0 { windowNumberValue = WindowRegistry.number(for: self) }
         windowVisible = true
-        if windowFirstResponder == nil, let initial = windowInitialFirstResponder { _ = makeFirstResponder(initial) }
+        if windowFirstResponder == nil, let initial = initialFirstResponder { _ = makeFirstResponder(initial) }
     }
     /// Shows the window; there is no stacking order to put it at the back of.
     @objc(orderBack:) func orderBack(_ sender: Any?) { orderFront(sender) }
@@ -409,30 +417,31 @@ extension NSWindow {
 
     // MARK: Responders and events
 
-    /// The first responder; the window if none was chosen.
-    @objc var firstResponder: NSResponder { windowFirstResponder ?? self }
+    /// The first responder; the window if none was chosen. Read through `firstResponder` (UnretainedReferences.m).
+    @objc(_compatWindowFirstResponder) private var firstResponderLookup: NSResponder { currentResponder }
+
+    /// The first responder, or the window itself when none was chosen.
+    @nonobjc private final var currentResponder: NSResponder { windowFirstResponder ?? self }
 
     /// Hands first responder to the responder if the current one resigns and the new one accepts. Nil or the window puts it on the window. A view of another window is refused.
     @objc(makeFirstResponder:) func makeFirstResponder(_ responder: NSResponder?) -> Bool {
         let target = responder ?? self
-        let current = firstResponder
+        let current = currentResponder
         if target === current { return true }
         if let view = target as? NSView, view.window !== self { return false }
         if current !== self, !current.resignFirstResponder() { return false }
         windowFirstResponder = nil
         if target === self { return true }
         if target.acceptsFirstResponder, target.becomeFirstResponder() {
-            windowFirstResponder = target
+            // A responder that handed the focus on while becoming first responder (a text field to its field editor) keeps that choice.
+            if windowFirstResponder == nil { windowFirstResponder = target }
             return true
         }
         return false
     }
 
     /// The view that takes focus when the window is first shown.
-    @objc var initialFirstResponder: NSView? {
-        get { windowInitialFirstResponder }
-        set { windowInitialFirstResponder = newValue }
-    }
+    @objc weak var initialFirstResponder: NSView?
 
     /// A view is about to leave the window: if it holds first responder, the window takes it back.
     final func viewWillLeave(_ view: NSView) {
@@ -446,8 +455,9 @@ extension NSWindow {
     /// The deepest view at a point in the window's coordinates.
     private func view(at point: NSPoint) -> NSView? { windowContentView?.hitTest(point) }
 
-    /// Routes an event. A button press goes to the view under the pointer, which becomes first responder if it accepts that; the drags and the release go to that view; scrolling goes to the view under the pointer; entering and leaving goes to the tracking area's owner; keys go to the first responder. Where there is no view the window itself is the target.
+    /// Routes an event, after the gesture recognizers have seen it. A button press goes to the view under the pointer, which becomes first responder if it accepts that; the drags and the release go to that view; scrolling goes to the view under the pointer; entering and leaving goes to the tracking area's owner; keys go to the first responder. Where there is no view the window itself is the target.
     @objc(sendEvent:) func sendEvent(_ event: NSEvent) {
+        if offerToGestureRecognizers(event) { return }
         switch event.type {
         case .leftMouseDown, .rightMouseDown, .otherMouseDown:
             guard !windowIgnoresMouse else { return }
@@ -478,7 +488,7 @@ extension NSWindow {
             default: target.otherMouseDragged(with: event)
             }
         case .mouseMoved:
-            if windowAcceptsMouseMoved { firstResponder.mouseMoved(with: event) }
+            if windowAcceptsMouseMoved { currentResponder.mouseMoved(with: event) }
         case .mouseEntered, .mouseExited:
             let entered = event.type == .mouseEntered
             let selector = Selector(entered ? "mouseEntered:" : "mouseExited:")
@@ -491,9 +501,9 @@ extension NSWindow {
         case .scrollWheel:
             guard !windowIgnoresMouse else { return }
             (view(at: event.locationInWindow) ?? self).scrollWheel(with: event)
-        case .keyDown: firstResponder.keyDown(with: event)
-        case .keyUp: firstResponder.keyUp(with: event)
-        case .flagsChanged: firstResponder.flagsChanged(with: event)
+        case .keyDown: currentResponder.keyDown(with: event)
+        case .keyUp: currentResponder.keyUp(with: event)
+        case .flagsChanged: currentResponder.flagsChanged(with: event)
         default: break
         }
     }
@@ -540,5 +550,39 @@ extension NSWindow {
 
     /// The delegate, not retained.
     @objc weak var delegate: (any NSWindowDelegate)?
+
+    private var windowContentController: NSViewController?
+
+    /// The controller whose view is the content view. Setting it loads the
+    /// controller's view, sizes the window to that view, makes it the content
+    /// view with the controller between the view and the window in the
+    /// responder chain, and titles the window after the controller.
+    @objc var contentViewController: NSViewController? {
+        get { windowContentController }
+        set {
+            let old = windowContentController
+            guard newValue !== old else { return }
+            if let old, old.nextResponder === self { old.nextResponder = nil }
+            windowContentController = newValue
+            guard let controller = newValue else { return }
+            let view = controller.view
+            let size = view.frame.size
+            if size.width > 0, size.height > 0 { setContentSize(size) }
+            contentView = view
+            view.nextResponder = controller
+            controller.nextResponder = self
+            if let title = controller.title { self.title = title }
+        }
+    }
+
+    /// The window controller that manages the window, not retained.
+    @objc weak var windowController: NSWindowController?
+
+    /// Not available: a nib keeps a window as a template, and windows are
+    /// made with -initWithContentRect:styleMask:backing:defer:.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        NSException(name: .invalidArgumentException, reason: "NSWindow does not support keyed coding; use a window template").raise()
+        return nil
+    }
 }
 #endif

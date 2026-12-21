@@ -14,6 +14,103 @@ struct ParagraphValues: Hashable {
     var minimumLineHeight: CGFloat = 0
     var maximumLineHeight: CGFloat = 0
     var lineHeightMultiple: CGFloat = 0
+    var baseWritingDirection = NSWritingDirection.natural
+    var hyphenationFactor: Float = 0
+    var usesDefaultHyphenation = false
+    var tabStops: [NSTextTab] = defaultTabStops
+    var defaultTabInterval: CGFloat = 0
+    var textLists: [NSTextList] = []
+    var textBlocks: [NSTextBlock] = []
+    var allowsDefaultTighteningForTruncation = true
+    var lineBreakStrategy = NSParagraphStyle.LineBreakStrategy(rawValue: 0)
+    var tighteningFactorForTruncation: Float = 0
+    var headerLevel = 0
+
+    static func == (a: ParagraphValues, b: ParagraphValues) -> Bool {
+        a.lineSpacing == b.lineSpacing && a.paragraphSpacing == b.paragraphSpacing && a.paragraphSpacingBefore == b.paragraphSpacingBefore
+            && a.alignment == b.alignment && a.firstLineHeadIndent == b.firstLineHeadIndent && a.headIndent == b.headIndent
+            && a.tailIndent == b.tailIndent && a.lineBreakMode == b.lineBreakMode && a.minimumLineHeight == b.minimumLineHeight
+            && a.maximumLineHeight == b.maximumLineHeight && a.lineHeightMultiple == b.lineHeightMultiple
+            && a.baseWritingDirection == b.baseWritingDirection && a.hyphenationFactor == b.hyphenationFactor
+            && a.usesDefaultHyphenation == b.usesDefaultHyphenation && a.tabStops == b.tabStops && a.defaultTabInterval == b.defaultTabInterval
+            && a.textLists == b.textLists && a.textBlocks == b.textBlocks
+            && a.allowsDefaultTighteningForTruncation == b.allowsDefaultTighteningForTruncation
+            && a.lineBreakStrategy == b.lineBreakStrategy && a.tighteningFactorForTruncation == b.tighteningFactorForTruncation
+            && a.headerLevel == b.headerLevel
+    }
+
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(lineSpacing)
+        hasher.combine(alignment)
+        hasher.combine(headIndent)
+        hasher.combine(tabStops.count)
+    }
+}
+
+/// The tab stops of a style that sets none: twelve left stops, 28 points apart.
+/// QUIRK: twelve left tab stops at 28, 56 ... 336 points; observed on macOS 27.0.1 through NSParagraphStyle.default, pinned by TextBlockTests.
+private let defaultTabStops: [NSTextTab] = (1...12).map { NSTextTab(textAlignment: .left, location: CGFloat($0 * 28), options: [:]) }
+
+@objc @implementation
+extension NSTextTab {
+    private var tabAlignment = NSTextAlignment.left
+    private var tabLocation: CGFloat = 0
+    private var tabOptions: [NSTextTab.OptionKey: Any] = [:]
+
+    /// The decimal separator of the locale, or of the current locale.
+    @objc(columnTerminatorsForLocale:) class func columnTerminators(for aLocale: Locale?) -> CharacterSet {
+        CharacterSet(charactersIn: (aLocale ?? Locale.current).decimalSeparator ?? ".")
+    }
+
+    /// A stop at the location with the alignment and options.
+    @objc(initWithTextAlignment:location:options:) init(textAlignment alignment: NSTextAlignment, location loc: CGFloat, options: [NSTextTab.OptionKey: Any]) {
+        tabAlignment = alignment
+        tabLocation = loc
+        tabOptions = options
+        super.init()
+    }
+
+    /// A stop of a type: a decimal stop is right aligned and ends its column at the current locale's decimal separator.
+    /// QUIRK: right stops align right, center stops center, and decimal stops align right with the column terminators as their option; observed on macOS 27.0.1, pinned by TextBlockTests.
+    @objc(initWithType:location:) convenience init(type: NSParagraphStyle.TextTabType, location loc: CGFloat) {
+        switch type {
+        case .rightTabStopType: self.init(textAlignment: .right, location: loc, options: [:])
+        case .centerTabStopType: self.init(textAlignment: .center, location: loc, options: [:])
+        case .decimalTabStopType:
+            self.init(textAlignment: .right, location: loc, options: [NSTextTab.OptionKey(rawValue: "NSTabColumnTerminatorsAttributeName"): NSTextTab.columnTerminators(for: nil)])
+            tabDecimal = true
+        default: self.init(textAlignment: .left, location: loc, options: [:])
+        }
+    }
+
+    private var tabDecimal = false
+
+    @objc var alignment: NSTextAlignment { tabAlignment }
+    @objc var location: CGFloat { tabLocation }
+    @objc var options: [NSTextTab.OptionKey: Any] { tabOptions }
+
+    /// The type the alignment stands for; decimal only for a stop made as one.
+    /// QUIRK: a right stop made with column terminators as its option is still a right stop; observed on macOS 27.0.1, pinned by TextBlockTests.
+    @objc var tabStopType: NSParagraphStyle.TextTabType {
+        if tabDecimal { return .decimalTabStopType }
+        switch tabAlignment {
+        case .right: return .rightTabStopType
+        case .center: return .centerTabStopType
+        default: return .leftTabStopType
+        }
+    }
+
+    /// Equal when alignment, location and the number of options are.
+    @objc(isEqual:) public override func isEqual(_ object: Any?) -> Bool {
+        guard let other = object as? NSTextTab else { return false }
+        return other.tabAlignment == tabAlignment && other.tabLocation == tabLocation && other.tabOptions.count == tabOptions.count
+    }
+
+    /// A hash of the location.
+    @objc public override var hash: Int { tabLocation.hashValue }
+
+    /// A tab stop does not change, so it is its own copy.
+    @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any { self }
 }
 
 @objc @implementation
@@ -54,6 +151,29 @@ extension NSParagraphStyle {
     @objc var maximumLineHeight: CGFloat { values.maximumLineHeight }
     /// The line height multiplier.
     @objc var lineHeightMultiple: CGFloat { values.lineHeightMultiple }
+    /// The writing direction.
+    @objc var baseWritingDirection: NSWritingDirection { values.baseWritingDirection }
+    /// The hyphenation factor.
+    @objc var hyphenationFactor: Float { values.hyphenationFactor }
+    /// Whether the system's hyphenation applies.
+    @objc var usesDefaultHyphenation: Bool { values.usesDefaultHyphenation }
+    /// The tab stops.
+    @objc var tabStops: [NSTextTab] { values.tabStops }
+    /// The interval of tabs after the last stop.
+    @objc var defaultTabInterval: CGFloat { values.defaultTabInterval }
+    /// The lists.
+    @objc var textLists: [NSTextList] { values.textLists }
+    /// The blocks.
+    @objc var textBlocks: [NSTextBlock] { values.textBlocks }
+    /// Whether tightening before truncation is allowed.
+    /// QUIRK: true by default; observed on macOS 27.0.1, pinned by TextBlockTests.
+    @objc var allowsDefaultTighteningForTruncation: Bool { values.allowsDefaultTighteningForTruncation }
+    /// The line break strategy.
+    @objc var lineBreakStrategy: NSParagraphStyle.LineBreakStrategy { values.lineBreakStrategy }
+    /// The tightening factor.
+    @objc var tighteningFactorForTruncation: Float { values.tighteningFactorForTruncation }
+    /// The heading level.
+    @objc var headerLevel: Int { values.headerLevel }
 
     /// A style that does not change is its own copy.
     @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any {
@@ -141,5 +261,65 @@ extension NSMutableParagraphStyle {
         get { values.lineHeightMultiple }
         set { values.lineHeightMultiple = newValue }
     }
+    @objc public override var baseWritingDirection: NSWritingDirection {
+        get { values.baseWritingDirection }
+        set { values.baseWritingDirection = newValue }
+    }
+    @objc public override var hyphenationFactor: Float {
+        get { values.hyphenationFactor }
+        set { values.hyphenationFactor = newValue }
+    }
+    @objc public override var usesDefaultHyphenation: Bool {
+        get { values.usesDefaultHyphenation }
+        set { values.usesDefaultHyphenation = newValue }
+    }
+    /// The tab stops as given, in their order.
+    /// QUIRK: stops set together keep their order, not sorted by location; observed on macOS 27.0.1, pinned by TextBlockTests.
+    @objc public override var tabStops: [NSTextTab] {
+        get { values.tabStops }
+        set { values.tabStops = newValue }
+    }
+    @objc public override var defaultTabInterval: CGFloat {
+        get { values.defaultTabInterval }
+        set { values.defaultTabInterval = newValue }
+    }
+    @objc public override var allowsDefaultTighteningForTruncation: Bool {
+        get { values.allowsDefaultTighteningForTruncation }
+        set { values.allowsDefaultTighteningForTruncation = newValue }
+    }
+    @objc public override var lineBreakStrategy: NSParagraphStyle.LineBreakStrategy {
+        get { values.lineBreakStrategy }
+        set { values.lineBreakStrategy = newValue }
+    }
+    @objc public override var textLists: [NSTextList] {
+        get { values.textLists }
+        set { values.textLists = newValue }
+    }
+    @objc public override var textBlocks: [NSTextBlock] {
+        get { values.textBlocks }
+        set { values.textBlocks = newValue }
+    }
+    @objc public override var tighteningFactorForTruncation: Float {
+        get { values.tighteningFactorForTruncation }
+        set { values.tighteningFactorForTruncation = newValue }
+    }
+    @objc public override var headerLevel: Int {
+        get { values.headerLevel }
+        set { values.headerLevel = newValue }
+    }
+
+    /// Puts the stop after those at or before its location.
+    @objc(addTabStop:) func addTabStop(_ anObject: NSTextTab) {
+        let index = values.tabStops.firstIndex { $0.location > anObject.location } ?? values.tabStops.count
+        values.tabStops.insert(anObject, at: index)
+    }
+
+    /// Removes every stop equal to this one.
+    @objc(removeTabStop:) func removeTabStop(_ anObject: NSTextTab) {
+        values.tabStops.removeAll { $0.isEqual(anObject) }
+    }
+
+    /// Takes all the values of the style.
+    @objc(setParagraphStyle:) func setParagraphStyle(_ obj: NSParagraphStyle) { values = obj.values }
 }
 #endif

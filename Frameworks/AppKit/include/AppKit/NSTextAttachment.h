@@ -1,6 +1,7 @@
 #import <Foundation/Foundation.h>
 #import <AppKit/NSAttributedString.h>
 #import <AppKit/NSImage.h>
+#import <AppKit/NSTextAttachmentCell.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -17,6 +18,24 @@ NS_SWIFT_UI_ACTOR
 @property (nullable, strong) NSImage *image;
 /// Where the picture goes relative to the text origin on the baseline, and how big: the zero rectangle means the image's own size sitting on the baseline.
 @property NSRect bounds;
+/// An attachment of data of a type, such as "public.png".
+- (instancetype)initWithData:(nullable NSData *)contentData ofType:(nullable NSString *)uti;
+/// An attachment of a file's contents.
+- (instancetype)initWithFileWrapper:(nullable NSFileWrapper *)fileWrapper;
+/// The data, if the attachment was made from data.
+@property (copy, nullable) NSData *contents;
+/// The type of the data or file.
+@property (copy, nullable) NSString *fileType;
+/// The file wrapper: the one given, or one made of the data.
+@property (strong, nullable) NSFileWrapper *fileWrapper;
+/// The cell that draws the attachment: made the first time it is asked for, and forgotten when the image changes.
+@property (strong, nullable) id<NSTextAttachmentCell> attachmentCell;
+/// The space beside the attachment on its line.
+@property CGFloat lineLayoutPadding;
+/// Whether a view may stand in for the attachment.
+@property BOOL allowsTextAttachmentView;
+/// Whether a view stands in for the attachment.
+@property (readonly) BOOL usesTextAttachmentView;
 
 @end
 

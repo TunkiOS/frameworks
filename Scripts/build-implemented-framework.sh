@@ -37,6 +37,15 @@ case $name in
     AppKit | Carbon | HIToolbox) default_target=arm64-apple-macos15.0 ;;
 esac
 target=${FRAMEWORK_TARGET:-$default_target}
+# AppKit is a macOS framework that Mac Catalyst processes load as well: the
+# SDK's is one zippered binary for both. Asked for a Catalyst target, it is
+# built for macOS with that target as the variant, against the macOS
+# availability of its headers, which mark what Catalyst cannot use.
+case $name:$target in
+AppKit:*-macabi)
+    [ -n "${FRAMEWORK_TARGET_VARIANT:-}" ] || export FRAMEWORK_TARGET_VARIANT=$target
+    target=${target%%-*}-apple-macos15.0 ;;
+esac
 platform=macosx
 case $target in
 *-simulator) platform=iphonesimulator ;;
@@ -172,6 +181,8 @@ underlying=(-import-underlying-module)
 if [ -d "$src/include" ]; then
     mkdir -p "$bundle/Headers"
     cp "$src/include/$name"/*.h "$bundle/Headers/"
+    # API notes beside the headers tell Swift what a header cannot.
+    for notes in "$src/include/$name"/*.apinotes; do [ ! -f "$notes" ] || cp "$notes" "$bundle/Headers/"; done
     cat > "$bundle/Modules/module.modulemap" <<MAP
 framework module $name {
     umbrella header "$name.h"

@@ -10,6 +10,8 @@ NS_SWIFT_UI_ACTOR
 @interface NSResponder : NSObject
 
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
+/// Makes a responder from an archive; a responder archives nothing of its own.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 
 /// The next responder up the chain. Not retained: whoever sets it keeps it alive.
 @property (nullable, unsafe_unretained) NSResponder *nextResponder NS_SWIFT_NAME(nextResponder);
@@ -78,6 +80,22 @@ NS_SWIFT_UI_ACTOR
 /// Whether a pen event is for handwriting and not for pointing; no by default.
 - (BOOL)shouldBeTreatedAsInkEvent:(NSEvent *)event NS_SWIFT_NAME(shouldBeTreatedAsInkEvent(_:));
 
+@end
+
+@class NSMenu, NSTouchBar, NSUserActivity;
+
+@interface NSResponder (NSResponderMore)
+/// Turns key-down events into text and commands by the standard key bindings: commands go to
+/// doCommandBySelector: if the responder has it, else up the chain; text goes to insertText:.
+- (void)interpretKeyEvents:(NSArray<NSEvent *> *)eventArray;
+/// The menu for the responder.
+@property (nullable, strong) NSMenu *menu;
+/// The activity the responder keeps for handing off.
+@property (nullable, strong) NSUserActivity *userActivity API_AVAILABLE(macos(10.10));
+/// Brings the activity up to date; nothing here, as nothing hands activities off.
+- (void)updateUserActivityState:(NSUserActivity *)userActivity API_AVAILABLE(macos(10.10));
+/// Notes that the state to restore changed; windows are not restored, so nothing here.
+- (void)invalidateRestorableState API_AVAILABLE(macos(10.7));
 @end
 
 NS_ASSUME_NONNULL_END

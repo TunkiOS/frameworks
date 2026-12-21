@@ -5,7 +5,7 @@ import CoreGraphics
 /// Draws view trees. Each view is drawn on its own, with a context set up from the matrix that takes its coordinates to those of the surface, so a subview is not limited by its superview's bounds.
 enum ViewRenderer {
     /// The view being sent drawRect:, and the rectangle it was asked to draw.
-    nonisolated(unsafe) private static var drawing: (view: NSView, dirty: NSRect)?
+    nonisolated(unsafe) private(set) static var drawing: (view: NSView, dirty: NSRect)?
 
     /// The matrix from the view's coordinates to those of `base`, or to the window's when `base` is nil. Views map points by an affine map, so three points give it.
     static func transform(of view: NSView, to base: NSView?) -> CGAffineTransform {
@@ -143,7 +143,7 @@ extension NSView {
     }
 
     /// Draws the marked part of the view inside the rectangle if the window is visible.
-    @objc(displayIfNeededInRect:) func displayIfNeeded(in rect: NSRect) {
+    @objc(displayIfNeededInRect:) func displayIfNeeded(_ rect: NSRect) {
         guard window?.isVisible == true else { return }
         layoutSubtreeIfNeeded()
         ViewRenderer.display(self, rect: rect, onlyMarked: true)

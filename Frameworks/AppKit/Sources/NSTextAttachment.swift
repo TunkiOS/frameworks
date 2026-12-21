@@ -1,18 +1,50 @@
 #if os(macOS)
 import Foundation
 
+// Text attachments: an image, or data or a file, that stands in for one
+// character. The cell that draws an attachment is made when first asked for.
+// The defaults were read from the system's AppKit (macOS 27.0.1) and are
+// pinned by TextBlockTests.
+
 @objc @implementation
 extension NSTextAttachment {
     private var attachedImage: NSImage?
     private var attachedBounds = NSRect.zero
+    private var attachedContents: Data?
+    private var attachedType: String?
+    private var attachedWrapper: FileWrapper?
+    private var cellValue: (any NSTextAttachmentCellProtocol)?
+    private var cellMade = false
+    private var padding: CGFloat = 0
+    private var allowsView = true
 
     /// Makes an attachment with no image.
     @objc override init() { super.init() }
 
-    /// The picture shown.
+    /// An attachment of the data and its type.
+    @objc(initWithData:ofType:) init(data contentData: Data?, ofType uti: String?) {
+        attachedContents = contentData
+        attachedType = uti
+        super.init()
+    }
+
+    /// An attachment of a file; its type is plain text until one is known.
+    /// QUIRK: an attachment made from a file wrapper has the type "public.plain-text" and no contents; observed on macOS 27.0.1, pinned by TextBlockTests.
+    @objc(initWithFileWrapper:) init(fileWrapper: FileWrapper?) {
+        attachedWrapper = fileWrapper
+        attachedType = fileWrapper == nil ? nil : "public.plain-text"
+        super.init()
+    }
+
+    /// The picture shown. Setting it lets the cell go, to be made again for the new image.
+    /// QUIRK: after the image is set the attachment has no cell; observed on macOS 27.0.1, pinned by TextBlockTests.
     @objc var image: NSImage? {
         get { attachedImage }
-        set { attachedImage = newValue }
+        set {
+            attachedImage = newValue
+            cellValue = nil
+            cellMade = true
+        }
     }
 
     /// Where the picture goes, from the baseline.
@@ -20,6 +52,55 @@ extension NSTextAttachment {
         get { attachedBounds }
         set { attachedBounds = newValue }
     }
+
+    /// The data.
+    @objc var contents: Data? {
+        get { attachedContents }
+        set { attachedContents = newValue }
+    }
+
+    /// The type of the data.
+    @objc var fileType: String? {
+        get { attachedType }
+        set { attachedType = newValue }
+    }
+
+    /// The file wrapper; for an attachment of data, one made of it.
+    /// QUIRK: an attachment made of data has a file wrapper; observed on macOS 27.0.1, pinned by TextBlockTests.
+    @objc var fileWrapper: FileWrapper? {
+        get {
+            if attachedWrapper == nil, let attachedContents { attachedWrapper = FileWrapper(regularFileWithContents: attachedContents) }
+            return attachedWrapper
+        }
+        set {
+            attachedWrapper = newValue
+            cellValue = nil
+        }
+    }
+
+    /// The cell: one made for the attachment the first time it is asked for, unless the image was set since.
+    /// QUIRK: a new attachment makes a cell when asked, an attachment whose image was set has none; observed on macOS 27.0.1, pinned by TextBlockTests.
+    @objc var attachmentCell: (any NSTextAttachmentCellProtocol)? {
+        get {
+            if cellValue == nil && !cellMade {
+                let cell = NSTextAttachmentCell()
+                cell.attachment = self
+                cellValue = cell
+                cellMade = true
+            }
+            return cellValue
+        }
+        set {
+            cellValue = newValue
+            cellMade = true
+            newValue?.attachment = self
+        }
+    }
+
+    @objc var lineLayoutPadding: CGFloat { get { padding } set { padding = newValue } }
+    @objc var allowsTextAttachmentView: Bool { get { allowsView } set { allowsView = newValue } }
+    /// Whether a view stands in: whenever one is allowed.
+    @objc var usesTextAttachmentView: Bool { allowsView }
 }
 
 @objc(NSAttributedStringAttachmentConveniences) @implementation

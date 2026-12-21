@@ -1,0 +1,27 @@
+#import <Foundation/Foundation.h>
+#import <AppKit/AppKitPlaceholderTypes.h>
+
+NS_ASSUME_NONNULL_BEGIN
+
+/// A list a paragraph belongs to: the format of its markers, such as
+/// "{decimal}." or "{disc}", and the number of its first item.
+@interface NSTextList : NSObject <NSCopying>
+/// A list with the marker format, starting at the item number.
+- (instancetype)initWithMarkerFormat:(NSTextListMarkerFormat)markerFormat options:(NSTextListOptions)options startingItemNumber:(NSInteger)startingItemNumber;
+/// A list with the marker format, starting at 1.
+- (instancetype)initWithMarkerFormat:(NSTextListMarkerFormat)markerFormat options:(NSUInteger)options;
+/// The marker format.
+@property (readonly, strong) NSTextListMarkerFormat markerFormat;
+/// The options.
+@property (readonly) NSTextListOptions listOptions;
+/// The number of the first item.
+@property NSInteger startingItemNumber;
+/// Whether the markers number the items.
+@property (readonly, getter=isOrdered) BOOL ordered;
+/// The marker of an item.
+- (NSString *)markerForItemNumber:(NSInteger)itemNumber;
+/// Whether markers are part of the text of list items; they are not.
+@property (class, readonly) BOOL includesTextListMarkers;
+@end
+
+NS_ASSUME_NONNULL_END

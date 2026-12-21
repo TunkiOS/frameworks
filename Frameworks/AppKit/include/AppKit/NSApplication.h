@@ -1,7 +1,9 @@
 #import <Foundation/Foundation.h>
+#import <AppKit/AppKitPlaceholderTypes.h>
 #import <AppKit/NSAppearance.h>
 #import <AppKit/NSEvent.h>
 #import <AppKit/NSMenu.h>
+#import <AppKit/NSPasteboard.h>
 #import <AppKit/NSResponder.h>
 #import <AppKit/NSUserInterfaceValidation.h>
 #import <AppKit/NSWindow.h>
@@ -79,10 +81,6 @@ NS_SWIFT_UI_ACTOR
 
 /// Every window the program made that still exists, shown or not, oldest first.
 @property (readonly, copy) NSArray<NSWindow *> *windows;
-/// The window that receives key events, or nil.
-@property (nullable, readonly, strong) NSWindow *keyWindow;
-/// The window the application's document or main work is in, or nil.
-@property (nullable, readonly, strong) NSWindow *mainWindow;
 /// The window with the number, or nil.
 - (nullable NSWindow *)windowWithWindowNumber:(NSInteger)windowNum NS_SWIFT_NAME(window(withWindowNumber:));
 /// The menu shown across the top of the screen, or nil.
@@ -149,6 +147,17 @@ NS_SWIFT_UI_ACTOR
 
 @end
 
+/// References the system declares as not retained (assign, unsafe_unretained or weak). Here each
+/// reads nil once its object is gone, where an assign reference of the system would dangle.
+@interface NSApplication (UnretainedReferences)
+
+/// The window that receives key events, or nil.
+@property (nullable, readonly, weak) NSWindow *keyWindow;
+/// The window the application's document or main work is in, or nil.
+@property (nullable, readonly, weak) NSWindow *mainWindow;
+
+@end
+
 /// What the application tells its delegate. Every method is optional; each notification has the application as its object.
 @protocol NSApplicationDelegate <NSObject>
 @optional
@@ -180,16 +189,174 @@ NS_SWIFT_UI_ACTOR
 - (void)applicationWillUpdate:(NSNotification *)notification;
 /// The windows were updated.
 - (void)applicationDidUpdate:(NSNotification *)notification;
+@optional
+- (void)application:(nonnull NSApplication *)application openURLs:(nonnull NSArray<NSURL *> *)urls;
+- (BOOL)application:(nonnull NSApplication *)sender openFile:(nonnull NSString *)filename;
+- (void)application:(nonnull NSApplication *)sender openFiles:(nonnull NSArray<NSString *> *)filenames;
+- (BOOL)application:(nonnull NSApplication *)sender openTempFile:(nonnull NSString *)filename;
+- (BOOL)applicationShouldOpenUntitledFile:(nonnull NSApplication *)sender;
+- (BOOL)applicationOpenUntitledFile:(nonnull NSApplication *)sender;
+- (BOOL)application:(nonnull id)sender openFileWithoutUI:(nonnull NSString *)filename;
+- (BOOL)application:(nonnull NSApplication *)sender printFile:(nonnull NSString *)filename;
+- (NSApplicationPrintReply)application:(nonnull NSApplication *)application printFiles:(nonnull NSArray<NSString *> *)fileNames withSettings:(nonnull NSDictionary<NSPrintInfoAttributeKey,id> *)printSettings showPrintPanels:(BOOL)showPrintPanels;
+- (BOOL)applicationShouldTerminateAfterLastWindowClosed:(nonnull NSApplication *)sender;
+- (BOOL)applicationShouldHandleReopen:(nonnull NSApplication *)sender hasVisibleWindows:(BOOL)hasVisibleWindows;
+- (nullable NSMenu *)applicationDockMenu:(nonnull NSApplication *)sender;
+- (nonnull NSError *)application:(nonnull NSApplication *)application willPresentError:(nonnull NSError *)error;
+- (void)application:(nonnull NSApplication *)application didRegisterForRemoteNotificationsWithDeviceToken:(nonnull NSData *)deviceToken;
+- (void)application:(nonnull NSApplication *)application didFailToRegisterForRemoteNotificationsWithError:(nonnull NSError *)error;
+- (void)application:(nonnull NSApplication *)application didReceiveRemoteNotification:(nonnull NSDictionary<NSString *,id> *)userInfo;
+- (BOOL)applicationSupportsSecureRestorableState:(nonnull NSApplication *)app;
+- (nullable id)application:(nonnull NSApplication *)application handlerForIntent:(nonnull INIntent *)intent;
+- (void)application:(nonnull NSApplication *)app willEncodeRestorableState:(nonnull NSCoder *)coder;
+- (void)application:(nonnull NSApplication *)app didDecodeRestorableState:(nonnull NSCoder *)coder;
+- (BOOL)application:(nonnull NSApplication *)application willContinueUserActivityWithType:(nonnull NSString *)userActivityType;
+- (BOOL)application:(nonnull NSApplication *)application continueUserActivity:(nonnull NSUserActivity *)userActivity restorationHandler:(nonnull void (^)(NSArray<id<NSUserActivityRestoring>> * _Nonnull __strong))restorationHandler;
+- (void)application:(nonnull NSApplication *)application didFailToContinueUserActivityWithType:(nonnull NSString *)userActivityType error:(nonnull NSError *)error;
+- (void)application:(nonnull NSApplication *)application didUpdateUserActivity:(nonnull NSUserActivity *)userActivity;
+- (void)application:(nonnull NSApplication *)application userDidAcceptCloudKitShareWithMetadata:(nonnull CKShareMetadata *)metadata;
+- (BOOL)application:(nonnull NSApplication *)sender delegateHandlesKey:(nonnull NSString *)key;
+- (BOOL)applicationShouldAutomaticallyLocalizeKeyEquivalents:(nonnull NSApplication *)application;
+- (void)applicationDidChangeScreenParameters:(nonnull NSNotification *)notification;
+- (void)applicationDidChangeOcclusionState:(nonnull NSNotification *)notification;
+- (void)applicationProtectedDataWillBecomeUnavailable:(nonnull NSNotification *)notification;
+- (void)applicationProtectedDataDidBecomeAvailable:(nonnull NSNotification *)notification;
 @end
 
 @interface NSApplication (NSAppearanceCustomization) <NSAppearanceCustomization>
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wavailability"
 /// The explicitly assigned application appearance.
-@property (nullable, strong) NSAppearance *appearance API_AVAILABLE(macos(10.14));
+@property (nullable, strong) NSAppearance *appearance API_AVAILABLE(macos(10.14)) API_UNAVAILABLE(macCatalyst);
 /// The application appearance resolved against the desktop.
-@property (readonly, strong) NSAppearance *effectiveAppearance API_AVAILABLE(macos(10.14));
+@property (readonly, strong) NSAppearance *effectiveAppearance API_AVAILABLE(macos(10.14)) API_UNAVAILABLE(macCatalyst);
 #pragma clang diagnostic pop
 @end
+
+/// Modal windows, user attention requests, presentation options and other application-wide settings. Nothing here reaches the operating system; a backend reads the state.
+@interface NSApplication (NSApplicationSettings)
+
+/// Runs a modal loop for a window until `stopModal`, `stopModalWithCode:` or `abortModal` ends it; returns the code.
+- (NSModalResponse)runModalForWindow:(NSWindow *)window NS_SWIFT_NAME(runModal(for:));
+/// Ends the modal loop with the stop response.
+- (void)stopModal;
+/// Ends the modal loop with a code.
+- (void)stopModalWithCode:(NSModalResponse)returnCode NS_SWIFT_NAME(stopModal(withCode:));
+/// Ends the modal loop with the abort response.
+- (void)abortModal;
+/// The window of the modal loop that is running, or nil.
+@property (readonly, strong, nullable) NSWindow *modalWindow;
+/// Asks for the user's attention; returns a number to cancel the request with.
+- (NSInteger)requestUserAttention:(NSRequestUserAttentionType)requestType;
+/// Cancels a request for attention.
+- (void)cancelUserAttentionRequest:(NSInteger)request;
+/// Calls the block for each window, front first, until it sets the stop flag.
+- (void)enumerateWindowsWithOptions:(NSWindowListOptions)options usingBlock:(void (NS_NOESCAPE ^)(NSWindow *window, BOOL *stop))block NS_SWIFT_NAME(enumerateWindows(options:using:));
+/// The windows, front to back.
+@property (readonly, copy) NSArray<NSWindow *> *orderedWindows;
+/// Sends a message to each window, front first; returns the first that answers yes.
+- (nullable NSWindow *)makeWindowsPerform:(SEL)selector inOrder:(BOOL)inOrder;
+/// Brings every window of the application to the front.
+- (void)arrangeInFront:(nullable id)sender;
+/// Miniaturizes every window.
+- (void)miniaturizeAll:(nullable id)sender;
+/// What the system interface hides while the application is active.
+@property NSApplicationPresentationOptions presentationOptions;
+/// What the system interface hides now.
+@property (readonly) NSApplicationPresentationOptions currentSystemPresentationOptions;
+/// Whether any of the application's windows can be seen.
+@property (readonly) NSApplicationOcclusionState occlusionState;
+/// The direction the interface runs in; left to right.
+@property (readonly) NSUserInterfaceLayoutDirection userInterfaceLayoutDirection;
+/// Whether keyboard navigation reaches every control; no.
+@property (readonly, getter=isFullKeyboardAccessEnabled) BOOL fullKeyboardAccessEnabled;
+/// Whether protected data can be read; yes.
+@property (readonly, getter=isProtectedDataAvailable) BOOL protectedDataAvailable;
+/// The menu services are listed in.
+@property (nullable, strong) NSMenu *servicesMenu;
+/// The object that provides services.
+@property (nullable, strong) id servicesProvider;
+
+@end
+
+@class NSImage;
+
+/// Hiding other applications, and the application's icon.
+@interface NSApplication (NSApplicationOtherApplications)
+
+/// Asks to hide every other application; this one has no others to hide.
+- (void)hideOtherApplications:(nullable id)sender;
+/// Asks to show every hidden application; this one has no others to show.
+- (void)unhideAllApplications:(nullable id)sender;
+/// Keeps the window the current mouse-down event would bring forward where it is; nothing is reordered here.
+- (void)preventWindowOrdering;
+/// The application's icon: a copy of the one set, else the bundle's, else a blank 128 by 128 image.
+@property (null_resettable, strong) NSImage *applicationIconImage;
+
+@end
+
+@class NSDocument, NSGraphicsContext, NSRunningApplication;
+
+@interface NSApplication (NSApplicationMore)
+/// Lets another application activate in this one's place; there is no other here, so nothing happens.
+- (void)yieldActivationToApplication:(NSRunningApplication *)application API_AVAILABLE(macos(14.0)) NS_SWIFT_NAME(yieldActivation(to:));
+/// Starts a modal session for the window, showing it as key, and returns its token.
+- (NSModalSession)beginModalSessionForWindow:(NSWindow *)window NS_RETURNS_INNER_POINTER;
+/// Sends the events waiting, without waiting for more; continue while the session runs, else the code it was stopped with.
+- (NSModalResponse)runModalSession:(NSModalSession)session NS_SWIFT_NAME(runModalSession(_:));
+/// Ends a modal session.
+- (void)endModalSession:(NSModalSession)session NS_SWIFT_NAME(endModalSession(_:));
+/// Writes the exception's name and reason to the log.
+- (void)reportException:(NSException *)exception NS_SWIFT_NAME(reportException(_:));
+/// Answers a request to open or print; nothing waits for it here.
+- (void)replyToOpenOrPrint:(NSApplicationDelegateReply)reply;
+/// Retitles the Window menu's item for the window, to the file's name when the title is a path.
+- (void)changeWindowsItem:(NSWindow *)win title:(NSString *)string filename:(BOOL)isFilename;
+/// Names the kinds of data the application's services take and give; there is no Services menu here.
+- (void)registerServicesMenuSendTypes:(NSArray<NSPasteboardType> *)sendTypes returnTypes:(NSArray<NSPasteboardType> *)returnTypes;
+/// Shows the standard About panel; there is none here.
+- (void)orderFrontStandardAboutPanel:(nullable id)sender;
+/// Shows the standard About panel with the options; there is none here.
+- (void)orderFrontStandardAboutPanelWithOptions:(NSDictionary<NSAboutPanelOptionKey, id> *)optionsDictionary;
+/// Asks for remote notifications; there is no service for them here.
+- (void)registerForRemoteNotifications API_AVAILABLE(macos(10.14));
+/// Stops remote notifications.
+- (void)unregisterForRemoteNotifications API_AVAILABLE(macos(10.7));
+/// Whether the application gets remote notifications; no.
+@property(readonly, getter=isRegisteredForRemoteNotifications) BOOL registeredForRemoteNotifications API_AVAILABLE(macos(10.14));
+/// Asks for remote notifications of the kinds; there is no service for them here.
+- (void)registerForRemoteNotificationTypes:(NSRemoteNotificationType)types API_AVAILABLE(macos(10.7)) NS_SWIFT_NAME(registerForRemoteNotifications(matching:));
+/// The kinds of remote notification the application gets; none.
+@property (readonly) NSRemoteNotificationType enabledRemoteNotificationTypes API_AVAILABLE(macos(10.7));
+/// Shows the sheet on the window; when it ends, sends the selector to the delegate with the sheet, the code and the context.
+- (void)beginSheet:(NSWindow *)sheet modalForWindow:(NSWindow *)docWindow modalDelegate:(nullable id)modalDelegate didEndSelector:(nullable SEL)didEndSelector contextInfo:(null_unspecified void *)contextInfo API_DEPRECATED("Use -[NSWindow beginSheet:completionHandler:] instead", macos(10.0,10.10));
+/// Ends the sheet with the stop code.
+- (void)endSheet:(NSWindow *)sheet API_DEPRECATED("Use -[NSWindow endSheet:] instead", macos(10.0,10.10));
+/// Ends the sheet with the code.
+- (void)endSheet:(NSWindow *)sheet returnCode:(NSInteger)returnCode API_DEPRECATED("Use -[NSWindow endSheet:returnCode:] instead", macos(10.0,10.10));
+/// The application's graphics context; always nil.
+@property (nullable, readonly, strong) NSGraphicsContext *context API_DEPRECATED("This method always returns nil. If you need access to the current drawing context, use [NSGraphicsContext currentContext] inside of a draw operation.", macos(10.0,10.12));
+/// Whether a Customize Touch Bar item is added to the View menu; no, and setting it changes nothing.
+@property (getter=isAutomaticCustomizeTouchBarMenuItemEnabled) BOOL automaticCustomizeTouchBarMenuItemEnabled API_AVAILABLE(macos(10.12.2));
+/// Brings the shared colour panel to the front.
+- (void)orderFrontColorPanel:(nullable id)sender;
+/// The open documents, the most recently opened first.
+@property (readonly, copy) NSArray<NSDocument *> *orderedDocuments;
+/// Adds a source for the Help menu's search; there is no such search here.
+- (void)registerUserInterfaceItemSearchHandler:(id<NSUserInterfaceItemSearching>)handler API_AVAILABLE(macos(10.6));
+/// Removes a source for the Help menu's search.
+- (void)unregisterUserInterfaceItemSearchHandler:(id<NSUserInterfaceItemSearching>)handler API_AVAILABLE(macos(10.6));
+@end
+
+/// Refreshes the system's list of services; no application here registers any, so there is nothing to refresh.
+extern void NSUpdateDynamicServices(void) API_UNAVAILABLE(macCatalyst);
+/// Performs the named service on the pasteboard's data; no application here offers services, so it returns NO, as macOS does for a service it lacks.
+extern BOOL NSPerformService(NSString *itemName, NSPasteboard * _Nullable pboard) API_UNAVAILABLE(macCatalyst);
+
+/// Makes the shared application, for a program that runs its own event loop; returns YES.
+extern BOOL NSApplicationLoad(void) API_UNAVAILABLE(macCatalyst);
+/// Makes the shared application of the Info.plist's principal class, loads
+/// the main nib or storyboard, and runs the application.
+extern int NSApplicationMain(int argc, const char * _Nonnull argv[]) API_UNAVAILABLE(macCatalyst);
 
 NS_ASSUME_NONNULL_END

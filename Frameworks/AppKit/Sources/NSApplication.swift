@@ -1,5 +1,6 @@
 #if os(macOS)
 import Foundation
+import AppKitPrivate
 
 // The one application. Its event queue and loop are state and logic only:
 // a platform backend posts events (from any thread) or installs a function
@@ -41,6 +42,8 @@ extension NSApplication {
     private var appHelpMenu: NSMenu?
     @nonobjc private var appPolicy: NSApplication.ActivationPolicy?
     private var appLaunched = false
+    /// What the settings category of the application keeps.
+    @nonobjc final let settings = ApplicationSettings()
     private var appDidFinishPending = false
     private var appRunning = false
     private var appActive = false
@@ -142,10 +145,6 @@ extension NSApplication {
 
     /// Every window that exists.
     @objc var windows: [NSWindow] { NSWindow._compatWindows() }
-    /// The key window.
-    @objc var keyWindow: NSWindow? { NSWindow._compatKeyWindow() }
-    /// The main window.
-    @objc var mainWindow: NSWindow? { NSWindow._compatMainWindow() }
     /// The window with the number.
     @objc(windowWithWindowNumber:) func window(withWindowNumber windowNum: Int) -> NSWindow? { NSWindow._compatWindow(withNumber: windowNum) }
 
@@ -252,7 +251,9 @@ extension NSApplication {
     // MARK: Events
 
     /// Sends a key-down to the key window's views and the main menu as a key equivalent before the window itself; other events to their window.
-    @objc(sendEvent:) func sendEvent(_ event: NSEvent) {
+    @objc(sendEvent:) func sendEvent(_ sent: NSEvent) {
+        EventTracking.note(sent)
+        guard let event = EventTracking.filter(sent) else { return }
         switch event.type {
         case .keyDown:
             let key = NSWindow._compatKeyWindow()
@@ -378,6 +379,9 @@ extension NSApplication {
     @objc(_compatSetEventSource:) func _compatSetEventSource(_ source: ((Date) -> Void)?) { appEventSource = source }
     /// Installs what ends the program.
     @objc(_compatSetTerminationHandler:) func _compatSetTerminationHandler(_ handler: (() -> Void)?) { appTerminationHandler = handler }
+
+    /// Makes an application object from an archive; the shared application is made with +sharedApplication.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
 }
 @objc(NSAppearanceCustomization) @implementation
 extension NSApplication {

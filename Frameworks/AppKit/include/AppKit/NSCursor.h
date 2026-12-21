@@ -1,6 +1,11 @@
 #import <Foundation/Foundation.h>
 #import <AppKit/NSEvent.h>
 
+@class NSImage;
+#if TARGET_OS_IPHONE
+@class UIImage;
+#endif
+
 NS_ASSUME_NONNULL_BEGIN
 
 /// The shape of the mouse pointer. The standard shapes are shared objects;
@@ -10,6 +15,16 @@ NS_SWIFT_UI_ACTOR
 @interface NSCursor : NSObject
 
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
+/// Makes a cursor that shows the image with the hot spot, in the image's coordinates from its top left, at the pointer.
+- (instancetype)initWithImage:(NSImage *)newImage hotSpot:(NSPoint)point NS_DESIGNATED_INITIALIZER;
+/// The image the cursor shows; an empty one for the standard shapes.
+#if !TARGET_OS_IPHONE
+@property (readonly, strong) NSImage *image;
+#else
+@property (readonly, strong) UIImage *image;
+#endif
+/// The point of the image that sits at the pointer.
+@property (readonly) NSPoint hotSpot;
 
 /// The standard arrowCursor shape.
 @property (class, readonly, strong) NSCursor *arrowCursor NS_SWIFT_NAME(arrow);
@@ -69,8 +84,12 @@ NS_SWIFT_UI_ACTOR
 /// Pops the top of the cursor stack and makes it current.
 - (void)pop;
 /// Whether the cursor is set when the mouse enters or leaves its tracking area.
-@property (nonatomic) BOOL setOnMouseEntered;
-@property (nonatomic) BOOL setOnMouseExited;
+/// Records whether the cursor is set when the mouse enters; deprecated and unused by the system.
+- (void)setOnMouseEntered:(BOOL)flag;
+/// Records whether the cursor is set when the mouse exits; deprecated and unused by the system.
+- (void)setOnMouseExited:(BOOL)flag;
+@property (getter=isSetOnMouseEntered, readonly) BOOL setOnMouseEntered NS_SWIFT_NAME(isSetOnMouseEntered);
+@property (getter=isSetOnMouseExited, readonly) BOOL setOnMouseExited NS_SWIFT_NAME(isSetOnMouseExited);
 /// Sets this cursor when the mouse enters.
 - (void)mouseEntered:(NSEvent *)event NS_SWIFT_NAME(mouseEntered(_:));
 /// Does nothing; a cursor does not restore the previous one on exit.

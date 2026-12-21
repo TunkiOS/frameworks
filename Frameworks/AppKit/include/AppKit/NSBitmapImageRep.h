@@ -5,6 +5,25 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+/// The kinds of image file a bitmap can be written as.
+typedef NS_ENUM(NSUInteger, NSBitmapImageFileType) {
+    /// TIFF.
+    NSBitmapImageFileTypeTIFF NS_SWIFT_NAME(tiff),
+    /// Windows bitmap.
+    NSBitmapImageFileTypeBMP NS_SWIFT_NAME(bmp),
+    /// GIF.
+    NSBitmapImageFileTypeGIF NS_SWIFT_NAME(gif),
+    /// JPEG.
+    NSBitmapImageFileTypeJPEG NS_SWIFT_NAME(jpeg),
+    /// PNG.
+    NSBitmapImageFileTypePNG NS_SWIFT_NAME(png),
+    /// JPEG 2000.
+    NSBitmapImageFileTypeJPEG2000 NS_SWIFT_NAME(jpeg2000),
+} NS_SWIFT_NAME(NSBitmapImageRep.FileType);
+
+/// The name of a property of a bitmap image file.
+typedef NSString *NSBitmapImageRepPropertyKey __attribute__((swift_wrapper(struct))) NS_SWIFT_NAME(NSBitmapImageRep.PropertyKey);
+
 /// How the samples of a bitmap are laid out beyond the plain case, which is
 /// the color samples first, the alpha last, and the color premultiplied by it.
 typedef NS_OPTIONS(NSUInteger, NSBitmapFormat) {
@@ -54,14 +73,33 @@ NS_SWIFT_UI_ACTOR
 - (void)getBitmapDataPlanes:(unsigned char * _Nullable * _Nonnull)data;
 
 /// The color of the pixel in the bitmap's own color space, un-premultiplied, or nil if the point is outside it or the layout is not supported. Row 0 is the first row of the buffer.
-- (nullable NSColor *)colorAtX:(NSInteger)x y:(NSInteger)y NS_SWIFT_NAME(colorAt(x:y:));
+- (nullable NSColor *)colorAtX:(NSInteger)x y:(NSInteger)y NS_SWIFT_NAME(colorAt(x:y:)) API_UNAVAILABLE(macCatalyst);
 /// Stores the color, premultiplied unless the format says not, truncating each sample. Does nothing outside the bitmap. The color must be in the bitmap's color space.
-- (void)setColor:(NSColor *)color atX:(NSInteger)x y:(NSInteger)y NS_SWIFT_NAME(setColor(_:atX:y:));
+- (void)setColor:(NSColor *)color atX:(NSInteger)x y:(NSInteger)y NS_SWIFT_NAME(setColor(_:atX:y:)) API_UNAVAILABLE(macCatalyst);
 /// Reads the raw samples of the pixel into the array, one number for each sample.
 - (void)getPixel:(NSUInteger *)p atX:(NSInteger)x y:(NSInteger)y NS_SWIFT_NAME(getPixel(_:atX:y:));
 /// Writes the raw samples of the pixel from the array.
 - (void)setPixel:(NSUInteger *)p atX:(NSInteger)x y:(NSInteger)y NS_SWIFT_NAME(setPixel(_:atX:y:));
 
+/// Makes a bitmap from the first image in image file data, or nil if the data is not an image.
+- (nullable instancetype)initWithData:(NSData *)data;
+/// A bitmap from the first image in the data, or nil.
++ (nullable instancetype)imageRepWithData:(NSData *)data NS_SWIFT_NAME(imageRep(with:));
+/// A bitmap for each image in the data; empty if it is not an image file.
++ (NSArray<NSImageRep *> *)imageRepsWithData:(NSData *)data NS_SWIFT_NAME(imageReps(with:));
+/// The bitmap as an image file of the kind. A lossy kind takes the quality from the NSImageCompressionFactor property, 0 to 1.
+- (nullable NSData *)representationUsingType:(NSBitmapImageFileType)storageType properties:(NSDictionary<NSBitmapImageRepPropertyKey, id> *)properties;
+/// The bitmap as a TIFF file.
+@property (nullable, readonly, copy) NSData *TIFFRepresentation NS_SWIFT_NAME(tiffRepresentation);
+
+@end
+
+/// More of a bitmap.
+@interface NSBitmapImageRep (NSBitmapImageRepAdditions)
+/// A bitmap of the pixels under the rectangle in the current bitmap context, or nil when there are none.
+- (nullable instancetype)initWithFocusedViewRect:(NSRect)rect;
+/// The color space the pixels are in.
+@property (readonly, strong) NSColorSpace *colorSpace;
 @end
 
 NS_ASSUME_NONNULL_END

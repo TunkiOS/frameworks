@@ -39,6 +39,8 @@ private func makeScratchContext() -> CGContext {
 extension NSGraphicsContext {
     private var contextFlipped = false
     private var contextScreen = false
+    /// The window a window's context draws for, for its attributes.
+    @nonobjc final weak var contextWindow: NSWindow?
     @nonobjc private var contextCG: CGContext?
     /// The bitmap whose pixels the context draws into, kept alive for as long as the context is.
     private var contextBitmap: NSBitmapImageRep?
@@ -63,6 +65,7 @@ extension NSGraphicsContext {
             contextBitmap = bitmap
         }
         contextScreen = true
+        contextWindow = window
     }
 
     /// A context that draws into the CoreGraphics context.

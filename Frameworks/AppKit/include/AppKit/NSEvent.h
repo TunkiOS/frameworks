@@ -1,4 +1,5 @@
 #import <Foundation/Foundation.h>
+#import <CoreGraphics/CoreGraphics.h>
 
 @class NSGraphicsContext;
 @class NSTrackingArea;
@@ -156,8 +157,6 @@ NS_SWIFT_UI_ACTOR
 @property (readonly) NSTimeInterval timestamp;
 /// The number of the window the event is for; zero if none.
 @property (readonly) NSInteger windowNumber;
-/// The window the event is for: the one with its number, or nil.
-@property (nullable, readonly, strong) NSWindow *window;
 
 /// For mouse events, the number of clicks in the sequence.
 @property (readonly) NSInteger clickCount;
@@ -215,6 +214,66 @@ NS_SWIFT_UI_ACTOR
 /// An application-kit-defined, system-defined, application-defined or periodic event, with a subtype and two words of data. Another kind gives nil, where a Mac raises an exception.
 + (nullable NSEvent *)otherEventWithType:(NSEventType)type location:(NSPoint)location modifierFlags:(NSEventModifierFlags)flags timestamp:(NSTimeInterval)time windowNumber:(NSInteger)wNum context:(nullable NSGraphicsContext *)unusedPassNil subtype:(short)subtype data1:(NSInteger)d1 data2:(NSInteger)d2 NS_SWIFT_NAME(otherEvent(with:location:modifierFlags:timestamp:windowNumber:context:subtype:data1:data2:));
 
+@end
+
+/// References the system declares as not retained (assign, unsafe_unretained or weak). Here each
+/// reads nil once its object is gone, where an assign reference of the system would dangle.
+@interface NSEvent (UnretainedReferences)
+
+/// The window the event is for: the one with its number, or nil.
+@property (readonly, nullable, weak) NSWindow *window;
+
+@end
+
+@class NSTouch;
+
+@interface NSEvent (NSEventMore)
+/// The graphics context of the event; always nil.
+@property (nullable, readonly, strong) NSGraphicsContext *context API_DEPRECATED("This method always returns nil. If you need access to the current drawing context, use [NSGraphicsContext currentContext] inside of a draw operation.", macos(10.0,10.12));
+/// What the key of a key event types with the modifiers given in place of those held, by the U.S. layout; nil for other events.
+- (nullable NSString *)charactersByApplyingModifiers:(NSEventModifierFlags)modifiers API_AVAILABLE(macos(10.15));
+/// The number of the tracking rectangle of an enter or exit event; 0 here.
+@property (readonly) NSInteger trackingNumber;
+/// The data given with the tracking rectangle of an enter or exit event; none here.
+@property (nullable, readonly) void *userData NS_RETURNS_INNER_POINTER;
+/// The Core Graphics event the event came from; none here.
+@property (nullable, readonly) CGEventRef CGEvent API_AVAILABLE(macos(10.5));
+/// Whether mouse moves are merged before they are delivered; yes.
+@property (class, getter=isMouseCoalescingEnabled) BOOL mouseCoalescingEnabled API_AVAILABLE(macos(10.5));
+/// The device of a tablet event; 0.
+@property (readonly) NSUInteger deviceID;
+/// The touches of a gesture event; none here.
+- (NSSet <NSTouch *> *)allTouches API_AVAILABLE(macos(10.12));
+/// Whether scrolling may track swipes; yes.
+@property (class, readonly, getter=isSwipeTrackingFromScrollEventsEnabled) BOOL swipeTrackingFromScrollEventsEnabled API_AVAILABLE(macos(10.7));
+/// Starts posting periodic events to the application after the delay, one each period.
++ (void)startPeriodicEventsAfterDelay:(NSTimeInterval)delay withPeriod:(NSTimeInterval)period;
+/// Stops the periodic events.
++ (void)stopPeriodicEvents;
+/// Where the pointer was at the last mouse event the application sent, in screen coordinates.
+@property (class, readonly) NSPoint mouseLocation;
+/// The modifier keys held at the last event the application sent.
+@property (class, readonly) NSEventModifierFlags modifierFlags API_AVAILABLE(macos(10.6));
+/// The mouse buttons down, bit 0 for the primary one, by the events the application sent.
+@property (class, readonly) NSUInteger pressedMouseButtons API_AVAILABLE(macos(10.6));
+/// The longest time between the clicks of a double click: half a second.
+@property (class, readonly) NSTimeInterval doubleClickInterval API_AVAILABLE(macos(10.6));
+/// The time a key is held before it repeats: half a second.
+@property (class, readonly) NSTimeInterval keyRepeatDelay API_AVAILABLE(macos(10.6));
+/// The time between repeats of a held key: a twelfth of a second.
+@property (class, readonly) NSTimeInterval keyRepeatInterval API_AVAILABLE(macos(10.6));
+/// Calls the block with events in the mask sent to other applications; there are none here, so it is never called.
++ (nullable id)addGlobalMonitorForEventsMatchingMask:(NSEventMask)mask handler:(void (^)(NSEvent *event))block API_AVAILABLE(macos(10.6));
+/// Calls the block with each event in the mask before the application sends it; the block's answer is sent instead, and nil drops it.
++ (nullable id)addLocalMonitorForEventsMatchingMask:(NSEventMask)mask handler:(NSEvent* _Nullable (^)(NSEvent *event))block API_AVAILABLE(macos(10.6));
+/// Stops a monitor.
++ (void)removeMonitor:(id)eventMonitor API_AVAILABLE(macos(10.6));
+@end
+
+/// The event made from a Core Graphics event, which Swift imports as an initializer; written in Objective-C.
+@interface NSEvent (NSEventCGEvent)
+/// An event for a Core Graphics event, with no window: its kind, flags, place in screen coordinates from the bottom left, and for a key its code and text.
++ (nullable NSEvent *)eventWithCGEvent:(CGEventRef)cgEvent API_AVAILABLE(macos(10.5));
 @end
 
 NS_ASSUME_NONNULL_END

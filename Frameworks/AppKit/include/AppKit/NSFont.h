@@ -1,6 +1,10 @@
 #import <Foundation/Foundation.h>
 #import <CoreGraphics/CoreGraphics.h>
 #import <AppKit/NSCell.h>
+#import <AppKit/AppKitPlaceholderTypes.h>
+
+@class NSFontDescriptor;
+@class NSGraphicsContext;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -9,23 +13,23 @@ NS_ASSUME_NONNULL_BEGIN
 typedef CGFloat NSFontWeight NS_TYPED_EXTENSIBLE_ENUM NS_SWIFT_NAME(NSFont.Weight);
 
 /// The thinnest weight.
-static const NSFontWeight NSFontWeightUltraLight NS_SWIFT_NAME(ultraLight) = -0.8;
+extern const NSFontWeight NSFontWeightUltraLight NS_SWIFT_NAME(ultraLight);
 /// A very thin weight.
-static const NSFontWeight NSFontWeightThin NS_SWIFT_NAME(thin) = -0.6;
+extern const NSFontWeight NSFontWeightThin NS_SWIFT_NAME(thin);
 /// A light weight.
-static const NSFontWeight NSFontWeightLight NS_SWIFT_NAME(light) = -0.4;
+extern const NSFontWeight NSFontWeightLight NS_SWIFT_NAME(light);
 /// The normal weight.
-static const NSFontWeight NSFontWeightRegular NS_SWIFT_NAME(regular) = 0.0;
+extern const NSFontWeight NSFontWeightRegular NS_SWIFT_NAME(regular);
 /// A little heavier than regular.
-static const NSFontWeight NSFontWeightMedium NS_SWIFT_NAME(medium) = 0.23;
+extern const NSFontWeight NSFontWeightMedium NS_SWIFT_NAME(medium);
 /// Heavier than medium.
-static const NSFontWeight NSFontWeightSemibold NS_SWIFT_NAME(semibold) = 0.3;
+extern const NSFontWeight NSFontWeightSemibold NS_SWIFT_NAME(semibold);
 /// The usual bold.
-static const NSFontWeight NSFontWeightBold NS_SWIFT_NAME(bold) = 0.4;
+extern const NSFontWeight NSFontWeightBold NS_SWIFT_NAME(bold);
 /// Heavier than bold.
-static const NSFontWeight NSFontWeightHeavy NS_SWIFT_NAME(heavy) = 0.56;
+extern const NSFontWeight NSFontWeightHeavy NS_SWIFT_NAME(heavy);
 /// The heaviest weight.
-static const NSFontWeight NSFontWeightBlack NS_SWIFT_NAME(black) = 0.62;
+extern const NSFontWeight NSFontWeightBlack NS_SWIFT_NAME(black);
 
 /// A typeface at a size. This holds the name, the size and the metrics of the
 /// font as plain values; it has no glyphs and measures no text. The system
@@ -111,11 +115,43 @@ NS_SWIFT_UI_ACTOR
 /// The widest advance and tallest of any glyph.
 @property (readonly) NSSize maximumAdvancement;
 
+/// A descriptor of the font, made once: the regular and bold system fonts by their use, others by name, with the size.
+@property (readonly, strong) NSFontDescriptor *fontDescriptor;
+/// The font a descriptor picks out, at the size (the descriptor's, or twelve points, when zero); nil when no known font fits.
++ (nullable NSFont *)fontWithDescriptor:(NSFontDescriptor *)fontDescriptor size:(CGFloat)fontSize NS_SWIFT_NAME(font(descriptor:size:));
+/// The font a descriptor picks out, at the size the transform scales to.
++ (nullable NSFont *)fontWithDescriptor:(NSFontDescriptor *)fontDescriptor textTransform:(nullable NSAffineTransform *)textTransform NS_SWIFT_NAME(font(descriptor:textTransform:));
+
 /// Two fonts are equal when their names and sizes are.
 - (BOOL)isEqual:(nullable id)object;
 /// A hash of the name and the size.
 @property (readonly) NSUInteger hash;
 
+
+/// The characters the font has glyphs for, as CoreText reports them.
+@property (readonly, strong) NSCharacterSet *coveredCharacterSet;
+/// Makes the font the one text is shown in, in the current graphics context.
+- (void)set;
+/// Makes the font the one text is shown in, in the context.
+- (void)setInContext:(NSGraphicsContext *)graphicsContext NS_SWIFT_NAME(set(in:));
+/// The rectangle around the glyph.
+- (NSRect)boundingRectForGlyph:(NSGlyph)glyph;
+/// How far the glyph moves the pen.
+- (NSSize)advancementForGlyph:(NSGlyph)glyph;
+/// The font for printing: the font itself.
+@property (readonly, copy) NSFont *printerFont;
+/// The font for the screen: the font itself, as there are no bitmap screen fonts.
+@property (readonly, copy) NSFont *screenFont;
+/// The font for the screen in the rendering mode: the font itself.
+- (NSFont *)screenFontWithRenderingMode:(NSFontRenderingMode)renderingMode;
+/// The antialiased rendering mode.
+@property (readonly) NSFontRenderingMode renderingMode;
+/// The system font at the size and weight of a text style; other styles get the standard size.
++ (NSFont *)preferredFontForTextStyle:(NSFontTextStyle)style options:(NSDictionary<NSFontTextStyleOptionKey, id> *)options NS_SWIFT_NAME(preferredFont(forTextStyle:options:));
+/// Reads a font archived by name and size (NSName, NSSize); the system font when the name is not known.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder;
+/// Archives the font's name and size, as NSName, NSSize and NSfFlags.
+- (void)encodeWithCoder:(NSCoder *)coder;
 @end
 
 NS_ASSUME_NONNULL_END

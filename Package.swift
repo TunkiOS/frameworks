@@ -45,7 +45,7 @@ func isInstalled(_ library: (name: String, directory: String, headers: [String])
 let frameworks = [
     Framework(name: "QuartzCore", hasPrivate: true, hasConstants: true),
     Framework(name: "HIToolbox", hasPrivate: true, privateDependencies: [.product(name: "GraphiteCore", package: "Graphite"), .product(name: "GraphiteEvents", package: "Graphite")], privateIsDynamic: true, objcPlatforms: [.macOS]),
-    Framework(name: "AppKit", dependencies: ["QuartzCore"], hasPrivate: true, objcPlatforms: [.macOS]),
+    Framework(name: "AppKit", dependencies: ["QuartzCore", "CoreMIDI"], hasPrivate: true, objcPlatforms: [.macOS]),
     Framework(name: "UIKit", dependencies: ["QuartzCore"], hasPrivate: true, objcPlatforms: [.iOS, .macCatalyst]),
     Framework(name: "CoreWLAN", hasPrivate: true, usesPlatform: true, hasConstants: true),
     Framework(name: "PushKit", hasPrivate: true, hasConstants: true),
@@ -109,6 +109,22 @@ func sdkModuleFlags(frameworks sdkFrameworks: [String] = ["AppKit", "CoreData"])
 func sdkModuleFlags(frameworks: [String] = []) -> [SwiftSetting] { [] }
 #endif
 
+#if canImport(Darwin)
+/// The C and Objective-C files directly inside a framework's source directory.
+func objectiveCSources(in directory: String) -> [String] {
+    let root = Context.packageDirectory + "/" + directory
+    let names = (try? FileManager.default.contentsOfDirectory(atPath: root)) ?? []
+    return names.filter { $0.hasSuffix(".m") || $0.hasSuffix(".c") }.sorted()
+}
+
+/// What the package's Swift target of a framework leaves out: `Overlay` holds the
+/// SDK's Swift API for the standalone framework, which extends the framework's own
+/// classes in one module and so cannot build over the separate headers module here.
+func packageOnlyExclusions(in directory: String) -> [String] {
+    FileManager.default.fileExists(atPath: Context.packageDirectory + "/" + directory + "/Overlay") ? ["Overlay"] : []
+}
+#endif
+
 var products: [Product] = [
     .library(name: "FoundationPrivate", targets: ["FoundationPrivate"]),
     .library(name: "CoreGraphicsPrivate", type: .dynamic, targets: ["CoreGraphicsPrivate"]),
@@ -138,9 +154,11 @@ targets.append(.target(name: "QuartzCorePrivate",
 targets.append(.testTarget(name: "QuartzCorePrivateTests", dependencies: ["QuartzCorePrivate"],
                            path: "Frameworks/QuartzCore/Private/Tests/QuartzCorePrivateTests/Portable"))
 products.append(.library(name: "AppKitPrivate", targets: ["AppKitPrivate"]))
-targets.append(.target(name: "AppKitPrivate", path: "Frameworks/AppKit/Private/Sources/AppKitPrivate"))
+targets.append(.target(name: "AppKitPrivate", path: "Frameworks/AppKit/Private/Sources/AppKitPrivate",
+                       swiftSettings: [.swiftLanguageMode(.v5)]))
 targets.append(.testTarget(name: "AppKitPrivateTests", dependencies: ["AppKitPrivate"],
-                           path: "Frameworks/AppKit/Private/Tests/AppKitPrivateTests"))
+                           path: "Frameworks/AppKit/Private/Tests/AppKitPrivateTests",
+                           swiftSettings: [.swiftLanguageMode(.v5)]))
 #endif
 
 // Graphite, under HIToolbox, declares a lower iOS version than its own
@@ -166,7 +184,8 @@ for framework in frameworks where !(withoutHIToolbox && framework.name == "HIToo
         targets.append(.testTarget(
             name: "\(name)PrivateTests",
             dependencies: [.target(name: "\(name)Private")],
-            path: "\(directory)/Private/Tests/\(name)PrivateTests"
+            path: "\(directory)/Private/Tests/\(name)PrivateTests",
+            swiftSettings: name == "AppKit" ? [.swiftLanguageMode(.v5)] : []
         ))
         umbrellaDependencies.append(.target(name: "\(name)Private"))
     }
@@ -177,12 +196,14 @@ for framework in frameworks where !(withoutHIToolbox && framework.name == "HIToo
     // downstream packages. Its suffixed module name avoids collisions with SDK
     // overlays and lets the Swift implementation retain the framework's name.
     // PackageHeaders references the standalone build's original headers.
-    let clangSource = framework.hasConstants ? "Constants.m" : "Headers.m"
+    // Every C and Objective-C file of the implementation is built here, since
+    // SwiftPM does not mix languages in one target; the Swift target leaves them out.
+    let clangSources = objectiveCSources(in: "\(directory)/Sources")
     targets.append(.target(
         name: "\(name)Headers",
         dependencies: framework.dependencies.map { .target(name: "\($0)Headers") },
         path: directory,
-        sources: ["Sources/\(clangSource)"],
+        sources: clangSources.map { "Sources/\($0)" },
         publicHeadersPath: "PackageHeaders"
     ))
 
@@ -205,7 +226,7 @@ for framework in frameworks where !(withoutHIToolbox && framework.name == "HIToo
         name: name,
         dependencies: dependencies,
         path: "\(directory)/Sources",
-        exclude: [clangSource],
+        exclude: clangSources + packageOnlyExclusions(in: "\(directory)/Sources"),
         swiftSettings: [.swiftLanguageMode(.v5)] + (name == "SpriteKit" ? sdkModuleFlags() : [])
     ))
     umbrellaDependencies.append(.target(

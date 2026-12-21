@@ -2,11 +2,14 @@
 #import <AppKit/NSEvent.h>
 #import <AppKit/NSText.h>
 #import <AppKit/NSParagraphStyle.h>
+#import <AppKit/AppKitPlaceholderTypes.h>
 
 @class NSFont;
 @class NSImage;
 @class NSView;
 @class NSFormatter;
+@class NSMenu;
+@class NSColor;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -89,6 +92,8 @@ NS_SWIFT_UI_ACTOR
 - (instancetype)initTextCell:(NSString *)string NS_DESIGNATED_INITIALIZER;
 /// Makes a cell for the image. With no image the cell shows nothing.
 - (instancetype)initImageCell:(nullable NSImage *)image NS_DESIGNATED_INITIALIZER;
+/// Makes a cell from an archive: its flags, contents, font, tag and control view.
+- (instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 
 /// What the cell shows. Setting an image makes it an image cell; setting a value makes it a text cell.
 @property NSCellType type;
@@ -142,6 +147,12 @@ NS_SWIFT_UI_ACTOR
 - (void)setNextState;
 /// A number the program may use to tell cells apart; -1 for a plain cell.
 @property NSInteger tag;
+/// The object the action goes to, or nil to find one along the responder chain. Not retained.
+@property (nullable, weak) id target;
+/// The action, or nil.
+@property (nullable) SEL action;
+/// The key equivalent of the cell: empty, unless a subclass has one.
+@property (readonly, copy) NSString *keyEquivalent;
 /// The size the cell is made in.
 @property NSControlSize controlSize;
 /// What the cell is on, so it can choose its colors.
@@ -150,8 +161,6 @@ NS_SWIFT_UI_ACTOR
 @property (nullable, strong) NSFormatter *formatter;
 /// An object the program associates with the cell.
 @property (nullable, strong) id representedObject;
-/// The control the cell is in, or nil. Not retained.
-@property (nullable, weak) NSView *controlView;
 /// Whether the cell may not take the keyboard focus.
 @property BOOL refusesFirstResponder;
 /// Whether the action is sent when editing ends, not only when the user presses return.
@@ -173,6 +182,141 @@ NS_SWIFT_UI_ACTOR
 @property (readonly) BOOL _compatTracksMouse;
 /// The events that send the action, as the mask sendActionOn: takes, read without changing it.
 @property (readonly) NSInteger _compatActionMask;
+
+/// Whether the cell keeps tracking the mouse until it comes up, wherever it goes. No for a plain cell.
+@property (readonly, class) BOOL prefersTrackingUntilMouseUp;
+/// Whether the cell covers its whole frame when it draws. No for a plain cell.
+@property (readonly, getter=isOpaque) BOOL opaque;
+/// Sets the value to the sender's int value.
+- (void)takeIntValueFrom:(nullable id)sender NS_SWIFT_NAME(takeIntValueFrom(_:));
+/// Sets the value to the sender's float value.
+- (void)takeFloatValueFrom:(nullable id)sender NS_SWIFT_NAME(takeFloatValueFrom(_:));
+/// Sets the value to the sender's double value.
+- (void)takeDoubleValueFrom:(nullable id)sender NS_SWIFT_NAME(takeDoubleValueFrom(_:));
+/// Sets the value to the sender's string value.
+- (void)takeStringValueFrom:(nullable id)sender NS_SWIFT_NAME(takeStringValueFrom(_:));
+/// Sets the value to the sender's object value.
+- (void)takeObjectValueFrom:(nullable id)sender NS_SWIFT_NAME(takeObjectValueFrom(_:));
+/// Sets the value to the sender's integer value.
+- (void)takeIntegerValueFrom:(nullable id)sender NS_SWIFT_NAME(takeIntegerValueFrom(_:));
+/// One of the cell's settings by its old attribute number; 0 for an attribute the cell does not have.
+- (NSInteger)cellAttribute:(NSCellAttribute)parameter;
+/// Changes one of the cell's settings by its old attribute number.
+- (void)setCellAttribute:(NSCellAttribute)parameter to:(NSInteger)value;
+/// Where the image goes in the bounds: centered at its own size where it fits.
+- (NSRect)imageRectForBounds:(NSRect)rect;
+/// Where the text goes in the bounds: inside the border or bezel.
+- (NSRect)titleRectForBounds:(NSRect)rect;
+/// The part of the bounds the cell draws its contents in.
+- (NSRect)drawingRectForBounds:(NSRect)rect;
+/// The smallest size that shows the whole contents, with no limit on the width.
+@property (readonly) NSSize cellSize;
+/// The size that shows the contents inside the bounds' width, wrapping text that wraps.
+- (NSSize)cellSizeForBounds:(NSRect)rect;
+/// The color a highlighted cell is filled with; nil for a plain cell.
+- (nullable NSColor *)highlightColorWithFrame:(NSRect)cellFrame inView:(NSView *)controlView;
+/// Recomputes cached drawing values; a plain cell keeps none.
+- (void)calcDrawInfo:(NSRect)rect;
+/// Draws the contents: the image, or the text in its font and color.
+- (void)drawInteriorWithFrame:(NSRect)cellFrame inView:(NSView *)controlView;
+/// Draws the border or bezel and then the contents.
+- (void)drawWithFrame:(NSRect)cellFrame inView:(NSView *)controlView;
+/// Shows the cell pressed or not, and draws it again.
+- (void)highlight:(BOOL)flag withFrame:(NSRect)cellFrame inView:(NSView *)controlView;
+/// The modifier keys of the mouse-down that started the current tracking; 0 when not tracking.
+@property (readonly) NSInteger mouseDownFlags;
+/// The delay before a held cell repeats its action, and the time between repeats, in seconds.
+- (void)getPeriodicDelay:(float *)delay interval:(float *)interval;
+/// Follows the mouse from the event until it comes up (or, without the flag, until it leaves the frame), calling the tracking methods; whether the mouse came up.
+- (BOOL)trackMouse:(NSEvent *)event inRect:(NSRect)cellFrame ofView:(NSView *)controlView untilMouseUp:(BOOL)flag NS_SWIFT_NAME(trackMouse(with:in:of:untilMouseUp:));
+/// The menu the cell shows on a right click, or nil.
+@property (nullable, strong) NSMenu *menu;
+/// The menu for an event: the cell's own.
+- (nullable NSMenu *)menuForEvent:(NSEvent *)event inRect:(NSRect)cellFrame ofView:(NSView *)view;
+/// The menu every cell of the class starts with; nil for a plain cell.
+@property (readonly, strong, class, nullable) NSMenu *defaultMenu;
+/// The direction the text is written in; natural by default.
+@property NSWritingDirection baseWritingDirection;
+/// Whether editing the text can be undone. Yes by default.
+@property BOOL allowsUndo;
+/// Whether the last line that fits ends in an ellipsis when the text is cut off.
+@property BOOL truncatesLastVisibleLine;
+/// Whether the cell is laid out left to right or right to left.
+@property NSUserInterfaceLayoutDirection userInterfaceLayoutDirection;
+/// Whether the text stays on one line while it is edited.
+@property BOOL usesSingleLineMode;
+/// Whether the cell can become the first responder: when it is enabled and does not refuse.
+@property (readonly) BOOL acceptsFirstResponder;
+/// Whether the cell draws its keyboard focus ring.
+@property BOOL showsFirstResponder;
+/// Sends the action as if the user clicked the cell, highlighting it for the moment.
+- (void)performClick:(nullable id)sender;
+/// How the focus ring is drawn.
+@property NSFocusRingType focusRingType;
+/// The focus ring type every cell of the class starts with.
+@property (readonly, class) NSFocusRingType defaultFocusRingType;
+/// Draws the shape the focus ring follows: nothing for a plain cell.
+- (void)drawFocusRingMaskWithFrame:(NSRect)cellFrame inView:(NSView *)controlView;
+/// The bounds of the focus ring's shape; empty for a plain cell.
+- (NSRect)focusRingMaskBoundsForFrame:(NSRect)cellFrame inView:(NSView *)controlView;
+/// Whether the cell wants to hear about marked text while it is edited. No.
+@property (readonly) BOOL wantsNotificationForMarkedText;
+/// The value as attributed text: an attributed value as it is, else the text in the cell's font, color and alignment.
+@property (copy) NSAttributedString *attributedStringValue;
+/// Whether the user may change the text's attributes while editing.
+@property BOOL allowsEditingTextAttributes;
+/// Whether the user may put pictures into the text while editing.
+@property BOOL importsGraphics;
+/// What a mouse event at a point in the frame reaches: the content, editable text or a part that tracks.
+- (NSCellHitResult)hitTestForEvent:(NSEvent *)event inRect:(NSRect)cellFrame ofView:(NSView *)controlView;
+/// The frame that would show text cut off by the cell's frame; empty when nothing is cut off or the cell does not expand.
+- (NSRect)expansionFrameWithFrame:(NSRect)cellFrame inView:(NSView *)view;
+/// Draws the cell in its expansion frame.
+- (void)drawWithExpansionFrame:(NSRect)cellFrame inView:(NSView *)view;
+/// The background style of what the cell draws inside its border.
+@property (readonly) NSBackgroundStyle interiorBackgroundStyle;
+/// The tint of the control's parts.
+@property NSControlTint controlTint;
+/// Makes another cell of the same class with the same values.
+- (id)copyWithZone:(nullable NSZone *)zone;
+
+/// A string of the bullet character as long as the string given, as a secure field shows it.
++ (NSString *)_bulletStringForString:(NSString *)string bulletCharacter:(unichar)bulletChar;
+/// Gives the view an I-beam cursor over the text of a cell that edits or selects text.
+- (void)resetCursorRect:(NSRect)cellFrame inView:(NSView *)controlView;
+/// The text view the cell edits with in the view, or nil to use the window's.
+- (nullable NSTextView *)fieldEditorForView:(NSView *)controlView API_AVAILABLE(macos(10.6));
+/// The parts of the image a drag of the cell shows: its image and its text.
+- (NSArray<NSDraggingImageComponent *> *)draggingImageComponentsWithFrame:(NSRect)frame inView:(NSView *)view API_AVAILABLE(macos(10.7));
+
+@end
+
+/// The interfaces cells had before formatters, and mnemonics, which macOS does not use.
+@interface NSCell (NSDeprecated)
+/// The kind of number the cell accepts, set through its formatter.
+- (NSInteger)entryType API_DEPRECATED("", macos(10.0,10.0));
+/// Sets the kind of number the cell accepts by giving it a number formatter.
+- (void)setEntryType:(NSInteger)type API_DEPRECATED("", macos(10.0,10.0));
+/// Whether the formatter, if any, reads the string as a value.
+- (BOOL)isEntryAcceptable:(NSString *)string API_DEPRECATED("", macos(10.0,10.0));
+/// Gives the cell a number formatter with the digits given.
+- (void)setFloatingPointFormat:(BOOL)autoRange left:(NSUInteger)leftDigits right:(NSUInteger)rightDigits API_DEPRECATED("", macos(10.0,10.0));
+/// Does nothing: macOS does not use mnemonics.
+- (void)setMnemonicLocation:(NSUInteger)location API_DEPRECATED("", macos(10.0,10.8));
+/// Always NSNotFound.
+- (NSUInteger)mnemonicLocation API_DEPRECATED("", macos(10.0,10.8));
+/// Always empty.
+- (NSString *)mnemonic API_DEPRECATED("", macos(10.0,10.8));
+/// Sets the title with the first ampersand taken out.
+- (void)setTitleWithMnemonic:(NSString *)stringWithAmpersand API_DEPRECATED("", macos(10.0,10.8));
+@end
+
+/// References the system declares as not retained (assign, unsafe_unretained or weak). Here each
+/// reads nil once its object is gone, where an assign reference of the system would dangle.
+@interface NSCell (UnretainedReferences)
+
+/// The control the cell is in, or nil. Not retained.
+@property (nullable, assign) NSView *controlView;
 
 @end
 

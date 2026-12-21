@@ -1,7 +1,7 @@
 #import <Foundation/Foundation.h>
 #import <CoreGraphics/CoreGraphics.h>
 #import <AppKit/NSCell.h>
-@class NSColorSpace;
+@class NSColorSpace, NSImage, NSBundle;
 @class NSAppearance;
 typedef NSString * NSColorName NS_SWIFT_BRIDGED_TYPEDEF;
 
@@ -47,11 +47,13 @@ typedef NS_ENUM(NSInteger, NSColorSystemEffect) {
 /// components with colorUsingType: gives that value in sRGB. The standard colors and the
 /// system colors are shared objects. Drawing is not done here: setting a
 /// color records it in the current graphics state.
-NS_SWIFT_UI_ACTOR
-@interface NSColor : NSObject <NSCopying>
+NS_SWIFT_UI_ACTOR API_UNAVAILABLE(macCatalyst)
+@interface NSColor : NSObject <NSCopying, NSSecureCoding>
 
 /// Makes a color with no usable value: opaque black in the generic gray space.
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
+/// Reads a color from a keyed archive: the layouts of NSColorSpace 1 through 6 (RGB, white, CMYK, catalog) and a color with a space of its own. A color from any other archive is nil.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder;
 
 /// Creates a color with components in a specified color space.
 + (NSColor *)colorWithColorSpace:(NSColorSpace *)space components:(const CGFloat *)components count:(NSInteger)numberOfComponents NS_SWIFT_NAME(color(colorSpace:components:count:));
@@ -179,7 +181,7 @@ NS_SWIFT_UI_ACTOR
 /// Text that is the least important, such as a disabled label.
 @property (class, strong, readonly) NSColor *quaternaryLabelColor NS_SWIFT_NAME(quaternaryLabelColor);
 /// A label color fainter than the quaternary one.
-@property (class, strong, readonly) NSColor *quinaryLabelColor NS_SWIFT_NAME(quinaryLabel);
+@property (class, strong, readonly) NSColor *quinaryLabelColor NS_SWIFT_NAME(quinaryLabelColor);
 /// The text of a document.
 @property (class, strong, readonly) NSColor *textColor NS_SWIFT_NAME(textColor);
 /// The background of document text.
@@ -373,6 +375,23 @@ NS_SWIFT_UI_ACTOR
 /// Fills the rectangle with this color, source over, as a swatch; nothing happens if there is no current context.
 - (void)drawSwatchInRect:(NSRect)rect NS_SWIFT_NAME(drawSwatch(in:));
 
+/// The image a pattern color tiles; a copy of the image it was made with.
+@property (readonly, copy) NSImage *patternImage;
+
+@end
+
+@class CIColor;
+
+/// Colors from asset catalogs, images and Core Image.
+@interface NSColor (NSColorSources)
+/// The color of the name in the bundle's asset catalog (the main bundle's when nil), or nil.
++ (nullable NSColor *)colorNamed:(NSColorName)name bundle:(nullable NSBundle *)bundle;
+/// The color of the name in the main bundle's asset catalog, or nil.
++ (nullable NSColor *)colorNamed:(NSColorName)name;
+/// A color that fills by tiling the image.
++ (NSColor *)colorWithPatternImage:(NSImage *)image;
+/// The Core Image color's components in its color space.
++ (NSColor *)colorWithCIColor:(CIColor *)color;
 @end
 
 NS_ASSUME_NONNULL_END

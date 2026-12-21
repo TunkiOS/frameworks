@@ -2,7 +2,7 @@ import AppKitPrivate
 #if os(macOS)
 import CoreGraphics
 import Foundation
-import CoreGraphics
+import CoreImage
 
 /// The color spaces a color can be in. The names are those the older API gives.
 private enum Space {
@@ -51,6 +51,8 @@ extension NSColor {
     private var catalogColorName: String?
     @nonobjc private var dynamicProvider: ((NSAppearance) -> NSColor)?
     @nonobjc private var headroom: CGFloat = 1
+    /// The image a pattern color tiles.
+    @nonobjc private var pattern: NSImage?
 
     /// Makes opaque black in the generic gray space.
     @objc override init() { super.init() }
@@ -304,7 +306,7 @@ extension NSColor {
     /// Text that is the least important, such as a disabled label.
     @objc(quaternaryLabelColor) class var quaternaryLabelColor: NSColor { catalog("quaternaryLabelColor") }
     /// A label color fainter than the quaternary one.
-    @objc(quinaryLabelColor) class var quinaryLabel: NSColor { catalog("quinaryLabelColor") }
+    @objc(quinaryLabelColor) class var quinaryLabelColor: NSColor { catalog("quinaryLabelColor") }
     /// The text of a document.
     @objc(textColor) class var textColor: NSColor { catalog("textColor") }
     /// The background of document text.
@@ -475,10 +477,11 @@ extension NSColor {
     }
 
     /// The kind of description.
-    @objc var type: NSColor.ColorType { catalogColorName == nil ? .componentBased : .catalog }
+    @objc var type: NSColor.ColorType { pattern != nil ? .pattern : catalogColorName == nil ? .componentBased : .catalog }
 
     /// A color with components, or nil for the other kinds.
     @objc(colorUsingType:) func usingType(_ type: NSColor.ColorType) -> NSColor? {
+        if pattern != nil { return type == .pattern ? self : nil }
         switch type {
         case .componentBased:
             if catalogColorName == nil { return self }
@@ -510,6 +513,7 @@ extension NSColor {
 
     /// A Core Graphics representation of the color's components.
     @objc(CGColor) var cgColor: CGColor {
+        if let pattern, let color = PatternTile.color(tiling: pattern) { return color }
         if let color = resolvedDynamicColor { return color.cgColor }
         if let space = colorSpace.cgColorSpace {
             let value = resolved.components
@@ -555,7 +559,7 @@ extension NSColor {
     }
 
     /// The name of the color space.
-    @objc var colorSpaceName: NSColorSpaceName { NSColorSpaceName(rawValue: catalogColorName == nil ? (explicitColorSpace == nil ? componentSpace.name : "NSCustomColorSpace") : "NSNamedColorSpace") }
+    @objc var colorSpaceName: NSColorSpaceName { NSColorSpaceName(rawValue: pattern != nil ? "NSPatternColorSpace" : catalogColorName == nil ? (explicitColorSpace == nil ? componentSpace.name : "NSCustomColorSpace") : "NSNamedColorSpace") }
     /// The catalog of a catalog color.
     @objc var catalogNameComponent: String? { catalogName }
     /// The name of a catalog color.
@@ -664,10 +668,99 @@ extension NSColor {
         cg.restoreGState()
     }
 
+    // MARK: Coding
+
+    /// Colors archive under the keys of NSColorSpace (the layout), and by layout NSRGB, NSWhite, NSCMYK, the names of a catalog color or the NSComponents of a color with a space of its own.
+    @objc class var supportsSecureCoding: Bool { true }
+
+    /// Reads a color from a keyed archive; archives that are not keyed give nil.
+    @objc(initWithCoder:) public required convenience init?(coder: NSCoder) {
+        guard coder.allowsKeyedCoding else { return nil }
+        func numbers(_ key: String) -> [CGFloat] {
+            var length = 0
+            guard let bytes = coder.decodeBytes(forKey: key, returnedLength: &length) else { return [] }
+            return ColorArchive.numbers(Array(UnsafeBufferPointer(start: bytes, count: length))).map { CGFloat($0) }
+        }
+        let components = numbers("NSComponents")
+        if components.count >= 2, let space = coder.decodeObject(of: NSColorSpace.self, forKey: "NSCustomColorSpace"),
+           components.count == space.numberOfColorComponents + 1 {
+            self.init(Self.componentKind(space), components)
+            explicitColorSpace = space
+            return
+        }
+        guard let layout = ColorArchive.Layout(rawValue: coder.decodeInteger(forKey: "NSColorSpace")) else { return nil }
+        switch layout {
+        case .calibratedRGB, .deviceRGB:
+            let v = numbers("NSRGB")
+            guard v.count >= 3 else { return nil }
+            self.init(layout == .calibratedRGB ? .calibratedRGB : .deviceRGB, [v[0], v[1], v[2], v.count > 3 ? v[3] : 1])
+        case .calibratedWhite, .deviceWhite:
+            let v = numbers("NSWhite")
+            guard let white = v.first else { return nil }
+            self.init(layout == .calibratedWhite ? .calibratedGray : .deviceGray, [white, v.count > 1 ? v[1] : 1])
+        case .cmyk:
+            let v = numbers("NSCMYK")
+            guard v.count >= 4 else { return nil }
+            self.init(.deviceCMYK, [v[0], v[1], v[2], v[3], v.count > 4 ? v[4] : 1])
+        case .catalog:
+            guard let list = coder.decodeObject(of: NSString.self, forKey: "NSCatalogName") as String?,
+                  let name = coder.decodeObject(of: NSString.self, forKey: "NSColorName") as String? else { return nil }
+            if list == "System" {
+                self.init()
+                catalogName = list
+                catalogColorName = name
+            } else if let value = coder.decodeObject(of: NSColor.self, forKey: "NSColor") {
+                self.init(value.componentSpace, value.colorComponents)
+                explicitColorSpace = value.explicitColorSpace
+            } else {
+                return nil
+            }
+        }
+    }
+
+    /// Writes the color in the layout of its space; a catalog color is written by its names with its current value, and a color of another space with its components, a space of its own and its value in calibrated RGB.
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
+        func put(_ values: [CGFloat], _ key: String) { ColorArchive.bytes(values.map { Double($0) }).withUnsafeBufferPointer { coder.encodeBytes($0.baseAddress, length: $0.count, forKey: key) } }
+        if let catalogColorName {
+            coder.encode(ColorArchive.Layout.catalog.rawValue, forKey: "NSColorSpace")
+            coder.encode((catalogName ?? "System") as NSString, forKey: "NSCatalogName")
+            coder.encode(catalogColorName as NSString, forKey: "NSColorName")
+            coder.encode(usingColorSpace(.sRGB) ?? NSColor(), forKey: "NSColor")
+            return
+        }
+        let v = colorComponents
+        switch componentSpace {
+        case .calibratedRGB, .deviceRGB:
+            coder.encode((componentSpace == .calibratedRGB ? ColorArchive.Layout.calibratedRGB : .deviceRGB).rawValue, forKey: "NSColorSpace")
+            put(v[3] == 1 ? Array(v[0..<3]) : v, "NSRGB")
+        case .calibratedGray, .deviceGray:
+            coder.encode((componentSpace == .calibratedGray ? ColorArchive.Layout.calibratedWhite : .deviceWhite).rawValue, forKey: "NSColorSpace")
+            put(v[1] == 1 ? [v[0]] : v, "NSWhite")
+        case .deviceCMYK where explicitColorSpace == nil:
+            coder.encode(ColorArchive.Layout.cmyk.rawValue, forKey: "NSColorSpace")
+            put(v[4] == 1 ? Array(v[0..<4]) : v, "NSCMYK")
+        default:
+            let isGray = colorSpace.colorSpaceModel == .gray
+            if isGray, let gray = usingColorSpace(.genericGray) {
+                coder.encode(ColorArchive.Layout.calibratedWhite.rawValue, forKey: "NSColorSpace")
+                put([gray.colorComponents[0]], "NSWhite")
+            } else if let rgb = usingColorSpace(.genericRGB) {
+                coder.encode(ColorArchive.Layout.calibratedRGB.rawValue, forKey: "NSColorSpace")
+                put(Array(rgb.colorComponents[0..<3]), "NSRGB")
+            }
+            put(v, "NSComponents")
+            coder.encode(colorSpace, forKey: "NSCustomColorSpace")
+            put([isGray ? 1 : 0], "NSLinearExposure")
+        }
+    }
+
     // MARK: Identity
 
     /// Colors are values; a copy is the same object, as the shared ones are.
     @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any { self }
+
+    /// A copy of the tiled image, or an empty image for a color that is not a pattern.
+    @objc var patternImage: NSImage { (pattern?.copy() as? NSImage) ?? NSImage(size: .zero) }
 
     /// Equal when of the same kind in the same space with equal components, or the same catalog name.
     /// QUIRK: calibrated and device RGB colors with the same numbers are not equal, and a catalog color is never equal to a component color; observed with isEqual: on macOS 27.0.1, pinned by ColorTests.
@@ -694,8 +787,72 @@ extension NSColor {
 
     /// The space or catalog, then the components.
     @objc public override var description: String {
+        if let pattern { return "Pattern color: \(pattern)" }
         if let name = catalogColorName { return "Catalog color: \(catalogName ?? "System") \(name)" }
         return ([componentSpace.label] + colorComponents.map(format)).joined(separator: " ")
+    }
+}
+
+/// Entries for the color factories written in Objective-C, which Swift sees as initializers.
+extension NSColor {
+    /// A pattern color tiling the image.
+    @objc(_appKitColorWithPatternImage:) class func _appKitColor(patternImage image: NSImage) -> NSColor {
+        let color = NSColor()
+        color.pattern = image
+        return color
+    }
+
+    /// The Core Image color's components in its color space.
+    @objc(_appKitColorWithCIColor:) class func _appKitColor(ciColor: CIColor) -> NSColor {
+        let space = NSColorSpace(cgColorSpace: ciColor.colorSpace) ?? .sRGB
+        let components = (0..<ciColor.numberOfComponents).map { ciColor.components[$0] }
+        return components.withUnsafeBufferPointer { NSColor(colorSpace: space, components: $0.baseAddress!, count: components.count) }
+    }
+
+    /// The color of the name in the bundle's asset catalog, in the current appearance.
+    @objc(_appKitColorNamed:bundle:) class func _appKitColor(named name: String, bundle: Bundle?) -> NSColor? {
+        guard let resources = (bundle ?? .main).resourcePath else { return nil }
+        let dark = NSAppearance.currentDrawing.bestMatchFromAppearances(withNames: [.aqua, .darkAqua]) == .darkAqua
+        guard let found = AssetCatalogs.reader.color(named: name, resources: resources, dark: dark) else { return nil }
+        return NSColor(srgbRed: found.red, green: found.green, blue: found.blue, alpha: found.alpha)
+    }
+}
+
+/// Core Graphics patterns that tile an image.
+private enum PatternTile {
+    /// A pattern color drawing the image once per tile, at its size.
+    static func color(tiling image: NSImage) -> CGColor? {
+        guard image.size.width > 0, image.size.height > 0, let tile = picture(of: image) else { return nil }
+        var callbacks = CGPatternCallbacks(version: 0, drawPattern: { info, context in
+            guard let info else { return }
+            let tile = Unmanaged<CGImage>.fromOpaque(info).takeUnretainedValue()
+            context.draw(tile, in: CGRect(x: 0, y: 0, width: tile.width, height: tile.height))
+        }, releaseInfo: { info in
+            if let info { Unmanaged<CGImage>.fromOpaque(info).release() }
+        })
+        let size = image.size
+        let scale = CGAffineTransform(scaleX: size.width / CGFloat(tile.width), y: size.height / CGFloat(tile.height))
+        guard let pattern = CGPattern(info: Unmanaged.passRetained(tile).toOpaque(), bounds: CGRect(x: 0, y: 0, width: tile.width, height: tile.height),
+                                      matrix: scale, xStep: CGFloat(tile.width), yStep: CGFloat(tile.height), tiling: .constantSpacing,
+                                      isColored: true, callbacks: &callbacks),
+              let space = CGColorSpace(patternBaseSpace: nil) else { return nil }
+        var alpha: CGFloat = 1
+        return CGColor(patternSpace: space, pattern: pattern, components: &alpha)
+    }
+
+    /// The image's pixels: its bitmap's, else what it draws at its size.
+    private static func picture(of image: NSImage) -> CGImage? {
+        var rect = NSRect(origin: .zero, size: image.size)
+        if let bitmap = image.cgImage(forProposedRect: &rect, context: nil, hints: nil) { return bitmap }
+        let width = Int(image.size.width.rounded(.up)), height = Int(image.size.height.rounded(.up))
+        guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0, space: space,
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(cgContext: context, flipped: false)
+        image.draw(in: NSRect(x: 0, y: 0, width: width, height: height), from: .zero, operation: .sourceOver, fraction: 1)
+        NSGraphicsContext.restoreGraphicsState()
+        return context.makeImage()
     }
 }
 #endif

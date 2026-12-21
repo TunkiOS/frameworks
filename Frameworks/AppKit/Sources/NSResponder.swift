@@ -111,5 +111,8 @@ extension NSResponder {
     @objc(helpRequested:) func helpRequested(_ event: NSEvent) { nextResponder?.helpRequested(event) }
     /// Whether a pen event is for handwriting; no here.
     @objc(shouldBeTreatedAsInkEvent:) func shouldBeTreatedAsInkEvent(_ event: NSEvent) -> Bool { false }
+
+    /// Makes a responder from an archive; a responder archives nothing of its own.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init() }
 }
 #endif
