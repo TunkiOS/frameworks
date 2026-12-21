@@ -87,17 +87,17 @@
 @property (class, nonatomic, readonly) UISceneWindowingControlStyle *unifiedStyle;
 @end
 
-@interface UIScreen (UIKitDeclared)
+@interface UIScreen (UIKitDeclared) <UITraitEnvironment>
 @property (nonatomic, readonly) CGRect applicationFrame;
 @property (copy, nonatomic, readonly) NSArray *availableModes;
 @property (nonatomic) double brightness;
 @property (nonatomic, readonly) double calibratedLatency;
 @property (nonatomic, readonly, getter=isCaptured) BOOL captured;
-@property (readonly) id<UICoordinateSpace> coordinateSpace;
+@property (readonly) id<UICoordinateSpace> coordinateSpace NS_SWIFT_NAME(coordinateSpace);
 @property (nonatomic, readonly) double currentEDRHeadroom;
 @property (nonatomic, strong) UIScreenMode *currentMode;
-@property (readonly) id<UICoordinateSpace> fixedCoordinateSpace;
-@property (nonatomic, readonly, weak) id<UIFocusItem> focusedItem;
+@property (readonly) id<UICoordinateSpace> fixedCoordinateSpace NS_SWIFT_NAME(fixedCoordinateSpace);
+@property (nonatomic, readonly, weak) id<UIFocusItem> focusedItem NS_SWIFT_NAME(focusedItem);
 @property (nonatomic, readonly, weak) UIView *focusedView;
 @property (nonatomic, readonly, strong) UIScreen *mirroredScreen;
 @property (nonatomic) NSInteger overscanCompensation;
@@ -106,9 +106,11 @@
 @property (nonatomic, readonly, strong) UIScreenMode *preferredMode;
 @property (nonatomic, readonly) NSInteger referenceDisplayModeStatus;
 @property (nonatomic, readonly) BOOL supportsFocus;
+@property (nonatomic, readonly) UITraitCollection *traitCollection;
 @property (nonatomic) BOOL wantsSoftwareDimming;
 - (id)displayLinkWithTarget:(id)a0 selector:(SEL)a1;
 - (id)snapshotViewAfterScreenUpdates:(BOOL)a0;
+- (void)traitCollectionDidChange:(id)a0;
 @end
 
 @interface UIScreenMode : NSObject
@@ -117,13 +119,13 @@
 @end
 
 @interface UIScreenshotService : NSObject
-@property (nonatomic, weak) id<UIScreenshotServiceDelegate> delegate;
+@property (nonatomic, weak) id<UIScreenshotServiceDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (nonatomic, readonly, weak) UIWindowScene *windowScene;
 @end
 
 @interface UIScribbleInteraction : NSObject <UIInteraction>
 @property (class, nonatomic, readonly, getter=isPencilInputExpected) BOOL pencilInputExpected;
-@property (nonatomic, readonly, weak) id<UIScribbleInteractionDelegate> delegate;
+@property (nonatomic, readonly, weak) id<UIScribbleInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (nonatomic, readonly, getter=isHandlingWriting) BOOL handlingWriting;
 - (id)initWithDelegate:(id)a0;
 @end
@@ -148,7 +150,7 @@
 @property (nonatomic, strong) UIImage *backgroundImage;
 @property (nonatomic) NSInteger barStyle;
 @property (nonatomic, strong) UIColor *barTintColor;
-@property (nonatomic, weak) id<UISearchBarDelegate> delegate;
+@property (nonatomic, weak) id<UISearchBarDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (nonatomic, getter=isEnabled) BOOL enabled;
 @property (nonatomic, readwrite, strong) UIView *inputAccessoryView;
 @property (nonatomic, readonly, strong) UITextInputAssistantItem *inputAssistantItem;
@@ -173,7 +175,7 @@
 - (id)backgroundImageForBarPosition:(NSInteger)a0 barMetrics:(NSInteger)a1;
 - (id)imageForSearchBarIcon:(NSInteger)a0 state:(NSUInteger)a1;
 - (id)init;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithFrame:(CGRect)a0;
 - (UIOffset)positionAdjustmentForSearchBarIcon:(NSInteger)a0;
 - (id)scopeBarButtonBackgroundImageForState:(NSUInteger)a0;
@@ -201,7 +203,7 @@
 @property (nonatomic) BOOL automaticallyShowsCancelButton;
 @property (nonatomic) BOOL automaticallyShowsScopeBar;
 @property (nonatomic) BOOL automaticallyShowsSearchResultsController;
-@property (nonatomic, weak) id<UISearchControllerDelegate> delegate;
+@property (nonatomic, weak) id<UISearchControllerDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (assign, nonatomic) BOOL dimsBackgroundDuringPresentation;
 @property (assign, nonatomic) BOOL hidesNavigationBarDuringPresentation;
 @property (nonatomic) BOOL ignoresSearchSuggestionsForSearchBarPlacementStacked;
@@ -210,23 +212,23 @@
 @property (nonatomic, readonly, strong) UISearchBar *searchBar;
 @property (nonatomic, readonly) NSInteger searchBarPlacement;
 @property (nonatomic, readonly, strong) UIViewController *searchResultsController;
-@property (nonatomic, weak) id<UISearchResultsUpdating> searchResultsUpdater;
+@property (nonatomic, weak) id<UISearchResultsUpdating> searchResultsUpdater NS_SWIFT_NAME(searchResultsUpdater);
 @property (copy, nonatomic) NSArray *searchSuggestions;
 @property (nonatomic) BOOL showsSearchResultsController;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithNibName:(id)a0 bundle:(id)a1;
 - (id)initWithSearchResultsController:(id)a0;
 @end
 
 @interface UISearchDisplayController : NSObject
 @property (nonatomic, getter=isActive) BOOL active;
-@property (assign, nonatomic) id<UISearchDisplayDelegate> delegate;
+@property (assign, nonatomic) id<UISearchDisplayDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (assign, nonatomic) BOOL displaysSearchBarInNavigationBar;
 @property (nonatomic, readonly) UINavigationItem *navigationItem;
 @property (nonatomic, readonly) UISearchBar *searchBar;
 @property (nonatomic, readonly) UIViewController *searchContentsController;
-@property (nonatomic, weak) id<UITableViewDataSource> searchResultsDataSource;
-@property (nonatomic, weak) id<UITableViewDelegate> searchResultsDelegate;
+@property (nonatomic, weak) id<UITableViewDataSource> searchResultsDataSource NS_SWIFT_NAME(searchResultsDataSource);
+@property (nonatomic, weak) id<UITableViewDelegate> searchResultsDelegate NS_SWIFT_NAME(searchResultsDelegate);
 @property (nonatomic, readonly) UITableView *searchResultsTableView;
 @property (copy, nonatomic) NSString *searchResultsTitle;
 - (id)initWithSearchBar:(id)a0 contentsController:(id)a1;
@@ -291,7 +293,7 @@
 @property (nonatomic) BOOL clearsOnBeginEditing;
 @property (nonatomic) BOOL clearsOnInsertion;
 @property (copy, nonatomic) NSDictionary *defaultTextAttributes;
-@property (nonatomic, weak) id<UITextFieldDelegate> delegate;
+@property (nonatomic, weak) id<UITextFieldDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (nonatomic, strong) UIImage *disabledBackground;
 @property (nonatomic, readonly, getter=isEditing) BOOL editing;
 @property (nonatomic, strong) UIFont *font;
@@ -351,7 +353,7 @@
 - (UIOffset)contentPositionAdjustmentForSegmentType:(NSInteger)a0 barMetrics:(NSInteger)a1;
 - (id)dividerImageForLeftSegmentState:(NSUInteger)a0 rightSegmentState:(NSUInteger)a1 barMetrics:(NSInteger)a2;
 - (id)imageForSegmentAtIndex:(NSUInteger)a0;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithFrame:(CGRect)a0;
 - (id)initWithFrame:(CGRect)a0 actions:(id)a1;
 - (id)initWithItems:(id)a0;
@@ -412,7 +414,7 @@
 @end
 
 @interface UISheetPresentationController : UIPresentationController
-@property (nonatomic, weak) id<UISheetPresentationControllerDelegate> delegate;
+@property (nonatomic, weak) id<UISheetPresentationControllerDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (copy, nonatomic) NSArray *detents;
 @property (copy, nonatomic) NSString *largestUndimmedDetentIdentifier;
 @property (nonatomic) double preferredCornerRadius;
@@ -534,7 +536,7 @@
 
 @interface UISplitViewController : UIViewController
 @property (nonatomic, readonly, getter=isCollapsed) BOOL collapsed;
-@property (nonatomic, weak) id<UISplitViewControllerDelegate> delegate;
+@property (nonatomic, weak) id<UISplitViewControllerDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (nonatomic, readonly) NSInteger displayMode;
 @property (nonatomic, readonly) UIBarButtonItem *displayModeButtonItem;
 @property (nonatomic) NSInteger displayModeButtonVisibility;
@@ -565,7 +567,7 @@
 @property (nonatomic, readonly) double supplementaryColumnWidth;
 @property (copy, nonatomic) NSArray *viewControllers;
 - (void)hideColumn:(NSInteger)a0;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithNibName:(id)a0 bundle:(id)a1;
 - (id)initWithStyle:(NSInteger)a0;
 - (BOOL)isShowingColumn:(NSInteger)a0;
@@ -577,8 +579,8 @@
 @end
 
 @interface UISpringLoadedInteraction : NSObject <UIInteraction>
-@property (nonatomic, readonly, strong) id<UISpringLoadedInteractionBehavior> interactionBehavior;
-@property (nonatomic, readonly, strong) id<UISpringLoadedInteractionEffect> interactionEffect;
+@property (nonatomic, readonly, strong) id<UISpringLoadedInteractionBehavior> interactionBehavior NS_SWIFT_NAME(interactionBehavior);
+@property (nonatomic, readonly, strong) id<UISpringLoadedInteractionEffect> interactionEffect NS_SWIFT_NAME(interactionEffect);
 - (id)initWithActivationHandler:(void (^)(void))a0;
 - (id)initWithInteractionBehavior:(id)a0 interactionEffect:(id)a1 activationHandler:(void (^)(void))a2;
 @end
@@ -586,7 +588,7 @@
 @interface UISpringTimingParameters : NSObject <UITimingCurveProvider>
 @property (nonatomic, readonly) CGVector initialVelocity;
 - (id)init;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithDampingRatio:(double)a0;
 - (id)initWithDampingRatio:(double)a0 initialVelocity:(CGVector)a1;
 - (id)initWithDuration:(double)a0 bounce:(double)a1;
@@ -605,7 +607,7 @@
 - (void)addArrangedSubview:(id)a0;
 - (double)customSpacingAfterView:(id)a0;
 - (id)initWithArrangedSubviews:(id)a0;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithFrame:(CGRect)a0;
 - (void)insertArrangedSubview:(id)a0 atIndex:(NSUInteger)a1;
 - (void)removeArrangedSubview:(id)a0;
@@ -681,7 +683,7 @@
 @property (nonatomic, readonly) NSInteger style;
 @property (nonatomic, strong) UIColor *thumbTintColor;
 @property (copy, nonatomic) NSString *title;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithFrame:(CGRect)a0;
 - (void)setOn:(BOOL)a0 animated:(BOOL)a1;
 @end
