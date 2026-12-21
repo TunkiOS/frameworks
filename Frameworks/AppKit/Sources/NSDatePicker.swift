@@ -77,5 +77,7 @@ extension NSDatePicker {
         get { pickerCell?.presentsCalendarOverlay ?? false }
         set { pickerCell?.presentsCalendarOverlay = newValue }
     }
+    /// The object asked to check dates; not retained.
+    @objc weak var delegate: (any NSDatePickerCellDelegate)?
 }
 #endif
