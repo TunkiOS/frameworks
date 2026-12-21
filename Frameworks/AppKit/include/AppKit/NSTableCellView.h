@@ -26,6 +26,8 @@ NS_SWIFT_UI_ACTOR
 @property NSTableViewRowSizeStyle rowSizeStyle;
 /// Called before the table gives the view to another row.
 - (void)prepareForReuse;
+/// The parts of the drag image for the cell; none.
+@property (readonly, strong) NSArray<NSDraggingImageComponent *> *draggingImageComponents;
 
 @end
 
