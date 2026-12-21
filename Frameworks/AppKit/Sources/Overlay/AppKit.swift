@@ -1964,8 +1964,9 @@ extension AppKit::NSWorkspace {
   /// The typed form of `NSWorkspaceScreensDidWakeNotification`: what the notification carries, as properties.
   public struct ScreensDidWakeMessage : Foundation::NotificationCenter.Foundation::AsyncMessage {
     public typealias Subject = AppKit::NSWorkspace
+    /// The name of the notification this message is posted as.
     public static var name: Foundation::Notification.Foundation::Name {
-    get { fatalError("not implemented") }
+    get { Notification.Name("NSWorkspaceScreensDidWakeNotification") }
   }
     public init() { fatalError("not implemented") }
     public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSWorkspace.AppKit::ScreensDidWakeMessage? { fatalError("not implemented") }
