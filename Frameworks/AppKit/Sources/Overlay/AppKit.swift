@@ -30,12 +30,18 @@ import Darwin.Mach.message
   @frozen public struct Set : Swift::OptionSet, Swift::Equatable, Swift::Hashable {
     public typealias Element = AppKit::NSHorizontalDirection.AppKit::Set
     public typealias RawValue = Swift::Int8
-    public var rawValue: AppKit::NSHorizontalDirection.AppKit::Set.AppKit::RawValue { fatalError("not implemented") }
-    public init(rawValue: AppKit::NSHorizontalDirection.AppKit::Set.AppKit::RawValue) { fatalError("not implemented") }
-    public static var left: AppKit::NSHorizontalDirection.AppKit::Set { fatalError("not implemented") }
-    public static var right: AppKit::NSHorizontalDirection.AppKit::Set { fatalError("not implemented") }
-    public static var all: AppKit::NSHorizontalDirection.AppKit::Set { fatalError("not implemented") }
-    public init(_ direction: AppKit::NSHorizontalDirection) { fatalError("not implemented") }
+    /// The bits of the set: bit n stands for the direction whose raw value is n.
+    public let rawValue: AppKit::NSHorizontalDirection.AppKit::Set.AppKit::RawValue
+    /// A set with these bits.
+    public init(rawValue: AppKit::NSHorizontalDirection.AppKit::Set.AppKit::RawValue) { self.rawValue = rawValue }
+    /// The set of the left direction alone.
+    public static var left: AppKit::NSHorizontalDirection.AppKit::Set { Self(.left) }
+    /// The set of the right direction alone.
+    public static var right: AppKit::NSHorizontalDirection.AppKit::Set { Self(.right) }
+    /// Both directions.
+    public static var all: AppKit::NSHorizontalDirection.AppKit::Set { [.left, .right] }
+    /// The set of one direction.
+    public init(_ direction: AppKit::NSHorizontalDirection) { self.init(rawValue: 1 << direction.rawValue) }
     @available(macOS 15.0, macCatalyst 18.0, *)
     public typealias ArrayLiteralElement = AppKit::NSHorizontalDirection.AppKit::Set.AppKit::Element
   }
