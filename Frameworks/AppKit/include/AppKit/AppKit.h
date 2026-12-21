@@ -56,5 +56,9 @@
 #import <AppKit/NSToolbarItemGroup.h>
 #import <AppKit/NSDockTile.h>
 #import <AppKit/NSSharingService.h>
+#import <AppKit/NSPDFImageRep.h>
+#import <AppKit/NSEPSImageRep.h>
+#import <AppKit/NSCachedImageRep.h>
+#import <AppKit/NSCustomImageRep.h>
 #import <AppKit/AppKitPlaceholderTypes.h>
 #import <AppKit/AppKitPlaceholders.h>
