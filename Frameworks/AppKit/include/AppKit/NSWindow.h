@@ -136,7 +136,7 @@ NS_SWIFT_UI_ACTOR
 /// The opacity of the whole window, from 0 to 1.
 @property CGFloat alphaValue;
 /// The color the window is painted with before its views are drawn; the window background color by default.
-@property (copy) NSColor *backgroundColor;
+@property (copy) NSColor *backgroundColor API_UNAVAILABLE(macCatalyst);
 /// Whether the window is opaque. Yes by default.
 @property (getter=isOpaque) BOOL opaque NS_SWIFT_NAME(isOpaque);
 /// Whether the window has a shadow. Yes by default.
