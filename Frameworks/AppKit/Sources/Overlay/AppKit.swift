@@ -4822,8 +4822,9 @@ extension Foundation::CocoaError.Foundation::Code {
   public static var serviceMalformedServiceDictionary: Foundation::CocoaError.Foundation::Code {
     get { Foundation::CocoaError.Code(rawValue: NSServiceMalformedServiceDictionaryError) }
   }
+  /// A service failed for another reason.
   public static var serviceMiscellaneousError: Foundation::CocoaError.Foundation::Code {
-    get { fatalError("not implemented") }
+    get { Foundation::CocoaError.Code(rawValue: NSServiceMiscellaneousError) }
   }
   public static var sharingServiceNotConfigured: Foundation::CocoaError.Foundation::Code {
     get { fatalError("not implemented") }
