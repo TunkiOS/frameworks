@@ -31,4 +31,34 @@ NS_ASSUME_NONNULL_BEGIN
 + (nullable NSPrinter *)printerWithType:(NSPrinterTypeName)type;
 @end
 
+/// The older questions about a printer, with no printer description tables to read.
+@interface NSPrinter (NSDeprecated)
+/// Always NSPrinterTableNotFound: no tables are read.
+- (NSPrinterTableStatus)statusForTable:(NSString *)tableName;
+/// Always NO: no tables are read.
+- (BOOL)isKey:(nullable NSString *)key inTable:(NSString *)table;
+/// The whole of a paper, by its name; empty for a paper not known.
+- (NSRect)imageRectForPaper:(nullable NSString *)paperName;
+/// Always NO.
+- (BOOL)acceptsBinary;
+/// Always NO.
+- (BOOL)isColor;
+/// Always NO.
+- (BOOL)isFontAvailable:(nullable NSString *)faceName;
+/// Always NO.
+- (BOOL)isOutputStackInReverseOrder;
+/// Always empty.
+- (NSString *)domain;
+/// Always empty.
+- (NSString *)host;
+/// Always empty.
+- (NSString *)note;
+@end
+
+/// The older way to find a printer.
+@interface NSPrinter (NSPrinterDomainFactory)
+/// The printer of a name; the domain and the flag are not used.
++ (nullable NSPrinter *)printerWithName:(NSString *)name domain:(nullable NSString *)domain includeUnavailable:(BOOL)flag;
+@end
+
 NS_ASSUME_NONNULL_END
