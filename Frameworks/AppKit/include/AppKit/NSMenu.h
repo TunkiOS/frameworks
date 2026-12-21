@@ -20,6 +20,8 @@ NS_SWIFT_UI_ACTOR
 - (instancetype)init;
 /// Makes a menu with the title.
 - (instancetype)initWithTitle:(NSString *)title NS_DESIGNATED_INITIALIZER;
+/// Makes a menu from an archive: its title and items.
+- (instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 
 /// The title of the menu; the text of the menu bar entry for a submenu with no item title.
 @property (copy) NSString *title;
