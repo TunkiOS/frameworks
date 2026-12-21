@@ -499,13 +499,19 @@ extension AppKit::NSTextView {
     public static var name: Foundation::Notification.Foundation::Name {
     get { Notification.Name("NSTextViewDidChangeTypingAttributesNotification") }
   }
-    public var textView: AppKit::NSTextView {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public init(textView: AppKit::NSTextView) { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSTextView.AppKit::DidChangeTypingAttributesMessage? { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSTextView.AppKit::DidChangeTypingAttributesMessage) -> Foundation::Notification { fatalError("not implemented") }
+    /// The text view the notification is about.
+    public var textView: AppKit::NSTextView
+    /// A message with these values.
+    public init(textView: AppKit::NSTextView) { self.textView = textView }
+    /// Reads the message from a posted notification; nil when the notification lacks what the message needs.
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSTextView.AppKit::DidChangeTypingAttributesMessage? {
+      guard let textView = notification.object as? NSTextView else { return nil }
+      return Self(textView: textView)
+    }
+    /// The notification that carries the message.
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSTextView.AppKit::DidChangeTypingAttributesMessage) -> Foundation::Notification {
+      Notification(name: name, object: message.textView)
+    }
   }
 }
 @available(macOS 27.0, *)
