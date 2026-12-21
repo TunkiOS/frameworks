@@ -1,3 +1,4 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
 
 /// A symbol image as a picture: its pixels and its size in points.
@@ -60,3 +61,4 @@ public enum ImageFileTypeLists {
         fileTypes.map { "NSTypedFilenamesPboardType:" + $0 } + ["NeXT TIFF v4.0 pasteboard type", "Apple PNG pasteboard type", "Apple PDF pasteboard type"]
     }
 }
+#endif
