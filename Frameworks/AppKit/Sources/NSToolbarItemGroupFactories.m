@@ -1,3 +1,5 @@
+#import <TargetConditionals.h>
+#if TARGET_OS_OSX
 #import <AppKit/AppKit.h>
 
 NS_ASSUME_NONNULL_BEGIN
@@ -39,3 +41,4 @@ static NSToolbarItemGroup *makeGroup(Class groupClass, NSToolbarItemIdentifier i
 @end
 
 NS_ASSUME_NONNULL_END
+#endif
