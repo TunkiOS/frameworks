@@ -68,4 +68,18 @@ extern const NSPrintJobDispositionValue NSPrintCancelJob NS_SWIFT_NAME(cancel);
 
 @end
 
+/// The Printing Manager's objects of a print info.
+@interface NSPrintInfo (NSPrintInfoPrintingManager)
+/// The print session, made the first time it is asked for.
+- (void *)PMPrintSession NS_RETURNS_INNER_POINTER;
+/// The page format, made the first time and given the paper as it is now.
+- (void *)PMPageFormat NS_RETURNS_INNER_POINTER;
+/// The print settings, made the first time.
+- (void *)PMPrintSettings NS_RETURNS_INNER_POINTER;
+/// Nothing is read back from the page format.
+- (void)updateFromPMPageFormat;
+/// Nothing is read back from the print settings.
+- (void)updateFromPMPrintSettings;
+@end
+
 NS_ASSUME_NONNULL_END
