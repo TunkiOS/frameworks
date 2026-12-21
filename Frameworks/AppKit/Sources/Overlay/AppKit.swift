@@ -5792,8 +5792,9 @@ extension AppKit::NSToolbar {
   /// The typed form of `NSToolbarDidRemoveItemNotification`: what the notification carries, as properties.
   public struct DidRemoveItemMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = AppKit::NSToolbar
+    /// The name of the notification this message is posted as.
     public static var name: Foundation::Notification.Foundation::Name {
-    get { fatalError("not implemented") }
+    get { Notification.Name("NSToolbarDidRemoveItemNotification") }
   }
     public var toolbar: AppKit::NSToolbar {
     get { fatalError("not implemented") }
