@@ -35,7 +35,7 @@ audio nodes, reference nodes, `.sks` loading and `SKRenderer` run on swift-sprit
   layout (grid, isometric, flat and pointy hexagons) and choose among a rule's
   definitions by weight; `AtlasBuilder` packs named images onto one sheet;
   `NoiseTexture` makes noise textures; `SceneFileReader` reads `.sks` files.
-- `SKTileMapNode` keeps its cells and rebuilds the engine's `TileMap` when a new
+- `SKTileMapNode` keeps its cells and reconfigures the engine's `TileMap` in place when a new
   tile definition appears. Maps loaded from a `.sks` file draw their cells, but
   the groups and definitions behind them are not exposed by the engine's reader,
   so `tileGroup(atColumn:row:)` is nil for them and `SKTileSet(named:)` restores
@@ -103,7 +103,8 @@ audio nodes, reference nodes, `.sks` loading and `SKRenderer` run on swift-sprit
 ## Dependencies
 
 `Package.swift` builds on swift-sprite's `master`, which has the engine pieces
-this needs (node owner and tree hook, `ScenePresenter`, `Transition`, hit
+this needs (node `retainedOwner`, which keeps wrappers alive while a node is in a tree,
+`TileMap.reconfigure`, the tree hook, `ScenePresenter`, `Transition`, hit
 routing).
 
 ## Verification
