@@ -52,7 +52,7 @@ private func runDelegate(for box: CGRect) -> CTRunDelegate? {
 private let ownAttributes = NSAttributedString.Key("AppKitTextAttributes")
 
 /// The string as CoreText is to see it: what it needs for each run, and the run's own attributes out of its way.
-private func prepared(_ string: NSAttributedString) -> NSAttributedString {
+func prepared(_ string: NSAttributedString) -> NSAttributedString {
     let result = NSMutableAttributedString(string: string.string)
     string.enumerateAttributes(in: NSRange(location: 0, length: string.length), options: []) { attributes, range, _ in
         var added: [NSAttributedString.Key: Any] = [
@@ -70,7 +70,7 @@ private func prepared(_ string: NSAttributedString) -> NSAttributedString {
 }
 
 /// One laid out line.
-private struct TextLine {
+struct TextLine {
     var line: CTLine
     /// The distance from the layout's left edge, and from its top to the line's top.
     var x: CGFloat
@@ -86,7 +86,7 @@ private struct TextLine {
     var tight = false
 }
 
-private struct TextLayout {
+struct TextLayout {
     var lines: [TextLine] = []
     var size = CGSize.zero
 }
@@ -220,7 +220,7 @@ private func rule(_ cg: CGContext, style: Int, color: CGColor, x: CGFloat, top: 
 }
 
 /// Draws the lines into the current context, whose y axis points up here; `top` is the height of the layout's top edge.
-private func render(_ text: TextLayout, top: CGFloat, context: NSGraphicsContext) {
+func render(_ text: TextLayout, top: CGFloat, context: NSGraphicsContext) {
     let cg = context.cgContext
     for line in text.lines {
         let baseline = top - line.top - line.baseline
@@ -265,7 +265,7 @@ private func render(_ text: TextLayout, top: CGFloat, context: NSGraphicsContext
 }
 
 /// Runs the body with the current context's coordinates moved to the point and, where y points down, turned so that it points up.
-private func upright(at origin: CGPoint, clip: CGRect? = nil, _ body: (NSGraphicsContext) -> Void) {
+func upright(at origin: CGPoint, clip: CGRect? = nil, _ body: (NSGraphicsContext) -> Void) {
     guard let context = NSGraphicsContext.current else { return }
     let cg = context.cgContext
     let outer = NSGraphicsContext.current
