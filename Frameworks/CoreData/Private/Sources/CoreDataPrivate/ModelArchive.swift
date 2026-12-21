@@ -81,6 +81,19 @@ public enum ModelFiles {
         }
     }
 
+    /// Every model file among a directory's entries, in name order: each .mom, and every version
+    /// in each .momd.
+    public static func allVersions(inDirectory path: String) -> [String] {
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: path)) ?? []
+        return names.sorted().flatMap { name -> [String] in
+            if name.hasSuffix(".momd") {
+                let versions = (try? FileManager.default.contentsOfDirectory(atPath: path + "/" + name)) ?? []
+                return versions.filter { $0.hasSuffix(".mom") }.sorted().map { path + "/" + name + "/" + $0 }
+            }
+            return name.hasSuffix(".mom") ? [path + "/" + name] : []
+        }
+    }
+
     private struct VersionInfo: Decodable {
         var current: String?
         enum CodingKeys: String, CodingKey { case current = "NSManagedObjectModel_CurrentVersionName" }
