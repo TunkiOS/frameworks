@@ -110,6 +110,7 @@ extension AppKit::NSHorizontalDirection {
     layoutDirection == .rightToLeft ? .left : .right
   }
 }
+/// Up or down, on screen.
 @available(macCatalyst 18.0, macOS 15.0, *)
 @frozen public enum NSVerticalDirection : Swift::Int8, Swift::CaseIterable, Swift::Codable {
   case up
