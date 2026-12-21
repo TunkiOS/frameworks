@@ -2691,6 +2691,7 @@ extension Foundation::AttributeScopes.AppKit::AppKitAttributes {
       Foundation::NSAttributedString.TextEffectStyle(rawValue: try decoder.singleValueContainer().decode(Swift::String.self))
     }
   }
+  /// The attribute key: The attachment the run shows in place of its character.
   @frozen public enum AttachmentAttribute : Foundation::CodableAttributedStringKey {
     public typealias Value = AppKit::NSTextAttachment
     public static var name: Swift::String { fatalError("not implemented") }
