@@ -197,8 +197,6 @@ NS_SWIFT_UI_ACTOR
 
 // MARK: Responders and events
 
-/// The responder that receives key events: the window itself when none was chosen.
-@property (nullable, readonly, strong) NSResponder *firstResponder;
 /// Makes the responder first responder if the current one resigns and it accepts. Nil, or the window, resets it.
 - (BOOL)makeFirstResponder:(nullable NSResponder *)responder;
 /// The view that is made first responder when the window first shows.
@@ -232,6 +230,15 @@ NS_SWIFT_UI_ACTOR
 + (nullable NSWindow *)_compatKeyWindow NS_SWIFT_NAME(_compatKeyWindow());
 /// The window that is main, or nil. For the application.
 + (nullable NSWindow *)_compatMainWindow NS_SWIFT_NAME(_compatMainWindow());
+
+@end
+
+/// References the system declares as not retained (assign, unsafe_unretained or weak). Here each
+/// reads nil once its object is gone, where an assign reference of the system would dangle.
+@interface NSWindow (UnretainedReferences)
+
+/// The responder that receives key events: the window itself when none was chosen.
+@property (readonly, weak) NSResponder *firstResponder;
 
 @end
 
