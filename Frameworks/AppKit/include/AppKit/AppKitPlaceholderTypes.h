@@ -359,6 +359,9 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSWritingToolsCoordinatorContext;
 @class QTMovie;
 @class UTType;
+#if TARGET_OS_IPHONE
+@class UIImage, UIColor;
+#endif
 @protocol CTAdaptiveImageProviding;
 @protocol NSAccessibility;
 @protocol NSAccessibilityButton;
