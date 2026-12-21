@@ -139,7 +139,7 @@ NS_SWIFT_UI_ACTOR
 /// Whether the button draws nothing, and only acts.
 @property (getter=isTransparent) BOOL transparent NS_SWIFT_NAME(isTransparent);
 /// The color of the bezel, or nil for the system's.
-@property (nullable, strong) NSColor *bezelColor;
+@property (nullable, strong) NSColor *bezelColor API_UNAVAILABLE(macCatalyst);
 /// Whether the bezel shows only while the pointer is over the button.
 @property BOOL showsBorderOnlyWhileMouseInside;
 /// What of the button changes with its state.
@@ -160,7 +160,7 @@ NS_SWIFT_UI_ACTOR
 /// The sound played when the button is pressed, or nil.
 @property (nullable, strong) NSSound *sound;
 /// The color behind a borderless button, or nil for none.
-@property (nullable, copy) NSColor *backgroundColor;
+@property (nullable, copy) NSColor *backgroundColor API_UNAVAILABLE(macCatalyst);
 /// Sets the delay before a held button repeats its action and the time between repeats.
 - (void)setPeriodicDelay:(float)delay interval:(float)interval;
 /// Draws the bezel alone.
