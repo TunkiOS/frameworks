@@ -44,7 +44,7 @@ extension NSMenuItem {
 
     /// A heading with the title; unlike a separator it stays enabled.
     /// QUIRK: a section header reports isEnabled as true; observed on macOS 27.0.1, pinned by MenuTests.
-    @objc(sectionHeaderWithTitle:) class func sectionHeader(title: String) -> NSMenuItem {
+    @objc(sectionHeaderWithTitle:) class func __sectionHeader(withTitle title: String) -> NSMenuItem {
         let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
         item.itemSectionHeader = true
         return item
