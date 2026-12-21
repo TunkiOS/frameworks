@@ -34,24 +34,3 @@ public struct ModalLoop {
     /// Ends a loop without changing its code.
     public mutating func end() { windowID = nil }
 }
-
-/// Requests for the user's attention: each gets a number, counted from one for a critical request and zero for an informational one, until cancelled.
-public struct AttentionRequests {
-    private var next = 1
-    /// The numbers of the requests still open.
-    public private(set) var open: Set<Int> = []
-
-    public init() {}
-
-    /// Makes a request and returns its number. An informational request is not kept and has number zero.
-    public mutating func request(critical: Bool) -> Int {
-        guard critical else { return 0 }
-        let number = next
-        next += 1
-        open.insert(number)
-        return number
-    }
-
-    /// Cancels a request.
-    public mutating func cancel(_ number: Int) { open.remove(number) }
-}
