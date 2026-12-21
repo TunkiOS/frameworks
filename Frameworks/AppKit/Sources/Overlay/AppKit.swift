@@ -3688,15 +3688,12 @@ extension AppKit::NSPopover {
     public static var name: Foundation::Notification.Foundation::Name {
     get { Notification.Name("NSPopoverWillCloseNotification") }
   }
-    public var popover: AppKit::NSPopover {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public var closeReason: AppKit::NSPopover.AppKit::CloseReason {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public init(popover: AppKit::NSPopover, closeReason: AppKit::NSPopover.AppKit::CloseReason) { fatalError("not implemented") }
+    /// The popover the notification carries.
+    public var popover: AppKit::NSPopover
+    /// Why the popover closes.
+    public var closeReason: AppKit::NSPopover.AppKit::CloseReason
+    /// A message with these values.
+    public init(popover: AppKit::NSPopover, closeReason: AppKit::NSPopover.AppKit::CloseReason) { self.popover = popover; self.closeReason = closeReason }
     @available(macOS 27.0, *)
     public typealias Subject = AppKit::NSPopover
   }
