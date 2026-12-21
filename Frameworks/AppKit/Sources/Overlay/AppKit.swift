@@ -2831,8 +2831,8 @@ extension Foundation::IndexPath {
   public init(item: Swift::Int, section: Swift::Int) { self.init(indexes: [section, item]) }
   /// The item: the second index, which the path must have.
   public var item: Swift::Int {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+    get { self[1] }
+    set { self[1] = newValue }
   }
   public var section: Swift::Int {
     get { fatalError("not implemented") }
