@@ -3599,7 +3599,12 @@ extension AppKit::NSWindowController {
 }
 @available(macOS 10.9, *)
 extension AppKit::NSGradient {
-  convenience public init?(colorsAndLocations objects: (AppKit::NSColor, CoreFoundation::CGFloat)...) { fatalError("not implemented") }
+  /// A gradient through the colors at their locations, from 0 to 1, in the extended sRGB color
+  /// space, the one `init(colors:)` uses; nil if the colors cannot make one.
+  convenience public init?(colorsAndLocations objects: (AppKit::NSColor, CoreFoundation::CGFloat)...) {
+    let locations = objects.map { $0.1 }
+    self.init(colors: objects.map { $0.0 }, atLocations: locations, colorSpace: AppKit::NSColorSpace.extendedSRGB)
+  }
 }
 @available(macOS 27.0, *)
 extension AppKit::NSFontCollection {
