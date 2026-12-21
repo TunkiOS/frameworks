@@ -2867,6 +2867,7 @@ extension Foundation::URLResourceValues {
 }
 @available(macOS 27.0, *)
 extension AppKit::NSColorPanel {
+  /// The typed form of `NSColorPanelColorDidChangeNotification`: what the notification carries, as properties.
   public struct ColorDidChangeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = AppKit::NSColorPanel
     public static var name: Foundation::Notification.Foundation::Name {
