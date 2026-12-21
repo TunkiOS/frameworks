@@ -28,6 +28,41 @@ extension NSImage {
         imageSize = size
     }
 
+    /// Reads "NSImageData" (image file bytes), else "NSReps" (representations,
+    /// alone or in arrays), else the image named by "NSResourceName" or
+    /// "NSName"; then "NSSize" when the archive has it.
+    @objc(initWithCoder:) public required init(coder: NSCoder) {
+        super.init()
+        if let data = coder.decodeObject(forKey: "NSImageData") as? Data {
+            imageReps = NSBitmapImageRep.imageReps(with: data)
+        } else if let reps = coder.decodeObject(forKey: "NSReps") as? [Any] {
+            for entry in reps {
+                if let rep = entry as? NSImageRep { imageReps.append(rep) }
+                if let group = entry as? [Any] { imageReps += group.compactMap { $0 as? NSImageRep } }
+            }
+        } else if let name = (coder.decodeObject(forKey: "NSResourceName") ?? coder.decodeObject(forKey: "NSName")) as? String,
+                  let named = NSImage.imageNamed(NSImage.Name(rawValue: name)) {
+            imageReps = named.representations
+            imageSize = named.size
+            imageTemplate = named.isTemplate
+        }
+        if coder.containsValue(forKey: "NSSize") {
+            imageSize = coder.decodeSize(forKey: "NSSize")
+        } else if imageSize == .zero, let first = imageReps.first {
+            imageSize = first.size
+        }
+    }
+
+    /// Writes "NSSize", "NSName" when the image has one, and "NSImageData", the image as a TIFF file.
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
+        coder.encode(imageSize, forKey: "NSSize")
+        if let imageName { coder.encode(imageName, forKey: "NSName") }
+        if let data = tiffRepresentation { coder.encode(data, forKey: "NSImageData") }
+    }
+
+    /// Images can be read from archives that check classes.
+    @objc class var supportsSecureCoding: Bool { true }
+
     /// The image registered under the name, else the system's image of that name, or nil.
     @objc(imageNamed:) class func imageNamed(_ name: NSImage.Name) -> NSImage? { namedImages[name.rawValue] ?? systemImage(named: name.rawValue) }
 
