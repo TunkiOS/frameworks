@@ -15,8 +15,6 @@ NS_ASSUME_NONNULL_BEGIN
 NS_SWIFT_UI_ACTOR
 @interface NSTabViewItem : NSObject
 
-/// Makes an item that shows the view controller's view, labelled with its title.
-+ (instancetype)tabViewItemWithViewController:(NSViewController *)viewController;
 /// Makes an item with the identifier and an empty label.
 - (instancetype)initWithIdentifier:(nullable id)identifier;
 /// An object that names the item.
@@ -44,6 +42,11 @@ NS_SWIFT_UI_ACTOR
 /// The size of the label in the tab view's font.
 - (NSSize)sizeOfLabel:(BOOL)computeMin NS_SWIFT_NAME(sizeOfLabel(_:));
 
+@end
+
+@interface NSTabViewItem (NSTabViewItemFactory)
+/// Makes an item that shows the view controller's view, labelled with its title.
++ (instancetype)tabViewItemWithViewController:(NSViewController *)viewController;
 @end
 
 /// A view that shows one of its items' views at a time, chosen by a row of tabs.
