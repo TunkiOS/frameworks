@@ -39,6 +39,10 @@ NS_SWIFT_UI_ACTOR
 /// How the bezel is shaped, when the cell has one.
 @property NSTextFieldBezelStyle bezelStyle;
 
+/// Text shown while the cell is empty, with its own attributes, or nil.
+@property (nullable, copy) NSAttributedString *placeholderAttributedString;
+/// The locales whose input sources may be used while editing, or nil for any.
+@property (nullable, copy) NSArray<NSString *> *allowedInputSourceLocales;
 @end
 
 NS_ASSUME_NONNULL_END
