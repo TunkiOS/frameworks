@@ -90,4 +90,13 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nullable, copy) NSArray<NSString *> *allowedFileTypes API_DEPRECATED("Use -allowedContentTypes instead", macos(10.3,12.0));
 @end
 
+#ifndef __swift__
+/// What an older delegate of a save panel may answer. The panel asks it only
+/// when the delegate has the method; nothing implements it here.
+@interface NSObject (NSSavePanelDelegateDeprecated)
+/// Whether the path the user chose may be taken; the panel stays open when not.
+- (BOOL)panel:(id)sender isValidFilename:(NSString *)filename API_DEPRECATED("Use -panel:validateURL:error: instead", macos(10.0,10.6));
+@end
+#endif
+
 NS_ASSUME_NONNULL_END
