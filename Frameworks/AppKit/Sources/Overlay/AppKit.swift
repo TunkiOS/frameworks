@@ -2602,6 +2602,7 @@ extension Foundation::AttributeScopes.AppKit::AppKitAttributes {
     /// The key the attribute has in an `NSAttributedString`.
     public static var name: Swift::String { "NSColor" }
   }
+  /// The attribute key: The color behind the glyphs.
   @frozen public enum BackgroundColorAttribute : Foundation::CodableAttributedStringKey {
     public typealias Value = AppKit::NSColor
     public static var name: Swift::String { fatalError("not implemented") }
