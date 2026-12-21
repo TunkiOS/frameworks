@@ -5920,8 +5920,9 @@ extension AppKit::NSPasteboard {
     public var links: [DataDetection::DDMatchLink] {
     get { list(\.links) }
   }
+    /// The phone numbers found.
     public var phoneNumbers: [DataDetection::DDMatchPhoneNumber] {
-    get { fatalError("not implemented") }
+    get { list(\.phoneNumbers) }
   }
     public var emailAddresses: [DataDetection::DDMatchEmailAddress] {
     get { fatalError("not implemented") }
