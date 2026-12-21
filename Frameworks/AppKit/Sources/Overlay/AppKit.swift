@@ -1400,9 +1400,10 @@ extension AppKit::NSApplicationDelegate {
   @_alwaysEmitIntoClient public static func main() { _ = NSApplicationMain(CommandLine.argc, CommandLine.unsafeArgv) }
 }
 extension AppKit::NSApplication {
+  /// Makes the shared application, for a program that runs its own event loop.
   @available(swift 4)
   @available(macOS 10.9, *)
-  @_Concurrency::MainActor @preconcurrency public static func loadApplication() { fatalError("not implemented") }
+  @_Concurrency::MainActor @preconcurrency public static func loadApplication() { _ = NSApplicationLoad() }
 }
 extension AppKit::NSApplication {
   @available(macOS 26.0, *)
