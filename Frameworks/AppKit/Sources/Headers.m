@@ -96,4 +96,8 @@ NSToolbarItemIdentifier NSToolbarSidebarTrackingSeparatorItemIdentifier = @"NSTo
 NSToolbarItemIdentifier NSToolbarInspectorTrackingSeparatorItemIdentifier = @"NSToolbarInspectorTrackingSeparatorItemIdentifier";
 NSToolbarItemIdentifier NSToolbarSeparatorItemIdentifier = @"NSToolbarSeparatorItem";
 NSToolbarItemIdentifier NSToolbarCustomizeToolbarItemIdentifier = @"NSToolbarCustomizeToolbarItem";
+NSTouchBarItemIdentifier const NSTouchBarItemIdentifierFixedSpaceSmall = @"NSTouchBarItemIdentifierFixedSpaceSmall";
+NSTouchBarItemIdentifier const NSTouchBarItemIdentifierFixedSpaceLarge = @"NSTouchBarItemIdentifierFixedSpaceLarge";
+NSTouchBarItemIdentifier const NSTouchBarItemIdentifierFlexibleSpace = @"NSTouchBarItemIdentifierFlexibleSpace";
+NSTouchBarItemIdentifier const NSTouchBarItemIdentifierOtherItemsProxy = @"NSTouchBarItemIdentifierOtherItemsProxy";
 #endif
