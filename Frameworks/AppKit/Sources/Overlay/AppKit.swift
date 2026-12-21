@@ -2312,6 +2312,7 @@ extension AppKit::NSApplication {
     @available(macOS 27.0, *)
     public typealias Subject = AppKit::NSApplication
   }
+  /// The typed form of `NSApplicationWillResignActiveNotification`: what the notification carries, as properties.
   public struct WillResignActiveMessage {
     public static var name: Foundation::Notification.Foundation::Name {
     get { fatalError("not implemented") }
