@@ -530,8 +530,9 @@ extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Sel
 }
 @available(macOS 27.0, *)
 extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSTextView.AppKit::DidChangeTypingAttributesMessage> {
+  /// Identifies the message when observing or listing messages.
   @_alwaysEmitIntoClient public static var didChangeTypingAttributes: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSTextView.AppKit::DidChangeTypingAttributesMessage> {
-    get { fatalError("not implemented") }
+    get { .init() }
   }
 }
 @available(swift 5.1)
