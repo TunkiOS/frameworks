@@ -95,6 +95,280 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @implementation NSAccessibilityElement
 + (nonnull id)accessibilityElementWithRole:(nonnull NSAccessibilityRole)role frame:(NSRect)frame label:(nullable NSString *)label parent:(nullable id)parent { AppKitPlaceholder(__func__); }
 - (void)accessibilityAddChildElement:(nonnull NSAccessibilityElement *)childElement { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityElement:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSRect)accessibilityFrame { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFrame:(NSRect)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityFocused { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFocused:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSPoint)accessibilityActivationPoint { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityActivationPoint:(NSPoint)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityTopLevelUIElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityTopLevelUIElement:(id)value { AppKitPlaceholder(__func__); }
+- (NSURL *)accessibilityURL { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityURL:(NSURL *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityValue:(id)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityValueDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityValueDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityVisibleChildren { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleChildren:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilitySubrole)accessibilitySubrole { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySubrole:(NSAccessibilitySubrole)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityTitle { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityTitle:(NSString *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityTitleUIElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityTitleUIElement:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityNextContents { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityNextContents:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityOrientation)accessibilityOrientation { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityOrientation:(NSAccessibilityOrientation)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityOverflowButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityOverflowButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityParent { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityParent:(id)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityPlaceholderValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityPlaceholderValue:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityPreviousContents { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityPreviousContents:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityRole)accessibilityRole { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRole:(NSAccessibilityRole)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityRoleDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRoleDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilitySearchButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySearchButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilitySearchMenu { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySearchMenu:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilitySelected { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelected:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySelectedChildren { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedChildren:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityServesAsTitleForUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityServesAsTitleForUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityShownMenu { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityShownMenu:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMinValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMinValue:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMaxValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMaxValue:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityLinkedUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityLinkedUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityWindow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityWindow:(id)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityIdentifier { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityIdentifier:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityHelp { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHelp:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityFilename { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFilename:(NSString *)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityExpanded { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityExpanded:(BOOL)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityEdited { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityEdited:(BOOL)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityEnabled { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityEnabled:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityChildren { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityChildren:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray<id<NSAccessibilityElement>> *)accessibilityChildrenInNavigationOrder { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityChildrenInNavigationOrder:(NSArray<id<NSAccessibilityElement>> *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityClearButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityClearButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityCancelButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCancelButton:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityProtectedContent { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityProtectedContent:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityContents { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityContents:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityLabel { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityLabel:(NSString *)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityAlternateUIVisible { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityAlternateUIVisible:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySharedFocusElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySharedFocusElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityRequired { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRequired:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSAccessibilityCustomRotor *> *)accessibilityCustomRotors { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCustomRotors:(NSArray<NSAccessibilityCustomRotor *> *)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSString *> *)accessibilityUserInputLabels { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityUserInputLabels:(NSArray<NSString *> *)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSAttributedString *> *)accessibilityAttributedUserInputLabels { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityAttributedUserInputLabels:(NSArray<NSAttributedString *> *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityApplicationFocusedUIElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityApplicationFocusedUIElement:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMainWindow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMainWindow:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityHidden { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHidden:(BOOL)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityFrontmost { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFrontmost:(BOOL)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityFocusedWindow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFocusedWindow:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityWindows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityWindows:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityExtrasMenuBar { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityExtrasMenuBar:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMenuBar { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMenuBar:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityColumnTitles { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumnTitles:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityOrderedByRow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityOrderedByRow:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityUnits)accessibilityHorizontalUnits { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHorizontalUnits:(NSAccessibilityUnits)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityUnits)accessibilityVerticalUnits { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVerticalUnits:(NSAccessibilityUnits)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityHorizontalUnitDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHorizontalUnitDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityVerticalUnitDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVerticalUnitDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSPoint)accessibilityLayoutPointForScreenPoint:(NSPoint)point { AppKitPlaceholder(__func__); }
+- (NSSize)accessibilityLayoutSizeForScreenSize:(NSSize)size { AppKitPlaceholder(__func__); }
+- (NSPoint)accessibilityScreenPointForLayoutPoint:(NSPoint)point { AppKitPlaceholder(__func__); }
+- (NSSize)accessibilityScreenSizeForLayoutSize:(NSSize)size { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityHandles { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHandles:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityWarningValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityWarningValue:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityCriticalValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCriticalValue:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityDisclosed { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDisclosed:(BOOL)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityDisclosedByRow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDisclosedByRow:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityDisclosedRows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDisclosedRows:(id)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityDisclosureLevel { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDisclosureLevel:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityMarkerUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMarkerUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMarkerValues { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMarkerValues:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMarkerGroupUIElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMarkerGroupUIElement:(id)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityUnits)accessibilityUnits { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityUnits:(NSAccessibilityUnits)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityUnitDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityUnitDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityRulerMarkerType)accessibilityRulerMarkerType { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRulerMarkerType:(NSAccessibilityRulerMarkerType)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityMarkerTypeDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMarkerTypeDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityHorizontalScrollBar { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHorizontalScrollBar:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityVerticalScrollBar { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVerticalScrollBar:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSNumber *> *)accessibilityAllowedValues { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityAllowedValues:(NSArray<NSNumber *> *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityLabelUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityLabelUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (float)accessibilityLabelValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityLabelValue:(float)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySplitters { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySplitters:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityDecrementButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDecrementButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityIncrementButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityIncrementButton:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityTabs { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityTabs:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityHeader { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHeader:(id)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityColumnCount { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumnCount:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityRowCount { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRowCount:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityIndex { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityIndex:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityColumns { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumns:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityRows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRows:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityVisibleRows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleRows:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySelectedRows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedRows:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityVisibleColumns { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleColumns:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySelectedColumns { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedColumns:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilitySortDirection)accessibilitySortDirection { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySortDirection:(NSAccessibilitySortDirection)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityRowHeaderUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRowHeaderUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySelectedCells { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedCells:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityVisibleCells { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleCells:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityColumnHeaderUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumnHeaderUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (nullable id)accessibilityCellForColumn:(NSInteger)column row:(NSInteger)row { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityRowIndexRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRowIndexRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityColumnIndexRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumnIndexRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityInsertionPointLineNumber { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityInsertionPointLineNumber:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilitySharedCharacterRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySharedCharacterRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySharedTextUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySharedTextUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityVisibleCharacterRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleCharacterRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityNumberOfCharacters { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityNumberOfCharacters:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilitySelectedText { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedText:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilitySelectedTextRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedTextRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSValue *> *)accessibilitySelectedTextRanges { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedTextRanges:(NSArray<NSValue *> *)value { AppKitPlaceholder(__func__); }
+- (nullable NSAttributedString *)accessibilityAttributedStringForRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityRangeForLine:(NSInteger)line { AppKitPlaceholder(__func__); }
+- (nullable NSString *)accessibilityStringForRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityRangeForPosition:(NSPoint)point { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityRangeForIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
+- (NSRect)accessibilityFrameForRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (nullable NSData *)accessibilityRTFForRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityStyleRangeForIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityLineForIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
+- (id)accessibilityToolbarButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityToolbarButton:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityModal { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityModal:(BOOL)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityProxy { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityProxy:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityMain { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMain:(BOOL)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityFullScreenButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFullScreenButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityGrowArea { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityGrowArea:(id)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityDocument { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDocument:(NSString *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityDefaultButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDefaultButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityCloseButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCloseButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityZoomButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityZoomButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMinimizeButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMinimizeButton:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityMinimized { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMinimized:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSAccessibilityCustomAction *> *)accessibilityCustomActions { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCustomActions:(NSArray<NSAccessibilityCustomAction *> *)value { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformCancel { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformConfirm { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformDecrement { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformDelete { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformIncrement { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformPick { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformPress { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformRaise { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformShowAlternateUI { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformShowDefaultUI { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformShowMenu { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilitySelectorAllowed:(nonnull SEL)selector { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSAccessibilityCustomRotor
@@ -146,12 +420,14 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 
 @implementation NSWorkspaceOpenConfiguration
 + (nonnull instancetype)configuration { AppKitPlaceholder(__func__); }
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSWorkspaceAuthorization
 @end
 
 @implementation NSTouch
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSPasteboard
@@ -197,6 +473,8 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (nullable instancetype)initWithNibNamed:(nonnull NSNibName)nibName bundle:(nullable NSBundle *)bundle { AppKitPlaceholder(__func__); }
 - (nonnull instancetype)initWithNibData:(nonnull NSData *)nibData bundle:(nullable NSBundle *)bundle { AppKitPlaceholder(__func__); }
 - (BOOL)instantiateWithOwner:(nullable id)owner topLevelObjects:(NSArray * _Nullable __autoreleasing * _Nullable)topLevelObjects { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSAnimation
@@ -210,6 +488,8 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)stopWhenAnimation:(nonnull NSAnimation *)animation reachesProgress:(NSAnimationProgress)stopProgress { AppKitPlaceholder(__func__); }
 - (void)clearStartAnimation { AppKitPlaceholder(__func__); }
 - (void)clearStopAnimation { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSViewAnimation
@@ -249,11 +529,17 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)showGuessPanel:(nullable id)sender { AppKitPlaceholder(__func__); }
 - (void)checkSpelling:(nullable id)sender { AppKitPlaceholder(__func__); }
 - (void)toggleRuler:(nullable id)sender { AppKitPlaceholder(__func__); }
+- (void)changeSpelling:(nullable id)sender { AppKitPlaceholder(__func__); }
+- (void)ignoreSpelling:(nullable id)sender { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSTextTab
 + (nonnull NSCharacterSet *)columnTerminatorsForLocale:(nullable NSLocale *)aLocale { AppKitPlaceholder(__func__); }
 - (nonnull instancetype)initWithTextAlignment:(NSTextAlignment)alignment location:(CGFloat)loc options:(nonnull NSDictionary<NSTextTabOptionKey,id> *)options { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
++ (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSPrinter
@@ -262,6 +548,9 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 + (nullable NSPrinter *)printerWithName:(nonnull NSString *)name { AppKitPlaceholder(__func__); }
 + (nullable NSPrinter *)printerWithType:(nonnull NSPrinterTypeName)type { AppKitPlaceholder(__func__); }
 - (NSSize)pageSizeForPaper:(nonnull NSPrinterPaperName)paperName { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSPrintInfo
@@ -279,6 +568,8 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)updateFromPMPageFormat { AppKitPlaceholder(__func__); }
 - (void)updateFromPMPrintSettings { AppKitPlaceholder(__func__); }
 - (void)takeSettingsFromPDFInfo:(nonnull NSPDFInfo *)inPDFInfo { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSBindingSelectionMarker
@@ -287,11 +578,13 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 + (NSBindingSelectionMarker *)notApplicableSelectionMarker { AppKitPlaceholder(__func__); }
 + (void)setDefaultPlaceholder:(nullable id)placeholder forMarker:(nullable NSBindingSelectionMarker *)marker onClass:(nonnull Class)objectClass withBinding:(nonnull NSBindingName)binding { AppKitPlaceholder(__func__); }
 + (nullable id)defaultPlaceholderForMarker:(nullable NSBindingSelectionMarker *)marker onClass:(nonnull Class)objectClass withBinding:(nonnull NSBindingName)binding { AppKitPlaceholder(__func__); }
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSPreviewRepresentingActivityItem
 - (nonnull instancetype)initWithItem:(nonnull id)item title:(nullable NSString *)title image:(nullable NSImage *)image icon:(nullable NSImage *)icon { AppKitPlaceholder(__func__); }
 - (nonnull instancetype)initWithItem:(nonnull id)item title:(nullable NSString *)title imageProvider:(nullable NSItemProvider *)imageProvider iconProvider:(nullable NSItemProvider *)iconProvider { AppKitPlaceholder(__func__); }
+- (id)item { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSDocument
@@ -395,6 +688,8 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)presentedItemDidGainVersion:(nonnull NSFileVersion *)version { AppKitPlaceholder(__func__); }
 - (void)presentedItemDidLoseVersion:(nonnull NSFileVersion *)version { AppKitPlaceholder(__func__); }
 - (void)presentedItemDidResolveConflictVersion:(nonnull NSFileVersion *)version { AppKitPlaceholder(__func__); }
+- (NSOperationQueue *)presentedItemOperationQueue { AppKitPlaceholder(__func__); }
+- (void)restoreUserActivityState:(nonnull NSUserActivity *)userActivity { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSColorList
@@ -409,6 +704,9 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (BOOL)writeToURL:(nullable NSURL *)url error:(NSError *__autoreleasing _Nullable * _Nullable)errPtr { AppKitPlaceholder(__func__); }
 - (BOOL)writeToFile:(nullable NSString *)path { AppKitPlaceholder(__func__); }
 - (void)removeFile { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
++ (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSHelpManager
@@ -462,11 +760,14 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 + (NSUserInterfaceCompressionOptions *)reduceMetricsOption { AppKitPlaceholder(__func__); }
 + (NSUserInterfaceCompressionOptions *)breakEqualWidthsOption { AppKitPlaceholder(__func__); }
 + (NSUserInterfaceCompressionOptions *)standardOptions { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSTouchBarItem
 - (nonnull instancetype)initWithIdentifier:(nonnull NSTouchBarItemIdentifier)identifier { AppKitPlaceholder(__func__); }
 - (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSTouchBar
@@ -475,6 +776,7 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (nullable __kindof NSTouchBarItem *)itemForIdentifier:(nonnull NSTouchBarItemIdentifier)identifier { AppKitPlaceholder(__func__); }
 + (BOOL)isAutomaticCustomizeTouchBarMenuItemEnabled { AppKitPlaceholder(__func__); }
 + (void)setAutomaticCustomizeTouchBarMenuItemEnabled:(BOOL)value { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSCandidateListTouchBarItem
@@ -496,6 +798,280 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)showRelativeToToolbarItem:(nonnull NSToolbarItem *)toolbarItem { AppKitPlaceholder(__func__); }
 - (void)performClose:(nullable id)sender { AppKitPlaceholder(__func__); }
 - (void)close { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityElement:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSRect)accessibilityFrame { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFrame:(NSRect)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityFocused { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFocused:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSPoint)accessibilityActivationPoint { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityActivationPoint:(NSPoint)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityTopLevelUIElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityTopLevelUIElement:(id)value { AppKitPlaceholder(__func__); }
+- (NSURL *)accessibilityURL { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityURL:(NSURL *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityValue:(id)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityValueDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityValueDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityVisibleChildren { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleChildren:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilitySubrole)accessibilitySubrole { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySubrole:(NSAccessibilitySubrole)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityTitle { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityTitle:(NSString *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityTitleUIElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityTitleUIElement:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityNextContents { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityNextContents:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityOrientation)accessibilityOrientation { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityOrientation:(NSAccessibilityOrientation)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityOverflowButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityOverflowButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityParent { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityParent:(id)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityPlaceholderValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityPlaceholderValue:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityPreviousContents { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityPreviousContents:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityRole)accessibilityRole { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRole:(NSAccessibilityRole)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityRoleDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRoleDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilitySearchButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySearchButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilitySearchMenu { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySearchMenu:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilitySelected { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelected:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySelectedChildren { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedChildren:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityServesAsTitleForUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityServesAsTitleForUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityShownMenu { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityShownMenu:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMinValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMinValue:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMaxValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMaxValue:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityLinkedUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityLinkedUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityWindow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityWindow:(id)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityIdentifier { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityIdentifier:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityHelp { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHelp:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityFilename { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFilename:(NSString *)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityExpanded { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityExpanded:(BOOL)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityEdited { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityEdited:(BOOL)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityEnabled { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityEnabled:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityChildren { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityChildren:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray<id<NSAccessibilityElement>> *)accessibilityChildrenInNavigationOrder { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityChildrenInNavigationOrder:(NSArray<id<NSAccessibilityElement>> *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityClearButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityClearButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityCancelButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCancelButton:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityProtectedContent { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityProtectedContent:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityContents { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityContents:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityLabel { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityLabel:(NSString *)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityAlternateUIVisible { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityAlternateUIVisible:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySharedFocusElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySharedFocusElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityRequired { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRequired:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSAccessibilityCustomRotor *> *)accessibilityCustomRotors { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCustomRotors:(NSArray<NSAccessibilityCustomRotor *> *)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSString *> *)accessibilityUserInputLabels { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityUserInputLabels:(NSArray<NSString *> *)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSAttributedString *> *)accessibilityAttributedUserInputLabels { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityAttributedUserInputLabels:(NSArray<NSAttributedString *> *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityApplicationFocusedUIElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityApplicationFocusedUIElement:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMainWindow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMainWindow:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityHidden { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHidden:(BOOL)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityFrontmost { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFrontmost:(BOOL)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityFocusedWindow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFocusedWindow:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityWindows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityWindows:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityExtrasMenuBar { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityExtrasMenuBar:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMenuBar { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMenuBar:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityColumnTitles { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumnTitles:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityOrderedByRow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityOrderedByRow:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityUnits)accessibilityHorizontalUnits { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHorizontalUnits:(NSAccessibilityUnits)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityUnits)accessibilityVerticalUnits { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVerticalUnits:(NSAccessibilityUnits)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityHorizontalUnitDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHorizontalUnitDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityVerticalUnitDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVerticalUnitDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSPoint)accessibilityLayoutPointForScreenPoint:(NSPoint)point { AppKitPlaceholder(__func__); }
+- (NSSize)accessibilityLayoutSizeForScreenSize:(NSSize)size { AppKitPlaceholder(__func__); }
+- (NSPoint)accessibilityScreenPointForLayoutPoint:(NSPoint)point { AppKitPlaceholder(__func__); }
+- (NSSize)accessibilityScreenSizeForLayoutSize:(NSSize)size { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityHandles { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHandles:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityWarningValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityWarningValue:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityCriticalValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCriticalValue:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityDisclosed { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDisclosed:(BOOL)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityDisclosedByRow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDisclosedByRow:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityDisclosedRows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDisclosedRows:(id)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityDisclosureLevel { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDisclosureLevel:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityMarkerUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMarkerUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMarkerValues { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMarkerValues:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMarkerGroupUIElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMarkerGroupUIElement:(id)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityUnits)accessibilityUnits { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityUnits:(NSAccessibilityUnits)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityUnitDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityUnitDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityRulerMarkerType)accessibilityRulerMarkerType { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRulerMarkerType:(NSAccessibilityRulerMarkerType)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityMarkerTypeDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMarkerTypeDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityHorizontalScrollBar { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHorizontalScrollBar:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityVerticalScrollBar { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVerticalScrollBar:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSNumber *> *)accessibilityAllowedValues { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityAllowedValues:(NSArray<NSNumber *> *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityLabelUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityLabelUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (float)accessibilityLabelValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityLabelValue:(float)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySplitters { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySplitters:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityDecrementButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDecrementButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityIncrementButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityIncrementButton:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityTabs { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityTabs:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityHeader { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHeader:(id)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityColumnCount { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumnCount:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityRowCount { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRowCount:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityIndex { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityIndex:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityColumns { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumns:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityRows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRows:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityVisibleRows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleRows:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySelectedRows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedRows:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityVisibleColumns { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleColumns:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySelectedColumns { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedColumns:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilitySortDirection)accessibilitySortDirection { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySortDirection:(NSAccessibilitySortDirection)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityRowHeaderUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRowHeaderUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySelectedCells { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedCells:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityVisibleCells { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleCells:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityColumnHeaderUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumnHeaderUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (nullable id)accessibilityCellForColumn:(NSInteger)column row:(NSInteger)row { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityRowIndexRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRowIndexRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityColumnIndexRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumnIndexRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityInsertionPointLineNumber { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityInsertionPointLineNumber:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilitySharedCharacterRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySharedCharacterRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySharedTextUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySharedTextUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityVisibleCharacterRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleCharacterRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityNumberOfCharacters { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityNumberOfCharacters:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilitySelectedText { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedText:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilitySelectedTextRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedTextRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSValue *> *)accessibilitySelectedTextRanges { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedTextRanges:(NSArray<NSValue *> *)value { AppKitPlaceholder(__func__); }
+- (nullable NSAttributedString *)accessibilityAttributedStringForRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityRangeForLine:(NSInteger)line { AppKitPlaceholder(__func__); }
+- (nullable NSString *)accessibilityStringForRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityRangeForPosition:(NSPoint)point { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityRangeForIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
+- (NSRect)accessibilityFrameForRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (nullable NSData *)accessibilityRTFForRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityStyleRangeForIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityLineForIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
+- (id)accessibilityToolbarButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityToolbarButton:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityModal { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityModal:(BOOL)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityProxy { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityProxy:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityMain { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMain:(BOOL)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityFullScreenButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFullScreenButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityGrowArea { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityGrowArea:(id)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityDocument { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDocument:(NSString *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityDefaultButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDefaultButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityCloseButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCloseButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityZoomButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityZoomButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMinimizeButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMinimizeButton:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityMinimized { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMinimized:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSAccessibilityCustomAction *> *)accessibilityCustomActions { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCustomActions:(NSArray<NSAccessibilityCustomAction *> *)value { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformCancel { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformConfirm { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformDecrement { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformDelete { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformIncrement { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformPick { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformPress { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformRaise { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformShowAlternateUI { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformShowDefaultUI { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformShowMenu { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilitySelectorAllowed:(nonnull SEL)selector { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSStoryboard
@@ -529,9 +1105,13 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)updateViewConstraints { AppKitPlaceholder(__func__); }
 - (void)viewWillLayout { AppKitPlaceholder(__func__); }
 - (void)viewDidLayout { AppKitPlaceholder(__func__); }
+- (void)beginRequestWithExtensionContext:(nonnull NSExtensionContext *)context { AppKitPlaceholder(__func__); }
+- (NSUserInterfaceItemIdentifier)identifier { AppKitPlaceholder(__func__); }
+- (void)setIdentifier:(NSUserInterfaceItemIdentifier)value { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSCollectionViewItem
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSCollectionView
@@ -574,6 +1154,7 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)setDraggingSourceOperationMask:(NSDragOperation)dragOperationMask forLocal:(BOOL)localDestination { AppKitPlaceholder(__func__); }
 - (nonnull NSImage *)draggingImageForItemsAtIndexPaths:(nonnull NSSet<NSIndexPath *> *)indexPaths withEvent:(nonnull NSEvent *)event offset:(nonnull NSPointPointer)dragImageOffset { AppKitPlaceholder(__func__); }
 - (nonnull NSImage *)draggingImageForItemsAtIndexes:(nonnull NSIndexSet *)indexes withEvent:(nonnull NSEvent *)event offset:(nonnull NSPointPointer)dragImageOffset { AppKitPlaceholder(__func__); }
+- (NSDragOperation)draggingSession:(nonnull NSDraggingSession *)session sourceOperationMaskForDraggingContext:(NSDraggingContext)context { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSCollectionViewLayoutAttributes
@@ -581,6 +1162,7 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 + (nonnull instancetype)layoutAttributesForInterItemGapBeforeIndexPath:(nonnull NSIndexPath *)indexPath { AppKitPlaceholder(__func__); }
 + (nonnull instancetype)layoutAttributesForSupplementaryViewOfKind:(nonnull NSCollectionViewSupplementaryElementKind)elementKind withIndexPath:(nonnull NSIndexPath *)indexPath { AppKitPlaceholder(__func__); }
 + (nonnull instancetype)layoutAttributesForDecorationViewOfKind:(nonnull NSCollectionViewDecorationElementKind)decorationViewKind withIndexPath:(nonnull NSIndexPath *)indexPath { AppKitPlaceholder(__func__); }
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSCollectionViewUpdateItem
@@ -597,6 +1179,8 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)invalidateLayoutWithContext:(nonnull NSCollectionViewLayoutInvalidationContext *)context { AppKitPlaceholder(__func__); }
 - (void)registerClass:(nullable Class)viewClass forDecorationViewOfKind:(nonnull NSCollectionViewDecorationElementKind)elementKind { AppKitPlaceholder(__func__); }
 - (void)registerNib:(nullable NSNib *)nib forDecorationViewOfKind:(nonnull NSCollectionViewDecorationElementKind)elementKind { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSCollectionViewFlowLayoutInvalidationContext
@@ -609,6 +1193,7 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @end
 
 @implementation NSCollectionViewCompositionalLayoutConfiguration
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSCollectionViewCompositionalLayout
@@ -620,16 +1205,19 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 
 @implementation NSCollectionLayoutSection
 + (nonnull instancetype)sectionWithGroup:(nonnull NSCollectionLayoutGroup *)group { AppKitPlaceholder(__func__); }
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSCollectionLayoutItem
 + (nonnull instancetype)itemWithLayoutSize:(nonnull NSCollectionLayoutSize *)layoutSize { AppKitPlaceholder(__func__); }
 + (nonnull instancetype)itemWithLayoutSize:(nonnull NSCollectionLayoutSize *)layoutSize supplementaryItems:(nonnull NSArray<NSCollectionLayoutSupplementaryItem *> *)supplementaryItems { AppKitPlaceholder(__func__); }
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSCollectionLayoutGroupCustomItem
 + (nonnull instancetype)customItemWithFrame:(NSRect)frame { AppKitPlaceholder(__func__); }
 + (nonnull instancetype)customItemWithFrame:(NSRect)frame zIndex:(NSInteger)zIndex { AppKitPlaceholder(__func__); }
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSCollectionLayoutGroup
@@ -646,19 +1234,23 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 + (nonnull instancetype)fractionalHeightDimension:(CGFloat)fractionalHeight { AppKitPlaceholder(__func__); }
 + (nonnull instancetype)absoluteDimension:(CGFloat)absoluteDimension { AppKitPlaceholder(__func__); }
 + (nonnull instancetype)estimatedDimension:(CGFloat)estimatedDimension { AppKitPlaceholder(__func__); }
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSCollectionLayoutSize
 + (nonnull instancetype)sizeWithWidthDimension:(nonnull NSCollectionLayoutDimension *)width heightDimension:(nonnull NSCollectionLayoutDimension *)height { AppKitPlaceholder(__func__); }
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSCollectionLayoutSpacing
 + (nonnull instancetype)flexibleSpacing:(CGFloat)flexibleSpacing { AppKitPlaceholder(__func__); }
 + (nonnull instancetype)fixedSpacing:(CGFloat)fixedSpacing { AppKitPlaceholder(__func__); }
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSCollectionLayoutEdgeSpacing
 + (nonnull instancetype)spacingForLeading:(nullable NSCollectionLayoutSpacing *)leading top:(nullable NSCollectionLayoutSpacing *)top trailing:(nullable NSCollectionLayoutSpacing *)trailing bottom:(nullable NSCollectionLayoutSpacing *)bottom { AppKitPlaceholder(__func__); }
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSCollectionLayoutSupplementaryItem
@@ -679,6 +1271,7 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 + (nonnull instancetype)layoutAnchorWithEdges:(NSDirectionalRectEdge)edges { AppKitPlaceholder(__func__); }
 + (nonnull instancetype)layoutAnchorWithEdges:(NSDirectionalRectEdge)edges absoluteOffset:(NSPoint)absoluteOffset { AppKitPlaceholder(__func__); }
 + (nonnull instancetype)layoutAnchorWithEdges:(NSDirectionalRectEdge)edges fractionalOffset:(NSPoint)fractionalOffset { AppKitPlaceholder(__func__); }
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSCollectionViewGridLayout
@@ -716,6 +1309,7 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)moveSectionWithIdentifier:(nonnull id)fromSectionIdentifier beforeSectionWithIdentifier:(nonnull id)toSectionIdentifier { AppKitPlaceholder(__func__); }
 - (void)moveSectionWithIdentifier:(nonnull id)fromSectionIdentifier afterSectionWithIdentifier:(nonnull id)toSectionIdentifier { AppKitPlaceholder(__func__); }
 - (void)reloadSectionsWithIdentifiers:(nonnull NSArray<id> *)sectionIdentifiers { AppKitPlaceholder(__func__); }
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSCollectionViewDiffableDataSource
@@ -724,6 +1318,8 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)applySnapshot:(nonnull NSDiffableDataSourceSnapshot<id,id> *)snapshot animatingDifferences:(BOOL)animatingDifferences { AppKitPlaceholder(__func__); }
 - (nullable id)itemIdentifierForIndexPath:(nonnull NSIndexPath *)indexPath { AppKitPlaceholder(__func__); }
 - (nullable NSIndexPath *)indexPathForItemIdentifier:(nonnull id)identifier { AppKitPlaceholder(__func__); }
+- (NSInteger)collectionView:(nonnull NSCollectionView *)collectionView numberOfItemsInSection:(NSInteger)section { AppKitPlaceholder(__func__); }
+- (nonnull NSCollectionViewItem *)collectionView:(nonnull NSCollectionView *)collectionView itemForRepresentedObjectAtIndexPath:(nonnull NSIndexPath *)indexPath { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSDockTile
@@ -745,6 +1341,10 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (nonnull NSFontDescriptor *)fontDescriptorWithFace:(nonnull NSString *)newFace { AppKitPlaceholder(__func__); }
 - (nonnull NSFontDescriptor *)fontDescriptorWithFamily:(nonnull NSString *)newFamily { AppKitPlaceholder(__func__); }
 - (nullable instancetype)fontDescriptorWithDesign:(nonnull NSFontDescriptorSystemDesign)design { AppKitPlaceholder(__func__); }
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
++ (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSFontAssetRequest
@@ -765,6 +1365,10 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (nullable NSArray<NSFontDescriptor *> *)matchingDescriptorsWithOptions:(nullable NSDictionary<NSFontCollectionMatchingOptionKey,NSNumber *> *)options { AppKitPlaceholder(__func__); }
 - (nullable NSArray<NSFontDescriptor *> *)matchingDescriptorsForFamily:(nonnull NSString *)family { AppKitPlaceholder(__func__); }
 - (nullable NSArray<NSFontDescriptor *> *)matchingDescriptorsForFamily:(nonnull NSString *)family options:(nullable NSDictionary<NSFontCollectionMatchingOptionKey,NSNumber *> *)options { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
+- (nonnull id)mutableCopyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSMutableFontCollection
@@ -871,6 +1475,7 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)resetCursorRects { AppKitPlaceholder(__func__); }
 - (void)setToolTip:(nullable NSString *)toolTipString forCell:(nonnull NSCell *)cell { AppKitPlaceholder(__func__); }
 - (nullable NSString *)toolTipForCell:(nonnull NSCell *)cell { AppKitPlaceholder(__func__); }
+- (BOOL)validateUserInterfaceItem:(nonnull id<NSValidatedUserInterfaceItem>)item { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSForm
@@ -915,6 +1520,7 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (nonnull instancetype)initWithCount:(NSInteger)itemCount type:(NSMenuItemBadgeType)type { AppKitPlaceholder(__func__); }
 - (nonnull instancetype)initWithCount:(NSInteger)itemCount { AppKitPlaceholder(__func__); }
 - (nonnull instancetype)initWithString:(nonnull NSString *)string { AppKitPlaceholder(__func__); }
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSBrowser
@@ -1011,6 +1617,7 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)attachColorList:(nonnull NSColorList *)colorList { AppKitPlaceholder(__func__); }
 - (void)detachColorList:(nonnull NSColorList *)colorList { AppKitPlaceholder(__func__); }
 - (void)setMode:(NSColorPanelMode)mode { AppKitPlaceholder(__func__); }
+- (void)alphaControlAddedOrRemoved:(nullable id)sender { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSColorPickerTouchBarItem
@@ -1071,6 +1678,8 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (nullable Class)documentClassForType:(nonnull NSString *)typeName { AppKitPlaceholder(__func__); }
 - (nullable NSString *)displayNameForType:(nonnull NSString *)typeName { AppKitPlaceholder(__func__); }
 - (BOOL)validateUserInterfaceItem:(nonnull id<NSValidatedUserInterfaceItem>)item { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
++ (void)restoreWindowWithIdentifier:(nonnull NSUserInterfaceItemIdentifier)identifier state:(nonnull NSCoder *)state completionHandler:(nonnull void (^)(NSWindow * _Nullable __strong, NSError * _Nullable __strong))completionHandler { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSDraggingImageComponent
@@ -1090,11 +1699,14 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @implementation NSFilePromiseProvider
 - (nonnull instancetype)initWithFileType:(nonnull NSString *)fileType delegate:(nonnull id<NSFilePromiseProviderDelegate>)delegate { AppKitPlaceholder(__func__); }
 - (nonnull instancetype)init { AppKitPlaceholder(__func__); }
+- (nonnull NSArray<NSPasteboardType> *)writableTypesForPasteboard:(nonnull NSPasteboard *)pasteboard { AppKitPlaceholder(__func__); }
+- (nullable id)pasteboardPropertyListForType:(nonnull NSPasteboardType)type { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSFilePromiseReceiver
 + (NSArray<NSString *> *)readableDraggedTypes { AppKitPlaceholder(__func__); }
 - (void)receivePromisedFilesAtDestination:(nonnull NSURL *)destinationDir options:(nonnull NSDictionary *)options operationQueue:(nonnull NSOperationQueue *)operationQueue reader:(nonnull void (^)(NSURL * _Nonnull __strong, NSError * _Nullable __strong))reader { AppKitPlaceholder(__func__); }
++ (nonnull NSArray<NSPasteboardType> *)readableTypesForPasteboard:(nonnull NSPasteboard *)pasteboard { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSEPSImageRep
@@ -1117,6 +1729,9 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)drawInBezierPath:(nonnull NSBezierPath *)path relativeCenterPosition:(NSPoint)relativeCenterPosition { AppKitPlaceholder(__func__); }
 - (void)getColor:(NSColor * _Nonnull __autoreleasing * _Nullable)color location:(nullable CGFloat *)location atIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
 - (nonnull NSColor *)interpolatedColorAtLocation:(CGFloat)location { AppKitPlaceholder(__func__); }
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
++ (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSGroupTouchBarItem
@@ -1129,6 +1744,7 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (nonnull instancetype)initWithTarget:(nullable id)target action:(nullable SEL)action { AppKitPlaceholder(__func__); }
 - (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 - (NSPoint)locationInView:(nullable NSView *)view { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSClickGestureRecognizer
@@ -1156,6 +1772,9 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (nonnull NSLayoutConstraint *)constraintEqualToAnchor:(nonnull NSLayoutAnchor<id> *)anchor constant:(CGFloat)c { AppKitPlaceholder(__func__); }
 - (nonnull NSLayoutConstraint *)constraintGreaterThanOrEqualToAnchor:(nonnull NSLayoutAnchor<id> *)anchor constant:(CGFloat)c { AppKitPlaceholder(__func__); }
 - (nonnull NSLayoutConstraint *)constraintLessThanOrEqualToAnchor:(nonnull NSLayoutAnchor<id> *)anchor constant:(CGFloat)c { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSLayoutXAxisAnchor
@@ -1189,10 +1808,17 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 + (nonnull instancetype)constraintWithItem:(nonnull id)view1 attribute:(NSLayoutAttribute)attr1 relatedBy:(NSLayoutRelation)relation toItem:(nullable id)view2 attribute:(NSLayoutAttribute)attr2 multiplier:(CGFloat)multiplier constant:(CGFloat)c { AppKitPlaceholder(__func__); }
 + (void)activateConstraints:(nonnull NSArray<NSLayoutConstraint *> *)constraints { AppKitPlaceholder(__func__); }
 + (void)deactivateConstraints:(nonnull NSArray<NSLayoutConstraint *> *)constraints { AppKitPlaceholder(__func__); }
+- (nonnull instancetype)animator { AppKitPlaceholder(__func__); }
+- (NSDictionary<NSAnimatablePropertyKey,id> *)animations { AppKitPlaceholder(__func__); }
+- (void)setAnimations:(NSDictionary<NSAnimatablePropertyKey,id> *)value { AppKitPlaceholder(__func__); }
+- (nullable id)animationForKey:(nonnull NSAnimatablePropertyKey)key { AppKitPlaceholder(__func__); }
++ (nullable id)defaultAnimationForKey:(nonnull NSAnimatablePropertyKey)key { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSLayoutGuide
 - (nonnull NSArray<NSLayoutConstraint *> *)constraintsAffectingLayoutForOrientation:(NSLayoutConstraintOrientation)orientation { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSImageSymbolConfiguration
@@ -1209,6 +1835,10 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 + (nonnull instancetype)configurationWithVariableValueMode:(NSImageSymbolVariableValueMode)variableValueMode { AppKitPlaceholder(__func__); }
 + (nonnull instancetype)configurationWithColorRenderingMode:(NSImageSymbolColorRenderingMode)mode { AppKitPlaceholder(__func__); }
 - (nonnull instancetype)configurationByApplyingConfiguration:(nonnull NSImageSymbolConfiguration *)configuration { AppKitPlaceholder(__func__); }
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
++ (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSImageCell
@@ -1226,6 +1856,7 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (nonnull instancetype)init { AppKitPlaceholder(__func__); }
 - (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 - (nullable __kindof NSScrubberSelectionView *)makeSelectionView { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSScrubber
@@ -1261,6 +1892,7 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 
 @implementation NSScrubberLayoutAttributes
 + (nonnull instancetype)layoutAttributesForItemAtIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSScrubberLayout
@@ -1272,6 +1904,7 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (nullable __kindof NSScrubberLayoutAttributes *)layoutAttributesForItemAtIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
 - (nonnull NSSet<__kindof NSScrubberLayoutAttributes *> *)layoutAttributesForItemsInRect:(NSRect)rect { AppKitPlaceholder(__func__); }
 - (BOOL)shouldInvalidateLayoutForChangeFromVisibleRect:(NSRect)fromVisibleRect toVisibleRect:(NSRect)toVisibleRect { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSScrubberFlowLayout
@@ -1302,6 +1935,282 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 
 @implementation NSSliderAccessory
 + (nonnull NSSliderAccessory *)accessoryWithImage:(nonnull NSImage *)image { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityElement:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSRect)accessibilityFrame { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFrame:(NSRect)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityFocused { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFocused:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSPoint)accessibilityActivationPoint { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityActivationPoint:(NSPoint)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityTopLevelUIElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityTopLevelUIElement:(id)value { AppKitPlaceholder(__func__); }
+- (NSURL *)accessibilityURL { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityURL:(NSURL *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityValue:(id)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityValueDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityValueDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityVisibleChildren { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleChildren:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilitySubrole)accessibilitySubrole { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySubrole:(NSAccessibilitySubrole)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityTitle { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityTitle:(NSString *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityTitleUIElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityTitleUIElement:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityNextContents { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityNextContents:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityOrientation)accessibilityOrientation { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityOrientation:(NSAccessibilityOrientation)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityOverflowButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityOverflowButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityParent { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityParent:(id)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityPlaceholderValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityPlaceholderValue:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityPreviousContents { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityPreviousContents:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityRole)accessibilityRole { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRole:(NSAccessibilityRole)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityRoleDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRoleDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilitySearchButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySearchButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilitySearchMenu { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySearchMenu:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilitySelected { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelected:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySelectedChildren { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedChildren:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityServesAsTitleForUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityServesAsTitleForUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityShownMenu { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityShownMenu:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMinValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMinValue:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMaxValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMaxValue:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityLinkedUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityLinkedUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityWindow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityWindow:(id)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityIdentifier { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityIdentifier:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityHelp { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHelp:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityFilename { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFilename:(NSString *)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityExpanded { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityExpanded:(BOOL)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityEdited { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityEdited:(BOOL)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityEnabled { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityEnabled:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityChildren { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityChildren:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray<id<NSAccessibilityElement>> *)accessibilityChildrenInNavigationOrder { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityChildrenInNavigationOrder:(NSArray<id<NSAccessibilityElement>> *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityClearButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityClearButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityCancelButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCancelButton:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityProtectedContent { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityProtectedContent:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityContents { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityContents:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityLabel { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityLabel:(NSString *)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityAlternateUIVisible { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityAlternateUIVisible:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySharedFocusElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySharedFocusElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityRequired { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRequired:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSAccessibilityCustomRotor *> *)accessibilityCustomRotors { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCustomRotors:(NSArray<NSAccessibilityCustomRotor *> *)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSString *> *)accessibilityUserInputLabels { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityUserInputLabels:(NSArray<NSString *> *)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSAttributedString *> *)accessibilityAttributedUserInputLabels { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityAttributedUserInputLabels:(NSArray<NSAttributedString *> *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityApplicationFocusedUIElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityApplicationFocusedUIElement:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMainWindow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMainWindow:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityHidden { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHidden:(BOOL)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityFrontmost { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFrontmost:(BOOL)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityFocusedWindow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFocusedWindow:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityWindows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityWindows:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityExtrasMenuBar { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityExtrasMenuBar:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMenuBar { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMenuBar:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityColumnTitles { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumnTitles:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityOrderedByRow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityOrderedByRow:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityUnits)accessibilityHorizontalUnits { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHorizontalUnits:(NSAccessibilityUnits)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityUnits)accessibilityVerticalUnits { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVerticalUnits:(NSAccessibilityUnits)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityHorizontalUnitDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHorizontalUnitDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityVerticalUnitDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVerticalUnitDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSPoint)accessibilityLayoutPointForScreenPoint:(NSPoint)point { AppKitPlaceholder(__func__); }
+- (NSSize)accessibilityLayoutSizeForScreenSize:(NSSize)size { AppKitPlaceholder(__func__); }
+- (NSPoint)accessibilityScreenPointForLayoutPoint:(NSPoint)point { AppKitPlaceholder(__func__); }
+- (NSSize)accessibilityScreenSizeForLayoutSize:(NSSize)size { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityHandles { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHandles:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityWarningValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityWarningValue:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityCriticalValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCriticalValue:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityDisclosed { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDisclosed:(BOOL)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityDisclosedByRow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDisclosedByRow:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityDisclosedRows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDisclosedRows:(id)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityDisclosureLevel { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDisclosureLevel:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityMarkerUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMarkerUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMarkerValues { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMarkerValues:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMarkerGroupUIElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMarkerGroupUIElement:(id)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityUnits)accessibilityUnits { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityUnits:(NSAccessibilityUnits)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityUnitDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityUnitDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityRulerMarkerType)accessibilityRulerMarkerType { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRulerMarkerType:(NSAccessibilityRulerMarkerType)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityMarkerTypeDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMarkerTypeDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityHorizontalScrollBar { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHorizontalScrollBar:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityVerticalScrollBar { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVerticalScrollBar:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSNumber *> *)accessibilityAllowedValues { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityAllowedValues:(NSArray<NSNumber *> *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityLabelUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityLabelUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (float)accessibilityLabelValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityLabelValue:(float)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySplitters { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySplitters:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityDecrementButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDecrementButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityIncrementButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityIncrementButton:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityTabs { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityTabs:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityHeader { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHeader:(id)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityColumnCount { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumnCount:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityRowCount { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRowCount:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityIndex { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityIndex:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityColumns { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumns:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityRows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRows:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityVisibleRows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleRows:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySelectedRows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedRows:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityVisibleColumns { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleColumns:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySelectedColumns { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedColumns:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilitySortDirection)accessibilitySortDirection { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySortDirection:(NSAccessibilitySortDirection)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityRowHeaderUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRowHeaderUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySelectedCells { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedCells:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityVisibleCells { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleCells:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityColumnHeaderUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumnHeaderUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (nullable id)accessibilityCellForColumn:(NSInteger)column row:(NSInteger)row { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityRowIndexRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRowIndexRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityColumnIndexRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumnIndexRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityInsertionPointLineNumber { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityInsertionPointLineNumber:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilitySharedCharacterRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySharedCharacterRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySharedTextUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySharedTextUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityVisibleCharacterRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleCharacterRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityNumberOfCharacters { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityNumberOfCharacters:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilitySelectedText { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedText:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilitySelectedTextRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedTextRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSValue *> *)accessibilitySelectedTextRanges { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedTextRanges:(NSArray<NSValue *> *)value { AppKitPlaceholder(__func__); }
+- (nullable NSAttributedString *)accessibilityAttributedStringForRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityRangeForLine:(NSInteger)line { AppKitPlaceholder(__func__); }
+- (nullable NSString *)accessibilityStringForRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityRangeForPosition:(NSPoint)point { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityRangeForIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
+- (NSRect)accessibilityFrameForRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (nullable NSData *)accessibilityRTFForRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityStyleRangeForIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityLineForIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
+- (id)accessibilityToolbarButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityToolbarButton:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityModal { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityModal:(BOOL)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityProxy { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityProxy:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityMain { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMain:(BOOL)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityFullScreenButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFullScreenButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityGrowArea { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityGrowArea:(id)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityDocument { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDocument:(NSString *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityDefaultButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDefaultButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityCloseButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCloseButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityZoomButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityZoomButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMinimizeButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMinimizeButton:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityMinimized { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMinimized:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSAccessibilityCustomAction *> *)accessibilityCustomActions { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCustomActions:(NSArray<NSAccessibilityCustomAction *> *)value { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformCancel { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformConfirm { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformDecrement { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformDelete { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformIncrement { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformPick { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformPress { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformRaise { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformShowAlternateUI { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformShowDefaultUI { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformShowMenu { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilitySelectorAllowed:(nonnull SEL)selector { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSSliderAccessoryBehavior
@@ -1311,6 +2220,9 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 + (nonnull NSSliderAccessoryBehavior *)behaviorWithTarget:(nullable id)target action:(nonnull SEL)action { AppKitPlaceholder(__func__); }
 + (nonnull NSSliderAccessoryBehavior *)behaviorWithHandler:(nonnull void (^)(NSSliderAccessory * _Nonnull __strong))handler { AppKitPlaceholder(__func__); }
 - (void)handleAction:(nonnull NSSliderAccessory *)sender { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSSliderTouchBarItem
@@ -1411,6 +2323,13 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)addBottomAlignedAccessoryViewController:(nonnull NSSplitViewItemAccessoryViewController *)childViewController { AppKitPlaceholder(__func__); }
 - (void)insertBottomAlignedAccessoryViewController:(nonnull NSSplitViewItemAccessoryViewController *)childViewController atIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
 - (void)removeBottomAlignedAccessoryViewControllerAtIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
+- (nonnull instancetype)animator { AppKitPlaceholder(__func__); }
+- (NSDictionary<NSAnimatablePropertyKey,id> *)animations { AppKitPlaceholder(__func__); }
+- (void)setAnimations:(NSDictionary<NSAnimatablePropertyKey,id> *)value { AppKitPlaceholder(__func__); }
+- (nullable id)animationForKey:(nonnull NSAnimatablePropertyKey)key { AppKitPlaceholder(__func__); }
++ (nullable id)defaultAnimationForKey:(nonnull NSAnimatablePropertyKey)key { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSSplitViewController
@@ -1438,6 +2357,11 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)viewDidAppear { AppKitPlaceholder(__func__); }
 - (void)viewWillDisappear { AppKitPlaceholder(__func__); }
 - (void)viewDidDisappear { AppKitPlaceholder(__func__); }
+- (nonnull instancetype)animator { AppKitPlaceholder(__func__); }
+- (NSDictionary<NSAnimatablePropertyKey,id> *)animations { AppKitPlaceholder(__func__); }
+- (void)setAnimations:(NSDictionary<NSAnimatablePropertyKey,id> *)value { AppKitPlaceholder(__func__); }
+- (nullable id)animationForKey:(nonnull NSAnimatablePropertyKey)key { AppKitPlaceholder(__func__); }
++ (nullable id)defaultAnimationForKey:(nonnull NSAnimatablePropertyKey)key { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSSavePanel
@@ -1478,6 +2402,9 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)detectPatternsForPatterns:(nonnull NSSet<NSPasteboardDetectionPattern> *)patterns completionHandler:(nonnull void (^)(NSSet<NSPasteboardDetectionPattern> * _Nullable __strong, NSError * _Nullable __strong))completionHandler { AppKitPlaceholder(__func__); }
 - (void)detectValuesForPatterns:(nonnull NSSet<NSPasteboardDetectionPattern> *)patterns completionHandler:(nonnull void (^)(NSDictionary<NSPasteboardDetectionPattern,id> * _Nullable __strong, NSError * _Nullable __strong))completionHandler { AppKitPlaceholder(__func__); }
 - (void)detectMetadataForTypes:(nonnull NSSet<NSPasteboardMetadataType> *)types completionHandler:(nonnull void (^)(NSDictionary<NSPasteboardMetadataType,id> * _Nullable __strong, NSError * _Nullable __strong))completionHandler { AppKitPlaceholder(__func__); }
++ (nonnull NSArray<NSPasteboardType> *)readableTypesForPasteboard:(nonnull NSPasteboard *)pasteboard { AppKitPlaceholder(__func__); }
+- (nonnull NSArray<NSPasteboardType> *)writableTypesForPasteboard:(nonnull NSPasteboard *)pasteboard { AppKitPlaceholder(__func__); }
+- (nullable id)pasteboardPropertyListForType:(nonnull NSPasteboardType)type { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSPopoverTouchBarItem
@@ -1588,6 +2515,9 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @end
 
 @implementation NSPDFInfo
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSPDFPanel
@@ -1626,6 +2556,7 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)cancelFindIndicator { AppKitPlaceholder(__func__); }
 + (void)drawIncrementalMatchHighlightInRect:(NSRect)rect { AppKitPlaceholder(__func__); }
 - (void)noteClientStringWillChange { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSScrollView
@@ -1640,6 +2571,11 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)magnifyToFitRect:(NSRect)rect { AppKitPlaceholder(__func__); }
 - (void)setMagnification:(CGFloat)magnification centeredAtPoint:(NSPoint)point { AppKitPlaceholder(__func__); }
 - (void)addFloatingSubview:(nonnull NSView *)view forAxis:(NSEventGestureAxis)axis { AppKitPlaceholder(__func__); }
+- (NSView *)findBarView { AppKitPlaceholder(__func__); }
+- (void)setFindBarView:(NSView *)value { AppKitPlaceholder(__func__); }
+- (BOOL)isFindBarVisible { AppKitPlaceholder(__func__); }
+- (void)setFindBarVisible:(BOOL)value { AppKitPlaceholder(__func__); }
+- (void)findBarViewDidChangeHeight { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSSegmentedControl
@@ -1700,6 +2636,10 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (nonnull instancetype)initWithDisabledMode:(NSSharingCollaborationMode)disabledMode alertTitle:(nonnull NSString *)alertTitle alertMessage:(nonnull NSString *)alertMessage { AppKitPlaceholder(__func__); }
 - (nonnull instancetype)initWithDisabledMode:(NSSharingCollaborationMode)disabledMode alertTitle:(nonnull NSString *)alertTitle alertMessage:(nonnull NSString *)alertMessage alertDismissButtonTitle:(nonnull NSString *)alertDismissButtonTitle { AppKitPlaceholder(__func__); }
 - (nonnull instancetype)initWithDisabledMode:(NSSharingCollaborationMode)disabledMode alertTitle:(nonnull NSString *)alertTitle alertMessage:(nonnull NSString *)alertMessage alertDismissButtonTitle:(nonnull NSString *)alertDismissButtonTitle alertRecoverySuggestionButtonTitle:(nonnull NSString *)alertRecoverySuggestionButtonTitle alertRecoverySuggestionButtonLaunchURL:(nonnull NSURL *)alertRecoverySuggestionButtonLaunchURL { AppKitPlaceholder(__func__); }
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
++ (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSSliderCell
@@ -1756,15 +2696,21 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @implementation NSGridRow
 - (nonnull NSGridCell *)cellAtIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
 - (void)mergeCellsInRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSGridColumn
 - (nonnull NSGridCell *)cellAtIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
 - (void)mergeCellsInRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSGridCell
 + (NSView *)emptyContentView { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSTextCheckingController
@@ -1795,6 +2741,9 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)processEditing { AppKitPlaceholder(__func__); }
 - (void)invalidateAttributesInRange:(NSRange)range { AppKitPlaceholder(__func__); }
 - (void)ensureAttributesAreFixedInRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
++ (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSGlyphGenerator
@@ -1891,12 +2840,19 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)addTemporaryAttribute:(nonnull NSAttributedStringKey)attrName value:(nonnull id)value forCharacterRange:(NSRange)charRange { AppKitPlaceholder(__func__); }
 - (CGFloat)defaultLineHeightForFont:(nonnull NSFont *)theFont { AppKitPlaceholder(__func__); }
 - (CGFloat)defaultBaselineOffsetForFont:(nonnull NSFont *)theFont { AppKitPlaceholder(__func__); }
+- (nonnull NSAttributedString *)attributedString { AppKitPlaceholder(__func__); }
+- (NSUInteger)layoutOptions { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
++ (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSTextContainer
 - (nonnull instancetype)initWithSize:(CGSize)size { AppKitPlaceholder(__func__); }
 - (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 - (CGRect)lineFragmentRectForProposedRect:(CGRect)proposedRect atIndex:(NSUInteger)characterIndex writingDirection:(NSWritingDirection)baseWritingDirection remainingRect:(nullable CGRect *)remainingRect { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
++ (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
+- (NSTextLayoutOrientation)layoutOrientation { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSTokenFieldCell
@@ -1923,6 +2879,7 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @implementation NSToolbarItem
 - (nonnull instancetype)initWithItemIdentifier:(nonnull NSToolbarItemIdentifier)itemIdentifier { AppKitPlaceholder(__func__); }
 - (void)validate { AppKitPlaceholder(__func__); }
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSTrackingSeparatorToolbarItem
@@ -1933,6 +2890,7 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 + (nonnull NSViewCornerRadius *)fixedRadius:(CGFloat)radius { AppKitPlaceholder(__func__); }
 + (nonnull NSViewCornerRadius *)containerConcentricRadiusWithMinimum:(CGFloat)minimumRadius { AppKitPlaceholder(__func__); }
 + (NSViewCornerRadius *)containerConcentricRadius { AppKitPlaceholder(__func__); }
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSViewCornerConfiguration
@@ -1951,6 +2909,7 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @end
 
 @implementation NSViewCornerRadii
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSViewLayoutRegion
@@ -2042,6 +3001,18 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (BOOL)wantsToHandleMouseEvents { AppKitPlaceholder(__func__); }
 - (BOOL)handleMouseEvent:(null_unspecified NSEvent *)mouseEvent { AppKitPlaceholder(__func__); }
 - (BOOL)wantsToDelayTextChangeNotifications { AppKitPlaceholder(__func__); }
+- (void)insertText:(id)string { AppKitPlaceholder(__func__); }
+- (void)doCommandBySelector:(SEL)selector { AppKitPlaceholder(__func__); }
+- (void)setMarkedText:(id)string selectedRange:(NSRange)selRange { AppKitPlaceholder(__func__); }
+- (void)unmarkText { AppKitPlaceholder(__func__); }
+- (BOOL)hasMarkedText { AppKitPlaceholder(__func__); }
+- (NSInteger)conversationIdentifier { AppKitPlaceholder(__func__); }
+- (NSAttributedString *)attributedSubstringFromRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (NSRange)markedRange { AppKitPlaceholder(__func__); }
+- (NSRange)selectedRange { AppKitPlaceholder(__func__); }
+- (NSRect)firstRectForCharacterRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (NSUInteger)characterIndexForPoint:(NSPoint)point { AppKitPlaceholder(__func__); }
+- (NSArray *)validAttributesForMarkedText { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSTextAttachmentViewProvider
@@ -2051,6 +3022,15 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @end
 
 @implementation NSTextAttachmentCell
+- (BOOL)wantsToTrackMouse { AppKitPlaceholder(__func__); }
+- (NSPoint)cellBaselineOffset { AppKitPlaceholder(__func__); }
+- (NSTextAttachment *)attachment { AppKitPlaceholder(__func__); }
+- (void)setAttachment:(NSTextAttachment *)value { AppKitPlaceholder(__func__); }
+- (void)drawWithFrame:(NSRect)cellFrame inView:(nullable NSView *)controlView characterIndex:(NSUInteger)charIndex { AppKitPlaceholder(__func__); }
+- (void)drawWithFrame:(NSRect)cellFrame inView:(nullable NSView *)controlView characterIndex:(NSUInteger)charIndex layoutManager:(nonnull NSLayoutManager *)layoutManager { AppKitPlaceholder(__func__); }
+- (BOOL)wantsToTrackMouseForEvent:(nonnull NSEvent *)theEvent inRect:(NSRect)cellFrame ofView:(nullable NSView *)controlView atCharacterIndex:(NSUInteger)charIndex { AppKitPlaceholder(__func__); }
+- (BOOL)trackMouse:(nonnull NSEvent *)theEvent inRect:(NSRect)cellFrame ofView:(nullable NSView *)controlView atCharacterIndex:(NSUInteger)charIndex untilMouseUp:(BOOL)flag { AppKitPlaceholder(__func__); }
+- (NSRect)cellFrameForTextContainer:(nonnull NSTextContainer *)textContainer proposedLineFragment:(NSRect)lineFrag glyphPosition:(NSPoint)position characterIndex:(NSUInteger)charIndex { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSTextViewportLayoutController
@@ -2115,6 +3095,25 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (NSUInteger)characterIndexForInsertionAtPoint:(NSPoint)point { AppKitPlaceholder(__func__); }
 + (BOOL)stronglyReferencesTextStorage { AppKitPlaceholder(__func__); }
 - (BOOL)performValidatedReplacementInRange:(NSRange)range withAttributedString:(nonnull NSAttributedString *)attributedString { AppKitPlaceholder(__func__); }
+- (NSDragOperation)draggingSession:(nonnull NSDraggingSession *)session sourceOperationMaskForDraggingContext:(NSDraggingContext)context { AppKitPlaceholder(__func__); }
+- (NSTextContentType)contentType { AppKitPlaceholder(__func__); }
+- (void)setContentType:(NSTextContentType)value { AppKitPlaceholder(__func__); }
+- (void)doCommandBySelector:(SEL)selector { AppKitPlaceholder(__func__); }
+- (void)setMarkedText:(id)string selectedRange:(NSRange)selRange { AppKitPlaceholder(__func__); }
+- (void)unmarkText { AppKitPlaceholder(__func__); }
+- (BOOL)hasMarkedText { AppKitPlaceholder(__func__); }
+- (NSInteger)conversationIdentifier { AppKitPlaceholder(__func__); }
+- (NSAttributedString *)attributedSubstringFromRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (NSRange)markedRange { AppKitPlaceholder(__func__); }
+- (NSRect)firstRectForCharacterRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (NSUInteger)characterIndexForPoint:(NSPoint)point { AppKitPlaceholder(__func__); }
+- (NSArray *)validAttributesForMarkedText { AppKitPlaceholder(__func__); }
+- (void)insertText:(nonnull id)string replacementRange:(NSRange)replacementRange { AppKitPlaceholder(__func__); }
+- (void)setMarkedText:(nonnull id)string selectedRange:(NSRange)selectedRange replacementRange:(NSRange)replacementRange { AppKitPlaceholder(__func__); }
+- (nullable NSAttributedString *)attributedSubstringForProposedRange:(NSRange)range actualRange:(nullable NSRangePointer)actualRange { AppKitPlaceholder(__func__); }
+- (NSRect)firstRectForCharacterRange:(NSRange)range actualRange:(nullable NSRangePointer)actualRange { AppKitPlaceholder(__func__); }
+- (NSTextLayoutOrientation)layoutOrientation { AppKitPlaceholder(__func__); }
+- (BOOL)validateUserInterfaceItem:(nonnull id<NSValidatedUserInterfaceItem>)item { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSTableView
@@ -2175,6 +3174,8 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)registerNib:(nullable NSNib *)nib forIdentifier:(nonnull NSUserInterfaceItemIdentifier)identifier { AppKitPlaceholder(__func__); }
 - (void)didAddRowView:(nonnull NSTableRowView *)rowView forRow:(NSInteger)row { AppKitPlaceholder(__func__); }
 - (void)didRemoveRowView:(nonnull NSTableRowView *)rowView forRow:(NSInteger)row { AppKitPlaceholder(__func__); }
+- (NSDragOperation)draggingSession:(nonnull NSDraggingSession *)session sourceOperationMaskForDraggingContext:(NSDraggingContext)context { AppKitPlaceholder(__func__); }
+- (BOOL)validateUserInterfaceItem:(nonnull id<NSValidatedUserInterfaceItem>)item { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSTableCellView
@@ -2184,6 +3185,7 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (nonnull instancetype)initWithIdentifier:(nonnull NSUserInterfaceItemIdentifier)identifier { AppKitPlaceholder(__func__); }
 - (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 - (void)sizeToFit { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSTableHeaderCell
@@ -2217,6 +3219,7 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 
 @implementation NSTableViewRowAction
 + (nonnull instancetype)rowActionWithStyle:(NSTableViewRowActionStyle)style title:(nonnull NSString *)title handler:(nonnull void (^)(NSTableViewRowAction * _Nonnull __strong, NSInteger))handler { AppKitPlaceholder(__func__); }
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSOutlineView
@@ -2250,6 +3253,8 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (nonnull instancetype)initWithRange:(nonnull NSTextRange *)range affinity:(NSTextSelectionAffinity)affinity granularity:(NSTextSelectionGranularity)granularity { AppKitPlaceholder(__func__); }
 - (nonnull instancetype)initWithLocation:(nonnull id<NSTextLocation>)location affinity:(NSTextSelectionAffinity)affinity { AppKitPlaceholder(__func__); }
 - (nonnull NSTextSelection *)textSelectionWithTextRanges:(nonnull NSArray<NSTextRange *> *)textRanges { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
++ (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSTextSelectionNavigation
@@ -2268,6 +3273,24 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 
 @implementation NSInputServer
 - (nonnull instancetype)initWithDelegate:(null_unspecified id)delegate name:(null_unspecified NSString *)name { AppKitPlaceholder(__func__); }
+- (BOOL)mouseDownOnCharacterIndex:(NSUInteger)index atCoordinate:(NSPoint)point withModifier:(NSUInteger)flags client:(id)sender { AppKitPlaceholder(__func__); }
+- (BOOL)mouseDraggedOnCharacterIndex:(NSUInteger)index atCoordinate:(NSPoint)point withModifier:(NSUInteger)flags client:(id)sender { AppKitPlaceholder(__func__); }
+- (void)mouseUpOnCharacterIndex:(NSUInteger)index atCoordinate:(NSPoint)point withModifier:(NSUInteger)flags client:(id)sender { AppKitPlaceholder(__func__); }
+- (void)insertText:(id)string client:(id)sender { AppKitPlaceholder(__func__); }
+- (void)doCommandBySelector:(SEL)selector client:(id)sender { AppKitPlaceholder(__func__); }
+- (void)markedTextAbandoned:(nullable id)sender { AppKitPlaceholder(__func__); }
+- (void)markedTextSelectionChanged:(NSRange)newSel client:(id)sender { AppKitPlaceholder(__func__); }
+- (void)terminate:(nullable id)sender { AppKitPlaceholder(__func__); }
+- (BOOL)canBeDisabled { AppKitPlaceholder(__func__); }
+- (BOOL)wantsToInterpretAllKeystrokes { AppKitPlaceholder(__func__); }
+- (BOOL)wantsToHandleMouseEvents { AppKitPlaceholder(__func__); }
+- (BOOL)wantsToDelayTextChangeNotifications { AppKitPlaceholder(__func__); }
+- (void)inputClientBecomeActive:(nullable id)sender { AppKitPlaceholder(__func__); }
+- (void)inputClientResignActive:(nullable id)sender { AppKitPlaceholder(__func__); }
+- (void)inputClientEnabled:(nullable id)sender { AppKitPlaceholder(__func__); }
+- (void)inputClientDisabled:(nullable id)sender { AppKitPlaceholder(__func__); }
+- (void)activeConversationWillChange:(id)sender fromOldConversation:(NSInteger)oldConversation { AppKitPlaceholder(__func__); }
+- (void)activeConversationChanged:(id)sender toNewConversation:(NSInteger)newConversation { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSStringDrawingContext
@@ -2278,6 +3301,8 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 - (void)drawRect:(NSRect)rect { AppKitPlaceholder(__func__); }
 - (BOOL)trackMouse:(nonnull NSEvent *)mouseDownEvent adding:(BOOL)isAdding { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSRulerView
@@ -2345,6 +3370,8 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (nonnull instancetype)initWithIdentifier:(nullable id)identifier { AppKitPlaceholder(__func__); }
 - (void)drawLabel:(BOOL)shouldTruncateLabel inRect:(NSRect)labelRect { AppKitPlaceholder(__func__); }
 - (NSSize)sizeOfLabel:(BOOL)computeMin { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSPICTImageRep
@@ -2384,6 +3411,13 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (BOOL)stop { AppKitPlaceholder(__func__); }
 - (void)setChannelMapping:(null_unspecified NSArray *)channelMapping { AppKitPlaceholder(__func__); }
 - (null_unspecified NSArray *)channelMapping { AppKitPlaceholder(__func__); }
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
++ (nonnull NSArray<NSPasteboardType> *)readableTypesForPasteboard:(nonnull NSPasteboard *)pasteboard { AppKitPlaceholder(__func__); }
+- (nonnull NSArray<NSPasteboardType> *)writableTypesForPasteboard:(nonnull NSPasteboard *)pasteboard { AppKitPlaceholder(__func__); }
+- (nullable id)pasteboardPropertyListForType:(nonnull NSPasteboardType)type { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
++ (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSMovie
@@ -2391,6 +3425,7 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (nullable instancetype)init { AppKitPlaceholder(__func__); }
 - (nullable instancetype)initWithMovie:(nonnull QTMovie *)movie { AppKitPlaceholder(__func__); }
 - (nullable QTMovie *)QTMovie { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSPDFImageRep
@@ -2406,6 +3441,280 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)open:(nullable id)sender { AppKitPlaceholder(__func__); }
 - (void)close:(nullable id)sender { AppKitPlaceholder(__func__); }
 - (void)toggle:(nullable id)sender { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityElement:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSRect)accessibilityFrame { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFrame:(NSRect)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityFocused { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFocused:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSPoint)accessibilityActivationPoint { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityActivationPoint:(NSPoint)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityTopLevelUIElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityTopLevelUIElement:(id)value { AppKitPlaceholder(__func__); }
+- (NSURL *)accessibilityURL { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityURL:(NSURL *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityValue:(id)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityValueDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityValueDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityVisibleChildren { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleChildren:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilitySubrole)accessibilitySubrole { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySubrole:(NSAccessibilitySubrole)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityTitle { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityTitle:(NSString *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityTitleUIElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityTitleUIElement:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityNextContents { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityNextContents:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityOrientation)accessibilityOrientation { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityOrientation:(NSAccessibilityOrientation)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityOverflowButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityOverflowButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityParent { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityParent:(id)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityPlaceholderValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityPlaceholderValue:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityPreviousContents { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityPreviousContents:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityRole)accessibilityRole { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRole:(NSAccessibilityRole)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityRoleDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRoleDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilitySearchButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySearchButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilitySearchMenu { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySearchMenu:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilitySelected { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelected:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySelectedChildren { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedChildren:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityServesAsTitleForUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityServesAsTitleForUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityShownMenu { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityShownMenu:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMinValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMinValue:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMaxValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMaxValue:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityLinkedUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityLinkedUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityWindow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityWindow:(id)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityIdentifier { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityIdentifier:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityHelp { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHelp:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityFilename { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFilename:(NSString *)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityExpanded { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityExpanded:(BOOL)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityEdited { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityEdited:(BOOL)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityEnabled { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityEnabled:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityChildren { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityChildren:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray<id<NSAccessibilityElement>> *)accessibilityChildrenInNavigationOrder { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityChildrenInNavigationOrder:(NSArray<id<NSAccessibilityElement>> *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityClearButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityClearButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityCancelButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCancelButton:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityProtectedContent { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityProtectedContent:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityContents { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityContents:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityLabel { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityLabel:(NSString *)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityAlternateUIVisible { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityAlternateUIVisible:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySharedFocusElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySharedFocusElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityRequired { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRequired:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSAccessibilityCustomRotor *> *)accessibilityCustomRotors { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCustomRotors:(NSArray<NSAccessibilityCustomRotor *> *)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSString *> *)accessibilityUserInputLabels { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityUserInputLabels:(NSArray<NSString *> *)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSAttributedString *> *)accessibilityAttributedUserInputLabels { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityAttributedUserInputLabels:(NSArray<NSAttributedString *> *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityApplicationFocusedUIElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityApplicationFocusedUIElement:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMainWindow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMainWindow:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityHidden { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHidden:(BOOL)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityFrontmost { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFrontmost:(BOOL)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityFocusedWindow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFocusedWindow:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityWindows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityWindows:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityExtrasMenuBar { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityExtrasMenuBar:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMenuBar { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMenuBar:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityColumnTitles { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumnTitles:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityOrderedByRow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityOrderedByRow:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityUnits)accessibilityHorizontalUnits { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHorizontalUnits:(NSAccessibilityUnits)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityUnits)accessibilityVerticalUnits { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVerticalUnits:(NSAccessibilityUnits)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityHorizontalUnitDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHorizontalUnitDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityVerticalUnitDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVerticalUnitDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSPoint)accessibilityLayoutPointForScreenPoint:(NSPoint)point { AppKitPlaceholder(__func__); }
+- (NSSize)accessibilityLayoutSizeForScreenSize:(NSSize)size { AppKitPlaceholder(__func__); }
+- (NSPoint)accessibilityScreenPointForLayoutPoint:(NSPoint)point { AppKitPlaceholder(__func__); }
+- (NSSize)accessibilityScreenSizeForLayoutSize:(NSSize)size { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityHandles { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHandles:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityWarningValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityWarningValue:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityCriticalValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCriticalValue:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityDisclosed { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDisclosed:(BOOL)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityDisclosedByRow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDisclosedByRow:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityDisclosedRows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDisclosedRows:(id)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityDisclosureLevel { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDisclosureLevel:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityMarkerUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMarkerUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMarkerValues { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMarkerValues:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMarkerGroupUIElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMarkerGroupUIElement:(id)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityUnits)accessibilityUnits { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityUnits:(NSAccessibilityUnits)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityUnitDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityUnitDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityRulerMarkerType)accessibilityRulerMarkerType { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRulerMarkerType:(NSAccessibilityRulerMarkerType)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityMarkerTypeDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMarkerTypeDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityHorizontalScrollBar { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHorizontalScrollBar:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityVerticalScrollBar { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVerticalScrollBar:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSNumber *> *)accessibilityAllowedValues { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityAllowedValues:(NSArray<NSNumber *> *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityLabelUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityLabelUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (float)accessibilityLabelValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityLabelValue:(float)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySplitters { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySplitters:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityDecrementButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDecrementButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityIncrementButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityIncrementButton:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityTabs { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityTabs:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityHeader { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHeader:(id)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityColumnCount { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumnCount:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityRowCount { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRowCount:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityIndex { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityIndex:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityColumns { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumns:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityRows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRows:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityVisibleRows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleRows:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySelectedRows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedRows:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityVisibleColumns { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleColumns:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySelectedColumns { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedColumns:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilitySortDirection)accessibilitySortDirection { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySortDirection:(NSAccessibilitySortDirection)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityRowHeaderUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRowHeaderUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySelectedCells { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedCells:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityVisibleCells { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleCells:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityColumnHeaderUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumnHeaderUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (nullable id)accessibilityCellForColumn:(NSInteger)column row:(NSInteger)row { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityRowIndexRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRowIndexRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityColumnIndexRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumnIndexRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityInsertionPointLineNumber { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityInsertionPointLineNumber:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilitySharedCharacterRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySharedCharacterRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySharedTextUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySharedTextUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityVisibleCharacterRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleCharacterRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityNumberOfCharacters { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityNumberOfCharacters:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilitySelectedText { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedText:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilitySelectedTextRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedTextRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSValue *> *)accessibilitySelectedTextRanges { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedTextRanges:(NSArray<NSValue *> *)value { AppKitPlaceholder(__func__); }
+- (nullable NSAttributedString *)accessibilityAttributedStringForRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityRangeForLine:(NSInteger)line { AppKitPlaceholder(__func__); }
+- (nullable NSString *)accessibilityStringForRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityRangeForPosition:(NSPoint)point { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityRangeForIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
+- (NSRect)accessibilityFrameForRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (nullable NSData *)accessibilityRTFForRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityStyleRangeForIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityLineForIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
+- (id)accessibilityToolbarButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityToolbarButton:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityModal { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityModal:(BOOL)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityProxy { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityProxy:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityMain { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMain:(BOOL)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityFullScreenButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFullScreenButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityGrowArea { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityGrowArea:(id)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityDocument { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDocument:(NSString *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityDefaultButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDefaultButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityCloseButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCloseButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityZoomButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityZoomButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMinimizeButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMinimizeButton:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityMinimized { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMinimized:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSAccessibilityCustomAction *> *)accessibilityCustomActions { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCustomActions:(NSArray<NSAccessibilityCustomAction *> *)value { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformCancel { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformConfirm { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformDecrement { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformDelete { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformIncrement { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformPick { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformPress { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformRaise { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformShowAlternateUI { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformShowDefaultUI { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformShowMenu { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilitySelectorAllowed:(nonnull SEL)selector { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSOpenGLPixelFormat
@@ -2415,6 +3724,8 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (null_unspecified NSData *)attributes { AppKitPlaceholder(__func__); }
 - (void)setAttributes:(null_unspecified NSData *)attribs { AppKitPlaceholder(__func__); }
 - (void)getValues:(nonnull GLint *)vals forAttribute:(NSOpenGLPixelFormatAttribute)attrib forVirtualScreen:(GLint)screen { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSOpenGLPixelBuffer
@@ -2437,6 +3748,8 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)setValues:(nonnull const GLint *)vals forParameter:(NSOpenGLContextParameter)param { AppKitPlaceholder(__func__); }
 - (void)getValues:(nonnull GLint *)vals forParameter:(NSOpenGLContextParameter)param { AppKitPlaceholder(__func__); }
 - (void)createTexture:(GLenum)target fromView:(nonnull NSView *)view internalFormat:(GLenum)format { AppKitPlaceholder(__func__); }
+- (void)lock { AppKitPlaceholder(__func__); }
+- (void)unlock { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSOpenGLLayer
@@ -2476,12 +3789,19 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 
 @implementation NSGlyphInfo
 + (nullable NSGlyphInfo *)glyphInfoWithCGGlyph:(CGGlyph)glyph forFont:(nonnull NSFont *)font baseString:(nonnull NSString *)string { AppKitPlaceholder(__func__); }
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
++ (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSShadow
 - (nonnull instancetype)init { AppKitPlaceholder(__func__); }
 - (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 - (void)set { AppKitPlaceholder(__func__); }
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
++ (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSTypesetter
@@ -2532,6 +3852,7 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)discardEditing { AppKitPlaceholder(__func__); }
 - (BOOL)commitEditing { AppKitPlaceholder(__func__); }
 - (void)commitEditingWithDelegate:(nullable id)delegate didCommitSelector:(nullable SEL)didCommitSelector contextInfo:(nullable void *)contextInfo { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSObjectController
@@ -2623,6 +3944,9 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 - (nonnull NSString *)markerForItemNumber:(NSInteger)itemNumber { AppKitPlaceholder(__func__); }
 + (BOOL)includesTextListMarkers { AppKitPlaceholder(__func__); }
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
++ (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSTextBlock
@@ -2647,6 +3971,9 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (NSRect)rectForLayoutAtPoint:(NSPoint)startingPoint inRect:(NSRect)rect textContainer:(nonnull NSTextContainer *)textContainer characterRange:(NSRange)charRange { AppKitPlaceholder(__func__); }
 - (NSRect)boundsRectForContentRect:(NSRect)contentRect inRect:(NSRect)rect textContainer:(nonnull NSTextContainer *)textContainer characterRange:(NSRange)charRange { AppKitPlaceholder(__func__); }
 - (void)drawBackgroundWithFrame:(NSRect)frameRect inView:(nullable NSView *)controlView characterRange:(NSRange)charRange layoutManager:(nonnull NSLayoutManager *)layoutManager { AppKitPlaceholder(__func__); }
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
++ (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSTextTableBlock
@@ -2716,6 +4043,9 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (nonnull instancetype)initWithLeftExpressions:(nonnull NSArray<NSExpression *> *)leftExpressions rightExpressionAttributeType:(NSAttributeType)attributeType modifier:(NSComparisonPredicateModifier)modifier operators:(nonnull NSArray<NSNumber *> *)operators options:(NSUInteger)options { AppKitPlaceholder(__func__); }
 - (nonnull instancetype)initWithCompoundTypes:(nonnull NSArray<NSNumber *> *)compoundTypes { AppKitPlaceholder(__func__); }
 + (nonnull NSArray<NSPredicateEditorRowTemplate *> *)templatesWithAttributeKeyPaths:(nonnull NSArray<NSString *> *)keyPaths inEntityDescription:(nonnull NSEntityDescription *)entityDescription { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSPathCell
@@ -2743,6 +4073,11 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)navigateBack:(nullable id)sender { AppKitPlaceholder(__func__); }
 - (void)navigateForward:(nullable id)sender { AppKitPlaceholder(__func__); }
 - (void)takeSelectedIndexFrom:(nullable id)sender { AppKitPlaceholder(__func__); }
+- (nonnull instancetype)animator { AppKitPlaceholder(__func__); }
+- (NSDictionary<NSAnimatablePropertyKey,id> *)animations { AppKitPlaceholder(__func__); }
+- (void)setAnimations:(NSDictionary<NSAnimatablePropertyKey,id> *)value { AppKitPlaceholder(__func__); }
+- (nullable id)animationForKey:(nonnull NSAnimatablePropertyKey)key { AppKitPlaceholder(__func__); }
++ (nullable id)defaultAnimationForKey:(nonnull NSAnimatablePropertyKey)key { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSTextInputContext
@@ -2763,6 +4098,9 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @implementation NSTextAlternatives
 - (nonnull instancetype)initWithPrimaryString:(nonnull NSString *)primaryString alternativeStrings:(nonnull NSArray<NSString *> *)alternativeStrings { AppKitPlaceholder(__func__); }
 - (void)noteSelectedAlternativeString:(nonnull NSString *)alternativeString { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
++ (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSVisualEffectView
@@ -2778,11 +4116,17 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)viewWillAppear { AppKitPlaceholder(__func__); }
 - (void)viewDidAppear { AppKitPlaceholder(__func__); }
 - (void)viewDidDisappear { AppKitPlaceholder(__func__); }
+- (nonnull instancetype)animator { AppKitPlaceholder(__func__); }
+- (NSDictionary<NSAnimatablePropertyKey,id> *)animations { AppKitPlaceholder(__func__); }
+- (void)setAnimations:(NSDictionary<NSAnimatablePropertyKey,id> *)value { AppKitPlaceholder(__func__); }
+- (nullable id)animationForKey:(nonnull NSAnimatablePropertyKey)key { AppKitPlaceholder(__func__); }
++ (nullable id)defaultAnimationForKey:(nonnull NSAnimatablePropertyKey)key { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSDataAsset
 - (nullable instancetype)initWithName:(nonnull NSDataAssetName)name { AppKitPlaceholder(__func__); }
 - (nullable instancetype)initWithName:(nonnull NSDataAssetName)name bundle:(nonnull NSBundle *)bundle { AppKitPlaceholder(__func__); }
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSHapticFeedbackManager
@@ -2831,6 +4175,10 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 + (NSTintConfiguration *)monochromeTintConfiguration { AppKitPlaceholder(__func__); }
 + (nonnull instancetype)tintConfigurationWithPreferredColor:(nonnull NSColor *)color { AppKitPlaceholder(__func__); }
 + (nonnull instancetype)tintConfigurationWithFixedColor:(nonnull NSColor *)color { AppKitPlaceholder(__func__); }
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
++ (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSSearchToolbarItem
@@ -2858,6 +4206,12 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (nonnull NSArray<NSTextElement *> *)textElementsForRange:(nonnull NSTextRange *)range { AppKitPlaceholder(__func__); }
 - (void)performEditingTransactionUsingBlock:(nonnull void (^)(void))transaction { AppKitPlaceholder(__func__); }
 - (void)recordEditActionInRange:(nonnull NSTextRange *)originalTextRange newTextRange:(nonnull NSTextRange *)newTextRange { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
++ (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
+- (NSTextRange *)documentRange { AppKitPlaceholder(__func__); }
+- (nullable id<NSTextLocation>)enumerateTextElementsFromLocation:(nullable id<NSTextLocation>)textLocation options:(NSTextContentManagerEnumerationOptions)options usingBlock:(nonnull BOOL (^)(NSTextElement * _Nonnull __strong))block { AppKitPlaceholder(__func__); }
+- (void)replaceContentsInRange:(nonnull NSTextRange *)range withTextElements:(nullable NSArray<NSTextElement *> *)textElements { AppKitPlaceholder(__func__); }
+- (void)synchronizeToBackingStore:(nullable void (^)(NSError * _Nullable __strong))completionHandler { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSTextContentStorage
@@ -2866,6 +4220,10 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (nullable id<NSTextLocation>)locationFromLocation:(nonnull id<NSTextLocation>)location withOffset:(NSInteger)offset { AppKitPlaceholder(__func__); }
 - (NSInteger)offsetFromLocation:(nonnull id<NSTextLocation>)from toLocation:(nonnull id<NSTextLocation>)to { AppKitPlaceholder(__func__); }
 - (nullable NSTextRange *)adjustedRangeFromRange:(nonnull NSTextRange *)textRange forEditingTextSelection:(BOOL)forEditingTextSelection { AppKitPlaceholder(__func__); }
+- (NSTextStorage *)textStorage { AppKitPlaceholder(__func__); }
+- (void)setTextStorage:(NSTextStorage *)value { AppKitPlaceholder(__func__); }
+- (void)processEditingForTextStorage:(nonnull NSTextStorage *)textStorage edited:(NSTextStorageEditActions)editMask range:(NSRange)newCharRange changeInLength:(NSInteger)delta invalidatedRange:(NSRange)invalidatedCharRange { AppKitPlaceholder(__func__); }
+- (void)performEditingTransactionForTextStorage:(nonnull NSTextStorage *)textStorage usingBlock:(nonnull void (^)(void))transaction { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSTextElement
@@ -2890,6 +4248,8 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)invalidateLayout { AppKitPlaceholder(__func__); }
 - (void)drawAtPoint:(CGPoint)point inContext:(nonnull CGContextRef)context { AppKitPlaceholder(__func__); }
 - (CGRect)frameForTextAttachmentAtLocation:(nonnull id<NSTextLocation>)location { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
++ (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSTextLayoutManager
@@ -2912,6 +4272,16 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)enumerateTextSegmentsInRange:(nonnull NSTextRange *)textRange type:(NSTextLayoutManagerSegmentType)type options:(NSTextLayoutManagerSegmentOptions)options usingBlock:(nonnull BOOL (^)(NSTextRange * _Nullable __strong, CGRect, CGFloat, NSTextContainer * _Nonnull __strong))block { AppKitPlaceholder(__func__); }
 - (void)replaceContentsInRange:(nonnull NSTextRange *)range withTextElements:(nonnull NSArray<NSTextElement *> *)textElements { AppKitPlaceholder(__func__); }
 - (void)replaceContentsInRange:(nonnull NSTextRange *)range withAttributedString:(nonnull NSAttributedString *)attributedString { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
++ (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
+- (NSTextRange *)documentRange { AppKitPlaceholder(__func__); }
+- (void)enumerateSubstringsFromLocation:(nonnull id<NSTextLocation>)location options:(NSStringEnumerationOptions)options usingBlock:(nonnull void (^)(NSString * _Nullable __strong, NSTextRange * _Nonnull __strong, NSTextRange * _Nullable __strong, BOOL * _Nonnull))block { AppKitPlaceholder(__func__); }
+- (nullable NSTextRange *)textRangeForSelectionGranularity:(NSTextSelectionGranularity)selectionGranularity enclosingLocation:(nonnull id<NSTextLocation>)location { AppKitPlaceholder(__func__); }
+- (nullable id<NSTextLocation>)locationFromLocation:(nonnull id<NSTextLocation>)location withOffset:(NSInteger)offset { AppKitPlaceholder(__func__); }
+- (NSInteger)offsetFromLocation:(nonnull id<NSTextLocation>)from toLocation:(nonnull id<NSTextLocation>)to { AppKitPlaceholder(__func__); }
+- (NSTextSelectionNavigationWritingDirection)baseWritingDirectionAtLocation:(nonnull id<NSTextLocation>)location { AppKitPlaceholder(__func__); }
+- (void)enumerateCaretOffsetsInLineFragmentAtLocation:(nonnull id<NSTextLocation>)location usingBlock:(nonnull void (^)(CGFloat, id<NSTextLocation> _Nonnull __strong, BOOL, BOOL * _Nonnull))block { AppKitPlaceholder(__func__); }
+- (nullable NSTextRange *)lineFragmentRangeForPoint:(CGPoint)point inContainerAtLocation:(nonnull id<NSTextLocation>)location { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSTextLineFragment
@@ -2922,12 +4292,18 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (CGPoint)locationForCharacterAtIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
 - (NSInteger)characterIndexForPoint:(CGPoint)point { AppKitPlaceholder(__func__); }
 - (CGFloat)fractionOfDistanceThroughGlyphForPoint:(CGPoint)point { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
++ (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSAdaptiveImageGlyph
 - (nonnull instancetype)initWithImageContent:(nonnull NSData *)imageContent { AppKitPlaceholder(__func__); }
 - (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 + (UTType *)contentType { AppKitPlaceholder(__func__); }
+- (CGImageRef _Nullable)imageForProposedSize:(CGSize)proposedSize scaleFactor:(CGFloat)scaleFactor imageOffset:(out CGPoint * _Nonnull)outImageOffset imageSize:(out CGSize * _Nonnull)outImageSize { AppKitPlaceholder(__func__); }
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
++ (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSWritingToolsCoordinatorAnimationParameters
@@ -2956,6 +4332,8 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @implementation NSNibConnector
 - (void)replaceObject:(nonnull id)oldObject withObject:(nonnull id)newObject { AppKitPlaceholder(__func__); }
 - (void)establishConnection { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSNibControlConnector
@@ -3481,8 +4859,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 + (nonnull NSCursor *)rowResizeCursorInDirections:(NSVerticalDirections)directions { AppKitPlaceholder(__func__); }
 + (nonnull NSCursor *)frameResizeCursorFromPosition:(NSCursorFrameResizePosition)position inDirections:(NSCursorFrameResizeDirections)directions { AppKitPlaceholder(__func__); }
 - (nonnull instancetype)initWithImage:(nonnull NSImage *)newImage foregroundColorHint:(nullable NSColor *)fg backgroundColorHint:(nullable NSColor *)bg hotSpot:(NSPoint)hotSpot { AppKitPlaceholder(__func__); }
-- (void)setOnMouseExited:(BOOL)flag { AppKitPlaceholder(__func__); }
-- (void)setOnMouseEntered:(BOOL)flag { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSDocument (AppKitPlaceholders)
@@ -5365,6 +6741,1788 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (BOOL)isVoiceOverEnabled { AppKitPlaceholder(__func__); }
 - (BOOL)isSwitchControlEnabled { AppKitPlaceholder(__func__); }
 - (NSArray<NSRunningApplication *> *)runningApplications { AppKitPlaceholder(__func__); }
+@end
+
+@implementation NSBezierPath (AppKitProtocolStubs)
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
++ (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
+@end
+
+@implementation NSCell (AppKitProtocolStubs)
+- (BOOL)isAccessibilityElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityElement:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSRect)accessibilityFrame { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFrame:(NSRect)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityFocused { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFocused:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSPoint)accessibilityActivationPoint { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityActivationPoint:(NSPoint)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityTopLevelUIElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityTopLevelUIElement:(id)value { AppKitPlaceholder(__func__); }
+- (NSURL *)accessibilityURL { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityURL:(NSURL *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityValue:(id)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityValueDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityValueDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityVisibleChildren { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleChildren:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilitySubrole)accessibilitySubrole { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySubrole:(NSAccessibilitySubrole)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityTitle { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityTitle:(NSString *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityTitleUIElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityTitleUIElement:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityNextContents { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityNextContents:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityOrientation)accessibilityOrientation { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityOrientation:(NSAccessibilityOrientation)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityOverflowButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityOverflowButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityParent { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityParent:(id)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityPlaceholderValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityPlaceholderValue:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityPreviousContents { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityPreviousContents:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityRole)accessibilityRole { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRole:(NSAccessibilityRole)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityRoleDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRoleDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilitySearchButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySearchButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilitySearchMenu { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySearchMenu:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilitySelected { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelected:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySelectedChildren { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedChildren:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityServesAsTitleForUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityServesAsTitleForUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityShownMenu { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityShownMenu:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMinValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMinValue:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMaxValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMaxValue:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityLinkedUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityLinkedUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityWindow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityWindow:(id)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityIdentifier { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityIdentifier:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityHelp { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHelp:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityFilename { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFilename:(NSString *)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityExpanded { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityExpanded:(BOOL)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityEdited { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityEdited:(BOOL)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityEnabled { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityEnabled:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityChildren { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityChildren:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray<id<NSAccessibilityElement>> *)accessibilityChildrenInNavigationOrder { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityChildrenInNavigationOrder:(NSArray<id<NSAccessibilityElement>> *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityClearButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityClearButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityCancelButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCancelButton:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityProtectedContent { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityProtectedContent:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityContents { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityContents:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityLabel { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityLabel:(NSString *)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityAlternateUIVisible { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityAlternateUIVisible:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySharedFocusElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySharedFocusElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityRequired { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRequired:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSAccessibilityCustomRotor *> *)accessibilityCustomRotors { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCustomRotors:(NSArray<NSAccessibilityCustomRotor *> *)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSString *> *)accessibilityUserInputLabels { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityUserInputLabels:(NSArray<NSString *> *)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSAttributedString *> *)accessibilityAttributedUserInputLabels { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityAttributedUserInputLabels:(NSArray<NSAttributedString *> *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityApplicationFocusedUIElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityApplicationFocusedUIElement:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMainWindow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMainWindow:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityHidden { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHidden:(BOOL)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityFrontmost { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFrontmost:(BOOL)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityFocusedWindow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFocusedWindow:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityWindows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityWindows:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityExtrasMenuBar { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityExtrasMenuBar:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMenuBar { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMenuBar:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityColumnTitles { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumnTitles:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityOrderedByRow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityOrderedByRow:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityUnits)accessibilityHorizontalUnits { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHorizontalUnits:(NSAccessibilityUnits)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityUnits)accessibilityVerticalUnits { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVerticalUnits:(NSAccessibilityUnits)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityHorizontalUnitDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHorizontalUnitDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityVerticalUnitDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVerticalUnitDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSPoint)accessibilityLayoutPointForScreenPoint:(NSPoint)point { AppKitPlaceholder(__func__); }
+- (NSSize)accessibilityLayoutSizeForScreenSize:(NSSize)size { AppKitPlaceholder(__func__); }
+- (NSPoint)accessibilityScreenPointForLayoutPoint:(NSPoint)point { AppKitPlaceholder(__func__); }
+- (NSSize)accessibilityScreenSizeForLayoutSize:(NSSize)size { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityHandles { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHandles:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityWarningValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityWarningValue:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityCriticalValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCriticalValue:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityDisclosed { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDisclosed:(BOOL)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityDisclosedByRow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDisclosedByRow:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityDisclosedRows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDisclosedRows:(id)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityDisclosureLevel { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDisclosureLevel:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityMarkerUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMarkerUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMarkerValues { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMarkerValues:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMarkerGroupUIElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMarkerGroupUIElement:(id)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityUnits)accessibilityUnits { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityUnits:(NSAccessibilityUnits)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityUnitDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityUnitDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityRulerMarkerType)accessibilityRulerMarkerType { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRulerMarkerType:(NSAccessibilityRulerMarkerType)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityMarkerTypeDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMarkerTypeDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityHorizontalScrollBar { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHorizontalScrollBar:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityVerticalScrollBar { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVerticalScrollBar:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSNumber *> *)accessibilityAllowedValues { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityAllowedValues:(NSArray<NSNumber *> *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityLabelUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityLabelUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (float)accessibilityLabelValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityLabelValue:(float)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySplitters { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySplitters:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityDecrementButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDecrementButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityIncrementButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityIncrementButton:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityTabs { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityTabs:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityHeader { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHeader:(id)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityColumnCount { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumnCount:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityRowCount { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRowCount:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityIndex { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityIndex:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityColumns { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumns:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityRows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRows:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityVisibleRows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleRows:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySelectedRows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedRows:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityVisibleColumns { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleColumns:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySelectedColumns { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedColumns:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilitySortDirection)accessibilitySortDirection { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySortDirection:(NSAccessibilitySortDirection)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityRowHeaderUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRowHeaderUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySelectedCells { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedCells:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityVisibleCells { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleCells:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityColumnHeaderUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumnHeaderUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (nullable id)accessibilityCellForColumn:(NSInteger)column row:(NSInteger)row { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityRowIndexRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRowIndexRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityColumnIndexRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumnIndexRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityInsertionPointLineNumber { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityInsertionPointLineNumber:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilitySharedCharacterRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySharedCharacterRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySharedTextUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySharedTextUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityVisibleCharacterRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleCharacterRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityNumberOfCharacters { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityNumberOfCharacters:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilitySelectedText { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedText:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilitySelectedTextRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedTextRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSValue *> *)accessibilitySelectedTextRanges { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedTextRanges:(NSArray<NSValue *> *)value { AppKitPlaceholder(__func__); }
+- (nullable NSAttributedString *)accessibilityAttributedStringForRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityRangeForLine:(NSInteger)line { AppKitPlaceholder(__func__); }
+- (nullable NSString *)accessibilityStringForRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityRangeForPosition:(NSPoint)point { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityRangeForIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
+- (NSRect)accessibilityFrameForRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (nullable NSData *)accessibilityRTFForRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityStyleRangeForIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityLineForIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
+- (id)accessibilityToolbarButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityToolbarButton:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityModal { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityModal:(BOOL)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityProxy { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityProxy:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityMain { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMain:(BOOL)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityFullScreenButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFullScreenButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityGrowArea { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityGrowArea:(id)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityDocument { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDocument:(NSString *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityDefaultButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDefaultButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityCloseButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCloseButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityZoomButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityZoomButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMinimizeButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMinimizeButton:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityMinimized { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMinimized:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSAccessibilityCustomAction *> *)accessibilityCustomActions { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCustomActions:(NSArray<NSAccessibilityCustomAction *> *)value { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformCancel { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformConfirm { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformDecrement { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformDelete { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformIncrement { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformPick { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformPress { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformRaise { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformShowAlternateUI { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformShowDefaultUI { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformShowMenu { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilitySelectorAllowed:(nonnull SEL)selector { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
+- (NSUserInterfaceItemIdentifier)identifier { AppKitPlaceholder(__func__); }
+- (void)setIdentifier:(NSUserInterfaceItemIdentifier)value { AppKitPlaceholder(__func__); }
+@end
+
+@implementation NSColor (AppKitProtocolStubs)
+- (NSString *)accessibilityName { AppKitPlaceholder(__func__); }
++ (nonnull NSArray<NSPasteboardType> *)readableTypesForPasteboard:(nonnull NSPasteboard *)pasteboard { AppKitPlaceholder(__func__); }
+- (nonnull NSArray<NSPasteboardType> *)writableTypesForPasteboard:(nonnull NSPasteboard *)pasteboard { AppKitPlaceholder(__func__); }
+- (nullable id)pasteboardPropertyListForType:(nonnull NSPasteboardType)type { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
++ (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
+@end
+
+@implementation NSCursor (AppKitProtocolStubs)
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
++ (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
+@end
+
+@implementation NSEvent (AppKitProtocolStubs)
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
+@end
+
+@implementation NSFont (AppKitProtocolStubs)
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
++ (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
+@end
+
+@implementation NSImage (AppKitProtocolStubs)
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
++ (NSArray<NSString *> *)readableTypeIdentifiersForItemProvider { AppKitPlaceholder(__func__); }
++ (nullable instancetype)objectWithItemProviderData:(nonnull NSData *)data typeIdentifier:(nonnull NSString *)typeIdentifier error:(NSError *__autoreleasing _Nullable * _Nullable)outError { AppKitPlaceholder(__func__); }
++ (NSArray<NSString *> *)writableTypeIdentifiersForItemProvider { AppKitPlaceholder(__func__); }
+- (nullable NSProgress *)loadDataWithTypeIdentifier:(nonnull NSString *)typeIdentifier forItemProviderCompletionHandler:(nonnull void (^)(NSData * _Nullable __strong, NSError * _Nullable __strong))completionHandler { AppKitPlaceholder(__func__); }
++ (nonnull NSArray<NSPasteboardType> *)readableTypesForPasteboard:(nonnull NSPasteboard *)pasteboard { AppKitPlaceholder(__func__); }
+- (nonnull NSArray<NSPasteboardType> *)writableTypesForPasteboard:(nonnull NSPasteboard *)pasteboard { AppKitPlaceholder(__func__); }
+- (nullable id)pasteboardPropertyListForType:(nonnull NSPasteboardType)type { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
++ (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
+@end
+
+@implementation NSImageRep (AppKitProtocolStubs)
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
+@end
+
+@implementation NSMenu (AppKitProtocolStubs)
+- (BOOL)isAccessibilityElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityElement:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSRect)accessibilityFrame { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFrame:(NSRect)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityFocused { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFocused:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSPoint)accessibilityActivationPoint { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityActivationPoint:(NSPoint)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityTopLevelUIElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityTopLevelUIElement:(id)value { AppKitPlaceholder(__func__); }
+- (NSURL *)accessibilityURL { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityURL:(NSURL *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityValue:(id)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityValueDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityValueDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityVisibleChildren { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleChildren:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilitySubrole)accessibilitySubrole { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySubrole:(NSAccessibilitySubrole)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityTitle { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityTitle:(NSString *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityTitleUIElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityTitleUIElement:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityNextContents { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityNextContents:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityOrientation)accessibilityOrientation { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityOrientation:(NSAccessibilityOrientation)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityOverflowButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityOverflowButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityParent { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityParent:(id)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityPlaceholderValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityPlaceholderValue:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityPreviousContents { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityPreviousContents:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityRole)accessibilityRole { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRole:(NSAccessibilityRole)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityRoleDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRoleDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilitySearchButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySearchButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilitySearchMenu { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySearchMenu:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilitySelected { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelected:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySelectedChildren { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedChildren:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityServesAsTitleForUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityServesAsTitleForUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityShownMenu { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityShownMenu:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMinValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMinValue:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMaxValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMaxValue:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityLinkedUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityLinkedUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityWindow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityWindow:(id)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityIdentifier { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityIdentifier:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityHelp { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHelp:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityFilename { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFilename:(NSString *)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityExpanded { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityExpanded:(BOOL)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityEdited { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityEdited:(BOOL)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityEnabled { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityEnabled:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityChildren { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityChildren:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray<id<NSAccessibilityElement>> *)accessibilityChildrenInNavigationOrder { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityChildrenInNavigationOrder:(NSArray<id<NSAccessibilityElement>> *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityClearButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityClearButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityCancelButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCancelButton:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityProtectedContent { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityProtectedContent:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityContents { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityContents:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityLabel { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityLabel:(NSString *)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityAlternateUIVisible { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityAlternateUIVisible:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySharedFocusElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySharedFocusElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityRequired { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRequired:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSAccessibilityCustomRotor *> *)accessibilityCustomRotors { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCustomRotors:(NSArray<NSAccessibilityCustomRotor *> *)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSString *> *)accessibilityUserInputLabels { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityUserInputLabels:(NSArray<NSString *> *)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSAttributedString *> *)accessibilityAttributedUserInputLabels { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityAttributedUserInputLabels:(NSArray<NSAttributedString *> *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityApplicationFocusedUIElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityApplicationFocusedUIElement:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMainWindow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMainWindow:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityHidden { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHidden:(BOOL)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityFrontmost { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFrontmost:(BOOL)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityFocusedWindow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFocusedWindow:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityWindows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityWindows:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityExtrasMenuBar { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityExtrasMenuBar:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMenuBar { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMenuBar:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityColumnTitles { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumnTitles:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityOrderedByRow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityOrderedByRow:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityUnits)accessibilityHorizontalUnits { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHorizontalUnits:(NSAccessibilityUnits)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityUnits)accessibilityVerticalUnits { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVerticalUnits:(NSAccessibilityUnits)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityHorizontalUnitDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHorizontalUnitDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityVerticalUnitDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVerticalUnitDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSPoint)accessibilityLayoutPointForScreenPoint:(NSPoint)point { AppKitPlaceholder(__func__); }
+- (NSSize)accessibilityLayoutSizeForScreenSize:(NSSize)size { AppKitPlaceholder(__func__); }
+- (NSPoint)accessibilityScreenPointForLayoutPoint:(NSPoint)point { AppKitPlaceholder(__func__); }
+- (NSSize)accessibilityScreenSizeForLayoutSize:(NSSize)size { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityHandles { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHandles:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityWarningValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityWarningValue:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityCriticalValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCriticalValue:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityDisclosed { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDisclosed:(BOOL)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityDisclosedByRow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDisclosedByRow:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityDisclosedRows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDisclosedRows:(id)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityDisclosureLevel { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDisclosureLevel:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityMarkerUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMarkerUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMarkerValues { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMarkerValues:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMarkerGroupUIElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMarkerGroupUIElement:(id)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityUnits)accessibilityUnits { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityUnits:(NSAccessibilityUnits)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityUnitDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityUnitDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityRulerMarkerType)accessibilityRulerMarkerType { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRulerMarkerType:(NSAccessibilityRulerMarkerType)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityMarkerTypeDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMarkerTypeDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityHorizontalScrollBar { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHorizontalScrollBar:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityVerticalScrollBar { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVerticalScrollBar:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSNumber *> *)accessibilityAllowedValues { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityAllowedValues:(NSArray<NSNumber *> *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityLabelUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityLabelUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (float)accessibilityLabelValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityLabelValue:(float)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySplitters { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySplitters:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityDecrementButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDecrementButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityIncrementButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityIncrementButton:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityTabs { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityTabs:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityHeader { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHeader:(id)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityColumnCount { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumnCount:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityRowCount { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRowCount:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityIndex { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityIndex:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityColumns { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumns:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityRows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRows:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityVisibleRows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleRows:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySelectedRows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedRows:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityVisibleColumns { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleColumns:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySelectedColumns { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedColumns:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilitySortDirection)accessibilitySortDirection { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySortDirection:(NSAccessibilitySortDirection)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityRowHeaderUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRowHeaderUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySelectedCells { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedCells:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityVisibleCells { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleCells:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityColumnHeaderUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumnHeaderUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (nullable id)accessibilityCellForColumn:(NSInteger)column row:(NSInteger)row { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityRowIndexRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRowIndexRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityColumnIndexRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumnIndexRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityInsertionPointLineNumber { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityInsertionPointLineNumber:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilitySharedCharacterRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySharedCharacterRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySharedTextUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySharedTextUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityVisibleCharacterRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleCharacterRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityNumberOfCharacters { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityNumberOfCharacters:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilitySelectedText { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedText:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilitySelectedTextRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedTextRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSValue *> *)accessibilitySelectedTextRanges { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedTextRanges:(NSArray<NSValue *> *)value { AppKitPlaceholder(__func__); }
+- (nullable NSAttributedString *)accessibilityAttributedStringForRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityRangeForLine:(NSInteger)line { AppKitPlaceholder(__func__); }
+- (nullable NSString *)accessibilityStringForRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityRangeForPosition:(NSPoint)point { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityRangeForIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
+- (NSRect)accessibilityFrameForRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (nullable NSData *)accessibilityRTFForRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityStyleRangeForIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityLineForIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
+- (id)accessibilityToolbarButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityToolbarButton:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityModal { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityModal:(BOOL)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityProxy { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityProxy:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityMain { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMain:(BOOL)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityFullScreenButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFullScreenButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityGrowArea { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityGrowArea:(id)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityDocument { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDocument:(NSString *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityDefaultButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDefaultButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityCloseButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCloseButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityZoomButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityZoomButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMinimizeButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMinimizeButton:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityMinimized { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMinimized:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSAccessibilityCustomAction *> *)accessibilityCustomActions { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCustomActions:(NSArray<NSAccessibilityCustomAction *> *)value { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformCancel { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformConfirm { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformDecrement { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformDelete { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformIncrement { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformPick { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformPress { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformRaise { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformShowAlternateUI { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformShowDefaultUI { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformShowMenu { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilitySelectorAllowed:(nonnull SEL)selector { AppKitPlaceholder(__func__); }
+- (NSAppearance *)appearance { AppKitPlaceholder(__func__); }
+- (void)setAppearance:(NSAppearance *)value { AppKitPlaceholder(__func__); }
+- (NSAppearance *)effectiveAppearance { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (NSUserInterfaceItemIdentifier)identifier { AppKitPlaceholder(__func__); }
+- (void)setIdentifier:(NSUserInterfaceItemIdentifier)value { AppKitPlaceholder(__func__); }
+@end
+
+@implementation NSMenuItem (AppKitProtocolStubs)
+- (BOOL)isAccessibilityElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityElement:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSRect)accessibilityFrame { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFrame:(NSRect)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityFocused { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFocused:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSPoint)accessibilityActivationPoint { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityActivationPoint:(NSPoint)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityTopLevelUIElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityTopLevelUIElement:(id)value { AppKitPlaceholder(__func__); }
+- (NSURL *)accessibilityURL { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityURL:(NSURL *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityValue:(id)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityValueDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityValueDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityVisibleChildren { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleChildren:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilitySubrole)accessibilitySubrole { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySubrole:(NSAccessibilitySubrole)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityTitle { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityTitle:(NSString *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityTitleUIElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityTitleUIElement:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityNextContents { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityNextContents:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityOrientation)accessibilityOrientation { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityOrientation:(NSAccessibilityOrientation)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityOverflowButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityOverflowButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityParent { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityParent:(id)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityPlaceholderValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityPlaceholderValue:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityPreviousContents { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityPreviousContents:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityRole)accessibilityRole { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRole:(NSAccessibilityRole)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityRoleDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRoleDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilitySearchButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySearchButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilitySearchMenu { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySearchMenu:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilitySelected { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelected:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySelectedChildren { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedChildren:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityServesAsTitleForUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityServesAsTitleForUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityShownMenu { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityShownMenu:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMinValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMinValue:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMaxValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMaxValue:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityLinkedUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityLinkedUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityWindow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityWindow:(id)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityIdentifier { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityIdentifier:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityHelp { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHelp:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityFilename { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFilename:(NSString *)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityExpanded { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityExpanded:(BOOL)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityEdited { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityEdited:(BOOL)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityEnabled { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityEnabled:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityChildren { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityChildren:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray<id<NSAccessibilityElement>> *)accessibilityChildrenInNavigationOrder { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityChildrenInNavigationOrder:(NSArray<id<NSAccessibilityElement>> *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityClearButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityClearButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityCancelButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCancelButton:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityProtectedContent { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityProtectedContent:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityContents { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityContents:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityLabel { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityLabel:(NSString *)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityAlternateUIVisible { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityAlternateUIVisible:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySharedFocusElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySharedFocusElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityRequired { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRequired:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSAccessibilityCustomRotor *> *)accessibilityCustomRotors { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCustomRotors:(NSArray<NSAccessibilityCustomRotor *> *)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSString *> *)accessibilityUserInputLabels { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityUserInputLabels:(NSArray<NSString *> *)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSAttributedString *> *)accessibilityAttributedUserInputLabels { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityAttributedUserInputLabels:(NSArray<NSAttributedString *> *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityApplicationFocusedUIElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityApplicationFocusedUIElement:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMainWindow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMainWindow:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityHidden { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHidden:(BOOL)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityFrontmost { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFrontmost:(BOOL)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityFocusedWindow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFocusedWindow:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityWindows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityWindows:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityExtrasMenuBar { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityExtrasMenuBar:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMenuBar { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMenuBar:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityColumnTitles { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumnTitles:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityOrderedByRow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityOrderedByRow:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityUnits)accessibilityHorizontalUnits { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHorizontalUnits:(NSAccessibilityUnits)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityUnits)accessibilityVerticalUnits { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVerticalUnits:(NSAccessibilityUnits)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityHorizontalUnitDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHorizontalUnitDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityVerticalUnitDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVerticalUnitDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSPoint)accessibilityLayoutPointForScreenPoint:(NSPoint)point { AppKitPlaceholder(__func__); }
+- (NSSize)accessibilityLayoutSizeForScreenSize:(NSSize)size { AppKitPlaceholder(__func__); }
+- (NSPoint)accessibilityScreenPointForLayoutPoint:(NSPoint)point { AppKitPlaceholder(__func__); }
+- (NSSize)accessibilityScreenSizeForLayoutSize:(NSSize)size { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityHandles { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHandles:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityWarningValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityWarningValue:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityCriticalValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCriticalValue:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityDisclosed { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDisclosed:(BOOL)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityDisclosedByRow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDisclosedByRow:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityDisclosedRows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDisclosedRows:(id)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityDisclosureLevel { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDisclosureLevel:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityMarkerUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMarkerUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMarkerValues { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMarkerValues:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMarkerGroupUIElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMarkerGroupUIElement:(id)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityUnits)accessibilityUnits { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityUnits:(NSAccessibilityUnits)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityUnitDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityUnitDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityRulerMarkerType)accessibilityRulerMarkerType { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRulerMarkerType:(NSAccessibilityRulerMarkerType)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityMarkerTypeDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMarkerTypeDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityHorizontalScrollBar { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHorizontalScrollBar:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityVerticalScrollBar { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVerticalScrollBar:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSNumber *> *)accessibilityAllowedValues { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityAllowedValues:(NSArray<NSNumber *> *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityLabelUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityLabelUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (float)accessibilityLabelValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityLabelValue:(float)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySplitters { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySplitters:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityDecrementButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDecrementButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityIncrementButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityIncrementButton:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityTabs { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityTabs:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityHeader { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHeader:(id)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityColumnCount { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumnCount:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityRowCount { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRowCount:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityIndex { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityIndex:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityColumns { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumns:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityRows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRows:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityVisibleRows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleRows:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySelectedRows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedRows:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityVisibleColumns { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleColumns:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySelectedColumns { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedColumns:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilitySortDirection)accessibilitySortDirection { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySortDirection:(NSAccessibilitySortDirection)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityRowHeaderUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRowHeaderUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySelectedCells { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedCells:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityVisibleCells { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleCells:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityColumnHeaderUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumnHeaderUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (nullable id)accessibilityCellForColumn:(NSInteger)column row:(NSInteger)row { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityRowIndexRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRowIndexRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityColumnIndexRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumnIndexRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityInsertionPointLineNumber { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityInsertionPointLineNumber:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilitySharedCharacterRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySharedCharacterRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySharedTextUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySharedTextUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityVisibleCharacterRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleCharacterRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityNumberOfCharacters { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityNumberOfCharacters:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilitySelectedText { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedText:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilitySelectedTextRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedTextRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSValue *> *)accessibilitySelectedTextRanges { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedTextRanges:(NSArray<NSValue *> *)value { AppKitPlaceholder(__func__); }
+- (nullable NSAttributedString *)accessibilityAttributedStringForRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityRangeForLine:(NSInteger)line { AppKitPlaceholder(__func__); }
+- (nullable NSString *)accessibilityStringForRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityRangeForPosition:(NSPoint)point { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityRangeForIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
+- (NSRect)accessibilityFrameForRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (nullable NSData *)accessibilityRTFForRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityStyleRangeForIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityLineForIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
+- (id)accessibilityToolbarButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityToolbarButton:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityModal { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityModal:(BOOL)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityProxy { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityProxy:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityMain { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMain:(BOOL)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityFullScreenButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFullScreenButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityGrowArea { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityGrowArea:(id)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityDocument { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDocument:(NSString *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityDefaultButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDefaultButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityCloseButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCloseButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityZoomButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityZoomButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMinimizeButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMinimizeButton:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityMinimized { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMinimized:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSAccessibilityCustomAction *> *)accessibilityCustomActions { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCustomActions:(NSArray<NSAccessibilityCustomAction *> *)value { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformCancel { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformConfirm { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformDecrement { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformDelete { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformIncrement { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformPick { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformPress { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformRaise { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformShowAlternateUI { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformShowDefaultUI { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformShowMenu { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilitySelectorAllowed:(nonnull SEL)selector { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (NSUserInterfaceItemIdentifier)identifier { AppKitPlaceholder(__func__); }
+- (void)setIdentifier:(NSUserInterfaceItemIdentifier)value { AppKitPlaceholder(__func__); }
+@end
+
+@implementation NSParagraphStyle (AppKitProtocolStubs)
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
++ (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
+@end
+
+@implementation NSResponder (AppKitProtocolStubs)
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (void)restoreUserActivityState:(nonnull NSUserActivity *)userActivity { AppKitPlaceholder(__func__); }
+@end
+
+@implementation NSTextAttachment (AppKitProtocolStubs)
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
++ (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
+- (nullable NSImage *)imageForBounds:(CGRect)imageBounds textContainer:(nullable NSTextContainer *)textContainer characterIndex:(NSUInteger)charIndex { AppKitPlaceholder(__func__); }
+- (CGRect)attachmentBoundsForTextContainer:(nullable NSTextContainer *)textContainer proposedLineFragment:(CGRect)lineFrag glyphPosition:(CGPoint)position characterIndex:(NSUInteger)charIndex { AppKitPlaceholder(__func__); }
+- (nullable NSImage *)imageForBounds:(CGRect)bounds attributes:(nonnull NSDictionary<NSAttributedStringKey,id> *)attributes location:(nonnull id<NSTextLocation>)location textContainer:(nullable NSTextContainer *)textContainer { AppKitPlaceholder(__func__); }
+- (CGRect)attachmentBoundsForAttributes:(nonnull NSDictionary<NSAttributedStringKey,id> *)attributes location:(nonnull id<NSTextLocation>)location textContainer:(nullable NSTextContainer *)textContainer proposedLineFragment:(CGRect)proposedLineFragment position:(CGPoint)position { AppKitPlaceholder(__func__); }
+- (nullable NSTextAttachmentViewProvider *)viewProviderForParentView:(nullable NSView *)parentView location:(nonnull id<NSTextLocation>)location textContainer:(nullable NSTextContainer *)textContainer { AppKitPlaceholder(__func__); }
+@end
+
+@implementation NSTrackingArea (AppKitProtocolStubs)
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
+@end
+
+@implementation NSApplication (AppKitProtocolStubs)
+- (BOOL)isAccessibilityElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityElement:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSRect)accessibilityFrame { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFrame:(NSRect)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityFocused { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFocused:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSPoint)accessibilityActivationPoint { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityActivationPoint:(NSPoint)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityTopLevelUIElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityTopLevelUIElement:(id)value { AppKitPlaceholder(__func__); }
+- (NSURL *)accessibilityURL { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityURL:(NSURL *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityValue:(id)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityValueDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityValueDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityVisibleChildren { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleChildren:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilitySubrole)accessibilitySubrole { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySubrole:(NSAccessibilitySubrole)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityTitle { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityTitle:(NSString *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityTitleUIElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityTitleUIElement:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityNextContents { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityNextContents:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityOrientation)accessibilityOrientation { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityOrientation:(NSAccessibilityOrientation)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityOverflowButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityOverflowButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityParent { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityParent:(id)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityPlaceholderValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityPlaceholderValue:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityPreviousContents { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityPreviousContents:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityRole)accessibilityRole { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRole:(NSAccessibilityRole)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityRoleDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRoleDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilitySearchButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySearchButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilitySearchMenu { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySearchMenu:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilitySelected { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelected:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySelectedChildren { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedChildren:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityServesAsTitleForUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityServesAsTitleForUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityShownMenu { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityShownMenu:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMinValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMinValue:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMaxValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMaxValue:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityLinkedUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityLinkedUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityWindow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityWindow:(id)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityIdentifier { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityIdentifier:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityHelp { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHelp:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityFilename { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFilename:(NSString *)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityExpanded { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityExpanded:(BOOL)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityEdited { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityEdited:(BOOL)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityEnabled { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityEnabled:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityChildren { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityChildren:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray<id<NSAccessibilityElement>> *)accessibilityChildrenInNavigationOrder { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityChildrenInNavigationOrder:(NSArray<id<NSAccessibilityElement>> *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityClearButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityClearButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityCancelButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCancelButton:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityProtectedContent { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityProtectedContent:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityContents { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityContents:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityLabel { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityLabel:(NSString *)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityAlternateUIVisible { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityAlternateUIVisible:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySharedFocusElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySharedFocusElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityRequired { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRequired:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSAccessibilityCustomRotor *> *)accessibilityCustomRotors { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCustomRotors:(NSArray<NSAccessibilityCustomRotor *> *)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSString *> *)accessibilityUserInputLabels { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityUserInputLabels:(NSArray<NSString *> *)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSAttributedString *> *)accessibilityAttributedUserInputLabels { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityAttributedUserInputLabels:(NSArray<NSAttributedString *> *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityApplicationFocusedUIElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityApplicationFocusedUIElement:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMainWindow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMainWindow:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityHidden { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHidden:(BOOL)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityFrontmost { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFrontmost:(BOOL)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityFocusedWindow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFocusedWindow:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityWindows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityWindows:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityExtrasMenuBar { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityExtrasMenuBar:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMenuBar { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMenuBar:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityColumnTitles { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumnTitles:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityOrderedByRow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityOrderedByRow:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityUnits)accessibilityHorizontalUnits { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHorizontalUnits:(NSAccessibilityUnits)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityUnits)accessibilityVerticalUnits { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVerticalUnits:(NSAccessibilityUnits)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityHorizontalUnitDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHorizontalUnitDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityVerticalUnitDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVerticalUnitDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSPoint)accessibilityLayoutPointForScreenPoint:(NSPoint)point { AppKitPlaceholder(__func__); }
+- (NSSize)accessibilityLayoutSizeForScreenSize:(NSSize)size { AppKitPlaceholder(__func__); }
+- (NSPoint)accessibilityScreenPointForLayoutPoint:(NSPoint)point { AppKitPlaceholder(__func__); }
+- (NSSize)accessibilityScreenSizeForLayoutSize:(NSSize)size { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityHandles { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHandles:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityWarningValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityWarningValue:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityCriticalValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCriticalValue:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityDisclosed { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDisclosed:(BOOL)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityDisclosedByRow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDisclosedByRow:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityDisclosedRows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDisclosedRows:(id)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityDisclosureLevel { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDisclosureLevel:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityMarkerUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMarkerUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMarkerValues { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMarkerValues:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMarkerGroupUIElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMarkerGroupUIElement:(id)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityUnits)accessibilityUnits { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityUnits:(NSAccessibilityUnits)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityUnitDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityUnitDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityRulerMarkerType)accessibilityRulerMarkerType { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRulerMarkerType:(NSAccessibilityRulerMarkerType)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityMarkerTypeDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMarkerTypeDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityHorizontalScrollBar { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHorizontalScrollBar:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityVerticalScrollBar { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVerticalScrollBar:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSNumber *> *)accessibilityAllowedValues { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityAllowedValues:(NSArray<NSNumber *> *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityLabelUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityLabelUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (float)accessibilityLabelValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityLabelValue:(float)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySplitters { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySplitters:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityDecrementButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDecrementButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityIncrementButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityIncrementButton:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityTabs { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityTabs:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityHeader { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHeader:(id)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityColumnCount { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumnCount:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityRowCount { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRowCount:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityIndex { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityIndex:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityColumns { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumns:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityRows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRows:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityVisibleRows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleRows:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySelectedRows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedRows:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityVisibleColumns { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleColumns:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySelectedColumns { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedColumns:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilitySortDirection)accessibilitySortDirection { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySortDirection:(NSAccessibilitySortDirection)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityRowHeaderUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRowHeaderUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySelectedCells { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedCells:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityVisibleCells { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleCells:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityColumnHeaderUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumnHeaderUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (nullable id)accessibilityCellForColumn:(NSInteger)column row:(NSInteger)row { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityRowIndexRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRowIndexRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityColumnIndexRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumnIndexRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityInsertionPointLineNumber { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityInsertionPointLineNumber:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilitySharedCharacterRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySharedCharacterRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySharedTextUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySharedTextUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityVisibleCharacterRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleCharacterRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityNumberOfCharacters { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityNumberOfCharacters:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilitySelectedText { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedText:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilitySelectedTextRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedTextRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSValue *> *)accessibilitySelectedTextRanges { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedTextRanges:(NSArray<NSValue *> *)value { AppKitPlaceholder(__func__); }
+- (nullable NSAttributedString *)accessibilityAttributedStringForRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityRangeForLine:(NSInteger)line { AppKitPlaceholder(__func__); }
+- (nullable NSString *)accessibilityStringForRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityRangeForPosition:(NSPoint)point { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityRangeForIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
+- (NSRect)accessibilityFrameForRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (nullable NSData *)accessibilityRTFForRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityStyleRangeForIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityLineForIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
+- (id)accessibilityToolbarButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityToolbarButton:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityModal { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityModal:(BOOL)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityProxy { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityProxy:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityMain { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMain:(BOOL)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityFullScreenButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFullScreenButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityGrowArea { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityGrowArea:(id)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityDocument { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDocument:(NSString *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityDefaultButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDefaultButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityCloseButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCloseButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityZoomButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityZoomButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMinimizeButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMinimizeButton:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityMinimized { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMinimized:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSAccessibilityCustomAction *> *)accessibilityCustomActions { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCustomActions:(NSArray<NSAccessibilityCustomAction *> *)value { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformCancel { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformConfirm { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformDecrement { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformDelete { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformIncrement { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformPick { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformPress { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformRaise { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformShowAlternateUI { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformShowDefaultUI { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformShowMenu { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilitySelectorAllowed:(nonnull SEL)selector { AppKitPlaceholder(__func__); }
+@end
+
+@implementation NSBitmapImageRep (AppKitProtocolStubs)
++ (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
+@end
+
+@implementation NSView (AppKitProtocolStubs)
+- (BOOL)isAccessibilityElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityElement:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSRect)accessibilityFrame { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFrame:(NSRect)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityFocused { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFocused:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSPoint)accessibilityActivationPoint { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityActivationPoint:(NSPoint)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityTopLevelUIElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityTopLevelUIElement:(id)value { AppKitPlaceholder(__func__); }
+- (NSURL *)accessibilityURL { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityURL:(NSURL *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityValue:(id)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityValueDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityValueDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityVisibleChildren { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleChildren:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilitySubrole)accessibilitySubrole { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySubrole:(NSAccessibilitySubrole)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityTitle { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityTitle:(NSString *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityTitleUIElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityTitleUIElement:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityNextContents { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityNextContents:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityOrientation)accessibilityOrientation { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityOrientation:(NSAccessibilityOrientation)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityOverflowButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityOverflowButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityParent { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityParent:(id)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityPlaceholderValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityPlaceholderValue:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityPreviousContents { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityPreviousContents:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityRole)accessibilityRole { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRole:(NSAccessibilityRole)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityRoleDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRoleDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilitySearchButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySearchButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilitySearchMenu { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySearchMenu:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilitySelected { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelected:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySelectedChildren { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedChildren:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityServesAsTitleForUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityServesAsTitleForUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityShownMenu { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityShownMenu:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMinValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMinValue:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMaxValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMaxValue:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityLinkedUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityLinkedUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityWindow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityWindow:(id)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityIdentifier { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityIdentifier:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityHelp { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHelp:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityFilename { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFilename:(NSString *)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityExpanded { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityExpanded:(BOOL)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityEdited { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityEdited:(BOOL)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityEnabled { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityEnabled:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityChildren { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityChildren:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray<id<NSAccessibilityElement>> *)accessibilityChildrenInNavigationOrder { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityChildrenInNavigationOrder:(NSArray<id<NSAccessibilityElement>> *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityClearButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityClearButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityCancelButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCancelButton:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityProtectedContent { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityProtectedContent:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityContents { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityContents:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityLabel { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityLabel:(NSString *)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityAlternateUIVisible { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityAlternateUIVisible:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySharedFocusElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySharedFocusElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityRequired { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRequired:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSAccessibilityCustomRotor *> *)accessibilityCustomRotors { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCustomRotors:(NSArray<NSAccessibilityCustomRotor *> *)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSString *> *)accessibilityUserInputLabels { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityUserInputLabels:(NSArray<NSString *> *)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSAttributedString *> *)accessibilityAttributedUserInputLabels { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityAttributedUserInputLabels:(NSArray<NSAttributedString *> *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityApplicationFocusedUIElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityApplicationFocusedUIElement:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMainWindow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMainWindow:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityHidden { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHidden:(BOOL)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityFrontmost { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFrontmost:(BOOL)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityFocusedWindow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFocusedWindow:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityWindows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityWindows:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityExtrasMenuBar { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityExtrasMenuBar:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMenuBar { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMenuBar:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityColumnTitles { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumnTitles:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityOrderedByRow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityOrderedByRow:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityUnits)accessibilityHorizontalUnits { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHorizontalUnits:(NSAccessibilityUnits)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityUnits)accessibilityVerticalUnits { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVerticalUnits:(NSAccessibilityUnits)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityHorizontalUnitDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHorizontalUnitDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityVerticalUnitDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVerticalUnitDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSPoint)accessibilityLayoutPointForScreenPoint:(NSPoint)point { AppKitPlaceholder(__func__); }
+- (NSSize)accessibilityLayoutSizeForScreenSize:(NSSize)size { AppKitPlaceholder(__func__); }
+- (NSPoint)accessibilityScreenPointForLayoutPoint:(NSPoint)point { AppKitPlaceholder(__func__); }
+- (NSSize)accessibilityScreenSizeForLayoutSize:(NSSize)size { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityHandles { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHandles:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityWarningValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityWarningValue:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityCriticalValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCriticalValue:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityDisclosed { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDisclosed:(BOOL)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityDisclosedByRow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDisclosedByRow:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityDisclosedRows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDisclosedRows:(id)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityDisclosureLevel { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDisclosureLevel:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityMarkerUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMarkerUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMarkerValues { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMarkerValues:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMarkerGroupUIElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMarkerGroupUIElement:(id)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityUnits)accessibilityUnits { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityUnits:(NSAccessibilityUnits)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityUnitDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityUnitDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityRulerMarkerType)accessibilityRulerMarkerType { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRulerMarkerType:(NSAccessibilityRulerMarkerType)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityMarkerTypeDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMarkerTypeDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityHorizontalScrollBar { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHorizontalScrollBar:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityVerticalScrollBar { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVerticalScrollBar:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSNumber *> *)accessibilityAllowedValues { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityAllowedValues:(NSArray<NSNumber *> *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityLabelUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityLabelUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (float)accessibilityLabelValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityLabelValue:(float)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySplitters { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySplitters:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityDecrementButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDecrementButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityIncrementButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityIncrementButton:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityTabs { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityTabs:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityHeader { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHeader:(id)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityColumnCount { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumnCount:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityRowCount { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRowCount:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityIndex { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityIndex:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityColumns { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumns:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityRows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRows:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityVisibleRows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleRows:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySelectedRows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedRows:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityVisibleColumns { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleColumns:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySelectedColumns { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedColumns:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilitySortDirection)accessibilitySortDirection { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySortDirection:(NSAccessibilitySortDirection)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityRowHeaderUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRowHeaderUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySelectedCells { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedCells:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityVisibleCells { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleCells:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityColumnHeaderUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumnHeaderUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (nullable id)accessibilityCellForColumn:(NSInteger)column row:(NSInteger)row { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityRowIndexRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRowIndexRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityColumnIndexRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumnIndexRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityInsertionPointLineNumber { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityInsertionPointLineNumber:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilitySharedCharacterRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySharedCharacterRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySharedTextUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySharedTextUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityVisibleCharacterRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleCharacterRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityNumberOfCharacters { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityNumberOfCharacters:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilitySelectedText { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedText:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilitySelectedTextRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedTextRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSValue *> *)accessibilitySelectedTextRanges { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedTextRanges:(NSArray<NSValue *> *)value { AppKitPlaceholder(__func__); }
+- (nullable NSAttributedString *)accessibilityAttributedStringForRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityRangeForLine:(NSInteger)line { AppKitPlaceholder(__func__); }
+- (nullable NSString *)accessibilityStringForRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityRangeForPosition:(NSPoint)point { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityRangeForIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
+- (NSRect)accessibilityFrameForRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (nullable NSData *)accessibilityRTFForRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityStyleRangeForIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityLineForIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
+- (id)accessibilityToolbarButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityToolbarButton:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityModal { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityModal:(BOOL)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityProxy { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityProxy:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityMain { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMain:(BOOL)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityFullScreenButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFullScreenButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityGrowArea { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityGrowArea:(id)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityDocument { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDocument:(NSString *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityDefaultButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDefaultButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityCloseButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCloseButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityZoomButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityZoomButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMinimizeButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMinimizeButton:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityMinimized { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMinimized:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSAccessibilityCustomAction *> *)accessibilityCustomActions { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCustomActions:(NSArray<NSAccessibilityCustomAction *> *)value { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformCancel { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformConfirm { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformDecrement { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformDelete { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformIncrement { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformPick { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformPress { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformRaise { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformShowAlternateUI { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformShowDefaultUI { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformShowMenu { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilitySelectorAllowed:(nonnull SEL)selector { AppKitPlaceholder(__func__); }
+- (nonnull instancetype)animator { AppKitPlaceholder(__func__); }
+- (NSDictionary<NSAnimatablePropertyKey,id> *)animations { AppKitPlaceholder(__func__); }
+- (void)setAnimations:(NSDictionary<NSAnimatablePropertyKey,id> *)value { AppKitPlaceholder(__func__); }
+- (nullable id)animationForKey:(nonnull NSAnimatablePropertyKey)key { AppKitPlaceholder(__func__); }
++ (nullable id)defaultAnimationForKey:(nonnull NSAnimatablePropertyKey)key { AppKitPlaceholder(__func__); }
+- (NSUserInterfaceItemIdentifier)identifier { AppKitPlaceholder(__func__); }
+- (void)setIdentifier:(NSUserInterfaceItemIdentifier)value { AppKitPlaceholder(__func__); }
+@end
+
+@implementation NSWindow (AppKitProtocolStubs)
+- (BOOL)isAccessibilityElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityElement:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSRect)accessibilityFrame { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFrame:(NSRect)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityFocused { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFocused:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSPoint)accessibilityActivationPoint { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityActivationPoint:(NSPoint)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityTopLevelUIElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityTopLevelUIElement:(id)value { AppKitPlaceholder(__func__); }
+- (NSURL *)accessibilityURL { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityURL:(NSURL *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityValue:(id)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityValueDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityValueDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityVisibleChildren { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleChildren:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilitySubrole)accessibilitySubrole { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySubrole:(NSAccessibilitySubrole)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityTitle { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityTitle:(NSString *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityTitleUIElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityTitleUIElement:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityNextContents { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityNextContents:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityOrientation)accessibilityOrientation { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityOrientation:(NSAccessibilityOrientation)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityOverflowButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityOverflowButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityParent { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityParent:(id)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityPlaceholderValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityPlaceholderValue:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityPreviousContents { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityPreviousContents:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityRole)accessibilityRole { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRole:(NSAccessibilityRole)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityRoleDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRoleDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilitySearchButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySearchButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilitySearchMenu { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySearchMenu:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilitySelected { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelected:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySelectedChildren { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedChildren:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityServesAsTitleForUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityServesAsTitleForUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityShownMenu { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityShownMenu:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMinValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMinValue:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMaxValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMaxValue:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityLinkedUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityLinkedUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityWindow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityWindow:(id)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityIdentifier { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityIdentifier:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityHelp { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHelp:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityFilename { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFilename:(NSString *)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityExpanded { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityExpanded:(BOOL)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityEdited { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityEdited:(BOOL)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityEnabled { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityEnabled:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityChildren { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityChildren:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray<id<NSAccessibilityElement>> *)accessibilityChildrenInNavigationOrder { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityChildrenInNavigationOrder:(NSArray<id<NSAccessibilityElement>> *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityClearButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityClearButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityCancelButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCancelButton:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityProtectedContent { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityProtectedContent:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityContents { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityContents:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityLabel { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityLabel:(NSString *)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityAlternateUIVisible { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityAlternateUIVisible:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySharedFocusElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySharedFocusElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityRequired { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRequired:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSAccessibilityCustomRotor *> *)accessibilityCustomRotors { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCustomRotors:(NSArray<NSAccessibilityCustomRotor *> *)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSString *> *)accessibilityUserInputLabels { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityUserInputLabels:(NSArray<NSString *> *)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSAttributedString *> *)accessibilityAttributedUserInputLabels { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityAttributedUserInputLabels:(NSArray<NSAttributedString *> *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityApplicationFocusedUIElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityApplicationFocusedUIElement:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMainWindow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMainWindow:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityHidden { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHidden:(BOOL)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityFrontmost { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFrontmost:(BOOL)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityFocusedWindow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFocusedWindow:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityWindows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityWindows:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityExtrasMenuBar { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityExtrasMenuBar:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMenuBar { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMenuBar:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityColumnTitles { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumnTitles:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityOrderedByRow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityOrderedByRow:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityUnits)accessibilityHorizontalUnits { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHorizontalUnits:(NSAccessibilityUnits)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityUnits)accessibilityVerticalUnits { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVerticalUnits:(NSAccessibilityUnits)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityHorizontalUnitDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHorizontalUnitDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityVerticalUnitDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVerticalUnitDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSPoint)accessibilityLayoutPointForScreenPoint:(NSPoint)point { AppKitPlaceholder(__func__); }
+- (NSSize)accessibilityLayoutSizeForScreenSize:(NSSize)size { AppKitPlaceholder(__func__); }
+- (NSPoint)accessibilityScreenPointForLayoutPoint:(NSPoint)point { AppKitPlaceholder(__func__); }
+- (NSSize)accessibilityScreenSizeForLayoutSize:(NSSize)size { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityHandles { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHandles:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityWarningValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityWarningValue:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityCriticalValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCriticalValue:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityDisclosed { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDisclosed:(BOOL)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityDisclosedByRow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDisclosedByRow:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityDisclosedRows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDisclosedRows:(id)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityDisclosureLevel { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDisclosureLevel:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityMarkerUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMarkerUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMarkerValues { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMarkerValues:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMarkerGroupUIElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMarkerGroupUIElement:(id)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityUnits)accessibilityUnits { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityUnits:(NSAccessibilityUnits)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityUnitDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityUnitDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityRulerMarkerType)accessibilityRulerMarkerType { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRulerMarkerType:(NSAccessibilityRulerMarkerType)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityMarkerTypeDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMarkerTypeDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityHorizontalScrollBar { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHorizontalScrollBar:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityVerticalScrollBar { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVerticalScrollBar:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSNumber *> *)accessibilityAllowedValues { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityAllowedValues:(NSArray<NSNumber *> *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityLabelUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityLabelUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (float)accessibilityLabelValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityLabelValue:(float)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySplitters { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySplitters:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityDecrementButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDecrementButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityIncrementButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityIncrementButton:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityTabs { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityTabs:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityHeader { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHeader:(id)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityColumnCount { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumnCount:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityRowCount { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRowCount:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityIndex { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityIndex:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityColumns { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumns:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityRows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRows:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityVisibleRows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleRows:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySelectedRows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedRows:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityVisibleColumns { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleColumns:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySelectedColumns { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedColumns:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilitySortDirection)accessibilitySortDirection { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySortDirection:(NSAccessibilitySortDirection)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityRowHeaderUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRowHeaderUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySelectedCells { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedCells:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityVisibleCells { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleCells:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityColumnHeaderUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumnHeaderUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (nullable id)accessibilityCellForColumn:(NSInteger)column row:(NSInteger)row { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityRowIndexRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRowIndexRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityColumnIndexRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumnIndexRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityInsertionPointLineNumber { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityInsertionPointLineNumber:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilitySharedCharacterRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySharedCharacterRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySharedTextUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySharedTextUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityVisibleCharacterRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleCharacterRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityNumberOfCharacters { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityNumberOfCharacters:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilitySelectedText { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedText:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilitySelectedTextRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedTextRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSValue *> *)accessibilitySelectedTextRanges { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedTextRanges:(NSArray<NSValue *> *)value { AppKitPlaceholder(__func__); }
+- (nullable NSAttributedString *)accessibilityAttributedStringForRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityRangeForLine:(NSInteger)line { AppKitPlaceholder(__func__); }
+- (nullable NSString *)accessibilityStringForRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityRangeForPosition:(NSPoint)point { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityRangeForIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
+- (NSRect)accessibilityFrameForRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (nullable NSData *)accessibilityRTFForRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityStyleRangeForIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityLineForIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
+- (id)accessibilityToolbarButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityToolbarButton:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityModal { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityModal:(BOOL)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityProxy { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityProxy:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityMain { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMain:(BOOL)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityFullScreenButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFullScreenButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityGrowArea { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityGrowArea:(id)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityDocument { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDocument:(NSString *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityDefaultButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDefaultButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityCloseButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCloseButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityZoomButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityZoomButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMinimizeButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMinimizeButton:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityMinimized { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMinimized:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSAccessibilityCustomAction *> *)accessibilityCustomActions { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCustomActions:(NSArray<NSAccessibilityCustomAction *> *)value { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformCancel { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformConfirm { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformDecrement { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformDelete { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformIncrement { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformPick { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformPress { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformRaise { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformShowAlternateUI { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformShowDefaultUI { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformShowMenu { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilitySelectorAllowed:(nonnull SEL)selector { AppKitPlaceholder(__func__); }
+- (nonnull instancetype)animator { AppKitPlaceholder(__func__); }
+- (NSDictionary<NSAnimatablePropertyKey,id> *)animations { AppKitPlaceholder(__func__); }
+- (void)setAnimations:(NSDictionary<NSAnimatablePropertyKey,id> *)value { AppKitPlaceholder(__func__); }
+- (nullable id)animationForKey:(nonnull NSAnimatablePropertyKey)key { AppKitPlaceholder(__func__); }
++ (nullable id)defaultAnimationForKey:(nonnull NSAnimatablePropertyKey)key { AppKitPlaceholder(__func__); }
+- (NSUserInterfaceItemIdentifier)identifier { AppKitPlaceholder(__func__); }
+- (void)setIdentifier:(NSUserInterfaceItemIdentifier)value { AppKitPlaceholder(__func__); }
+- (BOOL)validateUserInterfaceItem:(nonnull id<NSValidatedUserInterfaceItem>)item { AppKitPlaceholder(__func__); }
+@end
+
+@implementation NSButton (AppKitProtocolStubs)
+- (BOOL)validateUserInterfaceItem:(nonnull id<NSValidatedUserInterfaceItem>)item { AppKitPlaceholder(__func__); }
+@end
+
+@implementation NSTextField (AppKitProtocolStubs)
+- (NSTextContentType)contentType { AppKitPlaceholder(__func__); }
+- (void)setContentType:(NSTextContentType)value { AppKitPlaceholder(__func__); }
+- (BOOL)validateUserInterfaceItem:(nonnull id<NSValidatedUserInterfaceItem>)item { AppKitPlaceholder(__func__); }
 @end
 
 #endif
