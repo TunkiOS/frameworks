@@ -1,4 +1,5 @@
 import Foundation
+import CoreDataPrivate
 
 @objc @implementation
 extension NSFetchIndexElementDescription {
@@ -49,14 +50,23 @@ extension NSFetchIndexElementDescription {
     @objc(indexDescription)
     unowned(unsafe) var indexDescription: NSFetchIndexDescription? { owningIndex }
 
+    /// Archives the element: the name of its property, its order and collation, and its index.
     @objc(encodeWithCoder:)
     func encode(with coder: NSCoder) {
-        fatalError("not implemented")
+        coder.encodeObject(storedPropertyName, forKey: .propertyName)
+        coder.encodeBool(storedAscending, forKey: .ascending)
+        coder.encodeInteger(Int(storedCollationType.rawValue), forKey: .collationType)
+        coder.encodeObject(owningIndex, forKey: .fetchIndex)
     }
 
+    /// Reads an element archived by -encodeWithCoder:. Only the property's name is archived; the
+    /// entity that holds the element's index finds the property by that name.
     @objc(initWithCoder:)
     public required init?(coder: NSCoder) {
-        fatalError("not implemented")
+        super.init()
+        storedPropertyName = coder.decodeString(.propertyName)
+        storedAscending = coder.contains(.ascending) ? coder.decodeFlag(.ascending) : true
+        storedCollationType = NSFetchIndexElementType(rawValue: UInt(clamping: coder.decodeInteger(.collationType))) ?? .binary
     }
 
     /// An element for the same property with the same settings, in no index.
@@ -69,6 +79,13 @@ extension NSFetchIndexElementDescription {
 }
 
 extension NSFetchIndexElementDescription {
+    /// Finds the element's property by name among an entity's properties, after the element was read
+    /// from an archive.
+    @nonobjc final func resolveProperty(in entity: NSEntityDescription) {
+        guard storedProperty == nil, let name = storedPropertyName else { return }
+        storedProperty = entity.propertiesByName[name]
+    }
+
     /// The index the element belongs to, or nil.
     @nonobjc final var ownerIndex: NSFetchIndexDescription? {
         get { owningIndex }
