@@ -5094,6 +5094,7 @@ extension Foundation::CocoaError.Foundation::Code {
 }
 @available(macOS 14.0, *)
 extension AppKit::NSMenuItem {
+  /// The older name of `sectionHeader(title:)`.
   @available(*, deprecated, renamed: "sectionHeader(title:)", message: "Use sectionHeader(title:) instead.")
   public static func sectionHeader(withTitle title: Swift::String) -> AppKit::NSMenuItem { __sectionHeader(withTitle: title) }
   public static func sectionHeader(title: Swift::String) -> AppKit::NSMenuItem { __sectionHeader(withTitle: title) }
