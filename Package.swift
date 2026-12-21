@@ -45,7 +45,7 @@ func isInstalled(_ library: (name: String, directory: String, headers: [String])
 let frameworks = [
     Framework(name: "QuartzCore", hasPrivate: true, hasConstants: true),
     Framework(name: "HIToolbox", hasPrivate: true, privateDependencies: [.product(name: "GraphiteCore", package: "Graphite"), .product(name: "GraphiteEvents", package: "Graphite")], privateIsDynamic: true, objcPlatforms: [.macOS]),
-    Framework(name: "AppKit", dependencies: ["QuartzCore"], hasPrivate: true, objcPlatforms: [.macOS]),
+    Framework(name: "AppKit", dependencies: ["QuartzCore", "CoreMIDI"], hasPrivate: true, objcPlatforms: [.macOS]),
     Framework(name: "UIKit", dependencies: ["QuartzCore"], hasPrivate: true, objcPlatforms: [.iOS, .macCatalyst]),
     Framework(name: "CoreWLAN", hasPrivate: true, usesPlatform: true, hasConstants: true),
     Framework(name: "PushKit", hasPrivate: true, hasConstants: true),
