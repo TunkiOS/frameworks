@@ -54,15 +54,15 @@ extension SKRenderer {
     var ignoresSiblingOrder: Bool { get { siblingOrderIgnored } set { siblingOrderIgnored = newValue } }
     /// Whether nodes out of view are skipped; kept, but not yet used.
     var shouldCullNonVisibleNodes: Bool = false
-    /// Whether to show the draw count; kept, but nothing is overlaid.
+    /// Whether to write the draw count over the picture, at the bottom-right.
     var showsDrawCount: Bool = false
-    /// Whether to show the node count; kept, but nothing is overlaid.
+    /// Whether to write the node count over the picture, at the bottom-right.
     var showsNodeCount: Bool = false
-    /// Whether to show the quad count; kept, but nothing is overlaid.
+    /// Whether to write the quad count over the picture, at the bottom-right.
     var showsQuadCount: Bool = false
-    /// Whether to outline physics bodies; kept, but nothing is overlaid.
+    /// Whether to outline physics bodies over the picture.
     var showsPhysics: Bool = false
-    /// Whether to show physics fields; kept, but nothing is overlaid.
+    /// Whether to draw the regions of physics fields over the picture.
     var showsFields: Bool = false
     @objc(init) public required override init() { super.init() }
 }
@@ -100,7 +100,16 @@ extension SKRenderer {
         engine.ignoresSiblingOrder = siblingOrderIgnored
         let size = Vector2(Float(width), Float(height))
         guard (try? backend.render(engine.makeFrame(viewportSize: size), clearColor: engine.backgroundColor)) != nil else { return }
-        let image = backend.image
+        var image = backend.image
+        var overlays: DebugOverlayOptions = []
+        if showsNodeCount { overlays.insert(.nodeCount) }
+        if showsDrawCount { overlays.insert(.drawCount) }
+        if showsQuadCount { overlays.insert(.quadCount) }
+        if showsPhysics { overlays.insert(.physics) }
+        if showsFields { overlays.insert(.fields) }
+        if !overlays.isEmpty, let frame = backend.lastFrame {
+            DebugOverlay.draw(overlays, scene: engine, frame: frame, framesPerSecond: nil, onto: &image)
+        }
         if uploaded == nil || uploaded?.width != width || uploaded?.height != height {
             let texture = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm, width: width, height: height, mipmapped: false)
             texture.usage = .shaderRead
