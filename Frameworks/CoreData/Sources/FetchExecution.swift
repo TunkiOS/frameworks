@@ -247,6 +247,16 @@ enum BatchExecution {
             return result
         case let insert as NSBatchInsertRequest:
             return try batchInsert(insert, in: context)
+        case _ where request.requestType.rawValue == 11:
+            // QUIRK: with no store syncing with CloudKit there are no events, and the result is an
+            // empty array whatever the result type, counts included. Observed on macOS 27 by running
+            // event requests of both result types in a container without CloudKit stores; pinned by
+            // Tests/Remaining.swift.
+            let events = unsafeBitCast(request, to: NSPersistentCloudKitContainerEventRequest.self)
+            let result = blankInstance(of: NSPersistentCloudKitContainerEventResult.self)
+            result.storedResultType = events.resultType
+            result.storedResult = [Any]()
+            return result
         case _ where request.requestType.rawValue == 8:
             return try HistoryExecution.execute(unsafeBitCast(request, to: NSPersistentHistoryChangeRequest.self), in: context)
         default:
