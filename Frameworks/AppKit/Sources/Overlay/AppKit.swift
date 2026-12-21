@@ -1754,14 +1754,7 @@ extension AppKit::NSWorkspace {
       return Notification(name: name, object: NSWorkspace.shared, userInfo: info.isEmpty ? nil : info)
     }
   }
-    public var volumeURL: Foundation::URL {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public init(localizedVolumeName: Swift::String, volumeURL: Foundation::URL) { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSWorkspace.AppKit::DidMountVolumeMessage? { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSWorkspace.AppKit::DidMountVolumeMessage) -> Foundation::Notification { fatalError("not implemented") }
-  }
+  /// The typed form of `NSWorkspaceWillUnmountNotification`: what the notification carries, as properties.
   public struct WillUnmountVolumeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = AppKit::NSWorkspace
     public static var name: Foundation::Notification.Foundation::Name {
