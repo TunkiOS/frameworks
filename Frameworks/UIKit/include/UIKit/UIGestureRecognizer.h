@@ -35,6 +35,9 @@ typedef NS_ENUM(NSInteger, UIGestureRecognizerState) {
 - (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer shouldBeRequiredToFailByGestureRecognizer:(UIGestureRecognizer *)otherGestureRecognizer;
 /// Whether the recognizer is to see a touch at all.
 - (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer shouldReceiveTouch:(UITouch *)touch;
+@optional
+- (BOOL)gestureRecognizer:(id)a0 shouldReceiveEvent:(id)a1;
+- (BOOL)gestureRecognizer:(id)a0 shouldReceivePress:(id)a1;
 @end
 
 /// Watches the touches of a view and its subviews for a pattern, and sends
