@@ -190,6 +190,7 @@ class Output:
         self.missing, self.defined = missing_keys, defined
         self.header, self.stubs, self.types = [], [], []
         self.type_params = set()
+        self.declared_classes = set()
         self.protocol_additions = {}
         self.forward_classes, self.forward_protocols = [], []
 
@@ -304,6 +305,7 @@ class Output:
             first = strip_attributes(pretty(cursor)).strip().split("\n")[0].strip()
             header, stubs = self.members(cursor, name, True)
             self.forward_classes.append(name)
+            self.declared_classes.add(name)
             self.header.append(first + "\n" + "\n".join(header) + ("\n" if header else "") + "@end\n")
             self.stubs.append(f"@implementation {name}\n" + "".join(stubs) + "@end\n")
         else:
@@ -559,6 +561,16 @@ def main():
                 imports.add(m.group(1))
     frameworks = sorted(i for i in imports if i.split("/")[0] not in ("Foundation", "UIFoundation") and i != "ApplicationServices/ApplicationServices.h")
 
+    # Protocols the SDK's classes adopt that the hand-written headers do not state.
+    new_classes = set(out.forward_classes)
+    for key, entry in sorted(manifest["declarations"].items()):
+        if entry["kind"] != "class":
+            continue
+        name = key.split(" ", 1)[1]
+        have = set(ours.get(key, {}).get("protocols", []))
+        adopted = [p for p in entry.get("protocols", []) if p not in have]
+        if adopted and (key in ours or key in missing) and not (key in missing and name in out.declared_classes):
+            out.header.append(f"@interface {name} (AppKitProtocols) <{', '.join(adopted)}>\n@end\n")
     for owner, (header, _stubs) in sorted(out.categories.items()):
         text = f"@interface {owner} (AppKitPlaceholders)\n" + "\n".join(header) + "\n@end\n"
         # Informal protocols of every object stay out of Swift, where they would
