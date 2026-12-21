@@ -25,5 +25,21 @@ extension NSActionCell {
 
     /// Makes an action cell from an archive.
     @objc(initWithCoder:) public required init(coder: NSCoder) { super.init(coder: coder) }
+
+    /// The object the action goes to; not retained.
+    @objc public override weak var target: AnyObject? {
+        get { super.target }
+        set { super.target = newValue; (controlView as? NSControl)?.updateCell(self) }
+    }
+    /// The message sent to the target.
+    @objc public override var action: Selector? {
+        get { super.action }
+        set { super.action = newValue }
+    }
+    /// A number that identifies the cell.
+    @objc public override var tag: Int {
+        get { super.tag }
+        set { super.tag = newValue }
+    }
 }
 #endif
