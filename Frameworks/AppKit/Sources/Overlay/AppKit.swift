@@ -544,6 +544,7 @@ public protocol NSViewInvalidating {
 extension AppKit::NSView {
   @available(swift 5.1)
   @available(macOS 12, *)
+  /// A property wrapper for a view property: changing the value to a different one invalidates what the invalidation names, such as display or layout.
   @propertyWrapper public struct Invalidating<Value, InvalidationType> where Value : Swift::Equatable, InvalidationType : AppKit::NSViewInvalidating {
     @available(*, unavailable, message: "@NSView.Invalidating can only be used on subclasses of NSView")
     public var wrappedValue: Value {
