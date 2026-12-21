@@ -5142,13 +5142,25 @@ public protocol _AppKitKitNumericRawRepresentable : Swift::Comparable, Swift::Ra
 @available(swift 4)
 @available(macOS 10.13, *)
 extension AppKit::_AppKitKitNumericRawRepresentable {
-  public static func < (lhs: Self, rhs: Self) -> Swift::Bool { fatalError("not implemented") }
-  public static func + (lhs: Self, rhs: Self.RawValue) -> Self { fatalError("not implemented") }
-  public static func + (lhs: Self.RawValue, rhs: Self) -> Self { fatalError("not implemented") }
-  public static func - (lhs: Self, rhs: Self.RawValue) -> Self { fatalError("not implemented") }
-  public static func - (lhs: Self, rhs: Self) -> Self.RawValue { fatalError("not implemented") }
-  public static func += (lhs: inout Self, rhs: Self.RawValue) { fatalError("not implemented") }
-  public static func -= (lhs: inout Self, rhs: Self.RawValue) { fatalError("not implemented") }
+  /// Orders the values by their raw values.
+  public static func < (lhs: Self, rhs: Self) -> Swift::Bool { lhs.rawValue < rhs.rawValue }
+  /// The value whose raw value is larger by the amount.
+  public static func + (lhs: Self, rhs: Self.RawValue) -> Self { numericValue(lhs.rawValue + rhs) }
+  /// The value whose raw value is larger by the amount.
+  public static func + (lhs: Self.RawValue, rhs: Self) -> Self { numericValue(lhs + rhs.rawValue) }
+  /// The value whose raw value is smaller by the amount.
+  public static func - (lhs: Self, rhs: Self.RawValue) -> Self { numericValue(lhs.rawValue - rhs) }
+  /// How far apart the raw values are.
+  public static func - (lhs: Self, rhs: Self) -> Self.RawValue { lhs.rawValue - rhs.rawValue }
+  /// Raises the raw value by the amount.
+  public static func += (lhs: inout Self, rhs: Self.RawValue) { lhs = lhs + rhs }
+  /// Lowers the raw value by the amount.
+  public static func -= (lhs: inout Self, rhs: Self.RawValue) { lhs = lhs - rhs }
+  /// The value of a raw value; every raw value makes one for the types that adopt the protocol.
+  private static func numericValue(_ raw: Self.RawValue) -> Self {
+    guard let value = Self(rawValue: raw) else { fatalError("\(raw) is not a raw value of \(Self.self)") }
+    return value
+  }
 }
 @available(swift 4)
 @available(macOS 10.13, *)
