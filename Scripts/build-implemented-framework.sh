@@ -125,7 +125,9 @@ mkdir -p "$bundle/Modules/$name.swiftmodule"
 # SwiftPM to build their dependency graph, including host plugins.
 if [ -f "$src/PackageBuild" ]; then
     scratch=.build/native-private/$target
-    package_flags=(--build-system native --scratch-path "$scratch" --triple "$target" --sdk "$sdk" -c release --product "$name")
+    # The manifest lists each framework's C and Objective-C files from disk, and
+    # a cached manifest would keep an old list, so it is evaluated every time.
+    package_flags=(--build-system native --scratch-path "$scratch" --triple "$target" --sdk "$sdk" -c release --product "$name" --manifest-cache none)
     # Pass the variant only to Catalyst compiler invocations. SwiftPM also
     # uses this compiler to build plugins and macros for the macOS host.
     if [ -n "$variant" ]; then
