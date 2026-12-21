@@ -5904,8 +5904,9 @@ extension AppKit::NSPasteboard {
     public var patterns: Swift::Set<Swift::PartialKeyPath<AppKit::NSPasteboard.AppKit::DetectedValues>> {
     get { Swift::Set(found.keys) }
   }
+    /// The text that looks like a web address.
     public var probableWebURL: Swift::String {
-    get { fatalError("not implemented") }
+    get { found[\.probableWebURL] as? Swift::String ?? "" }
   }
     public var probableWebSearch: Swift::String {
     get { fatalError("not implemented") }
