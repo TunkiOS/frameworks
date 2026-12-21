@@ -56,6 +56,9 @@ extension NSViewController {
         controllerNibBundle = nibBundleOrNil
     }
 
+    /// Makes a controller with no nib name and no bundle.
+    @objc public override convenience init() { self.init(nibName: nil, bundle: nil) }
+
     /// Makes a controller from an archive: its nib name and title, and for a
     /// storyboard's scene the objects its view's nib refers to
     /// ("NSExternalObjectsTableForViewLoading"), its segue templates and its view.
