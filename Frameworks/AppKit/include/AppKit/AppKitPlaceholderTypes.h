@@ -182,8 +182,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSLayoutManager;
 @class NSLayoutXAxisAnchor;
 @class NSLayoutYAxisAnchor;
-@class NSLevelIndicator;
-@class NSLevelIndicatorCell;
 @class NSLocale;
 @class NSLock;
 @class NSMagnificationGestureRecognizer;
@@ -293,7 +291,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSSlider;
 @class NSSliderAccessory;
 @class NSSliderAccessoryBehavior;
-@class NSSliderCell;
 @class NSSliderTouchBarItem;
 @class NSSortDescriptor;
 @class NSSound;
@@ -309,8 +306,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSStatusBarButton;
 @class NSStatusItem;
 @class NSStatusItemExpandedInterfaceSession;
-@class NSStepper;
-@class NSStepperCell;
 @class NSStepperTouchBarItem;
 @class NSStoryboard;
 @class NSStoryboardSegue;
@@ -2949,34 +2944,6 @@ enum NSSharingCollaborationMode : NSInteger {
  NSSharingCollaborationModeCollaborate
 };
 
-enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSSlider.TickMarkPosition"))) NSTickMarkPosition : NSUInteger;
-typedef enum NSTickMarkPosition NSTickMarkPosition __attribute__((swift_name("NSSlider.TickMarkPosition")));
-enum __attribute__((swift_name("NSSlider.TickMarkPosition"))) NSTickMarkPosition : NSUInteger {
- NSTickMarkPositionBelow = 0,
- NSTickMarkPositionAbove = 1,
- NSTickMarkPositionLeading = NSTickMarkPositionAbove,
- NSTickMarkPositionTrailing = NSTickMarkPositionBelow
-};
-
-enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSSlider.SliderType"))) NSSliderType : NSUInteger;
-typedef enum NSSliderType NSSliderType __attribute__((swift_name("NSSlider.SliderType")));
-enum __attribute__((swift_name("NSSlider.SliderType"))) NSSliderType : NSUInteger {
- NSSliderTypeLinear = 0,
- NSSliderTypeCircular = 1
-};
-
-static const NSTickMarkPosition NSTickMarkBelow = NSTickMarkPositionBelow;
-
-static const NSTickMarkPosition NSTickMarkAbove = NSTickMarkPositionAbove;
-
-static const NSTickMarkPosition NSTickMarkLeft = NSTickMarkPositionLeading;
-
-static const NSTickMarkPosition NSTickMarkRight = NSTickMarkPositionTrailing;
-
-static const NSSliderType NSLinearSlider = NSSliderTypeLinear;
-
-static const NSSliderType NSCircularSlider = NSSliderTypeCircular;
-
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSStackView.Gravity"))) NSStackViewGravity : NSInteger;
 typedef enum NSStackViewGravity NSStackViewGravity __attribute__((swift_name("NSStackView.Gravity")));
 enum __attribute__((swift_name("NSStackView.Gravity"))) NSStackViewGravity : NSInteger {
@@ -3574,13 +3541,6 @@ enum {
 
 typedef NSUInteger NSInterfaceStyle;
 
-enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSProgressIndicator.Style"))) NSProgressIndicatorStyle : NSUInteger;
-typedef enum NSProgressIndicatorStyle NSProgressIndicatorStyle __attribute__((swift_name("NSProgressIndicator.Style")));
-enum __attribute__((swift_name("NSProgressIndicator.Style"))) NSProgressIndicatorStyle : NSUInteger {
- NSProgressIndicatorStyleBar = 0,
- NSProgressIndicatorStyleSpinning = 1
-};
-
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSProgressIndicator.Thickness"))) NSProgressIndicatorThickness : NSUInteger;
 typedef enum NSProgressIndicatorThickness NSProgressIndicatorThickness __attribute__((swift_name("NSProgressIndicator.Thickness")));
 enum __attribute__((swift_name("NSProgressIndicator.Thickness"))) NSProgressIndicatorThickness : NSUInteger {
@@ -3589,10 +3549,6 @@ enum __attribute__((swift_name("NSProgressIndicator.Thickness"))) NSProgressIndi
  NSProgressIndicatorPreferredLargeThickness = 18,
  NSProgressIndicatorPreferredAquaThickness = 12
 };
-
-static const NSProgressIndicatorStyle NSProgressIndicatorBarStyle = NSProgressIndicatorStyleBar;
-
-static const NSProgressIndicatorStyle NSProgressIndicatorSpinningStyle = NSProgressIndicatorStyleSpinning;
 
 static const NSAppKitVersion NSAppKitVersionNumberWithDirectionalTabs = 631.;
 
@@ -3952,31 +3908,6 @@ static const NSDatePickerElementFlags NSYearMonthDatePickerElementFlag = NSDateP
 static const NSDatePickerElementFlags NSYearMonthDayDatePickerElementFlag = NSDatePickerElementFlagYearMonthDay;
 
 static const NSDatePickerElementFlags NSEraDatePickerElementFlag = NSDatePickerElementFlagEra;
-
-enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSLevelIndicator.Style"))) NSLevelIndicatorStyle : NSUInteger;
-typedef enum NSLevelIndicatorStyle NSLevelIndicatorStyle __attribute__((swift_name("NSLevelIndicator.Style")));
-enum __attribute__((swift_name("NSLevelIndicator.Style"))) NSLevelIndicatorStyle : NSUInteger {
- NSLevelIndicatorStyleRelevancy ,
- NSLevelIndicatorStyleContinuousCapacity ,
- NSLevelIndicatorStyleDiscreteCapacity ,
- NSLevelIndicatorStyleRating
-};
-
-static const NSLevelIndicatorStyle NSRelevancyLevelIndicatorStyle = NSLevelIndicatorStyleRelevancy;
-
-static const NSLevelIndicatorStyle NSContinuousCapacityLevelIndicatorStyle = NSLevelIndicatorStyleContinuousCapacity;
-
-static const NSLevelIndicatorStyle NSDiscreteCapacityLevelIndicatorStyle = NSLevelIndicatorStyleDiscreteCapacity;
-
-static const NSLevelIndicatorStyle NSRatingLevelIndicatorStyle = NSLevelIndicatorStyleRating;
-
-enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSLevelIndicator.PlaceholderVisibility"))) NSLevelIndicatorPlaceholderVisibility : NSInteger;
-typedef enum NSLevelIndicatorPlaceholderVisibility NSLevelIndicatorPlaceholderVisibility __attribute__((swift_name("NSLevelIndicator.PlaceholderVisibility")));
-enum __attribute__((swift_name("NSLevelIndicator.PlaceholderVisibility"))) NSLevelIndicatorPlaceholderVisibility : NSInteger {
- NSLevelIndicatorPlaceholderVisibilityAutomatic = 0,
- NSLevelIndicatorPlaceholderVisibilityAlways = 1,
- NSLevelIndicatorPlaceholderVisibilityWhileEditing = 2
-};
 
 typedef NSString *NSRuleEditorPredicatePartKey __attribute__((swift_wrapper(enum))) __attribute__((swift_name("NSRuleEditor.PredicatePartKey")));
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSRuleEditor.NestingMode"))) NSRuleEditorNestingMode : NSUInteger;

@@ -2642,18 +2642,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 + (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
 @end
 
-@implementation NSSliderCell
-+ (BOOL)prefersTrackingUntilMouseUp { AppKitPlaceholder(__func__); }
-- (NSRect)knobRectFlipped:(BOOL)flipped { AppKitPlaceholder(__func__); }
-- (NSRect)barRectFlipped:(BOOL)flipped { AppKitPlaceholder(__func__); }
-- (void)drawKnob:(NSRect)knobRect { AppKitPlaceholder(__func__); }
-- (void)drawKnob { AppKitPlaceholder(__func__); }
-- (void)drawBarInside:(NSRect)rect flipped:(BOOL)flipped { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSSlider
-@end
-
 @implementation NSStackView
 + (nonnull instancetype)stackViewWithViews:(nonnull NSArray<NSView *> *)views { AppKitPlaceholder(__func__); }
 - (void)setCustomSpacing:(CGFloat)spacing afterView:(nonnull NSView *)view { AppKitPlaceholder(__func__); }
@@ -3325,13 +3313,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @implementation NSSecureTextFieldCell
 @end
 
-@implementation NSProgressIndicator
-- (void)incrementBy:(double)delta { AppKitPlaceholder(__func__); }
-- (void)startAnimation:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)stopAnimation:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)sizeToFit { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSTabView
 - (void)selectTabViewItem:(nullable NSTabViewItem *)tabViewItem { AppKitPlaceholder(__func__); }
 - (void)selectTabViewItemAtIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
@@ -3781,12 +3762,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @implementation NSSharingServicePickerToolbarItem
 @end
 
-@implementation NSStepper
-@end
-
-@implementation NSStepperCell
-@end
-
 @implementation NSGlyphInfo
 + (nullable NSGlyphInfo *)glyphInfoWithCGGlyph:(CGGlyph)glyph forFont:(nonnull NSFont *)font baseString:(nonnull NSString *)string { AppKitPlaceholder(__func__); }
 - (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
@@ -3992,17 +3967,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @end
 
 @implementation NSDatePicker
-@end
-
-@implementation NSLevelIndicatorCell
-- (nonnull instancetype)initWithLevelIndicatorStyle:(NSLevelIndicatorStyle)levelIndicatorStyle { AppKitPlaceholder(__func__); }
-- (NSRect)rectOfTickMarkAtIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
-- (double)tickMarkValueAtIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSLevelIndicator
-- (double)tickMarkValueAtIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
-- (NSRect)rectOfTickMarkAtIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSPersistentDocument
@@ -5260,6 +5224,23 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)setGlyphGenerator:(NSGlyphGenerator *)value { AppKitPlaceholder(__func__); }
 @end
 
+@implementation NSLevelIndicator (AppKitPlaceholders)
+- (NSColor *)fillColor { AppKitPlaceholder(__func__); }
+- (void)setFillColor:(NSColor *)value { AppKitPlaceholder(__func__); }
+- (NSColor *)warningFillColor { AppKitPlaceholder(__func__); }
+- (void)setWarningFillColor:(NSColor *)value { AppKitPlaceholder(__func__); }
+- (NSColor *)criticalFillColor { AppKitPlaceholder(__func__); }
+- (void)setCriticalFillColor:(NSColor *)value { AppKitPlaceholder(__func__); }
+- (BOOL)drawsTieredCapacityLevels { AppKitPlaceholder(__func__); }
+- (void)setDrawsTieredCapacityLevels:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSLevelIndicatorPlaceholderVisibility)placeholderVisibility { AppKitPlaceholder(__func__); }
+- (void)setPlaceholderVisibility:(NSLevelIndicatorPlaceholderVisibility)value { AppKitPlaceholder(__func__); }
+- (NSImage *)ratingImage { AppKitPlaceholder(__func__); }
+- (void)setRatingImage:(NSImage *)value { AppKitPlaceholder(__func__); }
+- (NSImage *)ratingPlaceholderImage { AppKitPlaceholder(__func__); }
+- (void)setRatingPlaceholderImage:(NSImage *)value { AppKitPlaceholder(__func__); }
+@end
+
 @implementation NSMatrix (AppKitPlaceholders)
 - (BOOL)tabKeyTraversesCells { AppKitPlaceholder(__func__); }
 - (void)setTabKeyTraversesCells:(BOOL)value { AppKitPlaceholder(__func__); }
@@ -5519,6 +5500,7 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @end
 
 @implementation NSProgressIndicator (AppKitPlaceholders)
+- (void)sizeToFit { AppKitPlaceholder(__func__); }
 - (NSTimeInterval)animationDelay { AppKitPlaceholder(__func__); }
 - (void)setAnimationDelay:(NSTimeInterval)delay { AppKitPlaceholder(__func__); }
 - (void)animate:(nullable id)sender { AppKitPlaceholder(__func__); }
@@ -5657,19 +5639,8 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @end
 
 @implementation NSSlider (AppKitPlaceholders)
-- (BOOL)isVertical { AppKitPlaceholder(__func__); }
-- (NSInteger)numberOfTickMarks { AppKitPlaceholder(__func__); }
-- (void)setNumberOfTickMarks:(NSInteger)value { AppKitPlaceholder(__func__); }
-- (NSTickMarkPosition)tickMarkPosition { AppKitPlaceholder(__func__); }
-- (void)setTickMarkPosition:(NSTickMarkPosition)value { AppKitPlaceholder(__func__); }
-- (BOOL)allowsTickMarkValuesOnly { AppKitPlaceholder(__func__); }
-- (void)setAllowsTickMarkValuesOnly:(BOOL)value { AppKitPlaceholder(__func__); }
-- (double)tickMarkValueAtIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
-- (NSRect)rectOfTickMarkAtIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
-- (NSInteger)indexOfTickMarkAtPoint:(NSPoint)point { AppKitPlaceholder(__func__); }
-- (double)closestTickMarkValueToValue:(double)value { AppKitPlaceholder(__func__); }
-+ (nonnull instancetype)sliderWithTarget:(nullable id)target action:(nullable SEL)action { AppKitPlaceholder(__func__); }
-+ (nonnull instancetype)sliderWithValue:(double)value minValue:(double)minValue maxValue:(double)maxValue target:(nullable id)target action:(nullable SEL)action { AppKitPlaceholder(__func__); }
+- (NSTintProminence)tintProminence { AppKitPlaceholder(__func__); }
+- (void)setTintProminence:(NSTintProminence)value { AppKitPlaceholder(__func__); }
 - (void)setTitleCell:(null_unspecified NSCell *)cell { AppKitPlaceholder(__func__); }
 - (null_unspecified id)titleCell { AppKitPlaceholder(__func__); }
 - (void)setTitleColor:(null_unspecified NSColor *)newColor { AppKitPlaceholder(__func__); }
@@ -5678,23 +5649,14 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (null_unspecified NSFont *)titleFont { AppKitPlaceholder(__func__); }
 - (null_unspecified NSString *)title { AppKitPlaceholder(__func__); }
 - (void)setTitle:(null_unspecified NSString *)string { AppKitPlaceholder(__func__); }
-- (void)setKnobThickness:(CGFloat)thickness { AppKitPlaceholder(__func__); }
 - (void)setImage:(null_unspecified NSImage *)backgroundImage { AppKitPlaceholder(__func__); }
 - (null_unspecified NSImage *)image { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSSliderCell (AppKitPlaceholders)
-- (BOOL)isVertical { AppKitPlaceholder(__func__); }
-- (NSInteger)numberOfTickMarks { AppKitPlaceholder(__func__); }
-- (void)setNumberOfTickMarks:(NSInteger)value { AppKitPlaceholder(__func__); }
-- (NSTickMarkPosition)tickMarkPosition { AppKitPlaceholder(__func__); }
-- (void)setTickMarkPosition:(NSTickMarkPosition)value { AppKitPlaceholder(__func__); }
-- (BOOL)allowsTickMarkValuesOnly { AppKitPlaceholder(__func__); }
-- (void)setAllowsTickMarkValuesOnly:(BOOL)value { AppKitPlaceholder(__func__); }
-- (double)tickMarkValueAtIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
-- (NSRect)rectOfTickMarkAtIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
-- (NSInteger)indexOfTickMarkAtPoint:(NSPoint)point { AppKitPlaceholder(__func__); }
-- (double)closestTickMarkValueToValue:(double)value { AppKitPlaceholder(__func__); }
+- (void)drawKnob:(NSRect)knobRect { AppKitPlaceholder(__func__); }
+- (void)drawKnob { AppKitPlaceholder(__func__); }
+- (void)drawBarInside:(NSRect)rect flipped:(BOOL)flipped { AppKitPlaceholder(__func__); }
 - (void)drawTickMarks { AppKitPlaceholder(__func__); }
 - (void)setTitleCell:(null_unspecified NSCell *)cell { AppKitPlaceholder(__func__); }
 - (null_unspecified id)titleCell { AppKitPlaceholder(__func__); }
@@ -5702,7 +5664,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (null_unspecified NSColor *)titleColor { AppKitPlaceholder(__func__); }
 - (void)setTitleFont:(null_unspecified NSFont *)fontObj { AppKitPlaceholder(__func__); }
 - (null_unspecified NSFont *)titleFont { AppKitPlaceholder(__func__); }
-- (void)setKnobThickness:(CGFloat)thickness { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSSound (AppKitPlaceholders)

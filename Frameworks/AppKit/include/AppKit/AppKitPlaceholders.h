@@ -414,6 +414,18 @@ enum __attribute__((swift_name("NSScreen.TouchCapabilities"))) NSScreenTouchCapa
  NSScreenTouchCapabilitiesMultiTouch = 1 << 0
 };
 
+static const NSTickMarkPosition NSTickMarkBelow = NSTickMarkPositionBelow;
+
+static const NSTickMarkPosition NSTickMarkAbove = NSTickMarkPositionAbove;
+
+static const NSTickMarkPosition NSTickMarkLeft = NSTickMarkPositionLeading;
+
+static const NSTickMarkPosition NSTickMarkRight = NSTickMarkPositionTrailing;
+
+static const NSSliderType NSLinearSlider = NSSliderTypeLinear;
+
+static const NSSliderType NSCircularSlider = NSSliderTypeCircular;
+
 static const NSUnderlineStyle NSUnderlinePatternSolid = NSUnderlineStylePatternSolid;
 
 static const NSUnderlineStyle NSUnderlinePatternDot = NSUnderlineStylePatternDot;
@@ -429,6 +441,10 @@ static const NSUnderlineStyle NSUnderlineByWord = NSUnderlineStyleByWord;
 typedef NSView * _Nonnull (^NSTableViewDiffableDataSourceCellProvider)(NSTableView * _Nonnull __strong, NSTableColumn * _Nonnull __strong, NSInteger, id _Nonnull __strong);
 
 typedef NSView * _Nonnull (^NSTableViewDiffableDataSourceSectionHeaderViewProvider)(NSTableView * _Nonnull __strong, NSInteger, id _Nonnull __strong);
+
+static const NSProgressIndicatorStyle NSProgressIndicatorBarStyle = NSProgressIndicatorStyleBar;
+
+static const NSProgressIndicatorStyle NSProgressIndicatorSpinningStyle = NSProgressIndicatorStyleSpinning;
 
 static const NSLineCapStyle NSButtLineCapStyle = NSLineCapStyleButt;
 
@@ -453,6 +469,14 @@ static const NSBezierPathElement NSLineToBezierPathElement = NSBezierPathElement
 static const NSBezierPathElement NSCurveToBezierPathElement = NSBezierPathElementCurveTo;
 
 static const NSBezierPathElement NSClosePathBezierPathElement = NSBezierPathElementClosePath;
+
+static const NSLevelIndicatorStyle NSRelevancyLevelIndicatorStyle = NSLevelIndicatorStyleRelevancy;
+
+static const NSLevelIndicatorStyle NSContinuousCapacityLevelIndicatorStyle = NSLevelIndicatorStyleContinuousCapacity;
+
+static const NSLevelIndicatorStyle NSDiscreteCapacityLevelIndicatorStyle = NSLevelIndicatorStyleDiscreteCapacity;
+
+static const NSLevelIndicatorStyle NSRatingLevelIndicatorStyle = NSLevelIndicatorStyleRating;
 
 extern NSWindowDepth NSBestDepth( NSColorSpaceName _Nonnull colorSpace, NSInteger bps, NSInteger bpp, BOOL planar, BOOL * _Nullable exactMatch);
 
@@ -6470,35 +6494,6 @@ __attribute__((swift_name("NSSharingServicePicker.CollaborationModeRestriction")
 - (nonnull instancetype)initWithDisabledMode:(NSSharingCollaborationMode)disabledMode alertTitle:(nonnull NSString *)alertTitle alertMessage:(nonnull NSString *)alertMessage alertDismissButtonTitle:(nonnull NSString *)alertDismissButtonTitle alertRecoverySuggestionButtonTitle:(nonnull NSString *)alertRecoverySuggestionButtonTitle alertRecoverySuggestionButtonLaunchURL:(nonnull NSURL *)alertRecoverySuggestionButtonLaunchURL;
 @end
 
-@interface NSSliderCell : NSActionCell
-@property(readonly, class) BOOL prefersTrackingUntilMouseUp;
-@property double minValue;
-@property double maxValue;
-@property double altIncrementValue;
-@property NSSliderType sliderType;
-@property(getter=isVertical, readwrite) BOOL vertical;
-@property(readonly) NSRect trackRect;
-@property(readonly) CGFloat knobThickness;
-- (NSRect)knobRectFlipped:(BOOL)flipped;
-- (NSRect)barRectFlipped:(BOOL)flipped;
-- (void)drawKnob:(NSRect)knobRect;
-- (void)drawKnob;
-- (void)drawBarInside:(NSRect)rect flipped:(BOOL)flipped;
-@end
-
-@interface NSSlider : NSControl<NSAccessibilitySlider>
-@property NSSliderType sliderType;
-@property double minValue;
-@property double maxValue;
-@property double neutralValue;
-@property double altIncrementValue;
-@property(readonly) CGFloat knobThickness;
-- (BOOL)acceptsFirstMouse:(nullable NSEvent *)event;
-@property(getter=isVertical, readwrite) BOOL vertical;
-@property(copy, nullable) NSColor *trackFillColor;
-@property NSTintProminence tintProminence;
-@end
-
 @interface NSStackView : NSView
 + (nonnull instancetype)stackViewWithViews:(nonnull NSArray<NSView *> *)views;
 @property(weak, nullable) id<NSStackViewDelegate> delegate;
@@ -8283,22 +8278,6 @@ extern NSInterfaceStyle NSInterfaceStyleForKey( NSString *key, NSResponder *resp
 
 extern NSString *NSInterfaceStyleDefault;
 
-@interface NSProgressIndicator : NSView<NSAccessibilityProgressIndicator>
-@property(getter=isIndeterminate) BOOL indeterminate;
-@property NSControlSize controlSize;
-@property double doubleValue;
-- (void)incrementBy:(double)delta;
-@property double minValue;
-@property double maxValue;
-@property(strong, nullable) NSProgress *observedProgress;
-@property BOOL usesThreadedAnimation;
-- (void)startAnimation:(nullable id)sender;
-- (void)stopAnimation:(nullable id)sender;
-@property NSProgressIndicatorStyle style;
-- (void)sizeToFit;
-@property(getter=isDisplayedWhenStopped) BOOL displayedWhenStopped;
-@end
-
 @interface NSTabView : NSView
 - (void)selectTabViewItem:(nullable NSTabViewItem *)tabViewItem;
 - (void)selectTabViewItemAtIndex:(NSInteger)index;
@@ -8606,22 +8585,6 @@ extern void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor
 @protocol NSSharingServicePickerToolbarItemDelegate<NSSharingServicePickerDelegate>
 @required
 - (nonnull NSArray *)itemsForSharingServicePickerToolbarItem:(nonnull NSSharingServicePickerToolbarItem *)pickerToolbarItem;
-@end
-
-@interface NSStepper : NSControl<NSAccessibilityStepper>
-@property double minValue;
-@property double maxValue;
-@property double increment;
-@property BOOL valueWraps;
-@property BOOL autorepeat;
-@end
-
-@interface NSStepperCell : NSActionCell
-@property double minValue;
-@property double maxValue;
-@property double increment;
-@property BOOL valueWraps;
-@property BOOL autorepeat;
 @end
 
 @interface NSGlyphInfo : NSObject<NSCopying, NSSecureCoding>
@@ -9010,41 +8973,6 @@ extern const NSTextListMarkerFormat _Nonnull NSTextListMarkerDecimal;
 @property(copy, nullable) NSDate *maxDate;
 @property BOOL presentsCalendarOverlay;
 @property(weak, nullable) id<NSDatePickerCellDelegate> delegate;
-@end
-
-@interface NSLevelIndicatorCell : NSActionCell
-- (nonnull instancetype)initWithLevelIndicatorStyle:(NSLevelIndicatorStyle)levelIndicatorStyle;
-@property NSLevelIndicatorStyle levelIndicatorStyle;
-@property double minValue;
-@property double maxValue;
-@property double warningValue;
-@property double criticalValue;
-@property NSTickMarkPosition tickMarkPosition;
-@property NSInteger numberOfTickMarks;
-@property NSInteger numberOfMajorTickMarks;
-- (NSRect)rectOfTickMarkAtIndex:(NSInteger)index;
-- (double)tickMarkValueAtIndex:(NSInteger)index;
-@end
-
-@interface NSLevelIndicator : NSControl
-@property NSLevelIndicatorStyle levelIndicatorStyle;
-@property(getter=isEditable) BOOL editable;
-@property double minValue;
-@property double maxValue;
-@property double warningValue;
-@property double criticalValue;
-@property NSTickMarkPosition tickMarkPosition;
-@property NSInteger numberOfTickMarks;
-@property NSInteger numberOfMajorTickMarks;
-- (double)tickMarkValueAtIndex:(NSInteger)index;
-- (NSRect)rectOfTickMarkAtIndex:(NSInteger)index;
-@property(copy, null_resettable) NSColor *fillColor;
-@property(copy, null_resettable) NSColor *warningFillColor;
-@property(copy, null_resettable) NSColor *criticalFillColor;
-@property BOOL drawsTieredCapacityLevels;
-@property NSLevelIndicatorPlaceholderVisibility placeholderVisibility;
-@property(strong, nullable) NSImage *ratingImage;
-@property(strong, nullable) NSImage *ratingPlaceholderImage;
 @end
 
 @interface NSPersistentDocument : NSDocument
@@ -9732,7 +9660,16 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @interface NSParagraphStyle (AppKitProtocols) <NSSecureCoding>
 @end
 
+@interface NSProgressIndicator (AppKitProtocols) <NSAccessibilityProgressIndicator>
+@end
+
 @interface NSResponder (AppKitProtocols) <NSCoding, NSStandardKeyBindingResponding, NSTouchBarProvider, NSUserActivityRestoring>
+@end
+
+@interface NSSlider (AppKitProtocols) <NSAccessibilitySlider>
+@end
+
+@interface NSStepper (AppKitProtocols) <NSAccessibilityStepper>
 @end
 
 @interface NSString (AppKitProtocols) <NSPasteboardReading, NSPasteboardWriting>
@@ -10603,6 +10540,16 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @property(strong) NSGlyphGenerator * _Nonnull glyphGenerator;
 @end
 
+@interface NSLevelIndicator (AppKitPlaceholders)
+@property(copy, null_resettable) NSColor *fillColor;
+@property(copy, null_resettable) NSColor *warningFillColor;
+@property(copy, null_resettable) NSColor *criticalFillColor;
+@property BOOL drawsTieredCapacityLevels;
+@property NSLevelIndicatorPlaceholderVisibility placeholderVisibility;
+@property(strong, nullable) NSImage *ratingImage;
+@property(strong, nullable) NSImage *ratingPlaceholderImage;
+@end
+
 @interface NSMatrix (AppKitPlaceholders)
 @property BOOL tabKeyTraversesCells;
 @property(strong, nullable) __kindof NSCell *keyCell;
@@ -10891,6 +10838,7 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @end
 
 @interface NSProgressIndicator (AppKitPlaceholders)
+- (void)sizeToFit;
 - (NSTimeInterval)animationDelay;
 - (void)setAnimationDelay:(NSTimeInterval)delay;
 - (void)animate:(nullable id)sender;
@@ -11012,16 +10960,7 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @end
 
 @interface NSSlider (AppKitPlaceholders)
-@property(readonly, getter=isVertical) BOOL vertical;
-@property NSInteger numberOfTickMarks;
-@property NSTickMarkPosition tickMarkPosition;
-@property BOOL allowsTickMarkValuesOnly;
-- (double)tickMarkValueAtIndex:(NSInteger)index;
-- (NSRect)rectOfTickMarkAtIndex:(NSInteger)index;
-- (NSInteger)indexOfTickMarkAtPoint:(NSPoint)point;
-- (double)closestTickMarkValueToValue:(double)value;
-+ (nonnull instancetype)sliderWithTarget:(nullable id)target action:(nullable SEL)action;
-+ (nonnull instancetype)sliderWithValue:(double)value minValue:(double)minValue maxValue:(double)maxValue target:(nullable id)target action:(nullable SEL)action;
+@property NSTintProminence tintProminence;
 - (void)setTitleCell:(null_unspecified NSCell *)cell;
 - (null_unspecified id)titleCell;
 - (void)setTitleColor:(null_unspecified NSColor *)newColor;
@@ -11030,20 +10969,14 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 - (null_unspecified NSFont *)titleFont;
 - (null_unspecified NSString *)title;
 - (void)setTitle:(null_unspecified NSString *)string;
-- (void)setKnobThickness:(CGFloat)thickness;
 - (void)setImage:(null_unspecified NSImage *)backgroundImage;
 - (null_unspecified NSImage *)image;
 @end
 
 @interface NSSliderCell (AppKitPlaceholders)
-@property(readonly, getter=isVertical) BOOL vertical;
-@property NSInteger numberOfTickMarks;
-@property NSTickMarkPosition tickMarkPosition;
-@property BOOL allowsTickMarkValuesOnly;
-- (double)tickMarkValueAtIndex:(NSInteger)index;
-- (NSRect)rectOfTickMarkAtIndex:(NSInteger)index;
-- (NSInteger)indexOfTickMarkAtPoint:(NSPoint)point;
-- (double)closestTickMarkValueToValue:(double)value;
+- (void)drawKnob:(NSRect)knobRect;
+- (void)drawKnob;
+- (void)drawBarInside:(NSRect)rect flipped:(BOOL)flipped;
 - (void)drawTickMarks;
 - (void)setTitleCell:(null_unspecified NSCell *)cell;
 - (null_unspecified id)titleCell;
@@ -11053,7 +10986,6 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 - (null_unspecified NSFont *)titleFont;
 - (null_unspecified NSString *)title;
 - (void)setTitle:(null_unspecified NSString *)string;
-- (void)setKnobThickness:(CGFloat)thickness;
 - (void)setImage:(null_unspecified NSImage *)backgroundImage;
 - (null_unspecified NSImage *)image;
 @end
