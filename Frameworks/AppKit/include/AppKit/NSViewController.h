@@ -1,6 +1,9 @@
 #import <Foundation/Foundation.h>
 #import <AppKit/AppKitPlaceholderTypes.h>
+#import <AppKit/NSNib.h>
 #import <AppKit/NSResponder.h>
+#import <AppKit/NSStoryboard.h>
+#import <AppKit/NSStoryboardSegue.h>
 
 @class NSView, NSWindow;
 @protocol NSViewControllerPresentationAnimator;
@@ -32,7 +35,8 @@ NS_SWIFT_UI_ACTOR
 /// The view if it has been loaded, without loading it.
 @property (nullable, readonly, strong) NSView *viewIfLoaded;
 
-/// Makes the view: from the nib when there is one, else an empty view.
+/// Makes the view: from the controller's nib, with the controller as File's
+/// Owner, when there is one, else an empty view.
 - (void)loadView;
 /// Loads the view unless it has been.
 - (void)loadViewIfNeeded;
@@ -98,6 +102,15 @@ NS_SWIFT_UI_ACTOR
 @property (readonly) NSSize preferredMinimumSize;
 /// The largest size the view should have.
 @property (readonly) NSSize preferredMaximumSize;
+
+/// The storyboard the controller came from.
+@property (nullable, readonly, strong) NSStoryboard *storyboard;
+/// Performs the storyboard segue of the identifier, from this controller.
+- (void)performSegueWithIdentifier:(NSStoryboardSegueIdentifier)identifier sender:(nullable id)sender;
+/// Told before a segue from this controller is performed.
+- (void)prepareForSegue:(NSStoryboardSegue *)segue sender:(nullable id)sender;
+/// Whether the segue of the identifier should be performed; yes by default.
+- (BOOL)shouldPerformSegueWithIdentifier:(NSStoryboardSegueIdentifier)identifier sender:(nullable id)sender;
 
 @end
 
