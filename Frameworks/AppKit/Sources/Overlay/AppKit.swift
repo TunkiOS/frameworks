@@ -2843,8 +2843,9 @@ extension Foundation::IndexPath {
 @available(macOS 10.9, *)
 extension Foundation::URLResourceValues {
   @available(macOS, introduced: 10.10, deprecated: 12.0, message: "Use the QuickLookThumbnailing framework and extension point instead")
+  /// The thumbnail image read for the thumbnail key, if it was asked for and there is one.
   public var thumbnail: AppKit::NSImage? {
-    get { fatalError("not implemented") }
+    get { allValues[.thumbnailKey] as? AppKit::NSImage }
   }
   public var labelColor: AppKit::NSColor? {
     get { fatalError("not implemented") }
