@@ -160,7 +160,13 @@ What the library must keep to:
 - Text: `NSString` and `NSAttributedString` drawing and measuring over
   CoreText, with font, colors, kern, underline, strike through, the paragraph
   style's alignment, wrapping, truncation and spacing, and `NSTextAttachment`
-  images.
+  images; `NSStringDrawingContext` and the drawing methods that take one.
+- Text documents: `NSAttributedString` reading and writing of plain text, Rich
+  Text Format, RTFD (as a directory or flat) and HTML, with their document
+  attributes, the readable and writable type lists, and the
+  `NSMutableAttributedString` fix-ups, alignment and writing direction setters.
+  The formats are read and written by `AppKitPrivate`. Word, Word XML,
+  OpenDocument and web archive documents are not read or written.
 - `NSParagraphStyle`: tab stops (`NSTextTab`), writing direction,
   hyphenation, tightening, header level, text lists and text blocks as
   state. `NSTextList` markers in every numbering and bullet format (in
@@ -203,16 +209,26 @@ What the library must keep to:
 - `NSFont`: system, bold, weighted, monospaced and user fonts with their
   metrics as state (the system face's metrics scale linearly with size), the
   standard sizes, equality by name and size, the Helvetica and Menlo bold and
-  italic faces, `fontDescriptor` and `fontWithDescriptor:size:`.
+  italic faces, `fontDescriptor` and `fontWithDescriptor:size:`, the covered
+  characters, glyph advances and bounds through CoreText, the screen and
+  printer fonts, `preferredFontForTextStyle:options:` and archiving.
 - `NSFontManager`: the selected font, trait, weight, size, family and face
   conversions over a table of families (in `AppKitPrivate`), available fonts
-  and members, `changeFont:` actions and the standard collections. The font
-  panel itself is not written.
+  and members, `changeFont:` actions and the standard collections.
+  `NSFontPanel`: the shared panel, its accessory view, enabling and the
+  conversion of a font; the panel draws no font lists.
 - `NSFontDescriptor`: attributes, symbolic traits, design and name
   resolution through CoreText, secure coding.
 - `NSTextStorage`, `NSTextContainer`, `NSLayoutManager`: editing with
   notifications and delegate calls, exclusion paths, line fragments from a
-  CoreText typesetter, bounding rects, hit testing and drawing.
+  CoreText typesetter, bounding rects, hit testing and drawing, and the
+  typesetter, attachment scaling, screen font and hyphenation settings.
+  `NSTypesetter` and `NSATSTypesetter` keep their settings and the shared
+  typesetter; the layout manager lays the text out.
+- TextKit 2: `NSTextRange`, `NSTextContentManager`, `NSTextContentStorage`,
+  `NSTextLayoutManager` and `NSTextViewportLayoutController`, with locations as
+  offsets into the text storage and layout done by a TextKit 1 layout manager
+  that the TextKit 2 one keeps.
 - `NSText`, `NSTextView`: editing, selection, movement and deletion commands,
   mouse selection, typing attributes, notifications and drawing; undo with
   coalesced typing, several selected ranges, marked text and the text input
@@ -226,8 +242,9 @@ What the library must keep to:
   commands through the standard key bindings (in `AppKitPrivate`).
 - `NSSpellChecker`: checking, guesses, completions, ignored and learned
   words against the system word list `/usr/share/dict/words` (in
-  `AppKitPrivate`). Grammar checking, text checking results and the
-  spelling panel are not written.
+  `AppKitPrivate`), and the spelling and substitutions panels as hidden
+  panels. Grammar checking and text checking results are not written;
+  `NSTextCheckingController` keeps its client and checks nothing.
 - `NSCell`, `NSActionCell`, `NSButtonCell`, `NSTextFieldCell`: values and their
   conversions between text and numbers (grouped digits as a control shows
   them), formatter hooks, the state and its next state with the mixed state,
@@ -244,7 +261,11 @@ What the library must keep to:
   factory methods.
 - `NSTextField`, `NSSecureTextField`: value, placeholder, editable and
   selectable, editing through the window's field editor with the delegate
-  calls, notifications and validation, and bullets in a secure field.
+  calls, notifications and validation, and bullets in a secure field; attributed
+  placeholders and labels, tightening, line break strategy and text completion
+  as state. `NSSearchField` and `NSSearchFieldCell`: recent searches with their
+  limit and autosave name, the menu template, the button cells and rectangles,
+  and when the search string is sent.
 
 - `NSSlider`, `NSSliderCell`, `NSStepper`, `NSStepperCell`,
   `NSProgressIndicator`, `NSLevelIndicator`, `NSLevelIndicatorCell`: ranges and
@@ -448,7 +469,7 @@ contexts of 16 bit, floating point, planar or unpremultiplied pixels, EPS
 output, `imageWithSize:drawingHandler:`,
 glyph methods of `NSBezierPath`, layer contents and layer drawing (a view is
 drawn by its `drawRect:` alone), and `NSWindow` contexts on a screen. In text:
-`NSStringDrawingContext`, laying text out at tab stops and in lists and
+laying text out at tab stops and in lists and
 blocks, the Swift `String` forms of
 the drawing methods and `NSAttributedString(attachment:)` as an initializer;
 line heights and pixel placement follow the system's for
@@ -466,8 +487,13 @@ requirements and pressure configuration, dragging sessions and image
 components, haptic and alignment feedback, the glass effect container,
 and compression options. In `NSImage`:
 the pictures of the standard named images, and copying. In `NSFont`: metrics
-other than the system face, Helvetica and Menlo, `preferredFontForTextStyle:`
-and glyph metrics. In the controls: the
+other than the system face, Helvetica and Menlo. In the text system, the
+members of the text, font, TextKit 2, spelling and search field classes that
+are still placeholders (about 590): among them TextKit 2 layout fragments and
+rendering attributes, text lists, blocks and tables, glyph info, font
+collections and asset requests, token fields, the writing tools coordinator,
+text alternatives and previews, and the glyph generation and typesetting
+entry points of `NSTypesetter`. In the controls: the
 convenience constructors that size a field to its text do not (frames stay
 zero), attributed strings in the field editor,
 `setCellClass:`, `NSColorSpaceName` constants other than the RGB and white
@@ -479,6 +505,8 @@ predicate editors, `NSComboButton`, the color picker and sampler, menu item
 badges, `NSRefreshController`, the collection view layout classes beyond flow
 and grid, and the members of the control classes not listed above remain
 placeholders. In tables: the inset style's padding,
+controls (`NSTokenField` and so on). Combo box lists are never shown or
+tracked; the color panel draws no pickers. In tables: the inset style's padding, `scrollRowToVisible:`,
 real in-place editing, drag and drop, table bindings, hidden rows, column
 selection, dragging and resizing, and cell view reuse by identifier
 (`NSView.identifier` is still a placeholder). In collection views: the flow
