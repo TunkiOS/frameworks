@@ -33,6 +33,10 @@ extern CATextLayerAlignmentMode const kCAAlignmentJustified NS_SWIFT_NAME(justif
 /// to be set; no text is laid out or drawn.
 API_AVAILABLE(macos(10.5), ios(2.0), macCatalyst(13.1))
 @interface CATextLayer : CALayer
+{
+@private
+  struct CATextLayerPrivate *_state;
+}
 
 /// Makes a layer from an archive.
 - (nullable instancetype)initWithCoder:(NSCoder *)coder;
