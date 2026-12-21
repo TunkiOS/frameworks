@@ -17,6 +17,7 @@ runControlTests()
 runTextFieldTests()
 runDrawingTests()
 runBezierPathTests()
+runControllerTests()
 runAppSettingsTests()
 runVisualEffectTests()
 if failures == 0 { print("ok") }
