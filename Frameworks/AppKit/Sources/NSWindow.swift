@@ -417,8 +417,8 @@ extension NSWindow {
 
     // MARK: Responders and events
 
-    /// The first responder; the window if none was chosen.
-    @objc var firstResponder: NSResponder? { currentResponder }
+    /// The first responder; the window if none was chosen. Read through `firstResponder` (UnretainedReferences.m).
+    @objc(_compatWindowFirstResponder) private var firstResponderLookup: NSResponder { currentResponder }
 
     /// The first responder, or the window itself when none was chosen.
     @nonobjc private final var currentResponder: NSResponder { windowFirstResponder ?? self }
