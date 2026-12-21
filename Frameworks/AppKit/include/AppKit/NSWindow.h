@@ -84,7 +84,6 @@ NS_SWIFT_UI_ACTOR
                             backing:(NSBackingStoreType)backingStoreType
                               defer:(BOOL)flag
                              screen:(nullable NSScreen *)screen NS_DESIGNATED_INITIALIZER;
-- (instancetype)init NS_UNAVAILABLE;
 - (instancetype)initWithCoder:(NSCoder *)coder NS_UNAVAILABLE;
 
 // MARK: Frame and content
@@ -199,7 +198,7 @@ NS_SWIFT_UI_ACTOR
 // MARK: Responders and events
 
 /// The responder that receives key events: the window itself when none was chosen.
-@property (readonly, strong) NSResponder *firstResponder;
+@property (nullable, readonly, strong) NSResponder *firstResponder;
 /// Makes the responder first responder if the current one resigns and it accepts. Nil, or the window, resets it.
 - (BOOL)makeFirstResponder:(nullable NSResponder *)responder;
 /// The view that is made first responder when the window first shows.
