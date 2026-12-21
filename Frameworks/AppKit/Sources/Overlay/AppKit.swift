@@ -1024,13 +1024,19 @@ extension AppKit::NSScreen {
     public static var name: Foundation::Notification.Foundation::Name {
     get { Notification.Name("NSScreenColorSpaceDidChangeNotification") }
   }
-    public var screen: AppKit::NSScreen {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public init(screen: AppKit::NSScreen) { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSScreen.AppKit::ColorSpaceDidChangeMessage? { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSScreen.AppKit::ColorSpaceDidChangeMessage) -> Foundation::Notification { fatalError("not implemented") }
+    /// The screen the notification carries.
+    public var screen: AppKit::NSScreen
+    /// A message with these values.
+    public init(screen: AppKit::NSScreen) { self.screen = screen }
+    /// Reads the message from a posted notification; nil when the notification lacks what the message needs.
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSScreen.AppKit::ColorSpaceDidChangeMessage? {
+      guard let screen = notification.object as? NSScreen else { return nil }
+      return Self(screen: screen)
+    }
+    /// The notification that carries the message.
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSScreen.AppKit::ColorSpaceDidChangeMessage) -> Foundation::Notification {
+      Notification(name: name, object: message.screen)
+    }
   }
 }
 @available(macOS 27.0, *)
