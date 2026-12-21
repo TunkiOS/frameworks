@@ -69,8 +69,12 @@ NS_SWIFT_UI_ACTOR
 /// Pops the top of the cursor stack and makes it current.
 - (void)pop;
 /// Whether the cursor is set when the mouse enters or leaves its tracking area.
-@property (nonatomic) BOOL setOnMouseEntered;
-@property (nonatomic) BOOL setOnMouseExited;
+/// Records whether the cursor is set when the mouse enters; deprecated and unused by the system.
+- (void)setOnMouseEntered:(BOOL)flag;
+/// Records whether the cursor is set when the mouse exits; deprecated and unused by the system.
+- (void)setOnMouseExited:(BOOL)flag;
+@property (getter=isSetOnMouseEntered, readonly) BOOL setOnMouseEntered NS_SWIFT_NAME(isSetOnMouseEntered);
+@property (getter=isSetOnMouseExited, readonly) BOOL setOnMouseExited NS_SWIFT_NAME(isSetOnMouseExited);
 /// Sets this cursor when the mouse enters.
 - (void)mouseEntered:(NSEvent *)event NS_SWIFT_NAME(mouseEntered(_:));
 /// Does nothing; a cursor does not restore the previous one on exit.
