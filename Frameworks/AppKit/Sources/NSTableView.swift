@@ -30,6 +30,9 @@ extension NSTableView {
     private var tableDouble: Selector?
     private var tableClickedRow = -1
     private var tableClickedColumn = -1
+    private var tableVerticalDrag = true
+    private var tableDropFeedback = NSTableView.DraggingDestinationFeedbackStyle.regular
+    private var tableDirection = NSUserInterfaceLayoutDirection.leftToRight
 
     /// Makes a table with no columns, a header view and a corner view.
     @objc(initWithFrame:) override init(frame frameRect: NSRect) {
@@ -741,6 +744,37 @@ extension NSTableView {
         (drawsEmphasized ? NSColor.selectedContentBackgroundColor : NSColor.unemphasizedSelectedContentBackgroundColor).setFill()
         for row in range.location..<(range.location + range.length) where isRowSelected(row) { rect(ofRow: row).fill() }
     }
+
+    // MARK: Scrolling, dragging and direction
+
+    /// Scrolls the row's rectangle into view.
+    @objc(scrollRowToVisible:) func scrollRowToVisible(_ row: Int) {
+        guard row >= 0, row < numberOfRows else { return }
+        _ = scrollToVisible(rect(ofRow: row))
+    }
+    /// Every column shows already.
+    @objc(scrollColumnToVisible:) func scrollColumnToVisible(_ column: Int) {}
+    /// Whether a vertical drag starts dragging rows; yes at first.
+    @objc var verticalMotionCanBeginDrag: Bool {
+        get { tableVerticalDrag }
+        set { tableVerticalDrag = newValue }
+    }
+    /// Row drags do not start here.
+    @objc(setDraggingSourceOperationMask:forLocal:) func setDraggingSourceOperationMask(_ mask: NSDragOperation, forLocal isLocal: Bool) {}
+    /// Drops are not taken here.
+    @objc(setDropRow:dropOperation:) func setDropRow(_ row: Int, dropOperation: NSTableView.DropOperation) {}
+    /// How a drop target is shown; regular at first.
+    @objc var draggingDestinationFeedbackStyle: NSTableView.DraggingDestinationFeedbackStyle {
+        get { tableDropFeedback }
+        set { tableDropFeedback = newValue }
+    }
+    /// The direction the columns run in; left to right at first.
+    @objc public override var userInterfaceLayoutDirection: NSUserInterfaceLayoutDirection {
+        get { tableDirection }
+        set { tableDirection = newValue; needsDisplay = true }
+    }
+    /// Nothing is being edited.
+    @objc(textDidEndEditing:) func textDidEndEditing(_ notification: Notification) {}
 }
 
 extension NSTableView {
