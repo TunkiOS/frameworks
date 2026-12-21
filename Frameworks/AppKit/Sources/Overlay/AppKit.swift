@@ -3265,6 +3265,7 @@ extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Sel
 }
 @available(macOS 10.9, *)
 extension AppKit::NSWindow.AppKit::Depth {
+  /// The window depth closest to the given format, and whether it matches exactly.
   @available(swift 4)
   public static func bestDepth(colorSpaceName: AppKit::NSColorSpaceName, bitsPerSample: Swift::Int, bitsPerPixel: Swift::Int, isPlanar: Swift::Bool) -> (AppKit::NSWindow.AppKit::Depth, isExactMatch: Swift::Bool) {
     var exact = ObjCBool(false)
