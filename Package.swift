@@ -109,6 +109,7 @@ func sdkModuleFlags(frameworks sdkFrameworks: [String] = ["AppKit", "CoreData"])
 func sdkModuleFlags(frameworks: [String] = []) -> [SwiftSetting] { [] }
 #endif
 
+#if canImport(Darwin)
 /// The C and Objective-C files directly inside a framework's source directory.
 func objectiveCSources(in directory: String) -> [String] {
     let root = Context.packageDirectory + "/" + directory
@@ -122,6 +123,7 @@ func objectiveCSources(in directory: String) -> [String] {
 func packageOnlyExclusions(in directory: String) -> [String] {
     FileManager.default.fileExists(atPath: Context.packageDirectory + "/" + directory + "/Overlay") ? ["Overlay"] : []
 }
+#endif
 
 var products: [Product] = [
     .library(name: "FoundationPrivate", targets: ["FoundationPrivate"]),
