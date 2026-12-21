@@ -329,6 +329,8 @@ static const NSBezelStyle NSThickSquareBezelStyle = (NSBezelStyle)3;
 
 static const NSBezelStyle NSThickerSquareBezelStyle = (NSBezelStyle)4;
 
+typedef NSCollectionViewItem * _Nullable (^NSCollectionViewDiffableDataSourceItemProvider)(NSCollectionView * _Nonnull __strong, NSIndexPath * _Nonnull __strong, id _Nonnull __strong);
+
 typedef NSView * _Nullable (^NSCollectionViewDiffableDataSourceSupplementaryViewProvider)(NSCollectionView * _Nonnull __strong, NSString * _Nonnull __strong, NSIndexPath * _Nonnull __strong);
 
 static const NSWindowStyleMask NSBorderlessWindowMask = NSWindowStyleMaskBorderless;
@@ -372,6 +374,12 @@ static const NSBitmapFormat NS32BitLittleEndianBitmapFormat = NSBitmapFormatThir
 static const NSBitmapFormat NS16BitBigEndianBitmapFormat = NSBitmapFormatSixteenBitBigEndian;
 
 static const NSBitmapFormat NS32BitBigEndianBitmapFormat = NSBitmapFormatThirtyTwoBitBigEndian;
+
+enum __attribute__((swift_name("NSColorWell.Style"))) NSColorWellStyle : NSInteger {
+ NSColorWellStyleDefault = 0,
+ NSColorWellStyleMinimal ,
+ NSColorWellStyleExpanded
+};
 
 enum __attribute__((swift_name("NSCursor.FrameResizePosition"))) NSCursorFrameResizePosition : NSUInteger {
  NSCursorFrameResizePositionTop = (1 << 0),
@@ -2751,20 +2759,6 @@ extern NSBindingInfoKey _Nonnull NSObservedKeyPathKey;
 
 extern NSBindingInfoKey _Nonnull NSOptionsKey;
 
-@protocol NSEditor<NSObject>
-@required
-- (void)discardEditing;
-- (BOOL)commitEditing;
-- (void)commitEditingWithDelegate:(nullable id)delegate didCommitSelector:(nullable SEL)didCommitSelector contextInfo:(nullable void *)contextInfo;
-- (BOOL)commitEditingAndReturnError:(NSError *__autoreleasing _Nullable * _Nullable)error;
-@end
-
-@protocol NSEditorRegistration<NSObject>
-@optional
-- (void)objectDidBeginEditing:(nonnull id<NSEditor>)editor;
-- (void)objectDidEndEditing:(nonnull id<NSEditor>)editor;
-@end
-
 extern NSBindingName _Nonnull NSAlignmentBinding;
 
 extern NSBindingName _Nonnull NSAlternateImageBinding;
@@ -3213,23 +3207,6 @@ extern NSString *const NSApplicationLaunchRemoteNotificationKey;
 
 extern const NSNotificationName NSApplicationDidChangeOcclusionStateNotification;
 
-@interface NSColorList : NSObject<NSSecureCoding>
-@property(readonly, copy, class) NSArray<NSColorList *> * _Nonnull availableColorLists;
-+ (nullable NSColorList *)colorListNamed:(nonnull NSColorListName)name;
-- (nonnull instancetype)initWithName:(nonnull NSColorListName)name;
-- (nullable instancetype)initWithName:(nonnull NSColorListName)name fromFile:(nullable NSString *)path;
-@property(readonly, copy, nullable) NSColorListName name;
-- (void)setColor:(nonnull NSColor *)color forKey:(nonnull NSColorName)key;
-- (void)insertColor:(nonnull NSColor *)color key:(nonnull NSColorName)key atIndex:(NSUInteger)loc;
-- (void)removeColorWithKey:(nonnull NSColorName)key;
-- (nullable NSColor *)colorWithKey:(nonnull NSColorName)key;
-@property(readonly, copy) NSArray<NSColorName> * _Nonnull allKeys;
-@property(readonly, getter=isEditable) BOOL editable;
-- (BOOL)writeToURL:(nullable NSURL *)url error:(NSError *__autoreleasing _Nullable * _Nullable)errPtr;
-- (BOOL)writeToFile:(nullable NSString *)path;
-- (void)removeFile;
-@end
-
 extern NSNotificationName _Nonnull NSColorListDidChangeNotification;
 
 @protocol NSAccessibilityColor
@@ -3556,63 +3533,6 @@ extern const NSNotificationName NSPopoverDidCloseNotification;
 @property(readonly) NSArray<NSDraggingImageComponent *> *draggingImageComponents;
 @end
 
-@interface NSCollectionView : NSView<NSDraggingDestination, NSDraggingSource>
-@property(weak, nullable) id<NSCollectionViewDataSource> dataSource;
-@property(weak, nullable) id<NSCollectionViewPrefetching> prefetchDataSource;
-@property(copy) NSArray<id> * _Nonnull content;
-- (void)reloadData;
-@property(weak, nullable) id<NSCollectionViewDelegate> delegate;
-@property(strong, nullable) NSView *backgroundView;
-@property BOOL backgroundViewScrollsWithContent;
-@property(strong, nullable) __kindof NSCollectionViewLayout *collectionViewLayout;
-- (nullable NSCollectionViewLayoutAttributes *)layoutAttributesForItemAtIndexPath:(nonnull NSIndexPath *)indexPath;
-- (nullable NSCollectionViewLayoutAttributes *)layoutAttributesForSupplementaryElementOfKind:(nonnull NSCollectionViewSupplementaryElementKind)kind atIndexPath:(nonnull NSIndexPath *)indexPath;
-- (NSRect)frameForItemAtIndex:(NSUInteger)index;
-- (NSRect)frameForItemAtIndex:(NSUInteger)index withNumberOfItems:(NSUInteger)numberOfItems;
-@property(copy, null_resettable) NSArray<NSColor *> *backgroundColors;
-@property(readonly) NSInteger numberOfSections;
-- (NSInteger)numberOfItemsInSection:(NSInteger)section;
-@property(readonly, getter=isFirstResponder) BOOL firstResponder;
-@property(getter=isSelectable) BOOL selectable;
-@property BOOL allowsEmptySelection;
-@property BOOL allowsMultipleSelection;
-@property(copy) NSIndexSet * _Nonnull selectionIndexes;
-@property(copy) NSSet<NSIndexPath *> *selectionIndexPaths;
-- (void)selectItemsAtIndexPaths:(nonnull NSSet<NSIndexPath *> *)indexPaths scrollPosition:(NSCollectionViewScrollPosition)scrollPosition;
-- (void)deselectItemsAtIndexPaths:(nonnull NSSet<NSIndexPath *> *)indexPaths;
-- (void)selectAll:(nullable id)sender;
-- (void)deselectAll:(nullable id)sender;
-- (void)registerClass:(nullable Class)itemClass forItemWithIdentifier:(nonnull NSUserInterfaceItemIdentifier)identifier;
-- (void)registerNib:(nullable NSNib *)nib forItemWithIdentifier:(nonnull NSUserInterfaceItemIdentifier)identifier;
-- (void)registerClass:(nullable Class)viewClass forSupplementaryViewOfKind:(nonnull NSCollectionViewSupplementaryElementKind)kind withIdentifier:(nonnull NSUserInterfaceItemIdentifier)identifier;
-- (void)registerNib:(nullable NSNib *)nib forSupplementaryViewOfKind:(nonnull NSCollectionViewSupplementaryElementKind)kind withIdentifier:(nonnull NSUserInterfaceItemIdentifier)identifier;
-- (nonnull __kindof NSCollectionViewItem *)makeItemWithIdentifier:(nonnull NSUserInterfaceItemIdentifier)identifier forIndexPath:(nonnull NSIndexPath *)indexPath;
-- (nonnull __kindof NSView *)makeSupplementaryViewOfKind:(nonnull NSCollectionViewSupplementaryElementKind)elementKind withIdentifier:(nonnull NSUserInterfaceItemIdentifier)identifier forIndexPath:(nonnull NSIndexPath *)indexPath;
-- (nullable NSCollectionViewItem *)itemAtIndex:(NSUInteger)index;
-- (nullable NSCollectionViewItem *)itemAtIndexPath:(nonnull NSIndexPath *)indexPath;
-- (nonnull NSArray<NSCollectionViewItem *> *)visibleItems;
-- (nonnull NSSet<NSIndexPath *> *)indexPathsForVisibleItems;
-- (nullable NSIndexPath *)indexPathForItem:(nonnull NSCollectionViewItem *)item;
-- (nullable NSIndexPath *)indexPathForItemAtPoint:(NSPoint)point;
-- (nullable NSView<NSCollectionViewElement> *)supplementaryViewForElementKind:(nonnull NSCollectionViewSupplementaryElementKind)elementKind atIndexPath:(nonnull NSIndexPath *)indexPath;
-- (nonnull NSArray<NSView<NSCollectionViewElement> *> *)visibleSupplementaryViewsOfKind:(nonnull NSCollectionViewSupplementaryElementKind)elementKind;
-- (nonnull NSSet<NSIndexPath *> *)indexPathsForVisibleSupplementaryElementsOfKind:(nonnull NSCollectionViewSupplementaryElementKind)elementKind;
-- (void)insertSections:(nonnull NSIndexSet *)sections;
-- (void)deleteSections:(nonnull NSIndexSet *)sections;
-- (void)reloadSections:(nonnull NSIndexSet *)sections;
-- (void)moveSection:(NSInteger)section toSection:(NSInteger)newSection;
-- (void)insertItemsAtIndexPaths:(nonnull NSSet<NSIndexPath *> *)indexPaths;
-- (void)deleteItemsAtIndexPaths:(nonnull NSSet<NSIndexPath *> *)indexPaths;
-- (void)reloadItemsAtIndexPaths:(nonnull NSSet<NSIndexPath *> *)indexPaths;
-- (void)moveItemAtIndexPath:(nonnull NSIndexPath *)indexPath toIndexPath:(nonnull NSIndexPath *)newIndexPath;
-- (void)performBatchUpdates:(void (^ _Nullable __strong)(void))updates completionHandler:(void (^ _Nullable __strong)(BOOL))completionHandler;
-- (void)toggleSectionCollapse:(nonnull id)sender;
-- (void)scrollToItemsAtIndexPaths:(nonnull NSSet<NSIndexPath *> *)indexPaths scrollPosition:(NSCollectionViewScrollPosition)scrollPosition;
-- (void)setDraggingSourceOperationMask:(NSDragOperation)dragOperationMask forLocal:(BOOL)localDestination;
-- (nonnull NSImage *)draggingImageForItemsAtIndexPaths:(nonnull NSSet<NSIndexPath *> *)indexPaths withEvent:(nonnull NSEvent *)event offset:(nonnull NSPointPointer)dragImageOffset;
-- (nonnull NSImage *)draggingImageForItemsAtIndexes:(nonnull NSIndexSet *)indexes withEvent:(nonnull NSEvent *)event offset:(nonnull NSPointPointer)dragImageOffset;
-@end
-
 @protocol NSCollectionViewDataSource<NSObject>
 @required
 - (NSInteger)collectionView:(nonnull NSCollectionView *)collectionView numberOfItemsInSection:(NSInteger)section;
@@ -3664,21 +3584,6 @@ extern const NSNotificationName NSPopoverDidCloseNotification;
 
 extern const NSCollectionViewSupplementaryElementKind NSCollectionElementKindInterItemGapIndicator;
 
-@interface NSCollectionViewLayoutAttributes : NSObject<NSCopying>
-@property NSRect frame;
-@property NSSize size;
-@property CGFloat alpha;
-@property NSInteger zIndex;
-@property(getter=isHidden) BOOL hidden;
-@property(strong, nullable) NSIndexPath *indexPath;
-@property(readonly) NSCollectionElementCategory representedElementCategory;
-@property(readonly, nullable) NSString *representedElementKind;
-+ (nonnull instancetype)layoutAttributesForItemWithIndexPath:(nonnull NSIndexPath *)indexPath;
-+ (nonnull instancetype)layoutAttributesForInterItemGapBeforeIndexPath:(nonnull NSIndexPath *)indexPath;
-+ (nonnull instancetype)layoutAttributesForSupplementaryViewOfKind:(nonnull NSCollectionViewSupplementaryElementKind)elementKind withIndexPath:(nonnull NSIndexPath *)indexPath;
-+ (nonnull instancetype)layoutAttributesForDecorationViewOfKind:(nonnull NSCollectionViewDecorationElementKind)decorationViewKind withIndexPath:(nonnull NSIndexPath *)indexPath;
-@end
-
 @interface NSCollectionViewUpdateItem : NSObject
 @property(readonly, nullable) NSIndexPath *indexPathBeforeUpdate;
 @property(readonly, nullable) NSIndexPath *indexPathAfterUpdate;
@@ -3698,14 +3603,6 @@ extern const NSCollectionViewSupplementaryElementKind NSCollectionElementKindInt
 @property NSSize contentSizeAdjustment;
 @end
 
-@interface NSCollectionViewLayout : NSObject<NSCoding>
-@property(readonly, weak, nullable) NSCollectionView *collectionView;
-- (void)invalidateLayout;
-- (void)invalidateLayoutWithContext:(nonnull NSCollectionViewLayoutInvalidationContext *)context;
-- (void)registerClass:(nullable Class)viewClass forDecorationViewOfKind:(nonnull NSCollectionViewDecorationElementKind)elementKind;
-- (void)registerNib:(nullable NSNib *)nib forDecorationViewOfKind:(nonnull NSCollectionViewDecorationElementKind)elementKind;
-@end
-
 extern const NSCollectionViewSupplementaryElementKind NSCollectionElementKindSectionHeader;
 
 extern const NSCollectionViewSupplementaryElementKind NSCollectionElementKindSectionFooter;
@@ -3723,22 +3620,6 @@ extern const NSCollectionViewSupplementaryElementKind NSCollectionElementKindSec
 - (CGFloat)collectionView:(nonnull NSCollectionView *)collectionView layout:(nonnull NSCollectionViewLayout *)collectionViewLayout minimumInteritemSpacingForSectionAtIndex:(NSInteger)section;
 - (NSSize)collectionView:(nonnull NSCollectionView *)collectionView layout:(nonnull NSCollectionViewLayout *)collectionViewLayout referenceSizeForHeaderInSection:(NSInteger)section;
 - (NSSize)collectionView:(nonnull NSCollectionView *)collectionView layout:(nonnull NSCollectionViewLayout *)collectionViewLayout referenceSizeForFooterInSection:(NSInteger)section;
-@end
-
-@interface NSCollectionViewFlowLayout : NSCollectionViewLayout
-@property CGFloat minimumLineSpacing;
-@property CGFloat minimumInteritemSpacing;
-@property NSSize itemSize;
-@property NSSize estimatedItemSize;
-@property NSCollectionViewScrollDirection scrollDirection;
-@property NSSize headerReferenceSize;
-@property NSSize footerReferenceSize;
-@property NSEdgeInsets sectionInset;
-@property BOOL sectionHeadersPinToVisibleBounds;
-@property BOOL sectionFootersPinToVisibleBounds;
-- (BOOL)sectionAtIndexIsCollapsed:(NSUInteger)sectionIndex;
-- (void)collapseSectionAtIndex:(NSUInteger)sectionIndex;
-- (void)expandSectionAtIndex:(NSUInteger)sectionIndex;
 @end
 
 extern const NSDirectionalEdgeInsets NSDirectionalEdgeInsetsZero;
@@ -3889,17 +3770,6 @@ extern const NSDirectionalEdgeInsets NSDirectionalEdgeInsetsZero;
 @property(readonly) NSRect bounds;
 @property(readonly) NSCollectionElementCategory representedElementCategory;
 @property(readonly, nullable) NSString *representedElementKind;
-@end
-
-@interface NSCollectionViewGridLayout : NSCollectionViewLayout
-@property NSEdgeInsets margins;
-@property CGFloat minimumInteritemSpacing;
-@property CGFloat minimumLineSpacing;
-@property NSUInteger maximumNumberOfRows;
-@property NSUInteger maximumNumberOfColumns;
-@property NSSize minimumItemSize;
-@property NSSize maximumItemSize;
-@property(copy, null_resettable) NSArray<NSColor *> *backgroundColors;
 @end
 
 @interface NSCollectionViewTransitionLayout : NSCollectionViewLayout
@@ -4256,12 +4126,6 @@ extern const NSNotificationName NSWindowDidExitVersionBrowserNotification;
 
 extern const NSNotificationName NSWindowDidChangeOcclusionStateNotification;
 
-@interface NSPanel : NSWindow
-@property(getter=isFloatingPanel) BOOL floatingPanel;
-@property BOOL becomesKeyOnlyIfNeeded;
-@property BOOL worksWhenModal;
-@end
-
 extern NSInteger NSRunAlertPanelRelativeToWindow( NSString *title, NSString *msgFormat, NSString *defaultButton, NSString *alternateButton, NSString *otherButton, NSWindow *docWindow, ...);
 
 extern NSInteger NSRunInformationalAlertPanelRelativeToWindow( NSString *title, NSString *msgFormat, NSString *defaultButton, NSString *alternateButton, NSString *otherButton, NSWindow *docWindow, ...);
@@ -4305,126 +4169,7 @@ extern void NSReleaseAlertPanel( id panel);
 - (void)reloadDefaultFontFamilies;
 @end
 
-@interface NSMatrix : NSControl<NSUserInterfaceValidations, NSViewToolTipOwner>
-- (nonnull instancetype)initWithFrame:(NSRect)frameRect;
-- (nonnull instancetype)initWithFrame:(NSRect)frameRect mode:(NSMatrixMode)mode prototype:(nonnull NSCell *)cell numberOfRows:(NSInteger)rowsHigh numberOfColumns:(NSInteger)colsWide;
-- (nonnull instancetype)initWithFrame:(NSRect)frameRect mode:(NSMatrixMode)mode cellClass:(nullable Class)factoryId numberOfRows:(NSInteger)rowsHigh numberOfColumns:(NSInteger)colsWide;
-@property(assign) Class _Nonnull cellClass;
-@property(copy, nullable) __kindof NSCell *prototype;
-- (nonnull NSCell *)makeCellAtRow:(NSInteger)row column:(NSInteger)col;
-@property NSMatrixMode mode;
-@property BOOL allowsEmptySelection;
-- (void)sendAction:(nonnull SEL)selector to:(nonnull id)object forAllCells:(BOOL)flag;
-@property(readonly, copy) NSArray<NSCell *> * _Nonnull cells;
-- (void)sortUsingSelector:(nonnull SEL)comparator;
-- (void)sortUsingFunction:(nonnull NSInteger (*)(id _Nonnull __strong, id _Nonnull __strong, void * _Nullable))compare context:(nullable void *)context;
-@property(readonly, strong, nullable) __kindof NSCell *selectedCell;
-@property(readonly, copy) NSArray<__kindof NSCell *> * _Nonnull selectedCells;
-@property(readonly) NSInteger selectedRow;
-@property(readonly) NSInteger selectedColumn;
-@property(getter=isSelectionByRect) BOOL selectionByRect;
-- (void)setSelectionFrom:(NSInteger)startPos to:(NSInteger)endPos anchor:(NSInteger)anchorPos highlight:(BOOL)lit;
-- (void)deselectSelectedCell;
-- (void)deselectAllCells;
-- (void)selectCellAtRow:(NSInteger)row column:(NSInteger)col;
-- (void)selectAll:(nullable id)sender;
-- (BOOL)selectCellWithTag:(NSInteger)tag;
-@property NSSize cellSize;
-@property NSSize intercellSpacing;
-- (void)setScrollable:(BOOL)flag;
-@property(copy) NSColor * _Nonnull backgroundColor;
-@property(copy, nullable) NSColor *cellBackgroundColor;
-@property BOOL drawsCellBackground;
-@property BOOL drawsBackground;
-- (void)setState:(NSInteger)value atRow:(NSInteger)row column:(NSInteger)col;
-- (void)getNumberOfRows:(nullable NSInteger *)rowCount columns:(nullable NSInteger *)colCount;
-@property(readonly) NSInteger numberOfRows;
-@property(readonly) NSInteger numberOfColumns;
-- (nullable __kindof NSCell *)cellAtRow:(NSInteger)row column:(NSInteger)col;
-- (NSRect)cellFrameAtRow:(NSInteger)row column:(NSInteger)col;
-- (BOOL)getRow:(nonnull NSInteger *)row column:(nonnull NSInteger *)col ofCell:(nonnull NSCell *)cell;
-- (BOOL)getRow:(nonnull NSInteger *)row column:(nonnull NSInteger *)col forPoint:(NSPoint)point;
-- (void)renewRows:(NSInteger)newRows columns:(NSInteger)newCols;
-- (void)putCell:(nonnull NSCell *)newCell atRow:(NSInteger)row column:(NSInteger)col;
-- (void)addRow;
-- (void)addRowWithCells:(nonnull NSArray<NSCell *> *)newCells;
-- (void)insertRow:(NSInteger)row;
-- (void)insertRow:(NSInteger)row withCells:(nullable NSArray<NSCell *> *)newCells;
-- (void)removeRow:(NSInteger)row;
-- (void)addColumn;
-- (void)addColumnWithCells:(nonnull NSArray<NSCell *> *)newCells;
-- (void)insertColumn:(NSInteger)column;
-- (void)insertColumn:(NSInteger)column withCells:(nullable NSArray<NSCell *> *)newCells;
-- (void)removeColumn:(NSInteger)col;
-- (nullable __kindof NSCell *)cellWithTag:(NSInteger)tag;
-@property(nullable) SEL doubleAction;
-@property BOOL autosizesCells;
-- (void)sizeToCells;
-- (void)setValidateSize:(BOOL)flag;
-- (void)drawCellAtRow:(NSInteger)row column:(NSInteger)col;
-- (void)highlightCell:(BOOL)flag atRow:(NSInteger)row column:(NSInteger)col;
-@property(getter=isAutoscroll) BOOL autoscroll;
-- (void)scrollCellToVisibleAtRow:(NSInteger)row column:(NSInteger)col;
-@property(readonly) NSInteger mouseDownFlags;
-- (void)mouseDown:(nonnull NSEvent *)event;
-- (BOOL)performKeyEquivalent:(nonnull NSEvent *)event;
-- (BOOL)sendAction;
-- (void)sendDoubleAction;
-@property(weak, nullable) id<NSMatrixDelegate> delegate;
-- (BOOL)textShouldBeginEditing:(nonnull NSText *)textObject;
-- (BOOL)textShouldEndEditing:(nonnull NSText *)textObject;
-- (void)textDidBeginEditing:(nonnull NSNotification *)notification;
-- (void)textDidEndEditing:(nonnull NSNotification *)notification;
-- (void)textDidChange:(nonnull NSNotification *)notification;
-- (void)selectText:(nullable id)sender;
-- (nullable __kindof NSCell *)selectTextAtRow:(NSInteger)row column:(NSInteger)col;
-- (BOOL)acceptsFirstMouse:(nullable NSEvent *)event;
-- (void)resetCursorRects;
-- (void)setToolTip:(nullable NSString *)toolTipString forCell:(nonnull NSCell *)cell;
-- (nullable NSString *)toolTipForCell:(nonnull NSCell *)cell;
-@property BOOL autorecalculatesCellSize;
-@end
-
 @protocol NSMatrixDelegate<NSControlTextEditingDelegate>
-@end
-
-@interface NSForm : NSMatrix
-- (NSInteger)indexOfSelectedItem;
-- (void)setEntryWidth:(CGFloat)width;
-- (void)setInterlineSpacing:(CGFloat)spacing;
-- (void)setBordered:(BOOL)flag;
-- (void)setBezeled:(BOOL)flag;
-- (void)setTitleAlignment:(NSTextAlignment)mode;
-- (void)setTextAlignment:(NSTextAlignment)mode;
-- (void)setTitleFont:(nonnull NSFont *)fontObj;
-- (void)setTextFont:(nonnull NSFont *)fontObj;
-- (null_unspecified id)cellAtIndex:(NSInteger)index;
-- (void)drawCellAtIndex:(NSInteger)index;
-- (nonnull NSFormCell *)addEntry:(nonnull NSString *)title;
-- (null_unspecified NSFormCell *)insertEntry:(nonnull NSString *)title atIndex:(NSInteger)index;
-- (void)removeEntryAtIndex:(NSInteger)index;
-- (NSInteger)indexOfCellWithTag:(NSInteger)tag;
-- (void)selectTextAtIndex:(NSInteger)index;
-- (void)setFrameSize:(NSSize)newSize;
-- (void)setTitleBaseWritingDirection:(NSWritingDirection)writingDirection;
-- (void)setTextBaseWritingDirection:(NSWritingDirection)writingDirection;
-- (void)setPreferredTextFieldWidth:(CGFloat)preferredWidth;
-- (CGFloat)preferredTextFieldWidth;
-@end
-
-@interface NSFormCell : NSActionCell
-- (nonnull instancetype)initTextCell:(nullable NSString *)string;
-- (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder;
-- (CGFloat)titleWidth:(NSSize)size;
-@property CGFloat titleWidth;
-@property(copy) NSString * _Nonnull title;
-@property(strong) NSFont * _Nonnull titleFont;
-@property(readonly, getter=isOpaque) BOOL opaque;
-@property(copy, nullable) NSString *placeholderString;
-@property(copy, nullable) NSAttributedString *placeholderAttributedString;
-@property NSTextAlignment titleAlignment;
-@property NSWritingDirection titleBaseWritingDirection;
-@property CGFloat preferredTextFieldWidth;
 @end
 
 @interface NSGlassEffectView : NSView
@@ -4643,25 +4388,6 @@ extern NSNotificationName _Nonnull NSBrowserColumnConfigurationDidChangeNotifica
 @property(readonly, strong) CIImage * _Nonnull CIImage;
 @end
 
-@interface NSColorPanel : NSPanel
-@property(readonly, strong, class) NSColorPanel * _Nonnull sharedColorPanel;
-@property(readonly, class) BOOL sharedColorPanelExists;
-+ (void)setPickerMask:(NSColorPanelOptions)mask;
-+ (void)setPickerMode:(NSColorPanelMode)mode;
-+ (BOOL)dragColor:(nonnull NSColor *)color withEvent:(nonnull NSEvent *)event fromView:(nonnull NSView *)sourceView;
-@property(getter=isContinuous) BOOL continuous;
-@property BOOL showsAlpha;
-@property NSColorPanelMode mode;
-@property(copy) NSColor * _Nonnull color;
-@property(readonly) CGFloat alpha;
-@property CGFloat maximumLinearExposure;
-@property(strong, nullable) NSView *accessoryView;
-- (void)setAction:(nullable SEL)selector;
-- (void)setTarget:(nullable id)target;
-- (void)attachColorList:(nonnull NSColorList *)colorList;
-- (void)detachColorList:(nonnull NSColorList *)colorList;
-@end
-
 @protocol NSColorChanging<NSObject>
 @required
 - (void)changeColor:(nullable NSColorPanel *)sender;
@@ -4717,23 +4443,6 @@ extern NSNotificationName _Nonnull NSColorPanelColorDidChangeNotification;
 @property(weak, nullable) id target;
 @property(nullable) SEL action;
 @property(getter=isEnabled) BOOL enabled;
-@end
-
-@interface NSColorWell : NSControl
-+ (nonnull instancetype)colorWellWithStyle:(NSColorWellStyle)style;
-- (void)deactivate;
-- (void)activate:(BOOL)exclusive;
-@property(readonly, getter=isActive) BOOL active;
-- (void)drawWellInside:(NSRect)insideRect;
-@property(getter=isBordered) BOOL bordered;
-- (void)takeColorFrom:(nullable id)sender;
-@property(copy) NSColor * _Nonnull color;
-@property(assign) NSColorWellStyle colorWellStyle;
-@property(strong, nullable) NSImage *image;
-@property(weak, nullable) id pulldownTarget;
-@property(nullable) SEL pulldownAction;
-@property BOOL supportsAlpha;
-@property CGFloat maximumLinearExposure;
 @end
 
 @interface NSCustomImageRep : NSImageRep
@@ -5343,28 +5052,6 @@ __attribute__((swift_name("NSImage.SymbolConfiguration"))) @interface NSImageSym
 + (nonnull instancetype)configurationWithVariableValueMode:(NSImageSymbolVariableValueMode)variableValueMode;
 + (nonnull instancetype)configurationWithColorRenderingMode:(NSImageSymbolColorRenderingMode)mode;
 - (nonnull instancetype)configurationByApplyingConfiguration:(nonnull NSImageSymbolConfiguration *)configuration;
-@end
-
-@interface NSImageCell : NSCell<NSCoding, NSCopying>
-@property NSImageAlignment imageAlignment;
-@property NSImageScaling imageScaling;
-@property NSImageFrameStyle imageFrameStyle;
-@end
-
-@interface NSImageView : NSControl<NSAccessibilityImage, NSMenuItemValidation>
-+ (nonnull instancetype)imageViewWithImage:(nonnull NSImage *)image;
-@property(strong, nullable) NSImage *image;
-@property(getter=isEditable) BOOL editable;
-@property NSImageAlignment imageAlignment;
-@property NSImageScaling imageScaling;
-@property NSImageFrameStyle imageFrameStyle;
-@property(copy, nullable) NSImageSymbolConfiguration *symbolConfiguration;
-@property(copy, nullable) NSColor *contentTintColor;
-@property BOOL animates;
-@property BOOL allowsCutCopyPaste;
-@property(class) NSImageDynamicRange defaultPreferredImageDynamicRange;
-@property NSImageDynamicRange preferredImageDynamicRange;
-@property(readonly) NSImageDynamicRange imageDynamicRange;
 @end
 
 @protocol NSScrubberDataSource<NSObject>
@@ -6095,114 +5782,7 @@ extern const CGFloat NSSplitViewControllerAutomaticDimension;
 - (nonnull NSGestureRecognizer *)makeStandardActivatePopoverGestureRecognizer;
 @end
 
-@interface NSMenuItemCell : NSButtonCell
-- (nonnull instancetype)initTextCell:(nonnull NSString *)string;
-- (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder;
-@property(strong, nullable) NSMenuItem *menuItem;
-@property BOOL needsSizing;
-- (void)calcSize;
-@property BOOL needsDisplay;
-@property(readonly) CGFloat stateImageWidth;
-@property(readonly) CGFloat imageWidth;
-@property(readonly) CGFloat titleWidth;
-@property(readonly) CGFloat keyEquivalentWidth;
-- (NSRect)stateImageRectForBounds:(NSRect)cellFrame;
-- (NSRect)titleRectForBounds:(NSRect)cellFrame;
-- (NSRect)keyEquivalentRectForBounds:(NSRect)cellFrame;
-- (void)drawSeparatorItemWithFrame:(NSRect)cellFrame inView:(nonnull NSView *)controlView;
-- (void)drawStateImageWithFrame:(NSRect)cellFrame inView:(nonnull NSView *)controlView;
-- (void)drawImageWithFrame:(NSRect)cellFrame inView:(nonnull NSView *)controlView;
-- (void)drawTitleWithFrame:(NSRect)cellFrame inView:(nonnull NSView *)controlView;
-- (void)drawKeyEquivalentWithFrame:(NSRect)cellFrame inView:(nonnull NSView *)controlView;
-- (void)drawBorderAndBackgroundWithFrame:(NSRect)cellFrame inView:(nonnull NSView *)controlView;
-@property NSInteger tag;
-@end
-
-@interface NSPopUpButtonCell : NSMenuItemCell<NSMenuItemValidation>
-- (nonnull instancetype)initTextCell:(nonnull NSString *)stringValue pullsDown:(BOOL)pullDown;
-- (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder;
-@property(strong, nullable) NSMenu *menu;
-@property BOOL pullsDown;
-@property BOOL autoenablesItems;
-@property NSRectEdge preferredEdge;
-@property BOOL usesItemFromMenu;
-@property BOOL altersStateOfSelectedItem;
-- (void)addItemWithTitle:(nonnull NSString *)title;
-- (void)addItemsWithTitles:(nonnull NSArray<NSString *> *)itemTitles;
-- (void)insertItemWithTitle:(nonnull NSString *)title atIndex:(NSInteger)index;
-- (void)removeItemWithTitle:(nonnull NSString *)title;
-- (void)removeItemAtIndex:(NSInteger)index;
-- (void)removeAllItems;
-@property(readonly, copy) NSArray<NSMenuItem *> * _Nonnull itemArray;
-@property(readonly) NSInteger numberOfItems;
-- (NSInteger)indexOfItem:(nonnull NSMenuItem *)item;
-- (NSInteger)indexOfItemWithTitle:(nonnull NSString *)title;
-- (NSInteger)indexOfItemWithTag:(NSInteger)tag;
-- (NSInteger)indexOfItemWithRepresentedObject:(nullable id)obj;
-- (NSInteger)indexOfItemWithTarget:(nullable id)target andAction:(nullable SEL)actionSelector;
-- (nullable NSMenuItem *)itemAtIndex:(NSInteger)index;
-- (nullable NSMenuItem *)itemWithTitle:(nonnull NSString *)title;
-@property(readonly, strong, nullable) NSMenuItem *lastItem;
-- (void)selectItem:(nullable NSMenuItem *)item;
-- (void)selectItemAtIndex:(NSInteger)index;
-- (void)selectItemWithTitle:(nonnull NSString *)title;
-- (BOOL)selectItemWithTag:(NSInteger)tag;
-- (void)setTitle:(nullable NSString *)string;
-@property(readonly, strong, nullable) NSMenuItem *selectedItem;
-@property(readonly) NSInteger indexOfSelectedItem;
-- (void)synchronizeTitleAndSelectedItem;
-- (nonnull NSString *)itemTitleAtIndex:(NSInteger)index;
-@property(readonly, copy) NSArray<NSString *> * _Nonnull itemTitles;
-@property(readonly, copy, nullable) NSString *titleOfSelectedItem;
-- (void)attachPopUpWithFrame:(NSRect)cellFrame inView:(nonnull NSView *)controlView;
-- (void)dismissPopUp;
-- (void)performClickWithFrame:(NSRect)frame inView:(nonnull NSView *)controlView;
-@property NSPopUpArrowPosition arrowPosition;
-@end
-
 extern NSNotificationName _Nonnull NSPopUpButtonCellWillPopUpNotification;
-
-@interface NSPopUpButton : NSButton
-+ (nonnull instancetype)popUpButtonWithMenu:(nonnull NSMenu *)menu target:(nullable id)target action:(nullable SEL)action;
-+ (nonnull instancetype)pullDownButtonWithTitle:(nonnull NSString *)title menu:(nonnull NSMenu *)menu;
-+ (nonnull instancetype)pullDownButtonWithImage:(nonnull NSImage *)image menu:(nonnull NSMenu *)menu;
-+ (nonnull instancetype)pullDownButtonWithTitle:(nonnull NSString *)title image:(nonnull NSImage *)image menu:(nonnull NSMenu *)menu;
-- (nonnull instancetype)initWithFrame:(NSRect)buttonFrame pullsDown:(BOOL)flag;
-@property(strong, nullable) NSMenu *menu;
-@property BOOL pullsDown;
-@property BOOL autoenablesItems;
-@property NSRectEdge preferredEdge;
-@property BOOL usesItemFromMenu;
-@property BOOL altersStateOfSelectedItem;
-- (void)addItemWithTitle:(nonnull NSString *)title;
-- (void)addItemsWithTitles:(nonnull NSArray<NSString *> *)itemTitles;
-- (void)insertItemWithTitle:(nonnull NSString *)title atIndex:(NSInteger)index;
-- (void)removeItemWithTitle:(nonnull NSString *)title;
-- (void)removeItemAtIndex:(NSInteger)index;
-- (void)removeAllItems;
-@property(readonly, copy) NSArray<NSMenuItem *> * _Nonnull itemArray;
-@property(readonly) NSInteger numberOfItems;
-- (NSInteger)indexOfItem:(nonnull NSMenuItem *)item;
-- (NSInteger)indexOfItemWithTitle:(nonnull NSString *)title;
-- (NSInteger)indexOfItemWithTag:(NSInteger)tag;
-- (NSInteger)indexOfItemWithRepresentedObject:(nullable id)obj;
-- (NSInteger)indexOfItemWithTarget:(nullable id)target andAction:(nullable SEL)actionSelector;
-- (nullable NSMenuItem *)itemAtIndex:(NSInteger)index;
-- (nullable NSMenuItem *)itemWithTitle:(nonnull NSString *)title;
-@property(readonly, strong, nullable) NSMenuItem *lastItem;
-- (void)selectItem:(nullable NSMenuItem *)item;
-- (void)selectItemAtIndex:(NSInteger)index;
-- (void)selectItemWithTitle:(nonnull NSString *)title;
-- (BOOL)selectItemWithTag:(NSInteger)tag;
-- (void)setTitle:(nonnull NSString *)string;
-@property(readonly, strong, nullable) NSMenuItem *selectedItem;
-@property(readonly) NSInteger indexOfSelectedItem;
-@property(readonly) NSInteger selectedTag;
-- (void)synchronizeTitleAndSelectedItem;
-- (nonnull NSString *)itemTitleAtIndex:(NSInteger)index;
-@property(readonly, copy) NSArray<NSString *> * _Nonnull itemTitles;
-@property(readonly, copy, nullable) NSString *titleOfSelectedItem;
-@end
 
 extern NSNotificationName _Nonnull NSPopUpButtonWillPopUpNotification;
 
@@ -7383,68 +6963,6 @@ extern NSNotificationName _Nonnull NSComboBoxSelectionIsChangingNotification;
 - (void)comboBoxSelectionIsChanging:(nonnull NSNotification *)notification;
 @end
 
-@interface NSComboBox : NSTextField
-@property BOOL hasVerticalScroller;
-@property NSSize intercellSpacing;
-@property CGFloat itemHeight;
-@property NSInteger numberOfVisibleItems;
-@property(getter=isButtonBordered) BOOL buttonBordered;
-- (void)reloadData;
-- (void)noteNumberOfItemsChanged;
-@property BOOL usesDataSource;
-- (void)scrollItemAtIndexToTop:(NSInteger)index;
-- (void)scrollItemAtIndexToVisible:(NSInteger)index;
-- (void)selectItemAtIndex:(NSInteger)index;
-- (void)deselectItemAtIndex:(NSInteger)index;
-@property(readonly) NSInteger indexOfSelectedItem;
-@property(readonly) NSInteger numberOfItems;
-@property BOOL completes;
-@property(weak, nullable) id<NSComboBoxDelegate> delegate;
-@property(assign, nullable) id<NSComboBoxDataSource> dataSource;
-- (void)addItemWithObjectValue:(nonnull id)object;
-- (void)addItemsWithObjectValues:(nonnull NSArray *)objects;
-- (void)insertItemWithObjectValue:(nonnull id)object atIndex:(NSInteger)index;
-- (void)removeItemWithObjectValue:(nonnull id)object;
-- (void)removeItemAtIndex:(NSInteger)index;
-- (void)removeAllItems;
-- (void)selectItemWithObjectValue:(nullable id)object;
-- (nonnull id)itemObjectValueAtIndex:(NSInteger)index;
-@property(readonly, strong, nullable) id objectValueOfSelectedItem;
-- (NSInteger)indexOfItemWithObjectValue:(nonnull id)object;
-@property(readonly, copy) NSArray * _Nonnull objectValues;
-@end
-
-@interface NSComboBoxCell : NSTextFieldCell
-@property BOOL hasVerticalScroller;
-@property NSSize intercellSpacing;
-@property CGFloat itemHeight;
-@property NSInteger numberOfVisibleItems;
-@property(getter=isButtonBordered) BOOL buttonBordered;
-- (void)reloadData;
-- (void)noteNumberOfItemsChanged;
-@property BOOL usesDataSource;
-- (void)scrollItemAtIndexToTop:(NSInteger)index;
-- (void)scrollItemAtIndexToVisible:(NSInteger)index;
-- (void)selectItemAtIndex:(NSInteger)index;
-- (void)deselectItemAtIndex:(NSInteger)index;
-@property(readonly) NSInteger indexOfSelectedItem;
-@property(readonly) NSInteger numberOfItems;
-@property BOOL completes;
-- (nullable NSString *)completedString:(nonnull NSString *)string;
-@property(assign, nullable) id<NSComboBoxCellDataSource> dataSource;
-- (void)addItemWithObjectValue:(nonnull id)object;
-- (void)addItemsWithObjectValues:(nonnull NSArray *)objects;
-- (void)insertItemWithObjectValue:(nonnull id)object atIndex:(NSInteger)index;
-- (void)removeItemWithObjectValue:(nonnull id)object;
-- (void)removeItemAtIndex:(NSInteger)index;
-- (void)removeAllItems;
-- (void)selectItemWithObjectValue:(nullable id)object;
-- (nonnull id)itemObjectValueAtIndex:(NSInteger)index;
-@property(readonly, strong, nullable) id objectValueOfSelectedItem;
-- (NSInteger)indexOfItemWithObjectValue:(nonnull id)object;
-@property(readonly, copy) NSArray * _Nonnull objectValues;
-@end
-
 @protocol NSComboBoxCellDataSource<NSObject>
 @optional
 - (NSInteger)numberOfItemsInComboBoxCell:(nonnull NSComboBoxCell *)comboBoxCell;
@@ -7765,50 +7283,6 @@ extern const NSUserInterfaceItemIdentifier NSTableViewRowViewKey;
 - (nonnull NSArray<NSString *> *)tableView:(nonnull NSTableView *)tableView namesOfPromisedFilesDroppedAtDestination:(nonnull NSURL *)dropDestination forDraggedRowsWithIndexes:(nonnull NSIndexSet *)indexSet;
 @end
 
-@interface NSTableCellView : NSView
-@property(strong, nullable) id objectValue;
-@property(assign, nullable) NSTextField *textField;
-@property(assign, nullable) NSImageView *imageView;
-@property NSBackgroundStyle backgroundStyle;
-@property NSTableViewRowSizeStyle rowSizeStyle;
-@property(readonly, strong) NSArray<NSDraggingImageComponent *> * _Nonnull draggingImageComponents;
-@end
-
-@interface NSTableHeaderCell : NSTextFieldCell
-- (void)drawSortIndicatorWithFrame:(NSRect)cellFrame inView:(nonnull NSView *)controlView ascending:(BOOL)ascending priority:(NSInteger)priority;
-- (NSRect)sortIndicatorRectForBounds:(NSRect)rect;
-@end
-
-@interface NSTableHeaderView : NSView<NSViewToolTipOwner>
-@property(weak, nullable) NSTableView *tableView;
-@property(readonly) NSInteger draggedColumn;
-@property(readonly) CGFloat draggedDistance;
-@property(readonly) NSInteger resizedColumn;
-- (NSRect)headerRectOfColumn:(NSInteger)column;
-- (NSInteger)columnAtPoint:(NSPoint)point;
-@end
-
-@interface NSTableRowView : NSView<NSAccessibilityRow>
-@property NSTableViewSelectionHighlightStyle selectionHighlightStyle;
-@property(getter=isEmphasized) BOOL emphasized;
-@property(getter=isGroupRowStyle) BOOL groupRowStyle;
-@property(getter=isSelected) BOOL selected;
-@property(getter=isPreviousRowSelected) BOOL previousRowSelected;
-@property(getter=isNextRowSelected) BOOL nextRowSelected;
-@property(getter=isFloating) BOOL floating;
-@property(getter=isTargetForDropOperation) BOOL targetForDropOperation;
-@property NSTableViewDraggingDestinationFeedbackStyle draggingDestinationFeedbackStyle;
-@property CGFloat indentationForDropOperation;
-@property(readonly) NSBackgroundStyle interiorBackgroundStyle;
-@property(copy) NSColor * _Nonnull backgroundColor;
-- (void)drawBackgroundInRect:(NSRect)dirtyRect;
-- (void)drawSelectionInRect:(NSRect)dirtyRect;
-- (void)drawSeparatorInRect:(NSRect)dirtyRect;
-- (void)drawDraggingDestinationFeedbackInRect:(NSRect)dirtyRect;
-- (nullable id)viewAtColumn:(NSInteger)column;
-@property(readonly) NSInteger numberOfColumns;
-@end
-
 __attribute__((swift_name("NSTableViewDiffableDataSourceReference"))) @interface NSTableViewDiffableDataSource<SectionIdentifierType, ItemIdentifierType> : NSObject<NSTableViewDataSource>
 - (nonnull instancetype)initWithTableView:(nonnull NSTableView *)tableView cellProvider:(nonnull NSTableViewDiffableDataSourceCellProvider)cellProvider;
 - (nonnull NSDiffableDataSourceSnapshot<SectionIdentifierType,ItemIdentifierType> *)snapshot;
@@ -7829,40 +7303,6 @@ __attribute__((swift_name("NSTableViewDiffableDataSourceReference"))) @interface
 @property(copy) NSString * _Nonnull title;
 @property(copy, null_resettable) NSColor *backgroundColor;
 @property(strong, nullable) NSImage *image;
-@end
-
-@interface NSOutlineView : NSTableView<NSAccessibilityOutline>
-@property(weak, nullable) id<NSOutlineViewDelegate> delegate;
-@property(weak, nullable) id<NSOutlineViewDataSource> dataSource;
-@property(assign, nullable) NSTableColumn *outlineTableColumn;
-- (BOOL)isExpandable:(nullable id)item;
-- (NSInteger)numberOfChildrenOfItem:(nullable id)item;
-- (nullable id)child:(NSInteger)index ofItem:(nullable id)item;
-- (void)expandItem:(nullable id)item expandChildren:(BOOL)expandChildren;
-- (void)expandItem:(nullable id)item;
-- (void)collapseItem:(nullable id)item collapseChildren:(BOOL)collapseChildren;
-- (void)collapseItem:(nullable id)item;
-- (void)reloadItem:(nullable id)item reloadChildren:(BOOL)reloadChildren;
-- (void)reloadItem:(nullable id)item;
-- (nullable id)parentForItem:(nullable id)item;
-- (NSInteger)childIndexForItem:(nonnull id)item;
-- (nullable id)itemAtRow:(NSInteger)row;
-- (NSInteger)rowForItem:(nullable id)item;
-- (NSInteger)levelForItem:(nullable id)item;
-- (NSInteger)levelForRow:(NSInteger)row;
-- (BOOL)isItemExpanded:(nullable id)item;
-@property CGFloat indentationPerLevel;
-@property BOOL indentationMarkerFollowsCell;
-@property BOOL autoresizesOutlineColumn;
-- (NSRect)frameOfOutlineCellAtRow:(NSInteger)row;
-- (void)setDropItem:(nullable id)item dropChildIndex:(NSInteger)index;
-- (BOOL)shouldCollapseAutoExpandedItemsForDeposited:(BOOL)deposited;
-@property BOOL autosaveExpandedItems;
-- (void)insertItemsAtIndexes:(nonnull NSIndexSet *)indexes inParent:(nullable id)parent withAnimation:(NSTableViewAnimationOptions)animationOptions;
-- (void)removeItemsAtIndexes:(nonnull NSIndexSet *)indexes inParent:(nullable id)parent withAnimation:(NSTableViewAnimationOptions)animationOptions;
-- (void)moveItemAtIndex:(NSInteger)fromIndex inParent:(nullable id)oldParent toIndex:(NSInteger)toIndex inParent:(nullable id)newParent;
-@property NSUserInterfaceLayoutDirection userInterfaceLayoutDirection;
-@property BOOL stronglyReferencesItems;
 @end
 
 @protocol NSOutlineViewDataSource<NSObject>
@@ -8196,39 +7636,6 @@ extern NSString *NSInterfaceStyleDefault;
 @property(readonly) NSRect boundingBox;
 @end
 
-@interface NSStatusBar : NSObject
-@property(readonly, strong, class) NSStatusBar * _Nonnull systemStatusBar;
-- (nonnull NSStatusItem *)statusItemWithLength:(CGFloat)length;
-- (void)removeStatusItem:(nonnull NSStatusItem *)item;
-@property(readonly, getter=isVertical) BOOL vertical;
-@property(readonly) CGFloat thickness;
-@end
-
-@interface NSStatusBarButton : NSButton
-@property BOOL appearsDisabled;
-@end
-
-@protocol NSStatusItemExpandedInterfaceDelegate<NSObject>
-@required
-- (void)statusItem:(nonnull NSStatusItem *)statusItem didBeginExpandedInterfaceSession:(nonnull NSStatusItemExpandedInterfaceSession *)expandedInterfaceSession;
-- (void)statusItemDidEndExpandedInterfaceSession:(nonnull NSStatusItem *)statusItem animated:(BOOL)animated;
-@end
-
-@interface NSStatusItem : NSObject
-@property(readonly, weak) NSStatusBar * _Nullable statusBar;
-@property CGFloat length;
-@property(strong, nullable) NSMenu *menu;
-@property(readonly, strong, nullable) NSStatusBarButton *button;
-@property(assign) NSStatusItemBehavior behavior;
-@property(getter=isVisible, assign) BOOL visible;
-@property(copy, null_resettable) NSStatusItemAutosaveName autosaveName;
-@property(weak, nullable) id<NSStatusItemExpandedInterfaceDelegate> expandedInterfaceDelegate;
-@property(readonly, strong, nullable) NSStatusItemExpandedInterfaceSession *expandedInterfaceSession;
-@property(strong, nullable) NSView *view;
-@property(weak, nullable) id target;
-@property(nullable) SEL action;
-@end
-
 @interface NSStatusItemExpandedInterfaceSession : NSObject
 - (void)cancel;
 @end
@@ -8514,79 +7921,6 @@ extern void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor
 @property BOOL sendsSearchStringImmediately;
 @end
 
-@interface NSController : NSObject<NSCoding, NSEditor, NSEditorRegistration>
-- (nonnull instancetype)init;
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
-- (void)objectDidBeginEditing:(nonnull id<NSEditor>)editor;
-- (void)objectDidEndEditing:(nonnull id<NSEditor>)editor;
-- (void)discardEditing;
-- (BOOL)commitEditing;
-- (void)commitEditingWithDelegate:(nullable id)delegate didCommitSelector:(nullable SEL)didCommitSelector contextInfo:(nullable void *)contextInfo;
-@property(readonly, getter=isEditing) BOOL editing;
-@end
-
-@interface NSObjectController : NSController
-- (nonnull instancetype)initWithContent:(nullable id)content;
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
-@property(strong, nullable) id content;
-@property(readonly, strong) id _Nonnull selection;
-@property(readonly, copy) NSArray * _Nonnull selectedObjects;
-@property BOOL automaticallyPreparesContent;
-- (void)prepareContent;
-@property(assign, null_resettable) Class objectClass;
-- (nonnull id)newObject;
-- (void)addObject:(nonnull id)object;
-- (void)removeObject:(nonnull id)object;
-@property(getter=isEditable) BOOL editable;
-- (void)add:(nullable id)sender;
-@property(readonly) BOOL canAdd;
-- (void)remove:(nullable id)sender;
-@property(readonly) BOOL canRemove;
-- (BOOL)validateUserInterfaceItem:(nonnull id<NSValidatedUserInterfaceItem>)item;
-@end
-
-@interface NSArrayController : NSObjectController
-- (void)rearrangeObjects;
-@property BOOL automaticallyRearrangesObjects;
-@property(readonly, copy, nullable) NSArray<NSString *> *automaticRearrangementKeyPaths;
-- (void)didChangeArrangementCriteria;
-@property(copy) NSArray<NSSortDescriptor *> * _Nonnull sortDescriptors;
-@property(strong, nullable) NSPredicate *filterPredicate;
-@property BOOL clearsFilterPredicateOnInsertion;
-- (nonnull NSArray *)arrangeObjects:(nonnull NSArray *)objects;
-@property(readonly, strong) id _Nonnull arrangedObjects;
-@property BOOL avoidsEmptySelection;
-@property BOOL preservesSelection;
-@property BOOL selectsInsertedObjects;
-@property BOOL alwaysUsesMultipleValuesMarker;
-- (BOOL)setSelectionIndexes:(nonnull NSIndexSet *)indexes;
-@property(readonly, copy) NSIndexSet * _Nonnull selectionIndexes;
-- (BOOL)setSelectionIndex:(NSUInteger)index;
-@property(readonly) NSUInteger selectionIndex;
-- (BOOL)addSelectionIndexes:(nonnull NSIndexSet *)indexes;
-- (BOOL)removeSelectionIndexes:(nonnull NSIndexSet *)indexes;
-- (BOOL)setSelectedObjects:(nonnull NSArray *)objects;
-@property(readonly, copy, null_unspecified) NSArray *selectedObjects;
-- (BOOL)addSelectedObjects:(nonnull NSArray *)objects;
-- (BOOL)removeSelectedObjects:(nonnull NSArray *)objects;
-- (void)add:(nullable id)sender;
-- (void)remove:(nullable id)sender;
-- (void)insert:(nullable id)sender;
-@property(readonly) BOOL canInsert;
-- (void)selectNext:(nullable id)sender;
-- (void)selectPrevious:(nullable id)sender;
-@property(readonly) BOOL canSelectNext;
-@property(readonly) BOOL canSelectPrevious;
-- (void)addObject:(nonnull id)object;
-- (void)addObjects:(nonnull NSArray *)objects;
-- (void)insertObject:(nonnull id)object atArrangedObjectIndex:(NSUInteger)index;
-- (void)insertObjects:(nonnull NSArray *)objects atArrangedObjectIndexes:(nonnull NSIndexSet *)indexes;
-- (void)removeObjectAtArrangedObjectIndex:(NSUInteger)index;
-- (void)removeObjectsAtArrangedObjectIndexes:(nonnull NSIndexSet *)indexes;
-- (void)removeObject:(nonnull id)object;
-- (void)removeObjects:(nonnull NSArray *)objects;
-@end
-
 @interface NSDictionaryControllerKeyValuePair : NSObject
 @property(copy, nullable) NSString *key;
 @property(strong, nullable) id value;
@@ -8602,72 +7936,6 @@ extern void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor
 @property(copy) NSArray<NSString *> * _Nonnull excludedKeys;
 @property(copy) NSDictionary<NSString *,NSString *> * _Nonnull localizedKeyDictionary;
 @property(copy, nullable) NSString *localizedKeyTable;
-@end
-
-@interface NSTreeNode : NSObject
-+ (nonnull instancetype)treeNodeWithRepresentedObject:(nullable id)modelObject;
-- (nonnull instancetype)initWithRepresentedObject:(nullable id)modelObject;
-@property(readonly, strong, nullable) id representedObject;
-@property(readonly, strong) NSIndexPath * _Nonnull indexPath;
-@property(readonly, getter=isLeaf) BOOL leaf;
-@property(readonly, copy, nullable) NSArray<NSTreeNode *> *childNodes;
-@property(readonly, strong) NSMutableArray<NSTreeNode *> * _Nonnull mutableChildNodes;
-- (nullable NSTreeNode *)descendantNodeAtIndexPath:(nonnull NSIndexPath *)indexPath;
-@property(readonly, weak, nullable) NSTreeNode *parentNode;
-- (void)sortWithSortDescriptors:(nonnull NSArray<NSSortDescriptor *> *)sortDescriptors recursively:(BOOL)recursively;
-@end
-
-@interface NSTreeController : NSObjectController
-- (void)rearrangeObjects;
-@property(readonly, strong) NSTreeNode * _Nonnull arrangedObjects;
-@property(copy, nullable) NSString *childrenKeyPath;
-@property(copy, nullable) NSString *countKeyPath;
-@property(copy, nullable) NSString *leafKeyPath;
-@property(copy) NSArray<NSSortDescriptor *> * _Nonnull sortDescriptors;
-@property(strong, nullable) id content;
-- (void)add:(nullable id)sender;
-- (void)remove:(nullable id)sender;
-- (void)addChild:(nullable id)sender;
-- (void)insert:(nullable id)sender;
-- (void)insertChild:(nullable id)sender;
-@property(readonly) BOOL canInsert;
-@property(readonly) BOOL canInsertChild;
-@property(readonly) BOOL canAddChild;
-- (void)insertObject:(nullable id)object atArrangedObjectIndexPath:(nonnull NSIndexPath *)indexPath;
-- (void)insertObjects:(nonnull NSArray *)objects atArrangedObjectIndexPaths:(nonnull NSArray<NSIndexPath *> *)indexPaths;
-- (void)removeObjectAtArrangedObjectIndexPath:(nonnull NSIndexPath *)indexPath;
-- (void)removeObjectsAtArrangedObjectIndexPaths:(nonnull NSArray<NSIndexPath *> *)indexPaths;
-@property BOOL avoidsEmptySelection;
-@property BOOL preservesSelection;
-@property BOOL selectsInsertedObjects;
-@property BOOL alwaysUsesMultipleValuesMarker;
-@property(readonly, copy) NSArray * _Nonnull selectedObjects;
-- (BOOL)setSelectionIndexPaths:(nonnull NSArray<NSIndexPath *> *)indexPaths;
-@property(readonly, copy) NSArray<NSIndexPath *> * _Nonnull selectionIndexPaths;
-- (BOOL)setSelectionIndexPath:(nullable NSIndexPath *)indexPath;
-@property(readonly, copy, nullable) NSIndexPath *selectionIndexPath;
-- (BOOL)addSelectionIndexPaths:(nonnull NSArray<NSIndexPath *> *)indexPaths;
-- (BOOL)removeSelectionIndexPaths:(nonnull NSArray<NSIndexPath *> *)indexPaths;
-@property(readonly, copy) NSArray<NSTreeNode *> *selectedNodes;
-- (void)moveNode:(nonnull NSTreeNode *)node toIndexPath:(nonnull NSIndexPath *)indexPath;
-- (void)moveNodes:(nonnull NSArray<NSTreeNode *> *)nodes toIndexPath:(nonnull NSIndexPath *)startingIndexPath;
-- (nullable NSString *)childrenKeyPathForNode:(nonnull NSTreeNode *)node;
-- (nullable NSString *)countKeyPathForNode:(nonnull NSTreeNode *)node;
-- (nullable NSString *)leafKeyPathForNode:(nonnull NSTreeNode *)node;
-@end
-
-@interface NSUserDefaultsController : NSController
-@property(readonly, strong, class) NSUserDefaultsController * _Nonnull sharedUserDefaultsController;
-- (nonnull instancetype)initWithDefaults:(nullable NSUserDefaults *)defaults initialValues:(nullable NSDictionary<NSString *,id> *)initialValues;
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
-@property(readonly, strong) NSUserDefaults * _Nonnull defaults;
-@property(copy, nullable) NSDictionary<NSString *,id> *initialValues;
-@property BOOL appliesImmediately;
-@property(readonly) BOOL hasUnappliedChanges;
-@property(readonly, strong) id _Nonnull values;
-- (void)revert:(nullable id)sender;
-- (void)save:(nullable id)sender;
-- (void)revertToInitialValues:(nullable id)sender;
 @end
 
 extern const NSTextListMarkerFormat _Nonnull NSTextListMarkerBox;
@@ -9424,7 +8692,16 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @interface NSCell (AppKitProtocols) <NSAccessibility, NSAccessibilityElement, NSCoding, NSCopying, NSUserInterfaceItemIdentification>
 @end
 
+@interface NSCollectionView (AppKitProtocols) <NSDraggingDestination, NSDraggingSource>
+@end
+
+@interface NSCollectionViewLayout (AppKitProtocols) <NSCoding>
+@end
+
 @interface NSColor (AppKitProtocols) <NSAccessibilityColor, NSPasteboardReading, NSPasteboardWriting, NSSecureCoding>
+@end
+
+@interface NSColorList (AppKitProtocols) <NSSecureCoding>
 @end
 
 @interface NSCursor (AppKitProtocols) <NSSecureCoding>
@@ -9439,16 +8716,28 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @interface NSImage (AppKitProtocols) <NSCopying, NSItemProviderReading, NSItemProviderWriting, NSPasteboardReading, NSPasteboardWriting, NSSecureCoding>
 @end
 
+@interface NSImageCell (AppKitProtocols) <NSCoding, NSCopying>
+@end
+
 @interface NSImageRep (AppKitProtocols) <NSCoding, NSCopying>
 @end
 
+@interface NSImageView (AppKitProtocols) <NSAccessibilityImage, NSMenuItemValidation>
+@end
+
 @interface NSManagedObjectContext (AppKitProtocols) <NSEditor, NSEditorRegistration>
+@end
+
+@interface NSMatrix (AppKitProtocols) <NSUserInterfaceValidations, NSViewToolTipOwner>
 @end
 
 @interface NSMenu (AppKitProtocols) <NSAccessibility, NSAccessibilityElement, NSAppearanceCustomization, NSCoding, NSUserInterfaceItemIdentification>
 @end
 
 @interface NSMenuItem (AppKitProtocols) <NSAccessibility, NSAccessibilityElement, NSCoding, NSUserInterfaceItemIdentification>
+@end
+
+@interface NSOutlineView (AppKitProtocols) <NSAccessibilityOutline>
 @end
 
 @interface NSParagraphStyle (AppKitProtocols) <NSSecureCoding>
@@ -9473,6 +8762,12 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @end
 
 @interface NSTableColumn (AppKitProtocols) <NSCoding, NSUserInterfaceItemIdentification>
+@end
+
+@interface NSTableHeaderView (AppKitProtocols) <NSViewToolTipOwner>
+@end
+
+@interface NSTableRowView (AppKitProtocols) <NSAccessibilityRow>
 @end
 
 @interface NSTableView (AppKitProtocols) <NSAccessibilityTable, NSDraggingSource, NSTextViewDelegate, NSUserInterfaceValidations>
@@ -9631,6 +8926,12 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 - (void)completeStateRestoration;
 @end
 
+@interface NSArrayController (AppKitPlaceholders)
+@property(readonly, copy, null_unspecified) NSArray *selectedObjects;
+- (void)add:(nullable id)sender;
+- (void)remove:(nullable id)sender;
+@end
+
 @interface NSAttributedString (AppKitPlaceholders)
 - (nullable instancetype)initWithURL:(nonnull NSURL *)url options:(nonnull NSDictionary<NSAttributedStringDocumentReadingOptionKey,id> *)options documentAttributes:(NSDictionary<NSAttributedStringDocumentAttributeKey,id> * _Nullable __autoreleasing * _Nullable)dict error:(NSError *__autoreleasing _Nullable * _Nullable)error;
 - (nullable instancetype)initWithData:(nonnull NSData *)data options:(nonnull NSDictionary<NSAttributedStringDocumentReadingOptionKey,id> *)options documentAttributes:(NSDictionary<NSAttributedStringDocumentAttributeKey,id> * _Nullable __autoreleasing * _Nullable)dict error:(NSError *__autoreleasing _Nullable * _Nullable)error;
@@ -9767,87 +9068,25 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 
 @interface NSButtonCell (AppKitPlaceholders)
 - (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder;
-@property(copy) NSAttributedString * _Nonnull attributedTitle;
-@property(copy) NSAttributedString * _Nonnull attributedAlternateTitle;
-@property(readonly, getter=isOpaque) BOOL opaque;
-@property BOOL imageDimsWhenDisabled;
-@property(strong, nullable) NSSound *sound;
-@property(copy, nullable) NSColor *backgroundColor;
-- (void)setPeriodicDelay:(float)delay interval:(float)interval;
 - (void)getPeriodicDelay:(nonnull float *)delay interval:(nonnull float *)interval;
 - (void)performClick:(nullable id)sender;
-- (void)mouseEntered:(nonnull NSEvent *)event;
-- (void)mouseExited:(nonnull NSEvent *)event;
-- (void)drawBezelWithFrame:(NSRect)frame inView:(nonnull NSView *)controlView;
-- (void)drawImage:(nonnull NSImage *)image withFrame:(NSRect)frame inView:(nonnull NSView *)controlView;
-- (NSRect)drawTitle:(nonnull NSAttributedString *)title withFrame:(NSRect)frame inView:(nonnull NSView *)controlView;
-@property NSGradientType gradientType;
 - (void)setTitleWithMnemonic:(null_unspecified NSString *)stringWithAmpersand;
 - (void)setAlternateTitleWithMnemonic:(null_unspecified NSString *)stringWithAmpersand;
 - (void)setAlternateMnemonicLocation:(NSUInteger)location;
 - (NSUInteger)alternateMnemonicLocation;
 - (null_unspecified NSString *)alternateMnemonic;
-@property(strong, nullable) NSFont *keyEquivalentFont;
-- (void)setKeyEquivalentFont:(nonnull NSString *)fontName size:(CGFloat)fontSize;
 @end
 
 @interface NSCell (AppKitPlaceholders)
 - (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder;
-@property(readonly, class) BOOL prefersTrackingUntilMouseUp;
-@property(readonly, getter=isOpaque) BOOL opaque;
-- (void)takeIntValueFrom:(nullable id)sender;
-- (void)takeFloatValueFrom:(nullable id)sender;
-- (void)takeDoubleValueFrom:(nullable id)sender;
-- (void)takeStringValueFrom:(nullable id)sender;
-- (void)takeObjectValueFrom:(nullable id)sender;
-- (void)takeIntegerValueFrom:(nullable id)sender;
-- (NSInteger)cellAttribute:(NSCellAttribute)parameter;
-- (void)setCellAttribute:(NSCellAttribute)parameter to:(NSInteger)value;
-- (NSRect)imageRectForBounds:(NSRect)rect;
-- (NSRect)titleRectForBounds:(NSRect)rect;
-- (NSRect)drawingRectForBounds:(NSRect)rect;
 + (nonnull NSString *)_bulletStringForString:(nonnull NSString *)string bulletCharacter:(unichar)bulletChar;
-@property(readonly) NSSize cellSize;
-- (NSSize)cellSizeForBounds:(NSRect)rect;
-- (nullable NSColor *)highlightColorWithFrame:(NSRect)cellFrame inView:(nonnull NSView *)controlView;
-- (void)calcDrawInfo:(NSRect)rect;
 - (nonnull NSText *)setUpFieldEditorAttributes:(nonnull NSText *)textObj;
-- (void)drawInteriorWithFrame:(NSRect)cellFrame inView:(nonnull NSView *)controlView;
-- (void)drawWithFrame:(NSRect)cellFrame inView:(nonnull NSView *)controlView;
-- (void)highlight:(BOOL)flag withFrame:(NSRect)cellFrame inView:(nonnull NSView *)controlView;
-@property(readonly) NSInteger mouseDownFlags;
-- (void)getPeriodicDelay:(nonnull float *)delay interval:(nonnull float *)interval;
-- (BOOL)trackMouse:(nonnull NSEvent *)event inRect:(NSRect)cellFrame ofView:(nonnull NSView *)controlView untilMouseUp:(BOOL)flag;
 - (void)editWithFrame:(NSRect)rect inView:(nonnull NSView *)controlView editor:(nonnull NSText *)textObj delegate:(nullable id)delegate event:(nullable NSEvent *)event;
 - (void)selectWithFrame:(NSRect)rect inView:(nonnull NSView *)controlView editor:(nonnull NSText *)textObj delegate:(nullable id)delegate start:(NSInteger)selStart length:(NSInteger)selLength;
 - (void)endEditing:(nonnull NSText *)textObj;
 - (void)resetCursorRect:(NSRect)cellFrame inView:(nonnull NSView *)controlView;
-@property(strong, nullable) NSMenu *menu;
-- (nullable NSMenu *)menuForEvent:(nonnull NSEvent *)event inRect:(NSRect)cellFrame ofView:(nonnull NSView *)view;
-@property(readonly, strong, class, nullable) NSMenu *defaultMenu;
-@property NSWritingDirection baseWritingDirection;
-@property BOOL allowsUndo;
-@property BOOL truncatesLastVisibleLine;
-@property NSUserInterfaceLayoutDirection userInterfaceLayoutDirection;
 - (nullable NSTextView *)fieldEditorForView:(nonnull NSView *)controlView;
-@property BOOL usesSingleLineMode;
 - (nonnull NSArray<NSDraggingImageComponent *> *)draggingImageComponentsWithFrame:(NSRect)frame inView:(nonnull NSView *)view;
-@property(readonly) BOOL acceptsFirstResponder;
-@property BOOL showsFirstResponder;
-- (void)performClick:(nullable id)sender;
-@property NSFocusRingType focusRingType;
-@property(readonly, class) NSFocusRingType defaultFocusRingType;
-- (void)drawFocusRingMaskWithFrame:(NSRect)cellFrame inView:(nonnull NSView *)controlView;
-- (NSRect)focusRingMaskBoundsForFrame:(NSRect)cellFrame inView:(nonnull NSView *)controlView;
-@property(readonly) BOOL wantsNotificationForMarkedText;
-@property(copy) NSAttributedString * _Nonnull attributedStringValue;
-@property BOOL allowsEditingTextAttributes;
-@property BOOL importsGraphics;
-- (NSCellHitResult)hitTestForEvent:(nonnull NSEvent *)event inRect:(NSRect)cellFrame ofView:(nonnull NSView *)controlView;
-- (NSRect)expansionFrameWithFrame:(NSRect)cellFrame inView:(nonnull NSView *)view;
-- (void)drawWithExpansionFrame:(NSRect)cellFrame inView:(nonnull NSView *)view;
-@property(readonly) NSBackgroundStyle interiorBackgroundStyle;
-@property NSControlTint controlTint;
 - (NSInteger)entryType;
 - (void)setEntryType:(NSInteger)type;
 - (BOOL)isEntryAcceptable:(nonnull NSString *)string;
@@ -9868,31 +9107,31 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @end
 
 @interface NSCollectionView (AppKitPlaceholders)
-- (nonnull NSCollectionViewItem *)newItemForRepresentedObject:(nonnull id)object;
-@property(strong, nullable) NSCollectionViewItem *itemPrototype;
-@property NSUInteger maxNumberOfRows;
-@property NSUInteger maxNumberOfColumns;
-@property NSSize minItemSize;
-@property NSSize maxItemSize;
+@property(weak, nullable) id<NSCollectionViewPrefetching> prefetchDataSource;
+@property(readonly, getter=isFirstResponder) BOOL firstResponder;
+- (void)registerNib:(nullable NSNib *)nib forSupplementaryViewOfKind:(nonnull NSCollectionViewSupplementaryElementKind)kind withIdentifier:(nonnull NSUserInterfaceItemIdentifier)identifier;
+- (nullable NSView<NSCollectionViewElement> *)supplementaryViewForElementKind:(nonnull NSCollectionViewSupplementaryElementKind)elementKind atIndexPath:(nonnull NSIndexPath *)indexPath;
+- (nonnull NSArray<NSView<NSCollectionViewElement> *> *)visibleSupplementaryViewsOfKind:(nonnull NSCollectionViewSupplementaryElementKind)elementKind;
+- (nonnull NSSet<NSIndexPath *> *)indexPathsForVisibleSupplementaryElementsOfKind:(nonnull NSCollectionViewSupplementaryElementKind)elementKind;
+- (void)toggleSectionCollapse:(nonnull id)sender;
+- (void)scrollToItemsAtIndexPaths:(nonnull NSSet<NSIndexPath *> *)indexPaths scrollPosition:(NSCollectionViewScrollPosition)scrollPosition;
+- (nonnull NSImage *)draggingImageForItemsAtIndexPaths:(nonnull NSSet<NSIndexPath *> *)indexPaths withEvent:(nonnull NSEvent *)event offset:(nonnull NSPointPointer)dragImageOffset;
+- (nonnull NSImage *)draggingImageForItemsAtIndexes:(nonnull NSIndexSet *)indexes withEvent:(nonnull NSEvent *)event offset:(nonnull NSPointPointer)dragImageOffset;
 @end
 
 @interface NSCollectionViewLayout (AppKitPlaceholders)
-@property(readonly, class) Class _Nonnull layoutAttributesClass;
+- (void)invalidateLayoutWithContext:(nonnull NSCollectionViewLayoutInvalidationContext *)context;
+- (void)registerClass:(nullable Class)viewClass forDecorationViewOfKind:(nonnull NSCollectionViewDecorationElementKind)elementKind;
+- (void)registerNib:(nullable NSNib *)nib forDecorationViewOfKind:(nonnull NSCollectionViewDecorationElementKind)elementKind;
 @property(readonly, class) Class _Nonnull invalidationContextClass;
-- (void)prepareLayout;
-- (nonnull NSArray<__kindof NSCollectionViewLayoutAttributes *> *)layoutAttributesForElementsInRect:(NSRect)rect;
-- (nullable NSCollectionViewLayoutAttributes *)layoutAttributesForItemAtIndexPath:(nonnull NSIndexPath *)indexPath;
-- (nullable NSCollectionViewLayoutAttributes *)layoutAttributesForSupplementaryViewOfKind:(nonnull NSCollectionViewSupplementaryElementKind)elementKind atIndexPath:(nonnull NSIndexPath *)indexPath;
 - (nullable NSCollectionViewLayoutAttributes *)layoutAttributesForDecorationViewOfKind:(nonnull NSCollectionViewDecorationElementKind)elementKind atIndexPath:(nonnull NSIndexPath *)indexPath;
 - (nullable NSCollectionViewLayoutAttributes *)layoutAttributesForDropTargetAtPoint:(NSPoint)pointInCollectionView;
 - (nullable NSCollectionViewLayoutAttributes *)layoutAttributesForInterItemGapBeforeIndexPath:(nonnull NSIndexPath *)indexPath;
-- (BOOL)shouldInvalidateLayoutForBoundsChange:(NSRect)newBounds;
 - (nonnull NSCollectionViewLayoutInvalidationContext *)invalidationContextForBoundsChange:(NSRect)newBounds;
 - (BOOL)shouldInvalidateLayoutForPreferredLayoutAttributes:(nonnull NSCollectionViewLayoutAttributes *)preferredAttributes withOriginalAttributes:(nonnull NSCollectionViewLayoutAttributes *)originalAttributes;
 - (nonnull NSCollectionViewLayoutInvalidationContext *)invalidationContextForPreferredLayoutAttributes:(nonnull NSCollectionViewLayoutAttributes *)preferredAttributes withOriginalAttributes:(nonnull NSCollectionViewLayoutAttributes *)originalAttributes;
 - (NSPoint)targetContentOffsetForProposedContentOffset:(NSPoint)proposedContentOffset withScrollingVelocity:(NSPoint)velocity;
 - (NSPoint)targetContentOffsetForProposedContentOffset:(NSPoint)proposedContentOffset;
-@property(readonly) NSSize collectionViewContentSize;
 - (void)prepareForCollectionViewUpdates:(nonnull NSArray<NSCollectionViewUpdateItem *> *)updateItems;
 - (void)finalizeCollectionViewUpdates;
 - (void)prepareForAnimatedBoundsChange:(NSRect)oldBounds;
@@ -9924,31 +9163,18 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 + (nonnull NSColor *)colorWithCIColor:(nonnull CIColor *)color;
 @end
 
+@interface NSComboBox (AppKitPlaceholders)
+@property(weak, nullable) id<NSComboBoxDelegate> delegate;
+@end
+
 @interface NSControl (AppKitPlaceholders)
 - (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
-@property(copy) NSAttributedString * _Nonnull attributedStringValue;
-- (NSSize)sizeThatFits:(NSSize)size;
-- (void)sizeToFit;
-@property BOOL usesSingleLineMode;
-@property NSWritingDirection baseWritingDirection;
-@property BOOL allowsExpansionToolTips;
-- (NSRect)expansionFrameWithFrame:(NSRect)contentFrame;
-- (void)drawWithExpansionFrame:(NSRect)contentFrame inView:(nonnull NSView *)view;
-- (nullable NSText *)currentEditor;
 - (void)editWithFrame:(NSRect)rect editor:(nonnull NSText *)textObj delegate:(nullable id)delegate event:(nonnull NSEvent *)event;
 - (void)selectWithFrame:(NSRect)rect editor:(nonnull NSText *)textObj delegate:(nullable id)delegate start:(NSInteger)selStart length:(NSInteger)selLength;
 - (void)endEditing:(nonnull NSText *)textObj;
 - (void)setFloatingPointFormat:(BOOL)autoRange left:(NSUInteger)leftDigits right:(NSUInteger)rightDigits;
-- (void)setNeedsDisplay;
-- (void)calcSize;
-- (void)updateCell:(nonnull NSCell *)cell;
-- (void)updateCellInside:(nonnull NSCell *)cell;
-- (void)drawCellInside:(nonnull NSCell *)cell;
-- (void)drawCell:(nonnull NSCell *)cell;
-- (void)selectCell:(nonnull NSCell *)cell;
 - (void)addTarget:(nullable id)target action:(nonnull SEL)action forControlEvents:(NSControlEvents)controlEvents;
 - (void)removeTarget:(nullable id)target action:(nullable SEL)action forControlEvents:(NSControlEvents)controlEvents;
-- (void)invalidateIntrinsicContentSizeForCell:(nonnull NSCell *)cell;
 @end
 
 @interface NSCursor (AppKitPlaceholders)
@@ -10145,9 +9371,15 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 - (void)orderFrontStylesPanel:(nullable id)sender;
 @end
 
+@interface NSForm (AppKitPlaceholders)
+- (void)setFrameSize:(NSSize)newSize;
+@end
+
 @interface NSFormCell (AppKitPlaceholders)
+- (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder;
+@property(copy) NSString * _Nonnull title;
+@property(readonly, getter=isOpaque) BOOL opaque;
 - (void)setTitleWithMnemonic:(null_unspecified NSString *)stringWithAmpersand;
-@property(copy) NSAttributedString * _Nonnull attributedTitle;
 @end
 
 @interface NSGestureRecognizer (AppKitPlaceholders)
@@ -10306,12 +9538,6 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 - (void)setSymbolImage:(nonnull NSImage *)symbolImage withContentTransition:(nonnull NSSymbolContentTransition *)transition options:(nonnull NSSymbolEffectOptions *)options;
 @end
 
-@interface NSIndexPath (AppKitPlaceholders)
-+ (nonnull NSIndexPath *)indexPathForItem:(NSInteger)item inSection:(NSInteger)section;
-@property(readonly) NSInteger item;
-@property(readonly) NSInteger section;
-@end
-
 @interface NSItemProvider (AppKitPlaceholders)
 - (void)registerCloudKitShareWithPreparationHandler:(void (^ _Nonnull __strong)(void (^ _Nonnull __strong)(CKShare * _Nullable __strong, CKContainer * _Nullable __strong, NSError * _Nullable __strong)))preparationHandler;
 - (void)registerCloudKitShare:(nonnull CKShare *)share container:(nonnull CKContainer *)container;
@@ -10367,8 +9593,7 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @end
 
 @interface NSMatrix (AppKitPlaceholders)
-@property BOOL tabKeyTraversesCells;
-@property(strong, nullable) __kindof NSCell *keyCell;
+@property(readonly, strong, nullable) __kindof NSCell *selectedCell;
 @end
 
 @interface NSMenu (AppKitPlaceholders)
@@ -10433,6 +9658,24 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 - (NSUInteger)mnemonicLocation;
 - (null_unspecified NSString *)mnemonic;
 - (void)setTitleWithMnemonic:(nonnull NSString *)stringWithAmpersand;
+@end
+
+@interface NSMenuItemCell (AppKitPlaceholders)
+- (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder;
+@property(readonly) CGFloat stateImageWidth;
+@property(readonly) CGFloat imageWidth;
+@property(readonly) CGFloat titleWidth;
+@property(readonly) CGFloat keyEquivalentWidth;
+- (NSRect)stateImageRectForBounds:(NSRect)cellFrame;
+- (NSRect)titleRectForBounds:(NSRect)cellFrame;
+- (NSRect)keyEquivalentRectForBounds:(NSRect)cellFrame;
+- (void)drawSeparatorItemWithFrame:(NSRect)cellFrame inView:(nonnull NSView *)controlView;
+- (void)drawStateImageWithFrame:(NSRect)cellFrame inView:(nonnull NSView *)controlView;
+- (void)drawImageWithFrame:(NSRect)cellFrame inView:(nonnull NSView *)controlView;
+- (void)drawTitleWithFrame:(NSRect)cellFrame inView:(nonnull NSView *)controlView;
+- (void)drawKeyEquivalentWithFrame:(NSRect)cellFrame inView:(nonnull NSView *)controlView;
+- (void)drawBorderAndBackgroundWithFrame:(NSRect)cellFrame inView:(nonnull NSView *)controlView;
+@property NSInteger tag;
 @end
 
 @interface NSMutableAttributedString (AppKitPlaceholders)
@@ -10507,13 +9750,6 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 - (BOOL)layer:(nonnull CALayer *)layer shouldInheritContentsScale:(CGFloat)newScale fromWindow:(nonnull NSWindow *)window;
 - (nonnull NSString *)view:(nonnull NSView *)view stringForToolTip:(NSToolTipTag)tag point:(NSPoint)point userData:(nullable void *)data;
 - (BOOL)validateMenuItem:(nonnull NSMenuItem *)menuItem;
-+ (void)exposeBinding:(nonnull NSBindingName)binding;
-@property(readonly, copy) NSArray<NSBindingName> * _Nonnull exposedBindings;
-- (nullable Class)valueClassForBinding:(nonnull NSBindingName)binding;
-- (void)bind:(nonnull NSBindingName)binding toObject:(nonnull id)observable withKeyPath:(nonnull NSString *)keyPath options:(nullable NSDictionary<NSBindingOption,id> *)options;
-- (void)unbind:(nonnull NSBindingName)binding;
-- (nullable NSDictionary<NSBindingInfoKey,id> *)infoForBinding:(nonnull NSBindingName)binding;
-- (nonnull NSArray<NSAttributeDescription *> *)optionDescriptionsForBinding:(nonnull NSBindingName)binding;
 + (void)setDefaultPlaceholder:(nullable id)placeholder forMarker:(nullable id)marker withBinding:(nonnull NSBindingName)binding;
 + (nullable id)defaultPlaceholderForMarker:(nullable id)marker withBinding:(nonnull NSBindingName)binding;
 - (void)discardEditing;
@@ -10569,6 +9805,12 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 - (NSInteger)runModalForTypes:(nullable NSArray *)fileTypes;
 @end
 
+@interface NSOutlineView (AppKitPlaceholders)
+@property(weak, nullable) id<NSOutlineViewDelegate> delegate;
+@property(weak, nullable) id<NSOutlineViewDataSource> dataSource;
+@property NSUserInterfaceLayoutDirection userInterfaceLayoutDirection;
+@end
+
 @interface NSPageLayout (AppKitPlaceholders)
 - (void)setAccessoryView:(null_unspecified NSView *)accessoryView;
 - (null_unspecified NSView *)accessoryView;
@@ -10609,6 +9851,16 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 
 @interface NSPersistentDocument (AppKitPlaceholders)
 - (BOOL)configurePersistentStoreCoordinatorForURL:(null_unspecified NSURL *)url ofType:(null_unspecified NSString *)fileType error:(NSError *__autoreleasing _Nullable * _Nullable)error;
+@end
+
+@interface NSPopUpButton (AppKitPlaceholders)
+- (void)setTitle:(nonnull NSString *)string;
+@property(readonly) NSInteger selectedTag;
+@end
+
+@interface NSPopUpButtonCell (AppKitPlaceholders)
+- (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder;
+- (void)setTitle:(nullable NSString *)string;
 @end
 
 @interface NSPrintInfo (AppKitPlaceholders)
@@ -10855,107 +10107,43 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @property BOOL hasEqualSpacing;
 @end
 
-@interface NSStatusItem (AppKitPlaceholders)
-@property(nullable) SEL doubleAction;
-@property(copy, nullable) NSString *title;
-@property(copy, nullable) NSAttributedString *attributedTitle;
-@property(strong, nullable) NSImage *image;
-@property(strong, nullable) NSImage *alternateImage;
-@property(getter=isEnabled) BOOL enabled;
-@property BOOL highlightMode;
-@property(copy, nullable) NSString *toolTip;
-- (NSInteger)sendActionOn:(NSEventMask)mask;
-- (void)drawStatusBarBackgroundInRect:(NSRect)rect withHighlight:(BOOL)highlight;
-- (void)popUpStatusItemMenu:(nonnull NSMenu *)menu;
-@end
-
 @interface NSString (AppKitPlaceholders)
 - (void)drawWithRect:(CGRect)rect options:(NSStringDrawingOptions)options attributes:(nullable NSDictionary<NSAttributedStringKey,id> *)attributes context:(nullable NSStringDrawingContext *)context;
 - (CGRect)boundingRectWithSize:(CGSize)size options:(NSStringDrawingOptions)options attributes:(nullable NSDictionary<NSAttributedStringKey,id> *)attributes context:(nullable NSStringDrawingContext *)context;
 @end
 
+@interface NSTableCellView (AppKitPlaceholders)
+@property(readonly, strong) NSArray<NSDraggingImageComponent *> * _Nonnull draggingImageComponents;
+@end
+
 @interface NSTableColumn (AppKitPlaceholders)
 - (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder;
-@property(strong) __kindof NSTableHeaderCell * _Nonnull headerCell;
-- (void)sizeToFit;
 - (void)setResizable:(BOOL)flag;
 - (BOOL)isResizable;
-@property(strong) id _Nonnull dataCell;
-- (nonnull id)dataCellForRow:(NSInteger)row;
+@end
+
+@interface NSTableRowView (AppKitPlaceholders)
+@property NSTableViewDraggingDestinationFeedbackStyle draggingDestinationFeedbackStyle;
 @end
 
 @interface NSTableView (AppKitPlaceholders)
 - (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
-@property(copy) NSColor * _Nonnull backgroundColor;
-@property(copy) NSColor * _Nonnull gridColor;
-@property(readonly) NSTableViewRowSizeStyle effectiveRowSizeStyle;
-- (void)noteHeightOfRowsWithIndexesChanged:(nonnull NSIndexSet *)indexSet;
-- (void)tile;
-- (void)sizeToFit;
-- (void)sizeLastColumnToFit;
 - (void)scrollRowToVisible:(NSInteger)row;
 - (void)scrollColumnToVisible:(NSInteger)column;
-- (void)reloadDataForRowIndexes:(nonnull NSIndexSet *)rowIndexes columnIndexes:(nonnull NSIndexSet *)columnIndexes;
-@property(readonly) NSInteger editedColumn;
-@property(readonly) NSInteger editedRow;
-@property(copy) NSArray<NSSortDescriptor *> * _Nonnull sortDescriptors;
-- (void)setIndicatorImage:(nullable NSImage *)image inTableColumn:(nonnull NSTableColumn *)tableColumn;
-- (nullable NSImage *)indicatorImageInTableColumn:(nonnull NSTableColumn *)tableColumn;
-@property(weak, nullable) NSTableColumn *highlightedTableColumn;
 @property BOOL verticalMotionCanBeginDrag;
 - (BOOL)canDragRowsWithIndexes:(nonnull NSIndexSet *)rowIndexes atPoint:(NSPoint)mouseDownPoint;
 - (nonnull NSImage *)dragImageForRowsWithIndexes:(nonnull NSIndexSet *)dragRows tableColumns:(nonnull NSArray<NSTableColumn *> *)tableColumns event:(nonnull NSEvent *)dragEvent offset:(nonnull NSPointPointer)dragImageOffset;
 - (void)setDraggingSourceOperationMask:(NSDragOperation)mask forLocal:(BOOL)isLocal;
 - (void)setDropRow:(NSInteger)row dropOperation:(NSTableViewDropOperation)dropOperation;
-- (void)selectColumnIndexes:(nonnull NSIndexSet *)indexes byExtendingSelection:(BOOL)extend;
-@property(readonly, copy) NSIndexSet * _Nonnull selectedColumnIndexes;
-- (void)deselectColumn:(NSInteger)column;
-- (BOOL)isColumnSelected:(NSInteger)column;
-@property(readonly) NSInteger numberOfSelectedColumns;
-@property(readonly) NSTableViewStyle effectiveStyle;
 @property NSTableViewDraggingDestinationFeedbackStyle draggingDestinationFeedbackStyle;
-- (nonnull NSIndexSet *)columnIndexesInRect:(NSRect)rect;
-@property(copy, nullable) NSTableViewAutosaveName autosaveName;
-@property BOOL autosaveTableColumns;
-- (void)editColumn:(NSInteger)column row:(NSInteger)row withEvent:(nullable NSEvent *)event select:(BOOL)select;
-- (void)drawRow:(NSInteger)row clipRect:(NSRect)clipRect;
-- (void)highlightSelectionInClipRect:(NSRect)clipRect;
-- (void)drawGridInClipRect:(NSRect)clipRect;
-- (void)drawBackgroundInClipRect:(NSRect)clipRect;
-- (nullable __kindof NSView *)viewAtColumn:(NSInteger)column row:(NSInteger)row makeIfNecessary:(BOOL)makeIfNecessary;
-- (nullable __kindof NSTableRowView *)rowViewAtRow:(NSInteger)row makeIfNecessary:(BOOL)makeIfNecessary;
-- (NSInteger)rowForView:(nonnull NSView *)view;
-- (NSInteger)columnForView:(nonnull NSView *)view;
-- (nullable __kindof NSView *)makeViewWithIdentifier:(nonnull NSUserInterfaceItemIdentifier)identifier owner:(nullable id)owner;
-- (void)enumerateAvailableRowViewsUsingBlock:(nonnull void (^)(__kindof NSTableRowView * _Nonnull __strong, NSInteger))handler;
-@property BOOL floatsGroupRows;
 @property BOOL rowActionsVisible;
-- (void)beginUpdates;
-- (void)endUpdates;
-- (void)insertRowsAtIndexes:(nonnull NSIndexSet *)indexes withAnimation:(NSTableViewAnimationOptions)animationOptions;
-- (void)removeRowsAtIndexes:(nonnull NSIndexSet *)indexes withAnimation:(NSTableViewAnimationOptions)animationOptions;
-- (void)moveRowAtIndex:(NSInteger)oldIndex toIndex:(NSInteger)newIndex;
-- (void)hideRowsAtIndexes:(nonnull NSIndexSet *)indexes withAnimation:(NSTableViewAnimationOptions)rowAnimation;
-- (void)unhideRowsAtIndexes:(nonnull NSIndexSet *)indexes withAnimation:(NSTableViewAnimationOptions)rowAnimation;
-@property(readonly, copy) NSIndexSet *hiddenRowIndexes;
-- (void)registerNib:(nullable NSNib *)nib forIdentifier:(nonnull NSUserInterfaceItemIdentifier)identifier;
-@property(readonly, copy, nullable) NSDictionary<NSUserInterfaceItemIdentifier,NSNib *> *registeredNibsByIdentifier;
-- (void)didAddRowView:(nonnull NSTableRowView *)rowView forRow:(NSInteger)row;
-- (void)didRemoveRowView:(nonnull NSTableRowView *)rowView forRow:(NSInteger)row;
 @property BOOL usesStaticContents;
 @property NSUserInterfaceLayoutDirection userInterfaceLayoutDirection;
-@property BOOL usesAutomaticRowHeights;
-- (void)setDrawsGrid:(BOOL)flag;
-- (BOOL)drawsGrid;
 - (void)selectColumn:(NSInteger)column byExtendingSelection:(BOOL)extend;
-- (void)selectRow:(NSInteger)row byExtendingSelection:(BOOL)extend;
 - (nonnull NSEnumerator *)selectedColumnEnumerator;
-- (nonnull NSEnumerator *)selectedRowEnumerator;
 - (nullable NSImage *)dragImageForRows:(nonnull NSArray *)dragRows event:(nonnull NSEvent *)dragEvent dragImageOffset:(nonnull NSPointPointer)dragImageOffset;
 - (void)setAutoresizesAllColumnsToFit:(BOOL)flag;
 - (BOOL)autoresizesAllColumnsToFit;
-- (NSRange)columnsInRect:(NSRect)rect;
-- (nullable NSCell *)preparedCellAtColumn:(NSInteger)column row:(NSInteger)row;
 - (BOOL)textShouldBeginEditing:(nonnull NSText *)textObject;
 - (BOOL)textShouldEndEditing:(nonnull NSText *)textObject;
 - (void)textDidBeginEditing:(nonnull NSNotification *)notification;
@@ -11183,6 +10371,13 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @property(readonly) NSTouchType type;
 - (NSPoint)locationInView:(nullable NSView *)view;
 - (NSPoint)previousLocationInView:(nullable NSView *)view;
+@end
+
+@interface NSTreeController (AppKitPlaceholders)
+@property(strong, nullable) id content;
+- (void)add:(nullable id)sender;
+- (void)remove:(nullable id)sender;
+@property(readonly, copy) NSArray * _Nonnull selectedObjects;
 @end
 
 @interface NSTypesetter (AppKitPlaceholders)
