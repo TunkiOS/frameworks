@@ -10135,8 +10135,6 @@ extern NSNotificationName NSTextContentStorageUnsupportedAttributeAddedNotificat
 + (nonnull NSCursor *)rowResizeCursorInDirections:(NSVerticalDirections)directions;
 + (nonnull NSCursor *)frameResizeCursorFromPosition:(NSCursorFrameResizePosition)position inDirections:(NSCursorFrameResizeDirections)directions;
 - (nonnull instancetype)initWithImage:(nonnull NSImage *)newImage foregroundColorHint:(nullable NSColor *)fg backgroundColorHint:(nullable NSColor *)bg hotSpot:(NSPoint)hotSpot;
-- (void)setOnMouseExited:(BOOL)flag;
-- (void)setOnMouseEntered:(BOOL)flag;
 @end
 
 @interface NSDocument (AppKitPlaceholders)
