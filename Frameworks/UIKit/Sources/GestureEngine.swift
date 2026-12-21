@@ -44,7 +44,7 @@ enum GestureEngine {
         var current = hitView
         while let view = current {
             for recognizer in view.record.gestures where recognizer.record.enabled && !found.contains(where: { $0 === recognizer }) {
-                if recognizer.record.delegate?.gestureRecognizer?(recognizer, shouldReceive: touch) ?? true {
+                if recognizer.delegate?.gestureRecognizer?(recognizer, shouldReceive: touch) ?? true {
                     found.append(recognizer)
                 }
             }
@@ -196,9 +196,9 @@ enum GestureEngine {
         var found = recognizer.record.requirements.compactMap(\.value)
         for other in related(to: recognizer) where !found.contains(where: { $0 === other }) {
             let asked = recognizer.shouldRequireFailure(of: other)
-                || (recognizer.record.delegate?.gestureRecognizer?(recognizer, shouldRequireFailureOf: other) ?? false)
+                || (recognizer.delegate?.gestureRecognizer?(recognizer, shouldRequireFailureOf: other) ?? false)
                 || other.shouldBeRequiredToFail(by: recognizer)
-                || (other.record.delegate?.gestureRecognizer?(other, shouldBeRequiredToFailBy: recognizer) ?? false)
+                || (other.delegate?.gestureRecognizer?(other, shouldBeRequiredToFailBy: recognizer) ?? false)
             if asked { found.append(other) }
         }
         return found.filter { $0.record.inPlay && $0.record.enabled }
@@ -219,8 +219,8 @@ enum GestureEngine {
     }
 
     private static func simultaneous(_ first: UIGestureRecognizer, _ second: UIGestureRecognizer) -> Bool {
-        (first.record.delegate?.gestureRecognizer?(first, shouldRecognizeSimultaneouslyWith: second) ?? false)
-            || (second.record.delegate?.gestureRecognizer?(second, shouldRecognizeSimultaneouslyWith: first) ?? false)
+        (first.delegate?.gestureRecognizer?(first, shouldRecognizeSimultaneouslyWith: second) ?? false)
+            || (second.delegate?.gestureRecognizer?(second, shouldRecognizeSimultaneouslyWith: first) ?? false)
     }
 
     /// Reacts to a state change: a recognizer that recognized stops the others it prevents, and a change
