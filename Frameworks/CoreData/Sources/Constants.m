@@ -169,6 +169,9 @@ id NSRollbackMergePolicy = nil;
 
 #pragma mark - Fetch requests
 
+/// The thread dictionary key under which a context's perform block keeps the context.
+static NSString *const CDExecutingContextKey = @"NSManagedObjectContextExecuting";
+
 @implementation NSFetchRequest {
     NSString *_namedEntity;
 }
@@ -231,8 +234,14 @@ id NSRollbackMergePolicy = nil;
     return _entity ? _entity.name : _namedEntity;
 }
 
+// Runs the request in the context whose perform block is running on this thread.
 - (nullable NSArray *)execute:(NSError **)error {
-    CDNotImplemented("-[NSFetchRequest execute:]");
+    NSManagedObjectContext *context = [NSThread currentThread].threadDictionary[CDExecutingContextKey];
+    if (context == nil) {
+        [NSException raise:NSInternalInconsistencyException
+                    format:@"-execute: runs a fetch request in the context whose perform block is running, and none is"];
+    }
+    return [context executeFetchRequest:self error:error];
 }
 
 - (id)copyWithZone:(NSZone *)zone {
@@ -288,6 +297,15 @@ id NSRollbackMergePolicy = nil;
 
 @synthesize fetchRequest = _fetchRequest;
 @synthesize finalResult = _finalResult;
+
+/// Makes the result of a fetch run for an asynchronous request.
+__attribute__((visibility("hidden")))
+NSAsynchronousFetchResult *CDMakeAsynchronousFetchResult(NSAsynchronousFetchRequest *request, NSArray *_Nullable objects) NS_RETURNS_RETAINED {
+    NSAsynchronousFetchResult *result = [[NSAsynchronousFetchResult alloc] init];
+    result->_fetchRequest = request;
+    result->_finalResult = [objects copy];
+    return result;
+}
 
 @end
 
@@ -365,8 +383,13 @@ id NSRollbackMergePolicy = nil;
 #pragma mark - Members Swift cannot implement
 
 @implementation NSManagedObjectContext (NSFetchCounting)
+// Runs a copy of the request that asks for the number of matches.
 - (NSUInteger)countForFetchRequest:(NSFetchRequest *)request error:(NSError **)error {
-    CDNotImplemented("-[NSManagedObjectContext countForFetchRequest:error:]");
+    NSFetchRequest *counting = [request copy];
+    counting.resultType = NSCountResultType;
+    NSArray *result = [self executeFetchRequest:counting error:error];
+    if (result == nil) return NSNotFound;
+    return [result.firstObject unsignedIntegerValue];
 }
 @end
 
@@ -377,8 +400,9 @@ id NSRollbackMergePolicy = nil;
 @end
 
 @implementation NSPersistentStoreCoordinator (CDStoreMetadata)
+// Reads the metadata of an SQLite store, the only kind this older method knew.
 + (nullable NSDictionary *)metadataForPersistentStoreWithURL:(NSURL *)url error:(NSError **)error {
-    CDNotImplemented("+[NSPersistentStoreCoordinator metadataForPersistentStoreWithURL:error:]");
+    return [self metadataForPersistentStoreOfType:NSSQLiteStoreType URL:url options:nil error:error];
 }
 @end
 #endif
@@ -398,7 +422,31 @@ static char CDCloudKitContainerOptionsKey;
 
 #pragma mark - Fetched results controller
 
-@implementation NSFetchedResultsController
+/// One section of a fetched results controller's objects.
+__attribute__((visibility("hidden")))
+@interface CDSectionInfo : NSObject <NSFetchedResultsSectionInfo>
+@property (nonatomic, copy) NSString *name;
+@property (nullable, nonatomic, copy) NSString *indexTitle;
+@property (nonatomic, strong) NSMutableArray *objects;
+@end
+
+@implementation CDSectionInfo
+- (NSUInteger)numberOfObjects {
+    return self.objects.count;
+}
+@end
+
+static NSIndexPath *CDIndexPath(NSUInteger section, NSUInteger item) {
+    NSUInteger indexes[2] = {section, item};
+    return [NSIndexPath indexPathWithIndexes:indexes length:2];
+}
+
+@implementation NSFetchedResultsController {
+    /// Each fetched object's index path.
+    NSMapTable *_indexPaths;
+    /// Whether the controller observes its context's changes.
+    BOOL _observing;
+}
 
 @synthesize fetchRequest = _fetchRequest;
 @synthesize managedObjectContext = _managedObjectContext;
@@ -419,8 +467,140 @@ static char CDCloudKitContainerOptionsKey;
     return self;
 }
 
+- (void)dealloc {
+    if (_observing) [[NSNotificationCenter defaultCenter] removeObserver:self];
+}
+
+// Fetches the objects and groups them into sections; with a delegate, the controller then follows
+// the context's changes.
 - (BOOL)performFetch:(NSError **)error {
-    CDNotImplemented("-[NSFetchedResultsController performFetch:]");
+    if (_fetchRequest.sortDescriptors == nil) {
+        [NSException raise:NSInvalidArgumentException
+                    format:@"A fetched results controller's fetch request needs sort descriptors"];
+    }
+    NSArray *objects = [_managedObjectContext executeFetchRequest:_fetchRequest error:error];
+    if (objects == nil) return NO;
+    [self takeObjects:objects];
+    if (!_observing) {
+        _observing = YES;
+        [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(contextObjectsDidChange:)
+                                                     name:NSManagedObjectContextObjectsDidChangeNotification object:_managedObjectContext];
+    }
+    return YES;
+}
+
+/// The section name of an object: the description of its value at the section key path.
+- (NSString *)sectionNameOfObject:(id)object {
+    if (_sectionNameKeyPath == nil) return @"";
+    id value = [object valueForKeyPath:_sectionNameKeyPath];
+    if (value == nil || value == [NSNull null]) return @"";
+    return [value isKindOfClass:[NSString class]] ? value : [value description];
+}
+
+/// The index title of a section, as the delegate or the default rule gives it.
+- (nullable NSString *)indexTitleForSectionName:(NSString *)name {
+    id<NSFetchedResultsControllerDelegate> delegate = _delegate;
+    if ([delegate respondsToSelector:@selector(controller:sectionIndexTitleForSectionName:)]) {
+        return [delegate controller:self sectionIndexTitleForSectionName:name];
+    }
+    return [self sectionIndexTitleForSectionName:name];
+}
+
+/// Keeps the objects of a fetch, with their sections and index paths.
+- (void)takeObjects:(NSArray *)objects {
+    NSMutableArray<CDSectionInfo *> *sections = [NSMutableArray array];
+    NSMapTable *paths = [NSMapTable strongToStrongObjectsMapTable];
+    for (id object in objects) {
+        NSString *name = [self sectionNameOfObject:object];
+        CDSectionInfo *section = sections.lastObject;
+        if (section == nil || ![section.name isEqualToString:name]) {
+            section = [CDSectionInfo new];
+            section.name = name;
+            section.indexTitle = [self indexTitleForSectionName:name];
+            section.objects = [NSMutableArray array];
+            [sections addObject:section];
+        }
+        [paths setObject:CDIndexPath(sections.count - 1, section.objects.count) forKey:object];
+        [section.objects addObject:object];
+    }
+    _fetchedObjects = [objects copy];
+    _sections = [sections copy];
+    _indexPaths = paths;
+}
+
+/// Fetches again after the context changed and tells the delegate what moved.
+- (void)contextObjectsDidChange:(NSNotification *)notification {
+    id<NSFetchedResultsControllerDelegate> delegate = _delegate;
+    if (delegate == nil) return;
+    NSArray *oldObjects = _fetchedObjects ?: @[];
+    NSArray<CDSectionInfo *> *oldSections = (NSArray<CDSectionInfo *> *)_sections ?: @[];
+    NSMapTable *oldPaths = _indexPaths;
+    NSArray *objects = [_managedObjectContext executeFetchRequest:_fetchRequest error:NULL];
+    if (objects == nil) return;
+
+    NSMutableSet *updated = [NSMutableSet set];
+    for (NSString *key in @[NSUpdatedObjectsKey, NSRefreshedObjectsKey]) {
+        id changed = notification.userInfo[key];
+        if (changed) [updated unionSet:changed];
+    }
+    NSSet *oldSet = [NSSet setWithArray:oldObjects];
+    NSSet *newSet = [NSSet setWithArray:objects];
+    BOOL relevant = ![oldObjects isEqualToArray:objects];
+    for (id object in updated) {
+        if ([oldSet containsObject:object]) { relevant = YES; break; }
+    }
+    if (!relevant) return;
+
+    [self takeObjects:objects];
+    NSArray<CDSectionInfo *> *newSections = (NSArray<CDSectionInfo *> *)_sections;
+    if ([delegate respondsToSelector:@selector(controllerWillChangeContent:)]) [delegate controllerWillChangeContent:self];
+
+    if ([delegate respondsToSelector:@selector(controller:didChangeSection:atIndex:forChangeType:)]) {
+        NSArray *oldNames = [oldSections valueForKey:@"name"];
+        NSArray *newNames = [newSections valueForKey:@"name"];
+        [oldSections enumerateObjectsUsingBlock:^(CDSectionInfo *section, NSUInteger index, BOOL *stop) {
+            if (![newNames containsObject:section.name])
+                [delegate controller:self didChangeSection:section atIndex:index forChangeType:NSFetchedResultsChangeDelete];
+        }];
+        [newSections enumerateObjectsUsingBlock:^(CDSectionInfo *section, NSUInteger index, BOOL *stop) {
+            if (![oldNames containsObject:section.name])
+                [delegate controller:self didChangeSection:section atIndex:index forChangeType:NSFetchedResultsChangeInsert];
+        }];
+    }
+
+    if ([delegate respondsToSelector:@selector(controller:didChangeObject:atIndexPath:forChangeType:newIndexPath:)]) {
+        for (id object in oldObjects) {
+            if (![newSet containsObject:object])
+                [delegate controller:self didChangeObject:object atIndexPath:[oldPaths objectForKey:object]
+                       forChangeType:NSFetchedResultsChangeDelete newIndexPath:nil];
+        }
+        for (id object in objects) {
+            NSIndexPath *newPath = [_indexPaths objectForKey:object];
+            if (![oldSet containsObject:object]) {
+                [delegate controller:self didChangeObject:object atIndexPath:nil forChangeType:NSFetchedResultsChangeInsert newIndexPath:newPath];
+                continue;
+            }
+            NSIndexPath *oldPath = [oldPaths objectForKey:object];
+            BOOL moved = ![[oldSections[[oldPath indexAtPosition:0]] name] isEqualToString:[newSections[[newPath indexAtPosition:0]] name]];
+            if (!moved && [updated containsObject:object]) {
+                // An updated object moved if its place among the objects that stayed changed.
+                NSUInteger oldRank = [[oldObjects filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(id other, NSDictionary *bindings) {
+                    return [newSet containsObject:other];
+                }]] indexOfObjectIdenticalTo:object];
+                NSUInteger newRank = [[objects filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(id other, NSDictionary *bindings) {
+                    return [oldSet containsObject:other];
+                }]] indexOfObjectIdenticalTo:object];
+                moved = oldRank != newRank;
+            }
+            if (moved) {
+                [delegate controller:self didChangeObject:object atIndexPath:oldPath forChangeType:NSFetchedResultsChangeMove newIndexPath:newPath];
+            } else if ([updated containsObject:object]) {
+                [delegate controller:self didChangeObject:object atIndexPath:oldPath forChangeType:NSFetchedResultsChangeUpdate newIndexPath:newPath];
+            }
+        }
+    }
+
+    if ([delegate respondsToSelector:@selector(controllerDidChangeContent:)]) [delegate controllerDidChangeContent:self];
 }
 
 + (void)deleteCacheWithName:(nullable NSString *)name {
@@ -428,11 +608,17 @@ static char CDCloudKitContainerOptionsKey;
 }
 
 - (id)objectAtIndexPath:(NSIndexPath *)indexPath {
-    CDNotImplemented("-[NSFetchedResultsController objectAtIndexPath:]");
+    NSUInteger section = [indexPath indexAtPosition:0], item = [indexPath indexAtPosition:1];
+    NSArray<CDSectionInfo *> *sections = (NSArray<CDSectionInfo *> *)_sections;
+    if (section >= sections.count || item >= sections[section].objects.count) {
+        [NSException raise:NSInvalidArgumentException format:@"no object at index %lu in section at index %lu",
+                           (unsigned long)item, (unsigned long)section];
+    }
+    return sections[section].objects[item];
 }
 
 - (nullable NSIndexPath *)indexPathForObject:(id)object {
-    CDNotImplemented("-[NSFetchedResultsController indexPathForObject:]");
+    return [_indexPaths objectForKey:object];
 }
 
 - (nullable NSString *)sectionIndexTitleForSectionName:(NSString *)sectionName {
@@ -443,14 +629,36 @@ static char CDCloudKitContainerOptionsKey;
 }
 
 - (NSArray<NSString *> *)sectionIndexTitles {
-    CDNotImplemented("-[NSFetchedResultsController sectionIndexTitles]");
+    NSMutableOrderedSet<NSString *> *titles = [NSMutableOrderedSet orderedSet];
+    for (id<NSFetchedResultsSectionInfo> section in _sections) {
+        if (section.indexTitle) [titles addObject:section.indexTitle];
+    }
+    return titles.array;
 }
 
 - (NSInteger)sectionForSectionIndexTitle:(NSString *)title atIndex:(NSInteger)sectionIndex {
-    CDNotImplemented("-[NSFetchedResultsController sectionForSectionIndexTitle:atIndex:]");
+    NSUInteger index = [_sections indexOfObjectPassingTest:^BOOL(id<NSFetchedResultsSectionInfo> section, NSUInteger i, BOOL *stop) {
+        return [section.indexTitle isEqualToString:title];
+    }];
+    return index == NSNotFound ? sectionIndex : (NSInteger)index;
 }
 
 @end
+
+#pragma mark - Helpers for the Swift implementation
+
+/// Makes a context of the default kind, for +new.
+__attribute__((visibility("hidden")))
+NSManagedObjectContext *CDMakeContext(Class cls) NS_RETURNS_RETAINED {
+    return [[cls alloc] initWithConcurrencyType:(NSManagedObjectContextConcurrencyType)0];
+}
+
+/// Makes an object of a class for an entity, through the class's designated initializer, as
+/// objects read from a store are made.
+__attribute__((visibility("hidden")))
+NSManagedObject *CDMakeManagedObject(Class cls, NSEntityDescription *entity) NS_RETURNS_RETAINED {
+    return [[cls alloc] initWithEntity:entity insertIntoManagedObjectContext:nil];
+}
 
 #pragma mark - CloudKit sharing
 
