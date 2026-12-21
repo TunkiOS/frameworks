@@ -54,7 +54,11 @@ let frameworks = [
     Framework(name: "CarPlay", dependencies: ["UIKit"], hasConstants: true, objcPlatforms: [.iOS, .macCatalyst]),
     Framework(name: "MetricKit", hasPrivate: true),
     Framework(name: "LocalAuthentication", hasPrivate: true, hasConstants: true),
-    Framework(name: "SpriteKit", hasPrivate: true, privateDependencies: [.product(name: "SpriteCore", package: "swift-sprite"), .product(name: "SpriteGraph", package: "swift-sprite"), .product(name: "SpritePhysics", package: "swift-sprite"), .product(name: "SpriteScene", package: "swift-sprite"), .product(name: "SpriteFormats", package: "swift-sprite")], privateIsDynamic: true, hasConstants: true),
+    // SpriteKit's implementation imports the SDK's AppKit, UIKit, QuartzCore
+    // and GLKit. In this package those names are this package's frameworks,
+    // so the implementation and SpriteView are built only by
+    // Scripts/build-framework.sh, against the SDK.
+    Framework(name: "SpriteKit", hasPrivate: true, privateDependencies: [.product(name: "SpriteCore", package: "swift-sprite"), .product(name: "SpriteGraph", package: "swift-sprite"), .product(name: "SpritePhysics", package: "swift-sprite"), .product(name: "SpriteScene", package: "swift-sprite"), .product(name: "SpriteFormats", package: "swift-sprite")], privateIsDynamic: true, hasConstants: true, hasNativeInterface: false),
 ]
 let packageDependencies: [Package.Dependency] = [
     .package(url: "https://github.com/TunkiOS/Platform.git", exact: "0.2.0"),
@@ -209,15 +213,6 @@ for library in systemLibraries where isInstalled(library) {
         providers: [.brew(["libimobiledevice"]), .apt(["libimobiledevice-dev"])]
     ))
 }
-
-// SpriteView is a separate framework in the SDK (a cross-import overlay of SpriteKit and SwiftUI).
-targets.append(.target(
-    name: "_SpriteKit_SwiftUI",
-    dependencies: [.target(name: "SpriteKit")],
-    path: "Frameworks/_SpriteKit_SwiftUI/Sources",
-    swiftSettings: [.swiftLanguageMode(.v5)]
-))
-products.append(.library(name: "_SpriteKit_SwiftUI", targets: ["_SpriteKit_SwiftUI"]))
 #endif
 
 let package = Package(
