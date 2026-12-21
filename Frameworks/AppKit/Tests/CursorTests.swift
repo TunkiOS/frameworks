@@ -15,8 +15,8 @@ func runCursorTests() {
     NSCursor.iBeam.mouseEntered(NSEvent())
     check(NSCursor.current === NSCursor.iBeam, "mouseEntered sets the cursor")
     let c = NSCursor.openHand
-    check(!c.setOnMouseEntered, "no set on entry by default")
-    c.setOnMouseEntered = true
-    check(c.setOnMouseEntered && !c.setOnMouseExited, "the flags are independent")
+    check(!c.isSetOnMouseEntered, "no set on entry by default")
+    c.setOnMouseEntered(true)
+    check(c.isSetOnMouseEntered && !c.isSetOnMouseExited, "the flags are independent")
     check(NSCursor.responds(to: Selector(("IBeamCursor"))) && NSCursor.responds(to: Selector(("currentCursor"))), "class selectors are the SDK's")
 }
