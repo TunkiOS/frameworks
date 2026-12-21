@@ -2500,8 +2500,9 @@ extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Sel
 }
 @available(macOS 12, *)
 extension Foundation::AttributeScopes {
+  /// The scope of AppKit's attributes, for naming them in key paths.
   public var appKit: Foundation::AttributeScopes.AppKit::AppKitAttributes.Type {
-    get { fatalError("not implemented") }
+    get { Foundation::AttributeScopes.AppKitAttributes.self }
   }
   public struct AppKitAttributes : Foundation::AttributeScope {
     public var font: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::FontAttribute { fatalError("not implemented") }
