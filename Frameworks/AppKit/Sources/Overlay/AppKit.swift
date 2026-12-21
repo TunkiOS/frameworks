@@ -892,6 +892,8 @@ extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Sel
   }
 }
 @available(macOS 10.15.1, *)
+/// The sections of a list's content and the items of each, by identifier, in order: the value a diffable data source shows.
+/// A value type over the Objective-C snapshot; copies share storage until one of them changes.
 public struct NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType> where SectionIdentifierType : Swift::Hashable, ItemIdentifierType : Swift::Hashable {
   public init() { fatalError("not implemented") }
   public var numberOfItems: Swift::Int {
