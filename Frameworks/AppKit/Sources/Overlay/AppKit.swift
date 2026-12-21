@@ -2186,7 +2186,8 @@ extension AppKit::NSMenuItemBadge : Swift::Codable {
       self.init(count: archive.itemCount, type: archive.type)
     }
   }
-  public func encode(to encoder: any Swift::Encoder) throws { fatalError("not implemented") }
+  /// Archives the badge under the keys `init(from:)` reads: its count, type and own string.
+  public func encode(to encoder: any Swift::Encoder) throws { try MenuItemBadgeArchive(self).encode(to: encoder) }
 }
 @available(macOS 27.0, *)
 extension AppKit::NSApplication {
