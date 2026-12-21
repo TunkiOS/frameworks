@@ -1091,18 +1091,7 @@ extension AppKit::NSOutlineView {
       return Notification(name: name, object: message.outlineView, userInfo: info.isEmpty ? nil : info)
     }
   }
-    public var oldColumn: Swift::Int {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public var newColumn: Swift::Int {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public init(outlineView: AppKit::NSOutlineView, oldColumn: Swift::Int, newColumn: Swift::Int) { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSOutlineView.AppKit::ColumnDidMoveMessage? { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSOutlineView.AppKit::ColumnDidMoveMessage) -> Foundation::Notification { fatalError("not implemented") }
-  }
+  /// The typed form of `NSOutlineViewColumnDidResizeNotification`: what the notification carries, as properties.
   public struct ColumnDidResizeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = AppKit::NSOutlineView
     public static var name: Foundation::Notification.Foundation::Name {
