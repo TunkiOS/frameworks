@@ -1,4 +1,5 @@
 #import <Foundation/Foundation.h>
+#import <AppKit/AppKitPlaceholderTypes.h>
 #import <AppKit/NSAppearance.h>
 #import <AppKit/NSEvent.h>
 #import <AppKit/NSMenu.h>
@@ -180,6 +181,38 @@ NS_SWIFT_UI_ACTOR
 - (void)applicationWillUpdate:(NSNotification *)notification;
 /// The windows were updated.
 - (void)applicationDidUpdate:(NSNotification *)notification;
+@optional
+- (void)application:(nonnull NSApplication *)application openURLs:(nonnull NSArray<NSURL *> *)urls;
+- (BOOL)application:(nonnull NSApplication *)sender openFile:(nonnull NSString *)filename;
+- (void)application:(nonnull NSApplication *)sender openFiles:(nonnull NSArray<NSString *> *)filenames;
+- (BOOL)application:(nonnull NSApplication *)sender openTempFile:(nonnull NSString *)filename;
+- (BOOL)applicationShouldOpenUntitledFile:(nonnull NSApplication *)sender;
+- (BOOL)applicationOpenUntitledFile:(nonnull NSApplication *)sender;
+- (BOOL)application:(nonnull id)sender openFileWithoutUI:(nonnull NSString *)filename;
+- (BOOL)application:(nonnull NSApplication *)sender printFile:(nonnull NSString *)filename;
+- (NSApplicationPrintReply)application:(nonnull NSApplication *)application printFiles:(nonnull NSArray<NSString *> *)fileNames withSettings:(nonnull NSDictionary<NSPrintInfoAttributeKey,id> *)printSettings showPrintPanels:(BOOL)showPrintPanels;
+- (BOOL)applicationShouldTerminateAfterLastWindowClosed:(nonnull NSApplication *)sender;
+- (BOOL)applicationShouldHandleReopen:(nonnull NSApplication *)sender hasVisibleWindows:(BOOL)hasVisibleWindows;
+- (nullable NSMenu *)applicationDockMenu:(nonnull NSApplication *)sender;
+- (nonnull NSError *)application:(nonnull NSApplication *)application willPresentError:(nonnull NSError *)error;
+- (void)application:(nonnull NSApplication *)application didRegisterForRemoteNotificationsWithDeviceToken:(nonnull NSData *)deviceToken;
+- (void)application:(nonnull NSApplication *)application didFailToRegisterForRemoteNotificationsWithError:(nonnull NSError *)error;
+- (void)application:(nonnull NSApplication *)application didReceiveRemoteNotification:(nonnull NSDictionary<NSString *,id> *)userInfo;
+- (BOOL)applicationSupportsSecureRestorableState:(nonnull NSApplication *)app;
+- (nullable id)application:(nonnull NSApplication *)application handlerForIntent:(nonnull INIntent *)intent;
+- (void)application:(nonnull NSApplication *)app willEncodeRestorableState:(nonnull NSCoder *)coder;
+- (void)application:(nonnull NSApplication *)app didDecodeRestorableState:(nonnull NSCoder *)coder;
+- (BOOL)application:(nonnull NSApplication *)application willContinueUserActivityWithType:(nonnull NSString *)userActivityType;
+- (BOOL)application:(nonnull NSApplication *)application continueUserActivity:(nonnull NSUserActivity *)userActivity restorationHandler:(nonnull void (^)(NSArray<id<NSUserActivityRestoring>> * _Nonnull __strong))restorationHandler;
+- (void)application:(nonnull NSApplication *)application didFailToContinueUserActivityWithType:(nonnull NSString *)userActivityType error:(nonnull NSError *)error;
+- (void)application:(nonnull NSApplication *)application didUpdateUserActivity:(nonnull NSUserActivity *)userActivity;
+- (void)application:(nonnull NSApplication *)application userDidAcceptCloudKitShareWithMetadata:(nonnull CKShareMetadata *)metadata;
+- (BOOL)application:(nonnull NSApplication *)sender delegateHandlesKey:(nonnull NSString *)key;
+- (BOOL)applicationShouldAutomaticallyLocalizeKeyEquivalents:(nonnull NSApplication *)application;
+- (void)applicationDidChangeScreenParameters:(nonnull NSNotification *)notification;
+- (void)applicationDidChangeOcclusionState:(nonnull NSNotification *)notification;
+- (void)applicationProtectedDataWillBecomeUnavailable:(nonnull NSNotification *)notification;
+- (void)applicationProtectedDataDidBecomeAvailable:(nonnull NSNotification *)notification;
 @end
 
 @interface NSApplication (NSAppearanceCustomization) <NSAppearanceCustomization>
