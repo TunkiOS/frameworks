@@ -19,6 +19,8 @@ NS_SWIFT_UI_ACTOR
 - (instancetype)initWithFrame:(NSRect)frameRect NS_DESIGNATED_INITIALIZER;
 /// Makes a push button with an empty frame, titled "Button".
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
+/// Makes a button from an archive, with the button cell it was archived with.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 
 /// A push button with the title, target and action.
 + (NSButton *)buttonWithTitle:(NSString *)title target:(nullable id)target action:(nullable SEL)action NS_SWIFT_NAME(button(title:target:action:));
