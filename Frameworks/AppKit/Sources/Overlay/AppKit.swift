@@ -3577,8 +3577,8 @@ extension AppKit::NSWindowController {
     /// Not available: the property must belong to a NSWindowController subclass.
     @available(*, unavailable, message: "@NSWindowController.WindowLoading can only be used on subclasses of NSWindowController")
     public var wrappedValue: Value {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+    get { fatalError("@NSWindowController.WindowLoading can only be used on subclasses of NSWindowController") }
+    set { fatalError("@NSWindowController.WindowLoading can only be used on subclasses of NSWindowController") }
   }
     public init() { fatalError("not implemented") }
     public init(wrappedValue: Value) { fatalError("not implemented") }
