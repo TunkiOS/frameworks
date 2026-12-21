@@ -68,6 +68,11 @@ API_AVAILABLE(macos(10.12), ios(10.0), macCatalyst(13.1))
 NS_SWIFT_NAME(CAAnimation)
 API_AVAILABLE(macos(10.5), ios(2.0), macCatalyst(13.1))
 @interface CAAnimation : NSObject <CAMediaTiming, NSCopying, NSSecureCoding, CAAction>
+{
+@private
+  void *_attr;
+  uint32_t _flags;
+}
 
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
 /// Makes an animation from an archive.
