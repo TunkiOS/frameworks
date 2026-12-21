@@ -17,7 +17,7 @@ NS_SWIFT_UI_ACTOR
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
 
 /// The column that is indented and shows the triangles: the one set, or else the first shown column.
-@property (nullable, weak) NSTableColumn *outlineTableColumn;
+@property (nullable, assign) NSTableColumn *outlineTableColumn;
 
 /// Whether an item can be expanded, as the data source says; nil, the top of the tree, can.
 - (BOOL)isExpandable:(nullable id)item;
