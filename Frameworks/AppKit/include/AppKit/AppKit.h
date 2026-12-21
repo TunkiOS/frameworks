@@ -26,10 +26,13 @@
 #import <AppKit/NSResponder.h>
 #import <AppKit/NSScreen.h>
 #import <AppKit/NSStringDrawing.h>
+#import <AppKit/NSLayoutManager.h>
 #import <AppKit/NSText.h>
 #import <AppKit/NSTextAttachment.h>
+#import <AppKit/NSTextContainer.h>
 #import <AppKit/NSTextField.h>
 #import <AppKit/NSTextFieldCell.h>
+#import <AppKit/NSTextStorage.h>
 #import <AppKit/NSTrackingArea.h>
 #import <AppKit/NSUserInterfaceValidation.h>
 #import <AppKit/NSView.h>
