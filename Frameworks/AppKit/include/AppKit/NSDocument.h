@@ -241,4 +241,19 @@ NS_ASSUME_NONNULL_BEGIN
 - (BOOL)writeWithBackupToFile:(NSString *)fullDocumentPath ofType:(NSString *)documentTypeName saveOperation:(NSSaveOperationType)saveOperationType API_DEPRECATED("", macos(10.0,10.4));
 @end
 
+/// More of a document: its presented file, lock, printing actions and closing by window.
+@interface NSDocument (NSDocumentAdditions)
+/// The document's file, as the file presenter it is.
+@property (readonly, copy, nullable) NSURL *presentedItemURL;
+/// Whether the file is locked; documents here are never locked.
+@property (readonly, getter=isLocked) BOOL locked;
+/// The page setup action; there is no page setup sheet to show here.
+- (void)runPageLayout:(nullable id)sender;
+/// The print action; there is no printer to print to here.
+- (void)printDocument:(nullable id)sender;
+/// Asks whether the window controller's window may close: the document's own
+/// closing when it is the last window or closes the document, else yes.
+- (void)shouldCloseWindowController:(NSWindowController *)windowController delegate:(nullable id)delegate shouldCloseSelector:(nullable SEL)shouldCloseSelector contextInfo:(nullable void *)contextInfo;
+@end
+
 NS_ASSUME_NONNULL_END
