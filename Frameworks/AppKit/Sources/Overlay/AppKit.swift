@@ -72,8 +72,10 @@ import Darwin.Mach.message
   }
 }
 extension AppKit::NSHorizontalDirection.AppKit::Set {
+  /// Whether the set holds the direction.
   @available(macCatalyst 18.0, macOS 15.0, *)
-  public func contains(_ member: AppKit::NSHorizontalDirection) -> Swift::Bool { fatalError("not implemented") }
+  public func contains(_ member: AppKit::NSHorizontalDirection) -> Swift::Bool { contains(Self(member)) }
+  /// Adds the direction; reports whether it was missing.
   @available(macCatalyst 18.0, macOS 15.0, *)
   @discardableResult
   public mutating func insert(_ newMember: __owned AppKit::NSHorizontalDirection) -> (inserted: Swift::Bool, memberAfterInsert: AppKit::NSHorizontalDirection) { fatalError("not implemented") }
