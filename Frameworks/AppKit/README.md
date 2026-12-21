@@ -95,6 +95,25 @@ What the library must keep to:
   masks, target and action, state, enabled and hidden flags, separators,
   section headers, submenus, copying, change notifications, `update` with
   `NSMenuItemValidation`, and `performKeyEquivalent:`. `NSApplication.mainMenu`.
+  Tracking an open menu through the application's events (`popUpMenuPositioningItem:atLocation:inView:`,
+  `popUpContextMenu:withEvent:forView:`, `cancelTracking`), with the mouse, the arrow keys, type-select and
+  submenus; the delegate's update, highlight, open and close messages; menu sizes and the font; the highlighted
+  item; the remaining item properties; keyed coding of menus and items; and the menu bar model a backend reads
+  through `_compatMenuBarEntries`, `_compatPrepareMenuBarMenuAtPath:` and `_compatChooseMenuBarItemAtPath:`.
+- `NSViewController`: view loading (`loadView` makes an empty view when there is no nib), `viewDidLoad` and the
+  appearance callbacks, the represented object, the title (which a window's content view controller gives the
+  window), children, and presentation through an animator, as a sheet, as a window or in a popover, with
+  `dismissViewController:` and `dismissController:`.
+- `NSWindowController`: the window or its nib name, path and owner, the frame autosave name, cascading, the
+  document and the window title taken from it, and showing and closing. `NSWindow.contentViewController`,
+  `windowController` and `windowWithContentViewController:`, and title bar accessory controllers.
+- `NSSplitViewController` and `NSSplitViewItem` (the factories' sizing and collapsing values, toggling the sidebar
+  and inspector), `NSTabViewController` (its items, selection and title), `NSPageController` (the arranged
+  objects, history navigation, the delegate's controllers) and `NSTitlebarAccessoryViewController`.
+- `NSPopover`: showing against a rectangle of a view on the preferred edge or where the screen has room, content
+  size, behavior, `performClose:` with the delegate's consent, and the show and close notifications.
+- `NSApplication`: `hideOtherApplications:`, `unhideAllApplications:`, `preventWindowOrdering` and
+  `applicationIconImage`.
 - `NSColor`: the device, calibrated, sRGB, Display P3, gray and CMYK
   factories, hue/saturation/brightness, the standard colors, and the named
   system colors with their light-appearance values.
@@ -147,8 +166,12 @@ among them (Swift cannot define data symbols here; the notifications are
 posted under their documented names). Modal sessions and sheets, dock tile,
 presentation options, user attention requests, service menus, the real
 effect of hiding and activating, and `applicationShouldTerminateAfterLastWindowClosed:`.
-In `NSMenu`: popping up and tracking, the highlighted item, font, identifier,
-alternate items, images, attributed titles and coding. In
+In `NSMenu`: drawing the menus and the menu bar (a backend draws them from the
+state kept here), alternate items shown on a modifier, and status menus. In view
+controllers: loading views and windows from nibs and storyboards, segues,
+`transitionFromViewController:toViewController:options:completionHandler:`, and
+the split view and tab view themselves (`splitView`, `tabView`). In `NSPopover`:
+the arrow drawn, transient closing, detaching, and showing from a toolbar item. In
 `NSColor`: the remaining color-space integration and conversions (only the identity and
 the catalog values are exact), blended, highlighted and shadowed colors,
 pattern colors, dynamic and asset colors, and coding. In drawing: bitmap
