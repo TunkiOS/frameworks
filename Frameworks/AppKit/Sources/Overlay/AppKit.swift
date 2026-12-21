@@ -4941,8 +4941,9 @@ extension Foundation::CocoaError {
     get { Foundation::CocoaError.Code(rawValue: NSTextWriteInapplicableDocumentTypeError) }
   }
   @available(*, deprecated, renamed: "serviceApplicationNotFound")
+  /// The older name of `serviceApplicationNotFound`.
   public static var serviceApplicationNotFoundError: Foundation::CocoaError.Foundation::Code {
-    get { fatalError("not implemented") }
+    get { Foundation::CocoaError.Code(rawValue: NSServiceApplicationNotFoundError) }
   }
   @available(*, deprecated, renamed: "serviceApplicationLaunchFailed")
   public static var serviceApplicationLaunchFailedError: Foundation::CocoaError.Foundation::Code {
