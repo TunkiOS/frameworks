@@ -429,9 +429,12 @@ extension AppKit::NSView {
       return isSafeArea ? .safeAreaLayoutRegion(withCornerAdaptation: axis) : .marginsLayoutRegion(withCornerAdaptation: axis)
     }
   }
-  @_Concurrency::MainActor @preconcurrency public func layoutGuide(for region: AppKit::NSView.AppKit::LayoutRegion) -> AppKit::NSLayoutGuide { fatalError("not implemented") }
-  @_Concurrency::MainActor @preconcurrency public func edgeInsets(for region: AppKit::NSView.AppKit::LayoutRegion) -> Foundation::NSEdgeInsets { fatalError("not implemented") }
-  @_Concurrency::MainActor @preconcurrency public func rect(for region: AppKit::NSView.AppKit::LayoutRegion) -> Foundation::NSRect { fatalError("not implemented") }
+  /// A layout guide that follows the region.
+  @_Concurrency::MainActor @preconcurrency public func layoutGuide(for region: AppKit::NSView.AppKit::LayoutRegion) -> AppKit::NSLayoutGuide { layoutGuide(for: region.objectiveCRegion) }
+  /// How far the region lies inside each edge of the view's bounds.
+  @_Concurrency::MainActor @preconcurrency public func edgeInsets(for region: AppKit::NSView.AppKit::LayoutRegion) -> Foundation::NSEdgeInsets { edgeInsets(for: region.objectiveCRegion) }
+  /// The region's rectangle, in the view's coordinates.
+  @_Concurrency::MainActor @preconcurrency public func rect(for region: AppKit::NSView.AppKit::LayoutRegion) -> Foundation::NSRect { rect(for: region.objectiveCRegion) }
 }
 @available(macOS 27.0, *)
 extension AppKit::NSTextView {
