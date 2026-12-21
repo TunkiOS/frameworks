@@ -101,6 +101,15 @@ NS_SWIFT_UI_ACTOR
 /// The tag of a segment; 0 if unset.
 - (NSInteger)tagForSegment:(NSInteger)segment;
 
+/// Moves the keyboard focus to the next segment, round to the first.
+- (void)makeNextSegmentKey;
+/// Moves the keyboard focus to the previous segment, round to the last.
+- (void)makePreviousSegmentKey;
+/// Draws a segment's image and label in its frame.
+- (void)drawSegment:(NSInteger)segment inFrame:(NSRect)frame withView:(NSView *)controlView;
+/// The background a segment's content is drawn on.
+- (NSBackgroundStyle)interiorBackgroundStyleForSegment:(NSInteger)segment API_AVAILABLE(macos(10.5));
+
 @end
 
 /// A row of segments, a button each, that selects one or several or acts
@@ -166,6 +175,33 @@ NS_SWIFT_UI_ACTOR
 - (void)setTag:(NSInteger)tag forSegment:(NSInteger)segment;
 /// The tag of a segment; 0 if unset.
 - (NSInteger)tagForSegment:(NSInteger)segment;
+
+/// Sets whether a segment shows that it has a menu.
+- (void)setShowsMenuIndicator:(BOOL)showsMenuIndicator forSegment:(NSInteger)segment API_AVAILABLE(macos(10.13));
+/// Whether a segment shows that it has a menu.
+- (BOOL)showsMenuIndicatorForSegment:(NSInteger)segment API_AVAILABLE(macos(10.13));
+/// What the control is used for.
+@property NSSegmentedControlRole role API_AVAILABLE(macos(27.0));
+/// Whether a drag that rests over a segment clicks it.
+@property (getter=isSpringLoaded) BOOL springLoaded API_AVAILABLE(macos(10.10.3));
+/// How hard the selected segment of an accelerator control is pressed; only an accelerator control has one.
+@property (readonly) double doubleValueForSelectedSegment API_AVAILABLE(macos(10.10.3));
+/// The color of the selected segment's bezel, or nil for the system's.
+@property (nullable, copy) NSColor *selectedSegmentBezelColor API_AVAILABLE(macos(10.12.2));
+/// Sets how a segment's content is aligned.
+- (void)setAlignment:(NSTextAlignment)alignment forSegment:(NSInteger)segment API_AVAILABLE(macos(10.13));
+/// How a segment's content is aligned; centered unless set.
+- (NSTextAlignment)alignmentForSegment:(NSInteger)segment API_AVAILABLE(macos(10.13));
+/// How the segments share the control's width.
+@property NSSegmentDistribution segmentDistribution API_AVAILABLE(macos(10.13));
+/// Keeps the options for the control's layout.
+- (void)compressWithPrioritizedCompressionOptions:(NSArray<NSUserInterfaceCompressionOptions *> *)prioritizedOptions API_AVAILABLE(macos(10.13));
+/// The smallest size the segments take.
+- (NSSize)minimumSizeWithPrioritizedCompressionOptions:(NSArray<NSUserInterfaceCompressionOptions *> *)prioritizedOptions API_AVAILABLE(macos(10.13));
+/// The options last applied.
+@property (readonly, copy) NSUserInterfaceCompressionOptions *activeCompressionOptions API_AVAILABLE(macos(10.13));
+/// The shape of the border.
+@property NSControlBorderShape borderShape API_AVAILABLE(macos(26.0));
 
 @end
 
