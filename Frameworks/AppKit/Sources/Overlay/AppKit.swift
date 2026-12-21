@@ -4818,8 +4818,9 @@ extension Foundation::CocoaError.Foundation::Code {
   public static var serviceInvalidPasteboardData: Foundation::CocoaError.Foundation::Code {
     get { Foundation::CocoaError.Code(rawValue: NSServiceInvalidPasteboardDataError) }
   }
+  /// A service is described wrongly in its application's property list.
   public static var serviceMalformedServiceDictionary: Foundation::CocoaError.Foundation::Code {
-    get { fatalError("not implemented") }
+    get { Foundation::CocoaError.Code(rawValue: NSServiceMalformedServiceDictionaryError) }
   }
   public static var serviceMiscellaneousError: Foundation::CocoaError.Foundation::Code {
     get { fatalError("not implemented") }
