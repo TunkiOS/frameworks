@@ -2851,8 +2851,9 @@ extension Foundation::URLResourceValues {
   public var labelColor: AppKit::NSColor? {
     get { allValues[.labelColorKey] as? AppKit::NSColor }
   }
+  /// The icon Finder shows for the item, if it was asked for.
   public var effectiveIcon: Swift::AnyObject? {
-    get { fatalError("not implemented") }
+    get { allValues[.effectiveIconKey].map { $0 as Swift::AnyObject } }
   }
   public var customIcon: AppKit::NSImage? {
     get { fatalError("not implemented") }
