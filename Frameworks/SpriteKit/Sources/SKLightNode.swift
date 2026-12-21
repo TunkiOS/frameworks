@@ -44,7 +44,7 @@ extension SKLightNode {
     /// Replaces the engine node with a light node.
     @nonobjc final fileprivate func install() {
         let node = SpriteGraph.LightNode()
-        node.owner = self
+        node.retainedOwner = self
         engineNode = node
     }
 }
