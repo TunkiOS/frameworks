@@ -1,4 +1,5 @@
 import Foundation
+import CoreDataPrivate
 
 @objc @implementation
 extension NSAttributeDescription {
@@ -71,18 +72,41 @@ extension NSAttributeDescription {
 extension NSAttributeDescription {
     /// The value class of each attribute type, or nil for types without a fixed class.
     @nonobjc static func valueClassName(for type: NSAttributeType) -> String? {
-        switch type {
-        case .integer16AttributeType, .integer32AttributeType, .integer64AttributeType,
-             .doubleAttributeType, .floatAttributeType, .booleanAttributeType:
-            return "NSNumber"
-        case .decimalAttributeType: return "NSDecimalNumber"
-        case .stringAttributeType: return "NSString"
-        case .dateAttributeType: return "NSDate"
-        case .binaryDataAttributeType: return "NSData"
-        case .UUIDAttributeType: return "NSUUID"
-        case .URIAttributeType: return "NSURL"
-        case .objectIDAttributeType: return "NSManagedObjectID"
-        default: return nil
+        ArchiveLayout.valueClassName(forAttributeType: type.rawValue)
+    }
+
+    /// Archives the attribute's settings, and those of a derived or composite attribute.
+    @nonobjc final func encodeAttributeSettings(with coder: NSCoder) {
+        coder.encodeInteger(Int(storedType.rawValue), forKey: .attributeType)
+        coder.encodeObject(attributeValueClassName, forKey: .attributeValueClassName)
+        coder.encodeObject(storedDefaultValue, forKey: .defaultValue)
+        coder.encodeObject(storedTransformerName, forKey: .valueTransformerName)
+        coder.encodeFlag(storedExternalStorage, forKey: .allowsExternalBinaryDataStorage)
+        coder.encodeFlag(storedPreservesInHistory, forKey: .preservesValueInHistoryOnDeletion)
+        coder.encodeFlag(storedCloudEncryption, forKey: .allowsCloudEncryption)
+        if let derived = self as? NSDerivedAttributeDescription {
+            coder.encodeObject(derived.derivationExpression, forKey: .derivationExpression)
+        }
+        if let composite = self as? NSCompositeAttributeDescription {
+            coder.encodeObject(composite.elements as NSArray, forKey: .compositeElements)
+        }
+    }
+
+    /// Reads the settings `encodeAttributeSettings(with:)` archives.
+    @nonobjc final func decodeAttributeSettings(from coder: NSCoder) {
+        let code = UInt(clamping: coder.decodeInteger(.attributeType))
+        storedType = NSAttributeType(rawValue: code) ?? .undefinedAttributeType
+        explicitClassName = ArchiveLayout.explicitValueClassName(archived: coder.decodeString(.attributeValueClassName), attributeType: code)
+        storedDefaultValue = coder.decodePropertyList(.defaultValue)
+        storedTransformerName = coder.decodeString(.valueTransformerName)
+        storedExternalStorage = coder.decodeFlag(.allowsExternalBinaryDataStorage)
+        storedPreservesInHistory = coder.decodeFlag(.preservesValueInHistoryOnDeletion)
+        storedCloudEncryption = coder.decodeFlag(.allowsCloudEncryption)
+        if let derived = self as? NSDerivedAttributeDescription {
+            derived.derivationExpression = coder.decodeExpression(.derivationExpression)
+        }
+        if let composite = self as? NSCompositeAttributeDescription {
+            composite.elements = coder.decodeDescriptionArray(.compositeElements, of: NSAttributeDescription.self) ?? []
         }
     }
 
@@ -95,5 +119,11 @@ extension NSAttributeDescription {
         target.storedExternalStorage = storedExternalStorage
         target.storedPreservesInHistory = storedPreservesInHistory
         target.storedCloudEncryption = storedCloudEncryption
+        if let derived = self as? NSDerivedAttributeDescription, let copy = target as? NSDerivedAttributeDescription {
+            copy.derivationExpression = derived.derivationExpression
+        }
+        if let composite = self as? NSCompositeAttributeDescription, let copy = target as? NSCompositeAttributeDescription {
+            copy.elements = composite.elements.map { $0.copy() as! NSAttributeDescription }
+        }
     }
 }
