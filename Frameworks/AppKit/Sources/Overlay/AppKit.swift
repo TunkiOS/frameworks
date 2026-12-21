@@ -5642,6 +5642,7 @@ extension AppKit::NSSuggestionItemResponse : Swift::Hashable where SuggestionIte
   }
 }
 @available(macOS 15.0, *)
+/// A group of suggestions, with an optional title shown above it.
 public struct NSSuggestionItemSection<SuggestionItemType> {
   public typealias Item = AppKit::NSSuggestionItem<SuggestionItemType>
   public var title: Swift::String? {
