@@ -1,3 +1,5 @@
+#import <TargetConditionals.h>
+#if TARGET_OS_OSX
 #import <AppKit/AppKit.h>
 #import <objc/runtime.h>
 
@@ -180,3 +182,4 @@ void NSReleaseAlertPanel(id panel) {
     [(NSWindow *)panel orderOut:nil];
     objc_setAssociatedObject(panel, &AppKitPanelAlertKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
 }
+#endif
