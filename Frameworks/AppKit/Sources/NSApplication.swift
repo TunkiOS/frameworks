@@ -145,10 +145,6 @@ extension NSApplication {
 
     /// Every window that exists.
     @objc var windows: [NSWindow] { NSWindow._compatWindows() }
-    /// The key window.
-    @objc var keyWindow: NSWindow? { NSWindow._compatKeyWindow() }
-    /// The main window.
-    @objc var mainWindow: NSWindow? { NSWindow._compatMainWindow() }
     /// The window with the number.
     @objc(windowWithWindowNumber:) func window(withWindowNumber windowNum: Int) -> NSWindow? { NSWindow._compatWindow(withNumber: windowNum) }
 
