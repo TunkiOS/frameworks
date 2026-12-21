@@ -27,6 +27,13 @@ extension NSFontPanel {
     /// Whether the shared panel was made.
     @objc class var sharedFontPanelExists: Bool { sharedPanel != nil }
 
+    /// Whether the panel works while a modal window runs.
+    /// QUIRK: a font panel answers yes, both when new and after being told no; observed on macOS 27.0.1, pinned by ClassAdditionTests.
+    @objc public override var worksWhenModal: Bool {
+        get { true }
+        set { super.worksWhenModal = newValue }
+    }
+
     /// The accessory view.
     @objc var accessoryView: NSView? {
         get { accessory }
