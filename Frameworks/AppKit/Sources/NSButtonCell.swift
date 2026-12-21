@@ -189,5 +189,11 @@ extension NSButtonCell {
 
     /// Yes: buttons are followed with the mouse.
     @objc public override var _compatTracksMouse: Bool { true }
+
+    /// Makes a button cell from an archive: the cell, then its title, type, bezel, key equivalent and images.
+    @objc(initWithCoder:) public required init(coder: NSCoder) {
+        super.init(coder: coder)
+        applyArchivedButtonState(coder)
+    }
 }
 #endif
