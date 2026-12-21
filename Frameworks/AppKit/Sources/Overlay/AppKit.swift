@@ -2794,10 +2794,22 @@ extension Foundation::AttributeScopes.AppKit::AppKitAttributes {
     public static var runBoundaries: Foundation::AttributedString.Foundation::AttributeRunBoundaries? {
     get { .character("\u{FFFC}") }
   }
-    public static func objectiveCValue(for value: Foundation::AttributedString.CoreText::AdaptiveImageGlyph) throws -> AppKit::NSAdaptiveImageGlyph { fatalError("not implemented") }
-    public static func value(for object: AppKit::NSAdaptiveImageGlyph) throws -> Foundation::AttributedString.CoreText::AdaptiveImageGlyph { fatalError("not implemented") }
-    public static func encode(_ value: Foundation::AttributedString.CoreText::AdaptiveImageGlyph, to encoder: any Swift::Encoder) throws { fatalError("not implemented") }
-    public static func decode(from decoder: any Swift::Decoder) throws -> Foundation::AttributedString.CoreText::AdaptiveImageGlyph { fatalError("not implemented") }
+    /// The glyph as the Objective-C class: one with the same image content.
+    public static func objectiveCValue(for value: Foundation::AttributedString.CoreText::AdaptiveImageGlyph) throws -> AppKit::NSAdaptiveImageGlyph {
+      AppKit::NSAdaptiveImageGlyph(imageContent: value.imageContent)
+    }
+    /// The glyph of the Objective-C object's image content.
+    public static func value(for object: AppKit::NSAdaptiveImageGlyph) throws -> Foundation::AttributedString.CoreText::AdaptiveImageGlyph {
+      Foundation::AttributedString.AdaptiveImageGlyph(imageContent: object.imageContent)
+    }
+    /// Archives the glyph as the glyph archives itself.
+    public static func encode(_ value: Foundation::AttributedString.CoreText::AdaptiveImageGlyph, to encoder: any Swift::Encoder) throws {
+      try value.encode(to: encoder)
+    }
+    /// Reads a glyph archived with `encode`.
+    public static func decode(from decoder: any Swift::Decoder) throws -> Foundation::AttributedString.CoreText::AdaptiveImageGlyph {
+      try Foundation::AttributedString.AdaptiveImageGlyph(from: decoder)
+    }
   }
 }
 @available(macOS 14.0, *)
