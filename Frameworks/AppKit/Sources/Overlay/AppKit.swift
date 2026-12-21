@@ -5951,8 +5951,12 @@ extension AppKit::NSPasteboard {
   }
 }
 extension AppKit::NSPasteboard {
+  /// What is known about pasteboard content without reading it, for the kinds asked about.
   @available(macOS 15.4, *)
   public struct DetectedMetadata {
+    fileprivate var found: [Swift::PartialKeyPath<AppKit::NSPasteboard.AppKit::DetectedMetadata> : Any] = [:]
+    fileprivate init(found: [Swift::PartialKeyPath<AppKit::NSPasteboard.AppKit::DetectedMetadata> : Any]) { self.found = found }
+    /// The key paths of the kinds of metadata that were found.
     public var metadataTypes: Swift::Set<Swift::PartialKeyPath<AppKit::NSPasteboard.AppKit::DetectedMetadata>> {
     get { fatalError("not implemented") }
   }
