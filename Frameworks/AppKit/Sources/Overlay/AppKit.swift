@@ -2745,7 +2745,8 @@ extension Foundation::AttributeScopes.AppKit::AppKitAttributes {
   /// The attribute key: How many levels the text is raised (positive) or lowered (negative).
   @frozen public enum SuperscriptAttribute : Foundation::CodableAttributedStringKey {
     public typealias Value = Swift::Int
-    public static var name: Swift::String { fatalError("not implemented") }
+    /// The key the attribute has in an `NSAttributedString`.
+    public static var name: Swift::String { "NSSuperScript" }
   }
   @frozen public enum TextAlternativesAttribute : Foundation::CodableAttributedStringKey {
     public typealias Value = AppKit::NSTextAlternatives
