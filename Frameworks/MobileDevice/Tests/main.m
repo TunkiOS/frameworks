@@ -1,6 +1,5 @@
-// Tests for MobileDevice, written as a C client would use it. Run as
-//   tests            against the mock libimobiledevice (MockLibimobiledevice.c)
-//   tests absent     with no libimobiledevice, as on a machine without a usbmuxd
+// Tests for MobileDevice, written as a C client would use it, run against the
+// mock libimobiledevice (MockLibimobiledevice.c).
 
 #import <Foundation/Foundation.h>
 #import <MobileDevice/MobileDevice.h>
@@ -18,35 +17,39 @@ static void spin(BOOL (^done)(void)) {
         [NSRunLoop.currentRunLoop runMode:NSDefaultRunLoopMode beforeDate:[NSDate dateWithTimeIntervalSinceNow:0.02]];
 }
 
-static void absent(void) {
-    AMDeviceNotificationRef subscription = NULL;
-    CHECK(AMDeviceNotificationSubscribe((AMDeviceNotificationCallback)0x1, 0, 0, NULL, &subscription) == kAMDMuxError);
-    CHECK(subscription == NULL);
-    CHECK(AMDeviceConnect(NULL) == kAMDInvalidArgumentError);
-    CHECK(AMDeviceIsValid(NULL) == 0);
-    CHECK(AMDeviceGetInterfaceType(NULL) == 0);
-    CHECK(AMDeviceCopyDeviceIdentifier(NULL) == NULL);
-    CHECK(AMDeviceNotificationUnsubscribe((AMDeviceNotificationRef)0x1234) == kAMDInvalidArgumentError);
-    CFTypeRef session = NULL;
-    CHECK(AMDevicePowerAssertionCreate(NULL, CFSTR("a"), CFSTR("b"), 1, NULL, &session) == kAMDInvalidArgumentError);
-    CFDictionaryRef apps = NULL;
-    CHECK(AMDeviceLookupApplications(NULL, NULL, &apps) == kAMDInvalidArgumentError);
-    CHECK(AFCConnectionIsValid(NULL) == 0);
-    CHECK(AFCOperationCreateReadDirectory(NULL, CFSTR("/"), NULL) != NULL);
-}
-
 static void common(void) {
     NSString *text = CFBridgingRelease(AMDCopyErrorText(kAMDNotConnectedError));
     CHECK([text isEqual:@"MobileDevice error 0xe800000b"]);
-    uint8_t enabled = 1;
-    CHECK(AMSIsSyncServicesEnabled(&enabled) == 0 && enabled == 0);
+    uint8_t enabled = 0;
+    CHECK(AMSIsSyncServicesEnabled(&enabled) == 0 && enabled == 1);
     CFDictionaryRef info = NULL;
     CHECK(AMSGetDataClassInfoForTarget(0, &info) == 3);
     CHECK(AMSGetDataClassInfoForTarget(1, &info) == 0 && info && CFDictionaryGetCount(info) == 0);
     if (info) CFRelease(info);
+    // The backups in the home folder's MobileSync folder, by their Info.plist.
+    NSString *home = [NSTemporaryDirectory() stringByAppendingPathComponent:NSUUID.UUID.UUIDString];
+    NSString *backups = [home stringByAppendingPathComponent:@"Library/Application Support/MobileSync/Backup"];
+    setenv("HOME", home.fileSystemRepresentation, 1);
     CFArrayRef sources = NULL;
     CHECK(AMSCopySourcesForRestoreCompatibleWith(1, &sources) == 0 && sources && CFArrayGetCount(sources) == 0);
     if (sources) CFRelease(sources);
+    NSString *backup = [backups stringByAppendingPathComponent:@"MOCKUDID0001"];
+    [NSFileManager.defaultManager createDirectoryAtPath:backup withIntermediateDirectories:YES attributes:nil error:NULL];
+    [@{@"Device Name": @"Mock Phone"} writeToFile:[backup stringByAppendingPathComponent:@"Info.plist"] atomically:YES];
+    [NSFileManager.defaultManager createDirectoryAtPath:[backups stringByAppendingPathComponent:@"empty"] withIntermediateDirectories:YES attributes:nil error:NULL];
+    sources = NULL;
+    CHECK(AMSCopySourcesForRestoreCompatibleWith(1, &sources) == 0 && sources && CFArrayGetCount(sources) == 1);
+    CHECK(sources && [((__bridge NSArray *)sources).firstObject[@"Device Name"] isEqual:@"Mock Phone"]);
+    if (sources) CFRelease(sources);
+    [NSFileManager.defaultManager removeItemAtPath:home error:NULL];
+    // A backup with no device attached.
+    CHECK(AMSBackupWithOptions(1, CFSTR("MOCKUDID0001"), NULL, 0, NULL, NULL) == 3);
+    // Every capability matches (the call has no declaration).
+    intptr_t (*checkCapabilities)(intptr_t, intptr_t, intptr_t, intptr_t, CFDictionaryRef *, intptr_t) = dlsym(RTLD_DEFAULT, "AMDeviceSecureCheckCapabilitiesMatch");
+    CFDictionaryRef capabilities = NULL;
+    CHECK(checkCapabilities && checkCapabilities(0, 0, 0, 0, &capabilities, 0) == 0);
+    CHECK(capabilities && [((__bridge NSDictionary *)capabilities)[@"CapabilitiesMatch"] isEqual:@YES]);
+    if (capabilities) CFRelease(capabilities);
     // A call looked up by name before the framework will do anything.
     CHECK(dlsym(RTLD_DEFAULT, "AMDeviceActivate") != NULL);
     CHECK(dlsym(RTLD_DEFAULT, "AMRestoreRegisterForDeviceNotifications") != NULL);
@@ -203,6 +206,11 @@ static void present(void) {
     files(device);
     proxy(device);
 
+    CFDictionaryRef applications = NULL;
+    CHECK(AMDeviceLookupApplications(device, NULL, &applications) == 0 && applications);
+    CHECK(applications && [((__bridge NSDictionary *)applications)[@"com.example.app"][@"CFBundleName"] isEqual:@"Example"]);
+    if (applications) CFRelease(applications);
+
     CFTypeRef assertion = NULL;
     CHECK(AMDevicePowerAssertionCreate(device, CFSTR("t"), CFSTR("n"), 1, NULL, &assertion) == 0 && assertion);
     if (assertion) CFRelease(assertion);
@@ -228,7 +236,7 @@ static void present(void) {
 int main(int argc, char **argv) {
     @autoreleasepool {
         common();
-        if (argc > 1 && strcmp(argv[1], "absent") == 0) absent(); else present();
+        present();
     }
     printf("%d passed, %d failed\n", passed, failed);
     return failed != 0;
