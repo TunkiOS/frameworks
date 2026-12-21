@@ -603,8 +603,9 @@ extension AppKit::NSViewInvalidating where Self == AppKit::NSView.AppKit::Invali
 @available(swift 5.1)
 @available(macOS 12, *)
 extension AppKit::NSViewInvalidating where Self == AppKit::NSView.AppKit::Invalidations.AppKit::Layout {
+  /// Marks the view as needing layout.
   @_alwaysEmitIntoClient public static var layout: AppKit::NSView.AppKit::Invalidations.AppKit::Layout {
-    get { fatalError("not implemented") }
+    get { .init() }
   }
 }
 @available(swift 5.1)
