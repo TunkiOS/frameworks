@@ -9,8 +9,8 @@ extension NSTableCellView {
     private var cellObject: Any?
     private var cellStyle = NSView.BackgroundStyle.normal
     private var cellRowSize = NSTableView.RowSizeStyle.custom
-    @objc weak var textField: NSTextField?
-    @objc weak var imageView: NSImageView?
+    @objc unowned(unsafe) var textField: NSTextField?
+    @objc unowned(unsafe) var imageView: NSImageView?
 
     /// The value.
     @objc var objectValue: Any? {
