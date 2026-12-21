@@ -199,6 +199,26 @@ static NSString *const CDExecutingContextKey = @"NSManagedObjectContextExecuting
 // class looks it up by name, which finds another framework's class when two are loaded.
 NS_RETURNS_RETAINED NSFetchRequest *CDMakeFetchRequest(NSString *entityName);
 
+// The class factory methods of models and mapping models, in Sources/NSManagedObjectModel.swift and
+// Sources/NSMappingModel.swift. The Swift initializers of the same selectors give instance methods.
+NSManagedObjectModel *CDModelByMerging(NSArray *models);
+NSManagedObjectModel *CDModelByMergingForMetadata(NSArray *models, NSDictionary *metadata);
+NSMappingModel *CDMappingModelFromBundles(NSArray *bundles, NSManagedObjectModel *source, NSManagedObjectModel *destination);
+
+@implementation NSManagedObjectModel (CDFactories)
++ (NSManagedObjectModel *)modelByMergingModels:(NSArray *)models { return CDModelByMerging(models); }
++ (NSManagedObjectModel *)modelByMergingModels:(NSArray *)models forStoreMetadata:(NSDictionary *)metadata {
+    return CDModelByMergingForMetadata(models, metadata);
+}
+@end
+
+@implementation NSMappingModel (CDFactories)
++ (NSMappingModel *)mappingModelFromBundles:(NSArray *)bundles forSourceModel:(NSManagedObjectModel *)source
+                           destinationModel:(NSManagedObjectModel *)destination {
+    return CDMappingModelFromBundles(bundles, source, destination);
+}
+@end
+
 // The NSCoding work of fetch requests, in Sources/ArchiveCoding.swift.
 void CDEncodeFetchRequest(NSFetchRequest *request, NSCoder *coder);
 void CDDecodeFetchRequest(NSFetchRequest *request, NSCoder *coder);
