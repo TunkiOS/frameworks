@@ -45,4 +45,11 @@ NS_SWIFT_UI_ACTOR
 @property (nullable, copy) NSArray<NSString *> *allowedInputSourceLocales;
 @end
 
+/// How a text field cell sets up the editor of its field, declared apart
+/// because it overrides a method of the cell's field editing.
+@interface NSTextFieldCell (NSTextFieldCellFieldEditing)
+/// Sets the editor up as the cell's own: its font and alignment, its text color, and its background when it draws one.
+- (NSText *)setUpFieldEditorAttributes:(NSText *)textObj;
+@end
+
 NS_ASSUME_NONNULL_END
