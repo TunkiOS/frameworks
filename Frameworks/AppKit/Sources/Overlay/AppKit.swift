@@ -4991,8 +4991,9 @@ extension Foundation::CocoaError {
     get { (NSTextReadWriteErrorMinimum...NSTextReadWriteErrorMaximum).contains(code.rawValue) }
   }
   @available(macOS 10.13, *)
+  /// Whether the code is in the range of the errors of fonts.
   public var isFontError: Swift::Bool {
-    get { fatalError("not implemented") }
+    get { (NSFontErrorMinimum...NSFontErrorMaximum).contains(code.rawValue) }
   }
 }
 @available(macOS 10.9, *)
