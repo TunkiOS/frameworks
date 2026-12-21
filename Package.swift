@@ -1,5 +1,6 @@
 // swift-tools-version: 6.1
 import PackageDescription
+import Foundation
 
 // Each framework product reexports its Swift logic (where it has a Private
 // module) and, on supported Apple platforms, its Objective-C interface and
@@ -17,6 +18,21 @@ struct Framework {
     /// False while only the shared Swift module exists and the Objective-C interface is pending.
     var hasNativeInterface = true
     var objcPlatforms: [Platform] = [.macOS, .iOS, .macCatalyst]
+    /// A C library of the machine that the implementation links when its headers are installed (see `systemLibraries`).
+    var systemLibrary: String?
+}
+
+// C libraries of the machine. A framework that uses one links it only where
+// its headers are installed, so that a machine without them still builds the
+// package; the Swift code then opens the library at run time instead.
+// SYSTEM_LIBRARIES=0 forces that fallback.
+let systemLibraries: [(name: String, directory: String, headers: [String])] = [
+    (name: "CLibimobiledevice", directory: "Frameworks/MobileDevice/CLibimobiledevice", headers: ["libimobiledevice/libimobiledevice.h", "plist/plist.h"]),
+]
+func isInstalled(_ library: (name: String, directory: String, headers: [String])) -> Bool {
+    guard Context.environment["SYSTEM_LIBRARIES"] != "0" else { return false }
+    let prefixes = ["/opt/homebrew/include", "/usr/local/include", "/opt/local/include", "/usr/include"]
+    return library.headers.allSatisfy { header in prefixes.contains { FileManager.default.fileExists(atPath: "\($0)/\(header)") } }
 }
 
 #if canImport(Darwin)
@@ -31,6 +47,7 @@ let frameworks = [
     Framework(name: "CoreBluetooth", hasPrivate: true, privateDependencies: [.product(name: "Bluetooth", package: "Bluetooth")], privateIsDynamic: true, usesPlatform: true, hasConstants: true),
     Framework(name: "CoreMIDI", hasPrivate: true, usesPlatform: true, hasConstants: true),
     Framework(name: "MobileWiFi", hasPrivate: true, usesPlatform: true),
+    Framework(name: "MobileDevice", hasPrivate: true, systemLibrary: "CLibimobiledevice"),
     Framework(name: "DeviceCheck", hasPrivate: true, hasConstants: true),
     Framework(name: "CoreTelephony", hasPrivate: true, hasConstants: true),
     Framework(name: "WatchConnectivity", hasPrivate: true, hasConstants: true, objcPlatforms: [.iOS, .macCatalyst]),
@@ -59,6 +76,7 @@ let frameworks = [
     Framework(name: "UIKit", hasPrivate: true),
     Framework(name: "CoreMIDI", hasPrivate: true),
     Framework(name: "MobileWiFi", hasPrivate: true),
+    Framework(name: "MobileDevice", hasPrivate: true),
     Framework(name: "SpriteKit", hasPrivate: true, privateDependencies: [.product(name: "SpriteCore", package: "swift-sprite"), .product(name: "SpriteGraph", package: "swift-sprite"), .product(name: "SpritePhysics", package: "swift-sprite"), .product(name: "SpriteScene", package: "swift-sprite"), .product(name: "SpriteFormats", package: "swift-sprite")], privateIsDynamic: true),
 ]
 let packageDependencies: [Package.Dependency] = []
@@ -153,6 +171,9 @@ for framework in frameworks where !(withoutHIToolbox && framework.name == "HIToo
     if framework.usesPlatform {
         dependencies.append(.product(name: "CTKP", package: "Platform"))
     }
+    if let library = framework.systemLibrary, let entry = systemLibraries.first(where: { $0.name == library }), isInstalled(entry) {
+        dependencies.append(.target(name: library))
+    }
     targets.append(.target(
         name: name,
         dependencies: dependencies,
@@ -178,6 +199,17 @@ for framework in frameworks where !(withoutHIToolbox && framework.name == "HIToo
 }
 
 #if canImport(Darwin)
+// libimobiledevice and libplist (which it needs), from pkg-config. A target
+// for a library is declared only where its headers are installed.
+for library in systemLibraries where isInstalled(library) {
+    targets.append(.systemLibrary(
+        name: library.name,
+        path: library.directory,
+        pkgConfig: "libimobiledevice-1.0",
+        providers: [.brew(["libimobiledevice"]), .apt(["libimobiledevice-dev"])]
+    ))
+}
+
 // SpriteView is a separate framework in the SDK (a cross-import overlay of SpriteKit and SwiftUI).
 targets.append(.target(
     name: "_SpriteKit_SwiftUI",
