@@ -1304,8 +1304,9 @@ extension AppKit::NSCursor {
     public typealias AllCases = [AppKit::NSCursor.AppKit::FrameResizeDirection]
     @available(macOS 15.0, macCatalyst 18.0, *)
     public typealias RawValue = Swift::Int8
+    /// Inward, then outward.
     nonisolated public static var allCases: [AppKit::NSCursor.AppKit::FrameResizeDirection] {
-    get { fatalError("not implemented") }
+    get { [.inward, .outward] }
   }
     public var rawValue: Swift::Int8 {
     get { fatalError("not implemented") }
