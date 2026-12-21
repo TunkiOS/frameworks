@@ -73,9 +73,9 @@ NS_SWIFT_UI_ACTOR
 - (void)getBitmapDataPlanes:(unsigned char * _Nullable * _Nonnull)data;
 
 /// The color of the pixel in the bitmap's own color space, un-premultiplied, or nil if the point is outside it or the layout is not supported. Row 0 is the first row of the buffer.
-- (nullable NSColor *)colorAtX:(NSInteger)x y:(NSInteger)y NS_SWIFT_NAME(colorAt(x:y:));
+- (nullable NSColor *)colorAtX:(NSInteger)x y:(NSInteger)y NS_SWIFT_NAME(colorAt(x:y:)) API_UNAVAILABLE(macCatalyst);
 /// Stores the color, premultiplied unless the format says not, truncating each sample. Does nothing outside the bitmap. The color must be in the bitmap's color space.
-- (void)setColor:(NSColor *)color atX:(NSInteger)x y:(NSInteger)y NS_SWIFT_NAME(setColor(_:atX:y:));
+- (void)setColor:(NSColor *)color atX:(NSInteger)x y:(NSInteger)y NS_SWIFT_NAME(setColor(_:atX:y:)) API_UNAVAILABLE(macCatalyst);
 /// Reads the raw samples of the pixel into the array, one number for each sample.
 - (void)getPixel:(NSUInteger *)p atX:(NSInteger)x y:(NSInteger)y NS_SWIFT_NAME(getPixel(_:atX:y:));
 /// Writes the raw samples of the pixel from the array.
