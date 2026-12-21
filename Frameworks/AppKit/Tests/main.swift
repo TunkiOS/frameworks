@@ -56,6 +56,7 @@ runImageFileTests()
 runColorCodingTests()
 runColorListFileTests()
 runPasteboardTests()
+runNibTests()
 runAppSettingsTests()
 if failures == 0 { print("ok") }
 exit(failures == 0 ? 0 : 1)
