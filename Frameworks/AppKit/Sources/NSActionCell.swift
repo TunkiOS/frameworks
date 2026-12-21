@@ -22,10 +22,5 @@ extension NSActionCell {
         super.init(imageCell: image)
         tag = 0
     }
-
-    /// The target; not retained.
-    @objc weak var target: AnyObject?
-    /// The action.
-    @objc var action: Selector?
 }
 #endif
