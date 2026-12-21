@@ -426,24 +426,36 @@ What the library must keep to:
 - Touch Bar: `NSTouchBar` (items from the templates, then those made
   before, then the bar's own spaces, then the delegate; coding),
   `NSTouchBarItem`, `NSCustomTouchBarItem`, `NSGroupTouchBarItem` (its bar,
-  label, direction and equal widths), the responder's `touchBar` and
-  `makeTouchBar`, and the view's `allowedTouchTypes`. Whether a bar is on a
-  Touch Bar is asked of the sink in `AppKitPrivate.TouchBarSinks.current`,
-  which by default has none.
-- Scrubbers: `NSScrubber` (data source count on reload, selection, mode,
-  alignment, selection styles, background colour, item classes by
-  identifier), `NSScrubberLayout`, `NSScrubberFlowLayout`'s spacing and
-  size, and `NSScrubberArrangedView`'s selected and highlighted state. Items
-  are not laid out or shown.
-- Accessibility: every responder, cell, menu, menu item and
-  `NSAccessibilityElement` keeps its role, subrole, role description, label,
-  title, help, value, value description, identifier, children, parent, title
-  element, frame and element, enabled, focused and selected flags; a view
-  without a frame of its own reports its bounds on screen. Objects answer the
-  older attribute interface from these (`accessibilityAttributeNames`,
-  `accessibilityAttributeValue:`, overrides). The role and action
-  descriptions, `NSAccessibilityFrameInView` and `NSAccessibilityPointInView`
-  work; notifications go to the sink in `AppKitPrivate.AccessibilitySinks.current`,
+  label, direction, equal widths, item width, alert style and compression
+  options), the button, colour picker, picker, slider, stepper, popover,
+  sharing service picker and candidate list items (their views, defaults,
+  labels and actions), the responder's `touchBar` and `makeTouchBar`, and
+  the view's `allowedTouchTypes`. Whether a bar is on a Touch Bar, and
+  showing a popover's bar, are asked of the sink in
+  `AppKitPrivate.TouchBarSinks.current`, which by default has none.
+- Scrubbers: `NSScrubber` (data source count on reload, insertions,
+  removals and moves that keep the selection on its item, batch updates,
+  selection, mode, alignment, selection styles, background colour and view,
+  item classes and nibs by identifier, and laying out the visible items'
+  views), `NSScrubberLayout`, `NSScrubberFlowLayout` (items in a row, sized
+  by the delegate when it answers), `NSScrubberProportionalLayout`,
+  `NSScrubberLayoutAttributes`, `NSScrubberSelectionStyle` and its two
+  standard styles' views, and the text and image item views. The geometry is
+  in `AppKitPrivate.ScrubberGeometry`.
+- Accessibility: every responder, cell, menu, menu item, slider accessory and
+  `NSAccessibilityElement` keeps every property of the `NSAccessibility`
+  protocol, and answers what it is before it is told: the role, subrole and
+  flags of its class, button cells by kind, windows by style, titles,
+  labels, values, minimum and maximum values, parents and children of
+  views, controls, windows, menus and the application, and the states of
+  windows. Text field cells answer for their characters, and for lines when
+  they can be typed in. Pressing, picking, stepping, cancelling and raising
+  act on the object. Objects answer the older attribute interface from these
+  (attribute names and values, settable attributes, parameterized
+  attributes, actions, overrides). Custom actions and rotors keep what they
+  are given; colours name themselves. The role and action descriptions,
+  `NSAccessibilityFrameInView` and `NSAccessibilityPointInView` work;
+  notifications go to the sink in `AppKitPrivate.AccessibilitySinks.current`,
   which by default drops them.
 - Alerts: `NSAlert` (its text, buttons with their return codes and key
   equivalents, icon, style, suppression button, accessory view, help and
@@ -607,16 +619,13 @@ placeholder generator drops the Swift names that the SDK's API notes give
 global constants, so the print job dispositions are declared by hand; so are
 the toolbar identifiers, which did not import from the placeholders as
 members of `NSToolbarItem.Identifier`.
-In the Touch Bar: the other item classes (popover, slider, stepper,
-button, colour picker, picker, sharing and candidate list), compression
-options, the application's customization palette, and showing anything.
-Scrubbers: layout attributes, the proportional layout, selection styles'
-views, text and image item views, batch updates, and laying out items;
-item views are not given their identifier. Accessibility: the protocol's other properties and the role
-protocols, per-class roles and defaults (every object starts with no role),
-custom actions and rotors, the unignored-element functions, which return
-what they are given, and the older interface's settable attributes,
-parameterized attributes and actions. The accessibility types (`NSAccessibility.Role`
+In the Touch Bar: the application's customization palette, and showing
+anything. Scrubbers: item views are not given their identifier, and nothing
+scrolls them. Accessibility: the unignored-element functions, which return
+what they are given; positions and frames of text ranges, and lines that
+wrap (each line ends only at a line break); colour names
+follow the system's words but may differ for colours between its steps.
+The accessibility types (`NSAccessibility.Role`
 and the rest) import into Swift as strings here, and the functions keep their
 C names, because there is no `NSAccessibility` namespace for them.
 Printing, page layout and printer panels show nothing and print nothing;
