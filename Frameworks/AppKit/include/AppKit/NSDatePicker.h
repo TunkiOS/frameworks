@@ -74,6 +74,12 @@ NS_SWIFT_UI_ACTOR
 @property BOOL presentsCalendarOverlay;
 /// Whether the background is drawn.
 @property BOOL drawsBackground;
+/// Makes a cell from an archive.
+- (instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
+/// The color of the date's text.
+@property (copy) NSColor *textColor;
+/// The color behind the date.
+@property (copy) NSColor *backgroundColor;
 
 @end
 
@@ -115,6 +121,8 @@ NS_SWIFT_UI_ACTOR
 @property (nullable, copy) NSDate *maxDate;
 /// Whether the calendar is shown in a popover.
 @property BOOL presentsCalendarOverlay;
+/// The object asked to check dates; not retained.
+@property (weak, nullable) id<NSDatePickerCellDelegate> delegate;
 
 @end
 
