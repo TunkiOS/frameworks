@@ -46,6 +46,10 @@ extension NSFormCell {
         set { formTitle = newValue }
     }
 
+    /// Opaque when the field is bezeled and there is no title beside it.
+    /// QUIRK: a form cell is opaque exactly when it is bezeled and its title is empty; observed on macOS 27.0.1, pinned by CellTests.
+    @objc(opaque) public override var isOpaque: Bool { @objc(isOpaque) get { formTitle.isEmpty && isBezeled } }
+
     /// The title with its font and alignment.
     @objc var attributedTitle: NSAttributedString {
         get {
