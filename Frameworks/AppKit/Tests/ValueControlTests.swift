@@ -262,3 +262,131 @@ func runSegmentTests() {
     pics.segmentStyle = .rounded
     check(pics.segmentStyle == .rounded && pics.indexOfSelectedItem == -1, "style")
 }
+
+/// Clicks and keys: segmented controls and sliders driven by events. Values marked QUIRK were read from the system's AppKit (macOS 27.0.1) by sending the same events.
+func runTrackingTests() {
+    _ = NSApplication.shared
+    let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 400, height: 100), styleMask: [.titled], backing: .buffered, defer: true)
+    func mouse(_ type: NSEvent.EventType, _ x: CGFloat, _ y: CGFloat = 12) -> NSEvent {
+        NSEvent.mouseEvent(with: type, location: NSPoint(x: x, y: y), modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)!
+    }
+    final class SegmentLog: NSObject {
+        var seen: [Int] = []
+        var flags: [[Bool]] = []
+        @objc func fire(_ sender: NSSegmentedControl) {
+            seen.append(sender.selectedSegment)
+            flags.append((0..<sender.segmentCount).map { sender.isSelected(forSegment: $0) })
+        }
+    }
+    func control(_ mode: NSSegmentedControl.SwitchTracking, _ log: SegmentLog) -> NSSegmentedControl {
+        let control = NSSegmentedControl.segmentedControl(labels: ["One", "Two", "Three"], trackingMode: mode, target: log, action: #selector(SegmentLog.fire(_:)))
+        control.frame = NSRect(x: 0, y: 0, width: 300, height: 24)
+        window.contentView?.addSubview(control)
+        return control
+    }
+    func click(_ control: NSSegmentedControl, down: CGFloat, up: CGFloat, upY: CGFloat = 12) {
+        (control as NSControl).mouseDown(with: mouse(.leftMouseDown, down))
+        (control as NSResponder).mouseUp(with: mouse(.leftMouseUp, up, upY))
+    }
+
+    let one = SegmentLog()
+    let pick = control(.selectOne, one)
+    click(pick, down: 150, up: 150)
+    check(one.seen == [1] && pick.selectedSegment == 1 && pick.isSelected(forSegment: 1), "a click selects the segment under it and sends the action")
+    click(pick, down: 20, up: 280)
+    check(one.seen == [1, 0] && pick.selectedSegment == 0, "QUIRK: the segment pressed counts though the mouse comes up over another")
+    click(pick, down: 150, up: 350)
+    check(one.seen == [1, 0, 1] && pick.selectedSegment == 1, "QUIRK: and beside the control")
+    click(pick, down: 20, up: 20, upY: 80)
+    check(one.seen == [1, 0, 1, 0], "QUIRK: and above it")
+
+    let any = SegmentLog()
+    let toggles = control(.selectAny, any)
+    toggles.setSelected(true, forSegment: 1)
+    click(toggles, down: 150, up: 150)
+    check(any.seen == [1] && !toggles.isSelected(forSegment: 1) && toggles.selectedSegment == 1, "QUIRK: select any toggles the segment off and still reports it")
+    click(toggles, down: 250, up: 250)
+    check(toggles.isSelected(forSegment: 2) && toggles.selectedSegment == 2, "and back on")
+
+    let moment = SegmentLog()
+    let button = control(.momentary, moment)
+    click(button, down: 150, up: 150)
+    check(moment.seen == [1] && moment.flags == [[false, true, false]], "QUIRK: a momentary segment reads as selected during the action")
+    check(button.selectedSegment == -1 && !button.isSelected(forSegment: 1), "QUIRK: and is let go after it")
+
+    let off = SegmentLog()
+    let partly = control(.selectOne, off)
+    partly.setEnabled(false, forSegment: 1)
+    click(partly, down: 150, up: 150)
+    check(off.seen.isEmpty && partly.selectedSegment == -1, "QUIRK: a click on a disabled segment does nothing")
+    partly.isEnabled = false
+    click(partly, down: 20, up: 20)
+    check(off.seen.isEmpty && partly.selectedSegment == -1, "QUIRK: nor a click on a disabled control")
+    partly.isEnabled = true
+    partly.setWidth(40, forSegment: 0)
+    click(partly, down: 30, up: 30)
+    check(partly.selectedSegment == 0, "a segment's own width places it")
+    click(partly, down: 200, up: 200)
+    check(partly.selectedSegment == 2, "the open segments share what is left")
+
+    // Slider keys.
+    let log = ValueLog()
+    let slider = NSSlider(frame: NSRect(x: 0, y: 0, width: 200, height: 24))
+    slider.minValue = 0
+    slider.maxValue = 50
+    slider.doubleValue = 10
+    slider.target = log
+    slider.action = #selector(ValueLog.fire(_:))
+    slider.moveRight(nil)
+    check(slider.doubleValue == 12.5 && log.values == [12.5], "QUIRK: an arrow step is a twentieth of the range and sends the action")
+    slider.moveUp(nil)
+    slider.moveLeft(nil)
+    slider.moveDown(nil)
+    check(slider.doubleValue == 10 && log.values == [12.5, 15, 12.5, 10], "QUIRK: up and right step up, down and left step down")
+    slider.pageUp(nil)
+    check(slider.doubleValue == 50 && log.count == 5, "QUIRK: page up goes to the maximum")
+    slider.pageDown(nil)
+    check(slider.doubleValue == 0 && log.count == 6, "QUIRK: page down goes to the minimum")
+    slider.doubleValue = 49
+    slider.moveRight(nil)
+    check(slider.doubleValue == 50, "QUIRK: a step stops at the end")
+    slider.altIncrementValue = 7
+    slider.doubleValue = 10
+    slider.moveRight(nil)
+    check(slider.doubleValue == 17, "QUIRK: an alternate increment sets the step")
+    slider.altIncrementValue = 0
+    slider.numberOfTickMarks = 6
+    slider.allowsTickMarkValuesOnly = true
+    slider.doubleValue = 10
+    slider.moveRight(nil)
+    check(slider.doubleValue == 20, "QUIRK: on tick values only a step goes to the next tick")
+    slider.moveLeft(nil)
+    check(slider.doubleValue == 10, "and back")
+    slider.allowsTickMarkValuesOnly = false
+    slider.numberOfTickMarks = 0
+    let keyed = log.count
+    slider.isEnabled = false
+    slider.doubleValue = 10
+    slider.moveRight(nil)
+    check(slider.doubleValue == 10 && log.count == keyed, "QUIRK: a disabled slider does not step")
+    slider.isEnabled = true
+    let tall = NSSlider(frame: NSRect(x: 0, y: 0, width: 24, height: 200))
+    tall.doubleValue = 0.5
+    tall.moveRight(nil)
+    check(abs(tall.doubleValue - 0.55) < 1e-9, "QUIRK: a vertical slider steps the same way")
+    let dial = NSSlider(frame: NSRect(x: 0, y: 0, width: 200, height: 24))
+    dial.sliderType = .circular
+    dial.maxValue = 100
+    dial.doubleValue = 99
+    dial.moveRight(nil)
+    check(dial.doubleValue == 4, "QUIRK: a circular slider wraps around")
+    func key(_ scalar: Int) -> NSEvent {
+        let text = String(UnicodeScalar(scalar)!)
+        return NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber, context: nil, characters: text, charactersIgnoringModifiers: text, isARepeat: false, keyCode: 0)!
+    }
+    slider.doubleValue = 10
+    slider.keyDown(with: key(0xF703))
+    check(slider.doubleValue == 12.5, "the right arrow key steps up")
+    slider.keyDown(with: key(0xF701))
+    check(slider.doubleValue == 10, "the down arrow key steps down")
+}
