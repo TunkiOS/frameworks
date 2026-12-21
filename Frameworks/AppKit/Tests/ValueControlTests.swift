@@ -214,3 +214,51 @@ func runValueControlTests() {
     check(levelCell.levelIndicatorStyle == .continuousCapacity && levelCell.maxValue == 5 && levelCell.minValue == 0 && NSLevelIndicatorCell().levelIndicatorStyle == .discreteCapacity, "level cells")
     check(levelCell.rectOfTickMark(at: 0) == .zero, "no layout")
 }
+
+func runSegmentTests() {
+    _ = NSApplication.shared
+    let g = NSSegmentedControl()
+    check(g.segmentCount == 0 && g.selectedSegment == -1 && g.trackingMode == .selectOne && g.segmentStyle == .automatic && !g.isContinuous && g.tag == 0 && g.cell is NSSegmentedCell, "an empty segmented control")
+    g.segmentCount = 3
+    check(g.selectedSegment == -1 && g.width(forSegment: 0) == 0 && !g.isSelected(forSegment: 0) && g.isEnabled(forSegment: 0) && g.label(forSegment: 0) == nil && g.tag(forSegment: 1) == 0, "new segments are empty")
+    g.setLabel("A", forSegment: 0)
+    g.setLabel("B", forSegment: 1)
+    g.setSelected(true, forSegment: 0)
+    check(g.selectedSegment == 0 && g.selectedTag() == 0, "selecting a segment")
+    g.setSelected(true, forSegment: 1)
+    check(!g.isSelected(forSegment: 0) && g.selectedSegment == 1, "select one deselects the others")
+    g.trackingMode = .selectAny
+    g.setSelected(true, forSegment: 0)
+    check(g.isSelected(forSegment: 0) && g.isSelected(forSegment: 1) && g.selectedSegment == 0, "select any keeps both; the last selected is reported")
+    g.selectedSegment = 2
+    check(g.isSelected(forSegment: 0) && g.isSelected(forSegment: 2) && g.selectedSegment == 2, "assigning the selected segment adds it in select any")
+    g.setSelected(false, forSegment: 2)
+    check(!g.isSelected(forSegment: 2) && g.selectedSegment == 2, "QUIRK: the reported segment stays after it is cleared in select any")
+    g.trackingMode = .momentary
+    check(g.selectedSegment == -1, "momentary keeps no selection")
+    g.setSelected(true, forSegment: 0)
+    check(!g.isSelected(forSegment: 0) && g.selectedSegment == -1, "and ignores selecting")
+    g.segmentCount = 1
+    check(g.segmentCount == 1 && g.selectedSegment == -1, "removing segments")
+    let any = NSSegmentedControl.segmentedControl(labels: ["a", "b", "c"], trackingMode: .selectAny, target: nil, action: nil)
+    check(any.segmentCount == 3 && any.selectedSegment == -1 && any.trackingMode == .selectAny && any.label(forSegment: 1) == "b", "a control from labels")
+    any.setSelected(true, forSegment: 2)
+    any.setSelected(true, forSegment: 1)
+    any.setSelected(false, forSegment: 1)
+    check(any.selectedSegment == 1 && any.isSelected(forSegment: 2), "QUIRK: select any reports the last selected, even cleared")
+    any.setTag(7, forSegment: 2)
+    check(any.tag(forSegment: 2) == 7 && any.selectSegment(withTag: 7) && any.selectedSegment == 2 && !any.selectSegment(withTag: 99), "tags")
+    any.setEnabled(false, forSegment: 1)
+    any.setWidth(30, forSegment: 0)
+    any.setToolTip("tip", forSegment: 0)
+    check(!any.isEnabled(forSegment: 1) && any.width(forSegment: 0) == 30 && any.toolTip(forSegment: 0) == "tip", "segment flags")
+    any.segmentCount = 2
+    any.trackingMode = .selectOne
+    check(any.segmentCount == 2 && !any.isSelected(forSegment: 0) && any.selectedSegment == 2 - 1 || any.selectedSegment == -1, "shrinking and changing modes")
+    let image = NSImage(size: NSSize(width: 2, height: 2))
+    let pics = NSSegmentedControl.segmentedControl(images: [image], trackingMode: .momentary, target: nil, action: nil)
+    check(pics.segmentCount == 1 && pics.image(forSegment: 0) === image && pics.imageScaling(forSegment: 0) == .scaleProportionallyDown, "a control from images")
+    check(pics.label(forSegment: 9) == nil && !pics.isEnabled(forSegment: 9) && pics.width(forSegment: -1) == 0, "segments out of range answer empty")
+    pics.segmentStyle = .rounded
+    check(pics.segmentStyle == .rounded && pics.indexOfSelectedItem == -1, "style")
+}
