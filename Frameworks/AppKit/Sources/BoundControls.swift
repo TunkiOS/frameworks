@@ -33,7 +33,7 @@ extension KeyValueBinding {
             if let combo = target as? NSComboBox, kind != "contentObjects" {
                 // The list alone changes, not the text.
                 combo.removeAllItems()
-                if let list = value as? [Any] { combo.addItems(with: list) }
+                if let list = value as? [Any] { combo.addItems(withObjectValues: list) }
                 return true
             }
             return false
