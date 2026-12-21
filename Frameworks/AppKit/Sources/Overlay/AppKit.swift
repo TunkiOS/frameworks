@@ -5590,6 +5590,7 @@ public struct NSSuggestionItemResponse<SuggestionItemType> {
   public enum Highlight : Swift::Equatable, Swift::Hashable {
     /// The field decides.
     case automatic
+    /// The first suggestion that can be chosen.
     case firstSelectableItem
     public static func == (a: AppKit::NSSuggestionItemResponse<SuggestionItemType>.AppKit::Highlight, b: AppKit::NSSuggestionItemResponse<SuggestionItemType>.AppKit::Highlight) -> Swift::Bool { fatalError("not implemented") }
     public func hash(into hasher: inout Swift::Hasher) { fatalError("not implemented") }
