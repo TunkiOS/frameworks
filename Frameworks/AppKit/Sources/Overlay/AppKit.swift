@@ -1020,8 +1020,9 @@ extension AppKit::NSScreen {
   /// The typed form of `NSScreenColorSpaceDidChangeNotification`: what the notification carries, as properties.
   public struct ColorSpaceDidChangeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = AppKit::NSScreen
+    /// The name of the notification this message is posted as.
     public static var name: Foundation::Notification.Foundation::Name {
-    get { fatalError("not implemented") }
+    get { Notification.Name("NSScreenColorSpaceDidChangeNotification") }
   }
     public var screen: AppKit::NSScreen {
     get { fatalError("not implemented") }
