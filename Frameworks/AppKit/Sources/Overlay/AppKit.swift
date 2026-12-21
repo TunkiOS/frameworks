@@ -2834,9 +2834,10 @@ extension Foundation::IndexPath {
     get { self[1] }
     set { self[1] = newValue }
   }
+  /// The section: the first index, which the path must have.
   public var section: Swift::Int {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+    get { self[0] }
+    set { self[0] = newValue }
   }
 }
 @available(macOS 10.9, *)
