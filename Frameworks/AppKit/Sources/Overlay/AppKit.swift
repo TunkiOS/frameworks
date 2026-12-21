@@ -3549,8 +3549,11 @@ extension AppKit::NSViewController {
     get { fatalError("@NSViewController.ViewLoading can only be used on subclasses of NSViewController") }
     set { fatalError("@NSViewController.ViewLoading can only be used on subclasses of NSViewController") }
   }
-    public init() { fatalError("not implemented") }
-    public init(wrappedValue: Value) { fatalError("not implemented") }
+    /// A property with no value until the view loads or it is set.
+    public init() { stored = nil }
+    /// A property with a first value.
+    public init(wrappedValue: Value) { stored = wrappedValue }
+    /// Reads the property after loading the view, stopping the program if it still has no value; or sets it.
     public static subscript<EnclosingSelf>(_enclosingInstance observed: EnclosingSelf, wrapped wrappedKeyPath: Swift::ReferenceWritableKeyPath<EnclosingSelf, Value>, storage storageKeyPath: Swift::ReferenceWritableKeyPath<EnclosingSelf, AppKit::NSViewController.AppKit::ViewLoading<Value>>) -> Value where EnclosingSelf : AppKit::NSViewController {
     get { fatalError("not implemented") }
     set { fatalError("not implemented") }
