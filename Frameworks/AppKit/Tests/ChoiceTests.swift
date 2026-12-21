@@ -19,7 +19,7 @@ func runChoiceTests() {
     runPopUpTests()
     runComboBoxTests()
     runColorWellTests()
-    runColorListTests()
+    runColorListOrderTests()
     runColorPanelTests()
 }
 
@@ -265,7 +265,7 @@ func runColorWellTests() {
     check(NSColorWell.colorWell(style: .minimal).intrinsicContentSize == NSSize(width: 48, height: 24), "a minimal well's size")
 }
 
-func runColorListTests() {
+func runColorListOrderTests() {
     let name = "ChoiceTests list"
     let list = NSColorList(name: name)
     check(list.name == name, "the name")
