@@ -32,8 +32,10 @@ extension NSTextView {
     private var selectionBox = SelectionBox()
     @nonobjc private final var selection: TextSelection { get { selectionBox.value } set { selectionBox.value = newValue } }
     private var heldContainer: NSTextContainer?
-    private var heldManager: NSLayoutManager?
-    private var heldStorage: NSTextStorage?
+    /// The layout manager; read through `layoutManager` (UnretainedReferences.m).
+    @objc(_compatViewLayoutManager) private var heldManager: NSLayoutManager?
+    /// The text storage; read through `textStorage` (UnretainedReferences.m).
+    @objc(_compatViewTextStorage) private var heldStorage: NSTextStorage?
     private var insets = NSSize.zero
     private var typingStore: [NSAttributedString.Key: Any]?
     private var insertionColor: NSColor? = NSColor.textInsertionPointColor
@@ -122,8 +124,8 @@ extension NSTextView {
 
     // MARK: The text system
 
-    /// The container.
-    @objc var textContainer: NSTextContainer? {
+    /// The container; read and set through `textContainer` (UnretainedReferences.m).
+    @objc(_compatViewTextContainer) private var textContainerAccess: NSTextContainer? {
         get { heldContainer }
         set { if let newValue { replaceTextContainer(newValue) } }
     }
@@ -136,11 +138,6 @@ extension NSTextView {
         selection.clamp(toLength: heldStorage?.length ?? 0)
         tile()
     }
-
-    /// The layout manager.
-    @objc var layoutManager: NSLayoutManager? { heldManager }
-    /// The text storage.
-    @objc var textStorage: NSTextStorage? { heldStorage }
 
     /// The space around the container.
     @objc var textContainerInset: NSSize {
