@@ -38,6 +38,15 @@ extension NSVisualEffectView {
     }
     @objc var interiorBackgroundStyle: NSView.BackgroundStyle { .normal }
 
+    @objc public override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        needsDisplay = true
+    }
+
+    @objc(viewWillMoveToWindow:) public override func viewWillMove(toWindow newWindow: NSWindow?) {
+        super.viewWillMove(toWindow: newWindow)
+    }
+
     @objc(drawRect:) public override func draw(_ dirtyRect: NSRect) {
         let dark = effectiveAppearance.bestMatchFromAppearances(withNames: [.aqua, .darkAqua]) == .darkAqua
         NSColor(white: CGFloat(VisualEffectFill.white(material: Int(effectMaterial.rawValue), dark: dark)), alpha: 1).setFill()
