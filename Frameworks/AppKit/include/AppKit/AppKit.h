@@ -56,5 +56,12 @@
 #import <AppKit/NSTabViewController.h>
 #import <AppKit/NSPageController.h>
 #import <AppKit/NSTitlebarAccessoryViewController.h>
+#import <AppKit/NSFieldEditing.h>
+#import <AppKit/NSTextInputContext.h>
+#import <AppKit/NSSecureTextField.h>
+#import <AppKit/NSFontManager.h>
+#import <AppKit/NSTextList.h>
+#import <AppKit/NSTextTable.h>
+#import <AppKit/NSSpellChecker.h>
 #import <AppKit/AppKitPlaceholderTypes.h>
 #import <AppKit/AppKitPlaceholders.h>
