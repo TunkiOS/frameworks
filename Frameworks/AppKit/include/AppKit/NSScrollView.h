@@ -35,7 +35,7 @@ NS_SWIFT_UI_ACTOR
 /// The border drawn around the scroll view.
 @property NSBorderType borderType;
 /// The colour behind the document; the clip view's.
-@property (copy) NSColor *backgroundColor;
+@property (copy) NSColor *backgroundColor API_UNAVAILABLE(macCatalyst);
 /// Whether the clip view draws its background.
 @property BOOL drawsBackground;
 /// Whether there is a vertical scroller; one is made when it is set.
