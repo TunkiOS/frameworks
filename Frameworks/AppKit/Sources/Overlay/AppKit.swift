@@ -646,8 +646,10 @@ extension AppKit::NSView {
     }
     /// Marks the view as needing layout.
     public struct Layout : AppKit::NSViewInvalidating {
-      public init() { fatalError("not implemented") }
-      public func invalidate(view: AppKit::NSView) { fatalError("not implemented") }
+      /// The invalidation.
+      public init() {}
+      /// Marks the view as needing layout of the view given.
+      public func invalidate(view: AppKit::NSView) { view.needsLayout = true }
     }
     public struct Constraints : AppKit::NSViewInvalidating {
       public init() { fatalError("not implemented") }
