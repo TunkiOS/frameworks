@@ -63,7 +63,7 @@ extension NSStackView {
     }
 
     @objc var arrangedSubviews: [NSView] { stackState.arranged }
-    @objc var detachedViews: [NSView] { stackState.arranged.filter { $0.isHidden && stackDetaches } }
+    @objc var detachedViews: [NSView] { stackState.arranged.filter { ($0.isHidden && stackDetaches) || invisible($0) } }
 
     @objc(addArrangedSubview:) func addArrangedSubview(_ view: NSView) { insertArrangedSubview(view, at: stackState.arranged.count) }
 
@@ -87,7 +87,10 @@ extension NSStackView {
     }
 
     @objc(setVisibilityPriority:forView:) func setVisibilityPriority(_ priority: NSStackView.VisibilityPriority, for view: NSView) {
+        let was = invisible(view)
         stackState.visibility[ObjectIdentifier(view)] = priority.rawValue
+        if invisible(view) != was { view.isHidden = !was }
+        needsLayout = true
     }
     @objc(visibilityPriorityForView:) func visibilityPriority(for view: NSView) -> NSStackView.VisibilityPriority {
         NSStackView.VisibilityPriority(stackState.visibility[ObjectIdentifier(view)] ?? 1000)
@@ -130,10 +133,14 @@ extension NSStackView {
         }
         let horizontal = stackOrientation == .horizontal
         let axis = horizontal ? 0 : 1
-        return StackItem(length: Double(horizontal ? width : height), thickness: Double(horizontal ? height : width),
-                         stretchesAlong: (horizontal ? intrinsic.width : intrinsic.height) < 0 && !(horizontal ? fixedWidth : fixedHeight),
-                         fixedLength: horizontal ? fixedWidth : fixedHeight, hugging: view.layoutInfo.hugging[axis],
-                         spacingAfter: spacingAfter.map(Double.init))
+        var item = StackItem(length: Double(horizontal ? width : height), thickness: Double(horizontal ? height : width),
+                             stretchesAlong: (horizontal ? intrinsic.width : intrinsic.height) < 0 && !(horizontal ? fixedWidth : fixedHeight),
+                             fixedLength: horizontal ? fixedWidth : fixedHeight, hugging: view.layoutInfo.hugging[axis],
+                             spacingAfter: spacingAfter.map(Double.init))
+        item.compression = view.layoutInfo.compression[axis]
+        if stackAlignment == .firstBaseline { item.baseline = Double(view.firstBaselineOffsetFromTop) }
+        if stackAlignment == .lastBaseline { item.baseline = Double(view.lastBaselineOffsetFromBottom) }
+        return item
     }
 
     @nonobjc private final func settings() -> StackSettings {
@@ -145,7 +152,13 @@ extension NSStackView {
         return settings
     }
 
-    @nonobjc private final var shown: [NSView] { stackState.arranged.filter { !($0.isHidden && stackDetaches) } }
+    /// QUIRK: a view whose visibility priority is "not visible" is detached
+    /// and hidden; other priorities change nothing while the views fit.
+    /// Observed in a row of three views on macOS 27.0.1; pinned by
+    /// StackGapTests.
+    @nonobjc private final func invisible(_ view: NSView) -> Bool { stackState.visibility[ObjectIdentifier(view)] == 0 }
+
+    @nonobjc private final var shown: [NSView] { stackState.arranged.filter { !($0.isHidden && stackDetaches) && !invisible($0) } }
 
     @nonobjc private final func items(_ views: [NSView]) -> [StackItem] {
         views.map { item($0, spacingAfter: stackState.customSpacing[ObjectIdentifier($0)]) }
