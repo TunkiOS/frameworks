@@ -3771,8 +3771,15 @@ extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Sel
 }
 @available(macOS 10.10, *)
 extension AppKit::NSStoryboard {
+  /// Makes the storyboard's initial controller, letting `creator` make it from its archive;
+  /// nil if there is none or it is not a `Controller`.
   @available(macOS 10.15, *)
-  public func instantiateInitialController<Controller>(creator: ((Foundation::NSCoder) -> Controller?)? = nil) -> Controller? where Controller : AppKit::NSViewController { fatalError("not implemented") }
+  public func instantiateInitialController<Controller>(creator: ((Foundation::NSCoder) -> Controller?)? = nil) -> Controller? where Controller : AppKit::NSViewController {
+    let make: ((Foundation::NSCoder) -> Any?)? = creator.map { make in { coder in make(coder) } }
+    return instantiateInitialController(creator: make) as? Controller
+  }
+  /// Makes the storyboard's initial controller, letting `creator` make it from its archive;
+  /// nil if there is none or it is not a `Controller`.
   @available(macOS 10.15, *)
   public func instantiateInitialController<Controller>(creator: ((Foundation::NSCoder) -> Controller?)? = nil) -> Controller? where Controller : AppKit::NSWindowController { fatalError("not implemented") }
   @available(macOS 10.15, *)
