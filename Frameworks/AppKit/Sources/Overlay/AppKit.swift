@@ -1127,23 +1127,10 @@ extension AppKit::NSOutlineView {
     public static var name: Foundation::Notification.Foundation::Name {
     get { Notification.Name("NSOutlineViewSelectionIsChangingNotification") }
   }
-    public var oldWidth: CoreFoundation::CGFloat {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public init(outlineView: AppKit::NSOutlineView, tableColumn: AppKit::NSTableColumn, oldWidth: CoreFoundation::CGFloat) { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSOutlineView.AppKit::ColumnDidResizeMessage? { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSOutlineView.AppKit::ColumnDidResizeMessage) -> Foundation::Notification { fatalError("not implemented") }
-  }
-  public struct SelectionIsChangingMessage {
-    public static var name: Foundation::Notification.Foundation::Name {
-    get { fatalError("not implemented") }
-  }
-    public var outlineView: AppKit::NSOutlineView {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public init(outlineView: AppKit::NSOutlineView) { fatalError("not implemented") }
+    /// The outlineView the notification carries.
+    public var outlineView: AppKit::NSOutlineView
+    /// A message with these values.
+    public init(outlineView: AppKit::NSOutlineView) { self.outlineView = outlineView }
     @available(macOS 27.0, *)
     public typealias Subject = AppKit::NSOutlineView
   }
