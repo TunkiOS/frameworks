@@ -51,7 +51,8 @@ extension CoreData::NSLightweightMigrationStage {
 @available(tvOS, unavailable)
 @available(watchOS, unavailable)
 extension CoreData::NSCoreDataCoreSpotlightDelegate {
-  public static var indexDidUpdateNotification: Foundation::Notification.Foundation::Name { fatalError("not implemented") }
+  /// The notification a Spotlight delegate posts after it updates its index.
+  public static var indexDidUpdateNotification: Foundation::Notification.Foundation::Name { .NSCoreDataCoreSpotlightDelegateIndexDidUpdate }
 }
 @available(macOS 27.0, iOS 27.0, *)
 @available(tvOS, unavailable)
@@ -59,26 +60,40 @@ extension CoreData::NSCoreDataCoreSpotlightDelegate {
 extension CoreData::NSCoreDataCoreSpotlightDelegate {
   public struct IndexDidUpdateMessage : Foundation::NotificationCenter.Foundation::AsyncMessage {
     public typealias Subject = CoreData::NSCoreDataCoreSpotlightDelegate
-    public static var name: Foundation::Notification.Foundation::Name { fatalError("not implemented") }
+    /// The name of the notification the message stands for.
+    public static var name: Foundation::Notification.Foundation::Name { .NSCoreDataCoreSpotlightDelegateIndexDidUpdate }
     /// The message's `storeUUID` value.
     public var storeUUID: Swift::String
     /// The message's `historyToken` value.
     public var historyToken: CoreData::NSPersistentHistoryToken?
-    public static func makeMessage(_ notification: Foundation::Notification) -> CoreData::NSCoreDataCoreSpotlightDelegate.CoreData::IndexDidUpdateMessage? { fatalError("not implemented") }
-    public static func makeNotification(_ message: CoreData::NSCoreDataCoreSpotlightDelegate.CoreData::IndexDidUpdateMessage) -> Foundation::Notification { fatalError("not implemented") }
+    /// The message a notification carries; nil when it names no store.
+    public static func makeMessage(_ notification: Foundation::Notification) -> CoreData::NSCoreDataCoreSpotlightDelegate.CoreData::IndexDidUpdateMessage? {
+      let fields = MessageFields(notification)
+      guard let storeUUID = fields.value(NSStoreUUIDKey, as: Swift::String.self) else { return nil }
+      return .init(storeUUID: storeUUID, historyToken: fields.value(NSPersistentHistoryTokenKey, as: CoreData::NSPersistentHistoryToken.self))
+    }
+    /// The notification that carries a message.
+    public static func makeNotification(_ message: CoreData::NSCoreDataCoreSpotlightDelegate.CoreData::IndexDidUpdateMessage) -> Foundation::Notification {
+      MessageFields.notification(name, object: nil, [NSStoreUUIDKey: message.storeUUID, NSPersistentHistoryTokenKey: message.historyToken])
+    }
   }
 }
 @available(macOS 27.0, iOS 27.0, *)
 @available(tvOS, unavailable)
 @available(watchOS, unavailable)
 extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<CoreData::NSCoreDataCoreSpotlightDelegate.CoreData::IndexDidUpdateMessage> {
+  /// Identifies the `indexDidUpdate` message, for observing it.
   public static var indexDidUpdate: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<CoreData::NSCoreDataCoreSpotlightDelegate.CoreData::IndexDidUpdateMessage> {
-    get { fatalError("not implemented") }
+    get { .init() }
   }
 }
 @available(macOS 12.0, iOS 15.0, tvOS 15.0, watchOS 8.0, *)
 extension CoreData::NSMigrationManager {
-  public func migrateStore(from sourceURL: Foundation::URL, type sourceType: CoreData::NSPersistentStore.CoreData::StoreType, options sourceOptions: [Swift::AnyHashable : Any]? = nil, mapping: CoreData::NSMappingModel, to destinationURL: Foundation::URL, type destinationType: CoreData::NSPersistentStore.CoreData::StoreType, options destinationOptions: [Swift::AnyHashable : Any]? = nil) throws { fatalError("not implemented") }
+  /// Migrates the store at the source URL into a new store at the destination URL, as the mapping model says.
+  public func migrateStore(from sourceURL: Foundation::URL, type sourceType: CoreData::NSPersistentStore.CoreData::StoreType, options sourceOptions: [Swift::AnyHashable : Any]? = nil, mapping: CoreData::NSMappingModel, to destinationURL: Foundation::URL, type destinationType: CoreData::NSPersistentStore.CoreData::StoreType, options destinationOptions: [Swift::AnyHashable : Any]? = nil) throws {
+    try migrateStore(from: sourceURL, sourceType: sourceType.rawValue, options: sourceOptions, with: mapping,
+                     toDestinationURL: destinationURL, destinationType: destinationType.rawValue, destinationOptions: destinationOptions)
+  }
 }
 @available(macOS 12.0, iOS 15.0, tvOS 15.0, watchOS 8.0, *)
 extension CoreData::NSPersistentStore {
@@ -129,7 +144,10 @@ extension CoreData::NSPersistentStoreCoordinator {
   public class func setMetadata(_ metadata: [Swift::String : Any]?, type storeType: CoreData::NSPersistentStore.CoreData::StoreType, at storeURL: Foundation::URL, options: [Swift::AnyHashable : Any]? = nil) throws {
     try setMetadata(metadata, forPersistentStoreOfType: storeType.rawValue, at: storeURL, options: options)
   }
-  public func migratePersistentStore(_ store: CoreData::NSPersistentStore, to storeURL: Foundation::URL, options: [Swift::AnyHashable : Any]? = nil, type storeType: CoreData::NSPersistentStore.CoreData::StoreType) throws -> CoreData::NSPersistentStore { fatalError("not implemented") }
+  /// Moves a store's objects into a new store of the type at the URL, which replaces it in the coordinator.
+  public func migratePersistentStore(_ store: CoreData::NSPersistentStore, to storeURL: Foundation::URL, options: [Swift::AnyHashable : Any]? = nil, type storeType: CoreData::NSPersistentStore.CoreData::StoreType) throws -> CoreData::NSPersistentStore {
+    try migratePersistentStore(store, to: storeURL, options: options, withType: storeType.rawValue)
+  }
   /// Deletes the store of the type at the URL.
   public func destroyPersistentStore(at url: Foundation::URL, type storeType: CoreData::NSPersistentStore.CoreData::StoreType, options: [Swift::AnyHashable : Any]? = nil) throws {
     try destroyPersistentStore(at: url, ofType: storeType.rawValue, options: options)
@@ -159,41 +177,74 @@ extension CoreData::NSPersistentStoreCoordinator {
 extension CoreData::NSPersistentStoreCoordinator {
   public struct StoresDidChangeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = CoreData::NSPersistentStoreCoordinator
-    public static var name: Foundation::Notification.Foundation::Name { fatalError("not implemented") }
+    /// The name of the notification the message stands for.
+    public static var name: Foundation::Notification.Foundation::Name { MessageNames.storesDidChangeMainQueue }
     /// The message's `persistentStoreCoordinator` value.
     public var persistentStoreCoordinator: CoreData::NSPersistentStoreCoordinator
+    /// The stores the coordinator added.
     public var addedStores: [CoreData::NSPersistentStore] {
-    get { fatalError("not implemented") }
+    get { changes.added }
   }
+    /// The stores the coordinator removed.
     public var removedStores: [CoreData::NSPersistentStore] {
-    get { fatalError("not implemented") }
+    get { changes.removed }
   }
+    /// A store whose identifier changed, before and after.
     public var uuidChangedStores: (oldValue: CoreData::NSPersistentStore, newValue: CoreData::NSPersistentStore)? {
-    get { fatalError("not implemented") }
+    get { changes.uuidChanged }
   }
-    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> CoreData::NSPersistentStoreCoordinator.CoreData::StoresDidChangeMessage? { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeNotification(_ message: CoreData::NSPersistentStoreCoordinator.CoreData::StoresDidChangeMessage) -> Foundation::Notification { fatalError("not implemented") }
+    private var changes: StoreChanges
+    init(persistentStoreCoordinator: CoreData::NSPersistentStoreCoordinator, changes: StoreChanges) {
+      self.persistentStoreCoordinator = persistentStoreCoordinator
+      self.changes = changes
+    }
+    /// The message a notification carries; nil when it does not come from a coordinator.
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> CoreData::NSPersistentStoreCoordinator.CoreData::StoresDidChangeMessage? {
+      guard let coordinator = notification.object as? CoreData::NSPersistentStoreCoordinator else { return nil }
+      return .init(persistentStoreCoordinator: coordinator, changes: StoreChanges(MessageFields(notification)))
+    }
+    /// The notification that carries a message.
+    @_Concurrency::MainActor public static func makeNotification(_ message: CoreData::NSPersistentStoreCoordinator.CoreData::StoresDidChangeMessage) -> Foundation::Notification {
+      MessageFields.notification(name, object: message.persistentStoreCoordinator, message.changes.userInfo)
+    }
   }
   public struct StoresDidChangeAsyncMessage : Foundation::NotificationCenter.Foundation::AsyncMessage {
     public typealias Subject = CoreData::NSPersistentStoreCoordinator
-    public static var name: Foundation::Notification.Foundation::Name { fatalError("not implemented") }
+    /// The name of the notification the message stands for.
+    public static var name: Foundation::Notification.Foundation::Name { MessageNames.storesDidChangeAsync }
     /// The message's `persistentStoreCoordinator` value.
     public var persistentStoreCoordinator: CoreData::NSPersistentStoreCoordinator
+    /// The stores the coordinator added.
     public var addedStores: [CoreData::NSPersistentStore] {
-    get { fatalError("not implemented") }
+    get { changes.added }
   }
+    /// The stores the coordinator removed.
     public var removedStores: [CoreData::NSPersistentStore] {
-    get { fatalError("not implemented") }
+    get { changes.removed }
   }
+    /// A store whose identifier changed, before and after.
     public var uuidChangedStores: (oldValue: CoreData::NSPersistentStore, newValue: CoreData::NSPersistentStore)? {
-    get { fatalError("not implemented") }
+    get { changes.uuidChanged }
   }
-    public static func makeMessage(_ notification: Foundation::Notification) -> CoreData::NSPersistentStoreCoordinator.CoreData::StoresDidChangeAsyncMessage? { fatalError("not implemented") }
-    public static func makeNotification(_ message: CoreData::NSPersistentStoreCoordinator.CoreData::StoresDidChangeAsyncMessage) -> Foundation::Notification { fatalError("not implemented") }
+    private var changes: StoreChanges
+    init(persistentStoreCoordinator: CoreData::NSPersistentStoreCoordinator, changes: StoreChanges) {
+      self.persistentStoreCoordinator = persistentStoreCoordinator
+      self.changes = changes
+    }
+    /// The message a notification carries; nil when it does not come from a coordinator.
+    public static func makeMessage(_ notification: Foundation::Notification) -> CoreData::NSPersistentStoreCoordinator.CoreData::StoresDidChangeAsyncMessage? {
+      guard let coordinator = notification.object as? CoreData::NSPersistentStoreCoordinator else { return nil }
+      return .init(persistentStoreCoordinator: coordinator, changes: StoreChanges(MessageFields(notification)))
+    }
+    /// The notification that carries a message.
+    public static func makeNotification(_ message: CoreData::NSPersistentStoreCoordinator.CoreData::StoresDidChangeAsyncMessage) -> Foundation::Notification {
+      MessageFields.notification(name, object: message.persistentStoreCoordinator, message.changes.userInfo)
+    }
   }
   public struct RemoteChangeMessage : Foundation::NotificationCenter.Foundation::AsyncMessage {
     public typealias Subject = CoreData::NSPersistentStoreCoordinator
-    public static var name: Foundation::Notification.Foundation::Name { fatalError("not implemented") }
+    /// The name of the notification the message stands for.
+    public static var name: Foundation::Notification.Foundation::Name { .NSPersistentStoreRemoteChange }
     /// The message's `persistentStoreCoordinator` value.
     public var persistentStoreCoordinator: CoreData::NSPersistentStoreCoordinator
     /// The message's `storeUUID` value.
@@ -202,43 +253,68 @@ extension CoreData::NSPersistentStoreCoordinator {
     public var storeURL: Foundation::URL
     /// The message's `historyToken` value.
     public var historyToken: CoreData::NSPersistentHistoryToken?
-    public static func makeMessage(_ notification: Foundation::Notification) -> CoreData::NSPersistentStoreCoordinator.CoreData::RemoteChangeMessage? { fatalError("not implemented") }
-    public static func makeNotification(_ message: CoreData::NSPersistentStoreCoordinator.CoreData::RemoteChangeMessage) -> Foundation::Notification { fatalError("not implemented") }
+    /// The message a notification carries; nil when it does not come from a coordinator or names no store.
+    public static func makeMessage(_ notification: Foundation::Notification) -> CoreData::NSPersistentStoreCoordinator.CoreData::RemoteChangeMessage? {
+      let fields = MessageFields(notification)
+      guard let coordinator = notification.object as? CoreData::NSPersistentStoreCoordinator,
+            let storeUUID = fields.value(NSStoreUUIDKey, as: Swift::String.self),
+            let storeURL = fields.value(NSPersistentStoreURLKey, as: Foundation::URL.self) else { return nil }
+      return .init(persistentStoreCoordinator: coordinator, storeUUID: storeUUID, storeURL: storeURL,
+                   historyToken: fields.value(NSPersistentHistoryTokenKey, as: CoreData::NSPersistentHistoryToken.self))
+    }
+    /// The notification that carries a message.
+    public static func makeNotification(_ message: CoreData::NSPersistentStoreCoordinator.CoreData::RemoteChangeMessage) -> Foundation::Notification {
+      MessageFields.notification(name, object: message.persistentStoreCoordinator, [
+        NSStoreUUIDKey: message.storeUUID, NSPersistentStoreURLKey: message.storeURL, NSPersistentHistoryTokenKey: message.historyToken])
+    }
   }
 }
 @available(macOS 27.0, iOS 27.0, tvOS 27.0, watchOS 27.0, visionOS 27.0, *)
 extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<CoreData::NSPersistentStoreCoordinator.CoreData::StoresDidChangeMessage> {
+  /// Identifies the `storesDidChange` message, for observing it.
   public static var storesDidChange: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<CoreData::NSPersistentStoreCoordinator.CoreData::StoresDidChangeMessage> {
-    get { fatalError("not implemented") }
+    get { .init() }
   }
 }
 @available(macOS 27.0, iOS 27.0, tvOS 27.0, watchOS 27.0, visionOS 27.0, *)
 extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<CoreData::NSPersistentStoreCoordinator.CoreData::StoresDidChangeAsyncMessage> {
+  /// Identifies the `storesDidChangeAsync` message, for observing it.
   public static var storesDidChangeAsync: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<CoreData::NSPersistentStoreCoordinator.CoreData::StoresDidChangeAsyncMessage> {
-    get { fatalError("not implemented") }
+    get { .init() }
   }
 }
 @available(macOS 27.0, iOS 27.0, tvOS 27.0, watchOS 27.0, visionOS 27.0, *)
 extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<CoreData::NSPersistentStoreCoordinator.CoreData::RemoteChangeMessage> {
+  /// Identifies the `remoteChange` message, for observing it.
   public static var remoteChange: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<CoreData::NSPersistentStoreCoordinator.CoreData::RemoteChangeMessage> {
-    get { fatalError("not implemented") }
+    get { .init() }
   }
 }
 @available(macOS 27.0, iOS 27.0, tvOS 27.0, watchOS 27.0, visionOS 27.0, *)
 extension CoreData::NSPersistentCloudKitContainer {
   public struct EventChangedMessage : Foundation::NotificationCenter.Foundation::AsyncMessage {
     public typealias Subject = CoreData::NSPersistentCloudKitContainer
-    public static var name: Foundation::NSNotification.Foundation::Name { fatalError("not implemented") }
+    /// The name of the notification the message stands for.
+    public static var name: Foundation::NSNotification.Foundation::Name { CoreData::NSPersistentCloudKitContainer.eventChangedNotification }
     /// The message's `event` value.
     public var event: CoreData::NSPersistentCloudKitContainer.CoreData::Event
-    public static func makeMessage(_ notification: Foundation::Notification) -> CoreData::NSPersistentCloudKitContainer.CoreData::EventChangedMessage? { fatalError("not implemented") }
-    public static func makeNotification(_ message: CoreData::NSPersistentCloudKitContainer.CoreData::EventChangedMessage) -> Foundation::Notification { fatalError("not implemented") }
+    /// The message a notification carries; nil when it holds no event.
+    public static func makeMessage(_ notification: Foundation::Notification) -> CoreData::NSPersistentCloudKitContainer.CoreData::EventChangedMessage? {
+      guard let event = MessageFields(notification).value(CoreData::NSPersistentCloudKitContainer.eventNotificationUserInfoKey,
+                                                           as: CoreData::NSPersistentCloudKitContainer.CoreData::Event.self) else { return nil }
+      return .init(event: event)
+    }
+    /// The notification that carries a message.
+    public static func makeNotification(_ message: CoreData::NSPersistentCloudKitContainer.CoreData::EventChangedMessage) -> Foundation::Notification {
+      MessageFields.notification(name, object: nil, [CoreData::NSPersistentCloudKitContainer.eventNotificationUserInfoKey: message.event])
+    }
   }
 }
 @available(macOS 27.0, iOS 27.0, tvOS 27.0, watchOS 27.0, visionOS 27.0, *)
 extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<CoreData::NSPersistentCloudKitContainer.CoreData::EventChangedMessage> {
+  /// Identifies the `eventChanged` message, for observing it.
   public static var eventChanged: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<CoreData::NSPersistentCloudKitContainer.CoreData::EventChangedMessage> {
-    get { fatalError("not implemented") }
+    get { .init() }
   }
 }
 @available(macOS 10.4, iOS 3.0, tvOS 3.0, watchOS 1.0, *)
@@ -1011,26 +1087,33 @@ extension Foundation::CocoaError {
 }
 @available(macOS 10.4, iOS 3.0, tvOS 3.0, watchOS 1.0, *)
 extension Foundation::CocoaError {
+  /// The `NSValidationObjectErrorKey` value of the error's user info.
   public var validationObject: Any? {
-    get { fatalError("not implemented") }
+    get { userInfo[NSValidationObjectErrorKey] }
   }
+  /// The `NSValidationKeyErrorKey` value of the error's user info.
   public var validationKey: Swift::String? {
-    get { fatalError("not implemented") }
+    get { userInfo[NSValidationKeyErrorKey] as? Swift::String }
   }
+  /// The `NSValidationPredicateErrorKey` value of the error's user info.
   public var validationPredicate: Foundation::NSPredicate? {
-    get { fatalError("not implemented") }
+    get { userInfo[NSValidationPredicateErrorKey] as? Foundation::NSPredicate }
   }
+  /// The `NSValidationValueErrorKey` value of the error's user info.
   public var validationValue: Any? {
-    get { fatalError("not implemented") }
+    get { userInfo[NSValidationValueErrorKey] }
   }
+  /// The `NSAffectedStoresErrorKey` value of the error's user info.
   public var affectedStores: [Swift::AnyObject]? {
-    get { fatalError("not implemented") }
+    get { userInfo[NSAffectedStoresErrorKey] as? [Swift::AnyObject] }
   }
+  /// The `NSAffectedObjectsErrorKey` value of the error's user info.
   public var affectedObjects: [Swift::AnyObject]? {
-    get { fatalError("not implemented") }
+    get { userInfo[NSAffectedObjectsErrorKey] as? [Swift::AnyObject] }
   }
+  /// The `NSPersistentStoreSaveConflictsErrorKey` value of the error's user info.
   public var persistentStoreSaveConflicts: [CoreData::NSMergeConflict]? {
-    get { fatalError("not implemented") }
+    get { userInfo[NSPersistentStoreSaveConflictsErrorKey] as? [CoreData::NSMergeConflict] }
   }
 }
 extension Foundation::CocoaError {
@@ -1273,15 +1356,17 @@ extension CoreData::NSCustomMigrationStage {
   convenience public init(migratingFrom currentModel: CoreData::NSManagedObjectModelReference, to nextModel: CoreData::NSManagedObjectModelReference) { self.init(__currentModelReference: currentModel, nextModelReference: nextModel) }
   @available(swift 5.8)
   @available(macOS 14, iOS 17, tvOS 17, watchOS 10, *)
+  /// The block run before the stage migrates the store; an error it throws stops the migration.
   public var willMigrateHandler: ((_ migrationManager: CoreData::NSStagedMigrationManager, _ migrationStage: CoreData::NSCustomMigrationStage) throws -> Swift::Void)? {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+    get { MigrationHandlers.throwing(__willMigrateHandler) }
+    set { __willMigrateHandler = MigrationHandlers.reporting(newValue) }
   }
   @available(swift 5.8)
   @available(macOS 14, iOS 17, tvOS 17, watchOS 10, *)
+  /// The block run after the stage migrates the store; an error it throws stops the migration.
   public var didMigrateHandler: ((_ migrationManager: CoreData::NSStagedMigrationManager, _ migrationStage: CoreData::NSCustomMigrationStage) throws -> Swift::Void)? {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+    get { MigrationHandlers.throwing(__didMigrateHandler) }
+    set { __didMigrateHandler = MigrationHandlers.reporting(newValue) }
   }
 }
 @available(macOS 12.0, iOS 15.0, tvOS 15.0, watchOS 8.0, *)
@@ -1500,58 +1585,127 @@ extension CoreData::NSManagedObjectContext {
 extension CoreData::NSManagedObjectContext {
   public struct WillSaveMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = CoreData::NSManagedObjectContext
-    public static var name: Foundation::Notification.Foundation::Name { fatalError("not implemented") }
+    /// The name of the notification the message stands for.
+    public static var name: Foundation::Notification.Foundation::Name { MessageNames.willSaveMainQueue }
     /// The message's `context` value.
     public var context: CoreData::NSManagedObjectContext
-    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> CoreData::NSManagedObjectContext.CoreData::WillSaveMessage? { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeNotification(_ message: CoreData::NSManagedObjectContext.CoreData::WillSaveMessage) -> Foundation::Notification { fatalError("not implemented") }
+    /// The message a notification carries; nil when it does not come from a context.
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> CoreData::NSManagedObjectContext.CoreData::WillSaveMessage? {
+      guard let context = notification.object as? CoreData::NSManagedObjectContext else { return nil }
+      return .init(context: context)
+    }
+    /// The notification that carries a message.
+    @_Concurrency::MainActor public static func makeNotification(_ message: CoreData::NSManagedObjectContext.CoreData::WillSaveMessage) -> Foundation::Notification {
+      MessageFields.notification(name, object: message.context, [:])
+    }
   }
   public struct DidSaveMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = CoreData::NSManagedObjectContext
-    public static var name: Foundation::Notification.Foundation::Name { fatalError("not implemented") }
+    /// The name of the notification the message stands for.
+    public static var name: Foundation::Notification.Foundation::Name { MessageNames.didSaveMainQueue }
     /// The message's `context` value.
     public var context: CoreData::NSManagedObjectContext
+    /// The objects under `NSInsertedObjectsKey` in the notification.
     public var inserted: Swift::Set<CoreData::NSManagedObject> {
-    get { fatalError("not implemented") }
+    get { objects[NSInsertedObjectsKey] ?? [] }
   }
+    /// The objects under `NSUpdatedObjectsKey` in the notification.
     public var updated: Swift::Set<CoreData::NSManagedObject> {
-    get { fatalError("not implemented") }
+    get { objects[NSUpdatedObjectsKey] ?? [] }
   }
+    /// The objects under `NSDeletedObjectsKey` in the notification.
     public var deleted: Swift::Set<CoreData::NSManagedObject> {
-    get { fatalError("not implemented") }
+    get { objects[NSDeletedObjectsKey] ?? [] }
   }
-    public var queryGeneration: CoreData::NSQueryGenerationToken? { fatalError("not implemented") }
-    public var historyToken: CoreData::NSPersistentHistoryToken? { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> CoreData::NSManagedObjectContext.CoreData::DidSaveMessage? { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeNotification(_ message: CoreData::NSManagedObjectContext.CoreData::DidSaveMessage) -> Foundation::Notification { fatalError("not implemented") }
+    /// The query generation the context read at when it saved.
+    public var queryGeneration: CoreData::NSQueryGenerationToken? { storedGeneration }
+    /// The history token of the transaction the save recorded.
+    public var historyToken: CoreData::NSPersistentHistoryToken? { storedToken }
+    private var objects: [Swift::String: Swift::Set<CoreData::NSManagedObject>]
+    private var storedGeneration: CoreData::NSQueryGenerationToken?
+    private var storedToken: CoreData::NSPersistentHistoryToken?
+    /// The keys whose object sets the message carries.
+    static let objectKeys = [NSInsertedObjectsKey, NSUpdatedObjectsKey, NSDeletedObjectsKey]
+    /// The message a notification carries; nil when it does not come from a context.
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> CoreData::NSManagedObjectContext.CoreData::DidSaveMessage? {
+      guard let context = notification.object as? CoreData::NSManagedObjectContext else { return nil }
+      let fields = MessageFields(notification)
+      var message = Self(context: context, objects: fields.objectSets(objectKeys))
+      message.storedGeneration = fields.value(NSManagedObjectContextQueryGenerationKey, as: CoreData::NSQueryGenerationToken.self)
+      message.storedToken = fields.value(NSPersistentHistoryTokenKey, as: CoreData::NSPersistentHistoryToken.self)
+      return message
+    }
+    /// The notification that carries a message.
+    @_Concurrency::MainActor public static func makeNotification(_ message: CoreData::NSManagedObjectContext.CoreData::DidSaveMessage) -> Foundation::Notification {
+      var info: [Swift::String: Any?] = message.objects.mapValues { $0.isEmpty ? nil : $0 }
+      info[NSManagedObjectContextQueryGenerationKey] = message.queryGeneration
+      info[NSPersistentHistoryTokenKey] = message.historyToken
+      return MessageFields.notification(name, object: message.context, info)
+    }
+    init(context: CoreData::NSManagedObjectContext, objects: [Swift::String: Swift::Set<CoreData::NSManagedObject>]) {
+      self.context = context
+      self.objects = objects
+    }
   }
   public struct ObjectsDidChangeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = CoreData::NSManagedObjectContext
-    public static var name: Foundation::Notification.Foundation::Name { fatalError("not implemented") }
+    /// The name of the notification the message stands for.
+    public static var name: Foundation::Notification.Foundation::Name { MessageNames.objectsDidChangeMainQueue }
     /// The message's `context` value.
     public var context: CoreData::NSManagedObjectContext
+    /// The objects under `NSInsertedObjectsKey` in the notification.
     public var inserted: Swift::Set<CoreData::NSManagedObject> {
-    get { fatalError("not implemented") }
+    get { objects[NSInsertedObjectsKey] ?? [] }
   }
+    /// The objects under `NSUpdatedObjectsKey` in the notification.
     public var updated: Swift::Set<CoreData::NSManagedObject> {
-    get { fatalError("not implemented") }
+    get { objects[NSUpdatedObjectsKey] ?? [] }
   }
+    /// The objects under `NSDeletedObjectsKey` in the notification.
     public var deleted: Swift::Set<CoreData::NSManagedObject> {
-    get { fatalError("not implemented") }
+    get { objects[NSDeletedObjectsKey] ?? [] }
   }
+    /// The objects under `NSRefreshedObjectsKey` in the notification.
     public var refreshed: Swift::Set<CoreData::NSManagedObject> {
-    get { fatalError("not implemented") }
+    get { objects[NSRefreshedObjectsKey] ?? [] }
   }
+    /// The objects under `NSInvalidatedObjectsKey` in the notification.
     public var invalidated: Swift::Set<CoreData::NSManagedObject> {
-    get { fatalError("not implemented") }
+    get { objects[NSInvalidatedObjectsKey] ?? [] }
   }
-    public var invalidatedAll: Swift::Bool? { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> CoreData::NSManagedObjectContext.CoreData::ObjectsDidChangeMessage? { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeNotification(_ message: CoreData::NSManagedObjectContext.CoreData::ObjectsDidChangeMessage) -> Foundation::Notification { fatalError("not implemented") }
+    // QUIRK: the flag is read only when the notification holds a Boolean under the key; the context
+    // itself lists every object there when it resets, which gives nil. Observed on macOS 27 by
+    // making messages from notifications holding a number and an array under the key; pinned by
+    // the "messages" block of Tests/main.swift.
+    /// Whether the notification says that every object of the context was invalidated.
+    public var invalidatedAll: Swift::Bool? { storedInvalidatedAll }
+    private var objects: [Swift::String: Swift::Set<CoreData::NSManagedObject>]
+    private var storedInvalidatedAll: Swift::Bool?
+    /// The keys whose object sets the message carries.
+    static let objectKeys = [NSInsertedObjectsKey, NSUpdatedObjectsKey, NSDeletedObjectsKey, NSRefreshedObjectsKey, NSInvalidatedObjectsKey]
+    /// The message a notification carries; nil when it does not come from a context.
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> CoreData::NSManagedObjectContext.CoreData::ObjectsDidChangeMessage? {
+      guard let context = notification.object as? CoreData::NSManagedObjectContext else { return nil }
+      let fields = MessageFields(notification)
+      var message = Self(context: context, objects: fields.objectSets(objectKeys))
+      message.storedInvalidatedAll = fields.value(NSInvalidatedAllObjectsKey, as: Foundation::NSNumber.self)?.boolValue
+      return message
+    }
+    /// The notification that carries a message.
+    @_Concurrency::MainActor public static func makeNotification(_ message: CoreData::NSManagedObjectContext.CoreData::ObjectsDidChangeMessage) -> Foundation::Notification {
+      var info: [Swift::String: Any?] = message.objects.mapValues { $0.isEmpty ? nil : $0 }
+      info[NSInvalidatedAllObjectsKey] = message.invalidatedAll
+      return MessageFields.notification(name, object: message.context, info)
+    }
+    init(context: CoreData::NSManagedObjectContext, objects: [Swift::String: Swift::Set<CoreData::NSManagedObject>]) {
+      self.context = context
+      self.objects = objects
+    }
   }
   public struct DidSaveObjectIDsMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = CoreData::NSManagedObjectContext
-    public static var name: Foundation::Notification.Foundation::Name { fatalError("not implemented") }
+    /// The name of the notification the message stands for.
+    public static var name: Foundation::Notification.Foundation::Name { MessageNames.didSaveObjectIDsMainQueue }
     /// The message's `context` value.
     public var context: CoreData::NSManagedObjectContext
     /// The message's `insertedIDs` value.
@@ -1568,12 +1722,27 @@ extension CoreData::NSManagedObjectContext {
     public var queryGeneration: CoreData::NSQueryGenerationToken?
     /// The message's `historyToken` value.
     public var historyToken: CoreData::NSPersistentHistoryToken?
-    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> CoreData::NSManagedObjectContext.CoreData::DidSaveObjectIDsMessage? { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeNotification(_ message: CoreData::NSManagedObjectContext.CoreData::DidSaveObjectIDsMessage) -> Foundation::Notification { fatalError("not implemented") }
+    /// The message a notification carries; nil when it does not come from a context.
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> CoreData::NSManagedObjectContext.CoreData::DidSaveObjectIDsMessage? {
+      guard let context = notification.object as? CoreData::NSManagedObjectContext else { return nil }
+      let fields = MessageFields(notification)
+      return .init(context: context, insertedIDs: fields.idSet(NSInsertedObjectIDsKey), updatedIDs: fields.idSet(NSUpdatedObjectIDsKey),
+                   deletedIDs: fields.idSet(NSDeletedObjectIDsKey), refreshedIDs: fields.idSet(NSRefreshedObjectIDsKey),
+                   invalidatedIDs: fields.idSet(NSInvalidatedObjectIDsKey),
+                   queryGeneration: fields.value(NSManagedObjectContextQueryGenerationKey, as: CoreData::NSQueryGenerationToken.self),
+                   historyToken: fields.value(NSPersistentHistoryTokenKey, as: CoreData::NSPersistentHistoryToken.self))
+    }
+    /// The notification that carries a message.
+    @_Concurrency::MainActor public static func makeNotification(_ message: CoreData::NSManagedObjectContext.CoreData::DidSaveObjectIDsMessage) -> Foundation::Notification {
+      MessageFields.notification(name, object: message.context, MessageFields.idInfo(
+        inserted: message.insertedIDs, updated: message.updatedIDs, deleted: message.deletedIDs, refreshed: message.refreshedIDs,
+        invalidated: message.invalidatedIDs, queryGeneration: message.queryGeneration, historyToken: message.historyToken))
+    }
   }
   public struct DidSaveObjectIDsAsyncMessage : Foundation::NotificationCenter.Foundation::AsyncMessage {
     public typealias Subject = CoreData::NSManagedObjectContext
-    public static var name: Foundation::Notification.Foundation::Name { fatalError("not implemented") }
+    /// The name of the notification the message stands for.
+    public static var name: Foundation::Notification.Foundation::Name { MessageNames.didSaveObjectIDsPrivateQueue }
     /// The message's `context` value.
     public var context: CoreData::NSManagedObjectContext
     /// The message's `insertedIDs` value.
@@ -1590,12 +1759,27 @@ extension CoreData::NSManagedObjectContext {
     public var queryGeneration: CoreData::NSQueryGenerationToken?
     /// The message's `historyToken` value.
     public var historyToken: CoreData::NSPersistentHistoryToken?
-    public static func makeMessage(_ notification: Foundation::Notification) -> CoreData::NSManagedObjectContext.CoreData::DidSaveObjectIDsAsyncMessage? { fatalError("not implemented") }
-    public static func makeNotification(_ message: CoreData::NSManagedObjectContext.CoreData::DidSaveObjectIDsAsyncMessage) -> Foundation::Notification { fatalError("not implemented") }
+    /// The message a notification carries; nil when it does not come from a context.
+    public static func makeMessage(_ notification: Foundation::Notification) -> CoreData::NSManagedObjectContext.CoreData::DidSaveObjectIDsAsyncMessage? {
+      guard let context = notification.object as? CoreData::NSManagedObjectContext else { return nil }
+      let fields = MessageFields(notification)
+      return .init(context: context, insertedIDs: fields.idSet(NSInsertedObjectIDsKey), updatedIDs: fields.idSet(NSUpdatedObjectIDsKey),
+                   deletedIDs: fields.idSet(NSDeletedObjectIDsKey), refreshedIDs: fields.idSet(NSRefreshedObjectIDsKey),
+                   invalidatedIDs: fields.idSet(NSInvalidatedObjectIDsKey),
+                   queryGeneration: fields.value(NSManagedObjectContextQueryGenerationKey, as: CoreData::NSQueryGenerationToken.self),
+                   historyToken: fields.value(NSPersistentHistoryTokenKey, as: CoreData::NSPersistentHistoryToken.self))
+    }
+    /// The notification that carries a message.
+    public static func makeNotification(_ message: CoreData::NSManagedObjectContext.CoreData::DidSaveObjectIDsAsyncMessage) -> Foundation::Notification {
+      MessageFields.notification(name, object: message.context, MessageFields.idInfo(
+        inserted: message.insertedIDs, updated: message.updatedIDs, deleted: message.deletedIDs, refreshed: message.refreshedIDs,
+        invalidated: message.invalidatedIDs, queryGeneration: message.queryGeneration, historyToken: message.historyToken))
+    }
   }
   public struct DidMergeChangesMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = CoreData::NSManagedObjectContext
-    public static var name: Foundation::Notification.Foundation::Name { fatalError("not implemented") }
+    /// The name of the notification the message stands for.
+    public static var name: Foundation::Notification.Foundation::Name { MessageNames.didMergeChangesMainQueue }
     /// The message's `context` value.
     public var context: CoreData::NSManagedObjectContext
     /// The message's `insertedIDs` value.
@@ -1612,12 +1796,27 @@ extension CoreData::NSManagedObjectContext {
     public var queryGeneration: CoreData::NSQueryGenerationToken?
     /// The message's `historyToken` value.
     public var historyToken: CoreData::NSPersistentHistoryToken?
-    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> CoreData::NSManagedObjectContext.CoreData::DidMergeChangesMessage? { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeNotification(_ message: CoreData::NSManagedObjectContext.CoreData::DidMergeChangesMessage) -> Foundation::Notification { fatalError("not implemented") }
+    /// The message a notification carries; nil when it does not come from a context.
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> CoreData::NSManagedObjectContext.CoreData::DidMergeChangesMessage? {
+      guard let context = notification.object as? CoreData::NSManagedObjectContext else { return nil }
+      let fields = MessageFields(notification)
+      return .init(context: context, insertedIDs: fields.idSet(NSInsertedObjectIDsKey), updatedIDs: fields.idSet(NSUpdatedObjectIDsKey),
+                   deletedIDs: fields.idSet(NSDeletedObjectIDsKey), refreshedIDs: fields.idSet(NSRefreshedObjectIDsKey),
+                   invalidatedIDs: fields.idSet(NSInvalidatedObjectIDsKey),
+                   queryGeneration: fields.value(NSManagedObjectContextQueryGenerationKey, as: CoreData::NSQueryGenerationToken.self),
+                   historyToken: fields.value(NSPersistentHistoryTokenKey, as: CoreData::NSPersistentHistoryToken.self))
+    }
+    /// The notification that carries a message.
+    @_Concurrency::MainActor public static func makeNotification(_ message: CoreData::NSManagedObjectContext.CoreData::DidMergeChangesMessage) -> Foundation::Notification {
+      MessageFields.notification(name, object: message.context, MessageFields.idInfo(
+        inserted: message.insertedIDs, updated: message.updatedIDs, deleted: message.deletedIDs, refreshed: message.refreshedIDs,
+        invalidated: message.invalidatedIDs, queryGeneration: message.queryGeneration, historyToken: message.historyToken))
+    }
   }
   public struct DidMergeChangesAsyncMessage : Foundation::NotificationCenter.Foundation::AsyncMessage {
     public typealias Subject = CoreData::NSManagedObjectContext
-    public static var name: Foundation::Notification.Foundation::Name { fatalError("not implemented") }
+    /// The name of the notification the message stands for.
+    public static var name: Foundation::Notification.Foundation::Name { MessageNames.didMergeChangesPrivateQueue }
     /// The message's `context` value.
     public var context: CoreData::NSManagedObjectContext
     /// The message's `insertedIDs` value.
@@ -1634,50 +1833,71 @@ extension CoreData::NSManagedObjectContext {
     public var queryGeneration: CoreData::NSQueryGenerationToken?
     /// The message's `historyToken` value.
     public var historyToken: CoreData::NSPersistentHistoryToken?
-    public static func makeMessage(_ notification: Foundation::Notification) -> CoreData::NSManagedObjectContext.CoreData::DidMergeChangesAsyncMessage? { fatalError("not implemented") }
-    public static func makeNotification(_ message: CoreData::NSManagedObjectContext.CoreData::DidMergeChangesAsyncMessage) -> Foundation::Notification { fatalError("not implemented") }
+    /// The message a notification carries; nil when it does not come from a context.
+    public static func makeMessage(_ notification: Foundation::Notification) -> CoreData::NSManagedObjectContext.CoreData::DidMergeChangesAsyncMessage? {
+      guard let context = notification.object as? CoreData::NSManagedObjectContext else { return nil }
+      let fields = MessageFields(notification)
+      return .init(context: context, insertedIDs: fields.idSet(NSInsertedObjectIDsKey), updatedIDs: fields.idSet(NSUpdatedObjectIDsKey),
+                   deletedIDs: fields.idSet(NSDeletedObjectIDsKey), refreshedIDs: fields.idSet(NSRefreshedObjectIDsKey),
+                   invalidatedIDs: fields.idSet(NSInvalidatedObjectIDsKey),
+                   queryGeneration: fields.value(NSManagedObjectContextQueryGenerationKey, as: CoreData::NSQueryGenerationToken.self),
+                   historyToken: fields.value(NSPersistentHistoryTokenKey, as: CoreData::NSPersistentHistoryToken.self))
+    }
+    /// The notification that carries a message.
+    public static func makeNotification(_ message: CoreData::NSManagedObjectContext.CoreData::DidMergeChangesAsyncMessage) -> Foundation::Notification {
+      MessageFields.notification(name, object: message.context, MessageFields.idInfo(
+        inserted: message.insertedIDs, updated: message.updatedIDs, deleted: message.deletedIDs, refreshed: message.refreshedIDs,
+        invalidated: message.invalidatedIDs, queryGeneration: message.queryGeneration, historyToken: message.historyToken))
+    }
   }
 }
 @available(macOS 27.0, iOS 27.0, tvOS 27.0, watchOS 27.0, visionOS 27.0, *)
 extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<CoreData::NSManagedObjectContext.CoreData::WillSaveMessage> {
+  /// Identifies the `willSave` message, for observing it.
   public static var willSave: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<CoreData::NSManagedObjectContext.CoreData::WillSaveMessage> {
-    get { fatalError("not implemented") }
+    get { .init() }
   }
 }
 @available(macOS 27.0, iOS 27.0, tvOS 27.0, watchOS 27.0, visionOS 27.0, *)
 extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<CoreData::NSManagedObjectContext.CoreData::DidSaveMessage> {
+  /// Identifies the `didSave` message, for observing it.
   public static var didSave: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<CoreData::NSManagedObjectContext.CoreData::DidSaveMessage> {
-    get { fatalError("not implemented") }
+    get { .init() }
   }
 }
 @available(macOS 27.0, iOS 27.0, tvOS 27.0, watchOS 27.0, visionOS 27.0, *)
 extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<CoreData::NSManagedObjectContext.CoreData::ObjectsDidChangeMessage> {
+  /// Identifies the `objectsDidChange` message, for observing it.
   public static var objectsDidChange: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<CoreData::NSManagedObjectContext.CoreData::ObjectsDidChangeMessage> {
-    get { fatalError("not implemented") }
+    get { .init() }
   }
 }
 @available(macOS 27.0, iOS 27.0, tvOS 27.0, watchOS 27.0, visionOS 27.0, *)
 extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<CoreData::NSManagedObjectContext.CoreData::DidSaveObjectIDsMessage> {
+  /// Identifies the `didSaveObjectIDs` message, for observing it.
   public static var didSaveObjectIDs: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<CoreData::NSManagedObjectContext.CoreData::DidSaveObjectIDsMessage> {
-    get { fatalError("not implemented") }
+    get { .init() }
   }
 }
 @available(macOS 27.0, iOS 27.0, tvOS 27.0, watchOS 27.0, visionOS 27.0, *)
 extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<CoreData::NSManagedObjectContext.CoreData::DidSaveObjectIDsAsyncMessage> {
+  /// Identifies the `didSaveObjectIDsAsync` message, for observing it.
   public static var didSaveObjectIDsAsync: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<CoreData::NSManagedObjectContext.CoreData::DidSaveObjectIDsAsyncMessage> {
-    get { fatalError("not implemented") }
+    get { .init() }
   }
 }
 @available(macOS 27.0, iOS 27.0, tvOS 27.0, watchOS 27.0, visionOS 27.0, *)
 extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<CoreData::NSManagedObjectContext.CoreData::DidMergeChangesMessage> {
+  /// Identifies the `didMergeChanges` message, for observing it.
   public static var didMergeChanges: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<CoreData::NSManagedObjectContext.CoreData::DidMergeChangesMessage> {
-    get { fatalError("not implemented") }
+    get { .init() }
   }
 }
 @available(macOS 27.0, iOS 27.0, tvOS 27.0, watchOS 27.0, visionOS 27.0, *)
 extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<CoreData::NSManagedObjectContext.CoreData::DidMergeChangesAsyncMessage> {
+  /// Identifies the `didMergeChangesAsync` message, for observing it.
   public static var didMergeChangesAsync: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<CoreData::NSManagedObjectContext.CoreData::DidMergeChangesAsyncMessage> {
-    get { fatalError("not implemented") }
+    get { .init() }
   }
 }
 @available(macOS 10.4, iOS 3.0, tvOS 3.0, watchOS 1.0, *)
@@ -1726,4 +1946,150 @@ enum BlockResults {
 struct UnsafeTransfer<Value>: @unchecked Sendable {
   let value: Value
   init(_ value: Value) { self.value = value }
+}
+
+// QUIRK: each message is posted under a name of its own, beside the public notification: a
+// context of the main queue posts the main-queue names, any other context the private-queue names
+// of the ID messages, and a coordinator posts both of its names. Observed on macOS 27 by reading
+// each message type's `name` and watching the notifications a save, a merge and an added store
+// post; pinned by the "messages" block of Tests/main.swift.
+/// The names of the notifications the Swift message types stand for.
+enum MessageNames {
+  static let willSaveMainQueue = Foundation::Notification.Foundation::Name("_NSManagedObjectContextWillSaveMainQueueNotification")
+  static let didSaveMainQueue = Foundation::Notification.Foundation::Name("_NSManagedObjectContextDidSaveMainQueueNotification")
+  static let objectsDidChangeMainQueue = Foundation::Notification.Foundation::Name("_NSManagedObjectContextObjectsDidChangeMainQueueNotification")
+  static let didSaveObjectIDsMainQueue = Foundation::Notification.Foundation::Name("_NSManagedObjectContextDidSaveObjectIDsMainQueueNotification")
+  static let didSaveObjectIDsPrivateQueue = Foundation::Notification.Foundation::Name("_NSManagedObjectContextDidSaveObjectIDsPrivateQueueNotification")
+  static let didMergeChangesMainQueue = Foundation::Notification.Foundation::Name("_NSManagedObjectContextDidMergeChangesObjectIDsMainQueueNotification")
+  static let didMergeChangesPrivateQueue = Foundation::Notification.Foundation::Name("_NSManagedObjectContextDidMergeChangesObjectIDsPrivateQueueNotification")
+  static let storesDidChangeMainQueue = Foundation::Notification.Foundation::Name("_NSPersistentStoreCoordinatorStoresDidChangeMainQueueNotification")
+  static let storesDidChangeAsync = Foundation::Notification.Foundation::Name("_NSPersistentStoreCoordinatorStoresDidChangeAsyncNotification")
+
+  /// The message names a context posts beside a public notification, by the public name.
+  static func companions(of name: Foundation::Notification.Foundation::Name, mainQueue: Swift::Bool) -> [Foundation::Notification.Foundation::Name] {
+    switch name {
+    case .NSManagedObjectContextWillSave: return mainQueue ? [willSaveMainQueue] : []
+    case .NSManagedObjectContextDidSave: return mainQueue ? [didSaveMainQueue] : []
+    case .NSManagedObjectContextObjectsDidChange: return mainQueue ? [objectsDidChangeMainQueue] : []
+    case .NSManagedObjectContextDidSaveObjectIDs: return [mainQueue ? didSaveObjectIDsMainQueue : didSaveObjectIDsPrivateQueue]
+    case .NSManagedObjectContextDidMergeChangesObjectIDs: return [mainQueue ? didMergeChangesMainQueue : didMergeChangesPrivateQueue]
+    case .NSPersistentStoreCoordinatorStoresDidChange: return [storesDidChangeAsync, storesDidChangeMainQueue]
+    default: return []
+    }
+  }
+}
+
+/// Reads the values of a notification's user info for a message, and writes them back.
+struct MessageFields {
+  let info: [Swift::AnyHashable: Any]
+
+  init(_ notification: Foundation::Notification) {
+    info = notification.userInfo ?? [:]
+  }
+
+  /// The value under a key, if it has the type.
+  func value<T>(_ key: Swift::String, as type: T.Type) -> T? {
+    info[key] as? T
+  }
+
+  /// The elements of a set or an array under a key that have the type.
+  func elements<T>(_ key: Swift::String, as type: T.Type) -> [T] {
+    switch info[key] {
+    case let set as Foundation::NSSet: return set.allObjects.compactMap { $0 as? T }
+    case let array as Foundation::NSArray: return array.compactMap { $0 as? T }
+    default: return []
+    }
+  }
+
+  // QUIRK: the object and ID lists may be sets or arrays. Observed on macOS 27 by making messages
+  // from notifications holding either; pinned by the "messages" block of Tests/main.swift.
+  /// The objects under each key, as sets.
+  func objectSets(_ keys: [Swift::String]) -> [Swift::String: Swift::Set<CoreData::NSManagedObject>] {
+    var sets: [Swift::String: Swift::Set<CoreData::NSManagedObject>] = [:]
+    for key in keys { sets[key] = Swift::Set(elements(key, as: CoreData::NSManagedObject.self)) }
+    return sets
+  }
+
+  /// The object IDs under a key, as a set.
+  func idSet(_ key: Swift::String) -> Swift::Set<CoreData::NSManagedObjectID> {
+    Swift::Set(elements(key, as: CoreData::NSManagedObjectID.self))
+  }
+
+  /// The user info of an ID message: the non-empty sets, the generation and the token.
+  static func idInfo(inserted: Swift::Set<CoreData::NSManagedObjectID>, updated: Swift::Set<CoreData::NSManagedObjectID>,
+                     deleted: Swift::Set<CoreData::NSManagedObjectID>, refreshed: Swift::Set<CoreData::NSManagedObjectID>,
+                     invalidated: Swift::Set<CoreData::NSManagedObjectID>, queryGeneration: CoreData::NSQueryGenerationToken?,
+                     historyToken: CoreData::NSPersistentHistoryToken?) -> [Swift::String: Any?] {
+    func nonEmpty(_ set: Swift::Set<CoreData::NSManagedObjectID>) -> Any? { set.isEmpty ? nil : set }
+    return [NSInsertedObjectIDsKey: nonEmpty(inserted), NSUpdatedObjectIDsKey: nonEmpty(updated), NSDeletedObjectIDsKey: nonEmpty(deleted),
+            NSRefreshedObjectIDsKey: nonEmpty(refreshed), NSInvalidatedObjectIDsKey: nonEmpty(invalidated),
+            NSManagedObjectContextQueryGenerationKey: queryGeneration, NSPersistentHistoryTokenKey: historyToken]
+  }
+
+  // QUIRK: a message's notification holds only the values that are set, and no user info at all
+  // when none is. Observed on macOS 27 by turning messages back into notifications; pinned by the
+  // "messages" block of Tests/main.swift.
+  /// A notification with the values that are set.
+  static func notification(_ name: Foundation::Notification.Foundation::Name, object: Any?, _ values: [Swift::String: Any?]) -> Foundation::Notification {
+    var info: [Swift::AnyHashable: Any] = [:]
+    for (key, value) in values {
+      if let value { info[key] = value }
+    }
+    return Foundation::Notification(name: name, object: object, userInfo: info.isEmpty ? nil : info)
+  }
+}
+
+/// The stores a store-change notification lists.
+struct StoreChanges {
+  var added: [CoreData::NSPersistentStore] = []
+  var removed: [CoreData::NSPersistentStore] = []
+  var uuidChanged: (oldValue: CoreData::NSPersistentStore, newValue: CoreData::NSPersistentStore)?
+
+  init(_ fields: MessageFields) {
+    added = fields.elements(NSAddedPersistentStoresKey, as: CoreData::NSPersistentStore.self)
+    removed = fields.elements(NSRemovedPersistentStoresKey, as: CoreData::NSPersistentStore.self)
+    // QUIRK: the changed identifier is read only from a list of exactly two stores, old then new.
+    // Observed on macOS 27 with lists of one and two stores; pinned by the "messages" block of
+    // Tests/main.swift.
+    let changed = fields.elements(NSUUIDChangedPersistentStoresKey, as: CoreData::NSPersistentStore.self)
+    if changed.count == 2 { uuidChanged = (changed[0], changed[1]) }
+  }
+
+  /// The user info listing the stores.
+  var userInfo: [Swift::String: Any?] {
+    [NSAddedPersistentStoresKey: added.isEmpty ? nil : added, NSRemovedPersistentStoresKey: removed.isEmpty ? nil : removed,
+     NSUUIDChangedPersistentStoresKey: uuidChanged.map { [$0.oldValue, $0.newValue] }]
+  }
+}
+
+/// Converts the handlers of custom migration stages between Swift's throwing form and Objective-C's
+/// error-pointer form.
+enum MigrationHandlers {
+  typealias Reporting = (CoreData::NSStagedMigrationManager, CoreData::NSCustomMigrationStage, Foundation::NSErrorPointer) -> Swift::Bool
+  typealias Throwing = (CoreData::NSStagedMigrationManager, CoreData::NSCustomMigrationStage) throws -> Swift::Void
+
+  /// A handler reporting its error through the pointer.
+  static func reporting(_ handler: Throwing?) -> Reporting? {
+    guard let handler else { return nil }
+    return { manager, stage, error in
+      do {
+        try handler(manager, stage)
+        return true
+      } catch let thrown {
+        error?.pointee = thrown as Foundation::NSError
+        return false
+      }
+    }
+  }
+
+  /// A handler throwing the error it reports.
+  static func throwing(_ handler: Reporting?) -> Throwing? {
+    guard let handler else { return nil }
+    return { manager, stage in
+      var error: Foundation::NSError?
+      guard handler(manager, stage, &error) else {
+        throw error ?? Foundation::NSError(domain: Foundation::NSCocoaErrorDomain, code: NSMigrationError)
+      }
+    }
+  }
 }
