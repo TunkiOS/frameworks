@@ -14,6 +14,8 @@ NS_SWIFT_UI_ACTOR
 
 /// The index of the entry being edited, or -1.
 - (NSInteger)indexOfSelectedItem;
+/// Resizes the form; its entries take the new width.
+- (void)setFrameSize:(NSSize)newSize;
 /// Sets the width of the entries.
 - (void)setEntryWidth:(CGFloat)width;
 /// Sets the space between entries.
