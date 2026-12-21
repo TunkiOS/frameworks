@@ -1484,9 +1484,10 @@ extension AppKit::NSAppKitVersion {
   public static var number10_14_4: AppKit::NSAppKitVersion {
     get { AppKit::NSAppKitVersion(rawValue: 1671.4) }
   }
+  /// AppKit's version number in macOS 10.14.5; the older name of the same constant.
   @available(*, deprecated, renamed: "macOS10_14_5")
   public static var number10_14_5: AppKit::NSAppKitVersion {
-    get { fatalError("not implemented") }
+    get { AppKit::NSAppKitVersion(rawValue: 1671.5) }
   }
   @available(*, deprecated, renamed: "macOS10_15")
   public static var number10_15: AppKit::NSAppKitVersion {
