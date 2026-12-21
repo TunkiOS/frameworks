@@ -19,6 +19,12 @@ extension NSDatePickerCell {
     private var dateOverlay = false
     private var dateDrawsBackground = false
 
+    /// Makes a date picker cell from an archive.
+    @objc(initWithCoder:) public required init(coder: NSCoder) {
+        super.init(coder: coder)
+        setUpDate()
+    }
+
     /// Makes a cell holding the current time.
     @objc override init() {
         super.init()
