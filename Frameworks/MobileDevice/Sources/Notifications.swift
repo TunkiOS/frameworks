@@ -72,7 +72,7 @@ enum Notifications {
     nonisolated(unsafe) private static var listening = false
 
     /// Hears libimobiledevice's events, on its thread.
-    private static func heard(_ event: BackendEvent) {
+    private static func heard(_ event: DeviceEvent) {
         guard let message = DeviceEvents.message(forEvent: event.event) else { return }
         let queued = QueuedEvent(message: message, udid: event.udid, interface: DeviceEvents.interfaceType(forConnection: event.connection))
         for subscription in lock.withLock({ subscriptions }) { subscription.enqueue(queued) }
@@ -80,7 +80,6 @@ enum Notifications {
 
     /// Adds a subscription. Fails with an error number when no multiplexer can be reached.
     static func subscribe(callback: @escaping NotificationCallback, context: UnsafeMutableRawPointer?) -> (SubscriptionObject?, Int32) {
-        guard let backend = Libraries.backend else { return (nil, AMDError.mux) }
         let made = SubscriptionObject(callback: callback, context: context)
         let first = lock.withLock { () -> Bool in
             subscriptions.append(made)
@@ -88,10 +87,11 @@ enum Notifications {
             return !listening
         }
         if first {
-            let status = backend.subscribe { heard($0) }
-            if status != 0 {
+            do throws(MobileDeviceError) {
+                try IDevice.subscribe { heard($0) }
+            } catch {
                 _ = remove(made)
-                return (nil, AMDError.mux)
+                return (nil, error.code)
             }
         } else {
             // The multiplexer told the first subscriber of the devices already there.
@@ -112,7 +112,7 @@ enum Notifications {
         }
         guard let last = outcome else { return false }
         subscription.cancel()
-        if last { _ = Libraries.backend?.unsubscribe() }
+        if last { IDevice.unsubscribe() }
         return true
     }
 }
