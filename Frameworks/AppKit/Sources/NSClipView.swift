@@ -19,6 +19,8 @@ extension NSClipView {
 
     @objc(initWithFrame:) override init(frame frameRect: NSRect) { super.init(frame: frameRect) }
     @objc override init() { super.init() }
+    /// Makes a clip view from an archive.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
 
     /// A clip view's coordinates are its document's.
     @objc(flipped) public override var isFlipped: Bool { @objc(isFlipped) get { clipState.documentView?.isFlipped ?? false } }
