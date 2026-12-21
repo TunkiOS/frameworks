@@ -156,6 +156,7 @@ extension NSLayoutManager {
                         invalidatedRange invalidatedCharRange: NSRange) {
         dropLayout()
         invalidateDisplay(forCharacterRange: invalidatedCharRange)
+        for container in containers { container.textView?.tile() }
     }
 
     @objc(ensureGlyphsForCharacterRange:) func ensureGlyphs(forCharacterRange charRange: NSRange) {}
