@@ -3682,6 +3682,7 @@ extension AppKit::NSPopover {
     @available(macOS 27.0, *)
     public typealias Subject = AppKit::NSPopover
   }
+  /// The typed form of `NSPopoverWillCloseNotification`: what the notification carries, as properties.
   public struct WillCloseMessage {
     public static var name: Foundation::Notification.Foundation::Name {
     get { fatalError("not implemented") }
