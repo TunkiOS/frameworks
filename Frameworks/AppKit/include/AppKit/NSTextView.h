@@ -21,6 +21,8 @@ NS_SWIFT_UI_ACTOR
 
 - (instancetype)initWithFrame:(NSRect)frameRect NS_DESIGNATED_INITIALIZER;
 - (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
+/// A text view with an empty frame.
+- (instancetype)init;
 /// The characters.
 @property (copy) NSString *string;
 /// Replaces the characters of the range.
@@ -77,7 +79,6 @@ NS_SWIFT_UI_ACTOR
 - (void)cut:(nullable id)sender;
 /// Removes the selected text.
 - (void)delete:(nullable id)sender;
-/// Removes the selected text.
 /// Replaces the selection with the text on the general pasteboard.
 - (void)paste:(nullable id)sender;
 /// Aligns the text to the left.
@@ -86,6 +87,8 @@ NS_SWIFT_UI_ACTOR
 - (void)alignRight:(nullable id)sender;
 /// Centers the text.
 - (void)alignCenter:(nullable id)sender;
+/// Converts the font with the font manager that sent the message.
+- (void)changeFont:(nullable id)sender;
 
 @end
 
@@ -106,10 +109,12 @@ NS_SWIFT_UI_ACTOR
 
 /// A text view: attributed text in a text storage, laid out by a layout
 /// manager in a text container and drawn from the top left. It edits as the
-/// first responder: typing, the movement and deletion commands, the mouse and
-/// the pasteboard change the text and the selection, and the delegate and
-/// the notification center hear of it. Its height follows its text when it
-/// resizes vertically, as it does in a scroll view.
+/// first responder: keys reach it through its input context as text or
+/// commands, the movement and deletion commands, the mouse and the pasteboard
+/// change the text and the selection, changes can be undone, and the
+/// delegate and the notification center hear of it. Its height follows its
+/// text when it resizes vertically, as it does in a scroll view. As a field
+/// editor it ends editing on return and tab instead of typing them.
 NS_SWIFT_UI_ACTOR
 @interface NSTextView : NSText
 
@@ -135,7 +140,7 @@ NS_SWIFT_UI_ACTOR
 - (BOOL)shouldChangeTextInRange:(NSRange)affectedCharRange replacementString:(nullable NSString *)replacementString;
 /// Tells the delegate and observers the text changed.
 - (void)didChangeText;
-/// The selected ranges; this view has one.
+/// The selected ranges, sorted, those that touch joined; the first is the selected range.
 @property (copy) NSArray<NSValue *> *selectedRanges;
 /// Selects the ranges.
 - (void)setSelectedRanges:(NSArray<NSValue *> *)ranges affinity:(NSSelectionAffinity)affinity stillSelecting:(BOOL)stillSelectingFlag;
@@ -153,12 +158,117 @@ NS_SWIFT_UI_ACTOR
 @property (copy) NSColor *insertionPointColor;
 /// The paragraph style new paragraphs get.
 @property (copy, nullable) NSParagraphStyle *defaultParagraphStyle;
-/// Whether editing registers undo actions. Kept.
+/// Whether changes register undo actions with the undo manager.
 @property BOOL allowsUndo;
-/// Whether a ruler may show. Kept.
+/// Whether a ruler may show.
 @property BOOL usesRuler;
+/// Whether the ruler shows; only when the view uses the ruler. The state is kept; there is no ruler view.
+@property (getter=isRulerVisible) BOOL rulerVisible NS_SWIFT_NAME(isRulerVisible);
+/// Whether the inspector bar shows. Kept.
+@property BOOL usesInspectorBar;
 /// Whether the text is checked as it is typed. Kept.
 @property (getter=isContinuousSpellCheckingEnabled) BOOL continuousSpellCheckingEnabled NS_SWIFT_NAME(isContinuousSpellCheckingEnabled);
+/// Whether grammar is checked. Kept.
+@property (getter=isGrammarCheckingEnabled) BOOL grammarCheckingEnabled NS_SWIFT_NAME(isGrammarCheckingEnabled);
+/// Whether hyphens are replaced as typed. Kept.
+@property (getter=isAutomaticDashSubstitutionEnabled) BOOL automaticDashSubstitutionEnabled NS_SWIFT_NAME(isAutomaticDashSubstitutionEnabled);
+/// Whether text replacements are made as typed. Kept.
+@property (getter=isAutomaticTextReplacementEnabled) BOOL automaticTextReplacementEnabled NS_SWIFT_NAME(isAutomaticTextReplacementEnabled);
+/// Whether spelling is corrected as typed. Kept.
+@property (getter=isAutomaticSpellingCorrectionEnabled) BOOL automaticSpellingCorrectionEnabled NS_SWIFT_NAME(isAutomaticSpellingCorrectionEnabled);
+/// Whether links are detected as typed. Kept.
+@property (getter=isAutomaticLinkDetectionEnabled) BOOL automaticLinkDetectionEnabled NS_SWIFT_NAME(isAutomaticLinkDetectionEnabled);
+/// Whether data is detected as typed. Kept.
+@property (getter=isAutomaticDataDetectionEnabled) BOOL automaticDataDetectionEnabled NS_SWIFT_NAME(isAutomaticDataDetectionEnabled);
+/// Whether spaces are adjusted around pasted and deleted words. Kept.
+@property BOOL smartInsertDeleteEnabled;
+/// Whether links show their address as a tool tip. Kept.
+@property BOOL displaysLinkToolTips;
+/// Whether glyph information is accepted in marked text. Kept.
+@property BOOL acceptsGlyphInfo;
+/// Whether images in the text can be edited. Kept.
+@property BOOL allowsImageEditing;
+/// Whether the find bar is used. Kept.
+@property BOOL usesFindBar;
+/// Whether the find panel is used. Kept.
+@property BOOL usesFindPanel;
+/// Whether searching happens as the search text is typed. Kept.
+@property (getter=isIncrementalSearchingEnabled) BOOL incrementalSearchingEnabled NS_SWIFT_NAME(isIncrementalSearchingEnabled);
+/// The kinds of checking done as text is typed. Kept.
+@property NSTextCheckingTypes enabledTextCheckingTypes;
+/// The unit a mouse selection extends by.
+@property NSSelectionGranularity selectionGranularity;
+/// The tag of the view's document in the shared spell checker.
+@property (readonly) NSInteger spellCheckerDocumentTag;
+- (void)toggleContinuousSpellChecking:(nullable id)sender;
+- (void)toggleGrammarChecking:(nullable id)sender;
+- (void)toggleAutomaticQuoteSubstitution:(nullable id)sender;
+- (void)toggleAutomaticDashSubstitution:(nullable id)sender;
+- (void)toggleAutomaticTextReplacement:(nullable id)sender;
+- (void)toggleAutomaticSpellingCorrection:(nullable id)sender;
+- (void)toggleAutomaticLinkDetection:(nullable id)sender;
+- (void)toggleAutomaticDataDetection:(nullable id)sender;
+- (void)toggleSmartInsertDelete:(nullable id)sender;
+/// Selects the next misspelled word after the selection, wrapping around.
+- (void)checkSpelling:(nullable id)sender;
+/// Ignores the selected word in this view's document.
+- (void)ignoreSpelling:(nullable id)sender;
+/// The look of marked text.
+@property (copy, nullable) NSDictionary<NSAttributedStringKey, id> *markedTextAttributes;
+
+/// Asks about changing each range to its string.
+- (BOOL)shouldChangeTextInRanges:(NSArray<NSValue *> *)affectedRanges replacementStrings:(nullable NSArray<NSString *> *)replacementStrings;
+/// The ranges typing would change, or nil when the view is not editable.
+@property (readonly, copy, nullable) NSArray<NSValue *> *rangesForUserTextChange;
+/// The ranges a font or color change applies to.
+@property (readonly, copy, nullable) NSArray<NSValue *> *rangesForUserCharacterAttributeChange;
+/// The paragraphs a paragraph style change applies to.
+@property (readonly, copy, nullable) NSArray<NSValue *> *rangesForUserParagraphAttributeChange;
+/// The first range typing would change.
+@property (readonly) NSRange rangeForUserTextChange;
+/// The first range a font or color change applies to.
+@property (readonly) NSRange rangeForUserCharacterAttributeChange;
+/// The first paragraph range a paragraph change applies to.
+@property (readonly) NSRange rangeForUserParagraphAttributeChange;
+/// Ends the gathering of typing into one undo action.
+- (void)breakUndoCoalescing;
+/// Whether typing is being gathered into one undo action.
+@property (readonly, getter=isCoalescingUndo) BOOL coalescingUndo NS_SWIFT_NAME(isCoalescingUndo);
+/// The range a selection of the proposed range covers at a granularity.
+- (NSRange)selectionRangeForProposedRange:(NSRange)proposedCharRange granularity:(NSSelectionGranularity)granularity;
+/// Follows a link: the delegate is told.
+- (void)clickedOnLink:(id)link atIndex:(NSUInteger)charIndex;
+/// Whether the insertion point is drawn.
+@property (readonly) BOOL shouldDrawInsertionPoint;
+/// Draws the insertion point.
+- (void)drawInsertionPointInRect:(NSRect)rect color:(NSColor *)color turnedOn:(BOOL)flag;
+/// Draws the background.
+- (void)drawViewBackgroundInRect:(NSRect)rect;
+/// Shows or hides the ruler.
+- (void)toggleRuler:(nullable id)sender;
+/// Brings the ruler up to date.
+- (void)updateRuler;
+/// Tells the font manager the font of the selection.
+- (void)updateFontPanel;
+
+/// Runs a command; the delegate may take it first.
+- (void)doCommandBySelector:(SEL)selector;
+/// Puts composed text over the marked text or the selection.
+- (void)setMarkedText:(id)string selectedRange:(NSRange)selectedRange replacementRange:(NSRange)replacementRange;
+/// Keeps the composed text and ends composing.
+- (void)unmarkText;
+/// The range of the composed text, or an empty range at the selection.
+- (NSRange)markedRange;
+/// Whether text is being composed.
+- (BOOL)hasMarkedText;
+/// The text of the range, as much as there is.
+- (nullable NSAttributedString *)attributedSubstringForProposedRange:(NSRange)range actualRange:(nullable NSRangePointer)actualRange;
+/// The attributes marked text may have.
+- (NSArray<NSAttributedStringKey> *)validAttributesForMarkedText;
+/// The screen rectangle of the first line of the range.
+- (NSRect)firstRectForCharacterRange:(NSRange)range actualRange:(nullable NSRangePointer)actualRange;
+/// The character at a point on the screen, or NSNotFound.
+- (NSUInteger)characterIndexForPoint:(NSPoint)point;
 /// Whether a change of the document background color is allowed. Kept.
 @property BOOL allowsDocumentBackgroundColorChange;
 /// Whether straight quotes are replaced as typed. Kept.
@@ -178,6 +288,8 @@ NS_SWIFT_UI_ACTOR
 - (void)moveDown:(nullable id)sender;
 - (void)pageUp:(nullable id)sender;
 - (void)pageDown:(nullable id)sender;
+- (void)pageUpAndModifySelection:(nullable id)sender;
+- (void)pageDownAndModifySelection:(nullable id)sender;
 - (void)moveWordLeft:(nullable id)sender;
 - (void)moveWordRight:(nullable id)sender;
 - (void)moveWordBackward:(nullable id)sender;
@@ -206,6 +318,9 @@ NS_SWIFT_UI_ACTOR
 - (void)moveToEndOfLineAndModifySelection:(nullable id)sender;
 - (void)moveToBeginningOfDocumentAndModifySelection:(nullable id)sender;
 - (void)moveToEndOfDocumentAndModifySelection:(nullable id)sender;
+- (void)moveToBeginningOfParagraphAndModifySelection:(nullable id)sender;
+- (void)moveToEndOfParagraphAndModifySelection:(nullable id)sender;
+- (void)deleteToEndOfParagraph:(nullable id)sender;
 - (void)deleteBackward:(nullable id)sender;
 - (void)deleteForward:(nullable id)sender;
 - (void)deleteWordBackward:(nullable id)sender;
