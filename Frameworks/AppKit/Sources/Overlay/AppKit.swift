@@ -1704,6 +1704,7 @@ extension AppKit::NSWorkspace {
       Notification(name: name, object: NSWorkspace.shared)
     }
   }
+  /// The typed form of `NSWorkspaceDidTerminateApplicationNotification`: what the notification carries, as properties.
   public struct DidTerminateApplicationMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = AppKit::NSWorkspace
     public static var name: Foundation::Notification.Foundation::Name {
