@@ -36,5 +36,5 @@ func runResponderMoreTests() {
     plain.invalidateRestorableState()
 
     check(typist.touchBar == nil && typist.touchBar == nil, "with no touch bar made there is none")
-    check(typist.bars == 1, "makeTouchBar is asked once")
+    check(typist.bars == 2, "makeTouchBar is asked again each time while it makes none")
 }
