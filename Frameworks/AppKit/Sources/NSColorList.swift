@@ -4,8 +4,15 @@ import Foundation
 
 private final class ColorListState {
     var name: String?
+    var file: URL?
     var colors = OrderedKeyList<NSColor>()
 }
+
+/// The directories lists are looked for in, the user's first.
+private let colorListDirectories: [URL] = [
+    FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Colors"),
+    URL(fileURLWithPath: "/Library/Colors"), URL(fileURLWithPath: "/System/Library/Colors"),
+]
 
 /// The lists made with a name, which `colorListNamed:` finds.
 nonisolated(unsafe) private var namedColorLists: [String: NSColorList] = [:]
@@ -15,8 +22,24 @@ private let colorListLock = NSLock()
 extension NSColorList {
     @nonobjc private var state = ColorListState()
 
-    /// The lists that are kept in files. There are none here, as files are not read; a list made with a name is found by name only.
-    @objc class var availableColorLists: [NSColorList] { [] }
+    /// The lists kept in files: the ones in the user's, the local and the system's Colors directories, by the file's name.
+    @objc class var availableColorLists: [NSColorList] {
+        var found: [NSColorList] = []
+        for directory in colorListDirectories {
+            let files = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
+            for file in files.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }) where file.pathExtension == "clr" {
+                let name = file.deletingPathExtension().lastPathComponent
+                if found.contains(where: { $0.name == name }) { continue }
+                if let list = namedList(name) ?? NSColorList(name: name, fromFile: file.path) { found.append(list) }
+            }
+        }
+        return found
+    }
+
+    @nonobjc private static func namedList(_ name: String) -> NSColorList? {
+        colorListLock.lock(); defer { colorListLock.unlock() }
+        return namedColorLists[name]
+    }
 
     /// The list of the name, or nil.
     @objc(colorListNamed:) class func colorListNamed(_ name: String) -> NSColorList? {
@@ -29,11 +52,14 @@ extension NSColorList {
         self.init(name: name, fromFile: nil)!
     }
 
-    /// Makes a list of the name, from a file if a path is given.
-    /// Only an empty list can be made: files of color lists are not read yet, so a path gives nil.
+    /// Makes a list of the name, from a file if a path is given; nil if the file is not a color list.
     @objc(initWithName:fromFile:) init?(name: String, fromFile path: String?) {
         super.init()
-        guard path == nil else { return nil }
+        if let path {
+            guard let loaded = Self.read(URL(fileURLWithPath: path)) else { return nil }
+            state.colors = loaded.state.colors
+            state.file = URL(fileURLWithPath: path)
+        }
         state.name = name
         colorListLock.lock()
         if namedColorLists[name] == nil { namedColorLists[name] = self }
@@ -93,16 +119,44 @@ extension NSColorList {
     /// The keys, in order.
     @objc var allKeys: [String] { state.colors.keys }
 
-    /// Lists are not written to files yet.
-    @objc(writeToURL:error:) func write(to url: URL?) throws {
-        throw NSError(domain: NSCocoaErrorDomain, code: NSFeatureUnsupportedError, userInfo: nil)
+    /// Reads a color list file: a keyed archive with the keys under NSKeys and the colors under NSColors at its top.
+    @nonobjc private static func read(_ url: URL) -> NSColorList? {
+        guard let data = try? Data(contentsOf: url), let unarchiver = try? NSKeyedUnarchiver(forReadingFrom: data) else { return nil }
+        unarchiver.requiresSecureCoding = false
+        defer { unarchiver.finishDecoding() }
+        guard let keys = unarchiver.decodeObject(forKey: "NSKeys") as? [String],
+              let colors = unarchiver.decodeObject(forKey: "NSColors") as? [NSColor], keys.count == colors.count else { return nil }
+        let list = NSColorList(name: url.deletingPathExtension().lastPathComponent)
+        for (key, color) in zip(keys, colors) { list.state.colors.set(color, forKey: key) }
+        return list
     }
 
-    /// Lists are not written to files yet.
-    @objc(writeToFile:) func write(toFile path: String?) -> Bool { false }
+    /// Writes the list to a file as a keyed archive, as a file of color lists is.
+    @objc(writeToURL:error:) func write(to url: URL?) throws {
+        guard let url else { throw NSError(domain: NSCocoaErrorDomain, code: NSFileWriteInvalidFileNameError, userInfo: nil) }
+        let archiver = NSKeyedArchiver(requiringSecureCoding: false)
+        archiver.encode(NSMutableArray(array: state.colors.keys), forKey: "NSKeys")
+        archiver.encode(NSMutableArray(array: state.colors.keys.compactMap { state.colors[$0] }), forKey: "NSColors")
+        archiver.finishEncoding()
+        try archiver.encodedData.write(to: url)
+        state.file = url
+    }
+
+    /// Writes the list to the path, or to its name in the user's Colors directory.
+    @objc(writeToFile:) func write(toFile path: String?) -> Bool {
+        let target = path.map { URL(fileURLWithPath: $0) }
+            ?? state.name.map { colorListDirectories[0].appendingPathComponent($0 + ".clr") }
+        guard let target else { return false }
+        if path == nil { try? FileManager.default.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true) }
+        return (try? write(to: target)) != nil
+    }
 
     /// Deletes the list's file; a list that has none is left as it is.
-    @objc func removeFile() {}
+    @objc func removeFile() {
+        guard let file = state.file else { return }
+        try? FileManager.default.removeItem(at: file)
+        state.file = nil
+    }
 
     @nonobjc private final func changed() {
         NotificationCenter.default.post(name: Notification.Name("NSColorListDidChangeNotification"), object: self)
