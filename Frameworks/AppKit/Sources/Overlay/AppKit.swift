@@ -3445,9 +3445,28 @@ extension AppKit::NSTableView {
     public static var name: Foundation::Notification.Foundation::Name {
     get { Notification.Name("NSTableViewColumnDidResizeNotification") }
   }
-    public var tableView: AppKit::NSTableView {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+    /// The tableView the notification carries.
+    public var tableView: AppKit::NSTableView
+    /// The column whose width changed.
+    public var tableColumn: AppKit::NSTableColumn
+    /// The width the column had before.
+    public var oldWidth: CoreFoundation::CGFloat
+    /// A message with these values.
+    public init(tableView: AppKit::NSTableView, tableColumn: AppKit::NSTableColumn, oldWidth: CoreFoundation::CGFloat) { self.tableView = tableView; self.tableColumn = tableColumn; self.oldWidth = oldWidth }
+    /// Reads the message from a posted notification; nil when the notification lacks what the message needs.
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSTableView.AppKit::ColumnDidResizeMessage? {
+      guard let tableView = notification.object as? NSTableView else { return nil }
+      guard let tableColumn = notification.userInfo?["NSTableColumn"] as? NSTableColumn else { return nil }
+      guard let oldWidth = notification.userInfo?["NSOldWidth"] as? CGFloat else { return nil }
+      return Self(tableView: tableView, tableColumn: tableColumn, oldWidth: oldWidth)
+    }
+    /// The notification that carries the message.
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSTableView.AppKit::ColumnDidResizeMessage) -> Foundation::Notification {
+      var info: [AnyHashable: Any] = [:]
+      info["NSTableColumn"] = message.tableColumn
+      info["NSOldWidth"] = message.oldWidth
+      return Notification(name: name, object: message.tableView, userInfo: info.isEmpty ? nil : info)
+    }
   }
     public var tableColumn: AppKit::NSTableColumn {
     get { fatalError("not implemented") }
