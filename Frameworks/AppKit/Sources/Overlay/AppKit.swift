@@ -1271,6 +1271,7 @@ extension AppKit::NSCursor {
   public enum FrameResizeDirection : Swift::Int8, Swift::CaseIterable {
     /// Toward the inside, shrinking the frame.
     case inward
+    /// Toward the outside, growing the frame.
     case outward
     public struct Set : Swift::OptionSet, Swift::Equatable, Swift::Hashable {
       public typealias Element = AppKit::NSCursor.AppKit::FrameResizeDirection.AppKit::Set
