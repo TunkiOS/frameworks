@@ -226,9 +226,9 @@ NS_SWIFT_UI_ACTOR
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wavailability"
 /// The explicitly assigned application appearance.
-@property (nullable, strong) NSAppearance *appearance API_AVAILABLE(macos(10.14));
+@property (nullable, strong) NSAppearance *appearance API_AVAILABLE(macos(10.14)) API_UNAVAILABLE(macCatalyst);
 /// The application appearance resolved against the desktop.
-@property (readonly, strong) NSAppearance *effectiveAppearance API_AVAILABLE(macos(10.14));
+@property (readonly, strong) NSAppearance *effectiveAppearance API_AVAILABLE(macos(10.14)) API_UNAVAILABLE(macCatalyst);
 #pragma clang diagnostic pop
 @end
 
