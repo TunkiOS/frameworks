@@ -1831,10 +1831,7 @@ extension AppKit::NSWorkspace {
       return Notification(name: name, object: NSWorkspace.shared, userInfo: info.isEmpty ? nil : info)
     }
   }
-    public init(application: AppKit::NSRunningApplication) { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSWorkspace.AppKit::DidActivateApplicationMessage? { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSWorkspace.AppKit::DidActivateApplicationMessage) -> Foundation::Notification { fatalError("not implemented") }
-  }
+  /// The typed form of `NSWorkspaceDidDeactivateApplicationNotification`: what the notification carries, as properties.
   public struct DidDeactivateApplicationMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = AppKit::NSWorkspace
     public static var name: Foundation::Notification.Foundation::Name {
