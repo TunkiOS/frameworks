@@ -5645,9 +5645,14 @@ extension AppKit::NSSuggestionItemResponse : Swift::Hashable where SuggestionIte
 /// A group of suggestions, with an optional title shown above it.
 public struct NSSuggestionItemSection<SuggestionItemType> {
   public typealias Item = AppKit::NSSuggestionItem<SuggestionItemType>
-  public var title: Swift::String? {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+  /// The title shown above the section; nil for none.
+  public var title: Swift::String?
+  /// The suggestions, in order.
+  public var items: [AppKit::NSSuggestionItemSection<SuggestionItemType>.AppKit::Item]
+  /// A section with a title.
+  public init(title: Swift::String?, items: [AppKit::NSSuggestionItemSection<SuggestionItemType>.AppKit::Item]) {
+    self.title = title
+    self.items = items
   }
   public var items: [AppKit::NSSuggestionItemSection<SuggestionItemType>.AppKit::Item] {
     get { fatalError("not implemented") }
