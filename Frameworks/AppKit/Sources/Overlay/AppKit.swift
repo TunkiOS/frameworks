@@ -4414,7 +4414,12 @@ extension AppKit::NSEvent {
     public let rawValue: Swift::Int
     /// The character the key's events carry; the program stops if the raw value is not a Unicode scalar.
     public var unicodeScalar: Swift::Unicode.Swift::Scalar {
-    get { fatalError("not implemented") }
+    get {
+      guard let value = Swift::UInt32(exactly: rawValue), let scalar = Swift::Unicode.Scalar(value) else {
+        fatalError("\(rawValue) is not a Unicode scalar")
+      }
+      return scalar
+    }
   }
     @available(macOS 10.9, *)
     public typealias RawValue = Swift::Int
