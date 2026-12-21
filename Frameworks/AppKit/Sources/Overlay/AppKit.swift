@@ -5432,6 +5432,7 @@ extension AppKit::NSComboBox {
     @available(macOS 27.0, *)
     public typealias Subject = AppKit::NSComboBox
   }
+  /// The typed form of `NSComboBoxWillDismissNotification`: what the notification carries, as properties.
   public struct WillDismissMessage {
     public static var name: Foundation::Notification.Foundation::Name {
     get { fatalError("not implemented") }
