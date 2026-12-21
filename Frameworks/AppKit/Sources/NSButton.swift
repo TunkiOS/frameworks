@@ -11,6 +11,15 @@ private let significantModifiers: NSEvent.ModifierFlags = [.control, .option, .c
 @objc @implementation
 extension NSButton {
     private var buttonKind = NSButton.ButtonType.momentaryPushIn
+    private var buttonDestructive = false
+    private var buttonSpringLoaded = false
+    private var buttonAcceleratorLevels = 1
+    private var buttonContentTint: NSColor?
+    private var buttonProminence = NSTintProminence.automatic
+    private var buttonImageHugs = false
+    private var buttonSymbolConfiguration: NSImage.SymbolConfiguration?
+    private var buttonCompression: [NSUserInterfaceCompressionOptions] = []
+    private var buttonBorderShape = NSControl.BorderShape.automatic
 
     /// Makes a push button with the frame, titled "Button".
     @objc(initWithFrame:) override init(frame frameRect: NSRect) {
@@ -207,8 +216,11 @@ extension NSButton {
     /// Clicks the button: its state moves on first, then the action goes out while the button shows pressed.
     /// A radio button only turns on, and turns off the radio buttons that share its superview and action. A disabled button does nothing.
     /// QUIRK: every button type moves its state on when clicked, the momentary ones too (a momentary light goes on, off, on), and a button with no target or action still changes state; observed on macOS 27.0.1, pinned by ControlTests.
+    /// QUIRK: the control events go out as tracking began, value changed, the primary action, then tracking ended inside; observed on macOS 27.0.1, pinned by ControlFillTests.
     @objc(performClick:) public override func performClick(_ sender: Any?) {
         guard isEnabled, let cell = buttonCell else { return }
+        sendActions(for: .trackingBegan)
+        defer { sendActions(for: .trackingEndedInside) }
         if buttonKind == .radio {
             cell.state = .on
             for sibling in superview?.subviews ?? [] where sibling !== self {
@@ -217,8 +229,10 @@ extension NSButton {
         } else {
             cell.setNextState()
         }
+        sendActions(for: .valueChanged)
         needsDisplay = true
         isHighlighted = true
+        _ = sound?.play()
         _ = sendAction(action, to: target)
         isHighlighted = false
     }
@@ -233,6 +247,93 @@ extension NSButton {
         return true
     }
 
+    // MARK: Further settings
+
+    /// The title with its attributes, through the cell.
+    @objc var attributedTitle: NSAttributedString {
+        get { buttonCell?.attributedTitle ?? NSAttributedString() }
+        set { buttonCell?.attributedTitle = newValue; needsDisplay = true; invalidateIntrinsicContentSize() }
+    }
+    /// The on state's title with its attributes, through the cell.
+    @objc var attributedAlternateTitle: NSAttributedString {
+        get { buttonCell?.attributedAlternateTitle ?? NSAttributedString() }
+        set { buttonCell?.attributedAlternateTitle = newValue; needsDisplay = true }
+    }
+    /// Whether the action destroys something.
+    @objc var hasDestructiveAction: Bool {
+        get { buttonDestructive }
+        set { buttonDestructive = newValue }
+    }
+    /// The sound of a click, through the cell.
+    @objc var sound: NSSound? {
+        get { buttonCell?.sound }
+        set { buttonCell?.sound = newValue }
+    }
+    /// Whether a resting drag clicks the button.
+    @objc(springLoaded) var isSpringLoaded: Bool {
+        @objc(isSpringLoaded) get { buttonSpringLoaded }
+        set { buttonSpringLoaded = newValue }
+    }
+    /// The pressure levels of an accelerator button.
+    /// QUIRK: only a multi-level accelerator button takes another number, and a number outside 1 to 5 is refused with a logged warning; the old number stays; observed on macOS 27.0.1, pinned by ControlFillTests.
+    @objc var maxAcceleratorLevel: Int {
+        get { buttonAcceleratorLevels }
+        set {
+            guard buttonKind == .multiLevelAccelerator else { return }
+            guard (1...5).contains(newValue) else {
+                NSLog("Warning: NSButton's maxAcceleratorLevel may range from 1 to 5.  %ld is not a valid value.", newValue)
+                return
+            }
+            buttonAcceleratorLevels = newValue
+        }
+    }
+    /// Sets the repeat timing, through the cell.
+    @objc(setPeriodicDelay:interval:) func setPeriodicDelay(_ delay: Float, interval: Float) {
+        buttonCell?.setPeriodicDelay(delay, interval: interval)
+    }
+    /// The repeat timing, through the cell.
+    @objc(getPeriodicDelay:interval:) func getPeriodicDelay(_ delay: UnsafeMutablePointer<Float>, interval: UnsafeMutablePointer<Float>) {
+        if let buttonCell { buttonCell.getPeriodicDelay(delay, interval: interval) } else { delay.pointee = 0.4; interval.pointee = 0.075 }
+    }
+    /// The tint of a borderless button's content.
+    @objc var contentTintColor: NSColor? {
+        get { buttonContentTint }
+        set { buttonContentTint = newValue?.copy() as? NSColor; needsDisplay = true }
+    }
+    /// How strongly the tint shows.
+    @objc var tintProminence: NSTintProminence {
+        get { buttonProminence }
+        set { buttonProminence = newValue; needsDisplay = true }
+    }
+    /// Whether the image keeps to the title.
+    @objc var imageHugsTitle: Bool {
+        get { buttonImageHugs }
+        set { buttonImageHugs = newValue; needsDisplay = true }
+    }
+    /// The symbol configuration.
+    @objc var symbolConfiguration: NSImage.SymbolConfiguration? {
+        get { buttonSymbolConfiguration }
+        set { buttonSymbolConfiguration = newValue?.copy() as? NSImage.SymbolConfiguration; needsDisplay = true }
+    }
+    /// Keeps the options; they take effect as the button is laid out.
+    @objc(compressWithPrioritizedCompressionOptions:) func compress(withPrioritizedCompressionOptions prioritizedOptions: [NSUserInterfaceCompressionOptions]) {
+        buttonCompression = prioritizedOptions
+        invalidateIntrinsicContentSize()
+    }
+    /// The size the content needs; a button does not shrink below it.
+    @objc(minimumSizeWithPrioritizedCompressionOptions:) func minimumSize(withPrioritizedCompressionOptions prioritizedOptions: [NSUserInterfaceCompressionOptions]) -> NSSize {
+        let size = intrinsicContentSize
+        return NSSize(width: max(size.width, 0), height: max(size.height, 0))
+    }
+    /// The options last given, together.
+    @objc var activeCompressionOptions: NSUserInterfaceCompressionOptions {
+        NSUserInterfaceCompressionOptions(compressionOptions: Set(buttonCompression))
+    }
+    /// The shape of the border.
+    @objc var borderShape: NSControl.BorderShape {
+        get { buttonBorderShape }
+        set { buttonBorderShape = newValue; needsDisplay = true }
+    }
     /// Makes a button from an archive, with the button cell it was archived with.
     @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
 }
