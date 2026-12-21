@@ -475,5 +475,11 @@ extension NSButtonCell {
         title.draw(with: NSRect(x: frame.minX + 22, y: frame.midY - lineHeight / 2, width: max(0, frame.maxX - frame.minX - 22), height: lineHeight),
                    options: [.truncatesLastVisibleLine])
     }
+
+    /// Makes a button cell from an archive: the cell, then its title, type, bezel, key equivalent and images.
+    @objc(initWithCoder:) public required init(coder: NSCoder) {
+        super.init(coder: coder)
+        applyArchivedButtonState(coder)
+    }
 }
 #endif
