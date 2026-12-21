@@ -34,9 +34,6 @@ extension NSButton {
 
     private var buttonCell: NSButtonCell? { cell as? NSButtonCell }
 
-    /// A button's cell is a button cell.
-    @objc public override class var cellClass: AnyClass? { NSButtonCell.self }
-
     /// A button reacts to the click that also brings its window forward; a plain control does not.
     @objc(acceptsFirstMouse:) public override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
