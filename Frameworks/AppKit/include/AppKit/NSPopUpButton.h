@@ -94,6 +94,10 @@ NS_SWIFT_UI_ACTOR
 @property (readonly, copy) NSArray<NSString *> *itemTitles;
 /// The title of the chosen item, or nil.
 @property (readonly, copy, nullable) NSString *titleOfSelectedItem;
+/// The tag of the chosen item, or -1.
+@property (readonly) NSInteger selectedTag;
+/// The shown item's title. Setting it retitles a pull-down button's first item; a pop-up button chooses the item with the title, adding one if none has it.
+@property (copy) NSString *title;
 
 @end
 
