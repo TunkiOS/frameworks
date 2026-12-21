@@ -10,6 +10,10 @@ NS_ASSUME_NONNULL_BEGIN
 /// A renderer that draws a layer tree into an application-specified destination.
 API_AVAILABLE(macos(10.5), ios(2.0), tvos(9.0)) API_UNAVAILABLE(watchos)
 @interface CARenderer : NSObject
+{
+@private
+  struct CARendererPriv *_priv;
+}
 /// Creates a renderer for an OpenGL destination.
 + (CARenderer *)rendererWithCGLContext:(void *)ctx options:(nullable NSDictionary *)dict
     API_DEPRECATED("OpenGL is deprecated", macos(10.5, 10.14), macCatalyst(13.1, 13.1))
