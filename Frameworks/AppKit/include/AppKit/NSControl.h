@@ -138,6 +138,19 @@ NS_SWIFT_UI_ACTOR
 /// Draws the cell in the bounds.
 - (void)drawRect:(NSRect)dirtyRect NS_SWIFT_NAME(draw(_:));
 
+
+@end
+
+@interface NSControl (NSDeprecated)
+/// Gives the cell a number formatter with the digits given.
+- (void)setFloatingPointFormat:(BOOL)autoRange left:(NSUInteger)leftDigits right:(NSUInteger)rightDigits API_DEPRECATED("", macos(10.0,10.0));
+@end
+
+@interface NSControl (NSControlEvents)
+/// Sends the action to the target whenever one of the events happens, besides the control's own target and action. A nil target sends it along the responder chain; the target is not retained.
+- (void)addTarget:(nullable id)target action:(SEL)action forControlEvents:(NSControlEvents)controlEvents API_AVAILABLE(macos(11.0));
+/// Stops sending the action to the target for the events; a nil action stops all of the target's actions for them.
+- (void)removeTarget:(nullable id)target action:(nullable SEL)action forControlEvents:(NSControlEvents)controlEvents API_AVAILABLE(macos(11.0));
 @end
 
 NS_ASSUME_NONNULL_END
