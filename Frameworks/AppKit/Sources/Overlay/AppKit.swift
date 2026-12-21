@@ -375,6 +375,7 @@ extension AppKit::NSView {
   public struct LayoutRegion : Swift::Hashable, Swift::Equatable {
     /// The axis along which a region gives way to a rounded corner.
     public enum AdaptivityAxis : Swift::Equatable {
+      /// The region shrinks from the side to clear the corner.
       case horizontal
       case vertical
       public static func == (a: AppKit::NSView.AppKit::LayoutRegion.AppKit::AdaptivityAxis, b: AppKit::NSView.AppKit::LayoutRegion.AppKit::AdaptivityAxis) -> Swift::Bool { fatalError("not implemented") }
