@@ -54,4 +54,10 @@ NS_SWIFT_UI_ACTOR
 @property NSBorderType borderType;
 @end
 
+/// Members the SDK deprecated before Swift could call them; written in Objective-C.
+@interface NSBox (NSBoxDeprecated)
+/// Sets the title to the string less its first ampersand, which once marked a keyboard mnemonic.
+- (void)setTitleWithMnemonic:(null_unspecified NSString *)stringWithAmpersand API_DEPRECATED("", macos(10.0,10.8));
+@end
+
 NS_ASSUME_NONNULL_END
