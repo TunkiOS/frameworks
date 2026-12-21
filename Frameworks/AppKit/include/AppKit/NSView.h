@@ -113,9 +113,9 @@ NS_SWIFT_UI_ACTOR
 /// Turns the coordinate system by more degrees.
 - (void)rotateByAngle:(CGFloat)angle NS_SWIFT_NAME(rotate(byDegrees:));
 /// Whether the view or an ancestor has a frame or bounds rotation.
-@property (readonly) BOOL isRotatedFromBase;
+@property (getter=isRotatedFromBase, readonly) BOOL rotatedFromBase NS_SWIFT_NAME(isRotatedFromBase);
 /// Whether the view or an ancestor has a rotation or a bounds scale other than one.
-@property (readonly) BOOL isRotatedOrScaledFromBase;
+@property (getter=isRotatedOrScaledFromBase, readonly) BOOL rotatedOrScaledFromBase NS_SWIFT_NAME(isRotatedOrScaledFromBase);
 /// Whether y grows downward, with the origin at the top left. No by default.
 @property (readonly, getter=isFlipped) BOOL flipped NS_SWIFT_NAME(isFlipped);
 /// Whether the view paints every pixel of its frame. No by default.
