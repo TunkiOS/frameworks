@@ -15,8 +15,13 @@ static void sendDidEnd(id _Nullable delegate, SEL _Nullable selector, NSSavePane
 
 @implementation NSSavePanel (NSSavePanelFactory)
 
+/// A titled 480 by 320 point panel; +savePanel and +openPanel make theirs this way.
+- (instancetype)init {
+    return [self initWithContentRect:NSMakeRect(0, 0, 480, 320) styleMask:NSWindowStyleMaskTitled backing:NSBackingStoreBuffered defer:YES];
+}
+
 + (NSSavePanel *)savePanel {
-    return [[self alloc] initWithContentRect:NSMakeRect(0, 0, 480, 320) styleMask:NSWindowStyleMaskTitled backing:NSBackingStoreBuffered defer:YES];
+    return [[self alloc] init];
 }
 
 @end
@@ -24,7 +29,7 @@ static void sendDidEnd(id _Nullable delegate, SEL _Nullable selector, NSSavePane
 @implementation NSOpenPanel (NSOpenPanelFactory)
 
 + (NSOpenPanel *)openPanel {
-    return [[self alloc] initWithContentRect:NSMakeRect(0, 0, 480, 320) styleMask:NSWindowStyleMaskTitled backing:NSBackingStoreBuffered defer:YES];
+    return [[self alloc] init];
 }
 
 @end
