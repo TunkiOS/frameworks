@@ -133,6 +133,11 @@
 #import <AppKit/NSCustomImageRep.h>
 #import <AppKit/NSSwitch.h>
 #import <AppKit/NSSliderAccessory.h>
+#import <AppKit/NSBrowser.h>
+#import <AppKit/NSBrowserCell.h>
+#import <AppKit/NSPathComponentCell.h>
+#import <AppKit/NSPathCell.h>
+#import <AppKit/NSPathControl.h>
 #import <AppKit/AppKitPlaceholderTypes.h>
 #import <AppKit/AppKitPlaceholders.h>
 #import <AppKit/AppKitInitializers.h>
