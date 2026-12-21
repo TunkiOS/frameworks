@@ -2608,6 +2608,7 @@ extension Foundation::AttributeScopes.AppKit::AppKitAttributes {
     /// The key the attribute has in an `NSAttributedString`.
     public static var name: Swift::String { "NSBackgroundColor" }
   }
+  /// The attribute key: Which ligatures to use: 0 none, 1 the default ones, 2 all.
   @frozen public enum LigatureAttribute : Foundation::CodableAttributedStringKey {
     public typealias Value = Swift::Int
     public static var name: Swift::String { fatalError("not implemented") }
