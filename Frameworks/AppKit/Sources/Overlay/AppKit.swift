@@ -21,6 +21,7 @@ import UniformTypeIdentifiers
 import _StringProcessing
 import _SwiftConcurrencyShims
 import Darwin.Mach.message
+/// Left or right, on screen.
 @available(macCatalyst 18.0, macOS 15.0, *)
 @frozen public enum NSHorizontalDirection : Swift::Int8, Swift::CaseIterable, Swift::Codable {
   case left
