@@ -5891,8 +5891,16 @@ extension AppKit::NSPasteboard {
   }
 }
 extension AppKit::NSPasteboard {
+  /// What was found in pasteboard content for the patterns asked about. A pattern that was not
+  /// found reads as empty: an empty string or array, or nil.
   @available(macOS 15.4, *)
   public struct DetectedValues {
+    fileprivate var found: [Swift::PartialKeyPath<AppKit::NSPasteboard.AppKit::DetectedValues> : Any] = [:]
+    fileprivate init(found: [Swift::PartialKeyPath<AppKit::NSPasteboard.AppKit::DetectedValues> : Any]) { self.found = found }
+    private func list<T>(_ keyPath: Swift::PartialKeyPath<AppKit::NSPasteboard.AppKit::DetectedValues>) -> [T] {
+      (found[keyPath] as? [Any])?.compactMap { $0 as? T } ?? []
+    }
+    /// The key paths of the patterns that were found.
     public var patterns: Swift::Set<Swift::PartialKeyPath<AppKit::NSPasteboard.AppKit::DetectedValues>> {
     get { fatalError("not implemented") }
   }
