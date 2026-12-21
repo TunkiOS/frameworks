@@ -3092,8 +3092,12 @@ extension AppKit::NSImage : CoreTransferable::Transferable {
 }
 @available(macOS 14.0, *)
 extension AppKit::NSSound : CoreTransferable::Transferable {
+  /// A sound is sent as its keyed archive and read from the data of an audio file.
   public static var transferRepresentation: some CoreTransferable::TransferRepresentation {
     get {
+      DataRepresentation(exportedContentType: .audio) { sound in
+        try NSKeyedArchiver.archivedData(withRootObject: sound, requiringSecureCoding: false)
+      }
       DataRepresentation(importedContentType: .audio) { data in
         guard let sound = NSSound(data: data) else { throw CocoaError(.fileReadCorruptFile) }
         return sound
