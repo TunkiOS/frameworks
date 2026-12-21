@@ -23,7 +23,7 @@ extension SKAudioNode {
         let node = SpriteGraph.AudioNode(fileNamed: name)
         // A sound is heard from the whole scene until the app asks for positional audio.
         node.isPositional = false
-        node.owner = self
+        node.retainedOwner = self
         engineNode = node
     }
     /// Makes a node around an audio engine node; the engine node is kept but not yet played.
