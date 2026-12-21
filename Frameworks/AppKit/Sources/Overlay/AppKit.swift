@@ -3884,14 +3884,7 @@ extension AppKit::NSWindow {
       return Notification(name: name, object: message.window, userInfo: info.isEmpty ? nil : info)
     }
   }
-    public var exposedRect: Foundation::NSRect {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public init(window: AppKit::NSWindow, exposedRect: Foundation::NSRect) { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSWindow.AppKit::DidExposeMessage? { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSWindow.AppKit::DidExposeMessage) -> Foundation::Notification { fatalError("not implemented") }
-  }
+  /// The typed form of `NSWindowDidMiniaturizeNotification`: what the notification carries, as properties.
   public struct DidMiniaturizeMessage {
     public typealias Subject = AppKit::NSWindow
     public static var name: Foundation::Notification.Foundation::Name {
