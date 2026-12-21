@@ -25,6 +25,8 @@ NS_SWIFT_UI_ACTOR
 - (instancetype)initTextCell:(NSString *)string NS_DESIGNATED_INITIALIZER;
 /// Makes a cell for the image.
 - (instancetype)initImageCell:(nullable NSImage *)image NS_DESIGNATED_INITIALIZER;
+/// Makes a text field cell from an archive, with its colors, background and placeholder.
+- (instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 
 /// The color of the text: the system's control text color unless set.
 @property (nullable, copy) NSColor *textColor;
