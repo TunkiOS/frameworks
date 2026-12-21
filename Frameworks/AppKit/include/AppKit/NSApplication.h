@@ -353,4 +353,10 @@ extern void NSUpdateDynamicServices(void) API_UNAVAILABLE(macCatalyst);
 /// Performs the named service on the pasteboard's data; no application here offers services, so it returns NO, as macOS does for a service it lacks.
 extern BOOL NSPerformService(NSString *itemName, NSPasteboard * _Nullable pboard) API_UNAVAILABLE(macCatalyst);
 
+/// Makes the shared application, for a program that runs its own event loop; returns YES.
+extern BOOL NSApplicationLoad(void) API_UNAVAILABLE(macCatalyst);
+/// Makes the shared application of the Info.plist's principal class, loads
+/// the main nib or storyboard, and runs the application.
+extern int NSApplicationMain(int argc, const char * _Nonnull argv[]) API_UNAVAILABLE(macCatalyst);
+
 NS_ASSUME_NONNULL_END
