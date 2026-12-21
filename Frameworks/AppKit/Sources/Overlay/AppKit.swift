@@ -393,10 +393,28 @@ extension AppKit::NSView {
     get { _hashValue(for: self) }
   }
     }
-    public static func safeArea(cornerAdaptation: AppKit::NSView.AppKit::LayoutRegion.AppKit::AdaptivityAxis? = nil) -> AppKit::NSView.AppKit::LayoutRegion { fatalError("not implemented") }
-    public static func margins(cornerAdaptation: AppKit::NSView.AppKit::LayoutRegion.AppKit::AdaptivityAxis? = nil) -> AppKit::NSView.AppKit::LayoutRegion { fatalError("not implemented") }
-    public static func == (a: AppKit::NSView.AppKit::LayoutRegion, b: AppKit::NSView.AppKit::LayoutRegion) -> Swift::Bool { fatalError("not implemented") }
-    public func hash(into hasher: inout Swift::Hasher) { fatalError("not implemented") }
+    /// Whether the region is the safe area (or else the margins).
+    private var isSafeArea: Swift::Bool
+    /// The axis the region yields to corners along, if any.
+    private var cornerAdaptation: AppKit::NSView.AppKit::LayoutRegion.AppKit::AdaptivityAxis?
+    private init(isSafeArea: Swift::Bool, cornerAdaptation: AppKit::NSView.AppKit::LayoutRegion.AppKit::AdaptivityAxis?) {
+      self.isSafeArea = isSafeArea
+      self.cornerAdaptation = cornerAdaptation
+    }
+    /// The view's safe area, clear of corners along the axis given.
+    public static func safeArea(cornerAdaptation: AppKit::NSView.AppKit::LayoutRegion.AppKit::AdaptivityAxis? = nil) -> AppKit::NSView.AppKit::LayoutRegion { Self(isSafeArea: true, cornerAdaptation: cornerAdaptation) }
+    /// The view's margins, clear of corners along the axis given.
+    public static func margins(cornerAdaptation: AppKit::NSView.AppKit::LayoutRegion.AppKit::AdaptivityAxis? = nil) -> AppKit::NSView.AppKit::LayoutRegion { Self(isSafeArea: false, cornerAdaptation: cornerAdaptation) }
+    /// Whether both name the same area with the same corner adaptation.
+    public static func == (a: AppKit::NSView.AppKit::LayoutRegion, b: AppKit::NSView.AppKit::LayoutRegion) -> Swift::Bool {
+      a.isSafeArea == b.isSafeArea && a.cornerAdaptation == b.cornerAdaptation
+    }
+    /// Feeds the area and the corner adaptation to the hasher.
+    public func hash(into hasher: inout Swift::Hasher) {
+      hasher.combine(isSafeArea)
+      hasher.combine(cornerAdaptation)
+    }
+    /// The hash of the region.
     public var hashValue: Swift::Int {
     get { fatalError("not implemented") }
   }
