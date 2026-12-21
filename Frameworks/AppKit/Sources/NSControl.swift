@@ -12,10 +12,13 @@ private enum CellClassTable {
     nonisolated(unsafe) static var entries: [ObjectIdentifier: AnyClass?] = [:]
 }
 
-/// The cell class of a control class that nobody set one on: a button's is a button cell and a text field's a text field cell.
+/// The cell class of a control class that nobody set one on: a button's is a button cell, a text field's a text field cell, and a slider, a stepper and a level indicator have theirs.
 private func defaultCellClass(of kind: AnyClass) -> AnyClass? {
     if kind is NSButton.Type { return NSButtonCell.self }
     if kind is NSTextField.Type { return NSTextFieldCell.self }
+    if kind is NSSlider.Type { return NSSliderCell.self }
+    if kind is NSStepper.Type { return NSStepperCell.self }
+    if kind is NSLevelIndicator.Type { return NSLevelIndicatorCell.self }
     return nil
 }
 
