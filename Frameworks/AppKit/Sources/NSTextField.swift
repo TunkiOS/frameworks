@@ -256,5 +256,8 @@ extension NSTextField {
             userChanged(to: fieldSelectsAll ? typed : stringValue + typed)
         }
     }
+
+    /// Makes a field from an archive, with the text field cell it was archived with.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
 }
 #endif
