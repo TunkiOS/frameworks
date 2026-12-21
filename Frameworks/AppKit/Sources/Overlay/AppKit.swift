@@ -1308,8 +1308,14 @@ extension AppKit::NSCursor {
     nonisolated public static var allCases: [AppKit::NSCursor.AppKit::FrameResizeDirection] {
     get { [.inward, .outward] }
   }
+    /// 1 for inward, 2 for outward.
     public var rawValue: Swift::Int8 {
-    get { fatalError("not implemented") }
+    get {
+      switch self {
+      case .inward: 1
+      case .outward: 2
+      }
+    }
   }
   }
   public class func frameResize(position: AppKit::NSCursor.AppKit::FrameResizePosition, directions: AppKit::NSCursor.AppKit::FrameResizeDirection.AppKit::Set) -> AppKit::NSCursor { fatalError("not implemented") }
