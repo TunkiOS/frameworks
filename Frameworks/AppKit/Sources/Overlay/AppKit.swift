@@ -2676,6 +2676,7 @@ extension Foundation::AttributeScopes.AppKit::AppKitAttributes {
     /// The key the attribute has in an `NSAttributedString`.
     public static var name: Swift::String { "NSShadow" }
   }
+  /// The attribute key: A text effect, such as letterpress.
   @frozen public enum TextEffectAttribute : Foundation::CodableAttributedStringKey {
     public typealias Value = Foundation::NSAttributedString.AppKit::TextEffectStyle
     public static var name: Swift::String { fatalError("not implemented") }
