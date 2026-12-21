@@ -2,6 +2,9 @@
 #import <AppKit/NSEvent.h>
 
 @class NSImage;
+#if TARGET_OS_IPHONE
+@class UIImage;
+#endif
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -15,7 +18,11 @@ NS_SWIFT_UI_ACTOR
 /// Makes a cursor that shows the image with the hot spot, in the image's coordinates from its top left, at the pointer.
 - (instancetype)initWithImage:(NSImage *)newImage hotSpot:(NSPoint)point NS_DESIGNATED_INITIALIZER;
 /// The image the cursor shows; an empty one for the standard shapes.
+#if !TARGET_OS_IPHONE
 @property (readonly, strong) NSImage *image;
+#else
+@property (readonly, strong) UIImage *image;
+#endif
 /// The point of the image that sits at the pointer.
 @property (readonly) NSPoint hotSpot;
 
