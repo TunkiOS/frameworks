@@ -40,5 +40,8 @@ extension NSTableCellView {
 
     /// Nothing to reset.
     @objc public override func prepareForReuse() {}
+
+    /// No drag image parts.
+    @objc var draggingImageComponents: [NSDraggingImageComponent] { [] }
 }
 #endif
