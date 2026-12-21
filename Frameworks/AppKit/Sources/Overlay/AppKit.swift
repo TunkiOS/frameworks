@@ -2976,6 +2976,7 @@ extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Sel
 }
 @available(macOS 27.0, *)
 extension AppKit::NSFont {
+  /// The typed form of `NSFontSetChangedNotification`: what the notification carries, as properties.
   public struct FontSetChangedMessage {
     public static var name: Foundation::Notification.Foundation::Name {
     get { fatalError("not implemented") }
