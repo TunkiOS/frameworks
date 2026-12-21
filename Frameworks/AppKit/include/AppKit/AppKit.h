@@ -138,6 +138,12 @@
 #import <AppKit/NSPathComponentCell.h>
 #import <AppKit/NSPathCell.h>
 #import <AppKit/NSPathControl.h>
+#import <AppKit/NSAnimation.h>
+#import <AppKit/NSAnimationContext.h>
+#import <AppKit/NSGestureRecognizer.h>
+#import <AppKit/NSDraggingItem.h>
+#import <AppKit/NSDrawer.h>
+#import <AppKit/NSGlassEffectView.h>
 #import <AppKit/AppKitPlaceholderTypes.h>
 #import <AppKit/AppKitPlaceholders.h>
 #import <AppKit/AppKitInitializers.h>
