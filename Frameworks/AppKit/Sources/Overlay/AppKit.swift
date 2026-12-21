@@ -205,6 +205,7 @@ extension AppKit::NSTextView {
     @available(macOS 27.0, *)
     public typealias Subject = AppKit::NSText
   }
+  /// The typed form of `NSTextDidEndEditingNotification`: what the notification carries, as properties.
   public struct DidEndEditingMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = AppKit::NSText
     public static var name: Foundation::Notification.Foundation::Name {
