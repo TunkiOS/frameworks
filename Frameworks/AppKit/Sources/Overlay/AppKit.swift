@@ -995,11 +995,24 @@ public struct NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifier
 }
 @available(macOS 10.15.1, *)
 extension AppKit::NSDiffableDataSourceSnapshot : Swift::_ObjectiveCBridgeable {
-  @_semantics("convertToObjectiveC") public func _bridgeToObjectiveC() -> AppKit::NSDiffableDataSourceSnapshotReference { fatalError("not implemented") }
-  public static func _forceBridgeFromObjectiveC(_ input: AppKit::NSDiffableDataSourceSnapshotReference, result: inout AppKit::NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType>?) { fatalError("not implemented") }
-  public static func _conditionallyBridgeFromObjectiveC(_ input: AppKit::NSDiffableDataSourceSnapshotReference, result: inout AppKit::NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType>?) -> Swift::Bool { fatalError("not implemented") }
-  @_effects(readonly) public static func _unconditionallyBridgeFromObjectiveC(_ snapshot: AppKit::NSDiffableDataSourceSnapshotReference?) -> AppKit::NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType> { fatalError("not implemented") }
-  @available(macOS 10.15.1, *)
+  /// A copy of the snapshot as the Objective-C class.
+  @_semantics("convertToObjectiveC") public func _bridgeToObjectiveC() -> AppKit::NSDiffableDataSourceSnapshotReference {
+    reference.copy() as! AppKit::NSDiffableDataSourceSnapshotReference
+  }
+  /// The snapshot of a copy of the Objective-C one.
+  public static func _forceBridgeFromObjectiveC(_ input: AppKit::NSDiffableDataSourceSnapshotReference, result: inout AppKit::NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType>?) {
+    result = _unconditionallyBridgeFromObjectiveC(input)
+  }
+  /// The snapshot of a copy of the Objective-C one; always succeeds.
+  public static func _conditionallyBridgeFromObjectiveC(_ input: AppKit::NSDiffableDataSourceSnapshotReference, result: inout AppKit::NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType>?) -> Swift::Bool {
+    result = _unconditionallyBridgeFromObjectiveC(input)
+    return true
+  }
+  /// The snapshot of a copy of the Objective-C one; an empty snapshot for nil.
+  @_effects(readonly) public static func _unconditionallyBridgeFromObjectiveC(_ snapshot: AppKit::NSDiffableDataSourceSnapshotReference?) -> AppKit::NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType> {
+    guard let snapshot else { return Self() }
+    return Self(reference: snapshot.copy() as! AppKit::NSDiffableDataSourceSnapshotReference)
+  }
   public typealias _ObjectiveCType = AppKit::NSDiffableDataSourceSnapshotReference
 }
 @available(macOS 27.0, *)
