@@ -5701,7 +5701,7 @@ extension AppKit::NSTextSuggestionsDelegate {
   @_Concurrency::MainActor public func textField(_ textField: AppKit::NSTextField, textCompletionFor item: Self.Item) -> Swift::String? { item.title }
   /// Does nothing when a suggestion is chosen.
   @available(macOS 15.0, *)
-  @_Concurrency::MainActor public func textField(_ textField: AppKit::NSTextField, didSelect item: Self.Item) { fatalError("not implemented") }
+  @_Concurrency::MainActor public func textField(_ textField: AppKit::NSTextField, didSelect item: Self.Item) {}
 }
 extension AppKit::NSTextSuggestionsDelegate where Self.SuggestionItemType : Swift::Hashable {
   @available(macOS 15.0, *)
