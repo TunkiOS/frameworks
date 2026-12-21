@@ -3746,8 +3746,9 @@ extension AppKit::NSTextInputContext {
   /// The typed form of `NSTextInputContextKeyboardSelectionDidChangeNotification`: what the notification carries, as properties.
   public struct KeyboardSelectionDidChangeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = AppKit::NSTextInputContext
+    /// The name of the notification this message is posted as.
     public static var name: Foundation::Notification.Foundation::Name {
-    get { fatalError("not implemented") }
+    get { Notification.Name("NSTextInputContextKeyboardSelectionDidChangeNotification") }
   }
     public init() { fatalError("not implemented") }
     @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSTextInputContext.AppKit::KeyboardSelectionDidChangeMessage? { fatalError("not implemented") }
