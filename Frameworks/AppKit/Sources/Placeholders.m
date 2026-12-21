@@ -2598,21 +2598,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @implementation NSSlider
 @end
 
-@implementation NSStackView
-+ (nonnull instancetype)stackViewWithViews:(nonnull NSArray<NSView *> *)views { AppKitPlaceholder(__func__); }
-- (void)setCustomSpacing:(CGFloat)spacing afterView:(nonnull NSView *)view { AppKitPlaceholder(__func__); }
-- (CGFloat)customSpacingAfterView:(nonnull NSView *)view { AppKitPlaceholder(__func__); }
-- (void)addArrangedSubview:(nonnull NSView *)view { AppKitPlaceholder(__func__); }
-- (void)insertArrangedSubview:(nonnull NSView *)view atIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
-- (void)removeArrangedSubview:(nonnull NSView *)view { AppKitPlaceholder(__func__); }
-- (void)setVisibilityPriority:(NSStackViewVisibilityPriority)priority forView:(nonnull NSView *)view { AppKitPlaceholder(__func__); }
-- (NSStackViewVisibilityPriority)visibilityPriorityForView:(nonnull NSView *)view { AppKitPlaceholder(__func__); }
-- (NSLayoutPriority)clippingResistancePriorityForOrientation:(NSLayoutConstraintOrientation)orientation { AppKitPlaceholder(__func__); }
-- (void)setClippingResistancePriority:(NSLayoutPriority)clippingResistancePriority forOrientation:(NSLayoutConstraintOrientation)orientation { AppKitPlaceholder(__func__); }
-- (NSLayoutPriority)huggingPriorityForOrientation:(NSLayoutConstraintOrientation)orientation { AppKitPlaceholder(__func__); }
-- (void)setHuggingPriority:(NSLayoutPriority)huggingPriority forOrientation:(NSLayoutConstraintOrientation)orientation { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSSwitch
 @end
 
@@ -5668,17 +5653,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @implementation NSSplitViewController (AppKitPlaceholders)
 - (void)toggleSidebar:(nullable id)sender { AppKitPlaceholder(__func__); }
 - (void)toggleInspector:(nullable id)sender { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSStackView (AppKitPlaceholders)
-- (void)addView:(nonnull NSView *)view inGravity:(NSStackViewGravity)gravity { AppKitPlaceholder(__func__); }
-- (void)insertView:(nonnull NSView *)view atIndex:(NSUInteger)index inGravity:(NSStackViewGravity)gravity { AppKitPlaceholder(__func__); }
-- (void)removeView:(nonnull NSView *)view { AppKitPlaceholder(__func__); }
-- (nonnull NSArray<__kindof NSView *> *)viewsInGravity:(NSStackViewGravity)gravity { AppKitPlaceholder(__func__); }
-- (void)setViews:(nonnull NSArray<NSView *> *)views inGravity:(NSStackViewGravity)gravity { AppKitPlaceholder(__func__); }
-- (NSArray<__kindof NSView *> *)views { AppKitPlaceholder(__func__); }
-- (BOOL)hasEqualSpacing { AppKitPlaceholder(__func__); }
-- (void)setHasEqualSpacing:(BOOL)value { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSStatusItem (AppKitPlaceholders)

@@ -303,7 +303,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSSplitViewController;
 @class NSSplitViewItem;
 @class NSSplitViewItemAccessoryViewController;
-@class NSStackView;
 @class NSStatusBar;
 @class NSStatusBarButton;
 @class NSStatusItem;

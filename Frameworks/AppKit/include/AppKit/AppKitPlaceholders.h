@@ -6423,30 +6423,6 @@ __attribute__((swift_name("NSSharingServicePicker.CollaborationModeRestriction")
 @property NSTintProminence tintProminence;
 @end
 
-@interface NSStackView : NSView
-+ (nonnull instancetype)stackViewWithViews:(nonnull NSArray<NSView *> *)views;
-@property(weak, nullable) id<NSStackViewDelegate> delegate;
-@property NSUserInterfaceLayoutOrientation orientation;
-@property NSLayoutAttribute alignment;
-@property NSEdgeInsets edgeInsets;
-@property NSStackViewDistribution distribution;
-@property CGFloat spacing;
-- (void)setCustomSpacing:(CGFloat)spacing afterView:(nonnull NSView *)view;
-- (CGFloat)customSpacingAfterView:(nonnull NSView *)view;
-@property BOOL detachesHiddenViews;
-@property(readonly, copy) NSArray<__kindof NSView *> *arrangedSubviews;
-- (void)addArrangedSubview:(nonnull NSView *)view;
-- (void)insertArrangedSubview:(nonnull NSView *)view atIndex:(NSInteger)index;
-- (void)removeArrangedSubview:(nonnull NSView *)view;
-@property(readonly, copy) NSArray<__kindof NSView *> * _Nonnull detachedViews;
-- (void)setVisibilityPriority:(NSStackViewVisibilityPriority)priority forView:(nonnull NSView *)view;
-- (NSStackViewVisibilityPriority)visibilityPriorityForView:(nonnull NSView *)view;
-- (NSLayoutPriority)clippingResistancePriorityForOrientation:(NSLayoutConstraintOrientation)orientation;
-- (void)setClippingResistancePriority:(NSLayoutPriority)clippingResistancePriority forOrientation:(NSLayoutConstraintOrientation)orientation;
-- (NSLayoutPriority)huggingPriorityForOrientation:(NSLayoutConstraintOrientation)orientation;
-- (void)setHuggingPriority:(NSLayoutPriority)huggingPriority forOrientation:(NSLayoutConstraintOrientation)orientation;
-@end
-
 @protocol NSStackViewDelegate<NSObject>
 @optional
 - (void)stackView:(nonnull NSStackView *)stackView willDetachViews:(nonnull NSArray<NSView *> *)views;
@@ -11007,16 +10983,6 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @interface NSSplitViewController (AppKitPlaceholders)
 - (void)toggleSidebar:(nullable id)sender;
 - (void)toggleInspector:(nullable id)sender;
-@end
-
-@interface NSStackView (AppKitPlaceholders)
-- (void)addView:(nonnull NSView *)view inGravity:(NSStackViewGravity)gravity;
-- (void)insertView:(nonnull NSView *)view atIndex:(NSUInteger)index inGravity:(NSStackViewGravity)gravity;
-- (void)removeView:(nonnull NSView *)view;
-- (nonnull NSArray<__kindof NSView *> *)viewsInGravity:(NSStackViewGravity)gravity;
-- (void)setViews:(nonnull NSArray<NSView *> *)views inGravity:(NSStackViewGravity)gravity;
-@property(readonly, copy) NSArray<__kindof NSView *> * _Nonnull views;
-@property BOOL hasEqualSpacing;
 @end
 
 @interface NSStatusItem (AppKitPlaceholders)
