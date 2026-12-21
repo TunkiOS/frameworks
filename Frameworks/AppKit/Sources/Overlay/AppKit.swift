@@ -5553,7 +5553,7 @@ extension AppKit::NSSuggestionItem : Swift::Hashable where SuggestionItemType : 
   }
   /// The hash of what `==` compares.
   public var hashValue: Swift::Int {
-    get { fatalError("not implemented") }
+    get { _hashValue(for: self) }
   }
 }
 @available(macOS 15.0, *)
