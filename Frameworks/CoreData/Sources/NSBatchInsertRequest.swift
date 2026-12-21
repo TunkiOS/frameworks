@@ -93,4 +93,15 @@ extension NSBatchInsertRequest {
         storedObjects = nil
         storedManagedObjectHandler = handler
     }
+
+    /// A request with the same entity, objects, handlers and result type.
+    public override func copy(with zone: NSZone? = nil) -> Any {
+        let copy = storedEntity.map { NSBatchInsertRequest(entity: $0, objects: []) }
+            ?? NSBatchInsertRequest(entityName: storedEntityName, objects: [])
+        copy.storedObjects = storedObjects
+        copy.storedDictionaryHandler = storedDictionaryHandler
+        copy.storedManagedObjectHandler = storedManagedObjectHandler
+        copy.storedResultType = storedResultType
+        return copy
+    }
 }
