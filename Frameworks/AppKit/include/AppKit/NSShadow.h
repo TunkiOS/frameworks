@@ -17,7 +17,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// How far the shadow's edge is blurred, in points.
 @property CGFloat shadowBlurRadius;
 /// The shadow's color; nil leaves a context with no shadow color.
-@property (nullable, copy) NSColor *shadowColor;
+@property (nullable, copy) NSColor *shadowColor API_UNAVAILABLE(macCatalyst);
 
 /// Makes the shadow the current context's, for what is drawn from now on until the graphics state is restored.
 - (void)set;
