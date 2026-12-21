@@ -120,7 +120,7 @@ NS_SWIFT_UI_ACTOR
 /// Sets how long the knob is along the track.
 - (void)setKnobThickness:(CGFloat)thickness;
 /// The color of the filled part of the track, or nil for the default.
-@property (nullable, copy) NSColor *trackFillColor;
+@property (nullable, copy) NSColor *trackFillColor API_UNAVAILABLE(macCatalyst);
 /// A slider takes the click that brings its window forward.
 - (BOOL)acceptsFirstMouse:(nullable NSEvent *)event;
 
