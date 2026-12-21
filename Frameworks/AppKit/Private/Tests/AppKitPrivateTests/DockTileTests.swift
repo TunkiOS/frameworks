@@ -16,7 +16,7 @@ private final class RecordingSink: DockTileSink {
     func dockMenuChanged() { events.append("menu") }
 }
 
-@Suite("Dock tile") struct DockTileTests {
+@Suite("Dock tile", .serialized) struct DockTileTests {
     @Test func silentByDefault() {
         #expect(DockTileSinks.current is SilentDockTileSink)
     }
