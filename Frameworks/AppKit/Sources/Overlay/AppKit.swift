@@ -5940,8 +5940,9 @@ extension AppKit::NSPasteboard {
     public var shipmentTrackingNumbers: [DataDetection::DDMatchShipmentTrackingNumber] {
     get { list(\.shipmentTrackingNumbers) }
   }
+    /// The flight numbers found.
     public var flightNumbers: [DataDetection::DDMatchFlightNumber] {
-    get { fatalError("not implemented") }
+    get { list(\.flightNumbers) }
   }
     public var moneyAmounts: [DataDetection::DDMatchMoneyAmount] {
     get { fatalError("not implemented") }
