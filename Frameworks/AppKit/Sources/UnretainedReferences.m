@@ -33,16 +33,24 @@
 
 @interface NSLayoutManager (UnretainedStorage)
 @property (nullable, weak, setter=set_compatManagerTextStorage:) NSTextStorage *_compatManagerTextStorage;
+@property (nullable, readonly, weak) NSTextView *_compatManagerFirstTextView;
 @end
 
 @interface NSTextContainer (UnretainedStorage)
 @property (nullable, weak, setter=set_compatContainerLayoutManager:) NSLayoutManager *_compatContainerLayoutManager;
+@property (nullable, readonly, weak) NSTextLayoutManager *_compatContainerTextLayoutManager;
+@end
+
+@interface NSTextLayoutManager (UnretainedStorage)
+@property (nullable, readonly, weak) NSTextContentManager *_compatLayoutContentManager;
 @end
 
 @interface NSTextView (UnretainedStorage)
 @property (nullable, strong, setter=set_compatViewTextContainer:) NSTextContainer *_compatViewTextContainer;
 @property (nullable, readonly) NSLayoutManager *_compatViewLayoutManager;
 @property (nullable, readonly) NSTextStorage *_compatViewTextStorage;
+@property (nullable, readonly, weak) NSTextLayoutManager *_compatViewTextLayoutManager;
+@property (nullable, readonly, weak) NSTextContentStorage *_compatViewTextContentStorage;
 @end
 
 @implementation NSApplication (UnretainedReferences)
@@ -85,11 +93,18 @@
 @implementation NSLayoutManager (UnretainedReferences)
 - (NSTextStorage *)textStorage { return self._compatManagerTextStorage; }
 - (void)setTextStorage:(NSTextStorage *)textStorage { self._compatManagerTextStorage = textStorage; }
+- (NSTextView *)firstTextView { return self._compatManagerFirstTextView; }
+- (NSTextView *)textViewForBeginningOfSelection { return self._compatManagerFirstTextView; }
 @end
 
 @implementation NSTextContainer (UnretainedReferences)
 - (NSLayoutManager *)layoutManager { return self._compatContainerLayoutManager; }
 - (void)setLayoutManager:(NSLayoutManager *)layoutManager { self._compatContainerLayoutManager = layoutManager; }
+- (NSTextLayoutManager *)textLayoutManager { return self._compatContainerTextLayoutManager; }
+@end
+
+@implementation NSTextLayoutManager (UnretainedReferences)
+- (NSTextContentManager *)textContentManager { return self._compatLayoutContentManager; }
 @end
 
 @implementation NSTextView (UnretainedReferences)
@@ -97,5 +112,7 @@
 - (void)setTextContainer:(NSTextContainer *)textContainer { self._compatViewTextContainer = textContainer; }
 - (NSLayoutManager *)layoutManager { return self._compatViewLayoutManager; }
 - (NSTextStorage *)textStorage { return self._compatViewTextStorage; }
+- (NSTextLayoutManager *)textLayoutManager { return self._compatViewTextLayoutManager; }
+- (NSTextContentStorage *)textContentStorage { return self._compatViewTextContentStorage; }
 @end
 #endif
