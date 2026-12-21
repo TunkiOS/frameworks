@@ -4046,18 +4046,7 @@ extension AppKit::NSWindow {
       return Notification(name: name, object: message.window, userInfo: info.isEmpty ? nil : info)
     }
   }
-    public var oldScaleFactor: CoreFoundation::CGFloat? {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public var oldColorSpace: AppKit::NSColorSpace? {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public init(window: AppKit::NSWindow, oldScaleFactor: CoreFoundation::CGFloat? = nil, oldColorSpace: AppKit::NSColorSpace? = nil) { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSWindow.AppKit::DidChangeBackingPropertiesMessage? { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSWindow.AppKit::DidChangeBackingPropertiesMessage) -> Foundation::Notification { fatalError("not implemented") }
-  }
+  /// The typed form of `NSWindowDidChangeScreenProfileNotification`: what the notification carries, as properties.
   public struct DidChangeScreenProfileMessage {
     public typealias Subject = AppKit::NSWindow
     public static var name: Foundation::Notification.Foundation::Name {
