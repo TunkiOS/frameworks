@@ -23,7 +23,6 @@ final class ViewExtras {
     var toolTip: String?
     var trackingRects: [(tag: Int, area: NSTrackingArea)] = []
     var gestureRecognizers: [NSGestureRecognizer] = []
-    var touchTypes = NSTouch.TouchTypeMask.direct
     var fullScreen: (window: NSWindow, frame: NSRect, superview: NSView?, windowFrame: NSRect)?
     /// The rectangle getRectsBeingDrawn:count: hands out, which stays valid while the view lives.
     let drawnRect = UnsafeMutablePointer<NSRect>.allocate(capacity: 1)
@@ -388,13 +387,6 @@ extension NSView {
     }
 }
 
-@objc(NSTouchBar) @implementation
-extension NSView {
-    @objc var allowedTouchTypes: NSTouch.TouchTypeMask {
-        get { extras.touchTypes }
-        set { extras.touchTypes = newValue }
-    }
-}
 /// Runs a drag for the Objective-C dragImage:at:offset:event:pasteboard:source:slideBack:, which Swift cannot implement.
 @_cdecl("_AppKitViewDragImage")
 func _AppKitViewDragImage(_ view: NSView, _ image: NSImage, _ location: NSPoint, _ offset: NSSize, _ event: NSEvent,
