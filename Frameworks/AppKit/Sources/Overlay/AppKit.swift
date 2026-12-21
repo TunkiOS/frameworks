@@ -3468,9 +3468,11 @@ extension AppKit::NSTableView {
       return Notification(name: name, object: message.tableView, userInfo: info.isEmpty ? nil : info)
     }
   }
-    public var tableColumn: AppKit::NSTableColumn {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+  /// The typed form of `NSTableViewSelectionIsChangingNotification`: what the notification carries, as properties.
+  public struct SelectionIsChangingMessage {
+    /// The name of the notification this message is posted as.
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { Notification.Name("NSTableViewSelectionIsChangingNotification") }
   }
     public var oldWidth: CoreFoundation::CGFloat {
     get { fatalError("not implemented") }
