@@ -61,8 +61,14 @@ import Darwin.Mach.message
   nonisolated public static var allCases: [AppKit::NSHorizontalDirection] {
     get { [.left, .right] }
   }
+  /// 0 for left, 1 for right.
   public var rawValue: Swift::Int8 {
-    get { fatalError("not implemented") }
+    get {
+      switch self {
+      case .left: 0
+      case .right: 1
+      }
+    }
   }
 }
 extension AppKit::NSHorizontalDirection.AppKit::Set {
