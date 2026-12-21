@@ -29,6 +29,16 @@ final class BoxState {
 extension NSBox {
     @nonobjc final let boxState = BoxState()
 
+    /// Makes a box from an archive: its content view ("NSContentView"), or an
+    /// empty one as a new box has.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        let content = coder.decodeObject(forKey: "NSContentView") as? NSView ?? NSView(frame: NSRect(origin: .zero, size: frame.size))
+        if content.superview == nil { content.autoresizingMask = [.width, .height] }
+        boxState.contentView = content
+        if content.superview !== self { addSubview(content) }
+    }
+
     @objc(initWithFrame:) override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
         let content = NSView(frame: NSRect(origin: .zero, size: frameRect.size))
