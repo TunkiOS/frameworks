@@ -29,9 +29,9 @@ NS_SWIFT_UI_ACTOR
 - (instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 
 /// The color of the text: the system's control text color unless set.
-@property (nullable, copy) NSColor *textColor;
+@property (nullable, copy) NSColor *textColor API_UNAVAILABLE(macCatalyst);
 /// The color of the background: the system's text background color unless set.
-@property (nullable, copy) NSColor *backgroundColor;
+@property (nullable, copy) NSColor *backgroundColor API_UNAVAILABLE(macCatalyst);
 /// Whether the background is drawn.
 @property BOOL drawsBackground;
 /// Text shown in gray while the cell is empty, or nil.
