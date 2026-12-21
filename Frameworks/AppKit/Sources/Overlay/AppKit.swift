@@ -3204,8 +3204,9 @@ extension AppKit::NSScroller {
 }
 @available(macOS 27.0, *)
 extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSScroller.AppKit::PreferredScrollerStyleDidChangeMessage> {
+  /// Identifies the message when observing or listing messages.
   @_alwaysEmitIntoClient public static var preferredScrollerStyleDidChange: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSScroller.AppKit::PreferredScrollerStyleDidChangeMessage> {
-    get { fatalError("not implemented") }
+    get { .init() }
   }
 }
 @available(macOS 27.0, *)
