@@ -17,6 +17,9 @@ extension NSMenuItemCell {
     /// Makes a cell with no item, titled with the text.
     @objc(initTextCell:) override init(textCell string: String) { super.init(textCell: string) }
 
+    /// Makes a menu item cell from an archive.
+    @objc(initWithCoder:) public required init(coder: NSCoder) { super.init(coder: coder) }
+
     /// The item; setting one marks the sizes out of date.
     @objc var menuItem: NSMenuItem? {
         get { itemCellItem }
