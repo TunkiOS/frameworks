@@ -237,19 +237,10 @@ extension AppKit::NSTextView {
     public static var name: Foundation::Notification.Foundation::Name {
     get { Notification.Name("NSTextDidChangeNotification") }
   }
-    public init(text: AppKit::NSText, textMovement: Swift::Int? = nil) { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSTextView.AppKit::DidEndEditingMessage? { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSTextView.AppKit::DidEndEditingMessage) -> Foundation::Notification { fatalError("not implemented") }
-  }
-  public struct DidChangeMessage {
-    public static var name: Foundation::Notification.Foundation::Name {
-    get { fatalError("not implemented") }
-  }
-    public var text: AppKit::NSText {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public init(text: AppKit::NSText) { fatalError("not implemented") }
+    /// The text object the notification is about.
+    public var text: AppKit::NSText
+    /// A message with these values.
+    public init(text: AppKit::NSText) { self.text = text }
     @available(macOS 27.0, *)
     public typealias Subject = AppKit::NSText
   }
