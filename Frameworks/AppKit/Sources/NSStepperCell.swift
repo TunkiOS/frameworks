@@ -17,6 +17,12 @@ extension NSStepperCell {
     }
     private var stepperAutorepeat = true
 
+    /// Makes a stepper cell from an archive.
+    @objc(initWithCoder:) public required init(coder: NSCoder) {
+        super.init(coder: coder)
+        setUpStepper()
+    }
+
     /// Makes a stepper cell.
     @objc override init() {
         super.init()
