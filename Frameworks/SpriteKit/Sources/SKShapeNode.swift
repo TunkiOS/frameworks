@@ -146,7 +146,7 @@ extension SKShapeNode {
     /// Replaces the engine node with a shape node.
     @nonobjc final fileprivate func install() {
         let node = SKShapeEngineNode()
-        node.owner = self
+        node.retainedOwner = self
         engineNode = node
     }
 
