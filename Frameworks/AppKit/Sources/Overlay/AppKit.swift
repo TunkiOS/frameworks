@@ -5281,7 +5281,10 @@ extension AppKit::NSImageView {
   }
   /// Stops the effects of the effect's kind on the image.
   @available(macOS 14.0, *)
-  @_Concurrency::MainActor @preconcurrency public func removeSymbolEffect(ofType effect: some Symbols.SymbolEffect & Symbols.DiscreteSymbolEffect, options: Symbols::SymbolEffectOptions = .default, animated: Swift::Bool = true) { fatalError("not implemented") }
+  @_Concurrency::MainActor @preconcurrency public func removeSymbolEffect(ofType effect: some Symbols.SymbolEffect & Symbols.DiscreteSymbolEffect, options: Symbols::SymbolEffectOptions = .default, animated: Swift::Bool = true) {
+    removeSymbolEffect(ofType: symbolEffectObject(effect), options: symbolEffectOptionsObject(options), animated: animated)
+  }
+  /// Stops the effects of the effect's kind on the image.
   @available(macOS 14.0, *)
   @_Concurrency::MainActor @preconcurrency public func removeSymbolEffect(ofType effect: some Symbols.SymbolEffect & Symbols.IndefiniteSymbolEffect, options: Symbols::SymbolEffectOptions = .default, animated: Swift::Bool = true) { fatalError("not implemented") }
   @available(macOS 14.0, *)
