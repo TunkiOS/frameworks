@@ -5,6 +5,7 @@
 #import <AppKit/NSResponder.h>
 #import <AppKit/NSScreen.h>
 #import <AppKit/NSColor.h>
+#import <AppKit/NSPasteboard.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -448,6 +449,152 @@ NS_SWIFT_UI_ACTOR
 /// Deletes a saved frame.
 + (void)removeFrameUsingName:(NSWindowFrameAutosaveName)name NS_SWIFT_NAME(removeFrame(usingName:));
 
+@end
+
+@class NSButton, NSButtonCell, NSColorSpace, NSGraphicsContext, NSWindowTabGroup;
+@protocol NSWindowRestoration;
+
+@interface NSWindow (NSWindowMore)
+/// Sets the title to the file's path and keeps it as the represented file.
+- (void)setTitleWithRepresentedFilename:(NSString *)filename;
+/// Moves and resizes the window, at once whatever the animation flag.
+- (void)setFrame:(NSRect)frameRect display:(BOOL)displayFlag animate:(BOOL)animateFlag;
+/// Tells the delegate and observers that the window updated.
+- (void)update;
+/// Whether the window fills its screen's visible area.
+@property (getter=isZoomed, readonly) BOOL zoomed;
+/// Fills the screen's visible area, or goes back to the frame it had before.
+- (void)zoom:(nullable id)sender;
+/// Sets the thickness of the border along an edge, never below zero.
+- (void)setContentBorderThickness:(CGFloat)thickness forEdge:(NSRectEdge)edge API_AVAILABLE(macos(10.5));
+/// The thickness of the border along an edge; 0 until set.
+- (CGFloat)contentBorderThicknessForEdge:(NSRectEdge)edge API_AVAILABLE(macos(10.5));
+/// Sets whether the border along an edge follows the views; yes until set.
+- (void)setAutorecalculatesContentBorderThickness:(BOOL)flag forEdge:(NSRectEdge)edge API_AVAILABLE(macos(10.5));
+/// Whether the border along an edge follows the views.
+- (BOOL)autorecalculatesContentBorderThicknessForEdge:(NSRectEdge)edge API_AVAILABLE(macos(10.5));
+/// Takes the window off screen for NSWindowOut, else brings it to the front.
+- (void)orderWindow:(NSWindowOrderingMode)place relativeTo:(NSInteger)otherWin;
+/// The title shown when the window is minimized; the window's title until set.
+@property (null_resettable, copy) NSString *miniwindowTitle;
+/// Whether a modal run of the window keeps the application from quitting; yes until set.
+@property BOOL preventsApplicationTerminationWhenModal API_AVAILABLE(macos(10.6));
+/// The rectangle with its edges moved onto whole pixels of the window by the options.
+- (NSRect)backingAlignedRect:(NSRect)rect options:(NSAlignmentOptions)options API_AVAILABLE(macos(10.7));
+/// The deepest the window's backing store may be; 0 for the default.
+@property NSWindowDepth depthLimit;
+/// The screen the window is on, or the main one.
+@property (nullable, readonly, strong) NSScreen *deepestScreen;
+/// Recomputes the shadow; there is nothing to recompute here.
+- (void)invalidateShadow;
+/// Covers the screen with the window, or brings it back.
+- (void)toggleFullScreen:(nullable id)sender API_AVAILABLE(macos(10.7));
+/// The description of the window's screen.
+@property (readonly, copy) NSDictionary<NSDeviceDescriptionKey, id> *deviceDescription;
+/// A standard title bar button for the style; none here.
++ (nullable NSButton *)standardWindowButton:(NSWindowButton)b forStyleMask:(NSWindowStyleMask)styleMask;
+/// The window's standard title bar button; none here.
+- (nullable NSButton *)standardWindowButton:(NSWindowButton)b;
+/// The colour space of the window; none until set.
+@property (nullable, strong) NSColorSpace *colorSpace API_AVAILABLE(macos(10.6));
+/// Visible when the window is shown and not minimized, else nothing.
+@property (readonly) NSWindowOcclusionState occlusionState API_AVAILABLE(macos(10.9));
+/// The line under the title bar.
+@property NSTitlebarSeparatorStyle titlebarSeparatorStyle API_AVAILABLE(macos(11.0));
+/// Gives the keyboard to the key view after the first responder.
+- (void)selectNextKeyView:(nullable id)sender;
+/// Gives the keyboard to the key view before the first responder.
+- (void)selectPreviousKeyView:(nullable id)sender;
+/// Gives the keyboard to the key view after the view.
+- (void)selectKeyViewFollowingView:(NSView *)view;
+/// Gives the keyboard to the key view before the view.
+- (void)selectKeyViewPrecedingView:(NSView *)view NS_SWIFT_NAME(selectKeyView(preceding:));
+/// The way the keyboard is moving among the key views: direct.
+@property (readonly) NSSelectionDirection keyViewSelectionDirection;
+/// The cell of the button that Return presses.
+@property (nullable, retain) NSButtonCell *defaultButtonCell;
+/// Whether the key view loop is made from the views' places; no until set.
+@property BOOL autorecalculatesKeyViewLoop;
+/// Links the views that can take the keyboard in reading order, round a loop.
+- (void)recalculateKeyViewLoop;
+/// Whether the title bar shows a toolbar button; yes until set.
+@property BOOL showsToolbarButton API_DEPRECATED("This property has no effect", macos(10.0, API_TO_BE_DEPRECATED));
+/// Whether windows are put in tabs by themselves; no, and setting it changes nothing.
+@property (class) BOOL allowsAutomaticWindowTabbing API_AVAILABLE(macos(10.12));
+/// When the user wants windows in tabs: in full screen.
+@property (class, readonly) NSWindowUserTabbingPreference userTabbingPreference API_AVAILABLE(macos(10.12));
+/// How the window takes part in tabs; automatic until set.
+@property NSWindowTabbingMode tabbingMode API_AVAILABLE(macos(10.12));
+/// The name that windows sharing tabs have in common; empty until set.
+@property (copy) NSWindowTabbingIdentifier tabbingIdentifier API_AVAILABLE(macos(10.12));
+/// The windows in the window's tabs; none, as windows have no tabs here.
+@property (readonly, copy, nullable) NSArray<NSWindow *> *tabbedWindows API_AVAILABLE(macos(10.12));
+/// The window's tab group; none.
+@property (readonly, weak) NSWindowTabGroup *tabGroup API_AVAILABLE(macos(10.12));
+/// Waits for the next event in the mask in the tracking mode and takes it off the queue.
+- (nullable NSEvent *)nextEventMatchingMask:(NSEventMask)mask;
+/// The next event in the mask, waiting until the date in the mode, as the application gives it.
+- (nullable NSEvent *)nextEventMatchingMask:(NSEventMask)mask untilDate:(nullable NSDate *)expiration inMode:(NSRunLoopMode)mode dequeue:(BOOL)deqFlag;
+/// Puts the event on the application's queue, at the front or the back.
+- (void)postEvent:(NSEvent *)event atStart:(BOOL)flag NS_SWIFT_NAME(postEvent(_:atStart:));
+/// The event the application is sending.
+@property (nullable, readonly, strong) NSEvent *currentEvent;
+/// Where the pointer is in the window's coordinates.
+@property (readonly) NSPoint mouseLocationOutsideOfEventStream;
+/// Stops the cursor rectangles from setting the cursor.
+- (void)disableCursorRects;
+/// Lets the cursor rectangles set the cursor.
+- (void)enableCursorRects;
+/// Asks for the view's cursor rectangles to be made again.
+- (void)invalidateCursorRectsForView:(NSView *)view;
+/// Makes the cursor rectangles of every view again.
+- (void)resetCursorRects;
+/// Keeps the kinds of data the window takes when dropped on it.
+- (void)registerForDraggedTypes:(NSArray<NSPasteboardType> *)newTypes NS_SWIFT_NAME(registerForDraggedTypes(_:));
+/// Forgets the kinds of data the window takes.
+- (void)unregisterDraggedTypes;
+/// Does nothing.
+- (void)useOptimizedDrawing:(BOOL)flag API_DEPRECATED("This method does not do anything and should not be called.", macos(10.0,10.10));
+/// Holds back flushing until a matching enableFlushWindow.
+- (void)disableFlushWindow NS_SWIFT_NAME(disableFlushing()) API_DEPRECATED("Use +[NSAnimationContext runAnimationGroup:completionHandler:] to perform atomic updates across runloop invocations.", macos(10.0,10.14));
+/// Ends one disableFlushWindow.
+- (void)enableFlushWindow NS_SWIFT_NAME(enableFlushing()) API_DEPRECATED("Use +[NSAnimationContext runAnimationGroup:completionHandler:] to perform atomic updates across runloop invocations.", macos(10.0,10.14));
+/// Whether flushing is held back.
+@property (getter=isFlushWindowDisabled, readonly) BOOL flushWindowDisabled NS_SWIFT_NAME(isFlushingDisabled) API_DEPRECATED("Use +[NSAnimationContext runAnimationGroup:completionHandler:] to perform atomic updates across runloop invocations.", macos(10.0,10.14));
+/// Draws what needs drawing, unless flushing is held back.
+- (void)flushWindow NS_SWIFT_NAME(flush()) API_DEPRECATED("Allow AppKit's automatic deferred display mechanism to take care of flushing any graphics contexts as needed.", macos(10.0,10.14));
+/// The same as flushWindow.
+- (void)flushWindowIfNeeded NS_SWIFT_NAME(flushIfNeeded()) API_DEPRECATED("Allow AppKit's automatic deferred display mechanism to take care of flushing any graphics contexts as needed.", macos(10.0,10.14));
+/// Whether the window draws its views when they need it; yes until set.
+@property (getter=isAutodisplay) BOOL autodisplay NS_SWIFT_NAME(isAutodisplaying) API_DEPRECATED("Use +[NSAnimationContext runAnimationGroup:completionHandler:] to temporarily prevent AppKit's automatic deferred display mechanism from drawing.", macos(10.0,10.14));
+/// A context drawing into the window's backing store.
+@property (nullable, readonly, strong) NSGraphicsContext *graphicsContext API_DEPRECATED("Add instances of NSView to display content in a window.", macos(10.0,10.14));
+/// Whether a resize indicator shows; no, and setting it changes nothing.
+@property BOOL showsResizeIndicator API_DEPRECATED("This property does not do anything and should not be used.", macos(10.0,15.0));
+/// An opaque reference to the window: its own address, as there is no Carbon window.
+@property (readonly) void * windowRef NS_RETURNS_INNER_POINTER API_DEPRECATED("This method should not be used.", macos(10.0,15.0));
+/// Does nothing.
+- (void)disableScreenUpdatesUntilFlush API_DEPRECATED("This method does not do anything and should not be called.", macos(10.0,15.0));
+/// Whether the style lets the window be minimized.
+@property (getter=isMiniaturizable, readonly) BOOL miniaturizable;
+/// Whether the style lets the window be resized.
+@property (getter=isResizable, readonly) BOOL resizable;
+/// Shows the window at the front, or takes it off screen.
+- (void)setIsVisible:(BOOL)flag;
+/// Whether the window is restored at the next launch; no until set.
+@property (getter=isRestorable) BOOL restorable API_AVAILABLE(macos(10.7));
+/// The class that restores the window.
+@property (nullable, assign) Class<NSWindowRestoration> restorationClass API_AVAILABLE(macos(10.7));
+@end
+
+/// Members the SDK deprecated before Swift could call them; written in Objective-C.
+@interface NSWindow (NSWindowDeprecated)
+/// A point in the window's coordinates in screen coordinates.
+- (NSPoint)convertBaseToScreen:(NSPoint)point API_DEPRECATED("Use -convertRectToScreen: or -convertPointToScreen: instead", macos(10.0,10.7));
+/// A point in screen coordinates in the window's coordinates.
+- (NSPoint)convertScreenToBase:(NSPoint)point API_DEPRECATED("Use -convertRectFromScreen or -convertPointFromScreen: instead", macos(10.0,10.7));
+/// The scale from user space to points: 1.
+- (CGFloat)userSpaceScaleFactor API_DEPRECATED("Use -convertRectToBacking: and -backingScaleFactor instead", macos(10.4,10.7));
 @end
 
 NS_ASSUME_NONNULL_END
