@@ -262,3 +262,62 @@ func runColorListFileTests() {
     let named = NSColorList(name: "NoFile")
     check(named.allKeys.isEmpty, "a list with no file is empty")
 }
+
+func runPasteboardTests() {
+    func names(_ types: [NSPasteboard.PasteboardType]?) -> [String] { (types ?? []).map { $0.rawValue } }
+    let p = NSPasteboard.withUniqueName()
+    check(p.changeCount == 0 && names(p.types).isEmpty && p.pasteboardItems?.isEmpty == true, "a new pasteboard is empty")
+    check(p.clearContents() == 1 && p.changeCount == 1, "clearing counts a change")
+    check(p.setString("hi", forType: .string) && p.changeCount == 1, "setting a type makes an item without a change")
+    check(names(p.types) == ["public.utf8-plain-text", "NSStringPboardType"], "a string comes with its older name")
+    check(p.string(forType: .string) == "hi" && p.data(forType: .string)?.count == 2 && p.string(forType: .rtf) == nil, "the string is read back")
+    check(p.string(forType: NSPasteboard.PasteboardType("NSStringPboardType")) == "hi", "and by its older name")
+    check(p.declareTypes([.string, .tiff], owner: nil) == 2, "declaring clears and counts")
+    check(names(p.types) == ["public.utf8-plain-text", "NSStringPboardType", "public.tiff", "NeXT TIFF v4.0 pasteboard type"], "declared types with older names")
+    check(p.string(forType: .string) == nil, "declared data is not there until it is set")
+    check(p.setData(Data([1, 2]), forType: .png) && names(p.types).suffix(2) == ["public.png", "Apple PNG pasteboard type"], "an undeclared type is added")
+    check(p.addTypes([.rtf], owner: nil) == 2 && names(p.types).contains("NeXT Rich Text Format v1.0 pasteboard type"), "adding does not count a change")
+    check(p.availableType(from: [.pdf, .tiff, .string]) == .tiff, "the first of the given types that is there")
+    let list = NSPasteboard.PasteboardType("x.plist")
+    check(p.setPropertyList(["a", 1], forType: list) && (p.propertyList(forType: list) as? [Any])?.count == 2, "a property list is kept")
+    check(p.data(forType: list)?.starts(with: Array("bplist00".utf8)) == true, "in binary form")
+
+    _ = p.clearContents()
+    check(p.writeObjects(["alpha" as NSString, NSURL(fileURLWithPath: "/tmp/x")]), "objects are written")
+    check(p.pasteboardItems?.count == 2 && p.changeCount == 3, "an item for each, with no change counted")
+    check(names(p.types).contains("public.file-url") && names(p.pasteboardItems![0].types) == ["public.utf8-plain-text"], "items have their own types")
+    check((p.readObjects(forClasses: [NSString.self], options: nil) as? [String]) == ["alpha"], "strings are read")
+    check((p.readObjects(forClasses: [NSURL.self], options: nil) as? [URL])?.first?.path == "/tmp/x", "URLs are read")
+    check(p.readObjects(forClasses: [NSImage.self], options: nil)?.isEmpty ?? true, "nothing for a class there is no data for")
+    check(p.canReadObject(forClasses: [NSString.self], options: nil), "strings can be read")
+    check(p.canReadItem(withDataConformingToTypes: ["public.text"]) && !p.canReadItem(withDataConformingToTypes: ["public.image"]), "types that conform")
+    let first = p.pasteboardItems![0]
+    check(p.index(of: first) == 0 && p.index(of: NSPasteboardItem()) == UInt(NSNotFound), "the index of an item")
+    check(p.pasteboardItems![0] === first, "an item is the same object each time")
+    _ = p.writeObjects([NSString]())
+    check(p.pasteboardItems?.count == 2, "writing nothing adds nothing")
+
+    let item = NSPasteboardItem()
+    check(item.types.isEmpty && item.setString("s", forType: .string) && item.setData(Data([9]), forType: .png), "an item takes types")
+    check(item.types == [.string, .png] && item.string(forType: .string) == "s" && item.data(forType: .tiff) == nil, "and gives them back")
+    check(item.setString("t", forType: .string) && item.types == [.string, .png, .string], "a type set again is listed again")
+    check(item.string(forType: .string) == "t", "with the new data")
+    _ = p.clearContents()
+    check(p.writeObjects([item]) && p.pasteboardItems?.count == 1 && p.pasteboardItems![0] === item, "an item written is the item read")
+    check(p.string(forType: .string) == "t", "with its data")
+
+    final class Owner: NSObject {
+        var asked: [String] = []
+        @objc func pasteboard(_ pasteboard: NSPasteboard, provideDataForType type: NSPasteboard.PasteboardType) {
+            asked.append(type.rawValue)
+            _ = pasteboard.setString("lazy", forType: type)
+        }
+    }
+    let owner = Owner()
+    _ = p.declareTypes([.string], owner: owner)
+    check(owner.asked.isEmpty && p.string(forType: .string) == "lazy" && owner.asked == ["public.utf8-plain-text"], "the owner supplies data when it is asked for")
+
+    check(NSPasteboard.pasteboard(withName: NSPasteboard.Name("x")) === NSPasteboard.pasteboard(withName: NSPasteboard.Name("x")), "a name gives one pasteboard")
+    check(NSPasteboard.withUniqueName() !== NSPasteboard.withUniqueName(), "unique names differ")
+    check(NSPasteboard.general.name.rawValue == "Apple CFPasteboard general" && NSPasteboard.general === NSPasteboard.general, "the general pasteboard")
+}
