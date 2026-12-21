@@ -2,6 +2,7 @@
 #import <AppKit/AppKitPlaceholderTypes.h>
 #import <AppKit/NSControl.h>
 #import <AppKit/NSTextFieldCell.h>
+#import <AppKit/NSTextView.h>
 
 @class NSColor;
 @protocol NSTextFieldDelegate;
@@ -37,10 +38,10 @@ NS_ASSUME_NONNULL_BEGIN
 @end
 
 /// A control that shows a line of text, a label, or lets the user edit it. A
-/// field is a label, a selectable label or an editable box by its flags. While
-/// it is the first responder and editable it is editing: keys given to it
-/// change its text, and the delegate hears of it. There is no field editor
-/// here, so the window's first responder stays the field itself.
+/// field is a label, a selectable label or an editable box by its flags. An
+/// editable field edits through its window's field editor: when it becomes
+/// first responder the editor covers its text and takes the focus, with the
+/// field as its delegate, and the field's delegate hears of the editing.
 NS_SWIFT_UI_ACTOR
 @interface NSTextField : NSControl
 
@@ -86,18 +87,28 @@ NS_SWIFT_UI_ACTOR
 @property (readonly, getter=isFlipped) BOOL flipped NS_SWIFT_NAME(isFlipped);
 /// Whether the field takes the keyboard focus: if it is enabled and editable.
 @property (readonly) BOOL acceptsFirstResponder;
-/// Begins editing, with all the text selected, if the field is editable.
+/// Begins editing through the window's field editor, with all the text selected, if the field is selectable.
 - (BOOL)becomeFirstResponder;
-/// Ends editing, if the delegate agrees to the value, and tells it and observers so.
-- (BOOL)resignFirstResponder;
 /// Ends editing and puts the text back as it was when editing began; whether the field was editing.
 - (BOOL)abortEditing;
-/// While editing, changes the text by the characters of the key event: return sends the action, delete takes characters off, others are added. Other keys go up the responder chain.
-- (void)keyDown:(NSEvent *)event NS_SWIFT_NAME(keyDown(with:));
+/// Takes the field editor's text as the value.
+- (void)validateEditing;
+/// Whether the field editor may begin a change; the delegate is asked.
+- (BOOL)textShouldBeginEditing:(NSText *)textObject;
+/// Whether editing may end; the delegate is asked about the value and the end.
+- (BOOL)textShouldEndEditing:(NSText *)textObject;
+/// The first change was made.
+- (void)textDidBeginEditing:(NSNotification *)notification;
+/// Editing ended, with the movement that ended it.
+- (void)textDidEndEditing:(NSNotification *)notification;
+/// The text changed.
+- (void)textDidChange:(NSNotification *)notification;
+/// Lets the delegate handle the field editor's command first.
+- (BOOL)textView:(NSTextView *)textView doCommandBySelector:(SEL)commandSelector;
 
-/// Whether the field is editing: it is editable, it is the first responder, and it has not given the focus up.
+/// Whether the field is editing: the window's field editor edits for it.
 @property (readonly) BOOL _compatIsEditing;
-/// The selected range of the text while editing; the whole text after the field becomes first responder or return is pressed, and an empty range at the end after typing.
+/// The field editor's selected range while editing.
 @property (readonly) NSRange _compatSelectedRange;
 
 @end
