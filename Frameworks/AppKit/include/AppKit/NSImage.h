@@ -15,12 +15,14 @@ typedef NSString * NSImageName NS_TYPED_EXTENSIBLE_ENUM NS_SWIFT_NAME(NSImage.Na
 /// named images. It reads no files and draws nothing; the pixels live in
 /// the representations, such as NSBitmapImageRep.
 NS_SWIFT_UI_ACTOR
-@interface NSImage : NSObject <NSCopying>
+@interface NSImage : NSObject <NSCopying, NSSecureCoding>
 
 /// Makes an image with no size and no representations.
 - (instancetype)init;
 /// Makes an image of the size, with no representations.
 - (instancetype)initWithSize:(NSSize)size NS_DESIGNATED_INITIALIZER;
+/// An image read from an archive: its bytes, its representations or its name, and its size.
+- (instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 /// Makes an image from a CoreGraphics image, shown at the size; the zero size means one point to a pixel.
 - (instancetype)initWithCGImage:(CGImageRef)cgImage size:(NSSize)size NS_SWIFT_NAME(init(cgImage:size:));
 /// Makes an image of the bitmaps in image file data, sized as the first; nil if the data is not an image.
