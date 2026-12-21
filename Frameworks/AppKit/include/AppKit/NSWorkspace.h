@@ -43,7 +43,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// The names of the file labels.
 @property (readonly, copy) NSArray<NSString *> *fileLabels;
 /// The colours of the file labels.
-@property (readonly, copy) NSArray<NSColor *> *fileLabelColors;
+@property (readonly, copy) NSArray<NSColor *> *fileLabelColors API_UNAVAILABLE(macCatalyst);
 /// Moves files to the trash, then gives the handler where they went.
 - (void)recycleURLs:(NSArray<NSURL *> *)URLs completionHandler:(void (^ _Nullable)(NSDictionary<NSURL *, NSURL *> * newURLs, NSError * _Nullable error))handler NS_SWIFT_NAME(recycle(_:completionHandler:));
 /// Copies files next to themselves, then gives the handler the copies.
