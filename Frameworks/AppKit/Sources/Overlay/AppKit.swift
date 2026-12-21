@@ -1374,7 +1374,8 @@ extension AppKit::NSCursor.AppKit::FrameResizePosition {
   public static func topLeading(relativeTo layoutDirection: AppKit::NSUserInterfaceLayoutDirection) -> AppKit::NSCursor.AppKit::FrameResizePosition { layoutDirection == .rightToLeft ? .topRight : .topLeft }
   /// The top trailing corner: the topRight one in left-to-right layout, the topLeft one in right-to-left.
   @available(macOS 15.0, *)
-  public static func topTrailing(relativeTo layoutDirection: AppKit::NSUserInterfaceLayoutDirection) -> AppKit::NSCursor.AppKit::FrameResizePosition { fatalError("not implemented") }
+  public static func topTrailing(relativeTo layoutDirection: AppKit::NSUserInterfaceLayoutDirection) -> AppKit::NSCursor.AppKit::FrameResizePosition { layoutDirection == .rightToLeft ? .topLeft : .topRight }
+  /// The bottom leading corner: the bottomLeft one in left-to-right layout, the bottomRight one in right-to-left.
   @available(macOS 15.0, *)
   public static func bottomLeading(relativeTo layoutDirection: AppKit::NSUserInterfaceLayoutDirection) -> AppKit::NSCursor.AppKit::FrameResizePosition { fatalError("not implemented") }
   @available(macOS 15.0, *)
