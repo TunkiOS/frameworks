@@ -4,6 +4,14 @@ import Foundation
 // Font descriptors. Values marked QUIRK were read from the system's AppKit
 // (macOS 27.0.1) through its public API.
 
+/// -fontDescriptorWithSymbolicTraits: through the runtime, which can show the
+/// nil the system answers where the header promises a descriptor.
+func traitsDescriptor(_ descriptor: NSFontDescriptor, _ traits: NSFontDescriptor.SymbolicTraits) -> NSFontDescriptor? {
+    typealias Lookup = @convention(c) (NSFontDescriptor, Selector, UInt32) -> NSFontDescriptor?
+    let selector = NSSelectorFromString("fontDescriptorWithSymbolicTraits:")
+    return unsafeBitCast(descriptor.method(for: selector), to: Lookup.self)(descriptor, selector, traits.rawValue)
+}
+
 func runFontDescriptorTests() {
     let name = NSFontDescriptor.AttributeName.name
     let bold = NSFontDescriptor.fontDescriptor(withName: "Helvetica-Bold", size: 14)
@@ -18,17 +26,17 @@ func runFontDescriptorTests() {
     let empty = NSFontDescriptor(fontAttributes: [:])
     check(empty.postscriptName == "Helvetica" && empty.pointSize == 0 && empty.requiresFontAssetRequest, "QUIRK: an empty descriptor is Helvetica")
     check(empty.object(forKey: .size) == nil && empty.object(forKey: .face) as? String == "Regular", "an empty descriptor has no size and the Regular face")
-    check(empty.withSymbolicTraits(.bold)?.postscriptName == "Helvetica-Bold", "bold of the default font")
+    check(traitsDescriptor(empty, .bold)?.postscriptName == "Helvetica-Bold", "bold of the default font")
 
     // Changed copies
     check(bold.withSize(20).pointSize == 20 && bold.withSize(20).postscriptName == "Helvetica-Bold", "another size keeps the name")
-    check(bold.withSymbolicTraits(.italic)?.postscriptName == "Helvetica-Oblique" && bold.withSymbolicTraits(.italic)?.pointSize == 14, "italic replaces bold, and the size stays")
-    check(bold.withSymbolicTraits([.bold, .italic])?.postscriptName == "Helvetica-BoldOblique", "bold italic")
-    check(NSFontDescriptor.fontDescriptor(withName: "Zapfino", size: 10).withSymbolicTraits(.bold) == nil, "QUIRK: no bold Zapfino gives nil")
-    check(NSFontDescriptor.fontDescriptor(withName: "Helvetica", size: 10).withSymbolicTraits(.condensed) == nil, "QUIRK: no condensed Helvetica gives nil")
+    check(traitsDescriptor(bold, .italic)?.postscriptName == "Helvetica-Oblique" && traitsDescriptor(bold, .italic)?.pointSize == 14, "italic replaces bold, and the size stays")
+    check(traitsDescriptor(bold, [.bold, .italic])?.postscriptName == "Helvetica-BoldOblique", "bold italic")
+    check(traitsDescriptor(NSFontDescriptor.fontDescriptor(withName: "Zapfino", size: 10), .bold) == nil, "QUIRK: no bold Zapfino gives nil")
+    check(traitsDescriptor(NSFontDescriptor.fontDescriptor(withName: "Helvetica", size: 10), .condensed) == nil, "QUIRK: no condensed Helvetica gives nil")
     let courier = NSFontDescriptor(fontAttributes: [.family: "Courier"])
-    check(courier.postscriptName == "Courier" && courier.withSymbolicTraits(.bold)?.postscriptName == "Courier-Bold", "family Courier resolves")
-    check(courier.withSymbolicTraits(.bold)?.object(forKey: .family) as? String == "Courier", "the family stays")
+    check(courier.postscriptName == "Courier" && traitsDescriptor(courier, .bold)?.postscriptName == "Courier-Bold", "family Courier resolves")
+    check(traitsDescriptor(courier, .bold)?.object(forKey: .family) as? String == "Courier", "the family stays")
     let styled = bold.withFamily("Times").withFace("Italic")
     check(styled.object(forKey: .family) as? String == "Times" && styled.object(forKey: .face) as? String == "Italic" && styled.pointSize == 14, "family and face")
     check(bold.addingAttributes([.size: 9]).pointSize == 9 && bold.pointSize == 14, "added attributes win, the original stays")
