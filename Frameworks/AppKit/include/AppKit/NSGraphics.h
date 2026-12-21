@@ -61,4 +61,21 @@ extern NSInteger NSNumberOfColorComponents(NSColorSpaceName colorSpaceName) NS_S
 /// The depths available, as a list ended by 0.
 extern const NSWindowDepth *NSAvailableWindowDepths(void) NS_REFINED_FOR_SWIFT;
 
+/// Draws one point strips along the edges in turn, each in its gray, and answers the rectangle left inside.
+extern NSRect NSDrawTiledRects(NSRect boundsRect, NSRect clipRect, const NSRectEdge *sides, const CGFloat *grays, NSInteger count);
+/// Draws a gray bezel's border.
+extern void NSDrawGrayBezel(NSRect rect, NSRect clipRect);
+/// Draws a groove's border.
+extern void NSDrawGroove(NSRect rect, NSRect clipRect);
+/// Draws a light bezel's border.
+extern void NSDrawLightBezel(NSRect rect, NSRect clipRect);
+/// How the next drawing makes a focus ring; views draw none here.
+extern void NSSetFocusRingStyle(NSFocusRingPlacement placement);
+/// Holds back screen updates; windows here show each frame as it is done.
+extern void NSDisableScreenUpdates(void);
+/// Lets screen updates go on.
+extern void NSEnableScreenUpdates(void);
+/// Shows an animation at a point, then tells the delegate on the main queue that it ended.
+extern void NSShowAnimationEffect(NSAnimationEffect animationEffect, NSPoint centerLocation, NSSize size, _Nullable id animationDelegate, _Nullable SEL didEndSelector, void * _Nullable contextInfo);
+
 NS_ASSUME_NONNULL_END
