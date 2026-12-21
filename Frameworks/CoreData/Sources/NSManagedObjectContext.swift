@@ -334,6 +334,7 @@ extension NSManagedObjectContext {
             list.compactMap { owners[ObjectIdentifier($0)] ?? ($0.owner as? NSManagedObject) }
         }
         let inserted = objects(changes.inserted), updated = objects(changes.updated), deleted = objects(changes.deleted)
+        if storedParent == nil { try CustomStores.didSave(inserted: inserted, updated: updated, deleted: deleted, in: self) }
         var info: [String: Any] = [:]
         if !inserted.isEmpty { info[NSInsertedObjectsKey] = NSSet(array: inserted) }
         if !updated.isEmpty { info[NSUpdatedObjectsKey] = NSSet(array: updated) }
@@ -495,7 +496,10 @@ extension NSManagedObjectContext {
     @objc(transactionAuthor)
     var transactionAuthor: String? {
         get { storedTransactionAuthor }
-        set { storedTransactionAuthor = newValue }
+        set {
+            storedTransactionAuthor = newValue
+            engineContext?.transactionAuthor = newValue
+        }
     }
 
     // QUIRK: an archived context keeps its concurrency type, staleness interval, merge policy and
@@ -582,6 +586,9 @@ extension NSManagedObjectContext {
     /// Takes a new engine context, set up as this context is.
     @nonobjc final func adopt(_ engine: ObjectContext) {
         engine.name = storedName
+        engine.transactionAuthor = storedTransactionAuthor
+        engine.historySaver = (Bundle.main.bundleIdentifier ?? ProcessInfo.processInfo.processName,
+                               ProcessInfo.processInfo.processName)
         engine.mergePolicy = NSManagedObjectContext.engineMergePolicy(storedMergePolicy)
         engine.retainsRegisteredObjects = storedRetainsObjects
         engine.lifecycleHandler = { [unowned self] object, event in lifecycle(object, event) }

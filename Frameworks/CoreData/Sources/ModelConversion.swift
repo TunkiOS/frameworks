@@ -142,6 +142,7 @@ extension NSPropertyDescription {
                                            valueClassName: attribute.attributeValueClassName,
                                            valueTransformerName: attribute.valueTransformerName)
             described.defaultValue = AttributeObjects.value(attribute.defaultValue, attribute: described) ?? .null
+            described.preservesValueInHistoryOnDeletion = attribute.preservesValueInHistoryOnDeletion
             return .attribute(described)
         }
         return nil

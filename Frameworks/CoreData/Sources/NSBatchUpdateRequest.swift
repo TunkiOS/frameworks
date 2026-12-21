@@ -28,9 +28,16 @@ extension NSBatchUpdateRequest {
     @objc(entityName)
     var entityName: String { storedEntityName }
 
+    // QUIRK: a request made with an entity name has no entity until a context runs it, and asking
+    // for it raises NSObjectInaccessibleException. Observed on macOS 27 by reading entity of a request
+    // made with initWithEntityName:; pinned by Tests/Remaining.swift.
+    /// The entity whose objects are updated, once known.
     @objc(entity)
     var entity: NSEntityDescription {
-        guard let entity = storedEntity else { fatalError("not implemented") }
+        guard let entity = storedEntity else {
+            raiseException(.objectInaccessibleException,
+                           "The batch update request was made with the entity name \(storedEntityName); its entity is known once a context runs it.")
+        }
         return entity
     }
 
@@ -60,5 +67,15 @@ extension NSBatchUpdateRequest {
     var propertiesToUpdate: [AnyHashable : Any]? {
         get { storedPropertiesToUpdate }
         set { storedPropertiesToUpdate = newValue }
+    }
+
+    /// A request with the same entity, predicate, values and settings.
+    public override func copy(with zone: NSZone? = nil) -> Any {
+        let copy = storedEntity.map { NSBatchUpdateRequest(entity: $0) } ?? NSBatchUpdateRequest(entityName: storedEntityName)
+        copy.storedPredicate = storedPredicate
+        copy.storedIncludesSubentities = storedIncludesSubentities
+        copy.storedResultType = storedResultType
+        copy.storedPropertiesToUpdate = storedPropertiesToUpdate
+        return copy
     }
 }

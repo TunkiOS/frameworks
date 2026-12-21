@@ -242,3 +242,25 @@ extension NSManagedObjectModel {
         return UInt(enumeratedEntities.countByEnumerating(with: state, objects: buffer, count: Int(len)))
     }
 }
+
+// The headers declare these as class factory methods; the initializers above give the instance
+// side, and the class methods in Constants.m call these.
+
+/// A model holding the entities of every model given; nil for nil.
+@_cdecl("CDModelByMerging")
+func modelByMerging(_ models: NSArray?) -> NSManagedObjectModel? {
+    guard let models else { return nil }
+    let model = NSManagedObjectModel()
+    model.entities = NSManagedObjectModel.described(models.reduce(ManagedModel()) { merged, model in
+        merged.merged(with: (model as! NSManagedObjectModel).engineModel)
+    }).entities
+    return model
+}
+
+/// The merge of the models, if a store with the metadata can use it.
+@_cdecl("CDModelByMergingForMetadata")
+func modelByMerging(_ models: NSArray, forStoreMetadata metadata: NSDictionary) -> NSManagedObjectModel? {
+    guard let model = modelByMerging(models),
+          model.isConfiguration(withName: nil, compatibleWithStoreMetadata: metadata as? [String: Any] ?? [:]) else { return nil }
+    return model
+}

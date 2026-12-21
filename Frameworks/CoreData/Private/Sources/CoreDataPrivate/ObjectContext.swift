@@ -48,6 +48,10 @@ public final class ObjectContext {
     public let concurrencyType: ConcurrencyType
     /// A name a program gives the context.
     public var name: String?
+    /// The author a save records in the history of stores that track it.
+    public var transactionAuthor: String?
+    /// The bundle and process a save records in history.
+    public var historySaver: (bundleID: String, processID: String) = ("", "")
     /// How a save resolves changes another context saved to the same rows first.
     public var mergePolicy: MergePolicy = .error
     /// Whether the context takes in the changes its parent (or, for a root

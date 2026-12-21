@@ -65,6 +65,20 @@ extension NSPersistentStoreCoordinator {
     /// in memory. Binary and XML stores are kept in memory too.
     @objc(addPersistentStoreWithType:configuration:URL:options:error:)
     func addPersistentStore(ofType storeType: String, configurationName configuration: String?, at storeURL: URL?, options: [AnyHashable : Any]? = nil) throws -> NSPersistentStore {
+        if StoreFiles.engineType(storeType) == nil, let storeClass = CustomStores.storeClass(for: storeType) {
+            let store = try CustomStores.add(storeClass, type: storeType, to: self, configuration: configuration, url: storeURL, options: options)
+            addedStores.append(store)
+            do {
+                try CustomStores.load(store, coordinator: self)
+            } catch {
+                addedStores.removeAll { $0 === store }
+                if let engineStore = store.engineStore { engineCoordinator.removeStore(engineStore) }
+                throw error
+            }
+            store.didAdd(to: self)
+            postStoresDidChange([NSAddedPersistentStoresKey: [store]])
+            return store
+        }
         guard var engineType = StoreFiles.engineType(storeType) else { throw StoreFiles.invalidType(storeType) }
         // QUIRK: an SQLite store at /dev/null works and keeps its rows in memory (programs use it for
         // previews), still reporting the SQLite type. Observed on macOS 27 by adding such a store,
@@ -72,9 +86,13 @@ extension NSPersistentStoreCoordinator {
         // "stores" block of Tests/main.swift.
         if engineType == .sqlite, storeURL?.path == "/dev/null" { engineType = .inMemory }
         let readOnly = (options?[NSReadOnlyPersistentStoreOption] as? NSNumber)?.boolValue ?? false
+        if let storeURL, let existing = StoreFiles.rawMetadata(type: storeType, at: storeURL) {
+            try migrateIfNeeded(storeURL, type: storeType, metadata: existing, configuration: configuration, options: options)
+        }
         var strings: [String: String] = [:]
         for (key, value) in options ?? [:] {
-            if let key = key as? String, let value = value as? String { strings[key] = value }
+            guard let key = key as? String else { continue }
+            if let value = value as? String { strings[key] = value } else if let value = value as? NSNumber { strings[key] = value.stringValue }
         }
         let engineStore = try translatingErrors {
             try engineCoordinator.addStore(type: engineType, url: storeURL, configuration: configuration,
@@ -87,6 +105,9 @@ extension NSPersistentStoreCoordinator {
         store.storedURL = (storeURL ?? URL(string: "memory://" + String(UInt(bitPattern: Unmanaged.passUnretained(store).toOpaque()), radix: 16))) as NSURL?
         store.engineStore = engineStore
         store.reportedType = storeType
+        if !readOnly, engineStore.metadata[StoreMetadata.modelCacheKey] == nil {
+            try translatingErrors { try StoreMetadata.record(managedObjectModel, in: engineStore) }
+        }
         addedStores.append(store)
         store.didAdd(to: self)
         postStoresDidChange([NSAddedPersistentStoresKey: [store]])
@@ -178,9 +199,17 @@ extension NSPersistentStoreCoordinator {
         try StoreFiles.setMetadata(metadata ?? [:], type: storeType, at: url)
     }
 
+    /// The model the store file at a URL was last opened with, which the store keeps.
     @objc(cachedModelForPersistentStoreAtURL:options:error:)
     class func cachedModelForPersistentStore(at url: URL, options: [AnyHashable : Any]? = nil) throws -> NSManagedObjectModel {
-        fatalError("not implemented")
+        guard let metadata = StoreFiles.rawMetadata(type: NSSQLiteStoreType, at: url) else {
+            throw NSError(domain: NSCocoaErrorDomain, code: NSFileReadNoSuchFileError, userInfo: [NSFilePathErrorKey: url.path])
+        }
+        guard let model = StoreMetadata.cachedModel(metadata) else {
+            throw NSError(domain: NSCocoaErrorDomain, code: NSMigrationMissingSourceModelError,
+                          userInfo: [NSLocalizedDescriptionKey: "The store keeps no model.", NSFilePathErrorKey: url.path])
+        }
+        return model
     }
 
 #if targetEnvironment(macCatalyst)
@@ -192,22 +221,45 @@ extension NSPersistentStoreCoordinator {
 #endif
 
 #if os(macOS)
+    // QUIRK: external records for Spotlight are no longer read: the elements of any file are nil.
+    // Observed on macOS 27 by passing a missing file; pinned by Tests/Remaining.swift.
+    /// The elements of an external record file; there are none, as external records are gone.
     @objc(elementsDerivedFromExternalRecordURL:)
-    class func elementsDerived(fromExternalRecordAt fileURL: URL) -> [AnyHashable : Any] {
-        fatalError("not implemented")
+    class func elementsDerived(fromExternalRecordAt fileURL: URL) -> [AnyHashable : Any]! {
+        nil
     }
 #endif
 
 #if os(macOS)
     @objc(importStoreWithIdentifier:fromExternalRecordsDirectory:toURL:options:withType:error:)
+    // QUIRK: importing a store from external records fails with NSFeatureUnsupportedError (3328).
+    // Observed on macOS 27 by importing from an empty directory; pinned by Tests/Remaining.swift.
+    /// Fails: stores are no longer made from external records.
     func importStore(withIdentifier storeIdentifier: String?, fromExternalRecordsDirectoryAt externalRecordsURL: URL, to destinationURL: URL, options: [AnyHashable : Any]? = nil, ofType storeType: String) throws -> NSPersistentStore {
-        fatalError("not implemented")
+        throw NSError(domain: NSCocoaErrorDomain, code: NSFeatureUnsupportedError)
     }
 #endif
 
+    /// Moves a store to a new location or type: a new store is added with the old one's objects
+    /// and metadata, and the old one is removed. Its file is left in place.
     @objc(migratePersistentStore:toURL:options:withType:error:)
     func migratePersistentStore(_ store: NSPersistentStore, to URL: URL, options: [AnyHashable : Any]? = nil, withType storeType: String) throws -> NSPersistentStore {
-        fatalError("not implemented")
+        guard addedStores.contains(where: { $0 === store }), let source = store.engineStore else {
+            throw NSError(domain: NSCocoaErrorDomain, code: NSPersistentStoreOperationError,
+                          userInfo: [NSLocalizedDescriptionKey: "The store is not one of the coordinator's."])
+        }
+        let moved = try addPersistentStore(ofType: storeType, configurationName: store.storedConfiguration, at: URL, options: options)
+        if let destination = moved.engineStore {
+            try translatingErrors {
+                try source.copyRows(of: managedObjectModel.entities.compactMap(\.name), to: destination)
+            }
+            var metadata = store.metadata ?? [:]
+            metadata[NSStoreUUIDKey] = nil
+            metadata[NSStoreTypeKey] = nil
+            moved.metadata = metadata
+        }
+        try remove(store)
+        return moved
     }
 
     /// Deletes a store's files, removing the store first if the coordinator has it.
@@ -246,9 +298,21 @@ extension NSPersistentStoreCoordinator {
     }
 
     /// The history token of the stores; nil, as the stores here keep no history.
+    // QUIRK: the token names every tracking store among those given (all of them for nil or an
+    // empty array) with its last transaction number, 0 before the first save; with no tracking store
+    // there is no token. Observed on macOS 27 by reading the token before and after saves, of
+    // tracking and untracked stores; pinned by Tests/History.swift.
+    /// A token marking the last transaction of each store that records history.
     @objc(currentPersistentHistoryTokenFromStores:)
     func currentPersistentHistoryToken(fromStores stores: [Any]?) -> NSPersistentHistoryToken? {
-        nil
+        let chosen = (stores ?? []).compactMap { $0 as? NSPersistentStore }
+        var numbers: [String: Int64] = [:]
+        for store in chosen.isEmpty ? addedStores : chosen {
+            guard let engineStore = store.engineStore, engineStore.tracksHistory,
+                  let number = try? engineStore.lastHistoryTransactionNumber() else { continue }
+            numbers[engineStore.identifier] = number
+        }
+        return numbers.isEmpty ? nil : NSPersistentHistoryToken.make(numbers)
     }
 
     /// Finishes migrations left for later; stores here are never left mid-migration.
@@ -299,13 +363,68 @@ extension NSPersistentStoreCoordinator {
         try StoreFiles.setMetadata(metadata ?? [:], type: storeType, at: url)
     }
 
+    // QUIRK: removing ubiquitous content always fails with error 134060 and leaves the store file
+    // alone. Observed on macOS 27 with an existing and a missing store file; pinned by
+    // Tests/Remaining.swift.
+    /// Fails: iCloud ubiquitous content is no longer supported, so nothing is removed.
     @objc(removeUbiquitousContentAndPersistentStoreAtURL:options:error:)
     class func removeUbiquitousContentAndPersistentStore(at storeURL: URL, options: [AnyHashable : Any]? = nil) throws {
-        fatalError("not implemented")
+        throw NSError(domain: NSCocoaErrorDomain, code: NSCoreDataError, userInfo: [
+            NSLocalizedFailureReasonErrorKey: "Ubiquitous content is no longer supported; use NSPersistentCloudKitContainer instead."])
     }
 }
 
 extension NSPersistentStoreCoordinator {
+    // QUIRK: opening a store made for another model fails with NSPersistentStoreIncompatibleVersionHashError
+    // (its userInfo holding the store's metadata and a reason) unless migration is asked for; with
+    // migration but no mapping model and no inference, it fails with NSMigrationMissingMappingModelError
+    // (holding both models). A migrated store keeps its identifier. Observed on macOS 27 by opening a
+    // store with a model that renames and adds attributes under each combination of options;
+    // pinned by Tests/Migration.swift.
+    /// Migrates the store file at a URL to the coordinator's model when the model it was made for
+    /// differs, as the options allow: with NSMigratePersistentStoresAutomaticallyOption, through a
+    /// mapping model found in the main bundle or, with NSInferMappingModelAutomaticallyOption, an
+    /// inferred one. The source model is the one the store keeps, or one in the main bundle.
+    @nonobjc final func migrateIfNeeded(_ url: URL, type: String, metadata raw: [String: String], configuration: String?, options: [AnyHashable: Any]?) throws {
+        let metadata = StoreMetadata.decode(raw)
+        guard metadata[NSStoreModelVersionHashesKey] != nil,
+              !managedObjectModel.isConfiguration(withName: configuration, compatibleWithStoreMetadata: metadata) else { return }
+        let flag = { (key: String) in (options?[key] as? NSNumber)?.boolValue ?? false }
+        guard flag(NSMigratePersistentStoresAutomaticallyOption) else {
+            throw NSError(domain: NSCocoaErrorDomain, code: NSPersistentStoreIncompatibleVersionHashError,
+                          userInfo: ["metadata": metadata, "reason": "The model used to open the store is incompatible with the one used to create the store"])
+        }
+        guard let source = StoreMetadata.cachedModel(raw) ?? NSManagedObjectModel.mergedModel(from: nil, forStoreMetadata: metadata) else {
+            throw NSError(domain: NSCocoaErrorDomain, code: NSMigrationMissingSourceModelError,
+                          userInfo: ["metadata": metadata, "reason": "Can't find model for source store"])
+        }
+        let destination = managedObjectModel
+        var mapping = MappingFiles.mappingModel(in: nil, source: source, destination: destination)
+        if mapping == nil, flag(NSInferMappingModelAutomaticallyOption) {
+            mapping = try NSMappingModel.inferredMappingModel(forSourceModel: source, destinationModel: destination)
+        }
+        guard let mapping else {
+            throw NSError(domain: NSCocoaErrorDomain, code: NSMigrationMissingMappingModelError,
+                          userInfo: ["sourceModel": source, "destinationModel": destination, "reason": "Can't find mapping model for migration"])
+        }
+        let temporary = url.deletingLastPathComponent().appendingPathComponent(".\(url.lastPathComponent)-migrating-\(UUID().uuidString)")
+        defer { try? StoreCoordinator.destroyStore(at: temporary, type: .sqlite) }
+        try NSMigrationManager(sourceModel: source, destinationModel: destination)
+            .migrateStore(from: url, sourceType: type, options: options, with: mapping, toDestinationURL: temporary, destinationType: type, destinationOptions: nil)
+        try translatingErrors {
+            let carrier = StoreCoordinator(model: ManagedModel())
+            let migrated = try carrier.addStore(type: .sqlite, url: temporary)
+            var kept = metadata
+            for (key, value) in StoreMetadata.modelValues(destination) { kept[key] = value }
+            var strings = StoreMetadata.encode(kept)
+            strings[StoreMetadata.modelCacheKey] = (try? NSKeyedArchiver.archivedData(withRootObject: destination, requiringSecureCoding: false))?.base64EncodedString()
+            try migrated.setMetadata(strings)
+            if let identifier = metadata[NSStoreUUIDKey] as? String { try migrated.recordIdentifier(identifier) }
+            carrier.removeStore(migrated)
+        }
+        try replacePersistentStore(at: url, withPersistentStoreFrom: temporary, ofType: type)
+    }
+
     /// The ID for an engine identity, with its entity and store.
     @nonobjc final func objectID(for id: ManagedObjectID) -> NSManagedObjectID {
         let store = id.storeIdentifier.flatMap { identifier in addedStores.first { $0.identifier == identifier } }

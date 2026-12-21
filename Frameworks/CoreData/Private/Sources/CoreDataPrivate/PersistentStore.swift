@@ -41,9 +41,11 @@ public final class PersistentStore: @unchecked Sendable {
 
     let backend: StoreBackend
     private let numbering = Mutex<[String: Int]>([:])
+    /// The highest transaction and change numbers of the store's history, once read.
+    let historyNumbering = Mutex<(Int64, Int64)?>(nil)
 
     init(type: StoreType, url: URL?, configuration: String?, options: [String: String], isReadOnly: Bool,
-         backend: StoreBackend) throws {
+         backend: StoreBackend, identifier preferred: String? = nil) throws {
         self.type = type
         self.url = url
         self.configuration = configuration
@@ -54,7 +56,7 @@ public final class PersistentStore: @unchecked Sendable {
         if let identifier = saved[PersistentStore.identifierKey] {
             self.identifier = identifier
         } else {
-            identifier = UUID().uuidString
+            identifier = preferred ?? UUID().uuidString
             try PersistentStore.writeMetadata([PersistentStore.identifierKey: identifier], backend, removing: [])
         }
     }
@@ -79,6 +81,21 @@ public final class PersistentStore: @unchecked Sendable {
         kept[PersistentStore.typeKey] = nil
         kept[PersistentStore.identifierKey] = identifier
         try PersistentStore.writeMetadata(kept, backend, removing: Array(old.subtracting(kept.keys)))
+    }
+
+    /// Records another identifier in the store's metadata, which the store has once it is added
+    /// again: a migrated store keeps the identifier of the one it replaces.
+    public func recordIdentifier(_ newIdentifier: String) throws {
+        try PersistentStore.writeMetadata([PersistentStore.identifierKey: newIdentifier], backend, removing: [])
+    }
+
+    /// Writes every row of the entities into another store, under the same keys, replacing rows
+    /// it has of those keys.
+    public func copyRows(of entities: [String], to other: PersistentStore) throws {
+        for entity in entities {
+            let rows = try backend.fetch(FetchRequest(entity: EntityName(rawValue: entity)))
+            if !rows.isEmpty { try other.backend.write(rows, deleting: []) }
+        }
     }
 
     /// The next key for a new row of an entity: "Entity/p1" and up, after

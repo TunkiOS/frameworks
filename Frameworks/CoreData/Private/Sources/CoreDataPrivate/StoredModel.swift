@@ -82,6 +82,7 @@ extension ManagedModel {
         for index in described.indices {
             described[index].relationships.removeAll { !names.contains($0.destinationEntity) }
         }
+        described.append(contentsOf: HistoryLayout.entities)
         described.append(EntityDescription(
             id: EntityName(rawValue: StoredName.metadataEntity),
             attributes: [Attribute(id: PropertyKey(rawValue: "value"), type: .string)],

@@ -1,20 +1,11 @@
 #import <Foundation/Foundation.h>
 #import <objc/runtime.h>
-#import <stdio.h>
-#import <stdlib.h>
 #import <CoreData/CoreData.h>
 #import <CoreData/NSPersistentCloudKitContainer_Sharing.h>
 
 // The Objective-C side of the framework: exported constants, the class factory methods that Swift
 // imports as initializers (and so cannot implement), the generic classes, which `@objc
 // @implementation` cannot implement, and category methods whose types Swift cannot express.
-
-/// Stops the program in a method whose behavior is not written yet.
-static void CDNotImplemented(const char *method) __attribute__((noreturn));
-static void CDNotImplemented(const char *method) {
-    fprintf(stderr, "CoreData: %s is not implemented\n", method);
-    abort();
-}
 
 #pragma mark - Constants
 
@@ -194,6 +185,37 @@ CD_SECURE_CODING(NSFetchRequest)
 
 /// The thread dictionary key under which a context's perform block keeps the context.
 static NSString *const CDExecutingContextKey = @"NSManagedObjectContextExecuting";
+
+// A fetch request of this framework's class, for Swift code here: a Swift reference to the generic
+// class looks it up by name, which finds another framework's class when two are loaded.
+NS_RETURNS_RETAINED NSFetchRequest *CDMakeFetchRequest(NSString *entityName);
+
+// The class factory methods of models and mapping models, in Sources/NSManagedObjectModel.swift and
+// Sources/NSMappingModel.swift. The Swift initializers of the same selectors give instance methods.
+NSManagedObjectModel *CDModelByMerging(NSArray *models);
+NSManagedObjectModel *CDModelByMergingForMetadata(NSArray *models, NSDictionary *metadata);
+NSMappingModel *CDMappingModelFromBundles(NSArray *bundles, NSManagedObjectModel *source, NSManagedObjectModel *destination);
+
+@implementation NSManagedObjectModel (CDFactories)
++ (NSManagedObjectModel *)modelByMergingModels:(NSArray *)models { return CDModelByMerging(models); }
++ (NSManagedObjectModel *)modelByMergingModels:(NSArray *)models forStoreMetadata:(NSDictionary *)metadata {
+    return CDModelByMergingForMetadata(models, metadata);
+}
+@end
+
+@implementation NSMappingModel (CDFactories)
++ (NSMappingModel *)mappingModelFromBundles:(NSArray *)bundles forSourceModel:(NSManagedObjectModel *)source
+                           destinationModel:(NSManagedObjectModel *)destination {
+    return CDMappingModelFromBundles(bundles, source, destination);
+}
+@end
+
+// A store of a program's class, for Sources/CustomStores.swift: Swift cannot call an initializer
+// that the class does not mark as required.
+NS_RETURNS_RETAINED NSPersistentStore *CDMakeStore(Class cls, NSPersistentStoreCoordinator *coordinator, NSString *configuration,
+                                                   NSURL *url, NSDictionary *options) {
+    return [[cls alloc] initWithPersistentStoreCoordinator:coordinator configurationName:configuration URL:url options:options];
+}
 
 // The NSCoding work of fetch requests, in Sources/ArchiveCoding.swift.
 void CDEncodeFetchRequest(NSFetchRequest *request, NSCoder *coder);
@@ -697,34 +719,49 @@ NSManagedObject *CDMakeManagedObject(Class cls, NSEntityDescription *entity) NS_
 // declarations in the sharing header alone are not visible to this file.
 @class CKContainer, CKRecordZone, CKRecordZoneID, CKShare, CKShareMetadata, CKShareParticipant, CKUserIdentityLookupInfo;
 
+// QUIRK: in a container none of whose stores syncs with CloudKit, there are no shares or records:
+// lookups give empty results, sharing calls back with error 134060, fetching participants calls
+// back with none, and accepting invitations, purging a zone or saving a share raise
+// NSInvalidArgumentException for the store. Observed on macOS 27 with a container whose store
+// description has no CloudKit options; pinned by Tests/Remaining.swift. Stores here never sync.
+
+/// The exception raised for a store that does not sync with CloudKit.
+static void CDRaiseNotCloudKit(void) __attribute__((noreturn));
+static void CDRaiseNotCloudKit(void) {
+    [NSException raise:NSInvalidArgumentException format:@"The persistent store does not sync with CloudKit."];
+    __builtin_unreachable();
+}
+
 @implementation NSPersistentCloudKitContainer (Sharing)
 
 - (void)acceptShareInvitationsFromMetadata:(NSArray<CKShareMetadata *> *)metadata intoPersistentStore:(NSPersistentStore *)persistentStore completion:(void (^)(NSArray<CKShareMetadata *> *, NSError *))completion {
-    CDNotImplemented("-[NSPersistentCloudKitContainer acceptShareInvitationsFromMetadata:intoPersistentStore:completion:]");
+    CDRaiseNotCloudKit();
 }
 
 - (void)purgeObjectsAndRecordsInZoneWithID:(CKRecordZoneID *)zoneID inPersistentStore:(NSPersistentStore *)persistentStore completion:(void (^)(CKRecordZoneID *, NSError *))completion {
-    CDNotImplemented("-[NSPersistentCloudKitContainer purgeObjectsAndRecordsInZoneWithID:inPersistentStore:completion:]");
+    CDRaiseNotCloudKit();
 }
 
 - (void)persistUpdatedShare:(CKShare *)share inPersistentStore:(NSPersistentStore *)persistentStore completion:(void (^)(CKShare *, NSError *))completion {
-    CDNotImplemented("-[NSPersistentCloudKitContainer persistUpdatedShare:inPersistentStore:completion:]");
+    CDRaiseNotCloudKit();
 }
 
 - (void)fetchParticipantsMatchingLookupInfos:(NSArray<CKUserIdentityLookupInfo *> *)lookupInfos intoPersistentStore:(NSPersistentStore *)persistentStore completion:(void (^)(NSArray<CKShareParticipant *> *, NSError *))completion {
-    CDNotImplemented("-[NSPersistentCloudKitContainer fetchParticipantsMatchingLookupInfos:intoPersistentStore:completion:]");
+    if (completion) completion(@[], nil);
 }
 
 - (nullable NSDictionary<NSManagedObjectID *, CKShare *> *)fetchSharesMatchingObjectIDs:(NSArray<NSManagedObjectID *> *)objectIDs error:(NSError **)error {
-    CDNotImplemented("-[NSPersistentCloudKitContainer fetchSharesMatchingObjectIDs:error:]");
+    return @{};
 }
 
 - (nullable NSArray<CKShare *> *)fetchSharesInPersistentStore:(nullable NSPersistentStore *)persistentStore error:(NSError **)error {
-    CDNotImplemented("-[NSPersistentCloudKitContainer fetchSharesInPersistentStore:error:]");
+    return @[];
 }
 
 - (void)shareManagedObjects:(NSArray<NSManagedObject *> *)managedObjects toShare:(nullable CKShare *)share completion:(void (^)(NSSet<NSManagedObjectID *> *, CKShare *, CKContainer *, NSError *))completion {
-    CDNotImplemented("-[NSPersistentCloudKitContainer shareManagedObjects:toShare:completion:]");
+    NSError *failure = [NSError errorWithDomain:NSCocoaErrorDomain code:NSCoreDataError
+                                       userInfo:@{NSLocalizedFailureReasonErrorKey: @"There is no private CloudKit store to share from."}];
+    if (completion) completion(nil, nil, nil, failure);
 }
 
 @end
@@ -742,22 +779,51 @@ NSManagedObject *CDMakeManagedObject(Class cls, NSEntityDescription *entity) NS_
 @implementation NSPersistentCloudKitContainer (SwiftOverlay)
 
 - (nullable CKRecord *)recordForManagedObjectID:(NSManagedObjectID *)managedObjectID {
-    CDNotImplemented("-[NSPersistentCloudKitContainer recordForManagedObjectID:]");
+    return nil;
 }
 
 - (NSDictionary<NSManagedObjectID *, CKRecord *> *)recordsForManagedObjectIDs:(NSArray<NSManagedObjectID *> *)managedObjectIDs {
-    CDNotImplemented("-[NSPersistentCloudKitContainer recordsForManagedObjectIDs:]");
+    return @{};
 }
 
 - (nullable CKRecordID *)recordIDForManagedObjectID:(NSManagedObjectID *)managedObjectID {
-    CDNotImplemented("-[NSPersistentCloudKitContainer recordIDForManagedObjectID:]");
+    return nil;
 }
 
 - (NSDictionary<NSManagedObjectID *, CKRecordID *> *)recordIDsForManagedObjectIDs:(NSArray<NSManagedObjectID *> *)managedObjectIDs {
-    CDNotImplemented("-[NSPersistentCloudKitContainer recordIDsForManagedObjectIDs:]");
+    return @{};
 }
 
 @end
+
+#pragma mark - Core Spotlight
+
+#if (TARGET_OS_OSX || TARGET_OS_IOS || TARGET_OS_MACCATALYST || TARGET_OS_VISION)
+@class CSSearchableIndex, CSSearchableItemAttributeSet;
+
+// QUIRK: the base delegate gives no attribute set for an object. Observed on macOS 27 with an
+// object of an entity whose attribute is indexed by Spotlight; pinned by Tests/Remaining.swift.
+@implementation NSCoreDataCoreSpotlightDelegate (CDIndexing)
+
+/// The attributes to index for an object; subclasses override it. The base class indexes none.
+- (nullable CSSearchableItemAttributeSet *)attributeSetForObject:(NSManagedObject *)object {
+    return nil;
+}
+
+/// Asked by Core Spotlight to index every item again; items are not handed over here, so this
+/// only acknowledges.
+- (void)searchableIndex:(CSSearchableIndex *)searchableIndex reindexAllSearchableItemsWithAcknowledgementHandler:(void (^)(void))acknowledgementHandler {
+    if (acknowledgementHandler) acknowledgementHandler();
+}
+
+/// Asked by Core Spotlight to index some items again; this only acknowledges.
+- (void)searchableIndex:(CSSearchableIndex *)searchableIndex reindexSearchableItemsWithIdentifiers:(NSArray<NSString *> *)identifiers
+ acknowledgementHandler:(void (^)(void))acknowledgementHandler {
+    if (acknowledgementHandler) acknowledgementHandler();
+}
+
+@end
+#endif
 
 // MARK: - Initializing entry points of the Swift convenience initializers
 
@@ -818,3 +884,7 @@ CD_INITIALIZING_ENTRY("$sSo22NSCustomMigrationStageC8CoreDataE13migratingFrom2to
 CD_INITIALIZING_ENTRY("$sSo27NSLightweightMigrationStageC8CoreDataEyABSaySSGcfc", CD_SELF_ARG1, "CDLightweightStageInitializing");
 // NSStagedMigrationManager.init(_: [NSMigrationStage])
 CD_INITIALIZING_ENTRY("$sSo24NSStagedMigrationManagerC8CoreDataEyABSaySo16NSMigrationStageCGcfc", CD_SELF_ARG1, "CDStagedManagerInitializing");
+
+NS_RETURNS_RETAINED NSFetchRequest *CDMakeFetchRequest(NSString *entityName) {
+    return [[NSFetchRequest alloc] initWithEntityName:entityName];
+}

@@ -172,6 +172,48 @@ public enum ArchiveKey: String, CaseIterable, Sendable {
     /// Whether refetched objects are refreshed.
     case shouldRefreshRefetchedObjects = "CDShouldRefreshRefetchedObjects"
 
+    // NSFetchRequestExpression
+    /// The expression that gives the fetch request.
+    case requestExpression = "NSFRExpression"
+    /// The expression that gives the context.
+    case contextExpression = "NSMOCExpression"
+    /// Whether the expression gives only a count.
+    case countOnly = "NSCountOnlyFlag"
+
+    // NSMappingModel, NSEntityMapping and NSPropertyMapping; mappings use `userInfo` too
+    /// The entity mappings, an array.
+    case entityMappings = "NSEntityMappings"
+    /// The entity mappings by name, a dictionary.
+    case entityMappingsByName = "NSEntityMappingsByName"
+    /// An entity mapping's name.
+    case mappingName = "NSMappingName"
+    /// An entity mapping's type code.
+    case mappingType = "NSMappingType"
+    /// The source entity's name.
+    case mappingSourceName = "NSSourceEntityName"
+    /// The source entity's version hash.
+    case sourceEntityVersionHash = "NSSourceEntityVersionHash"
+    /// The destination entity's name.
+    case mappingDestinationName = "NSDestinationEntityName"
+    /// The destination entity's version hash.
+    case destinationEntityVersionHash = "NSDestinationEntityVersionHash"
+    /// The expression that gives the source instances.
+    case sourceExpression = "NSSourceExpression"
+    /// The name of the migration policy class.
+    case migrationPolicyClassName = "NSEntityMigrationPolicyClassName"
+    /// The attribute mappings, an array.
+    case attributeMappings = "NSAttributeMappings"
+    /// The relationship mappings, an array.
+    case relationshipMappings = "NSRelationshipMappings"
+    /// A property mapping's destination property name.
+    case destinationPropertyName = "NSDestinationPropertyName"
+    /// A property mapping's value expression.
+    case valueExpression = "NSValueExpression"
+
+    // NSPersistentHistoryToken
+    /// The last transaction number of each store, by store identifier.
+    case historyTokenNumbers = "CDHistoryTokenNumbers"
+
     // NSManagedObjectContext
     /// The concurrency type code.
     case concurrencyType = "NSConcurrencyType"

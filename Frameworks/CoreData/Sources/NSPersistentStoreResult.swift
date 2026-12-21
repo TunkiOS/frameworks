@@ -78,18 +78,28 @@ extension NSBatchDeleteResult {
 
 @objc @implementation
 extension NSPersistentHistoryResult {
-    @objc(result)
-    var result: Any? { fatalError("not implemented") }
+    @nonobjc final var storedResult: Any?
+    @nonobjc final var storedResultType: NSPersistentHistoryResultType = .statusOnly
 
+    /// What the history request returned: a status, a count, object IDs, transactions or changes.
+    @objc(result)
+    var result: Any? { storedResult }
+
+    /// Which of those the result holds.
     @objc(resultType)
-    var resultType: NSPersistentHistoryResultType { fatalError("not implemented") }
+    var resultType: NSPersistentHistoryResultType { storedResultType }
 }
 
 @objc @implementation
 extension NSPersistentCloudKitContainerEventResult {
-    @objc(result)
-    var result: Any? { fatalError("not implemented") }
+    @nonobjc final var storedResult: Any?
+    @nonobjc final var storedResultType: ResultType = ResultType(rawValue: 0)!
 
+    /// What the event request returned.
+    @objc(result)
+    var result: Any? { storedResult }
+
+    /// Which kind of value the result holds.
     @objc(resultType)
-    var resultType: ResultType { fatalError("not implemented") }
+    var resultType: ResultType { storedResultType }
 }

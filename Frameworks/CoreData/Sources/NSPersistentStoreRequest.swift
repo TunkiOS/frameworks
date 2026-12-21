@@ -23,8 +23,12 @@ extension NSPersistentStoreRequest {
         fatalError("unreachable")
     }
 
+    // QUIRK: a copy is a new request of the same class, without the affected stores. Observed on
+    // macOS 27 by copying NSPersistentStoreRequest and NSSaveChangesRequest objects with affected
+    // stores set; pinned by Tests/Remaining.swift.
+    /// A new request of the same class.
     @objc(copyWithZone:)
     func copy(with zone: NSZone? = nil) -> Any {
-        fatalError("not implemented")
+        blankInstance(of: Swift.type(of: self))
     }
 }
