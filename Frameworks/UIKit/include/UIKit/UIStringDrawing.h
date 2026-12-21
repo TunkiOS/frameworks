@@ -41,17 +41,12 @@ typedef NS_OPTIONS(NSInteger, NSStringDrawingOptions) {
     NSStringDrawingUsesDeviceMetrics = 1 << 3,
 };
 
-/// The keys of the attributes of a string that drawing looks at.
-static NSAttributedStringKey const NSFontAttributeName = @"NSFont";
-static NSAttributedStringKey const NSParagraphStyleAttributeName = @"NSParagraphStyle";
-static NSAttributedStringKey const NSForegroundColorAttributeName = @"NSColor";
-static NSAttributedStringKey const NSKernAttributeName = @"NSKern";
 
 /// How a paragraph is laid out: alignment, line breaking and spacing.
 NS_SWIFT_UI_ACTOR
 @interface NSParagraphStyle : NSObject <NSCopying, NSMutableCopying>
 /// The default style: left-aligned natural text that wraps at words.
-+ (NSParagraphStyle *)defaultParagraphStyle;
+@property (class, nonatomic, readonly, copy) NSParagraphStyle *defaultParagraphStyle;
 /// The writing direction a language starts with; Core Text asks this when it sets text.
 + (NSWritingDirection)defaultWritingDirectionForLanguage:(nullable NSString *)languageName;
 @property (nonatomic, readonly) NSTextAlignment alignment;
@@ -71,14 +66,14 @@ NS_SWIFT_UI_ACTOR
 /// A paragraph style whose values can be set.
 NS_SWIFT_UI_ACTOR
 @interface NSMutableParagraphStyle : NSParagraphStyle
-@property (nonatomic, readwrite) NSTextAlignment alignment;
-@property (nonatomic, readwrite) NSLineBreakMode lineBreakMode;
-@property (nonatomic, readwrite) CGFloat lineSpacing;
-@property (nonatomic, readwrite) CGFloat paragraphSpacing;
-@property (nonatomic, readwrite) CGFloat firstLineHeadIndent;
-@property (nonatomic, readwrite) CGFloat headIndent;
-@property (nonatomic, readwrite) CGFloat tailIndent;
-@property (nonatomic, readwrite) CGFloat lineHeightMultiple;
+@property (nonatomic) NSTextAlignment alignment;
+@property (nonatomic) NSLineBreakMode lineBreakMode;
+@property (nonatomic) CGFloat lineSpacing;
+@property (nonatomic) CGFloat paragraphSpacing;
+@property (nonatomic) CGFloat firstLineHeadIndent;
+@property (nonatomic) CGFloat headIndent;
+@property (nonatomic) CGFloat tailIndent;
+@property (nonatomic) CGFloat lineHeightMultiple;
 @end
 
 /// What measuring and drawing a string reports back.

@@ -35,6 +35,9 @@ typedef NS_ENUM(NSInteger, UIGestureRecognizerState) {
 - (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer shouldBeRequiredToFailByGestureRecognizer:(UIGestureRecognizer *)otherGestureRecognizer;
 /// Whether the recognizer is to see a touch at all.
 - (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer shouldReceiveTouch:(UITouch *)touch;
+@optional
+- (BOOL)gestureRecognizer:(id)a0 shouldReceiveEvent:(id)a1;
+- (BOOL)gestureRecognizer:(id)a0 shouldReceivePress:(id)a1;
 @end
 
 /// Watches the touches of a view and its subviews for a pattern, and sends
@@ -56,7 +59,7 @@ NS_SWIFT_UI_ACTOR
 /// step is ignored. A recognizer goes back to possible once its touches are
 /// over.
 @property (nonatomic) UIGestureRecognizerState state;
-@property (nullable, nonatomic) id<UIGestureRecognizerDelegate> delegate;
+@property (nullable, nonatomic, weak) id<UIGestureRecognizerDelegate> delegate;
 /// Whether the recognizer takes part; disabling one in progress cancels it.
 @property (nonatomic, getter=isEnabled) BOOL enabled;
 /// The view the recognizer is attached to.

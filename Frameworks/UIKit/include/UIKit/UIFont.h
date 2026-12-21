@@ -5,15 +5,6 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// How heavy a system font is, from -1 (lightest) to 1 (heaviest); 0 is regular.
 typedef CGFloat UIFontWeight NS_TYPED_EXTENSIBLE_ENUM NS_SWIFT_NAME(UIFont.Weight);
-static const UIFontWeight UIFontWeightUltraLight = -0.8;
-static const UIFontWeight UIFontWeightThin = -0.6;
-static const UIFontWeight UIFontWeightLight = -0.4;
-static const UIFontWeight UIFontWeightRegular = 0;
-static const UIFontWeight UIFontWeightMedium = 0.23;
-static const UIFontWeight UIFontWeightSemibold = 0.3;
-static const UIFontWeight UIFontWeightBold = 0.4;
-static const UIFontWeight UIFontWeightHeavy = 0.56;
-static const UIFontWeight UIFontWeightBlack = 0.62;
 
 /// A typeface at a size. Only the description is kept (name, family, size
 /// and metrics worked out from the size); nothing is rasterized from it.
@@ -45,9 +36,9 @@ NS_SWIFT_UI_ACTOR
 + (NSArray<NSString *> *)fontNamesForFamilyName:(NSString *)familyName;
 
 /// The font's full name, as `fontWithName:size:` takes it.
-@property (nonatomic, readonly) NSString *fontName;
+@property (nonatomic, readonly, strong) NSString *fontName;
 /// The name of the family the font is in.
-@property (nonatomic, readonly) NSString *familyName;
+@property (nonatomic, readonly, strong) NSString *familyName;
 /// The size in points.
 @property (nonatomic, readonly) CGFloat pointSize;
 /// Distances above and below the baseline, a positive and a negative one.

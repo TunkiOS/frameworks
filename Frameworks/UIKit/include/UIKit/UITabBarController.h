@@ -12,14 +12,35 @@ NS_ASSUME_NONNULL_BEGIN
 - (BOOL)tabBarController:(UITabBarController *)tabBarController shouldSelectViewController:(UIViewController *)viewController;
 /// Called after the selection changed.
 - (void)tabBarController:(UITabBarController *)tabBarController didSelectViewController:(UIViewController *)viewController;
+@optional
+- (BOOL)tabBarController:(id)a0 shouldSelectTab:(id)a1;
+- (NSInteger)tabBarControllerPreferredInterfaceOrientationForPresentation:(id)a0;
+- (NSUInteger)tabBarController:(id)a0 tab:(id)a1 operationForAcceptingItemsFromDropSession:(id)a2;
+- (NSUInteger)tabBarControllerSupportedInterfaceOrientations:(id)a0;
+- (id)tabBarController:(id)a0 animationControllerForTransitionFromViewController:(id)a1 toViewController:(id)a2;
+- (id)tabBarController:(id)a0 displayedViewControllersForTab:(id)a1 proposedViewControllers:(id)a2;
+- (id)tabBarController:(id)a0 interactionControllerForAnimationController:(id)a1;
+- (void)tabBarController:(id)a0 didEndCustomizingViewControllers:(id)a1 changed:(BOOL)a2;
+- (void)tabBarController:(id)a0 didSelectTab:(id)a1 previousTab:(id)a2;
+- (void)tabBarController:(id)a0 displayOrderDidChangeForGroup:(id)a1;
+- (void)tabBarController:(id)a0 tab:(id)a1 acceptItemsFromDropSession:(id)a2;
+- (void)tabBarController:(id)a0 visibilityDidChangeForTabs:(id)a1;
+- (void)tabBarController:(id)a0 willBeginCustomizingViewControllers:(id)a1;
+- (void)tabBarController:(id)a0 willEndCustomizingViewControllers:(id)a1 changed:(BOOL)a2;
+- (void)tabBarControllerDidEndEditing:(id)a0;
+- (void)tabBarControllerWillBeginEditing:(id)a0;
 @end
 
 /// Keeps a list of controllers as its children and shows the selected one's
 /// view over its own. Only the state is here: no bar is drawn.
 NS_SWIFT_UI_ACTOR
 @interface UITabBarController : UIViewController
+/// Reading a controller from an archive is not written yet.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
+- (instancetype)init NS_DESIGNATED_INITIALIZER;
+- (instancetype)initWithNibName:(nullable NSString *)nibNameOrNil bundle:(nullable NSBundle *)nibBundleOrNil NS_DESIGNATED_INITIALIZER;
 
-@property (nullable, nonatomic) id<UITabBarControllerDelegate> delegate;
+@property (nullable, nonatomic, weak) id<UITabBarControllerDelegate> delegate;
 
 /// The tabs, in order, nil for none. Setting them replaces the list;
 /// the selected controller stays selected if it is still there, else the

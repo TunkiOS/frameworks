@@ -24,7 +24,7 @@ NS_SWIFT_UI_ACTOR
 /// Pixels in a point, as the display shows them.
 @property (nonatomic, readonly) CGFloat nativeScale;
 /// The highest rate at which the screen can refresh.
-@property (nonatomic, readonly) NSInteger maximumFramesPerSecond;
+@property (readonly) NSInteger maximumFramesPerSecond;
 
 /// Gives the screen a size in points and a scale, for the code that knows
 /// the real display (and the tests).

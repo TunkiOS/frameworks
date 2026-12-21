@@ -12,9 +12,9 @@ NS_SWIFT_UI_ACTOR
 /// How far they may move before the press is given up, in points; ten by default.
 @property (nonatomic) CGFloat allowableMovement;
 /// Fingers that must be down, one by default.
-@property (nonatomic) NSInteger numberOfTouchesRequired;
+@property (nonatomic) NSUInteger numberOfTouchesRequired;
 /// Taps before the hold, none by default.
-@property (nonatomic) NSInteger numberOfTapsRequired;
+@property (nonatomic) NSUInteger numberOfTapsRequired;
 
 @end
 

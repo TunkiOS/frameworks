@@ -1,0 +1,15 @@
+#import <Foundation/Foundation.h>
+#import <CoreImage/CoreImage.h>
+
+@class UIImage;
+
+NS_ASSUME_NONNULL_BEGIN
+
+/// UIKit's additions to Core Image's image.
+@interface CIImage (UIKitAdditions)
+/// A Core Image image of a UIKit image's bitmap. The image's orientation and scale are not applied.
+- (nullable instancetype)initWithImage:(UIImage *)image;
+- (nullable instancetype)initWithImage:(UIImage *)image options:(nullable NSDictionary<CIImageOption, id> *)options;
+@end
+
+NS_ASSUME_NONNULL_END

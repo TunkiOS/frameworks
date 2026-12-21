@@ -27,3 +27,7 @@
 #import <UIKit/UIGraphicsRenderer.h>
 #import <UIKit/UIBezierPath.h>
 #import <UIKit/UIStringDrawing.h>
+#import <UIKit/CIColor+UIKitAdditions.h>
+#import <UIKit/CIImage+UIKitAdditions.h>
+#import <UIKit/UNNotificationResponse+UIKitAdditions.h>
+#import <UIKit/UIKitDeclared.h>

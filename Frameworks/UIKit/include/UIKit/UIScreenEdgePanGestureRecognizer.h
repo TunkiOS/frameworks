@@ -14,7 +14,7 @@ NS_SWIFT_UI_ACTOR
 
 /// The edges a pan may start at; none by default, so nothing is recognized
 /// until some are set.
-@property (nonatomic) UIRectEdge edges;
+@property (nonatomic, readwrite, assign) UIRectEdge edges;
 
 @end
 

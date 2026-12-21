@@ -62,6 +62,8 @@ func rendered(_ width: CGFloat, _ height: CGFloat, _ actions: (UIGraphicsImageRe
 private final class Painter: UIView {
     var rects: [CGRect] = []
     var color = UIColor.green
+    override init(frame: CGRect) { super.init(frame: frame) }
+    required init?(coder: NSCoder) { fatalError("archives are not read") }
     override func draw(_ rect: CGRect) {
         rects.append(rect)
         color.setFill()
@@ -171,7 +173,7 @@ private func runStringTests() {
     check(ink(cut).maxX <= 60 && ink(cut).maxX > 40 && ink(cut).maxY <= 20, "truncated to one line in the width")
     let copy = style.copy() as! NSParagraphStyle
     check(!(copy is NSMutableParagraphStyle) && copy.lineBreakMode == .byTruncatingTail, "an immutable copy")
-    check(NSParagraphStyle.default().alignment == .natural, "the default style")
+    check(NSParagraphStyle.default.alignment == .natural, "the default style")
 
     let styled = NSAttributedString(string: "HH", attributes: [.font: helvetica, .foregroundColor: UIColor.red])
     check(abs(styled.size().width - 24.55) < 0.05 && styled.size().height == 20, "an attributed string's size")

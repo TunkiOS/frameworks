@@ -7,6 +7,9 @@ import QuartzCore
 // and display marks.
 
 final class Probe: UIView {
+    override init(frame: CGRect) { super.init(frame: frame) }
+    override init() { super.init() }
+    required init?(coder: NSCoder) { fatalError("archives are not read") }
     var log: [String] = []
     var laidOut = 0
     var drawn: [CGRect] = []
@@ -21,6 +24,9 @@ final class Probe: UIView {
 }
 
 final class CustomLayerView: UIView {
+    override init(frame: CGRect) { super.init(frame: frame) }
+    override init() { super.init() }
+    required init?(coder: NSCoder) { fatalError("archives are not read") }
     override class var layerClass: AnyClass { CAGradientLayer.self }
 }
 
@@ -278,6 +284,9 @@ func runViewTests() {
 }
 
 final class ReentrantView: UIView {
+    override init(frame: CGRect) { super.init(frame: frame) }
+    override init() { super.init() }
+    required init?(coder: NSCoder) { fatalError("archives are not read") }
     var laidOut = 0
     override func layoutSubviews() {
         laidOut += 1

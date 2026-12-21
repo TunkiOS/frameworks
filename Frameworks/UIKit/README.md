@@ -149,6 +149,77 @@ What the library must keep to:
   font. Swift's `UIFont(name:size:)` is spelled
   `UIFont.font(withName:size:)` here.
 
+## Declared, not written
+
+The rest of UIKit's public Objective-C interface is declared by generated
+headers, `include/UIKit/UIKitDeclared*.h`, with their implementations in
+`Sources/UIKitDeclared.m`. `Scripts/generate-uikit-declarations.py` writes
+them from the ABI inventory's scans of the SDK (`Scripts/abi-inventory`; run
+`scan` for `arm64-ios` and `arm64-maccatalyst` first):
+
+    python3 Scripts/generate-uikit-declarations.py . --values Frameworks/UIKit/Constants.tsv
+
+Only names, types and layouts come from the scans. What the hand-written
+headers declare is left out, so writing behavior by hand and running the
+generator again shrinks the output.
+
+The stub policy:
+
+- A method or function with no behavior yet stops the program with a message
+  naming the class and selector. It does not return a guess.
+- A settable property of a category is plain storage, kept with associated
+  objects; a read-only one answers zero or nil. A new class's properties are
+  synthesized.
+- A class that the SDK says conforms to a protocol the hand-written headers
+  leave out adopts it in a generated category, and the protocol's required
+  methods that nothing in the class or its superclasses declares are stubbed,
+  so `conformsToProtocol:` does not promise a selector that is missing.
+  `CLBodyIdentifiable`, `CMBodyIdentifiable` and `UICoordinateSpace` are not
+  adopted (the first two belong to other frameworks, and the scan has no
+  definition of the last).
+- `NSCoding` is adopted that way too, so archives are not read: a Swift
+  subclass of `UIView` or `UIViewController` that has its own initializers must
+  provide `init(coder:)`, as with the system's UIKit.
+
+Constants: the values of the exported constants are in `Constants.tsv`
+(name, kind, value). They were read by `dlsym` from the system's own Mac
+Catalyst UIKit on Darwin 27.0 (black-box, through the public symbol names),
+and a name that library does not export is marked `MISSING` there. The
+geometry functions (`NSStringFromCGRect`, `UIEdgeInsetsFromString` and the
+others) are written by hand in `Sources/UIGeometry.m` and tested against the
+system's output in `Tests/GeometryTests.swift`.
+
+Core Image's `CIColor` and `CIImage` initializers that take UIKit objects, and
+`UNNotificationResponse.targetScene`, are written by hand over those
+frameworks' public headers (`CIColor+UIKitAdditions.h` and the others of that
+name); the image initializer ignores the image's orientation and scale.
+
+Against the SDK's declarations (`Scripts/abi-inventory`), what is left:
+
+- Missing symbols: about 3450 on iOS and 3380 on Mac Catalyst, almost all of
+  the SDK's Swift overlay (notification `Message` types, content
+  configurations, trait definitions and mutable traits, diffable data sources
+  and the like). Stubbing them from the `.swiftinterface` needs the nested
+  names such as `UIMenuElement.State` as `NS_SWIFT_NAME`s of the typedefs, and
+  the interface imports SwiftUICore, which is not an Objective-C framework.
+- Missing data: `UIPasteboardOptionConcealed` and
+  `UIWindowSceneSessionRoleCameraCaptureAccessory`. The SDK introduces both in
+  iOS 27.3, no installed runtime exports them, and their values cannot be
+  observed.
+- Missing on Mac Catalyst only: `NSToolbarItem`, `NSMenuToolbarItem` and
+  `NSSharingServicePicker…Item` members. They are AppKit's classes, so they
+  would be declared over AppKit's public headers, and `NSUIViewToolbarItem` is
+  UIKit's own subclass of `NSToolbarItem`.
+- Differing declarations: `UIApplication`'s `statusBarHidden`,
+  `statusBarOrientation` and `statusBarStyle` and `UIGestureRecognizer`'s
+  `state` are declared read-only in one place and read-write in another;
+  `UITabBarController.selectedViewController` and
+  `UIViewController.parentViewController` are `assign` and `weak` in the SDK,
+  and are computed here; `UIView` does not yet adopt
+  `UICoordinateSpace` and the two protocols of CoreLocation and CoreMotion;
+  the three text view protocols lack `UICoordinateSpace`; on Mac Catalyst
+  some `NSTextAlignment` and `UIImageResizingMode` values differ.
+
 ## Missing
 
 Everything else: `UIWindowLevel` constants, `UIScene` and `UIWindowScene`

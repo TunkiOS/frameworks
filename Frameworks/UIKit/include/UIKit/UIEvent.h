@@ -10,9 +10,9 @@ typedef NS_ENUM(NSInteger, UIEventType) {
     UIEventTypeMotion,
     UIEventTypeRemoteControl,
     UIEventTypePresses,
-    UIEventTypeScroll,
-    UIEventTypeHover,
-    UIEventTypeTransform,
+    UIEventTypeScroll = 10,
+    UIEventTypeHover = 11,
+    UIEventTypeTransform = 14,
 } NS_SWIFT_NAME(UIEvent.EventType);
 
 typedef NS_ENUM(NSInteger, UIEventSubtype) {

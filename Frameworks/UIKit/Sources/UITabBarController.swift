@@ -3,13 +3,23 @@ import CoreGraphics
 
 @objc @implementation
 extension UITabBarController {
+    /// Reading from an archive is not written yet; this stops the program with a message.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        fatalError("UIKit: UITabBarController initWithCoder: is declared but has no implementation yet")
+    }
+
+    /// A tab bar controller with no tabs.
+    @objc override init() { super.init() }
+
+    /// A tab bar controller with no tabs; the nib is not read.
+    @objc(initWithNibName:bundle:) override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) {
+        super.init(nibName: nibNameOrNil, bundle: nibBundleOrNil)
+    }
+
     @nonobjc private let tabs = TabRecord()
 
     /// The delegate, which is not retained.
-    @objc var delegate: (any UITabBarControllerDelegate)? {
-        get { tabs.delegate }
-        set { tabs.delegate = newValue }
-    }
+    @objc weak var delegate: (any UITabBarControllerDelegate)?
 
     /// The tabs in order; nil until some are set, and an empty list after they are removed.
     @objc var viewControllers: [UIViewController]? {
@@ -79,13 +89,13 @@ extension UITabBarController {
     @objc(_compatUserSelectIndex:) func _compatUserSelect(_ index: UInt) -> Bool {
         guard let list = tabs.list, index < UInt(list.count) else { return false }
         let controller = list[Int(index)]
-        if !(tabs.delegate?.tabBarController?(self, shouldSelect: controller) ?? true) { return false }
+        if !(delegate?.tabBarController?(self, shouldSelect: controller) ?? true) { return false }
         if Int(index) == tabs.index {
             _ = (controller as? UINavigationController)?.popToRootViewController(animated: false)
         } else {
             selectedIndex = index
         }
-        tabs.delegate?.tabBarController?(self, didSelect: controller)
+        delegate?.tabBarController?(self, didSelect: controller)
         return true
     }
 
@@ -145,5 +155,4 @@ final class TabRecord {
     var list: [UIViewController]?
     var index = Int.max
     var displayed: UIViewController?
-    weak var delegate: (any UITabBarControllerDelegate)?
 }

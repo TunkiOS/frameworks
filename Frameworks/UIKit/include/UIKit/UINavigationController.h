@@ -12,6 +12,11 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)navigationController:(UINavigationController *)navigationController willShowViewController:(UIViewController *)viewController animated:(BOOL)animated;
 /// Called once the controller's view is shown.
 - (void)navigationController:(UINavigationController *)navigationController didShowViewController:(UIViewController *)viewController animated:(BOOL)animated;
+@optional
+- (NSInteger)navigationControllerPreferredInterfaceOrientationForPresentation:(id)a0;
+- (NSUInteger)navigationControllerSupportedInterfaceOrientations:(id)a0;
+- (id)navigationController:(id)a0 animationControllerForOperation:(NSInteger)a1 fromViewController:(id)a2 toViewController:(id)a3;
+- (id)navigationController:(id)a0 interactionControllerForAnimationController:(id)a1;
 @end
 
 /// Keeps a stack of controllers as its children and shows the top one's view
@@ -24,8 +29,10 @@ NS_SWIFT_UI_ACTOR
 /// Makes a controller with an empty stack; the nib is not read.
 - (instancetype)initWithNibName:(nullable NSString *)nibNameOrNil bundle:(nullable NSBundle *)nibBundleOrNil NS_DESIGNATED_INITIALIZER;
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
+/// Reading a controller from an archive is not written yet.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 
-@property (nullable, nonatomic) id<UINavigationControllerDelegate> delegate;
+@property (nullable, nonatomic, weak) id<UINavigationControllerDelegate> delegate;
 
 /// The stack, root first. Setting it replaces the stack: controllers that
 /// are gone leave, new ones join as children, the last is shown.

@@ -54,7 +54,7 @@ NS_SWIFT_UI_ACTOR
 - (void)applyTransform:(CGAffineTransform)transform;
 
 /// Whether the path has no elements.
-@property (nonatomic, readonly, getter=isEmpty) BOOL empty;
+@property (readonly, getter=isEmpty) BOOL empty;
 /// The smallest rectangle holding the path, control points included.
 @property (nonatomic, readonly) CGRect bounds;
 /// The end of the last element, or the zero point if there is none.

@@ -32,10 +32,15 @@ final class ActionTarget: NSObject {
 
 final class ActionResponder: UIView {
     var log: [String] = []
+    override init(frame: CGRect) { super.init(frame: frame) }
+    required init?(coder: NSCoder) { fatalError("archives are not read") }
     @objc func respond(_ sender: Any?) { log.append("respond") }
 }
 
 final class EventWindow: UIWindow {
+    override init(frame: CGRect) { super.init(frame: frame) }
+    override init() { super.init() }
+    required init?(coder: NSCoder) { fatalError("archives are not read") }
     var events: [UIEvent] = []
     override func sendEvent(_ event: UIEvent) { events.append(event) }
 }
@@ -119,7 +124,7 @@ func runAppTests() {
     delegate.log = []
     check(app.sendAction(#selector(AppDelegate.delegateAction(_:)), to: nil, from: inner, for: nil), "the chain ends at the delegate")
     check(delegate.log == ["delegateAction"], "the delegate took it")
-    class Focus: UIView { override var canBecomeFirstResponder: Bool { true }; var log: [String] = []; @objc func respond(_ sender: Any?) { log.append("focus") } }
+    class Focus: UIView { override init(frame: CGRect) { super.init(frame: frame) }; required init?(coder: NSCoder) { fatalError() }; override var canBecomeFirstResponder: Bool { true }; var log: [String] = []; @objc func respond(_ sender: Any?) { log.append("focus") } }
     let focus = Focus(frame: .zero)
     low.addSubview(focus)
     check(focus.becomeFirstResponder(), "a view can become first responder")
