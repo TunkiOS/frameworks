@@ -11,6 +11,9 @@ API_AVAILABLE(macos(10.12.2))
 @property (getter=isSelected) BOOL selected;
 /// Whether the view's item is highlighted.
 @property (getter=isHighlighted) BOOL highlighted;
+/// Takes the frame and other attributes a layout gives the view; the base
+/// class takes none, and subclasses call it from their overrides.
+- (void)applyLayoutAttributes:(__kindof NSScrubberLayoutAttributes *)layoutAttributes NS_REQUIRES_SUPER;
 @end
 
 /// The view of one item in a scrubber; subclasses draw the item.
