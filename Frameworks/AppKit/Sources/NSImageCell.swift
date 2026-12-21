@@ -11,6 +11,9 @@ extension NSImageCell {
     private var imageCellAlignment = NSImageAlignment.alignCenter
     private var imageCellFrameStyle = NSImageView.FrameStyle.none
 
+    /// Makes an image cell from an archive.
+    @objc(initWithCoder:) public required init(coder: NSCoder) { super.init(coder: coder) }
+
     /// Makes an image cell with no image.
     @objc override init() { super.init(imageCell: nil) }
 
