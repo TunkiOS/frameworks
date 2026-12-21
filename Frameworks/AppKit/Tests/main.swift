@@ -18,5 +18,6 @@ runFontDescriptorTests()
 runTextStorageTests()
 runTextContainerTests()
 runLayoutManagerTests()
+runTextViewTests()
 if failures == 0 { print("ok") }
 exit(failures == 0 ? 0 : 1)
