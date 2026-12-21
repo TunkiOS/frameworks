@@ -764,5 +764,12 @@ extension NSCell {
         cellLayoutDirection = other.cellLayoutDirection; cellWritingDirection = other.cellWritingDirection
         cellMenu = other.cellMenu; target = other.target; action = other.action
     }
+
+    /// Makes a cell from an archive: its flags, contents, font, tag and control view.
+    @objc(initWithCoder:) public required init(coder: NSCoder) {
+        super.init()
+        cellTag = 0
+        applyArchivedCellState(coder)
+    }
 }
 #endif
