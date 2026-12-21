@@ -667,8 +667,10 @@ extension AppKit::NSView {
     }
     /// Marks the view's restorable state as changed.
     public struct RestorableState : AppKit::NSViewInvalidating {
-      public init() { fatalError("not implemented") }
-      public func invalidate(view: AppKit::NSView) { fatalError("not implemented") }
+      /// The invalidation.
+      public init() {}
+      /// Marks the view's restorable state as changed of the view given.
+      public func invalidate(view: AppKit::NSView) { view.invalidateRestorableState() }
     }
     public struct Tuple<Invalidation1, Invalidation2> : AppKit::NSViewInvalidating where Invalidation1 : AppKit::NSViewInvalidating, Invalidation2 : AppKit::NSViewInvalidating {
       public init(_ invalidation1: Invalidation1, _ invalidation2: Invalidation2) { fatalError("not implemented") }
