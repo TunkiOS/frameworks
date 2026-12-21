@@ -80,6 +80,12 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)removeObject:(id)object NS_SWIFT_NAME(removeObject(_:));
 /// Removes the objects from the content.
 - (void)removeObjects:(NSArray *)objects NS_SWIFT_NAME(remove(contentsOf:));
+/// The arranged objects at the selection indexes.
+@property (readonly, copy, null_unspecified) NSArray *selectedObjects;
+/// Adds a new object once the current event is handled.
+- (void)add:(nullable id)sender;
+/// Removes the selected objects.
+- (void)remove:(nullable id)sender;
 
 @end
 
