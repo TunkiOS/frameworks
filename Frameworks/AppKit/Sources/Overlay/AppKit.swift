@@ -2620,6 +2620,7 @@ extension Foundation::AttributeScopes.AppKit::AppKitAttributes {
     /// The key the attribute has in an `NSAttributedString`.
     public static var name: Swift::String { "NSKern" }
   }
+  /// The attribute key: Points of tracking spread over the characters.
   @frozen public enum TrackingAttribute : Foundation::CodableAttributedStringKey {
     public typealias Value = CoreFoundation::CGFloat
     public static var name: Swift::String { fatalError("not implemented") }
