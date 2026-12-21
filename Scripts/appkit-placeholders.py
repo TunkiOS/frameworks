@@ -19,6 +19,7 @@ The data symbols come from Sources/PlaceholderData.m, which is written by
 Scripts/appkit-placeholder-data.py.
 """
 import argparse
+import json
 import ctypes as c
 import os
 import pathlib
@@ -39,6 +40,8 @@ lib.clang_getCursorPrettyPrinted.argtypes = [L.Cursor, c.c_void_p]
 lib.clang_getTypeSpelling.restype = L.String
 lib.clang_getTypeSpelling.argtypes = [L.Type]
 lib.clang_Cursor_getObjCPropertyAttributes.restype = c.c_uint
+lib.clang_getCanonicalType.restype = L.Type
+lib.clang_getCanonicalType.argtypes = [L.Type]
 
 MARKER = "AppKitPlaceholders.h"
 INCLUDE = ROOT / "Frameworks/AppKit/include/AppKit"
@@ -369,7 +372,8 @@ class Output:
             text = strip_attributes(pretty(cursor)).strip()
             text = re.sub(r"^extern\s+", "", text)
             self.header.append(f"extern {text};\n")
-            self.data.append((name, text))
+            canonical = type_text(lib.clang_getCanonicalType(lib.clang_getCursorType(cursor)))
+            self.data.append((name, text, canonical))
         elif kind == ENUM:
             constants = [(L.spelling(ch), lib.clang_getEnumConstantDeclValue(ch))
                          for ch in L.children(cursor) if ch.kind == ENUMERATOR
@@ -420,6 +424,72 @@ def cursor_of(cursor):
     return cursor
 
 
+SPECIAL = {
+    "NSApp": "__kindof NSApplication *NSApp = nil;",
+    "NSFontIdentityMatrix": "static const CGFloat AppKitIdentityMatrix[6] = {1, 0, 0, 1, 0, 0};\n"
+                            "const CGFloat * _Nonnull NSFontIdentityMatrix = AppKitIdentityMatrix;",
+    "NSDirectionalEdgeInsetsZero": "const NSDirectionalEdgeInsets NSDirectionalEdgeInsetsZero = {0, 0, 0, 0};",
+}
+DATA_STUBS = ROOT / "Frameworks/AppKit/Sources/PlaceholderData.m"
+
+
+def write_data(data, target):
+    """The constants of the SDK's AppKit with the values the installed library holds.
+    Reading an exported constant is observing the library through its public interface."""
+    kinds = {}
+    for name, text, canonical in data:
+        if name in SPECIAL:
+            continue
+        if "double" in canonical or "float" in canonical:
+            kinds[name] = "d"
+        elif "unsigned" in canonical:
+            kinds[name] = "u"
+        else:
+            kinds[name] = "s"
+    probe = ["#import <Foundation/Foundation.h>", "#import <dlfcn.h>",
+             "int main(void) {",
+             "  void *h = dlopen(\"/System/Library/Frameworks/AppKit.framework/AppKit\", RTLD_NOW);",
+             "  NSMutableDictionary *out = [NSMutableDictionary new]; void *p;"]
+    for name, kind in sorted(kinds.items()):
+        probe.append(f'  p = dlsym(h, "{name}"); fprintf(stderr, "{name}\\n");')
+        read = {"s": "*(NSString *__unsafe_unretained *)p", "d": "@(*(double *)p)", "u": "@(*(unsigned long *)p)"}[kind]
+        check = "[v isKindOfClass:[NSString class]] || [v isKindOfClass:[NSNumber class]]"
+        probe.append(f'  if (p) {{ id v = {read}; if ({check}) out[@"{name}"] = v; }}')
+    probe += ["  NSData *j = [NSJSONSerialization dataWithJSONObject:out options:NSJSONWritingSortedKeys error:nil];",
+              "  fwrite(j.bytes, 1, j.length, stdout); return 0; }"]
+    with tempfile.TemporaryDirectory(prefix="appkit-probe-") as directory:
+        source = pathlib.Path(directory) / "probe.m"
+        source.write_text("\n".join(probe))
+        binary = pathlib.Path(directory) / "probe"
+        import subprocess
+        subprocess.run(["xcrun", "clang", "-fobjc-arc", "-framework", "Foundation", str(source), "-o", str(binary)], check=True)
+        result = subprocess.run([binary], capture_output=True)
+        assert result.returncode == 0, result.stderr.decode().splitlines()[-3:]
+        values = json.loads(result.stdout)
+    lines = ["// Exported constants of AppKit, with the values the installed library holds.",
+             "// Written by Scripts/appkit-placeholders.py.",
+             "#import <TargetConditionals.h>", "#if TARGET_OS_OSX", "#import <AppKit/AppKit.h>", ""]
+    unknown = []
+    for name, text, _canonical in data:
+        text = re.sub(r"^(extern\s+)", "", text)
+        if name in SPECIAL:
+            lines.append(SPECIAL[name])
+        elif name not in values:
+            # Not exported by the installed library under this name: its own name stands in.
+            unknown.append(name)
+            lines.append(f'{text} = @"{name}";')
+        elif kinds[name] == "s":
+            escaped = json.dumps(values[name], ensure_ascii=False)
+            lines.append(f"{text} = @{escaped};")
+        elif kinds[name] == "d":
+            lines.append(f"{text} = {values[name]!r};")
+        else:
+            lines.append(f"{text} = {values[name]};")
+    lines.append("\n#endif")
+    DATA_STUBS.write_text("\n".join(lines) + "\n")
+    print(f"{len(data)} constants, {len(unknown)} not found in the installed library: {unknown[:5]}")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--target", default="arm64-macos")
@@ -456,7 +526,8 @@ def main():
     import json
     manifest = json.load(open(ROOT / ".build/abi-inventory/sdk" / options.target / "AppKit.json"))
     missing = {key for key in manifest["declarations"] if key not in ours}
-    sdk_unit = parse("#import <AppKit/AppKit.h>\n", arguments)
+    names = sorted(h for h in declarations.headers_in(sdk_dir) if h != "AppKit.h")
+    sdk_unit = parse("#import <AppKit/AppKit.h>\n" + "".join(f"#import <AppKit/{h}>\n" for h in names), arguments)
     prefixes = (os.path.realpath(sdk_dir) + os.sep,)
 
     out = Output(missing, defined)
@@ -553,7 +624,7 @@ def main():
                 text = text.replace("\n#import", "\n#import <AppKit/AppKitPlaceholderTypes.h>\n#import", 1)
             path.write_text(text)
             break
-    json.dump(out.data, open(ROOT / ".build/appkit-placeholder-data.json", "w"))
+    write_data(out.data, target)
     print(f"{len(missing)} missing; {len(out.header)} header entities; {len(out.data)} data")
 
 
