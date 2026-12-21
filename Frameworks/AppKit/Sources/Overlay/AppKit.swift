@@ -5562,10 +5562,9 @@ extension AppKit::NSSuggestionItem : Swift::Hashable where SuggestionItemType : 
 public struct NSSuggestionItemResponse<SuggestionItemType> {
   public typealias Item = AppKit::NSSuggestionItem<SuggestionItemType>
   public typealias ItemSection = AppKit::NSSuggestionItemSection<SuggestionItemType>
-  public var itemSections: [AppKit::NSSuggestionItemResponse<SuggestionItemType>.AppKit::ItemSection] {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
+  /// The sections, in order.
+  public var itemSections: [AppKit::NSSuggestionItemResponse<SuggestionItemType>.AppKit::ItemSection]
+  /// Whether the response is the last for the text the field holds.
   public enum Phase : Swift::Equatable, Swift::Hashable {
     case intermediate
     case final
