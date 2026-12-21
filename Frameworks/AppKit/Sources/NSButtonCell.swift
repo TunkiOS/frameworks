@@ -273,6 +273,9 @@ extension NSButtonCell {
         interval.pointee = buttonPeriodicInterval
     }
 
+    /// Clicks the button through its control, or highlights the cell and sends the action itself.
+    @objc(performClick:) public override func performClick(_ sender: Any?) { super.performClick(sender) }
+
     /// The mouse came in.
     @objc(mouseEntered:) func mouseEntered(with event: NSEvent) {
         buttonMouseInside = true
