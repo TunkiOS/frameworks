@@ -138,6 +138,23 @@ jobs:
           TKP_INCLUDE: ${{ github.workspace }}/.build/platform/include
         run: Scripts/test-mobilewifi.sh
 
+      - name: Build MobileDevice
+        env:
+          OVERLAY_TARGET: ${{ matrix.target }}
+          TKP_INCLUDE: ${{ github.workspace }}/.build/platform/include
+          INSTALL_NAME: /System/Library/PrivateFrameworks/MobileDevice.framework/MobileDevice
+        run: Scripts/build-framework.sh MobileDevice .build/swift-runtime/${{ matrix.artifact }}
+
+      - name: Test MobileDevicePrivate
+        if: matrix.artifact == 'macos-arm64'
+        run: swift test --filter MobileDevicePrivateTests
+
+      - name: Test MobileDevice
+        if: matrix.artifact == 'macos-arm64'
+        env:
+          TKP_INCLUDE: ${{ github.workspace }}/.build/platform/include
+        run: Scripts/test-mobiledevice.sh
+
       - name: Test Foundation object ABI
         if: matrix.artifact == 'macos-arm64'
         run: |
