@@ -22,6 +22,7 @@
 #import <AppKit/NSImageCell.h>
 #import <AppKit/NSImageRep.h>
 #import <AppKit/NSLayoutConstraint.h>
+#import <AppKit/NSImageView.h>
 #import <AppKit/NSLevelIndicator.h>
 #import <AppKit/NSMenu.h>
 #import <AppKit/NSMenuItem.h>
