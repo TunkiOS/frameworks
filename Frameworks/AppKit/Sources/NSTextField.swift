@@ -278,5 +278,8 @@ extension NSTextField {
     @objc(textView:doCommandBySelector:) func textView(_ textView: NSTextView, doCommandBy commandSelector: Selector) -> Bool {
         delegate?.control?(self, textView: textView, doCommandBy: commandSelector) ?? false
     }
+
+    /// Makes a field from an archive, with the text field cell it was archived with.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
 }
 #endif
