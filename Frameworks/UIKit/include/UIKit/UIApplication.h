@@ -102,7 +102,7 @@ NS_SWIFT_UI_ACTOR
 @property (class, nonatomic, readonly) UIApplication *sharedApplication NS_SWIFT_NAME(shared);
 
 /// The object told about the app's life; not retained.
-@property (nullable, nonatomic) id<UIApplicationDelegate> delegate;
+@property (nullable, nonatomic, assign) id<UIApplicationDelegate> delegate;
 /// Whether the app is active, inactive or in the background.
 @property (nonatomic, readonly) UIApplicationState applicationState;
 /// Whether the screen may dim and lock while the app runs.
