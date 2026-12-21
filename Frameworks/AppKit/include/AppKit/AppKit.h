@@ -28,6 +28,7 @@
 #import <AppKit/NSSegmentedControl.h>
 #import <AppKit/NSScreen.h>
 #import <AppKit/NSSlider.h>
+#import <AppKit/NSTableView.h>
 #import <AppKit/NSStepper.h>
 #import <AppKit/NSStringDrawing.h>
 #import <AppKit/NSText.h>
