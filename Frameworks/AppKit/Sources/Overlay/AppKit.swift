@@ -2907,9 +2907,10 @@ extension AppKit::NSScreen {
   public var auxiliaryTopRightArea: Foundation::NSRect? {
     get { let area = __auxiliaryTopRightArea; return area.isEmpty ? nil : area }
   }
+  /// The Quartz display the screen is, read from its device description; nil if it names none.
   @available(macOS 26.0, *)
   public var cgDirectDisplayID: CoreGraphics::CGDirectDisplayID? {
-    get { fatalError("not implemented") }
+    get { (deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? Foundation::NSNumber)?.uint32Value }
   }
 }
 @available(macOS 26.0, *)
