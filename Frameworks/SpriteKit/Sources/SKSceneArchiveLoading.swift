@@ -97,15 +97,15 @@ import SpriteScene
         case is SpriteGraph.TileMap: wrapper = make(SKTileMapNode.self, root: root)
         default: wrapper = make(SKNode.self, root: root)
         }
-        wrapper.engineNode.owner = nil
-        engine.owner = wrapper
+        wrapper.engineNode.retainedOwner = nil
+        engine.retainedOwner = wrapper
         wrapper.engineNode = engine
         if let sprite = engine as? SpriteGraph.Sprite, !(engine is SpriteGraph.VideoNode), let skSprite = wrapper as? SKSpriteNode {
             if let texture = sprite.texture, texture != .none { skSprite.texture = SKTexture.wrapping(texture) }
             if let normal = sprite.normalTexture, normal != .none { skSprite.normalTexture = SKTexture.wrapping(normal) }
         }
         if let map = engine as? SpriteGraph.TileMap, let skMap = wrapper as? SKTileMapNode { skMap.adopt(map) }
-        wrapper.keepAlive(engine.children.map { wrap($0, root: nil) })
+        for child in engine.children { _ = wrap(child, root: nil) }
         return wrapper
     }
 
@@ -137,23 +137,12 @@ import SpriteScene
             hosted.addChild(child)
         }
         hosted.camera = loaded.camera
-        scene.keepAlive(hosted.children.map { wrap($0, root: nil) })
+        for child in hosted.children { _ = wrap(child, root: nil) }
         return scene
     }
 }
 
-private nonisolated(unsafe) var keepAliveKey: UInt8 = 0
-
 extension SKNode {
-    /// Makes this node hold on to the wrappers of nodes the engine tree holds. The engine does not
-    /// retain the objects that wrap its nodes, so nodes built from a file need an owner.
-    @nonobjc final func keepAlive(_ children: [SKNode]) {
-        guard !children.isEmpty else { return }
-        let held = (objc_getAssociatedObject(self, &keepAliveKey) as? NSMutableArray) ?? NSMutableArray()
-        held.addObjects(from: children)
-        objc_setAssociatedObject(self, &keepAliveKey, held, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
-    }
-
     /// Loads the node tree of a scene file for `+nodeWithFileNamed:` and its secure variant.
     @objc(sk_loadNodeNamed:class:error:) static func loadNode(named name: String, class cls: AnyClass) throws -> SKNode {
         guard let url = SKSceneArchiveLoader.url(forFileNamed: name) else {
