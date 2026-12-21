@@ -2192,12 +2192,6 @@ extern NSPasteboardType NSPICTPboardType;
 + (void)terminateAutomaticallyTerminableApplications;
 @end
 
-@interface NSNib : NSObject<NSCoding>
-- (nullable instancetype)initWithNibNamed:(nonnull NSNibName)nibName bundle:(nullable NSBundle *)bundle;
-- (nonnull instancetype)initWithNibData:(nonnull NSData *)nibData bundle:(nullable NSBundle *)bundle;
-- (BOOL)instantiateWithOwner:(nullable id)owner topLevelObjects:(NSArray * _Nullable __autoreleasing * _Nullable)topLevelObjects;
-@end
-
 extern NSString *NSNibOwner;
 
 extern NSString *NSNibTopLevelObjects;
@@ -3334,57 +3328,6 @@ extern const NSNotificationName NSPopoverDidCloseNotification;
 - (void)popoverDidShow:(nonnull NSNotification *)notification;
 - (void)popoverWillClose:(nonnull NSNotification *)notification;
 - (void)popoverDidClose:(nonnull NSNotification *)notification;
-@end
-
-@interface NSStoryboard : NSObject
-@property(readonly, strong, class, nullable) NSStoryboard *mainStoryboard;
-+ (nonnull instancetype)storyboardWithName:(nonnull NSStoryboardName)name bundle:(nullable NSBundle *)storyboardBundleOrNil;
-- (nullable id)instantiateInitialController;
-- (nullable id)instantiateInitialControllerWithCreator:(nullable NSStoryboardControllerCreator)block;
-- (nonnull id)instantiateControllerWithIdentifier:(nonnull NSStoryboardSceneIdentifier)identifier;
-- (nonnull id)instantiateControllerWithIdentifier:(nonnull NSStoryboardSceneIdentifier)identifier creator:(nullable NSStoryboardControllerCreator)block;
-@end
-
-@interface NSStoryboardSegue : NSObject
-+ (nonnull instancetype)segueWithIdentifier:(nonnull NSStoryboardSegueIdentifier)identifier source:(nonnull id)sourceController destination:(nonnull id)destinationController performHandler:(nonnull void (^)(void))performHandler;
-- (nonnull instancetype)initWithIdentifier:(nonnull NSStoryboardSegueIdentifier)identifier source:(nonnull id)sourceController destination:(nonnull id)destinationController;
-@property(readonly, copy, nullable) NSStoryboardSegueIdentifier identifier;
-@property(readonly, strong) id _Nonnull sourceController;
-@property(readonly, strong) id _Nonnull destinationController;
-- (void)perform;
-@end
-
-@protocol NSSeguePerforming<NSObject>
-@optional
-- (void)prepareForSegue:(nonnull NSStoryboardSegue *)segue sender:(nullable id)sender;
-- (void)performSegueWithIdentifier:(nonnull NSStoryboardSegueIdentifier)identifier sender:(nullable id)sender;
-- (BOOL)shouldPerformSegueWithIdentifier:(nonnull NSStoryboardSegueIdentifier)identifier sender:(nullable id)sender;
-@end
-
-@interface NSViewController : NSResponder<NSEditor, NSExtensionRequestHandling, NSSeguePerforming, NSUserInterfaceItemIdentification>
-- (nonnull instancetype)initWithNibName:(nullable NSNibName)nibNameOrNil bundle:(nullable NSBundle *)nibBundleOrNil;
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
-@property(readonly, copy, nullable) NSNibName nibName;
-@property(readonly, strong, nullable) NSBundle *nibBundle;
-@property(strong, nullable) id representedObject;
-@property(copy, nullable) NSString *title;
-@property(strong) NSView * _Nonnull view;
-@property(readonly, strong, nullable) NSView *viewIfLoaded;
-- (void)loadView;
-- (void)loadViewIfNeeded;
-- (void)commitEditingWithDelegate:(nullable id)delegate didCommitSelector:(nullable SEL)didCommitSelector contextInfo:(nullable void *)contextInfo;
-- (BOOL)commitEditing;
-- (void)discardEditing;
-- (void)viewDidLoad;
-@property(readonly, getter=isViewLoaded) BOOL viewLoaded;
-- (void)viewWillAppear;
-- (void)viewDidAppear;
-- (void)viewWillDisappear;
-- (void)viewDidDisappear;
-@property NSSize preferredContentSize;
-- (void)updateViewConstraints;
-- (void)viewWillLayout;
-- (void)viewDidLayout;
 @end
 
 @protocol NSViewControllerPresentationAnimator<NSObject>
@@ -7250,33 +7193,6 @@ extern NSToolbarItemIdentifier NSToolbarCustomizeToolbarItemIdentifier;
 - (void)removeWindow:(nonnull NSWindow *)window;
 @end
 
-@interface NSWindowController : NSResponder<NSSeguePerforming>
-- (nonnull instancetype)initWithWindow:(nullable NSWindow *)window;
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
-- (nonnull instancetype)initWithWindowNibName:(nonnull NSNibName)windowNibName;
-- (nonnull instancetype)initWithWindowNibName:(nonnull NSNibName)windowNibName owner:(nonnull id)owner;
-- (nonnull instancetype)initWithWindowNibPath:(nonnull NSString *)windowNibPath owner:(nonnull id)owner;
-@property(readonly, copy, nullable) NSNibName windowNibName;
-@property(readonly, copy, nullable) NSString *windowNibPath;
-@property(readonly, weak) id _Nullable owner;
-@property(copy) NSWindowFrameAutosaveName _Nonnull windowFrameAutosaveName;
-@property BOOL shouldCascadeWindows;
-@property(copy, nullable) NSArray<id<NSPreviewRepresentableActivityItem>> *previewRepresentableActivityItems;
-@property(assign, nullable) id document;
-- (void)setDocumentEdited:(BOOL)dirtyFlag;
-@property BOOL shouldCloseDocument;
-- (void)synchronizeWindowTitleWithDocumentName;
-- (nonnull NSString *)windowTitleForDocumentDisplayName:(nonnull NSString *)displayName;
-@property(strong, nullable) NSViewController *contentViewController;
-@property(strong, nullable) NSWindow *window;
-@property(readonly, getter=isWindowLoaded) BOOL windowLoaded;
-- (void)windowWillLoad;
-- (void)windowDidLoad;
-- (void)loadWindow;
-- (void)close;
-- (void)showWindow:(nullable id)sender;
-@end
-
 extern NSNotificationName _Nonnull NSComboBoxWillPopUpNotification;
 
 extern NSNotificationName _Nonnull NSComboBoxWillDismissNotification;
@@ -9618,7 +9534,13 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @interface NSView (AppKitProtocols) <NSAccessibility, NSAccessibilityElement, NSAnimatablePropertyContainer, NSDraggingDestination, NSUserInterfaceItemIdentification>
 @end
 
+@interface NSViewController (AppKitProtocols) <NSEditor, NSExtensionRequestHandling, NSSeguePerforming, NSUserInterfaceItemIdentification>
+@end
+
 @interface NSWindow (AppKitProtocols) <NSAccessibility, NSAccessibilityElement, NSAnimatablePropertyContainer, NSMenuItemValidation, NSUserInterfaceItemIdentification, NSUserInterfaceValidations>
+@end
+
+@interface NSWindowController (AppKitProtocols) <NSSeguePerforming>
 @end
 
 @interface CIColor (AppKitPlaceholders)
@@ -9858,7 +9780,6 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 - (nullable NSImage *)imageForResource:(nonnull NSImageName)name;
 - (nullable NSString *)pathForImageResource:(nonnull NSImageName)name;
 - (nullable NSURL *)URLForImageResource:(nonnull NSImageName)name;
-- (BOOL)loadNibNamed:(nonnull NSNibName)nibName owner:(nullable id)owner topLevelObjects:(NSArray * _Nullable __autoreleasing * _Nullable)topLevelObjects;
 + (BOOL)loadNibFile:(null_unspecified NSString *)fileName externalNameTable:(null_unspecified NSDictionary *)context withZone:(null_unspecified NSZone *)zone;
 + (BOOL)loadNibNamed:(null_unspecified NSString *)nibName owner:(null_unspecified id)owner;
 - (BOOL)loadNibFile:(null_unspecified NSString *)fileName externalNameTable:(null_unspecified NSDictionary *)context withZone:(null_unspecified NSZone *)zone;
@@ -9886,7 +9807,6 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @end
 
 @interface NSButtonCell (AppKitPlaceholders)
-- (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder;
 @property(copy) NSAttributedString * _Nonnull attributedTitle;
 @property(copy) NSAttributedString * _Nonnull attributedAlternateTitle;
 @property(readonly, getter=isOpaque) BOOL opaque;
@@ -9912,7 +9832,6 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @end
 
 @interface NSCell (AppKitPlaceholders)
-- (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder;
 @property(readonly, class) BOOL prefersTrackingUntilMouseUp;
 @property(readonly, getter=isOpaque) BOOL opaque;
 - (void)takeIntValueFrom:(nullable id)sender;
@@ -10044,7 +9963,6 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @end
 
 @interface NSControl (AppKitPlaceholders)
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
 @property(copy) NSAttributedString * _Nonnull attributedStringValue;
 - (NSSize)sizeThatFits:(NSSize)size;
 - (void)sizeToFit;
@@ -10464,7 +10382,6 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @end
 
 @interface NSMenu (AppKitPlaceholders)
-- (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder;
 + (void)popUpContextMenu:(nonnull NSMenu *)menu withEvent:(nonnull NSEvent *)event forView:(nonnull NSView *)view;
 + (void)popUpContextMenu:(nonnull NSMenu *)menu withEvent:(nonnull NSEvent *)event forView:(nonnull NSView *)view withFont:(nullable NSFont *)font;
 - (BOOL)popUpMenuPositioningItem:(nullable NSMenuItem *)item atLocation:(NSPoint)location inView:(nullable NSView *)view;
@@ -10506,7 +10423,6 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @interface NSMenuItem (AppKitPlaceholders)
 @property(class) BOOL usesUserKeyEquivalents;
 @property(readonly, copy, class) NSArray<NSMenuItem *> *writingToolsItems;
-- (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder;
 @property(copy, nullable) NSAttributedString *attributedTitle;
 @property(copy, nullable) NSString *subtitle;
 @property(readonly, copy) NSString * _Nonnull userKeyEquivalent;
@@ -10621,8 +10537,6 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 - (void)changeFont:(nullable id)sender;
 - (NSFontPanelModeMask)validModesForFontPanel:(nonnull NSFontPanel *)fontPanel;
 - (void)changeColor:(nullable id)sender;
-- (void)awakeFromNib;
-- (void)prepareForInterfaceBuilder;
 - (BOOL)panel:(nonnull id)sender isValidFilename:(nonnull NSString *)filename;
 - (void)panel:(nonnull id)sender directoryDidChange:(nonnull NSString *)path;
 - (NSComparisonResult)panel:(nonnull id)sender compareFilename:(nonnull NSString *)name1 with:(nonnull NSString *)name2 caseSensitive:(BOOL)caseSensitive;
@@ -10764,7 +10678,6 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @end
 
 @interface NSResponder (AppKitPlaceholders)
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
 - (void)beginGestureWithEvent:(nonnull NSEvent *)event;
 - (void)endGestureWithEvent:(nonnull NSEvent *)event;
 - (void)interpretKeyEvents:(nonnull NSArray<NSEvent *> *)eventArray;
@@ -11054,7 +10967,6 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @end
 
 @interface NSTextFieldCell (AppKitPlaceholders)
-- (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder;
 - (nonnull NSText *)setUpFieldEditorAttributes:(nonnull NSText *)textObj;
 @property(copy, nullable) NSAttributedString *placeholderAttributedString;
 - (void)setWantsNotificationForMarkedText:(BOOL)flag;
@@ -11254,7 +11166,6 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @end
 
 @interface NSView (AppKitPlaceholders)
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
 @property(readonly, assign, nullable) NSView *opaqueAncestor;
 - (void)getRectsBeingDrawn:(const NSRect * _Nullable * _Nullable)rects count:(nullable NSInteger *)count;
 @property(readonly) BOOL wantsDefaultClipping;
@@ -11484,6 +11395,7 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @end
 
 @interface NSViewController (AppKitPlaceholders)
+- (void)commitEditingWithDelegate:(nullable id)delegate didCommitSelector:(nullable SEL)didCommitSelector contextInfo:(nullable void *)contextInfo;
 - (void)presentViewController:(nonnull NSViewController *)viewController animator:(nonnull id<NSViewControllerPresentationAnimator>)animator;
 - (void)dismissViewController:(nonnull NSViewController *)viewController;
 - (void)dismissController:(nullable id)sender;
@@ -11494,15 +11406,8 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 - (void)presentViewController:(nonnull NSViewController *)viewController asPopoverRelativeToRect:(NSRect)positioningRect ofView:(nonnull NSView *)positioningView preferredEdge:(NSRectEdge)preferredEdge behavior:(NSPopoverBehavior)behavior;
 - (void)presentViewController:(nonnull NSViewController *)viewController asPopoverRelativeToRect:(NSRect)positioningRect ofView:(nonnull NSView *)positioningView preferredEdge:(NSRectEdge)preferredEdge behavior:(NSPopoverBehavior)behavior hasFullSizeContent:(BOOL)hasFullSizeContent;
 - (void)transitionFromViewController:(nonnull NSViewController *)fromViewController toViewController:(nonnull NSViewController *)toViewController options:(NSViewControllerTransitionOptions)options completionHandler:(void (^ _Nullable __strong)(void))completion;
-@property(readonly, nullable) NSViewController *parentViewController;
-@property(copy) NSArray<__kindof NSViewController *> *childViewControllers;
-- (void)addChildViewController:(nonnull NSViewController *)childViewController;
-- (void)removeFromParentViewController;
-- (void)insertChildViewController:(nonnull NSViewController *)childViewController atIndex:(NSInteger)index;
-- (void)removeChildViewControllerAtIndex:(NSInteger)index;
 - (void)preferredContentSizeDidChangeForViewController:(nonnull NSViewController *)viewController;
 - (void)viewWillTransitionToSize:(NSSize)newSize;
-@property(readonly, strong, nullable) NSStoryboard *storyboard;
 @property(readonly, retain, nullable) NSExtensionContext *extensionContext;
 @property(strong, nullable) NSView *sourceItemView;
 @property NSPoint preferredScreenOrigin;
@@ -11601,7 +11506,6 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @property NSSize minFullScreenContentSize;
 @property NSSize maxFullScreenContentSize;
 @property(readonly, copy) NSDictionary<NSDeviceDescriptionKey,id> * _Nonnull deviceDescription;
-@property(weak, nullable) __kindof NSWindowController *windowController;
 - (void)beginSheet:(nonnull NSWindow *)sheetWindow completionHandler:(void (^ _Nullable __strong)(NSModalResponse))handler;
 - (void)beginCriticalSheet:(nonnull NSWindow *)sheetWindow completionHandler:(void (^ _Nullable __strong)(NSModalResponse))handler;
 - (void)endSheet:(nonnull NSWindow *)sheetWindow;
@@ -11622,7 +11526,6 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 + (NSInteger)windowNumberAtPoint:(NSPoint)point belowWindowWithWindowNumber:(NSInteger)windowNumber;
 @property(readonly) NSWindowOcclusionState occlusionState;
 @property NSTitlebarSeparatorStyle titlebarSeparatorStyle;
-@property(strong, nullable) NSViewController *contentViewController;
 + (nonnull instancetype)windowWithContentViewController:(nonnull NSViewController *)contentViewController;
 - (void)performWindowDragWithEvent:(nonnull NSEvent *)event;
 - (void)selectNextKeyView:(nullable id)sender;
@@ -11727,7 +11630,15 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @end
 
 @interface NSWindowController (AppKitPlaceholders)
-@property(readonly, strong, nullable) NSStoryboard *storyboard;
+- (nonnull instancetype)initWithWindowNibPath:(nonnull NSString *)windowNibPath owner:(nonnull id)owner;
+@property(readonly, copy, nullable) NSString *windowNibPath;
+@property(copy) NSWindowFrameAutosaveName _Nonnull windowFrameAutosaveName;
+@property(copy, nullable) NSArray<id<NSPreviewRepresentableActivityItem>> *previewRepresentableActivityItems;
+@property(assign, nullable) id document;
+- (void)setDocumentEdited:(BOOL)dirtyFlag;
+@property BOOL shouldCloseDocument;
+- (void)synchronizeWindowTitleWithDocumentName;
+- (nonnull NSString *)windowTitleForDocumentDisplayName:(nonnull NSString *)displayName;
 - (void)dismissController:(nullable id)sender;
 @end
 

@@ -312,7 +312,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSStepperCell;
 @class NSStepperTouchBarItem;
 @class NSStoryboard;
-@class NSStoryboardSegue;
 @class NSString;
 @class NSStringDrawingContext;
 @class NSSwitch;
@@ -492,7 +491,6 @@ NS_ASSUME_NONNULL_BEGIN
 @protocol NSScrubberDelegate;
 @protocol NSScrubberFlowLayoutDelegate;
 @protocol NSSearchFieldDelegate;
-@protocol NSSeguePerforming;
 @protocol NSServicesMenuRequestor;
 @protocol NSSharingServiceDelegate;
 @protocol NSSharingServicePickerDelegate;
@@ -965,7 +963,6 @@ enum __attribute__((swift_name("NSApplication.ActivationOptions"))) NSApplicatio
  NSApplicationActivateIgnoringOtherApps = 1 << 1
 };
 
-typedef NSString *NSNibName __attribute__((swift_bridged_typedef)) __attribute__((swift_name("NSNib.Name")));
 typedef NSString *NSUserInterfaceItemIdentifier __attribute__((swift_wrapper(struct)));
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSAnimation.Curve"))) NSAnimationCurve : NSUInteger;
@@ -1688,11 +1685,6 @@ enum __attribute__((swift_name("NSPopover.Behavior"))) NSPopoverBehavior : NSInt
 };
 
 typedef NSString *NSPopoverCloseReasonValue __attribute__((swift_wrapper(enum))) __attribute__((swift_name("NSPopover.CloseReason")));
-typedef NSString *NSStoryboardName __attribute__((swift_bridged_typedef)) __attribute__((swift_name("NSStoryboard.Name")));
-typedef NSString *NSStoryboardSceneIdentifier __attribute__((swift_bridged_typedef)) __attribute__((swift_name("NSStoryboard.SceneIdentifier")));
-typedef id _Nullable (^NSStoryboardControllerCreator)(NSCoder * _Nonnull __strong);
-
-typedef NSString *NSStoryboardSegueIdentifier __attribute__((swift_bridged_typedef)) __attribute__((swift_name("NSStoryboardSegue.Identifier")));
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSViewController.TransitionOptions"))) NSViewControllerTransitionOptions : NSUInteger;
 typedef enum NSViewControllerTransitionOptions NSViewControllerTransitionOptions __attribute__((swift_name("NSViewController.TransitionOptions")));
 enum __attribute__((swift_name("NSViewController.TransitionOptions"))) NSViewControllerTransitionOptions : NSUInteger {
