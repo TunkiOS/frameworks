@@ -3788,7 +3788,16 @@ extension AppKit::NSStoryboard {
   /// Makes the controller of the identifier, letting `creator` make it from its archive;
   /// the program stops if it is not a `Controller`.
   @available(macOS 10.15, *)
-  public func instantiateController<Controller>(identifier: AppKit::NSStoryboard.AppKit::SceneIdentifier, creator: ((Foundation::NSCoder) -> Controller?)? = nil) -> Controller where Controller : AppKit::NSViewController { fatalError("not implemented") }
+  public func instantiateController<Controller>(identifier: AppKit::NSStoryboard.AppKit::SceneIdentifier, creator: ((Foundation::NSCoder) -> Controller?)? = nil) -> Controller where Controller : AppKit::NSViewController {
+    let make: ((Foundation::NSCoder) -> Any?)? = creator.map { make in { coder in make(coder) } }
+    let controller = instantiateController(withIdentifier: identifier, creator: make)
+    guard let typed = controller as? Controller else {
+      fatalError("The controller of \(identifier) is \(type(of: controller)), not \(Controller.self)")
+    }
+    return typed
+  }
+  /// Makes the controller of the identifier, letting `creator` make it from its archive;
+  /// the program stops if it is not a `Controller`.
   @available(macOS 10.15, *)
   public func instantiateController<Controller>(identifier: AppKit::NSStoryboard.AppKit::SceneIdentifier, creator: ((Foundation::NSCoder) -> Controller?)? = nil) -> Controller where Controller : AppKit::NSWindowController { fatalError("not implemented") }
 }
