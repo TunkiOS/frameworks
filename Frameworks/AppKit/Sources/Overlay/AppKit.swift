@@ -637,6 +637,7 @@ extension AppKit::NSView {
   @available(macOS 12, *)
   /// The invalidations an `Invalidating` property can apply.
   public enum Invalidations {
+    /// Marks the whole view as needing display.
     public struct Display : AppKit::NSViewInvalidating {
       public init() { fatalError("not implemented") }
       public func invalidate(view: AppKit::NSView) { fatalError("not implemented") }
