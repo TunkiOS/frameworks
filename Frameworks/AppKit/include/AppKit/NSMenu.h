@@ -3,16 +3,16 @@
 #import <AppKit/NSEvent.h>
 #import <AppKit/NSMenuItem.h>
 
-@class NSScreen;
+@class NSScreen, NSView, NSFont;
 @protocol NSMenuDelegate;
 
 NS_ASSUME_NONNULL_BEGIN
 
 /// A list of menu items, which may nest through submenus. This holds the
-/// tree and the rules for choosing from it: validation, key equivalents and
-/// sending the chosen item's action. It does not show anything or track the
-/// pointer; a platform backend does that, and calls performActionForItemAtIndex:
-/// when the user chooses an item.
+/// tree and the rules for choosing from it: validation, key equivalents,
+/// tracking an open menu through the application's events, and sending the
+/// chosen item's action. It draws nothing; a platform backend shows the menus
+/// and the menu bar from the state kept here.
 NS_SWIFT_UI_ACTOR
 @interface NSMenu : NSObject <NSCopying>
 
@@ -20,6 +20,10 @@ NS_SWIFT_UI_ACTOR
 - (instancetype)init;
 /// Makes a menu with the title.
 - (instancetype)initWithTitle:(NSString *)title NS_DESIGNATED_INITIALIZER;
+/// Makes a menu from an archive: its title, items and the name a nib gives the menus the application keeps.
+- (instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
+/// Writes the title, items and name to an archive.
+- (void)encodeWithCoder:(NSCoder *)coder;
 
 /// The title of the menu; the text of the menu bar entry for a submenu with no item title.
 @property (copy) NSString *title;
@@ -83,6 +87,53 @@ NS_SWIFT_UI_ACTOR
 - (void)itemChanged:(NSMenuItem *)item;
 /// Chooses the item at the index: sends its action unless it is disabled, and posts notifications around it.
 - (void)performActionForItemAtIndex:(NSInteger)index;
+/// Whether adding, removing and changing items tells observers. Yes by default.
+@property BOOL menuChangedMessagesEnabled;
+/// The action of an item that opens a submenu; it does nothing.
+- (void)submenuAction:(nullable id)sender;
+
+/// The font of the items: the menu font unless one was set.
+@property (strong, null_resettable) NSFont *font;
+/// The size the menu takes when shown: its visible items' rows and the width their titles and key equivalents need.
+@property (readonly) NSSize size;
+/// Brings the shown size up to date; nothing needs doing, as the size is measured when it is asked for.
+- (void)sizeToFit;
+/// The height of the menu bar for the main menu, and 0 for any other menu.
+@property (readonly) CGFloat menuBarHeight;
+/// Shows or hides the menu bar.
++ (void)setMenuBarVisible:(BOOL)visible;
+/// Whether the menu bar shows. Yes by default.
++ (BOOL)menuBarVisible;
+/// Whether other applications may add items to a context menu. Yes by default.
+@property BOOL allowsContextMenuPlugIns;
+/// The direction the items are laid out in.
+@property NSUserInterfaceLayoutDirection userInterfaceLayoutDirection;
+
+/// Opens the menu with the item over the location in the view (or the menu's top left there, when there is no
+/// item) and tracks it until the user chooses or dismisses; the chosen item's action is then sent. The location is
+/// in screen coordinates when there is no view. The answer is whether an item was chosen.
+- (BOOL)popUpMenuPositioningItem:(nullable NSMenuItem *)item atLocation:(NSPoint)location inView:(nullable NSView *)view NS_SWIFT_NAME(popUp(positioning:at:in:));
+/// Opens a context menu at the place of the mouse event in the view, and tracks it.
++ (void)popUpContextMenu:(NSMenu *)menu withEvent:(NSEvent *)event forView:(NSView *)view;
+/// Opens a context menu at the place of the mouse event in the view, in a font, and tracks it.
++ (void)popUpContextMenu:(NSMenu *)menu withEvent:(NSEvent *)event forView:(NSView *)view withFont:(nullable NSFont *)font;
+/// Ends tracking of the menu, if it is open, without a choice.
+- (void)cancelTracking;
+/// Ends tracking of the menu, if it is open, without a choice and at once.
+- (void)cancelTrackingWithoutAnimation;
+/// The item highlighted while the menu is tracked, or nil.
+@property (readonly, strong, nullable) NSMenuItem *highlightedItem;
+
+/// The main menu as a menu bar shows it: one dictionary for each item, with its "title", "separator", "hidden",
+/// "enabled", "state", "keyEquivalent", "keyEquivalentModifierMask" and, for an item with a submenu, "submenu",
+/// the same for its items. The first top-level item is titled with the application's name when it has no title.
++ (NSArray<NSDictionary<NSString *, id> *> *)_compatMenuBarEntries NS_SWIFT_NAME(_compatMenuBarEntries());
+/// Brings the menu at a path of item indexes in the main menu up to date before a menu bar opens it: its delegate
+/// fills it, and its items are validated.
++ (void)_compatPrepareMenuBarMenuAtPath:(NSArray<NSNumber *> *)path NS_SWIFT_NAME(_compatPrepareMenuBarMenu(at:));
+/// Chooses the item at a path of item indexes in the main menu, as a menu bar's click does: its menu is brought up
+/// to date and, if the item is still enabled, its action is sent. The answer is whether it was.
++ (BOOL)_compatChooseMenuBarItemAtPath:(NSArray<NSNumber *> *)path NS_SWIFT_NAME(_compatChooseMenuBarItem(at:));
 
 @end
 
@@ -95,16 +146,22 @@ NS_SWIFT_UI_ACTOR
 /// What a menu asks of its delegate. Every method is optional.
 @protocol NSMenuDelegate <NSObject>
 @optional
-/// Called before the menu is searched for key equivalents, unless the delegate answers menuHasKeyEquivalent, so the delegate can bring the items up to date.
+/// Called before the menu opens, and before it is searched for key equivalents unless the delegate answers menuHasKeyEquivalent, so the delegate can bring the items up to date.
 - (void)menuNeedsUpdate:(NSMenu *)menu NS_SWIFT_UI_ACTOR;
 /// Asked before the menu's own items are searched; answering yes with a target and action chooses that.
 - (BOOL)menuHasKeyEquivalent:(NSMenu *)menu forEvent:(NSEvent *)event target:(_Nullable id * _Nonnull)target action:(_Nullable SEL * _Nonnull)action NS_SWIFT_UI_ACTOR;
 @optional
+/// How many items the menu should have before it opens; the menu adds or removes items to that count.
 - (NSInteger)numberOfItemsInMenu:(nonnull NSMenu *)menu;
+/// Fills in an item before the menu opens; answering no stops the filling.
 - (BOOL)menu:(nonnull NSMenu *)menu updateItem:(nonnull NSMenuItem *)item atIndex:(NSInteger)index shouldCancel:(BOOL)shouldCancel;
+/// The menu is about to open.
 - (void)menuWillOpen:(nonnull NSMenu *)menu;
+/// The menu closed.
 - (void)menuDidClose:(nonnull NSMenu *)menu;
+/// An item is about to be highlighted, or nil when the highlight goes.
 - (void)menu:(nonnull NSMenu *)menu willHighlightItem:(nullable NSMenuItem *)item;
+/// The rectangle on the screen the menu has to stay inside; an empty one leaves it to the menu.
 - (NSRect)confinementRectForMenu:(nonnull NSMenu *)menu onScreen:(nullable NSScreen *)screen;
 @end
 
