@@ -4621,13 +4621,19 @@ extension AppKit::NSBrowser {
     public static var name: Foundation::Notification.Foundation::Name {
     get { Notification.Name("NSBrowserColumnConfigurationDidChangeNotification") }
   }
-    public var browser: AppKit::NSBrowser {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public init(browser: AppKit::NSBrowser) { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSBrowser.AppKit::ColumnConfigurationDidChangeMessage? { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSBrowser.AppKit::ColumnConfigurationDidChangeMessage) -> Foundation::Notification { fatalError("not implemented") }
+    /// The browser the notification carries.
+    public var browser: AppKit::NSBrowser
+    /// A message with these values.
+    public init(browser: AppKit::NSBrowser) { self.browser = browser }
+    /// Reads the message from a posted notification; nil when the notification lacks what the message needs.
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSBrowser.AppKit::ColumnConfigurationDidChangeMessage? {
+      guard let browser = notification.object as? NSBrowser else { return nil }
+      return Self(browser: browser)
+    }
+    /// The notification that carries the message.
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSBrowser.AppKit::ColumnConfigurationDidChangeMessage) -> Foundation::Notification {
+      Notification(name: name, object: message.browser)
+    }
   }
 }
 @available(macOS 27.0, *)
