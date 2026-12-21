@@ -26,6 +26,7 @@
 #import <AppKit/NSLevelIndicator.h>
 #import <AppKit/NSMenu.h>
 #import <AppKit/NSMenuItem.h>
+#import <AppKit/NSOutlineView.h>
 #import <AppKit/NSParagraphStyle.h>
 #import <AppKit/NSProgressIndicator.h>
 #import <AppKit/NSResponder.h>
@@ -42,6 +43,10 @@
 #import <AppKit/NSTabView.h>
 #import <AppKit/NSGridView.h>
 #import <AppKit/NSSlider.h>
+#import <AppKit/NSTableCellView.h>
+#import <AppKit/NSTableHeaderCell.h>
+#import <AppKit/NSTableHeaderView.h>
+#import <AppKit/NSTableRowView.h>
 #import <AppKit/NSTableView.h>
 #import <AppKit/NSStepper.h>
 #import <AppKit/NSStringDrawing.h>
