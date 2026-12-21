@@ -67,16 +67,25 @@ NS_SWIFT_UI_ACTOR
 /// The code that draws an image.
 typedef void (^UIGraphicsImageRendererActions)(UIGraphicsImageRendererContext *rendererContext) NS_SWIFT_NAME(UIGraphicsImageRenderer.DrawingActions);
 
+/// The shared base of the renderers: what they draw into and in what format.
+NS_SWIFT_UI_ACTOR
+@interface UIGraphicsRenderer : NSObject
+/// A renderer of a rectangle in the default format.
+- (instancetype)initWithBounds:(CGRect)bounds;
+/// A renderer of a rectangle in a format.
+- (instancetype)initWithBounds:(CGRect)bounds format:(UIGraphicsRendererFormat *)format NS_DESIGNATED_INITIALIZER;
+@end
+
 /// Makes images by running drawing code in a bitmap of a size and format.
 NS_SWIFT_UI_ACTOR
-@interface UIGraphicsImageRenderer : NSObject
+@interface UIGraphicsImageRenderer : UIGraphicsRenderer
 - (instancetype)init NS_UNAVAILABLE;
 /// A renderer of images of a size in points, in the default format.
 - (instancetype)initWithSize:(CGSize)size;
 /// A renderer of images of a size in a format.
 - (instancetype)initWithSize:(CGSize)size format:(UIGraphicsImageRendererFormat *)format;
 /// A renderer whose drawing starts at the origin of the bounds.
-- (instancetype)initWithBounds:(CGRect)bounds format:(UIGraphicsImageRendererFormat *)format NS_DESIGNATED_INITIALIZER;
+- (instancetype)initWithBounds:(CGRect)bounds format:(UIGraphicsRendererFormat *)format NS_DESIGNATED_INITIALIZER;
 /// The rectangle drawn in.
 @property (nonatomic, readonly) CGRect bounds;
 /// The format of the images.
