@@ -11,8 +11,16 @@ NS_ASSUME_NONNULL_BEGIN
 API_DEPRECATED("OpenGLES is deprecated", ios(2.0, 12.0), tvos(9.0, 12.0))
 API_UNAVAILABLE(macos, watchos, visionos)
 @interface CAEAGLLayer : CALayer <EAGLDrawable>
+{
+@private
+  struct _CAEAGLNativeWindow *_win;
+}
 #else
 @interface CAEAGLLayer : CALayer
+{
+@private
+  struct _CAEAGLNativeWindow *_win;
+}
 #endif
 
 /// Makes a layer from an archive.

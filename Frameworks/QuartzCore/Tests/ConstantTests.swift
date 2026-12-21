@@ -32,3 +32,28 @@ func runConstantTests() {
     check(CALayer().contentsGravity == .resize, "a layer's default gravity")
     check(CAShapeLayer().lineCap == .butt && CAShapeLayer().fillRule == .nonZero, "a shape layer's defaults")
 }
+
+/// The Swift view of a frame rate range: no preferred rate reads as nil, and ranges compare by their three rates.
+func runFrameRateRangeTests() {
+    let open = CAFrameRateRange(minimum: 10, maximum: 60)
+    check(open.preferred == nil && open.minimum == 10 && open.maximum == 60, "a range without a preferred rate reports nil")
+    var range = CAFrameRateRange(minimum: 10, maximum: 60, preferred: 30)
+    check(range.preferred == 30, "a preferred rate reads back")
+    range.preferred = nil
+    check(range == open, "clearing the preferred rate matches a range made without one")
+    range.preferred = 24
+    check(range != open && range == CAFrameRateRange(minimum: 10, maximum: 60, preferred: 24), "ranges differ by their preferred rate")
+}
+
+/// CAValueFunction's two protected instance variables are found through exported offset symbols, after the isa pointer.
+func runInstanceVariableOffsetTests() {
+    let handle = dlopen(nil, RTLD_NOW)
+    let string = dlsym(handle, "OBJC_IVAR_$_CAValueFunction._string")
+    let impl = dlsym(handle, "OBJC_IVAR_$_CAValueFunction._impl")
+    check(string != nil && impl != nil, "the ivar offset symbols are exported")
+    if let string, let impl {
+        check(string.load(as: UInt.self) == UInt(MemoryLayout<UnsafeRawPointer>.size), "_string follows the isa pointer")
+        check(impl.load(as: UInt.self) == UInt(2 * MemoryLayout<UnsafeRawPointer>.size), "_impl follows _string")
+    }
+    check(class_getInstanceSize(CAValueFunction.self) >= 3 * MemoryLayout<UnsafeRawPointer>.size, "an instance has room for both")
+}

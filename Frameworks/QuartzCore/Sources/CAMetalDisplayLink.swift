@@ -28,7 +28,7 @@ extension CAMetalDisplayLink {
     @nonobjc private let frameTarget = FrameTarget()
     @nonobjc private var held = false
     @nonobjc private var latency: Float = 2
-    @nonobjc private var range = CAFrameRateRange(minimum: 0, maximum: 0, preferred: 0)
+    @nonobjc private var range = CAFrameRateRange(minimum: 0, maximum: 0, __preferred: 0)
 
     /// Makes a link for a layer.
     @objc(initWithMetalLayer:) init(metalLayer layer: CAMetalLayer) {

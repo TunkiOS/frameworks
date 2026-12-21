@@ -6,6 +6,10 @@ NS_ASSUME_NONNULL_BEGIN
 /// Metadata describing extended dynamic range image content and its reference display.
 API_AVAILABLE(macos(10.15), ios(16.0)) API_UNAVAILABLE(tvos, watchos)
 @interface CAEDRMetadata : NSObject <NSCopying, NSSecureCoding>
+{
+@private
+  struct _CAEDRMetadataPrivate *_priv;
+}
 + (instancetype)new NS_UNAVAILABLE;
 - (instancetype)init NS_UNAVAILABLE;
 /// Creates HDR10 metadata from mastering display and content information.

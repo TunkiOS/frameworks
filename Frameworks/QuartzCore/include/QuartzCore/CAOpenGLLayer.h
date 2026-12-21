@@ -14,6 +14,10 @@ NS_ASSUME_NONNULL_BEGIN
 API_DEPRECATED("OpenGL is deprecated", macos(10.5, 10.14), macCatalyst(13.1, 13.1))
 API_UNAVAILABLE(ios, tvos, watchos, visionos)
 @interface CAOpenGLLayer : CALayer
+{
+@private
+  struct CAOpenGLLayerPrivate *_glPriv;
+}
 
 /// Makes a layer from an archive.
 - (nullable instancetype)initWithCoder:(NSCoder *)coder;

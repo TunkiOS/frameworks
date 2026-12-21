@@ -4,6 +4,9 @@ import QuartzCorePrivate
 
 @objc @implementation
 extension CAValueFunction {
+    // Declared first so they sit at the offsets Constants.m exports for the header's two protected ivars.
+    @nonobjc final fileprivate var _string: NSString?
+    @nonobjc final fileprivate var _impl: UnsafeMutableRawPointer?
     @nonobjc private let storedName = NameBox()
 
     /// Makes a function with no name, which gives the identity.

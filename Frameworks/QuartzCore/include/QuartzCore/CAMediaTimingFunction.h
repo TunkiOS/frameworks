@@ -24,6 +24,10 @@ extern CAMediaTimingFunctionName const kCAMediaTimingFunctionDefault NS_SWIFT_NA
 NS_SWIFT_NAME(CAMediaTimingFunction)
 API_AVAILABLE(macos(10.5), ios(2.0), macCatalyst(13.1))
 @interface CAMediaTimingFunction : NSObject <NSSecureCoding>
+{
+@private
+  struct CAMediaTimingFunctionPrivate *_priv;
+}
 
 /// Makes the linear curve.
 - (instancetype)init NS_DESIGNATED_INITIALIZER;

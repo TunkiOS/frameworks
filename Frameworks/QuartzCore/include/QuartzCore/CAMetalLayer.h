@@ -23,6 +23,10 @@ API_AVAILABLE(macos(10.11), ios(13.0), tvos(13.0))
 API_AVAILABLE(macos(10.11), ios(8.0), tvos(9.0), macCatalyst(13.1))
 #endif
 @interface CAMetalLayer : CALayer
+{
+@private
+  struct _CAMetalLayerPrivate *_priv;
+}
 
 /// Makes a layer from an archive.
 - (nullable instancetype)initWithCoder:(NSCoder *)coder;

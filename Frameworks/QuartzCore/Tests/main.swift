@@ -35,6 +35,8 @@ runMetalPresentTests()
 runImageQueueTests()
 runContextTests()
 runPresentationModifierTests()
+runFrameRateRangeTests()
+runInstanceVariableOffsetTests()
 
 // Transactions nest, carry settings, and run their completion block on commit.
 check(CATransaction.animationDuration() == 0.25 && !CATransaction.disableActions(), "defaults: a quarter second, actions on")

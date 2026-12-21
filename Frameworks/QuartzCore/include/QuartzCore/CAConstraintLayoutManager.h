@@ -37,6 +37,13 @@ API_AVAILABLE_END
 /// the layer's attribute is `scale` times the other's, plus `offset`.
 API_AVAILABLE(macos(10.5), macCatalyst(13.1))
 @interface CAConstraint : NSObject <NSSecureCoding>
+{
+@private
+  NSString *_srcId;
+  CAConstraintAttribute _srcAttr :16;
+  CAConstraintAttribute _attr :16;
+  CGFloat _scale, _offset;
+}
 
 /// The attribute of the constrained layer.
 @property (readonly) CAConstraintAttribute attribute;
