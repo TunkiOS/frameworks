@@ -48,12 +48,12 @@
 
 @interface UIPageControlProgress : NSObject
 @property (assign, nonatomic) float currentProgress;
-@property (nonatomic, weak) id<UIPageControlProgressDelegate> delegate;
+@property (nonatomic, weak) id<UIPageControlProgressDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (assign, nonatomic, readonly, getter=isProgressVisible) BOOL progressVisible;
 @end
 
 @interface UIPageControlTimerProgress : UIPageControlProgress
-@property (nonatomic, weak) id<UIPageControlTimerProgressDelegate> delegate;
+@property (nonatomic, weak) id<UIPageControlTimerProgressDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (assign, nonatomic) double preferredDuration;
 @property (assign, nonatomic) BOOL resetsToInitialPageAfterEnd;
 @property (assign, nonatomic, readonly, getter=isRunning) BOOL running;
@@ -65,15 +65,15 @@
 @end
 
 @interface UIPageViewController : UIViewController
-@property (nonatomic, weak) id<UIPageViewControllerDataSource> dataSource;
-@property (nonatomic, weak) id<UIPageViewControllerDelegate> delegate;
+@property (nonatomic, weak) id<UIPageViewControllerDataSource> dataSource NS_SWIFT_NAME(dataSource);
+@property (nonatomic, weak) id<UIPageViewControllerDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (nonatomic, getter=isDoubleSided) BOOL doubleSided;
 @property (nonatomic, readonly) NSArray *gestureRecognizers;
 @property (nonatomic, readonly) NSInteger navigationOrientation;
 @property (nonatomic, readonly) NSInteger spineLocation;
 @property (nonatomic, readonly) NSInteger transitionStyle;
 @property (nonatomic, readonly) NSArray *viewControllers;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithTransitionStyle:(NSInteger)a0 navigationOrientation:(NSInteger)a1 options:(id)a2;
 - (void)setViewControllers:(id)a0 direction:(NSInteger)a1 animated:(BOOL)a2 completion:(void (^)(void))a3;
 @end
@@ -93,8 +93,8 @@
 
 @interface UIPasteControl : UIControl
 @property (nonatomic, readonly) UIPasteControlConfiguration *configuration;
-@property (nonatomic, weak) id<UIPasteConfigurationSupporting> target;
-- (id)initWithCoder:(id)a0;
+@property (nonatomic, weak) id<UIPasteConfigurationSupporting> target NS_SWIFT_NAME(target);
+- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithConfiguration:(id)a0;
 - (id)initWithFrame:(CGRect)a0;
 @end
@@ -170,7 +170,7 @@
 @property (class, nonatomic, readonly) NSInteger preferredTapAction;
 @property (class, nonatomic, readonly) BOOL prefersHoverToolPreview;
 @property (class, nonatomic, readonly) BOOL prefersPencilOnlyDrawing;
-@property (nonatomic, weak) id<UIPencilInteractionDelegate> delegate;
+@property (nonatomic, weak) id<UIPencilInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (nonatomic, getter=isEnabled) BOOL enabled;
 - (id)initWithDelegate:(id)a0;
 @end
@@ -191,7 +191,7 @@
 @property (assign, nonatomic) double completionSpeed;
 @property (readonly) double duration;
 @property (readonly) double percentComplete;
-@property (nonatomic, strong) id<UITimingCurveProvider> timingCurve;
+@property (nonatomic, strong) id<UITimingCurveProvider> timingCurve NS_SWIFT_NAME(timingCurve);
 @property (nonatomic) BOOL wantsInteractiveStart;
 - (void)cancelInteractiveTransition;
 - (void)finishInteractiveTransition;
@@ -207,8 +207,8 @@
 @end
 
 @interface UIPickerView : UIView <NSCoding>
-@property (nonatomic, weak) id<UIPickerViewDataSource> dataSource;
-@property (nonatomic, weak) id<UIPickerViewDelegate> delegate;
+@property (nonatomic, weak) id<UIPickerViewDataSource> dataSource NS_SWIFT_NAME(dataSource);
+@property (nonatomic, weak) id<UIPickerViewDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (nonatomic, readonly) NSInteger numberOfComponents;
 @property (nonatomic) BOOL showsSelectionIndicator;
 - (NSInteger)numberOfRowsInComponent:(NSInteger)a0;
@@ -243,7 +243,7 @@
 @end
 
 @interface UIPointerInteraction : NSObject <UIInteraction>
-@property (nonatomic, readonly, weak) id<UIPointerInteractionDelegate> delegate;
+@property (nonatomic, readonly, weak) id<UIPointerInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (nonatomic, getter=isEnabled) BOOL enabled;
 - (id)initWithDelegate:(id)a0;
 - (void)invalidate;
@@ -257,7 +257,7 @@
 @end
 
 @interface UIPointerRegion : NSObject <NSCopying>
-@property (nonatomic, readonly) id<NSObject> identifier;
+@property (nonatomic, readonly) id<NSObject> identifier NS_SWIFT_NAME(identifier);
 @property (nonatomic) NSUInteger latchingAxes;
 @property (nonatomic, readonly) CGRect rect;
 + (id)regionWithRect:(CGRect)a0 identifier:(id)a1;
@@ -292,7 +292,7 @@
 @interface UIPopoverController : NSObject <UIAppearanceContainer>
 @property (copy, nonatomic) UIColor *backgroundColor;
 @property (nonatomic, strong) UIViewController *contentViewController;
-@property (nonatomic, weak) id<UIPopoverControllerDelegate> delegate;
+@property (nonatomic, weak) id<UIPopoverControllerDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (copy, nonatomic) NSArray *passthroughViews;
 @property (nonatomic, readonly) NSUInteger popoverArrowDirection;
 @property (nonatomic, readwrite, strong) Class popoverBackgroundViewClass;
@@ -311,7 +311,7 @@
 @property (nonatomic, readonly) NSInteger adaptivePresentationStyle;
 @property (nonatomic, strong) UIVisualEffect *backgroundEffect;
 @property (nonatomic, readonly, strong) UIView *containerView;
-@property (nonatomic, weak) id<UIAdaptivePresentationControllerDelegate> delegate;
+@property (nonatomic, weak) id<UIAdaptivePresentationControllerDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (nonatomic, readonly) CGRect frameOfPresentedViewInContainerView;
 @property (copy, nonatomic) UITraitCollection *overrideTraitCollection;
 @property (nonatomic, readonly) NSInteger presentationStyle;
@@ -320,7 +320,7 @@
 @property (nonatomic, readonly, strong) UIViewController *presentingViewController;
 @property (nonatomic, readonly) BOOL shouldPresentInFullscreen;
 @property (nonatomic, readonly) BOOL shouldRemovePresentersView;
-@property (nonatomic, readonly) id<UITraitOverrides> traitOverrides;
+@property (nonatomic, readonly) id<UITraitOverrides> traitOverrides NS_SWIFT_NAME(traitOverrides);
 - (NSInteger)adaptivePresentationStyleForTraitCollection:(id)a0;
 - (void)containerViewDidLayoutSubviews;
 - (void)containerViewWillLayoutSubviews;
@@ -337,12 +337,12 @@
 @property (copy, nonatomic) UIColor *backgroundColor;
 @property (nonatomic, strong) UIBarButtonItem *barButtonItem;
 @property (assign, nonatomic) BOOL canOverlapSourceViewRect;
-@property (nonatomic, weak) id<UIPopoverPresentationControllerDelegate> delegate;
+@property (nonatomic, weak) id<UIPopoverPresentationControllerDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (copy, nonatomic) NSArray *passthroughViews;
 @property (assign, nonatomic) NSUInteger permittedArrowDirections;
 @property (nonatomic, readwrite, strong) Class popoverBackgroundViewClass;
 @property (nonatomic, readwrite) UIEdgeInsets popoverLayoutMargins;
-@property (nonatomic, strong) id<UIPopoverPresentationControllerSourceItem> sourceItem;
+@property (nonatomic, strong) id<UIPopoverPresentationControllerSourceItem> sourceItem NS_SWIFT_NAME(sourceItem);
 @property (assign, nonatomic) CGRect sourceRect;
 @property (nonatomic, strong) UIView *sourceView;
 @end
@@ -373,7 +373,7 @@
 @end
 
 @interface UIPreviewInteraction : NSObject
-@property (nonatomic, weak) id<UIPreviewInteractionDelegate> delegate;
+@property (nonatomic, weak) id<UIPreviewInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (nonatomic, readonly, weak) UIView *view;
 - (void)cancelInteraction;
 - (id)initWithView:(id)a0;
@@ -389,14 +389,14 @@
 @property (copy, nonatomic) NSString *printerID;
 + (id)printInfo;
 + (id)printInfoWithDictionary:(id)a0;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 @end
 
 @interface UIPrintInteractionController : NSObject
 @property (class, nonatomic, readonly) NSSet *printableUTIs;
 @property (class, nonatomic, readonly, getter=isPrintingAvailable) BOOL printingAvailable;
 @property (class, nonatomic, readonly) UIPrintInteractionController *sharedPrintController;
-@property (nonatomic, weak) id<UIPrintInteractionControllerDelegate> delegate;
+@property (nonatomic, weak) id<UIPrintInteractionControllerDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (nonatomic, strong) UIPrintFormatter *printFormatter;
 @property (nonatomic, strong) UIPrintInfo *printInfo;
 @property (nonatomic, strong) UIPrintPageRenderer *printPageRenderer;
@@ -465,7 +465,7 @@
 @end
 
 @interface UIPrinterPickerController : NSObject
-@property (nonatomic, weak) id<UIPrinterPickerControllerDelegate> delegate;
+@property (nonatomic, weak) id<UIPrinterPickerControllerDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (nonatomic, readonly) UIPrinter *selectedPrinter;
 + (id)printerPickerControllerWithInitiallySelectedPrinter:(id)a0;
 - (void)dismissAnimated:(BOOL)a0;
@@ -482,7 +482,7 @@
 @property (nonatomic) NSInteger progressViewStyle;
 @property (nonatomic, strong) UIImage *trackImage;
 @property (nonatomic, strong) UIColor *trackTintColor;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithFrame:(CGRect)a0;
 - (id)initWithProgressViewStyle:(NSInteger)a0;
 - (void)setProgress:(float)a0 animated:(BOOL)a1;
@@ -505,7 +505,7 @@
 
 @interface UIReferenceLibraryViewController : UIViewController
 + (BOOL)dictionaryHasDefinitionForTerm:(id)a0;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithTerm:(id)a0;
 @end
 
@@ -537,8 +537,8 @@
 - (id)shapeByApplyingInsets:(UIEdgeInsets)a0;
 @end
 
-@interface UIResponder (UIKitDeclared)
-@property (nonatomic, strong) id<UIActivityItemsConfigurationReading> activityItemsConfiguration;
+@interface UIResponder (UIKitDeclared) <UIActivityItemsConfigurationProviding, UIPasteConfigurationSupporting, UIResponderStandardEditActions, UIUserActivityRestoring>
+@property (nonatomic, strong) id<UIActivityItemsConfigurationReading> activityItemsConfiguration NS_SWIFT_NAME(activityItemsConfiguration);
 @property (nonatomic, readonly) NSInteger editingInteractionConfiguration;
 @property (nonatomic, readonly, strong) UIView *inputAccessoryView;
 @property (nonatomic, readonly, strong) UIInputViewController *inputAccessoryViewController;
@@ -546,6 +546,7 @@
 @property (nonatomic, readonly, strong) UIView *inputView;
 @property (nonatomic, readonly, strong) UIInputViewController *inputViewController;
 @property (nonatomic, readonly) NSArray *keyCommands;
+@property (copy, nonatomic) UIPasteConfiguration *pasteConfiguration;
 @property (nonatomic, readonly, strong) NSString *textInputContextIdentifier;
 @property (nonatomic, readonly, strong) UITextInputMode *textInputMode;
 @property (nonatomic, readwrite, strong) NSTouchBar *touchBar;
@@ -568,7 +569,7 @@
 @interface UIScene : UIResponder
 @property (nonatomic, strong) UISceneActivationConditions *activationConditions;
 @property (nonatomic, readonly) NSInteger activationState;
-@property (nonatomic, strong) id<UISceneDelegate> delegate;
+@property (nonatomic, strong) id<UISceneDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (copy, nonatomic) NSSet *destructionConditions;
 @property (nonatomic, readonly) UIPointerLockState *pointerLockState;
 @property (nonatomic, readonly) UISceneSession *session;
@@ -597,7 +598,7 @@
 @property (copy, nonatomic) NSPredicate *canActivateForTargetContentIdentifierPredicate;
 @property (copy, nonatomic) NSPredicate *prefersToActivateForTargetContentIdentifierPredicate;
 - (id)init;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 @end
 
 @interface UISceneActivationRequestOptions : NSObject
