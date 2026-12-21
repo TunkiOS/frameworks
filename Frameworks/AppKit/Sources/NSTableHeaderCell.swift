@@ -29,6 +29,9 @@ extension NSTableHeaderCell {
         font = NSFont.systemFont(ofSize: 11)
     }
 
+    /// Makes a header cell from an archive.
+    @objc(initWithCoder:) public required init(coder: NSCoder) { super.init(coder: coder) }
+
     /// The background, then the title and indicator.
     @objc(drawWithFrame:inView:) public override func draw(withFrame cellFrame: NSRect, in controlView: NSView) {
         drawHeaderBackground(cellFrame, highlighted: isHighlighted)
