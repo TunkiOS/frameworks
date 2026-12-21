@@ -17,7 +17,7 @@ NS_SWIFT_UI_ACTOR
 /// Whether the view draws in the emphasized style, as a selected row does.
 @property (getter=isEmphasized) BOOL emphasized;
 /// An image whose alpha cuts out the effect.
-@property (nullable, strong) NSImage *maskImage;
+@property (nullable, retain) NSImage *maskImage;
 /// The background style the subviews draw for; always normal.
 @property (readonly) NSBackgroundStyle interiorBackgroundStyle;
 
