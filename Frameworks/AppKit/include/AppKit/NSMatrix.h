@@ -44,6 +44,8 @@ NS_SWIFT_UI_ACTOR
 - (void)sortUsingSelector:(SEL)comparator;
 /// Puts the cells in the order the function gives.
 - (void)sortUsingFunction:(NSInteger (*)(id, id, void * _Nullable))compare context:(nullable void *)context NS_SWIFT_NAME(sort(using:context:));
+/// The selected cell, or nil.
+@property (nullable, readonly, strong) __kindof NSCell *selectedCell;
 /// The chosen cells: the highlighted ones of a list matrix, otherwise the selected one.
 @property (readonly, copy) NSArray<__kindof NSCell *> *selectedCells;
 /// The selected row, or -1.
