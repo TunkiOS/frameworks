@@ -2560,9 +2560,12 @@ extension Foundation::AttributeScopes {
     /// Names the attribute key in key paths, such as `\.appKit.cursor`; a scope is never made, so it holds no value.
     public let cursor: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::CursorAttribute
     @available(macOS 15.0, iOS 18.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, *)
-    public var adaptiveImageGlyph: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::AdaptiveImageGlyphAttribute { fatalError("not implemented") }
-    public var accessibility: Foundation::AttributeScopes.Accessibility::AccessibilityAttributes { fatalError("not implemented") }
-    public var foundation: Foundation::AttributeScopes.Foundation::FoundationAttributes { fatalError("not implemented") }
+    /// Names the attribute key in key paths, such as `\.appKit.adaptiveImageGlyph`; a scope is never made, so it holds no value.
+    public let adaptiveImageGlyph: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::AdaptiveImageGlyphAttribute
+    /// Names the attribute key in key paths, such as `\.appKit.accessibility`; a scope is never made, so it holds no value.
+    public let accessibility: Foundation::AttributeScopes.Accessibility::AccessibilityAttributes
+    /// Names the attribute key in key paths, such as `\.appKit.foundation`; a scope is never made, so it holds no value.
+    public let foundation: Foundation::AttributeScopes.Foundation::FoundationAttributes
     @available(macOS 12, iOS 15, tvOS 15, watchOS 8, *)
     public typealias DecodingConfiguration = Foundation::AttributeScopeCodableConfiguration
     @available(macOS 12, iOS 15, tvOS 15, watchOS 8, *)
