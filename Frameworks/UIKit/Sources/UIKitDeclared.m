@@ -495,10 +495,10 @@ NSString *const UIPasteboardOptionExpirationDate = @"expirationDate";
 NSString *const UIPasteboardOptionLocalOnly = @"localOnly";
 NSNotificationName const UIPasteboardRemovedNotification = @"UIPasteboardRemovedNotification";
 NSString *const UIPasteboardTypeAutomatic = @"com.apple.uikit.type-automatic";
-NSArray<NSString *> *const UIPasteboardTypeListColor = @[@"com.apple.uikit.color"];
-NSArray<NSString *> *const UIPasteboardTypeListImage = @[@"public.png", @"public.jpeg", @"com.compuserve.gif", @"com.apple.uikit.image"];
-NSArray<NSString *> *const UIPasteboardTypeListString = @[@"public.utf8-plain-text", @"public.text"];
-NSArray<NSString *> *const UIPasteboardTypeListURL = @[@"public.url"];
+NSArray<NSString *> *UIPasteboardTypeListColor;
+NSArray<NSString *> *UIPasteboardTypeListImage;
+NSArray<NSString *> *UIPasteboardTypeListString;
+NSArray<NSString *> *UIPasteboardTypeListURL;
 const UIPointerAccessoryPosition UIPointerAccessoryPositionBottom = {14, M_PI};
 const UIPointerAccessoryPosition UIPointerAccessoryPositionBottomLeft = {14, 5 * M_PI_4};
 const UIPointerAccessoryPosition UIPointerAccessoryPositionBottomRight = {14, 3 * M_PI_4};
@@ -669,6 +669,13 @@ NSString *const UIWindowSceneSessionRoleApplication = @"UIWindowSceneSessionRole
 NSString *const UIWindowSceneSessionRoleAssistiveAccessApplication = @"UIWindowSceneSessionRoleAssistiveAccessApplication";
 NSString *const UIWindowSceneSessionRoleExternalDisplay = @"UIWindowSceneSessionRoleExternalDisplayNonInteractive";
 NSString *const UIWindowSceneSessionRoleExternalDisplayNonInteractive = @"UIWindowSceneSessionRoleExternalDisplayNonInteractive";
+
+__attribute__((constructor)) static void UIKitDeclaredMakeArrays(void) {
+    UIPasteboardTypeListColor = @[@"com.apple.uikit.color"];
+    UIPasteboardTypeListImage = @[@"public.png", @"public.jpeg", @"com.compuserve.gif", @"com.apple.uikit.image"];
+    UIPasteboardTypeListString = @[@"public.utf8-plain-text", @"public.text"];
+    UIPasteboardTypeListURL = @[@"public.url"];
+}
 
 NSInteger NSTextAlignmentFromCTTextAlignment(unsigned char a0) { UIKitDeclaredUnimplemented(nil, @selector(NSTextAlignmentFromCTTextAlignment)); }
 unsigned char NSTextAlignmentToCTTextAlignment(NSInteger a0) { UIKitDeclaredUnimplemented(nil, @selector(NSTextAlignmentToCTTextAlignment)); }
