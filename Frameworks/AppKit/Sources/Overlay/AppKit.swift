@@ -5884,6 +5884,8 @@ extension AppKit::NSColor : CoreTransferable::Transferable {
 }
 extension AppKit::NSPasteboard {
   @available(macOS 15.4, *)
+  /// How the app may read the pasteboard. This AppKit never asks the user before a read, so
+  /// reads are always allowed.
   @objc dynamic public var accessBehavior: AppKit::NSPasteboard.AppKit::AccessBehavior {
     @objc get { .alwaysAllow }
   }
