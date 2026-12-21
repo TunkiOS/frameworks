@@ -21,6 +21,14 @@ NS_SWIFT_UI_ACTOR
 - (instancetype)initWithSize:(NSSize)size NS_DESIGNATED_INITIALIZER;
 /// Makes an image from a CoreGraphics image, shown at the size; the zero size means one point to a pixel.
 - (instancetype)initWithCGImage:(CGImageRef)cgImage size:(NSSize)size NS_SWIFT_NAME(init(cgImage:size:));
+/// Makes an image of the bitmaps in image file data, sized as the first; nil if the data is not an image.
+- (nullable instancetype)initWithData:(NSData *)data;
+/// Makes an image of the file at the path, or nil.
+- (nullable instancetype)initWithContentsOfFile:(NSString *)fileName;
+/// Makes an image of the file at the URL, or nil.
+- (nullable instancetype)initWithContentsOfURL:(NSURL *)url;
+/// The image as a TIFF file of its first bitmap, or nil if it has none.
+@property (nullable, readonly, strong) NSData *TIFFRepresentation NS_SWIFT_NAME(tiffRepresentation);
 /// The image registered under the name, or nil. There are no built-in images. (The system has Swift call this as an initializer, NSImage(named:); here it is a method.)
 + (nullable NSImage *)imageNamed:(NSImageName)name NS_SWIFT_NAME(imageNamed(_:));
 /// Registers the image under the name, replacing its old name, and answers whether it did; another image holding the name makes it fail, and nil removes the name. The first call with a name gives the image that name.
