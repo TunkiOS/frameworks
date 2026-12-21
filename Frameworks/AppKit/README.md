@@ -102,6 +102,16 @@ What the library must keep to:
 - `NSFont`: system, bold, weighted, monospaced and user fonts with their
   metrics as state (the system face's metrics scale linearly with size), the
   standard sizes, and equality by name and size.
+- `NSFontDescriptor`: attributes, symbolic traits, design and name
+  resolution through CoreText, secure coding.
+- `NSTextStorage`, `NSTextContainer`, `NSLayoutManager`: editing with
+  notifications and delegate calls, exclusion paths, line fragments from a
+  CoreText typesetter, bounding rects, hit testing and drawing.
+- `NSText`, `NSTextView`: editing, selection, movement and deletion commands,
+  mouse selection, typing attributes, notifications and drawing. Selection
+  and word logic are in `AppKitPrivate`. Not yet written: undo, the ruler,
+  the font panel, spell checking, text attachments and links in views, and a
+  field editor for `NSTextField`.
 - `NSCell`, `NSActionCell`, `NSButtonCell`, `NSTextFieldCell`: values and their
   conversions between text and numbers (grouped digits as a control shows
   them), formatter hooks, the state and its next state with the mixed state,
