@@ -78,8 +78,20 @@ extension NSText {
 
     @objc(editable) var isEditable: Bool { @objc(isEditable) get { editableFlag } set { editableFlag = newValue } }
     @objc(selectable) var isSelectable: Bool { @objc(isSelectable) get { selectableFlag } set { selectableFlag = newValue; if !newValue { editableFlag = false } } }
-    @objc(richText) var isRichText: Bool { @objc(isRichText) get { richFlag } set { richFlag = newValue } }
-    @objc var importsGraphics: Bool { get { importsFlag } set { importsFlag = newValue } }
+    @objc(richText) var isRichText: Bool {
+        @objc(isRichText) get { richFlag }
+        set {
+            richFlag = newValue
+            if !newValue { importsFlag = false }
+        }
+    }
+    @objc var importsGraphics: Bool {
+        get { importsFlag }
+        set {
+            importsFlag = newValue
+            if newValue { richFlag = true }
+        }
+    }
     @objc(fieldEditor) var isFieldEditor: Bool { @objc(isFieldEditor) get { fieldFlag } set { fieldFlag = newValue } }
     @objc var usesFontPanel: Bool { get { fontPanelFlag } set { fontPanelFlag = newValue } }
     @objc var drawsBackground: Bool { get { drawsFlag } set { drawsFlag = newValue; needsDisplay = true } }
