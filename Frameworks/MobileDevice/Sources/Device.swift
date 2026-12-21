@@ -133,12 +133,15 @@ final class DeviceObject: NSObject, @unchecked Sendable {
     // MARK: Services
 
     /// Starts a service on the device, which needs a session, and connects to it.
+    /// The backup service gets the pair record's escrow bag: without it the device
+    /// cannot write protected files while it is locked, and the backup fails.
     func startService(_ name: String) -> (connection: ServiceConnectionObject?, error: Int32) {
         lock.withLock {
             guard let client else { return (nil, AMDError.notConnected) }
             guard inSession else { return (nil, AMDError.sessionInactive) }
             do throws(MobileDeviceError) {
-                return (ServiceConnectionObject(service: try client.startService(name), name: name, device: self), AMDError.success)
+                let service = try client.startService(name, escrowBag: name.contains("mobilebackup"))
+                return (ServiceConnectionObject(service: service, name: name, device: self), AMDError.success)
             } catch {
                 return (nil, error.code)
             }
