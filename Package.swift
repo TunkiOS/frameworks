@@ -154,9 +154,11 @@ targets.append(.target(name: "QuartzCorePrivate",
 targets.append(.testTarget(name: "QuartzCorePrivateTests", dependencies: ["QuartzCorePrivate"],
                            path: "Frameworks/QuartzCore/Private/Tests/QuartzCorePrivateTests/Portable"))
 products.append(.library(name: "AppKitPrivate", targets: ["AppKitPrivate"]))
-targets.append(.target(name: "AppKitPrivate", path: "Frameworks/AppKit/Private/Sources/AppKitPrivate"))
+targets.append(.target(name: "AppKitPrivate", path: "Frameworks/AppKit/Private/Sources/AppKitPrivate",
+                       swiftSettings: [.swiftLanguageMode(.v5)]))
 targets.append(.testTarget(name: "AppKitPrivateTests", dependencies: ["AppKitPrivate"],
-                           path: "Frameworks/AppKit/Private/Tests/AppKitPrivateTests"))
+                           path: "Frameworks/AppKit/Private/Tests/AppKitPrivateTests",
+                           swiftSettings: [.swiftLanguageMode(.v5)]))
 #endif
 
 // Graphite, under HIToolbox, declares a lower iOS version than its own
@@ -182,7 +184,8 @@ for framework in frameworks where !(withoutHIToolbox && framework.name == "HIToo
         targets.append(.testTarget(
             name: "\(name)PrivateTests",
             dependencies: [.target(name: "\(name)Private")],
-            path: "\(directory)/Private/Tests/\(name)PrivateTests"
+            path: "\(directory)/Private/Tests/\(name)PrivateTests",
+            swiftSettings: name == "AppKit" ? [.swiftLanguageMode(.v5)] : []
         ))
         umbrellaDependencies.append(.target(name: "\(name)Private"))
     }
