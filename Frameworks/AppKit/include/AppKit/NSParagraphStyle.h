@@ -5,7 +5,7 @@
 NS_ASSUME_NONNULL_BEGIN
 
 /// What happens to a line of text that is longer than the room it has.
-typedef NS_ENUM(NSInteger, NSLineBreakMode) {
+typedef NS_ENUM(NSUInteger, NSLineBreakMode) {
     /// The line wraps at a word boundary.
     NSLineBreakByWordWrapping = 0,
     /// The line wraps at any character.
@@ -28,7 +28,7 @@ NS_SWIFT_UI_ACTOR
 @interface NSParagraphStyle : NSObject <NSCopying, NSMutableCopying>
 
 /// The style with everything at its default: natural alignment, word wrapping, no indents and no extra spacing. A shared object.
-@property (class, readonly, strong) NSParagraphStyle *defaultParagraphStyle NS_SWIFT_NAME(default);
+@property (class, readonly, copy) NSParagraphStyle *defaultParagraphStyle NS_SWIFT_NAME(default);
 /// The direction text in the language is written in, or the user's language's for nil. CoreText asks the class this.
 + (NSWritingDirection)defaultWritingDirectionForLanguage:(nullable NSString *)languageName NS_SWIFT_NAME(defaultWritingDirection(forLanguage:));
 /// Extra distance between the lines, added below each.
