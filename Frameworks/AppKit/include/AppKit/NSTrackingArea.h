@@ -46,7 +46,7 @@ NS_SWIFT_UI_ACTOR
 /// What the area reports and when it is active.
 @property (readonly) NSTrackingAreaOptions options;
 /// The object that receives the messages, or nil.
-@property (nullable, readonly, assign) id owner;
+@property (nullable, readonly, weak) id owner;
 /// The dictionary given when the area was made.
 @property (nullable, readonly, copy) NSDictionary *userInfo;
 
