@@ -16,10 +16,7 @@ extension UIApplication {
     }
 
     /// The delegate, which is not retained.
-    @objc var delegate: (any UIApplicationDelegate)? {
-        get { record.delegate }
-        set { record.delegate = newValue }
-    }
+    @objc unowned(unsafe) var delegate: (any UIApplicationDelegate)?
 
     /// Inactive until launched.
     @objc var applicationState: UIApplication.State { record.state }
@@ -39,7 +36,7 @@ extension UIApplication {
     @objc var windows: [UIWindow] { WindowRegistry.all }
 
     /// The delegate if it is a responder, after the application, so a delegate can take actions.
-    @objc(nextResponder) public override var next: UIResponder? { record.delegate as? UIResponder }
+    @objc(nextResponder) public override var next: UIResponder? { delegate as? UIResponder }
 
     // MARK: Events
 
@@ -107,7 +104,7 @@ extension UIApplication {
 
     /// Hands the delegate a URL from outside; false if there is no delegate or it does not take URLs.
     @objc(_compatReceiveURL:options:) func _compatReceive(_ url: URL, options: [UIApplication.OpenExternalURLOptionsKey: Any]?) -> Bool {
-        record.delegate?.application?(self, open: url, options: options ?? [:]) ?? false
+        delegate?.application?(self, open: url, options: options ?? [:]) ?? false
     }
 
     // MARK: Lifecycle
@@ -116,9 +113,9 @@ extension UIApplication {
     /// then the app becomes active.
     @objc(_compatLaunchWithDelegate:options:)
     func _compatLaunch(with delegate: (any UIApplicationDelegate)?, options: [UIApplication.LaunchOptionsKey: Any]?) {
-        if let delegate { record.delegate = delegate }
+        if let delegate { self.delegate = delegate }
         record.state = .inactive
-        _ = record.delegate?.application?(self, didFinishLaunchingWithOptions: options)
+        _ = self.delegate?.application?(self, didFinishLaunchingWithOptions: options)
         _compatBecomeActive()
     }
 
@@ -126,13 +123,13 @@ extension UIApplication {
     @objc func _compatBecomeActive() {
         guard record.state != .active else { return }
         record.state = .active
-        record.delegate?.applicationDidBecomeActive?(self)
+        delegate?.applicationDidBecomeActive?(self)
     }
 
     /// Becomes inactive, telling the delegate first; only an active app does.
     @objc func _compatResignActive() {
         guard record.state == .active else { return }
-        record.delegate?.applicationWillResignActive?(self)
+        delegate?.applicationWillResignActive?(self)
         record.state = .inactive
     }
 
@@ -141,21 +138,21 @@ extension UIApplication {
         guard record.state != .background else { return }
         _compatResignActive()
         record.state = .background
-        record.delegate?.applicationDidEnterBackground?(self)
+        delegate?.applicationDidEnterBackground?(self)
     }
 
     /// Returns from the background, telling the delegate; the app is inactive until it is made active.
     @objc func _compatEnterForeground() {
         guard record.state == .background else { return }
-        record.delegate?.applicationWillEnterForeground?(self)
+        delegate?.applicationWillEnterForeground?(self)
         record.state = .inactive
     }
 
     /// Tells the delegate the app is about to end.
-    @objc func _compatTerminate() { record.delegate?.applicationWillTerminate?(self) }
+    @objc func _compatTerminate() { delegate?.applicationWillTerminate?(self) }
 
     /// Tells the delegate about a memory warning.
-    @objc func _compatReceiveMemoryWarning() { record.delegate?.applicationDidReceiveMemoryWarning?(self) }
+    @objc func _compatReceiveMemoryWarning() { delegate?.applicationDidReceiveMemoryWarning?(self) }
 
     // MARK: Driving
 
@@ -181,7 +178,6 @@ extension UIApplication {
 
 /// The application's mutable values, in an object of their own.
 final class ApplicationRecord {
-    weak var delegate: (any UIApplicationDelegate)?
     var state: UIApplication.State = .inactive
     var idleTimerDisabled = false
     var schemes: Set<String> = []
