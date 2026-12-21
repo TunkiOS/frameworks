@@ -271,8 +271,10 @@ The file imports Swift modules the SDK provides for its declarations:
 `CoreTransferable`, `Symbols`, `DeveloperToolsSupport`, `DataDetection`,
 `OSLog`, `UniformTypeIdentifiers`, `OpenGL`, `IOKit`, `CoreText` and `Accessibility`.
 Those that are Swift-only (`CoreTransferable`, `Symbols`, `DeveloperToolsSupport`)
-are the one place this framework depends on another framework's Swift API
-rather than its Objective-C headers.
+are kept: the SDK's own Swift API for this framework is declared in terms of
+them. The dependency rule is that a framework never imports another framework's
+private Swift module (for example, AppKit does not import `CoreDataPrivate`);
+the SDK's public modules, Objective-C or Swift, are allowed.
 
 ## ABI inventory (Xcode 27.3 SDK)
 
