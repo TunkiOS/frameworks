@@ -595,8 +595,9 @@ extension AppKit::NSView {
 @available(swift 5.1)
 @available(macOS 12, *)
 extension AppKit::NSViewInvalidating where Self == AppKit::NSView.AppKit::Invalidations.AppKit::Display {
+  /// Marks the whole view as needing display.
   @_alwaysEmitIntoClient public static var display: AppKit::NSView.AppKit::Invalidations.AppKit::Display {
-    get { fatalError("not implemented") }
+    get { .init() }
   }
 }
 @available(swift 5.1)
