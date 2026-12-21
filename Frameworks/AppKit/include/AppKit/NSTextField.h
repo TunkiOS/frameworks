@@ -113,6 +113,22 @@ NS_SWIFT_UI_ACTOR
 /// The field editor's selected range while editing.
 @property (readonly) NSRange _compatSelectedRange;
 
+/// Text shown while the field is empty, with its own attributes; kept by the cell.
+@property (nullable, copy) NSAttributedString *placeholderAttributedString;
+/// Whether the text may be squeezed a little before it is truncated.
+@property BOOL allowsDefaultTighteningForTruncation;
+/// How lines are broken when the text wraps.
+@property NSLineBreakStrategy lineBreakStrategy;
+/// Whether completions are offered while typing.
+@property (getter=isAutomaticTextCompletionEnabled) BOOL automaticTextCompletionEnabled;
+/// Whether the touch bar shows a character picker while editing.
+@property BOOL allowsCharacterPickerTouchBarItem;
+/// Whether the user may change the attributes of the text; kept by the cell.
+@property BOOL allowsEditingTextAttributes;
+/// Whether images may be dropped or pasted into the text; kept by the cell.
+@property BOOL importsGraphics;
+/// A label showing the attributed string: not editable, not selectable, no bezel or background, sized to fit.
++ (NSTextField *)labelWithAttributedString:(NSAttributedString *)attributedStringValue NS_SWIFT_NAME(label(attributedString:));
 @end
 
 NS_ASSUME_NONNULL_END
