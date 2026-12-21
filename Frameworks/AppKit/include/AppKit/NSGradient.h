@@ -22,13 +22,13 @@ typedef NS_OPTIONS(NSUInteger, NSGradientDrawingOptions) {
 @interface NSGradient : NSObject <NSCopying, NSSecureCoding>
 
 /// Makes a gradient from one color to another, in the sRGB color space, or nil if a color cannot be converted to it.
-- (nullable instancetype)initWithStartingColor:(NSColor *)startingColor endingColor:(NSColor *)endingColor;
+- (nullable instancetype)initWithStartingColor:(NSColor *)startingColor endingColor:(NSColor *)endingColor API_UNAVAILABLE(macCatalyst);
 /// Makes a gradient with the colors spread evenly from 0 to 1 in the sRGB color space. A single color is used at both ends.
-- (nullable instancetype)initWithColors:(NSArray<NSColor *> *)colorArray;
+- (nullable instancetype)initWithColors:(NSArray<NSColor *> *)colorArray API_UNAVAILABLE(macCatalyst);
 /// Makes a gradient from a list of colors, each followed by its location, as a nil-terminated list: a color, a location, another color and so on.
-- (nullable instancetype)initWithColorsAndLocations:(NSColor *)firstColor, ... NS_REQUIRES_NIL_TERMINATION;
+- (nullable instancetype)initWithColorsAndLocations:(NSColor *)firstColor, ... NS_REQUIRES_NIL_TERMINATION API_UNAVAILABLE(macCatalyst);
 /// Makes a gradient with the colors at the locations (evenly spread when the locations are NULL), converted to the color space.
-- (nullable instancetype)initWithColors:(NSArray<NSColor *> *)colorArray atLocations:(nullable const CGFloat *)locations colorSpace:(NSColorSpace *)colorSpace NS_DESIGNATED_INITIALIZER;
+- (nullable instancetype)initWithColors:(NSArray<NSColor *> *)colorArray atLocations:(nullable const CGFloat *)locations colorSpace:(NSColorSpace *)colorSpace NS_DESIGNATED_INITIALIZER API_UNAVAILABLE(macCatalyst);
 /// Reads a gradient from an archive.
 - (nullable instancetype)initWithCoder:(NSCoder *)coder;
 
@@ -50,9 +50,9 @@ typedef NS_OPTIONS(NSUInteger, NSGradientDrawingOptions) {
 /// How many color stops there are.
 @property (readonly) NSInteger numberOfColorStops;
 /// Gives the color and location of the stop at the index; either out-parameter may be NULL.
-- (void)getColor:(NSColor * _Nonnull __autoreleasing * _Nullable)color location:(nullable CGFloat *)location atIndex:(NSInteger)index;
+- (void)getColor:(NSColor * _Nonnull __autoreleasing * _Nullable)color location:(nullable CGFloat *)location atIndex:(NSInteger)index API_UNAVAILABLE(macCatalyst);
 /// The color the gradient has at a location: the first stop's before it, the last one's after it, and a blend of the neighbors between.
-- (NSColor *)interpolatedColorAtLocation:(CGFloat)location;
+- (NSColor *)interpolatedColorAtLocation:(CGFloat)location API_UNAVAILABLE(macCatalyst);
 
 @end
 
