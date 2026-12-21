@@ -492,6 +492,109 @@ def write_data(data, target):
     print(f"{len(data)} constants, {len(unknown)} not found in the installed library: {unknown[:5]}")
 
 
+def protocol_cursors(unit):
+    """Every protocol the SDK declares, by name."""
+    found = {}
+
+    def walk(cursor):
+        for child in L.children(cursor):
+            if child.kind == LINKAGE:
+                walk(child)
+            elif child.kind == PROTOCOL and L.children(child):
+                found.setdefault(L.spelling(child), child)
+
+    walk(lib.clang_getTranslationUnitCursor(unit))
+    return found
+
+
+def required_members(name, protocols, seen):
+    """The members a class that adopts the protocol must answer: its required ones and those of the protocols it adopts."""
+    if name in seen or name == "NSObject" or name not in protocols:
+        return []
+    seen.add(name)
+    members = []
+    cursor = protocols[name]
+    for child in L.children(cursor):
+        if child.kind == PROTOCOL_REF:
+            members += required_members(L.spelling(child), protocols, seen)
+    children = L.children(cursor)
+    accessor = set()
+    for child in children:
+        if child.kind == PROPERTY:
+            bits = lib.clang_Cursor_getObjCPropertyAttributes(child, 0)
+            kind = CMETHOD if bits & (1 << 12) else IMETHOD
+            accessor.add((kind, L.text(lib.clang_Cursor_getObjCPropertyGetterName(child))))
+            if not bits & 1:
+                accessor.add((kind, L.text(lib.clang_Cursor_getObjCPropertySetterName(child))))
+    for child in children:
+        if child.kind not in (IMETHOD, CMETHOD, PROPERTY):
+            continue
+        if child.kind != PROPERTY and (child.kind, L.spelling(child)) in accessor:
+            continue
+        if lib.clang_getCursorAvailability(child) == 2 or lib.clang_Cursor_isObjCOptional(child):
+            continue
+        members.append(child)
+    return members
+
+
+def conformance_stubs(out, manifest, ours, missing, unit):
+    """Bodies for the members of the protocols the classes adopt, so that a class which
+    says it conforms answers every required message. A message the class, or a class
+    above it, already answers is left alone."""
+    protocols = protocol_cursors(unit)
+    declared = {}
+    for key, entry in manifest["declarations"].items():
+        if entry["kind"] == "method":
+            m = re.match(r"method ([-+])\[(\S+) (.*)\]$", key)
+            declared[(m.group(1), m.group(2), m.group(3))] = True
+        elif entry["kind"] == "property":
+            m = re.match(r"property ([-+])\[(\S+) (.*)\]$", key)
+            for name in (entry.get("getter"), entry.get("setter")):
+                if name:
+                    declared.setdefault((m.group(1), m.group(2), name), True)
+    classes = {k.split(" ", 1)[1]: v for k, v in manifest["declarations"].items() if v["kind"] == "class"}
+
+    def chain(name):
+        while name:
+            yield name
+            name = classes.get(name, {}).get("superclass")
+
+    def depth(name):
+        return len(list(chain(name)))
+
+    emitted = set()
+    result = []
+    for name in sorted(classes, key=lambda n: (depth(n), n)):
+        entry = classes[name]
+        hand = f"class {name}" in ours
+        if not hand and name not in out.declared_classes:
+            continue
+        have = set(ours.get(f"class {name}", {}).get("protocols", []))
+        adopted = [p for p in entry.get("protocols", []) if p not in have]
+        if not adopted:
+            continue
+        body = ""
+        for protocol in adopted:
+            for member in required_members(protocol, protocols, set()):
+                sign, names = out.selectors(member)
+                if any((sign, owner, n) in declared or (sign, owner, n) in out.taken or (sign, owner, n) in emitted
+                       for owner in chain(name) for n in names):
+                    continue
+                for n in names:
+                    emitted.add((sign, name, n))
+                if member.kind == PROPERTY:
+                    body += out.property_stub(member, name)
+                else:
+                    body += out.method_stub(pretty(member))
+        body = body.replace("null_unspecified ", "")
+        own = next((i for i, t in enumerate(out.stubs) if t.startswith(f"@implementation {name}\n")), None)
+        if body and own is not None:
+            out.stubs[own] = out.stubs[own][:-len("@end\n")] + body + "@end\n"
+        elif body:
+            result.append(f"@implementation {name} (AppKitProtocolStubs)\n{body}@end\n")
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--target", default="arm64-macos")
@@ -571,6 +674,7 @@ def main():
         adopted = [p for p in entry.get("protocols", []) if p not in have]
         if adopted and (key in ours or key in missing) and not (key in missing and name in out.declared_classes):
             out.header.append(f"@interface {name} (AppKitProtocols) <{', '.join(adopted)}>\n@end\n")
+    protocol_stubs = conformance_stubs(out, manifest, ours, missing, sdk_unit)
     for owner, (header, _stubs) in sorted(out.categories.items()):
         text = f"@interface {owner} (AppKitPlaceholders)\n" + "\n".join(header) + "\n@end\n"
         # Informal protocols of every object stay out of Swift, where they would
@@ -580,6 +684,8 @@ def main():
         if owner == "NSObject":
             continue  # Informal protocols: an object must not answer to what it does not implement.
         out.stubs.append(f"@implementation {owner} (AppKitPlaceholders)\n" + "".join(stubs) + "@end\n")
+
+    out.stubs.extend(protocol_stubs)
 
     generic = set(out.type_params)
     if generic:
