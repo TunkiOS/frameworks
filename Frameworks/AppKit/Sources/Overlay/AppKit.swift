@@ -3108,6 +3108,10 @@ extension AppKit::NSSound : CoreTransferable::Transferable {
   public typealias Representation = @_opaqueReturnTypeOf("$sSo7NSSoundC6AppKitE22transferRepresentationQrvpZ", 0) __
 }
 @available(macOS 10.15.1, *)
+/// The data source of a collection view that shows a snapshot of section and item identifiers.
+/// It makes itself the collection view's data source; applying a snapshot reloads the view, and
+/// the item provider makes the item for each identifier. It is built on the Objective-C
+/// `NSCollectionViewDiffableDataSourceReference`, which holds the snapshot shown.
 open class NSCollectionViewDiffableDataSource<SectionIdentifierType, ItemIdentifierType> : ObjectiveC::NSObject, AppKit::NSCollectionViewDataSource where SectionIdentifierType : Swift::Hashable, ItemIdentifierType : Swift::Hashable {
   public typealias ItemProvider = (AppKit::NSCollectionView, Foundation::IndexPath, ItemIdentifierType) -> AppKit::NSCollectionViewItem?
   public typealias SupplementaryViewProvider = (AppKit::NSCollectionView, Swift::String, Foundation::IndexPath) -> (any AppKit::NSView & AppKit::NSCollectionViewElement)?
