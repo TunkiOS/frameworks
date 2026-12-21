@@ -4864,8 +4864,9 @@ extension Foundation::CocoaError.Foundation::Code {
     get { Foundation::CocoaError.Code(rawValue: NSServiceRequestTimedOutError) }
   }
   @available(*, deprecated, renamed: "serviceInvalidPasteboardData")
+  /// The older name of `serviceInvalidPasteboardData`.
   public static var serviceInvalidPasteboardDataError: Foundation::CocoaError.Foundation::Code {
-    get { fatalError("not implemented") }
+    get { Foundation::CocoaError.Code(rawValue: NSServiceInvalidPasteboardDataError) }
   }
   @available(*, deprecated, renamed: "serviceMalformedServiceDictionary")
   public static var serviceMalformedServiceDictionaryError: Foundation::CocoaError.Foundation::Code {
