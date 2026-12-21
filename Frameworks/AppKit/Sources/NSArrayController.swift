@@ -426,6 +426,9 @@ extension NSArrayController {
     }
 
     /// Removes the selected objects at once.
+    /// Adds a new object once the current event is handled, as any controller does.
+    @objc(add:) public override func add(_ sender: Any?) { super.add(sender) }
+
     @objc(remove:) public override func remove(_ sender: Any?) {
         remove(atArrangedObjectIndexes: IndexSet(arrangedSelection.indexes))
     }
