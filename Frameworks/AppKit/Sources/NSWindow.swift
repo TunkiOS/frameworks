@@ -62,6 +62,8 @@ extension NSWindow {
     }
 
     private var windowFrame = NSRect.zero
+    /// What the settings category of the window keeps.
+    @nonobjc final let settings = WindowSettings()
     private var windowStyle: NSWindow.StyleMask = []
     private var windowTitle = ""
     private var windowContentView: NSView?
