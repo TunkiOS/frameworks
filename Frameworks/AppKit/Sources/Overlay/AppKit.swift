@@ -3401,11 +3401,10 @@ extension AppKit::NSTableView {
     public static var name: Foundation::Notification.Foundation::Name {
     get { Notification.Name("NSTableViewSelectionDidChangeNotification") }
   }
-    public var tableView: AppKit::NSTableView {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public init(tableView: AppKit::NSTableView) { fatalError("not implemented") }
+    /// The tableView the notification carries.
+    public var tableView: AppKit::NSTableView
+    /// A message with these values.
+    public init(tableView: AppKit::NSTableView) { self.tableView = tableView }
     @available(macOS 27.0, *)
     public typealias Subject = AppKit::NSTableView
   }
