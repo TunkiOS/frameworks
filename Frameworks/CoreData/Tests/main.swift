@@ -649,5 +649,6 @@ testArchiving()
 testReferences()
 testMigration()
 testHistory()
+testCustomStores()
 
 print("CoreData tests passed")
