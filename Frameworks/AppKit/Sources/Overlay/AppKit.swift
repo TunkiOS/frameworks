@@ -4118,8 +4118,7 @@ extension AppKit::NSWindow {
     /// A message with these values.
     public init(window: AppKit::NSWindow) { self.window = window }
   }
-    public init(window: AppKit::NSWindow) { fatalError("not implemented") }
-  }
+  /// The typed form of `NSWindowDidExitFullScreenNotification`: what the notification carries, as properties.
   public struct DidExitFullScreenMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = AppKit::NSWindow
     public static var name: Foundation::Notification.Foundation::Name {
