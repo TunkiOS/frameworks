@@ -4645,6 +4645,7 @@ extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Sel
 }
 @available(macOS 27.0, *)
 extension AppKit::NSMenu {
+  /// The typed form of `NSMenuWillSendActionNotification`: what the notification carries, as properties.
   public struct WillSendActionMessage {
     public static var name: Foundation::Notification.Foundation::Name {
     get { fatalError("not implemented") }
