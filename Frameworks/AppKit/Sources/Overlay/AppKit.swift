@@ -5124,9 +5124,13 @@ extension AppKit::NSTouchBar : Swift::__DefaultCustomPlaygroundQuickLookable {
 }
 @available(macOS 10.12.2, *)
 extension AppKit::NSTouchBarItem : Swift::__DefaultCustomPlaygroundQuickLookable {
+  /// A picture of the item: its view, or its identifier when it has none.
   @available(swift, deprecated: 4.2, message: "PlaygroundQuickLook will be removed in a future Swift version. For customizing how types are presented in playgrounds, use CustomPlaygroundDisplayConvertible instead.")
   @_Concurrency::MainActor @preconcurrency public var _defaultCustomPlaygroundQuickLook: Swift::PlaygroundQuickLook {
-    get { fatalError("not implemented") }
+    get {
+      guard let view else { return .text(identifier.rawValue) }
+      return .view(view)
+    }
   }
 }
 @available(swift 4)
