@@ -627,8 +627,9 @@ extension AppKit::NSViewInvalidating where Self == AppKit::NSView.AppKit::Invali
 @available(swift 5.1)
 @available(macOS 12, *)
 extension AppKit::NSViewInvalidating where Self == AppKit::NSView.AppKit::Invalidations.AppKit::RestorableState {
+  /// Marks the view's restorable state as changed.
   @_alwaysEmitIntoClient public static var restorableState: AppKit::NSView.AppKit::Invalidations.AppKit::RestorableState {
-    get { fatalError("not implemented") }
+    get { .init() }
   }
 }
 extension AppKit::NSView {
