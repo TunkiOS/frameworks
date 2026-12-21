@@ -1520,9 +1520,14 @@ open class NSTableViewDiffableDataSource<SectionIdentifierType, ItemIdentifierTy
   public var sectionHeaderViewProvider: AppKit::NSTableViewDiffableDataSource<SectionIdentifierType, ItemIdentifierType>.AppKit::SectionHeaderViewProvider? {
     didSet { layOutRows() }
   }
-  public var defaultRowAnimation: AppKit::NSTableView.AppKit::AnimationOptions {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+  /// The animation used for inserted and removed rows; a fade unless set.
+  public var defaultRowAnimation: AppKit::NSTableView.AppKit::AnimationOptions = .effectFade
+  /// A data source showing an empty snapshot, made the table view's data source.
+  public init(tableView: AppKit::NSTableView, cellProvider: @escaping AppKit::NSTableViewDiffableDataSource<SectionIdentifierType, ItemIdentifierType>.AppKit::CellProvider) {
+    self.tableView = tableView
+    self.cellProvider = cellProvider
+    super.init()
+    tableView.dataSource = self
   }
   public init(tableView: AppKit::NSTableView, cellProvider: @escaping AppKit::NSTableViewDiffableDataSource<SectionIdentifierType, ItemIdentifierType>.AppKit::CellProvider) { fatalError("not implemented") }
   public func snapshot() -> AppKit::NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType> { fatalError("not implemented") }
