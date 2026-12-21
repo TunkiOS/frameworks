@@ -3316,8 +3316,12 @@ extension AppKit::NSView : Swift::__DefaultCustomPlaygroundQuickLookable {
 }
 @available(macOS 14.0, *)
 extension DeveloperToolsSupport::Preview {
-  @_Concurrency::MainActor public init(_ name: Swift::String? = nil, traits: DeveloperToolsSupport::PreviewTrait<DeveloperToolsSupport::Preview.DeveloperToolsSupport::ViewTraits>..., body: @escaping @_Concurrency::MainActor () -> AppKit::NSView) { fatalError("not implemented") }
-  @_Concurrency::MainActor public init(_ name: Swift::String? = nil, traits: DeveloperToolsSupport::PreviewTrait<DeveloperToolsSupport::Preview.DeveloperToolsSupport::ViewTraits>..., body: @escaping @_Concurrency::MainActor () -> AppKit::NSViewController) { fatalError("not implemented") }
+  /// A preview of the view the body makes, for Xcode's canvas. `Preview` has no public
+  /// initializer to build one with, and only Xcode's preview agent makes previews, so this stops the program.
+  @_Concurrency::MainActor public init(_ name: Swift::String? = nil, traits: DeveloperToolsSupport::PreviewTrait<DeveloperToolsSupport::Preview.DeveloperToolsSupport::ViewTraits>..., body: @escaping @_Concurrency::MainActor () -> AppKit::NSView) { previewsNeedXcode(name) }
+  /// A preview of the view controller the body makes, for Xcode's canvas. `Preview` has no public
+  /// initializer to build one with, and only Xcode's preview agent makes previews, so this stops the program.
+  @_Concurrency::MainActor public init(_ name: Swift::String? = nil, traits: DeveloperToolsSupport::PreviewTrait<DeveloperToolsSupport::Preview.DeveloperToolsSupport::ViewTraits>..., body: @escaping @_Concurrency::MainActor () -> AppKit::NSViewController) { previewsNeedXcode(name) }
 }
 @available(macOS 27.0, *)
 extension DeveloperToolsSupport::Preview {
