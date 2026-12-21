@@ -81,6 +81,21 @@ public final class PersistentStore: @unchecked Sendable {
         try PersistentStore.writeMetadata(kept, backend, removing: Array(old.subtracting(kept.keys)))
     }
 
+    /// Records another identifier in the store's metadata, which the store has once it is added
+    /// again: a migrated store keeps the identifier of the one it replaces.
+    public func recordIdentifier(_ newIdentifier: String) throws {
+        try PersistentStore.writeMetadata([PersistentStore.identifierKey: newIdentifier], backend, removing: [])
+    }
+
+    /// Writes every row of the entities into another store, under the same keys, replacing rows
+    /// it has of those keys.
+    public func copyRows(of entities: [String], to other: PersistentStore) throws {
+        for entity in entities {
+            let rows = try backend.fetch(FetchRequest(entity: EntityName(rawValue: entity)))
+            if !rows.isEmpty { try other.backend.write(rows, deleting: []) }
+        }
+    }
+
     /// The next key for a new row of an entity: "Entity/p1" and up, after
     /// the highest the store already has.
     func newRowKey(for entity: String) throws -> ObjectID {
