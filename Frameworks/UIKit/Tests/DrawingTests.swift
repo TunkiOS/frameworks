@@ -62,6 +62,8 @@ func rendered(_ width: CGFloat, _ height: CGFloat, _ actions: (UIGraphicsImageRe
 private final class Painter: UIView {
     var rects: [CGRect] = []
     var color = UIColor.green
+    override init(frame: CGRect) { super.init(frame: frame) }
+    required init?(coder: NSCoder) { fatalError("archives are not read") }
     override func draw(_ rect: CGRect) {
         rects.append(rect)
         color.setFill()
