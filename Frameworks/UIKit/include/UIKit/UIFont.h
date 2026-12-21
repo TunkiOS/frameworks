@@ -36,9 +36,9 @@ NS_SWIFT_UI_ACTOR
 + (NSArray<NSString *> *)fontNamesForFamilyName:(NSString *)familyName;
 
 /// The font's full name, as `fontWithName:size:` takes it.
-@property (nonatomic, readonly) NSString *fontName;
+@property (nonatomic, readonly, strong) NSString *fontName;
 /// The name of the family the font is in.
-@property (nonatomic, readonly) NSString *familyName;
+@property (nonatomic, readonly, strong) NSString *familyName;
 /// The size in points.
 @property (nonatomic, readonly) CGFloat pointSize;
 /// Distances above and below the baseline, a positive and a negative one.
