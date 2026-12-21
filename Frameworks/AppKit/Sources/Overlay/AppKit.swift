@@ -5936,8 +5936,9 @@ extension AppKit::NSPasteboard {
     public var calendarEvents: [DataDetection::DDMatchCalendarEvent] {
     get { list(\.calendarEvents) }
   }
+    /// The shipment tracking numbers found.
     public var shipmentTrackingNumbers: [DataDetection::DDMatchShipmentTrackingNumber] {
-    get { fatalError("not implemented") }
+    get { list(\.shipmentTrackingNumbers) }
   }
     public var flightNumbers: [DataDetection::DDMatchFlightNumber] {
     get { fatalError("not implemented") }
