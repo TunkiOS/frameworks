@@ -6214,7 +6214,7 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (BOOL)inLiveResize { AppKitPlaceholder(__func__); }
 - (BOOL)preservesContentDuringLiveResize { AppKitPlaceholder(__func__); }
 - (NSRect)rectPreservedDuringLiveResize { AppKitPlaceholder(__func__); }
-- (void)getRectsExposedDuringLiveResize:(NSRect * _Nonnull)exposedRects count:(nonnull NSInteger *)count { AppKitPlaceholder(__func__); }
+- (void)getRectsExposedDuringLiveResize:(NSRect[_Nonnull 4])exposedRects count:(nonnull NSInteger *)count { AppKitPlaceholder(__func__); }
 - (NSTextInputContext *)inputContext { AppKitPlaceholder(__func__); }
 - (NSRect)rectForSmartMagnificationAtPoint:(NSPoint)location inRect:(NSRect)visibleRect { AppKitPlaceholder(__func__); }
 - (NSUserInterfaceLayoutDirection)userInterfaceLayoutDirection { AppKitPlaceholder(__func__); }
