@@ -10,6 +10,9 @@ extension NSVisualEffectView {
     private var effectEmphasized = false
     private var effectMask: NSImage?
 
+    /// Makes a visual effect view from an archive.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
+
     @objc(initWithFrame:) override init(frame frameRect: NSRect) { super.init(frame: frameRect) }
 
     // QUIRK: a new view reports material 0 (the "appearance based" constant), behind-window blending and the follows-window state, and its interior background style is normal for every material and appearance. Observed by reading each property of a new view and of one set to each material on macOS 27.0.1; pinned by VisualEffectTests.
