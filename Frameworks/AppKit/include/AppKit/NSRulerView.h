@@ -15,6 +15,8 @@ NS_SWIFT_UI_ACTOR
 
 /// Makes a ruler with the frame, vertical.
 - (instancetype)initWithFrame:(NSRect)frameRect NS_DESIGNATED_INITIALIZER;
+/// Makes a ruler from an archive.
+- (instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 /// Makes a ruler for a scroll view, along the orientation.
 - (instancetype)initWithScrollView:(nullable NSScrollView *)scrollView orientation:(NSRulerOrientation)orientation;
 /// Adds a unit that rulers can measure in, with the steps its marks are divided into.
