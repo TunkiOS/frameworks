@@ -1,7 +1,7 @@
 #import <Foundation/Foundation.h>
 #import <AppKit/AppKitPlaceholderTypes.h>
 
-@class NSImage, NSColor, NSRunningApplication, NSWorkspaceOpenConfiguration, UTType, NSAppleEventDescriptor;
+@class NSImage, NSColor, NSRunningApplication, NSWorkspaceOpenConfiguration, UTType, NSAppleEventDescriptor, NSScreen, NSView;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -125,6 +125,127 @@ NS_SWIFT_NAME(NSWorkspace.OpenConfiguration)
 @interface NSWorkspace (NSWorkspaceRunningApplications)
 /// The applications running for this user.
 @property (readonly, copy) NSArray<NSRunningApplication *> *runningApplications;
+@end
+
+/// The pictures on the desktops of the screens.
+@interface NSWorkspace (NSDesktopImages)
+/// Sets the picture of a screen's desktop; fails when the file cannot be read.
+- (BOOL)setDesktopImageURL:(NSURL *)url forScreen:(NSScreen *)screen options:(NSDictionary<NSWorkspaceDesktopImageOptionKey, id> *)options error:(NSError **)error;
+/// The picture on a screen's desktop.
+- (nullable NSURL *)desktopImageURLForScreen:(NSScreen *)screen;
+/// How the picture on a screen's desktop is drawn.
+- (nullable NSDictionary<NSWorkspaceDesktopImageOptionKey, id> *)desktopImageOptionsForScreen:(NSScreen *)screen;
+@end
+
+/// Permission to change files that need an administrator.
+NS_SWIFT_NAME(NSWorkspace.Authorization)
+@interface NSWorkspaceAuthorization : NSObject
+@end
+
+/// Asking for permission to change protected files.
+@interface NSWorkspace (NSWorkspaceAuthorization)
+/// Asks for permission of a kind; the handler is given it or the reason it was refused.
+- (void)requestAuthorizationOfType:(NSWorkspaceAuthorizationType)type completionHandler:(void (^)(NSWorkspaceAuthorization * _Nullable authorization, NSError * _Nullable error))completionHandler NS_SWIFT_NAME(requestAuthorization(to:completionHandler:));
+@end
+
+/// A file manager that acts with a permission.
+@interface NSFileManager (NSWorkspaceAuthorization)
+/// A file manager of its own that acts with the permission.
++ (instancetype)fileManagerWithAuthorization:(NSWorkspaceAuthorization *)authorization;
+@end
+
+/// The display settings of accessibility the user chose.
+@interface NSWorkspace (NSWorkspaceAccessibilityDisplay)
+/// Whether contrast is to be raised.
+@property (readonly) BOOL accessibilityDisplayShouldIncreaseContrast;
+/// Whether things are to be told apart by more than colour.
+@property (readonly) BOOL accessibilityDisplayShouldDifferentiateWithoutColor;
+/// Whether translucent surfaces are to be made opaque.
+@property (readonly) BOOL accessibilityDisplayShouldReduceTransparency;
+/// Whether motion is to be reduced.
+@property (readonly) BOOL accessibilityDisplayShouldReduceMotion;
+/// Whether colours are shown inverted.
+@property (readonly) BOOL accessibilityDisplayShouldInvertColors;
+@end
+
+/// The assistive technologies running.
+@interface NSWorkspace (NSWorkspaceAccessibility)
+/// Whether VoiceOver is on.
+@property (readonly, getter=isVoiceOverEnabled) BOOL voiceOverEnabled;
+/// Whether Switch Control is on.
+@property (readonly, getter=isSwitchControlEnabled) BOOL switchControlEnabled;
+@end
+
+/// The older ways to open files, launch applications and ask about types.
+@interface NSWorkspace (NSDeprecated)
+/// Opens a file with its default application.
+- (BOOL)openFile:(NSString *)fullPath;
+/// Opens a file with the application of a name or path, or its default one.
+- (BOOL)openFile:(NSString *)fullPath withApplication:(nullable NSString *)appName;
+/// Opens a file with an application, bringing it forward when the flag is set.
+- (BOOL)openFile:(NSString *)fullPath withApplication:(nullable NSString *)appName andDeactivate:(BOOL)flag;
+/// Launches the application of a name or path.
+- (BOOL)launchApplication:(NSString *)appName;
+/// Launches the application at the URL and answers its process.
+- (nullable NSRunningApplication *)launchApplicationAtURL:(NSURL *)url options:(NSWorkspaceLaunchOptions)options configuration:(NSDictionary<NSWorkspaceLaunchConfigurationKey, id> *)configuration error:(NSError **)error;
+/// Opens the URL with its default application and answers its process.
+- (nullable NSRunningApplication *)openURL:(NSURL *)url options:(NSWorkspaceLaunchOptions)options configuration:(NSDictionary<NSWorkspaceLaunchConfigurationKey, id> *)configuration error:(NSError **)error;
+/// Opens the URLs with the application at a URL and answers its process.
+- (nullable NSRunningApplication *)openURLs:(NSArray<NSURL *> *)urls withApplicationAtURL:(NSURL *)applicationURL options:(NSWorkspaceLaunchOptions)options configuration:(NSDictionary<NSWorkspaceLaunchConfigurationKey, id> *)configuration error:(NSError **)error;
+/// Launches the application of a name or path; the flags are not used.
+- (BOOL)launchApplication:(NSString *)appName showIcon:(BOOL)showIcon autolaunch:(BOOL)autolaunch;
+/// The path of the application of a name.
+- (nullable NSString *)fullPathForApplication:(NSString *)appName;
+/// The path of the application of a bundle identifier.
+- (nullable NSString *)absolutePathForAppBundleWithIdentifier:(NSString *)bundleIdentifier NS_SWIFT_NAME(absolutePathForApplication(withBundleIdentifier:));
+/// Launches the application of a bundle identifier.
+- (BOOL)launchAppWithBundleIdentifier:(NSString *)bundleIdentifier options:(NSWorkspaceLaunchOptions)options additionalEventParamDescriptor:(nullable NSAppleEventDescriptor *)descriptor launchIdentifier:(NSNumber * _Nullable * _Nullable)identifier NS_SWIFT_NAME(launchApplication(withBundleIdentifier:options:additionalEventParamDescriptor:launchIdentifier:));
+/// Opens the URLs with the application of a bundle identifier, or their default ones.
+- (BOOL)openURLs:(NSArray<NSURL *> *)urls withAppBundleIdentifier:(nullable NSString *)bundleIdentifier options:(NSWorkspaceLaunchOptions)options additionalEventParamDescriptor:(nullable NSAppleEventDescriptor *)descriptor launchIdentifiers:(NSArray<NSNumber *> * _Nullable * _Nullable)identifiers;
+/// Opens a file with its default application.
+- (BOOL)openTempFile:(NSString *)fullPath;
+/// Nothing to do: applications are found when asked for.
+- (void)findApplications;
+/// Nothing to do: defaults are read when used.
+- (void)noteUserDefaultsChanged;
+/// Nothing is animated.
+- (void)slideImage:(NSImage *)image from:(NSPoint)fromPoint to:(NSPoint)toPoint;
+/// Nothing to do: volumes are mounted by the system.
+- (void)checkForRemovableMedia;
+/// Nothing to do: changes are seen without being told.
+- (void)noteFileSystemChanged;
+/// Always NO: changes are not tracked.
+- (BOOL)fileSystemChanged;
+/// Always NO: changes are not tracked.
+- (BOOL)userDefaultsChanged;
+/// The paths of the removable volumes mounted.
+- (nullable NSArray *)mountNewRemovableMedia;
+/// A description of the frontmost application.
+- (nullable NSDictionary *)activeApplication;
+/// The paths of the volumes mounted.
+- (nullable NSArray *)mountedLocalVolumePaths;
+/// The paths of the removable volumes mounted.
+- (nullable NSArray *)mountedRemovableMedia;
+/// Descriptions of the regular applications running.
+- (nullable NSArray *)launchedApplications;
+/// Opens a file with its default application; the image is not animated.
+- (BOOL)openFile:(NSString *)fullPath fromImage:(nullable NSImage *)image at:(NSPoint)point inView:(nullable NSView *)view;
+/// Moves, copies, links, duplicates, destroys or recycles files of a folder.
+- (BOOL)performFileOperation:(NSWorkspaceFileOperationName)operation source:(NSString *)source destination:(NSString *)destination files:(NSArray *)files tag:(nullable NSInteger *)tag;
+/// The application that opens a file and the file's extension.
+- (BOOL)getInfoForFile:(NSString *)fullPath application:(NSString * _Nullable * _Nullable)appName type:(NSString * _Nullable * _Nullable)type;
+/// The icon of a type given by extension, identifier or four-character code.
+- (NSImage *)iconForFileType:(NSString *)fileType;
+/// The type identifier of a file.
+- (nullable NSString *)typeOfFile:(NSString *)absoluteFilePath error:(NSError **)outError;
+/// The description of a type for the user.
+- (nullable NSString *)localizedDescriptionForType:(NSString *)typeName;
+/// The extension files of a type usually have.
+- (nullable NSString *)preferredFilenameExtensionForType:(NSString *)typeName;
+/// Whether files with an extension may be of a type.
+- (BOOL)filenameExtension:(NSString *)filenameExtension isValidForType:(NSString *)typeName;
+/// Whether one type is a kind of another.
+- (BOOL)type:(NSString *)firstTypeName conformsToType:(NSString *)secondTypeName;
 @end
 
 NS_ASSUME_NONNULL_END
