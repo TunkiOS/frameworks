@@ -68,3 +68,45 @@ import Testing
     #expect(ColorEffects.systemEffect(3, color: color, appearanceName: AppearanceDescriptor.darkAqua) == [0.2, 0.4, 0.8, 0.3])
     #expect(ColorEffects.tintName(6) == "graphiteControlTintColor")
 }
+
+private func units(_ s: String) -> [UInt16] { Array(s.utf16) }
+
+@Test func fontTraitsFromNames() {
+    #expect(FontTraits.symbolic(fromName: "Helvetica-BoldOblique") == FontTraits.bold | FontTraits.italic)
+    #expect(FontTraits.symbolic(fromName: "Menlo-Regular") == FontTraits.monoSpace)
+    #expect(FontTraits.symbolic(fromName: "Times-Roman") == 0)
+    #expect(FontTraits.faceName(for: FontTraits.bold | FontTraits.italic) == "Bold Italic")
+    #expect(FontTraits.faceName(for: 0) == "Regular")
+}
+
+@Test func characterAndWordMovement() {
+    let text = units("one  two, three")
+    #expect(TextNavigation.nextWordEnd(in: text, from: 0) == 3)
+    #expect(TextNavigation.nextWordEnd(in: text, from: 3) == 8)
+    #expect(TextNavigation.previousWordStart(in: text, from: 15) == 10)
+    #expect(TextNavigation.previousWordStart(in: text, from: 5) == 0)
+    let w = TextNavigation.wordRange(in: text, at: 5)
+    #expect(w.location == 5 && w.length == 3)
+    let s = TextNavigation.wordRange(in: text, at: 3)
+    #expect(s.location == 3 && s.length == 2)
+    let pair = units("a\u{1F600}b")
+    #expect(TextNavigation.nextCharacter(in: pair, from: 1) == 3)
+    #expect(TextNavigation.previousCharacter(in: pair, from: 3) == 1)
+    let crlf = units("a\r\nb")
+    #expect(TextNavigation.nextCharacter(in: crlf, from: 1) == 3)
+    #expect(TextNavigation.previousCharacter(in: crlf, from: 3) == 1)
+    let accent = units("e\u{301}x")
+    #expect(TextNavigation.nextCharacter(in: accent, from: 0) == 2)
+    #expect(TextNavigation.previousCharacter(in: accent, from: 2) == 0)
+}
+
+@Test func paragraphsAndEdits() {
+    let text = units("ab\ncde\n\nf")
+    let p = TextNavigation.paragraphRange(in: text, at: 4)
+    #expect(p.full.location == 3 && p.full.length == 4 && p.content.length == 3)
+    let empty = TextNavigation.paragraphRange(in: text, at: 7)
+    #expect(empty.full.location == 7 && empty.full.length == 1 && empty.content.length == 0)
+    #expect(TextNavigation.position(5, afterReplacing: (1, 2), withLength: 5) == 8)
+    #expect(TextNavigation.position(2, afterReplacing: (1, 2), withLength: 5) == 1)
+    #expect(TextNavigation.position(0, afterReplacing: (1, 2), withLength: 5) == 0)
+}
