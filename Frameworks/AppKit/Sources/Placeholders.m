@@ -2953,6 +2953,19 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (nonnull instancetype)initWithSnapshotImage:(nonnull CGImageRef)snapshotImage presentationFrame:(NSRect)presentationFrame { AppKitPlaceholder(__func__); }
 @end
 
+@implementation NSNibConnector
+- (void)replaceObject:(nonnull id)oldObject withObject:(nonnull id)newObject { AppKitPlaceholder(__func__); }
+- (void)establishConnection { AppKitPlaceholder(__func__); }
+@end
+
+@implementation NSNibControlConnector
+- (void)establishConnection { AppKitPlaceholder(__func__); }
+@end
+
+@implementation NSNibOutletConnector
+- (void)establishConnection { AppKitPlaceholder(__func__); }
+@end
+
 @implementation CIColor (AppKitPlaceholders)
 - (nullable instancetype)initWithColor:(nonnull NSColor *)color { AppKitPlaceholder(__func__); }
 @end
