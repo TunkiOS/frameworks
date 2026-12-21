@@ -39,6 +39,8 @@ extension NSControl {
     private var controlInside = false
     private var controlLastPoint = NSPoint.zero
     private var controlExpansionToolTips = false
+    /// The targets and actions added for control events, in the order they were added.
+    @nonobjc final var controlEventActions: [ControlEventAction] = []
 
     /// Makes a control with the frame and the cell its class makes.
     @objc(initWithFrame:) override init(frame frameRect: NSRect) {
@@ -264,11 +266,13 @@ extension NSControl {
 
     // MARK: Actions
 
-    /// Sends the action through the application.
+    /// Sends the action through the application. Sending the control's own action first sends what was added for the primary action event.
+    /// QUIRK: the targets added for the primary action event hear it before the control's own action goes out, for sliders as for buttons; observed on macOS 27.0.1, pinned by ControlFillTests.
     @objc(sendAction:to:) func sendAction(_ action: Selector?, to target: Any?) -> Bool {
         // A bound value or choice goes to the bound object first, whether or not there is an action.
         BindingTable.pushValue(of: self)
         BindingTable.pushChoice(of: self)
+        if action == self.action { sendActions(for: .primaryActionTriggered) }
         guard let action else { return false }
         return NSApplication.shared.sendAction(action, to: target, from: self)
     }
@@ -307,6 +311,7 @@ extension NSControl {
         controlTracking = true
         controlInside = true
         controlLastPoint = mousePoint(event)
+        sendActions(for: event.clickCount > 1 ? [.trackingBegan, .trackingRepeated] : .trackingBegan)
         _ = cell.startTracking(at: controlLastPoint, in: self)
         isHighlighted = true
         if cell._compatActionMask & (1 << Int(NSEvent.EventType.leftMouseDown.rawValue)) != 0 {
@@ -322,7 +327,11 @@ extension NSControl {
             return
         }
         let point = mousePoint(event)
+        let wasInside = controlInside
         controlInside = bounds.contains(point)
+        var events: NSControl.Events = controlInside ? .trackingInside : .trackingOutside
+        if controlInside != wasInside { events.insert(controlInside ? .trackingEntered : .trackingExited) }
+        sendActions(for: events)
         isHighlighted = controlInside
         _ = cell.continueTracking(last: controlLastPoint, current: point, in: self)
         controlLastPoint = point
@@ -339,6 +348,7 @@ extension NSControl {
         isHighlighted = false
         let point = mousePoint(event)
         cell.stopTracking(last: controlLastPoint, current: point, in: self, mouseIsUp: true)
+        sendActions(for: bounds.contains(point) ? .trackingEndedInside : .trackingEndedOutside)
         let mask = cell._compatActionMask & (1 << Int(NSEvent.EventType.leftMouseUp.rawValue))
         if bounds.contains(point) && mask != 0 { performClick(nil) }
     }
@@ -411,6 +421,14 @@ extension NSControl {
     /// Nothing is cached.
     @objc(invalidateIntrinsicContentSizeForCell:) func invalidateIntrinsicContentSize(for cell: NSCell) {}
 
+    /// Sends the actions added for any of the events, in the order they were added.
+    @nonobjc final func sendActions(for events: NSControl.Events) {
+        controlEventActions.removeAll { $0.targetWasSet && $0.target == nil }
+        for entry in controlEventActions where entry.events.rawValue & events.rawValue != 0 {
+            _ = NSApplication.shared.sendAction(entry.action, to: entry.target, from: self)
+        }
+    }
+
     /// The cell draws itself in the bounds.
     @objc(drawRect:) public override func draw(_ dirtyRect: NSRect) {
         controlCell?.draw(withFrame: bounds, in: self)
@@ -421,6 +439,40 @@ extension NSControl {
         super.init(coder: coder)
         applyArchivedControlState(coder)
         if cell == nil { makeOwnCell() }
+    }
+}
+/// A target and action added to a control for some of its events.
+struct ControlEventAction {
+    /// The target; not retained.
+    weak var target: AnyObject?
+    /// Whether a target was given, so that one that went away can be told from the responder chain.
+    let targetWasSet: Bool
+    /// The message sent.
+    let action: Selector
+    /// The events that send it.
+    var events: NSControl.Events
+}
+
+@objc(NSControlEvents) @implementation
+extension NSControl {
+    /// Adds the target and action for the events; adding the same pair again widens its events.
+    @objc(addTarget:action:forControlEvents:) func addTarget(_ target: Any?, action: Selector, for controlEvents: NSControl.Events) {
+        let object = target as AnyObject?
+        if let index = controlEventActions.firstIndex(where: { $0.target === object && $0.action == action }) {
+            controlEventActions[index].events.formUnion(controlEvents)
+        } else {
+            controlEventActions.append(ControlEventAction(target: object, targetWasSet: object != nil, action: action, events: controlEvents))
+        }
+    }
+
+    /// Takes the events away from the target's action, or from all its actions when the action is nil; a pair left with no events goes.
+    @objc(removeTarget:action:forControlEvents:) func removeTarget(_ target: Any?, action: Selector?, for controlEvents: NSControl.Events) {
+        let object = target as AnyObject?
+        for index in controlEventActions.indices where controlEventActions[index].target === object
+            && (action == nil || controlEventActions[index].action == action) {
+            controlEventActions[index].events.subtract(controlEvents)
+        }
+        controlEventActions.removeAll { $0.events.isEmpty }
     }
 }
 #endif
