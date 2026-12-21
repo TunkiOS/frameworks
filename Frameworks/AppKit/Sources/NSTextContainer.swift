@@ -18,6 +18,14 @@ extension NSTextContainer {
     private var lineLimit: UInt = 0
     private var tracksWidth = false
     private var tracksHeight = false
+    /// The TextKit 2 layout manager, set by it.
+    @objc weak var textLayoutManager: NSTextLayoutManager?
+
+    /// Records the TextKit 2 layout manager and tells the text view.
+    @nonobjc final func setModernManager(_ manager: NSTextLayoutManager?) {
+        setStoredProperty(of: self, setter: "setTextLayoutManager:", to: manager)
+        textView?.refreshModernText()
+    }
 
     /// Makes a container of the size.
     @objc(initWithSize:) init(size: CGSize) {
@@ -122,7 +130,12 @@ extension NSTextContainer {
     }
 
     /// The text view that shows the container.
-    @objc weak var textView: NSTextView? { didSet { layoutManager?.textContainerChangedTextView(self) } }
+    @objc weak var textView: NSTextView? {
+        didSet {
+            layoutManager?.textContainerChangedTextView(self)
+            textView?.refreshModernText()
+        }
+    }
 
     /// The layout manager that fills the container; read and set through `layoutManager` (UnretainedReferences.m).
     @objc(_compatContainerLayoutManager) private weak var managerRef: NSLayoutManager?
