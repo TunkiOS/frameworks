@@ -48,10 +48,12 @@ typedef NS_ENUM(NSInteger, NSColorSystemEffect) {
 /// system colors are shared objects. Drawing is not done here: setting a
 /// color records it in the current graphics state.
 NS_SWIFT_UI_ACTOR
-@interface NSColor : NSObject <NSCopying>
+@interface NSColor : NSObject <NSCopying, NSSecureCoding>
 
 /// Makes a color with no usable value: opaque black in the generic gray space.
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
+/// Reads a color from a keyed archive: the layouts of NSColorSpace 1 through 6 (RGB, white, CMYK, catalog) and a color with a space of its own. A color from any other archive is nil.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder;
 
 /// Creates a color with components in a specified color space.
 + (NSColor *)colorWithColorSpace:(NSColorSpace *)space components:(const CGFloat *)components count:(NSInteger)numberOfComponents NS_SWIFT_NAME(color(colorSpace:components:count:));
