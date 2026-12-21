@@ -1,0 +1,4 @@
+module CoreDataHeaders {
+    umbrella header "CoreData/CoreData.h"
+    export *
+}
