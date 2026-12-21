@@ -684,5 +684,12 @@ extension NSView {
 
     /// Whether the activating click is also delivered; no here.
     @objc(acceptsFirstMouse:) func acceptsFirstMouse(for event: NSEvent?) -> Bool { false }
+
+    /// Makes a view from an archive: its frame, flags and subviews.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        viewFrame = NibViews.frame(coder)
+        applyArchivedState(coder)
+    }
 }
 #endif
