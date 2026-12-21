@@ -25,8 +25,8 @@ extension NSStoryboard {
     private final var storyboardBox: NibBox<StoryboardInfo>?
     private final var storyboardInfo: StoryboardInfo? { storyboardBox?.value }
 
-    /// No storyboard is the application's main one here.
-    @objc(mainStoryboard) class var main: NSStoryboard? { nil }
+    /// The storyboard NSApplicationMain loaded from the Info.plist, or nil.
+    @objc(mainStoryboard) class var main: NSStoryboard? { StoryboardSegueTemplate.mainStoryboard }
 
     /// The storyboard of that name in the bundle's resources or their Base
     /// and English localizations. A storyboard that is not there raises
@@ -103,6 +103,16 @@ extension NSStoryboard {
         return instantiateScene(nibName, creator: nil)
     }
 
+    /// Loads the storyboard's main menu, if it names one, with the owner as File's Owner; its objects are kept.
+    final func loadMainMenu(owner: AnyObject) {
+        guard let name = storyboardInfo?.mainMenu, let archive = NibFiles.load(named: name, in: storyboardDirectory) else { return }
+        NibLoader.kept += NibLoader.instantiate(archive, owner: owner, external: ["NSStoryboardPlaceholder": self],
+                                                bundle: storyboardBundle, directory: storyboardDirectory) ?? []
+    }
+
+    /// The initial controller, or nil if the storyboard names none.
+    final var initialController: AnyObject? { storyboardInfo?.entryPoint.flatMap { controller(forIdentifier: $0) } }
+
     /// The directory of the compiled storyboard.
     final var directory: String { storyboardDirectory }
     /// The bundle the storyboard is in.
@@ -147,15 +157,7 @@ extension NSStoryboardSegue {
         if let segueHandler { return segueHandler() }
         switch segueDestination {
         case let controller as NSWindowController: controller.showWindow(segueSource)
-        case let controller as NSViewController:
-            let view = controller.view
-            let window = NSWindow(contentRect: NSRect(origin: .zero, size: view.frame.size), styleMask: [.titled, .closable],
-                                  backing: .buffered, defer: false)
-            window.isReleasedWhenClosed = false
-            window.contentViewController = controller
-            if let title = controller.title { window.title = title }
-            window.makeKeyAndOrderFront(nil)
-            StoryboardSegueTemplate.presented.append(window)
+        case let controller as NSViewController: StoryboardSegueTemplate.present(controller)
         default: break
         }
     }
@@ -169,6 +171,20 @@ extension NSStoryboardSegue {
 final class StoryboardSegueTemplate: NSObject {
     /// Windows shown by segues, kept while they are open.
     nonisolated(unsafe) static var presented: [NSWindow] = []
+    /// The application's main storyboard, set by NSApplicationMain.
+    nonisolated(unsafe) static var mainStoryboard: NSStoryboard?
+
+    /// Shows the view controller's view in a window of its own, kept while it is open.
+    static func present(_ controller: NSViewController) {
+        let view = controller.view
+        let window = NSWindow(contentRect: NSRect(origin: .zero, size: view.frame.size), styleMask: [.titled, .closable],
+                              backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentViewController = controller
+        if let title = controller.title { window.title = title }
+        window.makeKeyAndOrderFront(nil)
+        presented.append(window)
+    }
 
     private var identifier: String?
     private var destinationIdentifier: String?
