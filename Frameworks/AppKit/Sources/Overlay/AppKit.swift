@@ -2928,7 +2928,8 @@ public struct NSItemBadge : Swift::Equatable {
   }
   /// A badge showing the text.
   @available(macOS 26.0, *)
-  public static func text(_ text: Swift::String) -> AppKit::NSItemBadge { fatalError("not implemented") }
+  public static func text(_ text: Swift::String) -> AppKit::NSItemBadge { NSItemBadge(label: text, number: nil) }
+  /// A badge that only marks the item, with no text: the same as a badge of empty text.
   @available(macOS 26.0, *)
   public static var indicator: AppKit::NSItemBadge {
     get { fatalError("not implemented") }
