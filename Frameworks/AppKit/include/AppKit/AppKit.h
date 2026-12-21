@@ -48,5 +48,7 @@
 #import <AppKit/NSPanel.h>
 #import <AppKit/NSSavePanel.h>
 #import <AppKit/NSOpenPanel.h>
+#import <AppKit/NSRunningApplication.h>
+#import <AppKit/NSWorkspace.h>
 #import <AppKit/AppKitPlaceholderTypes.h>
 #import <AppKit/AppKitPlaceholders.h>
