@@ -2860,8 +2860,9 @@ extension Foundation::URLResourceValues {
     get { allValues[.customIconKey] as? AppKit::NSImage }
   }
   @available(macOS, introduced: 10.10, deprecated: 12.0, message: "Use the QuickLookThumbnailing framework and extension point instead")
+  /// The thumbnails read for the thumbnail dictionary key, by size, if they were asked for.
   public var thumbnailDictionary: [Foundation::URLThumbnailDictionaryItem : AppKit::NSImage]? {
-    get { fatalError("not implemented") }
+    get { allValues[.thumbnailDictionaryKey] as? [Foundation::URLThumbnailDictionaryItem : AppKit::NSImage] }
   }
 }
 @available(macOS 27.0, *)
