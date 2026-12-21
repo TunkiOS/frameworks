@@ -30,6 +30,9 @@ extension NSFormCell {
         setUp(title: string ?? "")
     }
 
+    /// Makes a form cell from an archive.
+    @objc(initWithCoder:) public required init(coder: NSCoder) { super.init(coder: coder) }
+
     /// What every form cell has.
     @nonobjc private final func setUp(title: String) {
         formTitle = title
