@@ -36,6 +36,14 @@ extension NSViewController {
     private var childControllers: [NSViewController] = []
     private weak var parentController: NSViewController?
     private var loadingView = false
+    /// The storyboard the controller came from, given by its scene's nib.
+    private var controllerStoryboard: NSStoryboard?
+    /// The directory of the storyboard's nibs, for a controller from a storyboard.
+    private var controllerNibDirectory: String?
+    /// The objects the view's nib refers to by name, for a controller from a storyboard.
+    private var controllerExternals: [String: AnyObject] = [:]
+    /// The segues that start at this controller.
+    private var controllerSegues: [StoryboardSegueTemplate] = []
     /// The controllers this one presented, and how.
     @nonobjc private final let presentations = Presentations()
     /// What shows this controller while it is presented.
@@ -48,11 +56,22 @@ extension NSViewController {
         controllerNibBundle = nibBundleOrNil
     }
 
-    /// Makes a controller from an archive: its nib name and title.
+    /// Makes a controller from an archive: its nib name and title, and for a
+    /// storyboard's scene the objects its view's nib refers to
+    /// ("NSExternalObjectsTableForViewLoading"), its segue templates and its view.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        super.init()
-        controllerNibName = coder.decodeObject(of: NSString.self, forKey: "NSNibName") as String?
-        controllerTitle = coder.decodeObject(of: NSString.self, forKey: "NSTitle") as String?
+        super.init(coder: coder)
+        controllerNibName = coder.decodeObject(forKey: "NSNibName") as? String
+        controllerTitle = coder.decodeObject(forKey: "NSTitle") as? String
+        if let decoder = coder as? NibDecoder {
+            controllerNibDirectory = decoder.directory
+            controllerNibBundle = decoder.bundle
+        }
+        if let table = coder.decodeObject(forKey: "NSExternalObjectsTableForViewLoading") as? [String: Any] {
+            controllerExternals = table.mapValues { $0 as AnyObject }
+        }
+        controllerSegues = (coder.decodeObject(forKey: "NSStoryboardSegueTemplates") as? [Any] ?? []).compactMap { $0 as? StoryboardSegueTemplate }
+        if let view = coder.decodeObject(forKey: "NSView") as? NSView { self.view = view }
     }
 
     // MARK: Values
@@ -97,6 +116,10 @@ extension NSViewController {
                 loadingView = false
                 if controllerView != nil { viewDidLoad() }
             }
+            if controllerView == nil, controllerNibName != nil {
+                NSException(name: .internalInconsistencyException,
+                            reason: "-[NSViewController loadView] loaded the \"\(controllerNibName ?? "(null)")\" nib but no view was set.").raise()
+            }
             return controllerView ?? NSView(frame: .zero)
         }
         set {
@@ -112,9 +135,25 @@ extension NSViewController {
     /// Whether the view has been loaded.
     @objc(viewLoaded) var isViewLoaded: Bool { @objc(isViewLoaded) get { controllerView != nil } }
 
-    /// Makes the view. Nib loading is done by the nib loader; with no nib, the view is an empty one.
+    /// Makes the view: loads the controller's nib with the controller as File's
+    /// Owner, whose "view" outlet gives the view. The nib is the one the
+    /// storyboard names, else the one of that name in the bundle, else the one
+    /// named for the controller's class. With no nib name and no nib named for
+    /// the class, the view is an empty one.
     @objc func loadView() {
-        if controllerView == nil { view = NSView(frame: NSRect(origin: .zero, size: defaultViewSize)) }
+        var external = controllerExternals
+        if let controllerStoryboard { external["NSStoryboardPlaceholder"] = controllerStoryboard }
+        let name = controllerNibName ?? NibFiles.unqualifiedClassName(NSStringFromClass(type(of: self)))
+        if let directory = controllerNibDirectory, let archive = NibFiles.load(named: name, in: directory) {
+            _ = NibLoader.instantiate(archive, owner: self, external: external, bundle: controllerNibBundle, directory: directory)
+        } else if let found = NibLoader.find(name, bundle: controllerNibBundle) {
+            _ = NibLoader.instantiate(found.archive, owner: self, external: external, bundle: controllerNibBundle, directory: found.directory)
+        } else if controllerNibName != nil {
+            NSException(name: .internalInconsistencyException,
+                        reason: "-[NSViewController loadView] could not load the \"\(name)\" nib.").raise()
+        } else if controllerView == nil {
+            view = NSView(frame: NSRect(origin: .zero, size: defaultViewSize))
+        }
     }
 
     /// Loads the view unless it has been.
@@ -272,5 +311,34 @@ extension NSViewController {
     @objc(dismissController:) func dismiss(_ sender: Any?) {
         if let presenter = presentingViewController { presenter.dismiss(self) } else { controllerView?.window?.close() }
     }
+
+    // MARK: Storyboards
+
+    /// The storyboard the controller came from.
+    @objc var storyboard: NSStoryboard? { controllerStoryboard }
+
+    /// Performs the segue of the identifier, as its trigger would.
+    @objc(performSegueWithIdentifier:sender:) func performSegue(withIdentifier identifier: NSStoryboardSegue.Identifier, sender: Any?) {
+        guard let template = controllerSegues.first(where: { $0.segueIdentifier == identifier }) else {
+            NSException(name: .invalidArgumentException, reason: "\(self) has no segue with identifier '\(identifier)'").raise()
+            return
+        }
+        template.perform(sender)
+    }
+    /// Told before a segue from this controller is performed.
+    @objc(prepareForSegue:sender:) func prepare(for segue: NSStoryboardSegue, sender: Any?) {}
+    /// Whether the segue should be performed: yes.
+    @objc(shouldPerformSegueWithIdentifier:sender:)
+    func shouldPerformSegue(withIdentifier identifier: NSStoryboardSegue.Identifier, sender: Any?) -> Bool { true }
+
+    /// Takes the storyboard outlet a scene's nib connects, which the
+    /// read-only property cannot be given through key-value coding.
+    final func receiveOutlet(_ label: String, _ value: AnyObject?) -> Bool {
+        guard label == "storyboard" else { return false }
+        controllerStoryboard = value as? NSStoryboard
+        return true
+    }
 }
+
+extension NSViewController: NibOutletReceiving {}
 #endif
