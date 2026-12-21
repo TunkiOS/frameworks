@@ -64,6 +64,9 @@ func runWindowTests() {
     check(make([.titled, .resizable, .closable, .miniaturizable]).frame.height == 232, "the buttons do not change that")
     check(make([]).frame == content && make([.resizable]).frame == content, "a window with no title bar has the content's frame")
     check(make([.titled, .fullSizeContentView]).frame == content, "so does one whose content extends under the title bar")
+    let plain = NSWindow()
+    check(plain.styleMask == [.titled] && plain.contentRect(forFrameRect: plain.frame) == NSRect(x: 100, y: 100, width: 100, height: 100),
+          "QUIRK: NSWindow() is titled, with a 100 by 100 content area at (100, 100)")
     check(make([.titled, .utilityWindow]).frame.height == 224 && make([.titled, .hudWindow]).frame.height == 219, "utility and HUD windows have thinner title bars")
     check(NSWindow.frameRect(forContentRect: content, styleMask: [.titled]) == NSRect(x: 100, y: 100, width: 300, height: 232), "frameRect(forContentRect:styleMask:) adds the title bar")
     check(NSWindow.contentRect(forFrameRect: content, styleMask: [.titled]) == NSRect(x: 100, y: 100, width: 300, height: 168), "contentRect(forFrameRect:styleMask:) takes it off")
