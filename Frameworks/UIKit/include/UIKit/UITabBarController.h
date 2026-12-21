@@ -35,8 +35,12 @@ NS_ASSUME_NONNULL_BEGIN
 /// view over its own. Only the state is here: no bar is drawn.
 NS_SWIFT_UI_ACTOR
 @interface UITabBarController : UIViewController
+/// Reading a controller from an archive is not written yet.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
+- (instancetype)init NS_DESIGNATED_INITIALIZER;
+- (instancetype)initWithNibName:(nullable NSString *)nibNameOrNil bundle:(nullable NSBundle *)nibBundleOrNil NS_DESIGNATED_INITIALIZER;
 
-@property (nullable, nonatomic) id<UITabBarControllerDelegate> delegate;
+@property (nullable, nonatomic, weak) id<UITabBarControllerDelegate> delegate;
 
 /// The tabs, in order, nil for none. Setting them replaces the list;
 /// the selected controller stays selected if it is still there, else the
