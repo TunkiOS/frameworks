@@ -119,6 +119,8 @@ NS_SWIFT_UI_ACTOR
 @property double doubleValue;
 /// Yes: buttons are followed with the mouse.
 @property (readonly) BOOL _compatTracksMouse;
+/// The kind of button set last, as `NSButtonType` numbers it, for accessibility to read.
+@property (readonly) NSInteger _compatButtonType;
 
 /// The title shown in the off state: "Button" for a new cell.
 @property (copy) NSString *title;
