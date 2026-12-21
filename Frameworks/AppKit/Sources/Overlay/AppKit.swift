@@ -2593,7 +2593,8 @@ extension Foundation::AttributeScopes.AppKit::AppKitAttributes {
   /// The attribute key: How the paragraph is laid out.
   @frozen public enum ParagraphStyleAttribute : Foundation::CodableAttributedStringKey {
     public typealias Value = AppKit::NSParagraphStyle
-    public static var name: Swift::String { fatalError("not implemented") }
+    /// The key the attribute has in an `NSAttributedString`.
+    public static var name: Swift::String { "NSParagraphStyle" }
   }
   @frozen public enum ForegroundColorAttribute : Foundation::CodableAttributedStringKey {
     public typealias Value = AppKit::NSColor
