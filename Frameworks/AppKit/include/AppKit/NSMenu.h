@@ -16,6 +16,9 @@ NS_ASSUME_NONNULL_BEGIN
 NS_SWIFT_UI_ACTOR
 @interface NSMenu : NSObject <NSCopying>
 
+/// The zone menus were made in; none.
++ (null_unspecified NSZone *)menuZone API_DEPRECATED("", macos(10.0,10.11));
+
 /// Makes a menu with an empty title.
 - (instancetype)init;
 /// Makes a menu with the title.
