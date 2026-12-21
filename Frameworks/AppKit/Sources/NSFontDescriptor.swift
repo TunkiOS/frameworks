@@ -141,23 +141,6 @@ extension NSFontDescriptor {
     /// A descriptor with these attributes added; the new values win.
     @objc(fontDescriptorByAddingAttributes:) func addingAttributes(_ attributes: [NSFontDescriptor.AttributeName: Any]) -> NSFontDescriptor { adding(attributes) }
 
-    /// A descriptor of the font that has the style bits, found among the faces of the font the attributes pick out: its name replaces the name and the traits attribute goes. Nil when there is no such face.
-    /// QUIRK: the system gives nil, where its header promises a descriptor, when the font has no face with the traits (bold Zapfino, condensed Helvetica); observed on macOS 27.0.1 through NSFontDescriptor, pinned by FontDescriptorTests.
-    @objc(fontDescriptorWithSymbolicTraits:) func withSymbolicTraits(_ symbolicTraits: NSFontDescriptor.SymbolicTraits) -> NSFontDescriptor? {
-        let size = pointSize > 0 ? pointSize : 12
-        guard let match = resolved else { return nil }
-        let font = CTFontCreateWithFontDescriptor(match, size, nil)
-        let style = FontTraits.bold | FontTraits.italic | FontTraits.condensed | FontTraits.expanded
-        let wanted = symbolicTraits.rawValue
-        guard let changed = CTFontCreateCopyWithSymbolicTraits(font, size, nil, CTFontSymbolicTraits(rawValue: wanted & style),
-                                                              CTFontSymbolicTraits(rawValue: style)),
-              let name = CTFontCopyPostScriptName(changed) as String? else { return nil }
-        var attributes = stored
-        attributes[traitsKey] = nil
-        attributes[nameKey] = name
-        return NSFontDescriptor(fontAttributes: attributes)
-    }
-
     /// A descriptor of another size.
     @objc(fontDescriptorWithSize:) func withSize(_ newPointSize: CGFloat) -> NSFontDescriptor {
         adding([sizeKey: NSNumber(value: Double(newPointSize))])
@@ -211,6 +194,28 @@ extension NSFontDescriptor {
     /// The first of the matching fonts.
     @objc(matchingFontDescriptorWithMandatoryKeys:) func matchingFontDescriptor(withMandatoryKeys mandatoryKeys: Set<NSFontDescriptor.AttributeName>?) -> NSFontDescriptor? {
         matchingFontDescriptors(withMandatoryKeys: mandatoryKeys).first
+    }
+}
+
+/// The look-up behind -fontDescriptorWithSymbolicTraits:, which NSFontDescriptorTraits.m calls.
+extension NSFontDescriptor {
+    /// A descriptor of the font that has the style bits, found among the faces of the font the attributes pick out: its name replaces the name and the traits attribute goes. Nil when there is no such face.
+    /// QUIRK: the system gives nil, where its header promises a descriptor, when the font has no face with the traits (bold Zapfino, condensed Helvetica); observed on macOS 27.0.1 through NSFontDescriptor, pinned by FontDescriptorTests. The
+    /// nonnull method of the header answers this from NSFontDescriptorTraits.m, as Swift cannot return nil there.
+    @objc(_appKitFontDescriptorWithSymbolicTraits:)
+    func _appKitFontDescriptor(withSymbolicTraits symbolicTraits: NSFontDescriptor.SymbolicTraits) -> NSFontDescriptor? {
+        let size = pointSize > 0 ? pointSize : 12
+        guard let match = resolved else { return nil }
+        let font = CTFontCreateWithFontDescriptor(match, size, nil)
+        let style = FontTraits.bold | FontTraits.italic | FontTraits.condensed | FontTraits.expanded
+        let wanted = symbolicTraits.rawValue
+        guard let changed = CTFontCreateCopyWithSymbolicTraits(font, size, nil, CTFontSymbolicTraits(rawValue: wanted & style),
+                                                              CTFontSymbolicTraits(rawValue: style)),
+              let name = CTFontCopyPostScriptName(changed) as String? else { return nil }
+        var attributes = stored
+        attributes[traitsKey] = nil
+        attributes[nameKey] = name
+        return NSFontDescriptor(fontAttributes: attributes)
     }
 }
 
