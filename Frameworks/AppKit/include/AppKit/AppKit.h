@@ -9,12 +9,14 @@
 #import <AppKit/NSButtonCell.h>
 #import <AppKit/NSCell.h>
 #import <AppKit/NSColor.h>
+#import <AppKit/NSColorList.h>
 #import <AppKit/NSColorSpace.h>
 #import <AppKit/NSControl.h>
 #import <AppKit/NSCursor.h>
 #import <AppKit/NSEvent.h>
 #import <AppKit/NSFont.h>
 #import <AppKit/NSGraphics.h>
+#import <AppKit/NSGradient.h>
 #import <AppKit/NSGraphicsContext.h>
 #import <AppKit/NSImage.h>
 #import <AppKit/NSImageCell.h>
@@ -24,6 +26,7 @@
 #import <AppKit/NSParagraphStyle.h>
 #import <AppKit/NSResponder.h>
 #import <AppKit/NSScreen.h>
+#import <AppKit/NSShadow.h>
 #import <AppKit/NSStringDrawing.h>
 #import <AppKit/NSText.h>
 #import <AppKit/NSTextAttachment.h>
