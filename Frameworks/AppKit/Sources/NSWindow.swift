@@ -103,6 +103,13 @@ extension NSWindow {
         setUp(contentRect: contentRect, style: style, screen: screen)
     }
 
+    /// Makes a titled window with a 100 by 100 point content area at (100, 100).
+    /// QUIRK: NSWindow() is a titled window whose content rectangle is (100, 100, 100, 100); observed on macOS 27.0.1,
+    /// pinned by WindowTests.
+    @objc public override convenience init() {
+        self.init(contentRect: NSRect(x: 100, y: 100, width: 100, height: 100), styleMask: [.titled], backing: .buffered, defer: false)
+    }
+
     private func setUp(contentRect: NSRect, style: NSWindow.StyleMask, screen: NSScreen?) {
         windowStyle = style
         windowScreen = screen
@@ -411,12 +418,15 @@ extension NSWindow {
     // MARK: Responders and events
 
     /// The first responder; the window if none was chosen.
-    @objc var firstResponder: NSResponder { windowFirstResponder ?? self }
+    @objc var firstResponder: NSResponder? { currentResponder }
+
+    /// The first responder, or the window itself when none was chosen.
+    @nonobjc private final var currentResponder: NSResponder { windowFirstResponder ?? self }
 
     /// Hands first responder to the responder if the current one resigns and the new one accepts. Nil or the window puts it on the window. A view of another window is refused.
     @objc(makeFirstResponder:) func makeFirstResponder(_ responder: NSResponder?) -> Bool {
         let target = responder ?? self
-        let current = firstResponder
+        let current = currentResponder
         if target === current { return true }
         if let view = target as? NSView, view.window !== self { return false }
         if current !== self, !current.resignFirstResponder() { return false }
@@ -477,7 +487,7 @@ extension NSWindow {
             default: target.otherMouseDragged(with: event)
             }
         case .mouseMoved:
-            if windowAcceptsMouseMoved { firstResponder.mouseMoved(with: event) }
+            if windowAcceptsMouseMoved { currentResponder.mouseMoved(with: event) }
         case .mouseEntered, .mouseExited:
             let entered = event.type == .mouseEntered
             let selector = Selector(entered ? "mouseEntered:" : "mouseExited:")
@@ -490,9 +500,9 @@ extension NSWindow {
         case .scrollWheel:
             guard !windowIgnoresMouse else { return }
             (view(at: event.locationInWindow) ?? self).scrollWheel(with: event)
-        case .keyDown: firstResponder.keyDown(with: event)
-        case .keyUp: firstResponder.keyUp(with: event)
-        case .flagsChanged: firstResponder.flagsChanged(with: event)
+        case .keyDown: currentResponder.keyDown(with: event)
+        case .keyUp: currentResponder.keyUp(with: event)
+        case .flagsChanged: currentResponder.flagsChanged(with: event)
         default: break
         }
     }
