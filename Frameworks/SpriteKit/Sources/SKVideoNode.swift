@@ -21,7 +21,7 @@ extension SKVideoNode {
     /// Makes the engine node for a video the output finds by this name.
     @nonobjc final private func install(video name: String) {
         let node = SpriteGraph.VideoNode(fileNamed: name)
-        node.owner = self
+        node.retainedOwner = self
         engineNode = node
     }
     /// Makes a node that shows what the player plays.
