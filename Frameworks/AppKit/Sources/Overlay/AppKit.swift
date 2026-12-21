@@ -5029,8 +5029,9 @@ extension Foundation::CocoaError {
     get { Foundation::CocoaError.Code(rawValue: NSServiceInvalidPasteboardDataError) }
   }
   @available(*, deprecated, renamed: "serviceMalformedServiceDictionary")
+  /// The older name of `serviceMalformedServiceDictionary`.
   public static var ServiceMalformedServiceDictionaryError: Foundation::CocoaError.Foundation::Code {
-    get { fatalError("not implemented") }
+    get { Foundation::CocoaError.Code(rawValue: NSServiceMalformedServiceDictionaryError) }
   }
   @available(*, deprecated, renamed: "serviceMiscellaneous")
   public static var ServiceMiscellaneousError: Foundation::CocoaError.Foundation::Code {
