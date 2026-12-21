@@ -44,8 +44,29 @@ audio nodes, reference nodes, `.sks` loading and `SKRenderer` run on swift-sprit
   its scene AVPlayer and AVAudioPlayer outputs. `SKAudioNode(avAudioNode:)` keeps
   the node but does not play through it, and `SKScene.audioEngine` is still a stub.
 - `SKRenderer` draws with the CPU renderer and puts the picture on the target
-  with a small Metal pipeline, so it needs a Metal device. The debug overlays
-  (`showsDrawCount` and the like) are kept but draw nothing.
+  with a small Metal pipeline, so it needs a Metal device. Its debug overlays
+  (`showsNodeCount`, `showsDrawCount`, `showsQuadCount`, `showsPhysics`,
+  `showsFields`) and the same on `SKView` (plus `showsFPS`) are drawn by the CPU
+  renderer over the finished picture: the counters are white text at the
+  bottom-right on one line (`nodes:3 draws:1 quads:1`, laid out from what the
+  system's renderer draws), physics bodies are outlined and field regions
+  drawn with spokes from the field's position, both in the system's teal. The
+  counts are the scene's node count (the scene included), the frame's draw
+  batches and its quads. `SKView.showsFPS` adds a smoothed `NN fps` in front of
+  the counters once a second frame has been drawn; where the system puts it was
+  not observed. The field overlay is a simplified picture, not the system's
+  rays. `SKRenderer` has no `showsFPS`, as in the SDK.
+- `SKTexture.filteringMode` is honored by the CPU renderer: nearest picks the
+  texel under each pixel, linear (the default) blends the four around it with the
+  edges clamped. A setting applies to every texture cut from the same image, such
+  as the cells of an atlas sheet, and to sprites already showing it, because
+  sampling is chosen by the image. Custom shaders still sample nearest, and
+  `usesMipmaps` is kept only.
+- `SKEffectNode.shouldCenterFilter` is kept and forwarded to the engine. Observed
+  against the system with blur, bump, vortex, pinch, zoom blur and vignette filters,
+  contents on and off the node's origin and a scaled, rotated node, through
+  `SKRenderer` and `texture(from:)`, the picture is identical for both values, so
+  the engine draws the same either way.
 - `SKShader` sources run on the CPU renderer through a small interpreter of
   GLSL ES 1.00 (`GLSLProgram`, `GLSLMachine`, `CustomShaderCache`), written from
   the Khronos specification. Supported: `void main()` and user functions
