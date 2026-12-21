@@ -207,6 +207,17 @@ extension NSImage {
         focusStack.append(rep)
     }
 
+    /// A new image of the same size, representations, orientation and template flag, with no name.
+    @objc(copyWithZone:) func copy(with zone: NSZone? = nil) -> Any {
+        let copy = NSImage(size: imageSize)
+        copy.imageReps = imageReps
+        copy.imageTemplate = imageTemplate
+        copy.imageFlipped = imageFlipped
+        copy.imageAlignmentRect = imageAlignmentRect
+        copy.imageDescription = imageDescription
+        return copy
+    }
+
     /// Ends drawing into the image.
     @objc func unlockFocus() {
         guard !focusStack.isEmpty else { return }
