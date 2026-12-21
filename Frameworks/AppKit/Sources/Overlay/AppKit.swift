@@ -5623,7 +5623,10 @@ public struct NSSuggestionItemResponse<SuggestionItemType> {
 }
 @available(macOS 15.0, *)
 extension AppKit::NSSuggestionItemResponse : Swift::Equatable where SuggestionItemType : Swift::Equatable {
-  public static func == (a: AppKit::NSSuggestionItemResponse<SuggestionItemType>, b: AppKit::NSSuggestionItemResponse<SuggestionItemType>) -> Swift::Bool { fatalError("not implemented") }
+  /// Whether the responses have equal sections, phase and highlight.
+  public static func == (a: AppKit::NSSuggestionItemResponse<SuggestionItemType>, b: AppKit::NSSuggestionItemResponse<SuggestionItemType>) -> Swift::Bool {
+    a.itemSections == b.itemSections && a.phase == b.phase && a.preferredHighlight == b.preferredHighlight
+  }
 }
 @available(macOS 15.0, *)
 extension AppKit::NSSuggestionItemResponse : Swift::Hashable where SuggestionItemType : Swift::Hashable {
