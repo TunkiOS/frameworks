@@ -468,18 +468,7 @@ extension AppKit::NSTextView {
       return Notification(name: name, object: message.textView, userInfo: info.isEmpty ? nil : info)
     }
   }
-    public var oldNotifyingTextView: AppKit::NSTextView? {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public var newNotifyingTextView: AppKit::NSTextView? {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public init(textView: AppKit::NSTextView, oldNotifyingTextView: AppKit::NSTextView? = nil, newNotifyingTextView: AppKit::NSTextView? = nil) { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSTextView.AppKit::WillChangeNotifyingTextViewMessage? { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSTextView.AppKit::WillChangeNotifyingTextViewMessage) -> Foundation::Notification { fatalError("not implemented") }
-  }
+  /// The typed form of `NSTextViewDidChangeSelectionNotification`: what the notification carries, as properties.
   public struct DidChangeSelectionMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = AppKit::NSTextView
     public static var name: Foundation::Notification.Foundation::Name {
