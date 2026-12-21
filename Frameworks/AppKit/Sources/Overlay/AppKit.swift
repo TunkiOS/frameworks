@@ -1889,22 +1889,7 @@ extension AppKit::NSWorkspace {
       return Notification(name: name, object: NSWorkspace.shared, userInfo: info.isEmpty ? nil : info)
     }
   }
-    public var volumeURL: Foundation::URL {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public var oldLocalizedVolumeName: Swift::String {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public var oldVolumeURL: Foundation::URL {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public init(localizedVolumeName: Swift::String, volumeURL: Foundation::URL, oldLocalizedVolumeName: Swift::String, oldVolumeURL: Foundation::URL) { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSWorkspace.AppKit::DidRenameVolumeMessage? { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSWorkspace.AppKit::DidRenameVolumeMessage) -> Foundation::Notification { fatalError("not implemented") }
-  }
+  /// The typed form of `NSWorkspaceSessionDidBecomeActiveNotification`: what the notification carries, as properties.
   public struct SessionDidBecomeActiveMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = AppKit::NSWorkspace
     public static var name: Foundation::Notification.Foundation::Name {
