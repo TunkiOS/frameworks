@@ -2827,7 +2827,9 @@ extension AppKit::NSColor : Swift::_ExpressibleByColorLiteral {
 public typealias _ColorLiteralType = AppKit::NSColor
 @available(macOS 11.0, *)
 extension Foundation::IndexPath {
-  public init(item: Swift::Int, section: Swift::Int) { fatalError("not implemented") }
+  /// The two-index path of an item in a section: the section first, then the item.
+  public init(item: Swift::Int, section: Swift::Int) { self.init(indexes: [section, item]) }
+  /// The item: the second index, which the path must have.
   public var item: Swift::Int {
     get { fatalError("not implemented") }
     set { fatalError("not implemented") }
