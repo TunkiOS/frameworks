@@ -34,6 +34,12 @@ extension NSScroller {
         isEnabled = false
     }
 
+    /// Makes a scroller from an archive; it starts disabled, as a new one does.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        isEnabled = false
+    }
+
     @objc(compatibleWithOverlayScrollers) class var isCompatibleWithOverlayScrollers: Bool {
         @objc(isCompatibleWithOverlayScrollers) get { true }
     }
