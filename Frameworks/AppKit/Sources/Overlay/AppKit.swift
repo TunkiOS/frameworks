@@ -2542,7 +2542,8 @@ extension Foundation::AttributeScopes {
     /// Names the attribute key in key paths, such as `\.appKit.strikethroughColor`; a scope is never made, so it holds no value.
     public let strikethroughColor: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::StrikethroughColorAttribute
     @available(macOS, introduced: 12.0, deprecated: 100000.0, message: "This attribute is not supported with TextKit 2")
-    public var obliqueness: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::ObliquenessAttribute { fatalError("not implemented") }
+    /// Names the attribute key in key paths, such as `\.appKit.obliqueness`; a scope is never made, so it holds no value.
+    public let obliqueness: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::ObliquenessAttribute
     @available(macOS, introduced: 12.0, deprecated: 100000.0, message: "This attribute is not supported with TextKit 2")
     public var expansion: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::ExpansionAttribute { fatalError("not implemented") }
     public var toolTip: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::ToolTipAttribute { fatalError("not implemented") }
