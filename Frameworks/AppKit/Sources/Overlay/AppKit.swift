@@ -5213,8 +5213,9 @@ extension AppKit::NSControl {
   }
   /// The typed form of `NSControlTextDidChangeNotification`: what the notification carries, as properties.
   public struct TextDidChangeMessage {
+    /// The name of the notification this message is posted as.
     public static var name: Foundation::Notification.Foundation::Name {
-    get { fatalError("not implemented") }
+    get { Notification.Name("NSControlTextDidChangeNotification") }
   }
     public var control: AppKit::NSControl {
     get { fatalError("not implemented") }
