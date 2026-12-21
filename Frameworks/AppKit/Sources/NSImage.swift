@@ -28,8 +28,8 @@ extension NSImage {
         imageSize = size
     }
 
-    /// The image registered under the name, or nil.
-    @objc(imageNamed:) class func imageNamed(_ name: NSImage.Name) -> NSImage? { namedImages[name.rawValue] }
+    /// The image registered under the name, else the system's image of that name, or nil.
+    @objc(imageNamed:) class func imageNamed(_ name: NSImage.Name) -> NSImage? { namedImages[name.rawValue] ?? systemImage(named: name.rawValue) }
 
     /// Registers the image under the name. The name must not be held by another image; the old name is let go, and nil removes the image from the registry.
     /// QUIRK: an empty name is accepted and kept as the image's name, but looking it up gives nil, as a registry lookup of the empty name does not find it; observed on macOS 27.0.1, pinned by ImageTests.
