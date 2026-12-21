@@ -5581,7 +5581,7 @@ public struct NSSuggestionItemResponse<SuggestionItemType> {
     public func hash(into hasher: inout Swift::Hasher) { hasher.combine(self == .final) }
     /// The hash of which phase it is.
     public var hashValue: Swift::Int {
-    get { fatalError("not implemented") }
+    get { _hashValue(for: self) }
   }
   }
   public var phase: AppKit::NSSuggestionItemResponse<SuggestionItemType>.AppKit::Phase {
