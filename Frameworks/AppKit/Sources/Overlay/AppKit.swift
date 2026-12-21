@@ -2018,8 +2018,9 @@ extension AppKit::NSWorkspace {
 }
 @available(macOS 26.0, *)
 extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWorkspace.AppKit::DidHideApplicationMessage> {
+  /// Identifies the message when observing or listing messages.
   @_alwaysEmitIntoClient public static var didHideApplication: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWorkspace.AppKit::DidHideApplicationMessage> {
-    get { fatalError("not implemented") }
+    get { .init() }
   }
 }
 @available(macOS 26.0, *)
