@@ -76,15 +76,21 @@ audio nodes, reference nodes, `.sks` loading and `SKRenderer` run on swift-sprit
   operators (scalar broadcasting, matrix-vector and matrix-matrix products,
   integer-vector arithmetic, `&&` `||` `^^`, `?:`, `++` `--`, compound
   assignment); fixed-size one-dimensional arrays of any type (indexing, as
-  members, as function parameters, as uniforms; sizes are constant integers);
-  structures (declaration, constructors, member access and assignment, nesting,
-  comparison, as function parameters and results, as uniforms); `if`/`else`,
+  members, as function parameters and results, as uniforms; sizes are constant
+  integers; array types such as `float[3]`, constructors `float[3](...)` and
+  `float[](...)`, initializers, `float a[] = ...` sized by its initializer,
+  copying on assignment and call); structures (declaration, constructors,
+  member access and assignment, nesting, comparison, as function parameters and
+  results, as uniforms, initialized globals); initializer lists in braces for
+  arrays and structures; `if`/`else`,
   `for`, `while`, `do`, `break`, `continue`, `return`, `discard`; `const`,
   `uniform`, `attribute` and `varying` declarations and precision qualifiers;
   the preprocessor: `#define` of names and of macros with parameters, `#undef`,
   `#if`/`#ifdef`/`#ifndef`/`#elif`/`#else`/`#endif` (with `defined`, integer
   arithmetic and comparisons, macros), `#error`, and `#version`, `#extension`,
-  `#pragma` and `#line` read and ignored; the built-ins `sin cos tan asin acos
+  `#pragma` and `#line` read and ignored, `__LINE__` and `__VERSION__` (100;
+  `GL_ES` is left undefined, so an `#ifdef GL_ES` precision guard is skipped);
+  the built-ins `sin cos tan asin acos
   atan radians degrees pow exp log exp2 log2 sqrt inversesqrt abs sign floor
   ceil fract trunc round mod min max clamp mix step smoothstep length distance
   dot cross normalize reflect refract faceforward matrixCompMult transpose
@@ -94,25 +100,20 @@ audio nodes, reference nodes, `.sks` loading and `SKRenderer` run on swift-sprit
   `u_texture`, `gl_FragCoord`, `gl_FragColor`, plus every uniform (including
   texture uniforms) and attribute without needing a declaration. Not supported
   (the shader then draws as the standard one): bit operations, arrays of arrays,
-  initialized arrays, array constructors, and a `precision` statement
+  and a `precision` statement
   (SpriteKit's own compiler rejects it too). `GLSLProgram` takes array and
   structure uniforms, but the engine's `ShaderValue` has no array or structure
   cases yet, so `SKUniform` cannot carry them. SpriteKit's own compiler also
   rejects `ivecN`/`bvecN` (observed on macOS 27: unknown type name),
   structure constructors, `#version` and `#extension`; the interpreter accepts them
-  as the language specification describes. Loops and calls share a budget of
+  as the language specification describes, and takes array constructors,
+  initialized arrays and brace lists, which GLSL ES 1.00 leaves out, as later
+  versions of the language describe them. Loops and calls share a budget of
   100 000 steps per pixel, then stop with the color written so far; textures
   are sampled nearest with clamped edges; `u_sprite_size` is the size of the box
   around the batch's geometry, so it overstates a rotated sprite. A source that
   fails to parse, or breaks the language's typing while running, draws as
   `SKDefaultShading()` would.
-  (the shader then draws as the standard one): arrays, structs, `ivec`/`bvec`,
-  bit operations, function-like macros, a `precision` statement (SpriteKit's own
-  compiler rejects it too). Loops and calls share a budget of 100 000 steps per
-  pixel, then stop with the color written so far; textures are sampled nearest
-  with clamped edges; `u_sprite_size` is the size of the box around the
-  batch's geometry, so it overstates a rotated sprite. A source that fails to
-  parse, or breaks the language's typing while running, draws as `SKDefaultShading()` would.
 - `SKTransformNode` shows its children as the system does, seen straight on without
   perspective: the engine node's `linearMap` is the rotation matrix's transpose with its
   depth dropped (`RotationMath.projection`), so x and y rotations foreshorten, rotating
