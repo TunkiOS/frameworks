@@ -303,6 +303,47 @@ What the library must keep to:
   The archive formats are read in `AppKitPrivate` (`NibArchive`,
   `NibObjectData`, `StoryboardInfo`).
 
+- Documents: `NSDocument` and `NSDocumentController` with document types
+  from the bundle's `CFBundleDocumentTypes`, reading, writing and reverting
+  through URLs, file wrappers and data, autosave settings, change counts,
+  window controllers and the recent documents list.
+- Printing: `NSPrintInfo` with the system's defaults and paper names,
+  `NSPrintOperation` writing PDF (to data, a path, or the job's save URL),
+  paginating views that give their own page ranges, `NSPrinter` over the
+  printing system's printer list, `NSPageLayout`, `NSPrintPanel` and
+  `NSHelpManager`. There are no print or page setup dialogs: the panels
+  answer at once as if accepted.
+- File panels: `NSPanel`, `NSSavePanel` and `NSOpenPanel` with the system's
+  defaults, allowed types and their delegate hooks. A panel shows nothing by
+  itself: it asks the file chooser the platform installs in
+  `AppKitPrivate.FileChoosers.current`, and cancels at once when none is
+  installed.
+- Workspace: `NSWorkspace` over Launch Services (opening files, URLs and
+  applications, default applications, the trash, copies, file system
+  information, file labels), `NSWorkspace.OpenConfiguration`, and
+  `NSRunningApplication` over the process table.
+- `NSSound` over the system audio player: named sounds from the bundle and
+  the sound folders, playing, pausing, volume, looping, the delegate,
+  coding and the pasteboard.
+- Toolbars: `NSToolbar`, `NSToolbarItem` and `NSToolbarItemGroup` with the
+  delegate's items, insertion and removal notifications, the configuration
+  dictionary and the window's `toolbar`, which loads the default items. The
+  toolbar is state only: nothing draws it yet, and there is no
+  customization sheet.
+- Dock: `NSDockTile` for the application and for windows, the application
+  icon and user attention requests. The badge, the picture that `display`
+  renders from the content view, attention requests and Dock menu changes
+  go to the sink the platform installs in `AppKitPrivate.DockTileSinks.current`;
+  the default sink drops them.
+- Sharing: `NSSharingService` (block services, and the system's named
+  services with the items each takes; Mail starts a message through a
+  mailto: address, the others report failure) and `NSSharingServicePicker`,
+  which has no picker to show and tells its delegate nothing was chosen.
+- Image representations: `NSPDFImageRep` over Core Graphics PDF,
+  `NSCustomImageRep`, `NSCachedImageRep`, and `NSEPSImageRep`, which like the
+  system's never makes one. The system's named images come at the system's
+  sizes and template flags, but blank.
+
 AppKit's headers import QuartzCore's, so `Scripts/build-implemented-framework.sh`
 builds the in-repo QuartzCore into the output directory first.
 
@@ -310,8 +351,8 @@ builds the in-repo QuartzCore into the output directory first.
 
 The `NSApp` global and the exported string constants, notification names
 among them (Swift cannot define data symbols here; the notifications are
-posted under their documented names). Modal sessions and sheets, dock tile,
-presentation options, user attention requests, service menus, the real
+posted under their documented names). Modal sessions and sheets,
+presentation options, service menus, the real
 effect of hiding and activating, and `applicationShouldTerminateAfterLastWindowClosed:`.
 In `NSMenu`: drawing the menus and the menu bar (a backend draws them from the
 state kept here), alternate items shown on a modifier, and status menus. In view
@@ -335,14 +376,14 @@ a color does not have, or giving a factory a bad kind, gives 0 or nil here
 where the Mac raises. `NSView.performKeyEquivalent:` does not reach subviews.
 Cursors made from an image, and showing any cursor. In `NSView`: the
 frame and bounds change notifications, layout regions, the safe area a window's title bar and toolbar add, the focus ring, tool tips, dragging, snapshots
-and the key view loop. In `NSWindow`: levels, sheets, panels, toolbars,
+and the key view loop. In `NSWindow`: levels, sheets,
 animation, the frame autosave, minimum and maximum sizes as a constraint,
 full screen and key equivalents. In
 `NSEvent`: CoreGraphics events, tablet and touch
 details, swipe tracking, copying and coding. In `NSResponder`: the menu, key
 interpretation and the standard key bindings, and error presentation. In `NSImage`:
-reading and writing image files (TIFF, PNG and the others), the standard named
-images and copying, since the repository has no ImageIO. In `NSFont`: metrics
+reading and writing image files (TIFF, PNG and the others), the pictures of
+the standard named images and copying, since the repository has no ImageIO. In `NSFont`: metrics
 other than the system face, Helvetica and Menlo, `preferredFontForTextStyle:`
 and glyph metrics. In the controls: the
 convenience constructors that size a field to its text do not (frames stay
@@ -376,6 +417,14 @@ gives nil for a nib that is not there, where the Mac raises. `NSStoryboard`
 and `NSStoryboardSegue` factories are class methods here
 (`NSStoryboard.storyboard(name:bundle:)`), for the reason above, and the
 controller creator blocks are escaping.
+Swift subclasses in programs do not inherit the convenience initializers of a
+class whose designated initializer is written in Swift (`NSDocument`,
+`NSPrintInfo` and others), because that initializer is in the built Swift
+module; Objective-C subclasses are not affected. The
+placeholder generator drops the Swift names that the SDK's API notes give
+global constants, so the print job dispositions are declared by hand; so are
+the toolbar identifiers, which did not import from the placeholders as
+members of `NSToolbarItem.Identifier`.
 And every other class of AppKit.
 
 ## Shared color implementation
