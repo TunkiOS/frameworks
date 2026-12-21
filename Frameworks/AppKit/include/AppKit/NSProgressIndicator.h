@@ -50,6 +50,10 @@ NS_SWIFT_UI_ACTOR
 - (void)startAnimation:(nullable id)sender;
 /// Stops the animation.
 - (void)stopAnimation:(nullable id)sender;
+/// Keeps the frame: the indicator has no preferred size here.
+- (void)sizeToFit;
+/// Whether the bar has a bezel; yes at first.
+@property (getter=isBezeled) BOOL bezeled API_DEPRECATED("The bezeled property is not respected on 10.15 and later", macos(10.0, 14.0));
 
 @end
 
