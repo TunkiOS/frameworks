@@ -39,6 +39,8 @@ extension NSRulerView {
     // 27.0.1; pinned by ScrollViewTests.
     @objc(initWithFrame:) override init(frame frameRect: NSRect) { super.init(frame: frameRect) }
     @objc override init() { super.init() }
+    /// Makes a ruler from an archive.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
 
     @objc(initWithScrollView:orientation:) init(scrollView: NSScrollView?, orientation: NSRulerView.Orientation) {
         super.init(frame: NSRect(x: 0, y: 0, width: 10, height: 10))
