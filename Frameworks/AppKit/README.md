@@ -295,15 +295,13 @@ SDK and computed here (Swift cannot declare a computed property `weak`),
 this framework keeps zeroing weak references so that a view that outlives its
 window cannot dangle.
 
-The eight missing symbols are the allocating-less `convenience init`
-entry points of `NSColor(resource:)`, `NSImage(resource:)`,
+The eight missing symbols are the initializing entry points of eight
+`convenience init`s of extensions: `NSColor(resource:)`, `NSImage(resource:)`,
 `NSImage(imageLiteralResourceName:)`, `NSAdaptiveImageGlyph(_:)`,
-`NSMenuItemBadge(from:)` and three `NSPopUpButton` initializers (the
-SDK exports the initializing entry point of these extension initializers; the
-compiler here emits the allocating one only), and the generic
-`NSStoryboard.instantiateController(identifier:creator:)` for view and window
-controllers and `NSCollectionViewDiffableDataSource`'s supplementary view
-method, which is a class-extension override.
+`NSMenuItemBadge(from:)` and three `NSPopUpButton` initializers. The SDK
+exports that entry point for these; the compiler here emits only the allocating
+one, as it does for the other extension initializers, and no source change found
+has made it emit the other.
 
 Mac Catalyst is not built: the Catalyst SDK declares AppKit's `NSColor`,
 `NSImage` and `NSAppearance` as unavailable, with UIKit types in their place.
