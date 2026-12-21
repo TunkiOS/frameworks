@@ -1,5 +1,6 @@
 import Foundation
 import Combine
+import CoreDataPrivate
 
 @available(swift 5.8)
 @available(macOS 14, iOS 17, tvOS 17, watchOS 10, *)
@@ -11,21 +12,31 @@ extension CoreData::NSStagedMigrationManager {
 }
 @available(macOS 10.12, iOS 10.0, tvOS 10.0, watchOS 3.0, *)
 extension CoreData::NSManagedObject {
-  @_disfavoredOverload @objc dynamic public class func fetchRequest() -> CoreData::NSFetchRequest<any CoreData::NSFetchRequestResult> { fatalError("not implemented") }
+  /// A fetch request for the objects of the class's entity.
+  @_disfavoredOverload @objc dynamic public class func fetchRequest() -> CoreData::NSFetchRequest<any CoreData::NSFetchRequestResult> {
+    CoreData::NSFetchRequest<any CoreData::NSFetchRequestResult>(entityName: entity().name ?? NSStringFromClass(self))
+  }
 }
 @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *)
 extension CoreData::NSManagedObject : Foundation::ObservableObject {
+  /// The publisher that announces each change to the object's modeled properties, before it is made.
   nonisolated public var objectWillChange: Combine::ObservableObjectPublisher {
-    get { fatalError("not implemented") }
+    get {
+      if let publisher = willChangePublisher as? Combine::ObservableObjectPublisher { return publisher }
+      let publisher = Combine::ObservableObjectPublisher()
+      willChangePublisher = publisher
+      return publisher
+    }
   }
   @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *)
   public typealias ObjectWillChangePublisher = Combine::ObservableObjectPublisher
 }
 @available(macOS 15.0, iOS 18.0, tvOS 18.0, watchOS 11.0, *)
 extension CoreData::NSManagedObject {
+  /// A property's value by name, through key-value coding.
   nonisolated public subscript(key: Swift::String) -> Any? {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+    get { value(forKey: key) }
+    set { setValue(newValue, forKey: key) }
   }
 }
 @available(swift 5.8)
@@ -97,24 +108,52 @@ extension CoreData::NSPersistentStore.CoreData::StoreType {
 }
 @available(macOS 15, iOS 18, tvOS 18, watchOS 11, visionOS 2, *)
 extension CoreData::NSPersistentStoreCoordinator {
-  public func managedObjectID(for string: Swift::String) -> CoreData::NSManagedObjectID? { fatalError("not implemented") }
+  /// The ID a URI string names, if it is one of this coordinator's stores.
+  public func managedObjectID(for string: Swift::String) -> CoreData::NSManagedObjectID? { managedObjectID(forURIString: string) }
 }
 @available(macOS 12.0, iOS 15.0, tvOS 15.0, watchOS 8.0, *)
 extension CoreData::NSPersistentStoreCoordinator {
-  public func addPersistentStore(type: CoreData::NSPersistentStore.CoreData::StoreType, configuration: Swift::String? = nil, at storeURL: Foundation::URL, options: [Swift::AnyHashable : Any]? = nil) throws -> CoreData::NSPersistentStore { fatalError("not implemented") }
-  public class func registerStoreClass(_ storeClass: Swift::AnyClass?, type: CoreData::NSPersistentStore.CoreData::StoreType) { fatalError("not implemented") }
-  public class func metadataForPersistentStore(type storeType: CoreData::NSPersistentStore.CoreData::StoreType, at storeURL: Foundation::URL, options: [Swift::AnyHashable : Any]? = nil) throws -> [Swift::String : Any] { fatalError("not implemented") }
-  public class func setMetadata(_ metadata: [Swift::String : Any]?, type storeType: CoreData::NSPersistentStore.CoreData::StoreType, at storeURL: Foundation::URL, options: [Swift::AnyHashable : Any]? = nil) throws { fatalError("not implemented") }
+  /// Adds a store of the type at the URL.
+  public func addPersistentStore(type: CoreData::NSPersistentStore.CoreData::StoreType, configuration: Swift::String? = nil, at storeURL: Foundation::URL, options: [Swift::AnyHashable : Any]? = nil) throws -> CoreData::NSPersistentStore {
+    try addPersistentStore(ofType: type.rawValue, configurationName: configuration, at: storeURL, options: options)
+  }
+  /// Registers the class that implements stores of the type.
+  public class func registerStoreClass(_ storeClass: Swift::AnyClass?, type: CoreData::NSPersistentStore.CoreData::StoreType) {
+    registerStoreClass(storeClass, forStoreType: type.rawValue)
+  }
+  /// Reads the metadata of the store of the type at the URL.
+  public class func metadataForPersistentStore(type storeType: CoreData::NSPersistentStore.CoreData::StoreType, at storeURL: Foundation::URL, options: [Swift::AnyHashable : Any]? = nil) throws -> [Swift::String : Any] {
+    try metadataForPersistentStore(ofType: storeType.rawValue, at: storeURL, options: options)
+  }
+  /// Writes the metadata of the store of the type at the URL.
+  public class func setMetadata(_ metadata: [Swift::String : Any]?, type storeType: CoreData::NSPersistentStore.CoreData::StoreType, at storeURL: Foundation::URL, options: [Swift::AnyHashable : Any]? = nil) throws {
+    try setMetadata(metadata, forPersistentStoreOfType: storeType.rawValue, at: storeURL, options: options)
+  }
   public func migratePersistentStore(_ store: CoreData::NSPersistentStore, to storeURL: Foundation::URL, options: [Swift::AnyHashable : Any]? = nil, type storeType: CoreData::NSPersistentStore.CoreData::StoreType) throws -> CoreData::NSPersistentStore { fatalError("not implemented") }
-  public func destroyPersistentStore(at url: Foundation::URL, type storeType: CoreData::NSPersistentStore.CoreData::StoreType, options: [Swift::AnyHashable : Any]? = nil) throws { fatalError("not implemented") }
-  public func replacePersistentStore(at destinationURL: Foundation::URL, destinationOptions: [Swift::AnyHashable : Any]? = nil, withPersistentStoreFrom sourceURL: Foundation::URL, sourceOptions: [Swift::AnyHashable : Any]? = nil, type sourceType: CoreData::NSPersistentStore.CoreData::StoreType) throws { fatalError("not implemented") }
+  /// Deletes the store of the type at the URL.
+  public func destroyPersistentStore(at url: Foundation::URL, type storeType: CoreData::NSPersistentStore.CoreData::StoreType, options: [Swift::AnyHashable : Any]? = nil) throws {
+    try destroyPersistentStore(at: url, ofType: storeType.rawValue, options: options)
+  }
+  /// Replaces the store at the destination with a copy of the store at the source.
+  public func replacePersistentStore(at destinationURL: Foundation::URL, destinationOptions: [Swift::AnyHashable : Any]? = nil, withPersistentStoreFrom sourceURL: Foundation::URL, sourceOptions: [Swift::AnyHashable : Any]? = nil, type sourceType: CoreData::NSPersistentStore.CoreData::StoreType) throws {
+    try replacePersistentStore(at: destinationURL, destinationOptions: destinationOptions, withPersistentStoreFrom: sourceURL, sourceOptions: sourceOptions, ofType: sourceType.rawValue)
+  }
 }
 @available(macOS 12.0, iOS 15.0, tvOS 15.0, watchOS 8.0, *)
 extension CoreData::NSPersistentStoreCoordinator {
   @available(macOS 12.0, iOS 15.0, tvOS 15.0, watchOS 8.0, *)
-  @preconcurrency public func performAndWait<T>(_ block: @Sendable () throws -> T) rethrows -> T { fatalError("not implemented") }
+  /// Runs a block with the coordinator locked and returns its result.
+  @preconcurrency public func performAndWait<T>(_ block: @Sendable () throws -> T) rethrows -> T {
+    try BlockResults.runAndWait(block, rescue: { throw $0 }) { work in performAndWait(work) }
+  }
   @available(macOS 12.0, iOS 15.0, tvOS 15.0, watchOS 8.0, *)
-  @preconcurrency public func perform<T>(_ block: @escaping @Sendable () throws -> T) async rethrows -> T { fatalError("not implemented") }
+  /// Runs a block on the coordinator's queue and returns its result.
+  @preconcurrency public func perform<T>(_ block: @escaping @Sendable () throws -> T) async rethrows -> T {
+    let result: Swift::Result<T, any Swift::Error> = await withCheckedContinuation { continuation in
+      perform { continuation.resume(returning: Swift::Result { try block() }) }
+    }
+    return try BlockResults.value(of: result, rescue: { throw $0 })
+  }
 }
 @available(macOS 27.0, iOS 27.0, tvOS 27.0, watchOS 27.0, visionOS 27.0, *)
 extension CoreData::NSPersistentStoreCoordinator {
@@ -1208,14 +1247,22 @@ extension Foundation::CocoaError {
 }
 @available(macOS 12.0, iOS 15.0, tvOS 15.0, watchOS 8.0, *)
 extension CoreData::NSPersistentContainer {
+  /// The directory where stores are kept by default.
   public class var defaultDirectoryURL: Foundation::URL {
-    get { fatalError("not implemented") }
+    get { BlockResults.defaultDirectoryURL(of: self) }
   }
 }
 @available(macOS 12.0, iOS 15.0, tvOS 15.0, watchOS 8.0, *)
 extension CoreData::NSPersistentContainer {
   @available(macOS 12.0, iOS 15.0, tvOS 15.0, watchOS 8.0, *)
-  public func performBackgroundTask<T>(_ block: @escaping (CoreData::NSManagedObjectContext) throws -> T) async rethrows -> T { fatalError("not implemented") }
+  /// Runs a block on a new background context's queue and returns its result.
+  public func performBackgroundTask<T>(_ block: @escaping (CoreData::NSManagedObjectContext) throws -> T) async rethrows -> T {
+    let context = newBackgroundContext()
+    let result: Swift::Result<T, any Swift::Error> = await withCheckedContinuation { continuation in
+      context.perform { continuation.resume(returning: Swift::Result { try block(context) }) }
+    }
+    return try BlockResults.value(of: result, rescue: { throw $0 })
+  }
 }
 @available(swift 5.8)
 @available(macOS 14, iOS 17, tvOS 17, watchOS 10, *)
@@ -1301,11 +1348,22 @@ extension CoreData::NSAttributeDescription.CoreData::AttributeType {
 @available(macOS 10.4, iOS 3.0, tvOS 3.0, watchOS 1.0, *)
 extension CoreData::NSManagedObjectContext {
   @available(macOS 10.4, iOS 3.0, tvOS 3.0, watchOS 1.0, *)
-  nonisolated public func fetch<T>(_ request: CoreData::NSFetchRequest<T>) throws -> [T] where T : CoreData::NSFetchRequestResult { fatalError("not implemented") }
+  /// Runs a fetch request, its results typed as the request says.
+  nonisolated public func fetch<T>(_ request: CoreData::NSFetchRequest<T>) throws -> [T] where T : CoreData::NSFetchRequestResult {
+    try __execute(unsafeBitCast(request, to: CoreData::NSFetchRequest<any CoreData::NSFetchRequestResult>.self)).map { $0 as! T }
+  }
   @available(macOS 12.0, iOS 15.0, tvOS 15.0, watchOS 8.0, *)
-  @_disfavoredOverload nonisolated public func fetch(_ request: CoreData::NSFetchRequest<any CoreData::NSFetchRequestResult>) throws -> [Any] { fatalError("not implemented") }
+  /// Runs a fetch request.
+  @_disfavoredOverload nonisolated public func fetch(_ request: CoreData::NSFetchRequest<any CoreData::NSFetchRequestResult>) throws -> [Any] {
+    try __execute(request)
+  }
   @available(macOS 10.5, iOS 3.0, tvOS 3.0, watchOS 1.0, *)
-  nonisolated public func count<T>(for request: CoreData::NSFetchRequest<T>) throws -> Swift::Int where T : CoreData::NSFetchRequestResult { fatalError("not implemented") }
+  /// The number of objects a fetch request would return.
+  nonisolated public func count<T>(for request: CoreData::NSFetchRequest<T>) throws -> Swift::Int where T : CoreData::NSFetchRequestResult {
+    let counting = unsafeBitCast(request.copy() as AnyObject, to: CoreData::NSFetchRequest<any CoreData::NSFetchRequestResult>.self)
+    counting.resultType = .countResultType
+    return (try __execute(counting).first as? Foundation::NSNumber)?.intValue ?? 0
+  }
 }
 @available(macOS 10.4, iOS 3.0, tvOS 3.0, watchOS 1.0, *)
 extension CoreData::NSManagedObjectContext {
@@ -1421,8 +1479,22 @@ extension CoreData::NSManagedObjectContext {
 }
 @available(macOS 12.0, iOS 15.0, tvOS 15.0, watchOS 8.0, *)
 extension CoreData::NSManagedObjectContext {
-  @preconcurrency nonisolated public func performAndWait<T>(_ block: @Sendable () throws -> T) rethrows -> T { fatalError("not implemented") }
-  @preconcurrency nonisolated public func perform<T>(schedule: CoreData::NSManagedObjectContext.CoreData::ScheduledTaskType = .immediate, _ block: @escaping @Sendable () throws -> T) async rethrows -> T { fatalError("not implemented") }
+  /// Runs a block on the context's queue, waiting for it, and returns its result.
+  @preconcurrency nonisolated public func performAndWait<T>(_ block: @Sendable () throws -> T) rethrows -> T {
+    try BlockResults.runAndWait(block, rescue: { throw $0 }) { work in performAndWait(work) }
+  }
+  /// Runs a block on the context's queue and returns its result: at once if already on the
+  /// queue and the schedule allows, otherwise at the end of the queue.
+  @preconcurrency nonisolated public func perform<T>(schedule: CoreData::NSManagedObjectContext.CoreData::ScheduledTaskType = .immediate, _ block: @escaping @Sendable () throws -> T) async rethrows -> T {
+    let result: Swift::Result<T, any Swift::Error> = await withCheckedContinuation { continuation in
+      if schedule == .immediate, isOnContextQueue {
+        run { continuation.resume(returning: Swift::Result { try block() }) }
+      } else {
+        perform { continuation.resume(returning: Swift::Result { try block() }) }
+      }
+    }
+    return try BlockResults.value(of: result, rescue: { throw $0 })
+  }
 }
 @available(macOS 27.0, iOS 27.0, tvOS 27.0, watchOS 27.0, visionOS 27.0, *)
 extension CoreData::NSManagedObjectContext {
@@ -1619,3 +1691,39 @@ extension CoreData::NSManagedObjectContext.CoreData::ScheduledTaskType : Swift::
 @available(macOS 12.0, iOS 15.0, tvOS 15.0, watchOS 8.0, *)
 extension CoreData::NSManagedObjectContext.CoreData::ScheduledTaskType : Swift::Hashable {}
 
+
+/// Helpers giving the results of blocks run on a queue back to their callers.
+enum BlockResults {
+  /// Runs a block through a runner that waits for it, returning its value or rethrowing its error.
+  static func runAndWait<T>(_ block: () throws -> T, rescue: (any Swift::Error) throws -> Swift::Void,
+                            through runner: (@Sendable () -> Swift::Void) -> Swift::Void) rethrows -> T {
+    var outcome: Swift::Result<T, any Swift::Error>?
+    withoutActuallyEscaping(block) { escapable in
+      let box = UnsafeTransfer(escapable)
+      runner { outcome = Swift::Result { try box.value() } }
+    }
+    return try value(of: outcome!, rescue: rescue)
+  }
+
+  /// A result's value, or its error passed to the rescue block.
+  static func value<T>(of result: Swift::Result<T, any Swift::Error>, rescue: (any Swift::Error) throws -> Swift::Void) rethrows -> T {
+    switch result {
+    case .success(let value): return value
+    case .failure(let error):
+      try rescue(error)
+      fatalError("the rescue block must throw")
+    }
+  }
+
+  /// The default directory the Objective-C class method gives.
+  static func defaultDirectoryURL(of container: CoreData::NSPersistentContainer.Type) -> Foundation::URL {
+    let method: () -> Foundation::URL = container.defaultDirectoryURL
+    return method()
+  }
+}
+
+/// A value passed to a block that the compiler cannot prove is used on one thread at a time.
+struct UnsafeTransfer<Value>: @unchecked Sendable {
+  let value: Value
+  init(_ value: Value) { self.value = value }
+}
