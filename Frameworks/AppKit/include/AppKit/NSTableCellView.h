@@ -17,9 +17,9 @@ NS_SWIFT_UI_ACTOR
 /// The value the cell shows, which the table sets.
 @property (nullable, strong) id objectValue;
 /// The text field that shows the value, or nil. Not retained.
-@property (nullable, weak) NSTextField *textField;
+@property (nullable, assign) NSTextField *textField;
 /// The image view that shows the value, or nil. Not retained.
-@property (nullable, weak) NSImageView *imageView;
+@property (nullable, assign) NSImageView *imageView;
 /// How the cell draws against its row: set by the row view, and passed to the cells of the controls inside.
 @property NSBackgroundStyle backgroundStyle;
 /// The row size the cell is laid out for.
