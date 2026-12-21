@@ -14,8 +14,6 @@ extension NSEvent {
     @objc var timestamp: TimeInterval { 0 }
     /// The window the event is for, by number; zero means none.
     @objc var windowNumber: Int { 0 }
-    /// The window with the event's number, or nil if there is none.
-    @objc var window: NSWindow? { windowNumber > 0 ? NSWindow._compatWindow(withNumber: windowNumber) : nil }
 
     /// The clicks in a mouse sequence.
     @objc var clickCount: Int { 0 }
