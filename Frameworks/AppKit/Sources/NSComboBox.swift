@@ -9,6 +9,12 @@ import Foundation
 @objc @implementation
 extension NSComboBox {
     /// Makes an empty combo box.
+    /// Makes a combo box from an archive.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        setUp()
+    }
+
     @objc(initWithFrame:) override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
         setUp()
