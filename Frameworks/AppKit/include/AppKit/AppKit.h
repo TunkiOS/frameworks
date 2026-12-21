@@ -19,11 +19,15 @@
 #import <AppKit/NSImage.h>
 #import <AppKit/NSImageCell.h>
 #import <AppKit/NSImageRep.h>
+#import <AppKit/NSLevelIndicator.h>
 #import <AppKit/NSMenu.h>
 #import <AppKit/NSMenuItem.h>
 #import <AppKit/NSParagraphStyle.h>
+#import <AppKit/NSProgressIndicator.h>
 #import <AppKit/NSResponder.h>
 #import <AppKit/NSScreen.h>
+#import <AppKit/NSSlider.h>
+#import <AppKit/NSStepper.h>
 #import <AppKit/NSStringDrawing.h>
 #import <AppKit/NSText.h>
 #import <AppKit/NSTextAttachment.h>
