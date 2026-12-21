@@ -5113,9 +5113,13 @@ extension AppKit::NSMenu {
 }
 @available(macOS 10.12.2, *)
 extension AppKit::NSTouchBar : Swift::__DefaultCustomPlaygroundQuickLookable {
+  /// A picture of the bar: a stack view of the views of its default items, in order.
   @available(swift, deprecated: 4.2, message: "PlaygroundQuickLook will be removed in a future Swift version. For customizing how types are presented in playgrounds, use CustomPlaygroundDisplayConvertible instead.")
   @_Concurrency::MainActor @preconcurrency public var _defaultCustomPlaygroundQuickLook: Swift::PlaygroundQuickLook {
-    get { fatalError("not implemented") }
+    get {
+      let views = defaultItemIdentifiers.compactMap { item(forIdentifier: $0)?.view }
+      return .view(AppKit::NSStackView(views: views))
+    }
   }
 }
 @available(macOS 10.12.2, *)
