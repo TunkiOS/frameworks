@@ -1,7 +1,8 @@
 #if os(macOS)
 import Foundation
 
-// A panel is a window with three settings of its own.
+// A panel is a window with three settings of its own, which never becomes
+// the main window.
 
 @objc @implementation
 extension NSPanel {
@@ -36,5 +37,8 @@ extension NSPanel {
         get { panelWorksWhenModal }
         set { panelWorksWhenModal = newValue }
     }
+
+    /// A panel never becomes the main window.
+    @objc public override var canBecomeMainWindow: Bool { false }
 }
 #endif
