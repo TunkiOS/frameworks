@@ -5722,11 +5722,10 @@ extension AppKit::NSView {
     public static var name: Foundation::Notification.Foundation::Name {
     get { Notification.Name("NSViewFrameDidChangeNotification") }
   }
-    public var view: AppKit::NSView {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public init(view: AppKit::NSView) { fatalError("not implemented") }
+    /// The view the notification carries.
+    public var view: AppKit::NSView
+    /// A message with these values.
+    public init(view: AppKit::NSView) { self.view = view }
     @available(macOS 27.0, *)
     public typealias Subject = AppKit::NSView
   }
