@@ -5,12 +5,12 @@ extension NSPersistentHistoryChangeRequest {
     // QUIRK: a new history request returns transactions and their changes (result type 5).
     // Observed on macOS 27 by reading resultType of +fetchHistoryAfterDate:; pinned by the
     // "requests" block of Tests/main.swift.
-    @nonobjc final private var storedResultType: NSPersistentHistoryResultType = NSPersistentHistoryResultType(rawValue: 5)!
-    @nonobjc final private var storedToken: NSPersistentHistoryToken?
-    @nonobjc final private var storedFetchRequest: NSFetchRequest<any NSFetchRequestResult>?
-    @nonobjc final private var storedDate: NSDate?
-    @nonobjc final private var storedTransaction: NSPersistentHistoryTransaction?
-    @nonobjc final private var storedDeletes = false
+    @nonobjc final var storedResultType: NSPersistentHistoryResultType = NSPersistentHistoryResultType(rawValue: 5)!
+    @nonobjc final var storedToken: NSPersistentHistoryToken?
+    @nonobjc final var storedFetchRequest: NSFetchRequest<any NSFetchRequestResult>?
+    @nonobjc final var storedDate: NSDate?
+    @nonobjc final var storedTransaction: NSPersistentHistoryTransaction?
+    @nonobjc final var storedDeletes = false
 
     /// A new request of this class, made through Objective-C's `+new`.
     @nonobjc final private class func make() -> Self {
