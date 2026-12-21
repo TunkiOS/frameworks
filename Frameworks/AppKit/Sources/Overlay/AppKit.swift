@@ -2587,7 +2587,8 @@ extension Foundation::AttributeScopes.AppKit::AppKitAttributes {
   /// The attribute key: The font of the text.
   @frozen public enum FontAttribute : Foundation::CodableAttributedStringKey {
     public typealias Value = AppKit::NSFont
-    public static var name: Swift::String { fatalError("not implemented") }
+    /// The key the attribute has in an `NSAttributedString`.
+    public static var name: Swift::String { "NSFont" }
   }
   @frozen public enum ParagraphStyleAttribute : Foundation::CodableAttributedStringKey {
     public typealias Value = AppKit::NSParagraphStyle
