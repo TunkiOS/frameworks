@@ -1363,8 +1363,10 @@ extension AppKit::NSCursor.AppKit::FrameResizePosition : Swift::CaseIterable {
   public typealias AllCases = [AppKit::NSCursor.AppKit::FrameResizePosition]
 }
 extension AppKit::NSCursor.AppKit::FrameResizePosition {
+  /// The leading edge: the left one in left-to-right layout, the right one in right-to-left.
   @available(macOS 15.0, *)
-  public static func leading(relativeTo layoutDirection: AppKit::NSUserInterfaceLayoutDirection) -> AppKit::NSCursor.AppKit::FrameResizePosition { fatalError("not implemented") }
+  public static func leading(relativeTo layoutDirection: AppKit::NSUserInterfaceLayoutDirection) -> AppKit::NSCursor.AppKit::FrameResizePosition { layoutDirection == .rightToLeft ? .right : .left }
+  /// The trailing edge: the right one in left-to-right layout, the left one in right-to-left.
   @available(macOS 15.0, *)
   public static func trailing(relativeTo layoutDirection: AppKit::NSUserInterfaceLayoutDirection) -> AppKit::NSCursor.AppKit::FrameResizePosition { fatalError("not implemented") }
   @available(macOS 15.0, *)
