@@ -16,6 +16,8 @@ extension NSPersistentStore {
     @nonobjc final var reportedType: String?
     /// Metadata values that are not strings, which the store file does not keep.
     @nonobjc final var extraMetadata: [String: Any] = [:]
+    /// Whether the store keeps its metadata itself, as stores of a program's class do.
+    @nonobjc final var keepsOwnMetadata = false
 
     /// The metadata of the SQLite store file at a URL, without adding the store.
     @objc(metadataForPersistentStoreWithURL:error:)
@@ -96,7 +98,8 @@ extension NSPersistentStore {
     @objc(metadata)
     var metadata: [String : Any]! {
         get {
-            guard let engineStore else {
+            guard let engineStore, !keepsOwnMetadata else {
+                if keepsOwnMetadata { return extraMetadata }
                 var values: [String: Any] = extraMetadata
                 values[NSStoreTypeKey] = type
                 if let storedIdentifier { values[NSStoreUUIDKey] = storedIdentifier }
@@ -106,7 +109,7 @@ extension NSPersistentStore {
         }
         set {
             let values = newValue ?? [:]
-            guard let engineStore else {
+            guard let engineStore, !keepsOwnMetadata else {
                 extraMetadata = values
                 return
             }
