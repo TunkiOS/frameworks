@@ -144,9 +144,9 @@ extension UIGraphicsImageRenderer {
     }
 
     /// A renderer of a rectangle and format; the format is copied.
-    @objc(initWithBounds:format:) init(bounds: CGRect, format: UIGraphicsImageRendererFormat) {
-        super.init()
-        let own = format.copy() as! UIGraphicsImageRendererFormat
+    @objc(initWithBounds:format:) override init(bounds: CGRect, format: UIGraphicsRendererFormat) {
+        super.init(bounds: bounds, format: format)
+        let own = (format.copy() as? UIGraphicsImageRendererFormat) ?? UIGraphicsImageRendererFormat.default()
         own.formatRecord.bounds = bounds
         record.bounds = bounds
         record.format = own
@@ -155,7 +155,7 @@ extension UIGraphicsImageRenderer {
     /// The rectangle drawn in.
     @objc var bounds: CGRect { record.bounds }
     /// The format.
-    @objc var format: UIGraphicsImageRendererFormat { record.format }
+    @objc public override var format: UIGraphicsImageRendererFormat { record.format }
 
     /// Draws in a new bitmap and makes an image of it. A bitmap without pixels gives an empty image.
     @objc(imageWithActions:) func image(actions: (UIGraphicsImageRendererContext) -> Void) -> UIImage {
