@@ -1017,6 +1017,7 @@ extension AppKit::NSDiffableDataSourceSnapshot : Swift::_ObjectiveCBridgeable {
 }
 @available(macOS 27.0, *)
 extension AppKit::NSScreen {
+  /// The typed form of `NSScreenColorSpaceDidChangeNotification`: what the notification carries, as properties.
   public struct ColorSpaceDidChangeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = AppKit::NSScreen
     public static var name: Foundation::Notification.Foundation::Name {
