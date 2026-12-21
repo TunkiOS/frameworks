@@ -1,3 +1,5 @@
+#import <TargetConditionals.h>
+#if TARGET_OS_OSX
 #import <AppKit/AppKit.h>
 
 NSRect NSDrawTiledRects(NSRect boundsRect, NSRect clipRect, const NSRectEdge *sides, const CGFloat *grays, NSInteger count) {
@@ -75,3 +77,4 @@ void NSShowAnimationEffect(NSAnimationEffect animationEffect, NSPoint centerLoca
 }
 
 @end
+#endif
