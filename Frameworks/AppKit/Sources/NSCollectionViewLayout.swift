@@ -106,7 +106,7 @@ extension NSCollectionViewLayout {
     @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init() }
 
     /// The collection view.
-    @objc var collectionView: NSCollectionView? { owner }
+    @objc weak var collectionView: NSCollectionView? { owner }
 
     /// The collection view places its items again.
     @objc func invalidateLayout() { owner?.layOutItems() }
