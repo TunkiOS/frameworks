@@ -4139,10 +4139,7 @@ extension AppKit::NSWindow {
       Notification(name: name, object: message.window)
     }
   }
-    public init(window: AppKit::NSWindow) { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSWindow.AppKit::DidExitFullScreenMessage? { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSWindow.AppKit::DidExitFullScreenMessage) -> Foundation::Notification { fatalError("not implemented") }
-  }
+  /// The typed form of `NSWindowWillEnterVersionBrowserNotification`: what the notification carries, as properties.
   public struct WillEnterVersionBrowserMessage {
     public typealias Subject = AppKit::NSWindow
     public static var name: Foundation::Notification.Foundation::Name {
