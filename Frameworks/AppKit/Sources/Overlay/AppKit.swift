@@ -3810,6 +3810,7 @@ extension AppKit::NSStoryboard {
 }
 @available(macOS 27.0, *)
 extension AppKit::NSWindow {
+  /// The typed form of `NSWindowDidBecomeKeyNotification`: what the notification carries, as properties.
   public struct DidBecomeKeyMessage {
     public typealias Subject = AppKit::NSWindow
     public static var name: Foundation::Notification.Foundation::Name {
