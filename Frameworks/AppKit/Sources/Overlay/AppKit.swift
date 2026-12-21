@@ -5301,7 +5301,9 @@ extension AppKit::NSImageView {
   }
   /// Changes the symbol image, animating the change with the content transition.
   @available(macOS 14.0, *)
-  @_Concurrency::MainActor @preconcurrency public func setSymbolImage(_ image: AppKit::NSImage, contentTransition: some Symbols.SymbolEffect & Symbols.ContentTransitionSymbolEffect, options: Symbols::SymbolEffectOptions = .default) { fatalError("not implemented") }
+  @_Concurrency::MainActor @preconcurrency public func setSymbolImage(_ image: AppKit::NSImage, contentTransition: some Symbols.SymbolEffect & Symbols.ContentTransitionSymbolEffect, options: Symbols::SymbolEffectOptions = .default) {
+    setSymbolImage(image, with: symbolContentTransitionObject(contentTransition), options: symbolEffectOptionsObject(options))
+  }
 }
 extension AppKit::NSPopUpButton {
   @available(macOS 10.10, *)
