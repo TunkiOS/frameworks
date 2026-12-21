@@ -16,6 +16,8 @@ extension NSPersistentStore {
     @nonobjc final var reportedType: String?
     /// Metadata values that are not strings, which the store file does not keep.
     @nonobjc final var extraMetadata: [String: Any] = [:]
+    /// The Core Spotlight delegate made for the store.
+    @nonobjc final weak var storedExporter: NSCoreDataCoreSpotlightDelegate?
     /// Whether the store keeps its metadata itself, as stores of a program's class do.
     @nonobjc final var keepsOwnMetadata = false
 
@@ -129,8 +131,12 @@ extension NSPersistentStore {
     func willRemove(from coordinator: NSPersistentStoreCoordinator?) {
     }
 
+    // QUIRK: a store has no exporter until a Core Spotlight delegate is made for it, and then has
+    // that delegate. Observed on macOS 27 by reading coreSpotlightExporter before and after making a
+    // delegate for an SQLite store; pinned by Tests/Remaining.swift.
+    /// The Core Spotlight delegate made for the store, if any.
     @objc(coreSpotlightExporter)
-    var coreSpotlightExporter: NSCoreDataCoreSpotlightDelegate { fatalError("not implemented") }
+    var coreSpotlightExporter: NSCoreDataCoreSpotlightDelegate! { storedExporter }
 }
 
 /// Store metadata as the engine keeps it: string values as they are, values of other property list
