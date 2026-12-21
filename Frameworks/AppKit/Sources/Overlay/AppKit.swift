@@ -5673,7 +5673,7 @@ extension AppKit::NSSuggestionItemSection : Swift::Hashable where SuggestionItem
   }
   /// The hash of what `==` compares.
   public var hashValue: Swift::Int {
-    get { fatalError("not implemented") }
+    get { _hashValue(for: self) }
   }
 }
 extension AppKit::NSTextField {
