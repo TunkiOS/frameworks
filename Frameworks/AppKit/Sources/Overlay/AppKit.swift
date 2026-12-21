@@ -2870,8 +2870,9 @@ extension AppKit::NSColorPanel {
   /// The typed form of `NSColorPanelColorDidChangeNotification`: what the notification carries, as properties.
   public struct ColorDidChangeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = AppKit::NSColorPanel
+    /// The name of the notification this message is posted as.
     public static var name: Foundation::Notification.Foundation::Name {
-    get { fatalError("not implemented") }
+    get { Notification.Name("NSColorPanelColorDidChangeNotification") }
   }
     public var colorPanel: AppKit::NSColorPanel {
     get { fatalError("not implemented") }
