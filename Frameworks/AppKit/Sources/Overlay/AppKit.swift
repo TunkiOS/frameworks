@@ -6015,7 +6015,9 @@ extension AppKit::NSPasteboardItem {
   }
   /// What is known about the item's content for the kinds of metadata.
   @available(macOS 15.4, *)
-  public func detectedMetadata(for keyPaths: Swift::Set<Swift::PartialKeyPath<AppKit::NSPasteboardItem.AppKit::DetectedMetadata>>) async throws -> AppKit::NSPasteboardItem.AppKit::DetectedMetadata { fatalError("not implemented") }
+  public func detectedMetadata(for keyPaths: Swift::Set<Swift::PartialKeyPath<AppKit::NSPasteboardItem.AppKit::DetectedMetadata>>) async throws -> AppKit::NSPasteboardItem.AppKit::DetectedMetadata {
+    try await detectedMetadataValues(keyPaths) { types, done in detectMetadata(forTypes: types, completionHandler: done) }
+  }
 }
 @available(macCatalyst 18.0, macOS 15.0, *)
 extension AppKit::NSHorizontalDirection : Swift::Equatable {}
