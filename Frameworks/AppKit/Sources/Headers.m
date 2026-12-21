@@ -75,4 +75,8 @@ const NSFontWeight NSFontWeightSemibold = 0.3;
 const NSFontWeight NSFontWeightBold = 0.4;
 const NSFontWeight NSFontWeightHeavy = 0.56;
 const NSFontWeight NSFontWeightBlack = 0.62;
+const NSPrintJobDispositionValue NSPrintSpoolJob = @"NSPrintSpoolJob";
+const NSPrintJobDispositionValue NSPrintPreviewJob = @"NSPrintPreviewJob";
+const NSPrintJobDispositionValue NSPrintSaveJob = @"NSPrintSaveJob";
+const NSPrintJobDispositionValue NSPrintCancelJob = @"NSPrintCancelJob";
 #endif
