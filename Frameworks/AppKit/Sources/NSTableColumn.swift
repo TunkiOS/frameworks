@@ -1,8 +1,10 @@
 #if os(macOS)
+import AppKitPrivate
 import Foundation
 
 // A column of a table. Its width stays between its limits; a table's rects
-// follow the widths.
+// follow the widths. Its header cell holds the title, and its data cell
+// draws the rows of a cell-based table.
 
 @objc @implementation
 extension NSTableColumn {
@@ -11,12 +13,13 @@ extension NSTableColumn {
     private var columnWidth: CGFloat = 100
     private var columnMin: CGFloat = 10
     private var columnMax = CGFloat(Float.greatestFiniteMagnitude)
-    private var columnTitle = "Field"
     private var columnEditable = true
     private var columnHidden = false
     private var columnResizing = NSTableColumn.ResizingOptions([.autoresizingMask, .userResizingMask])
     private var columnTip: String?
     private var columnSort: NSSortDescriptor?
+    private var columnHeaderCell = NSTableColumn.makeHeaderCell()
+    private var columnDataCell: Any = NSTableColumn.makeDataCell()
 
     /// Makes a column with the identifier.
     @objc(initWithIdentifier:) init(identifier: NSUserInterfaceItemIdentifier) {
@@ -38,28 +41,52 @@ extension NSTableColumn {
     @objc var width: CGFloat {
         get { columnWidth }
         set {
-            columnWidth = min(max(newValue, columnMin), columnMax)
-            tableView?.needsDisplay = true
+            let width = min(max(newValue, columnMin), columnMax)
+            guard width != columnWidth else { return }
+            columnWidth = width
+            tableView?.columnResized()
         }
     }
 
     /// The least width; a narrower column grows to it.
     @objc var minWidth: CGFloat {
         get { columnMin }
-        set { columnMin = newValue; if columnWidth < newValue { columnWidth = newValue } }
+        set { columnMin = newValue; if columnWidth < newValue { width = newValue } }
     }
 
     /// The greatest width; a wider column shrinks to it.
     @objc var maxWidth: CGFloat {
         get { columnMax }
-        set { columnMax = newValue; if columnWidth > newValue { columnWidth = newValue } }
+        set { columnMax = newValue; if columnWidth > newValue { width = newValue } }
     }
 
-    /// The header title.
+    /// The header title: the header cell's string.
     @objc var title: String {
-        get { columnTitle }
-        set { columnTitle = newValue }
+        get { columnHeaderCell.stringValue }
+        set {
+            columnHeaderCell.stringValue = newValue
+            tableView?.headerView?.needsDisplay = true
+        }
     }
+
+    /// The header cell.
+    /// QUIRK: a new column's header cell is an NSTableHeaderCell titled "Field" in the 11 point system font, and its data cell an NSTextFieldCell holding "Field"; observed on macOS 27.0.1 through NSTableColumn.headerCell and dataCell, pinned by TableTests.
+    @objc var headerCell: NSTableHeaderCell {
+        get { columnHeaderCell }
+        set { columnHeaderCell = newValue; tableView?.headerView?.needsDisplay = true }
+    }
+
+    /// The data cell.
+    @objc var dataCell: Any {
+        get { columnDataCell }
+        set { columnDataCell = newValue; tableView?.needsDisplay = true }
+    }
+
+    /// The data cell, for every row.
+    @objc(dataCellForRow:) func dataCell(forRow row: Int) -> Any { columnDataCell }
+
+    /// Makes the column as wide as its header's title, inside the limits.
+    @objc func sizeToFit() { width = columnHeaderCell.cellSize.width }
 
     /// Whether cells may be edited.
     @objc(editable) var isEditable: Bool {
@@ -70,7 +97,7 @@ extension NSTableColumn {
     /// Whether the column is left out.
     @objc(hidden) var isHidden: Bool {
         @objc(isHidden) get { columnHidden }
-        set { columnHidden = newValue; tableView?.needsDisplay = true }
+        set { columnHidden = newValue; tableView?.tile() }
     }
 
     /// How the width may change.
@@ -89,6 +116,24 @@ extension NSTableColumn {
     @objc var sortDescriptorPrototype: NSSortDescriptor? {
         get { columnSort }
         set { columnSort = newValue }
+    }
+}
+
+extension NSTableColumn {
+    /// A new column's header cell: "Field" in the 11 point system font.
+    @nonobjc static func makeHeaderCell() -> NSTableHeaderCell {
+        let cell = NSTableHeaderCell(textCell: "Field")
+        cell.font = NSFont.systemFont(ofSize: 11)
+        return cell
+    }
+
+    /// A new column's data cell: a text cell holding "Field" that draws no bezel or background.
+    @nonobjc static func makeDataCell() -> NSTextFieldCell {
+        let cell = NSTextFieldCell(textCell: "Field")
+        cell.isEditable = false
+        cell.isBezeled = false
+        cell.drawsBackground = false
+        return cell
     }
 }
 #endif
