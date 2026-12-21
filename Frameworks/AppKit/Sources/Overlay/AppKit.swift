@@ -2951,8 +2951,9 @@ extension AppKit::NSColor {
   /// The typed form of `NSSystemColorsDidChangeNotification`: what the notification carries, as properties.
   public struct SystemColorsDidChangeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = AppKit::NSColor
+    /// The name of the notification this message is posted as.
     public static var name: Foundation::Notification.Foundation::Name {
-    get { fatalError("not implemented") }
+    get { Notification.Name("NSSystemColorsDidChangeNotification") }
   }
     public init() { fatalError("not implemented") }
     @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSColor.AppKit::SystemColorsDidChangeMessage? { fatalError("not implemented") }
