@@ -3580,8 +3580,11 @@ extension AppKit::NSWindowController {
     get { fatalError("@NSWindowController.WindowLoading can only be used on subclasses of NSWindowController") }
     set { fatalError("@NSWindowController.WindowLoading can only be used on subclasses of NSWindowController") }
   }
-    public init() { fatalError("not implemented") }
-    public init(wrappedValue: Value) { fatalError("not implemented") }
+    /// A property with no value until the window loads or it is set.
+    public init() { stored = nil }
+    /// A property with a first value.
+    public init(wrappedValue: Value) { stored = wrappedValue }
+    /// Reads the property after loading the window, stopping the program if it still has no value; or sets it.
     public static subscript<EnclosingSelf>(_enclosingInstance observed: EnclosingSelf, wrapped wrappedKeyPath: Swift::ReferenceWritableKeyPath<EnclosingSelf, Value>, storage storageKeyPath: Swift::ReferenceWritableKeyPath<EnclosingSelf, AppKit::NSWindowController.AppKit::WindowLoading<Value>>) -> Value where EnclosingSelf : AppKit::NSWindowController {
     get { fatalError("not implemented") }
     set { fatalError("not implemented") }
