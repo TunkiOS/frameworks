@@ -4986,8 +4986,9 @@ extension Foundation::CocoaError {
   public var isSharingServiceError: Swift::Bool {
     get { (NSSharingServiceErrorMinimum...NSSharingServiceErrorMaximum).contains(code.rawValue) }
   }
+  /// Whether the code is in the range of the errors of reading and writing text.
   public var isTextReadWriteError: Swift::Bool {
-    get { fatalError("not implemented") }
+    get { (NSTextReadWriteErrorMinimum...NSTextReadWriteErrorMaximum).contains(code.rawValue) }
   }
   @available(macOS 10.13, *)
   public var isFontError: Swift::Bool {
