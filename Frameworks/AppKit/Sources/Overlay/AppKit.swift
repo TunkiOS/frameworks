@@ -2004,9 +2004,16 @@ extension AppKit::NSWorkspace {
     public static var name: Foundation::Notification.Foundation::Name {
     get { Notification.Name("NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification") }
   }
-    public init() { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSWorkspace.AppKit::AccessibilityDisplayOptionsDidChangeMessage? { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSWorkspace.AppKit::AccessibilityDisplayOptionsDidChangeMessage) -> Foundation::Notification { fatalError("not implemented") }
+    /// The message, which carries nothing but its name.
+    public init() {}
+    /// Reads the message from a posted notification; nil when the notification lacks what the message needs.
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSWorkspace.AppKit::AccessibilityDisplayOptionsDidChangeMessage? {
+      return Self()
+    }
+    /// The notification that carries the message.
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSWorkspace.AppKit::AccessibilityDisplayOptionsDidChangeMessage) -> Foundation::Notification {
+      Notification(name: name, object: NSWorkspace.shared)
+    }
   }
 }
 @available(macOS 26.0, *)
