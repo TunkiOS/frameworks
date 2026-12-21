@@ -1,4 +1,5 @@
 import Foundation
+import CoreDataPrivate
 
 @objc @implementation
 extension NSPropertyDescription {
@@ -109,14 +110,50 @@ extension NSPropertyDescription {
         set { storedRenamingIdentifier = newValue }
     }
 
+    /// Archives the property's settings, and those of its kind of property, under the keys and in
+    /// the shapes the model compiler writes.
     @objc(encodeWithCoder:)
     func encode(with coder: NSCoder) {
-        fatalError("not implemented")
+        coder.encodeObject(storedName, forKey: .propertyName)
+        coder.encodeObject(owningEntity, forKey: .entity)
+        coder.encodeFlag(storedOptional, forKey: .isOptional)
+        coder.encodeFlag(storedTransient, forKey: .isTransient)
+        coder.encodeObject(ArchiveLayout.archivedRenamingIdentifier(storedRenamingIdentifier, name: storedName), forKey: .renamingIdentifier)
+        coder.encodeObject(storedUserInfo.map { $0 as NSDictionary }, forKey: .userInfo)
+        coder.encodeObject(storedVersionHashModifier, forKey: .versionHashModifier)
+        coder.encodeFlag(storedIndexedBySpotlight, forKey: .indexedBySpotlight)
+        coder.encodeFlag(storedIndexed, forKey: .isIndexed)
+        coder.encodeFlag(storedInExternalRecord, forKey: .storedInExternalRecord)
+        if !storedPredicates.isEmpty {
+            coder.encodeObject(storedPredicates as NSArray, forKey: .validationPredicates)
+            coder.encodeObject(storedWarnings as NSArray, forKey: .validationWarnings)
+        }
+        if let attribute = self as? NSAttributeDescription { attribute.encodeAttributeSettings(with: coder) }
+        if let relationship = self as? NSRelationshipDescription { relationship.encodeRelationshipSettings(with: coder) }
+        if let fetched = self as? NSFetchedPropertyDescription { fetched.encodeFetchedSettings(with: coder) }
+        if let expression = self as? NSExpressionDescription { expression.encodeExpressionSettings(with: coder) }
     }
 
+    /// Reads a property archived by -encodeWithCoder: or by the model compiler. The entity that
+    /// holds it becomes its owner when it reads its properties.
     @objc(initWithCoder:)
     public required init?(coder: NSCoder) {
-        fatalError("not implemented")
+        super.init()
+        storedName = coder.decodeString(.propertyName) ?? ""
+        storedOptional = coder.decodeFlag(.isOptional)
+        storedTransient = coder.decodeFlag(.isTransient)
+        storedRenamingIdentifier = ArchiveLayout.renamingIdentifier(archived: coder.decodeString(.renamingIdentifier), name: storedName)
+        storedUserInfo = coder.decodePropertyList(.userInfo) as? [AnyHashable: Any]
+        storedVersionHashModifier = coder.decodeString(.versionHashModifier)
+        storedIndexedBySpotlight = coder.decodeFlag(.indexedBySpotlight)
+        storedIndexed = coder.decodeFlag(.isIndexed)
+        storedInExternalRecord = coder.decodeFlag(.storedInExternalRecord)
+        storedPredicates = coder.decodeDescriptionArray(.validationPredicates, of: NSPredicate.self) ?? []
+        storedWarnings = coder.decodePropertyList(.validationWarnings) as? [Any] ?? []
+        if let attribute = self as? NSAttributeDescription { attribute.decodeAttributeSettings(from: coder) }
+        if let relationship = self as? NSRelationshipDescription { relationship.decodeRelationshipSettings(from: coder) }
+        if let fetched = self as? NSFetchedPropertyDescription { fetched.decodeFetchedSettings(from: coder) }
+        if let expression = self as? NSExpressionDescription { expression.decodeExpressionSettings(from: coder) }
     }
 
     /// A description of the same class with the same settings, belonging to no entity.
@@ -142,6 +179,9 @@ extension NSPropertyDescription {
         }
         if let expression = self as? NSExpressionDescription, let target = copy as? NSExpressionDescription {
             expression.copyExpressionSettings(to: target)
+        }
+        if let fetched = self as? NSFetchedPropertyDescription, let target = copy as? NSFetchedPropertyDescription {
+            target.fetchRequest = fetched.fetchRequest
         }
         return copy
     }
