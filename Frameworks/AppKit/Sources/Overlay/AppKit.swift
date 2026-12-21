@@ -639,8 +639,10 @@ extension AppKit::NSView {
   public enum Invalidations {
     /// Marks the whole view as needing display.
     public struct Display : AppKit::NSViewInvalidating {
-      public init() { fatalError("not implemented") }
-      public func invalidate(view: AppKit::NSView) { fatalError("not implemented") }
+      /// The invalidation.
+      public init() {}
+      /// Marks the whole view as needing display of the view given.
+      public func invalidate(view: AppKit::NSView) { view.needsDisplay = true }
     }
     public struct Layout : AppKit::NSViewInvalidating {
       public init() { fatalError("not implemented") }
