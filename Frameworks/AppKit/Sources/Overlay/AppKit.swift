@@ -1815,9 +1815,21 @@ extension AppKit::NSWorkspace {
     public static var name: Foundation::Notification.Foundation::Name {
     get { Notification.Name("NSWorkspaceDidActivateApplicationNotification") }
   }
-    public var application: AppKit::NSRunningApplication {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+    /// The application the notification is about.
+    public var application: AppKit::NSRunningApplication
+    /// A message with these values.
+    public init(application: AppKit::NSRunningApplication) { self.application = application }
+    /// Reads the message from a posted notification; nil when the notification lacks what the message needs.
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSWorkspace.AppKit::DidActivateApplicationMessage? {
+      guard let application = notification.userInfo?["NSWorkspaceApplicationKey"] as? NSRunningApplication else { return nil }
+      return Self(application: application)
+    }
+    /// The notification that carries the message.
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSWorkspace.AppKit::DidActivateApplicationMessage) -> Foundation::Notification {
+      var info: [AnyHashable: Any] = [:]
+      info["NSWorkspaceApplicationKey"] = message.application
+      return Notification(name: name, object: NSWorkspace.shared, userInfo: info.isEmpty ? nil : info)
+    }
   }
     public init(application: AppKit::NSRunningApplication) { fatalError("not implemented") }
     @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSWorkspace.AppKit::DidActivateApplicationMessage? { fatalError("not implemented") }
