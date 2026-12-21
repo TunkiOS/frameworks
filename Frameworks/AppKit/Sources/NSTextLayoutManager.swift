@@ -64,12 +64,6 @@ extension NSTextRange {
     @objc var endLocation: any NSTextLocation { end }
 }
 
-/// Sets a property the header declares read-only, through the setter of the
-/// stored property that implements it.
-func setStoredProperty(of object: NSObject, setter: String, to value: AnyObject?) {
-    _ = object.perform(NSSelectorFromString(setter), with: value)
-}
-
 @objc @implementation
 extension NSTextContentManager {
     private var managers: [NSTextLayoutManager] = []
@@ -178,12 +172,12 @@ extension NSTextLayoutManager {
     /// A layout manager with no container and no content.
     @objc override init() { super.init() }
 
-    /// The content manager, set by it.
-    @objc weak var textContentManager: NSTextContentManager?
+    /// The content manager, set by it; behind textContentManager.
+    @objc(_compatLayoutContentManager) private weak var contentManagerRef: NSTextContentManager?
 
     /// Records the content manager and tells the container's text view.
     @nonobjc final func setContent(_ manager: NSTextContentManager?) {
-        setStoredProperty(of: self, setter: "setTextContentManager:", to: manager)
+        contentManagerRef = manager
         textContainer?.textView?.refreshModernText()
     }
 
