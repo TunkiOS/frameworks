@@ -2545,13 +2545,20 @@ extension Foundation::AttributeScopes {
     /// Names the attribute key in key paths, such as `\.appKit.obliqueness`; a scope is never made, so it holds no value.
     public let obliqueness: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::ObliquenessAttribute
     @available(macOS, introduced: 12.0, deprecated: 100000.0, message: "This attribute is not supported with TextKit 2")
-    public var expansion: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::ExpansionAttribute { fatalError("not implemented") }
-    public var toolTip: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::ToolTipAttribute { fatalError("not implemented") }
-    public var markedClauseSegment: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::MarkedClauseSegmentAttribute { fatalError("not implemented") }
-    public var superscript: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::SuperscriptAttribute { fatalError("not implemented") }
-    public var textAlternatives: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::TextAlternativesAttribute { fatalError("not implemented") }
-    public var glyphInfo: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::GlyphInfoAttribute { fatalError("not implemented") }
-    public var cursor: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::CursorAttribute { fatalError("not implemented") }
+    /// Names the attribute key in key paths, such as `\.appKit.expansion`; a scope is never made, so it holds no value.
+    public let expansion: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::ExpansionAttribute
+    /// Names the attribute key in key paths, such as `\.appKit.toolTip`; a scope is never made, so it holds no value.
+    public let toolTip: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::ToolTipAttribute
+    /// Names the attribute key in key paths, such as `\.appKit.markedClauseSegment`; a scope is never made, so it holds no value.
+    public let markedClauseSegment: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::MarkedClauseSegmentAttribute
+    /// Names the attribute key in key paths, such as `\.appKit.superscript`; a scope is never made, so it holds no value.
+    public let superscript: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::SuperscriptAttribute
+    /// Names the attribute key in key paths, such as `\.appKit.textAlternatives`; a scope is never made, so it holds no value.
+    public let textAlternatives: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::TextAlternativesAttribute
+    /// Names the attribute key in key paths, such as `\.appKit.glyphInfo`; a scope is never made, so it holds no value.
+    public let glyphInfo: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::GlyphInfoAttribute
+    /// Names the attribute key in key paths, such as `\.appKit.cursor`; a scope is never made, so it holds no value.
+    public let cursor: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::CursorAttribute
     @available(macOS 15.0, iOS 18.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, *)
     public var adaptiveImageGlyph: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::AdaptiveImageGlyphAttribute { fatalError("not implemented") }
     public var accessibility: Foundation::AttributeScopes.Accessibility::AccessibilityAttributes { fatalError("not implemented") }
