@@ -32,6 +32,9 @@ extension NSWindowController {
         if let window { adopt(window) }
     }
 
+    /// Makes a controller with no window.
+    @objc public override convenience init() { self.init(window: nil) }
+
     /// Makes a controller from an archive: its frame autosave name, and for a
     /// storyboard's scene the content controller
     /// ("IBWindowTemplateContentViewController") and the window
