@@ -32,7 +32,7 @@ NS_SWIFT_UI_ACTOR
 /// Takes the color of the sender, if it has one and the well is enabled.
 - (void)takeColorFrom:(nullable id)sender;
 /// The color.
-@property (copy) NSColor *color;
+@property (copy) NSColor *color API_UNAVAILABLE(macCatalyst);
 /// The look of the well.
 @property (assign) NSColorWellStyle colorWellStyle;
 /// The image of a well that shows one, or nil.
