@@ -146,8 +146,9 @@ extension AppKit::NSHorizontalDirection {
   public typealias AllCases = [AppKit::NSVerticalDirection]
   @available(macOS 15.0, macCatalyst 18.0, *)
   public typealias RawValue = Swift::Int8
+  /// Both directions, up first.
   nonisolated public static var allCases: [AppKit::NSVerticalDirection] {
-    get { fatalError("not implemented") }
+    get { [.up, .down] }
   }
   public var rawValue: Swift::Int8 {
     get { fatalError("not implemented") }
