@@ -32,4 +32,9 @@ extension NSSaveChangesRequest {
     /// The unchanged objects whose versions the save checks.
     @objc(lockedObjects)
     var lockedObjects: Set<NSManagedObject>? { storedLocked }
+
+    /// A request for the same objects.
+    public override func copy(with zone: NSZone? = nil) -> Any {
+        NSSaveChangesRequest(inserted: storedInserted, updated: storedUpdated, deleted: storedDeleted, locked: storedLocked)
+    }
 }
