@@ -38,10 +38,7 @@ extension UIGestureRecognizer {
     }
 
     /// The delegate, which is not retained.
-    @objc var delegate: (any UIGestureRecognizerDelegate)? {
-        get { record.delegate }
-        set { record.delegate = newValue }
-    }
+    @objc weak var delegate: (any UIGestureRecognizerDelegate)?
 
     /// The getter of `enabled`, under the name the header gives it.
     @objc(isEnabled) final func enabledGetter() -> Bool { record.enabled }
@@ -140,7 +137,7 @@ extension UIGestureRecognizer {
         switch (record.state, new) {
         case (.possible, .began), (.possible, .ended):
             guard record.enabled else { return }
-            if !(record.delegate?.gestureRecognizerShouldBegin?(self) ?? true) {
+            if !(delegate?.gestureRecognizerShouldBegin?(self) ?? true) {
                 record.pending = nil
                 commit(.failed)
                 return
@@ -217,7 +214,6 @@ final class RecognizerRecord {
     /// The state the recognizer reached while it had to wait for others to fail.
     var pending: UIGestureRecognizer.State?
     var targets: [RecognizerTarget] = []
-    weak var delegate: (any UIGestureRecognizerDelegate)?
     weak var view: UIView?
     var enabled = true
     var name: String?
