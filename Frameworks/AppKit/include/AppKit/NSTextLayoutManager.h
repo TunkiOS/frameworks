@@ -49,6 +49,13 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nullable, strong) NSTextStorage *textStorage;
 @end
 
+/// The delegate of a content storage, with the type the storage gives it. It
+/// is the content manager's delegate, which keeps and answers it.
+@interface NSTextContentStorage (NSTextContentStorageDelegateType)
+/// The delegate, not retained.
+@property (weak, nullable) id<NSTextContentStorageDelegate> delegate;
+@end
+
 /// Lays out a content manager's document in a text container. The layout
 /// is made by a layout manager kept inside it, so text views show it the
 /// way they show other text.
