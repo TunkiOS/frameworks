@@ -5,6 +5,9 @@
 #import <AppKit/NSMenu.h>
 
 @class NSToolbar, NSImage, NSColor, NSView, NSMenuItem, NSItemBadge;
+#if TARGET_OS_IPHONE
+@class UIImage, UIColor;
+#endif
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -54,13 +57,21 @@ static const NSToolbarItemVisibilityPriority NSToolbarItemVisibilityPriorityUser
 /// Whether the item can be used.
 @property (getter=isEnabled) BOOL enabled;
 /// The item's image.
+#if !TARGET_OS_IPHONE
 @property (nullable, strong) NSImage *image;
+#else
+@property (nullable, strong) UIImage *image;
+#endif
 /// The text in the item's button.
 @property (copy) NSString *title;
 /// Whether the item has a border.
 @property (getter=isBordered) BOOL bordered;
 /// The tint behind the item.
+#if !TARGET_OS_IPHONE
 @property (nullable, copy) NSColor *backgroundTintColor API_AVAILABLE(macos(26.0));
+#else
+@property (nullable, copy) UIColor *backgroundTintColor API_AVAILABLE(macos(26.0));
+#endif
 /// How the item is drawn.
 @property NSToolbarItemStyle style API_AVAILABLE(macos(26.0));
 /// Whether the item moves through content, as back and forward do.
@@ -88,8 +99,10 @@ static const NSToolbarItemVisibilityPriority NSToolbarItemVisibilityPriorityUser
 
 @end
 
+#if !TARGET_OS_IPHONE
 @interface NSToolbarItem () <NSMenuItemValidation, NSValidatedUserInterfaceItem>
 @end
+#endif
 
 /// A fixed space.
 extern NSToolbarItemIdentifier NSToolbarSpaceItemIdentifier NS_SWIFT_NAME(NSToolbarItem.Identifier.space);
