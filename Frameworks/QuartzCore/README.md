@@ -254,6 +254,15 @@ The current SDK audit adds the `CAFrameRateRangeMake` C export and the missing
 contents-format, dynamic-range and tone-mapping constants, plus their CALayer
 properties. The display settings are stored and copied to presentation layers.
 
+The SDK scan of the documented declarations and exported symbols finds nothing
+missing and nothing differing on macOS, iOS, the iOS simulator and Mac Catalyst
+(arm64 and x86_64 where they exist). The private instance variables the headers
+declare are declared here too, so a subclass compiled against the SDK sees the
+same layout; `CAValueFunction`'s two protected ones are also exported as offset
+symbols from `Constants.m`, matching its first two stored properties. The Swift
+view of `CAFrameRateRange` (a preferred rate that reads as `nil` when unset, and
+`==`) is part of the framework as well as the overlay.
+
 The renderer classes, EDR metadata, remote-layer classes and renderer options
 are now exported. The SDK-compiled renderer ABI test checks Objective-C factory
 dispatch, immutable metadata copy and secure archive, frame update regions,
