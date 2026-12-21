@@ -13,6 +13,7 @@ runImageTests()
 runControlTests()
 runTextFieldTests()
 runValueControlTests()
+runSegmentTests()
 runDrawingTests()
 runBezierPathTests()
 if failures == 0 { print("ok") }
