@@ -5960,8 +5960,15 @@ extension AppKit::NSPasteboard {
     public var metadataTypes: Swift::Set<Swift::PartialKeyPath<AppKit::NSPasteboard.AppKit::DetectedMetadata>> {
     get { Swift::Set(found.keys) }
   }
+    /// The type of the content, if it was found.
     public var contentType: UniformTypeIdentifiers::UTType? {
-    get { fatalError("not implemented") }
+    get {
+      switch found[\.contentType] {
+      case let type as UniformTypeIdentifiers::UTType: type
+      case let identifier as Swift::String: UniformTypeIdentifiers::UTType(identifier)
+      default: nil
+      }
+    }
   }
   }
 }
