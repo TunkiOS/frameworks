@@ -215,5 +215,26 @@ extension NSMenuItem {
         }
         return copy
     }
+
+    /// Makes an item from an archive: its title, key equivalent and modifiers,
+    /// action, target, tag, state, flags and submenu.
+    @objc(initWithCoder:) public required init(coder: NSCoder) {
+        super.init()
+        itemSeparator = coder.decodeBool(forKey: "NSIsSeparator")
+        itemTitle = coder.decodeObject(forKey: "NSTitle") as? String ?? ""
+        itemKeyEquivalent = coder.decodeObject(forKey: "NSKeyEquiv") as? String ?? ""
+        if coder.containsValue(forKey: "NSKeyEquivModMask") {
+            itemModifierMask = NSEvent.ModifierFlags(rawValue: UInt(truncatingIfNeeded: coder.decodeInteger(forKey: "NSKeyEquivModMask")))
+        }
+        itemEnabled = !coder.decodeBool(forKey: "NSIsDisabled") && !itemSeparator
+        itemHidden = coder.decodeBool(forKey: "NSIsHidden")
+        itemTag = coder.decodeInteger(forKey: "NSTag")
+        itemState = NSControl.StateValue(rawValue: coder.decodeInteger(forKey: "NSState")) ?? .off
+        itemAction = (coder.decodeObject(forKey: "NSAction") as? String).map { NSSelectorFromString($0) }
+        target = coder.decodeObject(forKey: "NSTarget") as AnyObject?
+        itemRepresentedObject = coder.decodeObject(forKey: "NSRepObject") as AnyObject?
+        itemToolTip = coder.decodeObject(forKey: "NSToolTip") as? String
+        if let submenu = coder.decodeObject(forKey: "NSSubmenu") as? NSMenu { self.submenu = submenu }
+    }
 }
 #endif
