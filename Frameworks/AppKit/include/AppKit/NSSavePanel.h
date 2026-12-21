@@ -66,7 +66,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// The ways to make a save panel.
 @interface NSSavePanel (NSSavePanelFactory)
 /// A new save panel.
-+ (NSSavePanel *)savePanel NS_SWIFT_NAME(savePanel());
++ (NSSavePanel *)savePanel;
 @end
 
 @interface NSSavePanel (NSDeprecated)
