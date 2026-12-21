@@ -13,6 +13,9 @@ extension NSPopUpButton {
     /// Makes a pop-up button with an empty frame.
     @objc override init() { super.init() }
 
+    /// Makes a pop-up button from an archive.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
+
     /// Makes a pop-up or pull-down button.
     @objc(initWithFrame:pullsDown:) convenience init(frame buttonFrame: NSRect, pullsDown flag: Bool) {
         self.init(frame: buttonFrame)
