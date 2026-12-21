@@ -19,6 +19,8 @@ NS_SWIFT_UI_ACTOR
 
 /// Makes an empty grid with the frame.
 - (instancetype)initWithFrame:(NSRect)frameRect NS_DESIGNATED_INITIALIZER;
+/// Makes an empty grid from an archive.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 /// How many rows there are.
 @property (readonly) NSInteger numberOfRows;
 /// How many columns there are.
