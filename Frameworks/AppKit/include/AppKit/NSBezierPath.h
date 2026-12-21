@@ -156,9 +156,9 @@ NS_SWIFT_UI_ACTOR
 /// The path as a CoreGraphics path. Setting it replaces the steps.
 @property CGPathRef CGPath NS_SWIFT_NAME(cgPath);
 /// A copy with every curve replaced by short lines, within the flatness.
-@property (readonly, strong) NSBezierPath *bezierPathByFlatteningPath NS_SWIFT_NAME(flattened);
+@property (readonly, copy) NSBezierPath *bezierPathByFlatteningPath NS_SWIFT_NAME(flattened);
 /// A copy that runs the same shape backwards.
-@property (readonly, strong) NSBezierPath *bezierPathByReversingPath NS_SWIFT_NAME(reversed);
+@property (readonly, copy) NSBezierPath *bezierPathByReversingPath NS_SWIFT_NAME(reversed);
 
 /// The width of a stroked line.
 @property CGFloat lineWidth;
