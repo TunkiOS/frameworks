@@ -1,6 +1,14 @@
 #if os(macOS)
+import AppKitPrivate
 import Foundation
 import ObjectiveC
+
+/// What loading a nib sends to an object instead of key-value coding, for
+/// outlets that are read-only properties.
+protocol NibOutletReceiving: AnyObject {
+    /// Takes the outlet; false if it is not one the object takes itself.
+    func receiveOutlet(_ label: String, _ value: AnyObject?) -> Bool
+}
 
 @objc @implementation
 extension NSWindowController {
@@ -14,6 +22,8 @@ extension NSWindowController {
     private var pendingContentViewController: NSViewController?
     /// Whether loading the window from the nib was tried.
     private var nibLoaded = false
+    /// The storyboard the controller came from, given by its scene's nib.
+    private var controllerStoryboard: NSStoryboard?
 
     /// Makes a controller for the window.
     @objc(initWithWindow:) init(window: NSWindow?) {
@@ -22,11 +32,16 @@ extension NSWindowController {
         if let window { adopt(window) }
     }
 
-    /// Makes a controller from an archive: its frame autosave name.
+    /// Makes a controller from an archive: its frame autosave name, and for a
+    /// storyboard's scene the content controller
+    /// ("IBWindowTemplateContentViewController") and the window
+    /// ("IBWindowTemplate").
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        super.init()
+        super.init(coder: coder)
         owner = self
-        autosaveName = coder.decodeObject(of: NSString.self, forKey: "NSWindowFrameAutosaveName") as String? ?? ""
+        autosaveName = coder.decodeObject(forKey: "NSWindowFrameAutosaveName") as? String ?? ""
+        pendingContentViewController = coder.decodeObject(forKey: "IBWindowTemplateContentViewController") as? NSViewController
+        if let window = coder.decodeObject(forKey: "IBWindowTemplate") as? NSWindow { adopt(window) }
     }
 
     /// Makes a controller whose window is in the named nib, owned by the controller.
@@ -70,8 +85,26 @@ extension NSWindowController {
     @objc func windowWillLoad() {}
     /// Called after the window is loaded.
     @objc func windowDidLoad() {}
-    /// Loads the window from the nib. Nib loading is done by the nib loader; here the attempt is recorded.
-    @objc func loadWindow() { nibLoaded = true }
+    /// Loads the nib with the owner as File's Owner; the owner's "window"
+    /// outlet gives the window, or else the nib's first window does. The nib
+    /// is the one at the path given, else the one of the name in the owner's
+    /// bundle or the main bundle.
+    @objc func loadWindow() {
+        nibLoaded = true
+        guard let name = controllerNibName else { return }
+        let owner = owner ?? self
+        let bundle = Bundle(for: type(of: owner))
+        let found: (archive: NibArchive, directory: String)?
+        if let path = controllerNibPath {
+            let directory = (path as NSString).deletingLastPathComponent
+            found = NibFiles.load(named: name, in: directory).map { ($0, directory) }
+        } else {
+            found = NibLoader.find(name, bundle: bundle) ?? NibLoader.find(name, bundle: .main)
+        }
+        guard let found, let objects = NibLoader.instantiate(found.archive, owner: owner, bundle: bundle, directory: found.directory) else { return }
+        NibLoader.kept += objects
+        if controllerWindow == nil, let window = objects.lazy.compactMap({ $0 as? NSWindow }).first { self.window = window }
+    }
 
     // MARK: The window
 
@@ -176,33 +209,36 @@ extension NSWindowController {
 
     /// The window title for the document's display name: the name itself.
     @objc(windowTitleForDocumentDisplayName:) func windowTitle(forDocumentDisplayName displayName: String) -> String { displayName }
-}
 
-// MARK: - A window's controllers
+    // MARK: Storyboards
 
-private nonisolated(unsafe) var contentViewControllerKey: UInt8 = 0
+    /// The storyboard the controller came from.
+    @objc var storyboard: NSStoryboard? { controllerStoryboard }
 
-@objc(NSWindowControllers) @implementation
-extension NSWindow {
-    /// The controller whose view is the content view. Setting it makes its view the content view, sizes the window to
-    /// that view, and puts the controller between the view and the window in the responder chain.
-    @objc var contentViewController: NSViewController? {
-        get { objc_getAssociatedObject(self, &contentViewControllerKey) as? NSViewController }
-        set {
-            let old = contentViewController
-            guard newValue !== old else { return }
-            if let old, old.nextResponder === self { old.nextResponder = nil }
-            objc_setAssociatedObject(self, &contentViewControllerKey, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
-            guard let newValue else { return }
-            let view = newValue.view
-            let size = view.frame.size
-            if size.width > 0, size.height > 0 { setContentSize(size) }
-            contentView = view
-            view.nextResponder = newValue
-            newValue.nextResponder = self
-            if let title = newValue.title { self.title = title }
-        }
+    /// Performs the segue of the identifier; a window controller from this storyboard keeps none.
+    @objc(performSegueWithIdentifier:sender:) func performSegue(withIdentifier identifier: NSStoryboardSegue.Identifier, sender: Any?) {
+        NSException(name: .invalidArgumentException, reason: "\(self) has no segue with identifier '\(identifier)'").raise()
+    }
+    /// Told before a segue from this controller is performed.
+    @objc(prepareForSegue:sender:) func prepare(for segue: NSStoryboardSegue, sender: Any?) {}
+    /// Whether the segue should be performed: yes.
+    @objc(shouldPerformSegueWithIdentifier:sender:)
+    func shouldPerformSegue(withIdentifier identifier: NSStoryboardSegue.Identifier, sender: Any?) -> Bool { true }
+
+    /// Takes the storyboard outlet a scene's nib connects.
+    final func receiveOutlet(_ label: String, _ value: AnyObject?) -> Bool {
+        guard label == "storyboard" else { return false }
+        controllerStoryboard = value as? NSStoryboard
+        return true
     }
 
+    /// Finishes a controller made from a storyboard scene: its window is loaded.
+    final func storyboardDidLoadWindow() {
+        nibLoaded = true
+        controllerWindow?.windowController = self
+        windowDidLoad()
+    }
 }
+
+extension NSWindowController: NibOutletReceiving {}
 #endif
