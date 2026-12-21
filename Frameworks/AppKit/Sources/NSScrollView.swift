@@ -50,6 +50,12 @@ final class ScrollState {
 extension NSScrollView {
     @nonobjc final let scrollState = ScrollState()
 
+    /// Makes a scroll view from an archive, with the clip view of a new one.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        setUpClip()
+    }
+
     @objc(initWithFrame:) override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
         setUpClip()
