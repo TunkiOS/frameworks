@@ -1,0 +1,243 @@
+import Foundation
+
+@objc @implementation
+extension NSEntityDescription {
+    @nonobjc final fileprivate unowned(unsafe) var owningModel: NSManagedObjectModel?
+    @nonobjc final fileprivate unowned(unsafe) var parentEntity: NSEntityDescription?
+    @nonobjc final private var storedClassName: String?
+    @nonobjc final private var storedName: String?
+    @nonobjc final private var storedAbstract = false
+    @nonobjc final private var storedSubentities: [NSEntityDescription] = []
+    @nonobjc final private var storedProperties: [NSPropertyDescription] = []
+    @nonobjc final private var storedUserInfo: [AnyHashable: Any]?
+    @nonobjc final private var storedVersionHashModifier: String?
+    @nonobjc final private var storedRenamingIdentifier: String?
+    @nonobjc final private var storedIndexes: [NSFetchIndexDescription] = []
+    @nonobjc final private var storedUniquenessConstraints: [[Any]] = []
+    @nonobjc final private var storedCompoundIndexes: [[Any]] = []
+    @nonobjc final private var storedSpotlightExpression = NSExpression(forConstantValue: nil)
+    /// The properties as handed out to fast enumeration, kept alive while it runs.
+    @nonobjc final private var enumeratedProperties: NSArray = []
+
+    @objc(entityForName:inManagedObjectContext:)
+    class func entity(forEntityName entityName: String, in context: NSManagedObjectContext) -> NSEntityDescription? {
+        fatalError("not implemented")
+    }
+
+    @objc(insertNewObjectForEntityForName:inManagedObjectContext:)
+    class func insertNewObject(forEntityName entityName: String, into context: NSManagedObjectContext) -> NSManagedObject {
+        fatalError("not implemented")
+    }
+
+    /// The model the entity belongs to. It is not retained; an entity in no model reports nil to
+    /// Objective-C callers.
+    @objc(managedObjectModel)
+    unowned(unsafe) var managedObjectModel: NSManagedObjectModel { unsafeBitCast(owningModel, to: NSManagedObjectModel.self) }
+
+    // QUIRK: the class name of a new entity is NSManagedObject, and setting nil restores it.
+    // Observed on macOS 27 by reading managedObjectClassName of a new NSEntityDescription, before
+    // and after naming it; pinned by the "descriptions" block of Tests/main.swift.
+    /// The name of the class of the entity's objects.
+    @objc(managedObjectClassName)
+    var managedObjectClassName: String! {
+        get { storedClassName ?? "NSManagedObject" }
+        set { storedClassName = newValue }
+    }
+
+    /// The entity's name, unique within its model.
+    @objc(name)
+    var name: String? {
+        get { storedName }
+        set { storedName = newValue }
+    }
+
+    /// Whether the entity has no objects of its own, only those of its subentities.
+    @objc(abstract)
+    var isAbstract: Bool {
+        @objc(isAbstract) get { storedAbstract }
+        set { storedAbstract = newValue }
+    }
+
+    /// The subentities keyed by name.
+    @objc(subentitiesByName)
+    var subentitiesByName: [String : NSEntityDescription] {
+        NSEntityDescription.keyedByName(storedSubentities) { $0.storedName }
+    }
+
+    /// The entities that inherit from this one. Setting them makes this entity their superentity.
+    @objc(subentities)
+    var subentities: [NSEntityDescription] {
+        get { storedSubentities }
+        set {
+            for entity in storedSubentities where entity.parentEntity === self { entity.parentEntity = nil }
+            storedSubentities = newValue
+            for entity in newValue { entity.parentEntity = self }
+        }
+    }
+
+    /// The entity this one inherits from; not retained.
+    @objc(superentity)
+    unowned(unsafe) var superentity: NSEntityDescription? { parentEntity }
+
+    /// The properties keyed by name.
+    @objc(propertiesByName)
+    var propertiesByName: [String : NSPropertyDescription] {
+        NSEntityDescription.keyedByName(storedProperties) { $0.name }
+    }
+
+    /// The entity's properties. Setting them makes this entity their owner.
+    @objc(properties)
+    var properties: [NSPropertyDescription] {
+        get { storedProperties }
+        set {
+            for property in storedProperties where property.ownerEntity === self { property.ownerEntity = nil }
+            storedProperties = newValue
+            for property in newValue { property.ownerEntity = self }
+        }
+    }
+
+    /// Application-defined information kept with the entity.
+    @objc(userInfo)
+    var userInfo: [AnyHashable : Any]? {
+        get { storedUserInfo }
+        set { storedUserInfo = newValue }
+    }
+
+    /// The attributes keyed by name.
+    @objc(attributesByName)
+    var attributesByName: [String : NSAttributeDescription] {
+        NSEntityDescription.keyedByName(storedProperties.compactMap { $0 as? NSAttributeDescription }) { $0.name }
+    }
+
+    /// The relationships keyed by name.
+    @objc(relationshipsByName)
+    var relationshipsByName: [String : NSRelationshipDescription] {
+        NSEntityDescription.keyedByName(storedProperties.compactMap { $0 as? NSRelationshipDescription }) { $0.name }
+    }
+
+    /// The relationships whose destination is the given entity.
+    @objc(relationshipsWithDestinationEntity:)
+    func relationships(forDestination entity: NSEntityDescription) -> [NSRelationshipDescription] {
+        storedProperties.compactMap { $0 as? NSRelationshipDescription }.filter { $0.destinationEntity === entity }
+    }
+
+    /// Whether this entity is the given one or inherits from it.
+    @objc(isKindOfEntity:)
+    func isKindOf(entity: NSEntityDescription) -> Bool {
+        var current: NSEntityDescription? = self
+        while let candidate = current {
+            if candidate === entity { return true }
+            current = candidate.parentEntity
+        }
+        return false
+    }
+
+    @objc(versionHash)
+    var versionHash: Data { fatalError("not implemented") }
+
+    /// A string mixed into the version hash, to tell apart versions with the same structure.
+    @objc(versionHashModifier)
+    var versionHashModifier: String? {
+        get { storedVersionHashModifier }
+        set { storedVersionHashModifier = newValue }
+    }
+
+    /// The entity's name in the previous model version, for migration.
+    @objc(renamingIdentifier)
+    var renamingIdentifier: String? {
+        get { storedRenamingIdentifier }
+        set { storedRenamingIdentifier = newValue }
+    }
+
+    /// The fetch indexes of the entity. Setting them makes this entity their owner.
+    @objc(indexes)
+    var indexes: [NSFetchIndexDescription] {
+        get { storedIndexes }
+        set {
+            for index in storedIndexes where index.ownerEntity === self { index.ownerEntity = nil }
+            storedIndexes = newValue
+            for index in newValue { index.ownerEntity = self }
+        }
+    }
+
+    /// Sets of property names whose values together must be unique among the entity's objects.
+    @objc(uniquenessConstraints)
+    var uniquenessConstraints: [[Any]] {
+        get { storedUniquenessConstraints }
+        set { storedUniquenessConstraints = newValue }
+    }
+
+    /// Sets of properties indexed together, the older form of indexes.
+    @objc(compoundIndexes)
+    var compoundIndexes: [[Any]] {
+        get { storedCompoundIndexes }
+        set { storedCompoundIndexes = newValue }
+    }
+
+    /// The expression that gives an object's display name in Spotlight.
+    @objc(coreSpotlightDisplayNameExpression)
+    var coreSpotlightDisplayNameExpression: NSExpression {
+        get { storedSpotlightExpression }
+        set { storedSpotlightExpression = newValue }
+    }
+
+    @objc(encodeWithCoder:)
+    func encode(with coder: NSCoder) {
+        fatalError("not implemented")
+    }
+
+    @objc(initWithCoder:)
+    public required init?(coder: NSCoder) {
+        fatalError("not implemented")
+    }
+
+    /// Creates an unnamed entity with no properties.
+    // Required so that copies can be made with `type(of: self).init()`; kept out of the public
+    // Swift API by the SPI group, where NSObject's initializer already serves.
+    @_spi(CoreDataCopying) @objc(init) public required override init() {
+        super.init()
+    }
+
+    /// An entity with the same settings and copies of the properties, in no model and with no
+    /// sub- or superentities.
+    @objc(copyWithZone:)
+    func copy(with zone: NSZone? = nil) -> Any {
+        let copy = type(of: self).init()
+        copy.storedClassName = storedClassName
+        copy.storedName = storedName
+        copy.storedAbstract = storedAbstract
+        copy.properties = storedProperties.map { $0.copy() as! NSPropertyDescription }
+        copy.storedUserInfo = storedUserInfo
+        copy.storedVersionHashModifier = storedVersionHashModifier
+        copy.storedRenamingIdentifier = storedRenamingIdentifier
+        copy.indexes = storedIndexes.map { $0.copy() as! NSFetchIndexDescription }
+        copy.storedUniquenessConstraints = storedUniquenessConstraints
+        copy.storedCompoundIndexes = storedCompoundIndexes
+        copy.storedSpotlightExpression = storedSpotlightExpression
+        return copy
+    }
+
+    /// Enumerates the entity's properties.
+    @objc(countByEnumeratingWithState:objects:count:)
+    func countByEnumerating(with state: UnsafeMutablePointer<NSFastEnumerationState>, objects buffer: AutoreleasingUnsafeMutablePointer<AnyObject?>, count len: UInt) -> UInt {
+        if state.pointee.state == 0 { enumeratedProperties = storedProperties as NSArray }
+        return UInt(enumeratedProperties.countByEnumerating(with: state, objects: buffer, count: Int(len)))
+    }
+}
+
+extension NSEntityDescription {
+    /// The model the entity belongs to, or nil.
+    @nonobjc final var ownerModel: NSManagedObjectModel? {
+        get { owningModel }
+        set { owningModel = newValue }
+    }
+
+    /// Items keyed by their names, leaving out unnamed ones.
+    @nonobjc static func keyedByName<Item>(_ items: [Item], name: (Item) -> String?) -> [String: Item] {
+        var result: [String: Item] = [:]
+        for item in items {
+            if let key = name(item) { result[key] = item }
+        }
+        return result
+    }
+}
