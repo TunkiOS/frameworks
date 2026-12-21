@@ -1415,11 +1415,13 @@ extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Sel
 }
 @available(macOS 14.0, *)
 extension AppKit::NSImage {
-  convenience public init(resource: DeveloperToolsSupport::ImageResource) { fatalError("not implemented") }
+  /// The image the resource names in its bundle; the program stops if there is none.
+  convenience public init(resource: DeveloperToolsSupport::ImageResource) { self.init(_compatReplacedBy: resolvedImage(resource)) }
 }
 @available(macOS 10.9, *)
 extension AppKit::NSImage : Swift::_ExpressibleByImageLiteral {
-  @nonobjc required convenience public init(imageLiteralResourceName name: Swift::String) { fatalError("not implemented") }
+  /// The shared image of the name, as NSImage(named:) gives it; the program stops if there is none.
+  @nonobjc required convenience public init(imageLiteralResourceName name: Swift::String) { self.init(_compatReplacedBy: literalImage(name)) }
 }
 public typealias _ImageLiteralType = AppKit::NSImage
 @available(macOS 14.0, *)
@@ -1430,7 +1432,15 @@ extension AppKit::NSMenuItemBadge {
 }
 @available(macOS 15.0, *)
 extension AppKit::NSMenuItemBadge : Swift::Codable {
-  required convenience public init(from decoder: any Swift::Decoder) throws { fatalError("not implemented") }
+  /// Reads a badge archived with Codable: its count and type, or its text.
+  required convenience public init(from decoder: any Swift::Decoder) throws {
+    let archive = try MenuItemBadgeArchive(from: decoder)
+    if archive.isText, let text = archive.stringValue {
+      self.init(string: text)
+    } else {
+      self.init(count: archive.itemCount, type: archive.type)
+    }
+  }
   public func encode(to encoder: any Swift::Encoder) throws { fatalError("not implemented") }
 }
 @available(macOS 27.0, *)
@@ -1846,7 +1856,8 @@ extension Foundation::AttributedString.CoreText::AdaptiveImageGlyph {
 }
 @available(macOS 15.0, iOS 18.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, *)
 extension AppKit::NSAdaptiveImageGlyph {
-  convenience public init(_ adaptiveImageGlypth: Foundation::AttributedString.CoreText::AdaptiveImageGlyph) { fatalError("not implemented") }
+  /// A glyph of the same image content.
+  convenience public init(_ adaptiveImageGlypth: Foundation::AttributedString.CoreText::AdaptiveImageGlyph) { self.init(imageContent: adaptiveImageGlypth.imageContent) }
 }
 @available(macOS 15.0, iOS 18.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, *)
 extension Foundation::AttributeScopes.AppKit::AppKitAttributes {
@@ -1869,7 +1880,8 @@ extension Foundation::AttributeScopes.AppKit::AppKitAttributes {
 }
 @available(macOS 14.0, *)
 extension AppKit::NSColor {
-  convenience public init(resource: DeveloperToolsSupport::ColorResource) { fatalError("not implemented") }
+  /// The color the resource names in its bundle; the program stops if there is none.
+  convenience public init(resource: DeveloperToolsSupport::ColorResource) { self.init(_compatReplacedBy: resolvedColor(resource)) }
 }
 @available(macOS 10.9, *)
 extension AppKit::NSColor : Swift::_ExpressibleByColorLiteral {
@@ -3725,16 +3737,40 @@ extension AppKit::NSImageView {
 }
 extension AppKit::NSPopUpButton {
   @available(macOS 10.10, *)
-  @_alwaysEmitIntoClient @_Concurrency::MainActor @preconcurrency internal func _configurePullDown(title: Swift::String?, image: AppKit::NSImage?, pullDownMenu: AppKit::NSMenu) { fatalError("not implemented") }
+  @_alwaysEmitIntoClient @_Concurrency::MainActor @preconcurrency internal func _configurePullDown(title: Swift::String?, image: AppKit::NSImage?, pullDownMenu: AppKit::NSMenu) {
+    // The item shown over the menu is the button's own, so that every item of the menu is a command.
+    pullsDown = true
+    menu = pullDownMenu
+    let shown = AppKit::NSMenuItem(title: title ?? "", action: nil, keyEquivalent: "")
+    shown.image = image
+    if let cell = cell as? AppKit::NSPopUpButtonCell {
+      cell.usesItemFromMenu = false
+      cell.menuItem = shown
+    }
+  }
   @available(macOS 10.10, *)
   @backDeployed(before: macOS 15.0)
-  @_Concurrency::MainActor @preconcurrency convenience public init(title: Swift::String, image: AppKit::NSImage? = nil, pullDownMenu: AppKit::NSMenu) { fatalError("not implemented") }
+  /// A pull-down button that shows the title and image over the menu's commands.
+  @_Concurrency::MainActor @preconcurrency convenience public init(title: Swift::String, image: AppKit::NSImage? = nil, pullDownMenu: AppKit::NSMenu) {
+    self.init(frame: .zero, pullsDown: true)
+    _configurePullDown(title: title, image: image, pullDownMenu: pullDownMenu)
+  }
   @available(macOS 10.10, *)
   @backDeployed(before: macOS 15.0)
-  @_Concurrency::MainActor @preconcurrency convenience public init(image: AppKit::NSImage, pullDownMenu: AppKit::NSMenu) { fatalError("not implemented") }
+  /// A pull-down button that shows the image over the menu's commands.
+  @_Concurrency::MainActor @preconcurrency convenience public init(image: AppKit::NSImage, pullDownMenu: AppKit::NSMenu) {
+    self.init(frame: .zero, pullsDown: true)
+    _configurePullDown(title: nil, image: image, pullDownMenu: pullDownMenu)
+  }
   @available(macOS 10.10, *)
   @backDeployed(before: macOS 15.0)
-  @_Concurrency::MainActor @preconcurrency convenience public init(popUpMenu: AppKit::NSMenu, target: Swift::AnyObject?, action: ObjectiveC::Selector?) { fatalError("not implemented") }
+  /// A pop-up button of the menu that sends the action to the target.
+  @_Concurrency::MainActor @preconcurrency convenience public init(popUpMenu: AppKit::NSMenu, target: Swift::AnyObject?, action: ObjectiveC::Selector?) {
+    self.init(frame: .zero, pullsDown: false)
+    menu = popUpMenu
+    self.target = target
+    self.action = action
+  }
 }
 @available(macOS 27.0, *)
 extension AppKit::NSPopUpButtonCell {
