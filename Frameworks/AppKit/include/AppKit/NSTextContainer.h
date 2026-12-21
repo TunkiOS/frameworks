@@ -1,0 +1,48 @@
+#import <Foundation/Foundation.h>
+#import <AppKit/AppKitPlaceholderTypes.h>
+#import <AppKit/NSText.h>
+
+NS_ASSUME_NONNULL_BEGIN
+
+/// A region that text flows into: a rectangle of a given size, less any
+/// excluded paths, with padding at the line ends. A layout manager fills its
+/// containers one after another. A container shows in a text view.
+@interface NSTextContainer : NSObject <NSSecureCoding>
+
+/// Makes a container of the size.
+- (instancetype)initWithSize:(CGSize)size NS_DESIGNATED_INITIALIZER;
+/// Makes a container of the size that has no limit: ten million points each way.
+- (instancetype)init;
+- (instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
+/// The width and height of the region. Changing it tells the layout manager.
+@property CGSize size;
+/// The older name of the size.
+@property NSSize containerSize;
+/// Makes a container of the size.
+- (instancetype)initWithContainerSize:(NSSize)aContainerSize;
+/// What happens to a line that does not fit.
+@property NSLineBreakMode lineBreakMode;
+/// Paths text must stay out of, in the container's coordinates.
+@property (copy) NSArray<NSBezierPath *> *exclusionPaths;
+/// The space kept free at both ends of every line: five points to begin with.
+@property CGFloat lineFragmentPadding;
+/// The most lines the container takes; zero for no limit.
+@property NSUInteger maximumNumberOfLines;
+/// The part of a proposed line rectangle that text may use: the rectangle cut to the container and its left-most free piece (right-most for right-to-left text), with the rest of the line, if any is free, in `remainingRect`. An empty rectangle if the line does not fit.
+- (CGRect)lineFragmentRectForProposedRect:(CGRect)proposedRect atIndex:(NSUInteger)characterIndex writingDirection:(NSWritingDirection)baseWritingDirection remainingRect:(nullable CGRect *)remainingRect;
+/// Whether the container is a plain rectangle: it has no exclusion paths.
+@property (readonly, getter=isSimpleRectangularTextContainer) BOOL simpleRectangularTextContainer;
+/// Whether the width follows the width of the text view.
+@property BOOL widthTracksTextView;
+/// Whether the height follows the height of the text view.
+@property BOOL heightTracksTextView;
+/// The text view that shows the container, not retained.
+@property (weak, nullable) NSTextView *textView;
+/// The layout manager that fills the container, not retained.
+@property (weak, nullable) NSLayoutManager *layoutManager;
+/// Gives the container another layout manager, which takes its place in the text storage's list, and hands this one's text to it.
+- (void)replaceLayoutManager:(NSLayoutManager *)newLayoutManager NS_SWIFT_NAME(replaceLayoutManager(_:));
+
+@end
+
+NS_ASSUME_NONNULL_END
