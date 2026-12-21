@@ -150,8 +150,14 @@ extension AppKit::NSHorizontalDirection {
   nonisolated public static var allCases: [AppKit::NSVerticalDirection] {
     get { [.up, .down] }
   }
+  /// 0 for up, 1 for down.
   public var rawValue: Swift::Int8 {
-    get { fatalError("not implemented") }
+    get {
+      switch self {
+      case .up: 0
+      case .down: 1
+      }
+    }
   }
 }
 extension AppKit::NSVerticalDirection.AppKit::Set {
