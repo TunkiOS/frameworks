@@ -5932,8 +5932,9 @@ extension AppKit::NSPasteboard {
     public var postalAddresses: [DataDetection::DDMatchPostalAddress] {
     get { list(\.postalAddresses) }
   }
+    /// The calendar events found.
     public var calendarEvents: [DataDetection::DDMatchCalendarEvent] {
-    get { fatalError("not implemented") }
+    get { list(\.calendarEvents) }
   }
     public var shipmentTrackingNumbers: [DataDetection::DDMatchShipmentTrackingNumber] {
     get { fatalError("not implemented") }
