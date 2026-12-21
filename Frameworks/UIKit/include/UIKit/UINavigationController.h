@@ -12,6 +12,11 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)navigationController:(UINavigationController *)navigationController willShowViewController:(UIViewController *)viewController animated:(BOOL)animated;
 /// Called once the controller's view is shown.
 - (void)navigationController:(UINavigationController *)navigationController didShowViewController:(UIViewController *)viewController animated:(BOOL)animated;
+@optional
+- (NSInteger)navigationControllerPreferredInterfaceOrientationForPresentation:(id)a0;
+- (NSUInteger)navigationControllerSupportedInterfaceOrientations:(id)a0;
+- (id)navigationController:(id)a0 animationControllerForOperation:(NSInteger)a1 fromViewController:(id)a2 toViewController:(id)a3;
+- (id)navigationController:(id)a0 interactionControllerForAnimationController:(id)a1;
 @end
 
 /// Keeps a stack of controllers as its children and shows the top one's view
