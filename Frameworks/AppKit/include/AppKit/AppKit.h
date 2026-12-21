@@ -26,6 +26,7 @@
 #import <AppKit/NSResponder.h>
 #import <AppKit/NSScreen.h>
 #import <AppKit/NSStackView.h>
+#import <AppKit/NSVisualEffectView.h>
 #import <AppKit/NSStringDrawing.h>
 #import <AppKit/NSText.h>
 #import <AppKit/NSTextAttachment.h>
