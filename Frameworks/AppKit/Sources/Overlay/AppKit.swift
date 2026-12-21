@@ -3027,18 +3027,7 @@ extension AppKit::NSSplitView {
       return Notification(name: name, object: message.splitView, userInfo: info.isEmpty ? nil : info)
     }
   }
-    public var dividerIndex: Swift::Int? {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public var userResize: Swift::Bool {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public init(splitView: AppKit::NSSplitView, dividerIndex: Swift::Int? = nil, userResize: Swift::Bool? = nil) { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSSplitView.AppKit::WillResizeSubviewsMessage? { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSSplitView.AppKit::WillResizeSubviewsMessage) -> Foundation::Notification { fatalError("not implemented") }
-  }
+  /// The typed form of `NSSplitViewDidResizeSubviewsNotification`: what the notification carries, as properties.
   public struct DidResizeSubviewsMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = AppKit::NSSplitView
     public static var name: Foundation::Notification.Foundation::Name {
