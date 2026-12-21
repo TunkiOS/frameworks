@@ -71,7 +71,6 @@ extension NSWindow {
     @nonobjc final var backingIsStale = true
     private var windowBackground: NSColor?
     private weak var windowFirstResponder: NSResponder?
-    private var windowInitialFirstResponder: NSView?
     private var windowNumberValue = -1
     private var windowVisible = false
     private var windowMiniaturized = false
@@ -307,7 +306,7 @@ extension NSWindow {
         guard !windowVisible else { return }
         if windowNumberValue < 0 { windowNumberValue = WindowRegistry.number(for: self) }
         windowVisible = true
-        if windowFirstResponder == nil, let initial = windowInitialFirstResponder { _ = makeFirstResponder(initial) }
+        if windowFirstResponder == nil, let initial = initialFirstResponder { _ = makeFirstResponder(initial) }
     }
     /// Shows the window; there is no stacking order to put it at the back of.
     @objc(orderBack:) func orderBack(_ sender: Any?) { orderFront(sender) }
@@ -429,10 +428,7 @@ extension NSWindow {
     }
 
     /// The view that takes focus when the window is first shown.
-    @objc var initialFirstResponder: NSView? {
-        get { windowInitialFirstResponder }
-        set { windowInitialFirstResponder = newValue }
-    }
+    @objc weak var initialFirstResponder: NSView?
 
     /// A view is about to leave the window: if it holds first responder, the window takes it back.
     final func viewWillLeave(_ view: NSView) {
