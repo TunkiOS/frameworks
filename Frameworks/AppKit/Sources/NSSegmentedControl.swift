@@ -9,6 +9,12 @@ extension NSSegmentedControl {
     private var segmentedCell: NSSegmentedCell? { cell as? NSSegmentedCell }
     /// The segment the mouse went down in, while it is down.
     @nonobjc private final var trackedSegment: Int?
+    private var segmentRole = NSSegmentedControl.Role(rawValue: 0)!
+    private var segmentSpringLoaded = false
+    private var segmentBezelColor: NSColor?
+    private var segmentSharing = NSSegmentedControl.Distribution.fill
+    private var segmentCompression: [NSUserInterfaceCompressionOptions] = []
+    private var segmentBorderShape = NSControl.BorderShape.automatic
 
     /// A control with a text segment for each label.
     @objc(segmentedControlWithLabels:trackingMode:target:action:) class func segmentedControl(labels: [String], trackingMode: NSSegmentedControl.SwitchTracking, target: Any?, action: Selector?) -> NSSegmentedControl {
@@ -96,6 +102,76 @@ extension NSSegmentedControl {
     @objc(setTag:forSegment:) func setTag(_ tag: Int, forSegment segment: Int) { segmentedCell?.setTag(tag, forSegment: segment) }
     /// A segment's tag.
     @objc(tagForSegment:) func tag(forSegment segment: Int) -> Int { segmentedCell?.tag(forSegment: segment) ?? 0 }
+
+    // MARK: Further settings
+
+    /// Sets whether a segment shows that it has a menu.
+    @objc(setShowsMenuIndicator:forSegment:) func setShowsMenuIndicator(_ showsMenuIndicator: Bool, forSegment segment: Int) {
+        segmentedCell?.segmentRecord(segment)?.showsMenuIndicator = showsMenuIndicator
+        needsDisplay = true
+    }
+    /// Whether a segment shows that it has a menu.
+    @objc(showsMenuIndicatorForSegment:) func showsMenuIndicator(forSegment segment: Int) -> Bool {
+        segmentedCell?.segmentRecord(segment)?.showsMenuIndicator ?? false
+    }
+    /// What the control is used for.
+    @objc var role: NSSegmentedControl.Role {
+        get { segmentRole }
+        set { segmentRole = newValue }
+    }
+    /// Whether a resting drag clicks a segment.
+    @objc(springLoaded) var isSpringLoaded: Bool {
+        @objc(isSpringLoaded) get { segmentSpringLoaded }
+        set { segmentSpringLoaded = newValue }
+    }
+    /// The pressure on the selected segment of an accelerator control; nothing is pressed outside a click.
+    /// QUIRK: asking a control in another tracking mode raises NSGenericException; observed on macOS 27.0.1, pinned by ControlFillTests.
+    @objc var doubleValueForSelectedSegment: Double {
+        guard trackingMode == .momentaryAccelerator else {
+            NSException(name: .genericException, reason: "-doubleValueForSelectedSegment is only valid for trackingMode=NSSegmentSwitchTrackingMomentaryAccelerator", userInfo: nil).raise()
+            return 0
+        }
+        return trackedSegment == nil ? 0 : 1
+    }
+    /// The selected segment's bezel color.
+    @objc var selectedSegmentBezelColor: NSColor? {
+        get { segmentBezelColor }
+        set { segmentBezelColor = newValue?.copy() as? NSColor; needsDisplay = true }
+    }
+    /// Sets a segment's content alignment.
+    @objc(setAlignment:forSegment:) func setAlignment(_ alignment: NSTextAlignment, forSegment segment: Int) {
+        segmentedCell?.segmentRecord(segment)?.alignment = alignment
+        needsDisplay = true
+    }
+    /// A segment's content alignment.
+    /// QUIRK: a segment that does not exist answers centered; observed on macOS 27.0.1, pinned by ControlFillTests.
+    @objc(alignmentForSegment:) func alignment(forSegment segment: Int) -> NSTextAlignment {
+        segmentedCell?.segmentRecord(segment)?.alignment ?? .center
+    }
+    /// How the segments share the width.
+    @objc var segmentDistribution: NSSegmentedControl.Distribution {
+        get { segmentSharing }
+        set { segmentSharing = newValue; needsDisplay = true; invalidateIntrinsicContentSize() }
+    }
+    /// Keeps the options.
+    @objc(compressWithPrioritizedCompressionOptions:) func compress(withPrioritizedCompressionOptions prioritizedOptions: [NSUserInterfaceCompressionOptions]) {
+        segmentCompression = prioritizedOptions
+        invalidateIntrinsicContentSize()
+    }
+    /// The width the segments need side by side, and the control's height.
+    @objc(minimumSizeWithPrioritizedCompressionOptions:) func minimumSize(withPrioritizedCompressionOptions prioritizedOptions: [NSUserInterfaceCompressionOptions]) -> NSSize {
+        let size = intrinsicContentSize
+        return NSSize(width: max(size.width, 0), height: max(size.height, 0))
+    }
+    /// The options last given, together.
+    @objc var activeCompressionOptions: NSUserInterfaceCompressionOptions {
+        NSUserInterfaceCompressionOptions(compressionOptions: Set(segmentCompression))
+    }
+    /// The shape of the border.
+    @objc var borderShape: NSControl.BorderShape {
+        get { segmentBorderShape }
+        set { segmentBorderShape = newValue; needsDisplay = true }
+    }
     // MARK: Mouse
 
     /// The segment under a point in the control, if it is one the user can press.
