@@ -193,7 +193,7 @@ def main():
     parser.add_argument("--framework", action="append", help="limit to this framework")
     parser.add_argument("--target", action="append", choices=list(sdk.TARGETS))
     parser.add_argument("--out", type=pathlib.Path, default=ROOT / ".build/abi-inventory")
-    parser.add_argument("--reports", type=pathlib.Path, default=ROOT,
+    parser.add_argument("--reports", type=pathlib.Path, default=ROOT / "docs",
                         help="where `report` writes the tables")
     parser.add_argument("--consumer", type=pathlib.Path,
                         help="JSON naming the classes and protocols another implementation "
