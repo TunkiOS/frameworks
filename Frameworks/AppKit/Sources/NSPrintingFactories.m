@@ -65,5 +65,13 @@ NS_ASSUME_NONNULL_BEGIN
 }
 
 @end
+
+@implementation NSPrinter (NSPrinterDomainFactory)
+
++ (nullable NSPrinter *)printerWithName:(NSString *)name domain:(nullable NSString *)domain includeUnavailable:(BOOL)flag {
+    return [self _appKitPrinterWithName:name];
+}
+
+@end
 NS_ASSUME_NONNULL_END
 #endif
