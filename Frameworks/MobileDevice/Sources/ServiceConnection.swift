@@ -3,19 +3,20 @@ import MobileDevicePrivate
 
 /// A connection to a service on a device: the object behind an `AMDServiceConnectionRef`.
 final class ServiceConnectionObject: NSObject, @unchecked Sendable {
-    private let state = NSCondition()
-    private var service: OpaquePointer?
-    /// How many calls are using the service handle right now.
-    private var active = 0
-    /// Keeps the device, and so its multiplexer connection, open.
-    private let device: DeviceObject
+    private let lock = NSLock()
+    /// The library's connection; a call holds it while it runs, so it is freed once the last call returns.
+    private var service: ServiceClient?
+    /// The service's name, so that it can be started again.
+    let name: String
+    /// The device the service runs on.
+    let device: DeviceObject
     /// The program's end of a socket pair, and ours, which two threads join to the service.
     private var programSocket: Int32 = -1
     private var bridgeSocket: Int32 = -1
     private var bridging = false
 
-    init(service: OpaquePointer, device: DeviceObject) {
-        (self.service, self.device) = (service, device)
+    init(service: ServiceClient, name: String, device: DeviceObject) {
+        (self.service, self.name, self.device) = (service, name, device)
         super.init()
         References.register(self)
     }
@@ -25,68 +26,68 @@ final class ServiceConnectionObject: NSObject, @unchecked Sendable {
         invalidate()
     }
 
-    /// Takes the service handle for a call; nil once the connection is closed.
-    private func begin() -> OpaquePointer? {
-        state.lock()
-        defer { state.unlock() }
-        guard let service else { return nil }
-        active += 1
-        return service
-    }
-
-    private func end() {
-        state.lock()
-        active -= 1
-        state.broadcast()
-        state.unlock()
-    }
+    private var current: ServiceClient? { lock.withLock { service } }
 
     /// Sends all the bytes; how many went, or -1.
     func send(_ bytes: UnsafeRawPointer, count: Int) -> Int {
-        guard let backend = Libraries.backend, let service = begin() else { return -1 }
-        defer { end() }
+        guard let service = current else { return -1 }
         var done = 0
         while done < count {
-            let (status, sent) = backend.serviceSend(service, bytes: bytes + done, count: UInt32(min(count - done, 1 << 20)))
-            guard status == 0, sent > 0 else { return done > 0 ? done : -1 }
-            done += Int(sent)
+            guard let sent = service.send(bytes + done, count: count - done), sent > 0 else { return done > 0 ? done : -1 }
+            done += sent
         }
         return done
     }
 
     /// Waits up to `timeout` milliseconds for bytes: how many came, 0 on a timeout, or -1.
     func receive(into buffer: UnsafeMutableRawPointer, count: Int, timeout: UInt32) -> Int {
-        guard let backend = Libraries.backend, let service = begin() else { return -1 }
-        defer { end() }
-        let (status, received) = backend.serviceReceive(service, into: buffer, count: UInt32(min(count, 1 << 20)), timeout: timeout)
-        if status == serviceTimeoutStatus { return 0 }
-        return status == 0 ? Int(received) : -1
+        current?.receive(into: buffer, count: count, timeout: timeout) ?? -1
     }
 
     /// A descriptor on which the program reads and writes the service's bytes.
     func socket() -> Int32 {
-        state.lock()
-        defer { state.unlock() }
+        lock.lock()
+        defer { lock.unlock() }
         if programSocket >= 0 { return programSocket }
         var pair: [Int32] = [-1, -1]
         guard service != nil, socketpair(AF_UNIX, SOCK_STREAM, 0, &pair) == 0 else { return -1 }
         (programSocket, bridgeSocket, bridging) = (pair[0], pair[1], true)
+        Self.tableLock.withLock { Self.bySocket[pair[0]] = Weak(self) }
         for towardDevice in [true, false] {
             Thread.detachNewThread { [self] in pump(towardDevice: towardDevice) }
         }
         return programSocket
     }
 
-    private var isBridging: Bool {
-        state.lock()
-        defer { state.unlock() }
-        return bridging
+    private final class Weak {
+        weak var connection: ServiceConnectionObject?
+        init(_ connection: ServiceConnectionObject) { self.connection = connection }
     }
+
+    /// The connections by the descriptor `socket()` gave the program.
+    nonisolated(unsafe) private static var bySocket: [Int32: Weak] = [:]
+    private static let tableLock = NSLock()
+
+    /// The connection whose descriptor for the program is this one.
+    static func find(socket: Int32) -> ServiceConnectionObject? {
+        tableLock.withLock { bySocket[socket]?.connection }
+    }
+
+    /// Starts the same service again, with a session if the device has none,
+    /// for a program whose connection the device closed (it does when a sync
+    /// ends, while the program still holds the connection).
+    func restart() -> ServiceConnectionObject? {
+        if !device.hasSession { _ = device.startSession() }
+        guard let fresh = device.startService(name).connection, fresh.socket() >= 0 else { return nil }
+        return fresh
+    }
+
+    private var isBridging: Bool { lock.withLock { bridging } }
 
     /// Moves bytes between the socket and the service until either closes.
     private func pump(towardDevice: Bool) {
         var buffer = [UInt8](repeating: 0, count: 64 * 1024)
-        let bridge = bridgeSocket
+        let bridge = lock.withLock { bridgeSocket }
         while isBridging {
             if towardDevice {
                 var poller = pollfd(fd: bridge, events: Int16(POLLIN), revents: 0)
@@ -112,23 +113,24 @@ final class ServiceConnectionObject: NSObject, @unchecked Sendable {
     }
 
     private func endBridge() {
-        state.lock()
-        defer { state.unlock() }
-        guard bridging else { return }
-        bridging = false
-        if bridgeSocket >= 0 { close(bridgeSocket) }
-        bridgeSocket = -1
+        lock.withLock {
+            guard bridging else { return }
+            bridging = false
+            if bridgeSocket >= 0 { close(bridgeSocket) }
+            bridgeSocket = -1
+        }
     }
 
-    /// Closes the connection once the calls using it have returned.
+    /// Closes the connection; the library's is freed once the calls using it have returned.
     func invalidate() {
         endBridge()
-        state.lock()
-        let closing = service
-        service = nil
-        while active > 0 { state.wait() }
-        state.unlock()
-        if let closing { Libraries.backend?.serviceFree(closing) }
+        let socket = lock.withLock { () -> Int32 in
+            service = nil
+            return programSocket
+        }
+        if socket >= 0 {
+            Self.tableLock.withLock { if Self.bySocket[socket].map({ $0.connection == nil || $0.connection === self }) == true { Self.bySocket[socket] = nil } }
+        }
     }
 }
 
