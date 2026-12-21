@@ -1,4 +1,5 @@
 import Foundation
+import CoreDataPrivate
 
 @objc @implementation
 extension NSRelationshipDescription {
@@ -61,6 +62,30 @@ extension NSRelationshipDescription {
 }
 
 extension NSRelationshipDescription {
+    /// Archives the relationship's destination and inverse (as objects and by name), counts,
+    /// delete rule and order.
+    @nonobjc final func encodeRelationshipSettings(with coder: NSCoder) {
+        coder.encodeObject(storedDestination, forKey: .destinationEntity)
+        coder.encodeObject(storedDestination?.name, forKey: .destinationEntityName)
+        coder.encodeObject(storedInverse, forKey: .inverseRelationship)
+        coder.encodeObject(storedInverse?.name, forKey: .inverseRelationshipName)
+        coder.encodeInteger(Int(storedMinCount), forKey: .minCount)
+        coder.encodeInteger(Int(storedMaxCount), forKey: .maxCount)
+        coder.encodeInteger(Int(storedDeleteRule.rawValue), forKey: .deleteRule)
+        coder.encodeFlag(storedOrdered, forKey: .isOrdered)
+    }
+
+    /// Reads the settings `encodeRelationshipSettings(with:)` archives. The destination and inverse
+    /// stay unretained: the model that holds them keeps them alive.
+    @nonobjc final func decodeRelationshipSettings(from coder: NSCoder) {
+        storedDestination = coder.decodeDescriptions(.destinationEntity, as: NSEntityDescription.self)
+        storedInverse = coder.decodeDescriptions(.inverseRelationship, as: NSRelationshipDescription.self)
+        storedMinCount = UInt(clamping: coder.decodeInteger(.minCount))
+        storedMaxCount = UInt(clamping: coder.decodeInteger(.maxCount))
+        storedDeleteRule = NSDeleteRule(rawValue: ArchiveLayout.deleteRule(code: Int64(coder.decodeInteger(.deleteRule))).rawValue) ?? .nullifyDeleteRule
+        storedOrdered = coder.decodeFlag(.isOrdered)
+    }
+
     /// Gives another relationship this one's settings.
     @nonobjc final func copyRelationshipSettings(to target: NSRelationshipDescription) {
         target.storedDestination = storedDestination
