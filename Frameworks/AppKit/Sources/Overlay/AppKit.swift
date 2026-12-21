@@ -1390,8 +1390,11 @@ extension AppKit::NSCursor : Swift::__DefaultCustomPlaygroundQuickLookable {
     get { .image(image) }
   }
 }
+/// Starts the application: the Swift form of the C function, which it calls.
 @available(macOS 10.9, *)
-public func NSApplicationMain(_ argc: Swift::Int32, _ argv: Swift::UnsafeMutablePointer<Swift::UnsafeMutablePointer<Swift::CChar>?>) -> Swift::Int32 { fatalError("not implemented") }
+public func NSApplicationMain(_ argc: Swift::Int32, _ argv: Swift::UnsafeMutablePointer<Swift::UnsafeMutablePointer<Swift::CChar>?>) -> Swift::Int32 {
+  AppKit.NSApplicationMain(argc, Swift::UnsafeMutablePointer<Swift::UnsafePointer<Swift::CChar>>(Swift::OpaquePointer(argv)))
+}
 extension AppKit::NSApplicationDelegate {
   @_alwaysEmitIntoClient public static func main() { fatalError("not implemented") }
 }
