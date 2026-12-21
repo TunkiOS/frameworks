@@ -13,6 +13,10 @@ extension NSTextField {
     private var fieldTextBeforeEditing = ""
     private var fieldMaximumLines = 0
     private var fieldPreferredWidth: CGFloat = 0
+    private var fieldTightening = false
+    private var fieldLineBreakStrategy: NSParagraphStyle.LineBreakStrategy = []
+    private var fieldCompletion = true
+    private var fieldCharacterPicker = false
 
     /// Makes an editable field with the frame.
     @objc(initWithFrame:) override init(frame frameRect: NSRect) {
@@ -49,6 +53,14 @@ extension NSTextField {
     @objc(labelWithString:) class func label(string stringValue: String) -> NSTextField {
         let field = NSTextField(frame: .zero)
         field.makeLabel(stringValue, wrapping: false)
+        return field
+    }
+
+    /// A label showing the attributed string.
+    @objc(labelWithAttributedString:) class func label(attributedString attributedStringValue: NSAttributedString) -> NSTextField {
+        let field = NSTextField(frame: .zero)
+        field.makeLabel(attributedStringValue.string, wrapping: false)
+        field.attributedStringValue = attributedStringValue
         return field
     }
 
@@ -277,6 +289,45 @@ extension NSTextField {
     /// Lets the delegate take a command of the field editor first.
     @objc(textView:doCommandBySelector:) func textView(_ textView: NSTextView, doCommandBy commandSelector: Selector) -> Bool {
         delegate?.control?(self, textView: textView, doCommandBy: commandSelector) ?? false
+    }
+
+    // MARK: Text settings
+
+    /// The cell's attributed placeholder.
+    @objc var placeholderAttributedString: NSAttributedString? {
+        get { fieldCell?.placeholderAttributedString }
+        set { fieldCell?.placeholderAttributedString = newValue }
+    }
+    /// Whether the text may be tightened before truncating; kept for the program to read back.
+    @objc var allowsDefaultTighteningForTruncation: Bool {
+        get { fieldTightening }
+        set { fieldTightening = newValue }
+    }
+    /// How lines break; kept for the program to read back.
+    @objc var lineBreakStrategy: NSParagraphStyle.LineBreakStrategy {
+        get { fieldLineBreakStrategy }
+        set { fieldLineBreakStrategy = newValue }
+    }
+    /// Whether completions are offered; none are offered here, the setting is kept.
+    /// QUIRK: yes by default; observed on macOS 27.0.1, pinned by TextKitTests.
+    @objc(automaticTextCompletionEnabled) var isAutomaticTextCompletionEnabled: Bool {
+        @objc(isAutomaticTextCompletionEnabled) get { fieldCompletion }
+        set { fieldCompletion = newValue }
+    }
+    /// Whether a character picker is offered; there is no touch bar here, the setting is kept.
+    @objc var allowsCharacterPickerTouchBarItem: Bool {
+        get { fieldCharacterPicker }
+        set { fieldCharacterPicker = newValue }
+    }
+    /// The cell's setting.
+    @objc var allowsEditingTextAttributes: Bool {
+        get { cell?.allowsEditingTextAttributes ?? false }
+        set { cell?.allowsEditingTextAttributes = newValue }
+    }
+    /// The cell's setting.
+    @objc var importsGraphics: Bool {
+        get { cell?.importsGraphics ?? false }
+        set { cell?.importsGraphics = newValue }
     }
 
     /// Makes a field from an archive, with the text field cell it was archived with.
