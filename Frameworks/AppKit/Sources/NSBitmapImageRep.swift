@@ -1,6 +1,8 @@
 #if os(macOS)
 import Foundation
+import AppKitPrivate
 import CoreGraphics
+import ImageIO
 
 // A bitmap is a buffer of samples. Chunky bitmaps keep a pixel's samples side
 // by side; planar ones have a plane for each sample. The code here lays the
@@ -83,6 +85,46 @@ extension NSBitmapImageRep {
     }
 
     deinit { free(ownedBuffer) }
+
+    // MARK: Image files
+
+    /// The images of image file data as bitmaps.
+    @nonobjc fileprivate static func bitmaps(from data: Data) -> [NSBitmapImageRep] {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return [] }
+        return (0..<CGImageSourceGetCount(source)).compactMap { index in
+            CGImageSourceCreateImageAtIndex(source, index, nil).map { NSBitmapImageRep(cgImage: $0) }
+        }
+    }
+
+    /// Makes a bitmap of the first image in the data.
+    @objc(initWithData:) convenience init?(data: Data) {
+        guard let first = Self.bitmaps(from: data).first, let image = first.cgImage else { return nil }
+        self.init(cgImage: image)
+    }
+
+    /// A bitmap of the first image in the data.
+    @objc(imageRepWithData:) class func imageRep(with data: Data) -> Self? { Self(data: data) }
+
+    /// A bitmap of each image in the data.
+    @objc(imageRepsWithData:) class func imageReps(with data: Data) -> [NSImageRep] { bitmaps(from: data) }
+
+    /// The bitmap written as an image file. ImageIO writes the file, so the kinds are the ones it can write.
+    @objc(representationUsingType:properties:)
+    func representation(using storageType: NSBitmapImageRep.FileType, properties: [NSBitmapImageRep.PropertyKey: Any]) -> Data? {
+        guard let kind = ImageFileType(rawValue: storageType.rawValue), let image = cgImage else { return nil }
+        let data = NSMutableData()
+        guard let destination = CGImageDestinationCreateWithData(data, kind.identifier as CFString, 1, nil) else { return nil }
+        var options: [CFString: Any] = [:]
+        if kind.isLossy, let factor = properties[NSBitmapImageRep.PropertyKey(rawValue: "NSImageCompressionFactor")] as? NSNumber {
+            options[kCGImageDestinationLossyCompressionQuality] = ImageFileType.clampedQuality(factor.doubleValue)
+        }
+        CGImageDestinationAddImage(destination, image, options as CFDictionary)
+        return CGImageDestinationFinalize(destination) ? data as Data : nil
+    }
+
+    /// The bitmap written as a TIFF file.
+    @objc(TIFFRepresentation) var tiffRepresentation: Data? { representation(using: .tiff, properties: [:]) }
+
 
     /// Makes a bitmap of an image's pixels, drawn into a buffer of eight bit RGBA with the color multiplied by the alpha.
     @objc(initWithCGImage:) convenience init(cgImage: CGImage) {
