@@ -31,7 +31,7 @@ extension NSOutlineView {
     }
 
     /// The outline column.
-    @objc weak var outlineTableColumn: NSTableColumn? {
+    @objc unowned(unsafe) var outlineTableColumn: NSTableColumn? {
         get { outlineColumnSet ?? visibleColumns.first }
         set { outlineColumnSet = newValue; tile() }
     }
