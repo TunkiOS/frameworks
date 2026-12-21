@@ -1765,62 +1765,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @implementation NSRotationGestureRecognizer
 @end
 
-@implementation NSLayoutAnchor
-- (nonnull NSLayoutConstraint *)constraintEqualToAnchor:(nonnull NSLayoutAnchor<id> *)anchor { AppKitPlaceholder(__func__); }
-- (nonnull NSLayoutConstraint *)constraintGreaterThanOrEqualToAnchor:(nonnull NSLayoutAnchor<id> *)anchor { AppKitPlaceholder(__func__); }
-- (nonnull NSLayoutConstraint *)constraintLessThanOrEqualToAnchor:(nonnull NSLayoutAnchor<id> *)anchor { AppKitPlaceholder(__func__); }
-- (nonnull NSLayoutConstraint *)constraintEqualToAnchor:(nonnull NSLayoutAnchor<id> *)anchor constant:(CGFloat)c { AppKitPlaceholder(__func__); }
-- (nonnull NSLayoutConstraint *)constraintGreaterThanOrEqualToAnchor:(nonnull NSLayoutAnchor<id> *)anchor constant:(CGFloat)c { AppKitPlaceholder(__func__); }
-- (nonnull NSLayoutConstraint *)constraintLessThanOrEqualToAnchor:(nonnull NSLayoutAnchor<id> *)anchor constant:(CGFloat)c { AppKitPlaceholder(__func__); }
-- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSLayoutXAxisAnchor
-- (nonnull NSLayoutDimension *)anchorWithOffsetToAnchor:(nonnull NSLayoutXAxisAnchor *)otherAnchor { AppKitPlaceholder(__func__); }
-- (nonnull NSLayoutConstraint *)constraintEqualToSystemSpacingAfterAnchor:(nonnull NSLayoutXAxisAnchor *)anchor multiplier:(CGFloat)multiplier { AppKitPlaceholder(__func__); }
-- (nonnull NSLayoutConstraint *)constraintGreaterThanOrEqualToSystemSpacingAfterAnchor:(nonnull NSLayoutXAxisAnchor *)anchor multiplier:(CGFloat)multiplier { AppKitPlaceholder(__func__); }
-- (nonnull NSLayoutConstraint *)constraintLessThanOrEqualToSystemSpacingAfterAnchor:(nonnull NSLayoutXAxisAnchor *)anchor multiplier:(CGFloat)multiplier { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSLayoutYAxisAnchor
-- (nonnull NSLayoutDimension *)anchorWithOffsetToAnchor:(nonnull NSLayoutYAxisAnchor *)otherAnchor { AppKitPlaceholder(__func__); }
-- (nonnull NSLayoutConstraint *)constraintEqualToSystemSpacingBelowAnchor:(nonnull NSLayoutYAxisAnchor *)anchor multiplier:(CGFloat)multiplier { AppKitPlaceholder(__func__); }
-- (nonnull NSLayoutConstraint *)constraintGreaterThanOrEqualToSystemSpacingBelowAnchor:(nonnull NSLayoutYAxisAnchor *)anchor multiplier:(CGFloat)multiplier { AppKitPlaceholder(__func__); }
-- (nonnull NSLayoutConstraint *)constraintLessThanOrEqualToSystemSpacingBelowAnchor:(nonnull NSLayoutYAxisAnchor *)anchor multiplier:(CGFloat)multiplier { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSLayoutDimension
-- (nonnull NSLayoutConstraint *)constraintEqualToConstant:(CGFloat)c { AppKitPlaceholder(__func__); }
-- (nonnull NSLayoutConstraint *)constraintGreaterThanOrEqualToConstant:(CGFloat)c { AppKitPlaceholder(__func__); }
-- (nonnull NSLayoutConstraint *)constraintLessThanOrEqualToConstant:(CGFloat)c { AppKitPlaceholder(__func__); }
-- (nonnull NSLayoutConstraint *)constraintEqualToAnchor:(nonnull NSLayoutDimension *)anchor multiplier:(CGFloat)m { AppKitPlaceholder(__func__); }
-- (nonnull NSLayoutConstraint *)constraintGreaterThanOrEqualToAnchor:(nonnull NSLayoutDimension *)anchor multiplier:(CGFloat)m { AppKitPlaceholder(__func__); }
-- (nonnull NSLayoutConstraint *)constraintLessThanOrEqualToAnchor:(nonnull NSLayoutDimension *)anchor multiplier:(CGFloat)m { AppKitPlaceholder(__func__); }
-- (nonnull NSLayoutConstraint *)constraintEqualToAnchor:(nonnull NSLayoutDimension *)anchor multiplier:(CGFloat)m constant:(CGFloat)c { AppKitPlaceholder(__func__); }
-- (nonnull NSLayoutConstraint *)constraintGreaterThanOrEqualToAnchor:(nonnull NSLayoutDimension *)anchor multiplier:(CGFloat)m constant:(CGFloat)c { AppKitPlaceholder(__func__); }
-- (nonnull NSLayoutConstraint *)constraintLessThanOrEqualToAnchor:(nonnull NSLayoutDimension *)anchor multiplier:(CGFloat)m constant:(CGFloat)c { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSLayoutConstraint
-+ (nonnull NSArray<NSLayoutConstraint *> *)constraintsWithVisualFormat:(nonnull NSString *)format options:(NSLayoutFormatOptions)opts metrics:(nullable NSDictionary<NSString *,id> *)metrics views:(nonnull NSDictionary<NSString *,id> *)views { AppKitPlaceholder(__func__); }
-+ (nonnull instancetype)constraintWithItem:(nonnull id)view1 attribute:(NSLayoutAttribute)attr1 relatedBy:(NSLayoutRelation)relation toItem:(nullable id)view2 attribute:(NSLayoutAttribute)attr2 multiplier:(CGFloat)multiplier constant:(CGFloat)c { AppKitPlaceholder(__func__); }
-+ (void)activateConstraints:(nonnull NSArray<NSLayoutConstraint *> *)constraints { AppKitPlaceholder(__func__); }
-+ (void)deactivateConstraints:(nonnull NSArray<NSLayoutConstraint *> *)constraints { AppKitPlaceholder(__func__); }
-- (nonnull instancetype)animator { AppKitPlaceholder(__func__); }
-- (NSDictionary<NSAnimatablePropertyKey,id> *)animations { AppKitPlaceholder(__func__); }
-- (void)setAnimations:(NSDictionary<NSAnimatablePropertyKey,id> *)value { AppKitPlaceholder(__func__); }
-- (nullable id)animationForKey:(nonnull NSAnimatablePropertyKey)key { AppKitPlaceholder(__func__); }
-+ (nullable id)defaultAnimationForKey:(nonnull NSAnimatablePropertyKey)key { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSLayoutGuide
-- (nonnull NSArray<NSLayoutConstraint *> *)constraintsAffectingLayoutForOrientation:(NSLayoutConstraintOrientation)orientation { AppKitPlaceholder(__func__); }
-- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSImageSymbolConfiguration
 + (nonnull instancetype)configurationWithPointSize:(CGFloat)pointSize weight:(NSFontWeight)weight scale:(NSImageSymbolScale)scale { AppKitPlaceholder(__func__); }
 + (nonnull instancetype)configurationWithPointSize:(CGFloat)pointSize weight:(NSFontWeight)weight { AppKitPlaceholder(__func__); }
@@ -5220,11 +5164,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (NSSize)preferredPresentationSize { AppKitPlaceholder(__func__); }
 @end
 
-@implementation NSLayoutConstraint (AppKitPlaceholders)
-- (NSString *)identifier { AppKitPlaceholder(__func__); }
-- (void)setIdentifier:(NSString *)value { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSLayoutManager (AppKitPlaceholders)
 - (nonnull NSArray<NSRulerMarker *> *)rulerMarkersForTextView:(nonnull NSTextView *)view paragraphStyle:(nonnull NSParagraphStyle *)style ruler:(nonnull NSRulerView *)ruler { AppKitPlaceholder(__func__); }
 - (nullable __kindof NSView *)rulerAccessoryViewForTextView:(nonnull NSTextView *)view paragraphStyle:(nonnull NSParagraphStyle *)style ruler:(nonnull NSRulerView *)ruler enabled:(BOOL)isEnabled { AppKitPlaceholder(__func__); }
@@ -6319,51 +6258,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (NSCandidateListTouchBarItem *)candidateListTouchBarItem { AppKitPlaceholder(__func__); }
 - (void)reflectScrolledClipView:(nonnull NSClipView *)clipView { AppKitPlaceholder(__func__); }
 - (void)scrollClipView:(nonnull NSClipView *)clipView toPoint:(NSPoint)point { AppKitPlaceholder(__func__); }
-- (NSLayoutXAxisAnchor *)leadingAnchor { AppKitPlaceholder(__func__); }
-- (NSLayoutXAxisAnchor *)trailingAnchor { AppKitPlaceholder(__func__); }
-- (NSLayoutXAxisAnchor *)leftAnchor { AppKitPlaceholder(__func__); }
-- (NSLayoutXAxisAnchor *)rightAnchor { AppKitPlaceholder(__func__); }
-- (NSLayoutYAxisAnchor *)topAnchor { AppKitPlaceholder(__func__); }
-- (NSLayoutYAxisAnchor *)bottomAnchor { AppKitPlaceholder(__func__); }
-- (NSLayoutDimension *)widthAnchor { AppKitPlaceholder(__func__); }
-- (NSLayoutDimension *)heightAnchor { AppKitPlaceholder(__func__); }
-- (NSLayoutXAxisAnchor *)centerXAnchor { AppKitPlaceholder(__func__); }
-- (NSLayoutYAxisAnchor *)centerYAnchor { AppKitPlaceholder(__func__); }
-- (NSLayoutYAxisAnchor *)firstBaselineAnchor { AppKitPlaceholder(__func__); }
-- (NSLayoutYAxisAnchor *)lastBaselineAnchor { AppKitPlaceholder(__func__); }
-- (NSArray<NSLayoutConstraint *> *)constraints { AppKitPlaceholder(__func__); }
-- (void)addConstraint:(nonnull NSLayoutConstraint *)constraint { AppKitPlaceholder(__func__); }
-- (void)addConstraints:(nonnull NSArray<NSLayoutConstraint *> *)constraints { AppKitPlaceholder(__func__); }
-- (void)removeConstraint:(nonnull NSLayoutConstraint *)constraint { AppKitPlaceholder(__func__); }
-- (void)removeConstraints:(nonnull NSArray<NSLayoutConstraint *> *)constraints { AppKitPlaceholder(__func__); }
-- (void)updateConstraintsForSubtreeIfNeeded { AppKitPlaceholder(__func__); }
-- (void)updateConstraints { AppKitPlaceholder(__func__); }
-- (BOOL)needsUpdateConstraints { AppKitPlaceholder(__func__); }
-- (void)setNeedsUpdateConstraints:(BOOL)value { AppKitPlaceholder(__func__); }
-+ (BOOL)requiresConstraintBasedLayout { AppKitPlaceholder(__func__); }
-- (NSRect)alignmentRectForFrame:(NSRect)frame { AppKitPlaceholder(__func__); }
-- (NSRect)frameForAlignmentRect:(NSRect)alignmentRect { AppKitPlaceholder(__func__); }
-- (NSEdgeInsets)alignmentRectInsets { AppKitPlaceholder(__func__); }
-- (CGFloat)firstBaselineOffsetFromTop { AppKitPlaceholder(__func__); }
-- (CGFloat)lastBaselineOffsetFromBottom { AppKitPlaceholder(__func__); }
-- (CGFloat)baselineOffsetFromBottom { AppKitPlaceholder(__func__); }
-- (NSSize)intrinsicContentSize { AppKitPlaceholder(__func__); }
-- (void)invalidateIntrinsicContentSize { AppKitPlaceholder(__func__); }
-- (NSLayoutPriority)contentHuggingPriorityForOrientation:(NSLayoutConstraintOrientation)orientation { AppKitPlaceholder(__func__); }
-- (void)setContentHuggingPriority:(NSLayoutPriority)priority forOrientation:(NSLayoutConstraintOrientation)orientation { AppKitPlaceholder(__func__); }
-- (NSLayoutPriority)contentCompressionResistancePriorityForOrientation:(NSLayoutConstraintOrientation)orientation { AppKitPlaceholder(__func__); }
-- (void)setContentCompressionResistancePriority:(NSLayoutPriority)priority forOrientation:(NSLayoutConstraintOrientation)orientation { AppKitPlaceholder(__func__); }
-- (BOOL)isHorizontalContentSizeConstraintActive { AppKitPlaceholder(__func__); }
-- (void)setHorizontalContentSizeConstraintActive:(BOOL)value { AppKitPlaceholder(__func__); }
-- (BOOL)isVerticalContentSizeConstraintActive { AppKitPlaceholder(__func__); }
-- (void)setVerticalContentSizeConstraintActive:(BOOL)value { AppKitPlaceholder(__func__); }
-- (NSSize)fittingSize { AppKitPlaceholder(__func__); }
-- (nonnull NSArray<NSLayoutConstraint *> *)constraintsAffectingLayoutForOrientation:(NSLayoutConstraintOrientation)orientation { AppKitPlaceholder(__func__); }
-- (BOOL)hasAmbiguousLayout { AppKitPlaceholder(__func__); }
-- (void)exerciseAmbiguityInLayout { AppKitPlaceholder(__func__); }
-- (void)addLayoutGuide:(nonnull NSLayoutGuide *)guide { AppKitPlaceholder(__func__); }
-- (void)removeLayoutGuide:(nonnull NSLayoutGuide *)guide { AppKitPlaceholder(__func__); }
-- (NSArray<NSLayoutGuide *> *)layoutGuides { AppKitPlaceholder(__func__); }
 - (nonnull NSLayoutGuide *)layoutGuideForLayoutRegion:(nonnull NSViewLayoutRegion *)layoutRegion { AppKitPlaceholder(__func__); }
 - (NSEdgeInsets)edgeInsetsForLayoutRegion:(nonnull NSViewLayoutRegion *)layoutRegion { AppKitPlaceholder(__func__); }
 - (NSRect)rectForLayoutRegion:(nonnull NSViewLayoutRegion *)layoutRegion { AppKitPlaceholder(__func__); }
@@ -7072,6 +6966,19 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @implementation NSImageRep (AppKitProtocolStubs)
 - (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 - (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
+@end
+
+@implementation NSLayoutConstraint (AppKitProtocolStubs)
+- (nonnull instancetype)animator { AppKitPlaceholder(__func__); }
+- (NSDictionary<NSAnimatablePropertyKey,id> *)animations { AppKitPlaceholder(__func__); }
+- (void)setAnimations:(NSDictionary<NSAnimatablePropertyKey,id> *)value { AppKitPlaceholder(__func__); }
+- (nullable id)animationForKey:(nonnull NSAnimatablePropertyKey)key { AppKitPlaceholder(__func__); }
++ (nullable id)defaultAnimationForKey:(nonnull NSAnimatablePropertyKey)key { AppKitPlaceholder(__func__); }
+@end
+
+@implementation NSLayoutGuide (AppKitProtocolStubs)
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSMenu (AppKitProtocolStubs)

@@ -4900,87 +4900,11 @@ extern const NSDraggingImageComponentKey NSDraggingImageComponentLabelKey;
 @property CGFloat rotationInDegrees;
 @end
 
-@interface NSLayoutAnchor<AnchorType> : NSObject<NSCoding, NSCopying>
-- (nonnull NSLayoutConstraint *)constraintEqualToAnchor:(nonnull NSLayoutAnchor<AnchorType> *)anchor;
-- (nonnull NSLayoutConstraint *)constraintGreaterThanOrEqualToAnchor:(nonnull NSLayoutAnchor<AnchorType> *)anchor;
-- (nonnull NSLayoutConstraint *)constraintLessThanOrEqualToAnchor:(nonnull NSLayoutAnchor<AnchorType> *)anchor;
-- (nonnull NSLayoutConstraint *)constraintEqualToAnchor:(nonnull NSLayoutAnchor<AnchorType> *)anchor constant:(CGFloat)c;
-- (nonnull NSLayoutConstraint *)constraintGreaterThanOrEqualToAnchor:(nonnull NSLayoutAnchor<AnchorType> *)anchor constant:(CGFloat)c;
-- (nonnull NSLayoutConstraint *)constraintLessThanOrEqualToAnchor:(nonnull NSLayoutAnchor<AnchorType> *)anchor constant:(CGFloat)c;
-@property(readonly, copy) NSString *name;
-@property(readonly, weak, nullable) id item;
-@property(readonly) BOOL hasAmbiguousLayout;
-@property(readonly) NSArray<NSLayoutConstraint *> *constraintsAffectingLayout;
-@end
-
-@interface NSLayoutXAxisAnchor : NSLayoutAnchor
-- (nonnull NSLayoutDimension *)anchorWithOffsetToAnchor:(nonnull NSLayoutXAxisAnchor *)otherAnchor;
-- (nonnull NSLayoutConstraint *)constraintEqualToSystemSpacingAfterAnchor:(nonnull NSLayoutXAxisAnchor *)anchor multiplier:(CGFloat)multiplier;
-- (nonnull NSLayoutConstraint *)constraintGreaterThanOrEqualToSystemSpacingAfterAnchor:(nonnull NSLayoutXAxisAnchor *)anchor multiplier:(CGFloat)multiplier;
-- (nonnull NSLayoutConstraint *)constraintLessThanOrEqualToSystemSpacingAfterAnchor:(nonnull NSLayoutXAxisAnchor *)anchor multiplier:(CGFloat)multiplier;
-@end
-
-@interface NSLayoutYAxisAnchor : NSLayoutAnchor
-- (nonnull NSLayoutDimension *)anchorWithOffsetToAnchor:(nonnull NSLayoutYAxisAnchor *)otherAnchor;
-- (nonnull NSLayoutConstraint *)constraintEqualToSystemSpacingBelowAnchor:(nonnull NSLayoutYAxisAnchor *)anchor multiplier:(CGFloat)multiplier;
-- (nonnull NSLayoutConstraint *)constraintGreaterThanOrEqualToSystemSpacingBelowAnchor:(nonnull NSLayoutYAxisAnchor *)anchor multiplier:(CGFloat)multiplier;
-- (nonnull NSLayoutConstraint *)constraintLessThanOrEqualToSystemSpacingBelowAnchor:(nonnull NSLayoutYAxisAnchor *)anchor multiplier:(CGFloat)multiplier;
-@end
-
-@interface NSLayoutDimension : NSLayoutAnchor
-- (nonnull NSLayoutConstraint *)constraintEqualToConstant:(CGFloat)c;
-- (nonnull NSLayoutConstraint *)constraintGreaterThanOrEqualToConstant:(CGFloat)c;
-- (nonnull NSLayoutConstraint *)constraintLessThanOrEqualToConstant:(CGFloat)c;
-- (nonnull NSLayoutConstraint *)constraintEqualToAnchor:(nonnull NSLayoutDimension *)anchor multiplier:(CGFloat)m;
-- (nonnull NSLayoutConstraint *)constraintGreaterThanOrEqualToAnchor:(nonnull NSLayoutDimension *)anchor multiplier:(CGFloat)m;
-- (nonnull NSLayoutConstraint *)constraintLessThanOrEqualToAnchor:(nonnull NSLayoutDimension *)anchor multiplier:(CGFloat)m;
-- (nonnull NSLayoutConstraint *)constraintEqualToAnchor:(nonnull NSLayoutDimension *)anchor multiplier:(CGFloat)m constant:(CGFloat)c;
-- (nonnull NSLayoutConstraint *)constraintGreaterThanOrEqualToAnchor:(nonnull NSLayoutDimension *)anchor multiplier:(CGFloat)m constant:(CGFloat)c;
-- (nonnull NSLayoutConstraint *)constraintLessThanOrEqualToAnchor:(nonnull NSLayoutDimension *)anchor multiplier:(CGFloat)m constant:(CGFloat)c;
-@end
-
-@interface NSLayoutConstraint : NSObject<NSAnimatablePropertyContainer>
-+ (nonnull NSArray<NSLayoutConstraint *> *)constraintsWithVisualFormat:(nonnull NSString *)format options:(NSLayoutFormatOptions)opts metrics:(nullable NSDictionary<NSString *,id> *)metrics views:(nonnull NSDictionary<NSString *,id> *)views;
-+ (nonnull instancetype)constraintWithItem:(nonnull id)view1 attribute:(NSLayoutAttribute)attr1 relatedBy:(NSLayoutRelation)relation toItem:(nullable id)view2 attribute:(NSLayoutAttribute)attr2 multiplier:(CGFloat)multiplier constant:(CGFloat)c;
-@property NSLayoutPriority priority;
-@property BOOL shouldBeArchived;
-@property(readonly, assign, nullable) id firstItem;
-@property(readonly, assign, nullable) id secondItem;
-@property(readonly) NSLayoutAttribute firstAttribute;
-@property(readonly) NSLayoutAttribute secondAttribute;
-@property(readonly, copy) NSLayoutAnchor * _Nonnull firstAnchor;
-@property(readonly, copy, nullable) NSLayoutAnchor *secondAnchor;
-@property(readonly) NSLayoutRelation relation;
-@property(readonly) CGFloat multiplier;
-@property CGFloat constant;
-@property(getter=isActive) BOOL active;
-+ (void)activateConstraints:(nonnull NSArray<NSLayoutConstraint *> *)constraints;
-+ (void)deactivateConstraints:(nonnull NSArray<NSLayoutConstraint *> *)constraints;
-@end
-
 extern NSDictionary<NSString *,id> * _Nonnull _NSDictionaryOfVariableBindings( NSString * _Nonnull commaSeparatedKeysString, id _Nullable firstValue, ...);
 
 extern const CGFloat NSViewNoInstrinsicMetric;
 
 extern const CGFloat NSViewNoIntrinsicMetric;
-
-@interface NSLayoutGuide : NSObject<NSCoding, NSUserInterfaceItemIdentification>
-@property(readonly) NSRect frame;
-@property(weak, nullable) NSView *owningView;
-@property(copy) NSUserInterfaceItemIdentifier _Nonnull identifier;
-@property(readonly, strong) NSLayoutXAxisAnchor * _Nonnull leadingAnchor;
-@property(readonly, strong) NSLayoutXAxisAnchor * _Nonnull trailingAnchor;
-@property(readonly, strong) NSLayoutXAxisAnchor * _Nonnull leftAnchor;
-@property(readonly, strong) NSLayoutXAxisAnchor * _Nonnull rightAnchor;
-@property(readonly, strong) NSLayoutYAxisAnchor * _Nonnull topAnchor;
-@property(readonly, strong) NSLayoutYAxisAnchor * _Nonnull bottomAnchor;
-@property(readonly, strong) NSLayoutDimension * _Nonnull widthAnchor;
-@property(readonly, strong) NSLayoutDimension * _Nonnull heightAnchor;
-@property(readonly, strong) NSLayoutXAxisAnchor * _Nonnull centerXAnchor;
-@property(readonly, strong) NSLayoutYAxisAnchor * _Nonnull centerYAnchor;
-@property(readonly) BOOL hasAmbiguousLayout;
-- (nonnull NSArray<NSLayoutConstraint *> *)constraintsAffectingLayoutForOrientation:(NSLayoutConstraintOrientation)orientation;
-@end
 
 extern const NSImageHintKey NSImageHintCTM;
 
@@ -9720,6 +9644,12 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @interface NSImageRep (AppKitProtocols) <NSCoding, NSCopying>
 @end
 
+@interface NSLayoutConstraint (AppKitProtocols) <NSAnimatablePropertyContainer>
+@end
+
+@interface NSLayoutGuide (AppKitProtocols) <NSCoding, NSUserInterfaceItemIdentification>
+@end
+
 @interface NSManagedObjectContext (AppKitProtocols) <NSEditor, NSEditorRegistration>
 @end
 
@@ -10565,10 +10495,6 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @property(readonly) NSRect sourceFrame;
 @property(readonly) NSRect containerFrame;
 @property(readonly) NSSize preferredPresentationSize;
-@end
-
-@interface NSLayoutConstraint (AppKitPlaceholders)
-@property(copy, nullable) NSString *identifier;
 @end
 
 @interface NSLayoutManager (AppKitPlaceholders)
@@ -11555,48 +11481,6 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @property(readonly, strong, nullable) NSCandidateListTouchBarItem *candidateListTouchBarItem;
 - (void)reflectScrolledClipView:(nonnull NSClipView *)clipView;
 - (void)scrollClipView:(nonnull NSClipView *)clipView toPoint:(NSPoint)point;
-@property(readonly, strong) NSLayoutXAxisAnchor *leadingAnchor;
-@property(readonly, strong) NSLayoutXAxisAnchor *trailingAnchor;
-@property(readonly, strong) NSLayoutXAxisAnchor *leftAnchor;
-@property(readonly, strong) NSLayoutXAxisAnchor *rightAnchor;
-@property(readonly, strong) NSLayoutYAxisAnchor *topAnchor;
-@property(readonly, strong) NSLayoutYAxisAnchor *bottomAnchor;
-@property(readonly, strong) NSLayoutDimension *widthAnchor;
-@property(readonly, strong) NSLayoutDimension *heightAnchor;
-@property(readonly, strong) NSLayoutXAxisAnchor *centerXAnchor;
-@property(readonly, strong) NSLayoutYAxisAnchor *centerYAnchor;
-@property(readonly, strong) NSLayoutYAxisAnchor *firstBaselineAnchor;
-@property(readonly, strong) NSLayoutYAxisAnchor *lastBaselineAnchor;
-@property(readonly, copy) NSArray<NSLayoutConstraint *> *constraints;
-- (void)addConstraint:(nonnull NSLayoutConstraint *)constraint;
-- (void)addConstraints:(nonnull NSArray<NSLayoutConstraint *> *)constraints;
-- (void)removeConstraint:(nonnull NSLayoutConstraint *)constraint;
-- (void)removeConstraints:(nonnull NSArray<NSLayoutConstraint *> *)constraints;
-- (void)updateConstraintsForSubtreeIfNeeded;
-- (void)updateConstraints;
-@property BOOL needsUpdateConstraints;
-@property(readonly, class) BOOL requiresConstraintBasedLayout;
-- (NSRect)alignmentRectForFrame:(NSRect)frame;
-- (NSRect)frameForAlignmentRect:(NSRect)alignmentRect;
-@property(readonly) NSEdgeInsets alignmentRectInsets;
-@property(readonly) CGFloat firstBaselineOffsetFromTop;
-@property(readonly) CGFloat lastBaselineOffsetFromBottom;
-@property(readonly) CGFloat baselineOffsetFromBottom;
-@property(readonly) NSSize intrinsicContentSize;
-- (void)invalidateIntrinsicContentSize;
-- (NSLayoutPriority)contentHuggingPriorityForOrientation:(NSLayoutConstraintOrientation)orientation;
-- (void)setContentHuggingPriority:(NSLayoutPriority)priority forOrientation:(NSLayoutConstraintOrientation)orientation;
-- (NSLayoutPriority)contentCompressionResistancePriorityForOrientation:(NSLayoutConstraintOrientation)orientation;
-- (void)setContentCompressionResistancePriority:(NSLayoutPriority)priority forOrientation:(NSLayoutConstraintOrientation)orientation;
-@property(getter=isHorizontalContentSizeConstraintActive) BOOL horizontalContentSizeConstraintActive;
-@property(getter=isVerticalContentSizeConstraintActive) BOOL verticalContentSizeConstraintActive;
-@property(readonly) NSSize fittingSize;
-- (nonnull NSArray<NSLayoutConstraint *> *)constraintsAffectingLayoutForOrientation:(NSLayoutConstraintOrientation)orientation;
-@property(readonly) BOOL hasAmbiguousLayout;
-- (void)exerciseAmbiguityInLayout;
-- (void)addLayoutGuide:(nonnull NSLayoutGuide *)guide;
-- (void)removeLayoutGuide:(nonnull NSLayoutGuide *)guide;
-@property(readonly, copy) NSArray<NSLayoutGuide *> *layoutGuides;
 - (nonnull NSLayoutGuide *)layoutGuideForLayoutRegion:(nonnull NSViewLayoutRegion *)layoutRegion;
 - (NSEdgeInsets)edgeInsetsForLayoutRegion:(nonnull NSViewLayoutRegion *)layoutRegion;
 - (NSRect)rectForLayoutRegion:(nonnull NSViewLayoutRegion *)layoutRegion;

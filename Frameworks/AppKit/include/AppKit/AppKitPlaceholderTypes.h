@@ -175,7 +175,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSInputServer;
 @class NSItemBadge;
 @class NSItemProvider;
-@class NSLayoutAnchor;
 @class NSLayoutConstraint;
 @class NSLayoutDimension;
 @class NSLayoutGuide;
