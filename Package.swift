@@ -1,5 +1,8 @@
 // swift-tools-version: 6.1
 import PackageDescription
+#if canImport(Darwin)
+import Foundation
+#endif
 
 // Each framework product reexports its Swift logic (where it has a Private
 // module) and, on supported Apple platforms, its Objective-C interface and
@@ -62,6 +65,25 @@ let frameworks = [
     Framework(name: "SpriteKit", hasPrivate: true, privateDependencies: [.product(name: "SpriteCore", package: "swift-sprite"), .product(name: "SpriteGraph", package: "swift-sprite"), .product(name: "SpritePhysics", package: "swift-sprite"), .product(name: "SpriteScene", package: "swift-sprite"), .product(name: "SpriteFormats", package: "swift-sprite")], privateIsDynamic: true),
 ]
 let packageDependencies: [Package.Dependency] = []
+#endif
+
+#if canImport(Darwin)
+/// Targets here are named after the SDK's modules (AppKit, QuartzCore, CoreMIDI, and so on),
+/// and the build puts every one of them on the module search path of every target. A target
+/// that imports the SDK's module of the same name, directly or through another SDK module,
+/// would then read this package's module, whose header modules it cannot resolve. These flags
+/// search the SDK's own Swift modules first, for the targets that are built against the SDK.
+///
+/// - Parameter frameworks: SDK frameworks that keep their Swift module in the framework itself
+///   (the rest are in the SDK's `usr/lib/swift`, which is always searched).
+func sdkModuleFlags(frameworks sdkFrameworks: [String] = ["AppKit"]) -> [SwiftSetting] {
+    guard let sdk = Context.environment["SDKROOT"] else { return [] }
+    let directories = ["\(sdk)/usr/lib/swift"] + sdkFrameworks.map { "\(sdk)/System/Library/Frameworks/\($0).framework/Modules" }
+    let existing = directories.filter { FileManager.default.fileExists(atPath: $0) }
+    return [.unsafeFlags(existing.flatMap { ["-I", $0] })]
+}
+#else
+func sdkModuleFlags(frameworks: [String] = []) -> [SwiftSetting] { [] }
 #endif
 
 var products: [Product] = [
@@ -158,7 +180,7 @@ for framework in frameworks where !(withoutHIToolbox && framework.name == "HIToo
         dependencies: dependencies,
         path: "\(directory)/Sources",
         exclude: [clangSource],
-        swiftSettings: [.swiftLanguageMode(.v5)]
+        swiftSettings: [.swiftLanguageMode(.v5)] + (name == "SpriteKit" ? sdkModuleFlags() : [])
     ))
     umbrellaDependencies.append(.target(
         name: name,
@@ -172,7 +194,7 @@ for framework in frameworks where !(withoutHIToolbox && framework.name == "HIToo
         name: "\(name)Kit",
         dependencies: umbrellaDependencies,
         path: "\(directory)/Kit",
-        swiftSettings: umbrellaSettings
+        swiftSettings: umbrellaSettings + (name == "SpriteKit" ? sdkModuleFlags() : [])
     ))
     products.append(.library(name: name, targets: ["\(name)Kit"]))
 }
@@ -183,7 +205,7 @@ targets.append(.target(
     name: "_SpriteKit_SwiftUI",
     dependencies: [.target(name: "SpriteKit")],
     path: "Frameworks/_SpriteKit_SwiftUI/Sources",
-    swiftSettings: [.swiftLanguageMode(.v5)]
+    swiftSettings: [.swiftLanguageMode(.v5)] + sdkModuleFlags()
 ))
 products.append(.library(name: "_SpriteKit_SwiftUI", targets: ["_SpriteKit_SwiftUI"]))
 #endif
