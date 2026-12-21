@@ -5944,8 +5944,9 @@ extension AppKit::NSPasteboard {
     public var flightNumbers: [DataDetection::DDMatchFlightNumber] {
     get { list(\.flightNumbers) }
   }
+    /// The amounts of money found.
     public var moneyAmounts: [DataDetection::DDMatchMoneyAmount] {
-    get { fatalError("not implemented") }
+    get { list(\.moneyAmounts) }
   }
   }
 }
