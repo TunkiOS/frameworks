@@ -547,9 +547,10 @@ extension AppKit::NSView {
   /// A property wrapper for a view property: changing the value to a different one invalidates what the invalidation names, such as display or layout.
   @propertyWrapper public struct Invalidating<Value, InvalidationType> where Value : Swift::Equatable, InvalidationType : AppKit::NSViewInvalidating {
     @available(*, unavailable, message: "@NSView.Invalidating can only be used on subclasses of NSView")
+    /// The value; usable only through the enclosing view.
     public var wrappedValue: Value {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+    get { storedValue }
+    set { storedValue = newValue }
   }
     public init(wrappedValue: Value, _ invalidation: InvalidationType) { fatalError("not implemented") }
     public init<InvalidationType1, InvalidationType2>(wrappedValue: Value, _ invalidation1: InvalidationType1, _ invalidation2: InvalidationType2) where InvalidationType == AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<InvalidationType1, InvalidationType2>, InvalidationType1 : AppKit::NSViewInvalidating, InvalidationType2 : AppKit::NSViewInvalidating { fatalError("not implemented") }
