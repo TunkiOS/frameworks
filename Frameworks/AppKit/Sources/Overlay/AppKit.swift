@@ -2847,8 +2847,9 @@ extension Foundation::URLResourceValues {
   public var thumbnail: AppKit::NSImage? {
     get { allValues[.thumbnailKey] as? AppKit::NSImage }
   }
+  /// The color of the item's Finder label, if it was asked for and there is one.
   public var labelColor: AppKit::NSColor? {
-    get { fatalError("not implemented") }
+    get { allValues[.labelColorKey] as? AppKit::NSColor }
   }
   public var effectiveIcon: Swift::AnyObject? {
     get { fatalError("not implemented") }
