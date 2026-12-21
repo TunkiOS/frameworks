@@ -2166,10 +2166,22 @@ extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Sel
 @available(macOS 10.9, *)
 extension AppKit::NSWindow.AppKit::Depth {
   @available(swift 4)
-  public static func bestDepth(colorSpaceName: AppKit::NSColorSpaceName, bitsPerSample: Swift::Int, bitsPerPixel: Swift::Int, isPlanar: Swift::Bool) -> (AppKit::NSWindow.AppKit::Depth, isExactMatch: Swift::Bool) { fatalError("not implemented") }
+  public static func bestDepth(colorSpaceName: AppKit::NSColorSpaceName, bitsPerSample: Swift::Int, bitsPerPixel: Swift::Int, isPlanar: Swift::Bool) -> (AppKit::NSWindow.AppKit::Depth, isExactMatch: Swift::Bool) {
+    var exact = ObjCBool(false)
+    let depth = __NSBestDepth(colorSpaceName, bitsPerSample, bitsPerPixel, isPlanar, &exact)
+    return (depth, exact.boolValue)
+  }
   @available(swift 4)
   public static var availableDepths: [AppKit::NSWindow.AppKit::Depth] {
-    get { fatalError("not implemented") }
+    get {
+      var depths: [AppKit::NSWindow.AppKit::Depth] = []
+      var next = __NSAvailableWindowDepths()
+      while UnsafeRawPointer(next).load(as: Int32.self) != 0 {
+        depths.append(next.pointee)
+        next += 1
+      }
+      return depths
+    }
   }
 }
 @available(macOS, introduced: 10.9, deprecated: 14.0, message: "Use NSCursor.disappearingItemCursor instead")
