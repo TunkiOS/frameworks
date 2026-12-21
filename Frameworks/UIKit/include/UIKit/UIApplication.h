@@ -41,6 +41,52 @@ typedef NSString *UIApplicationOpenExternalURLOptionsKey NS_TYPED_EXTENSIBLE_ENU
 - (BOOL)application:(UIApplication *)app openURL:(NSURL *)url options:(NSDictionary<UIApplicationOpenExternalURLOptionsKey, id> *)options;
 /// The window the app's interface is in, if the delegate keeps it.
 @property (nullable, nonatomic, strong) UIWindow *window;
+@optional
+- (BOOL)application:(id)a0 continueUserActivity:(id)a1 restorationHandler:(void (^)(void))a2;
+- (BOOL)application:(id)a0 handleOpenURL:(id)a1;
+- (BOOL)application:(id)a0 openURL:(id)a1 sourceApplication:(id)a2 annotation:(id)a3;
+- (BOOL)application:(id)a0 shouldAllowExtensionPointIdentifier:(id)a1;
+- (BOOL)application:(id)a0 shouldRestoreApplicationState:(id)a1;
+- (BOOL)application:(id)a0 shouldRestoreSecureApplicationState:(id)a1;
+- (BOOL)application:(id)a0 shouldSaveApplicationState:(id)a1;
+- (BOOL)application:(id)a0 shouldSaveSecureApplicationState:(id)a1;
+- (BOOL)application:(id)a0 willContinueUserActivityWithType:(id)a1;
+- (BOOL)application:(id)a0 willFinishLaunchingWithOptions:(id)a1;
+- (BOOL)applicationShouldAutomaticallyLocalizeKeyCommands:(id)a0;
+- (NSUInteger)application:(id)a0 supportedInterfaceOrientationsForWindow:(id)a1;
+- (id)application:(id)a0 configurationForConnectingSceneSession:(id)a1 options:(id)a2;
+- (id)application:(id)a0 handlerForIntent:(id)a1;
+- (id)application:(id)a0 viewControllerWithRestorationIdentifierPath:(id)a1 coder:(id)a2;
+- (void)application:(id)a0 didChangeStatusBarFrame:(CGRect)a1;
+- (void)application:(id)a0 didChangeStatusBarOrientation:(NSInteger)a1;
+- (void)application:(id)a0 didDecodeRestorableStateWithCoder:(id)a1;
+- (void)application:(id)a0 didDiscardSceneSessions:(id)a1;
+- (void)application:(id)a0 didFailToContinueUserActivityWithType:(id)a1 error:(id)a2;
+- (void)application:(id)a0 didFailToRegisterForRemoteNotificationsWithError:(id)a1;
+- (void)application:(id)a0 didReceiveLocalNotification:(id)a1;
+- (void)application:(id)a0 didReceiveRemoteNotification:(id)a1 fetchCompletionHandler:(void (^)(void))a2;
+- (void)application:(id)a0 didReceiveRemoteNotification:(id)a1;
+- (void)application:(id)a0 didRegisterForRemoteNotificationsWithDeviceToken:(id)a1;
+- (void)application:(id)a0 didRegisterUserNotificationSettings:(id)a1;
+- (void)application:(id)a0 didUpdateUserActivity:(id)a1;
+- (void)application:(id)a0 handleActionWithIdentifier:(id)a1 forLocalNotification:(id)a2 completionHandler:(void (^)(void))a3;
+- (void)application:(id)a0 handleActionWithIdentifier:(id)a1 forLocalNotification:(id)a2 withResponseInfo:(id)a3 completionHandler:(void (^)(void))a4;
+- (void)application:(id)a0 handleActionWithIdentifier:(id)a1 forRemoteNotification:(id)a2 completionHandler:(void (^)(void))a3;
+- (void)application:(id)a0 handleActionWithIdentifier:(id)a1 forRemoteNotification:(id)a2 withResponseInfo:(id)a3 completionHandler:(void (^)(void))a4;
+- (void)application:(id)a0 handleEventsForBackgroundURLSession:(id)a1 completionHandler:(void (^)(void))a2;
+- (void)application:(id)a0 handleIntent:(id)a1 completionHandler:(void (^)(void))a2;
+- (void)application:(id)a0 handleWatchKitExtensionRequest:(id)a1 reply:(void (^)(void))a2;
+- (void)application:(id)a0 performActionForShortcutItem:(id)a1 completionHandler:(void (^)(void))a2;
+- (void)application:(id)a0 performFetchWithCompletionHandler:(void (^)(void))a1;
+- (void)application:(id)a0 userDidAcceptCloudKitShareWithMetadata:(id)a1;
+- (void)application:(id)a0 willChangeStatusBarFrame:(CGRect)a1;
+- (void)application:(id)a0 willChangeStatusBarOrientation:(NSInteger)a1 duration:(double)a2;
+- (void)application:(id)a0 willEncodeRestorableStateWithCoder:(id)a1;
+- (void)applicationDidFinishLaunching:(id)a0;
+- (void)applicationProtectedDataDidBecomeAvailable:(id)a0;
+- (void)applicationProtectedDataWillBecomeUnavailable:(id)a0;
+- (void)applicationShouldRequestHealthAuthorization:(id)a0;
+- (void)applicationSignificantTimeChange:(id)a0;
 @end
 
 /// The one object that stands for the running app: it holds the delegate and
