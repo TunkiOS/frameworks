@@ -69,7 +69,7 @@ NS_SWIFT_UI_ACTOR
 
 /// The controller this one is a child of (not retained), and the children of this one.
 @property (nullable, nonatomic, readonly) UIViewController *parentViewController NS_SWIFT_NAME(parent);
-@property (nonatomic, readonly, copy) NSArray<__kindof UIViewController *> *childViewControllers NS_SWIFT_NAME(children);
+@property (nonatomic, readonly) NSArray<__kindof UIViewController *> *childViewControllers NS_SWIFT_NAME(children);
 /// Makes a controller a child (taking it from its old parent) and tells it
 /// it will move to this parent. The child's view is the caller's to place.
 - (void)addChildViewController:(UIViewController *)childController NS_SWIFT_NAME(addChild(_:));
@@ -83,9 +83,9 @@ NS_SWIFT_UI_ACTOR
 // MARK: Presentation
 
 /// How this controller covers the screen when it is presented.
-@property (nonatomic) UIModalPresentationStyle modalPresentationStyle;
+@property (nonatomic, assign) UIModalPresentationStyle modalPresentationStyle;
 /// The controller presented from this one, and the one this one is presented from.
-@property (nullable, nonatomic, readonly, strong) UIViewController *presentedViewController NS_SWIFT_NAME(presentedViewController);
+@property (nullable, nonatomic, readonly) UIViewController *presentedViewController NS_SWIFT_NAME(presentedViewController);
 @property (nullable, nonatomic, readonly) UIViewController *presentingViewController NS_SWIFT_NAME(presentingViewController);
 /// Presents a controller: its view is put over the window, and it appears.
 /// Nothing animates, so the completion runs right away.
