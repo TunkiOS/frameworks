@@ -1273,6 +1273,7 @@ extension AppKit::NSCursor {
     case inward
     /// Toward the outside, growing the frame.
     case outward
+    /// A set of frame resize directions.
     public struct Set : Swift::OptionSet, Swift::Equatable, Swift::Hashable {
       public typealias Element = AppKit::NSCursor.AppKit::FrameResizeDirection.AppKit::Set
       public typealias RawValue = Swift::Int8
