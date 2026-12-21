@@ -144,6 +144,15 @@
 #import <AppKit/NSDraggingItem.h>
 #import <AppKit/NSDrawer.h>
 #import <AppKit/NSGlassEffectView.h>
+#import <AppKit/NSTouchBarItem.h>
+#import <AppKit/NSTouchBar.h>
+#import <AppKit/NSCustomTouchBarItem.h>
+#import <AppKit/NSGroupTouchBarItem.h>
+#import <AppKit/NSScrubberLayout.h>
+#import <AppKit/NSScrubberItemView.h>
+#import <AppKit/NSScrubber.h>
+#import <AppKit/NSAccessibility.h>
+#import <AppKit/NSAccessibilityElement.h>
 #import <AppKit/AppKitPlaceholderTypes.h>
 #import <AppKit/AppKitPlaceholders.h>
 #import <AppKit/AppKitInitializers.h>
