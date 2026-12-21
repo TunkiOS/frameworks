@@ -39,10 +39,19 @@ extension NSApplication {
     @objc func abortModal() { stopModal(withCode: .abort) }
     @objc var modalWindow: NSWindow? { settings.modalWindow }
 
+    /// Gives the request a number, from 0, and asks the dock service.
+    /// QUIRK: requests of either kind are numbered 0, 1, 2… in the order made; observed on macOS 27.0.1 for an
+    /// application in the background and a regular one, pinned by DockTileTests and AppSettingsTests.
     @objc(requestUserAttention:) func requestUserAttention(_ requestType: NSApplication.RequestUserAttentionType) -> Int {
-        settings.attention.request(critical: requestType == .criticalRequest)
+        let request = settings.attention.make()
+        DockTileSinks.current.requestAttention(request, critical: requestType == .criticalRequest)
+        return request
     }
-    @objc(cancelUserAttentionRequest:) func cancelUserAttentionRequest(_ request: Int) { settings.attention.cancel(request) }
+    /// Withdraws an open request.
+    @objc(cancelUserAttentionRequest:) func cancelUserAttentionRequest(_ request: Int) {
+        guard settings.attention.cancel(request) else { return }
+        DockTileSinks.current.cancelAttention(request)
+    }
 
     @objc var orderedWindows: [NSWindow] { windows.filter { $0.isVisible }.reversed() + windows.filter { !$0.isVisible } }
     @objc(enumerateWindowsWithOptions:usingBlock:) func enumerateWindows(options: NSApplication.WindowListOptions, using block: (NSWindow, UnsafeMutablePointer<ObjCBool>) -> Void) {
