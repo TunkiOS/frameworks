@@ -50,6 +50,7 @@
 #import <AppKit/NSPopUpButton.h>
 #import <AppKit/NSPopUpButtonCell.h>
 #import <AppKit/NSProgressIndicator.h>
+#import <AppKit/NSPasteboard.h>
 #import <AppKit/NSResponder.h>
 #import <AppKit/NSSegmentedControl.h>
 #import <AppKit/NSScreen.h>
