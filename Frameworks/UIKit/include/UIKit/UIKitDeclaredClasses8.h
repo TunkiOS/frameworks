@@ -26,7 +26,7 @@
 @property (nonatomic) NSInteger barStyle;
 @property (nonatomic, strong) UIColor *barTintColor;
 @property (nonatomic, readonly, getter=isCustomizing) BOOL customizing;
-@property (nonatomic, weak) id<UITabBarDelegate> delegate;
+@property (nonatomic, weak) id<UITabBarDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (nonatomic) NSInteger itemPositioning;
 @property (nonatomic) double itemSpacing;
 @property (nonatomic) double itemWidth;
@@ -56,7 +56,7 @@
 @property (copy, nonatomic, readwrite) UITabBarItemAppearance *stackedLayoutAppearance;
 @end
 
-@interface UITabBarController (UIKitDeclared)
+@interface UITabBarController (UIKitDeclared) <NSCoding, UITabBarDelegate>
 @property (nonatomic, strong) UITabAccessory *bottomAccessory;
 @property (copy, nonatomic) NSArray *compactTabIdentifiers;
 @property (nonatomic, readonly, strong) UILayoutGuide *contentLayoutGuide;
@@ -71,6 +71,7 @@
 @property (assign, nonatomic, getter=isTabBarHidden) BOOL tabBarHidden;
 @property (assign, nonatomic) NSInteger tabBarMinimizeBehavior;
 @property (copy, nonatomic) NSArray *tabs;
+- (void)encodeWithCoder:(NSCoder *)a0;
 - (id)initWithTabs:(id)a0;
 - (void)performBatchUpdates:(void (^)(void))a0;
 - (void)setBottomAccessory:(id)a0 animated:(BOOL)a1;
@@ -82,9 +83,9 @@
 
 @interface UITabBarControllerSidebar : NSObject
 @property (nonatomic, strong) UIView *bottomBarView;
-@property (nonatomic, weak) id<UITabBarControllerSidebarDelegate> delegate;
-@property (copy, nonatomic) id<UIContentConfiguration> footerContentConfiguration;
-@property (copy, nonatomic) id<UIContentConfiguration> headerContentConfiguration;
+@property (nonatomic, weak) id<UITabBarControllerSidebarDelegate> delegate NS_SWIFT_NAME(delegate);
+@property (copy, nonatomic) id<UIContentConfiguration> footerContentConfiguration NS_SWIFT_NAME(footerContentConfiguration);
+@property (copy, nonatomic) id<UIContentConfiguration> headerContentConfiguration NS_SWIFT_NAME(headerContentConfiguration);
 @property (assign, nonatomic, getter=isHidden) BOOL hidden;
 @property (assign, nonatomic, readonly) BOOL isAvailable;
 @property (nonatomic, strong) UIDeferredMenuElement *navigationOverflowItems;
@@ -105,7 +106,7 @@
 - (id)finishedSelectedImage;
 - (id)finishedUnselectedImage;
 - (id)init;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithTabBarSystemItem:(NSInteger)a0 tag:(NSInteger)a1;
 - (id)initWithTitle:(id)a0 image:(id)a1 selectedImage:(id)a2;
 - (id)initWithTitle:(id)a0 image:(id)a1 tag:(NSInteger)a2;
@@ -121,7 +122,7 @@
 - (void)configureWithDefaultForStyle:(NSInteger)a0;
 - (id)copy;
 - (id)init;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithStyle:(NSInteger)a0;
 @end
 
@@ -156,7 +157,7 @@
 @property (nonatomic, readonly, strong) UIAction *action;
 @property (copy, nonatomic) UIBackgroundConfiguration *backgroundConfiguration;
 @property (nonatomic, readonly, strong) UICellConfigurationState *configurationState;
-@property (copy, nonatomic) id<UIContentConfiguration> contentConfiguration;
+@property (copy, nonatomic) id<UIContentConfiguration> contentConfiguration NS_SWIFT_NAME(contentConfiguration);
 @property (nonatomic, readonly, strong) UITab *tab;
 + (id)itemFromRequest:(id)a0;
 - (id)defaultBackgroundConfiguration;
@@ -185,11 +186,11 @@
 @property (nonatomic) BOOL cellLayoutMarginsFollowReadableWidth;
 @property (nonatomic) NSInteger contentHuggingElements;
 @property (nonatomic, readonly) UIContextMenuInteraction *contextMenuInteraction;
-@property (nonatomic, weak) id<UITableViewDataSource> dataSource;
-@property (nonatomic, weak) id<UITableViewDelegate> delegate;
-@property (nonatomic, weak) id<UITableViewDragDelegate> dragDelegate;
+@property (nonatomic, weak) id<UITableViewDataSource> dataSource NS_SWIFT_NAME(dataSource);
+@property (nonatomic, weak) id<UITableViewDelegate> delegate NS_SWIFT_NAME(delegate);
+@property (nonatomic, weak) id<UITableViewDragDelegate> dragDelegate NS_SWIFT_NAME(dragDelegate);
 @property (nonatomic) BOOL dragInteractionEnabled;
-@property (nonatomic, weak) id<UITableViewDropDelegate> dropDelegate;
+@property (nonatomic, weak) id<UITableViewDropDelegate> dropDelegate NS_SWIFT_NAME(dropDelegate);
 @property (nonatomic, getter=isEditing) BOOL editing;
 @property (nonatomic) double estimatedRowHeight;
 @property (nonatomic) double estimatedSectionFooterHeight;
@@ -203,7 +204,7 @@
 @property (nonatomic, readonly) NSArray *indexPathsForVisibleRows;
 @property (nonatomic) BOOL insetsContentViewsToSafeArea;
 @property (nonatomic, readonly) NSInteger numberOfSections;
-@property (nonatomic, weak) id<UITableViewDataSourcePrefetching> prefetchDataSource;
+@property (nonatomic, weak) id<UITableViewDataSourcePrefetching> prefetchDataSource NS_SWIFT_NAME(prefetchDataSource);
 @property (nonatomic, getter=isPrefetchingEnabled) BOOL prefetchingEnabled;
 @property (nonatomic) BOOL remembersLastFocusedIndexPath;
 @property (nonatomic) double rowHeight;
@@ -239,7 +240,7 @@
 - (id)indexPathForCell:(id)a0;
 - (id)indexPathForRowAtPoint:(CGPoint)a0;
 - (id)indexPathsForRowsInRect:(CGRect)a0;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithFrame:(CGRect)a0 style:(NSInteger)a1;
 - (void)insertRowsAtIndexPaths:(id)a0 withRowAnimation:(NSInteger)a1;
 - (void)insertSections:(id)a0 withRowAnimation:(NSInteger)a1;
@@ -276,7 +277,7 @@
 @property (nonatomic, strong) UIView *backgroundView;
 @property (nonatomic, readonly) UICellConfigurationState *configurationState;
 @property (copy, nonatomic) void (^configurationUpdateHandler)(void);
-@property (copy, nonatomic) id<UIContentConfiguration> contentConfiguration;
+@property (copy, nonatomic) id<UIContentConfiguration> contentConfiguration NS_SWIFT_NAME(contentConfiguration);
 @property (nonatomic, readonly, strong) UIView *contentView;
 @property (nonatomic, readonly, strong) UILabel *detailTextLabel;
 @property (nonatomic) SEL editAction;
@@ -314,7 +315,7 @@
 - (id)defaultContentConfiguration;
 - (void)didTransitionToState:(NSUInteger)a0;
 - (void)dragStateDidChange:(NSInteger)a0;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithFrame:(CGRect)a0 reuseIdentifier:(id)a1;
 - (id)initWithStyle:(NSInteger)a0 reuseIdentifier:(id)a1;
 - (void)prepareForReuse;
@@ -330,7 +331,7 @@
 @property (nonatomic) BOOL clearsSelectionOnViewWillAppear;
 @property (nonatomic, strong) UIRefreshControl *refreshControl;
 @property (nonatomic, strong) UITableView *tableView;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithNibName:(id)a0 bundle:(id)a1;
 - (id)initWithStyle:(NSInteger)a0;
 @end
@@ -375,14 +376,14 @@
 @property (nonatomic, strong) UIView *backgroundView;
 @property (nonatomic, readonly) UIViewConfigurationState *configurationState;
 @property (copy, nonatomic) void (^configurationUpdateHandler)(void);
-@property (copy, nonatomic) id<UIContentConfiguration> contentConfiguration;
+@property (copy, nonatomic) id<UIContentConfiguration> contentConfiguration NS_SWIFT_NAME(contentConfiguration);
 @property (nonatomic, readonly, strong) UIView *contentView;
 @property (nonatomic, readonly, strong) UILabel *detailTextLabel;
 @property (copy, nonatomic, readonly) NSString *reuseIdentifier;
 @property (nonatomic, readonly, strong) UILabel *textLabel;
 - (id)defaultBackgroundConfiguration;
 - (id)defaultContentConfiguration;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithReuseIdentifier:(id)a0;
 - (void)prepareForReuse;
 - (void)setNeedsUpdateConfiguration;
@@ -447,7 +448,7 @@
 @property (nonatomic, readonly) UIImage *image;
 @property (nonatomic, readonly) CGRect lastLineRect;
 @property (nonatomic, readonly) NSLayoutManager *layoutManager;
-- (void)adjustFirstLineRect:(CGRect *)a0 bodyRect:(CGRect *)a1 lastLineRect:(CGRect *)a2 textOrigin:(CGPoint)a3;
+- (void)adjustFirstLineRect:(inout CGRect *)a0 bodyRect:(inout CGRect *)a1 lastLineRect:(inout CGRect *)a2 textOrigin:(CGPoint)a3;
 - (id)initWithLayoutManager:(id)a0 range:(NSRange)a1;
 - (id)initWithLayoutManager:(id)a0 range:(NSRange)a1 unifyRects:(BOOL)a2;
 @end
@@ -461,7 +462,7 @@
 
 @interface UITextFormattingCoordinator : NSObject <UIFontPickerViewControllerDelegate>
 @property (class, readonly, getter=isFontPanelVisible) BOOL fontPanelVisible;
-@property (nonatomic, weak) id<UITextFormattingCoordinatorDelegate> delegate;
+@property (nonatomic, weak) id<UITextFormattingCoordinatorDelegate> delegate NS_SWIFT_NAME(delegate);
 + (id)textFormattingCoordinatorForWindowScene:(id)a0;
 + (void)toggleFontPanel:(id)a0;
 - (id)initWithWindowScene:(id)a0;
@@ -470,7 +471,7 @@
 
 @interface UITextFormattingViewController : UIViewController
 @property (copy, nonatomic, readonly) UITextFormattingViewControllerConfiguration *configuration;
-@property (nonatomic, weak) id<UITextFormattingViewControllerDelegate> delegate;
+@property (nonatomic, weak) id<UITextFormattingViewControllerDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (copy, nonatomic) UITextFormattingViewControllerFormattingDescriptor *formattingDescriptor;
 - (id)init;
 - (id)initWithConfiguration:(id)a0;
@@ -557,7 +558,7 @@
 @end
 
 @interface UITextInteraction : NSObject <UIInteraction>
-@property (nonatomic, weak) id<UITextInteractionDelegate> delegate;
+@property (nonatomic, weak) id<UITextInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (nonatomic, readonly) NSArray *gesturesForFailureRequirements;
 @property (nonatomic, weak) UIResponder<UITextInput> *textInput;
 @property (nonatomic, readonly) NSInteger textInteractionMode;
@@ -607,17 +608,17 @@
 @end
 
 @interface UITextSearchingFindSession : UIFindSession
-@property (nonatomic, readonly, weak) id<UITextSearching> searchableObject;
+@property (nonatomic, readonly, weak) id<UITextSearching> searchableObject NS_SWIFT_NAME(searchableObject);
 - (id)initWithSearchableObject:(id)a0;
 @end
 
 @interface UITextSelectionDisplayInteraction : NSObject <UIInteraction>
 @property (assign, nonatomic, readwrite, getter=isActivated) BOOL activated;
 @property (nonatomic, strong) UIView<UITextCursorView> *cursorView;
-@property (nonatomic, readonly, weak) id<UITextSelectionDisplayInteractionDelegate> delegate;
+@property (nonatomic, readonly, weak) id<UITextSelectionDisplayInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (nonatomic, strong) NSArray *handleViews;
 @property (nonatomic, strong) UIView<UITextSelectionHighlightView> *highlightView;
-@property (nonatomic, readonly, weak) id<UITextInput> textInput;
+@property (nonatomic, readonly, weak) id<UITextInput> textInput NS_SWIFT_NAME(textInput);
 - (id)initWithTextInput:(id)a0 delegate:(id)a1;
 - (void)layoutManagedSubviews;
 - (void)setNeedsSelectionUpdate;
@@ -639,7 +640,7 @@
 @property (nonatomic) NSInteger borderStyle;
 @property (nonatomic) BOOL clearsOnInsertion;
 @property (nonatomic) NSUInteger dataDetectorTypes;
-@property (nonatomic, weak) id<UITextViewDelegate> delegate;
+@property (nonatomic, weak) id<UITextViewDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (nonatomic, getter=isEditable) BOOL editable;
 @property (nonatomic, readonly) UIFindInteraction *findInteraction;
 @property (nonatomic, readwrite, getter=isFindInteractionEnabled) BOOL findInteractionEnabled;
@@ -669,7 +670,7 @@
 @property (nonatomic, readonly) UIWritingToolsCoordinator *writingToolsCoordinator;
 + (id)textViewUsingTextLayoutManager:(BOOL)a0;
 - (void)drawTextHighlightBackgroundForTextRange:(id)a0 origin:(CGPoint)a1;
-- (id)initWithCoder:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithFrame:(CGRect)a0 textContainer:(id)a1;
 - (void)registerTextAttachmentViewProviderReusePolicy:(NSUInteger)a0 forTextAttachmentViewProviderType:(Class)a1;
 - (void)scrollRangeToVisible:(NSRange)a0;
@@ -698,7 +699,7 @@
 
 @interface UIToolTipInteraction : NSObject <UIInteraction>
 @property (copy, nonatomic) NSString *defaultToolTip;
-@property (nonatomic, weak) id<UIToolTipInteractionDelegate> delegate;
+@property (nonatomic, weak) id<UIToolTipInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (nonatomic, getter=isEnabled) BOOL enabled;
 - (id)init;
 - (id)initWithDefaultToolTip:(id)a0;
