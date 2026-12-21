@@ -115,8 +115,8 @@ extension NSMenuItem {
         return item
     }
 
-    /// The menu the item is in; set by the menu.
-    @objc weak var menu: NSMenu?
+    /// The menu the item is in; set by the menu. Read and set through `menu` (UnretainedReferences.m).
+    @objc(_compatItemMenu) private weak var menuRef: NSMenu?
 
     /// The title.
     @objc var title: String {
@@ -201,7 +201,7 @@ extension NSMenuItem {
 
     /// Whether this item or the item that opens its menu, or one above that, is hidden.
     @objc(hiddenOrHasHiddenAncestor) var isHiddenOrHasHiddenAncestor: Bool {
-        @objc(isHiddenOrHasHiddenAncestor) get { itemHidden || (parentItem?.isHiddenOrHasHiddenAncestor ?? false) }
+        @objc(isHiddenOrHasHiddenAncestor) get { itemHidden || (parent?.isHiddenOrHasHiddenAncestor ?? false) }
     }
 
     /// Whether the item is a separator.
@@ -225,8 +225,8 @@ extension NSMenuItem {
     /// Whether the item has a submenu.
     @objc var hasSubmenu: Bool { itemSubmenu != nil }
 
-    /// The item of the supermenu that opens the menu this item is in.
-    @objc(parentItem) var parentItem: NSMenuItem? {
+    /// The item of the supermenu that opens the menu this item is in; read through `parentItem` (UnretainedReferences.m).
+    @objc(_compatItemParent) private var parentItemLookup: NSMenuItem? {
         guard let supermenu = menu?.supermenu else { return nil }
         return supermenu.items.first { $0.submenu === menu }
     }
