@@ -5588,6 +5588,7 @@ public struct NSSuggestionItemResponse<SuggestionItemType> {
   public var phase: AppKit::NSSuggestionItemResponse<SuggestionItemType>.AppKit::Phase
   /// Which suggestion the field highlights when the response is shown.
   public enum Highlight : Swift::Equatable, Swift::Hashable {
+    /// The field decides.
     case automatic
     case firstSelectableItem
     public static func == (a: AppKit::NSSuggestionItemResponse<SuggestionItemType>.AppKit::Highlight, b: AppKit::NSSuggestionItemResponse<SuggestionItemType>.AppKit::Highlight) -> Swift::Bool { fatalError("not implemented") }
