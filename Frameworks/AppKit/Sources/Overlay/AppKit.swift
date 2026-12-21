@@ -2667,7 +2667,8 @@ extension Foundation::AttributeScopes.AppKit::AppKitAttributes {
   /// The attribute key: The width of the outline, as a percentage of the font size; negative to stroke and fill.
   @frozen public enum StrokeWidthAttribute : Foundation::CodableAttributedStringKey {
     public typealias Value = CoreFoundation::CGFloat
-    public static var name: Swift::String { fatalError("not implemented") }
+    /// The key the attribute has in an `NSAttributedString`.
+    public static var name: Swift::String { "NSStrokeWidth" }
   }
   @frozen public enum ShadowAttribute : Foundation::CodableAttributedStringKey {
     public typealias Value = AppKit::NSShadow
