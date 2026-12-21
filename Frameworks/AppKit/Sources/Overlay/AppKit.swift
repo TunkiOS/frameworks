@@ -3992,8 +3992,7 @@ extension AppKit::NSWindow {
     /// A message with these values.
     public init(window: AppKit::NSWindow) { self.window = window }
   }
-    public init(window: AppKit::NSWindow) { fatalError("not implemented") }
-  }
+  /// The typed form of `NSWindowWillBeginSheetNotification`: what the notification carries, as properties.
   public struct WillBeginSheetMessage {
     public typealias Subject = AppKit::NSWindow
     public static var name: Foundation::Notification.Foundation::Name {
