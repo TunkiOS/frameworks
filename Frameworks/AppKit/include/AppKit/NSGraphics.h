@@ -78,4 +78,11 @@ extern void NSEnableScreenUpdates(void);
 /// Shows an animation at a point, then tells the delegate on the main queue that it ended.
 extern void NSShowAnimationEffect(NSAnimationEffect animationEffect, NSPoint centerLocation, NSSize size, _Nullable id animationDelegate, _Nullable SEL didEndSelector, void * _Nullable contextInfo);
 
+/// Sounds the alert; there is no sound here, so it does nothing.
+extern void NSBeep(void) API_UNAVAILABLE(macCatalyst);
+/// Stores how many of the application's windows are on screen.
+extern void NSCountWindows(NSInteger *count) API_UNAVAILABLE(macCatalyst);
+/// Stores the numbers of the application's windows on screen, front to back, at most size of them.
+extern void NSWindowList(NSInteger size, NSInteger list[]) API_UNAVAILABLE(macCatalyst);
+
 NS_ASSUME_NONNULL_END
