@@ -210,6 +210,10 @@ public enum ArchiveKey: String, CaseIterable, Sendable {
     /// A property mapping's value expression.
     case valueExpression = "NSValueExpression"
 
+    // NSPersistentHistoryToken
+    /// The last transaction number of each store, by store identifier.
+    case historyTokenNumbers = "CDHistoryTokenNumbers"
+
     // NSManagedObjectContext
     /// The concurrency type code.
     case concurrencyType = "NSConcurrencyType"
