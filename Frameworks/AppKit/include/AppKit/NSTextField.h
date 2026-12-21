@@ -82,8 +82,6 @@ NS_SWIFT_UI_ACTOR
 @property CGFloat preferredMaxLayoutWidth;
 /// Makes the field the first responder and selects all its text.
 - (void)selectText:(nullable id)sender;
-/// The class of a text field's cell: NSTextFieldCell.
-@property (class, nullable, readonly) Class cellClass;
 /// Yes: a field's coordinates start at the top.
 @property (readonly, getter=isFlipped) BOOL flipped NS_SWIFT_NAME(isFlipped);
 /// Whether the field takes the keyboard focus: if it is enabled and editable.
