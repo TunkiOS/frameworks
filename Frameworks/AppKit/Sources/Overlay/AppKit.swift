@@ -4658,6 +4658,7 @@ extension AppKit::NSMenu {
     @available(macOS 27.0, *)
     public typealias Subject = AppKit::NSMenu
   }
+  /// The typed form of `NSMenuDidSendActionNotification`: what the notification carries, as properties.
   public struct DidSendActionMessage {
     public static var name: Foundation::Notification.Foundation::Name {
     get { fatalError("not implemented") }
