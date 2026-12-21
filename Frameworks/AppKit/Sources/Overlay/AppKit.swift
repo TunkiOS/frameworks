@@ -1098,9 +1098,28 @@ extension AppKit::NSOutlineView {
     public static var name: Foundation::Notification.Foundation::Name {
     get { Notification.Name("NSOutlineViewColumnDidResizeNotification") }
   }
-    public var outlineView: AppKit::NSOutlineView {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+    /// The outlineView the notification carries.
+    public var outlineView: AppKit::NSOutlineView
+    /// The column whose width changed.
+    public var tableColumn: AppKit::NSTableColumn
+    /// The width the column had before.
+    public var oldWidth: CoreFoundation::CGFloat
+    /// A message with these values.
+    public init(outlineView: AppKit::NSOutlineView, tableColumn: AppKit::NSTableColumn, oldWidth: CoreFoundation::CGFloat) { self.outlineView = outlineView; self.tableColumn = tableColumn; self.oldWidth = oldWidth }
+    /// Reads the message from a posted notification; nil when the notification lacks what the message needs.
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSOutlineView.AppKit::ColumnDidResizeMessage? {
+      guard let outlineView = notification.object as? NSOutlineView else { return nil }
+      guard let tableColumn = notification.userInfo?["NSTableColumn"] as? NSTableColumn else { return nil }
+      guard let oldWidth = notification.userInfo?["NSOldWidth"] as? CGFloat else { return nil }
+      return Self(outlineView: outlineView, tableColumn: tableColumn, oldWidth: oldWidth)
+    }
+    /// The notification that carries the message.
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSOutlineView.AppKit::ColumnDidResizeMessage) -> Foundation::Notification {
+      var info: [AnyHashable: Any] = [:]
+      info["NSTableColumn"] = message.tableColumn
+      info["NSOldWidth"] = message.oldWidth
+      return Notification(name: name, object: message.outlineView, userInfo: info.isEmpty ? nil : info)
+    }
   }
     public var tableColumn: AppKit::NSTableColumn {
     get { fatalError("not implemented") }
