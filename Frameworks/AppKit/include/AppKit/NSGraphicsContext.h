@@ -150,4 +150,33 @@ NS_SWIFT_UI_ACTOR
 
 @end
 
+/// What a context draws into.
+@interface NSGraphicsContext (NSGraphicsContextAttributes)
+/// The context's destination: the window, for a window's context.
+@property (nullable, readonly, copy) NSDictionary<NSGraphicsContextAttributeKey, id> *attributes;
+@end
+
+@class CIContext;
+/// Core Image drawing into a context.
+@interface NSGraphicsContext (NSQuartzCoreAdditions)
+/// A Core Image context drawing into this one, made when first asked for.
+@property (nullable, readonly, strong) CIContext *CIContext;
+@end
+
+/// The older names of a context's parts.
+@interface NSGraphicsContext (NSGraphicsContextDeprecated)
+/// The focus stack, kept as given.
+- (null_unspecified id)focusStack;
+/// Keeps a focus stack.
+- (void)setFocusStack:(null_unspecified id)stack;
+/// The Core Graphics context, as a pointer.
+@property (readonly) void *graphicsPort NS_RETURNS_INNER_POINTER;
+@end
+
+/// The older way to make a context over a Core Graphics context.
+@interface NSGraphicsContext (NSGraphicsContextPortFactory)
+/// A context drawing into a Core Graphics context given as a pointer.
++ (NSGraphicsContext *)graphicsContextWithGraphicsPort:(void *)graphicsPort flipped:(BOOL)initialFlippedState;
+@end
+
 NS_ASSUME_NONNULL_END
