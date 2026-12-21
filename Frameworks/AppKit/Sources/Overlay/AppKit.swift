@@ -183,7 +183,9 @@ extension AppKit::NSVerticalDirection.AppKit::Set {
   /// Adds the direction; returns it if the set already held it.
   @available(macCatalyst 18.0, macOS 15.0, *)
   @discardableResult
-  public mutating func update(with newMember: __owned AppKit::NSVerticalDirection) -> AppKit::NSVerticalDirection? { fatalError("not implemented") }
+  public mutating func update(with newMember: __owned AppKit::NSVerticalDirection) -> AppKit::NSVerticalDirection? {
+    insert(newMember).inserted ? nil : newMember
+  }
 }
 @available(macOS 14.0, *)
 extension AppKit::NSShadow : @unchecked Swift::Sendable {
