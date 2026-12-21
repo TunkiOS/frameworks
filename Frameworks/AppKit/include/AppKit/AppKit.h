@@ -50,5 +50,6 @@
 #import <AppKit/NSOpenPanel.h>
 #import <AppKit/NSRunningApplication.h>
 #import <AppKit/NSWorkspace.h>
+#import <AppKit/NSSound.h>
 #import <AppKit/AppKitPlaceholderTypes.h>
 #import <AppKit/AppKitPlaceholders.h>
