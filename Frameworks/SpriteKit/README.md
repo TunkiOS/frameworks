@@ -106,6 +106,20 @@ audio nodes, reference nodes, `.sks` loading and `SKRenderer` run on swift-sprit
   around the batch's geometry, so it overstates a rotated sprite. A source that
   fails to parse, or breaks the language's typing while running, draws as
   `SKDefaultShading()` would.
+  (the shader then draws as the standard one): arrays, structs, `ivec`/`bvec`,
+  bit operations, function-like macros, a `precision` statement (SpriteKit's own
+  compiler rejects it too). Loops and calls share a budget of 100 000 steps per
+  pixel, then stop with the color written so far; textures are sampled nearest
+  with clamped edges; `u_sprite_size` is the size of the box around the
+  batch's geometry, so it overstates a rotated sprite. A source that fails to
+  parse, or breaks the language's typing while running, draws as `SKDefaultShading()` would.
+- `SKTransformNode` shows its children as the system does, seen straight on without
+  perspective: the engine node's `linearMap` is the rotation matrix's transpose with its
+  depth dropped (`RotationMath.projection`), so x and y rotations foreshorten, rotating
+  about z alone turns clockwise on screen, and the scale acts after the rotation; the
+  matrix, quaternion and Euler angles agree. Frames, hit tests and `convert` follow.
+  Limits: nothing is drawn in depth (no z ordering between tilted nodes, no lighting
+  change), and physics bodies on a tilted node follow the engine's rotation and scale only.
 - `SK3DNode` stays minimal: SceneKit is not imported into this module.
 - `SK3DNode` draws its SceneKit scene without linking SceneKit: `Sources/Constants.m` finds `SCNRenderer`
   and its methods at run time (only when a scene was given, so the program already loaded SceneKit), takes
@@ -184,9 +198,18 @@ public API (150 points to the meter; see `PhysicsUnits`). Known gaps:
 - `SKAction.applyTorque` and `applyAngularImpulse` pass their value to the engine
   unscaled, so they are 22 500 times weaker than SpriteKit's; the SKAction mapping
   should multiply by `PhysicsUnits.engineAngular`.
-- `SKFieldNode.velocityField(with:)` keeps its texture but has no effect: the engine
-  has no field that reads velocities from a texture.
-- `SKPhysicsJoint.reactionForce` and `reactionTorque` are in the engine's units.
+- `SKFieldNode.velocityField(with:)` and the `texture` property work as observed in the
+  system: a texture's red and green bytes give `(byte - 127) / 127` meters a second, read
+  from the middle texel whatever the body's position, times the strength squared (so a
+  negative strength does not reverse it); the property reads nil, and setting nil gives the
+  field its `direction` again. Not matched: how the system's reading flickers between
+  frames, whether a rotated or scaled field node changes the sample, and other field
+  kinds given a texture, which ignore it.
+- `SKPhysicsJoint.reactionForce` and `reactionTorque` are the system's: the force and
+  torque of the last step in newtons and newton-meters over 120 steps a second (see
+  `PhysicsUnits.reactionForce(fromEngine:)`). Measured with pin, fixed and limit joints
+  holding a body at rest, where they match to 1e-6; moving, spring and sliding joints
+  use the same conversion but were not compared.
 - `SKPhysicsBody` and `SKRange` do not support archiving yet.
 
 ## Not done
