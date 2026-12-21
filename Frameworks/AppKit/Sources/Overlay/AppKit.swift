@@ -895,7 +895,22 @@ extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Sel
 /// The sections of a list's content and the items of each, by identifier, in order: the value a diffable data source shows.
 /// A value type over the Objective-C snapshot; copies share storage until one of them changes.
 public struct NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType> where SectionIdentifierType : Swift::Hashable, ItemIdentifierType : Swift::Hashable {
-  public init() { fatalError("not implemented") }
+  /// The Objective-C snapshot holding the identifiers, as objects.
+  fileprivate var reference: AppKit::NSDiffableDataSourceSnapshotReference
+  fileprivate init(reference: AppKit::NSDiffableDataSourceSnapshotReference) { self.reference = reference }
+  /// The snapshot to change: a copy of its own when the storage is shared.
+  private mutating func unique() -> AppKit::NSDiffableDataSourceSnapshotReference {
+    if !isKnownUniquelyReferenced(&reference) {
+      reference = reference.copy() as! AppKit::NSDiffableDataSourceSnapshotReference
+    }
+    return reference
+  }
+  private static func object(_ identifier: some Swift::Hashable) -> Swift::AnyObject { identifier as Swift::AnyObject }
+  private static func objects<T: Swift::Hashable>(_ identifiers: [T]) -> [Swift::AnyObject] { identifiers.map { $0 as Swift::AnyObject } }
+  private static func found(_ index: Swift::Int) -> Swift::Int? { index == Foundation::NSNotFound ? nil : index }
+  /// An empty snapshot: no sections, no items.
+  public init() { reference = AppKit::NSDiffableDataSourceSnapshotReference() }
+  /// How many items there are in all sections.
   public var numberOfItems: Swift::Int {
     get { fatalError("not implemented") }
   }
