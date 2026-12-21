@@ -1,4 +1,5 @@
 #import <Foundation/Foundation.h>
+#import <AppKit/AppKitPlaceholderTypes.h>
 #import <AppKit/NSAppearance.h>
 #import <AppKit/NSEvent.h>
 #import <AppKit/NSResponder.h>
@@ -254,6 +255,48 @@ NS_SWIFT_UI_ACTOR
 - (void)windowDidMiniaturize:(NSNotification *)notification;
 /// The window was brought back from the minimized state.
 - (void)windowDidDeminiaturize:(NSNotification *)notification;
+@optional
+- (nullable id)windowWillReturnFieldEditor:(nonnull NSWindow *)sender toObject:(nullable id)client;
+- (NSRect)windowWillUseStandardFrame:(nonnull NSWindow *)window defaultFrame:(NSRect)newFrame;
+- (BOOL)windowShouldZoom:(nonnull NSWindow *)window toFrame:(NSRect)newFrame;
+- (nullable NSUndoManager *)windowWillReturnUndoManager:(nonnull NSWindow *)window;
+- (NSRect)window:(nonnull NSWindow *)window willPositionSheet:(nonnull NSWindow *)sheet usingRect:(NSRect)rect;
+- (BOOL)window:(nonnull NSWindow *)window shouldPopUpDocumentPathMenu:(nonnull NSMenu *)menu;
+- (BOOL)window:(nonnull NSWindow *)window shouldDragDocumentWithEvent:(nonnull NSEvent *)event from:(NSPoint)dragImageLocation withPasteboard:(nonnull NSPasteboard *)pasteboard;
+- (NSSize)window:(nonnull NSWindow *)window willUseFullScreenContentSize:(NSSize)proposedSize;
+- (NSApplicationPresentationOptions)window:(nonnull NSWindow *)window willUseFullScreenPresentationOptions:(NSApplicationPresentationOptions)proposedOptions;
+- (nullable NSArray<NSWindow *> *)customWindowsToEnterFullScreenForWindow:(nonnull NSWindow *)window;
+- (void)window:(nonnull NSWindow *)window startCustomAnimationToEnterFullScreenWithDuration:(NSTimeInterval)duration;
+- (void)windowDidFailToEnterFullScreen:(nonnull NSWindow *)window;
+- (nullable NSArray<NSWindow *> *)customWindowsToExitFullScreenForWindow:(nonnull NSWindow *)window;
+- (void)window:(nonnull NSWindow *)window startCustomAnimationToExitFullScreenWithDuration:(NSTimeInterval)duration;
+- (nullable NSArray<NSWindow *> *)customWindowsToEnterFullScreenForWindow:(nonnull NSWindow *)window onScreen:(nonnull NSScreen *)screen;
+- (void)window:(nonnull NSWindow *)window startCustomAnimationToEnterFullScreenOnScreen:(nonnull NSScreen *)screen withDuration:(NSTimeInterval)duration;
+- (void)windowDidFailToExitFullScreen:(nonnull NSWindow *)window;
+- (NSSize)window:(nonnull NSWindow *)window willResizeForVersionBrowserWithMaxPreferredSize:(NSSize)maxPreferredFrameSize maxAllowedSize:(NSSize)maxAllowedFrameSize;
+- (void)window:(nonnull NSWindow *)window willEncodeRestorableState:(nonnull NSCoder *)state;
+- (void)window:(nonnull NSWindow *)window didDecodeRestorableState:(nonnull NSCoder *)state;
+- (NSArray<id<NSPreviewRepresentableActivityItem>> * _Nullable)previewRepresentableActivityItemsForWindow:(nonnull NSWindow *)window;
+- (nullable NSWindow *)windowForSharingRequestFromWindow:(nonnull NSWindow *)window;
+- (void)windowDidExpose:(nonnull NSNotification *)notification;
+- (void)windowWillMove:(nonnull NSNotification *)notification;
+- (void)windowDidUpdate:(nonnull NSNotification *)notification;
+- (void)windowDidChangeScreen:(nonnull NSNotification *)notification;
+- (void)windowDidChangeScreenProfile:(nonnull NSNotification *)notification;
+- (void)windowDidChangeBackingProperties:(nonnull NSNotification *)notification;
+- (void)windowWillBeginSheet:(nonnull NSNotification *)notification;
+- (void)windowDidEndSheet:(nonnull NSNotification *)notification;
+- (void)windowWillStartLiveResize:(nonnull NSNotification *)notification;
+- (void)windowDidEndLiveResize:(nonnull NSNotification *)notification;
+- (void)windowWillEnterFullScreen:(nonnull NSNotification *)notification;
+- (void)windowDidEnterFullScreen:(nonnull NSNotification *)notification;
+- (void)windowWillExitFullScreen:(nonnull NSNotification *)notification;
+- (void)windowDidExitFullScreen:(nonnull NSNotification *)notification;
+- (void)windowWillEnterVersionBrowser:(nonnull NSNotification *)notification;
+- (void)windowDidEnterVersionBrowser:(nonnull NSNotification *)notification;
+- (void)windowWillExitVersionBrowser:(nonnull NSNotification *)notification;
+- (void)windowDidExitVersionBrowser:(nonnull NSNotification *)notification;
+- (void)windowDidChangeOcclusionState:(nonnull NSNotification *)notification;
 @end
 
 @interface NSWindow (WindowAppearanceSource)
