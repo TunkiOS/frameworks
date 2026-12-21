@@ -92,6 +92,8 @@ NS_SWIFT_UI_ACTOR
 - (instancetype)initTextCell:(NSString *)string NS_DESIGNATED_INITIALIZER;
 /// Makes a cell for the image. With no image the cell shows nothing.
 - (instancetype)initImageCell:(nullable NSImage *)image NS_DESIGNATED_INITIALIZER;
+/// Makes a cell from an archive: its flags, contents, font, tag and control view.
+- (instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 
 /// What the cell shows. Setting an image makes it an image cell; setting a value makes it a text cell.
 @property NSCellType type;
