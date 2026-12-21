@@ -4178,8 +4178,9 @@ extension AppKit::NSWindow {
   /// The typed form of `NSWindowDidExitVersionBrowserNotification`: what the notification carries, as properties.
   public struct DidExitVersionBrowserMessage {
     public typealias Subject = AppKit::NSWindow
+    /// The name of the notification this message is posted as.
     public static var name: Foundation::Notification.Foundation::Name {
-    get { fatalError("not implemented") }
+    get { Notification.Name("NSWindowDidExitVersionBrowserNotification") }
   }
     public var window: AppKit::NSWindow {
     get { fatalError("not implemented") }
