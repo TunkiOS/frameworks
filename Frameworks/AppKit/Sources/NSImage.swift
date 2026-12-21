@@ -1,6 +1,7 @@
 #if os(macOS)
 import Foundation
 import CoreGraphics
+import ImageIO
 
 // An image is a size, a list of representations, a template flag and an
 // optional name in a registry. The registry keeps its images alive.
@@ -95,6 +96,31 @@ extension NSImage {
         let rep = NSBitmapImageRep(cgImage: cgImage)
         rep.size = shown
         addRepresentation(rep)
+    }
+
+    /// Makes an image of the bitmaps in image file data, as large as the first.
+    @objc(initWithData:) convenience init?(data: Data) {
+        let reps = NSBitmapImageRep.imageReps(with: data)
+        guard let first = reps.first else { return nil }
+        self.init(size: first.size)
+        for rep in reps { addRepresentation(rep) }
+    }
+
+    /// Makes an image of the file at the path.
+    @objc(initWithContentsOfFile:) convenience init?(contentsOfFile fileName: String) {
+        guard let data = FileManager.default.contents(atPath: fileName) else { return nil }
+        self.init(data: data)
+    }
+
+    /// Makes an image of the file at the URL.
+    @objc(initWithContentsOfURL:) convenience init?(contentsOf url: URL) {
+        guard let data = try? Data(contentsOf: url) else { return nil }
+        self.init(data: data)
+    }
+
+    /// The image as a TIFF file of its first bitmap.
+    @objc(TIFFRepresentation) var tiffRepresentation: Data? {
+        (imageReps.first { $0 is NSBitmapImageRep } as? NSBitmapImageRep)?.tiffRepresentation
     }
 
     // MARK: Drawing
