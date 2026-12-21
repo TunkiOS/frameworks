@@ -3569,8 +3569,8 @@ extension AppKit::NSViewController {
 extension AppKit::NSWindowController {
   @available(swift 5.1)
   @available(macOS 13.3, *)
-  /// Wraps a property of a NSWindowController subclass that is set when the window loads: reading it loads
-  /// the window first, so the value is there; setting it only stores the value.
+  /// Wraps a property of a NSWindowController subclass that is set when the window loads: reading it asks
+  /// the controller to load its window first, so the value is there; setting it only stores the value.
   @propertyWrapper public struct WindowLoading<Value> {
     /// The value, nil until set.
     private var stored: Value?
@@ -3584,10 +3584,14 @@ extension AppKit::NSWindowController {
     public init() { stored = nil }
     /// A property with a first value.
     public init(wrappedValue: Value) { stored = wrappedValue }
-    /// Reads the property after loading the window, stopping the program if it still has no value; or sets it.
+    /// Reads the property after asking the controller to load its window, stopping the program if it still
+    /// has no value; or sets it.
     public static subscript<EnclosingSelf>(_enclosingInstance observed: EnclosingSelf, wrapped wrappedKeyPath: Swift::ReferenceWritableKeyPath<EnclosingSelf, Value>, storage storageKeyPath: Swift::ReferenceWritableKeyPath<EnclosingSelf, AppKit::NSWindowController.AppKit::WindowLoading<Value>>) -> Value where EnclosingSelf : AppKit::NSWindowController {
     get {
-      if observed.window == nil { observed.loadWindow() }
+      // QUIRK: every read calls loadWindow(), even when the controller already has a window. Observed on
+      // macOS 27.0.1 by counting loadWindow() calls of a subclass across reads, with and without a window
+      // (runLoadingTests in Tests/OverlayTests.swift).
+      observed.loadWindow()
       guard let value = observed[keyPath: storageKeyPath].stored else {
         fatalError("\(wrappedKeyPath) has no value after the window loaded")
       }
