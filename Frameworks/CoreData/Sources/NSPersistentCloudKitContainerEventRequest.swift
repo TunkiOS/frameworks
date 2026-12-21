@@ -43,8 +43,9 @@ extension NSPersistentCloudKitContainerEventRequest {
         return request
     }
 
+    /// A fetch request for events, for narrowing an event request.
     @objc(fetchRequestForEvents)
     class func fetchForEvents() -> NSFetchRequest<any NSFetchRequestResult> {
-        fatalError("not implemented")
+        makeFetchRequest("NSPersistentCloudKitContainerEvent")
     }
 }
