@@ -5296,7 +5296,10 @@ extension AppKit::NSImageView {
   }
   /// Stops every symbol effect on the image.
   @available(macOS 14.0, *)
-  @_Concurrency::MainActor @preconcurrency public func removeAllSymbolEffects(options: Symbols::SymbolEffectOptions = .default, animated: Swift::Bool = true) { fatalError("not implemented") }
+  @_Concurrency::MainActor @preconcurrency public func removeAllSymbolEffects(options: Symbols::SymbolEffectOptions = .default, animated: Swift::Bool = true) {
+    removeAllSymbolEffects(with: symbolEffectOptionsObject(options), animated: animated)
+  }
+  /// Changes the symbol image, animating the change with the content transition.
   @available(macOS 14.0, *)
   @_Concurrency::MainActor @preconcurrency public func setSymbolImage(_ image: AppKit::NSImage, contentTransition: some Symbols.SymbolEffect & Symbols.ContentTransitionSymbolEffect, options: Symbols::SymbolEffectOptions = .default) { fatalError("not implemented") }
 }
