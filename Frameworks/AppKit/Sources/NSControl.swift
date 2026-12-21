@@ -21,6 +21,7 @@ private func defaultCellClass(of kind: AnyClass) -> AnyClass? {
     if kind is NSSlider.Type { return NSSliderCell.self }
     if kind is NSStepper.Type { return NSStepperCell.self }
     if kind is NSLevelIndicator.Type { return NSLevelIndicatorCell.self }
+    if kind is NSImageView.Type { return NSImageCell.self }
     return nil
 }
 
@@ -33,6 +34,7 @@ extension NSControl {
     private var controlTracking = false
     private var controlInside = false
     private var controlLastPoint = NSPoint.zero
+    private var controlExpansionToolTips = false
 
     /// Makes a control with the frame and the cell its class makes.
     @objc(initWithFrame:) override init(frame frameRect: NSRect) {
@@ -332,6 +334,81 @@ extension NSControl {
         cell.stopTracking(last: controlLastPoint, current: point, in: self, mouseIsUp: true)
         let mask = cell._compatActionMask & (1 << Int(NSEvent.EventType.leftMouseUp.rawValue))
         if bounds.contains(point) && mask != 0 { performClick(nil) }
+    }
+    // MARK: Size and drawing
+
+    /// The value as attributed text.
+    @objc var attributedStringValue: NSAttributedString {
+        get { valueCell.attributedStringValue }
+        set {
+            valueCell.attributedStringValue = newValue
+            needsDisplay = true
+        }
+    }
+    /// Whether editing stays on one line.
+    @objc var usesSingleLineMode: Bool {
+        get { valueCell.usesSingleLineMode }
+        set { valueCell.usesSingleLineMode = newValue }
+    }
+    /// The writing direction.
+    @objc var baseWritingDirection: NSWritingDirection {
+        get { valueCell.baseWritingDirection }
+        set { valueCell.baseWritingDirection = newValue }
+    }
+    /// Whether cut off text shows in a tool tip; no by default.
+    @objc var allowsExpansionToolTips: Bool {
+        get { controlExpansionToolTips }
+        set { controlExpansionToolTips = newValue }
+    }
+
+    /// The cell's size.
+    @objc(sizeThatFits:) func sizeThatFits(_ size: NSSize) -> NSSize { controlCell?.cellSize ?? size }
+
+    /// Takes the cell's size, rounded up to whole points.
+    @objc func sizeToFit() {
+        guard let cell = controlCell else { return }
+        let size = cell.cellSize
+        setFrameSize(NSSize(width: size.width.rounded(.up), height: size.height.rounded(.up)))
+    }
+
+    /// The cell's size; none for a plain cell holding nothing.
+    @objc public override var intrinsicContentSize: NSSize {
+        guard let cell = controlCell else { return NSSize(width: -1, height: -1) }
+        let plain = Swift.type(of: cell) == NSCell.self || Swift.type(of: cell) == NSActionCell.self
+        if plain && cell.objectValue == nil && cell.image == nil { return NSSize(width: -1, height: -1) }
+        return cell.cellSize
+    }
+
+    /// The cell's expansion frame.
+    @objc(expansionFrameWithFrame:) func expansionFrame(withFrame contentFrame: NSRect) -> NSRect {
+        controlCell?.expansionFrame(withFrame: contentFrame, in: self) ?? .zero
+    }
+    /// Draws the cell in the frame.
+    @objc(drawWithExpansionFrame:inView:) func draw(withExpansionFrame contentFrame: NSRect, in view: NSView) {
+        controlCell?.draw(withExpansionFrame: contentFrame, in: view)
+    }
+    /// No editor: editing happens in the field itself.
+    @objc func currentEditor() -> NSText? { nil }
+    /// The cell keeps nothing to recompute.
+    @objc func calcSize() { controlCell?.calcDrawInfo(bounds) }
+    /// Draws again.
+    @objc(updateCell:) func updateCell(_ cell: NSCell) { needsDisplay = true }
+    /// Draws again.
+    @objc(updateCellInside:) func updateCellInside(_ cell: NSCell) { needsDisplay = true }
+    /// Draws again.
+    @objc(drawCellInside:) func drawCellInside(_ cell: NSCell) { needsDisplay = true }
+    /// Draws again.
+    @objc(drawCell:) func drawCell(_ cell: NSCell) { needsDisplay = true }
+    /// Draws again when the cell is the control's.
+    @objc(selectCell:) func selectCell(_ cell: NSCell) { if cell === controlCell { needsDisplay = true } }
+    /// Marks the control for drawing.
+    @objc func setNeedsDisplay() { needsDisplay = true }
+    /// Nothing is cached.
+    @objc(invalidateIntrinsicContentSizeForCell:) func invalidateIntrinsicContentSize(for cell: NSCell) {}
+
+    /// The cell draws itself in the bounds.
+    @objc(drawRect:) public override func draw(_ dirtyRect: NSRect) {
+        controlCell?.draw(withFrame: bounds, in: self)
     }
 }
 #endif
