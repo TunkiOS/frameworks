@@ -5868,9 +5868,10 @@ extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Sel
 }
 @available(macOS 14.0, *)
 extension AppKit::NSColor : CoreTransferable::Transferable {
+  /// A color is sent and read as its keyed archive, under the pasteboard's color type.
   public static var transferRepresentation: some CoreTransferable::TransferRepresentation {
     get {
-      DataRepresentation(contentType: .data) { color in
+      DataRepresentation(contentType: UTType(exportedAs: NSPasteboard.PasteboardType.color.rawValue)) { color in
         try NSKeyedArchiver.archivedData(withRootObject: color, requiringSecureCoding: true)
       } importing: { data in
         guard let color = try NSKeyedUnarchiver.unarchivedObject(ofClass: NSColor.self, from: data) else { throw CocoaError(.fileReadCorruptFile) }
