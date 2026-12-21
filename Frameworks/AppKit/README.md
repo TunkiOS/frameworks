@@ -550,33 +550,45 @@ differing, 4,044 missing symbols.
 
 | Target | Missing declarations | Differing | Missing symbols |
 |---|---|---|---|
-| arm64-macos | 0 | 15 | 8 |
-| x86_64-macos | 0 | 15 | 8 |
-| arm64-maccatalyst | 0 | 13 | not built |
-| x86_64-maccatalyst | 0 | 13 | not built |
+| arm64-macos | 0 | 0 | 0 |
+| x86_64-macos | 0 | 0 | 0 |
+| arm64-maccatalyst | 0 | 0 | 0 |
+| x86_64-maccatalyst | 0 | 0 | 0 |
 
-The fifteen differing declarations on macOS are ownership attributes whose
-storage cannot match the SDK's without changing behavior: `NSApplication.keyWindow` and
-`mainWindow`, `NSEvent.window` and `NSWindow.firstResponder` are `weak` in the
-SDK and computed here (Swift cannot declare a computed property `weak`),
-`NSCell.controlView` and `NSMenuItem.menu` are `assign`, `NSMenuItem.parentItem`
-`assign` and `NSView.window` and `superview` `unsafe_unretained`, where
-this framework keeps zeroing weak references so that a view that outlives its
-window cannot dangle. The text system's back references, `NSText.delegate`,
+References the SDK declares as not retained (`NSApplication.keyWindow` and
+`mainWindow`, `NSEvent.window` and `NSWindow.firstResponder` `weak`;
+`NSCell.controlView`, `NSMenuItem.menu` and `parentItem`, `NSText.delegate`,
 `NSLayoutManager.textStorage`, `NSTextContainer.layoutManager` and
-`NSTextView.textContainer`, `layoutManager` and `textStorage`, are `assign` in
-the SDK; here they are weak, strong for the text view's container, or
-computed from it.
+`NSTextView.textContainer`, `layoutManager` and `textStorage` `assign`;
+`NSView.window` and `superview` `unsafe_unretained`) are declared with the
+SDK's ownership in `UnretainedReferences` categories. Swift cannot give a
+computed property that ownership, so their accessors are written in
+Objective-C (`Sources/UnretainedReferences.m`) over what the Swift classes keep
+behind private selectors. Every such reference is kept weak or held by the
+receiver, so where the system's `assign` reference would dangle after its
+object is freed, this one reads nil.
 
-The eight missing symbols are the initializing entry points of eight
-`convenience init`s of extensions: `NSColor(resource:)`, `NSImage(resource:)`,
-`NSImage(imageLiteralResourceName:)`, `NSAdaptiveImageGlyph(_:)`,
-`NSMenuItemBadge(from:)` and three `NSPopUpButton` initializers. The SDK
-exports that entry point for these; the compiler here emits only the allocating
-one, as it does for the other extension initializers, and no source change found
-has made it emit the other.
+Eight `convenience init`s of the SDK's Swift API (`NSColor(resource:)`,
+`NSImage(resource:)`, `NSImage(imageLiteralResourceName:)`,
+`NSAdaptiveImageGlyph(_:)`, `NSMenuItemBadge(from:)` and three `NSPopUpButton`
+initializers) are exported with their initializing entry point as well as the
+allocating one, as the SDK lists them. The compiler emits only the allocating
+one for a convenience initializer, so each initializing one is a consuming
+method under its mangled name (`Sources/Overlay/InitializingEntryPoints.swift`)
+with the same calling convention: it initializes the object it is given by
+sending it the initializer message, or, where the result is a shared object (a
+named image or color), initializes and releases it and returns that object
+(`-initCompatReplacedBy:`, `Sources/AppKitInitializers.m`).
 
-Mac Catalyst is not built: the Catalyst SDK declares AppKit's `NSColor`,
-`NSImage` and `NSAppearance` as unavailable, with UIKit types in their place.
-The 13 differences there are those (properties of `UIColor` and `UIImage` type,
-protocol lists of `NSColor`, `NSImage`, `NSSliderAccessory` and `NSToolbarItem`).
+Mac Catalyst processes load the macOS framework: the SDK's AppKit is one
+zippered binary. Built for a Catalyst target,
+`Scripts/build-implemented-framework.sh` builds AppKit for macOS with the
+Catalyst target as its variant. The same headers serve Catalyst programs as the
+SDK's do: `NSColor` and what names it, and the appearance customization members,
+are unavailable there; the toolbar item's image and tint, and the placeholders
+that name an image or a color, are of UIKit's types there; and the protocols
+the SDK leaves out on Catalyst are adopted under `#if !TARGET_OS_IPHONE`. The
+placeholder generator marks its declarations by the SDK's Catalyst scan.
+Catalyst programs still see more of the hand-written headers than the SDK
+shows them (most of AppKit is unavailable on Catalyst in the SDK); that is not
+counted above.
