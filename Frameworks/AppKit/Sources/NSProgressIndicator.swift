@@ -22,6 +22,7 @@ extension NSProgressIndicator {
     private var progressDisplayedWhenStopped = true
     private var progressThreaded = true
     private var progressAnimating = false
+    private var progressBezeled = true
     private var progressTracked: Progress?
     private var progressObservation: NSKeyValueObservation?
 
@@ -118,5 +119,14 @@ extension NSProgressIndicator {
 
     /// Stops the animation.
     @objc(stopAnimation:) func stopAnimation(_ sender: Any?) { progressAnimating = false; needsDisplay = true }
+
+    /// The frame stays as it is.
+    @objc func sizeToFit() {}
+
+    /// Whether the bar has a bezel.
+    @objc(bezeled) var isBezeled: Bool {
+        @objc(isBezeled) get { progressBezeled }
+        set { progressBezeled = newValue; needsDisplay = true }
+    }
 }
 #endif
