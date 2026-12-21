@@ -2787,8 +2787,8 @@ extension Foundation::AttributeScopes.AppKit::AppKitAttributes {
     public static var name: Swift::String { "CTAdaptiveImageProvider" }
     /// Whether text typed after the glyph takes the attribute too: false unless set.
     public static var inheritedByAddedText: Swift::Bool {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+    get { adaptiveImageGlyphInheritedByAddedText }
+    set { adaptiveImageGlyphInheritedByAddedText = newValue }
   }
     public static var runBoundaries: Foundation::AttributedString.Foundation::AttributeRunBoundaries? {
     get { fatalError("not implemented") }
