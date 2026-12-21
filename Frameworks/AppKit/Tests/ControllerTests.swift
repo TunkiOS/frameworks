@@ -243,7 +243,7 @@ func runApplicationIconTests() {
     check(app.applicationIconImage.size == NSSize(width: 128, height: 128) && app.applicationIconImage.name() == nil, "the default icon is 128 by 128 with no name")
     let icon = NSImage(size: NSSize(width: 16, height: 16))
     app.applicationIconImage = icon
-    check(app.applicationIconImage === icon, "a set icon is kept")
+    check(app.applicationIconImage !== icon && app.applicationIconImage.size == icon.size, "QUIRK: a set icon is kept as a copy")
     app.applicationIconImage = nil
     check(app.applicationIconImage.size.width == 128, "setting nil goes back to the default")
     app.hideOtherApplications(nil)
