@@ -7,8 +7,6 @@ import AppKitPrivate
 final class ResponderExtras {
     var menu: NSMenu?
     var userActivity: NSUserActivity?
-    var touchBar: NSTouchBar?
-    var touchBarMade = false
 }
 
 private let extrasKey = UnsafeMutableRawPointer.allocate(byteCount: 1, alignment: 1)
@@ -61,22 +59,6 @@ extension NSResponder {
 
     @objc(updateUserActivityState:) func updateUserActivityState(_ userActivity: NSUserActivity) {}
 
-    @objc var touchBar: NSTouchBar? {
-        get {
-            let extras = responderExtras
-            if extras.touchBar == nil, !extras.touchBarMade {
-                extras.touchBarMade = true
-                extras.touchBar = makeTouchBar()
-            }
-            return extras.touchBar
-        }
-        set {
-            responderExtras.touchBarMade = true
-            responderExtras.touchBar = newValue
-        }
-    }
-
-    @objc func makeTouchBar() -> NSTouchBar? { nil }
     @objc func invalidateRestorableState() {}
 }
 #endif
