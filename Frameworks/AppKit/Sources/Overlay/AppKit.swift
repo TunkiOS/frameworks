@@ -5226,6 +5226,7 @@ extension AppKit::NSControl {
     @available(macOS 27.0, *)
     public typealias Subject = AppKit::NSControl
   }
+  /// The typed form of `NSControlTextDidEndEditingNotification`: what the notification carries, as properties.
   public struct TextDidEndEditingMessage {
     public static var name: Foundation::Notification.Foundation::Name {
     get { fatalError("not implemented") }
