@@ -8,6 +8,9 @@ final class Logged: UIViewController {
     var log: [String] = []
     var custom = false
     var touched = 0
+    override init() { super.init() }
+    override init(nibName: String?, bundle: Bundle?) { super.init(nibName: nibName, bundle: bundle) }
+    required init?(coder: NSCoder) { fatalError("archives are not read") }
     override func loadView() {
         log.append("loadView")
         if custom { view = UIView(frame: CGRect(x: 0, y: 0, width: 50, height: 60)) } else { super.loadView() }
