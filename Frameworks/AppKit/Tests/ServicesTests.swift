@@ -195,3 +195,70 @@ func runImageFileTests() {
     check(signature(image.tiffRepresentation).count == 4 && NSImage(size: NSSize(width: 1, height: 1)).tiffRepresentation == nil, "an image's TIFF is its first bitmap's")
     check(NSImage(data: Data([0])) == nil, "an image of bytes that are no image is nil")
 }
+
+func runColorCodingTests() {
+    func roundTrip(_ color: NSColor) -> NSColor? {
+        let data = try! NSKeyedArchiver.archivedData(withRootObject: color, requiringSecureCoding: true)
+        let unarchiver = try! NSKeyedUnarchiver(forReadingFrom: data)
+        unarchiver.setClass(NSColor.self, forClassName: "NSColor")
+        return unarchiver.decodeObject(of: NSColor.self, forKey: NSKeyedArchiveRootObjectKey)
+    }
+    func archive(_ color: NSColor) -> [String: Any] {
+        let data = try! NSKeyedArchiver.archivedData(withRootObject: color, requiringSecureCoding: true)
+        let plist = try! PropertyListSerialization.propertyList(from: data, format: nil) as! [String: Any]
+        return (plist["$objects"] as! [Any]).compactMap { $0 as? [String: Any] }.first { $0["NSColorSpace"] != nil }!
+    }
+    func text(_ value: Any?) -> String {
+        (value as? Data).map { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) } ?? (value as? String ?? "")
+    }
+    check(NSColor.supportsSecureCoding, "colors code securely")
+    let calibrated = archive(NSColor(calibratedRed: 1, green: 0.5, blue: 0, alpha: 1))
+    check(calibrated["NSColorSpace"] as? Int == 1 && text(calibrated["NSRGB"]) == "1 0.5 0", "calibrated RGB, alpha 1 left off")
+    check(text(archive(NSColor(calibratedRed: 1, green: 0.5, blue: 0, alpha: 0.5))["NSRGB"]) == "1 0.5 0 0.5", "alpha is kept when it is not 1")
+    let device = archive(NSColor(deviceRed: 0.1, green: 0.2, blue: 0.3, alpha: 1))
+    check(device["NSColorSpace"] as? Int == 2 && text(device["NSRGB"]) == "0.1 0.2 0.3", "device RGB")
+    let white = archive(NSColor(calibratedWhite: 0.5, alpha: 1))
+    check(white["NSColorSpace"] as? Int == 3 && text(white["NSWhite"]) == "0.5", "calibrated white")
+    let deviceWhite = archive(NSColor(deviceWhite: 0.25, alpha: 0.5))
+    check(deviceWhite["NSColorSpace"] as? Int == 4 && text(deviceWhite["NSWhite"]) == "0.25 0.5", "device white")
+    let cmyk = archive(NSColor(deviceCyan: 0.1, magenta: 0.2, yellow: 0.3, black: 0.4, alpha: 1))
+    check(cmyk["NSColorSpace"] as? Int == 5 && text(cmyk["NSCMYK"]) == "0.1 0.2 0.3 0.4", "CMYK")
+    let srgbArchive = archive(NSColor(srgbRed: 0.1, green: 0.2, blue: 0.3, alpha: 1))
+    check(text(srgbArchive["NSComponents"]) == "0.1 0.2 0.3 1" && srgbArchive["NSCustomColorSpace"] != nil, "an sRGB color keeps its components and space")
+    let catalog = archive(NSColor.systemBlue)
+    check(catalog["NSColorSpace"] as? Int == 6 && catalog["NSCatalogName"] != nil && catalog["NSColorName"] != nil && catalog["NSColor"] != nil, "a catalog color is written by name")
+
+    for color in [NSColor(calibratedRed: 1, green: 0.5, blue: 0, alpha: 0.5), NSColor(deviceRed: 0.1, green: 0.2, blue: 0.3, alpha: 1),
+                  NSColor(calibratedWhite: 0.5, alpha: 1), NSColor(deviceWhite: 0.25, alpha: 0.5),
+                  NSColor(deviceCyan: 0.1, magenta: 0.2, yellow: 0.3, black: 0.4, alpha: 1), NSColor(srgbRed: 0.1, green: 0.2, blue: 0.3, alpha: 1)] {
+        if let back = roundTrip(color) {
+            check(back.colorSpace.localizedName == color.colorSpace.localizedName && abs(back.alphaComponent - color.alphaComponent) < 1e-6, "a color comes back in its space")
+            check(near(srgb(back), srgb(color), 1e-6), "and with its components: \(color)")
+        } else {
+            check(false, "a color survives archiving: \(color)")
+        }
+    }
+    check(roundTrip(NSColor.systemBlue)?.isEqual(NSColor.systemBlue) == true, "a catalog color comes back as the same catalog color")
+}
+
+func runColorListFileTests() {
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent("colorlists\(getpid())")
+    try! FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let list = NSColorList(name: "FileList\(getpid())")
+    list.setColor(NSColor(calibratedRed: 1, green: 0, blue: 0, alpha: 1), forKey: "Red")
+    list.setColor(NSColor(deviceWhite: 0.5, alpha: 1), forKey: "Gray")
+    list.setColor(NSColor(srgbRed: 0, green: 1, blue: 0, alpha: 1), forKey: "Green")
+    let file = directory.appendingPathComponent("Probe.clr")
+    check((try? list.write(to: file)) != nil, "a list is written")
+    let read = NSColorList(name: "Other", fromFile: file.path)
+    check(read?.allKeys == ["Red", "Gray", "Green"] && read?.name == "Other", "a list is read back with its keys in order")
+    check(read?.color(withKey: "Gray") == NSColor(deviceWhite: 0.5, alpha: 1), "a color is read back")
+    check(NSColorList(name: "Z", fromFile: directory.appendingPathComponent("none.clr").path) == nil, "a missing file makes no list")
+    try! Data([1, 2, 3]).write(to: directory.appendingPathComponent("bad.clr"))
+    check(NSColorList(name: "Z", fromFile: directory.appendingPathComponent("bad.clr").path) == nil, "a file that is not a list makes none")
+    check(list.write(toFile: directory.appendingPathComponent("Two.clr").path), "a list is written to a path")
+    list.removeFile()
+    let named = NSColorList(name: "NoFile")
+    check(named.allKeys.isEmpty, "a list with no file is empty")
+}
