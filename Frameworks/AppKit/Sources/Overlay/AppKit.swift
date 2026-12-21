@@ -5421,8 +5421,9 @@ extension AppKit::NSComboBox {
   }
   /// The typed form of `NSComboBoxSelectionIsChangingNotification`: what the notification carries, as properties.
   public struct SelectionIsChangingMessage {
+    /// The name of the notification this message is posted as.
     public static var name: Foundation::Notification.Foundation::Name {
-    get { fatalError("not implemented") }
+    get { Notification.Name("NSComboBoxSelectionIsChangingNotification") }
   }
     public var comboBox: AppKit::NSComboBox {
     get { fatalError("not implemented") }
