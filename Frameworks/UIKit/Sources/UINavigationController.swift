@@ -5,6 +5,11 @@ import CoreGraphics
 extension UINavigationController {
     @nonobjc private let nav = NavigationRecord()
 
+    /// Reading from an archive is not written yet; this stops the program with a message.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        fatalError("UIKit: UINavigationController initWithCoder: is declared but has no implementation yet")
+    }
+
     /// A navigation controller with an empty stack.
     @objc override init() { super.init() }
 
@@ -22,10 +27,7 @@ extension UINavigationController {
     }
 
     /// The delegate, which is not retained.
-    @objc var delegate: (any UINavigationControllerDelegate)? {
-        get { nav.delegate }
-        set { nav.delegate = newValue }
-    }
+    @objc weak var delegate: (any UINavigationControllerDelegate)?
 
     // MARK: The stack
 
@@ -135,7 +137,7 @@ extension UINavigationController {
     @objc(viewWillAppear:) public override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         guard let top = nav.stack.last, nav.displayed !== top else { return }
-        nav.delegate?.navigationController?(self, willShow: top, animated: animated)
+        delegate?.navigationController?(self, willShow: top, animated: animated)
         install(top)
         nav.owed = (top, animated)
     }
@@ -146,7 +148,7 @@ extension UINavigationController {
         guard let (top, shownAnimated) = nav.owed else { return }
         nav.owed = nil
         settleMove(of: top)
-        nav.delegate?.navigationController?(self, didShow: top, animated: shownAnimated)
+        delegate?.navigationController?(self, didShow: top, animated: shownAnimated)
     }
 }
 
@@ -189,12 +191,12 @@ extension UINavigationController {
         let top = nav.stack.last
         guard isViewAppeared, nav.displayed !== top else { return }
         let old = nav.displayed
-        if let top { nav.delegate?.navigationController?(self, willShow: top, animated: animated) }
+        if let top { delegate?.navigationController?(self, willShow: top, animated: animated) }
         old?._compatDisappear(animated: animated)
         install(top)
         top?._compatAppear(animated: animated)
         if let top { settleMove(of: top) }
-        if let top { nav.delegate?.navigationController?(self, didShow: top, animated: animated) }
+        if let top { delegate?.navigationController?(self, didShow: top, animated: animated) }
     }
 }
 
@@ -216,7 +218,6 @@ final class NavigationRecord {
     var stack: [UIViewController] = []
     /// The controller whose view is in the navigation controller's view.
     var displayed: UIViewController?
-    weak var delegate: (any UINavigationControllerDelegate)?
     var barHidden = false
     var toolbarHidden = true
     /// The controller shown as the navigation controller began to appear, whose end of moving is owed.
