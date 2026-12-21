@@ -866,9 +866,10 @@ def main():
                 text = text.replace("\n#import", "\n#import <AppKit/AppKitPlaceholderTypes.h>\n#import", 1)
             path.write_text(text)
             break
-    # What Swift cannot be told in a header: generic classes it imports without their parameters.
+    # What Swift cannot be told in a header: generic classes it imports without their parameters,
+    # whether a placeholder or a hand-written header declares them.
     plain = sorted(n for n, e in out.notes.get("Classes", {}).items()
-                   if e.get("SwiftImportAsNonGeneric") == "true" and n in out.declared_classes)
+                   if e.get("SwiftImportAsNonGeneric") == "true" and (n in out.declared_classes or f"class {n}" in ours))
     (INCLUDE / "AppKit.apinotes").write_text(
         "# Written by Scripts/appkit-placeholders.py.\nName: AppKit\nClasses:\n"
         + "".join(f"- Name: {n}\n  SwiftImportAsNonGeneric: true\n" for n in plain))
