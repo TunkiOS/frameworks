@@ -2751,7 +2751,8 @@ extension Foundation::AttributeScopes.AppKit::AppKitAttributes {
   /// The attribute key: Other strings the text could be replaced with.
   @frozen public enum TextAlternativesAttribute : Foundation::CodableAttributedStringKey {
     public typealias Value = AppKit::NSTextAlternatives
-    public static var name: Swift::String { fatalError("not implemented") }
+    /// The key the attribute has in an `NSAttributedString`.
+    public static var name: Swift::String { "NSTextAlternatives" }
   }
   @frozen public enum GlyphInfoAttribute : Foundation::CodableAttributedStringKey {
     public typealias Value = AppKit::NSGlyphInfo
