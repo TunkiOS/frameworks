@@ -3234,6 +3234,7 @@ extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Sel
 }
 @available(macOS 27.0, *)
 extension AppKit::NSImageRep {
+  /// The typed form of `NSImageRepRegistryDidChangeNotification`: what the notification carries, as properties.
   public struct RegistryDidChangeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = AppKit::NSImageRep
     public static var name: Foundation::Notification.Foundation::Name {
