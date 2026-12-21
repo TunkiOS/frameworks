@@ -3030,8 +3030,9 @@ extension AppKit::NSSplitView {
   /// The typed form of `NSSplitViewDidResizeSubviewsNotification`: what the notification carries, as properties.
   public struct DidResizeSubviewsMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = AppKit::NSSplitView
+    /// The name of the notification this message is posted as.
     public static var name: Foundation::Notification.Foundation::Name {
-    get { fatalError("not implemented") }
+    get { Notification.Name("NSSplitViewDidResizeSubviewsNotification") }
   }
     public var splitView: AppKit::NSSplitView {
     get { fatalError("not implemented") }
