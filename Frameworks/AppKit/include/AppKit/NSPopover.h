@@ -22,9 +22,9 @@ NS_SWIFT_UI_ACTOR
 /// The object told of showing and closing, and asked whether to close. Not retained.
 @property (nullable, weak) id<NSPopoverDelegate> delegate;
 /// The appearance the content is drawn in; nil inherits the window's.
-@property (nullable, strong) NSAppearance *appearance;
+@property (nullable, strong) NSAppearance *appearance API_UNAVAILABLE(macCatalyst);
 /// The appearance the content is drawn in: the popover's own, or that of the window it belongs to.
-@property (readonly, strong) NSAppearance *effectiveAppearance;
+@property (readonly, strong) NSAppearance *effectiveAppearance API_UNAVAILABLE(macCatalyst);
 /// When the popover closes by itself: application-defined (never), transient or semitransient.
 @property NSPopoverBehavior behavior;
 /// Whether showing and closing are animated.
