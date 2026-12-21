@@ -1,0 +1,864 @@
+{
+  "AE": {
+    "kind": "C",
+    "behavior": "none",
+    "pal": []
+  },
+  "AGL": {
+    "kind": "undocumented or legacy",
+    "behavior": "none",
+    "pal": []
+  },
+  "ATS": {
+    "kind": "C",
+    "behavior": "none",
+    "pal": []
+  },
+  "ATSUI": {
+    "kind": "C",
+    "behavior": "none",
+    "pal": []
+  },
+  "AVFAudio": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": [
+      "audio",
+      "media",
+      "permissions"
+    ]
+  },
+  "AVFoundation": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": [
+      "media",
+      "audio",
+      "display",
+      "permissions",
+      "media-library"
+    ]
+  },
+  "AVFoundationCF": {
+    "kind": "undocumented or legacy",
+    "behavior": "none",
+    "pal": []
+  },
+  "AVKit": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": [
+      "media",
+      "windowing"
+    ]
+  },
+  "Accelerate": {
+    "kind": "C",
+    "behavior": "none",
+    "pal": []
+  },
+  "Accessibility": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": [
+      "accessibility"
+    ]
+  },
+  "AdSupport": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": []
+  },
+  "AppKit": {
+    "kind": "Objective-C",
+    "behavior": "partial",
+    "note": "own headers and Swift classes",
+    "pal": [
+      "windowing",
+      "input",
+      "display",
+      "monitors",
+      "desktop",
+      "accessibility"
+    ],
+    "build_platforms": [
+      "macos",
+      "maccatalyst"
+    ]
+  },
+  "AppSupport": {
+    "kind": "undocumented or legacy",
+    "behavior": "none",
+    "pal": []
+  },
+  "AppSupportUI": {
+    "kind": "undocumented or legacy",
+    "behavior": "none",
+    "pal": []
+  },
+  "AppTrackingTransparency": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": []
+  },
+  "ApplePushService": {
+    "kind": "undocumented or legacy",
+    "behavior": "none",
+    "pal": []
+  },
+  "AppleSRP": {
+    "kind": "undocumented or legacy",
+    "behavior": "none",
+    "pal": []
+  },
+  "AppleScriptKit": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": []
+  },
+  "ApplicationServices": {
+    "kind": "umbrella",
+    "behavior": "none",
+    "pal": []
+  },
+  "AudioToolbox": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": [
+      "audio"
+    ]
+  },
+  "AudioUnit": {
+    "kind": "C",
+    "behavior": "none",
+    "pal": [
+      "audio"
+    ]
+  },
+  "AuthenticationServices": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": []
+  },
+  "BackgroundAssets": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": []
+  },
+  "BackgroundTasks": {
+    "kind": "Objective-C",
+    "behavior": "stub",
+    "note": "accepts requests; nothing runs them",
+    "pal": []
+  },
+  "Bom": {
+    "kind": "undocumented or legacy",
+    "behavior": "none",
+    "pal": []
+  },
+  "CFNetwork": {
+    "kind": "C",
+    "behavior": "none",
+    "pal": [
+      "network"
+    ]
+  },
+  "CallKit": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": []
+  },
+  "CarPlay": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": []
+  },
+  "Carbon": {
+    "kind": "umbrella",
+    "behavior": "partial",
+    "note": "umbrella re-exports",
+    "pal": [],
+    "build_platforms": [
+      "macos"
+    ]
+  },
+  "CarbonCore": {
+    "kind": "C",
+    "behavior": "none",
+    "pal": []
+  },
+  "CloudKit": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": []
+  },
+  "Cocoa": {
+    "kind": "umbrella",
+    "behavior": "none",
+    "pal": []
+  },
+  "ColorSyncLegacy": {
+    "kind": "undocumented or legacy",
+    "behavior": "none",
+    "pal": []
+  },
+  "CommonPanels": {
+    "kind": "C",
+    "behavior": "none",
+    "pal": []
+  },
+  "CoreAudio": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": [
+      "audio"
+    ]
+  },
+  "CoreBluetooth": {
+    "kind": "Objective-C",
+    "behavior": "partial",
+    "note": "central and peripheral over the platform layer",
+    "pal": [
+      "bluetooth",
+      "permissions"
+    ],
+    "build": "framework"
+  },
+  "CoreData": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": []
+  },
+  "CoreFoundation": {
+    "kind": "C",
+    "behavior": "none",
+    "pal": [
+      "files"
+    ]
+  },
+  "CoreGraphics": {
+    "kind": "C",
+    "behavior": "partial",
+    "note": "affine transforms; drawing in the Private module",
+    "pal": []
+  },
+  "CoreImage": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": []
+  },
+  "CoreLocation": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": [
+      "location",
+      "permissions"
+    ]
+  },
+  "CoreMIDI": {
+    "kind": "Objective-C",
+    "behavior": "partial",
+    "note": "over the platform layer",
+    "pal": [
+      "midi"
+    ],
+    "build": "framework"
+  },
+  "CoreMedia": {
+    "kind": "C",
+    "behavior": "none",
+    "pal": [
+      "media"
+    ]
+  },
+  "CoreMotion": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": [
+      "input"
+    ]
+  },
+  "CoreServices": {
+    "kind": "umbrella",
+    "behavior": "none",
+    "pal": [
+      "files",
+      "desktop"
+    ]
+  },
+  "CoreSpotlight": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": []
+  },
+  "CoreTelephony": {
+    "kind": "Objective-C",
+    "behavior": "stub",
+    "note": "reports no radio",
+    "pal": []
+  },
+  "CoreText": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": [
+      "files"
+    ]
+  },
+  "CoreVideo": {
+    "kind": "C",
+    "behavior": "none",
+    "pal": [
+      "display"
+    ]
+  },
+  "CoreWLAN": {
+    "kind": "Objective-C",
+    "behavior": "partial",
+    "note": "over the platform layer",
+    "pal": [
+      "wifi",
+      "secrets"
+    ],
+    "build": "framework"
+  },
+  "CrashReporterSupport": {
+    "kind": "undocumented or legacy",
+    "behavior": "none",
+    "pal": []
+  },
+  "DeviceCheck": {
+    "kind": "Objective-C",
+    "behavior": "stub",
+    "note": "every call reports unsupported",
+    "pal": []
+  },
+  "DictionaryServices": {
+    "kind": "C",
+    "behavior": "none",
+    "pal": []
+  },
+  "DiskArbitration": {
+    "kind": "C",
+    "behavior": "none",
+    "pal": []
+  },
+  "FSEvents": {
+    "kind": "C",
+    "behavior": "none",
+    "pal": []
+  },
+  "ForceFeedback": {
+    "kind": "C",
+    "behavior": "none",
+    "pal": [
+      "input"
+    ]
+  },
+  "Foundation": {
+    "kind": "Objective-C",
+    "behavior": "partial",
+    "note": "ranges, geometry, numbers and values",
+    "pal": [
+      "files",
+      "network",
+      "storage"
+    ]
+  },
+  "GLKit": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": []
+  },
+  "GameController": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": [
+      "input"
+    ]
+  },
+  "GameKit": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": []
+  },
+  "GameplayKit": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": []
+  },
+  "GeoServices": {
+    "kind": "undocumented or legacy",
+    "behavior": "none",
+    "pal": []
+  },
+  "HIServices": {
+    "kind": "C",
+    "behavior": "none",
+    "pal": []
+  },
+  "HIToolbox": {
+    "kind": "Objective-C",
+    "behavior": "partial",
+    "note": "event core",
+    "pal": [
+      "input",
+      "windowing"
+    ],
+    "build_platforms": [
+      "macos"
+    ]
+  },
+  "Help": {
+    "kind": "C",
+    "behavior": "none",
+    "pal": []
+  },
+  "IOBluetooth": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": [
+      "bluetooth"
+    ]
+  },
+  "IOKit": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": []
+  },
+  "IOSurface": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": []
+  },
+  "IconFoundation": {
+    "kind": "undocumented or legacy",
+    "behavior": "none",
+    "pal": []
+  },
+  "IconServices": {
+    "kind": "undocumented or legacy",
+    "behavior": "none",
+    "pal": []
+  },
+  "ImageCapture": {
+    "kind": "C",
+    "behavior": "none",
+    "pal": []
+  },
+  "ImageCaptureCore": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": []
+  },
+  "ImageIO": {
+    "kind": "C",
+    "behavior": "none",
+    "pal": []
+  },
+  "Ink": {
+    "kind": "undocumented or legacy",
+    "behavior": "none",
+    "pal": []
+  },
+  "Intents": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": []
+  },
+  "IntlPreferences": {
+    "kind": "undocumented or legacy",
+    "behavior": "none",
+    "pal": []
+  },
+  "JavaScriptCore": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": []
+  },
+  "LaunchServices": {
+    "kind": "C",
+    "behavior": "none",
+    "pal": [
+      "desktop",
+      "files"
+    ]
+  },
+  "LocalAuthentication": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": []
+  },
+  "MapKit": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": [
+      "location",
+      "network"
+    ]
+  },
+  "MediaAccessibility": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": []
+  },
+  "MediaPlayer": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": [
+      "media",
+      "media-library"
+    ]
+  },
+  "MediaRemote": {
+    "kind": "undocumented or legacy",
+    "behavior": "none",
+    "pal": []
+  },
+  "MediaToolbox": {
+    "kind": "C",
+    "behavior": "none",
+    "pal": [
+      "media"
+    ]
+  },
+  "MessageUI": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": []
+  },
+  "Metadata": {
+    "kind": "C",
+    "behavior": "none",
+    "pal": []
+  },
+  "Metal": {
+    "kind": "Objective-C",
+    "behavior": "partial",
+    "note": "built with CMake; not measured by this tool yet",
+    "pal": [
+      "metal",
+      "display"
+    ]
+  },
+  "MetalKit": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": [
+      "metal",
+      "windowing"
+    ]
+  },
+  "MetricKit": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": []
+  },
+  "MobileCoreServices": {
+    "kind": "C",
+    "behavior": "none",
+    "pal": []
+  },
+  "MobileTimer": {
+    "kind": "undocumented or legacy",
+    "behavior": "none",
+    "pal": []
+  },
+  "MobileTimerSupport": {
+    "kind": "undocumented or legacy",
+    "behavior": "none",
+    "pal": []
+  },
+  "MobileTimerUI": {
+    "kind": "undocumented or legacy",
+    "behavior": "none",
+    "pal": []
+  },
+  "MobileWiFi": {
+    "kind": "private",
+    "behavior": "partial",
+    "note": "over the platform layer",
+    "pal": [
+      "wifi"
+    ],
+    "build": "framework"
+  },
+  "ModelIO": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": []
+  },
+  "NetAppsUtilities": {
+    "kind": "undocumented or legacy",
+    "behavior": "none",
+    "pal": []
+  },
+  "Network": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": [
+      "network"
+    ]
+  },
+  "OSAKit": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": []
+  },
+  "OSLog": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": []
+  },
+  "OSServices": {
+    "kind": "C",
+    "behavior": "none",
+    "pal": []
+  },
+  "OpenAL": {
+    "kind": "C",
+    "behavior": "none",
+    "pal": []
+  },
+  "OpenCL": {
+    "kind": "C",
+    "behavior": "none",
+    "pal": []
+  },
+  "OpenDirectory": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": []
+  },
+  "OpenGL": {
+    "kind": "C",
+    "behavior": "none",
+    "pal": []
+  },
+  "OpenGLES": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": []
+  },
+  "OpenScripting": {
+    "kind": "C",
+    "behavior": "none",
+    "pal": []
+  },
+  "PDFKit": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": []
+  },
+  "PackageKit": {
+    "kind": "undocumented or legacy",
+    "behavior": "none",
+    "pal": []
+  },
+  "PrintCore": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": []
+  },
+  "PushKit": {
+    "kind": "Objective-C",
+    "behavior": "stub",
+    "note": "no push service",
+    "pal": []
+  },
+  "QD": {
+    "kind": "C",
+    "behavior": "none",
+    "pal": []
+  },
+  "Quartz": {
+    "kind": "umbrella",
+    "behavior": "none",
+    "pal": []
+  },
+  "QuartzCore": {
+    "kind": "Objective-C",
+    "behavior": "partial",
+    "note": "layers, animation and rendering",
+    "pal": [
+      "display"
+    ]
+  },
+  "QuickLook": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": []
+  },
+  "QuickLookUI": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": []
+  },
+  "SafariServices": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": []
+  },
+  "SceneKit": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": [
+      "display"
+    ]
+  },
+  "SearchKit": {
+    "kind": "C",
+    "behavior": "none",
+    "pal": []
+  },
+  "Security": {
+    "kind": "C",
+    "behavior": "none",
+    "pal": [
+      "secrets"
+    ]
+  },
+  "SecurityHI": {
+    "kind": "C",
+    "behavior": "none",
+    "pal": []
+  },
+  "SecurityInterface": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": []
+  },
+  "ServiceManagement": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": []
+  },
+  "SharedFileList": {
+    "kind": "C",
+    "behavior": "none",
+    "pal": []
+  },
+  "Social": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": []
+  },
+  "SoftLinking": {
+    "kind": "undocumented or legacy",
+    "behavior": "none",
+    "pal": []
+  },
+  "SpeechRecognition": {
+    "kind": "C",
+    "behavior": "none",
+    "pal": []
+  },
+  "SpeechSynthesis": {
+    "kind": "C",
+    "behavior": "none",
+    "pal": []
+  },
+  "SpriteKit": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": [
+      "display",
+      "input"
+    ]
+  },
+  "StoreKit": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": []
+  },
+  "System": {
+    "kind": "undocumented or legacy",
+    "behavior": "none",
+    "pal": []
+  },
+  "SystemConfiguration": {
+    "kind": "C",
+    "behavior": "none",
+    "pal": [
+      "network"
+    ]
+  },
+  "ToneKit": {
+    "kind": "undocumented or legacy",
+    "behavior": "none",
+    "pal": []
+  },
+  "ToneLibrary": {
+    "kind": "undocumented or legacy",
+    "behavior": "none",
+    "pal": []
+  },
+  "UIKit": {
+    "kind": "Objective-C",
+    "behavior": "partial",
+    "note": "own headers and Swift classes",
+    "pal": [
+      "windowing",
+      "input",
+      "display",
+      "accessibility",
+      "scenes"
+    ]
+  },
+  "UIKitMacHelper": {
+    "kind": "undocumented or legacy",
+    "behavior": "none",
+    "pal": []
+  },
+  "UniformTypeIdentifiers": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": [
+      "files"
+    ]
+  },
+  "UserNotifications": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": [
+      "desktop",
+      "permissions"
+    ]
+  },
+  "VideoToolbox": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": [
+      "media"
+    ]
+  },
+  "WatchConnectivity": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": []
+  },
+  "WebKit": {
+    "kind": "Objective-C",
+    "behavior": "none",
+    "pal": []
+  },
+  "iPod": {
+    "kind": "undocumented or legacy",
+    "behavior": "none",
+    "pal": []
+  },
+  "vImage": {
+    "kind": "C",
+    "behavior": "none",
+    "pal": []
+  },
+  "vecLib": {
+    "kind": "C",
+    "behavior": "none",
+    "pal": []
+  },
+  "vmutils": {
+    "kind": "undocumented or legacy",
+    "behavior": "none",
+    "pal": []
+  }
+}
