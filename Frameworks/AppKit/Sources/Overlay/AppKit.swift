@@ -869,13 +869,19 @@ extension AppKit::NSColorList {
     public static var name: Foundation::Notification.Foundation::Name {
     get { Notification.Name("NSColorListDidChangeNotification") }
   }
-    public var colorList: AppKit::NSColorList {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public init(colorList: AppKit::NSColorList) { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSColorList.AppKit::DidChangeMessage? { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSColorList.AppKit::DidChangeMessage) -> Foundation::Notification { fatalError("not implemented") }
+    /// The colorList the notification carries.
+    public var colorList: AppKit::NSColorList
+    /// A message with these values.
+    public init(colorList: AppKit::NSColorList) { self.colorList = colorList }
+    /// Reads the message from a posted notification; nil when the notification lacks what the message needs.
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSColorList.AppKit::DidChangeMessage? {
+      guard let colorList = notification.object as? NSColorList else { return nil }
+      return Self(colorList: colorList)
+    }
+    /// The notification that carries the message.
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSColorList.AppKit::DidChangeMessage) -> Foundation::Notification {
+      Notification(name: name, object: message.colorList)
+    }
   }
 }
 @available(macOS 27.0, *)
