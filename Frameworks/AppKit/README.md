@@ -600,10 +600,11 @@ and the rest) import into Swift as strings here, and the functions keep their
 C names, because there is no `NSAccessibility` namespace for them.
 Printing, page layout and printer panels show nothing and print nothing;
 `NSPICTImageRep`, `NSPersistentDocument`, `NSFilePromiseReceiver`,
-`NSSound`, `NSMovie`, `NSOpenGLLayer`, `NSPDFInfo`, `NSPDFPanel`,
+`NSMovie`, `NSOpenGLLayer`, `NSPDFInfo`, `NSPDFPanel`,
 `NSTintConfiguration`, `NSMediaLibraryBrowserController` and
 `NSPreviewRepresentingActivityItem` are placeholders, as are the user activity
-and restorable state parts of `NSDocument`.
+and restorable state parts of `NSDocument` and `NSSound`'s older channel
+mapping and type lists.
 And every other class of AppKit.
 
 ## Shared color implementation
