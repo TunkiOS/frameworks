@@ -63,8 +63,8 @@ extension NSLayoutManager {
 
     // MARK: Text and containers
 
-    /// The text.
-    @objc weak var textStorage: NSTextStorage? { didSet { dropLayout() } }
+    /// The text; read and set through `textStorage` (UnretainedReferences.m).
+    @objc(_compatManagerTextStorage) private weak var storageRef: NSTextStorage? { didSet { dropLayout() } }
 
     /// Another text storage takes the place of the text.
     @objc(replaceTextStorage:) func replaceTextStorage(_ newTextStorage: NSTextStorage) {
