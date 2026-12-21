@@ -918,8 +918,9 @@ public struct NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifier
   public var numberOfSections: Swift::Int {
     get { reference.numberOfSections }
   }
+  /// The sections, in order.
   public var sectionIdentifiers: [SectionIdentifierType] {
-    get { fatalError("not implemented") }
+    get { reference.sectionIdentifiers.map { $0 as! SectionIdentifierType } }
   }
   public var itemIdentifiers: [ItemIdentifierType] {
     get { fatalError("not implemented") }
