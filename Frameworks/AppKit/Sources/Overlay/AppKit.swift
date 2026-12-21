@@ -3408,6 +3408,7 @@ extension AppKit::NSTableView {
     @available(macOS 27.0, *)
     public typealias Subject = AppKit::NSTableView
   }
+  /// The typed form of `NSTableViewColumnDidMoveNotification`: what the notification carries, as properties.
   public struct ColumnDidMoveMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = AppKit::NSTableView
     public static var name: Foundation::Notification.Foundation::Name {
