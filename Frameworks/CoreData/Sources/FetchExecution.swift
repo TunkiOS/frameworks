@@ -247,6 +247,8 @@ enum BatchExecution {
             return result
         case let insert as NSBatchInsertRequest:
             return try batchInsert(insert, in: context)
+        case _ where request.requestType.rawValue == 8:
+            return try HistoryExecution.execute(unsafeBitCast(request, to: NSPersistentHistoryChangeRequest.self), in: context)
         default:
             raiseException(.invalidArgumentException, "Unsupported request type \(type(of: request))")
         }
