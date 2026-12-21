@@ -5759,6 +5759,7 @@ extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Sel
 }
 @available(macOS 27.0, macCatalyst 27.0, *)
 extension AppKit::NSToolbar {
+  /// The typed form of `NSToolbarWillAddItemNotification`: what the notification carries, as properties.
   public struct WillAddItemMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = AppKit::NSToolbar
     public static var name: Foundation::Notification.Foundation::Name {
