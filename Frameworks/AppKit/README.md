@@ -486,6 +486,23 @@ What the library must keep to:
   `printDocument:` and `runPageLayout:` do nothing.
 - `NSFilePromiseProvider`, which writes the file promise types and property
   lists to a pasteboard, and `NSCreateFileContentsPboardType`.
+- `NSImage.SymbolConfiguration`: its factories, laying one configuration over
+  another, copying, secure coding and equality (it draws no symbols).
+- `NSSplitViewController`'s split view and its delegate methods,
+  `NSSplitViewItem`'s accessories (`NSSplitViewItemAccessoryViewController`,
+  stacked above and below the pane's content) and `NSScrollEdgeEffectStyle`;
+  `NSTabViewController`'s tab view, which is its view, and its delegate
+  methods.
+- `NSDiffableDataSourceSnapshot` and `NSCollectionViewDiffableDataSource`
+  (applying a snapshot reloads the collection view; differences are not
+  animated).
+- `NSScrollView`'s older sizing class methods, `NSTextFieldCell`'s
+  `setUpFieldEditorAttributes:`, `NSFontPanel.worksWhenModal`, and
+  `NSViewController`'s `extensionContext` (nil) and `sourceItemView`.
+- `NSApplicationMain`, which makes the shared application of the Info.plist's
+  principal class, loads the main nib or storyboard (its menu and its initial
+  controller) and runs it; `NSApplicationLoad`, `NSBeep` (silent),
+  `NSCountWindows` and `NSWindowList`.
 
 AppKit's headers import QuartzCore's, so `Scripts/build-implemented-framework.sh`
 builds the in-repo QuartzCore into the output directory first.
@@ -590,7 +607,7 @@ parameterized attributes and actions. The accessibility types (`NSAccessibility.
 and the rest) import into Swift as strings here, and the functions keep their
 C names, because there is no `NSAccessibility` namespace for them.
 Printing, page layout and printer panels show nothing and print nothing;
-`NSPICTImageRep`, `NSPersistentDocument`, `NSFilePromiseReceiver`,
+`NSPICTImageRep`, `NSTableViewDiffableDataSource`, `NSPersistentDocument`, `NSFilePromiseReceiver`,
 `NSMovie`, `NSOpenGLLayer`, `NSPDFInfo`, `NSPDFPanel`,
 `NSTintConfiguration`, `NSMediaLibraryBrowserController` and
 `NSPreviewRepresentingActivityItem` are placeholders, as are the user activity
