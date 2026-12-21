@@ -136,6 +136,9 @@ final class TabState {
 extension NSTabView {
     @nonobjc final let tabState = TabState()
 
+    /// Makes a tab view from an archive.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
+
     @objc(initWithFrame:) override init(frame frameRect: NSRect) { super.init(frame: frameRect) }
     @objc override init() { super.init() }
 
