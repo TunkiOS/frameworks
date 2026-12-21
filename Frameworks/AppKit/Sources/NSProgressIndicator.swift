@@ -25,6 +25,9 @@ extension NSProgressIndicator {
     private var progressTracked: Progress?
     private var progressObservation: NSKeyValueObservation?
 
+    /// Makes a progress indicator from an archive.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
+
     /// Makes an indeterminate bar with the range 0 to 100.
     @objc(initWithFrame:) override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
