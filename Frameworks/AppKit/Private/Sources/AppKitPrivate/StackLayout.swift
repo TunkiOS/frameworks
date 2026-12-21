@@ -16,6 +16,11 @@ public struct StackItem {
     public var hugging: Float
     /// The space after the view when it differs from the stack's, if any.
     public var spacingAfter: Double?
+    /// How firmly the view resists being shorter than it is.
+    public var compression: Float = 750
+    /// For a row aligned by first baselines, the baseline's distance from
+    /// the view's top; by last baselines, from its bottom.
+    public var baseline: Double?
 
     public init(length: Double, thickness: Double, stretchesAlong: Bool = false, fixedLength: Bool = false, hugging: Float = 250,
                 spacingAfter: Double? = nil) {
@@ -87,8 +92,25 @@ public enum StackLayout {
             along = items[0].length / 2 + step * Double(items.count - 1) + items[items.count - 1].length / 2
         }
         along += start + end
-        let across = (items.map(\.thickness).max() ?? 0) + nearInset(settings)
+        var across = (items.map(\.thickness).max() ?? 0) + nearInset(settings)
+        if let places = baselinePlaces(items, settings) {
+            across = zip(items, places).map { $1 + $0.thickness }.max() ?? 0
+        }
         return settings.horizontal ? (along, across) : (across, along)
+    }
+
+    /// A row aligned by baselines puts each view where its baseline meets
+    /// the lowest of them: for first baselines, the views' offsets from the
+    /// top; for last baselines, from the bottom.
+    ///
+    /// QUIRK: first baselines line up from the top of the stack and last
+    /// baselines from its bottom. Observed with three views of different
+    /// heights and baselines in a 40-point-high row on macOS 27.0.1; pinned
+    /// by StackGapTests.
+    private static func baselinePlaces(_ items: [StackItem], _ settings: StackSettings) -> [Double]? {
+        guard settings.horizontal, settings.alignment == 11 || settings.alignment == 12 else { return nil }
+        let deepest = items.compactMap(\.baseline).max() ?? 0
+        return items.map { deepest - ($0.baseline ?? deepest) }
     }
 
     /// The frames of the items in a stack of this size.
@@ -146,18 +168,39 @@ public enum StackLayout {
             }
         default: break
         }
+        if (settings.distribution == 0 || settings.distribution == -1) && length < natural {
+            // QUIRK: a stack too short for its views shrinks only views
+            // that resist compression less than the stack holds its
+            // edges, the least resistant first; the rest overflow.
+            // Observed with a 150-point row of 196 points of views: at
+            // the default 750 nothing shrank, at 250 the last view took
+            // the whole cut, on macOS 27.0.1; pinned by StackGapTests.
+            var missing = natural - length
+            let yielding = items.indices.filter { !items[$0].fixedLength && items[$0].compression < 500 }
+                .sorted { items[$0].compression < items[$1].compression }
+            for index in yielding where missing > 0 {
+                let cut = min(missing, lengths[index])
+                lengths[index] -= cut
+                missing -= cut
+            }
+        }
 
         func pixel(_ value: Double) -> Double { (value / settings.pixel).rounded() * settings.pixel }
         let near = nearInset(settings)
+        let baselines = baselinePlaces(items, settings)
         var frames: [StackFrame] = []
         for (index, item) in items.enumerated() {
             let start = pixel(offset), end = pixel(offset + lengths[index])
-            let thickness: Double, place: Double
+            var thickness: Double, place: Double
             switch side(settings) {
             case .fill: thickness = acrossSize - near; place = near
             case .near: thickness = item.thickness; place = near
             case .far: thickness = item.thickness; place = acrossSize - item.thickness
             case .center: thickness = item.thickness; place = (acrossSize - item.thickness) / 2
+            }
+            if let baselines {
+                thickness = item.thickness
+                place = settings.alignment == 12 ? baselines[index] : acrossSize - item.thickness - baselines[index]
             }
             let across = pixel(place)
             frames.append(settings.horizontal ? StackFrame(x: start, y: across, width: end - start, height: thickness)
