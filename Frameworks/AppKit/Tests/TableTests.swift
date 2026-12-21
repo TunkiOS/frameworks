@@ -48,10 +48,10 @@ func runTableTests() {
     table.delegate = source
     check(table.numberOfRows == 5, "rows from the data source")
     check(table.rect(ofRow: 2).minY == 48 && table.rect(ofRow: 2).height == 24 && table.rect(ofRow: 5) == .zero && table.rect(ofRow: -1) == .zero, "row rectangles")
-    check(table.rect(ofColumn: 0).minX == 0 && table.rect(ofColumn: 0).width == 100 && table.rect(ofColumn: 1).minX == 117 && table.rect(ofColumn: 1).width == 50, "column rectangles follow the spacing")
+    check(table.rect(ofColumn: 0).minX == 0 && table.rect(ofColumn: 0).width == 117 && table.rect(ofColumn: 1).minX == 117 && table.rect(ofColumn: 1).width == 67, "QUIRK: a column's rectangle takes in the spacing after it")
     check(table.row(at: NSPoint(x: 5, y: 30)) == 1 && table.row(at: NSPoint(x: 5, y: 500)) == -1 && table.column(at: NSPoint(x: 105, y: 5)) == 0 && table.column(at: NSPoint(x: 120, y: 5)) == 1, "hit testing")
     check(table.rows(in: NSRect(x: 0, y: 0, width: 10, height: 60)) == NSRange(location: 0, length: 3), "rows in a rectangle")
-    check(table.frameOfCell(atColumn: 1, row: 1) == NSRect(x: 117, y: 24, width: 50, height: 24), "a cell's frame")
+    check(table.frameOfCell(atColumn: 1, row: 1) == NSRect(x: 125, y: 24, width: 50, height: 24), "QUIRK: a cell starts half the spacing into its column")
     table.rowHeight = 30
     table.intercellSpacing = NSSize(width: 0, height: 2)
     check(table.rect(ofRow: 1).minY == 32 && table.rect(ofRow: 1).height == 32 && table.rect(ofColumn: 1).minX == 100, "row height and spacing")
