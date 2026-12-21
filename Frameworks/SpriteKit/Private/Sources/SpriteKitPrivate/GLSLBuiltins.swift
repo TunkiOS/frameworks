@@ -92,9 +92,52 @@ enum GLSLBuiltins {
             var result = GLSLMatrix()
             for i in 0..<n { for j in 0..<n { result[i][j] = a[j][i] } }
             return .matrix(n, result)
+        case .lessThan, .lessThanEqual, .greaterThan, .greaterThanEqual, .equal, .notEqual:
+            return compare(builtin, arguments)
+        case .any, .all:
+            guard arguments.count == 1, case let .boolVector(count, lanes) = arguments[0] else { return nil }
+            let set = (0..<count).map { lanes[$0] != 0 }
+            return .bool(builtin == .any ? set.contains(true) : !set.contains(false))
+        case .not:
+            guard arguments.count == 1, case let .boolVector(count, lanes) = arguments[0] else { return nil }
+            var result = SIMD4<Int32>()
+            for i in 0..<count { result[i] = lanes[i] == 0 ? 1 : 0 }
+            return .boolVector(count, result)
         case .texture2D, .texture, .SKDefaultShading:
             return nil
         }
+    }
+
+    /// The component-wise comparisons of two vectors of the same kind and size. Only
+    /// `equal` and `notEqual` take boolean vectors.
+    private static func compare(_ builtin: GLSLBuiltin, _ arguments: [GLSLValue]) -> GLSLValue? {
+        guard arguments.count == 2, let left = arguments[0].vectorShape, let right = arguments[1].vectorShape,
+              left.kind == right.kind, left.count == right.count,
+              let x = arguments[0].scalarComponents, let y = arguments[1].scalarComponents else { return nil }
+        if left.kind == .bool, builtin != .equal, builtin != .notEqual { return nil }
+        func number(_ value: GLSLValue) -> Double {
+            switch value {
+            case let .float(v): Double(v)
+            case let .int(v): Double(v)
+            case let .bool(v): v ? 1 : 0
+            default: 0
+            }
+        }
+        var result = SIMD4<Int32>()
+        for i in 0..<left.count {
+            let a = number(x[i]), b = number(y[i])
+            let holds: Bool
+            switch builtin {
+            case .lessThan: holds = a < b
+            case .lessThanEqual: holds = a <= b
+            case .greaterThan: holds = a > b
+            case .greaterThanEqual: holds = a >= b
+            case .equal: holds = a == b
+            default: holds = a != b
+            }
+            result[i] = holds ? 1 : 0
+        }
+        return .boolVector(left.count, result)
     }
 
     private static func norm(_ lanes: SIMD4<Float>) -> Float { sqrtf((lanes * lanes).sum()) }
