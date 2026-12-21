@@ -366,6 +366,41 @@ What the library must keep to:
   `NSCustomImageRep`, `NSCachedImageRep`, and `NSEPSImageRep`, which like the
   system's never makes one. The system's named images come at the system's
   sizes and template flags, but blank.
+- Views, further: rectangles being drawn, subview sorting, frame and bounds
+  change notifications, backing alignment and backing and layer conversions,
+  the key view loop with reading-order Tab and `recalculateKeyViewLoop`,
+  `performKeyEquivalent:` through the subviews, focus ring type, tool tips
+  (kept, not shown), tracking rectangles over tracking areas, drag types and
+  the old `dragImage:` drag inside the application, full screen mode, and
+  gesture recognizers. The members the SDK deprecated before 10.9, which Swift
+  does not import, and the unretained key view links are written in
+  Objective-C.
+- Windows, further: zooming, full screen, content borders, the miniwindow
+  title, ordering, occlusion, key view selection, flushing, cursor rectangle
+  switches, drag types, the old base conversions, the event queue through
+  the application, tabbing settings (there are no tabs) and restoration
+  settings.
+- Events, further: characters with other modifiers by the U.S. layout, events
+  from Core Graphics events, the pointer, buttons and modifiers the
+  application last sent, local monitors (global monitors never fire),
+  periodic events, and the standard intervals.
+- `NSResponder`: key interpretation by the standard key bindings, the menu,
+  user activity and touch bar (made once by `makeTouchBar`).
+- `NSScreen`: depth, device description, colour space, backing alignment,
+  safe area and the extended range and refresh figures of a plain screen.
+- `NSApplication`: modal sessions, old-style sheets with a delegate's
+  selector, Window menu titles, the colour panel and ordered documents; the
+  About panel, services and remote notifications do nothing.
+- `NSCursor`: cursors made from an image and hot spot (not shown).
+- Gesture recognizers: click, pan, press, magnification and rotation, with
+  their delegate, button masks and delays. A window gives a recognizer its
+  view's mouse events first; a gesture under way takes them, and events a
+  recognizer delays are held until it fails.
+- Animation: `NSAnimation` with its curves, blocking modes, progress marks
+  and linked start and stop, `NSViewAnimation` of frames and fades, and
+  `NSAnimationContext` groups (changes take effect at once).
+- `NSDrawer`, shown as a borderless child window beside its parent;
+  `NSDraggingItem`; `NSGlassEffectView`, drawn as a rounded tinted fill.
 
 AppKit's headers import QuartzCore's, so `Scripts/build-implemented-framework.sh`
 builds the in-repo QuartzCore into the output directory first.
@@ -374,8 +409,7 @@ builds the in-repo QuartzCore into the output directory first.
 
 The `NSApp` global and the exported string constants, notification names
 among them (Swift cannot define data symbols here; the notifications are
-posted under their documented names). Modal sessions other than
-`runModalForWindow:`, the effect of presentation options and of the services
+posted under their documented names). The effect of presentation options and of the services
 menu, the real effect of hiding and activating, and
 `applicationShouldTerminateAfterLastWindowClosed:`.
 In `NSMenu`: drawing the menus and the menu bar (a backend draws them from the
@@ -397,15 +431,17 @@ the drawing methods and `NSAttributedString(attachment:)` as an initializer;
 line heights and pixel placement follow the system's for
 the fonts tried and are not exact for every font. `NSEvent.enterExit` events. Reading a component that
 a color does not have, or giving a factory a bad kind, gives 0 or nil here
-where the Mac raises. `NSView.performKeyEquivalent:` does not reach subviews.
-Cursors made from an image, and showing any cursor. In `NSView`: the
-frame and bounds change notifications, layout regions, the safe area a window's title bar and toolbar add, the focus ring, tool tips, dragging, snapshots
-and the key view loop. In `NSWindow`: the effect of levels and collection
+where the Mac raises.
+Showing any cursor. In `NSView`: layout regions, the safe area a window's title bar and toolbar add,
+drawing the focus ring, showing tool tips, dragging sessions, snapshots and
+corner configurations. In `NSWindow`: the effect of levels and collection
 behavior, animation, minimum and maximum sizes as a constraint on resizing,
-full screen and key equivalents. In
-`NSEvent`: CoreGraphics events, tablet and touch
-details, swipe tracking, copying and coding. In `NSResponder`: the menu, key
-interpretation outside text views, and error presentation. In `NSImage`:
+tabs and tab groups, and key equivalents. In
+`NSEvent`: tablet and touch details (`NSTouch`), swipe tracking, copying and
+coding. In `NSResponder`: error presentation. Gesture recognizers' failure
+requirements and pressure configuration, dragging sessions and image
+components, haptic and alignment feedback, the glass effect container,
+and compression options. In `NSImage`:
 the pictures of the standard named images, and copying. In `NSFont`: metrics
 other than the system face, Helvetica and Menlo, `preferredFontForTextStyle:`
 and glyph metrics. In the controls: the
