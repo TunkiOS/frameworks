@@ -4,7 +4,14 @@
 
 @class NSTableView;
 @class NSTableHeaderView;
+@class NSTableRowView;
 @class NSSortDescriptor;
+@class NSColor;
+@class NSImage;
+@class NSNib;
+@class NSEvent;
+@class NSCell;
+@class NSTableHeaderCell;
 @protocol NSTableViewDataSource;
 @protocol NSTableViewDelegate;
 
@@ -92,7 +99,7 @@ typedef NS_OPTIONS(NSUInteger, NSTableColumnResizingOptions) {
 NS_SWIFT_UI_ACTOR
 @interface NSTableColumn : NSObject
 
-/// Makes a column with the identifier: 100 points wide, between 10 and no limit, titled "Field", editable and shown.
+/// Makes a column with the identifier: 100 points wide, between 10 and no limit, titled "Field" by a header cell in the 11 point system font, with a text cell, editable and shown.
 - (instancetype)initWithIdentifier:(NSUserInterfaceItemIdentifier)identifier NS_DESIGNATED_INITIALIZER;
 /// Makes a column with an empty identifier.
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
@@ -119,6 +126,14 @@ NS_SWIFT_UI_ACTOR
 @property (nullable, copy) NSString *headerToolTip;
 /// The sort an action on the header applies, or nil.
 @property (nullable, copy) NSSortDescriptor *sortDescriptorPrototype;
+/// The cell that draws the header; its string is the title.
+@property (strong) __kindof NSTableHeaderCell *headerCell;
+/// The cell a cell-based table draws the column's rows with.
+@property (strong) id dataCell;
+/// The cell for a row: the data cell, unless a subclass gives another.
+- (id)dataCellForRow:(NSInteger)row;
+/// Makes the column as wide as its header's title, inside its limits.
+- (void)sizeToFit;
 
 @end
 
@@ -232,6 +247,121 @@ NS_SWIFT_UI_ACTOR
 - (NSRange)rowsInRect:(NSRect)rect;
 /// The rectangle of the cell at a column and a row.
 - (NSRect)frameOfCellAtColumn:(NSInteger)column row:(NSInteger)row;
+/// The columns that overlap a rectangle.
+- (NSRange)columnsInRect:(NSRect)rect;
+/// The indexes of the columns that overlap a rectangle.
+- (NSIndexSet *)columnIndexesInRect:(NSRect)rect;
+
+/// The background behind the rows.
+@property (copy) NSColor *backgroundColor;
+/// The color of the grid lines.
+@property (copy) NSColor *gridColor;
+/// Whether both grid lines are drawn.
+- (BOOL)drawsGrid;
+/// Draws both grid lines, or none.
+- (void)setDrawsGrid:(BOOL)flag;
+/// The look the table has: its own, or full width for automatic.
+@property (readonly) NSTableViewStyle effectiveStyle;
+/// The row size style in effect: the table's, or medium for the default.
+@property (readonly) NSTableViewRowSizeStyle effectiveRowSizeStyle;
+/// Whether group rows stay at the top while their rows scroll.
+@property BOOL floatsGroupRows;
+/// Whether rows are as tall as their views need.
+@property BOOL usesAutomaticRowHeights;
+/// The name the columns' widths and order are saved under, or nil.
+@property (nullable, copy) NSTableViewAutosaveName autosaveName;
+/// Whether the columns' widths and order are saved.
+@property BOOL autosaveTableColumns;
+
+/// Asks the delegate for the rows' heights again.
+- (void)noteHeightOfRowsWithIndexesChanged:(NSIndexSet *)indexSet;
+/// Makes the views of the rows again.
+- (void)reloadDataForRowIndexes:(NSIndexSet *)rowIndexes columnIndexes:(NSIndexSet *)columnIndexes;
+/// Lays the table out: its size, its header's width and its rows' views.
+- (void)tile;
+/// Sizes the last column to fill the width.
+- (void)sizeToFit;
+/// Sets the last column's width to fill what the others leave of the width.
+- (void)sizeLastColumnToFit;
+/// Begins a group of row changes.
+- (void)beginUpdates;
+/// Ends a group of row changes; the rows are read again.
+- (void)endUpdates;
+/// Rows were added at the indexes.
+- (void)insertRowsAtIndexes:(NSIndexSet *)indexes withAnimation:(NSTableViewAnimationOptions)animationOptions;
+/// Rows were taken out at the indexes.
+- (void)removeRowsAtIndexes:(NSIndexSet *)indexes withAnimation:(NSTableViewAnimationOptions)animationOptions;
+/// A row moved.
+- (void)moveRowAtIndex:(NSInteger)oldIndex toIndex:(NSInteger)newIndex;
+/// Hides rows; not kept.
+- (void)hideRowsAtIndexes:(NSIndexSet *)indexes withAnimation:(NSTableViewAnimationOptions)rowAnimation;
+/// Shows hidden rows again.
+- (void)unhideRowsAtIndexes:(NSIndexSet *)indexes withAnimation:(NSTableViewAnimationOptions)rowAnimation;
+/// The hidden rows: none.
+@property (readonly, copy) NSIndexSet *hiddenRowIndexes;
+
+/// Selects one row, adding to the selection or replacing it.
+- (void)selectRow:(NSInteger)row byExtendingSelection:(BOOL)extend;
+/// The selected rows' indexes as numbers, in order.
+- (NSEnumerator *)selectedRowEnumerator;
+/// The selected columns: none.
+@property (readonly, copy) NSIndexSet *selectedColumnIndexes;
+/// The number of selected columns: none.
+@property (readonly) NSInteger numberOfSelectedColumns;
+/// Whether a column is selected: never.
+- (BOOL)isColumnSelected:(NSInteger)column;
+/// Selecting columns is not kept.
+- (void)selectColumnIndexes:(NSIndexSet *)indexes byExtendingSelection:(BOOL)extend;
+/// Takes a column out of the selection.
+- (void)deselectColumn:(NSInteger)column;
+
+/// The sort, which the header's columns change; the data source hears of a change.
+@property (copy) NSArray<NSSortDescriptor *> *sortDescriptors;
+/// The column whose header is highlighted, or nil.
+@property (nullable, weak) NSTableColumn *highlightedTableColumn;
+/// Sets the image a column's header shows for the sort.
+- (void)setIndicatorImage:(nullable NSImage *)image inTableColumn:(NSTableColumn *)tableColumn;
+/// The image a column's header shows for the sort, or nil.
+- (nullable NSImage *)indicatorImageInTableColumn:(NSTableColumn *)tableColumn;
+
+/// The row being edited, or -1.
+@property (readonly) NSInteger editedRow;
+/// The column being edited, or -1.
+@property (readonly) NSInteger editedColumn;
+/// Starts editing a cell in place.
+- (void)editColumn:(NSInteger)column row:(NSInteger)row withEvent:(nullable NSEvent *)event select:(BOOL)select;
+
+/// The cell view at a column and row, made with its row when `makeIfNecessary` is set.
+- (nullable __kindof NSView *)viewAtColumn:(NSInteger)column row:(NSInteger)row makeIfNecessary:(BOOL)makeIfNecessary;
+/// The view of a row, made when `makeIfNecessary` is set and the table is view based.
+- (nullable __kindof NSTableRowView *)rowViewAtRow:(NSInteger)row makeIfNecessary:(BOOL)makeIfNecessary;
+/// The row a view is in, or -1.
+- (NSInteger)rowForView:(NSView *)view;
+/// The column a view is in, or -1.
+- (NSInteger)columnForView:(NSView *)view;
+/// A cell view for the identifier: one whose row went away, or one made from the nib registered for it; nil for neither.
+- (nullable __kindof NSView *)makeViewWithIdentifier:(NSUserInterfaceItemIdentifier)identifier owner:(nullable id)owner NS_SWIFT_NAME(makeView(withIdentifier:owner:));
+/// Calls the block with each row view the table has, in row order.
+- (void)enumerateAvailableRowViewsUsingBlock:(void (NS_NOESCAPE ^)(__kindof NSTableRowView *rowView, NSInteger row))handler;
+/// Registers the nib cell views with the identifier are made from; nil takes it out.
+- (void)registerNib:(nullable NSNib *)nib forIdentifier:(NSUserInterfaceItemIdentifier)identifier;
+/// The registered nibs by identifier, or nil when there are none.
+@property (readonly, copy, nullable) NSDictionary<NSUserInterfaceItemIdentifier, NSNib *> *registeredNibsByIdentifier;
+/// Called when a row view joins the table; tells the delegate.
+- (void)didAddRowView:(NSTableRowView *)rowView forRow:(NSInteger)row;
+/// Called when a row view leaves the table; tells the delegate.
+- (void)didRemoveRowView:(NSTableRowView *)rowView forRow:(NSInteger)row;
+
+/// Draws a row's cells.
+- (void)drawRow:(NSInteger)row clipRect:(NSRect)clipRect;
+/// Fills the selected rows of a cell-based table.
+- (void)highlightSelectionInClipRect:(NSRect)clipRect;
+/// Draws the grid lines.
+- (void)drawGridInClipRect:(NSRect)clipRect;
+/// Fills the background, or the alternating row colors.
+- (void)drawBackgroundInClipRect:(NSRect)clipRect;
+/// The cell drawn at a column and row, set up with the row's value.
+- (nullable NSCell *)preparedCellAtColumn:(NSInteger)column row:(NSInteger)row;
 
 @end
 
