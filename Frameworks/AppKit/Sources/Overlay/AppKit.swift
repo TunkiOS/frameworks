@@ -3074,12 +3074,14 @@ extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Sel
 }
 @available(macOS 14.0, *)
 extension AppKit::NSImage : CoreTransferable::Transferable {
+  /// An image is sent as TIFF data and read from data of any image type.
   public static var transferRepresentation: some CoreTransferable::TransferRepresentation {
     get {
-      DataRepresentation(contentType: .tiff) { image in
+      DataRepresentation(exportedContentType: .tiff) { image in
         guard let data = image.tiffRepresentation else { throw CocoaError(.fileWriteUnknown) }
         return data
-      } importing: { data in
+      }
+      DataRepresentation(importedContentType: .image) { data in
         guard let image = NSImage(data: data) else { throw CocoaError(.fileReadCorruptFile) }
         return image
       }
