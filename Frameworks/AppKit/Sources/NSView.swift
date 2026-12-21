@@ -114,6 +114,8 @@ extension NSView {
     private var viewTrackingAreas: [NSTrackingArea] = []
     /// What Auto Layout keeps for the view.
     @nonobjc final let layoutInfo = ViewLayoutInfo()
+    /// What the view's other categories keep.
+    @nonobjc final let extras = ViewExtras()
 
     /// Makes a view with the frame; its bounds start at the origin.
     @objc(initWithFrame:) init(frame frameRect: NSRect) {
@@ -278,6 +280,7 @@ extension NSView {
         guard newOrigin != viewFrame.origin else { return }
         viewFrame.origin = newOrigin
         syncLayerGeometry()
+        postFrameChange()
     }
 
     /// Resizes the frame; the bounds follow at the same scale, and the subviews autoresize.
@@ -286,6 +289,7 @@ extension NSView {
         guard newSize != viewFrame.size else { return }
         viewFrame.size = newSize
         syncLayerGeometry()
+        postFrameChange()
         if !layoutInfo.constraints.isEmpty { markLayoutNeeded() }
         markNeedsDisplay()
         if viewAutoresizesSubviews, !viewSubviews.isEmpty { resizeSubviews(withOldSize: oldBoundsSize) }
@@ -318,6 +322,7 @@ extension NSView {
                 viewScale = NSSize(width: viewFrame.width / newValue.width, height: viewFrame.height / newValue.height)
             }
             markNeedsDisplay()
+            postBoundsChange()
         }
     }
 
@@ -325,6 +330,7 @@ extension NSView {
     @objc(setBoundsOrigin:) func setBoundsOrigin(_ newOrigin: NSPoint) {
         viewBoundsOrigin = newOrigin
         markNeedsDisplay()
+        postBoundsChange()
     }
 
     /// Resizes the bounds, which scales the contents. A size that is not positive, or a frame with no area, changes nothing.
@@ -499,6 +505,7 @@ extension NSView {
             if let stack = superview as? NSStackView { stack.needsLayout = true }
             syncLayerGeometry()
             if !newValue { markNeedsDisplay() }
+            if newValue { viewDidHide() } else { viewDidUnhide() }
         }
     }
 
