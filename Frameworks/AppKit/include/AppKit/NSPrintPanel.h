@@ -1,7 +1,7 @@
 #import <Foundation/Foundation.h>
 #import <AppKit/AppKitPlaceholderTypes.h>
 
-@class NSPrintInfo, NSViewController, NSWindow;
+@class NSPrintInfo, NSViewController, NSWindow, NSView;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -39,6 +39,20 @@ NS_ASSUME_NONNULL_BEGIN
 @interface NSPrintPanel (NSPrintPanelFactory)
 /// A print panel.
 + (NSPrintPanel *)printPanel;
+@end
+
+/// The older sheet and accessory view of a print panel.
+@interface NSPrintPanel (NSDeprecated)
+/// Runs the panel and tells the delegate the result on the main queue's next turn.
+- (void)beginSheetWithPrintInfo:(NSPrintInfo *)printInfo modalForWindow:(NSWindow *)docWindow delegate:(nullable id)delegate didEndSelector:(nullable SEL)didEndSelector contextInfo:(nullable void *)contextInfo;
+/// Keeps an accessory view.
+- (void)setAccessoryView:(nullable NSView *)accessoryView;
+/// The accessory view kept.
+- (nullable NSView *)accessoryView;
+/// Nothing to read: the panel shows the print info's settings as they are.
+- (void)updateFromPrintInfo;
+/// Nothing to write: the panel changes no settings.
+- (void)finalWritePrintInfo;
 @end
 
 NS_ASSUME_NONNULL_END
