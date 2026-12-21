@@ -1951,18 +1951,6 @@ extern void NSAccessibilityPostNotification( id _Nonnull element, NSAccessibilit
 
 extern const NSPasteboardType NSPasteboardTypeString;
 
-extern const NSPasteboardType NSPasteboardTypePDF;
-
-extern const NSPasteboardType NSPasteboardTypeTIFF;
-
-extern const NSPasteboardType NSPasteboardTypePNG;
-
-extern const NSPasteboardType NSPasteboardTypeRTF;
-
-extern const NSPasteboardType NSPasteboardTypeRTFD;
-
-extern const NSPasteboardType NSPasteboardTypeHTML;
-
 extern const NSPasteboardType NSPasteboardTypeTabularText;
 
 extern const NSPasteboardType NSPasteboardTypeFont;
@@ -2018,61 +2006,6 @@ extern const NSPasteboardMetadataType NSPasteboardMetadataTypeContentType;
 extern const NSPasteboardReadingOptionKey NSPasteboardURLReadingFileURLsOnlyKey;
 
 extern const NSPasteboardReadingOptionKey NSPasteboardURLReadingContentsConformToTypesKey;
-
-@interface NSPasteboard : NSObject
-@property(readonly, strong, class) NSPasteboard * _Nonnull generalPasteboard;
-+ (nonnull NSPasteboard *)pasteboardWithName:(nonnull NSPasteboardName)name;
-+ (nonnull NSPasteboard *)pasteboardWithUniqueName;
-@property(readonly, copy) NSPasteboardName _Nonnull name;
-@property(readonly) NSInteger changeCount;
-- (oneway void)releaseGlobally;
-@property(readonly, assign) NSPasteboardAccessBehavior accessBehavior;
-- (NSInteger)prepareForNewContentsWithOptions:(NSPasteboardContentsOptions)options;
-- (NSInteger)clearContents;
-- (BOOL)writeObjects:(nonnull NSArray<id<NSPasteboardWriting>> *)objects;
-- (nullable NSArray *)readObjectsForClasses:(nonnull NSArray<Class> *)classArray options:(nullable NSDictionary<NSPasteboardReadingOptionKey,id> *)options;
-@property(readonly, copy, nullable) NSArray<NSPasteboardItem *> *pasteboardItems;
-- (NSUInteger)indexOfPasteboardItem:(nonnull NSPasteboardItem *)pasteboardItem;
-- (BOOL)canReadItemWithDataConformingToTypes:(nonnull NSArray<NSString *> *)types;
-- (BOOL)canReadObjectForClasses:(nonnull NSArray<Class> *)classArray options:(nullable NSDictionary<NSPasteboardReadingOptionKey,id> *)options;
-- (NSInteger)declareTypes:(nonnull NSArray<NSPasteboardType> *)newTypes owner:(nullable id)newOwner;
-- (NSInteger)addTypes:(nonnull NSArray<NSPasteboardType> *)newTypes owner:(nullable id)newOwner;
-@property(readonly, copy, nullable) NSArray<NSPasteboardType> *types;
-- (nullable NSPasteboardType)availableTypeFromArray:(nonnull NSArray<NSPasteboardType> *)types;
-- (BOOL)setData:(nullable NSData *)data forType:(nonnull NSPasteboardType)dataType;
-- (BOOL)setPropertyList:(nonnull id)plist forType:(nonnull NSPasteboardType)dataType;
-- (BOOL)setString:(nonnull NSString *)string forType:(nonnull NSPasteboardType)dataType;
-- (nullable NSData *)dataForType:(nonnull NSPasteboardType)dataType;
-- (nullable id)propertyListForType:(nonnull NSPasteboardType)dataType;
-- (nullable NSString *)stringForType:(nonnull NSPasteboardType)dataType;
-- (void)detectPatternsForPatterns:(nonnull NSSet<NSPasteboardDetectionPattern> *)patterns completionHandler:(nonnull void (^)(NSSet<NSPasteboardDetectionPattern> * _Nullable __strong, NSError * _Nullable __strong))completionHandler;
-- (void)detectValuesForPatterns:(nonnull NSSet<NSPasteboardDetectionPattern> *)patterns completionHandler:(nonnull void (^)(NSDictionary<NSPasteboardDetectionPattern,id> * _Nullable __strong, NSError * _Nullable __strong))completionHandler;
-- (void)detectMetadataForTypes:(nonnull NSSet<NSPasteboardMetadataType> *)types completionHandler:(nonnull void (^)(NSDictionary<NSPasteboardMetadataType,id> * _Nullable __strong, NSError * _Nullable __strong))completionHandler;
-@end
-
-@protocol NSPasteboardTypeOwner<NSObject>
-@required
-- (void)pasteboard:(nonnull NSPasteboard *)sender provideDataForType:(nonnull NSPasteboardType)type;
-@optional
-- (void)pasteboardChangedOwner:(nonnull NSPasteboard *)sender;
-@end
-
-@protocol NSPasteboardWriting<NSObject>
-@required
-- (nonnull NSArray<NSPasteboardType> *)writableTypesForPasteboard:(nonnull NSPasteboard *)pasteboard;
-@optional
-- (NSPasteboardWritingOptions)writingOptionsForType:(nonnull NSPasteboardType)type pasteboard:(nonnull NSPasteboard *)pasteboard;
-@required
-- (nullable id)pasteboardPropertyListForType:(nonnull NSPasteboardType)type;
-@end
-
-@protocol NSPasteboardReading<NSObject>
-@required
-+ (nonnull NSArray<NSPasteboardType> *)readableTypesForPasteboard:(nonnull NSPasteboard *)pasteboard;
-@optional
-+ (NSPasteboardReadingOptions)readingOptionsForType:(nonnull NSPasteboardType)type pasteboard:(nonnull NSPasteboard *)pasteboard;
-- (nullable id)initWithPasteboardPropertyList:(nonnull id)propertyList ofType:(nonnull NSPasteboardType)type;
-@end
 
 extern NSPasteboardType _Nonnull NSFileContentsPboardType;
 
@@ -5969,28 +5902,6 @@ extern const CGFloat NSSplitViewControllerAutomaticDimension;
 @property(readonly, strong, nullable) NSPrintInfo *printInfo;
 @end
 
-@interface NSPasteboardItem : NSObject<NSPasteboardReading, NSPasteboardWriting>
-@property(readonly, copy) NSArray<NSPasteboardType> * _Nonnull types;
-- (nullable NSPasteboardType)availableTypeFromArray:(nonnull NSArray<NSPasteboardType> *)types;
-- (BOOL)setDataProvider:(nonnull id<NSPasteboardItemDataProvider>)dataProvider forTypes:(nonnull NSArray<NSPasteboardType> *)types;
-- (BOOL)setData:(nonnull NSData *)data forType:(nonnull NSPasteboardType)type;
-- (BOOL)setString:(nonnull NSString *)string forType:(nonnull NSPasteboardType)type;
-- (BOOL)setPropertyList:(nonnull id)propertyList forType:(nonnull NSPasteboardType)type;
-- (nullable NSData *)dataForType:(nonnull NSPasteboardType)type;
-- (nullable NSString *)stringForType:(nonnull NSPasteboardType)type;
-- (nullable id)propertyListForType:(nonnull NSPasteboardType)type;
-- (void)detectPatternsForPatterns:(nonnull NSSet<NSPasteboardDetectionPattern> *)patterns completionHandler:(nonnull void (^)(NSSet<NSPasteboardDetectionPattern> * _Nullable __strong, NSError * _Nullable __strong))completionHandler;
-- (void)detectValuesForPatterns:(nonnull NSSet<NSPasteboardDetectionPattern> *)patterns completionHandler:(nonnull void (^)(NSDictionary<NSPasteboardDetectionPattern,id> * _Nullable __strong, NSError * _Nullable __strong))completionHandler;
-- (void)detectMetadataForTypes:(nonnull NSSet<NSPasteboardMetadataType> *)types completionHandler:(nonnull void (^)(NSDictionary<NSPasteboardMetadataType,id> * _Nullable __strong, NSError * _Nullable __strong))completionHandler;
-@end
-
-@protocol NSPasteboardItemDataProvider<NSObject>
-@required
-- (void)pasteboard:(nullable NSPasteboard *)pasteboard item:(nonnull NSPasteboardItem *)item provideDataForType:(nonnull NSPasteboardType)type;
-@optional
-- (void)pasteboardFinishedWithDataProvider:(nonnull NSPasteboard *)pasteboard;
-@end
-
 @interface NSPopoverTouchBarItem : NSTouchBarItem
 @property(strong) NSTouchBar * _Nonnull popoverTouchBar;
 @property(readwrite, copy, null_resettable) NSString *customizationLabel;
@@ -9656,7 +9567,7 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @interface NSCell (AppKitProtocols) <NSAccessibility, NSAccessibilityElement, NSCoding, NSCopying, NSUserInterfaceItemIdentification>
 @end
 
-@interface NSColor (AppKitProtocols) <NSAccessibilityColor, NSPasteboardReading, NSPasteboardWriting, NSSecureCoding>
+@interface NSColor (AppKitProtocols) <NSAccessibilityColor, NSPasteboardReading, NSPasteboardWriting>
 @end
 
 @interface NSCursor (AppKitProtocols) <NSSecureCoding>
@@ -10122,7 +10033,6 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @end
 
 @interface NSColor (AppKitPlaceholders)
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
 + (nullable NSColor *)colorNamed:(nonnull NSColorName)name bundle:(nullable NSBundle *)bundle;
 + (nullable NSColor *)colorNamed:(nonnull NSColorName)name;
 + (nonnull NSColor *)colorWithPatternImage:(nonnull NSImage *)image;
@@ -10773,6 +10683,10 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @end
 
 @interface NSPasteboard (AppKitPlaceholders)
+@property(readonly, assign) NSPasteboardAccessBehavior accessBehavior;
+- (void)detectPatternsForPatterns:(nonnull NSSet<NSPasteboardDetectionPattern> *)patterns completionHandler:(nonnull void (^)(NSSet<NSPasteboardDetectionPattern> * _Nullable __strong, NSError * _Nullable __strong))completionHandler;
+- (void)detectValuesForPatterns:(nonnull NSSet<NSPasteboardDetectionPattern> *)patterns completionHandler:(nonnull void (^)(NSDictionary<NSPasteboardDetectionPattern,id> * _Nullable __strong, NSError * _Nullable __strong))completionHandler;
+- (void)detectMetadataForTypes:(nonnull NSSet<NSPasteboardMetadataType> *)types completionHandler:(nonnull void (^)(NSDictionary<NSPasteboardMetadataType,id> * _Nullable __strong, NSError * _Nullable __strong))completionHandler;
 + (nonnull NSArray<NSPasteboardType> *)typesFilterableTo:(nonnull NSPasteboardType)type;
 + (nonnull NSPasteboard *)pasteboardByFilteringFile:(nonnull NSString *)filename;
 + (nonnull NSPasteboard *)pasteboardByFilteringData:(nonnull NSData *)data ofType:(nonnull NSPasteboardType)type;
@@ -10781,6 +10695,12 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 - (nullable NSString *)readFileContentsType:(nullable NSPasteboardType)type toFile:(nonnull NSString *)filename;
 - (BOOL)writeFileWrapper:(nonnull NSFileWrapper *)wrapper;
 - (nullable NSFileWrapper *)readFileWrapper;
+@end
+
+@interface NSPasteboardItem (AppKitPlaceholders)
+- (void)detectPatternsForPatterns:(nonnull NSSet<NSPasteboardDetectionPattern> *)patterns completionHandler:(nonnull void (^)(NSSet<NSPasteboardDetectionPattern> * _Nullable __strong, NSError * _Nullable __strong))completionHandler;
+- (void)detectValuesForPatterns:(nonnull NSSet<NSPasteboardDetectionPattern> *)patterns completionHandler:(nonnull void (^)(NSDictionary<NSPasteboardDetectionPattern,id> * _Nullable __strong, NSError * _Nullable __strong))completionHandler;
+- (void)detectMetadataForTypes:(nonnull NSSet<NSPasteboardMetadataType> *)types completionHandler:(nonnull void (^)(NSDictionary<NSPasteboardMetadataType,id> * _Nullable __strong, NSError * _Nullable __strong))completionHandler;
 @end
 
 @interface NSPathControl (AppKitPlaceholders)

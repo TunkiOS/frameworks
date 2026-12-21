@@ -481,8 +481,6 @@ NS_ASSUME_NONNULL_BEGIN
 @protocol NSOutlineViewDelegate;
 @protocol NSPageControllerDelegate;
 @protocol NSPasteboardItemDataProvider;
-@protocol NSPasteboardReading;
-@protocol NSPasteboardTypeOwner;
 @protocol NSPasteboardWriting;
 @protocol NSPathCellDelegate;
 @protocol NSPathControlDelegate;
@@ -956,44 +954,9 @@ enum {
  NSModeSwitchFunctionKey = 63303
 };
 
-typedef NSString *NSPasteboardType __attribute__((swift_wrapper(struct))) __attribute__((swift_name("NSPasteboard.PasteboardType")));
-typedef NSString *NSPasteboardName __attribute__((swift_wrapper(struct))) __attribute__((swift_name("NSPasteboard.Name")));
-enum __attribute__((enum_extensibility(open))) NSPasteboardAccessBehavior : NSInteger;
-
-typedef enum NSPasteboardAccessBehavior NSPasteboardAccessBehavior;
-
-enum __attribute__((swift_name("NSPasteboard.AccessBehavior"))) NSPasteboardAccessBehavior : NSInteger {
- NSPasteboardAccessBehaviorDefault = 0,
- NSPasteboardAccessBehaviorAsk = 1,
- NSPasteboardAccessBehaviorAlwaysAllow = 2,
- NSPasteboardAccessBehaviorAlwaysDeny = 3
-};
-
 typedef NSString *NSPasteboardDetectionPattern __attribute__((swift_wrapper(enum)));
 
 typedef NSString *NSPasteboardMetadataType __attribute__((swift_wrapper(enum)));
-
-enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSPasteboard.ContentsOptions"))) NSPasteboardContentsOptions : NSUInteger;
-typedef enum NSPasteboardContentsOptions NSPasteboardContentsOptions __attribute__((swift_name("NSPasteboard.ContentsOptions")));
-enum __attribute__((swift_name("NSPasteboard.ContentsOptions"))) NSPasteboardContentsOptions : NSUInteger {
- NSPasteboardContentsCurrentHostOnly = 1 << 0
-};
-
-typedef NSString *NSPasteboardReadingOptionKey __attribute__((swift_wrapper(enum))) __attribute__((swift_name("NSPasteboard.ReadingOptionKey")));
-enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSPasteboard.WritingOptions"))) NSPasteboardWritingOptions : NSUInteger;
-typedef enum NSPasteboardWritingOptions NSPasteboardWritingOptions __attribute__((swift_name("NSPasteboard.WritingOptions")));
-enum __attribute__((swift_name("NSPasteboard.WritingOptions"))) NSPasteboardWritingOptions : NSUInteger {
- NSPasteboardWritingPromised = 1 << 9
-};
-
-enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSPasteboard.ReadingOptions"))) NSPasteboardReadingOptions : NSUInteger;
-typedef enum NSPasteboardReadingOptions NSPasteboardReadingOptions __attribute__((swift_name("NSPasteboard.ReadingOptions")));
-enum __attribute__((swift_name("NSPasteboard.ReadingOptions"))) NSPasteboardReadingOptions : NSUInteger {
- NSPasteboardReadingAsData = 0,
- NSPasteboardReadingAsString = 1 << 0,
- NSPasteboardReadingAsPropertyList = 1 << 1,
- NSPasteboardReadingAsKeyedArchive = 1 << 2
-};
 
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSApplication.ActivationOptions"))) NSApplicationActivationOptions : NSUInteger;
 typedef enum NSApplicationActivationOptions NSApplicationActivationOptions __attribute__((swift_name("NSApplication.ActivationOptions")));

@@ -423,32 +423,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
 @end
 
-@implementation NSPasteboard
-+ (NSPasteboard *)generalPasteboard { AppKitPlaceholder(__func__); }
-+ (nonnull NSPasteboard *)pasteboardWithName:(nonnull NSPasteboardName)name { AppKitPlaceholder(__func__); }
-+ (nonnull NSPasteboard *)pasteboardWithUniqueName { AppKitPlaceholder(__func__); }
-- (oneway void)releaseGlobally { AppKitPlaceholder(__func__); }
-- (NSInteger)prepareForNewContentsWithOptions:(NSPasteboardContentsOptions)options { AppKitPlaceholder(__func__); }
-- (NSInteger)clearContents { AppKitPlaceholder(__func__); }
-- (BOOL)writeObjects:(nonnull NSArray<id<NSPasteboardWriting>> *)objects { AppKitPlaceholder(__func__); }
-- (nullable NSArray *)readObjectsForClasses:(nonnull NSArray<Class> *)classArray options:(nullable NSDictionary<NSPasteboardReadingOptionKey,id> *)options { AppKitPlaceholder(__func__); }
-- (NSUInteger)indexOfPasteboardItem:(nonnull NSPasteboardItem *)pasteboardItem { AppKitPlaceholder(__func__); }
-- (BOOL)canReadItemWithDataConformingToTypes:(nonnull NSArray<NSString *> *)types { AppKitPlaceholder(__func__); }
-- (BOOL)canReadObjectForClasses:(nonnull NSArray<Class> *)classArray options:(nullable NSDictionary<NSPasteboardReadingOptionKey,id> *)options { AppKitPlaceholder(__func__); }
-- (NSInteger)declareTypes:(nonnull NSArray<NSPasteboardType> *)newTypes owner:(nullable id)newOwner { AppKitPlaceholder(__func__); }
-- (NSInteger)addTypes:(nonnull NSArray<NSPasteboardType> *)newTypes owner:(nullable id)newOwner { AppKitPlaceholder(__func__); }
-- (nullable NSPasteboardType)availableTypeFromArray:(nonnull NSArray<NSPasteboardType> *)types { AppKitPlaceholder(__func__); }
-- (BOOL)setData:(nullable NSData *)data forType:(nonnull NSPasteboardType)dataType { AppKitPlaceholder(__func__); }
-- (BOOL)setPropertyList:(nonnull id)plist forType:(nonnull NSPasteboardType)dataType { AppKitPlaceholder(__func__); }
-- (BOOL)setString:(nonnull NSString *)string forType:(nonnull NSPasteboardType)dataType { AppKitPlaceholder(__func__); }
-- (nullable NSData *)dataForType:(nonnull NSPasteboardType)dataType { AppKitPlaceholder(__func__); }
-- (nullable id)propertyListForType:(nonnull NSPasteboardType)dataType { AppKitPlaceholder(__func__); }
-- (nullable NSString *)stringForType:(nonnull NSPasteboardType)dataType { AppKitPlaceholder(__func__); }
-- (void)detectPatternsForPatterns:(nonnull NSSet<NSPasteboardDetectionPattern> *)patterns completionHandler:(nonnull void (^)(NSSet<NSPasteboardDetectionPattern> * _Nullable __strong, NSError * _Nullable __strong))completionHandler { AppKitPlaceholder(__func__); }
-- (void)detectValuesForPatterns:(nonnull NSSet<NSPasteboardDetectionPattern> *)patterns completionHandler:(nonnull void (^)(NSDictionary<NSPasteboardDetectionPattern,id> * _Nullable __strong, NSError * _Nullable __strong))completionHandler { AppKitPlaceholder(__func__); }
-- (void)detectMetadataForTypes:(nonnull NSSet<NSPasteboardMetadataType> *)types completionHandler:(nonnull void (^)(NSDictionary<NSPasteboardMetadataType,id> * _Nullable __strong, NSError * _Nullable __strong))completionHandler { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSRunningApplication
 - (BOOL)hide { AppKitPlaceholder(__func__); }
 - (BOOL)unhide { AppKitPlaceholder(__func__); }
@@ -2345,23 +2319,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)beginSheetWithPrintInfo:(nonnull NSPrintInfo *)printInfo modalForWindow:(nonnull NSWindow *)docWindow delegate:(nullable id)delegate didEndSelector:(nullable SEL)didEndSelector contextInfo:(nullable void *)contextInfo { AppKitPlaceholder(__func__); }
 - (NSInteger)runModalWithPrintInfo:(nonnull NSPrintInfo *)printInfo { AppKitPlaceholder(__func__); }
 - (NSInteger)runModal { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSPasteboardItem
-- (nullable NSPasteboardType)availableTypeFromArray:(nonnull NSArray<NSPasteboardType> *)types { AppKitPlaceholder(__func__); }
-- (BOOL)setDataProvider:(nonnull id<NSPasteboardItemDataProvider>)dataProvider forTypes:(nonnull NSArray<NSPasteboardType> *)types { AppKitPlaceholder(__func__); }
-- (BOOL)setData:(nonnull NSData *)data forType:(nonnull NSPasteboardType)type { AppKitPlaceholder(__func__); }
-- (BOOL)setString:(nonnull NSString *)string forType:(nonnull NSPasteboardType)type { AppKitPlaceholder(__func__); }
-- (BOOL)setPropertyList:(nonnull id)propertyList forType:(nonnull NSPasteboardType)type { AppKitPlaceholder(__func__); }
-- (nullable NSData *)dataForType:(nonnull NSPasteboardType)type { AppKitPlaceholder(__func__); }
-- (nullable NSString *)stringForType:(nonnull NSPasteboardType)type { AppKitPlaceholder(__func__); }
-- (nullable id)propertyListForType:(nonnull NSPasteboardType)type { AppKitPlaceholder(__func__); }
-- (void)detectPatternsForPatterns:(nonnull NSSet<NSPasteboardDetectionPattern> *)patterns completionHandler:(nonnull void (^)(NSSet<NSPasteboardDetectionPattern> * _Nullable __strong, NSError * _Nullable __strong))completionHandler { AppKitPlaceholder(__func__); }
-- (void)detectValuesForPatterns:(nonnull NSSet<NSPasteboardDetectionPattern> *)patterns completionHandler:(nonnull void (^)(NSDictionary<NSPasteboardDetectionPattern,id> * _Nullable __strong, NSError * _Nullable __strong))completionHandler { AppKitPlaceholder(__func__); }
-- (void)detectMetadataForTypes:(nonnull NSSet<NSPasteboardMetadataType> *)types completionHandler:(nonnull void (^)(NSDictionary<NSPasteboardMetadataType,id> * _Nullable __strong, NSError * _Nullable __strong))completionHandler { AppKitPlaceholder(__func__); }
-+ (nonnull NSArray<NSPasteboardType> *)readableTypesForPasteboard:(nonnull NSPasteboard *)pasteboard { AppKitPlaceholder(__func__); }
-- (nonnull NSArray<NSPasteboardType> *)writableTypesForPasteboard:(nonnull NSPasteboard *)pasteboard { AppKitPlaceholder(__func__); }
-- (nullable id)pasteboardPropertyListForType:(nonnull NSPasteboardType)type { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSPopoverTouchBarItem
@@ -4747,7 +4704,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @end
 
 @implementation NSColor (AppKitPlaceholders)
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 + (nullable NSColor *)colorNamed:(nonnull NSColorName)name bundle:(nullable NSBundle *)bundle { AppKitPlaceholder(__func__); }
 + (nullable NSColor *)colorNamed:(nonnull NSColorName)name { AppKitPlaceholder(__func__); }
 + (nonnull NSColor *)colorWithPatternImage:(nonnull NSImage *)image { AppKitPlaceholder(__func__); }
@@ -5395,6 +5351,10 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @end
 
 @implementation NSPasteboard (AppKitPlaceholders)
+- (NSPasteboardAccessBehavior)accessBehavior { AppKitPlaceholder(__func__); }
+- (void)detectPatternsForPatterns:(nonnull NSSet<NSPasteboardDetectionPattern> *)patterns completionHandler:(nonnull void (^)(NSSet<NSPasteboardDetectionPattern> * _Nullable __strong, NSError * _Nullable __strong))completionHandler { AppKitPlaceholder(__func__); }
+- (void)detectValuesForPatterns:(nonnull NSSet<NSPasteboardDetectionPattern> *)patterns completionHandler:(nonnull void (^)(NSDictionary<NSPasteboardDetectionPattern,id> * _Nullable __strong, NSError * _Nullable __strong))completionHandler { AppKitPlaceholder(__func__); }
+- (void)detectMetadataForTypes:(nonnull NSSet<NSPasteboardMetadataType> *)types completionHandler:(nonnull void (^)(NSDictionary<NSPasteboardMetadataType,id> * _Nullable __strong, NSError * _Nullable __strong))completionHandler { AppKitPlaceholder(__func__); }
 + (nonnull NSArray<NSPasteboardType> *)typesFilterableTo:(nonnull NSPasteboardType)type { AppKitPlaceholder(__func__); }
 + (nonnull NSPasteboard *)pasteboardByFilteringFile:(nonnull NSString *)filename { AppKitPlaceholder(__func__); }
 + (nonnull NSPasteboard *)pasteboardByFilteringData:(nonnull NSData *)data ofType:(nonnull NSPasteboardType)type { AppKitPlaceholder(__func__); }
@@ -5403,6 +5363,12 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (nullable NSString *)readFileContentsType:(nullable NSPasteboardType)type toFile:(nonnull NSString *)filename { AppKitPlaceholder(__func__); }
 - (BOOL)writeFileWrapper:(nonnull NSFileWrapper *)wrapper { AppKitPlaceholder(__func__); }
 - (nullable NSFileWrapper *)readFileWrapper { AppKitPlaceholder(__func__); }
+@end
+
+@implementation NSPasteboardItem (AppKitPlaceholders)
+- (void)detectPatternsForPatterns:(nonnull NSSet<NSPasteboardDetectionPattern> *)patterns completionHandler:(nonnull void (^)(NSSet<NSPasteboardDetectionPattern> * _Nullable __strong, NSError * _Nullable __strong))completionHandler { AppKitPlaceholder(__func__); }
+- (void)detectValuesForPatterns:(nonnull NSSet<NSPasteboardDetectionPattern> *)patterns completionHandler:(nonnull void (^)(NSDictionary<NSPasteboardDetectionPattern,id> * _Nullable __strong, NSError * _Nullable __strong))completionHandler { AppKitPlaceholder(__func__); }
+- (void)detectMetadataForTypes:(nonnull NSSet<NSPasteboardMetadataType> *)types completionHandler:(nonnull void (^)(NSDictionary<NSPasteboardMetadataType,id> * _Nullable __strong, NSError * _Nullable __strong))completionHandler { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSPathControl (AppKitPlaceholders)
@@ -6974,8 +6940,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 + (nonnull NSArray<NSPasteboardType> *)readableTypesForPasteboard:(nonnull NSPasteboard *)pasteboard { AppKitPlaceholder(__func__); }
 - (nonnull NSArray<NSPasteboardType> *)writableTypesForPasteboard:(nonnull NSPasteboard *)pasteboard { AppKitPlaceholder(__func__); }
 - (nullable id)pasteboardPropertyListForType:(nonnull NSPasteboardType)type { AppKitPlaceholder(__func__); }
-- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-+ (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSCursor (AppKitProtocolStubs)
