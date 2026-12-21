@@ -4244,8 +4244,9 @@ extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Sel
 }
 @available(macOS 27.0, *)
 extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::DidMoveMessage> {
+  /// Identifies the message when observing or listing messages.
   @_alwaysEmitIntoClient public static var didMove: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::DidMoveMessage> {
-    get { fatalError("not implemented") }
+    get { .init() }
   }
 }
 @available(macOS 27.0, *)
