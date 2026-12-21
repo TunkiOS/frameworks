@@ -1,0 +1,172 @@
+#import <Foundation/Foundation.h>
+#import <AppKit/NSControl.h>
+#import <AppKit/NSActionCell.h>
+#import <AppKit/NSImageCell.h>
+
+@class NSImage;
+@class NSMenu;
+
+NS_ASSUME_NONNULL_BEGIN
+
+/// How clicking a segment changes the selection.
+typedef NS_ENUM(NSUInteger, NSSegmentSwitchTracking) {
+    /// One segment at a time.
+    NSSegmentSwitchTrackingSelectOne = 0,
+    /// Any number of segments.
+    NSSegmentSwitchTrackingSelectAny = 1,
+    /// A segment is pressed only while the mouse is down.
+    NSSegmentSwitchTrackingMomentary = 2,
+    /// Like momentary, repeating while the mouse is held.
+    NSSegmentSwitchTrackingMomentaryAccelerator = 3,
+} NS_SWIFT_NAME(NSSegmentedControl.SwitchTracking);
+
+/// The look of a segmented control.
+typedef NS_ENUM(NSInteger, NSSegmentStyle) {
+    /// What the system chooses.
+    NSSegmentStyleAutomatic = 0,
+    /// Rounded ends.
+    NSSegmentStyleRounded = 1,
+    /// Rounded ends, textured.
+    NSSegmentStyleTexturedRounded = 2,
+    /// A rounded rectangle.
+    NSSegmentStyleRoundRect = 3,
+    /// Square, textured.
+    NSSegmentStyleTexturedSquare = 4,
+    /// A capsule.
+    NSSegmentStyleCapsule = 5,
+    /// Small and square.
+    NSSegmentStyleSmallSquare = 6,
+    /// Segments with gaps between them.
+    NSSegmentStyleSeparated = 8,
+} NS_SWIFT_NAME(NSSegmentedControl.Style);
+
+/// The cell of a segmented control: a row of segments with a label or image,
+/// a width, a tag and flags each, and a selection that follows the tracking
+/// mode. A segment index outside the row is ignored: reads give the empty
+/// answer and writes do nothing.
+NS_SWIFT_UI_ACTOR
+@interface NSSegmentedCell : NSActionCell
+
+/// Makes a cell with no segments.
+- (instancetype)init NS_DESIGNATED_INITIALIZER;
+/// Makes a cell with no segments; the text is not shown.
+- (instancetype)initTextCell:(NSString *)string NS_DESIGNATED_INITIALIZER;
+/// Makes a cell with no segments; the image is not shown.
+- (instancetype)initImageCell:(nullable NSImage *)image NS_DESIGNATED_INITIALIZER;
+
+/// The number of segments. New ones are empty, enabled and unselected.
+@property NSInteger segmentCount;
+/// The selected segment, or -1. In select-any mode this is the most recently selected one. Setting it selects that segment, and -1 clears the selection.
+@property NSInteger selectedSegment;
+/// Selects the first segment with the tag; whether there was one.
+- (BOOL)selectSegmentWithTag:(NSInteger)tag;
+/// How a click changes the selection.
+@property NSSegmentSwitchTracking trackingMode;
+/// The look.
+@property NSSegmentStyle segmentStyle;
+/// Sets the width of a segment; 0 fits it to its content.
+- (void)setWidth:(CGFloat)width forSegment:(NSInteger)segment;
+/// The width of a segment.
+- (CGFloat)widthForSegment:(NSInteger)segment;
+/// Sets the image of a segment.
+- (void)setImage:(nullable NSImage *)image forSegment:(NSInteger)segment;
+/// The image of a segment.
+- (nullable NSImage *)imageForSegment:(NSInteger)segment;
+/// Sets how the image of a segment is fitted.
+- (void)setImageScaling:(NSImageScaling)scaling forSegment:(NSInteger)segment;
+/// How the image of a segment is fitted.
+- (NSImageScaling)imageScalingForSegment:(NSInteger)segment;
+/// Sets the label of a segment.
+- (void)setLabel:(NSString *)label forSegment:(NSInteger)segment;
+/// The label of a segment, or nil.
+- (nullable NSString *)labelForSegment:(NSInteger)segment;
+/// Selects or deselects a segment, by the tracking mode.
+- (void)setSelected:(BOOL)selected forSegment:(NSInteger)segment;
+/// Whether a segment is selected.
+- (BOOL)isSelectedForSegment:(NSInteger)segment;
+/// Enables or disables a segment.
+- (void)setEnabled:(BOOL)enabled forSegment:(NSInteger)segment;
+/// Whether a segment is enabled.
+- (BOOL)isEnabledForSegment:(NSInteger)segment;
+/// Sets the menu of a segment.
+- (void)setMenu:(nullable NSMenu *)menu forSegment:(NSInteger)segment;
+/// The menu of a segment.
+- (nullable NSMenu *)menuForSegment:(NSInteger)segment;
+/// Sets the tool tip of a segment.
+- (void)setToolTip:(nullable NSString *)toolTip forSegment:(NSInteger)segment;
+/// The tool tip of a segment.
+- (nullable NSString *)toolTipForSegment:(NSInteger)segment;
+/// Sets the tag of a segment.
+- (void)setTag:(NSInteger)tag forSegment:(NSInteger)segment;
+/// The tag of a segment; 0 if unset.
+- (NSInteger)tagForSegment:(NSInteger)segment;
+
+@end
+
+/// A row of segments, a button each, that selects one or several or acts
+/// like a row of push buttons. Its cell keeps the segments.
+NS_SWIFT_UI_ACTOR
+@interface NSSegmentedControl : NSControl
+
+/// Makes a control with no segments.
+- (instancetype)initWithFrame:(NSRect)frameRect NS_DESIGNATED_INITIALIZER;
+/// Makes a control with no segments and an empty frame.
+- (instancetype)init NS_DESIGNATED_INITIALIZER;
+
+/// A control with a text segment for each label.
++ (NSSegmentedControl *)segmentedControlWithLabels:(NSArray<NSString *> *)labels trackingMode:(NSSegmentSwitchTracking)trackingMode target:(nullable id)target action:(nullable SEL)action NS_SWIFT_NAME(segmentedControl(labels:trackingMode:target:action:));
+/// A control with an image segment for each image.
++ (NSSegmentedControl *)segmentedControlWithImages:(NSArray<NSImage *> *)images trackingMode:(NSSegmentSwitchTracking)trackingMode target:(nullable id)target action:(nullable SEL)action NS_SWIFT_NAME(segmentedControl(images:trackingMode:target:action:));
+
+/// The number of segments.
+@property NSInteger segmentCount;
+/// The selected segment, or -1.
+@property NSInteger selectedSegment;
+/// The same as the selected segment.
+@property (readonly) NSInteger indexOfSelectedItem;
+/// Selects the first segment with the tag; whether there was one.
+- (BOOL)selectSegmentWithTag:(NSInteger)tag;
+/// How a click changes the selection.
+@property NSSegmentSwitchTracking trackingMode;
+/// The look.
+@property NSSegmentStyle segmentStyle;
+/// Sets the width of a segment; 0 fits it to its content.
+- (void)setWidth:(CGFloat)width forSegment:(NSInteger)segment;
+/// The width of a segment.
+- (CGFloat)widthForSegment:(NSInteger)segment;
+/// Sets the image of a segment.
+- (void)setImage:(nullable NSImage *)image forSegment:(NSInteger)segment;
+/// The image of a segment.
+- (nullable NSImage *)imageForSegment:(NSInteger)segment;
+/// Sets how the image of a segment is fitted.
+- (void)setImageScaling:(NSImageScaling)scaling forSegment:(NSInteger)segment;
+/// How the image of a segment is fitted.
+- (NSImageScaling)imageScalingForSegment:(NSInteger)segment;
+/// Sets the label of a segment.
+- (void)setLabel:(NSString *)label forSegment:(NSInteger)segment;
+/// The label of a segment, or nil.
+- (nullable NSString *)labelForSegment:(NSInteger)segment;
+/// Sets the menu of a segment.
+- (void)setMenu:(nullable NSMenu *)menu forSegment:(NSInteger)segment;
+/// The menu of a segment.
+- (nullable NSMenu *)menuForSegment:(NSInteger)segment;
+/// Selects or deselects a segment, by the tracking mode.
+- (void)setSelected:(BOOL)selected forSegment:(NSInteger)segment;
+/// Whether a segment is selected.
+- (BOOL)isSelectedForSegment:(NSInteger)segment;
+/// Enables or disables a segment.
+- (void)setEnabled:(BOOL)enabled forSegment:(NSInteger)segment;
+/// Whether a segment is enabled.
+- (BOOL)isEnabledForSegment:(NSInteger)segment;
+/// Sets the tool tip of a segment.
+- (void)setToolTip:(nullable NSString *)toolTip forSegment:(NSInteger)segment;
+/// The tool tip of a segment.
+- (nullable NSString *)toolTipForSegment:(NSInteger)segment;
+/// Sets the tag of a segment.
+- (void)setTag:(NSInteger)tag forSegment:(NSInteger)segment;
+/// The tag of a segment; 0 if unset.
+- (NSInteger)tagForSegment:(NSInteger)segment;
+
+@end
+
+NS_ASSUME_NONNULL_END
