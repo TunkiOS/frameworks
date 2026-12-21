@@ -930,6 +930,7 @@ def c_str(s):
 
 data_decl = []
 data_impl = []
+array_inits = []
 SPECIAL = {
     "UIEdgeInsetsZero": ("UIEdgeInsets", "{0, 0, 0, 0}"),
     "UIOffsetZero": ("UIOffset", "{0, 0}"),
@@ -959,8 +960,11 @@ for n, e in sorted(data.items()):
         data_decl.append(f"extern const {t} {n};")
         data_impl.append(f"const {t} {n} = {init};")
     elif n in ARRAYS:
-        data_decl.append(f"extern NSArray<NSString *> *const {n};")
-        data_impl.append(f"NSArray<NSString *> *const {n} = @[{', '.join(c_str(s) for s in ARRAYS[n])}];")
+        # Not a compile-time constant for every compiler, so the array is made
+        # when the library loads; the SDK declares these variables writable.
+        data_decl.append(f"extern NSArray<NSString *> *{n};")
+        data_impl.append(f"NSArray<NSString *> *{n};")
+        array_inits.append(f"    {n} = @[{', '.join(c_str(s) for s in ARRAYS[n])}];")
     elif enc == "@?":
         data_decl.append(f"extern UIColor *(^const {n})(UIColor *);")
         data_impl.append(f"UIColor *(^const {n})(UIColor *) = ^UIColor *(UIColor *c) {{ {STUB}(nil, @selector({n})); }};")
@@ -1096,6 +1100,11 @@ m = [PREAMBLE, "#import <UIKit/UIKit.h>", "#import <objc/runtime.h>", "#import <
      "@end", ""]
 m.extend(data_impl)
 m.append("")
+if array_inits:
+    m.append("__attribute__((constructor)) static void UIKitDeclaredMakeArrays(void) {")
+    m.extend(array_inits)
+    m.append("}")
+    m.append("")
 m.extend(func_impl)
 m.append("")
 for n, head, iface, tail_impl, impl in class_blocks:
