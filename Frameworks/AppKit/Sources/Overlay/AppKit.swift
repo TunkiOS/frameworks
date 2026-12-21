@@ -4701,6 +4701,7 @@ extension AppKit::NSMenu {
     @available(macOS 27.0, *)
     public typealias Subject = AppKit::NSMenu
   }
+  /// The typed form of `NSMenuDidChangeItemNotification`: what the notification carries, as properties.
   public struct DidChangeItemMessage {
     public static var name: Foundation::Notification.Foundation::Name {
     get { fatalError("not implemented") }
