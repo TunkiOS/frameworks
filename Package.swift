@@ -109,6 +109,20 @@ func sdkModuleFlags(frameworks sdkFrameworks: [String] = ["AppKit", "CoreData"])
 func sdkModuleFlags(frameworks: [String] = []) -> [SwiftSetting] { [] }
 #endif
 
+/// The C and Objective-C files directly inside a framework's source directory.
+func objectiveCSources(in directory: String) -> [String] {
+    let root = Context.packageDirectory + "/" + directory
+    let names = (try? FileManager.default.contentsOfDirectory(atPath: root)) ?? []
+    return names.filter { $0.hasSuffix(".m") || $0.hasSuffix(".c") }.sorted()
+}
+
+/// What the package's Swift target of a framework leaves out: `Overlay` holds the
+/// SDK's Swift API for the standalone framework, which extends the framework's own
+/// classes in one module and so cannot build over the separate headers module here.
+func packageOnlyExclusions(in directory: String) -> [String] {
+    FileManager.default.fileExists(atPath: Context.packageDirectory + "/" + directory + "/Overlay") ? ["Overlay"] : []
+}
+
 var products: [Product] = [
     .library(name: "FoundationPrivate", targets: ["FoundationPrivate"]),
     .library(name: "CoreGraphicsPrivate", type: .dynamic, targets: ["CoreGraphicsPrivate"]),
@@ -177,12 +191,14 @@ for framework in frameworks where !(withoutHIToolbox && framework.name == "HIToo
     // downstream packages. Its suffixed module name avoids collisions with SDK
     // overlays and lets the Swift implementation retain the framework's name.
     // PackageHeaders references the standalone build's original headers.
-    let clangSource = framework.hasConstants ? "Constants.m" : "Headers.m"
+    // Every C and Objective-C file of the implementation is built here, since
+    // SwiftPM does not mix languages in one target; the Swift target leaves them out.
+    let clangSources = objectiveCSources(in: "\(directory)/Sources")
     targets.append(.target(
         name: "\(name)Headers",
         dependencies: framework.dependencies.map { .target(name: "\($0)Headers") },
         path: directory,
-        sources: ["Sources/\(clangSource)"],
+        sources: clangSources.map { "Sources/\($0)" },
         publicHeadersPath: "PackageHeaders"
     ))
 
@@ -205,7 +221,7 @@ for framework in frameworks where !(withoutHIToolbox && framework.name == "HIToo
         name: name,
         dependencies: dependencies,
         path: "\(directory)/Sources",
-        exclude: [clangSource],
+        exclude: clangSources + packageOnlyExclusions(in: "\(directory)/Sources"),
         swiftSettings: [.swiftLanguageMode(.v5)] + (name == "SpriteKit" ? sdkModuleFlags() : [])
     ))
     umbrellaDependencies.append(.target(
