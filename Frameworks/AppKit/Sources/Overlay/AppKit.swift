@@ -4405,6 +4405,8 @@ extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Sel
 }
 @available(macOS 10.9, *)
 extension AppKit::NSEvent {
+  /// A key that types no printable character: an arrow, a function key, or one of the
+  /// control characters keys send. Its raw value is the character the key's events carry.
   public struct SpecialKey : Swift::RawRepresentable, Swift::Equatable, Swift::Hashable {
     public init(rawValue: Swift::Int) { fatalError("not implemented") }
     public var rawValue: Swift::Int { fatalError("not implemented") }
