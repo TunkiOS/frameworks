@@ -334,6 +334,7 @@ extension NSManagedObjectContext {
             list.compactMap { owners[ObjectIdentifier($0)] ?? ($0.owner as? NSManagedObject) }
         }
         let inserted = objects(changes.inserted), updated = objects(changes.updated), deleted = objects(changes.deleted)
+        if storedParent == nil { try CustomStores.didSave(inserted: inserted, updated: updated, deleted: deleted, in: self) }
         var info: [String: Any] = [:]
         if !inserted.isEmpty { info[NSInsertedObjectsKey] = NSSet(array: inserted) }
         if !updated.isEmpty { info[NSUpdatedObjectsKey] = NSSet(array: updated) }
