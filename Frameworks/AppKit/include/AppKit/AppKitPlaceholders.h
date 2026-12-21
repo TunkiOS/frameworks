@@ -3376,26 +3376,6 @@ extern const NSTouchBarItemIdentifier NSTouchBarItemIdentifierCandidateList;
 @property BOOL automaticallyAdjustsContentInsets;
 @end
 
-@interface NSPopover : NSResponder<NSAccessibility, NSAccessibilityElement, NSAppearanceCustomization>
-- (nonnull instancetype)init;
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
-@property(weak, nullable) id<NSPopoverDelegate> delegate;
-@property(strong, nullable) NSAppearance *appearance;
-@property(readonly, strong) NSAppearance *effectiveAppearance;
-@property NSPopoverBehavior behavior;
-@property BOOL animates;
-@property(retain, nullable) NSViewController *contentViewController;
-@property NSSize contentSize;
-@property(readonly, getter=isShown) BOOL shown;
-@property(readonly, getter=isDetached) BOOL detached;
-@property NSRect positioningRect;
-@property BOOL hasFullSizeContent;
-- (void)showRelativeToRect:(NSRect)positioningRect ofView:(nonnull NSView *)positioningView preferredEdge:(NSRectEdge)preferredEdge;
-- (void)showRelativeToToolbarItem:(nonnull NSToolbarItem *)toolbarItem __attribute__((swift_name("show(relativeTo:)")));
-- (void)performClose:(nullable id)sender;
-- (void)close;
-@end
-
 extern NSString *const NSPopoverCloseReasonKey;
 
 extern const NSPopoverCloseReasonValue NSPopoverCloseReasonStandard;
@@ -3445,32 +3425,6 @@ extern const NSNotificationName NSPopoverDidCloseNotification;
 - (void)prepareForSegue:(nonnull NSStoryboardSegue *)segue sender:(nullable id)sender;
 - (void)performSegueWithIdentifier:(nonnull NSStoryboardSegueIdentifier)identifier sender:(nullable id)sender;
 - (BOOL)shouldPerformSegueWithIdentifier:(nonnull NSStoryboardSegueIdentifier)identifier sender:(nullable id)sender;
-@end
-
-@interface NSViewController : NSResponder<NSEditor, NSExtensionRequestHandling, NSSeguePerforming, NSUserInterfaceItemIdentification>
-- (nonnull instancetype)initWithNibName:(nullable NSNibName)nibNameOrNil bundle:(nullable NSBundle *)nibBundleOrNil;
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
-@property(readonly, copy, nullable) NSNibName nibName;
-@property(readonly, strong, nullable) NSBundle *nibBundle;
-@property(strong, nullable) id representedObject;
-@property(copy, nullable) NSString *title;
-@property(strong) NSView * _Nonnull view;
-@property(readonly, strong, nullable) NSView *viewIfLoaded;
-- (void)loadView;
-- (void)loadViewIfNeeded;
-- (void)commitEditingWithDelegate:(nullable id)delegate didCommitSelector:(nullable SEL)didCommitSelector contextInfo:(nullable void *)contextInfo;
-- (BOOL)commitEditing;
-- (void)discardEditing;
-- (void)viewDidLoad;
-@property(readonly, getter=isViewLoaded) BOOL viewLoaded;
-- (void)viewWillAppear;
-- (void)viewDidAppear;
-- (void)viewWillDisappear;
-- (void)viewDidDisappear;
-@property NSSize preferredContentSize;
-- (void)updateViewConstraints;
-- (void)viewWillLayout;
-- (void)viewDidLayout;
 @end
 
 @protocol NSViewControllerPresentationAnimator<NSObject>
@@ -5797,54 +5751,7 @@ extern NSNotificationName _Nonnull NSSplitViewDidResizeSubviewsNotification;
 
 extern const CGFloat NSSplitViewItemUnspecifiedDimension;
 
-@interface NSSplitViewItem : NSObject<NSAnimatablePropertyContainer, NSCoding>
-+ (nonnull instancetype)splitViewItemWithViewController:(nonnull NSViewController *)viewController;
-+ (nonnull instancetype)sidebarWithViewController:(nonnull NSViewController *)viewController;
-+ (nonnull instancetype)contentListWithViewController:(nonnull NSViewController *)viewController;
-+ (nonnull instancetype)inspectorWithViewController:(nonnull NSViewController *)viewController;
-@property(readonly) NSSplitViewItemBehavior behavior;
-@property(strong) NSViewController * _Nonnull viewController;
-@property(getter=isCollapsed) BOOL collapsed;
-@property BOOL canCollapse;
-@property NSSplitViewItemCollapseBehavior collapseBehavior;
-@property CGFloat minimumThickness;
-@property CGFloat maximumThickness;
-@property CGFloat preferredThicknessFraction;
-@property NSLayoutPriority holdingPriority;
-@property CGFloat automaticMaximumThickness;
-@property(getter=isSpringLoaded) BOOL springLoaded;
-@property BOOL canCollapseFromWindowResize;
-@property BOOL allowsFullHeightLayout;
-@property NSTitlebarSeparatorStyle titlebarSeparatorStyle;
-@property BOOL automaticallyAdjustsSafeAreaInsets;
-@property(copy) NSArray<NSSplitViewItemAccessoryViewController *> *topAlignedAccessoryViewControllers;
-- (void)addTopAlignedAccessoryViewController:(nonnull NSSplitViewItemAccessoryViewController *)childViewController;
-- (void)insertTopAlignedAccessoryViewController:(nonnull NSSplitViewItemAccessoryViewController *)childViewController atIndex:(NSInteger)index;
-- (void)removeTopAlignedAccessoryViewControllerAtIndex:(NSInteger)index;
-@property(copy) NSArray<NSSplitViewItemAccessoryViewController *> *bottomAlignedAccessoryViewControllers;
-- (void)addBottomAlignedAccessoryViewController:(nonnull NSSplitViewItemAccessoryViewController *)childViewController;
-- (void)insertBottomAlignedAccessoryViewController:(nonnull NSSplitViewItemAccessoryViewController *)childViewController atIndex:(NSInteger)index;
-- (void)removeBottomAlignedAccessoryViewControllerAtIndex:(NSInteger)index;
-@end
-
 extern const CGFloat NSSplitViewControllerAutomaticDimension;
-
-@interface NSSplitViewController : NSViewController<NSSplitViewDelegate, NSUserInterfaceValidations>
-@property(strong) NSSplitView * _Nonnull splitView;
-@property(copy) NSArray<__kindof NSSplitViewItem *> * _Nonnull splitViewItems;
-- (void)addSplitViewItem:(nonnull NSSplitViewItem *)splitViewItem;
-- (void)insertSplitViewItem:(nonnull NSSplitViewItem *)splitViewItem atIndex:(NSInteger)index;
-- (void)removeSplitViewItem:(nonnull NSSplitViewItem *)splitViewItem;
-- (nullable NSSplitViewItem *)splitViewItemForViewController:(nonnull NSViewController *)viewController;
-@property CGFloat minimumThicknessForInlineSidebars;
-- (BOOL)validateUserInterfaceItem:(nonnull id<NSValidatedUserInterfaceItem>)item;
-- (void)viewDidLoad;
-- (BOOL)splitView:(nonnull NSSplitView *)splitView canCollapseSubview:(nonnull NSView *)subview;
-- (BOOL)splitView:(nonnull NSSplitView *)splitView shouldCollapseSubview:(nonnull NSView *)subview forDoubleClickOnDividerAtIndex:(NSInteger)dividerIndex;
-- (BOOL)splitView:(nonnull NSSplitView *)splitView shouldHideDividerAtIndex:(NSInteger)dividerIndex;
-- (NSRect)splitView:(nonnull NSSplitView *)splitView effectiveRect:(NSRect)proposedEffectiveRect forDrawnRect:(NSRect)drawnRect ofDividerAtIndex:(NSInteger)dividerIndex;
-- (NSRect)splitView:(nonnull NSSplitView *)splitView additionalEffectiveRectOfDividerAtIndex:(NSInteger)dividerIndex;
-@end
 
 @interface NSScrollEdgeEffectStyle : NSObject
 @property(readonly, strong, class) NSScrollEdgeEffectStyle * _Nonnull automaticStyle;
@@ -7276,33 +7183,6 @@ extern NSToolbarItemIdentifier NSToolbarCustomizeToolbarItemIdentifier;
 - (void)removeWindow:(nonnull NSWindow *)window;
 @end
 
-@interface NSWindowController : NSResponder<NSSeguePerforming>
-- (nonnull instancetype)initWithWindow:(nullable NSWindow *)window;
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder;
-- (nonnull instancetype)initWithWindowNibName:(nonnull NSNibName)windowNibName;
-- (nonnull instancetype)initWithWindowNibName:(nonnull NSNibName)windowNibName owner:(nonnull id)owner;
-- (nonnull instancetype)initWithWindowNibPath:(nonnull NSString *)windowNibPath owner:(nonnull id)owner;
-@property(readonly, copy, nullable) NSNibName windowNibName;
-@property(readonly, copy, nullable) NSString *windowNibPath;
-@property(readonly, weak) id _Nullable owner;
-@property(copy) NSWindowFrameAutosaveName _Nonnull windowFrameAutosaveName;
-@property BOOL shouldCascadeWindows;
-@property(copy, nullable) NSArray<id<NSPreviewRepresentableActivityItem>> *previewRepresentableActivityItems;
-@property(assign, nullable) id document;
-- (void)setDocumentEdited:(BOOL)dirtyFlag;
-@property BOOL shouldCloseDocument;
-- (void)synchronizeWindowTitleWithDocumentName;
-- (nonnull NSString *)windowTitleForDocumentDisplayName:(nonnull NSString *)displayName;
-@property(strong, nullable) NSViewController *contentViewController;
-@property(strong, nullable) NSWindow *window;
-@property(readonly, getter=isWindowLoaded) BOOL windowLoaded;
-- (void)windowWillLoad;
-- (void)windowDidLoad;
-- (void)loadWindow;
-- (void)close;
-- (void)showWindow:(nullable id)sender;
-@end
-
 extern NSNotificationName _Nonnull NSComboBoxWillPopUpNotification;
 
 extern NSNotificationName _Nonnull NSComboBoxWillDismissNotification;
@@ -8239,27 +8119,6 @@ extern NSString *NSInterfaceStyleDefault;
 - (void)tabViewDidChangeNumberOfTabViewItems:(nonnull NSTabView *)tabView;
 @end
 
-@interface NSTabViewController : NSViewController<NSTabViewDelegate, NSToolbarDelegate>
-@property NSTabViewControllerTabStyle tabStyle;
-@property(strong) NSTabView * _Nonnull tabView;
-@property NSViewControllerTransitionOptions transitionOptions;
-@property BOOL canPropagateSelectedChildViewControllerTitle;
-@property(copy) NSArray<__kindof NSTabViewItem *> * _Nonnull tabViewItems;
-@property NSInteger selectedTabViewItemIndex;
-- (void)addTabViewItem:(nonnull NSTabViewItem *)tabViewItem;
-- (void)insertTabViewItem:(nonnull NSTabViewItem *)tabViewItem atIndex:(NSInteger)index;
-- (void)removeTabViewItem:(nonnull NSTabViewItem *)tabViewItem;
-- (nullable NSTabViewItem *)tabViewItemForViewController:(nonnull NSViewController *)viewController;
-- (void)viewDidLoad;
-- (void)tabView:(nonnull NSTabView *)tabView willSelectTabViewItem:(nullable NSTabViewItem *)tabViewItem;
-- (void)tabView:(nonnull NSTabView *)tabView didSelectTabViewItem:(nullable NSTabViewItem *)tabViewItem;
-- (BOOL)tabView:(nonnull NSTabView *)tabView shouldSelectTabViewItem:(nullable NSTabViewItem *)tabViewItem;
-- (nullable NSToolbarItem *)toolbar:(nonnull NSToolbar *)toolbar itemForItemIdentifier:(nonnull NSToolbarItemIdentifier)itemIdentifier willBeInsertedIntoToolbar:(BOOL)flag;
-- (nonnull NSArray<NSToolbarItemIdentifier> *)toolbarDefaultItemIdentifiers:(nonnull NSToolbar *)toolbar;
-- (nonnull NSArray<NSToolbarItemIdentifier> *)toolbarAllowedItemIdentifiers:(nonnull NSToolbar *)toolbar;
-- (nonnull NSArray<NSToolbarItemIdentifier> *)toolbarSelectableItemIdentifiers:(nonnull NSToolbar *)toolbar;
-@end
-
 @interface NSTabViewItem : NSObject<NSCoding>
 + (nonnull instancetype)tabViewItemWithViewController:(nonnull NSViewController *)viewController;
 - (nonnull instancetype)initWithIdentifier:(nullable id)identifier;
@@ -9102,19 +8961,6 @@ extern const NSNotificationName _Nonnull NSRuleEditorRowsDidChangeNotification;
 @property(readonly, nullable) NSURL *URL;
 @end
 
-@interface NSPageController : NSViewController<NSAnimatablePropertyContainer, NSCoding>
-@property(weak, nullable) id<NSPageControllerDelegate> delegate;
-@property(readonly, strong, nullable) NSViewController *selectedViewController;
-@property NSPageControllerTransitionStyle transitionStyle;
-@property(copy) NSArray * _Nonnull arrangedObjects;
-@property NSInteger selectedIndex;
-- (void)navigateForwardToObject:(nonnull id)object;
-- (void)completeTransition;
-- (void)navigateBack:(nullable id)sender;
-- (void)navigateForward:(nullable id)sender;
-- (void)takeSelectedIndexFrom:(nullable id)sender;
-@end
-
 @protocol NSPageControllerDelegate<NSObject>
 @optional
 - (nonnull NSPageControllerObjectIdentifier)pageController:(nonnull NSPageController *)pageController identifierForObject:(nonnull id)object;
@@ -9187,17 +9033,6 @@ extern NSString *const NSTypeIdentifierAddressText;
 extern NSString *const NSTypeIdentifierPhoneNumberText;
 
 extern NSString *const NSTypeIdentifierTransitInformationText;
-
-@interface NSTitlebarAccessoryViewController : NSViewController<NSAnimatablePropertyContainer, NSAnimationDelegate>
-@property NSLayoutAttribute layoutAttribute;
-@property CGFloat fullScreenMinHeight;
-@property(getter=isHidden) BOOL hidden;
-@property BOOL automaticallyAdjustsSize;
-- (void)viewWillAppear;
-- (void)viewDidAppear;
-- (void)viewDidDisappear;
-@property(strong) NSScrollEdgeEffectStyle *preferredScrollEdgeEffectStyle;
-@end
 
 @interface NSDataAsset : NSObject<NSCopying>
 - (nullable instancetype)initWithName:(nonnull NSDataAssetName)name;
@@ -9624,19 +9459,37 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @interface NSMenuItem (AppKitProtocols) <NSAccessibility, NSAccessibilityElement, NSCoding, NSUserInterfaceItemIdentification>
 @end
 
+@interface NSPageController (AppKitProtocols) <NSAnimatablePropertyContainer, NSCoding>
+@end
+
 @interface NSParagraphStyle (AppKitProtocols) <NSSecureCoding>
+@end
+
+@interface NSPopover (AppKitProtocols) <NSAccessibility, NSAccessibilityElement, NSAppearanceCustomization>
 @end
 
 @interface NSResponder (AppKitProtocols) <NSCoding, NSStandardKeyBindingResponding, NSTouchBarProvider, NSUserActivityRestoring>
 @end
 
+@interface NSSplitViewController (AppKitProtocols) <NSSplitViewDelegate, NSUserInterfaceValidations>
+@end
+
+@interface NSSplitViewItem (AppKitProtocols) <NSAnimatablePropertyContainer, NSCoding>
+@end
+
 @interface NSString (AppKitProtocols) <NSPasteboardReading, NSPasteboardWriting>
+@end
+
+@interface NSTabViewController (AppKitProtocols) <NSTabViewDelegate, NSToolbarDelegate>
 @end
 
 @interface NSTextAttachment (AppKitProtocols) <NSSecureCoding, NSTextAttachmentContainer, NSTextAttachmentLayout>
 @end
 
 @interface NSTextField (AppKitProtocols) <NSAccessibilityNavigableStaticText, NSTextContent, NSUserInterfaceValidations>
+@end
+
+@interface NSTitlebarAccessoryViewController (AppKitProtocols) <NSAnimatablePropertyContainer, NSAnimationDelegate>
 @end
 
 @interface NSTrackingArea (AppKitProtocols) <NSCoding, NSCopying>
@@ -9648,7 +9501,13 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @interface NSView (AppKitProtocols) <NSAccessibility, NSAccessibilityElement, NSAnimatablePropertyContainer, NSDraggingDestination, NSUserInterfaceItemIdentification>
 @end
 
+@interface NSViewController (AppKitProtocols) <NSEditor, NSExtensionRequestHandling, NSSeguePerforming, NSUserInterfaceItemIdentification>
+@end
+
 @interface NSWindow (AppKitProtocols) <NSAccessibility, NSAccessibilityElement, NSAnimatablePropertyContainer, NSMenuItemValidation, NSUserInterfaceItemIdentification, NSUserInterfaceValidations>
+@end
+
+@interface NSWindowController (AppKitProtocols) <NSSeguePerforming>
 @end
 
 @interface CIColor (AppKitPlaceholders)
@@ -9716,13 +9575,9 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @property(readonly) BOOL applicationShouldSuppressHighDynamicRangeContent;
 - (void)yieldActivationToApplication:(nonnull NSRunningApplication *)application __attribute__((swift_name("yieldActivation(to:)")));
 - (void)yieldActivationToApplicationWithBundleIdentifier:(nonnull NSString *)bundleIdentifier __attribute__((swift_name("yieldActivation(toApplicationWithBundleIdentifier:)")));
-- (void)hideOtherApplications:(nullable id)sender;
-- (void)unhideAllApplications:(nullable id)sender;
 - (nonnull NSModalSession)beginModalSessionForWindow:(nonnull NSWindow *)window;
 - (NSModalResponse)runModalSession:(nonnull NSModalSession)session;
 - (void)endModalSession:(nonnull NSModalSession)session;
-- (void)preventWindowOrdering;
-@property(strong, null_resettable) NSImage *applicationIconImage;
 @property(readonly, strong) NSDockTile *dockTile;
 - (void)reportException:(nonnull NSException *)exception;
 + (void)detachDrawingThread:(nonnull SEL)selector toTarget:(nonnull id)target withObject:(nullable id)argument;
@@ -10480,27 +10335,12 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @end
 
 @interface NSMenu (AppKitPlaceholders)
-- (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder;
-+ (void)popUpContextMenu:(nonnull NSMenu *)menu withEvent:(nonnull NSEvent *)event forView:(nonnull NSView *)view;
-+ (void)popUpContextMenu:(nonnull NSMenu *)menu withEvent:(nonnull NSEvent *)event forView:(nonnull NSView *)view withFont:(nullable NSFont *)font;
-- (BOOL)popUpMenuPositioningItem:(nullable NSMenuItem *)item atLocation:(NSPoint)location inView:(nullable NSView *)view;
-+ (void)setMenuBarVisible:(BOOL)visible;
-+ (BOOL)menuBarVisible;
-@property(readonly) CGFloat menuBarHeight;
-- (void)cancelTracking;
-- (void)cancelTrackingWithoutAnimation;
-@property(readonly, strong, nullable) NSMenuItem *highlightedItem;
-@property(readonly) NSSize size;
-@property(strong, null_resettable) NSFont *font;
-@property BOOL allowsContextMenuPlugIns;
 @property BOOL automaticallyInsertsWritingToolsItems;
-@property NSUserInterfaceLayoutDirection userInterfaceLayoutDirection;
 + (nonnull instancetype)paletteMenuWithColors:(nonnull NSArray<NSColor *> *)colors titles:(nonnull NSArray<NSString *> *)itemTitles selectionHandler:(nullable void (^)(NSMenu * _Nonnull __strong))onSelectionChange;
 + (nonnull instancetype)paletteMenuWithColors:(nonnull NSArray<NSColor *> *)colors titles:(nonnull NSArray<NSString *> *)itemTitles templateImage:(nonnull NSImage *)image selectionHandler:(nullable void (^)(NSMenu * _Nonnull __strong))onSelectionChange;
 @property NSMenuPresentationStyle presentationStyle;
 @property NSMenuSelectionMode selectionMode;
 @property(copy) NSArray<NSMenuItem *> *selectedItems;
-- (void)submenuAction:(nullable id)sender;
 @property(readonly) NSMenuProperties propertiesToUpdate;
 - (void)setMenuRepresentation:(null_unspecified id)menuRep;
 - (null_unspecified id)menuRepresentation;
@@ -10512,30 +10352,13 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 + (void)setMenuZone:(null_unspecified NSZone *)zone;
 - (null_unspecified NSMenu *)attachedMenu;
 - (BOOL)isAttached;
-- (void)sizeToFit;
 - (NSPoint)locationForSubmenu:(null_unspecified NSMenu *)submenu;
-@property BOOL menuChangedMessagesEnabled;
 - (void)helpRequested:(nonnull NSEvent *)eventPtr;
 @property(readonly, getter=isTornOff) BOOL tornOff;
 @end
 
 @interface NSMenuItem (AppKitPlaceholders)
-@property(class) BOOL usesUserKeyEquivalents;
 @property(readonly, copy, class) NSArray<NSMenuItem *> *writingToolsItems;
-- (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder;
-@property(copy, nullable) NSAttributedString *attributedTitle;
-@property(copy, nullable) NSString *subtitle;
-@property(readonly, copy) NSString * _Nonnull userKeyEquivalent;
-@property BOOL allowsAutomaticKeyEquivalentLocalization;
-@property BOOL allowsAutomaticKeyEquivalentMirroring;
-@property(strong, nullable) NSImage *image;
-@property NSMenuItemImageVisibility preferredImageVisibility;
-@property(strong, null_resettable) NSImage *onStateImage;
-@property(strong, nullable) NSImage *offStateImage;
-@property(strong, null_resettable) NSImage *mixedStateImage;
-@property(getter=isAlternate) BOOL alternate;
-@property(strong, nullable) NSView *view;
-@property(readonly, getter=isHighlighted) BOOL highlighted;
 @property(copy, nullable) NSMenuItemBadge *badge;
 - (void)setMnemonicLocation:(NSUInteger)location;
 - (NSUInteger)mnemonicLocation;
@@ -10717,6 +10540,11 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 
 @interface NSPersistentDocument (AppKitPlaceholders)
 - (BOOL)configurePersistentStoreCoordinatorForURL:(null_unspecified NSURL *)url ofType:(null_unspecified NSString *)fileType error:(NSError *__autoreleasing _Nullable * _Nullable)error;
+@end
+
+@interface NSPopover (AppKitPlaceholders)
+@property BOOL hasFullSizeContent;
+- (void)showRelativeToToolbarItem:(nonnull NSToolbarItem *)toolbarItem __attribute__((swift_name("show(relativeTo:)")));
 @end
 
 @interface NSPrintInfo (AppKitPlaceholders)
@@ -10950,8 +10778,25 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @end
 
 @interface NSSplitViewController (AppKitPlaceholders)
-- (void)toggleSidebar:(nullable id)sender;
-- (void)toggleInspector:(nullable id)sender;
+@property(strong) NSSplitView * _Nonnull splitView;
+- (BOOL)validateUserInterfaceItem:(nonnull id<NSValidatedUserInterfaceItem>)item;
+- (BOOL)splitView:(nonnull NSSplitView *)splitView canCollapseSubview:(nonnull NSView *)subview;
+- (BOOL)splitView:(nonnull NSSplitView *)splitView shouldCollapseSubview:(nonnull NSView *)subview forDoubleClickOnDividerAtIndex:(NSInteger)dividerIndex;
+- (BOOL)splitView:(nonnull NSSplitView *)splitView shouldHideDividerAtIndex:(NSInteger)dividerIndex;
+- (NSRect)splitView:(nonnull NSSplitView *)splitView effectiveRect:(NSRect)proposedEffectiveRect forDrawnRect:(NSRect)drawnRect ofDividerAtIndex:(NSInteger)dividerIndex;
+- (NSRect)splitView:(nonnull NSSplitView *)splitView additionalEffectiveRectOfDividerAtIndex:(NSInteger)dividerIndex;
+@end
+
+@interface NSSplitViewItem (AppKitPlaceholders)
+@property BOOL automaticallyAdjustsSafeAreaInsets;
+@property(copy) NSArray<NSSplitViewItemAccessoryViewController *> *topAlignedAccessoryViewControllers;
+- (void)addTopAlignedAccessoryViewController:(nonnull NSSplitViewItemAccessoryViewController *)childViewController;
+- (void)insertTopAlignedAccessoryViewController:(nonnull NSSplitViewItemAccessoryViewController *)childViewController atIndex:(NSInteger)index;
+- (void)removeTopAlignedAccessoryViewControllerAtIndex:(NSInteger)index;
+@property(copy) NSArray<NSSplitViewItemAccessoryViewController *> *bottomAlignedAccessoryViewControllers;
+- (void)addBottomAlignedAccessoryViewController:(nonnull NSSplitViewItemAccessoryViewController *)childViewController;
+- (void)insertBottomAlignedAccessoryViewController:(nonnull NSSplitViewItemAccessoryViewController *)childViewController atIndex:(NSInteger)index;
+- (void)removeBottomAlignedAccessoryViewControllerAtIndex:(NSInteger)index;
 @end
 
 @interface NSStatusItem (AppKitPlaceholders)
@@ -10971,6 +10816,17 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @interface NSString (AppKitPlaceholders)
 - (void)drawWithRect:(CGRect)rect options:(NSStringDrawingOptions)options attributes:(nullable NSDictionary<NSAttributedStringKey,id> *)attributes context:(nullable NSStringDrawingContext *)context;
 - (CGRect)boundingRectWithSize:(CGSize)size options:(NSStringDrawingOptions)options attributes:(nullable NSDictionary<NSAttributedStringKey,id> *)attributes context:(nullable NSStringDrawingContext *)context;
+@end
+
+@interface NSTabViewController (AppKitPlaceholders)
+@property(strong) NSTabView * _Nonnull tabView;
+- (void)tabView:(nonnull NSTabView *)tabView willSelectTabViewItem:(nullable NSTabViewItem *)tabViewItem;
+- (void)tabView:(nonnull NSTabView *)tabView didSelectTabViewItem:(nullable NSTabViewItem *)tabViewItem;
+- (BOOL)tabView:(nonnull NSTabView *)tabView shouldSelectTabViewItem:(nullable NSTabViewItem *)tabViewItem;
+- (nullable NSToolbarItem *)toolbar:(nonnull NSToolbar *)toolbar itemForItemIdentifier:(nonnull NSToolbarItemIdentifier)itemIdentifier willBeInsertedIntoToolbar:(BOOL)flag;
+- (nonnull NSArray<NSToolbarItemIdentifier> *)toolbarDefaultItemIdentifiers:(nonnull NSToolbar *)toolbar;
+- (nonnull NSArray<NSToolbarItemIdentifier> *)toolbarAllowedItemIdentifiers:(nonnull NSToolbar *)toolbar;
+- (nonnull NSArray<NSToolbarItemIdentifier> *)toolbarSelectableItemIdentifiers:(nonnull NSToolbar *)toolbar;
 @end
 
 @interface NSTableColumn (AppKitPlaceholders)
@@ -11202,6 +11058,10 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 - (void)drawTextHighlightBackgroundForTextRange:(nonnull NSTextRange *)textRange origin:(NSPoint)origin;
 - (void)highlight:(nullable id)sender;
 - (void)toggleBaseWritingDirection:(nullable id)sender;
+@end
+
+@interface NSTitlebarAccessoryViewController (AppKitPlaceholders)
+@property(strong) NSScrollEdgeEffectStyle *preferredScrollEdgeEffectStyle;
 @end
 
 @interface NSToolbar (AppKitPlaceholders)
@@ -11438,30 +11298,13 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @end
 
 @interface NSViewController (AppKitPlaceholders)
-- (void)presentViewController:(nonnull NSViewController *)viewController animator:(nonnull id<NSViewControllerPresentationAnimator>)animator;
-- (void)dismissViewController:(nonnull NSViewController *)viewController;
-- (void)dismissController:(nullable id)sender;
-@property(readonly, nullable) NSArray<__kindof NSViewController *> *presentedViewControllers;
-@property(readonly, assign, nullable) NSViewController *presentingViewController;
-- (void)presentViewControllerAsSheet:(nonnull NSViewController *)viewController;
-- (void)presentViewControllerAsModalWindow:(nonnull NSViewController *)viewController;
-- (void)presentViewController:(nonnull NSViewController *)viewController asPopoverRelativeToRect:(NSRect)positioningRect ofView:(nonnull NSView *)positioningView preferredEdge:(NSRectEdge)preferredEdge behavior:(NSPopoverBehavior)behavior;
+- (void)commitEditingWithDelegate:(nullable id)delegate didCommitSelector:(nullable SEL)didCommitSelector contextInfo:(nullable void *)contextInfo;
 - (void)presentViewController:(nonnull NSViewController *)viewController asPopoverRelativeToRect:(NSRect)positioningRect ofView:(nonnull NSView *)positioningView preferredEdge:(NSRectEdge)preferredEdge behavior:(NSPopoverBehavior)behavior hasFullSizeContent:(BOOL)hasFullSizeContent;
 - (void)transitionFromViewController:(nonnull NSViewController *)fromViewController toViewController:(nonnull NSViewController *)toViewController options:(NSViewControllerTransitionOptions)options completionHandler:(void (^ _Nullable __strong)(void))completion;
-@property(readonly, nullable) NSViewController *parentViewController;
-@property(copy) NSArray<__kindof NSViewController *> *childViewControllers;
-- (void)addChildViewController:(nonnull NSViewController *)childViewController;
-- (void)removeFromParentViewController;
-- (void)insertChildViewController:(nonnull NSViewController *)childViewController atIndex:(NSInteger)index;
-- (void)removeChildViewControllerAtIndex:(NSInteger)index;
-- (void)preferredContentSizeDidChangeForViewController:(nonnull NSViewController *)viewController;
-- (void)viewWillTransitionToSize:(NSSize)newSize;
 @property(readonly, strong, nullable) NSStoryboard *storyboard;
 @property(readonly, retain, nullable) NSExtensionContext *extensionContext;
 @property(strong, nullable) NSView *sourceItemView;
 @property NSPoint preferredScreenOrigin;
-@property(readonly) NSSize preferredMinimumSize;
-@property(readonly) NSSize preferredMaximumSize;
 @end
 
 @interface NSVisualEffectView (AppKitPlaceholders)
@@ -11472,10 +11315,6 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @interface NSWindow (AppKitPlaceholders)
 @property(readonly, class) NSWindowDepth defaultDepthLimit;
 @property(readonly, nullable) id contentLayoutGuide;
-@property(copy) NSArray<__kindof NSTitlebarAccessoryViewController *> *titlebarAccessoryViewControllers;
-- (void)addTitlebarAccessoryViewController:(nonnull NSTitlebarAccessoryViewController *)childViewController;
-- (void)insertTitlebarAccessoryViewController:(nonnull NSTitlebarAccessoryViewController *)childViewController atIndex:(NSInteger)index;
-- (void)removeTitlebarAccessoryViewControllerAtIndex:(NSInteger)index;
 - (void)setTitleWithRepresentedFilename:(nonnull NSString *)filename;
 - (nullable NSText *)fieldEditor:(BOOL)createFlag forObject:(nullable id)object;
 - (void)endEditingFor:(nullable id)object;
@@ -11513,7 +11352,6 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @property NSSize minFullScreenContentSize;
 @property NSSize maxFullScreenContentSize;
 @property(readonly, copy) NSDictionary<NSDeviceDescriptionKey,id> * _Nonnull deviceDescription;
-@property(weak, nullable) __kindof NSWindowController *windowController;
 + (nullable NSButton *)standardWindowButton:(NSWindowButton)b forStyleMask:(NSWindowStyleMask)styleMask;
 - (nullable NSButton *)standardWindowButton:(NSWindowButton)b;
 @property(strong, nullable) NSColorSpace *colorSpace;
@@ -11521,8 +11359,6 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 + (NSInteger)windowNumberAtPoint:(NSPoint)point belowWindowWithWindowNumber:(NSInteger)windowNumber;
 @property(readonly) NSWindowOcclusionState occlusionState;
 @property NSTitlebarSeparatorStyle titlebarSeparatorStyle;
-@property(strong, nullable) NSViewController *contentViewController;
-+ (nonnull instancetype)windowWithContentViewController:(nonnull NSViewController *)contentViewController;
 - (void)performWindowDragWithEvent:(nonnull NSEvent *)event;
 - (void)selectNextKeyView:(nullable id)sender;
 - (void)selectPreviousKeyView:(nullable id)sender;
@@ -11626,8 +11462,8 @@ __attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWr
 @end
 
 @interface NSWindowController (AppKitPlaceholders)
+@property(copy, nullable) NSArray<id<NSPreviewRepresentableActivityItem>> *previewRepresentableActivityItems;
 @property(readonly, strong, nullable) NSStoryboard *storyboard;
-- (void)dismissController:(nullable id)sender;
 @end
 
 @interface NSWorkspace (AppKitPlaceholders)

@@ -792,288 +792,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (NSRect)constrainBoundsRect:(NSRect)proposedBounds { AppKitPlaceholder(__func__); }
 @end
 
-@implementation NSPopover
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-- (void)showRelativeToRect:(NSRect)positioningRect ofView:(nonnull NSView *)positioningView preferredEdge:(NSRectEdge)preferredEdge { AppKitPlaceholder(__func__); }
-- (void)showRelativeToToolbarItem:(nonnull NSToolbarItem *)toolbarItem __attribute__((swift_name("show(relativeTo:)"))) { AppKitPlaceholder(__func__); }
-- (void)performClose:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)close { AppKitPlaceholder(__func__); }
-- (BOOL)isAccessibilityElement { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityElement:(BOOL)value { AppKitPlaceholder(__func__); }
-- (NSRect)accessibilityFrame { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityFrame:(NSRect)value { AppKitPlaceholder(__func__); }
-- (BOOL)isAccessibilityFocused { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityFocused:(BOOL)value { AppKitPlaceholder(__func__); }
-- (NSPoint)accessibilityActivationPoint { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityActivationPoint:(NSPoint)value { AppKitPlaceholder(__func__); }
-- (id)accessibilityTopLevelUIElement { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityTopLevelUIElement:(id)value { AppKitPlaceholder(__func__); }
-- (NSURL *)accessibilityURL { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityURL:(NSURL *)value { AppKitPlaceholder(__func__); }
-- (id)accessibilityValue { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityValue:(id)value { AppKitPlaceholder(__func__); }
-- (NSString *)accessibilityValueDescription { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityValueDescription:(NSString *)value { AppKitPlaceholder(__func__); }
-- (NSArray *)accessibilityVisibleChildren { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityVisibleChildren:(NSArray *)value { AppKitPlaceholder(__func__); }
-- (NSAccessibilitySubrole)accessibilitySubrole { AppKitPlaceholder(__func__); }
-- (void)setAccessibilitySubrole:(NSAccessibilitySubrole)value { AppKitPlaceholder(__func__); }
-- (NSString *)accessibilityTitle { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityTitle:(NSString *)value { AppKitPlaceholder(__func__); }
-- (id)accessibilityTitleUIElement { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityTitleUIElement:(id)value { AppKitPlaceholder(__func__); }
-- (NSArray *)accessibilityNextContents { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityNextContents:(NSArray *)value { AppKitPlaceholder(__func__); }
-- (NSAccessibilityOrientation)accessibilityOrientation { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityOrientation:(NSAccessibilityOrientation)value { AppKitPlaceholder(__func__); }
-- (id)accessibilityOverflowButton { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityOverflowButton:(id)value { AppKitPlaceholder(__func__); }
-- (id)accessibilityParent { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityParent:(id)value { AppKitPlaceholder(__func__); }
-- (NSString *)accessibilityPlaceholderValue { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityPlaceholderValue:(NSString *)value { AppKitPlaceholder(__func__); }
-- (NSArray *)accessibilityPreviousContents { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityPreviousContents:(NSArray *)value { AppKitPlaceholder(__func__); }
-- (NSAccessibilityRole)accessibilityRole { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityRole:(NSAccessibilityRole)value { AppKitPlaceholder(__func__); }
-- (NSString *)accessibilityRoleDescription { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityRoleDescription:(NSString *)value { AppKitPlaceholder(__func__); }
-- (id)accessibilitySearchButton { AppKitPlaceholder(__func__); }
-- (void)setAccessibilitySearchButton:(id)value { AppKitPlaceholder(__func__); }
-- (id)accessibilitySearchMenu { AppKitPlaceholder(__func__); }
-- (void)setAccessibilitySearchMenu:(id)value { AppKitPlaceholder(__func__); }
-- (BOOL)isAccessibilitySelected { AppKitPlaceholder(__func__); }
-- (void)setAccessibilitySelected:(BOOL)value { AppKitPlaceholder(__func__); }
-- (NSArray *)accessibilitySelectedChildren { AppKitPlaceholder(__func__); }
-- (void)setAccessibilitySelectedChildren:(NSArray *)value { AppKitPlaceholder(__func__); }
-- (NSArray *)accessibilityServesAsTitleForUIElements { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityServesAsTitleForUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
-- (id)accessibilityShownMenu { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityShownMenu:(id)value { AppKitPlaceholder(__func__); }
-- (id)accessibilityMinValue { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityMinValue:(id)value { AppKitPlaceholder(__func__); }
-- (id)accessibilityMaxValue { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityMaxValue:(id)value { AppKitPlaceholder(__func__); }
-- (NSArray *)accessibilityLinkedUIElements { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityLinkedUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
-- (id)accessibilityWindow { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityWindow:(id)value { AppKitPlaceholder(__func__); }
-- (NSString *)accessibilityIdentifier { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityIdentifier:(NSString *)value { AppKitPlaceholder(__func__); }
-- (NSString *)accessibilityHelp { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityHelp:(NSString *)value { AppKitPlaceholder(__func__); }
-- (NSString *)accessibilityFilename { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityFilename:(NSString *)value { AppKitPlaceholder(__func__); }
-- (BOOL)isAccessibilityExpanded { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityExpanded:(BOOL)value { AppKitPlaceholder(__func__); }
-- (BOOL)isAccessibilityEdited { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityEdited:(BOOL)value { AppKitPlaceholder(__func__); }
-- (BOOL)isAccessibilityEnabled { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityEnabled:(BOOL)value { AppKitPlaceholder(__func__); }
-- (NSArray *)accessibilityChildren { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityChildren:(NSArray *)value { AppKitPlaceholder(__func__); }
-- (NSArray<id<NSAccessibilityElement>> *)accessibilityChildrenInNavigationOrder { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityChildrenInNavigationOrder:(NSArray<id<NSAccessibilityElement>> *)value { AppKitPlaceholder(__func__); }
-- (id)accessibilityClearButton { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityClearButton:(id)value { AppKitPlaceholder(__func__); }
-- (id)accessibilityCancelButton { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityCancelButton:(id)value { AppKitPlaceholder(__func__); }
-- (BOOL)isAccessibilityProtectedContent { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityProtectedContent:(BOOL)value { AppKitPlaceholder(__func__); }
-- (NSArray *)accessibilityContents { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityContents:(NSArray *)value { AppKitPlaceholder(__func__); }
-- (NSString *)accessibilityLabel { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityLabel:(NSString *)value { AppKitPlaceholder(__func__); }
-- (BOOL)isAccessibilityAlternateUIVisible { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityAlternateUIVisible:(BOOL)value { AppKitPlaceholder(__func__); }
-- (NSArray *)accessibilitySharedFocusElements { AppKitPlaceholder(__func__); }
-- (void)setAccessibilitySharedFocusElements:(NSArray *)value { AppKitPlaceholder(__func__); }
-- (BOOL)isAccessibilityRequired { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityRequired:(BOOL)value { AppKitPlaceholder(__func__); }
-- (NSArray<NSAccessibilityCustomRotor *> *)accessibilityCustomRotors { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityCustomRotors:(NSArray<NSAccessibilityCustomRotor *> *)value { AppKitPlaceholder(__func__); }
-- (NSArray<NSString *> *)accessibilityUserInputLabels { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityUserInputLabels:(NSArray<NSString *> *)value { AppKitPlaceholder(__func__); }
-- (NSArray<NSAttributedString *> *)accessibilityAttributedUserInputLabels { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityAttributedUserInputLabels:(NSArray<NSAttributedString *> *)value { AppKitPlaceholder(__func__); }
-- (id)accessibilityApplicationFocusedUIElement { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityApplicationFocusedUIElement:(id)value { AppKitPlaceholder(__func__); }
-- (id)accessibilityMainWindow { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityMainWindow:(id)value { AppKitPlaceholder(__func__); }
-- (BOOL)isAccessibilityHidden { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityHidden:(BOOL)value { AppKitPlaceholder(__func__); }
-- (BOOL)isAccessibilityFrontmost { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityFrontmost:(BOOL)value { AppKitPlaceholder(__func__); }
-- (id)accessibilityFocusedWindow { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityFocusedWindow:(id)value { AppKitPlaceholder(__func__); }
-- (NSArray *)accessibilityWindows { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityWindows:(NSArray *)value { AppKitPlaceholder(__func__); }
-- (id)accessibilityExtrasMenuBar { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityExtrasMenuBar:(id)value { AppKitPlaceholder(__func__); }
-- (id)accessibilityMenuBar { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityMenuBar:(id)value { AppKitPlaceholder(__func__); }
-- (NSArray *)accessibilityColumnTitles { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityColumnTitles:(NSArray *)value { AppKitPlaceholder(__func__); }
-- (BOOL)isAccessibilityOrderedByRow { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityOrderedByRow:(BOOL)value { AppKitPlaceholder(__func__); }
-- (NSAccessibilityUnits)accessibilityHorizontalUnits { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityHorizontalUnits:(NSAccessibilityUnits)value { AppKitPlaceholder(__func__); }
-- (NSAccessibilityUnits)accessibilityVerticalUnits { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityVerticalUnits:(NSAccessibilityUnits)value { AppKitPlaceholder(__func__); }
-- (NSString *)accessibilityHorizontalUnitDescription { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityHorizontalUnitDescription:(NSString *)value { AppKitPlaceholder(__func__); }
-- (NSString *)accessibilityVerticalUnitDescription { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityVerticalUnitDescription:(NSString *)value { AppKitPlaceholder(__func__); }
-- (NSPoint)accessibilityLayoutPointForScreenPoint:(NSPoint)point { AppKitPlaceholder(__func__); }
-- (NSSize)accessibilityLayoutSizeForScreenSize:(NSSize)size { AppKitPlaceholder(__func__); }
-- (NSPoint)accessibilityScreenPointForLayoutPoint:(NSPoint)point { AppKitPlaceholder(__func__); }
-- (NSSize)accessibilityScreenSizeForLayoutSize:(NSSize)size { AppKitPlaceholder(__func__); }
-- (NSArray *)accessibilityHandles { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityHandles:(NSArray *)value { AppKitPlaceholder(__func__); }
-- (id)accessibilityWarningValue { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityWarningValue:(id)value { AppKitPlaceholder(__func__); }
-- (id)accessibilityCriticalValue { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityCriticalValue:(id)value { AppKitPlaceholder(__func__); }
-- (BOOL)isAccessibilityDisclosed { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityDisclosed:(BOOL)value { AppKitPlaceholder(__func__); }
-- (id)accessibilityDisclosedByRow { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityDisclosedByRow:(id)value { AppKitPlaceholder(__func__); }
-- (id)accessibilityDisclosedRows { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityDisclosedRows:(id)value { AppKitPlaceholder(__func__); }
-- (NSInteger)accessibilityDisclosureLevel { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityDisclosureLevel:(NSInteger)value { AppKitPlaceholder(__func__); }
-- (NSArray *)accessibilityMarkerUIElements { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityMarkerUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
-- (id)accessibilityMarkerValues { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityMarkerValues:(id)value { AppKitPlaceholder(__func__); }
-- (id)accessibilityMarkerGroupUIElement { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityMarkerGroupUIElement:(id)value { AppKitPlaceholder(__func__); }
-- (NSAccessibilityUnits)accessibilityUnits { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityUnits:(NSAccessibilityUnits)value { AppKitPlaceholder(__func__); }
-- (NSString *)accessibilityUnitDescription { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityUnitDescription:(NSString *)value { AppKitPlaceholder(__func__); }
-- (NSAccessibilityRulerMarkerType)accessibilityRulerMarkerType { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityRulerMarkerType:(NSAccessibilityRulerMarkerType)value { AppKitPlaceholder(__func__); }
-- (NSString *)accessibilityMarkerTypeDescription { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityMarkerTypeDescription:(NSString *)value { AppKitPlaceholder(__func__); }
-- (id)accessibilityHorizontalScrollBar { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityHorizontalScrollBar:(id)value { AppKitPlaceholder(__func__); }
-- (id)accessibilityVerticalScrollBar { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityVerticalScrollBar:(id)value { AppKitPlaceholder(__func__); }
-- (NSArray<NSNumber *> *)accessibilityAllowedValues { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityAllowedValues:(NSArray<NSNumber *> *)value { AppKitPlaceholder(__func__); }
-- (NSArray *)accessibilityLabelUIElements { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityLabelUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
-- (float)accessibilityLabelValue { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityLabelValue:(float)value { AppKitPlaceholder(__func__); }
-- (NSArray *)accessibilitySplitters { AppKitPlaceholder(__func__); }
-- (void)setAccessibilitySplitters:(NSArray *)value { AppKitPlaceholder(__func__); }
-- (id)accessibilityDecrementButton { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityDecrementButton:(id)value { AppKitPlaceholder(__func__); }
-- (id)accessibilityIncrementButton { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityIncrementButton:(id)value { AppKitPlaceholder(__func__); }
-- (NSArray *)accessibilityTabs { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityTabs:(NSArray *)value { AppKitPlaceholder(__func__); }
-- (id)accessibilityHeader { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityHeader:(id)value { AppKitPlaceholder(__func__); }
-- (NSInteger)accessibilityColumnCount { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityColumnCount:(NSInteger)value { AppKitPlaceholder(__func__); }
-- (NSInteger)accessibilityRowCount { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityRowCount:(NSInteger)value { AppKitPlaceholder(__func__); }
-- (NSInteger)accessibilityIndex { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityIndex:(NSInteger)value { AppKitPlaceholder(__func__); }
-- (NSArray *)accessibilityColumns { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityColumns:(NSArray *)value { AppKitPlaceholder(__func__); }
-- (NSArray *)accessibilityRows { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityRows:(NSArray *)value { AppKitPlaceholder(__func__); }
-- (NSArray *)accessibilityVisibleRows { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityVisibleRows:(NSArray *)value { AppKitPlaceholder(__func__); }
-- (NSArray *)accessibilitySelectedRows { AppKitPlaceholder(__func__); }
-- (void)setAccessibilitySelectedRows:(NSArray *)value { AppKitPlaceholder(__func__); }
-- (NSArray *)accessibilityVisibleColumns { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityVisibleColumns:(NSArray *)value { AppKitPlaceholder(__func__); }
-- (NSArray *)accessibilitySelectedColumns { AppKitPlaceholder(__func__); }
-- (void)setAccessibilitySelectedColumns:(NSArray *)value { AppKitPlaceholder(__func__); }
-- (NSAccessibilitySortDirection)accessibilitySortDirection { AppKitPlaceholder(__func__); }
-- (void)setAccessibilitySortDirection:(NSAccessibilitySortDirection)value { AppKitPlaceholder(__func__); }
-- (NSArray *)accessibilityRowHeaderUIElements { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityRowHeaderUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
-- (NSArray *)accessibilitySelectedCells { AppKitPlaceholder(__func__); }
-- (void)setAccessibilitySelectedCells:(NSArray *)value { AppKitPlaceholder(__func__); }
-- (NSArray *)accessibilityVisibleCells { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityVisibleCells:(NSArray *)value { AppKitPlaceholder(__func__); }
-- (NSArray *)accessibilityColumnHeaderUIElements { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityColumnHeaderUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
-- (nullable id)accessibilityCellForColumn:(NSInteger)column row:(NSInteger)row { AppKitPlaceholder(__func__); }
-- (NSRange)accessibilityRowIndexRange { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityRowIndexRange:(NSRange)value { AppKitPlaceholder(__func__); }
-- (NSRange)accessibilityColumnIndexRange { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityColumnIndexRange:(NSRange)value { AppKitPlaceholder(__func__); }
-- (NSInteger)accessibilityInsertionPointLineNumber { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityInsertionPointLineNumber:(NSInteger)value { AppKitPlaceholder(__func__); }
-- (NSRange)accessibilitySharedCharacterRange { AppKitPlaceholder(__func__); }
-- (void)setAccessibilitySharedCharacterRange:(NSRange)value { AppKitPlaceholder(__func__); }
-- (NSArray *)accessibilitySharedTextUIElements { AppKitPlaceholder(__func__); }
-- (void)setAccessibilitySharedTextUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
-- (NSRange)accessibilityVisibleCharacterRange { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityVisibleCharacterRange:(NSRange)value { AppKitPlaceholder(__func__); }
-- (NSInteger)accessibilityNumberOfCharacters { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityNumberOfCharacters:(NSInteger)value { AppKitPlaceholder(__func__); }
-- (NSString *)accessibilitySelectedText { AppKitPlaceholder(__func__); }
-- (void)setAccessibilitySelectedText:(NSString *)value { AppKitPlaceholder(__func__); }
-- (NSRange)accessibilitySelectedTextRange { AppKitPlaceholder(__func__); }
-- (void)setAccessibilitySelectedTextRange:(NSRange)value { AppKitPlaceholder(__func__); }
-- (NSArray<NSValue *> *)accessibilitySelectedTextRanges { AppKitPlaceholder(__func__); }
-- (void)setAccessibilitySelectedTextRanges:(NSArray<NSValue *> *)value { AppKitPlaceholder(__func__); }
-- (nullable NSAttributedString *)accessibilityAttributedStringForRange:(NSRange)range { AppKitPlaceholder(__func__); }
-- (NSRange)accessibilityRangeForLine:(NSInteger)line { AppKitPlaceholder(__func__); }
-- (nullable NSString *)accessibilityStringForRange:(NSRange)range { AppKitPlaceholder(__func__); }
-- (NSRange)accessibilityRangeForPosition:(NSPoint)point { AppKitPlaceholder(__func__); }
-- (NSRange)accessibilityRangeForIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
-- (NSRect)accessibilityFrameForRange:(NSRange)range { AppKitPlaceholder(__func__); }
-- (nullable NSData *)accessibilityRTFForRange:(NSRange)range { AppKitPlaceholder(__func__); }
-- (NSRange)accessibilityStyleRangeForIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
-- (NSInteger)accessibilityLineForIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
-- (id)accessibilityToolbarButton { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityToolbarButton:(id)value { AppKitPlaceholder(__func__); }
-- (BOOL)isAccessibilityModal { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityModal:(BOOL)value { AppKitPlaceholder(__func__); }
-- (id)accessibilityProxy { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityProxy:(id)value { AppKitPlaceholder(__func__); }
-- (BOOL)isAccessibilityMain { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityMain:(BOOL)value { AppKitPlaceholder(__func__); }
-- (id)accessibilityFullScreenButton { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityFullScreenButton:(id)value { AppKitPlaceholder(__func__); }
-- (id)accessibilityGrowArea { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityGrowArea:(id)value { AppKitPlaceholder(__func__); }
-- (NSString *)accessibilityDocument { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityDocument:(NSString *)value { AppKitPlaceholder(__func__); }
-- (id)accessibilityDefaultButton { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityDefaultButton:(id)value { AppKitPlaceholder(__func__); }
-- (id)accessibilityCloseButton { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityCloseButton:(id)value { AppKitPlaceholder(__func__); }
-- (id)accessibilityZoomButton { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityZoomButton:(id)value { AppKitPlaceholder(__func__); }
-- (id)accessibilityMinimizeButton { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityMinimizeButton:(id)value { AppKitPlaceholder(__func__); }
-- (BOOL)isAccessibilityMinimized { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityMinimized:(BOOL)value { AppKitPlaceholder(__func__); }
-- (NSArray<NSAccessibilityCustomAction *> *)accessibilityCustomActions { AppKitPlaceholder(__func__); }
-- (void)setAccessibilityCustomActions:(NSArray<NSAccessibilityCustomAction *> *)value { AppKitPlaceholder(__func__); }
-- (BOOL)accessibilityPerformCancel { AppKitPlaceholder(__func__); }
-- (BOOL)accessibilityPerformConfirm { AppKitPlaceholder(__func__); }
-- (BOOL)accessibilityPerformDecrement { AppKitPlaceholder(__func__); }
-- (BOOL)accessibilityPerformDelete { AppKitPlaceholder(__func__); }
-- (BOOL)accessibilityPerformIncrement { AppKitPlaceholder(__func__); }
-- (BOOL)accessibilityPerformPick { AppKitPlaceholder(__func__); }
-- (BOOL)accessibilityPerformPress { AppKitPlaceholder(__func__); }
-- (BOOL)accessibilityPerformRaise { AppKitPlaceholder(__func__); }
-- (BOOL)accessibilityPerformShowAlternateUI { AppKitPlaceholder(__func__); }
-- (BOOL)accessibilityPerformShowDefaultUI { AppKitPlaceholder(__func__); }
-- (BOOL)accessibilityPerformShowMenu { AppKitPlaceholder(__func__); }
-- (BOOL)isAccessibilitySelectorAllowed:(nonnull SEL)selector { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSStoryboard
 + (NSStoryboard *)mainStoryboard { AppKitPlaceholder(__func__); }
 + (nonnull instancetype)storyboardWithName:(nonnull NSStoryboardName)name bundle:(nullable NSBundle *)storyboardBundleOrNil { AppKitPlaceholder(__func__); }
@@ -1087,27 +805,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 + (nonnull instancetype)segueWithIdentifier:(nonnull NSStoryboardSegueIdentifier)identifier source:(nonnull id)sourceController destination:(nonnull id)destinationController performHandler:(nonnull void (^)(void))performHandler { AppKitPlaceholder(__func__); }
 - (nonnull instancetype)initWithIdentifier:(nonnull NSStoryboardSegueIdentifier)identifier source:(nonnull id)sourceController destination:(nonnull id)destinationController { AppKitPlaceholder(__func__); }
 - (void)perform { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSViewController
-- (nonnull instancetype)initWithNibName:(nullable NSNibName)nibNameOrNil bundle:(nullable NSBundle *)nibBundleOrNil { AppKitPlaceholder(__func__); }
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-- (void)loadView { AppKitPlaceholder(__func__); }
-- (void)loadViewIfNeeded { AppKitPlaceholder(__func__); }
-- (void)commitEditingWithDelegate:(nullable id)delegate didCommitSelector:(nullable SEL)didCommitSelector contextInfo:(nullable void *)contextInfo { AppKitPlaceholder(__func__); }
-- (BOOL)commitEditing { AppKitPlaceholder(__func__); }
-- (void)discardEditing { AppKitPlaceholder(__func__); }
-- (void)viewDidLoad { AppKitPlaceholder(__func__); }
-- (void)viewWillAppear { AppKitPlaceholder(__func__); }
-- (void)viewDidAppear { AppKitPlaceholder(__func__); }
-- (void)viewWillDisappear { AppKitPlaceholder(__func__); }
-- (void)viewDidDisappear { AppKitPlaceholder(__func__); }
-- (void)updateViewConstraints { AppKitPlaceholder(__func__); }
-- (void)viewWillLayout { AppKitPlaceholder(__func__); }
-- (void)viewDidLayout { AppKitPlaceholder(__func__); }
-- (void)beginRequestWithExtensionContext:(nonnull NSExtensionContext *)context { AppKitPlaceholder(__func__); }
-- (NSUserInterfaceItemIdentifier)identifier { AppKitPlaceholder(__func__); }
-- (void)setIdentifier:(NSUserInterfaceItemIdentifier)value { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSCollectionViewItem
@@ -2256,40 +1953,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)setHoldingPriority:(NSLayoutPriority)priority forSubviewAtIndex:(NSInteger)subviewIndex { AppKitPlaceholder(__func__); }
 @end
 
-@implementation NSSplitViewItem
-+ (nonnull instancetype)splitViewItemWithViewController:(nonnull NSViewController *)viewController { AppKitPlaceholder(__func__); }
-+ (nonnull instancetype)sidebarWithViewController:(nonnull NSViewController *)viewController { AppKitPlaceholder(__func__); }
-+ (nonnull instancetype)contentListWithViewController:(nonnull NSViewController *)viewController { AppKitPlaceholder(__func__); }
-+ (nonnull instancetype)inspectorWithViewController:(nonnull NSViewController *)viewController { AppKitPlaceholder(__func__); }
-- (void)addTopAlignedAccessoryViewController:(nonnull NSSplitViewItemAccessoryViewController *)childViewController { AppKitPlaceholder(__func__); }
-- (void)insertTopAlignedAccessoryViewController:(nonnull NSSplitViewItemAccessoryViewController *)childViewController atIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
-- (void)removeTopAlignedAccessoryViewControllerAtIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
-- (void)addBottomAlignedAccessoryViewController:(nonnull NSSplitViewItemAccessoryViewController *)childViewController { AppKitPlaceholder(__func__); }
-- (void)insertBottomAlignedAccessoryViewController:(nonnull NSSplitViewItemAccessoryViewController *)childViewController atIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
-- (void)removeBottomAlignedAccessoryViewControllerAtIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
-- (nonnull instancetype)animator { AppKitPlaceholder(__func__); }
-- (NSDictionary<NSAnimatablePropertyKey,id> *)animations { AppKitPlaceholder(__func__); }
-- (void)setAnimations:(NSDictionary<NSAnimatablePropertyKey,id> *)value { AppKitPlaceholder(__func__); }
-- (nullable id)animationForKey:(nonnull NSAnimatablePropertyKey)key { AppKitPlaceholder(__func__); }
-+ (nullable id)defaultAnimationForKey:(nonnull NSAnimatablePropertyKey)key { AppKitPlaceholder(__func__); }
-- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSSplitViewController
-- (void)addSplitViewItem:(nonnull NSSplitViewItem *)splitViewItem { AppKitPlaceholder(__func__); }
-- (void)insertSplitViewItem:(nonnull NSSplitViewItem *)splitViewItem atIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
-- (void)removeSplitViewItem:(nonnull NSSplitViewItem *)splitViewItem { AppKitPlaceholder(__func__); }
-- (nullable NSSplitViewItem *)splitViewItemForViewController:(nonnull NSViewController *)viewController { AppKitPlaceholder(__func__); }
-- (BOOL)validateUserInterfaceItem:(nonnull id<NSValidatedUserInterfaceItem>)item { AppKitPlaceholder(__func__); }
-- (void)viewDidLoad { AppKitPlaceholder(__func__); }
-- (BOOL)splitView:(nonnull NSSplitView *)splitView canCollapseSubview:(nonnull NSView *)subview { AppKitPlaceholder(__func__); }
-- (BOOL)splitView:(nonnull NSSplitView *)splitView shouldCollapseSubview:(nonnull NSView *)subview forDoubleClickOnDividerAtIndex:(NSInteger)dividerIndex { AppKitPlaceholder(__func__); }
-- (BOOL)splitView:(nonnull NSSplitView *)splitView shouldHideDividerAtIndex:(NSInteger)dividerIndex { AppKitPlaceholder(__func__); }
-- (NSRect)splitView:(nonnull NSSplitView *)splitView effectiveRect:(NSRect)proposedEffectiveRect forDrawnRect:(NSRect)drawnRect ofDividerAtIndex:(NSInteger)dividerIndex { AppKitPlaceholder(__func__); }
-- (NSRect)splitView:(nonnull NSSplitView *)splitView additionalEffectiveRectOfDividerAtIndex:(NSInteger)dividerIndex { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSScrollEdgeEffectStyle
 + (NSScrollEdgeEffectStyle *)automaticStyle { AppKitPlaceholder(__func__); }
 + (NSScrollEdgeEffectStyle *)softStyle { AppKitPlaceholder(__func__); }
@@ -2297,10 +1960,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @end
 
 @implementation NSSplitViewItemAccessoryViewController
-- (void)viewWillAppear { AppKitPlaceholder(__func__); }
-- (void)viewDidAppear { AppKitPlaceholder(__func__); }
-- (void)viewWillDisappear { AppKitPlaceholder(__func__); }
-- (void)viewDidDisappear { AppKitPlaceholder(__func__); }
 - (nonnull instancetype)animator { AppKitPlaceholder(__func__); }
 - (NSDictionary<NSAnimatablePropertyKey,id> *)animations { AppKitPlaceholder(__func__); }
 - (void)setAnimations:(NSDictionary<NSAnimatablePropertyKey,id> *)value { AppKitPlaceholder(__func__); }
@@ -2855,22 +2514,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)removeWindow:(nonnull NSWindow *)window { AppKitPlaceholder(__func__); }
 @end
 
-@implementation NSWindowController
-- (nonnull instancetype)initWithWindow:(nullable NSWindow *)window { AppKitPlaceholder(__func__); }
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-- (nonnull instancetype)initWithWindowNibName:(nonnull NSNibName)windowNibName { AppKitPlaceholder(__func__); }
-- (nonnull instancetype)initWithWindowNibName:(nonnull NSNibName)windowNibName owner:(nonnull id)owner { AppKitPlaceholder(__func__); }
-- (nonnull instancetype)initWithWindowNibPath:(nonnull NSString *)windowNibPath owner:(nonnull id)owner { AppKitPlaceholder(__func__); }
-- (void)setDocumentEdited:(BOOL)dirtyFlag { AppKitPlaceholder(__func__); }
-- (void)synchronizeWindowTitleWithDocumentName { AppKitPlaceholder(__func__); }
-- (nonnull NSString *)windowTitleForDocumentDisplayName:(nonnull NSString *)displayName { AppKitPlaceholder(__func__); }
-- (void)windowWillLoad { AppKitPlaceholder(__func__); }
-- (void)windowDidLoad { AppKitPlaceholder(__func__); }
-- (void)loadWindow { AppKitPlaceholder(__func__); }
-- (void)close { AppKitPlaceholder(__func__); }
-- (void)showWindow:(nullable id)sender { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSComboBox
 - (void)reloadData { AppKitPlaceholder(__func__); }
 - (void)noteNumberOfItemsChanged { AppKitPlaceholder(__func__); }
@@ -3277,21 +2920,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (NSInteger)indexOfTabViewItem:(nonnull NSTabViewItem *)tabViewItem { AppKitPlaceholder(__func__); }
 - (nonnull NSTabViewItem *)tabViewItemAtIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
 - (NSInteger)indexOfTabViewItemWithIdentifier:(nonnull id)identifier { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSTabViewController
-- (void)addTabViewItem:(nonnull NSTabViewItem *)tabViewItem { AppKitPlaceholder(__func__); }
-- (void)insertTabViewItem:(nonnull NSTabViewItem *)tabViewItem atIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
-- (void)removeTabViewItem:(nonnull NSTabViewItem *)tabViewItem { AppKitPlaceholder(__func__); }
-- (nullable NSTabViewItem *)tabViewItemForViewController:(nonnull NSViewController *)viewController { AppKitPlaceholder(__func__); }
-- (void)viewDidLoad { AppKitPlaceholder(__func__); }
-- (void)tabView:(nonnull NSTabView *)tabView willSelectTabViewItem:(nullable NSTabViewItem *)tabViewItem { AppKitPlaceholder(__func__); }
-- (void)tabView:(nonnull NSTabView *)tabView didSelectTabViewItem:(nullable NSTabViewItem *)tabViewItem { AppKitPlaceholder(__func__); }
-- (BOOL)tabView:(nonnull NSTabView *)tabView shouldSelectTabViewItem:(nullable NSTabViewItem *)tabViewItem { AppKitPlaceholder(__func__); }
-- (nullable NSToolbarItem *)toolbar:(nonnull NSToolbar *)toolbar itemForItemIdentifier:(nonnull NSToolbarItemIdentifier)itemIdentifier willBeInsertedIntoToolbar:(BOOL)flag { AppKitPlaceholder(__func__); }
-- (nonnull NSArray<NSToolbarItemIdentifier> *)toolbarDefaultItemIdentifiers:(nonnull NSToolbar *)toolbar { AppKitPlaceholder(__func__); }
-- (nonnull NSArray<NSToolbarItemIdentifier> *)toolbarAllowedItemIdentifiers:(nonnull NSToolbar *)toolbar { AppKitPlaceholder(__func__); }
-- (nonnull NSArray<NSToolbarItemIdentifier> *)toolbarSelectableItemIdentifiers:(nonnull NSToolbar *)toolbar { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSTabViewItem
@@ -3996,19 +3624,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @implementation NSPathControlItem
 @end
 
-@implementation NSPageController
-- (void)navigateForwardToObject:(nonnull id)object { AppKitPlaceholder(__func__); }
-- (void)completeTransition { AppKitPlaceholder(__func__); }
-- (void)navigateBack:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)navigateForward:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)takeSelectedIndexFrom:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (nonnull instancetype)animator { AppKitPlaceholder(__func__); }
-- (NSDictionary<NSAnimatablePropertyKey,id> *)animations { AppKitPlaceholder(__func__); }
-- (void)setAnimations:(NSDictionary<NSAnimatablePropertyKey,id> *)value { AppKitPlaceholder(__func__); }
-- (nullable id)animationForKey:(nonnull NSAnimatablePropertyKey)key { AppKitPlaceholder(__func__); }
-+ (nullable id)defaultAnimationForKey:(nonnull NSAnimatablePropertyKey)key { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSTextInputContext
 + (NSTextInputContext *)currentInputContext { AppKitPlaceholder(__func__); }
 - (nonnull instancetype)initWithClient:(nonnull id<NSTextInputClient>)client { AppKitPlaceholder(__func__); }
@@ -4036,17 +3651,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 + (nonnull NSItemBadge *)badgeWithCount:(NSInteger)count { AppKitPlaceholder(__func__); }
 + (nonnull NSItemBadge *)badgeWithText:(nonnull NSString *)text { AppKitPlaceholder(__func__); }
 + (nonnull NSItemBadge *)indicatorBadge { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSTitlebarAccessoryViewController
-- (void)viewWillAppear { AppKitPlaceholder(__func__); }
-- (void)viewDidAppear { AppKitPlaceholder(__func__); }
-- (void)viewDidDisappear { AppKitPlaceholder(__func__); }
-- (nonnull instancetype)animator { AppKitPlaceholder(__func__); }
-- (NSDictionary<NSAnimatablePropertyKey,id> *)animations { AppKitPlaceholder(__func__); }
-- (void)setAnimations:(NSDictionary<NSAnimatablePropertyKey,id> *)value { AppKitPlaceholder(__func__); }
-- (nullable id)animationForKey:(nonnull NSAnimatablePropertyKey)key { AppKitPlaceholder(__func__); }
-+ (nullable id)defaultAnimationForKey:(nonnull NSAnimatablePropertyKey)key { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSDataAsset
@@ -4338,14 +3942,9 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (BOOL)applicationShouldSuppressHighDynamicRangeContent { AppKitPlaceholder(__func__); }
 - (void)yieldActivationToApplication:(nonnull NSRunningApplication *)application __attribute__((swift_name("yieldActivation(to:)"))) { AppKitPlaceholder(__func__); }
 - (void)yieldActivationToApplicationWithBundleIdentifier:(nonnull NSString *)bundleIdentifier __attribute__((swift_name("yieldActivation(toApplicationWithBundleIdentifier:)"))) { AppKitPlaceholder(__func__); }
-- (void)hideOtherApplications:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)unhideAllApplications:(nullable id)sender { AppKitPlaceholder(__func__); }
 - (nonnull NSModalSession)beginModalSessionForWindow:(nonnull NSWindow *)window { AppKitPlaceholder(__func__); }
 - (NSModalResponse)runModalSession:(nonnull NSModalSession)session { AppKitPlaceholder(__func__); }
 - (void)endModalSession:(nonnull NSModalSession)session { AppKitPlaceholder(__func__); }
-- (void)preventWindowOrdering { AppKitPlaceholder(__func__); }
-- (NSImage *)applicationIconImage { AppKitPlaceholder(__func__); }
-- (void)setApplicationIconImage:(NSImage *)value { AppKitPlaceholder(__func__); }
 - (NSDockTile *)dockTile { AppKitPlaceholder(__func__); }
 - (void)reportException:(nonnull NSException *)exception { AppKitPlaceholder(__func__); }
 + (void)detachDrawingThread:(nonnull SEL)selector toTarget:(nonnull id)target withObject:(nullable id)argument { AppKitPlaceholder(__func__); }
@@ -5166,25 +4765,8 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @end
 
 @implementation NSMenu (AppKitPlaceholders)
-- (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-+ (void)popUpContextMenu:(nonnull NSMenu *)menu withEvent:(nonnull NSEvent *)event forView:(nonnull NSView *)view { AppKitPlaceholder(__func__); }
-+ (void)popUpContextMenu:(nonnull NSMenu *)menu withEvent:(nonnull NSEvent *)event forView:(nonnull NSView *)view withFont:(nullable NSFont *)font { AppKitPlaceholder(__func__); }
-- (BOOL)popUpMenuPositioningItem:(nullable NSMenuItem *)item atLocation:(NSPoint)location inView:(nullable NSView *)view { AppKitPlaceholder(__func__); }
-+ (void)setMenuBarVisible:(BOOL)visible { AppKitPlaceholder(__func__); }
-+ (BOOL)menuBarVisible { AppKitPlaceholder(__func__); }
-- (CGFloat)menuBarHeight { AppKitPlaceholder(__func__); }
-- (void)cancelTracking { AppKitPlaceholder(__func__); }
-- (void)cancelTrackingWithoutAnimation { AppKitPlaceholder(__func__); }
-- (NSMenuItem *)highlightedItem { AppKitPlaceholder(__func__); }
-- (NSSize)size { AppKitPlaceholder(__func__); }
-- (NSFont *)font { AppKitPlaceholder(__func__); }
-- (void)setFont:(NSFont *)value { AppKitPlaceholder(__func__); }
-- (BOOL)allowsContextMenuPlugIns { AppKitPlaceholder(__func__); }
-- (void)setAllowsContextMenuPlugIns:(BOOL)value { AppKitPlaceholder(__func__); }
 - (BOOL)automaticallyInsertsWritingToolsItems { AppKitPlaceholder(__func__); }
 - (void)setAutomaticallyInsertsWritingToolsItems:(BOOL)value { AppKitPlaceholder(__func__); }
-- (NSUserInterfaceLayoutDirection)userInterfaceLayoutDirection { AppKitPlaceholder(__func__); }
-- (void)setUserInterfaceLayoutDirection:(NSUserInterfaceLayoutDirection)value { AppKitPlaceholder(__func__); }
 + (nonnull instancetype)paletteMenuWithColors:(nonnull NSArray<NSColor *> *)colors titles:(nonnull NSArray<NSString *> *)itemTitles selectionHandler:(nullable void (^)(NSMenu * _Nonnull __strong))onSelectionChange { AppKitPlaceholder(__func__); }
 + (nonnull instancetype)paletteMenuWithColors:(nonnull NSArray<NSColor *> *)colors titles:(nonnull NSArray<NSString *> *)itemTitles templateImage:(nonnull NSImage *)image selectionHandler:(nullable void (^)(NSMenu * _Nonnull __strong))onSelectionChange { AppKitPlaceholder(__func__); }
 - (NSMenuPresentationStyle)presentationStyle { AppKitPlaceholder(__func__); }
@@ -5193,7 +4775,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)setSelectionMode:(NSMenuSelectionMode)value { AppKitPlaceholder(__func__); }
 - (NSArray<NSMenuItem *> *)selectedItems { AppKitPlaceholder(__func__); }
 - (void)setSelectedItems:(NSArray<NSMenuItem *> *)value { AppKitPlaceholder(__func__); }
-- (void)submenuAction:(nullable id)sender { AppKitPlaceholder(__func__); }
 - (NSMenuProperties)propertiesToUpdate { AppKitPlaceholder(__func__); }
 - (void)setMenuRepresentation:(null_unspecified id)menuRep { AppKitPlaceholder(__func__); }
 - (null_unspecified id)menuRepresentation { AppKitPlaceholder(__func__); }
@@ -5205,43 +4786,13 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 + (void)setMenuZone:(null_unspecified NSZone *)zone { AppKitPlaceholder(__func__); }
 - (null_unspecified NSMenu *)attachedMenu { AppKitPlaceholder(__func__); }
 - (BOOL)isAttached { AppKitPlaceholder(__func__); }
-- (void)sizeToFit { AppKitPlaceholder(__func__); }
 - (NSPoint)locationForSubmenu:(null_unspecified NSMenu *)submenu { AppKitPlaceholder(__func__); }
-- (BOOL)menuChangedMessagesEnabled { AppKitPlaceholder(__func__); }
-- (void)setMenuChangedMessagesEnabled:(BOOL)value { AppKitPlaceholder(__func__); }
 - (void)helpRequested:(nonnull NSEvent *)eventPtr { AppKitPlaceholder(__func__); }
 - (BOOL)isTornOff { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSMenuItem (AppKitPlaceholders)
-+ (BOOL)usesUserKeyEquivalents { AppKitPlaceholder(__func__); }
-+ (void)setUsesUserKeyEquivalents:(BOOL)value { AppKitPlaceholder(__func__); }
 + (NSArray<NSMenuItem *> *)writingToolsItems { AppKitPlaceholder(__func__); }
-- (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-- (NSAttributedString *)attributedTitle { AppKitPlaceholder(__func__); }
-- (void)setAttributedTitle:(NSAttributedString *)value { AppKitPlaceholder(__func__); }
-- (NSString *)subtitle { AppKitPlaceholder(__func__); }
-- (void)setSubtitle:(NSString *)value { AppKitPlaceholder(__func__); }
-- (NSString *)userKeyEquivalent { AppKitPlaceholder(__func__); }
-- (BOOL)allowsAutomaticKeyEquivalentLocalization { AppKitPlaceholder(__func__); }
-- (void)setAllowsAutomaticKeyEquivalentLocalization:(BOOL)value { AppKitPlaceholder(__func__); }
-- (BOOL)allowsAutomaticKeyEquivalentMirroring { AppKitPlaceholder(__func__); }
-- (void)setAllowsAutomaticKeyEquivalentMirroring:(BOOL)value { AppKitPlaceholder(__func__); }
-- (NSImage *)image { AppKitPlaceholder(__func__); }
-- (void)setImage:(NSImage *)value { AppKitPlaceholder(__func__); }
-- (NSMenuItemImageVisibility)preferredImageVisibility { AppKitPlaceholder(__func__); }
-- (void)setPreferredImageVisibility:(NSMenuItemImageVisibility)value { AppKitPlaceholder(__func__); }
-- (NSImage *)onStateImage { AppKitPlaceholder(__func__); }
-- (void)setOnStateImage:(NSImage *)value { AppKitPlaceholder(__func__); }
-- (NSImage *)offStateImage { AppKitPlaceholder(__func__); }
-- (void)setOffStateImage:(NSImage *)value { AppKitPlaceholder(__func__); }
-- (NSImage *)mixedStateImage { AppKitPlaceholder(__func__); }
-- (void)setMixedStateImage:(NSImage *)value { AppKitPlaceholder(__func__); }
-- (BOOL)isAlternate { AppKitPlaceholder(__func__); }
-- (void)setAlternate:(BOOL)value { AppKitPlaceholder(__func__); }
-- (NSView *)view { AppKitPlaceholder(__func__); }
-- (void)setView:(NSView *)value { AppKitPlaceholder(__func__); }
-- (BOOL)isHighlighted { AppKitPlaceholder(__func__); }
 - (NSMenuItemBadge *)badge { AppKitPlaceholder(__func__); }
 - (void)setBadge:(NSMenuItemBadge *)value { AppKitPlaceholder(__func__); }
 - (void)setMnemonicLocation:(NSUInteger)location { AppKitPlaceholder(__func__); }
@@ -5372,6 +4923,12 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 
 @implementation NSPersistentDocument (AppKitPlaceholders)
 - (BOOL)configurePersistentStoreCoordinatorForURL:(null_unspecified NSURL *)url ofType:(null_unspecified NSString *)fileType error:(NSError *__autoreleasing _Nullable * _Nullable)error { AppKitPlaceholder(__func__); }
+@end
+
+@implementation NSPopover (AppKitPlaceholders)
+- (BOOL)hasFullSizeContent { AppKitPlaceholder(__func__); }
+- (void)setHasFullSizeContent:(BOOL)value { AppKitPlaceholder(__func__); }
+- (void)showRelativeToToolbarItem:(nonnull NSToolbarItem *)toolbarItem __attribute__((swift_name("show(relativeTo:)"))) { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSPrintInfo (AppKitPlaceholders)
@@ -5625,8 +5182,29 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @end
 
 @implementation NSSplitViewController (AppKitPlaceholders)
-- (void)toggleSidebar:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)toggleInspector:(nullable id)sender { AppKitPlaceholder(__func__); }
+- (NSSplitView *)splitView { AppKitPlaceholder(__func__); }
+- (void)setSplitView:(NSSplitView *)value { AppKitPlaceholder(__func__); }
+- (BOOL)validateUserInterfaceItem:(nonnull id<NSValidatedUserInterfaceItem>)item { AppKitPlaceholder(__func__); }
+- (BOOL)splitView:(nonnull NSSplitView *)splitView canCollapseSubview:(nonnull NSView *)subview { AppKitPlaceholder(__func__); }
+- (BOOL)splitView:(nonnull NSSplitView *)splitView shouldCollapseSubview:(nonnull NSView *)subview forDoubleClickOnDividerAtIndex:(NSInteger)dividerIndex { AppKitPlaceholder(__func__); }
+- (BOOL)splitView:(nonnull NSSplitView *)splitView shouldHideDividerAtIndex:(NSInteger)dividerIndex { AppKitPlaceholder(__func__); }
+- (NSRect)splitView:(nonnull NSSplitView *)splitView effectiveRect:(NSRect)proposedEffectiveRect forDrawnRect:(NSRect)drawnRect ofDividerAtIndex:(NSInteger)dividerIndex { AppKitPlaceholder(__func__); }
+- (NSRect)splitView:(nonnull NSSplitView *)splitView additionalEffectiveRectOfDividerAtIndex:(NSInteger)dividerIndex { AppKitPlaceholder(__func__); }
+@end
+
+@implementation NSSplitViewItem (AppKitPlaceholders)
+- (BOOL)automaticallyAdjustsSafeAreaInsets { AppKitPlaceholder(__func__); }
+- (void)setAutomaticallyAdjustsSafeAreaInsets:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSSplitViewItemAccessoryViewController *> *)topAlignedAccessoryViewControllers { AppKitPlaceholder(__func__); }
+- (void)setTopAlignedAccessoryViewControllers:(NSArray<NSSplitViewItemAccessoryViewController *> *)value { AppKitPlaceholder(__func__); }
+- (void)addTopAlignedAccessoryViewController:(nonnull NSSplitViewItemAccessoryViewController *)childViewController { AppKitPlaceholder(__func__); }
+- (void)insertTopAlignedAccessoryViewController:(nonnull NSSplitViewItemAccessoryViewController *)childViewController atIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
+- (void)removeTopAlignedAccessoryViewControllerAtIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
+- (NSArray<NSSplitViewItemAccessoryViewController *> *)bottomAlignedAccessoryViewControllers { AppKitPlaceholder(__func__); }
+- (void)setBottomAlignedAccessoryViewControllers:(NSArray<NSSplitViewItemAccessoryViewController *> *)value { AppKitPlaceholder(__func__); }
+- (void)addBottomAlignedAccessoryViewController:(nonnull NSSplitViewItemAccessoryViewController *)childViewController { AppKitPlaceholder(__func__); }
+- (void)insertBottomAlignedAccessoryViewController:(nonnull NSSplitViewItemAccessoryViewController *)childViewController atIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
+- (void)removeBottomAlignedAccessoryViewControllerAtIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSStatusItem (AppKitPlaceholders)
@@ -5654,6 +5232,18 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @implementation NSString (AppKitPlaceholders)
 - (void)drawWithRect:(CGRect)rect options:(NSStringDrawingOptions)options attributes:(nullable NSDictionary<NSAttributedStringKey,id> *)attributes context:(nullable NSStringDrawingContext *)context { AppKitPlaceholder(__func__); }
 - (CGRect)boundingRectWithSize:(CGSize)size options:(NSStringDrawingOptions)options attributes:(nullable NSDictionary<NSAttributedStringKey,id> *)attributes context:(nullable NSStringDrawingContext *)context { AppKitPlaceholder(__func__); }
+@end
+
+@implementation NSTabViewController (AppKitPlaceholders)
+- (NSTabView *)tabView { AppKitPlaceholder(__func__); }
+- (void)setTabView:(NSTabView *)value { AppKitPlaceholder(__func__); }
+- (void)tabView:(nonnull NSTabView *)tabView willSelectTabViewItem:(nullable NSTabViewItem *)tabViewItem { AppKitPlaceholder(__func__); }
+- (void)tabView:(nonnull NSTabView *)tabView didSelectTabViewItem:(nullable NSTabViewItem *)tabViewItem { AppKitPlaceholder(__func__); }
+- (BOOL)tabView:(nonnull NSTabView *)tabView shouldSelectTabViewItem:(nullable NSTabViewItem *)tabViewItem { AppKitPlaceholder(__func__); }
+- (nullable NSToolbarItem *)toolbar:(nonnull NSToolbar *)toolbar itemForItemIdentifier:(nonnull NSToolbarItemIdentifier)itemIdentifier willBeInsertedIntoToolbar:(BOOL)flag { AppKitPlaceholder(__func__); }
+- (nonnull NSArray<NSToolbarItemIdentifier> *)toolbarDefaultItemIdentifiers:(nonnull NSToolbar *)toolbar { AppKitPlaceholder(__func__); }
+- (nonnull NSArray<NSToolbarItemIdentifier> *)toolbarAllowedItemIdentifiers:(nonnull NSToolbar *)toolbar { AppKitPlaceholder(__func__); }
+- (nonnull NSArray<NSToolbarItemIdentifier> *)toolbarSelectableItemIdentifiers:(nonnull NSToolbar *)toolbar { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSTableColumn (AppKitPlaceholders)
@@ -5963,6 +5553,11 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)toggleBaseWritingDirection:(nullable id)sender { AppKitPlaceholder(__func__); }
 @end
 
+@implementation NSTitlebarAccessoryViewController (AppKitPlaceholders)
+- (NSScrollEdgeEffectStyle *)preferredScrollEdgeEffectStyle { AppKitPlaceholder(__func__); }
+- (void)setPreferredScrollEdgeEffectStyle:(NSScrollEdgeEffectStyle *)value { AppKitPlaceholder(__func__); }
+@end
+
 @implementation NSToolbar (AppKitPlaceholders)
 - (NSToolbarSizeMode)sizeMode { AppKitPlaceholder(__func__); }
 - (void)setSizeMode:(NSToolbarSizeMode)value { AppKitPlaceholder(__func__); }
@@ -6232,33 +5827,15 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @end
 
 @implementation NSViewController (AppKitPlaceholders)
-- (void)presentViewController:(nonnull NSViewController *)viewController animator:(nonnull id<NSViewControllerPresentationAnimator>)animator { AppKitPlaceholder(__func__); }
-- (void)dismissViewController:(nonnull NSViewController *)viewController { AppKitPlaceholder(__func__); }
-- (void)dismissController:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (NSArray<__kindof NSViewController *> *)presentedViewControllers { AppKitPlaceholder(__func__); }
-- (NSViewController *)presentingViewController { AppKitPlaceholder(__func__); }
-- (void)presentViewControllerAsSheet:(nonnull NSViewController *)viewController { AppKitPlaceholder(__func__); }
-- (void)presentViewControllerAsModalWindow:(nonnull NSViewController *)viewController { AppKitPlaceholder(__func__); }
-- (void)presentViewController:(nonnull NSViewController *)viewController asPopoverRelativeToRect:(NSRect)positioningRect ofView:(nonnull NSView *)positioningView preferredEdge:(NSRectEdge)preferredEdge behavior:(NSPopoverBehavior)behavior { AppKitPlaceholder(__func__); }
+- (void)commitEditingWithDelegate:(nullable id)delegate didCommitSelector:(nullable SEL)didCommitSelector contextInfo:(nullable void *)contextInfo { AppKitPlaceholder(__func__); }
 - (void)presentViewController:(nonnull NSViewController *)viewController asPopoverRelativeToRect:(NSRect)positioningRect ofView:(nonnull NSView *)positioningView preferredEdge:(NSRectEdge)preferredEdge behavior:(NSPopoverBehavior)behavior hasFullSizeContent:(BOOL)hasFullSizeContent { AppKitPlaceholder(__func__); }
 - (void)transitionFromViewController:(nonnull NSViewController *)fromViewController toViewController:(nonnull NSViewController *)toViewController options:(NSViewControllerTransitionOptions)options completionHandler:(void (^ _Nullable __strong)(void))completion { AppKitPlaceholder(__func__); }
-- (NSViewController *)parentViewController { AppKitPlaceholder(__func__); }
-- (NSArray<__kindof NSViewController *> *)childViewControllers { AppKitPlaceholder(__func__); }
-- (void)setChildViewControllers:(NSArray<__kindof NSViewController *> *)value { AppKitPlaceholder(__func__); }
-- (void)addChildViewController:(nonnull NSViewController *)childViewController { AppKitPlaceholder(__func__); }
-- (void)removeFromParentViewController { AppKitPlaceholder(__func__); }
-- (void)insertChildViewController:(nonnull NSViewController *)childViewController atIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
-- (void)removeChildViewControllerAtIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
-- (void)preferredContentSizeDidChangeForViewController:(nonnull NSViewController *)viewController { AppKitPlaceholder(__func__); }
-- (void)viewWillTransitionToSize:(NSSize)newSize { AppKitPlaceholder(__func__); }
 - (NSStoryboard *)storyboard { AppKitPlaceholder(__func__); }
 - (NSExtensionContext *)extensionContext { AppKitPlaceholder(__func__); }
 - (NSView *)sourceItemView { AppKitPlaceholder(__func__); }
 - (void)setSourceItemView:(NSView *)value { AppKitPlaceholder(__func__); }
 - (NSPoint)preferredScreenOrigin { AppKitPlaceholder(__func__); }
 - (void)setPreferredScreenOrigin:(NSPoint)value { AppKitPlaceholder(__func__); }
-- (NSSize)preferredMinimumSize { AppKitPlaceholder(__func__); }
-- (NSSize)preferredMaximumSize { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSVisualEffectView (AppKitPlaceholders)
@@ -6267,11 +5844,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @implementation NSWindow (AppKitPlaceholders)
 + (NSWindowDepth)defaultDepthLimit { AppKitPlaceholder(__func__); }
 - (id)contentLayoutGuide { AppKitPlaceholder(__func__); }
-- (NSArray<__kindof NSTitlebarAccessoryViewController *> *)titlebarAccessoryViewControllers { AppKitPlaceholder(__func__); }
-- (void)setTitlebarAccessoryViewControllers:(NSArray<__kindof NSTitlebarAccessoryViewController *> *)value { AppKitPlaceholder(__func__); }
-- (void)addTitlebarAccessoryViewController:(nonnull NSTitlebarAccessoryViewController *)childViewController { AppKitPlaceholder(__func__); }
-- (void)insertTitlebarAccessoryViewController:(nonnull NSTitlebarAccessoryViewController *)childViewController atIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
-- (void)removeTitlebarAccessoryViewControllerAtIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
 - (void)setTitleWithRepresentedFilename:(nonnull NSString *)filename { AppKitPlaceholder(__func__); }
 - (nullable NSText *)fieldEditor:(BOOL)createFlag forObject:(nullable id)object { AppKitPlaceholder(__func__); }
 - (void)endEditingFor:(nullable id)object { AppKitPlaceholder(__func__); }
@@ -6313,8 +5885,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (NSSize)maxFullScreenContentSize { AppKitPlaceholder(__func__); }
 - (void)setMaxFullScreenContentSize:(NSSize)value { AppKitPlaceholder(__func__); }
 - (NSDictionary<NSDeviceDescriptionKey,id> *)deviceDescription { AppKitPlaceholder(__func__); }
-- (__kindof NSWindowController *)windowController { AppKitPlaceholder(__func__); }
-- (void)setWindowController:(__kindof NSWindowController *)value { AppKitPlaceholder(__func__); }
 + (nullable NSButton *)standardWindowButton:(NSWindowButton)b forStyleMask:(NSWindowStyleMask)styleMask { AppKitPlaceholder(__func__); }
 - (nullable NSButton *)standardWindowButton:(NSWindowButton)b { AppKitPlaceholder(__func__); }
 - (NSColorSpace *)colorSpace { AppKitPlaceholder(__func__); }
@@ -6324,9 +5894,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (NSWindowOcclusionState)occlusionState { AppKitPlaceholder(__func__); }
 - (NSTitlebarSeparatorStyle)titlebarSeparatorStyle { AppKitPlaceholder(__func__); }
 - (void)setTitlebarSeparatorStyle:(NSTitlebarSeparatorStyle)value { AppKitPlaceholder(__func__); }
-- (NSViewController *)contentViewController { AppKitPlaceholder(__func__); }
-- (void)setContentViewController:(NSViewController *)value { AppKitPlaceholder(__func__); }
-+ (nonnull instancetype)windowWithContentViewController:(nonnull NSViewController *)contentViewController { AppKitPlaceholder(__func__); }
 - (void)performWindowDragWithEvent:(nonnull NSEvent *)event { AppKitPlaceholder(__func__); }
 - (void)selectNextKeyView:(nullable id)sender { AppKitPlaceholder(__func__); }
 - (void)selectPreviousKeyView:(nullable id)sender { AppKitPlaceholder(__func__); }
@@ -6445,8 +6012,9 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @end
 
 @implementation NSWindowController (AppKitPlaceholders)
+- (NSArray<id<NSPreviewRepresentableActivityItem>> *)previewRepresentableActivityItems { AppKitPlaceholder(__func__); }
+- (void)setPreviewRepresentableActivityItems:(NSArray<id<NSPreviewRepresentableActivityItem>> *)value { AppKitPlaceholder(__func__); }
 - (NSStoryboard *)storyboard { AppKitPlaceholder(__func__); }
-- (void)dismissController:(nullable id)sender { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSWorkspace (AppKitPlaceholders)
@@ -7120,7 +6688,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (NSAppearance *)appearance { AppKitPlaceholder(__func__); }
 - (void)setAppearance:(NSAppearance *)value { AppKitPlaceholder(__func__); }
 - (NSAppearance *)effectiveAppearance { AppKitPlaceholder(__func__); }
-- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 - (NSUserInterfaceItemIdentifier)identifier { AppKitPlaceholder(__func__); }
 - (void)setIdentifier:(NSUserInterfaceItemIdentifier)value { AppKitPlaceholder(__func__); }
 @end
@@ -7400,9 +6967,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (BOOL)accessibilityPerformShowDefaultUI { AppKitPlaceholder(__func__); }
 - (BOOL)accessibilityPerformShowMenu { AppKitPlaceholder(__func__); }
 - (BOOL)isAccessibilitySelectorAllowed:(nonnull SEL)selector { AppKitPlaceholder(__func__); }
-- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-- (NSUserInterfaceItemIdentifier)identifier { AppKitPlaceholder(__func__); }
-- (void)setIdentifier:(NSUserInterfaceItemIdentifier)value { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSParagraphStyle (AppKitProtocolStubs)
@@ -7414,6 +6978,16 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @implementation NSResponder (AppKitProtocolStubs)
 - (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 - (void)restoreUserActivityState:(nonnull NSUserActivity *)userActivity { AppKitPlaceholder(__func__); }
+@end
+
+@implementation NSSplitViewItem (AppKitProtocolStubs)
+- (nonnull instancetype)animator { AppKitPlaceholder(__func__); }
+- (NSDictionary<NSAnimatablePropertyKey,id> *)animations { AppKitPlaceholder(__func__); }
+- (void)setAnimations:(NSDictionary<NSAnimatablePropertyKey,id> *)value { AppKitPlaceholder(__func__); }
+- (nullable id)animationForKey:(nonnull NSAnimatablePropertyKey)key { AppKitPlaceholder(__func__); }
++ (nullable id)defaultAnimationForKey:(nonnull NSAnimatablePropertyKey)key { AppKitPlaceholder(__func__); }
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSTextAttachment (AppKitProtocolStubs)
@@ -7714,6 +7288,283 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 + (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
 @end
 
+@implementation NSPopover (AppKitProtocolStubs)
+- (BOOL)isAccessibilityElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityElement:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSRect)accessibilityFrame { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFrame:(NSRect)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityFocused { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFocused:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSPoint)accessibilityActivationPoint { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityActivationPoint:(NSPoint)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityTopLevelUIElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityTopLevelUIElement:(id)value { AppKitPlaceholder(__func__); }
+- (NSURL *)accessibilityURL { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityURL:(NSURL *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityValue:(id)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityValueDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityValueDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityVisibleChildren { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleChildren:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilitySubrole)accessibilitySubrole { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySubrole:(NSAccessibilitySubrole)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityTitle { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityTitle:(NSString *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityTitleUIElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityTitleUIElement:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityNextContents { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityNextContents:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityOrientation)accessibilityOrientation { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityOrientation:(NSAccessibilityOrientation)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityOverflowButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityOverflowButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityParent { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityParent:(id)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityPlaceholderValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityPlaceholderValue:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityPreviousContents { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityPreviousContents:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityRole)accessibilityRole { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRole:(NSAccessibilityRole)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityRoleDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRoleDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilitySearchButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySearchButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilitySearchMenu { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySearchMenu:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilitySelected { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelected:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySelectedChildren { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedChildren:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityServesAsTitleForUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityServesAsTitleForUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityShownMenu { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityShownMenu:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMinValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMinValue:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMaxValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMaxValue:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityLinkedUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityLinkedUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityWindow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityWindow:(id)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityIdentifier { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityIdentifier:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityHelp { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHelp:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityFilename { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFilename:(NSString *)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityExpanded { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityExpanded:(BOOL)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityEdited { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityEdited:(BOOL)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityEnabled { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityEnabled:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityChildren { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityChildren:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray<id<NSAccessibilityElement>> *)accessibilityChildrenInNavigationOrder { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityChildrenInNavigationOrder:(NSArray<id<NSAccessibilityElement>> *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityClearButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityClearButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityCancelButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCancelButton:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityProtectedContent { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityProtectedContent:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityContents { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityContents:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityLabel { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityLabel:(NSString *)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityAlternateUIVisible { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityAlternateUIVisible:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySharedFocusElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySharedFocusElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityRequired { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRequired:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSAccessibilityCustomRotor *> *)accessibilityCustomRotors { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCustomRotors:(NSArray<NSAccessibilityCustomRotor *> *)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSString *> *)accessibilityUserInputLabels { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityUserInputLabels:(NSArray<NSString *> *)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSAttributedString *> *)accessibilityAttributedUserInputLabels { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityAttributedUserInputLabels:(NSArray<NSAttributedString *> *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityApplicationFocusedUIElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityApplicationFocusedUIElement:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMainWindow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMainWindow:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityHidden { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHidden:(BOOL)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityFrontmost { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFrontmost:(BOOL)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityFocusedWindow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFocusedWindow:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityWindows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityWindows:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityExtrasMenuBar { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityExtrasMenuBar:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMenuBar { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMenuBar:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityColumnTitles { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumnTitles:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityOrderedByRow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityOrderedByRow:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityUnits)accessibilityHorizontalUnits { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHorizontalUnits:(NSAccessibilityUnits)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityUnits)accessibilityVerticalUnits { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVerticalUnits:(NSAccessibilityUnits)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityHorizontalUnitDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHorizontalUnitDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityVerticalUnitDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVerticalUnitDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSPoint)accessibilityLayoutPointForScreenPoint:(NSPoint)point { AppKitPlaceholder(__func__); }
+- (NSSize)accessibilityLayoutSizeForScreenSize:(NSSize)size { AppKitPlaceholder(__func__); }
+- (NSPoint)accessibilityScreenPointForLayoutPoint:(NSPoint)point { AppKitPlaceholder(__func__); }
+- (NSSize)accessibilityScreenSizeForLayoutSize:(NSSize)size { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityHandles { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHandles:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityWarningValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityWarningValue:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityCriticalValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCriticalValue:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityDisclosed { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDisclosed:(BOOL)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityDisclosedByRow { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDisclosedByRow:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityDisclosedRows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDisclosedRows:(id)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityDisclosureLevel { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDisclosureLevel:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityMarkerUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMarkerUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMarkerValues { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMarkerValues:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMarkerGroupUIElement { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMarkerGroupUIElement:(id)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityUnits)accessibilityUnits { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityUnits:(NSAccessibilityUnits)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityUnitDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityUnitDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilityRulerMarkerType)accessibilityRulerMarkerType { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRulerMarkerType:(NSAccessibilityRulerMarkerType)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityMarkerTypeDescription { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMarkerTypeDescription:(NSString *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityHorizontalScrollBar { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHorizontalScrollBar:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityVerticalScrollBar { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVerticalScrollBar:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSNumber *> *)accessibilityAllowedValues { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityAllowedValues:(NSArray<NSNumber *> *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityLabelUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityLabelUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (float)accessibilityLabelValue { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityLabelValue:(float)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySplitters { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySplitters:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityDecrementButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDecrementButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityIncrementButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityIncrementButton:(id)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityTabs { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityTabs:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityHeader { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityHeader:(id)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityColumnCount { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumnCount:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityRowCount { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRowCount:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityIndex { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityIndex:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityColumns { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumns:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityRows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRows:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityVisibleRows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleRows:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySelectedRows { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedRows:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityVisibleColumns { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleColumns:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySelectedColumns { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedColumns:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSAccessibilitySortDirection)accessibilitySortDirection { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySortDirection:(NSAccessibilitySortDirection)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityRowHeaderUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRowHeaderUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySelectedCells { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedCells:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityVisibleCells { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleCells:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilityColumnHeaderUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumnHeaderUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (nullable id)accessibilityCellForColumn:(NSInteger)column row:(NSInteger)row { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityRowIndexRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityRowIndexRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityColumnIndexRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityColumnIndexRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityInsertionPointLineNumber { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityInsertionPointLineNumber:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilitySharedCharacterRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySharedCharacterRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSArray *)accessibilitySharedTextUIElements { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySharedTextUIElements:(NSArray *)value { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityVisibleCharacterRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityVisibleCharacterRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityNumberOfCharacters { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityNumberOfCharacters:(NSInteger)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilitySelectedText { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedText:(NSString *)value { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilitySelectedTextRange { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedTextRange:(NSRange)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSValue *> *)accessibilitySelectedTextRanges { AppKitPlaceholder(__func__); }
+- (void)setAccessibilitySelectedTextRanges:(NSArray<NSValue *> *)value { AppKitPlaceholder(__func__); }
+- (nullable NSAttributedString *)accessibilityAttributedStringForRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityRangeForLine:(NSInteger)line { AppKitPlaceholder(__func__); }
+- (nullable NSString *)accessibilityStringForRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityRangeForPosition:(NSPoint)point { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityRangeForIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
+- (NSRect)accessibilityFrameForRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (nullable NSData *)accessibilityRTFForRange:(NSRange)range { AppKitPlaceholder(__func__); }
+- (NSRange)accessibilityStyleRangeForIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
+- (NSInteger)accessibilityLineForIndex:(NSInteger)index { AppKitPlaceholder(__func__); }
+- (id)accessibilityToolbarButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityToolbarButton:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityModal { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityModal:(BOOL)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityProxy { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityProxy:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityMain { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMain:(BOOL)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityFullScreenButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityFullScreenButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityGrowArea { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityGrowArea:(id)value { AppKitPlaceholder(__func__); }
+- (NSString *)accessibilityDocument { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDocument:(NSString *)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityDefaultButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityDefaultButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityCloseButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCloseButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityZoomButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityZoomButton:(id)value { AppKitPlaceholder(__func__); }
+- (id)accessibilityMinimizeButton { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMinimizeButton:(id)value { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilityMinimized { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityMinimized:(BOOL)value { AppKitPlaceholder(__func__); }
+- (NSArray<NSAccessibilityCustomAction *> *)accessibilityCustomActions { AppKitPlaceholder(__func__); }
+- (void)setAccessibilityCustomActions:(NSArray<NSAccessibilityCustomAction *> *)value { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformCancel { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformConfirm { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformDecrement { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformDelete { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformIncrement { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformPick { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformPress { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformRaise { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformShowAlternateUI { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformShowDefaultUI { AppKitPlaceholder(__func__); }
+- (BOOL)accessibilityPerformShowMenu { AppKitPlaceholder(__func__); }
+- (BOOL)isAccessibilitySelectorAllowed:(nonnull SEL)selector { AppKitPlaceholder(__func__); }
+@end
+
 @implementation NSView (AppKitProtocolStubs)
 - (BOOL)isAccessibilityElement { AppKitPlaceholder(__func__); }
 - (void)setAccessibilityElement:(BOOL)value { AppKitPlaceholder(__func__); }
@@ -7994,6 +7845,12 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)setAnimations:(NSDictionary<NSAnimatablePropertyKey,id> *)value { AppKitPlaceholder(__func__); }
 - (nullable id)animationForKey:(nonnull NSAnimatablePropertyKey)key { AppKitPlaceholder(__func__); }
 + (nullable id)defaultAnimationForKey:(nonnull NSAnimatablePropertyKey)key { AppKitPlaceholder(__func__); }
+- (NSUserInterfaceItemIdentifier)identifier { AppKitPlaceholder(__func__); }
+- (void)setIdentifier:(NSUserInterfaceItemIdentifier)value { AppKitPlaceholder(__func__); }
+@end
+
+@implementation NSViewController (AppKitProtocolStubs)
+- (void)beginRequestWithExtensionContext:(nonnull NSExtensionContext *)context { AppKitPlaceholder(__func__); }
 - (NSUserInterfaceItemIdentifier)identifier { AppKitPlaceholder(__func__); }
 - (void)setIdentifier:(NSUserInterfaceItemIdentifier)value { AppKitPlaceholder(__func__); }
 @end
@@ -8281,6 +8138,22 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (NSUserInterfaceItemIdentifier)identifier { AppKitPlaceholder(__func__); }
 - (void)setIdentifier:(NSUserInterfaceItemIdentifier)value { AppKitPlaceholder(__func__); }
 - (BOOL)validateUserInterfaceItem:(nonnull id<NSValidatedUserInterfaceItem>)item { AppKitPlaceholder(__func__); }
+@end
+
+@implementation NSPageController (AppKitProtocolStubs)
+- (nonnull instancetype)animator { AppKitPlaceholder(__func__); }
+- (NSDictionary<NSAnimatablePropertyKey,id> *)animations { AppKitPlaceholder(__func__); }
+- (void)setAnimations:(NSDictionary<NSAnimatablePropertyKey,id> *)value { AppKitPlaceholder(__func__); }
+- (nullable id)animationForKey:(nonnull NSAnimatablePropertyKey)key { AppKitPlaceholder(__func__); }
++ (nullable id)defaultAnimationForKey:(nonnull NSAnimatablePropertyKey)key { AppKitPlaceholder(__func__); }
+@end
+
+@implementation NSTitlebarAccessoryViewController (AppKitProtocolStubs)
+- (nonnull instancetype)animator { AppKitPlaceholder(__func__); }
+- (NSDictionary<NSAnimatablePropertyKey,id> *)animations { AppKitPlaceholder(__func__); }
+- (void)setAnimations:(NSDictionary<NSAnimatablePropertyKey,id> *)value { AppKitPlaceholder(__func__); }
+- (nullable id)animationForKey:(nonnull NSAnimatablePropertyKey)key { AppKitPlaceholder(__func__); }
++ (nullable id)defaultAnimationForKey:(nonnull NSAnimatablePropertyKey)key { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSButton (AppKitProtocolStubs)

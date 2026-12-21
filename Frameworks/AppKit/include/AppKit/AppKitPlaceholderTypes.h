@@ -222,7 +222,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSPDFInfo;
 @class NSPDFPanel;
 @class NSPICTImageRep;
-@class NSPageController;
 @class NSPageLayout;
 @class NSPanGestureRecognizer;
 @class NSPanel;
@@ -238,7 +237,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSPointerArray;
 @class NSPopUpButton;
 @class NSPopUpButtonCell;
-@class NSPopover;
 @class NSPopoverTouchBarItem;
 @class NSPredicate;
 @class NSPredicateEditor;
@@ -300,8 +298,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSSpeechSynthesizer;
 @class NSSpellChecker;
 @class NSSplitView;
-@class NSSplitViewController;
-@class NSSplitViewItem;
 @class NSSplitViewItemAccessoryViewController;
 @class NSStatusBar;
 @class NSStatusBarButton;
@@ -316,7 +312,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSStringDrawingContext;
 @class NSSwitch;
 @class NSTabView;
-@class NSTabViewController;
 @class NSTabViewItem;
 @class NSTableCellView;
 @class NSTableColumn;
