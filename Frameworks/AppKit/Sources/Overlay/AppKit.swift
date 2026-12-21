@@ -167,7 +167,12 @@ extension AppKit::NSVerticalDirection.AppKit::Set {
   /// Adds the direction; reports whether it was missing.
   @available(macCatalyst 18.0, macOS 15.0, *)
   @discardableResult
-  public mutating func insert(_ newMember: __owned AppKit::NSVerticalDirection) -> (inserted: Swift::Bool, memberAfterInsert: AppKit::NSVerticalDirection) { fatalError("not implemented") }
+  public mutating func insert(_ newMember: __owned AppKit::NSVerticalDirection) -> (inserted: Swift::Bool, memberAfterInsert: AppKit::NSVerticalDirection) {
+    let missing = !contains(newMember)
+    self = Self(rawValue: rawValue | Self(newMember).rawValue)
+    return (missing, newMember)
+  }
+  /// Takes the direction out; returns it if the set held it.
   @available(macCatalyst 18.0, macOS 15.0, *)
   @discardableResult
   public mutating func remove(_ member: AppKit::NSVerticalDirection) -> AppKit::NSVerticalDirection? { fatalError("not implemented") }
