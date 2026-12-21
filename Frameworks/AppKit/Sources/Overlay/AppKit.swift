@@ -4859,8 +4859,9 @@ extension Foundation::CocoaError.Foundation::Code {
     get { Foundation::CocoaError.Code(rawValue: NSServiceApplicationLaunchFailedError) }
   }
   @available(*, deprecated, renamed: "serviceRequestTimedOut")
+  /// The older name of `serviceRequestTimedOut`.
   public static var serviceRequestTimedOutError: Foundation::CocoaError.Foundation::Code {
-    get { fatalError("not implemented") }
+    get { Foundation::CocoaError.Code(rawValue: NSServiceRequestTimedOutError) }
   }
   @available(*, deprecated, renamed: "serviceInvalidPasteboardData")
   public static var serviceInvalidPasteboardDataError: Foundation::CocoaError.Foundation::Code {
