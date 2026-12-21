@@ -67,6 +67,13 @@ What the library must keep to:
   constraints are placed by them, and the rest stay where they are. Frames are
   rounded to the backing scale of the window or main screen. Constraints on a
   guide stand for a rectangle of its own that is empty until constrained.
+- `NSStackView`: arranged views in a row or column with spacing, custom
+  spacing, edge insets, alignment, the five distributions, detaching of hidden
+  views, gravity groups and the priorities as state. The arrangement is
+  computed by `AppKitPrivate` and placed by the stack's own layout; inside
+  Auto Layout the stack takes the size its views need. Shrinking below the
+  views' lengths, visibility priorities and baseline alignment are not
+  followed.
 - `NSTrackingArea`: the rectangle, options, owner and user info of an area.
 - `NSWindow`: frame and content rectangles by style, the content view,
   title, style, show and hide, key and main status, the first responder,
