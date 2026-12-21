@@ -159,6 +159,11 @@ layer it comes from. Lower layers never depend on higher ones.
   someone who had not.
 - A reviewer checks the diff for code that resembles Apple's implementation
   beyond the fixed declarations. An agent may not certify its own output.
+- When the maintainer is the only reviewer, the maintainer may waive the
+  requirement that the reviewer be someone other than the author. The
+  maintainer's own review and merge then count as the review. This does not
+  extend to the review required above for code written by someone who had
+  seen the "never allowed" source.
 
 ## 9. When to stop and ask
 
