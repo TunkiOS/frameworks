@@ -1,4 +1,5 @@
 import Foundation
+import CoreDataPrivate
 
 @objc @implementation
 extension NSEntityDescription {
@@ -192,14 +193,54 @@ extension NSEntityDescription {
         set { storedSpotlightExpression = newValue }
     }
 
+    /// Archives the entity under the keys and in the shapes the model compiler writes: its
+    /// properties and subentities keyed by name, plus the order of its properties.
     @objc(encodeWithCoder:)
     func encode(with coder: NSCoder) {
-        fatalError("not implemented")
+        coder.encodeObject(storedName, forKey: .entityName)
+        coder.encodeObject(managedObjectClassName, forKey: .className)
+        coder.encodeFlag(storedAbstract, forKey: .isAbstract)
+        coder.encodeObject(owningModel, forKey: .managedObjectModel)
+        coder.encodeObject(NSDictionary(dictionary: propertiesByName), forKey: .properties)
+        coder.encodeObject(storedProperties.map(\.name) as NSArray, forKey: .propertyOrder)
+        coder.encodeObject(NSDictionary(dictionary: subentitiesByName), forKey: .subentities)
+        coder.encodeObject(parentEntity, forKey: .superentity)
+        coder.encodeObject(storedUserInfo.map { $0 as NSDictionary } ?? NSDictionary(), forKey: .userInfo)
+        coder.encodeObject(storedVersionHashModifier, forKey: .versionHashModifier)
+        coder.encodeObject(storedRenamingIdentifier ?? storedName, forKey: .renamingIdentifier)
+        coder.encodeObject(storedIndexes as NSArray, forKey: .fetchIndexes)
+        coder.encodeObject(storedUniquenessConstraints as NSArray, forKey: .uniquenessConstraints)
+        coder.encodeObject(storedCompoundIndexes as NSArray, forKey: .compoundIndexes)
+        coder.encodeObject(storedSpotlightExpression, forKey: .spotlightDisplayName)
     }
 
+    /// Reads an entity archived by -encodeWithCoder: or by the model compiler. Properties come back
+    /// in their archived order, or by name when the archive does not record it.
     @objc(initWithCoder:)
     public required init?(coder: NSCoder) {
-        fatalError("not implemented")
+        super.init()
+        storedName = coder.decodeString(.entityName)
+        let className = coder.decodeString(.className)
+        storedClassName = className == "NSManagedObject" ? nil : className
+        storedAbstract = coder.decodeFlag(.isAbstract)
+        let byName = coder.decodeDescriptionDictionary(.properties, of: NSPropertyDescription.self) ?? [:]
+        let order = coder.decodePropertyList(.propertyOrder) as? [String] ?? byName.keys.sorted()
+        properties = order.compactMap { byName[$0] } + byName.filter { !order.contains($0.key) }.sorted { $0.key < $1.key }.map(\.value)
+        subentities = (coder.decodeDescriptionDictionary(.subentities, of: NSEntityDescription.self) ?? [:])
+            .sorted { $0.key < $1.key }.map(\.value)
+        if let parent = coder.decodeDescriptions(.superentity, as: NSEntityDescription.self) { parentEntity = parent }
+        let userInfo = coder.decodePropertyList(.userInfo) as? [AnyHashable: Any]
+        storedUserInfo = userInfo?.isEmpty == true ? nil : userInfo
+        storedVersionHashModifier = coder.decodeString(.versionHashModifier)
+        let renaming = coder.decodeString(.renamingIdentifier)
+        storedRenamingIdentifier = renaming == storedName ? nil : renaming
+        indexes = coder.decodeDescriptionArray(.fetchIndexes, of: NSFetchIndexDescription.self) ?? []
+        for index in storedIndexes {
+            for element in index.elements { element.resolveProperty(in: self) }
+        }
+        storedUniquenessConstraints = coder.decodePropertyList(.uniquenessConstraints) as? [[Any]] ?? []
+        storedCompoundIndexes = coder.decodeDescriptionArray(.compoundIndexes, of: NSArray.self)?.map { $0 as [AnyObject] } ?? []
+        if let expression = coder.decodeExpression(.spotlightDisplayName) { storedSpotlightExpression = expression }
     }
 
     /// Creates an unnamed entity with no properties.
