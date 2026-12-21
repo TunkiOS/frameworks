@@ -5839,17 +5839,24 @@ extension AppKit::NSTextAlternatives {
     public static var name: Foundation::Notification.Foundation::Name {
     get { Notification.Name("NSTextAlternativesSelectedAlternativeStringNotification") }
   }
-    public var textAlternatives: AppKit::NSTextAlternatives {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public var alternativeString: Swift::String {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public init(textAlternatives: AppKit::NSTextAlternatives, alternativeString: Swift::String) { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSTextAlternatives.AppKit::SelectedAlternativeStringMessage? { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSTextAlternatives.AppKit::SelectedAlternativeStringMessage) -> Foundation::Notification { fatalError("not implemented") }
+    /// The textAlternatives the notification carries.
+    public var textAlternatives: AppKit::NSTextAlternatives
+    /// The alternative the user picked.
+    public var alternativeString: Swift::String
+    /// A message with these values.
+    public init(textAlternatives: AppKit::NSTextAlternatives, alternativeString: Swift::String) { self.textAlternatives = textAlternatives; self.alternativeString = alternativeString }
+    /// Reads the message from a posted notification; nil when the notification lacks what the message needs.
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSTextAlternatives.AppKit::SelectedAlternativeStringMessage? {
+      guard let textAlternatives = notification.object as? NSTextAlternatives else { return nil }
+      guard let alternativeString = notification.userInfo?["NSAlternativeString"] as? String else { return nil }
+      return Self(textAlternatives: textAlternatives, alternativeString: alternativeString)
+    }
+    /// The notification that carries the message.
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSTextAlternatives.AppKit::SelectedAlternativeStringMessage) -> Foundation::Notification {
+      var info: [AnyHashable: Any] = [:]
+      info["NSAlternativeString"] = message.alternativeString
+      return Notification(name: name, object: message.textAlternatives, userInfo: info.isEmpty ? nil : info)
+    }
   }
 }
 @available(macOS 27.0, *)
