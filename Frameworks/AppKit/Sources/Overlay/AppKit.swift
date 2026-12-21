@@ -2697,6 +2697,7 @@ extension Foundation::AttributeScopes.AppKit::AppKitAttributes {
     /// The key the attribute has in an `NSAttributedString`.
     public static var name: Swift::String { "NSAttachment" }
   }
+  /// The attribute key: Points the glyphs are raised from the baseline.
   @available(macOS 12, iOS 15, tvOS 15, watchOS 8, *)
   @frozen public enum BaselineOffsetAttribute : Foundation::CodableAttributedStringKey {
     public typealias Value = CoreFoundation::CGFloat
