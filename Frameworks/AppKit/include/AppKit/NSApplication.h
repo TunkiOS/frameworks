@@ -271,4 +271,20 @@ NS_SWIFT_UI_ACTOR
 
 @end
 
+@class NSImage;
+
+/// Hiding other applications, and the application's icon.
+@interface NSApplication (NSApplicationOtherApplications)
+
+/// Asks to hide every other application; this one has no others to hide.
+- (void)hideOtherApplications:(nullable id)sender;
+/// Asks to show every hidden application; this one has no others to show.
+- (void)unhideAllApplications:(nullable id)sender;
+/// Keeps the window the current mouse-down event would bring forward where it is; nothing is reordered here.
+- (void)preventWindowOrdering;
+/// The application's icon: the one set, or a blank 128 by 128 image.
+@property (null_resettable, strong) NSImage *applicationIconImage;
+
+@end
+
 NS_ASSUME_NONNULL_END
