@@ -206,7 +206,37 @@ The system effects use appearance-specific overlay arithmetic; individual
 `Scripts/test-appkit-color-effects.sh` checks these APIs and HDR headroom.
 
 
-The macOS arm64 SDK ABI scan after adding the color-space class found 11,259 missing
-AppKit declarations and 2,134 missing documented exported symbols across the
-framework. The NSColorSpace class and metaclass exports are present. AppKit as
-a whole remains an incremental reimplementation.
+## Placeholders
+
+`Scripts/appkit-placeholders.py` writes what the SDK's AppKit headers declare
+and the hand-written headers do not: `include/AppKit/AppKitPlaceholderTypes.h`
+(forward declarations, enums, typedefs, structs), `AppKitPlaceholders.h`
+(classes, protocols, categories, functions, constants) and the bodies in
+`Sources/Placeholders.m`, which stop the program with a message naming the
+method. A placeholder property of a new class is plain stored state. The
+exported constants are defined in `Sources/PlaceholderData.m` with the values
+read from the installed library's data symbols. Members the hand-written
+headers already declare are never emitted; those a hand-written superclass
+declares are declared without a body, so the superclass answers. Categories
+on `NSObject` (informal protocols) are declared, hidden from Swift, and have
+no bodies. Protocol members missing from hand-written protocols were added in
+place. Protocol adoption (`NSCoding`, `NSCopying` and the like) is declared on
+the hand-written classes before the methods exist.
+
+When a class gets real behavior, write its declarations in a hand-written
+header and its body in Swift, then run the script again: its entries leave
+the placeholder files. Missing Swift symbols (`_$s...`, the overlay of the
+SDK) are not started.
+
+## ABI inventory (Xcode 27.3 SDK)
+
+Before the placeholders, arm64 macOS: 14,477 missing declarations, 54
+differing, 4,044 missing symbols. Now: arm64 5 missing, 46 differing, 1,954
+missing symbols; x86_64 5, 50, 1,954. The missing symbols are all Swift overlay
+exports. The differing ones are properties whose written attributes (weak,
+copy, assign) or width (`NSLineBreakMode` is unsigned in the SDK) differ from
+the hand-written headers, and protocol lists of a few classes. The missing
+declarations are `+[NSControl setCellClass:]`, the `isSetOnMouseEntered` and
+`isSetOnMouseExited` getters of `NSCursor`, and `rotatedFromBase` and
+`rotatedOrScaledFromBase` of `NSView` (the headers spell them as properties with
+other getter names). Mac Catalyst was not built.
