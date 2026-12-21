@@ -4447,88 +4447,170 @@ extension AppKit::NSEvent {
 }
 @available(macOS 10.9, *)
 extension AppKit::NSEvent.AppKit::SpecialKey {
-  public static var upArrow: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var downArrow: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var leftArrow: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var rightArrow: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var f1: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var f2: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var f3: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var f4: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var f5: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var f6: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var f7: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var f8: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var f9: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var f10: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var f11: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var f12: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var f13: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var f14: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var f15: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var f16: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var f17: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var f18: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var f19: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var f20: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var f21: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var f22: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var f23: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var f24: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var f25: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var f26: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var f27: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var f28: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var f29: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var f30: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var f31: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var f32: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var f33: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var f34: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var f35: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var insert: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var deleteForward: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var home: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var begin: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var end: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var pageUp: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var pageDown: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var printScreen: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var scrollLock: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var pause: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var sysReq: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var `break`: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var reset: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var stop: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var menu: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var user: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var system: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var print: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var clearLine: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var clearDisplay: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var insertLine: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var deleteLine: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var insertCharacter: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var deleteCharacter: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var prev: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var next: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var select: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var execute: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var undo: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var redo: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var find: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var help: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var modeSwitch: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var enter: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var backspace: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var tab: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var newline: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var formFeed: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var carriageReturn: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var backTab: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var delete: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var lineSeparator: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
-  public static var paragraphSeparator: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  /// The up arrow key.
+  public static var upArrow: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSUpArrowFunctionKey) }
+  /// The down arrow key.
+  public static var downArrow: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSDownArrowFunctionKey) }
+  /// The left arrow key.
+  public static var leftArrow: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSLeftArrowFunctionKey) }
+  /// The right arrow key.
+  public static var rightArrow: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSRightArrowFunctionKey) }
+  /// Function key F1.
+  public static var f1: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSF1FunctionKey) }
+  /// Function key F2.
+  public static var f2: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSF2FunctionKey) }
+  /// Function key F3.
+  public static var f3: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSF3FunctionKey) }
+  /// Function key F4.
+  public static var f4: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSF4FunctionKey) }
+  /// Function key F5.
+  public static var f5: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSF5FunctionKey) }
+  /// Function key F6.
+  public static var f6: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSF6FunctionKey) }
+  /// Function key F7.
+  public static var f7: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSF7FunctionKey) }
+  /// Function key F8.
+  public static var f8: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSF8FunctionKey) }
+  /// Function key F9.
+  public static var f9: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSF9FunctionKey) }
+  /// Function key F10.
+  public static var f10: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSF10FunctionKey) }
+  /// Function key F11.
+  public static var f11: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSF11FunctionKey) }
+  /// Function key F12.
+  public static var f12: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSF12FunctionKey) }
+  /// Function key F13.
+  public static var f13: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSF13FunctionKey) }
+  /// Function key F14.
+  public static var f14: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSF14FunctionKey) }
+  /// Function key F15.
+  public static var f15: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSF15FunctionKey) }
+  /// Function key F16.
+  public static var f16: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSF16FunctionKey) }
+  /// Function key F17.
+  public static var f17: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSF17FunctionKey) }
+  /// Function key F18.
+  public static var f18: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSF18FunctionKey) }
+  /// Function key F19.
+  public static var f19: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSF19FunctionKey) }
+  /// Function key F20.
+  public static var f20: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSF20FunctionKey) }
+  /// Function key F21.
+  public static var f21: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSF21FunctionKey) }
+  /// Function key F22.
+  public static var f22: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSF22FunctionKey) }
+  /// Function key F23.
+  public static var f23: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSF23FunctionKey) }
+  /// Function key F24.
+  public static var f24: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSF24FunctionKey) }
+  /// Function key F25.
+  public static var f25: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSF25FunctionKey) }
+  /// Function key F26.
+  public static var f26: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSF26FunctionKey) }
+  /// Function key F27.
+  public static var f27: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSF27FunctionKey) }
+  /// Function key F28.
+  public static var f28: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSF28FunctionKey) }
+  /// Function key F29.
+  public static var f29: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSF29FunctionKey) }
+  /// Function key F30.
+  public static var f30: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSF30FunctionKey) }
+  /// Function key F31.
+  public static var f31: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSF31FunctionKey) }
+  /// Function key F32.
+  public static var f32: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSF32FunctionKey) }
+  /// Function key F33.
+  public static var f33: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSF33FunctionKey) }
+  /// Function key F34.
+  public static var f34: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSF34FunctionKey) }
+  /// Function key F35.
+  public static var f35: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSF35FunctionKey) }
+  /// The Insert key.
+  public static var insert: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSInsertFunctionKey) }
+  /// The forward-delete key.
+  public static var deleteForward: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSDeleteFunctionKey) }
+  /// The Home key.
+  public static var home: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSHomeFunctionKey) }
+  /// The Begin key.
+  public static var begin: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSBeginFunctionKey) }
+  /// The End key.
+  public static var end: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSEndFunctionKey) }
+  /// The Page Up key.
+  public static var pageUp: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSPageUpFunctionKey) }
+  /// The Page Down key.
+  public static var pageDown: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSPageDownFunctionKey) }
+  /// The Print Screen key.
+  public static var printScreen: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSPrintScreenFunctionKey) }
+  /// The Scroll Lock key.
+  public static var scrollLock: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSScrollLockFunctionKey) }
+  /// The Pause key.
+  public static var pause: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSPauseFunctionKey) }
+  /// The System Request key.
+  public static var sysReq: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSSysReqFunctionKey) }
+  /// The Break key.
+  public static var `break`: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSBreakFunctionKey) }
+  /// The Reset key.
+  public static var reset: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSResetFunctionKey) }
+  /// The Stop key.
+  public static var stop: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSStopFunctionKey) }
+  /// The Menu key.
+  public static var menu: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSMenuFunctionKey) }
+  /// The User key.
+  public static var user: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSUserFunctionKey) }
+  /// The System key.
+  public static var system: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSSystemFunctionKey) }
+  /// The Print key.
+  public static var print: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSPrintFunctionKey) }
+  /// The Clear Line key.
+  public static var clearLine: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSClearLineFunctionKey) }
+  /// The Clear Display key.
+  public static var clearDisplay: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSClearDisplayFunctionKey) }
+  /// The Insert Line key.
+  public static var insertLine: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSInsertLineFunctionKey) }
+  /// The Delete Line key.
+  public static var deleteLine: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSDeleteLineFunctionKey) }
+  /// The Insert Character key.
+  public static var insertCharacter: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSInsertCharFunctionKey) }
+  /// The Delete Character key.
+  public static var deleteCharacter: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSDeleteCharFunctionKey) }
+  /// The Previous key.
+  public static var prev: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSPrevFunctionKey) }
+  /// The Next key.
+  public static var next: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSNextFunctionKey) }
+  /// The Select key.
+  public static var select: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSSelectFunctionKey) }
+  /// The Execute key.
+  public static var execute: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSExecuteFunctionKey) }
+  /// The Undo key.
+  public static var undo: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSUndoFunctionKey) }
+  /// The Redo key.
+  public static var redo: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSRedoFunctionKey) }
+  /// The Find key.
+  public static var find: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSFindFunctionKey) }
+  /// The Help key.
+  public static var help: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSHelpFunctionKey) }
+  /// The Mode Switch key.
+  public static var modeSwitch: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSModeSwitchFunctionKey) }
+  /// The Enter key (U+0003).
+  public static var enter: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSEnterCharacter) }
+  /// Backspace (U+0008).
+  public static var backspace: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSBackspaceCharacter) }
+  /// Tab (U+0009).
+  public static var tab: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSTabCharacter) }
+  /// Line feed (U+000A).
+  public static var newline: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSNewlineCharacter) }
+  /// Form feed (U+000C).
+  public static var formFeed: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSFormFeedCharacter) }
+  /// Carriage return (U+000D).
+  public static var carriageReturn: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSCarriageReturnCharacter) }
+  /// Shift-Tab, back tab (U+0019).
+  public static var backTab: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSBackTabCharacter) }
+  /// The Delete key (U+007F).
+  public static var delete: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSDeleteCharacter) }
+  /// The Unicode line separator (U+2028).
+  public static var lineSeparator: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSLineSeparatorCharacter) }
+  /// The Unicode paragraph separator (U+2029).
+  public static var paragraphSeparator: AppKit::NSEvent.AppKit::SpecialKey { Self(rawValue: NSParagraphSeparatorCharacter) }
 }
 @available(macOS 27.0, *)
 extension AppKit::NSBrowser {
