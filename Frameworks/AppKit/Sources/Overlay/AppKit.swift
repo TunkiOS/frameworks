@@ -2902,9 +2902,10 @@ extension AppKit::NSScreen {
   public var auxiliaryTopLeftArea: Foundation::NSRect? {
     get { let area = __auxiliaryTopLeftArea; return area.isEmpty ? nil : area }
   }
+  /// The area right of the camera housing at the top of the screen, or nil on a screen without one.
   @available(macOS 12, *)
   public var auxiliaryTopRightArea: Foundation::NSRect? {
-    get { fatalError("not implemented") }
+    get { let area = __auxiliaryTopRightArea; return area.isEmpty ? nil : area }
   }
   @available(macOS 26.0, *)
   public var cgDirectDisplayID: CoreGraphics::CGDirectDisplayID? {
