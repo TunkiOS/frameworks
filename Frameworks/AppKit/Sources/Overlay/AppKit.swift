@@ -6003,8 +6003,12 @@ extension AppKit::NSPasteboardItem {
   public typealias DetectedValues = AppKit::NSPasteboard.AppKit::DetectedValues
   @available(macOS 15.4, *)
   public typealias DetectedMetadata = AppKit::NSPasteboard.AppKit::DetectedMetadata
+  /// Which of the patterns the item's content matches, without reading the content.
   @available(macOS 15.4, *)
-  public func detectedPatterns(for keyPaths: Swift::Set<Swift::PartialKeyPath<AppKit::NSPasteboardItem.AppKit::DetectedValues>>) async throws -> Swift::Set<Swift::PartialKeyPath<AppKit::NSPasteboardItem.AppKit::DetectedValues>> { fatalError("not implemented") }
+  public func detectedPatterns(for keyPaths: Swift::Set<Swift::PartialKeyPath<AppKit::NSPasteboardItem.AppKit::DetectedValues>>) async throws -> Swift::Set<Swift::PartialKeyPath<AppKit::NSPasteboardItem.AppKit::DetectedValues>> {
+    try await detectedPatternKeyPaths(keyPaths) { patterns, done in detectPatterns(forPatterns: patterns, completionHandler: done) }
+  }
+  /// What the item's content holds for the patterns.
   @available(macOS 15.4, *)
   public func detectedValues(for keyPaths: Swift::Set<Swift::PartialKeyPath<AppKit::NSPasteboardItem.AppKit::DetectedValues>>) async throws -> AppKit::NSPasteboardItem.AppKit::DetectedValues { fatalError("not implemented") }
   @available(macOS 15.4, *)
