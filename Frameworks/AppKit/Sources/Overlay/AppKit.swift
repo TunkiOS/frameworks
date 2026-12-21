@@ -5709,8 +5709,9 @@ extension AppKit::NSTextSuggestionsDelegate where Self.SuggestionItemType : Swif
   @available(macOS 15.0, *)
   @_Concurrency::MainActor public func appending(_ other: some NSTextSuggestionsDelegate<SuggestionItemType>) -> some AppKit::NSTextSuggestionsDelegate<Self.SuggestionItemType> { AppendedSuggestions(first: self, second: other) }
   
+  /// The same for a delegate of another value type: the values are wrapped in `AnyHashable`.
   @available(macOS 15.0, *)
-  @_disfavoredOverload @_Concurrency::MainActor public func appending<T>(_ other: some NSTextSuggestionsDelegate<T>) -> some AppKit::NSTextSuggestionsDelegate<Swift::AnyHashable> where T : Swift::Hashable { ErasedSuggestions(AppendedSuggestions(first: ErasedSuggestions(self), second: ErasedSuggestions(other))) }
+  @_disfavoredOverload @_Concurrency::MainActor public func appending<T>(_ other: some NSTextSuggestionsDelegate<T>) -> some AppKit::NSTextSuggestionsDelegate<Swift::AnyHashable> where T : Swift::Hashable { AppendedSuggestions(first: ErasedSuggestions(self), second: ErasedSuggestions(other)) }
   
 }
 @available(macOS 27.0, *)
