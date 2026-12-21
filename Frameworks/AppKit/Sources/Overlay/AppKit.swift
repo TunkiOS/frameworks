@@ -2614,6 +2614,7 @@ extension Foundation::AttributeScopes.AppKit::AppKitAttributes {
     /// The key the attribute has in an `NSAttributedString`.
     public static var name: Swift::String { "NSLigature" }
   }
+  /// The attribute key: Points added between characters, or removed when negative.
   @frozen public enum KernAttribute : Foundation::CodableAttributedStringKey {
     public typealias Value = CoreFoundation::CGFloat
     public static var name: Swift::String { fatalError("not implemented") }
