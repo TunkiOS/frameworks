@@ -1068,9 +1068,28 @@ extension AppKit::NSOutlineView {
     public static var name: Foundation::Notification.Foundation::Name {
     get { Notification.Name("NSOutlineViewColumnDidMoveNotification") }
   }
-    public var outlineView: AppKit::NSOutlineView {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+    /// The outlineView the notification carries.
+    public var outlineView: AppKit::NSOutlineView
+    /// The index the column had before it moved.
+    public var oldColumn: Swift::Int
+    /// The index the column has now.
+    public var newColumn: Swift::Int
+    /// A message with these values.
+    public init(outlineView: AppKit::NSOutlineView, oldColumn: Swift::Int, newColumn: Swift::Int) { self.outlineView = outlineView; self.oldColumn = oldColumn; self.newColumn = newColumn }
+    /// Reads the message from a posted notification; nil when the notification lacks what the message needs.
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSOutlineView.AppKit::ColumnDidMoveMessage? {
+      guard let outlineView = notification.object as? NSOutlineView else { return nil }
+      guard let oldColumn = notification.userInfo?["NSOldColumn"] as? Int else { return nil }
+      guard let newColumn = notification.userInfo?["NSNewColumn"] as? Int else { return nil }
+      return Self(outlineView: outlineView, oldColumn: oldColumn, newColumn: newColumn)
+    }
+    /// The notification that carries the message.
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSOutlineView.AppKit::ColumnDidMoveMessage) -> Foundation::Notification {
+      var info: [AnyHashable: Any] = [:]
+      info["NSOldColumn"] = message.oldColumn
+      info["NSNewColumn"] = message.newColumn
+      return Notification(name: name, object: message.outlineView, userInfo: info.isEmpty ? nil : info)
+    }
   }
     public var oldColumn: Swift::Int {
     get { fatalError("not implemented") }
