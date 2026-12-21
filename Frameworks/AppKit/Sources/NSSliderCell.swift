@@ -194,6 +194,78 @@ extension NSSliderCell {
         sliderScale.closestTickValue(to: value)
     }
 
+    // MARK: Drawing
+
+    /// Whether the control view counts from the top.
+    private var drawsFlipped: Bool { controlView?.isFlipped ?? true }
+
+    /// The bar, the tick marks and the knob, in that order.
+    @objc(drawInteriorWithFrame:inView:) public override func drawInterior(withFrame cellFrame: NSRect, in controlView: NSView) {
+        drawBar(inside: barRect(flipped: controlView.isFlipped), flipped: controlView.isFlipped)
+        if sliderScale.tickCount > 0 { drawTickMarks() }
+        drawKnob()
+    }
+
+    /// A round knob, or a dot on a circular slider, filled white and outlined.
+    @objc(drawKnob:) func drawKnob(_ knobRect: NSRect) {
+        guard knobRect.width > 0, knobRect.height > 0 else { return }
+        if sliderKind == .circular {
+            let dot = NSRect(x: knobRect.midX - 2, y: knobRect.midY - 2, width: 4, height: 4)
+            (isEnabled ? NSColor.secondaryLabelColor : NSColor.tertiaryLabelColor).setFill()
+            NSBezierPath(ovalIn: dot).fill()
+            return
+        }
+        let radius = min(knobRect.width, knobRect.height) / 2
+        let knob = NSBezierPath(roundedRect: knobRect.insetBy(dx: 0.5, dy: 0.5), xRadius: radius, yRadius: radius)
+        NSColor.white.setFill()
+        knob.fill()
+        NSColor.tertiaryLabelColor.setStroke()
+        knob.lineWidth = 1
+        knob.stroke()
+    }
+
+    /// The knob where the value puts it.
+    @objc func drawKnob() { drawKnob(knobRect(flipped: drawsFlipped)) }
+
+    /// A rounded bar, filled with the accent color (or the slider's fill color) from the minimum's end to the knob; a circular slider is a ring.
+    @objc(drawBarInside:flipped:) func drawBar(inside rect: NSRect, flipped: Bool) {
+        guard rect.width > 0, rect.height > 0 else { return }
+        if sliderKind == .circular {
+            let side = min(area.width, area.height)
+            let circle = NSRect(x: area.midX - side / 2, y: area.midY - side / 2, width: side, height: side).insetBy(dx: 1, dy: 1)
+            NSColor.white.setFill()
+            NSBezierPath(ovalIn: circle).fill()
+            NSColor.tertiaryLabelColor.setStroke()
+            NSBezierPath(ovalIn: circle).stroke()
+            return
+        }
+        let radius = min(rect.width, rect.height) / 2
+        NSColor.quaternaryLabelColor.setFill()
+        NSBezierPath(roundedRect: rect, xRadius: radius, yRadius: radius).fill()
+        let knob = knobRect(flipped: flipped)
+        var filled = rect
+        if isVertical {
+            if flipped {
+                filled.origin.y = knob.midY
+                filled.size.height = rect.maxY - knob.midY
+            } else {
+                filled.size.height = knob.midY - rect.minY
+            }
+        } else {
+            filled.size.width = knob.midX - rect.minX
+        }
+        guard filled.width > 0, filled.height > 0 else { return }
+        let fill = isEnabled ? ((controlView as? NSSlider)?.trackFillColor ?? NSColor.controlAccentColor) : NSColor.tertiaryLabelColor
+        fill.setFill()
+        NSBezierPath(roundedRect: filled, xRadius: radius, yRadius: radius).fill()
+    }
+
+    /// A small square for each tick mark.
+    @objc func drawTickMarks() {
+        NSColor.secondaryLabelColor.setFill()
+        for index in 0..<sliderScale.tickCount { NSRectFill(rectOfTickMark(at: index)) }
+    }
+
     // MARK: Tracking
 
     /// A slider is followed with the mouse.
