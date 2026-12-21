@@ -4931,8 +4931,9 @@ extension Foundation::CocoaError {
 @available(macOS 10.9, *)
 extension Foundation::CocoaError {
   @available(*, deprecated, renamed: "textReadInapplicableDocumentType")
+  /// The older name of `textReadInapplicableDocumentType`.
   public static var textReadInapplicableDocumentTypeError: Foundation::CocoaError.Foundation::Code {
-    get { fatalError("not implemented") }
+    get { Foundation::CocoaError.Code(rawValue: NSTextReadInapplicableDocumentTypeError) }
   }
   @available(*, deprecated, renamed: "textWriteInapplicableDocumentType")
   public static var textWriteInapplicableDocumentTypeError: Foundation::CocoaError.Foundation::Code {
