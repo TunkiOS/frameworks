@@ -2855,8 +2855,9 @@ extension Foundation::URLResourceValues {
   public var effectiveIcon: Swift::AnyObject? {
     get { allValues[.effectiveIconKey].map { $0 as Swift::AnyObject } }
   }
+  /// The custom icon given to the item, if it was asked for and there is one.
   public var customIcon: AppKit::NSImage? {
-    get { fatalError("not implemented") }
+    get { allValues[.customIconKey] as? AppKit::NSImage }
   }
   @available(macOS, introduced: 10.10, deprecated: 12.0, message: "Use the QuickLookThumbnailing framework and extension point instead")
   public var thumbnailDictionary: [Foundation::URLThumbnailDictionaryItem : AppKit::NSImage]? {
