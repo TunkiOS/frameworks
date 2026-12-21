@@ -21,7 +21,7 @@ NS_SWIFT_UI_ACTOR
 /// A separator: it has no title or action, and is never enabled.
 + (NSMenuItem *)separatorItem NS_SWIFT_NAME(separator());
 /// A heading that groups the items that follow it; the title is all it has.
-+ (NSMenuItem *)sectionHeaderWithTitle:(NSString *)title NS_SWIFT_NAME(sectionHeader(title:));
++ (NSMenuItem *)sectionHeaderWithTitle:(NSString *)title NS_REFINED_FOR_SWIFT;
 
 /// The menu the item is in, or nil. Not retained.
 @property (nullable, weak) NSMenu *menu;
