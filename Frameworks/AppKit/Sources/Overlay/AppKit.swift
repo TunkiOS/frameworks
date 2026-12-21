@@ -792,6 +792,7 @@ extension AppKit::NSSpellChecker {
     @available(macOS 27.0, *)
     public typealias Subject = AppKit::NSSpellChecker
   }
+  /// The typed form of `NSSpellCheckerDidChangeAutomaticInlinePredictionNotification`: what the notification carries, as properties.
   public struct DidChangeAutomaticInlinePredictionMessage {
     public static var name: Foundation::Notification.Foundation::Name {
     get { fatalError("not implemented") }
