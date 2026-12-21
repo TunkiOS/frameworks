@@ -3397,8 +3397,9 @@ extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Sel
 extension AppKit::NSTableView {
   /// The typed form of `NSTableViewSelectionDidChangeNotification`: what the notification carries, as properties.
   public struct SelectionDidChangeMessage {
+    /// The name of the notification this message is posted as.
     public static var name: Foundation::Notification.Foundation::Name {
-    get { fatalError("not implemented") }
+    get { Notification.Name("NSTableViewSelectionDidChangeNotification") }
   }
     public var tableView: AppKit::NSTableView {
     get { fatalError("not implemented") }
