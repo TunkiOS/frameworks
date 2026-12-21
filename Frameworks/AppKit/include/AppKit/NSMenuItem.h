@@ -2,8 +2,9 @@
 #import <AppKit/NSEvent.h>
 #import <AppKit/NSCell.h>
 #import <AppKit/NSUserInterfaceValidation.h>
+#import <AppKit/AppKitPlaceholderTypes.h>
 
-@class NSMenu;
+@class NSMenu, NSImage, NSView;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -17,6 +18,10 @@ NS_SWIFT_UI_ACTOR
 - (instancetype)init;
 /// Makes an item. The key equivalent's modifier mask starts as the command key.
 - (instancetype)initWithTitle:(NSString *)string action:(nullable SEL)selector keyEquivalent:(NSString *)charCode NS_DESIGNATED_INITIALIZER;
+/// Makes an item from an archive, with its submenu.
+- (instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
+/// Writes the item to an archive.
+- (void)encodeWithCoder:(NSCoder *)coder;
 
 /// A separator: it has no title or action, and is never enabled.
 + (NSMenuItem *)separatorItem NS_SWIFT_NAME(separator());
@@ -63,6 +68,37 @@ NS_SWIFT_UI_ACTOR
 @property NSInteger indentationLevel;
 /// The text shown when the pointer rests on the item.
 @property (nullable, copy) NSString *toolTip;
+
+/// Whether the key equivalents the user set in the system's settings replace the items' own. Yes by default.
+@property (class) BOOL usesUserKeyEquivalents;
+/// The key equivalent the user set for the item: empty, as none are read here.
+@property (readonly, copy) NSString *userKeyEquivalent;
+/// A name that identifies the item to the program.
+@property (nullable, copy) NSUserInterfaceItemIdentifier identifier;
+/// The title with attributes, shown in place of the plain title when set.
+@property (nullable, copy) NSAttributedString *attributedTitle;
+/// A second line of text under the title.
+@property (nullable, copy) NSString *subtitle;
+/// Whether the key equivalent follows the keyboard layout. Yes by default.
+@property BOOL allowsAutomaticKeyEquivalentLocalization;
+/// Whether the key equivalent is mirrored in right-to-left interfaces. Yes by default.
+@property BOOL allowsAutomaticKeyEquivalentMirroring;
+/// The image shown beside the title.
+@property (nullable, strong) NSImage *image;
+/// Whether the image shows.
+@property NSMenuItemImageVisibility preferredImageVisibility;
+/// The image the state column shows for the on state.
+@property (null_resettable, strong) NSImage *onStateImage;
+/// The image the state column shows for the off state; none by default.
+@property (nullable, strong) NSImage *offStateImage;
+/// The image the state column shows for the mixed state.
+@property (null_resettable, strong) NSImage *mixedStateImage;
+/// Whether the item stands in for the one before it when its modifier keys are held.
+@property (getter=isAlternate) BOOL alternate NS_SWIFT_NAME(isAlternate);
+/// A view shown in place of the title.
+@property (nullable, strong) NSView *view;
+/// Whether the item is the highlighted one of a menu being tracked.
+@property (readonly, getter=isHighlighted) BOOL highlighted NS_SWIFT_NAME(isHighlighted);
 
 @end
 
