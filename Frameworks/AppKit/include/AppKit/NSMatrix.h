@@ -71,9 +71,9 @@ NS_SWIFT_UI_ACTOR
 /// Sets whether every cell's text scrolls.
 - (void)setScrollable:(BOOL)flag;
 /// The color behind the cells.
-@property (copy) NSColor *backgroundColor;
+@property (copy) NSColor *backgroundColor API_UNAVAILABLE(macCatalyst);
 /// The color behind each cell.
-@property (copy, nullable) NSColor *cellBackgroundColor;
+@property (copy, nullable) NSColor *cellBackgroundColor API_UNAVAILABLE(macCatalyst);
 /// Whether each cell's background color is drawn.
 @property BOOL drawsCellBackground;
 /// Whether the background color is drawn.
