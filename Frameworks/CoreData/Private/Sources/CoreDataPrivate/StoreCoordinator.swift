@@ -40,7 +40,8 @@ public final class StoreCoordinator: @unchecked Sendable {
     /// the URL; every other type keeps its rows in memory.
     @discardableResult
     public func addStore(type: StoreType, url: URL? = nil, configuration: String? = nil,
-                         options: [String: String] = [:], isReadOnly: Bool = false) throws -> PersistentStore {
+                         options: [String: String] = [:], isReadOnly: Bool = false,
+                         identifier: String? = nil) throws -> PersistentStore {
         let backend: StoreBackend
         if type == .sqlite {
             guard let url, url.isFileURL else {
@@ -57,7 +58,7 @@ public final class StoreCoordinator: @unchecked Sendable {
         let store: PersistentStore
         do {
             store = try PersistentStore(type: type, url: url, configuration: configuration, options: options,
-                                        isReadOnly: isReadOnly, backend: backend)
+                                        isReadOnly: isReadOnly, backend: backend, identifier: identifier)
         } catch {
             throw CoreDataError(code: CoreDataError.storeOpen, message: "The store could not be opened: \(error)")
         }
