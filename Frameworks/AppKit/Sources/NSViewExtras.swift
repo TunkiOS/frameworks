@@ -24,6 +24,19 @@ final class ViewExtras {
     var trackingRects: [(tag: Int, area: NSTrackingArea)] = []
     var gestureRecognizers: [NSGestureRecognizer] = []
     var fullScreen: (window: NSWindow, frame: NSRect, superview: NSView?, windowFrame: NSRect)?
+    var canDrawConcurrently = false
+    var backgroundFilters: [CIFilter] = []
+    var preparedContentRect = NSRect.zero
+    var exclusiveGestureBehavior = NSView.ExclusiveGestureBehavior.inherit
+    var prefersCompactControlSizeMetrics = false
+    var writingToolsCoordinator: NSWritingToolsCoordinator?
+    var textSelectionManager: NSTextSelectionManager?
+    var identifier: NSUserInterfaceItemIdentifier?
+    var pressureConfiguration: NSPressureConfiguration?
+    /// The resolved corner radii, and the frame they were worked out for.
+    var cornerRadii: (radii: AnyObject, frame: NSRect)?
+    /// The guides made for layout regions, by the region's key.
+    var layoutRegionGuides: [Int: NSLayoutGuide] = [:]
     /// The rectangle getRectsBeingDrawn:count: hands out, which stays valid while the view lives.
     let drawnRect = UnsafeMutablePointer<NSRect>.allocate(capacity: 1)
 
