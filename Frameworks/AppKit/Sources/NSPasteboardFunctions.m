@@ -1,3 +1,5 @@
+#import <TargetConditionals.h>
+#if TARGET_OS_OSX
 #import <AppKit/AppKit.h>
 
 // QUIRK: the name starts "NXTypedFileContentsPboardType:" and keeps the
@@ -8,3 +10,4 @@ NSPasteboardType _Nullable NSCreateFileContentsPboardType(NSString *fileType) {
     if (fileType.length == 0) return nil;
     return [@"NXTypedFileContentsPboardType:" stringByAppendingString:fileType];
 }
+#endif
