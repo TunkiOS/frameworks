@@ -22,6 +22,32 @@ final class MenuDelegateLog: NSObject, NSMenuDelegate {
     func menuNeedsUpdate(_ menu: NSMenu) { updates += 1 }
 }
 
+final class TrackingDelegate: NSObject, NSMenuDelegate {
+    var log: [String] = []
+    var cancelOnOpen = false
+    func menuWillOpen(_ menu: NSMenu) {
+        log.append("open " + menu.title)
+        if cancelOnOpen { menu.cancelTracking() }
+    }
+    func menuDidClose(_ menu: NSMenu) { log.append("close " + menu.title) }
+    func menuNeedsUpdate(_ menu: NSMenu) { log.append("update " + menu.title) }
+    func menu(_ menu: NSMenu, willHighlight item: NSMenuItem?) { log.append("highlight " + (item?.title ?? "-") + (menu.highlightedItem === item ? "" : "?")) }
+}
+
+final class FillingDelegate: NSObject, NSMenuDelegate {
+    var count = 0
+    func numberOfItems(in menu: NSMenu) -> Int { count }
+    func menu(_ menu: NSMenu, update item: NSMenuItem, at index: Int, shouldCancel: Bool) -> Bool { item.title = "Made \(index)"; return index < 1 }
+}
+
+func keyCode(_ code: UInt16, _ characters: String = "") -> NSEvent {
+    NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: 0, context: nil, characters: characters, charactersIgnoringModifiers: characters, isARepeat: false, keyCode: code)!
+}
+
+func mouse(_ type: NSEvent.EventType, _ x: CGFloat, _ y: CGFloat) -> NSEvent {
+    NSEvent.mouseEvent(with: type, location: NSPoint(x: x, y: y), modifierFlags: [], timestamp: 0, windowNumber: 0, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)!
+}
+
 func keyDown(_ characters: String, flags: NSEvent.ModifierFlags, ignoring: String? = nil) -> NSEvent {
     NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: flags, timestamp: 0, windowNumber: 0, context: nil, characters: characters, charactersIgnoringModifiers: ignoring ?? characters, isARepeat: false, keyCode: 1)!
 }
@@ -222,4 +248,152 @@ func runMenuTests() {
     check(ruledDelegate.updates == 1, "a delegate without a say about key equivalents is asked to update first")
 
     check(NSProtocolFromString("NSMenuItemValidation") != nil && NSProtocolFromString("NSMenuDelegate") != nil && NSProtocolFromString("NSValidatedUserInterfaceItem") != nil && NSProtocolFromString("NSUserInterfaceValidations") != nil, "the protocols exist")
+
+    runMenuTrackingTests()
+}
+
+func runMenuTrackingTests() {
+    let app = NSApplication.shared
+    let act = Selector(("act:"))
+
+    // Sizes, as NSMenu.size reports them on macOS 27.0.1.
+    let sized = NSMenu(title: "sized")
+    check(sized.size == NSSize(width: 16, height: 10), "an empty menu is 16 by 10")
+    let hello = sized.addItem(withTitle: "Hello", action: nil, keyEquivalent: "")
+    check(sized.size == NSSize(width: 63, height: 34), "a menu of one item is 63 by 34")
+    sized.addItem(.separator())
+    check(sized.size.height == 45, "a separator adds 11")
+    hello.isHidden = true
+    check(sized.size.height == 21, "a hidden item takes no room")
+    sized.minimumWidth = 200
+    check(sized.size.width == 200, "the minimum width holds")
+    check(sized.font.pointSize == 13 && sized.font == NSFont.menuFont(ofSize: 0), "the font is the menu font")
+    sized.font = NSFont.systemFont(ofSize: 20)
+    check(sized.font.pointSize == 20, "a font can be set")
+    sized.font = nil
+    check(sized.font.pointSize == 13, "nil sets the font back")
+
+    // The menu bar.
+    check(NSMenu.menuBarVisible() && sized.menuBarHeight == 0, "the menu bar shows, and a menu that is not the main menu has no bar height")
+    let previousMain = app.mainMenu
+    let main = NSMenu(title: "Main")
+    app.mainMenu = main
+    check(main.menuBarHeight == 30, "the main menu's bar is 30 high")
+    NSMenu.setMenuBarVisible(false)
+    check(!NSMenu.menuBarVisible() && main.menuBarHeight == 0, "a hidden menu bar has no height")
+    NSMenu.setMenuBarVisible(true)
+
+    let appItem = main.addItem(withTitle: "", action: nil, keyEquivalent: "")
+    let appMenu = NSMenu(title: "")
+    appItem.submenu = appMenu
+    let quitTarget = MenuTarget()
+    quitTarget.allowed = ["Quit"]
+    let quit = appMenu.addItem(withTitle: "Quit", action: act, keyEquivalent: "q")
+    quit.target = quitTarget
+    let fileItem = main.addItem(withTitle: "", action: nil, keyEquivalent: "")
+    fileItem.submenu = NSMenu(title: "File")
+    let closeItem = fileItem.submenu!.addItem(withTitle: "Close", action: act, keyEquivalent: "w")
+    closeItem.target = quitTarget
+    let entries = NSMenu._compatMenuBarEntries()
+    check(entries.count == 2 && !(entries[0]["title"] as? String ?? "").isEmpty && entries[1]["title"] as? String == "File", "the bar titles the application menu with the application's name and a menu by its submenu's title")
+    let quitEntry = (entries[0]["submenu"] as? [[String: Any]])?.first
+    check(quitEntry?["title"] as? String == "Quit" && quitEntry?["keyEquivalent"] as? String == "q" && quitEntry?["enabled"] as? Bool == true, "the bar reads the items")
+    check(NSMenu._compatChooseMenuBarItem(at: [0, 0]) && quitTarget.performed == ["Quit"], "the bar's click sends the item's action")
+    check(!NSMenu._compatChooseMenuBarItem(at: [1, 0]) && quitTarget.performed == ["Quit"] && !closeItem.isEnabled, "an item that does not validate is not chosen")
+    check(!NSMenu._compatChooseMenuBarItem(at: [0]) && !NSMenu._compatChooseMenuBarItem(at: [5, 0]), "an item with a submenu or none is not chosen")
+    let barDelegate = TrackingDelegate()
+    fileItem.submenu!.delegate = barDelegate
+    NSMenu._compatPrepareMenuBarMenu(at: [1])
+    check(barDelegate.log == ["update File"], "the bar asks a menu's delegate to fill it before it opens")
+    app.mainMenu = previousMain
+
+    // Tracking with keys: down, down, return chooses the second item that can be chosen.
+    let tracked = NSMenu(title: "tracked")
+    let target = MenuTarget()
+    target.allowed = ["One", "Two", "Sub item"]
+    for title in ["One", "Off", "Two"] {
+        let item = tracked.addItem(withTitle: title, action: act, keyEquivalent: "")
+        item.target = target
+    }
+    let delegate = TrackingDelegate()
+    tracked.delegate = delegate
+    app.discardEvents(matching: .any, before: nil)
+    for event in [keyCode(0x7D), keyCode(0x7D), keyCode(0x24, "\r")] { app.postEvent(event, atStart: false) }
+    check(tracked.popUp(positioning: nil, at: NSPoint(x: 100, y: 500), in: nil) && target.performed == ["Two"], "the arrow keys skip a disabled item and return chooses")
+    check(delegate.log == ["update tracked", "open tracked", "highlight One", "highlight Two", "highlight -", "close tracked"], "the delegate hears of opening, highlights and closing")
+    check(tracked.highlightedItem == nil && tracked.items.allSatisfy { !$0.isHighlighted }, "nothing is highlighted once the menu closes")
+
+    // Escape, and a click away, cancel.
+    target.performed = []
+    app.postEvent(keyCode(0x35, "\u{1b}"), atStart: false)
+    check(!tracked.popUp(positioning: nil, at: NSPoint(x: 100, y: 500), in: nil) && target.performed.isEmpty, "escape cancels")
+    app.postEvent(mouse(.leftMouseDown, 900, 50), atStart: false)
+    check(!tracked.popUp(positioning: nil, at: NSPoint(x: 100, y: 500), in: nil), "a click outside the menu cancels")
+
+    // The mouse: moving over the first row and releasing chooses it.
+    app.postEvent(mouse(.mouseMoved, 110, 485), atStart: false)
+    app.postEvent(mouse(.leftMouseUp, 110, 485), atStart: false)
+    check(tracked.popUp(positioning: nil, at: NSPoint(x: 100, y: 500), in: nil) && target.performed == ["One"], "releasing the mouse over an item chooses it")
+
+    // Positioning an item puts it under the location, highlighted.
+    target.performed = []
+    app.postEvent(keyCode(0x24, "\r"), atStart: false)
+    check(tracked.popUp(positioning: tracked.items[2], at: NSPoint(x: 100, y: 500), in: nil) && target.performed == ["Two"], "the positioned item starts highlighted")
+
+    // Type-select, a submenu opened with the right arrow.
+    let host = tracked.addItem(withTitle: "Sub", action: nil, keyEquivalent: "")
+    host.submenu = NSMenu(title: "inner")
+    let inner = host.submenu!.addItem(withTitle: "Sub item", action: act, keyEquivalent: "")
+    inner.target = target
+    target.performed = []
+    delegate.log = []
+    host.submenu!.delegate = delegate
+    for event in [keyCode(0, "s"), keyCode(0x7C), keyCode(0x24, "\r")] { app.postEvent(event, atStart: false) }
+    check(tracked.popUp(positioning: nil, at: NSPoint(x: 100, y: 500), in: nil) && target.performed == ["Sub item"], "typing selects an item and the right arrow enters its submenu")
+    check(delegate.log.contains("open inner") && delegate.log.contains("close inner"), "a submenu's delegate hears it open and close")
+
+    // Cancelling from the delegate ends tracking without a choice.
+    delegate.cancelOnOpen = true
+    target.performed = []
+    check(!tracked.popUp(positioning: nil, at: NSPoint(x: 100, y: 500), in: nil) && target.performed.isEmpty, "cancelTracking ends tracking")
+    delegate.cancelOnOpen = false
+    tracked.delegate = nil
+
+    // A delegate that gives the number of items fills them before the menu opens.
+    let filled = NSMenu(title: "filled")
+    let filler = FillingDelegate()
+    filler.count = 3
+    filled.delegate = filler
+    app.postEvent(keyCode(0x35, "\u{1b}"), atStart: false)
+    _ = filled.popUp(positioning: nil, at: .zero, in: nil)
+    check(filled.items.map(\.title) == ["Made 0", "Made 1", ""], "numberOfItemsInMenu: and menu:updateItem: fill the menu, until the delegate answers no")
+    check(!NSMenu(title: "empty").popUp(positioning: nil, at: .zero, in: nil), "an empty menu does not open")
+
+    // The new item properties.
+    let item = NSMenuItem(title: "Props", action: nil, keyEquivalent: "")
+    check(item.attributedTitle == nil && item.subtitle == nil && item.image == nil && !item.isAlternate && item.view == nil && !item.isHighlighted && item.identifier == nil, "item defaults")
+    check(item.allowsAutomaticKeyEquivalentLocalization && item.allowsAutomaticKeyEquivalentMirroring && item.userKeyEquivalent == "" && NSMenuItem.usesUserKeyEquivalents, "key equivalent defaults")
+    item.attributedTitle = NSAttributedString(string: "Rich")
+    item.isAlternate = true
+    item.identifier = NSUserInterfaceItemIdentifier("props")
+    check(item.attributedTitle?.string == "Rich" && item.isAlternate && item.identifier?.rawValue == "props", "item properties are kept")
+
+    // Coding.
+    let archived = NSMenu(title: "Archived")
+    let first = archived.addItem(withTitle: "First", action: act, keyEquivalent: "f")
+    first.tag = 3
+    first.state = .on
+    first.keyEquivalentModifierMask = [.command, .option]
+    archived.addItem(.separator())
+    let nested = archived.addItem(withTitle: "Nested", action: nil, keyEquivalent: "")
+    nested.submenu = NSMenu(title: "Inner")
+    _ = nested.submenu!.addItem(withTitle: "Deep", action: nil, keyEquivalent: "")
+    let data = try? NSKeyedArchiver.archivedData(withRootObject: archived, requiringSecureCoding: false)
+    let unarchiver = data.flatMap { try? NSKeyedUnarchiver(forReadingFrom: $0) }
+    unarchiver?.requiresSecureCoding = false
+    let restored = unarchiver?.decodeObject(forKey: NSKeyedArchiveRootObjectKey) as? NSMenu
+    check(restored?.title == "Archived" && restored?.numberOfItems == 3, "a menu comes back from an archive with its items")
+    let back = restored?.items.first
+    check(back?.title == "First" && back?.action == act && back?.keyEquivalent == "f" && back?.tag == 3 && back?.state == .on && back?.keyEquivalentModifierMask == [.command, .option] && back?.menu === restored, "an item comes back with its settings")
+    check(restored?.items[1].isSeparatorItem == true && restored?.items[2].submenu?.items.first?.title == "Deep" && restored?.items[2].submenu?.supermenu === restored, "separators and submenus come back")
 }
