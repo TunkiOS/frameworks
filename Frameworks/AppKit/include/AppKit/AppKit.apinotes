@@ -1,0 +1,7 @@
+# Written by Scripts/appkit-placeholders.py.
+Name: AppKit
+Classes:
+- Name: NSCollectionViewDiffableDataSource
+  SwiftImportAsNonGeneric: true
+- Name: NSDiffableDataSourceSnapshot
+  SwiftImportAsNonGeneric: true
