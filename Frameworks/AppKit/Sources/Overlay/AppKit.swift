@@ -336,8 +336,9 @@ extension AppKit::NSScrollView {
 }
 @available(macOS 27.0, *)
 extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSScrollView.AppKit::WillStartLiveMagnifyMessage> {
+  /// Identifies the message when observing or listing messages.
   @_alwaysEmitIntoClient public static var willStartLiveMagnify: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSScrollView.AppKit::WillStartLiveMagnifyMessage> {
-    get { fatalError("not implemented") }
+    get { .init() }
   }
 }
 @available(macOS 27.0, *)
