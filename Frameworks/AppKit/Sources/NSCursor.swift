@@ -86,15 +86,21 @@ extension NSCursor {
     }
     /// Pops the stack and makes the popped cursor current.
     @objc(pop) func pop() { NSCursor.pop() }
+    /// Records whether to set on mouse entry.
+    @objc(setOnMouseEntered:) func setOnMouseEntered(_ flag: Bool) {
+        CursorState.flags[ObjectIdentifier(self), default: (false, false)].entered = flag
+    }
+    /// Records whether to set on mouse exit.
+    @objc(setOnMouseExited:) func setOnMouseExited(_ flag: Bool) {
+        CursorState.flags[ObjectIdentifier(self), default: (false, false)].exited = flag
+    }
     /// Whether to set on mouse entry.
-    @objc var setOnMouseEntered: Bool {
-        get { CursorState.flags[ObjectIdentifier(self)]?.entered ?? false }
-        set { CursorState.flags[ObjectIdentifier(self), default: (false, false)].entered = newValue }
+    @objc(setOnMouseEntered) var isSetOnMouseEntered: Bool {
+        @objc(isSetOnMouseEntered) get { CursorState.flags[ObjectIdentifier(self)]?.entered ?? false }
     }
     /// Whether to set on mouse exit.
-    @objc var setOnMouseExited: Bool {
-        get { CursorState.flags[ObjectIdentifier(self)]?.exited ?? false }
-        set { CursorState.flags[ObjectIdentifier(self), default: (false, false)].exited = newValue }
+    @objc(setOnMouseExited) var isSetOnMouseExited: Bool {
+        @objc(isSetOnMouseExited) get { CursorState.flags[ObjectIdentifier(self)]?.exited ?? false }
     }
     /// Sets this cursor.
     @objc(mouseEntered:) func mouseEntered(_ event: NSEvent) { set() }
