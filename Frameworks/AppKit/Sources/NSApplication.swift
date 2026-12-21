@@ -251,7 +251,9 @@ extension NSApplication {
     // MARK: Events
 
     /// Sends a key-down to the key window's views and the main menu as a key equivalent before the window itself; other events to their window.
-    @objc(sendEvent:) func sendEvent(_ event: NSEvent) {
+    @objc(sendEvent:) func sendEvent(_ sent: NSEvent) {
+        EventTracking.note(sent)
+        guard let event = EventTracking.filter(sent) else { return }
         switch event.type {
         case .keyDown:
             let key = NSWindow._compatKeyWindow()
