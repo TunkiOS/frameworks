@@ -4,6 +4,26 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+/// One part of the image a dragged item is drawn with, such as its icon or its label.
+API_AVAILABLE(macos(10.7))
+@interface NSDraggingImageComponent : NSObject
+/// Makes a component of the given kind, with no contents and an empty frame.
+- (instancetype)initWithKey:(NSDraggingImageComponentKey)key NS_DESIGNATED_INITIALIZER;
+- (instancetype)init NS_UNAVAILABLE;
+/// The kind of the component.
+@property (copy) NSDraggingImageComponentKey key;
+/// What is drawn: an image, or an object that answers with one.
+@property (nullable, strong) id contents;
+/// Where it is drawn, in the item's coordinates.
+@property NSRect frame;
+@end
+
+/// The factory, which Swift sees as an initializer; written in Objective-C.
+@interface NSDraggingImageComponent (NSDraggingImageComponentFactory)
+/// A component of the given kind, with no contents.
++ (NSDraggingImageComponent *)draggingImageComponentWithKey:(NSDraggingImageComponentKey)key;
+@end
+
 /// An object being dragged, with the frame and image it is drawn with.
 API_AVAILABLE(macos(10.7))
 @interface NSDraggingItem : NSObject
