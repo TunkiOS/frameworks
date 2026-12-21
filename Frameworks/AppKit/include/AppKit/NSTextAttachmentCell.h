@@ -15,7 +15,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// Draws the attachment highlighted or not.
 - (void)highlight:(BOOL)flag withFrame:(NSRect)cellFrame inView:(nullable NSView *)controlView;
 /// Follows the mouse; whether it went up inside.
-- (BOOL)trackMouse:(NSEvent *)theEvent inRect:(NSRect)cellFrame ofView:(nullable NSView *)controlView untilMouseUp:(BOOL)flag;
+- (BOOL)trackMouse:(NSEvent *)theEvent inRect:(NSRect)cellFrame ofView:(nullable NSView *)controlView untilMouseUp:(BOOL)flag NS_SWIFT_NAME(trackMouse(with:in:of:untilMouseUp:));
 /// The size the attachment takes in the text.
 - (NSSize)cellSize;
 /// Where the attachment sits from the baseline.
@@ -29,7 +29,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// Whether the cell follows the mouse for this event.
 - (BOOL)wantsToTrackMouseForEvent:(NSEvent *)theEvent inRect:(NSRect)cellFrame ofView:(nullable NSView *)controlView atCharacterIndex:(NSUInteger)charIndex;
 /// Follows the mouse for a character's attachment.
-- (BOOL)trackMouse:(NSEvent *)theEvent inRect:(NSRect)cellFrame ofView:(nullable NSView *)controlView atCharacterIndex:(NSUInteger)charIndex untilMouseUp:(BOOL)flag;
+- (BOOL)trackMouse:(NSEvent *)theEvent inRect:(NSRect)cellFrame ofView:(nullable NSView *)controlView atCharacterIndex:(NSUInteger)charIndex untilMouseUp:(BOOL)flag NS_SWIFT_NAME(trackMouse(with:in:of:atCharacterIndex:untilMouseUp:));
 /// The frame of the attachment in a line fragment.
 - (NSRect)cellFrameForTextContainer:(NSTextContainer *)textContainer proposedLineFragment:(NSRect)lineFrag glyphPosition:(NSPoint)position characterIndex:(NSUInteger)charIndex;
 @end
