@@ -445,9 +445,28 @@ extension AppKit::NSTextView {
     public static var name: Foundation::Notification.Foundation::Name {
     get { Notification.Name("NSTextViewWillChangeNotifyingTextViewNotification") }
   }
-    public var textView: AppKit::NSTextView {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+    /// The text view the notification is about.
+    public var textView: AppKit::NSTextView
+    /// The text view that posted the text notifications before the change.
+    public var oldNotifyingTextView: AppKit::NSTextView?
+    /// The text view that posts the text notifications after the change.
+    public var newNotifyingTextView: AppKit::NSTextView?
+    /// A message with these values.
+    public init(textView: AppKit::NSTextView, oldNotifyingTextView: AppKit::NSTextView? = nil, newNotifyingTextView: AppKit::NSTextView? = nil) { self.textView = textView; self.oldNotifyingTextView = oldNotifyingTextView; self.newNotifyingTextView = newNotifyingTextView }
+    /// Reads the message from a posted notification; nil when the notification lacks what the message needs.
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSTextView.AppKit::WillChangeNotifyingTextViewMessage? {
+      guard let textView = notification.object as? NSTextView else { return nil }
+      let oldNotifyingTextView = notification.userInfo?["NSOldNotifyingTextView"] as? NSTextView
+      let newNotifyingTextView = notification.userInfo?["NSNewNotifyingTextView"] as? NSTextView
+      return Self(textView: textView, oldNotifyingTextView: oldNotifyingTextView, newNotifyingTextView: newNotifyingTextView)
+    }
+    /// The notification that carries the message.
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSTextView.AppKit::WillChangeNotifyingTextViewMessage) -> Foundation::Notification {
+      var info: [AnyHashable: Any] = [:]
+      if let value = message.oldNotifyingTextView { info["NSOldNotifyingTextView"] = value }
+      if let value = message.newNotifyingTextView { info["NSNewNotifyingTextView"] = value }
+      return Notification(name: name, object: message.textView, userInfo: info.isEmpty ? nil : info)
+    }
   }
     public var oldNotifyingTextView: AppKit::NSTextView? {
     get { fatalError("not implemented") }
