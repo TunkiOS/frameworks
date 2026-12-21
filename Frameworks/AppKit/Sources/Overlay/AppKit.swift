@@ -5501,9 +5501,10 @@ public struct NSSuggestionItem<SuggestionItemType> {
     get { Swift::String(styledTitle.characters) }
     set { styledTitle = Foundation::AttributedString(newValue) }
   }
-  public var title: Swift::String {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+  /// The title, with its attributes.
+  public var attributedTitle: Foundation::AttributedString {
+    get { styledTitle }
+    set { styledTitle = newValue }
   }
   public var attributedTitle: Foundation::AttributedString {
     get { fatalError("not implemented") }
