@@ -1,6 +1,8 @@
 #import <Foundation/Foundation.h>
 #import <AppKit/NSEvent.h>
 
+@class NSImage;
+
 NS_ASSUME_NONNULL_BEGIN
 
 /// The shape of the mouse pointer. The standard shapes are shared objects;
@@ -10,6 +12,12 @@ NS_SWIFT_UI_ACTOR
 @interface NSCursor : NSObject
 
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
+/// Makes a cursor that shows the image with the hot spot, in the image's coordinates from its top left, at the pointer.
+- (instancetype)initWithImage:(NSImage *)newImage hotSpot:(NSPoint)point NS_DESIGNATED_INITIALIZER;
+/// The image the cursor shows; an empty one for the standard shapes.
+@property (readonly, strong) NSImage *image;
+/// The point of the image that sits at the pointer.
+@property (readonly) NSPoint hotSpot;
 
 /// The standard arrowCursor shape.
 @property (class, readonly, strong) NSCursor *arrowCursor NS_SWIFT_NAME(arrow);
