@@ -2723,6 +2723,7 @@ extension Foundation::AttributeScopes.AppKit::AppKitAttributes {
     /// The key the attribute has in an `NSAttributedString`.
     public static var name: Swift::String { "NSObliqueness" }
   }
+  /// The attribute key: How much the glyphs are stretched horizontally, as the log of the factor.
   @available(macOS, introduced: 12.0, deprecated: 100000.0, message: "This attribute is not supported with TextKit 2")
   @frozen public enum ExpansionAttribute : Foundation::CodableAttributedStringKey {
     public typealias Value = CoreFoundation::CGFloat
