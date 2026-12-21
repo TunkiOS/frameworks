@@ -421,7 +421,8 @@ extension NSWindow {
         windowFirstResponder = nil
         if target === self { return true }
         if target.acceptsFirstResponder, target.becomeFirstResponder() {
-            windowFirstResponder = target
+            // A responder that handed the focus on while becoming first responder (a text field to its field editor) keeps that choice.
+            if windowFirstResponder == nil { windowFirstResponder = target }
             return true
         }
         return false
