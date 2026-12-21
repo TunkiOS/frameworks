@@ -16,6 +16,9 @@ func runFilePanelTests() {
     panel.worksWhenModal = true
     check(panel.isFloatingPanel && panel.worksWhenModal, "a panel keeps its settings")
 
+    check(NSSavePanel().styleMask.contains(.titled) && type(of: NSOpenPanel()) == NSOpenPanel.self, "panels are made with init")
+    let factoryPanel = (NSOpenPanel.self as AnyObject).perform(NSSelectorFromString("openPanel"))?.takeUnretainedValue()
+    check(factoryPanel is NSOpenPanel, "+openPanel makes an open panel")
     let save = NSSavePanel(contentRect: rect, styleMask: [.titled], backing: .buffered, defer: true)
     check(save.nameFieldStringValue == "Untitled" && save.message == "" && save.prompt == "Save", "a save panel's texts")
     check(save.title == "Save" && save.nameFieldLabel == "Save As:", "a save panel's title and label")
