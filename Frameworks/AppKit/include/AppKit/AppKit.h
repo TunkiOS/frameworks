@@ -38,5 +38,12 @@
 #import <AppKit/NSUserInterfaceValidation.h>
 #import <AppKit/NSView.h>
 #import <AppKit/NSWindow.h>
+#import <AppKit/NSFieldEditing.h>
+#import <AppKit/NSTextInputContext.h>
+#import <AppKit/NSSecureTextField.h>
+#import <AppKit/NSFontManager.h>
+#import <AppKit/NSTextList.h>
+#import <AppKit/NSTextTable.h>
+#import <AppKit/NSSpellChecker.h>
 #import <AppKit/AppKitPlaceholderTypes.h>
 #import <AppKit/AppKitPlaceholders.h>
