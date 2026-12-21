@@ -31,12 +31,15 @@ import Foundation
     list.set(3, forKey: "a")
     #expect(list.keys == ["a", "b"] && list["a"] == 3)
     #expect(list.insert(9, forKey: "c", at: 1) && list.keys == ["a", "c", "b"])
-    #expect(list.insert(8, forKey: "a", at: 2) && list.keys == ["a", "c", "b"] && list["a"] == 8)
+    #expect(list.insert(8, forKey: "a", at: 1) && list.keys == ["a", "c", "b"] && list["a"] == 8)
+    #expect(list.insert(7, forKey: "a", at: 2) && list.keys == ["c", "a", "b"] && list["a"] == 7)
+    #expect(list.insert(6, forKey: "a", at: 3) && list.keys == ["c", "b", "a"])
+    #expect(list.insert(5, forKey: "b", at: 0) && list.keys == ["b", "c", "a"])
     let beyond = list.insert(0, forKey: "d", at: 4)
     #expect(!beyond)
     list.remove(key: "c")
     list.remove(key: "zz")
-    #expect(list.keys == ["a", "b"])
+    #expect(list.keys == ["b", "a"])
 }
 
 @Test func windowDepthTables() {
