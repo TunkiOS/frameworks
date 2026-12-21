@@ -518,11 +518,6 @@ NS_SWIFT_UI_ACTOR
 - (void)removeGestureRecognizer:(NSGestureRecognizer *)gestureRecognizer API_AVAILABLE(macos(10.10));
 @end
 
-@interface NSView (NSTouchBar)
-/// The kinds of touches the view takes.
-@property NSTouchTypeMask allowedTouchTypes API_AVAILABLE(macos(10.12.2));
-@end
-
 /// Members the SDK deprecated before Swift could call them; written in Objective-C.
 @interface NSView (NSViewDeprecated)
 /// The point in the window's coordinates.
