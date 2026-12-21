@@ -194,8 +194,9 @@ extension AppKit::NSShadow : @unchecked Swift::Sendable {
 extension AppKit::NSTextView {
   /// The typed form of `NSTextDidBeginEditingNotification`: what the notification carries, as properties.
   public struct DidBeginEditingMessage {
+    /// The name of the notification this message is posted as.
     public static var name: Foundation::Notification.Foundation::Name {
-    get { fatalError("not implemented") }
+    get { Notification.Name("NSTextDidBeginEditingNotification") }
   }
     public var text: AppKit::NSText {
     get { fatalError("not implemented") }
