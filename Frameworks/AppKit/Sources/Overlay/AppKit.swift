@@ -2790,8 +2790,9 @@ extension Foundation::AttributeScopes.AppKit::AppKitAttributes {
     get { adaptiveImageGlyphInheritedByAddedText }
     set { adaptiveImageGlyphInheritedByAddedText = newValue }
   }
+    /// The attribute covers single characters, the object replacement character U+FFFC.
     public static var runBoundaries: Foundation::AttributedString.Foundation::AttributeRunBoundaries? {
-    get { fatalError("not implemented") }
+    get { .character("\u{FFFC}") }
   }
     public static func objectiveCValue(for value: Foundation::AttributedString.CoreText::AdaptiveImageGlyph) throws -> AppKit::NSAdaptiveImageGlyph { fatalError("not implemented") }
     public static func value(for object: AppKit::NSAdaptiveImageGlyph) throws -> Foundation::AttributedString.CoreText::AdaptiveImageGlyph { fatalError("not implemented") }
