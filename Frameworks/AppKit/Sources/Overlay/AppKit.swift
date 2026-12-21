@@ -5980,7 +5980,10 @@ extension AppKit::NSPasteboard {
   }
   /// What the pasteboard's content holds for the patterns.
   @available(macOS 15.4, *)
-  public func detectedValues(for keyPaths: Swift::Set<Swift::PartialKeyPath<AppKit::NSPasteboard.AppKit::DetectedValues>>) async throws -> AppKit::NSPasteboard.AppKit::DetectedValues { fatalError("not implemented") }
+  public func detectedValues(for keyPaths: Swift::Set<Swift::PartialKeyPath<AppKit::NSPasteboard.AppKit::DetectedValues>>) async throws -> AppKit::NSPasteboard.AppKit::DetectedValues {
+    try await detectedPatternValues(keyPaths) { patterns, done in detectValues(forPatterns: patterns, completionHandler: done) }
+  }
+  /// What is known about the pasteboard's content for the kinds of metadata.
   @available(macOS 15.4, *)
   public func detectedMetadata(for keyPaths: Swift::Set<Swift::PartialKeyPath<AppKit::NSPasteboard.AppKit::DetectedMetadata>>) async throws -> AppKit::NSPasteboard.AppKit::DetectedMetadata { fatalError("not implemented") }
 }
