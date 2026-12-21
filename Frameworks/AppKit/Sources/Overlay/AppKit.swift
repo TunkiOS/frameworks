@@ -5438,11 +5438,10 @@ extension AppKit::NSComboBox {
     public static var name: Foundation::Notification.Foundation::Name {
     get { Notification.Name("NSComboBoxWillDismissNotification") }
   }
-    public var comboBox: AppKit::NSComboBox {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public init(comboBox: AppKit::NSComboBox) { fatalError("not implemented") }
+    /// The comboBox the notification carries.
+    public var comboBox: AppKit::NSComboBox
+    /// A message with these values.
+    public init(comboBox: AppKit::NSComboBox) { self.comboBox = comboBox }
     @available(macOS 27.0, *)
     public typealias Subject = AppKit::NSComboBox
   }
