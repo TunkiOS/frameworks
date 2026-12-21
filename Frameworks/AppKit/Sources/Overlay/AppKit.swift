@@ -4902,8 +4902,9 @@ extension Foundation::CocoaError {
   public static var serviceApplicationLaunchFailed: Foundation::CocoaError.Foundation::Code {
     get { Foundation::CocoaError.Code(rawValue: NSServiceApplicationLaunchFailedError) }
   }
+  /// A service did not answer in time.
   public static var serviceRequestTimedOut: Foundation::CocoaError.Foundation::Code {
-    get { fatalError("not implemented") }
+    get { Foundation::CocoaError.Code(rawValue: NSServiceRequestTimedOutError) }
   }
   public static var serviceInvalidPasteboardData: Foundation::CocoaError.Foundation::Code {
     get { fatalError("not implemented") }
