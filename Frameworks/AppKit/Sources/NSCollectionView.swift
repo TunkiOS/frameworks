@@ -204,7 +204,7 @@ extension NSCollectionView {
         }
         if let nib = collection.itemNibs[identifier.rawValue] {
             var objects: NSArray?
-            if nib.instantiate(withOwner: nil, topLevel: &objects), let item = objects?.compactMap({ $0 as? NSCollectionViewItem }).first {
+            if nib.instantiate(withOwner: nil, topLevelObjects: &objects), let item = objects?.compactMap({ $0 as? NSCollectionViewItem }).first {
                 return item
             }
         }
