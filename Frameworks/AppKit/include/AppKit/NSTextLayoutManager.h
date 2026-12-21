@@ -55,8 +55,6 @@ NS_ASSUME_NONNULL_BEGIN
 @interface NSTextLayoutManager : NSObject
 /// Makes a layout manager with no container and no content.
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
-/// The content manager laid out, not retained.
-@property (nullable, readonly, weak) NSTextContentManager *textContentManager;
 /// The container the text is laid out in.
 @property (nullable, strong, readwrite) NSTextContainer *textContainer;
 /// The controller of the visible part of the layout, made when first asked for.
@@ -77,6 +75,15 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nullable, readonly, weak) NSTextLayoutManager *textLayoutManager;
 /// Lays out the document: the delegate hears before and after.
 - (void)layoutViewport;
+@end
+
+/// References the system declares as not retained (weak). Their accessors are
+/// written in Objective-C, so the class exports no setter the system lacks.
+@interface NSTextLayoutManager (UnretainedReferences)
+
+/// The content manager laid out, not retained.
+@property (nullable, readonly, weak) NSTextContentManager *textContentManager;
+
 @end
 
 NS_ASSUME_NONNULL_END
