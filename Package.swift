@@ -60,6 +60,7 @@ let frameworks = [
     Framework(name: "CarPlay", dependencies: ["UIKit"], hasConstants: true, objcPlatforms: [.iOS, .macCatalyst]),
     Framework(name: "MetricKit", hasPrivate: true),
     Framework(name: "LocalAuthentication", hasPrivate: true, hasConstants: true),
+    Framework(name: "CoreData", hasPrivate: true, privateDependencies: [.product(name: "CoreModel", package: "CoreModel"), .product(name: "CoreModelSQLite", package: "CoreModel-SQLite")], privateIsDynamic: true, hasConstants: true),
     Framework(name: "SpriteKit", hasPrivate: true, privateDependencies: [.product(name: "SpriteCore", package: "swift-sprite"), .product(name: "SpriteGraph", package: "swift-sprite"), .product(name: "SpritePhysics", package: "swift-sprite"), .product(name: "SpriteScene", package: "swift-sprite"), .product(name: "SpriteFormats", package: "swift-sprite")], privateIsDynamic: true, hasConstants: true),
 ]
 let packageDependencies: [Package.Dependency] = [
@@ -76,6 +77,7 @@ let frameworks = [
     Framework(name: "CarPlay", dependencies: ["UIKit"], hasConstants: true, objcPlatforms: [.iOS, .macCatalyst]),
     Framework(name: "MetricKit", hasPrivate: true),
     Framework(name: "LocalAuthentication", hasPrivate: true, hasConstants: true),
+    Framework(name: "CoreData", hasPrivate: true, privateDependencies: [.product(name: "CoreModel", package: "CoreModel"), .product(name: "CoreModelSQLite", package: "CoreModel-SQLite")], privateIsDynamic: true, hasConstants: true),
     Framework(name: "PushKit", hasPrivate: true),
     Framework(name: "BackgroundTasks", hasPrivate: true),
     Framework(name: "CoreBluetooth", hasPrivate: true, privateDependencies: [.product(name: "Bluetooth", package: "Bluetooth")], privateIsDynamic: true),
@@ -259,6 +261,9 @@ let package = Package(
         .package(url: "https://github.com/PureSwift/Bluetooth.git", from: "8.2.2", traits: ["DisableCoreBluetoothInterop"]),
         .package(url: "https://github.com/PureSwift/Silica.git", from: "3.2.1"),
         .package(url: "https://github.com/PureSwift/swift-jpeg.git", from: "0.1.1"),
+        // The object graph and SQLite store CoreDataPrivate builds on.
+        .package(url: "https://github.com/PureSwift/CoreModel.git", from: "2.11.0"),
+        .package(url: "https://github.com/PureSwift/CoreModel-SQLite.git", from: "0.3.3"),
     ] + (withoutHIToolbox ? [] : [
         .package(url: "https://github.com/PureSwift/Graphite.git", from: "0.1.2", traits: []),
     ] as [Package.Dependency]),
