@@ -37,6 +37,8 @@ extension NSTextView {
     /// The text storage; read through `textStorage` (UnretainedReferences.m).
     @objc(_compatViewTextStorage) private var heldStorage: NSTextStorage?
     private var insets = NSSize.zero
+    private var orientation = NSLayoutManager.TextLayoutOrientation.horizontal
+    private var adaptiveColors = false
     private var typingStore: [NSAttributedString.Key: Any]?
     private var insertionColor: NSColor? = NSColor.textInsertionPointColor
     private var selectedAttributes: [NSAttributedString.Key: Any] = [.foregroundColor: NSColor.selectedTextColor, .backgroundColor: NSColor.selectedTextBackgroundColor]
@@ -114,6 +116,11 @@ extension NSTextView {
         storage.addLayoutManager(manager)
         heldStorage = storage
         attach(container)
+    }
+
+    /// Lets the layout manager forget this view, which it does not retain.
+    deinit {
+        if let container = heldContainer, container.textView == nil { container.textView = nil }
     }
 
     @nonobjc private final func attach(_ container: NSTextContainer) {
@@ -1080,6 +1087,49 @@ extension NSTextView {
         storage.endEditing()
         didChangeText()
         tile()
+    }
+
+    // MARK: TextKit 2 and other settings
+
+    /// The container's TextKit 2 layout manager.
+    @objc weak var textLayoutManager: NSTextLayoutManager?
+    /// That layout manager's content storage.
+    @objc weak var textContentStorage: NSTextContentStorage?
+
+    /// Follows the container's TextKit 2 layout manager and its content storage.
+    @nonobjc final func refreshModernText() {
+        let manager = heldContainer?.textLayoutManager
+        setStoredProperty(of: self, setter: "setTextLayoutManager:", to: manager)
+        setStoredProperty(of: self, setter: "setTextContentStorage:", to: manager?.textContentManager as? NSTextContentStorage)
+    }
+
+    /// The orientation set.
+    @objc var layoutOrientation: NSLayoutManager.TextLayoutOrientation { orientation }
+    /// Keeps the orientation and redraws.
+    @objc(setLayoutOrientation:) func setLayoutOrientation(_ orientation: NSLayoutManager.TextLayoutOrientation) {
+        self.orientation = orientation
+        needsDisplay = true
+    }
+
+    /// Whether colors adapt to a dark appearance; kept for the program to read back.
+    @objc var usesAdaptiveColorMappingForDarkAppearance: Bool {
+        get { adaptiveColors }
+        set { adaptiveColors = newValue }
+    }
+
+    /// Plain text, the one type pasting reads.
+    @objc var readablePasteboardTypes: [NSPasteboard.PasteboardType] { [.string] }
+
+    /// An empty-framed scroll view with a vertical scroller, holding a text view that resizes with it.
+    /// QUIRK: the scroll view's frame is zero and the text view's autoresizing mask is width and height; observed on
+    /// macOS 27.0.1, pinned by TextKitTests.
+    @objc class func scrollableTextView() -> NSScrollView {
+        let scrollView = NSScrollView(frame: .zero)
+        scrollView.hasVerticalScroller = true
+        let textView = NSTextView(frame: .zero)
+        textView.autoresizingMask = [.width, .height]
+        scrollView.documentView = textView
+        return scrollView
     }
 }
 
