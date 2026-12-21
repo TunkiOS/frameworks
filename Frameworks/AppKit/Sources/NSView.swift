@@ -355,23 +355,27 @@ extension NSView {
     @objc(rotateByAngle:) func rotate(byDegrees angle: CGFloat) { boundsRotation += angle }
 
     /// Whether this view or an ancestor is rotated.
-    @objc var isRotatedFromBase: Bool {
-        var current: NSView? = self
-        while let view = current {
-            if view.viewFrameRotation != 0 || view.viewBoundsRotation != 0 { return true }
-            current = view.superview
+    @objc(rotatedFromBase) var isRotatedFromBase: Bool {
+        @objc(isRotatedFromBase) get {
+            var current: NSView? = self
+            while let view = current {
+                if view.viewFrameRotation != 0 || view.viewBoundsRotation != 0 { return true }
+                current = view.superview
+            }
+            return false
         }
-        return false
     }
 
     /// Whether this view or an ancestor is rotated or has its bounds scaled.
-    @objc var isRotatedOrScaledFromBase: Bool {
-        var current: NSView? = self
-        while let view = current {
-            if view.viewFrameRotation != 0 || view.viewBoundsRotation != 0 || view.viewScale != NSSize(width: 1, height: 1) { return true }
-            current = view.superview
+    @objc(rotatedOrScaledFromBase) var isRotatedOrScaledFromBase: Bool {
+        @objc(isRotatedOrScaledFromBase) get {
+            var current: NSView? = self
+            while let view = current {
+                if view.viewFrameRotation != 0 || view.viewBoundsRotation != 0 || view.viewScale != NSSize(width: 1, height: 1) { return true }
+                current = view.superview
+            }
+            return false
         }
-        return false
     }
 
     /// Whether y grows downward; no here.
