@@ -1,0 +1,4556 @@
+// The Swift API of AppKit that has no Objective-C header: the declarations the SDK's
+// module interface lists, as stubs that stop the program (Scripts/stub-interface.py),
+// with a body where a stub cannot stand in. Written bodies replace stubs as the
+// behavior is written from the documentation.
+@_exported import Accessibility
+@_exported import CoreGraphics
+import CoreText
+import CoreTransferable
+import Darwin
+import DataDetection
+@_exported import DeveloperToolsSupport
+import Foundation
+import IOKit
+import OSLog
+import OpenGL
+import Swift
+import Symbols
+import UniformTypeIdentifiers.UTType
+import UniformTypeIdentifiers
+@_exported import _Concurrency
+import _StringProcessing
+import _SwiftConcurrencyShims
+import Darwin.Mach.message
+@available(macCatalyst 18.0, macOS 15.0, *)
+@frozen public enum NSHorizontalDirection : Swift::Int8, Swift::CaseIterable, Swift::Codable {
+  case left
+  case right
+  @frozen public struct Set : Swift::OptionSet, Swift::Equatable, Swift::Hashable {
+    public typealias Element = AppKit::NSHorizontalDirection.AppKit::Set
+    public typealias RawValue = Swift::Int8
+    public var rawValue: AppKit::NSHorizontalDirection.AppKit::Set.AppKit::RawValue { fatalError("not implemented") }
+    public init(rawValue: AppKit::NSHorizontalDirection.AppKit::Set.AppKit::RawValue) { fatalError("not implemented") }
+    public static var left: AppKit::NSHorizontalDirection.AppKit::Set { fatalError("not implemented") }
+    public static var right: AppKit::NSHorizontalDirection.AppKit::Set { fatalError("not implemented") }
+    public static var all: AppKit::NSHorizontalDirection.AppKit::Set { fatalError("not implemented") }
+    public init(_ direction: AppKit::NSHorizontalDirection) { fatalError("not implemented") }
+    @available(macOS 15.0, macCatalyst 18.0, *)
+    public typealias ArrayLiteralElement = AppKit::NSHorizontalDirection.AppKit::Set.AppKit::Element
+  }
+  public init?(rawValue: Swift::Int8) { fatalError("not implemented") }
+  @available(macOS 15.0, macCatalyst 18.0, *)
+  public typealias AllCases = [AppKit::NSHorizontalDirection]
+  @available(macOS 15.0, macCatalyst 18.0, *)
+  public typealias RawValue = Swift::Int8
+  nonisolated public static var allCases: [AppKit::NSHorizontalDirection] {
+    get { fatalError("not implemented") }
+  }
+  public var rawValue: Swift::Int8 {
+    get { fatalError("not implemented") }
+  }
+}
+extension AppKit::NSHorizontalDirection.AppKit::Set {
+  @available(macCatalyst 18.0, macOS 15.0, *)
+  public func contains(_ member: AppKit::NSHorizontalDirection) -> Swift::Bool { fatalError("not implemented") }
+  @available(macCatalyst 18.0, macOS 15.0, *)
+  @discardableResult
+  public mutating func insert(_ newMember: __owned AppKit::NSHorizontalDirection) -> (inserted: Swift::Bool, memberAfterInsert: AppKit::NSHorizontalDirection) { fatalError("not implemented") }
+  @available(macCatalyst 18.0, macOS 15.0, *)
+  @discardableResult
+  public mutating func remove(_ member: AppKit::NSHorizontalDirection) -> AppKit::NSHorizontalDirection? { fatalError("not implemented") }
+  @available(macCatalyst 18.0, macOS 15.0, *)
+  @discardableResult
+  public mutating func update(with newMember: __owned AppKit::NSHorizontalDirection) -> AppKit::NSHorizontalDirection? { fatalError("not implemented") }
+}
+extension AppKit::NSHorizontalDirection {
+  @available(macOS 15.0, *)
+  public static func leading(relativeTo layoutDirection: AppKit::NSUserInterfaceLayoutDirection) -> AppKit::NSHorizontalDirection { fatalError("not implemented") }
+  @available(macOS 15.0, *)
+  public static func trailing(relativeTo layoutDirection: AppKit::NSUserInterfaceLayoutDirection) -> AppKit::NSHorizontalDirection { fatalError("not implemented") }
+}
+@available(macCatalyst 18.0, macOS 15.0, *)
+@frozen public enum NSVerticalDirection : Swift::Int8, Swift::CaseIterable, Swift::Codable {
+  case up
+  case down
+  @frozen public struct Set : Swift::OptionSet, Swift::Equatable, Swift::Hashable {
+    public typealias Element = AppKit::NSVerticalDirection.AppKit::Set
+    public typealias RawValue = Swift::Int8
+    public var rawValue: AppKit::NSVerticalDirection.AppKit::Set.AppKit::RawValue { fatalError("not implemented") }
+    public init(rawValue: AppKit::NSVerticalDirection.AppKit::Set.AppKit::RawValue) { fatalError("not implemented") }
+    public static var up: AppKit::NSVerticalDirection.AppKit::Set { fatalError("not implemented") }
+    public static var down: AppKit::NSVerticalDirection.AppKit::Set { fatalError("not implemented") }
+    public static var all: AppKit::NSVerticalDirection.AppKit::Set { fatalError("not implemented") }
+    public init(_ direction: AppKit::NSVerticalDirection) { fatalError("not implemented") }
+    @available(macOS 15.0, macCatalyst 18.0, *)
+    public typealias ArrayLiteralElement = AppKit::NSVerticalDirection.AppKit::Set.AppKit::Element
+  }
+  public init?(rawValue: Swift::Int8) { fatalError("not implemented") }
+  @available(macOS 15.0, macCatalyst 18.0, *)
+  public typealias AllCases = [AppKit::NSVerticalDirection]
+  @available(macOS 15.0, macCatalyst 18.0, *)
+  public typealias RawValue = Swift::Int8
+  nonisolated public static var allCases: [AppKit::NSVerticalDirection] {
+    get { fatalError("not implemented") }
+  }
+  public var rawValue: Swift::Int8 {
+    get { fatalError("not implemented") }
+  }
+}
+extension AppKit::NSVerticalDirection.AppKit::Set {
+  @available(macCatalyst 18.0, macOS 15.0, *)
+  public func contains(_ member: AppKit::NSVerticalDirection) -> Swift::Bool { fatalError("not implemented") }
+  @available(macCatalyst 18.0, macOS 15.0, *)
+  @discardableResult
+  public mutating func insert(_ newMember: __owned AppKit::NSVerticalDirection) -> (inserted: Swift::Bool, memberAfterInsert: AppKit::NSVerticalDirection) { fatalError("not implemented") }
+  @available(macCatalyst 18.0, macOS 15.0, *)
+  @discardableResult
+  public mutating func remove(_ member: AppKit::NSVerticalDirection) -> AppKit::NSVerticalDirection? { fatalError("not implemented") }
+  @available(macCatalyst 18.0, macOS 15.0, *)
+  @discardableResult
+  public mutating func update(with newMember: __owned AppKit::NSVerticalDirection) -> AppKit::NSVerticalDirection? { fatalError("not implemented") }
+}
+@available(macOS 14.0, *)
+extension AppKit::NSShadow : @unchecked Swift::Sendable {
+}
+@available(macOS 27.0, *)
+extension AppKit::NSTextView {
+  public struct DidBeginEditingMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var text: AppKit::NSText {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(text: AppKit::NSText) { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSText
+  }
+  public struct DidEndEditingMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public typealias Subject = AppKit::NSText
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var text: AppKit::NSText {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public var textMovement: Swift::Int? {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(text: AppKit::NSText, textMovement: Swift::Int? = nil) { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSTextView.AppKit::DidEndEditingMessage? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSTextView.AppKit::DidEndEditingMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+  public struct DidChangeMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var text: AppKit::NSText {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(text: AppKit::NSText) { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSText
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSTextView.AppKit::DidBeginEditingMessage> {
+  @_alwaysEmitIntoClient public static var didBeginEditing: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSTextView.AppKit::DidBeginEditingMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSTextView.AppKit::DidEndEditingMessage> {
+  @_alwaysEmitIntoClient public static var didEndEditing: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSTextView.AppKit::DidEndEditingMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSTextView.AppKit::DidChangeMessage> {
+  @_alwaysEmitIntoClient public static var didChange: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSTextView.AppKit::DidChangeMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension AppKit::NSScrollView {
+  public struct WillStartLiveMagnifyMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var scrollView: AppKit::NSScrollView {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(scrollView: AppKit::NSScrollView) { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSScrollView
+  }
+  public struct DidEndLiveMagnifyMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var scrollView: AppKit::NSScrollView {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(scrollView: AppKit::NSScrollView) { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSScrollView
+  }
+  public struct WillStartLiveScrollMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var scrollView: AppKit::NSScrollView {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(scrollView: AppKit::NSScrollView) { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSScrollView
+  }
+  public struct DidLiveScrollMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var scrollView: AppKit::NSScrollView {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(scrollView: AppKit::NSScrollView) { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSScrollView
+  }
+  public struct DidEndLiveScrollMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var scrollView: AppKit::NSScrollView {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(scrollView: AppKit::NSScrollView) { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSScrollView
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSScrollView.AppKit::WillStartLiveMagnifyMessage> {
+  @_alwaysEmitIntoClient public static var willStartLiveMagnify: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSScrollView.AppKit::WillStartLiveMagnifyMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSScrollView.AppKit::DidEndLiveMagnifyMessage> {
+  @_alwaysEmitIntoClient public static var didEndLiveMagnify: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSScrollView.AppKit::DidEndLiveMagnifyMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSScrollView.AppKit::WillStartLiveScrollMessage> {
+  @_alwaysEmitIntoClient public static var willStartLiveScroll: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSScrollView.AppKit::WillStartLiveScrollMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSScrollView.AppKit::DidLiveScrollMessage> {
+  @_alwaysEmitIntoClient public static var didLiveScroll: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSScrollView.AppKit::DidLiveScrollMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSScrollView.AppKit::DidEndLiveScrollMessage> {
+  @_alwaysEmitIntoClient public static var didEndLiveScroll: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSScrollView.AppKit::DidEndLiveScrollMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 26.0, *)
+extension AppKit::NSView {
+  public struct LayoutRegion : Swift::Hashable, Swift::Equatable {
+    public enum AdaptivityAxis : Swift::Equatable {
+      case horizontal
+      case vertical
+      public static func == (a: AppKit::NSView.AppKit::LayoutRegion.AppKit::AdaptivityAxis, b: AppKit::NSView.AppKit::LayoutRegion.AppKit::AdaptivityAxis) -> Swift::Bool { fatalError("not implemented") }
+      public func hash(into hasher: inout Swift::Hasher) { fatalError("not implemented") }
+      public var hashValue: Swift::Int {
+    get { fatalError("not implemented") }
+  }
+    }
+    public static func safeArea(cornerAdaptation: AppKit::NSView.AppKit::LayoutRegion.AppKit::AdaptivityAxis? = nil) -> AppKit::NSView.AppKit::LayoutRegion { fatalError("not implemented") }
+    public static func margins(cornerAdaptation: AppKit::NSView.AppKit::LayoutRegion.AppKit::AdaptivityAxis? = nil) -> AppKit::NSView.AppKit::LayoutRegion { fatalError("not implemented") }
+    public static func == (a: AppKit::NSView.AppKit::LayoutRegion, b: AppKit::NSView.AppKit::LayoutRegion) -> Swift::Bool { fatalError("not implemented") }
+    public func hash(into hasher: inout Swift::Hasher) { fatalError("not implemented") }
+    public var hashValue: Swift::Int {
+    get { fatalError("not implemented") }
+  }
+  }
+  @_Concurrency::MainActor @preconcurrency public func layoutGuide(for region: AppKit::NSView.AppKit::LayoutRegion) -> AppKit::NSLayoutGuide { fatalError("not implemented") }
+  @_Concurrency::MainActor @preconcurrency public func edgeInsets(for region: AppKit::NSView.AppKit::LayoutRegion) -> Foundation::NSEdgeInsets { fatalError("not implemented") }
+  @_Concurrency::MainActor @preconcurrency public func rect(for region: AppKit::NSView.AppKit::LayoutRegion) -> Foundation::NSRect { fatalError("not implemented") }
+}
+@available(macOS 27.0, *)
+extension AppKit::NSTextView {
+  public struct WillChangeNotifyingTextViewMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public typealias Subject = AppKit::NSTextView
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var textView: AppKit::NSTextView {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public var oldNotifyingTextView: AppKit::NSTextView? {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public var newNotifyingTextView: AppKit::NSTextView? {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(textView: AppKit::NSTextView, oldNotifyingTextView: AppKit::NSTextView? = nil, newNotifyingTextView: AppKit::NSTextView? = nil) { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSTextView.AppKit::WillChangeNotifyingTextViewMessage? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSTextView.AppKit::WillChangeNotifyingTextViewMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+  public struct DidChangeSelectionMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public typealias Subject = AppKit::NSTextView
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var textView: AppKit::NSTextView {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public var oldSelectedCharacterRange: Foundation::NSRange? {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSTextView.AppKit::DidChangeSelectionMessage? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSTextView.AppKit::DidChangeSelectionMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+  public struct DidChangeTypingAttributesMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public typealias Subject = AppKit::NSTextView
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var textView: AppKit::NSTextView {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(textView: AppKit::NSTextView) { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSTextView.AppKit::DidChangeTypingAttributesMessage? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSTextView.AppKit::DidChangeTypingAttributesMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSTextView.AppKit::WillChangeNotifyingTextViewMessage> {
+  @_alwaysEmitIntoClient public static var willChangeNotifyingTextView: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSTextView.AppKit::WillChangeNotifyingTextViewMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSTextView.AppKit::DidChangeSelectionMessage> {
+  @_alwaysEmitIntoClient public static var didChangeSelection: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSTextView.AppKit::DidChangeSelectionMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSTextView.AppKit::DidChangeTypingAttributesMessage> {
+  @_alwaysEmitIntoClient public static var didChangeTypingAttributes: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSTextView.AppKit::DidChangeTypingAttributesMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(swift 5.1)
+@available(macOS 12, *)
+public protocol NSViewInvalidating {
+  func invalidate(view: AppKit::NSView)
+}
+extension AppKit::NSView {
+  @available(swift 5.1)
+  @available(macOS 12, *)
+  @propertyWrapper public struct Invalidating<Value, InvalidationType> where Value : Swift::Equatable, InvalidationType : AppKit::NSViewInvalidating {
+    @available(*, unavailable, message: "@NSView.Invalidating can only be used on subclasses of NSView")
+    public var wrappedValue: Value {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(wrappedValue: Value, _ invalidation: InvalidationType) { fatalError("not implemented") }
+    public init<InvalidationType1, InvalidationType2>(wrappedValue: Value, _ invalidation1: InvalidationType1, _ invalidation2: InvalidationType2) where InvalidationType == AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<InvalidationType1, InvalidationType2>, InvalidationType1 : AppKit::NSViewInvalidating, InvalidationType2 : AppKit::NSViewInvalidating { fatalError("not implemented") }
+    public init<InvalidationType1, InvalidationType2, InvalidationType3>(wrappedValue: Value, _ invalidation1: InvalidationType1, _ invalidation2: InvalidationType2, _ invalidation3: InvalidationType3) where InvalidationType == AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<InvalidationType1, InvalidationType2>, InvalidationType3>, InvalidationType1 : AppKit::NSViewInvalidating, InvalidationType2 : AppKit::NSViewInvalidating, InvalidationType3 : AppKit::NSViewInvalidating { fatalError("not implemented") }
+    public init<InvalidationType1, InvalidationType2, InvalidationType3, InvalidationType4>(wrappedValue: Value, _ invalidation1: InvalidationType1, _ invalidation2: InvalidationType2, _ invalidation3: InvalidationType3, _ invalidation4: InvalidationType4) where InvalidationType == AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<InvalidationType1, InvalidationType2>, AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<InvalidationType3, InvalidationType4>>, InvalidationType1 : AppKit::NSViewInvalidating, InvalidationType2 : AppKit::NSViewInvalidating, InvalidationType3 : AppKit::NSViewInvalidating, InvalidationType4 : AppKit::NSViewInvalidating { fatalError("not implemented") }
+    public init<InvalidationType1, InvalidationType2, InvalidationType3, InvalidationType4, InvalidationType5>(wrappedValue: Value, _ invalidation1: InvalidationType1, _ invalidation2: InvalidationType2, _ invalidation3: InvalidationType3, _ invalidation4: InvalidationType4, _ invalidation5: InvalidationType5) where InvalidationType == AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<InvalidationType1, InvalidationType2>, AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<InvalidationType3, InvalidationType4>>, InvalidationType5>, InvalidationType1 : AppKit::NSViewInvalidating, InvalidationType2 : AppKit::NSViewInvalidating, InvalidationType3 : AppKit::NSViewInvalidating, InvalidationType4 : AppKit::NSViewInvalidating, InvalidationType5 : AppKit::NSViewInvalidating { fatalError("not implemented") }
+    public init<InvalidationType1, InvalidationType2, InvalidationType3, InvalidationType4, InvalidationType5, InvalidationType6>(wrappedValue: Value, _ invalidation1: InvalidationType1, _ invalidation2: InvalidationType2, _ invalidation3: InvalidationType3, _ invalidation4: InvalidationType4, _ invalidation5: InvalidationType5, _ invalidation6: InvalidationType6) where InvalidationType == AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<InvalidationType1, InvalidationType2>, AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<InvalidationType3, InvalidationType4>>, AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<InvalidationType5, InvalidationType6>>, InvalidationType1 : AppKit::NSViewInvalidating, InvalidationType2 : AppKit::NSViewInvalidating, InvalidationType3 : AppKit::NSViewInvalidating, InvalidationType4 : AppKit::NSViewInvalidating, InvalidationType5 : AppKit::NSViewInvalidating, InvalidationType6 : AppKit::NSViewInvalidating { fatalError("not implemented") }
+    public init<InvalidationType1, InvalidationType2, InvalidationType3, InvalidationType4, InvalidationType5, InvalidationType6, InvalidationType7>(wrappedValue: Value, _ invalidation1: InvalidationType1, _ invalidation2: InvalidationType2, _ invalidation3: InvalidationType3, _ invalidation4: InvalidationType4, _ invalidation5: InvalidationType5, _ invalidation6: InvalidationType6, _ invalidation7: InvalidationType7) where InvalidationType == AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<InvalidationType1, InvalidationType2>, AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<InvalidationType3, InvalidationType4>>, AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<InvalidationType5, InvalidationType6>, InvalidationType7>>, InvalidationType1 : AppKit::NSViewInvalidating, InvalidationType2 : AppKit::NSViewInvalidating, InvalidationType3 : AppKit::NSViewInvalidating, InvalidationType4 : AppKit::NSViewInvalidating, InvalidationType5 : AppKit::NSViewInvalidating, InvalidationType6 : AppKit::NSViewInvalidating, InvalidationType7 : AppKit::NSViewInvalidating { fatalError("not implemented") }
+    public init<InvalidationType1, InvalidationType2, InvalidationType3, InvalidationType4, InvalidationType5, InvalidationType6, InvalidationType7, InvalidationType8>(wrappedValue: Value, _ invalidation1: InvalidationType1, _ invalidation2: InvalidationType2, _ invalidation3: InvalidationType3, _ invalidation4: InvalidationType4, _ invalidation5: InvalidationType5, _ invalidation6: InvalidationType6, _ invalidation7: InvalidationType7, _ invalidation8: InvalidationType8) where InvalidationType == AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<InvalidationType1, InvalidationType2>, AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<InvalidationType3, InvalidationType4>>, AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<InvalidationType5, InvalidationType6>, AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<InvalidationType7, InvalidationType8>>>, InvalidationType1 : AppKit::NSViewInvalidating, InvalidationType2 : AppKit::NSViewInvalidating, InvalidationType3 : AppKit::NSViewInvalidating, InvalidationType4 : AppKit::NSViewInvalidating, InvalidationType5 : AppKit::NSViewInvalidating, InvalidationType6 : AppKit::NSViewInvalidating, InvalidationType7 : AppKit::NSViewInvalidating, InvalidationType8 : AppKit::NSViewInvalidating { fatalError("not implemented") }
+    public init<InvalidationType1, InvalidationType2, InvalidationType3, InvalidationType4, InvalidationType5, InvalidationType6, InvalidationType7, InvalidationType8, InvalidationType9>(wrappedValue: Value, _ invalidation1: InvalidationType1, _ invalidation2: InvalidationType2, _ invalidation3: InvalidationType3, _ invalidation4: InvalidationType4, _ invalidation5: InvalidationType5, _ invalidation6: InvalidationType6, _ invalidation7: InvalidationType7, _ invalidation8: InvalidationType8, _ invalidation9: InvalidationType9) where InvalidationType == AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<InvalidationType1, InvalidationType2>, AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<InvalidationType3, InvalidationType4>>, AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<InvalidationType5, InvalidationType6>, AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<InvalidationType7, InvalidationType8>>>, InvalidationType9>, InvalidationType1 : AppKit::NSViewInvalidating, InvalidationType2 : AppKit::NSViewInvalidating, InvalidationType3 : AppKit::NSViewInvalidating, InvalidationType4 : AppKit::NSViewInvalidating, InvalidationType5 : AppKit::NSViewInvalidating, InvalidationType6 : AppKit::NSViewInvalidating, InvalidationType7 : AppKit::NSViewInvalidating, InvalidationType8 : AppKit::NSViewInvalidating, InvalidationType9 : AppKit::NSViewInvalidating { fatalError("not implemented") }
+    public init<InvalidationType1, InvalidationType2, InvalidationType3, InvalidationType4, InvalidationType5, InvalidationType6, InvalidationType7, InvalidationType8, InvalidationType9, InvalidationType10>(wrappedValue: Value, _ invalidation1: InvalidationType1, _ invalidation2: InvalidationType2, _ invalidation3: InvalidationType3, _ invalidation4: InvalidationType4, _ invalidation5: InvalidationType5, _ invalidation6: InvalidationType6, _ invalidation7: InvalidationType7, _ invalidation8: InvalidationType8, _ invalidation9: InvalidationType9, _ invalidation10: InvalidationType10) where InvalidationType == AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<InvalidationType1, InvalidationType2>, AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<InvalidationType3, InvalidationType4>>, AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<InvalidationType5, InvalidationType6>, AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<InvalidationType7, InvalidationType8>>>, AppKit::NSView.AppKit::Invalidations.AppKit::Tuple<InvalidationType9, InvalidationType10>>, InvalidationType1 : AppKit::NSViewInvalidating, InvalidationType2 : AppKit::NSViewInvalidating, InvalidationType3 : AppKit::NSViewInvalidating, InvalidationType4 : AppKit::NSViewInvalidating, InvalidationType5 : AppKit::NSViewInvalidating, InvalidationType6 : AppKit::NSViewInvalidating, InvalidationType7 : AppKit::NSViewInvalidating, InvalidationType8 : AppKit::NSViewInvalidating, InvalidationType9 : AppKit::NSViewInvalidating, InvalidationType10 : AppKit::NSViewInvalidating { fatalError("not implemented") }
+    public static subscript<EnclosingSelf>(_enclosingInstance observed: EnclosingSelf, wrapped wrappedKeyPath: Swift::ReferenceWritableKeyPath<EnclosingSelf, Value>, storage storageKeyPath: Swift::ReferenceWritableKeyPath<EnclosingSelf, AppKit::NSView.AppKit::Invalidating<Value, InvalidationType>>) -> Value where EnclosingSelf : AppKit::NSView {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+  }
+}
+@available(swift 5.1)
+@available(macOS 12, *)
+extension AppKit::NSViewInvalidating where Self == AppKit::NSView.AppKit::Invalidations.AppKit::Display {
+  @_alwaysEmitIntoClient public static var display: AppKit::NSView.AppKit::Invalidations.AppKit::Display {
+    get { fatalError("not implemented") }
+  }
+}
+@available(swift 5.1)
+@available(macOS 12, *)
+extension AppKit::NSViewInvalidating where Self == AppKit::NSView.AppKit::Invalidations.AppKit::Layout {
+  @_alwaysEmitIntoClient public static var layout: AppKit::NSView.AppKit::Invalidations.AppKit::Layout {
+    get { fatalError("not implemented") }
+  }
+}
+@available(swift 5.1)
+@available(macOS 12, *)
+extension AppKit::NSViewInvalidating where Self == AppKit::NSView.AppKit::Invalidations.AppKit::Constraints {
+  @_alwaysEmitIntoClient public static var constraints: AppKit::NSView.AppKit::Invalidations.AppKit::Constraints {
+    get { fatalError("not implemented") }
+  }
+}
+@available(swift 5.1)
+@available(macOS 12, *)
+extension AppKit::NSViewInvalidating where Self == AppKit::NSView.AppKit::Invalidations.AppKit::IntrinsicContentSize {
+  @_alwaysEmitIntoClient public static var intrinsicContentSize: AppKit::NSView.AppKit::Invalidations.AppKit::IntrinsicContentSize {
+    get { fatalError("not implemented") }
+  }
+}
+@available(swift 5.1)
+@available(macOS 12, *)
+extension AppKit::NSViewInvalidating where Self == AppKit::NSView.AppKit::Invalidations.AppKit::RestorableState {
+  @_alwaysEmitIntoClient public static var restorableState: AppKit::NSView.AppKit::Invalidations.AppKit::RestorableState {
+    get { fatalError("not implemented") }
+  }
+}
+extension AppKit::NSView {
+  @available(swift 5.1)
+  @available(macOS 12, *)
+  public enum Invalidations {
+    public struct Display : AppKit::NSViewInvalidating {
+      public init() { fatalError("not implemented") }
+      public func invalidate(view: AppKit::NSView) { fatalError("not implemented") }
+    }
+    public struct Layout : AppKit::NSViewInvalidating {
+      public init() { fatalError("not implemented") }
+      public func invalidate(view: AppKit::NSView) { fatalError("not implemented") }
+    }
+    public struct Constraints : AppKit::NSViewInvalidating {
+      public init() { fatalError("not implemented") }
+      public func invalidate(view: AppKit::NSView) { fatalError("not implemented") }
+    }
+    public struct IntrinsicContentSize : AppKit::NSViewInvalidating {
+      public init() { fatalError("not implemented") }
+      public func invalidate(view: AppKit::NSView) { fatalError("not implemented") }
+    }
+    public struct RestorableState : AppKit::NSViewInvalidating {
+      public init() { fatalError("not implemented") }
+      public func invalidate(view: AppKit::NSView) { fatalError("not implemented") }
+    }
+    public struct Tuple<Invalidation1, Invalidation2> : AppKit::NSViewInvalidating where Invalidation1 : AppKit::NSViewInvalidating, Invalidation2 : AppKit::NSViewInvalidating {
+      public init(_ invalidation1: Invalidation1, _ invalidation2: Invalidation2) { fatalError("not implemented") }
+      public func invalidate(view: AppKit::NSView) { fatalError("not implemented") }
+    }
+  }
+}
+@available(*, unavailable)
+extension AppKit::NSView.AppKit::Invalidating : Swift::Sendable {
+}
+@available(*, unavailable)
+extension AppKit::NSView.AppKit::Invalidations : Swift::Sendable {
+}
+@available(*, unavailable)
+extension AppKit::NSView.AppKit::Invalidations.AppKit::Display : Swift::Sendable {
+}
+@available(*, unavailable)
+extension AppKit::NSView.AppKit::Invalidations.AppKit::Layout : Swift::Sendable {
+}
+@available(*, unavailable)
+extension AppKit::NSView.AppKit::Invalidations.AppKit::Constraints : Swift::Sendable {
+}
+@available(*, unavailable)
+extension AppKit::NSView.AppKit::Invalidations.AppKit::IntrinsicContentSize : Swift::Sendable {
+}
+@available(*, unavailable)
+extension AppKit::NSView.AppKit::Invalidations.AppKit::RestorableState : Swift::Sendable {
+}
+@available(*, unavailable)
+extension AppKit::NSView.AppKit::Invalidations.AppKit::Tuple : Swift::Sendable {
+}
+@available(macOS 27.0, *)
+extension AppKit::NSSpellChecker {
+  public struct DidChangeAutomaticSpellingCorrectionMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public init() { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSSpellChecker
+  }
+  public struct DidChangeAutomaticTextReplacementMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public init() { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSSpellChecker
+  }
+  public struct DidChangeAutomaticQuoteSubstitutionMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public init() { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSSpellChecker
+  }
+  public struct DidChangeAutomaticDashSubstitutionMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public init() { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSSpellChecker
+  }
+  public struct DidChangeAutomaticCapitalizationMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public init() { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSSpellChecker
+  }
+  public struct DidChangeAutomaticPeriodSubstitutionMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public init() { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSSpellChecker
+  }
+  public struct DidChangeAutomaticTextCompletionMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public init() { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSSpellChecker
+  }
+  public struct DidChangeAutomaticInlinePredictionMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public init() { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSSpellChecker
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSSpellChecker.AppKit::DidChangeAutomaticSpellingCorrectionMessage> {
+  @_alwaysEmitIntoClient public static var didChangeAutomaticSpellingCorrection: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSSpellChecker.AppKit::DidChangeAutomaticSpellingCorrectionMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSSpellChecker.AppKit::DidChangeAutomaticTextReplacementMessage> {
+  @_alwaysEmitIntoClient public static var didChangeAutomaticTextReplacement: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSSpellChecker.AppKit::DidChangeAutomaticTextReplacementMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSSpellChecker.AppKit::DidChangeAutomaticQuoteSubstitutionMessage> {
+  @_alwaysEmitIntoClient public static var didChangeAutomaticQuoteSubstitution: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSSpellChecker.AppKit::DidChangeAutomaticQuoteSubstitutionMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSSpellChecker.AppKit::DidChangeAutomaticDashSubstitutionMessage> {
+  @_alwaysEmitIntoClient public static var didChangeAutomaticDashSubstitution: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSSpellChecker.AppKit::DidChangeAutomaticDashSubstitutionMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSSpellChecker.AppKit::DidChangeAutomaticCapitalizationMessage> {
+  @_alwaysEmitIntoClient public static var didChangeAutomaticCapitalization: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSSpellChecker.AppKit::DidChangeAutomaticCapitalizationMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSSpellChecker.AppKit::DidChangeAutomaticPeriodSubstitutionMessage> {
+  @_alwaysEmitIntoClient public static var didChangeAutomaticPeriodSubstitution: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSSpellChecker.AppKit::DidChangeAutomaticPeriodSubstitutionMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSSpellChecker.AppKit::DidChangeAutomaticTextCompletionMessage> {
+  @_alwaysEmitIntoClient public static var didChangeAutomaticTextCompletion: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSSpellChecker.AppKit::DidChangeAutomaticTextCompletionMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSSpellChecker.AppKit::DidChangeAutomaticInlinePredictionMessage> {
+  @_alwaysEmitIntoClient public static var didChangeAutomaticInlinePrediction: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSSpellChecker.AppKit::DidChangeAutomaticInlinePredictionMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension AppKit::NSColorList {
+  public struct DidChangeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public typealias Subject = AppKit::NSColorList
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var colorList: AppKit::NSColorList {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(colorList: AppKit::NSColorList) { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSColorList.AppKit::DidChangeMessage? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSColorList.AppKit::DidChangeMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSColorList.AppKit::DidChangeMessage> {
+  @_alwaysEmitIntoClient public static var didChange: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSColorList.AppKit::DidChangeMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 10.15.1, *)
+public struct NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType> where SectionIdentifierType : Swift::Hashable, ItemIdentifierType : Swift::Hashable {
+  public init() { fatalError("not implemented") }
+  public var numberOfItems: Swift::Int {
+    get { fatalError("not implemented") }
+  }
+  public var numberOfSections: Swift::Int {
+    get { fatalError("not implemented") }
+  }
+  public var sectionIdentifiers: [SectionIdentifierType] {
+    get { fatalError("not implemented") }
+  }
+  public var itemIdentifiers: [ItemIdentifierType] {
+    get { fatalError("not implemented") }
+  }
+  public func numberOfItems(inSection identifier: SectionIdentifierType) -> Swift::Int { fatalError("not implemented") }
+  public func itemIdentifiers(inSection identifier: SectionIdentifierType) -> [ItemIdentifierType] { fatalError("not implemented") }
+  public func sectionIdentifier(containingItem identifier: ItemIdentifierType) -> SectionIdentifierType? { fatalError("not implemented") }
+  public func indexOfItem(_ identifier: ItemIdentifierType) -> Swift::Int? { fatalError("not implemented") }
+  public func indexOfSection(_ identifier: SectionIdentifierType) -> Swift::Int? { fatalError("not implemented") }
+  public mutating func appendItems(_ identifiers: [ItemIdentifierType], toSection sectionIdentifier: SectionIdentifierType? = nil) { fatalError("not implemented") }
+  public mutating func insertItems(_ identifiers: [ItemIdentifierType], beforeItem beforeIdentifier: ItemIdentifierType) { fatalError("not implemented") }
+  public mutating func insertItems(_ identifiers: [ItemIdentifierType], afterItem afterIdentifier: ItemIdentifierType) { fatalError("not implemented") }
+  public mutating func deleteItems(_ identifiers: [ItemIdentifierType]) { fatalError("not implemented") }
+  public mutating func deleteAllItems() { fatalError("not implemented") }
+  public mutating func moveItem(_ identifier: ItemIdentifierType, beforeItem toIdentifier: ItemIdentifierType) { fatalError("not implemented") }
+  public mutating func moveItem(_ identifier: ItemIdentifierType, afterItem toIdentifier: ItemIdentifierType) { fatalError("not implemented") }
+  public mutating func reloadItems(_ identifiers: [ItemIdentifierType]) { fatalError("not implemented") }
+  public mutating func appendSections(_ identifiers: [SectionIdentifierType]) { fatalError("not implemented") }
+  public mutating func insertSections(_ identifiers: [SectionIdentifierType], beforeSection toIdentifier: SectionIdentifierType) { fatalError("not implemented") }
+  public mutating func insertSections(_ identifiers: [SectionIdentifierType], afterSection toIdentifier: SectionIdentifierType) { fatalError("not implemented") }
+  public mutating func deleteSections(_ identifiers: [SectionIdentifierType]) { fatalError("not implemented") }
+  public mutating func moveSection(_ identifier: SectionIdentifierType, beforeSection toIdentifier: SectionIdentifierType) { fatalError("not implemented") }
+  public mutating func moveSection(_ identifier: SectionIdentifierType, afterSection toIdentifier: SectionIdentifierType) { fatalError("not implemented") }
+  public mutating func reloadSections(_ identifiers: [SectionIdentifierType]) { fatalError("not implemented") }
+}
+@available(macOS 10.15.1, *)
+extension AppKit::NSDiffableDataSourceSnapshot : Swift::_ObjectiveCBridgeable {
+  @_semantics("convertToObjectiveC") public func _bridgeToObjectiveC() -> AppKit::NSDiffableDataSourceSnapshotReference { fatalError("not implemented") }
+  public static func _forceBridgeFromObjectiveC(_ input: AppKit::NSDiffableDataSourceSnapshotReference, result: inout AppKit::NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType>?) { fatalError("not implemented") }
+  public static func _conditionallyBridgeFromObjectiveC(_ input: AppKit::NSDiffableDataSourceSnapshotReference, result: inout AppKit::NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType>?) -> Swift::Bool { fatalError("not implemented") }
+  @_effects(readonly) public static func _unconditionallyBridgeFromObjectiveC(_ snapshot: AppKit::NSDiffableDataSourceSnapshotReference?) -> AppKit::NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType> { fatalError("not implemented") }
+  @available(macOS 10.15.1, *)
+  public typealias _ObjectiveCType = AppKit::NSDiffableDataSourceSnapshotReference
+}
+@available(macOS 27.0, *)
+extension AppKit::NSScreen {
+  public struct ColorSpaceDidChangeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public typealias Subject = AppKit::NSScreen
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var screen: AppKit::NSScreen {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(screen: AppKit::NSScreen) { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSScreen.AppKit::ColorSpaceDidChangeMessage? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSScreen.AppKit::ColorSpaceDidChangeMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSScreen.AppKit::ColorSpaceDidChangeMessage> {
+  @_alwaysEmitIntoClient public static var colorSpaceDidChange: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSScreen.AppKit::ColorSpaceDidChangeMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension AppKit::NSOutlineView {
+  public struct SelectionDidChangeMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var outlineView: AppKit::NSOutlineView {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(outlineView: AppKit::NSOutlineView) { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSOutlineView
+  }
+  public struct ColumnDidMoveMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public typealias Subject = AppKit::NSOutlineView
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var outlineView: AppKit::NSOutlineView {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public var oldColumn: Swift::Int {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public var newColumn: Swift::Int {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(outlineView: AppKit::NSOutlineView, oldColumn: Swift::Int, newColumn: Swift::Int) { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSOutlineView.AppKit::ColumnDidMoveMessage? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSOutlineView.AppKit::ColumnDidMoveMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+  public struct ColumnDidResizeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public typealias Subject = AppKit::NSOutlineView
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var outlineView: AppKit::NSOutlineView {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public var tableColumn: AppKit::NSTableColumn {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public var oldWidth: CoreFoundation::CGFloat {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(outlineView: AppKit::NSOutlineView, tableColumn: AppKit::NSTableColumn, oldWidth: CoreFoundation::CGFloat) { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSOutlineView.AppKit::ColumnDidResizeMessage? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSOutlineView.AppKit::ColumnDidResizeMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+  public struct SelectionIsChangingMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var outlineView: AppKit::NSOutlineView {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(outlineView: AppKit::NSOutlineView) { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSOutlineView
+  }
+  public struct ItemWillExpandMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var outlineView: AppKit::NSOutlineView {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public var item: Any {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(outlineView: AppKit::NSOutlineView, item: Any) { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSOutlineView
+  }
+  public struct ItemDidExpandMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var outlineView: AppKit::NSOutlineView {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public var item: Any {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(outlineView: AppKit::NSOutlineView, item: Any) { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSOutlineView
+  }
+  public struct ItemWillCollapseMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var outlineView: AppKit::NSOutlineView {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public var item: Any {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(outlineView: AppKit::NSOutlineView, item: Any) { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSOutlineView
+  }
+  public struct ItemDidCollapseMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var outlineView: AppKit::NSOutlineView {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public var item: Any {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(outlineView: AppKit::NSOutlineView, item: Any) { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSOutlineView
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSOutlineView.AppKit::SelectionDidChangeMessage> {
+  @_alwaysEmitIntoClient public static var selectionDidChange: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSOutlineView.AppKit::SelectionDidChangeMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSOutlineView.AppKit::ColumnDidMoveMessage> {
+  @_alwaysEmitIntoClient public static var columnDidMove: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSOutlineView.AppKit::ColumnDidMoveMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSOutlineView.AppKit::ColumnDidResizeMessage> {
+  @_alwaysEmitIntoClient public static var columnDidResize: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSOutlineView.AppKit::ColumnDidResizeMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSOutlineView.AppKit::SelectionIsChangingMessage> {
+  @_alwaysEmitIntoClient public static var selectionIsChanging: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSOutlineView.AppKit::SelectionIsChangingMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSOutlineView.AppKit::ItemWillExpandMessage> {
+  @_alwaysEmitIntoClient public static var itemWillExpand: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSOutlineView.AppKit::ItemWillExpandMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSOutlineView.AppKit::ItemDidExpandMessage> {
+  @_alwaysEmitIntoClient public static var itemDidExpand: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSOutlineView.AppKit::ItemDidExpandMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSOutlineView.AppKit::ItemWillCollapseMessage> {
+  @_alwaysEmitIntoClient public static var itemWillCollapse: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSOutlineView.AppKit::ItemWillCollapseMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSOutlineView.AppKit::ItemDidCollapseMessage> {
+  @_alwaysEmitIntoClient public static var itemDidCollapse: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSOutlineView.AppKit::ItemDidCollapseMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macCatalyst 18.0, macOS 15.0, *)
+extension AppKit::NSCursor {
+  public class func columnResize(directions: AppKit::NSHorizontalDirection.AppKit::Set) -> AppKit::NSCursor { fatalError("not implemented") }
+  public class func rowResize(directions: AppKit::NSVerticalDirection.AppKit::Set) -> AppKit::NSCursor { fatalError("not implemented") }
+  public enum FrameResizeDirection : Swift::Int8, Swift::CaseIterable {
+    case inward
+    case outward
+    public struct Set : Swift::OptionSet, Swift::Equatable, Swift::Hashable {
+      public typealias Element = AppKit::NSCursor.AppKit::FrameResizeDirection.AppKit::Set
+      public typealias RawValue = Swift::Int8
+      public var rawValue: AppKit::NSCursor.AppKit::FrameResizeDirection.AppKit::Set.AppKit::RawValue { fatalError("not implemented") }
+      public init(rawValue: AppKit::NSCursor.AppKit::FrameResizeDirection.AppKit::Set.AppKit::RawValue) { fatalError("not implemented") }
+      public static var inward: AppKit::NSCursor.AppKit::FrameResizeDirection.AppKit::Set { fatalError("not implemented") }
+      public static var outward: AppKit::NSCursor.AppKit::FrameResizeDirection.AppKit::Set { fatalError("not implemented") }
+      public static var all: AppKit::NSCursor.AppKit::FrameResizeDirection.AppKit::Set { fatalError("not implemented") }
+      public init(_ direction: AppKit::NSCursor.AppKit::FrameResizeDirection) { fatalError("not implemented") }
+      @available(macOS 15.0, macCatalyst 18.0, *)
+      public typealias ArrayLiteralElement = AppKit::NSCursor.AppKit::FrameResizeDirection.AppKit::Set.AppKit::Element
+    }
+    public init?(rawValue: Swift::Int8) { fatalError("not implemented") }
+    @available(macOS 15.0, macCatalyst 18.0, *)
+    public typealias AllCases = [AppKit::NSCursor.AppKit::FrameResizeDirection]
+    @available(macOS 15.0, macCatalyst 18.0, *)
+    public typealias RawValue = Swift::Int8
+    nonisolated public static var allCases: [AppKit::NSCursor.AppKit::FrameResizeDirection] {
+    get { fatalError("not implemented") }
+  }
+    public var rawValue: Swift::Int8 {
+    get { fatalError("not implemented") }
+  }
+  }
+  public class func frameResize(position: AppKit::NSCursor.AppKit::FrameResizePosition, directions: AppKit::NSCursor.AppKit::FrameResizeDirection.AppKit::Set) -> AppKit::NSCursor { fatalError("not implemented") }
+}
+extension AppKit::NSCursor.AppKit::FrameResizeDirection.AppKit::Set {
+  @available(macCatalyst 18.0, macOS 15.0, *)
+  public func contains(_ member: AppKit::NSCursor.AppKit::FrameResizeDirection) -> Swift::Bool { fatalError("not implemented") }
+  @available(macCatalyst 18.0, macOS 15.0, *)
+  @discardableResult
+  public mutating func insert(_ newMember: __owned AppKit::NSCursor.AppKit::FrameResizeDirection) -> (inserted: Swift::Bool, memberAfterInsert: AppKit::NSCursor.AppKit::FrameResizeDirection) { fatalError("not implemented") }
+  @available(macCatalyst 18.0, macOS 15.0, *)
+  @discardableResult
+  public mutating func remove(_ member: AppKit::NSCursor.AppKit::FrameResizeDirection) -> AppKit::NSCursor.AppKit::FrameResizeDirection? { fatalError("not implemented") }
+  @available(macCatalyst 18.0, macOS 15.0, *)
+  @discardableResult
+  public mutating func update(with newMember: __owned AppKit::NSCursor.AppKit::FrameResizeDirection) -> AppKit::NSCursor.AppKit::FrameResizeDirection? { fatalError("not implemented") }
+}
+@available(macCatalyst 18.0, macOS 15.0, *)
+extension AppKit::NSCursor.AppKit::FrameResizePosition : Swift::CaseIterable {
+  public static var allCases: [AppKit::NSCursor.AppKit::FrameResizePosition] {
+    get { fatalError("not implemented") }
+  }
+  @available(macOS 15.0, macCatalyst 18.0, *)
+  public typealias AllCases = [AppKit::NSCursor.AppKit::FrameResizePosition]
+}
+extension AppKit::NSCursor.AppKit::FrameResizePosition {
+  @available(macOS 15.0, *)
+  public static func leading(relativeTo layoutDirection: AppKit::NSUserInterfaceLayoutDirection) -> AppKit::NSCursor.AppKit::FrameResizePosition { fatalError("not implemented") }
+  @available(macOS 15.0, *)
+  public static func trailing(relativeTo layoutDirection: AppKit::NSUserInterfaceLayoutDirection) -> AppKit::NSCursor.AppKit::FrameResizePosition { fatalError("not implemented") }
+  @available(macOS 15.0, *)
+  public static func topLeading(relativeTo layoutDirection: AppKit::NSUserInterfaceLayoutDirection) -> AppKit::NSCursor.AppKit::FrameResizePosition { fatalError("not implemented") }
+  @available(macOS 15.0, *)
+  public static func topTrailing(relativeTo layoutDirection: AppKit::NSUserInterfaceLayoutDirection) -> AppKit::NSCursor.AppKit::FrameResizePosition { fatalError("not implemented") }
+  @available(macOS 15.0, *)
+  public static func bottomLeading(relativeTo layoutDirection: AppKit::NSUserInterfaceLayoutDirection) -> AppKit::NSCursor.AppKit::FrameResizePosition { fatalError("not implemented") }
+  @available(macOS 15.0, *)
+  public static func bottomTrailing(relativeTo layoutDirection: AppKit::NSUserInterfaceLayoutDirection) -> AppKit::NSCursor.AppKit::FrameResizePosition { fatalError("not implemented") }
+}
+@available(macOS 10.9, *)
+extension AppKit::NSCursor : Swift::__DefaultCustomPlaygroundQuickLookable {
+  @available(*, deprecated, message: "NSCursor._defaultCustomPlaygroundQuickLook will be removed in a future Swift version")
+  public var _defaultCustomPlaygroundQuickLook: Swift::PlaygroundQuickLook {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 10.9, *)
+public func NSApplicationMain(_ argc: Swift::Int32, _ argv: Swift::UnsafeMutablePointer<Swift::UnsafeMutablePointer<Swift::CChar>?>) -> Swift::Int32 { fatalError("not implemented") }
+extension AppKit::NSApplicationDelegate {
+  @_alwaysEmitIntoClient public static func main() { fatalError("not implemented") }
+}
+extension AppKit::NSApplication {
+  @available(swift 4)
+  @available(macOS 10.9, *)
+  @_Concurrency::MainActor @preconcurrency public static func loadApplication() { fatalError("not implemented") }
+}
+extension AppKit::NSApplication {
+  @available(macOS 26.0, *)
+  public struct ShouldBeginSuppressingHighDynamicRangeContent : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public typealias Subject = AppKit::NSApplication
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSApplication.AppKit::ShouldBeginSuppressingHighDynamicRangeContent? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSApplication.AppKit::ShouldBeginSuppressingHighDynamicRangeContent) -> Foundation::Notification { fatalError("not implemented") }
+  }
+  @available(macOS 26.0, *)
+  public struct ShouldEndSuppressingHighDynamicRangeContent : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public typealias Subject = AppKit::NSApplication
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSApplication.AppKit::ShouldEndSuppressingHighDynamicRangeContent? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSApplication.AppKit::ShouldEndSuppressingHighDynamicRangeContent) -> Foundation::Notification { fatalError("not implemented") }
+  }
+}
+@available(macOS 26.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSApplication.AppKit::ShouldBeginSuppressingHighDynamicRangeContent> {
+  @available(macOS 26.0, *)
+  public static var shouldBeginSuppressingHighDynamicRangeContent: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSApplication.AppKit::ShouldBeginSuppressingHighDynamicRangeContent> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 26.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSApplication.AppKit::ShouldEndSuppressingHighDynamicRangeContent> {
+  @available(macOS 26.0, *)
+  public static var shouldEndSuppressingHighDynamicRangeContent: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSApplication.AppKit::ShouldEndSuppressingHighDynamicRangeContent> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 10.9, *)
+extension AppKit::NSAppKitVersion {
+  @available(*, deprecated, renamed: "macOS10_14")
+  public static var number10_14: AppKit::NSAppKitVersion {
+    get { fatalError("not implemented") }
+  }
+  @available(*, deprecated, renamed: "macOS10_14_1")
+  public static var number10_14_1: AppKit::NSAppKitVersion {
+    get { fatalError("not implemented") }
+  }
+  @available(*, deprecated, renamed: "macOS10_14_2")
+  public static var number10_14_2: AppKit::NSAppKitVersion {
+    get { fatalError("not implemented") }
+  }
+  @available(*, deprecated, renamed: "macOS10_14_3")
+  public static var number10_14_3: AppKit::NSAppKitVersion {
+    get { fatalError("not implemented") }
+  }
+  @available(*, deprecated, renamed: "macOS10_14_4")
+  public static var number10_14_4: AppKit::NSAppKitVersion {
+    get { fatalError("not implemented") }
+  }
+  @available(*, deprecated, renamed: "macOS10_14_5")
+  public static var number10_14_5: AppKit::NSAppKitVersion {
+    get { fatalError("not implemented") }
+  }
+  @available(*, deprecated, renamed: "macOS10_15")
+  public static var number10_15: AppKit::NSAppKitVersion {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 11.0, *)
+open class NSTableViewDiffableDataSource<SectionIdentifierType, ItemIdentifierType> : ObjectiveC::NSObject, AppKit::NSTableViewDataSource where SectionIdentifierType : Swift::Hashable, ItemIdentifierType : Swift::Hashable {
+  public typealias CellProvider = (_ tableView: AppKit::NSTableView, _ tableColumn: AppKit::NSTableColumn, _ row: Swift::Int, _ identifier: ItemIdentifierType) -> AppKit::NSView
+  public typealias SectionHeaderViewProvider = (_ tableView: AppKit::NSTableView, _ row: Swift::Int, _ identifier: SectionIdentifierType) -> AppKit::NSView
+  public typealias RowProvider = (_ tableView: AppKit::NSTableView, _ row: Swift::Int, _ identifier: Swift::AnyHashable) -> AppKit::NSTableRowView
+  public var rowViewProvider: AppKit::NSTableViewDiffableDataSource<SectionIdentifierType, ItemIdentifierType>.AppKit::RowProvider? {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+  public var sectionHeaderViewProvider: AppKit::NSTableViewDiffableDataSource<SectionIdentifierType, ItemIdentifierType>.AppKit::SectionHeaderViewProvider? {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+  public var defaultRowAnimation: AppKit::NSTableView.AppKit::AnimationOptions {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+  public init(tableView: AppKit::NSTableView, cellProvider: @escaping AppKit::NSTableViewDiffableDataSource<SectionIdentifierType, ItemIdentifierType>.AppKit::CellProvider) { fatalError("not implemented") }
+  public func snapshot() -> AppKit::NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType> { fatalError("not implemented") }
+  public func apply(_ snapshot: AppKit::NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType>, animatingDifferences: Swift::Bool, completion: (() -> Swift::Void)? = nil) { fatalError("not implemented") }
+  public func itemIdentifier(forRow row: Swift::Int) -> ItemIdentifierType? { fatalError("not implemented") }
+  public func row(forItemIdentifier identifier: ItemIdentifierType) -> Swift::Int? { fatalError("not implemented") }
+  public func sectionIdentifier(forRow row: Swift::Int) -> SectionIdentifierType? { fatalError("not implemented") }
+  public func row(forSectionIdentifier identifier: SectionIdentifierType) -> Swift::Int? { fatalError("not implemented") }
+  @_Concurrency::MainActor @preconcurrency @objc public func numberOfRows(in tableView: AppKit::NSTableView) -> Swift::Int { fatalError("not implemented") }
+}
+@available(macOS 26.0, *)
+extension AppKit::NSWorkspace {
+  public struct DidHideApplicationMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public typealias Subject = AppKit::NSWorkspace
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var application: AppKit::NSRunningApplication {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(application: AppKit::NSRunningApplication) { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSWorkspace.AppKit::DidHideApplicationMessage? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSWorkspace.AppKit::DidHideApplicationMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+  public struct DidUnhideApplicationMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public typealias Subject = AppKit::NSWorkspace
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var application: AppKit::NSRunningApplication {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(application: AppKit::NSRunningApplication) { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSWorkspace.AppKit::DidUnhideApplicationMessage? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSWorkspace.AppKit::DidUnhideApplicationMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+  public struct WillLaunchApplicationMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public typealias Subject = AppKit::NSWorkspace
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var application: AppKit::NSRunningApplication {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(application: AppKit::NSRunningApplication) { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSWorkspace.AppKit::WillLaunchApplicationMessage? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSWorkspace.AppKit::WillLaunchApplicationMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+  public struct DidLaunchApplicationMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public typealias Subject = AppKit::NSWorkspace
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var application: AppKit::NSRunningApplication {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(application: AppKit::NSRunningApplication) { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSWorkspace.AppKit::DidLaunchApplicationMessage? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSWorkspace.AppKit::DidLaunchApplicationMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+  public struct WillSleepMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public typealias Subject = AppKit::NSWorkspace
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public init() { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSWorkspace.AppKit::WillSleepMessage? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSWorkspace.AppKit::WillSleepMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+  public struct DidWakeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public typealias Subject = AppKit::NSWorkspace
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public init() { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSWorkspace.AppKit::DidWakeMessage? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSWorkspace.AppKit::DidWakeMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+  public struct DidTerminateApplicationMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public typealias Subject = AppKit::NSWorkspace
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var application: AppKit::NSRunningApplication {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(application: AppKit::NSRunningApplication) { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSWorkspace.AppKit::DidTerminateApplicationMessage? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSWorkspace.AppKit::DidTerminateApplicationMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+  public struct DidMountVolumeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public typealias Subject = AppKit::NSWorkspace
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var localizedVolumeName: Swift::String {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public var volumeURL: Foundation::URL {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(localizedVolumeName: Swift::String, volumeURL: Foundation::URL) { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSWorkspace.AppKit::DidMountVolumeMessage? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSWorkspace.AppKit::DidMountVolumeMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+  public struct WillUnmountVolumeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public typealias Subject = AppKit::NSWorkspace
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var localizedVolumeName: Swift::String {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public var volumeURL: Foundation::URL {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(localizedVolumeName: Swift::String, volumeURL: Foundation::URL) { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSWorkspace.AppKit::WillUnmountVolumeMessage? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSWorkspace.AppKit::WillUnmountVolumeMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+  public struct DidUnmountVolumeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public typealias Subject = AppKit::NSWorkspace
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var localizedVolumeName: Swift::String {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public var volumeURL: Foundation::URL {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(localizedVolumeName: Swift::String, volumeURL: Foundation::URL) { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSWorkspace.AppKit::DidUnmountVolumeMessage? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSWorkspace.AppKit::DidUnmountVolumeMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+  public struct DidActivateApplicationMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public typealias Subject = AppKit::NSWorkspace
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var application: AppKit::NSRunningApplication {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(application: AppKit::NSRunningApplication) { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSWorkspace.AppKit::DidActivateApplicationMessage? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSWorkspace.AppKit::DidActivateApplicationMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+  public struct DidDeactivateApplicationMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public typealias Subject = AppKit::NSWorkspace
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var application: AppKit::NSRunningApplication {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(application: AppKit::NSRunningApplication) { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSWorkspace.AppKit::DidDeactivateApplicationMessage? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSWorkspace.AppKit::DidDeactivateApplicationMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+  public struct DidRenameVolumeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public typealias Subject = AppKit::NSWorkspace
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var localizedVolumeName: Swift::String {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public var volumeURL: Foundation::URL {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public var oldLocalizedVolumeName: Swift::String {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public var oldVolumeURL: Foundation::URL {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(localizedVolumeName: Swift::String, volumeURL: Foundation::URL, oldLocalizedVolumeName: Swift::String, oldVolumeURL: Foundation::URL) { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSWorkspace.AppKit::DidRenameVolumeMessage? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSWorkspace.AppKit::DidRenameVolumeMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+  public struct SessionDidBecomeActiveMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public typealias Subject = AppKit::NSWorkspace
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public init() { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSWorkspace.AppKit::SessionDidBecomeActiveMessage? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSWorkspace.AppKit::SessionDidBecomeActiveMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+  public struct SessionDidResignActiveMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public typealias Subject = AppKit::NSWorkspace
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public init() { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSWorkspace.AppKit::SessionDidResignActiveMessage? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSWorkspace.AppKit::SessionDidResignActiveMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+  public struct DidChangeFileLabelsMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public typealias Subject = AppKit::NSWorkspace
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public init() { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSWorkspace.AppKit::DidChangeFileLabelsMessage? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSWorkspace.AppKit::DidChangeFileLabelsMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+  public struct ScreensDidSleepMessage : Foundation::NotificationCenter.Foundation::AsyncMessage {
+    public typealias Subject = AppKit::NSWorkspace
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public init() { fatalError("not implemented") }
+    public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSWorkspace.AppKit::ScreensDidSleepMessage? { fatalError("not implemented") }
+    public static func makeNotification(_ message: AppKit::NSWorkspace.AppKit::ScreensDidSleepMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+  public struct ScreensDidWakeMessage : Foundation::NotificationCenter.Foundation::AsyncMessage {
+    public typealias Subject = AppKit::NSWorkspace
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public init() { fatalError("not implemented") }
+    public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSWorkspace.AppKit::ScreensDidWakeMessage? { fatalError("not implemented") }
+    public static func makeNotification(_ message: AppKit::NSWorkspace.AppKit::ScreensDidWakeMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+  public struct ActiveSpaceDidChangeMessage : Foundation::NotificationCenter.Foundation::AsyncMessage {
+    public typealias Subject = AppKit::NSWorkspace
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public init() { fatalError("not implemented") }
+    public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSWorkspace.AppKit::ActiveSpaceDidChangeMessage? { fatalError("not implemented") }
+    public static func makeNotification(_ message: AppKit::NSWorkspace.AppKit::ActiveSpaceDidChangeMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+  public struct AccessibilityDisplayOptionsDidChangeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public typealias Subject = AppKit::NSWorkspace
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public init() { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSWorkspace.AppKit::AccessibilityDisplayOptionsDidChangeMessage? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSWorkspace.AppKit::AccessibilityDisplayOptionsDidChangeMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+}
+@available(macOS 26.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWorkspace.AppKit::DidHideApplicationMessage> {
+  @_alwaysEmitIntoClient public static var didHideApplication: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWorkspace.AppKit::DidHideApplicationMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 26.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWorkspace.AppKit::DidUnhideApplicationMessage> {
+  @_alwaysEmitIntoClient public static var didUnhideApplication: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWorkspace.AppKit::DidUnhideApplicationMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 26.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWorkspace.AppKit::WillLaunchApplicationMessage> {
+  @_alwaysEmitIntoClient public static var willLaunchApplication: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWorkspace.AppKit::WillLaunchApplicationMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 26.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWorkspace.AppKit::DidLaunchApplicationMessage> {
+  @_alwaysEmitIntoClient public static var didLaunchApplication: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWorkspace.AppKit::DidLaunchApplicationMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 26.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWorkspace.AppKit::WillSleepMessage> {
+  @_alwaysEmitIntoClient public static var willSleep: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWorkspace.AppKit::WillSleepMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 26.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWorkspace.AppKit::DidWakeMessage> {
+  @_alwaysEmitIntoClient public static var didWake: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWorkspace.AppKit::DidWakeMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 26.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWorkspace.AppKit::DidTerminateApplicationMessage> {
+  @_alwaysEmitIntoClient public static var didTerminateApplication: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWorkspace.AppKit::DidTerminateApplicationMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 26.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWorkspace.AppKit::DidMountVolumeMessage> {
+  @_alwaysEmitIntoClient public static var didMountVolume: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWorkspace.AppKit::DidMountVolumeMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 26.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWorkspace.AppKit::WillUnmountVolumeMessage> {
+  @_alwaysEmitIntoClient public static var willUnmountVolume: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWorkspace.AppKit::WillUnmountVolumeMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 26.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWorkspace.AppKit::DidUnmountVolumeMessage> {
+  @_alwaysEmitIntoClient public static var didUnmountVolume: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWorkspace.AppKit::DidUnmountVolumeMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 26.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWorkspace.AppKit::DidActivateApplicationMessage> {
+  @_alwaysEmitIntoClient public static var didActivateApplication: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWorkspace.AppKit::DidActivateApplicationMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 26.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWorkspace.AppKit::DidDeactivateApplicationMessage> {
+  @_alwaysEmitIntoClient public static var didDeactivateApplication: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWorkspace.AppKit::DidDeactivateApplicationMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 26.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWorkspace.AppKit::DidRenameVolumeMessage> {
+  @_alwaysEmitIntoClient public static var didRenameVolume: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWorkspace.AppKit::DidRenameVolumeMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 26.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWorkspace.AppKit::SessionDidBecomeActiveMessage> {
+  @_alwaysEmitIntoClient public static var sessionDidBecomeActive: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWorkspace.AppKit::SessionDidBecomeActiveMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 26.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWorkspace.AppKit::SessionDidResignActiveMessage> {
+  @_alwaysEmitIntoClient public static var sessionDidResignActive: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWorkspace.AppKit::SessionDidResignActiveMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 26.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWorkspace.AppKit::DidChangeFileLabelsMessage> {
+  @_alwaysEmitIntoClient public static var didChangeFileLabels: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWorkspace.AppKit::DidChangeFileLabelsMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 26.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWorkspace.AppKit::ScreensDidSleepMessage> {
+  @_alwaysEmitIntoClient public static var screensDidSleep: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWorkspace.AppKit::ScreensDidSleepMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 26.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWorkspace.AppKit::ScreensDidWakeMessage> {
+  @_alwaysEmitIntoClient public static var screensDidWake: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWorkspace.AppKit::ScreensDidWakeMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 26.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWorkspace.AppKit::ActiveSpaceDidChangeMessage> {
+  @_alwaysEmitIntoClient public static var activeSpaceDidChange: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWorkspace.AppKit::ActiveSpaceDidChangeMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 26.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWorkspace.AppKit::AccessibilityDisplayOptionsDidChangeMessage> {
+  @_alwaysEmitIntoClient public static var accessibilityDisplayOptionsDidChange: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWorkspace.AppKit::AccessibilityDisplayOptionsDidChangeMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 14.0, *)
+extension AppKit::NSImage {
+  convenience public init(resource: DeveloperToolsSupport::ImageResource) { fatalError("not implemented") }
+}
+@available(macOS 10.9, *)
+extension AppKit::NSImage : Swift::_ExpressibleByImageLiteral {
+  @nonobjc required convenience public init(imageLiteralResourceName name: Swift::String) { fatalError("not implemented") }
+}
+public typealias _ImageLiteralType = AppKit::NSImage
+@available(macOS 14.0, *)
+extension AppKit::NSMenuItemBadge {
+  @objc dynamic public var stringValue: Swift::String? {
+    @objc get { fatalError("not implemented") }
+  }
+}
+@available(macOS 15.0, *)
+extension AppKit::NSMenuItemBadge : Swift::Codable {
+  required convenience public init(from decoder: any Swift::Decoder) throws { fatalError("not implemented") }
+  public func encode(to encoder: any Swift::Encoder) throws { fatalError("not implemented") }
+}
+@available(macOS 27.0, *)
+extension AppKit::NSApplication {
+  public struct DidBecomeActiveMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public init() { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSApplication
+  }
+  public struct DidChangeOcclusionStateMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public init() { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSApplication
+  }
+  public struct DidChangeScreenParametersMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public init() { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSApplication
+  }
+  public struct DidFinishRestoringWindowsMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public init() { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSApplication
+  }
+  public struct DidHideMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public init() { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSApplication
+  }
+  public struct DidResignActiveMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public init() { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSApplication
+  }
+  public struct DidUnhideMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public init() { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSApplication
+  }
+  public struct DidUpdateWindowsMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public init() { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSApplication
+  }
+  public struct WillBecomeActiveMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public init() { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSApplication
+  }
+  public struct WillFinishLaunchingMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public init() { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSApplication
+  }
+  public struct WillHideMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public init() { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSApplication
+  }
+  public struct WillResignActiveMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public init() { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSApplication
+  }
+  public struct WillTerminateMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public init() { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSApplication
+  }
+  public struct WillUnhideMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public init() { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSApplication
+  }
+  public struct WillUpdateWindowsMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public init() { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSApplication
+  }
+  public struct ProtectedDataDidBecomeAvailableMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public init() { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSApplication
+  }
+  public struct ProtectedDataWillBecomeUnavailableMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public init() { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSApplication
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSApplication.AppKit::DidBecomeActiveMessage> {
+  @_alwaysEmitIntoClient public static var didBecomeActive: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSApplication.AppKit::DidBecomeActiveMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSApplication.AppKit::DidChangeOcclusionStateMessage> {
+  @_alwaysEmitIntoClient public static var didChangeOcclusionState: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSApplication.AppKit::DidChangeOcclusionStateMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSApplication.AppKit::DidChangeScreenParametersMessage> {
+  @_alwaysEmitIntoClient public static var didChangeScreenParameters: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSApplication.AppKit::DidChangeScreenParametersMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSApplication.AppKit::DidFinishRestoringWindowsMessage> {
+  @_alwaysEmitIntoClient public static var didFinishRestoringWindows: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSApplication.AppKit::DidFinishRestoringWindowsMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSApplication.AppKit::DidHideMessage> {
+  @_alwaysEmitIntoClient public static var didHide: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSApplication.AppKit::DidHideMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSApplication.AppKit::DidResignActiveMessage> {
+  @_alwaysEmitIntoClient public static var didResignActive: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSApplication.AppKit::DidResignActiveMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSApplication.AppKit::DidUnhideMessage> {
+  @_alwaysEmitIntoClient public static var didUnhide: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSApplication.AppKit::DidUnhideMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSApplication.AppKit::DidUpdateWindowsMessage> {
+  @_alwaysEmitIntoClient public static var didUpdateWindows: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSApplication.AppKit::DidUpdateWindowsMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSApplication.AppKit::WillBecomeActiveMessage> {
+  @_alwaysEmitIntoClient public static var willBecomeActive: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSApplication.AppKit::WillBecomeActiveMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSApplication.AppKit::WillFinishLaunchingMessage> {
+  @_alwaysEmitIntoClient public static var willFinishLaunching: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSApplication.AppKit::WillFinishLaunchingMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSApplication.AppKit::WillHideMessage> {
+  @_alwaysEmitIntoClient public static var willHide: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSApplication.AppKit::WillHideMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSApplication.AppKit::WillResignActiveMessage> {
+  @_alwaysEmitIntoClient public static var willResignActive: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSApplication.AppKit::WillResignActiveMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSApplication.AppKit::WillTerminateMessage> {
+  @_alwaysEmitIntoClient public static var willTerminate: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSApplication.AppKit::WillTerminateMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSApplication.AppKit::WillUnhideMessage> {
+  @_alwaysEmitIntoClient public static var willUnhide: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSApplication.AppKit::WillUnhideMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSApplication.AppKit::WillUpdateWindowsMessage> {
+  @_alwaysEmitIntoClient public static var willUpdateWindows: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSApplication.AppKit::WillUpdateWindowsMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSApplication.AppKit::ProtectedDataDidBecomeAvailableMessage> {
+  @_alwaysEmitIntoClient public static var protectedDataDidBecomeAvailable: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSApplication.AppKit::ProtectedDataDidBecomeAvailableMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSApplication.AppKit::ProtectedDataWillBecomeUnavailableMessage> {
+  @_alwaysEmitIntoClient public static var protectedDataWillBecomeUnavailable: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSApplication.AppKit::ProtectedDataWillBecomeUnavailableMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 12, *)
+extension Foundation::AttributeScopes {
+  public var appKit: Foundation::AttributeScopes.AppKit::AppKitAttributes.Type {
+    get { fatalError("not implemented") }
+  }
+  public struct AppKitAttributes : Foundation::AttributeScope {
+    public var font: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::FontAttribute { fatalError("not implemented") }
+    public var paragraphStyle: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::ParagraphStyleAttribute { fatalError("not implemented") }
+    public var foregroundColor: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::ForegroundColorAttribute { fatalError("not implemented") }
+    public var backgroundColor: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::BackgroundColorAttribute { fatalError("not implemented") }
+    public var ligature: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::LigatureAttribute { fatalError("not implemented") }
+    public var kern: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::KernAttribute { fatalError("not implemented") }
+    public var tracking: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::TrackingAttribute { fatalError("not implemented") }
+    public var strikethroughStyle: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::StrikethroughStyleAttribute { fatalError("not implemented") }
+    public var underlineStyle: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::UnderlineStyleAttribute { fatalError("not implemented") }
+    public var strokeColor: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::StrokeColorAttribute { fatalError("not implemented") }
+    public var strokeWidth: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::StrokeWidthAttribute { fatalError("not implemented") }
+    public var shadow: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::ShadowAttribute { fatalError("not implemented") }
+    public var textEffect: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::TextEffectAttribute { fatalError("not implemented") }
+    public var attachment: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::AttachmentAttribute { fatalError("not implemented") }
+    public var baselineOffset: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::BaselineOffsetAttribute { fatalError("not implemented") }
+    public var underlineColor: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::UnderlineColorAttribute { fatalError("not implemented") }
+    public var strikethroughColor: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::StrikethroughColorAttribute { fatalError("not implemented") }
+    @available(macOS, introduced: 12.0, deprecated: 100000.0, message: "This attribute is not supported with TextKit 2")
+    public var obliqueness: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::ObliquenessAttribute { fatalError("not implemented") }
+    @available(macOS, introduced: 12.0, deprecated: 100000.0, message: "This attribute is not supported with TextKit 2")
+    public var expansion: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::ExpansionAttribute { fatalError("not implemented") }
+    public var toolTip: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::ToolTipAttribute { fatalError("not implemented") }
+    public var markedClauseSegment: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::MarkedClauseSegmentAttribute { fatalError("not implemented") }
+    public var superscript: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::SuperscriptAttribute { fatalError("not implemented") }
+    public var textAlternatives: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::TextAlternativesAttribute { fatalError("not implemented") }
+    public var glyphInfo: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::GlyphInfoAttribute { fatalError("not implemented") }
+    public var cursor: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::CursorAttribute { fatalError("not implemented") }
+    @available(macOS 15.0, iOS 18.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, *)
+    public var adaptiveImageGlyph: Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::AdaptiveImageGlyphAttribute { fatalError("not implemented") }
+    public var accessibility: Foundation::AttributeScopes.Accessibility::AccessibilityAttributes { fatalError("not implemented") }
+    public var foundation: Foundation::AttributeScopes.Foundation::FoundationAttributes { fatalError("not implemented") }
+    @available(macOS 12, iOS 15, tvOS 15, watchOS 8, *)
+    public typealias DecodingConfiguration = Foundation::AttributeScopeCodableConfiguration
+    @available(macOS 12, iOS 15, tvOS 15, watchOS 8, *)
+    public typealias EncodingConfiguration = Foundation::AttributeScopeCodableConfiguration
+  }
+}
+@available(macOS 12, *)
+extension Foundation::AttributeDynamicLookup {
+  @_disfavoredOverload public subscript<T>(dynamicMember keyPath: Swift::KeyPath<Foundation::AttributeScopes.AppKit::AppKitAttributes, T>) -> T where T : Foundation::AttributedStringKey {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 12, *)
+extension AppKit::NSUnderlineStyle : @retroactive Swift::Hashable {
+}
+@available(macOS 12, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes {
+  @frozen public enum FontAttribute : Foundation::CodableAttributedStringKey {
+    public typealias Value = AppKit::NSFont
+    public static var name: Swift::String { fatalError("not implemented") }
+  }
+  @frozen public enum ParagraphStyleAttribute : Foundation::CodableAttributedStringKey {
+    public typealias Value = AppKit::NSParagraphStyle
+    public static var name: Swift::String { fatalError("not implemented") }
+  }
+  @frozen public enum ForegroundColorAttribute : Foundation::CodableAttributedStringKey {
+    public typealias Value = AppKit::NSColor
+    public static var name: Swift::String { fatalError("not implemented") }
+  }
+  @frozen public enum BackgroundColorAttribute : Foundation::CodableAttributedStringKey {
+    public typealias Value = AppKit::NSColor
+    public static var name: Swift::String { fatalError("not implemented") }
+  }
+  @frozen public enum LigatureAttribute : Foundation::CodableAttributedStringKey {
+    public typealias Value = Swift::Int
+    public static var name: Swift::String { fatalError("not implemented") }
+  }
+  @frozen public enum KernAttribute : Foundation::CodableAttributedStringKey {
+    public typealias Value = CoreFoundation::CGFloat
+    public static var name: Swift::String { fatalError("not implemented") }
+  }
+  @frozen public enum TrackingAttribute : Foundation::CodableAttributedStringKey {
+    public typealias Value = CoreFoundation::CGFloat
+    public static var name: Swift::String { fatalError("not implemented") }
+  }
+  @frozen public enum StrikethroughStyleAttribute : Foundation::CodableAttributedStringKey, Foundation::ObjectiveCConvertibleAttributedStringKey {
+    public typealias Value = AppKit::NSUnderlineStyle
+    public typealias ObjectiveCValue = Foundation::NSNumber
+    public static var name: Swift::String { fatalError("not implemented") }
+    public static func encode(_ value: AppKit::NSUnderlineStyle, to encoder: any Swift::Encoder) throws { fatalError("not implemented") }
+    public static func decode(from decoder: any Swift::Decoder) throws -> AppKit::NSUnderlineStyle { fatalError("not implemented") }
+  }
+  @frozen public enum UnderlineStyleAttribute : Foundation::CodableAttributedStringKey, Foundation::ObjectiveCConvertibleAttributedStringKey {
+    public typealias Value = AppKit::NSUnderlineStyle
+    public typealias ObjectiveCValue = Foundation::NSNumber
+    public static var name: Swift::String { fatalError("not implemented") }
+    public static func encode(_ value: AppKit::NSUnderlineStyle, to encoder: any Swift::Encoder) throws { fatalError("not implemented") }
+    public static func decode(from decoder: any Swift::Decoder) throws -> AppKit::NSUnderlineStyle { fatalError("not implemented") }
+  }
+  @frozen public enum StrokeColorAttribute : Foundation::CodableAttributedStringKey {
+    public typealias Value = AppKit::NSColor
+    public static var name: Swift::String { fatalError("not implemented") }
+  }
+  @frozen public enum StrokeWidthAttribute : Foundation::CodableAttributedStringKey {
+    public typealias Value = CoreFoundation::CGFloat
+    public static var name: Swift::String { fatalError("not implemented") }
+  }
+  @frozen public enum ShadowAttribute : Foundation::CodableAttributedStringKey {
+    public typealias Value = AppKit::NSShadow
+    public static var name: Swift::String { fatalError("not implemented") }
+  }
+  @frozen public enum TextEffectAttribute : Foundation::CodableAttributedStringKey {
+    public typealias Value = Foundation::NSAttributedString.AppKit::TextEffectStyle
+    public static var name: Swift::String { fatalError("not implemented") }
+    public static func encode(_ value: Foundation::NSAttributedString.AppKit::TextEffectStyle, to encoder: any Swift::Encoder) throws { fatalError("not implemented") }
+    public static func decode(from decoder: any Swift::Decoder) throws -> Foundation::NSAttributedString.AppKit::TextEffectStyle { fatalError("not implemented") }
+  }
+  @frozen public enum AttachmentAttribute : Foundation::CodableAttributedStringKey {
+    public typealias Value = AppKit::NSTextAttachment
+    public static var name: Swift::String { fatalError("not implemented") }
+  }
+  @available(macOS 12, iOS 15, tvOS 15, watchOS 8, *)
+  @frozen public enum BaselineOffsetAttribute : Foundation::CodableAttributedStringKey {
+    public typealias Value = CoreFoundation::CGFloat
+    public static var name: Swift::String { fatalError("not implemented") }
+  }
+  @frozen public enum UnderlineColorAttribute : Foundation::CodableAttributedStringKey {
+    public typealias Value = AppKit::NSColor
+    public static var name: Swift::String { fatalError("not implemented") }
+  }
+  @frozen public enum StrikethroughColorAttribute : Foundation::CodableAttributedStringKey {
+    public typealias Value = AppKit::NSColor
+    public static var name: Swift::String { fatalError("not implemented") }
+  }
+  @available(macOS, introduced: 12.0, deprecated: 100000.0, message: "This attribute is not supported with TextKit 2")
+  @frozen public enum ObliquenessAttribute : Foundation::CodableAttributedStringKey {
+    public typealias Value = CoreFoundation::CGFloat
+    public static var name: Swift::String { fatalError("not implemented") }
+  }
+  @available(macOS, introduced: 12.0, deprecated: 100000.0, message: "This attribute is not supported with TextKit 2")
+  @frozen public enum ExpansionAttribute : Foundation::CodableAttributedStringKey {
+    public typealias Value = CoreFoundation::CGFloat
+    public static var name: Swift::String { fatalError("not implemented") }
+  }
+  @frozen public enum ToolTipAttribute : Foundation::CodableAttributedStringKey {
+    public typealias Value = Swift::String
+    public static var name: Swift::String { fatalError("not implemented") }
+  }
+  @frozen public enum MarkedClauseSegmentAttribute : Foundation::CodableAttributedStringKey {
+    public typealias Value = Swift::Int
+    public static var name: Swift::String { fatalError("not implemented") }
+  }
+  @frozen public enum SuperscriptAttribute : Foundation::CodableAttributedStringKey {
+    public typealias Value = Swift::Int
+    public static var name: Swift::String { fatalError("not implemented") }
+  }
+  @frozen public enum TextAlternativesAttribute : Foundation::CodableAttributedStringKey {
+    public typealias Value = AppKit::NSTextAlternatives
+    public static var name: Swift::String { fatalError("not implemented") }
+  }
+  @frozen public enum GlyphInfoAttribute : Foundation::CodableAttributedStringKey {
+    public typealias Value = AppKit::NSGlyphInfo
+    public static var name: Swift::String { fatalError("not implemented") }
+  }
+  @frozen public enum CursorAttribute : Foundation::AttributedStringKey {
+    public typealias Value = AppKit::NSCursor
+    public static var name: Swift::String { fatalError("not implemented") }
+  }
+}
+@available(macOS 15.0, iOS 18.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, *)
+extension Foundation::AttributedString.CoreText::AdaptiveImageGlyph {
+  public init(_ nsAdaptiveImageGlyph: AppKit::NSAdaptiveImageGlyph) { fatalError("not implemented") }
+}
+@available(macOS 15.0, iOS 18.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, *)
+extension AppKit::NSAdaptiveImageGlyph {
+  convenience public init(_ adaptiveImageGlypth: Foundation::AttributedString.CoreText::AdaptiveImageGlyph) { fatalError("not implemented") }
+}
+@available(macOS 15.0, iOS 18.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes {
+  @frozen public enum AdaptiveImageGlyphAttribute : Foundation::CodableAttributedStringKey, Foundation::ObjectiveCConvertibleAttributedStringKey, Swift::Sendable {
+    public typealias Value = Foundation::AttributedString.CoreText::AdaptiveImageGlyph
+    public typealias ObjectiveCValue = AppKit::NSAdaptiveImageGlyph
+    public static var name: Swift::String { fatalError("not implemented") }
+    public static var inheritedByAddedText: Swift::Bool {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public static var runBoundaries: Foundation::AttributedString.Foundation::AttributeRunBoundaries? {
+    get { fatalError("not implemented") }
+  }
+    public static func objectiveCValue(for value: Foundation::AttributedString.CoreText::AdaptiveImageGlyph) throws -> AppKit::NSAdaptiveImageGlyph { fatalError("not implemented") }
+    public static func value(for object: AppKit::NSAdaptiveImageGlyph) throws -> Foundation::AttributedString.CoreText::AdaptiveImageGlyph { fatalError("not implemented") }
+    public static func encode(_ value: Foundation::AttributedString.CoreText::AdaptiveImageGlyph, to encoder: any Swift::Encoder) throws { fatalError("not implemented") }
+    public static func decode(from decoder: any Swift::Decoder) throws -> Foundation::AttributedString.CoreText::AdaptiveImageGlyph { fatalError("not implemented") }
+  }
+}
+@available(macOS 14.0, *)
+extension AppKit::NSColor {
+  convenience public init(resource: DeveloperToolsSupport::ColorResource) { fatalError("not implemented") }
+}
+@available(macOS 10.9, *)
+extension AppKit::NSColor : Swift::_ExpressibleByColorLiteral {
+  @nonobjc required convenience public init(_colorLiteralRed red: Swift::Float, green: Swift::Float, blue: Swift::Float, alpha: Swift::Float) { fatalError("not implemented") }
+}
+public typealias _ColorLiteralType = AppKit::NSColor
+@available(macOS 11.0, *)
+extension Foundation::IndexPath {
+  public init(item: Swift::Int, section: Swift::Int) { fatalError("not implemented") }
+  public var item: Swift::Int {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+  public var section: Swift::Int {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+}
+@available(macOS 10.9, *)
+extension Foundation::URLResourceValues {
+  @available(macOS, introduced: 10.10, deprecated: 12.0, message: "Use the QuickLookThumbnailing framework and extension point instead")
+  public var thumbnail: AppKit::NSImage? {
+    get { fatalError("not implemented") }
+  }
+  public var labelColor: AppKit::NSColor? {
+    get { fatalError("not implemented") }
+  }
+  public var effectiveIcon: Swift::AnyObject? {
+    get { fatalError("not implemented") }
+  }
+  public var customIcon: AppKit::NSImage? {
+    get { fatalError("not implemented") }
+  }
+  @available(macOS, introduced: 10.10, deprecated: 12.0, message: "Use the QuickLookThumbnailing framework and extension point instead")
+  public var thumbnailDictionary: [Foundation::URLThumbnailDictionaryItem : AppKit::NSImage]? {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension AppKit::NSColorPanel {
+  public struct ColorDidChangeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public typealias Subject = AppKit::NSColorPanel
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var colorPanel: AppKit::NSColorPanel {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(colorPanel: AppKit::NSColorPanel) { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSColorPanel.AppKit::ColorDidChangeMessage? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSColorPanel.AppKit::ColorDidChangeMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSColorPanel.AppKit::ColorDidChangeMessage> {
+  @_alwaysEmitIntoClient public static var colorDidChange: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSColorPanel.AppKit::ColorDidChangeMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+extension AppKit::NSScreen {
+  @available(macOS 12, *)
+  public var auxiliaryTopLeftArea: Foundation::NSRect? {
+    get { fatalError("not implemented") }
+  }
+  @available(macOS 12, *)
+  public var auxiliaryTopRightArea: Foundation::NSRect? {
+    get { fatalError("not implemented") }
+  }
+  @available(macOS 26.0, *)
+  public var cgDirectDisplayID: CoreGraphics::CGDirectDisplayID? {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 26.0, *)
+public struct NSItemBadge : Swift::Equatable {
+  @available(macOS 26.0, *)
+  public static func count(_ count: Swift::Int) -> AppKit::NSItemBadge { fatalError("not implemented") }
+  @available(macOS 26.0, *)
+  public static func text(_ text: Swift::String) -> AppKit::NSItemBadge { fatalError("not implemented") }
+  @available(macOS 26.0, *)
+  public static var indicator: AppKit::NSItemBadge {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+  @available(macOS 26.0, *)
+  public var text: Swift::String {
+    get { fatalError("not implemented") }
+  }
+  @available(macOS 26.0, *)
+  public static func == (lhs: AppKit::NSItemBadge, rhs: AppKit::NSItemBadge) -> Swift::Bool { fatalError("not implemented") }
+}
+@available(macOS 27.0, *)
+extension AppKit::NSColor {
+  public struct SystemColorsDidChangeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public typealias Subject = AppKit::NSColor
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public init() { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSColor.AppKit::SystemColorsDidChangeMessage? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSColor.AppKit::SystemColorsDidChangeMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSColor.AppKit::SystemColorsDidChangeMessage> {
+  @_alwaysEmitIntoClient public static var systemColorsDidChange: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSColor.AppKit::SystemColorsDidChangeMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension AppKit::NSFont {
+  public struct FontSetChangedMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public init() { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSFont
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSFont.AppKit::FontSetChangedMessage> {
+  @_alwaysEmitIntoClient public static var fontSetChanged: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSFont.AppKit::FontSetChangedMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension AppKit::NSSplitView {
+  public struct WillResizeSubviewsMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public typealias Subject = AppKit::NSSplitView
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var splitView: AppKit::NSSplitView {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public var dividerIndex: Swift::Int? {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public var userResize: Swift::Bool {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(splitView: AppKit::NSSplitView, dividerIndex: Swift::Int? = nil, userResize: Swift::Bool? = nil) { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSSplitView.AppKit::WillResizeSubviewsMessage? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSSplitView.AppKit::WillResizeSubviewsMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+  public struct DidResizeSubviewsMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public typealias Subject = AppKit::NSSplitView
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var splitView: AppKit::NSSplitView {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public var dividerIndex: Swift::Int? {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public var userResize: Swift::Bool {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(splitView: AppKit::NSSplitView, dividerIndex: Swift::Int? = nil, userResize: Swift::Bool? = nil) { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSSplitView.AppKit::DidResizeSubviewsMessage? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSSplitView.AppKit::DidResizeSubviewsMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSSplitView.AppKit::WillResizeSubviewsMessage> {
+  @_alwaysEmitIntoClient public static var willResizeSubviews: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSSplitView.AppKit::WillResizeSubviewsMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSSplitView.AppKit::DidResizeSubviewsMessage> {
+  @_alwaysEmitIntoClient public static var didResizeSubviews: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSSplitView.AppKit::DidResizeSubviewsMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 14.0, *)
+extension AppKit::NSImage : CoreTransferable::Transferable {
+  public static var transferRepresentation: some CoreTransferable::TransferRepresentation {
+    get {
+      DataRepresentation(contentType: .tiff) { image in
+        guard let data = image.tiffRepresentation else { throw CocoaError(.fileWriteUnknown) }
+        return data
+      } importing: { data in
+        guard let image = NSImage(data: data) else { throw CocoaError(.fileReadCorruptFile) }
+        return image
+      }
+    }
+  }
+  @available(macOS 14.0, *)
+  public typealias Representation = @_opaqueReturnTypeOf("$sSo7NSImageC6AppKitE22transferRepresentationQrvpZ", 0) __
+}
+@available(macOS 14.0, *)
+extension AppKit::NSSound : CoreTransferable::Transferable {
+  public static var transferRepresentation: some CoreTransferable::TransferRepresentation {
+    get {
+      DataRepresentation(importedContentType: .audio) { data in
+        guard let sound = NSSound(data: data) else { throw CocoaError(.fileReadCorruptFile) }
+        return sound
+      }
+    }
+  }
+  @available(macOS 14.0, *)
+  public typealias Representation = @_opaqueReturnTypeOf("$sSo7NSSoundC6AppKitE22transferRepresentationQrvpZ", 0) __
+}
+@available(macOS 10.15.1, *)
+open class NSCollectionViewDiffableDataSource<SectionIdentifierType, ItemIdentifierType> : ObjectiveC::NSObject, AppKit::NSCollectionViewDataSource where SectionIdentifierType : Swift::Hashable, ItemIdentifierType : Swift::Hashable {
+  public typealias ItemProvider = (AppKit::NSCollectionView, Foundation::IndexPath, ItemIdentifierType) -> AppKit::NSCollectionViewItem?
+  public typealias SupplementaryViewProvider = (AppKit::NSCollectionView, Swift::String, Foundation::IndexPath) -> (any AppKit::NSView & AppKit::NSCollectionViewElement)?
+  public var supplementaryViewProvider: AppKit::NSCollectionViewDiffableDataSource<SectionIdentifierType, ItemIdentifierType>.AppKit::SupplementaryViewProvider? {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+  public init(collectionView: AppKit::NSCollectionView, itemProvider: @escaping AppKit::NSCollectionViewDiffableDataSource<SectionIdentifierType, ItemIdentifierType>.AppKit::ItemProvider) { fatalError("not implemented") }
+  open func apply(_ snapshot: AppKit::NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType>, animatingDifferences: Swift::Bool = true, completion: (() -> Swift::Void)? = nil) { fatalError("not implemented") }
+  open func snapshot() -> AppKit::NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType> { fatalError("not implemented") }
+  open func itemIdentifier(for indexPath: Foundation::IndexPath) -> ItemIdentifierType? { fatalError("not implemented") }
+  open func indexPath(for itemIdentifier: ItemIdentifierType) -> Foundation::IndexPath? { fatalError("not implemented") }
+  @_Concurrency::MainActor @preconcurrency @objc open func numberOfSections(in collectionView: AppKit::NSCollectionView) -> Swift::Int { fatalError("not implemented") }
+  @_Concurrency::MainActor @preconcurrency @objc open func collectionView(_ collectionView: AppKit::NSCollectionView, numberOfItemsInSection section: Swift::Int) -> Swift::Int { fatalError("not implemented") }
+  @_Concurrency::MainActor @preconcurrency @objc open func collectionView(_ collectionView: AppKit::NSCollectionView, itemForRepresentedObjectAt indexPath: Foundation::IndexPath) -> AppKit::NSCollectionViewItem { fatalError("not implemented") }
+  @_Concurrency::MainActor @preconcurrency @objc open func collectionView(_ collectionView: AppKit::NSCollectionView, viewForSupplementaryElementOfKind kind: AppKit::NSCollectionView.AppKit::SupplementaryElementKind, at indexPath: Foundation::IndexPath) -> AppKit::NSView { fatalError("not implemented") }
+  public func description() -> Swift::String { fatalError("not implemented") }
+}
+@available(macOS 27.0, *)
+extension AppKit::NSScroller {
+  public struct PreferredScrollerStyleDidChangeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public typealias Subject = AppKit::NSScroller
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public init() { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSScroller.AppKit::PreferredScrollerStyleDidChangeMessage? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSScroller.AppKit::PreferredScrollerStyleDidChangeMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSScroller.AppKit::PreferredScrollerStyleDidChangeMessage> {
+  @_alwaysEmitIntoClient public static var preferredScrollerStyleDidChange: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSScroller.AppKit::PreferredScrollerStyleDidChangeMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension AppKit::NSRuleEditor {
+  public struct RowsDidChangeMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var ruleEditor: AppKit::NSRuleEditor {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(ruleEditor: AppKit::NSRuleEditor) { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSRuleEditor
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSRuleEditor.AppKit::RowsDidChangeMessage> {
+  @_alwaysEmitIntoClient public static var rowsDidChange: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSRuleEditor.AppKit::RowsDidChangeMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension AppKit::NSImageRep {
+  public struct RegistryDidChangeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public typealias Subject = AppKit::NSImageRep
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var imageRep: AppKit::NSImageRep {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(imageRep: AppKit::NSImageRep) { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSImageRep.AppKit::RegistryDidChangeMessage? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSImageRep.AppKit::RegistryDidChangeMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSImageRep.AppKit::RegistryDidChangeMessage> {
+  @_alwaysEmitIntoClient public static var registryDidChange: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSImageRep.AppKit::RegistryDidChangeMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 10.9, *)
+extension AppKit::NSWindow.AppKit::Depth {
+  @available(swift 4)
+  public static func bestDepth(colorSpaceName: AppKit::NSColorSpaceName, bitsPerSample: Swift::Int, bitsPerPixel: Swift::Int, isPlanar: Swift::Bool) -> (AppKit::NSWindow.AppKit::Depth, isExactMatch: Swift::Bool) { fatalError("not implemented") }
+  @available(swift 4)
+  public static var availableDepths: [AppKit::NSWindow.AppKit::Depth] {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS, introduced: 10.9, deprecated: 14.0, message: "Use NSCursor.disappearingItemCursor instead")
+extension AppKit::NSAnimationEffect {
+  @available(swift 4)
+  public func show(centeredAt centerLocation: Foundation::NSPoint, size: Foundation::NSSize, completionHandler: @escaping () -> Swift::Void = { }) { fatalError("not implemented") }
+}
+@available(macOS 10.9, *)
+extension AppKit::NSSound {
+  @available(swift 4)
+  public static func beep() { fatalError("not implemented") }
+}
+@available(macOS 10.9, *)
+extension AppKit::NSView : Swift::__DefaultCustomPlaygroundQuickLookable {
+  @available(*, deprecated, message: "NSView._defaultCustomPlaygroundQuickLook will be removed in a future Swift version")
+  @_Concurrency::MainActor @preconcurrency public var _defaultCustomPlaygroundQuickLook: Swift::PlaygroundQuickLook {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 14.0, *)
+extension DeveloperToolsSupport::Preview {
+  @_Concurrency::MainActor public init(_ name: Swift::String? = nil, traits: DeveloperToolsSupport::PreviewTrait<DeveloperToolsSupport::Preview.DeveloperToolsSupport::ViewTraits>..., body: @escaping @_Concurrency::MainActor () -> AppKit::NSView) { fatalError("not implemented") }
+  @_Concurrency::MainActor public init(_ name: Swift::String? = nil, traits: DeveloperToolsSupport::PreviewTrait<DeveloperToolsSupport::Preview.DeveloperToolsSupport::ViewTraits>..., body: @escaping @_Concurrency::MainActor () -> AppKit::NSViewController) { fatalError("not implemented") }
+}
+@available(macOS 27.0, *)
+extension DeveloperToolsSupport::Preview {
+  @_Concurrency::MainActor public init<T>(_ name: Swift::String? = nil, traits: DeveloperToolsSupport::PreviewTrait<DeveloperToolsSupport::Preview.DeveloperToolsSupport::ViewTraits>..., arguments: [T], @DeveloperToolsSupport::PreviewBodyBuilder<AppKit::NSView> body: @escaping @_Concurrency::MainActor (T) -> AppKit::NSView) { fatalError("not implemented") }
+  @_Concurrency::MainActor public init<T>(_ name: Swift::String? = nil, traits: DeveloperToolsSupport::PreviewTrait<DeveloperToolsSupport::Preview.DeveloperToolsSupport::ViewTraits>..., arguments: [T], @DeveloperToolsSupport::PreviewBodyBuilder<AppKit::NSViewController> body: @escaping @_Concurrency::MainActor (T) -> AppKit::NSViewController) { fatalError("not implemented") }
+}
+@available(macOS 14.0, *)
+@freestanding(declaration) public macro Preview(_ name: Swift::String? = nil, traits: DeveloperToolsSupport::PreviewTrait<DeveloperToolsSupport::Preview.DeveloperToolsSupport::ViewTraits>..., @DeveloperToolsSupport::PreviewMacroBodyBuilder<AppKit::NSView> body: @escaping @_Concurrency::MainActor () -> AppKit::NSView) = #externalMacro(module: "PreviewsMacros", type: "KitViewMacro")
+@available(macOS 14.0, *)
+@freestanding(declaration) public macro Preview(_ name: Swift::String? = nil, traits: DeveloperToolsSupport::PreviewTrait<DeveloperToolsSupport::Preview.DeveloperToolsSupport::ViewTraits>..., @DeveloperToolsSupport::PreviewMacroBodyBuilder<AppKit::NSViewController> body: @escaping @_Concurrency::MainActor () -> AppKit::NSViewController) = #externalMacro(module: "PreviewsMacros", type: "KitViewMacro")
+@available(macOS 27.0, *)
+@freestanding(declaration) public macro Preview<T>(_ name: Swift::String? = nil, traits: DeveloperToolsSupport::PreviewTrait<DeveloperToolsSupport::Preview.DeveloperToolsSupport::ViewTraits>..., arguments: [T], @DeveloperToolsSupport::PreviewBodyBuilder<AppKit::NSView> body: @escaping @_Concurrency::MainActor (T) -> AppKit::NSView) = #externalMacro(module: "PreviewsMacros", type: "PreviewCommonGroup")
+@available(macOS 27.0, *)
+@freestanding(declaration) public macro Preview<T>(_ name: Swift::String? = nil, traits: DeveloperToolsSupport::PreviewTrait<DeveloperToolsSupport::Preview.DeveloperToolsSupport::ViewTraits>..., arguments: [T], @DeveloperToolsSupport::PreviewBodyBuilder<AppKit::NSViewController> body: @escaping @_Concurrency::MainActor (T) -> AppKit::NSViewController) = #externalMacro(module: "PreviewsMacros", type: "PreviewCommonGroup")
+@available(macOS 27.0, *)
+extension AppKit::NSHelpManager {
+  public struct ContextHelpModeDidActivateMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public typealias Subject = AppKit::NSHelpManager
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public init() { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSHelpManager.AppKit::ContextHelpModeDidActivateMessage? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSHelpManager.AppKit::ContextHelpModeDidActivateMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+  public struct ContextHelpModeDidDeactivateMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public typealias Subject = AppKit::NSHelpManager
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public init() { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSHelpManager.AppKit::ContextHelpModeDidDeactivateMessage? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSHelpManager.AppKit::ContextHelpModeDidDeactivateMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSHelpManager.AppKit::ContextHelpModeDidActivateMessage> {
+  @_alwaysEmitIntoClient public static var contextHelpModeDidActivate: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSHelpManager.AppKit::ContextHelpModeDidActivateMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSHelpManager.AppKit::ContextHelpModeDidDeactivateMessage> {
+  @_alwaysEmitIntoClient public static var contextHelpModeDidDeactivate: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSHelpManager.AppKit::ContextHelpModeDidDeactivateMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension AppKit::NSTableView {
+  public struct SelectionDidChangeMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var tableView: AppKit::NSTableView {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(tableView: AppKit::NSTableView) { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSTableView
+  }
+  public struct ColumnDidMoveMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public typealias Subject = AppKit::NSTableView
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var tableView: AppKit::NSTableView {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public var oldColumn: Swift::Int {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public var newColumn: Swift::Int {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(tableView: AppKit::NSTableView, oldColumn: Swift::Int, newColumn: Swift::Int) { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSTableView.AppKit::ColumnDidMoveMessage? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSTableView.AppKit::ColumnDidMoveMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+  public struct ColumnDidResizeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public typealias Subject = AppKit::NSTableView
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var tableView: AppKit::NSTableView {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public var tableColumn: AppKit::NSTableColumn {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public var oldWidth: CoreFoundation::CGFloat {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(tableView: AppKit::NSTableView, tableColumn: AppKit::NSTableColumn, oldWidth: CoreFoundation::CGFloat) { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSTableView.AppKit::ColumnDidResizeMessage? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSTableView.AppKit::ColumnDidResizeMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+  public struct SelectionIsChangingMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var tableView: AppKit::NSTableView {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(tableView: AppKit::NSTableView) { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSTableView
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSTableView.AppKit::SelectionDidChangeMessage> {
+  @_alwaysEmitIntoClient public static var selectionDidChange: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSTableView.AppKit::SelectionDidChangeMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSTableView.AppKit::ColumnDidMoveMessage> {
+  @_alwaysEmitIntoClient public static var columnDidMove: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSTableView.AppKit::ColumnDidMoveMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSTableView.AppKit::ColumnDidResizeMessage> {
+  @_alwaysEmitIntoClient public static var columnDidResize: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSTableView.AppKit::ColumnDidResizeMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSTableView.AppKit::SelectionIsChangingMessage> {
+  @_alwaysEmitIntoClient public static var selectionIsChanging: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSTableView.AppKit::SelectionIsChangingMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS, introduced: 10.9, deprecated: 10.14, message: "Please use Metal or MetalKit.")
+extension AppKit::NSOpenGLGlobalOption {
+  @available(swift 4)
+  public var globalValue: OpenGL::GLint {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+}
+@available(macOS, introduced: 10.9, deprecated: 10.14, message: "Please use Metal or MetalKit.")
+extension AppKit::NSOpenGLContext {
+  @available(swift 4)
+  public static var openGLVersion: (major: OpenGL::GLint, minor: OpenGL::GLint) {
+    get { fatalError("not implemented") }
+  }
+}
+extension AppKit::NSViewController {
+  @available(swift 5.1)
+  @available(macOS 13.3, *)
+  @propertyWrapper public struct ViewLoading<Value> {
+    @available(*, unavailable, message: "@NSViewController.ViewLoading can only be used on subclasses of NSViewController")
+    public var wrappedValue: Value {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init() { fatalError("not implemented") }
+    public init(wrappedValue: Value) { fatalError("not implemented") }
+    public static subscript<EnclosingSelf>(_enclosingInstance observed: EnclosingSelf, wrapped wrappedKeyPath: Swift::ReferenceWritableKeyPath<EnclosingSelf, Value>, storage storageKeyPath: Swift::ReferenceWritableKeyPath<EnclosingSelf, AppKit::NSViewController.AppKit::ViewLoading<Value>>) -> Value where EnclosingSelf : AppKit::NSViewController {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+  }
+}
+extension AppKit::NSWindowController {
+  @available(swift 5.1)
+  @available(macOS 13.3, *)
+  @propertyWrapper public struct WindowLoading<Value> {
+    @available(*, unavailable, message: "@NSWindowController.WindowLoading can only be used on subclasses of NSWindowController")
+    public var wrappedValue: Value {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init() { fatalError("not implemented") }
+    public init(wrappedValue: Value) { fatalError("not implemented") }
+    public static subscript<EnclosingSelf>(_enclosingInstance observed: EnclosingSelf, wrapped wrappedKeyPath: Swift::ReferenceWritableKeyPath<EnclosingSelf, Value>, storage storageKeyPath: Swift::ReferenceWritableKeyPath<EnclosingSelf, AppKit::NSWindowController.AppKit::WindowLoading<Value>>) -> Value where EnclosingSelf : AppKit::NSWindowController {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+  }
+}
+@available(macOS 10.9, *)
+extension AppKit::NSGradient {
+  convenience public init?(colorsAndLocations objects: (AppKit::NSColor, CoreFoundation::CGFloat)...) { fatalError("not implemented") }
+}
+@available(macOS 27.0, *)
+extension AppKit::NSFontCollection {
+  public struct DidChangeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public typealias Subject = AppKit::NSFontCollection
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var fontCollection: AppKit::NSFontCollection {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public var action: AppKit::NSFontCollection.AppKit::ActionTypeKey {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public var collectionName: Swift::String? {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public var oldName: Swift::String? {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public var visibility: AppKit::NSFontCollection.AppKit::Visibility? {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(fontCollection: AppKit::NSFontCollection, action: AppKit::NSFontCollection.AppKit::ActionTypeKey, collectionName: Swift::String? = nil, oldName: Swift::String? = nil, visibility: AppKit::NSFontCollection.AppKit::Visibility? = nil) { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSFontCollection.AppKit::DidChangeMessage? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSFontCollection.AppKit::DidChangeMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSFontCollection.AppKit::DidChangeMessage> {
+  @_alwaysEmitIntoClient public static var didChange: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSFontCollection.AppKit::DidChangeMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension AppKit::NSPopover {
+  public struct WillShowMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var popover: AppKit::NSPopover {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(popover: AppKit::NSPopover) { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSPopover
+  }
+  public struct DidShowMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var popover: AppKit::NSPopover {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(popover: AppKit::NSPopover) { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSPopover
+  }
+  public struct WillCloseMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var popover: AppKit::NSPopover {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public var closeReason: AppKit::NSPopover.AppKit::CloseReason {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(popover: AppKit::NSPopover, closeReason: AppKit::NSPopover.AppKit::CloseReason) { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSPopover
+  }
+  public struct DidCloseMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var popover: AppKit::NSPopover {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public var closeReason: AppKit::NSPopover.AppKit::CloseReason {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(popover: AppKit::NSPopover, closeReason: AppKit::NSPopover.AppKit::CloseReason) { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSPopover
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSPopover.AppKit::WillShowMessage> {
+  @_alwaysEmitIntoClient public static var willShow: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSPopover.AppKit::WillShowMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSPopover.AppKit::DidShowMessage> {
+  @_alwaysEmitIntoClient public static var didShow: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSPopover.AppKit::DidShowMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSPopover.AppKit::WillCloseMessage> {
+  @_alwaysEmitIntoClient public static var willClose: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSPopover.AppKit::WillCloseMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSPopover.AppKit::DidCloseMessage> {
+  @_alwaysEmitIntoClient public static var didClose: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSPopover.AppKit::DidCloseMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension AppKit::NSTextInputContext {
+  public struct KeyboardSelectionDidChangeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public typealias Subject = AppKit::NSTextInputContext
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public init() { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSTextInputContext.AppKit::KeyboardSelectionDidChangeMessage? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSTextInputContext.AppKit::KeyboardSelectionDidChangeMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSTextInputContext.AppKit::KeyboardSelectionDidChangeMessage> {
+  @_alwaysEmitIntoClient public static var keyboardSelectionDidChange: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSTextInputContext.AppKit::KeyboardSelectionDidChangeMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 10.10, *)
+extension AppKit::NSStoryboard {
+  @available(macOS 10.15, *)
+  public func instantiateInitialController<Controller>(creator: ((Foundation::NSCoder) -> Controller?)? = nil) -> Controller? where Controller : AppKit::NSViewController { fatalError("not implemented") }
+  @available(macOS 10.15, *)
+  public func instantiateInitialController<Controller>(creator: ((Foundation::NSCoder) -> Controller?)? = nil) -> Controller? where Controller : AppKit::NSWindowController { fatalError("not implemented") }
+  @available(macOS 10.15, *)
+  public func instantiateController<Controller>(identifier: AppKit::NSStoryboard.AppKit::SceneIdentifier, creator: ((Foundation::NSCoder) -> Controller?)? = nil) -> Controller where Controller : AppKit::NSViewController { fatalError("not implemented") }
+  @available(macOS 10.15, *)
+  public func instantiateController<Controller>(identifier: AppKit::NSStoryboard.AppKit::SceneIdentifier, creator: ((Foundation::NSCoder) -> Controller?)? = nil) -> Controller where Controller : AppKit::NSWindowController { fatalError("not implemented") }
+}
+@available(macOS 27.0, *)
+extension AppKit::NSWindow {
+  public struct DidBecomeKeyMessage {
+    public typealias Subject = AppKit::NSWindow
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var window: AppKit::NSWindow {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(window: AppKit::NSWindow) { fatalError("not implemented") }
+  }
+  public struct DidBecomeMainMessage {
+    public typealias Subject = AppKit::NSWindow
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var window: AppKit::NSWindow {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(window: AppKit::NSWindow) { fatalError("not implemented") }
+  }
+  public struct DidChangeScreenMessage {
+    public typealias Subject = AppKit::NSWindow
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var window: AppKit::NSWindow {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(window: AppKit::NSWindow) { fatalError("not implemented") }
+  }
+  public struct DidDeminiaturizeMessage {
+    public typealias Subject = AppKit::NSWindow
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var window: AppKit::NSWindow {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(window: AppKit::NSWindow) { fatalError("not implemented") }
+  }
+  public struct DidExposeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public typealias Subject = AppKit::NSWindow
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var window: AppKit::NSWindow {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public var exposedRect: Foundation::NSRect {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(window: AppKit::NSWindow, exposedRect: Foundation::NSRect) { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSWindow.AppKit::DidExposeMessage? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSWindow.AppKit::DidExposeMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+  public struct DidMiniaturizeMessage {
+    public typealias Subject = AppKit::NSWindow
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var window: AppKit::NSWindow {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(window: AppKit::NSWindow) { fatalError("not implemented") }
+  }
+  public struct DidMoveMessage {
+    public typealias Subject = AppKit::NSWindow
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var window: AppKit::NSWindow {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(window: AppKit::NSWindow) { fatalError("not implemented") }
+  }
+  public struct DidResignKeyMessage {
+    public typealias Subject = AppKit::NSWindow
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var window: AppKit::NSWindow {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(window: AppKit::NSWindow) { fatalError("not implemented") }
+  }
+  public struct DidResignMainMessage {
+    public typealias Subject = AppKit::NSWindow
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var window: AppKit::NSWindow {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(window: AppKit::NSWindow) { fatalError("not implemented") }
+  }
+  public struct DidResizeMessage {
+    public typealias Subject = AppKit::NSWindow
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var window: AppKit::NSWindow {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(window: AppKit::NSWindow) { fatalError("not implemented") }
+  }
+  public struct DidUpdateMessage {
+    public typealias Subject = AppKit::NSWindow
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var window: AppKit::NSWindow {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(window: AppKit::NSWindow) { fatalError("not implemented") }
+  }
+  public struct WillCloseMessage {
+    public typealias Subject = AppKit::NSWindow
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var window: AppKit::NSWindow {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(window: AppKit::NSWindow) { fatalError("not implemented") }
+  }
+  public struct WillMiniaturizeMessage {
+    public typealias Subject = AppKit::NSWindow
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var window: AppKit::NSWindow {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(window: AppKit::NSWindow) { fatalError("not implemented") }
+  }
+  public struct WillMoveMessage {
+    public typealias Subject = AppKit::NSWindow
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var window: AppKit::NSWindow {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(window: AppKit::NSWindow) { fatalError("not implemented") }
+  }
+  public struct WillBeginSheetMessage {
+    public typealias Subject = AppKit::NSWindow
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var window: AppKit::NSWindow {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(window: AppKit::NSWindow) { fatalError("not implemented") }
+  }
+  public struct DidEndSheetMessage {
+    public typealias Subject = AppKit::NSWindow
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var window: AppKit::NSWindow {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(window: AppKit::NSWindow) { fatalError("not implemented") }
+  }
+  public struct DidChangeBackingPropertiesMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public typealias Subject = AppKit::NSWindow
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var window: AppKit::NSWindow {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public var oldScaleFactor: CoreFoundation::CGFloat? {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public var oldColorSpace: AppKit::NSColorSpace? {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(window: AppKit::NSWindow, oldScaleFactor: CoreFoundation::CGFloat? = nil, oldColorSpace: AppKit::NSColorSpace? = nil) { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSWindow.AppKit::DidChangeBackingPropertiesMessage? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSWindow.AppKit::DidChangeBackingPropertiesMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+  public struct DidChangeScreenProfileMessage {
+    public typealias Subject = AppKit::NSWindow
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var window: AppKit::NSWindow {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(window: AppKit::NSWindow) { fatalError("not implemented") }
+  }
+  public struct WillStartLiveResizeMessage {
+    public typealias Subject = AppKit::NSWindow
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var window: AppKit::NSWindow {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(window: AppKit::NSWindow) { fatalError("not implemented") }
+  }
+  public struct DidEndLiveResizeMessage {
+    public typealias Subject = AppKit::NSWindow
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var window: AppKit::NSWindow {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(window: AppKit::NSWindow) { fatalError("not implemented") }
+  }
+  public struct WillEnterFullScreenMessage {
+    public typealias Subject = AppKit::NSWindow
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var window: AppKit::NSWindow {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(window: AppKit::NSWindow) { fatalError("not implemented") }
+  }
+  public struct DidEnterFullScreenMessage {
+    public typealias Subject = AppKit::NSWindow
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var window: AppKit::NSWindow {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(window: AppKit::NSWindow) { fatalError("not implemented") }
+  }
+  public struct WillExitFullScreenMessage {
+    public typealias Subject = AppKit::NSWindow
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var window: AppKit::NSWindow {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(window: AppKit::NSWindow) { fatalError("not implemented") }
+  }
+  public struct DidExitFullScreenMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public typealias Subject = AppKit::NSWindow
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var window: AppKit::NSWindow {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(window: AppKit::NSWindow) { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSWindow.AppKit::DidExitFullScreenMessage? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSWindow.AppKit::DidExitFullScreenMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+  public struct WillEnterVersionBrowserMessage {
+    public typealias Subject = AppKit::NSWindow
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var window: AppKit::NSWindow {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(window: AppKit::NSWindow) { fatalError("not implemented") }
+  }
+  public struct DidEnterVersionBrowserMessage {
+    public typealias Subject = AppKit::NSWindow
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var window: AppKit::NSWindow {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(window: AppKit::NSWindow) { fatalError("not implemented") }
+  }
+  public struct WillExitVersionBrowserMessage {
+    public typealias Subject = AppKit::NSWindow
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var window: AppKit::NSWindow {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(window: AppKit::NSWindow) { fatalError("not implemented") }
+  }
+  public struct DidExitVersionBrowserMessage {
+    public typealias Subject = AppKit::NSWindow
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var window: AppKit::NSWindow {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(window: AppKit::NSWindow) { fatalError("not implemented") }
+  }
+  public struct DidChangeOcclusionStateMessage {
+    public typealias Subject = AppKit::NSWindow
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var window: AppKit::NSWindow {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(window: AppKit::NSWindow) { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::DidBecomeKeyMessage> {
+  @_alwaysEmitIntoClient public static var didBecomeKey: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::DidBecomeKeyMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::DidBecomeMainMessage> {
+  @_alwaysEmitIntoClient public static var didBecomeMain: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::DidBecomeMainMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::DidChangeScreenMessage> {
+  @_alwaysEmitIntoClient public static var didChangeScreen: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::DidChangeScreenMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::DidDeminiaturizeMessage> {
+  @_alwaysEmitIntoClient public static var didDeminiaturize: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::DidDeminiaturizeMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::DidExposeMessage> {
+  @_alwaysEmitIntoClient public static var didExpose: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::DidExposeMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::DidMiniaturizeMessage> {
+  @_alwaysEmitIntoClient public static var didMiniaturize: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::DidMiniaturizeMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::DidMoveMessage> {
+  @_alwaysEmitIntoClient public static var didMove: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::DidMoveMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::DidResignKeyMessage> {
+  @_alwaysEmitIntoClient public static var didResignKey: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::DidResignKeyMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::DidResignMainMessage> {
+  @_alwaysEmitIntoClient public static var didResignMain: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::DidResignMainMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::DidResizeMessage> {
+  @_alwaysEmitIntoClient public static var didResize: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::DidResizeMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::DidUpdateMessage> {
+  @_alwaysEmitIntoClient public static var didUpdate: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::DidUpdateMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::WillCloseMessage> {
+  @_alwaysEmitIntoClient public static var willClose: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::WillCloseMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::WillMiniaturizeMessage> {
+  @_alwaysEmitIntoClient public static var willMiniaturize: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::WillMiniaturizeMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::WillMoveMessage> {
+  @_alwaysEmitIntoClient public static var willMove: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::WillMoveMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::WillBeginSheetMessage> {
+  @_alwaysEmitIntoClient public static var willBeginSheet: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::WillBeginSheetMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::DidEndSheetMessage> {
+  @_alwaysEmitIntoClient public static var didEndSheet: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::DidEndSheetMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::DidChangeBackingPropertiesMessage> {
+  @_alwaysEmitIntoClient public static var didChangeBackingProperties: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::DidChangeBackingPropertiesMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::DidChangeScreenProfileMessage> {
+  @_alwaysEmitIntoClient public static var didChangeScreenProfile: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::DidChangeScreenProfileMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::WillStartLiveResizeMessage> {
+  @_alwaysEmitIntoClient public static var willStartLiveResize: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::WillStartLiveResizeMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::DidEndLiveResizeMessage> {
+  @_alwaysEmitIntoClient public static var didEndLiveResize: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::DidEndLiveResizeMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::WillEnterFullScreenMessage> {
+  @_alwaysEmitIntoClient public static var willEnterFullScreen: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::WillEnterFullScreenMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::DidEnterFullScreenMessage> {
+  @_alwaysEmitIntoClient public static var didEnterFullScreen: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::DidEnterFullScreenMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::WillExitFullScreenMessage> {
+  @_alwaysEmitIntoClient public static var willExitFullScreen: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::WillExitFullScreenMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::DidExitFullScreenMessage> {
+  @_alwaysEmitIntoClient public static var didExitFullScreen: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::DidExitFullScreenMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::WillEnterVersionBrowserMessage> {
+  @_alwaysEmitIntoClient public static var willEnterVersionBrowser: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::WillEnterVersionBrowserMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::DidEnterVersionBrowserMessage> {
+  @_alwaysEmitIntoClient public static var didEnterVersionBrowser: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::DidEnterVersionBrowserMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::WillExitVersionBrowserMessage> {
+  @_alwaysEmitIntoClient public static var willExitVersionBrowser: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::WillExitVersionBrowserMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::DidExitVersionBrowserMessage> {
+  @_alwaysEmitIntoClient public static var didExitVersionBrowser: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::DidExitVersionBrowserMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::DidChangeOcclusionStateMessage> {
+  @_alwaysEmitIntoClient public static var didChangeOcclusionState: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSWindow.AppKit::DidChangeOcclusionStateMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 10.9, *)
+extension AppKit::NSEvent {
+  public struct SpecialKey : Swift::RawRepresentable, Swift::Equatable, Swift::Hashable {
+    public init(rawValue: Swift::Int) { fatalError("not implemented") }
+    public var rawValue: Swift::Int { fatalError("not implemented") }
+    public var unicodeScalar: Swift::Unicode.Swift::Scalar {
+    get { fatalError("not implemented") }
+  }
+    @available(macOS 10.9, *)
+    public typealias RawValue = Swift::Int
+  }
+  public var specialKey: AppKit::NSEvent.AppKit::SpecialKey? {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 10.9, *)
+extension AppKit::NSEvent.AppKit::SpecialKey {
+  public static var upArrow: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var downArrow: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var leftArrow: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var rightArrow: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var f1: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var f2: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var f3: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var f4: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var f5: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var f6: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var f7: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var f8: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var f9: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var f10: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var f11: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var f12: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var f13: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var f14: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var f15: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var f16: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var f17: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var f18: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var f19: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var f20: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var f21: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var f22: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var f23: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var f24: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var f25: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var f26: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var f27: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var f28: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var f29: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var f30: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var f31: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var f32: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var f33: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var f34: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var f35: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var insert: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var deleteForward: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var home: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var begin: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var end: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var pageUp: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var pageDown: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var printScreen: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var scrollLock: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var pause: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var sysReq: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var `break`: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var reset: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var stop: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var menu: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var user: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var system: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var print: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var clearLine: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var clearDisplay: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var insertLine: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var deleteLine: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var insertCharacter: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var deleteCharacter: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var prev: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var next: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var select: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var execute: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var undo: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var redo: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var find: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var help: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var modeSwitch: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var enter: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var backspace: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var tab: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var newline: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var formFeed: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var carriageReturn: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var backTab: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var delete: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var lineSeparator: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+  public static var paragraphSeparator: AppKit::NSEvent.AppKit::SpecialKey { fatalError("not implemented") }
+}
+@available(macOS 27.0, *)
+extension AppKit::NSBrowser {
+  public struct ColumnConfigurationDidChangeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public typealias Subject = AppKit::NSBrowser
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var browser: AppKit::NSBrowser {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(browser: AppKit::NSBrowser) { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSBrowser.AppKit::ColumnConfigurationDidChangeMessage? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSBrowser.AppKit::ColumnConfigurationDidChangeMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSBrowser.AppKit::ColumnConfigurationDidChangeMessage> {
+  @_alwaysEmitIntoClient public static var columnConfigurationDidChange: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSBrowser.AppKit::ColumnConfigurationDidChangeMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension AppKit::NSMenu {
+  public struct WillSendActionMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var menu: AppKit::NSMenu {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(menu: AppKit::NSMenu) { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSMenu
+  }
+  public struct DidSendActionMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var menu: AppKit::NSMenu {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(menu: AppKit::NSMenu) { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSMenu
+  }
+  public struct DidAddItemMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var menu: AppKit::NSMenu {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public var itemIndex: Swift::Int {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(menu: AppKit::NSMenu, itemIndex: Swift::Int) { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSMenu
+  }
+  public struct DidRemoveItemMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var menu: AppKit::NSMenu {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public var itemIndex: Swift::Int {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(menu: AppKit::NSMenu, itemIndex: Swift::Int) { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSMenu
+  }
+  public struct DidChangeItemMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var menu: AppKit::NSMenu {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public var itemIndex: Swift::Int {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(menu: AppKit::NSMenu, itemIndex: Swift::Int) { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSMenu
+  }
+  public struct DidBeginTrackingMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var menu: AppKit::NSMenu {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(menu: AppKit::NSMenu) { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSMenu
+  }
+  public struct DidEndTrackingMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var menu: AppKit::NSMenu {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(menu: AppKit::NSMenu) { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSMenu
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSMenu.AppKit::WillSendActionMessage> {
+  @_alwaysEmitIntoClient public static var willSendAction: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSMenu.AppKit::WillSendActionMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSMenu.AppKit::DidSendActionMessage> {
+  @_alwaysEmitIntoClient public static var didSendAction: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSMenu.AppKit::DidSendActionMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSMenu.AppKit::DidAddItemMessage> {
+  @_alwaysEmitIntoClient public static var didAddItem: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSMenu.AppKit::DidAddItemMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSMenu.AppKit::DidRemoveItemMessage> {
+  @_alwaysEmitIntoClient public static var didRemoveItem: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSMenu.AppKit::DidRemoveItemMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSMenu.AppKit::DidChangeItemMessage> {
+  @_alwaysEmitIntoClient public static var didChangeItem: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSMenu.AppKit::DidChangeItemMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSMenu.AppKit::DidBeginTrackingMessage> {
+  @_alwaysEmitIntoClient public static var didBeginTracking: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSMenu.AppKit::DidBeginTrackingMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSMenu.AppKit::DidEndTrackingMessage> {
+  @_alwaysEmitIntoClient public static var didEndTracking: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSMenu.AppKit::DidEndTrackingMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 10.9, *)
+extension Foundation::CocoaError.Foundation::Code {
+  public static var textReadInapplicableDocumentType: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  public static var textWriteInapplicableDocumentType: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  public static var serviceApplicationNotFound: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  public static var serviceApplicationLaunchFailed: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  public static var serviceRequestTimedOut: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  public static var serviceInvalidPasteboardData: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  public static var serviceMalformedServiceDictionary: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  public static var serviceMiscellaneousError: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  public static var sharingServiceNotConfigured: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  @available(macOS 10.13, *)
+  public static var fontAssetDownloadError: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 10.9, *)
+extension Foundation::CocoaError.Foundation::Code {
+  @available(*, deprecated, renamed: "textReadInapplicableDocumentType")
+  public static var textReadInapplicableDocumentTypeError: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  @available(*, deprecated, renamed: "textWriteInapplicableDocumentType")
+  public static var textWriteInapplicableDocumentTypeError: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  @available(*, deprecated, renamed: "serviceApplicationNotFound")
+  public static var serviceApplicationNotFoundError: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  @available(*, deprecated, renamed: "serviceApplicationLaunchFailed")
+  public static var serviceApplicationLaunchFailedError: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  @available(*, deprecated, renamed: "serviceRequestTimedOut")
+  public static var serviceRequestTimedOutError: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  @available(*, deprecated, renamed: "serviceInvalidPasteboardData")
+  public static var serviceInvalidPasteboardDataError: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  @available(*, deprecated, renamed: "serviceMalformedServiceDictionary")
+  public static var serviceMalformedServiceDictionaryError: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  @available(*, deprecated, renamed: "serviceMiscellaneousError")
+  public static var serviceMiscellaneous: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  @available(*, deprecated, renamed: "sharingServiceNotConfigured")
+  public static var sharingServiceNotConfiguredError: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 10.9, *)
+extension Foundation::CocoaError {
+  public static var textReadInapplicableDocumentType: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  public static var textWriteInapplicableDocumentType: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  public static var serviceApplicationNotFound: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  public static var serviceApplicationLaunchFailed: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  public static var serviceRequestTimedOut: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  public static var serviceInvalidPasteboardData: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  public static var serviceMalformedServiceDictionary: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  public static var serviceMiscellaneous: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  public static var sharingServiceNotConfigured: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  @available(macOS 10.13, *)
+  public static var fontAssetDownloadError: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 10.9, *)
+extension Foundation::CocoaError {
+  @available(*, deprecated, renamed: "textReadInapplicableDocumentType")
+  public static var textReadInapplicableDocumentTypeError: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  @available(*, deprecated, renamed: "textWriteInapplicableDocumentType")
+  public static var textWriteInapplicableDocumentTypeError: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  @available(*, deprecated, renamed: "serviceApplicationNotFound")
+  public static var serviceApplicationNotFoundError: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  @available(*, deprecated, renamed: "serviceApplicationLaunchFailed")
+  public static var serviceApplicationLaunchFailedError: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  @available(*, deprecated, renamed: "serviceRequestTimedOut")
+  public static var serviceRequestTimedOutError: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  @available(*, deprecated, renamed: "serviceInvalidPasteboardData")
+  public static var serviceInvalidPasteboardDataError: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  @available(*, deprecated, renamed: "serviceMalformedServiceDictionary")
+  public static var serviceMalformedServiceDictionaryError: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  @available(*, deprecated, renamed: "serviceMiscellaneous")
+  public static var serviceMiscellaneousError: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  @available(*, deprecated, renamed: "sharingServiceNotConfigured")
+  public static var sharingServiceNotConfiguredError: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 10.9, *)
+extension Foundation::CocoaError {
+  public var isServiceError: Swift::Bool {
+    get { fatalError("not implemented") }
+  }
+  public var isSharingServiceError: Swift::Bool {
+    get { fatalError("not implemented") }
+  }
+  public var isTextReadWriteError: Swift::Bool {
+    get { fatalError("not implemented") }
+  }
+  @available(macOS 10.13, *)
+  public var isFontError: Swift::Bool {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 10.9, *)
+extension Foundation::CocoaError {
+  @available(*, deprecated, renamed: "textReadInapplicableDocumentType")
+  public static var TextReadInapplicableDocumentTypeError: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  @available(*, deprecated, renamed: "textWriteInapplicableDocumentType")
+  public static var TextWriteInapplicableDocumentTypeError: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  @available(*, deprecated, renamed: "serviceApplicationNotFound")
+  public static var ServiceApplicationNotFoundError: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  @available(*, deprecated, renamed: "serviceApplicationLaunchFailed")
+  public static var ServiceApplicationLaunchFailedError: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  @available(*, deprecated, renamed: "serviceRequestTimedOut")
+  public static var ServiceRequestTimedOutError: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  @available(*, deprecated, renamed: "serviceInvalidPasteboardData")
+  public static var ServiceInvalidPasteboardDataError: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  @available(*, deprecated, renamed: "serviceMalformedServiceDictionary")
+  public static var ServiceMalformedServiceDictionaryError: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  @available(*, deprecated, renamed: "serviceMiscellaneous")
+  public static var ServiceMiscellaneousError: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  @available(*, deprecated, renamed: "sharingServiceNotConfigured")
+  public static var SharingServiceNotConfiguredError: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 10.9, *)
+extension Foundation::CocoaError.Foundation::Code {
+  @available(*, deprecated, renamed: "textReadInapplicableDocumentType")
+  public static var TextReadInapplicableDocumentTypeError: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  @available(*, deprecated, renamed: "textWriteInapplicableDocumentType")
+  public static var TextWriteInapplicableDocumentTypeError: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  @available(*, deprecated, renamed: "serviceApplicationNotFound")
+  public static var ServiceApplicationNotFoundError: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  @available(*, deprecated, renamed: "serviceApplicationLaunchFailed")
+  public static var ServiceApplicationLaunchFailedError: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  @available(*, deprecated, renamed: "serviceRequestTimedOut")
+  public static var ServiceRequestTimedOutError: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  @available(*, deprecated, renamed: "serviceInvalidPasteboardData")
+  public static var ServiceInvalidPasteboardDataError: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  @available(*, deprecated, renamed: "serviceMalformedServiceDictionary")
+  public static var ServiceMalformedServiceDictionaryError: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  @available(*, deprecated, renamed: "serviceMiscellaneous")
+  public static var ServiceMiscellaneousError: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+  @available(*, deprecated, renamed: "sharingServiceNotConfigured")
+  public static var SharingServiceNotConfiguredError: Foundation::CocoaError.Foundation::Code {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 14.0, *)
+extension AppKit::NSMenuItem {
+  @available(*, deprecated, renamed: "sectionHeader(title:)", message: "Use sectionHeader(title:) instead.")
+  public static func sectionHeader(withTitle title: Swift::String) -> AppKit::NSMenuItem { __sectionHeader(withTitle: title) }
+  public static func sectionHeader(title: Swift::String) -> AppKit::NSMenuItem { __sectionHeader(withTitle: title) }
+}
+@available(macOS 14.0, *)
+extension AppKit::NSMenu {
+  public static func palette(colors: [AppKit::NSColor], titles: [Swift::String] = [], template: AppKit::NSImage? = nil, onSelectionChange: ((AppKit::NSMenu) -> Swift::Void)? = nil) -> AppKit::NSMenu { fatalError("not implemented") }
+}
+@available(macOS 10.12.2, *)
+extension AppKit::NSTouchBar : Swift::__DefaultCustomPlaygroundQuickLookable {
+  @available(swift, deprecated: 4.2, message: "PlaygroundQuickLook will be removed in a future Swift version. For customizing how types are presented in playgrounds, use CustomPlaygroundDisplayConvertible instead.")
+  @_Concurrency::MainActor @preconcurrency public var _defaultCustomPlaygroundQuickLook: Swift::PlaygroundQuickLook {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 10.12.2, *)
+extension AppKit::NSTouchBarItem : Swift::__DefaultCustomPlaygroundQuickLookable {
+  @available(swift, deprecated: 4.2, message: "PlaygroundQuickLook will be removed in a future Swift version. For customizing how types are presented in playgrounds, use CustomPlaygroundDisplayConvertible instead.")
+  @_Concurrency::MainActor @preconcurrency public var _defaultCustomPlaygroundQuickLook: Swift::PlaygroundQuickLook {
+    get { fatalError("not implemented") }
+  }
+}
+@available(swift 4)
+@available(macOS 10.13, *)
+public protocol _AppKitKitNumericRawRepresentable : Swift::Comparable, Swift::RawRepresentable where Self.RawValue : Swift::Comparable, Self.RawValue : Swift::Numeric {
+}
+@available(swift 4)
+@available(macOS 10.13, *)
+extension AppKit::_AppKitKitNumericRawRepresentable {
+  public static func < (lhs: Self, rhs: Self) -> Swift::Bool { fatalError("not implemented") }
+  public static func + (lhs: Self, rhs: Self.RawValue) -> Self { fatalError("not implemented") }
+  public static func + (lhs: Self.RawValue, rhs: Self) -> Self { fatalError("not implemented") }
+  public static func - (lhs: Self, rhs: Self.RawValue) -> Self { fatalError("not implemented") }
+  public static func - (lhs: Self, rhs: Self) -> Self.RawValue { fatalError("not implemented") }
+  public static func += (lhs: inout Self, rhs: Self.RawValue) { fatalError("not implemented") }
+  public static func -= (lhs: inout Self, rhs: Self.RawValue) { fatalError("not implemented") }
+}
+@available(swift 4)
+@available(macOS 10.13, *)
+extension AppKit::NSAppKitVersion : AppKit::_AppKitKitNumericRawRepresentable {
+}
+@available(swift 4)
+@available(macOS 10.13, *)
+extension AppKit::NSLayoutConstraint.AppKit::Priority : AppKit::_AppKitKitNumericRawRepresentable {
+}
+@available(swift 4)
+@available(macOS 10.13, *)
+extension AppKit::NSStackView.AppKit::VisibilityPriority : AppKit::_AppKitKitNumericRawRepresentable {
+}
+@available(swift 4)
+@available(macOS 10.13, *)
+extension AppKit::NSToolbarItem.AppKit::VisibilityPriority : AppKit::_AppKitKitNumericRawRepresentable {
+}
+@available(swift 4)
+@available(macOS 10.13, *)
+extension AppKit::NSTouchBarItem.AppKit::Priority : AppKit::_AppKitKitNumericRawRepresentable {
+}
+@available(swift 4)
+@available(macOS 10.13, *)
+extension AppKit::NSWindow.AppKit::Level : AppKit::_AppKitKitNumericRawRepresentable {
+}
+@available(swift 4)
+@available(macOS 10.13, *)
+extension AppKit::NSFont.AppKit::Weight : AppKit::_AppKitKitNumericRawRepresentable {
+}
+@available(swift 4)
+@available(macOS 13, *)
+extension AppKit::NSFont.AppKit::Width : AppKit::_AppKitKitNumericRawRepresentable {
+}
+@available(macOS 27.0, *)
+extension AppKit::NSControl {
+  public struct TextDidBeginEditingMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var control: AppKit::NSControl {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public var fieldEditor: AppKit::NSText {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(control: AppKit::NSControl, fieldEditor: AppKit::NSText) { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSControl
+  }
+  public struct TextDidChangeMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var control: AppKit::NSControl {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public var fieldEditor: AppKit::NSText {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(control: AppKit::NSControl, fieldEditor: AppKit::NSText) { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSControl
+  }
+  public struct TextDidEndEditingMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var control: AppKit::NSControl {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public var fieldEditor: AppKit::NSText {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(control: AppKit::NSControl, fieldEditor: AppKit::NSText) { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSControl
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSControl.AppKit::TextDidBeginEditingMessage> {
+  @_alwaysEmitIntoClient public static var textDidBeginEditing: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSControl.AppKit::TextDidBeginEditingMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSControl.AppKit::TextDidChangeMessage> {
+  @_alwaysEmitIntoClient public static var textDidChange: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSControl.AppKit::TextDidChangeMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSControl.AppKit::TextDidEndEditingMessage> {
+  @_alwaysEmitIntoClient public static var textDidEndEditing: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSControl.AppKit::TextDidEndEditingMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+extension AppKit::NSImageView {
+  @available(macOS 14.0, *)
+  @_Concurrency::MainActor @preconcurrency public func addSymbolEffect(_ effect: some SymbolEffect & DiscreteSymbolEffect, options: Symbols::SymbolEffectOptions = .default, animated: Swift::Bool = true) { fatalError("not implemented") }
+  @available(macOS 14.0, *)
+  @_Concurrency::MainActor @preconcurrency public func addSymbolEffect(_ effect: some Symbols.SymbolEffect & Symbols.IndefiniteSymbolEffect, options: Symbols::SymbolEffectOptions = .default, animated: Swift::Bool = true) { fatalError("not implemented") }
+  @available(macOS 14.0, *)
+  @_Concurrency::MainActor @preconcurrency public func addSymbolEffect(_ effect: some Symbols.SymbolEffect & Symbols.IndefiniteSymbolEffect & Symbols.DiscreteSymbolEffect, options: Symbols::SymbolEffectOptions = .default, animated: Swift::Bool = true) { fatalError("not implemented") }
+  @available(macOS 14.0, *)
+  @_Concurrency::MainActor @preconcurrency public func removeSymbolEffect(ofType effect: some Symbols.SymbolEffect & Symbols.DiscreteSymbolEffect, options: Symbols::SymbolEffectOptions = .default, animated: Swift::Bool = true) { fatalError("not implemented") }
+  @available(macOS 14.0, *)
+  @_Concurrency::MainActor @preconcurrency public func removeSymbolEffect(ofType effect: some Symbols.SymbolEffect & Symbols.IndefiniteSymbolEffect, options: Symbols::SymbolEffectOptions = .default, animated: Swift::Bool = true) { fatalError("not implemented") }
+  @available(macOS 14.0, *)
+  @_Concurrency::MainActor @preconcurrency public func removeSymbolEffect(ofType effect: some Symbols.SymbolEffect & Symbols.DiscreteSymbolEffect & Symbols.IndefiniteSymbolEffect, options: Symbols::SymbolEffectOptions = .default, animated: Swift::Bool = true) { fatalError("not implemented") }
+  @available(macOS 14.0, *)
+  @_Concurrency::MainActor @preconcurrency public func removeAllSymbolEffects(options: Symbols::SymbolEffectOptions = .default, animated: Swift::Bool = true) { fatalError("not implemented") }
+  @available(macOS 14.0, *)
+  @_Concurrency::MainActor @preconcurrency public func setSymbolImage(_ image: AppKit::NSImage, contentTransition: some Symbols.SymbolEffect & Symbols.ContentTransitionSymbolEffect, options: Symbols::SymbolEffectOptions = .default) { fatalError("not implemented") }
+}
+extension AppKit::NSPopUpButton {
+  @available(macOS 10.10, *)
+  @_alwaysEmitIntoClient @_Concurrency::MainActor @preconcurrency internal func _configurePullDown(title: Swift::String?, image: AppKit::NSImage?, pullDownMenu: AppKit::NSMenu) { fatalError("not implemented") }
+  @available(macOS 10.10, *)
+  @backDeployed(before: macOS 15.0)
+  @_Concurrency::MainActor @preconcurrency convenience public init(title: Swift::String, image: AppKit::NSImage? = nil, pullDownMenu: AppKit::NSMenu) { fatalError("not implemented") }
+  @available(macOS 10.10, *)
+  @backDeployed(before: macOS 15.0)
+  @_Concurrency::MainActor @preconcurrency convenience public init(image: AppKit::NSImage, pullDownMenu: AppKit::NSMenu) { fatalError("not implemented") }
+  @available(macOS 10.10, *)
+  @backDeployed(before: macOS 15.0)
+  @_Concurrency::MainActor @preconcurrency convenience public init(popUpMenu: AppKit::NSMenu, target: Swift::AnyObject?, action: ObjectiveC::Selector?) { fatalError("not implemented") }
+}
+@available(macOS 27.0, *)
+extension AppKit::NSPopUpButtonCell {
+  public struct WillPopUpMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public typealias Subject = AppKit::NSPopUpButtonCell
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var popUpButtonCell: AppKit::NSPopUpButtonCell {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(popUpButtonCell: AppKit::NSPopUpButtonCell) { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSPopUpButtonCell.AppKit::WillPopUpMessage? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSPopUpButtonCell.AppKit::WillPopUpMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSPopUpButtonCell.AppKit::WillPopUpMessage> {
+  @_alwaysEmitIntoClient public static var willPopUp: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSPopUpButtonCell.AppKit::WillPopUpMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension AppKit::NSPopUpButton {
+  public struct WillPopUpMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public typealias Subject = AppKit::NSPopUpButton
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var popUpButton: AppKit::NSPopUpButton {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(popUpButton: AppKit::NSPopUpButton) { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSPopUpButton.AppKit::WillPopUpMessage? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSPopUpButton.AppKit::WillPopUpMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSPopUpButton.AppKit::WillPopUpMessage> {
+  @_alwaysEmitIntoClient public static var willPopUp: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSPopUpButton.AppKit::WillPopUpMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension AppKit::NSComboBox {
+  public struct SelectionDidChangeMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var comboBox: AppKit::NSComboBox {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(comboBox: AppKit::NSComboBox) { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSComboBox
+  }
+  public struct SelectionIsChangingMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var comboBox: AppKit::NSComboBox {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(comboBox: AppKit::NSComboBox) { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSComboBox
+  }
+  public struct WillDismissMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var comboBox: AppKit::NSComboBox {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(comboBox: AppKit::NSComboBox) { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSComboBox
+  }
+  public struct WillPopUpMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var comboBox: AppKit::NSComboBox {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(comboBox: AppKit::NSComboBox) { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSComboBox
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSComboBox.AppKit::SelectionDidChangeMessage> {
+  @_alwaysEmitIntoClient public static var selectionDidChange: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSComboBox.AppKit::SelectionDidChangeMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSComboBox.AppKit::SelectionIsChangingMessage> {
+  @_alwaysEmitIntoClient public static var selectionIsChanging: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSComboBox.AppKit::SelectionIsChangingMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSComboBox.AppKit::WillDismissMessage> {
+  @_alwaysEmitIntoClient public static var willDismiss: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSComboBox.AppKit::WillDismissMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSComboBox.AppKit::WillPopUpMessage> {
+  @_alwaysEmitIntoClient public static var willPopUp: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSComboBox.AppKit::WillPopUpMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 15.0, *)
+public struct NSSuggestionItem<SuggestionItemType> {
+  public var representedValue: SuggestionItemType {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+  public var title: Swift::String {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+  public var attributedTitle: Foundation::AttributedString {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+  public var secondaryTitle: Swift::String? {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+  public var attributedSecondaryTitle: Foundation::AttributedString? {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+  public var toolTip: Swift::String? {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+  public var image: AppKit::NSImage? {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+  public init(representedValue: SuggestionItemType, title: Swift::String) { fatalError("not implemented") }
+  public init(representedValue: SuggestionItemType, attributedTitle: Foundation::AttributedString) { fatalError("not implemented") }
+}
+@available(macOS 15.0, *)
+extension AppKit::NSSuggestionItem : Swift::Equatable where SuggestionItemType : Swift::Equatable {
+  public static func == (lhs: AppKit::NSSuggestionItem<SuggestionItemType>, rhs: AppKit::NSSuggestionItem<SuggestionItemType>) -> Swift::Bool { fatalError("not implemented") }
+}
+@available(macOS 15.0, *)
+extension AppKit::NSSuggestionItem : Swift::Hashable where SuggestionItemType : Swift::Hashable {
+  public func hash(into hasher: inout Swift::Hasher) { fatalError("not implemented") }
+  public var hashValue: Swift::Int {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 15.0, *)
+public struct NSSuggestionItemResponse<SuggestionItemType> {
+  public typealias Item = AppKit::NSSuggestionItem<SuggestionItemType>
+  public typealias ItemSection = AppKit::NSSuggestionItemSection<SuggestionItemType>
+  public var itemSections: [AppKit::NSSuggestionItemResponse<SuggestionItemType>.AppKit::ItemSection] {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+  public enum Phase : Swift::Equatable, Swift::Hashable {
+    case intermediate
+    case final
+    public static func == (a: AppKit::NSSuggestionItemResponse<SuggestionItemType>.AppKit::Phase, b: AppKit::NSSuggestionItemResponse<SuggestionItemType>.AppKit::Phase) -> Swift::Bool { fatalError("not implemented") }
+    public func hash(into hasher: inout Swift::Hasher) { fatalError("not implemented") }
+    public var hashValue: Swift::Int {
+    get { fatalError("not implemented") }
+  }
+  }
+  public var phase: AppKit::NSSuggestionItemResponse<SuggestionItemType>.AppKit::Phase {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+  public enum Highlight : Swift::Equatable, Swift::Hashable {
+    case automatic
+    case firstSelectableItem
+    public static func == (a: AppKit::NSSuggestionItemResponse<SuggestionItemType>.AppKit::Highlight, b: AppKit::NSSuggestionItemResponse<SuggestionItemType>.AppKit::Highlight) -> Swift::Bool { fatalError("not implemented") }
+    public func hash(into hasher: inout Swift::Hasher) { fatalError("not implemented") }
+    public var hashValue: Swift::Int {
+    get { fatalError("not implemented") }
+  }
+  }
+  public var preferredHighlight: AppKit::NSSuggestionItemResponse<SuggestionItemType>.AppKit::Highlight {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+  public init(itemSections: [AppKit::NSSuggestionItemResponse<SuggestionItemType>.AppKit::ItemSection]) { fatalError("not implemented") }
+  public init(items: [AppKit::NSSuggestionItemResponse<SuggestionItemType>.AppKit::Item]) { fatalError("not implemented") }
+  public init() { fatalError("not implemented") }
+}
+@available(macOS 15.0, *)
+extension AppKit::NSSuggestionItemResponse : Swift::Equatable where SuggestionItemType : Swift::Equatable {
+  public static func == (a: AppKit::NSSuggestionItemResponse<SuggestionItemType>, b: AppKit::NSSuggestionItemResponse<SuggestionItemType>) -> Swift::Bool { fatalError("not implemented") }
+}
+@available(macOS 15.0, *)
+extension AppKit::NSSuggestionItemResponse : Swift::Hashable where SuggestionItemType : Swift::Hashable {
+  public func hash(into hasher: inout Swift::Hasher) { fatalError("not implemented") }
+  public var hashValue: Swift::Int {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 15.0, *)
+public struct NSSuggestionItemSection<SuggestionItemType> {
+  public typealias Item = AppKit::NSSuggestionItem<SuggestionItemType>
+  public var title: Swift::String? {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+  public var items: [AppKit::NSSuggestionItemSection<SuggestionItemType>.AppKit::Item] {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+  public init(title: Swift::String?, items: [AppKit::NSSuggestionItemSection<SuggestionItemType>.AppKit::Item]) { fatalError("not implemented") }
+  public init(items: [AppKit::NSSuggestionItemSection<SuggestionItemType>.AppKit::Item]) { fatalError("not implemented") }
+}
+@available(macOS 15.0, *)
+extension AppKit::NSSuggestionItemSection : Swift::Equatable where SuggestionItemType : Swift::Equatable {
+  public static func == (a: AppKit::NSSuggestionItemSection<SuggestionItemType>, b: AppKit::NSSuggestionItemSection<SuggestionItemType>) -> Swift::Bool { fatalError("not implemented") }
+}
+@available(macOS 15.0, *)
+extension AppKit::NSSuggestionItemSection : Swift::Hashable where SuggestionItemType : Swift::Hashable {
+  public func hash(into hasher: inout Swift::Hasher) { fatalError("not implemented") }
+  public var hashValue: Swift::Int {
+    get { fatalError("not implemented") }
+  }
+}
+extension AppKit::NSTextField {
+  @available(macOS 15.0, *)
+  @_Concurrency::MainActor @preconcurrency weak public var suggestionsDelegate: (any AppKit::NSTextSuggestionsDelegate)? {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+}
+@available(macOS 15.0, *)
+@_Concurrency::MainActor public protocol NSTextSuggestionsDelegate<SuggestionItemType> : AnyObject {
+  associatedtype SuggestionItemType
+  typealias Item = AppKit::NSSuggestionItem<Self.SuggestionItemType>
+  typealias ItemSection = AppKit::NSSuggestionItemSection<Self.SuggestionItemType>
+  typealias ItemResponse = AppKit::NSSuggestionItemResponse<Self.SuggestionItemType>
+  @_Concurrency::MainActor func textField(_ textField: AppKit::NSTextField, provideUpdatedSuggestions responseHandler: @escaping (Self.ItemResponse) -> Swift::Void)
+  @_Concurrency::MainActor func textField(_ textField: AppKit::NSTextField, textCompletionFor item: Self.Item) -> Swift::String?
+  @_Concurrency::MainActor func textField(_ textField: AppKit::NSTextField, didSelect item: Self.Item)
+}
+extension AppKit::NSTextSuggestionsDelegate {
+  @available(macOS 15.0, *)
+  @_Concurrency::MainActor public func textField(_ textField: AppKit::NSTextField, textCompletionFor item: Self.Item) -> Swift::String? { fatalError("not implemented") }
+  @available(macOS 15.0, *)
+  @_Concurrency::MainActor public func textField(_ textField: AppKit::NSTextField, didSelect item: Self.Item) { fatalError("not implemented") }
+}
+extension AppKit::NSTextSuggestionsDelegate where Self.SuggestionItemType : Swift::Hashable {
+  @available(macOS 15.0, *)
+  @_Concurrency::MainActor public func appending(_ other: some NSTextSuggestionsDelegate<SuggestionItemType>) -> some AppKit::NSTextSuggestionsDelegate<Self.SuggestionItemType> { AppendedSuggestions(first: self, second: other) }
+  
+  @available(macOS 15.0, *)
+  @_disfavoredOverload @_Concurrency::MainActor public func appending<T>(_ other: some NSTextSuggestionsDelegate<T>) -> some AppKit::NSTextSuggestionsDelegate<Swift::AnyHashable> where T : Swift::Hashable { ErasedSuggestions(AppendedSuggestions(first: ErasedSuggestions(self), second: ErasedSuggestions(other))) }
+  
+}
+@available(macOS 27.0, *)
+extension AppKit::NSView {
+  public struct FrameDidChangeMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var view: AppKit::NSView {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(view: AppKit::NSView) { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSView
+  }
+  public struct BoundsDidChangeMessage {
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var view: AppKit::NSView {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(view: AppKit::NSView) { fatalError("not implemented") }
+    @available(macOS 27.0, *)
+    public typealias Subject = AppKit::NSView
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSView.AppKit::FrameDidChangeMessage> {
+  @_alwaysEmitIntoClient public static var frameDidChange: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSView.AppKit::FrameDidChangeMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSView.AppKit::BoundsDidChangeMessage> {
+  @_alwaysEmitIntoClient public static var boundsDidChange: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSView.AppKit::BoundsDidChangeMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, macCatalyst 27.0, *)
+extension AppKit::NSToolbar {
+  public struct WillAddItemMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public typealias Subject = AppKit::NSToolbar
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var toolbar: AppKit::NSToolbar {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public var item: AppKit::NSToolbarItem {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public var newIndex: Swift::Int {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(toolbar: AppKit::NSToolbar, item: AppKit::NSToolbarItem, newIndex: Swift::Int) { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSToolbar.AppKit::WillAddItemMessage? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSToolbar.AppKit::WillAddItemMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+  public struct DidRemoveItemMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public typealias Subject = AppKit::NSToolbar
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var toolbar: AppKit::NSToolbar {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public var item: AppKit::NSToolbarItem {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(toolbar: AppKit::NSToolbar, item: AppKit::NSToolbarItem) { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSToolbar.AppKit::DidRemoveItemMessage? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSToolbar.AppKit::DidRemoveItemMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, macCatalyst 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSToolbar.AppKit::WillAddItemMessage> {
+  @_alwaysEmitIntoClient public static var willAddItem: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSToolbar.AppKit::WillAddItemMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, macCatalyst 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSToolbar.AppKit::DidRemoveItemMessage> {
+  @_alwaysEmitIntoClient public static var didRemoveItem: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSToolbar.AppKit::DidRemoveItemMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension AppKit::NSTextAlternatives {
+  public struct SelectedAlternativeStringMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
+    public typealias Subject = AppKit::NSTextAlternatives
+    public static var name: Foundation::Notification.Foundation::Name {
+    get { fatalError("not implemented") }
+  }
+    public var textAlternatives: AppKit::NSTextAlternatives {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public var alternativeString: Swift::String {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+    public init(textAlternatives: AppKit::NSTextAlternatives, alternativeString: Swift::String) { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSTextAlternatives.AppKit::SelectedAlternativeStringMessage? { fatalError("not implemented") }
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSTextAlternatives.AppKit::SelectedAlternativeStringMessage) -> Foundation::Notification { fatalError("not implemented") }
+  }
+}
+@available(macOS 27.0, *)
+extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSTextAlternatives.AppKit::SelectedAlternativeStringMessage> {
+  @_alwaysEmitIntoClient public static var selectedAlternativeString: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSTextAlternatives.AppKit::SelectedAlternativeStringMessage> {
+    get { fatalError("not implemented") }
+  }
+}
+@available(macOS 14.0, *)
+extension AppKit::NSColor : CoreTransferable::Transferable {
+  public static var transferRepresentation: some CoreTransferable::TransferRepresentation {
+    get {
+      DataRepresentation(contentType: .data) { color in
+        try NSKeyedArchiver.archivedData(withRootObject: color, requiringSecureCoding: true)
+      } importing: { data in
+        guard let color = try NSKeyedUnarchiver.unarchivedObject(ofClass: NSColor.self, from: data) else { throw CocoaError(.fileReadCorruptFile) }
+        return color
+      }
+    }
+  }
+  @available(macOS 14.0, *)
+  public typealias Representation = @_opaqueReturnTypeOf("$sSo7NSColorC6AppKitE22transferRepresentationQrvpZ", 0) __
+}
+extension AppKit::NSPasteboard {
+  @available(macOS 15.4, *)
+  @objc dynamic public var accessBehavior: AppKit::NSPasteboard.AppKit::AccessBehavior {
+    @objc get { fatalError("not implemented") }
+  }
+}
+extension AppKit::NSPasteboard {
+  @available(macOS 15.4, *)
+  public struct DetectedValues {
+    public var patterns: Swift::Set<Swift::PartialKeyPath<AppKit::NSPasteboard.AppKit::DetectedValues>> {
+    get { fatalError("not implemented") }
+  }
+    public var probableWebURL: Swift::String {
+    get { fatalError("not implemented") }
+  }
+    public var probableWebSearch: Swift::String {
+    get { fatalError("not implemented") }
+  }
+    public var number: Swift::Double? {
+    get { fatalError("not implemented") }
+  }
+    public var links: [DataDetection::DDMatchLink] {
+    get { fatalError("not implemented") }
+  }
+    public var phoneNumbers: [DataDetection::DDMatchPhoneNumber] {
+    get { fatalError("not implemented") }
+  }
+    public var emailAddresses: [DataDetection::DDMatchEmailAddress] {
+    get { fatalError("not implemented") }
+  }
+    public var postalAddresses: [DataDetection::DDMatchPostalAddress] {
+    get { fatalError("not implemented") }
+  }
+    public var calendarEvents: [DataDetection::DDMatchCalendarEvent] {
+    get { fatalError("not implemented") }
+  }
+    public var shipmentTrackingNumbers: [DataDetection::DDMatchShipmentTrackingNumber] {
+    get { fatalError("not implemented") }
+  }
+    public var flightNumbers: [DataDetection::DDMatchFlightNumber] {
+    get { fatalError("not implemented") }
+  }
+    public var moneyAmounts: [DataDetection::DDMatchMoneyAmount] {
+    get { fatalError("not implemented") }
+  }
+  }
+}
+extension AppKit::NSPasteboard {
+  @available(macOS 15.4, *)
+  public struct DetectedMetadata {
+    public var metadataTypes: Swift::Set<Swift::PartialKeyPath<AppKit::NSPasteboard.AppKit::DetectedMetadata>> {
+    get { fatalError("not implemented") }
+  }
+    public var contentType: UniformTypeIdentifiers::UTType? {
+    get { fatalError("not implemented") }
+  }
+  }
+}
+extension AppKit::NSPasteboard {
+  @available(macOS 15.4, *)
+  public func detectedPatterns(for keyPaths: Swift::Set<Swift::PartialKeyPath<AppKit::NSPasteboard.AppKit::DetectedValues>>) async throws -> Swift::Set<Swift::PartialKeyPath<AppKit::NSPasteboard.AppKit::DetectedValues>> { fatalError("not implemented") }
+  @available(macOS 15.4, *)
+  public func detectedValues(for keyPaths: Swift::Set<Swift::PartialKeyPath<AppKit::NSPasteboard.AppKit::DetectedValues>>) async throws -> AppKit::NSPasteboard.AppKit::DetectedValues { fatalError("not implemented") }
+  @available(macOS 15.4, *)
+  public func detectedMetadata(for keyPaths: Swift::Set<Swift::PartialKeyPath<AppKit::NSPasteboard.AppKit::DetectedMetadata>>) async throws -> AppKit::NSPasteboard.AppKit::DetectedMetadata { fatalError("not implemented") }
+}
+@available(macOS 26.0, *)
+extension AppKit::NSToolbarItem {
+  @available(macOS 26.0, *)
+  @_Concurrency::MainActor @preconcurrency public var badge: AppKit::NSItemBadge? {
+    get { fatalError("not implemented") }
+    set { fatalError("not implemented") }
+  }
+}
+extension AppKit::NSPasteboardItem {
+  @available(macOS 15.4, *)
+  public typealias DetectedValues = AppKit::NSPasteboard.AppKit::DetectedValues
+  @available(macOS 15.4, *)
+  public typealias DetectedMetadata = AppKit::NSPasteboard.AppKit::DetectedMetadata
+  @available(macOS 15.4, *)
+  public func detectedPatterns(for keyPaths: Swift::Set<Swift::PartialKeyPath<AppKit::NSPasteboardItem.AppKit::DetectedValues>>) async throws -> Swift::Set<Swift::PartialKeyPath<AppKit::NSPasteboardItem.AppKit::DetectedValues>> { fatalError("not implemented") }
+  @available(macOS 15.4, *)
+  public func detectedValues(for keyPaths: Swift::Set<Swift::PartialKeyPath<AppKit::NSPasteboardItem.AppKit::DetectedValues>>) async throws -> AppKit::NSPasteboardItem.AppKit::DetectedValues { fatalError("not implemented") }
+  @available(macOS 15.4, *)
+  public func detectedMetadata(for keyPaths: Swift::Set<Swift::PartialKeyPath<AppKit::NSPasteboardItem.AppKit::DetectedMetadata>>) async throws -> AppKit::NSPasteboardItem.AppKit::DetectedMetadata { fatalError("not implemented") }
+}
+@available(macCatalyst 18.0, macOS 15.0, *)
+extension AppKit::NSHorizontalDirection : Swift::Equatable {}
+@available(macCatalyst 18.0, macOS 15.0, *)
+extension AppKit::NSHorizontalDirection : Swift::Hashable {}
+@available(macCatalyst 18.0, macOS 15.0, *)
+extension AppKit::NSHorizontalDirection : Swift::RawRepresentable {}
+@available(macCatalyst 18.0, macOS 15.0, *)
+extension AppKit::NSHorizontalDirection : Swift::Sendable {}
+@available(macCatalyst 18.0, macOS 15.0, *)
+extension AppKit::NSHorizontalDirection : Swift::BitwiseCopyable {}
+@available(macCatalyst 18.0, macOS 15.0, *)
+extension AppKit::NSHorizontalDirection.AppKit::Set : Swift::Sendable {}
+@available(macCatalyst 18.0, macOS 15.0, *)
+extension AppKit::NSHorizontalDirection.AppKit::Set : Swift::BitwiseCopyable {}
+@available(macCatalyst 18.0, macOS 15.0, *)
+extension AppKit::NSVerticalDirection : Swift::Equatable {}
+@available(macCatalyst 18.0, macOS 15.0, *)
+extension AppKit::NSVerticalDirection : Swift::Hashable {}
+@available(macCatalyst 18.0, macOS 15.0, *)
+extension AppKit::NSVerticalDirection : Swift::RawRepresentable {}
+@available(macCatalyst 18.0, macOS 15.0, *)
+extension AppKit::NSVerticalDirection : Swift::Sendable {}
+@available(macCatalyst 18.0, macOS 15.0, *)
+extension AppKit::NSVerticalDirection : Swift::BitwiseCopyable {}
+@available(macCatalyst 18.0, macOS 15.0, *)
+extension AppKit::NSVerticalDirection.AppKit::Set : Swift::Sendable {}
+@available(macCatalyst 18.0, macOS 15.0, *)
+extension AppKit::NSVerticalDirection.AppKit::Set : Swift::BitwiseCopyable {}
+@available(macOS 27.0, *)
+extension AppKit::NSTextView.AppKit::DidBeginEditingMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSTextView.AppKit::DidChangeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSScrollView.AppKit::WillStartLiveMagnifyMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSScrollView.AppKit::DidEndLiveMagnifyMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSScrollView.AppKit::WillStartLiveScrollMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSScrollView.AppKit::DidLiveScrollMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSScrollView.AppKit::DidEndLiveScrollMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 26.0, *)
+extension AppKit::NSView.AppKit::LayoutRegion.AppKit::AdaptivityAxis : Swift::Hashable {}
+@available(macOS 27.0, *)
+extension AppKit::NSSpellChecker.AppKit::DidChangeAutomaticSpellingCorrectionMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSSpellChecker.AppKit::DidChangeAutomaticTextReplacementMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSSpellChecker.AppKit::DidChangeAutomaticQuoteSubstitutionMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSSpellChecker.AppKit::DidChangeAutomaticDashSubstitutionMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSSpellChecker.AppKit::DidChangeAutomaticCapitalizationMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSSpellChecker.AppKit::DidChangeAutomaticPeriodSubstitutionMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSSpellChecker.AppKit::DidChangeAutomaticTextCompletionMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSSpellChecker.AppKit::DidChangeAutomaticInlinePredictionMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSOutlineView.AppKit::SelectionDidChangeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSOutlineView.AppKit::SelectionIsChangingMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSOutlineView.AppKit::ItemWillExpandMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSOutlineView.AppKit::ItemDidExpandMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSOutlineView.AppKit::ItemWillCollapseMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSOutlineView.AppKit::ItemDidCollapseMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macCatalyst 18.0, macOS 15.0, *)
+extension AppKit::NSCursor.AppKit::FrameResizeDirection : Swift::Equatable {}
+@available(macCatalyst 18.0, macOS 15.0, *)
+extension AppKit::NSCursor.AppKit::FrameResizeDirection : Swift::Hashable {}
+@available(macCatalyst 18.0, macOS 15.0, *)
+extension AppKit::NSCursor.AppKit::FrameResizeDirection : Swift::RawRepresentable {}
+@available(macOS 27.0, *)
+extension AppKit::NSApplication.AppKit::DidBecomeActiveMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSApplication.AppKit::DidChangeOcclusionStateMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSApplication.AppKit::DidChangeScreenParametersMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSApplication.AppKit::DidFinishRestoringWindowsMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSApplication.AppKit::DidHideMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSApplication.AppKit::DidResignActiveMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSApplication.AppKit::DidUnhideMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSApplication.AppKit::DidUpdateWindowsMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSApplication.AppKit::WillBecomeActiveMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSApplication.AppKit::WillFinishLaunchingMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSApplication.AppKit::WillHideMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSApplication.AppKit::WillResignActiveMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSApplication.AppKit::WillTerminateMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSApplication.AppKit::WillUnhideMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSApplication.AppKit::WillUpdateWindowsMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSApplication.AppKit::ProtectedDataDidBecomeAvailableMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSApplication.AppKit::ProtectedDataWillBecomeUnavailableMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 12, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::FontAttribute : Swift::Sendable {}
+@available(macOS 12, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::FontAttribute : Swift::BitwiseCopyable {}
+@available(macOS 12, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::ParagraphStyleAttribute : Swift::Sendable {}
+@available(macOS 12, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::ParagraphStyleAttribute : Swift::BitwiseCopyable {}
+@available(macOS 12, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::ForegroundColorAttribute : Swift::Sendable {}
+@available(macOS 12, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::ForegroundColorAttribute : Swift::BitwiseCopyable {}
+@available(macOS 12, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::BackgroundColorAttribute : Swift::Sendable {}
+@available(macOS 12, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::BackgroundColorAttribute : Swift::BitwiseCopyable {}
+@available(macOS 12, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::LigatureAttribute : Swift::Sendable {}
+@available(macOS 12, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::LigatureAttribute : Swift::BitwiseCopyable {}
+@available(macOS 12, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::KernAttribute : Swift::Sendable {}
+@available(macOS 12, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::KernAttribute : Swift::BitwiseCopyable {}
+@available(macOS 12, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::TrackingAttribute : Swift::Sendable {}
+@available(macOS 12, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::TrackingAttribute : Swift::BitwiseCopyable {}
+@available(macOS 12, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::StrikethroughStyleAttribute : Swift::Sendable {}
+@available(macOS 12, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::StrikethroughStyleAttribute : Swift::BitwiseCopyable {}
+@available(macOS 12, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::UnderlineStyleAttribute : Swift::Sendable {}
+@available(macOS 12, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::UnderlineStyleAttribute : Swift::BitwiseCopyable {}
+@available(macOS 12, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::StrokeColorAttribute : Swift::Sendable {}
+@available(macOS 12, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::StrokeColorAttribute : Swift::BitwiseCopyable {}
+@available(macOS 12, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::StrokeWidthAttribute : Swift::Sendable {}
+@available(macOS 12, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::StrokeWidthAttribute : Swift::BitwiseCopyable {}
+@available(macOS 12, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::ShadowAttribute : Swift::Sendable {}
+@available(macOS 12, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::ShadowAttribute : Swift::BitwiseCopyable {}
+@available(macOS 12, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::TextEffectAttribute : Swift::Sendable {}
+@available(macOS 12, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::TextEffectAttribute : Swift::BitwiseCopyable {}
+@available(macOS 12, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::AttachmentAttribute : Swift::Sendable {}
+@available(macOS 12, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::AttachmentAttribute : Swift::BitwiseCopyable {}
+@available(macOS 12, iOS 15, tvOS 15, watchOS 8, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::BaselineOffsetAttribute : Swift::Sendable {}
+@available(macOS 12, iOS 15, tvOS 15, watchOS 8, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::BaselineOffsetAttribute : Swift::BitwiseCopyable {}
+@available(macOS 12, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::UnderlineColorAttribute : Swift::Sendable {}
+@available(macOS 12, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::UnderlineColorAttribute : Swift::BitwiseCopyable {}
+@available(macOS 12, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::StrikethroughColorAttribute : Swift::Sendable {}
+@available(macOS 12, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::StrikethroughColorAttribute : Swift::BitwiseCopyable {}
+@available(macOS, introduced: 12.0, deprecated: 100000.0, message: "This attribute is not supported with TextKit 2")
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::ObliquenessAttribute : Swift::Sendable {}
+@available(macOS, introduced: 12.0, deprecated: 100000.0, message: "This attribute is not supported with TextKit 2")
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::ObliquenessAttribute : Swift::BitwiseCopyable {}
+@available(macOS, introduced: 12.0, deprecated: 100000.0, message: "This attribute is not supported with TextKit 2")
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::ExpansionAttribute : Swift::Sendable {}
+@available(macOS, introduced: 12.0, deprecated: 100000.0, message: "This attribute is not supported with TextKit 2")
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::ExpansionAttribute : Swift::BitwiseCopyable {}
+@available(macOS 12, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::ToolTipAttribute : Swift::Sendable {}
+@available(macOS 12, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::ToolTipAttribute : Swift::BitwiseCopyable {}
+@available(macOS 12, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::MarkedClauseSegmentAttribute : Swift::Sendable {}
+@available(macOS 12, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::MarkedClauseSegmentAttribute : Swift::BitwiseCopyable {}
+@available(macOS 12, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::SuperscriptAttribute : Swift::Sendable {}
+@available(macOS 12, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::SuperscriptAttribute : Swift::BitwiseCopyable {}
+@available(macOS 12, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::TextAlternativesAttribute : Swift::Sendable {}
+@available(macOS 12, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::TextAlternativesAttribute : Swift::BitwiseCopyable {}
+@available(macOS 12, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::GlyphInfoAttribute : Swift::Sendable {}
+@available(macOS 12, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::GlyphInfoAttribute : Swift::BitwiseCopyable {}
+@available(macOS 12, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::CursorAttribute : Swift::Sendable {}
+@available(macOS 12, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::CursorAttribute : Swift::BitwiseCopyable {}
+@available(macOS 15.0, iOS 18.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, *)
+extension Foundation::AttributeScopes.AppKit::AppKitAttributes.AppKit::AdaptiveImageGlyphAttribute : Swift::BitwiseCopyable {}
+@available(macOS 27.0, *)
+extension AppKit::NSFont.AppKit::FontSetChangedMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSRuleEditor.AppKit::RowsDidChangeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSTableView.AppKit::SelectionDidChangeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSTableView.AppKit::SelectionIsChangingMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSPopover.AppKit::WillShowMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSPopover.AppKit::DidShowMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSPopover.AppKit::WillCloseMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSPopover.AppKit::DidCloseMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSWindow.AppKit::DidBecomeKeyMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSWindow.AppKit::DidBecomeMainMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSWindow.AppKit::DidChangeScreenMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSWindow.AppKit::DidDeminiaturizeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSWindow.AppKit::DidMiniaturizeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSWindow.AppKit::DidMoveMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSWindow.AppKit::DidResignKeyMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSWindow.AppKit::DidResignMainMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSWindow.AppKit::DidResizeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSWindow.AppKit::DidUpdateMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSWindow.AppKit::WillCloseMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSWindow.AppKit::WillMiniaturizeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSWindow.AppKit::WillMoveMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSWindow.AppKit::WillBeginSheetMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSWindow.AppKit::DidEndSheetMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSWindow.AppKit::DidChangeScreenProfileMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSWindow.AppKit::WillStartLiveResizeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSWindow.AppKit::DidEndLiveResizeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSWindow.AppKit::WillEnterFullScreenMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSWindow.AppKit::DidEnterFullScreenMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSWindow.AppKit::WillExitFullScreenMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSWindow.AppKit::WillEnterVersionBrowserMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSWindow.AppKit::DidEnterVersionBrowserMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSWindow.AppKit::WillExitVersionBrowserMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSWindow.AppKit::DidExitVersionBrowserMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSWindow.AppKit::DidChangeOcclusionStateMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSMenu.AppKit::WillSendActionMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSMenu.AppKit::DidSendActionMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSMenu.AppKit::DidAddItemMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSMenu.AppKit::DidRemoveItemMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSMenu.AppKit::DidChangeItemMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSMenu.AppKit::DidBeginTrackingMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSMenu.AppKit::DidEndTrackingMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSControl.AppKit::TextDidBeginEditingMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSControl.AppKit::TextDidChangeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSControl.AppKit::TextDidEndEditingMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSComboBox.AppKit::SelectionDidChangeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSComboBox.AppKit::SelectionIsChangingMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSComboBox.AppKit::WillDismissMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSComboBox.AppKit::WillPopUpMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSView.AppKit::FrameDidChangeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+@available(macOS 27.0, *)
+extension AppKit::NSView.AppKit::BoundsDidChangeMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {}
+
+
+// The delegates that `appending` makes. They are stubs: asking them for suggestions stops the program.
+@MainActor private final class AppendedSuggestions<First: NSTextSuggestionsDelegate, Second: NSTextSuggestionsDelegate>: NSTextSuggestionsDelegate where First.SuggestionItemType == Second.SuggestionItemType {
+  typealias SuggestionItemType = First.SuggestionItemType
+  let first: First, second: Second
+  init(first: First, second: Second) { self.first = first; self.second = second }
+  func textField(_ textField: NSTextField, provideUpdatedSuggestions responseHandler: @escaping (ItemResponse) -> Void) { fatalError("not implemented") }
+  func textField(_ textField: NSTextField, textCompletionFor item: Item) -> String? { fatalError("not implemented") }
+  func textField(_ textField: NSTextField, didSelect item: Item) { fatalError("not implemented") }
+}
+
+@MainActor private final class ErasedSuggestions<Base: NSTextSuggestionsDelegate>: NSTextSuggestionsDelegate where Base.SuggestionItemType: Hashable {
+  typealias SuggestionItemType = AnyHashable
+  let base: Base
+  init(_ base: Base) { self.base = base }
+  func textField(_ textField: NSTextField, provideUpdatedSuggestions responseHandler: @escaping (ItemResponse) -> Void) { fatalError("not implemented") }
+  func textField(_ textField: NSTextField, textCompletionFor item: Item) -> String? { fatalError("not implemented") }
+  func textField(_ textField: NSTextField, didSelect item: Item) { fatalError("not implemented") }
+}
+
+@available(macOS 10.9, *)
+extension AppKit::NSColor {
+  @backDeployed(before: macOS 27.0)
+  @available(*, deprecated, renamed: "quinaryLabelColor")
+  public static var quinaryLabel: AppKit::NSColor {
+    get { NSColor.quinaryLabelColor }
+  }
+}
