@@ -19,7 +19,6 @@ NS_SWIFT_UI_ACTOR
                             backing:(NSBackingStoreType)backingStoreType
                               defer:(BOOL)flag
                              screen:(nullable NSScreen *)screen NS_DESIGNATED_INITIALIZER;
-- (instancetype)init NS_UNAVAILABLE;
 
 /// Whether the panel floats above ordinary windows.
 @property (getter=isFloatingPanel) BOOL floatingPanel;
