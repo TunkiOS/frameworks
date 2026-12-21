@@ -100,6 +100,8 @@ NS_SWIFT_UI_ACTOR
 - (instancetype)initTextCell:(NSString *)string NS_DESIGNATED_INITIALIZER;
 /// Makes a push button cell for the image.
 - (instancetype)initImageCell:(nullable NSImage *)image NS_DESIGNATED_INITIALIZER;
+/// Makes a button cell from an archive: its title, type, bezel, key equivalent and images.
+- (instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 
 /// The state as an NSNumber. Setting it sets the state from a number, or from the leading integer of text; anything else reads as 0.
 @property (nullable, copy) id objectValue;
