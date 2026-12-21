@@ -5102,7 +5102,14 @@ extension AppKit::NSMenuItem {
 }
 @available(macOS 14.0, *)
 extension AppKit::NSMenu {
-  public static func palette(colors: [AppKit::NSColor], titles: [Swift::String] = [], template: AppKit::NSImage? = nil, onSelectionChange: ((AppKit::NSMenu) -> Swift::Void)? = nil) -> AppKit::NSMenu { fatalError("not implemented") }
+  /// A palette menu with one item for each color, titled from `titles` in order and drawn
+  /// with the template image if there is one; the handler runs when the selection changes.
+  public static func palette(colors: [AppKit::NSColor], titles: [Swift::String] = [], template: AppKit::NSImage? = nil, onSelectionChange: ((AppKit::NSMenu) -> Swift::Void)? = nil) -> AppKit::NSMenu {
+    if let template {
+      return paletteMenu(with: colors, titles: titles, templateImage: template, selectionHandler: onSelectionChange)
+    }
+    return paletteMenu(with: colors, titles: titles, selectionHandler: onSelectionChange)
+  }
 }
 @available(macOS 10.12.2, *)
 extension AppKit::NSTouchBar : Swift::__DefaultCustomPlaygroundQuickLookable {
