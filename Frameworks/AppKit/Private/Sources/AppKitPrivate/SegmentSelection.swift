@@ -69,6 +69,30 @@ public struct SegmentSelection: Equatable {
         if selected { index = segment }
     }
 
+    /// A click on a segment: select-one selects it, select-any toggles it, and a momentary mode shows it selected until `release()`.
+    /// QUIRK: during the action of a click on a momentary control the clicked segment reads as selected and is the selected segment; after the action nothing is selected; observed on macOS 27.0.1 by clicking an NSSegmentedControl, pinned by SegmentTests.
+    public mutating func press(_ segment: Int) {
+        guard flags.indices.contains(segment) else { return }
+        switch mode {
+        case .momentary, .momentaryAccelerator:
+            flags = flags.map { _ in false }
+            flags[segment] = true
+            index = segment
+        case .selectOne:
+            setSelected(true, segment: segment)
+        case .selectAny:
+            setSelected(!flags[segment], segment: segment)
+        }
+    }
+
+    /// Ends a click: a momentary mode lets go of the pressed segment; other modes keep their selection.
+    public mutating func release() {
+        if mode == .momentary || mode == .momentaryAccelerator {
+            flags = flags.map { _ in false }
+            index = -1
+        }
+    }
+
     /// Makes a segment the selected one, or with -1 clears the selection. Other segments selected in select-any mode stay so.
     public mutating func select(_ segment: Int) {
         if segment == -1 {
@@ -77,5 +101,26 @@ public struct SegmentSelection: Equatable {
         } else {
             setSelected(true, segment: segment)
         }
+    }
+}
+
+/// Where the segments of a segmented control lie across its frame.
+public enum SegmentLayout {
+    /// Each segment's frame: its own width when it has one, else an even share of what the fixed widths leave.
+    public static func frames(widths: [Double], in frame: LayoutRect) -> [LayoutRect] {
+        let fixed = widths.reduce(0) { $0 + max($1, 0) }
+        let open = widths.filter { $0 <= 0 }.count
+        let share = open > 0 ? max(0, frame.width - fixed) / Double(open) : 0
+        var x = frame.minX
+        return widths.map { width in
+            let used = width > 0 ? width : share
+            defer { x += used }
+            return LayoutRect(x: x, y: frame.minY, width: used, height: frame.height)
+        }
+    }
+
+    /// The index of the segment under a point, or nil between or outside them.
+    public static func segment(at x: Double, y: Double, widths: [Double], in frame: LayoutRect) -> Int? {
+        frames(widths: widths, in: frame).firstIndex { $0.contains(x: x, y: y) }
     }
 }
