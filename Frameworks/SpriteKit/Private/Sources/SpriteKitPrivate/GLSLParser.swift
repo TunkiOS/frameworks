@@ -136,12 +136,19 @@ final class GLSLParser {
         return structures[token.text].map { .structure($0) }
     }
 
+    /// A type, which may be an array type such as `float[3]`.
     private func parseType() throws -> GLSLType {
-        if isWord("struct") { return .structure(try parseStructure()) }
-        if Self.unsupportedTypes.contains(current.text) { throw fail("the type \(current.text) is not supported") }
-        guard let type = typeKeyword(current) else { throw fail("expected a type but found '\(current.text)'") }
-        position += 1
-        return type
+        let type: GLSLType
+        if isWord("struct") {
+            type = .structure(try parseStructure())
+        } else {
+            if Self.unsupportedTypes.contains(current.text) { throw fail("the type \(current.text) is not supported") }
+            guard let named = typeKeyword(current) else { throw fail("expected a type but found '\(current.text)'") }
+            position += 1
+            type = named
+        }
+        guard accept("[") else { return type }
+        return .array(type, try parseArraySize(of: type))
     }
 
     /// `struct name { members }`, which declares the structure.
@@ -176,12 +183,92 @@ final class GLSLParser {
     /// The type of a declarator whose name may be followed by `[size]`.
     private func parseArraySuffix(_ type: GLSLType) throws -> GLSLType {
         guard accept("[") else { return type }
+        return .array(type, try parseArraySize(of: type))
+    }
+
+    /// The size between the brackets of an array of `element`, through the `]`. With
+    /// `unsized`, empty brackets are accepted and give zero, for the initializer to settle.
+    private func parseArraySize(of element: GLSLType, unsized: Bool = false) throws -> Int {
+        if case .array = element { throw fail("arrays of arrays are not supported") }
+        if unsized, accept("]") { return 0 }
         let size = try parseExpression()
         try expect("]")
         guard let count = constantInteger(size) else { throw fail("the size of an array must be a constant integer") }
         guard count > 0, count <= Self.arrayLimit else { throw fail("an array has from 1 to \(Self.arrayLimit) elements") }
-        if case .array = type { throw fail("arrays of arrays are not supported") }
-        return .array(type, count)
+        if accept("[") { throw fail("arrays of arrays are not supported") }
+        return count
+    }
+
+    /// The type of a variable's declarator, `name`, `name[size]` or, when an initializer
+    /// follows, `name[]`; then its initializer, if it has one. An array without a size takes
+    /// the size of its initializer.
+    private func parseDeclarator(_ declaredType: GLSLType) throws -> (type: GLSLType, initial: GLSLExpression?) {
+        var type = declaredType
+        if accept("[") {
+            let count = try parseArraySize(of: declaredType, unsized: isUnsizedFollowedByInitializer())
+            type = .array(declaredType, count)
+        }
+        guard accept("=") else { return (type, nil) }
+        let initial = try parseInitializer(for: type)
+        if case let .array(element, 0) = type {
+            guard case let .construct(.array(_, count), _) = initial else { throw fail("an array without a size needs a list of its elements") }
+            type = .array(element, count)
+        }
+        return (type, initial)
+    }
+
+    /// Whether the current token is the `]` of `[]` and an initializer follows.
+    private func isUnsizedFollowedByInitializer() -> Bool {
+        isWord("]") && tokens[position + 1].text == "="
+    }
+
+    /// The value a declarator is initialized with: an expression or, in braces, the elements
+    /// of an array or the members of a structure.
+    private func parseInitializer(for type: GLSLType) throws -> GLSLExpression {
+        guard accept("{") else {
+            let start = position
+            let value = try parseAssignment()
+            if case let .array(element, count) = type {
+                switch value {
+                case .constant, .unary, .binary, .logical, .builtin:
+                    position = start
+                    throw fail("an array is initialized with an array")
+                case let .construct(.array(otherElement, otherCount), _):
+                    guard otherElement == element, count == 0 || otherCount == count else {
+                        position = start
+                        throw fail("the array initializer has another type")
+                    }
+                case .construct:
+                    position = start
+                    throw fail("an array is initialized with an array")
+                default:
+                    break
+                }
+            }
+            return value
+        }
+        var elements: [GLSLExpression] = []
+        switch type {
+        case let .array(element, count):
+            repeat {
+                if isWord("}") { break }
+                elements.append(try parseInitializer(for: element))
+            } while accept(",")
+            try expect("}")
+            guard !elements.isEmpty, count == 0 || elements.count == count else { throw fail("the list has \(elements.count) elements for an array of \(count)") }
+            return .construct(.array(element, elements.count), elements)
+        case let .structure(structure):
+            repeat {
+                if isWord("}") { break }
+                guard elements.count < structure.members.count else { throw fail("the list has more values than \(structure.name) has members") }
+                elements.append(try parseInitializer(for: structure.members[elements.count].type))
+            } while accept(",")
+            try expect("}")
+            guard elements.count == structure.members.count else { throw fail("the list has fewer values than \(structure.name) has members") }
+            return .construct(type, elements)
+        default:
+            throw fail("a list in braces initializes only arrays and structures")
+        }
     }
 
     /// The value of an expression made of integer literals, constants and operators.
@@ -235,12 +322,7 @@ final class GLSLParser {
     private func parseGlobalDeclarators(type declaredType: GLSLType, first: String, storage: String?) throws {
         var name = first
         while true {
-            let type = try parseArraySuffix(declaredType)
-            var initial: GLSLExpression?
-            if accept("=") {
-                if case .array = type { throw fail("arrays cannot be initialized") }
-                initial = try parseAssignment()
-            }
+            let (type, initial) = try parseDeclarator(declaredType)
             let declaredByCaller = ["uniform", "attribute", "varying"].contains(storage ?? "")
             if declaredByCaller, globalNames[name] != nil {
                 // The shader's own declaration of a value SpriteKit already provides.
@@ -430,12 +512,7 @@ final class GLSLParser {
         var declarations: [GLSLStatement] = []
         while true {
             let name = try identifier()
-            let type = try parseArraySuffix(declaredType)
-            var initial: GLSLExpression?
-            if accept("=") {
-                if case .array = type { throw fail("arrays cannot be initialized") }
-                initial = try parseAssignment()
-            }
+            let (type, initial) = try parseDeclarator(declaredType)
             let slot = slotCount
             slotCount += 1
             scopes[scopes.count - 1][name] = slot
@@ -597,6 +674,16 @@ final class GLSLParser {
             return .constant(.bool(token.text == "true"))
         }
         if Self.unsupportedTypes.contains(token.text) { throw fail("the type \(token.text) is not supported") }
+        if let element = typeKeyword(token), tokens[position + 1].text == "[" {
+            // An array constructor, `float[3](...)`, or `float[](...)` sized by its arguments.
+            position += 2
+            let count = try parseArraySize(of: element, unsized: isWord("]"))
+            let arguments = try parseArguments()
+            guard !arguments.isEmpty, count == 0 || arguments.count == count else {
+                throw GLSLError("the constructor of an array of \(count) has \(arguments.count) elements", line: token.line)
+            }
+            return .construct(.array(element, arguments.count), arguments)
+        }
         let isCall = tokens[position + 1].text == "(" && tokens[position + 1].kind == .punctuation
         if let type = typeKeyword(token), isCall {
             position += 1
