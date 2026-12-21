@@ -38,10 +38,17 @@ NS_ASSUME_NONNULL_BEGIN
 @property BOOL heightTracksTextView;
 /// The text view that shows the container, not retained.
 @property (weak, nullable) NSTextView *textView;
-/// The layout manager that fills the container, not retained.
-@property (weak, nullable) NSLayoutManager *layoutManager;
 /// Gives the container another layout manager, which takes its place in the text storage's list, and hands this one's text to it.
 - (void)replaceLayoutManager:(NSLayoutManager *)newLayoutManager NS_SWIFT_NAME(replaceLayoutManager(_:));
+
+@end
+
+/// References the system declares as not retained (assign, unsafe_unretained or weak). Here each
+/// reads nil once its object is gone, where an assign reference of the system would dangle.
+@interface NSTextContainer (UnretainedReferences)
+
+/// The layout manager that fills the container, not retained.
+@property (nullable, assign) NSLayoutManager *layoutManager;
 
 @end
 
