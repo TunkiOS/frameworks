@@ -5244,8 +5244,9 @@ extension AppKit::NSControl {
 }
 @available(macOS 27.0, *)
 extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Self == Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSControl.AppKit::TextDidBeginEditingMessage> {
+  /// Identifies the message when observing or listing messages.
   @_alwaysEmitIntoClient public static var textDidBeginEditing: Foundation::NotificationCenter.Foundation::BaseMessageIdentifier<AppKit::NSControl.AppKit::TextDidBeginEditingMessage> {
-    get { fatalError("not implemented") }
+    get { .init() }
   }
 }
 @available(macOS 27.0, *)
