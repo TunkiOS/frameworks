@@ -5704,6 +5704,8 @@ extension AppKit::NSTextSuggestionsDelegate {
   @_Concurrency::MainActor public func textField(_ textField: AppKit::NSTextField, didSelect item: Self.Item) {}
 }
 extension AppKit::NSTextSuggestionsDelegate where Self.SuggestionItemType : Swift::Hashable {
+  /// A delegate that offers this delegate's suggestions and then the other's, once both have
+  /// answered; a completion or choice goes to whichever offered the item.
   @available(macOS 15.0, *)
   @_Concurrency::MainActor public func appending(_ other: some NSTextSuggestionsDelegate<SuggestionItemType>) -> some AppKit::NSTextSuggestionsDelegate<Self.SuggestionItemType> { AppendedSuggestions(first: self, second: other) }
   
