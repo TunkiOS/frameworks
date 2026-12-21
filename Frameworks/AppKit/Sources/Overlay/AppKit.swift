@@ -5584,10 +5584,9 @@ public struct NSSuggestionItemResponse<SuggestionItemType> {
     get { _hashValue(for: self) }
   }
   }
-  public var phase: AppKit::NSSuggestionItemResponse<SuggestionItemType>.AppKit::Phase {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
+  /// Whether more responses follow; final unless set.
+  public var phase: AppKit::NSSuggestionItemResponse<SuggestionItemType>.AppKit::Phase
+  /// Which suggestion the field highlights when the response is shown.
   public enum Highlight : Swift::Equatable, Swift::Hashable {
     case automatic
     case firstSelectableItem
