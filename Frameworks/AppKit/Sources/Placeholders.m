@@ -496,15 +496,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (nonnull instancetype)initWithViewAnimations:(nonnull NSArray<NSDictionary<NSViewAnimationKey,id> *> *)viewAnimations { AppKitPlaceholder(__func__); }
 @end
 
-@implementation NSTextTab
-+ (nonnull NSCharacterSet *)columnTerminatorsForLocale:(nullable NSLocale *)aLocale { AppKitPlaceholder(__func__); }
-- (nonnull instancetype)initWithTextAlignment:(NSTextAlignment)alignment location:(CGFloat)loc options:(nonnull NSDictionary<NSTextTabOptionKey,id> *)options { AppKitPlaceholder(__func__); }
-- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
-+ (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSPrinter
 + (NSArray<NSString *> *)printerNames { AppKitPlaceholder(__func__); }
 + (NSArray<NSPrinterTypeName> *)printerTypes { AppKitPlaceholder(__func__); }
@@ -1321,38 +1312,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 + (nullable NSMutableFontCollection *)fontCollectionWithName:(nonnull NSFontCollectionName)name visibility:(NSFontCollectionVisibility)visibility { AppKitPlaceholder(__func__); }
 - (void)addQueryForDescriptors:(nonnull NSArray<NSFontDescriptor *> *)descriptors { AppKitPlaceholder(__func__); }
 - (void)removeQueryForDescriptors:(nonnull NSArray<NSFontDescriptor *> *)descriptors { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSFontManager
-+ (void)setFontPanelFactory:(nullable Class)factoryId { AppKitPlaceholder(__func__); }
-+ (void)setFontManagerFactory:(nullable Class)factoryId { AppKitPlaceholder(__func__); }
-+ (NSFontManager *)sharedFontManager { AppKitPlaceholder(__func__); }
-- (void)setSelectedFont:(nonnull NSFont *)fontObj isMultiple:(BOOL)flag { AppKitPlaceholder(__func__); }
-- (void)setFontMenu:(nonnull NSMenu *)newMenu { AppKitPlaceholder(__func__); }
-- (nullable NSMenu *)fontMenu:(BOOL)create { AppKitPlaceholder(__func__); }
-- (nullable NSFontPanel *)fontPanel:(BOOL)create { AppKitPlaceholder(__func__); }
-- (nullable NSFont *)fontWithFamily:(nonnull NSString *)family traits:(NSFontTraitMask)traits weight:(NSInteger)weight size:(CGFloat)size { AppKitPlaceholder(__func__); }
-- (NSFontTraitMask)traitsOfFont:(nonnull NSFont *)fontObj { AppKitPlaceholder(__func__); }
-- (NSInteger)weightOfFont:(nonnull NSFont *)fontObj { AppKitPlaceholder(__func__); }
-- (nullable NSArray<NSArray *> *)availableMembersOfFontFamily:(nonnull NSString *)fam { AppKitPlaceholder(__func__); }
-- (nonnull NSFont *)convertFont:(nonnull NSFont *)fontObj { AppKitPlaceholder(__func__); }
-- (nonnull NSFont *)convertFont:(nonnull NSFont *)fontObj toSize:(CGFloat)size { AppKitPlaceholder(__func__); }
-- (nullable NSFont *)convertFont:(nonnull NSFont *)fontObj toFace:(nonnull NSString *)typeface { AppKitPlaceholder(__func__); }
-- (nonnull NSFont *)convertFont:(nonnull NSFont *)fontObj toFamily:(nonnull NSString *)family { AppKitPlaceholder(__func__); }
-- (nonnull NSFont *)convertFont:(nonnull NSFont *)fontObj toHaveTrait:(NSFontTraitMask)trait { AppKitPlaceholder(__func__); }
-- (nonnull NSFont *)convertFont:(nonnull NSFont *)fontObj toNotHaveTrait:(NSFontTraitMask)trait { AppKitPlaceholder(__func__); }
-- (nonnull NSFont *)convertWeight:(BOOL)upFlag ofFont:(nonnull NSFont *)fontObj { AppKitPlaceholder(__func__); }
-- (BOOL)sendAction { AppKitPlaceholder(__func__); }
-- (nonnull NSString *)localizedNameForFamily:(nonnull NSString *)family face:(nullable NSString *)faceKey { AppKitPlaceholder(__func__); }
-- (void)setSelectedAttributes:(nonnull NSDictionary<NSString *,id> *)attributes isMultiple:(BOOL)flag { AppKitPlaceholder(__func__); }
-- (nonnull NSDictionary<NSString *,id> *)convertAttributes:(nonnull NSDictionary<NSString *,id> *)attributes { AppKitPlaceholder(__func__); }
-- (nullable NSArray *)availableFontNamesMatchingFontDescriptor:(nonnull NSFontDescriptor *)descriptor { AppKitPlaceholder(__func__); }
-- (nullable NSArray *)fontDescriptorsInCollection:(nonnull NSString *)collectionNames { AppKitPlaceholder(__func__); }
-- (BOOL)addCollection:(nonnull NSString *)collectionName options:(NSFontCollectionOptions)collectionOptions { AppKitPlaceholder(__func__); }
-- (BOOL)removeCollection:(nonnull NSString *)collectionName { AppKitPlaceholder(__func__); }
-- (void)addFontDescriptors:(nonnull NSArray *)descriptors toCollection:(nonnull NSString *)collectionName { AppKitPlaceholder(__func__); }
-- (void)removeFontDescriptor:(nonnull NSFontDescriptor *)descriptor fromCollection:(nonnull NSString *)collection { AppKitPlaceholder(__func__); }
-- (NSFontTraitMask)convertFontTraits:(NSFontTraitMask)traits { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSPanel
@@ -2196,53 +2155,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 + (nonnull NSDictionary<NSVoiceAttributeKey,id> *)attributesForVoice:(nonnull NSSpeechSynthesizerVoiceName)voice { AppKitPlaceholder(__func__); }
 @end
 
-@implementation NSSpellChecker
-+ (NSSpellChecker *)sharedSpellChecker { AppKitPlaceholder(__func__); }
-+ (BOOL)sharedSpellCheckerExists { AppKitPlaceholder(__func__); }
-+ (NSInteger)uniqueSpellDocumentTag { AppKitPlaceholder(__func__); }
-- (NSRange)checkSpellingOfString:(nonnull NSString *)stringToCheck startingAt:(NSInteger)startingOffset language:(nullable NSString *)language wrap:(BOOL)wrapFlag inSpellDocumentWithTag:(NSInteger)tag wordCount:(nullable NSInteger *)wordCount { AppKitPlaceholder(__func__); }
-- (NSRange)checkSpellingOfString:(nonnull NSString *)stringToCheck startingAt:(NSInteger)startingOffset { AppKitPlaceholder(__func__); }
-- (NSInteger)countWordsInString:(nonnull NSString *)stringToCount language:(nullable NSString *)language { AppKitPlaceholder(__func__); }
-- (NSRange)checkGrammarOfString:(nonnull NSString *)stringToCheck startingAt:(NSInteger)startingOffset language:(nullable NSString *)language wrap:(BOOL)wrapFlag inSpellDocumentWithTag:(NSInteger)tag details:(NSArray<NSDictionary<NSString *,id> *> * _Nullable __autoreleasing * _Nullable)details { AppKitPlaceholder(__func__); }
-- (nonnull NSArray<NSTextCheckingResult *> *)checkString:(nonnull NSString *)stringToCheck range:(NSRange)range types:(NSTextCheckingTypes)checkingTypes options:(nullable NSDictionary<NSTextCheckingOptionKey,id> *)options inSpellDocumentWithTag:(NSInteger)tag orthography:(NSOrthography * _Nullable __autoreleasing * _Nullable)orthography wordCount:(nullable NSInteger *)wordCount { AppKitPlaceholder(__func__); }
-- (NSInteger)requestCheckingOfString:(nonnull NSString *)stringToCheck range:(NSRange)range types:(NSTextCheckingTypes)checkingTypes options:(nullable NSDictionary<NSTextCheckingOptionKey,id> *)options inSpellDocumentWithTag:(NSInteger)tag completionHandler:(void (^ _Nullable __strong)(NSInteger, NSArray<NSTextCheckingResult *> * _Nonnull __strong, NSOrthography * _Nonnull __strong, NSInteger))completionHandler { AppKitPlaceholder(__func__); }
-- (NSInteger)requestCandidatesForSelectedRange:(NSRange)selectedRange inString:(nonnull NSString *)stringToCheck types:(NSTextCheckingTypes)checkingTypes options:(nullable NSDictionary<NSTextCheckingOptionKey,id> *)options inSpellDocumentWithTag:(NSInteger)tag completionHandler:(void (^ _Nullable __strong)(NSInteger, NSArray<NSTextCheckingResult *> * _Nonnull __strong))completionHandler { AppKitPlaceholder(__func__); }
-- (nullable NSMenu *)menuForResult:(nonnull NSTextCheckingResult *)result string:(nonnull NSString *)checkedString options:(nullable NSDictionary<NSTextCheckingOptionKey,id> *)options atLocation:(NSPoint)location inView:(nonnull NSView *)view { AppKitPlaceholder(__func__); }
-- (nonnull NSArray<NSString *> *)userQuotesArrayForLanguage:(nonnull NSString *)language { AppKitPlaceholder(__func__); }
-- (void)updateSpellingPanelWithMisspelledWord:(nonnull NSString *)word { AppKitPlaceholder(__func__); }
-- (void)updateSpellingPanelWithGrammarString:(nonnull NSString *)string detail:(nonnull NSDictionary<NSString *,id> *)detail { AppKitPlaceholder(__func__); }
-- (void)updatePanels { AppKitPlaceholder(__func__); }
-- (void)ignoreWord:(nonnull NSString *)wordToIgnore inSpellDocumentWithTag:(NSInteger)tag { AppKitPlaceholder(__func__); }
-- (nullable NSArray<NSString *> *)ignoredWordsInSpellDocumentWithTag:(NSInteger)tag { AppKitPlaceholder(__func__); }
-- (void)setIgnoredWords:(nonnull NSArray<NSString *> *)words inSpellDocumentWithTag:(NSInteger)tag { AppKitPlaceholder(__func__); }
-- (void)ignoreGrammarRange:(NSRange)grammarRange inSentence:(nonnull NSString *)sentence inSpellDocumentWithTag:(NSInteger)tag { AppKitPlaceholder(__func__); }
-- (nullable NSArray<NSString *> *)guessesForWordRange:(NSRange)range inString:(nonnull NSString *)string language:(nullable NSString *)language inSpellDocumentWithTag:(NSInteger)tag { AppKitPlaceholder(__func__); }
-- (nullable NSString *)correctionForWordRange:(NSRange)range inString:(nonnull NSString *)string language:(nonnull NSString *)language inSpellDocumentWithTag:(NSInteger)tag { AppKitPlaceholder(__func__); }
-- (nullable NSArray<NSString *> *)completionsForPartialWordRange:(NSRange)range inString:(nonnull NSString *)string language:(nullable NSString *)language inSpellDocumentWithTag:(NSInteger)tag { AppKitPlaceholder(__func__); }
-- (nullable NSString *)languageForWordRange:(NSRange)range inString:(nonnull NSString *)string orthography:(nullable NSOrthography *)orthography { AppKitPlaceholder(__func__); }
-- (void)closeSpellDocumentWithTag:(NSInteger)tag { AppKitPlaceholder(__func__); }
-- (void)recordResponse:(NSCorrectionResponse)response toCorrection:(nonnull NSString *)correction forWord:(nonnull NSString *)word language:(nullable NSString *)language inSpellDocumentWithTag:(NSInteger)tag { AppKitPlaceholder(__func__); }
-- (void)showCorrectionIndicatorOfType:(NSCorrectionIndicatorType)type primaryString:(nonnull NSString *)primaryString alternativeStrings:(nonnull NSArray<NSString *> *)alternativeStrings forStringInRect:(NSRect)rectOfTypedString view:(nonnull NSView *)view completionHandler:(void (^ _Nullable __strong)(NSString * _Null_unspecified __strong))completionBlock { AppKitPlaceholder(__func__); }
-- (void)dismissCorrectionIndicatorForView:(nonnull NSView *)view { AppKitPlaceholder(__func__); }
-- (void)showInlinePredictionForCandidates:(nonnull NSArray<NSTextCheckingResult *> *)candidates client:(nonnull id<NSTextInputClient>)client { AppKitPlaceholder(__func__); }
-- (BOOL)preventsAutocorrectionBeforeString:(nonnull NSString *)string language:(nullable NSString *)language { AppKitPlaceholder(__func__); }
-- (BOOL)deletesAutospaceBetweenString:(nonnull NSString *)precedingString andString:(nonnull NSString *)followingString language:(nullable NSString *)language { AppKitPlaceholder(__func__); }
-- (void)setWordFieldStringValue:(nonnull NSString *)string { AppKitPlaceholder(__func__); }
-- (void)learnWord:(nonnull NSString *)word { AppKitPlaceholder(__func__); }
-- (BOOL)hasLearnedWord:(nonnull NSString *)word { AppKitPlaceholder(__func__); }
-- (void)unlearnWord:(nonnull NSString *)word { AppKitPlaceholder(__func__); }
-+ (BOOL)isAutomaticTextReplacementEnabled { AppKitPlaceholder(__func__); }
-+ (BOOL)isAutomaticSpellingCorrectionEnabled { AppKitPlaceholder(__func__); }
-+ (BOOL)isAutomaticQuoteSubstitutionEnabled { AppKitPlaceholder(__func__); }
-+ (BOOL)isAutomaticDashSubstitutionEnabled { AppKitPlaceholder(__func__); }
-+ (BOOL)isAutomaticCapitalizationEnabled { AppKitPlaceholder(__func__); }
-+ (BOOL)isAutomaticPeriodSubstitutionEnabled { AppKitPlaceholder(__func__); }
-+ (BOOL)isAutomaticTextCompletionEnabled { AppKitPlaceholder(__func__); }
-+ (BOOL)isAutomaticInlinePredictionEnabled { AppKitPlaceholder(__func__); }
-- (nonnull NSString *)language { AppKitPlaceholder(__func__); }
-- (BOOL)setLanguage:(nonnull NSString *)language { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSSplitView
 - (void)drawDividerInRect:(NSRect)rect { AppKitPlaceholder(__func__); }
 - (void)adjustSubviews { AppKitPlaceholder(__func__); }
@@ -2849,18 +2761,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (CGRect)attachmentBoundsForAttributes:(nonnull NSDictionary<NSAttributedStringKey,id> *)attributes location:(nonnull id<NSTextLocation>)location textContainer:(nullable NSTextContainer *)textContainer proposedLineFragment:(CGRect)proposedLineFragment position:(CGPoint)position { AppKitPlaceholder(__func__); }
 @end
 
-@implementation NSTextAttachmentCell
-- (BOOL)wantsToTrackMouse { AppKitPlaceholder(__func__); }
-- (NSPoint)cellBaselineOffset { AppKitPlaceholder(__func__); }
-- (NSTextAttachment *)attachment { AppKitPlaceholder(__func__); }
-- (void)setAttachment:(NSTextAttachment *)value { AppKitPlaceholder(__func__); }
-- (void)drawWithFrame:(NSRect)cellFrame inView:(nullable NSView *)controlView characterIndex:(NSUInteger)charIndex { AppKitPlaceholder(__func__); }
-- (void)drawWithFrame:(NSRect)cellFrame inView:(nullable NSView *)controlView characterIndex:(NSUInteger)charIndex layoutManager:(nonnull NSLayoutManager *)layoutManager { AppKitPlaceholder(__func__); }
-- (BOOL)wantsToTrackMouseForEvent:(nonnull NSEvent *)theEvent inRect:(NSRect)cellFrame ofView:(nullable NSView *)controlView atCharacterIndex:(NSUInteger)charIndex { AppKitPlaceholder(__func__); }
-- (BOOL)trackMouse:(nonnull NSEvent *)theEvent inRect:(NSRect)cellFrame ofView:(nullable NSView *)controlView atCharacterIndex:(NSUInteger)charIndex untilMouseUp:(BOOL)flag { AppKitPlaceholder(__func__); }
-- (NSRect)cellFrameForTextContainer:(nonnull NSTextContainer *)textContainer proposedLineFragment:(NSRect)lineFrag glyphPosition:(NSPoint)position characterIndex:(NSUInteger)charIndex { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSTextViewportLayoutController
 - (nonnull instancetype)initWithTextLayoutManager:(nonnull NSTextLayoutManager *)textLayoutManager { AppKitPlaceholder(__func__); }
 - (void)layoutViewport { AppKitPlaceholder(__func__); }
@@ -3069,12 +2969,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)drawHashMarksAndLabelsInRect:(NSRect)rect { AppKitPlaceholder(__func__); }
 - (void)drawMarkersInRect:(NSRect)rect { AppKitPlaceholder(__func__); }
 @dynamic flipped;
-@end
-
-@implementation NSSecureTextField
-@end
-
-@implementation NSSecureTextFieldCell
 @end
 
 @implementation NSProgressIndicator
@@ -3690,55 +3584,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)revertToInitialValues:(nullable id)sender { AppKitPlaceholder(__func__); }
 @end
 
-@implementation NSTextList
-- (nonnull instancetype)initWithMarkerFormat:(nonnull NSTextListMarkerFormat)markerFormat options:(NSTextListOptions)options startingItemNumber:(NSInteger)startingItemNumber { AppKitPlaceholder(__func__); }
-- (nonnull instancetype)initWithMarkerFormat:(nonnull NSTextListMarkerFormat)markerFormat options:(NSUInteger)options { AppKitPlaceholder(__func__); }
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-- (nonnull NSString *)markerForItemNumber:(NSInteger)itemNumber { AppKitPlaceholder(__func__); }
-+ (BOOL)includesTextListMarkers { AppKitPlaceholder(__func__); }
-- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
-- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-+ (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSTextBlock
-- (nonnull instancetype)init { AppKitPlaceholder(__func__); }
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-- (void)setValue:(CGFloat)value type:(NSTextBlockValueType)type forDimension:(NSTextBlockDimension)dimension { AppKitPlaceholder(__func__); }
-- (CGFloat)valueForDimension:(NSTextBlockDimension)dimension { AppKitPlaceholder(__func__); }
-- (NSTextBlockValueType)valueTypeForDimension:(NSTextBlockDimension)dimension { AppKitPlaceholder(__func__); }
-- (void)setContentWidth:(CGFloat)contentWidth type:(NSTextBlockValueType)type { AppKitPlaceholder(__func__); }
-- (void)setWidth:(CGFloat)width type:(NSTextBlockValueType)type forLayer:(NSTextBlockLayer)layer { AppKitPlaceholder(__func__); }
-- (void)setWidth:(CGFloat)width type:(NSTextBlockValueType)type forLayer:(NSTextBlockLayer)layer rectEdge:(CGRectEdge)rectEdge { AppKitPlaceholder(__func__); }
-- (CGFloat)widthForLayer:(NSTextBlockLayer)layer rectEdge:(CGRectEdge)rectEdge { AppKitPlaceholder(__func__); }
-- (NSTextBlockValueType)widthValueTypeForLayer:(NSTextBlockLayer)layer rectEdge:(CGRectEdge)rectEdge { AppKitPlaceholder(__func__); }
-- (CGFloat)widthForLayer:(NSTextBlockLayer)layer edge:(NSRectEdge)edge { AppKitPlaceholder(__func__); }
-- (void)setWidth:(CGFloat)val type:(NSTextBlockValueType)type forLayer:(NSTextBlockLayer)layer edge:(NSRectEdge)edge { AppKitPlaceholder(__func__); }
-- (NSTextBlockValueType)widthValueTypeForLayer:(NSTextBlockLayer)layer edge:(NSRectEdge)edge { AppKitPlaceholder(__func__); }
-- (void)setBorderColor:(nullable NSColor *)color { AppKitPlaceholder(__func__); }
-- (void)setBorderColor:(nullable NSColor *)borderColor rectEdge:(CGRectEdge)rectEdge { AppKitPlaceholder(__func__); }
-- (nullable NSColor *)borderColorForRectEdge:(CGRectEdge)rectEdge { AppKitPlaceholder(__func__); }
-- (void)setBorderColor:(nullable NSColor *)color forEdge:(NSRectEdge)edge { AppKitPlaceholder(__func__); }
-- (nullable NSColor *)borderColorForEdge:(NSRectEdge)edge { AppKitPlaceholder(__func__); }
-- (NSRect)rectForLayoutAtPoint:(NSPoint)startingPoint inRect:(NSRect)rect textContainer:(nonnull NSTextContainer *)textContainer characterRange:(NSRange)charRange { AppKitPlaceholder(__func__); }
-- (NSRect)boundsRectForContentRect:(NSRect)contentRect inRect:(NSRect)rect textContainer:(nonnull NSTextContainer *)textContainer characterRange:(NSRange)charRange { AppKitPlaceholder(__func__); }
-- (void)drawBackgroundWithFrame:(NSRect)frameRect inView:(nullable NSView *)controlView characterRange:(NSRange)charRange layoutManager:(nonnull NSLayoutManager *)layoutManager { AppKitPlaceholder(__func__); }
-- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
-- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-+ (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSTextTableBlock
-- (nonnull instancetype)initWithTable:(nonnull NSTextTable *)table startingRow:(NSInteger)row rowSpan:(NSInteger)rowSpan startingColumn:(NSInteger)column columnSpan:(NSInteger)columnSpan { AppKitPlaceholder(__func__); }
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSTextTable
-- (NSRect)rectForBlock:(nonnull NSTextTableBlock *)block layoutAtPoint:(NSPoint)startingPoint inRect:(NSRect)rect textContainer:(nonnull NSTextContainer *)textContainer characterRange:(NSRange)charRange { AppKitPlaceholder(__func__); }
-- (NSRect)boundsRectForBlock:(nonnull NSTextTableBlock *)block contentRect:(NSRect)contentRect inRect:(NSRect)rect textContainer:(nonnull NSTextContainer *)textContainer characterRange:(NSRange)charRange { AppKitPlaceholder(__func__); }
-- (void)drawBackgroundForBlock:(nonnull NSTextTableBlock *)block withFrame:(NSRect)frameRect inView:(nonnull NSView *)controlView characterRange:(NSRange)charRange layoutManager:(nonnull NSLayoutManager *)layoutManager { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSDatePickerCell
 - (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 @end
@@ -3830,21 +3675,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)setAnimations:(NSDictionary<NSAnimatablePropertyKey,id> *)value { AppKitPlaceholder(__func__); }
 - (nullable id)animationForKey:(nonnull NSAnimatablePropertyKey)key { AppKitPlaceholder(__func__); }
 + (nullable id)defaultAnimationForKey:(nonnull NSAnimatablePropertyKey)key { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSTextInputContext
-+ (NSTextInputContext *)currentInputContext { AppKitPlaceholder(__func__); }
-- (nonnull instancetype)initWithClient:(nonnull id<NSTextInputClient>)client { AppKitPlaceholder(__func__); }
-- (void)activate { AppKitPlaceholder(__func__); }
-- (void)deactivate { AppKitPlaceholder(__func__); }
-- (BOOL)handleEvent:(nonnull NSEvent *)event { AppKitPlaceholder(__func__); }
-- (void)discardMarkedText { AppKitPlaceholder(__func__); }
-- (void)invalidateCharacterCoordinates { AppKitPlaceholder(__func__); }
-- (void)textInputClientWillStartScrollingOrZooming { AppKitPlaceholder(__func__); }
-- (void)textInputClientDidEndScrollingOrZooming { AppKitPlaceholder(__func__); }
-- (void)textInputClientDidUpdateSelection { AppKitPlaceholder(__func__); }
-- (void)textInputClientDidScroll { AppKitPlaceholder(__func__); }
-+ (nullable NSString *)localizedNameForInputSource:(nonnull NSTextInputSourceIdentifier)inputSourceIdentifier { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSTextAlternatives
@@ -4436,16 +4266,12 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (NSSize)cellSizeForBounds:(NSRect)rect { AppKitPlaceholder(__func__); }
 - (nullable NSColor *)highlightColorWithFrame:(NSRect)cellFrame inView:(nonnull NSView *)controlView { AppKitPlaceholder(__func__); }
 - (void)calcDrawInfo:(NSRect)rect { AppKitPlaceholder(__func__); }
-- (nonnull NSText *)setUpFieldEditorAttributes:(nonnull NSText *)textObj { AppKitPlaceholder(__func__); }
 - (void)drawInteriorWithFrame:(NSRect)cellFrame inView:(nonnull NSView *)controlView { AppKitPlaceholder(__func__); }
 - (void)drawWithFrame:(NSRect)cellFrame inView:(nonnull NSView *)controlView { AppKitPlaceholder(__func__); }
 - (void)highlight:(BOOL)flag withFrame:(NSRect)cellFrame inView:(nonnull NSView *)controlView { AppKitPlaceholder(__func__); }
 - (NSInteger)mouseDownFlags { AppKitPlaceholder(__func__); }
 - (void)getPeriodicDelay:(nonnull float *)delay interval:(nonnull float *)interval { AppKitPlaceholder(__func__); }
 - (BOOL)trackMouse:(nonnull NSEvent *)event inRect:(NSRect)cellFrame ofView:(nonnull NSView *)controlView untilMouseUp:(BOOL)flag { AppKitPlaceholder(__func__); }
-- (void)editWithFrame:(NSRect)rect inView:(nonnull NSView *)controlView editor:(nonnull NSText *)textObj delegate:(nullable id)delegate event:(nullable NSEvent *)event { AppKitPlaceholder(__func__); }
-- (void)selectWithFrame:(NSRect)rect inView:(nonnull NSView *)controlView editor:(nonnull NSText *)textObj delegate:(nullable id)delegate start:(NSInteger)selStart length:(NSInteger)selLength { AppKitPlaceholder(__func__); }
-- (void)endEditing:(nonnull NSText *)textObj { AppKitPlaceholder(__func__); }
 - (void)resetCursorRect:(NSRect)cellFrame inView:(nonnull NSView *)controlView { AppKitPlaceholder(__func__); }
 - (NSMenu *)menu { AppKitPlaceholder(__func__); }
 - (void)setMenu:(NSMenu *)value { AppKitPlaceholder(__func__); }
@@ -4581,10 +4407,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)setAllowsExpansionToolTips:(BOOL)value { AppKitPlaceholder(__func__); }
 - (NSRect)expansionFrameWithFrame:(NSRect)contentFrame { AppKitPlaceholder(__func__); }
 - (void)drawWithExpansionFrame:(NSRect)contentFrame inView:(nonnull NSView *)view { AppKitPlaceholder(__func__); }
-- (nullable NSText *)currentEditor { AppKitPlaceholder(__func__); }
-- (void)editWithFrame:(NSRect)rect editor:(nonnull NSText *)textObj delegate:(nullable id)delegate event:(nonnull NSEvent *)event { AppKitPlaceholder(__func__); }
-- (void)selectWithFrame:(NSRect)rect editor:(nonnull NSText *)textObj delegate:(nullable id)delegate start:(NSInteger)selStart length:(NSInteger)selLength { AppKitPlaceholder(__func__); }
-- (void)endEditing:(nonnull NSText *)textObj { AppKitPlaceholder(__func__); }
 - (void)setFloatingPointFormat:(BOOL)autoRange left:(NSUInteger)leftDigits right:(NSUInteger)rightDigits { AppKitPlaceholder(__func__); }
 - (void)setNeedsDisplay { AppKitPlaceholder(__func__); }
 - (void)calcSize { AppKitPlaceholder(__func__); }
@@ -4736,13 +4558,10 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 
 @implementation NSFont (AppKitPlaceholders)
 + (nullable NSFont *)fontWithName:(nonnull NSString *)fontName matrix:(nonnull const CGFloat *)fontMatrix { AppKitPlaceholder(__func__); }
-+ (nullable NSFont *)fontWithDescriptor:(nonnull NSFontDescriptor *)fontDescriptor size:(CGFloat)fontSize { AppKitPlaceholder(__func__); }
-+ (nullable NSFont *)fontWithDescriptor:(nonnull NSFontDescriptor *)fontDescriptor textTransform:(nullable NSAffineTransform *)textTransform { AppKitPlaceholder(__func__); }
 + (void)setUserFont:(nullable NSFont *)font { AppKitPlaceholder(__func__); }
 + (void)setUserFixedPitchFont:(nullable NSFont *)font { AppKitPlaceholder(__func__); }
 + (nonnull NSFont *)systemFontOfSize:(CGFloat)fontSize weight:(NSFontWeight)weight width:(NSFontWidth)width { AppKitPlaceholder(__func__); }
 - (const CGFloat *)matrix { AppKitPlaceholder(__func__); }
-- (NSFontDescriptor *)fontDescriptor { AppKitPlaceholder(__func__); }
 - (NSAffineTransform *)textTransform { AppKitPlaceholder(__func__); }
 - (NSUInteger)numberOfGlyphs { AppKitPlaceholder(__func__); }
 - (NSStringEncoding)mostCompatibleStringEncoding { AppKitPlaceholder(__func__); }
@@ -4770,17 +4589,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 
 @implementation NSFontDescriptor (AppKitPlaceholders)
 + (nonnull NSFontDescriptor *)preferredFontDescriptorForTextStyle:(nonnull NSFontTextStyle)style options:(nonnull NSDictionary<NSFontTextStyleOptionKey,id> *)options { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSFontManager (AppKitPlaceholders)
-- (BOOL)fontNamed:(nonnull NSString *)fName hasTraits:(NSFontTraitMask)someTraits { AppKitPlaceholder(__func__); }
-- (nullable NSArray<NSString *> *)availableFontNamesWithTraits:(NSFontTraitMask)someTraits { AppKitPlaceholder(__func__); }
-- (void)addFontTrait:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)removeFontTrait:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)modifyFontViaPanel:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)modifyFont:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)orderFrontFontPanel:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)orderFrontStylesPanel:(nullable id)sender { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSFormCell (AppKitPlaceholders)
@@ -5172,34 +4980,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)updateAttachmentsFromPath:(nonnull NSString *)path { AppKitPlaceholder(__func__); }
 @end
 
-@implementation NSMutableParagraphStyle (AppKitPlaceholders)
-- (NSWritingDirection)baseWritingDirection { AppKitPlaceholder(__func__); }
-- (void)setBaseWritingDirection:(NSWritingDirection)value { AppKitPlaceholder(__func__); }
-- (float)hyphenationFactor { AppKitPlaceholder(__func__); }
-- (void)setHyphenationFactor:(float)value { AppKitPlaceholder(__func__); }
-- (BOOL)usesDefaultHyphenation { AppKitPlaceholder(__func__); }
-- (void)setUsesDefaultHyphenation:(BOOL)value { AppKitPlaceholder(__func__); }
-- (NSArray<NSTextTab *> *)tabStops { AppKitPlaceholder(__func__); }
-- (void)setTabStops:(NSArray<NSTextTab *> *)value { AppKitPlaceholder(__func__); }
-- (CGFloat)defaultTabInterval { AppKitPlaceholder(__func__); }
-- (void)setDefaultTabInterval:(CGFloat)value { AppKitPlaceholder(__func__); }
-- (BOOL)allowsDefaultTighteningForTruncation { AppKitPlaceholder(__func__); }
-- (void)setAllowsDefaultTighteningForTruncation:(BOOL)value { AppKitPlaceholder(__func__); }
-- (NSLineBreakStrategy)lineBreakStrategy { AppKitPlaceholder(__func__); }
-- (void)setLineBreakStrategy:(NSLineBreakStrategy)value { AppKitPlaceholder(__func__); }
-- (NSArray<NSTextList *> *)textLists { AppKitPlaceholder(__func__); }
-- (void)setTextLists:(NSArray<NSTextList *> *)value { AppKitPlaceholder(__func__); }
-- (NSArray<__kindof NSTextBlock *> *)textBlocks { AppKitPlaceholder(__func__); }
-- (void)setTextBlocks:(NSArray<__kindof NSTextBlock *> *)value { AppKitPlaceholder(__func__); }
-- (void)addTabStop:(nonnull NSTextTab *)anObject { AppKitPlaceholder(__func__); }
-- (void)removeTabStop:(nonnull NSTextTab *)anObject { AppKitPlaceholder(__func__); }
-- (void)setParagraphStyle:(nonnull NSParagraphStyle *)obj { AppKitPlaceholder(__func__); }
-- (float)tighteningFactorForTruncation { AppKitPlaceholder(__func__); }
-- (void)setTighteningFactorForTruncation:(float)value { AppKitPlaceholder(__func__); }
-- (NSInteger)headerLevel { AppKitPlaceholder(__func__); }
-- (void)setHeaderLevel:(NSInteger)value { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSNib (AppKitPlaceholders)
 - (null_unspecified id)initWithContentsOfURL:(null_unspecified NSURL *)nibFileURL { AppKitPlaceholder(__func__); }
 - (BOOL)instantiateNibWithExternalNameTable:(null_unspecified NSDictionary *)externalNameTable { AppKitPlaceholder(__func__); }
@@ -5241,20 +5021,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (null_unspecified NSView *)accessoryView { AppKitPlaceholder(__func__); }
 - (void)readPrintInfo { AppKitPlaceholder(__func__); }
 - (void)writePrintInfo { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSParagraphStyle (AppKitPlaceholders)
-- (NSWritingDirection)baseWritingDirection { AppKitPlaceholder(__func__); }
-- (float)hyphenationFactor { AppKitPlaceholder(__func__); }
-- (BOOL)usesDefaultHyphenation { AppKitPlaceholder(__func__); }
-- (NSArray<NSTextTab *> *)tabStops { AppKitPlaceholder(__func__); }
-- (CGFloat)defaultTabInterval { AppKitPlaceholder(__func__); }
-- (NSArray<NSTextList *> *)textLists { AppKitPlaceholder(__func__); }
-- (NSArray<__kindof NSTextBlock *> *)textBlocks { AppKitPlaceholder(__func__); }
-- (BOOL)allowsDefaultTighteningForTruncation { AppKitPlaceholder(__func__); }
-- (NSLineBreakStrategy)lineBreakStrategy { AppKitPlaceholder(__func__); }
-- (float)tighteningFactorForTruncation { AppKitPlaceholder(__func__); }
-- (NSInteger)headerLevel { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSPasteboard (AppKitPlaceholders)
@@ -5513,6 +5279,37 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @end
 
 @implementation NSSpellChecker (AppKitPlaceholders)
+- (NSRange)checkGrammarOfString:(nonnull NSString *)stringToCheck startingAt:(NSInteger)startingOffset language:(nullable NSString *)language wrap:(BOOL)wrapFlag inSpellDocumentWithTag:(NSInteger)tag details:(NSArray<NSDictionary<NSString *,id> *> * _Nullable __autoreleasing * _Nullable)details { AppKitPlaceholder(__func__); }
+- (nonnull NSArray<NSTextCheckingResult *> *)checkString:(nonnull NSString *)stringToCheck range:(NSRange)range types:(NSTextCheckingTypes)checkingTypes options:(nullable NSDictionary<NSTextCheckingOptionKey,id> *)options inSpellDocumentWithTag:(NSInteger)tag orthography:(NSOrthography * _Nullable __autoreleasing * _Nullable)orthography wordCount:(nullable NSInteger *)wordCount { AppKitPlaceholder(__func__); }
+- (NSInteger)requestCheckingOfString:(nonnull NSString *)stringToCheck range:(NSRange)range types:(NSTextCheckingTypes)checkingTypes options:(nullable NSDictionary<NSTextCheckingOptionKey,id> *)options inSpellDocumentWithTag:(NSInteger)tag completionHandler:(void (^ _Nullable __strong)(NSInteger, NSArray<NSTextCheckingResult *> * _Nonnull __strong, NSOrthography * _Nonnull __strong, NSInteger))completionHandler { AppKitPlaceholder(__func__); }
+- (NSInteger)requestCandidatesForSelectedRange:(NSRange)selectedRange inString:(nonnull NSString *)stringToCheck types:(NSTextCheckingTypes)checkingTypes options:(nullable NSDictionary<NSTextCheckingOptionKey,id> *)options inSpellDocumentWithTag:(NSInteger)tag completionHandler:(void (^ _Nullable __strong)(NSInteger, NSArray<NSTextCheckingResult *> * _Nonnull __strong))completionHandler { AppKitPlaceholder(__func__); }
+- (nullable NSMenu *)menuForResult:(nonnull NSTextCheckingResult *)result string:(nonnull NSString *)checkedString options:(nullable NSDictionary<NSTextCheckingOptionKey,id> *)options atLocation:(NSPoint)location inView:(nonnull NSView *)view { AppKitPlaceholder(__func__); }
+- (nonnull NSArray<NSString *> *)userQuotesArrayForLanguage:(nonnull NSString *)language { AppKitPlaceholder(__func__); }
+- (NSDictionary<NSString *,NSString *> *)userReplacementsDictionary { AppKitPlaceholder(__func__); }
+- (void)updateSpellingPanelWithGrammarString:(nonnull NSString *)string detail:(nonnull NSDictionary<NSString *,id> *)detail { AppKitPlaceholder(__func__); }
+- (NSPanel *)spellingPanel { AppKitPlaceholder(__func__); }
+- (NSView *)accessoryView { AppKitPlaceholder(__func__); }
+- (void)setAccessoryView:(NSView *)value { AppKitPlaceholder(__func__); }
+- (NSPanel *)substitutionsPanel { AppKitPlaceholder(__func__); }
+- (NSViewController *)substitutionsPanelAccessoryViewController { AppKitPlaceholder(__func__); }
+- (void)setSubstitutionsPanelAccessoryViewController:(NSViewController *)value { AppKitPlaceholder(__func__); }
+- (void)updatePanels { AppKitPlaceholder(__func__); }
+- (void)ignoreGrammarRange:(NSRange)grammarRange inSentence:(nonnull NSString *)sentence inSpellDocumentWithTag:(NSInteger)tag { AppKitPlaceholder(__func__); }
+- (nullable NSString *)languageForWordRange:(NSRange)range inString:(nonnull NSString *)string orthography:(nullable NSOrthography *)orthography { AppKitPlaceholder(__func__); }
+- (void)recordResponse:(NSCorrectionResponse)response toCorrection:(nonnull NSString *)correction forWord:(nonnull NSString *)word language:(nullable NSString *)language inSpellDocumentWithTag:(NSInteger)tag { AppKitPlaceholder(__func__); }
+- (void)showCorrectionIndicatorOfType:(NSCorrectionIndicatorType)type primaryString:(nonnull NSString *)primaryString alternativeStrings:(nonnull NSArray<NSString *> *)alternativeStrings forStringInRect:(NSRect)rectOfTypedString view:(nonnull NSView *)view completionHandler:(void (^ _Nullable __strong)(NSString * _Null_unspecified __strong))completionBlock { AppKitPlaceholder(__func__); }
+- (void)showInlinePredictionForCandidates:(nonnull NSArray<NSTextCheckingResult *> *)candidates client:(nonnull id<NSTextInputClient>)client { AppKitPlaceholder(__func__); }
+- (BOOL)preventsAutocorrectionBeforeString:(nonnull NSString *)string language:(nullable NSString *)language { AppKitPlaceholder(__func__); }
+- (BOOL)deletesAutospaceBetweenString:(nonnull NSString *)precedingString andString:(nonnull NSString *)followingString language:(nullable NSString *)language { AppKitPlaceholder(__func__); }
+- (void)setWordFieldStringValue:(nonnull NSString *)string { AppKitPlaceholder(__func__); }
++ (BOOL)isAutomaticTextReplacementEnabled { AppKitPlaceholder(__func__); }
++ (BOOL)isAutomaticSpellingCorrectionEnabled { AppKitPlaceholder(__func__); }
++ (BOOL)isAutomaticQuoteSubstitutionEnabled { AppKitPlaceholder(__func__); }
++ (BOOL)isAutomaticDashSubstitutionEnabled { AppKitPlaceholder(__func__); }
++ (BOOL)isAutomaticCapitalizationEnabled { AppKitPlaceholder(__func__); }
++ (BOOL)isAutomaticPeriodSubstitutionEnabled { AppKitPlaceholder(__func__); }
++ (BOOL)isAutomaticTextCompletionEnabled { AppKitPlaceholder(__func__); }
++ (BOOL)isAutomaticInlinePredictionEnabled { AppKitPlaceholder(__func__); }
 - (null_unspecified NSArray *)guessesForWord:(null_unspecified NSString *)word { AppKitPlaceholder(__func__); }
 - (void)forgetWord:(null_unspecified NSString *)word { AppKitPlaceholder(__func__); }
 @end
@@ -5614,7 +5411,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)pasteFont:(nullable id)sender { AppKitPlaceholder(__func__); }
 - (void)pasteRuler:(nullable id)sender { AppKitPlaceholder(__func__); }
 - (void)selectAll:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)changeFont:(nullable id)sender { AppKitPlaceholder(__func__); }
 - (void)subscript:(nullable id)sender { AppKitPlaceholder(__func__); }
 - (void)superscript:(nullable id)sender { AppKitPlaceholder(__func__); }
 - (void)underline:(nullable id)sender { AppKitPlaceholder(__func__); }
@@ -5625,23 +5421,12 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @end
 
 @implementation NSTextAttachment (AppKitPlaceholders)
-- (nonnull instancetype)initWithData:(nullable NSData *)contentData ofType:(nullable NSString *)uti { AppKitPlaceholder(__func__); }
-- (nonnull instancetype)initWithFileWrapper:(nullable NSFileWrapper *)fileWrapper { AppKitPlaceholder(__func__); }
-- (NSData *)contents { AppKitPlaceholder(__func__); }
-- (void)setContents:(NSData *)value { AppKitPlaceholder(__func__); }
-- (NSString *)fileType { AppKitPlaceholder(__func__); }
-- (void)setFileType:(NSString *)value { AppKitPlaceholder(__func__); }
-- (NSFileWrapper *)fileWrapper { AppKitPlaceholder(__func__); }
-- (void)setFileWrapper:(NSFileWrapper *)value { AppKitPlaceholder(__func__); }
-- (id<NSTextAttachmentCell>)attachmentCell { AppKitPlaceholder(__func__); }
-- (void)setAttachmentCell:(id<NSTextAttachmentCell>)value { AppKitPlaceholder(__func__); }
-- (CGFloat)lineLayoutPadding { AppKitPlaceholder(__func__); }
-- (void)setLineLayoutPadding:(CGFloat)value { AppKitPlaceholder(__func__); }
 + (nullable Class)textAttachmentViewProviderClassForFileType:(nonnull NSString *)fileType { AppKitPlaceholder(__func__); }
 + (void)registerTextAttachmentViewProviderClass:(nonnull Class)textAttachmentViewProviderClass forFileType:(nonnull NSString *)fileType { AppKitPlaceholder(__func__); }
-- (BOOL)allowsTextAttachmentView { AppKitPlaceholder(__func__); }
-- (void)setAllowsTextAttachmentView:(BOOL)value { AppKitPlaceholder(__func__); }
-- (BOOL)usesTextAttachmentView { AppKitPlaceholder(__func__); }
+@end
+
+@implementation NSTextBlock (AppKitPlaceholders)
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSTextContainer (AppKitPlaceholders)
@@ -5653,11 +5438,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 @implementation NSTextField (AppKitPlaceholders)
 - (NSAttributedString *)placeholderAttributedString { AppKitPlaceholder(__func__); }
 - (void)setPlaceholderAttributedString:(NSAttributedString *)value { AppKitPlaceholder(__func__); }
-- (BOOL)textShouldBeginEditing:(nonnull NSText *)textObject { AppKitPlaceholder(__func__); }
-- (BOOL)textShouldEndEditing:(nonnull NSText *)textObject { AppKitPlaceholder(__func__); }
-- (void)textDidBeginEditing:(nonnull NSNotification *)notification { AppKitPlaceholder(__func__); }
-- (void)textDidEndEditing:(nonnull NSNotification *)notification { AppKitPlaceholder(__func__); }
-- (void)textDidChange:(nonnull NSNotification *)notification { AppKitPlaceholder(__func__); }
 - (NSControlBorderShape)borderShape { AppKitPlaceholder(__func__); }
 - (void)setBorderShape:(NSControlBorderShape)value { AppKitPlaceholder(__func__); }
 - (BOOL)allowsDefaultTighteningForTruncation { AppKitPlaceholder(__func__); }
@@ -5688,12 +5468,15 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 
 @implementation NSTextFieldCell (AppKitPlaceholders)
 - (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-- (nonnull NSText *)setUpFieldEditorAttributes:(nonnull NSText *)textObj { AppKitPlaceholder(__func__); }
 - (NSAttributedString *)placeholderAttributedString { AppKitPlaceholder(__func__); }
 - (void)setPlaceholderAttributedString:(NSAttributedString *)value { AppKitPlaceholder(__func__); }
 - (void)setWantsNotificationForMarkedText:(BOOL)flag { AppKitPlaceholder(__func__); }
 - (NSArray<NSString *> *)allowedInputSourceLocales { AppKitPlaceholder(__func__); }
 - (void)setAllowedInputSourceLocales:(NSArray<NSString *> *)value { AppKitPlaceholder(__func__); }
+@end
+
+@implementation NSTextList (AppKitPlaceholders)
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSTextStorage (AppKitPlaceholders)
@@ -5713,9 +5496,8 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)setForegroundColor:(NSColor *)value { AppKitPlaceholder(__func__); }
 @end
 
-@implementation NSTextTab (AppKitPlaceholders)
-- (nonnull instancetype)initWithType:(NSTextTabType)type location:(CGFloat)loc { AppKitPlaceholder(__func__); }
-- (NSTextTabType)tabStopType { AppKitPlaceholder(__func__); }
+@implementation NSTextTableBlock (AppKitPlaceholders)
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSTextView (AppKitPlaceholders)
@@ -5756,14 +5538,7 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (CGFloat)rulerView:(nonnull NSRulerView *)ruler willAddMarker:(nonnull NSRulerMarker *)marker atLocation:(CGFloat)location { AppKitPlaceholder(__func__); }
 - (void)rulerView:(nonnull NSRulerView *)ruler handleMouseDown:(nonnull NSEvent *)event { AppKitPlaceholder(__func__); }
 - (void)setNeedsDisplayInRect:(NSRect)rect avoidAdditionalLayout:(BOOL)flag { AppKitPlaceholder(__func__); }
-- (BOOL)shouldDrawInsertionPoint { AppKitPlaceholder(__func__); }
-- (void)drawInsertionPointInRect:(NSRect)rect color:(nonnull NSColor *)color turnedOn:(BOOL)flag { AppKitPlaceholder(__func__); }
-- (void)drawViewBackgroundInRect:(NSRect)rect { AppKitPlaceholder(__func__); }
-- (void)updateRuler { AppKitPlaceholder(__func__); }
-- (void)updateFontPanel { AppKitPlaceholder(__func__); }
 - (void)updateDragTypeRegistration { AppKitPlaceholder(__func__); }
-- (NSRange)selectionRangeForProposedRange:(NSRange)proposedCharRange granularity:(NSSelectionGranularity)granularity { AppKitPlaceholder(__func__); }
-- (void)clickedOnLink:(nonnull id)link atIndex:(NSUInteger)charIndex { AppKitPlaceholder(__func__); }
 - (void)startSpeaking:(nullable id)sender { AppKitPlaceholder(__func__); }
 - (void)stopSpeaking:(nullable id)sender { AppKitPlaceholder(__func__); }
 - (void)setLayoutOrientation:(NSTextLayoutOrientation)orientation { AppKitPlaceholder(__func__); }
@@ -5791,34 +5566,8 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (NSArray<NSPasteboardType> *)acceptableDragTypes { AppKitPlaceholder(__func__); }
 - (NSDragOperation)dragOperationForDraggingInfo:(nonnull id<NSDraggingInfo>)dragInfo type:(nonnull NSPasteboardType)type { AppKitPlaceholder(__func__); }
 - (void)cleanUpAfterDragOperation { AppKitPlaceholder(__func__); }
-- (NSSelectionGranularity)selectionGranularity { AppKitPlaceholder(__func__); }
-- (void)setSelectionGranularity:(NSSelectionGranularity)value { AppKitPlaceholder(__func__); }
 - (void)updateInsertionPointStateAndRestartTimer:(BOOL)restartFlag { AppKitPlaceholder(__func__); }
-- (NSDictionary<NSAttributedStringKey,id> *)markedTextAttributes { AppKitPlaceholder(__func__); }
-- (void)setMarkedTextAttributes:(NSDictionary<NSAttributedStringKey,id> *)value { AppKitPlaceholder(__func__); }
-- (BOOL)displaysLinkToolTips { AppKitPlaceholder(__func__); }
-- (void)setDisplaysLinkToolTips:(BOOL)value { AppKitPlaceholder(__func__); }
-- (BOOL)acceptsGlyphInfo { AppKitPlaceholder(__func__); }
-- (void)setAcceptsGlyphInfo:(BOOL)value { AppKitPlaceholder(__func__); }
-- (BOOL)usesInspectorBar { AppKitPlaceholder(__func__); }
-- (void)setUsesInspectorBar:(BOOL)value { AppKitPlaceholder(__func__); }
-- (void)toggleContinuousSpellChecking:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (NSInteger)spellCheckerDocumentTag { AppKitPlaceholder(__func__); }
-- (BOOL)isGrammarCheckingEnabled { AppKitPlaceholder(__func__); }
-- (void)setGrammarCheckingEnabled:(BOOL)value { AppKitPlaceholder(__func__); }
-- (void)toggleGrammarChecking:(nullable id)sender { AppKitPlaceholder(__func__); }
 - (void)setSpellingState:(NSInteger)value range:(NSRange)charRange { AppKitPlaceholder(__func__); }
-- (BOOL)shouldChangeTextInRanges:(nonnull NSArray<NSValue *> *)affectedRanges replacementStrings:(nullable NSArray<NSString *> *)replacementStrings { AppKitPlaceholder(__func__); }
-- (NSArray<NSValue *> *)rangesForUserTextChange { AppKitPlaceholder(__func__); }
-- (NSArray<NSValue *> *)rangesForUserCharacterAttributeChange { AppKitPlaceholder(__func__); }
-- (NSArray<NSValue *> *)rangesForUserParagraphAttributeChange { AppKitPlaceholder(__func__); }
-- (NSRange)rangeForUserTextChange { AppKitPlaceholder(__func__); }
-- (NSRange)rangeForUserCharacterAttributeChange { AppKitPlaceholder(__func__); }
-- (NSRange)rangeForUserParagraphAttributeChange { AppKitPlaceholder(__func__); }
-- (void)breakUndoCoalescing { AppKitPlaceholder(__func__); }
-- (BOOL)isCoalescingUndo { AppKitPlaceholder(__func__); }
-- (BOOL)allowsImageEditing { AppKitPlaceholder(__func__); }
-- (void)setAllowsImageEditing:(BOOL)value { AppKitPlaceholder(__func__); }
 - (void)showFindIndicatorForRange:(NSRange)charRange { AppKitPlaceholder(__func__); }
 - (BOOL)usesRolloverButtonForSelection { AppKitPlaceholder(__func__); }
 - (void)setUsesRolloverButtonForSelection:(BOOL)value { AppKitPlaceholder(__func__); }
@@ -5829,42 +5578,15 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)setWritingToolsBehavior:(NSWritingToolsBehavior)value { AppKitPlaceholder(__func__); }
 - (NSWritingToolsResultOptions)allowedWritingToolsResultOptions { AppKitPlaceholder(__func__); }
 - (void)setAllowedWritingToolsResultOptions:(NSWritingToolsResultOptions)value { AppKitPlaceholder(__func__); }
-- (BOOL)smartInsertDeleteEnabled { AppKitPlaceholder(__func__); }
-- (void)setSmartInsertDeleteEnabled:(BOOL)value { AppKitPlaceholder(__func__); }
 - (NSRange)smartDeleteRangeForProposedRange:(NSRange)proposedCharRange { AppKitPlaceholder(__func__); }
-- (void)toggleSmartInsertDelete:(nullable id)sender { AppKitPlaceholder(__func__); }
 - (void)smartInsertForString:(nonnull NSString *)pasteString replacingRange:(NSRange)charRangeToReplace beforeString:(NSString * _Nullable __autoreleasing * _Nullable)beforeString afterString:(NSString * _Nullable __autoreleasing * _Nullable)afterString { AppKitPlaceholder(__func__); }
 - (nullable NSString *)smartInsertBeforeStringForString:(nonnull NSString *)pasteString replacingRange:(NSRange)charRangeToReplace { AppKitPlaceholder(__func__); }
 - (nullable NSString *)smartInsertAfterStringForString:(nonnull NSString *)pasteString replacingRange:(NSRange)charRangeToReplace { AppKitPlaceholder(__func__); }
-- (void)toggleAutomaticQuoteSubstitution:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (BOOL)isAutomaticLinkDetectionEnabled { AppKitPlaceholder(__func__); }
-- (void)setAutomaticLinkDetectionEnabled:(BOOL)value { AppKitPlaceholder(__func__); }
-- (void)toggleAutomaticLinkDetection:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (BOOL)isAutomaticDataDetectionEnabled { AppKitPlaceholder(__func__); }
-- (void)setAutomaticDataDetectionEnabled:(BOOL)value { AppKitPlaceholder(__func__); }
-- (void)toggleAutomaticDataDetection:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (BOOL)isAutomaticDashSubstitutionEnabled { AppKitPlaceholder(__func__); }
-- (void)setAutomaticDashSubstitutionEnabled:(BOOL)value { AppKitPlaceholder(__func__); }
-- (void)toggleAutomaticDashSubstitution:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (BOOL)isAutomaticTextReplacementEnabled { AppKitPlaceholder(__func__); }
-- (void)setAutomaticTextReplacementEnabled:(BOOL)value { AppKitPlaceholder(__func__); }
-- (void)toggleAutomaticTextReplacement:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (BOOL)isAutomaticSpellingCorrectionEnabled { AppKitPlaceholder(__func__); }
-- (void)setAutomaticSpellingCorrectionEnabled:(BOOL)value { AppKitPlaceholder(__func__); }
-- (void)toggleAutomaticSpellingCorrection:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (NSTextCheckingTypes)enabledTextCheckingTypes { AppKitPlaceholder(__func__); }
-- (void)setEnabledTextCheckingTypes:(NSTextCheckingTypes)value { AppKitPlaceholder(__func__); }
 - (void)checkTextInRange:(NSRange)range types:(NSTextCheckingTypes)checkingTypes options:(nonnull NSDictionary<NSTextCheckingOptionKey,id> *)options { AppKitPlaceholder(__func__); }
 - (void)handleTextCheckingResults:(nonnull NSArray<NSTextCheckingResult *> *)results forRange:(NSRange)range types:(NSTextCheckingTypes)checkingTypes options:(nonnull NSDictionary<NSTextCheckingOptionKey,id> *)options orthography:(nonnull NSOrthography *)orthography wordCount:(NSInteger)wordCount { AppKitPlaceholder(__func__); }
 - (void)orderFrontSubstitutionsPanel:(nullable id)sender { AppKitPlaceholder(__func__); }
 - (void)checkTextInSelection:(nullable id)sender { AppKitPlaceholder(__func__); }
 - (void)checkTextInDocument:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (BOOL)usesFindPanel { AppKitPlaceholder(__func__); }
-- (void)setUsesFindPanel:(BOOL)value { AppKitPlaceholder(__func__); }
-- (BOOL)usesFindBar { AppKitPlaceholder(__func__); }
-- (void)setUsesFindBar:(BOOL)value { AppKitPlaceholder(__func__); }
-- (BOOL)isIncrementalSearchingEnabled { AppKitPlaceholder(__func__); }
-- (void)setIncrementalSearchingEnabled:(BOOL)value { AppKitPlaceholder(__func__); }
 - (NSTextInputTraitType)inlinePredictionType { AppKitPlaceholder(__func__); }
 - (void)setInlinePredictionType:(NSTextInputTraitType)value { AppKitPlaceholder(__func__); }
 - (NSTextInputTraitType)mathExpressionCompletionType { AppKitPlaceholder(__func__); }
@@ -6038,7 +5760,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (BOOL)preservesContentDuringLiveResize { AppKitPlaceholder(__func__); }
 - (NSRect)rectPreservedDuringLiveResize { AppKitPlaceholder(__func__); }
 - (void)getRectsExposedDuringLiveResize:(NSRect[_Nonnull 4])exposedRects count:(nonnull NSInteger *)count { AppKitPlaceholder(__func__); }
-- (NSTextInputContext *)inputContext { AppKitPlaceholder(__func__); }
 - (NSRect)rectForSmartMagnificationAtPoint:(NSPoint)location inRect:(NSRect)visibleRect { AppKitPlaceholder(__func__); }
 - (NSUserInterfaceLayoutDirection)userInterfaceLayoutDirection { AppKitPlaceholder(__func__); }
 - (void)setUserInterfaceLayoutDirection:(NSUserInterfaceLayoutDirection)value { AppKitPlaceholder(__func__); }
@@ -6266,8 +5987,6 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (void)setTitleWithRepresentedFilename:(nonnull NSString *)filename { AppKitPlaceholder(__func__); }
 - (BOOL)isExcludedFromWindowsMenu { AppKitPlaceholder(__func__); }
 - (void)setExcludedFromWindowsMenu:(BOOL)value { AppKitPlaceholder(__func__); }
-- (nullable NSText *)fieldEditor:(BOOL)createFlag forObject:(nullable id)object { AppKitPlaceholder(__func__); }
-- (void)endEditingFor:(nullable id)object { AppKitPlaceholder(__func__); }
 - (NSRect)constrainFrameRect:(NSRect)frameRect toScreen:(nullable NSScreen *)screen { AppKitPlaceholder(__func__); }
 - (NSPoint)cascadeTopLeftFromPoint:(NSPoint)topLeftPoint { AppKitPlaceholder(__func__); }
 - (NSRect)cascadingReferenceFrame { AppKitPlaceholder(__func__); }
@@ -7487,8 +7206,24 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (nullable NSTextAttachmentViewProvider *)viewProviderForParentView:(nullable NSView *)parentView location:(nonnull id<NSTextLocation>)location textContainer:(nullable NSTextContainer *)textContainer { AppKitPlaceholder(__func__); }
 @end
 
+@implementation NSTextBlock (AppKitProtocolStubs)
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
++ (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
+@end
+
 @implementation NSTextContainer (AppKitProtocolStubs)
 - (NSTextLayoutOrientation)layoutOrientation { AppKitPlaceholder(__func__); }
+@end
+
+@implementation NSTextList (AppKitProtocolStubs)
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
++ (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
+@end
+
+@implementation NSTextTab (AppKitProtocolStubs)
+- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
+- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
++ (BOOL)supportsSecureCoding { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSTrackingArea (AppKitProtocolStubs)
@@ -8366,19 +8101,10 @@ void NSOpenGLGetVersion( GLint * _Nullable major, GLint * _Nullable minor) { App
 - (NSDragOperation)draggingSession:(nonnull NSDraggingSession *)session sourceOperationMaskForDraggingContext:(NSDraggingContext)context { AppKitPlaceholder(__func__); }
 - (NSTextContentType)contentType { AppKitPlaceholder(__func__); }
 - (void)setContentType:(NSTextContentType)value { AppKitPlaceholder(__func__); }
-- (void)doCommandBySelector:(SEL)selector { AppKitPlaceholder(__func__); }
 - (void)setMarkedText:(id)string selectedRange:(NSRange)selRange { AppKitPlaceholder(__func__); }
-- (void)unmarkText { AppKitPlaceholder(__func__); }
-- (BOOL)hasMarkedText { AppKitPlaceholder(__func__); }
 - (NSInteger)conversationIdentifier { AppKitPlaceholder(__func__); }
 - (NSAttributedString *)attributedSubstringFromRange:(NSRange)range { AppKitPlaceholder(__func__); }
-- (NSRange)markedRange { AppKitPlaceholder(__func__); }
 - (NSRect)firstRectForCharacterRange:(NSRange)range { AppKitPlaceholder(__func__); }
-- (NSUInteger)characterIndexForPoint:(NSPoint)point { AppKitPlaceholder(__func__); }
-- (NSArray *)validAttributesForMarkedText { AppKitPlaceholder(__func__); }
-- (void)setMarkedText:(nonnull id)string selectedRange:(NSRange)selectedRange replacementRange:(NSRange)replacementRange { AppKitPlaceholder(__func__); }
-- (nullable NSAttributedString *)attributedSubstringForProposedRange:(NSRange)range actualRange:(nullable NSRangePointer)actualRange { AppKitPlaceholder(__func__); }
-- (NSRect)firstRectForCharacterRange:(NSRange)range actualRange:(nullable NSRangePointer)actualRange { AppKitPlaceholder(__func__); }
 - (NSTextLayoutOrientation)layoutOrientation { AppKitPlaceholder(__func__); }
 - (BOOL)validateUserInterfaceItem:(nonnull id<NSValidatedUserInterfaceItem>)item { AppKitPlaceholder(__func__); }
 @end
