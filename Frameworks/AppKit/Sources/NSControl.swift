@@ -328,5 +328,12 @@ extension NSControl {
         let mask = cell._compatActionMask & (1 << Int(NSEvent.EventType.leftMouseUp.rawValue))
         if bounds.contains(point) && mask != 0 { performClick(nil) }
     }
+
+    /// Makes a control from an archive: the view, then its cell, enabled state and tag.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        applyArchivedControlState(coder)
+        if cell == nil { makeOwnCell() }
+    }
 }
 #endif
