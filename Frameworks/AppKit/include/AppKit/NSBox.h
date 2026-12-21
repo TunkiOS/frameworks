@@ -43,9 +43,9 @@ NS_SWIFT_UI_ACTOR
 /// A custom box's corner radius.
 @property CGFloat cornerRadius;
 /// A custom box's border colour.
-@property (copy) NSColor *borderColor;
+@property (copy) NSColor *borderColor API_UNAVAILABLE(macCatalyst);
 /// A custom box's fill colour.
-@property (copy) NSColor *fillColor;
+@property (copy) NSColor *fillColor API_UNAVAILABLE(macCatalyst);
 
 @end
 
