@@ -14,6 +14,10 @@ private enum CellClassTable {
 
 /// The cell class of a control class that nobody set one on: a button's is a button cell, a text field's a text field cell, and a slider, a stepper and a level indicator have theirs.
 private func defaultCellClass(of kind: AnyClass) -> AnyClass? {
+    if kind is NSForm.Type { return NSFormCell.self }
+    if kind is NSMatrix.Type { return NSActionCell.self }
+    if kind is NSPopUpButton.Type { return NSPopUpButtonCell.self }
+    if kind is NSComboBox.Type { return NSComboBoxCell.self }
     if kind is NSButton.Type { return NSButtonCell.self }
     if kind is NSTextField.Type { return NSTextFieldCell.self }
     if kind is NSSegmentedControl.Type { return NSSegmentedCell.self }
