@@ -3325,8 +3325,12 @@ extension DeveloperToolsSupport::Preview {
 }
 @available(macOS 27.0, *)
 extension DeveloperToolsSupport::Preview {
-  @_Concurrency::MainActor public init<T>(_ name: Swift::String? = nil, traits: DeveloperToolsSupport::PreviewTrait<DeveloperToolsSupport::Preview.DeveloperToolsSupport::ViewTraits>..., arguments: [T], @DeveloperToolsSupport::PreviewBodyBuilder<AppKit::NSView> body: @escaping @_Concurrency::MainActor (T) -> AppKit::NSView) { fatalError("not implemented") }
-  @_Concurrency::MainActor public init<T>(_ name: Swift::String? = nil, traits: DeveloperToolsSupport::PreviewTrait<DeveloperToolsSupport::Preview.DeveloperToolsSupport::ViewTraits>..., arguments: [T], @DeveloperToolsSupport::PreviewBodyBuilder<AppKit::NSViewController> body: @escaping @_Concurrency::MainActor (T) -> AppKit::NSViewController) { fatalError("not implemented") }
+  /// A preview of the view the body makes, one for each argument, for Xcode's canvas. `Preview` has no public
+  /// initializer to build one with, and only Xcode's preview agent makes previews, so this stops the program.
+  @_Concurrency::MainActor public init<T>(_ name: Swift::String? = nil, traits: DeveloperToolsSupport::PreviewTrait<DeveloperToolsSupport::Preview.DeveloperToolsSupport::ViewTraits>..., arguments: [T], @DeveloperToolsSupport::PreviewBodyBuilder<AppKit::NSView> body: @escaping @_Concurrency::MainActor (T) -> AppKit::NSView) { previewsNeedXcode(name) }
+  /// A preview of the view controller the body makes, one for each argument, for Xcode's canvas. `Preview` has no public
+  /// initializer to build one with, and only Xcode's preview agent makes previews, so this stops the program.
+  @_Concurrency::MainActor public init<T>(_ name: Swift::String? = nil, traits: DeveloperToolsSupport::PreviewTrait<DeveloperToolsSupport::Preview.DeveloperToolsSupport::ViewTraits>..., arguments: [T], @DeveloperToolsSupport::PreviewBodyBuilder<AppKit::NSViewController> body: @escaping @_Concurrency::MainActor (T) -> AppKit::NSViewController) { previewsNeedXcode(name) }
 }
 @available(macOS 14.0, *)
 @freestanding(declaration) public macro Preview(_ name: Swift::String? = nil, traits: DeveloperToolsSupport::PreviewTrait<DeveloperToolsSupport::Preview.DeveloperToolsSupport::ViewTraits>..., @DeveloperToolsSupport::PreviewMacroBodyBuilder<AppKit::NSView> body: @escaping @_Concurrency::MainActor () -> AppKit::NSView) = #externalMacro(module: "PreviewsMacros", type: "KitViewMacro")
