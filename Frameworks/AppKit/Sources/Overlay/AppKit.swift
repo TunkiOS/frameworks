@@ -377,6 +377,7 @@ extension AppKit::NSView {
     public enum AdaptivityAxis : Swift::Equatable {
       /// The region shrinks from the side to clear the corner.
       case horizontal
+      /// The region shrinks from the top or bottom to clear the corner.
       case vertical
       public static func == (a: AppKit::NSView.AppKit::LayoutRegion.AppKit::AdaptivityAxis, b: AppKit::NSView.AppKit::LayoutRegion.AppKit::AdaptivityAxis) -> Swift::Bool { fatalError("not implemented") }
       public func hash(into hasher: inout Swift::Hasher) { fatalError("not implemented") }
