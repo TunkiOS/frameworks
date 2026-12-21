@@ -53,7 +53,61 @@ STUBS = ROOT / "Frameworks/AppKit/Sources/Placeholders.m"
 (INTERFACE, CATEGORY, PROTOCOL, PROPERTY, IVAR, IMETHOD, CMETHOD) = range(11, 18)
 TYPEDEF, LINKAGE, SUPERCLASS_REF, PROTOCOL_REF, CLASS_REF = 20, 23, 40, 41, 42
 TYPE_PARAM = 27
-ATTRIBUTE_KEEP = ("enum_extensibility", "flag_enum")
+ATTRIBUTE_KEEP = ("enum_extensibility", "flag_enum", "swift_wrapper", "swift_newtype", "swift_name",
+                  "swift_bridged_typedef")
+
+
+def api_notes(target):
+    """The Swift names the SDK's API notes give to types: {section: {name: (SwiftName, SwiftWrapper)}}.
+    Only the entries of the top level count, not those of a Swift version or those of members."""
+    path = sdk.framework_directory(target, "AppKit") / "Headers" / "AppKit.apinotes"
+    notes, section, current = {}, None, None
+    for line in path.read_text().splitlines():
+        m = re.match(r"^([A-Za-z]+):\s*$", line)
+        if m:
+            section, current = m.group(1), None
+            continue
+        if section not in ("Classes", "Protocols", "Tags", "Typedefs"):
+            continue
+        m = re.match(r"^- Name:\s*(\S+)\s*$", line)
+        if m:
+            current = notes.setdefault(section, {}).setdefault(m.group(1), {})
+            continue
+        m = re.match(r"^  (SwiftName|SwiftWrapper|SwiftImportAsNonGeneric):\s*(\S+)\s*$", line)
+        if m and current is not None:
+            current[m.group(1)] = m.group(2)
+    return notes
+
+
+def swift_named_types(types, notes):
+    """The type declarations with the Swift names the API notes give them."""
+    names = {**notes.get("Tags", {}), **notes.get("Typedefs", {})}
+    result = []
+    for text in types:
+        first, _, rest = text.partition("\n")
+        name = re.search(r"\b(\w+)(?:\s+__attribute__\(\(.*\)\))*\s*;$", first.strip()) if first.startswith("typedef") else None
+        tag = re.match(r"^(?:enum|struct|union)\b.*?\b(\w+)\s*(?::\s*\w+\s*)?(?:\{|;)?\s*$", first)
+        entry = names.get(name.group(1)) if name else (names.get(tag.group(1)) if tag else None)
+        if entry:
+            if entry.get("SwiftWrapper") == "none":
+                text = re.sub(r"__attribute__\(\((?:swift_wrapper|swift_newtype)\(\w+\)\)\)\s*", "", text)
+            swift = entry.get("SwiftName")
+            if swift and swift != (name or tag).group(1) and "swift_name" not in first:
+                attribute = f'__attribute__((swift_name("{swift}")))'
+                if name:
+                    first = re.sub(r"\s*;$", f" {attribute};", first.rstrip())
+                else:
+                    first = re.sub(rf"\b{tag.group(1)}\b", f"{attribute} {tag.group(1)}", first, count=1)
+                text = first + ("\n" + rest if rest else "")
+        result.append(text)
+    return result
+
+
+def declaration_head(text):
+    """The line that opens an interface or a protocol, with the attributes the printer puts above it."""
+    lines = text.split("\n")
+    index = next((i for i, l in enumerate(lines) if l.lstrip().startswith(("@interface", "@protocol"))), 0)
+    return " ".join(l.strip() for l in lines[:index + 1])
 
 
 def pretty(cursor):
@@ -77,7 +131,7 @@ def strip_attributes(text):
         else:
             out.append(text[i])
             i += 1
-    text = re.sub(r'enum_extensibility\("(\w+)"\)', r"enum_extensibility(\1)", "".join(out))
+    text = re.sub(r'(enum_extensibility|swift_wrapper|swift_newtype)\("(\w+)"\)', r"\1(\2)", "".join(out))
     text = re.sub(r"\b(API_[A-Z_]+|NS_[A-Z_]+|APPKIT_EXTERN|APPKIT_[A-Z_]+)\b(\([^()]*(\([^()]*\))*[^()]*\))?", "", text)
     text = re.sub(r"^\s*@(required|optional)\s*", "", text)
     text = re.sub(r"\s*_Nonnull(\s+\w+\[)", r"\1", text)
@@ -302,12 +356,16 @@ class Output:
             return
         self.type_params.update(L.spelling(m) for m in children if m.kind == TYPE_PARAM)
         if f"class {name}" in self.missing:
-            first = strip_attributes(pretty(cursor)).strip().split("\n")[0].strip()
+            first = declaration_head(strip_attributes(pretty(cursor)).strip())
             # The printer leaves out a protocol that is only declared ahead at that point.
             adopted = self.class_protocols.get(name, [])
             first = re.sub(r"<[^>]*>\s*$", "", first).rstrip()
             if adopted:
                 first += "<" + ", ".join(adopted) + ">"
+            entry = self.notes.get("Classes", {}).get(name, {})
+            swift = entry.get("SwiftName")
+            if swift and swift != name and "swift_name" not in first:
+                first = f'__attribute__((swift_name("{swift}"))) ' + first
             header, stubs = self.members(cursor, name, True)
             self.forward_classes.append(name)
             self.declared_classes.add(name)
@@ -352,7 +410,10 @@ class Output:
                 last = optional
             lines.append(text if text.endswith(";") else text + ";")
         if f"protocol {name}" in self.missing:
-            first = strip_attributes(pretty(cursor)).strip().split("\n")[0].strip()
+            first = declaration_head(strip_attributes(pretty(cursor)).strip())
+            swift = self.notes.get("Protocols", {}).get(name, {}).get("SwiftName")
+            if swift and swift != name:
+                first = f'__attribute__((swift_name("{swift}"))) ' + first
             self.forward_protocols.append(name)
             self.header.append(first + "\n" + "\n".join(lines) + ("\n" if lines else "") + "@end\n")
         elif lines:
@@ -415,6 +476,7 @@ class Output:
     @staticmethod
     def type_names(text):
         """The names a type declaration introduces: its tag, typedef name and constants."""
+        text = re.sub(r"\s*__attribute__\(\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)\)", "", text)
         names = set(re.findall(r"\btypedef\b.*?\b(\w+)\s*;?$", text.split("\n")[0]))
         names.update(re.findall(r"^\s*(\w+)\s*(?:=|,|$)", text, re.M))
         names.update(re.findall(r"\b(?:enum|struct|union)\s+(?:__attribute__\(\(\w+(?:\(\w+\))?\)\)\s*)*(\w+)", text))
@@ -642,6 +704,7 @@ def main():
 
     out = Output(missing, defined)
     out.taken = taken
+    out.notes = api_notes(target)
     out.class_protocols = {k.split(" ", 1)[1]: v.get("protocols", []) for k, v in manifest["declarations"].items()
                            if v["kind"] == "class"}
     out.superclasses = {k.split(" ", 1)[1]: v.get("superclass") for k, v in manifest["declarations"].items()
@@ -709,6 +772,7 @@ def main():
             late_names.update(out.type_names(text))
         else:
             early.append(text)
+    early, late = swift_named_types(early, out.notes), swift_named_types(late, out.notes)
     prologue = ("#import <Foundation/Foundation.h>\n#import <ApplicationServices/ApplicationServices.h>\n"
                 + "".join(f"#import <{f}>\n" for f in frameworks))
     note = ("// Written by Scripts/appkit-placeholders.py from the SDK's declarations.\n")
@@ -752,6 +816,12 @@ def main():
                 text = text.replace("\n#import", "\n#import <AppKit/AppKitPlaceholderTypes.h>\n#import", 1)
             path.write_text(text)
             break
+    # What Swift cannot be told in a header: generic classes it imports without their parameters.
+    plain = sorted(n for n, e in out.notes.get("Classes", {}).items()
+                   if e.get("SwiftImportAsNonGeneric") == "true" and n in out.declared_classes)
+    (INCLUDE / "AppKit.apinotes").write_text(
+        "# Written by Scripts/appkit-placeholders.py.\nName: AppKit\nClasses:\n"
+        + "".join(f"- Name: {n}\n  SwiftImportAsNonGeneric: true\n" for n in plain))
     write_data(out.data, target)
     print(f"{len(missing)} missing; {len(out.header)} header entities; {len(out.data)} data")
 
