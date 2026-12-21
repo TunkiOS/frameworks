@@ -304,4 +304,136 @@ NS_SWIFT_UI_ACTOR
 @property (weak, null_resettable) NSObject<NSAppearanceCustomization> *appearanceSource API_AVAILABLE(macos(10.14));
 @end
 
+/// Window settings that a platform backend or the user of a window reads and sets: level, behavior flags, size limits, sheets, child windows, and the saved frame.
+@interface NSWindow (NSWindowSettings)
+
+/// The level the window floats at; 0 is a normal window.
+@property NSWindowLevel level;
+/// Whether the user can move the window; yes by default.
+@property (getter=isMovable) BOOL movable;
+/// Whether dragging the background moves the window; no by default.
+@property (getter=isMovableByWindowBackground) BOOL movableByWindowBackground;
+/// Whether the window is hidden while the application is inactive; no by default.
+@property BOOL hidesOnDeactivate;
+/// Whether the application hiding hides this window; yes by default.
+@property BOOL canHide;
+/// How the window behaves in spaces and full screen.
+@property NSWindowCollectionBehavior collectionBehavior;
+/// How the window animates when shown or hidden.
+@property NSWindowAnimationBehavior animationBehavior;
+/// Whether the window's title shows in the title bar.
+@property NSWindowTitleVisibility titleVisibility;
+/// Whether the title bar draws no background.
+@property BOOL titlebarAppearsTransparent;
+/// The look of the window's toolbar.
+@property NSWindowToolbarStyle toolbarStyle;
+/// A line under the title.
+@property (copy) NSString *subtitle;
+/// The file the window stands for, if any.
+@property (nullable, copy) NSURL *representedURL;
+/// The path of the file the window stands for, or an empty string.
+@property (copy) NSString *representedFilename;
+/// Whether the window's document has unsaved changes.
+@property (getter=isDocumentEdited) BOOL documentEdited;
+/// Whether the window is left out of the application's Window menu.
+@property (getter=isExcludedFromWindowsMenu) BOOL excludedFromWindowsMenu;
+/// How the window's contents are buffered.
+@property NSBackingStoreType backingType;
+/// Whether other processes may read the window's contents.
+@property NSWindowSharingType sharingType;
+/// Whether the window can become visible without a login.
+@property BOOL canBecomeVisibleWithoutLogin;
+/// Whether the window is on the active space; true when it is visible.
+@property (readonly, getter=isOnActiveSpace) BOOL onActiveSpace;
+/// Whether the views draw as they need, concurrently; no.
+@property BOOL allowsConcurrentViewDrawing;
+/// Whether the window redraws when the screen's color profile changes.
+@property BOOL displaysWhenScreenProfileChanges;
+/// Whether tool tips show while the application is inactive.
+@property BOOL allowsToolTipsWhenApplicationIsInactive;
+/// Whether the views need display; always no here.
+@property BOOL viewsNeedDisplay;
+/// Whether the window keeps its contents while resizing.
+@property BOOL preservesContentDuringLiveResize;
+/// Whether a live resize is in progress; never, here.
+@property (readonly) BOOL inLiveResize;
+
+/// The smallest content size the user can resize to.
+@property NSSize contentMinSize;
+/// The largest content size the user can resize to.
+@property NSSize contentMaxSize;
+/// The steps the frame resizes in.
+@property NSSize resizeIncrements;
+/// The ratio the frame keeps while resizing; zero for none.
+@property NSSize aspectRatio;
+/// The steps the content resizes in.
+@property NSSize contentResizeIncrements;
+/// The ratio the content keeps while resizing; zero for none.
+@property NSSize contentAspectRatio;
+
+/// Centers the window on its screen, a little above the middle.
+- (void)center;
+/// Places the window's top left at a point and returns the point for the next window, offset down and right.
+- (NSPoint)cascadeTopLeftFromPoint:(NSPoint)topLeftPoint NS_SWIFT_NAME(cascadeTopLeft(from:));
+/// Shrinks a frame to fit the screen's visible area, keeping its top.
+- (NSRect)constrainFrameRect:(NSRect)frameRect toScreen:(nullable NSScreen *)screen;
+/// The least width a window of the style needs to show a title.
++ (CGFloat)minFrameWidthWithTitle:(NSString *)title styleMask:(NSWindowStyleMask)style NS_SWIFT_NAME(minFrameWidth(withTitle:styleMask:));
+/// The numbers of the windows, front to back.
++ (nullable NSArray<NSNumber *> *)windowNumbersWithOptions:(NSWindowNumberListOptions)options NS_SWIFT_NAME(windowNumbers(options:));
+
+/// A rectangle in window coordinates converted to backing pixels.
+- (NSRect)convertRectToBacking:(NSRect)rect NS_SWIFT_NAME(convertToBacking(_:));
+/// A rectangle in backing pixels converted to window coordinates.
+- (NSRect)convertRectFromBacking:(NSRect)rect NS_SWIFT_NAME(convertFromBacking(_:));
+/// A point in window coordinates converted to backing pixels.
+- (NSPoint)convertPointToBacking:(NSPoint)point NS_SWIFT_NAME(convertToBacking(_:));
+/// A point in backing pixels converted to window coordinates.
+- (NSPoint)convertPointFromBacking:(NSPoint)point NS_SWIFT_NAME(convertFromBacking(_:));
+
+/// The windows attached to this one and ordered with it.
+@property (readonly, copy, nullable) NSArray<__kindof NSWindow *> *childWindows;
+/// The window this one is a child of.
+@property (weak, nullable) NSWindow *parentWindow NS_SWIFT_NAME(parent);
+/// Attaches a window to this one.
+- (void)addChildWindow:(NSWindow *)childWin ordered:(NSWindowOrderingMode)place;
+/// Detaches a child window.
+- (void)removeChildWindow:(NSWindow *)childWin;
+
+/// Whether the window is a sheet on another window.
+@property (readonly, getter=isSheet) BOOL sheet NS_SWIFT_NAME(isSheet);
+/// The sheets this window has, oldest first.
+@property (readonly, copy) NSArray<__kindof NSWindow *> *sheets;
+/// The sheet that is showing, the most recent.
+@property (readonly, strong, nullable) NSWindow *attachedSheet;
+/// The window a sheet is attached to.
+@property (readonly, strong, nullable) NSWindow *sheetParent;
+/// Shows a window as a sheet on this one.
+- (void)beginSheet:(NSWindow *)sheetWindow completionHandler:(void (^ _Nullable)(NSModalResponse returnCode))handler;
+/// Shows a critical sheet on this one.
+- (void)beginCriticalSheet:(NSWindow *)sheetWindow completionHandler:(void (^ _Nullable)(NSModalResponse returnCode))handler;
+/// Ends a sheet with the stop response.
+- (void)endSheet:(NSWindow *)sheetWindow;
+/// Ends a sheet, hides it and hands the response to its completion handler.
+- (void)endSheet:(NSWindow *)sheetWindow returnCode:(NSModalResponse)returnCode;
+
+/// The string that describes the frame, for saving.
+@property (readonly, copy) NSWindowPersistableFrameDescriptor stringWithSavedFrame NS_SWIFT_NAME(frameDescriptor);
+/// Sets the frame from a string made by `stringWithSavedFrame`.
+- (void)setFrameFromString:(NSWindowPersistableFrameDescriptor)string;
+/// Saves the frame in the user defaults under a name.
+- (void)saveFrameUsingName:(NSWindowFrameAutosaveName)name NS_SWIFT_NAME(saveFrame(usingName:));
+/// Sets the frame from the user defaults; the window's own frame is kept when the saved one is missing.
+- (BOOL)setFrameUsingName:(NSWindowFrameAutosaveName)name force:(BOOL)force;
+/// Sets the frame from the user defaults.
+- (BOOL)setFrameUsingName:(NSWindowFrameAutosaveName)name;
+/// Names the frame so that it is saved when it changes; sets it from a saved one if any.
+- (BOOL)setFrameAutosaveName:(NSWindowFrameAutosaveName)name;
+/// The name the frame is saved under, or an empty string.
+@property (readonly, copy) NSWindowFrameAutosaveName frameAutosaveName;
+/// Deletes a saved frame.
++ (void)removeFrameUsingName:(NSWindowFrameAutosaveName)name NS_SWIFT_NAME(removeFrame(usingName:));
+
+@end
+
 NS_ASSUME_NONNULL_END
