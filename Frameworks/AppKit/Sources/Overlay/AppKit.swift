@@ -5654,12 +5654,8 @@ public struct NSSuggestionItemSection<SuggestionItemType> {
     self.title = title
     self.items = items
   }
-  public var items: [AppKit::NSSuggestionItemSection<SuggestionItemType>.AppKit::Item] {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-  public init(title: Swift::String?, items: [AppKit::NSSuggestionItemSection<SuggestionItemType>.AppKit::Item]) { fatalError("not implemented") }
-  public init(items: [AppKit::NSSuggestionItemSection<SuggestionItemType>.AppKit::Item]) { fatalError("not implemented") }
+  /// A section with no title.
+  public init(items: [AppKit::NSSuggestionItemSection<SuggestionItemType>.AppKit::Item]) { self.init(title: nil, items: items) }
 }
 @available(macOS 15.0, *)
 extension AppKit::NSSuggestionItemSection : Swift::Equatable where SuggestionItemType : Swift::Equatable {
