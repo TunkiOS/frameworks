@@ -4651,11 +4651,10 @@ extension AppKit::NSMenu {
     public static var name: Foundation::Notification.Foundation::Name {
     get { Notification.Name("NSMenuWillSendActionNotification") }
   }
-    public var menu: AppKit::NSMenu {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public init(menu: AppKit::NSMenu) { fatalError("not implemented") }
+    /// The menu the notification carries.
+    public var menu: AppKit::NSMenu
+    /// A message with these values.
+    public init(menu: AppKit::NSMenu) { self.menu = menu }
     @available(macOS 27.0, *)
     public typealias Subject = AppKit::NSMenu
   }
