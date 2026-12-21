@@ -1459,9 +1459,10 @@ extension Foundation::NotificationCenter.Foundation::MessageIdentifier where Sel
 }
 @available(macOS 10.9, *)
 extension AppKit::NSAppKitVersion {
+  /// AppKit's version number in macOS 10.14; the older name of the same constant.
   @available(*, deprecated, renamed: "macOS10_14")
   public static var number10_14: AppKit::NSAppKitVersion {
-    get { fatalError("not implemented") }
+    get { AppKit::NSAppKitVersion(rawValue: 1671) }
   }
   @available(*, deprecated, renamed: "macOS10_14_1")
   public static var number10_14_1: AppKit::NSAppKitVersion {
