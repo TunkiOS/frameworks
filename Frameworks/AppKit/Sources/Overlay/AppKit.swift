@@ -3781,7 +3781,12 @@ extension AppKit::NSStoryboard {
   /// Makes the storyboard's initial controller, letting `creator` make it from its archive;
   /// nil if there is none or it is not a `Controller`.
   @available(macOS 10.15, *)
-  public func instantiateInitialController<Controller>(creator: ((Foundation::NSCoder) -> Controller?)? = nil) -> Controller? where Controller : AppKit::NSWindowController { fatalError("not implemented") }
+  public func instantiateInitialController<Controller>(creator: ((Foundation::NSCoder) -> Controller?)? = nil) -> Controller? where Controller : AppKit::NSWindowController {
+    let make: ((Foundation::NSCoder) -> Any?)? = creator.map { make in { coder in make(coder) } }
+    return instantiateInitialController(creator: make) as? Controller
+  }
+  /// Makes the controller of the identifier, letting `creator` make it from its archive;
+  /// the program stops if it is not a `Controller`.
   @available(macOS 10.15, *)
   public func instantiateController<Controller>(identifier: AppKit::NSStoryboard.AppKit::SceneIdentifier, creator: ((Foundation::NSCoder) -> Controller?)? = nil) -> Controller where Controller : AppKit::NSViewController { fatalError("not implemented") }
   @available(macOS 10.15, *)
