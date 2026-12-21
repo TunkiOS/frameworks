@@ -2819,7 +2819,10 @@ extension AppKit::NSColor {
 }
 @available(macOS 10.9, *)
 extension AppKit::NSColor : Swift::_ExpressibleByColorLiteral {
-  @nonobjc required convenience public init(_colorLiteralRed red: Swift::Float, green: Swift::Float, blue: Swift::Float, alpha: Swift::Float) { fatalError("not implemented") }
+  /// The sRGB color of a color literal's components.
+  @nonobjc required convenience public init(_colorLiteralRed red: Swift::Float, green: Swift::Float, blue: Swift::Float, alpha: Swift::Float) {
+    self.init(srgbRed: CoreFoundation::CGFloat(red), green: CoreFoundation::CGFloat(green), blue: CoreFoundation::CGFloat(blue), alpha: CoreFoundation::CGFloat(alpha))
+  }
 }
 public typealias _ColorLiteralType = AppKit::NSColor
 @available(macOS 11.0, *)
