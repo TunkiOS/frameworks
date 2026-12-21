@@ -3367,9 +3367,16 @@ extension AppKit::NSHelpManager {
     public static var name: Foundation::Notification.Foundation::Name {
     get { Notification.Name("NSContextHelpModeDidDeactivateNotification") }
   }
-    public init() { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSHelpManager.AppKit::ContextHelpModeDidDeactivateMessage? { fatalError("not implemented") }
-    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSHelpManager.AppKit::ContextHelpModeDidDeactivateMessage) -> Foundation::Notification { fatalError("not implemented") }
+    /// The message, which carries nothing but its name.
+    public init() {}
+    /// Reads the message from a posted notification; nil when the notification lacks what the message needs.
+    @_Concurrency::MainActor public static func makeMessage(_ notification: Foundation::Notification) -> AppKit::NSHelpManager.AppKit::ContextHelpModeDidDeactivateMessage? {
+      return Self()
+    }
+    /// The notification that carries the message.
+    @_Concurrency::MainActor public static func makeNotification(_ message: AppKit::NSHelpManager.AppKit::ContextHelpModeDidDeactivateMessage) -> Foundation::Notification {
+      Notification(name: name, object: NSHelpManager.shared)
+    }
   }
 }
 @available(macOS 27.0, *)
