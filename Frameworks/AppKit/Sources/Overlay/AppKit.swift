@@ -1166,8 +1166,9 @@ extension AppKit::NSOutlineView {
   }
   /// The typed form of `NSOutlineViewItemWillCollapseNotification`: what the notification carries, as properties.
   public struct ItemWillCollapseMessage {
+    /// The name of the notification this message is posted as.
     public static var name: Foundation::Notification.Foundation::Name {
-    get { fatalError("not implemented") }
+    get { Notification.Name("NSOutlineViewItemWillCollapseNotification") }
   }
     public var outlineView: AppKit::NSOutlineView {
     get { fatalError("not implemented") }
