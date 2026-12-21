@@ -5344,6 +5344,7 @@ extension AppKit::NSPopUpButton {
 }
 @available(macOS 27.0, *)
 extension AppKit::NSPopUpButtonCell {
+  /// The typed form of `NSPopUpButtonCellWillPopUpNotification`: what the notification carries, as properties.
   public struct WillPopUpMessage : Foundation::NotificationCenter.Foundation::MainActorMessage {
     public typealias Subject = AppKit::NSPopUpButtonCell
     public static var name: Foundation::Notification.Foundation::Name {
