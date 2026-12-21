@@ -12,6 +12,9 @@ extension NSImageView {
     private var imageViewSymbolConfiguration: NSImage.SymbolConfiguration?
     private var imageViewPreferredRange = NSImage.DynamicRange.unspecified
 
+    /// Makes an image view from an archive.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
+
     /// Makes an image view with an image cell.
     @objc(initWithFrame:) override init(frame frameRect: NSRect) { super.init(frame: frameRect) }
 
