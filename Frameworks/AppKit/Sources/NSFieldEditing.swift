@@ -80,6 +80,9 @@ extension NSCell {
     @objc(selectWithFrame:inView:editor:delegate:start:length:) func select(withFrame rect: NSRect, in controlView: NSView, editor textObj: NSText, delegate: Any?, start selStart: Int, length selLength: Int) {
         guard type == .textCellType else { return }
         _ = setUpFieldEditorAttributes(textObj)
+        // QUIRK: the editor of a field being edited draws no background, even when setting it up like a text field
+        // cell that draws one turned it on: the field draws its own. Observed on macOS 27.0.1; pinned by TextFieldTests.
+        textObj.drawsBackground = false
         textObj.isEditable = isEditable
         textObj.isSelectable = isSelectable || isEditable
         textObj.setDelegateObject(delegate as AnyObject?)
