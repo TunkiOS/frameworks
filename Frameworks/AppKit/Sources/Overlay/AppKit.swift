@@ -5659,7 +5659,10 @@ public struct NSSuggestionItemSection<SuggestionItemType> {
 }
 @available(macOS 15.0, *)
 extension AppKit::NSSuggestionItemSection : Swift::Equatable where SuggestionItemType : Swift::Equatable {
-  public static func == (a: AppKit::NSSuggestionItemSection<SuggestionItemType>, b: AppKit::NSSuggestionItemSection<SuggestionItemType>) -> Swift::Bool { fatalError("not implemented") }
+  /// Whether the sections have the same title and equal items.
+  public static func == (a: AppKit::NSSuggestionItemSection<SuggestionItemType>, b: AppKit::NSSuggestionItemSection<SuggestionItemType>) -> Swift::Bool {
+    a.title == b.title && a.items == b.items
+  }
 }
 @available(macOS 15.0, *)
 extension AppKit::NSSuggestionItemSection : Swift::Hashable where SuggestionItemType : Swift::Hashable {
