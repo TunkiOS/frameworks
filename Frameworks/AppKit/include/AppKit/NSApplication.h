@@ -80,10 +80,6 @@ NS_SWIFT_UI_ACTOR
 
 /// Every window the program made that still exists, shown or not, oldest first.
 @property (readonly, copy) NSArray<NSWindow *> *windows;
-/// The window that receives key events, or nil.
-@property (nullable, readonly, strong) NSWindow *keyWindow;
-/// The window the application's document or main work is in, or nil.
-@property (nullable, readonly, strong) NSWindow *mainWindow;
 /// The window with the number, or nil.
 - (nullable NSWindow *)windowWithWindowNumber:(NSInteger)windowNum NS_SWIFT_NAME(window(withWindowNumber:));
 /// The menu shown across the top of the screen, or nil.
@@ -147,6 +143,17 @@ NS_SWIFT_UI_ACTOR
 - (void)_compatSetTerminationHandler:(nullable void (^)(void))handler NS_SWIFT_NAME(_compatSetTerminationHandler(_:));
 /// Records that the operating system made the application active or not; tells the delegate and observers when that changes it.
 - (void)_compatSetActive:(BOOL)active NS_SWIFT_NAME(_compatSetActive(_:));
+
+@end
+
+/// References the system declares as not retained (assign, unsafe_unretained or weak). Here each
+/// reads nil once its object is gone, where an assign reference of the system would dangle.
+@interface NSApplication (UnretainedReferences)
+
+/// The window that receives key events, or nil.
+@property (nullable, readonly, weak) NSWindow *keyWindow;
+/// The window the application's document or main work is in, or nil.
+@property (nullable, readonly, weak) NSWindow *mainWindow;
 
 @end
 
