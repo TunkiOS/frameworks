@@ -174,6 +174,8 @@
 #import <AppKit/NSDataAsset.h>
 #import <AppKit/NSCIImageRep.h>
 #import <AppKit/NSFilePromiseProvider.h>
+#import <AppKit/NSImageSymbolConfiguration.h>
+#import <AppKit/NSDiffableDataSource.h>
 #import <AppKit/AppKitPlaceholderTypes.h>
 #import <AppKit/AppKitPlaceholders.h>
 #import <AppKit/AppKitInitializers.h>
