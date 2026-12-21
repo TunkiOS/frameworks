@@ -352,6 +352,32 @@ NS_SWIFT_UI_ACTOR
 + (NSScrollView *)scrollableTextView;
 @end
 
+/// The settings of a text that a text view declares again with its own types.
+/// They are the text's: NSText keeps and answers them, and a text view's
+/// selection is its own.
+@interface NSTextView (NSTextViewTextSettings)
+/// The delegate, which hears of edits and selection changes.
+@property (weak, nullable) id<NSTextViewDelegate> delegate;
+/// Whether the user may change the text.
+@property (getter=isEditable) BOOL editable;
+/// Whether the user may select the text.
+@property (getter=isSelectable) BOOL selectable;
+/// Whether the text may have more than one font and color; turning it off turns off pictures too.
+@property (getter=isRichText) BOOL richText;
+/// Whether pictures may be put in the text; turning it on makes the text rich.
+@property BOOL importsGraphics;
+/// Whether the background is filled.
+@property BOOL drawsBackground;
+/// The background color.
+@property (copy) NSColor *backgroundColor;
+/// Whether the view is the editor of a field.
+@property (getter=isFieldEditor) BOOL fieldEditor;
+/// Whether the font panel changes the font here.
+@property BOOL usesFontPanel;
+/// Selects the range, clamped to the text, as the only selection.
+- (void)setSelectedRange:(NSRange)charRange;
+@end
+
 /// References the system declares as not retained (assign, unsafe_unretained or weak). Here each
 /// reads nil once its object is gone, where an assign reference of the system would dangle.
 @interface NSTextView (UnretainedReferences)
