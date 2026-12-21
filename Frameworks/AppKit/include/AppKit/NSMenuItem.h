@@ -28,8 +28,6 @@ NS_SWIFT_UI_ACTOR
 /// A heading that groups the items that follow it; the title is all it has.
 + (NSMenuItem *)sectionHeaderWithTitle:(NSString *)title NS_REFINED_FOR_SWIFT;
 
-/// The menu the item is in, or nil. Not retained.
-@property (nullable, weak) NSMenu *menu;
 /// The text of the item.
 @property (copy) NSString *title;
 /// The action the item sends, or nil.
@@ -60,8 +58,6 @@ NS_SWIFT_UI_ACTOR
 @property (nullable, strong) NSMenu *submenu;
 /// Whether the item has a submenu.
 @property (readonly) BOOL hasSubmenu;
-/// The item whose submenu holds this one, or nil.
-@property (nullable, readonly, strong) NSMenuItem *parentItem NS_SWIFT_NAME(parentItem);
 /// An object the program associates with the item.
 @property (nullable, strong) id representedObject;
 /// How far the title is indented, from 0 to 15.
@@ -99,6 +95,17 @@ NS_SWIFT_UI_ACTOR
 @property (nullable, strong) NSView *view;
 /// Whether the item is the highlighted one of a menu being tracked.
 @property (readonly, getter=isHighlighted) BOOL highlighted NS_SWIFT_NAME(isHighlighted);
+
+@end
+
+/// References the system declares as not retained (assign, unsafe_unretained or weak). Here each
+/// reads nil once its object is gone, where an assign reference of the system would dangle.
+@interface NSMenuItem (UnretainedReferences)
+
+/// The menu the item is in, or nil. Not retained.
+@property (nullable, assign) NSMenu *menu;
+/// The item whose submenu holds this one, or nil.
+@property (nullable, readonly, assign) NSMenuItem *parentItem API_AVAILABLE(macos(10.6));
 
 @end
 
