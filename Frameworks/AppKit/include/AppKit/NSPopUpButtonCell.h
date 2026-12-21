@@ -99,6 +99,8 @@ NS_SWIFT_UI_ACTOR
 - (BOOL)validateMenuItem:(NSMenuItem *)menuItem NS_SWIFT_NAME(validateMenuItem(_:));
 /// The action of the items that choose through the cell: the item becomes the choice and the button's action goes out.
 - (void)_popUpItemAction:(nullable id)sender;
+/// Makes a cell from an archive.
+- (instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 
 @end
 
