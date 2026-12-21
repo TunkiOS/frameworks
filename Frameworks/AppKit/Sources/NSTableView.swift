@@ -43,6 +43,12 @@ extension NSTableView {
         setUpTable()
     }
 
+    /// Makes a table from an archive, with the header and corner views of a new one.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        setUpTable()
+    }
+
     /// The header and corner views of a new table.
     @nonobjc private final func setUpTable() {
         tableState.queries.table = self
@@ -551,7 +557,7 @@ extension NSTableView {
         }
         guard let nib = tableState.nibs[key] else { return nil }
         var objects: NSArray?
-        guard nib.instantiate(withOwner: owner, topLevel: &objects),
+        guard nib.instantiate(withOwner: owner, topLevelObjects: &objects),
               let view = objects?.compactMap({ $0 as? NSView }).first else { return nil }
         TableReuse.setIdentifier(key, of: view)
         return view
