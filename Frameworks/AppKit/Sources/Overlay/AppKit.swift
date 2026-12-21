@@ -3121,8 +3121,11 @@ open class NSCollectionViewDiffableDataSource<SectionIdentifierType, ItemIdentif
   private var supplementaryProvider: SupplementaryViewProvider?
   /// Makes the supplementary views, such as headers; nil until set.
   public var supplementaryViewProvider: AppKit::NSCollectionViewDiffableDataSource<SectionIdentifierType, ItemIdentifierType>.AppKit::SupplementaryViewProvider? {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+    get { supplementaryProvider }
+    set {
+      supplementaryProvider = newValue
+      reference.supplementaryViewProvider = newValue.map { provider in { collectionView, kind, indexPath in provider(collectionView, kind, indexPath as Foundation::IndexPath) } }
+    }
   }
   public init(collectionView: AppKit::NSCollectionView, itemProvider: @escaping AppKit::NSCollectionViewDiffableDataSource<SectionIdentifierType, ItemIdentifierType>.AppKit::ItemProvider) { fatalError("not implemented") }
   open func apply(_ snapshot: AppKit::NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType>, animatingDifferences: Swift::Bool = true, completion: (() -> Swift::Void)? = nil) { fatalError("not implemented") }
