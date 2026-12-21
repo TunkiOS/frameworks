@@ -771,5 +771,53 @@ extension NSCell {
         cellTag = 0
         applyArchivedCellState(coder)
     }
+    // MARK: Older interfaces
+
+    /// A run of the bullet character as long as the string, in UTF-16 units.
+    @objc(_bulletStringForString:bulletCharacter:) class func _bulletString(for string: String, bulletCharacter bulletChar: unichar) -> String {
+        String(repeating: String(utf16CodeUnits: [bulletChar], count: 1), count: string.utf16.count)
+    }
+
+    /// An editable or selectable text cell gives the view an I-beam over its text.
+    @objc(resetCursorRect:inView:) func resetCursorRect(_ cellFrame: NSRect, in controlView: NSView) {
+        guard cellTypeValue == .textCellType, isEditable || isSelectable, cellEnabled else { return }
+        controlView.addCursorRect(titleRect(forBounds: cellFrame), cursor: NSCursor.iBeam)
+    }
+
+    /// A plain cell uses the window's field editor.
+    @objc(fieldEditorForView:) func fieldEditor(for controlView: NSView) -> NSTextView? { nil }
+
+    /// An icon part over the image's rectangle when there is an image, and a label part over the whole frame.
+    @objc(draggingImageComponentsWithFrame:inView:) func draggingImageComponents(withFrame frame: NSRect, in view: NSView) -> [NSDraggingImageComponent] {
+        func snapshot(_ rect: NSRect, _ body: () -> Void) -> NSImage {
+            let image = NSImage(size: rect.size)
+            image.lockFocusFlipped(view.isFlipped)
+            body()
+            image.unlockFocus()
+            return image
+        }
+        var parts: [NSDraggingImageComponent] = []
+        let icon = NSDraggingImageComponent(key: NSDraggingItem.ImageComponentKey(rawValue: "icon"))
+        if cellTypeValue == .imageCellType, let image = cellImage {
+            let rect = imageRect(forBounds: frame)
+            let size = image.size
+            let fitted = NSRect(x: rect.midX - min(size.width, rect.width) / 2, y: rect.minY,
+                                width: min(size.width, rect.width), height: rect.height)
+            icon.frame = fitted
+            icon.contents = snapshot(fitted) { image.draw(in: NSRect(origin: .zero, size: fitted.size)) }
+        } else {
+            icon.frame = frame
+            icon.contents = snapshot(frame) {}
+        }
+        parts.append(icon)
+        let label = NSDraggingImageComponent(key: NSDraggingItem.ImageComponentKey(rawValue: "label"))
+        label.frame = frame
+        label.contents = snapshot(frame) { [self] in
+            if cellTypeValue == .textCellType { drawInterior(withFrame: NSRect(origin: .zero, size: frame.size), in: view) }
+        }
+        parts.append(label)
+        return parts
+    }
+
 }
 #endif
