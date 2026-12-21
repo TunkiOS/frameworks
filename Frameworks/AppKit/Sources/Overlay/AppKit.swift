@@ -4798,8 +4798,9 @@ extension Foundation::CocoaError.Foundation::Code {
   public static var textReadInapplicableDocumentType: Foundation::CocoaError.Foundation::Code {
     get { Foundation::CocoaError.Code(rawValue: NSTextReadInapplicableDocumentTypeError) }
   }
+  /// Writing text failed because the document type cannot hold it.
   public static var textWriteInapplicableDocumentType: Foundation::CocoaError.Foundation::Code {
-    get { fatalError("not implemented") }
+    get { Foundation::CocoaError.Code(rawValue: NSTextWriteInapplicableDocumentTypeError) }
   }
   public static var serviceApplicationNotFound: Foundation::CocoaError.Foundation::Code {
     get { fatalError("not implemented") }
