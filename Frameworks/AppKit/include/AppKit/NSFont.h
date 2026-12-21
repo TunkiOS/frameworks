@@ -1,8 +1,10 @@
 #import <Foundation/Foundation.h>
 #import <CoreGraphics/CoreGraphics.h>
 #import <AppKit/NSCell.h>
+#import <AppKit/AppKitPlaceholderTypes.h>
 
 @class NSFontDescriptor;
+@class NSGraphicsContext;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -125,6 +127,31 @@ NS_SWIFT_UI_ACTOR
 /// A hash of the name and the size.
 @property (readonly) NSUInteger hash;
 
+
+/// The characters the font has glyphs for, as CoreText reports them.
+@property (readonly, strong) NSCharacterSet *coveredCharacterSet;
+/// Makes the font the one text is shown in, in the current graphics context.
+- (void)set;
+/// Makes the font the one text is shown in, in the context.
+- (void)setInContext:(NSGraphicsContext *)graphicsContext NS_SWIFT_NAME(set(in:));
+/// The rectangle around the glyph.
+- (NSRect)boundingRectForGlyph:(NSGlyph)glyph;
+/// How far the glyph moves the pen.
+- (NSSize)advancementForGlyph:(NSGlyph)glyph;
+/// The font for printing: the font itself.
+@property (readonly, copy) NSFont *printerFont;
+/// The font for the screen: the font itself, as there are no bitmap screen fonts.
+@property (readonly, copy) NSFont *screenFont;
+/// The font for the screen in the rendering mode: the font itself.
+- (NSFont *)screenFontWithRenderingMode:(NSFontRenderingMode)renderingMode;
+/// The antialiased rendering mode.
+@property (readonly) NSFontRenderingMode renderingMode;
+/// The system font at the size and weight of a text style; other styles get the standard size.
++ (NSFont *)preferredFontForTextStyle:(NSFontTextStyle)style options:(NSDictionary<NSFontTextStyleOptionKey, id> *)options NS_SWIFT_NAME(preferredFont(forTextStyle:options:));
+/// Reads a font archived by name and size (NSName, NSSize); the system font when the name is not known.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder;
+/// Archives the font's name and size, as NSName, NSSize and NSfFlags.
+- (void)encodeWithCoder:(NSCoder *)coder;
 @end
 
 NS_ASSUME_NONNULL_END
