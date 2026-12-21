@@ -357,8 +357,8 @@ extension NSCell {
         get { cellRepresented }
         set { cellRepresented = newValue }
     }
-    /// The control; not retained.
-    @objc weak var controlView: NSView?
+    /// The control; not retained, and nil once it is gone. Read and set through `controlView` (UnretainedReferences.m).
+    @objc(_compatCellControlView) private weak var controlViewRef: NSView?
     /// Whether the cell may not take focus.
     @objc var refusesFirstResponder: Bool {
         get { cellRefuses }
