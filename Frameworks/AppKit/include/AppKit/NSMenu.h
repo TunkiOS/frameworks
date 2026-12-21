@@ -1,4 +1,5 @@
 #import <Foundation/Foundation.h>
+#import <AppKit/AppKitPlaceholderTypes.h>
 #import <AppKit/NSEvent.h>
 #import <AppKit/NSMenuItem.h>
 
@@ -98,6 +99,13 @@ NS_SWIFT_UI_ACTOR
 - (void)menuNeedsUpdate:(NSMenu *)menu NS_SWIFT_UI_ACTOR;
 /// Asked before the menu's own items are searched; answering yes with a target and action chooses that.
 - (BOOL)menuHasKeyEquivalent:(NSMenu *)menu forEvent:(NSEvent *)event target:(_Nullable id * _Nonnull)target action:(_Nullable SEL * _Nonnull)action NS_SWIFT_UI_ACTOR;
+@optional
+- (NSInteger)numberOfItemsInMenu:(nonnull NSMenu *)menu;
+- (BOOL)menu:(nonnull NSMenu *)menu updateItem:(nonnull NSMenuItem *)item atIndex:(NSInteger)index shouldCancel:(BOOL)shouldCancel;
+- (void)menuWillOpen:(nonnull NSMenu *)menu;
+- (void)menuDidClose:(nonnull NSMenu *)menu;
+- (void)menu:(nonnull NSMenu *)menu willHighlightItem:(nullable NSMenuItem *)item;
+- (NSRect)confinementRectForMenu:(nonnull NSMenu *)menu onScreen:(nullable NSScreen *)screen;
 @end
 
 NS_ASSUME_NONNULL_END
