@@ -5570,8 +5570,16 @@ public struct NSSuggestionItemResponse<SuggestionItemType> {
     case intermediate
     /// The last response for the text.
     case final
-    public static func == (a: AppKit::NSSuggestionItemResponse<SuggestionItemType>.AppKit::Phase, b: AppKit::NSSuggestionItemResponse<SuggestionItemType>.AppKit::Phase) -> Swift::Bool { fatalError("not implemented") }
-    public func hash(into hasher: inout Swift::Hasher) { fatalError("not implemented") }
+    /// Whether the phases are the same.
+    public static func == (a: AppKit::NSSuggestionItemResponse<SuggestionItemType>.AppKit::Phase, b: AppKit::NSSuggestionItemResponse<SuggestionItemType>.AppKit::Phase) -> Swift::Bool {
+      switch (a, b) {
+      case (.intermediate, .intermediate), (.final, .final): true
+      default: false
+      }
+    }
+    /// Hashes which phase it is.
+    public func hash(into hasher: inout Swift::Hasher) { hasher.combine(self == .final) }
+    /// The hash of which phase it is.
     public var hashValue: Swift::Int {
     get { fatalError("not implemented") }
   }
