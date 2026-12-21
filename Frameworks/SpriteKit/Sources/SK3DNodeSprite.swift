@@ -19,7 +19,7 @@ extension SKNode {
     @objc(sk_install3DWithSize:frameHandler:) final func install3D(size: CGSize, frameHandler: @escaping (TimeInterval) -> Void) {
         let sprite = SK3DEngineSprite(texture: nil, color: Color(red: 0, green: 0, blue: 0, alpha: 0), size: size.vector)
         sprite.frameHandler = frameHandler
-        sprite.owner = self
+        sprite.retainedOwner = self
         engineNode = sprite
     }
 
