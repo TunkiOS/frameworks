@@ -5992,9 +5992,10 @@ extension AppKit::NSPasteboard {
 @available(macOS 26.0, *)
 extension AppKit::NSToolbarItem {
   @available(macOS 26.0, *)
+  /// The badge shown on the item; nil for none.
   @_Concurrency::MainActor @preconcurrency public var badge: AppKit::NSItemBadge? {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+    get { (objc_getAssociatedObject(self, &toolbarItemBadgeKey) as? ItemBadgeBox)?.badge }
+    set { objc_setAssociatedObject(self, &toolbarItemBadgeKey, newValue.map { ItemBadgeBox($0) }, .OBJC_ASSOCIATION_RETAIN_NONATOMIC) }
   }
 }
 extension AppKit::NSPasteboardItem {
