@@ -33,8 +33,8 @@ struct GLSLMacro {
 /// Turns a shader source into tokens: removes comments, applies the preprocessor lines the
 /// subset knows (`#define` of names and of macros with parameters, `#undef`, `#ifdef`,
 /// `#ifndef`, `#if`, `#elif`, `#else`, `#endif`, `#error`; `#version`, `#extension`,
-/// `#pragma` and `#line` are ignored) and substitutes the defined names. The source is
-/// read as ASCII bytes.
+/// `#pragma` and `#line` are ignored) and substitutes the defined names and the predefined
+/// `__LINE__` and `__VERSION__`. The source is read as ASCII bytes.
 enum GLSLLexer {
 
     /// The most tokens one source may expand to.
@@ -160,6 +160,10 @@ enum GLSLLexer {
             let token = tokens[i]
             i += 1
             guard token.kind == .identifier, let macro = macros[token.text], !hidden.contains(token.text) else {
+                var token = token
+                if token.kind == .identifier, macros[token.text] == nil, let value = predefinedValue(of: token) {
+                    token = GLSLToken(kind: .integer, text: String(value), value: Double(value), line: token.line, tight: token.tight)
+                }
                 produced += 1
                 if produced > expansionLimit { throw GLSLError("macros expand to too much", line: token.line) }
                 result.append(token)
@@ -214,6 +218,16 @@ enum GLSLLexer {
             for k in replacement.indices { replacement[k].line = token.line }
             try expand(replacement, macros: macros, hidden: hidden.union([token.text]), into: &result,
                        produced: &produced, depth: depth + 1)
+        }
+    }
+
+    /// The integer a predefined name stands for: `__LINE__` is the line it is used on and
+    /// `__VERSION__` the language version, 100. `GL_ES` is left undefined.
+    private static func predefinedValue(of token: GLSLToken) -> Int? {
+        switch token.text {
+        case "__LINE__": token.line
+        case "__VERSION__": 100
+        default: nil
         }
     }
 
