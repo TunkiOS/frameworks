@@ -1518,8 +1518,7 @@ open class NSTableViewDiffableDataSource<SectionIdentifierType, ItemIdentifierTy
   public var rowViewProvider: AppKit::NSTableViewDiffableDataSource<SectionIdentifierType, ItemIdentifierType>.AppKit::RowProvider?
   /// Makes the views of section header rows; while it is nil, sections have no rows of their own.
   public var sectionHeaderViewProvider: AppKit::NSTableViewDiffableDataSource<SectionIdentifierType, ItemIdentifierType>.AppKit::SectionHeaderViewProvider? {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+    didSet { layOutRows() }
   }
   public var defaultRowAnimation: AppKit::NSTableView.AppKit::AnimationOptions {
     get { fatalError("not implemented") }
