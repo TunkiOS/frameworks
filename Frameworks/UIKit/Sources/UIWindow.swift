@@ -5,6 +5,11 @@ import CoreGraphics
 extension UIWindow {
     @nonobjc final let windowRecord = WindowRecord()
 
+    /// Reading from an archive is not written yet; this stops the program with a message.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        fatalError("UIKit: UIWindow initWithCoder: is declared but has no implementation yet")
+    }
+
     /// Makes a hidden window the size of the screen.
     @objc override init() {
         super.init(frame: UIScreen.main.bounds)
@@ -19,8 +24,11 @@ extension UIWindow {
         WindowRegistry.add(self)
     }
 
-    /// The main screen.
-    @objc var screen: UIScreen { UIScreen.main }
+    /// The screen the window is on: the main screen until another is assigned.
+    @objc var screen: UIScreen {
+        get { windowRecord.screen ?? UIScreen.main }
+        set { windowRecord.screen = newValue }
+    }
 
     /// A window is its own window.
     @objc public override var window: UIWindow? { self }
@@ -121,6 +129,7 @@ extension UIWindow {
 /// A window's own values, in an object of their own.
 final class WindowRecord {
     var level: CGFloat = 0
+    var screen: UIScreen?
     /// The window's first responder; not retained.
     weak var firstResponder: UIResponder?
     var root: UIViewController?
