@@ -18,12 +18,12 @@ extension NSTextContainer {
     private var lineLimit: UInt = 0
     private var tracksWidth = false
     private var tracksHeight = false
-    /// The TextKit 2 layout manager, set by it.
-    @objc weak var textLayoutManager: NSTextLayoutManager?
+    /// The TextKit 2 layout manager, set by it; behind textLayoutManager.
+    @objc(_compatContainerTextLayoutManager) private weak var modernManagerRef: NSTextLayoutManager?
 
     /// Records the TextKit 2 layout manager and tells the text view.
     @nonobjc final func setModernManager(_ manager: NSTextLayoutManager?) {
-        setStoredProperty(of: self, setter: "setTextLayoutManager:", to: manager)
+        modernManagerRef = manager
         textView?.refreshModernText()
     }
 
