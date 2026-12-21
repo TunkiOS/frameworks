@@ -1922,3 +1922,81 @@ MainActor.assumeIsolated {
     let centre = box.convert(.zero, to: rotatedHost.scene)
     precondition(close(centre.x, 228.28, 0.05) && close(centre.y, 241.21, 0.05), "center \(centre)")
 }
+
+// MARK: - Probes of drawn pictures
+
+/// The mean place, in points from the center of a 200 by 200 point snapshot (y up), of the opaque pixels near a color, or nil.
+func centroid(of node: SKNode, near color: [Int], crop: CGRect = CGRect(x: -100, y: -100, width: 200, height: 200)) -> CGPoint? {
+    let texture = snapshot(node, crop: crop)
+    let image = texture.cgImage()
+    let bytes = CFDataGetBytePtr(image.dataProvider!.data)!
+    let scale = CGFloat(image.width) / crop.width
+    var sumX = 0.0, sumY = 0.0, count = 0.0
+    for y in 0..<image.height {
+        for x in 0..<image.width {
+            let i = y * image.bytesPerRow + x * 4
+            if bytes[i + 3] > 250 && (0..<3).allSatisfy({ abs(Int(bytes[i + $0]) - color[$0]) < 40 }) {
+                sumX += Double(x); sumY += Double(y); count += 1
+            }
+        }
+    }
+    guard count > 0 else { return nil }
+    return CGPoint(x: crop.minX + sumX / count / scale, y: crop.maxY - sumY / count / scale)
+}
+
+// SKTransformNode draws without perspective, as the matrix's upper-left part transposed.
+// Four colored quarters of a 80 by 40 box show where each part of the node goes.
+do {
+    func quarters(_ node: SKNode) {
+        let parts: [(SKColor, CGFloat, CGFloat)] = [(.red, -20, 10), (.green, 20, 10), (.blue, -20, -10), (.yellow, 20, -10)]
+        for (color, x, y) in parts {
+            let part = SKSpriteNode(color: color, size: CGSize(width: 40, height: 20))
+            part.position = CGPoint(x: x, y: y)
+            node.addChild(part)
+        }
+    }
+    let colors = [[255, 0, 0], [0, 255, 0], [0, 0, 255], [255, 255, 0]]
+    // QUIRK: (x, y, z) -> where the four parts land; measured from the system on macOS 27.0.1.
+    let observed: [((CGFloat, CGFloat, CGFloat), [(CGFloat, CGFloat)])] = [
+        ((1, 0, 0), [(-20.0, 5.4), (20.0, 5.4), (-20.0, -5.4), (20.0, -5.4)]),
+        ((0, 0, 0.5), [(-12.8, 18.4), (22.3, -0.8), (-22.3, 0.8), (12.8, -18.4)]),
+        ((1, 1, 0), [(-10.8, -8.8), (10.8, 19.6), (-10.8, -19.6), (10.8, 8.8)]),
+    ]
+    for (angles, places) in observed {
+        let node = SKTransformNode()
+        node.xRotation = angles.0; node.yRotation = angles.1; node.zRotation = angles.2
+        quarters(node)
+        for (index, color) in colors.enumerated() {
+            let found = centroid(of: node, near: color)
+            precondition(found != nil && close(found!.x, places[index].0, 1.0) && close(found!.y, places[index].1, 1.0),
+                         "transform \(angles) part \(index) at \(String(describing: found)), expected \(places[index])")
+        }
+    }
+    // The node's own scale applies after the turn, as the system draws it: x scale 2, y scale 0.5, turned 0.5 about z.
+    let scaled = SKTransformNode()
+    scaled.zRotation = 0.5; scaled.xScale = 2; scaled.yScale = 0.5
+    quarters(scaled)
+    let red = centroid(of: scaled, near: [255, 0, 0])
+    precondition(red != nil && close(red!.x, -25.5, 1.0) && close(red!.y, 9.2, 1.0), "scaled turned node: \(String(describing: red))")
+}
+
+// A velocity field made from a texture reads a texture given to it later instead (measured from the system on macOS 27.0.1).
+MainActor.assumeIsolated {
+    func grid(_ red: UInt8, _ green: UInt8) -> SKTexture {
+        var bytes: [UInt8] = []
+        for _ in 0 ..< 4 { bytes += [red, green, 0, 255] }
+        return SKTexture(data: Data(bytes), size: CGSize(width: 2, height: 2), flipped: false)
+    }
+    let field = SKFieldNode.velocityField(with: grid(192, 64))
+    field.texture = grid(255, 127)
+    let harness = PhysicsHarness(gravity: .zero)
+    let body = ballNode(at: CGPoint(x: 210, y: 200))
+    body.physicsBody!.linearDamping = 0
+    harness.scene.addChild(body)
+    field.position = CGPoint(x: 200, y: 200)
+    harness.scene.addChild(field)
+    harness.step(0.1)
+    let changed = body.physicsBody!.velocity
+    precondition(close(changed.dx, 151.2, 1) && close(changed.dy, 0, 1), "swapped texture: \(changed)")
+}
+
