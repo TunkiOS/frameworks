@@ -17,7 +17,7 @@ let textDidEndEditing = Notification.Name("NSTextDidEndEditingNotification")
 extension NSText {
     private var plainString = ""
     private var plainSelection = NSRange(location: 0, length: 0)
-    private weak var delegateObject: (any NSTextDelegate)?
+    private weak var delegateObject: AnyObject?
     private var editableFlag = true
     private var selectableFlag = true
     private var richFlag = true
@@ -41,6 +41,9 @@ extension NSText {
         minimum = frameRect.size
         maximum = NSSize(width: frameRect.width, height: 10_000_000)
     }
+
+    /// A text view with an empty frame.
+    @objc public override convenience init() { self.init(frame: .zero) }
 
     /// Reads a text view from an archive: the frame and the defaults.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
@@ -67,11 +70,16 @@ extension NSText {
         plainString = ns.replacingCharacters(in: range, with: string)
     }
 
-    /// The delegate.
+    /// The delegate. A control that a field editor edits for is its delegate without adopting the protocol, as Objective-C allows, so the object is kept as it is given.
     @objc weak var delegate: (any NSTextDelegate)? {
-        get { delegateObject }
+        get { delegateObject.map { unsafeBitCast($0, to: (any NSTextDelegate).self) } }
         set { delegateObject = newValue }
     }
+
+    /// Sets the delegate to any object, as a cell does for the control it edits.
+    @nonobjc final func setDelegateObject(_ object: AnyObject?) { delegateObject = object }
+    /// The delegate as it was given.
+    @nonobjc final var delegateTarget: AnyObject? { delegateObject }
 
     @objc(editable) var isEditable: Bool { @objc(isEditable) get { editableFlag } set { editableFlag = newValue } }
     @objc(selectable) var isSelectable: Bool { @objc(isSelectable) get { selectableFlag } set { selectableFlag = newValue; if !newValue { editableFlag = false } } }
@@ -139,6 +147,12 @@ extension NSText {
 
     /// Selects everything.
     @objc(selectAll:) public override func selectAll(_ sender: Any?) { selectedRange = NSRange(location: 0, length: (string as NSString).length) }
+
+    /// Converts the font of the text with the font manager that sent the message.
+    @objc(changeFont:) func changeFont(_ sender: Any?) {
+        guard let manager = sender as? NSFontManager, let current = font else { return }
+        font = manager.convert(current)
+    }
 
     @objc(alignLeft:) func alignLeft(_ sender: Any?) { alignment = .left }
     @objc(alignRight:) func alignRight(_ sender: Any?) { alignment = .right }
