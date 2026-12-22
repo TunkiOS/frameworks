@@ -1,0 +1,5 @@
+module OSServices {
+    umbrella header "OSServices/OSServices.h"
+    export *
+    module * { export * }
+}

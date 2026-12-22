@@ -1,0 +1,5 @@
+module ExceptionHandling {
+    umbrella header "ExceptionHandling/ExceptionHandling.h"
+    export *
+    module * { export * }
+}

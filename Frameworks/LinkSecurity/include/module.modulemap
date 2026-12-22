@@ -1,0 +1,5 @@
+module LinkSecurity {
+    umbrella header "LinkSecurity/LinkSecurity.h"
+    export *
+    module * { export * }
+}

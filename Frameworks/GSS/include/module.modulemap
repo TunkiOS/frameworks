@@ -1,0 +1,5 @@
+module GSS {
+    umbrella header "GSS/GSS.h"
+    export *
+    module * { export * }
+}

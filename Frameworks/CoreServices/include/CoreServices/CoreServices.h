@@ -1,0 +1,11 @@
+#pragma once
+#include <os/availability.h>
+#include <CoreFoundation/CoreFoundation.h>
+#include <AE/AE.h>
+#include <CFNetwork/CFNetwork.h>
+#include <DictionaryServices/DictionaryServices.h>
+#include <LaunchServices/LaunchServices.h>
+#include <Metadata/Metadata.h>
+#include <SearchKit/SearchKit.h>
+#include <FSEvents/FSEvents.h>
+#include <SharedFileList/SharedFileList.h>

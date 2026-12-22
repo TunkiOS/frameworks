@@ -1,0 +1,5 @@
+module UniformTypeIdentifiers {
+    umbrella header "UniformTypeIdentifiers/UniformTypeIdentifiers.h"
+    export *
+    module * { export * }
+}

@@ -1,0 +1,5 @@
+module DictionaryServices {
+    umbrella header "DictionaryServices/DictionaryServices.h"
+    export *
+    module * { export * }
+}

@@ -1,0 +1,5 @@
+module CoreServices {
+    umbrella "CoreServices"
+    export *
+    module * { export * }
+}

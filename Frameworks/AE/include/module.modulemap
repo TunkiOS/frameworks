@@ -1,0 +1,5 @@
+module AE {
+    umbrella header "AE/AE.h"
+    export *
+    module * { export * }
+}

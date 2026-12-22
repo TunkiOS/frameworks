@@ -1,0 +1,5 @@
+module DirectoryService {
+    umbrella "DirectoryService"
+    export *
+    module * { export * }
+}

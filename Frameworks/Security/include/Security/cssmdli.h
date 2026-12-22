@@ -1,0 +1,39 @@
+#pragma once
+#include <os/availability.h>
+#include <Security/cssmtype.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+struct API_DEPRECATED("No longer supported.", macos(10.0, 10.7)) cssm_spi_dl_funcs {
+    CSSM_RETURN (*DbOpen)(CSSM_DL_HANDLE, const char *, const CSSM_NET_ADDRESS *, CSSM_DB_ACCESS_TYPE, const CSSM_ACCESS_CREDENTIALS *, const void *, CSSM_DB_HANDLE *);
+    CSSM_RETURN (*DbClose)(CSSM_DL_DB_HANDLE);
+    CSSM_RETURN (*DbCreate)(CSSM_DL_HANDLE, const char *, const CSSM_NET_ADDRESS *, const CSSM_DBINFO *, CSSM_DB_ACCESS_TYPE, const CSSM_RESOURCE_CONTROL_CONTEXT *, const void *, CSSM_DB_HANDLE *);
+    CSSM_RETURN (*DbDelete)(CSSM_DL_HANDLE, const char *, const CSSM_NET_ADDRESS *, const CSSM_ACCESS_CREDENTIALS *);
+    CSSM_RETURN (*CreateRelation)(CSSM_DL_DB_HANDLE, CSSM_DB_RECORDTYPE, const char *, uint32, const CSSM_DB_SCHEMA_ATTRIBUTE_INFO *, uint32, const CSSM_DB_SCHEMA_INDEX_INFO *);
+    CSSM_RETURN (*DestroyRelation)(CSSM_DL_DB_HANDLE, CSSM_DB_RECORDTYPE);
+    CSSM_RETURN (*Authenticate)(CSSM_DL_DB_HANDLE, CSSM_DB_ACCESS_TYPE, const CSSM_ACCESS_CREDENTIALS *);
+    CSSM_RETURN (*GetDbAcl)(CSSM_DL_DB_HANDLE, const CSSM_STRING *, uint32 *, CSSM_ACL_ENTRY_INFO_PTR *);
+    CSSM_RETURN (*ChangeDbAcl)(CSSM_DL_DB_HANDLE, const CSSM_ACCESS_CREDENTIALS *, const CSSM_ACL_EDIT *);
+    CSSM_RETURN (*GetDbOwner)(CSSM_DL_DB_HANDLE, CSSM_ACL_OWNER_PROTOTYPE_PTR);
+    CSSM_RETURN (*ChangeDbOwner)(CSSM_DL_DB_HANDLE, const CSSM_ACCESS_CREDENTIALS *, const CSSM_ACL_OWNER_PROTOTYPE *);
+    CSSM_RETURN (*GetDbNames)(CSSM_DL_HANDLE, CSSM_NAME_LIST_PTR *);
+    CSSM_RETURN (*GetDbNameFromHandle)(CSSM_DL_DB_HANDLE, char **);
+    CSSM_RETURN (*FreeNameList)(CSSM_DL_HANDLE, CSSM_NAME_LIST_PTR);
+    CSSM_RETURN (*DataInsert)(CSSM_DL_DB_HANDLE, CSSM_DB_RECORDTYPE, const CSSM_DB_RECORD_ATTRIBUTE_DATA *, const SecAsn1Item *, CSSM_DB_UNIQUE_RECORD_PTR *);
+    CSSM_RETURN (*DataDelete)(CSSM_DL_DB_HANDLE, const CSSM_DB_UNIQUE_RECORD *);
+    CSSM_RETURN (*DataModify)(CSSM_DL_DB_HANDLE, CSSM_DB_RECORDTYPE, CSSM_DB_UNIQUE_RECORD_PTR, const CSSM_DB_RECORD_ATTRIBUTE_DATA *, const SecAsn1Item *, CSSM_DB_MODIFY_MODE);
+    CSSM_RETURN (*DataGetFirst)(CSSM_DL_DB_HANDLE, const CSSM_QUERY *, CSSM_HANDLE_PTR, CSSM_DB_RECORD_ATTRIBUTE_DATA_PTR, CSSM_DATA_PTR, CSSM_DB_UNIQUE_RECORD_PTR *);
+    CSSM_RETURN (*DataGetNext)(CSSM_DL_DB_HANDLE, CSSM_HANDLE, CSSM_DB_RECORD_ATTRIBUTE_DATA_PTR, CSSM_DATA_PTR, CSSM_DB_UNIQUE_RECORD_PTR *);
+    CSSM_RETURN (*DataAbortQuery)(CSSM_DL_DB_HANDLE, CSSM_HANDLE);
+    CSSM_RETURN (*DataGetFromUniqueRecordId)(CSSM_DL_DB_HANDLE, const CSSM_DB_UNIQUE_RECORD *, CSSM_DB_RECORD_ATTRIBUTE_DATA_PTR, CSSM_DATA_PTR);
+    CSSM_RETURN (*FreeUniqueRecord)(CSSM_DL_DB_HANDLE, CSSM_DB_UNIQUE_RECORD_PTR);
+    CSSM_RETURN (*PassThrough)(CSSM_DL_DB_HANDLE, uint32, const void *, void **);
+};
+typedef struct cssm_spi_dl_funcs CSSM_SPI_DL_FUNCS API_DEPRECATED("No longer supported.", macos(10.0, 10.7));
+typedef struct cssm_spi_dl_funcs *CSSM_SPI_DL_FUNCS_PTR API_DEPRECATED("No longer supported.", macos(10.0, 10.7));
+
+#ifdef __cplusplus
+}
+#endif

@@ -1,0 +1,11 @@
+#pragma once
+#include <os/availability.h>
+#import <SecurityInterface/SFAuthorizationPluginView.h>
+#import <SecurityInterface/SFAuthorizationView.h>
+#import <SecurityInterface/SFCertificatePanel.h>
+#import <SecurityInterface/SFCertificateTrustPanel.h>
+#import <SecurityInterface/SFCertificateView.h>
+#import <SecurityInterface/SFChooseIdentityPanel.h>
+#import <SecurityInterface/SFChooseIdentityTableCellView.h>
+#import <SecurityInterface/SFKeychainSavePanel.h>
+#import <SecurityInterface/SFKeychainSettingsPanel.h>

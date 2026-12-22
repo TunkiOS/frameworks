@@ -1,0 +1,5 @@
+module NetFS {
+    umbrella "NetFS"
+    export *
+    module * { export * }
+}

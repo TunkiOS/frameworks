@@ -1,0 +1,5 @@
+module SharedFileList {
+    umbrella header "SharedFileList/SharedFileList.h"
+    export *
+    module * { export * }
+}

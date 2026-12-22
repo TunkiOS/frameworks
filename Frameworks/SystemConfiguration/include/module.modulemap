@@ -1,0 +1,5 @@
+module SystemConfiguration {
+    umbrella "SystemConfiguration"
+    export *
+    module * { export * }
+}

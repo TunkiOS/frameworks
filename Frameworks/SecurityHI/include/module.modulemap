@@ -1,0 +1,5 @@
+module SecurityHI {
+    umbrella header "SecurityHI/SecurityHI.h"
+    export *
+    module * { export * }
+}

@@ -1,0 +1,10 @@
+#pragma once
+#include <os/availability.h>
+#include <Kerberos/CredentialsCache.h>
+#include <Kerberos/com_err.h>
+#include <Kerberos/profile.h>
+#include <Kerberos/krb5.h>
+#include <Kerberos/gssapi.h>
+#include <Kerberos/gssapi_generic.h>
+#include <Kerberos/gssapi_krb5.h>
+#include <Kerberos/KerberosLogin.h>
