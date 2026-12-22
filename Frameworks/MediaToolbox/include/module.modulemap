@@ -1,0 +1,5 @@
+module MediaToolbox {
+    umbrella header "MediaToolbox/MediaToolbox.h"
+    export *
+    module * { export * }
+}

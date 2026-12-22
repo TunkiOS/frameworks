@@ -1,0 +1,5 @@
+module SpeechRecognition {
+    umbrella header "SpeechRecognition/SpeechRecognition.h"
+    export *
+    module * { export * }
+}

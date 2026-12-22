@@ -1,0 +1,5 @@
+module CoreAudioKit {
+    umbrella header "CoreAudioKit/CoreAudioKit.h"
+    export *
+    module * { export * }
+}

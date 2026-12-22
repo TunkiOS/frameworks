@@ -1,0 +1,5 @@
+module CoreAudioTypes {
+    umbrella header "CoreAudioTypes/CoreAudioTypes.h"
+    export *
+    module * { export * }
+}

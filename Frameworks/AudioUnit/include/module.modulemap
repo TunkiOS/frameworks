@@ -1,0 +1,5 @@
+module AudioUnit {
+    umbrella "AudioUnit"
+    export *
+    module * { export * }
+}

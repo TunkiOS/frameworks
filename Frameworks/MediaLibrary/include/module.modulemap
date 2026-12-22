@@ -1,0 +1,5 @@
+module MediaLibrary {
+    umbrella header "MediaLibrary/MediaLibrary.h"
+    export *
+    module * { export * }
+}

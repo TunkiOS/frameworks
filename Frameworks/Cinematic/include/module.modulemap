@@ -1,0 +1,5 @@
+module Cinematic {
+    umbrella header "Cinematic/Cinematic.h"
+    export *
+    module * { export * }
+}

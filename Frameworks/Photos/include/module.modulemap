@@ -1,0 +1,5 @@
+module Photos {
+    umbrella header "Photos/Photos.h"
+    export *
+    module * { export * }
+}

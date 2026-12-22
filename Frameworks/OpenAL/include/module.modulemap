@@ -1,0 +1,5 @@
+module OpenAL {
+    umbrella header "OpenAL/OpenAL.h"
+    export *
+    module * { export * }
+}

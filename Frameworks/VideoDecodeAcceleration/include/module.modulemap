@@ -1,0 +1,5 @@
+module VideoDecodeAcceleration {
+    umbrella "VideoDecodeAcceleration"
+    export *
+    module * { export * }
+}

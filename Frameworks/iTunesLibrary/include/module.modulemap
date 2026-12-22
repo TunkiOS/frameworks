@@ -1,0 +1,5 @@
+module iTunesLibrary {
+    umbrella header "iTunesLibrary/iTunesLibrary.h"
+    export *
+    module * { export * }
+}

@@ -1,0 +1,5 @@
+module ReplayKit {
+    umbrella header "ReplayKit/ReplayKit.h"
+    export *
+    module * { export * }
+}

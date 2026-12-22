@@ -1,0 +1,5 @@
+module AudioToolbox {
+    umbrella "AudioToolbox"
+    export *
+    module * { export * }
+}

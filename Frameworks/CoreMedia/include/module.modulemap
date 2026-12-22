@@ -1,0 +1,5 @@
+module CoreMedia {
+    umbrella header "CoreMedia/CoreMedia.h"
+    export *
+    module * { export * }
+}
