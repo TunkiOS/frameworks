@@ -16,11 +16,11 @@ extern "C" {
 #endif
 
 __attribute__((visibility("default"))) extern const CKRecordType _Nonnull CKRecordTypeUserRecord API_AVAILABLE(macos(10.10), ios(8.0), watchos(3.0));
-__attribute__((visibility("default"))) extern const CKRecordFieldKey CKRecordRecordIDKey API_AVAILABLE(macos(10.10), ios(8.0), watchos(3.0)) __attribute__((swift_private));
-__attribute__((visibility("default"))) extern const CKRecordFieldKey CKRecordCreatorUserRecordIDKey API_AVAILABLE(macos(10.10), ios(8.0), watchos(3.0)) __attribute__((swift_private));
-__attribute__((visibility("default"))) extern const CKRecordFieldKey CKRecordCreationDateKey API_AVAILABLE(macos(10.10), ios(8.0), watchos(3.0)) __attribute__((swift_private));
-__attribute__((visibility("default"))) extern const CKRecordFieldKey CKRecordLastModifiedUserRecordIDKey API_AVAILABLE(macos(10.10), ios(8.0), watchos(3.0)) __attribute__((swift_private));
-__attribute__((visibility("default"))) extern const CKRecordFieldKey CKRecordModificationDateKey API_AVAILABLE(macos(10.10), ios(8.0), watchos(3.0)) __attribute__((swift_private));
+__attribute__((visibility("default"))) extern const CKRecordFieldKey _Nonnull CKRecordRecordIDKey API_AVAILABLE(macos(10.10), ios(8.0), watchos(3.0)) __attribute__((swift_private));
+__attribute__((visibility("default"))) extern const CKRecordFieldKey _Nonnull CKRecordCreatorUserRecordIDKey API_AVAILABLE(macos(10.10), ios(8.0), watchos(3.0)) __attribute__((swift_private));
+__attribute__((visibility("default"))) extern const CKRecordFieldKey _Nonnull CKRecordCreationDateKey API_AVAILABLE(macos(10.10), ios(8.0), watchos(3.0)) __attribute__((swift_private));
+__attribute__((visibility("default"))) extern const CKRecordFieldKey _Nonnull CKRecordLastModifiedUserRecordIDKey API_AVAILABLE(macos(10.10), ios(8.0), watchos(3.0)) __attribute__((swift_private));
+__attribute__((visibility("default"))) extern const CKRecordFieldKey _Nonnull CKRecordModificationDateKey API_AVAILABLE(macos(10.10), ios(8.0), watchos(3.0)) __attribute__((swift_private));
 __attribute__((visibility("default"))) extern const CKRecordFieldKey _Nonnull CKRecordParentKey API_AVAILABLE(macos(10.12), ios(10.0), tvos(10.0), watchos(3.0));
 __attribute__((visibility("default"))) extern const CKRecordFieldKey _Nonnull CKRecordShareKey API_AVAILABLE(macos(10.12), ios(10.0), tvos(10.0), watchos(3.0));
 
