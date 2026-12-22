@@ -85,7 +85,7 @@
     SCNAnimation *__block found = nil;
     NSData *data = [NSData dataWithContentsOfURL:url];
     if (!data) return (id _Nonnull)nil;
-    id archived = [NSKeyedUnarchiver unarchivedObjectOfClass:self fromData:data error:NULL];
+    id archived = SCNXUnarchive(data, self);
     if (archived) return archived;
     SCNScene *scene = [SCNScene sceneWithURL:url options:nil error:NULL];
     if (scene) SCNXWalk(scene.rootNode, ^BOOL(SCNNode *node) {
