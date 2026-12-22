@@ -2,30 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-NS_REFINED_FOR_SWIFT @interface UITraitNavigationTitleAlignment : NSObject <UINSIntegerTraitDefinition>
-@end
-
-NS_REFINED_FOR_SWIFT @interface UITraitPreferredContentSizeCategory : NSObject <UIObjectTraitDefinition>
-@end
-
-NS_REFINED_FOR_SWIFT @interface UITraitResolvesNaturalAlignmentWithBaseWritingDirection : NSObject <UIObjectTraitDefinition>
-@end
-
-NS_REFINED_FOR_SWIFT @interface UITraitSceneCaptureState : NSObject <UINSIntegerTraitDefinition>
-@end
-
-NS_REFINED_FOR_SWIFT @interface UITraitSplitViewControllerLayoutEnvironment : NSObject <UINSIntegerTraitDefinition>
-@end
-
-NS_REFINED_FOR_SWIFT @interface UITraitSystemPrefersReducedResourceUsage : NSObject <UINSIntegerTraitDefinition>
-@end
-
-NS_REFINED_FOR_SWIFT @interface UITraitTabAccessoryEnvironment : NSObject <UINSIntegerTraitDefinition>
-@end
-
-NS_REFINED_FOR_SWIFT @interface UITraitToolbarItemPresentationSize : NSObject <UINSIntegerTraitDefinition>
-@end
-
 NS_REFINED_FOR_SWIFT @interface UITraitTypesettingLanguage : NSObject <UIObjectTraitDefinition>
 @end
 
@@ -207,13 +183,11 @@ NS_REFINED_FOR_SWIFT @interface UITraitVerticalSizeClass : NSObject <UINSInteger
 @property (nonatomic, readonly, strong) NSExtensionContext *extensionContext;
 @property (copy, nonatomic, readwrite) NSString *focusGroupIdentifier;
 @property (nonatomic, readonly, strong) id<UIFocusItemContainer> focusItemContainer NS_SWIFT_NAME(focusItemContainer);
-@property (nonatomic) BOOL hidesBottomBarWhenPushed;
 @property (copy, nonatomic) NSString *interactionActivityTrackingBaseName;
 @property (nonatomic, readonly) NSInteger interfaceOrientation;
 @property (nonatomic, readwrite, getter=isModalInPopover) BOOL modalInPopover;
 @property (assign, nonatomic) BOOL modalPresentationCapturesStatusBarAppearance;
 @property (nonatomic, readonly) UIViewController *modalViewController;
-@property (nonatomic, readonly, strong) UINavigationItem *navigationItem;
 @property (nonatomic) NSInteger overrideUserInterfaceStyle;
 @property (nonatomic, readonly, weak) id<UIFocusEnvironment> parentFocusEnvironment NS_SWIFT_NAME(parentFocusEnvironment);
 @property (nonatomic, readonly) BOOL performsActionsWhilePresentingModally;
@@ -237,12 +211,8 @@ NS_REFINED_FOR_SWIFT @interface UITraitVerticalSizeClass : NSObject <UINSInteger
 @property (nonatomic, readonly, strong) UISearchDisplayController *searchDisplayController;
 @property (nonatomic, readonly) UISheetPresentationController *sheetPresentationController;
 @property (nonatomic, readonly) BOOL shouldAutorotate;
-@property (nonatomic, readonly, strong) UISplitViewController *splitViewController;
 @property (nonatomic, readonly, strong) UIStoryboard *storyboard;
 @property (nonatomic, readonly) NSUInteger supportedInterfaceOrientations;
-@property (nonatomic, readonly, weak) UITab *tab;
-@property (nonatomic, strong) UITabBarItem *tabBarItem;
-@property (nonatomic, strong) NSArray *toolbarItems;
 @property (nonatomic, readonly, strong) id<UILayoutSupport> topLayoutGuide NS_SWIFT_NAME(topLayoutGuide);
 @property (nonatomic, readonly) UITraitCollection *traitCollection;
 @property (nonatomic, readonly) id<UITraitOverrides> traitOverrides NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(traitOverrides);
@@ -256,7 +226,6 @@ NS_REFINED_FOR_SWIFT @interface UITraitVerticalSizeClass : NSObject <UINSInteger
 - (BOOL)canPerformUnwindSegueAction:(SEL)a0 fromViewController:(id)a1 sender:(id)a2;
 - (BOOL)canPerformUnwindSegueAction:(SEL)a0 fromViewController:(id)a1 withSender:(id)a2;
 - (id)childViewControllerContainingSegueSource:(id)a0 NS_SWIFT_NAME(childContaining(_:));
-- (void)collapseSecondaryViewController:(id)a0 forSplitViewController:(id)a1;
 - (id)contentScrollViewForEdge:(NSUInteger)a0;
 - (void)decodeRestorableStateWithCoder:(id)a0;
 - (void)didAnimateFirstHalfOfRotationToInterfaceOrientation:(NSInteger)a0;
@@ -280,7 +249,6 @@ NS_REFINED_FOR_SWIFT @interface UITraitVerticalSizeClass : NSObject <UINSInteger
 - (id)rotatingFooterView;
 - (id)rotatingHeaderView;
 - (id)segueForUnwindingToViewController:(id)a0 fromViewController:(id)a1 identifier:(id)a2;
-- (id)separateSecondaryViewControllerForSplitViewController:(id)a0;
 - (void)setContentScrollView:(id)a0 forEdge:(NSUInteger)a1;
 - (void)setEditing:(BOOL)a0 animated:(BOOL)a1;
 - (void)setNeedsFocusUpdate;
@@ -296,7 +264,6 @@ NS_REFINED_FOR_SWIFT @interface UITraitVerticalSizeClass : NSObject <UINSInteger
 - (void)setNeedsUpdateOfVerticalBarConfiguration;
 - (void)setNeedsUpdateProperties;
 - (void)setOverrideTraitCollection:(id)a0 forChildViewController:(id)a1 NS_SWIFT_NAME(setOverrideTraitCollection(_:forChild:));
-- (void)setToolbarItems:(id)a0 animated:(BOOL)a1;
 - (BOOL)shouldAutomaticallyForwardRotationMethods;
 - (BOOL)shouldAutorotateToInterfaceOrientation:(NSInteger)a0;
 - (BOOL)shouldPerformSegueWithIdentifier:(id)a0 sender:(id)a1;
