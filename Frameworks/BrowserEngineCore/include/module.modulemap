@@ -1,0 +1,5 @@
+module BrowserEngineCore {
+    umbrella header "BrowserEngineCore/BrowserEngineCore.h"
+    export *
+    module * { export * }
+}
