@@ -72,31 +72,60 @@ API_UNAVAILABLE(watchos)
 - (void)selectChallengeablePlayerIDs:(nullable NSArray<NSString *> *)playerIDs withCompletionHandler:(void (^ _Nullable)(NSArray<NSString *> * _Nullable __strong, NSError * _Nullable))completionHandler API_DEPRECATED("No longer supported.", ios(6.0, 8.0), macos(10.8, 10.10)) API_UNAVAILABLE(tvos, watchos);
 @end
 
+#if TARGET_OS_OSX
 @class NSViewController;
 typedef void (^GKChallengeComposeCompletionBlock)(NSViewController * _Nonnull __strong, BOOL, NSArray<NSString *> * _Nullable) API_DEPRECATED("No longer supported.", macos(10.10, 14.0)) API_UNAVAILABLE(watchos);
 typedef void (^GKChallengeComposeHandler)(NSViewController * _Nonnull __strong, BOOL, NSArray<GKPlayer *> * _Nullable) API_DEPRECATED("No longer supported.", macos(14.0, 26.0)) API_UNAVAILABLE(watchos);
+#else
+@class UIViewController;
+typedef void (^GKChallengeComposeCompletionBlock)(UIViewController * _Nonnull __strong, BOOL, NSArray<NSString *> * _Nullable) API_DEPRECATED("No longer supported.", macos(10.10, 14.0)) API_UNAVAILABLE(watchos);
+typedef void (^GKChallengeComposeHandler)(UIViewController * _Nonnull __strong, BOOL, NSArray<GKPlayer *> * _Nullable) API_DEPRECATED("No longer supported.", macos(14.0, 26.0)) API_UNAVAILABLE(watchos);
+#endif
 
 @interface GKScore(GKChallengeUI)
+#if TARGET_OS_OSX
 - (nonnull NSViewController *)challengeComposeControllerWithMessage:(nullable NSString *)message players:(nullable NSArray<GKPlayer *> *)players completionHandler:(nullable GKChallengeComposeCompletionBlock)completionHandler API_DEPRECATED("No longer supported.", macos(10.10, 14.0)) API_UNAVAILABLE(watchos);
 - (nonnull NSViewController *)challengeComposeControllerWithMessage:(nullable NSString *)message players:(nullable NSArray<GKPlayer *> *)players completion:(nullable GKChallengeComposeHandler)completionHandler API_DEPRECATED("No longer supported.", macos(14.0, 26.0)) API_UNAVAILABLE(watchos);
+#else
+- (nonnull UIViewController *)challengeComposeControllerWithMessage:(nullable NSString *)message players:(nullable NSArray<GKPlayer *> *)players completionHandler:(nullable GKChallengeComposeCompletionBlock)completionHandler API_DEPRECATED("No longer supported.", macos(10.10, 14.0)) API_UNAVAILABLE(watchos);
+- (nonnull UIViewController *)challengeComposeControllerWithMessage:(nullable NSString *)message players:(nullable NSArray<GKPlayer *> *)players completion:(nullable GKChallengeComposeHandler)completionHandler API_DEPRECATED("No longer supported.", macos(14.0, 26.0)) API_UNAVAILABLE(watchos);
+#endif
 @end
 
 @interface GKLeaderboardEntry(GKChallengeUI)
+#if TARGET_OS_OSX
 - (nonnull NSViewController *)challengeComposeControllerWithMessage:(nullable NSString *)message players:(nullable NSArray<GKPlayer *> *)players completionHandler:(nullable GKChallengeComposeCompletionBlock)completionHandler API_DEPRECATED("No longer supported.", macos(11.0, 14.0)) API_UNAVAILABLE(watchos);
 - (nonnull NSViewController *)challengeComposeControllerWithMessage:(nullable NSString *)message players:(nullable NSArray<GKPlayer *> *)players completion:(nullable GKChallengeComposeHandler)completionHandler API_DEPRECATED("No longer supported.", macos(14.0, 26.0)) API_UNAVAILABLE(watchos);
+#else
+- (nonnull UIViewController *)challengeComposeControllerWithMessage:(nullable NSString *)message players:(nullable NSArray<GKPlayer *> *)players completionHandler:(nullable GKChallengeComposeCompletionBlock)completionHandler API_DEPRECATED("No longer supported.", macos(11.0, 14.0)) API_UNAVAILABLE(watchos);
+- (nonnull UIViewController *)challengeComposeControllerWithMessage:(nullable NSString *)message players:(nullable NSArray<GKPlayer *> *)players completion:(nullable GKChallengeComposeHandler)completionHandler API_DEPRECATED("No longer supported.", macos(14.0, 26.0)) API_UNAVAILABLE(watchos);
+#endif
 @end
 
 @interface GKAchievement(GKChallengeUI)
+#if TARGET_OS_OSX
 - (nonnull NSViewController *)challengeComposeControllerWithMessage:(nullable NSString *)message players:(nonnull NSArray<GKPlayer *> *)players completionHandler:(GKChallengeComposeCompletionBlock _Nullable)completionHandler API_DEPRECATED("No longer supported.", macos(10.10, 14.0)) API_UNAVAILABLE(watchos);
 - (nonnull NSViewController *)challengeComposeControllerWithMessage:(nullable NSString *)message players:(nonnull NSArray<GKPlayer *> *)players completion:(GKChallengeComposeHandler _Nullable)completionHandler API_DEPRECATED("No longer supported.", macos(14.0, 26.0)) API_UNAVAILABLE(watchos);
+#else
+- (nonnull UIViewController *)challengeComposeControllerWithMessage:(nullable NSString *)message players:(nonnull NSArray<GKPlayer *> *)players completionHandler:(GKChallengeComposeCompletionBlock _Nullable)completionHandler API_DEPRECATED("No longer supported.", macos(10.10, 14.0)) API_UNAVAILABLE(watchos);
+- (nonnull UIViewController *)challengeComposeControllerWithMessage:(nullable NSString *)message players:(nonnull NSArray<GKPlayer *> *)players completion:(GKChallengeComposeHandler _Nullable)completionHandler API_DEPRECATED("No longer supported.", macos(14.0, 26.0)) API_UNAVAILABLE(watchos);
+#endif
 @end
 
 @interface GKScore(GKChallengeObsoletedUI)
+#if TARGET_OS_OSX
 - (nullable NSViewController *)challengeComposeControllerWithPlayers:(nullable NSArray<NSString *> *)playerIDs message:(nullable NSString *)message completionHandler:(GKChallengeComposeCompletionBlock _Nullable)completionHandler API_UNAVAILABLE(macos, watchos);
+#else
+- (nullable UIViewController *)challengeComposeControllerWithPlayers:(nullable NSArray<NSString *> *)playerIDs message:(nullable NSString *)message completionHandler:(GKChallengeComposeCompletionBlock _Nullable)completionHandler API_UNAVAILABLE(macos, watchos);
+#endif
 @end
 
 @interface GKAchievement(GKChallengeObsoletedUI)
+#if TARGET_OS_OSX
 - (nullable NSViewController *)challengeComposeControllerWithPlayers:(nullable NSArray<NSString *> *)playerIDs message:(nullable NSString *)message completionHandler:(nullable GKChallengeComposeCompletionBlock)completionHandler API_UNAVAILABLE(macos, watchos);
+#else
+- (nullable UIViewController *)challengeComposeControllerWithPlayers:(nullable NSArray<NSString *> *)playerIDs message:(nullable NSString *)message completionHandler:(nullable GKChallengeComposeCompletionBlock)completionHandler API_UNAVAILABLE(macos, watchos);
+#endif
 @end
 
 #ifdef __cplusplus
