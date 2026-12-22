@@ -341,7 +341,13 @@ struct CameraTests {
         pose = CameraPose(position: Vector3(0, 0, 10), orientation: Rotation.identity)
         pose.roll(by: 90, about: .zero)
         #expect(isClose(abs(pose.up.x), 1))
-        pose.roll(by: -90, about: .zero)
+        pose.level(about: pose.front, up: Vector3(0, 1, 0))
+        #expect(isClose(pose.up, Vector3(0, 1, 0)))
+        // About another axis than its own the camera looks elsewhere afterward.
+        pose.orientation = Rotation.quaternion(eulerAngles: Vector3(0.1, 0.2, 0.3))
+        pose.level(about: Vector3(0, 0, -1), up: Vector3(0, 1, 0))
+        #expect(isClose(Rotation.eulerAngles(quaternion: pose.orientation), Vector3(0.1, 0.2, 0)))
+        pose.orientation = Rotation.identity
         pose.frame(center: Vector3(1, 0, 0), radius: 1, fieldOfView: 60)
         #expect(isClose(pose.position, Vector3(1, 0, 2)))
     }
