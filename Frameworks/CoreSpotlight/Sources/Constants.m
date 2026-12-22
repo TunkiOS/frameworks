@@ -1,5 +1,4 @@
 // The constants CoreSpotlight exports, with the values the installed library holds.
-// Written by Scripts/scaffold-framework.py.
 #import <CoreSpotlight/CoreSpotlight.h>
 
 // The frameworks the headers build on.
