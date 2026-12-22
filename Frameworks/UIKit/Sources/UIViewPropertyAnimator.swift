@@ -445,23 +445,32 @@ func interpolate(_ from: Any?, _ to: Any?, _ t: Double) -> Any? {
     if t <= 0 { return from }
     if t >= 1 { return to }
     func mix(_ a: Double, _ b: Double) -> Double { a + (b - a) * t }
+    // By their bytes: Foundation's names for a value's point, size and rectangle are the Mac's only.
+    func plain<Structure>(_ value: NSValue, _ initial: Structure) -> Structure {
+        var structure = initial
+        value.getValue(&structure, size: MemoryLayout<Structure>.size)
+        return structure
+    }
+    func boxed<Structure>(_ structure: Structure, like value: NSValue) -> NSValue {
+        withUnsafeBytes(of: structure) { NSValue(bytes: $0.baseAddress!, objCType: value.objCType) }
+    }
     if let a = from as? NSNumber, let b = to as? NSNumber, !(from is NSValue && !(from is NSNumber)) {
         return NSNumber(value: mix(a.doubleValue, b.doubleValue))
     }
     if let a = from as? NSValue, let b = to as? NSValue {
         let type = String(cString: a.objCType)
         if type.hasPrefix("{CGPoint") {
-            let p = a.pointValue, q = b.pointValue
-            return NSValue(point: CGPoint(x: mix(p.x, q.x), y: mix(p.y, q.y)))
+            let p = plain(a, .zero as CGPoint), q = plain(b, .zero as CGPoint)
+            return boxed(CGPoint(x: mix(p.x, q.x), y: mix(p.y, q.y)), like: a)
         }
         if type.hasPrefix("{CGSize") {
-            let p = a.sizeValue, q = b.sizeValue
-            return NSValue(size: CGSize(width: mix(p.width, q.width), height: mix(p.height, q.height)))
+            let p = plain(a, .zero as CGSize), q = plain(b, .zero as CGSize)
+            return boxed(CGSize(width: mix(p.width, q.width), height: mix(p.height, q.height)), like: a)
         }
         if type.hasPrefix("{CGRect") {
-            let p = a.rectValue, q = b.rectValue
-            return NSValue(rect: CGRect(x: mix(p.minX, q.minX), y: mix(p.minY, q.minY), width: mix(p.width, q.width),
-                                          height: mix(p.height, q.height)))
+            let p = plain(a, .zero as CGRect), q = plain(b, .zero as CGRect)
+            return boxed(CGRect(x: mix(p.minX, q.minX), y: mix(p.minY, q.minY), width: mix(p.width, q.width),
+                                height: mix(p.height, q.height)), like: a)
         }
         if type.hasPrefix("{CATransform3D") {
             let p = a.caTransform3DValue, q = b.caTransform3DValue
