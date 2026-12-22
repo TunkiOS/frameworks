@@ -68,27 +68,18 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSCollectionLayoutDimension;
 @class NSCollectionLayoutEdgeSpacing;
 @class NSCollectionLayoutGroup;
-@class NSCollectionLayoutGroupCustomItem;
 @class NSCollectionLayoutItem;
 @class NSCollectionLayoutSection;
 @class NSCollectionLayoutSize;
 @class NSCollectionLayoutSpacing;
 @class NSCollectionLayoutSupplementaryItem;
 @class NSCollectionView;
-@class NSCollectionViewCompositionalLayout;
-@class NSCollectionViewCompositionalLayoutConfiguration;
-@class NSCollectionViewFlowLayoutInvalidationContext;
-@class NSCollectionViewItem;
 @class NSCollectionViewLayout;
 @class NSCollectionViewLayoutAttributes;
-@class NSCollectionViewLayoutInvalidationContext;
 @class NSCollectionViewTransitionLayout;
-@class NSCollectionViewUpdateItem;
 @class NSColor;
 @class NSColorList;
 @class NSColorPanel;
-@class NSColorPicker;
-@class NSColorSampler;
 @class NSColorSpace;
 @class NSComboBox;
 @class NSComboButton;
@@ -97,8 +88,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSData;
 @class NSDate;
 @class NSDictionary;
-@class NSDictionaryController;
-@class NSDictionaryControllerKeyValuePair;
 @class NSDiffableDataSourceSnapshot;
 @class NSDockTile;
 @class NSDocument;
@@ -179,7 +168,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSPointerArray;
 @class NSPopUpButtonCell;
 @class NSPredicate;
-@class NSPredicateEditor;
 @class NSPredicateEditorRowTemplate;
 @class NSPressGestureRecognizer;
 @class NSPressureConfiguration;
@@ -189,7 +177,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSPrintPanel;
 @class NSPrinter;
 @class NSProgressIndicator;
-@class NSRuleEditor;
 @class NSRulerMarker;
 @class NSRulerView;
 @class NSRunningApplication;
@@ -1658,8 +1645,6 @@ enum NSRectAlignment : NSInteger {
  NSRectAlignmentTopTrailing
 };
 
-typedef NSCollectionLayoutSection * _Nullable (^NSCollectionViewCompositionalLayoutSectionProvider)(NSInteger, id<NSCollectionLayoutEnvironment> _Nonnull __strong);
-
 enum __attribute__((enum_extensibility(open))) NSCollectionLayoutSectionOrthogonalScrollingBehavior : NSInteger;
 
 typedef enum NSCollectionLayoutSectionOrthogonalScrollingBehavior NSCollectionLayoutSectionOrthogonalScrollingBehavior;
@@ -1674,8 +1659,6 @@ enum NSCollectionLayoutSectionOrthogonalScrollingBehavior : NSInteger {
 };
 
 typedef void (^NSCollectionLayoutSectionVisibleItemsInvalidationHandler)(NSArray<id<NSCollectionLayoutVisibleItem>> * _Nonnull __strong, NSPoint, id<NSCollectionLayoutEnvironment> _Nonnull __strong);
-
-typedef NSArray<NSCollectionLayoutGroupCustomItem *> * _Nonnull (^NSCollectionLayoutGroupCustomItemProvider)(id<NSCollectionLayoutEnvironment> _Nonnull __strong);
 
 typedef NSString *NSCollectionViewTransitionLayoutAnimatedKey __attribute__((swift_bridged_typedef)) __attribute__((swift_name("NSCollectionViewTransitionLayout.AnimatedKey")));
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) NSHorizontalDirections : NSUInteger;
@@ -2084,13 +2067,6 @@ typedef enum NSGlassEffectViewStyle NSGlassEffectViewStyle;
 enum __attribute__((enum_extensibility(open))) NSMenuItemBadgeType : NSInteger;
 
 typedef enum NSMenuItemBadgeType NSMenuItemBadgeType;
-
-enum __attribute__((swift_name("NSMenuItemBadge.BadgeType"))) NSMenuItemBadgeType : NSInteger {
- NSMenuItemBadgeTypeNone = 0,
- NSMenuItemBadgeTypeUpdates ,
- NSMenuItemBadgeTypeNewItems ,
- NSMenuItemBadgeTypeAlerts
-};
 
 typedef NSString *NSImageHintKey __attribute__((swift_wrapper(enum))) __attribute__((swift_name("NSImageRep.HintKey")));
 enum {

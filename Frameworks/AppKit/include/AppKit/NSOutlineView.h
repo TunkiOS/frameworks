@@ -76,4 +76,15 @@ NS_SWIFT_UI_ACTOR
 
 @end
 
+/// The outline's data source and delegate, typed by the outline's own
+/// protocols, and its layout direction. The table's accessors serve them.
+@interface NSOutlineView (NSOutlineViewTypedProperties)
+/// The object that hears of expansion and selection and lays out rows.
+@property(weak, nullable) id<NSOutlineViewDelegate> delegate API_UNAVAILABLE(macCatalyst);
+/// The object that gives the items and their children.
+@property(weak, nullable) id<NSOutlineViewDataSource> dataSource API_UNAVAILABLE(macCatalyst);
+/// Which side the triangles and indentation start from.
+@property NSUserInterfaceLayoutDirection userInterfaceLayoutDirection API_UNAVAILABLE(macCatalyst);
+@end
+
 NS_ASSUME_NONNULL_END

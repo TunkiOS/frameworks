@@ -62,6 +62,17 @@ private func archivedAlignment(_ value: UInt32) -> NSTextAlignment {
     }
 }
 
+/// The code an alignment is archived as in the cell flags.
+private func archivedAlignmentCode(_ alignment: NSTextAlignment) -> UInt32 {
+    switch alignment {
+    case .right: 1
+    case .center: 2
+    case .justified: 3
+    case .natural: 4
+    default: 0
+    }
+}
+
 extension NSCell {
     /// A cell's archive: "NSCellFlags" and "NSCellFlags2" packed as below,
     /// the contents (a value or an image), the font ("NSSupport"), the
@@ -98,6 +109,35 @@ extension NSCell {
         if let target = coder.decodeObject(forKey: "NSTarget") as AnyObject? { self.target = target }
         if let view = coder.decodeObject(forKey: "NSControlView") as? NSView { controlView = view }
         if hasFlags { applyArchivedState(flags) }
+    }
+
+    /// Writes the cell under the keys `applyArchivedCellState(_:)` reads, its flags packed the same way.
+    func encodeArchivedCellState(_ coder: NSCoder) {
+        var flags = UInt32(type.rawValue & 3) << 26
+        if state == .on { flags |= 0x8000_0000 }
+        if isHighlighted { flags |= 0x4000_0000 }
+        if !isEnabled { flags |= 0x2000_0000 }
+        if isEditable { flags |= 0x1000_0000 }
+        if isBordered { flags |= 0x80_0000 }
+        if isBezeled { flags |= 0x40_0000 }
+        if isSelectable { flags |= 0x20_0000 }
+        if isScrollable { flags |= 0x10_0000 }
+        if isContinuous { flags |= 0x8_0000 }
+        var flags2 = archivedAlignmentCode(alignment) << 26 | UInt32(lineBreakMode.rawValue & 7) << 9
+        if sendsActionOnEndEditing { flags2 |= 0x40_0000 }
+        if allowsMixedState { flags2 |= 0x100_0000 }
+        if refusesFirstResponder { flags2 |= 0x200_0000 }
+        if !wraps { flags2 |= 0x40 }
+        coder.encode(Int(Int32(bitPattern: flags)), forKey: "NSCellFlags")
+        coder.encode(Int(Int32(bitPattern: flags2)), forKey: "NSCellFlags2")
+        if type == .imageCellType, let image { coder.encode(image, forKey: "NSContents") }
+        else if let value = objectValue { coder.encode(value, forKey: "NSContents") }
+        if let font { coder.encode(font, forKey: "NSSupport") }
+        if let formatter { coder.encode(formatter, forKey: "NSFormatter") }
+        if tag != 0 { coder.encode(tag, forKey: "NSTag") }
+        if let action { coder.encode(NSStringFromSelector(action), forKey: "NSAction") }
+        if let target = target as AnyObject? { coder.encodeConditionalObject(target, forKey: "NSTarget") }
+        if let controlView { coder.encodeConditionalObject(controlView, forKey: "NSControlView") }
     }
 
     /// The state the cell flags give, in the top bit.

@@ -73,6 +73,14 @@ NS_ASSUME_NONNULL_BEGIN
 - (nullable NSString *)countKeyPathForNode:(NSTreeNode *)node;
 /// The leaf key path for the node's object.
 - (nullable NSString *)leafKeyPathForNode:(NSTreeNode *)node;
+/// The top-level objects; setting them builds the nodes again.
+@property(strong, nullable) id content API_UNAVAILABLE(macCatalyst);
+/// Adds a new top-level object after the others, once the current event is handled.
+- (void)add:(nullable id)sender API_UNAVAILABLE(macCatalyst);
+/// Removes the selected objects from their parents at once.
+- (void)remove:(nullable id)sender API_UNAVAILABLE(macCatalyst);
+/// The objects of the selected nodes.
+@property(readonly, copy) NSArray * _Nonnull selectedObjects API_UNAVAILABLE(macCatalyst);
 
 @end
 

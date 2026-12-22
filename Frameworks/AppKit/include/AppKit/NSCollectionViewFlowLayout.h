@@ -4,6 +4,14 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+/// Which parts of a flow layout need working out again.
+API_UNAVAILABLE(macCatalyst) @interface NSCollectionViewFlowLayoutInvalidationContext : NSCollectionViewLayoutInvalidationContext
+/// Whether the sizes and spacing the delegate gives need asking for again; yes in a new context.
+@property BOOL invalidateFlowLayoutDelegateMetrics API_UNAVAILABLE(macCatalyst);
+/// Whether the layout's own sizes and spacing need reading again; yes in a new context.
+@property BOOL invalidateFlowLayoutAttributes API_UNAVAILABLE(macCatalyst);
+@end
+
 /// A layout that puts items one after another in lines, wrapping at the
 /// collection view's edge, each section below the last with its header and
 /// footer across the width.

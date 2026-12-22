@@ -4,7 +4,7 @@
 #import <AppKit/NSUserInterfaceValidation.h>
 #import <AppKit/AppKitPlaceholderTypes.h>
 
-@class NSMenu, NSImage, NSView;
+@class NSMenu, NSImage, NSView, NSMenuItemBadge;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -95,6 +95,19 @@ NS_SWIFT_UI_ACTOR
 @property (nullable, strong) NSView *view;
 /// Whether the item is the highlighted one of a menu being tracked.
 @property (readonly, getter=isHighlighted) BOOL highlighted NS_SWIFT_NAME(isHighlighted);
+
+/// New items for the system's writing tools: one item whose submenu holds the tools, each sending showWritingTools:.
+@property (class, readonly, copy) NSArray<NSMenuItem *> *writingToolsItems API_AVAILABLE(macos(15.2));
+/// The badge shown beside the title, or nil.
+@property (nullable, copy) NSMenuItemBadge *badge API_AVAILABLE(macos(14.0));
+/// Does nothing: titles have no mnemonics.
+- (void)setMnemonicLocation:(NSUInteger)location API_DEPRECATED("", macos(10.0,10.6));
+/// Where the mnemonic is in the title; always NSNotFound.
+- (NSUInteger)mnemonicLocation API_DEPRECATED("", macos(10.0,10.6));
+/// The mnemonic character; always empty.
+- (null_unspecified NSString *)mnemonic API_DEPRECATED("", macos(10.0,10.6));
+/// Sets the title from the string with each single ampersand taken out and each double one made single.
+- (void)setTitleWithMnemonic:(NSString *)stringWithAmpersand API_DEPRECATED_WITH_REPLACEMENT("setTitle:", macos(10.0,10.13));
 
 @end
 

@@ -31,8 +31,13 @@ extension NSTableView {
     private var tableClickedRow = -1
     private var tableClickedColumn = -1
     private var tableVerticalDrag = true
+    private var tableLocalDragMask = NSDragOperation.every
+    private var tableExternalDragMask = NSDragOperation()
     private var tableDropFeedback = NSTableView.DraggingDestinationFeedbackStyle.regular
     private var tableDirection = NSUserInterfaceLayoutDirection.leftToRight
+    private var tableRowActionsVisible = false
+    private var tableStaticContents = false
+    private var tableFocusedColumn = -1
 
     /// Makes a table with no columns, a header view and a corner view.
     @objc(initWithFrame:) override init(frame frameRect: NSRect) {
@@ -759,8 +764,30 @@ extension NSTableView {
         get { tableVerticalDrag }
         set { tableVerticalDrag = newValue }
     }
-    /// Row drags do not start here.
-    @objc(setDraggingSourceOperationMask:forLocal:) func setDraggingSourceOperationMask(_ mask: NSDragOperation, forLocal isLocal: Bool) {}
+    /// Keeps the operations a row drag allows, within the application or outside it.
+    @objc(setDraggingSourceOperationMask:forLocal:) func setDraggingSourceOperationMask(_ mask: NSDragOperation, forLocal isLocal: Bool) {
+        if isLocal { tableLocalDragMask = mask } else { tableExternalDragMask = mask }
+    }
+    /// The operations a row drag allows where it goes.
+    ///
+    /// QUIRK: until set, every operation within the application and none outside it; observed on
+    /// macOS 27.0.1 through NSDraggingSource, pinned by ListControlTests.
+    @objc(draggingSession:sourceOperationMaskForDraggingContext:)
+    func draggingSession(_ session: NSDraggingSession, sourceOperationMaskFor context: NSDraggingContext) -> NSDragOperation {
+        context == .withinApplication ? tableLocalDragMask : tableExternalDragMask
+    }
+    /// Whether an action applies to the table.
+    ///
+    /// QUIRK: selectAll: needs multiple selection and at least one row, deselectAll: needs an empty
+    /// selection allowed and a selected row, and any other action applies; observed on macOS 27.0.1
+    /// through NSUserInterfaceValidations, pinned by ListControlTests.
+    @objc(validateUserInterfaceItem:) func validateUserInterfaceItem(_ item: any NSValidatedUserInterfaceItem) -> Bool {
+        switch item.action {
+        case #selector(NSTableView.selectAll(_:)): return allowsMultipleSelection && numberOfRows > 0
+        case #selector(NSTableView.deselectAll(_:)): return allowsEmptySelection && !selectedRowIndexes.isEmpty
+        default: return true
+        }
+    }
     /// Drops are not taken here.
     @objc(setDropRow:dropOperation:) func setDropRow(_ row: Int, dropOperation: NSTableView.DropOperation) {}
     /// How a drop target is shown; regular at first.
@@ -775,9 +802,100 @@ extension NSTableView {
     }
     /// Nothing is being edited.
     @objc(textDidEndEditing:) func textDidEndEditing(_ notification: Notification) {}
+
+    // MARK: Dragging images, focus and editing
+
+    // The calls deprecated before 10.9 are written in NSTableViewLegacy.m, as Swift cannot see them.
+
+    /// Whether a drag of the rows can start at the point.
+    /// QUIRK: the answer depends only on the point: YES when it falls on a row, past the last column too, whatever the rows given and whether the table is enabled; observed on macOS 27.0.1 through NSTableView.canDragRows(with:at:), pinned by ListControlTests.
+    @objc(canDragRowsWithIndexes:atPoint:) func canDragRows(with rowIndexes: IndexSet, at mouseDownPoint: NSPoint) -> Bool {
+        row(at: mouseDownPoint) >= 0
+    }
+
+    /// The rows' cells in the columns, drawn into an image the size of the rectangle that holds them; the offset is left as it is.
+    @objc(dragImageForRowsWithIndexes:tableColumns:event:offset:) func dragImageForRows(with dragRows: IndexSet, tableColumns: [NSTableColumn], event dragEvent: NSEvent, offset dragImageOffset: NSPointPointer) -> NSImage {
+        let columns = tableColumns.compactMap { column in self.tableColumns.firstIndex { $0 === column } }
+        var cells: [(rect: NSRect, column: Int, row: Int)] = []
+        for row in dragRows where row < numberOfRows {
+            for column in columns { cells.append((frameOfCell(atColumn: column, row: row), column, row)) }
+        }
+        guard let first = cells.first else { return NSImage(size: .zero) }
+        let bounds = cells.dropFirst().reduce(first.rect) { $0.union($1.rect) }
+        let image = NSImage(size: bounds.size)
+        image.lockFocusFlipped(true)
+        for cell in cells {
+            preparedCell(atColumn: cell.column, row: cell.row)?.draw(withFrame: cell.rect.offsetBy(dx: -bounds.minX, dy: -bounds.minY), in: self)
+        }
+        image.unlockFocus()
+        return image
+    }
+    /// Whether a row's swipe actions are shown; they can only be hidden, and only in a table of views.
+    /// QUIRK: setting it raises NSInternalInconsistencyException in a table of cells, and setting YES in a table of views raises NSTableViewException, leaving it NO; observed on macOS 27.0.1 through NSTableView.rowActionsVisible, pinned by ListControlTests.
+    @objc var rowActionsVisible: Bool {
+        get { tableRowActionsVisible }
+        set {
+            guard tableState.queries.isViewBased else {
+                NSException(name: .internalInconsistencyException, reason: "setRowActionsVisible: is only for view based NSTableView").raise()
+                return
+            }
+            guard !newValue else {
+                NSException(name: NSExceptionName("NSTableViewException"), reason: "setEditing:YES not supported").raise()
+                return
+            }
+            tableRowActionsVisible = false
+        }
+    }
+    /// Whether the table's contents are fixed in place.
+    @objc var usesStaticContents: Bool {
+        get { tableStaticContents }
+        set { tableStaticContents = newValue }
+    }
+
+    /// Whether editing may begin: the delegate is asked, and answers YES when it does not say.
+    @objc(textShouldBeginEditing:) func textShouldBeginEditing(_ textObject: NSText) -> Bool {
+        TableMessage.bool(tableModel.delegate, #selector(NSControlTextEditingDelegate.control(_:textShouldBeginEditing:)), self, textObject) ?? true
+    }
+    /// Nothing is being edited, so editing may end.
+    /// QUIRK: the delegate is not asked; observed on macOS 27.0.1 through NSTableView.textShouldEndEditing(_:), pinned by ListControlTests.
+    @objc(textShouldEndEditing:) func textShouldEndEditing(_ textObject: NSText) -> Bool { true }
+    /// Editing began: the delegate and observers hear of it, with the field editor.
+    @objc(textDidBeginEditing:) func textDidBeginEditing(_ notification: Notification) {
+        postTextNotification(Notification.Name("NSControlTextDidBeginEditingNotification"), editor: notification.object, #selector(NSControlTextEditingDelegate.controlTextDidBeginEditing(_:)))
+    }
+    /// The text changed: the delegate and observers hear of it, with the field editor.
+    @objc(textDidChange:) func textDidChange(_ notification: Notification) {
+        postTextNotification(Notification.Name("NSControlTextDidChangeNotification"), editor: notification.object, #selector(NSControlTextEditingDelegate.controlTextDidChange(_:)))
+    }
+
+    /// Whether the cell may take the keyboard focus: an enabled cell other than a button, in an editable column.
+    /// QUIRK: a button cell never takes the focus, and neither does a cell of a column that is not editable; observed on macOS 27.0.1 through NSTableView.shouldFocusCell(_:atColumn:row:), pinned by ListControlTests.
+    @objc(shouldFocusCell:atColumn:row:) func shouldFocusCell(_ cell: NSCell, atColumn column: Int, row: Int) -> Bool {
+        guard tableColumns.indices.contains(column), tableColumns[column].isEditable, cell.isEnabled else { return false }
+        return !(cell is NSButtonCell)
+    }
+    /// The column whose cell has the focus, or -1.
+    @objc func focusedColumn() -> Int { tableFocusedColumn }
+    /// Sets the column whose cell has the focus; any number is kept.
+    @objc(setFocusedColumn:) func setFocusedColumn(_ focusedColumn: Int) { tableFocusedColumn = focusedColumn }
+
+    /// Clicks a button cell: it takes its next state, and the data source is given the new value; other cells do nothing.
+    /// QUIRK: the table's action is not sent; observed on macOS 27.0.1 through NSTableView.performClickOnCell(atColumn:row:), pinned by ListControlTests.
+    @objc(performClickOnCellAtColumn:row:) func performClickOnCell(atColumn column: Int, row: Int) {
+        guard tableColumns.indices.contains(column), let cell = preparedCell(atColumn: column, row: row) as? NSButtonCell else { return }
+        cell.setNextState()
+        _ = TableMessage.send(tableModel.dataSource, #selector(NSTableViewDataSource.tableView(_:setObjectValue:for:row:)), self, NSNumber(value: cell.state.rawValue), tableColumns[column], row: row)
+    }
 }
 
 extension NSTableView {
+    /// Posts a control text notification with the field editor, after telling the delegate.
+    @nonobjc func postTextNotification(_ name: Notification.Name, editor: Any?, _ selector: Selector) {
+        let notification = Notification(name: name, object: self, userInfo: editor.map { ["NSFieldEditor": $0] })
+        _ = TableMessage.send(tableModel.delegate, selector, notification as NSNotification)
+        NotificationCenter.default.post(notification)
+    }
+
     /// The table's state, for the classes of the table family.
     @nonobjc var tableModel: TableState { tableState }
 

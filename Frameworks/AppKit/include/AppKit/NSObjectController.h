@@ -50,6 +50,8 @@ NS_ASSUME_NONNULL_BEGIN
 @end
 
 @class NSManagedObjectContext;
+@class NSFetchRequest;
+@class NSPredicate;
 
 /// The managed object settings of a controller. No store is fetched from here.
 @interface NSObjectController (NSManagedController)
@@ -59,6 +61,14 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nullable, copy) NSString *entityName;
 /// Fetches nothing: there is no context.
 - (void)fetch:(nullable id)sender;
+/// The predicate a fetch would filter by; nil until set.
+@property(strong, nullable) NSPredicate *fetchPredicate API_UNAVAILABLE(macCatalyst);
+/// Raises: a fetch needs a managed object context, and there is none.
+- (BOOL)fetchWithRequest:(nullable NSFetchRequest *)fetchRequest merge:(BOOL)merge error:(NSError *__autoreleasing _Nullable * _Nullable)error API_UNAVAILABLE(macCatalyst);
+/// Whether a fetch would bring in objects as faults; NO until set.
+@property BOOL usesLazyFetching API_UNAVAILABLE(macCatalyst);
+/// Raises: the request is made from the context's entity, and there is no context.
+- (nonnull NSFetchRequest *)defaultFetchRequest API_UNAVAILABLE(macCatalyst);
 @end
 
 NS_ASSUME_NONNULL_END

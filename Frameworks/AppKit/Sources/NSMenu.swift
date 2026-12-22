@@ -30,6 +30,11 @@ extension NSMenu {
     private var menuLayoutDirection: NSUserInterfaceLayoutDirection = .leftToRight
     /// The name a nib gives the menus the application keeps track of ("_NSMainMenu").
     private var menuName: String?
+    private var menuInsertsWritingTools = true
+    private var menuPresentation = NSMenu.PresentationStyle.regular
+    private var menuSelectionMode = NSMenu.SelectionMode.automatic
+    private var menuSelectionHandler: ((NSMenu) -> Void)?
+    private var menuUpdatingDepth = 0
 
     /// The menu whose item opens this one. Held without a retain.
     @objc unowned(unsafe) var supermenu: NSMenu?
@@ -271,10 +276,22 @@ extension NSMenu {
         NotificationCenter.default.post(name: menuNotification("DidSendAction"), object: self, userInfo: info)
     }
 
-    /// Chooses the item at the index.
+    /// Chooses the item at the index. In a menu that selects one item or any items, choosing it changes the items' states first, and the selection handler runs.
+    /// QUIRK: a palette menu's items have no action, yet choosing one switches it and runs the handler; observed on macOS 27.0.1 through NSMenu.performActionForItem(at:), pinned by ListControlTests.
     @objc(performActionForItemAtIndex:) func performActionForItem(at index: Int) {
         guard menuItems.indices.contains(index) else { return }
-        choose(menuItems[index])
+        let item = menuItems[index]
+        switch menuSelectionMode {
+        case .selectOne:
+            for other in menuItems where other !== item && other.state != .off { other.state = .off }
+            item.state = .on
+        case .selectAny:
+            item.state = item.state == .on ? .off : .on
+        default:
+            break
+        }
+        if menuSelectionMode != .automatic, let handler = menuSelectionHandler { handler(self) }
+        choose(item)
     }
 
     /// Tells observers that the item changed.
@@ -296,6 +313,63 @@ extension NSMenu {
 
     /// Does nothing: the action of items that open submenus.
     @objc(submenuAction:) func submenuAction(_ sender: Any?) {}
+
+    // MARK: Palettes and selection
+
+    /// Whether the system's writing tools items are added when the menu shows.
+    @objc var automaticallyInsertsWritingToolsItems: Bool {
+        get { menuInsertsWritingTools }
+        set { menuInsertsWritingTools = newValue }
+    }
+
+    /// A palette menu with an item for each color.
+    @objc(paletteMenuWithColors:titles:selectionHandler:) class func __paletteMenu(with colors: [NSColor], titles itemTitles: [String], selectionHandler onSelectionChange: ((NSMenu) -> Void)?) -> Self {
+        makePalette(colors: colors, titles: itemTitles, image: nil, handler: onSelectionChange) as! Self
+    }
+    /// A palette menu whose items show the template image.
+    @objc(paletteMenuWithColors:titles:templateImage:selectionHandler:) class func __paletteMenu(with colors: [NSColor], titles itemTitles: [String], templateImage image: NSImage, selectionHandler onSelectionChange: ((NSMenu) -> Void)?) -> Self {
+        makePalette(colors: colors, titles: itemTitles, image: image, handler: onSelectionChange) as! Self
+    }
+
+    /// How the items are laid out.
+    @objc var presentationStyle: NSMenu.PresentationStyle {
+        get { menuPresentation }
+        set { menuPresentation = newValue }
+    }
+    /// How choosing items changes their states.
+    @objc var selectionMode: NSMenu.SelectionMode {
+        get { menuSelectionMode }
+        set { menuSelectionMode = newValue }
+    }
+    /// The items that are on, separators left out.
+    /// QUIRK: setting it turns off every item not given and switches each given one, so an item that was already on goes off; separators and hidden items count like any other, and the selection mode makes no difference, and the handler does not run. Observed on macOS 27.0.1 through NSMenu.selectedItems; pinned by ListControlTests.
+    @objc var selectedItems: [NSMenuItem] {
+        get { menuItems.filter { $0.state == .on } }
+        set {
+            for item in menuItems {
+                let given = newValue.contains { $0 === item }
+                let state: NSControl.StateValue = given ? (item.state == .on ? .off : .on) : .off
+                if item.state != state { item.state = state }
+            }
+        }
+    }
+    /// Every item property, while the delegate brings the menu up to date.
+    /// QUIRK: asked outside menuNeedsUpdate:, it raises NSGenericException; observed on macOS 27.0.1 through NSMenu.propertiesToUpdate, pinned by ListControlTests.
+    @objc var propertiesToUpdate: NSMenu.Properties {
+        if menuUpdatingDepth == 0 {
+            NSException(name: .genericException, reason: "propertiesToUpdate can only be asked from within menuNeedsUpdate:").raise()
+        }
+        return NSMenu.Properties(rawValue: 0x3f)
+    }
+
+    // MARK: Older calls
+
+    // The calls deprecated before 10.9 are written in NSMenuLegacy.m, as Swift cannot see them.
+
+    /// There is no help to show.
+    @objc(helpRequested:) func helpRequested(_ eventPtr: NSEvent) {}
+    /// Menus are not torn off.
+    @objc(tornOff) var isTornOff: Bool { @objc(isTornOff) get { false } }
 
     /// A menu with the same settings and copies of the items.
     @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any {
@@ -424,9 +498,27 @@ extension NSMenu {
                     guard delegate.menu?(self, update: item, at: index, shouldCancel: false) ?? true else { break }
                 }
             }
+            menuUpdatingDepth += 1
             delegate.menuNeedsUpdate?(self)
+            menuUpdatingDepth -= 1
         }
         update()
+    }
+}
+
+extension NSMenu {
+    /// A palette of an item for each color, titled in order (untitled past the end of the titles), whose items may each be on; the image, if any, is each item's.
+    @nonobjc class func makePalette(colors: [NSColor], titles: [String], image: NSImage?, handler: ((NSMenu) -> Void)?) -> NSMenu {
+        let menu = (self as NSObject.Type).init() as! NSMenu
+        for (index, _) in colors.enumerated() {
+            let item = NSMenuItem(title: index < titles.count ? titles[index] : "", action: nil, keyEquivalent: "")
+            item.image = image
+            menu.addItem(item)
+        }
+        menu.presentationStyle = .palette
+        menu.selectionMode = .selectAny
+        menu.menuSelectionHandler = handler
+        return menu
     }
 }
 

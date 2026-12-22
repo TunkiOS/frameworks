@@ -217,6 +217,16 @@
 #import <AppKit/NSTextSelectionManager.h>
 #import <AppKit/NSTextAttachmentViewProvider.h>
 #import <AppKit/NSRulerMarker.h>
+#import <AppKit/NSCollectionViewCompositionalLayout.h>
+#import <AppKit/NSCollectionViewItem.h>
+#import <AppKit/NSMenuItemBadge.h>
+#import <AppKit/NSTableViewRowAction.h>
+#import <AppKit/NSColorPicker.h>
+#import <AppKit/NSColorSampler.h>
+#import <AppKit/NSDictionaryController.h>
+#import <AppKit/NSRuleEditor.h>
+#import <AppKit/NSPredicateEditor.h>
+#import <AppKit/NSPredicateEditorRowTemplate.h>
 #import <AppKit/AppKitPlaceholderTypes.h>
 #import <AppKit/AppKitPlaceholders.h>
 #import <AppKit/NSResponderProtocols.h>

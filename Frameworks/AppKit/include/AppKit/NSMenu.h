@@ -3,7 +3,7 @@
 #import <AppKit/NSEvent.h>
 #import <AppKit/NSMenuItem.h>
 
-@class NSScreen, NSView, NSFont;
+@class NSScreen, NSView, NSFont, NSColor, NSImage;
 @protocol NSMenuDelegate;
 
 NS_ASSUME_NONNULL_BEGIN
@@ -126,6 +126,53 @@ NS_SWIFT_UI_ACTOR
 - (void)cancelTrackingWithoutAnimation;
 /// The item highlighted while the menu is tracked, or nil.
 @property (readonly, strong, nullable) NSMenuItem *highlightedItem;
+
+/// Whether the system adds its writing tools items to the menu when it shows. Yes by default.
+@property BOOL automaticallyInsertsWritingToolsItems API_AVAILABLE(macos(15.2));
+/// A palette menu with an item for each color, titled from the titles in order; any item may be on, and the handler runs after a choice changes the selection.
++ (instancetype)paletteMenuWithColors:(NSArray<NSColor *> *)colors
+                               titles:(NSArray<NSString *> *)itemTitles
+                     selectionHandler:(nullable void (^)(NSMenu *))onSelectionChange
+API_AVAILABLE(macos(14.0)) NS_REFINED_FOR_SWIFT;
+/// A palette menu as above whose items show the template image, tinted with their colors.
++ (instancetype)paletteMenuWithColors:(NSArray<NSColor *> *)colors
+                               titles:(NSArray<NSString *> *)itemTitles
+                        templateImage:(NSImage *)image
+                     selectionHandler:(nullable void (^)(NSMenu *))onSelectionChange
+API_AVAILABLE(macos(14.0)) NS_REFINED_FOR_SWIFT;
+/// How the menu's items are laid out: as rows, or side by side as a palette.
+@property NSMenuPresentationStyle presentationStyle API_AVAILABLE(macos(14.0));
+/// How choosing items changes their states: not at all, one item on at a time, or each item on or off by itself.
+@property NSMenuSelectionMode selectionMode API_AVAILABLE(macos(14.0));
+/// The items that are on, separators left out. Setting it turns off the items not given and switches each given item: an item that was on goes off.
+@property (copy) NSArray<NSMenuItem *> *selectedItems API_AVAILABLE(macos(14.0));
+/// The item properties a delegate is to bring up to date; only to be asked from menuNeedsUpdate:.
+@property (readonly) NSMenuProperties propertiesToUpdate API_AVAILABLE(macos(10.6));
+
+/// Keeps the object that would draw the menu, telling it its menu.
+- (void)setMenuRepresentation:(null_unspecified id)menuRep API_DEPRECATED("", macos(10.0,10.2));
+/// The object that would draw the menu; nil unless set.
+- (null_unspecified id)menuRepresentation API_DEPRECATED("", macos(10.0,10.2));
+/// Keeps the object that would draw the menu as a context menu, telling it its menu.
+- (void)setContextMenuRepresentation:(null_unspecified id)menuRep API_DEPRECATED("", macos(10.0,10.2));
+/// The object that would draw the menu as a context menu; nil unless set.
+- (null_unspecified id)contextMenuRepresentation API_DEPRECATED("", macos(10.0,10.2));
+/// Keeps the object that would draw the menu torn off, telling it its menu.
+- (void)setTearOffMenuRepresentation:(null_unspecified id)menuRep API_DEPRECATED("", macos(10.0,10.2));
+/// The object that would draw the menu torn off; nil unless set.
+- (null_unspecified id)tearOffMenuRepresentation API_DEPRECATED("", macos(10.0,10.2));
+/// Does nothing: menus are not made in a zone of their own.
++ (void)setMenuZone:(null_unspecified NSZone *)zone API_DEPRECATED("", macos(10.0,10.2));
+/// The submenu shown attached to this one; menus are not attached here, so nil.
+- (null_unspecified NSMenu *)attachedMenu API_DEPRECATED("", macos(10.0,10.2));
+/// Whether the menu is shown attached to its supermenu; never.
+- (BOOL)isAttached API_DEPRECATED("", macos(10.0,10.2));
+/// Where the submenu would be shown; the origin, as menus are not shown attached here.
+- (NSPoint)locationForSubmenu:(null_unspecified NSMenu *)submenu API_DEPRECATED("", macos(10.0,10.2));
+/// Help for the menu was asked for; there is none to show.
+- (void)helpRequested:(NSEvent *)eventPtr API_DEPRECATED("", macos(10.0,10.11));
+/// Whether the menu is torn off into a window of its own; never.
+@property (getter=isTornOff, readonly) BOOL tornOff API_DEPRECATED("", macos(10.0,10.11));
 
 /// The main menu as a menu bar shows it: one dictionary for each item, with its "title", "separator", "hidden",
 /// "enabled", "state", "keyEquivalent", "keyEquivalentModifierMask" and, for an item with a submenu, "submenu",

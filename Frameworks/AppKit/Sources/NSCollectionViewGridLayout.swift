@@ -91,5 +91,14 @@ extension NSCollectionViewGridLayout {
     @objc(shouldInvalidateLayoutForBoundsChange:) public override func shouldInvalidateLayout(forBoundsChange newBounds: NSRect) -> Bool { true }
     /// The content's size.
     @objc public override var collectionViewContentSize: NSSize { gridBox.frames.contentSize.size }
+
+    /// The item, or the gap between items, a drop at a point lands on.
+    @objc(layoutAttributesForDropTargetAtPoint:) public override func layoutAttributesForDropTarget(at pointInCollectionView: NSPoint) -> NSCollectionViewLayoutAttributes? {
+        dropTargetAttributes(gridBox.frames, at: pointInCollectionView, interitemSpacing: minimumInteritemSpacing, lineSpacing: minimumLineSpacing)
+    }
+    /// The gap before an item, or after the last for the count of items.
+    @objc(layoutAttributesForInterItemGapBeforeIndexPath:) public override func layoutAttributesForInterItemGap(before indexPath: IndexPath) -> NSCollectionViewLayoutAttributes? {
+        interItemGapAttributes(rowGaps(gridBox.frames, section: indexPath.first ?? 0, interitemSpacing: minimumInteritemSpacing, lineSpacing: minimumLineSpacing), at: indexPath)
+    }
 }
 #endif
