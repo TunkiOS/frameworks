@@ -2,29 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-@interface UIInputSuggestion : NSObject
-@end
-
-@interface UIInputView : UIView
-@property (assign, nonatomic) BOOL allowsSelfSizing;
-@property (nonatomic, readonly) NSInteger inputViewStyle;
-- (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithFrame:(CGRect)a0 inputViewStyle:(NSInteger)a1;
-@end
-
-@interface UIInputViewController : UIViewController <UITextInputDelegate>
-@property (nonatomic) BOOL hasDictationKey;
-@property (nonatomic, readonly) BOOL hasFullAccess;
-@property (nonatomic, strong) UIInputView *inputView;
-@property (nonatomic, readonly) BOOL needsInputModeSwitchKey;
-@property (copy, nonatomic) NSString *primaryLanguage;
-@property (nonatomic, readonly) id<UITextDocumentProxy> textDocumentProxy NS_SWIFT_NAME(textDocumentProxy);
-- (void)advanceToNextInputMode;
-- (void)dismissKeyboard;
-- (void)handleInputModeListFromView:(id)a0 withEvent:(id)a1;
-- (void)requestSupplementaryLexiconWithCompletion:(void (^)(void))a0;
-@end
-
 @interface UIMotionEffect : NSObject <NSCoding, NSCopying>
 - (id)init;
 - (id)initWithCoder:(NSCoder *)a0;
@@ -424,20 +401,9 @@ NS_SWIFT_NAME(UIMessageConversationContext.MessageEntry) @interface UIMessageCon
 - (void)encodeWithCoder:(NSCoder *)a0;
 @end
 
-@interface UINib : NSObject
-+ (id)nibWithData:(id)a0 bundle:(id)a1;
-+ (id)nibWithNibName:(id)a0 bundle:(id)a1;
-- (id)instantiateWithOwner:(id)a0 options:(id)a1;
-@end
-
 @interface UINotificationFeedbackGenerator : UIFeedbackGenerator
 - (void)notificationOccurred:(NSInteger)a0;
 - (void)notificationOccurred:(NSInteger)a0 atLocation:(CGPoint)a1 NS_SWIFT_NAME(notificationOccurred(_:at:));
-@end
-
-@interface UIOpenURLContext : NSObject
-@property (copy, nonatomic, readonly) NSURL *URL;
-@property (nonatomic, readonly, strong) UISceneOpenURLOptions *options;
 @end
 
 NS_REFINED_FOR_SWIFT @interface UIOverlayArrangement : UIArrangement
@@ -536,52 +502,18 @@ NS_SWIFT_NAME(UIPasteControl.Configuration) @interface UIPasteControlConfigurati
 @property (assign, nonatomic) NSUInteger imagePlacement;
 @end
 
-@interface UIPasteboard : NSObject
-@property (class, nonatomic, readonly) UIPasteboard *generalPasteboard;
-@property (copy, nonatomic) NSURL *URL;
-@property (copy, nonatomic) NSArray *URLs;
-@property (nonatomic, readonly) NSInteger changeCount;
-@property (copy, nonatomic) UIColor *color;
-@property (copy, nonatomic) NSArray *colors;
-@property (nonatomic, readonly) BOOL hasColors;
-@property (nonatomic, readonly) BOOL hasImages;
-@property (nonatomic, readonly) BOOL hasStrings;
-@property (nonatomic, readonly) BOOL hasURLs;
-@property (copy, nonatomic) UIImage *image;
-@property (copy, nonatomic) NSArray *images;
+@interface UIPasteboard (UIKitDeclared)
 @property (copy, nonatomic) NSArray *itemProviders;
-@property (copy, nonatomic) NSArray *items;
-@property (nonatomic, readonly) NSString *name;
-@property (nonatomic, readonly) NSInteger numberOfItems;
-@property (nonatomic, readonly) NSArray *pasteboardTypes NS_SWIFT_NAME(types);
-@property (nonatomic, readonly, getter=isPersistent) BOOL persistent;
-@property (copy, nonatomic) NSString *string;
-@property (copy, nonatomic) NSArray *strings;
-+ (id)pasteboardWithName:(id)a0 create:(BOOL)a1;
-+ (id)pasteboardWithUniqueName;
-+ (void)removePasteboardWithName:(id)a0;
-- (void)addItems:(id)a0;
-- (BOOL)containsPasteboardTypes:(id)a0 NS_SWIFT_NAME(contains(pasteboardTypes:));
-- (BOOL)containsPasteboardTypes:(id)a0 inItemSet:(id)a1 NS_SWIFT_NAME(contains(pasteboardTypes:inItemSet:));
-- (id)dataForPasteboardType:(id)a0;
-- (id)dataForPasteboardType:(id)a0 inItemSet:(id)a1;
 - (void)detectPatternsForPatterns:(id)a0 completionHandler:(void (^)(void))a1 NS_REFINED_FOR_SWIFT;
 - (void)detectPatternsForPatterns:(id)a0 inItemSet:(id)a1 completionHandler:(void (^)(void))a2 NS_REFINED_FOR_SWIFT;
 - (void)detectValuesForPatterns:(id)a0 completionHandler:(void (^)(void))a1 NS_REFINED_FOR_SWIFT;
 - (void)detectValuesForPatterns:(id)a0 inItemSet:(id)a1 completionHandler:(void (^)(void))a2 NS_REFINED_FOR_SWIFT;
-- (id)itemSetWithPasteboardTypes:(id)a0;
-- (id)pasteboardTypesForItemSet:(id)a0 NS_SWIFT_NAME(types(forItemSet:));
-- (void)setData:(id)a0 forPasteboardType:(id)a1;
 - (void)setItemProviders:(id)a0 localOnly:(BOOL)a1 expirationDate:(id)a2;
 - (void)setItemProviders:(id)a0 localOnly:(BOOL)a1 expirationDate:(id)a2 concealed:(BOOL)a3;
-- (void)setItems:(id)a0 options:(id)a1;
 - (void)setObjects:(id)a0;
 - (void)setObjects:(id)a0 localOnly:(BOOL)a1 expirationDate:(id)a2;
 - (void)setObjects:(id)a0 localOnly:(BOOL)a1 expirationDate:(id)a2 concealed:(BOOL)a3;
 - (void)setPersistent:(BOOL)a0;
-- (void)setValue:(id)a0 forPasteboardType:(id)a1;
-- (id)valueForPasteboardType:(id)a0;
-- (id)valuesForPasteboardType:(id)a0 inItemSet:(id)a1;
 @end
 
 @interface UIPencilHoverPose : NSObject
@@ -591,4 +523,45 @@ NS_SWIFT_NAME(UIPasteControl.Configuration) @interface UIPasteControlConfigurati
 @property (assign, nonatomic, readonly) CGPoint location;
 @property (assign, nonatomic, readonly) double rollAngle;
 @property (assign, nonatomic, readonly) double zOffset;
+@end
+
+@interface UIPencilInteraction : NSObject <UIInteraction>
+@property (class, nonatomic, readonly) NSInteger preferredSqueezeAction;
+@property (class, nonatomic, readonly) NSInteger preferredTapAction;
+@property (class, nonatomic, readonly) BOOL prefersHoverToolPreview;
+@property (class, nonatomic, readonly) BOOL prefersPencilOnlyDrawing;
+@property (nonatomic, weak) id<UIPencilInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
+@property (nonatomic, getter=isEnabled) BOOL enabled;
+- (id)initWithDelegate:(id)a0;
+@end
+
+NS_SWIFT_NAME(UIPencilInteraction.Squeeze) @interface UIPencilInteractionSqueeze : NSObject
+@property (nonatomic, readonly, strong) UIPencilHoverPose *hoverPose;
+@property (assign, nonatomic, readonly) NSUInteger phase;
+@property (assign, nonatomic, readonly) double timestamp;
+@end
+
+NS_SWIFT_NAME(UIPencilInteraction.Tap) @interface UIPencilInteractionTap : NSObject
+@property (nonatomic, readonly, strong) UIPencilHoverPose *hoverPose;
+@property (assign, nonatomic, readonly) double timestamp;
+@end
+
+@interface UIPercentDrivenInteractiveTransition : NSObject <UIViewControllerInteractiveTransitioning>
+@property (assign, nonatomic) NSInteger completionCurve;
+@property (assign, nonatomic) double completionSpeed;
+@property (readonly) double duration;
+@property (readonly) double percentComplete;
+@property (nonatomic, strong) id<UITimingCurveProvider> timingCurve NS_SWIFT_NAME(timingCurve);
+@property (nonatomic) BOOL wantsInteractiveStart;
+- (void)cancelInteractiveTransition;
+- (void)finishInteractiveTransition;
+- (void)pauseInteractiveTransition;
+- (void)updateInteractiveTransition:(double)a0;
+@end
+
+@interface UIPhotoSearchSuggestion : UIInputSuggestion
+@property (copy, nonatomic, readonly) NSArray *whatValues;
+@property (copy, nonatomic, readonly) NSArray *whenValues;
+@property (copy, nonatomic, readonly) NSArray *whereValues;
+@property (copy, nonatomic, readonly) NSArray *whoValues;
 @end
