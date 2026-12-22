@@ -2,6 +2,8 @@
 #import <AppKit/NSCell.h>
 
 @class NSImage;
+@class NSColor;
+@class NSView;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -32,6 +34,10 @@ NS_SWIFT_UI_ACTOR
 - (void)set;
 /// The image shown while the cell is highlighted.
 @property (nullable, strong) NSImage *alternateImage;
+/// The color a selected row is drawn in.
+- (nullable NSColor *)highlightColorInView:(nonnull NSView *)controlView API_UNAVAILABLE(macCatalyst);
+/// The image shown in the cell.
+@property(strong, nullable) NSImage *image API_UNAVAILABLE(macCatalyst);
 
 @end
 
