@@ -1,6 +1,6 @@
 /// A rectangle in plain numbers, for layout arithmetic that has to build
 /// without Core Graphics.
-public struct Box: Equatable {
+public struct Box: Equatable, Sendable {
     /// The left edge.
     public var x: Double
     /// The top edge.
