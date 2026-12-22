@@ -1,4 +1,4 @@
 @_exported import HIToolboxPrivate
-#if OBJC
+#if OBJC || NATIVE_INTERFACE
 @_exported import HIToolbox
 #endif

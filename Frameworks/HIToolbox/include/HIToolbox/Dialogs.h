@@ -1,0 +1,455 @@
+/// The Dialog Manager: alerts, modal and modeless dialogs and their items.
+#ifndef __DIALOGS__
+#define __DIALOGS__
+
+#include <HIToolbox/HIToolboxDependencies.h>
+#include <HIToolbox/Events.h>
+#include <HIToolbox/MacWindows.h>
+#include <HIToolbox/TextEdit.h>
+#include <HIToolbox/Controls.h>
+#include <HIToolbox/CarbonEvents.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#pragma pack(push, 2)
+
+/// Constants.
+enum {
+    /// Control dialog item.
+    kControlDialogItem = 4,
+    /// Button dialog item.
+    kButtonDialogItem = kControlDialogItem | 0,
+    /// Check box dialog item.
+    kCheckBoxDialogItem = kControlDialogItem | 1,
+    /// Radio button dialog item.
+    kRadioButtonDialogItem = kControlDialogItem | 2,
+    /// Resource control dialog item.
+    kResourceControlDialogItem = kControlDialogItem | 3,
+    /// Static text dialog item.
+    kStaticTextDialogItem = 8,
+    /// Edit text dialog item.
+    kEditTextDialogItem = 16,
+    /// Icon dialog item.
+    kIconDialogItem = 32,
+    /// Picture dialog item.
+    kPictureDialogItem = 64,
+    /// User dialog item.
+    kUserDialogItem = 0,
+    /// Help dialog item.
+    kHelpDialogItem = 1,
+    /// Item disable bit.
+    kItemDisableBit = 128
+};
+
+/// Constants.
+enum {
+    /// Ctrl item.
+    ctrlItem = 4,
+    /// Btn ctrl.
+    btnCtrl = 0,
+    /// Chk ctrl.
+    chkCtrl = 1,
+    /// Rad ctrl.
+    radCtrl = 2,
+    /// Res ctrl.
+    resCtrl = 3,
+    /// Stat text.
+    statText = 8,
+    /// Edit text.
+    editText = 16,
+    /// Icon item.
+    iconItem = 32,
+    /// Pic item.
+    picItem = 64,
+    /// User item.
+    userItem = 0,
+    /// Item disable.
+    itemDisable = 128
+};
+
+/// Constants.
+enum {
+    /// Std ok item index.
+    kStdOkItemIndex = 1,
+    /// Std cancel item index.
+    kStdCancelItemIndex = 2,
+    /// Ok.
+    ok = kStdOkItemIndex,
+    /// Cancel.
+    cancel = kStdCancelItemIndex
+};
+
+/// Constants.
+enum {
+    /// Stop icon.
+    kStopIcon = 0,
+    /// Note icon.
+    kNoteIcon = 1,
+    /// Caution icon.
+    kCautionIcon = 2,
+    /// Stop icon.
+    stopIcon = kStopIcon,
+    /// Note icon.
+    noteIcon = kNoteIcon,
+    /// Caution icon.
+    cautionIcon = kCautionIcon
+};
+
+/// The DITL method type.
+typedef SInt16 DITLMethod;
+
+/// Constants.
+enum {
+    /// Overlay DITL.
+    overlayDITL = 0,
+    /// Append DITL right.
+    appendDITLRight = 1,
+    /// Append DITL bottom.
+    appendDITLBottom = 2
+};
+
+/// The stage list type.
+typedef SInt16 StageList;
+
+/// The dialog ref type.
+typedef DialogPtr DialogRef;
+
+/// The layout of a dialog template.
+struct DialogTemplate {
+    /// Bounds rect.
+    Rect boundsRect;
+    /// Proc ID.
+    SInt16 procID;
+    /// Visible.
+    Boolean visible;
+    /// Filler 1.
+    Boolean filler1;
+    /// Go away flag.
+    Boolean goAwayFlag;
+    /// Filler 2.
+    Boolean filler2;
+    /// Ref con.
+    SInt32 refCon;
+    /// Items ID.
+    SInt16 itemsID;
+    /// Title.
+    Str255 title;
+};
+
+/// The dialog template record.
+typedef struct DialogTemplate DialogTemplate;
+
+/// A pointer to a dialog t.
+typedef DialogTemplate *DialogTPtr;
+
+/// The dialog t hndl type.
+typedef DialogTPtr *DialogTHndl;
+
+/// The layout of an alert template.
+struct AlertTemplate {
+    /// Bounds rect.
+    Rect boundsRect;
+    /// Items ID.
+    SInt16 itemsID;
+    /// Stages.
+    StageList stages;
+};
+
+/// The alert template record.
+typedef struct AlertTemplate AlertTemplate;
+
+/// A pointer to a alert t.
+typedef AlertTemplate *AlertTPtr;
+
+/// The alert t hndl type.
+typedef AlertTPtr *AlertTHndl;
+
+/// The dialog item index zero based type.
+typedef SInt16 DialogItemIndexZeroBased;
+
+/// The dialog item index type.
+typedef SInt16 DialogItemIndex;
+
+/// The dialog item type type.
+typedef SInt16 DialogItemType;
+
+/// The callback signature for sound.
+typedef void (*SoundProcPtr)(SInt16 soundNumber);
+
+/// The callback signature for modal filter.
+typedef Boolean (*ModalFilterProcPtr)(DialogRef theDialog, EventRecord *theEvent, DialogItemIndex *itemHit);
+
+/// The callback signature for modal filter YD.
+typedef Boolean (*ModalFilterYDProcPtr)(DialogRef theDialog, EventRecord *theEvent, short *itemHit, void *yourDataPtr);
+
+/// The callback signature for user item.
+typedef void (*UserItemProcPtr)(DialogRef theDialog, DialogItemIndex itemNo);
+
+/// A universal procedure pointer to a sound callback.
+typedef SoundProcPtr SoundUPP;
+
+/// A universal procedure pointer to a modal filter callback.
+typedef ModalFilterProcPtr ModalFilterUPP;
+
+/// A universal procedure pointer to a modal filter callback.
+typedef ModalFilterYDProcPtr ModalFilterYDUPP;
+
+/// A universal procedure pointer to an user item callback.
+typedef UserItemProcPtr UserItemUPP;
+
+/// Wraps a procedure as a modal filter UPP.
+extern ModalFilterUPP NewModalFilterUPP(ModalFilterProcPtr userRoutine) AVAILABLE_MAC_OS_X_VERSION_10_0_AND_LATER;
+
+/// Wraps a procedure as a modal filter YD UPP.
+extern ModalFilterYDUPP NewModalFilterYDUPP(ModalFilterYDProcPtr userRoutine) AVAILABLE_MAC_OS_X_VERSION_10_0_AND_LATER;
+
+/// Wraps a procedure as an user item UPP.
+extern UserItemUPP NewUserItemUPP(UserItemProcPtr userRoutine) AVAILABLE_MAC_OS_X_VERSION_10_0_AND_LATER;
+
+/// Releases a modal filter UPP.
+extern void DisposeModalFilterUPP(ModalFilterUPP userUPP) AVAILABLE_MAC_OS_X_VERSION_10_0_AND_LATER;
+
+/// Releases a modal filter YD UPP.
+extern void DisposeModalFilterYDUPP(ModalFilterYDUPP userUPP) AVAILABLE_MAC_OS_X_VERSION_10_0_AND_LATER;
+
+/// Releases an user item UPP.
+extern void DisposeUserItemUPP(UserItemUPP userUPP) AVAILABLE_MAC_OS_X_VERSION_10_0_AND_LATER;
+
+/// Calls the procedure that a modal filter UPP wraps.
+extern Boolean InvokeModalFilterUPP(DialogRef theDialog, EventRecord *theEvent, DialogItemIndex *itemHit, ModalFilterUPP userUPP) AVAILABLE_MAC_OS_X_VERSION_10_0_AND_LATER;
+
+/// Calls the procedure that a modal filter YD UPP wraps.
+extern Boolean InvokeModalFilterYDUPP(DialogRef theDialog, EventRecord *theEvent, short *itemHit, void *yourDataPtr, ModalFilterYDUPP userUPP) AVAILABLE_MAC_OS_X_VERSION_10_0_AND_LATER;
+
+/// Calls the procedure that an user item UPP wraps.
+extern void InvokeUserItemUPP(DialogRef theDialog, DialogItemIndex itemNo, UserItemUPP userUPP) AVAILABLE_MAC_OS_X_VERSION_10_0_AND_LATER;
+
+/// Inline and macro forms of the modal filter UPP routines: a UPP is the procedure itself.
+#ifdef __cplusplus
+    inline ModalFilterUPP NewModalFilterUPP(ModalFilterProcPtr userRoutine) { return userRoutine; }
+    inline void DisposeModalFilterUPP(ModalFilterUPP) { }
+    inline Boolean InvokeModalFilterUPP(DialogRef theDialog, EventRecord *theEvent, DialogItemIndex *itemHit, ModalFilterUPP userUPP) { return (*userUPP)(theDialog, theEvent, itemHit); }
+#else
+    #define NewModalFilterUPP(userRoutine) ((ModalFilterUPP)userRoutine)
+    #define DisposeModalFilterUPP(userUPP)
+    #define InvokeModalFilterUPP(theDialog, theEvent, itemHit, userUPP) (*userUPP)(theDialog, theEvent, itemHit)
+#endif
+
+/// Inline and macro forms of the modal filter YD UPP routines: a UPP is the procedure itself.
+#ifdef __cplusplus
+    inline ModalFilterYDUPP NewModalFilterYDUPP(ModalFilterYDProcPtr userRoutine) { return userRoutine; }
+    inline void DisposeModalFilterYDUPP(ModalFilterYDUPP) { }
+    inline Boolean InvokeModalFilterYDUPP(DialogRef theDialog, EventRecord *theEvent, short *itemHit, void *yourDataPtr, ModalFilterYDUPP userUPP) { return (*userUPP)(theDialog, theEvent, itemHit, yourDataPtr); }
+#else
+    #define NewModalFilterYDUPP(userRoutine) ((ModalFilterYDUPP)userRoutine)
+    #define DisposeModalFilterYDUPP(userUPP)
+    #define InvokeModalFilterYDUPP(theDialog, theEvent, itemHit, yourDataPtr, userUPP) (*userUPP)(theDialog, theEvent, itemHit, yourDataPtr)
+#endif
+
+/// Inline and macro forms of the user item UPP routines: a UPP is the procedure itself.
+#ifdef __cplusplus
+    inline UserItemUPP NewUserItemUPP(UserItemProcPtr userRoutine) { return userRoutine; }
+    inline void DisposeUserItemUPP(UserItemUPP) { }
+    inline void InvokeUserItemUPP(DialogRef theDialog, DialogItemIndex itemNo, UserItemUPP userUPP) { (*userUPP)(theDialog, itemNo); }
+#else
+    #define NewUserItemUPP(userRoutine) ((UserItemUPP)userRoutine)
+    #define DisposeUserItemUPP(userUPP)
+    #define InvokeUserItemUPP(theDialog, itemNo, userUPP) (*userUPP)(theDialog, itemNo)
+#endif
+
+/// Alert values.
+enum {
+    /// Alert: stop alert.
+    kAlertStopAlert = 0,
+    /// Alert: note alert.
+    kAlertNoteAlert = 1,
+    /// Alert: caution alert.
+    kAlertCautionAlert = 2,
+    /// Alert: plain alert.
+    kAlertPlainAlert = 3
+};
+
+/// The alert type type.
+typedef SInt16 AlertType;
+
+/// Alert default values.
+enum {
+    /// Alert default: OK text.
+    kAlertDefaultOKText = -1,
+    /// Alert default: cancel text.
+    kAlertDefaultCancelText = -1,
+    /// Alert default: other text.
+    kAlertDefaultOtherText = -1
+};
+
+/// Alert std alert values.
+enum {
+    /// Alert std alert: OK button.
+    kAlertStdAlertOKButton = 1,
+    /// Alert std alert: cancel button.
+    kAlertStdAlertCancelButton = 2,
+    /// Alert std alert: other button.
+    kAlertStdAlertOtherButton = 3,
+    /// Alert std alert: help button.
+    kAlertStdAlertHelpButton = 4
+};
+
+/// Dialog flags values.
+enum {
+    /// Dialog flags: use theme background.
+    kDialogFlagsUseThemeBackground = (1 << 0),
+    /// Dialog flags: use control hierarchy.
+    kDialogFlagsUseControlHierarchy = (1 << 1),
+    /// Dialog flags: handle movable modal.
+    kDialogFlagsHandleMovableModal = (1 << 2),
+    /// Dialog flags: use theme controls.
+    kDialogFlagsUseThemeControls = (1 << 3),
+    /// Dialog flags: use compositing.
+    kDialogFlagsUseCompositing = (1 << 8)
+};
+
+/// Alert flags values.
+enum {
+    /// Alert flags: use theme background.
+    kAlertFlagsUseThemeBackground = (1 << 0),
+    /// Alert flags: use control hierarchy.
+    kAlertFlagsUseControlHierarchy = (1 << 1),
+    /// Alert flags: alert is movable.
+    kAlertFlagsAlertIsMovable = (1 << 2),
+    /// Alert flags: use theme controls.
+    kAlertFlagsUseThemeControls = (1 << 3),
+    /// Alert flags: use compositing.
+    kAlertFlagsUseCompositing = (1 << 8)
+};
+
+/// Dialog font values.
+enum {
+    /// Dialog font: no font style.
+    kDialogFontNoFontStyle = 0,
+    /// Dialog font: use font mask.
+    kDialogFontUseFontMask = 0x0001,
+    /// Dialog font: use face mask.
+    kDialogFontUseFaceMask = 0x0002,
+    /// Dialog font: use size mask.
+    kDialogFontUseSizeMask = 0x0004,
+    /// Dialog font: use fore color mask.
+    kDialogFontUseForeColorMask = 0x0008,
+    /// Dialog font: use back color mask.
+    kDialogFontUseBackColorMask = 0x0010,
+    /// Dialog font: use mode mask.
+    kDialogFontUseModeMask = 0x0020,
+    /// Dialog font: use just mask.
+    kDialogFontUseJustMask = 0x0040,
+    /// Dialog font: use all mask.
+    kDialogFontUseAllMask = 0x00FF,
+    /// Dialog font: add font size mask.
+    kDialogFontAddFontSizeMask = 0x0100,
+    /// Dialog font: use font name mask.
+    kDialogFontUseFontNameMask = 0x0200,
+    /// Dialog font: add to meta font mask.
+    kDialogFontAddToMetaFontMask = 0x0400
+};
+
+/// Constants.
+enum {
+    /// Dialog font use theme font ID mask.
+    kDialogFontUseThemeFontIDMask = 0x0080
+};
+
+/// The layout of an alert std alert param rec.
+struct AlertStdAlertParamRec {
+    /// Movable.
+    Boolean movable;
+    /// Help button.
+    Boolean helpButton;
+    /// Filter proc.
+    ModalFilterUPP filterProc;
+    /// Default text.
+    ConstStringPtr defaultText;
+    /// Cancel text.
+    ConstStringPtr cancelText;
+    /// Other text.
+    ConstStringPtr otherText;
+    /// Default button.
+    SInt16 defaultButton;
+    /// Cancel button.
+    SInt16 cancelButton;
+    /// Position.
+    UInt16 position;
+};
+
+/// The alert std alert param rec record.
+typedef struct AlertStdAlertParamRec AlertStdAlertParamRec;
+
+/// A pointer to a alert std alert param.
+typedef AlertStdAlertParamRec *AlertStdAlertParamPtr;
+
+/// Constants.
+enum {
+    /// HI command other.
+    kHICommandOther = 'othr'
+};
+
+/// Std CF string alert version values.
+enum {
+    /// Std CF string alert version: one.
+    kStdCFStringAlertVersionOne = 1,
+    /// Std CF string alert version: two.
+    kStdCFStringAlertVersionTwo = 2
+};
+
+/// Std alert do not values.
+enum {
+    /// Std alert do not: dispose sheet.
+    kStdAlertDoNotDisposeSheet = 1 << 0,
+    /// Std alert do not: animate on default.
+    kStdAlertDoNotAnimateOnDefault = 1 << 1,
+    /// Std alert do not: animate on cancel.
+    kStdAlertDoNotAnimateOnCancel = 1 << 2,
+    /// Std alert do not: animate on other.
+    kStdAlertDoNotAnimateOnOther = 1 << 3,
+    /// Std alert do not: close on help.
+    kStdAlertDoNotCloseOnHelp = 1 << 4
+};
+
+/// The layout of an alert std CF string alert param rec.
+struct AlertStdCFStringAlertParamRec {
+    /// Version.
+    UInt32 version;
+    /// Movable.
+    Boolean movable;
+    /// Help button.
+    Boolean helpButton;
+    /// Default text.
+    CFStringRef defaultText;
+    /// Cancel text.
+    CFStringRef cancelText;
+    /// Other text.
+    CFStringRef otherText;
+    /// Default button.
+    SInt16 defaultButton;
+    /// Cancel button.
+    SInt16 cancelButton;
+    /// Position.
+    UInt16 position;
+    /// Flags.
+    OptionBits flags;
+    /// Icon.
+    IconRef icon;
+};
+
+/// The alert std CF string alert param rec record.
+typedef struct AlertStdCFStringAlertParamRec AlertStdCFStringAlertParamRec;
+
+/// A pointer to a alert std CF string alert param.
+typedef AlertStdCFStringAlertParamRec *AlertStdCFStringAlertParamPtr;
+
+#pragma pack(pop)
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* __DIALOGS__ */

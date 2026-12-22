@@ -1,4 +1,5 @@
-#if os(macOS)
+// HIToolbox is a macOS framework; the C interface also builds where there is no SDK.
+#if os(macOS) || !canImport(Darwin)
 import Foundation
 import CoreFoundation
 import HIToolboxPrivate
@@ -34,11 +35,11 @@ private func pointer(_ loop: Loop) -> OpaquePointer {
     OpaquePointer(Unmanaged.passUnretained(loop).toOpaque())
 }
 
-func types(_ count: UInt, _ list: UnsafePointer<EventTypeSpec>?) -> Set<EventType>? {
+func types(_ count: UInt, _ list: UnsafePointer<EventTypeSpec>?) -> Set<GraphiteEvents.EventType>? {
     if count == 0 { return [] }
     guard let list, let count = Int(exactly: count) else { return nil }
     return Set(UnsafeBufferPointer(start: list, count: count).map {
-        EventType(eventClass: FourCharCode($0.eventClass), kind: $0.eventKind)
+        GraphiteEvents.EventType(eventClass: FourCharCode($0.eventClass), kind: $0.eventKind)
     })
 }
 
@@ -49,7 +50,7 @@ public func currentEventTime() -> Double { ProcessInfo.processInfo.systemUptime 
 public func createEvent(_ allocator: UnsafeRawPointer?, _ eventClass: UInt32, _ kind: UInt32,
                         _ time: Double, _ attributes: UInt32, _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
     guard let output else { return paramErr }
-    let event = CarbonEvent(type: EventType(eventClass: FourCharCode(eventClass), kind: kind),
+    let event = CarbonEvent(type: GraphiteEvents.EventType(eventClass: FourCharCode(eventClass), kind: kind),
                             time: time == 0 ? currentEventTime() : time, attributes: attributes)
     output.pointee = owned(EventReference(event))
     return 0
@@ -61,7 +62,7 @@ public func copyEvent(_ event: OpaquePointer?) -> OpaquePointer? { reference(eve
 @c(CopyEventAs)
 public func copyEventAs(_ allocator: UnsafeRawPointer?, _ event: OpaquePointer?, _ eventClass: UInt32, _ kind: UInt32) -> OpaquePointer? {
     guard var copy = reference(event)?.event else { return nil }
-    copy.type = EventType(eventClass: FourCharCode(eventClass), kind: kind)
+    copy.type = GraphiteEvents.EventType(eventClass: FourCharCode(eventClass), kind: kind)
     return owned(EventReference(copy))
 }
 

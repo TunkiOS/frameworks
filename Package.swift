@@ -1,8 +1,6 @@
 // swift-tools-version: 6.1
 import PackageDescription
-#if canImport(Darwin)
 import Foundation
-#endif
 
 // Each framework product reexports its Swift logic (where it has a Private
 // module) and, on supported Apple platforms, its Objective-C interface and
@@ -22,6 +20,8 @@ struct Framework {
     var objcPlatforms: [Platform] = [.macOS, .iOS, .macCatalyst]
     /// True when SDK Swift modules outside this package import the framework's Swift module.
     var importedBySDKModules = false
+    /// True for a framework whose public interface is C only, which then builds on Linux too.
+    var hasPortableNativeInterface = false
 }
 
 // MobileDevicePrivate wraps libimobiledevice and libplist, C libraries of the
@@ -61,7 +61,7 @@ let packageDependencies: [Package.Dependency] = [
 // QuartzCorePrivate's portable subset is declared below.
 let frameworks = [
     Framework(name: "CoreWLAN", hasPrivate: true),
-    Framework(name: "HIToolbox", hasPrivate: true, privateDependencies: [.product(name: "GraphiteCore", package: "Graphite"), .product(name: "GraphiteEvents", package: "Graphite")], privateIsDynamic: true),
+    Framework(name: "HIToolbox", hasPrivate: true, privateDependencies: [.product(name: "GraphiteCore", package: "Graphite"), .product(name: "GraphiteEvents", package: "Graphite")], privateIsDynamic: true, hasPortableNativeInterface: true),
     Framework(name: "DeviceCheck", hasPrivate: true, hasConstants: true),
     Framework(name: "CoreTelephony", hasPrivate: true, hasConstants: true),
     Framework(name: "WatchConnectivity", hasPrivate: true, hasConstants: true, objcPlatforms: [.iOS, .macCatalyst]),
@@ -117,19 +117,49 @@ func sdkModuleFlags(frameworks: [String] = []) -> [SwiftSetting] { [] }
 func sdkFrameworkModuleFlags(for framework: Framework) -> [SwiftSetting] { [] }
 #endif
 
-#if canImport(Darwin)
-/// The C and Objective-C files directly inside a framework's source directory.
+/// The C and Objective-C files directly inside a framework's source directory. Off
+/// Apple platforms, where there is no Objective-C runtime, the C files only.
 func objectiveCSources(in directory: String) -> [String] {
+    let root = Context.packageDirectory + "/" + directory
+    let names = (try? FileManager.default.contentsOfDirectory(atPath: root)) ?? []
+    #if canImport(Darwin)
+    return names.filter { $0.hasSuffix(".m") || $0.hasSuffix(".c") }.sorted()
+    #else
+    return names.filter { $0.hasSuffix(".c") }.sorted()
+    #endif
+}
+
+/// Every C and Objective-C file directly inside a framework's source directory, which
+/// its Swift target leaves to the Clang target.
+func clangFiles(in directory: String) -> [String] {
     let root = Context.packageDirectory + "/" + directory
     let names = (try? FileManager.default.contentsOfDirectory(atPath: root)) ?? []
     return names.filter { $0.hasSuffix(".m") || $0.hasSuffix(".c") }.sorted()
 }
 
+#if canImport(Darwin)
 /// What the package's Swift target of a framework leaves out: `Overlay` holds the
 /// SDK's Swift API for the standalone framework, which extends the framework's own
 /// classes in one module and so cannot build over the separate headers module here.
 func packageOnlyExclusions(in directory: String) -> [String] {
     FileManager.default.fileExists(atPath: Context.packageDirectory + "/" + directory + "/Overlay") ? ["Overlay"] : []
+}
+#else
+func packageOnlyExclusions(in directory: String) -> [String] { [] }
+
+/// The directory holding Core Foundation's headers, which the Swift toolchain
+/// ships beside its runtime (`<toolchain>/usr/lib/swift`) off Apple platforms.
+/// C targets need it on their search path; the Swift compiler finds it itself.
+func coreFoundationHeaderFlags() -> [CSetting] {
+    let path = ProcessInfo.processInfo.environment["PATH"] ?? ""
+    for directory in path.split(separator: ":") {
+        let candidate = URL(fileURLWithPath: String(directory)).deletingLastPathComponent()
+            .appendingPathComponent("lib/swift").path
+        if FileManager.default.fileExists(atPath: candidate + "/CoreFoundation/CoreFoundation.h") {
+            return [.unsafeFlags(["-I", candidate])]
+        }
+    }
+    return []
 }
 #endif
 
@@ -153,6 +183,10 @@ var targets: [Target] = [
 // Its Private product can be consumed independently of the complete ABI.
 
 #if !canImport(Darwin)
+// Core Graphics' public headers, for the C interfaces built here over them
+// (HIToolbox's). Apple platforms have the SDK's.
+targets.append(.target(name: "CoreGraphics", path: "Frameworks/CoreGraphics", sources: ["PortableHeaders"],
+                       publicHeadersPath: "include", cSettings: coreFoundationHeaderFlags()))
 products.append(.library(name: "QuartzCorePrivate", targets: ["QuartzCorePrivate"]))
 // Use the same Swift implementation and test sources as the native framework.
 // Core Graphics and Core Text dependent layer state is available on Darwin.
@@ -199,7 +233,17 @@ for framework in frameworks where !(withoutHIToolbox && framework.name == "HIToo
     }
 
     #if canImport(Darwin)
-    if framework.hasNativeInterface {
+    let buildsNativeInterface = framework.hasNativeInterface
+    let headerDependencies = framework.dependencies.map { Target.Dependency.target(name: "\($0)Headers") }
+    let headerSettings: [CSetting] = []
+    #else
+    // A C-only interface builds here too, over swift-corelibs-foundation's Core
+    // Foundation and this repository's Core Graphics headers.
+    let buildsNativeInterface = framework.hasPortableNativeInterface
+    let headerDependencies: [Target.Dependency] = [.target(name: "CoreGraphics")]
+    let headerSettings = coreFoundationHeaderFlags()
+    #endif
+    if buildsNativeInterface {
     // A separate Clang target publishes the headers to the implementation and
     // downstream packages. Its suffixed module name avoids collisions with SDK
     // overlays and lets the Swift implementation retain the framework's name.
@@ -209,10 +253,11 @@ for framework in frameworks where !(withoutHIToolbox && framework.name == "HIToo
     let clangSources = objectiveCSources(in: "\(directory)/Sources")
     targets.append(.target(
         name: "\(name)Headers",
-        dependencies: framework.dependencies.map { .target(name: "\($0)Headers") },
+        dependencies: headerDependencies,
         path: directory,
         sources: clangSources.map { "Sources/\($0)" },
-        publicHeadersPath: "PackageHeaders"
+        publicHeadersPath: "PackageHeaders",
+        cSettings: headerSettings
     ))
 
     var dependencies: [Target.Dependency] = [.target(name: "\(name)Headers")]
@@ -231,16 +276,27 @@ for framework in frameworks where !(withoutHIToolbox && framework.name == "HIToo
         name: name,
         dependencies: dependencies,
         path: "\(directory)/Sources",
-        exclude: clangSources + packageOnlyExclusions(in: "\(directory)/Sources"),
+        exclude: clangFiles(in: "\(directory)/Sources") + packageOnlyExclusions(in: "\(directory)/Sources"),
         swiftSettings: [.swiftLanguageMode(.v5)] + (name == "SpriteKit" ? sdkModuleFlags() : []) + sdkFrameworkModuleFlags(for: framework)
     ))
+    if framework.hasPortableNativeInterface {
+        targets.append(.testTarget(
+            name: "\(name)Tests",
+            dependencies: [.target(name: name), .target(name: "\(name)Headers")],
+            path: "\(directory)/Tests/\(name)Tests"
+        ))
+    }
+    #if canImport(Darwin)
     umbrellaDependencies.append(.target(
         name: name,
         condition: .when(platforms: framework.objcPlatforms, traits: ["ObjC"])
     ))
     umbrellaSettings.append(.define("OBJC", .when(platforms: framework.objcPlatforms, traits: ["ObjC"])))
-    }
+    #else
+    umbrellaDependencies.append(.target(name: name))
+    umbrellaSettings.append(.define("NATIVE_INTERFACE"))
     #endif
+    }
 
     targets.append(.target(
         name: "\(name)Kit",
