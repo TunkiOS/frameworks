@@ -98,7 +98,7 @@ QTKIT_EXTERN NSString * const QTMovieOpenForPlaybackAttribute;
 QTKIT_EXTERN NSString * const QTMovieApertureModeAttribute;
 /// The part that plays, a time range in a value.
 QTKIT_EXTERN NSString * const QTMovieActiveSegmentAttribute;
-/// Whether tracks are chosen by language, a Boolean number.
+/// Whether one track of each group of alternates is chosen by language and quality, as at first, a Boolean number.
 QTKIT_EXTERN NSString * const QTMovieAutoAlternatesAttribute;
 /// The movie's copyright, a string.
 QTKIT_EXTERN NSString * const QTMovieCopyrightAttribute;
@@ -128,7 +128,7 @@ QTKIT_EXTERN NSString * const QTMovieHasAudioAttribute;
 QTKIT_EXTERN NSString * const QTMovieHasDurationAttribute;
 /// Whether the movie has video, a Boolean number.
 QTKIT_EXTERN NSString * const QTMovieHasVideoAttribute;
-/// Whether the movie is active, a Boolean number.
+/// Whether the movie is active, as at first, a Boolean number. One that isn't doesn't play on, and isn't shown.
 QTKIT_EXTERN NSString * const QTMovieIsActiveAttribute;
 /// Whether the movie answers clicks and keys, a Boolean number.
 QTKIT_EXTERN NSString * const QTMovieIsInteractiveAttribute;
@@ -150,7 +150,7 @@ QTKIT_EXTERN NSString * const QTMovieModificationTimeAttribute;
 QTKIT_EXTERN NSString * const QTMovieMutedAttribute;
 /// The size of the movie's tracks together, a size in a value.
 QTKIT_EXTERN NSString * const QTMovieNaturalSizeAttribute;
-/// Whether no picture may be passed over, a Boolean number.
+/// Whether every picture is shown, however long that takes, and no sound is played, a Boolean number.
 QTKIT_EXTERN NSString * const QTMoviePlaysAllFramesAttribute;
 /// Whether only the selection plays, a Boolean number.
 QTKIT_EXTERN NSString * const QTMoviePlaysSelectionOnlyAttribute;
@@ -270,13 +270,13 @@ enum {
 
 /// What a movie's delegate may implement.
 @interface NSObject (QTMovie_Delegate)
-/// Asked when a movie wants to open an address: whether the delegate did.
+/// Asked when a link of the movie's HREF track is clicked, or opens by itself: whether the delegate opened it.
 - (BOOL)movie:(QTMovie *)movie linkToURL:(NSURL *)url;
-/// Asked as a movie loads: whether to go on.
+/// Asked as a movie loads: whether to go on. Not documented, and never asked here.
 - (BOOL)movieShouldLoadData:(nullable id)sender;
 /// Asked before a movie plays on: true when the delegate did what there is to do.
 - (BOOL)movieShouldTask:(id)movie;
-/// Asked for another movie, by the name or the ID in the dictionary.
+/// Asked for another movie, by the name or the ID in the dictionary. Never asked here, as no movie acts on another.
 - (nullable QTMovie *)externalMovie:(NSDictionary *)dictionary;
 /// Told how far a long operation is, from 0 to 1: whether to go on.
 - (BOOL)movie:(QTMovie *)movie shouldContinueOperation:(NSString *)op withPhase:(QTMovieOperationPhase)phase atPercent:(NSNumber *)percent withAttributes:(nullable NSDictionary *)attributes;
