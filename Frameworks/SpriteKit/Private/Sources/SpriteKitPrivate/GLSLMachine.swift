@@ -70,7 +70,7 @@ final class GLSLMachine {
         depth = 0
         locals = []
         for initializer in program.initializers {
-            globals[initializer.slot] = eval(initializer.value).coerced(to: initializer.type)
+            globals[initializer.slot] = initial(eval(initializer.value), initializer.type)
         }
         discardRequested = false
         let flow = execute(function: program.mainIndex, arguments: [])
@@ -162,7 +162,7 @@ final class GLSLMachine {
             _ = eval(expression)
             return discardRequested ? .discarded : .normal
         case let .declare(slot, type, initial):
-            locals[slot] = initial.map { eval($0).coerced(to: type) } ?? .zero(type)
+            locals[slot] = initial.map { self.initial(eval($0), type) } ?? .zero(type)
             return .normal
         case let .block(statements):
             for statement in statements {
@@ -212,6 +212,16 @@ final class GLSLMachine {
         case .continueLoop: return .continueLoop
         case .discard: return .discarded
         }
+    }
+
+    /// The value a variable of `type` starts with when it is initialized with `value`. An
+    /// array takes only an array of its own type and size.
+    private func initial(_ value: GLSLValue, _ type: GLSLType) -> GLSLValue {
+        if case .array = type, !value.fits(type, widening: false) {
+            faulted = true
+            return .zero(type)
+        }
+        return value.coerced(to: type)
     }
 
     private func truth(_ value: GLSLValue) -> Bool {
@@ -347,6 +357,9 @@ final class GLSLMachine {
                 lanes[i] = type.isIntVector ? Int32(truncatingIfNeeded: Int(pinning: part)) : (part != 0 ? 1 : 0)
             }
             return type.isIntVector ? .intVector(size, lanes) : .boolVector(size, lanes)
+        case let .array(element, count):
+            guard arguments.count == count, arguments.allSatisfy({ $0.fits(element, widening: true) }) else { return fault() }
+            return .array(arguments.map { $0.coerced(to: element) })
         case let .structure(structure):
             guard arguments.count == structure.members.count,
                   zip(arguments, structure.members).allSatisfy({ $0.fits($1.type, widening: true) }) else { return fault() }
