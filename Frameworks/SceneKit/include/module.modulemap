@@ -2,4 +2,8 @@ module SceneKit {
     umbrella "SceneKit"
     export *
     module * { export * }
+    explicit module ModelIO {
+        header "SceneKit/ModelIO.h"
+        export *
+    }
 }
