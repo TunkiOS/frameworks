@@ -1129,7 +1129,6 @@ static const char UIKitDeclaredKey_UIAlertController_i_springLoaded;
 - (id)buttonTitleAtIndex:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)dismissWithClickedButtonIndex:(NSInteger)a0 animated:(BOOL)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithFrame:(CGRect)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (id)initWithTitle:(id)a0 message:(id)a1 delegate:(id)a2 cancelButtonTitle:(id)a3 otherButtonTitles:(id)a4 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)show { UIKitDeclaredUnimplemented(self, _cmd); }
 - (id)textFieldAtIndex:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
@@ -1154,7 +1153,6 @@ static const char UIKitDeclaredKey_UIAlertController_i_springLoaded;
 @end
 
 @implementation UIArrangementViewController
-- (id)init { UIKitDeclaredUnimplemented(self, _cmd); }
 - (NSInteger)placementForViewController:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)setViewController:(id)a0 forPlacement:(NSInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)setViewController:(id)a0 forPlacement:(NSInteger)a1 animated:(BOOL)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
@@ -1495,7 +1493,6 @@ static const char UIKitDeclaredKey_UICollectionViewCell_i_contentConfiguration;
 @implementation UICollectionViewController
 - (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (id)initWithCollectionViewLayout:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithNibName:(id)a0 bundle:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UICollectionViewDiffableDataSource (UIKitDeclared)
@@ -1591,7 +1588,6 @@ static const char UIKitDeclaredKey_UICollectionViewDiffableDataSource_i_sectionS
 @end
 
 @implementation UICollectionViewTransitionLayout
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (id)initWithCurrentLayout:(id)a0 nextLayout:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)updateValue:(double)a0 forAnimatedKey:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (double)valueForAnimatedKey:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
@@ -1644,7 +1640,6 @@ static const char UIKitDeclaredKey_UICollectionViewDiffableDataSource_i_sectionS
 @end
 
 @implementation UIColorPickerViewController
-- (id)init { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UIColorWell
@@ -2044,7 +2039,6 @@ static const char UIKitDeclaredKey_UIGraphicsImageRendererFormat_i_prefersExtend
 
 @implementation UIGraphicsPDFRenderer
 - (id)PDFDataWithActions:(void (^)(void))a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithBounds:(CGRect)a0 format:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (BOOL)writePDFToURL:(id)a0 withActions:(void (^)(void))a1 error:(id *)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
@@ -2299,9 +2293,6 @@ static const char UIKitDeclaredKey_UILabel_i_adjustsFontForContentSizeCategory;
 static const char UIKitDeclaredKey_UILabel_i_sizingRule;
 - (NSInteger)sizingRule { NSInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UILabel_i_sizingRule); if (b) [b getValue:&v size:sizeof v]; return v; }
 - (void)setSizingRule:(NSInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UILabel_i_sizingRule, [NSValue valueWithBytes:&v objCType:@encode(NSInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-static const char UIKitDeclaredKey_UILabel_i_userInteractionEnabled;
-- (BOOL)isUserInteractionEnabled { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UILabel_i_userInteractionEnabled); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setUserInteractionEnabled:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UILabel_i_userInteractionEnabled, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 - (void)encodeWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
@@ -2526,9 +2517,7 @@ static const char UIKitDeclaredKey_UIPanGestureRecognizer_i_allowedScrollTypesMa
 @end
 
 @implementation UIPasteControl
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (id)initWithConfiguration:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithFrame:(CGRect)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UIPasteControlConfiguration
@@ -2960,9 +2949,6 @@ static const char UIKitDeclaredKey_UISearchBar_i_lookToDictateEnabled;
 - (BOOL)isLookToDictateEnabled { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UISearchBar_i_lookToDictateEnabled); if (b) [b getValue:&v size:sizeof v]; return v; }
 - (void)setLookToDictateEnabled:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UISearchBar_i_lookToDictateEnabled, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 - (UISearchTextField *)searchTextField { UISearchTextField * v; memset(&v, 0, sizeof v); return v; }
-static const char UIKitDeclaredKey_UISearchBar_i_tintColor;
-- (UIColor *)tintColor { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UISearchBar_i_tintColor); }
-- (void)setTintColor:(UIColor *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UISearchBar_i_tintColor, v, OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 @end
 
 @implementation UISearchContainerViewController
@@ -3317,7 +3303,6 @@ static const char UIKitDeclaredKey_UITableViewCell_i_textColor;
 
 @implementation UITableViewController (UIKitDeclared)
 - (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithNibName:(id)a0 bundle:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UITableViewPlaceholder
@@ -3439,7 +3424,6 @@ static const char UIKitDeclaredKey_UITextField_i_textDropDelegate;
 @end
 
 @implementation UITextFormattingViewController
-- (id)init { UIKitDeclaredUnimplemented(self, _cmd); }
 - (id)initWithConfiguration:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
