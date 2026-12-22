@@ -51,6 +51,16 @@ __attribute__((visibility("default")))
 @property (readonly, nonatomic) simd_float4x4 simdModelTransform API_AVAILABLE(ios(13.0), macos(10.15), tvos(13.0), watchos(6.0));
 @end
 
+// The names these had before.
+#define SCNHitTestOptionFirstFoundOnly SCNHitTestFirstFoundOnlyKey
+#define SCNHitTestOptionSortResults SCNHitTestSortResultsKey
+#define SCNHitTestOptionClipToZRange SCNHitTestClipToZRangeKey
+#define SCNHitTestOptionBackFaceCulling SCNHitTestBackFaceCullingKey
+#define SCNHitTestOptionBoundingBoxOnly SCNHitTestBoundingBoxOnlyKey
+#define SCNHitTestOptionIgnoreChildNodes SCNHitTestIgnoreChildNodesKey
+#define SCNHitTestOptionRootNode SCNHitTestRootNodeKey
+#define SCNHitTestOptionIgnoreHiddenNodes SCNHitTestIgnoreHiddenNodesKey
+
 #ifdef __cplusplus
 }
 #endif
