@@ -1,0 +1,5 @@
+module MPSCore {
+    umbrella header "MPSCore/MPSCore.h"
+    export *
+    module * { export * }
+}
