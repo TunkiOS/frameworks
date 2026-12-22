@@ -27,6 +27,10 @@ darwin_clang macosx -target "$target" -isysroot "$sdk" -F "$out" -fobjc-arc -fmo
     Frameworks/QTKit/Tests/View.m -framework QTKit -framework AppKit -framework CoreImage -framework QuartzCore "${rpath[@]}" -o "$out/View"
 "$out/View" 2> "$out/View.log" || { grep '^View.m\|failed\|error' "$out/View.log" >&2; exit 1; }
 
+darwin_clang macosx -target "$target" -isysroot "$sdk" -F "$out" -fobjc-arc -fmodules -Wall -Werror -Wno-deprecated-declarations \
+    Frameworks/QTKit/Tests/Export.m -framework QTKit -framework AppKit "${rpath[@]}" -o "$out/Export"
+"$out/Export" 2> "$out/Export.log" || { grep '^Export.m\|failed\|error' "$out/Export.log" >&2; exit 1; }
+
 darwin_swiftc macosx -target "$target" -sdk "$sdk" -swift-version 5 -module-name QTKit -import-underlying-module \
     -F "$out" -I "$out/.package-modules" Frameworks/QTKit/Sources/*.swift Frameworks/QTKit/Tests/Internal/main.swift \
     "$out"/.objects/QTKit/*.o "${rpath[@]}" -o "$out/Objects"
