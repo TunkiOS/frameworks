@@ -195,7 +195,10 @@ extension MovieTrack {
     fileprivate var formatSummary: String {
         let names = [
             "avc1": "H.264", "hvc1": "HEVC", "av01": "AV1", "mp4v": "MPEG-4 Video", "mp2v": "MPEG-2 Video", "mp1v": "MPEG-1 Video", "h263": "H.263",
-            "jpeg": "JPEG", "apcn": "Apple ProRes 422", "mp4a": "AAC", ".mp3": "MP3", ".mp2": "MPEG Layer 2", "alac": "Apple Lossless", "ac-3": "AC-3",
+            "jpeg": "JPEG", "apco": "Apple ProRes 422 Proxy",
+            "apcs": "Apple ProRes 422 LT", "apcn": "Apple ProRes 422", "apch": "Apple ProRes 422 HQ", "ap4h": "Apple ProRes 4444", "rle ": "Animation",
+            "cvid": "Cinepak", "SVQ1": "Sorenson Video", "SVQ3": "Sorenson Video 3", "smc ": "Graphics", "rpza": "Video", "png ": "PNG", "tiff": "TIFF",
+            "mp4a": "AAC", ".mp3": "MP3", ".mp2": "MPEG Layer 2", "alac": "Apple Lossless", "ac-3": "AC-3",
             "fLaC": "FLAC", "lpcm": "Linear PCM",
         ]
         var parts = [names[codec] ?? (codec.isEmpty ? typeName : codec.trimmingCharacters(in: .whitespaces))]
