@@ -167,15 +167,12 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UIColorEffect;
 @class UIColorPickerViewController;
 @class UIColorWell;
-@class UICommand;
-@class UICommandAlternate;
 @class UIContentUnavailableButtonProperties;
 @class UIContentUnavailableConfiguration;
 @class UIContentUnavailableConfigurationState;
 @class UIContentUnavailableImageProperties;
 @class UIContentUnavailableTextProperties;
 @class UIContentUnavailableView;
-@class UIContextMenuConfiguration;
 @class UIContextMenuInteraction;
 @class UIContextMenuSystem;
 @class UIContextualAction;
@@ -266,7 +263,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UIInputViewController;
 @class UIInterpolatingMotionEffect;
 @class UIKey;
-@class UIKeyCommand;
 @class UIKeyboardLayoutGuide;
 @class UILabel;
 @class UILargeContentViewerInteraction;
@@ -288,7 +284,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UIMarkupTextPrintFormatter;
 @class UIMenu;
 @class UIMenuController;
-@class UIMenuDisplayPreferences;
 @class UIMenuElement;
 @class UIMenuItem;
 @class UIMenuSystem;
@@ -572,8 +567,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @protocol UIContentContainer;
 @protocol UIContentSizeCategoryAdjusting;
 @protocol UIContentView;
-@protocol UIContextMenuInteractionAnimating;
-@protocol UIContextMenuInteractionCommitAnimating;
 @protocol UIContextMenuInteractionDelegate;
 @protocol UICoordinateSpace;
 @protocol UIDataSourceModelAssociation;
@@ -615,8 +608,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @protocol UILayoutSupport;
 @protocol UILetterformAwareAdjusting;
 @protocol UILookToDictateCapable;
-@protocol UIMenuBuilder;
-@protocol UIMenuLeaf;
 @protocol UINSIntegerTraitDefinition;
 @protocol UINavigationControllerDelegate;
 @protocol UINavigationItemRenameDelegate;
@@ -938,7 +929,6 @@ extern const CGFloat UICellAccessoryStandardDimension NS_REFINED_FOR_SWIFT;
 extern const CGFloat UICollectionLayoutSectionOrthogonalScrollingDecelerationRateAutomatic;
 extern const CGFloat UICollectionLayoutSectionOrthogonalScrollingDecelerationRateFast;
 extern const CGFloat UICollectionLayoutSectionOrthogonalScrollingDecelerationRateNormal;
-extern NSString *const UICommandTagShare;
 extern UIColor *(^const UIConfigurationColorTransformerGrayscale)(UIColor *);
 extern UIColor *(^const UIConfigurationColorTransformerMonochromeTint)(UIColor *);
 extern UIColor *(^const UIConfigurationColorTransformerPreferredTint)(UIColor *);
@@ -1052,61 +1042,11 @@ extern NSNotificationName const UILargeContentViewerInteractionEnabledStatusDidC
 extern const CGFloat UIListContentImageStandardDimension NS_REFINED_FOR_SWIFT;
 extern const NSDirectionalEdgeInsets UIListSeparatorAutomaticInsets NS_REFINED_FOR_SWIFT;
 extern NSString *const UILocalNotificationDefaultSoundName;
-extern NSString *const UIMenuAbout;
-extern NSString *const UIMenuAlignment;
-extern NSString *const UIMenuApplication;
-extern NSString *const UIMenuAutoFill;
-extern NSString *const UIMenuBringAllToFront;
-extern NSString *const UIMenuClose;
 extern NSNotificationName const UIMenuControllerDidHideMenuNotification NS_SWIFT_NAME(UIMenuController.didHideMenuNotification);
 extern NSNotificationName const UIMenuControllerDidShowMenuNotification NS_SWIFT_NAME(UIMenuController.didShowMenuNotification);
 extern NSNotificationName const UIMenuControllerMenuFrameDidChangeNotification NS_SWIFT_NAME(UIMenuController.menuFrameDidChangeNotification);
 extern NSNotificationName const UIMenuControllerWillHideMenuNotification NS_SWIFT_NAME(UIMenuController.willHideMenuNotification);
 extern NSNotificationName const UIMenuControllerWillShowMenuNotification NS_SWIFT_NAME(UIMenuController.willShowMenuNotification);
-extern NSString *const UIMenuDocument;
-extern NSString *const UIMenuEdit;
-extern NSString *const UIMenuFile;
-extern NSString *const UIMenuFind;
-extern NSString *const UIMenuFindPanel;
-extern NSString *const UIMenuFont;
-extern NSString *const UIMenuFormat;
-extern NSString *const UIMenuFullscreen;
-extern NSString *const UIMenuHelp;
-extern NSString *const UIMenuHide;
-extern NSString *const UIMenuLearn;
-extern NSString *const UIMenuLookup;
-extern NSString *const UIMenuMinimizeAndZoom;
-extern NSString *const UIMenuNewItem;
-extern NSString *const UIMenuNewScene;
-extern NSString *const UIMenuOpen;
-extern NSString *const UIMenuOpenRecent;
-extern NSString *const UIMenuPreferences;
-extern NSString *const UIMenuPrint;
-extern NSString *const UIMenuQuit;
-extern NSString *const UIMenuReplace;
-extern NSString *const UIMenuRoot;
-extern NSString *const UIMenuServices;
-extern NSString *const UIMenuShare;
-extern NSString *const UIMenuSidebar;
-extern NSString *const UIMenuSpeech;
-extern NSString *const UIMenuSpelling;
-extern NSString *const UIMenuSpellingOptions;
-extern NSString *const UIMenuSpellingPanel;
-extern NSString *const UIMenuStandardEdit;
-extern NSString *const UIMenuSubstitutionOptions;
-extern NSString *const UIMenuSubstitutions;
-extern NSString *const UIMenuSubstitutionsPanel;
-extern NSString *const UIMenuText;
-extern NSString *const UIMenuTextColor;
-extern NSString *const UIMenuTextSize;
-extern NSString *const UIMenuTextStyle;
-extern NSString *const UIMenuTextStylePasteboard;
-extern NSString *const UIMenuToolbar;
-extern NSString *const UIMenuTransformations;
-extern NSString *const UIMenuUndoRedo;
-extern NSString *const UIMenuView;
-extern NSString *const UIMenuWindow;
-extern NSString *const UIMenuWritingDirection;
 extern const CGFloat UIMinimumKeepAliveTimeout;
 extern const CGFloat UINavigationControllerHideShowBarDuration NS_SWIFT_NAME(UINavigationController.hideShowBarDuration);
 extern NSString *const UINibProxiedObjectsKey;
@@ -1410,14 +1350,8 @@ typedef void(^UICollectionViewSupplementaryRegistrationConfigurationHandler)(__k
 typedef NS_ENUM(NSInteger, UICollectionUpdateAction) { UICollectionUpdateActionInsert, UICollectionUpdateActionDelete, UICollectionUpdateActionReload, UICollectionUpdateActionMove, UICollectionUpdateActionNone } API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UICollectionViewUpdateItem.Action);
 typedef NS_OPTIONS(NSUInteger, UICollisionBehaviorMode) { UICollisionBehaviorModeItems = 1 << 0, UICollisionBehaviorModeBoundaries = 1 << 1, UICollisionBehaviorModeEverything = NSUIntegerMax } API_AVAILABLE(ios(7.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UICollisionBehavior.Mode);
 typedef NS_ENUM(NSInteger, UIColorProminence) { UIColorProminencePrimary, UIColorProminenceSecondary, UIColorProminenceTertiary, UIColorProminenceQuaternary, } NS_SWIFT_NAME(UIColor.Prominence) API_AVAILABLE(visionos(2.0), ios(18.0), tvos(18.0)) API_UNAVAILABLE(watchos);
-typedef NS_OPTIONS(NSInteger, UIKeyModifierFlags) { UIKeyModifierAlphaShift = 1 << 16, UIKeyModifierShift = 1 << 17, UIKeyModifierControl = 1 << 18, UIKeyModifierAlternate = 1 << 19, UIKeyModifierCommand = 1 << 20, UIKeyModifierNumericPad = 1 << 21, } API_AVAILABLE(ios(7.0)) API_UNAVAILABLE(watchos);
 typedef NSString * UIConfigurationStateCustomKey NS_TYPED_EXTENSIBLE_ENUM API_AVAILABLE(ios(14.0), tvos(14.0)) API_UNAVAILABLE(watchos);
 typedef NS_ENUM(NSInteger, UIContentUnavailableAlignment) { UIContentUnavailableAlignmentCenter, UIContentUnavailableAlignmentNatural } API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos) NS_REFINED_FOR_SWIFT;
-typedef NS_ENUM(NSInteger, UIContextMenuConfigurationElementOrder) { UIContextMenuConfigurationElementOrderAutomatic = 0, UIContextMenuConfigurationElementOrderPriority, UIContextMenuConfigurationElementOrderFixed, } NS_SWIFT_NAME(UIContextMenuConfiguration.ElementOrder) API_AVAILABLE(ios(16.0), tvos(17.0)) API_UNAVAILABLE(watchos);
-typedef UIMenu * _Nullable (^UIContextMenuActionProvider)(NSArray<UIMenuElement *> *suggestedActions) API_UNAVAILABLE(watchos);
-typedef UIViewController * _Nullable (^UIContextMenuContentPreviewProvider)(void) API_UNAVAILABLE(watchos);
-typedef NS_ENUM(NSInteger, UIContextMenuInteractionCommitStyle) { UIContextMenuInteractionCommitStyleDismiss = 0, UIContextMenuInteractionCommitStylePop, } API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(tvos) API_UNAVAILABLE(watchos);
-typedef NS_ENUM(NSInteger, UIContextMenuInteractionAppearance) { UIContextMenuInteractionAppearanceUnknown = 0, UIContextMenuInteractionAppearanceRich, UIContextMenuInteractionAppearanceCompact, } API_AVAILABLE(ios(14.0), tvos(17.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIContextMenuInteraction.appearance);
 typedef void (^UIContextualActionHandler)(UIContextualAction *action, __kindof UIView *sourceView, void(^completionHandler)(BOOL actionPerformed)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR NS_SWIFT_NAME(UIContextualAction.Handler);
 typedef NS_ENUM(NSInteger, UIContextualActionStyle) { UIContextualActionStyleNormal, UIContextualActionStyleDestructive } NS_SWIFT_NAME(UIContextualAction.Style) API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos) API_UNAVAILABLE(tvos);
 typedef NS_OPTIONS(NSUInteger, UIDataDetectorTypes) { UIDataDetectorTypePhoneNumber = 1 << 0, UIDataDetectorTypeLink = 1 << 1, UIDataDetectorTypeAddress API_AVAILABLE(ios(4.0)) = 1 << 2, UIDataDetectorTypeCalendarEvent API_AVAILABLE(ios(4.0)) = 1 << 3, UIDataDetectorTypeShipmentTrackingNumber API_AVAILABLE(ios(10.0)) API_UNAVAILABLE(watchos) = 1 << 4, UIDataDetectorTypeFlightNumber API_AVAILABLE(ios(10.0)) API_UNAVAILABLE(watchos) = 1 << 5, UIDataDetectorTypeLookupSuggestion API_AVAILABLE(ios(10.0)) API_UNAVAILABLE(watchos) = 1 << 6, UIDataDetectorTypeMoney API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(watchos) = 1 << 7, UIDataDetectorTypePhysicalValue API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(watchos) = 1 << 8, UIDataDetectorTypeNone = 0, UIDataDetectorTypeAll = NSUIntegerMax } API_UNAVAILABLE(tvos, watchos);
@@ -1473,11 +1407,7 @@ typedef NS_ENUM(NSInteger, UIListContentTextAlignment) { UIListContentTextAlignm
 typedef NS_ENUM(NSInteger, UIListContentTextTransform) { UIListContentTextTransformNone, UIListContentTextTransformUppercase, UIListContentTextTransformLowercase, UIListContentTextTransformCapitalized } API_AVAILABLE(ios(14.0), tvos(14.0)) API_UNAVAILABLE(watchos) NS_REFINED_FOR_SWIFT;
 typedef NS_ENUM(NSInteger, UIListSeparatorVisibility) { UIListSeparatorVisibilityAutomatic, UIListSeparatorVisibilityVisible, UIListSeparatorVisibilityHidden } API_UNAVAILABLE(watchos) NS_REFINED_FOR_SWIFT;
 typedef NS_ENUM(NSInteger, UIMailConversationEntryKind) { UIMailConversationEntryKindNone = 0, UIMailConversationEntryKindPersonal = 1, UIMailConversationEntryKindPromotion = 2, UIMailConversationEntryKindSocial = 3, UIMailConversationEntryKindTransaction = 4, UIMailConversationEntryKindNews = 5, } API_AVAILABLE(ios(18.4)) API_UNAVAILABLE(tvos, watchos, visionos, macCatalyst) NS_SWIFT_NAME(UIMailConversationEntry.Kind);
-typedef NSString *UIMenuIdentifier NS_SWIFT_NAME(UIMenu.Identifier) NS_TYPED_EXTENSIBLE_ENUM API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos);
-typedef NS_OPTIONS(NSUInteger, UIMenuOptions) { UIMenuOptionsDisplayInline = 1 << 0, UIMenuOptionsDestructive = 1 << 1, UIMenuOptionsSingleSelection API_AVAILABLE(ios(15.0)) API_UNAVAILABLE(watchos) = 1 << 5, UIMenuOptionsDisplayAsPalette API_AVAILABLE(ios(17.0)) API_UNAVAILABLE(watchos) = 1 << 7, } NS_SWIFT_NAME(UIMenu.Options) API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos);
-typedef NS_ENUM(NSInteger, UIMenuElementSize) { UIMenuElementSizeSmall = 0, UIMenuElementSizeMedium, UIMenuElementSizeLarge, UIMenuElementSizeAutomatic API_AVAILABLE(ios(17.0)) API_UNAVAILABLE(watchos) = -1, } API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIMenu.ElementSize);
 typedef NS_ENUM(NSInteger, UIMenuControllerArrowDirection) { UIMenuControllerArrowDefault, UIMenuControllerArrowUp API_AVAILABLE(ios(3.2)), UIMenuControllerArrowDown API_AVAILABLE(ios(3.2)), UIMenuControllerArrowLeft API_AVAILABLE(ios(3.2)), UIMenuControllerArrowRight API_AVAILABLE(ios(3.2)), } API_DEPRECATED("UIMenuController is deprecated. Use UIEditMenuInteraction instead.", ios(3.2, 16.0), visionos(1.0, 1.0)) API_UNAVAILABLE(tvos) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIMenuController.ArrowDirection);
-typedef NS_ENUM(NSInteger, UIMenuElementRepeatBehavior) { UIMenuElementRepeatBehaviorAutomatic = 0, UIMenuElementRepeatBehaviorRepeatable, UIMenuElementRepeatBehaviorNonRepeatable, } API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIMenuElement.RepeatBehavior);
 typedef NS_ENUM(NSInteger, UIMenuSystemElementGroupPreference) { UIMenuSystemElementGroupPreferenceAutomatic = 0, UIMenuSystemElementGroupPreferenceRemoved, UIMenuSystemElementGroupPreferenceIncluded, } API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIMenuSystem.ElementGroupPreference) NS_SWIFT_SENDABLE;
 typedef NS_ENUM(NSInteger, UIMenuSystemFindElementGroupConfigurationStyle) { UIMenuSystemFindElementGroupConfigurationStyleAutomatic = 0, UIMenuSystemFindElementGroupConfigurationStyleSearch, UIMenuSystemFindElementGroupConfigurationStyleNonEditableText, UIMenuSystemFindElementGroupConfigurationStyleEditableText, } API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIMenuSystemFindElementGroupConfiguration.Style) NS_SWIFT_SENDABLE;
 typedef NS_ENUM(NSInteger, UIMessageConversationEntryDataKind) { UIMessageConversationEntryDataKindText = 0, UIMessageConversationEntryDataKindAttachment = 1, UIMessageConversationEntryDataKindOther = 2, } API_AVAILABLE(ios(18.4)) API_UNAVAILABLE(tvos, watchos, visionos, macCatalyst) NS_SWIFT_NAME(UIMessageConversationEntry.DataKind);
@@ -1907,28 +1837,6 @@ NS_REFINED_FOR_SWIFT @protocol UIContentView <NSObject>
 - (BOOL)supportsConfiguration:(id)a0 NS_REFINED_FOR_SWIFT;
 @end
 
-@protocol UIContextMenuInteractionAnimating <NSObject>
-- (void)addAnimations:(void (^)(void))a0;
-- (void)addCompletion:(void (^)(void))a0;
-@property (nonatomic, readonly) UIViewController *previewViewController;
-@end
-
-@protocol UIContextMenuInteractionCommitAnimating <UIContextMenuInteractionAnimating>
-@property (nonatomic) NSInteger preferredCommitStyle;
-@end
-
-@protocol UIContextMenuInteractionDelegate <NSObject>
-- (id)contextMenuInteraction:(id)a0 configurationForMenuAtLocation:(CGPoint)a1;
-@optional
-- (id)contextMenuInteraction:(id)a0 configuration:(id)a1 dismissalPreviewForItemWithIdentifier:(id)a2;
-- (id)contextMenuInteraction:(id)a0 configuration:(id)a1 highlightPreviewForItemWithIdentifier:(id)a2;
-- (id)contextMenuInteraction:(id)a0 previewForDismissingMenuWithConfiguration:(id)a1 NS_SWIFT_NAME(contextMenuInteraction(_:previewForDismissingMenuWithConfiguration:));
-- (id)contextMenuInteraction:(id)a0 previewForHighlightingMenuWithConfiguration:(id)a1 NS_SWIFT_NAME(contextMenuInteraction(_:previewForHighlightingMenuWithConfiguration:));
-- (void)contextMenuInteraction:(id)a0 willDisplayMenuForConfiguration:(id)a1 animator:(id)a2;
-- (void)contextMenuInteraction:(id)a0 willEndForConfiguration:(id)a1 animator:(id)a2;
-- (void)contextMenuInteraction:(id)a0 willPerformPreviewActionForMenuWithConfiguration:(id)a1 animator:(id)a2;
-@end
-
 @protocol UIDataSourceModelAssociation
 - (id)indexPathForElementWithModelIdentifier:(id)a0 inView:(id)a1;
 - (id)modelIdentifierForElementAtIndexPath:(id)a0 inView:(id)a1;
@@ -2184,48 +2092,6 @@ NS_REFINED_FOR_SWIFT @protocol UIIndirectScribbleInteractionDelegate <NSObject>
 
 @protocol UILookToDictateCapable <NSObject>
 @property (nonatomic, getter=isLookToDictateEnabled) BOOL lookToDictateEnabled;
-@end
-
-@protocol UIMenuBuilder
-- (id)actionForIdentifier:(id)a0 NS_SWIFT_NAME(action(for:));
-- (id)commandForAction:(SEL)a0 propertyList:(id)a1 NS_REFINED_FOR_SWIFT;
-- (id)menuForIdentifier:(id)a0 NS_SWIFT_NAME(menu(for:));
-- (void)insertChildMenu:(id)a0 atEndOfMenuForIdentifier:(id)a1 NS_SWIFT_NAME(insertChild(_:atEndOfMenu:));
-- (void)insertChildMenu:(id)a0 atStartOfMenuForIdentifier:(id)a1 NS_SWIFT_NAME(insertChild(_:atStartOfMenu:));
-- (void)insertElements:(id)a0 afterActionForIdentifier:(id)a1 NS_SWIFT_NAME(insertElements(_:afterAction:));
-- (void)insertElements:(id)a0 afterCommandForAction:(SEL)a1 propertyList:(id)a2 NS_REFINED_FOR_SWIFT;
-- (void)insertElements:(id)a0 afterMenuForIdentifier:(id)a1 NS_SWIFT_NAME(insertElements(_:afterMenu:));
-- (void)insertElements:(id)a0 atEndOfMenuForIdentifier:(id)a1 NS_SWIFT_NAME(insertElements(_:atEndOfMenu:));
-- (void)insertElements:(id)a0 atStartOfMenuForIdentifier:(id)a1 NS_SWIFT_NAME(insertElements(_:atStartOfMenu:));
-- (void)insertElements:(id)a0 beforeActionForIdentifier:(id)a1 NS_SWIFT_NAME(insertElements(_:beforeAction:));
-- (void)insertElements:(id)a0 beforeCommandForAction:(SEL)a1 propertyList:(id)a2 NS_REFINED_FOR_SWIFT;
-- (void)insertElements:(id)a0 beforeMenuForIdentifier:(id)a1 NS_SWIFT_NAME(insertElements(_:beforeMenu:));
-- (void)insertSiblingMenu:(id)a0 afterMenuForIdentifier:(id)a1 NS_SWIFT_NAME(insertSibling(_:afterMenu:));
-- (void)insertSiblingMenu:(id)a0 beforeMenuForIdentifier:(id)a1 NS_SWIFT_NAME(insertSibling(_:beforeMenu:));
-- (void)removeActionForIdentifier:(id)a0 NS_SWIFT_NAME(remove(action:));
-- (void)removeCommandForAction:(SEL)a0 propertyList:(id)a1 NS_REFINED_FOR_SWIFT;
-- (void)removeMenuForIdentifier:(id)a0 NS_SWIFT_NAME(remove(menu:));
-- (void)replaceActionForIdentifier:(id)a0 withElements:(id)a1 NS_SWIFT_NAME(replace(action:with:));
-- (void)replaceChildrenOfMenuForIdentifier:(id)a0 fromChildrenBlock:(void (^)(void))a1 NS_SWIFT_NAME(replaceChildren(ofMenu:from:));
-- (void)replaceCommandForAction:(SEL)a0 propertyList:(id)a1 withElements:(id)a2 NS_REFINED_FOR_SWIFT;
-- (void)replaceMenuForIdentifier:(id)a0 withElements:(id)a1 NS_SWIFT_NAME(replace(menu:with:));
-- (void)replaceMenuForIdentifier:(id)a0 withMenu:(id)a1 NS_SWIFT_NAME(replace(menu:with:));
-@property (nonatomic, readonly) UIMenuSystem *system;
-@end
-
-@protocol UIMenuLeaf <NSObject>
-- (void)performWithSender:(id)a0 target:(id)a1;
-@property (copy, nonatomic) NSString *discoverabilityTitle;
-@property (copy, nonatomic) NSString *subtitle;
-@property (copy, nonatomic) NSString *title;
-@property (copy, nonatomic) UIImage *image;
-@property (copy, nonatomic) UIImage *selectedImage;
-@property (nonatomic) NSInteger preferredImageVisibility;
-@property (nonatomic) NSInteger repeatBehavior;
-@property (nonatomic) NSInteger state;
-@property (nonatomic) NSUInteger attributes;
-@property (nonatomic, readonly) id sender;
-@property (nonatomic, readonly) id<UIPopoverPresentationControllerSourceItem> presentationSourceItem NS_SWIFT_NAME(presentationSourceItem);
 @end
 
 @protocol UIObjectRestoration
