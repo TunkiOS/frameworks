@@ -65,8 +65,9 @@ typedef NS_ENUM(NSInteger, UINavigationItemTitleAlignment) {
     UINavigationItemTitleAlignmentCenter = 2,
 } API_AVAILABLE(ios(27.2), tvos(27.2), visionos(27.2)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UINavigationItem.TitleAlignment);
 
-/// Takes part in renaming a document from its navigation item's title.
-NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(tvos, watchos)
+/// Takes part in renaming a document from its navigation item's title. Swift
+/// uses the overlay's protocol of the same name in its place.
+NS_SWIFT_UI_ACTOR NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(tvos, watchos)
 @protocol UINavigationItemRenameDelegate <NSObject>
 /// Called with the new title once renaming ends.
 - (void)navigationItem:(UINavigationItem *)navigationItem didEndRenamingWithTitle:(NSString *)title;
@@ -128,8 +129,9 @@ NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(2.0)) API_UNAVAILABLE(watchos)
 @property (nonatomic, readwrite, copy, nullable) UIAction *backAction API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(tvos, watchos);
 /// Gives the menu shown from the title.
 @property (nonatomic, readwrite, copy, nullable) UIMenu *_Nullable (^titleMenuProvider)(NSArray<UIMenuElement *> *suggestedActions) API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(tvos, watchos);
-/// Takes part in renaming from the title. Not retained.
-@property (nonatomic, readwrite, weak) id<UINavigationItemRenameDelegate> renameDelegate API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(tvos, watchos);
+/// Takes part in renaming from the title. Not retained. Swift uses the
+/// overlay's property of the same name in its place.
+@property (nonatomic, readwrite, weak) id<UINavigationItemRenameDelegate> renameDelegate NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(tvos, watchos);
 /// The document the item stands for.
 @property (nonatomic, readwrite, strong, nullable) UIDocumentProperties *documentProperties API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(tvos, watchos);
 
