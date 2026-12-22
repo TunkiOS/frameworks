@@ -1,5 +1,4 @@
 // The constants BackgroundAssets exports, with the values the installed library holds.
-// Written by Scripts/scaffold-framework.py.
 #import <BackgroundAssets/BackgroundAssets.h>
 
 // The frameworks the headers build on.
