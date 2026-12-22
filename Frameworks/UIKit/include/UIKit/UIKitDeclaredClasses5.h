@@ -2,7 +2,7 @@
 
 #import <UIKit/UIKit.h>
 
-@interface UIHoverAutomaticEffect : NSObject <UIHoverEffect>
+NS_REFINED_FOR_SWIFT @interface UIHoverAutomaticEffect : NSObject <UIHoverEffect>
 + (id)effect;
 @end
 
@@ -14,21 +14,21 @@
 - (CGVector)azimuthUnitVectorInView:(id)a0;
 @end
 
-@interface UIHoverHighlightEffect : NSObject <UIHoverEffect>
+NS_REFINED_FOR_SWIFT @interface UIHoverHighlightEffect : NSObject <UIHoverEffect>
 + (id)effect;
 @end
 
-@interface UIHoverLiftEffect : NSObject <UIHoverEffect>
+NS_REFINED_FOR_SWIFT @interface UIHoverLiftEffect : NSObject <UIHoverEffect>
 + (id)effect;
 @end
 
 @interface UIHoverStyle : NSObject <NSCopying>
-@property (nonatomic, strong) id<UIHoverEffect> effect NS_SWIFT_NAME(effect);
+@property (nonatomic, strong) id<UIHoverEffect> effect NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(effect);
 @property (nonatomic, getter=isEnabled) BOOL enabled;
-@property (nonatomic, strong) UIShape *shape;
-+ (id)automaticStyle;
-+ (id)styleWithEffect:(id)a0 shape:(id)a1;
-+ (id)styleWithShape:(id)a0;
+@property (nonatomic, strong) UIShape *shape NS_REFINED_FOR_SWIFT;
++ (id)automaticStyle NS_REFINED_FOR_SWIFT;
++ (id)styleWithEffect:(id)a0 shape:(id)a1 NS_REFINED_FOR_SWIFT;
++ (id)styleWithShape:(id)a0 NS_REFINED_FOR_SWIFT;
 @end
 
 @interface UIImage (UIKitDeclared) <NSItemProviderReading, NSItemProviderWriting, NSSecureCoding, UIAccessibilityIdentification, UIItemProviderPresentationSizeProviding>
@@ -39,11 +39,11 @@
 @property (class, readonly, strong) UIImage *strokedCheckmarkImage;
 @property (nonatomic, readonly) CIImage *CIImage;
 @property (copy, nonatomic) NSString *accessibilityIdentifier;
-@property (nonatomic, readonly) double baselineOffsetFromBottom;
+@property (nonatomic, readonly) double baselineOffsetFromBottom NS_REFINED_FOR_SWIFT;
 @property (copy, nonatomic, readonly) UIImageConfiguration *configuration;
 @property (nonatomic, readonly) double duration;
 @property (nonatomic, readonly) BOOL flipsForRightToLeftLayoutDirection;
-@property (nonatomic, readonly) BOOL hasBaseline;
+@property (nonatomic, readonly) BOOL hasBaseline NS_REFINED_FOR_SWIFT;
 @property (nonatomic, readonly) UIImageAsset *imageAsset;
 @property (nonatomic, readonly) UIGraphicsImageRendererFormat *imageRendererFormat;
 @property (nonatomic, readonly) NSArray *images;
@@ -59,7 +59,7 @@
 + (id)animatedResizableImageNamed:(id)a0 capInsets:(UIEdgeInsets)a1 duration:(double)a2;
 + (id)animatedResizableImageNamed:(id)a0 capInsets:(UIEdgeInsets)a1 resizingMode:(NSInteger)a2 duration:(double)a3;
 + (id)imageNamed:(id)a0 inBundle:(id)a1 compatibleWithTraitCollection:(id)a2;
-+ (id)imageNamed:(id)a0 inBundle:(id)a1 variableValue:(double)a2 withConfiguration:(id)a3;
++ (id)imageNamed:(id)a0 inBundle:(id)a1 variableValue:(double)a2 withConfiguration:(id)a3 NS_REFINED_FOR_SWIFT;
 + (id)imageNamed:(id)a0 inBundle:(id)a1 withConfiguration:(id)a2;
 + (id)imageWithCIImage:(id)a0;
 + (id)imageWithCIImage:(id)a0 scale:(double)a1 orientation:(NSInteger)a2;
@@ -69,10 +69,10 @@
 + (id)objectWithItemProviderData:(id)a0 typeIdentifier:(id)a1 error:(id *)a2;
 + (id)readableTypeIdentifiersForItemProvider;
 + (BOOL)supportsSecureCoding;
-+ (id)systemImageNamed:(id)a0;
-+ (id)systemImageNamed:(id)a0 compatibleWithTraitCollection:(id)a1;
-+ (id)systemImageNamed:(id)a0 variableValue:(double)a1 withConfiguration:(id)a2;
-+ (id)systemImageNamed:(id)a0 withConfiguration:(id)a1;
++ (id)systemImageNamed:(id)a0 NS_SWIFT_NAME(init(systemName:));
++ (id)systemImageNamed:(id)a0 compatibleWithTraitCollection:(id)a1 NS_SWIFT_NAME(init(systemName:compatibleWith:));
++ (id)systemImageNamed:(id)a0 variableValue:(double)a1 withConfiguration:(id)a2 NS_SWIFT_NAME(init(__systemName:variableValue:with:)) NS_REFINED_FOR_SWIFT;
++ (id)systemImageNamed:(id)a0 withConfiguration:(id)a1 NS_SWIFT_NAME(init(systemName:withConfiguration:));
 - (void)encodeWithCoder:(NSCoder *)a0;
 - (id)imageByApplyingSymbolConfiguration:(id)a0;
 - (id)imageByPreparingForDisplay;
@@ -103,10 +103,10 @@
 - (void)registerImage:(id)a0 withConfiguration:(id)a1;
 - (void)registerImage:(id)a0 withTraitCollection:(id)a1;
 - (void)unregisterImageWithConfiguration:(id)a0;
-- (void)unregisterImageWithTraitCollection:(id)a0;
+- (void)unregisterImageWithTraitCollection:(id)a0 NS_SWIFT_NAME(unregister(imageWith:));
 @end
 
-@interface UIImageConfiguration : NSObject <NSCopying, NSSecureCoding>
+NS_SWIFT_NAME(UIImage.Configuration) @interface UIImageConfiguration : NSObject <NSCopying, NSSecureCoding>
 @property (nonatomic, readonly) NSLocale *locale;
 @property (nonatomic, readonly) UITraitCollection *traitCollection;
 + (id)configurationWithLocale:(id)a0;
@@ -142,7 +142,7 @@
 - (void)takePicture;
 @end
 
-@interface UIImageReader : NSObject
+NS_REFINED_FOR_SWIFT @interface UIImageReader : NSObject
 @property (class, readonly, strong) UIImageReader *defaultReader;
 @property (copy, nonatomic, readonly) UIImageReaderConfiguration *configuration;
 + (id)readerWithConfiguration:(id)a0;
@@ -152,18 +152,18 @@
 - (void)imageWithData:(id)a0 completion:(void (^)(void))a1;
 @end
 
-@interface UIImageReaderConfiguration : NSObject <NSCopying>
+NS_REFINED_FOR_SWIFT @interface UIImageReaderConfiguration : NSObject <NSCopying>
 @property (assign, nonatomic, readwrite) double pixelsPerInch;
 @property (assign, nonatomic, readwrite) CGSize preferredThumbnailSize;
 @property (assign, nonatomic, readwrite) BOOL prefersHighDynamicRange;
 @property (assign, nonatomic, readwrite) BOOL preparesImagesForDisplay;
 @end
 
-@interface UIImageSymbolConfiguration : UIImageConfiguration
+NS_SWIFT_NAME(UIImage.SymbolConfiguration) @interface UIImageSymbolConfiguration : UIImageConfiguration
 @property (class, nonatomic, readonly) UIImageSymbolConfiguration *unspecifiedConfiguration;
-+ (id)configurationPreferringMonochrome;
-+ (id)configurationPreferringMulticolor;
-+ (id)configurationWithColorRenderingMode:(NSInteger)a0;
++ (id)configurationPreferringMonochrome NS_SWIFT_NAME(preferringMonochrome());
++ (id)configurationPreferringMulticolor NS_SWIFT_NAME(preferringMulticolor());
++ (id)configurationWithColorRenderingMode:(NSInteger)a0 NS_SWIFT_NAME(init(colorRenderingMode:));
 + (id)configurationWithFont:(id)a0;
 + (id)configurationWithFont:(id)a0 scale:(NSInteger)a1;
 + (id)configurationWithHierarchicalColor:(id)a0;
@@ -174,7 +174,7 @@
 + (id)configurationWithScale:(NSInteger)a0;
 + (id)configurationWithTextStyle:(id)a0;
 + (id)configurationWithTextStyle:(id)a0 scale:(NSInteger)a1;
-+ (id)configurationWithVariableValueMode:(NSInteger)a0;
++ (id)configurationWithVariableValueMode:(NSInteger)a0 NS_SWIFT_NAME(init(variableValueMode:));
 + (id)configurationWithWeight:(NSInteger)a0;
 - (id)configurationWithoutPointSizeAndWeight;
 - (id)configurationWithoutScale;
@@ -197,36 +197,36 @@
 @property (nonatomic, strong) UIImageSymbolConfiguration *preferredSymbolConfiguration;
 @property (nonatomic, strong) UIColor *tintColor;
 @property (nonatomic, getter=isUserInteractionEnabled) BOOL userInteractionEnabled;
-- (void)addSymbolEffect:(id)a0;
-- (void)addSymbolEffect:(id)a0 options:(id)a1;
-- (void)addSymbolEffect:(id)a0 options:(id)a1 animated:(BOOL)a2;
-- (void)addSymbolEffect:(id)a0 options:(id)a1 animated:(BOOL)a2 completion:(void (^)(void))a3;
+- (void)addSymbolEffect:(id)a0 NS_REFINED_FOR_SWIFT;
+- (void)addSymbolEffect:(id)a0 options:(id)a1 NS_REFINED_FOR_SWIFT;
+- (void)addSymbolEffect:(id)a0 options:(id)a1 animated:(BOOL)a2 NS_REFINED_FOR_SWIFT;
+- (void)addSymbolEffect:(id)a0 options:(id)a1 animated:(BOOL)a2 completion:(void (^)(void))a3 NS_REFINED_FOR_SWIFT;
 - (id)initWithImage:(id)a0;
 - (id)initWithImage:(id)a0 highlightedImage:(id)a1;
-- (void)removeAllSymbolEffects;
-- (void)removeAllSymbolEffectsWithOptions:(id)a0;
-- (void)removeAllSymbolEffectsWithOptions:(id)a0 animated:(BOOL)a1;
-- (void)removeSymbolEffectOfType:(id)a0;
-- (void)removeSymbolEffectOfType:(id)a0 options:(id)a1;
-- (void)removeSymbolEffectOfType:(id)a0 options:(id)a1 animated:(BOOL)a2;
-- (void)removeSymbolEffectOfType:(id)a0 options:(id)a1 animated:(BOOL)a2 completion:(void (^)(void))a3;
-- (void)setSymbolImage:(id)a0 withContentTransition:(id)a1;
-- (void)setSymbolImage:(id)a0 withContentTransition:(id)a1 options:(id)a2;
-- (void)setSymbolImage:(id)a0 withContentTransition:(id)a1 options:(id)a2 completion:(void (^)(void))a3;
+- (void)removeAllSymbolEffects NS_REFINED_FOR_SWIFT;
+- (void)removeAllSymbolEffectsWithOptions:(id)a0 NS_REFINED_FOR_SWIFT;
+- (void)removeAllSymbolEffectsWithOptions:(id)a0 animated:(BOOL)a1 NS_REFINED_FOR_SWIFT;
+- (void)removeSymbolEffectOfType:(id)a0 NS_REFINED_FOR_SWIFT;
+- (void)removeSymbolEffectOfType:(id)a0 options:(id)a1 NS_REFINED_FOR_SWIFT;
+- (void)removeSymbolEffectOfType:(id)a0 options:(id)a1 animated:(BOOL)a2 NS_REFINED_FOR_SWIFT;
+- (void)removeSymbolEffectOfType:(id)a0 options:(id)a1 animated:(BOOL)a2 completion:(void (^)(void))a3 NS_REFINED_FOR_SWIFT;
+- (void)setSymbolImage:(id)a0 withContentTransition:(id)a1 NS_REFINED_FOR_SWIFT;
+- (void)setSymbolImage:(id)a0 withContentTransition:(id)a1 options:(id)a2 NS_REFINED_FOR_SWIFT;
+- (void)setSymbolImage:(id)a0 withContentTransition:(id)a1 options:(id)a2 completion:(void (^)(void))a3 NS_REFINED_FOR_SWIFT;
 - (void)startAnimating;
 - (void)stopAnimating;
 @end
 
 @interface UIImpactFeedbackGenerator : UIFeedbackGenerator
-+ (id)feedbackGeneratorWithStyle:(NSInteger)a0 forView:(id)a1;
++ (id)feedbackGeneratorWithStyle:(NSInteger)a0 forView:(id)a1 NS_SWIFT_NAME(init(style:view:));
 - (void)impactOccurred;
-- (void)impactOccurredAtLocation:(CGPoint)a0;
-- (void)impactOccurredWithIntensity:(double)a0;
-- (void)impactOccurredWithIntensity:(double)a0 atLocation:(CGPoint)a1;
+- (void)impactOccurredAtLocation:(CGPoint)a0 NS_SWIFT_NAME(impactOccurred(at:));
+- (void)impactOccurredWithIntensity:(double)a0 NS_SWIFT_NAME(impactOccurred(intensity:));
+- (void)impactOccurredWithIntensity:(double)a0 atLocation:(CGPoint)a1 NS_SWIFT_NAME(impactOccurred(intensity:at:));
 - (id)initWithStyle:(NSInteger)a0;
 @end
 
-@interface UIIndirectScribbleInteraction : NSObject <UIInteraction>
+NS_REFINED_FOR_SWIFT @interface UIIndirectScribbleInteraction : NSObject <UIInteraction>
 @property (nonatomic, readonly, weak) id<UIIndirectScribbleInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (nonatomic, readonly, getter=isHandlingWriting) BOOL handlingWriting;
 - (id)initWithDelegate:(id)a0;
@@ -300,11 +300,11 @@
 @end
 
 @interface UITrackingLayoutGuide : UILayoutGuide
-- (id)constraintsActiveWhenAwayFromEdge:(NSUInteger)a0;
-- (id)constraintsActiveWhenNearEdge:(NSUInteger)a0;
+- (id)constraintsActiveWhenAwayFromEdge:(NSUInteger)a0 NS_SWIFT_NAME(constraints(activeWhenAwayFrom:));
+- (id)constraintsActiveWhenNearEdge:(NSUInteger)a0 NS_SWIFT_NAME(constraints(activeWhenNearEdge:));
 - (void)removeAllTrackedConstraints;
-- (void)setConstraints:(id)a0 activeWhenAwayFromEdge:(NSUInteger)a1;
-- (void)setConstraints:(id)a0 activeWhenNearEdge:(NSUInteger)a1;
+- (void)setConstraints:(id)a0 activeWhenAwayFromEdge:(NSUInteger)a1 NS_SWIFT_NAME(setConstraints(_:activeWhenAwayFrom:));
+- (void)setConstraints:(id)a0 activeWhenNearEdge:(NSUInteger)a1 NS_SWIFT_NAME(setConstraints(_:activeWhenNearEdge:));
 @end
 
 @interface UIKeyboardLayoutGuide : UITrackingLayoutGuide
@@ -357,7 +357,7 @@
 @property (nonatomic, readonly) NSString *userInput;
 @end
 
-@interface UIListContentConfiguration : NSObject <NSSecureCoding, UIContentConfiguration>
+NS_REFINED_FOR_SWIFT @interface UIListContentConfiguration : NSObject <NSSecureCoding, UIContentConfiguration>
 @property (nonatomic) double alpha;
 @property (copy, nonatomic) NSAttributedString *attributedText;
 @property (nonatomic) NSUInteger axesPreservingSuperviewLayoutMargins;
@@ -391,7 +391,7 @@
 + (id)valueCellConfiguration;
 @end
 
-@interface UIListContentImageProperties : NSObject <NSCopying, NSSecureCoding>
+NS_REFINED_FOR_SWIFT @interface UIListContentImageProperties : NSObject <NSCopying, NSSecureCoding>
 @property (nonatomic) BOOL accessibilityIgnoresInvertColors;
 @property (nonatomic) double cornerRadius;
 @property (nonatomic) CGSize maximumSize;
@@ -406,7 +406,7 @@
 - (id)resolvedTintColorForTintColor:(id)a0;
 @end
 
-@interface UIListContentTextProperties : NSObject <NSCopying, NSSecureCoding>
+NS_REFINED_FOR_SWIFT @interface UIListContentTextProperties : NSObject <NSCopying, NSSecureCoding>
 @property (nonatomic) BOOL adjustsFontForContentSizeCategory;
 @property (nonatomic) BOOL adjustsFontSizeToFitWidth;
 @property (nonatomic) NSInteger alignment;
@@ -423,15 +423,15 @@
 @end
 
 @interface UIListContentView : UIView <UIContentView>
-@property (copy, nonatomic) UIListContentConfiguration *configuration;
+@property (copy, nonatomic) UIListContentConfiguration *configuration NS_REFINED_FOR_SWIFT;
 @property (nonatomic, readonly, strong) UILayoutGuide *imageLayoutGuide;
 @property (nonatomic, readonly, strong) UILayoutGuide *secondaryTextLayoutGuide;
 @property (nonatomic, readonly, strong) UILayoutGuide *textLayoutGuide;
 - (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithConfiguration:(id)a0;
+- (id)initWithConfiguration:(id)a0 NS_REFINED_FOR_SWIFT;
 @end
 
-@interface UIListSeparatorConfiguration : NSObject <NSCopying, NSSecureCoding>
+NS_REFINED_FOR_SWIFT @interface UIListSeparatorConfiguration : NSObject <NSCopying, NSSecureCoding>
 @property (nonatomic) NSDirectionalEdgeInsets bottomSeparatorInsets;
 @property (nonatomic) NSInteger bottomSeparatorVisibility;
 @property (nonatomic, strong) UIColor *color;
@@ -467,7 +467,7 @@
 @property (nonatomic, readonly) NSArray *sectionTitles;
 + (id)currentCollation;
 - (NSInteger)sectionForObject:(id)a0 collationStringSelector:(SEL)a1;
-- (NSInteger)sectionForSectionIndexTitleAtIndex:(NSInteger)a0;
+- (NSInteger)sectionForSectionIndexTitleAtIndex:(NSInteger)a0 NS_SWIFT_NAME(section(forSectionIndexTitle:));
 - (id)sortedArrayFromArray:(id)a0 collationStringSelector:(SEL)a1;
 @end
 
@@ -477,17 +477,17 @@
 @property (copy, nonatomic, readwrite) NSString *responseSubject;
 @end
 
-@interface UIMailConversationEntry : UIConversationEntry
+NS_SWIFT_NAME(UIMailConversationContext.MailEntry) @interface UIMailConversationEntry : UIConversationEntry
 @property (assign, nonatomic, readwrite) NSInteger kind;
 @property (copy, nonatomic, readwrite) NSSet *responseSecondaryRecipientIdentifiers;
 @end
 
 @interface UIMainMenuSystem : UIMenuSystem
 @property (class, nonatomic, readonly) UIMainMenuSystem *sharedSystem;
-- (void)setBuildConfiguration:(id)a0 buildHandler:(void (^)(void))a1;
+- (void)setBuildConfiguration:(id)a0 buildHandler:(void (^)(void))a1 NS_REFINED_FOR_SWIFT;
 @end
 
-@interface UIMainMenuSystemConfiguration : NSObject <NSCopying>
+NS_SWIFT_NAME(UIMainMenuSystem.Configuration) @interface UIMainMenuSystemConfiguration : NSObject <NSCopying>
 @property (assign, nonatomic) NSInteger documentPreference;
 @property (nonatomic, readonly, strong) UIMenuSystemFindElementGroupConfiguration *findingConfiguration;
 @property (assign, nonatomic) NSInteger findingPreference;
@@ -569,7 +569,7 @@
 - (id)initWithTitle:(id)a0 action:(SEL)a1;
 @end
 
-@interface UIMenuSystemFindElementGroupConfiguration : NSObject
+NS_SWIFT_NAME(UIMenuSystem.FindElementGroupConfiguration) @interface UIMenuSystemFindElementGroupConfiguration : NSObject
 @property (assign, nonatomic) NSInteger style;
 @end
 
@@ -577,7 +577,7 @@
 @property (assign, nonatomic, readwrite) BOOL isJunk;
 @end
 
-@interface UIMessageConversationEntry : UIConversationEntry
+NS_SWIFT_NAME(UIMessageConversationContext.MessageEntry) @interface UIMessageConversationEntry : UIConversationEntry
 @property (assign, nonatomic, readwrite) NSInteger dataKind;
 @property (assign, nonatomic, readwrite) BOOL wasSentBySelf;
 @end
@@ -653,8 +653,8 @@
 @property (assign, nonatomic, getter=isTranslucent) BOOL translucent;
 - (id)backgroundImageForBarMetrics:(NSInteger)a0;
 - (id)backgroundImageForBarPosition:(NSInteger)a0 barMetrics:(NSInteger)a1;
-- (id)popNavigationItemAnimated:(BOOL)a0;
-- (void)pushNavigationItem:(id)a0 animated:(BOOL)a1;
+- (id)popNavigationItemAnimated:(BOOL)a0 NS_SWIFT_NAME(popItem(animated:));
+- (void)pushNavigationItem:(id)a0 animated:(BOOL)a1 NS_SWIFT_NAME(pushItem(_:animated:));
 - (void)setBackgroundImage:(id)a0 forBarMetrics:(NSInteger)a1;
 - (void)setBackgroundImage:(id)a0 forBarPosition:(NSInteger)a1 barMetrics:(NSInteger)a2;
 - (void)setItems:(id)a0 animated:(BOOL)a1;
@@ -695,8 +695,8 @@
 
 @interface UINavigationItem : NSObject <NSCoding>
 @property (nonatomic, readwrite, strong) UIDeferredMenuElement *additionalOverflowItems;
-@property (copy, nonatomic) NSAttributedString *attributedSubtitle;
-@property (copy, nonatomic) NSAttributedString *attributedTitle;
+@property (copy, nonatomic) NSAttributedString *attributedSubtitle NS_REFINED_FOR_SWIFT;
+@property (copy, nonatomic) NSAttributedString *attributedTitle NS_REFINED_FOR_SWIFT;
 @property (copy, nonatomic, readwrite) UIAction *backAction;
 @property (nonatomic, readwrite, strong) UIBarButtonItem *backBarButtonItem;
 @property (assign, nonatomic, readwrite) NSInteger backButtonDisplayMode;
@@ -708,7 +708,7 @@
 @property (nonatomic, readwrite, strong) UIDocumentProperties *documentProperties;
 @property (assign, nonatomic, readwrite) BOOL hidesBackButton;
 @property (assign, nonatomic, readwrite) BOOL hidesSearchBarWhenScrolling;
-@property (copy, nonatomic) NSAttributedString *largeAttributedSubtitle;
+@property (copy, nonatomic) NSAttributedString *largeAttributedSubtitle NS_REFINED_FOR_SWIFT;
 @property (copy, nonatomic) NSString *largeSubtitle;
 @property (nonatomic, strong) UIView *largeSubtitleView;
 @property (copy, nonatomic) NSString *largeTitle;
@@ -717,7 +717,7 @@
 @property (nonatomic, readwrite, strong) UIBarButtonItem *leftBarButtonItem;
 @property (copy, nonatomic, readwrite) NSArray *leftBarButtonItems;
 @property (assign, nonatomic, readwrite) BOOL leftItemsSupplementBackButton;
-@property (copy, nonatomic, readwrite) UIBarMinimization *navigationBarMinimization;
+@property (copy, nonatomic, readwrite) UIBarMinimization *navigationBarMinimization NS_REFINED_FOR_SWIFT;
 @property (nonatomic, readonly, strong) id<UIPopoverPresentationControllerSourceItem> overflowPresentationSource NS_SWIFT_NAME(overflowPresentationSource);
 @property (nonatomic, readwrite, strong) UIBarButtonItemGroup *pinnedTrailingGroup;
 @property (assign, nonatomic, readwrite) NSInteger preferredSearchBarPlacement;
