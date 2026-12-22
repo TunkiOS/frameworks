@@ -393,7 +393,7 @@ extern HIDDEN BOOL SCNXReadScene(NSURL *_Nullable url, NSData *data, SCNScene *s
 extern HIDDEN NSArray<NSString *> *SCNXReadableExtensions(void) NS_RETURNS_RETAINED;
 
 // The camera controller's movements, on a node.
-enum { SCNXTranslate, SCNXLook, SCNXOrbit, SCNXTumble, SCNXRoll, SCNXDolly, SCNXClearRoll, SCNXFrame };
+enum { SCNXTranslate, SCNXLook, SCNXOrbit, SCNXTumble, SCNXRoll, SCNXDolly, SCNXFrame };
 extern HIDDEN void SCNXCameraMove(SCNNode *camera, NSInteger movement, double x, double y, double z, SCNVector3 target, SCNVector3 up,
                                   const float *_Nullable limits);
 
