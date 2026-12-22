@@ -73,7 +73,7 @@ extension __UIButtonConfiguration {
         record.cornerStyle = resolved.cornerStyle
         record.automaticallyUpdateForSelection = resolved.updatesForSelection
         let background = __UIBackgroundConfiguration()
-        background._compatApplyPreset(3)
+        background._compatApplyPreset(BackgroundPreset.button.rawValue)
         background.cornerRadius = CGFloat(resolved.backgroundCornerRadius)
         record.background = background
         record.setDefaultInsets()
