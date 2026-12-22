@@ -46,8 +46,14 @@ extension SCNVector4 {
     init(_ v: Vector4) { self.init(x: v.x, y: v.y, z: v.z, w: v.w) }
 }
 extension SCNMatrix4 {
-    init(_ m: simd_float4x4) { self = SCNMatrix4FromMat4(m) }
-    var floats: simd_float4x4 { SCNMatrix4ToMat4(self) }
+    init(_ m: simd_float4x4) {
+        let (a, b, c, d) = m.columns
+        self.init(rows: [a, b, c, d].flatMap { [Double($0.x), Double($0.y), Double($0.z), Double($0.w)] })
+    }
+    var floats: simd_float4x4 {
+        func row(_ x: CGFloat, _ y: CGFloat, _ z: CGFloat, _ w: CGFloat) -> SIMD4<Float> { SIMD4(Float(x), Float(y), Float(z), Float(w)) }
+        return simd_float4x4(columns: (row(m11, m12, m13, m14), row(m21, m22, m23, m24), row(m31, m32, m33, m34), row(m41, m42, m43, m44)))
+    }
     init(rows n: [Double]) {
         self.init(m11: n[0], m12: n[1], m13: n[2], m14: n[3], m21: n[4], m22: n[5], m23: n[6], m24: n[7],
                   m31: n[8], m32: n[9], m33: n[10], m34: n[11], m41: n[12], m42: n[13], m43: n[14], m44: n[15])
@@ -310,7 +316,6 @@ func moveCamera(_ camera: SCNNode, _ movement: Int, _ x: Double, _ y: Double, _ 
     case 3: pose.tumble(x: x, y: y, target: place)
     case 4: pose.roll(by: x, about: place)
     case 5: pose.dolly(by: x, to: place)
-    case 6: pose.clearRoll(up: up)
     default: pose.frame(center: place, radius: x, fieldOfView: y)
     }
     camera.worldPosition = SCNVector3(pose.position)
