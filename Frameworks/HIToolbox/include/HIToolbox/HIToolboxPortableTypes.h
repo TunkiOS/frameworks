@@ -1,0 +1,456 @@
+/// Declarations of the lower frameworks' types that HIToolbox's own
+/// declarations name, for platforms without Apple's SDK.
+///
+/// On Apple platforms these come from Core Services and Application
+/// Services, and this header declares nothing. The layouts match the SDK's.
+#ifndef __HITOOLBOXPORTABLETYPES__
+#define __HITOOLBOXPORTABLETYPES__
+
+#if !defined(__APPLE__)
+#include <stdint.h>
+#include <CoreFoundation/CoreFoundation.h>
+#include <CoreGraphics/CoreGraphics.h>
+
+#ifndef __has_feature
+#define __has_feature(x) 0
+#endif
+
+/// Availability of a declaration on macOS, from AvailabilityMacros.h. They
+/// describe macOS releases only, so they add nothing here except deprecation.
+#define AVAILABLE_MAC_OS_X_VERSION_10_0_AND_LATER
+#define AVAILABLE_MAC_OS_X_VERSION_10_0_AND_LATER_BUT_DEPRECATED_IN_MAC_OS_X_VERSION_10_3 __attribute__((deprecated))
+#define AVAILABLE_MAC_OS_X_VERSION_10_0_AND_LATER_BUT_DEPRECATED_IN_MAC_OS_X_VERSION_10_4 __attribute__((deprecated))
+#define AVAILABLE_MAC_OS_X_VERSION_10_0_AND_LATER_BUT_DEPRECATED_IN_MAC_OS_X_VERSION_10_5 __attribute__((deprecated))
+#define AVAILABLE_MAC_OS_X_VERSION_10_0_AND_LATER_BUT_DEPRECATED_IN_MAC_OS_X_VERSION_10_6 __attribute__((deprecated))
+#define AVAILABLE_MAC_OS_X_VERSION_10_1_AND_LATER
+#define AVAILABLE_MAC_OS_X_VERSION_10_2_AND_LATER
+#define AVAILABLE_MAC_OS_X_VERSION_10_3_AND_LATER
+#define AVAILABLE_MAC_OS_X_VERSION_10_4_AND_LATER
+#define AVAILABLE_MAC_OS_X_VERSION_10_5_AND_LATER
+#define AVAILABLE_MAC_OS_X_VERSION_10_7_AND_LATER
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#pragma pack(push, 2)
+
+/// The fixed type.
+typedef SInt32 Fixed;
+
+/// A pointer to a.
+typedef char *Ptr;
+
+/// The handle type.
+typedef Ptr *Handle;
+
+/// The size type.
+typedef long Size;
+
+/// The byte count type.
+typedef unsigned long ByteCount;
+
+/// The option bits type.
+typedef UInt32 OptionBits;
+
+/// The item count type.
+typedef unsigned long ItemCount;
+
+/// The res type type.
+typedef FourCharCode ResType;
+
+/// The p ref con type.
+typedef void *PRefCon;
+
+/// The u ref con type.
+typedef void *URefCon;
+
+/// The s ref con type.
+typedef void *SRefCon;
+
+/// The str 63 type.
+typedef unsigned char Str63[64];
+
+/// The layout of a point.
+struct Point {
+    /// V.
+    short v;
+    /// H.
+    short h;
+};
+
+/// The point record.
+typedef struct Point Point;
+
+/// The layout of a rect.
+struct Rect {
+    /// Top.
+    short top;
+    /// Left.
+    short left;
+    /// Bottom.
+    short bottom;
+    /// Right.
+    short right;
+};
+
+/// The rect record.
+typedef struct Rect Rect;
+
+/// The style type.
+typedef unsigned char Style;
+
+/// The style field type.
+typedef Style StyleField;
+
+struct OpaqueGrafPtr;
+
+/// An opaque reference to a graf ptr.
+typedef struct OpaqueGrafPtr *GrafPtr;
+
+/// The c graf ptr type.
+typedef GrafPtr CGrafPtr;
+
+/// The g world ptr type.
+typedef CGrafPtr GWorldPtr;
+
+/// The layout of an RGB color.
+struct RGBColor {
+    /// Red.
+    unsigned short red;
+    /// Green.
+    unsigned short green;
+    /// Blue.
+    unsigned short blue;
+};
+
+/// The RGB color record.
+typedef struct RGBColor RGBColor;
+
+/// The layout of a color spec.
+struct ColorSpec {
+    /// Value.
+    short value;
+    /// Rgb.
+    RGBColor rgb;
+};
+
+/// The color spec record.
+typedef struct ColorSpec ColorSpec;
+
+/// The c spec array type.
+typedef ColorSpec CSpecArray[1];
+
+/// The layout of a color table.
+struct ColorTable {
+    /// Ct seed.
+    SInt32 ctSeed;
+    /// Ct flags.
+    short ctFlags;
+    /// Ct size.
+    short ctSize;
+    /// Ct table.
+    CSpecArray ctTable;
+};
+
+/// The color table record.
+typedef struct ColorTable ColorTable;
+
+/// A pointer to a c tab.
+typedef ColorTable *CTabPtr;
+
+/// The c tab handle type.
+typedef CTabPtr *CTabHandle;
+
+/// The layout of a pix map.
+struct PixMap {
+    /// Base addr.
+    Ptr baseAddr;
+    /// Row bytes.
+    short rowBytes;
+    /// Bounds.
+    Rect bounds;
+    /// Pm version.
+    short pmVersion;
+    /// Pack type.
+    short packType;
+    /// Pack size.
+    SInt32 packSize;
+    /// H res.
+    Fixed hRes;
+    /// V res.
+    Fixed vRes;
+    /// Pixel type.
+    short pixelType;
+    /// Pixel size.
+    short pixelSize;
+    /// Cmp count.
+    short cmpCount;
+    /// Cmp size.
+    short cmpSize;
+    /// Pixel format.
+    OSType pixelFormat;
+    /// Pm table.
+    CTabHandle pmTable;
+    /// Pm ext.
+    void *pmExt;
+};
+
+/// The pix map record.
+typedef struct PixMap PixMap;
+
+/// A pointer to a pix map.
+typedef PixMap *PixMapPtr;
+
+/// The pix map handle type.
+typedef PixMapPtr *PixMapHandle;
+
+struct OpaqueRgnHandle;
+
+/// An opaque reference to a rgn handle.
+typedef struct OpaqueRgnHandle *RgnHandle;
+
+/// The g device record.
+typedef struct GDevice GDevice;
+
+/// A pointer to a GD.
+typedef GDevice *GDPtr;
+
+/// The GD handle type.
+typedef GDPtr *GDHandle;
+
+/// The layout of a g device.
+struct GDevice {
+    /// Gd ref num.
+    short gdRefNum;
+    /// Gd ID.
+    short gdID;
+    /// Gd type.
+    short gdType;
+    /// Gd i table.
+    Handle gdITable;
+    /// Gd res pref.
+    short gdResPref;
+    /// Gd search proc.
+    Handle gdSearchProc;
+    /// Gd comp proc.
+    Handle gdCompProc;
+    /// Gd flags.
+    short gdFlags;
+    /// Gd p map.
+    PixMapHandle gdPMap;
+    /// Gd ref con.
+    SInt32 gdRefCon;
+    /// Gd next GD.
+    GDHandle gdNextGD;
+    /// Gd rect.
+    Rect gdRect;
+    /// Gd mode.
+    SInt32 gdMode;
+    /// Gd CC bytes.
+    short gdCCBytes;
+    /// Gd CC depth.
+    short gdCCDepth;
+    /// Gd CCX data.
+    Handle gdCCXData;
+    /// Gd CCX mask.
+    Handle gdCCXMask;
+    /// Gd ext.
+    Handle gdExt;
+};
+
+/// The drag constraint type.
+typedef UInt16 DragConstraint;
+
+struct OpaqueWindowPtr;
+
+/// An opaque reference to a window ptr.
+typedef struct OpaqueWindowPtr *WindowPtr;
+
+struct OpaqueDialogPtr;
+
+/// An opaque reference to a dialog ptr.
+typedef struct OpaqueDialogPtr *DialogPtr;
+
+/// The window ref type.
+typedef WindowPtr WindowRef;
+
+/// The desc type type.
+typedef ResType DescType;
+
+struct OpaqueAEDataStorageType;
+
+/// An opaque reference to an AE data storage type.
+typedef struct OpaqueAEDataStorageType *AEDataStorageType;
+
+/// The AE data storage type.
+typedef AEDataStorageType *AEDataStorage;
+
+/// The layout of an AE desc.
+struct AEDesc {
+    /// Descriptor type.
+    DescType descriptorType;
+    /// Data handle.
+    AEDataStorage dataHandle;
+};
+
+/// The AE desc record.
+typedef struct AEDesc AEDesc;
+
+/// The AE desc list type.
+typedef AEDesc AEDescList;
+
+/// The AE record type.
+typedef AEDescList AERecord;
+
+/// The AE address desc type.
+typedef AEDesc AEAddressDesc;
+
+/// The apple event type.
+typedef AERecord AppleEvent;
+
+/// The AE transaction ID type.
+typedef SInt32 AETransactionID;
+
+/// The AE send priority type.
+typedef SInt16 AESendPriority;
+
+/// The AE send mode type.
+typedef SInt32 AESendMode;
+
+/// The callback signature for AE event handler.
+typedef OSErr (*AEEventHandlerProcPtr)(const AppleEvent *theAppleEvent, AppleEvent *reply, SRefCon handlerRefcon);
+
+/// A universal procedure pointer to an AE event handler callback.
+typedef AEEventHandlerProcPtr AEEventHandlerUPP;
+
+struct OpaqueCollection;
+
+/// An opaque reference to a collection.
+typedef struct OpaqueCollection *Collection;
+
+struct OpaqueIconRef;
+
+/// An opaque reference to an icon.
+typedef struct OpaqueIconRef *IconRef;
+
+/// The layout of an FS spec.
+struct FSSpec {
+    /// Hidden.
+    UInt8 hidden[70];
+};
+
+/// The FS spec record.
+typedef struct FSSpec FSSpec;
+
+/// The layout of a big endian u int 32.
+struct BigEndianUInt32 {
+    /// Big endian value.
+    UInt32 bigEndianValue;
+};
+
+/// The big endian u int 32 record.
+typedef struct BigEndianUInt32 BigEndianUInt32;
+
+/// The layout of a q elem.
+struct QElem {
+    /// Q link.
+    struct QElem *qLink;
+    /// Q type.
+    short qType;
+    /// Q data.
+    short qData[1];
+};
+
+/// The q elem record.
+typedef struct QElem QElem;
+
+/// A pointer to a q elem.
+typedef QElem *QElemPtr;
+
+/// The text encoding type.
+typedef UInt32 TextEncoding;
+
+/// A pointer to a uni char array.
+typedef UniChar *UniCharArrayPtr;
+
+/// The uni char array handle type.
+typedef UniCharArrayPtr *UniCharArrayHandle;
+
+/// The uni char array offset type.
+typedef unsigned long UniCharArrayOffset;
+
+struct __HIShape;
+
+/// The HI shape ref type.
+typedef const struct __HIShape *HIShapeRef;
+
+struct __CTFont;
+
+/// The CT font ref type.
+typedef const struct __CTFont *CTFontRef;
+
+/// The CT font UI font type type.
+typedef uint32_t CTFontUIFontType;
+
+struct __DCSDictionary;
+
+/// The DCS dictionary ref type.
+typedef const struct __DCSDictionary *DCSDictionaryRef;
+
+struct OpaqueATSUStyle;
+
+/// An opaque reference to an ATSU style.
+typedef struct OpaqueATSUStyle *ATSUStyle;
+
+/// The ATSU font feature type type.
+typedef UInt16 ATSUFontFeatureType;
+
+/// The ATSU font feature selector type.
+typedef UInt16 ATSUFontFeatureSelector;
+
+/// The ATSU font variation axis type.
+typedef FourCharCode ATSUFontVariationAxis;
+
+/// The ATSU font variation value type.
+typedef Fixed ATSUFontVariationValue;
+
+/// The layout of a component record.
+struct ComponentRecord {
+    /// Data.
+    long data[1];
+};
+
+/// The component record record.
+typedef struct ComponentRecord ComponentRecord;
+
+/// The component type.
+typedef ComponentRecord *Component;
+
+/// The layout of a component instance record.
+struct ComponentInstanceRecord {
+    /// Data.
+    long data[1];
+};
+
+/// The component instance record record.
+typedef struct ComponentInstanceRecord ComponentInstanceRecord;
+
+/// The component instance type.
+typedef ComponentInstanceRecord *ComponentInstance;
+
+/// The component result type.
+typedef SInt32 ComponentResult;
+
+/// The ATS font ref type.
+typedef UInt32 ATSFontRef;
+
+#pragma pack(pop)
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* !defined(__APPLE__) */
+
+#endif /* __HITOOLBOXPORTABLETYPES__ */
