@@ -47,7 +47,9 @@ What the library must keep to:
   `colorWithAlphaComponent:`, the `CGColor`, equality, hashing and
   description, the basic colors and the light-appearance system colors.
 - `UIScreen`: the main screen's size in points, scale, native bounds and
-  scale, as state a platform layer can configure.
+  scale, as state a platform layer can configure. Until it does, the screen
+  is what Mac Catalyst reports with no window scene, 960 by 600 points at
+  scale 2, and on iOS a phone's 390 by 844 points at scale 3.
 - `UIView`: `frame`, `bounds`, `center` and `transform` held by a `CALayer`
   (`layerClass` picks its class), the view's layer being its delegate with
   implicit animations off; `hidden`, `alpha`, `opaque`, `backgroundColor`,
@@ -211,6 +213,83 @@ What the library must keep to:
   whose view joins a window after its parent appeared. `preferredContentSize`
   and the content container callbacks are kept and forwarded, with no
   adaptation to size classes.
+- `UIApplication`'s remaining state: background tasks (identifiers from 1;
+  nothing suspends the app, so the time left is unlimited and a task expires
+  only through `_compatExpireBackgroundTasks`), the status bar as values
+  (style, hidden, orientation and a 20-point frame across the screen),
+  ignoring interaction events, the badge number, shake to edit, shortcut
+  items, supported orientations from the delegate or the `Info.plist`, the
+  old `openURL:`, and the lifecycle notifications. `UIApplicationMain` makes
+  the application (of the principal class) and the delegate, launches, and
+  runs the main run loop; `_compatLaunchWithDelegateClassName:info:` does the
+  same short of the run loop.
+- Scenes: `UIScene`, `UIWindowScene`, `UISceneSession`, `UISceneConfiguration`,
+  the connection and URL options, `UIOpenURLContext` and the activation
+  conditions. An app whose `Info.plist` has a scene manifest, or whose
+  delegate configures scenes, connects one window scene at launch (its class
+  and delegate class from the configuration), and every scene follows the
+  application to the foreground, active, inactive and background, telling its
+  delegate and posting the scene notifications. A window can be made for a
+  scene (`initWithWindowScene:`, `windowScene`). Destroying a session
+  disconnects its scene.
+- `UIDevice` (one device, an iPhone running iOS of the host's version until
+  `_compatConfigureWithModel:…` says otherwise; orientation as the platform
+  layer reports it, with notifications while asked for) and `UIScreen`'s
+  traits, brightness, overscan values, application frame and display links.
+- Traits: `UITraitCollection` with every built-in trait, merging, containing,
+  comparing, changed traits, the current collection per thread and
+  `performAsCurrentTraitCollection:`; the trait classes with their
+  identifiers, names and defaults; programs' own traits through the
+  `CGFloat`, `NSInteger` and object methods; the content size category
+  functions.
+- `UIColor`: dynamic colors (`colorWithDynamicProvider:`,
+  `resolvedColorWithTraitCollection:`; a dynamic color reads the current
+  traits wherever its components are needed), the system and semantic colors
+  (label, link, separator, background, grouped background, fill, text and the
+  system tints) with the light, dark and high-contrast values the system's
+  Mac Catalyst UIKit gives, pattern colors drawn as Core Graphics patterns,
+  and named colors registered by the program (`_compatRegisterColor:named:`).
+- `UIImage` from files and data through Image I/O (`imageWithData:`,
+  `imageWithContentsOfFile:`, the orientation the data records, the scale a
+  file's `@2x` name gives), PNG and JPEG encoding, `imageNamed:` that falls
+  back to the main bundle's files (the best `@Nx` and `~iphone`/`~ipad`
+  variant for the screen), and `UIImageConfiguration` and
+  `UIImageSymbolConfiguration` as values. System symbols are not built in:
+  `systemImageNamed:` gives an image the program registered
+  (`_compatRegisterSystemImage:named:`), else nil.
+- `UIImageView`: the image, or the highlighted image while highlighted, in
+  the layer's contents at the image's scale, with the content mode turned
+  into the layer's gravity (which view drawing now follows); the image's
+  size as the view's fitting and intrinsic size; template images painted in
+  the tint color, which comes from the superviews when not set; animation
+  images shown in turn on a main run loop timer, a thirtieth of a second each
+  unless a duration is set, for the repeat count or until stopped. Symbol
+  effects are not written.
+- `UIAlertController` and `UIAlertAction` as values: title, message, style,
+  severity, buttons in the order added, one cancel button, a preferred
+  button that must be one of them, and text fields for alerts only, with the
+  system's exception messages. Nothing draws an alert: a platform layer shows
+  it and reports the choice through `_compatChooseAction:`, which dismisses
+  the alert and runs the button's block.
+- `UIPasteboard`, kept in the process: the general pasteboard, named and
+  unique ones, items of typed values, the change count and change
+  notifications, and strings, URLs, images and colors as items of UIKit's
+  types. Nothing reaches the system's pasteboard, so other apps do not see
+  what is copied; item providers and pattern detection are not written.
+- Nibs and storyboards: `UINib`, `-[NSBundle loadNibNamed:owner:options:]`
+  and `UIStoryboard` read compiled nibs and storyboards (NIBArchive, and the
+  keyed archives of older apps), make their objects through
+  `-initWithCoder:` with a `UINibDecoder`, stand File's Owner and the
+  placeholders in, set runtime attributes, connect outlets, outlet
+  collections and actions, send `-awakeFromNib` and show the visible
+  windows, in the system's order. Storyboards instantiate controllers by
+  identifier, with creator blocks, and give them their storyboard and
+  segues; `UIStoryboardSegue` and `-performSegueWithIdentifier:sender:`
+  prepare and perform presentation, show and embed segues and custom
+  segue classes. `NSCoder`'s geometry coding writes and reads the
+  system's strings. Views and controllers decode only as far as their own
+  `-initWithCoder:` goes, which is not written for `UIView` and
+  `UIViewController` yet; unwind segues are not made.
 
 - `UIControl`: enabled, selected and highlighted state, content alignments,
   touch tracking (begin, continue, end, cancel, touch inside), targets and
@@ -352,10 +431,13 @@ Against the SDK's declarations (`Scripts/abi-inventory`), what is left:
 
 ## Missing
 
-Everything else: `UIWindowLevel` constants, `UIScene` and `UIWindowScene`
-(a window has no scene, and `UIApplication` has no scenes, background tasks,
-status bar, notifications or `UIApplicationMain`), `UIScreen`'s modes,
-brightness and coordinate space, snapshots of a part of a view,
+Everything else: `UIWindowLevel` constants, a second scene (requests for one
+are refused unless the manifest allows several, and the platform layer has no
+way to ask), scene storyboards, state restoration, remote and local
+notifications (registering for remote ones fails with a Cocoa error; old local
+notifications are kept, never shown), alternate icons, battery and proximity
+(unknown and off), geometry requests of a window scene (refused), `UIScreen`'s
+modes and coordinate space, snapshots of a part of a view,
 compositing of layer borders, shadows, masks, 3D transforms and sublayers that
 are not views, `initWithCoder:`; presses (`UIPress`, `UIPressesEvent`) and the press
 methods of `UIResponder`; `UISearchBar.searchTextField` (it needs
@@ -365,18 +447,17 @@ split view gestures and display mode button actions, the More controller's
 list and customizing sheet, large titles,
 search bars in navigation bars, scroll edge tracking for bar appearances,
 tab transitions, interactive and percent-driven
-transitions, transition coordinators, adaptive presentation, nibs and
-storyboards, rotation; gesture
+transitions, transition coordinators, adaptive presentation, loading a
+controller's view from its nib, rotation; gesture
 recognizers other than tap, long press, pan, pinch, rotation, swipe and
 screen edge pan (hover, for one), `allowedTouchTypes`, press and event delegate
-callbacks, and tap counts of a long press; `UIColor`'s dynamic and
-trait-dependent colors, pattern and named colors,
-`resolvedColorWithTraitCollection:`, and the label, background, fill and
-separator colors; `UIFont`'s font descriptors, text styles and Dynamic Type,
+callbacks, and tap counts of a long press; trait change registration and trait overrides of views and controllers;
+colors and images from compiled asset catalogs; `UIFont`'s font descriptors, text styles and Dynamic Type,
 and the `UIFont.Weight` constants as symbols (they are
-header constants); image decoding and encoding (`imageWithData:`,
-`imageWithContentsOfFile:`, `UIImagePNGRepresentation`), asset catalogs, symbol
-and animated images; PDF renderers; wide color in renderers (the range is kept);
+header constants); symbol images drawn by the system, animated images (`animatedImageWithImages:duration:`);
+the system pasteboard, the drawing of alerts, alert views and action sheets; menus,
+commands, key commands, the menu builder and context menu interactions;
+unwind segues; PDF renderers; wide color in renderers (the range is kept);
 the template color of a context whose fill color was set through Core Graphics
 and not `UIColor`; text attributes other than those listed, shrinking text to
 fit; key commands and menu building, input views and text
@@ -407,7 +488,7 @@ text is a few percent narrower; a truncated line ends at a different letter.
 
 ## Portable Swift module
 
-The new UIKitPrivate module contains the portable autoresizing arithmetic used by UIView, and the bars' arithmetic: bar heights, navigation bar layout and back-button title fitting, toolbar spacing, tab placement and the More tab, the choice of a bar's appearance, background configurations, navigation stack changes, split view columns and search bar layout. Other UIKit implementation areas still need extraction.
+The new UIKitPrivate module contains the portable autoresizing arithmetic used by UIView, the application, scene and trait models: background tasks, the status bar, orientation masks, the scene manifest and lifecycle steps, trait values and their descriptions, the system color palette, image file lookup and symbol configuration values, alert rules, the in-process pasteboard store, and the nib archive reader with its root lists, connections and storyboard information; and the bars' arithmetic: bar heights, navigation bar layout and back-button title fitting, toolbar spacing, tab placement and the More tab, the choice of a bar's appearance, background configurations, navigation stack changes, split view columns and search bar layout. Other UIKit implementation areas still need extraction.
 
 It also holds the controls' value logic: event masks and target tables,
 touch tracking, value ranges and stepping, per-state value tables, slider
