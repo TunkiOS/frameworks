@@ -120,4 +120,13 @@
 #import <UIKit/UITextView.h>
 #import <UIKit/UIRefreshControl.h>
 #import <UIKit/UIPageControl.h>
+#import <UIKit/UIMenuLeaf.h>
+#import <UIKit/UIMenuDisplayPreferences.h>
+#import <UIKit/UIMenu.h>
+#import <UIKit/UICommand.h>
+#import <UIKit/UIKeyCommand.h>
+#import <UIKit/UIMenuSystem.h>
+#import <UIKit/UIMenuBuilder.h>
+#import <UIKit/UIContextMenuConfiguration.h>
+#import <UIKit/UIContextMenuInteraction.h>
 #import <UIKit/UIKitDeclared.h>
