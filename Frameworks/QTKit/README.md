@@ -16,18 +16,50 @@ its headers. This one is built for x86_64 and arm64, with headers of its own.
 - Four-character codes (`QTUtilities.h`).
 - Every exported constant.
 
+- Movies, tracks and media (`QTMovie`, `QTTrack`, `QTMedia`): opening files, addresses and
+  memory, playing with sound, editing, chapters, metadata, pictures at any time, and saving
+  as QuickTime, MPEG-4, 3GPP, AVI, WAVE and AIFF-C files.
+
 The logic is in `QTKitPrivate`, which builds and is tested on Linux.
+
+## The engine
+
+Movies are read, decoded, edited and written by
+[Media](https://github.com/PureSwift/Media) (MIT license), a Swift package over
+[FFmpeg](https://ffmpeg.org), whose libraries are linked dynamically and not part of this
+repository. FFmpeg is under the LGPL 2.1 or later, or the GPL when it is built with the
+parts that need it, as Homebrew's is. Whoever ships QTKit with FFmpeg has to follow the
+license of the build they ship.
+
+`brew install pkgconf ffmpeg` has what a build needs on macOS. A build for the other
+architecture links stubs of the libraries (`Scripts/library-stubs.sh`). On Linux it is the
+`libav*-dev`, `libsw*-dev` and `pkg-config` packages. Builds for iOS and Mac Catalyst leave
+QTKit out and need none of it.
 
 ## What does not
 
-- **Movies, tracks and media, the movie view and layer, and export** are declared, and each
-  member stops the program when it is called. They are in `Sources/*Placeholders.m`.
+- **The movie view and layer, export sessions, compression options and the modernizer** are
+  declared, and each member stops the program when it is called. They are in `Sources/*Placeholders.m`.
 - **Capture** (`QTCapture…`) is the same, and is not planned.
 - **Exports without a declaration**: 311 symbols and 30 classes that the system's library
   exports but no header declares, in `Sources/Undeclared.m`. The constants have the values
   observed in the system's library on macOS 27. Seven that it leaves without a value are
   nil here too. The functions stop the program, and the classes have their superclass and
   nothing more.
+
+Of movies, these are left out, or are not as they were in QuickTime:
+
+- Still images are not opened, and Flash, sprites, QuickTime VR and other interactive media
+  do not play. The delegate is not asked for external movies or to open links.
+- Files are always written with their media in them. `QTMovieExportSettings` and
+  `QTMovieExportManufacturer`, which are for QuickTime's export components, are ignored.
+- Images are added as JPEG, H.264, HEVC or MPEG-4 video. Any other codec asked for becomes
+  JPEG.
+- Playing backward is silent, and sound always keeps its pitch at other rates.
+- The track that chapters are for cannot be chosen.
+- A movie that was opened with artwork keeps it only in the MPEG-4 types.
+- `QTMoviePlaysAllFramesAttribute`, `QTMovieAutoAlternatesAttribute` and
+  `QTMovieIsActiveAttribute` are remembered and change nothing.
 
 ## Choices
 
@@ -38,6 +70,10 @@ Where nothing says what a function does, and the system's no longer answers:
 - Converting a time to another scale rounds to the nearest unit.
 - An indefinite time is later than every other, and equal to another indefinite one.
 - An archived time is its fields, as big-endian 64-bit integers.
+- Addresses on a network are read on a thread of their own, unless the attributes forbid it.
+  Files and memory are read before the initializer returns, unless they ask otherwise.
+- `movieFileTypes:` lists the files the engine opens, not all those QuickTime did.
+- An archived movie is the file it would be saved as.
 - `dataRefData` of a reference to memory is that memory's contents.
 
 ## Checking
@@ -50,5 +86,5 @@ Scripts/check-framework-exports.sh QTKit .build/qtkit-x86_64/QTKit.framework
 ```
 
 `test-qtkit.sh` runs the same checks on the system's library, for what that one still
-answers. The last command compares the exported symbols with the SDK's stub: none are
+answers. It makes its own movies. The last command compares the exported symbols with the SDK's stub: none are
 missing and none are extra.
