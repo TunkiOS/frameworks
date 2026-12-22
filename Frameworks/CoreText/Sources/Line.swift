@@ -37,14 +37,14 @@ final class NativeLine: NSObject {
         for run in runs { run.drawBackground(in: context) }
         var hasLines = false
         for run in runs {
-            run.draw(run.run.glyphs.indices, in: context)
+            run.draw(run.run.glyphs.indices, in: context, movesPlaces: false)
             if run.drawLines(in: context) { hasLines = true }
         }
         // QUIRK: the text position is then at the line's end, but where it was if lines were drawn under or through the text. Observed on
         // macOS 27.0.1 with 24 lines drawn in a bitmap; checkDrawing pins it.
         guard !hasLines else { return }
-        let matrix = OptionalGraphics.textMatrix(context)
-        OptionalGraphics.setTextPosition(context, CGPoint(x: line.width, y: 0).applying(matrix))
+        let place = context.textPlace
+        context.moveText(to: CGPoint(x: place.x + line.width, y: place.y))
     }
 }
 
@@ -123,7 +123,8 @@ public func lineImageBounds(_ reference: OpaquePointer?, _ context: OpaquePointe
 
 func imageBounds(_ bounds: GlyphBounds?, in context: OpaquePointer?) -> CGRect {
     guard let bounds else { return .zero }
-    return CGRect(bounds).applying(graphicsContext(context).map(OptionalGraphics.textMatrix) ?? .identity)
+    let place = graphicsContext(context)?.textPlace ?? .zero
+    return CGRect(bounds).offsetBy(dx: place.x, dy: place.y)
 }
 
 /// The place in the string nearest to a place in the line; kCFNotFound for an empty line.
