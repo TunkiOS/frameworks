@@ -6,10 +6,64 @@ import ObjectiveC
 
 @objc(NSDeprecated) @implementation
 extension NSPrinter {
-    /// No printer description tables are read.
-    @objc(statusForTable:) func status(forTable tableName: String) -> NSPrinter.TableStatus { .notFound }
-    /// No printer description tables are read.
-    @objc(isKey:inTable:) func isKey(_ key: String?, inTable table: String) -> Bool { false }
+    /// The printer's description when the table is the PPD one.
+    @nonobjc private final func table(_ name: String) -> PrinterDescription? {
+        name == "PPD" ? printerDescription : nil
+    }
+
+    /// OK for the PPD table of a printer that has a description.
+    @objc(statusForTable:) func status(forTable tableName: String) -> NSPrinter.TableStatus {
+        table(tableName) != nil ? .OK : .notFound
+    }
+
+    /// Whether the description has the key.
+    @objc(isKey:inTable:) func isKey(_ key: String?, inTable table: String) -> Bool {
+        guard let key else { return false }
+        return self.table(table)?.contains(key) ?? false
+    }
+
+    /// Whether the value is True or a number other than zero.
+    @objc(booleanForKey:inTable:) func boolean(forKey key: String?, inTable table: String) -> Bool {
+        guard let key else { return false }
+        return self.table(table)?.flag(for: key) ?? false
+    }
+
+    /// The value's leading number.
+    @objc(floatForKey:inTable:) func float(forKey key: String?, inTable table: String) -> Float {
+        guard let key else { return 0 }
+        return Float(self.table(table)?.number(for: key) ?? 0)
+    }
+
+    /// The value's leading whole number.
+    @objc(intForKey:inTable:) func int(forKey key: String?, inTable table: String) -> Int32 {
+        guard let key else { return 0 }
+        return Int32(clamping: Int(self.table(table)?.number(for: key) ?? 0))
+    }
+
+    /// The value's four numbers as a rectangle.
+    @objc(rectForKey:inTable:) func rect(forKey key: String?, inTable table: String) -> NSRect {
+        guard let key, let numbers = self.table(table)?.numbers(for: key), numbers.count == 4 else { return .zero }
+        return NSRect(x: numbers[0], y: numbers[1], width: numbers[2], height: numbers[3])
+    }
+
+    /// The value's two numbers as a size.
+    @objc(sizeForKey:inTable:) func size(forKey key: String?, inTable table: String) -> NSSize {
+        guard let key, let numbers = self.table(table)?.numbers(for: key), numbers.count == 2 else { return .zero }
+        return NSSize(width: numbers[0], height: numbers[1])
+    }
+
+    /// The value of the plain entry.
+    @objc(stringForKey:inTable:) func string(forKey key: String?, inTable table: String) -> String? {
+        guard let key else { return nil }
+        return self.table(table)?.string(for: key)
+    }
+
+    /// The options of the key, or its value.
+    @objc(stringListForKey:inTable:) func stringList(forKey key: String?, inTable table: String) -> [Any]? {
+        guard let key else { return nil }
+        return self.table(table)?.strings(for: key)
+    }
+
     /// The whole of the paper.
     @objc(imageRectForPaper:) func imageRect(forPaper paperName: String?) -> NSRect {
         guard let paperName else { return .zero }
@@ -17,8 +71,8 @@ extension NSPrinter {
     }
     /// Not known.
     @objc func acceptsBinary() -> Bool { false }
-    /// Not known.
-    @objc func isColor() -> Bool { false }
+    /// The description's ColorDevice entry.
+    @objc func isColor() -> Bool { printerDescription?.flag(for: "ColorDevice") ?? false }
     /// Not known.
     @objc(isFontAvailable:) func isFontAvailable(_ faceName: String?) -> Bool { false }
     /// Not known.
