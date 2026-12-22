@@ -50,19 +50,19 @@ extension UIContentSizeCategory {
   }
   /// Orders categories from smallest to largest.
   public static func < (left: UIContentSizeCategory, right: UIContentSizeCategory) -> Swift.Bool {
-    Foundation.ComparisonResult(rawValue: __UIContentSizeCategoryCompareToCategory(left, right)) == .orderedAscending
+    __UIContentSizeCategoryCompareToCategory(left, right) == .orderedAscending
   }
   /// Orders categories from smallest to largest.
   public static func <= (left: UIContentSizeCategory, right: UIContentSizeCategory) -> Swift.Bool {
-    Foundation.ComparisonResult(rawValue: __UIContentSizeCategoryCompareToCategory(left, right)) != .orderedDescending
+    __UIContentSizeCategoryCompareToCategory(left, right) != .orderedDescending
   }
   /// Orders categories from smallest to largest.
   public static func > (left: UIContentSizeCategory, right: UIContentSizeCategory) -> Swift.Bool {
-    Foundation.ComparisonResult(rawValue: __UIContentSizeCategoryCompareToCategory(left, right)) == .orderedDescending
+    __UIContentSizeCategoryCompareToCategory(left, right) == .orderedDescending
   }
   /// Orders categories from smallest to largest.
   public static func >= (left: UIContentSizeCategory, right: UIContentSizeCategory) -> Swift.Bool {
-    Foundation.ComparisonResult(rawValue: __UIContentSizeCategoryCompareToCategory(left, right)) != .orderedAscending
+    __UIContentSizeCategoryCompareToCategory(left, right) != .orderedAscending
   }
 }
 @available(swift 4)

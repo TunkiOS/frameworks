@@ -8,7 +8,7 @@ import UIKitPrivate
 private func builtIn(_ name: String) -> TraitDefinition { BuiltInTraits.definition("UITrait" + name)! }
 
 @objc @implementation
-extension UITraitUserInterfaceIdiom {
+extension __UITraitUserInterfaceIdiom {
     @objc class var identifier: String { builtIn("UserInterfaceIdiom").identifier }
     @objc class var name: String { builtIn("UserInterfaceIdiom").name }
     @objc class var affectsColorAppearance: Bool { builtIn("UserInterfaceIdiom").affectsColorAppearance }
@@ -19,7 +19,7 @@ extension UITraitUserInterfaceIdiom {
 }
 
 @objc @implementation
-extension UITraitUserInterfaceStyle {
+extension __UITraitUserInterfaceStyle {
     @objc class var identifier: String { builtIn("UserInterfaceStyle").identifier }
     @objc class var name: String { builtIn("UserInterfaceStyle").name }
     @objc class var affectsColorAppearance: Bool { builtIn("UserInterfaceStyle").affectsColorAppearance }
@@ -30,7 +30,7 @@ extension UITraitUserInterfaceStyle {
 }
 
 @objc @implementation
-extension UITraitLayoutDirection {
+extension __UITraitLayoutDirection {
     @objc class var identifier: String { builtIn("LayoutDirection").identifier }
     @objc class var name: String { builtIn("LayoutDirection").name }
     @objc class var affectsColorAppearance: Bool { builtIn("LayoutDirection").affectsColorAppearance }
@@ -41,7 +41,7 @@ extension UITraitLayoutDirection {
 }
 
 @objc @implementation
-extension UITraitDisplayScale {
+extension __UITraitDisplayScale {
     @objc class var identifier: String { builtIn("DisplayScale").identifier }
     @objc class var name: String { builtIn("DisplayScale").name }
     @objc class var affectsColorAppearance: Bool { builtIn("DisplayScale").affectsColorAppearance }
@@ -52,7 +52,7 @@ extension UITraitDisplayScale {
 }
 
 @objc @implementation
-extension UITraitHorizontalSizeClass {
+extension __UITraitHorizontalSizeClass {
     @objc class var identifier: String { builtIn("HorizontalSizeClass").identifier }
     @objc class var name: String { builtIn("HorizontalSizeClass").name }
     @objc class var affectsColorAppearance: Bool { builtIn("HorizontalSizeClass").affectsColorAppearance }
@@ -63,7 +63,7 @@ extension UITraitHorizontalSizeClass {
 }
 
 @objc @implementation
-extension UITraitVerticalSizeClass {
+extension __UITraitVerticalSizeClass {
     @objc class var identifier: String { builtIn("VerticalSizeClass").identifier }
     @objc class var name: String { builtIn("VerticalSizeClass").name }
     @objc class var affectsColorAppearance: Bool { builtIn("VerticalSizeClass").affectsColorAppearance }
@@ -74,7 +74,7 @@ extension UITraitVerticalSizeClass {
 }
 
 @objc @implementation
-extension UITraitForceTouchCapability {
+extension __UITraitForceTouchCapability {
     @objc class var identifier: String { builtIn("ForceTouchCapability").identifier }
     @objc class var name: String { builtIn("ForceTouchCapability").name }
     @objc class var affectsColorAppearance: Bool { builtIn("ForceTouchCapability").affectsColorAppearance }
@@ -85,7 +85,7 @@ extension UITraitForceTouchCapability {
 }
 
 @objc @implementation
-extension UITraitPreferredContentSizeCategory {
+extension __UITraitPreferredContentSizeCategory {
     @objc class var identifier: String { builtIn("PreferredContentSizeCategory").identifier }
     @objc class var name: String { builtIn("PreferredContentSizeCategory").name }
     @objc class var affectsColorAppearance: Bool { builtIn("PreferredContentSizeCategory").affectsColorAppearance }
@@ -96,7 +96,7 @@ extension UITraitPreferredContentSizeCategory {
 }
 
 @objc @implementation
-extension UITraitDisplayGamut {
+extension __UITraitDisplayGamut {
     @objc class var identifier: String { builtIn("DisplayGamut").identifier }
     @objc class var name: String { builtIn("DisplayGamut").name }
     @objc class var affectsColorAppearance: Bool { builtIn("DisplayGamut").affectsColorAppearance }
@@ -107,7 +107,7 @@ extension UITraitDisplayGamut {
 }
 
 @objc @implementation
-extension UITraitAccessibilityContrast {
+extension __UITraitAccessibilityContrast {
     @objc class var identifier: String { builtIn("AccessibilityContrast").identifier }
     @objc class var name: String { builtIn("AccessibilityContrast").name }
     @objc class var affectsColorAppearance: Bool { builtIn("AccessibilityContrast").affectsColorAppearance }
@@ -118,7 +118,7 @@ extension UITraitAccessibilityContrast {
 }
 
 @objc @implementation
-extension UITraitUserInterfaceLevel {
+extension __UITraitUserInterfaceLevel {
     @objc class var identifier: String { builtIn("UserInterfaceLevel").identifier }
     @objc class var name: String { builtIn("UserInterfaceLevel").name }
     @objc class var affectsColorAppearance: Bool { builtIn("UserInterfaceLevel").affectsColorAppearance }
@@ -129,7 +129,7 @@ extension UITraitUserInterfaceLevel {
 }
 
 @objc @implementation
-extension UITraitLegibilityWeight {
+extension __UITraitLegibilityWeight {
     @objc class var identifier: String { builtIn("LegibilityWeight").identifier }
     @objc class var name: String { builtIn("LegibilityWeight").name }
     @objc class var affectsColorAppearance: Bool { builtIn("LegibilityWeight").affectsColorAppearance }
@@ -140,7 +140,7 @@ extension UITraitLegibilityWeight {
 }
 
 @objc @implementation
-extension UITraitActiveAppearance {
+extension __UITraitActiveAppearance {
     @objc class var identifier: String { builtIn("ActiveAppearance").identifier }
     @objc class var name: String { builtIn("ActiveAppearance").name }
     @objc class var affectsColorAppearance: Bool { builtIn("ActiveAppearance").affectsColorAppearance }
@@ -151,7 +151,7 @@ extension UITraitActiveAppearance {
 }
 
 @objc @implementation
-extension UITraitToolbarItemPresentationSize {
+extension __UITraitToolbarItemPresentationSize {
     @objc class var identifier: String { builtIn("ToolbarItemPresentationSize").identifier }
     @objc class var name: String { builtIn("ToolbarItemPresentationSize").name }
     @objc class var affectsColorAppearance: Bool { builtIn("ToolbarItemPresentationSize").affectsColorAppearance }
@@ -162,7 +162,7 @@ extension UITraitToolbarItemPresentationSize {
 }
 
 @objc @implementation
-extension UITraitImageDynamicRange {
+extension __UITraitImageDynamicRange {
     @objc class var identifier: String { builtIn("ImageDynamicRange").identifier }
     @objc class var name: String { builtIn("ImageDynamicRange").name }
     @objc class var affectsColorAppearance: Bool { builtIn("ImageDynamicRange").affectsColorAppearance }
@@ -173,7 +173,7 @@ extension UITraitImageDynamicRange {
 }
 
 @objc @implementation
-extension UITraitTypesettingLanguage {
+extension __UITraitTypesettingLanguage {
     @objc class var identifier: String { builtIn("TypesettingLanguage").identifier }
     @objc class var name: String { builtIn("TypesettingLanguage").name }
     @objc class var defaultValue: (any NSObjectProtocol)? {
@@ -207,7 +207,7 @@ extension __UITraitHDRHeadroomUsageLimit {
 
 @available(iOS 26.0, macCatalyst 26.0, *)
 @objc @implementation
-extension UITraitResolvesNaturalAlignmentWithBaseWritingDirection {
+extension __UITraitResolvesNaturalAlignmentWithBaseWritingDirection {
     @objc class var identifier: String { builtIn("ResolvesNaturalAlignmentWithBaseWritingDirection").identifier }
     @objc class var name: String { builtIn("ResolvesNaturalAlignmentWithBaseWritingDirection").name }
     @objc class var affectsColorAppearance: Bool { builtIn("ResolvesNaturalAlignmentWithBaseWritingDirection").affectsColorAppearance }

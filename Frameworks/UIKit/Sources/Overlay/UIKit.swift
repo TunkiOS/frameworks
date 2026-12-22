@@ -14,53 +14,69 @@ import _SwiftConcurrencyShims
 @available(iOS 17.0, tvOS 17.0, *)
 @available(watchOS, unavailable)
 extension UITraitCollection {
+  /// The value of a trait in this collection, or its default.
   public subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition {
-    get { fatalError("not implemented") }
+    get { _UITraitAccess.value(trait, in: self) }
   }
+  /// The value of a trait in this collection, or its default.
   public subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition, T.Value == CoreFoundation.CGFloat {
-    get { fatalError("not implemented") }
+    get { _UITraitAccess.number(trait, in: self).map { CoreFoundation.CGFloat($0) } ?? T.defaultValue }
   }
+  /// The value of a trait in this collection, or its default.
   public subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition, T.Value == CoreFoundation.CGFloat? {
-    get { fatalError("not implemented") }
+    get { _UITraitAccess.number(trait, in: self).map { CoreFoundation.CGFloat($0) } ?? T.defaultValue }
   }
+  /// The value of a trait in this collection, or its default.
   public subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition, T.Value == Swift.Double {
-    get { fatalError("not implemented") }
+    get { _UITraitAccess.number(trait, in: self) ?? T.defaultValue }
   }
+  /// The value of a trait in this collection, or its default.
   public subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition, T.Value == Swift.Double? {
-    get { fatalError("not implemented") }
+    get { _UITraitAccess.number(trait, in: self) ?? T.defaultValue }
   }
+  /// The value of a trait in this collection, or its default.
   public subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition, T.Value == Swift.Int {
-    get { fatalError("not implemented") }
+    get { _UITraitAccess.number(trait, in: self).map { Swift.Int($0) } ?? T.defaultValue }
   }
+  /// The value of a trait in this collection, or its default.
   public subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition, T.Value == Swift.Int? {
-    get { fatalError("not implemented") }
+    get { _UITraitAccess.number(trait, in: self).map { Swift.Int($0) } ?? T.defaultValue }
   }
+  /// The value of a trait in this collection, or its default.
   public subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition, T.Value == Swift.Bool {
-    get { fatalError("not implemented") }
+    get { _UITraitAccess.number(trait, in: self).map { $0 != 0 } ?? T.defaultValue }
   }
+  /// The value of a trait in this collection, or its default.
   public subscript<T>(trait: T.Type) -> T.Value where T : UIKit._UICustomRawRepresentableTraitDefinition {
-    get { fatalError("not implemented") }
+    get { _UITraitAccess.custom(trait, in: self) }
   }
+  /// The value of a trait in this collection, or its default.
   public subscript<T>(trait: T.Type) -> T.Value where T : UIKit._UICustomRawRepresentableTraitDefinition, T._CustomRawValue == CoreFoundation.CGFloat {
-    get { fatalError("not implemented") }
+    get { _UITraitAccess.number(trait, in: self).flatMap { T._value(from: CoreFoundation.CGFloat($0)) } ?? T.defaultValue }
   }
+  /// The value of a trait in this collection, or its default.
   public subscript<T>(trait: T.Type) -> T.Value where T : UIKit._UICustomRawRepresentableTraitDefinition, T._CustomRawValue == Swift.Double {
-    get { fatalError("not implemented") }
+    get { _UITraitAccess.number(trait, in: self).flatMap { T._value(from: $0) } ?? T.defaultValue }
   }
+  /// The value of a trait in this collection, or its default.
   public subscript<T>(trait: T.Type) -> T.Value where T : UIKit._UICustomRawRepresentableTraitDefinition, T._CustomRawValue == Swift.Int {
-    get { fatalError("not implemented") }
+    get { _UITraitAccess.number(trait, in: self).flatMap { T._value(from: Swift.Int($0)) } ?? T.defaultValue }
   }
+  /// The value of a trait in this collection, or its default.
   public subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition, T.Value : Swift.RawRepresentable {
-    get { fatalError("not implemented") }
+    get { _UITraitAccess.raw(trait, in: self) }
   }
+  /// The value of a trait in this collection, or its default.
   public subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition, T.Value : Swift.RawRepresentable, T.Value.RawValue == CoreFoundation.CGFloat {
-    get { fatalError("not implemented") }
+    get { _UITraitAccess.number(trait, in: self).flatMap { T.Value(rawValue: CoreFoundation.CGFloat($0)) } ?? T.defaultValue }
   }
+  /// The value of a trait in this collection, or its default.
   public subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition, T.Value : Swift.RawRepresentable, T.Value.RawValue == Swift.Double {
-    get { fatalError("not implemented") }
+    get { _UITraitAccess.number(trait, in: self).flatMap { T.Value(rawValue: $0) } ?? T.defaultValue }
   }
+  /// The value of a trait in this collection, or its default.
   public subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition, T.Value : Swift.RawRepresentable, T.Value.RawValue == Swift.Int {
-    get { fatalError("not implemented") }
+    get { _UITraitAccess.number(trait, in: self).flatMap { T.Value(rawValue: Swift.Int($0)) } ?? T.defaultValue }
   }
   public func replacing<T>(_ trait: T.Type, value: T.Value) -> UITraitCollection where T : UIKit.UITraitDefinition { fatalError("not implemented") }
   public func replacing<T>(_ trait: T.Type, value: T.Value) -> UITraitCollection where T : UIKit.UITraitDefinition, T.Value == CoreFoundation.CGFloat { fatalError("not implemented") }
@@ -95,14 +111,31 @@ extension UITraitCollection {
   convenience public init<T>(_ trait: T.Type, value: T.Value) where T : UIKit.UITraitDefinition, T.Value : Swift.RawRepresentable, T.Value.RawValue == Swift.Double { fatalError("not implemented") }
   convenience public init<T>(_ trait: T.Type, value: T.Value) where T : UIKit.UITraitDefinition, T.Value : Swift.RawRepresentable, T.Value.RawValue == Swift.Int { fatalError("not implemented") }
   public typealias TraitMutations = (_ mutableTraits: inout any UIKit.UIMutableTraits) -> Swift.Void
-  convenience public init(mutations: UITraitCollection.TraitMutations) { fatalError("not implemented") }
-  public func modifyingTraits(_ mutations: UITraitCollection.TraitMutations) -> UITraitCollection { fatalError("not implemented") }
-  public func changedTraits(from traitCollection: UITraitCollection?) -> [UIKit.UITrait] { fatalError("not implemented") }
-  public static var systemTraitsAffectingColorAppearance: [UIKit.UITrait] {
-    get { fatalError("not implemented") }
+  /// A collection of the values a block sets.
+  convenience public init(mutations: UITraitCollection.TraitMutations) {
+    self.init(traitsFrom: [UITraitCollection.__traitCollection { traits in
+      var mutable: any UIKit.UIMutableTraits = _UIMutableTraitsBridge(storage: _UIObjCMutableTraits(traits: traits))
+      mutations(&mutable)
+    }])
   }
+  /// A copy with the values a block sets laid over this collection's.
+  public func modifyingTraits(_ mutations: UITraitCollection.TraitMutations) -> UITraitCollection {
+    __modifyingTraits { traits in
+      var mutable: any UIKit.UIMutableTraits = _UIMutableTraitsBridge(storage: _UIObjCMutableTraits(traits: traits))
+      mutations(&mutable)
+    }
+  }
+  /// The system traits whose values differ from another collection's.
+  public func changedTraits(from traitCollection: UITraitCollection?) -> [UIKit.UITrait] {
+    _UISystemTraits.types(of: __changedTraits(from: traitCollection).map { $0.base })
+  }
+  /// The system traits whose changes can change how dynamic colors look.
+  public static var systemTraitsAffectingColorAppearance: [UIKit.UITrait] {
+    get { _UISystemTraits.types(of: __systemTraitsAffectingColorAppearance.map { $0 as Any }) }
+  }
+  /// The system traits whose changes can change which image an asset gives.
   public static var systemTraitsAffectingImageLookup: [UIKit.UITrait] {
-    get { fatalError("not implemented") }
+    get { _UISystemTraits.types(of: __systemTraitsAffectingImageLookup.map { $0 as Any }) }
   }
 }
 @available(iOS 26.0, tvOS 26.0, visionOS 26.0, *)
@@ -1222,7 +1255,7 @@ public struct UISceneSessionActivationRequest : Swift.Hashable {
     get { fatalError("not implemented") }
     set { fatalError("not implemented") }
   }
-  public init(role: UISceneSession.Role = UISceneSession.Role(rawValue: UIWindowSceneSessionRoleApplication), userActivity: Foundation.NSUserActivity? = nil, options: UIScene.ActivationRequestOptions? = nil) { fatalError("not implemented") }
+  public init(role: UISceneSession.Role = .windowApplication, userActivity: Foundation.NSUserActivity? = nil, options: UIScene.ActivationRequestOptions? = nil) { fatalError("not implemented") }
   public init(session: UISceneSession, userActivity: Foundation.NSUserActivity? = nil, options: UIScene.ActivationRequestOptions? = nil) { fatalError("not implemented") }
   public static func == (a: UIKit.UISceneSessionActivationRequest, b: UIKit.UISceneSessionActivationRequest) -> Swift.Bool { fatalError("not implemented") }
   public func hash(into hasher: inout Swift.Hasher) { fatalError("not implemented") }
@@ -3334,26 +3367,38 @@ extension UIViewController.Transition.ZoomOptions {
 @available(iOS 17.0, tvOS 17.0, *)
 @available(watchOS, unavailable)
 extension UITraitCollection {
+  /// The language text is set in; nil when none is given.
   public var typesettingLanguage: Foundation.Locale.Language? {
-    get { fatalError("not implemented") }
+    get { __typesettingLanguage.isEmpty ? nil : Foundation.Locale.Language(identifier: __typesettingLanguage) }
   }
-  convenience public init(typesettingLanguage: Foundation.Locale.Language?) { fatalError("not implemented") }
+  /// A collection with only the typesetting language given.
+  convenience public init(typesettingLanguage: Foundation.Locale.Language?) {
+    self.init(traitsFrom: [UITraitCollection.__traitCollection(typesettingLanguage: UITraitTypesettingLanguage._customRawValue(for: typesettingLanguage) ?? "")])
+  }
 }
 @available(iOS 26.0, tvOS 26.0, visionOS 26.0, *)
 @available(watchOS, unavailable)
 extension UITraitCollection {
+  /// Whether natural text alignment follows the base writing direction.
   public var resolvesNaturalAlignmentWithBaseWritingDirection: Swift.Bool {
-    get { fatalError("not implemented") }
+    get { __resolvesNaturalAlignmentWithBaseWritingDirection }
   }
-  convenience public init(resolvesNaturalAlignmentWithBaseWritingDirection: Swift.Bool) { fatalError("not implemented") }
+  /// A collection with only this trait given.
+  convenience public init(resolvesNaturalAlignmentWithBaseWritingDirection: Swift.Bool) {
+    self.init(traitsFrom: [UITraitCollection.__traitCollection(resolvesNaturalAlignmentWithBaseWritingDirection: resolvesNaturalAlignmentWithBaseWritingDirection)])
+  }
 }
 @available(iOS 27.0, tvOS 27.0, visionOS 27.0, *)
 @available(watchOS, unavailable)
 extension UITraitCollection {
+  /// Whether the system asks apps to use fewer resources.
   public var systemPrefersReducedResourceUsage: Swift.Bool {
-    get { fatalError("not implemented") }
+    get { __systemPrefersReducedResourceUsage }
   }
-  convenience public init(systemPrefersReducedResourceUsage: Swift.Bool) { fatalError("not implemented") }
+  /// A collection with only this trait given.
+  convenience public init(systemPrefersReducedResourceUsage: Swift.Bool) {
+    self.init(traitsFrom: [UITraitCollection.__traitCollection(systemPrefersReducedResourceUsage: systemPrefersReducedResourceUsage)])
+  }
 }
 @available(iOS 18.0, visionOS 2.0, *)
 @available(tvOS, unavailable)

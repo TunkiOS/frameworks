@@ -199,9 +199,9 @@ extension UITraitCollection {
     @objc(traitCollectionWithImageDynamicRange:) class func traitCollection(imageDynamicRange: UIImage.DynamicRange) -> UITraitCollection { UITraitCollection(imageDynamicRange: imageDynamicRange) }
     @objc var imageDynamicRange: UIImage.DynamicRange { UIImage.DynamicRange(rawValue: record.values.integer(TraitID.dynamicRange)) ?? .unspecified }
 
-    @objc(traitCollectionWithTypesettingLanguage:) class func traitCollection(typesettingLanguage language: String) -> UITraitCollection { UITraitCollection(typesettingLanguage: language) }
+    @objc(traitCollectionWithTypesettingLanguage:) class func __traitCollection(typesettingLanguage language: String) -> UITraitCollection { UITraitCollection(__typesettingLanguage: language) }
     /// The language, or empty when none is given.
-    @objc var typesettingLanguage: String { (record.values.object(TraitID.language) as? String) ?? "" }
+    @objc(typesettingLanguage) var __typesettingLanguage: String { (record.values.object(TraitID.language) as? String) ?? "" }
 
     @objc(traitCollectionWithSceneCaptureState:) class func traitCollection(sceneCaptureState: UISceneCaptureState) -> UITraitCollection { UITraitCollection(sceneCaptureState: sceneCaptureState) }
     @objc var sceneCaptureState: UISceneCaptureState { UISceneCaptureState(rawValue: record.values.integer(TraitID.capture)) ?? .unspecified }
@@ -212,54 +212,54 @@ extension UITraitCollection {
     @objc var hdrHeadroomUsageLimit: UIHDRHeadroomUsageLimit { UIHDRHeadroomUsageLimit(rawValue: record.values.integer(TraitID.headroom)) ?? .unspecified }
     @objc(traitCollectionWithHDRHeadroomUsageLimit:) class func traitCollection(hdrHeadroomUsageLimit: UIHDRHeadroomUsageLimit) -> UITraitCollection { UITraitCollection(hdrHeadroomUsageLimit: hdrHeadroomUsageLimit) }
 
-    @objc(traitCollectionWithResolvesNaturalAlignmentWithBaseWritingDirection:) class func traitCollection(resolvesNaturalAlignmentWithBaseWritingDirection value: Bool) -> UITraitCollection { UITraitCollection(resolvesNaturalAlignmentWithBaseWritingDirection: value) }
-    @objc var resolvesNaturalAlignmentWithBaseWritingDirection: Bool { (record.values.object(TraitID.naturalAlignment) as? NSNumber)?.boolValue ?? false }
+    @objc(traitCollectionWithResolvesNaturalAlignmentWithBaseWritingDirection:) class func __traitCollection(resolvesNaturalAlignmentWithBaseWritingDirection value: Bool) -> UITraitCollection { UITraitCollection(__resolvesNaturalAlignmentWithBaseWritingDirection: value) }
+    @objc(resolvesNaturalAlignmentWithBaseWritingDirection) var __resolvesNaturalAlignmentWithBaseWritingDirection: Bool { (record.values.object(TraitID.naturalAlignment) as? NSNumber)?.boolValue ?? false }
 
     @objc(traitCollectionWithSystemPrefersReducedResourceUsage:) class func __traitCollection(systemPrefersReducedResourceUsage value: Bool) -> UITraitCollection { UITraitCollection(__systemPrefersReducedResourceUsage: value) }
     @objc(systemPrefersReducedResourceUsage) var __systemPrefersReducedResourceUsage: Bool { record.values.integer(TraitID.reducedResources) != 0 }
 
     // MARK: Any trait
 
-    @objc(traitCollectionWithTraits:) class func traitCollection(mutations: (any UIMutableTraits) -> Void) -> UITraitCollection { UITraitCollection(mutations: mutations) }
+    @objc(traitCollectionWithTraits:) class func __traitCollection(mutations: (any __UIMutableTraits) -> Void) -> UITraitCollection { UITraitCollection(__mutations: mutations) }
 
     @objc(traitCollectionByModifyingTraits:)
-    func modifyingTraits(_ mutations: (any UIMutableTraits) -> Void) -> UITraitCollection {
+    func __modifyingTraits(_ mutations: (any __UIMutableTraits) -> Void) -> UITraitCollection {
         let editor = TraitEditor(record.values)
         mutations(editor)
         return UITraitCollection(values: editor.values)
     }
 
-    @objc(traitCollectionWithCGFloatValue:forTrait:) class func traitCollection(cgFloatValue value: CGFloat, forTrait trait: any UICGFloatTraitDefinition.Type) -> UITraitCollection { UITraitCollection(cgFloatValue: value, forTrait: trait) }
+    @objc(traitCollectionWithCGFloatValue:forTrait:) class func __traitCollection(cgFloatValue value: CGFloat, forTrait trait: any __UICGFloatTraitDefinition.Type) -> UITraitCollection { UITraitCollection(__cgFloatValue: value, forTrait: trait) }
     @objc(traitCollectionByReplacingCGFloatValue:forTrait:)
-    func replacingCGFloatValue(_ value: CGFloat, forTrait trait: any UICGFloatTraitDefinition.Type) -> UITraitCollection {
+    func __replacingCGFloatValue(_ value: CGFloat, forTrait trait: any __UICGFloatTraitDefinition.Type) -> UITraitCollection {
         replacing(TraitClasses.note(trait), .float(Double(value)))
     }
     @objc(valueForCGFloatTrait:)
-    func value(forCGFloatTrait trait: any UICGFloatTraitDefinition.Type) -> CGFloat {
+    func __value(forCGFloatTrait trait: any __UICGFloatTraitDefinition.Type) -> CGFloat {
         let id = TraitClasses.note(trait)
         if case .float(let value) = record.values[id] ?? TraitClasses.defaultValue(trait, kind: .float(0)) { return CGFloat(value) }
         return 0
     }
 
-    @objc(traitCollectionWithNSIntegerValue:forTrait:) class func traitCollection(nsIntegerValue value: Int, forTrait trait: any UINSIntegerTraitDefinition.Type) -> UITraitCollection { UITraitCollection(nsIntegerValue: value, forTrait: trait) }
+    @objc(traitCollectionWithNSIntegerValue:forTrait:) class func __traitCollection(nsIntegerValue value: Int, forTrait trait: any __UINSIntegerTraitDefinition.Type) -> UITraitCollection { UITraitCollection(__nsIntegerValue: value, forTrait: trait) }
     @objc(traitCollectionByReplacingNSIntegerValue:forTrait:)
-    func replacingNSIntegerValue(_ value: Int, forTrait trait: any UINSIntegerTraitDefinition.Type) -> UITraitCollection {
+    func __replacingNSIntegerValue(_ value: Int, forTrait trait: any __UINSIntegerTraitDefinition.Type) -> UITraitCollection {
         replacing(TraitClasses.note(trait), .integer(value))
     }
     @objc(valueForNSIntegerTrait:)
-    func value(forNSIntegerTrait trait: any UINSIntegerTraitDefinition.Type) -> Int {
+    func __value(forNSIntegerTrait trait: any __UINSIntegerTraitDefinition.Type) -> Int {
         let id = TraitClasses.note(trait)
         if case .integer(let value) = record.values[id] ?? TraitClasses.defaultValue(trait, kind: .integer(0)) { return value }
         return 0
     }
 
-    @objc(traitCollectionWithObject:forTrait:) class func traitCollection(object: (any NSObjectProtocol)?, forTrait trait: any UIObjectTraitDefinition.Type) -> UITraitCollection { UITraitCollection(object: object, forTrait: trait) }
+    @objc(traitCollectionWithObject:forTrait:) class func __traitCollection(object: (any NSObjectProtocol)?, forTrait trait: any __UIObjectTraitDefinition.Type) -> UITraitCollection { UITraitCollection(__object: object, forTrait: trait) }
     @objc(traitCollectionByReplacingObject:forTrait:)
-    func replacing(_ object: (any NSObjectProtocol)?, forTrait trait: any UIObjectTraitDefinition.Type) -> UITraitCollection {
+    func __replacing(_ object: (any NSObjectProtocol)?, forTrait trait: any __UIObjectTraitDefinition.Type) -> UITraitCollection {
         replacing(TraitClasses.note(trait), .object(object as? NSObject))
     }
     @objc(objectForTrait:)
-    func object(forTrait trait: any UIObjectTraitDefinition.Type) -> (any NSObjectProtocol)? {
+    func __object(forTrait trait: any __UIObjectTraitDefinition.Type) -> (any NSObjectProtocol)? {
         let id = TraitClasses.note(trait)
         if case .object(let value) = record.values[id] ?? TraitClasses.defaultValue(trait, kind: .object(nil)) {
             return value?.base as? NSObject
@@ -269,7 +269,7 @@ extension UITraitCollection {
 
     /// The trait classes whose values differ; against nil, every trait this collection gives.
     @objc(changedTraitsFromTraitCollection:)
-    func changedTraits(from traitCollection: UITraitCollection?) -> Set<AnyHashable> {
+    func __changedTraits(from traitCollection: UITraitCollection?) -> Set<AnyHashable> {
         let ids = record.values.changed(from: traitCollection?.record.values ?? TraitValues())
         return Set(ids.compactMap { TraitClasses.trait($0).map { AnyHashable($0 as AnyObject as! NSObject) } })
     }
@@ -277,12 +277,12 @@ extension UITraitCollection {
     /// QUIRK: the system also lists traits of its own (vibrancy and the
     /// like) that are not public; only the public ones are listed here.
     /// Observed on Mac Catalyst 27.0, pinned by TraitTests.
-    @objc class var systemTraitsAffectingColorAppearance: [any UITraitDefinition.Type] {
-        BuiltInTraits.all.filter(\.affectsColorAppearance).compactMap { NSClassFromString($0.identifier) as? any UITraitDefinition.Type }
+    @objc(systemTraitsAffectingColorAppearance) class var __systemTraitsAffectingColorAppearance: [any __UITraitDefinition.Type] {
+        BuiltInTraits.all.filter(\.affectsColorAppearance).compactMap { NSClassFromString($0.identifier) as? any __UITraitDefinition.Type }
     }
 
-    @objc class var systemTraitsAffectingImageLookup: [any UITraitDefinition.Type] {
-        BuiltInTraits.affectingImageLookup.compactMap { NSClassFromString($0) as? any UITraitDefinition.Type }
+    @objc(systemTraitsAffectingImageLookup) class var __systemTraitsAffectingImageLookup: [any __UITraitDefinition.Type] {
+        BuiltInTraits.affectingImageLookup.compactMap { NSClassFromString($0) as? any __UITraitDefinition.Type }
     }
 
     // MARK: The current collection
@@ -331,7 +331,7 @@ extension UITraitCollection {
 
 /// The values a block building a collection sets, and an environment's
 /// overrides.
-class TraitEditor: NSObject, UIMutableTraits {
+class TraitEditor: NSObject, __UIMutableTraits {
     var values: TraitValues
     /// Called after every change, so an environment can pass it on.
     var changed: (() -> Void)?
@@ -343,17 +343,17 @@ class TraitEditor: NSObject, UIMutableTraits {
         changed?()
     }
 
-    func setCGFloatValue(_ value: CGFloat, forTrait trait: any UICGFloatTraitDefinition.Type) { set(TraitClasses.note(trait), .float(Double(value))) }
-    func value(forCGFloatTrait trait: any UICGFloatTraitDefinition.Type) -> CGFloat {
-        UITraitCollection(values: values).value(forCGFloatTrait: trait)
+    func setCGFloatValue(_ value: CGFloat, forTrait trait: any __UICGFloatTraitDefinition.Type) { set(TraitClasses.note(trait), .float(Double(value))) }
+    func value(forCGFloatTrait trait: any __UICGFloatTraitDefinition.Type) -> CGFloat {
+        UITraitCollection(values: values).__value(forCGFloatTrait: trait)
     }
-    func setNSIntegerValue(_ value: Int, forTrait trait: any UINSIntegerTraitDefinition.Type) { set(TraitClasses.note(trait), .integer(value)) }
-    func value(forNSIntegerTrait trait: any UINSIntegerTraitDefinition.Type) -> Int {
-        UITraitCollection(values: values).value(forNSIntegerTrait: trait)
+    func setNSIntegerValue(_ value: Int, forTrait trait: any __UINSIntegerTraitDefinition.Type) { set(TraitClasses.note(trait), .integer(value)) }
+    func value(forNSIntegerTrait trait: any __UINSIntegerTraitDefinition.Type) -> Int {
+        UITraitCollection(values: values).__value(forNSIntegerTrait: trait)
     }
-    func setObject(_ object: (any NSObjectProtocol)?, forTrait trait: any UIObjectTraitDefinition.Type) { set(TraitClasses.note(trait), .object(object as? NSObject)) }
-    func object(forTrait trait: any UIObjectTraitDefinition.Type) -> (any NSObjectProtocol)? {
-        UITraitCollection(values: values).object(forTrait: trait)
+    func setObject(_ object: (any NSObjectProtocol)?, forTrait trait: any __UIObjectTraitDefinition.Type) { set(TraitClasses.note(trait), .object(object as? NSObject)) }
+    func object(forTrait trait: any __UIObjectTraitDefinition.Type) -> (any NSObjectProtocol)? {
+        UITraitCollection(values: values).__object(forTrait: trait)
     }
 
     private var collection: UITraitCollection { UITraitCollection(values: values) }
@@ -407,14 +407,14 @@ class TraitEditor: NSObject, UIMutableTraits {
         get { collection.sceneCaptureState } set { set(TraitID.capture, .integer(newValue.rawValue)) }
     }
     var typesettingLanguage: String {
-        get { collection.typesettingLanguage } set { set(TraitID.language, .object(newValue)) }
+        get { collection.__typesettingLanguage } set { set(TraitID.language, .object(newValue)) }
     }
     var listEnvironment: UIListEnvironment {
         get { collection.listEnvironment } set { set(TraitID.listEnvironment, .integer(newValue.rawValue)) }
     }
     @available(iOS 26.0, macCatalyst 26.0, *)
     var resolvesNaturalAlignmentWithBaseWritingDirection: Bool {
-        get { collection.resolvesNaturalAlignmentWithBaseWritingDirection }
+        get { collection.__resolvesNaturalAlignmentWithBaseWritingDirection }
         set { set(TraitID.naturalAlignment, .object(NSNumber(value: newValue))) }
     }
     @available(iOS 27.0, macCatalyst 27.0, *)
@@ -424,10 +424,10 @@ class TraitEditor: NSObject, UIMutableTraits {
 }
 
 /// An environment's trait overrides, which can also be removed.
-final class TraitOverrides: TraitEditor, UITraitOverrides {
-    func containsTrait(_ trait: any UITraitDefinition.Type) -> Bool { values.contains(TraitClasses.note(trait)) }
+final class TraitOverrides: TraitEditor, __UITraitOverrides {
+    func containsTrait(_ trait: any __UITraitDefinition.Type) -> Bool { values.contains(TraitClasses.note(trait)) }
 
-    func removeTrait(_ trait: any UITraitDefinition.Type) {
+    func removeTrait(_ trait: any __UITraitDefinition.Type) {
         values[TraitClasses.note(trait)] = nil
         changed?()
     }
@@ -549,7 +549,7 @@ extension UITraitCollection {
     }
 
     /// The Swift initializer for the class method `+traitCollectionWithTypesettingLanguage`.
-    public convenience init(typesettingLanguage language: String) {
+    convenience init(__typesettingLanguage language: String) {
         self.init()
         record.values[TraitID.language] = .object(language)
     }
@@ -573,7 +573,7 @@ extension UITraitCollection {
     }
 
     /// The Swift initializer for the class method `+traitCollectionWithResolvesNaturalAlignmentWithBaseWritingDirection`.
-    public convenience init(resolvesNaturalAlignmentWithBaseWritingDirection value: Bool) {
+    convenience init(__resolvesNaturalAlignmentWithBaseWritingDirection value: Bool) {
         self.init()
         record.values[TraitID.naturalAlignment] = .object(NSNumber(value: value))
     }
@@ -585,7 +585,7 @@ extension UITraitCollection {
     }
 
     /// The Swift initializer for the class method `+traitCollectionWithTraits`.
-    public convenience init(mutations: (any UIMutableTraits) -> Void) {
+    convenience init(__mutations mutations: (any __UIMutableTraits) -> Void) {
         self.init()
         let editor = TraitEditor(TraitValues())
         mutations(editor)
@@ -593,19 +593,19 @@ extension UITraitCollection {
     }
 
     /// The Swift initializer for the class method `+traitCollectionWithCGFloatValue`.
-    public convenience init(cgFloatValue value: CGFloat, forTrait trait: any UICGFloatTraitDefinition.Type) {
+    convenience init(__cgFloatValue value: CGFloat, forTrait trait: any __UICGFloatTraitDefinition.Type) {
         self.init()
         record.values[TraitClasses.note(trait)] = .float(Double(value))
     }
 
     /// The Swift initializer for the class method `+traitCollectionWithNSIntegerValue`.
-    public convenience init(nsIntegerValue value: Int, forTrait trait: any UINSIntegerTraitDefinition.Type) {
+    convenience init(__nsIntegerValue value: Int, forTrait trait: any __UINSIntegerTraitDefinition.Type) {
         self.init()
         record.values[TraitClasses.note(trait)] = .integer(value)
     }
 
     /// The Swift initializer for the class method `+traitCollectionWithObject`.
-    public convenience init(object: (any NSObjectProtocol)?, forTrait trait: any UIObjectTraitDefinition.Type) {
+    convenience init(__object object: (any NSObjectProtocol)?, forTrait trait: any __UIObjectTraitDefinition.Type) {
         self.init()
         record.values[TraitClasses.note(trait)] = .object(object as? NSObject)
     }
