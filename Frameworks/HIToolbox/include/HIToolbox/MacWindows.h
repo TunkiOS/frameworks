@@ -1,0 +1,1337 @@
+/// The Window Manager: creating, ordering, sizing and grouping windows.
+#ifndef __MACWINDOWS__
+#define __MACWINDOWS__
+
+#include <HIToolbox/HIToolboxDependencies.h>
+#include <HIToolbox/Appearance.h>
+#include <HIToolbox/Drag.h>
+#include <HIToolbox/Events.h>
+#include <HIToolbox/Menus.h>
+#include <HIToolbox/HIToolbar.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#pragma pack(push, 2)
+
+/// The HI window ref type.
+typedef WindowRef HIWindowRef;
+
+/// The property creator type.
+typedef OSType PropertyCreator;
+
+/// The property tag type.
+typedef OSType PropertyTag;
+
+/// The window class type.
+typedef UInt32 WindowClass;
+
+/// Constants.
+enum {
+    /// Alert window class.
+    kAlertWindowClass = 1,
+    /// Movable alert window class.
+    kMovableAlertWindowClass = 2,
+    /// Modal window class.
+    kModalWindowClass = 3,
+    /// Movable modal window class.
+    kMovableModalWindowClass = 4,
+    /// Floating window class.
+    kFloatingWindowClass = 5,
+    /// Document window class.
+    kDocumentWindowClass = 6,
+    /// Utility window class.
+    kUtilityWindowClass = 8,
+    /// Help window class.
+    kHelpWindowClass = 10,
+    /// Sheet window class.
+    kSheetWindowClass = 11,
+    /// Toolbar window class.
+    kToolbarWindowClass = 12,
+    /// Plain window class.
+    kPlainWindowClass = 13,
+    /// Overlay window class.
+    kOverlayWindowClass = 14,
+    /// Sheet alert window class.
+    kSheetAlertWindowClass = 15,
+    /// Alt plain window class.
+    kAltPlainWindowClass = 16,
+    /// Simple window class.
+    kSimpleWindowClass = 18,
+    /// Drawer window class.
+    kDrawerWindowClass = 20,
+    /// All window classes.
+    kAllWindowClasses = -1
+};
+
+/// HI window bit values.
+enum {
+    /// HI window bit: close box.
+    kHIWindowBitCloseBox = 1,
+    /// HI window bit: zoom box.
+    kHIWindowBitZoomBox = 2,
+    /// HI window bit: collapse box.
+    kHIWindowBitCollapseBox = 4,
+    /// HI window bit: resizable.
+    kHIWindowBitResizable = 5,
+    /// HI window bit: side titlebar.
+    kHIWindowBitSideTitlebar = 6,
+    /// HI window bit: toolbar button.
+    kHIWindowBitToolbarButton = 7,
+    /// HI window bit: unified title and toolbar.
+    kHIWindowBitUnifiedTitleAndToolbar = 8,
+    /// HI window bit: textured.
+    kHIWindowBitTextured = 9,
+    /// HI window bit: no title bar.
+    kHIWindowBitNoTitleBar = 10,
+    /// HI window bit: textured square corners.
+    kHIWindowBitTexturedSquareCorners = 11,
+    /// HI window bit: no textured content separator.
+    kHIWindowBitNoTexturedContentSeparator = 12,
+    /// HI window bit: round bottom bar corners.
+    kHIWindowBitRoundBottomBarCorners = 13,
+    /// HI window bit: does not cycle.
+    kHIWindowBitDoesNotCycle = 16,
+    /// HI window bit: no updates.
+    kHIWindowBitNoUpdates = 17,
+    /// HI window bit: no activates.
+    kHIWindowBitNoActivates = 18,
+    /// HI window bit: opaque for events.
+    kHIWindowBitOpaqueForEvents = 19,
+    /// HI window bit: compositing.
+    kHIWindowBitCompositing = 20,
+    /// HI window bit: high resolution capable.
+    kHIWindowBitHighResolutionCapable = 21,
+    /// HI window bit: no shadow.
+    kHIWindowBitNoShadow = 22,
+    /// HI window bit: can be visible without login.
+    kHIWindowBitCanBeVisibleWithoutLogin = 23,
+    /// HI window bit: async drag.
+    kHIWindowBitAsyncDrag = 24,
+    /// HI window bit: hide on suspend.
+    kHIWindowBitHideOnSuspend = 25,
+    /// HI window bit: standard handler.
+    kHIWindowBitStandardHandler = 26,
+    /// HI window bit: hide on full screen.
+    kHIWindowBitHideOnFullScreen = 27,
+    /// HI window bit: in window menu.
+    kHIWindowBitInWindowMenu = 28,
+    /// HI window bit: live resize.
+    kHIWindowBitLiveResize = 29,
+    /// HI window bit: ignore clicks.
+    kHIWindowBitIgnoreClicks = 30,
+    /// HI window bit: no constrain.
+    kHIWindowBitNoConstrain = 32,
+    /// HI window bit: does not hide.
+    kHIWindowBitDoesNotHide = 33,
+    /// HI window bit: auto view drag tracking.
+    kHIWindowBitAutoViewDragTracking = 34,
+    /// HI window bit: auto calibration.
+    kHIWindowBitAutoCalibration = 36,
+    /// HI window bit: full screen primary.
+    kHIWindowBitFullScreenPrimary = 45,
+    /// HI window bit: full screen auxiliary.
+    kHIWindowBitFullScreenAuxiliary = 46
+};
+
+/// Window values.
+enum {
+    /// Window: no attributes.
+    kWindowNoAttributes = 0,
+    /// Window: close box attribute.
+    kWindowCloseBoxAttribute = (1 << (kHIWindowBitCloseBox - 1)),
+    /// Window: horizontal zoom attribute.
+    kWindowHorizontalZoomAttribute = (1 << (kHIWindowBitZoomBox - 1)),
+    /// Window: vertical zoom attribute.
+    kWindowVerticalZoomAttribute = (1 << kHIWindowBitZoomBox),
+    /// Window: full zoom attribute.
+    kWindowFullZoomAttribute = (kWindowVerticalZoomAttribute | kWindowHorizontalZoomAttribute),
+    /// Window: collapse box attribute.
+    kWindowCollapseBoxAttribute = (1 << (kHIWindowBitCollapseBox - 1)),
+    /// Window: resizable attribute.
+    kWindowResizableAttribute = (1 << (kHIWindowBitResizable - 1)),
+    /// Window: side titlebar attribute.
+    kWindowSideTitlebarAttribute = (1 << (kHIWindowBitSideTitlebar - 1)),
+    /// Window: toolbar button attribute.
+    kWindowToolbarButtonAttribute = (1 << (kHIWindowBitToolbarButton - 1)),
+    /// Window: unified title and toolbar attribute.
+    kWindowUnifiedTitleAndToolbarAttribute = (1 << (kHIWindowBitUnifiedTitleAndToolbar - 1)),
+    /// Window: metal attribute.
+    kWindowMetalAttribute = (1 << (kHIWindowBitTextured - 1)),
+    /// Window: no title bar attribute.
+    kWindowNoTitleBarAttribute = (1 << (kHIWindowBitNoTitleBar - 1)),
+    /// Window: textured square corners attribute.
+    kWindowTexturedSquareCornersAttribute = (1 << (kHIWindowBitTexturedSquareCorners - 1)),
+    /// Window: metal no content separator attribute.
+    kWindowMetalNoContentSeparatorAttribute = (1 << (kHIWindowBitNoTexturedContentSeparator - 1)),
+    /// Window: has round bottom bar corners attribute.
+    kWindowHasRoundBottomBarCornersAttribute = (1 << (kHIWindowBitRoundBottomBarCorners - 1)),
+    /// Window: does not cycle attribute.
+    kWindowDoesNotCycleAttribute = (1 << (kHIWindowBitDoesNotCycle - 1)),
+    /// Window: no updates attribute.
+    kWindowNoUpdatesAttribute = (1 << (kHIWindowBitNoUpdates - 1)),
+    /// Window: no activates attribute.
+    kWindowNoActivatesAttribute = (1 << (kHIWindowBitNoActivates - 1)),
+    /// Window: opaque for events attribute.
+    kWindowOpaqueForEventsAttribute = (1 << (kHIWindowBitOpaqueForEvents - 1)),
+    /// Window: compositing attribute.
+    kWindowCompositingAttribute = (1 << (kHIWindowBitCompositing - 1)),
+    /// Window: no shadow attribute.
+    kWindowNoShadowAttribute = (1 << (kHIWindowBitNoShadow - 1)),
+    /// Window: can be visible without login attribute.
+    kWindowCanBeVisibleWithoutLoginAttribute = (1 << (kHIWindowBitCanBeVisibleWithoutLogin - 1)),
+    /// Window: hide on suspend attribute.
+    kWindowHideOnSuspendAttribute = (1 << (kHIWindowBitHideOnSuspend - 1)),
+    /// Window: async drag attribute.
+    kWindowAsyncDragAttribute = (1 << (kHIWindowBitAsyncDrag - 1)),
+    /// Window: standard handler attribute.
+    kWindowStandardHandlerAttribute = (1 << (kHIWindowBitStandardHandler - 1)),
+    /// Window: hide on full screen attribute.
+    kWindowHideOnFullScreenAttribute = (1 << (kHIWindowBitHideOnFullScreen - 1)),
+    /// Window: in window menu attribute.
+    kWindowInWindowMenuAttribute = (1 << (kHIWindowBitInWindowMenu - 1)),
+    /// Window: live resize attribute.
+    kWindowLiveResizeAttribute = (1 << (kHIWindowBitLiveResize - 1)),
+    /// Window: ignore clicks attribute.
+    kWindowIgnoreClicksAttribute = (1 << (kHIWindowBitIgnoreClicks - 1)),
+    /// Window: high resolution capable attribute.
+    kWindowHighResolutionCapableAttribute = (1 << (kHIWindowBitHighResolutionCapable - 1)),
+    /// Window: standard document attributes.
+    kWindowStandardDocumentAttributes = (kWindowCloseBoxAttribute | kWindowFullZoomAttribute | kWindowCollapseBoxAttribute | kWindowResizableAttribute),
+    /// Window: standard floating attributes.
+    kWindowStandardFloatingAttributes = (kWindowCloseBoxAttribute | kWindowCollapseBoxAttribute)
+};
+
+/// Constants.
+enum {
+    /// Window no constrain attribute.
+    kWindowNoConstrainAttribute = 0x80000000
+};
+
+/// The window attributes type.
+typedef OptionBits WindowAttributes;
+
+/// Constants.
+enum {
+    /// HI window bit framework scaled.
+    kHIWindowBitFrameworkScaled = kHIWindowBitHighResolutionCapable
+};
+
+/// Constants.
+enum {
+    /// Window framework scaled attribute.
+    kWindowFrameworkScaledAttribute = kWindowHighResolutionCapableAttribute
+};
+
+/// Constants.
+enum {
+    /// Window def proc type.
+    kWindowDefProcType = 'WDEF'
+};
+
+/// Constants.
+enum {
+    /// Standard window definition.
+    kStandardWindowDefinition = 0,
+    /// Round window definition.
+    kRoundWindowDefinition = 1,
+    /// Floating window definition.
+    kFloatingWindowDefinition = 124
+};
+
+/// Constants.
+enum {
+    /// Document window variant code.
+    kDocumentWindowVariantCode = 0,
+    /// Modal dialog variant code.
+    kModalDialogVariantCode = 1,
+    /// Plain dialog variant code.
+    kPlainDialogVariantCode = 2,
+    /// Shadow dialog variant code.
+    kShadowDialogVariantCode = 3,
+    /// Movable modal dialog variant code.
+    kMovableModalDialogVariantCode = 5,
+    /// Alert variant code.
+    kAlertVariantCode = 7,
+    /// Movable alert variant code.
+    kMovableAlertVariantCode = 9,
+    /// Side floater variant code.
+    kSideFloaterVariantCode = 8
+};
+
+/// Constants.
+enum {
+    /// Document proc.
+    documentProc = 0,
+    /// D box proc.
+    dBoxProc = 1,
+    /// Plain d box.
+    plainDBox = 2,
+    /// Alt d box proc.
+    altDBoxProc = 3,
+    /// No grow doc proc.
+    noGrowDocProc = 4,
+    /// Movable d box proc.
+    movableDBoxProc = 5,
+    /// Zoom doc proc.
+    zoomDocProc = 8,
+    /// Zoom no grow.
+    zoomNoGrow = 12,
+    /// Float proc.
+    floatProc = 1985,
+    /// Float grow proc.
+    floatGrowProc = 1987,
+    /// Float zoom proc.
+    floatZoomProc = 1989,
+    /// Float zoom grow proc.
+    floatZoomGrowProc = 1991,
+    /// Float side proc.
+    floatSideProc = 1993,
+    /// Float side grow proc.
+    floatSideGrowProc = 1995,
+    /// Float side zoom proc.
+    floatSideZoomProc = 1997,
+    /// Float side zoom grow proc.
+    floatSideZoomGrowProc = 1999
+};
+
+/// Window values.
+enum {
+    /// Window: document def proc res ID.
+    kWindowDocumentDefProcResID = 64,
+    /// Window: dialog def proc res ID.
+    kWindowDialogDefProcResID = 65,
+    /// Window: utility def proc res ID.
+    kWindowUtilityDefProcResID = 66,
+    /// Window: utility side title def proc res ID.
+    kWindowUtilitySideTitleDefProcResID = 67,
+    /// Window: sheet def proc res ID.
+    kWindowSheetDefProcResID = 68,
+    /// Window: simple def proc res ID.
+    kWindowSimpleDefProcResID = 69,
+    /// Window: sheet alert def proc res ID.
+    kWindowSheetAlertDefProcResID = 70
+};
+
+/// Window values.
+enum {
+    /// Window: document proc.
+    kWindowDocumentProc = 1024,
+    /// Window: grow document proc.
+    kWindowGrowDocumentProc = 1025,
+    /// Window: vert zoom document proc.
+    kWindowVertZoomDocumentProc = 1026,
+    /// Window: vert zoom grow document proc.
+    kWindowVertZoomGrowDocumentProc = 1027,
+    /// Window: horiz zoom document proc.
+    kWindowHorizZoomDocumentProc = 1028,
+    /// Window: horiz zoom grow document proc.
+    kWindowHorizZoomGrowDocumentProc = 1029,
+    /// Window: full zoom document proc.
+    kWindowFullZoomDocumentProc = 1030,
+    /// Window: full zoom grow document proc.
+    kWindowFullZoomGrowDocumentProc = 1031
+};
+
+/// Window values.
+enum {
+    /// Window: plain dialog proc.
+    kWindowPlainDialogProc = 1040,
+    /// Window: shadow dialog proc.
+    kWindowShadowDialogProc = 1041,
+    /// Window: modal dialog proc.
+    kWindowModalDialogProc = 1042,
+    /// Window: movable modal dialog proc.
+    kWindowMovableModalDialogProc = 1043,
+    /// Window: alert proc.
+    kWindowAlertProc = 1044,
+    /// Window: movable alert proc.
+    kWindowMovableAlertProc = 1045
+};
+
+/// Constants.
+enum {
+    /// Window movable modal grow proc.
+    kWindowMovableModalGrowProc = 1046
+};
+
+/// Window float values.
+enum {
+    /// Window float: proc.
+    kWindowFloatProc = 1057,
+    /// Window float: grow proc.
+    kWindowFloatGrowProc = 1059,
+    /// Window float: vert zoom proc.
+    kWindowFloatVertZoomProc = 1061,
+    /// Window float: vert zoom grow proc.
+    kWindowFloatVertZoomGrowProc = 1063,
+    /// Window float: horiz zoom proc.
+    kWindowFloatHorizZoomProc = 1065,
+    /// Window float: horiz zoom grow proc.
+    kWindowFloatHorizZoomGrowProc = 1067,
+    /// Window float: full zoom proc.
+    kWindowFloatFullZoomProc = 1069,
+    /// Window float: full zoom grow proc.
+    kWindowFloatFullZoomGrowProc = 1071
+};
+
+/// Window float side values.
+enum {
+    /// Window float side: proc.
+    kWindowFloatSideProc = 1073,
+    /// Window float side: grow proc.
+    kWindowFloatSideGrowProc = 1075,
+    /// Window float side: vert zoom proc.
+    kWindowFloatSideVertZoomProc = 1077,
+    /// Window float side: vert zoom grow proc.
+    kWindowFloatSideVertZoomGrowProc = 1079,
+    /// Window float side: horiz zoom proc.
+    kWindowFloatSideHorizZoomProc = 1081,
+    /// Window float side: horiz zoom grow proc.
+    kWindowFloatSideHorizZoomGrowProc = 1083,
+    /// Window float side: full zoom proc.
+    kWindowFloatSideFullZoomProc = 1085,
+    /// Window float side: full zoom grow proc.
+    kWindowFloatSideFullZoomGrowProc = 1087
+};
+
+/// Window sheet values.
+enum {
+    /// Window sheet: proc.
+    kWindowSheetProc = 1088,
+    /// Window sheet: alert proc.
+    kWindowSheetAlertProc = 1120
+};
+
+/// Window simple values.
+enum {
+    /// Window simple: proc.
+    kWindowSimpleProc = 1104,
+    /// Window simple: frame proc.
+    kWindowSimpleFrameProc = 1105
+};
+
+/// Constants.
+enum {
+    /// Window overlay proc.
+    kWindowOverlayProc = 1136
+};
+
+/// Window values.
+enum {
+    /// Window: no position.
+    kWindowNoPosition = 0x0000,
+    /// Window: default position.
+    kWindowDefaultPosition = 0x0000,
+    /// Window: center main screen.
+    kWindowCenterMainScreen = 0x280A,
+    /// Window: alert position main screen.
+    kWindowAlertPositionMainScreen = 0x300A,
+    /// Window: stagger main screen.
+    kWindowStaggerMainScreen = 0x380A,
+    /// Window: center parent window.
+    kWindowCenterParentWindow = 0xA80A,
+    /// Window: alert position parent window.
+    kWindowAlertPositionParentWindow = 0xB00A,
+    /// Window: stagger parent window.
+    kWindowStaggerParentWindow = 0xB80A,
+    /// Window: center parent window screen.
+    kWindowCenterParentWindowScreen = 0x680A,
+    /// Window: alert position parent window screen.
+    kWindowAlertPositionParentWindowScreen = 0x700A,
+    /// Window: stagger parent window screen.
+    kWindowStaggerParentWindowScreen = 0x780A
+};
+
+/// The window position method type.
+typedef UInt32 WindowPositionMethod;
+
+/// Window values.
+enum {
+    /// Window: center on main screen.
+    kWindowCenterOnMainScreen = 1,
+    /// Window: center on parent window.
+    kWindowCenterOnParentWindow = 2,
+    /// Window: center on parent window screen.
+    kWindowCenterOnParentWindowScreen = 3,
+    /// Window: cascade on main screen.
+    kWindowCascadeOnMainScreen = 4,
+    /// Window: cascade on parent window.
+    kWindowCascadeOnParentWindow = 5,
+    /// Window: cascade on parent window screen.
+    kWindowCascadeOnParentWindowScreen = 6,
+    /// Window: cascade start at parent window screen.
+    kWindowCascadeStartAtParentWindowScreen = 10,
+    /// Window: alert position on main screen.
+    kWindowAlertPositionOnMainScreen = 7,
+    /// Window: alert position on parent window.
+    kWindowAlertPositionOnParentWindow = 8,
+    /// Window: alert position on parent window screen.
+    kWindowAlertPositionOnParentWindowScreen = 9
+};
+
+/// The window region code type.
+typedef UInt16 WindowRegionCode;
+
+/// Window values.
+enum {
+    /// Window: title bar rgn.
+    kWindowTitleBarRgn = 0,
+    /// Window: title text rgn.
+    kWindowTitleTextRgn = 1,
+    /// Window: close box rgn.
+    kWindowCloseBoxRgn = 2,
+    /// Window: zoom box rgn.
+    kWindowZoomBoxRgn = 3,
+    /// Window: drag rgn.
+    kWindowDragRgn = 5,
+    /// Window: grow rgn.
+    kWindowGrowRgn = 6,
+    /// Window: collapse box rgn.
+    kWindowCollapseBoxRgn = 7,
+    /// Window: title proxy icon rgn.
+    kWindowTitleProxyIconRgn = 8,
+    /// Window: structure rgn.
+    kWindowStructureRgn = 32,
+    /// Window: content rgn.
+    kWindowContentRgn = 33,
+    /// Window: update rgn.
+    kWindowUpdateRgn = 34,
+    /// Window: opaque rgn.
+    kWindowOpaqueRgn = 35,
+    /// Window: global port rgn.
+    kWindowGlobalPortRgn = 40,
+    /// Window: toolbar button rgn.
+    kWindowToolbarButtonRgn = 41
+};
+
+/// Constants.
+enum {
+    /// Dialog kind.
+    dialogKind = 2,
+    /// User kind.
+    userKind = 8,
+    /// Dialog window kind.
+    kDialogWindowKind = 2,
+    /// Application window kind.
+    kApplicationWindowKind = 8
+};
+
+/// The window part code type.
+typedef SInt16 WindowPartCode;
+
+/// In values.
+enum {
+    /// In: desk.
+    inDesk = 0,
+    /// In: no window.
+    inNoWindow = 0,
+    /// In: menu bar.
+    inMenuBar = 1,
+    /// In: sys window.
+    inSysWindow = 2,
+    /// In: content.
+    inContent = 3,
+    /// In: drag.
+    inDrag = 4,
+    /// In: grow.
+    inGrow = 5,
+    /// In: go away.
+    inGoAway = 6,
+    /// In: zoom in.
+    inZoomIn = 7,
+    /// In: zoom out.
+    inZoomOut = 8,
+    /// In: collapse box.
+    inCollapseBox = 11,
+    /// In: proxy icon.
+    inProxyIcon = 12,
+    /// In: toolbar button.
+    inToolbarButton = 13,
+    /// In: structure.
+    inStructure = 15
+};
+
+/// The window def part code type.
+typedef SInt16 WindowDefPartCode;
+
+/// W values.
+enum {
+    /// W: no hit.
+    wNoHit = 0,
+    /// W: in content.
+    wInContent = 1,
+    /// W: in drag.
+    wInDrag = 2,
+    /// W: in grow.
+    wInGrow = 3,
+    /// W: in go away.
+    wInGoAway = 4,
+    /// W: in zoom in.
+    wInZoomIn = 5,
+    /// W: in zoom out.
+    wInZoomOut = 6,
+    /// W: in collapse box.
+    wInCollapseBox = 9,
+    /// W: in proxy icon.
+    wInProxyIcon = 10,
+    /// W: in toolbar button.
+    wInToolbarButton = 11,
+    /// W: in structure.
+    wInStructure = 13
+};
+
+/// Window values.
+enum {
+    /// Window: can grow.
+    kWindowCanGrow = (1 << 0),
+    /// Window: can zoom.
+    kWindowCanZoom = (1 << 1),
+    /// Window: can collapse.
+    kWindowCanCollapse = (1 << 2),
+    /// Window: is modal.
+    kWindowIsModal = (1 << 3),
+    /// Window: can get window region.
+    kWindowCanGetWindowRegion = (1 << 4),
+    /// Window: is alert.
+    kWindowIsAlert = (1 << 5),
+    /// Window: has title bar.
+    kWindowHasTitleBar = (1 << 6),
+    /// Window: supports drag hilite.
+    kWindowSupportsDragHilite = (1 << 7),
+    /// Window: supports modified bit.
+    kWindowSupportsModifiedBit = (1 << 8),
+    /// Window: can draw in current port.
+    kWindowCanDrawInCurrentPort = (1 << 9),
+    /// Window: can setup proxy drag image.
+    kWindowCanSetupProxyDragImage = (1 << 10),
+    /// Window: can measure title.
+    kWindowCanMeasureTitle = (1 << 11),
+    /// Window: wants dispose at process death.
+    kWindowWantsDisposeAtProcessDeath = (1 << 12),
+    /// Window: supports get grow image region.
+    kWindowSupportsGetGrowImageRegion = (1 << 13),
+    /// Window: is opaque.
+    kWindowIsOpaque = (1 << 14),
+    /// Window: def supports color graf port.
+    kWindowDefSupportsColorGrafPort = 0x40000002
+};
+
+/// Constants.
+enum {
+    /// Mouse up out of slop.
+    kMouseUpOutOfSlop = -2147450880
+};
+
+/// First window of class.
+#define kFirstWindowOfClass ((WindowRef) (-1))
+
+/// Last window of class.
+#define kLastWindowOfClass ((WindowRef) 0)
+
+/// The layout of a w state data.
+struct WStateData {
+    /// User state.
+    Rect userState;
+    /// Std state.
+    Rect stdState;
+};
+
+/// The w state data record.
+typedef struct WStateData WStateData;
+
+/// A pointer to a w state data.
+typedef WStateData *WStateDataPtr;
+
+/// The w state data handle type.
+typedef WStateDataPtr *WStateDataHandle;
+
+/// A universal procedure pointer to a window def callback.
+typedef void *WindowDefUPP;
+
+/// Window def values.
+enum {
+    /// Window def: proc ptr.
+    kWindowDefProcPtr = 0,
+    /// Window def: object class.
+    kWindowDefObjectClass = 1,
+    /// Window def: proc ID.
+    kWindowDefProcID = 2,
+    /// Window def: HI view.
+    kWindowDefHIView = 3
+};
+
+/// The window def type type.
+typedef UInt32 WindowDefType;
+
+/// The layout of a window def spec.
+struct WindowDefSpec {
+    /// Def type.
+    WindowDefType defType;
+    union {
+        /// Def proc.
+        WindowDefUPP defProc;
+        /// Class ref.
+        void *classRef;
+        /// Proc ID.
+        short procID;
+        /// Root view.
+        void *rootView;
+    /// U.
+    } u;
+};
+
+/// The window def spec record.
+typedef struct WindowDefSpec WindowDefSpec;
+
+/// A pointer to a window def spec.
+typedef WindowDefSpec *WindowDefSpecPtr;
+
+/// HI window backing location values.
+enum {
+    /// HI window backing location: default.
+    kHIWindowBackingLocationDefault = 0,
+    /// HI window backing location: video memory.
+    kHIWindowBackingLocationVideoMemory = 1,
+    /// HI window backing location: main memory.
+    kHIWindowBackingLocationMainMemory = 2
+};
+
+/// The HI window backing location type.
+typedef UInt32 HIWindowBackingLocation;
+
+/// HI window sharing values.
+enum {
+    /// HI window sharing: none.
+    kHIWindowSharingNone = 0,
+    /// HI window sharing: read only.
+    kHIWindowSharingReadOnly = 1,
+    /// HI window sharing: read write.
+    kHIWindowSharingReadWrite = 2
+};
+
+/// The HI window sharing type type.
+typedef UInt32 HIWindowSharingType;
+
+/// The window modality type.
+typedef UInt32 WindowModality;
+
+/// Window modality values.
+enum {
+    /// Window modality: none.
+    kWindowModalityNone = 0,
+    /// Window modality: system modal.
+    kWindowModalitySystemModal = 1,
+    /// Window modality: app modal.
+    kWindowModalityAppModal = 2,
+    /// Window modality: window modal.
+    kWindowModalityWindowModal = 3
+};
+
+/// The opaque struct behind a window group ref reference.
+struct OpaqueWindowGroupRef;
+
+/// An opaque reference to a window group.
+typedef struct OpaqueWindowGroupRef *WindowGroupRef;
+
+/// First window of group.
+#define kFirstWindowOfGroup ((WindowRef) (-1))
+
+/// Last window of group.
+#define kLastWindowOfGroup ((WindowRef) NULL)
+
+/// First window group.
+#define kFirstWindowGroup ((WindowGroupRef) (-1))
+
+/// Last window group.
+#define kLastWindowGroup ((WindowGroupRef) NULL)
+
+/// The window group attributes type.
+typedef UInt32 WindowGroupAttributes;
+
+/// Window group attr values.
+enum {
+    /// Window group attr: select as layer.
+    kWindowGroupAttrSelectAsLayer = 1 << 0,
+    /// Window group attr: move together.
+    kWindowGroupAttrMoveTogether = 1 << 1,
+    /// Window group attr: layer together.
+    kWindowGroupAttrLayerTogether = 1 << 2,
+    /// Window group attr: shared activation.
+    kWindowGroupAttrSharedActivation = 1 << 3,
+    /// Window group attr: hide on collapse.
+    kWindowGroupAttrHideOnCollapse = 1 << 4,
+    /// Window group attr: fixed level.
+    kWindowGroupAttrFixedLevel = 1 << 5
+};
+
+/// The window activation scope type.
+typedef UInt32 WindowActivationScope;
+
+/// Window activation scope values.
+enum {
+    /// Window activation scope: none.
+    kWindowActivationScopeNone = 0,
+    /// Window activation scope: independent.
+    kWindowActivationScopeIndependent = 1,
+    /// Window activation scope: all.
+    kWindowActivationScopeAll = 2
+};
+
+/// Constants.
+enum {
+    /// Next window group.
+    kNextWindowGroup = 1,
+    /// Previous window group.
+    kPreviousWindowGroup = 0
+};
+
+/// The window group content options type.
+typedef UInt32 WindowGroupContentOptions;
+
+/// Window group contents values.
+enum {
+    /// Window group contents: return windows.
+    kWindowGroupContentsReturnWindows = 1 << 0,
+    /// Window group contents: recurse.
+    kWindowGroupContentsRecurse = 1 << 1,
+    /// Window group contents: visible.
+    kWindowGroupContentsVisible = 1 << 2
+};
+
+/// Window group level values.
+enum {
+    /// Window group level: active.
+    kWindowGroupLevelActive = 1,
+    /// Window group level: inactive.
+    kWindowGroupLevelInactive = 2,
+    /// Window group level: promoted.
+    kWindowGroupLevelPromoted = 3
+};
+
+/// User focus auto.
+#define kUserFocusAuto ((WindowRef) (-1))
+
+/// HI window depth values.
+enum {
+    /// HI window depth: invalid.
+    kHIWindowDepthInvalid = 0,
+    /// HI window depth: 32 bit.
+    kHIWindowDepth32Bit = 1,
+    /// HI window depth: 64 bit.
+    kHIWindowDepth64Bit = 2,
+    /// HI window depth: float.
+    kHIWindowDepthFloat = 3
+};
+
+/// The HI window depth type.
+typedef UInt32 HIWindowDepth;
+
+/// The scroll window options type.
+typedef UInt32 ScrollWindowOptions;
+
+/// Scroll window values.
+enum {
+    /// Scroll window: no options.
+    kScrollWindowNoOptions = 0,
+    /// Scroll window: invalidate.
+    kScrollWindowInvalidate = (1 << 0),
+    /// Scroll window: erase to port background.
+    kScrollWindowEraseToPortBackground = (1 << 1)
+};
+
+/// Constants.
+enum {
+    /// HI window ignore obscuring windows.
+    kHIWindowIgnoreObscuringWindows = 1 << 0
+};
+
+/// Constants.
+enum {
+    /// Window menu include rotate.
+    kWindowMenuIncludeRotate = 1 << 0
+};
+
+/// HI window menu values.
+enum {
+    /// HI window menu: creator.
+    kHIWindowMenuCreator = 'wind',
+    /// HI window menu: window tag.
+    kHIWindowMenuWindowTag = 'wind'
+};
+
+/// The window transition effect type.
+typedef UInt32 WindowTransitionEffect;
+
+/// Window values.
+enum {
+    /// Window: zoom transition effect.
+    kWindowZoomTransitionEffect = 1,
+    /// Window: sheet transition effect.
+    kWindowSheetTransitionEffect = 2,
+    /// Window: slide transition effect.
+    kWindowSlideTransitionEffect = 3,
+    /// Window: fade transition effect.
+    kWindowFadeTransitionEffect = 4,
+    /// Window: genie transition effect.
+    kWindowGenieTransitionEffect = 5
+};
+
+/// The window transition action type.
+typedef UInt32 WindowTransitionAction;
+
+/// Window values.
+enum {
+    /// Window: show transition action.
+    kWindowShowTransitionAction = 1,
+    /// Window: hide transition action.
+    kWindowHideTransitionAction = 2,
+    /// Window: move transition action.
+    kWindowMoveTransitionAction = 3,
+    /// Window: resize transition action.
+    kWindowResizeTransitionAction = 4
+};
+
+/// The layout of a transition window options.
+struct TransitionWindowOptions {
+    /// Version.
+    UInt32 version;
+    /// Duration.
+    EventTime duration;
+    /// Window.
+    WindowRef window;
+    /// User data.
+    void *userData;
+};
+
+/// The transition window options record.
+typedef struct TransitionWindowOptions TransitionWindowOptions;
+
+/// The window constrain options type.
+typedef UInt32 WindowConstrainOptions;
+
+/// Window constrain values.
+enum {
+    /// Window constrain: may resize.
+    kWindowConstrainMayResize = (1 << 0),
+    /// Window constrain: move regardless of fit.
+    kWindowConstrainMoveRegardlessOfFit = (1 << 1),
+    /// Window constrain: allow partial.
+    kWindowConstrainAllowPartial = (1 << 2),
+    /// Window constrain: calc only.
+    kWindowConstrainCalcOnly = (1 << 3),
+    /// Window constrain: use transition window.
+    kWindowConstrainUseTransitionWindow = (1 << 4),
+    /// Window constrain: move minimum.
+    kWindowConstrainMoveMinimum = (1 << 6),
+    /// Window constrain: use specified bounds.
+    kWindowConstrainUseSpecifiedBounds = (1 << 8),
+    /// Window constrain: standard options.
+    kWindowConstrainStandardOptions = kWindowConstrainMoveRegardlessOfFit
+};
+
+/// The window latent visibility type.
+typedef UInt32 WindowLatentVisibility;
+
+/// Window latent visible values.
+enum {
+    /// Window latent visible: floater.
+    kWindowLatentVisibleFloater = 1 << 0,
+    /// Window latent visible: suspend.
+    kWindowLatentVisibleSuspend = 1 << 1,
+    /// Window latent visible: full screen.
+    kWindowLatentVisibleFullScreen = 1 << 2,
+    /// Window latent visible: app hidden.
+    kWindowLatentVisibleAppHidden = 1 << 3,
+    /// Window latent visible: collapsed owner.
+    kWindowLatentVisibleCollapsedOwner = 1 << 4,
+    /// Window latent visible: collapsed group.
+    kWindowLatentVisibleCollapsedGroup = 1 << 5
+};
+
+/// HI window values.
+enum {
+    /// HI window: behavior transient.
+    kHIWindowBehaviorTransient = 1 << 0,
+    /// HI window: behavior stationary.
+    kHIWindowBehaviorStationary = 1 << 1,
+    /// HI window: can join all spaces.
+    kHIWindowCanJoinAllSpaces = 1 << 8,
+    /// HI window: move to active space.
+    kHIWindowMoveToActiveSpace = 1 << 9,
+    /// HI window: expose hidden.
+    kHIWindowExposeHidden = kHIWindowBehaviorTransient,
+    /// HI window: visible in all spaces.
+    kHIWindowVisibleInAllSpaces = kHIWindowCanJoinAllSpaces
+};
+
+/// The HI window availability type.
+typedef OptionBits HIWindowAvailability;
+
+/// Window edge values.
+enum {
+    /// Window edge: default.
+    kWindowEdgeDefault = 0,
+    /// Window edge: top.
+    kWindowEdgeTop = 1 << 0,
+    /// Window edge: left.
+    kWindowEdgeLeft = 1 << 1,
+    /// Window edge: bottom.
+    kWindowEdgeBottom = 1 << 2,
+    /// Window edge: right.
+    kWindowEdgeRight = 1 << 3
+};
+
+/// Window drawer values.
+enum {
+    /// Window drawer: opening.
+    kWindowDrawerOpening = 1,
+    /// Window drawer: open.
+    kWindowDrawerOpen = 2,
+    /// Window drawer: closing.
+    kWindowDrawerClosing = 3,
+    /// Window drawer: closed.
+    kWindowDrawerClosed = 4
+};
+
+/// The window drawer state type.
+typedef UInt32 WindowDrawerState;
+
+/// Window offset unchanged.
+#define kWindowOffsetUnchanged ((float) (-1.0))
+
+/// Constants.
+enum {
+    /// HI toolbar view draw background tag.
+    kHIToolbarViewDrawBackgroundTag = 'back'
+};
+
+/// The HI window scale mode type.
+typedef UInt32 HIWindowScaleMode;
+
+/// HI window scale mode values.
+enum {
+    /// HI window scale mode: unscaled.
+    kHIWindowScaleModeUnscaled = 0,
+    /// HI window scale mode: magnified.
+    kHIWindowScaleModeMagnified = 1,
+    /// HI window scale mode: framework scaled.
+    kHIWindowScaleModeFrameworkScaled = 2
+};
+
+/// The layout of an HI content border metrics.
+struct HIContentBorderMetrics {
+    /// Top.
+    CGFloat top;
+    /// Left.
+    CGFloat left;
+    /// Bottom.
+    CGFloat bottom;
+    /// Right.
+    CGFloat right;
+};
+
+/// The HI content border metrics record.
+typedef struct HIContentBorderMetrics HIContentBorderMetrics;
+
+/// Constants.
+enum {
+    /// Window property persistent.
+    kWindowPropertyPersistent = 0x00000001
+};
+
+/// Window msg values.
+enum {
+    /// Window msg: draw.
+    kWindowMsgDraw = 0,
+    /// Window msg: hit test.
+    kWindowMsgHitTest = 1,
+    /// Window msg: calculate shape.
+    kWindowMsgCalculateShape = 2,
+    /// Window msg: initialize.
+    kWindowMsgInitialize = 3,
+    /// Window msg: clean up.
+    kWindowMsgCleanUp = 4,
+    /// Window msg: draw grow outline.
+    kWindowMsgDrawGrowOutline = 5,
+    /// Window msg: draw grow box.
+    kWindowMsgDrawGrowBox = 6
+};
+
+/// Window msg get values.
+enum {
+    /// Window msg get: features.
+    kWindowMsgGetFeatures = 7,
+    /// Window msg get: region.
+    kWindowMsgGetRegion = 8
+};
+
+/// Window msg values.
+enum {
+    /// Window msg: drag hilite.
+    kWindowMsgDragHilite = 9,
+    /// Window msg: modified.
+    kWindowMsgModified = 10,
+    /// Window msg: draw in current port.
+    kWindowMsgDrawInCurrentPort = 11,
+    /// Window msg: setup proxy drag image.
+    kWindowMsgSetupProxyDragImage = 12,
+    /// Window msg: state changed.
+    kWindowMsgStateChanged = 13,
+    /// Window msg: measure title.
+    kWindowMsgMeasureTitle = 14
+};
+
+/// Constants.
+enum {
+    /// Window msg get grow image region.
+    kWindowMsgGetGrowImageRegion = 19
+};
+
+/// W values.
+enum {
+    /// W: draw.
+    wDraw = kWindowMsgDraw,
+    /// W: hit.
+    wHit = kWindowMsgHitTest,
+    /// W: calc rgns.
+    wCalcRgns = kWindowMsgCalculateShape,
+    /// W: new.
+    wNew = kWindowMsgInitialize,
+    /// W: dispose.
+    wDispose = kWindowMsgCleanUp,
+    /// W: grow.
+    wGrow = kWindowMsgDrawGrowOutline,
+    /// W: draw g icon.
+    wDrawGIcon = kWindowMsgDrawGrowBox
+};
+
+/// Constants.
+enum {
+    /// Window state title changed.
+    kWindowStateTitleChanged = (1 << 0)
+};
+
+/// The layout of a setup window proxy drag image rec.
+struct SetupWindowProxyDragImageRec {
+    /// Image g world.
+    GWorldPtr imageGWorld;
+    /// Image rgn.
+    RgnHandle imageRgn;
+    /// Outline rgn.
+    RgnHandle outlineRgn;
+};
+
+/// The setup window proxy drag image rec record.
+typedef struct SetupWindowProxyDragImageRec SetupWindowProxyDragImageRec;
+
+/// The layout of a measure window title rec.
+struct MeasureWindowTitleRec {
+    /// Full title width.
+    SInt16 fullTitleWidth;
+    /// Title text width.
+    SInt16 titleTextWidth;
+    /// Is unicode title.
+    Boolean isUnicodeTitle;
+    /// Unused.
+    Boolean unused;
+};
+
+/// The measure window title rec record.
+typedef struct MeasureWindowTitleRec MeasureWindowTitleRec;
+
+/// A pointer to a measure window title rec.
+typedef MeasureWindowTitleRec *MeasureWindowTitleRecPtr;
+
+/// The layout of a get grow image region rec.
+struct GetGrowImageRegionRec {
+    /// Grow rect.
+    Rect growRect;
+    /// Grow image region.
+    RgnHandle growImageRegion;
+};
+
+/// The get grow image region rec record.
+typedef struct GetGrowImageRegionRec GetGrowImageRegionRec;
+
+/// The layout of a get window region rec.
+struct GetWindowRegionRec {
+    /// Win rgn.
+    RgnHandle winRgn;
+    /// Region code.
+    WindowRegionCode regionCode;
+};
+
+/// The get window region rec record.
+typedef struct GetWindowRegionRec GetWindowRegionRec;
+
+/// A pointer to a get window region.
+typedef GetWindowRegionRec *GetWindowRegionPtr;
+
+/// A pointer to a get window region rec.
+typedef GetWindowRegionRec *GetWindowRegionRecPtr;
+
+/// Constants.
+enum {
+    /// Desk pat ID.
+    deskPatID = 16
+};
+
+/// W values.
+enum {
+    /// W: content color.
+    wContentColor = 0,
+    /// W: frame color.
+    wFrameColor = 1,
+    /// W: text color.
+    wTextColor = 2,
+    /// W: hilite color.
+    wHiliteColor = 3,
+    /// W: title bar color.
+    wTitleBarColor = 4
+};
+
+/// The layout of a win c tab.
+struct WinCTab {
+    /// W c seed.
+    long wCSeed;
+    /// W c reserved.
+    short wCReserved;
+    /// Ct size.
+    short ctSize;
+    /// Ct table.
+    ColorSpec ctTable[5];
+};
+
+/// The win c tab record.
+typedef struct WinCTab WinCTab;
+
+/// A pointer to a WC tab.
+typedef WinCTab *WCTabPtr;
+
+/// The WC tab handle type.
+typedef WCTabPtr *WCTabHandle;
+
+/// Window definition version values.
+enum {
+    /// Window definition version: one.
+    kWindowDefinitionVersionOne = 1,
+    /// Window definition version: two.
+    kWindowDefinitionVersionTwo = 2
+};
+
+/// Constants.
+enum {
+    /// Window is collapsed state.
+    kWindowIsCollapsedState = (1 << 0L)
+};
+
+/// The layout of a basic window description.
+struct BasicWindowDescription {
+    /// Description size.
+    UInt32 descriptionSize;
+    /// Window content rect.
+    Rect windowContentRect;
+    /// Window zoom rect.
+    Rect windowZoomRect;
+    /// Window ref con.
+    URefCon windowRefCon;
+    /// Window state flags.
+    UInt32 windowStateFlags;
+    /// Window position method.
+    WindowPositionMethod windowPositionMethod;
+    /// Window definition version.
+    UInt32 windowDefinitionVersion;
+    union {
+        struct {
+            /// Window def proc.
+            SInt16 windowDefProc;
+            /// Window has close box.
+            Boolean windowHasCloseBox;
+        /// Version one.
+        } versionOne;
+        struct {
+            /// Window class.
+            WindowClass windowClass;
+            /// Window attributes.
+            WindowAttributes windowAttributes;
+        /// Version two.
+        } versionTwo;
+    /// Window definition.
+    } windowDefinition;
+};
+
+/// The basic window description record.
+typedef struct BasicWindowDescription BasicWindowDescription;
+
+/// Stored values.
+enum {
+    /// Stored: window system tag.
+    kStoredWindowSystemTag = 'appl',
+    /// Stored: basic window description ID.
+    kStoredBasicWindowDescriptionID = 'sbas',
+    /// Stored: window pascal title ID.
+    kStoredWindowPascalTitleID = 's255',
+    /// Stored: window title CF string ID.
+    kStoredWindowTitleCFStringID = 'cfst'
+};
+
+/// The callback signature for desk hook.
+typedef void (*DeskHookProcPtr)(Boolean mouseClick, EventRecord *theEvent);
+
+/// The callback signature for window paint.
+typedef OSStatus (*WindowPaintProcPtr)(GDHandle device, GrafPtr qdContext, WindowRef window, RgnHandle inClientPaintRgn, RgnHandle outSystemPaintRgn, void *refCon);
+
+/// A universal procedure pointer to a desk hook callback.
+typedef DeskHookProcPtr DeskHookUPP;
+
+/// A universal procedure pointer to a window paint callback.
+typedef WindowPaintProcPtr WindowPaintUPP;
+
+/// Wraps a procedure as a window paint UPP.
+extern WindowPaintUPP NewWindowPaintUPP(WindowPaintProcPtr userRoutine) AVAILABLE_MAC_OS_X_VERSION_10_0_AND_LATER_BUT_DEPRECATED_IN_MAC_OS_X_VERSION_10_5;
+
+/// Releases a window paint UPP.
+extern void DisposeWindowPaintUPP(WindowPaintUPP userUPP) AVAILABLE_MAC_OS_X_VERSION_10_0_AND_LATER_BUT_DEPRECATED_IN_MAC_OS_X_VERSION_10_5;
+
+/// Calls the procedure that a window paint UPP wraps.
+extern OSStatus InvokeWindowPaintUPP(GDHandle device, GrafPtr qdContext, WindowRef window, RgnHandle inClientPaintRgn, RgnHandle outSystemPaintRgn, void *refCon, WindowPaintUPP userUPP) AVAILABLE_MAC_OS_X_VERSION_10_0_AND_LATER_BUT_DEPRECATED_IN_MAC_OS_X_VERSION_10_5;
+
+/// Inline and macro forms of the window paint UPP routines: a UPP is the procedure itself.
+#ifdef __cplusplus
+    inline WindowPaintUPP NewWindowPaintUPP(WindowPaintProcPtr userRoutine) { return userRoutine; }
+    inline void DisposeWindowPaintUPP(WindowPaintUPP) { }
+    inline OSStatus InvokeWindowPaintUPP(GDHandle device, GrafPtr qdContext, WindowRef window, RgnHandle inClientPaintRgn, RgnHandle outSystemPaintRgn, void *refCon, WindowPaintUPP userUPP) { return (*userUPP)(device, qdContext, window, inClientPaintRgn, outSystemPaintRgn, refCon); }
+#else
+    #define NewWindowPaintUPP(userRoutine) ((WindowPaintUPP)userRoutine)
+    #define DisposeWindowPaintUPP(userUPP)
+    #define InvokeWindowPaintUPP(device, qdContext, window, inClientPaintRgn, outSystemPaintRgn, refCon, userUPP) (*userUPP)(device, qdContext, window, inClientPaintRgn, outSystemPaintRgn, refCon)
+#endif
+
+/// Constants.
+enum {
+    /// Window paint proc options none.
+    kWindowPaintProcOptionsNone = 0
+};
+
+/// The window paint proc options type.
+typedef OptionBits WindowPaintProcOptions;
+
+/// Window group attr values.
+enum {
+    /// Window group attr: selectable.
+    kWindowGroupAttrSelectable = kWindowGroupAttrSelectAsLayer,
+    /// Window group attr: position fixed.
+    kWindowGroupAttrPositionFixed = kWindowGroupAttrMoveTogether,
+    /// Window group attr: z order fixed.
+    kWindowGroupAttrZOrderFixed = kWindowGroupAttrLayerTogether
+};
+
+#pragma pack(pop)
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* __MACWINDOWS__ */
