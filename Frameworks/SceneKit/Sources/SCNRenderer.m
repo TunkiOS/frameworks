@@ -97,7 +97,7 @@ NSInteger SCNXSamples(SCNAntialiasingMode mode) { return mode == SCNAntialiasing
     double w = p.x * m.m14 + p.y * m.m24 + p.z * m.m34 + m.m44;
     if (w == 0) return SCNVector3Zero;
     SCNVector3 clip = SCNXTransformPoint(m, p);
-    return (SCNVector3){(clip.x / w + 1) / 2 * size.width, (clip.y / w + 1) / 2 * size.height, (clip.z / w + 1) / 2};
+    return (SCNVector3){(clip.x + 1) / 2 * size.width, (clip.y + 1) / 2 * size.height, (clip.z + 1) / 2};
 }
 - (SCNVector3)unprojectPoint:(SCNVector3)p {
     CGSize size = self.scnx_places;
@@ -105,8 +105,7 @@ NSInteger SCNXSamples(SCNAntialiasingMode mode) { return mode == SCNAntialiasing
     SCNVector3 clip = {p.x / size.width * 2 - 1, p.y / size.height * 2 - 1, p.z * 2 - 1};
     double w = clip.x * m.m14 + clip.y * m.m24 + clip.z * m.m34 + m.m44;
     if (w == 0) return SCNVector3Zero;
-    SCNVector3 place = SCNXTransformPoint(m, clip);
-    return (SCNVector3){place.x / w, place.y / w, place.z / w};
+    return SCNXTransformPoint(m, clip);
 }
 - (NSArray<SCNHitTestResult *> *)hitTest:(CGPoint)point options:(NSDictionary<SCNHitTestOption, id> *)options {
     if (!_scene) return @[];
@@ -210,7 +209,10 @@ NSInteger SCNXSamples(SCNAntialiasingMode mode) { return mode == SCNAntialiasing
     id<SCNSceneRenderer> told = self.scnx_told;
     id<SCNSceneRendererDelegate> delegate = _delegate;
     if ([delegate respondsToSelector:@selector(renderer:willRenderScene:atTime:)]) [delegate renderer:told willRenderScene:scene atTime:time];
-    CGImageRef image = SCNXStageDraw(scene.scnx_stage, self.scnx_eye, MAX((NSInteger)llround(pixels.width), 1), MAX((NSInteger)llround(pixels.height), 1),
+    // The camera found for the first frame stays the point of view.
+    SCNNode *eye = self.scnx_eye;
+    if (eye != _ownCamera) _pointOfView = eye;
+    CGImageRef image = SCNXStageDraw(scene.scnx_stage, eye, MAX((NSInteger)llround(pixels.width), 1), MAX((NSInteger)llround(pixels.height), 1),
                                      samples, _autoenablesDefaultLighting, _scnx_backdrop, inContext);
     if ([delegate respondsToSelector:@selector(renderer:didRenderScene:atTime:)]) [delegate renderer:told didRenderScene:scene atTime:time];
     return image;
