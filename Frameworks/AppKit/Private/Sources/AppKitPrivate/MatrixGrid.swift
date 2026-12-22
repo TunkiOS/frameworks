@@ -70,24 +70,20 @@ public struct MatrixGrid<Cell: AnyObject> {
 
     // MARK: Changing the grid
 
-    /// Resizes the grid, keeping the cells whose positions stay in it and
-    /// making new ones for the rest. Nothing is selected afterwards.
+    /// Resizes the grid. The cells keep their row-by-row order: the first
+    /// ones fill the new shape row by row, new ones fill what is left, and
+    /// any beyond the new size are dropped. Nothing is selected afterwards;
+    /// the key cell keeps its position while it is still in the grid.
     /// QUIRK: renewing a matrix's rows and columns leaves it with no selection, whatever was selected; observed on macOS 27.0.1 with renewRows:columns:, pinned by MatrixTests.
+    /// QUIRK: renewing keeps the cells in order rather than in place (3 by 3 renewed to 4 by 4 puts the cell from row 1, column 0 at row 0, column 3), and keeps the key cell's row and column when they are still inside; observed on macOS 27.0.1 with renewRows:columns:, printing the matrix after each change, pinned by MatrixGridTests.
     public mutating func renew(rows newRows: Int, columns newColumns: Int, make: () -> Cell?) {
         let (newRows, newColumns) = (max(newRows, 0), max(newColumns, 0))
-        var renewed: [Cell] = []
-        for row in 0..<newRows {
-            for column in 0..<newColumns {
-                if let kept = cell(row: row, column: column) {
-                    renewed.append(kept)
-                } else if let made = make() {
-                    renewed.append(made)
-                }
-            }
-        }
+        let count = newRows * newColumns
+        var renewed = Array(cells.prefix(count))
+        while renewed.count < count, let made = make() { renewed.append(made) }
         (cells, rows, columns) = (renewed, newRows, newColumns)
         select(nil)
-        (keyRow, keyColumn) = (-1, -1)
+        if keyIndex == nil { (keyRow, keyColumn) = (-1, -1) }
     }
 
     /// Puts the cell at the position; false outside the grid.
@@ -141,13 +137,16 @@ public struct MatrixGrid<Cell: AnyObject> {
     }
 
     /// Removes a row. Returns whether the selected cell went with it, which
-    /// leaves nothing selected.
+    /// leaves nothing selected. A key cell in or below the row moves up one
+    /// row, staying in the first.
+    /// QUIRK: removing the key cell's row makes the cell above it the key cell, or the one that moves into the first row; observed on macOS 27.0.1 with removeRow:, printing the matrix after each change, pinned by MatrixGridTests.
     @discardableResult
     public mutating func removeRow(_ row: Int) -> Bool {
         guard row >= 0, row < rows else { return false }
         cells.removeSubrange(min(row * columns, cells.count)..<min((row + 1) * columns, cells.count))
         rows -= 1
-        if keyRow == row { (keyRow, keyColumn) = (-1, -1) } else if keyRow > row { keyRow -= 1 }
+        if keyRow >= row { keyRow = max(keyRow - 1, 0) }
+        if keyIndex == nil { (keyRow, keyColumn) = (-1, -1) }
         if selectedRow == row {
             select(nil)
             return true
@@ -158,14 +157,16 @@ public struct MatrixGrid<Cell: AnyObject> {
 
     /// Removes a column; the rows stay even when no column is left.
     /// Returns whether the selected cell went with it, which leaves nothing
-    /// selected.
+    /// selected. A key cell in or right of the column moves left one column,
+    /// staying in the first.
     /// QUIRK: removing a matrix's last column leaves its number of rows as it was; observed on macOS 27.0.1 with removeColumn:, pinned by MatrixTests.
     @discardableResult
     public mutating func removeColumn(_ column: Int) -> Bool {
         guard column >= 0, column < columns else { return false }
         for row in (0..<rows).reversed() where row * columns + column < cells.count { cells.remove(at: row * columns + column) }
         columns -= 1
-        if keyColumn == column { (keyRow, keyColumn) = (-1, -1) } else if keyColumn > column { keyColumn -= 1 }
+        if keyColumn >= column { keyColumn = max(keyColumn - 1, 0) }
+        if keyIndex == nil { (keyRow, keyColumn) = (-1, -1) }
         if selectedColumn == column {
             select(nil)
             return true
