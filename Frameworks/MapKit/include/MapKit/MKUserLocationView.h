@@ -7,6 +7,7 @@
 extern "C" {
 #endif
 
+/// The blue dot where the user is.
 API_AVAILABLE(ios(14.0), tvos(14.0), macos(11.0)) API_UNAVAILABLE(watchos)
 @interface MKUserLocationView : MKAnnotationView
 @end
