@@ -609,7 +609,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @protocol UILetterformAwareAdjusting;
 @protocol UILookToDictateCapable;
 @protocol UINSIntegerTraitDefinition;
-@protocol UINavigationControllerDelegate;
 @protocol UINavigationItemRenameDelegate;
 @protocol UIObjectRestoration;
 @protocol UIPageControlProgressDelegate;
