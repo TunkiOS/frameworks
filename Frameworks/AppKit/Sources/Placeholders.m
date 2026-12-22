@@ -53,137 +53,7 @@ NSInterfaceStyle NSInterfaceStyleForKey( NSString *key, NSResponder *responder) 
 @implementation NSBackgroundExtensionView
 @end
 
-@implementation NSCollectionViewItem
-- (NSUserInterfaceItemIdentifier)identifier { AppKitPlaceholder(__func__); }
-- (void)setIdentifier:(NSUserInterfaceItemIdentifier)value { AppKitPlaceholder(__func__); }
-- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSCollectionViewUpdateItem
-@end
-
-@implementation NSCollectionViewLayoutInvalidationContext
-- (void)invalidateItemsAtIndexPaths:(nonnull NSSet<NSIndexPath *> *)indexPaths { AppKitPlaceholder(__func__); }
-- (void)invalidateSupplementaryElementsOfKind:(nonnull NSCollectionViewSupplementaryElementKind)elementKind atIndexPaths:(nonnull NSSet<NSIndexPath *> *)indexPaths { AppKitPlaceholder(__func__); }
-- (void)invalidateDecorationElementsOfKind:(nonnull NSCollectionViewDecorationElementKind)elementKind atIndexPaths:(nonnull NSSet<NSIndexPath *> *)indexPaths { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSCollectionViewFlowLayoutInvalidationContext
-@end
-
-@implementation NSCollectionViewCompositionalLayoutConfiguration
-- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSCollectionViewCompositionalLayout
-- (nonnull instancetype)initWithSection:(nonnull NSCollectionLayoutSection *)section { AppKitPlaceholder(__func__); }
-- (nonnull instancetype)initWithSection:(nonnull NSCollectionLayoutSection *)section configuration:(nonnull NSCollectionViewCompositionalLayoutConfiguration *)configuration { AppKitPlaceholder(__func__); }
-- (nonnull instancetype)initWithSectionProvider:(nonnull NSCollectionViewCompositionalLayoutSectionProvider)sectionProvider { AppKitPlaceholder(__func__); }
-- (nonnull instancetype)initWithSectionProvider:(nonnull NSCollectionViewCompositionalLayoutSectionProvider)sectionProvider configuration:(nonnull NSCollectionViewCompositionalLayoutConfiguration *)configuration { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSCollectionLayoutSection
-+ (nonnull instancetype)sectionWithGroup:(nonnull NSCollectionLayoutGroup *)group { AppKitPlaceholder(__func__); }
-- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSCollectionLayoutItem
-+ (nonnull instancetype)itemWithLayoutSize:(nonnull NSCollectionLayoutSize *)layoutSize { AppKitPlaceholder(__func__); }
-+ (nonnull instancetype)itemWithLayoutSize:(nonnull NSCollectionLayoutSize *)layoutSize supplementaryItems:(nonnull NSArray<NSCollectionLayoutSupplementaryItem *> *)supplementaryItems { AppKitPlaceholder(__func__); }
-- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSCollectionLayoutGroupCustomItem
-+ (nonnull instancetype)customItemWithFrame:(NSRect)frame { AppKitPlaceholder(__func__); }
-+ (nonnull instancetype)customItemWithFrame:(NSRect)frame zIndex:(NSInteger)zIndex { AppKitPlaceholder(__func__); }
-- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSCollectionLayoutGroup
-+ (nonnull instancetype)horizontalGroupWithLayoutSize:(nonnull NSCollectionLayoutSize *)layoutSize subitem:(nonnull NSCollectionLayoutItem *)subitem count:(NSInteger)count { AppKitPlaceholder(__func__); }
-+ (nonnull instancetype)horizontalGroupWithLayoutSize:(nonnull NSCollectionLayoutSize *)layoutSize subitems:(nonnull NSArray<NSCollectionLayoutItem *> *)subitems { AppKitPlaceholder(__func__); }
-+ (nonnull instancetype)verticalGroupWithLayoutSize:(nonnull NSCollectionLayoutSize *)layoutSize subitem:(nonnull NSCollectionLayoutItem *)subitem count:(NSInteger)count { AppKitPlaceholder(__func__); }
-+ (nonnull instancetype)verticalGroupWithLayoutSize:(nonnull NSCollectionLayoutSize *)layoutSize subitems:(nonnull NSArray<NSCollectionLayoutItem *> *)subitems { AppKitPlaceholder(__func__); }
-+ (nonnull instancetype)customGroupWithLayoutSize:(nonnull NSCollectionLayoutSize *)layoutSize itemProvider:(nonnull NSCollectionLayoutGroupCustomItemProvider)itemProvider { AppKitPlaceholder(__func__); }
-- (nonnull NSString *)visualDescription { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSCollectionLayoutDimension
-+ (nonnull instancetype)fractionalWidthDimension:(CGFloat)fractionalWidth { AppKitPlaceholder(__func__); }
-+ (nonnull instancetype)fractionalHeightDimension:(CGFloat)fractionalHeight { AppKitPlaceholder(__func__); }
-+ (nonnull instancetype)absoluteDimension:(CGFloat)absoluteDimension { AppKitPlaceholder(__func__); }
-+ (nonnull instancetype)estimatedDimension:(CGFloat)estimatedDimension { AppKitPlaceholder(__func__); }
-- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSCollectionLayoutSize
-+ (nonnull instancetype)sizeWithWidthDimension:(nonnull NSCollectionLayoutDimension *)width heightDimension:(nonnull NSCollectionLayoutDimension *)height { AppKitPlaceholder(__func__); }
-- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSCollectionLayoutSpacing
-+ (nonnull instancetype)flexibleSpacing:(CGFloat)flexibleSpacing { AppKitPlaceholder(__func__); }
-+ (nonnull instancetype)fixedSpacing:(CGFloat)fixedSpacing { AppKitPlaceholder(__func__); }
-- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSCollectionLayoutEdgeSpacing
-+ (nonnull instancetype)spacingForLeading:(nullable NSCollectionLayoutSpacing *)leading top:(nullable NSCollectionLayoutSpacing *)top trailing:(nullable NSCollectionLayoutSpacing *)trailing bottom:(nullable NSCollectionLayoutSpacing *)bottom { AppKitPlaceholder(__func__); }
-- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSCollectionLayoutSupplementaryItem
-+ (nonnull instancetype)supplementaryItemWithLayoutSize:(nonnull NSCollectionLayoutSize *)layoutSize elementKind:(nonnull NSString *)elementKind containerAnchor:(nonnull NSCollectionLayoutAnchor *)containerAnchor { AppKitPlaceholder(__func__); }
-+ (nonnull instancetype)supplementaryItemWithLayoutSize:(nonnull NSCollectionLayoutSize *)layoutSize elementKind:(nonnull NSString *)elementKind containerAnchor:(nonnull NSCollectionLayoutAnchor *)containerAnchor itemAnchor:(nonnull NSCollectionLayoutAnchor *)itemAnchor { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSCollectionLayoutBoundarySupplementaryItem
-+ (nonnull instancetype)boundarySupplementaryItemWithLayoutSize:(nonnull NSCollectionLayoutSize *)layoutSize elementKind:(nonnull NSString *)elementKind alignment:(NSRectAlignment)alignment { AppKitPlaceholder(__func__); }
-+ (nonnull instancetype)boundarySupplementaryItemWithLayoutSize:(nonnull NSCollectionLayoutSize *)layoutSize elementKind:(nonnull NSString *)elementKind alignment:(NSRectAlignment)alignment absoluteOffset:(NSPoint)absoluteOffset { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSCollectionLayoutDecorationItem
-+ (nonnull instancetype)backgroundDecorationItemWithElementKind:(nonnull NSString *)elementKind { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSCollectionLayoutAnchor
-+ (nonnull instancetype)layoutAnchorWithEdges:(NSDirectionalRectEdge)edges { AppKitPlaceholder(__func__); }
-+ (nonnull instancetype)layoutAnchorWithEdges:(NSDirectionalRectEdge)edges absoluteOffset:(NSPoint)absoluteOffset { AppKitPlaceholder(__func__); }
-+ (nonnull instancetype)layoutAnchorWithEdges:(NSDirectionalRectEdge)edges fractionalOffset:(NSPoint)fractionalOffset { AppKitPlaceholder(__func__); }
-- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSCollectionViewTransitionLayout
-- (nonnull instancetype)initWithCurrentLayout:(nonnull NSCollectionViewLayout *)currentLayout nextLayout:(nonnull NSCollectionViewLayout *)newLayout { AppKitPlaceholder(__func__); }
-- (void)updateValue:(CGFloat)value forAnimatedKey:(nonnull NSCollectionViewTransitionLayoutAnimatedKey)key { AppKitPlaceholder(__func__); }
-- (CGFloat)valueForAnimatedKey:(nonnull NSCollectionViewTransitionLayoutAnimatedKey)key { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSColorSampler
-- (void)showSamplerWithSelectionHandler:(nonnull void (^)(NSColor * _Nullable __strong))selectionHandler { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSGlassEffectContainerView
-@end
-
-@implementation NSMenuItemBadge
-+ (nonnull instancetype)updatesWithCount:(NSInteger)itemCount __attribute__((swift_name("updates(count:)"))) { AppKitPlaceholder(__func__); }
-+ (nonnull instancetype)newItemsWithCount:(NSInteger)itemCount __attribute__((swift_name("newItems(count:)"))) { AppKitPlaceholder(__func__); }
-+ (nonnull instancetype)alertsWithCount:(NSInteger)itemCount __attribute__((swift_name("alerts(count:)"))) { AppKitPlaceholder(__func__); }
-- (nonnull instancetype)initWithCount:(NSInteger)itemCount type:(NSMenuItemBadgeType)type { AppKitPlaceholder(__func__); }
-- (nonnull instancetype)initWithCount:(NSInteger)itemCount __attribute__((swift_name("init(count:)"))) { AppKitPlaceholder(__func__); }
-- (nonnull instancetype)initWithString:(nonnull NSString *)string __attribute__((swift_name("init(string:)"))) { AppKitPlaceholder(__func__); }
-- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSColorPicker
-- (nullable instancetype)initWithPickerMask:(NSUInteger)mask colorPanel:(nonnull NSColorPanel *)owningColorPanel { AppKitPlaceholder(__func__); }
-- (void)insertNewButtonImage:(nonnull NSImage *)newButtonImage in:(nonnull NSButtonCell *)buttonCell { AppKitPlaceholder(__func__); }
-- (void)viewSizeChanged:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)attachColorList:(nonnull NSColorList *)colorList { AppKitPlaceholder(__func__); }
-- (void)detachColorList:(nonnull NSColorList *)colorList { AppKitPlaceholder(__func__); }
-- (void)setMode:(NSColorPanelMode)mode { AppKitPlaceholder(__func__); }
-- (void)alphaControlAddedOrRemoved:(nullable id)sender { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSFilePromiseReceiver
@@ -291,11 +161,6 @@ NSInterfaceStyle NSInterfaceStyleForKey( NSString *key, NSResponder *responder) 
 - (NSInteger)rowForSectionIdentifier:(nonnull id)identifier { AppKitPlaceholder(__func__); }
 @end
 
-@implementation NSTableViewRowAction
-+ (nonnull instancetype)rowActionWithStyle:(NSTableViewRowActionStyle)style title:(nonnull NSString *)title handler:(nonnull void (^)(NSTableViewRowAction * _Nonnull __strong, NSInteger))handler { AppKitPlaceholder(__func__); }
-- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSInputServer
 - (nonnull instancetype)initWithDelegate:(null_unspecified id)delegate name:(null_unspecified NSString *)name { AppKitPlaceholder(__func__); }
 - (BOOL)mouseDownOnCharacterIndex:(NSUInteger)index atCoordinate:(NSPoint)point withModifier:(NSUInteger)flags client:(id)sender { AppKitPlaceholder(__func__); }
@@ -345,50 +210,9 @@ NSInterfaceStyle NSInterfaceStyleForKey( NSString *key, NSResponder *responder) 
 @implementation NSSharingServicePickerToolbarItem
 @end
 
-@implementation NSDictionaryControllerKeyValuePair
-@end
-
-@implementation NSDictionaryController
-@end
-
 @implementation NSPersistentDocument
 - (BOOL)configurePersistentStoreCoordinatorForURL:(nonnull NSURL *)url ofType:(nonnull NSString *)fileType modelConfiguration:(nullable NSString *)configuration storeOptions:(nullable NSDictionary<NSString *,id> *)storeOptions error:(NSError *__autoreleasing _Nullable * _Nullable)error { AppKitPlaceholder(__func__); }
 - (nonnull NSString *)persistentStoreTypeForFileType:(nonnull NSString *)fileType { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSRuleEditor
-- (void)reloadCriteria { AppKitPlaceholder(__func__); }
-- (void)reloadPredicate { AppKitPlaceholder(__func__); }
-- (nullable NSPredicate *)predicateForRow:(NSInteger)row { AppKitPlaceholder(__func__); }
-- (nonnull NSIndexSet *)subrowIndexesForRow:(NSInteger)rowIndex { AppKitPlaceholder(__func__); }
-- (nonnull NSArray *)criteriaForRow:(NSInteger)row { AppKitPlaceholder(__func__); }
-- (nonnull NSArray *)displayValuesForRow:(NSInteger)row { AppKitPlaceholder(__func__); }
-- (NSInteger)rowForDisplayValue:(nonnull id)displayValue { AppKitPlaceholder(__func__); }
-- (NSRuleEditorRowType)rowTypeForRow:(NSInteger)rowIndex { AppKitPlaceholder(__func__); }
-- (NSInteger)parentRowForRow:(NSInteger)rowIndex { AppKitPlaceholder(__func__); }
-- (void)addRow:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)insertRowAtIndex:(NSInteger)rowIndex withType:(NSRuleEditorRowType)rowType asSubrowOfRow:(NSInteger)parentRow animate:(BOOL)shouldAnimate { AppKitPlaceholder(__func__); }
-- (void)setCriteria:(nonnull NSArray *)criteria andDisplayValues:(nonnull NSArray *)values forRowAtIndex:(NSInteger)rowIndex { AppKitPlaceholder(__func__); }
-- (void)removeRowAtIndex:(NSInteger)rowIndex { AppKitPlaceholder(__func__); }
-- (void)removeRowsAtIndexes:(nonnull NSIndexSet *)rowIndexes includeSubrows:(BOOL)includeSubrows { AppKitPlaceholder(__func__); }
-- (void)selectRowIndexes:(nonnull NSIndexSet *)indexes byExtendingSelection:(BOOL)extend { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSPredicateEditor
-@end
-
-@implementation NSPredicateEditorRowTemplate
-- (double)matchForPredicate:(nonnull NSPredicate *)predicate { AppKitPlaceholder(__func__); }
-- (void)setPredicate:(nonnull NSPredicate *)predicate { AppKitPlaceholder(__func__); }
-- (nonnull NSPredicate *)predicateWithSubpredicates:(nullable NSArray<NSPredicate *> *)subpredicates { AppKitPlaceholder(__func__); }
-- (nullable NSArray<NSPredicate *> *)displayableSubpredicatesOfPredicate:(nonnull NSPredicate *)predicate { AppKitPlaceholder(__func__); }
-- (nonnull instancetype)initWithLeftExpressions:(nonnull NSArray<NSExpression *> *)leftExpressions rightExpressions:(nonnull NSArray<NSExpression *> *)rightExpressions modifier:(NSComparisonPredicateModifier)modifier operators:(nonnull NSArray<NSNumber *> *)operators options:(NSUInteger)options { AppKitPlaceholder(__func__); }
-- (nonnull instancetype)initWithLeftExpressions:(nonnull NSArray<NSExpression *> *)leftExpressions rightExpressionAttributeType:(NSAttributeType)attributeType modifier:(NSComparisonPredicateModifier)modifier operators:(nonnull NSArray<NSNumber *> *)operators options:(NSUInteger)options { AppKitPlaceholder(__func__); }
-- (nonnull instancetype)initWithCompoundTypes:(nonnull NSArray<NSNumber *> *)compoundTypes { AppKitPlaceholder(__func__); }
-+ (nonnull NSArray<NSPredicateEditorRowTemplate *> *)templatesWithAttributeKeyPaths:(nonnull NSArray<NSString *> *)keyPaths inEntityDescription:(nonnull NSEntityDescription *)entityDescription { AppKitPlaceholder(__func__); }
-- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-- (nonnull id)copyWithZone:(nullable NSZone *)zone { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSPathControlItem
@@ -456,91 +280,6 @@ NSInterfaceStyle NSInterfaceStyleForKey( NSString *key, NSResponder *responder) 
 - (nullable id)valueForProperty:(nonnull NSBitmapImageRepPropertyKey)property { AppKitPlaceholder(__func__); }
 @end
 
-@implementation NSBrowser (AppKitPlaceholders)
-- (BOOL)isLoaded { AppKitPlaceholder(__func__); }
-- (BOOL)reusesColumns { AppKitPlaceholder(__func__); }
-- (void)setReusesColumns:(BOOL)value { AppKitPlaceholder(__func__); }
-- (BOOL)autohidesScroller { AppKitPlaceholder(__func__); }
-- (void)setAutohidesScroller:(BOOL)value { AppKitPlaceholder(__func__); }
-- (BOOL)allowsBranchSelection { AppKitPlaceholder(__func__); }
-- (void)setAllowsBranchSelection:(BOOL)value { AppKitPlaceholder(__func__); }
-- (BOOL)takesTitleFromPreviousColumn { AppKitPlaceholder(__func__); }
-- (void)setTakesTitleFromPreviousColumn:(BOOL)value { AppKitPlaceholder(__func__); }
-- (BOOL)sendsActionOnArrowKeys { AppKitPlaceholder(__func__); }
-- (void)setSendsActionOnArrowKeys:(BOOL)value { AppKitPlaceholder(__func__); }
-- (nullable id)itemAtIndexPath:(nonnull NSIndexPath *)indexPath { AppKitPlaceholder(__func__); }
-- (nullable id)itemAtRow:(NSInteger)row inColumn:(NSInteger)column { AppKitPlaceholder(__func__); }
-- (nonnull NSIndexPath *)indexPathForColumn:(NSInteger)column { AppKitPlaceholder(__func__); }
-- (BOOL)isLeafItem:(nullable id)item { AppKitPlaceholder(__func__); }
-- (void)reloadDataForRowIndexes:(nonnull NSIndexSet *)rowIndexes inColumn:(NSInteger)column { AppKitPlaceholder(__func__); }
-- (nullable id)parentForItemsInColumn:(NSInteger)column { AppKitPlaceholder(__func__); }
-- (void)scrollRowToVisible:(NSInteger)row inColumn:(NSInteger)column { AppKitPlaceholder(__func__); }
-- (nonnull NSString *)pathToColumn:(NSInteger)column { AppKitPlaceholder(__func__); }
-- (NSInteger)clickedColumn { AppKitPlaceholder(__func__); }
-- (NSInteger)clickedRow { AppKitPlaceholder(__func__); }
-- (nullable id)selectedCellInColumn:(NSInteger)column { AppKitPlaceholder(__func__); }
-- (NSArray<NSCell *> *)selectedCells { AppKitPlaceholder(__func__); }
-- (NSIndexPath *)selectionIndexPath { AppKitPlaceholder(__func__); }
-- (void)setSelectionIndexPath:(NSIndexPath *)value { AppKitPlaceholder(__func__); }
-- (NSArray<NSIndexPath *> *)selectionIndexPaths { AppKitPlaceholder(__func__); }
-- (void)setSelectionIndexPaths:(NSArray<NSIndexPath *> *)value { AppKitPlaceholder(__func__); }
-- (void)selectRowIndexes:(nonnull NSIndexSet *)indexes inColumn:(NSInteger)column { AppKitPlaceholder(__func__); }
-- (nullable NSIndexSet *)selectedRowIndexesInColumn:(NSInteger)column { AppKitPlaceholder(__func__); }
-- (void)scrollColumnsRightBy:(NSInteger)shiftAmount { AppKitPlaceholder(__func__); }
-- (void)scrollColumnsLeftBy:(NSInteger)shiftAmount { AppKitPlaceholder(__func__); }
-- (void)addColumn { AppKitPlaceholder(__func__); }
-- (nullable id)loadedCellAtRow:(NSInteger)row column:(NSInteger)col { AppKitPlaceholder(__func__); }
-- (void)selectAll:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)doClick:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (void)doDoubleClick:(nullable id)sender { AppKitPlaceholder(__func__); }
-- (BOOL)sendAction { AppKitPlaceholder(__func__); }
-- (NSRect)titleFrameOfColumn:(NSInteger)column { AppKitPlaceholder(__func__); }
-- (void)drawTitleOfColumn:(NSInteger)column inRect:(NSRect)rect { AppKitPlaceholder(__func__); }
-- (CGFloat)titleHeight { AppKitPlaceholder(__func__); }
-- (NSRect)frameOfColumn:(NSInteger)column { AppKitPlaceholder(__func__); }
-- (NSRect)frameOfInsideOfColumn:(NSInteger)column { AppKitPlaceholder(__func__); }
-- (NSRect)frameOfRow:(NSInteger)row inColumn:(NSInteger)column { AppKitPlaceholder(__func__); }
-- (BOOL)getRow:(nullable NSInteger *)row column:(nullable NSInteger *)column forPoint:(NSPoint)point { AppKitPlaceholder(__func__); }
-- (CGFloat)columnWidthForColumnContentWidth:(CGFloat)columnContentWidth { AppKitPlaceholder(__func__); }
-- (CGFloat)columnContentWidthForColumnWidth:(CGFloat)columnWidth { AppKitPlaceholder(__func__); }
-- (NSBrowserColumnResizingType)columnResizingType { AppKitPlaceholder(__func__); }
-- (void)setColumnResizingType:(NSBrowserColumnResizingType)value { AppKitPlaceholder(__func__); }
-- (BOOL)prefersAllColumnUserResizing { AppKitPlaceholder(__func__); }
-- (void)setPrefersAllColumnUserResizing:(BOOL)value { AppKitPlaceholder(__func__); }
-- (void)setWidth:(CGFloat)columnWidth ofColumn:(NSInteger)columnIndex { AppKitPlaceholder(__func__); }
-- (CGFloat)widthOfColumn:(NSInteger)column { AppKitPlaceholder(__func__); }
-- (CGFloat)rowHeight { AppKitPlaceholder(__func__); }
-- (void)setRowHeight:(CGFloat)value { AppKitPlaceholder(__func__); }
-- (void)noteHeightOfRowsWithIndexesChanged:(nonnull NSIndexSet *)indexSet inColumn:(NSInteger)columnIndex { AppKitPlaceholder(__func__); }
-- (void)setDefaultColumnWidth:(CGFloat)columnWidth { AppKitPlaceholder(__func__); }
-- (CGFloat)defaultColumnWidth { AppKitPlaceholder(__func__); }
-- (NSBrowserColumnsAutosaveName)columnsAutosaveName { AppKitPlaceholder(__func__); }
-- (void)setColumnsAutosaveName:(NSBrowserColumnsAutosaveName)value { AppKitPlaceholder(__func__); }
-+ (void)removeSavedColumnsWithAutosaveName:(nonnull NSBrowserColumnsAutosaveName)name { AppKitPlaceholder(__func__); }
-- (BOOL)canDragRowsWithIndexes:(nonnull NSIndexSet *)rowIndexes inColumn:(NSInteger)column withEvent:(nonnull NSEvent *)event { AppKitPlaceholder(__func__); }
-- (nullable NSImage *)draggingImageForRowsWithIndexes:(nonnull NSIndexSet *)rowIndexes inColumn:(NSInteger)column withEvent:(nonnull NSEvent *)event offset:(nullable NSPointPointer)dragImageOffset { AppKitPlaceholder(__func__); }
-- (void)setDraggingSourceOperationMask:(NSDragOperation)mask forLocal:(BOOL)isLocal { AppKitPlaceholder(__func__); }
-- (BOOL)allowsTypeSelect { AppKitPlaceholder(__func__); }
-- (void)setAllowsTypeSelect:(BOOL)value { AppKitPlaceholder(__func__); }
-- (NSColor *)backgroundColor { AppKitPlaceholder(__func__); }
-- (void)setBackgroundColor:(NSColor *)value { AppKitPlaceholder(__func__); }
-- (void)editItemAtIndexPath:(nonnull NSIndexPath *)indexPath withEvent:(nullable NSEvent *)event select:(BOOL)select { AppKitPlaceholder(__func__); }
-- (void)setAcceptsArrowKeys:(BOOL)flag { AppKitPlaceholder(__func__); }
-- (BOOL)acceptsArrowKeys { AppKitPlaceholder(__func__); }
-- (void)displayColumn:(NSInteger)column { AppKitPlaceholder(__func__); }
-- (void)displayAllColumns { AppKitPlaceholder(__func__); }
-- (void)scrollViaScroller:(null_unspecified NSScroller *)sender { AppKitPlaceholder(__func__); }
-- (void)updateScroller { AppKitPlaceholder(__func__); }
-- (void)setMatrixClass:(nonnull Class)factoryId { AppKitPlaceholder(__func__); }
-- (nonnull Class)matrixClass { AppKitPlaceholder(__func__); }
-- (NSInteger)columnOfMatrix:(nonnull NSMatrix *)matrix { AppKitPlaceholder(__func__); }
-- (nullable NSMatrix *)matrixInColumn:(NSInteger)column { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSBrowserCell (AppKitPlaceholders)
-- (nullable NSColor *)highlightColorInView:(nonnull NSView *)controlView { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSBundle (AppKitPlaceholders)
 - (nullable NSAttributedString *)contextHelpForKey:(nonnull NSHelpManagerContextHelpKey)key { AppKitPlaceholder(__func__); }
 - (nullable NSString *)pathForImageResource:(nonnull NSImageName)name { AppKitPlaceholder(__func__); }
@@ -549,52 +288,6 @@ NSInterfaceStyle NSInterfaceStyleForKey( NSString *key, NSResponder *responder) 
 
 @implementation NSCoder (AppKitPlaceholders)
 - (null_unspecified NSColor *)decodeNXColor { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSCollectionView (AppKitPlaceholders)
-- (id<NSCollectionViewPrefetching>)prefetchDataSource { AppKitPlaceholder(__func__); }
-- (void)setPrefetchDataSource:(id<NSCollectionViewPrefetching>)value { AppKitPlaceholder(__func__); }
-- (BOOL)isFirstResponder { AppKitPlaceholder(__func__); }
-- (void)registerNib:(nullable NSNib *)nib forSupplementaryViewOfKind:(nonnull NSCollectionViewSupplementaryElementKind)kind withIdentifier:(nonnull NSUserInterfaceItemIdentifier)identifier { AppKitPlaceholder(__func__); }
-- (nullable NSView<NSCollectionViewElement> *)supplementaryViewForElementKind:(nonnull NSCollectionViewSupplementaryElementKind)elementKind atIndexPath:(nonnull NSIndexPath *)indexPath { AppKitPlaceholder(__func__); }
-- (nonnull NSArray<NSView<NSCollectionViewElement> *> *)visibleSupplementaryViewsOfKind:(nonnull NSCollectionViewSupplementaryElementKind)elementKind { AppKitPlaceholder(__func__); }
-- (nonnull NSSet<NSIndexPath *> *)indexPathsForVisibleSupplementaryElementsOfKind:(nonnull NSCollectionViewSupplementaryElementKind)elementKind { AppKitPlaceholder(__func__); }
-- (void)toggleSectionCollapse:(nonnull id)sender { AppKitPlaceholder(__func__); }
-- (void)scrollToItemsAtIndexPaths:(nonnull NSSet<NSIndexPath *> *)indexPaths scrollPosition:(NSCollectionViewScrollPosition)scrollPosition { AppKitPlaceholder(__func__); }
-- (nonnull NSImage *)draggingImageForItemsAtIndexPaths:(nonnull NSSet<NSIndexPath *> *)indexPaths withEvent:(nonnull NSEvent *)event offset:(nonnull NSPointPointer)dragImageOffset { AppKitPlaceholder(__func__); }
-- (nonnull NSImage *)draggingImageForItemsAtIndexes:(nonnull NSIndexSet *)indexes withEvent:(nonnull NSEvent *)event offset:(nonnull NSPointPointer)dragImageOffset { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSCollectionViewLayout (AppKitPlaceholders)
-- (void)invalidateLayoutWithContext:(nonnull NSCollectionViewLayoutInvalidationContext *)context { AppKitPlaceholder(__func__); }
-- (void)registerClass:(nullable Class)viewClass forDecorationViewOfKind:(nonnull NSCollectionViewDecorationElementKind)elementKind { AppKitPlaceholder(__func__); }
-- (void)registerNib:(nullable NSNib *)nib forDecorationViewOfKind:(nonnull NSCollectionViewDecorationElementKind)elementKind { AppKitPlaceholder(__func__); }
-+ (Class)invalidationContextClass { AppKitPlaceholder(__func__); }
-- (nullable NSCollectionViewLayoutAttributes *)layoutAttributesForDecorationViewOfKind:(nonnull NSCollectionViewDecorationElementKind)elementKind atIndexPath:(nonnull NSIndexPath *)indexPath { AppKitPlaceholder(__func__); }
-- (nullable NSCollectionViewLayoutAttributes *)layoutAttributesForDropTargetAtPoint:(NSPoint)pointInCollectionView { AppKitPlaceholder(__func__); }
-- (nullable NSCollectionViewLayoutAttributes *)layoutAttributesForInterItemGapBeforeIndexPath:(nonnull NSIndexPath *)indexPath { AppKitPlaceholder(__func__); }
-- (nonnull NSCollectionViewLayoutInvalidationContext *)invalidationContextForBoundsChange:(NSRect)newBounds { AppKitPlaceholder(__func__); }
-- (BOOL)shouldInvalidateLayoutForPreferredLayoutAttributes:(nonnull NSCollectionViewLayoutAttributes *)preferredAttributes withOriginalAttributes:(nonnull NSCollectionViewLayoutAttributes *)originalAttributes { AppKitPlaceholder(__func__); }
-- (nonnull NSCollectionViewLayoutInvalidationContext *)invalidationContextForPreferredLayoutAttributes:(nonnull NSCollectionViewLayoutAttributes *)preferredAttributes withOriginalAttributes:(nonnull NSCollectionViewLayoutAttributes *)originalAttributes { AppKitPlaceholder(__func__); }
-- (NSPoint)targetContentOffsetForProposedContentOffset:(NSPoint)proposedContentOffset withScrollingVelocity:(NSPoint)velocity { AppKitPlaceholder(__func__); }
-- (NSPoint)targetContentOffsetForProposedContentOffset:(NSPoint)proposedContentOffset { AppKitPlaceholder(__func__); }
-- (void)prepareForCollectionViewUpdates:(nonnull NSArray<NSCollectionViewUpdateItem *> *)updateItems { AppKitPlaceholder(__func__); }
-- (void)finalizeCollectionViewUpdates { AppKitPlaceholder(__func__); }
-- (void)prepareForAnimatedBoundsChange:(NSRect)oldBounds { AppKitPlaceholder(__func__); }
-- (void)finalizeAnimatedBoundsChange { AppKitPlaceholder(__func__); }
-- (void)prepareForTransitionToLayout:(nonnull NSCollectionViewLayout *)newLayout { AppKitPlaceholder(__func__); }
-- (void)prepareForTransitionFromLayout:(nonnull NSCollectionViewLayout *)oldLayout { AppKitPlaceholder(__func__); }
-- (void)finalizeLayoutTransition { AppKitPlaceholder(__func__); }
-- (nullable NSCollectionViewLayoutAttributes *)initialLayoutAttributesForAppearingItemAtIndexPath:(nonnull NSIndexPath *)itemIndexPath { AppKitPlaceholder(__func__); }
-- (nullable NSCollectionViewLayoutAttributes *)finalLayoutAttributesForDisappearingItemAtIndexPath:(nonnull NSIndexPath *)itemIndexPath { AppKitPlaceholder(__func__); }
-- (nullable NSCollectionViewLayoutAttributes *)initialLayoutAttributesForAppearingSupplementaryElementOfKind:(nonnull NSCollectionViewSupplementaryElementKind)elementKind atIndexPath:(nonnull NSIndexPath *)elementIndexPath { AppKitPlaceholder(__func__); }
-- (nullable NSCollectionViewLayoutAttributes *)finalLayoutAttributesForDisappearingSupplementaryElementOfKind:(nonnull NSCollectionViewSupplementaryElementKind)elementKind atIndexPath:(nonnull NSIndexPath *)elementIndexPath { AppKitPlaceholder(__func__); }
-- (nullable NSCollectionViewLayoutAttributes *)initialLayoutAttributesForAppearingDecorationElementOfKind:(nonnull NSCollectionViewDecorationElementKind)elementKind atIndexPath:(nonnull NSIndexPath *)decorationIndexPath { AppKitPlaceholder(__func__); }
-- (nullable NSCollectionViewLayoutAttributes *)finalLayoutAttributesForDisappearingDecorationElementOfKind:(nonnull NSCollectionViewDecorationElementKind)elementKind atIndexPath:(nonnull NSIndexPath *)decorationIndexPath { AppKitPlaceholder(__func__); }
-- (nonnull NSSet<NSIndexPath *> *)indexPathsToDeleteForSupplementaryViewOfKind:(nonnull NSCollectionViewSupplementaryElementKind)elementKind { AppKitPlaceholder(__func__); }
-- (nonnull NSSet<NSIndexPath *> *)indexPathsToDeleteForDecorationViewOfKind:(nonnull NSCollectionViewDecorationElementKind)elementKind { AppKitPlaceholder(__func__); }
-- (nonnull NSSet<NSIndexPath *> *)indexPathsToInsertForSupplementaryViewOfKind:(nonnull NSCollectionViewSupplementaryElementKind)elementKind { AppKitPlaceholder(__func__); }
-- (nonnull NSSet<NSIndexPath *> *)indexPathsToInsertForDecorationViewOfKind:(nonnull NSCollectionViewDecorationElementKind)elementKind { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSColor (AppKitPlaceholders)
@@ -810,69 +503,9 @@ NSInterfaceStyle NSInterfaceStyleForKey( NSString *key, NSResponder *responder) 
 - (void)setRatingPlaceholderImage:(NSImage *)value { AppKitPlaceholder(__func__); }
 @end
 
-@implementation NSMenu (AppKitPlaceholders)
-- (BOOL)automaticallyInsertsWritingToolsItems { AppKitPlaceholder(__func__); }
-- (void)setAutomaticallyInsertsWritingToolsItems:(BOOL)value { AppKitPlaceholder(__func__); }
-+ (nonnull instancetype)paletteMenuWithColors:(nonnull NSArray<NSColor *> *)colors titles:(nonnull NSArray<NSString *> *)itemTitles selectionHandler:(nullable void (^)(NSMenu * _Nonnull __strong))onSelectionChange { AppKitPlaceholder(__func__); }
-+ (nonnull instancetype)paletteMenuWithColors:(nonnull NSArray<NSColor *> *)colors titles:(nonnull NSArray<NSString *> *)itemTitles templateImage:(nonnull NSImage *)image selectionHandler:(nullable void (^)(NSMenu * _Nonnull __strong))onSelectionChange { AppKitPlaceholder(__func__); }
-- (NSMenuPresentationStyle)presentationStyle { AppKitPlaceholder(__func__); }
-- (void)setPresentationStyle:(NSMenuPresentationStyle)value { AppKitPlaceholder(__func__); }
-- (NSMenuSelectionMode)selectionMode { AppKitPlaceholder(__func__); }
-- (void)setSelectionMode:(NSMenuSelectionMode)value { AppKitPlaceholder(__func__); }
-- (NSArray<NSMenuItem *> *)selectedItems { AppKitPlaceholder(__func__); }
-- (void)setSelectedItems:(NSArray<NSMenuItem *> *)value { AppKitPlaceholder(__func__); }
-- (NSMenuProperties)propertiesToUpdate { AppKitPlaceholder(__func__); }
-- (void)setMenuRepresentation:(null_unspecified id)menuRep { AppKitPlaceholder(__func__); }
-- (null_unspecified id)menuRepresentation { AppKitPlaceholder(__func__); }
-- (void)setContextMenuRepresentation:(null_unspecified id)menuRep { AppKitPlaceholder(__func__); }
-- (null_unspecified id)contextMenuRepresentation { AppKitPlaceholder(__func__); }
-- (void)setTearOffMenuRepresentation:(null_unspecified id)menuRep { AppKitPlaceholder(__func__); }
-- (null_unspecified id)tearOffMenuRepresentation { AppKitPlaceholder(__func__); }
-+ (void)setMenuZone:(null_unspecified NSZone *)zone { AppKitPlaceholder(__func__); }
-- (null_unspecified NSMenu *)attachedMenu { AppKitPlaceholder(__func__); }
-- (BOOL)isAttached { AppKitPlaceholder(__func__); }
-- (NSPoint)locationForSubmenu:(null_unspecified NSMenu *)submenu { AppKitPlaceholder(__func__); }
-- (void)helpRequested:(nonnull NSEvent *)eventPtr { AppKitPlaceholder(__func__); }
-- (BOOL)isTornOff { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSMenuItem (AppKitPlaceholders)
-+ (NSArray<NSMenuItem *> *)writingToolsItems { AppKitPlaceholder(__func__); }
-- (NSMenuItemBadge *)badge { AppKitPlaceholder(__func__); }
-- (void)setBadge:(NSMenuItemBadge *)value { AppKitPlaceholder(__func__); }
-- (void)setMnemonicLocation:(NSUInteger)location { AppKitPlaceholder(__func__); }
-- (NSUInteger)mnemonicLocation { AppKitPlaceholder(__func__); }
-- (null_unspecified NSString *)mnemonic { AppKitPlaceholder(__func__); }
-- (void)setTitleWithMnemonic:(nonnull NSString *)stringWithAmpersand { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSMenuItemCell (AppKitPlaceholders)
-- (CGFloat)stateImageWidth { AppKitPlaceholder(__func__); }
-- (CGFloat)imageWidth { AppKitPlaceholder(__func__); }
-- (CGFloat)titleWidth { AppKitPlaceholder(__func__); }
-- (CGFloat)keyEquivalentWidth { AppKitPlaceholder(__func__); }
-- (NSRect)stateImageRectForBounds:(NSRect)cellFrame { AppKitPlaceholder(__func__); }
-- (NSRect)keyEquivalentRectForBounds:(NSRect)cellFrame { AppKitPlaceholder(__func__); }
-- (void)drawSeparatorItemWithFrame:(NSRect)cellFrame inView:(nonnull NSView *)controlView { AppKitPlaceholder(__func__); }
-- (void)drawStateImageWithFrame:(NSRect)cellFrame inView:(nonnull NSView *)controlView { AppKitPlaceholder(__func__); }
-- (void)drawImageWithFrame:(NSRect)cellFrame inView:(nonnull NSView *)controlView { AppKitPlaceholder(__func__); }
-- (void)drawTitleWithFrame:(NSRect)cellFrame inView:(nonnull NSView *)controlView { AppKitPlaceholder(__func__); }
-- (void)drawKeyEquivalentWithFrame:(NSRect)cellFrame inView:(nonnull NSView *)controlView { AppKitPlaceholder(__func__); }
-- (void)drawBorderAndBackgroundWithFrame:(NSRect)cellFrame inView:(nonnull NSView *)controlView { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSNib (AppKitPlaceholders)
 - (null_unspecified id)initWithContentsOfURL:(null_unspecified NSURL *)nibFileURL { AppKitPlaceholder(__func__); }
 - (BOOL)instantiateNibWithExternalNameTable:(null_unspecified NSDictionary *)externalNameTable { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSObjectController (AppKitPlaceholders)
-- (NSPredicate *)fetchPredicate { AppKitPlaceholder(__func__); }
-- (void)setFetchPredicate:(NSPredicate *)value { AppKitPlaceholder(__func__); }
-- (BOOL)fetchWithRequest:(nullable NSFetchRequest *)fetchRequest merge:(BOOL)merge error:(NSError *__autoreleasing _Nullable * _Nullable)error { AppKitPlaceholder(__func__); }
-- (BOOL)usesLazyFetching { AppKitPlaceholder(__func__); }
-- (void)setUsesLazyFetching:(BOOL)value { AppKitPlaceholder(__func__); }
-- (nonnull NSFetchRequest *)defaultFetchRequest { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSOpenGLContext (AppKitPlaceholders)
@@ -899,9 +532,6 @@ NSInterfaceStyle NSInterfaceStyleForKey( NSString *key, NSResponder *responder) 
 @end
 
 @implementation NSOpenGLView (AppKitPlaceholders)
-@end
-
-@implementation NSOutlineView (AppKitPlaceholders)
 @end
 
 @implementation NSPageLayout (AppKitPlaceholders)
@@ -1040,38 +670,6 @@ NSInterfaceStyle NSInterfaceStyleForKey( NSString *key, NSResponder *responder) 
 + (null_unspecified NSArray *)soundUnfilteredPasteboardTypes { AppKitPlaceholder(__func__); }
 @end
 
-@implementation NSTableColumn (AppKitPlaceholders)
-- (void)setResizable:(BOOL)flag { AppKitPlaceholder(__func__); }
-- (BOOL)isResizable { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSTableRowView (AppKitPlaceholders)
-- (NSTableViewDraggingDestinationFeedbackStyle)draggingDestinationFeedbackStyle { AppKitPlaceholder(__func__); }
-- (void)setDraggingDestinationFeedbackStyle:(NSTableViewDraggingDestinationFeedbackStyle)value { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSTableView (AppKitPlaceholders)
-- (BOOL)canDragRowsWithIndexes:(nonnull NSIndexSet *)rowIndexes atPoint:(NSPoint)mouseDownPoint { AppKitPlaceholder(__func__); }
-- (nonnull NSImage *)dragImageForRowsWithIndexes:(nonnull NSIndexSet *)dragRows tableColumns:(nonnull NSArray<NSTableColumn *> *)tableColumns event:(nonnull NSEvent *)dragEvent offset:(nonnull NSPointPointer)dragImageOffset { AppKitPlaceholder(__func__); }
-- (BOOL)rowActionsVisible { AppKitPlaceholder(__func__); }
-- (void)setRowActionsVisible:(BOOL)value { AppKitPlaceholder(__func__); }
-- (BOOL)usesStaticContents { AppKitPlaceholder(__func__); }
-- (void)setUsesStaticContents:(BOOL)value { AppKitPlaceholder(__func__); }
-- (void)selectColumn:(NSInteger)column byExtendingSelection:(BOOL)extend { AppKitPlaceholder(__func__); }
-- (nonnull NSEnumerator *)selectedColumnEnumerator { AppKitPlaceholder(__func__); }
-- (nullable NSImage *)dragImageForRows:(nonnull NSArray *)dragRows event:(nonnull NSEvent *)dragEvent dragImageOffset:(nonnull NSPointPointer)dragImageOffset { AppKitPlaceholder(__func__); }
-- (void)setAutoresizesAllColumnsToFit:(BOOL)flag { AppKitPlaceholder(__func__); }
-- (BOOL)autoresizesAllColumnsToFit { AppKitPlaceholder(__func__); }
-- (BOOL)textShouldBeginEditing:(nonnull NSText *)textObject { AppKitPlaceholder(__func__); }
-- (BOOL)textShouldEndEditing:(nonnull NSText *)textObject { AppKitPlaceholder(__func__); }
-- (void)textDidBeginEditing:(nonnull NSNotification *)notification { AppKitPlaceholder(__func__); }
-- (void)textDidChange:(nonnull NSNotification *)notification { AppKitPlaceholder(__func__); }
-- (BOOL)shouldFocusCell:(nonnull NSCell *)cell atColumn:(NSInteger)column row:(NSInteger)row { AppKitPlaceholder(__func__); }
-- (NSInteger)focusedColumn { AppKitPlaceholder(__func__); }
-- (void)setFocusedColumn:(NSInteger)focusedColumn { AppKitPlaceholder(__func__); }
-- (void)performClickOnCellAtColumn:(NSInteger)column row:(NSInteger)row { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSToolbar (AppKitPlaceholders)
 - (NSView *)fullScreenAccessoryView { AppKitPlaceholder(__func__); }
 - (void)setFullScreenAccessoryView:(NSView *)value { AppKitPlaceholder(__func__); }
@@ -1079,9 +677,6 @@ NSInterfaceStyle NSInterfaceStyleForKey( NSString *key, NSResponder *responder) 
 - (void)setFullScreenAccessoryViewMinHeight:(CGFloat)value { AppKitPlaceholder(__func__); }
 - (CGFloat)fullScreenAccessoryViewMaxHeight { AppKitPlaceholder(__func__); }
 - (void)setFullScreenAccessoryViewMaxHeight:(CGFloat)value { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSTreeController (AppKitPlaceholders)
 @end
 
 @implementation NSURL (AppKitPlaceholders)
@@ -1096,13 +691,8 @@ NSInterfaceStyle NSInterfaceStyleForKey( NSString *key, NSResponder *responder) 
 @end
 
 @implementation NSCell (AppKitProtocolStubs)
-- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 - (NSUserInterfaceItemIdentifier)identifier { AppKitPlaceholder(__func__); }
 - (void)setIdentifier:(NSUserInterfaceItemIdentifier)value { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSCollectionViewLayout (AppKitProtocolStubs)
-- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 @end
 
 @implementation NSColor (AppKitProtocolStubs)
@@ -1198,10 +788,6 @@ NSInterfaceStyle NSInterfaceStyleForKey( NSString *key, NSResponder *responder) 
 - (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 @end
 
-@implementation NSTableColumn (AppKitProtocolStubs)
-- (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSTextAttachment (AppKitProtocolStubs)
 - (void)encodeWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
 - (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { AppKitPlaceholder(__func__); }
@@ -1258,10 +844,6 @@ NSInterfaceStyle NSInterfaceStyleForKey( NSString *key, NSResponder *responder) 
 - (void)performEditingTransactionForTextStorage:(nonnull NSTextStorage *)textStorage usingBlock:(nonnull void (^)(void))transaction { AppKitPlaceholder(__func__); }
 @end
 
-@implementation NSCollectionView (AppKitProtocolStubs)
-- (NSDragOperation)draggingSession:(nonnull NSDraggingSession *)session sourceOperationMaskForDraggingContext:(NSDraggingContext)context { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSPageController (AppKitProtocolStubs)
 - (nonnull instancetype)animator { AppKitPlaceholder(__func__); }
 - (NSDictionary<NSAnimatablePropertyKey,id> *)animations { AppKitPlaceholder(__func__); }
@@ -1287,11 +869,6 @@ NSInterfaceStyle NSInterfaceStyleForKey( NSString *key, NSResponder *responder) 
 @end
 
 @implementation NSMatrix (AppKitProtocolStubs)
-- (BOOL)validateUserInterfaceItem:(nonnull id<NSValidatedUserInterfaceItem>)item { AppKitPlaceholder(__func__); }
-@end
-
-@implementation NSTableView (AppKitProtocolStubs)
-- (NSDragOperation)draggingSession:(nonnull NSDraggingSession *)session sourceOperationMaskForDraggingContext:(NSDraggingContext)context { AppKitPlaceholder(__func__); }
 - (BOOL)validateUserInterfaceItem:(nonnull id<NSValidatedUserInterfaceItem>)item { AppKitPlaceholder(__func__); }
 @end
 
