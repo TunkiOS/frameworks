@@ -760,6 +760,377 @@ static void testLayer(void) {
     [movie gotoBeginning];
 }
 
+/// What a view is told of a drag, with a pasteboard and a place of the test's choosing.
+@interface Drag : NSObject <NSDraggingInfo>
+@property (strong) NSPasteboard *draggingPasteboard;
+@property NSPoint draggingLocation;
+@property NSDragOperation draggingSourceOperationMask;
+@property (strong, nullable) id draggingSource;
+@property NSDraggingFormation draggingFormation;
+@property BOOL animatesToDestination;
+@property NSInteger numberOfValidItemsForDrop;
+@end
+@implementation Drag
+- (NSWindow *)draggingDestinationWindow { return window; }
+- (NSPoint)draggedImageLocation { return self.draggingLocation; }
+- (NSImage *)draggedImage { return nil; }
+- (NSInteger)draggingSequenceNumber { return 1; }
+- (NSSpringLoadingHighlight)springLoadingHighlight { return NSSpringLoadingHighlightNone; }
+- (void)slideDraggedImageTo:(NSPoint)point {}
+- (void)enumerateDraggingItemsWithOptions:(NSDraggingItemEnumerationOptions)options forView:(NSView *)view classes:(NSArray<Class> *)classes searchOptions:(NSDictionary *)search usingBlock:(void (^)(NSDraggingItem *, NSInteger, BOOL *))block {}
+- (void)resetSpringLoading {}
+@end
+
+/// Remembers the drags it would begin.
+@interface DragView : QTMovieView
+@property (strong) NSArray<NSDraggingItem *> *items;
+@property (strong) id<NSDraggingSource> source;
+@end
+@implementation DragView
+- (NSDraggingSession *)beginDraggingSessionWithItems:(NSArray<NSDraggingItem *> *)items event:(NSEvent *)event source:(id<NSDraggingSource>)source {
+    self.items = items;
+    self.source = source;
+    NSDraggingSession *none = nil;
+    return none;
+}
+@end
+
+static DragView *dragViewOf(QTMovie *movie) {
+    viewOf(nil, 320, 216);
+    DragView *view = [[DragView alloc] initWithFrame:NSMakeRect(0, 0, 320, 216)];
+    view.movie = movie;
+    [window.contentView addSubview:view];
+    return view;
+}
+
+/// Drags what the view shows, and puts what it gives on a pasteboard.
+static Drag *dragged(DragView *view) {
+    view.items = nil;
+    [view mouseDown:mouse(NSEventTypeLeftMouseDown, 100, 100, 0)];
+    [view mouseDragged:mouse(NSEventTypeLeftMouseDragged, 102, 100, 0)];
+    CHECK(view.items == nil);
+    [view mouseDragged:mouse(NSEventTypeLeftMouseDragged, 110, 100, 0)];
+    [view mouseUp:mouse(NSEventTypeLeftMouseUp, 110, 100, 0)];
+    if (view.items.count != 1) return nil;
+    Drag *drag = [Drag new];
+    drag.draggingPasteboard = [NSPasteboard pasteboardWithUniqueName];
+    [drag.draggingPasteboard clearContents];
+    [drag.draggingPasteboard writeObjects:@[view.items[0].item]];
+    drag.draggingSource = view.source;
+    NSDraggingSession *session = nil;
+    drag.draggingSourceOperationMask = [view.source draggingSession:session sourceOperationMaskForDraggingContext:NSDraggingContextOutsideApplication];
+    return drag;
+}
+
+static BOOL drop(QTMovieView *view, Drag *drag, CGFloat x, CGFloat y) {
+    drag.draggingLocation = NSMakePoint(x, y);
+    BOOL done = NO;
+    [window.undoManager beginUndoGrouping];
+    if ([view draggingEntered:drag] != NSDragOperationNone && [view draggingUpdated:drag] != NSDragOperationNone && [view prepareForDragOperation:drag]) {
+        done = [view performDragOperation:drag];
+        [view concludeDragOperation:drag];
+    } else {
+        [view draggingExited:drag];
+    }
+    [window.undoManager endUndoGrouping];
+    return done;
+}
+
+static NSString *temporary(NSString *name) {
+    static NSString *folder;
+    if (!folder) {
+        folder = [NSTemporaryDirectory() stringByAppendingPathComponent:NSUUID.UUID.UUIDString];
+        [NSFileManager.defaultManager createDirectoryAtPath:folder withIntermediateDirectories:YES attributes:nil error:NULL];
+    }
+    return [folder stringByAppendingPathComponent:name];
+}
+
+static void testDraggingOut(void) {
+    QTMovie *movie = colors();
+    DragView *view = dragViewOf(movie);
+    // All of the movie, as data and as a file to be made, whether anything can be edited or not.
+    [movie setAttribute:@NO forKey:QTMovieEditableAttribute];
+    Drag *drag = dragged(view);
+    CHECK(drag && drag.draggingSourceOperationMask == NSDragOperationCopy);
+    CHECK([[QTMovie movieWithPasteboard:drag.draggingPasteboard error:NULL] tracks].count == 1);
+    CHECK(has([QTMovie movieWithPasteboard:drag.draggingPasteboard error:NULL], @"rgb"));
+    CHECK(NSEqualRects(view.items[0].draggingFrame, view.movieBounds));
+    // Only the selection, which stays when the movie changes.
+    choose(movie, 600, 600);
+    drag = dragged(view);
+    CHECK(has([QTMovie movieWithPasteboard:drag.draggingPasteboard error:NULL], @"g"));
+    // A folder gets a file.
+    NSFilePromiseProvider *promise = (id)view.items[0].item;
+    CHECK([promise isKindOfClass:NSFilePromiseProvider.class] && [promise.fileType isEqual:@"com.apple.quicktime-movie"]);
+    NSString *name = [promise.delegate filePromiseProvider:promise fileNameForType:promise.fileType];
+    CHECK([name.pathExtension isEqual:@"mov"] && name.stringByDeletingPathExtension.length > 0);
+    __block BOOL written = NO;
+    [promise.delegate filePromiseProvider:promise writePromiseToURL:[NSURL fileURLWithPath:temporary(@"promise.mov")] completionHandler:^(NSError *error) { written = error == nil; }];
+    CHECK(written && has([QTMovie movieWithFile:temporary(@"promise.mov") error:NULL], @"g"));
+    // A movie that is a file is dragged as that file, until it is edited.
+    CHECK([movie writeToFile:temporary(@"rgb.mov") withAttributes:nil]);
+    QTMovie *opened = [QTMovie movieWithFile:temporary(@"rgb.mov") error:NULL];
+    view.movie = opened;
+    [opened setSelection:QTMakeTimeRange(at(0), at(0))];
+    drag = dragged(view);
+    CHECK([[NSURL URLFromPasteboard:drag.draggingPasteboard].path.lastPathComponent isEqual:@"rgb.mov"]);
+    [opened setAttribute:@YES forKey:QTMovieEditableAttribute];
+    [opened deleteSegment:QTMakeTimeRange(at(0), at(600))];
+    drag = dragged(view);
+    CHECK([NSURL URLFromPasteboard:drag.draggingPasteboard] == nil && has([QTMovie movieWithPasteboard:drag.draggingPasteboard error:NULL], @"gb"));
+    // Nothing is dragged from the bar, or of nothing.
+    view.items = nil;
+    [view mouseDown:mouse(NSEventTypeLeftMouseDown, 160, 8, 0)];
+    [view mouseDragged:mouse(NSEventTypeLeftMouseDragged, 160, 80, 0)];
+    [view mouseUp:mouse(NSEventTypeLeftMouseUp, 160, 80, 0)];
+    CHECK(view.items == nil);
+    view.movie = [QTMovie movie];
+    CHECK(dragged(view) == nil);
+    view.movie = nil;
+    CHECK(dragged(view) == nil);
+}
+
+static void testDropping(void) {
+    QTMovie *movie = colors();
+    DragView *view = dragViewOf(movie), *other = [[DragView alloc] initWithFrame:NSMakeRect(0, 0, 320, 216)];
+    [movie writeToFile:temporary(@"drop.mov") withAttributes:nil];
+    Drag *file = [Drag new];
+    file.draggingPasteboard = [NSPasteboard pasteboardWithUniqueName];
+    [file.draggingPasteboard clearContents];
+    [file.draggingPasteboard writeObjects:@[[NSURL fileURLWithPath:temporary(@"drop.mov")]]];
+    file.draggingSourceOperationMask = NSDragOperationEvery;
+
+    // Only a view that can be edited takes drops, and it leaves a program's own types alone.
+    CHECK(view.registeredDraggedTypes.count == 0 && !drop(view, file, 160, 100) && view.movie == movie);
+    [view registerForDraggedTypes:@[NSPasteboardTypeColor]];
+    view.editable = YES;
+    CHECK([view.registeredDraggedTypes containsObject:NSPasteboardTypeFileURL] && [view.registeredDraggedTypes containsObject:NSPasteboardTypeColor]);
+    view.editable = NO;
+    CHECK([view.registeredDraggedTypes isEqual:@[NSPasteboardTypeColor]]);
+    view.editable = YES;
+
+    // On the picture the dropped movie is shown in place of the other, and undoing brings that back.
+    file.draggingLocation = NSMakePoint(160, 100);
+    CHECK([view draggingEntered:file] == NSDragOperationCopy);
+    file.draggingSourceOperationMask = NSDragOperationLink;
+    CHECK([view draggingUpdated:file] == NSDragOperationLink);
+    file.draggingSourceOperationMask = NSDragOperationDelete;
+    CHECK([view draggingUpdated:file] == NSDragOperationNone);
+    file.draggingSourceOperationMask = NSDragOperationEvery;
+    CHECK(drop(view, file, 160, 100) && view.movie != movie && has(view.movie, @"rgb"));
+    CHECK([[view.movie attributeForKey:QTMovieFileNameAttribute] isEqual:temporary(@"drop.mov")]);
+    QTMovie *dropped = view.movie;
+    CHECK(window.undoManager.undoActionName.length > 0);
+    [window.undoManager undo];
+    CHECK(view.movie == movie && has(movie, @"rgb"));
+    [window.undoManager redo];
+    CHECK(view.movie == dropped);
+    [window.undoManager undo];
+
+    // On the line it is put in there, and selected. The line shows where before.
+    other.movie = colors();
+    choose(other.movie, 1200, 600);
+    [window.contentView addSubview:other positioned:NSWindowBelow relativeTo:view];
+    Drag *part = dragged(other);
+    [view setStepButtonsVisible:YES];
+    part.draggingLocation = NSMakePoint(41, 8);
+    [movie gotoEnd];
+    char before = tint(view, 41, 14);
+    CHECK([view draggingEntered:part] == NSDragOperationCopy);
+    CHECK(tint(view, 41, 14) != before && tint(view, 41, 14) == '-');
+    [view draggingExited:part];
+    CHECK(tint(view, 41, 14) == before);
+    CHECK(drop(view, part, 41, 8) && view.movie == movie && has(movie, @"brgb") && selected(movie, 0, 600));
+    [window.undoManager undo];
+    CHECK(has(movie, @"rgb"));
+    [window.undoManager redo];
+    CHECK(has(movie, @"brgb"));
+    // A button takes none, and neither does the line for a movie that can't be edited.
+    CHECK(!drop(view, part, 27, 8) && has(movie, @"brgb"));
+    [movie setAttribute:@NO forKey:QTMovieEditableAttribute];
+    CHECK(!drop(view, part, 160, 8) && drop(view, part, 160, 100) && has(view.movie, @"b"));
+
+    // A movie isn't dropped on itself, but goes into itself.
+    view.movie = movie = colors();
+    choose(movie, 0, 600);
+    Drag *own = dragged(view);
+    CHECK(!drop(view, own, 200, 100) && view.movie == movie);
+    CHECK(drop(view, own, 279, 8) && has(movie, @"rgbr"));
+
+    // An address on a network isn't there to be put in, and what is no movie isn't taken.
+    Drag *odd = [Drag new];
+    odd.draggingPasteboard = [NSPasteboard pasteboardWithUniqueName];
+    odd.draggingSourceOperationMask = NSDragOperationEvery;
+    [odd.draggingPasteboard clearContents];
+    [odd.draggingPasteboard writeObjects:@[[NSURL URLWithString:@"http://localhost:1/a.mov"]]];
+    odd.draggingLocation = NSMakePoint(160, 8);
+    CHECK([view draggingEntered:odd] == NSDragOperationNone);
+    odd.draggingLocation = NSMakePoint(160, 100);
+    CHECK([view draggingUpdated:odd] == NSDragOperationCopy);
+    [view draggingExited:odd];
+    [odd.draggingPasteboard clearContents];
+    [odd.draggingPasteboard setString:@"text" forType:NSPasteboardTypeString];
+    CHECK([view draggingEntered:odd] == NSDragOperationNone && !drop(view, odd, 160, 100));
+
+    // An empty view takes one, and what its movie is bound to hears of it.
+    NSMutableDictionary *model = [NSMutableDictionary dictionary];
+    [view bind:QTMovieViewMovieBinding toObject:model withKeyPath:@"movie" options:nil];
+    CHECK(view.movie == nil && drop(view, file, 160, 100) && view.movie && model[@"movie"] == view.movie);
+    [view unbind:QTMovieViewMovieBinding];
+}
+
+static id elementOf(QTMovieView *view, NSString *label) {
+    for (id<NSAccessibility> element in view.accessibilityChildren) if ([element.accessibilityLabel isEqual:label]) return element;
+    return nil;
+}
+
+static void testAccessibility(void) {
+    QTMovie *movie = colors();
+    [movie setAttribute:@"Colors" forKey:QTMovieDisplayNameAttribute];
+    QTMovieView *view = viewOf(movie, 320, 216);
+    CHECK(view.isAccessibilityElement && [view.accessibilityRole isEqual:NSAccessibilityGroupRole] && [view.accessibilityLabel isEqual:@"Colors"]);
+    CHECK([[view.accessibilityChildren valueForKey:@"accessibilityLabel"] isEqual:@[@"Volume", @"Play", @"Timeline", @"Step Backward", @"Step Forward"]]);
+    NSAccessibilityElement *play = elementOf(view, @"Play"), *line = elementOf(view, @"Timeline"), *volume = elementOf(view, @"Volume");
+    CHECK(play.accessibilityParent == view && [play.accessibilityRole isEqual:NSAccessibilityButtonRole] && play.isAccessibilityEnabled);
+    CHECK(NSEqualRects([window convertRectFromScreen:play.accessibilityFrame], NSMakeRect(18, 0, 18, 16)));
+    NSRect frame = play.accessibilityFrame;
+    CHECK([view accessibilityHitTest:NSMakePoint(NSMidX(frame), NSMidY(frame))] == play);
+    CHECK([play accessibilityPerformPress] && movie.rate == 1 && [play.accessibilityLabel isEqual:@"Pause"] && elementOf(view, @"Pause") == play);
+    CHECK([play accessibilityPerformPress] && movie.rate == 0);
+    CHECK([(id)elementOf(view, @"Step Forward") accessibilityPerformPress] && [(id)elementOf(view, @"Step Backward") accessibilityPerformPress]);
+
+    CHECK([line.accessibilityRole isEqual:NSAccessibilitySliderRole] && line.accessibilityOrientation == NSAccessibilityOrientationHorizontal);
+    line.accessibilityValue = @1.5;
+    CHECK(now(movie) == 900 && near([line.accessibilityValue doubleValue], 1.5, 0.01) && [line.accessibilityMinValue doubleValue] == 0 && [line.accessibilityMaxValue doubleValue] == 3);
+    CHECK(line.accessibilityValueDescription.length > 0);
+    CHECK([line accessibilityPerformIncrement] && now(movie) == 990 && [line accessibilityPerformDecrement] && now(movie) == 900);
+    // What can be done depends on the part.
+    CHECK([play isAccessibilitySelectorAllowed:@selector(accessibilityPerformPress)] && ![play isAccessibilitySelectorAllowed:@selector(accessibilityPerformIncrement)]);
+    CHECK(![line isAccessibilitySelectorAllowed:@selector(accessibilityPerformPress)] && [line isAccessibilitySelectorAllowed:@selector(accessibilityPerformIncrement)]);
+
+    // Without sound there is no volume to change.
+    CHECK(!volume.isAccessibilityEnabled && ![volume accessibilityPerformDecrement]);
+    QTMovie *sound = tone();
+    view.movie = sound;
+    CHECK(elementOf(view, @"Volume") == volume && volume.isAccessibilityEnabled && [volume accessibilityPerformDecrement] && near(sound.volume, 0.9, 0.01));
+    CHECK(near([volume.accessibilityValue doubleValue], 0.9, 0.01) && volume.accessibilityOrientation == NSAccessibilityOrientationVertical);
+
+    [view setCustomButtonVisible:YES];
+    [view setStepButtonsVisible:NO];
+    CHECK(![elementOf(view, @"Custom") isAccessibilityEnabled] && ![elementOf(view, @"Custom") accessibilityPerformPress] && !elementOf(view, @"Step Forward"));
+    view.accessibilityLabel = @"Trailer";
+    CHECK([view.accessibilityLabel isEqual:@"Trailer"]);
+    view.controllerVisible = NO;
+    CHECK(view.accessibilityChildren.count == 0);
+}
+
+@interface LinkOpener : NSObject
+@property (strong) NSMutableArray<NSString *> *opened;
+@property (weak) QTMovie *movie;
+@end
+@implementation LinkOpener
+- (BOOL)movie:(QTMovie *)movie linkToURL:(NSURL *)url {
+    [self.opened addObject:url.absoluteString];
+    self.movie = movie;
+    return YES;
+}
+@end
+
+static NSData *atom(const char *type, NSArray<NSData *> *parts) {
+    NSMutableData *all = [NSMutableData data];
+    for (NSData *part in parts) [all appendData:part];
+    uint32_t size = CFSwapInt32HostToBig((uint32_t)all.length + 8);
+    NSMutableData *atom = [NSMutableData dataWithBytes:&size length:4];
+    [atom appendBytes:type length:4];
+    [atom appendData:all];
+    return atom;
+}
+static NSData *longs(NSArray<NSNumber *> *numbers) {
+    NSMutableData *data = [NSMutableData data];
+    for (NSNumber *number in numbers) { uint32_t big = CFSwapInt32HostToBig(number.unsignedIntValue); [data appendBytes:&big length:4]; }
+    return data;
+}
+static NSData *zeros(NSUInteger count) { return [NSMutableData dataWithLength:count]; }
+static NSData *ascii(NSString *text) { return [text dataUsingEncoding:NSASCIIStringEncoding]; }
+
+/// A file with an HREF track, made by the file format's specification: a text for each second.
+static QTMovie *links(NSArray<NSString *> *texts) {
+    NSMutableData *samples = [NSMutableData data];
+    NSMutableArray *sizes = [NSMutableArray arrayWithObjects:@0, @0, @(texts.count), nil];
+    for (NSString *text in texts) {
+        uint16_t count = CFSwapInt16HostToBig((uint16_t)text.length);
+        [samples appendBytes:&count length:2];
+        [samples appendData:ascii(text)];
+        [sizes addObject:@(text.length + 2)];
+    }
+    NSNumber *length = @(texts.count * 600), *count = @(texts.count);
+    NSData *matrix = longs(@[@0x10000, @0, @0, @0, @0x10000, @0, @0, @0, @0x40000000]);
+    NSData *table = atom("stbl", @[
+        atom("stsd", @[longs(@[@0, @1]), atom("text", @[zeros(6), [NSData dataWithBytes:"\0\1" length:2], zeros(43)])]),
+        atom("stts", @[longs(@[@0, @1, count, @600])]), atom("stsc", @[longs(@[@0, @1, @1, count, @1])]),
+        atom("stsz", @[longs(sizes)]), atom("stco", @[longs(@[@0, @1, @28])])]);
+    NSData *media = atom("mdia", @[
+        atom("mdhd", @[longs(@[@0, @0, @0, @600, length, @0])]), atom("hdlr", @[longs(@[@0]), ascii(@"mhlrtext"), zeros(13)]),
+        atom("minf", @[atom("gmhd", @[atom("gmin", @[zeros(16)])]), atom("dinf", @[atom("dref", @[longs(@[@0, @1]), atom("url ", @[longs(@[@1])])])]), table])]);
+    NSData *track = atom("trak", @[
+        atom("tkhd", @[longs(@[@0xE, @0, @0, @1, @0, length]), zeros(16), matrix, zeros(8)]), atom("udta", @[atom("name", @[ascii(@"HREFTrack")])]), media]);
+    NSMutableData *file = [atom("ftyp", @[ascii(@"qt  "), longs(@[@0]), ascii(@"qt  ")]) mutableCopy];
+    [file appendData:atom("mdat", @[samples])];
+    [file appendData:atom("moov", @[atom("mvhd", @[longs(@[@0, @0, @0, @600, length, @0x10000, @0x01000000, @0, @0]), matrix, zeros(24), longs(@[@2])]), track])];
+    return [QTMovie movieWithData:file error:NULL];
+}
+
+static void testLinks(void) {
+    QTMovie *movie = colors(), *track = links(@[@"<file:///a.html>", @"A<file:///b.html> T<myself>", @"<http://example.com/>"]);
+    CHECK(length(track) == 1800);
+    [movie insertSegmentOfMovie:track timeRange:QTMakeTimeRange(at(0), at(1800)) atTime:at(1800)];
+    [movie deleteSegment:QTMakeTimeRange(at(1800), at(0))];
+    [movie insertSegmentOfMovie:colors() timeRange:QTMakeTimeRange(at(0), at(1800)) atTime:at(3600)];
+    LinkOpener *opener = [LinkOpener new];
+    opener.opened = [NSMutableArray array];
+    movie.delegate = opener;
+    QTMovieView *view = viewOf(movie, 320, 216);
+    // Before the links there is nothing to click.
+    click(view, 100, 100, 0);
+    CHECK(opener.opened.count == 0);
+    movie.currentTime = at(1900);
+    click(view, 100, 100, 0);
+    CHECK([opener.opened isEqual:@[@"file:///a.html"]] && opener.movie == movie);
+    // A drag isn't a click, and a movie here opens nothing from a network.
+    DragView *dragging = dragViewOf(movie);
+    CHECK(dragged(dragging) != nil && opener.opened.count == 1);
+    movie.currentTime = at(3100);
+    click(dragging, 100, 100, 0);
+    CHECK(opener.opened.count == 1);
+    // One opens by itself, as the movie plays past it.
+    movie.currentTime = at(2350);
+    movie.muted = YES;
+    CHECK(opener.opened.count == 1);
+    [movie play];
+    CHECK(eventually(^BOOL { return opener.opened.count == 2; }) && [opener.opened.lastObject isEqual:@"file:///b.html"]);
+    [movie stop];
+    movie.delegate = nil;
+    click(dragging, 100, 100, 0);
+}
+
+static void testInactive(void) {
+    QTMovie *movie = colors();
+    QTMovieView *view = viewOf(movie, 320, 216);
+    QTMovieLayer *layer = [QTMovieLayer layerWithMovie:movie];
+    [movie stop];
+    [movie gotoBeginning];
+    CHECK(tint(view, 160, 100) == 'r' && layer.contents != nil);
+    [movie setAttribute:@NO forKey:QTMovieIsActiveAttribute];
+    CHECK(tint(view, 160, 100) == '-' && layer.contents == nil && has(movie, @"rgb"));
+    [movie play];
+    [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.2]];
+    CHECK(movie.rate == 1 && now(movie) == 0);
+    [movie setAttribute:@YES forKey:QTMovieIsActiveAttribute];
+    CHECK(tint(view, 160, 100) == 'r' && layer.contents != nil);
+    CHECK(eventually(^BOOL { return now(movie) > 0; }));
+    [movie stop];
+}
+
 int main(void) {
     @autoreleasepool {
         [NSApplication sharedApplication];
@@ -770,11 +1141,14 @@ int main(void) {
                                 [NSValue valueWithPointer:testDrawing], [NSValue valueWithPointer:testRedrawing], [NSValue valueWithPointer:testDelegate],
                                 [NSValue valueWithPointer:testBindings], [NSValue valueWithPointer:testArchiving], [NSValue valueWithPointer:testMouse],
                                 [NSValue valueWithPointer:testKeys], [NSValue valueWithPointer:testActions], [NSValue valueWithPointer:testEditing],
-                                [NSValue valueWithPointer:testUneditable], [NSValue valueWithPointer:testValidation], [NSValue valueWithPointer:testLayer]]) {
+                                [NSValue valueWithPointer:testUneditable], [NSValue valueWithPointer:testValidation], [NSValue valueWithPointer:testLayer],
+                                [NSValue valueWithPointer:testDraggingOut], [NSValue valueWithPointer:testDropping], [NSValue valueWithPointer:testAccessibility],
+                                [NSValue valueWithPointer:testLinks], [NSValue valueWithPointer:testInactive]]) {
             @autoreleasepool { ((void (*)(void))test.pointerValue)(); }
         }
         CHECK(!window.isVisible);
         [pasteboard releaseGlobally];
+        [NSFileManager.defaultManager removeItemAtPath:temporary(@"") error:NULL];
         if (failures) { fprintf(stderr, "%d checks of the movie view failed\n", failures); return 1; }
         puts("QTKit's movie view and layer work");
     }
