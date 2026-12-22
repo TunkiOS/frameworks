@@ -1,0 +1,5 @@
+module KernelManagement {
+    umbrella header "KernelManagement/KernelManagement.h"
+    export *
+    module * { export * }
+}
