@@ -97,6 +97,10 @@ __attribute__((visibility("default")))
 @property (nonatomic) SCNBlendMode blendMode API_AVAILABLE(ios(9.0), macos(10.11));
 @end
 
+// The names these had before.
+#define SCNCullBack SCNCullModeBack
+#define SCNCullFront SCNCullModeFront
+
 #ifdef __cplusplus
 }
 #endif
