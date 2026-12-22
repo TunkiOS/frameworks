@@ -9,6 +9,15 @@ extension NSNib {
     func instantiateNib(withOwner owner: Any!, topLevel topLevelObjects: AutoreleasingUnsafeMutablePointer<NSArray?>!) -> Bool {
         instantiate(withOwner: owner, topLevelObjects: topLevelObjects)
     }
+
+}
+
+/// The entry NSNibURLLoading.m uses for instantiateNibWithExternalNameTable:.
+extension NSNib {
+    @objc(_appKitInstantiateWithExternalNameTable:) func _appKitInstantiate(externalNameTable: NSDictionary?) -> Bool {
+        guard let source = olderLoadingSource else { return false }
+        return loadOlderNib(source.archive, table: externalNameTable, bundle: source.bundle, directory: source.directory)
+    }
 }
 
 /// Makes a nib's objects for the older loading messages: the table's
