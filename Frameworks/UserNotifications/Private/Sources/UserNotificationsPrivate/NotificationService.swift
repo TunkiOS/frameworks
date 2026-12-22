@@ -33,13 +33,19 @@ public final class NotificationService<Request, Notification>: NotificationEvent
         backend.events = self
     }
 
+    /// Does work on the queue. What it holds is only used there from then on.
+    private func perform(_ work: @escaping () -> Void) {
+        nonisolated(unsafe) let work = work
+        queue.async { work() }
+    }
+
     // MARK: Permission
 
-    public func permission(_ done: @escaping (NotificationPermission) -> Void) { queue.async { done(self.backend.permission()) } }
+    public func permission(_ done: @escaping (NotificationPermission) -> Void) { perform { done(self.backend.permission()) } }
 
     /// Asks the person if they weren't, and says whether notifications are allowed.
     public func requestPermission(_ done: @escaping (Bool) -> Void) {
-        queue.async { [self] in
+        perform { [self] in
             let permission = backend.permission()
             guard permission == .notDetermined, backend.requestPermission() else { return done(permission == .allowed) }
             waiting.append(done)
@@ -65,7 +71,7 @@ public final class NotificationService<Request, Notification>: NotificationEvent
 
     /// Adds a request in place of the pending one with its identifier. Without a trigger its time is now.
     public func add(_ request: Request, identifier: String, trigger: Trigger?, _ done: @escaping (Failure?) -> Void) {
-        queue.async { [self] in
+        perform { [self] in
             guard backend.permission() == .allowed else { return done(.notAllowed) }
             if let trigger, trigger != .push, trigger.next(after: Date()) == nil { return done(.noDate) }
             pending.removeAll { $0.identifier == identifier }
@@ -89,18 +95,18 @@ public final class NotificationService<Request, Notification>: NotificationEvent
         due(request)
     }
 
-    public func pending(_ done: @escaping ([Request]) -> Void) { queue.async { done(self.pending.map(\.request)) } }
+    public func pending(_ done: @escaping ([Request]) -> Void) { perform { done(self.pending.map(\.request)) } }
 
     /// Removes the requests with the identifiers, or all of them for nil.
     public func removePending(_ identifiers: [String]?) {
-        queue.async { self.pending.removeAll { identifiers?.contains($0.identifier) ?? true } }
+        perform { self.pending.removeAll { identifiers?.contains($0.identifier) ?? true } }
     }
 
     // MARK: Delivered notifications
 
     /// Keeps a notification in place of the one with its identifier, and shows it.
     public func deliver(_ notification: Notification, _ notice: Notice) {
-        queue.async { [self] in
+        perform { [self] in
             delivered.removeAll { $0.identifier == notice.identifier }
             delivered.append((notice.identifier, notification))
             guard backend.show(notice) else { return }
@@ -109,11 +115,11 @@ public final class NotificationService<Request, Notification>: NotificationEvent
         }
     }
 
-    public func delivered(_ done: @escaping ([Notification]) -> Void) { queue.async { done(self.delivered.map(\.notification)) } }
+    public func delivered(_ done: @escaping ([Notification]) -> Void) { perform { done(self.delivered.map(\.notification)) } }
 
     /// Removes the notifications with the identifiers, or all of them for nil.
     public func removeDelivered(_ identifiers: [String]?) {
-        queue.async { [self] in
+        perform { [self] in
             for (identifier, _) in delivered where identifiers?.contains(identifier) ?? true {
                 if shown.remove(identifier) != nil { backend.close(identifier) }
             }
