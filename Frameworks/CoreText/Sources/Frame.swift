@@ -32,14 +32,14 @@ final class NativeFrame: NSObject {
         for (line, origin) in zip(lines, frame.origins) {
             let place = CGPoint(x: frame.corner.x + origin.x, y: frame.corner.y + origin.y)
             guard frame.isVertical else {
-                OptionalGraphics.setTextPosition(context, place)
+                context.moveText(to: place)
                 line.draw(in: context)
                 continue
             }
             context.saveGState()
             context.translateBy(x: place.x, y: place.y)
             context.rotate(by: -.pi / 2)
-            OptionalGraphics.setTextPosition(context, .zero)
+            context.moveText(to: .zero)
             line.draw(in: context)
             context.restoreGState()
         }
