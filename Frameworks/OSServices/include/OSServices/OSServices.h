@@ -1,0 +1,11 @@
+#pragma once
+#include <os/availability.h>
+#include <CoreFoundation/CoreFoundation.h>
+#include <CarbonCore/CarbonCore.h>
+#include <OSServices/CSIdentity.h>
+#include <OSServices/CSIdentityQuery.h>
+#include <OSServices/IconStorage.h>
+#include <OSServices/Power.h>
+#include <OSServices/SecurityCore.h>
+#include <OSServices/WSMethodInvocation.h>
+#include <OSServices/WSProtocolHandler.h>
