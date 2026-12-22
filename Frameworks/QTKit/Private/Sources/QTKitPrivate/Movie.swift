@@ -28,6 +28,8 @@ public final class Movie {
         case sizeChanged
         /// There may be another picture to show: it played on, moved or was edited.
         case pictureChanged
+        /// It plays, and got to a link that opens by itself.
+        case reachedLink(MovieLink)
     }
 
     /// How far a movie has been read, by QuickTime's numbers.
@@ -86,6 +88,14 @@ public final class Movie {
     var storedPreviewMode = false
     var plays = false
     var currentChapter: Int?
+    var storedActive = true
+    var storedPlaysEveryPicture = false
+    /// What the player waits with for every picture, while it has to show them all.
+    var everyPicture: EveryPictureClock?
+    var storedChoosesAlternates = true
+    /// The links of its HREF track, once they were asked for, and which was last got to.
+    var storedLinks: [(start: MovieTime, link: MovieLink?)]?
+    var currentLink: Int?
     var makeOutput: () -> (any AudioOutput)? = { SoundQueue.makeOutput() }
     var clock: any HostClock = SystemClock()
 
@@ -239,7 +249,7 @@ public final class Movie {
     /// Lets go of what the movie reads and plays. It has no tracks after.
     public func invalidate() {
         stop()
-        (player, pictures) = (nil, nil)
+        (player, pictures, everyPicture, storedLinks) = (nil, nil, nil, nil)
         for track in tracks { track.movie = nil }
         (tracks, timeline, chapters, observers) = ([], MediaTimeline(), [], [])
         loadState = .failed
