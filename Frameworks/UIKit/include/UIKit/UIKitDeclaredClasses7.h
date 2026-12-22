@@ -2,15 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-@interface UIStandardTextCursorView : UIView <UITextCursorView>
-@end
-
-@interface UIStatusBarManager : NSObject
-@property (nonatomic, readonly) CGRect statusBarFrame;
-@property (nonatomic, readonly, getter=isStatusBarHidden) BOOL statusBarHidden;
-@property (nonatomic, readonly) NSInteger statusBarStyle;
-@end
-
 @interface UIStoryboardPopoverSegue : UIStoryboardSegue
 @property (nonatomic, readonly, strong) UIPopoverController *popoverController;
 @end
@@ -166,7 +157,6 @@ NS_REFINED_FOR_SWIFT @interface UITabSidebarScrollTarget : NSObject
 @end
 
 @interface UITableViewController (UIKitDeclared)
-@property (nonatomic, strong) UIRefreshControl *refreshControl;
 - (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithNibName:(id)a0 bundle:(id)a1;
 @end
@@ -507,4 +497,10 @@ NS_REFINED_FOR_SWIFT @interface UITextItemMenuPreview : NSObject
 + (id)traitCollectionWithTabAccessoryEnvironment:(NSInteger)a0;
 - (void)encodeWithCoder:(NSCoder *)a0;
 - (id)initWithCoder:(NSCoder *)a0;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UITraitListEnvironment : NSObject <UINSIntegerTraitDefinition>
+@end
+
+NS_REFINED_FOR_SWIFT @interface UITraitNavigationTitleAlignment : NSObject <UINSIntegerTraitDefinition>
 @end
