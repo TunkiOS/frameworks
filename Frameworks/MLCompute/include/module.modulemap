@@ -1,0 +1,5 @@
+module MLCompute {
+    umbrella header "MLCompute/MLCompute.h"
+    export *
+    module * { export * }
+}
