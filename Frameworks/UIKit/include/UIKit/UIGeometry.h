@@ -34,4 +34,16 @@ typedef NS_OPTIONS(NSUInteger, NSDirectionalRectEdge) {
     NSDirectionalRectEdgeAll = NSDirectionalRectEdgeTop | NSDirectionalRectEdgeLeading | NSDirectionalRectEdgeBottom | NSDirectionalRectEdgeTrailing
 } API_AVAILABLE(ios(13.0), watchos(6.0));
 
+/// The two axes of the plane, as a set.
+typedef NS_OPTIONS(NSUInteger, UIAxis) {
+    /// Neither axis.
+    UIAxisNeither = 0,
+    /// The horizontal axis.
+    UIAxisHorizontal = 1 << 0,
+    /// The vertical axis.
+    UIAxisVertical = 1 << 1,
+    /// Both axes.
+    UIAxisBoth = UIAxisHorizontal | UIAxisVertical,
+} API_AVAILABLE(ios(13.4));
+
 NS_ASSUME_NONNULL_END
