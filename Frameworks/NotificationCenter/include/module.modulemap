@@ -1,0 +1,5 @@
+module NotificationCenter {
+    umbrella header "NotificationCenter/NotificationCenter.h"
+    export *
+    module * { export * }
+}
