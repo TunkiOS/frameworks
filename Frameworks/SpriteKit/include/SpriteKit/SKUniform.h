@@ -5,123 +5,125 @@
 #if !TARGET_OS_MACCATALYST && __has_include(<GLKit/GLKMath.h>)
 #import <GLKit/GLKMath.h>
 #endif
-/// The kind of value stored in a shader uniform.
+/// The kind of value a shader uniform holds, which sets the GLSL type the shader reads it as.
 typedef NS_ENUM(NSInteger, SKUniformType) {
-    /// No value type has been set.
+    /// No value has been given yet.
     SKUniformTypeNone               =    0,
-    /// A single float.
+    /// A `float`.
     SKUniformTypeFloat              =    1,
-    /// A two-component float vector.
+    /// A `vec2`.
     SKUniformTypeFloatVector2       =    2,
-    /// A three-component float vector.
+    /// A `vec3`.
     SKUniformTypeFloatVector3       =    3,
-    /// A four-component float vector.
+    /// A `vec4`.
     SKUniformTypeFloatVector4       =    4,
-    /// A 2x2 float matrix.
+    /// A `mat2`.
     SKUniformTypeFloatMatrix2       =    5,
-    /// A 3x3 float matrix.
+    /// A `mat3`.
     SKUniformTypeFloatMatrix3       =    6,
-    /// A 4x4 float matrix.
+    /// A `mat4`.
     SKUniformTypeFloatMatrix4       =    7,
-    /// A texture reference.
+    /// A texture, read as a `sampler2D`.
     SKUniformTypeTexture            =    8,
 } NS_ENUM_AVAILABLE(10_10, 8_0);
 NS_ASSUME_NONNULL_BEGIN
 NS_CLASS_AVAILABLE(10_10, 8_0)
-/// A named value that is passed to a shader and can be read there as a uniform.
+/// A value a shader reads by name, the same for every node that uses the shader. Changing the value updates what the shader sees on the next frame.
+/// The first value given fixes the uniform's type; later values of another kind are stored but read through that type.
+/// See https://developer.apple.com/documentation/spritekit/skuniform
 SK_EXPORT @interface SKUniform : NSObject <NSCopying, NSSecureCoding>
-/// Creates a uniform with the given name and no value yet.
+/// Class form of `initWithName:`.
 + (instancetype)uniformWithName:(NSString *)name;
-/// Creates a texture-valued uniform with the given name.
+/// Class form of `initWithName:texture:`.
 + (instancetype)uniformWithName:(NSString *)name texture:(nullable SKTexture*)texture;
-/// Creates a float-valued uniform with the given name.
+/// Class form of `initWithName:float:`.
 + (instancetype)uniformWithName:(NSString *)name float:(float)value;
-/// Creates a uniform holding a two-component float vector.
+/// Class form of `initWithName:vectorFloat2:`.
 + (instancetype)uniformWithName:(NSString *)name vectorFloat2:(vector_float2)value API_AVAILABLE(ios(10.0), tvos(10.0), watchos(3.0), macos(10.12));
-/// Creates a uniform holding a three-component float vector.
+/// Class form of `initWithName:vectorFloat3:`.
 + (instancetype)uniformWithName:(NSString *)name vectorFloat3:(vector_float3)value API_AVAILABLE(ios(10.0), tvos(10.0), watchos(3.0), macos(10.12));
-/// Creates a uniform holding a four-component float vector.
+/// Class form of `initWithName:vectorFloat4:`.
 + (instancetype)uniformWithName:(NSString *)name vectorFloat4:(vector_float4)value API_AVAILABLE(ios(10.0), tvos(10.0), watchos(3.0), macos(10.12));
-/// Creates a uniform holding a 2x2 float matrix.
+/// Class form of `initWithName:matrixFloat2x2:`.
 + (instancetype)uniformWithName:(NSString *)name matrixFloat2x2:(matrix_float2x2)value API_AVAILABLE(ios(10.0), tvos(10.0), watchos(3.0), macos(10.12));
-/// Creates a uniform holding a 3x3 float matrix.
+/// Class form of `initWithName:matrixFloat3x3:`.
 + (instancetype)uniformWithName:(NSString *)name matrixFloat3x3:(matrix_float3x3)value API_AVAILABLE(ios(10.0), tvos(10.0), watchos(3.0), macos(10.12));
-/// Creates a uniform holding a 4x4 float matrix.
+/// Class form of `initWithName:matrixFloat4x4:`.
 + (instancetype)uniformWithName:(NSString *)name matrixFloat4x4:(matrix_float4x4)value API_AVAILABLE(ios(10.0), tvos(10.0), watchos(3.0), macos(10.12));
-/// The name by which a shader refers to this uniform.
+/// The name the shader source uses for the uniform.
 @property (nonatomic, readonly) NSString *name;
-/// The kind of value currently stored; it changes when a value of another kind is assigned.
+/// The kind of value the uniform holds: none until a value is given, then the kind of that first value.
 @property (nonatomic, readonly) SKUniformType uniformType;
-/// The texture held by a texture-typed uniform.
+/// The texture the uniform holds, or nil.
 @property (nonatomic, retain, nullable) SKTexture *textureValue;
-/// The float held by a float-typed uniform.
+/// The uniform's value as one float: its first component.
 @property (nonatomic) float floatValue;
-/// The two-component vector held by this uniform.
+/// The uniform's first two components as a vector.
 @property (nonatomic) vector_float2 vectorFloat2Value API_AVAILABLE(ios(10.0), tvos(10.0), watchos(3.0), macos(10.12));
-/// The three-component vector held by this uniform.
+/// The uniform's first three components as a vector.
 @property (nonatomic) vector_float3 vectorFloat3Value API_AVAILABLE(ios(10.0), tvos(10.0), watchos(3.0), macos(10.12));
-/// The four-component vector held by this uniform.
+/// The uniform's first four components as a vector.
 @property (nonatomic) vector_float4 vectorFloat4Value API_AVAILABLE(ios(10.0), tvos(10.0), watchos(3.0), macos(10.12));
-/// The 2x2 matrix held by this uniform.
+/// The uniform's value as a 2x2 matrix.
 @property (nonatomic) matrix_float2x2 matrixFloat2x2Value API_AVAILABLE(ios(10.0), tvos(10.0), watchos(3.0), macos(10.12));
-/// The 3x3 matrix held by this uniform.
+/// The uniform's value as a 3x3 matrix.
 @property (nonatomic) matrix_float3x3 matrixFloat3x3Value API_AVAILABLE(ios(10.0), tvos(10.0), watchos(3.0), macos(10.12));
-/// The 4x4 matrix held by this uniform.
+/// The uniform's value as a 4x4 matrix.
 @property (nonatomic) matrix_float4x4 matrixFloat4x4Value API_AVAILABLE(ios(10.0), tvos(10.0), watchos(3.0), macos(10.12));
-/// Initializes a uniform with the given name and no value yet.
+/// Makes a uniform with the name and no value; its type is set by the first value given.
 - (instancetype)initWithName:(NSString *)name;
-/// Initializes a texture-valued uniform with the given name.
+/// Makes a texture uniform with the name.
 - (instancetype)initWithName:(NSString *)name texture:(nullable SKTexture*)texture;
-/// Initializes a float-valued uniform with the given name.
+/// Makes a float uniform with the name.
 - (instancetype)initWithName:(NSString *)name float:(float)value;
-/// Initializes a uniform holding a two-component float vector.
+/// Makes a `vec2` uniform with the name.
 - (instancetype)initWithName:(NSString *)name vectorFloat2:(vector_float2)value API_AVAILABLE(ios(10.0), tvos(10.0), watchos(3.0), macos(10.12));
-/// Initializes a uniform holding a three-component float vector.
+/// Makes a `vec3` uniform with the name.
 - (instancetype)initWithName:(NSString *)name vectorFloat3:(vector_float3)value API_AVAILABLE(ios(10.0), tvos(10.0), watchos(3.0), macos(10.12));
-/// Initializes a uniform holding a four-component float vector.
+/// Makes a `vec4` uniform with the name.
 - (instancetype)initWithName:(NSString *)name vectorFloat4:(vector_float4)value API_AVAILABLE(ios(10.0), tvos(10.0), watchos(3.0), macos(10.12));
-/// Initializes a uniform holding a 2x2 float matrix.
+/// Makes a `mat2` uniform with the name.
 - (instancetype)initWithName:(NSString *)name matrixFloat2x2:(matrix_float2x2)value API_AVAILABLE(ios(10.0), tvos(10.0), watchos(3.0), macos(10.12));
-/// Initializes a uniform holding a 3x3 float matrix.
+/// Makes a `mat3` uniform with the name.
 - (instancetype)initWithName:(NSString *)name matrixFloat3x3:(matrix_float3x3)value API_AVAILABLE(ios(10.0), tvos(10.0), watchos(3.0), macos(10.12));
-/// Initializes a uniform holding a 4x4 float matrix.
+/// Makes a `mat4` uniform with the name.
 - (instancetype)initWithName:(NSString *)name matrixFloat4x4:(matrix_float4x4)value API_AVAILABLE(ios(10.0), tvos(10.0), watchos(3.0), macos(10.12));
 #if !TARGET_OS_MACCATALYST && __has_include(<GLKit/GLKMath.h>)
-/// Deprecated GLKit form of the two-component vector value.
+/// The value as a GLKit two-float vector; an older spelling of `vectorFloat2Value`.
 @property GLKVector2 floatVector2Value NS_DEPRECATED(10_8, 10_12, 7_0, 10_0);
-/// Deprecated GLKit form of the three-component vector value.
+/// The value as a GLKit three-float vector; an older spelling of `vectorFloat3Value`.
 @property GLKVector3 floatVector3Value NS_DEPRECATED(10_8, 10_12, 7_0, 10_0);
-/// Deprecated GLKit form of the four-component vector value.
+/// The value as a GLKit four-float vector; an older spelling of `vectorFloat4Value`.
 @property GLKVector4 floatVector4Value NS_DEPRECATED(10_8, 10_12, 7_0, 10_0);
-/// Deprecated GLKit form of the 2x2 matrix value.
+/// The value as a GLKit 2x2 matrix; an older spelling of `matrixFloat2x2Value`.
 @property GLKMatrix2 floatMatrix2Value NS_DEPRECATED(10_8, 10_12, 7_0, 10_0);
-/// Deprecated GLKit form of the 3x3 matrix value.
+/// The value as a GLKit 3x3 matrix; an older spelling of `matrixFloat3x3Value`.
 @property GLKMatrix3 floatMatrix3Value NS_DEPRECATED(10_8, 10_12, 7_0, 10_0);
-/// Deprecated GLKit form of the 4x4 matrix value.
+/// The value as a GLKit 4x4 matrix; an older spelling of `matrixFloat4x4Value`.
 @property GLKMatrix4 floatMatrix4Value NS_DEPRECATED(10_8, 10_12, 7_0, 10_0);
-/// Deprecated: creates a uniform from a GLKit two-component vector.
+/// An older class form of `initWithName:vectorFloat2:`, taking a GLKit vector.
 + (instancetype)uniformWithName:(NSString *)name floatVector2:(GLKVector2)value NS_DEPRECATED(10_8, 10_12, 7_0, 10_0);
-/// Deprecated: creates a uniform from a GLKit three-component vector.
+/// An older class form of `initWithName:vectorFloat3:`, taking a GLKit vector.
 + (instancetype)uniformWithName:(NSString *)name floatVector3:(GLKVector3)value NS_DEPRECATED(10_8, 10_12, 7_0, 10_0);
-/// Deprecated: creates a uniform from a GLKit four-component vector.
+/// An older class form of `initWithName:vectorFloat4:`, taking a GLKit vector.
 + (instancetype)uniformWithName:(NSString *)name floatVector4:(GLKVector4)value NS_DEPRECATED(10_8, 10_12, 7_0, 10_0);
-/// Deprecated: creates a uniform from a GLKit 2x2 matrix.
+/// An older class form of `initWithName:matrixFloat2x2:`, taking a GLKit matrix.
 + (instancetype)uniformWithName:(NSString *)name floatMatrix2:(GLKMatrix2)value NS_DEPRECATED(10_8, 10_12, 7_0, 10_0);
-/// Deprecated: creates a uniform from a GLKit 3x3 matrix.
+/// An older class form of `initWithName:matrixFloat3x3:`, taking a GLKit matrix.
 + (instancetype)uniformWithName:(NSString *)name floatMatrix3:(GLKMatrix3)value NS_DEPRECATED(10_8, 10_12, 7_0, 10_0);
-/// Deprecated: creates a uniform from a GLKit 4x4 matrix.
+/// An older class form of `initWithName:matrixFloat4x4:`, taking a GLKit matrix.
 + (instancetype)uniformWithName:(NSString *)name floatMatrix4:(GLKMatrix4)value NS_DEPRECATED(10_8, 10_12, 7_0, 10_0);
-/// Deprecated: initializes a uniform from a GLKit two-component vector.
+/// An older form of `initWithName:vectorFloat2:`, taking a GLKit vector.
 - (instancetype)initWithName:(NSString *)name floatVector2:(GLKVector2)value NS_DEPRECATED(10_8, 10_12, 7_0, 10_0);
-/// Deprecated: initializes a uniform from a GLKit three-component vector.
+/// An older form of `initWithName:vectorFloat3:`, taking a GLKit vector.
 - (instancetype)initWithName:(NSString *)name floatVector3:(GLKVector3)value NS_DEPRECATED(10_8, 10_12, 7_0, 10_0);
-/// Deprecated: initializes a uniform from a GLKit four-component vector.
+/// An older form of `initWithName:vectorFloat4:`, taking a GLKit vector.
 - (instancetype)initWithName:(NSString *)name floatVector4:(GLKVector4)value NS_DEPRECATED(10_8, 10_12, 7_0, 10_0);
-/// Deprecated: initializes a uniform from a GLKit 2x2 matrix.
+/// An older form of `initWithName:matrixFloat2x2:`, taking a GLKit matrix.
 - (instancetype)initWithName:(NSString *)name floatMatrix2:(GLKMatrix2)value NS_DEPRECATED(10_8, 10_12, 7_0, 10_0);
-/// Deprecated: initializes a uniform from a GLKit 3x3 matrix.
+/// An older form of `initWithName:matrixFloat3x3:`, taking a GLKit matrix.
 - (instancetype)initWithName:(NSString *)name floatMatrix3:(GLKMatrix3)value NS_DEPRECATED(10_8, 10_12, 7_0, 10_0);
-/// Deprecated: initializes a uniform from a GLKit 4x4 matrix.
+/// An older form of `initWithName:matrixFloat4x4:`, taking a GLKit matrix.
 - (instancetype)initWithName:(NSString *)name floatMatrix4:(GLKMatrix4)value NS_DEPRECATED(10_8, 10_12, 7_0, 10_0);
 #endif
 @end
