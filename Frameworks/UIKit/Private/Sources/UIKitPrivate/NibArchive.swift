@@ -9,9 +9,9 @@ import Foundation
 // connections.
 
 /// A compiled nib's objects, whichever of the archive formats it is in.
-public struct NibArchive {
+public struct NibArchive: Sendable {
     /// One value an object keeps under a key.
-    public enum Value: Equatable {
+    public enum Value: Equatable, Sendable {
         /// A whole number.
         case integer(Int64)
         /// A Boolean.
@@ -56,7 +56,7 @@ public struct NibArchive {
 
     /// One archived object: its class, the classes to fall back on when
     /// the first is missing, and its values in order.
-    public struct Object {
+    public struct Object: Sendable {
         /// The name of the object's class.
         public let className: String
         /// The superclasses a NIBArchive lists for a class a program may not have.

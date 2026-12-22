@@ -233,7 +233,8 @@ for framework in frameworks where !(withoutHIToolbox && framework.name == "HIToo
             path: "\(directory)/Private/Sources/\(name)Private",
             // QTKitPrivate plays sound through the SDK's AudioToolbox, whose Swift module imports
             // CoreMIDI: the SDK's own module must be found before this package's.
-            swiftSettings: [.swiftLanguageMode(.v5)] + (name == "QTKit" ? sdkModuleFlags(frameworks: []) : [])
+            // UIKit's builds in Swift 6 mode; the others stay in Swift 5 mode for now.
+            swiftSettings: (name == "UIKit" ? [] : [.swiftLanguageMode(.v5)]) + (name == "QTKit" ? sdkModuleFlags(frameworks: []) : [])
         ))
         targets.append(.testTarget(
             name: "\(name)PrivateTests",

@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 
 // Pasteboards kept in the process: named boards of items, each item a set of
 // representations keyed by type identifier.
@@ -16,6 +17,11 @@ public enum PasteboardTypes {
 }
 
 /// One pasteboard: its items, and a count that changes with every write.
+// Unchecked: every stored property is read and written only under `lock`,
+// but the items hold `Any` values (strings, data, images, colors, objects
+// of the caller's), which the compiler cannot prove `Sendable`. A board is
+// shared by every part of the process, as the system's is, so it has to
+// cross threads.
 public final class PasteboardBoard: @unchecked Sendable {
     public let name: String
     private let lock = NSLock()
@@ -109,12 +115,11 @@ public final class PasteboardBoard: @unchecked Sendable {
 }
 
 /// The pasteboards of the process, by name.
-public final class PasteboardStore: @unchecked Sendable {
+public final class PasteboardStore: Sendable {
     /// The pasteboards every part of the process shares.
     public static let shared = PasteboardStore()
 
-    private let lock = NSLock()
-    private var boards: [String: PasteboardBoard] = [:]
+    private let boards = Mutex<[String: PasteboardBoard]>([:])
 
     public init() {}
 
@@ -125,11 +130,12 @@ public final class PasteboardStore: @unchecked Sendable {
     /// asking for unknown names on Mac Catalyst 27.0, pinned by
     /// `pasteboardNames`.
     public func board(named name: String) -> PasteboardBoard {
-        lock.lock(); defer { lock.unlock() }
-        if let board = boards[name] { return board }
-        let board = PasteboardBoard(name: name)
-        boards[name] = board
-        return board
+        boards.withLock { boards in
+            if let board = boards[name] { return board }
+            let board = PasteboardBoard(name: name)
+            boards[name] = board
+            return board
+        }
     }
 
     /// A pasteboard under a new name.
@@ -139,13 +145,11 @@ public final class PasteboardStore: @unchecked Sendable {
 
     /// Forgets a pasteboard and its items.
     public func remove(named name: String) {
-        lock.lock(); defer { lock.unlock() }
-        boards[name] = nil
+        boards.withLock { $0[name] = nil }
     }
 
     /// Whether a pasteboard of a name is kept.
     public func contains(named name: String) -> Bool {
-        lock.lock(); defer { lock.unlock() }
-        return boards[name] != nil
+        boards.withLock { $0[name] != nil }
     }
 }

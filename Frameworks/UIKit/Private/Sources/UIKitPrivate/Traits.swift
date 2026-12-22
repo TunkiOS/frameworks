@@ -29,36 +29,61 @@ public struct TraitDefinition: Hashable {
 /// Observed by asking each trait class on Mac Catalyst 27.0, pinned by
 /// `builtInTraitDefaults`.
 public enum BuiltInTraits {
-    public static let all: [TraitDefinition] = [
-        make("UserInterfaceIdiom", .integer(-1), color: true),
-        make("UserInterfaceStyle", .integer(0), color: true),
-        make("LayoutDirection", .integer(-1)),
-        make("DisplayScale", .float(0)),
-        make("HorizontalSizeClass", .integer(0)),
-        make("VerticalSizeClass", .integer(0)),
-        make("ForceTouchCapability", .integer(0)),
-        make("PreferredContentSizeCategory", .object(ContentSizeCategories.unspecified)),
-        make("DisplayGamut", .integer(-1), color: true),
-        make("AccessibilityContrast", .integer(-1), color: true),
-        make("UserInterfaceLevel", .integer(-1), color: true),
-        make("LegibilityWeight", .integer(-1)),
-        make("ActiveAppearance", .integer(-1), color: true),
-        make("ToolbarItemPresentationSize", .integer(-1)),
-        make("ImageDynamicRange", .integer(-1)),
-        make("TypesettingLanguage", .object(nil)),
-        make("SceneCaptureState", .integer(-1)),
-        make("HDRHeadroomUsageLimit", .integer(-1)),
-        make("ResolvesNaturalAlignmentWithBaseWritingDirection", .object(nil)),
-        make("SystemPrefersReducedResourceUsage", .integer(0)),
+    /// A default value as the table keeps it. Trait values can hold any
+    /// object, so they are not `Sendable`; the defaults are only numbers,
+    /// strings and nil, kept here in a form that is.
+    private enum Default: Sendable {
+        case integer(Int)
+        case float(Double)
+        case string(String?)
+
+        var value: TraitValue {
+            switch self {
+            case .integer(let number): .integer(number)
+            case .float(let number): .float(number)
+            case .string(let string): .object(string.map(AnyHashable.init))
+            }
+        }
+    }
+
+    private static let table: [(name: String, value: Default, color: Bool)] = [
+        ("UserInterfaceIdiom", .integer(-1), true),
+        ("UserInterfaceStyle", .integer(0), true),
+        ("LayoutDirection", .integer(-1), false),
+        ("DisplayScale", .float(0), false),
+        ("HorizontalSizeClass", .integer(0), false),
+        ("VerticalSizeClass", .integer(0), false),
+        ("ForceTouchCapability", .integer(0), false),
+        ("PreferredContentSizeCategory", .string(ContentSizeCategories.unspecified), false),
+        ("DisplayGamut", .integer(-1), true),
+        ("AccessibilityContrast", .integer(-1), true),
+        ("UserInterfaceLevel", .integer(-1), true),
+        ("LegibilityWeight", .integer(-1), false),
+        ("ActiveAppearance", .integer(-1), true),
+        ("ToolbarItemPresentationSize", .integer(-1), false),
+        ("ImageDynamicRange", .integer(-1), false),
+        ("TypesettingLanguage", .string(nil), false),
+        ("SceneCaptureState", .integer(-1), false),
+        ("HDRHeadroomUsageLimit", .integer(-1), false),
+        ("ResolvesNaturalAlignmentWithBaseWritingDirection", .string(nil), false),
+        ("SystemPrefersReducedResourceUsage", .integer(0), false),
     ]
 
-    private static func make(_ name: String, _ value: TraitValue, color: Bool = false) -> TraitDefinition {
-        TraitDefinition(identifier: "UITrait" + name, name: name, defaultValue: value, affectsColorAppearance: color)
+    private static let prefix = "UITrait"
+
+    private static func make(_ entry: (name: String, value: Default, color: Bool)) -> TraitDefinition {
+        TraitDefinition(identifier: prefix + entry.name, name: entry.name, defaultValue: entry.value.value,
+                        affectsColorAppearance: entry.color)
     }
+
+    /// Every built-in trait, in a fixed order.
+    public static var all: [TraitDefinition] { table.map(make) }
 
     /// A built-in trait by its identifier.
     public static func definition(_ identifier: String) -> TraitDefinition? {
-        all.first { $0.identifier == identifier }
+        guard identifier.hasPrefix(prefix) else { return nil }
+        let name = identifier.dropFirst(prefix.count)
+        return table.first { $0.name == name }.map(make)
     }
 
     /// The built-in traits that can change which image an asset gives, by
