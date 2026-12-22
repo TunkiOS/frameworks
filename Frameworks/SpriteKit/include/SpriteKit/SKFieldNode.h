@@ -5,55 +5,57 @@
 #import <Foundation/Foundation.h>
 @class SKTexture, SKRegion;
 NS_ASSUME_NONNULL_BEGIN
-/// A node that exerts a force on physics bodies and particles within its region, such as gravity, drag, or noise.
+/// A node that pushes on physics bodies near it, such as a point of gravity, a whirlpool, drag or random turbulence. Which kind it is depends on the class method that made it.
+/// A body feels a field when its field bit mask shares a bit with the field's category mask.
+/// See https://developer.apple.com/documentation/spritekit/skfieldnode
 SK_EXPORT API_AVAILABLE(ios(8.0), tvos(9.0), watchos(1.0), macos(10.10)) @interface SKFieldNode : SKNode
-/// The area in which the field has an effect. When nil, the field affects the whole scene.
+/// The area, in the node's coordinates, where the field acts. Nil means everywhere.
 @property (nonatomic, retain, nullable) SKRegion *region;
-/// How strongly the field acts. Its meaning depends on the type of field.
+/// How hard the field pushes; what the number scales depends on the kind of field.
 @property (nonatomic) float strength;
-/// The exponent controlling how quickly the field weakens with distance from the node.
+/// The power of the distance by which the field weakens away from the node: 0 means no weakening, 2 weakens with the square of the distance.
 @property (nonatomic) float falloff;
-/// The distance within which the field acts at full strength.
+/// Distances closer than this are treated as this distance, so the field does not grow without bound near the node.
 @property (nonatomic) float minimumRadius;
-/// Whether the field currently has any effect.
+/// Whether the field acts at all.
 @property (nonatomic, getter = isEnabled) BOOL enabled;
-/// Whether this field blocks other fields from acting on bodies it affects.
+/// Whether a body inside this field's region feels this field alone, ignoring every other field.
 @property (nonatomic, getter = isExclusive) BOOL exclusive;
-/// A mask of the categories this field belongs to; bodies with a matching field mask are affected.
+/// The categories the field belongs to, compared with each body's field bit mask.
 @property (nonatomic) uint32_t categoryBitMask;
-/// The direction in which the field acts, for fields that have one.
+/// The direction of a linear gravity or velocity field, from the vector it was made with; only x and y are used.
 @property (nonatomic) vector_float3 direction;
-/// How smooth the noise is, for noise and turbulence fields.
+/// How smooth a noise or turbulence field's pattern is, from 0 (rough) to 1 (smooth).
 @property (nonatomic) float smoothness;
-/// How fast the noise pattern changes over time, for noise and turbulence fields.
+/// How quickly a noise or turbulence field's pattern changes over time.
 @property (nonatomic) float animationSpeed;
-/// A texture whose color values give the field's velocity at each point.
+/// A texture whose red and green channels give a velocity field its velocities. Setting it changes a velocity field only; setting nil makes it use `direction` again. Reading it always gives nil, as observed in the system.
 @property (nonatomic, retain, nullable) SKTexture* texture;
-/// Creates a field that slows bodies in proportion to their velocity.
+/// Makes a field that slows bodies down in proportion to their speed.
 + (SKFieldNode *)dragField;
-/// Creates a field that pushes bodies in circles around the node.
+/// Makes a field that pushes bodies sideways around the node, so they circle it.
 + (SKFieldNode *)vortexField;
-/// Creates a field that pulls bodies toward the node.
+/// Makes a field that pulls bodies toward the node, like a planet's gravity.
 + (SKFieldNode *)radialGravityField;
-/// Creates a field that pulls bodies in a constant direction.
+/// Makes a field that accelerates bodies along one direction, like the world's gravity but limited to the field's region.
 + (SKFieldNode *)linearGravityFieldWithVector:(vector_float3)direction;
-/// Creates a field that moves bodies toward a fixed velocity.
+/// Makes a field that sets the velocity of the bodies inside it to the vector.
 + (SKFieldNode *)velocityFieldWithVector:(vector_float3)direction;
-/// Creates a field that moves bodies toward velocities read from a texture.
+/// Makes a velocity field whose velocity comes from the texture's red and green channels. Ours reads the middle texel wherever the body is.
 + (SKFieldNode *)velocityFieldWithTexture:(SKTexture *)velocityTexture;
-/// Creates a field applying smoothly varying random forces that change over time.
+/// Makes a field that pushes bodies in random directions that vary smoothly across space and over time.
 + (SKFieldNode *)noiseFieldWithSmoothness:(CGFloat)smoothness animationSpeed:(CGFloat)speed;
-/// Creates a noise field whose force scales with the velocity of the body.
+/// Makes a noise field whose push grows with each body's speed, so still bodies are left alone.
 + (SKFieldNode *)turbulenceFieldWithSmoothness:(CGFloat)smoothness animationSpeed:(CGFloat)speed;
-/// Creates a field that pulls bodies toward the node in proportion to their distance from it.
+/// Makes a field that pulls bodies toward the node harder the farther away they are, so they bounce around it like weights on a spring.
 + (SKFieldNode *)springField;
-/// Creates a field that acts on bodies in proportion to their charge, pulling or pushing them.
+/// Makes a field that pushes bodies by their charge: bodies of the field's sign are pushed away, the others pulled in.
 + (SKFieldNode *)electricField;
-/// Creates a field that bends the path of moving charged bodies.
+/// Makes a field that bends the paths of charged bodies that move through it, without changing their speed.
 + (SKFieldNode *)magneticField;
-/// Block type that computes the force on a body from its position, velocity, mass and charge over a time step.
+/// A block that works out the force on one body: given its position, velocity, mass and charge and the length of the step in seconds, it returns the force. Only x and y are used.
 typedef vector_float3 (^SKFieldForceEvaluator)(vector_float3 position, vector_float3 velocity, float mass, float charge, NSTimeInterval deltaTime);
-/// Creates a field whose force is computed by the given block.
+/// Makes a field whose force on each body is whatever the block returns.
 + (SKFieldNode *)customFieldWithEvaluationBlock:(SKFieldForceEvaluator)block;
 @end
 NS_ASSUME_NONNULL_END
