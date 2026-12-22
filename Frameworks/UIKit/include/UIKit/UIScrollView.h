@@ -57,7 +57,7 @@ extern const UIScrollViewDecelerationRate UIScrollViewDecelerationRateNormal NS_
 /// A quicker deceleration rate, 0.99.
 extern const UIScrollViewDecelerationRate UIScrollViewDecelerationRateFast NS_SWIFT_NAME(UIScrollView.DecelerationRate.fast) API_AVAILABLE(ios(3.0)) API_UNAVAILABLE(watchos);
 
-@class UIPanGestureRecognizer, UIPinchGestureRecognizer;
+@class UIPanGestureRecognizer, UIPinchGestureRecognizer, UIRefreshControl;
 @protocol UIScrollViewDelegate;
 
 /// A view whose bounds move over content larger than itself, following drags,
@@ -178,6 +178,9 @@ API_AVAILABLE(ios(2.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 @property (nonatomic) UIScrollViewKeyboardDismissMode keyboardDismissMode API_AVAILABLE(ios(7.0)) API_UNAVAILABLE(visionos);
 /// Whether the keyboard's arrow keys scroll the content.
 @property (nonatomic, assign) BOOL allowsKeyboardScrolling API_AVAILABLE(ios(17.0)) API_UNAVAILABLE(watchos) API_UNAVAILABLE(tvos);
+
+/// The control a pull past the top starts refreshing; the scroll view puts it above the content.
+@property (nonatomic, strong, nullable) UIRefreshControl *refreshControl API_AVAILABLE(ios(10.0)) API_UNAVAILABLE(tvos, watchos);
 
 @end
 
