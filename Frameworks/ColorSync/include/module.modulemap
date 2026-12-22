@@ -1,0 +1,5 @@
+module ColorSync {
+    umbrella header "ColorSync/ColorSync.h"
+    export *
+    module * { export * }
+}
