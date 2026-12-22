@@ -9,7 +9,7 @@ out=.build/hitoolbox-events-tests
 FRAMEWORK_TARGET=$target FRAMEWORK_INSTALL_NAME=@rpath/HIToolbox.framework/HIToolbox \
     Scripts/build-implemented-framework.sh HIToolbox "$out" >/dev/null
 
-for fixture in EventABI EventTimerABI TextInputSourcesABI; do
+for fixture in EventABI EventTimerABI TextInputSourcesABI HIObjectABI GeometryABI; do
     darwin_clang macosx -target "$target" -isysroot "$sdk" -Wno-deprecated-declarations \
         -c "Frameworks/HIToolbox/Tests/$fixture.c" -o "$out/$fixture.o"
     darwin_clang macosx -target "$target" -isysroot "$sdk" "$out/$fixture.o" \
