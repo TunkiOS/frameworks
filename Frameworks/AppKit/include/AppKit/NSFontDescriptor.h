@@ -52,6 +52,9 @@ NS_ASSUME_NONNULL_BEGIN
 /// The descriptor of the system font in the design, or nil for a descriptor of another font.
 - (nullable NSFontDescriptor *)fontDescriptorWithDesign:(NSFontDescriptorSystemDesign)design NS_SWIFT_NAME(withDesign(_:));
 
+/// The descriptor of the system font for the text style: that of the font preferredFontForTextStyle:options: gives.
++ (NSFontDescriptor *)preferredFontDescriptorForTextStyle:(NSFontTextStyle)style options:(NSDictionary<NSFontTextStyleOptionKey, id> *)options API_AVAILABLE(macos(11.0));
+
 /// Two descriptors are equal when their attributes are.
 - (BOOL)isEqual:(nullable id)object;
 /// A hash of the attributes.
