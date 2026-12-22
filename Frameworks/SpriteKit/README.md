@@ -25,6 +25,24 @@ write: the SDK's numeric codes and how they map to engine types.
 - `TileAdjacency`, `TileRule` and `TileRuleResolver`: the eight-neighbour
   adjacency bits for grid tile sets and the choice of a group's rule, which
   requires the filled neighbours to match a rule's pattern exactly.
+- `ActionModel`, `ActionTimingCode` and `SoundFileLength`: an `SKAction`'s engine
+  action with the duration, speed and timing mode set on it since it was made, the
+  SDK's timing codes, and the length of a WAVE file that
+  `playSoundFileNamed(_:waitForCompletion:)` waits for. A duration set later reads
+  back whatever the speed (and as given when negative) and retimes a single action,
+  but only reads back on a sequence, group or repeat, as observed on macOS 27.
+  `copy()` makes a new action.
+- `KeyframeList`: an `SKKeyframeSequence`'s keyframes and modes, with the edits,
+  sampling and the engine sequences emitters take. Sequences archive under the
+  system's keys (`_values`, `_times`, `_interpolationMode`, `_repeatMode`), and
+  arrays of different lengths raise `NSInvalidArgumentException`, as observed.
+- `LabelStyle`, `TextTruncation`, `GlyphSheet` and `GlyphSheetCache`: a label's
+  alignment, blend and tint settings, which characters a truncating paragraph keeps,
+  and the layout and caching of the glyph sheets labels draw from. Core Text measures
+  and draws the glyphs in the framework.
+- `ShapeGeometry`, `WarpGridLayout`, `EmitterSettings`, `SpriteCenterRect` and
+  `BlendModeCode`: the geometry and code mappings of shape nodes, warp grids,
+  emitters, sprites and blend modes.
 
 ## Content, tiles and media
 
@@ -222,8 +240,13 @@ public API (150 points to the meter; see `PhysicsUnits`). Known gaps:
 
 ## Not done
 
-- Behavior beyond `SKTransition` and physics (actions, rendering, texture
-  loading, scene presentation) in `SpriteKitPrivate` and the engine.
+- Rendering, texture loading and scene presentation logic still in the framework
+  rather than `SpriteKitPrivate`. Converting Core Graphics paths and colors, and
+  measuring and drawing glyphs, need Core Graphics and Core Text and stay there.
+- `SKAction.timingFunction` is kept but not applied; the system's starts as nil,
+  ours as the identity. `playSoundFileNamed(_:waitForCompletion:)` waits for the
+  sound's length but plays nothing. `SKNode.action(forKey:)` returns an action
+  whose speed includes any retiming of the one that was run.
 - The undocumented exports named above.
 - Lazy textures and a resource locator in the engine.
 - Perry's provider still carries its own engine; moving it onto
