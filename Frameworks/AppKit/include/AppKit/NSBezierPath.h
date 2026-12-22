@@ -196,4 +196,35 @@ NS_SWIFT_UI_ACTOR
 - (void)setCachesBezierPath:(BOOL)flag;
 @end
 
+@class NSFont;
+/// Paths from Core Graphics paths, relative quadratic curves and the outlines of glyphs.
+@interface NSBezierPath (NSBezierPathServices)
+/// A path with the steps of the Core Graphics path.
++ (NSBezierPath *)bezierPathWithCGPath:(CGPathRef)cgPath API_UNAVAILABLE(macCatalyst);
+/// Adds a quadratic curve whose end and control points are offsets from the current point.
+- (void)relativeCurveToPoint:(NSPoint)endPoint controlPoint:(NSPoint)controlPoint API_UNAVAILABLE(macCatalyst);
+/// Adds the outline of the glyph of the font at the current point and moves the point past it.
+- (void)appendBezierPathWithCGGlyph:(CGGlyph)glyph inFont:(NSFont *)font API_UNAVAILABLE(macCatalyst);
+/// Adds the outlines of the glyphs of the font one after another from the current point.
+- (void)appendBezierPathWithCGGlyphs:(const CGGlyph *)glyphs count:(NSInteger)count inFont:(NSFont *)font API_UNAVAILABLE(macCatalyst);
+/// Adds the outline of the glyph, as the older glyph numbers give it.
+- (void)appendBezierPathWithGlyph:(NSGlyph)glyph inFont:(NSFont *)font API_UNAVAILABLE(macCatalyst);
+/// Adds the outlines of the glyphs, as the older glyph numbers give them.
+- (void)appendBezierPathWithGlyphs:(NSGlyph *)glyphs count:(NSInteger)count inFont:(NSFont *)font API_UNAVAILABLE(macCatalyst);
+/// Adds packed glyphs in the current font; with no font set for them, nothing is added.
+- (void)appendBezierPathWithPackedGlyphs:(const char *)packedGlyphs API_UNAVAILABLE(macCatalyst);
+/// Draws packed glyphs in the current font; with no font set for them, nothing is drawn.
++ (void)drawPackedGlyphs:(const char *)packedGlyphs atPoint:(NSPoint)point API_UNAVAILABLE(macCatalyst);
+@end
+
+/// Archiving a path.
+@interface NSBezierPath (NSBezierPathCoding)
+/// Paths are archived securely.
+@property (class, readonly) BOOL supportsSecureCoding API_UNAVAILABLE(macCatalyst);
+/// A path of the archived elements and drawing settings.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder API_UNAVAILABLE(macCatalyst);
+/// Writes the elements as NSSegments, and each drawing setting that is not the class's default.
+- (void)encodeWithCoder:(NSCoder *)coder API_UNAVAILABLE(macCatalyst);
+@end
+
 NS_ASSUME_NONNULL_END
