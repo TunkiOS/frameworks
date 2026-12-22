@@ -14,6 +14,7 @@
 #import <AppKit/NSAnimation.h>
 
 @class NSBitmapImageRep;
+@class NSTextSelectionManager;
 
 NS_ASSUME_NONNULL_BEGIN
 
