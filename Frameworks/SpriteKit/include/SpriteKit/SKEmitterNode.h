@@ -3,123 +3,125 @@
 #import <SpriteKit/SKKeyframeSequence.h>
 #import <SpriteKit/SpriteKitBase.h>
 #import <SpriteKit/SKShader.h>
-/// Order in which an emitter draws its particles when they overlap.
+/// The order an emitter draws its particles in, which decides which ones cover the others.
 typedef NS_ENUM(NSUInteger, SKParticleRenderOrder) {
-    /// Newest particles are drawn first, so the oldest appear on top.
+    /// The oldest particles are drawn last, on top of the newer ones.
     SKParticleRenderOrderOldestLast,
-    /// Oldest particles are drawn first, so the newest appear on top.
+    /// The oldest particles are drawn first, so newer ones cover them.
     SKParticleRenderOrderOldestFirst,
-    /// No particular draw order is required, which lets the renderer batch freely.
+    /// The order does not matter, so the renderer may draw particles in whatever order is fastest.
     SKParticleRenderOrderDontCare,
 } NS_ENUM_AVAILABLE(10_11, 9_0);
 NS_ASSUME_NONNULL_BEGIN
-/// A node that spawns and animates a stream of particles from a texture, driven by the emission and per-particle properties below.
+/// A node that keeps creating small sprites, called particles, and moves, fades, tints and scales each one over its short life, for effects such as fire, smoke or sparks.
+/// Most particle properties come as a starting value, a random range around it, and a speed at which it changes each second; a keyframe sequence, where offered, replaces the speed with values over the particle's life.
+/// See https://developer.apple.com/documentation/spritekit/skemitternode
 SK_EXPORT @interface SKEmitterNode : SKNode
-/// Runs the particle simulation forward by the given number of seconds without waiting for real time.
+/// Moves the particles on by the number of seconds at once, as if that time had passed; useful to start an effect already under way.
 - (void)advanceSimulationTime:(NSTimeInterval)sec;
-/// Discards all live particles and restarts emission from the beginning.
+/// Removes every particle and starts emitting again from the beginning, including the count of particles emitted.
 - (void)resetSimulation;
-/// The image drawn for each particle. When nil, particles are drawn as solid colored squares.
+/// The texture each particle shows; nil draws each particle as a plain square of its color.
 @property (nonatomic, retain, nullable) SKTexture *particleTexture;
-/// How particle pixels are combined with what is already rendered beneath them.
+/// How each particle's pixels are combined with what is already drawn behind it.
 @property (nonatomic) SKBlendMode particleBlendMode;
-/// The starting color of each particle.
+/// The color each particle starts with.
 @property (nonatomic, retain) SKColor *particleColor;
-/// Random variation applied to each particle's initial red component.
+/// How far a new particle's red may stray from the starting color, either way.
 @property (nonatomic) CGFloat particleColorRedRange;
-/// Random variation applied to each particle's initial green component.
+/// How far a new particle's green may stray from the starting color, either way.
 @property (nonatomic) CGFloat particleColorGreenRange;
-/// Random variation applied to each particle's initial blue component.
+/// How far a new particle's blue may stray from the starting color, either way.
 @property (nonatomic) CGFloat particleColorBlueRange;
-/// Random variation applied to each particle's initial alpha component.
+/// How far a new particle's color alpha may stray from the starting color, either way.
 @property (nonatomic) CGFloat particleColorAlphaRange;
-/// Rate, per second, at which a particle's red component changes over its life.
+/// How much a particle's red changes each second.
 @property (nonatomic) CGFloat particleColorRedSpeed;
-/// Rate, per second, at which a particle's green component changes over its life.
+/// How much a particle's green changes each second.
 @property (nonatomic) CGFloat particleColorGreenSpeed;
-/// Rate, per second, at which a particle's blue component changes over its life.
+/// How much a particle's blue changes each second.
 @property (nonatomic) CGFloat particleColorBlueSpeed;
-/// Rate, per second, at which a particle's alpha component changes over its life.
+/// How much a particle's color alpha changes each second.
 @property (nonatomic) CGFloat particleColorAlphaSpeed;
-/// Colors keyed over normalized particle lifetime; when set it replaces the color range and speed values.
+/// Colors over a particle's life, with times from 0 (birth) to 1 (death). While it is set, the starting color, its ranges and speeds are not used.
 @property (nonatomic, retain, nullable) SKKeyframeSequence *particleColorSequence;
-/// How strongly the particle color is mixed into the texture, from 0 (texture only) to 1 (color only).
+/// How far a particle's texture is tinted toward its color when it starts, from 0 (not at all) to 1 (fully).
 @property (nonatomic) CGFloat particleColorBlendFactor;
-/// Random variation applied to each particle's initial color blend factor.
+/// How far a new particle's blend factor may stray from the starting value, either way.
 @property (nonatomic) CGFloat particleColorBlendFactorRange;
-/// Rate, per second, at which a particle's color blend factor changes over its life.
+/// How much a particle's blend factor changes each second.
 @property (nonatomic) CGFloat particleColorBlendFactorSpeed;
-/// Color blend factors keyed over normalized particle lifetime; overrides the range and speed values when set.
+/// Blend factors over a particle's life, from 0 (birth) to 1 (death); while set, the starting value, range and speed are not used.
 @property (nonatomic, retain, nullable) SKKeyframeSequence *particleColorBlendFactorSequence;
-/// Origin, in the emitter's coordinate space, where new particles are placed.
+/// Where new particles appear, in the emitter's coordinates.
 @property (nonatomic) CGPoint particlePosition;
-/// Size of the area around the emission position within which a particle may start.
+/// The width and height of the box around `particlePosition` in which new particles are scattered at random.
 @property (nonatomic) CGVector particlePositionRange;
-/// Initial speed of a particle, in points per second.
+/// How fast a new particle moves, in points per second.
 @property (nonatomic) CGFloat particleSpeed;
-/// Random variation applied to each particle's initial speed.
+/// How far a new particle's speed may stray from `particleSpeed`, either way.
 @property (nonatomic) CGFloat particleSpeedRange;
-/// Direction, in radians, in which particles are launched.
+/// The direction new particles move in, in radians; 0 points along the positive x axis.
 @property (nonatomic) CGFloat emissionAngle;
-/// Random variation, in radians, applied to the launch direction.
+/// How far, in radians, a new particle's direction may stray from `emissionAngle`, either way.
 @property (nonatomic) CGFloat emissionAngleRange;
-/// Horizontal acceleration applied to particles, in points per second squared.
+/// A steady acceleration of every particle along x, in points per second squared.
 @property (nonatomic) CGFloat xAcceleration;
-/// Vertical acceleration applied to particles, in points per second squared.
+/// A steady acceleration of every particle along y, in points per second squared; a negative value works like gravity.
 @property (nonatomic) CGFloat yAcceleration;
-/// Number of particles created per second.
+/// How many particles are created each second; 0 stops emission.
 @property (nonatomic) CGFloat particleBirthRate;
-/// Total number of particles to create before emission stops. Zero means emit indefinitely.
+/// How many particles to create before emission stops; 0 keeps emitting for ever.
 @property (nonatomic) NSUInteger numParticlesToEmit;
-/// Average time, in seconds, that a particle lives.
+/// How long a particle lives, in seconds.
 @property (nonatomic) CGFloat particleLifetime;
-/// Random variation, in seconds, applied to each particle's lifetime.
+/// How far a particle's life may stray from `particleLifetime`, either way, in seconds.
 @property (nonatomic) CGFloat particleLifetimeRange;
-/// Initial rotation of each particle, in radians.
+/// The turn a new particle starts with, in radians.
 @property (nonatomic) CGFloat particleRotation;
-/// Random variation, in radians, applied to each particle's initial rotation.
+/// How far a new particle's turn may stray from `particleRotation`, either way.
 @property (nonatomic) CGFloat particleRotationRange;
-/// Rate at which particles rotate, in radians per second.
+/// How fast particles turn, in radians per second.
 @property (nonatomic) CGFloat particleRotationSpeed;
-/// Size of each particle in points.
+/// The size each particle is drawn at, in points, before its scale; zero uses the texture's size.
 @property (nonatomic) CGSize particleSize;
-/// Initial scale factor applied to each particle.
+/// The scale a new particle starts with.
 @property (nonatomic) CGFloat particleScale;
-/// Random variation applied to each particle's initial scale.
+/// How far a new particle's scale may stray from `particleScale`, either way.
 @property (nonatomic) CGFloat particleScaleRange;
-/// Rate, per second, at which a particle's scale changes over its life.
+/// How much a particle's scale changes each second.
 @property (nonatomic) CGFloat particleScaleSpeed;
-/// Scale values keyed over normalized particle lifetime; overrides the scale range and speed when set.
+/// Scales over a particle's life, from 0 (birth) to 1 (death); while set, the starting scale, range and speed are not used.
 @property (nonatomic, retain, nullable) SKKeyframeSequence *particleScaleSequence;
-/// Initial opacity of each particle, from 0 to 1.
+/// How opaque a new particle is, from 0 (invisible) to 1.
 @property (nonatomic) CGFloat particleAlpha;
-/// Random variation applied to each particle's initial opacity.
+/// How far a new particle's opacity may stray from `particleAlpha`, either way.
 @property (nonatomic) CGFloat particleAlphaRange;
-/// Rate, per second, at which a particle's opacity changes over its life.
+/// How much a particle's opacity changes each second; negative values fade particles out.
 @property (nonatomic) CGFloat particleAlphaSpeed;
-/// Opacity values keyed over normalized particle lifetime; overrides the alpha range and speed when set.
+/// Opacities over a particle's life, from 0 (birth) to 1 (death); while set, the starting opacity, range and speed are not used.
 @property (nonatomic, retain, nullable) SKKeyframeSequence *particleAlphaSequence;
-/// An action that every particle runs for the duration of its life.
+/// An action each new particle runs, as if it were a node of its own.
 @property (nonatomic, copy, nullable) SKAction *particleAction;
-/// Selects which physics fields affect the particles: a field applies when its category mask shares a bit with this one.
+/// The physics fields that push the particles: those whose category mask shares a bit with this mask.
 @property (nonatomic, assign) uint32_t fieldBitMask;
-/// The node into whose coordinate space particles are emitted. When nil, particles move with the emitter.
+/// A node whose coordinates particles live in once emitted, so they stay behind when the emitter moves, like a trail. Nil keeps them in the emitter's coordinates, moving with it.
 @property (nonatomic, weak, nullable) SKNode *targetNode;
-/// A custom fragment shader used to draw the particles.
+/// A fragment shader that computes the particles' pixels.
 @property (nonatomic, retain, nullable) SKShader *shader;
-/// Values for the shader attributes, keyed by attribute name.
+/// The values the emitter gives its shader's attributes, by attribute name.
 @property (nonatomic, nonnull, copy) NSDictionary<NSString *, SKAttributeValue *> *attributeValues API_AVAILABLE(ios(10.0), tvos(10.0), watchos(3.0), macos(10.12));
-/// Returns the value currently stored for the named shader attribute, or nil if there is none.
+/// The value the emitter gives the shader attribute of that name, or nil if none was set.
 - (nullable SKAttributeValue*)valueForAttributeNamed:(nonnull NSString *)key API_AVAILABLE(ios(10.0), tvos(10.0), watchos(3.0), macos(10.12));
-/// Sets the value of the named shader attribute.
+/// Sets the value the emitter gives the shader attribute of that name.
 - (void)setValue:(SKAttributeValue*)value forAttributeNamed:(nonnull NSString *)key NS_SWIFT_NAME(setValue(_:forAttribute:)) API_AVAILABLE(ios(10.0), tvos(10.0), watchos(3.0), macos(10.12));
-/// The z position of particles relative to the emitter.
+/// The z position particles are drawn at, relative to the emitter.
 @property (nonatomic) CGFloat particleZPosition;
-/// Controls the order in which overlapping particles are drawn.
+/// The order particles are drawn in.
 @property (nonatomic) SKParticleRenderOrder particleRenderOrder API_AVAILABLE(ios(9.0), tvos(9.0), watchos(2.0), macos(10.11));
-/// Random variation applied to each particle's z position. Deprecated.
+/// How far a new particle's z position may stray from `particleZPosition`. Deprecated in the SDK.
 @property (nonatomic) CGFloat particleZPositionRange NS_DEPRECATED(10_8, 10_10, 7_0, 8_0);
-/// Rate at which a particle's z position changes. Deprecated.
+/// How much a particle's z position changes each second. Deprecated in the SDK.
 @property (nonatomic) CGFloat particleZPositionSpeed NS_DEPRECATED(10_8, 10_10, 7_0, 8_0);
 @end
 NS_ASSUME_NONNULL_END
