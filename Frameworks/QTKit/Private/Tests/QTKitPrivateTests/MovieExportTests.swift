@@ -213,7 +213,7 @@ extension Sample {
     }
 
     /// MPEG-1 is one of the codecs AV Foundation doesn't play that the engine reads and writes.
-    @Test(arguments: [(MovieModernizer.Format.h264, "avc1"), (.proRes422, "apcn")]) func converts(_ format: MovieModernizer.Format, _ codec: String) throws {
+    @Test(arguments: [(MovieModernizer.Format.h264, "avc1"), (.proRes422, "apcn"), (.proRes4444, "ap4h")]) func converts(_ format: MovieModernizer.Format, _ codec: String) throws {
         try Sample.inFolder { folder in
             let source = folder.appendingPathComponent("a.mov"), place = folder.appendingPathComponent("b.mov")
             try Sample.file("mov", video: .jpeg, audio: .linearPCM, at: source.path)
@@ -235,6 +235,35 @@ extension Sample {
             // Saved again, it is still the same kind of ProRes.
             #expect(try Sample.reopened(made).tracks[1].codec == codec)
             #expect(try Sample.files(in: folder) == ["a.mov", "b.mov"])
+        }
+    }
+
+    /// Old codecs, which AV Foundation doesn't play or QuickTime alone did.
+    @Test(arguments: ["cvid", "rle ", "rpza", "SVQ1", "png "]) func oldCodecs(_ codec: String) throws {
+        try Sample.inFolder { folder in
+            let source = folder.appendingPathComponent("a.mov"), place = folder.appendingPathComponent("b.mov")
+            let type = CodecType(rawValue: MediaCore.FourCharacterCode(stringLiteral: codec))
+            let format = try #require(VideoEncoder.pixelFormats(for: type).first)
+            let encoder = try VideoEncoder(settings: .init(codec: type, width: 64, height: 48, pixelFormat: format, timescale: 1, frameRate: 1))
+            let writer = try MediaWriter(url: source.path), track = try writer.addTrack(.video(encoder.format), timescale: 600), movie = try Sample.pictures()
+            for second in 0..<3 {
+                let picture = PixelBuffer(width: 64, height: 48, format: format, color: encoder.settings.color)
+                try PixelConverter(to: format).convert(movie.picture(at: Sample.seconds(Double(second))).buffer, into: picture)
+                for var sample in try encoder.encode(picture, presentationTime: MediaTime(value: Int64(second), timescale: 1)) {
+                    sample.timing.duration = MediaTime(value: 1, timescale: 1)
+                    try writer.write(sample, to: track)
+                }
+            }
+            for var sample in try encoder.finish() {
+                sample.timing.duration = MediaTime(value: 1, timescale: 1)
+                try writer.write(sample, to: track)
+            }
+            try writer.finish()
+            #expect(try Movie(opening: .file(source.path, offset: 0)).tracks.map(\.codec) == [codec])
+            #expect(modernized(source, place) == .succeeded)
+            let made = try Movie(opening: .file(place.path, offset: 0))
+            #expect(made.tracks.map(\.codec) == ["avc1"])
+            for (time, color) in [(0.5, Sample.red), (1.5, Sample.green), (2.5, Sample.blue)] { #expect(try made.picture(at: Sample.seconds(time)).isNear(color)) }
         }
     }
 
@@ -261,7 +290,6 @@ extension Sample {
             #expect(throws: MovieError.unreadable) { try MovieModernizer.isNeeded(for: source) }
             #expect(modernized(source, place) == .failed(.unreadable))
             try Sample.file("mov", video: .mpeg1Video, at: source.path)
-            #expect(modernized(source, place, .proRes4444) == .failed(.noCodec))
             #expect(modernized(source, place, nil) == .failed(.unsupportedType))
             #expect(modernized(source, URL(fileURLWithPath: "/nowhere/b.mov")) == .failed(.unwritable))
             let task = MovieModernizer.task(from: source, to: place) { .h264 }
