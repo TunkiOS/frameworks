@@ -39,7 +39,7 @@ let mediaProducts: [Target.Dependency] = ["MediaCore", "PixelBuffers", "VideoCod
 let frameworks = [
     Framework(name: "QuartzCore", hasPrivate: true, hasConstants: true),
     Framework(name: "HIToolbox", hasPrivate: true, privateDependencies: [.product(name: "GraphiteCore", package: "Graphite"), .product(name: "GraphiteEvents", package: "Graphite")], privateIsDynamic: true, objcPlatforms: [.macOS]),
-    Framework(name: "AppKit", dependencies: ["QuartzCore", "CoreMIDI"], hasPrivate: true, objcPlatforms: [.macOS]),
+    Framework(name: "AppKit", dependencies: ["QuartzCore", "CoreMIDI", "CoreData"], hasPrivate: true, objcPlatforms: [.macOS]),
     Framework(name: "UIKit", dependencies: ["QuartzCore"], hasPrivate: true, privateDependencies: [.product(name: "CacaoScrollPhysics", package: "Cacao")], privateIsDynamic: true, objcPlatforms: [.iOS, .macCatalyst]),
     Framework(name: "CoreWLAN", hasPrivate: true, usesPlatform: true, hasConstants: true),
     Framework(name: "PushKit", hasPrivate: true, hasConstants: true),
@@ -231,7 +231,9 @@ for framework in frameworks where !(withoutHIToolbox && framework.name == "HIToo
             name: "\(name)Private",
             dependencies: framework.privateDependencies,
             path: "\(directory)/Private/Sources/\(name)Private",
-            swiftSettings: [.swiftLanguageMode(.v5)]
+            // QTKitPrivate plays sound through the SDK's AudioToolbox, whose Swift module imports
+            // CoreMIDI: the SDK's own module must be found before this package's.
+            swiftSettings: [.swiftLanguageMode(.v5)] + (name == "QTKit" ? sdkModuleFlags(frameworks: []) : [])
         ))
         targets.append(.testTarget(
             name: "\(name)PrivateTests",
