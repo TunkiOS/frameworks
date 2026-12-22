@@ -1,6 +1,7 @@
 #pragma once
 #include <os/availability.h>
 #import <TargetConditionals.h>
+#if TARGET_OS_OSX
 #import <Cocoa/Cocoa.h>
 
 #ifdef __cplusplus
@@ -25,4 +26,5 @@ API_AVAILABLE(macos(10.8)) API_UNAVAILABLE(ios, tvos, watchos, visionos)
 
 #ifdef __cplusplus
 }
+#endif
 #endif
