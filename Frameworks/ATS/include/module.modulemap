@@ -1,0 +1,5 @@
+module ATS {
+    umbrella header "ATS/ATS.h"
+    export *
+    module * { export * }
+}
