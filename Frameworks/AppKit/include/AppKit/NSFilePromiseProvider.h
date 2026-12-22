@@ -19,4 +19,17 @@ NS_ASSUME_NONNULL_BEGIN
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
 @end
 
+/// Reads a file promise from a pasteboard and, once the drop is accepted, has the promised files written to a folder.
+API_UNAVAILABLE(macCatalyst)
+@interface NSFilePromiseReceiver : NSObject <NSPasteboardReading>
+/// The pasteboard types of a file promise, for a view to register for drags of them.
+@property (class, readonly, copy) NSArray<NSString *> *readableDraggedTypes;
+/// The types of the promised files' content.
+@property (copy, readonly) NSArray<NSString *> *fileTypes;
+/// The names of the files written; empty until they are asked for.
+@property (copy, readonly) NSArray<NSString *> *fileNames;
+/// Has the promised files written into the folder, calling the reader on the queue with each file's URL, or with an error when it could not be written.
+- (void)receivePromisedFilesAtDestination:(NSURL *)destinationDir options:(NSDictionary *)options operationQueue:(NSOperationQueue *)operationQueue reader:(void (^)(NSURL *fileURL, NSError * _Nullable errorOrNil))reader;
+@end
+
 NS_ASSUME_NONNULL_END
