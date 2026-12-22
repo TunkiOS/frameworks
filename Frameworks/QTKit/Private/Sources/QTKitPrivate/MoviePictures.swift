@@ -13,7 +13,7 @@ public final class MoviePicture: Sendable {
     public let bytesPerRow: Int
     /// When in the movie it was asked for.
     public let time: MovieTime
-    private let buffer: PixelBuffer
+    let buffer: PixelBuffer
 
     init(_ buffer: PixelBuffer, time: MovieTime) {
         self.buffer = buffer
