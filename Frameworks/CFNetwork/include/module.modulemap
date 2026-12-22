@@ -1,0 +1,5 @@
+module CFNetwork {
+    umbrella header "CFNetwork/CFNetwork.h"
+    export *
+    module * { export * }
+}

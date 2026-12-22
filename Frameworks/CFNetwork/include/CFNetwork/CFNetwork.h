@@ -1,0 +1,12 @@
+#pragma once
+#include <os/availability.h>
+#include <CoreFoundation/CoreFoundation.h>
+#include <CFNetwork/CFNetworkDefs.h>
+#include <CFNetwork/CFNetworkErrors.h>
+#include <CFNetwork/CFSocketStream.h>
+#include <CFNetwork/CFFTPStream.h>
+#include <CFNetwork/CFHTTPMessage.h>
+#include <CFNetwork/CFHTTPStream.h>
+#include <CFNetwork/CFHTTPAuthentication.h>
+#include <CFNetwork/CFNetDiagnostics.h>
+#include <CFNetwork/CFProxySupport.h>
