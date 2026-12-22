@@ -11,6 +11,22 @@
 #import <GLKit/GLKMathTypes.h>
 #import <QuartzCore/QuartzCore.h>
 
+#define SCN_ENABLE_METAL 1
+#define SCN_ENABLE_OPENGL 1
+
+// Declarations for OpenGL warn of its deprecation, unless a program asks for quiet.
+#ifdef SCN_SILENCE_GL_DEPRECATION
+#define SCN_GL_DEPRECATED_MAC(from, to) API_AVAILABLE(macos(from))
+#define SCN_GL_DEPRECATED_IOS(from, to) API_AVAILABLE(ios(from))
+#define SCN_GL_DEPRECATED(fromM, toM, fromI, toI) API_AVAILABLE(macos(fromM), ios(fromI))
+#else
+#define SCN_GL_DEPRECATED_MAC(from, to) API_DEPRECATED("Draw with Metal: OpenGL is deprecated.", macos(from, to))
+#define SCN_GL_DEPRECATED_IOS(from, to) API_DEPRECATED("Draw with Metal: OpenGL is deprecated.", ios(from, to))
+#define SCN_GL_DEPRECATED(fromM, toM, fromI, toI) API_DEPRECATED("Draw with Metal: OpenGL is deprecated.", macos(fromM, toM), ios(fromI, toI))
+#endif
+
+#define SCNColor NSColor
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -66,6 +82,59 @@ __attribute__((visibility("default"))) extern SCNMatrix4 SCNMatrix4Invert(SCNMat
 __attribute__((visibility("default"))) extern SCNMatrix4 SCNMatrix4Mult(SCNMatrix4 a, SCNMatrix4 b) API_AVAILABLE(macos(10.10));
 __attribute__((visibility("default"))) extern GLKMatrix4 SCNMatrix4ToGLKMatrix4(SCNMatrix4 mat) API_AVAILABLE(macos(10.10));
 __attribute__((visibility("default"))) extern SCNMatrix4 SCNMatrix4FromGLKMatrix4(GLKMatrix4 mat) API_AVAILABLE(macos(10.10));
+
+/// Makes a vector of three numbers.
+NS_INLINE SCNVector3 SCNVector3Make(CGFloat x, CGFloat y, CGFloat z) { return (SCNVector3){x, y, z}; }
+/// Makes a vector of four numbers.
+NS_INLINE SCNVector4 SCNVector4Make(CGFloat x, CGFloat y, CGFloat z, CGFloat w) { return (SCNVector4){x, y, z, w}; }
+
+/// A matrix that moves by a distance along each axis.
+NS_INLINE SCNMatrix4 SCNMatrix4MakeTranslation(CGFloat tx, CGFloat ty, CGFloat tz) {
+    return (SCNMatrix4){.m11 = 1, .m22 = 1, .m33 = 1, .m41 = tx, .m42 = ty, .m43 = tz, .m44 = 1};
+}
+/// A matrix that sizes by a factor along each axis.
+NS_INLINE SCNMatrix4 SCNMatrix4MakeScale(CGFloat sx, CGFloat sy, CGFloat sz) {
+    return (SCNMatrix4){.m11 = sx, .m22 = sy, .m33 = sz, .m44 = 1};
+}
+/// A matrix with distances added to where it moves things, after all else it does.
+NS_INLINE SCNMatrix4 SCNMatrix4Translate(SCNMatrix4 m, CGFloat tx, CGFloat ty, CGFloat tz) {
+    m.m41 += tx;
+    m.m42 += ty;
+    m.m43 += tz;
+    return m;
+}
+
+/// The vector as GLKit's type.
+NS_INLINE GLKVector3 SCNVector3ToGLKVector3(SCNVector3 vector) { return (GLKVector3){{(float)vector.x, (float)vector.y, (float)vector.z}}; }
+/// The vector from GLKit's type.
+NS_INLINE SCNVector3 SCNVector3FromGLKVector3(GLKVector3 vector) { return SCNVector3Make(vector.v[0], vector.v[1], vector.v[2]); }
+/// The vector as GLKit's type.
+NS_INLINE GLKVector4 SCNVector4ToGLKVector4(SCNVector4 vector) { return (GLKVector4){{(float)vector.x, (float)vector.y, (float)vector.z, (float)vector.w}}; }
+/// The vector from GLKit's type.
+NS_INLINE SCNVector4 SCNVector4FromGLKVector4(GLKVector4 vector) { return SCNVector4Make(vector.v[0], vector.v[1], vector.v[2], vector.v[3]); }
+#define GLKMatrix4FromCATransform3D(X) SCNMatrix4ToGLKMatrix4(X)
+#define GLKMatrix4ToCATransform3D(X) SCNMatrix4FromGLKMatrix4(X)
+
+/// The vector as three floats.
+NS_INLINE simd_float3 SCNVector3ToFloat3(SCNVector3 v) { return simd_make_float3((float)v.x, (float)v.y, (float)v.z); }
+/// The vector as four floats.
+NS_INLINE simd_float4 SCNVector4ToFloat4(SCNVector4 v) { return simd_make_float4((float)v.x, (float)v.y, (float)v.z, (float)v.w); }
+/// The vector of three floats.
+NS_INLINE SCNVector3 SCNVector3FromFloat3(simd_float3 v) { return SCNVector3Make(v.x, v.y, v.z); }
+/// The vector of four floats.
+NS_INLINE SCNVector4 SCNVector4FromFloat4(simd_float4 v) { return SCNVector4Make(v.x, v.y, v.z, v.w); }
+/// The matrix as columns of floats, each a row here.
+NS_INLINE simd_float4x4 SCNMatrix4ToMat4(SCNMatrix4 m) {
+    simd_float4x4 made;
+    for (int row = 0; row < 4; row++) for (int part = 0; part < 4; part++) made.columns[row][part] = (float)(&m.m11)[row * 4 + part];
+    return made;
+}
+/// The matrix whose rows are the columns of floats given.
+NS_INLINE SCNMatrix4 SCNMatrix4FromMat4(simd_float4x4 m) {
+    SCNMatrix4 made;
+    for (int row = 0; row < 4; row++) for (int part = 0; part < 4; part++) (&made.m11)[row * 4 + part] = m.columns[row][part];
+    return made;
+}
 
 @interface NSValue(SceneKitAdditions)
 + (nonnull NSValue *)valueWithSCNVector3:(SCNVector3)v;
