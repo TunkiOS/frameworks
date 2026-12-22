@@ -1,4 +1,5 @@
-#if os(macOS)
+// HIToolbox is a macOS framework; the C interface also builds where there is no SDK.
+#if os(macOS) || !canImport(Darwin)
 import Foundation
 import HIToolboxPrivate
 #if canImport(HIToolboxHeaders)
@@ -68,19 +69,6 @@ public func eventDispatcherTarget() -> OpaquePointer? { pointer(.dispatcher) }
 
 @c(GetEventMonitorTarget)
 public func eventMonitorTarget() -> OpaquePointer? { pointer(.monitor) }
-
-@c(NewEventHandlerUPP)
-public func newEventHandlerUPP(_ procedure: UnsafeRawPointer?) -> UnsafeRawPointer? { procedure }
-
-@c(DisposeEventHandlerUPP)
-public func disposeEventHandlerUPP(_ procedure: UnsafeRawPointer?) {}
-
-@c(InvokeEventHandlerUPP)
-public func invokeEventHandlerUPP(_ call: OpaquePointer?, _ event: OpaquePointer?, _ data: UnsafeMutableRawPointer?,
-                                  _ procedure: UnsafeRawPointer?) -> Int32 {
-    guard let procedure else { return parameterError }
-    return unsafeBitCast(procedure, to: HandlerProcedure.self)(call, event, data)
-}
 
 @c(InstallEventHandler)
 public func installEventHandler(_ targetRef: OpaquePointer?, _ procedure: UnsafeRawPointer?, _ count: UInt,
