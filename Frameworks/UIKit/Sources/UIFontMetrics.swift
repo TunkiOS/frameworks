@@ -1,0 +1,56 @@
+import Foundation
+import CoreGraphics
+import UIKitPrivate
+
+// Font metrics scale fonts and lengths by how much a text style grows or
+// shrinks between the large text size and the one asked for (UIKitPrivate's
+// FontScaling). With no trait collection, the text size is large.
+
+/// The metrics' style, in an object of their own.
+final class MetricsValues {
+    var scaling = FontScaling()
+}
+
+@objc @implementation
+extension UIFontMetrics {
+    @nonobjc private let metrics = MetricsValues()
+
+    /// The body style's metrics.
+    @objc(defaultMetrics) class var `default`: UIFontMetrics { UIFontMetrics(forTextStyle: UIFont.TextStyle(rawValue: DynamicTextStyle.body.rawValue)) }
+
+    /// Metrics along a style's curve; a style nobody knows scales as the body does.
+    @objc(initForTextStyle:) init(forTextStyle textStyle: UIFont.TextStyle) {
+        super.init()
+        metrics.scaling = FontScaling(style: DynamicTextStyle(rawValue: textStyle.rawValue) ?? .body)
+    }
+
+    @objc(scaledFontForFont:) func scaledFont(for font: UIFont) -> UIFont {
+        scaledFont(for: font, maximumPointSize: 0, compatibleWith: nil)
+    }
+
+    @objc(scaledFontForFont:maximumPointSize:) func scaledFont(for font: UIFont, maximumPointSize: CGFloat) -> UIFont {
+        scaledFont(for: font, maximumPointSize: maximumPointSize, compatibleWith: nil)
+    }
+
+    @objc(scaledFontForFont:compatibleWithTraitCollection:) func scaledFont(for font: UIFont, compatibleWith traitCollection: UITraitCollection?) -> UIFont {
+        scaledFont(for: font, maximumPointSize: 0, compatibleWith: traitCollection)
+    }
+
+    /// The font at its size scaled for the trait collection's text size, no larger than the maximum when one is given.
+    /// QUIRK: at the large size a 20-point font stays 20, and a maximum of 15 makes it 15; observed on Mac Catalyst 27.0,
+    /// pinned by TextTests.
+    @objc(scaledFontForFont:maximumPointSize:compatibleWithTraitCollection:)
+    func scaledFont(for font: UIFont, maximumPointSize: CGFloat, compatibleWith traitCollection: UITraitCollection?) -> UIFont {
+        let category = ContentSizes.category(of: traitCollection)
+        let size = metrics.scaling.scaledSize(Double(font.pointSize), maximum: Double(maximumPointSize), in: category)
+        return CGFloat(size) == font.pointSize ? font : font.withSize(CGFloat(size))
+    }
+
+    @objc(scaledValueForValue:) func scaledValue(for value: CGFloat) -> CGFloat {
+        scaledValue(for: value, compatibleWith: nil)
+    }
+
+    @objc(scaledValueForValue:compatibleWithTraitCollection:) func scaledValue(for value: CGFloat, compatibleWith traitCollection: UITraitCollection?) -> CGFloat {
+        CGFloat(metrics.scaling.scaled(Double(value), in: ContentSizes.category(of: traitCollection)))
+    }
+}
