@@ -94,3 +94,36 @@ Appearance Manager. Of the event core, `AcquireFirstMatchingEventInQueue`,
 `Button`, `CheckEventQueueForUserCancel`, `CopyEventCGEvent`,
 `CopySymbolicHotKeys` and a few others are also still placeholders; see
 `Sources/Placeholders.c` for the current list.
+
+## HIObject and geometry
+
+`HIToolboxPrivate` models HIObject (`HIObjectModel.swift`): a registry of
+classes, over GraphiteViews' `ObjectClasses`, with abstract and singleton
+classes; objects constructed from the base class down, each class's handler
+installed on the object's target with the instance data its construct
+handler returned; the initialize event sent through those handlers; and
+delegates installed before or after an object, which see the events sent to
+its target in that order. `Sources/Objects.swift` exports the C interface:
+each `HIObjectRef` is a Core Foundation instance of its own registered type
+(`Sources/ObjectRuntime.c`), so `CFRetain` and `CFRelease` manage it, and its
+last release sends the destruct event. The application, dispatcher and
+monitor targets belong to objects made on first use. The 32-bit Toolbox
+objects (windows, menus, views) are to be built on the same model.
+
+`CoordinateSpaces.swift` places HIGeometry's spaces relative to 72-dpi global
+points. The screen spaces are always known, at a scale factor of 1; window
+and view spaces are placed by resolvers their owner registers, and a value in
+a space nothing places is left as it is, as the system does for 64-bit
+programs. `MenuTracking.swift` holds the menus open while tracking, which
+`GetMenuTrackingData` reports; nothing opens menus in 64-bit HIToolbox, so it
+reports that none is open.
+
+Not implemented, for want of the service behind them:
+
+- `HISearchWindowShow`: there is no Spotlight window; it checks its arguments
+  and returns `unimpErr`.
+- `HIDictionaryWindowShow`: there is no dictionary panel; it does nothing.
+- `HIObjectCreateFromBundle`: no entry point for a bundle's object is
+  documented, so it returns `cfragNoSymbolErr` (`paramErr` without a bundle).
+- `HIObjectPrintDebugInfo` sends its event to every handler and then prints
+  its own summary of the object to standard output, not the system's text.
