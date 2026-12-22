@@ -16,25 +16,26 @@ import UIKit
 
 @objc @implementation
 extension SKAction {
-    /// The engine action this action runs.
-    @nonobjc final var engineAction: SpriteGraph.Action = .wait(for: .zero)
+    /// The engine action this action was built from, with the duration, speed and timing set on it since.
+    @nonobjc final var model = ActionModel(.wait(for: .zero))
     @nonobjc final private var customTiming: SKActionTimingFunction?
-    var duration: TimeInterval {
-        get { engineAction.duration.map { Double($0.components.seconds) + Double($0.components.attoseconds) / 1e18 } ?? 0 }
-        set { engineAction = SKAction.retimed(engineAction, to: newValue) }
-    }
+    var duration: TimeInterval { get { model.duration } set { model.duration = newValue } }
     var timingMode: SKActionTimingMode {
-        get { SKActionTimingMode(rawValue: Self.timingCode(engineAction.timingMode))! }
-        set { engineAction = engineAction.timingMode(Self.timingMode(code: newValue.rawValue)) }
+        get { SKActionTimingMode(rawValue: model.timing.rawValue)! }
+        set { model.timing = ActionTimingCode(code: newValue.rawValue) }
     }
     var timingFunction: SKActionTimingFunction { get { customTiming ?? { $0 } } set { customTiming = newValue } }
-    var speed: CGFloat { get { CGFloat(engineAction.speed) } set { engineAction = engineAction.speed(Double(newValue)) } }
-    @objc(reversedAction) func reversed() -> SKAction { SKAction.wrap(engineAction.reversed()) }
+    var speed: CGFloat { get { CGFloat(model.speed) } set { model.speed = max(Double(newValue), 0) } }
+    @objc(reversedAction) func reversed() -> SKAction { SKAction.wrap(model: model.reversed()) }
     @objc(init) public required override init() { super.init() }
     @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init() }
     @objc(supportsSecureCoding) class var supportsSecureCoding: Bool { true }
     @objc(encodeWithCoder:) func encode(with coder: NSCoder) {}
-    @objc(copyWithZone:) func copy(with zone: NSZone? = nil) -> Any { self }
+    @objc(copyWithZone:) func copy(with zone: NSZone? = nil) -> Any {
+        let copy = type(of: self).wrap(model: model)
+        copy.customTiming = customTiming
+        return copy
+    }
 }
 
 @objc(MixerControl) @implementation
@@ -87,10 +88,10 @@ extension SKAction {
     @objc(scaleXTo:duration:) class func scaleX(to scale: CGFloat, duration: TimeInterval) -> SKAction { wrap(.scaleTo(x: Float(scale), duration: .seconds(duration))) }
     @objc(scaleYTo:duration:) class func scaleY(to scale: CGFloat, duration: TimeInterval) -> SKAction { wrap(.scaleTo(y: Float(scale), duration: .seconds(duration))) }
     @objc(scaleToSize:duration:) class func scale(to size: CGSize, duration: TimeInterval) -> SKAction { wrap(.scale(toSize: size.vector, duration: .seconds(duration))) }
-    @objc(sequence:) class func sequence(_ actions: [SKAction]) -> SKAction { wrap(.sequence(actions.map(\.engineAction))) }
-    @objc(group:) class func group(_ actions: [SKAction]) -> SKAction { wrap(.group(actions.map(\.engineAction))) }
-    @objc(repeatAction:count:) class func `repeat`(_ action: SKAction, count: UInt) -> SKAction { wrap(.repeat(action.engineAction, count: Int(count))) }
-    @objc(repeatActionForever:) class func repeatForever(_ action: SKAction) -> SKAction { wrap(.repeatForever(action.engineAction)) }
+    @objc(sequence:) class func sequence(_ actions: [SKAction]) -> SKAction { wrap(model: ActionModel(.sequence(actions.map(\.engineAction)), retimable: false)) }
+    @objc(group:) class func group(_ actions: [SKAction]) -> SKAction { wrap(model: ActionModel(.group(actions.map(\.engineAction)), retimable: false)) }
+    @objc(repeatAction:count:) class func `repeat`(_ action: SKAction, count: UInt) -> SKAction { wrap(model: ActionModel(.repeat(action.engineAction, count: Int(count)), retimable: false)) }
+    @objc(repeatActionForever:) class func repeatForever(_ action: SKAction) -> SKAction { wrap(model: ActionModel(.repeatForever(action.engineAction), retimable: false)) }
     @objc(fadeInWithDuration:) class func fadeIn(withDuration duration: TimeInterval) -> SKAction { wrap(.fadeIn(duration: .seconds(duration))) }
     @objc(fadeOutWithDuration:) class func fadeOut(withDuration duration: TimeInterval) -> SKAction { wrap(.fadeOut(duration: .seconds(duration))) }
     @objc(fadeAlphaBy:duration:) class func fadeAlpha(by factor: CGFloat, duration: TimeInterval) -> SKAction { wrap(.fadeAlpha(by: Float(factor), duration: .seconds(duration))) }
@@ -105,7 +106,9 @@ extension SKAction {
     @objc(animateWithNormalTextures:timePerFrame:) class func animate(withNormalTextures textures: [SKTexture], timePerFrame sec: TimeInterval) -> SKAction { wrap(.animate(withNormalTextures: SKAction.engineTextures(textures), timePerFrame: .seconds(sec))) }
     @objc(animateWithTextures:timePerFrame:resize:restore:) class func animate(with textures: [SKTexture], timePerFrame sec: TimeInterval, resize: Bool, restore: Bool) -> SKAction { wrap(.animate(with: SKAction.engineTextures(textures), timePerFrame: .seconds(sec), resize: resize, restore: restore)) }
     @objc(animateWithNormalTextures:timePerFrame:resize:restore:) class func animate(withNormalTextures textures: [SKTexture], timePerFrame sec: TimeInterval, resize: Bool, restore: Bool) -> SKAction { wrap(.animate(withNormalTextures: SKAction.engineTextures(textures), timePerFrame: .seconds(sec), resize: resize, restore: restore)) }
-    @objc(playSoundFileNamed:waitForCompletion:) class func playSoundFileNamed(_ soundFile: String, waitForCompletion wait: Bool) -> SKAction { wrap(.wait(for: .zero)) }
+    @objc(playSoundFileNamed:waitForCompletion:) class func playSoundFileNamed(_ soundFile: String, waitForCompletion wait: Bool) -> SKAction {
+        wrap(.wait(for: ActionModel.duration(wait ? soundLength(named: soundFile) : 0)))
+    }
     @objc(colorizeWithColor:colorBlendFactor:duration:) class func colorize(with color: SKColor, colorBlendFactor: CGFloat, duration: TimeInterval) -> SKAction { wrap(.colorize(with: color.engine, blendFactor: Float(colorBlendFactor), duration: .seconds(duration))) }
     @objc(colorizeWithColorBlendFactor:duration:) class func colorize(withColorBlendFactor colorBlendFactor: CGFloat, duration sec: TimeInterval) -> SKAction { wrap(.colorize(withBlendFactor: Float(colorBlendFactor), duration: .seconds(sec))) }
     @objc(falloffTo:duration:) class func falloff(to falloff: Float, duration: TimeInterval) -> SKAction { wrap(.falloff(to: falloff, duration: .seconds(duration))) }
@@ -143,7 +146,7 @@ extension SKAction {
         nonisolated(unsafe) let work = block
         return wrap(.customAction(duration: .seconds(duration)) { node, elapsed in
             guard let wrapper = node.owner as? SKNode else { return }
-            work(wrapper, CGFloat(Double(elapsed.components.seconds) + Double(elapsed.components.attoseconds) / 1e18))
+            work(wrapper, CGFloat(ActionModel.seconds(elapsed)))
         })
     }
     @objc(actionNamed:) convenience init?(named name: String) { self.init() }
@@ -176,49 +179,26 @@ extension SKAction {
 }
 
 extension SKAction {
+    /// The engine action to run, with the duration, speed and timing set on this action.
+    @nonobjc final var engineAction: SpriteGraph.Action { model.engine }
     /// An action of this class that runs the given engine action.
-    @nonobjc final class func wrap(_ action: SpriteGraph.Action) -> SKAction {
+    @nonobjc final class func wrap(_ action: SpriteGraph.Action) -> SKAction { wrap(model: ActionModel(action)) }
+    /// An action of this class with the given model.
+    @nonobjc final class func wrap(model: ActionModel) -> SKAction {
         let result = self.init()
-        result.engineAction = action
+        result.model = model
         return result
     }
     /// The engine's textures for the given textures.
     @nonobjc final class func engineTextures(_ textures: [SKTexture]) -> [SpriteCore.Texture] { textures.map(\.engineTexture) }
     /// The engine's path for a Core Graphics path.
-    @nonobjc final class func path(_ path: CGPath) -> SpriteCore.Path {
-        var result = SpriteCore.Path()
-        path.applyWithBlock { pointer in
-            let element = pointer.pointee
-            let points = element.points
-            switch element.type {
-            case .moveToPoint: result.move(to: points[0].vector)
-            case .addLineToPoint: result.addLine(to: points[0].vector)
-            case .addQuadCurveToPoint: result.addQuadCurve(to: points[1].vector, control: points[0].vector)
-            case .addCurveToPoint: result.addCurve(to: points[2].vector, control1: points[0].vector, control2: points[1].vector)
-            case .closeSubpath: result.closeSubpath()
-            @unknown default: break
-            }
-        }
-        return result
+    @nonobjc final class func path(_ path: CGPath) -> SpriteCore.Path { path.enginePath }
+    /// How long a sound file in the main bundle plays, in seconds: 0 when it cannot be found or read.
+    @nonobjc final class func soundLength(named name: String) -> Double {
+        // A name without an extension is looked for as a WAVE file.
+        guard let url = Bundle.main.url(forResource: name, withExtension: nil) ?? Bundle.main.url(forResource: name, withExtension: "wav") else { return 0 }
+        if let bytes = try? Data(contentsOf: url), let seconds = SoundFileLength.seconds(ofWAVE: [UInt8](bytes)) { return seconds }
+        guard let file = try? AVAudioFile(forReading: url), file.processingFormat.sampleRate > 0 else { return 0 }
+        return Double(file.length) / file.processingFormat.sampleRate
     }
-    /// The code of an engine timing mode, in the SDK's order.
-    @nonobjc final class func timingCode(_ mode: ActionTimingMode) -> Int {
-        switch mode {
-        case .linear: return 0
-        case .easeIn: return 1
-        case .easeOut: return 2
-        case .easeInEaseOut: return 3
-        }
-    }
-    /// The engine timing mode for a code in the SDK's order.
-    @nonobjc final class func timingMode(code: Int) -> ActionTimingMode {
-        switch code {
-        case 1: return .easeIn
-        case 2: return .easeOut
-        case 3: return .easeInEaseOut
-        default: return .linear
-        }
-    }
-    /// The action with its duration changed, where the engine allows it.
-    @nonobjc final class func retimed(_ action: SpriteGraph.Action, to seconds: TimeInterval) -> SpriteGraph.Action { action }
 }
