@@ -2,19 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-NS_SWIFT_NAME(UIDocumentViewController.LaunchOptions) @interface UIDocumentViewControllerLaunchOptions : NSObject
-@property (nonatomic, strong) UIBackgroundConfiguration *background NS_REFINED_FOR_SWIFT;
-@property (nonatomic, strong) UIView *backgroundAccessoryView;
-@property (nonatomic, strong) UIDocumentBrowserViewController *browserViewController;
-@property (nonatomic, strong) UIView *documentTargetView;
-@property (nonatomic, strong) UIView *foregroundAccessoryView;
-@property (copy, nonatomic) UIAction *primaryAction;
-@property (copy, nonatomic) UIAction *secondaryAction;
-@property (copy, nonatomic) NSString *subtitle;
-@property (copy, nonatomic) NSString *title;
-+ (id)createDocumentActionWithIntent:(id)a0;
-@end
-
 @interface UIDragInteraction : NSObject <UIInteraction>
 @property (class, nonatomic, readonly, getter=isEnabledByDefault) BOOL enabledByDefault;
 @property (assign, nonatomic) BOOL allowsPointerDragBeforeLiftDelay;
@@ -631,4 +618,10 @@ NS_SWIFT_NAME(UIImage.SymbolConfiguration) @interface UIImageSymbolConfiguration
 - (void)impactOccurredWithIntensity:(double)a0 NS_SWIFT_NAME(impactOccurred(intensity:));
 - (void)impactOccurredWithIntensity:(double)a0 atLocation:(CGPoint)a1 NS_SWIFT_NAME(impactOccurred(intensity:at:));
 - (id)initWithStyle:(NSInteger)a0;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UIIndirectScribbleInteraction : NSObject <UIInteraction>
+@property (nonatomic, readonly, weak) id<UIIndirectScribbleInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
+@property (nonatomic, readonly, getter=isHandlingWriting) BOOL handlingWriting;
+- (id)initWithDelegate:(id)a0;
 @end
