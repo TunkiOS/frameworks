@@ -3,13 +3,13 @@
 #import <UIKit/UIKit.h>
 
 @interface UISymbolContentTransition : NSObject <NSCopying, NSSecureCoding>
-@property (nonatomic, readonly, strong) NSSymbolContentTransition *contentTransition;
-@property (nonatomic, readonly, strong) NSSymbolEffectOptions *options;
-+ (id)transitionWithContentTransition:(id)a0;
-+ (id)transitionWithContentTransition:(id)a0 options:(id)a1;
+@property (nonatomic, readonly, strong) NSSymbolContentTransition *contentTransition NS_REFINED_FOR_SWIFT;
+@property (nonatomic, readonly, strong) NSSymbolEffectOptions *options NS_REFINED_FOR_SWIFT;
++ (id)transitionWithContentTransition:(id)a0 NS_REFINED_FOR_SWIFT;
++ (id)transitionWithContentTransition:(id)a0 options:(id)a1 NS_REFINED_FOR_SWIFT;
 @end
 
-@interface UISymbolEffectCompletionContext : NSObject
+NS_REFINED_FOR_SWIFT @interface UISymbolEffectCompletionContext : NSObject
 @property (nonatomic, readonly) NSSymbolContentTransition *contentTransition;
 @property (nonatomic, readonly) NSSymbolEffect *effect;
 @property (nonatomic, readonly, getter=isFinished) BOOL finished;
@@ -81,18 +81,18 @@
 - (id)tabForIdentifier:(id)a0;
 @end
 
-@interface UITabBarControllerSidebar : NSObject
+NS_SWIFT_NAME(UITabBarController.Sidebar) @interface UITabBarControllerSidebar : NSObject
 @property (nonatomic, strong) UIView *bottomBarView;
 @property (nonatomic, weak) id<UITabBarControllerSidebarDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (copy, nonatomic) id<UIContentConfiguration> footerContentConfiguration NS_SWIFT_NAME(footerContentConfiguration);
-@property (copy, nonatomic) id<UIContentConfiguration> headerContentConfiguration NS_SWIFT_NAME(headerContentConfiguration);
+@property (copy, nonatomic) id<UIContentConfiguration> footerContentConfiguration NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(footerContentConfiguration);
+@property (copy, nonatomic) id<UIContentConfiguration> headerContentConfiguration NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(headerContentConfiguration);
 @property (assign, nonatomic, getter=isHidden) BOOL hidden;
 @property (assign, nonatomic, readonly) BOOL isAvailable;
 @property (nonatomic, strong) UIDeferredMenuElement *navigationOverflowItems;
 @property (assign, nonatomic) NSInteger preferredLayout;
 @property (assign, nonatomic) NSInteger preferredPlacement;
 - (void)reconfigureItemForTab:(id)a0;
-- (void)scrollToTarget:(id)a0 animated:(BOOL)a1;
+- (void)scrollToTarget:(id)a0 animated:(BOOL)a1 NS_REFINED_FOR_SWIFT;
 @end
 
 @interface UITabBarItem : UIBarItem <UIPopoverPresentationControllerSourceItem, UISpringLoadedInteractionSupporting>
@@ -153,23 +153,23 @@
 @end
 
 @interface UITabSidebarItem : NSObject <NSCopying>
-@property (copy, nonatomic) NSArray *accessories;
-@property (nonatomic, readonly, strong) UIAction *action;
-@property (copy, nonatomic) UIBackgroundConfiguration *backgroundConfiguration;
-@property (nonatomic, readonly, strong) UICellConfigurationState *configurationState;
-@property (copy, nonatomic) id<UIContentConfiguration> contentConfiguration NS_SWIFT_NAME(contentConfiguration);
-@property (nonatomic, readonly, strong) UITab *tab;
-+ (id)itemFromRequest:(id)a0;
-- (id)defaultBackgroundConfiguration;
-- (id)defaultContentConfiguration;
+@property (copy, nonatomic) NSArray *accessories NS_REFINED_FOR_SWIFT;
+@property (nonatomic, readonly, strong) UIAction *action NS_REFINED_FOR_SWIFT;
+@property (copy, nonatomic) UIBackgroundConfiguration *backgroundConfiguration NS_REFINED_FOR_SWIFT;
+@property (nonatomic, readonly, strong) UICellConfigurationState *configurationState NS_REFINED_FOR_SWIFT;
+@property (copy, nonatomic) id<UIContentConfiguration> contentConfiguration NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(contentConfiguration);
+@property (nonatomic, readonly, strong) UITab *tab NS_REFINED_FOR_SWIFT;
++ (id)itemFromRequest:(id)a0 NS_SWIFT_NAME(init(request:));
+- (id)defaultBackgroundConfiguration NS_REFINED_FOR_SWIFT;
+- (id)defaultContentConfiguration NS_REFINED_FOR_SWIFT;
 @end
 
-@interface UITabSidebarItemRequest : NSObject
-@property (nonatomic, readonly) UIAction *action;
-@property (nonatomic, readonly) UITab *tab;
+NS_SWIFT_NAME(UITabSidebarItem.Request) @interface UITabSidebarItemRequest : NSObject
+@property (nonatomic, readonly) UIAction *action NS_REFINED_FOR_SWIFT;
+@property (nonatomic, readonly) UITab *tab NS_REFINED_FOR_SWIFT;
 @end
 
-@interface UITabSidebarScrollTarget : NSObject
+NS_REFINED_FOR_SWIFT @interface UITabSidebarScrollTarget : NSObject
 + (id)targetForFooter;
 + (id)targetForHeader;
 + (id)targetForTab:(id)a0;
@@ -273,11 +273,11 @@
 @property (nonatomic, strong) UIView *accessoryView;
 @property (nonatomic) BOOL automaticallyUpdatesBackgroundConfiguration;
 @property (nonatomic) BOOL automaticallyUpdatesContentConfiguration;
-@property (copy, nonatomic) UIBackgroundConfiguration *backgroundConfiguration;
+@property (copy, nonatomic) UIBackgroundConfiguration *backgroundConfiguration NS_REFINED_FOR_SWIFT;
 @property (nonatomic, strong) UIView *backgroundView;
-@property (nonatomic, readonly) UICellConfigurationState *configurationState;
-@property (copy, nonatomic) void (^configurationUpdateHandler)(void);
-@property (copy, nonatomic) id<UIContentConfiguration> contentConfiguration NS_SWIFT_NAME(contentConfiguration);
+@property (nonatomic, readonly) UICellConfigurationState *configurationState NS_REFINED_FOR_SWIFT;
+@property (copy, nonatomic) void (^configurationUpdateHandler)(void) NS_REFINED_FOR_SWIFT;
+@property (copy, nonatomic) id<UIContentConfiguration> contentConfiguration NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(contentConfiguration);
 @property (nonatomic, readonly, strong) UIView *contentView;
 @property (nonatomic, readonly, strong) UILabel *detailTextLabel;
 @property (nonatomic) SEL editAction;
@@ -311,8 +311,8 @@
 @property (nonatomic, strong) UIColor *textColor;
 @property (nonatomic, readonly, strong) UILabel *textLabel;
 @property (nonatomic) BOOL userInteractionEnabledWhileDragging;
-- (id)defaultBackgroundConfiguration;
-- (id)defaultContentConfiguration;
+- (id)defaultBackgroundConfiguration NS_REFINED_FOR_SWIFT;
+- (id)defaultContentConfiguration NS_REFINED_FOR_SWIFT;
 - (void)didTransitionToState:(NSUInteger)a0;
 - (void)dragStateDidChange:(NSInteger)a0;
 - (id)initWithCoder:(NSCoder *)a0;
@@ -323,7 +323,7 @@
 - (void)setHighlighted:(BOOL)a0 animated:(BOOL)a1;
 - (void)setNeedsUpdateConfiguration;
 - (void)setSelected:(BOOL)a0 animated:(BOOL)a1;
-- (void)updateConfigurationUsingState:(id)a0;
+- (void)updateConfigurationUsingState:(id)a0 NS_REFINED_FOR_SWIFT;
 - (void)willTransitionToState:(NSUInteger)a0;
 @end
 
@@ -336,7 +336,7 @@
 - (id)initWithStyle:(NSInteger)a0;
 @end
 
-@interface UITableViewDiffableDataSource : NSObject <UITableViewDataSource>
+NS_SWIFT_NAME(UITableViewDiffableDataSourceReference) @interface UITableViewDiffableDataSource : NSObject <UITableViewDataSource>
 @property (nonatomic) NSInteger defaultRowAnimation;
 - (void)applySnapshot:(id)a0 animatingDifferences:(BOOL)a1;
 - (void)applySnapshot:(id)a0 animatingDifferences:(BOOL)a1 completion:(void (^)(void))a2;
@@ -361,7 +361,7 @@
 
 @interface UITableViewDropProposal : UIDropProposal
 @property (nonatomic, readonly) NSInteger intent;
-- (id)initWithDropOperation:(NSUInteger)a0 intent:(NSInteger)a1;
+- (id)initWithDropOperation:(NSUInteger)a0 intent:(NSInteger)a1 NS_SWIFT_NAME(init(operation:intent:));
 @end
 
 @interface UITableViewFocusUpdateContext : UIFocusUpdateContext
@@ -372,22 +372,22 @@
 @interface UITableViewHeaderFooterView : UIView
 @property (nonatomic) BOOL automaticallyUpdatesBackgroundConfiguration;
 @property (nonatomic) BOOL automaticallyUpdatesContentConfiguration;
-@property (copy, nonatomic) UIBackgroundConfiguration *backgroundConfiguration;
+@property (copy, nonatomic) UIBackgroundConfiguration *backgroundConfiguration NS_REFINED_FOR_SWIFT;
 @property (nonatomic, strong) UIView *backgroundView;
-@property (nonatomic, readonly) UIViewConfigurationState *configurationState;
-@property (copy, nonatomic) void (^configurationUpdateHandler)(void);
-@property (copy, nonatomic) id<UIContentConfiguration> contentConfiguration NS_SWIFT_NAME(contentConfiguration);
+@property (nonatomic, readonly) UIViewConfigurationState *configurationState NS_REFINED_FOR_SWIFT;
+@property (copy, nonatomic) void (^configurationUpdateHandler)(void) NS_REFINED_FOR_SWIFT;
+@property (copy, nonatomic) id<UIContentConfiguration> contentConfiguration NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(contentConfiguration);
 @property (nonatomic, readonly, strong) UIView *contentView;
 @property (nonatomic, readonly, strong) UILabel *detailTextLabel;
 @property (copy, nonatomic, readonly) NSString *reuseIdentifier;
 @property (nonatomic, readonly, strong) UILabel *textLabel;
-- (id)defaultBackgroundConfiguration;
-- (id)defaultContentConfiguration;
+- (id)defaultBackgroundConfiguration NS_REFINED_FOR_SWIFT;
+- (id)defaultContentConfiguration NS_REFINED_FOR_SWIFT;
 - (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithReuseIdentifier:(id)a0;
 - (void)prepareForReuse;
 - (void)setNeedsUpdateConfiguration;
-- (void)updateConfigurationUsingState:(id)a0;
+- (void)updateConfigurationUsingState:(id)a0 NS_REFINED_FOR_SWIFT;
 @end
 
 @interface UITableViewRowAction : NSObject <NSCopying>
@@ -448,7 +448,7 @@
 @property (nonatomic, readonly) UIImage *image;
 @property (nonatomic, readonly) CGRect lastLineRect;
 @property (nonatomic, readonly) NSLayoutManager *layoutManager;
-- (void)adjustFirstLineRect:(inout CGRect *)a0 bodyRect:(inout CGRect *)a1 lastLineRect:(inout CGRect *)a2 textOrigin:(CGPoint)a3;
+- (void)adjustFirstLineRect:(inout CGRect *)a0 bodyRect:(inout CGRect *)a1 lastLineRect:(inout CGRect *)a2 textOrigin:(CGPoint)a3 NS_SWIFT_NAME(adjust(firstLineRect:bodyRect:lastLineRect:textOrigin:));
 - (id)initWithLayoutManager:(id)a0 range:(NSRange)a1;
 - (id)initWithLayoutManager:(id)a0 range:(NSRange)a1 unifyRects:(BOOL)a2;
 @end
@@ -471,13 +471,13 @@
 
 @interface UITextFormattingViewController : UIViewController
 @property (copy, nonatomic, readonly) UITextFormattingViewControllerConfiguration *configuration;
-@property (nonatomic, weak) id<UITextFormattingViewControllerDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (copy, nonatomic) UITextFormattingViewControllerFormattingDescriptor *formattingDescriptor;
+@property (nonatomic, weak) id<UITextFormattingViewControllerDelegate> delegate NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(delegate);
+@property (copy, nonatomic) UITextFormattingViewControllerFormattingDescriptor *formattingDescriptor NS_REFINED_FOR_SWIFT;
 - (id)init;
 - (id)initWithConfiguration:(id)a0;
 @end
 
-@interface UITextFormattingViewControllerChangeValue : NSObject <NSCopying, NSSecureCoding>
+NS_REFINED_FOR_SWIFT @interface UITextFormattingViewControllerChangeValue : NSObject <NSCopying, NSSecureCoding>
 @property (nonatomic, readonly) NSString *changeType;
 @property (copy, nonatomic, readonly) UIColor *color;
 @property (copy, nonatomic, readonly) UIFont *font;
@@ -488,26 +488,26 @@
 @property (copy, nonatomic, readonly) NSString *textList;
 @end
 
-@interface UITextFormattingViewControllerComponent : NSObject <NSCopying, NSSecureCoding>
+NS_SWIFT_NAME(UITextFormattingViewController.Component) @interface UITextFormattingViewControllerComponent : NSObject <NSCopying, NSSecureCoding>
 @property (nonatomic, readonly) NSString *componentKey;
 @property (nonatomic, readonly) NSInteger preferredSize;
 - (id)initWithComponentKey:(id)a0 preferredSize:(NSInteger)a1;
 @end
 
-@interface UITextFormattingViewControllerComponentGroup : NSObject <NSCopying, NSSecureCoding>
+NS_SWIFT_NAME(UITextFormattingViewController.ComponentGroup) @interface UITextFormattingViewControllerComponentGroup : NSObject <NSCopying, NSSecureCoding>
 @property (copy, nonatomic, readonly) NSArray *components;
 - (id)initWithComponents:(id)a0;
 @end
 
-@interface UITextFormattingViewControllerConfiguration : NSObject <NSCopying, NSSecureCoding>
+NS_SWIFT_NAME(UITextFormattingViewController.Configuration) @interface UITextFormattingViewControllerConfiguration : NSObject <NSCopying, NSSecureCoding>
 @property (copy, nonatomic) UIFontPickerViewControllerConfiguration *fontPickerConfiguration;
-@property (copy, nonatomic) NSArray *formattingStyles;
+@property (copy, nonatomic) NSArray *formattingStyles NS_REFINED_FOR_SWIFT;
 @property (copy, nonatomic, readonly) NSArray *groups;
 - (id)init;
 - (id)initWithGroups:(id)a0;
 @end
 
-@interface UITextFormattingViewControllerFormattingDescriptor : NSObject <NSCopying, NSSecureCoding>
+NS_REFINED_FOR_SWIFT @interface UITextFormattingViewControllerFormattingDescriptor : NSObject <NSCopying, NSSecureCoding>
 @property (copy, nonatomic) NSArray *fonts;
 @property (copy, nonatomic) NSString *formattingStyleKey;
 @property (copy, nonatomic) NSSet *highlights;
@@ -522,7 +522,7 @@
 - (id)initWithString:(id)a0 range:(NSRange)a1;
 @end
 
-@interface UITextFormattingViewControllerFormattingStyle : NSObject <NSCopying, NSSecureCoding>
+NS_REFINED_FOR_SWIFT @interface UITextFormattingViewControllerFormattingStyle : NSObject <NSCopying, NSSecureCoding>
 @property (copy, nonatomic, readonly) NSDictionary *attributes;
 @property (copy, nonatomic, readonly) NSString *styleKey;
 @property (copy, nonatomic, readonly) NSString *title;
@@ -566,19 +566,19 @@
 @end
 
 @interface UITextItem : NSObject
-@property (assign, nonatomic, readonly) NSInteger contentType;
-@property (nonatomic, readonly, strong) NSURL *link;
+@property (assign, nonatomic, readonly) NSInteger contentType NS_REFINED_FOR_SWIFT;
+@property (nonatomic, readonly, strong) NSURL *link NS_REFINED_FOR_SWIFT;
 @property (assign, nonatomic, readonly) NSRange range;
-@property (nonatomic, readonly, strong) NSString *tagIdentifier;
-@property (nonatomic, readonly, strong) NSTextAttachment *textAttachment;
+@property (nonatomic, readonly, strong) NSString *tagIdentifier NS_REFINED_FOR_SWIFT;
+@property (nonatomic, readonly, strong) NSTextAttachment *textAttachment NS_REFINED_FOR_SWIFT;
 @end
 
-@interface UITextItemMenuConfiguration : NSObject
-+ (id)configurationWithMenu:(id)a0;
-+ (id)configurationWithPreview:(id)a0 menu:(id)a1;
+NS_SWIFT_NAME(UITextItem.MenuConfiguration) @interface UITextItemMenuConfiguration : NSObject
++ (id)configurationWithMenu:(id)a0 NS_REFINED_FOR_SWIFT;
++ (id)configurationWithPreview:(id)a0 menu:(id)a1 NS_REFINED_FOR_SWIFT;
 @end
 
-@interface UITextItemMenuPreview : NSObject
+NS_REFINED_FOR_SWIFT @interface UITextItemMenuPreview : NSObject
 + (id)defaultPreview;
 - (id)initWithView:(id)a0;
 @end
@@ -652,7 +652,7 @@
 @property (copy, nonatomic) NSDictionary *linkTextAttributes;
 @property (nonatomic, getter=isSelectable) BOOL selectable;
 @property (nonatomic) NSRange selectedRange;
-@property (copy, nonatomic) NSArray *selectedRanges;
+@property (copy, nonatomic) NSArray *selectedRanges NS_REFINED_FOR_SWIFT;
 @property (nonatomic, readonly) Class subclassForWritingToolsCoordinator;
 @property (copy, nonatomic) NSString *text;
 @property (nonatomic) NSInteger textAlignment;
@@ -691,7 +691,7 @@
 @end
 
 @interface UIToolTipConfiguration : NSObject
-@property (nonatomic, readonly) CGRect sourceRect;
+@property (nonatomic, readonly) CGRect sourceRect NS_REFINED_FOR_SWIFT;
 @property (copy, nonatomic, readonly) NSString *toolTip;
 + (id)configurationWithToolTip:(id)a0;
 + (id)configurationWithToolTip:(id)a0 inRect:(CGRect)a1;
