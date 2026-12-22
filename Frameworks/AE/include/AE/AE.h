@@ -1,0 +1,11 @@
+#pragma once
+#include <os/availability.h>
+#include <CarbonCore/CarbonCore.h>
+#include <AE/AEDataModel.h>
+#include <AE/AppleEvents.h>
+#include <AE/AEPackObject.h>
+#include <AE/AEObjects.h>
+#include <AE/AERegistry.h>
+#include <AE/AEUserTermTypes.h>
+#include <AE/AEHelpers.h>
+#include <AE/AEMach.h>
