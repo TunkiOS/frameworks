@@ -1,0 +1,5 @@
+module RelevanceKit {
+    umbrella header "RelevanceKit/RelevanceKit.h"
+    export *
+    module * { export * }
+}
