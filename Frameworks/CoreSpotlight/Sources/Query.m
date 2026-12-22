@@ -61,6 +61,7 @@
     return copy;
 }
 
++ (BOOL)supportsSecureCoding { return YES; }
 - (void)encodeWithCoder:(NSCoder *)coder {
     [super encodeWithCoder:coder];
     [coder encodeBool:_enableRankedResults forKey:@"enableRankedResults"];
