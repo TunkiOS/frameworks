@@ -26,6 +26,9 @@ extension UIAction {
         }
     }
 
+    /// Read from secure archives as well.
+    @objc public override class var supportsSecureCoding: Bool { true }
+
     /// Writes the identifier along with the element's values.
     @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
         super.encode(with: coder)
@@ -42,6 +45,27 @@ extension UIAction {
     @objc public override var image: UIImage? {
         get { elementRecord.image }
         set { elementRecord.image = newValue }
+    }
+
+    /// The picture shown while the action is on.
+    @objc var selectedImage: UIImage? {
+        get { actionRecord.selectedImage }
+        set { actionRecord.selectedImage = newValue }
+    }
+
+    /// Whether holding the action's keys repeats it.
+    @available(iOS 26.0, macCatalyst 26.0, *)
+    @objc var repeatBehavior: UIMenuElement.RepeatBehavior {
+        get { UIMenuElement.RepeatBehavior(rawValue: actionRecord.repeatBehavior) ?? .automatic }
+        set { actionRecord.repeatBehavior = newValue.rawValue }
+    }
+
+    /// Nothing presents popovers from an action here, so there is no source item.
+    @objc var presentationSourceItem: (any UIPopoverPresentationControllerSourceItem)? { nil }
+
+    /// Runs the handler with the sender; an action ignores the target.
+    @objc(performWithSender:target:) func performWithSender(_ sender: Any?, target: Any?) {
+        perform(sender: sender)
     }
 
     /// The longer title.
@@ -62,7 +86,10 @@ extension UIAction {
     /// Whether the action shows a check mark.
     @objc var state: UIMenuElement.State {
         get { actionRecord.state }
-        set { actionRecord.state = newValue }
+        set {
+            actionRecord.state = newValue
+            if newValue == .on { MenuSelectionGroups.turnedOn(self) }
+        }
     }
 
     /// What is performing the action, while its handler runs.
@@ -102,6 +129,8 @@ final class ActionRecord {
 
     var identifier = ActionRecord.generatedIdentifier()
     var discoverabilityTitle: String?
+    var selectedImage: UIImage?
+    var repeatBehavior = 0
     var attributes: UIMenuElement.Attributes = []
     var state: UIMenuElement.State = .off
     var handler: ((UIAction) -> Void)?
@@ -110,6 +139,8 @@ final class ActionRecord {
     func take(from other: ActionRecord) {
         identifier = other.identifier
         discoverabilityTitle = other.discoverabilityTitle
+        selectedImage = other.selectedImage
+        repeatBehavior = other.repeatBehavior
         attributes = other.attributes
         state = other.state
         handler = other.handler
