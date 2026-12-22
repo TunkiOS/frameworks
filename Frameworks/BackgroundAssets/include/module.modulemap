@@ -1,0 +1,5 @@
+module BackgroundAssets {
+    umbrella header "BackgroundAssets/BackgroundAssets.h"
+    export *
+    module * { export * }
+}
