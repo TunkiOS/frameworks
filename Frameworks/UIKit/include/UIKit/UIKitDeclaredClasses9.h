@@ -2,102 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-@interface UIToolbarAppearance : UIBarAppearance
-@property (copy, nonatomic, readwrite) UIBarButtonItemAppearance *buttonAppearance;
-@property (copy, nonatomic, readwrite) UIBarButtonItemAppearance *doneButtonAppearance;
-@property (copy, nonatomic, readwrite) UIBarButtonItemAppearance *prominentButtonAppearance;
-@end
-
-@interface UITouch (UIKitDeclared)
-@property (nonatomic, readonly) NSNumber *estimationUpdateIndex;
-- (double)azimuthAngleInView:(id)a0;
-- (CGVector)azimuthUnitVectorInView:(id)a0;
-- (CGPoint)preciseLocationInView:(id)a0;
-- (CGPoint)precisePreviousLocationInView:(id)a0;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UITraitAccessibilityContrast : NSObject <UINSIntegerTraitDefinition>
-@end
-
-NS_REFINED_FOR_SWIFT @interface UITraitActiveAppearance : NSObject <UINSIntegerTraitDefinition>
-@end
-
-@interface UITraitCollection : NSObject <NSCopying, NSSecureCoding>
-@property (class, nonatomic, strong) UITraitCollection *currentTraitCollection;
-@property (class, nonatomic, readonly) NSArray *systemTraitsAffectingColorAppearance NS_REFINED_FOR_SWIFT;
-@property (class, nonatomic, readonly) NSArray *systemTraitsAffectingImageLookup NS_REFINED_FOR_SWIFT;
-@property (class, nonatomic, readonly) NSArray *systemTraitsAffectingVerticalBarEdge NS_REFINED_FOR_SWIFT;
-@property (nonatomic, readonly) NSInteger accessibilityContrast;
-@property (nonatomic, readonly) NSInteger activeAppearance;
-@property (nonatomic, readonly) NSInteger displayGamut;
-@property (nonatomic, readonly) double displayScale;
-@property (nonatomic, readonly) NSInteger forceTouchCapability;
-@property (nonatomic, readonly) NSInteger hdrHeadroomUsageLimit;
-@property (nonatomic, readonly) NSInteger horizontalSizeClass;
-@property (nonatomic, readonly, strong) UIImageConfiguration *imageConfiguration;
-@property (nonatomic, readonly) NSInteger imageDynamicRange;
-@property (nonatomic, readonly) NSInteger layoutDirection;
-@property (nonatomic, readonly) NSInteger legibilityWeight;
-@property (nonatomic, readonly) NSInteger listEnvironment;
-@property (assign, nonatomic, readonly) NSInteger navigationTitleAlignment;
-@property (copy, nonatomic, readonly) NSString *preferredContentSizeCategory;
-@property (nonatomic, readonly) BOOL resolvesNaturalAlignmentWithBaseWritingDirection NS_REFINED_FOR_SWIFT;
-@property (nonatomic, readonly) NSInteger sceneCaptureState;
-@property (nonatomic, readonly) NSInteger splitViewControllerLayoutEnvironment;
-@property (nonatomic, readonly) BOOL systemPrefersReducedResourceUsage NS_REFINED_FOR_SWIFT;
-@property (nonatomic, readonly) NSInteger tabAccessoryEnvironment;
-@property (nonatomic, readonly) NSInteger toolbarItemPresentationSize;
-@property (nonatomic, readonly) NSString *typesettingLanguage NS_REFINED_FOR_SWIFT;
-@property (nonatomic, readonly) NSInteger userInterfaceIdiom;
-@property (nonatomic, readonly) NSInteger userInterfaceLevel;
-@property (nonatomic, readonly) NSInteger userInterfaceStyle;
-@property (nonatomic, readonly) NSInteger verticalBarEdge;
-@property (nonatomic, readonly) NSInteger verticalSizeClass;
-+ (id)traitCollectionWithAccessibilityContrast:(NSInteger)a0;
-+ (id)traitCollectionWithActiveAppearance:(NSInteger)a0;
-+ (id)traitCollectionWithCGFloatValue:(double)a0 forTrait:(Class)a1 NS_REFINED_FOR_SWIFT;
-+ (id)traitCollectionWithDisplayGamut:(NSInteger)a0;
-+ (id)traitCollectionWithDisplayScale:(double)a0;
-+ (id)traitCollectionWithForceTouchCapability:(NSInteger)a0;
-+ (id)traitCollectionWithHDRHeadroomUsageLimit:(NSInteger)a0;
-+ (id)traitCollectionWithHorizontalSizeClass:(NSInteger)a0;
-+ (id)traitCollectionWithImageDynamicRange:(NSInteger)a0;
-+ (id)traitCollectionWithLayoutDirection:(NSInteger)a0;
-+ (id)traitCollectionWithLegibilityWeight:(NSInteger)a0;
-+ (id)traitCollectionWithListEnvironment:(NSInteger)a0;
-+ (id)traitCollectionWithNSIntegerValue:(NSInteger)a0 forTrait:(Class)a1 NS_REFINED_FOR_SWIFT;
-+ (id)traitCollectionWithObject:(id)a0 forTrait:(Class)a1 NS_REFINED_FOR_SWIFT;
-+ (id)traitCollectionWithPreferredContentSizeCategory:(id)a0;
-+ (id)traitCollectionWithResolvesNaturalAlignmentWithBaseWritingDirection:(BOOL)a0 NS_REFINED_FOR_SWIFT;
-+ (id)traitCollectionWithSceneCaptureState:(NSInteger)a0;
-+ (id)traitCollectionWithSystemPrefersReducedResourceUsage:(BOOL)a0 NS_REFINED_FOR_SWIFT;
-+ (id)traitCollectionWithTabAccessoryEnvironment:(NSInteger)a0;
-+ (id)traitCollectionWithToolbarItemPresentationSize:(NSInteger)a0;
-+ (id)traitCollectionWithTraits:(void (^)(void))a0 NS_REFINED_FOR_SWIFT;
-+ (id)traitCollectionWithTraitsFromCollections:(id)a0;
-+ (id)traitCollectionWithTypesettingLanguage:(id)a0 NS_REFINED_FOR_SWIFT;
-+ (id)traitCollectionWithUserInterfaceIdiom:(NSInteger)a0;
-+ (id)traitCollectionWithUserInterfaceLevel:(NSInteger)a0;
-+ (id)traitCollectionWithUserInterfaceStyle:(NSInteger)a0;
-+ (id)traitCollectionWithVerticalSizeClass:(NSInteger)a0;
-- (id)changedTraitsFromTraitCollection:(id)a0 NS_REFINED_FOR_SWIFT;
-- (BOOL)containsTraitsInCollection:(id)a0;
-- (BOOL)hasDifferentColorAppearanceComparedToTraitCollection:(id)a0 NS_SWIFT_NAME(hasDifferentColorAppearance(comparedTo:));
-- (id)init;
-- (id)initWithCoder:(NSCoder *)a0;
-- (id)objectForTrait:(Class)a0 NS_REFINED_FOR_SWIFT;
-- (void)performAsCurrentTraitCollection:(void (^)(void))a0 NS_SWIFT_NAME(performAsCurrent(_:));
-- (id)traitCollectionByModifyingTraits:(void (^)(void))a0 NS_REFINED_FOR_SWIFT;
-- (id)traitCollectionByReplacingCGFloatValue:(double)a0 forTrait:(Class)a1 NS_REFINED_FOR_SWIFT;
-- (id)traitCollectionByReplacingNSIntegerValue:(NSInteger)a0 forTrait:(Class)a1 NS_REFINED_FOR_SWIFT;
-- (id)traitCollectionByReplacingObject:(id)a0 forTrait:(Class)a1 NS_REFINED_FOR_SWIFT;
-- (double)valueForCGFloatTrait:(Class)a0 NS_REFINED_FOR_SWIFT;
-- (NSInteger)valueForNSIntegerTrait:(Class)a0 NS_REFINED_FOR_SWIFT;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UITraitDisplayGamut : NSObject <UINSIntegerTraitDefinition>
-@end
-
 NS_REFINED_FOR_SWIFT @interface UITraitDisplayScale : NSObject <UICGFloatTraitDefinition>
 @end
 
@@ -767,4 +671,42 @@ NS_REFINED_FOR_SWIFT @interface UIWindowSceneStandardPlacement : UIWindowScenePl
 - (void)stopWritingTools;
 - (void)updateForReflowedTextInContextWithIdentifier:(id)a0 NS_SWIFT_NAME(updateForReflowedTextInContextWithIdentifier(_:));
 - (void)updateRange:(NSRange)a0 withText:(id)a1 reason:(NSInteger)a2 forContextWithIdentifier:(id)a3 NS_SWIFT_NAME(updateRange(_:with:reason:forContextWithIdentifier:));
+@end
+
+NS_SWIFT_NAME(UIWritingToolsCoordinator.AnimationParameters) @interface UIWritingToolsCoordinatorAnimationParameters : NSObject
+@property (copy, nonatomic) void (^completionHandler)(void);
+@property (nonatomic, readonly) double delay;
+@property (nonatomic, readonly) double duration;
+@property (copy, nonatomic) void (^progressHandler)(void);
+@end
+
+NS_SWIFT_NAME(UIWritingToolsCoordinator.Context) @interface UIWritingToolsCoordinatorContext : NSObject
+@property (copy, nonatomic, readonly) NSAttributedString *attributedString;
+@property (nonatomic, readonly, strong) NSUUID *identifier;
+@property (nonatomic, readonly) NSRange range;
+@property (nonatomic, readonly) NSRange resolvedRange;
+- (id)initWithAttributedString:(id)a0 range:(NSRange)a1;
+@end
+
+NS_SWIFT_NAME(UIZoomTransitionOptions.AlignmentRectContext) @interface UIZoomTransitionAlignmentRectContext : NSObject
+@property (nonatomic, readonly) UIView *sourceView;
+@property (nonatomic, readonly) UIViewController *zoomedViewController;
+@end
+
+NS_SWIFT_NAME(UIZoomTransitionOptions.InteractionContext) @interface UIZoomTransitionInteractionContext : NSObject
+@property (nonatomic, readonly) CGPoint location;
+@property (nonatomic, readonly) CGVector velocity;
+@property (nonatomic, readonly) BOOL willBegin;
+@end
+
+NS_SWIFT_NAME(UIViewControllerTransition.ZoomOptions) @interface UIZoomTransitionOptions : NSObject <NSCopying>
+@property (copy, nonatomic) void (^alignmentRectProvider)(void) NS_REFINED_FOR_SWIFT;
+@property (nonatomic, strong) UIColor *dimmingColor;
+@property (nonatomic, strong) UIBlurEffect *dimmingVisualEffect;
+@property (copy, nonatomic) void (^interactiveDismissShouldBegin)(void);
+@end
+
+NS_SWIFT_NAME(UIViewControllerTransition.ZoomSourceViewProviderContext) @interface UIZoomTransitionSourceViewProviderContext : NSObject
+@property (nonatomic, readonly, strong) UIViewController *sourceViewController;
+@property (nonatomic, readonly, strong) UIViewController *zoomedViewController;
 @end
