@@ -1,0 +1,94 @@
+#pragma once
+#import <Foundation/Foundation.h>
+#import <CoreGraphics/CoreGraphics.h>
+#import <UIKit/UIImage.h>
+
+NS_ASSUME_NONNULL_BEGIN
+
+@class UITraitCollection, UIColor;
+
+/// The traits and locale an image is to be shown with.
+NS_SWIFT_NAME(UIImage.Configuration)
+API_AVAILABLE(ios(13.0), macCatalyst(13.1))
+@interface UIImageConfiguration : NSObject <NSCopying>
+
+/// The traits, if any.
+@property (nonatomic, nullable, readonly) UITraitCollection *traitCollection API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+/// This configuration with other traits.
+- (instancetype)configurationWithTraitCollection:(nullable UITraitCollection *)traitCollection API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+/// A configuration of traits only.
++ (instancetype)configurationWithTraitCollection:(nullable UITraitCollection *)traitCollection NS_SWIFT_NAME(configuration(traitCollection:)) API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+
+/// The locale, if any.
+@property (nonatomic, nullable, readonly) NSLocale *locale API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+/// This configuration with another locale.
+- (instancetype)configurationWithLocale:(nullable NSLocale *)locale API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+/// A configuration of a locale only.
++ (instancetype)configurationWithLocale:(nullable NSLocale *)locale NS_SWIFT_NAME(configuration(locale:)) API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+
+/// This configuration with what the other one gives laid over it.
+- (instancetype)configurationByApplyingConfiguration:(nullable UIImageConfiguration *)otherConfiguration API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+
+@end
+
+/// The size of a symbol beside text.
+typedef NS_ENUM(NSInteger, UIImageSymbolScale) {
+    /// The system's usual size.
+    UIImageSymbolScaleDefault API_AVAILABLE(ios(13.0), macCatalyst(13.1)) = -1,
+    /// Whatever the context suggests.
+    UIImageSymbolScaleUnspecified API_AVAILABLE(ios(13.0), macCatalyst(13.1)) = 0,
+    UIImageSymbolScaleSmall API_AVAILABLE(ios(13.0), macCatalyst(13.1)) = 1,
+    UIImageSymbolScaleMedium API_AVAILABLE(ios(13.0), macCatalyst(13.1)),
+    UIImageSymbolScaleLarge API_AVAILABLE(ios(13.0), macCatalyst(13.1)),
+} NS_SWIFT_NAME(UIImage.SymbolScale) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+
+/// The stroke weight of a symbol, as font weights go.
+typedef NS_ENUM(NSInteger, UIImageSymbolWeight) {
+    UIImageSymbolWeightUnspecified API_AVAILABLE(ios(13.0), macCatalyst(13.1)) = 0,
+    UIImageSymbolWeightUltraLight API_AVAILABLE(ios(13.0), macCatalyst(13.1)) = 1,
+    UIImageSymbolWeightThin API_AVAILABLE(ios(13.0), macCatalyst(13.1)),
+    UIImageSymbolWeightLight API_AVAILABLE(ios(13.0), macCatalyst(13.1)),
+    UIImageSymbolWeightRegular API_AVAILABLE(ios(13.0), macCatalyst(13.1)),
+    UIImageSymbolWeightMedium API_AVAILABLE(ios(13.0), macCatalyst(13.1)),
+    UIImageSymbolWeightSemibold API_AVAILABLE(ios(13.0), macCatalyst(13.1)),
+    UIImageSymbolWeightBold API_AVAILABLE(ios(13.0), macCatalyst(13.1)),
+    UIImageSymbolWeightHeavy API_AVAILABLE(ios(13.0), macCatalyst(13.1)),
+    UIImageSymbolWeightBlack API_AVAILABLE(ios(13.0), macCatalyst(13.1))
+} NS_SWIFT_NAME(UIImage.SymbolWeight) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+
+/// How a symbol image is drawn: its size, weight, scale and colors. Values
+/// not given are left to the context; laying one configuration over another
+/// keeps what the upper one leaves out.
+NS_SWIFT_NAME(UIImage.SymbolConfiguration)
+API_AVAILABLE(ios(13.0), macCatalyst(13.1))
+@interface UIImageSymbolConfiguration : UIImageConfiguration
+
+/// A configuration that gives nothing.
+@property (class, nonatomic, readonly) UIImageSymbolConfiguration *unspecifiedConfiguration API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+
++ (instancetype)configurationWithScale:(UIImageSymbolScale)scale NS_SWIFT_NAME(configuration(scale:)) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
++ (instancetype)configurationWithPointSize:(CGFloat)pointSize NS_SWIFT_NAME(configuration(pointSize:)) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
++ (instancetype)configurationWithWeight:(UIImageSymbolWeight)weight NS_SWIFT_NAME(configuration(weight:)) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
++ (instancetype)configurationWithPointSize:(CGFloat)pointSize weight:(UIImageSymbolWeight)weight NS_SWIFT_NAME(configuration(pointSize:weight:)) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
++ (instancetype)configurationWithPointSize:(CGFloat)pointSize weight:(UIImageSymbolWeight)weight scale:(UIImageSymbolScale)scale NS_SWIFT_NAME(configuration(pointSize:weight:scale:)) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+/// Layers tinted from one color.
++ (instancetype)configurationWithHierarchicalColor:(UIColor *)hierarchicalColor NS_SWIFT_NAME(configuration(hierarchicalColor:)) API_AVAILABLE(ios(15.0), macCatalyst(15.0));
+/// Layers in the colors given, in order.
++ (instancetype)configurationWithPaletteColors:(NSArray<UIColor *> *)paletteColors NS_SWIFT_NAME(configuration(paletteColors:)) API_AVAILABLE(ios(15.0), macCatalyst(15.0));
+/// The symbol's own colors, where it has them.
++ (instancetype)configurationPreferringMulticolor API_AVAILABLE(ios(15.0), macCatalyst(15.0));
+/// One color.
++ (instancetype)configurationPreferringMonochrome API_AVAILABLE(ios(16.0), macCatalyst(16.0));
+
+/// This configuration less one of its values.
+- (instancetype)configurationWithoutTextStyle API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+- (instancetype)configurationWithoutScale API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+- (instancetype)configurationWithoutWeight API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+- (instancetype)configurationWithoutPointSizeAndWeight API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+
+/// Whether the two give the same values.
+- (BOOL)isEqualToConfiguration:(nullable UIImageSymbolConfiguration *)otherConfiguration API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+
+@end
+
+NS_ASSUME_NONNULL_END
