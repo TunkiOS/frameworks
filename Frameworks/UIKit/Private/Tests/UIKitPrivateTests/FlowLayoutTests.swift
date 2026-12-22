@@ -1,0 +1,76 @@
+import Foundation
+import Testing
+@testable import UIKitPrivate
+
+// The frames here were read from the system's flow layout on Mac Catalyst 27.0, with the default
+// spacing of 10 points.
+@Suite struct FlowLayoutTests {
+    func origins(_ layout: FlowLayout, _ section: Int = 0) -> [CGPoint] { layout.itemFrames[section].map(\.origin) }
+
+    func uniform(_ count: Int, _ size: CGSize) -> [CGSize] { Array(repeating: size, count: count) }
+
+    @Test func fullLinesAreJustified() {
+        let layout = FlowLayout(sections: [FlowSection(itemSizes: uniform(5, CGSize(width: 100, height: 50)))], breadth: 330, vertical: true)
+        #expect(origins(layout) == [CGPoint(x: 0, y: 0), CGPoint(x: 115, y: 0), CGPoint(x: 230, y: 0),
+                                    CGPoint(x: 0, y: 60), CGPoint(x: 115, y: 60)])
+        #expect(layout.contentSize == CGSize(width: 330, height: 110))
+        let exact = FlowLayout(sections: [FlowSection(itemSizes: uniform(5, CGSize(width: 100, height: 50)))], breadth: 320, vertical: true)
+        #expect(origins(exact).map(\.x) == [0, 110, 220, 0, 110])
+    }
+
+    @Test func shortLastLines() {
+        let two = FlowLayout(sections: [FlowSection(itemSizes: uniform(2, CGSize(width: 100, height: 50)))], breadth: 330, vertical: true)
+        #expect(origins(two).map(\.x) == [0, 115])
+        let one = FlowLayout(sections: [FlowSection(itemSizes: uniform(1, CGSize(width: 100, height: 50)))], breadth: 330, vertical: true)
+        #expect(origins(one).map(\.x) == [0])
+        let sizes = [CGSize(width: 140, height: 50), CGSize(width: 140, height: 50)] + uniform(5, CGSize(width: 60, height: 50))
+        let mixed = FlowLayout(sections: [FlowSection(itemSizes: sizes)], breadth: 330, vertical: true)
+        #expect(origins(mixed).map(\.x) == [0, 190, 0, 90, 180, 270, 0])
+        #expect(mixed.contentSize.height == 170)
+    }
+
+    @Test func singleItemLinesAreCentered() {
+        let wide = FlowLayout(sections: [FlowSection(itemSizes: uniform(3, CGSize(width: 200, height: 50)))], breadth: 330, vertical: true)
+        #expect(origins(wide) == [CGPoint(x: 65, y: 0), CGPoint(x: 65, y: 60), CGPoint(x: 65, y: 120)])
+        let tooWide = FlowLayout(sections: [FlowSection(itemSizes: uniform(2, CGSize(width: 400, height: 50)))], breadth: 330, vertical: true)
+        #expect(origins(tooWide).map(\.x) == [-35, -35])
+    }
+
+    @Test func itemsCenteredInTheirLine() {
+        let sizes = [CGSize(width: 100, height: 30), CGSize(width: 120, height: 60), CGSize(width: 50, height: 20), CGSize(width: 150, height: 40)]
+        let layout = FlowLayout(sections: [FlowSection(itemSizes: sizes)], breadth: 330, vertical: true)
+        #expect(layout.itemFrames[0] == [CGRect(x: 0, y: 15, width: 100, height: 30), CGRect(x: 130, y: 0, width: 120, height: 60),
+                                         CGRect(x: 280, y: 20, width: 50, height: 20), CGRect(x: 0, y: 70, width: 150, height: 40)])
+    }
+
+    @Test func insetsHeadersAndFooters() {
+        let section = FlowSection(itemSizes: [], inset: ContentInsets(top: 5, left: 15, bottom: 7, right: 15),
+                                  headerSize: CGSize(width: 0, height: 30), footerSize: CGSize(width: 0, height: 20))
+        var first = section
+        first.itemSizes = uniform(3, CGSize(width: 100, height: 50))
+        var second = section
+        second.itemSizes = uniform(2, CGSize(width: 100, height: 50))
+        let layout = FlowLayout(sections: [first, second], breadth: 330, vertical: true)
+        #expect(origins(layout, 0) == [CGPoint(x: 15, y: 35), CGPoint(x: 215, y: 35), CGPoint(x: 15, y: 95)])
+        #expect(origins(layout, 1) == [CGPoint(x: 15, y: 207), CGPoint(x: 215, y: 207)])
+        #expect(layout.headerFrames == [CGRect(x: 0, y: 0, width: 330, height: 30), CGRect(x: 0, y: 172, width: 330, height: 30)])
+        #expect(layout.footerFrames == [CGRect(x: 0, y: 152, width: 330, height: 20), CGRect(x: 0, y: 264, width: 330, height: 20)])
+        #expect(layout.contentSize.height == 284)
+    }
+
+    @Test func horizontal() {
+        let layout = FlowLayout(sections: [FlowSection(itemSizes: uniform(5, CGSize(width: 100, height: 150)), headerSize: CGSize(width: 40, height: 0))],
+                                breadth: 400, vertical: false)
+        #expect(origins(layout) == [CGPoint(x: 40, y: 0), CGPoint(x: 40, y: 250), CGPoint(x: 150, y: 0), CGPoint(x: 150, y: 250), CGPoint(x: 260, y: 0)])
+        #expect(layout.headerFrames[0] == CGRect(x: 0, y: 0, width: 40, height: 400))
+        #expect(layout.contentSize == CGSize(width: 360, height: 400))
+    }
+
+    @Test func queries() {
+        let layout = FlowLayout(sections: [FlowSection(itemSizes: uniform(5, CGSize(width: 100, height: 50)))], breadth: 330, vertical: true)
+        #expect(layout.item(at: CGPoint(x: 120, y: 70)) == RowPath(section: 0, row: 4))
+        #expect(layout.item(at: CGPoint(x: 105, y: 10)) == nil)
+        #expect(layout.items(in: CGRect(x: 0, y: 55, width: 330, height: 10)) == [RowPath(section: 0, row: 3), RowPath(section: 0, row: 4)])
+        #expect(FlowLayout(sections: [], breadth: 100, vertical: true).contentSize == CGSize(width: 100, height: 0))
+    }
+}
