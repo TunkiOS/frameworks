@@ -4,59 +4,60 @@
 #import <simd/simd.h>
 NS_ASSUME_NONNULL_BEGIN
 @class SKTexture, SKShader, SKWarpGeometry, SKWarpGeometryGrid;
-/// Adopted by nodes that can be deformed by a warp geometry.
+/// Adopted by nodes whose drawing can be bent by a warp geometry: sprites and effect nodes.
 SK_EXPORT API_AVAILABLE(ios(10.0), tvos(10.0), watchos(3.0), macos(10.12)) @protocol SKWarpable <NSObject>
-/// The mesh deformation applied when drawing this object, or nil for none.
+/// The warp the node is drawn with; nil draws it unbent.
 @property (nonatomic, nullable) SKWarpGeometry *warpGeometry;
-/// How many times the warp grid is subdivided to give a smoother deformation; 0 uses the grid as is.
+/// How many times each grid cell is split before drawing, which makes the bending smoother; 0 or less draws the grid's own cells.
 @property (nonatomic) NSInteger subdivisionLevels;
 @end
-/// An abstract description of a deformation that can be applied to a warpable node.
+/// The common base of warps: descriptions of how to bend a node's picture. The grid subclass is the one that does anything.
+/// See https://developer.apple.com/documentation/spritekit/skwarpgeometry
 SK_EXPORT API_AVAILABLE(ios(10.0), tvos(10.0), watchos(3.0), macos(10.12)) @interface SKWarpGeometry : NSObject <NSCopying, NSSecureCoding>
 @end
-/// A warp geometry defined by a regular grid of vertices, each with a source and a destination position.
+/// A warp given by a grid of points over the node's picture. Each point has a source position, the spot of the picture it holds, and a destination position, where that spot is drawn; positions are in unit coordinates with (0, 0) at the bottom left. Between the points the picture is stretched smoothly.
 SK_EXPORT API_AVAILABLE(ios(10.0), tvos(10.0), watchos(3.0), macos(10.12)) @interface SKWarpGeometryGrid : SKWarpGeometry <NSSecureCoding>
-/// Initializes a grid by decoding it from an archive.
+/// Restores a grid from an archive.
 - (nullable instancetype)initWithCoder:(NSCoder *)aDecoder NS_DESIGNATED_INITIALIZER;
-/// Creates the default grid, a single cell with no distortion.
+/// A grid of one cell whose corners stay where they are, so nothing is bent.
 + (instancetype)grid;
-/// Creates an undistorted grid with the given number of cell columns and rows.
+/// A grid of the given number of cells across and up, with every point evenly spaced and left in place. Counts below 1 are taken as 1.
 + (instancetype)gridWithColumns:(NSInteger)cols
                            rows:(NSInteger)rows;
-/// Creates a grid from per-vertex source and destination positions in normalized texture coordinates.
+/// Class form of `initWithColumns:rows:sourcePositions:destPositions:`.
 + (instancetype)gridWithColumns:(NSInteger)cols
                            rows:(NSInteger)rows
                 sourcePositions:(nullable const vector_float2 *)sourcePositions
                   destPositions:(nullable const vector_float2 *)destPositions NS_REFINED_FOR_SWIFT;
-/// Initializes a grid from per-vertex source and destination positions in normalized texture coordinates.
+/// Makes a grid of the given number of cells, with `(cols + 1) * (rows + 1)` source and destination positions listed row by row from the bottom. A NULL list leaves those positions evenly spaced.
 - (instancetype)initWithColumns:(NSInteger)cols
                            rows:(NSInteger)rows
                 sourcePositions:(nullable const vector_float2 *)sourcePositions
                   destPositions:(nullable const vector_float2 *)destPositions NS_DESIGNATED_INITIALIZER NS_REFINED_FOR_SWIFT;
-/// The number of cell columns in the grid.
+/// The number of cells across.
 @property (nonatomic, readonly) NSInteger numberOfColumns;
-/// The number of cell rows in the grid.
+/// The number of cells up.
 @property (nonatomic, readonly) NSInteger numberOfRows;
-/// The total number of grid vertices, which is one more than the cell count in each direction multiplied together.
+/// The number of grid points: one more than the columns times one more than the rows.
 @property (nonatomic, readonly) NSInteger vertexCount;
-/// Returns the source (undeformed) position of the vertex at the given index.
+/// The spot of the picture the point at the index holds.
 - (vector_float2)sourcePositionAtIndex:(NSInteger)index;
-/// Returns the destination (deformed) position of the vertex at the given index.
+/// Where the point at the index is drawn.
 - (vector_float2)destPositionAtIndex:(NSInteger)index;
-/// Returns a copy of the grid with all source positions replaced.
+/// A new grid of the same size with every source position taken from the list.
 - (instancetype)gridByReplacingSourcePositions:(const vector_float2 *)sourcePositions NS_REFINED_FOR_SWIFT;
-/// Returns a copy of the grid with all destination positions replaced.
+/// A new grid of the same size with every destination position taken from the list.
 - (instancetype)gridByReplacingDestPositions:(const vector_float2 *)destPositions NS_REFINED_FOR_SWIFT;
 @end
-/// Actions that animate the warp geometry of a warpable node.
+/// Actions that change the warp of a sprite or effect node over time.
 @interface SKAction (SKWarpable)
-/// Creates an action that morphs a node's warp geometry to the given one over the duration; returns nil if the grids are incompatible.
+/// Blends the node's warp into the given grid over the duration. Nil when the warp is not a grid.
 + (nullable SKAction *)warpTo:(SKWarpGeometry *)warp
                      duration:(NSTimeInterval)duration API_AVAILABLE(ios(10.0), tvos(10.0), watchos(3.0), macos(10.12));
-/// Creates an action that steps through the warp geometries at the given times; returns nil if the inputs are incompatible.
+/// Blends the node's warp through each grid in turn, reaching each at its time in seconds. Nil unless every warp is a grid and there is one time for each, in increasing order.
 + (nullable SKAction *)animateWithWarps:(NSArray<SKWarpGeometry *> *)warps
                                   times:(NSArray<NSNumber *> *)times API_AVAILABLE(ios(10.0), tvos(10.0), watchos(3.0), macos(10.12));
-/// Creates a warp animation as above, optionally restoring the original geometry when it finishes.
+/// Like `animateWithWarps:times:`; with `restore` YES the node gets back the warp it had before once the action ends.
 + (nullable SKAction *)animateWithWarps:(NSArray<SKWarpGeometry *> *)warps
                                   times:(NSArray<NSNumber *> *)times
                                 restore:(BOOL)restore API_AVAILABLE(ios(10.0), tvos(10.0), watchos(3.0), macos(10.12));
