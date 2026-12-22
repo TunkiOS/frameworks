@@ -15,6 +15,16 @@ public enum SceneFileReader {
         try SpriteKitTileSetArchive.decode(data)
     }
 
+    /// The tile set of an archive whose root is one tile set; nil when the root is anything else,
+    /// such as an array of sets.
+    ///
+    /// QUIRK: `SKTileSet(named:)` and `SKTileSet(from:)` find only files whose root is one tile set,
+    /// never an array of them; observed on macOS 27 with archives written by `NSKeyedArchiver`,
+    /// pinned by the tile set archive tests in Tests/main.swift.
+    public static func standaloneTileSet(from data: Data) -> SpriteKitTileSetArchive? {
+        (try? SpriteKitTileSetArchive.decodeStandalone(data)) ?? nil
+    }
+
     /// The picture drawn in place of an image that cannot be found.
     public static var missingImage: PixelBuffer { SpriteKitSceneArchive.missingImage }
 
