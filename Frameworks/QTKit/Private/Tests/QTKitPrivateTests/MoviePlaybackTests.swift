@@ -194,6 +194,29 @@ private final class HeardOutput: AudioOutput {
         #expect(movie.rate == 0 && movie.currentTime == movie.duration)
     }
 
+    /// The sound goes backward too, and its pitch with the rate unless it is to be kept.
+    @Test func soundAtOtherRates() throws {
+        let movie = try movie(sound: true)
+        let output = HeardOutput(clock)
+        movie.makeOutput = { output }
+        #expect(!movie.preservesPitch)
+        movie.rate = 2
+        run(movie, 0.5)
+        #expect(output.opened != nil && movie.player?.preservesPitch == false)
+        // The output here has nothing to play for a thirtieth of a second at first.
+        #expect(near(movie.currentTime, 1 - 2.0 / 30))
+        movie.preservesPitch = true
+        #expect(movie.player?.preservesPitch == true && movie.copy().preservesPitch && movie.rate == 2)
+        run(movie, 0.5)
+        #expect(near(movie.currentTime, 2 - 2.0 / 30))
+        movie.currentTime = Sample.seconds(2)
+        movie.rate = -1
+        run(movie, 1)
+        #expect(near(movie.currentTime, 1) && output.queuedDuration > .zero)
+        run(movie, 1.5)
+        #expect(movie.rate == 0 && movie.currentTime == .zero)
+    }
+
     /// Without anything to play sound, a movie with sound still plays.
     @Test func noOutput() throws {
         struct Broken: Error {}
