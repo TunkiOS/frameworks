@@ -1,0 +1,5 @@
+module RealityKit {
+    umbrella "RealityKit"
+    export *
+    module * { export * }
+}
