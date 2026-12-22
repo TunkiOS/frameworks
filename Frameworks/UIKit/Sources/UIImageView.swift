@@ -1,0 +1,230 @@
+import Foundation
+import CoreGraphics
+import QuartzCore
+import UIKitPrivate
+
+// An image view: the image it shows goes into its layer's contents, placed by
+// the content mode through the layer's gravity, and an animation swaps the
+// contents on a timer.
+
+/// What an image view holds besides the view's own state.
+final class ImageViewRecord {
+    var image: UIImage?
+    var highlightedImage: UIImage?
+    var symbolConfiguration: UIImage.SymbolConfiguration?
+    var highlighted = false
+    var animationImages: [UIImage]?
+    var highlightedAnimationImages: [UIImage]?
+    var animationDuration: TimeInterval = 0
+    var animationRepeatCount = 0
+    var preferredDynamicRange = UIImage.DynamicRange.unspecified
+    /// The running animation: its timer, timing and start.
+    var timer: Timer?
+    var animation: ImageAnimation?
+    var started: Date?
+}
+
+@objc @implementation
+extension UIImageView {
+    @nonobjc final let imageRecord = ImageViewRecord()
+
+    /// Reading from an archive is not written yet; this stops the program with a message.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        fatalError("UIKit: UIImageView initWithCoder: is declared but has no implementation yet")
+    }
+
+    /// An empty image view with no size.
+    @objc override init() {
+        super.init(frame: .zero)
+        isUserInteractionEnabled = false
+    }
+
+    /// An empty image view at a frame.
+    @objc(initWithFrame:) override init(frame: CGRect) {
+        super.init(frame: frame)
+        isUserInteractionEnabled = false
+    }
+
+    /// A view the size of the image, showing it.
+    @objc(initWithImage:) init(image: UIImage?) {
+        super.init(frame: CGRect(origin: .zero, size: image?.size ?? .zero))
+        isUserInteractionEnabled = false
+        imageRecord.image = image
+        refresh()
+    }
+
+    /// A view the size of the image, with an image for its highlighted state.
+    @objc(initWithImage:highlightedImage:) init(image: UIImage?, highlightedImage: UIImage?) {
+        super.init(frame: CGRect(origin: .zero, size: image?.size ?? .zero))
+        isUserInteractionEnabled = false
+        imageRecord.image = image
+        imageRecord.highlightedImage = highlightedImage
+        refresh()
+    }
+
+    @objc var image: UIImage? {
+        get { imageRecord.image }
+        set { imageRecord.image = newValue; refresh() }
+    }
+
+    @objc var highlightedImage: UIImage? {
+        get { imageRecord.highlightedImage }
+        set { imageRecord.highlightedImage = newValue; refresh() }
+    }
+
+    @objc var preferredSymbolConfiguration: UIImage.SymbolConfiguration? {
+        get { imageRecord.symbolConfiguration }
+        set { imageRecord.symbolConfiguration = newValue; refresh() }
+    }
+
+    @objc(userInteractionEnabled) public override var isUserInteractionEnabled: Bool {
+        @objc(isUserInteractionEnabled) get { super.isUserInteractionEnabled }
+        set { super.isUserInteractionEnabled = newValue }
+    }
+
+    @objc(highlighted) var isHighlighted: Bool {
+        @objc(isHighlighted) get { imageRecord.highlighted }
+        set { imageRecord.highlighted = newValue; refresh() }
+    }
+
+    @objc var animationImages: [UIImage]? {
+        get { imageRecord.animationImages }
+        set { imageRecord.animationImages = newValue }
+    }
+
+    @objc var highlightedAnimationImages: [UIImage]? {
+        get { imageRecord.highlightedAnimationImages }
+        set { imageRecord.highlightedAnimationImages = newValue }
+    }
+
+    @objc var animationDuration: TimeInterval {
+        get { imageRecord.animationDuration }
+        set { imageRecord.animationDuration = newValue }
+    }
+
+    @objc var animationRepeatCount: Int {
+        get { imageRecord.animationRepeatCount }
+        set { imageRecord.animationRepeatCount = newValue }
+    }
+
+    @objc public override var tintColor: UIColor! {
+        get { super.tintColor ?? inheritedTintColor }
+        set { super.tintColor = newValue; refresh() }
+    }
+
+    @objc func startAnimating() {
+        stopTimer()
+        guard let frames = currentAnimationImages, !frames.isEmpty else { return }
+        let animation = ImageAnimation(frameCount: frames.count, duration: imageRecord.animationDuration,
+                                       repeatCount: imageRecord.animationRepeatCount)
+        imageRecord.animation = animation
+        imageRecord.started = Date()
+        let timer = Timer(timeInterval: animation.frameInterval, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.advance() }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        imageRecord.timer = timer
+        show(frames[0])
+    }
+
+    @objc func stopAnimating() {
+        stopTimer()
+        refresh()
+    }
+
+    @objc(animating) var isAnimating: Bool {
+        @objc(isAnimating) get { imageRecord.timer != nil }
+    }
+
+    @objc var preferredImageDynamicRange: UIImage.DynamicRange {
+        get { imageRecord.preferredDynamicRange }
+        set { imageRecord.preferredDynamicRange = newValue }
+    }
+
+    /// The preferred range, or the standard one when none is preferred.
+    @objc var imageDynamicRange: UIImage.DynamicRange {
+        imageRecord.preferredDynamicRange == .unspecified ? .standard : imageRecord.preferredDynamicRange
+    }
+
+    /// The image's size, whatever the size offered; an empty view keeps none.
+    @objc(sizeThatFits:) public override func sizeThatFits(_ size: CGSize) -> CGSize {
+        imageRecord.image?.size ?? .zero
+    }
+
+    /// The image's size, or no intrinsic size without one.
+    @objc public override var intrinsicContentSize: CGSize {
+        imageRecord.image?.size ?? CGSize(width: -1, height: -1)
+    }
+}
+
+extension UIImageView {
+    /// The images an animation shows now: the highlighted ones while
+    /// highlighted, if there are any.
+    @nonobjc var currentAnimationImages: [UIImage]? {
+        if imageRecord.highlighted, let frames = imageRecord.highlightedAnimationImages, !frames.isEmpty { return frames }
+        return imageRecord.animationImages
+    }
+
+    /// The tint of the nearest superview that has one, else the system's.
+    @nonobjc var inheritedTintColor: UIColor {
+        var view = superview
+        while let current = view {
+            if let tint = current.tintColor { return tint }
+            view = current.superview
+        }
+        return .systemBlue
+    }
+
+    /// Shows the still image for the state, unless an animation is running.
+    @nonobjc func refresh() {
+        guard imageRecord.timer == nil else { return }
+        let still = imageRecord.highlighted ? (imageRecord.highlightedImage ?? imageRecord.image) : imageRecord.image
+        show(still)
+    }
+
+    /// Puts an image in the layer: a template image painted in the tint color.
+    @nonobjc func show(_ image: UIImage?) {
+        guard let image, image.cgImage != nil else {
+            layer.contents = nil
+            return
+        }
+        layer.contentsScale = image.scale
+        if image.renderingMode == .alwaysTemplate, let tint = tintColor {
+            layer.contents = tinted(image, with: tint)
+        } else {
+            layer.contents = image.cgImage
+        }
+    }
+
+    /// A template image filled with a color, at the image's scale.
+    @nonobjc func tinted(_ image: UIImage, with color: UIColor) -> CGImage? {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = image.scale
+        let rendered = UIGraphicsImageRenderer(size: image.size, format: format).image { _ in
+            image.withTintColor(color.resolvedColor(with: UITraitCollection.current)).draw(in: CGRect(origin: .zero, size: image.size))
+        }
+        return rendered.cgImage
+    }
+
+    /// Moves the animation to the frame for the time since it started, and
+    /// stops it after its last cycle.
+    @nonobjc func advance() {
+        guard let animation = imageRecord.animation, let started = imageRecord.started,
+              let frames = currentAnimationImages, !frames.isEmpty else {
+            stopAnimating()
+            return
+        }
+        guard let index = animation.frame(at: Date().timeIntervalSince(started)) else {
+            stopAnimating()
+            return
+        }
+        show(frames[index % frames.count])
+    }
+
+    @nonobjc func stopTimer() {
+        imageRecord.timer?.invalidate()
+        imageRecord.timer = nil
+        imageRecord.animation = nil
+        imageRecord.started = nil
+    }
+}
