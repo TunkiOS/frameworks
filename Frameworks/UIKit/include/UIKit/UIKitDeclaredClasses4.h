@@ -2,33 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-@interface UIDragInteraction : NSObject <UIInteraction>
-@property (class, nonatomic, readonly, getter=isEnabledByDefault) BOOL enabledByDefault;
-@property (assign, nonatomic) BOOL allowsPointerDragBeforeLiftDelay;
-@property (assign, nonatomic) BOOL allowsSimultaneousRecognitionDuringLift;
-@property (nonatomic, readonly, weak) id<UIDragInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (nonatomic, getter=isEnabled) BOOL enabled;
-@property (assign, nonatomic) NSUInteger liftBehavior;
-- (id)initWithDelegate:(id)a0;
-@end
-
-@interface UIDragItem : NSObject
-@property (nonatomic, readonly) NSItemProvider *itemProvider;
-@property (nonatomic, strong) id localObject;
-@property (copy, nonatomic) void (^previewProvider)(void);
-- (id)initWithItemProvider:(id)a0;
-- (void)setNeedsDropPreviewUpdate;
-@end
-
-@interface UIDragPreview : NSObject <NSCopying>
-@property (copy, nonatomic, readonly) UIDragPreviewParameters *parameters;
-@property (nonatomic, readonly) UIView *view;
-+ (id)previewForURL:(id)a0;
-+ (id)previewForURL:(id)a0 title:(id)a1;
-- (id)initWithView:(id)a0;
-- (id)initWithView:(id)a0 parameters:(id)a1;
-@end
-
 @interface UIPreviewParameters : NSObject <NSCopying>
 @property (copy, nonatomic) UIColor *backgroundColor;
 @property (copy, nonatomic) UIBezierPath *shadowPath;
@@ -452,18 +425,13 @@ NS_REFINED_FOR_SWIFT @interface UIHoverLiftEffect : NSObject <UIHoverEffect>
 + (id)animatedImageWithImages:(id)a0 duration:(double)a1;
 + (id)animatedResizableImageNamed:(id)a0 capInsets:(UIEdgeInsets)a1 duration:(double)a2;
 + (id)animatedResizableImageNamed:(id)a0 capInsets:(UIEdgeInsets)a1 resizingMode:(NSInteger)a2 duration:(double)a3;
-+ (id)imageNamed:(id)a0 inBundle:(id)a1 compatibleWithTraitCollection:(id)a2;
 + (id)imageNamed:(id)a0 inBundle:(id)a1 variableValue:(double)a2 withConfiguration:(id)a3 NS_REFINED_FOR_SWIFT;
 + (id)imageNamed:(id)a0 inBundle:(id)a1 withConfiguration:(id)a2;
 + (id)imageWithCIImage:(id)a0;
 + (id)imageWithCIImage:(id)a0 scale:(double)a1 orientation:(NSInteger)a2;
-+ (id)imageWithContentsOfFile:(id)a0;
-+ (id)imageWithData:(id)a0;
-+ (id)imageWithData:(id)a0 scale:(double)a1;
 + (id)objectWithItemProviderData:(id)a0 typeIdentifier:(id)a1 error:(id *)a2;
 + (id)readableTypeIdentifiersForItemProvider;
 + (BOOL)supportsSecureCoding;
-+ (id)systemImageNamed:(id)a0 NS_SWIFT_NAME(init(systemName:));
 + (id)systemImageNamed:(id)a0 compatibleWithTraitCollection:(id)a1 NS_SWIFT_NAME(init(systemName:compatibleWith:));
 + (id)systemImageNamed:(id)a0 variableValue:(double)a1 withConfiguration:(id)a2 NS_SWIFT_NAME(init(__systemName:variableValue:with:)) NS_REFINED_FOR_SWIFT;
 + (id)systemImageNamed:(id)a0 withConfiguration:(id)a1 NS_SWIFT_NAME(init(systemName:withConfiguration:));
@@ -479,9 +447,6 @@ NS_REFINED_FOR_SWIFT @interface UIHoverLiftEffect : NSObject <UIHoverEffect>
 - (id)initWithCIImage:(id)a0;
 - (id)initWithCIImage:(id)a0 scale:(double)a1 orientation:(NSInteger)a2;
 - (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithContentsOfFile:(id)a0;
-- (id)initWithData:(id)a0;
-- (id)initWithData:(id)a0 scale:(double)a1;
 - (id)loadDataWithTypeIdentifier:(id)a0 forItemProviderCompletionHandler:(void (^)(void))a1;
 - (void)prepareForDisplayWithCompletionHandler:(void (^)(void))a0;
 - (void)prepareThumbnailOfSize:(CGSize)a0 completionHandler:(void (^)(void))a1;
@@ -500,14 +465,10 @@ NS_REFINED_FOR_SWIFT @interface UIHoverLiftEffect : NSObject <UIHoverEffect>
 - (void)unregisterImageWithTraitCollection:(id)a0 NS_SWIFT_NAME(unregister(imageWith:));
 @end
 
-NS_SWIFT_NAME(UIImage.Configuration) @interface UIImageConfiguration : NSObject <NSCopying, NSSecureCoding>
-@property (nonatomic, readonly) NSLocale *locale;
-@property (nonatomic, readonly) UITraitCollection *traitCollection;
-+ (id)configurationWithLocale:(id)a0;
-+ (id)configurationWithTraitCollection:(id)a0;
-- (id)configurationByApplyingConfiguration:(id)a0;
-- (id)configurationWithLocale:(id)a0;
-- (id)configurationWithTraitCollection:(id)a0;
+@interface UIImageConfiguration (UIKitDeclared) <NSSecureCoding>
++ (BOOL)supportsSecureCoding;
+- (void)encodeWithCoder:(NSCoder *)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 @end
 
 @interface UIImagePickerController : UINavigationController <NSCoding>
@@ -553,50 +514,21 @@ NS_REFINED_FOR_SWIFT @interface UIImageReaderConfiguration : NSObject <NSCopying
 @property (assign, nonatomic, readwrite) BOOL preparesImagesForDisplay;
 @end
 
-NS_SWIFT_NAME(UIImage.SymbolConfiguration) @interface UIImageSymbolConfiguration : UIImageConfiguration
-@property (class, nonatomic, readonly) UIImageSymbolConfiguration *unspecifiedConfiguration;
-+ (id)configurationPreferringMonochrome NS_SWIFT_NAME(preferringMonochrome());
-+ (id)configurationPreferringMulticolor NS_SWIFT_NAME(preferringMulticolor());
+@interface UIImageSymbolConfiguration (UIKitDeclared)
 + (id)configurationWithColorRenderingMode:(NSInteger)a0 NS_SWIFT_NAME(init(colorRenderingMode:));
 + (id)configurationWithFont:(id)a0;
 + (id)configurationWithFont:(id)a0 scale:(NSInteger)a1;
-+ (id)configurationWithHierarchicalColor:(id)a0;
-+ (id)configurationWithPaletteColors:(id)a0;
-+ (id)configurationWithPointSize:(double)a0;
-+ (id)configurationWithPointSize:(double)a0 weight:(NSInteger)a1;
-+ (id)configurationWithPointSize:(double)a0 weight:(NSInteger)a1 scale:(NSInteger)a2;
-+ (id)configurationWithScale:(NSInteger)a0;
 + (id)configurationWithTextStyle:(id)a0;
 + (id)configurationWithTextStyle:(id)a0 scale:(NSInteger)a1;
 + (id)configurationWithVariableValueMode:(NSInteger)a0 NS_SWIFT_NAME(init(variableValueMode:));
-+ (id)configurationWithWeight:(NSInteger)a0;
-- (id)configurationWithoutPointSizeAndWeight;
-- (id)configurationWithoutScale;
-- (id)configurationWithoutTextStyle;
-- (id)configurationWithoutWeight;
-- (BOOL)isEqualToConfiguration:(id)a0;
 @end
 
-@interface UIImageView : UIView <UIAccessibilityContentSizeCategoryImageAdjusting>
-@property (nonatomic, readonly, getter=isAnimating) BOOL animating;
-@property (nonatomic) double animationDuration;
-@property (copy, nonatomic) NSArray *animationImages;
-@property (nonatomic) NSInteger animationRepeatCount;
-@property (nonatomic, getter=isHighlighted) BOOL highlighted;
-@property (copy, nonatomic) NSArray *highlightedAnimationImages;
-@property (nonatomic, strong) UIImage *highlightedImage;
-@property (nonatomic, strong) UIImage *image;
-@property (assign, nonatomic, readonly) NSInteger imageDynamicRange;
-@property (assign, nonatomic, readwrite) NSInteger preferredImageDynamicRange;
-@property (nonatomic, strong) UIImageSymbolConfiguration *preferredSymbolConfiguration;
-@property (nonatomic, strong) UIColor *tintColor;
-@property (nonatomic, getter=isUserInteractionEnabled) BOOL userInteractionEnabled;
+@interface UIImageView (UIKitDeclared) <UIAccessibilityContentSizeCategoryImageAdjusting>
+@property (nonatomic) BOOL adjustsImageSizeForAccessibilityContentSizeCategory;
 - (void)addSymbolEffect:(id)a0 NS_REFINED_FOR_SWIFT;
 - (void)addSymbolEffect:(id)a0 options:(id)a1 NS_REFINED_FOR_SWIFT;
 - (void)addSymbolEffect:(id)a0 options:(id)a1 animated:(BOOL)a2 NS_REFINED_FOR_SWIFT;
 - (void)addSymbolEffect:(id)a0 options:(id)a1 animated:(BOOL)a2 completion:(void (^)(void))a3 NS_REFINED_FOR_SWIFT;
-- (id)initWithImage:(id)a0;
-- (id)initWithImage:(id)a0 highlightedImage:(id)a1;
 - (void)removeAllSymbolEffects NS_REFINED_FOR_SWIFT;
 - (void)removeAllSymbolEffectsWithOptions:(id)a0 NS_REFINED_FOR_SWIFT;
 - (void)removeAllSymbolEffectsWithOptions:(id)a0 animated:(BOOL)a1 NS_REFINED_FOR_SWIFT;
@@ -607,8 +539,6 @@ NS_SWIFT_NAME(UIImage.SymbolConfiguration) @interface UIImageSymbolConfiguration
 - (void)setSymbolImage:(id)a0 withContentTransition:(id)a1 NS_REFINED_FOR_SWIFT;
 - (void)setSymbolImage:(id)a0 withContentTransition:(id)a1 options:(id)a2 NS_REFINED_FOR_SWIFT;
 - (void)setSymbolImage:(id)a0 withContentTransition:(id)a1 options:(id)a2 completion:(void (^)(void))a3 NS_REFINED_FOR_SWIFT;
-- (void)startAnimating;
-- (void)stopAnimating;
 @end
 
 @interface UIImpactFeedbackGenerator : UIFeedbackGenerator
@@ -624,4 +554,27 @@ NS_REFINED_FOR_SWIFT @interface UIIndirectScribbleInteraction : NSObject <UIInte
 @property (nonatomic, readonly, weak) id<UIIndirectScribbleInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (nonatomic, readonly, getter=isHandlingWriting) BOOL handlingWriting;
 - (id)initWithDelegate:(id)a0;
+@end
+
+@interface UIInputSuggestion : NSObject
+@end
+
+@interface UIInputView : UIView
+@property (assign, nonatomic) BOOL allowsSelfSizing;
+@property (nonatomic, readonly) NSInteger inputViewStyle;
+- (id)initWithCoder:(NSCoder *)a0;
+- (id)initWithFrame:(CGRect)a0 inputViewStyle:(NSInteger)a1;
+@end
+
+@interface UIInputViewController : UIViewController <UITextInputDelegate>
+@property (nonatomic) BOOL hasDictationKey;
+@property (nonatomic, readonly) BOOL hasFullAccess;
+@property (nonatomic, strong) UIInputView *inputView;
+@property (nonatomic, readonly) BOOL needsInputModeSwitchKey;
+@property (copy, nonatomic) NSString *primaryLanguage;
+@property (nonatomic, readonly) id<UITextDocumentProxy> textDocumentProxy NS_SWIFT_NAME(textDocumentProxy);
+- (void)advanceToNextInputMode;
+- (void)dismissKeyboard;
+- (void)handleInputModeListFromView:(id)a0 withEvent:(id)a1;
+- (void)requestSupplementaryLexiconWithCompletion:(void (^)(void))a0;
 @end
