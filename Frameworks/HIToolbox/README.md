@@ -102,17 +102,13 @@ headers target. `swift build --product HIToolbox` and
 
 ## Still placeholders
 
-Every documented function outside the event core, text input sources and
-the Text Services Manager's document properties is still a placeholder:
-Apple event interaction, keyboards (Keyboards, TSMTE), windows, dialogs, notifications and
-help (MacWindows, Dialogs, Notification, MacHelp, HIWindowViews), menus
-(Menus, HIMenuView), HIObject, HIView and controls (HIObject, HIView,
-Controls, ControlDefinitions, HIButtonViews, HIComboBox, HIContainerViews,
-HIDataBrowser, HIToolbar, and the other HI*View headers), and HITheme and the
-Appearance Manager. Of the event core, `AcquireFirstMatchingEventInQueue`,
-`Button`, `CheckEventQueueForUserCancel`, `CopyEventCGEvent`,
-`CopySymbolicHotKeys` and a few others are also still placeholders; see
-`Sources/Placeholders.c` for the current list.
+On macOS every documented function has a body; `Sources/Placeholders.c` has
+none left there. On Linux, the nine HITheme functions that answer a shape or
+measure text return `unimpErr`, until HIShape and Core Text are available
+there (see [HITheme metrics and shapes](#hitheme-metrics-and-shapes)).
+
+Windows, dialogs, menus, controls and the other parts of the 32-bit Toolbox
+are not in today's 64-bit HIToolbox, so nothing here exports them.
 
 ## HIObject and geometry
 
@@ -225,3 +221,60 @@ context: no focus ring is drawn around what is drawn between them.
 The label, content and title rectangles the drawing calls give come from the
 engine's shapes: a button's content bounds, a window's title text region,
 and for tabs, menu titles and menu items the rectangle passed in.
+
+## Events, input state and Apple event interaction
+
+Written from Apple's documentation and from black-box programs run against
+the system's Carbon on macOS 27.0.1, which `Tests/EventInputABI.c` also runs
+against:
+
+- Queue searches: `AcquireFirstMatchingEventInQueue`,
+  `FindSpecificEventInQueue`, `FlushSpecificEventsFromQueue`, and
+  `FlushEvents`, which removes the main queue's keyboard events a classic
+  mask selects (mouse events match no mask, as observed).
+- User cancel: `IsUserCancelEventRef` (escape, or command with the period
+  key), `CheckEventQueueForUserCancel` (removes the request and the input
+  events ahead of it) and `IsCmdChar`, on Graphite's U.S. layout. That
+  layout has no option characters, so a key with option held matches none.
+- The dispatcher target passes what its handlers leave to the application
+  target; a user event is `GetCurrentEvent` meanwhile, and its chord or
+  modifiers become `GetCurrentEventButtonState` and
+  `GetCurrentEventKeyModifiers`.
+- Input state (`GetCurrentButtonState`, `Button`, `GetCurrentKeyModifiers`,
+  `GetKeys`, `HIGetMousePosition`, `LMGetKbdType`, `LMGetKbdLast`): the window
+  server's through Core Graphics' event source state on macOS; on Linux,
+  what a host reports to `HardwareInput.state`, empty otherwise, and an ANSI
+  keyboard.
+- `KBGetLayoutType`, `LMGetKeyThresh`, `LMGetKeyRepThresh` and
+  `HIMouseTrackingGetParameters` answer the observed values; the user's own
+  key repeat settings are not read.
+- `CreateEventWithCGEvent` and `CopyEventCGEvent` convert key, mouse,
+  scroll, tablet and gesture events and keep the Core Graphics event with the
+  Carbon one. On Linux there is no Core Graphics event to read:
+  `CreateEventWithCGEvent` returns `paramErr` and `CopyEventCGEvent` NULL.
+- Hot keys (`RegisterEventHotKey`, `UnregisterEventHotKey`) are kept per
+  process. Nothing captures the key from other programs, so a registered key
+  is never pressed unless a host reports it through `HotKeys.deliver`.
+  `CopySymbolicHotKeys` returns an empty array: the desktop's symbolic hot
+  keys are not read. The symbolic hot key mode stack is kept, and changes
+  nothing outside the process.
+- `SetSystemUIMode` and `GetSystemUIMode` keep the mode; no menu bar or Dock
+  is hidden.
+- `ProcessHICommand` sends `kEventCommandProcess` to the application target,
+  the user focus here; a command from a menu, control or window is not
+  handled, as observed.
+- `DebugPrintEvent` and `DebugPrintMainEventQueue` describe events on
+  standard error, in our own format.
+- Apple events: the interaction level, `AEGetTheCurrentEvent`,
+  `AESetTheCurrentEvent`, `AESuspendTheCurrentEvent` and
+  `AEResumeTheCurrentEvent` are tracked here. On macOS, `AESend` handles an
+  event addressed to the process itself at once, through the handlers
+  installed with the Apple Event Manager, and passes any other to
+  `AESendMessage`; the idle and filter procedures are not called.
+  `AEInteractWithUser` always returns `errAENoUserInteraction`, since there
+  is no desktop to bring the application forward on. `AEResetTimer` cannot
+  reach a sender's timer (`procNotFound`). `AEProcessAppleEvent` finds no
+  high-level event waiting (`noOutstandingHLE`) and `AEProcessEvent` no
+  Apple event in the Carbon events made here, since Apple events arrive
+  through the Apple Event Manager's own run-loop source. On Linux there is no
+  Apple Event Manager: `AESend` reports no handler (`errAEEventNotHandled`).
