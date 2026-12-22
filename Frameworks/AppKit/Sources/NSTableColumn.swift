@@ -47,6 +47,27 @@ extension NSTableColumn {
         tableView = coder.decodeObject(forKey: "NSTableView") as? NSTableView
     }
 
+    /// Archives the column under the keys the initializer above reads.
+    ///
+    /// QUIRK: the hidden flag, the editable flag, the tool tip and the sort prototype are written only
+    /// when set, and NSIsResizeable is written while the column resizes at all; observed on macOS
+    /// 27.0.1 by archiving NSTableColumn with NSKeyedArchiver, pinned by ListControlTests.
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
+        coder.encode(columnIdentifier.rawValue, forKey: "NSIdentifier")
+        coder.encode(Double(columnWidth), forKey: "NSWidth")
+        coder.encode(Double(columnMin), forKey: "NSMinWidth")
+        coder.encode(Double(columnMax), forKey: "NSMaxWidth")
+        coder.encode(headerCell, forKey: "NSHeaderCell")
+        coder.encode(dataCell, forKey: "NSDataCell")
+        coder.encode(Int(columnResizing.rawValue), forKey: "NSResizingMask")
+        if !columnResizing.isEmpty { coder.encode(true, forKey: "NSIsResizeable") }
+        if columnHidden { coder.encode(true, forKey: "NSHidden") }
+        if columnEditable { coder.encode(true, forKey: "NSIsEditable") }
+        if let columnTip { coder.encode(columnTip, forKey: "NSHeaderToolTip") }
+        if let columnSort { coder.encode(columnSort, forKey: "NSSortDescriptorPrototype") }
+        if let tableView { coder.encodeConditionalObject(tableView, forKey: "NSTableView") }
+    }
+
     /// The identifier.
     @objc var identifier: NSUserInterfaceItemIdentifier {
         get { columnIdentifier }
