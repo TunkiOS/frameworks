@@ -1,0 +1,5 @@
+module ParavirtualizedGraphics {
+    umbrella header "ParavirtualizedGraphics/ParavirtualizedGraphics.h"
+    export *
+    module * { export * }
+}
