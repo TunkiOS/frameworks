@@ -113,14 +113,23 @@ API_AVAILABLE(ios(3.0), tvos(14.0)) __attribute__((visibility("default"))) API_U
 @property (readonly, getter=isPreorder, nonatomic) BOOL preorder API_AVAILABLE(ios(10.3));
 @end
 
+#if TARGET_OS_OSX
 @class NSImage;
+#else
+@class UIImage;
+#endif
 
 API_AVAILABLE(ios(3.0), tvos(9.0), macos(10.12.2), watchos(5.0)) __attribute__((visibility("default")))
 @interface MPMediaItemArtwork : NSObject
 + (nonnull instancetype)new __attribute__((unavailable));
 - (nonnull instancetype)init __attribute__((unavailable));
+#if TARGET_OS_OSX
 - (nonnull instancetype)initWithBoundsSize:(CGSize)boundsSize requestHandler:(nonnull NSImage * _Nonnull (^)(CGSize))requestHandler API_AVAILABLE(macos(10.12.2)) __attribute__((visibility("default"))) __attribute__((objc_designated_initializer));
 - (nullable NSImage *)imageWithSize:(CGSize)size API_AVAILABLE(macos(10.12.2)) __attribute__((visibility("default")));
+#else
+- (nonnull instancetype)initWithBoundsSize:(CGSize)boundsSize requestHandler:(nonnull UIImage * _Nonnull (^)(CGSize))requestHandler API_AVAILABLE(ios(10.0), tvos(10.0)) __attribute__((visibility("default"))) __attribute__((objc_designated_initializer));
+- (nullable UIImage *)imageWithSize:(CGSize)size API_AVAILABLE(ios(10.0), tvos(10.0)) __attribute__((visibility("default")));
+#endif
 @property (readonly, nonatomic) CGRect bounds;
 @property (readonly, nonatomic) CGRect imageCropRect API_DEPRECATED("No longer supported.", ios(3.0, 10.0));
 @end
@@ -129,7 +138,11 @@ __attribute__((objc_subclassing_restricted)) API_AVAILABLE(ios(26.0), tvos(26.0)
 @interface MPMediaItemAnimatedArtwork : NSObject
 + (nonnull instancetype)new __attribute__((unavailable));
 - (nonnull instancetype)init __attribute__((unavailable));
+#if TARGET_OS_OSX
 - (nonnull instancetype)initWithArtworkID:(nonnull NSString *)artworkID previewImageRequestHandler:(nonnull void (^)(CGSize, void (^ _Nonnull)(NSImage * _Nullable)))previewImageRequestHandler videoAssetFileURLRequestHandler:(nonnull void (^)(CGSize, void (^ _Nonnull)(NSURL * _Nullable)))videoAssetFileURLRequestHandler API_AVAILABLE(macos(26.0)) __attribute__((visibility("default"))) __attribute__((objc_designated_initializer));
+#else
+- (nonnull instancetype)initWithArtworkID:(nonnull NSString *)artworkID previewImageRequestHandler:(nonnull void (^)(CGSize, void (^ _Nonnull)(UIImage * _Nullable)))previewImageRequestHandler videoAssetFileURLRequestHandler:(nonnull void (^)(CGSize, void (^ _Nonnull)(NSURL * _Nullable)))videoAssetFileURLRequestHandler API_AVAILABLE(ios(26.0), tvos(26.0)) __attribute__((visibility("default"))) __attribute__((objc_designated_initializer));
+#endif
 @end
 
 #ifdef __cplusplus
