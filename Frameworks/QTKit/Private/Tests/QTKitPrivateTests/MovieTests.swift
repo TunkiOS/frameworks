@@ -1,7 +1,9 @@
 import Foundation
 import MediaCore
 import MediaPlayback
+import PixelBuffers
 import Testing
+import VideoCodec
 @testable import QTKitPrivate
 
 /// Movies made with the engine's own encoders.
@@ -99,7 +101,8 @@ private func name(_ picture: MoviePicture) -> String {
         #expect(large.width == 100 && large.height == 200 && name(large) == "red")
     }
 
-    @Test(arguments: ["jpeg", "mp4v", "png "]) func codecs(_ codec: String) throws {
+    /// One the engine has no encoder for becomes JPEG.
+    @Test(arguments: ["jpeg", "mp4v", "8BPS"]) func codecs(_ codec: String) throws {
         let movie = Movie()
         try movie.add(Sample.image(Sample.green, width: 63, height: 49), for: Sample.seconds(1), codec: codec, quality: 0x3FF)
         #expect(movie.naturalSize == MovieSize(width: 63, height: 49))
@@ -165,10 +168,43 @@ private func name(_ picture: MoviePicture) -> String {
         #expect(failed.loadState == .failed && failed.loadError == .unreadable)
     }
 
+    /// A still image's file is a movie of one picture, which can be edited and saved.
+    @Test(arguments: [("jpeg", CodecType.jpeg, "yuvj420p"), ("png ", .png, "rgb24"), ("tiff", .tiff, "rgb24"), ("bmp ", .bmp, "bgr24")])
+    func stillImages(_ codec: String, _ type: CodecType, _ pixels: String) throws {
+        let format = try #require(PixelFormat(ffmpegName: pixels) ?? .i420)
+        let picture = PixelBuffer(width: 64, height: 48, format: format, color: type == .jpeg ? ColorInfo(matrix: .smpte170M, range: .full) : .sRGB)
+        try PixelConverter(to: format).convert(Sample.pictures().picture(at: Sample.seconds(1.5)).buffer, into: picture)
+        let encoder = try VideoEncoder(settings: .init(codec: type, width: 64, height: 48, pixelFormat: format, timescale: 1, color: picture.color))
+        let sample = try #require(try (encoder.encode(picture, presentationTime: .zero) + encoder.finish()).first)
+        guard case .data(let block) = sample.content else { throw MovieError.noPicture }
+        let movie = try Movie(opening: .data(Data(block.bytes), name: ""))
+        #expect(movie.tracks.map(\.codec) == [codec] && movie.duration == Sample.seconds(1) && !movie.hasMovieAtom)
+        #expect(movie.naturalSize == MovieSize(width: 64, height: 48))
+        #expect(try movie.picture(at: .zero).isNear(Sample.green) && movie.picture(at: Sample.seconds(0.9)).isNear(Sample.green))
+        let again = try Sample.reopened(movie)
+        // A QuickTime file has no code for BMP, which is encoded anew.
+        #expect(again.tracks.map(\.codec) == [codec == "bmp " ? "avc1" : codec] && again.duration == movie.duration)
+        #expect(try again.picture(at: Sample.seconds(0.5)).isNear(Sample.green))
+        // Among other pictures.
+        let colors = try Sample.pictures()
+        colors.insert(movie.whole, of: movie, at: Sample.seconds(1))
+        #expect(colors.duration == Sample.seconds(4))
+        #expect(try colors.picture(at: Sample.seconds(0.5)).isNear(Sample.red) && colors.picture(at: Sample.seconds(1.5)).isNear(Sample.green))
+    }
+
+    /// Images are added in the codec asked for.
+    @Test(arguments: ["jpeg", "png ", "tiff", "rle ", "apco", "apcs", "apcn", "apch", "ap4h"]) func imageCodecs(_ codec: String) throws {
+        let movie = Movie()
+        try movie.add(Sample.image(Sample.blue, width: 63, height: 47), for: Sample.seconds(1), codec: codec)
+        #expect(movie.tracks.map(\.codec) == [codec] && movie.naturalSize == MovieSize(width: 63, height: 47))
+        #expect(try movie.picture(at: .zero).isNear(Sample.blue))
+        #expect(try Sample.reopened(movie).tracks.map(\.codec) == [codec])
+    }
+
     @Test func fileTypes() {
         let common = MovieFileTypes.extensions([])
         #expect(common.contains("mov") && common.contains("mqv") && common.contains("mp3") && !common.contains("png") && !common.contains("mkv"))
-        #expect(MovieFileTypes.extensions(.stillImages) == common && MovieFileTypes.extensions(.translatable).contains("mkv"))
+        #expect(MovieFileTypes.extensions(.stillImages) == common + ["jpg", "jpeg", "png", "tif", "tiff", "bmp", "gif"] && MovieFileTypes.extensions(.translatable).contains("mkv"))
         #expect(MovieFileTypes.extensions(Options(rawValue: 0xFFFF)).contains("mkv"))
         #expect(MovieFileTypes.uniformTypes([]).first == "com.apple.quicktime-movie")
     }
