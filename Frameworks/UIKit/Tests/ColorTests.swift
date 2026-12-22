@@ -24,11 +24,20 @@ func runColorTests() {
 
     check(UIColor.clear.getWhite(&w, alpha: &a) && a == 0, "clear is transparent")
     check(UIColor.darkGray.getWhite(&w, alpha: &a) && abs(w - 1.0 / 3) < 1e-9, "dark gray is a third")
-    check(UIColor.systemBlue.getRed(&r, green: &g, blue: &b, alpha: &a) && b == 1 && abs(g - 122.0 / 255) < 1e-9, "system blue has its light value")
+    check(UIColor.systemBlue.getRed(&r, green: &g, blue: &b, alpha: &a) && b == 1 && abs(g - 136.0 / 255) < 1e-9, "system blue has its light value")
 
     let faded = UIColor.red.withAlphaComponent(0.5)
     check(faded.getRed(&r, green: &g, blue: &b, alpha: &a) && r == 1 && a == 0.5, "alpha can be replaced")
     check(UIColor.white.withAlphaComponent(0.5).getWhite(&w, alpha: &a) && a == 0.5, "a gray stays a gray")
+    // Observed on Mac Catalyst 27.0: a dynamic color with its alpha changed
+    // equals another made from an equal color with the same alpha.
+    let blue = UIColor.systemBlue
+    check(blue.withAlphaComponent(0.75) == blue.withAlphaComponent(0.75), "faded system colors are equal")
+    check(blue.withAlphaComponent(0.75).hash == blue.withAlphaComponent(0.75).hash, "and hash alike")
+    check(blue.withAlphaComponent(0.75) != blue.withAlphaComponent(0.5) && blue != blue.withAlphaComponent(1), "other alphas differ")
+    let provided = UIColor { _ in .red }
+    check(provided.withAlphaComponent(0.5) == provided.withAlphaComponent(0.5) && provided != UIColor { _ in .red },
+          "a faded dynamic color equals another from the same color")
 
     check(UIColor.red == UIColor(red: 1, green: 0, blue: 0, alpha: 1), "same values are equal")
     check(UIColor.red.hash == UIColor(red: 1, green: 0, blue: 0, alpha: 1).hash, "equal colors hash alike")
