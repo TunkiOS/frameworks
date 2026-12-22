@@ -1,0 +1,5 @@
+module Translation {
+    umbrella header "Translation/Translation.h"
+    export *
+    module * { export * }
+}
