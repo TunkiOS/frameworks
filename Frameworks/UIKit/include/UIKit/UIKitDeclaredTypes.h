@@ -49,12 +49,7 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class NSFileWrapper;
 @class NSIndexPath;
 @class NSItemProvider;
-@class NSLayoutAnchor;
-@class NSLayoutConstraint;
-@class NSLayoutDimension;
 @class NSLayoutManager;
-@class NSLayoutXAxisAnchor;
-@class NSLayoutYAxisAnchor;
 @class NSLocale;
 @class NSManagedObjectContext;
 @class NSManagedObjectModel;
@@ -212,7 +207,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UIConversationEntry;
 @class UICornerConfiguration;
 @class UICornerRadius;
-@class UICubicTimingParameters;
 @class UIDatePicker;
 @class UIDeferredMenuElement;
 @class UIDeferredMenuElementProvider;
@@ -447,8 +441,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UISplitArrangementViewProperties;
 @class UISplitViewController;
 @class UISpringLoadedInteraction;
-@class UISpringTimingParameters;
-@class UIStackView;
 @class UIStandardTextCursorView;
 @class UIStatusBarManager;
 @class UIStoryboard;
@@ -561,7 +553,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UIViewControllerTransition;
 @class UIViewLayoutRegion;
 @class UIViewPrintFormatter;
-@class UIViewPropertyAnimator;
 @class UIViewReservedRegion;
 @class UIViewReservedRegionIdentifier;
 @class UIViewReservedRegionKind;
@@ -632,7 +623,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @protocol UIActivityItemSource;
 @protocol UIActivityItemsConfigurationProviding;
 @protocol UIActivityItemsConfigurationReading;
-@protocol UIAdaptivePresentationControllerDelegate;
 @protocol UIAlertViewDelegate;
 @protocol UIAppearance;
 @protocol UIAppearanceContainer;
@@ -796,9 +786,7 @@ typedef void (^UIKitDeclaredBlock)(void);
 @protocol UITraitOverrides;
 @protocol UIUserActivityRestoring;
 @protocol UIVideoEditorControllerDelegate;
-@protocol UIViewAnimating;
 @protocol UIViewControllerAnimatedTransitioning;
-@protocol UIViewControllerContextTransitioning;
 @protocol UIViewControllerInteractiveTransitioning;
 @protocol UIViewControllerPreviewing;
 @protocol UIViewControllerPreviewingDelegate;
@@ -806,7 +794,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @protocol UIViewControllerTransitionCoordinator;
 @protocol UIViewControllerTransitionCoordinatorContext;
 @protocol UIViewControllerTransitioningDelegate;
-@protocol UIViewImplicitlyAnimating;
 @protocol UIWebViewDelegate;
 @protocol UIWindowSceneDelegate;
 @protocol UIWritingToolsCoordinatorDelegate;
@@ -1203,8 +1190,6 @@ extern NSNotificationName const UIKeyboardWillChangeFrameNotification NS_SWIFT_N
 extern NSNotificationName const UIKeyboardWillHideNotification NS_SWIFT_NAME(UIResponder.keyboardWillHideNotification);
 extern NSNotificationName const UIKeyboardWillShowNotification NS_SWIFT_NAME(UIResponder.keyboardWillShowNotification);
 extern NSNotificationName const UILargeContentViewerInteractionEnabledStatusDidChangeNotification NS_SWIFT_NAME(UILargeContentViewerInteraction.enabledStatusDidChangeNotification);
-extern const CGSize UILayoutFittingCompressedSize NS_SWIFT_NAME(UIView.layoutFittingCompressedSize);
-extern const CGSize UILayoutFittingExpandedSize NS_SWIFT_NAME(UIView.layoutFittingExpandedSize);
 extern const CGFloat UIListContentImageStandardDimension NS_REFINED_FOR_SWIFT;
 extern const NSDirectionalEdgeInsets UIListSeparatorAutomaticInsets NS_REFINED_FOR_SWIFT;
 extern NSString *const UILocalNotificationDefaultSoundName;
@@ -1438,15 +1423,10 @@ extern NSNotificationName const UITextViewTextDidBeginEditingNotification NS_SWI
 extern NSNotificationName const UITextViewTextDidChangeNotification NS_SWIFT_NAME(UITextView.textDidChangeNotification);
 extern NSNotificationName const UITextViewTextDidEndEditingNotification NS_SWIFT_NAME(UITextView.textDidEndEditingNotification);
 extern NSString *const UITrackingRunLoopMode;
-extern NSString *const UITransitionContextFromViewControllerKey;
-extern NSString *const UITransitionContextFromViewKey;
-extern NSString *const UITransitionContextToViewControllerKey;
-extern NSString *const UITransitionContextToViewKey;
 extern NSString *const UIUserNotificationActionResponseTypedTextKey;
 extern NSString *const UIUserNotificationTextInputActionButtonTitleKey;
 extern NSString *const UIViewControllerHierarchyInconsistencyException NS_SWIFT_NAME(UIViewController.hierarchyInconsistencyException);
 extern NSNotificationName const UIViewControllerShowDetailTargetDidChangeNotification NS_SWIFT_NAME(UIViewController.showDetailTargetDidChangeNotification);
-extern const CGFloat UIViewNoIntrinsicMetric NS_SWIFT_NAME(UIView.noIntrinsicMetric);
 extern NSNotificationName const UIWindowDidBecomeHiddenNotification NS_SWIFT_NAME(UIWindow.didBecomeHiddenNotification);
 extern NSNotificationName const UIWindowDidBecomeKeyNotification NS_SWIFT_NAME(UIWindow.didBecomeKeyNotification);
 extern NSNotificationName const UIWindowDidBecomeVisibleNotification NS_SWIFT_NAME(UIWindow.didBecomeVisibleNotification);
@@ -1469,47 +1449,6 @@ enum {
     NSControlCharacterZeroAdvancementAction = 1
 };
 enum : long long {
-    NSLayoutAttributeBaseline = 11,
-    NSLayoutAttributeBottom = 4,
-    NSLayoutAttributeBottomMargin = 16,
-    NSLayoutAttributeCenterX = 9,
-    NSLayoutAttributeCenterXWithinMargins = 19,
-    NSLayoutAttributeCenterY = 10,
-    NSLayoutAttributeCenterYWithinMargins = 20,
-    NSLayoutAttributeFirstBaseline = 12,
-    NSLayoutAttributeHeight = 8,
-    NSLayoutAttributeLastBaseline = 11,
-    NSLayoutAttributeLeading = 5,
-    NSLayoutAttributeLeadingMargin = 17,
-    NSLayoutAttributeLeft = 1,
-    NSLayoutAttributeLeftMargin = 13,
-    NSLayoutAttributeNotAnAttribute = 0,
-    NSLayoutAttributeRight = 2,
-    NSLayoutAttributeRightMargin = 14,
-    NSLayoutAttributeTop = 3,
-    NSLayoutAttributeTopMargin = 15,
-    NSLayoutAttributeTrailing = 6,
-    NSLayoutAttributeTrailingMargin = 18,
-    NSLayoutAttributeWidth = 7,
-    NSLayoutFormatAlignAllBaseline = 2048,
-    NSLayoutFormatAlignAllBottom = 16,
-    NSLayoutFormatAlignAllCenterX = 512,
-    NSLayoutFormatAlignAllCenterY = 1024,
-    NSLayoutFormatAlignAllFirstBaseline = 4096,
-    NSLayoutFormatAlignAllLastBaseline = 2048,
-    NSLayoutFormatAlignAllLeading = 32,
-    NSLayoutFormatAlignAllLeft = 2,
-    NSLayoutFormatAlignAllRight = 4,
-    NSLayoutFormatAlignAllTop = 8,
-    NSLayoutFormatAlignAllTrailing = 64,
-    NSLayoutFormatAlignmentMask = 65535,
-    NSLayoutFormatDirectionLeadingToTrailing = 0,
-    NSLayoutFormatDirectionLeftToRight = 65536,
-    NSLayoutFormatDirectionMask = 196608,
-    NSLayoutFormatDirectionRightToLeft = 131072,
-    NSLayoutFormatSpacingBaselineToBaseline = 524288,
-    NSLayoutFormatSpacingEdgeToEdge = 0,
-    NSLayoutFormatSpacingMask = 524288,
     NSStringDrawingOptionsResolvesNaturalAlignmentWithBaseWritingDirection = 512,
     UIAccessibilityScrollDirectionDown = 4,
     UIAccessibilityScrollDirectionLeft = 2,
@@ -1518,9 +1457,7 @@ enum : long long {
     UIAccessibilityScrollDirectionRight = 1,
     UIAccessibilityScrollDirectionUp = 3,
     UIPrinterJobTypeDocument = 1,
-    UIPrinterJobTypeEnvelope = 2
-};
-enum : long long {
+    UIPrinterJobTypeEnvelope = 2,
     UIPrinterJobTypeLabel = 4,
     UIPrinterJobTypeLargeFormat = 64,
     UIPrinterJobTypePhoto = 8,
@@ -1560,8 +1497,6 @@ typedef NSString * NSAttributedStringDocumentReadingOptionKey NS_TYPED_EXTENSIBL
 typedef NS_ENUM(NSInteger, NSTextWritingDirection) { NSTextWritingDirectionEmbedding = (0 << 1), NSTextWritingDirectionOverride = (1 << 1) } API_DEPRECATED_WITH_REPLACEMENT("NSWritingDirectionFormatType", ios(7.0, 9.0), watchos(2.0, 2.0)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(tvos);
 typedef NSString * NSDataAssetName NS_SWIFT_BRIDGED_TYPEDEF API_AVAILABLE(ios(9.0), macos(10.11), tvos(9.0), watchos(2.0));
 typedef NS_ENUM(NSInteger, UIPreferredPresentationStyle) { UIPreferredPresentationStyleUnspecified = 0, UIPreferredPresentationStyleInline, UIPreferredPresentationStyleAttachment, } API_AVAILABLE(watchos(4.0)) NS_SWIFT_NAME(NSItemProvider.PreferredPresentationStyle);
-typedef float UILayoutPriority NS_TYPED_EXTENSIBLE_ENUM API_UNAVAILABLE(watchos);
-typedef NS_ENUM(NSInteger, NSLayoutRelation) { NSLayoutRelationLessThanOrEqual = -1, NSLayoutRelationEqual = 0, NSLayoutRelationGreaterThanOrEqual = 1, } API_UNAVAILABLE(watchos) NS_SWIFT_NAME(NSLayoutConstraint.Relation);
 typedef NS_ENUM(NSInteger, NSTextLayoutOrientation) { NSTextLayoutOrientationHorizontal = 0, NSTextLayoutOrientationVertical = 1, } API_AVAILABLE(macos(10.0), ios(7.0), tvos(9.0), visionos(1.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(NSLayoutManager.TextLayoutOrientation);
 typedef NS_OPTIONS(NSInteger, NSGlyphProperty) { NSGlyphPropertyNull = (1 << 0), NSGlyphPropertyControlCharacter = (1 << 1), NSGlyphPropertyElastic = (1 << 2), NSGlyphPropertyNonBaseCharacter = (1 << 3) } API_AVAILABLE(macos(10.11), ios(7.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(NSLayoutManager.GlyphProperty);
 typedef NS_OPTIONS(NSInteger, NSControlCharacterAction) { NSControlCharacterActionZeroAdvancement = (1 << 0), NSControlCharacterActionWhitespace = (1 << 1), NSControlCharacterActionHorizontalTab = (1 << 2), NSControlCharacterActionLineBreak = (1 << 3), NSControlCharacterActionParagraphBreak = (1 << 4), NSControlCharacterActionContainerBreak = (1 << 5) } API_AVAILABLE(macos(10.11), ios(7.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(NSLayoutManager.ControlCharacterAction);
@@ -1835,8 +1770,6 @@ typedef NS_ENUM(NSInteger, UISplitViewControllerSplitBehavior) { UISplitViewCont
 typedef NS_ENUM(NSInteger, UISplitViewControllerDisplayModeButtonVisibility) { UISplitViewControllerDisplayModeButtonVisibilityAutomatic, UISplitViewControllerDisplayModeButtonVisibilityNever, UISplitViewControllerDisplayModeButtonVisibilityAlways } API_AVAILABLE(ios(14.5)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UISplitViewController.DisplayModeButtonVisibility);
 typedef NS_ENUM(NSInteger, UISplitViewControllerLayoutEnvironment) { UISplitViewControllerLayoutEnvironmentNone, UISplitViewControllerLayoutEnvironmentExpanded, UISplitViewControllerLayoutEnvironmentCollapsed } API_AVAILABLE(ios(26.0), tvos(26.0), visionos(26.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UISplitViewController.LayoutEnvironment);
 typedef NS_ENUM(NSInteger, UISpringLoadedInteractionEffectState) { UISpringLoadedInteractionEffectStateInactive, UISpringLoadedInteractionEffectStatePossible, UISpringLoadedInteractionEffectStateActivating, UISpringLoadedInteractionEffectStateActivated, } API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos, tvos);
-typedef NS_ENUM(NSInteger, UIStackViewDistribution) { UIStackViewDistributionFill = 0, UIStackViewDistributionFillEqually, UIStackViewDistributionFillProportionally, UIStackViewDistributionEqualSpacing, UIStackViewDistributionEqualCentering, } API_AVAILABLE(ios(9.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIStackView.Distribution);
-typedef NS_ENUM(NSInteger, UIStackViewAlignment) { UIStackViewAlignmentFill, UIStackViewAlignmentLeading, UIStackViewAlignmentTop = UIStackViewAlignmentLeading, UIStackViewAlignmentFirstBaseline, UIStackViewAlignmentCenter, UIStackViewAlignmentTrailing, UIStackViewAlignmentBottom = UIStackViewAlignmentTrailing, UIStackViewAlignmentLastBaseline, } API_AVAILABLE(ios(9.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIStackView.Alignment);
 typedef __kindof UIViewController *_Nullable (^UIStoryboardViewControllerCreator)(NSCoder *coder) API_UNAVAILABLE(watchos) NS_REFINED_FOR_SWIFT;
 typedef NS_ENUM(NSInteger, UILineBreakMode) { UILineBreakModeWordWrap = 0, UILineBreakModeCharacterWrap, UILineBreakModeClip, UILineBreakModeHeadTruncation, UILineBreakModeTailTruncation, UILineBreakModeMiddleTruncation, } API_DEPRECATED("", ios(2.0, 6.0)) API_UNAVAILABLE(tvos) API_UNAVAILABLE(visionos, watchos);
 typedef NS_ENUM(NSInteger, UITextAlignment) { UITextAlignmentLeft = 0, UITextAlignmentCenter, UITextAlignmentRight, } API_DEPRECATED("", ios(2.0, 6.0)) API_UNAVAILABLE(tvos) API_UNAVAILABLE(visionos, watchos);
@@ -1898,7 +1831,6 @@ typedef id<NSObject, NSCopying> UITextSearchDocumentIdentifier API_UNAVAILABLE(w
 typedef NS_ENUM(NSInteger, UITextSearchFoundTextStyle) { UITextSearchFoundTextStyleNormal, UITextSearchFoundTextStyleFound, UITextSearchFoundTextStyleHighlighted, } API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(watchos, tvos);
 typedef NS_OPTIONS(NSUInteger, UITextAttachmentViewProviderReusePolicy) { UITextAttachmentViewProviderReusePolicyOnScrollingOutOfViewport = 1 << 0, UITextAttachmentViewProviderReusePolicyOnEditingInlineParagraphs = 1 << 1, };
 typedef NS_ENUM(NSInteger, UITextViewBorderStyle) { UITextViewBorderStyleNone, UITextViewBorderStyleRoundedRect API_AVAILABLE(visionos(1.0)) API_UNAVAILABLE(ios, watchos), } API_AVAILABLE(ios(17.0), visionos(1.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UITextView.BorderStyle);
-typedef NS_ENUM(NSInteger, UITimingCurveType) { UITimingCurveTypeBuiltin, UITimingCurveTypeCubic, UITimingCurveTypeSpring, UITimingCurveTypeComposed, } API_AVAILABLE(ios(10.0)) API_UNAVAILABLE(watchos);
 typedef NS_ENUM(NSInteger, UIForceTouchCapability) { UIForceTouchCapabilityUnknown = 0, UIForceTouchCapabilityUnavailable = 1, UIForceTouchCapabilityAvailable = 2 } API_UNAVAILABLE(watchos);
 typedef Class<UITraitDefinition> UITrait API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos) NS_REFINED_FOR_SWIFT;
 typedef Class<UICGFloatTraitDefinition> UICGFloatTrait API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos) NS_REFINED_FOR_SWIFT;
@@ -1913,23 +1845,10 @@ typedef NS_ENUM(NSUInteger, UIUserNotificationActivationMode) { UIUserNotificati
 typedef NS_ENUM(NSUInteger, UIUserNotificationActionContext) { UIUserNotificationActionContextDefault, UIUserNotificationActionContextMinimal } API_DEPRECATED("Use UserNotifications Framework's -[UNNotificationCategory actions] or -[UNNotificationCategory minimalActions]", ios(8.0, 10.0)) API_UNAVAILABLE(tvos) API_UNAVAILABLE(visionos, watchos);
 typedef NS_ENUM(NSInteger, UIVerticalBarEdge) { UIVerticalBarEdgeUnspecified = 0, UIVerticalBarEdgeLeading API_AVAILABLE(ios(27.1)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos), UIVerticalBarEdgeTrailing API_AVAILABLE(ios(27.1)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos), } API_AVAILABLE(ios(27.1), tvos(27.1), visionos(27.1)) API_UNAVAILABLE(watchos);
 typedef NS_ENUM(NSInteger, UIVibrancyEffectStyle) { UIVibrancyEffectStyleLabel, UIVibrancyEffectStyleSecondaryLabel, UIVibrancyEffectStyleTertiaryLabel, UIVibrancyEffectStyleQuaternaryLabel, UIVibrancyEffectStyleFill, UIVibrancyEffectStyleSecondaryFill, UIVibrancyEffectStyleTertiaryFill, UIVibrancyEffectStyleSeparator, } API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos, tvos);
-typedef NS_ENUM(NSInteger, UIViewAnimationCurve) { UIViewAnimationCurveEaseInOut, UIViewAnimationCurveEaseIn, UIViewAnimationCurveEaseOut, UIViewAnimationCurveLinear, } API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIView.AnimationCurve);
-typedef NS_ENUM(NSInteger, UIViewContentMode) { UIViewContentModeScaleToFill, UIViewContentModeScaleAspectFit, UIViewContentModeScaleAspectFill, UIViewContentModeRedraw, UIViewContentModeCenter, UIViewContentModeTop, UIViewContentModeBottom, UIViewContentModeLeft, UIViewContentModeRight, UIViewContentModeTopLeft, UIViewContentModeTopRight, UIViewContentModeBottomLeft, UIViewContentModeBottomRight, } API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIView.ContentMode);
-typedef NS_ENUM(NSInteger, UIViewAnimationTransition) { UIViewAnimationTransitionNone, UIViewAnimationTransitionFlipFromLeft, UIViewAnimationTransitionFlipFromRight, UIViewAnimationTransitionCurlUp, UIViewAnimationTransitionCurlDown, } API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIView.AnimationTransition);
-typedef NS_OPTIONS(NSUInteger, UIViewAnimationOptions) { UIViewAnimationOptionLayoutSubviews = 1 << 0, UIViewAnimationOptionAllowUserInteraction = 1 << 1, UIViewAnimationOptionBeginFromCurrentState = 1 << 2, UIViewAnimationOptionRepeat = 1 << 3, UIViewAnimationOptionAutoreverse = 1 << 4, UIViewAnimationOptionOverrideInheritedDuration = 1 << 5, UIViewAnimationOptionOverrideInheritedCurve = 1 << 6, UIViewAnimationOptionAllowAnimatedContent = 1 << 7, UIViewAnimationOptionShowHideTransitionViews = 1 << 8, UIViewAnimationOptionOverrideInheritedOptions = 1 << 9, UIViewAnimationOptionCurveEaseInOut = 0 << 16, UIViewAnimationOptionCurveEaseIn = 1 << 16, UIViewAnimationOptionCurveEaseOut = 2 << 16, UIViewAnimationOptionCurveLinear = 3 << 16, UIViewAnimationOptionTransitionNone = 0 << 20, UIViewAnimationOptionTransitionFlipFromLeft = 1 << 20, UIViewAnimationOptionTransitionFlipFromRight = 2 << 20, UIViewAnimationOptionTransitionCurlUp = 3 << 20, UIViewAnimationOptionTransitionCurlDown = 4 << 20, UIViewAnimationOptionTransitionCrossDissolve = 5 << 20, UIViewAnimationOptionTransitionFlipFromTop = 6 << 20, UIViewAnimationOptionTransitionFlipFromBottom = 7 << 20, UIViewAnimationOptionPreferredFramesPerSecondDefault = 0 << 24, UIViewAnimationOptionPreferredFramesPerSecond60 = 3 << 24, UIViewAnimationOptionPreferredFramesPerSecond30 = 7 << 24, UIViewAnimationOptionFlushUpdates API_AVAILABLE(ios(26.0), macos(26.0), tvos(26.0), visionos(26.0)) API_UNAVAILABLE(watchos) = 1 << 28, } API_AVAILABLE(ios(4.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIView.AnimationOptions);
-typedef NS_OPTIONS(NSUInteger, UIViewKeyframeAnimationOptions) { UIViewKeyframeAnimationOptionLayoutSubviews = UIViewAnimationOptionLayoutSubviews, UIViewKeyframeAnimationOptionAllowUserInteraction = UIViewAnimationOptionAllowUserInteraction, UIViewKeyframeAnimationOptionBeginFromCurrentState = UIViewAnimationOptionBeginFromCurrentState, UIViewKeyframeAnimationOptionRepeat = UIViewAnimationOptionRepeat, UIViewKeyframeAnimationOptionAutoreverse = UIViewAnimationOptionAutoreverse, UIViewKeyframeAnimationOptionOverrideInheritedDuration = UIViewAnimationOptionOverrideInheritedDuration, UIViewKeyframeAnimationOptionOverrideInheritedOptions = UIViewAnimationOptionOverrideInheritedOptions, UIViewKeyframeAnimationOptionCalculationModeLinear = 0 << 10, UIViewKeyframeAnimationOptionCalculationModeDiscrete = 1 << 10, UIViewKeyframeAnimationOptionCalculationModePaced = 2 << 10, UIViewKeyframeAnimationOptionCalculationModeCubic = 3 << 10, UIViewKeyframeAnimationOptionCalculationModeCubicPaced = 4 << 10 } API_AVAILABLE(ios(7.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIView.KeyframeAnimationOptions);
-typedef NS_ENUM(NSUInteger, UISystemAnimation) { UISystemAnimationDelete, } API_AVAILABLE(ios(7.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIView.SystemAnimation);
-typedef NS_ENUM(NSInteger, UIViewTintAdjustmentMode) { UIViewTintAdjustmentModeAutomatic, UIViewTintAdjustmentModeNormal, UIViewTintAdjustmentModeDimmed, } API_AVAILABLE(ios(7.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIView.TintAdjustmentMode);
 typedef NS_ENUM(NSInteger, UISemanticContentAttribute) { UISemanticContentAttributeUnspecified = 0, UISemanticContentAttributePlayback, UISemanticContentAttributeSpatial, UISemanticContentAttributeForceLeftToRight, UISemanticContentAttributeForceRightToLeft } API_AVAILABLE(ios(9.0)) API_UNAVAILABLE(watchos);
-typedef NS_ENUM(NSInteger, UILayoutConstraintAxis) { UILayoutConstraintAxisHorizontal = 0, UILayoutConstraintAxisVertical = 1 } API_UNAVAILABLE(watchos) NS_SWIFT_NAME(NSLayoutConstraint.Axis);
-typedef NS_ENUM(NSInteger, UIViewAnimatingState) { UIViewAnimatingStateInactive, UIViewAnimatingStateActive, UIViewAnimatingStateStopped, } API_AVAILABLE(ios(10.0)) API_UNAVAILABLE(watchos) ;
-typedef NS_ENUM(NSInteger, UIViewAnimatingPosition) { UIViewAnimatingPositionEnd, UIViewAnimatingPositionStart, UIViewAnimatingPositionCurrent, } API_AVAILABLE(ios(10.0)) API_UNAVAILABLE(watchos);
-typedef NS_ENUM(NSInteger, UIModalTransitionStyle) { UIModalTransitionStyleCoverVertical = 0, UIModalTransitionStyleFlipHorizontal API_UNAVAILABLE(tvos), UIModalTransitionStyleCrossDissolve, UIModalTransitionStylePartialCurl API_AVAILABLE(ios(3.2)) API_UNAVAILABLE(tvos), } API_UNAVAILABLE(watchos);
 typedef NS_ENUM(NSInteger, UIContainerBackgroundStyle) { UIContainerBackgroundStyleAutomatic, UIContainerBackgroundStyleGlass, UIContainerBackgroundStyleHidden } API_AVAILABLE(visionos(1.0)) API_UNAVAILABLE(ios, watchos, tvos);
 typedef NS_ENUM(NSInteger, UIVerticalBarBehavior) { UIVerticalBarBehaviorAutomatic, UIVerticalBarBehaviorDisabled, } API_AVAILABLE(ios(27.1), tvos(27.1), visionos(27.1)) API_UNAVAILABLE(watchos);
 typedef NS_ENUM(NSInteger,UIPreviewActionStyle) { UIPreviewActionStyleDefault=0, UIPreviewActionStyleSelected, UIPreviewActionStyleDestructive, } API_DEPRECATED("Please use UIContextMenuInteraction.", ios(9.0, 17.1)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIPreviewAction.Style);
-typedef NSString * UITransitionContextViewControllerKey NS_TYPED_ENUM API_UNAVAILABLE(watchos);
-typedef NSString * UITransitionContextViewKey NS_TYPED_ENUM API_UNAVAILABLE(watchos);
 typedef NS_ENUM(NSUInteger, UIViewLayoutRegionAdaptivityAxis) { UIViewLayoutRegionAdaptivityAxisNone, UIViewLayoutRegionAdaptivityAxisHorizontal, UIViewLayoutRegionAdaptivityAxisVertical, } API_AVAILABLE(ios(26.0), tvos(26.0), visionos(26.0)) API_UNAVAILABLE(watchos) NS_REFINED_FOR_SWIFT;
 typedef NS_OPTIONS(NSUInteger, UIViewReservedRegionQueryOptions) { UIViewReservedRegionQueryOptionsNone = 0, UIViewReservedRegionQueryOptionsIncludeInactive = 1 << 0 } API_AVAILABLE(ios(27.1), tvos(27.1), visionos(27.1)) API_UNAVAILABLE(watchos) NS_REFINED_FOR_SWIFT;
 typedef NS_ENUM(NSInteger, UIWebViewNavigationType) { UIWebViewNavigationTypeLinkClicked, UIWebViewNavigationTypeFormSubmitted, UIWebViewNavigationTypeBackForward, UIWebViewNavigationTypeReload, UIWebViewNavigationTypeFormResubmitted, UIWebViewNavigationTypeOther } API_UNAVAILABLE(tvos, watchos) NS_SWIFT_NAME(UIWebView.NavigationType);
@@ -2230,19 +2149,6 @@ extern id _NSDictionaryOfVariableBindings(id a0, id a1);
 @property (copy, nonatomic, readonly) NSArray *applicationActivitiesForActivityItemsConfiguration;
 @end
 
-@protocol UIAdaptivePresentationControllerDelegate <NSObject>
-@optional
-- (BOOL)presentationControllerShouldDismiss:(id)a0;
-- (NSInteger)adaptivePresentationStyleForPresentationController:(id)a0 traitCollection:(id)a1;
-- (NSInteger)adaptivePresentationStyleForPresentationController:(id)a0;
-- (id)presentationController:(id)a0 viewControllerForAdaptivePresentationStyle:(NSInteger)a1;
-- (void)presentationController:(id)a0 prepareAdaptivePresentationController:(id)a1 NS_SWIFT_NAME(presentationController(_:prepare:));
-- (void)presentationController:(id)a0 willPresentWithAdaptiveStyle:(NSInteger)a1 transitionCoordinator:(id)a2;
-- (void)presentationControllerDidAttemptToDismiss:(id)a0 NS_SWIFT_NAME(presentationControllerDidAttemptToDismiss(_:));
-- (void)presentationControllerDidDismiss:(id)a0;
-- (void)presentationControllerWillDismiss:(id)a0;
-@end
-
 @protocol UIAlertViewDelegate <NSObject>
 @optional
 - (BOOL)alertViewShouldEnableFirstOtherButton:(id)a0;
@@ -2400,15 +2306,6 @@ NS_REFINED_FOR_SWIFT @protocol UIConfigurationState <NSCopying, NSObject, NSSecu
 NS_REFINED_FOR_SWIFT @protocol UIContentConfiguration <NSCopying, NSObject>
 - (id)makeContentView;
 - (id)updatedConfigurationForState:(id)a0;
-@end
-
-@protocol UIContentContainer <NSObject>
-- (CGSize)sizeForChildContentContainer:(id)a0 withParentContainerSize:(CGSize)a1;
-- (void)preferredContentSizeDidChangeForChildContentContainer:(id)a0;
-- (void)systemLayoutFittingSizeDidChangeForChildContentContainer:(id)a0;
-- (void)viewWillTransitionToSize:(CGSize)a0 withTransitionCoordinator:(id)a1;
-- (void)willTransitionToTraitCollection:(id)a0 withTransitionCoordinator:(id)a1;
-@property (nonatomic, readonly) CGSize preferredContentSize;
 @end
 
 @protocol UIContentSizeCategoryAdjusting <NSObject>
@@ -2655,12 +2552,6 @@ NS_REFINED_FOR_SWIFT @protocol UIIndirectScribbleInteractionDelegate <NSObject>
 @protocol UIInputViewAudioFeedback <NSObject>
 @optional
 @property (nonatomic, readonly) BOOL enableInputClicksWhenVisible;
-@end
-
-@protocol UIInteraction <NSObject>
-- (void)didMoveToView:(id)a0;
-- (void)willMoveToView:(id)a0;
-@property (nonatomic, readonly, weak) UIView *view;
 @end
 
 @protocol UIItemProviderPresentationSizeProviding <NSObject>
@@ -3293,7 +3184,7 @@ NS_SWIFT_NAME(UITabBarControllerSidebar.Delegate) @protocol UITabBarControllerSi
 @property (nonatomic, readonly) UIDragItem *dragItem;
 @end
 
-@protocol UITextCursorView
+@protocol UITextCursorView <UICoordinateSpace>
 - (void)resetBlinkAnimation;
 @property (nonatomic, readwrite, getter=isBlinking) BOOL blinking;
 @end
@@ -3497,14 +3388,14 @@ NS_REFINED_FOR_SWIFT @protocol UITextSearching <NSObject>
 - (id)selectionContainerViewBelowTextForSelectionDisplayInteraction:(id)a0;
 @end
 
-@protocol UITextSelectionHandleView
+@protocol UITextSelectionHandleView <UICoordinateSpace>
 - (CGRect)preferredFrameForRect:(CGRect)a0;
 @property (assign, nonatomic) NSUInteger direction;
 @property (nonatomic, readonly, getter=isVertical) BOOL vertical;
 @property (nonatomic, strong) UIBezierPath *customShape;
 @end
 
-@protocol UITextSelectionHighlightView
+@protocol UITextSelectionHighlightView <UICoordinateSpace>
 @property (nonatomic, strong) NSArray *selectionRects;
 @end
 
@@ -3538,12 +3429,6 @@ NS_REFINED_FOR_SWIFT @protocol UITextSearching <NSObject>
 - (void)textViewDidEndEditing:(id)a0;
 - (void)textViewWritingToolsDidEnd:(id)a0;
 - (void)textViewWritingToolsWillBegin:(id)a0;
-@end
-
-@protocol UITimingCurveProvider <NSCoding, NSCopying>
-@property (nonatomic, readonly) NSInteger timingCurveType;
-@property (nonatomic, readonly) UICubicTimingParameters *cubicTimingParameters;
-@property (nonatomic, readonly) UISpringTimingParameters *springTimingParameters;
 @end
 
 @protocol UIToolTipInteractionDelegate <NSObject>
@@ -3585,52 +3470,6 @@ NS_REFINED_FOR_SWIFT @protocol UITraitOverrides <UIMutableTraits>
 - (void)videoEditorControllerDidCancel:(id)a0;
 @end
 
-@protocol UIViewAnimating <NSObject>
-- (void)finishAnimationAtPosition:(NSInteger)a0;
-- (void)pauseAnimation;
-- (void)startAnimation;
-- (void)startAnimationAfterDelay:(double)a0;
-- (void)stopAnimation:(BOOL)a0;
-@property (nonatomic) double fractionComplete;
-@property (nonatomic, getter=isReversed) BOOL reversed;
-@property (nonatomic, readonly) NSInteger state;
-@property (nonatomic, readonly, getter=isRunning) BOOL running;
-@end
-
-@protocol UIViewControllerAnimatedTransitioning <NSObject>
-- (double)transitionDuration:(id)a0 NS_SWIFT_NAME(transitionDuration(using:));
-- (void)animateTransition:(id)a0 NS_SWIFT_NAME(animateTransition(using:));
-@optional
-- (id)interruptibleAnimatorForTransition:(id)a0 NS_SWIFT_NAME(interruptibleAnimator(using:));
-- (void)animationEnded:(BOOL)a0;
-@end
-
-@protocol UIViewControllerContextTransitioning <NSObject>
-- (CGRect)finalFrameForViewController:(id)a0;
-- (CGRect)initialFrameForViewController:(id)a0;
-- (id)viewControllerForKey:(id)a0;
-- (id)viewForKey:(id)a0;
-- (void)cancelInteractiveTransition;
-- (void)completeTransition:(BOOL)a0;
-- (void)finishInteractiveTransition;
-- (void)pauseInteractiveTransition;
-- (void)updateInteractiveTransition:(double)a0;
-@property (nonatomic, readonly) BOOL transitionWasCancelled;
-@property (nonatomic, readonly) CGAffineTransform targetTransform;
-@property (nonatomic, readonly) NSInteger presentationStyle;
-@property (nonatomic, readonly) UIView *containerView;
-@property (nonatomic, readonly, getter=isAnimated) BOOL animated;
-@property (nonatomic, readonly, getter=isInteractive) BOOL interactive;
-@end
-
-@protocol UIViewControllerInteractiveTransitioning <NSObject>
-- (void)startInteractiveTransition:(id)a0;
-@optional
-@property (nonatomic, readonly) BOOL wantsInteractiveStart;
-@property (nonatomic, readonly) NSInteger completionCurve;
-@property (nonatomic, readonly) double completionSpeed;
-@end
-
 @protocol UIViewControllerPreviewing <NSObject>
 @property (nonatomic) CGRect sourceRect;
 @property (nonatomic, readonly) UIGestureRecognizer *previewingGestureRecognizerForFailureRelationship;
@@ -3669,23 +3508,6 @@ NS_REFINED_FOR_SWIFT @protocol UITraitOverrides <UIMutableTraits>
 - (BOOL)animateAlongsideTransitionInView:(id)a0 animation:(void (^)(void))a1 completion:(void (^)(void))a2;
 - (void)notifyWhenInteractionChangesUsingBlock:(void (^)(void))a0;
 - (void)notifyWhenInteractionEndsUsingBlock:(void (^)(void))a0;
-@end
-
-@protocol UIViewControllerTransitioningDelegate <NSObject>
-@optional
-- (id)animationControllerForDismissedController:(id)a0 NS_SWIFT_NAME(animationController(forDismissed:));
-- (id)animationControllerForPresentedController:(id)a0 presentingController:(id)a1 sourceController:(id)a2 NS_SWIFT_NAME(animationController(forPresented:presenting:source:));
-- (id)interactionControllerForDismissal:(id)a0 NS_SWIFT_NAME(interactionControllerForDismissal(using:));
-- (id)interactionControllerForPresentation:(id)a0 NS_SWIFT_NAME(interactionControllerForPresentation(using:));
-- (id)presentationControllerForPresentedViewController:(id)a0 presentingViewController:(id)a1 sourceViewController:(id)a2 NS_SWIFT_NAME(presentationController(forPresented:presenting:source:));
-@end
-
-@protocol UIViewImplicitlyAnimating <UIViewAnimating>
-@optional
-- (void)addAnimations:(void (^)(void))a0 delayFactor:(double)a1;
-- (void)addAnimations:(void (^)(void))a0;
-- (void)addCompletion:(void (^)(void))a0;
-- (void)continueAnimationWithTimingParameters:(id)a0 durationFactor:(double)a1;
 @end
 
 @protocol UIWebViewDelegate <NSObject>
