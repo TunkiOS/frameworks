@@ -1,0 +1,5 @@
+module NaturalLanguage {
+    umbrella header "NaturalLanguage/NaturalLanguage.h"
+    export *
+    module * { export * }
+}
