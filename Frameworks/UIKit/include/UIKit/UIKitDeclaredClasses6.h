@@ -474,18 +474,8 @@ NS_REFINED_FOR_SWIFT @interface UIPointerShape : NSObject <NSCopying>
 - (BOOL)presentFromRect:(CGRect)a0 inView:(id)a1 animated:(BOOL)a2 completionHandler:(void (^)(void))a3;
 @end
 
-@interface UIProgressView : UIView <NSCoding>
-@property (nonatomic, strong) NSProgress *observedProgress;
-@property (nonatomic) float progress;
-@property (nonatomic, strong) UIImage *progressImage;
-@property (nonatomic, strong) UIColor *progressTintColor;
-@property (nonatomic) NSInteger progressViewStyle;
-@property (nonatomic, strong) UIImage *trackImage;
-@property (nonatomic, strong) UIColor *trackTintColor;
-- (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithFrame:(CGRect)a0;
-- (id)initWithProgressViewStyle:(NSInteger)a0;
-- (void)setProgress:(float)a0 animated:(BOOL)a1;
+@interface UIProgressView (UIKitDeclared) <NSCoding>
+- (void)encodeWithCoder:(NSCoder *)a0;
 @end
 
 @interface UIPushBehavior : UIDynamicBehavior
