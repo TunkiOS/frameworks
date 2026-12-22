@@ -1,0 +1,5 @@
+module SecurityUI {
+    umbrella header "SecurityUI/SecurityUI.h"
+    export *
+    module * { export * }
+}
