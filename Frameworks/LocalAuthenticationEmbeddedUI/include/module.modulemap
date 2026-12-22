@@ -1,0 +1,5 @@
+module LocalAuthenticationEmbeddedUI {
+    umbrella header "LocalAuthenticationEmbeddedUI/LocalAuthenticationEmbeddedUI.h"
+    export *
+    module * { export * }
+}
