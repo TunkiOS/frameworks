@@ -54,6 +54,18 @@ NS_ASSUME_NONNULL_BEGIN
 
 @end
 
+/// The older settings and type lists of sounds.
+@interface NSSound (NSDeprecated)
+/// Kept as set, nil until then; it does not change which speaker plays which channel.
+- (void)setChannelMapping:(null_unspecified NSArray *)channelMapping API_DEPRECATED("", macos(10.5, 10.9)) API_UNAVAILABLE(macCatalyst);
+/// The mapping set, nil until then.
+- (null_unspecified NSArray *)channelMapping API_DEPRECATED("", macos(10.5, 10.9)) API_UNAVAILABLE(macCatalyst);
+/// The extensions and file type codes of the sound files that are read.
++ (null_unspecified NSArray *)soundUnfilteredFileTypes API_DEPRECATED("", macos(10.0, 10.5)) API_UNAVAILABLE(macCatalyst);
+/// The older pasteboard type a sound is read from.
++ (null_unspecified NSArray *)soundUnfilteredPasteboardTypes API_DEPRECATED("", macos(10.0, 10.5)) API_UNAVAILABLE(macCatalyst);
+@end
+
 /// The way to find a sound by name.
 @interface NSSound (NSSoundFactory)
 /// The sound registered under a name, else one of the system's or the
