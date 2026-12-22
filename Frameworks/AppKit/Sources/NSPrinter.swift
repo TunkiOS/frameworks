@@ -3,6 +3,21 @@ import AppKitPrivate
 import ApplicationServices
 import Foundation
 
+/// The text of the PostScript printer description of the system's printer of the name.
+func systemPrinterDescriptionText(named name: String) -> String? {
+    var list: Unmanaged<CFArray>?
+    guard PMServerCreatePrinterList(nil, &list) == noErr, let printers = list?.takeRetainedValue() else { return nil }
+    for index in 0..<CFArrayGetCount(printers) {
+        let printer = PMPrinter(CFArrayGetValueAtIndex(printers, index))!
+        guard PMPrinterGetName(printer) as String? == name else { continue }
+        var url: Unmanaged<CFURL>?
+        guard PMPrinterCopyDescriptionURL(printer, kPMPPDDescriptionType as CFString, &url) == noErr,
+              let file = url?.takeRetainedValue() as URL?, let data = try? Data(contentsOf: file) else { return nil }
+        return String(data: data, encoding: .utf8) ?? String(data: data, encoding: .isoLatin1)
+    }
+    return nil
+}
+
 /// The printers the system's print server lists: name and make and model.
 private func systemPrinters() -> [(name: String, type: String)] {
     var list: Unmanaged<CFArray>?
@@ -19,6 +34,8 @@ private func systemPrinters() -> [(name: String, type: String)] {
 private final class PrinterState {
     var name = ""
     var type = ""
+    var descriptionRead = false
+    var description: PrinterDescription?
 }
 
 @objc @implementation
@@ -41,6 +58,15 @@ extension NSPrinter {
     /// The printer's name.
     @objc var name: String { state.name }
 
+    /// The printer's PostScript description, read when first needed.
+    @nonobjc final var printerDescription: PrinterDescription? {
+        if !state.descriptionRead {
+            state.descriptionRead = true
+            state.description = systemPrinterDescriptionText(named: state.name).map(PrinterDescription.init(text:))
+        }
+        return state.description
+    }
+
     /// The printer's make and model.
     @objc var type: NSPrinter.TypeName { NSPrinter.TypeName(rawValue: state.type) }
 
@@ -62,6 +88,11 @@ extension NSPrinter {
     @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
         coder.encode(state.name as NSString, forKey: "NSPrinterName")
         coder.encode(state.type as NSString, forKey: "NSPrinterType")
+    }
+
+    /// A printer with no name or kind.
+    override init() {
+        super.init()
     }
 
     /// Reads the name and kind.
