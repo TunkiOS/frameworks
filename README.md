@@ -47,3 +47,22 @@ standard library and link stubs Xcode 27 no longer has.
 
 `Scripts/check-overlay.sh` lists the symbols a reference overlay or SDK
 stub exports that a built one lacks.
+
+## Frameworks with an interface only
+
+`Scripts/scaffold-framework.py <Name>` lays out a macOS framework that has no
+folder here yet: headers with the declarations the SDK fixes for 64-bit macOS,
+and placeholder bodies that stop the program when they are called. Its README
+lists what was left out. The headers are edited by hand from then on, as
+behavior is written.
+
+These frameworks are not in `Package.swift`. Build one with
+`Scripts/build-implemented-framework.sh`, and compare its declarations and
+exported symbols with the SDK's using
+
+```bash
+Scripts/check-scaffold.py <Name>
+```
+
+Both need the SDK the headers were written from (Xcode 27.3): another one
+has other declarations.
