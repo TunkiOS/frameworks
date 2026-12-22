@@ -59,8 +59,9 @@ extension NSCollectionViewLayoutAttributes {
         make(indexPath, kind: nil, category: .item)
     }
     /// Attributes for the gap before an item.
+    /// QUIRK: gap attributes name the gap indicator as their kind; observed on macOS 27.0.1 through NSCollectionViewLayoutAttributes(forInterItemGapBefore:), pinned by CollectionTests.
     @objc(layoutAttributesForInterItemGapBeforeIndexPath:) class func makeForInterItemGap(before indexPath: IndexPath) -> Self {
-        make(indexPath, kind: nil, category: .interItemGap)
+        make(indexPath, kind: NSCollectionElementKindInterItemGapIndicator, category: .interItemGap)
     }
     /// Attributes for a supplementary view.
     /// QUIRK: attributes for a supplementary view keep its kind and stand for a supplementary view; observed on macOS 27.0.1 through NSCollectionViewLayoutAttributes(forSupplementaryViewOfKind:with:), pinned by CollectionTests.
@@ -98,6 +99,8 @@ extension NSCollectionViewLayoutAttributes {
 @objc @implementation
 extension NSCollectionViewLayout {
     final weak var owner: NSCollectionView?
+    final var decorationClasses: [String: AnyClass] = [:]
+    final var decorationNibs: [String: NSNib] = [:]
 
     /// Makes a layout.
     @objc override init() { super.init() }
@@ -131,6 +134,99 @@ extension NSCollectionViewLayout {
 
     /// No content.
     @objc var collectionViewContentSize: NSSize { .zero }
+
+    /// Keeps nothing: a layout is made again from its settings.
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {}
+
+    // MARK: Invalidation
+
+    /// The collection view places its elements again, whatever the context names.
+    @objc(invalidateLayoutWithContext:) func invalidateLayout(with context: NSCollectionViewLayoutInvalidationContext) { invalidateLayout() }
+
+    /// NSCollectionViewLayoutInvalidationContext.
+    @objc class var invalidationContextClass: AnyClass { NSCollectionViewLayoutInvalidationContext.self }
+
+    /// A new context of the layout's context class.
+    @objc(invalidationContextForBoundsChange:) func invalidationContext(forBoundsChange newBounds: NSRect) -> NSCollectionViewLayoutInvalidationContext {
+        newInvalidationContext()
+    }
+
+    /// No: the base layout does not size its elements by their content.
+    @objc(shouldInvalidateLayoutForPreferredLayoutAttributes:withOriginalAttributes:) func shouldInvalidateLayout(forPreferredLayoutAttributes preferredAttributes: NSCollectionViewLayoutAttributes, withOriginalAttributes originalAttributes: NSCollectionViewLayoutAttributes) -> Bool { false }
+
+    /// A new context of the layout's context class, naming nothing.
+    /// QUIRK: the context names no element, not even the one whose attributes changed; observed on macOS 27.0.1 through NSCollectionViewLayout, pinned by CollectionTests.
+    @objc(invalidationContextForPreferredLayoutAttributes:withOriginalAttributes:) func invalidationContext(forPreferredLayoutAttributes preferredAttributes: NSCollectionViewLayoutAttributes, withOriginalAttributes originalAttributes: NSCollectionViewLayoutAttributes) -> NSCollectionViewLayoutInvalidationContext {
+        newInvalidationContext()
+    }
+
+    /// The proposed offset.
+    @objc(targetContentOffsetForProposedContentOffset:withScrollingVelocity:) func targetContentOffset(forProposedContentOffset proposedContentOffset: NSPoint, withScrollingVelocity velocity: NSPoint) -> NSPoint { proposedContentOffset }
+
+    /// The proposed offset.
+    @objc(targetContentOffsetForProposedContentOffset:) func targetContentOffset(forProposedContentOffset proposedContentOffset: NSPoint) -> NSPoint { proposedContentOffset }
+
+    // MARK: Decorations and drops
+
+    /// Keeps the class views of a decoration kind are made of.
+    @objc(registerClass:forDecorationViewOfKind:) func register(_ viewClass: AnyClass?, forDecorationViewOfKind elementKind: NSCollectionView.DecorationElementKind) {
+        decorationClasses[elementKind] = viewClass
+        decorationNibs[elementKind] = nil
+    }
+
+    /// Keeps the nib views of a decoration kind are loaded from.
+    @objc(registerNib:forDecorationViewOfKind:) func register(_ nib: NSNib?, forDecorationViewOfKind elementKind: NSCollectionView.DecorationElementKind) {
+        decorationNibs[elementKind] = nib
+        decorationClasses[elementKind] = nil
+    }
+
+    /// No decorations.
+    @objc(layoutAttributesForDecorationViewOfKind:atIndexPath:) func layoutAttributesForDecorationView(ofKind elementKind: NSCollectionView.DecorationElementKind, at indexPath: IndexPath) -> NSCollectionViewLayoutAttributes? { nil }
+
+    /// No drop target.
+    @objc(layoutAttributesForDropTargetAtPoint:) func layoutAttributesForDropTarget(at pointInCollectionView: NSPoint) -> NSCollectionViewLayoutAttributes? { nil }
+
+    /// No gaps.
+    @objc(layoutAttributesForInterItemGapBeforeIndexPath:) func layoutAttributesForInterItemGap(before indexPath: IndexPath) -> NSCollectionViewLayoutAttributes? { nil }
+
+    // MARK: Changes and transitions
+
+    /// Nothing to get ready.
+    @objc(prepareForCollectionViewUpdates:) func prepare(forCollectionViewUpdates updateItems: [NSCollectionViewUpdateItem]) {}
+    /// Nothing to finish.
+    @objc func finalizeCollectionViewUpdates() {}
+    /// Nothing to get ready.
+    @objc(prepareForAnimatedBoundsChange:) func prepare(forAnimatedBoundsChange oldBounds: NSRect) {}
+    /// Nothing to finish.
+    @objc func finalizeAnimatedBoundsChange() {}
+    /// Nothing to get ready.
+    @objc(prepareForTransitionToLayout:) func prepareForTransition(to newLayout: NSCollectionViewLayout) {}
+    /// Nothing to get ready.
+    @objc(prepareForTransitionFromLayout:) func prepareForTransition(from oldLayout: NSCollectionViewLayout) {}
+    /// Nothing to finish.
+    @objc func finalizeLayoutTransition() {}
+
+    /// Nil: an appearing item starts at its final place.
+    @objc(initialLayoutAttributesForAppearingItemAtIndexPath:) func initialLayoutAttributesForAppearingItem(at itemIndexPath: IndexPath) -> NSCollectionViewLayoutAttributes? { nil }
+    /// Nil: a disappearing item stays where it was.
+    @objc(finalLayoutAttributesForDisappearingItemAtIndexPath:) func finalLayoutAttributesForDisappearingItem(at itemIndexPath: IndexPath) -> NSCollectionViewLayoutAttributes? { nil }
+    /// Nil.
+    @objc(initialLayoutAttributesForAppearingSupplementaryElementOfKind:atIndexPath:) func initialLayoutAttributesForAppearingSupplementaryElement(ofKind elementKind: NSCollectionView.SupplementaryElementKind, at elementIndexPath: IndexPath) -> NSCollectionViewLayoutAttributes? { nil }
+    /// Nil.
+    @objc(finalLayoutAttributesForDisappearingSupplementaryElementOfKind:atIndexPath:) func finalLayoutAttributesForDisappearingSupplementaryElement(ofKind elementKind: NSCollectionView.SupplementaryElementKind, at elementIndexPath: IndexPath) -> NSCollectionViewLayoutAttributes? { nil }
+    /// Nil.
+    @objc(initialLayoutAttributesForAppearingDecorationElementOfKind:atIndexPath:) func initialLayoutAttributesForAppearingDecorationElement(ofKind elementKind: NSCollectionView.DecorationElementKind, at decorationIndexPath: IndexPath) -> NSCollectionViewLayoutAttributes? { nil }
+    /// Nil.
+    @objc(finalLayoutAttributesForDisappearingDecorationElementOfKind:atIndexPath:) func finalLayoutAttributesForDisappearingDecorationElement(ofKind elementKind: NSCollectionView.DecorationElementKind, at decorationIndexPath: IndexPath) -> NSCollectionViewLayoutAttributes? { nil }
+
+    /// None.
+    @objc(indexPathsToDeleteForSupplementaryViewOfKind:) func indexPathsToDeleteForSupplementaryView(ofKind elementKind: NSCollectionView.SupplementaryElementKind) -> Set<IndexPath> { [] }
+    /// None.
+    @objc(indexPathsToDeleteForDecorationViewOfKind:) func indexPathsToDeleteForDecorationView(ofKind elementKind: NSCollectionView.DecorationElementKind) -> Set<IndexPath> { [] }
+    /// None.
+    @objc(indexPathsToInsertForSupplementaryViewOfKind:) func indexPathsToInsertForSupplementaryView(ofKind elementKind: NSCollectionView.SupplementaryElementKind) -> Set<IndexPath> { [] }
+    /// None.
+    @objc(indexPathsToInsertForDecorationViewOfKind:) func indexPathsToInsertForDecorationView(ofKind elementKind: NSCollectionView.DecorationElementKind) -> Set<IndexPath> { [] }
 }
 
 /// What a layout model worked out: its settings and the frames from them.
@@ -141,6 +237,57 @@ final class LayoutModelBox<Model> {
 }
 
 extension NSCollectionViewLayout {
+    /// A new context of the class the layout's class names.
+    @nonobjc func newInvalidationContext() -> NSCollectionViewLayoutInvalidationContext {
+        let cls = (Swift.type(of: self).invalidationContextClass as? NSObject.Type) ?? NSCollectionViewLayoutInvalidationContext.self
+        return cls.init() as! NSCollectionViewLayoutInvalidationContext
+    }
+
+    /// A view for a decoration kind: of the registered class, or the first view of the registered nib.
+    @nonobjc func makeDecorationView(ofKind kind: String) -> NSView? {
+        if let cls = decorationClasses[kind] as? NSView.Type { return cls.init(frame: .zero) }
+        if let nib = decorationNibs[kind] {
+            var objects: NSArray?
+            if nib.instantiate(withOwner: nil, topLevelObjects: &objects) { return objects?.compactMap { $0 as? NSView }.first }
+        }
+        return nil
+    }
+
+    /// The drop target and gaps of a layout whose items sit in rows, from the frames it worked out.
+    @nonobjc func rowGaps(_ frames: CollectionFrames, section: Int, interitemSpacing: CGFloat, lineSpacing: CGFloat) -> InterItemGaps {
+        InterItemGaps(frames: frames.items.indices.contains(section) ? frames.items[section] : [],
+                      interitemSpacing: Double(interitemSpacing), lineSpacing: Double(lineSpacing))
+    }
+
+    /// Attributes for the gap before an item, from the gaps of its section.
+    @nonobjc func interItemGapAttributes(_ gaps: InterItemGaps, at indexPath: IndexPath) -> NSCollectionViewLayoutAttributes? {
+        guard indexPath.count == 2, let frame = gaps.gap(before: indexPath[1]) else { return nil }
+        let cls = (Swift.type(of: self).layoutAttributesClass as? NSCollectionViewLayoutAttributes.Type) ?? NSCollectionViewLayoutAttributes.self
+        let attributes = cls.makeForInterItemGap(before: indexPath)
+        attributes.frame = frame.rect
+        return attributes
+    }
+
+    /// The drop target at a point, from the frames a layout of rows worked out: an item, or the gap before one.
+    /// QUIRK: a point on an item drops on the item; one between items of a row on the gap spanning them; one beside a row's first item on a gap as wide as the item spacing; one past the end on a gap below the last item, one line spacing high; with no items, on an empty gap before the first. Observed on macOS 27.0.1 through NSCollectionViewFlowLayout.layoutAttributesForDropTarget(at:), pinned by CollectionTests.
+    @nonobjc func dropTargetAttributes(_ frames: CollectionFrames, at point: NSPoint, interitemSpacing: CGFloat, lineSpacing: CGFloat) -> NSCollectionViewLayoutAttributes? {
+        let section = frames.items.lastIndex { !$0.isEmpty }.map { last in
+            frames.items.indices.first { s in !frames.items[s].isEmpty && (frames.items[s].last!.maxY > Double(point.y)) } ?? last
+        } ?? 0
+        let gaps = rowGaps(frames, section: section, interitemSpacing: interitemSpacing, lineSpacing: lineSpacing)
+        let cls = (Swift.type(of: self).layoutAttributesClass as? NSCollectionViewLayoutAttributes.Type) ?? NSCollectionViewLayoutAttributes.self
+        switch gaps.placement(x: Double(point.x), y: Double(point.y)) {
+        case .item(let index):
+            let attributes = cls.makeForItem(with: IndexPath(indexes: [section, index]))
+            attributes.frame = gaps.frames[index].rect
+            return attributes
+        case .gap(let index, let frame):
+            let attributes = cls.makeForInterItemGap(before: IndexPath(indexes: [section, index]))
+            attributes.frame = frame.rect
+            return attributes
+        }
+    }
+
     /// The section counts of the collection view.
     @nonobjc var sectionCounts: [Int] {
         guard let owner else { return [] }
