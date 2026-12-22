@@ -19,7 +19,7 @@ import UIKit
 extension SKEmitterNode {
     @nonobjc final fileprivate var emitter: SpriteGraph.ParticleEmitter { engineNode as! SpriteGraph.ParticleEmitter }
     @nonobjc final fileprivate var textureReference: SKTexture?
-    @nonobjc final fileprivate var colorReference: SKColor = SKColor(red: 1, green: 1, blue: 1, alpha: 0)
+    @nonobjc final fileprivate var colorReference: SKColor = SKColor(engine: EmitterSettings.defaultParticleColor)
     @nonobjc final fileprivate var blendModeValue: Int = 0
     @nonobjc final fileprivate var colorSequenceReference: SKKeyframeSequence?
     @nonobjc final fileprivate var blendFactorSequenceReference: SKKeyframeSequence?
@@ -99,12 +99,15 @@ extension SKEmitterNode {
         get { CGVector(dx: CGFloat(emitter.particlePositionRange.x), dy: CGFloat(emitter.particlePositionRange.y)) }
         set { emitter.particlePositionRange = newValue.vector }
     }
-    var numParticlesToEmit: UInt { get { UInt(max(emitter.numParticlesToEmit, 0)) } set { emitter.numParticlesToEmit = Int(clamping: newValue) } }
-    var particleSize: CGSize {
-        get { emitter.particleSize.map { CGSize($0) } ?? .zero }
-        set { emitter.particleSize = newValue == .zero ? nil : newValue.vector }
+    var numParticlesToEmit: UInt {
+        get { EmitterSettings.particlesToEmit(engine: emitter.numParticlesToEmit) }
+        set { emitter.numParticlesToEmit = Int(clamping: newValue) }
     }
-    /// Kept as given: particles run no action of their own in the engine.
+    var particleSize: CGSize {
+        get { CGSize(EmitterSettings.particleSize(engine: emitter.particleSize)) }
+        set { emitter.particleSize = EmitterSettings.engineParticleSize(newValue.vector) }
+    }
+    /// Each new particle runs the engine form of this action.
     var particleAction: SKAction? { get { actionReference } set { actionReference = newValue; emitter.particleAction = newValue?.engineAction } }
     var fieldBitMask: UInt32 {
         get { fieldMaskValue }
@@ -126,7 +129,7 @@ extension SKEmitterNode {
         get { SKParticleRenderOrder(rawValue: renderOrderValue) ?? SKParticleRenderOrder(rawValue: 0)! }
         set {
             renderOrderValue = newValue.rawValue
-            emitter.particleRenderOrder = ParticleEmitter.RenderOrder(rawValue: Int(newValue.rawValue)) ?? .oldestLast
+            emitter.particleRenderOrder = EmitterSettings.renderOrder(code: newValue.rawValue)
         }
     }
     var particleZPositionRange: CGFloat { get { zRangeValue } set { zRangeValue = newValue; emitter.particleZPositionRange = Float(newValue) } }
@@ -146,10 +149,7 @@ extension SKEmitterNode {
     @nonobjc final fileprivate func install() {
         let node = SpriteGraph.ParticleEmitter()
         node.retainedOwner = self
-        node.particleLifetime = 0
-        node.particleColorBlendFactor = 0
-        node.particleColor = colorReference.engine
-        node.emissionAngle = Float.pi / 2
+        EmitterSettings.applyDefaults(to: node)
         engineNode = node
     }
 
