@@ -1,21 +1,31 @@
 # _LocationEssentials
 
-The public C and Objective-C interface of _LocationEssentials for 64-bit macOS. Nothing in it has behavior yet:
-every function and method stops the program when it is called.
+A clean-room implementation of the _LocationEssentials framework, which holds the parts of Core Location that other
+frameworks share: `CLLocation`, `CLFloor`, `CLLocationSourceInformation`, coordinates and their constants. The headers
+are in `include/_LocationEssentials`, and the classes are written in Swift with `@objc @implementation` (`Sources`).
+Core Location re-exports it.
 
-## What is here
+## _LocationEssentialsPrivate
 
-- 3 headers, with the declarations the SDK fixes.
-- Placeholders for 3 classes and 2 functions (`Sources/Placeholders.m`).
-- 11 constants, with the values the system's library holds (`Sources/PlaceholderData.m`).
+The logic is in `Private`, a Swift module that builds on Linux too: valid coordinates, distances, and a location's
+values and description.
 
-## What is not
+Distances are measured on the WGS 84 ellipsoid: with Vincenty's inverse method, or on a plane when the places are
+less than 2 degrees of latitude and 3 of longitude apart. Compared with macOS 27 at 214 pairs of places, the results
+agree to within a centimeter.
 
-- Exports that no public header declares, and any Swift interface.
+## What differs
+
+- Places that are opposite each other, or nearly, are half a meridian apart here (20,003,931 meters). The system
+  answers up to 34 kilometers more on the equator, and 11 meters less elsewhere.
+- For near places the system can reuse the ellipsoid's radii from the distance it measured before, so its answer
+  depends on the order of the calls. Here it does not.
+- Archives have the values the public interface can read. The system writes more keys and does not need them.
 
 ## Checking
 
 ```sh
-FRAMEWORK_TARGET=arm64-apple-macos26.0 Scripts/build-implemented-framework.sh _LocationEssentials .build/scaffolds/_LocationEssentials
+swift test --filter _LocationEssentialsPrivateTests
+TEST_ON_MACOS=1 Scripts/test-implemented-framework.sh _LocationEssentials
 Scripts/check-scaffold.py _LocationEssentials
 ```

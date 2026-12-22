@@ -227,9 +227,12 @@ if [ -d "$src/include" ]; then
     cp -R "$src/include/$name"/. "$bundle/Headers/"
     # API notes beside the headers tell Swift what a header cannot.
     for notes in "$src/include/$name"/*.apinotes; do [ ! -f "$notes" ] || cp "$notes" "$bundle/Headers/"; done
+    # _LocationEssentials' umbrella header has another name, so its module is the whole folder.
+    umbrella="umbrella header \"$name.h\""
+    [ -f "$bundle/Headers/$name.h" ] || umbrella='umbrella "Headers"'
     cat > "$bundle/Modules/module.modulemap" <<MAP
 framework module $name {
-    umbrella header "$name.h"
+    $umbrella
     export *
     module * { export * }
 }
