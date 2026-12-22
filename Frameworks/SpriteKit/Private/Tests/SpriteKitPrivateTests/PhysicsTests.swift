@@ -117,3 +117,79 @@ import Testing
     #expect(PhysicsFieldKindMath.noise(of: PhysicsFieldKindMath.kind(changed, animationSpeed: 4)) == (0.25, 4))
     #expect(PhysicsFieldKindMath.noise(of: .vortex) == (0, 0))
 }
+
+// What SpriteKit wrote for bodies from each factory, as observed on macOS 27.0.1.
+@Test func physicsShapesArchiveAsSpriteKitWritesThem() {
+    let circle = PhysicsShapeArchive.record(for: .circle(radius: 10, center: Vector2(2, 3)))
+    #expect(circle.kind == .circle && circle.kind.rawValue == 1 && circle.radius == 10 && circle.start == Vector2(2, 3))
+    #expect(circle.edgeRadius == 0.009)
+    let box = PhysicsShapeArchive.record(for: .rectangle(size: Vector2(20, 30), center: .zero))
+    #expect(box.kind.rawValue == 2 && box.size == Vector2(20, 30) && box.edgeRadius == 0.001)
+    let edge = PhysicsShapeArchive.record(for: .edge(from: Vector2(1, 2), to: Vector2(3, 4)))
+    #expect(edge.kind.rawValue == 4 && edge.start == Vector2(1, 2) && edge.end == Vector2(3, 4))
+    // A triangle's path moves to its first corner, draws to the others and back to the first.
+    let triangle = PhysicsShapeArchive.record(for: .polygon([.zero, Vector2(10, 0), Vector2(0, 10)]))
+    #expect(triangle.kind.rawValue == 3)
+    #expect(triangle.path.map(\.type) == [0, 1, 1, 1])
+    #expect(triangle.path.map(\.point) == [.zero, Vector2(10, 0), Vector2(0, 10), .zero])
+    let chain = PhysicsShapeArchive.record(for: .edgeChain([.zero, Vector2(10, 0), Vector2(5, -5)]))
+    #expect(chain.kind.rawValue == 5 && chain.path.count == 3)
+    let loop = PhysicsShapeArchive.record(for: .edgeLoop(rect: Rect(x: 0, y: 0, width: 5, height: 6)))
+    #expect(loop.kind.rawValue == 6 && loop.path.count == 5 && loop.path.last?.point == loop.path.first?.point)
+}
+
+// A body of several lists its parts: a circle's radius and centre in points, a rectangle as a polygon in meters,
+// an edge's ends, and an edge chain or loop by its kind alone.
+@Test func compoundBodiesArchiveTheirParts() {
+    let shape = PhysicsShape.compound([
+        .circle(radius: 30, center: Vector2(15, 6)),
+        .edge(from: .zero, to: Vector2(5, 0)),
+        .rectangle(size: Vector2(4, 4), center: .zero),
+        .edgeLoop([.zero, Vector2(15, 0), Vector2(15, 15)]),
+    ])
+    let record = PhysicsShapeArchive.record(for: shape)
+    #expect(record.kind == .compound && record.kind.rawValue == 7 && record.partCount == 4)
+    let third: Float = 2.0 / 150
+    let square: [PhysicsShapeArchive.PathStep] = [
+        .init(type: 0, point: Vector2(-third, -third)), .init(type: 1, point: Vector2(third, -third)),
+        .init(type: 1, point: Vector2(third, third)), .init(type: 1, point: Vector2(-third, third)),
+    ]
+    #expect(record.parts == [
+        .name("circle"), .point(Vector2(30, 0)), .point(Vector2(15, 6)),
+        .name("edge"), .point(.zero), .point(Vector2(5, 0)),
+        .name("polygon"), .path(square),
+        .name("chain"),
+    ])
+    // Read back, the rectangle is a polygon and the loop is gone, as it has no points in the archive.
+    guard case let .compound(parts)? = PhysicsShapeArchive.shape(for: record) else {
+        Issue.record("not a compound shape")
+        return
+    }
+    #expect(parts.count == 3)
+    if case let .circle(radius, center) = parts[0] { #expect(radius == 30 && center == Vector2(15, 6)) } else { Issue.record("circle") }
+    if case let .polygon(points) = parts[2] {
+        #expect(points.count == 4 && abs(points[0].x + 2) < 1e-4 && abs(points[2].y - 2) < 1e-4)
+    } else {
+        Issue.record("polygon")
+    }
+    // One shape in a body of several is written as that shape, and nested ones are opened up.
+    #expect(PhysicsShapeArchive.record(for: .compound([.polygon([.zero, Vector2(1, 0), Vector2(0, 1)])])).kind == .polygon)
+    let nested = PhysicsShapeArchive.record(for: .compound([.circle(radius: 1), .compound([.circle(radius: 2), .circle(radius: 3)])]))
+    #expect(nested.partCount == 3)
+}
+
+// Shapes read back as they were written, with the closing point of a path dropped.
+@Test func archivedShapesReadBack() {
+    let triangle = PhysicsShape.polygon([.zero, Vector2(10, 0), Vector2(0, 10)])
+    guard case let .polygon(points)? = PhysicsShapeArchive.shape(for: PhysicsShapeArchive.record(for: triangle)) else {
+        Issue.record("not a polygon")
+        return
+    }
+    #expect(points == [.zero, Vector2(10, 0), Vector2(0, 10)])
+    let edge = PhysicsShapeArchive.record(for: .edge(from: Vector2(1, 2), to: Vector2(3, 4)))
+    if case let .edge(from, to)? = PhysicsShapeArchive.shape(for: edge) { #expect(from == Vector2(1, 2) && to == Vector2(3, 4)) } else { Issue.record("edge") }
+    // A list that names a kind it does not know stops there.
+    let odd = PhysicsShapeArchive.shapes(from: [.name("circle"), .point(Vector2(3, 0)), .point(.zero), .name("blob"), .name("circle")], count: 3)
+    #expect(odd.count == 1)
+    #expect(PhysicsShapeArchive.shapes(from: [], count: 2).isEmpty)
+}
