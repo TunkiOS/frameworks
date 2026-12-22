@@ -23,7 +23,7 @@ extension MovieTime {
 extension MovieTimeRange {
     var mediaRange: MediaTimeRange { MediaTimeRange(start: start.mediaTime, duration: duration.mediaTime) }
 
-    var isEmpty: Bool { !duration.isNumeric || duration.value <= 0 }
+    public var isEmpty: Bool { !duration.isNumeric || duration.value <= 0 }
 
     /// The part inside a movie that lasts `duration`, in units of `scale`.
     func clamped(to duration: MovieTime, scale: Int64) -> MovieTimeRange {
