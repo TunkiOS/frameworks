@@ -1,0 +1,5 @@
+module CommonPanels {
+    umbrella header "CommonPanels/CommonPanels.h"
+    export *
+    module * { export * }
+}
