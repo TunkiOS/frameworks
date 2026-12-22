@@ -37,9 +37,9 @@ case $name in *Private) src=Frameworks/${name%Private}/Private ;; esac
 [ -d "$src/Sources" ] || { echo "$src/Sources: no such framework" >&2; exit 1; }
 out=${2:-.build/frameworks}
 default_target=arm64-apple-ios18.0-macabi
-# AppKit and Carbon's HIToolbox exist on macOS only.
+# AppKit, Carbon's HIToolbox and QTKit exist on macOS only.
 case $name in
-    AppKit | Carbon | HIToolbox) default_target=arm64-apple-macos15.0 ;;
+    AppKit | Carbon | HIToolbox | QTKit) default_target=arm64-apple-macos15.0 ;;
 esac
 target=${FRAMEWORK_TARGET:-$default_target}
 # AppKit is a macOS framework that Mac Catalyst processes load as well: the
@@ -140,11 +140,11 @@ if [ -f "$src/PackageBuild" ]; then
         export FRAMEWORK_SWIFT_TARGET_VARIANT=$variant
         export SWIFT_EXEC="$PWD/Scripts/zippered-swiftc.sh"
     fi
-    # HIToolbox's dependency only resolves for macOS, and MobileDevice's
-    # libraries are the machine's (see Package.swift).
+    # HIToolbox's dependency only resolves for macOS, MobileDevice's
+    # libraries are the machine's, and QTKit is for macOS (see Package.swift).
     case $target in
         *-macos*) ;;
-        *) export FRAMEWORKS_WITHOUT_HITOOLBOX=1 FRAMEWORKS_WITHOUT_MOBILEDEVICE=1 ;;
+        *) export FRAMEWORKS_WITHOUT_HITOOLBOX=1 FRAMEWORKS_WITHOUT_MOBILEDEVICE=1 FRAMEWORKS_WITHOUT_QTKIT=1 ;;
     esac
     swift build "${package_flags[@]}" >&2
     product_dir=$(swift build "${package_flags[@]}" --show-bin-path)
