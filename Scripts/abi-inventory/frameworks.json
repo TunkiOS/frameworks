@@ -670,6 +670,15 @@
     "behavior": "none",
     "pal": []
   },
+  "QTKit": {
+    "kind": "Objective-C",
+    "behavior": "partial",
+    "note": "times, data references and metadata",
+    "pal": [],
+    "build_platforms": [
+      "macos"
+    ]
+  },
   "Quartz": {
     "kind": "umbrella",
     "behavior": "none",
