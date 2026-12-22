@@ -160,7 +160,7 @@ extension NSMatrix {
         needsDisplay = true
     }
 
-    /// Resizes the grid, keeping the cells that stay; every cell is turned off and a radio matrix that must have a cell on turns its first on.
+    /// Resizes the grid, keeping the cells in row-by-row order; every cell is turned off and a radio matrix that must have a cell on turns its first on.
     /// QUIRK: after renewRows:columns: nothing is selected and no cell is on, except the first cell of a radio matrix without empty selection; observed on macOS 27.0.1, pinned by MatrixTests.
     @objc(renewRows:columns:) func renewRows(_ newRows: Int, columns newCols: Int) {
         matrixStore.grid.renew(rows: newRows, columns: newCols, make: newCell)
