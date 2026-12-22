@@ -168,10 +168,8 @@
     if (!data) return nil;
     // One of our own archives, else what the engine reads, else what Model I/O does.
     if (data.length > 8 && memcmp(data.bytes, "bplist00", 8) == 0) {
-        NSKeyedUnarchiver *reader = [[NSKeyedUnarchiver alloc] initForReadingFromData:data error:NULL];
-        reader.decodingFailurePolicy = NSDecodingFailurePolicySetErrorAndReturn;
-        SCNScene *own = [reader decodeObjectOfClass:[SCNScene class] forKey:NSKeyedArchiveRootObjectKey];
-        if (own && !reader.error && own.rootNode.childNodes.count) return own;
+        SCNScene *own = SCNXUnarchive(data, [SCNScene class]);
+        if (own.rootNode.childNodes.count) return own;
     }
     SCNScene *scene = [SCNScene scene];
     NSError *failure = nil;
