@@ -1,0 +1,42 @@
+// The constants AuthenticationServices exports, with the values the installed library holds.
+// Written by Scripts/scaffold-framework.py.
+#import <AuthenticationServices/AuthenticationServices.h>
+
+// The frameworks the headers build on.
+__asm__(".linker_option \"-framework\", \"AppKit\"");
+__asm__(".linker_option \"-framework\", \"Foundation\"");
+__asm__(".linker_option \"-framework\", \"Security\"");
+
+const NSNotificationName _Nonnull ASAuthorizationAppleIDProviderCredentialRevokedNotification = @"ASAuthorizationAppleIDCredentialRevokedNotification";
+const NSErrorDomain _Nonnull ASAuthorizationErrorDomain = @"com.apple.AuthenticationServices.AuthorizationError";
+const ASAuthorizationOpenIDOperation _Nonnull ASAuthorizationOperationImplicit = @"implicit";
+const ASAuthorizationOpenIDOperation _Nonnull ASAuthorizationOperationLogin = @"login";
+const ASAuthorizationOpenIDOperation _Nonnull ASAuthorizationOperationLogout = @"logout";
+const ASAuthorizationOpenIDOperation _Nonnull ASAuthorizationOperationRefresh = @"refresh";
+const ASAuthorizationProviderAuthorizationOperation _Nonnull ASAuthorizationProviderAuthorizationOperationConfigurationRemoved = @"configuration_removed";
+const ASAuthorizationProviderAuthorizationOperation _Nonnull ASAuthorizationProviderAuthorizationOperationDirectRequest = @"direct_request";
+const ASAuthorizationProviderExtensionEncryptionAlgorithm ASAuthorizationProviderExtensionEncryptionAlgorithmECDHE_A256GCM;
+const ASAuthorizationProviderExtensionEncryptionAlgorithm ASAuthorizationProviderExtensionEncryptionAlgorithmHPKE_Curve25519_SHA256_ChachaPoly;
+const ASAuthorizationProviderExtensionEncryptionAlgorithm ASAuthorizationProviderExtensionEncryptionAlgorithmHPKE_P256_SHA256_AES_GCM_256;
+const ASAuthorizationProviderExtensionEncryptionAlgorithm ASAuthorizationProviderExtensionEncryptionAlgorithmHPKE_P384_SHA384_AES_GCM_256;
+const ASAuthorizationProviderExtensionSigningAlgorithm ASAuthorizationProviderExtensionSigningAlgorithmES256;
+const ASAuthorizationProviderExtensionSigningAlgorithm ASAuthorizationProviderExtensionSigningAlgorithmES384;
+const ASAuthorizationProviderExtensionSigningAlgorithm ASAuthorizationProviderExtensionSigningAlgorithmEd25519;
+const ASAuthorizationPublicKeyCredentialAttestationKind ASAuthorizationPublicKeyCredentialAttestationKindDirect = @"direct";
+const ASAuthorizationPublicKeyCredentialAttestationKind ASAuthorizationPublicKeyCredentialAttestationKindEnterprise = @"enterprise";
+const ASAuthorizationPublicKeyCredentialAttestationKind ASAuthorizationPublicKeyCredentialAttestationKindIndirect = @"indirect";
+const ASAuthorizationPublicKeyCredentialAttestationKind ASAuthorizationPublicKeyCredentialAttestationKindNone = @"none";
+const ASAuthorizationPublicKeyCredentialResidentKeyPreference ASAuthorizationPublicKeyCredentialResidentKeyPreferenceDiscouraged = @"discouraged";
+const ASAuthorizationPublicKeyCredentialResidentKeyPreference ASAuthorizationPublicKeyCredentialResidentKeyPreferencePreferred = @"preferred";
+const ASAuthorizationPublicKeyCredentialResidentKeyPreference ASAuthorizationPublicKeyCredentialResidentKeyPreferenceRequired = @"required";
+const ASAuthorizationPublicKeyCredentialUserVerificationPreference ASAuthorizationPublicKeyCredentialUserVerificationPreferenceDiscouraged = @"discouraged";
+const ASAuthorizationPublicKeyCredentialUserVerificationPreference ASAuthorizationPublicKeyCredentialUserVerificationPreferencePreferred = @"preferred";
+const ASAuthorizationPublicKeyCredentialUserVerificationPreference ASAuthorizationPublicKeyCredentialUserVerificationPreferenceRequired = @"required";
+const ASAuthorizationScope _Nonnull ASAuthorizationScopeEmail = @"email";
+const ASAuthorizationScope _Nonnull ASAuthorizationScopeFullName = @"full_name";
+const ASAuthorizationSecurityKeyPublicKeyCredentialDescriptorTransport ASAuthorizationSecurityKeyPublicKeyCredentialDescriptorTransportBluetooth = @"ble";
+const ASAuthorizationSecurityKeyPublicKeyCredentialDescriptorTransport ASAuthorizationSecurityKeyPublicKeyCredentialDescriptorTransportNFC = @"nfc";
+const ASAuthorizationSecurityKeyPublicKeyCredentialDescriptorTransport ASAuthorizationSecurityKeyPublicKeyCredentialDescriptorTransportUSB = @"usb";
+const NSErrorDomain _Nonnull ASCredentialIdentityStoreErrorDomain = @"ASCredentialIdentityStoreErrorDomain";
+const NSErrorDomain ASExtensionErrorDomain = @"ASExtensionErrorDomain";
+const NSErrorDomain _Nonnull ASWebAuthenticationSessionErrorDomain = @"com.apple.AuthenticationServices.WebAuthenticationSession";
