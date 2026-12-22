@@ -50,7 +50,11 @@ public final class OpenedMovie: @unchecked Sendable {
         guard let reader = try? MediaReader(source: source) else { throw bytes == nil ? MovieError.unreadable : .notAMovie }
         guard reader.tracks.contains(where: { !$0.disposition.contains(.attachedPicture) }) else { throw MovieError.notAMovie }
         // The engine reads a still image too, as video that lasts no time.
-        guard bytes == nil || atoms != nil || reader.tracks.contains(where: { $0.duration.isNumeric && $0.duration > .zero }) else { throw MovieError.notAMovie }
+        guard bytes == nil || atoms != nil || reader.tracks.contains(where: {
+            // Some containers, as Matroska, only say how long all of it is.
+            let length = $0.duration.isNumeric ? $0.duration : reader.duration
+            return length.isNumeric && length > .zero
+        }) else { throw MovieError.notAMovie }
         self.reader = reader
     }
 
@@ -149,7 +153,7 @@ extension Movie {
             (made.creation, made.modification) = (header.creation, header.modification)
             (made.mediaCreation, made.mediaModification) = (header.mediaCreation, header.mediaModification)
             (made.usage, made.storedLayer, made.alternateGroup, made.quality) = (header.usage, header.layer, header.alternateGroup, header.quality)
-            (made.matrix, made.apertures, made.clean) = (header.matrix, header.apertures, header.clean)
+            (made.matrix, made.apertures, made.clean, made.proRes) = (header.matrix, header.apertures, header.clean, header.proRes)
             made.size = MovieSize(width: header.width, height: header.height)
             if let aspect = header.pixelAspect { made.pixelAspect = aspect }
         } else {
