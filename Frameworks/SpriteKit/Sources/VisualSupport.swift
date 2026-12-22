@@ -1,19 +1,11 @@
 import CoreGraphics
 import SpriteCore
+import SpriteKitPrivate
 
 // Helpers shared by the visual node types.
 
-/// The engine's blend mode for an `SKBlendMode` value. Subtract and the doubled multiply
-/// have no engine counterpart and draw as alpha.
-func engineBlendMode(_ rawValue: Int) -> BlendMode {
-    switch rawValue {
-    case 1: .add
-    case 3: .multiply
-    case 5: .screen
-    case 6: .replace
-    default: .alpha
-    }
-}
+/// The engine's blend mode for an `SKBlendMode` value (see `BlendModeCode`).
+func engineBlendMode(_ rawValue: Int) -> BlendMode { BlendModeCode.engine(rawValue) }
 
 extension CGPath {
     /// The path as an engine path.

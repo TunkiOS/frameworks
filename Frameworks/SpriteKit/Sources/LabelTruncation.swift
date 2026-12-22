@@ -1,45 +1,24 @@
 import Foundation
 import CoreText
+import SpriteKitPrivate
 
-/// Shortens each paragraph of an attributed label text so it fits one line, as labels do for the
-/// head, middle and tail truncating line break modes.
-///
-/// QUIRK: SKLabelNode's own `lineBreakMode` property has no visible effect. Observed by drawing the
-/// same text with every mode through SKView.texture(from:) on macOS 27: the pictures were byte for
-/// byte identical. Only the paragraph style of an attributed text changes the layout. With a
-/// `preferredMaxLayoutWidth` above zero and a `numberOfLines` other than 1, a head, middle or tail
-/// truncating style puts each paragraph on one line of at most that width, replacing the removed
-/// characters with one horizontal ellipsis; `byClipping` keeps each paragraph on one unbroken line.
-/// A single-line label (`numberOfLines == 1`), or one without a width, is never truncated. Pinned by
-/// the "SKLabelNode truncation" block of Tests/main.swift.
+/// Shortens each paragraph of an attributed label text so it fits one line, measuring with Core
+/// Text; `TextTruncation` decides which characters stay (see the QUIRK there).
 enum LabelTruncation {
-    /// The paragraph style's break mode at the start of the text.
-    static func mode(of text: NSAttributedString) -> NSLineBreakMode? {
-        guard text.length > 0 else { return nil }
-        return (text.attribute(.paragraphStyle, at: 0, effectiveRange: nil) as? NSParagraphStyle)?.lineBreakMode
+    /// The `NSLineBreakMode` code of the paragraph style at the start of the text.
+    static func lineBreakCode(of text: NSAttributedString) -> Int? {
+        guard text.length > 0, let style = text.attribute(.paragraphStyle, at: 0, effectiveRange: nil) as? NSParagraphStyle else { return nil }
+        return Int(style.lineBreakMode.rawValue)
     }
 
-    /// Whether the mode keeps every paragraph on one line instead of wrapping it.
-    static func keepsParagraphsOnOneLine(_ mode: NSLineBreakMode) -> Bool {
-        switch mode {
-        case .byClipping, .byTruncatingHead, .byTruncatingMiddle, .byTruncatingTail: true
-        default: false
-        }
-    }
-
-    /// The text with every paragraph wider than `width` shortened according to `mode`.
-    static func truncated(_ text: NSAttributedString, mode: NSLineBreakMode, width: CGFloat) -> NSAttributedString {
-        guard mode == .byTruncatingHead || mode == .byTruncatingMiddle || mode == .byTruncatingTail else { return text }
+    /// The text with every paragraph wider than `width` shortened in the style.
+    static func truncated(_ text: NSAttributedString, style: TextTruncation.Style, width: CGFloat) -> NSAttributedString {
         let result = NSMutableAttributedString()
-        let string = text.string as NSString
-        var start = 0
-        while start <= string.length {
-            var end = string.range(of: "\n", range: NSRange(location: start, length: string.length - start)).location
-            if end == NSNotFound { end = string.length }
-            let paragraph = text.attributedSubstring(from: NSRange(location: start, length: end - start))
-            result.append(fit(paragraph, mode: mode, width: width))
-            if end < string.length { result.append(text.attributedSubstring(from: NSRange(location: end, length: 1))) }
-            start = end + 1
+        let paragraphs = TextTruncation.paragraphs(in: text.string)
+        for (index, range) in paragraphs.enumerated() {
+            let paragraph = text.attributedSubstring(from: NSRange(location: range.lowerBound, length: range.count))
+            result.append(fit(paragraph, style: style, width: width))
+            if index < paragraphs.count - 1 { result.append(text.attributedSubstring(from: NSRange(location: range.upperBound, length: 1))) }
         }
         return result
     }
@@ -48,43 +27,22 @@ enum LabelTruncation {
         CGFloat(CTLineGetTypographicBounds(CTLineCreateWithAttributedString(text), nil, nil, nil))
     }
 
-    private static func fit(_ paragraph: NSAttributedString, mode: NSLineBreakMode, width limit: CGFloat) -> NSAttributedString {
-        guard paragraph.length > 1, width(of: paragraph) > limit else { return paragraph }
-        // UTF-16 length of each character, so cuts never split one.
-        let sizes = paragraph.string.map { String($0).utf16.count }
-        func piece(from start: Int, length: Int) -> NSAttributedString {
-            paragraph.attributedSubstring(from: NSRange(location: start, length: length))
-        }
-        func candidate(keeping count: Int) -> NSAttributedString {
-            let result = NSMutableAttributedString()
-            switch mode {
-            case .byTruncatingHead:
-                let length = sizes.suffix(count).reduce(0, +)
-                result.append(ellipsis(like: paragraph, at: paragraph.length - length))
-                result.append(piece(from: paragraph.length - length, length: length))
-            case .byTruncatingMiddle:
-                // The right side gets the odd character.
-                let left = sizes.prefix(count / 2).reduce(0, +), right = sizes.suffix((count + 1) / 2).reduce(0, +)
-                result.append(piece(from: 0, length: left))
-                result.append(ellipsis(like: paragraph, at: max(left - 1, 0)))
-                result.append(piece(from: paragraph.length - right, length: right))
-            default:
-                var kept = piece(from: 0, length: sizes.prefix(count).reduce(0, +))
-                // Spaces left dangling before the ellipsis are dropped.
-                while kept.length > 0, kept.string.last == " " {
-                    kept = kept.attributedSubstring(from: NSRange(location: 0, length: kept.length - 1))
-                }
-                result.append(kept)
-                result.append(ellipsis(like: paragraph, at: max(kept.length - 1, 0)))
-            }
+    private static func fit(_ paragraph: NSAttributedString, style: TextTruncation.Style, width limit: CGFloat) -> NSAttributedString {
+        let characters = Array(paragraph.string)
+        let lengths = TextTruncation.utf16Lengths(of: characters)
+        func build(_ cut: TextTruncation.Cut) -> NSAttributedString {
+            let leading = lengths.prefix(cut.leading).reduce(0, +)
+            let trailing = lengths.suffix(cut.trailing).reduce(0, +)
+            // The ellipsis takes the attributes of the first kept character at the head, else of the one it follows.
+            let ellipsisSource = style == .head ? paragraph.length - trailing : leading - 1
+            let result = NSMutableAttributedString(attributedString: paragraph.attributedSubstring(from: NSRange(location: 0, length: leading)))
+            result.append(ellipsis(like: paragraph, at: ellipsisSource))
+            result.append(paragraph.attributedSubstring(from: NSRange(location: paragraph.length - trailing, length: trailing)))
             return result
         }
-        var low = 0, high = sizes.count - 1
-        while low < high {
-            let middle = (low + high + 1) / 2
-            if width(of: candidate(keeping: middle)) <= limit { low = middle } else { high = middle - 1 }
-        }
-        return candidate(keeping: low)
+        guard let cut = TextTruncation.fit(characters, style: style, fitsWhole: paragraph.length <= 1 || width(of: paragraph) <= limit,
+                                           fits: { width(of: build($0)) <= limit }) else { return paragraph }
+        return build(cut)
     }
 
     private static func ellipsis(like text: NSAttributedString, at index: Int) -> NSAttributedString {

@@ -31,30 +31,14 @@ extension SKWarpGeometryGrid {
         self.init(__columns: cols, rows: rows, sourcePositions: nil, destPositions: nil)
     }
     @objc(initWithColumns:rows:sourcePositions:destPositions:) init(__columns cols: Int, rows: Int, sourcePositions: UnsafePointer<vector_float2>?, destPositions: UnsafePointer<vector_float2>?) {
-        let columns = max(cols, 1), rowTotal = max(rows, 1)
-        let count = (columns + 1) * (rowTotal + 1)
-        columnCount = columns
-        rowCount = rowTotal
+        let layout = WarpGridLayout(columns: cols, rows: rows)
+        let count = layout.vertexCount
+        columnCount = layout.columns
+        rowCount = layout.rows
         // Without positions, the vertices lie on a regular grid over the unit square.
-        let regular = (0..<count).map { vector_float2(Float($0 % (columns + 1)) / Float(columns), Float($0 / (columns + 1)) / Float(rowTotal)) }
-        sources = sourcePositions.map { Array(UnsafeBufferPointer(start: $0, count: count)) } ?? regular
-        destinations = destPositions.map { Array(UnsafeBufferPointer(start: $0, count: count)) } ?? regular
+        sources = sourcePositions.map { Array(UnsafeBufferPointer(start: $0, count: count)) } ?? layout.regularPositions
+        destinations = destPositions.map { Array(UnsafeBufferPointer(start: $0, count: count)) } ?? layout.regularPositions
         super.init()
-    }
-    /// Creates a grid of the given size, optionally with source and destination vertex positions.
-    @nonobjc public convenience init(columns: Int, rows: Int, sourcePositions: [SIMD2<Float>] = [SIMD2<Float>](), destinationPositions: [SIMD2<Float>] = [SIMD2<Float>]()) {
-        let count = (max(columns, 1) + 1) * (max(rows, 1) + 1)
-        precondition(sourcePositions.isEmpty || sourcePositions.count == count, "sourcePositions must have one position per vertex")
-        precondition(destinationPositions.isEmpty || destinationPositions.count == count, "destinationPositions must have one position per vertex")
-        // The positions are copied to buffers that outlive the call, as an initializer cannot be called inside a closure.
-        let source = UnsafeMutablePointer<SIMD2<Float>>.allocate(capacity: max(sourcePositions.count, 1))
-        let destination = UnsafeMutablePointer<SIMD2<Float>>.allocate(capacity: max(destinationPositions.count, 1))
-        defer { source.deallocate(); destination.deallocate() }
-        source.initialize(from: sourcePositions, count: sourcePositions.count)
-        destination.initialize(from: destinationPositions, count: destinationPositions.count)
-        self.init(__columns: columns, rows: rows,
-                  sourcePositions: sourcePositions.isEmpty ? nil : UnsafePointer(source),
-                  destPositions: destinationPositions.isEmpty ? nil : UnsafePointer(destination))
     }
 
     var numberOfColumns: Int { columnCount }
@@ -71,9 +55,10 @@ extension SKWarpGeometryGrid {
         return unsafeDowncast(made, to: Self.self)
     }
     @objc(init) public required override init() {
-        columnCount = 1
-        rowCount = 1
-        sources = [[0, 0], [1, 0], [0, 1], [1, 1]]
+        let layout = WarpGridLayout(columns: 1, rows: 1)
+        columnCount = layout.columns
+        rowCount = layout.rows
+        sources = layout.regularPositions
         destinations = sources
         super.init()
     }
@@ -86,5 +71,25 @@ extension SKWarpGeometryGrid {
         let source = (0..<count).map { sourcePosition(at: $0) }
         let destination = (0..<count).map { destPosition(at: $0) }
         return WarpGeometryGrid(columns: numberOfColumns, rows: numberOfRows, sourcePositions: source, destinationPositions: destination)!
+    }
+}
+
+// The overlay initializer is outside the implementation block so it is declared as the SDK declares it.
+extension SKWarpGeometryGrid {
+    /// Creates a grid of the given size, optionally with source and destination vertex positions.
+    @available(iOS 10.0, macOS 10.12, tvOS 10.0, watchOS 3.0, *)
+    public convenience init(columns: Int, rows: Int, sourcePositions: [SIMD2<Float>] = [SIMD2<Float>](), destinationPositions: [SIMD2<Float>] = [SIMD2<Float>]()) {
+        let layout = WarpGridLayout(columns: columns, rows: rows)
+        precondition(layout.accepts(sourcePositions), "sourcePositions must have one position per vertex")
+        precondition(layout.accepts(destinationPositions), "destinationPositions must have one position per vertex")
+        // The positions are copied to buffers that outlive the call, as an initializer cannot be called inside a closure.
+        let source = UnsafeMutablePointer<SIMD2<Float>>.allocate(capacity: max(sourcePositions.count, 1))
+        let destination = UnsafeMutablePointer<SIMD2<Float>>.allocate(capacity: max(destinationPositions.count, 1))
+        defer { source.deallocate(); destination.deallocate() }
+        source.initialize(from: sourcePositions, count: sourcePositions.count)
+        destination.initialize(from: destinationPositions, count: destinationPositions.count)
+        self.init(__columns: columns, rows: rows,
+                  sourcePositions: sourcePositions.isEmpty ? nil : UnsafePointer(source),
+                  destPositions: destinationPositions.isEmpty ? nil : UnsafePointer(destination))
     }
 }

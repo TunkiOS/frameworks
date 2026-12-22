@@ -8,7 +8,7 @@ import AppKit
 import UIKit
 #endif
 
-// How keyframe values become float components, and back.
+// How keyframe values become float components, and how a sequence is read from an archive.
 
 extension SKKeyframeSequence {
     /// The components of a keyframe value: one for a number, four for a color; `nil` for others.
@@ -22,38 +22,27 @@ extension SKKeyframeSequence {
     }
 
     /// The keyframes as the engine's sampler takes them.
-    @nonobjc final func sampler() -> KeyframeSampler? {
-        let stored = storedKeyframes()
-        let values = stored.values.compactMap { components(of: $0) }
-        guard !values.isEmpty, values.count == stored.values.count else { return nil }
-        return KeyframeSampler(times: stored.times.map { Float($0) }, values: values,
-                               interpolation: KeyframeSampler.Interpolation(rawValue: interpolationMode.rawValue) ?? .linear,
-                               repeatMode: KeyframeSampler.Repeat(rawValue: repeatMode.rawValue) ?? .clamp)
-    }
+    @nonobjc final func sampler() -> KeyframeSampler? { keyframes.sampler(components: components(of:)) }
 
     /// The sequence of numbers, for an emitter, or `nil` when the values are not numbers.
-    @nonobjc final func engineFloatSequence() -> KeyframeSequence<Float>? {
-        guard let sampler = sampler(), sampler.values.allSatisfy({ $0.count == 1 }) else { return nil }
-        let keyframes = zip(sampler.times, sampler.values).map { KeyframeSequence<Float>.Keyframe(time: $0, value: $1[0]) }
-        return KeyframeSequence<Float>(keyframes, interpolationMode: engineMode(sampler.interpolation),
-                                       repeatMode: sampler.repeatMode == .loop ? .loop : .clamp)
-    }
+    @nonobjc final func engineFloatSequence() -> KeyframeSequence<Float>? { sampler()?.numberSequence }
 
     /// The sequence of colors, for an emitter, or `nil` when the values are not colors.
-    @nonobjc final func engineColorSequence() -> KeyframeSequence<Color>? {
-        guard let sampler = sampler(), sampler.values.allSatisfy({ $0.count == 4 }) else { return nil }
-        let keyframes = zip(sampler.times, sampler.values).map {
-            KeyframeSequence<Color>.Keyframe(time: $0, value: Color(red: $1[0], green: $1[1], blue: $1[2], alpha: $1[3]))
-        }
-        return KeyframeSequence<Color>(keyframes, interpolationMode: engineMode(sampler.interpolation),
-                                       repeatMode: sampler.repeatMode == .loop ? .loop : .clamp)
-    }
+    @nonobjc final func engineColorSequence() -> KeyframeSequence<Color>? { sampler()?.colorSequence }
 
-    private func engineMode<Value>(_ mode: KeyframeSampler.Interpolation) -> KeyframeSequence<Value>.InterpolationMode {
-        switch mode {
-        case .linear: .linear
-        case .spline: .spline
-        case .step: .step
+    /// Reads the keyframes and modes from an archive, under the keys the system writes:
+    /// `_values`, `_times`, `_interpolationMode` and `_repeatMode`.
+    @nonobjc final func decode(from coder: NSCoder) {
+        guard coder.allowsKeyedCoding else { return }
+        let values = coder.decodeObject(of: [NSArray.self, NSNumber.self, SKColor.self], forKey: "_values") as? [Any] ?? []
+        let times = coder.decodeObject(of: [NSArray.self, NSNumber.self], forKey: "_times") as? [NSNumber] ?? []
+        var list = KeyframeList<Any>(values: values, times: times.map(\.doubleValue))
+        if coder.containsValue(forKey: "_interpolationMode") {
+            list.interpolation = KeyframeSampler.Interpolation(rawValue: coder.decodeInteger(forKey: "_interpolationMode")) ?? .linear
         }
+        if coder.containsValue(forKey: "_repeatMode") {
+            list.repeatMode = KeyframeSampler.Repeat(rawValue: coder.decodeInteger(forKey: "_repeatMode")) ?? .clamp
+        }
+        keyframes = list
     }
 }

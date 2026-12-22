@@ -2188,3 +2188,105 @@ MainActor.assumeIsolated {
     let grown = drift(textured)
     precondition(close(grown.dx, 600, 2) && close(grown.dy, 0, 1), "texture field: \(grown)")
 }
+
+// SKAction durations, speeds and copies, as recorded from the system's on macOS 27: a duration
+// set later sticks, reads back whatever the speed, and changes how long the action runs.
+do {
+    let move = SKAction.moveBy(x: 20, y: 0, duration: 2)
+    precondition(move.duration == 2)
+    move.duration = 4
+    move.speed = 2
+    precondition(move.duration == 4 && move.speed == 2, "duration \(move.duration)")
+    let copy = move.copy() as! SKAction
+    precondition(copy !== move && copy.duration == 4 && copy.speed == 2 && copy.timingMode == .linear)
+    move.timingMode = .easeIn
+    precondition(copy.timingMode == .linear && move.timingMode == .easeIn)
+    let sequence = SKAction.sequence([.wait(forDuration: 1), .wait(forDuration: 3)])
+    precondition(sequence.duration == 4)
+    sequence.duration = 8
+    precondition(sequence.duration == 8)
+    let negative = SKAction.wait(forDuration: 1)
+    negative.duration = -3
+    precondition(negative.duration == -3)
+    precondition(SKAction.repeatForever(.wait(forDuration: 1)).duration == 0)
+    precondition(SKAction.playSoundFileNamed("no such sound", waitForCompletion: true).duration == 0)
+
+    // A two-second move given a duration of one second is done after one second.
+    let scene = SKScene(size: CGSize(width: 40, height: 40))
+    let mover = SKNode()
+    scene.addChild(mover)
+    let quick = SKAction.moveBy(x: 20, y: 0, duration: 2)
+    quick.duration = 1
+    mover.run(quick)
+    let view = SKView(frame: NSRect(x: 0, y: 0, width: 40, height: 40))
+    view.presentScene(scene)
+    let renderer = unsafeBitCast(view.method(for: NSSelectorFromString("sk_renderFrameAtTime:")), to: Render.self)
+    renderer(view, NSSelectorFromString("sk_renderFrameAtTime:"), 0)
+    renderer(view, NSSelectorFromString("sk_renderFrameAtTime:"), 0.5)
+    precondition(close(mover.position.x, 10, 0.5), "half way: \(mover.position.x)")
+    renderer(view, NSSelectorFromString("sk_renderFrameAtTime:"), 1)
+    precondition(close(mover.position.x, 20, 0.5) && !mover.hasActions(), "done: \(mover.position.x)")
+}
+
+// SKKeyframeSequence archives its keyframes and modes under the keys the system's uses, and reads them back.
+do {
+    let sequence = SKKeyframeSequence(keyframeValues: [0.0, 10.0], times: [0, 1])
+    sequence.interpolationMode = .step
+    sequence.repeatMode = .loop
+    let data = try! NSKeyedArchiver.archivedData(withRootObject: sequence, requiringSecureCoding: true)
+    let objects = (try! PropertyListSerialization.propertyList(from: data, format: nil) as! [String: Any])["$objects"] as! [Any]
+    let root = objects.compactMap { $0 as? [String: Any] }.first { $0["_values"] != nil }!
+    precondition(root["_times"] != nil && root["_interpolationMode"] as? Int == 3 && root["_repeatMode"] as? Int == 2)
+    let back = try! NSKeyedUnarchiver.unarchivedObject(ofClass: SKKeyframeSequence.self, from: data)!
+    precondition(back.count() == 2 && back.interpolationMode == .step && back.repeatMode == .loop)
+    precondition((back.sample(atTime: 0.5) as? NSNumber)?.doubleValue == 0 && back.getKeyframeTime(for: 1) == 1)
+    // Values that are neither numbers nor colors sample to nothing.
+    precondition(SKKeyframeSequence(keyframeValues: ["a", "b"], times: [0, 1]).sample(atTime: 0.5) == nil)
+}
+
+// A duration set on a sequence reads back but does not change how long it runs (observed on macOS 27).
+do {
+    let scene = SKScene(size: CGSize(width: 40, height: 40))
+    let mover = SKNode()
+    scene.addChild(mover)
+    let steps = SKAction.sequence([.moveBy(x: 10, y: 0, duration: 1), .moveBy(x: 10, y: 0, duration: 1)])
+    steps.duration = 1
+    precondition(steps.duration == 1)
+    mover.run(steps)
+    let view = SKView(frame: NSRect(x: 0, y: 0, width: 40, height: 40))
+    view.presentScene(scene)
+    let renderer = unsafeBitCast(view.method(for: NSSelectorFromString("sk_renderFrameAtTime:")), to: Render.self)
+    renderer(view, NSSelectorFromString("sk_renderFrameAtTime:"), 0)
+    renderer(view, NSSelectorFromString("sk_renderFrameAtTime:"), 1)
+    precondition(close(mover.position.x, 10, 0.5) && mover.hasActions(), "after one second: \(mover.position.x)")
+    renderer(view, NSSelectorFromString("sk_renderFrameAtTime:"), 2)
+    precondition(close(mover.position.x, 20, 0.5) && !mover.hasActions(), "after two: \(mover.position.x)")
+}
+
+// scaleToSize: changes a sprite's scale, not its size, as recorded from the system on macOS 27.
+do {
+    let sprite = SKSpriteNode(color: .red, size: CGSize(width: 10, height: 20))
+    sprite.xScale = 2
+    sprite.scale(to: CGSize(width: 30, height: 10))
+    precondition(sprite.xScale == 3 && sprite.yScale == 0.5, "scale \(sprite.xScale) \(sprite.yScale)")
+    precondition(sprite.frame == CGRect(x: -15, y: -5, width: 30, height: 10), "frame \(sprite.frame)")
+    let empty = SKSpriteNode(color: .red, size: .zero)
+    empty.scale(to: CGSize(width: 30, height: 10))
+    precondition(empty.xScale == 1 && empty.yScale == 1)
+}
+
+// A new scene fills its view, whichever initializer made it.
+precondition(SKScene(size: CGSize(width: 1, height: 1)).scaleMode == .fill && SKScene().scaleMode == .fill)
+
+// A warp geometry set on a sprite reaches what is drawn: this grid squeezes the sprite into its left half.
+do {
+    let sprite = SKSpriteNode(color: SKColor(red: 1, green: 0, blue: 0, alpha: 1), size: CGSize(width: 8, height: 8))
+    let plain = snapshot(sprite)
+    precondition(texel(plain, 6, 4)[0] > 200, "unwarped \(texel(plain, 6, 4))")
+    let squeezed: [SIMD2<Float>] = [[0, 0], [0.5, 0], [0, 1], [0.5, 1]]
+    let grid = SKWarpGeometryGrid(columns: 1, rows: 1, sourcePositions: [], destinationPositions: squeezed)
+    sprite.warpGeometry = grid
+    precondition(sprite.warpGeometry === grid)
+    let warped = snapshot(sprite)
+    precondition(texel(warped, 6, 4)[3] < 50 && texel(warped, 1, 4)[0] > 200, "warped \(texel(warped, 6, 4)) \(texel(warped, 1, 4))")
+}

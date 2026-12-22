@@ -1,6 +1,7 @@
 import Foundation
 import ObjectiveC
 import simd
+import SpriteKitPrivate
 
 // QUIRK: the SDK's overlay exports the initializing entry point of
 // SKWarpGeometryGrid(columns:rows:sourcePositions:destinationPositions:)
@@ -20,9 +21,9 @@ public func _initializeSKWarpGeometryGrid(
     typealias Initializer = @convention(c) (
         UnsafeMutableRawPointer, Selector, Int, Int, UnsafePointer<SIMD2<Float>>?, UnsafePointer<SIMD2<Float>>?
     ) -> UnsafeMutableRawPointer?
-    let count = (max(columns, 1) + 1) * (max(rows, 1) + 1)
-    precondition(sourcePositions.isEmpty || sourcePositions.count == count, "sourcePositions must have one position per vertex")
-    precondition(destinationPositions.isEmpty || destinationPositions.count == count, "destinationPositions must have one position per vertex")
+    let layout = WarpGridLayout(columns: columns, rows: rows)
+    precondition(layout.accepts(sourcePositions), "sourcePositions must have one position per vertex")
+    precondition(layout.accepts(destinationPositions), "destinationPositions must have one position per vertex")
     let selector = NSSelectorFromString("initWithColumns:rows:sourcePositions:destPositions:")
     let implementation = unsafeBitCast(class_getMethodImplementation(SKWarpGeometryGrid.self, selector), to: Initializer.self)
     // The initializer consumes the object it runs on, so it gets its own reference.

@@ -16,79 +16,65 @@ import UIKit
 
 @objc @implementation
 extension SKKeyframeSequence {
-    @nonobjc final fileprivate var storedValues: [Any] = []
-    @nonobjc final fileprivate var storedTimes: [CGFloat] = []
-    @nonobjc final fileprivate var interpolation: Int = 1
-    @nonobjc final fileprivate var repetition: Int = 1
+    /// The keyframes and the modes that sample them.
+    @nonobjc final var keyframes = KeyframeList<Any>()
     @objc(initWithKeyframeValues:times:) init(keyframeValues values: [Any], times: [NSNumber]) {
+        // QUIRK: the system raises NSInvalidArgumentException when the arrays differ in length.
+        // Observed by calling the initializer with three values and two times on macOS 27;
+        // pinned by the keyframe block of Tests/main.swift.
+        if values.count != times.count {
+            NSException(name: .invalidArgumentException, reason: "'values' and 'times' arrays must have equal counts", userInfo: nil).raise()
+        }
         super.init()
-        storedValues = values
-        storedTimes = times.map { CGFloat($0.doubleValue) }
+        keyframes = KeyframeList(values: values, times: times.map(\.doubleValue))
         if values.contains(where: { components(of: $0) == nil }) {
             NSLog("SKKeyframeSequence values must be either SKColors or NSNumbers")
         }
     }
     @objc(initWithCapacity:) convenience init(capacity numItems: UInt) { self.init() }
-    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init() }
-    @objc(count) func count() -> UInt { UInt(min(storedValues.count, storedTimes.count)) }
-    @objc(addKeyframeValue:time:) func addKeyframeValue(_ value: Any, time: CGFloat) {
-        storedValues.append(value)
-        storedTimes.append(time)
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init()
+        decode(from: coder)
     }
-    @objc(removeLastKeyframe) func removeLastKeyframe() {
-        guard !storedValues.isEmpty else { return }
-        storedValues.removeLast()
-        storedTimes.removeLast()
-    }
-    @objc(removeKeyframeAtIndex:) func removeKeyframe(at index: UInt) {
-        guard Int(index) < storedValues.count else { return }
-        storedValues.remove(at: Int(index))
-        storedTimes.remove(at: Int(index))
-    }
-    @objc(setKeyframeValue:forIndex:) func setKeyframeValue(_ value: Any, for index: UInt) {
-        guard Int(index) < storedValues.count else { return }
-        storedValues[Int(index)] = value
-    }
-    @objc(setKeyframeTime:forIndex:) func setKeyframeTime(_ time: CGFloat, for index: UInt) {
-        guard Int(index) < storedTimes.count else { return }
-        storedTimes[Int(index)] = time
-    }
+    @objc(count) func count() -> UInt { UInt(keyframes.count) }
+    @objc(addKeyframeValue:time:) func addKeyframeValue(_ value: Any, time: CGFloat) { keyframes.append(value, time: Double(time)) }
+    @objc(removeLastKeyframe) func removeLastKeyframe() { keyframes.removeLast() }
+    @objc(removeKeyframeAtIndex:) func removeKeyframe(at index: UInt) { keyframes.remove(at: Int(clamping: index)) }
+    @objc(setKeyframeValue:forIndex:) func setKeyframeValue(_ value: Any, for index: UInt) { keyframes.setValue(value, at: Int(clamping: index)) }
+    @objc(setKeyframeTime:forIndex:) func setKeyframeTime(_ time: CGFloat, for index: UInt) { keyframes.setTime(Double(time), at: Int(clamping: index)) }
     @objc(setKeyframeValue:time:forIndex:) func setKeyframeValue(_ value: Any, time: CGFloat, for index: UInt) {
         setKeyframeValue(value, for: index)
         setKeyframeTime(time, for: index)
     }
-    @objc(getKeyframeValueForIndex:) func getKeyframeValue(for index: UInt) -> Any { Int(index) < storedValues.count ? storedValues[Int(index)] : NSNull() }
-    @objc(getKeyframeTimeForIndex:) func getKeyframeTime(for index: UInt) -> CGFloat { Int(index) < storedTimes.count ? storedTimes[Int(index)] : 0 }
+    @objc(getKeyframeValueForIndex:) func getKeyframeValue(for index: UInt) -> Any { keyframes.value(at: Int(clamping: index)) ?? NSNull() }
+    @objc(getKeyframeTimeForIndex:) func getKeyframeTime(for index: UInt) -> CGFloat { CGFloat(keyframes.time(at: Int(clamping: index))) }
     @objc(sampleAtTime:) func sample(atTime time: CGFloat) -> Any? {
         guard let sampler = sampler(), let sampled = sampler.sample(at: Float(time)) else { return nil }
-        if sampled.count == 4, storedValues.first is SKColor {
+        if sampled.count == 4, keyframes.value(at: 0) is SKColor {
             return SKColor(red: CGFloat(sampled[0]), green: CGFloat(sampled[1]), blue: CGFloat(sampled[2]), alpha: CGFloat(sampled[3]))
         }
         return NSNumber(value: Double(sampled[0]))
     }
     var interpolationMode: SKInterpolationMode {
-        get { SKInterpolationMode(rawValue: interpolation) ?? .linear }
-        set { interpolation = newValue.rawValue }
+        get { SKInterpolationMode(rawValue: keyframes.interpolation.rawValue) ?? .linear }
+        set { keyframes.interpolation = KeyframeSampler.Interpolation(rawValue: newValue.rawValue) ?? .linear }
     }
     var repeatMode: SKRepeatMode {
-        get { SKRepeatMode(rawValue: repetition) ?? .clamp }
-        set { repetition = newValue.rawValue }
+        get { SKRepeatMode(rawValue: keyframes.repeatMode.rawValue) ?? .clamp }
+        set { keyframes.repeatMode = KeyframeSampler.Repeat(rawValue: newValue.rawValue) ?? .clamp }
     }
     @objc(init) public required override init() { super.init() }
     @objc(supportsSecureCoding) class var supportsSecureCoding: Bool { true }
-    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {}
-    @objc(copyWithZone:) func copy(with zone: NSZone? = nil) -> Any {
-        let result = SKKeyframeSequence(keyframeValues: storedValues, times: storedTimes.map { NSNumber(value: Double($0)) })
-        result.interpolationMode = interpolationMode
-        result.repeatMode = repeatMode
-        return result
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
+        guard coder.allowsKeyedCoding else { return }
+        coder.encode(Array(keyframes.values.prefix(keyframes.count)) as NSArray, forKey: "_values")
+        coder.encode(keyframes.times.prefix(keyframes.count).map { NSNumber(value: $0) } as NSArray, forKey: "_times")
+        coder.encode(keyframes.interpolation.rawValue, forKey: "_interpolationMode")
+        coder.encode(keyframes.repeatMode.rawValue, forKey: "_repeatMode")
     }
-}
-
-extension SKKeyframeSequence {
-    /// The values and times as stored, in the order they were given.
-    @nonobjc final func storedKeyframes() -> (values: [Any], times: [CGFloat]) {
-        let count = Int(self.count())
-        return (Array(storedValues.prefix(count)), Array(storedTimes.prefix(count)))
+    @objc(copyWithZone:) func copy(with zone: NSZone? = nil) -> Any {
+        let result = SKKeyframeSequence()
+        result.keyframes = keyframes
+        return result
     }
 }

@@ -79,6 +79,15 @@ int main(void) {
         assert(node.children.count == 0);
         assert([SKNode supportsSecureCoding]);
         assert(SKBlendModeAlpha == 0 && SKBlendModeAdd == 1);
+
+        // A keyframe sequence with more values than times raises, as the system's does (observed on macOS 27).
+        BOOL raised = NO;
+        @try {
+            (void)[[SKKeyframeSequence alloc] initWithKeyframeValues:@[@0, @1, @2] times:@[@0, @1]];
+        } @catch (NSException *exception) {
+            raised = [exception.name isEqualToString:NSInvalidArgumentException];
+        }
+        assert(raised);
     }
     return 0;
 }
