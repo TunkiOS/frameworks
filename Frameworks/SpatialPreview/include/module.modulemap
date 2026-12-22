@@ -1,0 +1,5 @@
+module SpatialPreview {
+    umbrella header "SpatialPreview/SpatialPreview.h"
+    export *
+    module * { export * }
+}
