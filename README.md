@@ -15,7 +15,7 @@ frameworks, and Swift-only frameworks, built for the Darwin ABI.
   product is imported as `<Name>Kit` and reexports the Private module (where
   present), the Objective-C headers, and the Swift implementation. The
   `ObjC` trait, on by default, includes the Objective-C interface on macOS,
-  iOS, and Mac Catalyst (AppKit is macOS only). Disable it when consuming a
+  iOS, and Mac Catalyst (AppKit and QTKit are macOS only). Disable it when consuming a
   product to use its Private module alone.
 - On a Linux host, the package exposes `CoreWLAN` with its portable Private
   module and no external dependencies. QuartzCorePrivate requires CoreGraphics
