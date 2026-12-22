@@ -103,6 +103,9 @@ API_AVAILABLE(ios(2.0)) API_UNAVAILABLE(watchos)
 @property (nullable, nonatomic, readonly, strong) UIImage *currentBackgroundImage;
 @property (nullable, nonatomic, readonly, strong) NSAttributedString *currentAttributedTitle API_AVAILABLE(ios(6.0));
 
+/// The tint, inherited from the superviews unless set; a system button's titles and configuration colors take it.
+@property (null_resettable, nonatomic, strong) UIColor *tintColor API_AVAILABLE(ios(5.0));
+
 @end
 
 @interface UIButton (UIButtonFactories)
