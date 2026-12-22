@@ -210,6 +210,11 @@ What the library must keep to:
   Not written: reordering handlers, section snapshots applied to a data
   source, and transactions.
 - `NSIndexPath`'s `section`, `row` and `item`.
+- `UISegmentedControl`, `UIDatePicker` and `UIPickerView`: segments with
+  titles, images, actions, widths and selection, taps, and the system's
+  sizes; a date picker's date, limits, minute interval, count-down, styles
+  and sizes, drawn as text; a picker view's columns and rows from its data
+  source, selection, row sizes and taps on rows, drawn as titles.
 
 ## Declared, not written
 
@@ -317,8 +322,9 @@ view parts listed above and the compositional layout; `UIRefreshControl` and
 `UIPageControl`, which wait for `UIControl`; and every other class and
 function of UIKit.
 
-Of the controls: `UISegmentedControl`, `UIDatePicker`, `UIPickerView`,
-`UIColorWell` and `UIColorPickerViewController`; menus shown by a control
+Of the controls: `UIColorWell` and `UIColorPickerViewController`; date
+picker wheels and editors, picker views' row views and spinning,
+segmented controls' bar-metrics appearance; menus shown by a control
 or button, context menu and tooltip interactions, pointer effects; a
 button's `titleLabel`, `imageView` and `subtitleLabel`, title shadows,
 symbol configurations, a configuration's subtitle, activity indicator and
@@ -341,7 +347,8 @@ The new UIKitPrivate module contains the portable autoresizing arithmetic used b
 
 It also holds the controls' value logic: event masks and target tables,
 touch tracking, value ranges and stepping, per-state value tables, slider
-geometry, button layout and the button styles' colors.
+geometry, button layout and the button styles' colors, segment widths,
+date limits and intervals, and picker columns.
 
 UIKitPrivate also holds the scroll view's geometry and motion
 (`ScrollGeometry.swift`, `ScrollMotion.swift`), the table's row and section
