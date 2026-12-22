@@ -525,7 +525,24 @@ What the library must keep to:
   `NSNibControlConnector`.
 - `NSDocument`: `presentedItemURL`, `locked` and
   `shouldCloseWindowController:delegate:shouldCloseSelector:contextInfo:`;
-  `printDocument:` and `runPageLayout:` do nothing.
+  `printDocument:` and `runPageLayout:` do nothing. Its activities and file
+  access in order, duplicating, moving, locking and unlocking its file,
+  printing to PDF, the file presenter callbacks, its handoff activity,
+  scripting commands and specifier, and restoring its windows and state;
+  `NSDocumentController`'s Share menu item and archiving.
+- `NSPersistentDocument`: its Core Data context, model and store, reading,
+  writing and reverting through the store.
+- `NSFilePromiseReceiver`, which reads promises from a pasteboard and writes
+  the promised files through their provider.
+- Graphics and services: the bezel, dotted frame and pixel functions, PDF
+  graphics contexts from attributes and rendering intents, paths from glyphs
+  and Core Graphics paths; `NSPDFInfo`, paper sizes by name, print settings
+  and EPS operations; pattern detection, filtering, file contents and file
+  wrappers on pasteboards; `NSOpenGLLayer`, OpenGL pixel format data and
+  pixel buffers; the sharing collaboration and preview item classes;
+  `NSMovie`, `NSPICTImageRep`, `NSSound`'s older channel mapping and type
+  lists, and the older services, interface style, binding and glyph packing
+  functions.
 - `NSFilePromiseProvider`, which writes the file promise types and property
   lists to a pasteboard, and `NSCreateFileContentsPboardType`.
 - `NSImage.SymbolConfiguration`: its factories, laying one configuration over
@@ -654,13 +671,13 @@ follow the system's words but may differ for colours between its steps.
 The accessibility types (`NSAccessibility.Role`
 and the rest) import into Swift as strings here, and the functions keep their
 C names, because there is no `NSAccessibility` namespace for them.
-Printing, page layout and printer panels show nothing and print nothing;
-`NSPICTImageRep`, `NSTableViewDiffableDataSource`, `NSPersistentDocument`, `NSFilePromiseReceiver`,
-`NSMovie`, `NSOpenGLLayer`, `NSPDFInfo`, `NSPDFPanel`,
-`NSTintConfiguration`, `NSMediaLibraryBrowserController` and
-`NSPreviewRepresentingActivityItem` are placeholders, as are the user activity
-and restorable state parts of `NSDocument` and `NSSound`'s older channel
-mapping and type lists.
+Printing, page layout and printer panels show nothing and print nothing; a
+document's versions browser, renaming, moving and sharing panels show nothing,
+and its error sheets are shown as alerts; `NSPersistentDocument` needs the
+program to link Core Data; an `NSFilePromiseReceiver` only receives promises
+made by an `NSFilePromiseProvider` in the same process;
+`NSTableViewDiffableDataSource`, `NSTintConfiguration` and
+`NSMediaLibraryBrowserController` are placeholders.
 And every other class of AppKit.
 
 ## Shared color implementation
