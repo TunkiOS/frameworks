@@ -239,16 +239,36 @@ jobs:
         if: matrix.artifact == 'macos-arm64'
         run: Scripts/test-hitoolbox-events.sh
 
+      - name: Test QTKitPrivate
+        if: matrix.artifact == 'macos-arm64'
+        run: swift test --filter QTKitPrivateTests
+
+      # QTKit is over the SDK's CoreGraphics and AppKit, so it is built in a directory that
+      # doesn't have this repository's.
+      - name: Build QTKit
+        if: startsWith(matrix.artifact, 'macos-')
+        env:
+          FRAMEWORK_TARGET: ${{ matrix.target }}
+        run: |
+          Scripts/build-implemented-framework.sh QTKit .build/qtkit/${{ matrix.artifact }}
+          cp -R .build/qtkit/${{ matrix.artifact }}/*.framework .build/swift-runtime/${{ matrix.artifact }}/
+
+      - name: Test QTKit
+        if: matrix.artifact == 'macos-arm64'
+        run: Scripts/test-qtkit.sh
+
       - name: Test Swift package consumers
         if: matrix.artifact == 'macos-arm64'
         run: Scripts/test-swift-package.sh
 
-      # MobileDevice's libraries are the machine's, for macOS (see Package.swift).
+      # MobileDevice's libraries are the machine's, for macOS, and QTKit is a macOS
+      # framework (see Package.swift).
       - name: Build Swift package for iOS
         if: startsWith(matrix.artifact, 'ios-')
         env:
           PACKAGE_TARGET: ${{ matrix.target }}
           FRAMEWORKS_WITHOUT_MOBILEDEVICE: 1
+          FRAMEWORKS_WITHOUT_QTKIT: 1
         run: |
           sdk=iphoneos
           case "$PACKAGE_TARGET" in *-simulator) sdk=iphonesimulator ;; esac

@@ -44,6 +44,7 @@ let frameworks = [
     Framework(name: "CoreMIDI", hasPrivate: true, usesPlatform: true, hasConstants: true),
     Framework(name: "MobileWiFi", hasPrivate: true, usesPlatform: true),
     Framework(name: "MobileDevice", hasPrivate: true, privateDependencies: [libimobiledevice], objcPlatforms: [.macOS]),
+    Framework(name: "QTKit", hasPrivate: true, hasConstants: true, objcPlatforms: [.macOS]),
     Framework(name: "DeviceCheck", hasPrivate: true, hasConstants: true),
     Framework(name: "CoreTelephony", hasPrivate: true, hasConstants: true),
     Framework(name: "WatchConnectivity", hasPrivate: true, hasConstants: true, objcPlatforms: [.iOS, .macCatalyst]),
@@ -62,6 +63,7 @@ let packageDependencies: [Package.Dependency] = [
 let frameworks = [
     Framework(name: "CoreWLAN", hasPrivate: true),
     Framework(name: "HIToolbox", hasPrivate: true, privateDependencies: [.product(name: "GraphiteCore", package: "Graphite"), .product(name: "GraphiteEvents", package: "Graphite")], privateIsDynamic: true, hasPortableNativeInterface: true),
+    Framework(name: "QTKit", hasPrivate: true),
     Framework(name: "DeviceCheck", hasPrivate: true, hasConstants: true),
     Framework(name: "CoreTelephony", hasPrivate: true, hasConstants: true),
     Framework(name: "WatchConnectivity", hasPrivate: true, hasConstants: true, objcPlatforms: [.iOS, .macCatalyst]),
@@ -209,7 +211,10 @@ targets.append(.testTarget(name: "AppKitPrivateTests", dependencies: ["AppKitPri
 // destinations leave both out.
 let withoutHIToolbox = Context.environment["FRAMEWORKS_WITHOUT_HITOOLBOX"] != nil
 
-for framework in frameworks where !(withoutHIToolbox && framework.name == "HIToolbox") && !(withoutMobileDevice && framework.name == "MobileDevice") {
+// QTKit is a macOS framework, so builds for iOS and Catalyst destinations leave it out.
+let withoutQTKit = Context.environment["FRAMEWORKS_WITHOUT_QTKIT"] != nil
+
+for framework in frameworks where !(withoutHIToolbox && framework.name == "HIToolbox") && !(withoutMobileDevice && framework.name == "MobileDevice") && !(withoutQTKit && framework.name == "QTKit") {
     let name = framework.name
     let directory = "Frameworks/\(name)"
     var umbrellaDependencies: [Target.Dependency] = []
@@ -277,7 +282,7 @@ for framework in frameworks where !(withoutHIToolbox && framework.name == "HIToo
         dependencies: dependencies,
         path: "\(directory)/Sources",
         exclude: clangFiles(in: "\(directory)/Sources") + packageOnlyExclusions(in: "\(directory)/Sources"),
-        swiftSettings: [.swiftLanguageMode(.v5)] + (name == "SpriteKit" ? sdkModuleFlags() : []) + sdkFrameworkModuleFlags(for: framework)
+        swiftSettings: [.swiftLanguageMode(.v5)] + (["SpriteKit", "QTKit"].contains(name) ? sdkModuleFlags() : []) + sdkFrameworkModuleFlags(for: framework)
     ))
     if framework.hasPortableNativeInterface {
         targets.append(.testTarget(
@@ -302,7 +307,7 @@ for framework in frameworks where !(withoutHIToolbox && framework.name == "HIToo
         name: "\(name)Kit",
         dependencies: umbrellaDependencies,
         path: "\(directory)/Kit",
-        swiftSettings: umbrellaSettings + (name == "SpriteKit" ? sdkModuleFlags() : []) + sdkFrameworkModuleFlags(for: framework)
+        swiftSettings: umbrellaSettings + (["SpriteKit", "QTKit"].contains(name) ? sdkModuleFlags() : []) + sdkFrameworkModuleFlags(for: framework)
     ))
     products.append(.library(name: name, targets: ["\(name)Kit"]))
 }

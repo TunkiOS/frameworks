@@ -1,0 +1,4 @@
+module QTKitHeaders {
+    umbrella header "QTKit/QTKit.h"
+    export *
+}
