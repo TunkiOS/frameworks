@@ -1,0 +1,21 @@
+#pragma once
+#include <os/availability.h>
+
+#define kMEFormatReaderExtensionPointName @"com.apple.mediaextension.formatreader"
+#define kMEVideoDecoderExtensionPointName @"com.apple.mediaextension.videodecoder"
+#define kMERAWProcessorExtensionPointName @"com.apple.mediaextension.rawprocessor"
+#define kMEFormatReaderClassImplementationIDKey @"ClassImplementationID"
+#define kMEFormatReaderUTTypeArrayKey @"MTUTTypeArray"
+#define kMEFormatReaderFileNameExtensionArrayKey @"MTFileNameExtensionArray"
+#define kMEFormatReaderSidecarFileNameExtensionArrayKey @"MTSidecarFileNameExtensionArray"
+#define kMEFormatReaderObjectNameKey @"ObjectName"
+#define kMEVideoDecoderClassImplementationIDKey @"ClassImplementationID"
+#define kMEVideoDecoderCodecInfoKey @"CodecInfo"
+#define kMEVideoDecoderCodecTypeKey @"CodecType"
+#define kMEVideoDecoderCodecNameKey @"CodecName"
+#define kMEVideoDecoderObjectNameKey @"ObjectName"
+#define kMERAWProcessorClassImplementationIDKey @"ClassImplementationID"
+#define kMERAWProcessorProcessorInfoKey @"ProcessorInfo"
+#define kMERAWProcessorCodecTypeKey @"CodecType"
+#define kMERAWProcessorCodecNameKey @"CodecName"
+#define kMERAWProcessorObjectNameKey @"ObjectName"

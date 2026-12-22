@@ -1,0 +1,5 @@
+module MediaExtension {
+    umbrella header "MediaExtension/MediaExtension.h"
+    export *
+    module * { export * }
+}
