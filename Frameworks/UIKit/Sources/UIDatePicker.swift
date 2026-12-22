@@ -25,7 +25,7 @@ extension UIDatePicker {
     /// What the picker chooses.
     @objc var datePickerMode: UIDatePicker.Mode {
         get { pickerRecord.mode }
-        set { pickerRecord.mode = newValue; setNeedsDisplay() }
+        set { pickerRecord.mode = newValue; invalidateIntrinsicContentSize(); setNeedsDisplay() }
     }
 
     /// The locale; the current one unless set.
@@ -68,13 +68,13 @@ extension UIDatePicker {
     /// The earliest date.
     @objc var minimumDate: Date? {
         get { pickerRecord.range.minimum.map(Date.init(timeIntervalSinceReferenceDate:)) }
-        set { pickerRecord.range.minimum = newValue?.timeIntervalSinceReferenceDate; setNeedsDisplay() }
+        set { pickerRecord.range.minimum = newValue?.timeIntervalSinceReferenceDate; invalidateIntrinsicContentSize(); setNeedsDisplay() }
     }
 
     /// The latest date.
     @objc var maximumDate: Date? {
         get { pickerRecord.range.maximum.map(Date.init(timeIntervalSinceReferenceDate:)) }
-        set { pickerRecord.range.maximum = newValue?.timeIntervalSinceReferenceDate; setNeedsDisplay() }
+        set { pickerRecord.range.maximum = newValue?.timeIntervalSinceReferenceDate; invalidateIntrinsicContentSize(); setNeedsDisplay() }
     }
 
     /// The count-down length, from 0 to 23:59 in steps of the minute interval.
@@ -96,7 +96,7 @@ extension UIDatePicker {
     /// The style asked for.
     @objc var preferredDatePickerStyle: UIDatePickerStyle {
         get { pickerRecord.preferredStyle }
-        set { pickerRecord.preferredStyle = newValue; setNeedsDisplay() }
+        set { pickerRecord.preferredStyle = newValue; invalidateIntrinsicContentSize(); setNeedsDisplay() }
     }
 
     /// The style shown: compact unless wheels or inline were asked for.
