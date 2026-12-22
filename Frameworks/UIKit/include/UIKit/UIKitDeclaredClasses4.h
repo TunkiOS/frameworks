@@ -21,7 +21,6 @@
 
 @interface UIGraphicsPDFRenderer : UIGraphicsRenderer
 - (id)PDFDataWithActions:(void (^)(void))a0;
-- (id)initWithBounds:(CGRect)a0 format:(id)a1;
 - (BOOL)writePDFToURL:(id)a0 withActions:(void (^)(void))a1 error:(id *)a2;
 @end
 
@@ -186,7 +185,6 @@ NS_REFINED_FOR_SWIFT @interface UIHoverLiftEffect : NSObject <UIHoverEffect>
 @property (nonatomic) NSInteger cameraFlashMode;
 @property (nonatomic, strong) UIView *cameraOverlayView;
 @property (nonatomic) CGAffineTransform cameraViewTransform;
-@property (nonatomic, weak) id<UINavigationControllerDelegate, UIImagePickerControllerDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (nonatomic) NSInteger imageExportPreset;
 @property (copy, nonatomic) NSArray *mediaTypes;
 @property (nonatomic) BOOL showsCameraControls;
@@ -325,7 +323,6 @@ NS_REFINED_FOR_SWIFT @interface UIIndirectScribbleInteraction : NSObject <UIInte
 @interface UILabel (UIKitDeclared) <NSCoding, UIContentSizeCategoryAdjusting, UILetterformAwareAdjusting>
 @property (nonatomic) BOOL adjustsFontForContentSizeCategory;
 @property (nonatomic) NSInteger sizingRule;
-@property (nonatomic, getter=isUserInteractionEnabled) BOOL userInteractionEnabled;
 - (void)encodeWithCoder:(NSCoder *)a0;
 @end
 
