@@ -1,0 +1,5 @@
+module TWAIN {
+    umbrella header "TWAIN/TWAIN.h"
+    export *
+    module * { export * }
+}
