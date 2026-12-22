@@ -18,6 +18,7 @@ func coreTextFont(_ font: NSFont?) -> CTFont {
     } else if name == ".AppleSystemUIFaceHeadline" {
         name = system + "Bold"
     }
+    if var matrix = font.unitTextMatrix { return CTFontCreateWithName(name as CFString, font.pointSize, &matrix) }
     return CTFontCreateWithName(name as CFString, font.pointSize, nil)
 }
 
@@ -200,7 +201,7 @@ private func layout(_ string: NSAttributedString, width: CGFloat, height: CGFloa
 }
 
 /// Draws the underline or strike through of a run, whose top is at `top`: one line, a thicker one, or two, each a whole number of points thick.
-private func rule(_ cg: CGContext, style: Int, color: CGColor, x: CGFloat, top: CGFloat, width: CGFloat, thickness: CGFloat) {
+func rule(_ cg: CGContext, style: Int, color: CGColor, x: CGFloat, top: CGFloat, width: CGFloat, thickness: CGFloat) {
     let kind = style & 0x0f
     let weight = (kind == NSUnderlineStyle.thick.rawValue ? thickness * 2 : thickness).rounded(.up)
     cg.saveGState()
