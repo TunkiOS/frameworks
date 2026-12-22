@@ -68,4 +68,29 @@ NS_ASSUME_NONNULL_BEGIN
 
 @end
 
+@class NSPDFPanel;
+/// Encapsulated PostScript operations, the PDF export panel and the older panel settings.
+@interface NSPrintOperation (NSPrintOperationServices)
+/// An operation that writes part of a view as Encapsulated PostScript into data.
++ (NSPrintOperation *)EPSOperationWithView:(NSView *)view insideRect:(NSRect)rect toData:(NSMutableData *)data printInfo:(NSPrintInfo *)printInfo API_UNAVAILABLE(macCatalyst);
+/// An operation that writes part of a view as Encapsulated PostScript to a file.
++ (NSPrintOperation *)EPSOperationWithView:(NSView *)view insideRect:(NSRect)rect toPath:(NSString *)path printInfo:(NSPrintInfo *)printInfo API_UNAVAILABLE(macCatalyst);
+/// An operation that writes part of a view as Encapsulated PostScript into data, with the shared settings; with no data it writes nowhere.
++ (NSPrintOperation *)EPSOperationWithView:(NSView *)view insideRect:(NSRect)rect toData:(nullable NSMutableData *)data API_UNAVAILABLE(macCatalyst);
+/// The panel shown to export as PDF, made when first asked for.
+@property (strong) NSPDFPanel *PDFPanel API_UNAVAILABLE(macCatalyst);
+/// Sets the print panel's own view.
+- (void)setAccessoryView:(nullable NSView *)view API_UNAVAILABLE(macCatalyst);
+/// The print panel's own view.
+- (nullable NSView *)accessoryView API_UNAVAILABLE(macCatalyst);
+/// Sets the kind of job the print panel shows choices for.
+- (void)setJobStyleHint:(nullable NSString *)hint API_UNAVAILABLE(macCatalyst);
+/// The kind of job the print panel shows choices for.
+- (nullable NSString *)jobStyleHint API_UNAVAILABLE(macCatalyst);
+/// Sets whether both the print panel and the progress panel are shown.
+- (void)setShowPanels:(BOOL)flag API_UNAVAILABLE(macCatalyst);
+/// Whether the print panel is shown.
+- (BOOL)showPanels API_UNAVAILABLE(macCatalyst);
+@end
+
 NS_ASSUME_NONNULL_END
