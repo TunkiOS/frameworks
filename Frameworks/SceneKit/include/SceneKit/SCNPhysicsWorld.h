@@ -47,6 +47,11 @@ __attribute__((visibility("default"))) API_AVAILABLE(macos(10.10))
 - (void)updateCollisionPairs;
 @end
 
+// The names these had before.
+#define SCNPhysicsTestOptionCollisionBitMask SCNPhysicsTestCollisionBitMaskKey
+#define SCNPhysicsTestOptionSearchMode SCNPhysicsTestSearchModeKey
+#define SCNPhysicsTestOptionBackfaceCulling SCNPhysicsTestBackfaceCullingKey
+
 #ifdef __cplusplus
 }
 #endif
