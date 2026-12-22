@@ -2,47 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-NS_SWIFT_NAME(UIScene.OpenURLOptions) @interface UISceneOpenURLOptions : NSObject
-@property (nonatomic, readonly) id annotation;
-@property (nonatomic, readonly) UIEventAttribution *eventAttribution;
-@property (nonatomic, readonly) BOOL openInPlace;
-@property (nonatomic, readonly) NSString *sourceApplication;
-@end
-
-@interface UISceneSession : NSObject <NSSecureCoding>
-@property (copy, nonatomic, readonly) UISceneConfiguration *configuration;
-@property (nonatomic, readonly) NSString *persistentIdentifier;
-@property (nonatomic, readonly) NSString *role;
-@property (nonatomic, readonly) UIScene *scene;
-@property (nonatomic, strong) NSUserActivity *stateRestorationActivity;
-@property (copy, nonatomic) NSDictionary *userInfo;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UISceneSessionActivationRequest : NSObject <NSCopying>
-@property (copy, nonatomic) UISceneActivationRequestOptions *options;
-@property (nonatomic, readonly) NSString *role;
-@property (nonatomic, readonly) UISceneSession *session;
-@property (nonatomic, strong) NSUserActivity *userActivity;
-+ (id)request;
-+ (id)requestWithRole:(id)a0;
-+ (id)requestWithSession:(id)a0;
-@end
-
-@interface UISceneSizeRestrictions : NSObject
-@property (nonatomic) BOOL allowsFullScreen;
-@property (assign, nonatomic) CGSize maximumSize;
-@property (assign, nonatomic) CGSize minimumSize;
-@end
-
-NS_SWIFT_NAME(UIScene.SystemProtectionManager) @interface UISceneSystemProtectionManager : NSObject
-@property (readonly, getter=isUserAuthenticationEnabled) BOOL userAuthenticationEnabled;
-@end
-
-@interface UISceneWindowingBehaviors : NSObject
-@property (nonatomic, getter=isClosable) BOOL closable;
-@property (nonatomic, getter=isMiniaturizable) BOOL miniaturizable;
-@end
-
 NS_SWIFT_NAME(UIWindowScene.WindowingControlStyle) @interface UISceneWindowingControlStyle : NSObject
 @property (class, nonatomic, readonly) UISceneWindowingControlStyle *automaticStyle;
 @property (class, nonatomic, readonly) UISceneWindowingControlStyle *minimalStyle;
@@ -515,35 +474,6 @@ NS_REFINED_FOR_SWIFT @interface UISplitArrangementViewProperties : NSObject <NSC
 - (id)initWithInteractionBehavior:(id)a0 interactionEffect:(id)a1 activationHandler:(void (^)(void))a2;
 @end
 
-@interface UISpringTimingParameters : NSObject <UITimingCurveProvider>
-@property (nonatomic, readonly) CGVector initialVelocity;
-- (id)init;
-- (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithDampingRatio:(double)a0;
-- (id)initWithDampingRatio:(double)a0 initialVelocity:(CGVector)a1;
-- (id)initWithDuration:(double)a0 bounce:(double)a1;
-- (id)initWithDuration:(double)a0 bounce:(double)a1 initialVelocity:(CGVector)a2;
-- (id)initWithMass:(double)a0 stiffness:(double)a1 damping:(double)a2 initialVelocity:(CGVector)a3;
-@end
-
-@interface UIStackView : UIView
-@property (nonatomic) NSInteger alignment;
-@property (copy, nonatomic, readonly) NSArray *arrangedSubviews;
-@property (nonatomic) NSInteger axis;
-@property (nonatomic, getter=isBaselineRelativeArrangement) BOOL baselineRelativeArrangement;
-@property (nonatomic) NSInteger distribution;
-@property (nonatomic, getter=isLayoutMarginsRelativeArrangement) BOOL layoutMarginsRelativeArrangement;
-@property (nonatomic) double spacing;
-- (void)addArrangedSubview:(id)a0;
-- (double)customSpacingAfterView:(id)a0;
-- (id)initWithArrangedSubviews:(id)a0;
-- (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithFrame:(CGRect)a0;
-- (void)insertArrangedSubview:(id)a0 atIndex:(NSUInteger)a1;
-- (void)removeArrangedSubview:(id)a0;
-- (void)setCustomSpacing:(double)a0 afterView:(id)a1;
-@end
-
 @interface UIStandardTextCursorView : UIView <UITextCursorView>
 @end
 
@@ -667,4 +597,98 @@ NS_REFINED_FOR_SWIFT @interface UISymbolEffectCompletionContext : NSObject
 - (void)setTabBarHidden:(BOOL)a0 animated:(BOOL)a1;
 - (void)setTabs:(id)a0 animated:(BOOL)a1;
 - (id)tabForIdentifier:(id)a0;
+@end
+
+NS_SWIFT_NAME(UITabBarController.Sidebar) @interface UITabBarControllerSidebar : NSObject
+@property (nonatomic, strong) UIView *bottomBarView;
+@property (nonatomic, weak) id<UITabBarControllerSidebarDelegate> delegate NS_SWIFT_NAME(delegate);
+@property (copy, nonatomic) id<UIContentConfiguration> footerContentConfiguration NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(footerContentConfiguration);
+@property (copy, nonatomic) id<UIContentConfiguration> headerContentConfiguration NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(headerContentConfiguration);
+@property (assign, nonatomic, getter=isHidden) BOOL hidden;
+@property (assign, nonatomic, readonly) BOOL isAvailable;
+@property (nonatomic, strong) UIDeferredMenuElement *navigationOverflowItems;
+@property (assign, nonatomic) NSInteger preferredLayout;
+@property (assign, nonatomic) NSInteger preferredPlacement;
+- (void)reconfigureItemForTab:(id)a0;
+- (void)scrollToTarget:(id)a0 animated:(BOOL)a1 NS_REFINED_FOR_SWIFT;
+@end
+
+@interface UITabBarItem : UIBarItem <UIPopoverPresentationControllerSourceItem, UISpringLoadedInteractionSupporting>
+@property (copy, nonatomic, readwrite) UIColor *badgeColor;
+@property (copy, nonatomic) NSString *badgeValue;
+@property (copy, nonatomic, readwrite) UITabBarAppearance *scrollEdgeAppearance;
+@property (nonatomic, strong) UIImage *selectedImage;
+@property (copy, nonatomic, readwrite) UITabBarAppearance *standardAppearance;
+@property (assign, nonatomic, readwrite) UIOffset titlePositionAdjustment;
+- (id)badgeTextAttributesForState:(NSUInteger)a0;
+- (id)finishedSelectedImage;
+- (id)finishedUnselectedImage;
+- (id)init;
+- (id)initWithCoder:(NSCoder *)a0;
+- (id)initWithTabBarSystemItem:(NSInteger)a0 tag:(NSInteger)a1;
+- (id)initWithTitle:(id)a0 image:(id)a1 selectedImage:(id)a2;
+- (id)initWithTitle:(id)a0 image:(id)a1 tag:(NSInteger)a2;
+- (void)setBadgeTextAttributes:(id)a0 forState:(NSUInteger)a1;
+- (void)setFinishedSelectedImage:(id)a0 withFinishedUnselectedImage:(id)a1;
+@end
+
+@interface UITabBarItemAppearance : NSObject <NSCopying, NSSecureCoding>
+@property (nonatomic, readonly, strong) UITabBarItemStateAppearance *disabled;
+@property (nonatomic, readonly, strong) UITabBarItemStateAppearance *focused;
+@property (nonatomic, readonly, strong) UITabBarItemStateAppearance *normal;
+@property (nonatomic, readonly, strong) UITabBarItemStateAppearance *selected;
+- (void)configureWithDefaultForStyle:(NSInteger)a0;
+- (id)copy;
+- (id)init;
+- (id)initWithCoder:(NSCoder *)a0;
+- (id)initWithStyle:(NSInteger)a0;
+@end
+
+@interface UITabBarItemStateAppearance : NSObject
+@property (copy, nonatomic, readwrite) UIColor *badgeBackgroundColor;
+@property (assign, nonatomic, readwrite) UIOffset badgePositionAdjustment;
+@property (copy, nonatomic, readwrite) NSDictionary *badgeTextAttributes;
+@property (assign, nonatomic, readwrite) UIOffset badgeTitlePositionAdjustment;
+@property (copy, nonatomic, readwrite) UIColor *iconColor;
+@property (assign, nonatomic, readwrite) UIOffset titlePositionAdjustment;
+@property (copy, nonatomic, readwrite) NSDictionary *titleTextAttributes;
+@end
+
+@interface UITabGroup : UITab
+@property (assign, nonatomic) BOOL allowsReordering;
+@property (copy, nonatomic) NSArray *children;
+@property (assign, nonatomic, getter=isCollapsedByDefault) BOOL collapsedByDefault;
+@property (copy, nonatomic) NSString *defaultChildIdentifier;
+@property (nonatomic, readonly, strong) NSArray *displayOrder;
+@property (copy, nonatomic) NSArray *displayOrderIdentifiers;
+@property (assign, nonatomic) BOOL isSidebarDestination;
+@property (nonatomic, strong) UINavigationController *managingNavigationController;
+@property (nonatomic, strong) UITab *selectedChild;
+@property (copy, nonatomic) NSArray *sidebarActions;
+@property (assign, nonatomic) NSUInteger sidebarAppearance;
+- (id)initWithTitle:(id)a0 image:(id)a1 identifier:(id)a2 children:(id)a3 viewControllerProvider:(void (^)(void))a4;
+- (id)tabForIdentifier:(id)a0;
+@end
+
+@interface UITabSidebarItem : NSObject <NSCopying>
+@property (copy, nonatomic) NSArray *accessories NS_REFINED_FOR_SWIFT;
+@property (nonatomic, readonly, strong) UIAction *action NS_REFINED_FOR_SWIFT;
+@property (copy, nonatomic) UIBackgroundConfiguration *backgroundConfiguration NS_REFINED_FOR_SWIFT;
+@property (nonatomic, readonly, strong) UICellConfigurationState *configurationState NS_REFINED_FOR_SWIFT;
+@property (copy, nonatomic) id<UIContentConfiguration> contentConfiguration NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(contentConfiguration);
+@property (nonatomic, readonly, strong) UITab *tab NS_REFINED_FOR_SWIFT;
++ (id)itemFromRequest:(id)a0 NS_SWIFT_NAME(init(request:));
+- (id)defaultBackgroundConfiguration NS_REFINED_FOR_SWIFT;
+- (id)defaultContentConfiguration NS_REFINED_FOR_SWIFT;
+@end
+
+NS_SWIFT_NAME(UITabSidebarItem.Request) @interface UITabSidebarItemRequest : NSObject
+@property (nonatomic, readonly) UIAction *action NS_REFINED_FOR_SWIFT;
+@property (nonatomic, readonly) UITab *tab NS_REFINED_FOR_SWIFT;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UITabSidebarScrollTarget : NSObject
++ (id)targetForFooter;
++ (id)targetForHeader;
++ (id)targetForTab:(id)a0;
 @end
