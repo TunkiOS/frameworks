@@ -4,6 +4,8 @@
 
 @class MKMapItem;
 
+/// What the user looks at can be a place.
 @interface NSUserActivity(MKMapItem)
+/// The place.
 @property (nonatomic, strong) MKMapItem *mapItem API_AVAILABLE(macos(10.12), tvos(10.0), watchos(3.0));
 @end
