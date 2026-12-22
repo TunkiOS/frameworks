@@ -1,0 +1,5 @@
+module InstallerPlugins {
+    umbrella header "InstallerPlugins/InstallerPlugins.h"
+    export *
+    module * { export * }
+}
