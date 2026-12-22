@@ -67,6 +67,9 @@ extension Movie {
         return try picture(at: time, size: size)
     }
 
+    /// The picture to show now, or nil for a movie with none, or that isn't active.
+    public func shownPicture(size: MovieSize? = nil) -> MoviePicture? { isActive && hasVideo ? try? currentPicture(size: size) : nil }
+
     /// The picture at a time: every track that has one then, the ones in front over those
     /// behind. At the end it is the last there is.
     public func picture(at time: MovieTime, size: MovieSize? = nil, usage: MovieTrack.Usage = .movie) throws -> MoviePicture {
