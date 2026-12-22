@@ -6,9 +6,12 @@
 extern "C" {
 #endif
 
+/// A line that is the shortest way over the earth.
 API_AVAILABLE(macos(10.9), ios(7.0), tvos(9.2), watchos(1.0))
 @interface MKGeodesicPolyline : MKPolyline
+/// Makes one through points of the map.
 + (nonnull instancetype)polylineWithPoints:(nonnull const MKMapPoint *)points count:(NSUInteger)count;
+/// Makes one through places.
 + (nonnull instancetype)polylineWithCoordinates:(nonnull const CLLocationCoordinate2D *)coords count:(NSUInteger)count;
 @end
 
