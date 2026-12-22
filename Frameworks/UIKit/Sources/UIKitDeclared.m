@@ -2394,8 +2394,8 @@ static const char UIKitDeclaredKey_UICollectionViewDiffableDataSource_i_sectionS
 - (id)initWithControlPoint1:(CGPoint)a0 controlPoint2:(CGPoint)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
-@implementation UIDatePicker
-- (void)setDate:(id)a0 animated:(BOOL)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
+@implementation UIDatePicker (UIKitDeclared)
+- (void)encodeWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UIDeferredMenuElement
@@ -3398,14 +3398,11 @@ static const char UIKitDeclaredKey_UIPanGestureRecognizer_i_allowedScrollTypesMa
 @implementation UIPhotoSearchSuggestion
 @end
 
-@implementation UIPickerView
-- (NSInteger)numberOfRowsInComponent:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)reloadAllComponents { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)reloadComponent:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (CGSize)rowSizeForComponent:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)selectRow:(NSInteger)a0 inComponent:(NSInteger)a1 animated:(BOOL)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (NSInteger)selectedRowInComponent:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)viewForRow:(NSInteger)a0 forComponent:(NSInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
+@implementation UIPickerView (UIKitDeclared)
+static const char UIKitDeclaredKey_UIPickerView_i_showsSelectionIndicator;
+- (BOOL)showsSelectionIndicator { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIPickerView_i_showsSelectionIndicator); if (b) [b getValue:&v size:sizeof v]; return v; }
+- (void)setShowsSelectionIndicator:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIPickerView_i_showsSelectionIndicator, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+- (void)encodeWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UIPointerAccessory
@@ -3881,37 +3878,20 @@ static const char UIKitDeclaredKey_UIScrollView_i_transfersVerticalScrollingToPa
 + (id)tokenWithIcon:(id)a0 text:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
-@implementation UISegmentedControl
-- (id)actionForSegmentAtIndex:(NSUInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
+@implementation UISegmentedControl (UIKitDeclared)
+static const char UIKitDeclaredKey_UISegmentedControl_i_segmentedControlStyle;
+- (NSInteger)segmentedControlStyle { NSInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UISegmentedControl_i_segmentedControlStyle); if (b) [b getValue:&v size:sizeof v]; return v; }
+- (void)setSegmentedControlStyle:(NSInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UISegmentedControl_i_segmentedControlStyle, [NSValue valueWithBytes:&v objCType:@encode(NSInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+static const char UIKitDeclaredKey_UISegmentedControl_i_springLoaded;
+- (BOOL)isSpringLoaded { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UISegmentedControl_i_springLoaded); if (b) [b getValue:&v size:sizeof v]; return v; }
+- (void)setSpringLoaded:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UISegmentedControl_i_springLoaded, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 - (id)backgroundImageForState:(NSUInteger)a0 barMetrics:(NSInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (CGSize)contentOffsetForSegmentAtIndex:(NSUInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (UIOffset)contentPositionAdjustmentForSegmentType:(NSInteger)a0 barMetrics:(NSInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (id)dividerImageForLeftSegmentState:(NSUInteger)a0 rightSegmentState:(NSUInteger)a1 barMetrics:(NSInteger)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)imageForSegmentAtIndex:(NSUInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithFrame:(CGRect)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithFrame:(CGRect)a0 actions:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithItems:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)insertSegmentWithAction:(id)a0 atIndex:(NSUInteger)a1 animated:(BOOL)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)insertSegmentWithImage:(id)a0 atIndex:(NSUInteger)a1 animated:(BOOL)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)insertSegmentWithTitle:(id)a0 atIndex:(NSUInteger)a1 animated:(BOOL)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (BOOL)isEnabledForSegmentAtIndex:(NSUInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)removeAllSegments { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)removeSegmentAtIndex:(NSUInteger)a0 animated:(BOOL)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (NSInteger)segmentIndexForActionIdentifier:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setAction:(id)a0 forSegmentAtIndex:(NSUInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
+- (void)encodeWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)setBackgroundImage:(id)a0 forState:(NSUInteger)a1 barMetrics:(NSInteger)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setContentOffset:(CGSize)a0 forSegmentAtIndex:(NSUInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)setContentPositionAdjustment:(UIOffset)a0 forSegmentType:(NSInteger)a1 barMetrics:(NSInteger)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)setDividerImage:(id)a0 forLeftSegmentState:(NSUInteger)a1 rightSegmentState:(NSUInteger)a2 barMetrics:(NSInteger)a3 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setEnabled:(BOOL)a0 forSegmentAtIndex:(NSUInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setImage:(id)a0 forSegmentAtIndex:(NSUInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setTitle:(id)a0 forSegmentAtIndex:(NSUInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setTitleTextAttributes:(id)a0 forState:(NSUInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setWidth:(double)a0 forSegmentAtIndex:(NSUInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)titleForSegmentAtIndex:(NSUInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)titleTextAttributesForState:(NSUInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (double)widthForSegmentAtIndex:(NSUInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UISelectionFeedbackGenerator
