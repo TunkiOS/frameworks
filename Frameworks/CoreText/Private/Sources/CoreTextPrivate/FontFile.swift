@@ -49,6 +49,25 @@ public struct FontFile: Sendable {
         String([24, 16, 8, 0].map { Character(Unicode.Scalar(UInt8(truncatingIfNeeded: tag >> $0))) })
     }
 
+    /// A font file of some tables; nil if there are none.
+    public static func data(_ tables: [(tag: UInt32, bytes: Data)]) -> Data? {
+        guard !tables.isEmpty else { return nil }
+        let tables = tables.sorted { $0.tag < $1.tag }
+        func bytes(_ value: UInt32) -> [UInt8] { withUnsafeBytes(of: value.bigEndian, Array.init) }
+        let isCompact = tables.contains { $0.tag == tag("CFF ") || $0.tag == tag("CFF2") }
+        var file = Data(bytes(isCompact ? tag("OTTO") : 0x10000) + [UInt8(tables.count >> 8), UInt8(tables.count & 0xFF)] + [0, 0, 0, 0, 0, 0])
+        var offset = 12 + tables.count * 16
+        for table in tables {
+            file.append(contentsOf: bytes(table.tag) + bytes(0) + bytes(UInt32(offset)) + bytes(UInt32(table.bytes.count)))
+            offset += (table.bytes.count + 3) & ~3
+        }
+        for table in tables {
+            file.append(table.bytes)
+            file.append(contentsOf: [UInt8](repeating: 0, count: -table.bytes.count & 3))
+        }
+        return file
+    }
+
     private static let versions: Set<UInt32> = [0x0001_0000, tag("OTTO"), tag("true"), tag("typ1")]
 
     /// A face's table directory; nil if it isn't one, or a table is outside the file.
