@@ -1,5 +1,4 @@
 // The constants CloudKit exports, with the values the installed library holds.
-// Written by Scripts/scaffold-framework.py.
 #import <CloudKit/CloudKit.h>
 
 // The frameworks the headers build on.
@@ -18,13 +17,13 @@ const NSUInteger CKQueryOperationMaximumResults = 0;
 NSString *const _Nonnull CKRecordChangedErrorAncestorRecordKey = @"AncestorRecord";
 NSString *const _Nonnull CKRecordChangedErrorClientRecordKey = @"ClientRecord";
 NSString *const _Nonnull CKRecordChangedErrorServerRecordKey = @"ServerRecord";
-const CKRecordFieldKey CKRecordCreationDateKey = @"___createTime";
-const CKRecordFieldKey CKRecordCreatorUserRecordIDKey = @"___createdBy";
-const CKRecordFieldKey CKRecordLastModifiedUserRecordIDKey = @"___modifiedBy";
-const CKRecordFieldKey CKRecordModificationDateKey = @"___modTime";
+const CKRecordFieldKey _Nonnull CKRecordCreationDateKey = @"___createTime";
+const CKRecordFieldKey _Nonnull CKRecordCreatorUserRecordIDKey = @"___createdBy";
+const CKRecordFieldKey _Nonnull CKRecordLastModifiedUserRecordIDKey = @"___modifiedBy";
+const CKRecordFieldKey _Nonnull CKRecordModificationDateKey = @"___modTime";
 NSString *const _Nonnull CKRecordNameZoneWideShare = @"cloudkit.zoneshare";
 const CKRecordFieldKey _Nonnull CKRecordParentKey = @"___parent";
-const CKRecordFieldKey CKRecordRecordIDKey = @"___recordID";
+const CKRecordFieldKey _Nonnull CKRecordRecordIDKey = @"___recordID";
 const CKRecordFieldKey _Nonnull CKRecordShareKey = @"___share";
 const CKRecordType _Nonnull CKRecordTypeShare = @"cloudkit.share";
 const CKRecordType _Nonnull CKRecordTypeUserRecord = @"Users";
