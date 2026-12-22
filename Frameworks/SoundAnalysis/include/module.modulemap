@@ -1,0 +1,5 @@
+module SoundAnalysis {
+    umbrella header "SoundAnalysis/SoundAnalysis.h"
+    export *
+    module * { export * }
+}
