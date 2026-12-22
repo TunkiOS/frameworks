@@ -31,6 +31,11 @@ struct Framework {
 let withoutMobileDevice = Context.environment["FRAMEWORKS_WITHOUT_MOBILEDEVICE"] != nil
 let libimobiledevice: Target.Dependency = .target(name: "CLibimobiledevice")
 
+// CoreTextPrivate's engine, swift-text, uses HarfBuzz, FreeType and FontConfig,
+// C libraries of the machine found with pkg-config. Builds for a target the
+// machine has no such libraries for leave it out (FRAMEWORKS_WITHOUT_CORETEXT).
+let withoutCoreText = Context.environment["FRAMEWORKS_WITHOUT_CORETEXT"] != nil
+
 // The engine under QTKitPrivate, which loads FFmpeg's libraries, found with pkg-config.
 let mediaProducts: [Target.Dependency] = ["MediaCore", "PixelBuffers", "VideoCodec", "AudioCodec", "MediaFiles", "MediaPlayback"]
     .map { .product(name: $0, package: "Media") }
@@ -172,7 +177,9 @@ func coreFoundationHeaderFlags() -> [CSetting] {
 var products: [Product] = [
     .library(name: "FoundationPrivate", targets: ["FoundationPrivate"]),
     .library(name: "CoreGraphicsPrivate", type: .dynamic, targets: ["CoreGraphicsPrivate"]),
-]
+] + (withoutCoreText ? [] : [
+    .library(name: "CoreTextPrivate", type: .dynamic, targets: ["CoreTextPrivate"]),
+])
 var targets: [Target] = [
     .target(name: "CoreGraphicsPrivate", dependencies: [
         .product(name: "Silica", package: "Silica"),
@@ -185,6 +192,19 @@ var targets: [Target] = [
     .testTarget(name: "FoundationPrivateTests", dependencies: ["FoundationPrivate"],
                 path: "Frameworks/Foundation/Private/Tests/FoundationPrivateTests"),
 ]
+// Core Text's logic. The framework itself is built by Scripts/build-implemented-framework.sh:
+// a target named CoreText here would hide the SDK's module from every other target.
+if !withoutCoreText {
+    targets += [
+        .target(name: "CoreTextPrivate", dependencies: [
+            .product(name: "SwiftText", package: "swift-text"),
+            .product(name: "HarfBuzzSwift", package: "swift-harfbuzz"),
+            .product(name: "FontConfig", package: "FontConfig"),
+        ], path: "Frameworks/CoreText/Private/Sources/CoreTextPrivate"),
+        .testTarget(name: "CoreTextPrivateTests", dependencies: ["CoreTextPrivate"],
+                    path: "Frameworks/CoreText/Private/Tests/CoreTextPrivateTests"),
+    ]
+}
 // The standalone Foundation library is being developed in dependency order.
 // Its Private product can be consumed independently of the complete ABI.
 
@@ -360,7 +380,13 @@ let package = Package(
         .package(url: "https://github.com/PureSwift/CoreModel-SQLite.git", from: "0.3.3"),
         // Scrolling physics (velocity, deceleration, rubber band, spring-back) under UIKitPrivate.
         .package(url: "https://github.com/PureSwift/Cacao.git", from: "0.8.2"),
-    ] + (withoutHIToolbox ? [] : [
+    ] + (withoutCoreText ? [] : [
+        // Shapes text, breaks it into lines and sets it in frames, under CoreTextPrivate.
+        .package(url: "https://github.com/PureSwift/swift-text.git", from: "0.1.2"),
+        // Finds glyphs and measures them, and lists the machine's fonts, for the same.
+        .package(url: "https://github.com/PureSwift/swift-harfbuzz.git", from: "0.1.2"),
+        .package(url: "https://github.com/PureSwift/FontConfig.git", from: "2.1.0"),
+    ] as [Package.Dependency]) + (withoutHIToolbox ? [] : [
         .package(url: "https://github.com/PureSwift/Graphite.git", from: "0.1.2", traits: []),
     ] as [Package.Dependency]) + (withoutQTKit ? [] : [
         // Reads, edits, plays and writes QTKit's movies.
