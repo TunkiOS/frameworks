@@ -2,8 +2,8 @@
 
 #import <UIKit/UIKit.h>
 
-@interface UIDeferredMenuElementProvider : NSObject
-+ (id)providerWithElementProvider:(void (^)(void))a0;
+NS_SWIFT_NAME(UIDeferredMenuElement.Provider) @interface UIDeferredMenuElementProvider : NSObject
++ (id)providerWithElementProvider:(void (^)(void))a0 NS_SWIFT_NAME(init(_:));
 @end
 
 @interface UIDevice : NSObject
@@ -104,11 +104,11 @@
 @property (copy, nonatomic, readonly) NSArray *recentDocumentsContentTypes;
 @property (assign, nonatomic) BOOL shouldShowFileExtensions;
 - (void)importDocumentAtURL:(id)a0 nextToDocumentAtURL:(id)a1 mode:(NSUInteger)a2 completionHandler:(void (^)(void))a3;
-- (id)initForOpeningContentTypes:(id)a0;
+- (id)initForOpeningContentTypes:(id)a0 NS_SWIFT_NAME(init(forOpening:));
 - (id)initForOpeningFilesWithContentTypes:(id)a0;
 - (void)renameDocumentAtURL:(id)a0 proposedName:(id)a1 completionHandler:(void (^)(void))a2;
 - (void)revealDocumentAtURL:(id)a0 importIfNeeded:(BOOL)a1 completion:(void (^)(void))a2;
-- (id)transitionControllerForDocumentAtURL:(id)a0;
+- (id)transitionControllerForDocumentAtURL:(id)a0 NS_SWIFT_NAME(transitionController(forDocumentAt:));
 - (id)transitionControllerForDocumentURL:(id)a0;
 @end
 
@@ -183,8 +183,8 @@
 - (void)openDocumentWithCompletionHandler:(void (^)(void))a0;
 @end
 
-@interface UIDocumentViewControllerLaunchOptions : NSObject
-@property (nonatomic, strong) UIBackgroundConfiguration *background;
+NS_SWIFT_NAME(UIDocumentViewController.LaunchOptions) @interface UIDocumentViewControllerLaunchOptions : NSObject
+@property (nonatomic, strong) UIBackgroundConfiguration *background NS_REFINED_FOR_SWIFT;
 @property (nonatomic, strong) UIView *backgroundAccessoryView;
 @property (nonatomic, strong) UIDocumentBrowserViewController *browserViewController;
 @property (nonatomic, strong) UIView *documentTargetView;
@@ -294,10 +294,10 @@
 @end
 
 @interface UIEditMenuConfiguration : NSObject
-@property (copy, nonatomic, readonly) id<NSCopying> identifier NS_SWIFT_NAME(identifier);
+@property (copy, nonatomic, readonly) id<NSCopying> identifier NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(identifier);
 @property (assign, nonatomic) NSInteger preferredArrowDirection;
 @property (assign, nonatomic, readonly) CGPoint sourcePoint;
-+ (id)configurationWithIdentifier:(id)a0 sourcePoint:(CGPoint)a1;
++ (id)configurationWithIdentifier:(id)a0 sourcePoint:(CGPoint)a1 NS_REFINED_FOR_SWIFT;
 @end
 
 @interface UIEditMenuInteraction : NSObject <UIInteraction>
@@ -341,13 +341,13 @@
 + (id)dragField;
 + (id)electricField;
 + (id)fieldWithEvaluationBlock:(void (^)(void))a0;
-+ (id)linearGravityFieldWithVector:(CGVector)a0;
++ (id)linearGravityFieldWithVector:(CGVector)a0 NS_SWIFT_NAME(linearGravityField(direction:));
 + (id)magneticField;
-+ (id)noiseFieldWithSmoothness:(double)a0 animationSpeed:(double)a1;
-+ (id)radialGravityFieldWithPosition:(CGPoint)a0;
++ (id)noiseFieldWithSmoothness:(double)a0 animationSpeed:(double)a1 NS_SWIFT_NAME(noiseField(smoothness:animationSpeed:));
++ (id)radialGravityFieldWithPosition:(CGPoint)a0 NS_SWIFT_NAME(radialGravityField(position:));
 + (id)springField;
-+ (id)turbulenceFieldWithSmoothness:(double)a0 animationSpeed:(double)a1;
-+ (id)velocityFieldWithVector:(CGVector)a0;
++ (id)turbulenceFieldWithSmoothness:(double)a0 animationSpeed:(double)a1 NS_SWIFT_NAME(turbulenceField(smoothness:animationSpeed:));
++ (id)velocityFieldWithVector:(CGVector)a0 NS_SWIFT_NAME(velocityField(direction:));
 + (id)vortexField;
 - (void)addItem:(id)a0;
 - (void)removeItem:(id)a0;
@@ -364,7 +364,7 @@
 - (void)findNext;
 - (void)findPrevious;
 - (id)initWithSessionDelegate:(id)a0;
-- (void)presentFindNavigatorShowingReplace:(BOOL)a0;
+- (void)presentFindNavigatorShowingReplace:(BOOL)a0 NS_SWIFT_NAME(presentFindNavigator(showingReplace:));
 - (void)updateResultCount;
 @end
 
@@ -377,9 +377,9 @@
 @property (nonatomic, readonly) BOOL supportsReplacement;
 - (void)highlightNextResultInDirection:(NSInteger)a0;
 - (void)invalidateFoundResults;
-- (void)performSearchWithQuery:(id)a0 options:(id)a1;
-- (void)performSingleReplacementWithSearchQuery:(id)a0 replacementString:(id)a1 options:(id)a2;
-- (void)replaceAllInstancesOfSearchQuery:(id)a0 withReplacementString:(id)a1 options:(id)a2;
+- (void)performSearchWithQuery:(id)a0 options:(id)a1 NS_SWIFT_NAME(performSearch(query:options:));
+- (void)performSingleReplacementWithSearchQuery:(id)a0 replacementString:(id)a1 options:(id)a2 NS_SWIFT_NAME(performSingleReplacement(query:replacementString:options:));
+- (void)replaceAllInstancesOfSearchQuery:(id)a0 withReplacementString:(id)a1 options:(id)a2 NS_SWIFT_NAME(replaceAll(searchQuery:replacementString:options:));
 @end
 
 @interface UIFocusAnimationCoordinator : NSObject
@@ -444,7 +444,7 @@
 
 @interface UIFocusSystem : NSObject
 @property (nonatomic, readonly, weak) id<UIFocusItem> focusedItem NS_SWIFT_NAME(focusedItem);
-+ (BOOL)environment:(id)a0 containsEnvironment:(id)a1;
++ (BOOL)environment:(id)a0 containsEnvironment:(id)a1 NS_REFINED_FOR_SWIFT;
 + (id)focusSystemForEnvironment:(id)a0;
 - (void)requestFocusUpdateToEnvironment:(id)a0;
 - (void)updateFocusIfNeeded;
@@ -495,8 +495,8 @@
 - (id)scaledFontForFont:(id)a0 compatibleWithTraitCollection:(id)a1;
 - (id)scaledFontForFont:(id)a0 maximumPointSize:(double)a1;
 - (id)scaledFontForFont:(id)a0 maximumPointSize:(double)a1 compatibleWithTraitCollection:(id)a2;
-- (double)scaledValueForValue:(double)a0;
-- (double)scaledValueForValue:(double)a0 compatibleWithTraitCollection:(id)a1;
+- (double)scaledValueForValue:(double)a0 NS_SWIFT_NAME(scaledValue(for:));
+- (double)scaledValueForValue:(double)a0 compatibleWithTraitCollection:(id)a1 NS_SWIFT_NAME(scaledValue(for:compatibleWith:));
 @end
 
 @interface UIFontPickerViewController : UIViewController
@@ -506,7 +506,7 @@
 - (id)initWithConfiguration:(id)a0;
 @end
 
-@interface UIFontPickerViewControllerConfiguration : NSObject <NSCopying>
+NS_SWIFT_NAME(UIFontPickerViewController.Configuration) @interface UIFontPickerViewControllerConfiguration : NSObject <NSCopying>
 @property (nonatomic) BOOL displayUsingSystemFont;
 @property (copy, nonatomic) NSPredicate *filteredLanguagesPredicate;
 @property (nonatomic) unsigned int filteredTraits;
@@ -537,7 +537,7 @@
 @interface UIGlassEffect : UIVisualEffect
 @property (nonatomic, getter=isInteractive) BOOL interactive;
 @property (copy, nonatomic) UIColor *tintColor;
-+ (id)effectWithStyle:(NSInteger)a0;
++ (id)effectWithStyle:(NSInteger)a0 NS_SWIFT_NAME(init(style:));
 @end
 
 @interface UIGraphicsImageRenderer (UIKitDeclared)
@@ -548,7 +548,7 @@
 @interface UIGraphicsImageRendererFormat (UIKitDeclared)
 @property (nonatomic) BOOL prefersExtendedRange;
 @property (assign, nonatomic, readonly) BOOL supportsHighDynamicRange;
-+ (id)formatForTraitCollection:(id)a0;
++ (id)formatForTraitCollection:(id)a0 NS_SWIFT_NAME(init(for:));
 @end
 
 @interface UIGraphicsPDFRenderer : UIGraphicsRenderer
@@ -604,6 +604,6 @@
 - (id)initWithUpdateHandler:(void (^)(void))a0;
 @end
 
-@interface UIHingeInteractionUpdate : NSObject <NSCopying>
+NS_SWIFT_NAME(UIHingeInteraction.Update) @interface UIHingeInteractionUpdate : NSObject <NSCopying>
 @property (copy, nonatomic, readonly) UIHinge *hinge;
 @end
