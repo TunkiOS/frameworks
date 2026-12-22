@@ -2169,8 +2169,8 @@ extension AppKit::NSImage : Swift::_ExpressibleByImageLiteral {
 public typealias _ImageLiteralType = AppKit::NSImage
 @available(macOS 14.0, *)
 extension AppKit::NSMenuItemBadge {
-  /// The text the badge shows: its own string for a badge made with one; otherwise its count,
-  /// worded for its type ("2 updates", "4 new", "1 alert"), or nil when the count is 0.
+  /// The text the badge shows: its own string for a badge made with one (nil when empty);
+  /// otherwise its count, worded for its type ("2 updates", "4 new", "1 alert"), or nil below 1.
   @objc dynamic public var stringValue: Swift::String? {
     @objc get { menuItemBadgeText(self) }
   }
@@ -2183,7 +2183,7 @@ extension AppKit::NSMenuItemBadge : Swift::Codable {
     if archive.isText, let text = archive.stringValue {
       self.init(string: text)
     } else {
-      self.init(count: archive.itemCount, type: archive.type)
+      self.init(_compatReplacedBy: countedBadge(archive.itemCount, archive.type))
     }
   }
   /// Archives the badge under the keys `init(from:)` reads: its count, type and own string.
@@ -5110,9 +5110,9 @@ extension AppKit::NSMenu {
   /// with the template image if there is one; the handler runs when the selection changes.
   public static func palette(colors: [AppKit::NSColor], titles: [Swift::String] = [], template: AppKit::NSImage? = nil, onSelectionChange: ((AppKit::NSMenu) -> Swift::Void)? = nil) -> AppKit::NSMenu {
     if let template {
-      return paletteMenu(with: colors, titles: titles, templateImage: template, selectionHandler: onSelectionChange)
+      return __paletteMenu(with: colors, titles: titles, templateImage: template, selectionHandler: onSelectionChange)
     }
-    return paletteMenu(with: colors, titles: titles, selectionHandler: onSelectionChange)
+    return __paletteMenu(with: colors, titles: titles, selectionHandler: onSelectionChange)
   }
 }
 @available(macOS 10.12.2, *)
@@ -6438,16 +6438,13 @@ func attributeKeyPathOnly<T>() -> T {
 /// Whether text added after an adaptive image glyph takes the attribute.
 nonisolated(unsafe) var adaptiveImageGlyphInheritedByAddedText = false
 
-/// The text of a menu item badge: see `NSMenuItemBadge.stringValue`.
+/// The text of a menu item badge: see `NSMenuItemBadge.stringValue`. The Objective-C class
+/// works it out when the badge is made and keeps it as `_compatBadgeText`.
 @available(macOS 14.0, *)
 func menuItemBadgeText(_ badge: NSMenuItemBadge) -> String? {
-  let count = badge.itemCount
-  switch badge.type {
-  case .updates: return count == 0 ? nil : count == 1 ? "1 update" : "\(count) updates"
-  case .newItems: return count == 0 ? nil : "\(count) new"
-  case .alerts: return count == 0 ? nil : count == 1 ? "1 alert" : "\(count) alerts"
-  default: return count == 0 ? menuItemBadgeOwnString(badge) : "\(count)"
-  }
+  let selector = Selector(("_compatBadgeText"))
+  guard badge.responds(to: selector) else { return nil }
+  return badge.perform(selector)?.takeUnretainedValue() as? String
 }
 
 /// The string a badge was made with, which its Objective-C class keeps as `customString`:
