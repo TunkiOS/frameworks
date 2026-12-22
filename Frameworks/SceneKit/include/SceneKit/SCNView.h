@@ -45,6 +45,11 @@ __attribute__((visibility("default")))
 @property (retain, nonatomic, nullable) NSOpenGLPixelFormat *pixelFormat API_DEPRECATED("No longer supported.", macos(10.8, 10.14));
 @end
 
+// The names these had before.
+#define SCNViewOptionPreferredRenderingAPI SCNPreferredRenderingAPIKey
+#define SCNViewOptionPreferredDevice SCNPreferredDeviceKey
+#define SCNViewOptionPreferLowPowerDevice SCNPreferLowPowerDeviceKey
+
 #ifdef __cplusplus
 }
 #endif
