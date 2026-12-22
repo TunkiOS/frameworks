@@ -54,10 +54,37 @@ audio nodes, reference nodes, `.sks` loading and `SKRenderer` run on swift-sprit
   definitions by weight; `AtlasBuilder` packs named images onto one sheet;
   `NoiseTexture` makes noise textures; `SceneFileReader` reads `.sks` files.
 - `SKTileMapNode` keeps its cells and reconfigures the engine's `TileMap` in place when a new
-  tile definition appears. Maps loaded from a `.sks` file draw their cells, but
-  the groups and definitions behind them are not exposed by the engine's reader,
-  so `tileGroup(atColumn:row:)` is nil for them and `SKTileSet(named:)` restores
-  only a tile set's name and layout.
+  tile definition appears. Maps loaded from a `.sks` file keep the tile set they
+  carry: `tileSet` has its groups, rules and definitions (names, adjacency,
+  placement weights, user data, normal maps, default group and tile size), and
+  `tileGroup(atColumn:row:)` and `tileDefinition(atColumn:row:)` give each cell's
+  objects; the archived `enableAutomapping` is restored. A definition shared by
+  groups stays one object.
+- `SKTileSet(named:)` reads every `.sks` file in the main bundle and takes the first
+  whose root is a tile set of that name (the file's name does not matter);
+  `SKTileSet(from:)` reads a file whose root is a tile set. Files holding an array
+  of sets are not read, as observed with the system on macOS 27; a scene that names
+  its tile set still falls back to them. A set made from groups suggests its first
+  definition's size as `defaultTileSize`.
+- Named lookups (`SKTexture(imageNamed:)`, `SKTextureAtlas(named:)`, tile sets) find
+  resources as observed with the system on macOS 27, through the engine's
+  `ResourceLocator`: with or without an extension (png, jpg, tiff and the other
+  image types), a path below the resource folder but no search of subfolders,
+  letter case as written, and the display scale's `@2x`/`@3x` variant first. An
+  image's size in points is its pixels divided by the scale its name declares.
+  Images inside compiled atlases are found by name too; asset catalog images are
+  read through `NSImage`/`UIImage` when the bundle has an `Assets.car`; a name that
+  finds nothing gives the 128-point placeholder image, and `SKTexture()` has a zero size.
+- Textures made from a name read their file only when first needed (drawn,
+  measured, preloaded, or turned into an image), through the engine's `LazyImage`;
+  every texture of one file shares the image the first one read.
+- `SKTextureAtlas(named:)` reads compiled `.atlasc` folders only (a loose `.atlas`
+  folder is not found, as with the system), keeps a found atlas for its name, and
+  lists `textureNames` as the atlas does, with extensions and scale suffixes.
+  `textureNamed(_:)` takes a listed name as it is, or a name without extension or
+  scale suffix, choosing the display scale's variant. Its textures are parts of the
+  atlas's sheets (rotated or trimmed images are cut out). Preloading reads the
+  images; a name that finds no atlas gives an empty one and no error.
 - `SKVideoNode` and `SKAudioNode` use the engine's nodes; `SKHostedScene` gives
   its scene AVPlayer and AVAudioPlayer outputs. `SKAudioNode(avAudioNode:)` keeps
   the node but does not play through it, and `SKScene.audioEngine` is still a stub.
@@ -160,7 +187,8 @@ audio nodes, reference nodes, `.sks` loading and `SKRenderer` run on swift-sprit
 `Package.swift` builds on swift-sprite's `master`, which has the engine pieces
 this needs (node `retainedOwner`, which keeps wrappers alive while a node is in a tree,
 `TileMap.reconfigure`, the tree hook, `ScenePresenter`, `Transition`, hit
-routing).
+routing, the archived tile set details and `SpriteKitTileMap`, `ResourceLocator`,
+`LazyImage` and `ImageCache`).
 
 ## Verification
 
@@ -248,7 +276,10 @@ public API (150 points to the meter; see `PhysicsUnits`). Known gaps:
   sound's length but plays nothing. `SKNode.action(forKey:)` returns an action
   whose speed includes any retiming of the one that was run.
 - The undocumented exports named above.
-- Lazy textures and a resource locator in the engine.
+- `NSCoding` for textures, atlases and the tile classes: `initWithCoder:` and
+  `encodeWithCoder:` keep nothing yet (archives are read through the engine's reader).
+- A scene whose tile set cannot be found fails to load, where the system loads the map
+  with an empty tile set.
 - Perry's provider still carries its own engine; moving it onto
   `SpriteKitPrivate` and swift-sprite is a separate Perry change.
 

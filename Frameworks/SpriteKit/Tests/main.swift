@@ -947,38 +947,222 @@ func contentSolidTexture(_ red: UInt8, _ green: UInt8, _ blue: UInt8, size: Int 
     return SKTexture(data: Data(bytes), size: CGSize(width: size, height: size), flipped: true)
 }
 
-// Texture atlases: a `.atlas` folder in the app's resources and a dictionary of images.
+// Texture atlases: a compiled `.atlasc` folder in the app's resources, as Xcode's TextureAtlas tool
+// writes one, and a dictionary of images. Expectations observed on macOS 27 with the system's SpriteKit.
+func contentDisplayScale() -> Int {
+    var count: UInt32 = 0
+    CGGetActiveDisplayList(0, nil, &count)
+    var displays = [CGDirectDisplayID](repeating: 0, count: Int(count))
+    CGGetActiveDisplayList(count, &displays, &count)
+    let scales = displays.compactMap { CGDisplayCopyDisplayMode($0).map { Int((Double($0.pixelWidth) / Double(max($0.width, 1))).rounded()) } }
+    return max(scales.max() ?? 1, 1)
+}
+
+/// PNG data of RGBA pixels.
+func contentPNG(rgba bytes: [UInt8], width: Int, height: Int) -> Data {
+    let image = CGImage(width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: width * 4, space: CGColorSpaceCreateDeviceRGB(),
+                        bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue), provider: CGDataProvider(data: Data(bytes) as CFData)!, decode: nil, shouldInterpolate: false, intent: .defaultIntent)!
+    let data = NSMutableData()
+    let destination = CGImageDestinationCreateWithData(data, UTType.png.identifier as CFString, 1, nil)!
+    CGImageDestinationAddImage(destination, image, nil)
+    precondition(CGImageDestinationFinalize(destination))
+    return data as Data
+}
+
 do {
-    let folder = Bundle.main.bundleURL.appendingPathComponent("SKContentTest.atlas")
-    try? FileManager.default.removeItem(at: folder)
-    try! FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-    try! contentPNG(width: 4, height: 2, red: 255, green: 0, blue: 0).write(to: folder.appendingPathComponent("red.png"))
-    try! contentPNG(width: 3, height: 3, red: 0, green: 0, blue: 255).write(to: folder.appendingPathComponent("blue.png"))
-    try! contentPNG(width: 6, height: 6, red: 0, green: 255, blue: 0).write(to: folder.appendingPathComponent("green@2x.png"))
-    defer { try? FileManager.default.removeItem(at: folder) }
+    let folder = Bundle.main.bundleURL.appendingPathComponent("SKContentTest.atlasc")
+    let loose = Bundle.main.bundleURL.appendingPathComponent("SKContentLoose.atlas")
+    for url in [folder, loose] {
+        try? FileManager.default.removeItem(at: url)
+        try! FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+    }
+    defer { try? FileManager.default.removeItem(at: folder); try? FileManager.default.removeItem(at: loose) }
+    try! contentPNG(width: 4, height: 2, red: 255, green: 0, blue: 0).write(to: loose.appendingPathComponent("red.png"))
+    // Page 1: red 4x2 at (1, 1) and blue 3x3 at (1, 4) on an 8x8 sheet; page 1@2x: green 6x6 at (1, 1).
+    func paint(_ bytes: inout [UInt8], _ x0: Int, _ y0: Int, _ w: Int, _ h: Int, _ rgb: [UInt8]) {
+        for y in y0..<y0 + h { for x in x0..<x0 + w { bytes.replaceSubrange((y * 8 + x) * 4 ..< (y * 8 + x) * 4 + 4, with: rgb + [255]) } }
+    }
+    var sheet = [UInt8](repeating: 0, count: 8 * 8 * 4)
+    paint(&sheet, 1, 1, 4, 2, [255, 0, 0])
+    paint(&sheet, 1, 4, 3, 3, [0, 0, 255])
+    var double = [UInt8](repeating: 0, count: 8 * 8 * 4)
+    paint(&double, 1, 1, 6, 6, [0, 255, 0])
+    try! contentPNG(rgba: sheet, width: 8, height: 8).write(to: folder.appendingPathComponent("SKContentTest.1.png"))
+    try! contentPNG(rgba: double, width: 8, height: 8).write(to: folder.appendingPathComponent("SKContentTest.1@2x.png"))
+    func subimage(_ name: String, _ rect: String, _ size: String) -> [String: Any] {
+        ["name": name, "textureRect": rect, "textureRotated": false, "spriteOffset": "{0, 0}", "spriteSourceSize": size]
+    }
+    let description: [String: Any] = ["format": "APPL", "version": 1, "images": [
+        ["path": "SKContentTest.1.png", "size": "{8, 8}", "subimages": [subimage("red.png", "{{1, 1}, {4, 2}}", "{4, 2}"), subimage("blue.png", "{{1, 4}, {3, 3}}", "{3, 3}")]],
+        ["path": "SKContentTest.1@2x.png", "size": "{8, 8}", "subimages": [subimage("green@2x.png", "{{1, 1}, {6, 6}}", "{6, 6}")]],
+    ]]
+    try! PropertyListSerialization.data(fromPropertyList: description, format: .binary, options: 0).write(to: folder.appendingPathComponent("SKContentTest.plist"))
+
     let atlas = SKTextureAtlas(named: "SKContentTest")
-    precondition(atlas.textureNames.sorted() == ["blue", "green", "red"], "\(atlas.textureNames)")
-    precondition(atlas.textureNamed("red").size() == CGSize(width: 4, height: 2))
+    // The names keep their extensions and scale suffixes; a found atlas is given again for its name.
+    precondition(atlas.textureNames.sorted() == ["blue.png", "green@2x.png", "red.png"], "\(atlas.textureNames)")
+    precondition(SKTextureAtlas(named: "SKContentTest") === atlas && SKTextureAtlas(named: "SKContentTest.atlasc").textureNames.count == 3)
+    precondition(atlas.textureNamed("red").size() == CGSize(width: 4, height: 2) && atlas.textureNamed("red.png").size() == CGSize(width: 4, height: 2))
     precondition(atlas.textureNamed("blue").size() == CGSize(width: 3, height: 3))
+    // A texture is part of its sheet, its rectangle from the bottom left.
+    precondition(atlas.textureNamed("red").textureRect() == CGRect(x: 0.125, y: 0.625, width: 0.5, height: 0.25), "\(atlas.textureNamed("red").textureRect())")
     precondition(contentPixel(atlas.textureNamed("red"), 3, 1) == [255, 0, 0, 255])
     precondition(contentPixel(atlas.textureNamed("blue"), 1, 1) == [0, 0, 255, 255])
-    precondition(contentPixel(atlas.textureNamed("green"), 5, 5) == [0, 255, 0, 255])
+    // An image of scale 2 is half as large in points as in pixels.
+    precondition(atlas.textureNamed("green").size() == CGSize(width: 3, height: 3) && contentPixel(atlas.textureNamed("green@2x.png"), 5, 5) == [0, 255, 0, 255])
     // A name the atlas does not hold gives the placeholder image.
     precondition(atlas.textureNamed("missing").size() == CGSize(width: 128, height: 128))
-    precondition(SKTextureAtlas(named: "NoSuchAtlas").textureNames.isEmpty)
+    // Loose `.atlas` folders are not read, and a name that finds nothing gives a new empty atlas.
+    precondition(SKTextureAtlas(named: "SKContentLoose").textureNames.isEmpty && SKTextureAtlas(named: "NoSuchAtlas").textureNames.isEmpty)
+    precondition(SKTextureAtlas(named: "NoSuchAtlas") !== SKTextureAtlas(named: "NoSuchAtlas"))
+    // Images inside compiled atlases are found by name as textures too.
+    precondition(SKTexture(imageNamed: "blue").size() == CGSize(width: 3, height: 3) && contentPixel(SKTexture(imageNamed: "blue"), 1, 1) == [0, 0, 255, 255])
+    precondition(SKTexture(imageNamed: "red.png").textureRect() == CGRect(x: 0.125, y: 0.625, width: 0.5, height: 0.25))
     var preloaded = false
     atlas.preload { preloaded = true }
     precondition(preloaded)
     var preloadError: Error?
     var preloadedAtlases: [SKTextureAtlas] = []
     SKTextureAtlas.preloadTextureAtlasesNamed(["SKContentTest", "NoSuchAtlas"]) { error, atlases in preloadError = error; preloadedAtlases = atlases }
-    precondition(preloadError != nil && preloadedAtlases.count == 1)
+    // A name that finds no atlas still gives one, and no error.
+    precondition(preloadError == nil && preloadedAtlases.count == 2 && preloadedAtlases[0] === atlas && preloadedAtlases[1].textureNames.isEmpty)
 
     let image = NSImage(data: contentPNG(width: 5, height: 5, red: 9, green: 8, blue: 7))!
-    let made = SKTextureAtlas(dictionary: ["five": image, "file": folder.appendingPathComponent("red.png")])
-    precondition(made.textureNames == ["file", "five"])
-    precondition(made.textureNamed("file").size() == CGSize(width: 4, height: 2))
+    let made = SKTextureAtlas(dictionary: ["five": image, "file.png": loose.appendingPathComponent("red.png")])
+    precondition(made.textureNames == ["file.png", "five"])
+    precondition(made.textureNamed("file").size() == CGSize(width: 4, height: 2) && made.textureNamed("file.png").size() == CGSize(width: 4, height: 2))
     precondition(made.textureNamed("five").size().width >= 5)
+}
+
+// Named images: found with or without an extension, at the display's scale, read when first needed.
+// Observed on macOS 27 with the system's SKTexture(imageNamed:).
+do {
+    let resources = Bundle.main.bundleURL
+    let names = ["SKContentPlain.png", "SKContentBoth.png", "SKContentBoth@2x.png", "SKContentOnly3x@3x.png", "SKContentLazy.png", "SKContentSub/SKContentInner.png"]
+    try? FileManager.default.createDirectory(at: resources.appendingPathComponent("SKContentSub"), withIntermediateDirectories: true)
+    defer {
+        for name in names { try? FileManager.default.removeItem(at: resources.appendingPathComponent(name)) }
+        try? FileManager.default.removeItem(at: resources.appendingPathComponent("SKContentSub"))
+    }
+    try! contentPNG(width: 10, height: 10, red: 255, green: 0, blue: 0).write(to: resources.appendingPathComponent(names[0]))
+    try! contentPNG(width: 10, height: 10, red: 255, green: 0, blue: 0).write(to: resources.appendingPathComponent(names[1]))
+    try! contentPNG(width: 20, height: 20, red: 0, green: 255, blue: 0).write(to: resources.appendingPathComponent(names[2]))
+    try! contentPNG(width: 30, height: 30, red: 0, green: 0, blue: 255).write(to: resources.appendingPathComponent(names[3]))
+    try! contentPNG(width: 3, height: 3, red: 255, green: 0, blue: 0).write(to: resources.appendingPathComponent(names[4]))
+    try! contentPNG(width: 5, height: 5, red: 255, green: 255, blue: 255).write(to: resources.appendingPathComponent(names[5]))
+    precondition(SKTexture(imageNamed: "SKContentPlain").size() == CGSize(width: 10, height: 10) && SKTexture(imageNamed: "SKContentPlain.png").size() == CGSize(width: 10, height: 10))
+    let scale = contentDisplayScale()
+    let both = SKTexture(imageNamed: "SKContentBoth")
+    precondition(both.size() == CGSize(width: 10, height: 10) && both.cgImage().width == (scale >= 2 ? 20 : 10), "\(both.size()) \(both.cgImage().width)")
+    precondition(SKTexture(imageNamed: "SKContentBoth@2x").cgImage().width == 20 && SKTexture(imageNamed: "SKContentBoth@2x").size() == CGSize(width: 10, height: 10))
+    precondition(SKTexture(imageNamed: "SKContentOnly3x").size() == CGSize(width: 10, height: 10))
+    // Paths below the resources are followed; subfolders are not searched, and letter case counts.
+    precondition(SKTexture(imageNamed: "SKContentSub/SKContentInner").size() == CGSize(width: 5, height: 5))
+    precondition(SKTexture(imageNamed: "SKContentInner").size() == CGSize(width: 128, height: 128))
+    precondition(SKTexture(imageNamed: "SKCONTENTPLAIN").size() == CGSize(width: 128, height: 128))
+    precondition(SKTexture().size() == .zero)
+    // The file is read when first needed, not when the texture is made, and textures of a file share
+    // the image the first one read.
+    let lazy = SKTexture(imageNamed: "SKContentLazy")
+    precondition(lazy.textureRect() == CGRect(x: 0, y: 0, width: 1, height: 1))
+    try! contentPNG(width: 7, height: 7, red: 0, green: 255, blue: 0).write(to: resources.appendingPathComponent(names[4]))
+    precondition(lazy.size() == CGSize(width: 7, height: 7))
+    try! contentPNG(width: 3, height: 3, red: 255, green: 0, blue: 0).write(to: resources.appendingPathComponent(names[4]))
+    precondition(SKTexture(imageNamed: "SKContentLazy.png").size() == CGSize(width: 7, height: 7))
+    var done = false
+    SKTexture(imageNamed: "SKContentPlain").preload { done = true }
+    precondition(done)
+}
+
+// Tile sets in archives keep their groups, rules and definitions, as the system restores them
+// (observed on macOS 27 with archives written by NSKeyedArchiver).
+do {
+    func uid(_ value: Int) -> [String: Int] { ["CF$UID": value] }
+    func classInfo(_ name: String) -> [String: Any] { ["$classname": name, "$classes": [name, "NSObject"]] }
+    /// The objects of a keyed archive, the root second.
+    final class Objects {
+        var list: [Any] = ["$null", "root"]
+        func add(_ object: Any) -> [String: Int] { list.append(object); return ["CF$UID": list.count - 1] }
+    }
+    /// An archive whose root `root` makes, adding the objects it refers to.
+    func archive(_ root: (Objects) -> Any) -> Data {
+        let objects = Objects()
+        objects.list[1] = root(objects)
+        return try! PropertyListSerialization.data(fromPropertyList: ["$archiver": "NSKeyedArchiver", "$version": 100_000, "$top": ["root": uid(1)], "$objects": objects.list] as [String: Any], format: .binary, options: 0)
+    }
+    /// Adds a tile set called `name`: group "meadow" with rule "edge" (up) of grass and flowers, and an unnamed
+    /// group of grass; meadow is the default group.
+    func addSet(_ objects: Objects, name: String) -> Any {
+        let array = objects.add(classInfo("NSArray"))
+        let texture = objects.add(["$class": objects.add(classInfo("SKTexture")), "_imgName": objects.add("SKContentNoTileImage")] as [String: Any])
+        let textures = objects.add(["$class": array, "NS.objects": [texture]] as [String: Any])
+        let none = objects.add(["$class": array, "NS.objects": []] as [String: Any])
+        let definitionClass = objects.add(classInfo("SKTileDefinition"))
+        let userData = objects.add(["$class": objects.add(classInfo("NSDictionary")), "NS.keys": [objects.add("cost")], "NS.objects": [objects.add(2)]] as [String: Any])
+        let grass = objects.add(["$class": definitionClass, "_name": objects.add("grass"), "_placementWeight": 3, "_width": 16.0, "_height": 16.0,
+                                   "_textures": textures, "_normals": none, "_userData": userData] as [String: Any])
+        let flowers = objects.add(["$class": definitionClass, "_name": objects.add("flowers"), "_width": 16.0, "_height": 20.0, "_textures": textures, "_normals": none] as [String: Any])
+        let ruleClass = objects.add(classInfo("SKTileGroupRule"))
+        let edge = objects.add(["$class": ruleClass, "_adjacency": 1, "_name": objects.add("edge"),
+                                  "_tileDefinitions": objects.add(["$class": array, "NS.objects": [grass, flowers]] as [String: Any])] as [String: Any])
+        let any = objects.add(["$class": ruleClass, "_adjacency": 255, "_tileDefinitions": objects.add(["$class": array, "NS.objects": [grass]] as [String: Any])] as [String: Any])
+        let groupClass = objects.add(classInfo("SKTileGroup"))
+        let meadow = objects.add(["$class": groupClass, "_name": objects.add("meadow"), "_rules": objects.add(["$class": array, "NS.objects": [edge]] as [String: Any])] as [String: Any])
+        let plain = objects.add(["$class": groupClass, "_rules": objects.add(["$class": array, "NS.objects": [any]] as [String: Any])] as [String: Any])
+        return ["$class": objects.add(classInfo("SKTileSet")), "_name": objects.add(name), "_type": 1, "_defaultTileGroup": meadow,
+                "_defaultTileSize.width": 18.0, "_defaultTileSize.height": 12.0,
+                "_groups": objects.add(["$class": array, "NS.objects": [meadow, plain]] as [String: Any])] as [String: Any]
+    }
+    let resources = Bundle.main.bundleURL
+    let standalone = resources.appendingPathComponent("SKContentFileName.sks")
+    let several = resources.appendingPathComponent("SKContentSets.sks")
+    let map = resources.appendingPathComponent("SKContentMap.sks")
+    defer { for url in [standalone, several, map] { try? FileManager.default.removeItem(at: url) } }
+    try! archive { addSet($0, name: "SKContentMeadows") }.write(to: standalone)
+    try! archive { objects in
+        let set = objects.add(addSet(objects, name: "SKContentArrayed"))
+        return ["$class": objects.add(classInfo("NSArray")), "NS.objects": [set]] as [String: Any]
+    }.write(to: several)
+
+    // A set is found by its own name in any file whose root is one set; files of several are not read.
+    precondition(SKTileSet(named: "SKContentFileName") == nil && SKTileSet(named: "SKContentArrayed") == nil)
+    precondition(SKTileSet(from: several) == nil)
+    func check(_ set: SKTileSet?) {
+        guard let set else { preconditionFailure("tile set not found") }
+        precondition(set.name == "SKContentMeadows" && set.type == .isometric && set.defaultTileSize == CGSize(width: 18, height: 12))
+        precondition(set.tileGroups.map(\.name) == ["meadow", nil] && set.defaultTileGroup === set.tileGroups[0])
+        let edge = set.tileGroups[0].rules[0]
+        precondition(edge.name == "edge" && edge.adjacency == .adjacencyUp && edge.tileDefinitions.map(\.name) == ["grass", "flowers"])
+        let grass = edge.tileDefinitions[0]
+        precondition(grass.placementWeight == 3 && grass.userData?["cost"] as? Int == 2 && grass.textures.count == 1)
+        precondition(edge.tileDefinitions[1].size == CGSize(width: 16, height: 20) && edge.tileDefinitions[1].placementWeight == 1)
+        // A definition shared by groups stays one object.
+        precondition(set.tileGroups[1].rules[0].adjacency == .adjacencyAll && set.tileGroups[1].rules[0].tileDefinitions[0] === grass)
+    }
+    check(SKTileSet(named: "SKContentMeadows"))
+    check(SKTileSet(from: standalone))
+    // A set made from groups suggests its first definition's size.
+    let made = SKTileDefinition(texture: contentSolidTexture(1, 2, 3), size: CGSize(width: 10, height: 12))
+    precondition(SKTileSet(tileGroups: [SKTileGroup(tileDefinition: made)]).defaultTileSize == CGSize(width: 10, height: 12))
+    precondition(SKTileSet(tileGroups: [SKTileGroup.empty(), SKTileGroup(tileDefinition: made)], tileSetType: .grid).defaultTileSize == CGSize(width: 10, height: 12))
+
+    // A loaded map's cells keep their groups and definitions, from the set it carries.
+    var cells = Data()
+    for word in [UInt32(0) << 16 | 1, UInt32(1) << 16 | 0, 0x7fff_ffff] { withUnsafeBytes(of: word.littleEndian) { cells.append(contentsOf: $0) } }
+    try! archive { objects in
+        let set = objects.add(addSet(objects, name: "SKContentMeadows"))
+        return ["$class": objects.add(classInfo("SKTileMapNode")), "_name": objects.add("map"), "_currentColumns": 3, "_currentRows": 1,
+                "_tileWidth": 16.0, "_tileHeight": 16.0, "_tileSet": set, "_rawTiles": cells, "_enableAutomapping": false] as [String: Any]
+    }.write(to: map)
+    guard let loaded = SKNode(fileNamed: "SKContentMap") as? SKTileMapNode else { preconditionFailure("tile map not loaded") }
+    precondition(loaded.numberOfColumns == 3 && loaded.tileSet.name == "SKContentMeadows" && !loaded.enableAutomapping)
+    precondition(loaded.tileGroup(atColumn: 0, row: 0) === loaded.tileSet.tileGroups[0])
+    precondition(loaded.tileDefinition(atColumn: 0, row: 0)?.name == "flowers")
+    precondition(loaded.tileGroup(atColumn: 1, row: 0) === loaded.tileSet.tileGroups[1] && loaded.tileDefinition(atColumn: 1, row: 0)?.name == "grass")
+    precondition(loaded.tileGroup(atColumn: 2, row: 0) == nil && loaded.tileDefinition(atColumn: 2, row: 0) == nil)
+    // Setting a cell afterwards works with the loaded groups.
+    loaded.setTileGroup(loaded.tileSet.tileGroups[1], forColumn: 2, row: 0)
+    precondition(loaded.tileDefinition(atColumn: 2, row: 0)?.name == "grass")
 }
 
 // Mutable textures hand their pixels to a block.

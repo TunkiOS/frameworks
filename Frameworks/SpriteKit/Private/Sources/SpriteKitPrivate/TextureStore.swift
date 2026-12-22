@@ -12,6 +12,9 @@ public final class TextureStore: Sendable {
         var images: [UInt32: PixelBuffer] = [:]
         /// Images drawn with nearest sampling; every other image is sampled linearly.
         var nearest: Set<UInt32> = []
+        /// The texture stored for each deferred image, and the images, kept so their identities stay unique.
+        var deferred: [ObjectIdentifier: Texture] = [:]
+        var deferredOwners: [AnyObject] = []
     }
     private let state = Mutex(State())
 
@@ -24,6 +27,22 @@ public final class TextureStore: Sendable {
             return id
         }
         return Texture(id: TextureID(rawValue: id), textureSize: image.size)
+    }
+
+    /// The texture stored for an object's pixels, which `load` gives the first time; nil when it gives none.
+    func deferredTexture(for key: ObjectIdentifier, keeping owner: AnyObject & Sendable, load: () -> PixelBuffer?) -> Texture? {
+        if let known = state.withLock({ $0.deferred[key] }) { return known }
+        guard let pixels = load() else { return nil }
+        return state.withLock { state -> Texture in
+            if let known = state.deferred[key] { return known }
+            let id = state.next
+            state.next += 1
+            state.images[id] = pixels
+            let texture = Texture(id: TextureID(rawValue: id), textureSize: pixels.size)
+            state.deferred[key] = texture
+            state.deferredOwners.append(owner)
+            return texture
+        }
     }
 
     /// Replaces the pixels behind a texture with new ones of the same size.

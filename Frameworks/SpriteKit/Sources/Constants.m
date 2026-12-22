@@ -648,12 +648,11 @@ static void store(id owner, void const *key, id value, objc_AssociationPolicy po
 @interface SKTextureAtlas (SKConfigure)
 - (BOOL)sk_configureWithName:(NSString *)name;
 - (void)sk_configureWithDictionary:(NSDictionary<NSString *, id> *)dictionary;
++ (SKTextureAtlas *)sk_sharedAtlasNamed:(NSString *)name;
 @end
 @implementation SKTextureAtlas (SKImplementation)
 + (instancetype) atlasNamed:(NSString *)name {
-    SKTextureAtlas *atlas = [[self alloc] init];
-    [atlas sk_configureWithName:name];
-    return atlas;
+    return (id)[self sk_sharedAtlasNamed:name];
 }
 + (instancetype) atlasWithDictionary:(NSDictionary<NSString*, id> *)properties {
     SKTextureAtlas *atlas = [[self alloc] init];

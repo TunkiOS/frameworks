@@ -16,8 +16,17 @@ import UIKit
 
 @objc @implementation
 extension SKTexture {
-    /// The engine texture this texture draws from.
-    @nonobjc final var engineTexture: SpriteCore.Texture = .none
+    /// The engine texture once known; a texture made from a name has none until its image is read.
+    @nonobjc final var storedTexture: SpriteCore.Texture = .none
+    /// The image a texture made from a name reads when first needed.
+    @nonobjc final var deferredSource: SKDeferredTextureSource? = nil
+    /// Pixels to a point: 2 for an image named `@2x`.
+    @nonobjc final var pointScale: Float = 1
+    /// The engine texture this texture draws from; reading it reads a deferred image.
+    @nonobjc final var engineTexture: SpriteCore.Texture {
+        get { resolveDeferred(); return storedTexture }
+        set { deferredSource = nil; storedTexture = newValue }
+    }
     @nonobjc final var filtering: Int = 1
     @nonobjc final var mipmaps: Bool = false
     @objc(textureWithImageNamed:) convenience init(imageNamed name: String) { self.init(); configure(imageNamed: name) }
@@ -39,18 +48,27 @@ extension SKTexture {
         derived(pixels: TextureStore.shared.pixels(of: engineTexture)?.generatingNormalMap(smoothness: Float(smoothness), contrast: Float(contrast)))
     }
     @objc(textureRect) func textureRect() -> CGRect {
+        // A whole image's rectangle is known without reading it.
+        if let source = deferredSource, source.region == nil { return CGRect(x: 0, y: 0, width: 1, height: 1) }
         let whole = engineTexture.textureSize
         guard whole.x > 0, whole.y > 0 else { return CGRect(x: 0, y: 0, width: 1, height: 1) }
         let region = engineTexture.region
         return CGRect(x: CGFloat(region.origin.x / whole.x), y: CGFloat(1 - (region.origin.y + region.size.y) / whole.y), width: CGFloat(region.size.x / whole.x), height: CGFloat(region.size.y / whole.y))
     }
-    @objc(size) func size() -> CGSize { CGSize(engineTexture.size) }
+    /// The size in points: the pixels divided by the scale the image's name declares; zero for an empty texture.
+    @objc(size) func size() -> CGSize {
+        let texture = engineTexture
+        guard texture.id != .none else { return .zero }
+        return CGSize(texture.size / pointScale)
+    }
     /// How the texture is sampled when it is drawn larger or smaller than its pixels. Textures cut from the same image share the choice.
     var filteringMode: SKTextureFilteringMode {
         get { SKTextureFilteringMode(rawValue: filtering)! }
         set {
             filtering = newValue.rawValue
-            TextureStore.shared.setFiltering(newValue == .nearest ? .nearest : .linear, for: engineTexture)
+            // A deferred image takes the choice when it is read.
+            guard deferredSource == nil else { return }
+            TextureStore.shared.setFiltering(newValue == .nearest ? .nearest : .linear, for: storedTexture)
         }
     }
     var usesMipmaps: Bool { get { mipmaps } set { mipmaps = newValue } }
@@ -59,8 +77,16 @@ extension SKTexture {
         let provider = CGDataProvider(data: Data(pixels.pixels) as CFData)!
         return CGImage(width: pixels.width, height: pixels.height, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: pixels.pitch, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue), provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent)!
     }
-    @objc(preloadTextures:withCompletionHandler:) class func preload(_ textures: [SKTexture], withCompletionHandler completionHandler: @escaping @Sendable () -> Void) { completionHandler() }
-    @objc(preloadWithCompletionHandler:) func preload(completionHandler: @escaping @Sendable () -> Void) { completionHandler() }
+    /// Reads the textures' images now, then calls the handler.
+    @objc(preloadTextures:withCompletionHandler:) class func preload(_ textures: [SKTexture], withCompletionHandler completionHandler: @escaping @Sendable () -> Void) {
+        for texture in textures { texture.resolveDeferred() }
+        completionHandler()
+    }
+    /// Reads the texture's image now, then calls the handler.
+    @objc(preloadWithCompletionHandler:) func preload(completionHandler: @escaping @Sendable () -> Void) {
+        resolveDeferred()
+        completionHandler()
+    }
     @objc(init) public required override init() { super.init() }
     /// Draws the image into premultiplied RGBA pixels and registers them.
     @nonobjc static func register(_ image: CGImage) -> SpriteCore.Texture { TextureStore.shared.register(pixelBuffer(of: image)) }
@@ -96,6 +122,7 @@ extension SKTexture {
         result.filtering = filtering
         TextureStore.shared.setFiltering(TextureStore.shared.filtering(of: engineTexture), for: result.engineTexture)
         result.mipmaps = mipmaps
+        result.pointScale = pointScale
         return result
     }
     /// The texture's pixels after the Core Image filter has run on them, or nil if the filter makes no image.
@@ -118,13 +145,40 @@ extension SKTexture {
         let pixels = NoiseTexture.make(width: width, height: height, smoothness: Float(smoothness), kind: style, seed: UInt64.random(in: .min ... .max))
         engineTexture = TextureStore.shared.register(pixels)
     }
-    /// Loads the named image from the app's resources.
+    /// Finds the named image in the app's resources, a compiled atlas or an asset catalog; it is read
+    /// when first needed. A name nothing has gives the placeholder image.
     @objc(sk_configureWithImageNamed:) final func configure(imageNamed name: String) {
-        #if canImport(AppKit) && !targetEnvironment(macCatalyst)
-        if let image = NSImage(named: name), let cg = image.cgImage(forProposedRect: nil, context: nil, hints: nil) { engineTexture = SKTexture.register(cg) }
-        #else
-        if let cg = UIImage(named: name)?.cgImage { engineTexture = SKTexture.register(cg) }
-        #endif
+        if let found = SKContentResources.deferredImage(named: name) {
+            deferredSource = found.source
+            storedTexture = .none
+            pointScale = found.scale
+            return
+        }
+        if SKContentResources.hasAssetCatalog {
+            #if canImport(AppKit) && !targetEnvironment(macCatalyst)
+            if let image = NSImage(named: name), let cg = image.cgImage(forProposedRect: nil, context: nil, hints: nil) {
+                engineTexture = SKTexture.register(cg)
+                pointScale = Float(cg.width) / Float(max(image.size.width, 1))
+                return
+            }
+            #else
+            if let image = UIImage(named: name), let cg = image.cgImage {
+                engineTexture = SKTexture.register(cg)
+                pointScale = Float(image.scale)
+                return
+            }
+            #endif
+        }
+        engineTexture = SKContentResources.missingTexture
+    }
+    /// Reads a deferred image and takes its texture; the placeholder image when it cannot be read.
+    @nonobjc final func resolveDeferred() {
+        guard let source = deferredSource else { return }
+        deferredSource = nil
+        var texture = TextureStore.shared.texture(of: source.image) ?? SKContentResources.missingTexture
+        if let region = source.region { texture = texture.subtexture(in: region) }
+        storedTexture = texture
+        if filtering == 0 { TextureStore.shared.setFiltering(.nearest, for: texture) }
     }
     /// Makes this texture a region of another, with the rectangle in unit coordinates.
     @objc(sk_configureWithRect:inTexture:) final func configure(rect: CGRect, in texture: SKTexture) {
@@ -133,6 +187,7 @@ extension SKTexture {
         let pixelRect = Rect(x: Float(rect.minX) * size.x, y: (1 - Float(rect.maxY)) * size.y, width: Float(rect.width) * size.x, height: Float(rect.height) * size.y)
         engineTexture = whole.subtexture(in: pixelRect)
         filtering = texture.filtering
+        pointScale = texture.pointScale
     }
     /// Takes the pixels of an image.
     @objc(sk_configureWithCGImage:) final func configure(cgImage image: CGImage) { engineTexture = SKTexture.register(image) }

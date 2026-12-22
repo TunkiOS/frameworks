@@ -20,19 +20,22 @@ extension SKTileSet {
     @objc(initWithTileGroups:) init(tileGroups: [SKTileGroup]) {
         super.init()
         self.tileGroups = tileGroups
+        defaultTileSize = SKTileSet.firstDefinitionSize(of: tileGroups)
     }
     /// Makes a tile set of the given layout from the groups.
     @objc(initWithTileGroups:tileSetType:) init(tileGroups: [SKTileGroup], tileSetType: SKTileSetType) {
         super.init()
         self.tileGroups = tileGroups
         type = tileSetType
+        defaultTileSize = SKTileSet.firstDefinitionSize(of: tileGroups)
     }
-    /// Loads the tile set of this name from the app's resources; only its name and layout are restored.
+    /// Loads the tile set of this name from the app's resources: the first `.sks` file whose root is a
+    /// tile set of that name, with its groups, rules and definitions.
     @objc(tileSetNamed:) convenience init?(named name: String) {
         self.init()
         guard configure(name: name) else { return nil }
     }
-    /// Loads a tile set from a file; only its name and layout are restored.
+    /// Loads the tile set a file holds as its root.
     @objc(tileSetFromURL:) convenience init?(from url: URL) {
         self.init()
         guard configure(url: url, named: nil) else { return nil }
@@ -57,57 +60,81 @@ extension SKTileSet {
 }
 
 extension SKTileSet {
-    /// Reads the tile set with this name from the app's bundles. Only its name and layout type are
-    /// restored: the engine's reader keeps the tile definitions to itself, so the groups stay empty.
-    @objc(sk_configureWithName:) final func configure(name: String) -> Bool {
-        for resource in [name, "TileSets"] {
-            if let url = SKMediaSources.find(resource, extension: "sks"), configure(url: url, named: name) { return true }
+    /// The size of the first definition in the groups, which a new set suggests for its maps.
+    ///
+    /// QUIRK: a set made from groups suggests its first definition's size as `defaultTileSize`;
+    /// observed on macOS 27, pinned by the tile set tests in Tests/main.swift.
+    @nonobjc final class func firstDefinitionSize(of groups: [SKTileGroup]) -> CGSize {
+        for group in groups {
+            for rule in group.rules { if let first = rule.tileDefinitions.first { return first.size } }
         }
-        return false
+        return .zero
     }
-    /// Reads the tile set stored at the URL, the one called `name` if the file holds several.
+
+    /// Reads the tile set with this name from the first `.sks` resource whose root is a tile set of
+    /// that name.
+    @objc(sk_configureWithName:) final func configure(name: String) -> Bool {
+        guard let archive = SKTileSet.archive(named: name, includingArrays: false) else { return false }
+        _ = install(archive, texture: SKTexture.archived)
+        return true
+    }
+    /// Reads the tile set stored at the URL as its root.
     @objc(sk_configureWithURL:named:) final func configure(url: URL, named name: String?) -> Bool {
-        guard let data = try? Data(contentsOf: url), let sets = try? SceneFileReader.tileSets(from: data), !sets.isEmpty else { return false }
-        let chosen = name.flatMap { wanted in sets.first { $0.name == wanted } } ?? (name == nil ? sets[0] : nil)
-        guard let archive = chosen else { return false }
-        self.name = archive.name ?? name
+        guard let data = try? Data(contentsOf: url), let archive = SceneFileReader.standaloneTileSet(from: data) else { return false }
+        _ = install(archive, texture: SKTexture.archived)
+        return true
+    }
+
+    /// The tile set of a name in the app's `.sks` resources: a file whose root is that set, else, when
+    /// `includingArrays`, one in a file of several sets.
+    @nonobjc static func archive(named name: String, includingArrays: Bool) -> SpriteKitTileSetArchive? {
+        let files = SKContentResources.finder.resources(withExtension: "sks")
+        for url in files {
+            guard let data = try? Data(contentsOf: url), let set = SceneFileReader.standaloneTileSet(from: data), set.name == name else { continue }
+            return set
+        }
+        guard includingArrays else { return nil }
+        for url in files {
+            guard let data = try? Data(contentsOf: url), let sets = try? SceneFileReader.tileSets(from: data),
+                  let set = sets.first(where: { $0.name == name }) else { continue }
+            return set
+        }
+        return nil
+    }
+
+    /// Takes an archived set's name, layout, groups, rules and definitions; definitions shared by groups
+    /// stay one object. Returns the definitions in the archive's order, which maps' cells number.
+    @nonobjc final func install(_ archive: SpriteKitTileSetArchive, texture: (ArchiveTexture) -> SKTexture) -> [SKTileDefinition] {
+        name = archive.name
         switch archive.layout {
         case .grid: type = SKTileSetType(rawValue: 0)!
         case .isometric: type = SKTileSetType(rawValue: 1)!
         case .hexagonalFlat: type = SKTileSetType(rawValue: 2)!
         case .hexagonalPointy: type = SKTileSetType(rawValue: 3)!
         }
-        tileGroups = SKTileSet.groups(of: archive)
-        return true
-    }
-}
-
-extension SKTileSet {
-    /// The tile groups a tile set archive describes, one tile definition per archived definition.
-    @nonobjc final fileprivate class func groups(of archive: SpriteKitTileSetArchive) -> [SKTileGroup] {
-        let definitions = archive.definitions.map { definition -> SKTileDefinition in
-            let textures = definition.textures.map { archived -> SKTexture in
-                let whole = SKTexture()
-                if let pixels = archived.reference.image {
-                    whole.engineTexture = TextureStore.shared.register(pixels)
-                } else {
-                    whole.configure(imageNamed: archived.reference.imageName)
-                }
-                let rect = archived.rect
-                // The archive's rectangle starts at the top left; SpriteKit's starts at the bottom left.
-                return SKTexture(rect: CGRect(x: CGFloat(rect.origin.x), y: CGFloat(1 - rect.origin.y - rect.size.y), width: CGFloat(rect.size.x), height: CGFloat(rect.size.y)), in: whole)
-            }
-            let made = SKTileDefinition(textures: textures, size: CGSize(definition.size), timePerFrame: CGFloat(definition.timePerFrame))
-            made.flipHorizontally = definition.flipHorizontally
-            made.flipVertically = definition.flipVertically
+        let definitions = archive.definitions.map { archived -> SKTileDefinition in
+            let made = SKTileDefinition(textures: archived.textures.map(texture), size: CGSize(archived.size), timePerFrame: CGFloat(archived.timePerFrame))
+            made.normalTextures = archived.normalTextures.map(texture)
+            made.name = archived.name
+            made.placementWeight = UInt(max(archived.placementWeight, 0))
+            made.userData = archived.userData.map(SKUserDataBridge.dictionary(from:))
+            made.rotation = SKTileDefinitionRotation(rawValue: UInt(archived.quarterTurns))!
+            made.flipHorizontally = archived.flipHorizontally
+            made.flipVertically = archived.flipVertically
             return made
         }
-        return archive.groups.map { members in
-            SKTileGroup(tileDefinition: definitions[members.min() ?? 0])
-        }.enumerated().map { index, group in
-            let members = archive.groups[index].sorted().compactMap { $0 < definitions.count ? definitions[$0] : nil }
-            if members.count > 1 { return SKTileGroup(rules: [SKTileGroupRule(adjacency: SKTileAdjacencyMask(rawValue: 0xFF), tileDefinitions: members)]) }
+        tileGroups = archive.tileGroups.map { archived in
+            let group = SKTileGroup(rules: archived.rules.map { rule in
+                let made = SKTileGroupRule(adjacency: SKTileAdjacencyMask(rawValue: UInt(rule.adjacency)),
+                                           tileDefinitions: rule.definitions.compactMap { definitions.indices.contains($0) ? definitions[$0] : nil })
+                made.name = rule.name
+                return made
+            })
+            group.name = archived.name
             return group
         }
+        defaultTileSize = CGSize(archive.defaultTileSize)
+        defaultTileGroup = archive.defaultGroup.flatMap { tileGroups.indices.contains($0) ? tileGroups[$0] : nil }
+        return definitions
     }
 }
