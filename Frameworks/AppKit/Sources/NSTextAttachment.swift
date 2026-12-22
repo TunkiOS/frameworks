@@ -6,6 +6,9 @@ import Foundation
 // The defaults were read from the system's AppKit (macOS 27.0.1) and are
 // pinned by TextBlockTests.
 
+/// The view provider classes registered by file type; none to begin with, as on the system (macOS 27.0.1).
+nonisolated(unsafe) private var viewProviderClasses: [String: AnyClass] = [:]
+
 @objc @implementation
 extension NSTextAttachment {
     private var attachedImage: NSImage?
@@ -101,6 +104,16 @@ extension NSTextAttachment {
     @objc var allowsTextAttachmentView: Bool { get { allowsView } set { allowsView = newValue } }
     /// Whether a view stands in: whenever one is allowed.
     @objc var usesTextAttachmentView: Bool { allowsView }
+
+    /// The registered class for the file type.
+    @objc(textAttachmentViewProviderClassForFileType:) class func textAttachmentViewProviderClass(forFileType fileType: String) -> AnyClass? {
+        viewProviderClasses[fileType]
+    }
+
+    /// Keeps the class for the file type.
+    @objc(registerTextAttachmentViewProviderClass:forFileType:) class func registerViewProviderClass(_ textAttachmentViewProviderClass: AnyClass, forFileType fileType: String) {
+        viewProviderClasses[fileType] = textAttachmentViewProviderClass
+    }
 }
 
 @objc(NSAttributedStringAttachmentConveniences) @implementation
