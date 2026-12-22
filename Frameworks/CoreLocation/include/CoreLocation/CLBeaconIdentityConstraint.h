@@ -9,6 +9,7 @@
 extern "C" {
 #endif
 
+/// Says which beacons are meant.
 __attribute__((visibility("default"))) API_DEPRECATED("No longer supported.", macos(10.15, 100000), ios(13.0, 100000)) API_UNAVAILABLE(watchos, tvos, visionos)
 @interface CLBeaconIdentityConstraint : CLBeaconIdentityCondition <NSCopying, NSSecureCoding>
 @end
