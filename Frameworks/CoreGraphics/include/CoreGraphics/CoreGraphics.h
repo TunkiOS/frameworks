@@ -11,3 +11,5 @@
 #include <CoreGraphics/CGContext.h>
 #include <CoreGraphics/CGBitmapContext.h>
 #include <CoreGraphics/CGPath.h>
+#include <CoreGraphics/CGEventTypes.h>
+#include <CoreGraphics/CGWindowLevel.h>
