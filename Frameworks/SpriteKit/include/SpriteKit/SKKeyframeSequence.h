@@ -1,53 +1,55 @@
 #pragma once
 #import <SpriteKit/SpriteKitBase.h>
-/// Ways of interpolating between keyframes.
+/// How a keyframe sequence fills in values between two keyframes.
 typedef NS_ENUM(NSInteger, SKInterpolationMode) {
-    /// Values change in a straight line between neighboring keyframes.
+    /// Blends evenly from one keyframe's value to the next.
     SKInterpolationModeLinear   = 1,
-    /// Values follow a smooth curve through the keyframes.
+    /// Follows a smooth curve through the keyframes, so changes of speed are gradual.
     SKInterpolationModeSpline   = 2,
-    /// Values hold at each keyframe until the next one is reached.
+    /// Keeps each keyframe's value until the next keyframe's time, then jumps.
     SKInterpolationModeStep     = 3,
 };
-/// Ways of interpolating between keyframes.
+/// What a keyframe sequence gives for times before its first keyframe or after its last.
 typedef NS_ENUM(NSInteger, SKRepeatMode) {
-    /// Sampling outside the time range returns the first or last keyframe value.
+    /// Holds the first or last keyframe's value.
     SKRepeatModeClamp   = 1,
-    /// Sampling outside the time range wraps around to repeat the sequence.
+    /// Starts over, treating the keyframe times as one cycle.
     SKRepeatModeLoop    = 2,
 };
 NS_ASSUME_NONNULL_BEGIN
-/// An ordered list of values at specific times that can be sampled with interpolation.
+/// A list of values, each at a time, that can be read at any time in between. Emitters use them to change particle color, alpha and scale over a particle's life.
+/// The values are NSNumbers or colors; times usually run from 0 to 1.
+/// See https://developer.apple.com/documentation/spritekit/skkeyframesequence
 SK_EXPORT @interface SKKeyframeSequence : NSObject <NSSecureCoding, NSCopying>
-/// Initializes a sequence from parallel arrays of values and their times, which are normalized from 0 to 1.
+/// Makes a sequence from matching lists of values and times. Values other than NSNumbers and colors are logged as an error.
 - (instancetype)initWithKeyframeValues:(NSArray*)values times:(NSArray<NSNumber*> *)times NS_DESIGNATED_INITIALIZER;
-/// Initializes an empty sequence with room reserved for the given number of keyframes.
+/// Makes an empty sequence; the capacity is only a hint.
 - (instancetype)initWithCapacity:(NSUInteger)numItems;
-/// Initializes a sequence by decoding it from an archive.
+/// Restores a sequence from an archive.
 - (nullable instancetype)initWithCoder:(NSCoder *)aDecoder NS_DESIGNATED_INITIALIZER;
-/// Returns the number of keyframes in the sequence.
+/// The number of keyframes.
 - (NSUInteger)count;
-/// Appends a keyframe with the given value and time.
+/// Adds a keyframe at the end of the list.
 - (void)addKeyframeValue:(id)value time:(CGFloat)time;
-/// Removes the last keyframe.
+/// Removes the last keyframe; does nothing on an empty sequence.
 - (void)removeLastKeyframe;
-/// Removes the keyframe at the given index.
+/// Removes the keyframe at the index; an index past the end is ignored.
 - (void)removeKeyframeAtIndex:(NSUInteger)index;
-/// Replaces the value of the keyframe at the given index.
+/// Replaces the value of the keyframe at the index; an index past the end is ignored.
 - (void)setKeyframeValue:(id)value forIndex:(NSUInteger)index;
-/// Replaces the time of the keyframe at the given index.
+/// Replaces the time of the keyframe at the index; an index past the end is ignored.
 - (void)setKeyframeTime:(CGFloat)time forIndex:(NSUInteger)index;
-/// Replaces both the value and the time of the keyframe at the given index.
+/// Replaces the value and time of the keyframe at the index; an index past the end is ignored.
 - (void)setKeyframeValue:(id)value time:(CGFloat)time forIndex:(NSUInteger)index;
-/// Returns the value of the keyframe at the given index.
+/// The value of the keyframe at the index; NSNull for an index past the end.
 - (id)getKeyframeValueForIndex:(NSUInteger)index;
-/// Returns the time of the keyframe at the given index.
+/// The time of the keyframe at the index; 0 for an index past the end.
 - (CGFloat)getKeyframeTimeForIndex:(NSUInteger)index;
-/// Returns the interpolated value at the given time, or nil if the sequence has no keyframes.
+/// The value at a time, worked out from the keyframes with the interpolation and repeat modes: a color for a sequence of colors, otherwise an NSNumber. Nil for an empty sequence.
 - (nullable id)sampleAtTime:(CGFloat)time;
-/// How values are interpolated between keyframes.
+/// How values between keyframes are worked out; linear by default.
 @property (nonatomic) SKInterpolationMode interpolationMode;
-/// How sampling behaves for times outside the keyframe range.
+/// What times outside the keyframes give; clamp by default.
 @property (nonatomic) SKRepeatMode repeatMode;
 @end
 NS_ASSUME_NONNULL_END
