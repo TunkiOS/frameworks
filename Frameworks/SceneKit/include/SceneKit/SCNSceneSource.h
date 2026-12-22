@@ -75,6 +75,18 @@ __attribute__((visibility("default")))
 - (nonnull NSArray<id> *)entriesPassingTest:(nonnull BOOL (^)(id _Nonnull __strong, NSString * _Nonnull __strong, BOOL * _Nonnull))predicate API_AVAILABLE(macos(10.9));
 @end
 
+// The names these had before.
+#define SCNSceneSourceLoadingOptionCreateNormalsIfAbsent SCNSceneSourceCreateNormalsIfAbsentKey
+#define SCNSceneSourceLoadingOptionCheckConsistency SCNSceneSourceCheckConsistencyKey
+#define SCNSceneSourceLoadingOptionFlattenScene SCNSceneSourceFlattenSceneKey
+#define SCNSceneSourceLoadingOptionUseSafeMode SCNSceneSourceUseSafeModeKey
+#define SCNSceneSourceLoadingOptionAssetDirectoryURLs SCNSceneSourceAssetDirectoryURLsKey
+#define SCNSceneSourceLoadingOptionOverrideAssetURLs SCNSceneSourceOverrideAssetURLsKey
+#define SCNSceneSourceLoadingOptionStrictConformance SCNSceneSourceStrictConformanceKey
+#define SCNSceneSourceLoadingOptionConvertUnitsToMeters SCNSceneSourceConvertUnitsToMetersKey
+#define SCNSceneSourceLoadingOptionConvertToYUp SCNSceneSourceConvertToYUpKey
+#define SCNSceneSourceLoadingOptionAnimationImportPolicy SCNSceneSourceAnimationImportPolicyKey
+
 #ifdef __cplusplus
 }
 #endif
