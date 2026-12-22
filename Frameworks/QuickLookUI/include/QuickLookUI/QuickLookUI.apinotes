@@ -1,0 +1,18 @@
+---
+Name: QuickLookUI
+Classes:
+- Name: QLPreviewReply
+  Methods:
+  - Selector: 'initWithContextSize:isBitmap:drawingBlock:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'initWithDataOfContentType:contentSize:dataCreationBlock:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'initForPDFWithPageSize:documentCreationBlock:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  Properties:
+  - Name: stringEncoding
+    PropertyKind: Instance
+    SwiftPrivate: true
