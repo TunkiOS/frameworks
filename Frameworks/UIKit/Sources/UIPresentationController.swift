@@ -1,0 +1,309 @@
+import Foundation
+import CoreGraphics
+import ObjectiveC
+
+@objc @implementation
+extension UIPresentationController {
+    @nonobjc private var presented: UIViewController
+    @nonobjc private weak var presenting: UIViewController?
+    @nonobjc final var container: UIView?
+    @nonobjc private var traitOverride: UITraitCollection?
+
+    @objc(initWithPresentedViewController:presentingViewController:)
+    init(presentedViewController: UIViewController, presenting presentingViewController: UIViewController?) {
+        presented = presentedViewController
+        presenting = presentingViewController
+        super.init()
+    }
+
+    /// The presenting controller; before a presentation has one, the presented controller stands in.
+    @objc var presentingViewController: UIViewController { presenting ?? presented }
+    @objc var presentedViewController: UIViewController { presented }
+
+    /// The presented controller's style, with automatic resolved.
+    ///
+    /// QUIRK: automatic resolves to a form sheet; observed by reading the style of the presentation controller of
+    /// a controller never presented on Mac Catalyst 27.0, pinned by testPresentationControllerDefaults.
+    @objc var presentationStyle: UIModalPresentationStyle {
+        let style = presented.modalPresentationStyle
+        return style == .automatic ? .formSheet : style
+    }
+
+    @objc var containerView: UIView? { container }
+    @objc weak var delegate: (any UIAdaptivePresentationControllerDelegate)?
+
+    @objc var adaptivePresentationStyle: UIModalPresentationStyle { .none }
+
+    @objc(adaptivePresentationStyleForTraitCollection:)
+    func adaptivePresentationStyle(for traitCollection: UITraitCollection) -> UIModalPresentationStyle { adaptivePresentationStyle }
+
+    @objc func containerViewWillLayoutSubviews() {}
+    @objc func containerViewDidLayoutSubviews() {}
+
+    @objc var presentedView: UIView? { presented.viewIfLoaded }
+
+    @objc var frameOfPresentedViewInContainerView: CGRect { container?.bounds ?? .zero }
+
+    @objc var shouldPresentInFullscreen: Bool { true }
+    @objc var shouldRemovePresentersView: Bool { false }
+
+    @objc func presentationTransitionWillBegin() {}
+    @objc(presentationTransitionDidEnd:) func presentationTransitionDidEnd(_ completed: Bool) {}
+    @objc func dismissalTransitionWillBegin() {}
+    @objc(dismissalTransitionDidEnd:) func dismissalTransitionDidEnd(_ completed: Bool) {}
+
+    @objc var overrideTraitCollection: UITraitCollection? {
+        get { traitOverride }
+        set { traitOverride = newValue }
+    }
+}
+
+extension UIPresentationController {
+    /// Records the presenting controller once a presentation starts.
+    @nonobjc func attach(presenting controller: UIViewController, container view: UIView) {
+        presenting = controller
+        container = view
+    }
+}
+
+/// What a controller keeps for its presentation and layout, in an object of its own.
+final class ControllerPresentationRecord {
+    var transitionStyle = UIModalTransitionStyle.coverVertical
+    var definesContext = false
+    var providesContextStyle = false
+    var modalInPresentation = false
+    weak var transitioningDelegate: (any UIViewControllerTransitioningDelegate)?
+    var presentationController: UIPresentationController?
+    var active = false
+    var preferredContentSize = CGSize.zero
+    var additionalSafeArea = UIEdgeInsets.zero
+    var respectsMinimumMargins = true
+    /// An appearance transition begun by `beginAppearanceTransition:animated:` and not yet ended: appearing or not.
+    var transition: Bool?
+}
+
+private nonisolated(unsafe) var presentationRecordKey: UInt8 = 0
+
+extension UIViewController {
+    @nonobjc var presentationRecord: ControllerPresentationRecord {
+        if let record = objc_getAssociatedObject(self, &presentationRecordKey) as? ControllerPresentationRecord { return record }
+        let record = ControllerPresentationRecord()
+        objc_setAssociatedObject(self, &presentationRecordKey, record, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        return record
+    }
+}
+
+@objc(UIKitPresentationAndLayout) @implementation
+extension UIViewController {
+    @objc var modalTransitionStyle: UIModalTransitionStyle {
+        get { presentationRecord.transitionStyle }
+        set { presentationRecord.transitionStyle = newValue }
+    }
+
+    @objc var definesPresentationContext: Bool {
+        get { presentationRecord.definesContext }
+        set { presentationRecord.definesContext = newValue }
+    }
+
+    @objc var providesPresentationContextTransitionStyle: Bool {
+        get { presentationRecord.providesContextStyle }
+        set { presentationRecord.providesContextStyle = newValue }
+    }
+
+    @objc(modalInPresentation) var isModalInPresentation: Bool {
+        @objc(isModalInPresentation) get { presentationRecord.modalInPresentation }
+        @objc(setModalInPresentation:) set { presentationRecord.modalInPresentation = newValue }
+    }
+
+    @objc weak var transitioningDelegate: (any UIViewControllerTransitioningDelegate)? {
+        get { presentationRecord.transitioningDelegate }
+        set { presentationRecord.transitioningDelegate = newValue }
+    }
+
+    /// The controller that presents or will present this one. A controller not yet presented gets one made for
+    /// it, kept for its presentation.
+    @objc var presentationController: UIPresentationController? {
+        if let made = presentationRecord.presentationController { return made }
+        let made = UIPresentationController(presentedViewController: self, presenting: state.presenting)
+        presentationRecord.presentationController = made
+        return made
+    }
+
+    @objc var activePresentationController: UIPresentationController? {
+        presentationRecord.active ? presentationRecord.presentationController : nil
+    }
+
+    @objc var preferredContentSize: CGSize {
+        get { presentationRecord.preferredContentSize }
+        set {
+            guard presentationRecord.preferredContentSize != newValue else { return }
+            presentationRecord.preferredContentSize = newValue
+            parent?.preferredContentSizeDidChange(forChildContentContainer: self)
+        }
+    }
+
+    @objc var additionalSafeAreaInsets: UIEdgeInsets {
+        get { presentationRecord.additionalSafeArea }
+        set {
+            guard !insetsEqual(presentationRecord.additionalSafeArea, newValue) else { return }
+            presentationRecord.additionalSafeArea = newValue
+            if let view = viewIfLoaded {
+                view.reportSafeAreaChanges()
+                constraintsChanged(near: view)
+            }
+        }
+    }
+
+    @objc var systemMinimumLayoutMargins: NSDirectionalEdgeInsets { NSDirectionalEdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0) }
+
+    @objc var viewRespectsSystemMinimumLayoutMargins: Bool {
+        get { presentationRecord.respectsMinimumMargins }
+        set { presentationRecord.respectsMinimumMargins = newValue }
+    }
+
+    @objc func viewLayoutMarginsDidChange() {}
+    @objc func viewSafeAreaInsetsDidChange() {}
+
+    /// Runs the root view's own constraint update.
+    @objc func updateViewConstraints() {
+        guard let view = viewIfLoaded else { return }
+        view.layoutRecord.needsUpdateConstraints = false
+    }
+
+    @objc(beginAppearanceTransition:animated:) func beginAppearanceTransition(_ isAppearing: Bool, animated: Bool) {
+        presentationRecord.transition = isAppearing
+        if isAppearing { beginAppearance(animated) } else { beginDisappearance(animated) }
+    }
+
+    @objc func endAppearanceTransition() {
+        guard let appearing = presentationRecord.transition else { return }
+        presentationRecord.transition = nil
+        if appearing { endAppearance(false) } else { endDisappearance(false) }
+    }
+
+    @objc var shouldAutomaticallyForwardAppearanceMethods: Bool { true }
+}
+
+@objc(UIKitShowing) @implementation
+extension UIViewController {
+    @objc(targetViewControllerForAction:sender:)
+    func targetViewController(forAction action: Selector, sender: Any?) -> UIViewController? {
+        var current: UIViewController? = self
+        while let each = current {
+            if each.overridesShowing(action) { return each }
+            current = each.parent ?? each.presentingViewController
+        }
+        return nil
+    }
+
+    @objc(showViewController:sender:) func show(_ vc: UIViewController, sender: Any?) {
+        let action = #selector(UIViewController.show(_:sender:))
+        if let target = targetViewController(forAction: action, sender: sender), target !== self {
+            target.show(vc, sender: sender)
+        } else {
+            present(vc, animated: true, completion: nil)
+        }
+    }
+
+    @objc(showDetailViewController:sender:) func showDetailViewController(_ vc: UIViewController, sender: Any?) {
+        let action = #selector(UIViewController.showDetailViewController(_:sender:))
+        if let target = targetViewController(forAction: action, sender: sender), target !== self {
+            target.showDetailViewController(vc, sender: sender)
+        } else {
+            present(vc, animated: true, completion: nil)
+        }
+    }
+}
+
+extension UIViewController {
+    /// Whether this controller's class answers an action with a method of its own, not the base class's.
+    @nonobjc func overridesShowing(_ action: Selector) -> Bool {
+        guard let own = class_getInstanceMethod(type(of: self), action) else { return false }
+        guard let base = class_getInstanceMethod(UIViewController.self, action) else { return true }
+        return method_getImplementation(own) != method_getImplementation(base)
+    }
+
+    /// The presentation controller of a presentation that starts: the transitioning delegate's for a custom
+    /// style, else this controller's own; its container is the window.
+    @nonobjc func beginPresentation(from presenter: UIViewController, in window: UIView) -> UIPresentationController {
+        var presentation = presentationRecord.presentationController
+        if modalPresentationStyle == .custom,
+           let custom = transitioningDelegate?.presentationController?(forPresented: self, presenting: presenter, source: presenter) {
+            presentation = custom
+        }
+        let chosen = presentation ?? UIPresentationController(presentedViewController: self, presenting: presenter)
+        presentationRecord.presentationController = chosen
+        presentationRecord.active = true
+        chosen.attach(presenting: presenter, container: window)
+        chosen.presentationTransitionWillBegin()
+        return chosen
+    }
+
+    /// Runs the transitioning delegate's animator for a presentation, if it gives one.
+    @nonobjc func runPresentationTransition(_ presentation: UIPresentationController, presenting presenter: UIViewController, animated: Bool) {
+        guard let animator = transitioningDelegate?.animationController?(forPresented: self, presenting: presenter, source: presenter),
+              let container = presentation.containerView else { return }
+        let context = TransitionContext(from: presenter, to: self, container: container, animated: animated,
+                                        style: presentation.presentationStyle, presenting: true)
+        animator.animateTransition(using: context)
+        animator.animationEnded?(true)
+    }
+
+    /// Ends a presentation as its controller is dismissed.
+    @nonobjc func endPresentation() {
+        guard presentationRecord.active, let presentation = presentationRecord.presentationController else { return }
+        presentationRecord.active = false
+        presentation.container = nil
+        presentation.dismissalTransitionDidEnd(true)
+    }
+}
+
+/// A child controller whose view joins or leaves a window after its parent appeared gets its appearance
+/// callbacks then.
+@MainActor
+func childAppearanceFollowsWindow(_ view: UIView) {
+    guard let controller = view._compatOwningResponder() as? UIViewController, let parent = controller.parent,
+          controller.shouldAutomaticallyForwardAppearanceMethods, parent.isViewAppeared else { return }
+    if view.window != nil, !controller.isViewAppeared {
+        controller.beginAppearance(false)
+        controller.endAppearance(false)
+    } else if view.window == nil, controller.isViewAppeared {
+        controller.beginDisappearance(false)
+        controller.endDisappearance(false)
+    }
+}
+
+/// The context an animator of a presentation is given.
+final class TransitionContext: NSObject, UIViewControllerContextTransitioning {
+    let fromController: UIViewController
+    let toController: UIViewController
+    let containerView: UIView
+    let isAnimated: Bool
+    let presentationStyle: UIModalPresentationStyle
+    let presenting: Bool
+    private(set) var transitionWasCancelled = false
+    private(set) var completed = false
+
+    init(from: UIViewController, to: UIViewController, container: UIView, animated: Bool, style: UIModalPresentationStyle, presenting: Bool) {
+        (fromController, toController, containerView, isAnimated, presentationStyle, self.presenting) = (from, to, container, animated, style, presenting)
+    }
+
+    var isInteractive: Bool { false }
+    var targetTransform: CGAffineTransform { .identity }
+    func updateInteractiveTransition(_ percentComplete: CGFloat) {}
+    func finishInteractiveTransition() {}
+    func cancelInteractiveTransition() { transitionWasCancelled = true }
+    func pauseInteractiveTransition() {}
+    func completeTransition(_ didComplete: Bool) { completed = true }
+
+    func viewController(forKey key: UITransitionContextViewControllerKey) -> UIViewController? {
+        key == .from ? fromController : key == .to ? toController : nil
+    }
+
+    func view(forKey key: UITransitionContextViewKey) -> UIView? {
+        key == .from ? (presenting ? nil : fromController.viewIfLoaded) : key == .to ? toController.viewIfLoaded : nil
+    }
+
+    func initialFrame(for vc: UIViewController) -> CGRect { vc === fromController ? containerView.bounds : .zero }
+    func finalFrame(for vc: UIViewController) -> CGRect { vc === toController ? containerView.bounds : .zero }
+}
