@@ -1,0 +1,5 @@
+module GLUT {
+    umbrella "GLUT"
+    export *
+    module * { export * }
+}
