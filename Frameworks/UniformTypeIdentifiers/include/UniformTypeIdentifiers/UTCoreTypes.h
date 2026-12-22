@@ -1,0 +1,155 @@
+#pragma once
+#include <os/availability.h>
+#import <Foundation/Foundation.h>
+#import <UniformTypeIdentifiers/UTDefines.h>
+#import <UniformTypeIdentifiers/UTType.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeItem __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeContent __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeCompositeContent __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeDiskImage __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeData __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeDirectory __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeResolvable __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeSymbolicLink __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeExecutable __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeMountPoint __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeAliasFile __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeURLBookmarkData __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeURL __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeFileURL __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeText __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypePlainText __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeUTF8PlainText __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeUTF16ExternalPlainText __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeUTF16PlainText __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeDelimitedText __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeCommaSeparatedText __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeTabSeparatedText __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeUTF8TabSeparatedText __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeRTF __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeHTML __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeXML __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeYAML __attribute__((swift_private));
+__attribute__((visibility("default"))) extern UTType *const UTTypeCSS __attribute__((swift_private)) API_AVAILABLE(macos(15.0), macCatalyst(18.0), ios(18.0), watchos(11.0), tvos(18.0));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeSourceCode __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeAssemblyLanguageSource __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeCSource __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeObjectiveCSource __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeSwiftSource __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeCPlusPlusSource __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeObjectiveCPlusPlusSource __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeCHeader __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeCPlusPlusHeader __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeScript __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeAppleScript __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeOSAScript __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeOSAScriptBundle __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeJavaScript __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeShellScript __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypePerlScript __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypePythonScript __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeRubyScript __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypePHPScript __attribute__((swift_private));
+__attribute__((visibility("default"))) extern UTType *const UTTypeMakefile __attribute__((swift_private)) API_AVAILABLE(macos(12.0), macCatalyst(15.0), ios(15.0), watchos(8.0), tvos(15.0));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeJSON __attribute__((swift_private));
+__attribute__((visibility("default"))) extern UTType *const UTTypeMarkdown __attribute__((swift_private)) API_AVAILABLE(macos(27.0), macCatalyst(27.0), ios(27.0), watchos(27.0), tvos(27.0), visionos(27.0));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypePropertyList __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeXMLPropertyList __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeBinaryPropertyList __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypePDF __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeRTFD __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeFlatRTFD __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeWebArchive __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeImage __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeJPEG __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeTIFF __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeGIF __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypePNG __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeICNS __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeBMP __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeICO __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeRAWImage __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeSVG __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeLivePhoto __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeHEIF __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeHEIC __attribute__((swift_private));
+__attribute__((visibility("default"))) extern UTType *const UTTypeHEICS __attribute__((swift_private)) API_AVAILABLE(macos(15.0), macCatalyst(18.0), ios(18.0), watchos(11.0), tvos(18.0));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeWebP __attribute__((swift_private));
+__attribute__((visibility("default"))) extern UTType *const UTTypeEXR __attribute__((swift_private)) API_AVAILABLE(macos(15.0), macCatalyst(18.0), ios(18.0), watchos(11.0), tvos(18.0));
+__attribute__((visibility("default"))) extern UTType *const UTTypeDNG __attribute__((swift_private)) API_AVAILABLE(macos(15.0), macCatalyst(18.0), ios(18.0), watchos(11.0), tvos(18.0));
+__attribute__((visibility("default"))) extern UTType *const UTTypeJPEGXL __attribute__((swift_private)) API_AVAILABLE(macos(15.2), macCatalyst(18.2), ios(18.2), watchos(11.2), tvos(18.2));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTType3DContent __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeUSD __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeUSDZ __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeRealityFile __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeSceneKitScene __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeARReferenceObject __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeAudiovisualContent __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeMovie __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeVideo __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeAudio __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeQuickTimeMovie __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeMPEG __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeMPEG2Video __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeMPEG2TransportStream __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeMP3 __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeMPEG4Movie __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeMPEG4Audio __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeAppleProtectedMPEG4Audio __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeAppleProtectedMPEG4Video __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeAVI __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeAIFF __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeWAV __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeMIDI __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypePlaylist __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeM3UPlaylist __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeFolder __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeVolume __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypePackage __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeBundle __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypePluginBundle __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeSpotlightImporter __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeQuickLookGenerator __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeXPCService __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeFramework __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeApplication __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeApplicationBundle __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeApplicationExtension __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeUnixExecutable __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeEXE __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeSystemPreferencesPane __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeArchive __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeGZIP __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeBZ2 __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeZIP __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeAppleArchive __attribute__((swift_private));
+__attribute__((visibility("default"))) extern UTType *const UTTypeTarArchive __attribute__((swift_private)) API_AVAILABLE(macos(15.0), macCatalyst(18.0), ios(18.0), watchos(11.0), tvos(18.0));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeSpreadsheet __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypePresentation __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeDatabase __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeMessage __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeContact __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeVCard __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeToDoItem __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeCalendarEvent __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeEmailMessage __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeInternetLocation __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeInternetShortcut __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeFont __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeBookmark __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypePKCS12 __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeX509Certificate __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeEPUB __attribute__((swift_private));
+__attribute__((visibility("default"))) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) extern UTType *const UTTypeLog __attribute__((swift_private));
+__attribute__((visibility("default"))) extern UTType *const UTTypeAHAP __attribute__((swift_private)) API_AVAILABLE(macos(14.0), macCatalyst(17.0), ios(17.0), watchos(10.0), tvos(17.0));
+__attribute__((visibility("default"))) extern UTType *const UTTypeGeoJSON __attribute__((swift_private)) API_AVAILABLE(macos(15.0), macCatalyst(18.0), ios(18.0), watchos(11.0), tvos(18.0));
+__attribute__((visibility("default"))) extern UTType *const UTTypeLinkPresentationMetadata __attribute__((swift_private)) API_AVAILABLE(macos(15.0), macCatalyst(18.0), ios(18.0), watchos(11.0), tvos(18.0));
+
+#ifdef __cplusplus
+}
+#endif
