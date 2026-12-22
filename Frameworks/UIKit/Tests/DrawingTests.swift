@@ -132,7 +132,7 @@ private func runRendererTests() {
 }
 
 private func runStringTests() {
-    let helvetica = UIFont.font(withName: "Helvetica", size: 17)!
+    let helvetica = UIFont(name: "Helvetica", size: 17)!
     let attributes: [NSAttributedString.Key: Any] = [.font: helvetica]
     let text = "HHH xy" as NSString
     let size = text.size(withAttributes: attributes)
