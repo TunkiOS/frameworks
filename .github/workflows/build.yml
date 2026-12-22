@@ -290,6 +290,8 @@ jobs:
       - run: apt-get update && apt-get install -y libimobiledevice-dev
       - run: swift test
       - run: swift build --product CoreWLAN --disable-default-traits
+      # HIToolbox's C interface, over swift-corelibs-foundation and this repository's Core Graphics headers.
+      - run: swift build --product HIToolbox
 
   # Swift's runtime and standard library from swift.org's sources
   # (Scripts/build-swift-runtime.sh) for iOS arm64 and for macOS on both
