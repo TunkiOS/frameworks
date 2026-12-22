@@ -36,6 +36,7 @@ extension NSMenuItem {
     private var itemMixedImage: NSImage?
     private var itemAlternate = false
     private var itemView: NSView?
+    private var itemBadge: NSMenuItemBadge?
 
     /// Makes an item titled "NSMenuItem" with no action and no key equivalent.
     /// QUIRK: a plain init gives the title "NSMenuItem", as the class name; observed by reading the title of NSMenuItem() on macOS 27.0.1, pinned by MenuTests.
@@ -313,6 +314,49 @@ extension NSMenuItem {
         }
     }
 
+    /// The badge beside the title, or nil.
+    /// QUIRK: though declared copy, the badge given is kept itself; observed on macOS 27.0.1 through NSMenuItem.badge, pinned by ListControlTests.
+    @objc var badge: NSMenuItemBadge? {
+        get { itemBadge }
+        set {
+            itemBadge = newValue
+            menu?.itemChanged(self)
+        }
+    }
+
+    /// Sets the title from the string, each single ampersand taken out and each double one made single.
+    /// QUIRK: the ampersand marks no mnemonic; it is only taken out of the title. Observed on macOS 27.0.1 through NSMenuItem.setTitleWithMnemonic(_:), pinned by ListControlTests.
+    @objc(setTitleWithMnemonic:) func setTitleWithMnemonic(_ stringWithAmpersand: String) {
+        var title = ""
+        var pending = false
+        for character in stringWithAmpersand {
+            if character == "&", !pending {
+                pending = true
+                continue
+            }
+            pending = false
+            title.append(character)
+        }
+        self.title = title
+    }
+
+    /// New items for the system's writing tools: one item whose submenu holds the tools in groups, each tool sending showWritingTools: with its tag.
+    /// QUIRK: each call makes new items; observed on macOS 27.0.1 through NSMenuItem.writingToolsItems, pinned by ListControlTests.
+    @objc class var writingToolsItems: [NSMenuItem] {
+        let submenu = NSMenu(title: "")
+        for group in WritingToolsMenu.groups {
+            if submenu.numberOfItems > 0 { submenu.addItem(.separator()) }
+            for (title, tag) in group {
+                let item = NSMenuItem(title: title, action: WritingToolsMenu.action, keyEquivalent: "")
+                item.tag = tag
+                submenu.addItem(item)
+            }
+        }
+        let item = NSMenuItem(title: "Writing Tools", action: #selector(NSMenu.submenuAction(_:)), keyEquivalent: "")
+        item.submenu = submenu
+        return [item]
+    }
+
     /// Whether the image shows.
     @objc var preferredImageVisibility: NSMenuItem.ImageVisibility {
         get { itemImageVisibility }
@@ -381,5 +425,18 @@ extension NSMenuItem {
         }
         return copy
     }
+}
+/// The tools the writing tools submenu lists, in their groups, with the tags their items carry.
+private enum WritingToolsMenu {
+    /// The action every tool sends.
+    static let action = Selector(("showWritingTools:"))
+    /// The groups, separated in the submenu.
+    static let groups: [[(String, Int)]] = [
+        [("Show Writing Tools", 0)],
+        [("Proofread", 1), ("Rewrite", 2)],
+        [("Make Friendly", 11), ("Make Professional", 12), ("Make Concise", 13)],
+        [("Summarize", 21), ("Create Key Points", 22), ("Make List", 23), ("Make Table", 24)],
+        [("Compose\u{2026}", 201)],
+    ]
 }
 #endif
