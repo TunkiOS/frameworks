@@ -522,7 +522,7 @@ private func checkRecording(in folder: URL) throws {
     precondition(isError(told.errors["should e"], QTErrorMaximumFileSizeReached) && told.errors["should e"]?.userInfo[QTErrorFileSizeKey] is NSNumber)
     precondition(told.errors["didFinish e"] == nil)
 
-    // Animation is written as that, or not at all.
+    // Animation is written as that.
     output.setMaximumRecordedFileSize(0)
     output.setCompressionOptions(QTCompressionOptions.compressionOptions(withIdentifier: "QTCompressionOptionsLosslessAnimationVideo") as? QTCompressionOptions, for: connections[0])
     rig.session.startRunning()
@@ -530,13 +530,9 @@ private func checkRecording(in folder: URL) throws {
     rig.run(160..<170)
     rig.session.stopRunning()
     precondition(finished("f"))
-    if let error = told.errors["didFinish f"] {
-        let cause = error.userInfo[NSUnderlyingErrorKey] as? NSError
-        precondition(isError(error, QTErrorUnknown) && error.userInfo[QTErrorRecordingSuccessfullyFinishedKey] as? Bool == false && cause?.code == MovieError.noCodec.code)
-    } else {
-        made = try movie("f")
-        precondition(codecs("f").contains("rle "))
-    }
+    precondition(told.errors["didFinish f"] == nil)
+    made = try movie("f")
+    precondition(codecs("f").contains("rle "))
 
     // The output stays until its delegate has been told all, whoever else lets go of it.
     weak var last: QTCaptureMovieFileOutput?
