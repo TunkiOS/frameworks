@@ -2605,15 +2605,6 @@ static const char UIKitDeclaredKey_UINavigationItem_i_verticalBarCompressionBeha
 - (id)init { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
-@implementation UIPageControl
-- (id)currentPageIndicatorImageForPage:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)indicatorImageForPage:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setCurrentPageIndicatorImage:(id)a0 forPage:(NSInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setIndicatorImage:(id)a0 forPage:(NSInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (CGSize)sizeForNumberOfPages:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)updateCurrentPageDisplay { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
 @implementation UIPageControlProgress
 @end
 
@@ -2890,12 +2881,6 @@ static const char UIKitDeclaredKey_UIPresentationController_i_backgroundEffect;
 - (id)initWithTerm:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
-@implementation UIRefreshControl
-- (void)beginRefreshing { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)endRefreshing { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)init { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
 @implementation UIRegion
 + (UIRegion *)infiniteRegion { UIRegion * v; memset(&v, 0, sizeof v); return v; }
 - (BOOL)containsPoint:(CGPoint)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
@@ -3070,9 +3055,6 @@ static const char UIKitDeclaredKey_UIScrollView_i_contentAlignmentPoint;
 - (UIGestureRecognizer *)directionalPressGestureRecognizer { UIGestureRecognizer * v; memset(&v, 0, sizeof v); return v; }
 - (UILayoutGuide *)frameLayoutGuide { UILayoutGuide * v; memset(&v, 0, sizeof v); return v; }
 - (UIScrollEdgeEffect *)leftEdgeEffect { UIScrollEdgeEffect * v; memset(&v, 0, sizeof v); return v; }
-static const char UIKitDeclaredKey_UIScrollView_i_refreshControl;
-- (UIRefreshControl *)refreshControl { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UIScrollView_i_refreshControl); }
-- (void)setRefreshControl:(UIRefreshControl *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIScrollView_i_refreshControl, v, OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 - (UIScrollEdgeEffect *)rightEdgeEffect { UIScrollEdgeEffect * v; memset(&v, 0, sizeof v); return v; }
 - (UIScrollEdgeEffect *)topEdgeEffect { UIScrollEdgeEffect * v; memset(&v, 0, sizeof v); return v; }
 static const char UIKitDeclaredKey_UIScrollView_i_transfersHorizontalScrollingToParent;
@@ -3448,9 +3430,6 @@ static const char UIKitDeclaredKey_UITableViewCell_i_textColor;
 @end
 
 @implementation UITableViewController (UIKitDeclared)
-static const char UIKitDeclaredKey_UITableViewController_i_refreshControl;
-- (UIRefreshControl *)refreshControl { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UITableViewController_i_refreshControl); }
-- (void)setRefreshControl:(UIRefreshControl *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITableViewController_i_refreshControl, v, OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 - (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (id)initWithNibName:(id)a0 bundle:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
