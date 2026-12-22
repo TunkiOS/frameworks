@@ -6,7 +6,9 @@
 extern "C" {
 #endif
 
+/// The version of the framework as a number.
 extern double IntentsVersionNumber;
+/// The version of the framework as text.
 extern const unsigned char IntentsVersionString[];
 
 #ifdef __cplusplus
