@@ -54,6 +54,8 @@ extension NSLayoutManager {
     private var behavior = defaultBehavior
     private var screenFonts = false
     private var hyphenation: Float = 0
+    /// What the glyph, temporary attribute and text block members keep.
+    @nonobjc final let extras = LayoutManagerExtras()
 
     /// A layout manager with no text.
     @objc override init() { super.init() }
@@ -95,7 +97,7 @@ extension NSLayoutManager {
     /// The font itself.
     @objc(substituteFontForFont:) func substituteFont(for originalFont: NSFont) -> NSFont { originalFont }
     /// Zero.
-    @objc(intAttribute:forGlyphAtIndex:) func intAttribute(_ attributeTag: Int, forGlyphAt glyphIndex: UInt) -> Int { 0 }
+    @objc(intAttribute:forGlyphAtIndex:) func intAttribute(_ attributeTag: Int, forGlyphAt glyphIndex: UInt) -> Int { glyphEntry(at: Int(glyphIndex))?.flags[attributeTag] ?? 0 }
     /// The hyphenation factor.
     @objc var hyphenationFactor: Float {
         get { hyphenation }
@@ -174,6 +176,7 @@ extension NSLayoutManager {
     // MARK: Invalidation
 
     @nonobjc final func dropLayout() {
+        extras.layoutDropped()
         guard layoutCache != nil else { return }
         layoutCache = nil
         delegate?.layoutManagerDidInvalidateLayout?(self)
@@ -205,6 +208,7 @@ extension NSLayoutManager {
     @objc(processEditingForTextStorage:edited:range:changeInLength:invalidatedRange:)
     func processEditing(for textStorage: NSTextStorage, edited editMask: NSTextStorageEditActions, range newCharRange: NSRange, changeInLength delta: Int,
                         invalidatedRange invalidatedCharRange: NSRange) {
+        if editMask.contains(.editedCharacters) { extras.textEdited(range: newCharRange, changeInLength: delta) }
         dropLayout()
         invalidateDisplay(forCharacterRange: invalidatedCharRange)
         for container in containers { container.textView?.tile() }
@@ -332,10 +336,16 @@ extension NSLayoutManager {
 
     // MARK: Glyphs
 
-    @objc var numberOfGlyphs: UInt { UInt(textStorage?.length ?? 0) }
+    @objc var numberOfGlyphs: UInt { UInt(extras.stream?.count ?? textStorage?.length ?? 0) }
     @nonobjc private final var glyphCount: Int { textStorage?.length ?? 0 }
-    @objc(characterIndexForGlyphAtIndex:) func characterIndexForGlyph(at glyphIndex: UInt) -> UInt { glyphIndex }
-    @objc(glyphIndexForCharacterAtIndex:) func glyphIndexForCharacter(at charIndex: UInt) -> UInt { charIndex }
+    @objc(characterIndexForGlyphAtIndex:) func characterIndexForGlyph(at glyphIndex: UInt) -> UInt {
+        guard let stream = extras.stream else { return glyphIndex }
+        return Int(glyphIndex) < stream.count ? UInt(stream[Int(glyphIndex)].character) : UInt(glyphCount)
+    }
+    @objc(glyphIndexForCharacterAtIndex:) func glyphIndexForCharacter(at charIndex: UInt) -> UInt {
+        guard let stream = extras.stream else { return charIndex }
+        return UInt(stream.firstIndex { $0.character >= Int(charIndex) } ?? stream.count)
+    }
     @objc(isValidGlyphIndex:) func isValidGlyphIndex(_ glyphIndex: UInt) -> Bool { glyphIndex < numberOfGlyphs }
 
     @objc(getFirstUnlaidCharacterIndex:glyphIndex:) func getFirstUnlaidCharacterIndex(_ charIndex: UnsafeMutablePointer<UInt>?, glyphIndex: UnsafeMutablePointer<UInt>?) {
@@ -349,6 +359,7 @@ extension NSLayoutManager {
     // MARK: Positions
 
     @objc(textContainerForGlyphAtIndex:effectiveRange:) func textContainer(forGlyphAt glyphIndex: UInt, effectiveRange: NSRangePointer?) -> NSTextContainer? {
+        if let recorded = extras.containers.last(where: { NSLocationInRange(Int(glyphIndex), $0.range) }) { effectiveRange?.pointee = recorded.range; return recorded.container }
         guard let f = fragment(at: Int(glyphIndex)) else { return nil }
         let all = layout().fragments.filter { $0.container == f.container }
         if let first = all.first, let last = all.last { effectiveRange?.pointee = NSRange(location: first.range.location, length: NSMaxRange(last.range) - first.range.location) }
@@ -370,6 +381,7 @@ extension NSLayoutManager {
     }
 
     @objc(lineFragmentRectForGlyphAtIndex:effectiveRange:) func lineFragmentRect(forGlyphAt glyphIndex: UInt, effectiveRange: NSRangePointer?) -> NSRect {
+        if let recorded = extras.lines.last(where: { NSLocationInRange(Int(glyphIndex), $0.range) }) { effectiveRange?.pointee = recorded.range; return recorded.rect }
         if let f = fragment(at: Int(glyphIndex)) { effectiveRange?.pointee = f.range; return f.rect }
         if Int(glyphIndex) == glyphCount, let extra = layout().extra { effectiveRange?.pointee = NSRange(location: Int(glyphIndex), length: 0); return extra.rect }
         return .zero
@@ -380,6 +392,7 @@ extension NSLayoutManager {
     }
 
     @objc(lineFragmentUsedRectForGlyphAtIndex:effectiveRange:) func lineFragmentUsedRect(forGlyphAt glyphIndex: UInt, effectiveRange: NSRangePointer?) -> NSRect {
+        if let recorded = extras.lines.last(where: { NSLocationInRange(Int(glyphIndex), $0.range) }) { effectiveRange?.pointee = recorded.range; return recorded.used }
         if let f = fragment(at: Int(glyphIndex)) { effectiveRange?.pointee = f.range; return f.used }
         if Int(glyphIndex) == glyphCount, let extra = layout().extra { effectiveRange?.pointee = NSRange(location: Int(glyphIndex), length: 0); return extra.used }
         return .zero
@@ -389,9 +402,10 @@ extension NSLayoutManager {
         lineFragmentUsedRect(forGlyphAt: glyphIndex, effectiveRange: effectiveRange)
     }
 
-    @objc var extraLineFragmentRect: NSRect { layout().extra?.rect ?? .zero }
-    @objc var extraLineFragmentUsedRect: NSRect { layout().extra?.used ?? .zero }
+    @objc var extraLineFragmentRect: NSRect { extras.extraLine?.rect ?? layout().extra?.rect ?? .zero }
+    @objc var extraLineFragmentUsedRect: NSRect { extras.extraLine?.used ?? layout().extra?.used ?? .zero }
     @objc var extraLineFragmentTextContainer: NSTextContainer? {
+        if let recorded = extras.extraLine { return recorded.container }
         guard let extra = layout().extra, !extra.rect.isEmpty || extra.used.width > 0 else { return nil }
         return containers[extra.container]
     }
@@ -399,6 +413,7 @@ extension NSLayoutManager {
     /// The point where the glyph starts: its offset in the line from the line's text start, and the baseline.
     @objc(locationForGlyphAtIndex:) func location(forGlyphAt index: UInt) -> NSPoint {
         let glyphIndex = Int(index)
+        if let recorded = extras.locations[glyphIndex] { return recorded }
         guard let f = fragment(at: glyphIndex) else { return .zero }
         let offset = CTLineGetOffsetForStringIndex(f.line, glyphIndex, nil)
         return NSPoint(x: f.location.x + offset - lineStartOffset(f), y: f.location.y)
@@ -472,6 +487,8 @@ extension NSLayoutManager {
         var at = CTLineGetStringIndexForPosition(f.line, CGPoint(x: point.x - base, y: 0))
         if at == kCFNotFound { at = f.range.location }
         let last = max(NSMaxRange(f.range) - 1, f.range.location)
+        // CoreText gives the nearest caret position; the glyph is the one the point falls in.
+        if at > f.range.location, base + CTLineGetOffsetForStringIndex(f.line, at, nil) > point.x { at -= 1 }
         at = min(max(at, f.range.location), last)
         let near = base + CTLineGetOffsetForStringIndex(f.line, at, nil), far = base + CTLineGetOffsetForStringIndex(f.line, at + 1, nil)
         partialFraction?.pointee = far > near ? min(max((point.x - near) / (far - near), 0), 1) : 0
