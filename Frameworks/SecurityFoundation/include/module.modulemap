@@ -1,0 +1,5 @@
+module SecurityFoundation {
+    umbrella header "SecurityFoundation/SecurityFoundation.h"
+    export *
+    module * { export * }
+}
