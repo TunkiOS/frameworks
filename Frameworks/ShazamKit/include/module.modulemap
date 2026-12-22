@@ -1,0 +1,5 @@
+module ShazamKit {
+    umbrella header "ShazamKit/ShazamKit.h"
+    export *
+    module * { export * }
+}

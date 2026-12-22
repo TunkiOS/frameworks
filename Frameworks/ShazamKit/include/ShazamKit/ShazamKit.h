@@ -1,0 +1,16 @@
+#pragma once
+#include <os/availability.h>
+#import <Foundation/Foundation.h>
+#import <ShazamKit/SHCatalog.h>
+#import <ShazamKit/SHCustomCatalog.h>
+#import <ShazamKit/SHDefines.h>
+#import <ShazamKit/SHError.h>
+#import <ShazamKit/SHMatch.h>
+#import <ShazamKit/SHMatchedMediaItem.h>
+#import <ShazamKit/SHMediaItem.h>
+#import <ShazamKit/SHRange.h>
+#import <ShazamKit/SHSession.h>
+#import <ShazamKit/SHSignature.h>
+#import <ShazamKit/SHSignatureGenerator.h>
+#import <ShazamKit/SHMediaLibrary.h>
+#import <ShazamKit/UTType+SHShazamAdditions.h>
