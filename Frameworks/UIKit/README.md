@@ -165,6 +165,51 @@ What the library must keep to:
   and their update handler. `UIButtonConfiguration` and
   `UIBackgroundConfiguration` keep every value, start from each style's
   observed values and resolve the background color for the state and tint.
+- `UIScrollView`: content offset, size and insets (the adjusted inset takes no
+  safe area in, as views have none yet), bouncing, directional lock, paging,
+  deceleration rates, indicators, `scrollRectToVisible:animated:`, animated
+  offsets, zooming with the pinch recognizer and `zoomToRect:animated:`, and
+  every delegate callback, driven by its pan recognizer and the touches'
+  timestamps. Velocity, deceleration, rubber banding and spring-back come from
+  the Cacao package's `CacaoScrollPhysics`. Differences: the indicators are
+  sublayers, not subviews; there is no delayed-touches recognizer; zooming is
+  not animated; `contentLayoutGuide`, `frameLayoutGuide`, `refreshControl` and
+  the edge effects are still generated declarations.
+- `UITableView`, `UITableViewCell`, `UITableViewHeaderFooterView` and
+  `UITableViewController`: sections and rows from the data source, row, header
+  and footer heights from the delegate or the table's properties with the
+  plain, grouped and inset grouped metrics measured on Mac Catalyst 27.0,
+  floating headers in plain tables, cell and header reuse with registered
+  classes, rectangle and point queries, scrolling to rows, selection in code
+  and by tapping (with the delegate's questions and the selection
+  notification), batch updates checked against the data source (cells and the
+  selection follow their rows), reloading and reconfiguring rows, editing
+  mode with the cells' transitions, and cell accessories. Updates are not
+  animated, the completion of `performBatchUpdates:completion:` is called at
+  once, and cells' `textLabel`, `detailTextLabel` and `imageView` are nil
+  until `UILabel` and `UIImageView` are written.
+- `UICollectionView`, `UICollectionViewCell`, `UICollectionReusableView`,
+  `UICollectionViewLayout`, `UICollectionViewLayoutAttributes` and
+  `UICollectionViewFlowLayout`: sections and items from the data source, the
+  flow layout's lines, spacing, insets, headers and footers from its delegate or
+  properties in either direction, cell and supplementary view reuse,
+  decoration views, rectangle and point queries, scrolling to items, selection
+  in code and by tapping, and batch updates checked against the data source.
+  Updates are not animated; the completion of `performBatchUpdates:completion:`
+  runs on the main queue's next turn, as observed. Not written: the flow
+  layout's `estimatedItemSize` and pinned headers and footers, reuse of
+  decoration views, prefetching, drag and drop, interactive movement and
+  `UICollectionViewCompositionalLayout`.
+- Diffable data sources: `NSDiffableDataSourceSnapshot`,
+  `NSDiffableDataSourceSectionSnapshot`, `UITableViewDiffableDataSource` and
+  `UICollectionViewDiffableDataSource`, both as the Objective-C classes (the
+  Swift `…Reference` classes) and as the Swift overlay's generic types in
+  `Sources/Overlay/Diffable.swift`. Applying a snapshot updates the view by
+  the differences, asking only for new and reloaded items' cells, except that
+  a table applied without animation asks for every visible cell, as observed.
+  Not written: reordering handlers, section snapshots applied to a data
+  source, and transactions.
+- `NSIndexPath`'s `section`, `row` and `item`.
 
 ## Declared, not written
 
@@ -266,7 +311,11 @@ and animated images; PDF renderers; wide color in renderers (the range is kept);
 the template color of a context whose fill color was set through Core Graphics
 and not `UIColor`; text attributes other than those listed, shrinking text to
 fit; key commands and menu building, input views and text
-input, user activities, and every other class and function of UIKit.
+input, user activities; table swipe actions, row actions, section index,
+separators, drag and drop, prefetching and self-sizing cells; the collection
+view parts listed above and the compositional layout; `UIRefreshControl` and
+`UIPageControl`, which wait for `UIControl`; and every other class and
+function of UIKit.
 
 Of the controls: `UISegmentedControl`, `UIDatePicker`, `UIPickerView`,
 `UIColorWell` and `UIColorPickerViewController`; menus shown by a control
@@ -293,3 +342,15 @@ The new UIKitPrivate module contains the portable autoresizing arithmetic used b
 It also holds the controls' value logic: event masks and target tables,
 touch tracking, value ranges and stepping, per-state value tables, slider
 geometry, button layout and the button styles' colors.
+
+UIKitPrivate also holds the scroll view's geometry and motion
+(`ScrollGeometry.swift`, `ScrollMotion.swift`), the table's row and section
+geometry (`TableLayout.swift`), the flow layout's lines and sections
+(`FlowLayout.swift`), batch updates of sectioned lists
+(`ListUpdate.swift`) and the diffable snapshot models (`Snapshot.swift`). It is
+a dynamic library built with SwiftPM (`Private/PackageBuild`) because it
+depends on a package:
+
+- [Cacao](https://github.com/PureSwift/Cacao) (MIT), from 0.8.2: its
+  `CacaoScrollPhysics` product, for scrolling velocity, deceleration, rubber
+  banding and spring-back.

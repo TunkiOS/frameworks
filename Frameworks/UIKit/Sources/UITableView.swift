@@ -1,0 +1,1040 @@
+import UIKitPrivate
+import Foundation
+import CoreGraphics
+
+@objc @implementation
+extension UITableView {
+    @nonobjc final let table = TableRecord()
+
+    /// Reading from an archive is not written yet; this stops the program with a message.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        fatalError("UIKit: UITableView initWithCoder: is declared but has no implementation yet")
+    }
+
+    /// Makes a table of a style at a frame.
+    @objc(initWithFrame:style:) init(frame: CGRect, style: UITableView.Style) {
+        super.init(frame: frame)
+        setUpTable(style: style)
+    }
+
+    /// Makes a plain table at a frame.
+    @objc(initWithFrame:) override init(frame: CGRect) {
+        super.init(frame: frame)
+        setUpTable(style: .plain)
+    }
+
+    /// Makes a plain table with an empty frame.
+    @objc override init() {
+        super.init(frame: .zero)
+        setUpTable(style: .plain)
+    }
+
+    // MARK: Configuration
+
+    /// The table's look, fixed when it is made.
+    @objc var style: UITableView.Style { table.style }
+
+    /// The object that gives the sections, rows and cells.
+    @objc weak var dataSource: (any UITableViewDataSource)? {
+        didSet { invalidateData() }
+    }
+
+    /// The object told which rows will be needed soon; kept, not yet called.
+    @objc weak var prefetchDataSource: (any UITableViewDataSourcePrefetching)?
+
+    /// Whether rows are prefetched; YES by default.
+    /// The getter of `prefetchingEnabled`, under the name the header gives it.
+    @objc(isPrefetchingEnabled) final func prefetchingEnabledGetter() -> Bool { table.prefetchingEnabled }
+
+    @objc(prefetchingEnabled) var isPrefetchingEnabled: Bool {
+        get { table.prefetchingEnabled }
+        set { table.prefetchingEnabled = newValue }
+    }
+
+    /// The height of rows the delegate does not size.
+    @objc var rowHeight: CGFloat {
+        get { table.rowHeight }
+        set { table.rowHeight = newValue; remeasure() }
+    }
+
+    /// The height of headers the delegate does not size.
+    @objc var sectionHeaderHeight: CGFloat {
+        get { table.sectionHeaderHeight }
+        set { table.sectionHeaderHeight = newValue; remeasure() }
+    }
+
+    /// The height of footers the delegate does not size.
+    @objc var sectionFooterHeight: CGFloat {
+        get { table.sectionFooterHeight }
+        set { table.sectionFooterHeight = newValue; remeasure() }
+    }
+
+    /// The rough row height used when no exact height is given.
+    @objc var estimatedRowHeight: CGFloat {
+        get { table.estimatedRowHeight }
+        set { table.estimatedRowHeight = newValue; remeasure() }
+    }
+
+    /// The rough header height; kept.
+    @objc var estimatedSectionHeaderHeight: CGFloat {
+        get { table.estimatedSectionHeaderHeight }
+        set { table.estimatedSectionHeaderHeight = newValue }
+    }
+
+    /// The rough footer height; kept.
+    @objc var estimatedSectionFooterHeight: CGFloat {
+        get { table.estimatedSectionFooterHeight }
+        set { table.estimatedSectionFooterHeight = newValue }
+    }
+
+    /// The height of filler rows; kept, as no filler rows are drawn.
+    @objc var fillerRowHeight: CGFloat {
+        get { table.fillerRowHeight }
+        set { table.fillerRowHeight = newValue }
+    }
+
+    /// The space above each header of a plain table; automatic by default, which is 22 points.
+    @objc var sectionHeaderTopPadding: CGFloat {
+        get { table.sectionHeaderTopPadding }
+        set { table.sectionHeaderTopPadding = newValue; remeasure() }
+    }
+
+    /// The standard separator inset.
+    @objc var separatorInset: UIEdgeInsets {
+        get { table.separatorInset }
+        set { table.separatorInset = newValue }
+    }
+
+    /// What the separator inset is measured from.
+    @objc var separatorInsetReference: UITableView.SeparatorInsetReference {
+        get { table.separatorInsetReference }
+        set { table.separatorInsetReference = newValue }
+    }
+
+    /// Whether self-sizing cells lay the table out again; kept.
+    @objc var selfSizingInvalidation: UITableView.SelfSizingInvalidation {
+        get { table.selfSizingInvalidation }
+        set { table.selfSizingInvalidation = newValue }
+    }
+
+    /// A view behind the rows, the size of the table.
+    @objc var backgroundView: UIView? {
+        get { table.backgroundView }
+        set {
+            table.backgroundView?.removeFromSuperview()
+            table.backgroundView = newValue
+            setNeedsLayout()
+        }
+    }
+
+    // MARK: Geometry
+
+    /// The number of sections, asked of the data source the first time.
+    @objc var numberOfSections: Int { tableLayout.numberOfSections }
+
+    /// The number of rows in a section; 0 for one that is not there.
+    @objc(numberOfRowsInSection:) func numberOfRows(inSection section: Int) -> Int {
+        tableLayout.numberOfRows(in: section)
+    }
+
+    /// A section's rectangle, padding, header and footer included.
+    @objc(rectForSection:) func rect(forSection section: Int) -> CGRect { tableLayout.rect(forSection: section) }
+
+    /// A section header's rectangle.
+    @objc(rectForHeaderInSection:) func rectForHeader(inSection section: Int) -> CGRect {
+        tableLayout.rect(forHeaderIn: section)
+    }
+
+    /// A section footer's rectangle.
+    @objc(rectForFooterInSection:) func rectForFooter(inSection section: Int) -> CGRect {
+        tableLayout.rect(forFooterIn: section)
+    }
+
+    /// A row's rectangle; empty for one that is not there.
+    @objc(rectForRowAtIndexPath:) func rectForRow(at indexPath: IndexPath) -> CGRect {
+        tableLayout.rect(forRow: RowPath(indexPath))
+    }
+
+    /// The row under a point, or nil over a header, footer, padding or nothing.
+    @objc(indexPathForRowAtPoint:) func indexPathForRow(at point: CGPoint) -> IndexPath? {
+        tableLayout.row(at: point).map(IndexPath.init)
+    }
+
+    /// The row a visible cell shows.
+    @objc(indexPathForCell:) func indexPath(for cell: UITableViewCell) -> IndexPath? {
+        table.visibleCells.first { $0.value === cell }.map { IndexPath($0.key) }
+    }
+
+    /// The rows that meet a rectangle.
+    @objc(indexPathsForRowsInRect:) func indexPathsForRows(in rect: CGRect) -> [IndexPath]? {
+        tableLayout.rows(in: rect).map(IndexPath.init)
+    }
+
+    /// The cell of a visible row, or nil.
+    @objc(cellForRowAtIndexPath:) func cellForRow(at indexPath: IndexPath) -> UITableViewCell? {
+        table.visibleCells[RowPath(indexPath)]
+    }
+
+    /// The cells on show, in row order.
+    @objc var visibleCells: [UITableViewCell] {
+        table.visibleCells.sorted { $0.key < $1.key }.map(\.value)
+    }
+
+    /// The rows on show, in order.
+    @objc var indexPathsForVisibleRows: [IndexPath]? {
+        table.visibleCells.keys.sorted().map(IndexPath.init)
+    }
+
+    /// The header of a visible section, when it is a header and footer view.
+    @objc(headerViewForSection:) func headerView(forSection section: Int) -> UITableViewHeaderFooterView? {
+        table.visibleHeaders[section] as? UITableViewHeaderFooterView
+    }
+
+    /// The footer of a visible section, when it is a header and footer view.
+    @objc(footerViewForSection:) func footerView(forSection section: Int) -> UITableViewHeaderFooterView? {
+        table.visibleFooters[section] as? UITableViewHeaderFooterView
+    }
+
+    // MARK: Scrolling
+
+    /// Scrolls a row to a position; `none` scrolls as little as shows it.
+    @objc(scrollToRowAtIndexPath:atScrollPosition:animated:)
+    func scrollToRow(at indexPath: IndexPath, at scrollPosition: UITableView.ScrollPosition, animated: Bool) {
+        let layout = tableLayout
+        let path = RowPath(indexPath)
+        guard layout.sections.indices.contains(path.section), path.row < layout.numberOfRows(in: path.section) else {
+            NSException(name: .invalidArgumentException,
+                        reason: "UITableView cannot scroll to row \(path.row) of section \(path.section), which does not exist",
+                        userInfo: nil).raise()
+            return
+        }
+        let inset = adjustedContentInset
+        let y = layout.offset(toShow: path, position: TableScrollPosition(rawValue: scrollPosition.rawValue) ?? .none,
+                              current: contentOffset.y, viewHeight: bounds.height, insetTop: inset.top, insetBottom: inset.bottom)
+        setContentOffset(CGPoint(x: contentOffset.x, y: y), animated: animated)
+    }
+
+    /// Scrolls the first selected row to a position.
+    @objc(scrollToNearestSelectedRowAtScrollPosition:animated:)
+    func scrollToNearestSelectedRow(at scrollPosition: UITableView.ScrollPosition, animated: Bool) {
+        guard let first = table.selection.min() else { return }
+        scrollToRow(at: IndexPath(first), at: scrollPosition, animated: animated)
+    }
+
+    // MARK: Updates
+
+    /// Applies the changes the block makes as one batch, then calls the completion with YES.
+    @objc(performBatchUpdates:completion:)
+    func performBatchUpdates(_ updates: (() -> Void)?, completion: ((Bool) -> Void)?) {
+        beginUpdates()
+        updates?()
+        endUpdates()
+        completion?(true)
+    }
+
+    /// Starts gathering changes into one batch.
+    @objc func beginUpdates() {
+        if table.updateDepth == 0 {
+            table.countsBeforeUpdate = tableLayout.sections.map(\.rowHeights.count)
+            table.pendingUpdate = ListUpdate()
+        }
+        table.updateDepth += 1
+    }
+
+    /// Applies the batch once every `beginUpdates` is matched; raises when the counts do not fit it.
+    @objc func endUpdates() {
+        guard table.updateDepth > 0 else { return }
+        table.updateDepth -= 1
+        guard table.updateDepth == 0, let update = table.pendingUpdate else { return }
+        table.pendingUpdate = nil
+        applyUpdate(update, before: table.countsBeforeUpdate)
+    }
+
+    /// Adds sections.
+    @objc(insertSections:withRowAnimation:) func insertSections(_ sections: IndexSet, with animation: UITableView.RowAnimation) {
+        update { $0.insertedSections.formUnion(sections) }
+    }
+
+    /// Removes sections.
+    @objc(deleteSections:withRowAnimation:) func deleteSections(_ sections: IndexSet, with animation: UITableView.RowAnimation) {
+        update { $0.deletedSections.formUnion(sections) }
+    }
+
+    /// Moves a section.
+    @objc(moveSection:toSection:) func moveSection(_ section: Int, toSection newSection: Int) {
+        update { $0.movedSections.append((section, newSection)) }
+    }
+
+    /// Asks for the rows of sections again.
+    @objc(reloadSections:withRowAnimation:) func reloadSections(_ sections: IndexSet, with animation: UITableView.RowAnimation) {
+        update {
+            $0.deletedSections.formUnion(sections)
+            $0.insertedSections.formUnion(sections)
+        }
+    }
+
+    /// Adds rows.
+    @objc(insertRowsAtIndexPaths:withRowAnimation:) func insertRows(at indexPaths: [IndexPath], with animation: UITableView.RowAnimation) {
+        update { $0.insertedRows.formUnion(indexPaths.map(RowPath.init)) }
+    }
+
+    /// Removes rows.
+    @objc(deleteRowsAtIndexPaths:withRowAnimation:) func deleteRows(at indexPaths: [IndexPath], with animation: UITableView.RowAnimation) {
+        update { $0.deletedRows.formUnion(indexPaths.map(RowPath.init)) }
+    }
+
+    /// Moves a row.
+    @objc(moveRowAtIndexPath:toIndexPath:) func moveRow(at indexPath: IndexPath, to newIndexPath: IndexPath) {
+        update { $0.movedRows.append((RowPath(indexPath), RowPath(newIndexPath))) }
+    }
+
+    /// Asks for the cells of rows again.
+    @objc(reloadRowsAtIndexPaths:withRowAnimation:) func reloadRows(at indexPaths: [IndexPath], with animation: UITableView.RowAnimation) {
+        update { $0.reloadedRows.formUnion(indexPaths.map(RowPath.init)) }
+    }
+
+    /// Asks the data source for the visible cells of rows again, handing back the same cells when it dequeues.
+    @objc(reconfigureRowsAtIndexPaths:) func reconfigureRows(at indexPaths: [IndexPath]) {
+        guard let dataSource else { return }
+        for path in indexPaths.map(RowPath.init) {
+            guard let existing = table.visibleCells[path] else { continue }
+            table.reconfiguring = existing
+            let given = dataSource.tableView(self, cellForRowAt: IndexPath(path))
+            table.reconfiguring = nil
+            if given !== existing { replaceCell(at: path, with: given) }
+        }
+    }
+
+    /// Whether changes are waiting for a drop; never here.
+    @objc var hasUncommittedUpdates: Bool { false }
+
+    /// Asks the data source for everything again; the selection is cleared.
+    @objc func reloadData() {
+        // Observed on Mac Catalyst 27.0: reloading clears the selection (runTableViewTests checks it).
+        table.selection.removeAll()
+        for (path, cell) in table.visibleCells {
+            retire(cell, at: path)
+        }
+        table.visibleCells.removeAll()
+        retireSupplementaryViews()
+        table.layout = nil
+        _ = tableLayout
+        setNeedsLayout()
+    }
+
+    /// Does nothing, as no section index is shown.
+    @objc func reloadSectionIndexTitles() {}
+
+    // MARK: Editing
+
+    /// Whether the rows show their editing controls.
+    /// The getter of `editing`, under the name the header gives it.
+    @objc(isEditing) final func editingGetter() -> Bool { table.editing }
+
+    @objc(editing) var isEditing: Bool {
+        get { table.editing }
+        set { setEditing(newValue, animated: false) }
+    }
+
+    /// Enters or leaves editing, telling each visible cell.
+    @objc(setEditing:animated:) func setEditing(_ editing: Bool, animated: Bool) {
+        table.editing = editing
+        for (path, cell) in table.visibleCells.sorted(by: { $0.key < $1.key }) {
+            prepareEditing(cell, at: path, animated: animated)
+        }
+    }
+
+    // MARK: Selection
+
+    /// Whether the user can select rows; YES by default.
+    @objc var allowsSelection: Bool {
+        get { table.allowsSelection }
+        set { table.allowsSelection = newValue }
+    }
+
+    /// Whether the user can select rows while editing; NO by default.
+    @objc var allowsSelectionDuringEditing: Bool {
+        get { table.allowsSelectionDuringEditing }
+        set { table.allowsSelectionDuringEditing = newValue }
+    }
+
+    /// Whether several rows can be selected. Turning it off keeps only the latest selected row.
+    @objc var allowsMultipleSelection: Bool {
+        get { table.allowsMultipleSelection }
+        set {
+            table.allowsMultipleSelection = newValue
+            // QUIRK: turning multiple selection off leaves only the row selected last; observed on Mac
+            // Catalyst 27.0 by selecting two rows, reselecting one and turning it off, pinned by
+            // `tableMultipleSelectionOff` in Tests/TableViewTests.swift.
+            if !newValue, let last = table.selection.last { keepOnlySelected(last) }
+        }
+    }
+
+    /// Whether several rows can be selected while editing.
+    @objc var allowsMultipleSelectionDuringEditing: Bool {
+        get { table.allowsMultipleSelectionDuringEditing }
+        set { table.allowsMultipleSelectionDuringEditing = newValue }
+    }
+
+    /// The first selected row.
+    @objc var indexPathForSelectedRow: IndexPath? { table.selection.min().map(IndexPath.init) }
+
+    /// The selected rows in order, or nil when none is.
+    @objc var indexPathsForSelectedRows: [IndexPath]? {
+        table.selection.isEmpty ? nil : table.selection.sorted().map(IndexPath.init)
+    }
+
+    /// Selects a row, or clears the selection for nil, and scrolls to it; the delegate is not told.
+    @objc(selectRowAtIndexPath:animated:scrollPosition:)
+    func selectRow(at indexPath: IndexPath?, animated: Bool, scrollPosition: UITableView.ScrollPosition) {
+        guard let indexPath else {
+            keepOnlySelected(nil)
+            return
+        }
+        let path = RowPath(indexPath)
+        if !currentlyAllowsMultipleSelection { keepOnlySelected(path) }
+        select(path, animated: animated)
+        if scrollPosition != .none {
+            scrollToRow(at: indexPath, at: scrollPosition, animated: animated)
+        }
+    }
+
+    /// Deselects a row; the delegate is not told.
+    @objc(deselectRowAtIndexPath:animated:) func deselectRow(at indexPath: IndexPath, animated: Bool) {
+        deselect(RowPath(indexPath), animated: animated)
+    }
+
+    // MARK: Appearance
+
+    /// The fewest rows that show a section index; kept.
+    @objc var sectionIndexMinimumDisplayRowCount: Int {
+        get { table.sectionIndexMinimumDisplayRowCount }
+        set { table.sectionIndexMinimumDisplayRowCount = newValue }
+    }
+
+    /// The section index's text color; kept.
+    @objc var sectionIndexColor: UIColor? {
+        get { table.sectionIndexColor }
+        set { table.sectionIndexColor = newValue }
+    }
+
+    /// The section index's background color; kept.
+    @objc var sectionIndexBackgroundColor: UIColor? {
+        get { table.sectionIndexBackgroundColor }
+        set { table.sectionIndexBackgroundColor = newValue }
+    }
+
+    /// The section index's background color while touched; kept.
+    @objc var sectionIndexTrackingBackgroundColor: UIColor? {
+        get { table.sectionIndexTrackingBackgroundColor }
+        set { table.sectionIndexTrackingBackgroundColor = newValue }
+    }
+
+    /// Whether lines separate the rows; kept, as no separators are drawn yet.
+    @objc var separatorStyle: UITableViewCell.SeparatorStyle {
+        get { table.separatorStyle }
+        set { table.separatorStyle = newValue }
+    }
+
+    /// The separators' color; kept.
+    @objc var separatorColor: UIColor? {
+        get { table.separatorColor }
+        set { table.separatorColor = newValue }
+    }
+
+    /// Whether cell margins follow the readable width; kept.
+    @objc var cellLayoutMarginsFollowReadableWidth: Bool {
+        get { table.cellLayoutMarginsFollowReadableWidth }
+        set { table.cellLayoutMarginsFollowReadableWidth = newValue }
+    }
+
+    /// Whether content views stay out of the safe area; kept.
+    @objc var insetsContentViewsToSafeArea: Bool {
+        get { table.insetsContentViewsToSafeArea }
+        set { table.insetsContentViewsToSafeArea = newValue }
+    }
+
+    /// A view above the sections, as tall as its frame and as wide as the table.
+    @objc var tableHeaderView: UIView? {
+        get { table.tableHeaderView }
+        set {
+            table.tableHeaderView?.removeFromSuperview()
+            table.tableHeaderView = newValue
+            if let newValue { addSubview(newValue) }
+            remeasure()
+        }
+    }
+
+    /// A view below the sections, as tall as its frame and as wide as the table.
+    @objc var tableFooterView: UIView? {
+        get { table.tableFooterView }
+        set {
+            table.tableFooterView?.removeFromSuperview()
+            table.tableFooterView = newValue
+            if let newValue { addSubview(newValue) }
+            remeasure()
+        }
+    }
+
+    // MARK: Reuse
+
+    /// A cell waiting under an identifier, or a new one of the registered class, or nil.
+    @objc(dequeueReusableCellWithIdentifier:) func dequeueReusableCell(withIdentifier identifier: String) -> UITableViewCell? {
+        if let reconfiguring = table.reconfiguring, reconfiguring.reuseIdentifier == identifier { return reconfiguring }
+        if var waiting = table.reusableCells[identifier], let cell = waiting.popLast() {
+            table.reusableCells[identifier] = waiting
+            cell.prepareForReuse()
+            return cell
+        }
+        guard let cellClass = table.cellClasses[identifier] else { return nil }
+        let made = unsafeBitCast(cellClass, to: CellMaking.Type.self).init(style: 0, reuseIdentifier: identifier)
+        return made as? UITableViewCell
+    }
+
+    /// A cell for a row, sized to it; raises when nothing is registered for the identifier.
+    @objc(dequeueReusableCellWithIdentifier:forIndexPath:)
+    func dequeueReusableCell(withIdentifier identifier: String, for indexPath: IndexPath) -> UITableViewCell {
+        guard let cell = dequeueReusableCell(withIdentifier: identifier) else {
+            NSException(name: .internalInconsistencyException,
+                        reason: "UITableView has no cell class registered for the reuse identifier \(identifier)",
+                        userInfo: nil).raise()
+            return UITableViewCell(style: .default, reuseIdentifier: identifier)
+        }
+        if let layout = table.layout {
+            let rect = layout.rect(forRow: RowPath(indexPath))
+            if rect.width > 0 { cell.bounds = CGRect(origin: .zero, size: rect.size) }
+        }
+        return cell
+    }
+
+    /// A header or footer view waiting under an identifier, or a new one of the registered class, or nil.
+    @objc(dequeueReusableHeaderFooterViewWithIdentifier:)
+    func dequeueReusableHeaderFooterView(withIdentifier identifier: String) -> UITableViewHeaderFooterView? {
+        if var waiting = table.reusableHeaderFooters[identifier], let view = waiting.popLast() {
+            table.reusableHeaderFooters[identifier] = waiting
+            view.prepareForReuse()
+            return view
+        }
+        guard let viewClass = table.headerFooterClasses[identifier] else { return nil }
+        return unsafeBitCast(viewClass, to: HeaderFooterMaking.Type.self).init(reuseIdentifier: identifier) as? UITableViewHeaderFooterView
+    }
+
+    /// Registers the class cells are made of for an identifier; nil takes it away.
+    @objc(registerClass:forCellReuseIdentifier:) func register(_ cellClass: AnyClass?, forCellReuseIdentifier identifier: String) {
+        table.cellClasses[identifier] = cellClass
+    }
+
+    /// Registers the class header and footer views are made of for an identifier; nil takes it away.
+    @objc(registerClass:forHeaderFooterViewReuseIdentifier:)
+    func register(_ aClass: AnyClass?, forHeaderFooterViewReuseIdentifier identifier: String) {
+        table.headerFooterClasses[identifier] = aClass
+    }
+
+    // MARK: Focus and drag
+
+    /// Whether focus goes back to the last focused row; kept.
+    @objc var remembersLastFocusedIndexPath: Bool {
+        get { table.remembersLastFocusedIndexPath }
+        set { table.remembersLastFocusedIndexPath = newValue }
+    }
+
+    /// Whether focusing a row selects it; kept.
+    @objc var selectionFollowsFocus: Bool {
+        get { table.selectionFollowsFocus }
+        set { table.selectionFollowsFocus = newValue }
+    }
+
+    /// Whether rows can take focus; kept.
+    @objc var allowsFocus: Bool {
+        get { table.allowsFocus }
+        set { table.allowsFocus = newValue }
+    }
+
+    /// Whether rows can take focus while editing; kept.
+    @objc var allowsFocusDuringEditing: Bool {
+        get { table.allowsFocusDuringEditing }
+        set { table.allowsFocusDuringEditing = newValue }
+    }
+
+    /// Whether rows can be dragged; kept, as dragging rows is not written.
+    @objc var dragInteractionEnabled: Bool {
+        get { table.dragInteractionEnabled }
+        set { table.dragInteractionEnabled = newValue }
+    }
+
+    /// Whether a drag is under way; never.
+    @objc var hasActiveDrag: Bool { false }
+
+    /// Whether a drop is under way; never.
+    @objc var hasActiveDrop: Bool { false }
+
+    /// Which elements hug their content; kept.
+    @objc var contentHuggingElements: UITableView.ContentHuggingElements {
+        get { table.contentHuggingElements }
+        set { table.contentHuggingElements = newValue }
+    }
+
+    // MARK: Layout
+
+    /// Shows the cells, headers and footers of the visible part, asking for new ones and reusing those that left.
+    @objc open override func layoutSubviews() {
+        super.layoutSubviews()
+        if let layout = table.layout, layout.width != bounds.width { remeasure() }
+        layOutRows()
+    }
+}
+
+// MARK: - Internals
+
+extension UITableView {
+    @nonobjc fileprivate func setUpTable(style: UITableView.Style) {
+        table.style = style
+        let handler = TableSelectionHandler(table: self)
+        table.selectionHandler = handler
+        let tap = TableSelectionGestureRecognizer(handler: handler)
+        tap.delegate = handler
+        table.selectionRecognizer = tap
+        addGestureRecognizer(tap)
+    }
+
+    @nonobjc var tableDelegate: (any UITableViewDelegate)? { delegate as? any UITableViewDelegate }
+
+    /// The arrangement of the sections, asked of the data source and delegate when there is none.
+    @nonobjc var tableLayout: TableLayout {
+        if let layout = table.layout { return layout }
+        let layout = measure(counts: nil)
+        table.layout = layout
+        contentSize = CGSize(width: bounds.width, height: layout.contentHeight)
+        return layout
+    }
+
+    /// Forgets the arrangement, for the next use to ask again.
+    @nonobjc func invalidateData() {
+        guard table.layout != nil else { return }
+        reloadData()
+    }
+
+    /// Measures again with the same row counts, keeping the cells.
+    @nonobjc func remeasure() {
+        guard let layout = table.layout else { return }
+        let measured = measure(counts: layout.sections.map(\.rowHeights.count))
+        table.layout = measured
+        contentSize = CGSize(width: bounds.width, height: measured.contentHeight)
+        setNeedsLayout()
+    }
+
+    /// The row counts the data source gives now.
+    @nonobjc func currentCounts() -> [Int] {
+        guard let dataSource else { return [] }
+        let sections = dataSource.numberOfSections?(in: self) ?? 1
+        return (0..<max(sections, 0)).map { max(dataSource.tableView(self, numberOfRowsInSection: $0), 0) }
+    }
+
+    /// Lays out sections of the given row counts, or the data source's, with the heights the delegate
+    /// and the table's properties give.
+    @nonobjc func measure(counts given: [Int]?) -> TableLayout {
+        let counts = given ?? currentCounts()
+        let delegate = tableDelegate
+        let style = TableStyle(rawValue: table.style.rawValue) ?? .plain
+        var sections: [TableLayout.Section] = []
+        for (section, rows) in counts.enumerated() {
+            let headerView = delegate?.tableView?(self, viewForHeaderInSection: section)
+            let footerView = delegate?.tableView?(self, viewForFooterInSection: section)
+            let headerTitle = dataSource?.tableView?(self, titleForHeaderInSection: section)
+            let footerTitle = dataSource?.tableView?(self, titleForFooterInSection: section)
+            table.pendingHeaderViews[section] = headerView
+            table.pendingFooterViews[section] = footerView
+            let headerGiven = delegate?.tableView?(self, heightForHeaderInSection: section) ?? table.sectionHeaderHeight
+            let footerGiven = delegate?.tableView?(self, heightForFooterInSection: section) ?? table.sectionFooterHeight
+            let header = TableMetrics.headerHeight(style: style, section: section, given: headerGiven,
+                                                   hasContent: headerView != nil || headerTitle != nil)
+            let footer = TableMetrics.footerHeight(style: style, given: footerGiven,
+                                                   hasContent: footerView != nil || footerTitle != nil)
+            let heights = (0..<rows).map { row -> CGFloat in
+                let path = IndexPath(RowPath(section: section, row: row))
+                let given = delegate?.tableView?(self, heightForRowAt: path) ?? table.rowHeight
+                let estimate = delegate?.tableView?(self, estimatedHeightForRowAt: path) ?? table.estimatedRowHeight
+                return TableMetrics.rowHeight(given: given, estimate: estimate)
+            }
+            sections.append(TableLayout.Section(headerHeight: header, rowHeights: heights, footerHeight: footer))
+        }
+        let padding = table.sectionHeaderTopPadding >= 0 ? table.sectionHeaderTopPadding : TableMetrics.plainHeaderTopPadding
+        return TableLayout.styled(style, width: bounds.width, sections: sections,
+                                  tableHeaderHeight: table.tableHeaderView?.frame.height ?? 0,
+                                  tableFooterHeight: table.tableFooterView?.frame.height ?? 0,
+                                  headerTopPadding: padding)
+    }
+
+    /// Records a change, applying it at once when no batch is open.
+    @nonobjc func update(_ change: (inout ListUpdate) -> Void) {
+        beginUpdates()
+        if var pending = table.pendingUpdate {
+            change(&pending)
+            table.pendingUpdate = pending
+        }
+        endUpdates()
+    }
+
+    /// Checks a batch against the data source's new counts, moves the cells and selection to their new rows and
+    /// lays out again.
+    @nonobjc func applyUpdate(_ update: ListUpdate, before: [Int]) {
+        guard table.layout != nil else {
+            _ = tableLayout
+            return
+        }
+        let after = currentCounts()
+        do {
+            try update.validate(before: before, after: after)
+        } catch {
+            NSException(name: .internalInconsistencyException,
+                        reason: "UITableView was given an update that does not fit its data source: \(before) rows before, "
+                            + "\(after) after (\(error))",
+                        userInfo: nil).raise()
+            return
+        }
+        let map = update.rowMap(before: before, after: after)
+        var moved: [RowPath: UITableViewCell] = [:]
+        for (path, cell) in table.visibleCells {
+            if let destination = map[path] {
+                moved[destination] = cell
+            } else {
+                retire(cell, at: path)
+            }
+        }
+        table.visibleCells = moved
+        table.selection = table.selection.compactMap { map[$0] }
+        retireSupplementaryViews()
+        let measured = measure(counts: after)
+        table.layout = measured
+        contentSize = CGSize(width: bounds.width, height: measured.contentHeight)
+        setNeedsLayout()
+        layoutIfNeeded()
+    }
+
+    /// Takes a cell off the table into its reuse queue and tells the delegate.
+    @nonobjc func retire(_ cell: UITableViewCell, at path: RowPath) {
+        cell.removeFromSuperview()
+        if let identifier = cell.reuseIdentifier {
+            table.reusableCells[identifier, default: []].append(cell)
+        }
+        tableDelegate?.tableView?(self, didEndDisplaying: cell, forRowAt: IndexPath(path))
+    }
+
+    @nonobjc func retireSupplementaryViews() {
+        for (section, view) in table.visibleHeaders {
+            retireHeaderFooter(view)
+            tableDelegate?.tableView?(self, didEndDisplayingHeaderView: view, forSection: section)
+        }
+        for (section, view) in table.visibleFooters {
+            retireHeaderFooter(view)
+            tableDelegate?.tableView?(self, didEndDisplayingFooterView: view, forSection: section)
+        }
+        table.visibleHeaders.removeAll()
+        table.visibleFooters.removeAll()
+    }
+
+    @nonobjc func retireHeaderFooter(_ view: UIView) {
+        view.removeFromSuperview()
+        if let reusable = view as? UITableViewHeaderFooterView, let identifier = reusable.reuseIdentifier {
+            table.reusableHeaderFooters[identifier, default: []].append(reusable)
+        }
+    }
+
+    @nonobjc func replaceCell(at path: RowPath, with cell: UITableViewCell) {
+        if let old = table.visibleCells[path] { retire(old, at: path) }
+        table.visibleCells[path] = cell
+        setNeedsLayout()
+    }
+
+    @nonobjc func prepareEditing(_ cell: UITableViewCell, at path: RowPath, animated: Bool) {
+        let indexPath = IndexPath(path)
+        var style = UITableViewCell.EditingStyle.none
+        if table.editing, dataSource?.tableView?(self, canEditRowAt: indexPath) ?? true {
+            style = tableDelegate?.tableView?(self, editingStyleForRowAt: indexPath) ?? .delete
+        }
+        cell.cell.editingStyle = style
+        if cell.isEditing != table.editing { cell.setEditing(table.editing, animated: animated) }
+    }
+
+    /// Places the visible rows' cells and the visible sections' headers and footers.
+    @nonobjc func layOutRows() {
+        guard dataSource != nil || table.layout != nil else { return }
+        let layout = tableLayout
+        let visible = bounds
+        if let background = table.backgroundView {
+            background.frame = visible
+            if background.superview !== self || subviews.first !== background { insertSubview(background, at: 0) }
+        }
+        if let header = table.tableHeaderView { header.frame = layout.tableHeaderRect }
+        if let footer = table.tableFooterView { footer.frame = layout.tableFooterRect }
+
+        let wanted = Set(layout.rows(in: visible))
+        for (path, cell) in table.visibleCells where !wanted.contains(path) {
+            table.visibleCells[path] = nil
+            retire(cell, at: path)
+        }
+        for path in wanted.sorted() {
+            let rect = layout.rect(forRow: path)
+            if let cell = table.visibleCells[path] {
+                cell.frame = rect
+                if cell.superview !== self { addSubview(cell) }
+                continue
+            }
+            guard let dataSource else { break }
+            let indexPath = IndexPath(path)
+            let cell = dataSource.tableView(self, cellForRowAt: indexPath)
+            cell.frame = rect
+            if cell.isSelected != table.selection.contains(path) { cell.setSelected(table.selection.contains(path), animated: false) }
+            prepareEditing(cell, at: path, animated: false)
+            table.visibleCells[path] = cell
+            addSubview(cell)
+            tableDelegate?.tableView?(self, willDisplay: cell, forRowAt: indexPath)
+        }
+        layOutSupplementaryViews(layout, visible: visible)
+    }
+
+    @nonobjc func layOutSupplementaryViews(_ layout: TableLayout, visible: CGRect) {
+        let sections = Set(layout.sections(in: visible))
+        for (section, view) in table.visibleHeaders where !sections.contains(section) {
+            table.visibleHeaders[section] = nil
+            retireHeaderFooter(view)
+            tableDelegate?.tableView?(self, didEndDisplayingHeaderView: view, forSection: section)
+        }
+        for (section, view) in table.visibleFooters where !sections.contains(section) {
+            table.visibleFooters[section] = nil
+            retireHeaderFooter(view)
+            tableDelegate?.tableView?(self, didEndDisplayingFooterView: view, forSection: section)
+        }
+        let floats = table.style == .plain
+        for section in sections.sorted() {
+            var headerRect = floats ? layout.floatingHeaderRect(in: section, visibleTop: visible.minY + adjustedContentInset.top)
+                                    : layout.rect(forHeaderIn: section)
+            headerRect.size.width = bounds.width
+            if headerRect.height > 0 {
+                let view = table.visibleHeaders[section] ?? makeHeaderFooter(section: section, header: true)
+                view.frame = headerRect
+                if view.superview !== self { addSubview(view) } else { bringSubview(toFront: view) }
+            }
+            let footerRect = layout.rect(forFooterIn: section)
+            if footerRect.height > 0 {
+                let view = table.visibleFooters[section] ?? makeHeaderFooter(section: section, header: false)
+                view.frame = footerRect
+                if view.superview !== self { addSubview(view) }
+            }
+        }
+    }
+
+    /// The delegate's view for a header or footer, or a plain header and footer view for a title or spacer.
+    @nonobjc func makeHeaderFooter(section: Int, header: Bool) -> UIView {
+        let given = header ? table.pendingHeaderViews[section] : table.pendingFooterViews[section]
+        let view = given.flatMap { $0 } ?? dequeueReusableHeaderFooterView(withIdentifier: TableRecord.standardHeaderFooter)
+            ?? UITableViewHeaderFooterView(reuseIdentifier: TableRecord.standardHeaderFooter)
+        if header {
+            table.visibleHeaders[section] = view
+            tableDelegate?.tableView?(self, willDisplayHeaderView: view, forSection: section)
+        } else {
+            table.visibleFooters[section] = view
+            tableDelegate?.tableView?(self, willDisplayFooterView: view, forSection: section)
+        }
+        return view
+    }
+
+    @nonobjc var currentlyAllowsMultipleSelection: Bool {
+        table.editing ? table.allowsMultipleSelectionDuringEditing : table.allowsMultipleSelection
+    }
+
+    @nonobjc func select(_ path: RowPath, animated: Bool) {
+        if !table.selection.contains(path) { table.selection.append(path) } else {
+            table.selection.removeAll { $0 == path }
+            table.selection.append(path)
+        }
+        if let cell = table.visibleCells[path], !cell.isSelected { cell.setSelected(true, animated: animated) }
+    }
+
+    @nonobjc func deselect(_ path: RowPath, animated: Bool) {
+        table.selection.removeAll { $0 == path }
+        if let cell = table.visibleCells[path], cell.isSelected { cell.setSelected(false, animated: animated) }
+    }
+
+    /// Deselects every row but one (or all, for nil).
+    @nonobjc func keepOnlySelected(_ kept: RowPath?) {
+        for path in table.selection where path != kept { deselect(path, animated: false) }
+    }
+
+    /// Handles a tap on a row: highlight, then select (or deselect a selected row when several can be selected),
+    /// asking and telling the delegate.
+    @nonobjc func tapped(at point: CGPoint) {
+        let allowed = table.editing ? table.allowsSelectionDuringEditing : table.allowsSelection
+        guard allowed, let row = tableLayout.row(at: point) else { return }
+        let delegate = tableDelegate
+        var indexPath = IndexPath(row)
+        if delegate?.tableView?(self, shouldHighlightRowAt: indexPath) ?? true {
+            table.visibleCells[row]?.setHighlighted(true, animated: false)
+            delegate?.tableView?(self, didHighlightRowAt: indexPath)
+            table.visibleCells[row]?.setHighlighted(false, animated: false)
+            delegate?.tableView?(self, didUnhighlightRowAt: indexPath)
+        } else {
+            return
+        }
+        var changed = false
+        if currentlyAllowsMultipleSelection && table.selection.contains(row) {
+            if let target = willDeselect(indexPath) {
+                deselect(RowPath(target), animated: false)
+                delegate?.tableView?(self, didDeselectRowAt: target)
+                changed = true
+            }
+        } else {
+            guard let chosen = willSelect(indexPath) else { return }
+            indexPath = chosen
+            let target = RowPath(chosen)
+            if !currentlyAllowsMultipleSelection {
+                for old in table.selection where old != target {
+                    guard let deselecting = willDeselect(IndexPath(old)) else { continue }
+                    deselect(RowPath(deselecting), animated: false)
+                    delegate?.tableView?(self, didDeselectRowAt: deselecting)
+                }
+            }
+            select(target, animated: false)
+            delegate?.tableView?(self, didSelectRowAt: indexPath)
+            changed = true
+        }
+        if changed {
+            NotificationCenter.default.post(name: UITableView.selectionDidChangeNotification, object: self)
+        }
+    }
+}
+
+extension UITableView {
+    /// The row the delegate lets the user select instead of one, or nil for none; the same row when it does not say.
+    @nonobjc func willSelect(_ indexPath: IndexPath) -> IndexPath? {
+        guard let delegate = tableDelegate,
+              delegate.responds(to: #selector(UITableViewDelegate.tableView(_:willSelectRowAt:))) else { return indexPath }
+        return delegate.tableView?(self, willSelectRowAt: indexPath)
+    }
+
+    /// The row the delegate lets the user deselect instead of one, or nil for none.
+    @nonobjc func willDeselect(_ indexPath: IndexPath) -> IndexPath? {
+        guard let delegate = tableDelegate,
+              delegate.responds(to: #selector(UITableViewDelegate.tableView(_:willDeselectRowAt:))) else { return indexPath }
+        return delegate.tableView?(self, willDeselectRowAt: indexPath)
+    }
+}
+
+extension RowPath {
+    init(_ indexPath: IndexPath) {
+        self.init(section: indexPath.count > 0 ? indexPath[0] : 0, row: indexPath.count > 1 ? indexPath[1] : 0)
+    }
+}
+
+extension IndexPath {
+    init(_ path: RowPath) {
+        self.init(indexes: [path.section, path.row])
+    }
+}
+
+/// How a registered cell class is made: the class answers `initWithStyle:reuseIdentifier:`.
+@objc private protocol CellMaking {
+    init(style: Int, reuseIdentifier: String?)
+}
+
+/// How a registered header and footer view class is made.
+@objc private protocol HeaderFooterMaking {
+    init(reuseIdentifier: String?)
+}
+
+/// The state of a table view.
+final class TableRecord {
+    static let standardHeaderFooter = "UITableViewStandardHeaderFooter"
+
+    var style = UITableView.Style.plain
+    var prefetchingEnabled = true
+    var rowHeight = TableMetrics.automatic
+    var sectionHeaderHeight = TableMetrics.automatic
+    var sectionFooterHeight = TableMetrics.automatic
+    var estimatedRowHeight = TableMetrics.automatic
+    var estimatedSectionHeaderHeight = TableMetrics.automatic
+    var estimatedSectionFooterHeight = TableMetrics.automatic
+    var fillerRowHeight: CGFloat = 0
+    var sectionHeaderTopPadding = TableMetrics.automatic
+    var separatorInset = UIEdgeInsets(top: 0, left: 16, bottom: 0, right: 0)
+    var separatorInsetReference = UITableView.SeparatorInsetReference.fromCellEdges
+    var selfSizingInvalidation = UITableView.SelfSizingInvalidation.enabled
+    var backgroundView: UIView?
+    var separatorStyle = UITableViewCell.SeparatorStyle.singleLine
+    var separatorColor: UIColor? = UIColor(white: 0.78, alpha: 1)
+    var cellLayoutMarginsFollowReadableWidth = false
+    var insetsContentViewsToSafeArea = true
+    var tableHeaderView: UIView?
+    var tableFooterView: UIView?
+    var sectionIndexMinimumDisplayRowCount = 0
+    var sectionIndexColor: UIColor?
+    var sectionIndexBackgroundColor: UIColor?
+    var sectionIndexTrackingBackgroundColor: UIColor?
+    var remembersLastFocusedIndexPath = false
+    var selectionFollowsFocus = false
+    var allowsFocus = true
+    var allowsFocusDuringEditing = false
+    var dragInteractionEnabled = true
+    var contentHuggingElements = UITableView.ContentHuggingElements(rawValue: 0)
+
+    var layout: TableLayout?
+    var cellClasses: [String: AnyClass] = [:]
+    var headerFooterClasses: [String: AnyClass] = [:]
+    var reusableCells: [String: [UITableViewCell]] = [:]
+    var reusableHeaderFooters: [String: [UITableViewHeaderFooterView]] = [:]
+    var visibleCells: [RowPath: UITableViewCell] = [:]
+    var visibleHeaders: [Int: UIView] = [:]
+    var visibleFooters: [Int: UIView] = [:]
+    var pendingHeaderViews: [Int: UIView?] = [:]
+    var pendingFooterViews: [Int: UIView?] = [:]
+    var reconfiguring: UITableViewCell?
+
+    var editing = false
+    var allowsSelection = true
+    var allowsSelectionDuringEditing = false
+    var allowsMultipleSelection = false
+    var allowsMultipleSelectionDuringEditing = false
+    /// The selected rows, the latest last.
+    var selection: [RowPath] = []
+
+    var updateDepth = 0
+    var pendingUpdate: ListUpdate?
+    var countsBeforeUpdate: [Int] = []
+
+    var selectionHandler: TableSelectionHandler?
+    var selectionRecognizer: UITapGestureRecognizer?
+}
+
+/// The target and delegate of a table's selection recognizer; it holds the table weakly.
+final class TableSelectionHandler: NSObject, UIGestureRecognizerDelegate {
+    weak var table: UITableView?
+
+    init(table: UITableView) {
+        self.table = table
+        super.init()
+    }
+
+    @objc func tap(_ recognizer: UITapGestureRecognizer) {
+        guard let table, recognizer.state == .ended else { return }
+        table.tapped(at: recognizer.location(in: table))
+    }
+
+    /// Touches on controls inside a cell are left to the control.
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        var view = touch.view
+        while let current = view, current !== table {
+            if current.isKind(of: UIControl.self) { return false }
+            view = current.superview
+        }
+        return true
+    }
+}
+
+/// The recognizer that selects a table's rows when tapped.
+@objc(UITableViewSelectionGestureRecognizer)
+final class TableSelectionGestureRecognizer: UITapGestureRecognizer {
+    init(handler: TableSelectionHandler) {
+        super.init(target: handler, action: #selector(TableSelectionHandler.tap(_:)))
+        cancelsTouchesInView = false
+    }
+}

@@ -36,7 +36,7 @@ let frameworks = [
     Framework(name: "QuartzCore", hasPrivate: true, hasConstants: true),
     Framework(name: "HIToolbox", hasPrivate: true, privateDependencies: [.product(name: "GraphiteCore", package: "Graphite"), .product(name: "GraphiteEvents", package: "Graphite")], privateIsDynamic: true, objcPlatforms: [.macOS]),
     Framework(name: "AppKit", dependencies: ["QuartzCore", "CoreMIDI"], hasPrivate: true, objcPlatforms: [.macOS]),
-    Framework(name: "UIKit", dependencies: ["QuartzCore"], hasPrivate: true, objcPlatforms: [.iOS, .macCatalyst]),
+    Framework(name: "UIKit", dependencies: ["QuartzCore"], hasPrivate: true, privateDependencies: [.product(name: "CacaoScrollPhysics", package: "Cacao")], privateIsDynamic: true, objcPlatforms: [.iOS, .macCatalyst]),
     Framework(name: "CoreWLAN", hasPrivate: true, usesPlatform: true, hasConstants: true),
     Framework(name: "PushKit", hasPrivate: true, hasConstants: true),
     Framework(name: "BackgroundTasks", hasPrivate: true, hasConstants: true, objcPlatforms: [.iOS, .macCatalyst]),
@@ -72,7 +72,7 @@ let frameworks = [
     Framework(name: "PushKit", hasPrivate: true),
     Framework(name: "BackgroundTasks", hasPrivate: true),
     Framework(name: "CoreBluetooth", hasPrivate: true, privateDependencies: [.product(name: "Bluetooth", package: "Bluetooth")], privateIsDynamic: true),
-    Framework(name: "UIKit", hasPrivate: true),
+    Framework(name: "UIKit", hasPrivate: true, privateDependencies: [.product(name: "CacaoScrollPhysics", package: "Cacao")], privateIsDynamic: true),
     Framework(name: "CoreMIDI", hasPrivate: true),
     Framework(name: "MobileWiFi", hasPrivate: true),
     Framework(name: "MobileDevice", hasPrivate: true, privateDependencies: [libimobiledevice]),
@@ -289,6 +289,8 @@ let package = Package(
         // The object graph and SQLite store CoreDataPrivate builds on.
         .package(url: "https://github.com/PureSwift/CoreModel.git", from: "2.11.0"),
         .package(url: "https://github.com/PureSwift/CoreModel-SQLite.git", from: "0.3.3"),
+        // Scrolling physics (velocity, deceleration, rubber band, spring-back) under UIKitPrivate.
+        .package(url: "https://github.com/PureSwift/Cacao.git", from: "0.8.2"),
     ] + (withoutHIToolbox ? [] : [
         .package(url: "https://github.com/PureSwift/Graphite.git", from: "0.1.2", traits: []),
     ] as [Package.Dependency]),
