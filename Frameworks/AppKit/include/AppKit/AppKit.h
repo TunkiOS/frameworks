@@ -231,3 +231,12 @@
 #import <AppKit/AppKitPlaceholders.h>
 #import <AppKit/NSResponderProtocols.h>
 #import <AppKit/AppKitInitializers.h>
+#import <AppKit/NSPDFInfo.h>
+#import <AppKit/NSPDFPanel.h>
+#import <AppKit/NSPICTImageRep.h>
+#import <AppKit/NSFileWrapperExtensions.h>
+#import <AppKit/NSInterfaceStyle.h>
+#import <AppKit/NSAppleScriptExtensions.h>
+#import <AppKit/NSMovie.h>
+#import <AppKit/NSOpenGLLayer.h>
+#import <AppKit/NSPersistentDocument.h>
