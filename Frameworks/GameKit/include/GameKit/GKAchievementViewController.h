@@ -1,7 +1,11 @@
 #pragma once
 #include <os/availability.h>
 #import <TargetConditionals.h>
+#if TARGET_OS_OSX
 #import <AppKit/AppKit.h>
+#else
+#import <UIKit/UIKit.h>
+#endif
 #import <GameKit/GKGameCenterViewController.h>
 
 @protocol GKAchievementViewControllerDelegate;
