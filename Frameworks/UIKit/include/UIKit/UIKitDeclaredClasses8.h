@@ -2,13 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-@interface UISymbolContentTransition : NSObject <NSCopying, NSSecureCoding>
-@property (nonatomic, readonly, strong) NSSymbolContentTransition *contentTransition NS_REFINED_FOR_SWIFT;
-@property (nonatomic, readonly, strong) NSSymbolEffectOptions *options NS_REFINED_FOR_SWIFT;
-+ (id)transitionWithContentTransition:(id)a0 NS_REFINED_FOR_SWIFT;
-+ (id)transitionWithContentTransition:(id)a0 options:(id)a1 NS_REFINED_FOR_SWIFT;
-@end
-
 NS_REFINED_FOR_SWIFT @interface UISymbolEffectCompletionContext : NSObject
 @property (nonatomic, readonly) NSSymbolContentTransition *contentTransition;
 @property (nonatomic, readonly) NSSymbolEffect *effect;
@@ -703,4 +696,22 @@ NS_REFINED_FOR_SWIFT @interface UITextItemMenuPreview : NSObject
 @property (nonatomic, getter=isEnabled) BOOL enabled;
 - (id)init;
 - (id)initWithDefaultToolTip:(id)a0;
+@end
+
+@interface UIToolbar : UIView <UIBarPositioning>
+@property (nonatomic) NSInteger barStyle;
+@property (nonatomic, strong) UIColor *barTintColor;
+@property (copy, nonatomic, readwrite) UIToolbarAppearance *compactAppearance;
+@property (copy, nonatomic, readwrite) UIToolbarAppearance *compactScrollEdgeAppearance;
+@property (nonatomic, weak) id<UIToolbarDelegate> delegate NS_SWIFT_NAME(delegate);
+@property (copy, nonatomic) NSArray *items;
+@property (copy, nonatomic, readwrite) UIToolbarAppearance *scrollEdgeAppearance;
+@property (copy, nonatomic, readwrite) UIToolbarAppearance *standardAppearance;
+@property (nonatomic, strong) UIColor *tintColor;
+@property (assign, nonatomic, getter=isTranslucent) BOOL translucent;
+- (id)backgroundImageForToolbarPosition:(NSInteger)a0 barMetrics:(NSInteger)a1;
+- (void)setBackgroundImage:(id)a0 forToolbarPosition:(NSInteger)a1 barMetrics:(NSInteger)a2;
+- (void)setItems:(id)a0 animated:(BOOL)a1;
+- (void)setShadowImage:(id)a0 forToolbarPosition:(NSInteger)a1;
+- (id)shadowImageForToolbarPosition:(NSInteger)a0;
 @end

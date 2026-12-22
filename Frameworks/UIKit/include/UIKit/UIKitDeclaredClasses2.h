@@ -69,26 +69,12 @@
 - (id)initWithName:(id)a0 view:(id)a1;
 @end
 
-@interface UIMenuElement : NSObject <NSCopying, NSSecureCoding, UIAccessibilityIdentification>
-@property (copy, nonatomic) void (^highlightStateUpdateHandler)(void);
-@property (nonatomic, readonly) UIImage *image;
-@property (nonatomic) NSInteger preferredImageVisibility;
-@property (copy, nonatomic) NSString *subtitle;
-@property (nonatomic, readonly) NSString *title;
-- (id)initWithCoder:(NSCoder *)a0;
-@end
-
-@interface UIAction : UIMenuElement <UIMenuLeaf>
-@property (nonatomic) NSUInteger attributes;
-@property (copy, nonatomic) NSString *discoverabilityTitle;
-@property (nonatomic, readonly) NSString *identifier;
-@property (copy, nonatomic) UIImage *image;
-@property (nonatomic, readonly) id sender;
-@property (nonatomic) NSInteger state;
-@property (copy, nonatomic) NSString *title;
-+ (id)actionWithHandler:(void (^)(void))a0;
-+ (id)actionWithTitle:(id)a0 image:(id)a1 identifier:(id)a2 handler:(void (^)(void))a3;
+@interface UIAction (UIKitDeclared) <UIMenuLeaf>
+@property (nonatomic, readonly) id<UIPopoverPresentationControllerSourceItem> presentationSourceItem NS_SWIFT_NAME(presentationSourceItem);
+@property (nonatomic) NSInteger repeatBehavior;
+@property (copy, nonatomic) UIImage *selectedImage;
 + (id)captureTextFromCameraActionForResponder:(id)a0 identifier:(id)a1 NS_SWIFT_NAME(captureTextFromCamera(responder:identifier:));
+- (void)performWithSender:(id)a0 target:(id)a1;
 @end
 
 @interface UIActionSheet : UIView
@@ -137,16 +123,8 @@ NS_SWIFT_NAME(UIActivityViewController.CollaborationModeRestriction) @interface 
 - (id)initWithDisabledMode:(NSInteger)a0 alertTitle:(id)a1 alertMessage:(id)a2 alertDismissButtonTitle:(id)a3 alertRecoverySuggestionButtonTitle:(id)a4 alertRecoverySuggestionButtonLaunchURL:(id)a5;
 @end
 
-@interface UIActivityIndicatorView : UIView <NSCoding>
-@property (nonatomic) NSInteger activityIndicatorViewStyle NS_SWIFT_NAME(style);
-@property (nonatomic, readonly, getter=isAnimating) BOOL animating;
-@property (nonatomic, readwrite, strong) UIColor *color;
-@property (nonatomic) BOOL hidesWhenStopped;
-- (id)initWithActivityIndicatorStyle:(NSInteger)a0 NS_SWIFT_NAME(init(style:));
-- (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithFrame:(CGRect)a0;
-- (void)startAnimating;
-- (void)stopAnimating;
+@interface UIActivityIndicatorView (UIKitDeclared) <NSCoding>
+- (void)encodeWithCoder:(NSCoder *)a0;
 @end
 
 @interface UIActivityItemProvider : NSOperation <UIActivityItemSource>
@@ -348,34 +326,10 @@ NS_REFINED_FOR_SWIFT @interface UIArrangementViewState : NSObject <NSCopying>
 - (id)initWithItem:(id)a0 offsetFromCenter:(UIOffset)a1 attachedToItem:(id)a2 offsetFromCenter:(UIOffset)a3;
 @end
 
-NS_REFINED_FOR_SWIFT @interface UIBackgroundConfiguration : NSObject <NSCopying, NSSecureCoding>
-@property (nonatomic, strong) UIColor *backgroundColor;
-@property (copy, nonatomic) void (^backgroundColorTransformer)(void);
-@property (nonatomic) NSDirectionalEdgeInsets backgroundInsets;
-@property (nonatomic) double cornerRadius;
-@property (nonatomic, strong) UIView *customView;
+@interface UIBackgroundConfiguration (UIKitDeclared)
 @property (nonatomic) NSUInteger edgesAddingLayoutMarginsToBackgroundInsets;
-@property (nonatomic, strong) UIImage *image;
 @property (nonatomic) NSInteger imageContentMode;
 @property (nonatomic, readonly) UIShadowProperties *shadowProperties;
-@property (nonatomic, strong) UIColor *strokeColor;
-@property (copy, nonatomic) void (^strokeColorTransformer)(void);
-@property (nonatomic) double strokeOutset;
-@property (nonatomic) double strokeWidth;
-@property (copy, nonatomic) UIVisualEffect *visualEffect;
-+ (id)clearConfiguration;
-+ (id)listAccompaniedSidebarCellConfiguration;
-+ (id)listCellConfiguration;
-+ (id)listFooterConfiguration;
-+ (id)listGroupedCellConfiguration;
-+ (id)listGroupedHeaderFooterConfiguration;
-+ (id)listHeaderConfiguration;
-+ (id)listPlainCellConfiguration;
-+ (id)listPlainHeaderFooterConfiguration;
-+ (id)listSidebarCellConfiguration;
-+ (id)listSidebarHeaderConfiguration;
-- (id)resolvedBackgroundColorForTintColor:(id)a0;
-- (id)resolvedStrokeColorForTintColor:(id)a0;
 - (id)updatedConfigurationForState:(id)a0;
 @end
 
@@ -564,159 +518,27 @@ NS_REFINED_FOR_SWIFT @interface UIBarMinimization : NSObject <NSCopying, NSSecur
 + (id)effectWithStyle:(NSInteger)a0;
 @end
 
-@interface UIControl : UIView <UIContextMenuInteractionDelegate>
-@property (nonatomic, readonly) NSUInteger allControlEvents;
-@property (nonatomic, readonly) NSSet *allTargets;
-@property (nonatomic) NSInteger contentHorizontalAlignment;
-@property (nonatomic) NSInteger contentVerticalAlignment;
-@property (nonatomic, readonly, strong) UIContextMenuInteraction *contextMenuInteraction;
-@property (assign, nonatomic, readwrite, getter=isContextMenuInteractionEnabled) BOOL contextMenuInteractionEnabled;
-@property (nonatomic, readonly) NSInteger effectiveContentHorizontalAlignment;
-@property (nonatomic, getter=isEnabled) BOOL enabled;
-@property (nonatomic, getter=isHighlighted) BOOL highlighted;
-@property (nonatomic, getter=isSelected) BOOL selected;
-@property (assign, nonatomic, readwrite) BOOL showsMenuAsPrimaryAction;
-@property (nonatomic, readonly) NSUInteger state;
-@property (nonatomic, getter=isSymbolAnimationEnabled) BOOL symbolAnimationEnabled;
-@property (copy, nonatomic) NSString *toolTip;
-@property (nonatomic, readonly, strong) UIToolTipInteraction *toolTipInteraction;
-@property (nonatomic, readonly, getter=isTouchInside) BOOL touchInside;
-@property (nonatomic, readonly, getter=isTracking) BOOL tracking;
-- (id)actionsForTarget:(id)a0 forControlEvent:(NSUInteger)a1;
-- (void)addAction:(id)a0 forControlEvents:(NSUInteger)a1 NS_SWIFT_NAME(addAction(_:for:));
-- (void)addTarget:(id)a0 action:(SEL)a1 forControlEvents:(NSUInteger)a2;
-- (BOOL)beginTrackingWithTouch:(id)a0 withEvent:(id)a1 NS_SWIFT_NAME(beginTracking(_:with:));
-- (void)cancelTrackingWithEvent:(id)a0;
-- (id)contextMenuInteraction:(id)a0 configurationForMenuAtLocation:(CGPoint)a1;
-- (id)contextMenuInteraction:(id)a0 previewForDismissingMenuWithConfiguration:(id)a1;
-- (id)contextMenuInteraction:(id)a0 previewForHighlightingMenuWithConfiguration:(id)a1;
-- (void)contextMenuInteraction:(id)a0 willDisplayMenuForConfiguration:(id)a1 animator:(id)a2;
-- (void)contextMenuInteraction:(id)a0 willEndForConfiguration:(id)a1 animator:(id)a2;
-- (BOOL)continueTrackingWithTouch:(id)a0 withEvent:(id)a1 NS_SWIFT_NAME(continueTracking(_:with:));
-- (void)endTrackingWithTouch:(id)a0 withEvent:(id)a1 NS_SWIFT_NAME(endTracking(_:with:));
-- (void)enumerateEventHandlers:(void (^)(void))a0 NS_REFINED_FOR_SWIFT;
-- (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithFrame:(CGRect)a0;
-- (id)initWithFrame:(CGRect)a0 primaryAction:(id)a1;
-- (CGPoint)menuAttachmentPointForConfiguration:(id)a0;
-- (void)performPrimaryAction;
-- (void)removeAction:(id)a0 forControlEvents:(NSUInteger)a1 NS_SWIFT_NAME(removeAction(_:for:));
-- (void)removeActionForIdentifier:(id)a0 forControlEvents:(NSUInteger)a1 NS_SWIFT_NAME(removeAction(identifiedBy:for:));
-- (void)removeTarget:(id)a0 action:(SEL)a1 forControlEvents:(NSUInteger)a2;
-- (void)sendAction:(id)a0 NS_SWIFT_NAME(sendAction(_:));
-- (void)sendAction:(SEL)a0 to:(id)a1 forEvent:(id)a2;
-- (void)sendActionsForControlEvents:(NSUInteger)a0;
-@end
-
-@interface UIButton : UIControl <NSCoding, UIAccessibilityContentSizeCategoryImageAdjusting, UISpringLoadedInteractionSupporting>
-@property (nonatomic) BOOL adjustsImageWhenDisabled;
-@property (nonatomic) BOOL adjustsImageWhenHighlighted;
-@property (assign, nonatomic, readwrite) BOOL automaticallyUpdatesConfiguration;
+@interface UIButton (UIKitDeclared) <NSCoding, UIAccessibilityContentSizeCategoryImageAdjusting, UISpringLoadedInteractionSupporting>
+@property (nonatomic) BOOL adjustsImageSizeForAccessibilityContentSizeCategory;
 @property (nonatomic, readonly) NSUInteger behavioralStyle;
-@property (nonatomic, readonly) NSInteger buttonType;
-@property (assign, nonatomic, readwrite) BOOL changesSelectionAsPrimaryAction;
-@property (copy, nonatomic, readwrite) UIButtonConfiguration *configuration NS_REFINED_FOR_SWIFT;
-@property (copy, nonatomic, readwrite) void (^configurationUpdateHandler)(void);
-@property (nonatomic) UIEdgeInsets contentEdgeInsets;
-@property (nonatomic, readonly, strong) NSAttributedString *currentAttributedTitle;
-@property (nonatomic, readonly, strong) UIImage *currentBackgroundImage;
-@property (nonatomic, readonly, strong) UIImage *currentImage;
 @property (nonatomic, readonly, strong) UIImageSymbolConfiguration *currentPreferredSymbolConfiguration;
-@property (nonatomic, readonly, strong) NSString *currentTitle;
-@property (nonatomic, readonly, strong) UIColor *currentTitleColor;
-@property (nonatomic, readonly, strong) UIColor *currentTitleShadowColor;
-@property (nonatomic, strong) UIFont *font;
 @property (assign, nonatomic, readonly, getter=isHeld) BOOL held;
 @property (assign, nonatomic, readonly, getter=isHovered) BOOL hovered;
-@property (nonatomic) UIEdgeInsets imageEdgeInsets;
 @property (nonatomic, readonly, strong) UIImageView *imageView;
-@property (nonatomic) NSInteger lineBreakMode;
-@property (copy, nonatomic, readwrite) UIMenu *menu;
-@property (assign, nonatomic, readwrite, getter=isPointerInteractionEnabled) BOOL pointerInteractionEnabled;
 @property (copy, nonatomic, readwrite) void (^pointerStyleProvider)(void) NS_REFINED_FOR_SWIFT;
 @property (nonatomic) NSUInteger preferredBehavioralStyle;
 @property (nonatomic) NSInteger preferredMenuElementOrder;
-@property (nonatomic) BOOL reversesTitleShadowWhenHighlighted;
-@property (nonatomic) NSInteger role;
-@property (nonatomic) BOOL showsTouchWhenHighlighted;
+@property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
 @property (nonatomic, readonly, strong) UILabel *subtitleLabel;
 @property (nonatomic, strong) UIColor *tintColor;
-@property (nonatomic) UIEdgeInsets titleEdgeInsets;
 @property (nonatomic, readonly, strong) UILabel *titleLabel;
-@property (nonatomic) CGSize titleShadowOffset;
-+ (id)buttonWithConfiguration:(id)a0 primaryAction:(id)a1 NS_REFINED_FOR_SWIFT;
-+ (id)buttonWithType:(NSInteger)a0;
-+ (id)buttonWithType:(NSInteger)a0 primaryAction:(id)a1 NS_REFINED_FOR_SWIFT;
-+ (id)systemButtonWithImage:(id)a0 target:(id)a1 action:(SEL)a2;
-+ (id)systemButtonWithPrimaryAction:(id)a0;
-- (id)attributedTitleForState:(NSUInteger)a0;
-- (id)backgroundImageForState:(NSUInteger)a0;
-- (CGRect)backgroundRectForBounds:(CGRect)a0;
-- (CGRect)contentRectForBounds:(CGRect)a0;
-- (id)imageForState:(NSUInteger)a0;
-- (CGRect)imageRectForContentRect:(CGRect)a0;
-- (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithFrame:(CGRect)a0;
-- (id)initWithFrame:(CGRect)a0 primaryAction:(id)a1;
+- (void)encodeWithCoder:(NSCoder *)a0;
 - (id)preferredSymbolConfigurationForImageInState:(NSUInteger)a0;
-- (void)setAttributedTitle:(id)a0 forState:(NSUInteger)a1;
-- (void)setBackgroundImage:(id)a0 forState:(NSUInteger)a1;
-- (void)setImage:(id)a0 forState:(NSUInteger)a1;
-- (void)setNeedsUpdateConfiguration;
 - (void)setPreferredSymbolConfiguration:(id)a0 forImageInState:(NSUInteger)a1;
-- (void)setTitle:(id)a0 forState:(NSUInteger)a1;
-- (void)setTitleColor:(id)a0 forState:(NSUInteger)a1;
-- (void)setTitleShadowColor:(id)a0 forState:(NSUInteger)a1;
-- (id)titleColorForState:(NSUInteger)a0;
-- (id)titleForState:(NSUInteger)a0;
-- (CGRect)titleRectForContentRect:(CGRect)a0;
-- (id)titleShadowColorForState:(NSUInteger)a0;
-- (void)updateConfiguration;
 @end
 
-NS_REFINED_FOR_SWIFT @interface UIButtonConfiguration : NSObject <NSCopying, NSSecureCoding>
-@property (copy, nonatomic, readwrite) void (^activityIndicatorColorTransformer)(void);
-@property (copy, nonatomic, readwrite) NSAttributedString *attributedSubtitle;
-@property (copy, nonatomic, readwrite) NSAttributedString *attributedTitle;
-@property (assign, nonatomic, readwrite) BOOL automaticallyUpdateForSelection;
-@property (nonatomic, readwrite, strong) UIBackgroundConfiguration *background;
-@property (nonatomic, readwrite, strong) UIColor *baseBackgroundColor;
-@property (nonatomic, readwrite, strong) UIColor *baseForegroundColor;
-@property (assign, nonatomic, readwrite) NSInteger buttonSize;
-@property (assign, nonatomic, readwrite) NSDirectionalEdgeInsets contentInsets;
-@property (assign, nonatomic, readwrite) NSInteger cornerStyle;
-@property (nonatomic, readwrite, strong) UIImage *image;
-@property (copy, nonatomic, readwrite) void (^imageColorTransformer)(void);
-@property (assign, nonatomic, readwrite) double imagePadding;
-@property (assign, nonatomic, readwrite) NSUInteger imagePlacement;
-@property (assign, nonatomic, readwrite) NSInteger indicator;
-@property (copy, nonatomic, readwrite) void (^indicatorColorTransformer)(void);
-@property (assign, nonatomic, readwrite) NSInteger macIdiomStyle;
-@property (copy, nonatomic, readwrite) UIImageSymbolConfiguration *preferredSymbolConfigurationForImage;
-@property (assign, nonatomic, readwrite) BOOL showsActivityIndicator;
-@property (copy, nonatomic, readwrite) NSString *subtitle;
-@property (assign, nonatomic, readwrite) NSInteger subtitleLineBreakMode;
-@property (copy, nonatomic, readwrite) void (^subtitleTextAttributesTransformer)(void);
+@interface UIButtonConfiguration (UIKitDeclared)
 @property (nonatomic, readwrite, strong) UISymbolContentTransition *symbolContentTransition;
-@property (copy, nonatomic, readwrite) NSString *title;
-@property (assign, nonatomic, readwrite) NSInteger titleAlignment;
-@property (assign, nonatomic, readwrite) NSInteger titleLineBreakMode;
-@property (assign, nonatomic, readwrite) double titlePadding;
-@property (copy, nonatomic, readwrite) void (^titleTextAttributesTransformer)(void);
-+ (id)borderedButtonConfiguration;
-+ (id)borderedProminentButtonConfiguration;
-+ (id)borderedTintedButtonConfiguration;
-+ (id)borderlessButtonConfiguration;
-+ (id)clearGlassButtonConfiguration;
-+ (id)filledButtonConfiguration;
-+ (id)glassButtonConfiguration;
-+ (id)grayButtonConfiguration;
-+ (id)plainButtonConfiguration;
-+ (id)prominentClearGlassButtonConfiguration;
-+ (id)prominentGlassButtonConfiguration;
-+ (id)tintedButtonConfiguration;
-- (void)setDefaultContentInsets;
-- (id)updatedConfigurationForButton:(id)a0;
 @end
 
 @interface UICalendarSelection : NSObject
@@ -823,4 +645,13 @@ NS_REFINED_FOR_SWIFT @interface UICellAccessoryLabel : UICellAccessory
 @property (copy, nonatomic, readonly) NSString *text;
 - (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithText:(id)a0;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UICellAccessoryMultiselect : UICellAccessory
+@property (nonatomic, strong) UIColor *backgroundColor;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UICellAccessoryOutlineDisclosure : UICellAccessory
+@property (copy, nonatomic) void (^actionHandler)(void);
+@property (nonatomic) NSInteger style;
 @end

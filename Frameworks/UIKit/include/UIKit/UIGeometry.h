@@ -12,4 +12,14 @@ typedef NS_OPTIONS(NSUInteger, UIRectEdge) {
     UIRectEdgeAll = UIRectEdgeTop | UIRectEdgeLeft | UIRectEdgeBottom | UIRectEdgeRight,
 } NS_SWIFT_NAME(UIRectEdge);
 
+/// The edges of a rectangle, named by reading direction.
+typedef NS_OPTIONS(NSUInteger, NSDirectionalRectEdge) {
+    NSDirectionalRectEdgeNone = 0,
+    NSDirectionalRectEdgeTop = 1 << 0,
+    NSDirectionalRectEdgeLeading = 1 << 1,
+    NSDirectionalRectEdgeBottom = 1 << 2,
+    NSDirectionalRectEdgeTrailing = 1 << 3,
+    NSDirectionalRectEdgeAll = NSDirectionalRectEdgeTop | NSDirectionalRectEdgeLeading | NSDirectionalRectEdgeBottom | NSDirectionalRectEdgeTrailing
+} API_AVAILABLE(ios(13.0), watchos(6.0));
+
 NS_ASSUME_NONNULL_END

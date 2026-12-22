@@ -149,6 +149,23 @@ What the library must keep to:
   font. Swift's `UIFont(name:size:)` is spelled
   `UIFont.font(withName:size:)` here.
 
+- `UIControl`: enabled, selected and highlighted state, content alignments,
+  touch tracking (begin, continue, end, cancel, touch inside), targets and
+  actions, `UIAction` handlers by identifier, sending through
+  `UIApplication`, the event handler enumeration, and the menu and tooltip
+  flags as values. `UIMenuElement` and `UIAction` keep their titles, images,
+  identifiers, attributes and state, copy, compare and archive.
+- `UISwitch`, `UISlider`, `UIStepper`, `UIProgressView` and
+  `UIActivityIndicatorView`: values, limits and stepping, the system's fixed
+  sizes, per-state images, dragging and tapping, `observedProgress`, and
+  drawing with plain shapes.
+- `UIButton`: kinds, titles, colors and images per state with the system's
+  fallbacks, the content, title and image rectangles, fitting sizes, the
+  primary action's title, `changesSelectionAsPrimaryAction`, configurations
+  and their update handler. `UIButtonConfiguration` and
+  `UIBackgroundConfiguration` keep every value, start from each style's
+  observed values and resolve the background color for the state and tint.
+
 ## Declared, not written
 
 The rest of UIKit's public Objective-C interface is declared by generated
@@ -251,6 +268,16 @@ and not `UIColor`; text attributes other than those listed, shrinking text to
 fit; key commands and menu building, input views and text
 input, user activities, and every other class and function of UIKit.
 
+Of the controls: `UISegmentedControl`, `UIDatePicker`, `UIPickerView`,
+`UIColorWell` and `UIColorPickerViewController`; menus shown by a control
+or button, context menu and tooltip interactions, pointer effects; a
+button's `titleLabel`, `imageView` and `subtitleLabel`, title shadows,
+symbol configurations, a configuration's subtitle, activity indicator and
+menu mark when drawn, and its fonts beyond one size; the slider's track
+configuration and ticks; a switch's title and images when drawn; reading any
+control from an archive. A control's tint is the system blue, as views have
+no tint yet.
+
 ## Known differences in drawing
 
 Compared with the system's UIKit on macOS (Darwin 27.0), Mac Catalyst:
@@ -262,3 +289,7 @@ text is a few percent narrower; a truncated line ends at a different letter.
 ## Portable Swift module
 
 The new UIKitPrivate module contains the portable autoresizing arithmetic used by UIView. Other UIKit implementation areas still need extraction.
+
+It also holds the controls' value logic: event masks and target tables,
+touch tracking, value ranges and stepping, per-state value tables, slider
+geometry, button layout and the button styles' colors.

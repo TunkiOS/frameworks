@@ -2,15 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-NS_REFINED_FOR_SWIFT @interface UICellAccessoryMultiselect : UICellAccessory
-@property (nonatomic, strong) UIColor *backgroundColor;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UICellAccessoryOutlineDisclosure : UICellAccessory
-@property (copy, nonatomic) void (^actionHandler)(void);
-@property (nonatomic) NSInteger style;
-@end
-
 NS_REFINED_FOR_SWIFT @interface UICellAccessoryPopUpMenu : UICellAccessory
 @property (copy, nonatomic, readonly) UIMenu *menu;
 @property (copy, nonatomic) void (^selectedElementDidChangeHandler)(void);
@@ -695,6 +686,17 @@ NS_REFINED_FOR_SWIFT @interface UIContentUnavailableTextProperties : NSObject <N
 + (id)contextualActionWithStyle:(NSInteger)a0 title:(id)a1 handler:(void (^)(void))a2;
 @end
 
+@interface UIControl (UIKitDeclared) <UIContextMenuInteractionDelegate>
+@property (nonatomic, readonly, strong) UIContextMenuInteraction *contextMenuInteraction;
+@property (nonatomic, readonly, strong) UIToolTipInteraction *toolTipInteraction;
+- (id)contextMenuInteraction:(id)a0 configurationForMenuAtLocation:(CGPoint)a1;
+- (id)contextMenuInteraction:(id)a0 previewForDismissingMenuWithConfiguration:(id)a1;
+- (id)contextMenuInteraction:(id)a0 previewForHighlightingMenuWithConfiguration:(id)a1;
+- (void)contextMenuInteraction:(id)a0 willDisplayMenuForConfiguration:(id)a1 animator:(id)a2;
+- (void)contextMenuInteraction:(id)a0 willEndForConfiguration:(id)a1 animator:(id)a2;
+- (CGPoint)menuAttachmentPointForConfiguration:(id)a0;
+@end
+
 @interface UIConversationContext : NSObject
 @property (copy, nonatomic, readwrite) NSArray *entries;
 @property (copy, nonatomic, readwrite) NSDictionary *participantNameByIdentifier;
@@ -763,4 +765,8 @@ NS_REFINED_FOR_SWIFT @interface UICornerRadius : NSObject <NSCopying>
 + (id)elementUsingFocusWithIdentifier:(id)a0 shouldCacheItems:(BOOL)a1 NS_SWIFT_NAME(usingFocus(identifier:shouldCacheItems:));
 + (id)elementWithProvider:(void (^)(void))a0 NS_SWIFT_NAME(init(_:));
 + (id)elementWithUncachedProvider:(void (^)(void))a0 NS_SWIFT_NAME(uncached(_:));
+@end
+
+NS_SWIFT_NAME(UIDeferredMenuElement.Provider) @interface UIDeferredMenuElementProvider : NSObject
++ (id)providerWithElementProvider:(void (^)(void))a0 NS_SWIFT_NAME(init(_:));
 @end

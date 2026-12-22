@@ -30,4 +30,15 @@
 #import <UIKit/CIColor+UIKitAdditions.h>
 #import <UIKit/CIImage+UIKitAdditions.h>
 #import <UIKit/UNNotificationResponse+UIKitAdditions.h>
+#import <UIKit/UIMenuElement.h>
+#import <UIKit/UIAction.h>
+#import <UIKit/UIControl.h>
+#import <UIKit/UISwitch.h>
+#import <UIKit/UISlider.h>
+#import <UIKit/UIStepper.h>
+#import <UIKit/UIProgressView.h>
+#import <UIKit/UIActivityIndicatorView.h>
+#import <UIKit/UIBackgroundConfiguration.h>
+#import <UIKit/UIButtonConfiguration.h>
+#import <UIKit/UIButton.h>
 #import <UIKit/UIKitDeclared.h>

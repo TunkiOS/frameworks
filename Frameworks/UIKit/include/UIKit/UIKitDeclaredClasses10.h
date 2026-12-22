@@ -2,26 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-@interface UIWritingToolsCoordinator : NSObject <UIInteraction>
-@property (class, assign, nonatomic, readonly) BOOL isWritingToolsAvailable;
-@property (nonatomic, readonly) NSInteger behavior;
-@property (nonatomic, weak) UIView *decorationContainerView;
-@property (nonatomic, readonly, weak) id<UIWritingToolsCoordinatorDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (nonatomic, weak) UIView *effectContainerView;
-@property BOOL includesTextListMarkers;
-@property (nonatomic) NSInteger preferredBehavior;
-@property (nonatomic) NSUInteger preferredResultOptions;
-@property (nonatomic, readonly) NSUInteger resultOptions;
-@property (nonatomic, readonly) NSInteger state;
-- (void)cancelTextAnimationsWithIdentifiers:(id)a0 NS_SWIFT_NAME(cancelTextAnimations(identifiers:));
-- (id)initWithDelegate:(id)a0;
-- (BOOL)showGrammarPresentationForRange:(NSRange)a0 inContext:(id)a1;
-- (id)startTextAnimation:(NSInteger)a0 forRange:(NSRange)a1 inContext:(id)a2 writingDirection:(NSInteger)a3 NS_SWIFT_NAME(startTextAnimation(_:for:in:writingDirection:));
-- (void)stopWritingTools;
-- (void)updateForReflowedTextInContextWithIdentifier:(id)a0 NS_SWIFT_NAME(updateForReflowedTextInContextWithIdentifier(_:));
-- (void)updateRange:(NSRange)a0 withText:(id)a1 reason:(NSInteger)a2 forContextWithIdentifier:(id)a3 NS_SWIFT_NAME(updateRange(_:with:reason:forContextWithIdentifier:));
-@end
-
 NS_SWIFT_NAME(UIWritingToolsCoordinator.AnimationParameters) @interface UIWritingToolsCoordinatorAnimationParameters : NSObject
 @property (copy, nonatomic) void (^completionHandler)(void);
 @property (nonatomic, readonly) double delay;

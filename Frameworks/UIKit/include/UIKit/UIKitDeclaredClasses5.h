@@ -2,10 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-NS_REFINED_FOR_SWIFT @interface UIHoverAutomaticEffect : NSObject <UIHoverEffect>
-+ (id)effect;
-@end
-
 @interface UIHoverGestureRecognizer : UIGestureRecognizer
 @property (nonatomic, readonly) double altitudeAngle;
 @property (nonatomic, readonly) double rollAngle;
@@ -561,6 +557,10 @@ NS_SWIFT_NAME(UIMainMenuSystem.Configuration) @interface UIMainMenuSystemConfigu
 
 @interface UIMenuDisplayPreferences : NSObject <NSCopying, NSSecureCoding>
 @property (assign, nonatomic) NSInteger maximumNumberOfTitleLines;
+@end
+
+@interface UIMenuElement (UIKitDeclared) <UIAccessibilityIdentification>
+@property (copy, nonatomic) NSString *accessibilityIdentifier;
 @end
 
 @interface UIMenuItem : NSObject
