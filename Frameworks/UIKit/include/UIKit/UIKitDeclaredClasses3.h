@@ -8,7 +8,6 @@
 @property (nonatomic, strong) UIColor *selectedColor;
 @property (nonatomic) BOOL supportsAlpha;
 @property (nonatomic) BOOL supportsEyedropper;
-- (id)init;
 @end
 
 @interface UIColorWell : UIControl
