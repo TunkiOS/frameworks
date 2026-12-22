@@ -1,10 +1,13 @@
 // The constants GameKit exports, with the values the installed library holds.
-// Written by Scripts/scaffold-framework.py.
 #import <GameKit/GameKit.h>
 
 // The frameworks the headers build on.
+#if TARGET_OS_OSX
 __asm__(".linker_option \"-framework\", \"AppKit\"");
 __asm__(".linker_option \"-framework\", \"Cocoa\"");
+#else
+__asm__(".linker_option \"-framework\", \"UIKit\"");
+#endif
 __asm__(".linker_option \"-framework\", \"Contacts\"");
 __asm__(".linker_option \"-framework\", \"CoreGraphics\"");
 __asm__(".linker_option \"-framework\", \"Foundation\"");
