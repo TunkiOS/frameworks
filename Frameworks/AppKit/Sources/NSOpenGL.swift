@@ -65,6 +65,15 @@ extension NSOpenGLPixelFormat {
     @objc(CGLPixelFormatObj) var cglPixelFormatObj: CGLPixelFormatObj? { format }
 }
 
+/// The entry NSOpenGLServices.m uses for a format whose attributes match no renderer.
+extension NSOpenGLPixelFormat {
+    @objc(_appKitForgetFormat) func _appKitForgetFormat() {
+        if let format { CGLReleasePixelFormat(format) }
+        format = nil
+        screens = 0
+    }
+}
+
 @objc @implementation
 extension NSOpenGLPixelBuffer {
     @nonobjc private var width: GLsizei = 0
@@ -72,17 +81,6 @@ extension NSOpenGLPixelBuffer {
     @nonobjc private var target: GLenum = 0
     @nonobjc private var internalFormat: GLenum = 0
     @nonobjc private var maxLevel: GLint = 0
-
-    /// Keeps the buffer's size and texture description.
-    @objc(initWithTextureTarget:textureInternalFormat:textureMaxMipMapLevel:pixelsWide:pixelsHigh:)
-    init?(textureTarget target: GLenum, textureInternalFormat format: GLenum, textureMaxMipMapLevel maxLevel: GLint, pixelsWide: GLsizei, pixelsHigh: GLsizei) {
-        self.target = target
-        internalFormat = format
-        self.maxLevel = maxLevel
-        width = pixelsWide
-        height = pixelsHigh
-        super.init()
-    }
 
     /// The width given.
     @objc var pixelsWide: GLsizei { width }
@@ -94,6 +92,18 @@ extension NSOpenGLPixelBuffer {
     @objc var textureInternalFormat: GLenum { internalFormat }
     /// The level given.
     @objc var textureMaxMipMapLevel: GLint { maxLevel }
+}
+
+/// The entry NSOpenGLServices.m uses to describe a buffer it made.
+extension NSOpenGLPixelBuffer {
+    @objc(_appKitSetTextureTarget:textureInternalFormat:textureMaxMipMapLevel:pixelsWide:pixelsHigh:)
+    func _appKitDescribe(textureTarget: GLenum, textureInternalFormat: GLenum, textureMaxMipMapLevel: GLint, pixelsWide: GLsizei, pixelsHigh: GLsizei) {
+        target = textureTarget
+        internalFormat = textureInternalFormat
+        maxLevel = textureMaxMipMapLevel
+        width = pixelsWide
+        height = pixelsHigh
+    }
 }
 
 /// The contexts that exist, by their Core OpenGL context, for the current context.
@@ -214,6 +224,44 @@ extension NSOpenGLContext {
 
     /// The Core OpenGL context.
     @objc(CGLContextObj) var cglContextObj: CGLContextObj? { context }
+}
+
+/// The entries NSOpenGLServices.m uses for Core OpenGL contexts made
+/// elsewhere and for the context's drawable.
+extension NSOpenGLContext {
+    /// The context that stands for the Core OpenGL context, if one does.
+    @objc(_appKitContextForCGLContext:) class func _appKitContext(for given: CGLContextObj) -> NSOpenGLContext? {
+        openGLContexts.object(forKey: NSValue(pointer: UnsafeRawPointer(given)))
+    }
+
+    /// Stands for the given Core OpenGL context, retained, in place of the one made.
+    @objc(_appKitAdoptCGLContext:) func _appKitAdopt(_ given: CGLContextObj) {
+        if let context {
+            openGLContexts.removeObject(forKey: NSValue(pointer: UnsafeRawPointer(context)))
+            CGLReleaseContext(context)
+        }
+        context = CGLRetainContext(given)
+        openGLContexts.setObject(self, forKey: NSValue(pointer: UnsafeRawPointer(given)))
+    }
+
+    @objc(_appKitPixelBuffer) var _appKitPixelBuffer: NSOpenGLPixelBuffer? { drawableBuffer }
+
+    @objc(_appKitPixelBufferFace) var _appKitPixelBufferFace: GLenum {
+        if case .pixelBuffer(_, let face, _) = drawable { return face }
+        return 0
+    }
+
+    @objc(_appKitPixelBufferLevel) var _appKitPixelBufferLevel: GLint {
+        if case .pixelBuffer(_, _, let level) = drawable { return level }
+        return 0
+    }
+
+    /// Forgets the view and pixel buffer, for a drawable set through Core OpenGL.
+    @objc(_appKitForgetDrawable) func _appKitForgetDrawable() {
+        drawableView = nil
+        drawableBuffer = nil
+        attach(.none)
+    }
 }
 
 @objc(NSOpenGLPixelBuffer) @implementation
