@@ -1,5 +1,4 @@
 // The constants AVFAudio exports, with the values the installed library holds.
-// Written by Scripts/scaffold-framework.py.
 #import <AVFAudio/AVFAudio.h>
 
 // The frameworks the headers build on.
