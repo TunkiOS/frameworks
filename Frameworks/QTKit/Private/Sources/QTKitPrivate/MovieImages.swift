@@ -60,6 +60,13 @@ extension Movie {
         guard let data = writer.data else { throw MovieError.unwritable }
         let still = try Movie(opening: .data(data.withUnsafeBytes { Data($0) }, name: ""))
         for track in still.tracks { (track.size, track.matrix, track.apertures, track.usage, track.mediaScale) = (size, .identity, [:], .all, scale) }
+        // The file counts in thousandths of a second, which may make it a little shorter.
+        still.timeScale = scale
+        if let key = still.tracks.first?.key, let entry = still.timeline[track: key], case .media(let source, let id)? = entry.segments.first?.content {
+            var exact = MediaTimeline.Track(mediaType: .video)
+            exact.append(source, track: id, range: MediaTimeRange(start: .zero, duration: length.mediaTime))
+            still.timeline[track: key] = exact
+        }
         return still
     }
 
@@ -73,7 +80,7 @@ extension Movie {
         let isJPEG = codec == .jpeg
         let width = isJPEG ? picture.width : max((picture.width + 1) / 2 * 2, 16), height = isJPEG ? picture.height : max((picture.height + 1) / 2 * 2, 16)
         let color = isJPEG
-            ? ColorInfo(primaries: .bt709, transferFunction: .sRGB, matrix: .smpte170M, range: .full, chromaLocation: .center) : .bt709
+            ? ColorInfo(primaries: .bt709, transferFunction: .sRGB, matrix: .smpte170M, range: .full, chromaLocation: .center) : .encodedRGB
         let converted = PixelBuffer(width: width, height: height, format: .i420, color: color)
         try PixelConverter(to: .i420, width: width, height: height).convert(picture, into: converted)
         // One picture a second, so bits a second are bits for the picture.
@@ -85,6 +92,11 @@ extension Movie {
         guard let sample = samples.first else { throw MovieError.unwritable }
         return sample
     }
+}
+
+extension ColorInfo {
+    /// What RGB pictures have once the engine has made YUV of them, with BT.601's matrix.
+    static let encodedRGB = ColorInfo(primaries: .bt709, transferFunction: .bt709, matrix: .smpte170M, range: .video, chromaLocation: .left)
 }
 
 extension MovieTrack {

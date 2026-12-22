@@ -107,6 +107,16 @@ private func name(_ picture: MoviePicture) -> String {
         #expect(try name(movie.picture(at: .zero)) == "green")
     }
 
+    @Test(arguments: ["avc1", "hvc1"]) func colorsAndLengths(_ codec: String) throws {
+        let movie = Movie()
+        for _ in 0..<3 { try movie.add(Sample.image(Sample.red), for: MovieTime(value: 20, scale: 600), codec: codec, quality: 0x3FF) }
+        let color = try movie.picture(at: .zero).color()
+        #expect(abs(color.red - 230) < 4 && abs(color.green - 20) < 4 && abs(color.blue - 20) < 4, "\(color)")
+        // One right after the other, with nothing between.
+        #expect(movie.tracks[0].sampleCount == 3 && movie.duration == MovieTime(value: 60, scale: 600))
+        #expect(movie.timeline.tracks[0].segments.count == 3)
+    }
+
     @Test func badImages() {
         let movie = Movie()
         #expect(throws: MovieError.noPicture) { try movie.add(MovieImage(width: 4, height: 4, bytesPerRow: 16, bytes: Data(count: 10)), for: Sample.seconds(1)) }
