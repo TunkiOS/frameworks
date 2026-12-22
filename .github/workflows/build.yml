@@ -209,6 +209,7 @@ jobs:
           Scripts/test-coregraphics-color-values.sh
           Scripts/test-coregraphics-gradients.sh
           Scripts/test-coregraphics-images.sh
+          Scripts/test-coregraphics-text.sh
 
       # Core Text's engine is over Homebrew's font libraries, which are for macOS.
       - name: Build CoreText
@@ -222,6 +223,7 @@ jobs:
         run: |
           swift test --filter CoreTextPrivateTests
           Scripts/test-coretext.sh
+          Scripts/test-coretext-coregraphics.sh
 
       # QuartzCorePrivate holds the logic behind QuartzCore; QuartzCore is
       # tested as built for Mac Catalyst and for macOS.
