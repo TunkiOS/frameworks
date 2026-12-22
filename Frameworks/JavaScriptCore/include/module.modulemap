@@ -1,0 +1,5 @@
+module JavaScriptCore {
+    umbrella header "JavaScriptCore/JavaScriptCore.h"
+    export *
+    module * { export * }
+}
