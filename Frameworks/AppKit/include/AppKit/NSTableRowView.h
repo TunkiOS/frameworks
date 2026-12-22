@@ -35,6 +35,8 @@ NS_SWIFT_UI_ACTOR
 @property (readonly) NSBackgroundStyle interiorBackgroundStyle;
 /// The color behind the row, or nil for none.
 @property (nullable, copy) NSColor *backgroundColor API_UNAVAILABLE(macCatalyst);
+/// How the row shows that it is the target of a drop; regular until set.
+@property NSTableViewDraggingDestinationFeedbackStyle draggingDestinationFeedbackStyle API_UNAVAILABLE(macCatalyst);
 
 /// Fills the background color, or a group row's band.
 - (void)drawBackgroundInRect:(NSRect)dirtyRect;
