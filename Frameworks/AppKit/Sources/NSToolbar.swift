@@ -29,6 +29,7 @@ private final class ToolbarState {
     var autosavesConfiguration = false
     var centeredItemIdentifiers: Set<NSToolbarItem.Identifier> = []
     var showsBaselineSeparator = false
+    var fullScreenAccessoryView: NSView?
 }
 
 @objc @implementation
@@ -282,6 +283,25 @@ extension NSToolbar {
         if let identifiers = configDict[ConfigurationKey.itemIdentifiers] as? [String] {
             itemIdentifiers = identifiers.map { NSToolbarItem.Identifier($0) }
         }
+    }
+
+    /// The view kept to show below the toolbar in full screen.
+    @objc var fullScreenAccessoryView: NSView? {
+        get { toolbar.fullScreenAccessoryView }
+        set { toolbar.fullScreenAccessoryView = newValue }
+    }
+
+    /// Always 0; a height set is not kept.
+    /// QUIRK: both heights read 0 after being set; observed on macOS 27.0.1, pinned by DeprecatedServicesTests.
+    @objc var fullScreenAccessoryViewMinHeight: CGFloat {
+        get { 0 }
+        set {}
+    }
+
+    /// Always 0; a height set is not kept.
+    @objc var fullScreenAccessoryViewMaxHeight: CGFloat {
+        get { 0 }
+        set {}
     }
 }
 
