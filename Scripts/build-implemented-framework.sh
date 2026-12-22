@@ -158,7 +158,7 @@ if [ -f "$src/PackageBuild" ]; then
     done
     rm -f "$out/.package-modules/$name.swiftmodule"
     # Swift modules that import a C module need its module map to be found too.
-    for cmodule in CSystemZlib CZlib; do
+    for cmodule in CSystemZlib CZlib CFFmpeg CFFmpegFilter CFFmpegFormat CFFmpegResample CFFmpegScale; do
         for map in "$scratch"/checkouts/*/Sources/"$cmodule"/module.modulemap "$scratch"/checkouts/*/Sources/"$cmodule"/include/module.modulemap; do
             [ -f "$map" ] || continue
             rm -rf "$out/.package-modules/$cmodule"
@@ -167,6 +167,14 @@ if [ -f "$src/PackageBuild" ]; then
             break
         done
     done
+    # Those that import a system library's C module need its headers too: links to them
+    # beside the module maps are found the same way.
+    if [ -d "$out/.package-modules/CFFmpeg" ]; then
+        for library in libavcodec libavfilter libavformat libavutil libswresample libswscale; do
+            include=$(pkg-config --variable=includedir "$library")
+            ln -sfn "$include/$library" "$out/.package-modules/$library"
+        done
+    fi
     echo "$bundle"
     exit 0
 fi
