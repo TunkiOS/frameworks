@@ -1,0 +1,77 @@
+// The constants SpeechSynthesis exports, with the values the installed library holds.
+// Written by Scripts/scaffold-framework.py.
+#import <SpeechSynthesis/SpeechSynthesis.h>
+
+// The frameworks the headers build on.
+__asm__(".linker_option \"-framework\", \"CoreFoundation\"");
+__asm__(".linker_option \"-framework\", \"CoreServices\"");
+
+const CFStringRef kSpeechAudioGraphProperty = CFSTR("augr");
+const CFStringRef kSpeechAudioOutputFormatProperty = CFSTR("asbd");
+const CFStringRef kSpeechAudioUnitProperty = CFSTR("aunt");
+const CFStringRef kSpeechCharacterModeProperty = CFSTR("char");
+const CFStringRef kSpeechCommandDelimiterProperty = CFSTR("dlim");
+const CFStringRef kSpeechCommandPrefix = CFSTR("Prefix");
+const CFStringRef kSpeechCommandSuffix = CFSTR("Suffix");
+const CFStringRef kSpeechCurrentVoiceProperty = CFSTR("cvox");
+const CFStringRef kSpeechDictionaryAbbreviations = CFSTR("Abbreviations");
+const CFStringRef kSpeechDictionaryEntryPhonemes = CFSTR("Phonemes");
+const CFStringRef kSpeechDictionaryEntrySpelling = CFSTR("Spelling");
+const CFStringRef kSpeechDictionaryLocaleIdentifier = CFSTR("LocaleIdentifier");
+const CFStringRef kSpeechDictionaryModificationDate = CFSTR("ModificationDate");
+const CFStringRef kSpeechDictionaryPronunciations = CFSTR("Pronunciations");
+const CFStringRef kSpeechErrorCFCallBack = CFSTR("eccb");
+const CFStringRef kSpeechErrorCallbackCharacterOffset = CFSTR("CharacterOffset");
+const CFStringRef kSpeechErrorCallbackSpokenString = CFSTR("SpokenString");
+const CFStringRef kSpeechErrorCount = CFSTR("Count");
+const CFStringRef kSpeechErrorNewest = CFSTR("NewestCode");
+const CFStringRef kSpeechErrorNewestCharacterOffset = CFSTR("NewestCharacterOffset");
+const CFStringRef kSpeechErrorOldest = CFSTR("OldestCode");
+const CFStringRef kSpeechErrorOldestCharacterOffset = CFSTR("OldestCharacterOffset");
+const CFStringRef kSpeechErrorsProperty = CFSTR("erro");
+const CFStringRef kSpeechInputModeProperty = CFSTR("inpt");
+const CFStringRef kSpeechModeLiteral = CFSTR("LTRL");
+const CFStringRef kSpeechModeNormal = CFSTR("NORM");
+const CFStringRef kSpeechModePhoneme = CFSTR("PHON");
+const CFStringRef kSpeechModeText = CFSTR("TEXT");
+const CFStringRef kSpeechModeTune = CFSTR("TUNE");
+const CFStringRef kSpeechNoEndingProsody = CFSTR("NoEndingProsody");
+const CFStringRef kSpeechNoSpeechInterrupt = CFSTR("NoSpeechInterrupt");
+const CFStringRef kSpeechNumberModeProperty = CFSTR("nmbr");
+const CFStringRef kSpeechOutputChannelMapProperty = CFSTR("chnm");
+const CFStringRef kSpeechOutputToAudioDeviceProperty = CFSTR("opad");
+const CFStringRef kSpeechOutputToExtAudioFileProperty = CFSTR("opax");
+const CFStringRef kSpeechOutputToFileDescriptorProperty = CFSTR("opfd");
+const CFStringRef kSpeechOutputToFileURLProperty = CFSTR("opaf");
+const CFStringRef kSpeechPhonemeCallBack = CFSTR("phcb");
+const CFStringRef kSpeechPhonemeInfoExample = CFSTR("Example");
+const CFStringRef kSpeechPhonemeInfoHiliteEnd = CFSTR("HiliteEnd");
+const CFStringRef kSpeechPhonemeInfoHiliteStart = CFSTR("HiliteStart");
+const CFStringRef kSpeechPhonemeInfoOpcode = CFSTR("Opcode");
+const CFStringRef kSpeechPhonemeInfoSymbol = CFSTR("Symbol");
+const CFStringRef kSpeechPhonemeOptionsProperty = CFSTR("popt");
+const CFStringRef kSpeechPhonemeSymbolsProperty = CFSTR("phsy");
+const CFStringRef kSpeechPitchBaseProperty = CFSTR("pbas");
+const CFStringRef kSpeechPitchModProperty = CFSTR("pmod");
+const CFStringRef kSpeechPreflightThenPause = CFSTR("PreflightThenPause");
+const CFStringRef kSpeechRateProperty = CFSTR("rate");
+const CFStringRef kSpeechRecentSyncProperty = CFSTR("sync");
+const CFStringRef kSpeechRefConProperty = CFSTR("refc");
+const CFStringRef kSpeechResetProperty = CFSTR("rset");
+const CFStringRef kSpeechSpeechDoneCallBack = CFSTR("sdcb");
+const CFStringRef kSpeechStatusNumberOfCharactersLeft = CFSTR("NumberOfCharactersLeft");
+const CFStringRef kSpeechStatusOutputBusy = CFSTR("OutputBusy");
+const CFStringRef kSpeechStatusOutputPaused = CFSTR("OutputPaused");
+const CFStringRef kSpeechStatusPhonemeCode = CFSTR("PhonemeCode");
+const CFStringRef kSpeechStatusProperty = CFSTR("stat");
+const CFStringRef kSpeechSyncCallBack = CFSTR("sycb");
+const CFStringRef kSpeechSynthExtensionProperty = CFSTR("xtnd");
+const CFStringRef kSpeechSynthesizerInfoIdentifier = CFSTR("Identifier");
+const CFStringRef kSpeechSynthesizerInfoManufacturer = CFSTR("Manufacturer");
+const CFStringRef kSpeechSynthesizerInfoProperty = CFSTR("vers");
+const CFStringRef kSpeechSynthesizerInfoVersion = CFSTR("Version");
+const CFStringRef kSpeechTextDoneCallBack = CFSTR("tdcb");
+const CFStringRef kSpeechVoiceCreator = CFSTR("Creator");
+const CFStringRef kSpeechVoiceID = CFSTR("ID");
+const CFStringRef kSpeechVolumeProperty = CFSTR("volm");
+const CFStringRef kSpeechWordCFCallBack = CFSTR("wccb");
