@@ -1,0 +1,5 @@
+module SwiftUICore {
+    umbrella "SwiftUICore"
+    export *
+    module * { export * }
+}
