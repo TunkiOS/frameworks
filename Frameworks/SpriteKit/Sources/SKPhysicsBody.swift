@@ -101,7 +101,7 @@ extension SKPhysicsBody {
         collisionBitMask = UInt32(bitPattern: coder.decodeInt32(forKey: "collisionBitMask"))
         contactTestBitMask = UInt32(bitPattern: coder.decodeInt32(forKey: "intersectionTestBitMask"))
         fieldBitMask = UInt32(bitPattern: coder.decodeInt32(forKey: "fieldBitMask"))
-        let velocity = coder.decodePoint(forKey: "linearVelocity")
+        let velocity = coder.archivedPoint(forKey: "linearVelocity")
         self.velocity = CGVector(dx: velocity.x, dy: velocity.y)
         angularVelocity = CGFloat(coder.decodeFloat(forKey: "angularVelocity"))
     }
@@ -125,7 +125,7 @@ extension SKPhysicsBody {
         coder.encode(Int32(bitPattern: collisionBitMask), forKey: "collisionBitMask")
         coder.encode(Int32(bitPattern: contactTestBitMask), forKey: "intersectionTestBitMask")
         coder.encode(Int32(bitPattern: fieldBitMask), forKey: "fieldBitMask")
-        coder.encode(CGPoint(x: velocity.dx, y: velocity.dy), forKey: "linearVelocity")
+        coder.archive(CGPoint(x: velocity.dx, y: velocity.dy), forKey: "linearVelocity")
         coder.encode(Float(angularVelocity), forKey: "angularVelocity")
     }
     @objc(copyWithZone:) func copy(with zone: NSZone? = nil) -> Any {
@@ -164,13 +164,13 @@ extension SKPhysicsBody {
         switch record.kind {
         case .circle:
             coder.encode(record.radius, forKey: "_radius")
-            coder.encode(CGPoint(record.start), forKey: "_p0")
+            coder.archive(CGPoint(record.start), forKey: "_p0")
         case .rectangle:
-            coder.encode(CGSize(width: CGFloat(record.size.x), height: CGFloat(record.size.y)), forKey: "_size")
-            coder.encode(CGPoint(record.start), forKey: "_p0")
+            coder.archive(CGSize(width: CGFloat(record.size.x), height: CGFloat(record.size.y)), forKey: "_size")
+            coder.archive(CGPoint(record.start), forKey: "_p0")
         case .edge:
-            coder.encode(CGPoint(record.start), forKey: "_p0")
-            coder.encode(CGPoint(record.end), forKey: "_p1")
+            coder.archive(CGPoint(record.start), forKey: "_p0")
+            coder.archive(CGPoint(record.end), forKey: "_p1")
         case .polygon, .edgeChain, .edgeLoop:
             coder.encode(archivedPath(record.path), forKey: "_path")
         case .compound:
@@ -180,7 +180,7 @@ extension SKPhysicsBody {
             for part in record.parts {
                 switch part {
                 case let .name(name): coder.encode(name as NSString)
-                case let .point(point): coder.encode(NSStringFromPoint(NSPoint(x: CGFloat(point.x), y: CGFloat(point.y))) as NSString)
+                case let .point(point): coder.encode(CGPoint(point).archivedString as NSString)
                 case let .path(steps): coder.encode(archivedPath(steps))
                 }
             }
@@ -190,8 +190,7 @@ extension SKPhysicsBody {
     /// A path as SpriteKit archives one: a dictionary for each step, of its type and its one point.
     @nonobjc fileprivate static func archivedPath(_ steps: [PhysicsShapeArchive.PathStep]) -> NSMutableArray {
         NSMutableArray(array: steps.map { step -> NSMutableDictionary in
-            let point = NSValue(point: NSPoint(x: CGFloat(step.point.x), y: CGFloat(step.point.y)))
-            return NSMutableDictionary(dictionary: ["type": NSNumber(value: step.type), "points": NSMutableArray(object: point)])
+            NSMutableDictionary(dictionary: ["type": NSNumber(value: step.type), "points": NSMutableArray(object: CGPoint(step.point).archivedValue)])
         })
     }
 
@@ -201,7 +200,7 @@ extension SKPhysicsBody {
     @nonobjc fileprivate static func pathSteps(_ object: Any?) -> [PhysicsShapeArchive.PathStep] {
         guard let elements = object as? [NSDictionary] else { return [] }
         return elements.compactMap { element in
-            guard let point = (element["points"] as? [NSValue])?.first?.pointValue else { return nil }
+            guard let point = (element["points"] as? [NSValue])?.first.map(CGPoint.init(archivedValue:)) else { return nil }
             return PhysicsShapeArchive.PathStep(type: (element["type"] as? NSNumber)?.intValue ?? 1, point: Vector2(Float(point.x), Float(point.y)))
         }
     }
@@ -213,7 +212,7 @@ extension SKPhysicsBody {
     @nonobjc fileprivate static func decodeParts(_ coder: NSCoder, count: Int) -> [PhysicsShapeArchive.Part] {
         var parts: [PhysicsShapeArchive.Part] = []
         func point() -> PhysicsShapeArchive.Part {
-            .point(((coder.decodeObject() as? String).map(NSPointFromString) ?? .zero).vector)
+            .point(((coder.decodeObject() as? String).map(CGPoint.init(archivedString:)) ?? .zero).vector)
         }
         for _ in 0 ..< max(count, 0) {
             guard let name = coder.decodeObject() as? String else { break }
@@ -237,10 +236,10 @@ extension SKPhysicsBody {
     @nonobjc fileprivate static func decodeShape(_ coder: NSCoder) -> PhysicsShape? {
         guard let kind = PhysicsShapeArchive.Kind(rawValue: Int(coder.decodeInt32(forKey: "_shapeType"))) else { return nil }
         var record = PhysicsShapeArchive.Record(kind: kind)
-        record.start = coder.decodePoint(forKey: "_p0").vector
-        record.end = coder.decodePoint(forKey: "_p1").vector
+        record.start = coder.archivedPoint(forKey: "_p0").vector
+        record.end = coder.archivedPoint(forKey: "_p1").vector
         record.radius = coder.decodeFloat(forKey: "_radius")
-        record.size = coder.decodeSize(forKey: "_size").vector
+        record.size = coder.archivedSize(forKey: "_size").vector
         record.path = pathSteps(coder.decodeObject(of: pathClasses, forKey: "_path"))
         record.partCount = Int(coder.decodeInt32(forKey: "_compoundBodyCount"))
         if kind == .compound { record.parts = decodeParts(coder, count: record.partCount) }
