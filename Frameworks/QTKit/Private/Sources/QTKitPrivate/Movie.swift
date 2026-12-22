@@ -93,6 +93,7 @@ public final class Movie {
     /// What the player waits with for every picture, while it has to show them all.
     var everyPicture: EveryPictureClock?
     var storedChoosesAlternates = true
+    var storedPreservesPitch = false
     /// The links of its HREF track, once they were asked for, and which was last got to.
     var storedLinks: [(start: MovieTime, link: MovieLink?)]?
     var currentLink: Int?
@@ -105,6 +106,7 @@ public final class Movie {
 
     /// An empty movie.
     public init() {
+        EngineLog.quiet()
         creation = Date()
         modification = creation
     }

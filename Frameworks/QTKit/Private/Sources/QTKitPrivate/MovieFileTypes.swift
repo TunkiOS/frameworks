@@ -4,7 +4,6 @@ public enum MovieFileTypes {
     public struct Options: OptionSet, Sendable {
         public let rawValue: Int
         public init(rawValue: Int) { self.rawValue = rawValue }
-        /// None is listed for these: a still image isn't opened as a movie.
         public static let stillImages = Options(rawValue: 1)
         public static let translatable = Options(rawValue: 2)
         public static let aggressive = Options(rawValue: 4)
@@ -38,6 +37,12 @@ public enum MovieFileTypes {
         Kind(type: "public.au-audio", extensions: ["au", "snd"]),
         Kind(type: "com.apple.coreaudio-format", extensions: ["caf"]),
         Kind(type: "org.3gpp.adaptive-multi-rate-audio", extensions: ["amr"]),
+        // One picture each, but for GIFs, which may move.
+        Kind(type: "public.jpeg", extensions: ["jpg", "jpeg"], options: .stillImages),
+        Kind(type: "public.png", extensions: ["png"], options: .stillImages),
+        Kind(type: "public.tiff", extensions: ["tif", "tiff"], options: .stillImages),
+        Kind(type: "com.microsoft.bmp", extensions: ["bmp"], options: .stillImages),
+        Kind(type: "com.compuserve.gif", extensions: ["gif"], options: .stillImages),
         // Formats QuickTime itself needed an importer for, which made a new file.
         Kind(type: "com.adobe.flash.video", extensions: ["flv"], options: .translatable),
         Kind(type: "org.matroska.mkv", extensions: ["mkv"], options: .translatable),

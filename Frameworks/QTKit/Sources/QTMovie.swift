@@ -166,8 +166,6 @@ final class MovieOrigin {
 
 /// Settings that are kept for the program, and change nothing here.
 struct MovieOptions {
-    /// The engine always keeps the pitch.
-    var preservesPitch = true
     var playsWhenLoaded = false
 }
 

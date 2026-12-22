@@ -88,7 +88,7 @@ extension QTMovie {
         case QTMoviePreviewModeAttribute: return NSNumber(value: model.isInPreviewMode)
         case QTMoviePreviewRangeAttribute: return range(model.previewRange)
         case QTMovieRateAttribute: return NSNumber(value: Float(model.rate))
-        case QTMovieRateChangesPreservePitchAttribute: return NSNumber(value: options.preservesPitch)
+        case QTMovieRateChangesPreservePitchAttribute: return NSNumber(value: model.preservesPitch)
         case QTMovieSelectionAttribute: return range(model.selection)
         case QTMovieTimeScaleAttribute: return NSNumber(value: model.timeScale)
         case QTMovieURLAttribute: return origin.url
@@ -132,7 +132,7 @@ extension QTMovie {
         case QTMoviePreviewModeAttribute: if let flag { model.isInPreviewMode = flag }
         case QTMoviePreviewRangeAttribute: if let range { model.previewRange = range }
         case QTMovieRateAttribute: if let number { model.rate = number.doubleValue }
-        case QTMovieRateChangesPreservePitchAttribute: if let flag { options.preservesPitch = flag }
+        case QTMovieRateChangesPreservePitchAttribute: if let flag { model.preservesPitch = flag }
         case QTMovieSelectionAttribute: if let range { model.selection = range }
         case QTMovieTimeScaleAttribute: if let number { model.setTimeScale(number.int64Value) }
         case QTMovieVolumeAttribute: if let number { model.volume = number.doubleValue }

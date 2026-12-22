@@ -59,6 +59,9 @@ extension Sample {
         #expect(other.link(at: .zero) == nil)
         other.insert(Sample.range(0, 1), of: movie, at: Sample.seconds(1))
         #expect(other.link(at: Sample.seconds(0.5)) == nil && other.link(at: Sample.seconds(1.2))?.address == "a.html")
+        // Saved, it is an HREF track still.
+        let saved = try Sample.reopened(movie)
+        #expect(saved.link(at: .zero)?.address == "a.html" && saved.link(at: Sample.seconds(0.7))?.address == "b.html")
         let named = try Movie(opening: .data(Sample.texts(["<a.html>"], name: "Subtitles"), name: "a.mov"))
         #expect(named.link(at: .zero) == nil)
     }

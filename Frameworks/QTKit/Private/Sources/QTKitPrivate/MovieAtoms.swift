@@ -6,7 +6,8 @@ import MediaCore
 /// and how loud each track is.
 ///
 /// The QuickTime File Format specification gives the layout. Fields are read from the movie
-/// atom, and written over the ones a finished file has, which keeps every size as it is.
+/// atom, and written over the ones a finished file has, which keeps every size as it is but
+/// for the names of tracks, which are added to it.
 struct MovieAtoms {
     struct Movie: Equatable {
         var creation: Date?
@@ -47,9 +48,8 @@ struct MovieAtoms {
         /// description of the samples.
         var pixelAspect: Double?
         var clean: MovieSize?
-        /// The four characters of ProRes samples, which tell its kinds apart: the engine
-        /// reads and writes them all as one.
-        var proRes: String?
+        /// Its name, to be written in its user data. It is read with the rest of that.
+        var name: String?
     }
 
     var movie = Movie()
@@ -173,7 +173,6 @@ struct MovieAtoms {
     private static func readDescription(_ bytes: [UInt8], _ range: Range<Int>, into track: inout Track) {
         guard track.handler == "vide" || track.handler.isEmpty, range.count > 8,
               let entry = atoms(in: bytes, range.lowerBound + 8..<range.upperBound).first, entry.body.count > 78 else { return }
-        if proRes.contains(entry.type) { track.proRes = entry.type }
         for atom in atoms(in: bytes, entry.body.lowerBound + 78..<entry.body.upperBound) {
             let fields = Fields(bytes, atom.body)
             switch atom.type {
@@ -185,13 +184,6 @@ struct MovieAtoms {
             default: break
             }
         }
-    }
-
-    private static let proRes = ["apco", "apcs", "apcn", "apch", "ap4h", "ap4x"]
-
-    /// Where the contents of an atom inside others are.
-    private static func body(of path: [String], in bytes: [UInt8], _ range: Range<Int>) -> Range<Int>? {
-        path.reduce(range) { range, type in range.flatMap { atoms(in: bytes, $0).first { $0.type == type }?.body } }
     }
 
     // MARK: Writing
@@ -243,10 +235,6 @@ struct MovieAtoms {
                 fields.write(fixed: track.width, at: rest + 44, 4, to: &bytes)
                 fields.write(fixed: track.height, at: rest + 48, 4, to: &bytes)
             case "mdia":
-                if let type = track.proRes, let descriptions = body(of: ["minf", "stbl", "stsd"], in: bytes, atom.body),
-                   let entry = atoms(in: bytes, descriptions.lowerBound + 8..<descriptions.upperBound).first, proRes.contains(entry.type) {
-                    bytes.replaceSubrange(entry.body.lowerBound - 4..<entry.body.lowerBound, with: Array(type.utf8))
-                }
                 guard let header = atoms(in: bytes, atom.body).first(where: { $0.type == "mdhd" }) else { continue }
                 fields = FieldWriter(header.body)
                 let wide = Fields(bytes, header.body).version == 1
@@ -257,9 +245,41 @@ struct MovieAtoms {
         }
     }
 
+    /// Puts the tracks' names in their user data, which makes the atom longer: only one at a
+    /// file's end has the room.
+    func writeNames(into bytes: inout [UInt8]) {
+        guard tracks.contains(where: { $0.name != nil }), let whole = Self.atoms(in: bytes, bytes.indices).first, whole.type == "moov",
+              whole.body.lowerBound == 8 else { return }
+        let found = Self.atoms(in: bytes, whole.body).filter { $0.type == "trak" }
+        // From the last, so that those before stay where they are.
+        for (track, atom) in zip(tracks, found).reversed() {
+            guard let name = track.name, !name.isEmpty else { continue }
+            let text = Array(name.utf8)
+            func grow(_ body: Range<Int>, by count: Int) {
+                var size = FieldWriter(body.lowerBound - 8..<body.lowerBound)
+                size.write(UInt64(body.count + 8 + count), at: 0, 4, to: &bytes)
+            }
+            let named = Self.number(text.count + 8) + Array("name".utf8) + text
+            var added = named.count
+            if let data = Self.atoms(in: bytes, atom.body).first(where: { $0.type == "udta" }) {
+                // First, as a zero may end the others.
+                grow(data.body, by: added)
+                bytes.insert(contentsOf: named, at: data.body.lowerBound)
+            } else {
+                added += 8
+                bytes.insert(contentsOf: Self.number(added) + Array("udta".utf8) + named, at: atom.body.upperBound)
+            }
+            grow(atom.body, by: added)
+        }
+        bytes.replaceSubrange(0..<4, with: Self.number(bytes.count))
+    }
+
+    private static func number(_ value: Int, _ count: Int = 4) -> [UInt8] {
+        (0..<count).reversed().map { UInt8(truncatingIfNeeded: value >> ($0 * 8)) }
+    }
+
     /// A movie file with nothing in it: a type atom, and a movie atom with only its header.
     static func emptyMovie(_ movie: Movie) -> [UInt8] {
-        func number(_ value: Int, _ count: Int = 4) -> [UInt8] { (0..<count).reversed().map { UInt8(truncatingIfNeeded: value >> ($0 * 8)) } }
         func atom(_ type: String, _ body: [UInt8]) -> [UInt8] { number(body.count + 8) + Array(type.utf8) + body }
         let matrix = [1 << 16, 0, 0, 0, 1 << 16, 0, 0, 0, 1 << 30].flatMap { number($0) }
         let header = [UInt8](repeating: 0, count: 12) + number(Int(clamping: movie.timeScale)) + [UInt8](repeating: 0, count: 20) + matrix

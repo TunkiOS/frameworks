@@ -214,11 +214,17 @@ static void testOpening(void) {
     error = nil;
     CHECK([QTMovie movieWithData:NSData.data error:&error] == nil && error);
 
-    // Still images aren't opened, nor listed.
+    // A still image is a movie of one picture, which shows for a second. They are listed when asked for.
     [still(NSBitmapImageFileTypeJPEG) writeToFile:file(@"still.jpg") atomically:YES];
     [still(NSBitmapImageFileTypePNG) writeToFile:file(@"still.png") atomically:YES];
-    for (NSString *name in @[@"still.jpg", @"still.png"]) CHECK(![QTMovie canInitWithFile:file(name)] && ![QTMovie movieWithFile:file(name) error:NULL]);
-    CHECK(![[QTMovie movieFileTypes:QTIncludeStillImageTypes] containsObject:@"jpg"]);
+    for (NSString *name in @[@"still.jpg", @"still.png"]) {
+        QTMovie *picture = [QTMovie movieWithFile:file(name) error:NULL];
+        CHECK([QTMovie canInitWithFile:file(name)] && picture.tracks.count == 1 && length(picture) == 600);
+        CHECK([[picture attributeForKey:QTMovieHasVideoAttribute] boolValue] && ![[picture attributeForKey:QTMovieHasAudioAttribute] boolValue]);
+        CHECK(NSEqualSizes([[picture attributeForKey:QTMovieNaturalSizeAttribute] sizeValue], NSMakeSize(64, 48)));
+    }
+    CHECK([[QTMovie movieFileTypes:QTIncludeStillImageTypes] containsObject:@"jpg"]);
+    CHECK(![[QTMovie movieFileTypes:QTIncludeCommonTypes] containsObject:@"jpg"]);
 
     QTMovie *empty = [QTMovie movie];
     CHECK(empty && empty.duration.timeValue == 0 && empty.tracks.count == 0);
@@ -231,6 +237,10 @@ static void testAttributes(void) {
     CHECK([[movie attributeForKey:QTMovieHasVideoAttribute] boolValue] && ![[movie attributeForKey:QTMovieHasAudioAttribute] boolValue]);
     CHECK(units([[movie attributeForKey:QTMovieDurationAttribute] QTTimeValue]) == 1800);
     CHECK([movie attributeForKey:@"no such attribute"] == nil);
+    // Its pitch goes with the rate, unless it is to be kept.
+    CHECK(![[movie attributeForKey:QTMovieRateChangesPreservePitchAttribute] boolValue]);
+    [movie setAttribute:@YES forKey:QTMovieRateChangesPreservePitchAttribute];
+    CHECK([[movie attributeForKey:QTMovieRateChangesPreservePitchAttribute] boolValue]);
 
     NSDate *made = [NSDate dateWithTimeIntervalSince1970:1000000000];
     QTTimeRange preview = from(300, 600);

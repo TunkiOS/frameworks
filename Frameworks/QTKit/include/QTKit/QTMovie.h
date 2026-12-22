@@ -176,7 +176,8 @@ QTKIT_EXTERN NSString * const QTMovieTimeScaleAttribute;
 QTKIT_EXTERN NSString * const QTMovieURLAttribute;
 /// How loud the movie is, a number from 0 to 1.
 QTKIT_EXTERN NSString * const QTMovieVolumeAttribute;
-/// Whether sound keeps its pitch at other rates, a Boolean number. It always does.
+/// Whether sound keeps its pitch at other rates, a Boolean number. At first it
+/// doesn't, and goes up and down with the rate.
 QTKIT_EXTERN NSString * const QTMovieRateChangesPreservePitchAttribute;
 /// Tracks have the size they were given.
 QTKIT_EXTERN NSString * const QTMovieApertureModeClassic;
@@ -227,7 +228,7 @@ QTKIT_EXTERN NSString * const QTMovieChapterTargetTrackAttribute;
 
 /// Which files are asked for.
 typedef enum {
-    /// Still images too. None is opened, so none is listed.
+    /// Still images too, each a movie of one picture.
     QTIncludeStillImageTypes = 1,
     /// Files that QuickTime had to make a movie of first, too.
     QTIncludeTranslatableTypes = 2,

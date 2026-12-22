@@ -95,9 +95,9 @@ private final class RecordedPictures {
         // The engine leaves the matrix of YUV as it is, and gives what was RGB that of BT.601.
         var kept = ColorInfo.encodedRGB
         if ![.identity, .unspecified].contains(color.matrix) { (kept, kept.range) = (color, .video) }
-        // Devices give uncompressed pictures, which the engine doesn't write, so they are kept as
-        // they are as nearly as it can: every picture whole, with ten bits and half the colors.
-        var attempts: [(codec: CodecType, pixels: PixelFormat?, color: ColorInfo, bits: Int?)] = [(.proRes422, PixelFormat(ffmpegName: "yuv422p10le"), kept, nil)]
+        // Devices give uncompressed pictures, which stay so, with the colors of each two pixels
+        // of a row as one, as cameras have them.
+        var attempts: [(codec: CodecType, pixels: PixelFormat?, color: ColorInfo, bits: Int?)] = [(.uyvy422, PixelFormat(ffmpegName: "uyvy422"), kept, nil)]
         let area = size.width * size.height
         switch options.preset?.codec {
         case "H.264": attempts = [(.h264, .i420, kept, max(area * 6, 64000)), (.mpeg4Video, .i420, kept, max(area * 9, 64000))]

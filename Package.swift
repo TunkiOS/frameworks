@@ -37,7 +37,7 @@ let libimobiledevice: Target.Dependency = .target(name: "CLibimobiledevice")
 let withoutCoreText = Context.environment["FRAMEWORKS_WITHOUT_CORETEXT"] != nil
 
 // The engine under QTKitPrivate, which loads FFmpeg's libraries, found with pkg-config.
-let mediaProducts: [Target.Dependency] = ["MediaCore", "PixelBuffers", "VideoCodec", "AudioCodec", "MediaFiles", "MediaPlayback"]
+let mediaProducts: [Target.Dependency] = ["MediaCore", "MediaLog", "PixelBuffers", "VideoCodec", "AudioCodec", "MediaFiles", "MediaPlayback"]
     .map { .product(name: $0, package: "Media") }
 // The codecs and scaler under VideoToolboxPrivate, also over FFmpeg. Its libraries are found on
 // macOS and Linux only: elsewhere, and without the Media package, VideoToolbox has no codecs.
@@ -408,7 +408,7 @@ let package = Package(
         .package(url: "https://github.com/PureSwift/Graphite.git", from: "0.1.2", traits: []),
     ] as [Package.Dependency]) + (withoutQTKit ? [] : [
         // Reads, edits, plays and writes QTKit's movies, and codes VideoToolbox's pictures.
-        .package(url: "https://github.com/PureSwift/Media.git", from: "0.1.1"),
+        .package(url: "https://github.com/PureSwift/Media.git", from: "0.1.3"),
     ] as [Package.Dependency]),
     targets: targets
 )

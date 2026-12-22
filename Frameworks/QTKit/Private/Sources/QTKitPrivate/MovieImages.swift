@@ -71,10 +71,18 @@ extension Movie {
     }
 
     private static func encodings(_ codec: String) -> CodecType? {
-        ["jpeg": .jpeg, "mjpa": .jpeg, "avc1": .h264, "h264": .h264, "mp4v": .mpeg4Video, "hvc1": .hevc][codec]
+        [
+            "jpeg": .jpeg, "mjpa": .jpeg, "avc1": .h264, "h264": .h264, "mp4v": .mpeg4Video, "hvc1": .hevc, "png ": .png, "tiff": .tiff, "rle ": .animation,
+            "apco": .proRes422Proxy, "apcs": .proRes422LT, "apcn": .proRes422, "apch": .proRes422HQ, "ap4h": .proRes4444,
+        ][codec]
     }
 
     private static func encode(_ picture: PixelBuffer, codec: CodecType, quality: Int) throws -> SampleBuffer {
+        // The codecs that keep every pixel as it is. A picture has no transparent parts.
+        if [.png, .tiff, .animation].contains(codec) { return try encode(picture, codec: codec, as: "rgb24", color: .sRGB) }
+        if codec.rawValue.description.hasPrefix("ap") {
+            return try encode(picture, codec: codec, as: codec == .proRes4444 ? "yuv444p10le" : "yuv422p10le", color: .encodedRGB)
+        }
         // The colors of one pixel in four are kept, for which these need even sizes. The
         // track keeps the picture's own size.
         let isJPEG = codec == .jpeg
@@ -90,6 +98,20 @@ extension Movie {
         ))
         let samples = try encoder.encode(converted, presentationTime: .zero, keyframe: true) + encoder.finish()
         guard let sample = samples.first else { throw MovieError.unwritable }
+        return sample
+    }
+}
+
+extension Movie {
+    /// A picture in the pixels a codec takes, for one whose quality isn't chosen.
+    private static func encode(_ picture: PixelBuffer, codec: CodecType, as pixels: String, color: ColorInfo) throws -> SampleBuffer {
+        guard let format = PixelFormat(ffmpegName: pixels) else { throw MovieError.unwritable }
+        // ProRes keeps colors for each two pixels of a row.
+        let width = color == .sRGB ? picture.width : (picture.width + 1) / 2 * 2
+        let converted = PixelBuffer(width: width, height: picture.height, format: format, color: color)
+        try PixelConverter(to: format, width: width, height: picture.height).convert(picture, into: converted)
+        let encoder = try VideoEncoder(settings: .init(codec: codec, width: width, height: picture.height, pixelFormat: format, timescale: 1, color: color))
+        guard let sample = try (encoder.encode(converted, presentationTime: .zero, keyframe: true) + encoder.finish()).first else { throw MovieError.unwritable }
         return sample
     }
 }

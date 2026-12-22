@@ -88,8 +88,6 @@ extension MovieTrack {
 extension Movie {
     /// Writes a new QuickTime file with the tracks that don't play converted.
     func modernize(as format: MovieModernizer.Format, to path: String, progress: @escaping (Double) -> Bool) throws {
-        // The engine has no encoder for it, and nothing else is written in its place.
-        guard format != .proRes4444 || !tracks.contains(where: { $0.isVideo && !$0.isKept }) else { throw MovieError.noCodec }
         let (kept, keys) = kept(for: .quickTime)
         // First only those that have to be. If the file can't hold the others after all, or
         // their edits need them encoded, then all.
@@ -98,11 +96,9 @@ extension Movie {
                 var parts: [any MovieWriterPart] = [], headers: [MovieAtoms.Track] = []
                 for entry in kept.tracks {
                     guard let track = keys[entry.id] else { continue }
-                    var header = track.header
                     let converts = !track.isKept || convertsAll && (track.isVideo || track.isAudible)
                     if converts, track.isVideo, format != .h264 {
-                        parts.append(try Self.proRes(entry, writer))
-                        header.proRes = "apcn"
+                        parts.append(try Self.proRes(entry, format == .proRes4444 ? .proRes4444 : .proRes422, writer))
                     } else {
                         var alone = MediaTimeline()
                         _ = alone.addTrack(copying: entry)
@@ -115,7 +111,7 @@ extension Movie {
                         guard try !exporter.addTracks(to: writer).isEmpty else { continue }
                         parts.append(exporter)
                     }
-                    headers.append(header)
+                    headers.append(track.header)
                 }
                 return (parts, headers)
             }
@@ -125,20 +121,21 @@ extension Movie {
         }
     }
 
-    /// A track's pictures as ProRes 422, at their own size and in their own colors.
-    private static func proRes(_ entry: MediaTimeline.Track, _ writer: MediaWriter) throws -> PictureEncoding {
+    /// A track's pictures as ProRes, at their own size and in their own colors. 4444 keeps
+    /// what is transparent.
+    private static func proRes(_ entry: MediaTimeline.Track, _ codec: CodecType, _ writer: MediaWriter) throws -> PictureEncoding {
         var alone = MediaTimeline()
         let key = alone.addTrack(copying: entry), reader = try TimelineReader(alone)
         guard let source = entry.segments.lazy.compactMap({ segment -> VideoFormat? in
             guard case .media(let source, let id) = segment.content, case .video(let video)? = try? MediaReader(source: source).track(id)?.format else { return nil }
             return video
-        }).first, let format = PixelFormat(ffmpegName: "yuv422p10le") else { throw MovieError.unsupportedType }
+        }).first, let format = PixelFormat(ffmpegName: codec == .proRes4444 ? "yuva444p10le" : "yuv422p10le") else { throw MovieError.unsupportedType }
         var color = source.color
         // As the engine takes colors that don't say which matrix they have.
         if [.unspecified, .identity].contains(color.matrix) { color.matrix = source.height >= 720 && color.matrix == .unspecified ? .bt709 : .smpte170M }
         color.range = .video
         return try PictureEncoding(
-            writer, .init(codec: .proRes422, width: max(source.width & ~1, 2), height: max(source.height & ~1, 2), pixelFormat: format, color: color,
+            writer, .init(codec: codec, width: max(source.width & ~1, 2), height: max(source.height & ~1, 2), pixelFormat: format, color: color,
                           pixelAspect: source.pixelAspectRatio),
             language: entry.language, until: alone.duration,
             picture: { try reader.picture(at: $0, track: key)?.image as? PixelBuffer },

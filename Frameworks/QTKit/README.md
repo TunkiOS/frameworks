@@ -17,7 +17,7 @@ its headers. This one is built for x86_64 and arm64, with headers of its own.
 - Every exported constant.
 
 - Movies, tracks and media (`QTMovie`, `QTTrack`, `QTMedia`): opening files, addresses and
-  memory, playing with sound, editing, chapters, metadata, pictures at any time, and saving
+  memory, and still images as movies of one picture, playing with sound forward and backward, editing, chapters, metadata, pictures at any time, and saving
   as QuickTime, MPEG-4, 3GPP, AVI, WAVE and AIFF-C files.
 - The movie view (`QTMovieView`): drawing, the controller bar with its buttons, playing,
   selecting and editing with the mouse, keys, menus and pasteboard, dragging movies out and
@@ -31,7 +31,8 @@ its headers. This one is built for x86_64 and arm64, with headers of its own.
 - Capture (`QTCapture…`): cameras and microphones by way of AV Foundation, sessions, their
   connections with volumes and levels, the outputs for pictures and sound, recording to
   movies with pauses, limits and changes of file, the capture view and the capture layer.
-- The modernizer (`QTMovieModernizer`), to H.264 and ProRes 422.
+- The modernizer (`QTMovieModernizer`), to H.264, ProRes 422 and ProRes 4444, for files with the
+  old codecs of QuickTime too, such as Cinepak, Sorenson Video and Animation.
 
 The logic is in `QTKitPrivate`, which builds and is tested on Linux.
 
@@ -59,7 +60,7 @@ QTKit out and need none of it.
 
 Of movies, these are left out, or are not as they were in QuickTime:
 
-- Still images are not opened, and Flash, sprites, QuickTime VR and other interactive media
+- Flash, sprites, QuickTime VR and other interactive media
   do not play.
 - The delegate is asked to open links of an HREF track (`movie:linkToURL:`), and no others. Those
   in the text of text tracks and in wired sprites are actions, which the engine doesn't run or
@@ -67,20 +68,16 @@ Of movies, these are left out, or are not as they were in QuickTime:
   and the notifications about messages, status, full screen and closing windows, which actions
   and streams cause, are never sent. `movieShouldLoadData:` is declared but not documented, and
   isn't called.
-- A track's name in its user data is read but not written, so a saved movie's HREF track is only
-  a text track, whose links aren't opened.
 - Media in other files that a movie refers to isn't read. `QTMovieResolveDataRefsAttribute` and
   `QTMovieAskUnresolvedDataRefsAttribute` change nothing.
 - Files are always written with their media in them. `QTMovieExportSettings` and
   `QTMovieExportManufacturer`, which are for QuickTime's export components, are ignored.
-- Images are added as JPEG, H.264, HEVC or MPEG-4 video. Any other codec asked for becomes
-  JPEG.
-- Playing backward is silent, and sound always keeps its pitch at other rates. QuickTime's
-  changed it unless `QTMovieRateChangesPreservePitchAttribute` was set.
+- Images are added as JPEG, PNG, TIFF, Animation, ProRes, H.264, HEVC or MPEG-4 video. Any other
+  codec asked for becomes JPEG.
 - The track that chapters are for (`QTMovieChapterTargetTrackAttribute`) cannot be chosen.
 - `QTMovieFrameImageHighQuality`, `QTMovieFrameImageInterlaced` and `QTMovieFrameImageSingleField`
   change nothing: pictures are always whole frames of the best quality.
-- A movie that was opened with artwork keeps it only in the MPEG-4 types.
+- A movie that was opened with artwork keeps it only in the QuickTime and MPEG-4 types.
 
 Of the movie view, these are left out:
 
@@ -92,22 +89,16 @@ Of the movie view, these are left out:
 
 Of exports and the modernizer:
 
-- There is no encoder for ProRes 4444, so a file whose picture has to be converted to it
-  fails with an error. No other format is written in its place.
-- The modernizer says that files with old codecs the engine has no decoder for need it
-  (Cinepak, Sorenson Video, Animation, Graphics, DV and uncompressed video, IMA 4:1 and
-  µ-law sound, and others), and then fails to convert them.
+- Converting was tested from Cinepak, Sorenson Video, Animation, Video (`rpza`) and PNG. FFmpeg
+  decodes Sorenson Video 3, Graphics, Planar RGB, MACE, QDesign Music and PureVoice too, but
+  makes none of them, so there was nothing to test those with.
 - The compression options for MPEG-4 and Apple Intermediate Codec video are not listed, as
   64-bit programs never had them.
 
 Of capture:
 
-- Without compression options pictures are recorded as ProRes 422, not uncompressed as
-  QuickTime did, because the engine doesn't write uncompressed video. Sound is recorded as
-  32-bit samples.
-- The engine has no encoder for Animation yet. Recording with
-  `QTCompressionOptionsLosslessAnimationVideo` ends with an error, and no other codec is used
-  in its place.
+- Without compression options pictures are recorded uncompressed, always as 8-bit 4:2:2
+  (`2vuy`), and sound as 32-bit samples. What a DV camera has already compressed isn't kept so.
 - A device that gives pictures and sound in one stream, such as a DV camera, is taken for one
   that gives them side by side. This was never tried with such a device.
 - The formats and frame rates of cameras are not changed to suit an output.
@@ -126,6 +117,11 @@ Where nothing says what a function does, and the system's no longer answers:
 - An archived time is its fields, as big-endian 64-bit integers.
 - Addresses on a network are read on a thread of their own, unless the attributes forbid it.
   Files and memory are read before the initializer returns, unless they ask otherwise.
+- A still image shows for one second, as nothing says how long it does.
+  Saved in a QuickTime file, its picture stays as it is, but for BMP, which such a file has no
+  code for and which becomes H.264.
+- FFmpeg's messages on standard error are turned off, but for those just before it ends the
+  program. That is for the whole program, unless it chose another level itself.
 - `movieFileTypes:` lists the files the engine opens, not all those QuickTime did.
 - An archived movie is the file it would be saved as.
 - What each way to export makes, its size, frame rate, codecs and bit rate, is close to what
