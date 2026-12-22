@@ -27,7 +27,11 @@ enum API_AVAILABLE(ios(6.0), macos(10.8), tvos(9.0), visionos(1.0)) API_UNAVAILA
 }
 #endif
 
+#if TARGET_OS_OSX
 #import <Cocoa/Cocoa.h>
+#else
+#import <UIKit/UIKit.h>
+#endif
 #import <GameKit/GKDialogController.h>
 
 #ifdef __cplusplus
@@ -35,7 +39,11 @@ extern "C" {
 #endif
 
 API_DEPRECATED("No longer supported.", ios(6.0, 26.0), macos(10.9, 26.0), tvos(9.0, 26.0), visionos(1.0, 26.0)) API_UNAVAILABLE(watchos)
+#if TARGET_OS_OSX
 @interface GKGameCenterViewController : NSViewController <GKViewController>
+#else
+@interface GKGameCenterViewController : UINavigationController
+#endif
 @end
 
 @interface GKGameCenterViewController()
