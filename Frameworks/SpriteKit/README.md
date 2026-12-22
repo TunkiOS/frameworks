@@ -182,8 +182,6 @@ of the classes it uses.
 - `SK3DNode` and the `NSAccessibility` category on `SKNode` are Objective-C:
   their types are SceneKit objects (importing SceneKit into the Swift module
   would load the system SpriteKit) or a weak property in a category.
-- The `///` comments in the headers are generated from the declaration names
-  and should be rewritten as behavior is implemented.
 - `SpriteKit.framework` builds against the SDK's AppKit or UIKit
   (`UsesSDKFrameworks`). Build the Swift package with
   `swift build --target SpriteKit` from a clean `.build/out/Products`: modules
