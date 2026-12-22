@@ -7,83 +7,85 @@
 #endif
 @class SKPhysicsWorld, AVAudioEngine;
 NS_ASSUME_NONNULL_BEGIN
-/// How a scene is scaled to fit the view that presents it.
+/// How a scene's size is fitted to the view showing it when the two differ.
 typedef NS_ENUM(NSInteger, SKSceneScaleMode) {
-    /// Stretches the scene to fill the view, ignoring aspect ratio.
+    /// Stretches each axis separately so the scene exactly covers the view; shapes may be distorted.
     SKSceneScaleModeFill,
-    /// Scales uniformly so the view is completely covered, cropping the excess.
+    /// Scales both axes by the same factor until the scene covers the view; the parts that spill over are cut off.
     SKSceneScaleModeAspectFill,
-    /// Scales uniformly so the whole scene is visible, leaving letterbox bars.
+    /// Scales both axes by the same factor until the whole scene fits in the view; the space left over shows bars.
     SKSceneScaleModeAspectFit,
-    /// Resizes the scene to match the view's size, without scaling.
+    /// Changes the scene's size to the view's, so one scene point is one view point.
     SKSceneScaleModeResizeFill
 } NS_ENUM_AVAILABLE(10_9, 7_0);
+/// Methods an object implements to take part in a scene's frame cycle without subclassing the scene.
 API_AVAILABLE(ios(8.0), tvos(9.0), watchos(1.0), macos(10.10)) @protocol SKSceneDelegate <NSObject>
 @optional
-/// Called once per frame before actions are evaluated, in place of the scene's own update method.
+/// Called at the start of each frame with the time in seconds. When the delegate implements it, the scene's own `update:` is not called.
 - (void)update:(NSTimeInterval)currentTime forScene:(SKScene *)scene;
-/// Called each frame after actions have been evaluated.
+/// Called each frame once actions have run; replaces the scene's `didEvaluateActions`.
 - (void)didEvaluateActionsForScene:(SKScene *)scene;
-/// Called each frame after physics has been simulated.
+/// Called each frame once the physics step is done; replaces the scene's `didSimulatePhysics`.
 - (void)didSimulatePhysicsForScene:(SKScene *)scene;
-/// Called each frame after constraints have been applied.
+/// Called each frame once constraints have been applied; replaces the scene's `didApplyConstraints`.
 - (void)didApplyConstraintsForScene:(SKScene *)scene;
-/// Called at the end of each frame's update, just before rendering.
+/// Called last in each frame, before drawing; replaces the scene's `didFinishUpdate`.
 - (void)didFinishUpdateForScene:(SKScene *)scene;
 @end
-/// The root node of a scene graph; it defines the coordinate space, runs the per-frame update cycle and owns the physics world.
+/// The root of a tree of nodes that a view shows. Each frame it calls `update:`, runs actions, steps physics, applies constraints and is then drawn, with a callback after each stage.
+/// See https://developer.apple.com/documentation/spritekit/skscene
 SK_EXPORT @interface SKScene : SKEffectNode
-/// Creates a scene with the given size in points.
+/// Makes a scene of the size, in points.
 - (instancetype)initWithSize:(CGSize)size;
-/// Creates a scene with the given size in points.
+/// Class form of `initWithSize:`.
 + (instancetype)sceneWithSize:(CGSize)size;
-/// Called once after the scene has been created or unarchived.
+/// Called once the scene is ready, for subclasses to set up their content. Ours calls it only for scenes loaded from a file.
 - (void)sceneDidLoad API_AVAILABLE(ios(10.0), tvos(10.0), watchos(3.0), macos(10.12));
-/// The visible area of the scene in its own coordinate units.
+/// The size of the area the scene shows, in scene points. Changing it calls `didChangeSize:`.
 @property (nonatomic) CGSize size;
-/// How the scene is mapped onto its view.
+/// How the scene's size is fitted to its view.
 @property (nonatomic) SKSceneScaleMode scaleMode;
-/// The camera node that determines which part of the scene is shown, or nil for the default view.
+/// A camera node in the scene that decides what is shown; nil shows the scene placed by its anchor point.
 @property (nonatomic, weak, nullable) SKCameraNode *camera API_AVAILABLE(ios(9.0), tvos(9.0), watchos(2.0), macos(10.11));
-/// The node whose position defines where positional audio is heard from.
+/// The node that positional audio nodes are heard from, as if it were the listener's ears.
 @property (nonatomic, weak, nullable) SKNode *listener API_AVAILABLE(ios(9.0), tvos(9.0), watchos(2.0), macos(10.11));
 #if __has_include(<AVFoundation/AVAudioEngine.h>)
-/// The audio engine used to play the scene's positional audio.
+/// The AVFoundation audio engine for the scene's sound, made on first use. Audio nodes made around an AVFoundation node are connected to it when the scene is shown.
 @property (nonatomic, retain, readonly) AVAudioEngine *audioEngine API_AVAILABLE(ios(9.0), tvos(9.0), watchos(2.0), macos(10.11));
 #endif
-/// The color the scene is cleared to before drawing.
+/// The color behind everything the scene draws.
 @property (nonatomic, retain) SKColor *backgroundColor;
-/// Receives callbacks at the stages of each frame's update cycle.
+/// An object called at each stage of the frame instead of the scene's own methods. Not retained.
 @property (nonatomic, weak, nullable) id<SKSceneDelegate> delegate API_AVAILABLE(ios(8.0), tvos(9.0), watchos(2.0), macos(10.10));
-/// The point of the scene, in unit coordinates, that is placed at the view's origin; (0, 0) is the lower left.
+/// Where the scene's origin lies in the view, as a fraction of its size; (0, 0), the bottom left, by default. Not used while a camera is set.
 @property (nonatomic) CGPoint anchorPoint;
-/// The physics world that simulates bodies in this scene.
+/// The physics simulation of the scene's bodies.
 @property (nonatomic, readonly) SKPhysicsWorld *physicsWorld;
 #if SKVIEW_AVAILABLE
-/// The view currently presenting the scene, or nil.
+/// The view showing the scene, or nil.
 @property (nonatomic, weak, readonly, nullable) SKView *view;
-/// Converts a point from the presenting view's coordinates into scene coordinates.
+/// Maps a point in the view's coordinates to the scene's.
 - (CGPoint)convertPointFromView:(CGPoint)point;
-/// Converts a point from scene coordinates into the presenting view's coordinates.
+/// Maps a point in the scene's coordinates to the view's.
 - (CGPoint)convertPointToView:(CGPoint)point;
 #endif
-/// Override to perform per-frame logic; called before actions are evaluated, with the current system time in seconds.
+/// Called first in each frame with the current time in seconds, for subclasses to run their game logic. Does nothing by default.
 - (void)update:(NSTimeInterval)currentTime;
-/// Called after the frame's actions have been evaluated.
+/// Called each frame once actions have run. Does nothing by default.
 - (void)didEvaluateActions;
-/// Called after the frame's physics simulation.
+/// Called each frame once the physics step is done. Does nothing by default.
 - (void)didSimulatePhysics;
-/// Called after the frame's constraints have been applied.
+/// Called each frame once constraints have been applied. Does nothing by default.
 - (void)didApplyConstraints API_AVAILABLE(ios(8.0), tvos(9.0), watchos(1.0), macos(10.10));
-/// Called at the end of the update cycle, just before the frame is drawn.
+/// Called last in each frame, before drawing. Does nothing by default.
 - (void)didFinishUpdate API_AVAILABLE(ios(8.0), tvos(9.0), watchos(1.0), macos(10.10));
 #if SKVIEW_AVAILABLE
-/// Called when the scene is presented by a view.
+/// Called when a view starts showing the scene. Does nothing by default.
 - (void)didMoveToView:(SKView *)view;
-/// Called just before the scene is removed from its view.
+/// Called when a view is about to stop showing the scene. Does nothing by default.
 - (void)willMoveFromView:(SKView *)view;
 #endif
-/// Called after the scene's size changes, with the previous size.
+/// Called after the scene's size changes, with the size it had before. Does nothing by default.
 - (void)didChangeSize:(CGSize)oldSize;
 @end
 NS_ASSUME_NONNULL_END
