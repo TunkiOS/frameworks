@@ -2,49 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-@interface UIStoryboardPopoverSegue : UIStoryboardSegue
-@property (nonatomic, readonly, strong) UIPopoverController *popoverController;
-@end
-
-@interface UISwipeActionsConfiguration : NSObject
-@property (copy, nonatomic, readonly) NSArray *actions;
-@property (nonatomic) BOOL performsFirstActionWithFullSwipe;
-+ (id)configurationWithActions:(id)a0;
-@end
-
-@interface UISwitch (UIKitDeclared) <NSCoding>
-- (void)encodeWithCoder:(NSCoder *)a0;
-@end
-
-@interface UISymbolContentTransition : NSObject <NSCopying, NSSecureCoding>
-@property (nonatomic, readonly, strong) NSSymbolContentTransition *contentTransition NS_REFINED_FOR_SWIFT;
-@property (nonatomic, readonly, strong) NSSymbolEffectOptions *options NS_REFINED_FOR_SWIFT;
-+ (id)transitionWithContentTransition:(id)a0 NS_REFINED_FOR_SWIFT;
-+ (id)transitionWithContentTransition:(id)a0 options:(id)a1 NS_REFINED_FOR_SWIFT;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UISymbolEffectCompletionContext : NSObject
-@property (nonatomic, readonly) NSSymbolContentTransition *contentTransition;
-@property (nonatomic, readonly) NSSymbolEffect *effect;
-@property (nonatomic, readonly, getter=isFinished) BOOL finished;
-@property (nonatomic, readonly, weak) id sender;
-@end
-
-@interface UITab (UIKitDeclared) <UIAccessibilityIdentification, UIPopoverPresentationControllerSourceItem, UISpringLoadedInteractionSupporting>
-@property (copy, nonatomic) NSString *accessibilityIdentifier;
-@property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
-- (CGRect)frameInView:(id)a0;
-@end
-
-@interface UITabAccessory : NSObject
-@property (nonatomic, readonly, strong) UIView *contentView;
-- (id)initWithContentView:(id)a0;
-@end
-
-@interface UITabBar (UIKitDeclared) <UISpringLoadedInteractionSupporting>
-@property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
-@end
-
 @interface UITabBarController (UIKitDeclared) <NSCoding>
 @property (nonatomic, strong) UITabAccessory *bottomAccessory;
 @property (nonatomic, readonly, strong) UILayoutGuide *contentLayoutGuide;
@@ -503,4 +460,74 @@ NS_REFINED_FOR_SWIFT @interface UITraitListEnvironment : NSObject <UINSIntegerTr
 @end
 
 NS_REFINED_FOR_SWIFT @interface UITraitNavigationTitleAlignment : NSObject <UINSIntegerTraitDefinition>
+@end
+
+NS_REFINED_FOR_SWIFT @interface UITraitSplitViewControllerLayoutEnvironment : NSObject <UINSIntegerTraitDefinition>
+@end
+
+NS_REFINED_FOR_SWIFT @interface UITraitTabAccessoryEnvironment : NSObject <UINSIntegerTraitDefinition>
+@end
+
+@interface UIUpdateActionPhase : NSObject
+@property (class, nonatomic, readonly) UIUpdateActionPhase *afterCADisplayLinkDispatch;
+@property (class, nonatomic, readonly) UIUpdateActionPhase *afterCATransactionCommit;
+@property (class, nonatomic, readonly) UIUpdateActionPhase *afterEventDispatch;
+@property (class, nonatomic, readonly) UIUpdateActionPhase *afterLowLatencyCATransactionCommit;
+@property (class, nonatomic, readonly) UIUpdateActionPhase *afterLowLatencyEventDispatch;
+@property (class, nonatomic, readonly) UIUpdateActionPhase *afterUpdateComplete;
+@property (class, nonatomic, readonly) UIUpdateActionPhase *afterUpdateScheduled;
+@property (class, nonatomic, readonly) UIUpdateActionPhase *beforeCADisplayLinkDispatch;
+@property (class, nonatomic, readonly) UIUpdateActionPhase *beforeCATransactionCommit;
+@property (class, nonatomic, readonly) UIUpdateActionPhase *beforeEventDispatch;
+@property (class, nonatomic, readonly) UIUpdateActionPhase *beforeLowLatencyCATransactionCommit;
+@property (class, nonatomic, readonly) UIUpdateActionPhase *beforeLowLatencyEventDispatch;
+@end
+
+@interface UIUpdateInfo : NSObject
+@property (nonatomic, readonly) double completionDeadlineTime;
+@property (nonatomic, readonly) double estimatedPresentationTime;
+@property (nonatomic, readonly, getter=isImmediatePresentationExpected) BOOL immediatePresentationExpected;
+@property (nonatomic, readonly, getter=isLowLatencyEventDispatchConfirmed) BOOL lowLatencyEventDispatchConfirmed;
+@property (nonatomic, readonly) double modelTime;
+@property (nonatomic, readonly, getter=isPerformingLowLatencyPhases) BOOL performingLowLatencyPhases;
++ (id)currentUpdateInfoForView:(id)a0 NS_SWIFT_NAME(current(for:));
++ (id)currentUpdateInfoForWindowScene:(id)a0 NS_SWIFT_NAME(current(for:));
+@end
+
+@interface UIUpdateLink : NSObject
+@property (nonatomic, getter=isEnabled) BOOL enabled;
+@property (nonatomic) CAFrameRateRange preferredFrameRateRange;
+@property (nonatomic) BOOL requiresContinuousUpdates;
+@property (nonatomic) BOOL wantsImmediatePresentation;
+@property (nonatomic) BOOL wantsLowLatencyEventDispatch;
++ (id)updateLinkForView:(id)a0 NS_SWIFT_NAME(init(view:));
++ (id)updateLinkForView:(id)a0 actionHandler:(void (^)(void))a1 NS_SWIFT_NAME(init(view:actionHandler:));
++ (id)updateLinkForView:(id)a0 actionTarget:(id)a1 selector:(SEL)a2 NS_SWIFT_NAME(init(view:actionTarget:selector:));
++ (id)updateLinkForWindowScene:(id)a0 NS_SWIFT_NAME(init(windowScene:));
++ (id)updateLinkForWindowScene:(id)a0 actionHandler:(void (^)(void))a1 NS_SWIFT_NAME(init(windowScene:actionHandler:));
++ (id)updateLinkForWindowScene:(id)a0 actionTarget:(id)a1 selector:(SEL)a2 NS_SWIFT_NAME(init(windowScene:actionTarget:selector:));
+- (void)addActionToPhase:(id)a0 handler:(void (^)(void))a1 NS_SWIFT_NAME(addAction(to:handler:));
+- (void)addActionToPhase:(id)a0 target:(id)a1 selector:(SEL)a2 NS_SWIFT_NAME(addAction(to:target:selector:));
+- (void)addActionWithHandler:(void (^)(void))a0 NS_SWIFT_NAME(addAction(handler:));
+- (void)addActionWithTarget:(id)a0 selector:(SEL)a1 NS_SWIFT_NAME(addAction(target:selector:));
+- (id)currentUpdateInfo;
+@end
+
+@interface UIUserNotificationSettings : NSObject
+@property (copy, nonatomic, readonly) NSSet *categories;
+@property (nonatomic, readonly) NSUInteger types;
++ (id)settingsForTypes:(NSUInteger)a0 categories:(id)a1 NS_SWIFT_NAME(init(types:categories:));
+@end
+
+@interface UIVibrancyEffect : UIVisualEffect
++ (id)effectForBlurEffect:(id)a0 NS_SWIFT_NAME(init(blurEffect:));
++ (id)effectForBlurEffect:(id)a0 style:(NSInteger)a1 NS_SWIFT_NAME(init(blurEffect:style:));
+@end
+
+@interface UIVideoEditorController : UINavigationController
+@property (assign, nonatomic) id<UINavigationControllerDelegate, UIVideoEditorControllerDelegate> delegate NS_SWIFT_NAME(delegate);
+@property (nonatomic) double videoMaximumDuration;
+@property (copy, nonatomic) NSString *videoPath;
+@property (nonatomic) NSInteger videoQuality;
++ (BOOL)canEditVideoAtPath:(id)a0;
 @end
