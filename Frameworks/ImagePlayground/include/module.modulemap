@@ -1,0 +1,5 @@
+module ImagePlayground {
+    umbrella header "ImagePlayground/ImagePlayground.h"
+    export *
+    module * { export * }
+}
