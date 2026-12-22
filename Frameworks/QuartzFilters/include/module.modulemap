@@ -1,0 +1,5 @@
+module QuartzFilters {
+    umbrella header "QuartzFilters/QuartzFilters.h"
+    export *
+    module * { export * }
+}
