@@ -1,6 +1,7 @@
 #pragma once
 #include <os/availability.h>
 #import <TargetConditionals.h>
+#if TARGET_OS_OSX
 #import <GameKit/GKGameCenterViewController.h>
 
 @protocol GKChallengesViewControllerDelegate;
@@ -29,4 +30,5 @@ API_DEPRECATED("No longer supported.", macos(10.8, 15.4))
 
 #ifdef __cplusplus
 }
+#endif
 #endif
