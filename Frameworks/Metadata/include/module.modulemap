@@ -1,0 +1,5 @@
+module Metadata {
+    umbrella header "Metadata/Metadata.h"
+    export *
+    module * { export * }
+}
