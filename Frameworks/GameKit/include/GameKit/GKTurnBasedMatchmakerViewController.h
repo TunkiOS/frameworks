@@ -16,7 +16,11 @@ extern "C" {
 #endif
 
 API_AVAILABLE(ios(5.0), macos(10.8), tvos(9.0), visionos(1.0)) API_UNAVAILABLE(watchos)
+#if TARGET_OS_OSX
 @interface GKTurnBasedMatchmakerViewController : NSViewController <GKViewController>
+#else
+@interface GKTurnBasedMatchmakerViewController : UINavigationController
+#endif
 @end
 
 @interface GKTurnBasedMatchmakerViewController()
