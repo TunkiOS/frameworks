@@ -9,9 +9,11 @@ NS_ASSUME_NONNULL_BEGIN
 /// A box around paragraphs: its size, the widths of its padding, border and
 /// margin on each edge, its border colors and background. Text is laid out
 /// in the box's content rectangle.
-@interface NSTextBlock : NSObject <NSCopying>
+@interface NSTextBlock : NSObject <NSSecureCoding, NSCopying>
 /// A block with no sizes set.
-- (instancetype)init;
+- (instancetype)init NS_DESIGNATED_INITIALIZER;
+/// Reads a block written by encodeWithCoder:: its sizes, widths and their types, vertical alignment and colors.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 /// Sets one of the sizes, in points or as a percentage.
 - (void)setValue:(CGFloat)value type:(NSTextBlockValueType)type forDimension:(NSTextBlockDimension)dimension;
 /// One of the sizes; 0 when not set.
@@ -63,7 +65,9 @@ NS_ASSUME_NONNULL_BEGIN
 /// One cell of a table: where it starts and how many rows and columns it spans.
 @interface NSTextTableBlock : NSTextBlock
 /// A cell of the table.
-- (instancetype)initWithTable:(NSTextTable *)table startingRow:(NSInteger)row rowSpan:(NSInteger)rowSpan startingColumn:(NSInteger)column columnSpan:(NSInteger)columnSpan;
+- (instancetype)initWithTable:(NSTextTable *)table startingRow:(NSInteger)row rowSpan:(NSInteger)rowSpan startingColumn:(NSInteger)column columnSpan:(NSInteger)columnSpan NS_DESIGNATED_INITIALIZER;
+/// Reads a cell written by encodeWithCoder:: its table and place as well as the block's settings.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 /// The table.
 @property (readonly, strong) NSTextTable *table;
 /// The first row.
