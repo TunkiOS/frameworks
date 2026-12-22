@@ -5,41 +5,43 @@
 @class SKPhysicsJoint;
 @class SKFieldNode;
 NS_ASSUME_NONNULL_BEGIN
-/// Receives notifications when physics bodies begin or stop touching.
+/// Methods an object implements to hear when two physics bodies start or stop touching. Only pairs whose contact test masks ask for it are reported.
 SK_EXPORT @protocol SKPhysicsContactDelegate<NSObject>
 @optional
-/// Called when two bodies that are set up for contact testing start touching.
+/// Called during a simulation step when two bodies have just come into contact.
 - (void)didBeginContact:(SKPhysicsContact *)contact;
-/// Called when two bodies stop touching.
+/// Called during a simulation step when two bodies that were touching have separated.
 - (void)didEndContact:(SKPhysicsContact *)contact;
 @end
-/// The simulation environment of a scene: global gravity and speed, joints, and spatial queries.
+/// The physics simulation of one scene: its gravity and speed, the joints between its bodies, and queries for the bodies at a place.
+/// Every scene has one; programs reach it through the scene rather than making their own.
+/// See https://developer.apple.com/documentation/spritekit/skphysicsworld
 SK_EXPORT @interface SKPhysicsWorld : NSObject<NSSecureCoding>
-/// The acceleration applied to bodies affected by gravity, in meters per second squared.
+/// The acceleration of gravity on bodies that are affected by it, in meters per second squared; (0, -9.8) by default.
 @property (nonatomic) CGVector gravity;
-/// The rate at which the simulation runs relative to real time.
+/// How fast simulated time passes compared with the scene's time: 1 is normal, 0 freezes the simulation.
 @property (nonatomic) CGFloat speed;
-/// The object notified when contacts begin and end.
+/// The object told about contacts. Not retained.
 @property (nonatomic, assign, nullable) id<SKPhysicsContactDelegate> contactDelegate;
-/// Adds a joint to the world so it constrains its bodies.
+/// Puts a joint into the simulation, so it starts holding its two bodies together. The world keeps the joint until it is removed.
 - (void)addJoint:(SKPhysicsJoint *)joint;
-/// Removes a joint from the world.
+/// Takes a joint out of the simulation, freeing its bodies from each other.
 - (void)removeJoint:(SKPhysicsJoint *)joint;
-/// Removes every joint from the world.
+/// Takes every joint out of the simulation.
 - (void)removeAllJoints;
-/// Returns the combined force of the fields acting on a unit body at the given position.
+/// The total force the scene's fields would put on a body with unit mass and unit charge at a position; z is always 0.
 - (vector_float3)sampleFieldsAt:(vector_float3)position API_AVAILABLE(ios(8.0), tvos(9.0), watchos(1.0), macos(10.10));
-/// Returns a body containing the point, or nil if there is none.
+/// A body whose shape contains the point, in scene coordinates, or nil if none does.
 - (nullable SKPhysicsBody *)bodyAtPoint:(CGPoint)point;
-/// Returns a body that overlaps the rectangle, or nil if there is none.
+/// A body whose shape overlaps the rectangle, in scene coordinates, or nil if none does.
 - (nullable SKPhysicsBody *)bodyInRect:(CGRect)rect;
-/// Returns the first body hit by a ray from the start point to the end point, or nil if none is hit.
+/// The body a line from the start to the end point meets first, or nil if it meets none.
 - (nullable SKPhysicsBody *)bodyAlongRayStart:(CGPoint)start end:(CGPoint)end;
-/// Calls the block for each body containing the point. Set the stop flag to end enumeration early.
+/// Calls the block with each body whose shape contains the point; set `*stop` to YES to end early.
 - (void)enumerateBodiesAtPoint:(CGPoint)point usingBlock:(void (^)(SKPhysicsBody *body, BOOL *stop))block;
-/// Calls the block for each body overlapping the rectangle. Set the stop flag to end enumeration early.
+/// Calls the block with each body whose shape overlaps the rectangle; set `*stop` to YES to end early.
 - (void)enumerateBodiesInRect:(CGRect)rect usingBlock:(void (^)(SKPhysicsBody *body, BOOL *stop))block;
-/// Calls the block for each body hit by the ray, giving the hit point and surface normal. Set the stop flag to end enumeration early.
+/// Calls the block with each body a line from the start to the end point meets, with the point where it enters the body and the surface normal there; set `*stop` to YES to end early.
 - (void)enumerateBodiesAlongRayStart:(CGPoint)start end:(CGPoint)end
                           usingBlock:(void (^)(SKPhysicsBody *body, CGPoint point, CGVector normal, BOOL *stop))block;
 @end
