@@ -5,11 +5,13 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// A list a paragraph belongs to: the format of its markers, such as
 /// "{decimal}." or "{disc}", and the number of its first item.
-@interface NSTextList : NSObject <NSCopying>
+@interface NSTextList : NSObject <NSSecureCoding, NSCopying>
 /// A list with the marker format, starting at the item number.
-- (instancetype)initWithMarkerFormat:(NSTextListMarkerFormat)markerFormat options:(NSTextListOptions)options startingItemNumber:(NSInteger)startingItemNumber;
+- (instancetype)initWithMarkerFormat:(NSTextListMarkerFormat)markerFormat options:(NSTextListOptions)options startingItemNumber:(NSInteger)startingItemNumber NS_DESIGNATED_INITIALIZER;
 /// A list with the marker format, starting at 1.
 - (instancetype)initWithMarkerFormat:(NSTextListMarkerFormat)markerFormat options:(NSUInteger)options;
+/// Reads a list written by encodeWithCoder:: its marker format, options and starting number.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 /// The marker format.
 @property (readonly, strong) NSTextListMarkerFormat markerFormat;
 /// The options.
