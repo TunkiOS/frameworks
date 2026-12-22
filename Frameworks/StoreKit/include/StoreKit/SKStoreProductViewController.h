@@ -2,7 +2,11 @@
 #include <os/availability.h>
 #import <StoreKit/StoreKitDefines.h>
 #import <TargetConditionals.h>
+#if TARGET_OS_OSX
 #import <AppKit/AppKit.h>
+#else
+#import <UIKit/UIKit.h>
+#endif
 
 @protocol SKStoreProductViewControllerDelegate;
 @class SKAdImpression;
@@ -12,7 +16,11 @@ extern "C" {
 #endif
 
 __attribute__((visibility("default"))) API_AVAILABLE(ios(6.0), macCatalyst(13.0), macos(11.0)) API_UNAVAILABLE(visionos, tvos)
+#if TARGET_OS_OSX
 @interface SKStoreProductViewController : NSViewController
+#else
+@interface SKStoreProductViewController : UIViewController
+#endif
 @property (nonatomic, weak, nullable) id<SKStoreProductViewControllerDelegate> delegate API_AVAILABLE(ios(6.0), macCatalyst(13.0), macos(11.0)) API_UNAVAILABLE(tvos, visionos);
 - (void)loadProductWithParameters:(nonnull NSDictionary<NSString *,id> *)parameters completionBlock:(nullable void (^)(BOOL, NSError * _Nullable))block API_AVAILABLE(ios(6.0), macCatalyst(13.0), macos(11.0)) API_UNAVAILABLE(visionos, tvos);
 - (void)loadProductWithParameters:(nonnull NSDictionary<NSString *,id> *)parameters impression:(nonnull SKAdImpression *)impression completionBlock:(nullable void (^)(BOOL, NSError * _Nullable))block API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(macos, watchos, visionos, tvos);
