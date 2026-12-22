@@ -1,0 +1,5 @@
+module ScriptingBridge {
+    umbrella header "ScriptingBridge/ScriptingBridge.h"
+    export *
+    module * { export * }
+}
