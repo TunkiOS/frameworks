@@ -1,6 +1,8 @@
 #pragma once
 #include <os/availability.h>
 
+NS_HEADER_AUDIT_BEGIN(nullability, sendability)
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -30,3 +32,5 @@ int (BADownload);
 #ifdef __cplusplus
 }
 #endif
+
+NS_HEADER_AUDIT_END(nullability, sendability)
