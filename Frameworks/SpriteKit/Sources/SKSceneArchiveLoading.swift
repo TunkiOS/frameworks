@@ -34,7 +34,9 @@ import SpriteScene
                 guard let url = SKMediaSources.locate(name) else { return nil }
                 return try String(contentsOf: url, encoding: .utf8)
             })
+        tileTextures = [:]
         let node = wrap(root, root: cls)
+        tileTextures = [:]
         if let scene = node as? SKScene { scene.sceneDidLoad() }
         return node
     }
@@ -47,27 +49,11 @@ import SpriteScene
     }()
 
     private static func resolveTexture(_ reference: SpriteKitSceneArchive.TextureReference) throws -> Texture? {
-        if let image = reference.image { return TextureStore.shared.register(image) }
-        var texture: SKTexture
-        if let atlasName = reference.atlasName, let subtexture = reference.subtextureName {
-            texture = SKTextureAtlas(named: atlasName).textureNamed(subtexture)
-        } else {
-            texture = SKTexture(imageNamed: reference.imageName)
-        }
-        if texture.engineTexture == .none {
-            texture = SKTexture()
-            texture.engineTexture = TextureStore.shared.register(SceneFileReader.missingImage)
-        }
-        return texture.engineTexture
+        SKTexture.archived(reference).engineTexture
     }
 
     private static func tileSetArchive(named name: String) throws -> SpriteKitTileSetArchive? {
-        for resource in [name, "TileSets"] {
-            guard let url = SKMediaSources.find(resource, extension: "sks"),
-                  let sets = try? SceneFileReader.tileSets(from: Data(contentsOf: url)) else { continue }
-            if let found = sets.first(where: { $0.name == name }) { return found }
-        }
-        return nil
+        SKTileSet.archive(named: name, includingArrays: true)
     }
 
     // MARK: Wrapping
@@ -79,6 +65,9 @@ import SpriteScene
     }
 
     /// Wraps an engine tree. Only the root can be an instance of `root`.
+    /// Textures made for archived tile definitions during one load, so equal references share one.
+    private static var tileTextures: [SpriteKitSceneArchive.TextureReference: SKTexture] = [:]
+
     static func wrap(_ engine: SpriteGraph.Node, root: AnyClass?) -> SKNode {
         if let loaded = engine as? SpriteGraph.Scene, !(engine is SKHostedScene) { return wrapScene(loaded, root: root) }
         let wrapper: SKNode
@@ -104,7 +93,11 @@ import SpriteScene
             if let texture = sprite.texture, texture != .none { skSprite.texture = SKTexture.wrapping(texture) }
             if let normal = sprite.normalTexture, normal != .none { skSprite.normalTexture = SKTexture.wrapping(normal) }
         }
-        if let map = engine as? SpriteGraph.TileMap, let skMap = wrapper as? SKTileMapNode { skMap.adopt(map) }
+        if let map = engine as? SpriteGraph.TileMap, let skMap = wrapper as? SKTileMapNode { skMap.adopt(map) { archived in
+            let whole = tileTextures[archived.reference] ?? SKTexture.archived(archived.reference)
+            tileTextures[archived.reference] = whole
+            return SKTexture.cut(whole, to: archived)
+        } }
         for child in engine.children { _ = wrap(child, root: nil) }
         return wrapper
     }
@@ -166,6 +159,34 @@ extension SKNode {
 }
 
 extension SKTexture {
+    /// The texture an archive names: its own pixels, an atlas entry, or a named image; the placeholder
+    /// image when none is found.
+    @nonobjc static func archived(_ reference: SpriteKitSceneArchive.TextureReference) -> SKTexture {
+        let texture: SKTexture
+        if let image = reference.image {
+            texture = wrapping(TextureStore.shared.register(image))
+        } else if let atlasName = reference.atlasName, let subtexture = reference.subtextureName {
+            texture = SKTextureAtlas.shared(named: atlasName).textureNamed(subtexture)
+        } else {
+            texture = SKTexture(imageNamed: reference.imageName)
+        }
+        return texture
+    }
+
+    /// The texture of an archived tile frame: the part of the named texture its rectangle gives.
+    @nonobjc static func archived(_ archived: ArchiveTexture) -> SKTexture {
+        cut(SKTexture.archived(archived.reference), to: archived)
+    }
+
+    /// The part of a texture an archived tile frame's rectangle gives.
+    @nonobjc static func cut(_ whole: SKTexture, to archived: ArchiveTexture) -> SKTexture {
+        let rect = archived.rect
+        guard rect != .unit else { return whole }
+        // The archive's rectangle starts at the top left; SpriteKit's starts at the bottom left.
+        return SKTexture(rect: CGRect(x: CGFloat(rect.origin.x), y: CGFloat(1 - rect.origin.y - rect.size.y),
+                                      width: CGFloat(rect.size.x), height: CGFloat(rect.size.y)), in: whole)
+    }
+
     /// A texture object for an engine texture.
     @nonobjc static func wrapping(_ engine: SpriteCore.Texture) -> SKTexture {
         let texture = SKTexture()
