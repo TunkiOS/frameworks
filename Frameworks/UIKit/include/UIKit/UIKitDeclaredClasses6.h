@@ -156,18 +156,9 @@ NS_SWIFT_NAME(UIPencilInteraction.Tap) @interface UIPencilInteractionTap : NSObj
 @property (copy, nonatomic, readonly) NSArray *whoValues;
 @end
 
-@interface UIPickerView : UIView <NSCoding>
-@property (nonatomic, weak) id<UIPickerViewDataSource> dataSource NS_SWIFT_NAME(dataSource);
-@property (nonatomic, weak) id<UIPickerViewDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (nonatomic, readonly) NSInteger numberOfComponents;
+@interface UIPickerView (UIKitDeclared) <NSCoding>
 @property (nonatomic) BOOL showsSelectionIndicator;
-- (NSInteger)numberOfRowsInComponent:(NSInteger)a0;
-- (void)reloadAllComponents;
-- (void)reloadComponent:(NSInteger)a0;
-- (CGSize)rowSizeForComponent:(NSInteger)a0;
-- (void)selectRow:(NSInteger)a0 inComponent:(NSInteger)a1 animated:(BOOL)a2;
-- (NSInteger)selectedRowInComponent:(NSInteger)a0;
-- (id)viewForRow:(NSInteger)a0 forComponent:(NSInteger)a1;
+- (void)encodeWithCoder:(NSCoder *)a0;
 @end
 
 @interface UIPointerAccessory : NSObject <NSCopying>

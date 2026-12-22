@@ -537,20 +537,8 @@ NS_REFINED_FOR_SWIFT @interface UICornerRadius : NSObject <NSCopying>
 - (id)initWithControlPoint1:(CGPoint)a0 controlPoint2:(CGPoint)a1;
 @end
 
-@interface UIDatePicker : UIControl <NSCoding>
-@property (copy, nonatomic) NSCalendar *calendar;
-@property (nonatomic) double countDownDuration;
-@property (nonatomic, strong) NSDate *date;
-@property (nonatomic) NSInteger datePickerMode;
-@property (assign, nonatomic, readonly) NSInteger datePickerStyle;
-@property (nonatomic, strong) NSLocale *locale;
-@property (nonatomic, strong) NSDate *maximumDate;
-@property (nonatomic, strong) NSDate *minimumDate;
-@property (nonatomic) NSInteger minuteInterval;
-@property (assign, nonatomic, readwrite) NSInteger preferredDatePickerStyle;
-@property (nonatomic) BOOL roundsToMinuteInterval;
-@property (nonatomic, strong) NSTimeZone *timeZone;
-- (void)setDate:(id)a0 animated:(BOOL)a1;
+@interface UIDatePicker (UIKitDeclared) <NSCoding>
+- (void)encodeWithCoder:(NSCoder *)a0;
 @end
 
 @interface UIDeferredMenuElement : UIMenuElement

@@ -23,5 +23,8 @@ runScrollViewTests()
 runTableViewTests()
 runCollectionViewTests()
 runDiffableTests()
+runSegmentedControlTests()
+runDatePickerTests()
+runPickerViewTests()
 if failures == 0 { print("ok") }
 exit(failures == 0 ? 0 : 1)

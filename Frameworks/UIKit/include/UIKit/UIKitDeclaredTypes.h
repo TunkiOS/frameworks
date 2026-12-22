@@ -719,8 +719,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @protocol UIPasteConfigurationSupporting;
 @protocol UIPencilInteractionDelegate;
 @protocol UIPickerViewAccessibilityDelegate;
-@protocol UIPickerViewDataSource;
-@protocol UIPickerViewDelegate;
 @protocol UIPointerInteractionAnimating;
 @protocol UIPointerInteractionDelegate;
 @protocol UIPopoverBackgroundViewMethods;
@@ -1468,8 +1466,7 @@ enum {
     NSControlCharacterLineBreakAction = 8,
     NSControlCharacterParagraphBreakAction = 16,
     NSControlCharacterWhitespaceAction = 2,
-    NSControlCharacterZeroAdvancementAction = 1,
-    UISegmentedControlNoSegment = -1
+    NSControlCharacterZeroAdvancementAction = 1
 };
 enum : long long {
     NSLayoutAttributeBaseline = 11,
@@ -1605,8 +1602,8 @@ typedef NS_ENUM(NSInteger, UIAccessibilityCustomRotorDirection) { UIAccessibilit
 typedef NS_ENUM(NSInteger, UIAccessibilityCustomSystemRotorType) { UIAccessibilityCustomSystemRotorTypeNone = 0, UIAccessibilityCustomSystemRotorTypeLink, UIAccessibilityCustomSystemRotorTypeVisitedLink, UIAccessibilityCustomSystemRotorTypeHeading, UIAccessibilityCustomSystemRotorTypeHeadingLevel1, UIAccessibilityCustomSystemRotorTypeHeadingLevel2, UIAccessibilityCustomSystemRotorTypeHeadingLevel3, UIAccessibilityCustomSystemRotorTypeHeadingLevel4, UIAccessibilityCustomSystemRotorTypeHeadingLevel5, UIAccessibilityCustomSystemRotorTypeHeadingLevel6, UIAccessibilityCustomSystemRotorTypeBoldText, UIAccessibilityCustomSystemRotorTypeItalicText, UIAccessibilityCustomSystemRotorTypeUnderlineText, UIAccessibilityCustomSystemRotorTypeMisspelledWord, UIAccessibilityCustomSystemRotorTypeImage, UIAccessibilityCustomSystemRotorTypeTextField, UIAccessibilityCustomSystemRotorTypeTable, UIAccessibilityCustomSystemRotorTypeList, UIAccessibilityCustomSystemRotorTypeLandmark, } API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIAccessibilityCustomRotor.SystemRotorType);
 typedef UIAccessibilityCustomRotorItemResult *_Nullable(^UIAccessibilityCustomRotorSearch)(UIAccessibilityCustomRotorSearchPredicate *predicate) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR NS_SWIFT_NAME(UIAccessibilityCustomRotor.Search);
 typedef NS_ENUM(NSInteger, UIAccessibilityZoomType) { UIAccessibilityZoomTypeInsertionPoint, } API_AVAILABLE(ios(5.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIAccessibility.ZoomType);
-typedef NS_ENUM(NSInteger, UIAlertControllerStyle) { UIAlertControllerStyleActionSheet = 0, UIAlertControllerStyleAlert } API_AVAILABLE(ios(8.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIAlertController.Style);
 typedef NS_ENUM(NSInteger, UIBarStyle) { UIBarStyleDefault = 0, UIBarStyleBlack = 1, UIBarStyleBlackOpaque API_DEPRECATED("Use UIBarStyleBlack instead.", ios(2.0, 13.0)) API_UNAVAILABLE(tvos, visionos) API_UNAVAILABLE(watchos) = 1, UIBarStyleBlackTranslucent API_DEPRECATED("Use UIBarStyleBlack and set the translucent property to YES instead.", ios(2.0, 13.0)) API_UNAVAILABLE(tvos, visionos) API_UNAVAILABLE(watchos) = 2, } API_UNAVAILABLE(tvos, watchos);
+typedef NS_ENUM(NSInteger, UIAlertControllerStyle) { UIAlertControllerStyleActionSheet = 0, UIAlertControllerStyleAlert } API_AVAILABLE(ios(8.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIAlertController.Style);
 typedef NS_ENUM(NSInteger, UIActionSheetStyle) { UIActionSheetStyleAutomatic = -1, UIActionSheetStyleDefault = UIBarStyleDefault, UIActionSheetStyleBlackTranslucent = UIBarStyleBlackTranslucent, UIActionSheetStyleBlackOpaque = UIBarStyleBlackOpaque , } API_DEPRECATED("UIActionSheet is deprecated. Use UIAlertController with a preferredStyle of UIAlertControllerStyleActionSheet instead.", ios(2.0, 13.0)) API_UNAVAILABLE(tvos) API_UNAVAILABLE(visionos, watchos);
 typedef NSString * UIActivityType NS_TYPED_EXTENSIBLE_ENUM API_AVAILABLE(ios(6.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIActivity.ActivityType);
 typedef NS_ENUM(NSInteger, UIActivityCategory) { UIActivityCategoryAction, UIActivityCategoryShare, } API_AVAILABLE(ios(7.0)) API_UNAVAILABLE(watchos) __TVOS_PROHIBITED NS_SWIFT_NAME(UIActivity.Category);
@@ -1686,8 +1683,6 @@ typedef NS_ENUM(NSInteger, UIContextMenuInteractionAppearance) { UIContextMenuIn
 typedef void (^UIContextualActionHandler)(UIContextualAction *action, __kindof UIView *sourceView, void(^completionHandler)(BOOL actionPerformed)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR NS_SWIFT_NAME(UIContextualAction.Handler);
 typedef NS_ENUM(NSInteger, UIContextualActionStyle) { UIContextualActionStyleNormal, UIContextualActionStyleDestructive } NS_SWIFT_NAME(UIContextualAction.Style) API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos) API_UNAVAILABLE(tvos);
 typedef NS_OPTIONS(NSUInteger, UIDataDetectorTypes) { UIDataDetectorTypePhoneNumber = 1 << 0, UIDataDetectorTypeLink = 1 << 1, UIDataDetectorTypeAddress API_AVAILABLE(ios(4.0)) = 1 << 2, UIDataDetectorTypeCalendarEvent API_AVAILABLE(ios(4.0)) = 1 << 3, UIDataDetectorTypeShipmentTrackingNumber API_AVAILABLE(ios(10.0)) API_UNAVAILABLE(watchos) = 1 << 4, UIDataDetectorTypeFlightNumber API_AVAILABLE(ios(10.0)) API_UNAVAILABLE(watchos) = 1 << 5, UIDataDetectorTypeLookupSuggestion API_AVAILABLE(ios(10.0)) API_UNAVAILABLE(watchos) = 1 << 6, UIDataDetectorTypeMoney API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(watchos) = 1 << 7, UIDataDetectorTypePhysicalValue API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(watchos) = 1 << 8, UIDataDetectorTypeNone = 0, UIDataDetectorTypeAll = NSUIntegerMax } API_UNAVAILABLE(tvos, watchos);
-typedef NS_ENUM(NSInteger, UIDatePickerMode) { UIDatePickerModeTime, UIDatePickerModeDate, UIDatePickerModeDateAndTime, UIDatePickerModeCountDownTimer, UIDatePickerModeYearAndMonth API_AVAILABLE(ios(17.4)) API_UNAVAILABLE(watchos), } API_UNAVAILABLE(tvos, watchos) NS_SWIFT_NAME(UIDatePicker.Mode);
-typedef NS_ENUM(NSInteger, UIDatePickerStyle) { UIDatePickerStyleAutomatic, UIDatePickerStyleWheels, UIDatePickerStyleCompact, UIDatePickerStyleInline API_AVAILABLE(ios(14.0)) API_UNAVAILABLE(tvos, watchos), } API_AVAILABLE(ios(13.4)) API_UNAVAILABLE(tvos, watchos);
 typedef NSString *UIDeferredMenuElementIdentifier NS_SWIFT_NAME(UIDeferredMenuElement.Identifier) NS_TYPED_EXTENSIBLE_ENUM API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(watchos);
 typedef NS_ENUM(NSInteger, UIDeviceBatteryState) { UIDeviceBatteryStateUnknown, UIDeviceBatteryStateUnplugged, UIDeviceBatteryStateCharging, UIDeviceBatteryStateFull, } API_UNAVAILABLE(tvos, watchos) NS_SWIFT_NAME(UIDevice.BatteryState);
 typedef NS_ENUM(NSInteger, UIUserInterfaceIdiom) { UIUserInterfaceIdiomUnspecified = -1, UIUserInterfaceIdiomPhone API_AVAILABLE(ios(3.2)), UIUserInterfaceIdiomPad API_AVAILABLE(ios(3.2)), UIUserInterfaceIdiomTV API_AVAILABLE(ios(9.0)), UIUserInterfaceIdiomCarPlay API_AVAILABLE(ios(9.0)), UIUserInterfaceIdiomMac API_AVAILABLE(ios(14.0)) API_UNAVAILABLE(watchos) = 5, UIUserInterfaceIdiomVision API_AVAILABLE(ios(17.0)) API_UNAVAILABLE(watchos) = 6, } API_UNAVAILABLE(watchos);
@@ -1828,7 +1823,6 @@ typedef NS_ENUM(NSInteger, UISearchBarIcon) { UISearchBarIconSearch, UISearchBar
 typedef NS_ENUM(NSUInteger, UISearchBarStyle) { UISearchBarStyleDefault, UISearchBarStyleProminent, UISearchBarStyleMinimal } API_AVAILABLE(ios(7.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UISearchBar.Style);
 typedef NS_ENUM(NSInteger, UISearchControllerScopeBarActivation) { UISearchControllerScopeBarActivationAutomatic, UISearchControllerScopeBarActivationManual, UISearchControllerScopeBarActivationOnTextEntry, UISearchControllerScopeBarActivationOnSearchActivation, } API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(tvos, watchos) NS_SWIFT_NAME(UISearchController.ScopeBarActivation);
 typedef NS_ENUM(NSInteger, UISegmentedControlStyle) { UISegmentedControlStylePlain, UISegmentedControlStyleBordered, UISegmentedControlStyleBar, UISegmentedControlStyleBezeled, } API_DEPRECATED("The segmentedControlStyle property no longer has any effect", ios(2.0, 7.0)) API_UNAVAILABLE(tvos) API_UNAVAILABLE(visionos, watchos);
-typedef NS_ENUM(NSInteger, UISegmentedControlSegment) { UISegmentedControlSegmentAny = 0, UISegmentedControlSegmentLeft = 1, UISegmentedControlSegmentCenter = 2, UISegmentedControlSegmentRight = 3, UISegmentedControlSegmentAlone = 4, } API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UISegmentedControl.Segment);
 typedef NS_ENUM(NSInteger, UICornerCurve) { UICornerCurveAutomatic, UICornerCurveCircular, UICornerCurveContinuous, } API_UNAVAILABLE(watchos) API_AVAILABLE(ios(17.0), visionos(1.0)) API_UNAVAILABLE(tvos, watchos);
 typedef NSString *UISheetPresentationControllerDetentIdentifier NS_TYPED_EXTENSIBLE_ENUM API_AVAILABLE(ios(15.0)) API_UNAVAILABLE(tvos, watchos, visionos) NS_SWIFT_NAME(UISheetPresentationControllerDetent.Identifier);
 typedef NS_ENUM(NSInteger, UISheetPresentationControllerPlacement) { UISheetPresentationControllerPlacementAutomatic, UISheetPresentationControllerPlacementLeading API_UNAVAILABLE(tvos, visionos), UISheetPresentationControllerPlacementCenter API_UNAVAILABLE(tvos, visionos), UISheetPresentationControllerPlacementTrailing API_UNAVAILABLE(tvos, visionos), } NS_SWIFT_NAME(UISheetPresentationController.Placement) API_AVAILABLE(ios(27.0), tvos(27.0), visionos(27.0)) API_UNAVAILABLE(watchos);
@@ -2892,16 +2886,6 @@ NS_REFINED_FOR_SWIFT @protocol UIObjectTraitDefinition <UITraitDefinition>
 - (void)pencilInteractionDidTap:(id)a0;
 @end
 
-@protocol UIPickerViewDelegate <NSObject>
-@optional
-- (double)pickerView:(id)a0 rowHeightForComponent:(NSInteger)a1;
-- (double)pickerView:(id)a0 widthForComponent:(NSInteger)a1;
-- (id)pickerView:(id)a0 attributedTitleForRow:(NSInteger)a1 forComponent:(NSInteger)a2;
-- (id)pickerView:(id)a0 titleForRow:(NSInteger)a1 forComponent:(NSInteger)a2;
-- (id)pickerView:(id)a0 viewForRow:(NSInteger)a1 forComponent:(NSInteger)a2 reusingView:(id)a3;
-- (void)pickerView:(id)a0 didSelectRow:(NSInteger)a1 inComponent:(NSInteger)a2;
-@end
-
 @protocol UIPickerViewAccessibilityDelegate <UIPickerViewDelegate>
 @optional
 - (id)pickerView:(id)a0 accessibilityAttributedHintForComponent:(NSInteger)a1;
@@ -2910,11 +2894,6 @@ NS_REFINED_FOR_SWIFT @protocol UIObjectTraitDefinition <UITraitDefinition>
 - (id)pickerView:(id)a0 accessibilityHintForComponent:(NSInteger)a1;
 - (id)pickerView:(id)a0 accessibilityLabelForComponent:(NSInteger)a1;
 - (id)pickerView:(id)a0 accessibilityUserInputLabelsForComponent:(NSInteger)a1;
-@end
-
-@protocol UIPickerViewDataSource <NSObject>
-- (NSInteger)numberOfComponentsInPickerView:(id)a0;
-- (NSInteger)pickerView:(id)a0 numberOfRowsInComponent:(NSInteger)a1;
 @end
 
 @protocol UIPointerInteractionAnimating <NSObject>
