@@ -2,106 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-@interface UITableViewFocusUpdateContext : UIFocusUpdateContext
-@property (nonatomic, readonly, strong) NSIndexPath *nextFocusedIndexPath;
-@property (nonatomic, readonly, strong) NSIndexPath *previouslyFocusedIndexPath;
-@end
-
-@interface UITableViewHeaderFooterView (UIKitDeclared)
-@property (nonatomic) BOOL automaticallyUpdatesBackgroundConfiguration;
-@property (nonatomic) BOOL automaticallyUpdatesContentConfiguration;
-@property (copy, nonatomic) UIBackgroundConfiguration *backgroundConfiguration NS_REFINED_FOR_SWIFT;
-@property (nonatomic, readonly) UIViewConfigurationState *configurationState NS_REFINED_FOR_SWIFT;
-@property (copy, nonatomic) void (^configurationUpdateHandler)(void) NS_REFINED_FOR_SWIFT;
-@property (copy, nonatomic) id<UIContentConfiguration> contentConfiguration NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(contentConfiguration);
-@property (nonatomic, readonly, strong) UILabel *detailTextLabel;
-@property (nonatomic, readonly, strong) UILabel *textLabel;
-- (id)defaultBackgroundConfiguration NS_REFINED_FOR_SWIFT;
-- (id)defaultContentConfiguration NS_REFINED_FOR_SWIFT;
-- (id)initWithCoder:(NSCoder *)a0;
-- (void)setNeedsUpdateConfiguration;
-- (void)updateConfigurationUsingState:(id)a0 NS_REFINED_FOR_SWIFT;
-@end
-
-@interface UITableViewRowAction : NSObject <NSCopying>
-@property (copy, nonatomic) UIColor *backgroundColor;
-@property (copy, nonatomic) UIVisualEffect *backgroundEffect;
-@property (nonatomic, readonly) NSInteger style;
-@property (copy, nonatomic) NSString *title;
-+ (id)rowActionWithStyle:(NSInteger)a0 title:(id)a1 handler:(void (^)(void))a2;
-@end
-
-@interface UITapGestureRecognizer (UIKitDeclared)
-@property (nonatomic) NSInteger buttonMaskRequired;
-@end
-
-@interface UITargetedPreview : NSObject <NSCopying>
-@property (copy, nonatomic, readonly) UIPreviewParameters *parameters;
-@property (nonatomic, readonly) CGSize size;
-@property (nonatomic, readonly) UIPreviewTarget *target;
-@property (nonatomic, readonly) UIView *view;
-- (id)initWithView:(id)a0;
-- (id)initWithView:(id)a0 parameters:(id)a1;
-- (id)initWithView:(id)a0 parameters:(id)a1 target:(id)a2;
-- (id)retargetedPreviewWithTarget:(id)a0;
-@end
-
-@interface UITargetedDragPreview : UITargetedPreview
-+ (id)previewForURL:(id)a0 target:(id)a1;
-+ (id)previewForURL:(id)a0 title:(id)a1 target:(id)a2;
-- (id)retargetedPreviewWithTarget:(id)a0;
-@end
-
-@interface UITextChecker : NSObject
-@property (class, nonatomic, readonly) NSArray *availableLanguages;
-@property (nonatomic, strong) NSArray *ignoredWords;
-+ (BOOL)hasLearnedWord:(id)a0;
-+ (void)learnWord:(id)a0;
-+ (void)unlearnWord:(id)a0;
-- (id)completionsForPartialWordRange:(NSRange)a0 inString:(id)a1 language:(id)a2;
-- (id)guessesForWordRange:(NSRange)a0 inString:(id)a1 language:(id)a2;
-- (void)ignoreGrammarRange:(NSRange)a0 inSentence:(id)a1;
-- (void)ignoreWord:(id)a0;
-- (NSRange)rangeOfMisspelledWordInString:(id)a0 range:(NSRange)a1 startingAt:(NSInteger)a2 wrap:(BOOL)a3 language:(id)a4;
-- (void)requestGrammarCheckingOfString:(id)a0 range:(NSRange)a1 waitForAllResults:(BOOL)a2 completionHandler:(void (^)(void))a3;
-@end
-
-@interface UITextCursorDropPositionAnimator : NSObject
-@property (nonatomic, readonly) UIView<UITextCursorView> *cursorView;
-@property (nonatomic, readonly) UIView<UITextInput> *textInput;
-- (void)animateAlongsideChanges:(void (^)(void))a0 completion:(void (^)(void))a1;
-- (id)initWithTextCursorView:(id)a0 textInput:(id)a1;
-- (void)placeCursorAtPosition:(id)a0 animated:(BOOL)a1;
-- (void)setCursorVisible:(BOOL)a0 animated:(BOOL)a1;
-@end
-
-@interface UITextDragPreviewRenderer : NSObject
-@property (nonatomic, readonly) CGRect bodyRect;
-@property (nonatomic, readonly) CGRect firstLineRect;
-@property (nonatomic, readonly) UIImage *image;
-@property (nonatomic, readonly) CGRect lastLineRect;
-@property (nonatomic, readonly) NSLayoutManager *layoutManager;
-- (void)adjustFirstLineRect:(inout CGRect *)a0 bodyRect:(inout CGRect *)a1 lastLineRect:(inout CGRect *)a2 textOrigin:(CGPoint)a3 NS_SWIFT_NAME(adjust(firstLineRect:bodyRect:lastLineRect:textOrigin:));
-- (id)initWithLayoutManager:(id)a0 range:(NSRange)a1;
-- (id)initWithLayoutManager:(id)a0 range:(NSRange)a1 unifyRects:(BOOL)a2;
-@end
-
-@interface UITextDropProposal : UIDropProposal <NSCopying>
-@property (nonatomic) NSUInteger dropAction;
-@property (nonatomic) NSUInteger dropPerformer;
-@property (nonatomic) NSUInteger dropProgressMode;
-@property (nonatomic) BOOL useFastSameViewOperations;
-@end
-
-@interface UITextFormattingCoordinator : NSObject <UIFontPickerViewControllerDelegate>
-@property (class, readonly, getter=isFontPanelVisible) BOOL fontPanelVisible;
-@property (nonatomic, weak) id<UITextFormattingCoordinatorDelegate> delegate NS_SWIFT_NAME(delegate);
-+ (id)textFormattingCoordinatorForWindowScene:(id)a0;
-+ (void)toggleFontPanel:(id)a0;
-- (id)initWithWindowScene:(id)a0;
-- (void)setSelectedAttributes:(id)a0 isMultiple:(BOOL)a1;
-@end
-
 @interface UITextFormattingViewController : UIViewController
 @property (copy, nonatomic, readonly) UITextFormattingViewControllerConfiguration *configuration;
 @property (nonatomic, weak) id<UITextFormattingViewControllerDelegate> delegate NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(delegate);
@@ -346,107 +246,16 @@ NS_REFINED_FOR_SWIFT @interface UITextItemMenuPreview : NSObject
 - (CGPoint)precisePreviousLocationInView:(id)a0;
 @end
 
-NS_REFINED_FOR_SWIFT @interface UITraitAccessibilityContrast : NSObject <UINSIntegerTraitDefinition>
-@end
-
-NS_REFINED_FOR_SWIFT @interface UITraitActiveAppearance : NSObject <UINSIntegerTraitDefinition>
-@end
-
-@interface UITraitCollection : NSObject <NSCopying, NSSecureCoding>
-@property (class, nonatomic, strong) UITraitCollection *currentTraitCollection;
-@property (class, nonatomic, readonly) NSArray *systemTraitsAffectingColorAppearance NS_REFINED_FOR_SWIFT;
-@property (class, nonatomic, readonly) NSArray *systemTraitsAffectingImageLookup NS_REFINED_FOR_SWIFT;
+@interface UITraitCollection (UIKitDeclared) <NSSecureCoding>
 @property (class, nonatomic, readonly) NSArray *systemTraitsAffectingVerticalBarEdge NS_REFINED_FOR_SWIFT;
-@property (nonatomic, readonly) NSInteger accessibilityContrast;
-@property (nonatomic, readonly) NSInteger activeAppearance;
-@property (nonatomic, readonly) NSInteger displayGamut;
-@property (nonatomic, readonly) double displayScale;
-@property (nonatomic, readonly) NSInteger forceTouchCapability;
-@property (nonatomic, readonly) NSInteger hdrHeadroomUsageLimit;
-@property (nonatomic, readonly) NSInteger horizontalSizeClass;
-@property (nonatomic, readonly, strong) UIImageConfiguration *imageConfiguration;
-@property (nonatomic, readonly) NSInteger imageDynamicRange;
-@property (nonatomic, readonly) NSInteger layoutDirection;
-@property (nonatomic, readonly) NSInteger legibilityWeight;
-@property (nonatomic, readonly) NSInteger listEnvironment;
 @property (assign, nonatomic, readonly) NSInteger navigationTitleAlignment;
-@property (copy, nonatomic, readonly) NSString *preferredContentSizeCategory;
-@property (nonatomic, readonly) BOOL resolvesNaturalAlignmentWithBaseWritingDirection NS_REFINED_FOR_SWIFT;
-@property (nonatomic, readonly) NSInteger sceneCaptureState;
 @property (nonatomic, readonly) NSInteger splitViewControllerLayoutEnvironment;
-@property (nonatomic, readonly) BOOL systemPrefersReducedResourceUsage NS_REFINED_FOR_SWIFT;
 @property (nonatomic, readonly) NSInteger tabAccessoryEnvironment;
-@property (nonatomic, readonly) NSInteger toolbarItemPresentationSize;
-@property (nonatomic, readonly) NSString *typesettingLanguage NS_REFINED_FOR_SWIFT;
-@property (nonatomic, readonly) NSInteger userInterfaceIdiom;
-@property (nonatomic, readonly) NSInteger userInterfaceLevel;
-@property (nonatomic, readonly) NSInteger userInterfaceStyle;
 @property (nonatomic, readonly) NSInteger verticalBarEdge;
-@property (nonatomic, readonly) NSInteger verticalSizeClass;
-+ (id)traitCollectionWithAccessibilityContrast:(NSInteger)a0;
-+ (id)traitCollectionWithActiveAppearance:(NSInteger)a0;
-+ (id)traitCollectionWithCGFloatValue:(double)a0 forTrait:(Class)a1 NS_REFINED_FOR_SWIFT;
-+ (id)traitCollectionWithDisplayGamut:(NSInteger)a0;
-+ (id)traitCollectionWithDisplayScale:(double)a0;
-+ (id)traitCollectionWithForceTouchCapability:(NSInteger)a0;
-+ (id)traitCollectionWithHDRHeadroomUsageLimit:(NSInteger)a0;
-+ (id)traitCollectionWithHorizontalSizeClass:(NSInteger)a0;
-+ (id)traitCollectionWithImageDynamicRange:(NSInteger)a0;
-+ (id)traitCollectionWithLayoutDirection:(NSInteger)a0;
-+ (id)traitCollectionWithLegibilityWeight:(NSInteger)a0;
-+ (id)traitCollectionWithListEnvironment:(NSInteger)a0;
-+ (id)traitCollectionWithNSIntegerValue:(NSInteger)a0 forTrait:(Class)a1 NS_REFINED_FOR_SWIFT;
-+ (id)traitCollectionWithObject:(id)a0 forTrait:(Class)a1 NS_REFINED_FOR_SWIFT;
-+ (id)traitCollectionWithPreferredContentSizeCategory:(id)a0;
-+ (id)traitCollectionWithResolvesNaturalAlignmentWithBaseWritingDirection:(BOOL)a0 NS_REFINED_FOR_SWIFT;
-+ (id)traitCollectionWithSceneCaptureState:(NSInteger)a0;
-+ (id)traitCollectionWithSystemPrefersReducedResourceUsage:(BOOL)a0 NS_REFINED_FOR_SWIFT;
++ (BOOL)supportsSecureCoding;
 + (id)traitCollectionWithTabAccessoryEnvironment:(NSInteger)a0;
-+ (id)traitCollectionWithToolbarItemPresentationSize:(NSInteger)a0;
-+ (id)traitCollectionWithTraits:(void (^)(void))a0 NS_REFINED_FOR_SWIFT;
-+ (id)traitCollectionWithTraitsFromCollections:(id)a0;
-+ (id)traitCollectionWithTypesettingLanguage:(id)a0 NS_REFINED_FOR_SWIFT;
-+ (id)traitCollectionWithUserInterfaceIdiom:(NSInteger)a0;
-+ (id)traitCollectionWithUserInterfaceLevel:(NSInteger)a0;
-+ (id)traitCollectionWithUserInterfaceStyle:(NSInteger)a0;
-+ (id)traitCollectionWithVerticalSizeClass:(NSInteger)a0;
-- (id)changedTraitsFromTraitCollection:(id)a0 NS_REFINED_FOR_SWIFT;
-- (BOOL)containsTraitsInCollection:(id)a0;
-- (BOOL)hasDifferentColorAppearanceComparedToTraitCollection:(id)a0 NS_SWIFT_NAME(hasDifferentColorAppearance(comparedTo:));
-- (id)init;
+- (void)encodeWithCoder:(NSCoder *)a0;
 - (id)initWithCoder:(NSCoder *)a0;
-- (id)objectForTrait:(Class)a0 NS_REFINED_FOR_SWIFT;
-- (void)performAsCurrentTraitCollection:(void (^)(void))a0 NS_SWIFT_NAME(performAsCurrent(_:));
-- (id)traitCollectionByModifyingTraits:(void (^)(void))a0 NS_REFINED_FOR_SWIFT;
-- (id)traitCollectionByReplacingCGFloatValue:(double)a0 forTrait:(Class)a1 NS_REFINED_FOR_SWIFT;
-- (id)traitCollectionByReplacingNSIntegerValue:(NSInteger)a0 forTrait:(Class)a1 NS_REFINED_FOR_SWIFT;
-- (id)traitCollectionByReplacingObject:(id)a0 forTrait:(Class)a1 NS_REFINED_FOR_SWIFT;
-- (double)valueForCGFloatTrait:(Class)a0 NS_REFINED_FOR_SWIFT;
-- (NSInteger)valueForNSIntegerTrait:(Class)a0 NS_REFINED_FOR_SWIFT;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UITraitDisplayGamut : NSObject <UINSIntegerTraitDefinition>
-@end
-
-NS_REFINED_FOR_SWIFT @interface UITraitDisplayScale : NSObject <UICGFloatTraitDefinition>
-@end
-
-NS_REFINED_FOR_SWIFT @interface UITraitForceTouchCapability : NSObject <UINSIntegerTraitDefinition>
-@end
-
-NS_REFINED_FOR_SWIFT @interface UITraitHDRHeadroomUsageLimit : NSObject <UINSIntegerTraitDefinition>
-@end
-
-NS_REFINED_FOR_SWIFT @interface UITraitHorizontalSizeClass : NSObject <UINSIntegerTraitDefinition>
-@end
-
-NS_REFINED_FOR_SWIFT @interface UITraitImageDynamicRange : NSObject <UINSIntegerTraitDefinition>
-@end
-
-NS_REFINED_FOR_SWIFT @interface UITraitLayoutDirection : NSObject <UINSIntegerTraitDefinition>
-@end
-
-NS_REFINED_FOR_SWIFT @interface UITraitLegibilityWeight : NSObject <UINSIntegerTraitDefinition>
 @end
 
 NS_REFINED_FOR_SWIFT @interface UITraitListEnvironment : NSObject <UINSIntegerTraitDefinition>
@@ -455,23 +264,420 @@ NS_REFINED_FOR_SWIFT @interface UITraitListEnvironment : NSObject <UINSIntegerTr
 NS_REFINED_FOR_SWIFT @interface UITraitNavigationTitleAlignment : NSObject <UINSIntegerTraitDefinition>
 @end
 
-NS_REFINED_FOR_SWIFT @interface UITraitPreferredContentSizeCategory : NSObject <UIObjectTraitDefinition>
-@end
-
-NS_REFINED_FOR_SWIFT @interface UITraitResolvesNaturalAlignmentWithBaseWritingDirection : NSObject <UIObjectTraitDefinition>
-@end
-
-NS_REFINED_FOR_SWIFT @interface UITraitSceneCaptureState : NSObject <UINSIntegerTraitDefinition>
-@end
-
 NS_REFINED_FOR_SWIFT @interface UITraitSplitViewControllerLayoutEnvironment : NSObject <UINSIntegerTraitDefinition>
-@end
-
-NS_REFINED_FOR_SWIFT @interface UITraitSystemPrefersReducedResourceUsage : NSObject <UINSIntegerTraitDefinition>
 @end
 
 NS_REFINED_FOR_SWIFT @interface UITraitTabAccessoryEnvironment : NSObject <UINSIntegerTraitDefinition>
 @end
 
-NS_REFINED_FOR_SWIFT @interface UITraitToolbarItemPresentationSize : NSObject <UINSIntegerTraitDefinition>
+@interface UIUpdateActionPhase : NSObject
+@property (class, nonatomic, readonly) UIUpdateActionPhase *afterCADisplayLinkDispatch;
+@property (class, nonatomic, readonly) UIUpdateActionPhase *afterCATransactionCommit;
+@property (class, nonatomic, readonly) UIUpdateActionPhase *afterEventDispatch;
+@property (class, nonatomic, readonly) UIUpdateActionPhase *afterLowLatencyCATransactionCommit;
+@property (class, nonatomic, readonly) UIUpdateActionPhase *afterLowLatencyEventDispatch;
+@property (class, nonatomic, readonly) UIUpdateActionPhase *afterUpdateComplete;
+@property (class, nonatomic, readonly) UIUpdateActionPhase *afterUpdateScheduled;
+@property (class, nonatomic, readonly) UIUpdateActionPhase *beforeCADisplayLinkDispatch;
+@property (class, nonatomic, readonly) UIUpdateActionPhase *beforeCATransactionCommit;
+@property (class, nonatomic, readonly) UIUpdateActionPhase *beforeEventDispatch;
+@property (class, nonatomic, readonly) UIUpdateActionPhase *beforeLowLatencyCATransactionCommit;
+@property (class, nonatomic, readonly) UIUpdateActionPhase *beforeLowLatencyEventDispatch;
+@end
+
+@interface UIUpdateInfo : NSObject
+@property (nonatomic, readonly) double completionDeadlineTime;
+@property (nonatomic, readonly) double estimatedPresentationTime;
+@property (nonatomic, readonly, getter=isImmediatePresentationExpected) BOOL immediatePresentationExpected;
+@property (nonatomic, readonly, getter=isLowLatencyEventDispatchConfirmed) BOOL lowLatencyEventDispatchConfirmed;
+@property (nonatomic, readonly) double modelTime;
+@property (nonatomic, readonly, getter=isPerformingLowLatencyPhases) BOOL performingLowLatencyPhases;
++ (id)currentUpdateInfoForView:(id)a0 NS_SWIFT_NAME(current(for:));
++ (id)currentUpdateInfoForWindowScene:(id)a0 NS_SWIFT_NAME(current(for:));
+@end
+
+@interface UIUpdateLink : NSObject
+@property (nonatomic, getter=isEnabled) BOOL enabled;
+@property (nonatomic) CAFrameRateRange preferredFrameRateRange;
+@property (nonatomic) BOOL requiresContinuousUpdates;
+@property (nonatomic) BOOL wantsImmediatePresentation;
+@property (nonatomic) BOOL wantsLowLatencyEventDispatch;
++ (id)updateLinkForView:(id)a0 NS_SWIFT_NAME(init(view:));
++ (id)updateLinkForView:(id)a0 actionHandler:(void (^)(void))a1 NS_SWIFT_NAME(init(view:actionHandler:));
++ (id)updateLinkForView:(id)a0 actionTarget:(id)a1 selector:(SEL)a2 NS_SWIFT_NAME(init(view:actionTarget:selector:));
++ (id)updateLinkForWindowScene:(id)a0 NS_SWIFT_NAME(init(windowScene:));
++ (id)updateLinkForWindowScene:(id)a0 actionHandler:(void (^)(void))a1 NS_SWIFT_NAME(init(windowScene:actionHandler:));
++ (id)updateLinkForWindowScene:(id)a0 actionTarget:(id)a1 selector:(SEL)a2 NS_SWIFT_NAME(init(windowScene:actionTarget:selector:));
+- (void)addActionToPhase:(id)a0 handler:(void (^)(void))a1 NS_SWIFT_NAME(addAction(to:handler:));
+- (void)addActionToPhase:(id)a0 target:(id)a1 selector:(SEL)a2 NS_SWIFT_NAME(addAction(to:target:selector:));
+- (void)addActionWithHandler:(void (^)(void))a0 NS_SWIFT_NAME(addAction(handler:));
+- (void)addActionWithTarget:(id)a0 selector:(SEL)a1 NS_SWIFT_NAME(addAction(target:selector:));
+- (id)currentUpdateInfo;
+@end
+
+@interface UIUserNotificationSettings : NSObject
+@property (copy, nonatomic, readonly) NSSet *categories;
+@property (nonatomic, readonly) NSUInteger types;
++ (id)settingsForTypes:(NSUInteger)a0 categories:(id)a1 NS_SWIFT_NAME(init(types:categories:));
+@end
+
+@interface UIVibrancyEffect : UIVisualEffect
++ (id)effectForBlurEffect:(id)a0 NS_SWIFT_NAME(init(blurEffect:));
++ (id)effectForBlurEffect:(id)a0 style:(NSInteger)a1 NS_SWIFT_NAME(init(blurEffect:style:));
+@end
+
+@interface UIVideoEditorController : UINavigationController
+@property (assign, nonatomic) id<UINavigationControllerDelegate, UIVideoEditorControllerDelegate> delegate NS_SWIFT_NAME(delegate);
+@property (nonatomic) double videoMaximumDuration;
+@property (copy, nonatomic) NSString *videoPath;
+@property (nonatomic) NSInteger videoQuality;
++ (BOOL)canEditVideoAtPath:(id)a0;
+@end
+
+@interface UIView (UIKitDeclared) <NSCoding, UIAccessibilityIdentification, UIAppearance, UIAppearanceContainer, UIDynamicItem, UIFocusItem, UIFocusItemContainer, UILargeContentViewerItem, UIPopoverPresentationControllerSourceItem, UITraitChangeObservable, UITraitEnvironment>
+@property (copy, nonatomic) NSString *accessibilityIdentifier;
+@property (nonatomic) BOOL accessibilityIgnoresInvertColors;
+@property (nonatomic) CGPoint anchorPoint;
+@property (copy, nonatomic, readonly) NSString *appliedContentSizeCategoryLimitsDescription;
+@property (nonatomic, readonly) BOOL canBecomeFocused;
+@property (nonatomic) BOOL clearsContextBeforeDrawing;
+@property (nonatomic) double contentScaleFactor;
+@property (nonatomic) CGRect contentStretch;
+@property (nonatomic, readonly, strong) id<UICoordinateSpace> coordinateSpace NS_SWIFT_NAME(coordinateSpace);
+@property (copy, nonatomic) UICornerConfiguration *cornerConfiguration NS_REFINED_FOR_SWIFT;
+@property (nonatomic, readonly) NSInteger effectiveUserInterfaceLayoutDirection;
+@property (copy, nonatomic, readwrite) UIFocusEffect *focusEffect;
+@property (copy, nonatomic, readwrite) NSString *focusGroupIdentifier;
+@property (nonatomic, readwrite) NSInteger focusGroupPriority;
+@property (nonatomic, readonly, strong) id<UIFocusItemContainer> focusItemContainer NS_SWIFT_NAME(focusItemContainer);
+@property (nonatomic, readonly, getter=isFocused) BOOL focused;
+@property (copy, nonatomic) UIHoverStyle *hoverStyle;
+@property (nonatomic, readonly, strong) UIKeyboardLayoutGuide *keyboardLayoutGuide;
+@property (nonatomic, readwrite, strong) UIImage *largeContentImage;
+@property (assign, nonatomic, readwrite) UIEdgeInsets largeContentImageInsets;
+@property (copy, nonatomic, readwrite) NSString *largeContentTitle;
+@property (nonatomic, strong) UIView *maskView;
+@property (copy, nonatomic) NSString *maximumContentSizeCategory;
+@property (copy, nonatomic) NSString *minimumContentSizeCategory;
+@property (copy, nonatomic) NSArray *motionEffects;
+@property (nonatomic) NSInteger overrideUserInterfaceStyle;
+@property (nonatomic, readonly, weak) id<UIFocusEnvironment> parentFocusEnvironment NS_SWIFT_NAME(parentFocusEnvironment);
+@property (copy, nonatomic, readonly) NSArray *preferredFocusEnvironments;
+@property (copy, nonatomic) NSString *restorationIdentifier;
+@property (assign, nonatomic, readwrite) BOOL scalesLargeContentImage;
+@property (nonatomic) NSInteger semanticContentAttribute;
+@property (assign, nonatomic, readwrite) BOOL showsLargeContentViewer;
+@property (nonatomic, readonly) UITraitCollection *traitCollection;
+@property (nonatomic, readonly) id<UITraitOverrides> traitOverrides NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(traitOverrides);
+@property (nonatomic) CATransform3D transform3D;
++ (id)appearance;
++ (id)appearanceForTraitCollection:(id)a0;
++ (id)appearanceForTraitCollection:(id)a0 whenContainedIn:(Class)a1;
++ (id)appearanceForTraitCollection:(id)a0 whenContainedInInstancesOfClasses:(id)a1;
++ (id)appearanceWhenContainedIn:(Class)a0;
++ (id)appearanceWhenContainedInInstancesOfClasses:(id)a0;
++ (NSInteger)userInterfaceLayoutDirectionForSemanticContentAttribute:(NSInteger)a0;
++ (NSInteger)userInterfaceLayoutDirectionForSemanticContentAttribute:(NSInteger)a0 relativeToLayoutDirection:(NSInteger)a1;
+- (void)addMotionEffect:(id)a0;
+- (void)decodeRestorableStateWithCoder:(id)a0;
+- (void)didUpdateFocusInContext:(id)a0 withAnimationCoordinator:(id)a1;
+- (NSDirectionalEdgeInsets)directionalEdgeInsetsForLayoutRegion:(id)a0 NS_REFINED_FOR_SWIFT;
+- (void)drawRect:(CGRect)a0 forViewPrintFormatter:(id)a1;
+- (UIEdgeInsets)edgeInsetsForLayoutRegion:(id)a0 NS_REFINED_FOR_SWIFT;
+- (double)effectiveRadiusForCorner:(NSUInteger)a0 NS_SWIFT_NAME(effectiveRadius(corner:));
+- (void)encodeRestorableStateWithCoder:(id)a0;
+- (void)encodeWithCoder:(NSCoder *)a0;
+- (BOOL)endEditing:(BOOL)a0;
+- (id)focusItemsInRect:(CGRect)a0;
+- (CGRect)frameInView:(id)a0;
+- (BOOL)gestureRecognizerShouldBegin:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
+- (id)layoutGuideForLayoutRegion:(id)a0 NS_REFINED_FOR_SWIFT;
+- (id)registerForTraitChanges:(id)a0 withAction:(SEL)a1;
+- (id)registerForTraitChanges:(id)a0 withHandler:(void (^)(void))a1;
+- (id)registerForTraitChanges:(id)a0 withTarget:(id)a1 action:(SEL)a2;
+- (void)removeMotionEffect:(id)a0;
+- (id)reservedRegionsOfKind:(id)a0 NS_REFINED_FOR_SWIFT;
+- (id)reservedRegionsOfKind:(id)a0 options:(NSUInteger)a1 NS_REFINED_FOR_SWIFT;
+- (id)resizableSnapshotViewFromRect:(CGRect)a0 afterScreenUpdates:(BOOL)a1 withCapInsets:(UIEdgeInsets)a2;
+- (void)setNeedsFocusUpdate;
+- (void)setNeedsUpdateProperties;
+- (BOOL)shouldUpdateFocusInContext:(id)a0;
+- (void)traitCollectionDidChange:(id)a0;
+- (void)unregisterForTraitChanges:(id)a0;
+- (void)updateFocusIfNeeded;
+- (void)updateProperties;
+- (void)updatePropertiesIfNeeded;
+- (void)updateTraitsIfNeeded;
+- (id)viewPrintFormatter;
+@end
+
+@interface UIViewController (UIKitDeclared) <NSCoding, NSExtensionRequestHandling, UIAppearanceContainer, UIContentContainer, UIFocusEnvironment, UIStateRestoring, UITraitChangeObservable, UITraitEnvironment>
+@property (nonatomic, readonly) UIArrangementViewController *arrangementViewController;
+@property (assign, nonatomic) BOOL automaticallyAdjustsScrollViewInsets;
+@property (nonatomic, readonly, strong) id<UILayoutSupport> bottomLayoutGuide NS_SWIFT_NAME(bottomLayoutGuide);
+@property (nonatomic, readonly, strong) UIViewController *childViewControllerForDirectTouchSystemGesturesDisabled;
+@property (nonatomic, readonly) UIViewController *childViewControllerForHomeIndicatorAutoHidden NS_SWIFT_NAME(childForHomeIndicatorAutoHidden);
+@property (nonatomic, readonly) UIViewController *childViewControllerForInterfaceOrientationLock NS_SWIFT_NAME(childForInterfaceOrientationLock);
+@property (nonatomic, readonly) UIViewController *childViewControllerForPointerLock;
+@property (nonatomic, readonly) UIViewController *childViewControllerForPreferredVerticalBarBehavior NS_SWIFT_NAME(childForPreferredVerticalBarBehavior);
+@property (nonatomic, readonly) UIViewController *childViewControllerForScreenEdgesDeferringSystemGestures NS_SWIFT_NAME(childForScreenEdgesDeferringSystemGestures);
+@property (nonatomic, readonly) UIViewController *childViewControllerForStatusBarHidden NS_SWIFT_NAME(childForStatusBarHidden);
+@property (nonatomic, readonly) UIViewController *childViewControllerForStatusBarStyle NS_SWIFT_NAME(childForStatusBarStyle);
+@property (nonatomic, readonly) UIViewController *childViewControllerForTouchBar;
+@property (nonatomic, readwrite) CGSize contentSizeForViewInPopover;
+@property (copy, nonatomic) id<UIContentConfiguration> contentUnavailableConfiguration NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(contentUnavailableConfiguration);
+@property (nonatomic, readonly) UIContentUnavailableConfigurationState *contentUnavailableConfigurationState NS_REFINED_FOR_SWIFT;
+@property (nonatomic, readonly) BOOL disablesAutomaticKeyboardDismissal;
+@property (assign, nonatomic) NSUInteger edgesForExtendedLayout;
+@property (nonatomic, readonly) UIBarButtonItem *editButtonItem;
+@property (nonatomic, getter=isEditing) BOOL editing;
+@property (assign, nonatomic) BOOL extendedLayoutIncludesOpaqueBars;
+@property (nonatomic, readonly, strong) NSExtensionContext *extensionContext;
+@property (copy, nonatomic, readwrite) NSString *focusGroupIdentifier;
+@property (nonatomic, readonly, strong) id<UIFocusItemContainer> focusItemContainer NS_SWIFT_NAME(focusItemContainer);
+@property (copy, nonatomic) NSString *interactionActivityTrackingBaseName;
+@property (nonatomic, readonly) NSInteger interfaceOrientation;
+@property (nonatomic, readwrite, getter=isModalInPopover) BOOL modalInPopover;
+@property (assign, nonatomic) BOOL modalPresentationCapturesStatusBarAppearance;
+@property (nonatomic, readonly) UIViewController *modalViewController;
+@property (nonatomic) NSInteger overrideUserInterfaceStyle;
+@property (nonatomic, readonly, weak) id<UIFocusEnvironment> parentFocusEnvironment NS_SWIFT_NAME(parentFocusEnvironment);
+@property (nonatomic, readonly) BOOL performsActionsWhilePresentingModally;
+@property (nonatomic, readonly) UIPopoverPresentationController *popoverPresentationController;
+@property (copy, nonatomic, readonly) NSArray *preferredFocusEnvironments;
+@property (nonatomic, readonly) NSInteger preferredInterfaceOrientationForPresentation;
+@property (nonatomic, readonly) NSUInteger preferredScreenEdgesDeferringSystemGestures;
+@property (nonatomic, readonly) NSInteger preferredStatusBarStyle;
+@property (nonatomic, readonly) NSInteger preferredStatusBarUpdateAnimation;
+@property (nonatomic, strong) UIViewControllerTransition *preferredTransition;
+@property (nonatomic, readonly) NSInteger preferredVerticalBarBehavior;
+@property (nonatomic, readonly) BOOL prefersDirectTouchSystemGesturesDisabled;
+@property (nonatomic, readonly) BOOL prefersHomeIndicatorAutoHidden;
+@property (nonatomic, readonly) BOOL prefersInterfaceOrientationLocked;
+@property (nonatomic, readonly) BOOL prefersPointerLocked;
+@property (nonatomic, readonly) BOOL prefersStatusBarHidden;
+@property (nonatomic, readonly) NSArray *previewActionItems;
+@property (assign, nonatomic, readwrite) Class restorationClass;
+@property (copy, nonatomic) NSString *restorationIdentifier;
+@property (nonatomic) BOOL restoresFocusAfterTransition;
+@property (nonatomic, readonly, strong) UISearchDisplayController *searchDisplayController;
+@property (nonatomic, readonly) UISheetPresentationController *sheetPresentationController;
+@property (nonatomic, readonly) BOOL shouldAutorotate;
+@property (nonatomic, readonly) NSUInteger supportedInterfaceOrientations;
+@property (nonatomic, readonly, strong) id<UILayoutSupport> topLayoutGuide NS_SWIFT_NAME(topLayoutGuide);
+@property (nonatomic, readonly) UITraitCollection *traitCollection;
+@property (nonatomic, readonly) id<UITraitOverrides> traitOverrides NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(traitOverrides);
+@property (nonatomic, readonly) id<UIViewControllerTransitionCoordinator> transitionCoordinator NS_SWIFT_NAME(transitionCoordinator);
+@property (assign, nonatomic) BOOL wantsFullScreenLayout;
++ (void)attemptRotationToDeviceOrientation;
+- (void)addKeyCommand:(id)a0;
+- (id)allowedChildViewControllersForUnwindingFromSource:(id)a0 NS_SWIFT_NAME(allowedChildrenForUnwinding(from:));
+- (void)applicationFinishedRestoringState;
+- (BOOL)automaticallyForwardAppearanceAndRotationMethodsToChildViewControllers;
+- (BOOL)canPerformUnwindSegueAction:(SEL)a0 fromViewController:(id)a1 sender:(id)a2;
+- (BOOL)canPerformUnwindSegueAction:(SEL)a0 fromViewController:(id)a1 withSender:(id)a2;
+- (id)childViewControllerContainingSegueSource:(id)a0 NS_SWIFT_NAME(childContaining(_:));
+- (id)contentScrollViewForEdge:(NSUInteger)a0;
+- (void)decodeRestorableStateWithCoder:(id)a0;
+- (void)didAnimateFirstHalfOfRotationToInterfaceOrientation:(NSInteger)a0;
+- (void)didReceiveMemoryWarning;
+- (void)didRotateFromInterfaceOrientation:(NSInteger)a0;
+- (void)didUpdateFocusInContext:(id)a0 withAnimationCoordinator:(id)a1;
+- (void)dismissModalViewControllerAnimated:(BOOL)a0;
+- (void)encodeRestorableStateWithCoder:(id)a0;
+- (void)encodeWithCoder:(NSCoder *)a0;
+- (id)initWithCoder:(NSCoder *)a0;
+- (id)overrideTraitCollectionForChildViewController:(id)a0 NS_SWIFT_NAME(overrideTraitCollection(forChild:));
+- (void)presentModalViewController:(id)a0 animated:(BOOL)a1;
+- (id)registerForPreviewingWithDelegate:(id)a0 sourceView:(id)a1;
+- (id)registerForTraitChanges:(id)a0 withAction:(SEL)a1;
+- (id)registerForTraitChanges:(id)a0 withHandler:(void (^)(void))a1;
+- (id)registerForTraitChanges:(id)a0 withTarget:(id)a1 action:(SEL)a2;
+- (id)registerSceneAccessory:(id)a0 NS_SWIFT_NAME(registerSceneAccessory(_:));
+- (void)removeKeyCommand:(id)a0;
+- (id)rotatingFooterView;
+- (id)rotatingHeaderView;
+- (id)segueForUnwindingToViewController:(id)a0 fromViewController:(id)a1 identifier:(id)a2;
+- (void)setContentScrollView:(id)a0 forEdge:(NSUInteger)a1;
+- (void)setEditing:(BOOL)a0 animated:(BOOL)a1;
+- (void)setNeedsFocusUpdate;
+- (void)setNeedsStatusBarAppearanceUpdate;
+- (void)setNeedsTouchBarUpdate;
+- (void)setNeedsUpdateContentUnavailableConfiguration;
+- (void)setNeedsUpdateOfDirectTouchSystemGesturesDisabled;
+- (void)setNeedsUpdateOfHomeIndicatorAutoHidden;
+- (void)setNeedsUpdateOfPrefersInterfaceOrientationLocked;
+- (void)setNeedsUpdateOfPrefersPointerLocked;
+- (void)setNeedsUpdateOfScreenEdgesDeferringSystemGestures;
+- (void)setNeedsUpdateOfSupportedInterfaceOrientations;
+- (void)setNeedsUpdateOfVerticalBarConfiguration;
+- (void)setNeedsUpdateProperties;
+- (void)setOverrideTraitCollection:(id)a0 forChildViewController:(id)a1 NS_SWIFT_NAME(setOverrideTraitCollection(_:forChild:));
+- (BOOL)shouldAutomaticallyForwardRotationMethods;
+- (BOOL)shouldAutorotateToInterfaceOrientation:(NSInteger)a0;
+- (BOOL)shouldUpdateFocusInContext:(id)a0;
+- (void)traitCollectionDidChange:(id)a0;
+- (void)transitionFromViewController:(id)a0 toViewController:(id)a1 duration:(double)a2 options:(NSUInteger)a3 animations:(void (^)(void))a4 completion:(void (^)(void))a5;
+- (void)unregisterForPreviewingWithContext:(id)a0;
+- (void)unregisterForTraitChanges:(id)a0;
+- (void)unregisterSceneAccessory:(id)a0 NS_SWIFT_NAME(unregisterSceneAccessory(_:));
+- (void)unwindForSegue:(id)a0 towardsViewController:(id)a1 NS_SWIFT_NAME(unwind(for:towards:));
+- (void)updateContentUnavailableConfigurationUsingState:(id)a0 NS_REFINED_FOR_SWIFT;
+- (void)updateFocusIfNeeded;
+- (void)updateProperties;
+- (void)updatePropertiesIfNeeded;
+- (void)updateTraitsIfNeeded;
+- (id)viewControllerForUnwindSegueAction:(SEL)a0 fromViewController:(id)a1 withSender:(id)a2;
+- (void)viewDidUnload;
+- (void)viewIsAppearing:(BOOL)a0;
+- (void)viewWillTransitionToSize:(CGSize)a0 withTransitionCoordinator:(id)a1;
+- (void)viewWillUnload;
+- (void)willAnimateFirstHalfOfRotationToInterfaceOrientation:(NSInteger)a0 duration:(double)a1;
+- (void)willAnimateRotationToInterfaceOrientation:(NSInteger)a0 duration:(double)a1;
+- (void)willAnimateSecondHalfOfRotationFromInterfaceOrientation:(NSInteger)a0 duration:(double)a1;
+- (void)willRotateToInterfaceOrientation:(NSInteger)a0 duration:(double)a1;
+- (void)willTransitionToTraitCollection:(id)a0 withTransitionCoordinator:(id)a1;
+@end
+
+NS_SWIFT_NAME(UIViewController.Transition) @interface UIViewControllerTransition : NSObject
++ (id)coverVerticalTransition NS_REFINED_FOR_SWIFT;
++ (id)crossDissolveTransition NS_REFINED_FOR_SWIFT;
++ (id)flipHorizontalTransition NS_REFINED_FOR_SWIFT;
++ (id)partialCurlTransition NS_REFINED_FOR_SWIFT;
++ (id)zoomWithOptions:(id)a0 sourceBarButtonItemProvider:(void (^)(void))a1 NS_REFINED_FOR_SWIFT;
++ (id)zoomWithOptions:(id)a0 sourceViewProvider:(void (^)(void))a1 NS_REFINED_FOR_SWIFT;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UIViewLayoutRegion : NSObject
++ (id)layoutRegionForBarOnDirectionalEdge:(NSUInteger)a0 NS_SWIFT_NAME(__layoutRegionForBar(onDirectionalEdge:)) NS_REFINED_FOR_SWIFT;
++ (id)layoutRegionForBarOnDirectionalEdge:(NSUInteger)a0 extent:(double)a1;
++ (id)layoutRegionForBarOnEdge:(NSUInteger)a0 NS_SWIFT_NAME(__layoutRegionForBar(onEdge:)) NS_REFINED_FOR_SWIFT;
++ (id)layoutRegionForBarOnEdge:(NSUInteger)a0 extent:(double)a1;
++ (id)marginsLayoutRegionWithCornerAdaptation:(NSUInteger)a0;
++ (id)readableContentLayoutRegionWithCornerAdaptation:(NSUInteger)a0;
++ (id)safeAreaLayoutRegionWithCornerAdaptation:(NSUInteger)a0;
+@end
+
+@interface UIViewPrintFormatter : UIPrintFormatter
+@property (nonatomic, readonly) UIView *view;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UIViewReservedRegion : NSObject <NSCopying>
+@property (nonatomic, readonly, getter=isActive) BOOL active;
+@property (nonatomic, readonly) CGRect frame;
+@property (nonatomic, readonly) UIViewReservedRegionIdentifier *identifier;
+@property (nonatomic, readonly) UIViewReservedRegionKind *kind;
+@property (nonatomic, readonly) UIEdgeInsets margins;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UIViewReservedRegionIdentifier : NSObject <NSCopying>
+@end
+
+NS_REFINED_FOR_SWIFT @interface UIViewReservedRegionKind : NSObject <NSCopying>
++ (id)divisionRegionKind;
++ (id)occlusionRegionKind;
+@end
+
+@interface UIVisualEffectView : UIView <NSSecureCoding>
+@property (nonatomic, readonly, strong) UIView *contentView;
+@property (copy, nonatomic) UIVisualEffect *effect;
+- (id)initWithCoder:(NSCoder *)a0;
+- (id)initWithEffect:(id)a0;
+@end
+
+@interface UIWebView : UIView <NSCoding, UIScrollViewDelegate>
+@property (nonatomic) BOOL allowsInlineMediaPlayback;
+@property (nonatomic) BOOL allowsLinkPreview;
+@property (nonatomic) BOOL allowsPictureInPictureMediaPlayback;
+@property (nonatomic, readonly, getter=canGoBack) BOOL canGoBack;
+@property (nonatomic, readonly, getter=canGoForward) BOOL canGoForward;
+@property (nonatomic) NSUInteger dataDetectorTypes;
+@property (assign, nonatomic) id<UIWebViewDelegate> delegate NS_SWIFT_NAME(delegate);
+@property (nonatomic) BOOL detectsPhoneNumbers;
+@property (nonatomic) double gapBetweenPages;
+@property (nonatomic) BOOL keyboardDisplayRequiresUserAction;
+@property (nonatomic, readonly, getter=isLoading) BOOL loading;
+@property (nonatomic) BOOL mediaPlaybackAllowsAirPlay;
+@property (nonatomic) BOOL mediaPlaybackRequiresUserAction;
+@property (nonatomic, readonly) NSUInteger pageCount;
+@property (nonatomic) double pageLength;
+@property (nonatomic) NSInteger paginationBreakingMode;
+@property (nonatomic) NSInteger paginationMode;
+@property (nonatomic, readonly, strong) NSURLRequest *request;
+@property (nonatomic) BOOL scalesPageToFit;
+@property (nonatomic, readonly, strong) UIScrollView *scrollView;
+@property (nonatomic) BOOL suppressesIncrementalRendering;
+- (void)goBack;
+- (void)goForward;
+- (void)loadData:(id)a0 MIMEType:(id)a1 textEncodingName:(id)a2 baseURL:(id)a3;
+- (void)loadHTMLString:(id)a0 baseURL:(id)a1;
+- (void)loadRequest:(id)a0;
+- (void)reload;
+- (void)stopLoading;
+- (id)stringByEvaluatingJavaScriptFromString:(id)a0;
+@end
+
+@interface UIWindow (UIKitDeclared)
+@property (nonatomic, readonly) BOOL canBecomeKeyWindow NS_SWIFT_NAME(canBecomeKey);
+@property (nonatomic, setter=setCanResizeToFitContent:) BOOL canResizeToFitContent;
+@property (nonatomic, readonly, strong) UILayoutGuide<UILayoutGuideAspectFitting> *safeAreaAspectFitLayoutGuide;
+@end
+
+@interface UIWindowScene (UIKitDeclared) <UITraitChangeObservable>
+@property (nonatomic, weak) id<UIActivityItemsConfigurationProviding> activityItemsConfigurationSource NS_SWIFT_NAME(activityItemsConfigurationSource);
+@property (copy, nonatomic) UISceneClosureConfirmation *closureConfirmation;
+@property (nonatomic, readonly) id<UICoordinateSpace> coordinateSpace NS_SWIFT_NAME(coordinateSpace);
+@property (nonatomic, readonly) UIWindowSceneGeometry *effectiveGeometry;
+@property (nonatomic, readonly) UIFocusSystem *focusSystem;
+@property (nonatomic, readonly) UIScreenshotService *screenshotService;
+@property (nonatomic, readonly) UIStatusBarManager *statusBarManager;
+@property (nonatomic, readonly) UITitlebar *titlebar;
+@property (nonatomic, readonly) id<UITraitOverrides> traitOverrides NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(traitOverrides);
+@property (nonatomic, readonly) UISceneWindowingBehaviors *windowingBehaviors;
+- (id)displayLinkWithTarget:(id)a0 selector:(SEL)a1 NS_SWIFT_NAME(displayLink(target:selector:));
+- (id)registerForTraitChanges:(id)a0 withAction:(SEL)a1;
+- (id)registerForTraitChanges:(id)a0 withHandler:(void (^)(void))a1;
+- (id)registerForTraitChanges:(id)a0 withTarget:(id)a1 action:(SEL)a2;
+- (void)unregisterForTraitChanges:(id)a0;
+@end
+
+NS_SWIFT_NAME(UIWindowScene.ActivationAction) @interface UIWindowSceneActivationAction : UIAction
+@property (copy, nonatomic) NSString *title;
++ (id)actionWithIdentifier:(id)a0 alternateAction:(id)a1 configurationProvider:(void (^)(void))a2;
+@end
+
+NS_SWIFT_NAME(UIWindowScene.ActivationConfiguration) @interface UIWindowSceneActivationConfiguration : NSObject
+@property (nonatomic, strong) UIWindowSceneActivationRequestOptions *options;
+@property (nonatomic, strong) UITargetedPreview *preview;
+@property (nonatomic, readonly, strong) NSUserActivity *userActivity;
+- (id)initWithUserActivity:(id)a0 NS_REFINED_FOR_SWIFT;
+@end
+
+NS_SWIFT_NAME(UIWindowScene.ActivationInteraction) @interface UIWindowSceneActivationInteraction : NSObject <UIInteraction>
+- (id)initWithConfigurationProvider:(void (^)(void))a0 errorHandler:(void (^)(void))a1 NS_SWIFT_NAME(init(_:errorHandler:));
+@end
+
+NS_SWIFT_NAME(UIWindowScene.ActivationRequestOptions) @interface UIWindowSceneActivationRequestOptions : UISceneActivationRequestOptions
+@property (copy, nonatomic) UIWindowScenePlacement *placement NS_REFINED_FOR_SWIFT;
+@property (nonatomic, readwrite) NSUInteger preferredPresentationStyle;
+@end
+
+@interface UIWindowSceneDestructionRequestOptions : UISceneDestructionRequestOptions
+@property (nonatomic, readwrite) NSInteger windowDismissalAnimation;
+@end
+
+@interface UIWindowSceneDragInteraction : NSObject <UIInteraction>
+@property (nonatomic, readonly) UIGestureRecognizer *gestureForFailureRelationships;
+@end
+
+NS_SWIFT_NAME(UIWindowScene.Geometry) @interface UIWindowSceneGeometry : NSObject <NSCopying>
+@property (nonatomic, readonly) id<UICoordinateSpace> coordinateSpace NS_SWIFT_NAME(coordinateSpace);
+@property (nonatomic, readonly, getter=isInteractivelyResizing) BOOL interactivelyResizing;
+@property (nonatomic, readonly) NSInteger interfaceOrientation;
+@property (nonatomic, readonly, getter=isInterfaceOrientationLocked) BOOL interfaceOrientationLocked;
+@property (nonatomic, readonly) CGRect systemFrame;
+@end
+
+NS_SWIFT_NAME(UIWindowScene.GeometryPreferences) @interface UIWindowSceneGeometryPreferences : NSObject
 @end
