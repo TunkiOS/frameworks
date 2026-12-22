@@ -64,6 +64,7 @@ static void checkObserved(void) {
     CHECK([QTMetadataItem conformsToProtocol:@protocol(NSMutableCopying)]);
     CHECK([QTDataReference conformsToProtocol:@protocol(NSSecureCoding)]);
     CHECK([[QTMovieView superclass] isEqual:[NSView class]] && [[QTMovieLayer superclass] isEqual:[CALayer class]]);
+    CHECK([[[[QTMovieView alloc] initWithFrame:NSZeroRect].exposedBindings firstObject] isEqual:@"editable"]);
 }
 
 #ifndef COMPARE_SYSTEM
