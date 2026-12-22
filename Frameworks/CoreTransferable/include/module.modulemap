@@ -1,0 +1,5 @@
+module CoreTransferable {
+    umbrella header "CoreTransferable/CoreTransferable.h"
+    export *
+    module * { export * }
+}
