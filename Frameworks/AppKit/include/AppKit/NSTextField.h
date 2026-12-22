@@ -129,6 +129,25 @@ NS_SWIFT_UI_ACTOR
 @property BOOL importsGraphics;
 /// A label showing the attributed string: not editable, not selectable, no bezel or background, sized to fit.
 + (NSTextField *)labelWithAttributedString:(NSAttributedString *)attributedStringValue NS_SWIFT_NAME(label(attributedString:));
+/// The shape of the border; automatic to begin with.
+@property NSControlBorderShape borderShape API_AVAILABLE(macos(26.1));
+/// Whether the field's editor offers Writing Tools; yes to begin with.
+@property BOOL allowsWritingTools API_AVAILABLE(macos(15.2));
+/// Whether the field shows the Writing Tools button; no to begin with.
+@property BOOL allowsWritingToolsAffordance API_AVAILABLE(macos(15.4));
+/// Placeholders to cycle through while the field is being edited; setting them shows the first as the placeholder string.
+@property (copy) NSArray<NSString *> *placeholderStrings API_AVAILABLE(macos(26.0));
+/// Attributed placeholders to cycle through while the field is being edited; setting them shows the first as the attributed placeholder.
+@property (copy) NSArray<NSAttributedString *> *placeholderAttributedStrings API_AVAILABLE(macos(26.0));
+/// Whether natural alignment follows the base writing direction rather than the language of the text; no to begin with.
+@property BOOL resolvesNaturalAlignmentWithBaseWritingDirection API_AVAILABLE(macos(26.0));
+@end
+
+/// Members the SDK deprecated before Swift could call them; written in Objective-C.
+@interface NSTextField (NSTextFieldDeprecated)
+/// Sets the text as given.
+/// QUIRK: ampersands are kept, as on the system (macOS 27.0.1), pinned by TextKitMoreTests.
+- (void)setTitleWithMnemonic:(null_unspecified NSString *)stringWithAmpersand API_DEPRECATED("Use `-setTitle:` instead", macos(10.0, 10.8));
 @end
 
 NS_ASSUME_NONNULL_END
