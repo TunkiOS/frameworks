@@ -2,112 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-@interface UIDevice : NSObject
-@property (class, nonatomic, readonly) UIDevice *currentDevice;
-@property (nonatomic, readonly) float batteryLevel;
-@property (nonatomic, getter=isBatteryMonitoringEnabled) BOOL batteryMonitoringEnabled;
-@property (nonatomic, readonly) NSInteger batteryState;
-@property (nonatomic, readonly, getter=isGeneratingDeviceOrientationNotifications) BOOL generatesDeviceOrientationNotifications;
-@property (nonatomic, readonly, strong) NSUUID *identifierForVendor;
-@property (nonatomic, readonly, strong) NSString *localizedModel;
-@property (nonatomic, readonly, strong) NSString *model;
-@property (nonatomic, readonly, getter=isMultitaskingSupported) BOOL multitaskingSupported;
-@property (nonatomic, readonly, strong) NSString *name;
-@property (nonatomic, readonly) NSInteger orientation;
-@property (nonatomic, getter=isProximityMonitoringEnabled) BOOL proximityMonitoringEnabled;
-@property (nonatomic, readonly) BOOL proximityState;
-@property (nonatomic, readonly, strong) NSString *systemName;
-@property (nonatomic, readonly, strong) NSString *systemVersion;
-@property (nonatomic, readonly) NSInteger userInterfaceIdiom;
-- (void)beginGeneratingDeviceOrientationNotifications;
-- (void)endGeneratingDeviceOrientationNotifications;
-- (void)playInputClick;
-@end
-
-@interface UIDictationPhrase : NSObject {
-    id _alternativeInterpretations;
-    id _text;
-}
-@property (nonatomic, readonly) NSArray *alternativeInterpretations;
-@property (nonatomic, readonly) NSString *text;
-@end
-
-@interface UIDocument : NSObject <NSFilePresenter, NSProgressReporting, UINavigationItemRenameDelegate, UIUserActivityRestoring>
-@property (readonly) NSUInteger documentState;
-@property (copy) NSDate *fileModificationDate;
-@property (copy, readonly) NSString *fileType;
-@property (readonly) NSURL *fileURL;
-@property (nonatomic, readonly) BOOL hasUnsavedChanges;
-@property (copy, readonly) NSString *localizedName;
-@property (readonly) NSProgress *progress;
-@property (nonatomic, readonly) NSString *savingFileType;
-@property (strong) NSUndoManager *undoManager;
-@property (nonatomic, strong) NSUserActivity *userActivity;
-- (void)autosaveWithCompletionHandler:(void (^)(void))a0;
-- (id)changeCountTokenForSaveOperation:(NSInteger)a0;
-- (void)closeWithCompletionHandler:(void (^)(void))a0;
-- (id)contentsForType:(id)a0 error:(id *)a1;
-- (void)disableEditing;
-- (void)enableEditing;
-- (id)fileAttributesToWriteToURL:(id)a0 forSaveOperation:(NSInteger)a1 error:(id *)a2;
-- (id)fileNameExtensionForType:(id)a0 saveOperation:(NSInteger)a1;
-- (void)finishedHandlingError:(id)a0 recovered:(BOOL)a1;
-- (void)handleError:(id)a0 userInteractionPermitted:(BOOL)a1;
-- (id)initWithFileURL:(id)a0;
-- (BOOL)loadFromContents:(id)a0 ofType:(id)a1 error:(id *)a2;
-- (void)openWithCompletionHandler:(void (^)(void))a0;
-- (void)performAsynchronousFileAccessUsingBlock:(void (^)(void))a0;
-- (BOOL)readFromURL:(id)a0 error:(id *)a1;
-- (void)restoreUserActivityState:(id)a0;
-- (void)revertToContentsOfURL:(id)a0 completionHandler:(void (^)(void))a1;
-- (void)saveToURL:(id)a0 forSaveOperation:(NSInteger)a1 completionHandler:(void (^)(void))a2;
-- (void)updateChangeCount:(NSInteger)a0;
-- (void)updateChangeCountWithToken:(id)a0 forSaveOperation:(NSInteger)a1;
-- (void)updateUserActivityState:(id)a0;
-- (void)userInteractionNoLongerPermittedForError:(id)a0;
-- (BOOL)writeContents:(id)a0 andAttributes:(id)a1 safelyToURL:(id)a2 forSaveOperation:(NSInteger)a3 error:(id *)a4;
-- (BOOL)writeContents:(id)a0 toURL:(id)a1 forSaveOperation:(NSInteger)a2 originalContentsURL:(id)a3 error:(id *)a4;
-@end
-
-@interface UIDocumentBrowserAction : NSObject
-@property (nonatomic, readonly) NSInteger availability;
-@property (nonatomic, readonly) NSString *identifier;
-@property (nonatomic, strong) UIImage *image;
-@property (nonatomic, readonly) NSString *localizedTitle;
-@property (copy, nonatomic) NSArray *supportedContentTypes;
-@property (assign, nonatomic) BOOL supportsMultipleItems;
-- (id)initWithIdentifier:(id)a0 localizedTitle:(id)a1 availability:(NSInteger)a2 handler:(void (^)(void))a3;
-@end
-
-@interface UIDocumentBrowserTransitionController : NSObject <UIViewControllerAnimatedTransitioning>
-@property (nonatomic, strong) NSProgress *loadingProgress;
-@property (nonatomic, weak) UIView *targetView;
-@end
-
-@interface UIDocumentBrowserViewController : UIViewController <NSCoding>
-@property (nonatomic, readonly) NSString *activeDocumentCreationIntent;
-@property (nonatomic, strong) NSArray *additionalLeadingNavigationBarButtonItems;
-@property (nonatomic, strong) NSArray *additionalTrailingNavigationBarButtonItems;
-@property (copy, nonatomic, readonly) NSArray *allowedContentTypes;
-@property (assign, nonatomic) BOOL allowsDocumentCreation;
-@property (assign, nonatomic) BOOL allowsPickingMultipleItems;
-@property (assign, nonatomic) NSUInteger browserUserInterfaceStyle;
-@property (copy, nonatomic, readonly) NSArray *contentTypesForRecentDocuments;
-@property (copy, nonatomic) NSArray *customActions;
-@property (assign, nonatomic) double defaultDocumentAspectRatio;
-@property (nonatomic, weak) id<UIDocumentBrowserViewControllerDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (copy, nonatomic) NSString *localizedCreateDocumentActionTitle;
-@property (copy, nonatomic, readonly) NSArray *recentDocumentsContentTypes;
-@property (assign, nonatomic) BOOL shouldShowFileExtensions;
-- (void)importDocumentAtURL:(id)a0 nextToDocumentAtURL:(id)a1 mode:(NSUInteger)a2 completionHandler:(void (^)(void))a3;
-- (id)initForOpeningContentTypes:(id)a0 NS_SWIFT_NAME(init(forOpening:));
-- (id)initForOpeningFilesWithContentTypes:(id)a0;
-- (void)renameDocumentAtURL:(id)a0 proposedName:(id)a1 completionHandler:(void (^)(void))a2;
-- (void)revealDocumentAtURL:(id)a0 importIfNeeded:(BOOL)a1 completion:(void (^)(void))a2;
-- (id)transitionControllerForDocumentAtURL:(id)a0 NS_SWIFT_NAME(transitionController(forDocumentAt:));
-- (id)transitionControllerForDocumentURL:(id)a0;
-@end
-
 @interface UIDocumentInteractionController : NSObject <UIActionSheetDelegate>
 @property (strong) NSURL *URL;
 @property (copy, nonatomic) NSString *UTI;
@@ -606,4 +500,104 @@ NS_SWIFT_NAME(UIHingeInteraction.Update) @interface UIHingeInteractionUpdate : N
 
 NS_REFINED_FOR_SWIFT @interface UIHoverAutomaticEffect : NSObject <UIHoverEffect>
 + (id)effect;
+@end
+
+@interface UIHoverGestureRecognizer : UIGestureRecognizer
+@property (nonatomic, readonly) double altitudeAngle;
+@property (nonatomic, readonly) double rollAngle;
+@property (nonatomic, readonly) double zOffset;
+- (double)azimuthAngleInView:(id)a0;
+- (CGVector)azimuthUnitVectorInView:(id)a0;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UIHoverHighlightEffect : NSObject <UIHoverEffect>
++ (id)effect;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UIHoverLiftEffect : NSObject <UIHoverEffect>
++ (id)effect;
+@end
+
+@interface UIHoverStyle : NSObject <NSCopying>
+@property (nonatomic, strong) id<UIHoverEffect> effect NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(effect);
+@property (nonatomic, getter=isEnabled) BOOL enabled;
+@property (nonatomic, strong) UIShape *shape NS_REFINED_FOR_SWIFT;
++ (id)automaticStyle NS_REFINED_FOR_SWIFT;
++ (id)styleWithEffect:(id)a0 shape:(id)a1 NS_REFINED_FOR_SWIFT;
++ (id)styleWithShape:(id)a0 NS_REFINED_FOR_SWIFT;
+@end
+
+@interface UIImage (UIKitDeclared) <NSItemProviderReading, NSItemProviderWriting, NSSecureCoding, UIAccessibilityIdentification, UIItemProviderPresentationSizeProviding>
+@property (class, readonly, strong) UIImage *actionsImage;
+@property (class, readonly, strong) UIImage *addImage;
+@property (class, readonly, strong) UIImage *checkmarkImage;
+@property (class, readonly, strong) UIImage *removeImage;
+@property (class, readonly, strong) UIImage *strokedCheckmarkImage;
+@property (nonatomic, readonly) CIImage *CIImage;
+@property (copy, nonatomic) NSString *accessibilityIdentifier;
+@property (nonatomic, readonly) double baselineOffsetFromBottom NS_REFINED_FOR_SWIFT;
+@property (copy, nonatomic, readonly) UIImageConfiguration *configuration;
+@property (nonatomic, readonly) double duration;
+@property (nonatomic, readonly) BOOL flipsForRightToLeftLayoutDirection;
+@property (nonatomic, readonly) BOOL hasBaseline NS_REFINED_FOR_SWIFT;
+@property (nonatomic, readonly) UIImageAsset *imageAsset;
+@property (nonatomic, readonly) UIGraphicsImageRendererFormat *imageRendererFormat;
+@property (nonatomic, readonly) NSArray *images;
+@property (assign, nonatomic, readonly) BOOL isHighDynamicRange;
+@property (nonatomic, readonly) NSInteger leftCapWidth;
+@property (nonatomic, readonly) CGSize preferredPresentationSizeForItemProvider;
+@property (copy, nonatomic, readonly) UIImageSymbolConfiguration *symbolConfiguration;
+@property (nonatomic, readonly, getter=isSymbolImage) BOOL symbolImage;
+@property (nonatomic, readonly) NSInteger topCapHeight;
+@property (copy, nonatomic, readonly) UITraitCollection *traitCollection;
++ (id)animatedImageNamed:(id)a0 duration:(double)a1;
++ (id)animatedImageWithImages:(id)a0 duration:(double)a1;
++ (id)animatedResizableImageNamed:(id)a0 capInsets:(UIEdgeInsets)a1 duration:(double)a2;
++ (id)animatedResizableImageNamed:(id)a0 capInsets:(UIEdgeInsets)a1 resizingMode:(NSInteger)a2 duration:(double)a3;
++ (id)imageNamed:(id)a0 inBundle:(id)a1 compatibleWithTraitCollection:(id)a2;
++ (id)imageNamed:(id)a0 inBundle:(id)a1 variableValue:(double)a2 withConfiguration:(id)a3 NS_REFINED_FOR_SWIFT;
++ (id)imageNamed:(id)a0 inBundle:(id)a1 withConfiguration:(id)a2;
++ (id)imageWithCIImage:(id)a0;
++ (id)imageWithCIImage:(id)a0 scale:(double)a1 orientation:(NSInteger)a2;
++ (id)imageWithContentsOfFile:(id)a0;
++ (id)imageWithData:(id)a0;
++ (id)imageWithData:(id)a0 scale:(double)a1;
++ (id)objectWithItemProviderData:(id)a0 typeIdentifier:(id)a1 error:(id *)a2;
++ (id)readableTypeIdentifiersForItemProvider;
++ (BOOL)supportsSecureCoding;
++ (id)systemImageNamed:(id)a0 NS_SWIFT_NAME(init(systemName:));
++ (id)systemImageNamed:(id)a0 compatibleWithTraitCollection:(id)a1 NS_SWIFT_NAME(init(systemName:compatibleWith:));
++ (id)systemImageNamed:(id)a0 variableValue:(double)a1 withConfiguration:(id)a2 NS_SWIFT_NAME(init(__systemName:variableValue:with:)) NS_REFINED_FOR_SWIFT;
++ (id)systemImageNamed:(id)a0 withConfiguration:(id)a1 NS_SWIFT_NAME(init(systemName:withConfiguration:));
+- (void)encodeWithCoder:(NSCoder *)a0;
+- (id)imageByApplyingSymbolConfiguration:(id)a0;
+- (id)imageByPreparingForDisplay;
+- (id)imageByPreparingThumbnailOfSize:(CGSize)a0;
+- (id)imageFlippedForRightToLeftLayoutDirection;
+- (id)imageRestrictedToStandardDynamicRange;
+- (id)imageWithBaselineOffsetFromBottom:(double)a0;
+- (id)imageWithConfiguration:(id)a0;
+- (id)imageWithoutBaseline;
+- (id)initWithCIImage:(id)a0;
+- (id)initWithCIImage:(id)a0 scale:(double)a1 orientation:(NSInteger)a2;
+- (id)initWithCoder:(NSCoder *)a0;
+- (id)initWithContentsOfFile:(id)a0;
+- (id)initWithData:(id)a0;
+- (id)initWithData:(id)a0 scale:(double)a1;
+- (id)loadDataWithTypeIdentifier:(id)a0 forItemProviderCompletionHandler:(void (^)(void))a1;
+- (void)prepareForDisplayWithCompletionHandler:(void (^)(void))a0;
+- (void)prepareThumbnailOfSize:(CGSize)a0 completionHandler:(void (^)(void))a1;
+- (id)stretchableImageWithLeftCapWidth:(NSInteger)a0 topCapHeight:(NSInteger)a1;
+- (id)writableTypeIdentifiersForItemProvider;
+@end
+
+@interface UIImageAsset : NSObject <NSSecureCoding>
+- (id)imageWithConfiguration:(id)a0;
+- (id)imageWithTraitCollection:(id)a0;
+- (id)init;
+- (id)initWithCoder:(NSCoder *)a0;
+- (void)registerImage:(id)a0 withConfiguration:(id)a1;
+- (void)registerImage:(id)a0 withTraitCollection:(id)a1;
+- (void)unregisterImageWithConfiguration:(id)a0;
+- (void)unregisterImageWithTraitCollection:(id)a0 NS_SWIFT_NAME(unregister(imageWith:));
 @end
