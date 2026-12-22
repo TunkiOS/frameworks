@@ -1,0 +1,5 @@
+module FileProvider {
+    umbrella header "FileProvider/FileProvider.h"
+    export *
+    module * { export * }
+}
