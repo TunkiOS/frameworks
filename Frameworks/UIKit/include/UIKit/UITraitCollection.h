@@ -12,6 +12,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// without an identifier is known by its class name.
 NS_SWIFT_UI_ACTOR
 API_AVAILABLE(ios(17.0), macCatalyst(17.0))
+NS_REFINED_FOR_SWIFT
 @protocol UITraitDefinition
 @optional
 /// The trait's identity, unique among traits.
@@ -28,6 +29,7 @@ typedef Class<UITraitDefinition> UITrait;
 /// A trait whose value is a number.
 NS_SWIFT_UI_ACTOR
 API_AVAILABLE(ios(17.0), macCatalyst(17.0))
+NS_REFINED_FOR_SWIFT
 @protocol UICGFloatTraitDefinition <UITraitDefinition>
 /// The value of the trait where none is given.
 @property (nonatomic, class, readonly) CGFloat defaultValue API_AVAILABLE(ios(17.0), macCatalyst(17.0));
@@ -37,6 +39,7 @@ typedef Class<UICGFloatTraitDefinition> UICGFloatTrait;
 /// A trait whose value is a whole number.
 NS_SWIFT_UI_ACTOR
 API_AVAILABLE(ios(17.0), macCatalyst(17.0))
+NS_REFINED_FOR_SWIFT
 @protocol UINSIntegerTraitDefinition <UITraitDefinition>
 /// The value of the trait where none is given.
 @property (nonatomic, class, readonly) NSInteger defaultValue API_AVAILABLE(ios(17.0), macCatalyst(17.0));
@@ -46,6 +49,7 @@ typedef Class<UINSIntegerTraitDefinition> UINSIntegerTrait;
 /// A trait whose value is an object.
 NS_SWIFT_UI_ACTOR
 API_AVAILABLE(ios(17.0), macCatalyst(17.0))
+NS_REFINED_FOR_SWIFT
 @protocol UIObjectTraitDefinition <UITraitDefinition>
 /// The value of the trait where none is given.
 @property (nonatomic, class, readonly, nullable) __kindof id<NSObject> defaultValue API_AVAILABLE(ios(17.0), macCatalyst(17.0));
@@ -54,104 +58,124 @@ typedef Class<UIObjectTraitDefinition> UIObjectTrait;
 
 /// The trait of the device's kind of interface.
 API_AVAILABLE(ios(17.0), macCatalyst(17.0))
+NS_REFINED_FOR_SWIFT
 @interface UITraitUserInterfaceIdiom : NSObject <UINSIntegerTraitDefinition>
 @end
 
 /// The trait of light or dark appearance.
 API_AVAILABLE(ios(17.0), macCatalyst(17.0))
+NS_REFINED_FOR_SWIFT
 @interface UITraitUserInterfaceStyle : NSObject <UINSIntegerTraitDefinition>
 @end
 
 /// The trait of the layout direction.
 API_AVAILABLE(ios(17.0), macCatalyst(17.0))
+NS_REFINED_FOR_SWIFT
 @interface UITraitLayoutDirection : NSObject <UINSIntegerTraitDefinition>
 @end
 
 /// The trait of pixels in a point.
 API_AVAILABLE(ios(17.0), macCatalyst(17.0))
+NS_REFINED_FOR_SWIFT
 @interface UITraitDisplayScale : NSObject <UICGFloatTraitDefinition>
 @end
 
 /// The trait of room across.
 API_AVAILABLE(ios(17.0), macCatalyst(17.0))
+NS_REFINED_FOR_SWIFT
 @interface UITraitHorizontalSizeClass : NSObject <UINSIntegerTraitDefinition>
 @end
 
 /// The trait of room down.
 API_AVAILABLE(ios(17.0), macCatalyst(17.0))
+NS_REFINED_FOR_SWIFT
 @interface UITraitVerticalSizeClass : NSObject <UINSIntegerTraitDefinition>
 @end
 
 /// The trait of whether pressure is sensed.
 API_AVAILABLE(ios(17.0), macCatalyst(17.0))
+NS_REFINED_FOR_SWIFT
 @interface UITraitForceTouchCapability : NSObject <UINSIntegerTraitDefinition>
 @end
 
 /// The trait of the text size preferred.
 API_AVAILABLE(ios(17.0), macCatalyst(17.0))
+NS_REFINED_FOR_SWIFT
 @interface UITraitPreferredContentSizeCategory : NSObject <UIObjectTraitDefinition>
 @end
 
 /// The trait of the display's color range.
 API_AVAILABLE(ios(17.0), macCatalyst(17.0))
+NS_REFINED_FOR_SWIFT
 @interface UITraitDisplayGamut : NSObject <UINSIntegerTraitDefinition>
 @end
 
 /// The trait of the contrast asked for.
 API_AVAILABLE(ios(17.0), macCatalyst(17.0))
+NS_REFINED_FOR_SWIFT
 @interface UITraitAccessibilityContrast : NSObject <UINSIntegerTraitDefinition>
 @end
 
 /// The trait of base or elevated content.
 API_AVAILABLE(ios(17.0), macCatalyst(17.0))
+NS_REFINED_FOR_SWIFT
 @interface UITraitUserInterfaceLevel : NSObject <UINSIntegerTraitDefinition>
 @end
 
 /// The trait of whether bold text is asked for.
 API_AVAILABLE(ios(17.0), macCatalyst(17.0))
+NS_REFINED_FOR_SWIFT
 @interface UITraitLegibilityWeight : NSObject <UINSIntegerTraitDefinition>
 @end
 
 /// The trait of whether the window is in front.
 API_AVAILABLE(ios(17.0), macCatalyst(17.0))
+NS_REFINED_FOR_SWIFT
 @interface UITraitActiveAppearance : NSObject <UINSIntegerTraitDefinition>
 @end
 
 /// The trait of the Mac toolbar's item size.
 API_AVAILABLE(ios(17.0), macCatalyst(17.0))
+NS_REFINED_FOR_SWIFT
 @interface UITraitToolbarItemPresentationSize : NSObject <UINSIntegerTraitDefinition>
 @end
 
 /// The trait of how bright images may be.
 API_AVAILABLE(ios(17.0), macCatalyst(17.0))
+NS_REFINED_FOR_SWIFT
 @interface UITraitImageDynamicRange : NSObject <UINSIntegerTraitDefinition>
 @end
 
 /// The trait of the language text is set in.
 API_AVAILABLE(ios(17.0), macCatalyst(17.0))
+NS_REFINED_FOR_SWIFT
 @interface UITraitTypesettingLanguage : NSObject <UIObjectTraitDefinition>
 @end
 
 /// The trait of whether the screen is captured.
 NS_REFINED_FOR_SWIFT
 API_AVAILABLE(ios(17.0), macCatalyst(17.0))
+NS_REFINED_FOR_SWIFT
 @interface UITraitSceneCaptureState : NSObject <UINSIntegerTraitDefinition>
 @end
 
 /// The trait of whether extended brightness is limited.
 NS_REFINED_FOR_SWIFT
 API_AVAILABLE(ios(26.0), macCatalyst(26.0))
+NS_REFINED_FOR_SWIFT
 @interface UITraitHDRHeadroomUsageLimit : NSObject <UINSIntegerTraitDefinition>
 @end
 
 /// The trait of whether natural alignment follows the writing direction.
 API_AVAILABLE(ios(26.0), macCatalyst(26.0))
+NS_REFINED_FOR_SWIFT
 @interface UITraitResolvesNaturalAlignmentWithBaseWritingDirection : NSObject <UIObjectTraitDefinition>
 @end
 
 /// The trait of whether the system asks apps to use less.
 NS_REFINED_FOR_SWIFT
 API_AVAILABLE(ios(27.0), macCatalyst(27.0))
+NS_REFINED_FOR_SWIFT
 @interface UITraitSystemPrefersReducedResourceUsage : NSObject <UINSIntegerTraitDefinition>
 @end
 
@@ -159,6 +183,7 @@ API_AVAILABLE(ios(27.0), macCatalyst(27.0))
 /// them, or as the overrides of an environment.
 NS_SWIFT_UI_ACTOR
 API_AVAILABLE(ios(17.0), macCatalyst(17.0))
+NS_REFINED_FOR_SWIFT
 @protocol UIMutableTraits <NSObject>
 /// Reads and writes the value of any trait.
 - (void)setCGFloatValue:(CGFloat)value forTrait:(UICGFloatTrait)trait API_AVAILABLE(ios(17.0), macCatalyst(17.0));
@@ -238,39 +263,39 @@ API_AVAILABLE(ios(8.0), macCatalyst(13.1))
 @property (nonatomic, readonly) UINSToolbarItemPresentationSize toolbarItemPresentationSize API_AVAILABLE(ios(8.0), macCatalyst(16.0));
 + (UITraitCollection *)traitCollectionWithImageDynamicRange:(UIImageDynamicRange)imageDynamicRange NS_SWIFT_NAME(traitCollection(imageDynamicRange:)) API_AVAILABLE(ios(17.0), macCatalyst(17.0));
 @property (nonatomic, readonly) UIImageDynamicRange imageDynamicRange API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-+ (UITraitCollection *)traitCollectionWithTypesettingLanguage:(NSString *)language NS_SWIFT_NAME(traitCollection(typesettingLanguage:)) API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-@property (nonatomic, readonly) NSString *typesettingLanguage API_AVAILABLE(ios(17.0), macCatalyst(17.0));
++ (UITraitCollection *)traitCollectionWithTypesettingLanguage:(NSString *)language NS_SWIFT_NAME(__traitCollection(typesettingLanguage:)) API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+@property (nonatomic, readonly) NSString *typesettingLanguage NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), macCatalyst(17.0));
 + (UITraitCollection *)traitCollectionWithSceneCaptureState:(UISceneCaptureState)sceneCaptureState NS_SWIFT_NAME(traitCollection(sceneCaptureState:)) API_AVAILABLE(ios(17.0), macCatalyst(17.0));
 @property (nonatomic, readonly) UISceneCaptureState sceneCaptureState API_AVAILABLE(ios(17.0), macCatalyst(17.0));
 + (UITraitCollection *)traitCollectionWithListEnvironment:(UIListEnvironment)listEnvironment NS_SWIFT_NAME(traitCollection(listEnvironment:)) API_AVAILABLE(ios(18.0), macCatalyst(18.0));
 @property (nonatomic, readonly) UIListEnvironment listEnvironment API_AVAILABLE(ios(18.0), macCatalyst(18.0));
 @property (nonatomic, readonly) UIHDRHeadroomUsageLimit hdrHeadroomUsageLimit API_AVAILABLE(ios(26.0), macCatalyst(26.0));
 + (UITraitCollection *)traitCollectionWithHDRHeadroomUsageLimit:(UIHDRHeadroomUsageLimit)hdrHeadroomUsageLimit NS_SWIFT_NAME(traitCollection(hdrHeadroomUsageLimit:)) API_AVAILABLE(ios(26.0), macCatalyst(26.0));
-+ (UITraitCollection *)traitCollectionWithResolvesNaturalAlignmentWithBaseWritingDirection:(BOOL)resolvesNaturalAlignmentWithBaseWritingDirection NS_SWIFT_NAME(traitCollection(resolvesNaturalAlignmentWithBaseWritingDirection:)) API_AVAILABLE(ios(26.0), macCatalyst(26.0));
-@property (nonatomic, readonly) BOOL resolvesNaturalAlignmentWithBaseWritingDirection API_AVAILABLE(ios(26.0), macCatalyst(26.0));
++ (UITraitCollection *)traitCollectionWithResolvesNaturalAlignmentWithBaseWritingDirection:(BOOL)resolvesNaturalAlignmentWithBaseWritingDirection NS_SWIFT_NAME(__traitCollection(resolvesNaturalAlignmentWithBaseWritingDirection:)) API_AVAILABLE(ios(26.0), macCatalyst(26.0));
+@property (nonatomic, readonly) BOOL resolvesNaturalAlignmentWithBaseWritingDirection NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(26.0), macCatalyst(26.0));
 + (UITraitCollection *)traitCollectionWithSystemPrefersReducedResourceUsage:(BOOL)systemPrefersReducedResourceUsage NS_SWIFT_NAME(__traitCollection(systemPrefersReducedResourceUsage:)) API_AVAILABLE(ios(27.0), macCatalyst(27.0));
 @property (nonatomic, readonly) BOOL systemPrefersReducedResourceUsage NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(27.0), macCatalyst(27.0));
 
 /// A collection of the values a block sets.
-+ (UITraitCollection *)traitCollectionWithTraits:(NS_NOESCAPE UITraitMutations)mutations NS_SWIFT_NAME(traitCollection(mutations:)) API_AVAILABLE(ios(17.0), macCatalyst(17.0));
++ (UITraitCollection *)traitCollectionWithTraits:(NS_NOESCAPE UITraitMutations)mutations NS_SWIFT_NAME(__traitCollection(mutations:)) API_AVAILABLE(ios(17.0), macCatalyst(17.0));
 /// A copy with the values a block sets laid over this one's.
-- (UITraitCollection *)traitCollectionByModifyingTraits:(NS_NOESCAPE UITraitMutations)mutations API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+- (UITraitCollection *)traitCollectionByModifyingTraits:(NS_NOESCAPE UITraitMutations)mutations NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), macCatalyst(17.0));
 /// Collections of one value of any trait, copies with one value replaced,
 /// and the value of any trait.
-+ (UITraitCollection *)traitCollectionWithCGFloatValue:(CGFloat)value forTrait:(UICGFloatTrait)trait NS_SWIFT_NAME(traitCollection(cgFloatValue:forTrait:)) API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-- (UITraitCollection *)traitCollectionByReplacingCGFloatValue:(CGFloat)value forTrait:(UICGFloatTrait)trait API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-- (CGFloat)valueForCGFloatTrait:(UICGFloatTrait)trait API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-+ (UITraitCollection *)traitCollectionWithNSIntegerValue:(NSInteger)value forTrait:(UINSIntegerTrait)trait NS_SWIFT_NAME(traitCollection(nsIntegerValue:forTrait:)) API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-- (UITraitCollection *)traitCollectionByReplacingNSIntegerValue:(NSInteger)value forTrait:(UINSIntegerTrait)trait API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-- (NSInteger)valueForNSIntegerTrait:(UINSIntegerTrait)trait API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-+ (UITraitCollection *)traitCollectionWithObject:(nullable id<NSObject>)object forTrait:(UIObjectTrait)trait NS_SWIFT_NAME(traitCollection(object:forTrait:)) API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-- (UITraitCollection *)traitCollectionByReplacingObject:(nullable id<NSObject>)object forTrait:(UIObjectTrait)trait API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-- (nullable __kindof id<NSObject>)objectForTrait:(UIObjectTrait)trait API_AVAILABLE(ios(17.0), macCatalyst(17.0));
++ (UITraitCollection *)traitCollectionWithCGFloatValue:(CGFloat)value forTrait:(UICGFloatTrait)trait NS_SWIFT_NAME(__traitCollection(cgFloatValue:forTrait:)) API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+- (UITraitCollection *)traitCollectionByReplacingCGFloatValue:(CGFloat)value forTrait:(UICGFloatTrait)trait NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+- (CGFloat)valueForCGFloatTrait:(UICGFloatTrait)trait NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), macCatalyst(17.0));
++ (UITraitCollection *)traitCollectionWithNSIntegerValue:(NSInteger)value forTrait:(UINSIntegerTrait)trait NS_SWIFT_NAME(__traitCollection(nsIntegerValue:forTrait:)) API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+- (UITraitCollection *)traitCollectionByReplacingNSIntegerValue:(NSInteger)value forTrait:(UINSIntegerTrait)trait NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+- (NSInteger)valueForNSIntegerTrait:(UINSIntegerTrait)trait NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), macCatalyst(17.0));
++ (UITraitCollection *)traitCollectionWithObject:(nullable id<NSObject>)object forTrait:(UIObjectTrait)trait NS_SWIFT_NAME(__traitCollection(object:forTrait:)) API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+- (UITraitCollection *)traitCollectionByReplacingObject:(nullable id<NSObject>)object forTrait:(UIObjectTrait)trait NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+- (nullable __kindof id<NSObject>)objectForTrait:(UIObjectTrait)trait NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), macCatalyst(17.0));
 /// The traits whose values differ from another collection's.
-- (NSSet<UITrait> *)changedTraitsFromTraitCollection:(nullable UITraitCollection *)traitCollection API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+- (NSSet<UITrait> *)changedTraitsFromTraitCollection:(nullable UITraitCollection *)traitCollection NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), macCatalyst(17.0));
 /// The built-in traits that can change how colors look, and which image an asset gives.
-@property (nonatomic, readonly, class) NSArray<UITrait> *systemTraitsAffectingColorAppearance API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-@property (nonatomic, readonly, class) NSArray<UITrait> *systemTraitsAffectingImageLookup API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+@property (nonatomic, readonly, class) NSArray<UITrait> *systemTraitsAffectingColorAppearance NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+@property (nonatomic, readonly, class) NSArray<UITrait> *systemTraitsAffectingImageLookup NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), macCatalyst(17.0));
 
 /// The collection dynamic colors and images resolve against on this thread.
 @property (class, nonatomic, strong) UITraitCollection *currentTraitCollection NS_SWIFT_NAME(current) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
@@ -305,6 +330,7 @@ typedef void (^UITraitChangeHandler)(__kindof id<UITraitEnvironment> traitEnviro
 /// The trait values an environment sets for itself and what it contains.
 NS_SWIFT_UI_ACTOR
 API_AVAILABLE(ios(17.0), macCatalyst(17.0))
+NS_REFINED_FOR_SWIFT
 @protocol UITraitOverrides <UIMutableTraits>
 /// Whether a value is set for the trait.
 - (BOOL)containsTrait:(UITrait)trait API_AVAILABLE(ios(17.0), macCatalyst(17.0));
@@ -315,6 +341,7 @@ API_AVAILABLE(ios(17.0), macCatalyst(17.0))
 /// An object that calls back when some of its traits change.
 NS_SWIFT_UI_ACTOR
 API_AVAILABLE(ios(17.0), macCatalyst(17.0))
+NS_REFINED_FOR_SWIFT
 @protocol UITraitChangeObservable
 /// Calls a block, a target's action, or the object's own action, after any
 /// of the traits changes.
