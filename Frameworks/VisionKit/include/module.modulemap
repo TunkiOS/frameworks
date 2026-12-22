@@ -1,0 +1,5 @@
+module VisionKit {
+    umbrella "VisionKit"
+    export *
+    module * { export * }
+}
