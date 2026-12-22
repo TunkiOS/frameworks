@@ -30,7 +30,9 @@ enum {
 /// Called when an iPod comes or goes.
 typedef void (*iPodCallback)(iPodRef _Nullable iPod, int event, CFTypeRef _Nullable information, void *_Nullable context);
 
+/// The Core Foundation type of `iPodRef`.
 IPOD_EXPORT CFTypeID iPodGetTypeID(void);
+/// The Core Foundation type of `iPodPreferenceRef`.
 IPOD_EXPORT CFTypeID iPodPreferenceGetTypeID(void);
 
 /// Asks for calls on a run loop. No events are sent yet.
