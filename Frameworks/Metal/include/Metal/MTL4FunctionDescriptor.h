@@ -8,6 +8,7 @@
 extern "C" {
 #endif
 
+/// For the newer commands: describes a function.
 __attribute__((visibility("default"))) API_AVAILABLE(macos(26.0), ios(26.0))
 @interface MTL4FunctionDescriptor : NSObject <NSCopying>
 @end
