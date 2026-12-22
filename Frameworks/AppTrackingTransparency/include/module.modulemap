@@ -1,0 +1,5 @@
+module AppTrackingTransparency {
+    umbrella header "AppTrackingTransparency/AppTrackingTransparency.h"
+    export *
+    module * { export * }
+}
