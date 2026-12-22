@@ -23,6 +23,11 @@ its headers. This one is built for x86_64 and arm64, with headers of its own.
   selecting and editing with the mouse, keys, menus and pasteboard, undo, bindings and
   archiving, those of nib files from Mac OS X 10.3 to 10.5 too.
 - The movie layer (`QTMovieLayer`).
+- Export sessions (`QTExportSession`, `QTExportOptions`): the ten ways to export, in the
+  background, with progress and cancelling.
+- Compression options (`QTCompressionOptions`): what each is and is called, for H.264 and
+  sound. Only capture would use them.
+- The modernizer (`QTMovieModernizer`), to H.264 and ProRes 422.
 
 The logic is in `QTKitPrivate`, which builds and is tested on Linux.
 
@@ -42,8 +47,8 @@ QTKit out and need none of it.
 
 ## What does not
 
-- **Export sessions, compression options and the modernizer** are declared, and each member stops the program when it is called. They are in `Sources/*Placeholders.m`.
-- **Capture** (`QTCapture…`) is the same, and is not planned.
+- **Capture** (`QTCapture…`) is declared, and each member stops the program when it is called.
+  They are in `Sources/*Placeholders.m`. It is not planned.
 - **Exports without a declaration**: 311 symbols and 30 classes that the system's library
   exports but no header declares, in `Sources/Undeclared.m`. The constants have the values
   observed in the system's library on macOS 27. Seven that it leaves without a value are
@@ -71,6 +76,16 @@ Of the movie view, these are left out:
 - Movies aren't dragged to or from the view.
 - The view doesn't take part in text input or accessibility beyond what any `NSView` does.
 
+Of exports and the modernizer:
+
+- There is no encoder for ProRes 4444, so a file whose picture has to be converted to it
+  fails with an error. No other format is written in its place.
+- The modernizer says that files with old codecs the engine has no decoder for need it
+  (Cinepak, Sorenson Video, Animation, Graphics, DV and uncompressed video, IMA 4:1 and
+  µ-law sound, and others), and then fails to convert them.
+- The compression options for MPEG-4 and Apple Intermediate Codec video are not listed, as
+  64-bit programs never had them.
+
 ## Choices
 
 Where nothing says what a function does, and the system's no longer answers:
@@ -84,6 +99,15 @@ Where nothing says what a function does, and the system's no longer answers:
   Files and memory are read before the initializer returns, unless they ask otherwise.
 - `movieFileTypes:` lists the files the engine opens, not all those QuickTime did.
 - An archived movie is the file it would be saved as.
+- What each way to export makes, its size, frame rate, codecs and bit rate, is close to what
+  AV Foundation's preset of the same name makes on macOS 27. No picture is made larger.
+- An export or a modernizer never replaces a file that is there: that is an error.
+- An export is of the movie as it was when its session was made. The delegate is told on the
+  main thread, and hears of no progress after a cancel.
+- A session exports once. One that is cancelled first never starts, and waiting for one that
+  was not started gives an error.
+- A modernizer works once, and calls its handler on a thread of its own. It converts only the
+  tracks AV Foundation doesn't play, by what it answered for each codec on macOS 27.
 - `dataRefData` of a reference to memory is that memory's contents.
 - `controllerBarHeight` is 16, and 0 while the bar is hidden.
 - An edit needs both the movie and the view to be editable. Only a movie that isn't raises the
