@@ -55,7 +55,7 @@ API_AVAILABLE(macos(10.12), ios(10.0), tvos(10.0), watchos(3.0))
 @property (assign) CKShareParticipantType type API_OBSOLETED("No longer supported.", ios(10.0, 12.0, 26.0), macos(10.12, 10.14, 26.0), tvos(10.0, 12.0, 26.0), watchos(3.0, 5.0, 26.0));
 @property (readonly, assign) CKShareParticipantAcceptanceStatus acceptanceStatus;
 @property (assign) CKShareParticipantPermission permission;
-@property (readonly, copy) NSString *participantID __attribute__((swift_private)) API_AVAILABLE(ios(10.0), macos(10.12), tvos(10.0), watchos(3.0));
+@property (readonly, copy) NSString *_Nonnull participantID __attribute__((swift_private)) API_AVAILABLE(ios(10.0), macos(10.12), tvos(10.0), watchos(3.0));
 @property (readonly, assign, nonatomic) BOOL isApprovedRequester API_AVAILABLE(ios(26.0), macos(26.0), tvos(26.0), watchos(26.0), visionos(26.0));
 @property (readonly, copy, nonatomic, nullable) NSDate *dateAddedToShare API_AVAILABLE(ios(26.0), macos(26.0), tvos(26.0), watchos(26.0), visionos(26.0));
 + (nonnull instancetype)oneTimeURLParticipant __attribute__((swift_name("oneTimeURLParticipant()"))) API_AVAILABLE(macos(15.0), ios(18.0), tvos(18.0), watchos(11.0), visionos(2.0));
