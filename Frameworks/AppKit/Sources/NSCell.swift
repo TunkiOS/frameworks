@@ -771,6 +771,10 @@ extension NSCell {
         cellTag = 0
         applyArchivedCellState(coder)
     }
+    /// Archives the cell: its flags, contents, font, formatter, tag, action, target and control view.
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
+        encodeArchivedCellState(coder)
+    }
     // MARK: Older interfaces
 
     /// A run of the bullet character as long as the string, in UTF-16 units.
