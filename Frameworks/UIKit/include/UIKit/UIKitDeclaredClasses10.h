@@ -13,23 +13,23 @@
 @property (nonatomic) NSUInteger preferredResultOptions;
 @property (nonatomic, readonly) NSUInteger resultOptions;
 @property (nonatomic, readonly) NSInteger state;
-- (void)cancelTextAnimationsWithIdentifiers:(id)a0;
+- (void)cancelTextAnimationsWithIdentifiers:(id)a0 NS_SWIFT_NAME(cancelTextAnimations(identifiers:));
 - (id)initWithDelegate:(id)a0;
 - (BOOL)showGrammarPresentationForRange:(NSRange)a0 inContext:(id)a1;
-- (id)startTextAnimation:(NSInteger)a0 forRange:(NSRange)a1 inContext:(id)a2 writingDirection:(NSInteger)a3;
+- (id)startTextAnimation:(NSInteger)a0 forRange:(NSRange)a1 inContext:(id)a2 writingDirection:(NSInteger)a3 NS_SWIFT_NAME(startTextAnimation(_:for:in:writingDirection:));
 - (void)stopWritingTools;
-- (void)updateForReflowedTextInContextWithIdentifier:(id)a0;
-- (void)updateRange:(NSRange)a0 withText:(id)a1 reason:(NSInteger)a2 forContextWithIdentifier:(id)a3;
+- (void)updateForReflowedTextInContextWithIdentifier:(id)a0 NS_SWIFT_NAME(updateForReflowedTextInContextWithIdentifier(_:));
+- (void)updateRange:(NSRange)a0 withText:(id)a1 reason:(NSInteger)a2 forContextWithIdentifier:(id)a3 NS_SWIFT_NAME(updateRange(_:with:reason:forContextWithIdentifier:));
 @end
 
-@interface UIWritingToolsCoordinatorAnimationParameters : NSObject
+NS_SWIFT_NAME(UIWritingToolsCoordinator.AnimationParameters) @interface UIWritingToolsCoordinatorAnimationParameters : NSObject
 @property (copy, nonatomic) void (^completionHandler)(void);
 @property (nonatomic, readonly) double delay;
 @property (nonatomic, readonly) double duration;
 @property (copy, nonatomic) void (^progressHandler)(void);
 @end
 
-@interface UIWritingToolsCoordinatorContext : NSObject
+NS_SWIFT_NAME(UIWritingToolsCoordinator.Context) @interface UIWritingToolsCoordinatorContext : NSObject
 @property (copy, nonatomic, readonly) NSAttributedString *attributedString;
 @property (nonatomic, readonly, strong) NSUUID *identifier;
 @property (nonatomic, readonly) NSRange range;
@@ -37,25 +37,25 @@
 - (id)initWithAttributedString:(id)a0 range:(NSRange)a1;
 @end
 
-@interface UIZoomTransitionAlignmentRectContext : NSObject
+NS_SWIFT_NAME(UIZoomTransitionOptions.AlignmentRectContext) @interface UIZoomTransitionAlignmentRectContext : NSObject
 @property (nonatomic, readonly) UIView *sourceView;
 @property (nonatomic, readonly) UIViewController *zoomedViewController;
 @end
 
-@interface UIZoomTransitionInteractionContext : NSObject
+NS_SWIFT_NAME(UIZoomTransitionOptions.InteractionContext) @interface UIZoomTransitionInteractionContext : NSObject
 @property (nonatomic, readonly) CGPoint location;
 @property (nonatomic, readonly) CGVector velocity;
 @property (nonatomic, readonly) BOOL willBegin;
 @end
 
-@interface UIZoomTransitionOptions : NSObject <NSCopying>
-@property (copy, nonatomic) void (^alignmentRectProvider)(void);
+NS_SWIFT_NAME(UIViewControllerTransition.ZoomOptions) @interface UIZoomTransitionOptions : NSObject <NSCopying>
+@property (copy, nonatomic) void (^alignmentRectProvider)(void) NS_REFINED_FOR_SWIFT;
 @property (nonatomic, strong) UIColor *dimmingColor;
 @property (nonatomic, strong) UIBlurEffect *dimmingVisualEffect;
 @property (copy, nonatomic) void (^interactiveDismissShouldBegin)(void);
 @end
 
-@interface UIZoomTransitionSourceViewProviderContext : NSObject
+NS_SWIFT_NAME(UIViewControllerTransition.ZoomSourceViewProviderContext) @interface UIZoomTransitionSourceViewProviderContext : NSObject
 @property (nonatomic, readonly, strong) UIViewController *sourceViewController;
 @property (nonatomic, readonly, strong) UIViewController *zoomedViewController;
 @end
