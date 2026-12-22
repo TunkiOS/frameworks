@@ -1,0 +1,684 @@
+import Foundation
+import CoreGraphics
+import UIKitPrivate
+
+// A text view keeps its text in a text storage laid out in a text container,
+// by TextKit 2's layout manager until something asks for TextKit 1's, which
+// it then keeps (TextKit 2's layout manager here is itself built on a
+// layout manager of TextKit 1, which the view goes on using). Edits go
+// through the editing model of TextInputSupport.swift and are applied to the
+// storage. The container sits inside the content, inset by the container
+// inset, and follows the view's width. The defaults were read from the
+// system's text view on Mac Catalyst 27.0 and are pinned by TextFieldTests.
+
+/// A text view's values, in an object of their own.
+final class TextViewValues {
+    var storage = NSTextStorage()
+    var container = NSTextContainer(size: .zero)
+    var contentStorage: NSTextContentStorage?
+    var textLayoutManager: NSTextLayoutManager?
+    var font: UIFont?
+    var textColor: UIColor? = LabelValues.defaultColor
+    var alignment = NSTextAlignment.natural
+    var editable = true
+    var selectable = true
+    var allowsEditingTextAttributes = false
+    var typingAttributes: [NSAttributedString.Key: Any]?
+    var inputView: UIView?
+    var inputAccessoryView: UIView?
+    var clearsOnInsertion = false
+    var inset = UIEdgeInsets(top: 8, left: 0, bottom: 8, right: 0)
+    var linkAttributes: [NSAttributedString.Key: Any]?
+    var standardScaling = false
+    var borderStyle = UITextView.BorderStyle.none
+    var editing = false
+
+    /// The link attributes a view starts with: the link color.
+    static var defaultLinkAttributes: [NSAttributedString.Key: Any] { [.foregroundColor: UIColor.systemBlue] }
+}
+
+@objc @implementation
+extension UITextView {
+    @nonobjc final let textView = TextViewValues()
+    @nonobjc final let input = TextInputValues()
+
+    /// Reading from an archive is not written yet; this stops the program with a message.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        fatalError("UIKit: UITextView initWithCoder: is declared but has no implementation yet")
+    }
+
+    /// Makes an empty text view with an empty frame.
+    @objc override convenience init() {
+        self.init(frame: .zero, textContainer: nil)
+    }
+
+    /// Makes an empty text view at a frame, on TextKit 2.
+    @objc(initWithFrame:) override convenience init(frame: CGRect) {
+        self.init(frame: frame, textContainer: nil)
+    }
+
+    /// Makes a text view in a container: a container with a layout manager brings its text storage and keeps
+    /// TextKit 1; with none the view makes a container as wide as the frame, and TextKit 2's layout manager.
+    /// QUIRK: the container made is as wide as the frame and as tall as can be, follows the view's width, and leaves 5 points of padding; observed through the public API on Mac Catalyst 27.0, pinned by TextFieldTests.
+    @objc(initWithFrame:textContainer:) init(frame: CGRect, textContainer: NSTextContainer?) {
+        super.init(frame: frame)
+        if let textContainer, let layoutManager = textContainer.layoutManager {
+            textView.container = textContainer
+            if let storage = layoutManager.textStorage { textView.storage = storage } else { textView.storage.addLayoutManager(layoutManager) }
+        } else {
+            textView.storage.leavesFontsUnset = true
+            let container = textContainer ?? NSTextContainer(size: CGSize(width: frame.width, height: .greatestFiniteMagnitude))
+            container.widthTracksTextView = true
+            textView.container = container
+            let contentStorage = NSTextContentStorage()
+            let textLayoutManager = NSTextLayoutManager()
+            contentStorage.addTextLayoutManager(textLayoutManager)
+            textLayoutManager.textContainer = container
+            contentStorage.textStorage = textView.storage
+            textView.contentStorage = contentStorage
+            textView.textLayoutManager = textLayoutManager
+        }
+        input.editing.setText(textView.storage.string)
+        input.editing.select(TextSpan(location: 0, length: 0))
+        backgroundColor = UIColor.perform(NSSelectorFromString("systemBackgroundColor"))?.takeUnretainedValue() as? UIColor ?? .white
+    }
+
+    // MARK: Text
+
+    /// The text; setting it puts the insertion point at its end, and setting nil empties it.
+    /// QUIRK: the new text takes the view's color, and its font only when one was set; the storage a text view makes leaves characters without a font, unlike a storage made alone; observed through the public API on Mac Catalyst 27.0, pinned by TextFieldTests.
+    @objc var text: String! {
+        get { textView.storage.string }
+        set { setContent(NSAttributedString(string: newValue ?? "", attributes: baseAttributes())) }
+    }
+
+    /// The text's font, or nil for TextKit's default; setting one sets it over the whole text.
+    @objc var font: UIFont? {
+        get { textView.font }
+        set {
+            textView.font = newValue
+            applyToAll(.font, newValue)
+        }
+    }
+
+    /// The text's color; setting it sets it over the whole text.
+    @objc var textColor: UIColor? {
+        get { textView.textColor }
+        set {
+            textView.textColor = newValue
+            applyToAll(.foregroundColor, newValue)
+        }
+    }
+
+    /// How the text lines up across the view; setting it sets the paragraph style over the whole text.
+    @objc var textAlignment: NSTextAlignment {
+        get { textView.alignment }
+        set {
+            textView.alignment = newValue
+            let style = NSMutableParagraphStyle()
+            style.alignment = newValue
+            applyToAll(.paragraphStyle, style)
+        }
+    }
+
+    /// The selection as a range of characters.
+    @objc var selectedRange: NSRange {
+        get { NSRange(location: input.editing.selection.location, length: input.editing.selection.length) }
+        set {
+            input.editing.select(TextSpan(location: newValue.location, length: newValue.length))
+            setNeedsDisplay()
+        }
+    }
+
+    /// The selection as ranges of characters; one range holds it all, and an empty list leaves an insertion point at the selection's end.
+    @objc(selectedRanges) var __selectedRanges: [NSValue] {
+        get { [NSValue(range: selectedRange)] }
+        set {
+            let ranges = newValue.map(\.rangeValue)
+            guard let first = ranges.map(\.location).min(), let last = ranges.map({ $0.location + $0.length }).max() else {
+                selectedRange = NSRange(location: input.editing.selection.end, length: 0)
+                return
+            }
+            selectedRange = NSRange(location: first, length: last - first)
+        }
+    }
+
+    /// Whether the text can be changed.
+    @objc(isEditable) final func editableGetter() -> Bool { textView.editable }
+    @objc(editable) var isEditable: Bool {
+        get { textView.editable }
+        set {
+            textView.editable = newValue
+            if !newValue, textView.editing { _ = resignFirstResponder() }
+        }
+    }
+
+    /// Whether the text can be selected.
+    @objc(isSelectable) final func selectableGetter() -> Bool { textView.selectable }
+    @objc(selectable) var isSelectable: Bool {
+        get { textView.selectable }
+        set { textView.selectable = newValue }
+    }
+
+    /// Whether styling the text while editing is allowed.
+    @objc var allowsEditingTextAttributes: Bool {
+        get { textView.allowsEditingTextAttributes }
+        set { textView.allowsEditingTextAttributes = newValue }
+    }
+
+    /// The text with its attributes; setting it puts the insertion point at its end, and setting nil empties it.
+    @objc var attributedText: NSAttributedString! {
+        get { NSAttributedString(attributedString: textView.storage) }
+        set { setContent(newValue ?? NSAttributedString()) }
+    }
+
+    /// The attributes typed text takes.
+    /// QUIRK: by default only the view's color, and its font when one was set; observed through the public API on Mac Catalyst 27.0, pinned by TextFieldTests.
+    @objc var typingAttributes: [NSAttributedString.Key: Any] {
+        get { textView.typingAttributes ?? baseAttributes() }
+        set { textView.typingAttributes = newValue }
+    }
+
+    /// Scrolls so the characters of a range are on screen.
+    @objc(scrollRangeToVisible:) func scrollRangeToVisible(_ range: NSRange) {
+        let layoutManager = drawingLayoutManager
+        let glyphs = layoutManager.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
+        let rect = layoutManager.boundingRect(forGlyphRange: glyphs, in: textView.container)
+        scrollRectToVisible(rect.offsetBy(dx: textView.inset.left, dy: textView.inset.top), animated: false)
+    }
+
+    /// A view shown in place of the keyboard while the text is edited.
+    @objc public override var inputView: UIView? {
+        get { textView.inputView }
+        set { textView.inputView = newValue }
+    }
+
+    /// A view shown above the keyboard while the text is edited.
+    @objc public override var inputAccessoryView: UIView? {
+        get { textView.inputAccessoryView }
+        set { textView.inputAccessoryView = newValue }
+    }
+
+    /// Whether typing replaces the whole text.
+    @objc var clearsOnInsertion: Bool {
+        get { textView.clearsOnInsertion }
+        set { textView.clearsOnInsertion = newValue }
+    }
+
+    /// The container the text is laid out in.
+    @objc var textContainer: NSTextContainer { textView.container }
+
+    /// Space between the content's edges and the container.
+    /// QUIRK: eight points above and below and none at the sides; observed through the public API on Mac Catalyst 27.0, pinned by TextFieldTests.
+    @objc var textContainerInset: UIEdgeInsets {
+        get { textView.inset }
+        set {
+            textView.inset = newValue
+            setNeedsLayout()
+            setNeedsDisplay()
+        }
+    }
+
+    /// TextKit 2's layout manager, or nil once TextKit 1's has been asked for.
+    @objc var textLayoutManager: NSTextLayoutManager? { textView.textLayoutManager }
+
+    /// TextKit 1's layout manager; asking for it leaves TextKit 2 behind for good.
+    /// QUIRK: afterwards the text view has no TextKit 2 layout manager, and the text storage has one layout manager; observed through the public API on Mac Catalyst 27.0, pinned by TextFieldTests.
+    @objc var layoutManager: NSLayoutManager {
+        textView.textLayoutManager = nil
+        textView.contentStorage = nil
+        return drawingLayoutManager
+    }
+
+    /// The text storage.
+    @objc var textStorage: NSTextStorage { textView.storage }
+
+    /// The attributes links are drawn with; setting nil goes back to the link color.
+    @objc var linkTextAttributes: [NSAttributedString.Key: Any]! {
+        get { textView.linkAttributes ?? TextViewValues.defaultLinkAttributes }
+        set { textView.linkAttributes = newValue }
+    }
+
+    /// Whether text is drawn at the standard text scale.
+    @objc var usesStandardTextScaling: Bool {
+        get { textView.standardScaling }
+        set { textView.standardScaling = newValue }
+    }
+
+    /// The frame drawn around the view; none on iOS.
+    @objc var borderStyle: UITextView.BorderStyle {
+        get { textView.borderStyle }
+        set { textView.borderStyle = newValue }
+    }
+
+    // MARK: Layout and drawing
+
+    /// Keeps the container as wide as the view less the insets, when it follows the width, and the content as tall as the text.
+    @objc public override func layoutSubviews() {
+        super.layoutSubviews()
+        let container = textView.container
+        if container.widthTracksTextView {
+            let width = max(bounds.width - textView.inset.left - textView.inset.right, 0)
+            if container.size.width != width { container.size = CGSize(width: width, height: container.size.height) }
+        }
+        updateContentSize()
+    }
+
+    /// The text's width and height laid out in a container as wide as the size offered, with the insets.
+    /// QUIRK: an empty text is no wide, and one line high; observed through the public API on Mac Catalyst 27.0, pinned by TextFieldTests.
+    @objc(sizeThatFits:) public override func sizeThatFits(_ size: CGSize) -> CGSize {
+        let inset = textView.inset
+        let storage = NSTextStorage(attributedString: textView.storage)
+        let layoutManager = NSLayoutManager()
+        let container = NSTextContainer(size: CGSize(width: max(size.width - inset.left - inset.right, 0), height: .greatestFiniteMagnitude))
+        container.lineFragmentPadding = textView.container.lineFragmentPadding
+        layoutManager.addTextContainer(container)
+        storage.addLayoutManager(layoutManager)
+        if storage.length == 0 {
+            storage.setAttributedString(NSAttributedString(string: " ", attributes: typingAttributes))
+            let height = layoutManager.usedRect(for: container).height
+            return CGSize(width: 0, height: (height + inset.top + inset.bottom).rounded(.up))
+        }
+        let used = layoutManager.usedRect(for: container)
+        return CGSize(width: ((used.width + inset.left + inset.right) * 2).rounded(.up) / 2,
+                      height: (used.height + inset.top + inset.bottom).rounded(.up))
+    }
+
+    /// Draws the text's backgrounds and glyphs inside the insets.
+    @objc(drawRect:) public override func draw(_ rect: CGRect) {
+        let layoutManager = drawingLayoutManager
+        let glyphs = layoutManager.glyphRange(for: textView.container)
+        let origin = CGPoint(x: textView.inset.left, y: textView.inset.top)
+        layoutManager.drawBackground(forGlyphRange: glyphs, at: origin)
+        layoutManager.drawGlyphs(forGlyphRange: glyphs, at: origin)
+    }
+
+    // MARK: Editing
+
+    /// A text view that can be edited or selected takes first responder.
+    @objc public override var canBecomeFirstResponder: Bool { textView.editable || textView.selectable }
+
+    /// Begins editing when the view is editable and the delegate agrees; the delegate and the observers of the
+    /// notification hear of it.
+    @objc public override func becomeFirstResponder() -> Bool {
+        if isFirstResponder { return true }
+        guard canBecomeFirstResponder else { return false }
+        if textView.editable, !(delegate?.textViewShouldBeginEditing?(self) ?? true) { return false }
+        guard super.becomeFirstResponder() else { return false }
+        if textView.editable {
+            textView.editing = true
+            delegate?.textViewDidBeginEditing?(self)
+            NotificationCenter.default.post(name: UITextView.textDidBeginEditingNotification, object: self)
+        }
+        return true
+    }
+
+    /// Ends editing, if the delegate agrees; the delegate and the observers of the notification hear of it.
+    @objc public override func resignFirstResponder() -> Bool {
+        guard textView.editing else { return super.resignFirstResponder() }
+        guard delegate?.textViewShouldEndEditing?(self) ?? true, super.resignFirstResponder() else { return false }
+        textView.editing = false
+        input.editing.unmarkText()
+        delegate?.textViewDidEndEditing?(self)
+        NotificationCenter.default.post(name: UITextView.textDidEndEditingNotification, object: self)
+        return true
+    }
+
+    // MARK: UIKeyInput
+
+    /// Whether there is any text.
+    @objc var hasText: Bool { textView.storage.length > 0 }
+
+    /// Types text, line breaks included, in place of the marked text or the selection.
+    @objc(insertText:) func insertText(_ text: String) {
+        let target = input.editing.marked ?? input.editing.selection
+        guard mayChange(target, to: text) else { return }
+        apply(input.editing.insert(text))
+    }
+
+    /// Deletes the selection, or the character before the insertion point.
+    @objc func deleteBackward() {
+        let target: TextSpan?
+        if let mark = input.editing.marked {
+            target = mark.isEmpty ? input.editing.characterSpan(extending: mark.location, forward: false) : mark
+        } else {
+            let selection = input.editing.selection
+            target = selection.isEmpty ? input.editing.characterSpan(extending: selection.location, forward: false) : selection
+        }
+        guard let target, !target.isEmpty, mayChange(target, to: "") else { return }
+        if let change = input.editing.deleteBackward() { apply(change) }
+    }
+
+    // MARK: UITextInput
+
+    /// The text of a range.
+    @objc(textInRange:) func text(in range: UITextRange) -> String? {
+        input.span(range).map { input.editing.text(in: $0) }
+    }
+
+    /// Replaces the text of a range.
+    @objc(replaceRange:withText:) func replace(_ range: UITextRange, withText text: String) {
+        guard let span = input.span(range) else { return }
+        apply(input.editing.replace(span, with: text))
+    }
+
+    /// The selection.
+    @objc var selectedTextRange: UITextRange? {
+        get { TextSpanRange(input.editing.selection) }
+        set {
+            guard let newValue, let span = input.span(newValue) else { return }
+            input.editing.select(span)
+            delegate?.textViewDidChangeSelection?(self)
+            setNeedsDisplay()
+        }
+    }
+
+    /// The marked text's range, or nil when nothing is marked.
+    @objc var markedTextRange: UITextRange? { input.editing.marked.map(TextSpanRange.init) }
+
+    /// The attributes marked text is drawn with.
+    @objc var markedTextStyle: [NSAttributedString.Key: Any]? {
+        get { input.markedTextStyle }
+        set { input.markedTextStyle = newValue }
+    }
+
+    /// Puts marked text in place of the marked text or the selection.
+    @objc(setMarkedText:selectedRange:) func setMarkedText(_ markedText: String?, selectedRange: NSRange) {
+        apply(input.editing.setMarkedText(markedText ?? "", selectedRange: TextSpan(location: selectedRange.location, length: selectedRange.length)))
+    }
+
+    /// Keeps the marked text as ordinary text.
+    @objc func unmarkText() {
+        input.editing.unmarkText()
+        setNeedsDisplay()
+    }
+
+    /// The start of the text.
+    @objc var beginningOfDocument: UITextPosition { TextOffsetPosition(0) }
+
+    /// The end of the text.
+    @objc var endOfDocument: UITextPosition { TextOffsetPosition(input.editing.length) }
+
+    /// The range between two positions.
+    @objc(textRangeFromPosition:toPosition:) func textRange(from fromPosition: UITextPosition, to toPosition: UITextPosition) -> UITextRange? {
+        input.range(from: fromPosition, to: toPosition)
+    }
+
+    /// The position a number of UTF-16 units away.
+    @objc(positionFromPosition:offset:) func position(from position: UITextPosition, offset: Int) -> UITextPosition? {
+        input.position(position, offsetBy: offset)
+    }
+
+    /// The position a number of units away in a direction; up and down move by line.
+    @objc(positionFromPosition:inDirection:offset:) func position(from position: UITextPosition, in direction: UITextLayoutDirection, offset: Int) -> UITextPosition? {
+        guard direction == .up || direction == .down, let start = input.offset(position) else {
+            return input.position(position, in: direction, offset: offset)
+        }
+        var point = caretRect(for: TextOffsetPosition(start)).origin
+        let line = caretRect(for: TextOffsetPosition(start)).height
+        point.y += (direction == .down ? 1 : -1) * line * CGFloat(offset) + line / 2
+        return closestPosition(to: point)
+    }
+
+    /// The order of two positions.
+    @objc(comparePosition:toPosition:) func compare(_ position: UITextPosition, to other: UITextPosition) -> ComparisonResult {
+        input.compare(position, other)
+    }
+
+    /// The number of UTF-16 units between two positions.
+    @objc(offsetFromPosition:toPosition:) func offset(from: UITextPosition, to toPosition: UITextPosition) -> Int {
+        (input.offset(toPosition) ?? 0) - (input.offset(from) ?? 0)
+    }
+
+    /// The object told before and after the text or selection changes, not retained.
+    @objc weak var inputDelegate: (any UITextInputDelegate)? {
+        get { input.inputDelegate }
+        set { input.inputDelegate = newValue }
+    }
+
+    /// A string tokenizer over the view's text.
+    @objc var tokenizer: any UITextInputTokenizer { input.tokenizer(for: self) }
+
+    /// The end of a range in a direction.
+    @objc(positionWithinRange:farthestInDirection:) func position(within range: UITextRange, farthestIn direction: UITextLayoutDirection) -> UITextPosition? {
+        input.farthest(in: range, direction: direction)
+    }
+
+    /// The character next to a position in a direction.
+    @objc(characterRangeByExtendingPosition:inDirection:) func characterRange(byExtending position: UITextPosition, in direction: UITextLayoutDirection) -> UITextRange? {
+        input.characterRange(extending: position, direction: direction)
+    }
+
+    /// Text runs left to right.
+    @objc(baseWritingDirectionForPosition:inDirection:) func baseWritingDirection(for position: UITextPosition, in direction: UITextStorageDirection) -> NSWritingDirection {
+        .leftToRight
+    }
+
+    /// The writing direction is not kept; text runs left to right.
+    @objc(setBaseWritingDirection:forRange:) func setBaseWritingDirection(_ writingDirection: NSWritingDirection, for range: UITextRange) {}
+
+    /// The rectangle of the part of a range on its first line.
+    @objc(firstRectForRange:) func firstRect(for range: UITextRange) -> CGRect {
+        guard let span = input.span(range) else { return .null }
+        return lineRects(span).first ?? caretRect(for: TextOffsetPosition(span.location))
+    }
+
+    /// A two-point bar the line's height at a position.
+    @objc(caretRectForPosition:) func caretRect(for position: UITextPosition) -> CGRect {
+        let at = input.offset(position) ?? 0
+        let layoutManager = drawingLayoutManager
+        let length = textView.storage.length
+        var line: CGRect
+        var x: CGFloat
+        if at < length {
+            let glyph = layoutManager.glyphIndexForCharacter(at: UInt(at))
+            line = layoutManager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
+            x = line.minX + layoutManager.location(forGlyphAt: glyph).x
+        } else if length > 0, !layoutManager.extraLineFragmentRect.isEmpty || isLineBreak(at: length - 1) {
+            line = layoutManager.extraLineFragmentRect
+            x = line.minX + textView.container.lineFragmentPadding
+        } else if length > 0 {
+            let glyph = layoutManager.glyphIndexForCharacter(at: UInt(length - 1))
+            line = layoutManager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
+            x = layoutManager.boundingRect(forGlyphRange: NSRange(location: Int(glyph), length: 1), in: textView.container).maxX
+        } else {
+            let height = (textView.font ?? textKitDefaultFont()).lineHeight
+            line = CGRect(x: 0, y: 0, width: textView.container.size.width, height: height)
+            x = textView.container.lineFragmentPadding
+        }
+        return CGRect(x: x + textView.inset.left, y: line.minY + textView.inset.top, width: 2, height: line.height)
+    }
+
+    /// One rectangle for the part of a range on each line.
+    @objc(selectionRectsForRange:) func selectionRects(for range: UITextRange) -> [UITextSelectionRect] {
+        guard let span = input.span(range) else { return [] }
+        let rects = lineRects(span)
+        return rects.enumerated().map { TextSelectionBox($1, holdsStart: $0 == 0, holdsEnd: $0 == rects.count - 1) }
+    }
+
+    /// The edge between characters nearest a point.
+    @objc(closestPositionToPoint:) func closestPosition(to point: CGPoint) -> UITextPosition? {
+        let length = textView.storage.length
+        guard length > 0 else { return TextOffsetPosition(0) }
+        let layoutManager = drawingLayoutManager
+        let local = CGPoint(x: point.x - textView.inset.left, y: point.y - textView.inset.top)
+        if local.y >= layoutManager.usedRect(for: textView.container).maxY { return TextOffsetPosition(length) }
+        var fraction: CGFloat = 0
+        let glyph = layoutManager.glyphIndex(for: local, in: textView.container, fractionOfDistanceThroughGlyph: &fraction)
+        var at = Int(layoutManager.characterIndexForGlyph(at: glyph))
+        if fraction > 0.5, !isLineBreak(at: at) { at += 1 }
+        return TextOffsetPosition(min(at, length))
+    }
+
+    /// The edge nearest a point, kept within a range.
+    @objc(closestPositionToPoint:withinRange:) func closestPosition(to point: CGPoint, within range: UITextRange) -> UITextPosition? {
+        guard let span = input.span(range), let at = (closestPosition(to: point) as? TextOffsetPosition)?.offset else { return nil }
+        return TextOffsetPosition(min(max(at, span.location), span.end))
+    }
+
+    /// The character at a point.
+    @objc(characterRangeAtPoint:) func characterRange(at point: CGPoint) -> UITextRange? {
+        guard let position = closestPosition(to: point) else { return nil }
+        return input.characterRange(extending: position, direction: .right)
+    }
+
+    // MARK: UITextInputTraits
+
+    /// How typed words are capitalized.
+    @objc private var autocapitalizationType: UITextAutocapitalizationType {
+        get { input.traits.autocapitalization }
+        set { input.traits.autocapitalization = newValue }
+    }
+
+    /// Whether typed words are corrected.
+    @objc private var autocorrectionType: UITextAutocorrectionType {
+        get { input.traits.autocorrection }
+        set { input.traits.autocorrection = newValue }
+    }
+
+    /// Whether spelling is checked.
+    @objc private var spellCheckingType: UITextSpellCheckingType {
+        get { input.traits.spellChecking }
+        set { input.traits.spellChecking = newValue }
+    }
+
+    /// Whether quotes are turned into typographic ones.
+    @objc private var smartQuotesType: UITextSmartQuotesType {
+        get { input.traits.smartQuotes }
+        set { input.traits.smartQuotes = newValue }
+    }
+
+    /// Whether double hyphens are turned into dashes.
+    @objc private var smartDashesType: UITextSmartDashesType {
+        get { input.traits.smartDashes }
+        set { input.traits.smartDashes = newValue }
+    }
+
+    /// Whether spaces are added and removed around pasted words.
+    @objc private var smartInsertDeleteType: UITextSmartInsertDeleteType {
+        get { input.traits.smartInsertDelete }
+        set { input.traits.smartInsertDelete = newValue }
+    }
+
+    /// The keyboard offered.
+    @objc private var keyboardType: UIKeyboardType {
+        get { input.traits.keyboard }
+        set { input.traits.keyboard = newValue }
+    }
+
+    /// The keyboard's look.
+    @objc private var keyboardAppearance: UIKeyboardAppearance {
+        get { input.traits.appearance }
+        set { input.traits.appearance = newValue }
+    }
+
+    /// The Return key's title.
+    @objc private var returnKeyType: UIReturnKeyType {
+        get { input.traits.returnKey }
+        set { input.traits.returnKey = newValue }
+    }
+
+    /// Whether the Return key is off while there is no text.
+    @objc private var enablesReturnKeyAutomatically: Bool {
+        get { input.traits.enablesReturnKeyAutomatically }
+        set { input.traits.enablesReturnKeyAutomatically = newValue }
+    }
+
+    /// Whether the text is hidden as it is typed.
+    @objc(isSecureTextEntry) private func secureTextEntryGetter() -> Bool { input.traits.secure }
+    @objc(setSecureTextEntry:) private func setSecureTextEntry(_ secure: Bool) { input.traits.secure = secure }
+
+    /// The kind of content expected.
+    @objc private var textContentType: UITextContentType? {
+        get { input.traits.contentType }
+        set { input.traits.contentType = newValue }
+    }
+}
+
+extension UITextView {
+    /// The layout manager that lays the text out: TextKit 1's, or the one inside TextKit 2's.
+    @nonobjc final var drawingLayoutManager: NSLayoutManager {
+        if let layoutManager = textView.container.layoutManager { return layoutManager }
+        let layoutManager = NSLayoutManager()
+        layoutManager.addTextContainer(textView.container)
+        textView.storage.addLayoutManager(layoutManager)
+        return layoutManager
+    }
+
+    /// The view's color, and its font when one was set.
+    @nonobjc final func baseAttributes() -> [NSAttributedString.Key: Any] {
+        var attributes: [NSAttributedString.Key: Any] = [:]
+        if let color = textView.textColor { attributes[.foregroundColor] = color }
+        if let font = textView.font { attributes[.font] = font }
+        return attributes
+    }
+
+    /// Sets an attribute over the whole text, or takes it away for nil.
+    @nonobjc final func applyToAll(_ key: NSAttributedString.Key, _ value: Any?) {
+        let storage = textView.storage
+        let all = NSRange(location: 0, length: storage.length)
+        if let value { storage.addAttribute(key, value: value, range: all) } else { storage.removeAttribute(key, range: all) }
+        textChanged()
+    }
+
+    /// Replaces the whole text; the insertion point goes to its end.
+    @nonobjc final func setContent(_ content: NSAttributedString) {
+        textView.storage.setAttributedString(content)
+        input.editing.setText(content.string)
+        textChanged()
+    }
+
+    /// Whether the character at an offset breaks the line.
+    @nonobjc final func isLineBreak(at offset: Int) -> Bool {
+        guard offset >= 0, offset < textView.storage.length else { return false }
+        let unit = (textView.storage.string as NSString).character(at: offset)
+        return unit == 0x0A || unit == 0x0D || unit == 0x2028 || unit == 0x2029
+    }
+
+    /// The rectangle of a span's part on each line it runs over, in the view's coordinates.
+    @nonobjc final func lineRects(_ span: TextSpan) -> [CGRect] {
+        guard !span.isEmpty else { return [] }
+        let layoutManager = drawingLayoutManager
+        let glyphs = layoutManager.glyphRange(forCharacterRange: NSRange(location: span.location, length: span.length), actualCharacterRange: nil)
+        var rects: [CGRect] = []
+        layoutManager.enumerateLineFragments(forGlyphRange: glyphs) { line, _, container, lineGlyphs, _ in
+            let part = NSIntersectionRange(lineGlyphs, glyphs)
+            guard part.length > 0 else { return }
+            let box = layoutManager.boundingRect(forGlyphRange: part, in: container)
+            rects.append(CGRect(x: box.minX, y: line.minY, width: box.width, height: line.height)
+                .offsetBy(dx: self.textView.inset.left, dy: self.textView.inset.top))
+        }
+        return rects
+    }
+
+    /// Whether the delegate lets a span be replaced; it is asked only while the view is edited.
+    @nonobjc final func mayChange(_ span: TextSpan, to text: String) -> Bool {
+        guard textView.editing else { return true }
+        return delegate?.textView?(self, shouldChangeTextIn: NSRange(location: span.location, length: span.length), replacementText: text) ?? true
+    }
+
+    /// Applies a change of the editing model to the text storage; while editing, the delegate and the observers hear of it.
+    @nonobjc final func apply(_ change: TextChange) {
+        let range = NSRange(location: change.replaced.location, length: change.replaced.length)
+        textView.storage.replaceCharacters(in: range, with: NSAttributedString(string: change.inserted, attributes: typingAttributes))
+        textChanged()
+        if textView.editing {
+            delegate?.textViewDidChangeSelection?(self)
+            delegate?.textViewDidChange?(self)
+            NotificationCenter.default.post(name: UITextView.textDidChangeNotification, object: self)
+        }
+    }
+
+    /// Lays out and draws again after the text changed.
+    @nonobjc final func textChanged() {
+        updateContentSize()
+        setNeedsDisplay()
+    }
+
+    /// Makes the content as wide as the view and as tall as the laid-out text with the insets.
+    @nonobjc final func updateContentSize() {
+        let used = drawingLayoutManager.usedRect(for: textView.container)
+        let size = CGSize(width: bounds.width, height: (used.height + textView.inset.top + textView.inset.bottom).rounded(.up))
+        if contentSize != size { contentSize = size }
+    }
+}
