@@ -41,6 +41,9 @@ default_target=arm64-apple-ios18.0-macabi
 case $name in
     AppKit | Carbon | HIToolbox | QTKit) default_target=arm64-apple-macos15.0 ;;
 esac
+# So does a framework that has headers and placeholders only. For an older macOS, the linker takes some of
+# the frameworks they need by the names they had then.
+[ ! -d "$src/Sources" ] || [ -n "$(find "$src/Sources" -name '*.swift' | head -1)" ] || default_target=arm64-apple-macos26.0
 target=${FRAMEWORK_TARGET:-$default_target}
 # AppKit is a macOS framework that Mac Catalyst processes load as well: the
 # SDK's is one zippered binary for both. Asked for a Catalyst target, it is
@@ -67,6 +70,12 @@ fallback=/System/Library/Frameworks/$name.framework/$name
 if [ "$name" = HIToolbox ]; then
     stub=$sdk/System/Library/Frameworks/Carbon.framework/Frameworks/HIToolbox.framework/HIToolbox.tbd
     fallback=/System/Library/Frameworks/Carbon.framework/Versions/A/Frameworks/HIToolbox.framework/Versions/A/HIToolbox
+fi
+# So do the public subframeworks of the other umbrella frameworks.
+if [ "$platform" = macosx ] && [ ! -f "$stub" ]; then
+    for nested_stub in "$sdk"/System/Library/Frameworks/*.framework/Frameworks/"$name.framework/$name.tbd"; do
+        [ ! -f "$nested_stub" ] || { stub=$nested_stub; break; }
+    done
 fi
 case $target in
 *-macabi)
@@ -214,7 +223,8 @@ fi
 underlying=(-import-underlying-module)
 if [ -d "$src/include" ]; then
     mkdir -p "$bundle/Headers"
-    cp "$src/include/$name"/*.h "$bundle/Headers/"
+    # Headers may be in folders, which the names they are included by have.
+    cp -R "$src/include/$name"/. "$bundle/Headers/"
     # API notes beside the headers tell Swift what a header cannot.
     for notes in "$src/include/$name"/*.apinotes; do [ ! -f "$notes" ] || cp "$notes" "$bundle/Headers/"; done
     cat > "$bundle/Modules/module.modulemap" <<MAP
@@ -235,6 +245,10 @@ while IFS= read -r file; do sources+=("$file"); done < <(find "$src/Sources" -na
 # cannot write) are compiled to objects and linked in with the Swift.
 objects=()
 clang_flags=()
+# An umbrella framework's headers include those of the frameworks inside it.
+[ ! -d "$sdk/System/Library/Frameworks/$name.framework/Frameworks" ] || clang_flags+=(-F "$sdk/System/Library/Frameworks/$name.framework/Frameworks")
+# A framework inside an umbrella includes its neighbours.
+case $stub in */Frameworks/*.framework/Frameworks/*) clang_flags+=(-F "$(dirname "$(dirname "$stub")")") ;; esac
 case $target in
 *-macabi) clang_flags+=(-isystem "$sdk/System/iOSSupport/usr/include" -iframework "$sdk/System/iOSSupport/System/Library/Frameworks") ;;
 esac
@@ -249,6 +263,27 @@ while IFS= read -r file; do
         -fobjc-arc -fno-modules -O2 -c "$file" -o "$object"
     objects+=("$object")
 done < <(find "$src/Sources" \( -name '*.m' -o -name '*.c' \) | sort)
+
+# A framework with no Swift yet (Scripts/scaffold-framework.py lays them out) is linked by
+# Clang, with the module map of its include directory.
+if [ ${#sources[@]} -eq 0 ]; then
+    sed "s/^module /framework module /; s|\"$name/|\"|; s|umbrella \"$name\"|umbrella \"Headers\"|" \
+        "$src/include/module.modulemap" > "$bundle/Modules/module.modulemap"
+    rmdir "$bundle/Modules/$name.swiftmodule"
+    link=()
+    if [ -f "$src/Reexports" ]; then
+        for nested in "$sdk"/System/Library/Frameworks/"$name".framework/Frameworks; do
+            [ ! -d "$nested" ] || link+=(-F "$nested")
+        done
+        while IFS= read -r dependency; do
+            [ -z "$dependency" ] || link+=("-Wl,-reexport_framework,$dependency")
+        done < "$src/Reexports"
+    fi
+    darwin_clang "$platform" -target "$target" -isysroot "$sdk" -dynamiclib -F "$out" ${clang_flags[@]+"${clang_flags[@]}"} \
+        ${link[@]+"${link[@]}"} "${objects[@]}" -fobjc-link-runtime -install_name "$install_name" -o "$bundle/$name"
+    echo "$bundle"
+    exit 0
+fi
 
 # The framework's own directory comes first, so that <Name>/<Name>.h is
 # ours and not the SDK's.

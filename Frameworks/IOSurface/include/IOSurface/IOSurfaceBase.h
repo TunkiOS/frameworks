@@ -1,0 +1,9 @@
+#pragma once
+#include <os/availability.h>
+#include <sys/cdefs.h>
+#include <Availability.h>
+#include <TargetConditionals.h>
+#include <mach/kern_return.h>
+#include <mach/mach_types.h>
+#include <CoreFoundation/CoreFoundation.h>
+#include <xpc/xpc.h>

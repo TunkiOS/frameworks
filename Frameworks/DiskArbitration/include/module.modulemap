@@ -1,0 +1,5 @@
+module DiskArbitration {
+    umbrella header "DiskArbitration/DiskArbitration.h"
+    export *
+    module * { export * }
+}

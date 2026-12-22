@@ -1,0 +1,5 @@
+module Accounts {
+    umbrella header "Accounts/Accounts.h"
+    export *
+    module * { export * }
+}

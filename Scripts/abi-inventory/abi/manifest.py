@@ -42,6 +42,29 @@ def with_private_parts(parsed):
     return found
 
 
+def inner_libraries(target, framework, directory):
+    """The libraries a framework keeps inside itself and re-exports, as OpenGL does with libGL. Programs bind to their symbols through the framework."""
+    found, seen = [], set()
+    own = sdk.stub(directory, framework)
+    documents = tbd.parse(own.read_text(errors="replace"), target.arch, target.platform) if own else []
+    inlined = {library["install_name"]: library for library in documents}
+    queue = documents[:1]
+    while queue:
+        for name in queue.pop(0)["reexports"]:
+            if name in seen or not name.endswith(".dylib") or not name.rpartition(".framework/")[0].endswith(f"/{framework}"):
+                continue
+            seen.add(name)
+            if name in inlined:
+                found.append(inlined[name])
+                queue.append(inlined[name])
+                continue
+            path = (target.sdk / name.lstrip("/")).with_suffix(".tbd")
+            parsed = tbd.parse(path.read_text(errors="replace"), target.arch, target.platform)[:1] if path.exists() else []
+            found += parsed
+            queue += parsed
+    return found
+
+
 def build(framework, target_name, include_swift=True):
     """The manifest, or one marked unavailable when the SDK does not offer
     the framework to the target."""
