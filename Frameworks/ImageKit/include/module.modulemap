@@ -1,0 +1,5 @@
+module ImageKit {
+    umbrella header "ImageKit/ImageKit.h"
+    export *
+    module * { export * }
+}
