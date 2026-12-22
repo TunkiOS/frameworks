@@ -207,8 +207,8 @@ public func unregisterDescriptors(_ descriptors: OpaquePointer?, _ scope: UInt32
 /// Makes a graphics font available to the program. One that is available already may be registered again.
 @c(CTFontManagerRegisterGraphicsFont)
 public func registerFont(graphicsFont: OpaquePointer?, _ error: UnsafeMutablePointer<OpaquePointer?>?) -> Bool {
-    guard let font: AnyObject = object(graphicsFont) else { return false }
-    guard let face = OptionalGraphics.typeface(font) else {
+    guard let font: CGFont = object(graphicsFont) else { return false }
+    guard let face = Typeface.of(font) else {
         error?.pointee = retained(NSError(domain: kCTFontManagerErrorDomain as String, code: CTFontManagerError.invalidFontData.rawValue))
         return false
     }
@@ -220,8 +220,8 @@ public func registerFont(graphicsFont: OpaquePointer?, _ error: UnsafeMutablePoi
 /// Takes a graphics font away.
 @c(CTFontManagerUnregisterGraphicsFont)
 public func unregisterFont(graphicsFont: OpaquePointer?, _ error: UnsafeMutablePointer<OpaquePointer?>?) -> Bool {
-    guard let font: AnyObject = object(graphicsFont) else { return false }
-    guard let face = OptionalGraphics.typeface(font), (try? FontCatalog.shared.unregister(face)) != nil else {
+    guard let font: CGFont = object(graphicsFont) else { return false }
+    guard let face = Typeface.of(font), (try? FontCatalog.shared.unregister(face)) != nil else {
         // QUIRK: the error's code is none of those there are names for. Observed on macOS 27.0.1; checkRegistering pins it.
         error?.pointee = retained(NSError(domain: kCTFontManagerErrorDomain as String, code: -1))
         return false
