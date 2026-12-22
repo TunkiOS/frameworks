@@ -1,0 +1,5 @@
+module Automator {
+    umbrella header "Automator/Automator.h"
+    export *
+    module * { export * }
+}
