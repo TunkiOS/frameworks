@@ -201,7 +201,7 @@ NODE_MIXING
 #pragma mark Devices
 
 @implementation AVAudioIONode {
-@protected
+@package
     BOOL _processesVoice;
 }
 - (NSTimeInterval)presentationLatency { return 0; }
