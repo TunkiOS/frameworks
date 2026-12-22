@@ -1,0 +1,5 @@
+module CalendarStore {
+    umbrella header "CalendarStore/CalendarStore.h"
+    export *
+    module * { export * }
+}
