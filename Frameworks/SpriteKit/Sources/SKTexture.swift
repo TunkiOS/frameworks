@@ -71,6 +71,12 @@ extension SKTexture {
             TextureStore.shared.setFiltering(newValue == .nearest ? .nearest : .linear, for: storedTexture)
         }
     }
+    /// Whether the texture asks for mipmaps. The value is kept and changes nothing drawn.
+    ///
+    /// QUIRK: the system draws a texture shrunk eightfold the same with and without mipmaps, for
+    /// data, image and file textures, both filtering modes and with a custom shader; observed
+    /// through `SKView.texture(from:)` and `SKRenderer` on macOS 27.0.1, pinned by the
+    /// `usesMipmaps` check in `Frameworks/SpriteKit/Tests/main.swift`.
     var usesMipmaps: Bool { get { mipmaps } set { mipmaps = newValue } }
     @objc(CGImage) func cgImage() -> CGImage {
         let pixels = TextureStore.shared.pixels(of: engineTexture) ?? PixelBuffer(width: 1, height: 1)

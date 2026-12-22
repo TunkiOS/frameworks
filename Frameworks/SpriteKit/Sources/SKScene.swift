@@ -39,23 +39,34 @@ extension SKScene {
         set { engineScene.listener = newValue?.engineNode }
     }
     @nonobjc final fileprivate var engineForAudio: AVAudioEngine?
+    @nonobjc final fileprivate var environmentForAudio: AVAudioEnvironmentNode?
+    /// The audio engine the scene's audio nodes play through, made when first asked for. Its
+    /// environment node places each audio node's sound and feeds the main mixer; the engine runs
+    /// while the scene is presented.
     var audioEngine: AVAudioEngine {
         if let engineForAudio { return engineForAudio }
         let made = AVAudioEngine()
+        let environment = AVAudioEnvironmentNode()
+        made.attach(environment)
+        made.connect(environment, to: made.mainMixerNode, format: nil)
         engineForAudio = made
+        environmentForAudio = environment
         return made
     }
-    /// Connects the audio engine nodes of audio nodes in the scene to the scene's audio engine and starts it.
-    @nonobjc final func attachAudioEngineNodes() {
+    /// The node of ``audioEngine`` that audio nodes connect to.
+    @nonobjc final var audioEnvironment: AVAudioEnvironmentNode {
+        _ = audioEngine
+        return environmentForAudio!
+    }
+    /// Starts the audio engine, as presenting the scene does. A machine without audio output
+    /// leaves it stopped, and the scene plays nothing.
+    @nonobjc final func startAudio() {
         let engine = audioEngine
-        var attached = false
-        engineNode.enumerateDescendants { node, _ in
-            guard let audio = node.owner as? SKAudioNode, let source = audio.avAudioNode, !engine.attachedNodes.contains(source) else { return }
-            engine.attach(source)
-            engine.connect(source, to: engine.mainMixerNode, format: nil)
-            attached = true
-        }
-        if attached, !engine.isRunning { try? engine.start() }
+        if !engine.isRunning { try? engine.start() }
+    }
+    /// Stops the audio engine, as the scene leaving its view does.
+    @nonobjc final func stopAudio() {
+        engineForAudio?.stop()
     }
     var backgroundColor: SKColor { get { SKColor(engine: engineScene.backgroundColor) } set { engineScene.backgroundColor = newValue.engine } }
     weak var delegate: (any SKSceneDelegate)?

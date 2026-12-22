@@ -4,14 +4,33 @@ struct GLSLImage {
     var height: Int
     var pixels: [UInt8]
 
-    /// The texel at `coordinate`, whose y runs up from the bottom row. Coordinates are
-    /// clamped to the edges and the nearest texel is returned.
-    func sample(_ coordinate: SIMD2<Float>) -> SIMD4<Float> {
+    /// The color at `coordinate`, whose y runs up from the bottom row: the four texels around
+    /// it mixed by how near each is, with the edges clamped, or with `nearest` the texel it
+    /// falls in. A missing or empty image is opaque white.
+    func sample(_ coordinate: SIMD2<Float>, nearest: Bool = false) -> SIMD4<Float> {
         guard width > 0, height > 0, pixels.count >= width * height * 4 else { return SIMD4(repeating: 1) }
-        let u = coordinate.x.isNaN ? 0 : coordinate.x, v = coordinate.y.isNaN ? 0 : coordinate.y
-        let x = Int(Swift.min(Swift.max((u * Float(width)).rounded(.down), 0), Float(width - 1)))
-        let row = Int(Swift.min(Swift.max(((1 - v) * Float(height)).rounded(.down), 0), Float(height - 1)))
-        let i = (row * width + x) * 4
+        let u = coordinate.x.isFinite ? coordinate.x : 0, v = coordinate.y.isFinite ? coordinate.y : 0
+        // Texel space with rows running down; texel centers sit at half steps.
+        let x = u * Float(width), y = (1 - v) * Float(height)
+        if nearest { return texel(Self.cell(x), Self.cell(y)) }
+        let left = (x - 0.5).rounded(.down), top = (y - 0.5).rounded(.down)
+        let across = x - 0.5 - left, down = y - 0.5 - top
+        let column = Self.cell(left), row = Self.cell(top)
+        let upper = texel(column, row) * (1 - across) + texel(column + 1, row) * across
+        let lower = texel(column, row + 1) * (1 - across) + texel(column + 1, row + 1) * across
+        return upper * (1 - down) + lower * down
+    }
+
+    /// The whole texel a coordinate falls in, kept within a range any image fits so that
+    /// far-off coordinates convert safely; ``texel(_:_:)`` clamps it to the image.
+    private static func cell(_ coordinate: Float) -> Int {
+        Int(Swift.min(Swift.max(coordinate.rounded(.down), -1), 16_777_216))
+    }
+
+    /// The texel at a column and row, each clamped to the image.
+    private func texel(_ column: Int, _ row: Int) -> SIMD4<Float> {
+        let x = Swift.min(Swift.max(column, 0), width - 1), y = Swift.min(Swift.max(row, 0), height - 1)
+        let i = (y * width + x) * 4
         return SIMD4(Float(pixels[i]), Float(pixels[i + 1]), Float(pixels[i + 2]), Float(pixels[i + 3])) / 255
     }
 }
@@ -86,6 +105,13 @@ final class GLSLMachine {
         return .vector(4, sample(0, SIMD2(uv.x, uv.y)) * mix)
     }
 
+    /// A texture unit's color at a coordinate, always mixed from the four nearest texels.
+    ///
+    /// QUIRK: a custom shader samples linearly whatever the texture's `filteringMode`, for
+    /// `u_texture` and for texture uniforms alike, while the same texture drawn without a shader
+    /// honours `.nearest`; observed by drawing a two-texel texture stretched over sixteen pixels
+    /// through `SKView.texture(from:)` on macOS 27.0.1, pinned by
+    /// `ShaderTests.shadersSampleLinearlyWhateverTheFiltering`.
     private func sample(_ unit: Int, _ coordinate: SIMD2<Float>) -> SIMD4<Float> {
         guard images.indices.contains(unit), let image = images[unit] else { return SIMD4(repeating: 1) }
         return image.sample(coordinate)

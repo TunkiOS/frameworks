@@ -136,7 +136,7 @@ final class GLSLParser {
         return structures[token.text].map { .structure($0) }
     }
 
-    /// A type, which may be an array type such as `float[3]`.
+    /// A type, which may be an array type such as `float[3]` or `float[2][3]`.
     private func parseType() throws -> GLSLType {
         let type: GLSLType
         if isWord("struct") {
@@ -147,8 +147,7 @@ final class GLSLParser {
             position += 1
             type = named
         }
-        guard accept("[") else { return type }
-        return .array(type, try parseArraySize(of: type))
+        return try parseArraySuffix(type)
     }
 
     /// `struct name { members }`, which declares the structure.
@@ -180,22 +179,35 @@ final class GLSLParser {
         return structure
     }
 
-    /// The type of a declarator whose name may be followed by `[size]`.
+    /// `type` followed by any number of `[size]`, such as the declarator `name[2][3]`.
     private func parseArraySuffix(_ type: GLSLType) throws -> GLSLType {
         guard accept("[") else { return type }
-        return .array(type, try parseArraySize(of: type))
+        return try Self.nest(type, in: parseArraySizes(first: try parseArraySize()))
     }
 
-    /// The size between the brackets of an array of `element`, through the `]`. With
-    /// `unsized`, empty brackets are accepted and give zero, for the initializer to settle.
-    private func parseArraySize(of element: GLSLType, unsized: Bool = false) throws -> Int {
-        if case .array = element { throw fail("arrays of arrays are not supported") }
+    /// An array of arrays, as later versions of the language describe them (OpenGL ES Shading
+    /// Language 3.10, section 4.1.9): the first size is the outermost, so `float[2][3]` is two
+    /// arrays of three floats, and sizes after the name of a declared array type come before
+    /// that type's own, so `float[3] a[2]` is the same type.
+    private static func nest(_ element: GLSLType, in sizes: [Int]) -> GLSLType {
+        sizes.reversed().reduce(element) { .array($0, $1) }
+    }
+
+    /// `first`, then the sizes of any more `[size]` that follow.
+    private func parseArraySizes(first: Int) throws -> [Int] {
+        var sizes = [first]
+        while accept("[") { sizes.append(try parseArraySize()) }
+        return sizes
+    }
+
+    /// The size between the brackets of an array, through the `]`. With `unsized`, empty
+    /// brackets are accepted and give zero, for the initializer to settle.
+    private func parseArraySize(unsized: Bool = false) throws -> Int {
         if unsized, accept("]") { return 0 }
         let size = try parseExpression()
         try expect("]")
         guard let count = constantInteger(size) else { throw fail("the size of an array must be a constant integer") }
         guard count > 0, count <= Self.arrayLimit else { throw fail("an array has from 1 to \(Self.arrayLimit) elements") }
-        if accept("[") { throw fail("arrays of arrays are not supported") }
         return count
     }
 
@@ -205,8 +217,10 @@ final class GLSLParser {
     private func parseDeclarator(_ declaredType: GLSLType) throws -> (type: GLSLType, initial: GLSLExpression?) {
         var type = declaredType
         if accept("[") {
-            let count = try parseArraySize(of: declaredType, unsized: isUnsizedFollowedByInitializer())
-            type = .array(declaredType, count)
+            // Only the outermost size may be left for the initializer.
+            let first = try parseArraySize(unsized: isWord("]"))
+            type = Self.nest(declaredType, in: try parseArraySizes(first: first))
+            if case .array(_, 0) = type, !isWord("=") { throw fail("an array without a size needs a list of its elements") }
         }
         guard accept("=") else { return (type, nil) }
         let initial = try parseInitializer(for: type)
@@ -215,11 +229,6 @@ final class GLSLParser {
             type = .array(element, count)
         }
         return (type, initial)
-    }
-
-    /// Whether the current token is the `]` of `[]` and an initializer follows.
-    private func isUnsizedFollowedByInitializer() -> Bool {
-        isWord("]") && tokens[position + 1].text == "="
     }
 
     /// The value a declarator is initialized with: an expression or, in braces, the elements
@@ -534,14 +543,12 @@ final class GLSLParser {
 
     private static let assignments: [String: GLSLBinaryOperator?] = [
         "=": nil, "+=": .add, "-=": .subtract, "*=": .multiply, "/=": .divide, "%=": .remainder,
+        "&=": .bitAnd, "|=": .bitOr, "^=": .bitXor, "<<=": .shiftLeft, ">>=": .shiftRight,
     ]
 
     private func parseAssignment() throws -> GLSLExpression {
         let target = try parseConditional()
-        guard current.kind == .punctuation, let op = Self.assignments[current.text] else {
-            if current.text == "<<=" || current.text == ">>=" { throw fail("shifts are not supported") }
-            return target
-        }
+        guard current.kind == .punctuation, let op = Self.assignments[current.text] else { return target }
         switch target {
         case .local, .global, .member, .index: break
         default: throw fail("the left side of an assignment must be a variable")
@@ -558,17 +565,20 @@ final class GLSLParser {
         return .conditional(condition, then, try parseAssignment())
     }
 
+    /// Binary operators by how tightly they bind, loosest first, as the language's operator
+    /// table orders them; the bit operators sit between the logical and the equality ones.
     private static let precedences: [String: (Int, GLSLBinaryOperator?)] = [
         "||": (1, nil), "^^": (2, .logicalXor), "&&": (3, nil),
-        "==": (4, .equal), "!=": (4, .notEqual),
-        "<": (5, .less), ">": (5, .greater), "<=": (5, .lessOrEqual), ">=": (5, .greaterOrEqual),
-        "+": (6, .add), "-": (6, .subtract), "*": (7, .multiply), "/": (7, .divide), "%": (7, .remainder),
+        "|": (4, .bitOr), "^": (5, .bitXor), "&": (6, .bitAnd),
+        "==": (7, .equal), "!=": (7, .notEqual),
+        "<": (8, .less), ">": (8, .greater), "<=": (8, .lessOrEqual), ">=": (8, .greaterOrEqual),
+        "<<": (9, .shiftLeft), ">>": (9, .shiftRight),
+        "+": (10, .add), "-": (10, .subtract), "*": (11, .multiply), "/": (11, .divide), "%": (11, .remainder),
     ]
 
     private func parseBinary(_ minimum: Int) throws -> GLSLExpression {
         var left = try parseUnary()
         while current.kind == .punctuation {
-            if ["&", "|", "^", "<<", ">>"].contains(current.text) { throw fail("bit operations are not supported") }
             guard let (level, op) = Self.precedences[current.text], level >= minimum else { break }
             let symbol = current.text
             position += 1
@@ -601,7 +611,8 @@ final class GLSLParser {
             position += 1
             return .step(delta: delta, prefix: true, try parseUnary())
         case "~":
-            throw fail("bit operations are not supported")
+            position += 1
+            return .unary(.complement, try parseUnary())
         default:
             return try parsePostfix()
         }
@@ -675,9 +686,12 @@ final class GLSLParser {
         }
         if Self.unsupportedTypes.contains(token.text) { throw fail("the type \(token.text) is not supported") }
         if let element = typeKeyword(token), tokens[position + 1].text == "[" {
-            // An array constructor, `float[3](...)`, or `float[](...)` sized by its arguments.
+            // An array constructor, `float[3](...)`, or `float[](...)` sized by its arguments;
+            // further sizes, `float[2][3](...)`, make it an array of arrays.
             position += 2
-            let count = try parseArraySize(of: element, unsized: isWord("]"))
+            let sizes = try parseArraySizes(first: try parseArraySize(unsized: isWord("]")))
+            let count = sizes[0]
+            let element = Self.nest(element, in: Array(sizes.dropFirst()))
             let arguments = try parseArguments()
             guard !arguments.isEmpty, count == 0 || arguments.count == count else {
                 throw GLSLError("the constructor of an array of \(count) has \(arguments.count) elements", line: token.line)

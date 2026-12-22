@@ -266,9 +266,14 @@ enum GLSLLexer {
         return value != 0
     }
 
+    /// The operators of a `#if` condition by how tightly they bind, loosest first, as the
+    /// preprocessor's operator table orders them.
     private static let conditionOperators: [String: Int] = [
-        "||": 1, "&&": 2, "==": 3, "!=": 3, "<": 4, ">": 4, "<=": 4, ">=": 4, "+": 5, "-": 5, "*": 6, "/": 6, "%": 6,
+        "||": 1, "&&": 2, "|": 3, "^": 4, "&": 5, "==": 6, "!=": 6, "<": 7, ">": 7, "<=": 7, ">=": 7,
+        "<<": 8, ">>": 8, "+": 9, "-": 9, "*": 10, "/": 10, "%": 10,
     ]
+    /// How tightly the unary operators of a `#if` condition bind: above every binary one.
+    private static let conditionUnaryLevel = 11
 
     /// Precedence climbing over the tokens of a `#if` condition.
     private static func condition(_ tokens: [GLSLToken], _ position: inout Int, minimum: Int, line: Int) throws -> Int {
@@ -283,9 +288,10 @@ enum GLSLLexer {
             left = try condition(tokens, &position, minimum: 1, line: line)
             guard position < tokens.count, tokens[position].text == ")" else { throw GLSLError("unsupported #if condition", line: line) }
             position += 1
-        case (.punctuation, "!"): left = try condition(tokens, &position, minimum: 7, line: line) == 0 ? 1 : 0
-        case (.punctuation, "-"): left = -(try condition(tokens, &position, minimum: 7, line: line))
-        case (.punctuation, "+"): left = try condition(tokens, &position, minimum: 7, line: line)
+        case (.punctuation, "!"): left = try condition(tokens, &position, minimum: conditionUnaryLevel, line: line) == 0 ? 1 : 0
+        case (.punctuation, "-"): left = 0 &- (try condition(tokens, &position, minimum: conditionUnaryLevel, line: line))
+        case (.punctuation, "+"): left = try condition(tokens, &position, minimum: conditionUnaryLevel, line: line)
+        case (.punctuation, "~"): left = ~(try condition(tokens, &position, minimum: conditionUnaryLevel, line: line))
         default: throw GLSLError("unsupported #if condition", line: line)
         }
         while position < tokens.count, tokens[position].kind == .punctuation,
@@ -305,6 +311,11 @@ enum GLSLLexer {
             case "+": left = left &+ right
             case "-": left = left &- right
             case "*": left = left &* right
+            case "&": left = left & right
+            case "|": left = left | right
+            case "^": left = left ^ right
+            case "<<": left = right < 0 || right > 63 ? 0 : left << right
+            case ">>": left = right < 0 ? 0 : left >> min(right, 63)
             default:
                 guard right != 0 else { throw GLSLError("#if divides by zero", line: line) }
                 left = symbol == "/" ? left / right : left % right
@@ -344,7 +355,7 @@ enum GLSLLexer {
     }
 
     private static let punctuation: [String] = [
-        "<<=", ">>=", "++", "--", "+=", "-=", "*=", "/=", "%=", "==", "!=", "<=", ">=", "&&", "||", "^^", "<<", ">>",
+        "<<=", ">>=", "++", "--", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "==", "!=", "<=", ">=", "&&", "||", "^^", "<<", ">>",
         "&", "|", "^", "~", "!", "+", "-", "*", "/", "%", "<", ">", "=", "?", ":", ";", ",", ".", "(", ")", "[", "]", "{", "}",
     ]
 

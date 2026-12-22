@@ -4,10 +4,13 @@ enum GLSLBinaryOperator {
     case add, subtract, multiply, divide, remainder
     case equal, notEqual, less, greater, lessOrEqual, greaterOrEqual
     case logicalXor
+    /// `&`, `|`, `^`, `<<` and `>>`, on integers and integer vectors.
+    case bitAnd, bitOr, bitXor, shiftLeft, shiftRight
 }
 
 enum GLSLUnaryOperator {
-    case negate, plus, not
+    /// `~` is `complement`, on integers and integer vectors.
+    case negate, plus, not, complement
 }
 
 /// Arithmetic and comparison on values, with GLSL's rules: a scalar combines with each
@@ -32,6 +35,8 @@ enum GLSLOperators {
             return .bool(x != y)
         case .add, .subtract, .multiply, .divide, .remainder:
             return arithmetic(op, a, b)
+        case .bitAnd, .bitOr, .bitXor, .shiftLeft, .shiftRight:
+            return bitwise(op, a, b)
         }
     }
 
@@ -39,6 +44,8 @@ enum GLSLOperators {
         switch (op, a) {
         case let (.not, .bool(x)): return .bool(!x)
         case (.plus, .float), (.plus, .int), (.plus, .vector), (.plus, .matrix), (.plus, .intVector): return a
+        case let (.complement, .int(x)): return .int(Int(~Int32(truncatingIfNeeded: x)))
+        case let (.complement, .intVector(n, v)): return .intVector(n, Self.unusedLanesCleared(n, ~v))
         case let (.negate, .intVector(n, v)): return .intVector(n, SIMD4<Int32>() &- v)
         case let (.negate, .float(x)): return .float(-x)
         case let (.negate, .int(x)): return .int(-x)
@@ -177,6 +184,49 @@ enum GLSLOperators {
             }
         }
         return .intVector(count, result)
+    }
+
+    /// The bit operators, which the language takes from its later versions (OpenGL ES Shading
+    /// Language 3.00, section 5.9). Integers are 32 bits. `&`, `|` and `^` take two integers or
+    /// integer vectors of one size, or a scalar with a vector, which stands for every lane.
+    /// A shift's result has the left side's type: a scalar shifts by a scalar, a vector by a
+    /// scalar or a vector of its size. A shift by 32 or more gives zero, and to the right
+    /// copies the sign, as an arithmetic shift does.
+    private static func bitwise(_ op: GLSLBinaryOperator, _ a: GLSLValue, _ b: GLSLValue) -> GLSLValue? {
+        func lanes(_ value: GLSLValue) -> (count: Int, lanes: SIMD4<Int32>)? {
+            switch value {
+            case let .intVector(count, lanes): (count, lanes)
+            case let .int(x): (1, SIMD4(repeating: Int32(truncatingIfNeeded: x)))
+            default: nil
+            }
+        }
+        guard let x = lanes(a), let y = lanes(b) else { return nil }
+        let isShift = op == .shiftLeft || op == .shiftRight
+        if isShift {
+            guard x.count == y.count || y.count == 1 else { return nil }
+        } else {
+            guard x.count == y.count || x.count == 1 || y.count == 1 else { return nil }
+        }
+        let count = max(x.count, y.count)
+        var result = SIMD4<Int32>()
+        for i in 0..<count {
+            let left = x.lanes[x.count == 1 ? 0 : i], right = y.lanes[y.count == 1 ? 0 : i]
+            switch op {
+            case .bitAnd: result[i] = left & right
+            case .bitOr: result[i] = left | right
+            case .bitXor: result[i] = left ^ right
+            case .shiftLeft: result[i] = right < 0 || right > 31 ? 0 : left << right
+            default: result[i] = right < 0 ? 0 : left >> Swift.min(right, 31)
+            }
+        }
+        return count == 1 ? .int(Int(result[0])) : .intVector(count, result)
+    }
+
+    /// The vector with the lanes past its size set to zero, as the interpreter keeps them.
+    private static func unusedLanesCleared(_ size: Int, _ lanes: SIMD4<Int32>) -> SIMD4<Int32> {
+        var result = lanes
+        for i in size..<4 { result[i] = 0 }
+        return result
     }
 
     private static func combine(_ op: GLSLBinaryOperator, _ x: SIMD4<Float>, _ y: SIMD4<Float>) -> SIMD4<Float> {

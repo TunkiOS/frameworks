@@ -86,8 +86,18 @@ audio nodes, reference nodes, `.sks` loading and `SKRenderer` run on swift-sprit
   atlas's sheets (rotated or trimmed images are cut out). Preloading reads the
   images; a name that finds no atlas gives an empty one and no error.
 - `SKVideoNode` and `SKAudioNode` use the engine's nodes; `SKHostedScene` gives
-  its scene AVPlayer and AVAudioPlayer outputs. `SKAudioNode(avAudioNode:)` keeps
-  the node but does not play through it, and `SKScene.audioEngine` is still a stub.
+  its scene an AVPlayer output for video and plays audio through `SKScene.audioEngine`
+  (`SKAudioEngineOutput`), as observed in the system: the engine has an
+  `AVAudioEnvironmentNode` feeding its main mixer; a node's `avAudioNode` (an
+  `AVAudioPlayerNode` for a sound file, made with the node, or the node the app gave)
+  is attached and connected to the environment while the node is in the scene and
+  detached when it leaves; the engine starts when the scene is presented and stops when
+  it leaves its view. Volume, pan and rate actions set the engine node's mixing volume,
+  pan and rate (rate held to 0.5...2), a positional node's scene position its mixing
+  position, and the scene's listener the environment's listener position. An app's
+  `AVAudioPlayerNode` is played, paused and stopped with the audio node; other node kinds
+  are only connected. Audio nodes are positional by default. Not matched: what
+  `isPositional = false` changes in the system (its player keeps its last position).
 - `SKRenderer` draws with the CPU renderer and puts the picture on the target
   with a small Metal pipeline, so it needs a Metal device. Its debug overlays
   (`showsNodeCount`, `showsDrawCount`, `showsQuadCount`, `showsPhysics`,
@@ -105,8 +115,10 @@ audio nodes, reference nodes, `.sks` loading and `SKRenderer` run on swift-sprit
   texel under each pixel, linear (the default) blends the four around it with the
   edges clamped. A setting applies to every texture cut from the same image, such
   as the cells of an atlas sheet, and to sprites already showing it, because
-  sampling is chosen by the image. Custom shaders still sample nearest, and
-  `usesMipmaps` is kept only.
+  sampling is chosen by the image. Custom shaders sample linearly whatever the
+  mode, as the system's do (observed with `u_texture` and texture uniforms).
+  `usesMipmaps` is kept: the system draws a minified texture the same with and
+  without it (observed through `SKView.texture(from:)` and `SKRenderer`).
 - `SKEffectNode.shouldCenterFilter` is kept and forwarded to the engine. Observed
   against the system with blur, bump, vortex, pinch, zoom blur and vignette filters,
   contents on and off the node's origin and a scaled, rotated node, through
@@ -120,7 +132,9 @@ audio nodes, reference nodes, `.sks` loading and `SKRenderer` run on swift-sprit
   (`xyzw`, `rgba`, `stpq`, also as assignment targets), indexing and the GLSL
   operators (scalar broadcasting, matrix-vector and matrix-matrix products,
   integer-vector arithmetic, `&&` `||` `^^`, `?:`, `++` `--`, compound
-  assignment); fixed-size one-dimensional arrays of any type (indexing, as
+  assignment, and the bit operators `&` `|` `^` `~` `<<` `>>` with their compound
+  assignments on `int` and `ivecN`, as GLSL ES 3.00 describes them); fixed-size arrays
+  of any type, including arrays of arrays as GLSL ES 3.10 describes them (indexing, as
   members, as function parameters and results, as uniforms; sizes are constant
   integers; array types such as `float[3]`, constructors `float[3](...)` and
   `float[](...)`, initializers, `float a[] = ...` sized by its initializer,
@@ -132,7 +146,7 @@ audio nodes, reference nodes, `.sks` loading and `SKRenderer` run on swift-sprit
   `uniform`, `attribute` and `varying` declarations and precision qualifiers;
   the preprocessor: `#define` of names and of macros with parameters, `#undef`,
   `#if`/`#ifdef`/`#ifndef`/`#elif`/`#else`/`#endif` (with `defined`, integer
-  arithmetic and comparisons, macros), `#error`, and `#version`, `#extension`,
+  arithmetic, bit operators and comparisons, macros), `#error`, and `#version`, `#extension`,
   `#pragma` and `#line` read and ignored, `__LINE__` and `__VERSION__` (100;
   `GL_ES` is left undefined, so an `#ifdef GL_ES` precision guard is skipped);
   the built-ins `sin cos tan asin acos
@@ -144,9 +158,9 @@ audio nodes, reference nodes, `.sks` loading and `SKRenderer` run on swift-sprit
   `v_color_mix`, `v_path_distance`, `u_time`, `u_path_length`, `u_sprite_size`,
   `u_texture`, `gl_FragCoord`, `gl_FragColor`, plus every uniform (including
   texture uniforms) and attribute without needing a declaration. Not supported
-  (the shader then draws as the standard one): bit operations, arrays of arrays,
-  and a `precision` statement
-  (SpriteKit's own compiler rejects it too). `GLSLProgram` takes array and
+  (the shader then draws as the standard one): a `precision` statement
+  (SpriteKit's own compiler rejects it too) and `uint`. The system's compiler
+  accepts the bit operators and arrays of arrays (observed on macOS 27). `GLSLProgram` takes array and
   structure uniforms, but the engine's `ShaderValue` has no array or structure
   cases yet, so `SKUniform` cannot carry them. SpriteKit's own compiler also
   rejects `ivecN`/`bvecN` (observed on macOS 27: unknown type name),
@@ -155,7 +169,7 @@ audio nodes, reference nodes, `.sks` loading and `SKRenderer` run on swift-sprit
   initialized arrays and brace lists, which GLSL ES 1.00 leaves out, as later
   versions of the language describe them. Loops and calls share a budget of
   100 000 steps per pixel, then stop with the color written so far; textures
-  are sampled nearest with clamped edges; `u_sprite_size` is the size of the box
+  are sampled linearly with clamped edges; `u_sprite_size` is the size of the box
   around the batch's geometry, so it overstates a rotated sprite. A source that
   fails to parse, or breaks the language's typing while running, draws as
   `SKDefaultShading()` would.
