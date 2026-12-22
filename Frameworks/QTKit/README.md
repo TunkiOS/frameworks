@@ -26,8 +26,11 @@ its headers. This one is built for x86_64 and arm64, with headers of its own.
 - The movie layer (`QTMovieLayer`).
 - Export sessions (`QTExportSession`, `QTExportOptions`): the ten ways to export, in the
   background, with progress and cancelling.
-- Compression options (`QTCompressionOptions`): what each is and is called, for H.264 and
-  sound. Only capture would use them.
+- Compression options (`QTCompressionOptions`): what each is and is called, for JPEG,
+  H.264, Animation and sound. Recording uses them.
+- Capture (`QTCapture…`): cameras and microphones by way of AV Foundation, sessions, their
+  connections with volumes and levels, the outputs for pictures and sound, recording to
+  movies with pauses, limits and changes of file, the capture view and the capture layer.
 - The modernizer (`QTMovieModernizer`), to H.264 and ProRes 422.
 
 The logic is in `QTKitPrivate`, which builds and is tested on Linux.
@@ -48,8 +51,6 @@ QTKit out and need none of it.
 
 ## What does not
 
-- **Capture** (`QTCapture…`) is declared, and each member stops the program when it is called.
-  They are in `Sources/*Placeholders.m`. It is not planned.
 - **Exports without a declaration**: 311 symbols and 30 classes that the system's library
   exports but no header declares, in `Sources/Undeclared.m`. The constants have the values
   observed in the system's library on macOS 27. Seven that it leaves without a value are
@@ -98,6 +99,21 @@ Of exports and the modernizer:
   µ-law sound, and others), and then fails to convert them.
 - The compression options for MPEG-4 and Apple Intermediate Codec video are not listed, as
   64-bit programs never had them.
+
+Of capture:
+
+- Without compression options pictures are recorded as ProRes 422, not uncompressed as
+  QuickTime did, because the engine doesn't write uncompressed video. Sound is recorded as
+  32-bit samples.
+- The engine has no encoder for Animation yet. Recording with
+  `QTCompressionOptionsLosslessAnimationVideo` ends with an error, and no other codec is used
+  in its place.
+- A device that gives pictures and sound in one stream, such as a DV camera, is taken for one
+  that gives them side by side. This was never tried with such a device.
+- The formats and frame rates of cameras are not changed to suit an output.
+- Captured samples have a host time, and no SMPTE time, date or scene changes.
+- A program needs `NSCameraUsageDescription` and `NSMicrophoneUsageDescription` in its
+  `Info.plist`, as macOS asks of any that captures.
 
 ## Choices
 
@@ -158,6 +174,29 @@ Where nothing says what a function does, and the system's no longer answers:
 - A movie layer made with a movie plays it from its start at once, as its documentation says.
   One that is given a movie with `setMovie:` leaves it as it is.
 
+Of capture:
+
+- Opening a camera or a microphone that the user was never asked about has macOS ask, and
+  succeeds at once. Until the answer, pictures are black and sound is silent, as AV
+  Foundation has it. Once the user refused, `open:` fails with `QTErrorUnknown`, and the
+  underlying error is AV Foundation's.
+- Sound from several devices is mixed at the rate and with the channels of the first. A device
+  that falls half a second behind isn't waited for.
+- Channels that aren't enabled stay in the sound, silent. Silence is -160 decibels, and peaks
+  are held for a second.
+- The output of a view or a layer is not among its session's `outputs`.
+- A change of a connection's format is told on the main thread, and a session's runtime errors
+  too.
+- A file ends when its session is stopped, without an error, and when the session's inputs or
+  outputs change, with `QTErrorSessionConfigurationChanged`.
+- Streams that bring nothing for a second aren't waited for: what they bring later isn't in the
+  file if it was begun without them.
+- A file is ended while there are still 100 MB free on its disk.
+- When more than 30 pictures wait to be recorded, those that come are dropped.
+- A capture view is black around its pictures and keeps their shape at first, as in the nib
+  files of Apple's samples.
+- An archived device is found again only if it was connected since the program started.
+
 ## Checking
 
 ```sh
@@ -167,6 +206,7 @@ FRAMEWORK_TARGET=x86_64-apple-macos15.0 Scripts/build-implemented-framework.sh Q
 Scripts/check-framework-exports.sh QTKit .build/qtkit-x86_64/QTKit.framework
 ```
 
-`test-qtkit.sh` runs the same checks on the system's library, for what that one still
-answers. It makes its own movies, and shows nothing on screen. The last command compares the
+`test-qtkit.sh` runs some of the same checks on the system's library, for what that one still
+answers. It makes its own movies, and shows nothing on screen. Capture is tested with a device
+made up in the tests: real ones are listed, and never opened. The last command compares the
 exported symbols with the SDK's stub: none are missing and none are extra.
