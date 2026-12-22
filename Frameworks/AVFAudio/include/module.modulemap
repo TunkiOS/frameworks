@@ -1,0 +1,5 @@
+module AVFAudio {
+    umbrella header "AVFAudio/AVFAudio.h"
+    export *
+    module * { export * }
+}
