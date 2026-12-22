@@ -24,8 +24,11 @@ extension UIView {
     /// The view's layer.
     @objc var layer: CALayer { record.layer }
 
-    /// A view's layer answers to no implicit animation: changes are immediate until animation blocks exist.
-    @objc(actionForLayer:forKey:) func action(for layer: CALayer, forKey event: String) -> CAAction? { NSNull() }
+    /// Inside an animation block, a change to an animatable property animates; outside one, the layer's changes
+    /// are immediate.
+    @objc(actionForLayer:forKey:) func action(for layer: CALayer, forKey event: String) -> CAAction? {
+        ViewAnimation.action(for: self, layer: layer, key: event)
+    }
 
     // MARK: Geometry
 
@@ -86,10 +89,16 @@ extension UIView {
 
     /// The getter of `hidden`, under the name the header gives it.
     @objc(isHidden) final func hiddenGetter() -> Bool { layer.isHidden }
-    /// Whether the view and its subviews are left out.
+    /// Whether the view and its subviews are left out. A stack view arranging the view lays out again.
     @objc(hidden) var isHidden: Bool {
         get { layer.isHidden }
-        set { layer.isHidden = newValue }
+        set {
+            guard layer.isHidden != newValue else { return }
+            layer.isHidden = newValue
+            if let stack = superview as? UIStackView, stack.arrangedSubviews.contains(where: { $0 === self }) {
+                constraintsChanged(near: stack)
+            }
+        }
     }
 
     /// The view's opacity, held as the layer's.
@@ -260,7 +269,7 @@ extension UIView {
         guard let view else { return converted }
         let other = view.topmost
         if other !== root, let from = root as? UIWindow, let to = other as? UIWindow {
-            converted = from.convert(converted, to: to)
+            converted = from.convert(converted, to: to as UIWindow?)
         }
         return view.layer.convert(converted, from: other.layer)
     }
@@ -278,7 +287,7 @@ extension UIView {
         guard let view else { return converted }
         let other = view.topmost
         if other !== root, let from = root as? UIWindow, let to = other as? UIWindow {
-            converted = from.convert(converted, to: to)
+            converted = from.convert(converted, to: to as UIWindow?)
         }
         return view.layer.convert(converted, from: other.layer)
     }
@@ -338,8 +347,9 @@ extension UIView {
         for subview in record.subviews { subview.layoutIfNeeded() }
     }
 
-    /// A plain view has no layout of its own.
-    @objc func layoutSubviews() {}
+    /// Places the subviews and guides that constraints place; a view without constraints keeps its subviews where
+    /// they are.
+    @objc func layoutSubviews() { ConstraintEngine.layoutSubviews(of: self) }
 
     /// Marks the whole view as needing to be drawn.
     @objc func setNeedsDisplay() {
@@ -589,6 +599,7 @@ func moveSubtree(_ view: UIView, willMoveTo window: UIWindow?) {
 func moveSubtreeDidMove(_ view: UIView) {
     for subview in view.subviews { moveSubtreeDidMove(subview) }
     view.didMoveToWindow()
+    childAppearanceFollowsWindow(view)
 }
 
 /// Makes the window's first responder resign if it is the view or below it; a responder that
