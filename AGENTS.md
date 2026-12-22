@@ -100,6 +100,10 @@ and ask.
    (`Scripts/check-overlay.sh`), and list any that are still missing in the
    module's README.
 
+For an Objective-C framework, [docs/REIMPLEMENTING.md](docs/REIMPLEMENTING.md)
+describes the method and layout in full, from the first inventory to the
+pull request.
+
 ## 4. Documentation comments
 
 Every public declaration, including enum cases, has a short `///` comment
