@@ -2,47 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-@interface UIPencilInteraction : NSObject <UIInteraction>
-@property (class, nonatomic, readonly) NSInteger preferredSqueezeAction;
-@property (class, nonatomic, readonly) NSInteger preferredTapAction;
-@property (class, nonatomic, readonly) BOOL prefersHoverToolPreview;
-@property (class, nonatomic, readonly) BOOL prefersPencilOnlyDrawing;
-@property (nonatomic, weak) id<UIPencilInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (nonatomic, getter=isEnabled) BOOL enabled;
-- (id)initWithDelegate:(id)a0;
-@end
-
-NS_SWIFT_NAME(UIPencilInteraction.Squeeze) @interface UIPencilInteractionSqueeze : NSObject
-@property (nonatomic, readonly, strong) UIPencilHoverPose *hoverPose;
-@property (assign, nonatomic, readonly) NSUInteger phase;
-@property (assign, nonatomic, readonly) double timestamp;
-@end
-
-NS_SWIFT_NAME(UIPencilInteraction.Tap) @interface UIPencilInteractionTap : NSObject
-@property (nonatomic, readonly, strong) UIPencilHoverPose *hoverPose;
-@property (assign, nonatomic, readonly) double timestamp;
-@end
-
-@interface UIPercentDrivenInteractiveTransition : NSObject <UIViewControllerInteractiveTransitioning>
-@property (assign, nonatomic) NSInteger completionCurve;
-@property (assign, nonatomic) double completionSpeed;
-@property (readonly) double duration;
-@property (readonly) double percentComplete;
-@property (nonatomic, strong) id<UITimingCurveProvider> timingCurve NS_SWIFT_NAME(timingCurve);
-@property (nonatomic) BOOL wantsInteractiveStart;
-- (void)cancelInteractiveTransition;
-- (void)finishInteractiveTransition;
-- (void)pauseInteractiveTransition;
-- (void)updateInteractiveTransition:(double)a0;
-@end
-
-@interface UIPhotoSearchSuggestion : UIInputSuggestion
-@property (copy, nonatomic, readonly) NSArray *whatValues;
-@property (copy, nonatomic, readonly) NSArray *whenValues;
-@property (copy, nonatomic, readonly) NSArray *whereValues;
-@property (copy, nonatomic, readonly) NSArray *whoValues;
-@end
-
 @interface UIPickerView (UIKitDeclared) <NSCoding>
 @property (nonatomic) BOOL showsSelectionIndicator;
 - (void)encodeWithCoder:(NSCoder *)a0;
@@ -384,20 +343,12 @@ NS_REFINED_FOR_SWIFT @interface UIResolvedShape : NSObject <NSCopying>
 - (void)validateCommand:(id)a0;
 @end
 
-@interface UIScene : UIResponder
-@property (nonatomic, strong) UISceneActivationConditions *activationConditions;
-@property (nonatomic, readonly) NSInteger activationState;
-@property (nonatomic, strong) id<UISceneDelegate> delegate NS_SWIFT_NAME(delegate);
+@interface UIScene (UIKitDeclared)
 @property (copy, nonatomic) NSSet *destructionConditions NS_REFINED_FOR_SWIFT;
 @property (nonatomic, readonly) UIPointerLockState *pointerLockState;
-@property (nonatomic, readonly) UISceneSession *session;
-@property (copy, nonatomic) NSString *subtitle;
 @property (nonatomic, readonly) UISceneSystemProtectionManager *systemProtectionManager;
-@property (copy, nonatomic) NSString *title;
 - (void)completeStateRestoration;
 - (void)extendStateRestoration;
-- (id)initWithSession:(id)a0 connectionOptions:(id)a1;
-- (void)openURL:(id)a0 options:(id)a1 completionHandler:(void (^)(void))a2;
 @end
 
 @interface UISceneAccessory : NSObject
@@ -412,70 +363,38 @@ NS_REFINED_FOR_SWIFT @interface UIResolvedShape : NSObject <NSCopying>
 @property (nonatomic, readwrite, getter=isEnabled) BOOL enabled;
 @end
 
-@interface UISceneActivationConditions : NSObject <NSSecureCoding>
-@property (copy, nonatomic) NSPredicate *canActivateForTargetContentIdentifierPredicate;
-@property (copy, nonatomic) NSPredicate *prefersToActivateForTargetContentIdentifierPredicate;
-- (id)init;
+@interface UISceneActivationConditions (UIKitDeclared) <NSSecureCoding>
++ (BOOL)supportsSecureCoding;
+- (void)encodeWithCoder:(NSCoder *)a0;
 - (id)initWithCoder:(NSCoder *)a0;
 @end
 
-NS_SWIFT_NAME(UIScene.ActivationRequestOptions) @interface UISceneActivationRequestOptions : NSObject
+@interface UISceneActivationRequestOptions (UIKitDeclared)
 @property (nonatomic, readwrite) NSInteger collectionJoinBehavior;
-@property (nonatomic, readwrite, strong) UIScene *requestingScene;
 @end
 
 @interface UISceneClosureConfirmation : NSObject <NSCopying, NSSecureCoding>
 + (id)confirmationWithTitle:(id)a0 message:(id)a1 actions:(id)a2;
 @end
 
-@interface UISceneConfiguration : NSObject <NSCopying, NSSecureCoding>
-@property (nonatomic) Class delegateClass;
-@property (nonatomic, readonly) NSString *name;
-@property (nonatomic, readonly) NSString *role;
-@property (nonatomic) Class sceneClass;
-@property (nonatomic, strong) UIStoryboard *storyboard;
-+ (id)configurationWithName:(id)a0 sessionRole:(id)a1;
-- (id)init;
-- (id)initWithName:(id)a0;
-- (id)initWithName:(id)a0 sessionRole:(id)a1;
+@interface UISceneConfiguration (UIKitDeclared) <NSSecureCoding>
++ (BOOL)supportsSecureCoding;
+- (void)encodeWithCoder:(NSCoder *)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 @end
 
-NS_SWIFT_NAME(UIScene.ConnectionOptions) @interface UISceneConnectionOptions : NSObject
-@property (copy, nonatomic, readonly) NSSet *URLContexts;
+@interface UISceneConnectionOptions (UIKitDeclared)
 @property (nonatomic, readonly) CKShareMetadata *cloudKitShareMetadata;
-@property (nonatomic, readonly) NSString *handoffUserActivityType;
-@property (nonatomic, readonly) UNNotificationResponse *notificationResponse;
 @property (nonatomic, readonly, strong) id sceneAccessoryUserInfo;
-@property (nonatomic, readonly) UIApplicationShortcutItem *shortcutItem;
-@property (nonatomic, readonly) NSString *sourceApplication;
-@property (copy, nonatomic, readonly) NSSet *userActivities;
 @end
 
 NS_REFINED_FOR_SWIFT @interface UISceneDestructionCondition : NSObject <NSCopying>
 @end
 
-@interface UISceneDestructionRequestOptions : NSObject
-@end
-
-NS_SWIFT_NAME(UIScene.OpenExternalURLOptions) @interface UISceneOpenExternalURLOptions : NSObject
-@property (copy, nonatomic) UIEventAttribution *eventAttribution;
-@property (nonatomic, readwrite) BOOL universalLinksOnly;
-@end
-
-NS_SWIFT_NAME(UIScene.OpenURLOptions) @interface UISceneOpenURLOptions : NSObject
-@property (nonatomic, readonly) id annotation;
-@property (nonatomic, readonly) UIEventAttribution *eventAttribution;
-@property (nonatomic, readonly) BOOL openInPlace;
-@property (nonatomic, readonly) NSString *sourceApplication;
-@end
-
-@interface UISceneSession : NSObject <NSSecureCoding>
-@property (copy, nonatomic, readonly) UISceneConfiguration *configuration;
-@property (nonatomic, readonly) NSString *persistentIdentifier;
-@property (nonatomic, readonly) NSString *role;
-@property (nonatomic, readonly) UIScene *scene;
-@property (nonatomic, strong) NSUserActivity *stateRestorationActivity;
-@property (copy, nonatomic) NSDictionary *userInfo;
+@interface UISceneSession (UIKitDeclared) <NSSecureCoding>
++ (BOOL)supportsSecureCoding;
+- (void)encodeWithCoder:(NSCoder *)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 @end
 
 NS_REFINED_FOR_SWIFT @interface UISceneSessionActivationRequest : NSObject <NSCopying>
@@ -509,28 +428,69 @@ NS_SWIFT_NAME(UIWindowScene.WindowingControlStyle) @interface UISceneWindowingCo
 @property (class, nonatomic, readonly) UISceneWindowingControlStyle *unifiedStyle;
 @end
 
-@interface UIScreen (UIKitDeclared) <UITraitEnvironment>
-@property (nonatomic, readonly) CGRect applicationFrame;
+@interface UIScreen (UIKitDeclared)
 @property (copy, nonatomic, readonly) NSArray *availableModes;
-@property (nonatomic) double brightness;
-@property (nonatomic, readonly) double calibratedLatency;
-@property (nonatomic, readonly, getter=isCaptured) BOOL captured;
 @property (readonly) id<UICoordinateSpace> coordinateSpace NS_SWIFT_NAME(coordinateSpace);
-@property (nonatomic, readonly) double currentEDRHeadroom;
 @property (nonatomic, strong) UIScreenMode *currentMode;
 @property (readonly) id<UICoordinateSpace> fixedCoordinateSpace NS_SWIFT_NAME(fixedCoordinateSpace);
 @property (nonatomic, readonly, weak) id<UIFocusItem> focusedItem NS_SWIFT_NAME(focusedItem);
-@property (nonatomic, readonly, weak) UIView *focusedView;
-@property (nonatomic, readonly, strong) UIScreen *mirroredScreen;
-@property (nonatomic) NSInteger overscanCompensation;
-@property (nonatomic, readonly) UIEdgeInsets overscanCompensationInsets;
-@property (nonatomic, readonly) double potentialEDRHeadroom;
 @property (nonatomic, readonly, strong) UIScreenMode *preferredMode;
-@property (nonatomic, readonly) NSInteger referenceDisplayModeStatus;
-@property (nonatomic, readonly) BOOL supportsFocus;
-@property (nonatomic, readonly) UITraitCollection *traitCollection;
-@property (nonatomic) BOOL wantsSoftwareDimming;
-- (id)displayLinkWithTarget:(id)a0 selector:(SEL)a1;
-- (id)snapshotViewAfterScreenUpdates:(BOOL)a0;
-- (void)traitCollectionDidChange:(id)a0;
+@end
+
+@interface UIScreenMode : NSObject
+@property (nonatomic, readonly) double pixelAspectRatio;
+@property (nonatomic, readonly) CGSize size;
+@end
+
+@interface UIScreenshotService : NSObject
+@property (nonatomic, weak) id<UIScreenshotServiceDelegate> delegate NS_SWIFT_NAME(delegate);
+@property (nonatomic, readonly, weak) UIWindowScene *windowScene;
+@end
+
+@interface UIScribbleInteraction : NSObject <UIInteraction>
+@property (class, nonatomic, readonly, getter=isPencilInputExpected) BOOL pencilInputExpected;
+@property (nonatomic, readonly, weak) id<UIScribbleInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
+@property (nonatomic, readonly, getter=isHandlingWriting) BOOL handlingWriting;
+- (id)initWithDelegate:(id)a0;
+@end
+
+@interface UIScrollEdgeEffect : NSObject
+@property (nonatomic, getter=isHidden) BOOL hidden;
+@property (nonatomic, strong) UIScrollEdgeEffectStyle *style;
+@end
+
+NS_SWIFT_NAME(UIScrollEdgeEffect.Style) @interface UIScrollEdgeEffectStyle : NSObject
+@property (class, nonatomic, readonly) UIScrollEdgeEffectStyle *automaticStyle;
+@property (class, nonatomic, readonly) UIScrollEdgeEffectStyle *hardStyle;
+@property (class, nonatomic, readonly) UIScrollEdgeEffectStyle *softStyle;
+@end
+
+@interface UIScrollEdgeElementContainerInteraction : NSObject <UIInteraction>
+@property (nonatomic) NSUInteger edge;
+@property (nonatomic, weak) UIScrollView *scrollView;
+@end
+
+@interface UIScrollView (UIKitDeclared) <NSCoding, UIFocusItemScrollableContainer>
+@property (nonatomic, readonly) UIScrollEdgeEffect *bottomEdgeEffect;
+@property (nonatomic) CGPoint contentAlignmentPoint;
+@property (nonatomic, readonly, strong) UILayoutGuide *contentLayoutGuide;
+@property (nonatomic, readonly, strong) id<UICoordinateSpace> coordinateSpace NS_SWIFT_NAME(coordinateSpace);
+@property (nonatomic, readonly) UIGestureRecognizer *directionalPressGestureRecognizer;
+@property (nonatomic, readonly, strong) UILayoutGuide *frameLayoutGuide;
+@property (nonatomic, readonly) UIScrollEdgeEffect *leftEdgeEffect;
+@property (nonatomic, strong) UIRefreshControl *refreshControl;
+@property (nonatomic, readonly) UIScrollEdgeEffect *rightEdgeEffect;
+@property (nonatomic, readonly) UIScrollEdgeEffect *topEdgeEffect;
+@property (nonatomic) BOOL transfersHorizontalScrollingToParent;
+@property (nonatomic) BOOL transfersVerticalScrollingToParent;
+@property (nonatomic, readonly) CGSize visibleSize;
+- (void)encodeWithCoder:(NSCoder *)a0;
+- (id)focusItemsInRect:(CGRect)a0;
+@end
+
+@interface UISearchBar (UIKitDeclared) <UILookToDictateCapable, UITextInputTraits>
+@property (nonatomic, readonly, strong) UITextInputAssistantItem *inputAssistantItem;
+@property (nonatomic, getter=isLookToDictateEnabled) BOOL lookToDictateEnabled;
+@property (nonatomic, readonly) UISearchTextField *searchTextField;
+@property (nonatomic, strong) UIColor *tintColor;
 @end

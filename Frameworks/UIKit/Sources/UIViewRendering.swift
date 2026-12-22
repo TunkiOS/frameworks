@@ -2,6 +2,7 @@ import Foundation
 import CoreGraphics
 import QuartzCore
 import ObjectiveC
+import UIKitPrivate
 
 // What a view's content is made of, and drawing a view with its subviews into
 // the current context: the part of UIView that turns layers into pixels.
@@ -70,10 +71,18 @@ extension UIView {
             }
         }
         if let image = contentsImage {
+            // The contents go where the layer's gravity puts them, at the layer's contents scale.
+            let scale = max(layer.contentsScale, 1)
+            let placed = ContentGravity.frame(
+                size: (Double(image.width) / scale, Double(image.height) / scale),
+                bounds: LayoutRect(x: bounds.minX, y: bounds.minY, width: bounds.width, height: bounds.height),
+                gravity: layer.contentsGravity.rawValue)
+            let rect = CGRect(x: placed.x, y: placed.y, width: placed.width, height: placed.height)
             ctx.saveGState()
-            ctx.translateBy(x: 0, y: bounds.minY + bounds.maxY)
+            ctx.clip(to: bounds)
+            ctx.translateBy(x: 0, y: rect.minY + rect.maxY)
             ctx.scaleBy(x: 1, y: -1)
-            ctx.draw(image, in: bounds)
+            ctx.draw(image, in: rect)
             ctx.restoreGState()
         }
         for subview in subviews { subview.renderTree(into: ctx, placed: true) }

@@ -1,5 +1,6 @@
 import Foundation
 import CoreGraphics
+import UIKitPrivate
 
 /// A color's values, in an object of their own.
 final class ColorComponents {
@@ -11,6 +12,72 @@ final class ColorComponents {
     var white: CGFloat?
     /// The Core Graphics color, made on first use.
     var cgColor: CGColor?
+    /// What gives a dynamic color its value for a trait collection.
+    var provider: ((UITraitCollection) -> UIColor)?
+    /// The palette name of a system color.
+    var systemName: String?
+    /// The image a pattern color repeats.
+    var pattern: UIImage?
+    /// The dynamic color and alpha a dynamic color was made from by
+    /// `colorWithAlphaComponent:`.
+    var modifiedBase: UIColor?
+    var modifiedAlpha: CGFloat = 1
+
+    func take(from other: ColorComponents) {
+        red = other.red
+        green = other.green
+        blue = other.blue
+        alpha = other.alpha
+        white = other.white
+        cgColor = other.cgColor
+        provider = other.provider
+        systemName = other.systemName
+        pattern = other.pattern
+        modifiedBase = other.modifiedBase
+        modifiedAlpha = other.modifiedAlpha
+    }
+}
+
+/// The colors registered by name, for colorNamed:.
+enum NamedColors {
+    private static let lock = NSLock()
+    nonisolated(unsafe) private static var colors: [String: UIColor] = [:]
+
+    static func find(_ name: String) -> UIColor? {
+        lock.lock(); defer { lock.unlock() }
+        return colors[name]
+    }
+
+    static func set(_ color: UIColor?, for name: String) {
+        lock.lock(); defer { lock.unlock() }
+        colors[name] = color
+    }
+}
+
+/// A system color from the palette: dynamic, taking the value for the
+/// style and contrast of the traits it is resolved with.
+private func system(_ name: String) -> UIColor {
+    let color = UIColor { traits in
+        let appearance = ColorAppearance(userInterfaceStyle: traits.userInterfaceStyle.rawValue,
+                                         accessibilityContrast: traits.accessibilityContrast.rawValue)
+        let value = SystemColorPalette.value(name, in: appearance) ?? ColorValue(red: 0, green: 0, blue: 0, alpha: 1)
+        return UIColor(red: CGFloat(value.red), green: CGFloat(value.green), blue: CGFloat(value.blue), alpha: CGFloat(value.alpha))
+    }
+    color.parts.systemName = name
+    return color
+}
+
+/// Draws one tile of a pattern color's image.
+private func drawPatternTile(_ info: UnsafeMutableRawPointer?, _ context: CGContext) {
+    guard let info else { return }
+    let image = Unmanaged<UIImage>.fromOpaque(info).takeUnretainedValue()
+    guard let cgImage = image.cgImage else { return }
+    context.draw(cgImage, in: CGRect(origin: .zero, size: image.size))
+}
+
+private func releasePatternImage(_ info: UnsafeMutableRawPointer?) {
+    guard let info else { return }
+    Unmanaged<UIImage>.fromOpaque(info).release()
 }
 
 /// Converts hue, saturation and brightness, each from 0 to 1, to red, green and blue.
@@ -47,7 +114,13 @@ private func steps(_ red: CGFloat, _ green: CGFloat, _ blue: CGFloat) -> UIColor
 
 @objc @implementation
 extension UIColor {
-    @nonobjc private let parts = ColorComponents()
+    @nonobjc fileprivate let parts = ColorComponents()
+
+    /// The values this color has now: a dynamic color's for the current traits.
+    @nonobjc private final var effective: ColorComponents {
+        guard let provider = parts.provider else { return parts }
+        return provider(UITraitCollection.current).effective
+    }
 
     @objc(initWithRed:green:blue:alpha:)
     init(red: CGFloat, green: CGFloat, blue: CGFloat, alpha: CGFloat) {
@@ -116,44 +189,129 @@ extension UIColor {
     @objc(brownColor) class var brown: UIColor { srgb(0.6, 0.4, 0.2) }
     @objc(clearColor) class var clear: UIColor { shade(0, 0) }
 
-    // System colors, in their light appearance.
-    @objc(systemRedColor) class var systemRed: UIColor { steps(255, 59, 48) }
-    @objc(systemOrangeColor) class var systemOrange: UIColor { steps(255, 149, 0) }
-    @objc(systemYellowColor) class var systemYellow: UIColor { steps(255, 204, 0) }
-    @objc(systemGreenColor) class var systemGreen: UIColor { steps(52, 199, 89) }
-    @objc(systemTealColor) class var systemTeal: UIColor { steps(48, 176, 199) }
-    @objc(systemBlueColor) class var systemBlue: UIColor { steps(0, 122, 255) }
-    @objc(systemIndigoColor) class var systemIndigo: UIColor { steps(88, 86, 214) }
-    @objc(systemPurpleColor) class var systemPurple: UIColor { steps(175, 82, 222) }
-    @objc(systemPinkColor) class var systemPink: UIColor { steps(255, 45, 85) }
-    @objc(systemGrayColor) class var systemGray: UIColor { steps(142, 142, 147) }
-    @objc(systemGray2Color) class var systemGray2: UIColor { steps(174, 174, 178) }
-    @objc(systemGray3Color) class var systemGray3: UIColor { steps(199, 199, 204) }
-    @objc(systemGray4Color) class var systemGray4: UIColor { steps(209, 209, 214) }
-    @objc(systemGray5Color) class var systemGray5: UIColor { steps(229, 229, 234) }
-    @objc(systemGray6Color) class var systemGray6: UIColor { steps(242, 242, 247) }
+    // System colors: dynamic, from the palette observed on the system.
+    @objc(systemRedColor) class var systemRed: UIColor { system("systemRed") }
+    @objc(systemOrangeColor) class var systemOrange: UIColor { system("systemOrange") }
+    @objc(systemYellowColor) class var systemYellow: UIColor { system("systemYellow") }
+    @objc(systemGreenColor) class var systemGreen: UIColor { system("systemGreen") }
+    @objc(systemTealColor) class var systemTeal: UIColor { system("systemTeal") }
+    @objc(systemBlueColor) class var systemBlue: UIColor { system("systemBlue") }
+    @objc(systemIndigoColor) class var systemIndigo: UIColor { system("systemIndigo") }
+    @objc(systemPurpleColor) class var systemPurple: UIColor { system("systemPurple") }
+    @objc(systemPinkColor) class var systemPink: UIColor { system("systemPink") }
+    @objc(systemGrayColor) class var systemGray: UIColor { system("systemGray") }
+    @objc(systemGray2Color) class var systemGray2: UIColor { system("systemGray2") }
+    @objc(systemGray3Color) class var systemGray3: UIColor { system("systemGray3") }
+    @objc(systemGray4Color) class var systemGray4: UIColor { system("systemGray4") }
+    @objc(systemGray5Color) class var systemGray5: UIColor { system("systemGray5") }
+    @objc(systemGray6Color) class var systemGray6: UIColor { system("systemGray6") }
+
+    @objc(systemBrownColor) class var systemBrown: UIColor { system("systemBrown") }
+    @objc(systemMintColor) class var systemMint: UIColor { system("systemMint") }
+    @objc(systemCyanColor) class var systemCyan: UIColor { system("systemCyan") }
+    @objc(tintColor) class var tintColor: UIColor { system("tintColor") }
+    @objc(labelColor) class var label: UIColor { system("label") }
+    @objc(secondaryLabelColor) class var secondaryLabel: UIColor { system("secondaryLabel") }
+    @objc(tertiaryLabelColor) class var tertiaryLabel: UIColor { system("tertiaryLabel") }
+    @objc(quaternaryLabelColor) class var quaternaryLabel: UIColor { system("quaternaryLabel") }
+    @objc(linkColor) class var link: UIColor { system("link") }
+    @objc(placeholderTextColor) class var placeholderText: UIColor { system("placeholderText") }
+    @objc(separatorColor) class var separator: UIColor { system("separator") }
+    @objc(opaqueSeparatorColor) class var opaqueSeparator: UIColor { system("opaqueSeparator") }
+    @objc(systemBackgroundColor) class var systemBackground: UIColor { system("systemBackground") }
+    @objc(secondarySystemBackgroundColor) class var secondarySystemBackground: UIColor { system("secondarySystemBackground") }
+    @objc(tertiarySystemBackgroundColor) class var tertiarySystemBackground: UIColor { system("tertiarySystemBackground") }
+    @objc(systemGroupedBackgroundColor) class var systemGroupedBackground: UIColor { system("systemGroupedBackground") }
+    @objc(secondarySystemGroupedBackgroundColor) class var secondarySystemGroupedBackground: UIColor { system("secondarySystemGroupedBackground") }
+    @objc(tertiarySystemGroupedBackgroundColor) class var tertiarySystemGroupedBackground: UIColor { system("tertiarySystemGroupedBackground") }
+    @objc(systemFillColor) class var systemFill: UIColor { system("systemFill") }
+    @objc(secondarySystemFillColor) class var secondarySystemFill: UIColor { system("secondarySystemFill") }
+    @objc(tertiarySystemFillColor) class var tertiarySystemFill: UIColor { system("tertiarySystemFill") }
+    @objc(quaternarySystemFillColor) class var quaternarySystemFill: UIColor { system("quaternarySystemFill") }
+    @objc(lightTextColor) class var lightText: UIColor { system("lightText") }
+    @objc(darkTextColor) class var darkText: UIColor { system("darkText") }
+    @objc(groupTableViewBackgroundColor) class var groupTableViewBackground: UIColor { system("systemGroupedBackground") }
+
+    // MARK: Dynamic, pattern and named colors
+
+    @objc(colorWithDynamicProvider:)
+    class func color(dynamicProvider: @escaping (UITraitCollection) -> UIColor) -> UIColor { UIColor(dynamicProvider: dynamicProvider) }
+
+    @objc(initWithDynamicProvider:)
+    convenience init(dynamicProvider: @escaping (UITraitCollection) -> UIColor) {
+        self.init(red: 0, green: 0, blue: 0, alpha: 0)
+        parts.provider = dynamicProvider
+    }
+
+    @objc(resolvedColorWithTraitCollection:)
+    func resolvedColor(with traitCollection: UITraitCollection) -> UIColor {
+        guard let provider = parts.provider else { return self }
+        return provider(traitCollection).resolvedColor(with: traitCollection)
+    }
+
+    @objc(colorWithPatternImage:)
+    class func color(patternImage image: UIImage) -> UIColor { UIColor(patternImage: image) }
+
+    @objc(initWithPatternImage:)
+    convenience init(patternImage image: UIImage) {
+        self.init(red: 0, green: 0, blue: 0, alpha: 1)
+        parts.pattern = image
+    }
+
+    /// The color registered under the name, or nil.
+    @objc(colorNamed:) class func color(named name: String) -> UIColor? { UIColor(named: name) }
+
+    /// The color registered under the name, resolved for the traits when
+    /// they are given; nil if no color has the name.
+    @objc(colorNamed:inBundle:compatibleWithTraitCollection:) class func color(named name: String, in bundle: Bundle?, compatibleWith traitCollection: UITraitCollection?) -> UIColor? { UIColor(named: name, in: bundle, compatibleWith: traitCollection) }
+
+    @objc(_compatRegisterColor:named:) class func _compatRegister(_ color: UIColor?, named name: String) {
+        NamedColors.set(color, for: name)
+    }
+
+    /// A Core Graphics pattern color repeating an image at its size in points.
+    @nonobjc static func patternColor(_ image: UIImage) -> CGColor {
+        var callbacks = CGPatternCallbacks(version: 0, drawPattern: drawPatternTile, releaseInfo: releasePatternImage)
+        let size = image.size
+        let info = Unmanaged.passRetained(image).toOpaque()
+        guard size.width > 0, size.height > 0,
+              let pattern = CGPattern(info: info, bounds: CGRect(origin: .zero, size: size), matrix: .identity,
+                                      xStep: size.width, yStep: size.height, tiling: .constantSpacing,
+                                      isColored: true, callbacks: &callbacks),
+              let space = CGColorSpace(patternBaseSpace: nil) else {
+            Unmanaged<UIImage>.fromOpaque(info).release()
+            return CGColor(gray: 0, alpha: 0)
+        }
+        var alpha: CGFloat = 1
+        return CGColor(patternSpace: space, pattern: pattern, components: &alpha) ?? CGColor(gray: 0, alpha: 0)
+    }
 
     @objc(getRed:green:blue:alpha:)
     func getRed(_ red: UnsafeMutablePointer<CGFloat>?, green: UnsafeMutablePointer<CGFloat>?, blue: UnsafeMutablePointer<CGFloat>?, alpha: UnsafeMutablePointer<CGFloat>?) -> Bool {
-        red?.pointee = parts.red
-        green?.pointee = parts.green
-        blue?.pointee = parts.blue
-        alpha?.pointee = parts.alpha
+        let values = effective
+        guard values.pattern == nil else { return false }
+        red?.pointee = values.red
+        green?.pointee = values.green
+        blue?.pointee = values.blue
+        alpha?.pointee = values.alpha
         return true
     }
 
     /// Only a color made as a gray has a gray level.
     @objc(getWhite:alpha:)
     func getWhite(_ white: UnsafeMutablePointer<CGFloat>?, alpha: UnsafeMutablePointer<CGFloat>?) -> Bool {
-        guard let level = parts.white else { return false }
+        let values = effective
+        guard let level = values.white else { return false }
         white?.pointee = level
-        alpha?.pointee = parts.alpha
+        alpha?.pointee = values.alpha
         return true
     }
 
     @objc(getHue:saturation:brightness:alpha:)
     func getHue(_ hue: UnsafeMutablePointer<CGFloat>?, saturation: UnsafeMutablePointer<CGFloat>?, brightness: UnsafeMutablePointer<CGFloat>?, alpha: UnsafeMutablePointer<CGFloat>?) -> Bool {
-        let (r, g, b) = (parts.red, parts.green, parts.blue)
+        let values = effective
+        guard values.pattern == nil else { return false }
+        let (r, g, b) = (values.red, values.green, values.blue)
         let top = max(r, g, b), bottom = min(r, g, b), span = top - bottom
         var h: CGFloat = 0
         if span > 0 {
@@ -164,14 +322,22 @@ extension UIColor {
         hue?.pointee = h
         saturation?.pointee = top > 0 ? span / top : 0
         brightness?.pointee = top
-        alpha?.pointee = parts.alpha
+        alpha?.pointee = values.alpha
         return true
     }
 
     @objc(colorWithAlphaComponent:)
     func withAlphaComponent(_ alpha: CGFloat) -> UIColor {
-        if let white = parts.white { return UIColor(white: white, alpha: alpha) }
-        return UIColor(red: parts.red, green: parts.green, blue: parts.blue, alpha: alpha)
+        if let provider = parts.provider {
+            let modified = UIColor { provider($0).withAlphaComponent(alpha) }
+            modified.parts.modifiedBase = self
+            modified.parts.modifiedAlpha = alpha
+            return modified
+        }
+        let values = parts
+        if let pattern = values.pattern { return UIColor(patternImage: pattern) }
+        if let white = values.white { return UIColor(white: white, alpha: alpha) }
+        return UIColor(red: values.red, green: values.green, blue: values.blue, alpha: alpha)
     }
 
     /// Makes the color the current context's fill color.
@@ -190,11 +356,15 @@ extension UIColor {
         setStroke()
     }
 
-    /// The Core Graphics color, made on first use and kept by this color.
+    /// The Core Graphics color, made on first use and kept by the color it
+    /// resolves to; a pattern color's is a pattern of its image.
     @objc(CGColor) var cgColor: CGColor {
+        let parts = effective
         if let made = parts.cgColor { return made }
         let made: CGColor
-        if let white = parts.white {
+        if let image = parts.pattern {
+            made = UIColor.patternColor(image)
+        } else if let white = parts.white {
             made = CGColor(gray: white, alpha: parts.alpha)
         } else {
             made = CGColor(srgbRed: parts.red, green: parts.green, blue: parts.blue, alpha: parts.alpha)
@@ -203,15 +373,29 @@ extension UIColor {
         return made
     }
 
-    /// Colors are equal when made the same way with the same values.
+    /// Colors are equal when made the same way with the same values; a
+    /// system color equals the same system color, a dynamic color with its
+    /// alpha changed one made from an equal color with the same alpha,
+    /// another dynamic color only itself, and a pattern color one of the
+    /// same image.
     @objc(isEqual:) public override func isEqual(_ other: Any?) -> Bool {
         guard let other = other as? UIColor else { return false }
+        if parts.provider != nil || other.parts.provider != nil {
+            if let base = parts.modifiedBase, let otherBase = other.parts.modifiedBase {
+                return parts.modifiedAlpha == other.parts.modifiedAlpha && base.isEqual(otherBase)
+            }
+            return other === self || (parts.systemName != nil && parts.systemName == other.parts.systemName)
+        }
+        if parts.pattern != nil || other.parts.pattern != nil { return parts.pattern == other.parts.pattern }
         return (parts.white == nil) == (other.parts.white == nil)
             && parts.red == other.parts.red && parts.green == other.parts.green
             && parts.blue == other.parts.blue && parts.alpha == other.parts.alpha
     }
 
     @objc public override var hash: Int {
+        if let name = parts.systemName { return name.hashValue }
+        if let base = parts.modifiedBase { return base.hash ^ parts.modifiedAlpha.hashValue }
+        if parts.provider != nil { return ObjectIdentifier(self).hashValue }
         var hasher = Hasher()
         hasher.combine(parts.red)
         hasher.combine(parts.green)
@@ -224,7 +408,25 @@ extension UIColor {
     @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any { self }
 
     @objc public override var description: String {
+        if let name = parts.systemName { return "<UIDynamicSystemColor: \(String(format: "%p", unsafeBitCast(self, to: Int.self))); name = \(name)Color>" }
+        if parts.provider != nil { return "<UIDynamicProviderColor: \(String(format: "%p", unsafeBitCast(self, to: Int.self)))>" }
+        if parts.pattern != nil { return "UIPatternColor" }
         if let white = parts.white { return "UIExtendedGrayColorSpace \(format(white)) \(format(parts.alpha))" }
         return "UIExtendedSRGBColorSpace \(format(parts.red)) \(format(parts.green)) \(format(parts.blue)) \(format(parts.alpha))"
+    }
+}
+
+extension UIColor {
+    /// The Swift initializer for the class method `+colorNamed`.
+    public convenience init?(named name: String) {
+        self.init(named: name, in: nil, compatibleWith: nil)
+    }
+
+    /// The Swift initializer for the class method `+colorNamed`.
+    public convenience init?(named name: String, in bundle: Bundle?, compatibleWith traitCollection: UITraitCollection?) {
+        guard var found = NamedColors.find(name) else { return nil }
+        if let traitCollection { found = found.resolvedColor(with: traitCollection) }
+        self.init(red: 0, green: 0, blue: 0, alpha: 0)
+        parts.take(from: found.parts)
     }
 }

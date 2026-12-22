@@ -86,9 +86,7 @@
 - (BOOL)accessibilityScroll:(NSInteger)a0;
 - (BOOL)accessibilityZoomInAtPoint:(CGPoint)a0;
 - (BOOL)accessibilityZoomOutAtPoint:(CGPoint)a0;
-- (void)awakeFromNib;
 - (NSInteger)indexOfAccessibilityElement:(id)a0;
-- (void)prepareForInterfaceBuilder;
 @end
 
 @interface NSAdaptiveImageGlyph : NSObject <CTAdaptiveImageProviding, NSCopying, NSSecureCoding>
@@ -115,29 +113,6 @@
 - (id)loadDataWithTypeIdentifier:(id)a0 forItemProviderCompletionHandler:(void (^)(void))a1;
 - (BOOL)prefersRTFDInRange:(NSRange)a0;
 - (id)writableTypeIdentifiersForItemProvider;
-@end
-
-@interface NSBundle (UIKitDeclared)
-- (id)loadNibNamed:(id)a0 owner:(id)a1 options:(id)a2;
-@end
-
-@interface NSCoder (UIKitDeclared)
-- (CGAffineTransform)decodeCGAffineTransformForKey:(id)a0;
-- (CGPoint)decodeCGPointForKey:(id)a0;
-- (CGRect)decodeCGRectForKey:(id)a0;
-- (CGSize)decodeCGSizeForKey:(id)a0;
-- (CGVector)decodeCGVectorForKey:(id)a0;
-- (NSDirectionalEdgeInsets)decodeDirectionalEdgeInsetsForKey:(id)a0;
-- (UIEdgeInsets)decodeUIEdgeInsetsForKey:(id)a0;
-- (UIOffset)decodeUIOffsetForKey:(id)a0;
-- (void)encodeCGAffineTransform:(CGAffineTransform)a0 forKey:(id)a1;
-- (void)encodeCGPoint:(CGPoint)a0 forKey:(id)a1;
-- (void)encodeCGRect:(CGRect)a0 forKey:(id)a1;
-- (void)encodeCGSize:(CGSize)a0 forKey:(id)a1;
-- (void)encodeCGVector:(CGVector)a0 forKey:(id)a1;
-- (void)encodeDirectionalEdgeInsets:(NSDirectionalEdgeInsets)a0 forKey:(id)a1;
-- (void)encodeUIEdgeInsets:(UIEdgeInsets)a0 forKey:(id)a1;
-- (void)encodeUIOffset:(UIOffset)a0 forKey:(id)a1;
 @end
 
 @interface NSCollectionLayoutAnchor : NSObject <NSCopying>
@@ -850,4 +825,36 @@ NS_REFINED_FOR_SWIFT @interface NSDiffableDataSourceTransaction : NSObject
 @property (copy, nonatomic) UIImage *selectedImage;
 + (id)captureTextFromCameraActionForResponder:(id)a0 identifier:(id)a1 NS_SWIFT_NAME(captureTextFromCamera(responder:identifier:));
 - (void)performWithSender:(id)a0 target:(id)a1;
+@end
+
+@interface UIActionSheet : UIView
+@property (nonatomic) NSInteger actionSheetStyle;
+@property (nonatomic) NSInteger cancelButtonIndex;
+@property (nonatomic, weak) id<UIActionSheetDelegate> delegate NS_SWIFT_NAME(delegate);
+@property (nonatomic) NSInteger destructiveButtonIndex;
+@property (nonatomic, readonly) NSInteger firstOtherButtonIndex;
+@property (nonatomic, readonly) NSInteger numberOfButtons;
+@property (copy, nonatomic) NSString *title;
+@property (nonatomic, readonly, getter=isVisible) BOOL visible;
+- (NSInteger)addButtonWithTitle:(id)a0;
+- (id)buttonTitleAtIndex:(NSInteger)a0;
+- (void)dismissWithClickedButtonIndex:(NSInteger)a0 animated:(BOOL)a1;
+- (id)initWithTitle:(id)a0 delegate:(id)a1 cancelButtonTitle:(id)a2 destructiveButtonTitle:(id)a3 otherButtonTitles:(id)a4;
+- (void)showFromBarButtonItem:(id)a0 animated:(BOOL)a1;
+- (void)showFromRect:(CGRect)a0 inView:(id)a1 animated:(BOOL)a2;
+- (void)showFromTabBar:(id)a0;
+- (void)showFromToolbar:(id)a0;
+- (void)showInView:(id)a0;
+@end
+
+@interface UIActivity : NSObject
+@property (class, nonatomic, readonly) NSInteger activityCategory;
+@property (nonatomic, readonly) UIImage *activityImage;
+@property (nonatomic, readonly) NSString *activityTitle;
+@property (nonatomic, readonly) NSString *activityType;
+@property (nonatomic, readonly) UIViewController *activityViewController;
+- (void)activityDidFinish:(BOOL)a0;
+- (BOOL)canPerformWithActivityItems:(id)a0;
+- (void)performActivity;
+- (void)prepareWithActivityItems:(id)a0;
 @end

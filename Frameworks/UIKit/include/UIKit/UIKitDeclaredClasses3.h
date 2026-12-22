@@ -2,23 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-NS_REFINED_FOR_SWIFT @interface UICollectionViewCellRegistration : NSObject
-@property (nonatomic, readonly) Class cellClass;
-@property (nonatomic, readonly) UINib *cellNib;
-@property (nonatomic, readonly) void (^configurationHandler)(void);
-+ (id)registrationWithCellClass:(Class)a0 configurationHandler:(void (^)(void))a1;
-+ (id)registrationWithCellNib:(id)a0 configurationHandler:(void (^)(void))a1;
-@end
-
-@interface UICollectionViewCompositionalLayout : UICollectionViewLayout
-@property (copy, nonatomic) UICollectionViewCompositionalLayoutConfiguration *configuration;
-+ (id)layoutWithListConfiguration:(id)a0 NS_REFINED_FOR_SWIFT;
-- (id)initWithSection:(id)a0;
-- (id)initWithSection:(id)a0 configuration:(id)a1;
-- (id)initWithSectionProvider:(void (^)(void))a0;
-- (id)initWithSectionProvider:(void (^)(void))a0 configuration:(id)a1;
-@end
-
 @interface UICollectionViewCompositionalLayoutConfiguration : NSObject <NSCopying>
 @property (copy, nonatomic) NSArray *boundarySupplementaryItems;
 @property (nonatomic) NSInteger contentInsetsReference;
@@ -201,32 +184,7 @@ NS_REFINED_FOR_SWIFT @interface UICollectionViewSupplementaryRegistration : NSOb
 @end
 
 @interface UIColor (UIKitDeclared) <NSItemProviderReading, NSItemProviderWriting, NSSecureCoding>
-@property (class, nonatomic, readonly) UIColor *darkTextColor;
-@property (class, nonatomic, readonly) UIColor *groupTableViewBackgroundColor;
-@property (class, nonatomic, readonly) UIColor *labelColor;
-@property (class, nonatomic, readonly) UIColor *lightTextColor;
-@property (class, nonatomic, readonly) UIColor *linkColor;
-@property (class, nonatomic, readonly) UIColor *opaqueSeparatorColor;
-@property (class, nonatomic, readonly) UIColor *placeholderTextColor;
-@property (class, nonatomic, readonly) UIColor *quaternaryLabelColor;
-@property (class, nonatomic, readonly) UIColor *quaternarySystemFillColor;
 @property (class, nonatomic, readonly) UIColor *scrollViewTexturedBackgroundColor;
-@property (class, nonatomic, readonly) UIColor *secondaryLabelColor;
-@property (class, nonatomic, readonly) UIColor *secondarySystemBackgroundColor;
-@property (class, nonatomic, readonly) UIColor *secondarySystemFillColor;
-@property (class, nonatomic, readonly) UIColor *secondarySystemGroupedBackgroundColor;
-@property (class, nonatomic, readonly) UIColor *separatorColor;
-@property (class, nonatomic, readonly) UIColor *systemBackgroundColor;
-@property (class, nonatomic, readonly) UIColor *systemBrownColor;
-@property (class, nonatomic, readonly) UIColor *systemCyanColor;
-@property (class, nonatomic, readonly) UIColor *systemFillColor;
-@property (class, nonatomic, readonly) UIColor *systemGroupedBackgroundColor;
-@property (class, nonatomic, readonly) UIColor *systemMintColor;
-@property (class, nonatomic, readonly) UIColor *tertiaryLabelColor;
-@property (class, nonatomic, readonly) UIColor *tertiarySystemBackgroundColor;
-@property (class, nonatomic, readonly) UIColor *tertiarySystemFillColor;
-@property (class, nonatomic, readonly) UIColor *tertiarySystemGroupedBackgroundColor;
-@property (class, nonatomic, readonly) UIColor *tintColor NS_SWIFT_NAME(tintColor);
 @property (class, nonatomic, readonly) UIColor *underPageBackgroundColor;
 @property (class, nonatomic, readonly) UIColor *viewFlipsideBackgroundColor;
 @property (nonatomic, readonly) CIColor *CIColor;
@@ -234,11 +192,7 @@ NS_REFINED_FOR_SWIFT @interface UICollectionViewSupplementaryRegistration : NSOb
 @property (assign, nonatomic, readonly) double linearExposure;
 @property (nonatomic, readonly) NSInteger prominence;
 @property (copy, nonatomic, readonly) UIColor *standardDynamicRangeColor;
-+ (id)colorNamed:(id)a0;
-+ (id)colorNamed:(id)a0 inBundle:(id)a1 compatibleWithTraitCollection:(id)a2;
 + (id)colorWithCIColor:(id)a0;
-+ (id)colorWithDynamicProvider:(void (^)(void))a0;
-+ (id)colorWithPatternImage:(id)a0;
 + (id)colorWithRed:(double)a0 green:(double)a1 blue:(double)a2 alpha:(double)a3 exposure:(double)a4;
 + (id)colorWithRed:(double)a0 green:(double)a1 blue:(double)a2 alpha:(double)a3 linearExposure:(double)a4;
 + (id)objectWithItemProviderData:(id)a0 typeIdentifier:(id)a1 error:(id *)a2;
@@ -250,12 +204,9 @@ NS_REFINED_FOR_SWIFT @interface UICollectionViewSupplementaryRegistration : NSOb
 - (id)initWithCIColor:(id)a0;
 - (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithDisplayP3Red:(double)a0 green:(double)a1 blue:(double)a2 alpha:(double)a3;
-- (id)initWithDynamicProvider:(void (^)(void))a0;
-- (id)initWithPatternImage:(id)a0;
 - (id)initWithRed:(double)a0 green:(double)a1 blue:(double)a2 alpha:(double)a3 exposure:(double)a4;
 - (id)initWithRed:(double)a0 green:(double)a1 blue:(double)a2 alpha:(double)a3 linearExposure:(double)a4;
 - (id)loadDataWithTypeIdentifier:(id)a0 forItemProviderCompletionHandler:(void (^)(void))a1;
-- (id)resolvedColorWithTraitCollection:(id)a0;
 - (id)writableTypeIdentifiersForItemProvider;
 @end
 
@@ -468,28 +419,6 @@ NS_SWIFT_NAME(UIDeferredMenuElement.Provider) @interface UIDeferredMenuElementPr
 + (id)providerWithElementProvider:(void (^)(void))a0 NS_SWIFT_NAME(init(_:));
 @end
 
-@interface UIDevice : NSObject
-@property (class, nonatomic, readonly) UIDevice *currentDevice;
-@property (nonatomic, readonly) float batteryLevel;
-@property (nonatomic, getter=isBatteryMonitoringEnabled) BOOL batteryMonitoringEnabled;
-@property (nonatomic, readonly) NSInteger batteryState;
-@property (nonatomic, readonly, getter=isGeneratingDeviceOrientationNotifications) BOOL generatesDeviceOrientationNotifications;
-@property (nonatomic, readonly, strong) NSUUID *identifierForVendor;
-@property (nonatomic, readonly, strong) NSString *localizedModel;
-@property (nonatomic, readonly, strong) NSString *model;
-@property (nonatomic, readonly, getter=isMultitaskingSupported) BOOL multitaskingSupported;
-@property (nonatomic, readonly, strong) NSString *name;
-@property (nonatomic, readonly) NSInteger orientation;
-@property (nonatomic, getter=isProximityMonitoringEnabled) BOOL proximityMonitoringEnabled;
-@property (nonatomic, readonly) BOOL proximityState;
-@property (nonatomic, readonly, strong) NSString *systemName;
-@property (nonatomic, readonly, strong) NSString *systemVersion;
-@property (nonatomic, readonly) NSInteger userInterfaceIdiom;
-- (void)beginGeneratingDeviceOrientationNotifications;
-- (void)endGeneratingDeviceOrientationNotifications;
-- (void)playInputClick;
-@end
-
 @interface UIDictationPhrase : NSObject {
     id _alternativeInterpretations;
     id _text;
@@ -656,4 +585,31 @@ NS_SWIFT_NAME(UIDocumentViewController.LaunchOptions) @interface UIDocumentViewC
 @property (copy, nonatomic) NSString *subtitle;
 @property (copy, nonatomic) NSString *title;
 + (id)createDocumentActionWithIntent:(id)a0;
+@end
+
+@interface UIDragInteraction : NSObject <UIInteraction>
+@property (class, nonatomic, readonly, getter=isEnabledByDefault) BOOL enabledByDefault;
+@property (assign, nonatomic) BOOL allowsPointerDragBeforeLiftDelay;
+@property (assign, nonatomic) BOOL allowsSimultaneousRecognitionDuringLift;
+@property (nonatomic, readonly, weak) id<UIDragInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
+@property (nonatomic, getter=isEnabled) BOOL enabled;
+@property (assign, nonatomic) NSUInteger liftBehavior;
+- (id)initWithDelegate:(id)a0;
+@end
+
+@interface UIDragItem : NSObject
+@property (nonatomic, readonly) NSItemProvider *itemProvider;
+@property (nonatomic, strong) id localObject;
+@property (copy, nonatomic) void (^previewProvider)(void);
+- (id)initWithItemProvider:(id)a0;
+- (void)setNeedsDropPreviewUpdate;
+@end
+
+@interface UIDragPreview : NSObject <NSCopying>
+@property (copy, nonatomic, readonly) UIDragPreviewParameters *parameters;
+@property (nonatomic, readonly) UIView *view;
++ (id)previewForURL:(id)a0;
++ (id)previewForURL:(id)a0 title:(id)a1;
+- (id)initWithView:(id)a0;
+- (id)initWithView:(id)a0 parameters:(id)a1;
 @end
