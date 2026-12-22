@@ -1,0 +1,416 @@
+import Foundation
+import CoreGraphics
+
+// UIBarButtonItem, UIBarButtonItemGroup and __UIBarButtonItemBadge. The
+// defaults and the way values are kept (per state and metrics, with no
+// fallback) are those observed on Mac Catalyst 27.0, pinned by BarItemTests.
+
+/// Where a bar button item's per-state customizations are kept.
+struct BarButtonLook: Hashable {
+    var state: UInt
+    var style: Int
+    var metrics: Int
+}
+
+@objc @implementation
+extension UIBarButtonItem {
+    @nonobjc final var systemItem: Int?
+    @nonobjc final weak var group: UIBarButtonItemGroup?
+    @nonobjc final var badgeValue: __UIBarButtonItemBadge?
+    @nonobjc final var backgrounds: [BarButtonLook: UIImage] = [:]
+    @nonobjc final var backBackgrounds: [BarButtonLook: UIImage] = [:]
+    @nonobjc final var backgroundOffsets: [Int: CGFloat] = [:]
+    @nonobjc final var backBackgroundOffsets: [Int: CGFloat] = [:]
+    @nonobjc final var titleOffsets: [Int: UIOffset] = [:]
+    @nonobjc final var backTitleOffsets: [Int: UIOffset] = [:]
+
+    /// A plain item with nothing in it.
+    @objc override init() { super.init() }
+
+    /// Reading from an archive is not written yet; this stops the program with a message.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        fatalError("UIKit: UIBarButtonItem initWithCoder: is declared but has no implementation yet")
+    }
+
+    /// An item showing an image.
+    @objc(initWithImage:style:target:action:) convenience init(image: UIImage?, style: UIBarButtonItem.Style, target: Any?, action: Selector?) {
+        self.init(title: nil, image: image, target: target, action: action, menu: nil)
+        self.style = style
+    }
+
+    /// An item showing an image, with another for compact bars.
+    @objc(initWithImage:landscapeImagePhone:style:target:action:) convenience init(image: UIImage?, landscapeImagePhone: UIImage?, style: UIBarButtonItem.Style, target: Any?, action: Selector?) {
+        self.init(image: image, style: style, target: target, action: action)
+        self.landscapeImagePhone = landscapeImagePhone
+    }
+
+    /// An item showing a title.
+    @objc(initWithTitle:style:target:action:) convenience init(title: String?, style: UIBarButtonItem.Style, target: Any?, action: Selector?) {
+        self.init(title: title, image: nil, target: target, action: action, menu: nil)
+        self.style = style
+    }
+
+    /// A system item; Done and Save are prominent.
+    @objc(initWithBarButtonSystemItem:target:action:) convenience init(barButtonSystemItem systemItem: UIBarButtonItem.SystemItem, target: Any?, action: Selector?) {
+        self.init(title: nil, image: nil, target: target, action: action, menu: nil)
+        self.systemItem = systemItem.rawValue
+        if systemItem == .done || systemItem == .save { style = UIBarButtonItem.Style(rawValue: 2)! }
+    }
+
+    /// An item showing a view of the program's.
+    @objc(initWithCustomView:) convenience init(customView: UIView) {
+        self.init()
+        self.customView = customView
+    }
+
+    /// A system item performing an action.
+    @objc(initWithBarButtonSystemItem:primaryAction:) convenience init(barButtonSystemItem systemItem: UIBarButtonItem.SystemItem, primaryAction: UIAction?) {
+        self.init(barButtonSystemItem: systemItem, target: nil, action: nil)
+        self.primaryAction = primaryAction
+    }
+
+    /// An item performing an action, with its title and image.
+    @objc(initWithPrimaryAction:) convenience init(primaryAction: UIAction?) {
+        self.init()
+        self.primaryAction = primaryAction
+    }
+
+    /// A system item showing a menu.
+    @objc(initWithBarButtonSystemItem:menu:) convenience init(barButtonSystemItem systemItem: UIBarButtonItem.SystemItem, menu: UIMenu?) {
+        self.init(barButtonSystemItem: systemItem, target: nil, action: nil)
+        self.menu = menu
+    }
+
+    /// A titled item showing a menu.
+    @objc(initWithTitle:menu:) convenience init(title: String?, menu: UIMenu?) {
+        self.init(title: title, image: nil, target: nil, action: nil, menu: menu)
+    }
+
+    /// An item with an image showing a menu.
+    @objc(initWithImage:menu:) convenience init(image: UIImage?, menu: UIMenu?) {
+        self.init(title: nil, image: image, target: nil, action: nil, menu: menu)
+    }
+
+    /// An item with an action and a menu.
+    @objc(initWithPrimaryAction:menu:) convenience init(primaryAction: UIAction?, menu: UIMenu?) {
+        self.init(primaryAction: primaryAction)
+        self.menu = menu
+    }
+
+    /// A system item with an action and a menu.
+    @objc(initWithBarButtonSystemItem:primaryAction:menu:) convenience init(barButtonSystemItem systemItem: UIBarButtonItem.SystemItem, primaryAction: UIAction?, menu: UIMenu?) {
+        self.init(barButtonSystemItem: systemItem, primaryAction: primaryAction)
+        self.menu = menu
+    }
+
+    /// An item with every part given.
+    @objc(initWithTitle:image:target:action:menu:) convenience init(title: String?, image: UIImage?, target: Any?, action: Selector?, menu: UIMenu?) {
+        self.init()
+        self.title = title
+        self.image = image
+        self.target = target as AnyObject?
+        self.action = action
+        self.menu = menu
+    }
+
+    /// Empty room of a width.
+    @objc(fixedSpaceItemOfWidth:) class func fixedSpace(_ width: CGFloat) -> Self {
+        let item = self.init(barButtonSystemItem: .fixedSpace, target: nil, action: nil)
+        item.width = width
+        return item
+    }
+
+    /// Empty room that stretches.
+    @objc(flexibleSpaceItem) class func flexibleSpace() -> Self { self.init(barButtonSystemItem: .flexibleSpace, target: nil, action: nil) }
+
+    /// Empty room of no width.
+    @objc(fixedSpaceItem) class func fixedSpace() -> Self { fixedSpace(0) }
+
+    /// The style.
+    @objc var style: UIBarButtonItem.Style = .plain
+    /// The width, zero for the item's own.
+    @objc var width: CGFloat = 0
+    /// Titles the item may show.
+    @objc var possibleTitles: Set<String>?
+    /// The program's view shown in the item's place.
+    @objc var customView: UIView?
+    /// The message sent when the item is used.
+    @objc var action: Selector?
+    /// What receives the action. Not retained.
+    @objc weak var target: AnyObject?
+    /// The action performed when the item is used; it gives the item its title and image, and the
+    /// target-action pair is dropped.
+    @objc var primaryAction: UIAction? {
+        didSet {
+            guard let primaryAction else { return }
+            title = primaryAction.title
+            image = primaryAction.image
+            action = nil
+        }
+    }
+    /// The menu the item shows.
+    @objc var menu: UIMenu?
+    /// The order of the menu's elements.
+    @objc var preferredMenuElementOrder = 0
+    /// Whether the menu changes the selection.
+    @objc var changesSelectionAsPrimaryAction = false
+    /// Whether the item shows as selected.
+    @nonobjc final var selectedValue = false
+    @objc(selected) var isSelected: Bool {
+        @objc(isSelected) get { selectedValue }
+        set { selectedValue = newValue }
+    }
+    /// Whether the bar leaves the item out.
+    @nonobjc final var hiddenValue = false
+    @objc(hidden) var isHidden: Bool {
+        @objc(isHidden) get { hiddenValue }
+        set { hiddenValue = newValue }
+    }
+    /// Whether symbol images animate.
+    @nonobjc final var symbolAnimationEnabledValue = false
+    @objc(symbolAnimationEnabled) var isSymbolAnimationEnabled: Bool {
+        @objc(isSymbolAnimationEnabled) get { symbolAnimationEnabledValue }
+        set { symbolAnimationEnabledValue = newValue }
+    }
+    /// How the item stands in for itself in an overflow menu.
+    @objc var menuRepresentation: UIMenuElement?
+    /// Whether the item leaves out a shared background.
+    @objc var hidesSharedBackground = false
+    /// Whether the item shares a background.
+    @objc var sharesBackground = true
+    /// A name for the item.
+    @objc var identifier: String?
+    /// The item's own tint.
+    @objc var tintColor: UIColor?
+
+    /// A group of this item alone, kept in place.
+    @objc func creatingFixedGroup() -> UIBarButtonItemGroup {
+        UIBarButtonItemGroup.fixedGroup(withRepresentativeItem: nil, items: [self])
+    }
+
+    /// A group of this item alone, which the user may move.
+    @objc(creatingMovableGroupWithCustomizationIdentifier:) func creatingMovableGroup(customizationIdentifier: String) -> UIBarButtonItemGroup {
+        UIBarButtonItemGroup.movableGroup(withCustomizationIdentifier: customizationIdentifier, representativeItem: nil, items: [self])
+    }
+
+    /// A group of this item alone, which the user may add or remove.
+    @objc(creatingOptionalGroupWithCustomizationIdentifier:inDefaultCustomization:) func creatingOptionalGroup(withCustomizationIdentifier customizationIdentifier: String, inDefaultCustomization isInDefaultCustomization: Bool) -> UIBarButtonItemGroup {
+        UIBarButtonItemGroup.optionalGroup(withCustomizationIdentifier: customizationIdentifier, inDefaultCustomization: isInDefaultCustomization,
+                                           representativeItem: nil, items: [self])
+    }
+
+    /// Keeps a background for the state and metrics, as a plain item's.
+    @objc(setBackgroundImage:forState:barMetrics:) func setBackgroundImage(_ backgroundImage: UIImage?, for state: UIControl.State, barMetrics: UIBarMetrics) {
+        setBackgroundImage(backgroundImage, for: state, style: .plain, barMetrics: barMetrics)
+    }
+
+    /// The background kept for the state and metrics of a plain item.
+    @objc(backgroundImageForState:barMetrics:) func backgroundImage(for state: UIControl.State, barMetrics: UIBarMetrics) -> UIImage? {
+        backgroundImage(for: state, style: .plain, barMetrics: barMetrics)
+    }
+
+    /// Keeps a background for the state, style and metrics.
+    @objc(setBackgroundImage:forState:style:barMetrics:) func setBackgroundImage(_ backgroundImage: UIImage?, for state: UIControl.State, style: UIBarButtonItem.Style, barMetrics: UIBarMetrics) {
+        backgrounds[BarButtonLook(state: state.rawValue, style: style.rawValue, metrics: barMetrics.rawValue)] = backgroundImage
+    }
+
+    /// The background kept for exactly the state, style and metrics.
+    @objc(backgroundImageForState:style:barMetrics:) func backgroundImage(for state: UIControl.State, style: UIBarButtonItem.Style, barMetrics: UIBarMetrics) -> UIImage? {
+        backgrounds[BarButtonLook(state: state.rawValue, style: style.rawValue, metrics: barMetrics.rawValue)]
+    }
+
+    /// Keeps the background's vertical adjustment for the metrics.
+    @objc(setBackgroundVerticalPositionAdjustment:forBarMetrics:) func setBackgroundVerticalPositionAdjustment(_ adjustment: CGFloat, for barMetrics: UIBarMetrics) {
+        backgroundOffsets[barMetrics.rawValue] = adjustment
+    }
+
+    /// The background's vertical adjustment for the metrics.
+    @objc(backgroundVerticalPositionAdjustmentForBarMetrics:) func backgroundVerticalPositionAdjustment(for barMetrics: UIBarMetrics) -> CGFloat {
+        backgroundOffsets[barMetrics.rawValue] ?? 0
+    }
+
+    /// Keeps the title's adjustment for the metrics.
+    @objc(setTitlePositionAdjustment:forBarMetrics:) func setTitlePositionAdjustment(_ adjustment: UIOffset, for barMetrics: UIBarMetrics) {
+        titleOffsets[barMetrics.rawValue] = adjustment
+    }
+
+    /// The title's adjustment for the metrics.
+    @objc(titlePositionAdjustmentForBarMetrics:) func titlePositionAdjustment(for barMetrics: UIBarMetrics) -> UIOffset {
+        titleOffsets[barMetrics.rawValue] ?? UIOffset()
+    }
+
+    /// Keeps the back button's background for the state and metrics.
+    @objc(setBackButtonBackgroundImage:forState:barMetrics:) func setBackButtonBackgroundImage(_ backgroundImage: UIImage?, for state: UIControl.State, barMetrics: UIBarMetrics) {
+        backBackgrounds[BarButtonLook(state: state.rawValue, style: 0, metrics: barMetrics.rawValue)] = backgroundImage
+    }
+
+    /// The back button's background for exactly the state and metrics.
+    @objc(backButtonBackgroundImageForState:barMetrics:) func backButtonBackgroundImage(for state: UIControl.State, barMetrics: UIBarMetrics) -> UIImage? {
+        backBackgrounds[BarButtonLook(state: state.rawValue, style: 0, metrics: barMetrics.rawValue)]
+    }
+
+    /// Keeps the back button title's adjustment for the metrics.
+    @objc(setBackButtonTitlePositionAdjustment:forBarMetrics:) func setBackButtonTitlePositionAdjustment(_ adjustment: UIOffset, for barMetrics: UIBarMetrics) {
+        backTitleOffsets[barMetrics.rawValue] = adjustment
+    }
+
+    /// The back button title's adjustment for the metrics.
+    @objc(backButtonTitlePositionAdjustmentForBarMetrics:) func backButtonTitlePositionAdjustment(for barMetrics: UIBarMetrics) -> UIOffset {
+        backTitleOffsets[barMetrics.rawValue] ?? UIOffset()
+    }
+
+    /// Keeps the back button background's vertical adjustment for the metrics.
+    @objc(setBackButtonBackgroundVerticalPositionAdjustment:forBarMetrics:) func setBackButtonBackgroundVerticalPositionAdjustment(_ adjustment: CGFloat, for barMetrics: UIBarMetrics) {
+        backBackgroundOffsets[barMetrics.rawValue] = adjustment
+    }
+
+    /// The back button background's vertical adjustment for the metrics.
+    @objc(backButtonBackgroundVerticalPositionAdjustmentForBarMetrics:) func backButtonBackgroundVerticalPositionAdjustment(for barMetrics: UIBarMetrics) -> CGFloat {
+        backBackgroundOffsets[barMetrics.rawValue] ?? 0
+    }
+
+    /// Performs the primary action, or sends the action to the target, or to the first responder from
+    /// the sender up that answers it. Nothing happens for a disabled item.
+    @objc(_compatPerformFromSender:) func _compatPerformFromSender(_ sender: Any?) -> Bool {
+        guard isEnabled else { return false }
+        if let primaryAction {
+            primaryAction.perform(sender: sender)
+            return true
+        }
+        guard let action else { return false }
+        if let target {
+            _ = target.perform(action, with: self)
+            return true
+        }
+        guard let responder = sender as? UIResponder, let found = responder.target(forAction: action, withSender: self) else { return false }
+        _ = (found as AnyObject).perform(action, with: self)
+        return true
+    }
+}
+
+@objc(UIBarButtonItemGroup) @implementation
+extension UIBarButtonItem {
+    /// The group the item is in. Not retained.
+    @objc var buttonGroup: UIBarButtonItemGroup? { group }
+}
+
+@objc(Badging) @implementation
+extension UIBarButtonItem {
+    /// The badge on the item.
+    @objc(badge) var __badge: __UIBarButtonItemBadge? {
+        get { badgeValue }
+        set { badgeValue = newValue }
+    }
+}
+
+@objc @implementation
+extension UIBarButtonItemGroup {
+    @nonobjc final var items: [UIBarButtonItem] = []
+    @nonobjc final var customizationIdentifier: String?
+
+    /// A group of the items, each taken from the group it was in.
+    @objc(initWithBarButtonItems:representativeItem:) init(barButtonItems: [UIBarButtonItem], representativeItem: UIBarButtonItem?) {
+        super.init()
+        self.barButtonItems = barButtonItems
+        self.representativeItem = representativeItem
+    }
+
+    /// Reading from an archive is not written yet; this stops the program with a message.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        fatalError("UIKit: UIBarButtonItemGroup initWithCoder: is declared but has no implementation yet")
+    }
+
+    /// A group kept in place.
+    @objc(fixedGroupWithRepresentativeItem:items:) class func fixedGroup(withRepresentativeItem representativeItem: UIBarButtonItem?, items: [UIBarButtonItem]) -> UIBarButtonItemGroup {
+        UIBarButtonItemGroup(barButtonItems: items, representativeItem: representativeItem)
+    }
+
+    /// A group the user may move.
+    @objc(movableGroupWithCustomizationIdentifier:representativeItem:items:) class func movableGroup(withCustomizationIdentifier customizationIdentifier: String, representativeItem: UIBarButtonItem?, items: [UIBarButtonItem]) -> UIBarButtonItemGroup {
+        let group = UIBarButtonItemGroup(barButtonItems: items, representativeItem: representativeItem)
+        group.customizationIdentifier = customizationIdentifier
+        return group
+    }
+
+    /// A group the user may add or take away.
+    @objc(optionalGroupWithCustomizationIdentifier:inDefaultCustomization:representativeItem:items:) class func optionalGroup(withCustomizationIdentifier customizationIdentifier: String, inDefaultCustomization isInDefaultCustomization: Bool, representativeItem: UIBarButtonItem?, items: [UIBarButtonItem]) -> UIBarButtonItemGroup {
+        movableGroup(withCustomizationIdentifier: customizationIdentifier, representativeItem: representativeItem, items: items)
+    }
+
+    /// A group of one fixed space.
+    @objc(groupWithFixedSpace) class func fixedSpace() -> UIBarButtonItemGroup {
+        UIBarButtonItemGroup(barButtonItems: [UIBarButtonItem.fixedSpace(0)], representativeItem: nil)
+    }
+
+    /// The items; each one set leaves the group it was in.
+    @objc var barButtonItems: [UIBarButtonItem] {
+        get { items }
+        set {
+            for item in items where !newValue.contains(where: { $0 === item }) { item.group = nil }
+            for item in newValue {
+                if let old = item.group, old !== self { old.items.removeAll { $0 === item } }
+                item.group = self
+            }
+            items = newValue
+        }
+    }
+
+    /// The item shown in the group's place when room is short.
+    @objc var representativeItem: UIBarButtonItem?
+    /// Never true: bars here show every item.
+    @objc(displayingRepresentativeItem) var isDisplayingRepresentativeItem: Bool { @objc(isDisplayingRepresentativeItem) get { false } }
+    /// Whether the group stays when room is short.
+    @objc var alwaysAvailable = false
+    /// How the group stands in for itself in an overflow menu.
+    @objc var menuRepresentation: UIMenuElement?
+    /// Whether the bar leaves the group out.
+    @nonobjc final var hiddenValue = false
+    @objc(hidden) var isHidden: Bool {
+        @objc(isHidden) get { hiddenValue }
+        set { hiddenValue = newValue }
+    }
+}
+
+@objc @implementation
+extension __UIBarButtonItemBadge {
+    @nonobjc final var text: String?
+
+    /// A dot.
+    @objc override init() { super.init() }
+
+    /// A badge showing a number.
+    @objc(badgeWithCount:) class func badgeWithCount(_ count: UInt) -> Self {
+        let badge = __UIBarButtonItemBadge()
+        badge.text = String(count)
+        return badge as! Self
+    }
+
+    /// A badge showing a text.
+    @objc(badgeWithString:) class func badgeWithString(_ stringValue: String) -> Self {
+        let badge = __UIBarButtonItemBadge()
+        badge.text = stringValue
+        return badge as! Self
+    }
+
+    /// A dot.
+    @objc(indicatorBadge) class func indicator() -> Self { __UIBarButtonItemBadge() as! Self }
+
+    /// The text shown, nil for a dot.
+    @objc var stringValue: String? { text }
+    /// The fill.
+    @objc var backgroundColor: UIColor?
+    /// The text's color.
+    @objc var foregroundColor: UIColor?
+    /// The text's font.
+    @objc var font: UIFont?
+
+    /// A badge with the same text, colors and font.
+    @objc(copyWithZone:) func copy(with zone: NSZone? = nil) -> Any {
+        let other = __UIBarButtonItemBadge()
+        other.text = text
+        other.backgroundColor = backgroundColor
+        other.foregroundColor = foregroundColor
+        other.font = font
+        return other
+    }
+}
