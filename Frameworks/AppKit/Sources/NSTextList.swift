@@ -19,6 +19,25 @@ extension NSTextList {
         super.init()
     }
 
+    /// Reads the format, the options (none when missing) and the starting number (1 when missing).
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        format = coder.decodeObject(of: NSString.self, forKey: "NSMarkerFormat") as String? ?? ""
+        options = UInt(truncatingIfNeeded: coder.decodeInteger(forKey: "NSOptions"))
+        start = coder.containsValue(forKey: "NSStart") ? coder.decodeInteger(forKey: "NSStart") : 1
+        super.init()
+    }
+
+    /// Writes the format, then the options and starting number when they are not the defaults, as the system's list does (macOS 27.0.1).
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
+        coder.encode(format as NSString, forKey: "NSMarkerFormat")
+        coder.encode(nil as Any?, forKey: "NSMarkerTextAttachment")
+        if options != 0 { coder.encode(Int(truncatingIfNeeded: options), forKey: "NSOptions") }
+        if start != 1 { coder.encode(start, forKey: "NSStart") }
+    }
+
+    /// Lists archive securely.
+    @objc class var supportsSecureCoding: Bool { true }
+
     /// A list with the format, starting at 1.
     @objc(initWithMarkerFormat:options:) convenience init(markerFormat: NSTextList.MarkerFormat, options: UInt) {
         self.init(markerFormat: markerFormat, options: NSTextList.Options(rawValue: options), startingItemNumber: 1)
