@@ -8,6 +8,7 @@ import GLKit
 import SpriteKitPrivate
 import SpriteCore
 import SpriteGraph
+import SpriteScene
 #if canImport(AppKit) && !targetEnvironment(macCatalyst)
 import AppKit
 #else
@@ -346,21 +347,43 @@ extension SKTileMapNode {
 }
 
 extension SKTileMapNode {
-    /// Takes an engine map as the node's own, as when a scene file is loaded. The map keeps drawing
-    /// its cells, but the groups and definitions they came from are not known.
-    @nonobjc final func adopt(_ map: SpriteGraph.TileMap) {
+    /// Takes an engine map as the node's own, as when a scene file is loaded. A map read from an archive
+    /// brings its tile set, so its cells keep their groups and definitions; `texture` makes the textures
+    /// of the set's definitions.
+    @nonobjc final func adopt(_ map: SpriteGraph.TileMap, texture: (ArchiveTexture) -> SKTexture) {
         columnCount = map.columns
         rowCount = map.rows
         tileSizeValue = CGSize(map.tileSize)
         cellGroups = Array(repeating: nil, count: map.columns * map.rows)
         cellDefinitions = Array(repeating: nil, count: map.columns * map.rows)
         explicitCells = []
+        definitionIDs = [:]
+        knownDefinitions = []
         let kind: Int
         switch map.layout {
         case .grid: kind = 0
         case .isometric: kind = 1
         case .hexagonalFlat: kind = 2
         case .hexagonalPointy: kind = 3
+        }
+        if let archived = map as? SpriteKitTileMap {
+            let set = SKTileSet()
+            let definitions = set.install(archived.archivedTileSet, texture: texture)
+            tileSetValue = set
+            automappingEnabled = archived.enablesAutomapping
+            // The engine map numbers definitions as the archive does, so the ids stay in step.
+            for definition in definitions { _ = id(of: definition) }
+            for row in 0..<rowCount {
+                for column in 0..<columnCount {
+                    guard let cell = archived.archivedCell(column: column, row: row),
+                          set.tileGroups.indices.contains(cell.group), definitions.indices.contains(cell.definition) else { continue }
+                    let index = row * columnCount + column
+                    cellGroups[index] = set.tileGroups[cell.group]
+                    cellDefinitions[index] = definitions[cell.definition]
+                    // The archive chose these definitions; automapping leaves them as they are.
+                    explicitCells.insert(index)
+                }
+            }
         }
         tileSetValue.type = SKTileSetType(rawValue: UInt(kind))!
         map.retainedOwner = self
