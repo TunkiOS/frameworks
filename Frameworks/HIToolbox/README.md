@@ -190,3 +190,38 @@ Known differences from the system:
   `HIThemeGetTrackThumbShape`, `HIThemeGetWindowShape` and
   `HIThemeGetTextDimensions` return `unimpErr` there. Every rectangle,
   position, value and hit test works on Linux.
+
+## HITheme drawing
+
+The HITheme drawing calls paint in the caller's `CGContextRef`:
+`HIThemeDraw*` for every piece (backgrounds, buttons, segments, tabs and
+panes, frames, group boxes, headers, placards, separators, splitters,
+grabbers, wells, tick marks, focus rings, chasing and pop-up arrows, menus and
+the menu bar, tracks and their tick marks, scroll bar delimiters, window
+frames, title bar widgets and grow boxes), `HIThemeDrawTextBox`,
+`HIThemeSetFill`, `HIThemeSetStroke`, `HIThemeSetTextFill`,
+`HIThemeBrushCreateCGColor`, `HIThemeApplyBackground`, `HIThemeBeginFocus`
+and `HIThemeEndFocus`.
+
+The look is GraphiteAppearance's flat theme, not Apple's artwork: each piece
+is a few areas of flat color in whole pixels, in the theme's brush colors,
+framed in the frame color and highlighted in the selection blue where it is on
+or selected. `HIToolboxPrivate`'s `ThemePieceDrawing` decides the areas from
+the draw info, `ThemeCanvas` turns them into Core Graphics calls (save, set
+the fill color, fill rectangles, restore), and the exported functions make
+those calls. With `kHIThemeOrientationInverted` a piece is turned over within
+its rectangle. The errors, and the cases that draw nothing and answer noErr,
+follow the system's, observed with `Tests/ThemeDrawingABI.c`.
+
+Core Graphics and Core Text are called through the symbols the process has,
+so where no Core Graphics library is loaded (Linux, today) the drawing calls
+answer `unimpErr`; calls that need no context still answer as the system
+does. `HIThemeDrawTextBox` sets text with Core Text in a theme font's UI
+font, or the info's own font for `kThemeSpecifiedFont`, in the context's fill
+color; `kThemeCurrentPortFont` uses the system font, there being no current
+port. `HIThemeBeginFocus` and `HIThemeEndFocus` only save and restore the
+context: no focus ring is drawn around what is drawn between them.
+
+The label, content and title rectangles the drawing calls give come from the
+engine's shapes: a button's content bounds, a window's title text region,
+and for tabs, menu titles and menu items the rectangle passed in.

@@ -47,7 +47,7 @@ let videoEngine: [Target.Dependency] = Context.environment["FRAMEWORKS_WITHOUT_Q
 #if canImport(Darwin)
 let frameworks = [
     Framework(name: "QuartzCore", hasPrivate: true, hasConstants: true),
-    Framework(name: "HIToolbox", hasPrivate: true, privateDependencies: [.product(name: "GraphiteCore", package: "Graphite"), .product(name: "GraphiteEvents", package: "Graphite"), .product(name: "GraphiteViews", package: "Graphite")], privateIsDynamic: true, objcPlatforms: [.macOS]),
+    Framework(name: "HIToolbox", hasPrivate: true, privateDependencies: [.product(name: "GraphiteCore", package: "Graphite"), .product(name: "GraphiteEvents", package: "Graphite"), .product(name: "GraphiteViews", package: "Graphite"), .product(name: "Graphite2D", package: "Graphite"), .product(name: "GraphiteAppearance", package: "Graphite")], privateIsDynamic: true, objcPlatforms: [.macOS]),
     Framework(name: "AppKit", dependencies: ["QuartzCore", "CoreMIDI", "CoreData"], hasPrivate: true, objcPlatforms: [.macOS]),
     Framework(name: "UIKit", dependencies: ["QuartzCore"], hasPrivate: true, privateDependencies: [.product(name: "CacaoScrollPhysics", package: "Cacao")], privateIsDynamic: true, objcPlatforms: [.iOS, .macCatalyst]),
     Framework(name: "CoreWLAN", hasPrivate: true, usesPlatform: true, hasConstants: true),
@@ -76,7 +76,7 @@ let packageDependencies: [Package.Dependency] = [
 // QuartzCorePrivate's portable subset is declared below.
 let frameworks = [
     Framework(name: "CoreWLAN", hasPrivate: true),
-    Framework(name: "HIToolbox", hasPrivate: true, privateDependencies: [.product(name: "GraphiteCore", package: "Graphite"), .product(name: "GraphiteEvents", package: "Graphite"), .product(name: "GraphiteViews", package: "Graphite")], privateIsDynamic: true, hasPortableNativeInterface: true),
+    Framework(name: "HIToolbox", hasPrivate: true, privateDependencies: [.product(name: "GraphiteCore", package: "Graphite"), .product(name: "GraphiteEvents", package: "Graphite"), .product(name: "GraphiteViews", package: "Graphite"), .product(name: "Graphite2D", package: "Graphite"), .product(name: "GraphiteAppearance", package: "Graphite")], privateIsDynamic: true, hasPortableNativeInterface: true),
     Framework(name: "QTKit", hasPrivate: true, privateDependencies: mediaProducts, privateIsDynamic: true),
     Framework(name: "DeviceCheck", hasPrivate: true, hasConstants: true),
     Framework(name: "CoreTelephony", hasPrivate: true, hasConstants: true),
