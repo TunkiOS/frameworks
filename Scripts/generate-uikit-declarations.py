@@ -13,7 +13,9 @@ and the project's own hand-written headers do not is turned into:
                                    from the declarations' type encodings;
   Sources/UIKitDeclared*.m         their implementations.
 
-A settable property is plain storage. A method or function that has no
+Declarations get the Swift names the SDK's headers and API notes give
+them (NS_SWIFT_NAME, NS_REFINED_FOR_SWIFT), so that UIKit's Swift API can be
+written over them. A settable property is plain storage. A method or function that has no
 behavior yet stops the program with a message that names it. The
 constants' values come from `--values`, a table recorded by reading the
 exported constants of the system's own library.
@@ -204,6 +206,7 @@ def collect_typedefs():
 
 def typedef_statements():
     marks = collect_typedefs()
+    prefix_attributes = {}
     result = []
     for file in sorted(marks):
         raw = open(file, encoding="utf-8", errors="replace").read()
@@ -239,13 +242,34 @@ def typedef_statements():
         blank = "".join(out)
         flat, spans = statements(blank)
         for start, end in spans:
+            # A header-wide marker such as NS_HEADER_AUDIT_BEGIN(...) has no
+            # semicolon, so it opens the statement that follows it.
+            lead = re.match(r"(?:\s*\w+_BEGIN\b(?:\s*\([^)]*\))?)+\s*", flat[start:end])
+            if lead:
+                start += lead.end()
             names = [m for m in marks[file] if start <= m[0] < end]
+            if names and not flat[start:end].lstrip().startswith("typedef"):
+                # Something without a semicolon (an inline function's body, a
+                # macro) runs into the typedef: start at the typedef, keeping
+                # availability macros written just before it.
+                first = min(m[0] for m in names)
+                keywords = [k.start() for k in re.finditer(r"\btypedef\b", flat[start:first])]
+                if keywords:
+                    cut = start + keywords[-1]
+                    before = re.search(r"(?:\bAPI_\w+\s*\((?:[^()]|\([^()]*\))*\)\s*)+$", flat[start:cut])
+                    start = cut
+                    if before:
+                        attributes = re.sub(r"\s+", " ", before.group(0)).strip()
+                        prefix_attributes[(file, start)] = attributes
             body = flat[start:end]
             if not names or not body.lstrip().startswith("typedef"):
                 continue
+            text = re.sub(r"\s+", " ", body).strip()
+            if (file, start) in prefix_attributes:
+                text = re.sub(r"\s*;$", " " + prefix_attributes[(file, start)] + ";", text)
             result.append({
                 "file": file, "start": start,
-                "text": re.sub(r"\s+", " ", body).strip(),
+                "text": text,
                 "names": [m[1] for m in names if m[2] == 20],
                 "enumerators": [e for m in names for e in m[3]],
             })
@@ -294,6 +318,193 @@ def defines_twice(t):
 
 
 typedefs = [t for t in typedefs if not defines_twice(t)]
+
+
+def in_dependency_order(items):
+    """The typedefs with each one after those whose names or enumerators it uses."""
+    defined = {}
+    for index, t in enumerate(items):
+        for n in t["names"] + t["enumerators"]:
+            defined.setdefault(n, index)
+    order, state = [], {}
+
+    def visit(index):
+        if state.get(index):
+            return
+        state[index] = 1
+        own = set(items[index]["names"] + items[index]["enumerators"])
+        for word in set(re.findall(r"\b[A-Za-z_]\w*\b", items[index]["text"])) - own:
+            if word in defined:
+                visit(defined[word])
+        order.append(items[index])
+
+    for index in range(len(items)):
+        visit(index)
+    return order
+
+
+typedefs = in_dependency_order(typedefs)
+
+# ----------------------------------------------------------------------
+# Swift names: the SDK's API notes give many declarations their Swift
+# spelling (`UIMenuElementState` is `UIMenuElement.State`) or hide them
+# behind a refined Swift API (`swift_private`). The Swift API declared over
+# these headers is written in those spellings, so the generated
+# declarations carry the same names as attributes. Only names are taken,
+# from the entries of the current Swift version.
+
+
+def read_api_notes():
+    """{"types": {name: keys}, "members": {(owner, sign, selector or property): keys},
+    "globals": {name: keys}}, where keys holds SwiftName and SwiftPrivate."""
+    arguments = sdk.TARGETS["arm64-ios"].clang_arguments()
+    path = (pathlib.Path(arguments[arguments.index("-isysroot") + 1])
+            / "System/Library/Frameworks/UIKit.framework/Headers/UIKit.apinotes")
+    notes = {"types": {}, "members": {}, "globals": {}}
+    section = owner = current = None
+    for line in path.read_text().splitlines():
+        # A comment runs from a "#" outside quotes to the end of the line.
+        line = re.sub(r"\s+#[^'\"]*$", "", line)
+        if line.startswith("SwiftVersions:"):
+            break
+        m = re.match(r"^([A-Za-z]+):\s*$", line)
+        if m:
+            section, owner, current = m.group(1), None, None
+            continue
+        m = re.match(r"^- Name:\s*(\S+)\s*$", line)
+        if m:
+            owner = m.group(1)
+            if section in ("Classes", "Protocols", "Tags", "Typedefs"):
+                current = notes["types"].setdefault(owner, {})
+            elif section in ("Globals", "Functions", "Enumerators"):
+                current = notes["globals"].setdefault(owner, {})
+            else:
+                current = None
+            continue
+        m = re.match(r"^  - (Selector|Name):\s*['\"]?([^'\"]+?)['\"]?\s*$", line)
+        if m and owner:
+            current = {"_name": m.group(2)}
+            notes["members"].setdefault((section, owner), []).append(current)
+            continue
+        m = re.match(r"^ {2,4}(SwiftName|SwiftPrivate|MethodKind|PropertyKind):\s*['\"]?([^'\"]+?)['\"]?\s*$", line)
+        if m and current is not None:
+            current[m.group(1)] = m.group(2)
+    members_ = {}
+    for (section_, owner_), items in notes["members"].items():
+        prefix = f"<{owner_}>" if section_ == "Protocols" else owner_
+        for item in items:
+            kind = item.get("MethodKind") or item.get("PropertyKind") or "Instance"
+            sign = "+" if kind == "Class" else "-"
+            members_[(prefix, sign, item["_name"])] = item
+    notes["members"] = members_
+    return notes
+
+
+def read_header_swift_names():
+    """The same, from the attributes the SDK's headers write on their
+    declarations (NS_SWIFT_NAME, NS_REFINED_FOR_SWIFT), read from the
+    compiler's dump of the parsed headers."""
+    import subprocess
+    arguments = sdk.TARGETS["arm64-ios"].clang_arguments()
+    with tempfile.TemporaryDirectory(prefix="uikit-swift-names-") as directory:
+        path = pathlib.Path(directory) / "names.m"
+        path.write_text("#import <UIKit/UIKit.h>\n")
+        dump = subprocess.run(["xcrun", "clang", "-x", "objective-c", "-fsyntax-only", "-fobjc-arc", "-w",
+                               *arguments, "-Xclang", "-ast-dump", "-fno-color-diagnostics", str(path)],
+                              capture_output=True, text=True).stdout
+    notes = {"types": {}, "members": {}, "globals": {}}
+    stack = []   # (depth, record or None, owner for members)
+    for line in dump.splitlines():
+        m = re.match(r"^([| `]*)[|`]-(\w+) ", line)
+        if not m:
+            continue
+        depth = len(m.group(1)) // 2
+        kind = m.group(2)
+        while stack and stack[-1][0] >= depth:
+            stack.pop()
+        parent = stack[-1] if stack else None
+        if kind in ("SwiftNameAttr", "SwiftPrivateAttr"):
+            if parent and parent[1] is not None:
+                if kind == "SwiftPrivateAttr":
+                    parent[1]["SwiftPrivate"] = "true"
+                else:
+                    name = re.search(r'"([^"]*)"\s*$', line)
+                    if name:
+                        parent[1]["SwiftName"] = name.group(1)
+            continue
+        if kind == "ObjCInterface" and parent and parent[2] == "?":
+            owner = re.search(r"'(\w+)'\s*$", line)
+            stack[-1] = (parent[0], parent[1], owner.group(1) if owner else None)
+            continue
+        record, owner = None, None
+        head = re.sub(r"<[^<>]*(?:<[^<>]*>[^<>]*)*>", "", line[m.end():])
+        if kind in ("ObjCInterfaceDecl", "ObjCProtocolDecl", "TypedefDecl", "EnumDecl", "RecordDecl"):
+            name = re.search(r"\b(\w+)(?:\s+'.*')?\s*$", head.split("'")[0].rstrip())
+            if name:
+                record = notes["types"].setdefault(name.group(1), {})
+            if kind == "ObjCInterfaceDecl" and name:
+                owner = name.group(1)
+            elif kind == "ObjCProtocolDecl" and name:
+                owner = f"<{name.group(1)}>"
+        elif kind == "ObjCCategoryDecl":
+            owner = "?"
+        elif kind in ("ObjCMethodDecl", "ObjCPropertyDecl") and parent and parent[2] not in (None, "?"):
+            if kind == "ObjCMethodDecl":
+                selector = re.search(r"\s([+-]) (\S+) '", head)
+                if selector and " implicit " not in head:
+                    record = notes["members"].setdefault((parent[2], selector.group(1), selector.group(2)), {})
+            else:
+                prop = re.search(r"\s(\w+) '", head)
+                if prop:
+                    sign = "+" if " class " in head.split("'")[-1] + " " else "-"
+                    record = notes["members"].setdefault((parent[2], sign, prop.group(1)), {})
+        elif kind in ("FunctionDecl", "VarDecl", "EnumConstantDecl") and depth <= 1 + (kind == "EnumConstantDecl"):
+            name = re.search(r"\s(\w+) '", head)
+            if name:
+                record = notes["globals"].setdefault(name.group(1), {})
+        stack.append((depth, record, owner))
+    return notes
+
+
+def merged_swift_names():
+    """The header attributes, with the API notes over them, as the compiler applies them."""
+    merged = read_header_swift_names()
+    notes = read_api_notes()
+    for section in merged:
+        for key, keys in notes[section].items():
+            merged[section].setdefault(key, {}).update(
+                {k: v for k, v in keys.items() if k in ("SwiftName", "SwiftPrivate")})
+    return merged
+
+
+api_notes = merged_swift_names()
+
+
+def swift_attributes(keys, existing=""):
+    """The attributes that give a declaration the Swift spelling of the API notes."""
+    if not keys:
+        return ""
+    out = ""
+    name = keys.get("SwiftName")
+    if name and "NS_SWIFT_NAME" not in existing and "swift_name" not in existing:
+        out += f" NS_SWIFT_NAME({name})"
+    if keys.get("SwiftPrivate") == "true" and "NS_REFINED_FOR_SWIFT" not in existing and "swift_private" not in existing:
+        out += " NS_REFINED_FOR_SWIFT"
+    return out
+
+
+def swift_named_typedef(t):
+    """A typedef statement with the attributes its API notes ask for."""
+    text = t["text"]
+    tag = re.match(r"typedef\s+(?:NS_ENUM|NS_OPTIONS|NS_CLOSED_ENUM|NS_ERROR_ENUM)\s*\(\s*\w+\s*,\s*(\w+)\s*\)", text)
+    names = [tag.group(1)] if tag else t["names"]
+    for name in names:
+        extra = swift_attributes(api_notes["types"].get(name), text)
+        if extra:
+            text = re.sub(r"\s*;\s*$", extra + ";", text)
+    return text
+
+
 # A typedef the hand-written headers have under its name but with fewer
 # enumerators leaves the others to be declared on their own.
 typed_enumerators = {e for t in typedefs for e in t["enumerators"]}
@@ -686,7 +897,9 @@ def emit_property(owner, name, entry, is_proto, is_category):
     if setter and (setter != default_setter or f",S{setter}" in entry["encoding"]):
         attrs.append(f"setter={setter}")
     decl = f"@property ({', '.join(attrs)}) {named(t, name)}" if attrs else f"@property {named(t, name)}"
-    if t.startswith("id<"):
+    keys = api_notes["members"].get((f"<{owner}>" if is_proto else owner, sign, name))
+    decl += swift_attributes(keys)
+    if t.startswith("id<") and "NS_SWIFT_NAME" not in decl:
         # keeps Swift from dropping the type's name from the end of the property's
         decl += f" NS_SWIFT_NAME({name})"
     decl += ";"
@@ -769,7 +982,7 @@ def build_class(name, entry):
         except Unsupported as exc:
             unsupported.append(f"method {sign}[{name} {sel}] {exc}")
             continue
-        iface.append(decl + ";")
+        iface.append(decl + swift_attributes(api_notes["members"].get((name, sign, sel))) + ";")
         impl.append(decl + f" {{ {STUB}(self, _cmd); }}")
     return iface, impl
 
@@ -833,7 +1046,7 @@ def build_protocol(name, entry):
             continue
         try:
             ret, args = method_parts(sign, sel, m)
-            decl = selector_decl(sign, sel, ret, args) + ";"
+            decl = selector_decl(sign, sel, ret, args) + swift_attributes(api_notes["members"].get((f"<{name}>", sign, sel))) + ";"
         except Unsupported as exc:
             unsupported.append(f"method {sign}[<{name}> {sel}] {exc}")
             continue
@@ -899,7 +1112,7 @@ for n in order:
         conf = entry.get("protocols", [])
         referenced_protocols.update(conf)
         pl = f" <{', '.join(sorted(conf))}>" if conf else ""
-        head = f"@interface {n} : {sup}{pl}"
+        head = f"{swift_attributes(api_notes['types'].get(n)).strip()} @interface {n} : {sup}{pl}".lstrip()
         ivars = []
         for ikey, ivalue in sorted(sdk_all.items()):
             if ikey.startswith(f"ivar {n}."):
@@ -995,6 +1208,21 @@ for n, e in sorted(data.items()):
     else:
         skipped.append(f"data {n} {enc}")
 
+
+
+def global_swift_attributes(name):
+    """A constant's Swift name, when it names its place in full. A name
+    relative to a typed enumeration (`announcement`) needs the constant
+    declared with that type, which these declarations are not."""
+    keys = dict(api_notes["globals"].get(name) or {})
+    if "." not in keys.get("SwiftName", "."):
+        del keys["SwiftName"]
+    return swift_attributes(keys)
+
+
+data_decl = [re.sub(r"\b(\w+);$", lambda m: m.group(1) + global_swift_attributes(m.group(1)) + ";", l)
+             for l in data_decl]
+
 # ----------------------------------------------------------------------
 # functions
 
@@ -1009,7 +1237,7 @@ for n, e in sorted(functions.items()):
     params = ", ".join(named(a, f"a{i}") for i, a in enumerate(args)) or "void"
     rt = "UIKitDeclaredBlock" if "(^" in ret else bare(ret)
     sig = f"{rt} {n}({params})"
-    func_decl.append(f"extern {sig};")
+    func_decl.append(f"extern {sig}{swift_attributes(api_notes['globals'].get(n))};")
     func_impl.append(f"{sig} {{ {STUB}(nil, @selector({n})); }}")
 
 # ----------------------------------------------------------------------
@@ -1051,7 +1279,14 @@ proto_fwd = "\n".join(f"@protocol {p};" for p in sorted(referenced_protocols | s
 # 1: types
 h = [PREAMBLE, "#import <Foundation/Foundation.h>", "typedef void (^UIKitDeclaredBlock)(void);", "#define UIKIT_AVAILABLE_TVOS_ONLY(...)", "#import <CoreGraphics/CoreGraphics.h>",
      "#import <QuartzCore/QuartzCore.h>", "#import <CoreText/CoreText.h>", "#import <UIKit/UIGeometry.h>", "#import <UIKit/UIEdgeInsets.h>", "",
-     tag_lines, "", cls_fwd, "", proto_fwd, ""]
+     tag_lines, "", cls_fwd, "", proto_fwd, "",
+     # The constants and the typedefs copied from the SDK sit, there, where
+     # pointers are non-null unless marked; the generated functions and
+     # protocols type every object as `id` with no nullability, so the warning
+     # that a file marks some pointers but not all is turned off for them.
+     "#pragma clang diagnostic push",
+     '#pragma clang diagnostic ignored "-Wnullability-completeness"',
+     "NS_ASSUME_NONNULL_BEGIN", ""]
 h.extend(l for l in data_decl if l)
 h.append("")
 h.extend(enum_blocks)
@@ -1062,7 +1297,13 @@ for t in typedefs:
     if t["text"] in seen_text:
         continue
     seen_text.add(t["text"])
-    h.append(t["text"])
+    h.append(swift_named_typedef(t))
+# Swift sees accessibility's constants and functions as members of a
+# UIAccessibility type, which only Swift may see.
+if "UIAccessibility" not in _visible:
+    h.extend(["#ifdef __swift__", "typedef struct UIAccessibility { void *_unused; } UIAccessibility;", "#endif"])
+h.append("")
+h.append("NS_ASSUME_NONNULL_END")
 h.append("")
 h.extend(func_decl)
 h.append("")
@@ -1070,10 +1311,11 @@ for n in protocol_order:
     entry = protocols[n]
     parents = [p for p in entry.get("protocols", [])]
     pl = f" <{', '.join(sorted(parents))}>" if parents else ""
-    h.append(f"@protocol {n}{pl}")
+    h.append(f"{swift_attributes(api_notes['types'].get(n)).strip()} @protocol {n}{pl}".lstrip())
     h.extend(build_protocol(n, entry))
     h.append("@end\n")
-(headers_dir / f"{GENERATED}Types.h").write_text("\n".join(h))
+h.append("#pragma clang diagnostic pop")
+(headers_dir / f"{GENERATED}Types.h").write_text("\n".join(h) + "\n")
 
 CHUNK = 60
 chunks = [class_blocks[i:i + CHUNK] for i in range(0, len(class_blocks), CHUNK)]
