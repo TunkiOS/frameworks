@@ -1,0 +1,5 @@
+module Kerberos {
+    umbrella "Kerberos"
+    export *
+    module * { export * }
+}
