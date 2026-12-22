@@ -43,6 +43,8 @@ NS_SWIFT_UI_ACTOR
 @property (nullable, copy) NSAttributedString *placeholderAttributedString;
 /// The locales whose input sources may be used while editing, or nil for any.
 @property (nullable, copy) NSArray<NSString *> *allowedInputSourceLocales;
+/// Sets whether the field editor reports changes while text is still being composed; kept by the cell.
+- (void)setWantsNotificationForMarkedText:(BOOL)flag API_AVAILABLE(macos(10.5));
 @end
 
 /// How a text field cell sets up the editor of its field, declared apart
