@@ -1,0 +1,5 @@
+module CarbonCore {
+    umbrella header "CarbonCore/CarbonCore.h"
+    export *
+    module * { export * }
+}
