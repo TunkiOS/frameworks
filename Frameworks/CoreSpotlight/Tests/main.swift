@@ -132,6 +132,8 @@ func queries() {
     check(run(CSUserQuery(userQueryString: "app", userQueryContext: user)).items.count == 2, "what was typed")
     user.maxResultCount = 1
     check(run(CSUserQuery(userQueryString: "APPLE", userQueryContext: user)).items.count == 1, "only one")
+    let archive = try! NSKeyedArchiver.archivedData(withRootObject: user, requiringSecureCoding: true)
+    check(try! NSKeyedUnarchiver.unarchivedObject(ofClass: CSUserQueryContext.self, from: archive)!.maxResultCount == 1, "an archived context")
     check(code(wait { index.deleteAllSearchableItems(completionHandler: $0) }) == 0 && find("title == *") == [], "nothing is left")
 }
 
