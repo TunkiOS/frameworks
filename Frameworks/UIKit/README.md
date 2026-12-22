@@ -130,6 +130,32 @@ What the library must keep to:
   the delegate's should and did select (for a user choice, `_compatUserSelectIndex:`),
   and `UIViewController.tabBarController`; only the selected tab's view is in
   place and takes part in appearance.
+- Bars: `UIBarItem`, `UIBarButtonItem` (system and space items, primary
+  actions, customization kept per state and metrics, `_compatPerformFromSender:`),
+  `UIBarButtonItemGroup`, `UIBarButtonItemBadge`; `UIBarAppearance` and its
+  navigation bar, toolbar and tab bar subclasses with the bar button and tab
+  bar item appearances; `UINavigationItem`; `UINavigationBar` (its stack, the
+  delegate's say over pushes and pops, `_compatTapBackButton`), `UIToolbar`,
+  `UITabBar` (selection, customizing, `_compatSelectItem:`) and `UITabBarItem`,
+  each drawing its background, shadow and titles. The navigation controller
+  has its navigation bar and toolbar, which follow the stack, the interactive
+  pop (`_compatInteractivePop`), bar-hiding gestures, bar classes and
+  `showViewController:sender:`. View controllers have navigation and tab bar
+  items that follow their title, toolbar items and `hidesBottomBarWhenPushed`.
+  The tab bar controller has its tab bar, a More controller for the tabs past
+  the fourth on a compact width, and `customizableViewControllers`. The defaults
+  make no blur effect, draw no symbol images, and use white for the system
+  background color.
+- Search, split views and tabs: `UISearchBar` (text, prompt, buttons, scope
+  bar, images and offsets kept per icon and state, drawing; code's changes do
+  not reach the delegate), `UISearchController` (its search bar, the updater
+  told of text changes, activation through the delegate or in a window);
+  `UISplitViewController` in the classic and column styles (columns in
+  navigation controllers, hiding and showing columns, widths, collapsing
+  below a regular width, show and show detail, the column-only properties
+  raising in the classic style); `UITab`, `UITabGroup`, and the tab bar
+  controller's tabs (`initWithTabs:`, `selectedTab`, `tabForIdentifier:`,
+  hidden tabs, the tab delegate methods, a hidden tab bar).
 - Drawing: the context stack (`UIGraphicsGetCurrentContext`, push and pop),
   image contexts, `UIRectFill`, `UIRectFrame` (which uses the stroke color, as
   the system's does), `UIRectClip`, `UIGraphicsImageRenderer` with its format
@@ -332,10 +358,13 @@ status bar, notifications or `UIApplicationMain`), `UIScreen`'s modes,
 brightness and coordinate space, snapshots of a part of a view,
 compositing of layer borders, shadows, masks, 3D transforms and sublayers that
 are not views, `initWithCoder:`; presses (`UIPress`, `UIPressesEvent`) and the press
-methods of `UIResponder`; view controllers' navigation items, the navigation and tab bars and their
-items and appearance, the tab bar controller's more tab, customizing and tab
-transitions, the navigation controller's interactive pop gesture,
-`hidesBarsOnSwipe`, bar classes, interactive and percent-driven
+methods of `UIResponder`; `UISearchBar.searchTextField` (it needs
+`UISearchTextField`), editing in a search bar, search suggestions,
+`UISearchTab`, the sidebar of a tab bar controller, the inspector column,
+split view gestures and display mode button actions, the More controller's
+list and customizing sheet, large titles,
+search bars in navigation bars, scroll edge tracking for bar appearances,
+tab transitions, interactive and percent-driven
 transitions, transition coordinators, adaptive presentation, nibs and
 storyboards, rotation; gesture
 recognizers other than tap, long press, pan, pinch, rotation, swipe and
@@ -378,7 +407,7 @@ text is a few percent narrower; a truncated line ends at a different letter.
 
 ## Portable Swift module
 
-The new UIKitPrivate module contains the portable autoresizing arithmetic used by UIView. Other UIKit implementation areas still need extraction.
+The new UIKitPrivate module contains the portable autoresizing arithmetic used by UIView, and the bars' arithmetic: bar heights, navigation bar layout and back-button title fitting, toolbar spacing, tab placement and the More tab, the choice of a bar's appearance, background configurations, navigation stack changes, split view columns and search bar layout. Other UIKit implementation areas still need extraction.
 
 It also holds the controls' value logic: event masks and target tables,
 touch tracking, value ranges and stepping, per-state value tables, slider
