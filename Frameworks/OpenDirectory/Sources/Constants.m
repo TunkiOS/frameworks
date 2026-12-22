@@ -1,5 +1,4 @@
-// The constants OpenDirectory exports, with the values the installed library holds.
-// Written by Scripts/scaffold-framework.py.
+// The constants OpenDirectory exports, with the values the system's library holds.
 #import <OpenDirectory/OpenDirectory.h>
 #import <OpenDirectory/NSOpenDirectory.h>
 #import <OpenDirectory/ODAttributeMap.h>
