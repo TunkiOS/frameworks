@@ -70,8 +70,12 @@ extension NSImage {
         draw(in: rect, from: .zero, operation: .sourceOver, fraction: 1)
     }
 
-    /// The image itself.
-    @objc(imageWithSymbolConfiguration:) func withSymbolConfiguration(_ configuration: NSImage.SymbolConfiguration) -> NSImage? { self }
+    /// A copy of the image that keeps the configuration; symbols are drawn as they come.
+    @objc(imageWithSymbolConfiguration:) func withSymbolConfiguration(_ configuration: NSImage.SymbolConfiguration) -> NSImage? {
+        guard let copy = copy() as? NSImage else { return nil }
+        copy.setSymbolConfiguration(configuration)
+        return copy
+    }
 }
 
 @objc(Deprecated) @implementation
@@ -173,11 +177,10 @@ extension NSImage {
 
 @objc(NSBundleImageExtension) @implementation
 extension Bundle {
-    /// An image file among the resources and their Base and English
-    /// localizations, by name with or without its extension, the double-size
-    /// file first.
-    @objc(imageForResource:) func image(forResource imageName: NSImage.Name) -> NSImage? {
-        let name: String = imageName.rawValue
+    /// The path of an image file among the resources and their Base and
+    /// English localizations, by name with or without its extension, the
+    /// double-size file first.
+    @nonobjc private final func imageResourcePath(_ name: String) -> String? {
         guard !name.isEmpty, let resources = resourcePath else { return nil }
         let hasExtension = !(name as NSString).pathExtension.isEmpty
         let extensions = ["png", "pdf", "tiff", "tif", "jpg", "icns", "gif"]
@@ -191,13 +194,28 @@ extension Bundle {
         for directory in [resources, resources + "/Base.lproj", resources + "/en.lproj"] {
             for candidate in candidates {
                 let path = directory + "/" + candidate
-                guard FileManager.default.isReadableFile(atPath: path), let image = NSImage(contentsOfFile: path) else { continue }
-                if candidate.contains("@2x.") { image.size = NSSize(width: image.size.width / 2, height: image.size.height / 2) }
-                _ = image.setName(imageName)
-                return image
+                if FileManager.default.isReadableFile(atPath: path) { return path }
             }
         }
         return nil
+    }
+
+    /// The image file of the name, read and named after it; a double-size file is shown at half its size.
+    @objc(imageForResource:) func image(forResource imageName: NSImage.Name) -> NSImage? {
+        guard let path = imageResourcePath(imageName.rawValue), let image = NSImage(contentsOfFile: path) else { return nil }
+        if path.contains("@2x.") { image.size = NSSize(width: image.size.width / 2, height: image.size.height / 2) }
+        _ = image.setName(imageName)
+        return image
+    }
+
+    /// The path of the image file of the name.
+    @objc(pathForImageResource:) func pathForImageResource(_ name: NSImage.Name) -> String? {
+        imageResourcePath(name.rawValue)
+    }
+
+    /// The URL of the image file of the name.
+    @objc(URLForImageResource:) func urlForImageResource(_ name: NSImage.Name) -> URL? {
+        imageResourcePath(name.rawValue).map { URL(fileURLWithPath: $0) }
     }
 }
 #endif
