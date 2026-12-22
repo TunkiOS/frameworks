@@ -5,7 +5,7 @@ import QTKitPrivate
 @objc @implementation
 extension QTCompressionOptions {
     @nonobjc fileprivate final var identifier = ""
-    @nonobjc fileprivate final var preset: MovieCompressionPreset? { MovieCompressionPreset.named(identifier) }
+    @nonobjc final var preset: MovieCompressionPreset? { MovieCompressionPreset.named(identifier) }
 
     /// The names of the ways there are for a type of media.
     @objc(compressionOptionsIdentifiersForMediaType:)
