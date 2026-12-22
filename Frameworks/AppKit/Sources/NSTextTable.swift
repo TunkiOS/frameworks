@@ -23,6 +23,52 @@ extension NSTextBlock {
     /// A block with nothing set.
     @objc override init() { super.init() }
 
+    // Archives, in the form the system's blocks take (macOS 27.0.1): each value
+    // set is NSParam<n>, n being the dimension's number for sizes and
+    // 12 + 4 × layer + edge for widths; NSValueTypes has bit n set for a
+    // percentage and the vertical alignment in bits 30 and 31; the border
+    // colors are an array of four, a null for an edge with none.
+
+    /// The archive number of a width.
+    @nonobjc private static func archiveIndex(width key: Int) -> Int { key + 8 }
+
+    /// Reads the sizes, widths, alignment and colors.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        let types = coder.decodeInteger(forKey: "NSValueTypes")
+        func read(_ index: Int) -> BlockValue? {
+            let name = "NSParam\(index)"
+            guard coder.containsValue(forKey: name) else { return nil }
+            return BlockValue(value: CGFloat(coder.decodeDouble(forKey: name)), type: types & (1 << index) != 0 ? .percentageValueType : .absoluteValueType)
+        }
+        for dimension in 0..<8 { if let value = read(dimension) { dimensions[dimension] = value } }
+        for key in 0..<12 { if let value = read(NSTextBlock.archiveIndex(width: key)) { widths[key] = value } }
+        alignment = NSTextBlock.VerticalAlignment(rawValue: (types >> 30) & 3) ?? .topAlignment
+        background = coder.decodeObject(of: NSColor.self, forKey: "NSBackgroundColor")
+        if let colors = coder.decodeObject(of: [NSArray.self, NSColor.self, NSNull.self], forKey: "NSBorderColors") as? [Any] {
+            for (edge, color) in colors.prefix(4).enumerated() { if let color = color as? NSColor { borderColors[edge] = color } }
+        }
+        super.init()
+    }
+
+    /// Writes what is set.
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
+        var types = Int(alignment.rawValue) << 30
+        func write(_ value: BlockValue, at index: Int) {
+            coder.encode(Double(value.value), forKey: "NSParam\(index)")
+            if value.type == .percentageValueType { types |= 1 << index }
+        }
+        for (dimension, value) in dimensions { write(value, at: dimension) }
+        for (key, value) in widths { write(value, at: NSTextBlock.archiveIndex(width: key)) }
+        coder.encode(types, forKey: "NSValueTypes")
+        if let background { coder.encode(background, forKey: "NSBackgroundColor") }
+        if !borderColors.isEmpty {
+            coder.encode((0..<4).map { borderColors[$0] ?? NSNull() } as NSArray, forKey: "NSBorderColors")
+        }
+    }
+
+    /// Blocks archive securely.
+    @objc class var supportsSecureCoding: Bool { true }
+
     @nonobjc private final func key(_ layer: NSTextBlock.Layer, _ edge: Int) -> Int { (layer.rawValue + 1) * 4 + edge }
 
     @objc(setValue:type:forDimension:) func setValue(_ value: CGFloat, type: NSTextBlock.ValueType, for dimension: NSTextBlock.Dimension) {
@@ -140,6 +186,30 @@ extension NSTextTableBlock {
         super.init()
     }
 
+    /// Reads the table and the cell's place, then the block's settings.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        guard let table = coder.decodeObject(of: NSTextTable.self, forKey: "NSTable") else { return nil }
+        owner = table
+        row = coder.decodeInteger(forKey: "NSRowNum")
+        rows = coder.decodeInteger(forKey: "NSRowSpan")
+        column = coder.decodeInteger(forKey: "NSColNum")
+        columns = coder.decodeInteger(forKey: "NSColSpan")
+        super.init(coder: coder)
+    }
+
+    /// Writes the block's settings, then the table and the cell's place.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        coder.encode(owner, forKey: "NSTable")
+        coder.encode(row, forKey: "NSRowNum")
+        coder.encode(rows, forKey: "NSRowSpan")
+        coder.encode(column, forKey: "NSColNum")
+        coder.encode(columns, forKey: "NSColSpan")
+    }
+
+    /// Cells archive securely.
+    @objc public override class var supportsSecureCoding: Bool { true }
+
     @objc var table: NSTextTable { owner }
     @objc var startingRow: Int { row }
     @objc var rowSpan: Int { rows }
@@ -158,6 +228,29 @@ extension NSTextTable {
     private var algorithm = NSTextTable.LayoutAlgorithm.automaticLayoutAlgorithm
     private var collapses = false
     private var hidesEmpty = false
+
+    /// A table with no columns.
+    @objc public override init() { super.init() }
+
+    /// Reads the block's settings, the column count and the flags: 1 collapses borders, 2 hides empty cells, 4 is the fixed layout, as the system's table writes them (macOS 27.0.1).
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        columnCount = coder.decodeInteger(forKey: "NSNumCols")
+        let flags = coder.decodeInteger(forKey: "NSTableFlags")
+        collapses = flags & 1 != 0
+        hidesEmpty = flags & 2 != 0
+        algorithm = flags & 4 != 0 ? .fixedLayoutAlgorithm : .automaticLayoutAlgorithm
+        super.init(coder: coder)
+    }
+
+    /// Writes the block's settings, the column count and the flags.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        coder.encode(columnCount, forKey: "NSNumCols")
+        coder.encode((collapses ? 1 : 0) | (hidesEmpty ? 2 : 0) | (algorithm == .fixedLayoutAlgorithm ? 4 : 0), forKey: "NSTableFlags")
+    }
+
+    /// Tables archive securely.
+    @objc public override class var supportsSecureCoding: Bool { true }
 
     @objc var numberOfColumns: Int { get { columnCount } set { columnCount = newValue } }
     @objc var layoutAlgorithm: NSTextTable.LayoutAlgorithm { get { algorithm } set { algorithm = newValue } }
