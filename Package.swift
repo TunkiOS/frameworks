@@ -20,6 +20,8 @@ struct Framework {
     /// False while only the shared Swift module exists and the Objective-C interface is pending.
     var hasNativeInterface = true
     var objcPlatforms: [Platform] = [.macOS, .iOS, .macCatalyst]
+    /// True when SDK Swift modules outside this package import the framework's Swift module.
+    var importedBySDKModules = false
 }
 
 // MobileDevicePrivate wraps libimobiledevice and libplist, C libraries of the
@@ -47,7 +49,8 @@ let frameworks = [
     Framework(name: "WatchConnectivity", hasPrivate: true, hasConstants: true, objcPlatforms: [.iOS, .macCatalyst]),
     Framework(name: "CarPlay", dependencies: ["UIKit"], hasConstants: true, objcPlatforms: [.iOS, .macCatalyst]),
     Framework(name: "MetricKit", hasPrivate: true),
-    Framework(name: "LocalAuthentication", hasPrivate: true, hasConstants: true),
+    // CryptoKit, PassKit and CryptoTokenKit import it.
+    Framework(name: "LocalAuthentication", hasPrivate: true, hasConstants: true, importedBySDKModules: true),
     Framework(name: "CoreData", hasPrivate: true, privateDependencies: [.product(name: "CoreModel", package: "CoreModel"), .product(name: "CoreModelSQLite", package: "CoreModel-SQLite")], privateIsDynamic: true, hasConstants: true),
     Framework(name: "SpriteKit", hasPrivate: true, privateDependencies: [.product(name: "SpriteCore", package: "swift-sprite"), .product(name: "SpriteGraph", package: "swift-sprite"), .product(name: "SpritePhysics", package: "swift-sprite"), .product(name: "SpriteScene", package: "swift-sprite"), .product(name: "SpriteFormats", package: "swift-sprite")], privateIsDynamic: true, hasConstants: true),
 ]
@@ -93,8 +96,25 @@ func sdkModuleFlags(frameworks sdkFrameworks: [String] = ["AppKit", "CoreData"])
     let existing = directories.filter { FileManager.default.fileExists(atPath: $0) }
     return [.unsafeFlags(existing.flatMap { ["-I", $0] })]
 }
+
+/// An SDK module a framework's Swift target imports may itself import another framework this
+/// package also builds, as CryptoKit imports LocalAuthentication. Unless the target depends on
+/// that framework, the package's module is found by name but its header module is not on the
+/// target's search path. These flags search the SDK's Swift module first for each framework
+/// marked `importedBySDKModules` that the target does not depend on. Only that framework's own
+/// module directory is added: the SDK's `usr/lib/swift` also holds the Swift modules of
+/// frameworks the target does depend on.
+func sdkFrameworkModuleFlags(for framework: Framework) -> [SwiftSetting] {
+    guard let sdk = Context.environment["SDKROOT"] else { return [] }
+    let directories = frameworks
+        .filter { $0.importedBySDKModules && $0.name != framework.name && !framework.dependencies.contains($0.name) }
+        .map { "\(sdk)/System/Library/Frameworks/\($0.name).framework/Modules" }
+        .filter { FileManager.default.fileExists(atPath: $0) }
+    return directories.isEmpty ? [] : [.unsafeFlags(directories.flatMap { ["-I", $0] })]
+}
 #else
 func sdkModuleFlags(frameworks: [String] = []) -> [SwiftSetting] { [] }
+func sdkFrameworkModuleFlags(for framework: Framework) -> [SwiftSetting] { [] }
 #endif
 
 #if canImport(Darwin)
@@ -212,7 +232,7 @@ for framework in frameworks where !(withoutHIToolbox && framework.name == "HIToo
         dependencies: dependencies,
         path: "\(directory)/Sources",
         exclude: clangSources + packageOnlyExclusions(in: "\(directory)/Sources"),
-        swiftSettings: [.swiftLanguageMode(.v5)] + (name == "SpriteKit" ? sdkModuleFlags() : [])
+        swiftSettings: [.swiftLanguageMode(.v5)] + (name == "SpriteKit" ? sdkModuleFlags() : []) + sdkFrameworkModuleFlags(for: framework)
     ))
     umbrellaDependencies.append(.target(
         name: name,
@@ -226,7 +246,7 @@ for framework in frameworks where !(withoutHIToolbox && framework.name == "HIToo
         name: "\(name)Kit",
         dependencies: umbrellaDependencies,
         path: "\(directory)/Kit",
-        swiftSettings: umbrellaSettings + (name == "SpriteKit" ? sdkModuleFlags() : [])
+        swiftSettings: umbrellaSettings + (name == "SpriteKit" ? sdkModuleFlags() : []) + sdkFrameworkModuleFlags(for: framework)
     ))
     products.append(.library(name: name, targets: ["\(name)Kit"]))
 }
