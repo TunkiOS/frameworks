@@ -1,0 +1,16 @@
+#pragma once
+#include <os/availability.h>
+#import <AudioVideoBridging/AVBConstants.h>
+#import <AudioVideoBridging/AVBCentralManager.h>
+#import <AudioVideoBridging/AVBInterface.h>
+#import <AudioVideoBridging/AVBEthernetInterface.h>
+#import <AudioVideoBridging/AVBMACAddress.h>
+#import <AudioVideoBridging/AVBIPAddress.h>
+#import <AudioVideoBridging/AVB1722ControlInterface.h>
+#import <AudioVideoBridging/AVB17221AECPMessage.h>
+#import <AudioVideoBridging/AVB17221AECPInterface.h>
+#import <AudioVideoBridging/AVB17221ACMPMessage.h>
+#import <AudioVideoBridging/AVB17221ACMPInterface.h>
+#import <AudioVideoBridging/AVB17221EntityDiscoveryDelegate.h>
+#import <AudioVideoBridging/AVB17221EntityDiscovery.h>
+#import <AudioVideoBridging/AVB17221Entity.h>
