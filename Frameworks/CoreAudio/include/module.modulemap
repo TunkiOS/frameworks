@@ -1,0 +1,5 @@
+module CoreAudio {
+    umbrella "CoreAudio"
+    export *
+    module * { export * }
+}
