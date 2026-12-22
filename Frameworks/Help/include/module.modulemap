@@ -1,0 +1,5 @@
+module Help {
+    umbrella header "Help/Help.h"
+    export *
+    module * { export * }
+}
