@@ -2,10 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-@interface UIPrintServiceExtension : NSObject
-- (id)printerDestinationsForPrintInfo:(id)a0;
-@end
-
 @interface UIPrinter : NSObject
 @property (copy, readonly) NSURL *URL;
 @property (copy, readonly) NSString *displayLocation;
@@ -58,15 +54,6 @@
 + (BOOL)dictionaryHasDefinitionForTerm:(id)a0;
 - (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithTerm:(id)a0;
-@end
-
-@interface UIRefreshControl : UIControl
-@property (nonatomic, strong) NSAttributedString *attributedTitle;
-@property (nonatomic, readonly, getter=isRefreshing) BOOL refreshing;
-@property (nonatomic, strong) UIColor *tintColor;
-- (void)beginRefreshing;
-- (void)endRefreshing;
-- (id)init;
 @end
 
 @interface UIRegion : NSObject <NSCoding, NSCopying>
@@ -252,7 +239,6 @@ NS_SWIFT_NAME(UIScrollEdgeEffect.Style) @interface UIScrollEdgeEffectStyle : NSO
 @property (nonatomic, readonly) UIGestureRecognizer *directionalPressGestureRecognizer;
 @property (nonatomic, readonly, strong) UILayoutGuide *frameLayoutGuide;
 @property (nonatomic, readonly) UIScrollEdgeEffect *leftEdgeEffect;
-@property (nonatomic, strong) UIRefreshControl *refreshControl;
 @property (nonatomic, readonly) UIScrollEdgeEffect *rightEdgeEffect;
 @property (nonatomic, readonly) UIScrollEdgeEffect *topEdgeEffect;
 @property (nonatomic) BOOL transfersHorizontalScrollingToParent;
@@ -488,4 +474,13 @@ NS_REFINED_FOR_SWIFT @interface UISplitArrangementViewProperties : NSObject <NSC
 @property (nonatomic, readonly, strong) id<UISpringLoadedInteractionEffect> interactionEffect NS_SWIFT_NAME(interactionEffect);
 - (id)initWithActivationHandler:(void (^)(void))a0;
 - (id)initWithInteractionBehavior:(id)a0 interactionEffect:(id)a1 activationHandler:(void (^)(void))a2;
+@end
+
+@interface UIStandardTextCursorView : UIView <UITextCursorView>
+@end
+
+@interface UIStatusBarManager : NSObject
+@property (nonatomic, readonly) CGRect statusBarFrame;
+@property (nonatomic, readonly, getter=isStatusBarHidden) BOOL statusBarHidden;
+@property (nonatomic, readonly) NSInteger statusBarStyle;
 @end

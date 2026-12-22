@@ -118,4 +118,6 @@
 #import <UIKit/UITextField.h>
 #import <UIKit/UITextItemInteraction.h>
 #import <UIKit/UITextView.h>
+#import <UIKit/UIRefreshControl.h>
+#import <UIKit/UIPageControl.h>
 #import <UIKit/UIKitDeclared.h>

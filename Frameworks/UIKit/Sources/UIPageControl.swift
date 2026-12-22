@@ -1,0 +1,239 @@
+import UIKitPrivate
+import Foundation
+import CoreGraphics
+
+@objc @implementation
+extension UIPageControl {
+    @nonobjc final let pageRecord = PageControlRecord()
+
+    /// Reading from an archive is not written yet; this stops the program with a message.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        fatalError("UIKit: UIPageControl initWithCoder: is declared but has no implementation yet")
+    }
+
+    /// Makes a page control with no pages and an empty frame.
+    @objc override init() {
+        super.init(frame: .zero)
+    }
+
+    /// Makes a page control with a frame.
+    /// QUIRK: the frame is kept as given, whatever the number of pages; observed on Mac Catalyst 27.0,
+    /// pinned by runPageControlTests.
+    @objc(initWithFrame:) override init(frame: CGRect) {
+        super.init(frame: frame)
+    }
+
+    /// How many pages there are.
+    /// QUIRK: a negative count becomes 0, and the current page is kept within the pages; observed on
+    /// Mac Catalyst 27.0, pinned by runPageControlTests.
+    @objc var numberOfPages: Int {
+        get { pageRecord.row.pages }
+        set {
+            let count = max(0, newValue)
+            guard count != pageRecord.row.pages else { return }
+            pageRecord.row.setPages(count)
+            pageRecord.dropImages(from: count)
+            updateHiddenForSinglePage()
+            invalidateIntrinsicContentSize()
+            setNeedsDisplay()
+        }
+    }
+
+    /// The page shown, kept within the pages; setting it sends no action.
+    @objc var currentPage: Int {
+        get { pageRecord.row.current }
+        set {
+            pageRecord.row.current = pageRecord.row.clamped(newValue)
+            setNeedsDisplay()
+        }
+    }
+
+    /// Whether the control hides itself when there is at most one page.
+    /// QUIRK: the control sets its own `hidden` when this or the number of pages changes, and clears
+    /// it when this is turned off; observed on Mac Catalyst 27.0, pinned by runPageControlTests.
+    @objc var hidesForSinglePage: Bool {
+        get { pageRecord.hidesForSinglePage }
+        set {
+            pageRecord.hidesForSinglePage = newValue
+            if newValue { updateHiddenForSinglePage() } else { isHidden = false }
+        }
+    }
+
+    /// Kept, not shown.
+    @objc var progress: UIPageControlProgress? {
+        get { pageRecord.progress }
+        set { pageRecord.progress = newValue }
+    }
+
+    /// The other pages' dot color.
+    @objc var pageIndicatorTintColor: UIColor? {
+        get { pageRecord.tint }
+        set { pageRecord.tint = newValue; setNeedsDisplay() }
+    }
+
+    /// The current page's dot color.
+    @objc var currentPageIndicatorTintColor: UIColor? {
+        get { pageRecord.currentTint }
+        set { pageRecord.currentTint = newValue; setNeedsDisplay() }
+    }
+
+    /// The background behind the dots; kept, as no background is drawn.
+    @objc var backgroundStyle: UIPageControl.BackgroundStyle {
+        get { pageRecord.backgroundStyle }
+        set { pageRecord.backgroundStyle = newValue }
+    }
+
+    /// The order of the dots; natural is left to right.
+    @objc var direction: UIPageControl.Direction {
+        get { UIPageControl.Direction(rawValue: pageRecord.row.direction.rawValue) ?? .natural }
+        set {
+            pageRecord.row.direction = PageIndicators.Direction(rawValue: newValue.rawValue) ?? .natural
+            invalidateIntrinsicContentSize()
+            setNeedsDisplay()
+        }
+    }
+
+    /// How the user last changed the page.
+    @objc var interactionState: UIPageControl.InteractionState { pageRecord.interactionState }
+
+    /// Kept; only taps change the page.
+    @objc var allowsContinuousInteraction: Bool {
+        get { pageRecord.allowsContinuousInteraction }
+        set { pageRecord.allowsContinuousInteraction = newValue }
+    }
+
+    /// The image of every dot without one of its own.
+    @objc var preferredIndicatorImage: UIImage? {
+        get { pageRecord.preferredImage }
+        set { pageRecord.preferredImage = newValue; setNeedsDisplay() }
+    }
+
+    /// The image set for one page's dot.
+    @objc(indicatorImageForPage:) func indicatorImage(forPage page: Int) -> UIImage? {
+        checkPage(page)
+        return pageRecord.images[page]
+    }
+
+    /// Sets one page's dot image.
+    @objc(setIndicatorImage:forPage:) func setIndicatorImage(_ image: UIImage?, forPage page: Int) {
+        checkPage(page)
+        pageRecord.images[page] = image
+        setNeedsDisplay()
+    }
+
+    /// The image of the current page's dot when it has none of its own.
+    @objc var preferredCurrentPageIndicatorImage: UIImage? {
+        get { pageRecord.preferredCurrentImage }
+        set { pageRecord.preferredCurrentImage = newValue; setNeedsDisplay() }
+    }
+
+    /// The image set for one page's dot while it is current.
+    @objc(currentPageIndicatorImageForPage:) func currentPageIndicatorImage(forPage page: Int) -> UIImage? {
+        checkPage(page)
+        return pageRecord.currentImages[page]
+    }
+
+    /// Sets one page's dot image for while it is current.
+    @objc(setCurrentPageIndicatorImage:forPage:) func setCurrentPageIndicatorImage(_ image: UIImage?, forPage page: Int) {
+        checkPage(page)
+        pageRecord.currentImages[page] = image
+        setNeedsDisplay()
+    }
+
+    /// The size of the dots of a number of pages, in the control's direction.
+    @objc(sizeForNumberOfPages:) func size(forNumberOfPages pageCount: Int) -> CGSize {
+        PageIndicators.size(forPages: pageCount, direction: pageRecord.row.direction)
+    }
+
+    /// Kept; it changes nothing.
+    @objc var defersCurrentPageDisplay: Bool {
+        get { pageRecord.defersDisplay }
+        set { pageRecord.defersDisplay = newValue }
+    }
+
+    /// Does nothing.
+    @objc func updateCurrentPageDisplay() {}
+
+    /// The size of the dots.
+    @objc public override var intrinsicContentSize: CGSize { pageRecord.row.size }
+
+    /// The size of the dots, whatever size is offered.
+    @objc(sizeThatFits:) public override func sizeThatFits(_ size: CGSize) -> CGSize { pageRecord.row.size }
+
+    /// A tap that lifts inside moves one page toward the side of the current dot it was on, and sends
+    /// value changed when the page changed.
+    @objc(endTrackingWithTouch:withEvent:) public override func endTracking(_ touch: UITouch?, with event: UIEvent?) {
+        super.endTracking(touch, with: event)
+        guard let touch else { return }
+        let point = touch.location(in: self)
+        guard self.point(inside: point, with: event) else { return }
+        let page = pageRecord.row.page(afterTapAt: point, in: bounds)
+        guard page != pageRecord.row.current else { return }
+        pageRecord.row.current = page
+        pageRecord.interactionState = .discrete
+        setNeedsDisplay()
+        sendActions(for: .valueChanged)
+    }
+
+    /// The dots, the current one in its own color.
+    @objc(drawRect:) public override func draw(_ rect: CGRect) {
+        guard let ctx = UIGraphicsGetCurrentContext() else { return }
+        let row = pageRecord.row
+        let side = PageIndicators.dotDiameter
+        for page in 0..<row.pages {
+            let center = row.center(ofPage: page, in: bounds)
+            let color = page == row.current
+                ? (currentPageIndicatorTintColor ?? PageControlRecord.currentColor)
+                : (pageIndicatorTintColor ?? PageControlRecord.otherColor)
+            let dot = CGRect(x: center.x - side / 2, y: center.y - side / 2, width: side, height: side)
+            ControlDrawing.fillCircle(dot, color: ControlDrawing.dimmed(color, enabled: isEnabled), in: ctx)
+        }
+    }
+}
+
+extension UIPageControl {
+    /// Hides the control when it asks to be hidden with at most one page, and shows it otherwise.
+    @nonobjc func updateHiddenForSinglePage() {
+        guard pageRecord.hidesForSinglePage else { return }
+        isHidden = pageRecord.row.pages <= 1
+    }
+
+    /// Raises for a page that is not one of the control's.
+    /// QUIRK: asking for or setting the image of a page outside 0 up to the number of pages raises
+    /// NSInternalInconsistencyException; observed on Mac Catalyst 27.0 by catching the exception.
+    @nonobjc func checkPage(_ page: Int) {
+        guard !pageRecord.row.contains(page: page) else { return }
+        NSException(name: .internalInconsistencyException,
+                    reason: "Page (\(page)) must be within 0 and \(pageRecord.row.pages).", userInfo: nil).raise()
+    }
+}
+
+/// A page control's values, in an object of their own.
+final class PageControlRecord {
+    /// The dot color of the current page when none is set.
+    static var currentColor: UIColor { UIColor.white }
+    /// The dot color of the other pages when none is set.
+    static var otherColor: UIColor { UIColor.white.withAlphaComponent(0.3) }
+
+    var row = PageIndicators()
+    var hidesForSinglePage = false
+    var progress: UIPageControlProgress?
+    var tint: UIColor?
+    var currentTint: UIColor?
+    var backgroundStyle = UIPageControl.BackgroundStyle.automatic
+    var interactionState = UIPageControl.InteractionState.none
+    var allowsContinuousInteraction = true
+    var preferredImage: UIImage?
+    var preferredCurrentImage: UIImage?
+    var images: [Int: UIImage] = [:]
+    var currentImages: [Int: UIImage] = [:]
+    var defersDisplay = false
+
+    /// Forgets the images of pages that are gone.
+    /// QUIRK: images set for pages beyond a smaller number of pages are gone when the pages come back;
+    /// observed on Mac Catalyst 27.0, pinned by runPageControlTests.
+    func dropImages(from count: Int) {
+        images = images.filter { $0.key < count }
+        currentImages = currentImages.filter { $0.key < count }
+    }
+}

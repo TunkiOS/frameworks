@@ -138,28 +138,6 @@ NS_REFINED_FOR_SWIFT @interface UIOverlayArrangementViewProperties : NSObject <N
 - (id)init;
 @end
 
-@interface UIPageControl : UIControl
-@property (assign, nonatomic) BOOL allowsContinuousInteraction;
-@property (assign, nonatomic) NSInteger backgroundStyle;
-@property (assign, nonatomic) NSInteger currentPage;
-@property (nonatomic, strong) UIColor *currentPageIndicatorTintColor;
-@property (nonatomic) BOOL defersCurrentPageDisplay;
-@property (assign, nonatomic) NSInteger direction;
-@property (nonatomic) BOOL hidesForSinglePage;
-@property (assign, nonatomic, readonly) NSInteger interactionState;
-@property (assign, nonatomic) NSInteger numberOfPages;
-@property (nonatomic, strong) UIColor *pageIndicatorTintColor;
-@property (nonatomic, strong) UIImage *preferredCurrentPageIndicatorImage;
-@property (nonatomic, strong) UIImage *preferredIndicatorImage;
-@property (nonatomic, strong) UIPageControlProgress *progress;
-- (id)currentPageIndicatorImageForPage:(NSInteger)a0;
-- (id)indicatorImageForPage:(NSInteger)a0;
-- (void)setCurrentPageIndicatorImage:(id)a0 forPage:(NSInteger)a1;
-- (void)setIndicatorImage:(id)a0 forPage:(NSInteger)a1;
-- (CGSize)sizeForNumberOfPages:(NSInteger)a0 NS_SWIFT_NAME(size(forNumberOfPages:));
-- (void)updateCurrentPageDisplay;
-@end
-
 @interface UIPageControlProgress : NSObject
 @property (assign, nonatomic) float currentProgress;
 @property (nonatomic, weak) id<UIPageControlProgressDelegate> delegate NS_SWIFT_NAME(delegate);
@@ -510,4 +488,8 @@ NS_REFINED_FOR_SWIFT @interface UIPointerShape : NSObject <NSCopying>
 @property (readonly) CGRect printableRect;
 + (id)bestPaperForPageSize:(CGSize)a0 withPapersFromArray:(id)a1;
 - (CGRect)printRect;
+@end
+
+@interface UIPrintServiceExtension : NSObject
+- (id)printerDestinationsForPrintInfo:(id)a0;
 @end
