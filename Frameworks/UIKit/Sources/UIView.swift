@@ -552,6 +552,7 @@ extension UIView {
         }
         let oldSuperview = view.record.superview
         let oldWindow = view.window, newWindow = self.window
+        let tintSources = view.tintSources
         oldSuperview?.willRemoveSubview(view)
         view.willMove(toSuperview: self)
         if oldWindow !== newWindow {
@@ -563,6 +564,7 @@ extension UIView {
         record.subviews.insert(view, at: min(max(index, 0), record.subviews.count))
         placeLayer(of: view)
         if oldWindow !== newWindow { moveSubtreeDidMove(view) }
+        view.tintMoved(from: tintSources)
         view.didMoveToSuperview()
         didAddSubview(view)
         setNeedsLayout()
