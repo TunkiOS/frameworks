@@ -1,0 +1,5 @@
+module ServiceManagement {
+    umbrella header "ServiceManagement/ServiceManagement.h"
+    export *
+    module * { export * }
+}
