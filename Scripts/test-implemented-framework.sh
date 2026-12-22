@@ -25,6 +25,9 @@ else
 fi
 FRAMEWORK_TARGET=$target FRAMEWORK_INSTALL_NAME=@rpath/$name.framework/$name Scripts/build-implemented-framework.sh "$name" "$out" >/dev/null
 [ ! -d "$out/.package-modules" ] || flags+=(-I "$out/.package-modules")
+# An umbrella framework's headers include those of the frameworks inside it.
+nested=$sdk/System/Library/Frameworks/$name.framework/Frameworks
+[ ! -d "$nested" ] || flags+=(-F "$nested")
 darwin_swiftc macosx -target "$target" -sdk "$sdk" -swift-version 5 -F "$out" \
     ${flags[@]+"${flags[@]}"} \
     Frameworks/"$name"/Tests/*.swift -framework "$name" -Xlinker -rpath -Xlinker "$PWD/$out" \
