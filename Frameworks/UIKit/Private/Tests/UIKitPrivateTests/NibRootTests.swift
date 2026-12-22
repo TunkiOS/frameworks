@@ -19,7 +19,7 @@ private func list(_ indexes: [Int]) -> NibArchive.Object {
 
 /// A nib with File's Owner, one object, an outlet, an action, an outlet
 /// collection and a runtime attribute.
-nonisolated(unsafe) private let sample = NibArchive(objects: [
+private let sample = NibArchive(objects: [
     entry("NSObject", [("UINibTopLevelObjectsKey", .object(1)), ("UINibObjectsKey", .object(1)),
                        ("UINibConnectionsKey", .object(5)), ("UINibVisibleWindowsKey", .object(15)),
                        ("UINibKeyValuePairsKey", .object(16))]),
