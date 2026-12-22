@@ -48,7 +48,10 @@ Swift declarations:
   `CTAdaptiveImageGlyph`, a class no public header declares.
 
 `Scripts/test-coretext.sh` runs the same tests against the system's Core Text
-and this one.
+and this one. Both draw with the system's Core Graphics there.
+`Scripts/test-coretext-coregraphics.sh` draws with this repository's Core Text
+over its Core Graphics, and compares that with the system's two. Core Text uses
+only C functions of Core Graphics, which is all that this repository's exports.
 
 ## What differs
 
