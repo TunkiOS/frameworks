@@ -1,0 +1,5 @@
+module FSKit {
+    umbrella header "FSKit/FSKit.h"
+    export *
+    module * { export * }
+}

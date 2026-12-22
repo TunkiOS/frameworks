@@ -1,0 +1,5 @@
+module CoreHaptics {
+    umbrella header "CoreHaptics/CoreHaptics.h"
+    export *
+    module * { export * }
+}

@@ -1,0 +1,5 @@
+module AudioVideoBridging {
+    umbrella header "AudioVideoBridging/AudioVideoBridging.h"
+    export *
+    module * { export * }
+}

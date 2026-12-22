@@ -1,0 +1,5 @@
+module IOUSBHost {
+    umbrella header "IOUSBHost/IOUSBHost.h"
+    export *
+    module * { export * }
+}

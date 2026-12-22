@@ -1,0 +1,5 @@
+module AccessoryAccess {
+    umbrella header "AccessoryAccess/AccessoryAccess.h"
+    export *
+    module * { export * }
+}

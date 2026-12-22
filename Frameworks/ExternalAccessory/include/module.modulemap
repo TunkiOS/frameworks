@@ -1,0 +1,5 @@
+module ExternalAccessory {
+    umbrella header "ExternalAccessory/ExternalAccessory.h"
+    export *
+    module * { export * }
+}

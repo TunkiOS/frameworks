@@ -1,0 +1,5 @@
+module StateReporting {
+    umbrella header "StateReporting/StateReporting.h"
+    export *
+    module * { export * }
+}

@@ -1,0 +1,72 @@
+// The constants IOBluetooth exports, with the values the installed library holds.
+// Written by Scripts/scaffold-framework.py.
+#import <IOBluetooth/IOBluetooth.h>
+
+// The frameworks the headers build on.
+__asm__(".linker_option \"-framework\", \"CoreAudio\"");
+__asm__(".linker_option \"-framework\", \"CoreFoundation\"");
+__asm__(".linker_option \"-framework\", \"CoreServices\"");
+__asm__(".linker_option \"-framework\", \"Foundation\"");
+__asm__(".linker_option \"-framework\", \"IOKit\"");
+
+NSString *const IOBluetoothHandsFreeCallDirection = @"direction";
+NSString *const IOBluetoothHandsFreeCallIndex = @"index";
+NSString *const IOBluetoothHandsFreeCallMode = @"mode";
+NSString *const IOBluetoothHandsFreeCallMultiparty = @"mulitiparty";
+NSString *const IOBluetoothHandsFreeCallName = @"name";
+NSString *const IOBluetoothHandsFreeCallNumber = @"number";
+NSString *const IOBluetoothHandsFreeCallStatus = @"status";
+NSString *const IOBluetoothHandsFreeCallType = @"type";
+NSString *const IOBluetoothHandsFreeIndicatorBattChg = @"battchg";
+NSString *const IOBluetoothHandsFreeIndicatorCall = @"call";
+NSString *const IOBluetoothHandsFreeIndicatorCallHeld = @"callheld";
+NSString *const IOBluetoothHandsFreeIndicatorCallSetup = @"callsetup";
+NSString *const IOBluetoothHandsFreeIndicatorRoam = @"roam";
+NSString *const IOBluetoothHandsFreeIndicatorService = @"service";
+NSString *const IOBluetoothHandsFreeIndicatorSignal = @"signal";
+NSString *const IOBluetoothHostControllerPoweredOffNotification = @"IOBluetoothHostControllerPoweredOffNotification";
+NSString *const IOBluetoothHostControllerPoweredOnNotification = @"IOBluetoothHostControllerPoweredOnNotification";
+NSString *const IOBluetoothL2CAPChannelPublishedNotification = @"IOBluetoothL2ChannelPublished";
+NSString *const IOBluetoothL2CAPChannelTerminatedNotification = @"IOBluetoothL2ChannelDestroyed";
+NSString *const IOBluetoothPDUEncoding = @"User data encoding";
+NSString *const IOBluetoothPDUOriginatingAddress = @"Originating Address";
+NSString *const IOBluetoothPDUOriginatingAddressType = @"Originating Address Type";
+NSString *const IOBluetoothPDUProtocolID = @"Protocol ID";
+NSString *const IOBluetoothPDUServicCenterAddress = @"SCA Address";
+NSString *const IOBluetoothPDUServiceCenterAddressType = @"SCA Address Type";
+NSString *const IOBluetoothPDUTimestamp = @"Timestamp";
+NSString *const IOBluetoothPDUType = @"PDU Type";
+NSString *const IOBluetoothPDUUserData = @"User data";
+CFStringRef kFTSListingNameKey = CFSTR("name");
+CFStringRef kFTSListingSizeKey = CFSTR("size");
+CFStringRef kFTSListingTypeKey = CFSTR("file-type");
+CFStringRef kFTSProgressBytesTotalKey = CFSTR("kFTSProgressBytesTotalKey");
+CFStringRef kFTSProgressBytesTransferredKey = CFSTR("kFTSProgressBytesTransferredKey");
+CFStringRef kFTSProgressEstimatedTimeKey = CFSTR("kFTSProgressEstimatedTimeKey");
+CFStringRef kFTSProgressPercentageKey = CFSTR("kFTSProgressPercentageKey");
+CFStringRef kFTSProgressPrecentageKey = CFSTR("kFTSProgressPrecentageKey");
+CFStringRef kFTSProgressTimeElapsedKey = CFSTR("kFTSProgressTimeElapsedKey");
+CFStringRef kFTSProgressTransferRateKey = CFSTR("kFTSProgressTransferRateKey");
+CFStringRef kOBEXHeaderIDKeyAppParameters = CFSTR("AppParameters");
+CFStringRef kOBEXHeaderIDKeyAuthorizationChallenge = CFSTR("AuthorizationChallenge");
+CFStringRef kOBEXHeaderIDKeyAuthorizationResponse = CFSTR("AuthorizationResponse");
+CFStringRef kOBEXHeaderIDKeyBody = CFSTR("Body");
+CFStringRef kOBEXHeaderIDKeyByteSequence = CFSTR("ByteSequence");
+CFStringRef kOBEXHeaderIDKeyConnectionID = CFSTR("ConnectonID");
+CFStringRef kOBEXHeaderIDKeyCount = CFSTR("Count");
+CFStringRef kOBEXHeaderIDKeyDescription = CFSTR("Description");
+CFStringRef kOBEXHeaderIDKeyEndOfBody = CFSTR("EndOfBody");
+CFStringRef kOBEXHeaderIDKeyHTTP = CFSTR("HTTP");
+CFStringRef kOBEXHeaderIDKeyLength = CFSTR("Length");
+CFStringRef kOBEXHeaderIDKeyName = CFSTR("Name");
+CFStringRef kOBEXHeaderIDKeyObjectClass = CFSTR("ObjectClass");
+CFStringRef kOBEXHeaderIDKeyTarget = CFSTR("Target");
+CFStringRef kOBEXHeaderIDKeyTime4Byte = CFSTR("Time4Byte");
+CFStringRef kOBEXHeaderIDKeyTimeISO = CFSTR("TimeISO");
+CFStringRef kOBEXHeaderIDKeyType = CFSTR("Type");
+CFStringRef kOBEXHeaderIDKeyUnknown1ByteQuantity = CFSTR("Unknown1ByteQuantity");
+CFStringRef kOBEXHeaderIDKeyUnknown4ByteQuantity = CFSTR("Unknown4ByteQuantity");
+CFStringRef kOBEXHeaderIDKeyUnknownByteSequence = CFSTR("UnknownByteSequence");
+CFStringRef kOBEXHeaderIDKeyUnknownUnicodeText = CFSTR("UnknownUnicodeText");
+CFStringRef kOBEXHeaderIDKeyUserDefined = CFSTR("UserDefined");
+CFStringRef kOBEXHeaderIDKeyWho = CFSTR("Who");

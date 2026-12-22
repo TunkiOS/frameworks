@@ -1,0 +1,5 @@
+module NearbyInteraction {
+    umbrella "NearbyInteraction"
+    export *
+    module * { export * }
+}

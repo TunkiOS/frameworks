@@ -1,0 +1,31 @@
+#pragma once
+#include <os/availability.h>
+#include <TargetConditionals.h>
+#include <IOKit/storage/IOStorageControllerCharacteristics.h>
+
+#define kIOPropertyProtocolCharacteristicsKey "Protocol Characteristics"
+#define kIOPropertySCSIInitiatorIdentifierKey "SCSI Initiator Identifier"
+#define kIOPropertySCSIDomainIdentifierKey "SCSI Domain Identifier"
+#define kIOPropertySCSITargetIdentifierKey "SCSI Target Identifier"
+#define kIOPropertySCSILogicalUnitNumberKey "SCSI Logical Unit Number"
+#define kIOPropertyPhysicalInterconnectTypeKey "Physical Interconnect"
+#define kIOPropertyPhysicalInterconnectLocationKey "Physical Interconnect Location"
+#define kIOPropertySCSIProtocolMultiInitKey "Multiple Initiators"
+#define kIOPropertyInternalKey "Internal"
+#define kIOPropertyExternalKey "External"
+#define kIOPropertyInternalExternalKey "Internal/External"
+#define kIOPropertyInterconnectFileKey "File"
+#define kIOPropertyInterconnectRAMKey "RAM"
+#define kIOPropertyPhysicalInterconnectTypeATA "ATA"
+#define kIOPropertyPhysicalInterconnectTypeSerialATA "SATA"
+#define kIOPropertyPhysicalInterconnectTypeSerialAttachedSCSI "SAS"
+#define kIOPropertyPhysicalInterconnectTypeATAPI "ATAPI"
+#define kIOPropertyPhysicalInterconnectTypeUSB "USB"
+#define kIOPropertyPhysicalInterconnectTypeFireWire "FireWire"
+#define kIOPropertyPhysicalInterconnectTypeSecureDigital "Secure Digital"
+#define kIOPropertyPhysicalInterconnectTypeSCSIParallel "SCSI Parallel Interface"
+#define kIOPropertyPhysicalInterconnectTypeFibreChannel "Fibre Channel Interface"
+#define kIOPropertyPhysicalInterconnectTypeVirtual "Virtual Interface"
+#define kIOPropertyPhysicalInterconnectTypePCI "PCI"
+#define kIOPropertyPhysicalInterconnectTypePCIExpress "PCI-Express"
+#define kIOPropertyPhysicalInterconnectTypeAppleFabric "Apple Fabric"

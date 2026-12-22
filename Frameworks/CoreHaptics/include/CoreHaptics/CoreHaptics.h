@@ -1,0 +1,9 @@
+#pragma once
+#include <os/availability.h>
+#import <CoreHaptics/CHHapticDeviceCapability.h>
+#import <CoreHaptics/CHHapticErrors.h>
+#import <CoreHaptics/CHHapticEngine.h>
+#import <CoreHaptics/CHHapticEvent.h>
+#import <CoreHaptics/CHHapticParameter.h>
+#import <CoreHaptics/CHHapticPattern.h>
+#import <CoreHaptics/CHHapticPatternPlayer.h>

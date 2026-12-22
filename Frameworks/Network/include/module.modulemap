@@ -1,0 +1,5 @@
+module Network {
+    umbrella "Network"
+    export *
+    module * { export * }
+}

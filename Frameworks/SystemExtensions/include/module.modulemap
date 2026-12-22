@@ -1,0 +1,5 @@
+module SystemExtensions {
+    umbrella header "SystemExtensions/SystemExtensions.h"
+    export *
+    module * { export * }
+}

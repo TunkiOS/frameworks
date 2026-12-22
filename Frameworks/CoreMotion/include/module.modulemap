@@ -1,0 +1,5 @@
+module CoreMotion {
+    umbrella header "CoreMotion/CoreMotion.h"
+    export *
+    module * { export * }
+}

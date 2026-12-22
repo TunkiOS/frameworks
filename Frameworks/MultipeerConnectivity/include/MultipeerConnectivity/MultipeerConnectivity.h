@@ -1,0 +1,9 @@
+#pragma once
+#include <os/availability.h>
+#import <MultipeerConnectivity/MCError.h>
+#import <MultipeerConnectivity/MCPeerID.h>
+#import <MultipeerConnectivity/MCNearbyServiceAdvertiser.h>
+#import <MultipeerConnectivity/MCNearbyServiceBrowser.h>
+#import <MultipeerConnectivity/MCSession.h>
+#import <MultipeerConnectivity/MCAdvertiserAssistant.h>
+#import <MultipeerConnectivity/MCBrowserViewController.h>

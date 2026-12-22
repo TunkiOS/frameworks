@@ -1,0 +1,5 @@
+module ThreadNetwork {
+    umbrella header "ThreadNetwork/ThreadNetwork.h"
+    export *
+    module * { export * }
+}

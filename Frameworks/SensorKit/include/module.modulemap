@@ -1,0 +1,5 @@
+module SensorKit {
+    umbrella header "SensorKit/SensorKit.h"
+    export *
+    module * { export * }
+}

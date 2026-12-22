@@ -1,0 +1,5 @@
+module ComputeGraph {
+    umbrella header "ComputeGraph/ComputeGraph.h"
+    export *
+    module * { export * }
+}

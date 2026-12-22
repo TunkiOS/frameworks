@@ -1,0 +1,5 @@
+module IOKit {
+    umbrella "IOKit"
+    export *
+    module * { export * }
+}

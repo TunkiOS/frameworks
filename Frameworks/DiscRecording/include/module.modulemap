@@ -1,0 +1,5 @@
+module DiscRecording {
+    umbrella header "DiscRecording/DiscRecording.h"
+    export *
+    module * { export * }
+}
