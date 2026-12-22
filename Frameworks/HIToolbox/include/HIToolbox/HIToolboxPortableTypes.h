@@ -451,6 +451,11 @@ typedef UInt32 ATSFontRef;
 }
 #endif
 
+/// The 32-bit-only types, which 32-bit builds add.
+#if !defined(__LP64__)
+#include <HIToolbox/HIToolboxPortableTypes32.h>
+#endif
+
 #endif /* !defined(__APPLE__) */
 
 #endif /* __HITOOLBOXPORTABLETYPES__ */

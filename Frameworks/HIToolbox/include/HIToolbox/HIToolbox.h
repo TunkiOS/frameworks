@@ -61,6 +61,10 @@
 #include <HIToolbox/Lists.h>
 #include <HIToolbox/TextEdit.h>
 #include <HIToolbox/TSMTE.h>
+/// The 32-bit API our headers do not carry yet, in 32-bit builds off Apple platforms.
+#if !defined(__APPLE__) && !defined(__LP64__)
+#include <HIToolbox/HIToolboxDeclared32.h>
+#endif
 
 #ifdef __cplusplus
 extern "C" {

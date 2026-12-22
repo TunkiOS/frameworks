@@ -21,6 +21,7 @@ the C interface is complete on every platform. Every run starts again from the
 SDK, so the output shrinks as implementations land. Needs a Mac with Xcode.
 """
 import argparse
+import os
 import ctypes as c
 import pathlib
 import re
@@ -145,7 +146,9 @@ def defined_names(documented):
     return found
 
 
-def function_stub(cursor):
+def function_stub(cursor, shielded=False):
+    """A placeholder definition; `shielded` puts the name in parentheses, so a
+    function-like macro of the same name (a UPP helper) leaves it alone."""
     name = L.spelling(cursor)
     result = spelling(lib.clang_getCursorResultType(cursor))
     count = lib.clang_Cursor_getNumArguments(cursor)
@@ -156,7 +159,7 @@ def function_stub(cursor):
                                   L.spelling(argument) or f"argument{index}"))
     if lib.clang_isFunctionTypeVariadic(lib.clang_getCursorType(cursor)):
         parameters.append("...")
-    signature = declare(result, f"{name}({', '.join(parameters) or 'void'})")
+    signature = declare(result, f"{f'({name})' if shielded else name}({', '.join(parameters) or 'void'})")
     if result in STATUS_TYPES:
         body = "return unimplemented;"
     else:
@@ -270,10 +273,461 @@ def write_data(cursors, names, elsewhere_only):
     DATA.write_text("\n".join(lines) + "\n")
 
 
+# ---------------------------------------------------------------------------
+# 32-bit Linux (i386 and ppc)
+#
+# The 32-bit HIToolbox exports far more than the 64-bit one: windows, menus,
+# controls, dialogs, TextEdit and the rest of Carbon. Their names are read
+# with nm from a 32-bit SDK's HIToolbox stub library on this machine, given
+# with --export-stub or $HITOOLBOX_32_STUB; nothing from it is stored in the
+# repository. Without one, the 32-bit files are left as they are. Their
+# declarations are the current SDK's own, read with the headers parsed for
+# i386, where the sections that 64-bit builds leave out are visible. What our
+# headers declare, and every export of the 64-bit list above, is left out, so
+# the output shrinks as the 32-bit groups move declarations into our headers
+# and write bodies.
+
+LEGACY_ROOT = ROOT / "Frameworks" / FRAMEWORK
+LEGACY_STUB_VARIABLE = "HITOOLBOX_32_STUB"
+LEGACY_TYPES = LEGACY_ROOT / "include" / FRAMEWORK / "HIToolboxPortableTypes32.h"
+LEGACY_HEADER = LEGACY_ROOT / "include" / FRAMEWORK / "HIToolboxDeclared32.h"
+LEGACY_STUBS = SOURCES / "Placeholders32.c"
+LEGACY_DATA = SOURCES / "PlaceholderData32.c"
+LEGACY_LAYOUT = LEGACY_ROOT / "Tests" / "Layout32.c"
+GENERATED |= {LEGACY_STUBS.name, LEGACY_DATA.name}
+LEGACY_GUARD = "#if !defined(__APPLE__) && !defined(__LP64__)"
+# Parsed as a 32-bit Mac, the current SDK shows the 32-bit declarations.
+LEGACY_TRIPLE = "i386-apple-macos10.13"
+# What swift-corelibs-foundation's CFBase.h declares of MacTypes off Apple
+# platforms: the rest of MacTypes is declared here.
+CF_MACTYPES = {"Boolean", "UInt8", "SInt8", "UInt16", "SInt16", "UInt32", "SInt32", "UInt64", "SInt64",
+               "OSStatus", "Float32", "Float64", "UniChar", "UniCharCount", "StringPtr", "ConstStringPtr",
+               "Str255", "ConstStr255Param", "OSErr", "RegionCode", "LangCode", "ScriptCode",
+               "FourCharCode", "OSType", "Byte", "SignedByte", "UTF32Char", "UTF16Char", "UTF8Char"}
+
+for _name, (_result, _arguments) in {
+    "getTypedefDeclUnderlyingType": (L.Type, [L.Cursor]),
+    "getTypeDeclaration": (L.Cursor, [L.Type]),
+    "getCursorReferenced": (L.Cursor, [L.Cursor]),
+    "getCursorDefinition": (L.Cursor, [L.Cursor]),
+    "isCursorDefinition": (c.c_uint, [L.Cursor]),
+    "Cursor_isNull": (c.c_int, [L.Cursor]),
+    "Cursor_isAnonymous": (c.c_uint, [L.Cursor]),
+    "getEnumDeclIntegerType": (L.Type, [L.Cursor]),
+    "getEnumConstantDeclUnsignedValue": (c.c_ulonglong, [L.Cursor]),
+    "Type_getNamedType": (L.Type, [L.Type]),
+    "getPointeeType": (L.Type, [L.Type]),
+    "getArrayElementType": (L.Type, [L.Type]),
+    "Type_getSizeOf": (c.c_longlong, [L.Type]),
+    "Type_getAlignOf": (c.c_longlong, [L.Type]),
+    "Type_getOffsetOf": (c.c_longlong, [L.Type, c.c_char_p]),
+}.items():
+    getattr(lib, "clang_" + _name).restype = _result
+    getattr(lib, "clang_" + _name).argtypes = _arguments
+
+TYPE_REF = 43
+ELABORATED, RECORD, ENUM_TYPE = 119, 105, 106
+
+
+def parse(source, arguments):
+    """Every top-level declaration of a C translation unit, in order."""
+    index = lib.clang_createIndex(0, 0)
+    unit = c.c_void_p()
+    with tempfile.TemporaryDirectory(prefix="hitoolbox-placeholders-") as scratch:
+        path = pathlib.Path(scratch) / "scan.c"
+        path.write_text(source)
+        arguments = ["-x", "c", "-std=gnu11", "-w", "-resource-dir", L.resource_directory(), *arguments]
+        array = (c.c_char_p * len(arguments))(*[a.encode() for a in arguments])
+        status = lib.clang_parseTranslationUnit2(index, str(path).encode(), array, len(array),
+                                                 None, 0, 0x40, c.byref(unit))
+        if status:
+            raise SystemExit(f"libclang could not parse {FRAMEWORK}'s 32-bit headers ({status})")
+    for number in range(lib.clang_getNumDiagnostics(unit)):
+        diagnostic = lib.clang_getDiagnostic(unit, number)
+        if lib.clang_getDiagnosticSeverity(diagnostic) >= 3:
+            raise SystemExit(L.text(lib.clang_formatDiagnostic(diagnostic, 1)))
+    found = []
+
+    def walk(cursor):
+        for child in L.children(cursor):
+            if child.kind == declarations.LINKAGE:
+                walk(child)
+            else:
+                found.append(child)
+
+    walk(lib.clang_getTranslationUnitCursor(unit))
+    return unit, found
+
+
+def anonymous(cursor):
+    name = L.spelling(cursor)
+    return not name or "(" in name
+
+
+def location(cursor):
+    handle, line, column, offset = c.c_void_p(), c.c_uint(), c.c_uint(), c.c_uint()
+    lib.clang_getExpansionLocation(lib.clang_getCursorLocation(cursor), c.byref(handle),
+                                   c.byref(line), c.byref(column), c.byref(offset))
+    file = L.text(lib.clang_getFileName(handle)) if handle else ""
+    return (str(pathlib.Path(file).resolve()) if file else "", offset.value)
+
+
+def key(cursor):
+    return (cursor.kind, L.spelling(cursor)) + location(cursor)
+
+
+def names_of(cursors):
+    """Ordinary identifiers and tags a list of declarations declares."""
+    identifiers, tags = set(), set()
+    for cursor in cursors:
+        name = L.spelling(cursor)
+        if cursor.kind in (declarations.STRUCT, declarations.UNION, declarations.ENUM):
+            if not anonymous(cursor):
+                tags.add(name)
+            if cursor.kind == declarations.ENUM:
+                identifiers |= {L.spelling(e) for e in L.children(cursor) if e.kind == declarations.ENUMERATOR}
+        elif cursor.kind in (declarations.TYPEDEF, declarations.FUNCTION, declarations.VARIABLE):
+            identifiers.add(name)
+    return identifiers, tags
+
+
+def portable_names():
+    """What HIToolboxPortableTypes.h declares, read from its text."""
+    text = (LEGACY_ROOT / "include" / FRAMEWORK / "HIToolboxPortableTypes.h").read_text()
+    text = re.sub(r"/\*.*?\*/|//[^\n]*", "", text, flags=re.S)
+    identifiers = set(re.findall(r"\(\s*\*\s*(\w+)\s*\)\s*\(", text))
+    identifiers |= set(re.findall(r"typedef[^;(]*?\b(\w+)\s*(?:\[[^\]]*\])*\s*;", text))
+    tags = set(re.findall(r"\b(?:struct|union|enum)\s+(\w+)\s*[{;]", text))
+    return identifiers, tags
+
+
+class Writer:
+    """Turns declarations into C text, naming only what they declare."""
+
+    def __init__(self):
+        self.lines = []
+
+    def record_body(self, cursor, indent):
+        members = []
+        pending = None
+        for child in L.children(cursor):
+            if child.kind in (declarations.STRUCT, declarations.UNION) and anonymous(child):
+                pending = child
+                continue
+            if child.kind != declarations.FIELD:
+                continue
+            type_ = lib.clang_getCursorType(child)
+            target = lib.clang_getTypeDeclaration(lib.clang_Type_getNamedType(type_))
+            name = L.spelling(child)
+            if pending is not None and not lib.clang_Cursor_isNull(target) and anonymous(target):
+                tag = "union" if target.kind == declarations.UNION else "struct"
+                inner = self.record_body(target, indent + "    ")
+                members.append(f"{indent}    {tag} {{\n{inner}{indent}    }} {name};\n")
+                pending = None
+                continue
+            width = lib.clang_getFieldDeclBitWidth(child)
+            text = declare(spelling(type_), name)
+            members.append(f"{indent}    {text}{f' : {width}' if width >= 0 else ''};\n")
+        return "".join(members)
+
+    def enum_body(self, cursor, skip=frozenset()):
+        unsigned = spelling(lib.clang_getCanonicalType(lib.clang_getEnumDeclIntegerType(cursor))).startswith("unsigned")
+        items = []
+        for child in L.children(cursor):
+            if child.kind != declarations.ENUMERATOR or L.spelling(child) in skip:
+                continue
+            value = (lib.clang_getEnumConstantDeclUnsignedValue(child) if unsigned
+                     else lib.clang_getEnumConstantDeclValue(child))
+            text = four_char(value) if 0x20202020 <= value <= 0x7E7E7E7E else str(value)
+            if value > 0x7FFFFFFF:
+                text = f"{value}u" if value <= 0xFFFFFFFF else f"{value}ull"
+            items.append(f"    {L.spelling(child)} = {text},\n")
+        return "".join(items)
+
+    @staticmethod
+    def packed(record, text):
+        """The record's text, inside the packing its 32-bit layout has: Carbon's
+        records are mostly two-byte aligned, as on the 68000."""
+        alignment = lib.clang_Type_getAlignOf(lib.clang_getCursorType(record))
+        natural = max([lib.clang_Type_getAlignOf(lib.clang_getCursorType(field))
+                       for field in L.children(record) if field.kind == declarations.FIELD] or [1])
+        if alignment <= 0 or alignment >= natural:
+            return text
+        return f"#pragma pack(push, {alignment})\n{text}#pragma pack(pop)\n"
+
+    def emit(self, cursor, skip=frozenset()):
+        """C text for a declaration, or None for nothing to declare."""
+        name = L.spelling(cursor)
+        kind = cursor.kind
+        if kind in (declarations.STRUCT, declarations.UNION):
+            if anonymous(cursor):
+                return None
+            tag = "union" if kind == declarations.UNION else "struct"
+            if not lib.clang_isCursorDefinition(cursor):
+                return f"{tag} {name};\n"
+            return self.packed(cursor, f"{tag} {name} {{\n{self.record_body(cursor, '')}}};\n")
+        if kind == declarations.ENUM:
+            body = self.enum_body(cursor, skip)
+            if not body:
+                return None
+            return f"enum{'' if anonymous(cursor) else ' ' + name} {{\n{body}}};\n"
+        if kind == declarations.TYPEDEF:
+            underlying = lib.clang_getTypedefDeclUnderlyingType(cursor)
+            target = lib.clang_getTypeDeclaration(lib.clang_Type_getNamedType(underlying))
+            if not lib.clang_Cursor_isNull(target) and target.kind == declarations.ENUM:
+                integer = spelling(lib.clang_getEnumDeclIntegerType(target))
+                body = self.enum_body(target, skip) if anonymous(target) else ""
+                enum = f"enum {{\n{body}}};\n" if body else ""
+                return f"{enum}typedef {integer} {name};\n"
+            if not lib.clang_Cursor_isNull(target) and anonymous(target) and \
+                    target.kind in (declarations.STRUCT, declarations.UNION):
+                tag = "union" if target.kind == declarations.UNION else "struct"
+                return self.packed(target, f"typedef {tag} {{\n{self.record_body(target, '')}}} {name};\n")
+            return f"typedef {declare(spelling(underlying), name)};\n"
+        if kind == declarations.FUNCTION:
+            if lib.clang_Cursor_isFunctionInlined(cursor):
+                return None
+            return "extern " + function_stub(cursor, shielded=True).split(" {", 1)[0] + ";\n"
+        if kind == declarations.VARIABLE:
+            return f"extern {declare(spelling(lib.clang_getCursorType(cursor)), name)};\n"
+        return None
+
+
+def references(cursor):
+    """The declarations a declaration names, through its types."""
+    found = []
+
+    def visit(child, _parent, _data):
+        if child.kind == TYPE_REF:
+            referenced = lib.clang_getCursorReferenced(child)
+            if not lib.clang_Cursor_isNull(referenced):
+                copy = L.Cursor()
+                c.pointer(copy)[0] = referenced
+                found.append(copy)
+        return 2  # recurse
+
+    lib.clang_visitChildren(cursor, L.Visitor(visit), None)
+    return found
+
+
+def legacy_exports(stub):
+    """The 32-bit exports of a 32-bit SDK's stub library, {name: "T" for a
+    function, "D" for data}: the names its i386 and ppc slices export, less
+    the static linker's own `$ld$` directives, which are not symbols a
+    program binds to."""
+    found = {}
+    for arch, flag in (("i386", ["-arch", "i386"]), ("ppc", ["-arch", "all"])):
+        output = subprocess.run(["nm", "-gU", *flag, str(stub)], check=True, capture_output=True,
+                                text=True).stdout
+        names = set()
+        for line in output.splitlines():
+            if arch == "ppc" and "for architecture" in line:
+                break
+            fields = line.split()
+            if len(fields) == 3 and fields[2].startswith("_") and not fields[2].startswith("$ld$"):
+                names.add(("T" if fields[1] == "T" else "D", fields[2][1:]))
+        found[arch] = names
+    if found["i386"] != found["ppc"]:
+        raise SystemExit("the i386 and ppc export lists differ: keep them apart")
+    return {name: kind for kind, name in found["i386"]}
+
+
+def legacy(documented, defined, exports):
+    """Writes the 32-bit declarations, placeholders and layout checks."""
+    sdk_target = sdk.TARGETS["x86_64-macos"]
+    headers_dir = sdk.framework_directory(sdk_target, FRAMEWORK)
+    sdk_headers = str((headers_dir / "Headers").resolve()) + "/"
+    names = declarations.headers_in(headers_dir / "Headers")
+    arguments = ["-target", LEGACY_TRIPLE, "-isysroot", str(sdk_target.sdk), "-F", str(headers_dir.parent)]
+    source = "".join(f"#include <{FRAMEWORK}/{h}>\n" for h in sorted(names, key=lambda h: (h != f"{FRAMEWORK}.h", h)))
+    _, sdk_cursors_ = parse(source, arguments)
+    # Our own headers as a 32-bit Mac sees them: what they declare is not generated.
+    ours_dir = str((LEGACY_ROOT / "include" / FRAMEWORK).resolve()) + "/"
+    _, our_cursors = parse(f"#include <{FRAMEWORK}/{FRAMEWORK}.h>\n",
+                           ["-I", str(LEGACY_ROOT / "include"), *arguments])
+    ours = [cursor for cursor in our_cursors if location(cursor)[0].startswith(ours_dir)]
+    our_identifiers, our_tags = names_of(ours)
+    portable_identifiers, portable_tags = portable_names()
+    core_graphics = "".join(path.read_text() for path in sorted((ROOT / "Frameworks" / "CoreGraphics" / "include").rglob("*.h")))
+
+    def lower_available(cursor):
+        """Whether Linux has a lower framework's declaration already."""
+        file = location(cursor)[0]
+        name = L.spelling(cursor)
+        if "/CoreFoundation.framework/" in file:
+            return True
+        if "/CoreGraphics.framework/" in file:
+            return re.search(rf"\b{re.escape(name)}\b", core_graphics) is not None
+        if "/usr/include/" in file and not file.endswith("/MacTypes.h"):
+            return True
+        if cursor.kind in (declarations.STRUCT, declarations.UNION, declarations.ENUM):
+            return anonymous(cursor) or name in portable_tags
+        return name in CF_MACTYPES or name in portable_identifiers
+
+    order = {key(cursor): index for index, cursor in enumerate(sdk_cursors_)}
+    by_key = {key(cursor): cursor for cursor in sdk_cursors_}
+    own, lower = [], {}
+    pending = []
+    for cursor in sdk_cursors_:
+        if not location(cursor)[0].startswith(sdk_headers):
+            continue
+        name = L.spelling(cursor)
+        if cursor.kind in (declarations.STRUCT, declarations.UNION):
+            if anonymous(cursor) or name in our_tags:
+                continue
+        elif cursor.kind == declarations.ENUM:
+            if not anonymous(cursor) and name in our_tags:
+                continue
+        elif name in our_identifiers or name in documented:
+            continue
+        own.append(cursor)
+        pending.append(cursor)
+    while pending:
+        cursor = pending.pop()
+        for referenced in references(cursor):
+            if location(referenced)[0].startswith(sdk_headers):
+                continue
+            if referenced.kind in (declarations.STRUCT, declarations.UNION):
+                definition = lib.clang_getCursorDefinition(referenced)
+                if not lib.clang_Cursor_isNull(definition):
+                    referenced = definition
+            identity = key(referenced)
+            if identity in lower or lower_available(referenced) or identity not in order:
+                continue
+            lower[identity] = by_key[identity]
+            pending.append(by_key[identity])
+
+    writer = Writer()
+    emitted_identifiers = set()
+
+    def block(cursors):
+        text = []
+        for cursor in cursors:
+            skip = frozenset(our_identifiers | emitted_identifiers)
+            if cursor.kind == declarations.TYPEDEF and L.spelling(cursor) in emitted_identifiers:
+                continue
+            piece = writer.emit(cursor, skip)
+            if not piece or "^" in piece:
+                continue
+            emitted_identifiers.update(names_of([cursor])[0])
+            text.append(piece)
+        return text
+
+    lower_text = block(sorted(lower.values(), key=lambda cursor: order[key(cursor)]))
+    own_text = block(own)
+    write_legacy_header(LEGACY_TYPES, "HIToolboxPortableTypes32", lower_text,
+                        "The 32-bit types of HIToolbox's lower frameworks (QuickDraw, Carbon Core,\n"
+                        "/// ATS and others) that HIToolboxDeclared32.h names, for 32-bit builds\n"
+                        "/// without Apple's SDK.")
+    write_legacy_header(LEGACY_HEADER, "HIToolboxDeclared32", own_text,
+                        "HIToolbox's 32-bit-only declarations that our headers do not carry yet,\n"
+                        "/// for 32-bit builds without Apple's SDK.")
+
+    # Placeholders: every 32-bit export the 64-bit list does not cover and the
+    # sources do not define.
+    sdk_by_name = {}
+    for cursor in sdk_cursors_:
+        if cursor.kind in (declarations.FUNCTION, declarations.VARIABLE):
+            sdk_by_name.setdefault(L.spelling(cursor), cursor)
+    for cursor in ours:
+        if cursor.kind in (declarations.FUNCTION, declarations.VARIABLE):
+            sdk_by_name[L.spelling(cursor)] = cursor
+    wanted = sorted(n for n in exports if n not in documented and n not in defined)
+    functions, data, untyped, untyped_data = [], [], [], []
+    for name in wanted:
+        cursor = sdk_by_name.get(name)
+        if cursor is None:
+            (untyped_data if exports[name] == "D" else untyped).append(name)
+        elif cursor.kind == declarations.FUNCTION:
+            functions.append(function_stub(cursor, shielded=True))
+        else:
+            data.append(cursor)
+    text = ["// Placeholder bodies for the 32-bit-only HIToolbox functions not written yet.",
+            "// Written by Scripts/hitoolbox-placeholders.py: do not edit.",
+            LEGACY_GUARD, "#include <HIToolbox/HIToolbox.h>", "#include <stdio.h>", "#include <stdlib.h>", "",
+            "/// unimpErr: what a routine that is not implemented returns.",
+            "static const OSStatus unimplemented = -4;", "",
+            "__attribute__((noreturn)) static void HIToolboxPlaceholder(const char *name) {",
+            "    fprintf(stderr, \"HIToolbox: %s is not implemented\\n\", name);",
+            "    abort();",
+            "}", ""]
+    text += functions
+    if untyped:
+        text += ["", "// Exported by the 32-bit library but declared by no header of the current SDK."]
+        text += [f"void ({name})(void) {{ HIToolboxPlaceholder(__func__); }}" for name in untyped]
+    text += ["#endif"]
+    LEGACY_STUBS.write_text("\n".join(t.rstrip("\n") for t in text) + "\n")
+    lines = ["// Exported 32-bit-only data of HIToolbox, zero until its values are known.",
+             "// Written by Scripts/hitoolbox-placeholders.py: do not edit.",
+             LEGACY_GUARD, "#include <HIToolbox/HIToolbox.h>", ""]
+    for cursor in data:
+        type_ = lib.clang_getCursorType(cursor)
+        canonical = lib.clang_getCanonicalType(type_)
+        zero = "{0}" if canonical.kind in (RECORD, 112) else "0"
+        lines.append(f"{declare(spelling(type_), L.spelling(cursor))} = {zero};")
+    if untyped_data:
+        lines += ["", "// Exported by the 32-bit library but declared by no header of the current SDK."]
+        lines += [f"const void *const {name} = 0;" for name in untyped_data]
+    lines += ["#endif"]
+    LEGACY_DATA.write_text("\n".join(lines) + "\n")
+    write_layout(own + sorted(lower.values(), key=lambda cursor: order[key(cursor)]), emitted_identifiers)
+    return len(exports), len(functions), len(untyped), len(data) + len(untyped_data)
+
+
+def write_legacy_header(path, guard, pieces, summary):
+    lines = [f"/// {summary}",
+             "///",
+             "/// Written by Scripts/hitoolbox-placeholders.py: do not edit. Declarations",
+             "/// leave this file as they move, with comments, into the header they belong to.",
+             f"#ifndef __{guard.upper()}__", f"#define __{guard.upper()}__", "", LEGACY_GUARD,
+             "", "#ifdef __cplusplus", "extern \"C\" {", "#endif", ""]
+    lines += [piece.rstrip("\n") for piece in pieces]
+    lines += ["", "#ifdef __cplusplus", "}", "#endif", "", "#endif",
+              f"#endif /* __{guard.upper()}__ */"]
+    path.write_text("\n".join(lines) + "\n")
+
+
+def write_layout(cursors, emitted):
+    """Static checks that the generated records have the 32-bit SDK's layout."""
+    checks = []
+    for cursor in cursors:
+        name = L.spelling(cursor)
+        if cursor.kind == declarations.TYPEDEF:
+            type_ = lib.clang_getTypedefDeclUnderlyingType(cursor)
+            spelled = name
+        elif cursor.kind in (declarations.STRUCT, declarations.UNION) and not anonymous(cursor) \
+                and lib.clang_isCursorDefinition(cursor):
+            type_ = lib.clang_getCursorType(cursor)
+            spelled = ("union " if cursor.kind == declarations.UNION else "struct ") + name
+        else:
+            continue
+        if cursor.kind == declarations.TYPEDEF and name not in emitted:
+            continue
+        canonical = lib.clang_getCanonicalType(type_)
+        if canonical.kind != RECORD:
+            continue
+        size = lib.clang_Type_getSizeOf(canonical)
+        if size <= 0:
+            continue
+        alignment = lib.clang_Type_getAlignOf(canonical)
+        checks.append(f"_Static_assert(sizeof({spelled}) == {size}, \"{spelled}\");")
+        checks.append(f"_Static_assert(_Alignof({spelled}) == {alignment}, \"{spelled}\");")
+    lines = ["// The sizes the 32-bit SDK gives the records of HIToolboxDeclared32.h and",
+             "// HIToolboxPortableTypes32.h, checked where they are compiled.",
+             "// Written by Scripts/hitoolbox-placeholders.py: do not edit.",
+             LEGACY_GUARD, "#include <HIToolbox/HIToolbox.h>", ""] + checks + ["#endif"]
+    LEGACY_LAYOUT.write_text("\n".join(lines) + "\n")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--target", default="arm64-macos", choices=[t for t in sdk.TARGETS if t.endswith("macos")])
+    parser.add_argument("--export-stub", type=pathlib.Path,
+                        help="a 32-bit SDK's HIToolbox stub library, to read the 32-bit export list from "
+                             f"(default: ${LEGACY_STUB_VARIABLE})")
     args = parser.parse_args()
+    stub = args.export_stub or (pathlib.Path(os.environ[LEGACY_STUB_VARIABLE])
+                                if os.environ.get(LEGACY_STUB_VARIABLE) else None)
     target = sdk.TARGETS[args.target]
     scanned = manifest.build(FRAMEWORK, args.target, include_swift=False)
     exports = set(scanned["exports"])
@@ -306,6 +760,14 @@ def main():
     print(f"{len(documented)} documented exports; {len(ours)} written "
           f"({len(elsewhere_only)} on Apple platforms only); "
           f"{len(functions)} function and {len(data)} data placeholders")
+    if stub is None:
+        print(f"32-bit: no stub library (--export-stub or ${LEGACY_STUB_VARIABLE}); 32-bit files left as they are")
+    else:
+        exported = legacy_exports(stub)
+        defined = {n for n, everywhere in defined_names(exported).items() if everywhere}
+        count, typed, untyped, constants = legacy(documented, defined, exported)
+        print(f"32-bit: {count} exports; {typed} typed and {untyped} untyped function and "
+              f"{constants} data placeholders")
 
 
 if __name__ == "__main__":

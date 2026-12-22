@@ -108,7 +108,9 @@ measure text return `unimpErr`, until HIShape and Core Text are available
 there (see [HITheme metrics and shapes](#hitheme-metrics-and-shapes)).
 
 Windows, dialogs, menus, controls and the other parts of the 32-bit Toolbox
-are not in today's 64-bit HIToolbox, so nothing here exports them.
+are not in today's 64-bit HIToolbox, so the 64-bit library does not export
+them; the [32-bit Linux](#32-bit-linux-i386-and-ppc) libraries have
+placeholders for them.
 
 ## HIObject and geometry
 
@@ -278,3 +280,141 @@ against:
   Apple event in the Carbon events made here, since Apple events arrive
   through the Apple Event Manager's own run-loop source. On Linux there is no
   Apple Event Manager: `AESend` reports no handler (`errAEEventNotHandled`).
+
+## 32-bit Linux (i386 and ppc)
+
+The 32-bit HIToolbox of Mac OS X 10.5 exported 2,845 symbols (the same on
+i386 and ppc), against 241 documented ones on 64-bit macOS today. Windows,
+menus, controls, HIView, the data browser, toolbars, dialogs, lists, help,
+TextEdit, MLTE, the Text Services Manager, the Appearance Manager, scrap and
+drag are 32-bit only. This API is built as Linux libraries for i386 and ppc,
+for loaders that run 32-bit Mac programs on Linux. There is no 32-bit
+Mach-O build.
+
+### Layout
+
+- `ABI/Extras32.txt`: what the libraries export beyond the 32-bit export
+  list, with why.
+- `include/HIToolbox/HIToolboxDeclared32.h` (generated): the current SDK's
+  32-bit-only HIToolbox declarations that our headers do not carry yet:
+  functions, data, typedefs, records and enumerators. `HIToolbox.h` includes
+  it in 32-bit builds off Apple platforms.
+- `include/HIToolbox/HIToolboxPortableTypes32.h` (generated): the lower
+  frameworks' types those declarations name that Linux has nowhere else
+  (QuickDraw's `Pattern`, `PixPat` and `Picture`, Carbon Core's `FSRef` and
+  `AliasRecord`, `ProcessSerialNumber`, and a few Core Graphics types our
+  Core Graphics headers lack). `HIToolboxPortableTypes.h` includes it in
+  32-bit builds.
+- `Sources/Placeholders32.c` and `Sources/PlaceholderData32.c` (generated):
+  a body for every 32-bit export that the 64-bit list does not cover and the
+  sources do not define. They compile only when `__LP64__` is not defined and
+  the platform is not Apple's, so 64-bit builds are unchanged.
+- `Tests/Layout32.c` (generated): the size and alignment the 32-bit SDK gives
+  each generated record, checked when the library is built.
+- `Tests/Load32.c`: a program that loads the library and calls into it.
+  `Scripts/test-hitoolbox-32.sh` links it with a stand-in for the Core
+  Foundation calls the library imports, until a 32-bit Core Foundation exists.
+
+### Generation
+
+`Scripts/hitoolbox-placeholders.py` writes the 32-bit files after the 64-bit
+ones, which stay as they were. It parses the current SDK's headers for
+`i386-apple-macos10.13`, where the sections 64-bit builds leave out are
+visible, and our own headers the same way. Anything our headers declare is
+left out of the generated header, and anything the sources define is left
+out of the placeholders, so both shrink as the 32-bit groups work.
+Records are emitted with the packing their 32-bit layout needs.
+
+Placeholders:
+
+- 1,840 functions declared in the current SDK: those returning `OSStatus`
+  or `OSErr` return `unimpErr`, the others stop the program.
+- 702 functions the current SDK no longer declares: `void Name(void)`
+  bodies that stop the program, until their declarations are known.
+- 45 declared data symbols, zero-initialised: their values cannot be read
+  from today's 64-bit library, which does not export them. The 18 undeclared
+  ones are pointer-sized zeros.
+
+The 32-bit export list is read with `nm` from a 32-bit SDK's HIToolbox
+stub library on the machine that runs the generator, named by
+`--export-stub` or `HITOOLBOX_32_STUB`
+(`<32-bit SDK>/System/Library/Frameworks/Carbon.framework/Versions/A/Frameworks/HIToolbox.framework/Versions/A/HIToolbox`).
+Nothing from the stub is stored in the repository. Without one, the
+generator leaves the 32-bit files as they are.
+
+### ABI
+
+The libraries present the 32-bit C interface with Linux's symbol names
+(no leading underscore: a Mach-O loader drops Mach-O's when it binds) and,
+as far as compiler flags can, Darwin's calling convention:
+
+- i386: `-freg-struct-return`, since Darwin returns structures of 1, 2, 4
+  or 8 bytes in `eax:edx` and Linux through memory (`TEGetPoint` and
+  `LLastClick` return a `Point`); `-march=i686 -msse2 -mfpmath=sse`, since
+  every Intel Mac has SSE2. Arguments are passed on the stack alike.
+- ppc: big-endian on both, and structures come back through memory on both.
+  `-fsigned-char`, since `char` is signed on Darwin. Arguments are not passed
+  alike when they include a structure by value (Darwin in general-purpose
+  registers, Linux by a pointer to a copy), a `double` or `float` (Darwin
+  skips general-purpose registers for them) or a 64-bit integer (Linux
+  aligns it to a register pair). 91 of the 32-bit exports take such
+  arguments (62 a structure, 21 floating point, 6 a 64-bit integer); the
+  loader moves them, as it does for every other library on ppc.
+- Records use Carbon's two-byte packing where the 32-bit SDK does;
+  `Tests/Layout32.c` checks every generated record.
+
+### Building
+
+On Linux with clang and lld (as the `swift:6.4` image has them) and the
+target's C library from the cross packages (`libc6-dev-i386-cross`,
+`libc6-dev-powerpc-cross`, and `binutils-powerpc-linux-gnu` for ppc, which
+links with binutils' ld):
+
+    Scripts/build-hitoolbox-32.sh i386      # .build/hitoolbox-32/i386/libHIToolbox.so
+    Scripts/test-hitoolbox-32.sh i386       # Load32 under qemu-i386
+
+and the same with `ppc` (under qemu-ppc). CI does both for both.
+
+The export check needs the 32-bit stub library, so it runs where one is at
+hand, not in CI:
+
+    HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
+
+It reports 0 missing and 0 extra on both; the 188 functions the Swift
+sources export are counted apart.
+
+### What is left for Swift
+
+This build is the C target alone: the headers, the C sources (placeholders
+and data) and the checks. Not built yet for 32-bit:
+
+- the `HIToolbox` Swift target and `HIToolboxPrivate`, with the 188 functions
+  the Swift sources export (`--with-swift` makes the check count
+  them), and Graphite under them;
+- a 32-bit Swift toolchain and Core Foundation. Swift does not ship i686 or
+  ppc runtimes: i386 needs the runtime, libdispatch and swift-corelibs-foundation
+  built for i686 (about an hour and 15 GB), and ppc a swift-linux PowerPC
+  output tree. The library leaves Core Foundation unlinked; `Load32` stands in
+  for the one Foundation symbol its constant strings name.
+
+### Groups
+
+The 32-bit placeholders by area, for the agents that write them. Each
+group moves its declarations from `HIToolboxDeclared32.h` into the header
+they belong to (inside `#if !__LP64__`, with comments), writes the bodies,
+and regenerates.
+
+| Group | Headers | Placeholders |
+|---|---|---|
+| Windows | MacWindows, HIWindowViews, HIToolbar | about 313 |
+| Menus | Menus, HIMenuView | about 179 |
+| Controls and views | Controls, ControlDefinitions, HIView and the HI*View headers, HIComboBox, HISearchField | about 330 |
+| Data browser and lists | HIDataBrowser, Lists | about 245 |
+| Text | MacTextEditor, TextEdit, TextServices, TSMTE | about 307 |
+| Dialogs and help | Dialogs, MacHelp, Notification, Translation, TranslationExtensions, TypeSelect | about 135 |
+| Appearance | Appearance | about 103 |
+| Events, scrap and drag | Events, CarbonEvents, CarbonEventsCore, Scrap, Drag, AEInteraction, Keyboards, MacApplication, HIArchive, HIAccessibility, HIToolboxDebugging, IBCarbonRuntime | about 270 |
+| Undeclared | no header of the current SDK | 720 |
+
+The undeclared exports are mostly undocumented; each goes to the group whose
+area it names once its declaration is established from documentation.

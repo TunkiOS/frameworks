@@ -1,0 +1,2 @@
+# Exports of the 32-bit libraries beyond the 32-bit export list, one a line, with why.
+IMKTextOrientationName  # a 64-bit export added after the 32-bit list; the 32-bit build shares the 64-bit sources
