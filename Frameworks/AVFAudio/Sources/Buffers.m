@@ -1,7 +1,7 @@
 #import "Internal.h"
 
 @implementation AVAudioBuffer {
-@protected
+@package
     AVAudioFormat *_format;
     AudioBufferList *_list, *_mutableList;
 }
