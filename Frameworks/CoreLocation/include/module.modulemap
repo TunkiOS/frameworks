@@ -1,0 +1,5 @@
+module CoreLocation {
+    umbrella header "CoreLocation/CoreLocation.h"
+    export *
+    module * { export * }
+}
