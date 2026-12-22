@@ -73,13 +73,13 @@ extension Movie {
     }
 
     private func makePlayer() throws -> Player {
-        let laid = laidOut
+        let laid = laidOut, options = Player.Options(preservesPitch: storedPreservesPitch)
         let player: Player
         everyPicture = storedPlaysEveryPicture ? EveryPictureClock(clock) : nil
         if let everyPicture {
             // Sound can't wait for pictures, and isn't played.
             player = try Player(timeline: laid, clock: everyPicture)
-        } else if let output = makeOutput(), let audible = try? Player(timeline: laid, audioOutput: output, clock: clock) {
+        } else if let output = makeOutput(), let audible = try? Player(timeline: laid, audioOutput: output, clock: clock, options: options) {
             player = audible
         } else {
             // Without anything to play its sound, a movie still plays.
@@ -301,6 +301,17 @@ extension Movie {
             storedMuted = newValue
             player?.isMuted = newValue
             post(.volumeChanged)
+        }
+    }
+
+    /// Whether sound keeps its pitch at another rate than its own. At first it doesn't: twice
+    /// as fast is an octave higher.
+    public var preservesPitch: Bool {
+        get { storedPreservesPitch }
+        set {
+            guard newValue != storedPreservesPitch else { return }
+            storedPreservesPitch = newValue
+            do { try player?.setPreservesPitch(newValue) } catch { fail() }
         }
     }
 
