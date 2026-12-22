@@ -49,4 +49,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 @end
 
+/// Whether the object is one of the markers a controller gives for multiple values, no selection, or a key that does not apply.
+extern BOOL NSIsControllerMarker(id _Nullable object) API_UNAVAILABLE(macCatalyst);
+
 NS_ASSUME_NONNULL_END
