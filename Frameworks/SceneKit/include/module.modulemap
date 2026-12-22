@@ -1,0 +1,5 @@
+module SceneKit {
+    umbrella "SceneKit"
+    export *
+    module * { export * }
+}
