@@ -20,8 +20,9 @@ its headers. This one is built for x86_64 and arm64, with headers of its own.
   memory, playing with sound, editing, chapters, metadata, pictures at any time, and saving
   as QuickTime, MPEG-4, 3GPP, AVI, WAVE and AIFF-C files.
 - The movie view (`QTMovieView`): drawing, the controller bar with its buttons, playing,
-  selecting and editing with the mouse, keys, menus and pasteboard, undo, bindings and
-  archiving, those of nib files from Mac OS X 10.3 to 10.5 too.
+  selecting and editing with the mouse, keys, menus and pasteboard, dragging movies out and
+  in, undo, accessibility of the controller bar, bindings and archiving, those of nib files
+  from Mac OS X 10.3 to 10.5 too.
 - The movie layer (`QTMovieLayer`).
 - Export sessions (`QTExportSession`, `QTExportOptions`): the ten ways to export, in the
   background, with progress and cancelling.
@@ -58,23 +59,35 @@ QTKit out and need none of it.
 Of movies, these are left out, or are not as they were in QuickTime:
 
 - Still images are not opened, and Flash, sprites, QuickTime VR and other interactive media
-  do not play. The delegate is not asked for external movies or to open links.
+  do not play.
+- The delegate is asked to open links of an HREF track (`movie:linkToURL:`), and no others. Those
+  in the text of text tracks and in wired sprites are actions, which the engine doesn't run or
+  show. As actions are also all that looks for other movies, `externalMovie:` is never called,
+  and the notifications about messages, status, full screen and closing windows, which actions
+  and streams cause, are never sent. `movieShouldLoadData:` is declared but not documented, and
+  isn't called.
+- A track's name in its user data is read but not written, so a saved movie's HREF track is only
+  a text track, whose links aren't opened.
+- Media in other files that a movie refers to isn't read. `QTMovieResolveDataRefsAttribute` and
+  `QTMovieAskUnresolvedDataRefsAttribute` change nothing.
 - Files are always written with their media in them. `QTMovieExportSettings` and
   `QTMovieExportManufacturer`, which are for QuickTime's export components, are ignored.
 - Images are added as JPEG, H.264, HEVC or MPEG-4 video. Any other codec asked for becomes
   JPEG.
-- Playing backward is silent, and sound always keeps its pitch at other rates.
-- The track that chapters are for cannot be chosen.
+- Playing backward is silent, and sound always keeps its pitch at other rates. QuickTime's
+  changed it unless `QTMovieRateChangesPreservePitchAttribute` was set.
+- The track that chapters are for (`QTMovieChapterTargetTrackAttribute`) cannot be chosen.
+- `QTMovieFrameImageHighQuality`, `QTMovieFrameImageInterlaced` and `QTMovieFrameImageSingleField`
+  change nothing: pictures are always whole frames of the best quality.
 - A movie that was opened with artwork keeps it only in the MPEG-4 types.
-- `QTMoviePlaysAllFramesAttribute`, `QTMovieAutoAlternatesAttribute` and
-  `QTMovieIsActiveAttribute` are remembered and change nothing.
 
 Of the movie view, these are left out:
 
-- The buttons for QuickTime VR (back, hot spots, translate and zoom) and the custom button can be
-  shown, and do nothing.
-- Movies aren't dragged to or from the view.
-- The view doesn't take part in text input or accessibility beyond what any `NSView` does.
+- The buttons for QuickTime VR (back, hot spots, translate and zoom) can be shown, and do nothing.
+- So does the custom button. The documentation has one way to hear of its clicks: an action
+  filter on the controller that `quickTimeMovieController` returns, which 64-bit programs don't
+  have. `menuForEventDelegate:` is for the contextual menu, not for this button.
+- The view takes no text input. The class did only in 32-bit programs.
 
 Of exports and the modernizer:
 
@@ -116,6 +129,32 @@ Where nothing says what a function does, and the system's no longer answers:
 - What is pasted, added or replaced is selected after, and trimming selects nothing.
 - `addScaled:` with nothing selected does what `add:` does.
 - While the playhead is held the movie stops, and it plays on when it is let go.
+- Any view's movie can be dragged out, as copying needs no editing either: the movie's file when
+  all of it is dragged and it wasn't edited since, or else a movie of the selection, or of
+  everything when nothing is selected. In a folder that becomes a new QuickTime file.
+- Only a view that can be edited takes drops, as the documentation of `NSMovieView`, which this
+  class replaces, has it. One that can't leaves them to the views behind it. A movie dropped on
+  the picture is shown instead of the one there, also as documented for `NSMovieView`. One dropped
+  on the line of the controller bar is put into the movie there and selected, if that movie
+  can be edited. Both can be undone. A movie isn't dropped on its own picture, nor one from a
+  network on the line.
+- When the view's movie is bound to something, a drop changes that too.
+- To assistive programs the view is a group with a button or a slider for each part of the bar.
+  The timeline's value is in seconds, and moves by a twentieth of the movie, and the volume by a
+  tenth. They are told of changes a user or a program makes, and not of each picture that plays.
+- An inactive movie keeps its rate, and its time stands still until it is active again.
+- With `QTMoviePlaysAllFramesAttribute` a movie falls behind rather than leaving out a picture,
+  and plays no sound, as the scripting guide says of the plug-in's setting.
+- Of alternate tracks the one in the first of the user's languages is enabled, then the one of the
+  highest quality, when a movie is opened or `QTMovieAutoAlternatesAttribute` is turned on. When
+  there are none of those languages one of the enabled tracks stays. A group with no enabled track
+  is left so.
+- A click on the picture opens the HREF track's link for that time, if there is one. A link that
+  opens by itself does so as the movie plays to it. As since QuickTime 7.1.5, a movie on this
+  computer opens only what is on it, and one from a network only what is on a network. A link that
+  the delegate doesn't open isn't opened: a movie doesn't start other programs.
+- When attributes name several places to open a movie from, a file goes before an address, then a
+  data reference, a pasteboard and data.
 - A movie layer made with a movie plays it from its start at once, as its documentation says.
   One that is given a movie with `setMovie:` leaves it as it is.
 
