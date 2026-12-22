@@ -1,0 +1,5 @@
+module PrintCore {
+    umbrella header "PrintCore/PrintCore.h"
+    export *
+    module * { export * }
+}
