@@ -366,8 +366,8 @@ What the library must keep to:
   timestamps. Velocity, deceleration, rubber banding and spring-back come from
   the Cacao package's `CacaoScrollPhysics`. Differences: the indicators are
   sublayers, not subviews; there is no delayed-touches recognizer; zooming is
-  not animated; `contentLayoutGuide`, `frameLayoutGuide`, `refreshControl` and
-  the edge effects are still generated declarations.
+  not animated; `contentLayoutGuide`, `frameLayoutGuide` and the edge effects
+  are still generated declarations.
 - `UITableView`, `UITableViewCell`, `UITableViewHeaderFooterView` and
   `UITableViewController`: sections and rows from the data source, row, header
   and footer heights from the delegate or the table's properties with the
@@ -402,6 +402,19 @@ What the library must keep to:
   a table applied without animation asks for every visible cell, as observed.
   Not written: reordering handlers, section snapshots applied to a data
   source, and transactions.
+- `UIRefreshControl`: a scroll view's (or a table view controller's) refresh
+  control sits across the top of what shows, sized as measured on Mac Catalyst
+  27.0, shows while the content is pulled, and starts refreshing (sending value
+  changed) when the content is let go more than its height past the top; while
+  it refreshes the content rests below it. It does not begin outside a window,
+  as observed. The pull distance that starts it is our choice, the title is not
+  drawn and the spinner does not turn.
+- `UIPageControl`: pages kept in range, hiding for a single page, the dots'
+  sizes measured on Mac Catalyst 27.0 in each direction, per-page images
+  (which raise for a page out of range, as observed), and a tap moving one page
+  toward the side of the current dot it lands on. Natural direction is left to
+  right whatever the language; dragging along the dots, the background, the
+  images and `progress` are kept but not shown.
 - `NSIndexPath`'s `section`, `row` and `item`.
 - `UISegmentedControl`, `UIDatePicker` and `UIPickerView`: segments with
   titles, images, actions, widths and selection, taps, and the system's
@@ -518,8 +531,7 @@ and not `UIColor`; text attributes other than those listed, shrinking text to
 fit; key commands and menu building, input views and text
 input, user activities; table swipe actions, row actions, section index,
 separators, drag and drop, prefetching and self-sizing cells; the collection
-view parts listed above and the compositional layout; `UIRefreshControl` and
-`UIPageControl`, which wait for `UIControl`; and every other class and
+view parts listed above and the compositional layout; and every other class and
 function of UIKit.
 
 Of the controls: `UIColorWell` and `UIColorPickerViewController`; date
@@ -565,7 +577,8 @@ UIKitPrivate also holds the scroll view's geometry and motion
 (`ScrollGeometry.swift`, `ScrollMotion.swift`), the table's row and section
 geometry (`TableLayout.swift`), the flow layout's lines and sections
 (`FlowLayout.swift`), batch updates of sectioned lists
-(`ListUpdate.swift`) and the diffable snapshot models (`Snapshot.swift`). It is
+(`ListUpdate.swift`), the diffable snapshot models (`Snapshot.swift`) and a
+page control's dots (`PageIndicators.swift`). It is
 a dynamic library built with SwiftPM (`Private/PackageBuild`) because it
 depends on a package:
 
