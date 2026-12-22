@@ -1,0 +1,5 @@
+module IOSurface {
+    umbrella "IOSurface"
+    export *
+    module * { export * }
+}
