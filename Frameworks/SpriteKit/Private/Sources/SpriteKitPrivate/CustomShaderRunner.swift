@@ -32,7 +32,9 @@ final class CustomShaderCache {
     ///   - source: The pixels of the batch's texture, which the shader reads as `u_texture`.
     ///   - spriteSize: The size in pixels of the batch's geometry, for `u_sprite_size`.
     ///   - resolve: The pixels of a texture a uniform holds.
-    func prepare(_ shading: CustomShading, source: PixelBuffer?, spriteSize: Vector2,
+    ///   - nearest: Whether the batch's own texture is drawn with nearest sampling when the
+    ///     shader faults and the batch falls back to standard drawing.
+    func prepare(_ shading: CustomShading, source: PixelBuffer?, spriteSize: Vector2, nearest: Bool = false,
                  resolve: (TextureID) -> PixelBuffer?) -> CustomShaderRun? {
         let program = shading.program
         let key = Key(source: program.source, uniforms: program.uniforms, attributes: program.attributes)
@@ -67,7 +69,7 @@ final class CustomShaderCache {
         }
         machine.images = images
         machine.setTime(shading.time, pathLength: shading.pathLength, spriteSize: spriteSize)
-        return CustomShaderRun(machine: machine, pathDistance: shading.pathDistance, onFault: { entry.failed = true })
+        return CustomShaderRun(machine: machine, pathDistance: shading.pathDistance, nearest: nearest, onFault: { entry.failed = true })
     }
 
     private static func image(_ pixels: PixelBuffer) -> GLSLImage {
@@ -108,11 +110,13 @@ final class CustomShaderCache {
 final class CustomShaderRun {
     private let machine: GLSLMachine
     private let pathDistance: (scale: Float, offset: Float)
+    private let nearest: Bool
     private let onFault: () -> Void
 
-    fileprivate init(machine: GLSLMachine, pathDistance: (scale: Float, offset: Float), onFault: @escaping () -> Void) {
+    fileprivate init(machine: GLSLMachine, pathDistance: (scale: Float, offset: Float), nearest: Bool, onFault: @escaping () -> Void) {
         self.machine = machine
         self.pathDistance = pathDistance
+        self.nearest = nearest
         self.onFault = onFault
     }
 
@@ -128,7 +132,7 @@ final class CustomShaderRun {
                                  colorMix: colorMix, pathDistance: uv.x * pathDistance.scale + pathDistance.offset)
         if machine.faulted {
             onFault()
-            let texel = machine.images[0]?.sample(Vector2(uv.x, 1 - uv.y)) ?? SIMD4(repeating: 1)
+            let texel = machine.images[0]?.sample(Vector2(uv.x, 1 - uv.y), nearest: nearest) ?? SIMD4(repeating: 1)
             let standard = texel * colorMix
             return (standard.x, standard.y, standard.z, standard.w)
         }
