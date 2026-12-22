@@ -1,0 +1,5 @@
+module NetworkExtension {
+    umbrella header "NetworkExtension/NetworkExtension.h"
+    export *
+    module * { export * }
+}
