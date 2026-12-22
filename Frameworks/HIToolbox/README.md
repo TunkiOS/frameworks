@@ -127,3 +127,47 @@ Not implemented, for want of the service behind them:
   documented, so it returns `cfragNoSymbolErr` (`paramErr` without a bundle).
 - `HIObjectPrintDebugInfo` sends its event to every handler and then prints
   its own summary of the object to standard output, not the system's text.
+
+## HITheme metrics and shapes
+
+The theme's measurements are implemented: `GetThemeMetric`, the menu
+measures (`GetThemeMenuItemExtra`, `GetThemeMenuSeparatorHeight`,
+`GetThemeMenuTitleExtra`), `CopyThemeIdentifier`, and every
+`HIThemeGet*` function that answers a rectangle, shape, position, value,
+font type or text color, with `HIThemeHitTestTrack` and
+`HIThemeHitTestScrollBarArrows`. The model lives in HIToolboxPrivate's
+`Theme` folder, apart from drawing: `ThemeMetrics.swift` (metrics, menu
+spacing, font types, brush text colors), `ThemeGeometry.swift` (rectangles
+and edge rules), `MetricsControls.swift` (buttons, tabs, tab panes, menus,
+grow boxes), `MetricsWindows.swift` (window frame regions and hit testing),
+`MetricsTracks.swift` (scroll bars, sliders, progress bars) and
+`MetricsText.swift` (text dimensions apart from the font engine).
+
+The values are those of today's 64-bit theme, recorded by calling the
+system's HIToolbox through its public functions on macOS 27.0.1. The
+`ThemeMetricsABI`, `ThemeShapesABI`, `ThemeTracksABI` and `ThemeTextABI`
+fixtures compare our library with the system's on macOS, and
+`HIToolboxPrivateTests` pins the model everywhere.
+
+Known differences from the system:
+
+- Shapes are rectangles. The system's buttons, tabs, windows and thumbs have
+  rounded corners; ours give their bounding rectangles.
+- Button kinds 31 and from 35 on stop the system's process; ours answer
+  `paramErr`. Kinds 7, 11, 12, 25 and 34 follow the rules the system uses at
+  30 points tall and more, not the ones it uses for smaller buttons.
+- Window regions model the grow box, collapsed and widget attributes and
+  refuse attribute bits from 14 up, as the system does; other attribute bits
+  (the title text, dirty and toolbar flags) do not change our regions.
+- A right-to-left scroll bar's thumb shape can sit a point off the system's
+  when the thumb's travel splits exactly in half.
+- A mini slider pointing down measures a point narrower at its maximum
+  value than the system's.
+- `HIThemeGetTextDimensions` measures with Core Text's UI fonts and
+  matches the system for the fixture's strings; other strings may break or
+  truncate differently.
+- On Linux there is no HIShape or Core Text yet: `HIThemeGetButtonShape`,
+  `HIThemeGetMenuBackgroundShape`, the tab and tab pane shapes,
+  `HIThemeGetTrackThumbShape`, `HIThemeGetWindowShape` and
+  `HIThemeGetTextDimensions` return `unimpErr` there. Every rectangle,
+  position, value and hit test works on Linux.
