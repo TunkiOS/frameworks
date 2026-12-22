@@ -142,24 +142,34 @@ extension NativeFont {
     /// A glyph's outline as a path; nil for one that draws nothing.
     func path(_ glyph: UInt16, _ transform: CGAffineTransform = .identity) -> CGPath? {
         guard let outline = font.outline(glyph) else { return nil }
+        // Only the C functions of Core Graphics are used: its Swift ones are not in this repository's.
         let path = CGMutablePath()
+        var matrix = transform
         for element in outline {
             switch element {
-            case .move(let to): path.move(to: CGPoint(x: to.x, y: to.y), transform: transform)
-            case .line(let to): path.addLine(to: CGPoint(x: to.x, y: to.y), transform: transform)
-            case .quadCurve(let to, let control): path.addQuadCurve(to: CGPoint(x: to.x, y: to.y), control: CGPoint(x: control.x, y: control.y), transform: transform)
-            case .curve(let to, let first, let second):
-                path.addCurve(to: CGPoint(x: to.x, y: to.y), control1: CGPoint(x: first.x, y: first.y), control2: CGPoint(x: second.x, y: second.y), transform: transform)
+            case .move(let to): path.__moveTo(transform: &matrix, x: to.x, y: to.y)
+            case .line(let to): path.__addLineTo(transform: &matrix, x: to.x, y: to.y)
+            case .quadCurve(let to, let control): path.__addQuadCurve(transform: &matrix, cpx: control.x, cpy: control.y, endingAtX: to.x, y: to.y)
+            case .curve(let to, let first, let second): path.__addCurve(transform: &matrix, cp1x: first.x, cp1y: first.y, cp2x: second.x, cp2y: second.y, endingAtX: to.x, y: to.y)
             case .close: path.closeSubpath()
             }
         }
         return path
     }
 
-    /// Fills glyphs' outlines, or draws them another way, at places that a context's text matrix moves with them.
-    func draw(_ glyphs: [(glyph: UInt16, position: CGPoint)], in context: CGContext, _ mode: CGPathDrawingMode = .fill) {
-        let matrix = OptionalGraphics.textMatrix(context), paths = glyphs.compactMap { glyph, position in
-            path(glyph, CGAffineTransform(translationX: position.x, y: position.y).concatenating(matrix))
+    // QUIRK: a context's text matrix turns the glyphs of lines, but not the places they are at; nor does it turn what is behind them,
+    // the bounds of lines and runs, or how far a line moves the text position. Glyphs drawn by their font, or as a run by itself, are
+    // moved by it too. Observed on macOS 27.0.1 with matrices that scale, turn, slant and flip; checkTextMatrix pins it.
+    /// Fills glyphs' outlines, or draws them another way, turned by a context's text matrix, which may move their places too.
+    func draw(_ glyphs: [(glyph: UInt16, position: CGPoint)], in context: CGContext, _ mode: CGPathDrawingMode = .fill, movesPlaces: Bool = false) {
+        let matrix = context.textMatrix, paths = glyphs.compactMap { glyph, position in
+            var place = matrix
+            if movesPlaces {
+                place = CGAffineTransform(translationX: position.x, y: position.y).concatenating(matrix)
+            } else {
+                (place.tx, place.ty) = (matrix.tx + position.x, matrix.ty + position.y)
+            }
+            return path(glyph, place)
         }
         guard !paths.isEmpty else { return }
         context.beginPath()
@@ -168,63 +178,43 @@ extension NativeFont {
     }
 }
 
-/// What the system's Core Graphics has and this repository's doesn't, so that a program can be run with either.
-enum OptionalGraphics {
-    private static func symbol<Function>(_ name: String, as type: Function.Type) -> Function? {
-        dlsym(UnsafeMutableRawPointer(bitPattern: -2), name).map { unsafeBitCast($0, to: type) }
-    }
-
-    private typealias GetMatrix = @convention(c) (CGContext) -> CGAffineTransform
-    private typealias SetPosition = @convention(c) (CGContext, CGFloat, CGFloat) -> Void
-    private typealias CopyName = @convention(c) (CFTypeRef) -> Unmanaged<CFString>?
-    private typealias CreateNamed = @convention(c) (CFString) -> Unmanaged<CFTypeRef>?
-    private typealias CopyTags = @convention(c) (CFTypeRef) -> Unmanaged<CFArray>?
-    private typealias CopyTable = @convention(c) (CFTypeRef, UInt32) -> Unmanaged<CFData>?
-
-    private static let getMatrix = symbol("CGContextGetTextMatrix", as: GetMatrix.self)
-    private static let setPosition = symbol("CGContextSetTextPosition", as: SetPosition.self)
-    private static let copyName = symbol("CGFontCopyPostScriptName", as: CopyName.self)
-    private static let createNamed = symbol("CGFontCreateWithFontName", as: CreateNamed.self)
-    private static let copyTags = symbol("CGFontCopyTableTags", as: CopyTags.self)
-    private static let copyTable = symbol("CGFontCopyTableForTag", as: CopyTable.self)
-
-    /// A context's text matrix, which has where the pen is.
-    static func textMatrix(_ context: CGContext) -> CGAffineTransform { getMatrix?(context) ?? .identity }
-
-    /// Moves a context's pen.
-    static func setTextPosition(_ context: CGContext, _ position: CGPoint) { setPosition?(context, position.x, position.y) }
-
-    /// The graphics font of a name.
-    static func font(named name: String) -> CFTypeRef? { createNamed?(name as CFString)?.takeRetainedValue() }
-
+extension Typeface {
     /// The face of a graphics font: that of its name, else one with its tables.
-    static func typeface(_ font: CFTypeRef) -> Typeface? {
-        if let name = copyName?(font)?.takeRetainedValue() as String?, let face = FontCatalog.shared.typeface(named: name) { return face }
-        guard let data = data(font) else { return nil }
-        return Typeface.faces(data: data).first
+    static func of(_ font: CGFont) -> Typeface? {
+        if let name = font.postScriptName as String?, let face = FontCatalog.shared.typeface(named: name) { return face }
+        let tags = font.tableTags.map { tags in (0 ..< CFArrayGetCount(tags)).map { UInt32(UInt(bitPattern: CFArrayGetValueAtIndex(tags, $0))) } } ?? []
+        let tables = tags.compactMap { tag in font.table(for: tag).map { (tag, $0 as Data) } }
+        return FontFile.data(tables).flatMap { Typeface.faces(data: $0).first }?.moved(to: (font.variations as? [String: Double]) ?? [:])
     }
 
-    /// A font file of a graphics font's tables.
-    private static func data(_ font: CFTypeRef) -> Data? {
-        guard let copyTable, let list = copyTags?(font)?.takeRetainedValue() else { return nil }
-        let tables = (0 ..< CFArrayGetCount(list)).map { UInt32(UInt(bitPattern: CFArrayGetValueAtIndex(list, $0))) }.sorted().compactMap { tag in
-            copyTable(font, tag).map { (tag, $0.takeRetainedValue() as Data) }
-        }
-        guard !tables.isEmpty else { return nil }
-        func bytes(_ value: UInt32) -> [UInt8] { withUnsafeBytes(of: value.bigEndian, Array.init) }
-        func isCompact(_ tag: UInt32) -> Bool { tag == FontFile.tag("CFF ") || tag == FontFile.tag("CFF2") }
-        var file = Data(bytes(tables.contains { isCompact($0.0) } ? FontFile.tag("OTTO") : 0x10000) + [UInt8(tables.count >> 8), UInt8(tables.count & 0xFF)] + [0, 0, 0, 0, 0, 0])
-        var offset = 12 + tables.count * 16
-        for (tag, table) in tables {
-            file.append(contentsOf: bytes(tag) + bytes(0) + bytes(UInt32(offset)) + bytes(UInt32(table.count)))
-            offset += (table.count + 3) & ~3
-        }
-        for (_, table) in tables {
-            file.append(table)
-            file.append(contentsOf: [UInt8](repeating: 0, count: -table.count & 3))
-        }
-        return file
+    /// The face as a graphics font: the machine's of its name, else one with its tables.
+    var graphicsFont: CGFont? {
+        if let font = CGFont(name as CFString), font.postScriptName as String? == name { return font }
+        guard let data = FontFile.data(tables.file.tags(face: tables.face).compactMap { tag in tables.table(tag).map { (tag, $0.bytes) } }),
+              let provider = CGDataProvider(data: data as CFData), let font = CGFont(provider) else { return nil }
+        guard tables.isVaried else { return font }
+        let places = zip(tables.axes, tables.location).compactMap { axis, value in axis.name.map { ($0, value) } }
+        return font.copy(withVariations: Dictionary(places) { first, _ in first } as CFDictionary)
     }
+
+    /// The face at another place on its axes, by the names people see.
+    private func moved(to places: [String: Double]) -> Typeface? {
+        guard !tables.axes.isEmpty, !places.isEmpty else { return self }
+        var location = self.location
+        for axis in tables.axes { if let value = axis.name.flatMap({ places[$0] }) { location.variations[axis.tag] = value } }
+        return Typeface.open(location)
+    }
+}
+
+extension CGContext {
+    /// Where the next text goes.
+    var textPlace: CGPoint {
+        let matrix = textMatrix
+        return CGPoint(x: matrix.tx, y: matrix.ty)
+    }
+
+    /// Moves where the next text goes.
+    func moveText(to place: CGPoint) { __setTextPosition(x: place.x, y: place.y) }
 }
 
 /// The context a reference is to.
@@ -242,21 +232,20 @@ public func fontPath(_ font: OpaquePointer?, _ glyph: UInt16, _ matrix: UnsafePo
 @c(CTFontDrawGlyphs)
 public func drawGlyphs(_ font: OpaquePointer?, _ glyphs: UnsafePointer<UInt16>?, _ positions: UnsafePointer<CGPoint>?, _ count: Int, _ context: OpaquePointer?) {
     guard let font = NativeFont.of(font), let context = graphicsContext(context), let glyphs, let positions, count > 0 else { return }
-    font.draw((0 ..< count).map { (glyphs[$0], positions[$0]) }, in: context)
+    font.draw((0 ..< count).map { (glyphs[$0], positions[$0]) }, in: context, movesPlaces: true)
 }
 
-/// The graphics font of a font, where Core Graphics has those; what it can't keep would be in the attributes,
-/// and there is nothing of that.
+/// The graphics font of a font; what it can't keep would be in the attributes, and there is nothing of that.
 @c(CTFontCopyGraphicsFont)
 public func graphicsFont(_ font: OpaquePointer?, _ attributes: UnsafeMutablePointer<OpaquePointer?>?) -> OpaquePointer? {
     attributes?.pointee = nil
-    return retained(NativeFont.of(font).flatMap { OptionalGraphics.font(named: $0.font.name) })
+    return retained(NativeFont.of(font)?.font.typeface.graphicsFont)
 }
 
 /// Makes a font of a graphics font.
 @c(CTFontCreateWithGraphicsFont)
 public func createFont(graphicsFont: OpaquePointer?, _ size: CGFloat, _ matrix: UnsafePointer<CGAffineTransform>?, _ attributes: OpaquePointer?) -> OpaquePointer? {
-    guard let graphicsFont: AnyObject = object(graphicsFont), let face = OptionalGraphics.typeface(graphicsFont) else { return nil }
+    guard let graphicsFont: CGFont = object(graphicsFont), let face = Typeface.of(graphicsFont) else { return nil }
     let descriptor = NativeFontDescriptor.of(attributes), font = SizedFont(face, size: size > 0 ? size : descriptor?.size ?? 0, matrix: FontMatrix(matrix) ?? descriptor?.matrix ?? .identity)
     return retained(descriptor.map { NativeFont(font, applying: $0) } ?? NativeFont(font))
 }
@@ -288,5 +277,5 @@ public func drawImage(_ font: OpaquePointer?, _ provider: OpaquePointer?, _ poin
     let (side, padding) = imageSize(size), scale = abs(context.ctm.a)
     var offset = CGPoint.zero, drawn = CGSize(width: side, height: side)
     guard let image = images.image(forProposedSize: drawn, scaleFactor: scale > 0 ? scale : 1, imageOffset: &offset, imageSize: &drawn) else { return }
-    context.draw(image, in: CGRect(x: point.x + padding + offset.x, y: point.y - side / 8 - padding + offset.y, width: drawn.width, height: drawn.height))
+    context.__draw(in: CGRect(x: point.x + padding + offset.x, y: point.y - side / 8 - padding + offset.y, width: drawn.width, height: drawn.height), image: image)
 }
