@@ -1269,11 +1269,13 @@ do {
 
 // Audio and video nodes.
 do {
+    // Observed on macOS 27.0.1: positional by default, and a player node even for a missing file.
     let audio = SKAudioNode(fileNamed: "NoSuchSound.wav")
-    precondition(audio.autoplayLooped && !audio.isPositional)
+    precondition(audio.autoplayLooped && audio.isPositional && audio.avAudioNode is AVAudioPlayerNode)
     audio.autoplayLooped = false
-    audio.isPositional = true
-    precondition(!audio.autoplayLooped && audio.isPositional)
+    audio.isPositional = false
+    precondition(!audio.autoplayLooped && !audio.isPositional)
+    precondition(SKAudioNode().avAudioNode == nil && SKAudioNode(avAudioNode: nil).avAudioNode == nil)
     let wav = FileManager.default.temporaryDirectory.appendingPathComponent("skcontent-\(getpid()).wav")
     var header = Data("RIFF".utf8)
     let samples = 800
@@ -1294,19 +1296,42 @@ do {
     try! header.write(to: wav)
     defer { try? FileManager.default.removeItem(at: wav) }
     let sound = SKAudioNode(url: wav)
-    sound.isPositional = false
-    precondition(sound.autoplayLooped && sound.avAudioNode == nil)
+    precondition(sound.autoplayLooped && sound.avAudioNode is AVAudioPlayerNode)
     let engineNode = AVAudioPlayerNode()
-    precondition(SKAudioNode(avAudioNode: engineNode).avAudioNode === engineNode)
+    let given = SKAudioNode(avAudioNode: engineNode)
+    precondition(given.avAudioNode === engineNode)
     let audioScene = SKScene(size: CGSize(width: 20, height: 20))
-    audioScene.addChild(sound)
+    precondition(audioScene.audioEngine === audioScene.audioEngine)
+    precondition(audioScene.audioEngine.attachedNodes.contains { $0 is AVAudioEnvironmentNode })
+    let holder = SKNode()
+    holder.position = CGPoint(x: 10, y: 20)
+    holder.setScale(2)
+    audioScene.addChild(holder)
+    sound.position = CGPoint(x: 5, y: 5)
+    holder.addChild(sound)
+    audioScene.addChild(given)
     let audioView = SKView(frame: NSRect(x: 0, y: 0, width: 20, height: 20))
     audioView.presentScene(audioScene)
     let renderSelector = NSSelectorFromString("sk_renderFrameAtTime:")
     typealias RenderFrame = @convention(c) (AnyObject, Selector, Double) -> Void
     let renderFrame = unsafeBitCast(audioView.method(for: renderSelector), to: RenderFrame.self)
     for step in 0..<3 { renderFrame(audioView, renderSelector, Double(step) * 0.1) }
-    precondition(sound.parent === audioScene)
+    // Both engine nodes join the scene's engine and feed its environment node.
+    let audioEngine = audioScene.audioEngine
+    for node in [sound.avAudioNode!, engineNode] {
+        precondition(node.engine === audioEngine)
+        precondition(audioEngine.outputConnectionPoints(for: node, outputBus: 0).contains { $0.node is AVAudioEnvironmentNode })
+    }
+    // The node's place in the scene, and its volume, pan and rate (held to 0.5...2), set the player's mixing.
+    let mixing = sound.avAudioNode as! AVAudioPlayerNode
+    precondition(mixing.position.x == 20 && mixing.position.y == 30)
+    sound.run(.group([.changeVolume(to: 0.25, duration: 0), .stereoPan(to: -0.5, duration: 0), .changePlaybackRate(to: 5, duration: 0)]))
+    for step in 3..<6 { renderFrame(audioView, renderSelector, Double(step) * 0.1) }
+    precondition(mixing.volume == 0.25 && mixing.pan == -0.5 && mixing.rate == 2, "mixing \(mixing.volume) \(mixing.pan) \(mixing.rate)")
+    // A node that leaves the scene takes its engine node out of the engine.
+    given.removeFromParent()
+    for step in 6..<8 { renderFrame(audioView, renderSelector, Double(step) * 0.1) }
+    precondition(engineNode.engine == nil && mixing.engine === audioEngine)
 
     // Video: a tiny movie of red frames.
     let movie = FileManager.default.temporaryDirectory.appendingPathComponent("skcontent-\(getpid()).mov")
@@ -1675,6 +1700,43 @@ MainActor.assumeIsolated {
             let hard = (0..<8).map { Int(again.data[$0 * 4]) }
             precondition(hard[3] < 3 && hard[4] > 252, "a change reaches sprites already drawing the texture: \(hard)")
         }
+    }
+    // A custom shader samples linearly even from a nearest texture, as observed on macOS 27.0.1.
+    do {
+        let texture = SKTexture(data: Data([0, 0, 0, 255, 255, 255, 255, 255]), size: CGSize(width: 2, height: 1))
+        texture.filteringMode = .nearest
+        let scene = SKScene(size: CGSize(width: 8, height: 2))
+        scene.anchorPoint = .zero
+        let sprite = SKSpriteNode(texture: texture, size: CGSize(width: 8, height: 2))
+        sprite.anchorPoint = .zero
+        sprite.shader = SKShader(source: "void main() { gl_FragColor = texture2D(u_texture, v_tex_coord); }")
+        scene.addChild(sprite)
+        let view = SKView(frame: NSRect(x: 0, y: 0, width: 8, height: 2))
+        view.presentScene(scene)
+        draw(view)
+        let row = (0..<8).map { Int(shownPixels(view).data[$0 * 4]) }
+        precondition(row[3] > 40 && row[3] < 140 && row[4] > 115 && row[4] < 215, "shaders blend across the edge: \(row)")
+    }
+    // usesMipmaps is kept and changes nothing drawn: a striped 64-texel texture shrunk eightfold
+    // draws the same either way (observed through SKView.texture(from:) and SKRenderer on macOS 27.0.1).
+    do {
+        @MainActor func stripes(mipmapped: Bool) -> [UInt8] {
+            var bytes = [UInt8](repeating: 255, count: 64 * 64 * 4)
+            for y in 0..<64 { for x in 0..<64 where x % 8 != 1 { for c in 0..<3 { bytes[(y * 64 + x) * 4 + c] = 0 } } }
+            let texture = SKTexture(data: Data(bytes), size: CGSize(width: 64, height: 64))
+            texture.usesMipmaps = mipmapped
+            precondition(texture.usesMipmaps == mipmapped)
+            let scene = SKScene(size: CGSize(width: 8, height: 8))
+            scene.anchorPoint = .zero
+            let sprite = SKSpriteNode(texture: texture, size: CGSize(width: 8, height: 8))
+            sprite.anchorPoint = .zero
+            scene.addChild(sprite)
+            let view = SKView(frame: NSRect(x: 0, y: 0, width: 8, height: 8))
+            view.presentScene(scene)
+            draw(view)
+            return shownPixels(view).data
+        }
+        precondition(stripes(mipmapped: true) == stripes(mipmapped: false), "usesMipmaps changes nothing drawn")
     }
     // A texture made from another keeps its filtering mode.
     let nearestSource = SKTexture(data: Data([255, 0, 0, 255]), size: CGSize(width: 1, height: 1))
