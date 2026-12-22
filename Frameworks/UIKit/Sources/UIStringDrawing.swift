@@ -1,136 +1,13 @@
 import Foundation
 import CoreGraphics
 import CoreText
+import UIKitPrivate
 
 // Measuring and drawing text in the current context: NSString and
 // NSAttributedString drawing, with the paragraph styles they read. Lines are
-// broken and set by Core Text; heights follow the line extents Core Text
-// suggests for the font, and the first baseline sits that height less the
-// font's rounded descent below the top of the line.
-
-/// A paragraph style's values, in an object of their own.
-final class ParagraphRecord {
-    var alignment = NSTextAlignment.natural
-    var lineBreakMode = NSLineBreakMode.byWordWrapping
-    var lineSpacing: CGFloat = 0
-    var paragraphSpacing: CGFloat = 0
-    var firstLineHeadIndent: CGFloat = 0
-    var headIndent: CGFloat = 0
-    var tailIndent: CGFloat = 0
-    var lineHeightMultiple: CGFloat = 0
-
-    func copyValues(from other: ParagraphRecord) {
-        alignment = other.alignment
-        lineBreakMode = other.lineBreakMode
-        lineSpacing = other.lineSpacing
-        paragraphSpacing = other.paragraphSpacing
-        firstLineHeadIndent = other.firstLineHeadIndent
-        headIndent = other.headIndent
-        tailIndent = other.tailIndent
-        lineHeightMultiple = other.lineHeightMultiple
-    }
-}
-
-@objc @implementation
-extension NSParagraphStyle {
-    @nonobjc fileprivate let paragraph = ParagraphRecord()
-
-    @objc override init() { super.init() }
-
-    /// A shared style with every value at its default.
-    @objc(defaultParagraphStyle) class var `default`: NSParagraphStyle { sharedDefault }
-
-    /// Right to left for the languages written that way, left to right otherwise.
-    @objc(defaultWritingDirectionForLanguage:) class func defaultWritingDirection(forLanguage languageName: String?) -> NSWritingDirection {
-        let language = languageName ?? Locale.preferredLanguages.first ?? "en"
-        return Locale.characterDirection(forLanguage: language) == .rightToLeft ? .rightToLeft : .leftToRight
-    }
-
-    /// How lines sit between the edges.
-    @objc var alignment: NSTextAlignment { paragraph.alignment }
-    /// What happens to text that does not fit.
-    @objc var lineBreakMode: NSLineBreakMode { paragraph.lineBreakMode }
-    /// Extra distance between lines.
-    @objc var lineSpacing: CGFloat { paragraph.lineSpacing }
-    /// Distance after the paragraph.
-    @objc var paragraphSpacing: CGFloat { paragraph.paragraphSpacing }
-    /// Indent of the first line.
-    @objc var firstLineHeadIndent: CGFloat { paragraph.firstLineHeadIndent }
-    /// Indent of the other lines.
-    @objc var headIndent: CGFloat { paragraph.headIndent }
-    /// Where lines end: from the left if positive, from the right edge if not.
-    @objc var tailIndent: CGFloat { paragraph.tailIndent }
-    /// Multiplier of the line height.
-    @objc var lineHeightMultiple: CGFloat { paragraph.lineHeightMultiple }
-
-    /// An immutable style is its own copy.
-    @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any {
-        if type(of: self) == NSParagraphStyle.self { return self }
-        let copy = NSParagraphStyle()
-        copy.paragraph.copyValues(from: paragraph)
-        return copy
-    }
-
-    /// A style that can be changed, with the same values.
-    @objc(mutableCopyWithZone:) func mutableCopy(with zone: NSZone?) -> Any {
-        let copy = NSMutableParagraphStyle()
-        copy.paragraph.copyValues(from: paragraph)
-        return copy
-    }
-}
-
-private let sharedDefault = NSParagraphStyle()
-
-@objc @implementation
-extension NSMutableParagraphStyle {
-    /// How lines sit between the edges.
-    @objc public override var alignment: NSTextAlignment {
-        get { paragraph.alignment }
-        set { paragraph.alignment = newValue }
-    }
-
-    /// What happens to text that does not fit.
-    @objc public override var lineBreakMode: NSLineBreakMode {
-        get { paragraph.lineBreakMode }
-        set { paragraph.lineBreakMode = newValue }
-    }
-
-    /// Extra distance between lines.
-    @objc public override var lineSpacing: CGFloat {
-        get { paragraph.lineSpacing }
-        set { paragraph.lineSpacing = newValue }
-    }
-
-    /// Distance after the paragraph.
-    @objc public override var paragraphSpacing: CGFloat {
-        get { paragraph.paragraphSpacing }
-        set { paragraph.paragraphSpacing = newValue }
-    }
-
-    /// Indent of the first line.
-    @objc public override var firstLineHeadIndent: CGFloat {
-        get { paragraph.firstLineHeadIndent }
-        set { paragraph.firstLineHeadIndent = newValue }
-    }
-
-    /// Indent of the other lines.
-    @objc public override var headIndent: CGFloat {
-        get { paragraph.headIndent }
-        set { paragraph.headIndent = newValue }
-    }
-
-    /// Where lines end.
-    @objc public override var tailIndent: CGFloat {
-        get { paragraph.tailIndent }
-        set { paragraph.tailIndent = newValue }
-    }
-
-    /// Multiplier of the line height.
-    @objc public override var lineHeightMultiple: CGFloat {
-        get { paragraph.lineHeightMultiple }
-        set { paragraph.lineHeightMultiple = newValue }
-    }
-}
+// broken and set by Core Text; a line is as tall as the tallest of its
+// fonts' line heights (UIKitPrivate's LineMetrics), and its baseline sits
+// that height less the font's rounded descent below its top.
 
 /// A context's values, in an object of their own.
 final class DrawingContextRecord {
@@ -179,7 +56,7 @@ private struct SetLine {
     var height: CGFloat
     /// Distance from the top of the line to its baseline.
     var baseline: CGFloat
-    var style: ParagraphRecord
+    var style: ParagraphValues
     var indent: CGFloat
     var available: CGFloat
 }
@@ -191,7 +68,7 @@ private struct SetText {
     var height: CGFloat { lines.enumerated().reduce(0) { $0 + $1.element.height + ($1.offset > 0 ? $1.element.style.lineSpacing : 0) } }
 }
 
-private let defaultFont = UIFont.font(withName: "Helvetica", size: 12) ?? UIFont.systemFont(ofSize: 12)
+private let defaultFont = UIFont(name: "Helvetica", size: 12) ?? UIFont.systemFont(ofSize: 12)
 
 /// The string with the attributes Core Text reads in place of UIKit's: a font and a foreground color on every character.
 private func prepared(_ source: NSAttributedString) -> NSAttributedString {
@@ -211,20 +88,28 @@ private func prepared(_ source: NSAttributedString) -> NSAttributedString {
     return made
 }
 
-private func paragraphStyle(of text: NSAttributedString, at index: Int) -> ParagraphRecord {
-    guard text.length > 0 else { return ParagraphRecord() }
+private func paragraphStyle(of text: NSAttributedString, at index: Int) -> ParagraphValues {
+    guard text.length > 0 else { return ParagraphValues() }
     let style = text.attribute(NSAttributedString.Key("NSParagraphStyle"), at: min(index, text.length - 1), effectiveRange: nil) as? NSParagraphStyle
-    return style?.paragraph ?? ParagraphRecord()
+    return style?.values ?? ParagraphValues()
 }
 
-/// The extent Core Text suggests for a range set in one line.
-private func extent(of range: CFRange, in setter: CTFramesetter) -> CGFloat {
-    CTFramesetterSuggestFrameSizeWithConstraints(setter, range, nil, CGSize(width: 100_000, height: 100_000), nil).height
+/// The height of the line holding a range: the tallest of its fonts' line heights.
+private func extent(of range: CFRange, in text: NSAttributedString) -> CGFloat {
+    var tallest = 0.0
+    let span = NSRange(location: range.location, length: max(0, min(range.length, text.length - range.location)))
+    text.enumerateAttribute(NSAttributedString.Key("NSFont"), in: span, options: []) { value, _, _ in
+        let font = (value as? UIFont ?? defaultFont).coreTextFont
+        let height = LineMetrics.lineHeight(ascent: Double(CTFontGetAscent(font)), descent: Double(CTFontGetDescent(font)),
+                                            size: Double(CTFontGetSize(font)))
+        tallest = max(tallest, height)
+    }
+    return CGFloat(tallest)
 }
 
-/// Breaks the text into lines for a width (`nil` for no limit). Lines past `maxLines` are left out, and the last
-/// one is cut short with an ellipsis if the paragraph truncates or `truncatesLast` asks for it.
-private func setLines(_ text: NSAttributedString, width: CGFloat?, maxHeight: CGFloat?, truncatesLast: Bool) -> (SetText, Bool) {
+/// Breaks the text into lines for a width (`nil` for no limit). Lines past `maxHeight` or `maxLines` (0 for any) are
+/// left out, and the last one is cut short with an ellipsis if the paragraph truncates or `truncatesLast` asks for it.
+private func setLines(_ text: NSAttributedString, width: CGFloat?, maxHeight: CGFloat?, truncatesLast: Bool, maxLines: Int = 0) -> (SetText, Bool) {
     guard text.length > 0 else { return (SetText(lines: []), false) }
     let source = prepared(text)
     let setter = CTFramesetterCreateWithAttributedString(source)
@@ -250,7 +135,7 @@ private func setLines(_ text: NSAttributedString, width: CGFloat?, maxHeight: CG
         var lineWidth = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil)) - CGFloat(CTLineGetTrailingWhitespaceWidth(line))
         var descent: CGFloat = 0
         CTLineGetTypographicBounds(line, nil, &descent, nil)
-        let height = extent(of: range, in: setter)
+        let height = extent(of: range, in: text)
         let isLast = range.location + range.length >= source.length
         let top = used + (lines.isEmpty ? 0 : style.lineSpacing)
         let bottom = top + height
@@ -259,16 +144,26 @@ private func setLines(_ text: NSAttributedString, width: CGFloat?, maxHeight: CG
             break
         }
         // This is the last line that fits when another of its height would not.
-        let cutHere = !isLast && maxHeight.map { bottom + style.lineSpacing + height > $0 + 0.0001 } == true
+        let cutHere = !isLast && (maxHeight.map { bottom + style.lineSpacing + height > $0 + 0.0001 } == true
+            || (maxLines > 0 && lines.count + 1 >= maxLines))
         if cutHere { truncated = true }
         let mode = style.lineBreakMode
         let truncating = mode == .byTruncatingTail || mode == .byTruncatingHead || mode == .byTruncatingMiddle
-        if let available, (cutHere && (truncating || truncatesLast)) {
+        let attributes = source.attributes(at: min(source.length - 1, start), effectiveRange: nil)
+        let token = CTLineCreateWithAttributedString(NSAttributedString(string: "\u{2026}", attributes: attributes))
+        let kind: CTLineTruncationType = mode == .byTruncatingHead ? .start : mode == .byTruncatingMiddle ? .middle : .end
+        let paragraphEnd = (source.string as NSString).range(of: "\n", options: [], range: NSRange(location: start, length: source.length - start))
+        if maxLines > 1, cutHere, truncating, paragraphEnd.location != NSNotFound, paragraphEnd.location <= range.location + range.length - 1 {
+            // QUIRK: a label cut off at the end of a paragraph shows an ellipsis after the paragraph's last line; observed
+            // with UILabel at two lines on Mac Catalyst 27.0, pinned by TextTests.
+            let kept = NSMutableAttributedString(attributedString: source.attributedSubstring(from: NSRange(location: start, length: paragraphEnd.location - start)))
+            kept.append(NSAttributedString(string: "\u{2026}", attributes: attributes))
+            let marked = CTLineCreateWithAttributedString(kept)
+            line = available.flatMap { CTLineCreateTruncatedLine(marked, Double($0), kind, token) } ?? marked
+            lineWidth = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
+        } else if let available, (cutHere && (truncating || truncatesLast)) {
             let rest = CFRange(location: start, length: source.length - start)
             let whole = CTTypesetterCreateLine(typesetter, rest)
-            let kind: CTLineTruncationType = mode == .byTruncatingHead ? .start : mode == .byTruncatingMiddle ? .middle : .end
-            let attributes = source.attributes(at: min(source.length - 1, start), effectiveRange: nil)
-            let token = CTLineCreateWithAttributedString(NSAttributedString(string: "\u{2026}", attributes: attributes))
             if let shortened = CTLineCreateTruncatedLine(whole, Double(available), kind, token) {
                 line = shortened
                 lineWidth = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
@@ -313,10 +208,24 @@ private func measure(_ text: NSAttributedString, size: CGSize, options: NSString
     return rect
 }
 
-private func drawText(_ text: NSAttributedString, in rect: CGRect, wraps: Bool, options: NSStringDrawingOptions, context: NSStringDrawingContext?) {
+/// The size of text laid out in a width (nil for none) in at most a number of lines (0 for any), with the last line
+/// that fits cut short as its paragraph style says.
+func laidOutSize(of text: NSAttributedString, width: CGFloat?, lines: Int) -> CGSize {
+    let set = setLines(text, width: width, maxHeight: nil, truncatesLast: false, maxLines: lines).0
+    return CGSize(width: set.width, height: set.height)
+}
+
+/// Draws text in a rectangle in at most a number of lines (0 for any), lines that do not fit its height left out.
+func drawLaidOut(_ text: NSAttributedString, in rect: CGRect, lines: Int) {
+    drawText(text, in: rect, wraps: true, options: [], context: nil, maxLines: lines)
+}
+
+private func drawText(_ text: NSAttributedString, in rect: CGRect, wraps: Bool, options: NSStringDrawingOptions, context: NSStringDrawingContext?,
+                      maxLines: Int = 0) {
     guard let ctx = GraphicsContexts.current, rect.width >= 0 else { return }
     let truncatesLast = options.contains(.truncatesLastVisibleLine)
-    let (set, _) = setLines(text, width: wraps ? rect.width : nil, maxHeight: wraps ? rect.height : nil, truncatesLast: truncatesLast)
+    let (set, _) = setLines(text, width: wraps ? rect.width : nil, maxHeight: wraps ? rect.height : nil, truncatesLast: truncatesLast,
+                            maxLines: maxLines)
     var top = rect.minY
     ctx.saveGState()
     for (index, line) in set.lines.enumerated() {

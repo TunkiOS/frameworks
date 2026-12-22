@@ -290,6 +290,57 @@ What the library must keep to:
   system's strings. Views and controllers decode only as far as their own
   `-initWithCoder:` goes, which is not written for `UIView` and
   `UIViewController` yet; unwind segues are not made.
+  font; widths of the system font, text styles (`preferredFontForTextStyle:`),
+  `fontWithDescriptor:size:`, its descriptor, and archiving.
+- `UIFontDescriptor`: attributes, the system font's usages and the text
+  styles' faces as the system describes them, symbolic traits, designs, faces,
+  families, matrices and matching. `UIFontMetrics`: scaling by text style.
+  Dynamic Type sizes follow Apple's published table for each content size
+  category; on Mac Catalyst the system always uses the large size, and so does
+  a font asked for with no trait collection here.
+- `NSParagraphStyle`, `NSMutableParagraphStyle` and `NSTextTab`: every
+  property, the twelve default tab stops, adding and removing stops, copying,
+  equality and archiving.
+- `UILabel`: text and attributed text (the label's font, color and alignment
+  fill in what the attributes leave out), number of lines, line break mode,
+  sizes (`sizeThatFits:`, `intrinsicContentSize`, `textRectForBounds:limitedToNumberOfLines:`,
+  rounded up to the pixel), drawing centered top to bottom, highlighted and
+  disabled colors, and shrinking the font to fit.
+- Text input: `UIKeyInput`, `UITextInput`, `UITextInputDelegate`,
+  `UITextInputTokenizer` and `UITextInputTraits` with their types;
+  `UITextPosition`, `UITextRange` and `UITextSelectionRect` as the abstract
+  classes the system has; `UITextInputStringTokenizer` for characters, words,
+  sentences, paragraphs and the document (lines are taken to be paragraphs, as
+  there is no layout to break them).
+- `UITextChecker`: misspelled words, guesses and completions from the
+  system's English word list (`/usr/share/dict/words`), ignored and learned
+  words. English is the only language; grammar checking finds nothing.
+- TextKit, written to match AppKit's text system in this repository:
+  `NSTextStorage` (edits, processing, its delegate and notifications),
+  `NSTextContainer` (size, padding, exclusion paths, line fragments, archiving),
+  `NSLayoutManager` (lazy layout of the whole text by Core Text's typesetter,
+  glyphs one for each UTF-16 unit, line fragments, bounding rectangles, hit
+  testing, temporary attributes, drawing glyphs, backgrounds, underlines and
+  strikethroughs into the current context, and its delegate's line and
+  paragraph spacing); `NSTextList` with its markers, `NSTextBlock`,
+  `NSTextTable` and `NSTextTableBlock` (sizes, widths, colors, rectangles and
+  archiving); the TextKit 2 classes (`NSTextContentStorage`,
+  `NSTextLayoutManager`, `NSTextElement`, `NSTextParagraph`,
+  `NSTextListElement`, `NSTextLayoutFragment`, `NSTextLineFragment`,
+  `NSTextRange`, `NSTextSelection`, `NSTextSelectionNavigation` and
+  `NSTextViewportLayoutController`), laid out through a layout manager of
+  their own.
+- `UITextField`: text that is never nil, attributed text and placeholders
+  filled in from the default attributes, border styles, the clear button and
+  side views with the system's rectangles, intrinsic sizes, editing through
+  `UITextInput` with its delegate, notifications and control events (a line
+  break asks the delegate to return instead of entering), secure entry drawn
+  as bullets, and `-init` made through a zero frame.
+- `UITextView`: a scroll view over TextKit, on TextKit 2 until TextKit 1's
+  layout manager is asked for, with the system's container inset and padding,
+  text, fonts, colors and alignment over the whole text, typing attributes,
+  selection, `sizeThatFits:`, drawing, `UITextInput` geometry from the layout
+  manager, and editing with its delegate and notifications.
 
 - `UIControl`: enabled, selected and highlighted state, content alignments,
   touch tracking (begin, continue, end, cancel, touch inside), targets and
@@ -454,6 +505,14 @@ header constants); symbol images drawn by the system, animated images (`animated
 the system pasteboard, the drawing of alerts, alert views and action sheets; menus,
 commands, key commands, the menu builder and context menu interactions;
 unwind segues; PDF renderers; wide color in renderers (the range is kept);
+callbacks, and tap counts of a long press; `UIColor`'s dynamic and
+trait-dependent colors, pattern and named colors,
+`resolvedColorWithTraitCollection:`, and the label, background, fill and
+separator colors (a label's text is black); the content size category of a
+trait collection when a font is scaled, and the `UIFont.Weight` constants as symbols (they are
+header constants); image decoding and encoding (`imageWithData:`,
+`imageWithContentsOfFile:`, `UIImagePNGRepresentation`), asset catalogs, symbol
+and animated images; PDF renderers; wide color in renderers (the range is kept);
 the template color of a context whose fill color was set through Core Graphics
 and not `UIColor`; text attributes other than those listed, shrinking text to
 fit; key commands and menu building, input views and text
@@ -473,13 +532,24 @@ menu mark when drawn, and its fonts beyond one size; the slider's track
 configuration and ticks; a switch's title and images when drawn; reading any
 control from an archive. A control's tint is the system blue, as views have
 no tint yet.
+and not `UIColor`; text attributes other than those listed (a label's shadow
+is kept, not drawn); in `UITextField` and `UITextView`, touch and pointer
+editing (selection handles, loupes, the edit menu), drag and drop, pasting,
+data detectors, find, writing tools, text shadows (`NSShadow` is not written)
+and reading either from an archive; in TextKit, typesetters (`NSTypesetter` is not in UIKit's
+interface; the layout manager breaks lines itself), attachments' views,
+vertical layout, hyphenation, and drawing text blocks' backgrounds and
+borders;
+reading a label from an archive; key commands and menu building, input views,
+user activities, and every other class and function of UIKit.
 
 ## Known differences in drawing
 
 Compared with the system's UIKit on macOS (Darwin 27.0), Mac Catalyst:
-rounded corners are circular arcs, not the system's longer curve; line heights
-of some fonts are a point off (Helvetica 12 is 15, not 14), as is the origin of
-a one-line bounding rectangle for some; the system font is not tracked, so its
+rounded corners are circular arcs, not the system's longer curve; the origin of
+a one-line bounding rectangle is a point off for some fonts; the system
+squeezes a line a little to keep a word on it when wrapping, where these lines
+break before the word; the system font is not tracked, so its
 text is a few percent narrower; a truncated line ends at a different letter.
 
 ## Portable Swift module
@@ -576,3 +646,12 @@ scopes, layout regions and view shapes, symbol effects, trait change registratio
 Initializing entry points of convenience initializers (62 symbols) are not
 exported yet.
 
+It also holds the text logic: Dynamic Type sizes and content size categories
+(`DynamicType.swift`), line heights (`LineMetrics.swift`), label sizes and
+shrinking (`LabelLayout.swift`), character, word, sentence and paragraph
+boundaries (`TextBoundaries.swift`), the editing model of a text input with
+its selection and marked text (`TextEditing.swift`), the spelling
+dictionary (`SpellingDictionary.swift`), list markers
+(`TextListMarkers.swift`), moving by character, word and paragraph
+(`TextNavigation.swift`), and the line fragments of a container
+(`LineFragmentGeometry` in `LineMetrics.swift`).

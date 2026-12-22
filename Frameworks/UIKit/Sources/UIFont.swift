@@ -3,10 +3,11 @@ import CoreGraphics
 #if canImport(CoreText)
 import CoreText
 #endif
+import UIKitPrivate
 
 @objc @implementation
 extension UIFont {
-    @nonobjc private let record = FontRecord()
+    @nonobjc final let record = FontRecord()
 
     @objc override init() { super.init() }
 
@@ -38,23 +39,94 @@ extension UIFont {
     }
 
     /// A known font by its exact name; nil for a name nobody knows.
-    @objc(fontWithName:size:) class func font(withName fontName: String, size fontSize: CGFloat) -> UIFont? {
+    @objc(_compatFontWithName:size:) private class func compatFont(name fontName: String, size fontSize: CGFloat) -> UIFont? {
         FontTable.knows(fontName) ? make(name: fontName, size: fontSize) : nil
     }
 
+
+    /// The system font at the weight nearest to the one asked for, narrowed or widened.
+    @objc(systemFontOfSize:weight:width:) class func systemFont(ofSize fontSize: CGFloat, weight: UIFont.Weight, width: UIFont.Width) -> UIFont {
+        let font = make(name: FontTable.systemName(weight: weight.rawValue), size: fontSize)
+        font.record.width = width.rawValue
+        return font
+    }
+
+    /// The system font at a weight; its digits are all as wide as each other, as the system font's already are here.
+    @objc(monospacedDigitSystemFontOfSize:weight:) class func monospacedDigitSystemFont(ofSize fontSize: CGFloat, weight: UIFont.Weight) -> UIFont {
+        make(name: FontTable.systemName(weight: weight.rawValue), size: fontSize)
+    }
+
+    /// The font of a text style at the default text size.
+    @objc(preferredFontForTextStyle:) class func preferredFont(forTextStyle style: UIFont.TextStyle) -> UIFont {
+        preferredFont(forTextStyle: style, compatibleWith: nil)
+    }
+
+    /// The font of a text style at the text size a trait collection asks for; a style nobody knows is the body's.
+    @objc(preferredFontForTextStyle:compatibleWithTraitCollection:)
+    class func preferredFont(forTextStyle style: UIFont.TextStyle, compatibleWith traitCollection: UITraitCollection?) -> UIFont {
+        let textStyle = DynamicTextStyle(rawValue: style.rawValue) ?? .body
+        let category = ContentSizes.category(of: traitCollection)
+        let font = make(name: FontTable.systemName(weight: CGFloat(textStyle.weight)), size: CGFloat(textStyle.pointSize(in: category)))
+        font.record.textStyle = textStyle
+        font.record.category = category
+        return font
+    }
+
+    /// The font a descriptor describes: a text style's, the system font's in a weight and slant, or a named font
+    /// (Helvetica when the name is unknown), at the size given, else the descriptor's, else 12 points.
+    /// QUIRK: a descriptor with no size makes a 12-point font, and one naming no known font makes Helvetica; observed on
+    /// Mac Catalyst 27.0, pinned by TextTests.
+    @objc(_compatFontWithDescriptor:size:) private class func compatFont(descriptor: UIFontDescriptor, size pointSize: CGFloat) -> UIFont {
+        let attributes = descriptor.fontAttributes
+        let described = (attributes[UIFontDescriptor.AttributeName(rawValue: "NSFontSizeAttribute")] as? NSNumber).map { CGFloat($0.doubleValue) } ?? 0
+        let size = pointSize > 0 ? pointSize : described > 0 ? described : 12
+        let resolved = FontDescriptions.resolve(attributes)
+        let font = make(name: resolved.name, size: size)
+        font.record.textStyle = resolved.textStyle
+        return font
+    }
+
+    /// The descriptor of the font: its name or the system usage it stands for, and its size.
+    @objc var fontDescriptor: UIFontDescriptor {
+        UIFontDescriptor(fontAttributes: FontDescriptions.attributes(name: record.name, size: record.size, textStyle: record.textStyle,
+                                                                     category: record.category))
+    }
+
+    /// Reads a font from its name and size; the system font when the name is the system's or missing.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init()
+        let size = coder.decodeDouble(forKey: "UIFontPointSize")
+        record.size = size > 0 ? CGFloat(size) : 17
+        let name = coder.decodeObject(of: NSString.self, forKey: "UIFontName") as String?
+        if let name, FontTable.knows(name) {
+            record.name = name
+        } else {
+            let bold = coder.decodeInteger(forKey: "UIFontTraits") & 2 != 0 || name?.contains("Bold") == true
+            record.name = FontTable.systemName(weight: bold ? 0.4 : 0)
+        }
+        if let style = coder.decodeObject(of: NSString.self, forKey: "UIIBTextStyle") as String? { record.textStyle = DynamicTextStyle(rawValue: style) }
+    }
+
+    /// Fonts archive securely.
+    @objc class var supportsSecureCoding: Bool { true }
+
+    /// Writes the name, size and text style.
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
+        coder.encode(record.name as NSString, forKey: "UIFontName")
+        coder.encode(Double(record.size), forKey: "UIFontPointSize")
+        if record.name.hasPrefix(".") { coder.encode(true, forKey: "UISystemFont") }
+        if let style = record.textStyle { coder.encode(style.rawValue as NSString, forKey: "UIIBTextStyle") }
+    }
+
     /// The same font at another size.
-    @objc(fontWithSize:) func withSize(_ fontSize: CGFloat) -> UIFont { UIFont.make(name: record.name, size: fontSize) }
+    @objc(fontWithSize:) func withSize(_ fontSize: CGFloat) -> UIFont {
+        let font = UIFont.make(name: record.name, size: fontSize)
+        font.record.width = record.width
+        return font
+    }
 
     // MARK: Standard sizes
 
-    /// The size of a label's text.
-    @objc class var labelFontSize: CGFloat { 17 }
-    /// The size of a button's text.
-    @objc class var buttonFontSize: CGFloat { 18 }
-    /// The size of small text.
-    @objc class var smallSystemFontSize: CGFloat { 12 }
-    /// The size of ordinary system text.
-    @objc class var systemFontSize: CGFloat { 14 }
 
     // MARK: Families
 
@@ -114,7 +186,7 @@ extension UIFont {
     @nonobjc var coreTextFont: CTFont { record.coreText }
     #endif
 
-    @nonobjc fileprivate class func make(name: String, size: CGFloat) -> UIFont {
+    @nonobjc class func make(name: String, size: CGFloat) -> UIFont {
         let font = UIFont()
         font.record.name = name
         font.record.size = size
@@ -126,6 +198,12 @@ extension UIFont {
 final class FontRecord {
     var name = ""
     var size: CGFloat = 0
+    /// The width of a system font, 0 for standard.
+    var width: CGFloat = 0
+    /// The text style the font was made for, if any.
+    var textStyle: DynamicTextStyle?
+    /// The text size it was made for.
+    var category = ContentSizeCategory.large
 
     /// The vertical measures of a font, in points.
     struct Metrics {
@@ -228,4 +306,16 @@ enum FontTable {
     static func family(of name: String) -> String {
         families.first { $0.value.contains(name) }?.key ?? name
     }
+}
+
+@objc(UIFontSystemFonts) @implementation
+extension UIFont {
+    /// The size of a label's text.
+    @objc class var labelFontSize: CGFloat { 17 }
+    /// The size of a button's text.
+    @objc class var buttonFontSize: CGFloat { 18 }
+    /// The size of small text.
+    @objc class var smallSystemFontSize: CGFloat { 12 }
+    /// The size of ordinary system text.
+    @objc class var systemFontSize: CGFloat { 14 }
 }

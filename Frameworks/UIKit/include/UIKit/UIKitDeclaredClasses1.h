@@ -258,137 +258,11 @@ NS_REFINED_FOR_SWIFT @interface NSDiffableDataSourceTransaction : NSObject
 @property (copy, nonatomic) NSData *teamData;
 @end
 
-@interface NSLayoutManager : NSObject <NSSecureCoding>
-@property (nonatomic) BOOL allowsNonContiguousLayout;
-@property (nonatomic, weak) id<NSLayoutManagerDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (nonatomic, readonly) CGRect extraLineFragmentRect;
-@property (nonatomic, readonly) NSTextContainer *extraLineFragmentTextContainer;
-@property (nonatomic, readonly) CGRect extraLineFragmentUsedRect;
-@property (nonatomic, readonly) BOOL hasNonContiguousLayout;
-@property double hyphenationFactor;
-@property BOOL limitsLayoutForSuspiciousContents;
-@property (nonatomic, readonly) NSUInteger numberOfGlyphs;
-@property (nonatomic) BOOL showsControlCharacters;
-@property (nonatomic) BOOL showsInvisibleCharacters;
-@property (nonatomic, readonly) NSArray *textContainers;
-@property (assign, nonatomic) NSTextStorage *textStorage;
-@property BOOL usesDefaultHyphenation;
-@property (nonatomic) BOOL usesFontLeading;
-- (unsigned short)CGGlyphAtIndex:(NSUInteger)a0;
-- (unsigned short)CGGlyphAtIndex:(NSUInteger)a0 isValidIndex:(BOOL *)a1;
-- (void)addTextContainer:(id)a0;
-- (CGSize)attachmentSizeForGlyphAtIndex:(NSUInteger)a0 NS_SWIFT_NAME(attachmentSize(forGlyphAt:));
-- (CGRect)boundingRectForGlyphRange:(NSRange)a0 inTextContainer:(id)a1;
-- (NSUInteger)characterIndexForGlyphAtIndex:(NSUInteger)a0;
-- (NSUInteger)characterIndexForPoint:(CGPoint)a0 inTextContainer:(id)a1 fractionOfDistanceBetweenInsertionPoints:(double *)a2;
-- (NSRange)characterRangeForGlyphRange:(NSRange)a0 actualGlyphRange:(NSRange *)a1;
-- (void)drawBackgroundForGlyphRange:(NSRange)a0 atPoint:(CGPoint)a1;
-- (void)drawGlyphsForGlyphRange:(NSRange)a0 atPoint:(CGPoint)a1;
-- (void)drawStrikethroughForGlyphRange:(NSRange)a0 strikethroughType:(NSInteger)a1 baselineOffset:(double)a2 lineFragmentRect:(CGRect)a3 lineFragmentGlyphRange:(NSRange)a4 containerOrigin:(CGPoint)a5;
-- (void)drawUnderlineForGlyphRange:(NSRange)a0 underlineType:(NSInteger)a1 baselineOffset:(double)a2 lineFragmentRect:(CGRect)a3 lineFragmentGlyphRange:(NSRange)a4 containerOrigin:(CGPoint)a5;
-- (BOOL)drawsOutsideLineFragmentForGlyphAtIndex:(NSUInteger)a0 NS_SWIFT_NAME(drawsOutsideLineFragment(forGlyphAt:));
-- (void)ensureGlyphsForCharacterRange:(NSRange)a0;
-- (void)ensureGlyphsForGlyphRange:(NSRange)a0;
-- (void)ensureLayoutForBoundingRect:(CGRect)a0 inTextContainer:(id)a1;
-- (void)ensureLayoutForCharacterRange:(NSRange)a0;
-- (void)ensureLayoutForGlyphRange:(NSRange)a0;
-- (void)ensureLayoutForTextContainer:(id)a0;
-- (void)enumerateEnclosingRectsForGlyphRange:(NSRange)a0 withinSelectedGlyphRange:(NSRange)a1 inTextContainer:(id)a2 usingBlock:(void (^)(void))a3;
-- (void)enumerateLineFragmentsForGlyphRange:(NSRange)a0 usingBlock:(void (^)(void))a1;
-- (void)fillBackgroundRectArray:(const CGRect *)a0 count:(NSUInteger)a1 forCharacterRange:(NSRange)a2 color:(id)a3;
-- (NSUInteger)firstUnlaidCharacterIndex;
-- (NSUInteger)firstUnlaidGlyphIndex;
-- (double)fractionOfDistanceThroughGlyphForPoint:(CGPoint)a0 inTextContainer:(id)a1;
-- (void)getFirstUnlaidCharacterIndex:(NSUInteger *)a0 glyphIndex:(NSUInteger *)a1;
-- (NSUInteger)getGlyphsInRange:(NSRange)a0 glyphs:(unsigned short *)a1 properties:(NSInteger *)a2 characterIndexes:(NSUInteger *)a3 bidiLevels:(char *)a4 NS_SWIFT_NAME(getGlyphs(in:glyphs:properties:characterIndexes:bidiLevels:));
-- (NSUInteger)getLineFragmentInsertionPointsForCharacterAtIndex:(NSUInteger)a0 alternatePositions:(BOOL)a1 inDisplayOrder:(BOOL)a2 positions:(double *)a3 characterIndexes:(NSUInteger *)a4 NS_SWIFT_NAME(getLineFragmentInsertionPoints(forCharacterAt:alternatePositions:inDisplayOrder:positions:characterIndexes:));
-- (unsigned short)glyphAtIndex:(NSUInteger)a0;
-- (unsigned short)glyphAtIndex:(NSUInteger)a0 isValidIndex:(BOOL *)a1;
-- (NSUInteger)glyphIndexForCharacterAtIndex:(NSUInteger)a0;
-- (NSUInteger)glyphIndexForPoint:(CGPoint)a0 inTextContainer:(id)a1;
-- (NSUInteger)glyphIndexForPoint:(CGPoint)a0 inTextContainer:(id)a1 fractionOfDistanceThroughGlyph:(double *)a2;
-- (NSRange)glyphRangeForBoundingRect:(CGRect)a0 inTextContainer:(id)a1;
-- (NSRange)glyphRangeForBoundingRectWithoutAdditionalLayout:(CGRect)a0 inTextContainer:(id)a1;
-- (NSRange)glyphRangeForCharacterRange:(NSRange)a0 actualCharacterRange:(NSRange *)a1;
-- (NSRange)glyphRangeForTextContainer:(id)a0;
-- (id)init;
-- (id)initWithCoder:(NSCoder *)a0;
-- (void)insertTextContainer:(id)a0 atIndex:(NSUInteger)a1;
-- (void)invalidateDisplayForCharacterRange:(NSRange)a0;
-- (void)invalidateDisplayForGlyphRange:(NSRange)a0;
-- (void)invalidateGlyphsForCharacterRange:(NSRange)a0 changeInLength:(NSInteger)a1 actualCharacterRange:(NSRange *)a2;
-- (void)invalidateLayoutForCharacterRange:(NSRange)a0 actualCharacterRange:(NSRange *)a1;
-- (BOOL)isValidGlyphIndex:(NSUInteger)a0;
-- (CGRect)lineFragmentRectForGlyphAtIndex:(NSUInteger)a0 effectiveRange:(NSRange *)a1 NS_SWIFT_NAME(lineFragmentRect(forGlyphAt:effectiveRange:));
-- (CGRect)lineFragmentRectForGlyphAtIndex:(NSUInteger)a0 effectiveRange:(NSRange *)a1 withoutAdditionalLayout:(BOOL)a2 NS_SWIFT_NAME(lineFragmentRect(forGlyphAt:effectiveRange:withoutAdditionalLayout:));
-- (CGRect)lineFragmentUsedRectForGlyphAtIndex:(NSUInteger)a0 effectiveRange:(NSRange *)a1 NS_SWIFT_NAME(lineFragmentUsedRect(forGlyphAt:effectiveRange:));
-- (CGRect)lineFragmentUsedRectForGlyphAtIndex:(NSUInteger)a0 effectiveRange:(NSRange *)a1 withoutAdditionalLayout:(BOOL)a2 NS_SWIFT_NAME(lineFragmentUsedRect(forGlyphAt:effectiveRange:withoutAdditionalLayout:));
-- (CGPoint)locationForGlyphAtIndex:(NSUInteger)a0 NS_SWIFT_NAME(location(forGlyphAt:));
-- (BOOL)notShownAttributeForGlyphAtIndex:(NSUInteger)a0 NS_SWIFT_NAME(notShownAttribute(forGlyphAt:));
-- (void)processEditingForTextStorage:(id)a0 edited:(NSUInteger)a1 range:(NSRange)a2 changeInLength:(NSInteger)a3 invalidatedRange:(NSRange)a4;
-- (NSInteger)propertyForGlyphAtIndex:(NSUInteger)a0;
-- (NSRange)rangeOfNominallySpacedGlyphsContainingIndex:(NSUInteger)a0;
-- (void)removeTextContainerAtIndex:(NSUInteger)a0;
-- (void)setAttachmentSize:(CGSize)a0 forGlyphRange:(NSRange)a1;
-- (void)setDrawsOutsideLineFragment:(BOOL)a0 forGlyphAtIndex:(NSUInteger)a1;
-- (void)setExtraLineFragmentRect:(CGRect)a0 usedRect:(CGRect)a1 textContainer:(id)a2;
-- (void)setGlyphs:(const unsigned short *)a0 properties:(const NSInteger *)a1 characterIndexes:(const NSUInteger *)a2 font:(id)a3 forGlyphRange:(NSRange)a4;
-- (void)setLineFragmentRect:(CGRect)a0 forGlyphRange:(NSRange)a1 usedRect:(CGRect)a2;
-- (void)setLocation:(CGPoint)a0 forStartOfGlyphRange:(NSRange)a1;
-- (void)setNotShownAttribute:(BOOL)a0 forGlyphAtIndex:(NSUInteger)a1;
-- (void)setTextContainer:(id)a0 forGlyphRange:(NSRange)a1;
-- (void)showCGGlyphs:(const unsigned short *)a0 positions:(const CGPoint *)a1 count:(NSUInteger)a2 font:(id)a3 matrix:(CGAffineTransform)a4 attributes:(id)a5 inContext:(CGContextRef)a6;
-- (void)showCGGlyphs:(const unsigned short *)a0 positions:(const CGPoint *)a1 count:(NSInteger)a2 font:(id)a3 textMatrix:(CGAffineTransform)a4 attributes:(id)a5 inContext:(CGContextRef)a6;
-- (void)strikethroughGlyphRange:(NSRange)a0 strikethroughType:(NSInteger)a1 lineFragmentRect:(CGRect)a2 lineFragmentGlyphRange:(NSRange)a3 containerOrigin:(CGPoint)a4;
-- (void)textContainerChangedGeometry:(id)a0;
-- (id)textContainerForGlyphAtIndex:(NSUInteger)a0 effectiveRange:(NSRange *)a1 NS_SWIFT_NAME(textContainer(forGlyphAt:effectiveRange:));
-- (id)textContainerForGlyphAtIndex:(NSUInteger)a0 effectiveRange:(NSRange *)a1 withoutAdditionalLayout:(BOOL)a2 NS_SWIFT_NAME(textContainer(forGlyphAt:effectiveRange:withoutAdditionalLayout:));
-- (NSRange)truncatedGlyphRangeInLineFragmentForGlyphAtIndex:(NSUInteger)a0 NS_SWIFT_NAME(truncatedGlyphRange(inLineFragmentForGlyphAt:));
-- (void)underlineGlyphRange:(NSRange)a0 underlineType:(NSInteger)a1 lineFragmentRect:(CGRect)a2 lineFragmentGlyphRange:(NSRange)a3 containerOrigin:(CGPoint)a4;
-- (CGRect)usedRectForTextContainer:(id)a0;
-@end
-
 @interface NSMutableAttributedString (UIKitDeclared)
 - (void)fixAttributesInRange:(NSRange)a0;
 - (BOOL)readFromData:(id)a0 options:(id)a1 documentAttributes:(id *)a2 error:(id *)a3;
 - (BOOL)readFromFileURL:(id)a0 options:(id)a1 documentAttributes:(id *)a2 error:(id *)a3;
 - (BOOL)readFromURL:(id)a0 options:(id)a1 documentAttributes:(id *)a2 error:(id *)a3;
-@end
-
-@interface NSMutableParagraphStyle (UIKitDeclared)
-@property (nonatomic) BOOL allowsDefaultTighteningForTruncation;
-@property (nonatomic) NSInteger baseWritingDirection;
-@property (nonatomic) double defaultTabInterval;
-@property (nonatomic) float hyphenationFactor;
-@property (nonatomic) NSUInteger lineBreakStrategy;
-@property (nonatomic) double maximumLineHeight;
-@property (nonatomic) double minimumLineHeight;
-@property (nonatomic) double paragraphSpacingBefore;
-@property (copy, nonatomic) NSArray *tabStops;
-@property (copy, nonatomic) NSArray *textBlocks;
-@property (copy, nonatomic) NSArray *textLists;
-@property (nonatomic, readwrite) BOOL usesDefaultHyphenation;
-- (void)addTabStop:(id)a0;
-- (void)removeTabStop:(id)a0;
-- (void)setParagraphStyle:(id)a0;
-@end
-
-@interface NSParagraphStyle (UIKitDeclared) <NSSecureCoding>
-@property (nonatomic, readonly) BOOL allowsDefaultTighteningForTruncation;
-@property (nonatomic, readonly) NSInteger baseWritingDirection;
-@property (nonatomic, readonly) double defaultTabInterval;
-@property (nonatomic, readonly) float hyphenationFactor;
-@property (nonatomic, readonly) NSUInteger lineBreakStrategy;
-@property (nonatomic, readonly) double maximumLineHeight;
-@property (nonatomic, readonly) double minimumLineHeight;
-@property (nonatomic, readonly) double paragraphSpacingBefore;
-@property (copy, nonatomic, readonly) NSArray *tabStops;
-@property (copy, nonatomic, readonly) NSArray *textBlocks;
-@property (copy, nonatomic, readonly) NSArray *textLists;
-@property (nonatomic, readonly) BOOL usesDefaultHyphenation;
-+ (BOOL)supportsSecureCoding;
-- (void)encodeWithCoder:(NSCoder *)a0;
-- (id)initWithCoder:(NSCoder *)a0;
 @end
 
 @interface NSShadow : NSObject <NSCopying, NSSecureCoding>
@@ -443,279 +317,6 @@ NS_REFINED_FOR_SWIFT @interface NSDiffableDataSourceTransaction : NSObject
 - (CGRect)attachmentBoundsForAttributes:(id)a0 location:(id)a1 textContainer:(id)a2 proposedLineFragment:(CGRect)a3 position:(CGPoint)a4 NS_SWIFT_NAME(attachmentBounds(for:location:textContainer:proposedLineFragment:position:));
 - (id)initWithTextAttachment:(id)a0 parentView:(id)a1 textLayoutManager:(id)a2 location:(id)a3;
 - (void)loadView;
-@end
-
-@interface NSTextBlock : NSObject <NSCopying, NSSecureCoding>
-@property (copy, nonatomic) UIColor *backgroundColor;
-@property (nonatomic, readonly) double contentWidth;
-@property (nonatomic, readonly) NSInteger contentWidthValueType;
-@property (nonatomic) NSInteger verticalAlignment;
-- (id)borderColorForRectEdge:(unsigned int)a0;
-- (id)init;
-- (id)initWithCoder:(NSCoder *)a0;
-- (void)setBorderColor:(id)a0;
-- (void)setBorderColor:(id)a0 rectEdge:(unsigned int)a1;
-- (void)setContentWidth:(double)a0 type:(NSInteger)a1;
-- (void)setValue:(double)a0 type:(NSInteger)a1 forDimension:(NSInteger)a2;
-- (void)setWidth:(double)a0 type:(NSInteger)a1 forLayer:(NSInteger)a2;
-- (void)setWidth:(double)a0 type:(NSInteger)a1 forLayer:(NSInteger)a2 rectEdge:(unsigned int)a3;
-- (double)valueForDimension:(NSInteger)a0;
-- (NSInteger)valueTypeForDimension:(NSInteger)a0;
-- (double)widthForLayer:(NSInteger)a0 rectEdge:(unsigned int)a1;
-- (NSInteger)widthValueTypeForLayer:(NSInteger)a0 rectEdge:(unsigned int)a1;
-@end
-
-@interface NSTextContainer : NSObject <NSSecureCoding, NSTextLayoutOrientationProvider>
-@property (copy, nonatomic) NSArray *exclusionPaths;
-@property (nonatomic) BOOL heightTracksTextView;
-@property (assign, nonatomic) NSLayoutManager *layoutManager;
-@property (nonatomic) NSInteger lineBreakMode;
-@property (nonatomic) double lineFragmentPadding;
-@property (nonatomic) NSUInteger maximumNumberOfLines;
-@property (nonatomic, readonly, getter=isSimpleRectangularTextContainer) BOOL simpleRectangularTextContainer;
-@property (nonatomic) CGSize size;
-@property (nonatomic, readonly, weak) NSTextLayoutManager *textLayoutManager;
-@property (nonatomic) BOOL widthTracksTextView;
-- (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithSize:(CGSize)a0;
-- (CGRect)lineFragmentRectForProposedRect:(CGRect)a0 atIndex:(NSUInteger)a1 writingDirection:(NSInteger)a2 remainingRect:(CGRect *)a3;
-- (void)replaceLayoutManager:(id)a0 NS_SWIFT_NAME(replaceLayoutManager(_:));
-@end
-
-@interface NSTextContentManager : NSObject <NSSecureCoding, NSTextElementProvider>
-@property BOOL automaticallySynchronizesTextLayoutManagers;
-@property BOOL automaticallySynchronizesToBackingStore;
-@property (weak) id<NSTextContentManagerDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (readonly) BOOL hasEditingTransaction;
-@property (strong) NSTextLayoutManager *primaryTextLayoutManager;
-@property (copy, readonly) NSArray *textLayoutManagers;
-- (void)addTextLayoutManager:(id)a0;
-- (id)init;
-- (id)initWithCoder:(NSCoder *)a0;
-- (void)performEditingTransactionUsingBlock:(void (^)(void))a0;
-- (void)recordEditActionInRange:(id)a0 newTextRange:(id)a1;
-- (void)removeTextLayoutManager:(id)a0;
-- (void)synchronizeTextLayoutManagers:(void (^)(void))a0;
-- (id)textElementsForRange:(id)a0;
-@end
-
-@interface NSTextContentStorage : NSTextContentManager <NSTextStorageObserving>
-@property (copy) NSAttributedString *attributedString;
-@property (weak) id<NSTextContentStorageDelegate> delegate NS_SWIFT_NAME(delegate);
-@property BOOL includesTextListMarkers;
-- (id)adjustedRangeFromRange:(id)a0 forEditingTextSelection:(BOOL)a1;
-- (id)attributedStringForTextElement:(id)a0;
-- (id)locationFromLocation:(id)a0 withOffset:(NSInteger)a1 NS_SWIFT_NAME(location(_:offsetBy:));
-- (NSInteger)offsetFromLocation:(id)a0 toLocation:(id)a1;
-- (id)textElementForAttributedString:(id)a0;
-@end
-
-@interface NSTextElement : NSObject
-@property (copy, readonly) NSArray *childElements;
-@property (strong) NSTextRange *elementRange;
-@property (readonly) BOOL isRepresentedElement;
-@property (readonly, weak) NSTextElement *parentElement;
-@property (weak) NSTextContentManager *textContentManager;
-- (id)initWithTextContentManager:(id)a0;
-@end
-
-@interface NSTextLayoutFragment : NSObject <NSSecureCoding, NSTextViewportRenderingSurfaceKey>
-@property (readonly) double bottomMargin;
-@property (readonly) CGRect layoutFragmentFrame;
-@property (strong) NSOperationQueue *layoutQueue;
-@property (readonly) double leadingPadding;
-@property (readonly, strong) NSTextRange *rangeInElement;
-@property (readonly) CGRect renderingSurfaceBounds;
-@property (readonly) NSUInteger state;
-@property (copy, readonly) NSArray *textAttachmentViewProviders;
-@property (readonly, weak) NSTextElement *textElement;
-@property (readonly, weak) NSTextLayoutManager *textLayoutManager;
-@property (copy, readonly) NSArray *textLineFragments;
-@property (readonly) double topMargin;
-@property (readonly) double trailingPadding;
-- (void)drawAtPoint:(CGPoint)a0 inContext:(CGContextRef)a1;
-- (CGRect)frameForTextAttachmentAtLocation:(id)a0;
-- (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithTextElement:(id)a0 range:(id)a1;
-- (void)invalidateLayout;
-- (id)textLineFragmentForTextLocation:(id)a0 isUpstreamAffinity:(BOOL)a1;
-- (id)textLineFragmentForVerticalOffset:(double)a0 requiresExactMatch:(BOOL)a1;
-@end
-
-@interface NSTextLayoutManager : NSObject <NSSecureCoding, NSTextSelectionDataSource>
-@property (class, readonly) NSDictionary *linkRenderingAttributes;
-@property (weak) id<NSTextLayoutManagerDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (strong) NSOperationQueue *layoutQueue;
-@property BOOL limitsLayoutForSuspiciousContents;
-@property (copy) void (^renderingAttributesValidator)(void);
-@property BOOL resolvesNaturalAlignmentWithBaseWritingDirection;
-@property (readwrite, strong) NSTextContainer *textContainer;
-@property (readonly, weak) NSTextContentManager *textContentManager;
-@property (strong) NSTextSelectionNavigation *textSelectionNavigation;
-@property (strong) NSArray *textSelections;
-@property (readonly, strong) NSTextViewportLayoutController *textViewportLayoutController;
-@property (readonly) CGRect usageBoundsForTextContainer;
-@property BOOL usesFontLeading;
-@property BOOL usesHyphenation;
-- (void)addRenderingAttribute:(id)a0 value:(id)a1 forTextRange:(id)a2;
-- (void)ensureLayoutForBounds:(CGRect)a0 NS_SWIFT_NAME(ensureLayout(for:));
-- (void)ensureLayoutForRange:(id)a0;
-- (void)enumerateRenderingAttributesFromLocation:(id)a0 reverse:(BOOL)a1 usingBlock:(void (^)(void))a2;
-- (id)enumerateTextLayoutFragmentsFromLocation:(id)a0 options:(NSUInteger)a1 usingBlock:(void (^)(void))a2;
-- (void)enumerateTextSegmentsInRange:(id)a0 type:(NSInteger)a1 options:(NSUInteger)a2 usingBlock:(void (^)(void))a3;
-- (id)init;
-- (id)initWithCoder:(NSCoder *)a0;
-- (void)invalidateLayoutForRange:(id)a0;
-- (void)invalidateRenderingAttributesForTextRange:(id)a0;
-- (void)removeRenderingAttribute:(id)a0 forTextRange:(id)a1;
-- (id)renderingAttributesForLink:(id)a0 atLocation:(id)a1;
-- (void)replaceContentsInRange:(id)a0 withAttributedString:(id)a1;
-- (void)replaceContentsInRange:(id)a0 withTextElements:(id)a1;
-- (void)replaceTextContentManager:(id)a0 NS_SWIFT_NAME(replace(_:));
-- (void)setRenderingAttributes:(id)a0 forTextRange:(id)a1;
-- (id)textLayoutFragmentForLocation:(id)a0;
-- (id)textLayoutFragmentForPosition:(CGPoint)a0 NS_SWIFT_NAME(textLayoutFragment(for:));
-@end
-
-@interface NSTextLineFragment : NSObject <NSSecureCoding>
-@property (readonly, strong) NSAttributedString *attributedString;
-@property (readonly) NSRange characterRange;
-@property (readonly) CGPoint glyphOrigin;
-@property (readonly) CGRect typographicBounds;
-- (NSInteger)characterIndexForPoint:(CGPoint)a0;
-- (void)drawAtPoint:(CGPoint)a0 inContext:(CGContextRef)a1;
-- (double)fractionOfDistanceThroughGlyphForPoint:(CGPoint)a0;
-- (id)initWithAttributedString:(id)a0 range:(NSRange)a1;
-- (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithString:(id)a0 attributes:(id)a1 range:(NSRange)a2;
-- (CGPoint)locationForCharacterAtIndex:(NSInteger)a0;
-@end
-
-@interface NSTextList : NSObject <NSCopying, NSSecureCoding>
-@property (class, readonly) BOOL includesTextListMarkers;
-@property (readonly) NSUInteger listOptions;
-@property (readonly, strong) NSString *markerFormat;
-@property (readonly, getter=isOrdered) BOOL ordered;
-@property NSInteger startingItemNumber;
-- (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithMarkerFormat:(id)a0 options:(NSUInteger)a1;
-- (id)initWithMarkerFormat:(id)a0 options:(NSUInteger)a1 startingItemNumber:(NSInteger)a2;
-- (id)markerForItemNumber:(NSInteger)a0;
-@end
-
-@interface NSTextParagraph : NSTextElement
-@property (readonly, strong) NSAttributedString *attributedString;
-@property (readonly, strong) NSTextRange *paragraphContentRange;
-@property (readonly, strong) NSTextRange *paragraphSeparatorRange;
-- (id)initWithAttributedString:(id)a0;
-@end
-
-@interface NSTextListElement : NSTextParagraph
-@property (readonly, strong) NSAttributedString *attributedString;
-@property (copy, readonly) NSArray *childElements NS_SWIFT_NAME(children);
-@property (readonly, strong) NSAttributedString *contents;
-@property (readonly, strong) NSDictionary *markerAttributes;
-@property (readonly, weak) NSTextListElement *parentElement;
-@property (readonly, strong) NSTextList *textList;
-+ (id)textListElementWithChildElements:(id)a0 textList:(id)a1 nestingLevel:(NSInteger)a2 NS_SWIFT_NAME(init(children:textList:nestingLevel:));
-+ (id)textListElementWithContents:(id)a0 markerAttributes:(id)a1 textList:(id)a2 childElements:(id)a3 NS_SWIFT_NAME(init(contents:markerAttributes:textList:children:));
-- (id)initWithParentElement:(id)a0 textList:(id)a1 contents:(id)a2 markerAttributes:(id)a3 childElements:(id)a4 NS_SWIFT_NAME(init(parent:textList:contents:markerAttributes:children:));
-@end
-
-@interface NSTextRange : NSObject
-@property (readonly, getter=isEmpty) BOOL empty;
-@property (readonly, strong) id<NSTextLocation> endLocation NS_SWIFT_NAME(endLocation);
-@property (readonly, strong) id<NSTextLocation> location NS_SWIFT_NAME(location);
-- (BOOL)containsLocation:(id)a0 NS_SWIFT_NAME(contains(_:));
-- (BOOL)containsRange:(id)a0 NS_SWIFT_NAME(contains(_:));
-- (id)initWithLocation:(id)a0 NS_SWIFT_NAME(init(location:));
-- (id)initWithLocation:(id)a0 endLocation:(id)a1;
-- (BOOL)intersectsWithTextRange:(id)a0 NS_SWIFT_NAME(intersects(_:));
-- (BOOL)isEqualToTextRange:(id)a0;
-- (id)textRangeByFormingUnionWithTextRange:(id)a0 NS_SWIFT_NAME(union(_:));
-- (id)textRangeByIntersectingWithTextRange:(id)a0 NS_SWIFT_NAME(intersection(_:));
-@end
-
-@interface NSTextSelection : NSObject <NSSecureCoding>
-@property (readonly) NSInteger affinity;
-@property double anchorPositionOffset;
-@property (readonly) NSInteger granularity;
-@property (getter=isLogical) BOOL logical;
-@property (strong) id<NSTextLocation> secondarySelectionLocation NS_SWIFT_NAME(secondarySelectionLocation);
-@property (copy, readonly) NSArray *textRanges;
-@property (readonly, getter=isTransient) BOOL transient;
-@property (copy) NSDictionary *typingAttributes;
-- (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithLocation:(id)a0 affinity:(NSInteger)a1 NS_SWIFT_NAME(init(_:affinity:));
-- (id)initWithRange:(id)a0 affinity:(NSInteger)a1 granularity:(NSInteger)a2 NS_SWIFT_NAME(init(range:affinity:granularity:));
-- (id)initWithRanges:(id)a0 affinity:(NSInteger)a1 granularity:(NSInteger)a2 NS_SWIFT_NAME(init(_:affinity:granularity:));
-- (id)textSelectionWithTextRanges:(id)a0 NS_SWIFT_NAME(textSelection(_:));
-@end
-
-@interface NSTextSelectionNavigation : NSObject
-@property BOOL allowsNonContiguousRanges;
-@property BOOL rotatesCoordinateSystemForLayoutOrientation;
-@property (readonly, weak) id<NSTextSelectionDataSource> textSelectionDataSource NS_SWIFT_NAME(textSelectionDataSource);
-- (id)deletionRangesForTextSelection:(id)a0 direction:(NSInteger)a1 destination:(NSInteger)a2 allowsDecomposition:(BOOL)a3;
-- (id)destinationSelectionForTextSelection:(id)a0 direction:(NSInteger)a1 destination:(NSInteger)a2 extending:(BOOL)a3 confined:(BOOL)a4;
-- (void)flushLayoutCache;
-- (id)initWithDataSource:(id)a0;
-- (id)resolvedInsertionLocationForTextSelection:(id)a0 writingDirection:(NSInteger)a1;
-- (id)textSelectionForSelectionGranularity:(NSInteger)a0 enclosingPoint:(CGPoint)a1 inContainerAtLocation:(id)a2 NS_SWIFT_NAME(textSelection(for:enclosing:inContainerAt:));
-- (id)textSelectionForSelectionGranularity:(NSInteger)a0 enclosingTextSelection:(id)a1 NS_SWIFT_NAME(textSelection(for:enclosing:));
-- (id)textSelectionsInteractingAtPoint:(CGPoint)a0 inContainerAtLocation:(id)a1 anchors:(id)a2 modifiers:(NSUInteger)a3 selecting:(BOOL)a4 bounds:(CGRect)a5 NS_SWIFT_NAME(textSelections(interactingAt:inContainerAt:anchors:modifiers:selecting:bounds:));
-@end
-
-@interface NSTextStorage : NSMutableAttributedString <NSSecureCoding>
-@property (nonatomic, readonly) NSInteger changeInLength;
-@property (nonatomic, weak) id<NSTextStorageDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (nonatomic, readonly) NSUInteger editedMask;
-@property (nonatomic, readonly) NSRange editedRange;
-@property (nonatomic, readonly) BOOL fixesAttributesLazily;
-@property (copy, nonatomic, readonly) NSArray *layoutManagers;
-@property (nonatomic, weak) id<NSTextStorageObserving> textStorageObserver NS_SWIFT_NAME(textStorageObserver);
-- (void)addLayoutManager:(id)a0;
-- (void)edited:(NSUInteger)a0 range:(NSRange)a1 changeInLength:(NSInteger)a2;
-- (void)ensureAttributesAreFixedInRange:(NSRange)a0;
-- (void)invalidateAttributesInRange:(NSRange)a0;
-- (void)processEditing;
-- (void)removeLayoutManager:(id)a0;
-@end
-
-@interface NSTextTab : NSObject <NSCoding, NSCopying, NSSecureCoding>
-@property (nonatomic, readonly) NSInteger alignment;
-@property (nonatomic, readonly) double location;
-@property (nonatomic, readonly) NSDictionary *options;
-+ (id)columnTerminatorsForLocale:(id)a0;
-- (id)initWithTextAlignment:(NSInteger)a0 location:(double)a1 options:(id)a2;
-@end
-
-@interface NSTextTable : NSTextBlock
-@property (nonatomic) BOOL collapsesBorders;
-@property (nonatomic) BOOL hidesEmptyCells;
-@property (nonatomic) NSInteger layoutAlgorithm;
-@property (nonatomic) NSInteger numberOfColumns;
-@end
-
-@interface NSTextTableBlock : NSTextBlock
-@property (nonatomic, readonly) NSInteger columnSpan;
-@property (nonatomic, readonly) NSInteger rowSpan;
-@property (nonatomic, readonly) NSInteger startingColumn;
-@property (nonatomic, readonly) NSInteger startingRow;
-@property (nonatomic, readonly, strong) NSTextTable *table;
-- (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithTable:(id)a0 startingRow:(NSInteger)a1 rowSpan:(NSInteger)a2 startingColumn:(NSInteger)a3 columnSpan:(NSInteger)a4;
-@end
-
-@interface NSTextViewportLayoutController : NSObject
-@property (weak) id<NSTextViewportLayoutControllerDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (readonly, weak) NSTextLayoutManager *textLayoutManager;
-@property (readonly) CGRect viewportBounds;
-@property (readonly) NSTextRange *viewportRange;
-- (void)adjustViewportByVerticalOffset:(double)a0;
-- (id)initWithTextLayoutManager:(id)a0;
-- (void)layoutViewport;
-- (double)relocateViewportToTextLocation:(id)a0;
 @end
 
 @interface NSUserActivity (UIKitDeclared) <NSItemProviderReading, NSItemProviderWriting>
@@ -857,4 +458,200 @@ NS_REFINED_FOR_SWIFT @interface NSDiffableDataSourceTransaction : NSObject
 - (BOOL)canPerformWithActivityItems:(id)a0;
 - (void)performActivity;
 - (void)prepareWithActivityItems:(id)a0;
+@end
+
+NS_SWIFT_NAME(UIActivityViewController.CollaborationModeRestriction) @interface UIActivityCollaborationModeRestriction : NSObject <NSCopying, NSSecureCoding>
+@property (copy, nonatomic, readonly) NSString *alertDismissButtonTitle;
+@property (copy, nonatomic, readonly) NSString *alertMessage;
+@property (copy, nonatomic, readonly) NSURL *alertRecoverySuggestionButtonLaunchURL;
+@property (copy, nonatomic, readonly) NSString *alertRecoverySuggestionButtonTitle;
+@property (copy, nonatomic, readonly) NSString *alertTitle;
+@property (nonatomic, readonly) NSInteger disabledMode;
+- (id)description;
+- (id)initWithDisabledMode:(NSInteger)a0;
+- (id)initWithDisabledMode:(NSInteger)a0 alertTitle:(id)a1 alertMessage:(id)a2;
+- (id)initWithDisabledMode:(NSInteger)a0 alertTitle:(id)a1 alertMessage:(id)a2 alertDismissButtonTitle:(id)a3;
+- (id)initWithDisabledMode:(NSInteger)a0 alertTitle:(id)a1 alertMessage:(id)a2 alertDismissButtonTitle:(id)a3 alertRecoverySuggestionButtonTitle:(id)a4 alertRecoverySuggestionButtonLaunchURL:(id)a5;
+@end
+
+@interface UIActivityIndicatorView (UIKitDeclared) <NSCoding>
+- (void)encodeWithCoder:(NSCoder *)a0;
+@end
+
+@interface UIActivityItemProvider : NSOperation <UIActivityItemSource>
+@property (copy, nonatomic, readonly) NSString *activityType;
+@property (nonatomic, readonly) id item;
+@property (nonatomic, readonly, strong) id placeholderItem;
+- (id)initWithPlaceholderItem:(id)a0;
+@end
+
+@interface UIActivityItemsConfiguration : NSObject <UIActivityItemsConfigurationReading>
+@property (nonatomic, strong) void (^applicationActivitiesProvider)(void);
+@property (nonatomic, strong) id localObject;
+@property (nonatomic, strong) void (^metadataProvider)(void);
+@property (nonatomic, strong) void (^perItemMetadataProvider)(void);
+@property (nonatomic, strong) void (^previewProvider)(void);
+@property (copy, nonatomic) NSArray *supportedInteractions;
++ (id)activityItemsConfigurationWithItemProviders:(id)a0;
++ (id)activityItemsConfigurationWithObjects:(id)a0;
+- (id)initWithItemProviders:(id)a0;
+- (id)initWithObjects:(id)a0;
+@end
+
+@interface UIActivityViewController : UIViewController
+@property (nonatomic) BOOL allowsProminentActivity;
+@property (copy, nonatomic) void (^completionHandler)(void);
+@property (copy, nonatomic) void (^completionWithItemsHandler)(void);
+@property (nonatomic) NSUInteger excludedActivitySectionTypes;
+@property (copy, nonatomic) NSArray *excludedActivityTypes;
+- (id)initWithActivityItems:(id)a0 applicationActivities:(id)a1;
+- (id)initWithActivityItemsConfiguration:(id)a0;
+@end
+
+@interface UIAlertAction (UIKitDeclared) <UIAccessibilityIdentification>
+@property (copy, nonatomic) NSString *accessibilityIdentifier;
+@end
+
+@interface UIAlertController (UIKitDeclared) <UISpringLoadedInteractionSupporting>
+@property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
+@end
+
+@interface UIAlertView : UIView
+@property (assign, nonatomic) NSInteger alertViewStyle;
+@property (nonatomic) NSInteger cancelButtonIndex;
+@property (nonatomic, weak) id delegate;
+@property (nonatomic, readonly) NSInteger firstOtherButtonIndex;
+@property (copy, nonatomic) NSString *message;
+@property (nonatomic, readonly) NSInteger numberOfButtons;
+@property (copy, nonatomic) NSString *title;
+@property (nonatomic, readonly, getter=isVisible) BOOL visible;
+- (NSInteger)addButtonWithTitle:(id)a0;
+- (id)buttonTitleAtIndex:(NSInteger)a0;
+- (void)dismissWithClickedButtonIndex:(NSInteger)a0 animated:(BOOL)a1;
+- (id)initWithCoder:(NSCoder *)a0;
+- (id)initWithFrame:(CGRect)a0;
+- (id)initWithTitle:(id)a0 message:(id)a1 delegate:(id)a2 cancelButtonTitle:(id)a3 otherButtonTitles:(id)a4;
+- (void)show;
+- (id)textFieldAtIndex:(NSInteger)a0;
+@end
+
+@interface UIApplication (UIKitDeclared)
+- (NSInteger)defaultStatusForCategory:(NSInteger)a0 error:(id *)a1 NS_REFINED_FOR_SWIFT;
+@end
+
+@interface UIApplicationShortcutIcon : NSObject <NSCopying>
++ (id)iconWithSystemImageName:(id)a0;
++ (id)iconWithTemplateImageName:(id)a0;
++ (id)iconWithType:(NSInteger)a0;
+@end
+
+@interface UIApplicationShortcutItem : NSObject <NSCopying, NSMutableCopying>
+@property (copy, nonatomic, readonly) UIApplicationShortcutIcon *icon;
+@property (copy, nonatomic, readonly) NSString *localizedSubtitle;
+@property (copy, nonatomic, readonly) NSString *localizedTitle;
+@property (copy, nonatomic, readonly) id targetContentIdentifier;
+@property (copy, nonatomic, readonly) NSString *type;
+@property (copy, nonatomic, readonly) NSDictionary *userInfo;
+- (id)initWithType:(id)a0 localizedTitle:(id)a1;
+- (id)initWithType:(id)a0 localizedTitle:(id)a1 localizedSubtitle:(id)a2 icon:(id)a3 userInfo:(id)a4;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UIArrangement : NSObject <NSCopying>
+@end
+
+@interface UIArrangementViewController : UIViewController
+- (id)init;
+- (NSInteger)placementForViewController:(id)a0 NS_REFINED_FOR_SWIFT;
+- (void)setViewController:(id)a0 forPlacement:(NSInteger)a1 NS_REFINED_FOR_SWIFT;
+- (void)setViewController:(id)a0 forPlacement:(NSInteger)a1 animated:(BOOL)a2 NS_REFINED_FOR_SWIFT;
+- (id)stateForPlacement:(NSInteger)a0 NS_REFINED_FOR_SWIFT;
+- (void)updateArrangement:(id)a0 NS_REFINED_FOR_SWIFT;
+- (void)updateArrangement:(id)a0 animated:(BOOL)a1 NS_REFINED_FOR_SWIFT;
+- (id)viewControllerForPlacement:(NSInteger)a0 NS_REFINED_FOR_SWIFT;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UIArrangementViewState : NSObject <NSCopying>
+@property (nonatomic, readonly, getter=isHidden) BOOL hidden;
+@property (nonatomic, readonly) NSUInteger splitAxis;
+@property (nonatomic, readonly) NSInteger zIndex;
+@end
+
+@interface UIDynamicBehavior : NSObject
+@property (copy, nonatomic) void (^action)(void);
+@property (copy, nonatomic, readonly) NSArray *childBehaviors;
+@property (nonatomic, readonly) UIDynamicAnimator *dynamicAnimator;
+- (void)addChildBehavior:(id)a0;
+- (void)removeChildBehavior:(id)a0;
+- (void)willMoveToAnimator:(id)a0;
+@end
+
+@interface UIAttachmentBehavior : UIDynamicBehavior
+@property (nonatomic, readwrite) CGPoint anchorPoint;
+@property (nonatomic, readonly) NSInteger attachedBehaviorType;
+@property (nonatomic, readwrite) UIFloatRange attachmentRange;
+@property (nonatomic, readwrite) double damping;
+@property (nonatomic, readwrite) double frequency;
+@property (nonatomic, readwrite) double frictionTorque;
+@property (copy, nonatomic, readonly) NSArray *items;
+@property (nonatomic, readwrite) double length;
++ (id)fixedAttachmentWithItem:(id)a0 attachedToItem:(id)a1 attachmentAnchor:(CGPoint)a2;
++ (id)limitAttachmentWithItem:(id)a0 offsetFromCenter:(UIOffset)a1 attachedToItem:(id)a2 offsetFromCenter:(UIOffset)a3;
++ (id)pinAttachmentWithItem:(id)a0 attachedToItem:(id)a1 attachmentAnchor:(CGPoint)a2;
++ (id)slidingAttachmentWithItem:(id)a0 attachedToItem:(id)a1 attachmentAnchor:(CGPoint)a2 axisOfTranslation:(CGVector)a3;
++ (id)slidingAttachmentWithItem:(id)a0 attachmentAnchor:(CGPoint)a1 axisOfTranslation:(CGVector)a2;
+- (id)initWithItem:(id)a0 attachedToAnchor:(CGPoint)a1;
+- (id)initWithItem:(id)a0 attachedToItem:(id)a1;
+- (id)initWithItem:(id)a0 offsetFromCenter:(UIOffset)a1 attachedToAnchor:(CGPoint)a2;
+- (id)initWithItem:(id)a0 offsetFromCenter:(UIOffset)a1 attachedToItem:(id)a2 offsetFromCenter:(UIOffset)a3;
+@end
+
+@interface UIBackgroundConfiguration (UIKitDeclared)
+@property (nonatomic) NSUInteger edgesAddingLayoutMarginsToBackgroundInsets;
+@property (nonatomic) NSInteger imageContentMode;
+@property (nonatomic, readonly) UIShadowProperties *shadowProperties;
+- (id)updatedConfigurationForState:(id)a0;
+@end
+
+@interface UIBackgroundExtensionView : UIView
+@property (assign, nonatomic) BOOL automaticallyPlacesContentView;
+@property (nonatomic, strong) UIView *contentView;
+@end
+
+@interface UIBandSelectionInteraction : NSObject <UIInteraction>
+@property (nonatomic, getter=isEnabled) BOOL enabled;
+@property (nonatomic, readonly) NSInteger initialModifierFlags;
+@property (nonatomic, readonly) CGRect selectionRect NS_REFINED_FOR_SWIFT;
+@property (copy, nonatomic) void (^shouldBeginHandler)(void);
+@property (nonatomic, readonly) NSInteger state;
+- (id)initWithSelectionHandler:(void (^)(void))a0 NS_SWIFT_NAME(init(_:));
+@end
+
+@interface UIBarAppearance (UIKitDeclared) <NSSecureCoding>
++ (BOOL)supportsSecureCoding;
+- (void)encodeWithCoder:(NSCoder *)a0;
+@end
+
+@interface UIBarButtonItem (UIKitDeclared) <NSCoding, UIPopoverPresentationControllerSourceItem, UISpringLoadedInteractionSupporting>
+@property (assign, nonatomic, readwrite) NSInteger axisBehavior;
+@property (nonatomic, readwrite, getter=isPaddingRemoved, setter=setPaddingRemoved:) BOOL paddingRemoved;
+@property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
+@property (assign, nonatomic, readwrite) NSInteger visibilityPriority;
+- (void)addSymbolEffect:(id)a0 NS_REFINED_FOR_SWIFT;
+- (void)addSymbolEffect:(id)a0 options:(id)a1 NS_REFINED_FOR_SWIFT;
+- (void)addSymbolEffect:(id)a0 options:(id)a1 animated:(BOOL)a2 NS_REFINED_FOR_SWIFT;
+- (void)encodeWithCoder:(NSCoder *)a0;
+- (CGRect)frameInView:(id)a0;
+- (void)removeAllSymbolEffects NS_REFINED_FOR_SWIFT;
+- (void)removeAllSymbolEffectsWithOptions:(id)a0 NS_REFINED_FOR_SWIFT;
+- (void)removeAllSymbolEffectsWithOptions:(id)a0 animated:(BOOL)a1 NS_REFINED_FOR_SWIFT;
+- (void)removeSymbolEffectOfType:(id)a0 NS_REFINED_FOR_SWIFT;
+- (void)removeSymbolEffectOfType:(id)a0 options:(id)a1 NS_REFINED_FOR_SWIFT;
+- (void)removeSymbolEffectOfType:(id)a0 options:(id)a1 animated:(BOOL)a2 NS_REFINED_FOR_SWIFT;
+- (void)setSymbolImage:(id)a0 withContentTransition:(id)a1 NS_REFINED_FOR_SWIFT;
+- (void)setSymbolImage:(id)a0 withContentTransition:(id)a1 options:(id)a2 NS_REFINED_FOR_SWIFT;
+@end
+
+@interface UIBarButtonItemAppearance (UIKitDeclared) <NSSecureCoding>
++ (BOOL)supportsSecureCoding;
+- (void)encodeWithCoder:(NSCoder *)a0;
 @end

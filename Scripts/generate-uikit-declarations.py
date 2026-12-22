@@ -798,6 +798,12 @@ def declared_in_chain(n, sign, sel):
                for a in ancestors(n))
 
 
+def answered_by(conformed, sign, name):
+    """Whether a protocol a class already conforms to has this member."""
+    return any(f"{kind} {sign}[<{q}> {name}]" in sdk_all or f"{kind} {sign}[<{q}> {name}]" in have
+               for q in conformed for kind in ("method", "property"))
+
+
 for key, sdk_entry in sorted(sdk_all.items()):
     cname = key.split(" ", 1)[1] if key.startswith("class ") else ""
     # Foundation's classes are adopted into too, though no header here declares them.
@@ -812,8 +818,13 @@ for key, sdk_entry in sorted(sdk_all.items()):
     entry["existing"] = True
     entry.setdefault("superclass", sdk_entry.get("superclass"))
     ms = members[cname]
+    # A protocol the hand-written header already adopts is answered by the
+    # class's own implementation, wherever else it is reached from.
+    conformed = {q for p in have.get(key, {}).get("protocols", []) for q in protocol_closure(p)}
     for p in adopted:
         for q in protocol_closure(p):
+            if q in conformed:
+                continue
             if q in FOUNDATION_REQUIRED:
                 found = [(sign, sel, {"encoding": enc}) for sign, sel, enc in FOUNDATION_REQUIRED[q]]
             else:
@@ -827,7 +838,7 @@ for key, sdk_entry in sorted(sdk_all.items()):
                 sign, name, v = item[0], item[1], item[2]
                 is_prop = len(item) == 4 and item[3] == "property"
                 getter = v.get("getter", name) if is_prop else name
-                if declared_in_chain(cname, sign, getter):
+                if declared_in_chain(cname, sign, getter) or answered_by(conformed, sign, name):
                     continue
                 ms["props" if is_prop else "methods"][(sign, name)] = v
 

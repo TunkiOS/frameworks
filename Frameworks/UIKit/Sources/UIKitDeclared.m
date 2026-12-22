@@ -56,7 +56,6 @@ NSAttributedStringKey const NSStrokeColorAttributeName = @"NSStrokeColor";
 NSAttributedStringKey const NSStrokeWidthAttributeName = @"NSStrokeWidth";
 NSAttributedStringKey const NSTabColumnTerminatorsAttributeName = @"NSTabColumnTerminatorsAttributeName";
 NSString *const NSTargetTextScalingDocumentOption = @"TargetTextScaling";
-NSNotificationName const NSTextContentStorageUnsupportedAttributeAddedNotification = @"NSTextContentStorageUnsupportedAttributeAddedNotification";
 NSAttributedStringKey const NSTextEffectAttributeName = @"NSTextEffect";
 NSString *const NSTextEffectLetterpressStyle = @"_UIKitNewLetterpressStyle";
 NSAttributedStringKey const NSTextHighlightColorSchemeAttributeName = @"NSTextHighlightColorScheme";
@@ -72,26 +71,7 @@ NSString *const NSTextKit1ListMarkerFormatDocumentOption = @"TextKit1ListMarkerF
 NSString *const NSTextLayoutSectionOrientation = @"NSTextLayoutSectionOrientation";
 NSString *const NSTextLayoutSectionRange = @"NSTextLayoutSectionRange";
 NSString *const NSTextLayoutSectionsAttribute = @"NSTextLayoutSectionsAttribute";
-NSString *const NSTextListMarkerBox = @"{box}";
-NSString *const NSTextListMarkerCheck = @"{check}";
-NSString *const NSTextListMarkerCircle = @"{circle}";
-NSString *const NSTextListMarkerDecimal = @"{decimal}";
-NSString *const NSTextListMarkerDiamond = @"{diamond}";
-NSString *const NSTextListMarkerDisc = @"{disc}";
-NSString *const NSTextListMarkerHyphen = @"{hyphen}";
-NSString *const NSTextListMarkerLowercaseAlpha = @"{lower-alpha}";
-NSString *const NSTextListMarkerLowercaseHexadecimal = @"{lower-hexadecimal}";
-NSString *const NSTextListMarkerLowercaseLatin = @"{lower-latin}";
-NSString *const NSTextListMarkerLowercaseRoman = @"{lower-roman}";
-NSString *const NSTextListMarkerOctal = @"{octal}";
-NSString *const NSTextListMarkerSquare = @"{square}";
-NSString *const NSTextListMarkerUppercaseAlpha = @"{upper-alpha}";
-NSString *const NSTextListMarkerUppercaseHexadecimal = @"{upper-hexadecimal}";
-NSString *const NSTextListMarkerUppercaseLatin = @"{upper-latin}";
-NSString *const NSTextListMarkerUppercaseRoman = @"{upper-roman}";
 NSString *const NSTextScalingDocumentAttribute = @"TextScaling";
-NSNotificationName const NSTextStorageDidProcessEditingNotification = @"NSTextStorageDidProcessEditingNotification";
-NSNotificationName const NSTextStorageWillProcessEditingNotification = @"NSTextStorageWillProcessEditingNotification";
 NSString *const NSToolbarPrimarySidebarTrackingSeparatorItemIdentifier = @"NSToolbarPrimarySidebarTrackingSeparatorItem";
 NSString *const NSToolbarSupplementarySidebarTrackingSeparatorItemIdentifier = @"NSToolbarSupplementarySidebarTrackingSeparatorItem";
 NSAttributedStringKey const NSTrackingAttributeName = @"CTTracking";
@@ -1014,146 +994,11 @@ static const char UIKitDeclaredKey_NSItemProvider_i_teamData;
 - (void)setTeamData:(NSData *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSItemProvider_i_teamData, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 @end
 
-@implementation NSLayoutManager
-- (unsigned short)CGGlyphAtIndex:(NSUInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (unsigned short)CGGlyphAtIndex:(NSUInteger)a0 isValidIndex:(BOOL *)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)addTextContainer:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (CGSize)attachmentSizeForGlyphAtIndex:(NSUInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (CGRect)boundingRectForGlyphRange:(NSRange)a0 inTextContainer:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (NSUInteger)characterIndexForGlyphAtIndex:(NSUInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (NSUInteger)characterIndexForPoint:(CGPoint)a0 inTextContainer:(id)a1 fractionOfDistanceBetweenInsertionPoints:(double *)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (NSRange)characterRangeForGlyphRange:(NSRange)a0 actualGlyphRange:(NSRange *)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)drawBackgroundForGlyphRange:(NSRange)a0 atPoint:(CGPoint)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)drawGlyphsForGlyphRange:(NSRange)a0 atPoint:(CGPoint)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)drawStrikethroughForGlyphRange:(NSRange)a0 strikethroughType:(NSInteger)a1 baselineOffset:(double)a2 lineFragmentRect:(CGRect)a3 lineFragmentGlyphRange:(NSRange)a4 containerOrigin:(CGPoint)a5 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)drawUnderlineForGlyphRange:(NSRange)a0 underlineType:(NSInteger)a1 baselineOffset:(double)a2 lineFragmentRect:(CGRect)a3 lineFragmentGlyphRange:(NSRange)a4 containerOrigin:(CGPoint)a5 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (BOOL)drawsOutsideLineFragmentForGlyphAtIndex:(NSUInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)ensureGlyphsForCharacterRange:(NSRange)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)ensureGlyphsForGlyphRange:(NSRange)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)ensureLayoutForBoundingRect:(CGRect)a0 inTextContainer:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)ensureLayoutForCharacterRange:(NSRange)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)ensureLayoutForGlyphRange:(NSRange)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)ensureLayoutForTextContainer:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)enumerateEnclosingRectsForGlyphRange:(NSRange)a0 withinSelectedGlyphRange:(NSRange)a1 inTextContainer:(id)a2 usingBlock:(void (^)(void))a3 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)enumerateLineFragmentsForGlyphRange:(NSRange)a0 usingBlock:(void (^)(void))a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)fillBackgroundRectArray:(const CGRect *)a0 count:(NSUInteger)a1 forCharacterRange:(NSRange)a2 color:(id)a3 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (NSUInteger)firstUnlaidCharacterIndex { UIKitDeclaredUnimplemented(self, _cmd); }
-- (NSUInteger)firstUnlaidGlyphIndex { UIKitDeclaredUnimplemented(self, _cmd); }
-- (double)fractionOfDistanceThroughGlyphForPoint:(CGPoint)a0 inTextContainer:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)getFirstUnlaidCharacterIndex:(NSUInteger *)a0 glyphIndex:(NSUInteger *)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (NSUInteger)getGlyphsInRange:(NSRange)a0 glyphs:(unsigned short *)a1 properties:(NSInteger *)a2 characterIndexes:(NSUInteger *)a3 bidiLevels:(char *)a4 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (NSUInteger)getLineFragmentInsertionPointsForCharacterAtIndex:(NSUInteger)a0 alternatePositions:(BOOL)a1 inDisplayOrder:(BOOL)a2 positions:(double *)a3 characterIndexes:(NSUInteger *)a4 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (unsigned short)glyphAtIndex:(NSUInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (unsigned short)glyphAtIndex:(NSUInteger)a0 isValidIndex:(BOOL *)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (NSUInteger)glyphIndexForCharacterAtIndex:(NSUInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (NSUInteger)glyphIndexForPoint:(CGPoint)a0 inTextContainer:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (NSUInteger)glyphIndexForPoint:(CGPoint)a0 inTextContainer:(id)a1 fractionOfDistanceThroughGlyph:(double *)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (NSRange)glyphRangeForBoundingRect:(CGRect)a0 inTextContainer:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (NSRange)glyphRangeForBoundingRectWithoutAdditionalLayout:(CGRect)a0 inTextContainer:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (NSRange)glyphRangeForCharacterRange:(NSRange)a0 actualCharacterRange:(NSRange *)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (NSRange)glyphRangeForTextContainer:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)init { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)insertTextContainer:(id)a0 atIndex:(NSUInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)invalidateDisplayForCharacterRange:(NSRange)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)invalidateDisplayForGlyphRange:(NSRange)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)invalidateGlyphsForCharacterRange:(NSRange)a0 changeInLength:(NSInteger)a1 actualCharacterRange:(NSRange *)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)invalidateLayoutForCharacterRange:(NSRange)a0 actualCharacterRange:(NSRange *)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (BOOL)isValidGlyphIndex:(NSUInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (CGRect)lineFragmentRectForGlyphAtIndex:(NSUInteger)a0 effectiveRange:(NSRange *)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (CGRect)lineFragmentRectForGlyphAtIndex:(NSUInteger)a0 effectiveRange:(NSRange *)a1 withoutAdditionalLayout:(BOOL)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (CGRect)lineFragmentUsedRectForGlyphAtIndex:(NSUInteger)a0 effectiveRange:(NSRange *)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (CGRect)lineFragmentUsedRectForGlyphAtIndex:(NSUInteger)a0 effectiveRange:(NSRange *)a1 withoutAdditionalLayout:(BOOL)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (CGPoint)locationForGlyphAtIndex:(NSUInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (BOOL)notShownAttributeForGlyphAtIndex:(NSUInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)processEditingForTextStorage:(id)a0 edited:(NSUInteger)a1 range:(NSRange)a2 changeInLength:(NSInteger)a3 invalidatedRange:(NSRange)a4 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (NSInteger)propertyForGlyphAtIndex:(NSUInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (NSRange)rangeOfNominallySpacedGlyphsContainingIndex:(NSUInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)removeTextContainerAtIndex:(NSUInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setAttachmentSize:(CGSize)a0 forGlyphRange:(NSRange)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setDrawsOutsideLineFragment:(BOOL)a0 forGlyphAtIndex:(NSUInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setExtraLineFragmentRect:(CGRect)a0 usedRect:(CGRect)a1 textContainer:(id)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setGlyphs:(const unsigned short *)a0 properties:(const NSInteger *)a1 characterIndexes:(const NSUInteger *)a2 font:(id)a3 forGlyphRange:(NSRange)a4 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setLineFragmentRect:(CGRect)a0 forGlyphRange:(NSRange)a1 usedRect:(CGRect)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setLocation:(CGPoint)a0 forStartOfGlyphRange:(NSRange)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setNotShownAttribute:(BOOL)a0 forGlyphAtIndex:(NSUInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setTextContainer:(id)a0 forGlyphRange:(NSRange)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)showCGGlyphs:(const unsigned short *)a0 positions:(const CGPoint *)a1 count:(NSUInteger)a2 font:(id)a3 matrix:(CGAffineTransform)a4 attributes:(id)a5 inContext:(CGContextRef)a6 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)showCGGlyphs:(const unsigned short *)a0 positions:(const CGPoint *)a1 count:(NSInteger)a2 font:(id)a3 textMatrix:(CGAffineTransform)a4 attributes:(id)a5 inContext:(CGContextRef)a6 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)strikethroughGlyphRange:(NSRange)a0 strikethroughType:(NSInteger)a1 lineFragmentRect:(CGRect)a2 lineFragmentGlyphRange:(NSRange)a3 containerOrigin:(CGPoint)a4 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)textContainerChangedGeometry:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)textContainerForGlyphAtIndex:(NSUInteger)a0 effectiveRange:(NSRange *)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)textContainerForGlyphAtIndex:(NSUInteger)a0 effectiveRange:(NSRange *)a1 withoutAdditionalLayout:(BOOL)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (NSRange)truncatedGlyphRangeInLineFragmentForGlyphAtIndex:(NSUInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)underlineGlyphRange:(NSRange)a0 underlineType:(NSInteger)a1 lineFragmentRect:(CGRect)a2 lineFragmentGlyphRange:(NSRange)a3 containerOrigin:(CGPoint)a4 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (CGRect)usedRectForTextContainer:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
 @implementation NSMutableAttributedString (UIKitDeclared)
 - (void)fixAttributesInRange:(NSRange)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (BOOL)readFromData:(id)a0 options:(id)a1 documentAttributes:(id *)a2 error:(id *)a3 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (BOOL)readFromFileURL:(id)a0 options:(id)a1 documentAttributes:(id *)a2 error:(id *)a3 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (BOOL)readFromURL:(id)a0 options:(id)a1 documentAttributes:(id *)a2 error:(id *)a3 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation NSMutableParagraphStyle (UIKitDeclared)
-static const char UIKitDeclaredKey_NSMutableParagraphStyle_i_allowsDefaultTighteningForTruncation;
-- (BOOL)allowsDefaultTighteningForTruncation { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_NSMutableParagraphStyle_i_allowsDefaultTighteningForTruncation); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setAllowsDefaultTighteningForTruncation:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSMutableParagraphStyle_i_allowsDefaultTighteningForTruncation, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-static const char UIKitDeclaredKey_NSMutableParagraphStyle_i_baseWritingDirection;
-- (NSInteger)baseWritingDirection { NSInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_NSMutableParagraphStyle_i_baseWritingDirection); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setBaseWritingDirection:(NSInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSMutableParagraphStyle_i_baseWritingDirection, [NSValue valueWithBytes:&v objCType:@encode(NSInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-static const char UIKitDeclaredKey_NSMutableParagraphStyle_i_defaultTabInterval;
-- (double)defaultTabInterval { double v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_NSMutableParagraphStyle_i_defaultTabInterval); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setDefaultTabInterval:(double)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSMutableParagraphStyle_i_defaultTabInterval, [NSValue valueWithBytes:&v objCType:@encode(double)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-static const char UIKitDeclaredKey_NSMutableParagraphStyle_i_hyphenationFactor;
-- (float)hyphenationFactor { float v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_NSMutableParagraphStyle_i_hyphenationFactor); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setHyphenationFactor:(float)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSMutableParagraphStyle_i_hyphenationFactor, [NSValue valueWithBytes:&v objCType:@encode(float)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-static const char UIKitDeclaredKey_NSMutableParagraphStyle_i_lineBreakStrategy;
-- (NSUInteger)lineBreakStrategy { NSUInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_NSMutableParagraphStyle_i_lineBreakStrategy); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setLineBreakStrategy:(NSUInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSMutableParagraphStyle_i_lineBreakStrategy, [NSValue valueWithBytes:&v objCType:@encode(NSUInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-static const char UIKitDeclaredKey_NSMutableParagraphStyle_i_maximumLineHeight;
-- (double)maximumLineHeight { double v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_NSMutableParagraphStyle_i_maximumLineHeight); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setMaximumLineHeight:(double)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSMutableParagraphStyle_i_maximumLineHeight, [NSValue valueWithBytes:&v objCType:@encode(double)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-static const char UIKitDeclaredKey_NSMutableParagraphStyle_i_minimumLineHeight;
-- (double)minimumLineHeight { double v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_NSMutableParagraphStyle_i_minimumLineHeight); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setMinimumLineHeight:(double)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSMutableParagraphStyle_i_minimumLineHeight, [NSValue valueWithBytes:&v objCType:@encode(double)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-static const char UIKitDeclaredKey_NSMutableParagraphStyle_i_paragraphSpacingBefore;
-- (double)paragraphSpacingBefore { double v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_NSMutableParagraphStyle_i_paragraphSpacingBefore); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setParagraphSpacingBefore:(double)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSMutableParagraphStyle_i_paragraphSpacingBefore, [NSValue valueWithBytes:&v objCType:@encode(double)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-static const char UIKitDeclaredKey_NSMutableParagraphStyle_i_tabStops;
-- (NSArray *)tabStops { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSMutableParagraphStyle_i_tabStops); }
-- (void)setTabStops:(NSArray *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSMutableParagraphStyle_i_tabStops, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
-static const char UIKitDeclaredKey_NSMutableParagraphStyle_i_textBlocks;
-- (NSArray *)textBlocks { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSMutableParagraphStyle_i_textBlocks); }
-- (void)setTextBlocks:(NSArray *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSMutableParagraphStyle_i_textBlocks, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
-static const char UIKitDeclaredKey_NSMutableParagraphStyle_i_textLists;
-- (NSArray *)textLists { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSMutableParagraphStyle_i_textLists); }
-- (void)setTextLists:(NSArray *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSMutableParagraphStyle_i_textLists, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
-static const char UIKitDeclaredKey_NSMutableParagraphStyle_i_usesDefaultHyphenation;
-- (BOOL)usesDefaultHyphenation { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_NSMutableParagraphStyle_i_usesDefaultHyphenation); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setUsesDefaultHyphenation:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSMutableParagraphStyle_i_usesDefaultHyphenation, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-- (void)addTabStop:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)removeTabStop:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setParagraphStyle:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation NSParagraphStyle (UIKitDeclared)
-- (BOOL)allowsDefaultTighteningForTruncation { BOOL v; memset(&v, 0, sizeof v); return v; }
-- (NSInteger)baseWritingDirection { NSInteger v; memset(&v, 0, sizeof v); return v; }
-- (double)defaultTabInterval { double v; memset(&v, 0, sizeof v); return v; }
-- (float)hyphenationFactor { float v; memset(&v, 0, sizeof v); return v; }
-- (NSUInteger)lineBreakStrategy { NSUInteger v; memset(&v, 0, sizeof v); return v; }
-- (double)maximumLineHeight { double v; memset(&v, 0, sizeof v); return v; }
-- (double)minimumLineHeight { double v; memset(&v, 0, sizeof v); return v; }
-- (double)paragraphSpacingBefore { double v; memset(&v, 0, sizeof v); return v; }
-- (NSArray *)tabStops { NSArray * v; memset(&v, 0, sizeof v); return v; }
-- (NSArray *)textBlocks { NSArray * v; memset(&v, 0, sizeof v); return v; }
-- (NSArray *)textLists { NSArray * v; memset(&v, 0, sizeof v); return v; }
-- (BOOL)usesDefaultHyphenation { BOOL v; memset(&v, 0, sizeof v); return v; }
-+ (BOOL)supportsSecureCoding { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)encodeWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation NSShadow
@@ -1194,171 +1039,6 @@ static const char UIKitDeclaredKey_NSStringDrawingContext_i_minimumTrackingAdjus
 - (CGRect)attachmentBoundsForAttributes:(id)a0 location:(id)a1 textContainer:(id)a2 proposedLineFragment:(CGRect)a3 position:(CGPoint)a4 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (id)initWithTextAttachment:(id)a0 parentView:(id)a1 textLayoutManager:(id)a2 location:(id)a3 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)loadView { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation NSTextBlock
-- (id)borderColorForRectEdge:(unsigned int)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)init { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setBorderColor:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setBorderColor:(id)a0 rectEdge:(unsigned int)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setContentWidth:(double)a0 type:(NSInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setValue:(double)a0 type:(NSInteger)a1 forDimension:(NSInteger)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setWidth:(double)a0 type:(NSInteger)a1 forLayer:(NSInteger)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setWidth:(double)a0 type:(NSInteger)a1 forLayer:(NSInteger)a2 rectEdge:(unsigned int)a3 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (double)valueForDimension:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (NSInteger)valueTypeForDimension:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (double)widthForLayer:(NSInteger)a0 rectEdge:(unsigned int)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (NSInteger)widthValueTypeForLayer:(NSInteger)a0 rectEdge:(unsigned int)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation NSTextContainer
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithSize:(CGSize)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (CGRect)lineFragmentRectForProposedRect:(CGRect)a0 atIndex:(NSUInteger)a1 writingDirection:(NSInteger)a2 remainingRect:(CGRect *)a3 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)replaceLayoutManager:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation NSTextContentManager
-- (void)addTextLayoutManager:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)init { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)performEditingTransactionUsingBlock:(void (^)(void))a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)recordEditActionInRange:(id)a0 newTextRange:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)removeTextLayoutManager:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)synchronizeTextLayoutManagers:(void (^)(void))a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)textElementsForRange:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation NSTextContentStorage
-- (id)adjustedRangeFromRange:(id)a0 forEditingTextSelection:(BOOL)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)attributedStringForTextElement:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)locationFromLocation:(id)a0 withOffset:(NSInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (NSInteger)offsetFromLocation:(id)a0 toLocation:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)textElementForAttributedString:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation NSTextElement
-- (id)initWithTextContentManager:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation NSTextLayoutFragment
-- (void)drawAtPoint:(CGPoint)a0 inContext:(CGContextRef)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (CGRect)frameForTextAttachmentAtLocation:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithTextElement:(id)a0 range:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)invalidateLayout { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)textLineFragmentForTextLocation:(id)a0 isUpstreamAffinity:(BOOL)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)textLineFragmentForVerticalOffset:(double)a0 requiresExactMatch:(BOOL)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation NSTextLayoutManager
-+ (NSDictionary *)linkRenderingAttributes { NSDictionary * v; memset(&v, 0, sizeof v); return v; }
-- (void)addRenderingAttribute:(id)a0 value:(id)a1 forTextRange:(id)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)ensureLayoutForBounds:(CGRect)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)ensureLayoutForRange:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)enumerateRenderingAttributesFromLocation:(id)a0 reverse:(BOOL)a1 usingBlock:(void (^)(void))a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)enumerateTextLayoutFragmentsFromLocation:(id)a0 options:(NSUInteger)a1 usingBlock:(void (^)(void))a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)enumerateTextSegmentsInRange:(id)a0 type:(NSInteger)a1 options:(NSUInteger)a2 usingBlock:(void (^)(void))a3 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)init { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)invalidateLayoutForRange:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)invalidateRenderingAttributesForTextRange:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)removeRenderingAttribute:(id)a0 forTextRange:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)renderingAttributesForLink:(id)a0 atLocation:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)replaceContentsInRange:(id)a0 withAttributedString:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)replaceContentsInRange:(id)a0 withTextElements:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)replaceTextContentManager:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setRenderingAttributes:(id)a0 forTextRange:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)textLayoutFragmentForLocation:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)textLayoutFragmentForPosition:(CGPoint)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation NSTextLineFragment
-- (NSInteger)characterIndexForPoint:(CGPoint)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)drawAtPoint:(CGPoint)a0 inContext:(CGContextRef)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (double)fractionOfDistanceThroughGlyphForPoint:(CGPoint)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithAttributedString:(id)a0 range:(NSRange)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithString:(id)a0 attributes:(id)a1 range:(NSRange)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (CGPoint)locationForCharacterAtIndex:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation NSTextList
-+ (BOOL)includesTextListMarkers { BOOL v; memset(&v, 0, sizeof v); return v; }
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithMarkerFormat:(id)a0 options:(NSUInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithMarkerFormat:(id)a0 options:(NSUInteger)a1 startingItemNumber:(NSInteger)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)markerForItemNumber:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation NSTextParagraph
-- (id)initWithAttributedString:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation NSTextListElement
-+ (id)textListElementWithChildElements:(id)a0 textList:(id)a1 nestingLevel:(NSInteger)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)textListElementWithContents:(id)a0 markerAttributes:(id)a1 textList:(id)a2 childElements:(id)a3 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithParentElement:(id)a0 textList:(id)a1 contents:(id)a2 markerAttributes:(id)a3 childElements:(id)a4 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation NSTextRange
-- (BOOL)containsLocation:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (BOOL)containsRange:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithLocation:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithLocation:(id)a0 endLocation:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (BOOL)intersectsWithTextRange:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (BOOL)isEqualToTextRange:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)textRangeByFormingUnionWithTextRange:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)textRangeByIntersectingWithTextRange:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation NSTextSelection
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithLocation:(id)a0 affinity:(NSInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithRange:(id)a0 affinity:(NSInteger)a1 granularity:(NSInteger)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithRanges:(id)a0 affinity:(NSInteger)a1 granularity:(NSInteger)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)textSelectionWithTextRanges:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation NSTextSelectionNavigation
-- (id)deletionRangesForTextSelection:(id)a0 direction:(NSInteger)a1 destination:(NSInteger)a2 allowsDecomposition:(BOOL)a3 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)destinationSelectionForTextSelection:(id)a0 direction:(NSInteger)a1 destination:(NSInteger)a2 extending:(BOOL)a3 confined:(BOOL)a4 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)flushLayoutCache { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithDataSource:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)resolvedInsertionLocationForTextSelection:(id)a0 writingDirection:(NSInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)textSelectionForSelectionGranularity:(NSInteger)a0 enclosingPoint:(CGPoint)a1 inContainerAtLocation:(id)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)textSelectionForSelectionGranularity:(NSInteger)a0 enclosingTextSelection:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)textSelectionsInteractingAtPoint:(CGPoint)a0 inContainerAtLocation:(id)a1 anchors:(id)a2 modifiers:(NSUInteger)a3 selecting:(BOOL)a4 bounds:(CGRect)a5 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation NSTextStorage
-- (void)addLayoutManager:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)edited:(NSUInteger)a0 range:(NSRange)a1 changeInLength:(NSInteger)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)ensureAttributesAreFixedInRange:(NSRange)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)invalidateAttributesInRange:(NSRange)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)processEditing { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)removeLayoutManager:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation NSTextTab
-+ (id)columnTerminatorsForLocale:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithTextAlignment:(NSInteger)a0 location:(double)a1 options:(id)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation NSTextTable
-@end
-
-@implementation NSTextTableBlock
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithTable:(id)a0 startingRow:(NSInteger)a1 rowSpan:(NSInteger)a2 startingColumn:(NSInteger)a3 columnSpan:(NSInteger)a4 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation NSTextViewportLayoutController
-- (void)adjustViewportByVerticalOffset:(double)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithTextLayoutManager:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)layoutViewport { UIKitDeclaredUnimplemented(self, _cmd); }
-- (double)relocateViewportToTextLocation:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation NSUserActivity (UIKitDeclared)
@@ -2403,50 +2083,6 @@ static const char UIKitDeclaredKey_UICollectionViewDiffableDataSource_i_sectionS
 - (void)updateFocusIfNeeded { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
-@implementation UIFont (UIKitDeclared)
-- (UIFontDescriptor *)fontDescriptor { UIFontDescriptor * v; memset(&v, 0, sizeof v); return v; }
-+ (id)fontWithDescriptor:(id)a0 size:(double)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)monospacedDigitSystemFontOfSize:(double)a0 weight:(double)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)preferredFontForTextStyle:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)preferredFontForTextStyle:(id)a0 compatibleWithTraitCollection:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (BOOL)supportsSecureCoding { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)systemFontOfSize:(double)a0 weight:(double)a1 width:(double)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)encodeWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UIFontDescriptor
-+ (id)fontDescriptorWithFontAttributes:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)fontDescriptorWithName:(id)a0 matrix:(CGAffineTransform)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)fontDescriptorWithName:(id)a0 size:(double)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)preferredFontDescriptorWithTextStyle:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)preferredFontDescriptorWithTextStyle:(id)a0 compatibleWithTraitCollection:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)fontDescriptorByAddingAttributes:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)fontDescriptorWithDesign:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)fontDescriptorWithFace:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)fontDescriptorWithFamily:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)fontDescriptorWithMatrix:(CGAffineTransform)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)fontDescriptorWithSize:(double)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)fontDescriptorWithSymbolicTraits:(unsigned int)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)init { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithFontAttributes:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)matchingFontDescriptorsWithMandatoryKeys:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)objectForKey:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UIFontMetrics
-+ (UIFontMetrics *)defaultMetrics { UIFontMetrics * v; memset(&v, 0, sizeof v); return v; }
-+ (id)metricsForTextStyle:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initForTextStyle:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)scaledFontForFont:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)scaledFontForFont:(id)a0 compatibleWithTraitCollection:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)scaledFontForFont:(id)a0 maximumPointSize:(double)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)scaledFontForFont:(id)a0 maximumPointSize:(double)a1 compatibleWithTraitCollection:(id)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (double)scaledValueForValue:(double)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (double)scaledValueForValue:(double)a0 compatibleWithTraitCollection:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
 @implementation UIFontPickerViewController
 - (id)initWithConfiguration:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
@@ -2756,9 +2392,17 @@ static const char UIKitDeclaredKey_UIImageView_i_adjustsImageSizeForAccessibilit
 @implementation UIKeyboardLayoutGuide
 @end
 
-@implementation UILabel
-- (void)drawTextInRect:(CGRect)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (CGRect)textRectForBounds:(CGRect)a0 limitedToNumberOfLines:(NSInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
+@implementation UILabel (UIKitDeclared)
+static const char UIKitDeclaredKey_UILabel_i_adjustsFontForContentSizeCategory;
+- (BOOL)adjustsFontForContentSizeCategory { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UILabel_i_adjustsFontForContentSizeCategory); if (b) [b getValue:&v size:sizeof v]; return v; }
+- (void)setAdjustsFontForContentSizeCategory:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UILabel_i_adjustsFontForContentSizeCategory, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+static const char UIKitDeclaredKey_UILabel_i_sizingRule;
+- (NSInteger)sizingRule { NSInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UILabel_i_sizingRule); if (b) [b getValue:&v size:sizeof v]; return v; }
+- (void)setSizingRule:(NSInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UILabel_i_sizingRule, [NSValue valueWithBytes:&v objCType:@encode(NSInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+static const char UIKitDeclaredKey_UILabel_i_userInteractionEnabled;
+- (BOOL)isUserInteractionEnabled { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UILabel_i_userInteractionEnabled); if (b) [b getValue:&v size:sizeof v]; return v; }
+- (void)setUserInteractionEnabled:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UILabel_i_userInteractionEnabled, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+- (void)encodeWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UILargeContentViewerInteraction
@@ -3487,18 +3131,6 @@ static const char UIKitDeclaredKey_UISearchBar_i_tintColor;
 - (id)initWithViewControllerProvider:(void (^)(void))a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
-@implementation UITextField
-- (CGRect)borderRectForBounds:(CGRect)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (CGRect)clearButtonRectForBounds:(CGRect)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)drawPlaceholderInRect:(CGRect)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)drawTextInRect:(CGRect)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (CGRect)editingRectForBounds:(CGRect)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (CGRect)leftViewRectForBounds:(CGRect)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (CGRect)placeholderRectForBounds:(CGRect)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (CGRect)rightViewRectForBounds:(CGRect)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (CGRect)textRectForBounds:(CGRect)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
 @implementation UISearchTextField
 - (void)insertToken:(id)a0 atIndex:(NSInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (id)positionOfTokenAtIndex:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
@@ -3886,19 +3518,6 @@ static const char UIKitDeclaredKey_UITapGestureRecognizer_i_buttonMaskRequired;
 - (id)retargetedPreviewWithTarget:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
-@implementation UITextChecker
-+ (NSArray *)availableLanguages { NSArray * v; memset(&v, 0, sizeof v); return v; }
-+ (BOOL)hasLearnedWord:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (void)learnWord:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (void)unlearnWord:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)completionsForPartialWordRange:(NSRange)a0 inString:(id)a1 language:(id)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)guessesForWordRange:(NSRange)a0 inString:(id)a1 language:(id)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)ignoreGrammarRange:(NSRange)a0 inSentence:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)ignoreWord:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (NSRange)rangeOfMisspelledWordInString:(id)a0 range:(NSRange)a1 startingAt:(NSInteger)a2 wrap:(BOOL)a3 language:(id)a4 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)requestGrammarCheckingOfString:(id)a0 range:(NSRange)a1 waitForAllResults:(BOOL)a2 completionHandler:(void (^)(void))a3 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
 @implementation UITextCursorDropPositionAnimator
 - (void)animateAlongsideChanges:(void (^)(void))a0 completion:(void (^)(void))a1 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (id)initWithTextCursorView:(id)a0 textInput:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
@@ -3913,6 +3532,37 @@ static const char UIKitDeclaredKey_UITapGestureRecognizer_i_buttonMaskRequired;
 @end
 
 @implementation UITextDropProposal
+@end
+
+@implementation UITextField (UIKitDeclared)
+static const char UIKitDeclaredKey_UITextField_i_adjustsFontForContentSizeCategory;
+- (BOOL)adjustsFontForContentSizeCategory { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UITextField_i_adjustsFontForContentSizeCategory); if (b) [b getValue:&v size:sizeof v]; return v; }
+- (void)setAdjustsFontForContentSizeCategory:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITextField_i_adjustsFontForContentSizeCategory, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+static const char UIKitDeclaredKey_UITextField_i_interactionState;
+- (id)interactionState { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UITextField_i_interactionState); }
+- (void)setInteractionState:(id)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITextField_i_interactionState, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+static const char UIKitDeclaredKey_UITextField_i_pasteConfiguration;
+- (UIPasteConfiguration *)pasteConfiguration { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UITextField_i_pasteConfiguration); }
+- (void)setPasteConfiguration:(UIPasteConfiguration *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITextField_i_pasteConfiguration, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+static const char UIKitDeclaredKey_UITextField_i_pasteDelegate;
+- (id<UITextPasteDelegate>)pasteDelegate { return ((UIKitDeclaredWeakBox *)objc_getAssociatedObject(self, &UIKitDeclaredKey_UITextField_i_pasteDelegate)).object; }
+- (void)setPasteDelegate:(id<UITextPasteDelegate>)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITextField_i_pasteDelegate, [UIKitDeclaredWeakBox boxFor:v], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+static const char UIKitDeclaredKey_UITextField_i_sizingRule;
+- (NSInteger)sizingRule { NSInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UITextField_i_sizingRule); if (b) [b getValue:&v size:sizeof v]; return v; }
+- (void)setSizingRule:(NSInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITextField_i_sizingRule, [NSValue valueWithBytes:&v objCType:@encode(NSInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+- (BOOL)isTextDragActive { BOOL v; memset(&v, 0, sizeof v); return v; }
+static const char UIKitDeclaredKey_UITextField_i_textDragDelegate;
+- (id<UITextDragDelegate>)textDragDelegate { return ((UIKitDeclaredWeakBox *)objc_getAssociatedObject(self, &UIKitDeclaredKey_UITextField_i_textDragDelegate)).object; }
+- (void)setTextDragDelegate:(id<UITextDragDelegate>)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITextField_i_textDragDelegate, [UIKitDeclaredWeakBox boxFor:v], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+- (UIDragInteraction *)textDragInteraction { UIDragInteraction * v; memset(&v, 0, sizeof v); return v; }
+static const char UIKitDeclaredKey_UITextField_i_textDragOptions;
+- (NSInteger)textDragOptions { NSInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UITextField_i_textDragOptions); if (b) [b getValue:&v size:sizeof v]; return v; }
+- (void)setTextDragOptions:(NSInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITextField_i_textDragOptions, [NSValue valueWithBytes:&v objCType:@encode(NSInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+- (BOOL)isTextDropActive { BOOL v; memset(&v, 0, sizeof v); return v; }
+static const char UIKitDeclaredKey_UITextField_i_textDropDelegate;
+- (id<UITextDropDelegate>)textDropDelegate { return ((UIKitDeclaredWeakBox *)objc_getAssociatedObject(self, &UIKitDeclaredKey_UITextField_i_textDropDelegate)).object; }
+- (void)setTextDropDelegate:(id<UITextDropDelegate>)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITextField_i_textDropDelegate, [UIKitDeclaredWeakBox boxFor:v], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+- (UIDropInteraction *)textDropInteraction { UIDropInteraction * v; memset(&v, 0, sizeof v); return v; }
 @end
 
 @implementation UITextFormattingCoordinator
@@ -3970,10 +3620,6 @@ static const char UIKitDeclaredKey_UITapGestureRecognizer_i_buttonMaskRequired;
 + (id)passwordRulesWithDescriptor:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
-@implementation UITextInputStringTokenizer
-- (id)initWithTextInput:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
 @implementation UITextInteraction
 + (id)textInteractionForMode:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
@@ -4000,12 +3646,6 @@ static const char UIKitDeclaredKey_UITapGestureRecognizer_i_buttonMaskRequired;
 @implementation UITextPlaceholder
 @end
 
-@implementation UITextPosition
-@end
-
-@implementation UITextRange
-@end
-
 @implementation UITextSearchOptions
 @end
 
@@ -4019,16 +3659,64 @@ static const char UIKitDeclaredKey_UITapGestureRecognizer_i_buttonMaskRequired;
 - (void)setNeedsSelectionUpdate { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
-@implementation UITextSelectionRect
-@end
-
-@implementation UITextView
-+ (id)textViewUsingTextLayoutManager:(BOOL)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
+@implementation UITextView (UIKitDeclared)
+static const char UIKitDeclaredKey_UITextView_i_adjustsFontForContentSizeCategory;
+- (BOOL)adjustsFontForContentSizeCategory { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UITextView_i_adjustsFontForContentSizeCategory); if (b) [b getValue:&v size:sizeof v]; return v; }
+- (void)setAdjustsFontForContentSizeCategory:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITextView_i_adjustsFontForContentSizeCategory, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+static const char UIKitDeclaredKey_UITextView_i_allowedWritingToolsResultOptions;
+- (NSUInteger)allowedWritingToolsResultOptions { NSUInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UITextView_i_allowedWritingToolsResultOptions); if (b) [b getValue:&v size:sizeof v]; return v; }
+- (void)setAllowedWritingToolsResultOptions:(NSUInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITextView_i_allowedWritingToolsResultOptions, [NSValue valueWithBytes:&v objCType:@encode(NSUInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+static const char UIKitDeclaredKey_UITextView_i_dataDetectorTypes;
+- (NSUInteger)dataDetectorTypes { NSUInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UITextView_i_dataDetectorTypes); if (b) [b getValue:&v size:sizeof v]; return v; }
+- (void)setDataDetectorTypes:(NSUInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITextView_i_dataDetectorTypes, [NSValue valueWithBytes:&v objCType:@encode(NSUInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+- (UIFindInteraction *)findInteraction { UIFindInteraction * v; memset(&v, 0, sizeof v); return v; }
+static const char UIKitDeclaredKey_UITextView_i_findInteractionEnabled;
+- (BOOL)isFindInteractionEnabled { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UITextView_i_findInteractionEnabled); if (b) [b getValue:&v size:sizeof v]; return v; }
+- (void)setFindInteractionEnabled:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITextView_i_findInteractionEnabled, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+static const char UIKitDeclaredKey_UITextView_i_interactionState;
+- (id)interactionState { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UITextView_i_interactionState); }
+- (void)setInteractionState:(id)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITextView_i_interactionState, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+static const char UIKitDeclaredKey_UITextView_i_pasteConfiguration;
+- (UIPasteConfiguration *)pasteConfiguration { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UITextView_i_pasteConfiguration); }
+- (void)setPasteConfiguration:(UIPasteConfiguration *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITextView_i_pasteConfiguration, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+static const char UIKitDeclaredKey_UITextView_i_pasteDelegate;
+- (id<UITextPasteDelegate>)pasteDelegate { return ((UIKitDeclaredWeakBox *)objc_getAssociatedObject(self, &UIKitDeclaredKey_UITextView_i_pasteDelegate)).object; }
+- (void)setPasteDelegate:(id<UITextPasteDelegate>)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITextView_i_pasteDelegate, [UIKitDeclaredWeakBox boxFor:v], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+static const char UIKitDeclaredKey_UITextView_i_sizingRule;
+- (NSInteger)sizingRule { NSInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UITextView_i_sizingRule); if (b) [b getValue:&v size:sizeof v]; return v; }
+- (void)setSizingRule:(NSInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITextView_i_sizingRule, [NSValue valueWithBytes:&v objCType:@encode(NSInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+- (Class)subclassForWritingToolsCoordinator { Class v; memset(&v, 0, sizeof v); return v; }
+- (BOOL)isTextDragActive { BOOL v; memset(&v, 0, sizeof v); return v; }
+static const char UIKitDeclaredKey_UITextView_i_textDragDelegate;
+- (id<UITextDragDelegate>)textDragDelegate { return ((UIKitDeclaredWeakBox *)objc_getAssociatedObject(self, &UIKitDeclaredKey_UITextView_i_textDragDelegate)).object; }
+- (void)setTextDragDelegate:(id<UITextDragDelegate>)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITextView_i_textDragDelegate, [UIKitDeclaredWeakBox boxFor:v], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+- (UIDragInteraction *)textDragInteraction { UIDragInteraction * v; memset(&v, 0, sizeof v); return v; }
+static const char UIKitDeclaredKey_UITextView_i_textDragOptions;
+- (NSInteger)textDragOptions { NSInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UITextView_i_textDragOptions); if (b) [b getValue:&v size:sizeof v]; return v; }
+- (void)setTextDragOptions:(NSInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITextView_i_textDragOptions, [NSValue valueWithBytes:&v objCType:@encode(NSInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+- (BOOL)isTextDropActive { BOOL v; memset(&v, 0, sizeof v); return v; }
+static const char UIKitDeclaredKey_UITextView_i_textDropDelegate;
+- (id<UITextDropDelegate>)textDropDelegate { return ((UIKitDeclaredWeakBox *)objc_getAssociatedObject(self, &UIKitDeclaredKey_UITextView_i_textDropDelegate)).object; }
+- (void)setTextDropDelegate:(id<UITextDropDelegate>)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITextView_i_textDropDelegate, [UIKitDeclaredWeakBox boxFor:v], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+- (UIDropInteraction *)textDropInteraction { UIDropInteraction * v; memset(&v, 0, sizeof v); return v; }
+static const char UIKitDeclaredKey_UITextView_i_textFormattingConfiguration;
+- (UITextFormattingViewControllerConfiguration *)textFormattingConfiguration { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UITextView_i_textFormattingConfiguration); }
+- (void)setTextFormattingConfiguration:(UITextFormattingViewControllerConfiguration *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITextView_i_textFormattingConfiguration, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+static const char UIKitDeclaredKey_UITextView_i_textHighlightAttributes;
+- (NSDictionary *)textHighlightAttributes { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UITextView_i_textHighlightAttributes); }
+- (void)setTextHighlightAttributes:(NSDictionary *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITextView_i_textHighlightAttributes, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (BOOL)isWritingToolsActive { BOOL v; memset(&v, 0, sizeof v); return v; }
+static const char UIKitDeclaredKey_UITextView_i_writingToolsBehavior;
+- (NSInteger)writingToolsBehavior { NSInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UITextView_i_writingToolsBehavior); if (b) [b getValue:&v size:sizeof v]; return v; }
+- (void)setWritingToolsBehavior:(NSInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITextView_i_writingToolsBehavior, [NSValue valueWithBytes:&v objCType:@encode(NSInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+- (UIWritingToolsCoordinator *)writingToolsCoordinator { UIWritingToolsCoordinator * v; memset(&v, 0, sizeof v); return v; }
+- (void)clearAllDecoratedFoundText { UIKitDeclaredUnimplemented(self, _cmd); }
+- (NSInteger)compareFoundRange:(id)a0 toRange:(id)a1 inDocument:(id)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
+- (void)decorateFoundTextRange:(id)a0 inDocument:(id)a1 usingStyle:(NSInteger)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)drawTextHighlightBackgroundForTextRange:(id)a0 origin:(CGPoint)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithFrame:(CGRect)a0 textContainer:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
+- (id)findInteraction:(id)a0 sessionForView:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
+- (void)performTextSearchWithQueryString:(id)a0 usingOptions:(id)a1 resultAggregator:(id)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)registerTextAttachmentViewProviderReusePolicy:(NSUInteger)a0 forTextAttachmentViewProviderType:(Class)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)scrollRangeToVisible:(NSRange)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)textViewportLayoutController:(id)a0 configureRenderingSurfaceForTextLayoutFragment:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)textViewportLayoutControllerDidLayout:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)textViewportLayoutControllerReceivedSetNeedsLayout:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
