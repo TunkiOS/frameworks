@@ -1,0 +1,5 @@
+module PassKit {
+    umbrella "PassKit"
+    export *
+    module * { export * }
+}
