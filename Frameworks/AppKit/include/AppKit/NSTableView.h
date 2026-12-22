@@ -1,6 +1,7 @@
 #import <Foundation/Foundation.h>
 #import <AppKit/AppKitPlaceholderTypes.h>
 #import <AppKit/NSControl.h>
+#import <AppKit/NSUserInterfaceValidation.h>
 
 @class NSTableView;
 @class NSTableHeaderView;
@@ -12,6 +13,7 @@
 @class NSEvent;
 @class NSCell;
 @class NSTableHeaderCell;
+@class NSText;
 @protocol NSTableViewDataSource;
 @protocol NSTableViewDelegate;
 
@@ -122,6 +124,10 @@ NS_SWIFT_UI_ACTOR
 @property (getter=isHidden) BOOL hidden;
 /// How the column changes width.
 @property NSTableColumnResizingOptions resizingMask;
+/// Sets the resizing mask to both kinds of resizing, or to none.
+- (void)setResizable:(BOOL)flag API_DEPRECATED("", macos(10.0,10.4));
+/// Whether the resizing mask allows any resizing.
+- (BOOL)isResizable API_DEPRECATED("", macos(10.0,10.4));
 /// The tool tip of the header, or nil.
 @property (nullable, copy) NSString *headerToolTip;
 /// The sort an action on the header applies, or nil.
@@ -136,6 +142,8 @@ NS_SWIFT_UI_ACTOR
 - (void)sizeToFit;
 /// Makes a column from an archive: identifier, widths, cells, resizing, and whether it is hidden or editable.
 - (instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
+/// Archives the column under the keys initWithCoder: reads.
+- (void)encodeWithCoder:(NSCoder *)coder;
 
 @end
 
@@ -372,8 +380,13 @@ NS_SWIFT_UI_ACTOR
 - (void)scrollColumnToVisible:(NSInteger)column;
 /// Whether a vertical drag can start dragging rows.
 @property BOOL verticalMotionCanBeginDrag;
-/// Takes the operations a row drag allows; drags do not start here.
+/// Sets the operations a row drag allows, within the application or outside it.
 - (void)setDraggingSourceOperationMask:(NSDragOperation)mask forLocal:(BOOL)isLocal;
+/// The operations a row drag allows: every one within the application and none outside it, until set.
+- (NSDragOperation)draggingSession:(NSDraggingSession *)session sourceOperationMaskForDraggingContext:(NSDraggingContext)context;
+/// Whether a menu item or other control's action applies: selecting all needs multiple selection and
+/// rows, deselecting all needs an empty selection allowed and a row selected; anything else applies.
+- (BOOL)validateUserInterfaceItem:(id <NSValidatedUserInterfaceItem>)item NS_SWIFT_NAME(validateUserInterfaceItem(_:));
 /// Takes where a drop goes; drops are not taken here.
 - (void)setDropRow:(NSInteger)row dropOperation:(NSTableViewDropOperation)dropOperation;
 /// How a drop target is shown.
@@ -382,6 +395,41 @@ NS_SWIFT_UI_ACTOR
 @property NSUserInterfaceLayoutDirection userInterfaceLayoutDirection API_AVAILABLE(macos(10.8));
 /// Editing ends with the text; nothing is edited here.
 - (void)textDidEndEditing:(NSNotification *)notification;
+
+/// Whether a drag of the rows may start at the point; row drags do not start here.
+- (BOOL)canDragRowsWithIndexes:(NSIndexSet *)rowIndexes atPoint:(NSPoint)mouseDownPoint;
+/// An image of the rows' cells in the columns, the size of the rectangle that holds them.
+- (NSImage *)dragImageForRowsWithIndexes:(NSIndexSet *)dragRows tableColumns:(NSArray<NSTableColumn *> *)tableColumns event:(NSEvent *)dragEvent offset:(NSPointPointer)dragImageOffset;
+/// Whether a row's swipe actions are shown; they can only be hidden, in a table of views.
+@property BOOL rowActionsVisible API_AVAILABLE(macos(10.11));
+/// Whether the table's contents are fixed in place; NO until set.
+@property BOOL usesStaticContents API_AVAILABLE(macos(10.10));
+/// Selects the column, as selecting its index would.
+- (void)selectColumn:(NSInteger)column byExtendingSelection:(BOOL)extend API_DEPRECATED("", macos(10.0,10.3));
+/// An enumerator of the selected column indexes, as numbers.
+- (NSEnumerator *)selectedColumnEnumerator API_DEPRECATED("", macos(10.0,10.3));
+/// An image of the rows, given as numbers, in every column.
+- (nullable NSImage *)dragImageForRows:(NSArray *)dragRows event:(NSEvent *)dragEvent dragImageOffset:(NSPointPointer)dragImageOffset API_DEPRECATED("", macos(10.0,10.4));
+/// Sets the column resizing style to uniform, or to the last column only.
+- (void)setAutoresizesAllColumnsToFit:(BOOL)flag API_DEPRECATED("", macos(10.0,10.4));
+/// Whether the column resizing style shares a change among all the columns.
+- (BOOL)autoresizesAllColumnsToFit API_DEPRECATED("", macos(10.0,10.4));
+/// Whether editing may begin: the delegate is asked.
+- (BOOL)textShouldBeginEditing:(NSText *)textObject  API_DEPRECATED("Use a View Based TableView with an NSTextField", macos(10.0,10.10));
+/// Whether editing may end; nothing is being edited here.
+- (BOOL)textShouldEndEditing:(NSText *)textObject  API_DEPRECATED("Use a View Based TableView with an NSTextField", macos(10.0,10.10));
+/// Editing began: the delegate and observers hear of it.
+- (void)textDidBeginEditing:(NSNotification *)notification  API_DEPRECATED("Use a View Based TableView with an NSTextField", macos(10.0,10.10));
+/// The text changed: the delegate and observers hear of it.
+- (void)textDidChange:(NSNotification *)notification  API_DEPRECATED("Use a View Based TableView with an NSTextField", macos(10.0,10.10));
+/// Whether the cell may take the keyboard focus: an enabled cell other than a button, in an editable column.
+- (BOOL)shouldFocusCell:(NSCell *)cell atColumn:(NSInteger)column row:(NSInteger)row  API_DEPRECATED("Use a View Based TableView; observe the window’s firstResponder for focus change notifications", macos(10.6,10.10));
+/// The column whose cell has the focus, or -1.
+- (NSInteger)focusedColumn  API_DEPRECATED("Use a View Based TableView and observe the window.firstResponder", macos(10.5,10.10));
+/// Sets the column whose cell has the focus.
+- (void)setFocusedColumn:(NSInteger)focusedColumn  API_DEPRECATED("Use a View Based TableView; make a particular view the first responder with [window makeFirstResponder:view] to focus it.", macos(10.6,10.10));
+/// Clicks a button cell: its next state goes to the data source.
+- (void)performClickOnCellAtColumn:(NSInteger)column row:(NSInteger)row  API_DEPRECATED("Use a View Based TableView; directly interact with a particular view as required and call -performClick: on it, if necessary", macos(10.6,10.10));
 
 @end
 
