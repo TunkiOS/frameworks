@@ -17,7 +17,7 @@ func runTraitTests() {
     check(UITraitCollection().displayScale == 0, "an empty collection has scale 0")
     check(UITraitCollection().preferredContentSizeCategory == .unspecified, "an empty collection has no content size")
     check(UITraitDisplayScale.defaultValue == 0, "the scale trait's default is 0")
-    check(UITraitUserInterfaceIdiom.defaultValue == -1, "the idiom trait's default is unspecified")
+    check(UITraitUserInterfaceIdiom.defaultValue == .unspecified, "the idiom trait's default is unspecified")
     check(UITraitUserInterfaceStyle.identifier == "UITraitUserInterfaceStyle", "a trait's identifier is its class name")
     check(UITraitUserInterfaceStyle.name == "UserInterfaceStyle", "a trait's name drops the prefix")
     check(UITraitUserInterfaceStyle.affectsColorAppearance, "the style affects colors")
