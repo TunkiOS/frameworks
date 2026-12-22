@@ -11,45 +11,73 @@ NS_ASSUME_NONNULL_BEGIN
 NS_SWIFT_UI_ACTOR
 @interface UIResponder : NSObject
 
+/// Makes a responder that is on no chain and is not first responder.
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
 
 /// The next object up the chain; nil for a plain responder.
 @property (nonatomic, readonly, nullable) UIResponder *nextResponder NS_SWIFT_NAME(next);
 
+/// Whether the responder agrees to become first responder; NO unless a
+/// subclass says otherwise.
 @property (nonatomic, readonly) BOOL canBecomeFirstResponder;
+/// Makes the responder first responder, once the current one has resigned;
+/// NO if either refuses. A view's first responder is kept by its window, any
+/// other responder's by the process.
 - (BOOL)becomeFirstResponder;
+/// Whether the responder agrees to give up first responder; YES by default.
 @property (nonatomic, readonly) BOOL canResignFirstResponder;
+/// Stops being first responder, if it is; YES unless an override refuses.
 - (BOOL)resignFirstResponder;
+/// Whether the responder is first responder now.
 @property (nonatomic, readonly) BOOL isFirstResponder;
 
 /// Action routing. A responder can perform an action when it implements the
 /// selector; the target is the first responder on the chain that can.
 - (BOOL)canPerformAction:(SEL)action withSender:(nullable id)sender;
+/// The responder, this one or one up the chain, that performs the action;
+/// nil if none can.
 - (nullable id)targetForAction:(SEL)action withSender:(nullable id)sender;
 
+/// The undo manager of the nearest responder up the chain that has one.
 @property (nonatomic, readonly, nullable) NSUndoManager *undoManager;
+/// Asks for the input views to be shown again; there are none yet, so it
+/// does nothing.
 - (void)reloadInputViews;
 
-/// Editing actions that responders which edit override.
+/// Editing actions that responders which edit override. This one copies the
+/// selection to the pasteboard; it does nothing here.
 - (void)copy:(nullable id)sender;
+/// Removes the selection to the pasteboard; does nothing here.
 - (void)cut:(nullable id)sender;
+/// Inserts the pasteboard's contents; does nothing here.
 - (void)paste:(nullable id)sender;
+/// Removes the selection; does nothing here.
 - (void)delete:(nullable id)sender;
+/// Selects the item at the insertion point; does nothing here.
 - (void)select:(nullable id)sender;
+/// Selects everything; does nothing here.
 - (void)selectAll:(nullable id)sender;
 
 /// Touch delivery. Each message goes on to the next responder unless the
 /// responder overrides it, which is how a touch nobody handles reaches the
 /// end of the chain.
 - (void)touchesBegan:(NSSet<UITouch *> *)touches withEvent:(nullable UIEvent *)event;
+/// Touches moved; passed up the chain unless overridden.
 - (void)touchesMoved:(NSSet<UITouch *> *)touches withEvent:(nullable UIEvent *)event;
+/// Touches lifted; passed up the chain unless overridden.
 - (void)touchesEnded:(NSSet<UITouch *> *)touches withEvent:(nullable UIEvent *)event;
+/// Touches taken away, by a gesture recognizer for example; passed up the
+/// chain unless overridden.
 - (void)touchesCancelled:(NSSet<UITouch *> *)touches withEvent:(nullable UIEvent *)event;
+/// Estimated values of touches became final; passed up the chain unless
+/// overridden. Nothing sends it yet, since no values are estimated.
 - (void)touchesEstimatedPropertiesUpdated:(NSSet<UITouch *> *)touches;
 
 /// Motion delivery, passed up the chain in the same way.
 - (void)motionBegan:(UIEventSubtype)motion withEvent:(nullable UIEvent *)event;
+/// A motion finished; passed up the chain unless overridden.
 - (void)motionEnded:(UIEventSubtype)motion withEvent:(nullable UIEvent *)event;
+/// A motion was abandoned; passed up the chain unless overridden.
 - (void)motionCancelled:(UIEventSubtype)motion withEvent:(nullable UIEvent *)event;
 
 @end
