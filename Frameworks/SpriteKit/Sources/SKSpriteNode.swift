@@ -71,11 +71,11 @@ extension SKSpriteNode {
     var shadowedBitMask: UInt32 { get { sprite.shadowedBitMask } set { sprite.shadowedBitMask = newValue } }
     var centerRect: CGRect {
         get {
-            let rect = sprite.centerRect
-            return CGRect(x: CGFloat(rect.origin.x), y: CGFloat(1 - rect.origin.y - rect.size.y), width: CGFloat(rect.size.x), height: CGFloat(rect.size.y))
+            let rect = SpriteCenterRect.sdk(sprite.centerRect)
+            return CGRect(x: rect.x, y: rect.y, width: rect.width, height: rect.height)
         }
         set {
-            sprite.centerRect = Rect(x: Float(newValue.minX), y: Float(1 - newValue.maxY), width: Float(newValue.width), height: Float(newValue.height))
+            sprite.centerRect = SpriteCenterRect.engine(x: newValue.minX, y: newValue.minY, width: newValue.width, height: newValue.height)
         }
     }
     var colorBlendFactor: CGFloat { get { CGFloat(sprite.colorBlendFactor) } set { sprite.colorBlendFactor = Float(min(max(newValue, 0), 1)) } }
@@ -84,18 +84,16 @@ extension SKSpriteNode {
         get { SKBlendMode(rawValue: blendModeValue)! }
         set {
             blendModeValue = newValue.rawValue
-            switch newValue.rawValue {
-            case 1: sprite.blendMode = .add
-            case 3: sprite.blendMode = .multiply
-            case 5: sprite.blendMode = .screen
-            case 6: sprite.blendMode = .replace
-            default: sprite.blendMode = .alpha
-            }
+            sprite.blendMode = BlendModeCode.engine(newValue.rawValue)
         }
     }
     var anchorPoint: CGPoint { get { CGPoint(sprite.anchorPoint) } set { sprite.anchorPoint = newValue.vector } }
     var size: CGSize { get { CGSize(sprite.size) } set { sprite.size = newValue.vector } }
-    @objc(scaleToSize:) func scale(to size: CGSize) { sprite.size = size.vector }
+    @objc(scaleToSize:) func scale(to size: CGSize) {
+        guard let scale = SpriteSizing.scale(showing: sprite.size, at: size.vector) else { return }
+        sprite.xScale = scale.x
+        sprite.yScale = scale.y
+    }
     var shader: SKShader? { get { shaderReference } set { shaderReference = newValue; sprite.shader = newValue?.engineShader } }
     @nonobjc private var _attributeValues: [String : SKAttributeValue] = [:]
     public override var attributeValues: [String : SKAttributeValue] {
@@ -106,6 +104,9 @@ extension SKSpriteNode {
         super.init()
         install(SpriteGraph.Sprite(texture: nil, color: .white, size: .zero))
     }
-    var warpGeometry: SKWarpGeometry? { get { warpReference } set { warpReference = newValue } }
+    var warpGeometry: SKWarpGeometry? {
+        get { warpReference }
+        set { warpReference = newValue; sprite.warpGeometry = (newValue as? SKWarpGeometryGrid)?.engineGrid }
+    }
     var subdivisionLevels: Int { get { sprite.subdivisionLevels } set { sprite.subdivisionLevels = newValue } }
 }
