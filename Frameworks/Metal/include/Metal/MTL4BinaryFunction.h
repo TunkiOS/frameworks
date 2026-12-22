@@ -9,9 +9,12 @@
 extern "C" {
 #endif
 
+/// For the newer commands: binary function.
 API_AVAILABLE(ios(26.0), macos(26.0))
 @protocol MTL4BinaryFunction <NSObject>
+/// Its name.
 @property (readonly, nullable) NSString *name;
+/// The function type.
 @property (readonly) MTLFunctionType functionType;
 @end
 
