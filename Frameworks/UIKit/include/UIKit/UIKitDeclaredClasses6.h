@@ -4,7 +4,7 @@
 
 @interface UINotificationFeedbackGenerator : UIFeedbackGenerator
 - (void)notificationOccurred:(NSInteger)a0;
-- (void)notificationOccurred:(NSInteger)a0 atLocation:(CGPoint)a1;
+- (void)notificationOccurred:(NSInteger)a0 atLocation:(CGPoint)a1 NS_SWIFT_NAME(notificationOccurred(_:at:));
 @end
 
 @interface UIOpenURLContext : NSObject
@@ -12,14 +12,14 @@
 @property (nonatomic, readonly, strong) UISceneOpenURLOptions *options;
 @end
 
-@interface UIOverlayArrangement : UIArrangement
+NS_REFINED_FOR_SWIFT @interface UIOverlayArrangement : UIArrangement
 @property (nonatomic) NSUInteger axes;
 @property (copy, nonatomic, readonly) UIOverlayArrangementViewProperties *defaultViewProperties;
-+ (id)overlayArrangement;
++ (id)overlayArrangement NS_SWIFT_NAME(overlayArrangement());
 - (void)setViewProperties:(id)a0 forPlacement:(NSInteger)a1;
 @end
 
-@interface UIOverlayArrangementViewProperties : NSObject <NSCopying>
+NS_REFINED_FOR_SWIFT @interface UIOverlayArrangementViewProperties : NSObject <NSCopying>
 @property (nonatomic) NSUInteger edge;
 - (id)init;
 @end
@@ -42,7 +42,7 @@
 - (id)indicatorImageForPage:(NSInteger)a0;
 - (void)setCurrentPageIndicatorImage:(id)a0 forPage:(NSInteger)a1;
 - (void)setIndicatorImage:(id)a0 forPage:(NSInteger)a1;
-- (CGSize)sizeForNumberOfPages:(NSInteger)a0;
+- (CGSize)sizeForNumberOfPages:(NSInteger)a0 NS_SWIFT_NAME(size(forNumberOfPages:));
 - (void)updateCurrentPageDisplay;
 @end
 
@@ -85,10 +85,10 @@
 @interface UIPasteConfiguration : NSObject <NSCopying, NSSecureCoding>
 @property (copy, nonatomic) NSArray *acceptableTypeIdentifiers;
 - (void)addAcceptableTypeIdentifiers:(id)a0;
-- (void)addTypeIdentifiersForAcceptingClass:(Class)a0;
+- (void)addTypeIdentifiersForAcceptingClass:(Class)a0 NS_SWIFT_NAME(addTypeIdentifiers(forAccepting:));
 - (id)init;
 - (id)initWithAcceptableTypeIdentifiers:(id)a0;
-- (id)initWithTypeIdentifiersForAcceptingClass:(Class)a0;
+- (id)initWithTypeIdentifiersForAcceptingClass:(Class)a0 NS_SWIFT_NAME(init(forAccepting:));
 @end
 
 @interface UIPasteControl : UIControl
@@ -99,11 +99,11 @@
 - (id)initWithFrame:(CGRect)a0;
 @end
 
-@interface UIPasteControlConfiguration : NSObject <NSSecureCoding>
+NS_SWIFT_NAME(UIPasteControl.Configuration) @interface UIPasteControlConfiguration : NSObject <NSSecureCoding>
 @property (nonatomic, strong) UIColor *baseBackgroundColor;
 @property (nonatomic, strong) UIColor *baseForegroundColor;
 @property (assign, nonatomic) double cornerRadius;
-@property (assign, nonatomic) NSInteger cornerStyle;
+@property (assign, nonatomic) NSInteger cornerStyle NS_REFINED_FOR_SWIFT;
 @property (assign, nonatomic) NSUInteger displayMode;
 @property (assign, nonatomic) NSUInteger imagePlacement;
 @end
@@ -125,7 +125,7 @@
 @property (copy, nonatomic) NSArray *items;
 @property (nonatomic, readonly) NSString *name;
 @property (nonatomic, readonly) NSInteger numberOfItems;
-@property (nonatomic, readonly) NSArray *pasteboardTypes;
+@property (nonatomic, readonly) NSArray *pasteboardTypes NS_SWIFT_NAME(types);
 @property (nonatomic, readonly, getter=isPersistent) BOOL persistent;
 @property (copy, nonatomic) NSString *string;
 @property (copy, nonatomic) NSArray *strings;
@@ -133,16 +133,16 @@
 + (id)pasteboardWithUniqueName;
 + (void)removePasteboardWithName:(id)a0;
 - (void)addItems:(id)a0;
-- (BOOL)containsPasteboardTypes:(id)a0;
-- (BOOL)containsPasteboardTypes:(id)a0 inItemSet:(id)a1;
+- (BOOL)containsPasteboardTypes:(id)a0 NS_SWIFT_NAME(contains(pasteboardTypes:));
+- (BOOL)containsPasteboardTypes:(id)a0 inItemSet:(id)a1 NS_SWIFT_NAME(contains(pasteboardTypes:inItemSet:));
 - (id)dataForPasteboardType:(id)a0;
 - (id)dataForPasteboardType:(id)a0 inItemSet:(id)a1;
-- (void)detectPatternsForPatterns:(id)a0 completionHandler:(void (^)(void))a1;
-- (void)detectPatternsForPatterns:(id)a0 inItemSet:(id)a1 completionHandler:(void (^)(void))a2;
-- (void)detectValuesForPatterns:(id)a0 completionHandler:(void (^)(void))a1;
-- (void)detectValuesForPatterns:(id)a0 inItemSet:(id)a1 completionHandler:(void (^)(void))a2;
+- (void)detectPatternsForPatterns:(id)a0 completionHandler:(void (^)(void))a1 NS_REFINED_FOR_SWIFT;
+- (void)detectPatternsForPatterns:(id)a0 inItemSet:(id)a1 completionHandler:(void (^)(void))a2 NS_REFINED_FOR_SWIFT;
+- (void)detectValuesForPatterns:(id)a0 completionHandler:(void (^)(void))a1 NS_REFINED_FOR_SWIFT;
+- (void)detectValuesForPatterns:(id)a0 inItemSet:(id)a1 completionHandler:(void (^)(void))a2 NS_REFINED_FOR_SWIFT;
 - (id)itemSetWithPasteboardTypes:(id)a0;
-- (id)pasteboardTypesForItemSet:(id)a0;
+- (id)pasteboardTypesForItemSet:(id)a0 NS_SWIFT_NAME(types(forItemSet:));
 - (void)setData:(id)a0 forPasteboardType:(id)a1;
 - (void)setItemProviders:(id)a0 localOnly:(BOOL)a1 expirationDate:(id)a2;
 - (void)setItemProviders:(id)a0 localOnly:(BOOL)a1 expirationDate:(id)a2 concealed:(BOOL)a3;
@@ -175,13 +175,13 @@
 - (id)initWithDelegate:(id)a0;
 @end
 
-@interface UIPencilInteractionSqueeze : NSObject
+NS_SWIFT_NAME(UIPencilInteraction.Squeeze) @interface UIPencilInteractionSqueeze : NSObject
 @property (nonatomic, readonly, strong) UIPencilHoverPose *hoverPose;
 @property (assign, nonatomic, readonly) NSUInteger phase;
 @property (assign, nonatomic, readonly) double timestamp;
 @end
 
-@interface UIPencilInteractionTap : NSObject
+NS_SWIFT_NAME(UIPencilInteraction.Tap) @interface UIPencilInteractionTap : NSObject
 @property (nonatomic, readonly, strong) UIPencilHoverPose *hoverPose;
 @property (assign, nonatomic, readonly) double timestamp;
 @end
@@ -223,20 +223,20 @@
 @interface UIPointerAccessory : NSObject <NSCopying>
 @property (nonatomic) BOOL orientationMatchesAngle;
 @property (nonatomic, readonly) UIFloatRange position;
-@property (copy, nonatomic, readonly) UIPointerShape *shape;
-+ (id)accessoryWithShape:(id)a0 position:(UIFloatRange)a1;
-+ (id)arrowAccessoryWithPosition:(UIFloatRange)a0;
+@property (copy, nonatomic, readonly) UIPointerShape *shape NS_REFINED_FOR_SWIFT;
++ (id)accessoryWithShape:(id)a0 position:(UIFloatRange)a1 NS_REFINED_FOR_SWIFT;
++ (id)arrowAccessoryWithPosition:(UIFloatRange)a0 NS_REFINED_FOR_SWIFT;
 @end
 
-@interface UIPointerEffect : NSObject <NSCopying, UIHoverEffect>
+NS_REFINED_FOR_SWIFT @interface UIPointerEffect : NSObject <NSCopying, UIHoverEffect>
 @property (copy, nonatomic, readonly) UITargetedPreview *preview;
 + (id)effectWithPreview:(id)a0;
 @end
 
-@interface UIPointerHighlightEffect : UIPointerEffect
+NS_REFINED_FOR_SWIFT @interface UIPointerHighlightEffect : UIPointerEffect
 @end
 
-@interface UIPointerHoverEffect : UIPointerEffect
+NS_REFINED_FOR_SWIFT @interface UIPointerHoverEffect : UIPointerEffect
 @property (nonatomic) NSInteger preferredTintMode;
 @property (nonatomic) BOOL prefersScaledContent;
 @property (nonatomic) BOOL prefersShadow;
@@ -249,7 +249,7 @@
 - (void)invalidate;
 @end
 
-@interface UIPointerLiftEffect : UIPointerEffect
+NS_REFINED_FOR_SWIFT @interface UIPointerLiftEffect : UIPointerEffect
 @end
 
 @interface UIPointerLockState : NSObject
@@ -257,10 +257,10 @@
 @end
 
 @interface UIPointerRegion : NSObject <NSCopying>
-@property (nonatomic, readonly) id<NSObject> identifier NS_SWIFT_NAME(identifier);
+@property (nonatomic, readonly) id<NSObject> identifier NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(identifier);
 @property (nonatomic) NSUInteger latchingAxes;
 @property (nonatomic, readonly) CGRect rect;
-+ (id)regionWithRect:(CGRect)a0 identifier:(id)a1;
++ (id)regionWithRect:(CGRect)a0 identifier:(id)a1 NS_REFINED_FOR_SWIFT;
 @end
 
 @interface UIPointerRegionRequest : NSObject
@@ -268,7 +268,7 @@
 @property (nonatomic, readonly) NSInteger modifiers;
 @end
 
-@interface UIPointerShape : NSObject <NSCopying>
+NS_REFINED_FOR_SWIFT @interface UIPointerShape : NSObject <NSCopying>
 + (id)beamWithPreferredLength:(double)a0 axis:(NSUInteger)a1;
 + (id)shapeWithPath:(id)a0;
 + (id)shapeWithRoundedRect:(CGRect)a0;
@@ -278,8 +278,8 @@
 @interface UIPointerStyle : UIHoverStyle <NSCopying>
 @property (copy, nonatomic) NSArray *accessories;
 + (id)hiddenPointerStyle;
-+ (id)styleWithEffect:(id)a0 shape:(id)a1;
-+ (id)styleWithShape:(id)a0 constrainedAxes:(NSUInteger)a1;
++ (id)styleWithEffect:(id)a0 shape:(id)a1 NS_REFINED_FOR_SWIFT;
++ (id)styleWithShape:(id)a0 constrainedAxes:(NSUInteger)a1 NS_REFINED_FOR_SWIFT;
 + (id)systemPointerStyle;
 @end
 
@@ -294,17 +294,17 @@
 @property (nonatomic, strong) UIViewController *contentViewController;
 @property (nonatomic, weak) id<UIPopoverControllerDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (copy, nonatomic) NSArray *passthroughViews;
-@property (nonatomic, readonly) NSUInteger popoverArrowDirection;
-@property (nonatomic, readwrite, strong) Class popoverBackgroundViewClass;
-@property (nonatomic) CGSize popoverContentSize;
-@property (nonatomic, readwrite) UIEdgeInsets popoverLayoutMargins;
+@property (nonatomic, readonly) NSUInteger popoverArrowDirection NS_SWIFT_NAME(arrowDirection);
+@property (nonatomic, readwrite, strong) Class popoverBackgroundViewClass NS_SWIFT_NAME(backgroundViewClass);
+@property (nonatomic) CGSize popoverContentSize NS_SWIFT_NAME(contentSize);
+@property (nonatomic, readwrite) UIEdgeInsets popoverLayoutMargins NS_SWIFT_NAME(layoutMargins);
 @property (nonatomic, readonly, getter=isPopoverVisible) BOOL popoverVisible;
-- (void)dismissPopoverAnimated:(BOOL)a0;
+- (void)dismissPopoverAnimated:(BOOL)a0 NS_SWIFT_NAME(dismiss(animated:));
 - (id)initWithContentViewController:(id)a0;
-- (void)presentPopoverFromBarButtonItem:(id)a0 permittedArrowDirections:(NSUInteger)a1 animated:(BOOL)a2;
-- (void)presentPopoverFromRect:(CGRect)a0 inView:(id)a1 permittedArrowDirections:(NSUInteger)a2 animated:(BOOL)a3;
+- (void)presentPopoverFromBarButtonItem:(id)a0 permittedArrowDirections:(NSUInteger)a1 animated:(BOOL)a2 NS_SWIFT_NAME(present(from:permittedArrowDirections:animated:));
+- (void)presentPopoverFromRect:(CGRect)a0 inView:(id)a1 permittedArrowDirections:(NSUInteger)a2 animated:(BOOL)a3 NS_SWIFT_NAME(present(from:in:permittedArrowDirections:animated:));
 - (void)setContentViewController:(id)a0 animated:(BOOL)a1;
-- (void)setPopoverContentSize:(CGSize)a0 animated:(BOOL)a1;
+- (void)setPopoverContentSize:(CGSize)a0 animated:(BOOL)a1 NS_SWIFT_NAME(setContentSize(_:animated:));
 @end
 
 @interface UIPresentationController : NSObject <UIAppearanceContainer, UIContentContainer, UIFocusEnvironment, UITraitChangeObservable, UITraitEnvironment>
@@ -320,7 +320,7 @@
 @property (nonatomic, readonly, strong) UIViewController *presentingViewController;
 @property (nonatomic, readonly) BOOL shouldPresentInFullscreen;
 @property (nonatomic, readonly) BOOL shouldRemovePresentersView;
-@property (nonatomic, readonly) id<UITraitOverrides> traitOverrides NS_SWIFT_NAME(traitOverrides);
+@property (nonatomic, readonly) id<UITraitOverrides> traitOverrides NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(traitOverrides);
 - (NSInteger)adaptivePresentationStyleForTraitCollection:(id)a0;
 - (void)containerViewDidLayoutSubviews;
 - (void)containerViewWillLayoutSubviews;
@@ -387,7 +387,7 @@
 @property (nonatomic) NSInteger orientation;
 @property (nonatomic) NSInteger outputType;
 @property (copy, nonatomic) NSString *printerID;
-+ (id)printInfo;
++ (id)printInfo NS_SWIFT_NAME(printInfo());
 + (id)printInfoWithDictionary:(id)a0;
 - (id)initWithCoder:(NSCoder *)a0;
 @end
@@ -424,7 +424,7 @@
 @property (atomic, copy) NSArray *printFormatters;
 @property (nonatomic, readonly) CGRect printableRect;
 - (void)addPrintFormatter:(id)a0 startingAtPageAtIndex:(NSInteger)a1;
-- (NSInteger)currentRenderingQualityForRequestedRenderingQuality:(NSInteger)a0;
+- (NSInteger)currentRenderingQualityForRequestedRenderingQuality:(NSInteger)a0 NS_SWIFT_NAME(currentRenderingQuality(forRequested:));
 - (void)drawContentForPageAtIndex:(NSInteger)a0 inRect:(CGRect)a1;
 - (void)drawFooterForPageAtIndex:(NSInteger)a0 inRect:(CGRect)a1;
 - (void)drawHeaderForPageAtIndex:(NSInteger)a0 inRect:(CGRect)a1;
@@ -529,7 +529,7 @@
 - (id)regionByUnionWithRegion:(id)a0;
 @end
 
-@interface UIResolvedShape : NSObject <NSCopying>
+NS_REFINED_FOR_SWIFT @interface UIResolvedShape : NSObject <NSCopying>
 @property (nonatomic, readonly) CGRect boundingRect;
 @property (nonatomic, readonly) UIBezierPath *path;
 @property (nonatomic, readonly) UIShape *shape;
@@ -559,7 +559,7 @@
 - (void)pressesCancelled:(id)a0 withEvent:(id)a1;
 - (void)pressesChanged:(id)a0 withEvent:(id)a1;
 - (void)pressesEnded:(id)a0 withEvent:(id)a1;
-- (id)providerForDeferredMenuElement:(id)a0;
+- (id)providerForDeferredMenuElement:(id)a0 NS_SWIFT_NAME(provider(for:));
 - (void)remoteControlReceivedWithEvent:(id)a0;
 - (void)restoreUserActivityState:(id)a0;
 - (void)updateUserActivityState:(id)a0;
@@ -570,7 +570,7 @@
 @property (nonatomic, strong) UISceneActivationConditions *activationConditions;
 @property (nonatomic, readonly) NSInteger activationState;
 @property (nonatomic, strong) id<UISceneDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (copy, nonatomic) NSSet *destructionConditions;
+@property (copy, nonatomic) NSSet *destructionConditions NS_REFINED_FOR_SWIFT;
 @property (nonatomic, readonly) UIPointerLockState *pointerLockState;
 @property (nonatomic, readonly) UISceneSession *session;
 @property (copy, nonatomic) NSString *subtitle;
@@ -583,10 +583,10 @@
 @end
 
 @interface UISceneAccessory : NSObject
-+ (id)cameraCaptureSceneAccessoryWithConfiguration:(id)a0;
-+ (id)cameraCaptureSceneAccessoryWithConfiguration:(id)a0 userInfo:(id)a1;
-+ (id)externalNonInteractiveSceneAccessoryWithConfiguration:(id)a0;
-+ (id)externalNonInteractiveSceneAccessoryWithConfiguration:(id)a0 userInfo:(id)a1;
++ (id)cameraCaptureSceneAccessoryWithConfiguration:(id)a0 NS_SWIFT_NAME(cameraCapture(sceneConfiguration:));
++ (id)cameraCaptureSceneAccessoryWithConfiguration:(id)a0 userInfo:(id)a1 NS_SWIFT_NAME(cameraCapture(sceneConfiguration:userInfo:));
++ (id)externalNonInteractiveSceneAccessoryWithConfiguration:(id)a0 NS_SWIFT_NAME(externalNonInteractive(sceneConfiguration:));
++ (id)externalNonInteractiveSceneAccessoryWithConfiguration:(id)a0 userInfo:(id)a1 NS_SWIFT_NAME(externalNonInteractive(sceneConfiguration:userInfo:));
 @end
 
 @interface UISceneAccessoryRegistration : NSObject
@@ -601,7 +601,7 @@
 - (id)initWithCoder:(NSCoder *)a0;
 @end
 
-@interface UISceneActivationRequestOptions : NSObject
+NS_SWIFT_NAME(UIScene.ActivationRequestOptions) @interface UISceneActivationRequestOptions : NSObject
 @property (nonatomic, readwrite) NSInteger collectionJoinBehavior;
 @property (nonatomic, readwrite, strong) UIScene *requestingScene;
 @end

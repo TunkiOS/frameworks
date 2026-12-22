@@ -79,7 +79,7 @@
 - (void)accessibilityElementDidBecomeFocused;
 - (void)accessibilityElementDidLoseFocus;
 - (BOOL)accessibilityElementIsFocused;
-- (id)accessibilityHitTest:(CGPoint)a0 withEvent:(id)a1;
+- (id)accessibilityHitTest:(CGPoint)a0 withEvent:(id)a1 NS_SWIFT_NAME(accessibilityHitTest(_:event:));
 - (void)accessibilityIncrement;
 - (BOOL)accessibilityPerformEscape;
 - (BOOL)accessibilityPerformMagicTap;
@@ -180,7 +180,7 @@
 @interface NSCollectionLayoutDecorationItem : NSCollectionLayoutItem <NSCopying>
 @property (nonatomic, readonly) NSString *elementKind;
 @property (nonatomic) NSInteger zIndex;
-+ (id)backgroundDecorationItemWithElementKind:(id)a0;
++ (id)backgroundDecorationItemWithElementKind:(id)a0 NS_SWIFT_NAME(background(elementKind:));
 @end
 
 @interface NSCollectionLayoutDimension : NSObject <NSCopying>
@@ -190,11 +190,11 @@
 @property (nonatomic, readonly) BOOL isFractionalHeight;
 @property (nonatomic, readonly) BOOL isFractionalWidth;
 @property (nonatomic, readonly) BOOL isUniformAcrossSiblings;
-+ (id)absoluteDimension:(double)a0;
-+ (id)estimatedDimension:(double)a0;
-+ (id)fractionalHeightDimension:(double)a0;
-+ (id)fractionalWidthDimension:(double)a0;
-+ (id)uniformAcrossSiblingsWithEstimate:(double)a0;
++ (id)absoluteDimension:(double)a0 NS_SWIFT_NAME(absolute(_:));
++ (id)estimatedDimension:(double)a0 NS_SWIFT_NAME(estimated(_:));
++ (id)fractionalHeightDimension:(double)a0 NS_SWIFT_NAME(fractionalHeight(_:));
++ (id)fractionalWidthDimension:(double)a0 NS_SWIFT_NAME(fractionalWidth(_:));
++ (id)uniformAcrossSiblingsWithEstimate:(double)a0 NS_SWIFT_NAME(uniformAcrossSiblings(estimate:));
 @end
 
 @interface NSCollectionLayoutEdgeSpacing : NSObject <NSCopying>
@@ -202,20 +202,20 @@
 @property (nonatomic, readonly) NSCollectionLayoutSpacing *leading;
 @property (nonatomic, readonly) NSCollectionLayoutSpacing *top;
 @property (nonatomic, readonly) NSCollectionLayoutSpacing *trailing;
-+ (id)spacingForLeading:(id)a0 top:(id)a1 trailing:(id)a2 bottom:(id)a3;
++ (id)spacingForLeading:(id)a0 top:(id)a1 trailing:(id)a2 bottom:(id)a3 NS_SWIFT_NAME(init(leading:top:trailing:bottom:));
 @end
 
 @interface NSCollectionLayoutGroup : NSCollectionLayoutItem <NSCopying>
 @property (copy, nonatomic) NSCollectionLayoutSpacing *interItemSpacing;
 @property (nonatomic, readonly) NSArray *subitems;
 @property (copy, nonatomic) NSArray *supplementaryItems;
-+ (id)customGroupWithLayoutSize:(id)a0 itemProvider:(void (^)(void))a1;
-+ (id)horizontalGroupWithLayoutSize:(id)a0 repeatingSubitem:(id)a1 count:(NSInteger)a2;
-+ (id)horizontalGroupWithLayoutSize:(id)a0 subitem:(id)a1 count:(NSInteger)a2;
-+ (id)horizontalGroupWithLayoutSize:(id)a0 subitems:(id)a1;
-+ (id)verticalGroupWithLayoutSize:(id)a0 repeatingSubitem:(id)a1 count:(NSInteger)a2;
-+ (id)verticalGroupWithLayoutSize:(id)a0 subitem:(id)a1 count:(NSInteger)a2;
-+ (id)verticalGroupWithLayoutSize:(id)a0 subitems:(id)a1;
++ (id)customGroupWithLayoutSize:(id)a0 itemProvider:(void (^)(void))a1 NS_SWIFT_NAME(custom(layoutSize:itemProvider:));
++ (id)horizontalGroupWithLayoutSize:(id)a0 repeatingSubitem:(id)a1 count:(NSInteger)a2 NS_SWIFT_NAME(horizontal(layoutSize:repeatingSubitem:count:));
++ (id)horizontalGroupWithLayoutSize:(id)a0 subitem:(id)a1 count:(NSInteger)a2 NS_SWIFT_NAME(horizontal(layoutSize:subitem:count:));
++ (id)horizontalGroupWithLayoutSize:(id)a0 subitems:(id)a1 NS_SWIFT_NAME(horizontal(layoutSize:subitems:));
++ (id)verticalGroupWithLayoutSize:(id)a0 repeatingSubitem:(id)a1 count:(NSInteger)a2 NS_SWIFT_NAME(vertical(layoutSize:repeatingSubitem:count:));
++ (id)verticalGroupWithLayoutSize:(id)a0 subitem:(id)a1 count:(NSInteger)a2 NS_SWIFT_NAME(vertical(layoutSize:subitem:count:));
++ (id)verticalGroupWithLayoutSize:(id)a0 subitems:(id)a1 NS_SWIFT_NAME(vertical(layoutSize:subitems:));
 - (id)visualDescription;
 @end
 
@@ -237,8 +237,8 @@
 @property (nonatomic) BOOL supplementariesFollowContentInsets;
 @property (nonatomic) NSInteger supplementaryContentInsetsReference;
 @property (copy, nonatomic) void (^visibleItemsInvalidationHandler)(void);
-+ (id)sectionWithGroup:(id)a0;
-+ (id)sectionWithListConfiguration:(id)a0 layoutEnvironment:(id)a1;
++ (id)sectionWithGroup:(id)a0 NS_SWIFT_NAME(init(group:));
++ (id)sectionWithListConfiguration:(id)a0 layoutEnvironment:(id)a1 NS_REFINED_FOR_SWIFT;
 @end
 
 @interface NSCollectionLayoutSize : NSObject <NSCopying>
@@ -248,11 +248,11 @@
 @end
 
 @interface NSCollectionLayoutSpacing : NSObject <NSCopying>
-@property (nonatomic, readonly) BOOL isFixedSpacing;
-@property (nonatomic, readonly) BOOL isFlexibleSpacing;
+@property (nonatomic, readonly) BOOL isFixedSpacing NS_SWIFT_NAME(isFixed);
+@property (nonatomic, readonly) BOOL isFlexibleSpacing NS_SWIFT_NAME(isFlexible);
 @property (nonatomic, readonly) double spacing;
-+ (id)fixedSpacing:(double)a0;
-+ (id)flexibleSpacing:(double)a0;
++ (id)fixedSpacing:(double)a0 NS_SWIFT_NAME(fixed(_:));
++ (id)flexibleSpacing:(double)a0 NS_SWIFT_NAME(flexible(_:));
 @end
 
 @interface NSDataAsset : NSObject <NSCopying>
@@ -263,7 +263,7 @@
 - (id)initWithName:(id)a0 bundle:(id)a1;
 @end
 
-@interface NSDiffableDataSourceSectionSnapshot : NSObject <NSCopying>
+NS_SWIFT_NAME(NSDiffableDataSourceSectionSnapshotReference) @interface NSDiffableDataSourceSectionSnapshot : NSObject <NSCopying>
 @property (nonatomic, readonly, strong) NSArray *items;
 @property (nonatomic, readonly, strong) NSArray *rootItems;
 @property (nonatomic, readonly, strong) NSArray *visibleItems;
@@ -291,14 +291,14 @@
 - (id)visualDescription;
 @end
 
-@interface NSDiffableDataSourceSectionTransaction : NSObject
+NS_REFINED_FOR_SWIFT @interface NSDiffableDataSourceSectionTransaction : NSObject
 @property (nonatomic, readonly) NSOrderedCollectionDifference *difference;
 @property (nonatomic, readonly) NSDiffableDataSourceSectionSnapshot *finalSnapshot;
 @property (nonatomic, readonly) NSDiffableDataSourceSectionSnapshot *initialSnapshot;
 @property (nonatomic, readonly) id sectionIdentifier;
 @end
 
-@interface NSDiffableDataSourceSnapshot : NSObject <NSCopying>
+NS_SWIFT_NAME(NSDiffableDataSourceSnapshotReference) @interface NSDiffableDataSourceSnapshot : NSObject <NSCopying>
 @property (nonatomic, readonly) NSArray *itemIdentifiers;
 @property (nonatomic, readonly) NSInteger numberOfItems;
 @property (nonatomic, readonly) NSInteger numberOfSections;
@@ -330,7 +330,7 @@
 - (id)sectionIdentifierForSectionContainingItemIdentifier:(id)a0;
 @end
 
-@interface NSDiffableDataSourceTransaction : NSObject
+NS_REFINED_FOR_SWIFT @interface NSDiffableDataSourceTransaction : NSObject
 @property (nonatomic, readonly) NSOrderedCollectionDifference *difference;
 @property (nonatomic, readonly) NSDiffableDataSourceSnapshot *finalSnapshot;
 @property (nonatomic, readonly) NSDiffableDataSourceSnapshot *initialSnapshot;
@@ -341,8 +341,8 @@
 @property (nonatomic, readonly) NSInteger item;
 @property (nonatomic, readonly) NSInteger row;
 @property (nonatomic, readonly) NSInteger section;
-+ (id)indexPathForItem:(NSInteger)a0 inSection:(NSInteger)a1;
-+ (id)indexPathForRow:(NSInteger)a0 inSection:(NSInteger)a1;
++ (id)indexPathForItem:(NSInteger)a0 inSection:(NSInteger)a1 NS_SWIFT_NAME(init(item:section:));
++ (id)indexPathForRow:(NSInteger)a0 inSection:(NSInteger)a1 NS_SWIFT_NAME(init(row:section:));
 @end
 
 @interface NSItemProvider (UIKitDeclared)
@@ -352,12 +352,12 @@
 @end
 
 @interface NSLayoutAnchor : NSObject <NSCoding, NSCopying>
-- (id)constraintEqualToAnchor:(id)a0;
-- (id)constraintEqualToAnchor:(id)a0 constant:(double)a1;
-- (id)constraintGreaterThanOrEqualToAnchor:(id)a0;
-- (id)constraintGreaterThanOrEqualToAnchor:(id)a0 constant:(double)a1;
-- (id)constraintLessThanOrEqualToAnchor:(id)a0;
-- (id)constraintLessThanOrEqualToAnchor:(id)a0 constant:(double)a1;
+- (id)constraintEqualToAnchor:(id)a0 NS_SWIFT_NAME(constraint(equalTo:));
+- (id)constraintEqualToAnchor:(id)a0 constant:(double)a1 NS_SWIFT_NAME(constraint(equalTo:constant:));
+- (id)constraintGreaterThanOrEqualToAnchor:(id)a0 NS_SWIFT_NAME(constraint(greaterThanOrEqualTo:));
+- (id)constraintGreaterThanOrEqualToAnchor:(id)a0 constant:(double)a1 NS_SWIFT_NAME(constraint(greaterThanOrEqualTo:constant:));
+- (id)constraintLessThanOrEqualToAnchor:(id)a0 NS_SWIFT_NAME(constraint(lessThanOrEqualTo:));
+- (id)constraintLessThanOrEqualToAnchor:(id)a0 constant:(double)a1 NS_SWIFT_NAME(constraint(lessThanOrEqualTo:constant:));
 @end
 
 @interface NSLayoutConstraint : NSObject
@@ -381,15 +381,15 @@
 @end
 
 @interface NSLayoutDimension : NSLayoutAnchor
-- (id)constraintEqualToAnchor:(id)a0 multiplier:(double)a1;
-- (id)constraintEqualToAnchor:(id)a0 multiplier:(double)a1 constant:(double)a2;
-- (id)constraintEqualToConstant:(double)a0;
-- (id)constraintGreaterThanOrEqualToAnchor:(id)a0 multiplier:(double)a1;
-- (id)constraintGreaterThanOrEqualToAnchor:(id)a0 multiplier:(double)a1 constant:(double)a2;
-- (id)constraintGreaterThanOrEqualToConstant:(double)a0;
-- (id)constraintLessThanOrEqualToAnchor:(id)a0 multiplier:(double)a1;
-- (id)constraintLessThanOrEqualToAnchor:(id)a0 multiplier:(double)a1 constant:(double)a2;
-- (id)constraintLessThanOrEqualToConstant:(double)a0;
+- (id)constraintEqualToAnchor:(id)a0 multiplier:(double)a1 NS_SWIFT_NAME(constraint(equalTo:multiplier:));
+- (id)constraintEqualToAnchor:(id)a0 multiplier:(double)a1 constant:(double)a2 NS_SWIFT_NAME(constraint(equalTo:multiplier:constant:));
+- (id)constraintEqualToConstant:(double)a0 NS_SWIFT_NAME(constraint(equalToConstant:));
+- (id)constraintGreaterThanOrEqualToAnchor:(id)a0 multiplier:(double)a1 NS_SWIFT_NAME(constraint(greaterThanOrEqualTo:multiplier:));
+- (id)constraintGreaterThanOrEqualToAnchor:(id)a0 multiplier:(double)a1 constant:(double)a2 NS_SWIFT_NAME(constraint(greaterThanOrEqualTo:multiplier:constant:));
+- (id)constraintGreaterThanOrEqualToConstant:(double)a0 NS_SWIFT_NAME(constraint(greaterThanOrEqualToConstant:));
+- (id)constraintLessThanOrEqualToAnchor:(id)a0 multiplier:(double)a1 NS_SWIFT_NAME(constraint(lessThanOrEqualTo:multiplier:));
+- (id)constraintLessThanOrEqualToAnchor:(id)a0 multiplier:(double)a1 constant:(double)a2 NS_SWIFT_NAME(constraint(lessThanOrEqualTo:multiplier:constant:));
+- (id)constraintLessThanOrEqualToConstant:(double)a0 NS_SWIFT_NAME(constraint(lessThanOrEqualToConstant:));
 @end
 
 @interface NSLayoutManager : NSObject <NSSecureCoding>
@@ -411,7 +411,7 @@
 - (unsigned short)CGGlyphAtIndex:(NSUInteger)a0;
 - (unsigned short)CGGlyphAtIndex:(NSUInteger)a0 isValidIndex:(BOOL *)a1;
 - (void)addTextContainer:(id)a0;
-- (CGSize)attachmentSizeForGlyphAtIndex:(NSUInteger)a0;
+- (CGSize)attachmentSizeForGlyphAtIndex:(NSUInteger)a0 NS_SWIFT_NAME(attachmentSize(forGlyphAt:));
 - (CGRect)boundingRectForGlyphRange:(NSRange)a0 inTextContainer:(id)a1;
 - (NSUInteger)characterIndexForGlyphAtIndex:(NSUInteger)a0;
 - (NSUInteger)characterIndexForPoint:(CGPoint)a0 inTextContainer:(id)a1 fractionOfDistanceBetweenInsertionPoints:(double *)a2;
@@ -420,7 +420,7 @@
 - (void)drawGlyphsForGlyphRange:(NSRange)a0 atPoint:(CGPoint)a1;
 - (void)drawStrikethroughForGlyphRange:(NSRange)a0 strikethroughType:(NSInteger)a1 baselineOffset:(double)a2 lineFragmentRect:(CGRect)a3 lineFragmentGlyphRange:(NSRange)a4 containerOrigin:(CGPoint)a5;
 - (void)drawUnderlineForGlyphRange:(NSRange)a0 underlineType:(NSInteger)a1 baselineOffset:(double)a2 lineFragmentRect:(CGRect)a3 lineFragmentGlyphRange:(NSRange)a4 containerOrigin:(CGPoint)a5;
-- (BOOL)drawsOutsideLineFragmentForGlyphAtIndex:(NSUInteger)a0;
+- (BOOL)drawsOutsideLineFragmentForGlyphAtIndex:(NSUInteger)a0 NS_SWIFT_NAME(drawsOutsideLineFragment(forGlyphAt:));
 - (void)ensureGlyphsForCharacterRange:(NSRange)a0;
 - (void)ensureGlyphsForGlyphRange:(NSRange)a0;
 - (void)ensureLayoutForBoundingRect:(CGRect)a0 inTextContainer:(id)a1;
@@ -434,8 +434,8 @@
 - (NSUInteger)firstUnlaidGlyphIndex;
 - (double)fractionOfDistanceThroughGlyphForPoint:(CGPoint)a0 inTextContainer:(id)a1;
 - (void)getFirstUnlaidCharacterIndex:(NSUInteger *)a0 glyphIndex:(NSUInteger *)a1;
-- (NSUInteger)getGlyphsInRange:(NSRange)a0 glyphs:(unsigned short *)a1 properties:(NSInteger *)a2 characterIndexes:(NSUInteger *)a3 bidiLevels:(char *)a4;
-- (NSUInteger)getLineFragmentInsertionPointsForCharacterAtIndex:(NSUInteger)a0 alternatePositions:(BOOL)a1 inDisplayOrder:(BOOL)a2 positions:(double *)a3 characterIndexes:(NSUInteger *)a4;
+- (NSUInteger)getGlyphsInRange:(NSRange)a0 glyphs:(unsigned short *)a1 properties:(NSInteger *)a2 characterIndexes:(NSUInteger *)a3 bidiLevels:(char *)a4 NS_SWIFT_NAME(getGlyphs(in:glyphs:properties:characterIndexes:bidiLevels:));
+- (NSUInteger)getLineFragmentInsertionPointsForCharacterAtIndex:(NSUInteger)a0 alternatePositions:(BOOL)a1 inDisplayOrder:(BOOL)a2 positions:(double *)a3 characterIndexes:(NSUInteger *)a4 NS_SWIFT_NAME(getLineFragmentInsertionPoints(forCharacterAt:alternatePositions:inDisplayOrder:positions:characterIndexes:));
 - (unsigned short)glyphAtIndex:(NSUInteger)a0;
 - (unsigned short)glyphAtIndex:(NSUInteger)a0 isValidIndex:(BOOL *)a1;
 - (NSUInteger)glyphIndexForCharacterAtIndex:(NSUInteger)a0;
@@ -453,12 +453,12 @@
 - (void)invalidateGlyphsForCharacterRange:(NSRange)a0 changeInLength:(NSInteger)a1 actualCharacterRange:(NSRange *)a2;
 - (void)invalidateLayoutForCharacterRange:(NSRange)a0 actualCharacterRange:(NSRange *)a1;
 - (BOOL)isValidGlyphIndex:(NSUInteger)a0;
-- (CGRect)lineFragmentRectForGlyphAtIndex:(NSUInteger)a0 effectiveRange:(NSRange *)a1;
-- (CGRect)lineFragmentRectForGlyphAtIndex:(NSUInteger)a0 effectiveRange:(NSRange *)a1 withoutAdditionalLayout:(BOOL)a2;
-- (CGRect)lineFragmentUsedRectForGlyphAtIndex:(NSUInteger)a0 effectiveRange:(NSRange *)a1;
-- (CGRect)lineFragmentUsedRectForGlyphAtIndex:(NSUInteger)a0 effectiveRange:(NSRange *)a1 withoutAdditionalLayout:(BOOL)a2;
-- (CGPoint)locationForGlyphAtIndex:(NSUInteger)a0;
-- (BOOL)notShownAttributeForGlyphAtIndex:(NSUInteger)a0;
+- (CGRect)lineFragmentRectForGlyphAtIndex:(NSUInteger)a0 effectiveRange:(NSRange *)a1 NS_SWIFT_NAME(lineFragmentRect(forGlyphAt:effectiveRange:));
+- (CGRect)lineFragmentRectForGlyphAtIndex:(NSUInteger)a0 effectiveRange:(NSRange *)a1 withoutAdditionalLayout:(BOOL)a2 NS_SWIFT_NAME(lineFragmentRect(forGlyphAt:effectiveRange:withoutAdditionalLayout:));
+- (CGRect)lineFragmentUsedRectForGlyphAtIndex:(NSUInteger)a0 effectiveRange:(NSRange *)a1 NS_SWIFT_NAME(lineFragmentUsedRect(forGlyphAt:effectiveRange:));
+- (CGRect)lineFragmentUsedRectForGlyphAtIndex:(NSUInteger)a0 effectiveRange:(NSRange *)a1 withoutAdditionalLayout:(BOOL)a2 NS_SWIFT_NAME(lineFragmentUsedRect(forGlyphAt:effectiveRange:withoutAdditionalLayout:));
+- (CGPoint)locationForGlyphAtIndex:(NSUInteger)a0 NS_SWIFT_NAME(location(forGlyphAt:));
+- (BOOL)notShownAttributeForGlyphAtIndex:(NSUInteger)a0 NS_SWIFT_NAME(notShownAttribute(forGlyphAt:));
 - (void)processEditingForTextStorage:(id)a0 edited:(NSUInteger)a1 range:(NSRange)a2 changeInLength:(NSInteger)a3 invalidatedRange:(NSRange)a4;
 - (NSInteger)propertyForGlyphAtIndex:(NSUInteger)a0;
 - (NSRange)rangeOfNominallySpacedGlyphsContainingIndex:(NSUInteger)a0;
@@ -475,25 +475,25 @@
 - (void)showCGGlyphs:(const unsigned short *)a0 positions:(const CGPoint *)a1 count:(NSInteger)a2 font:(id)a3 textMatrix:(CGAffineTransform)a4 attributes:(id)a5 inContext:(CGContextRef)a6;
 - (void)strikethroughGlyphRange:(NSRange)a0 strikethroughType:(NSInteger)a1 lineFragmentRect:(CGRect)a2 lineFragmentGlyphRange:(NSRange)a3 containerOrigin:(CGPoint)a4;
 - (void)textContainerChangedGeometry:(id)a0;
-- (id)textContainerForGlyphAtIndex:(NSUInteger)a0 effectiveRange:(NSRange *)a1;
-- (id)textContainerForGlyphAtIndex:(NSUInteger)a0 effectiveRange:(NSRange *)a1 withoutAdditionalLayout:(BOOL)a2;
-- (NSRange)truncatedGlyphRangeInLineFragmentForGlyphAtIndex:(NSUInteger)a0;
+- (id)textContainerForGlyphAtIndex:(NSUInteger)a0 effectiveRange:(NSRange *)a1 NS_SWIFT_NAME(textContainer(forGlyphAt:effectiveRange:));
+- (id)textContainerForGlyphAtIndex:(NSUInteger)a0 effectiveRange:(NSRange *)a1 withoutAdditionalLayout:(BOOL)a2 NS_SWIFT_NAME(textContainer(forGlyphAt:effectiveRange:withoutAdditionalLayout:));
+- (NSRange)truncatedGlyphRangeInLineFragmentForGlyphAtIndex:(NSUInteger)a0 NS_SWIFT_NAME(truncatedGlyphRange(inLineFragmentForGlyphAt:));
 - (void)underlineGlyphRange:(NSRange)a0 underlineType:(NSInteger)a1 lineFragmentRect:(CGRect)a2 lineFragmentGlyphRange:(NSRange)a3 containerOrigin:(CGPoint)a4;
 - (CGRect)usedRectForTextContainer:(id)a0;
 @end
 
 @interface NSLayoutXAxisAnchor : NSLayoutAnchor
 - (id)anchorWithOffsetToAnchor:(id)a0;
-- (id)constraintEqualToSystemSpacingAfterAnchor:(id)a0 multiplier:(double)a1;
-- (id)constraintGreaterThanOrEqualToSystemSpacingAfterAnchor:(id)a0 multiplier:(double)a1;
-- (id)constraintLessThanOrEqualToSystemSpacingAfterAnchor:(id)a0 multiplier:(double)a1;
+- (id)constraintEqualToSystemSpacingAfterAnchor:(id)a0 multiplier:(double)a1 NS_SWIFT_NAME(constraint(equalToSystemSpacingAfter:multiplier:));
+- (id)constraintGreaterThanOrEqualToSystemSpacingAfterAnchor:(id)a0 multiplier:(double)a1 NS_SWIFT_NAME(constraint(greaterThanOrEqualToSystemSpacingAfter:multiplier:));
+- (id)constraintLessThanOrEqualToSystemSpacingAfterAnchor:(id)a0 multiplier:(double)a1 NS_SWIFT_NAME(constraint(lessThanOrEqualToSystemSpacingAfter:multiplier:));
 @end
 
 @interface NSLayoutYAxisAnchor : NSLayoutAnchor
 - (id)anchorWithOffsetToAnchor:(id)a0;
-- (id)constraintEqualToSystemSpacingBelowAnchor:(id)a0 multiplier:(double)a1;
-- (id)constraintGreaterThanOrEqualToSystemSpacingBelowAnchor:(id)a0 multiplier:(double)a1;
-- (id)constraintLessThanOrEqualToSystemSpacingBelowAnchor:(id)a0 multiplier:(double)a1;
+- (id)constraintEqualToSystemSpacingBelowAnchor:(id)a0 multiplier:(double)a1 NS_SWIFT_NAME(constraint(equalToSystemSpacingBelow:multiplier:));
+- (id)constraintGreaterThanOrEqualToSystemSpacingBelowAnchor:(id)a0 multiplier:(double)a1 NS_SWIFT_NAME(constraint(greaterThanOrEqualToSystemSpacingBelow:multiplier:));
+- (id)constraintLessThanOrEqualToSystemSpacingBelowAnchor:(id)a0 multiplier:(double)a1 NS_SWIFT_NAME(constraint(lessThanOrEqualToSystemSpacingBelow:multiplier:));
 @end
 
 @interface NSMutableAttributedString (UIKitDeclared)
@@ -588,7 +588,7 @@
 @property (readonly, weak) NSTextLayoutManager *textLayoutManager;
 @property BOOL tracksTextAttachmentViewBounds;
 @property (strong) UIView *view;
-- (CGRect)attachmentBoundsForAttributes:(id)a0 location:(id)a1 textContainer:(id)a2 proposedLineFragment:(CGRect)a3 position:(CGPoint)a4;
+- (CGRect)attachmentBoundsForAttributes:(id)a0 location:(id)a1 textContainer:(id)a2 proposedLineFragment:(CGRect)a3 position:(CGPoint)a4 NS_SWIFT_NAME(attachmentBounds(for:location:textContainer:proposedLineFragment:position:));
 - (id)initWithTextAttachment:(id)a0 parentView:(id)a1 textLayoutManager:(id)a2 location:(id)a3;
 - (void)loadView;
 @end
@@ -627,7 +627,7 @@
 - (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithSize:(CGSize)a0;
 - (CGRect)lineFragmentRectForProposedRect:(CGRect)a0 atIndex:(NSUInteger)a1 writingDirection:(NSInteger)a2 remainingRect:(CGRect *)a3;
-- (void)replaceLayoutManager:(id)a0;
+- (void)replaceLayoutManager:(id)a0 NS_SWIFT_NAME(replaceLayoutManager(_:));
 @end
 
 @interface NSTextContentManager : NSObject <NSSecureCoding, NSTextElementProvider>
@@ -653,7 +653,7 @@
 @property BOOL includesTextListMarkers;
 - (id)adjustedRangeFromRange:(id)a0 forEditingTextSelection:(BOOL)a1;
 - (id)attributedStringForTextElement:(id)a0;
-- (id)locationFromLocation:(id)a0 withOffset:(NSInteger)a1;
+- (id)locationFromLocation:(id)a0 withOffset:(NSInteger)a1 NS_SWIFT_NAME(location(_:offsetBy:));
 - (NSInteger)offsetFromLocation:(id)a0 toLocation:(id)a1;
 - (id)textElementForAttributedString:(id)a0;
 @end
@@ -706,7 +706,7 @@
 @property BOOL usesFontLeading;
 @property BOOL usesHyphenation;
 - (void)addRenderingAttribute:(id)a0 value:(id)a1 forTextRange:(id)a2;
-- (void)ensureLayoutForBounds:(CGRect)a0;
+- (void)ensureLayoutForBounds:(CGRect)a0 NS_SWIFT_NAME(ensureLayout(for:));
 - (void)ensureLayoutForRange:(id)a0;
 - (void)enumerateRenderingAttributesFromLocation:(id)a0 reverse:(BOOL)a1 usingBlock:(void (^)(void))a2;
 - (id)enumerateTextLayoutFragmentsFromLocation:(id)a0 options:(NSUInteger)a1 usingBlock:(void (^)(void))a2;
@@ -719,10 +719,10 @@
 - (id)renderingAttributesForLink:(id)a0 atLocation:(id)a1;
 - (void)replaceContentsInRange:(id)a0 withAttributedString:(id)a1;
 - (void)replaceContentsInRange:(id)a0 withTextElements:(id)a1;
-- (void)replaceTextContentManager:(id)a0;
+- (void)replaceTextContentManager:(id)a0 NS_SWIFT_NAME(replace(_:));
 - (void)setRenderingAttributes:(id)a0 forTextRange:(id)a1;
 - (id)textLayoutFragmentForLocation:(id)a0;
-- (id)textLayoutFragmentForPosition:(CGPoint)a0;
+- (id)textLayoutFragmentForPosition:(CGPoint)a0 NS_SWIFT_NAME(textLayoutFragment(for:));
 @end
 
 @interface NSTextLineFragment : NSObject <NSSecureCoding>
@@ -760,28 +760,28 @@
 
 @interface NSTextListElement : NSTextParagraph
 @property (readonly, strong) NSAttributedString *attributedString;
-@property (copy, readonly) NSArray *childElements;
+@property (copy, readonly) NSArray *childElements NS_SWIFT_NAME(children);
 @property (readonly, strong) NSAttributedString *contents;
 @property (readonly, strong) NSDictionary *markerAttributes;
 @property (readonly, weak) NSTextListElement *parentElement;
 @property (readonly, strong) NSTextList *textList;
-+ (id)textListElementWithChildElements:(id)a0 textList:(id)a1 nestingLevel:(NSInteger)a2;
-+ (id)textListElementWithContents:(id)a0 markerAttributes:(id)a1 textList:(id)a2 childElements:(id)a3;
-- (id)initWithParentElement:(id)a0 textList:(id)a1 contents:(id)a2 markerAttributes:(id)a3 childElements:(id)a4;
++ (id)textListElementWithChildElements:(id)a0 textList:(id)a1 nestingLevel:(NSInteger)a2 NS_SWIFT_NAME(init(children:textList:nestingLevel:));
++ (id)textListElementWithContents:(id)a0 markerAttributes:(id)a1 textList:(id)a2 childElements:(id)a3 NS_SWIFT_NAME(init(contents:markerAttributes:textList:children:));
+- (id)initWithParentElement:(id)a0 textList:(id)a1 contents:(id)a2 markerAttributes:(id)a3 childElements:(id)a4 NS_SWIFT_NAME(init(parent:textList:contents:markerAttributes:children:));
 @end
 
 @interface NSTextRange : NSObject
 @property (readonly, getter=isEmpty) BOOL empty;
 @property (readonly, strong) id<NSTextLocation> endLocation NS_SWIFT_NAME(endLocation);
 @property (readonly, strong) id<NSTextLocation> location NS_SWIFT_NAME(location);
-- (BOOL)containsLocation:(id)a0;
-- (BOOL)containsRange:(id)a0;
-- (id)initWithLocation:(id)a0;
+- (BOOL)containsLocation:(id)a0 NS_SWIFT_NAME(contains(_:));
+- (BOOL)containsRange:(id)a0 NS_SWIFT_NAME(contains(_:));
+- (id)initWithLocation:(id)a0 NS_SWIFT_NAME(init(location:));
 - (id)initWithLocation:(id)a0 endLocation:(id)a1;
-- (BOOL)intersectsWithTextRange:(id)a0;
+- (BOOL)intersectsWithTextRange:(id)a0 NS_SWIFT_NAME(intersects(_:));
 - (BOOL)isEqualToTextRange:(id)a0;
-- (id)textRangeByFormingUnionWithTextRange:(id)a0;
-- (id)textRangeByIntersectingWithTextRange:(id)a0;
+- (id)textRangeByFormingUnionWithTextRange:(id)a0 NS_SWIFT_NAME(union(_:));
+- (id)textRangeByIntersectingWithTextRange:(id)a0 NS_SWIFT_NAME(intersection(_:));
 @end
 
 @interface NSTextSelection : NSObject <NSSecureCoding>
@@ -794,10 +794,10 @@
 @property (readonly, getter=isTransient) BOOL transient;
 @property (copy) NSDictionary *typingAttributes;
 - (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithLocation:(id)a0 affinity:(NSInteger)a1;
-- (id)initWithRange:(id)a0 affinity:(NSInteger)a1 granularity:(NSInteger)a2;
-- (id)initWithRanges:(id)a0 affinity:(NSInteger)a1 granularity:(NSInteger)a2;
-- (id)textSelectionWithTextRanges:(id)a0;
+- (id)initWithLocation:(id)a0 affinity:(NSInteger)a1 NS_SWIFT_NAME(init(_:affinity:));
+- (id)initWithRange:(id)a0 affinity:(NSInteger)a1 granularity:(NSInteger)a2 NS_SWIFT_NAME(init(range:affinity:granularity:));
+- (id)initWithRanges:(id)a0 affinity:(NSInteger)a1 granularity:(NSInteger)a2 NS_SWIFT_NAME(init(_:affinity:granularity:));
+- (id)textSelectionWithTextRanges:(id)a0 NS_SWIFT_NAME(textSelection(_:));
 @end
 
 @interface NSTextSelectionNavigation : NSObject
@@ -809,9 +809,9 @@
 - (void)flushLayoutCache;
 - (id)initWithDataSource:(id)a0;
 - (id)resolvedInsertionLocationForTextSelection:(id)a0 writingDirection:(NSInteger)a1;
-- (id)textSelectionForSelectionGranularity:(NSInteger)a0 enclosingPoint:(CGPoint)a1 inContainerAtLocation:(id)a2;
-- (id)textSelectionForSelectionGranularity:(NSInteger)a0 enclosingTextSelection:(id)a1;
-- (id)textSelectionsInteractingAtPoint:(CGPoint)a0 inContainerAtLocation:(id)a1 anchors:(id)a2 modifiers:(NSUInteger)a3 selecting:(BOOL)a4 bounds:(CGRect)a5;
+- (id)textSelectionForSelectionGranularity:(NSInteger)a0 enclosingPoint:(CGPoint)a1 inContainerAtLocation:(id)a2 NS_SWIFT_NAME(textSelection(for:enclosing:inContainerAt:));
+- (id)textSelectionForSelectionGranularity:(NSInteger)a0 enclosingTextSelection:(id)a1 NS_SWIFT_NAME(textSelection(for:enclosing:));
+- (id)textSelectionsInteractingAtPoint:(CGPoint)a0 inContainerAtLocation:(id)a1 anchors:(id)a2 modifiers:(NSUInteger)a3 selecting:(BOOL)a4 bounds:(CGRect)a5 NS_SWIFT_NAME(textSelections(interactingAt:inContainerAt:anchors:modifiers:selecting:bounds:));
 @end
 
 @interface NSTextStorage : NSMutableAttributedString <NSSecureCoding>
