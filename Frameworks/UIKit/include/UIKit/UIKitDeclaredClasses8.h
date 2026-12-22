@@ -311,7 +311,6 @@ NS_REFINED_FOR_SWIFT @interface UIViewReservedRegionKind : NSObject <NSCopying>
 @end
 
 NS_SWIFT_NAME(UIWindowScene.ActivationAction) @interface UIWindowSceneActivationAction : UIAction
-@property (copy, nonatomic) NSString *title;
 + (id)actionWithIdentifier:(id)a0 alternateAction:(id)a1 configurationProvider:(void (^)(void))a2;
 @end
 

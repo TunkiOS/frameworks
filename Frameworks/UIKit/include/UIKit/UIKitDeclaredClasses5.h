@@ -131,9 +131,7 @@ NS_REFINED_FOR_SWIFT @interface UIOverlayArrangementViewProperties : NSObject <N
 @interface UIPasteControl : UIControl
 @property (nonatomic, readonly) UIPasteControlConfiguration *configuration;
 @property (nonatomic, weak) id<UIPasteConfigurationSupporting> target NS_SWIFT_NAME(target);
-- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithConfiguration:(id)a0;
-- (id)initWithFrame:(CGRect)a0;
 @end
 
 NS_SWIFT_NAME(UIPasteControl.Configuration) @interface UIPasteControlConfiguration : NSObject <NSSecureCoding>
@@ -307,7 +305,6 @@ NS_REFINED_FOR_SWIFT @interface UIPointerShape : NSObject <NSCopying>
 @property (copy, nonatomic) UIColor *backgroundColor;
 @property (nonatomic, strong) UIBarButtonItem *barButtonItem;
 @property (assign, nonatomic) BOOL canOverlapSourceViewRect;
-@property (nonatomic, weak) id<UIPopoverPresentationControllerDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (copy, nonatomic) NSArray *passthroughViews;
 @property (assign, nonatomic) NSUInteger permittedArrowDirections;
 @property (nonatomic, readwrite, strong) Class popoverBackgroundViewClass;

@@ -307,7 +307,6 @@ NS_REFINED_FOR_SWIFT @interface UICollectionViewCellRegistration : NSObject
 @property (assign, nonatomic) BOOL useLayoutToLayoutNavigationTransitions;
 - (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithCollectionViewLayout:(id)a0;
-- (id)initWithNibName:(id)a0 bundle:(id)a1;
 @end
 
 @interface UICollectionViewDiffableDataSource (UIKitDeclared)
@@ -444,7 +443,6 @@ NS_REFINED_FOR_SWIFT @interface UICollectionViewSupplementaryRegistration : NSOb
 @property (nonatomic, readonly) UICollectionViewLayout *currentLayout;
 @property (nonatomic, readonly) UICollectionViewLayout *nextLayout;
 @property (assign, nonatomic) double transitionProgress;
-- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithCurrentLayout:(id)a0 nextLayout:(id)a1;
 - (void)updateValue:(double)a0 forAnimatedKey:(id)a1;
 - (double)valueForAnimatedKey:(id)a0;

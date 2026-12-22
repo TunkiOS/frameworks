@@ -205,6 +205,15 @@ What the library must keep to:
   inherited and dimmed, `tintAdjustmentMode`, `multipleTouchEnabled`,
   `exclusiveTouch` (kept, not enforced), `UICoordinateSpace`, and interactions
   (`UIInteraction`, `addInteraction:`).
+- `tintColorDidChange` as the system's UIKit sends it: when a view's color or
+  adjustment mode changes to another value, to the view and the views below
+  that take that part from it; and when a view moves to a superview where the
+  view that sets either part is another one, to the views at and below it that
+  take that part from above, between `willMoveToSuperview:` and
+  `didMoveToSuperview`. Removal tells nobody. In some longer sequences the
+  system's choice also depends on where a view's tint came from before an
+  earlier removal, or on the colors themselves; those cases are not
+  reproduced.
 - Presentation: `UIPresentationController` with its default answers, custom
   presentation controllers and animators from a transitioning delegate (run
   at once with a transition context), `showViewController:sender:` and
@@ -474,6 +483,10 @@ The stub policy:
   `CLBodyIdentifiable`, `CMBodyIdentifiable` and `UICoordinateSpace` are not
   adopted (the first two belong to other frameworks, and the scan has no
   definition of the last).
+- A member the SDK declares again on a subclass gets no stub when a
+  hand-written superclass declares it, so the subclass inherits the behavior
+  (a `UISearchBar`'s `tintColor`, a `UILabel`'s `userInteractionEnabled`,
+  the initializers of `UIPasteControl` and the controllers).
 - `NSCoding` is adopted that way too, so archives are not read: a Swift
   subclass of `UIView` or `UIViewController` that has its own initializers must
   provide `init(coder:)`, as with the system's UIKit.

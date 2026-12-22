@@ -958,6 +958,13 @@ proto_decl = {}
 unsupported = []
 
 
+def inherited_by_hand(n, sign, sel):
+    """Whether a hand-written class above this one declares the method. The
+    SDK often declares a member again on a subclass; a stub there would hide
+    the behavior the subclass inherits."""
+    return any(f"method {sign}[{a} {sel}]" in have for a in ancestors(n)[1:])
+
+
 def build_class(name, entry):
     ms = members.get(name, {"methods": {}, "props": {}})
     iface = []
@@ -968,6 +975,14 @@ def build_class(name, entry):
     for (sign, pname), p in sorted(ms["props"].items()):
         if f"method {sign}[{name} {p['getter']}]" in have:
             skipped.append(f"property {sign}[{name} {pname}] (the hand-written header has the method)")
+            continue
+        setter = p.get("setter")
+        if inherited_by_hand(name, sign, p["getter"]) and (
+                "readonly" in p.get("attributes", []) or not setter or inherited_by_hand(name, sign, setter)):
+            skipped.append(f"property {sign}[{name} {pname}] (a hand-written superclass has it)")
+            covered.add((sign, p["getter"]))
+            if setter:
+                covered.add((sign, setter))
             continue
         try:
             decl, sign2, t, flags, getter, setter = emit_property(name, pname, p, False, category)
@@ -986,6 +1001,9 @@ def build_class(name, entry):
         # a new class's properties synthesize their own storage
     for (sign, sel), m in sorted(ms["methods"].items()):
         if (sign, sel) in covered:
+            continue
+        if inherited_by_hand(name, sign, sel):
+            skipped.append(f"method {sign}[{name} {sel}] (a hand-written superclass has it)")
             continue
         try:
             ret, args = method_parts(sign, sel, m)

@@ -477,15 +477,6 @@ extension UIView {
         objc_setAssociatedObject(self, &appearanceRecordKey, record, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
         return record
     }
-
-    /// Calls `tintColorDidChange` on the view and on each view under it that takes its tint from above.
-    @nonobjc func tintChanged() {
-        tintColorDidChange()
-        for subview in subviews {
-            let own = subview.appearanceRecord
-            if own.tint == nil || own.tintMode == .automatic { subview.tintChanged() }
-        }
-    }
 }
 
 @objc(UIViewAppearanceCore) @implementation
@@ -522,8 +513,10 @@ extension UIView {
             return UIColor(white: CGFloat(dimmed.white), alpha: CGFloat(dimmed.alpha))
         }
         set {
+            let old = appearanceRecord.tint
             appearanceRecord.tint = newValue
-            tintChanged()
+            // Observed: setting a color equal to the one set, or nil where none is, tells nobody.
+            if old != newValue { tintChanged(.color) }
         }
     }
 
@@ -538,8 +531,9 @@ extension UIView {
             return .normal
         }
         set {
+            let old = appearanceRecord.tintMode
             appearanceRecord.tintMode = newValue
-            tintChanged()
+            if old != newValue { tintChanged(.mode) }
         }
     }
 

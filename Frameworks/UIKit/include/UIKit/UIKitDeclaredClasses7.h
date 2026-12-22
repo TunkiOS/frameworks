@@ -115,7 +115,6 @@ NS_REFINED_FOR_SWIFT @interface UITabSidebarScrollTarget : NSObject
 
 @interface UITableViewController (UIKitDeclared)
 - (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithNibName:(id)a0 bundle:(id)a1;
 @end
 
 @interface UITableViewPlaceholder : NSObject
@@ -237,7 +236,6 @@ NS_REFINED_FOR_SWIFT @interface UITabSidebarScrollTarget : NSObject
 @property (copy, nonatomic, readonly) UITextFormattingViewControllerConfiguration *configuration;
 @property (nonatomic, weak) id<UITextFormattingViewControllerDelegate> delegate NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(delegate);
 @property (copy, nonatomic) UITextFormattingViewControllerFormattingDescriptor *formattingDescriptor NS_REFINED_FOR_SWIFT;
-- (id)init;
 - (id)initWithConfiguration:(id)a0;
 @end
 
@@ -525,7 +523,6 @@ NS_REFINED_FOR_SWIFT @interface UITraitTabAccessoryEnvironment : NSObject <UINSI
 @end
 
 @interface UIVideoEditorController : UINavigationController
-@property (assign, nonatomic) id<UINavigationControllerDelegate, UIVideoEditorControllerDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (nonatomic) double videoMaximumDuration;
 @property (copy, nonatomic) NSString *videoPath;
 @property (nonatomic) NSInteger videoQuality;

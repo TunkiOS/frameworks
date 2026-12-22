@@ -525,7 +525,6 @@ NS_SWIFT_NAME(UIActivityViewController.CollaborationModeRestriction) @interface 
 - (id)buttonTitleAtIndex:(NSInteger)a0;
 - (void)dismissWithClickedButtonIndex:(NSInteger)a0 animated:(BOOL)a1;
 - (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithFrame:(CGRect)a0;
 - (id)initWithTitle:(id)a0 message:(id)a1 delegate:(id)a2 cancelButtonTitle:(id)a3 otherButtonTitles:(id)a4;
 - (void)show;
 - (id)textFieldAtIndex:(NSInteger)a0;
@@ -556,7 +555,6 @@ NS_REFINED_FOR_SWIFT @interface UIArrangement : NSObject <NSCopying>
 @end
 
 @interface UIArrangementViewController : UIViewController
-- (id)init;
 - (NSInteger)placementForViewController:(id)a0 NS_REFINED_FOR_SWIFT;
 - (void)setViewController:(id)a0 forPlacement:(NSInteger)a1 NS_REFINED_FOR_SWIFT;
 - (void)setViewController:(id)a0 forPlacement:(NSInteger)a1 animated:(BOOL)a2 NS_REFINED_FOR_SWIFT;
