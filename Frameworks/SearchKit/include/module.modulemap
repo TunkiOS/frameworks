@@ -1,0 +1,5 @@
+module SearchKit {
+    umbrella header "SearchKit/SearchKit.h"
+    export *
+    module * { export * }
+}
