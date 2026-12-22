@@ -1,24 +1,53 @@
 # Metal
 
-## Behavioral specification
+[Metal](https://developer.apple.com/documentation/metal), whose devices are those of the platform library's Metal extension.
+The descriptors work without one. Without the library, or on a machine it finds no device on, there is no default device.
 
-Use the public SDK declarations for [Metal](https://developer.apple.com/documentation/metal) and the TunkiPlatform Metal extension. A device factory returns a retained Objective-C object, or nil if the platform cannot initialize one. A device binds one operations table for its lifetime. Child objects retain their parent device. Creation transfers one handle to the wrapper. A failed allocation returns nil. A shared buffer exposes exactly its byte length and CPU address. Library creation reads the bundle's default.metallib and looks up functions by name.
+## How it is made
 
-Queues create command buffers. A command buffer records commands against its own device only. The encoder transfers ownership on endEncoding and releases an unfinished handle on destruction. Completion handlers keep the command buffer alive until the provider calls back. Failed submissions report error status 5 without retry. Render descriptors copy Metal enum values into fixed-width PAL fields. Index offsets are bytes. Only a successfully completed frame may present.
+- `include/Metal` declares what the SDK does, and `Metal.apinotes` gives it the same names in Swift.
+- `Private/Sources/MetalPrivate` has what needs no Objective-C: the sizes of pixel formats, textures and function constants,
+  what feature sets stand for, sample positions, and the values that events wait for. It builds and is tested on Linux.
+- `Sources/*Descriptors.m`, `Rasterization.m` and `Tensors.m` are the classes that only keep values. `Values.m` copies,
+  compares and resets them.
+- `Sources/Platform.m`, `Device.m`, `Resources.m`, `Libraries.m`, `Commands.m`, `Encoders.m` and `Events.m` are the objects of a
+  device, over the operations in `TKPMetal.h`.
 
-## Building and tests
+## How a device behaves
 
-Set TKP_ROOT to the tunki-platform source directory and TKP_LIB to the build directory containing libTunkiPlatform.dylib. Run ./build.sh to produce build/Metal.framework, then Tests/run.sh. The framework uses the system install name and requires the PAL on the runtime search path. The test compiles an Objective-C client against SDK declarations and uses a deterministic PAL fixture. It prefixes the descriptor class names only in the fixture to prevent collisions with Apple's loaded classes. It checks handle cleanup, buffer bounds, render and blit encoding, submission errors, callbacks and presentation. For a staged install use CMake 3.25 or later with Ninja and a Darwin toolchain. The Swift compiler and PAL must target the same architecture.
+- An object keeps its device, and releases its handle in the platform library when it goes. Ending an encoder uses up its handle.
+- What a command buffer is given stays until its work is done. Its handlers are then called once, and drawables are presented
+  only if the work succeeded. If the platform library refuses a buffer, it has the status `error` and says why.
+- An operation that fails writes a line in the log, once for each reason. So does one that is missing: it returns nothing, and an
+  error if it can.
+
+## What is not here
+
+- Compiling source: only compiled libraries work, those that the platform library reads.
+- Metal 4's queues, compilers and argument tables, ray tracing, mesh and tile functions, tessellation, indirect command buffers,
+  binary archives, dynamic libraries, function tables, counters, sparse textures, residency sets, tensors on a device, and
+  files that a device loads. Their descriptors work.
+- Capturing for a debugger, and certificates of devices, of which there are none.
+
+These work, but not as fully as they could:
+
+- `encodeWaitForEvent:value:` doesn't hold the work back. An event gets its value when the whole command buffer is done.
+- Heaps only count what is made from them: each resource has memory of its own.
+- A buffer over a program's memory is a copy of it.
+- A texture over an `IOSurface` is a copy too: it takes the pixels when it is made, and gives them back when a pass or a copy
+  into it is done.
+- Textures' channels are read in their own order, whatever the swizzle says.
+- Of several viewports or scissor rectangles, the first is used. Vertices are never amplified, and depth is always clipped.
+- Handles of shared events and textures work only in the program that made them.
+- Exports that no public header declares are missing.
+
+## Checking
+
+The tests run over a platform library that is a mock, `Tests/MockPlatform.c`. No real device has been tried.
 
 ```sh
-cmake -S . -B build/cmake -G Ninja
-cmake --build build/cmake
-ctest --test-dir build/cmake --output-on-failure
-cmake --install build/cmake --prefix "$PWD/build/stage"
+swift test --filter MetalPrivateTests
+TEST_ON_MACOS=1 Scripts/test-implemented-framework.sh Metal
+FRAMEWORK_TARGET=arm64-apple-macos26.0 Scripts/build-implemented-framework.sh Metal .build/scaffolds/Metal
+Scripts/check-scaffold.py Metal
 ```
-
-The staged bundle belongs in a target runtime image. Do not replace the host system framework. The standalone CMake build does not modify the distribution packaging.
-
-## Compatibility limits
-
-Exported C entry points are MTLCreateSystemDefaultDevice and MTLCopyAllDevices. Exported Objective-C classes are MTLVertexDescriptor, MTLDepthStencilDescriptor, MTLTextureDescriptor, MTLRenderPassDescriptor and MTLRenderPipelineDescriptor, each with partial selector coverage. The SDK overlay check covers Swift names only. All other Metal C functions, constants, classes and Swift overlay APIs remain missing. The wrapper objects do not yet declare full Metal protocol conformance. Compute, argument buffers, heaps, shader compilation from source, advanced render state, complete texture transfers, events, counters and ray tracing are outside the implemented subset. Only precompiled default libraries are handled. Texture transfers currently cover 2D images. The host still needs compatible MetalKit and QuartzCore implementations. A full application launch with this framework remains unverified.
