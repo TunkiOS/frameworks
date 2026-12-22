@@ -1,0 +1,5 @@
+module WebKit {
+    umbrella header "WebKit/WebKit.h"
+    export *
+    module * { export * }
+}

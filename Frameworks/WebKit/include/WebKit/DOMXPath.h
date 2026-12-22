@@ -1,0 +1,9 @@
+#pragma once
+#include <os/availability.h>
+#import <WebKit/DOMCore.h>
+#import <WebKit/DOMDocument.h>
+#import <WebKit/DOMObject.h>
+#import <WebKit/DOMXPathException.h>
+#import <WebKit/DOMXPathExpression.h>
+#import <WebKit/DOMXPathNSResolver.h>
+#import <WebKit/DOMXPathResult.h>
