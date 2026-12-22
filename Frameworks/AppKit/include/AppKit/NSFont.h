@@ -146,12 +146,53 @@ NS_SWIFT_UI_ACTOR
 - (NSFont *)screenFontWithRenderingMode:(NSFontRenderingMode)renderingMode;
 /// The antialiased rendering mode.
 @property (readonly) NSFontRenderingMode renderingMode;
+/// Sets the font the user chose for documents, which userFontOfSize: gives afterwards; nil goes back to the standard one.
++ (void)setUserFont:(nullable NSFont *)font NS_SWIFT_NAME(setUser(_:));
+/// Sets the fixed-width font the user chose, which userFixedPitchFontOfSize: gives afterwards; nil goes back to the standard one.
++ (void)setUserFixedPitchFont:(nullable NSFont *)font NS_SWIFT_NAME(setUserFixedPitch(_:));
+/// The system font at the size and weight; the width is not applied here.
++ (NSFont *)systemFontOfSize:(CGFloat)fontSize weight:(NSFontWeight)weight width:(NSFontWidth)width API_AVAILABLE(macos(13.0)) NS_SWIFT_NAME(systemFont(ofSize:weight:width:));
+/// The six numbers of the font's matrix: the size on the diagonal, unless the font was made with a matrix of its own.
+@property (readonly) const CGFloat *matrix NS_RETURNS_INNER_POINTER;
+/// The matrix the font was made with, or the identity for a font made at a size.
+@property (readonly, copy) NSAffineTransform *textTransform;
+/// How many glyphs the face has.
+@property (readonly) NSUInteger numberOfGlyphs;
+/// The 8-bit encoding the face's glyphs best match.
+@property (readonly) NSStringEncoding mostCompatibleStringEncoding;
+/// The rectangle around the glyph.
+- (NSRect)boundingRectForCGGlyph:(CGGlyph)glyph API_AVAILABLE(macos(10.13));
+/// How far the glyph moves the pen.
+- (NSSize)advancementForCGGlyph:(CGGlyph)glyph API_AVAILABLE(macos(10.13));
+/// The rectangles around each of the glyphs.
+- (void)getBoundingRects:(NSRectArray)bounds forCGGlyphs:(const CGGlyph *)glyphs count:(NSUInteger)glyphCount API_AVAILABLE(macos(10.13));
+/// How far each of the glyphs moves the pen.
+- (void)getAdvancements:(NSSizeArray)advancements forCGGlyphs:(const CGGlyph *)glyphs count:(NSUInteger)glyphCount API_AVAILABLE(macos(10.13));
+/// The font for vertical text; here the font itself.
+@property (readonly, copy) NSFont *verticalFont API_AVAILABLE(macos(10.7)) NS_SWIFT_NAME(vertical);
+/// Whether the font lays glyphs out vertically; never here.
+@property (getter=isVertical, readonly) BOOL vertical API_AVAILABLE(macos(10.7));
+/// The glyph with the name in the face, or 0.
+- (NSGlyph)glyphWithName:(NSString *)name;
+/// The rectangles around each of the glyphs.
+- (void)getBoundingRects:(NSRectArray)bounds forGlyphs:(const NSGlyph *)glyphs count:(NSUInteger)glyphCount;
+/// How far each of the glyphs moves the pen.
+- (void)getAdvancements:(NSSizeArray)advancements forGlyphs:(const NSGlyph *)glyphs count:(NSUInteger)glyphCount;
+/// How far each glyph moves the pen, the glyphs packed as 16-bit numbers in the machine's byte order; the length is in bytes.
+- (void)getAdvancements:(NSSizeArray)advancements forPackedGlyphs:(const void *)packedGlyphs length:(NSUInteger)length;
 /// The system font at the size and weight of a text style; other styles get the standard size.
 + (NSFont *)preferredFontForTextStyle:(NSFontTextStyle)style options:(NSDictionary<NSFontTextStyleOptionKey, id> *)options NS_SWIFT_NAME(preferredFont(forTextStyle:options:));
 /// Reads a font archived by name and size (NSName, NSSize); the system font when the name is not known.
 - (nullable instancetype)initWithCoder:(NSCoder *)coder;
 /// Archives the font's name and size, as NSName, NSSize and NSfFlags.
 - (void)encodeWithCoder:(NSCoder *)coder;
+@end
+
+/// Factories written in Objective-C so that Swift sees them as initializers, as it does the system's.
+@interface NSFont (NSFontFactories)
+/// The known font with the name, under the matrix: a matrix that only scales gives the font at that size; any other
+/// keeps the matrix, the size taken from its vertical scale.
++ (nullable NSFont *)fontWithName:(NSString *)fontName matrix:(const CGFloat *)fontMatrix;
 @end
 
 NS_ASSUME_NONNULL_END
