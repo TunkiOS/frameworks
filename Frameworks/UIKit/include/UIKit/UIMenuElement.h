@@ -23,6 +23,16 @@ typedef NS_OPTIONS(NSUInteger, UIMenuElementAttributes) {
     UIMenuElementAttributesKeepsMenuPresented API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(watchos) = 1 << 3
 } API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIMenuElement.Attributes);
 
+/// Whether holding down a menu element's keys performs it again and again.
+typedef NS_ENUM(NSInteger, UIMenuElementRepeatBehavior) {
+    /// The menu decides.
+    UIMenuElementRepeatBehaviorAutomatic = 0,
+    /// The element repeats.
+    UIMenuElementRepeatBehaviorRepeatable,
+    /// The element is performed once.
+    UIMenuElementRepeatBehaviorNonRepeatable,
+} API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIMenuElement.RepeatBehavior);
+
 /// Whether a menu element shows its image.
 typedef NS_ENUM(NSInteger, UIMenuElementImageVisibility) {
     /// The menu decides.
