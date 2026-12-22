@@ -5,7 +5,11 @@
 #import <GameKit/GKLeaderboard.h>
 #import <GameKit/GKReleaseState.h>
 
+#if TARGET_OS_OSX
 @class NSImage;
+#else
+@class UIImage;
+#endif
 
 #ifdef __cplusplus
 extern "C" {
@@ -21,7 +25,11 @@ API_AVAILABLE(ios(26.0), macos(26.0), tvos(26.0), visionos(26.0), watchos(26.0))
 @property (readonly, nonatomic) BOOL isRepeatable;
 @property (readonly, nonatomic, strong, nullable) GKLeaderboard *leaderboard;
 @property (readonly, nonatomic) GKReleaseState releaseState;
+#if TARGET_OS_OSX
 - (void)loadImageWithCompletionHandler:(nonnull void (^)(NSImage * _Nullable_result __strong, NSError * _Nullable))completionHandler __attribute__((swift_async_name("getter:image()")));
+#else
+- (void)loadImageWithCompletionHandler:(nonnull void (^)(UIImage * _Nullable_result __strong, NSError * _Nullable))completionHandler __attribute__((swift_async_name("getter:image()")));
+#endif
 @end
 
 API_AVAILABLE(ios(26.0), macos(26.0), tvos(26.0), watchos(26.0), visionos(26.0))
