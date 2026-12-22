@@ -1,0 +1,5 @@
+module _LocationEssentials {
+    umbrella "_LocationEssentials"
+    export *
+    module * { export * }
+}
