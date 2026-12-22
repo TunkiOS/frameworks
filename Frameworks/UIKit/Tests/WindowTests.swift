@@ -47,7 +47,7 @@ func runWindowTests() {
     // Windows start hidden, and are shown and made key by makeKeyAndVisible.
     let first = KeyWatcher(frame: CGRect(x: 0, y: 0, width: 200, height: 200))
     let second = KeyWatcher(frame: CGRect(x: 0, y: 0, width: 200, height: 200))
-    check(first.isHidden && !first.isKeyWindow && first.windowLevel == 0, "a new window is hidden, not key, at level zero")
+    check(first.isHidden && !first.isKeyWindow && first.windowLevel.rawValue == 0, "a new window is hidden, not key, at level zero")
     first.makeKeyAndVisible()
     check(!first.isHidden && first.isKeyWindow && first.log == ["become"], "makeKeyAndVisible shows it and makes it key")
     second.makeKeyAndVisible()
@@ -56,8 +56,8 @@ func runWindowTests() {
     check(first.isKeyWindow && !second.isKeyWindow, "makeKeyWindow takes the key back")
     first.makeKeyWindow()
     check(first.log == ["become", "resign", "become"], "making the key window key again changes nothing")
-    first.windowLevel = 1000
-    check(first.windowLevel == 1000, "the level reads back")
+    first.windowLevel = UIWindow.Level(rawValue: 1000)
+    check(first.windowLevel.rawValue == 1000, "the level reads back")
 
     // Event routing.
     let win = UIWindow(frame: CGRect(x: 0, y: 0, width: 300, height: 300))
