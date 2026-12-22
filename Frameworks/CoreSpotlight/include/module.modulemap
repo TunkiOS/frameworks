@@ -1,0 +1,5 @@
+module CoreSpotlight {
+    umbrella header "CoreSpotlight/CoreSpotlight.h"
+    export *
+    module * { export * }
+}
