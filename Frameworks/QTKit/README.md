@@ -19,6 +19,10 @@ its headers. This one is built for x86_64 and arm64, with headers of its own.
 - Movies, tracks and media (`QTMovie`, `QTTrack`, `QTMedia`): opening files, addresses and
   memory, playing with sound, editing, chapters, metadata, pictures at any time, and saving
   as QuickTime, MPEG-4, 3GPP, AVI, WAVE and AIFF-C files.
+- The movie view (`QTMovieView`): drawing, the controller bar with its buttons, playing,
+  selecting and editing with the mouse, keys, menus and pasteboard, undo, bindings and
+  archiving, those of nib files from Mac OS X 10.3 to 10.5 too.
+- The movie layer (`QTMovieLayer`).
 
 The logic is in `QTKitPrivate`, which builds and is tested on Linux.
 
@@ -38,8 +42,7 @@ QTKit out and need none of it.
 
 ## What does not
 
-- **The movie view and layer, export sessions, compression options and the modernizer** are
-  declared, and each member stops the program when it is called. They are in `Sources/*Placeholders.m`.
+- **Export sessions, compression options and the modernizer** are declared, and each member stops the program when it is called. They are in `Sources/*Placeholders.m`.
 - **Capture** (`QTCapture…`) is the same, and is not planned.
 - **Exports without a declaration**: 311 symbols and 30 classes that the system's library
   exports but no header declares, in `Sources/Undeclared.m`. The constants have the values
@@ -61,6 +64,13 @@ Of movies, these are left out, or are not as they were in QuickTime:
 - `QTMoviePlaysAllFramesAttribute`, `QTMovieAutoAlternatesAttribute` and
   `QTMovieIsActiveAttribute` are remembered and change nothing.
 
+Of the movie view, these are left out:
+
+- The buttons for QuickTime VR (back, hot spots, translate and zoom) and the custom button can be
+  shown, and do nothing.
+- Movies aren't dragged to or from the view.
+- The view doesn't take part in text input or accessibility beyond what any `NSView` does.
+
 ## Choices
 
 Where nothing says what a function does, and the system's no longer answers:
@@ -75,6 +85,15 @@ Where nothing says what a function does, and the system's no longer answers:
 - `movieFileTypes:` lists the files the engine opens, not all those QuickTime did.
 - An archived movie is the file it would be saved as.
 - `dataRefData` of a reference to memory is that memory's contents.
+- `controllerBarHeight` is 16, and 0 while the bar is hidden.
+- An edit needs both the movie and the view to be editable. Only a movie that isn't raises the
+  exception. In a view that isn't, edits do nothing.
+- `delete:` puts what it deletes on the pasteboard, as its documentation says.
+- What is pasted, added or replaced is selected after, and trimming selects nothing.
+- `addScaled:` with nothing selected does what `add:` does.
+- While the playhead is held the movie stops, and it plays on when it is let go.
+- A movie layer made with a movie plays it from its start at once, as its documentation says.
+  One that is given a movie with `setMovie:` leaves it as it is.
 
 ## Checking
 
@@ -86,5 +105,5 @@ Scripts/check-framework-exports.sh QTKit .build/qtkit-x86_64/QTKit.framework
 ```
 
 `test-qtkit.sh` runs the same checks on the system's library, for what that one still
-answers. It makes its own movies. The last command compares the exported symbols with the SDK's stub: none are
-missing and none are extra.
+answers. It makes its own movies, and shows nothing on screen. The last command compares the
+exported symbols with the SDK's stub: none are missing and none are extra.
