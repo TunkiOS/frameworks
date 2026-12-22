@@ -1,0 +1,11 @@
+AE
+CFNetwork
+CarbonCore
+CoreFoundation
+DictionaryServices
+FSEvents
+LaunchServices
+Metadata
+OSServices
+SearchKit
+SharedFileList
