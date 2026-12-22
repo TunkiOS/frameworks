@@ -17,24 +17,31 @@ import UIKit
 @objc @implementation
 extension SKAudioNode {
     /// The engine node that holds the sound's state.
-    @nonobjc final private var audio: SpriteGraph.AudioNode { engineNode as! SpriteGraph.AudioNode }
-    /// Makes the engine node for a sound the output finds by this name.
-    @nonobjc final private func install(sound name: String) {
-        let node = SpriteGraph.AudioNode(fileNamed: name)
-        // A sound is heard from the whole scene until the app asks for positional audio.
-        node.isPositional = false
+    @nonobjc final var engineAudio: SpriteGraph.AudioNode { engineNode as! SpriteGraph.AudioNode }
+    /// The player node made for a sound file, which the scene's output feeds from that file.
+    @nonobjc final var filePlayer: AVAudioPlayerNode?
+    /// Makes the engine node for a sound the output finds by this name and, when there is a
+    /// name, the player node the sound plays through.
+    @nonobjc final private func install(sound name: String?) {
+        let node = SpriteGraph.AudioNode(fileNamed: name ?? "")
         node.retainedOwner = self
         engineNode = node
+        if name != nil {
+            let player = AVAudioPlayerNode()
+            filePlayer = player
+            avAudioNode = player
+        }
     }
-    /// Makes a node around an audio engine node; the engine node is kept but not yet played.
+    /// Makes a node that plays through an audio engine node; an `AVAudioPlayerNode` is started and
+    /// paused with the node, and any node takes the node's volume, pan, rate and place.
     @objc(initWithAVAudioNode:) init(avAudioNode node: AVAudioNode?) {
         super.init()
-        install(sound: "")
+        install(sound: nil)
         avAudioNode = node
     }
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init(coder: coder)
-        install(sound: "")
+        install(sound: nil)
     }
     /// Makes a node that plays a sound file from the app's resources.
     @objc(initWithFileNamed:) convenience init(fileNamed name: String) {
@@ -46,14 +53,15 @@ extension SKAudioNode {
         self.init()
         install(sound: SKMediaSources.shared.register(url: url))
     }
-    /// The audio engine node the node was made with, if any.
+    /// The audio engine node the sound plays through: a player node for a sound file, or the
+    /// node the app gave. The scene attaches it to its audio engine while the node is in it.
     var avAudioNode: AVAudioNode? = nil
     /// Whether the sound starts on its own and repeats once the node is in a scene.
-    var autoplayLooped: Bool { get { audio.autoplayLooped } set { audio.autoplayLooped = newValue } }
-    /// Whether the sound gets quieter and pans with its place relative to the scene's listener.
-    @objc(positional) var isPositional: Bool { @objc(isPositional) get { audio.isPositional } @objc(setPositional:) set { audio.isPositional = newValue } }
+    var autoplayLooped: Bool { get { engineAudio.autoplayLooped } set { engineAudio.autoplayLooped = newValue } }
+    /// Whether the sound is placed at the node's position in the scene, heard from the scene's listener.
+    @objc(positional) var isPositional: Bool { @objc(isPositional) get { engineAudio.isPositional } @objc(setPositional:) set { engineAudio.isPositional = newValue } }
     @objc(init) public required override init() {
         super.init()
-        install(sound: "")
+        install(sound: nil)
     }
 }
