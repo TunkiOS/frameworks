@@ -210,12 +210,16 @@ jobs:
           Scripts/test-coregraphics-gradients.sh
           Scripts/test-coregraphics-images.sh
 
-      # Core Text's engine is over Homebrew's font libraries, which are for macOS.
+      # Core Text's engine is over Homebrew's font libraries, which are for macOS. It is over
+      # the SDK's CoreGraphics too, whose fonts this repository's doesn't have, so it is built
+      # in a directory without this repository's.
       - name: Build CoreText
         if: startsWith(matrix.artifact, 'macos-')
         env:
           FRAMEWORK_TARGET: ${{ matrix.target }}
-        run: Scripts/build-implemented-framework.sh CoreText .build/swift-runtime/${{ matrix.artifact }}
+        run: |
+          Scripts/build-implemented-framework.sh CoreText .build/coretext/${{ matrix.artifact }}
+          cp -R .build/coretext/${{ matrix.artifact }}/*.framework .build/swift-runtime/${{ matrix.artifact }}/
 
       - name: Test CoreText
         if: matrix.artifact == 'macos-arm64'
@@ -258,11 +262,14 @@ jobs:
         if: matrix.artifact == 'macos-arm64'
         run: swift test --filter HIToolboxPrivateTests
 
+      # HIToolbox is over the SDK's CoreGraphics, as Core Text is.
       - name: Build HIToolbox
         if: startsWith(matrix.artifact, 'macos-')
         env:
           FRAMEWORK_TARGET: ${{ matrix.target }}
-        run: Scripts/build-implemented-framework.sh HIToolbox .build/swift-runtime/${{ matrix.artifact }}
+        run: |
+          Scripts/build-implemented-framework.sh HIToolbox .build/hitoolbox/${{ matrix.artifact }}
+          cp -R .build/hitoolbox/${{ matrix.artifact }}/*.framework .build/swift-runtime/${{ matrix.artifact }}/
 
       - name: Test HIToolbox event ABI
         if: matrix.artifact == 'macos-arm64'
