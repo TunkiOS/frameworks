@@ -2,7 +2,11 @@
 #include <os/availability.h>
 #import <TargetConditionals.h>
 #import <simd/simd.h>
+#if TARGET_OS_OSX
 #import <Cocoa/Cocoa.h>
+#else
+#import <UIKit/UIKit.h>
+#endif
 #import <Metal/Metal.h>
 #import <MetalKit/MetalKit.h>
 #import <SpriteKit/SpriteKit.h>
