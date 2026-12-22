@@ -1,0 +1,5 @@
+module AddressBook {
+    umbrella "AddressBook"
+    export *
+    module * { export * }
+}
