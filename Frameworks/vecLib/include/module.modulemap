@@ -1,0 +1,5 @@
+module vecLib {
+    umbrella "vecLib"
+    export *
+    module * { export * }
+}
