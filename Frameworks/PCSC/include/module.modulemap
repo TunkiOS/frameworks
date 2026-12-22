@@ -1,0 +1,5 @@
+module PCSC {
+    umbrella header "PCSC/PCSC.h"
+    export *
+    module * { export * }
+}
