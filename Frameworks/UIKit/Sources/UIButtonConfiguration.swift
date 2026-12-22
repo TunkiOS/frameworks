@@ -89,7 +89,7 @@ extension __UIButtonConfiguration {
             record.background.backgroundColor = base
         } else {
             let role = record.style.backgroundRole(enabled: enabled, highlighted: highlighted)
-            record.background.backgroundColor = ButtonConfigurationRecord.color(for: role, tint: ControlDrawing.accent)
+            record.background.backgroundColor = ButtonConfigurationRecord.color(for: role, tint: button.tintColor)
         }
         return copy
     }
