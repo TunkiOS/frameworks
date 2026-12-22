@@ -107,6 +107,14 @@ runTypesetterTests()
 runTextViewCommandTests()
 runFontMoreTests()
 runSpellCheckerMoreTests()
+runImageServicesTests()
+runDeprecatedServicesTests()
+runSharingServicesTests()
+runOpenGLServicesTests()
+runDocumentServicesTests()
+runGraphicsServicesTests()
+runPrintingServicesTests()
+runPasteboardServicesTests()
 // Speaking loads the system's speech stack, which brings the system's own
 // AppKit and its categories on Foundation classes in with it, so it runs
 // after everything that would see them.
@@ -120,6 +128,7 @@ runBrowserTests()
 runListControlTests()
 runRuleEditorTests()
 runSpeechTests()
+runPersistentDocumentTests()
 runAppSettingsTests()
 if failures == 0 { print("ok") }
 exit(failures == 0 ? 0 : 1)

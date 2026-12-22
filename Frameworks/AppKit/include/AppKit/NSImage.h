@@ -29,7 +29,7 @@ NS_SWIFT_UI_ACTOR
 - (instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 /// Makes an image from a CoreGraphics image, shown at the size; the zero size means one point to a pixel.
 - (instancetype)initWithCGImage:(CGImageRef)cgImage size:(NSSize)size NS_SWIFT_NAME(init(cgImage:size:));
-/// Makes an image of the bitmaps in image file data, sized as the first; nil if the data is not an image.
+/// Makes an image of the representations of image file data (bitmaps, a PDF or a PICT picture), sized as the first; nil if no registered class reads it.
 - (nullable instancetype)initWithData:(NSData *)data;
 /// Makes an image of the file at the path, or nil.
 - (nullable instancetype)initWithContentsOfFile:(NSString *)fileName;
@@ -97,7 +97,7 @@ NS_SWIFT_UI_ACTOR
 - (nullable NSImageRep *)bestRepresentationForRect:(NSRect)rect context:(nullable NSGraphicsContext *)referenceContext hints:(nullable NSDictionary<NSImageHintKey, id> *)hints;
 /// Draws the whole image into the rectangle.
 - (void)drawInRect:(NSRect)rect;
-/// The image itself: symbols are drawn as they come.
+/// A copy of the image that keeps the configuration; symbols are drawn as they come.
 - (nullable NSImage *)imageWithSymbolConfiguration:(NSImageSymbolConfiguration *)configuration;
 @end
 
@@ -157,6 +157,100 @@ NS_SWIFT_UI_ACTOR
 @interface NSBundle (NSBundleImageExtension)
 /// The image file of the name among the bundle's resources, or nil.
 - (nullable NSImage *)imageForResource:(NSImageName)name;
+/// The path of the image file of the name among the bundle's resources, or nil.
+- (nullable NSString *)pathForImageResource:(NSImageName)name NS_SWIFT_NAME(pathForImageResource(_:)) API_UNAVAILABLE(macCatalyst);
+/// The URL of the image file of the name among the bundle's resources, or nil.
+- (nullable NSURL *)URLForImageResource:(NSImageName)name NS_SWIFT_NAME(urlForImageResource(_:)) API_UNAVAILABLE(macCatalyst);
 @end
+
+@protocol NSImageDelegate;
+@class NSColor, NSLocale;
+
+/// The rest of an image: how its representations are chosen and drawn,
+/// how it stretches, and the types it is read and written as.
+@interface NSImage (NSImageServices)
+/// The color drawn behind the image's representations by drawRepresentation:inRect:; clear by default.
+@property (copy) NSColor *backgroundColor API_UNAVAILABLE(macCatalyst);
+/// Whether a PostScript representation is preferred when no resolution matches; no by default.
+@property BOOL usesEPSOnResolutionMismatch API_UNAVAILABLE(macCatalyst);
+/// Whether a representation's color matching weighs more than its resolution; yes by default.
+@property BOOL prefersColorMatch API_UNAVAILABLE(macCatalyst);
+/// Whether a representation of a multiple of the wanted resolution counts as matching; yes by default.
+@property BOOL matchesOnMultipleResolution API_UNAVAILABLE(macCatalyst);
+/// Whether a representation needs to fit only on its best axis; no by default.
+@property BOOL matchesOnlyOnBestFittingAxis API_UNAVAILABLE(macCatalyst);
+/// Fills the rectangle with the background color, then draws the representation into it.
+- (BOOL)drawRepresentation:(NSImageRep *)imageRep inRect:(NSRect)rect API_UNAVAILABLE(macCatalyst);
+/// Lets the image's cached drawing go; nothing is cached, so nothing changes.
+- (void)recache API_UNAVAILABLE(macCatalyst);
+/// Adds each representation in turn.
+- (void)addRepresentations:(NSArray<NSImageRep *> *)imageReps API_UNAVAILABLE(macCatalyst);
+/// The object told when the image cannot draw itself; kept weakly.
+@property (nullable, weak) id<NSImageDelegate> delegate API_UNAVAILABLE(macCatalyst);
+/// The uniform types of the registered representation classes.
+@property (class, readonly, copy) NSArray<NSString *> *imageTypes API_UNAVAILABLE(macCatalyst);
+/// The uniform types of the registered representation classes.
+@property (class, readonly, copy) NSArray<NSString *> *imageUnfilteredTypes API_UNAVAILABLE(macCatalyst);
+/// Whether a registered representation class can read the pasteboard.
++ (BOOL)canInitWithPasteboard:(NSPasteboard *)pasteboard API_UNAVAILABLE(macCatalyst);
+/// Whether the image covers any of the test rectangle when drawn into the destination rectangle: a pixel there that is not clear.
+- (BOOL)hitTestRect:(NSRect)testRectDestSpace withImageDestinationRect:(NSRect)imageRectDestSpace context:(nullable NSGraphicsContext *)context hints:(nullable NSDictionary<NSImageHintKey, id> *)hints flipped:(BOOL)flipped NS_SWIFT_NAME(hitTest(_:withDestinationRect:context:hints:flipped:)) API_UNAVAILABLE(macCatalyst);
+/// The scale a layer showing the image should use: the preferred one, at least 1.
+- (CGFloat)recommendedLayerContentsScale:(CGFloat)preferredContentsScale API_UNAVAILABLE(macCatalyst);
+/// What a layer shows for the image at the scale: a Core Graphics image drawn at that scale.
+- (id)layerContentsForContentsScale:(CGFloat)layerContentsScale API_UNAVAILABLE(macCatalyst);
+/// The edges that keep their size when the image is stretched; none by default.
+@property NSEdgeInsets capInsets API_UNAVAILABLE(macCatalyst);
+/// How the middle of the image fills a larger rectangle: stretched by default, or tiled.
+@property NSImageResizingMode resizingMode API_UNAVAILABLE(macCatalyst);
+/// The symbol configuration the image was made with; an empty one for other images.
+@property (readonly, copy) NSImageSymbolConfiguration *symbolConfiguration API_UNAVAILABLE(macCatalyst);
+/// The image for the locale: the image itself, as no representation is chosen by locale.
+- (NSImage *)imageWithLocale:(nullable NSLocale *)locale NS_SWIFT_NAME(withLocale(_:)) API_UNAVAILABLE(macCatalyst);
+/// The locale the image was asked for; nil, as no representation is chosen by locale.
+@property (readonly, nullable, copy) NSLocale *locale API_UNAVAILABLE(macCatalyst);
+/// The older pasteboard types of the registered representation classes.
++ (NSArray<NSPasteboardType> *)imageUnfilteredPasteboardTypes API_DEPRECATED("Use +imageUnfilteredTypes instead", macos(10.0, 10.10)) API_UNAVAILABLE(macCatalyst);
+/// The uniform types an image is read from.
++ (NSArray<NSPasteboardType> *)readableTypesForPasteboard:(NSPasteboard *)pasteboard API_UNAVAILABLE(macCatalyst);
+/// The image goes on a pasteboard as TIFF.
+- (NSArray<NSPasteboardType> *)writableTypesForPasteboard:(NSPasteboard *)pasteboard API_UNAVAILABLE(macCatalyst);
+/// The image as a TIFF file for the TIFF type, nil for any other.
+- (nullable id)pasteboardPropertyListForType:(NSPasteboardType)type API_UNAVAILABLE(macCatalyst);
+/// The uniform types an image is read from by an item provider.
+@property (class, readonly, copy) NSArray<NSString *> *readableTypeIdentifiersForItemProvider API_UNAVAILABLE(macCatalyst);
+/// The uniform types the image reader can write the image as.
+@property (class, readonly, copy) NSArray<NSString *> *writableTypeIdentifiersForItemProvider API_UNAVAILABLE(macCatalyst);
+/// Writes the image as a file of the type and gives the data to the handler.
+- (nullable NSProgress *)loadDataWithTypeIdentifier:(NSString *)typeIdentifier forItemProviderCompletionHandler:(void (^)(NSData * _Nullable data, NSError * _Nullable error))completionHandler API_UNAVAILABLE(macCatalyst);
+@end
+
+/// Making an image from a pasteboard, a URL, an icon or a symbol in a bundle,
+/// and the older ways to draw into one.
+@interface NSImage (NSImageReadingServices)
+/// The symbol of the name in the bundle's catalog (the main bundle's for nil), for a value from 0 to 1, or nil.
++ (nullable instancetype)imageWithSymbolName:(NSString *)name bundle:(nullable NSBundle *)bundle variableValue:(double)value API_UNAVAILABLE(macCatalyst);
+/// An image of the file at the URL, read now; an empty image when it cannot be read.
+- (instancetype)initByReferencingURL:(NSURL *)url NS_SWIFT_NAME(init(byReferencing:)) API_UNAVAILABLE(macCatalyst);
+/// An image of the pasteboard's image data, or of the image file it names; nil when it has neither.
+- (nullable instancetype)initWithPasteboard:(NSPasteboard *)pasteboard API_UNAVAILABLE(macCatalyst);
+/// An image of the data, as initWithData: makes it; the orientation the file records is not applied.
+- (nullable instancetype)initWithDataIgnoringOrientation:(NSData *)data API_UNAVAILABLE(macCatalyst);
+/// An image of the icon, drawn at the usual icon sizes.
+- (instancetype)initWithIconRef:(IconRef)iconRef API_DEPRECATED("Use -[NSWorkspace iconForFile:], -[NSWorkspace iconForFiles:], -[NSWorkspace iconForFileType:], or +[NSImage imageNamed:] instead.", macos(10.5, 11.0)) API_UNAVAILABLE(macCatalyst);
+/// An image of the pasteboard data of the type.
+- (nullable id)initWithPasteboardPropertyList:(id)propertyList ofType:(NSPasteboardType)type API_UNAVAILABLE(macCatalyst);
+/// An image of the data, or nil with an error when it is not an image.
++ (nullable instancetype)objectWithItemProviderData:(NSData *)data typeIdentifier:(NSString *)typeIdentifier error:(NSError **)outError API_UNAVAILABLE(macCatalyst);
+/// Starts drawing into the image, as lockFocus does.
+- (void)lockFocusOnRepresentation:(null_unspecified NSImageRep *)imageRepresentation API_DEPRECATED("Create an image using +[NSImage imageWithSize:flipped:drawingHandler:], and begin your custom drawing with -[NSImageRep drawInRect:] instead.", macos(10.0, 10.6)) API_UNAVAILABLE(macCatalyst);
+/// Does nothing: images are not loaded bit by bit.
+- (void)cancelIncrementalLoad API_DEPRECATED("This method does not perform any operation on 10.4 or later.", macos(10.0, 10.4)) API_UNAVAILABLE(macCatalyst);
+@end
+
+/// Draws a bar from a left or bottom cap, a middle that is tiled along it, and a right or top cap.
+extern void NSDrawThreePartImage(NSRect frame, NSImage * _Nullable startCap, NSImage * _Nullable centerFill, NSImage * _Nullable endCap, BOOL vertical, NSCompositingOperation op, CGFloat alphaFraction, BOOL flipped) API_UNAVAILABLE(macCatalyst);
+/// Draws a frame from four corners at their size, four edges tiled along the sides, and a middle tiled over the rest.
+extern void NSDrawNinePartImage(NSRect frame, NSImage * _Nullable topLeftCorner, NSImage * _Nullable topEdgeFill, NSImage * _Nullable topRightCorner, NSImage * _Nullable leftEdgeFill, NSImage * _Nullable centerFill, NSImage * _Nullable rightEdgeFill, NSImage * _Nullable bottomLeftCorner, NSImage * _Nullable bottomEdgeFill, NSImage * _Nullable bottomRightCorner, NSCompositingOperation op, CGFloat alphaFraction, BOOL flipped) API_UNAVAILABLE(macCatalyst);
 
 NS_ASSUME_NONNULL_END

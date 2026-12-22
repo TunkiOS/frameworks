@@ -70,4 +70,69 @@ NS_ASSUME_NONNULL_BEGIN
 
 @end
 
+/// Offering a CloudKit share through an item provider, for the collaboration service.
+@interface NSItemProvider (NSCloudKitSharing)
+/// Registers a share that is made only when asked for: the handler makes and saves it, then passes it on with its container.
+- (void)registerCloudKitShareWithPreparationHandler:(void (^)(void (^preparationCompletionHandler)(CKShare * _Nullable, CKContainer * _Nullable, NSError * _Nullable)))preparationHandler API_UNAVAILABLE(macCatalyst);
+/// Registers a share that is already saved, with its container.
+- (void)registerCloudKitShare:(CKShare *)share container:(CKContainer *)container API_UNAVAILABLE(macCatalyst);
+@end
+
+/// Where an item shown in a window is, for a service that animates it into its own view.
+@interface NSItemProvider (NSItemSourceInfo)
+/// The item's rectangle on screen; zero, as no source is recorded.
+@property (readonly) NSRect sourceFrame API_UNAVAILABLE(macCatalyst);
+/// The rectangle on screen the item is clipped to; zero, meaning not clipped.
+@property (readonly) NSRect containerFrame API_UNAVAILABLE(macCatalyst);
+/// The size the item is best shown at; zero, meaning the size of its source rectangle.
+@property (readonly) NSSize preferredPresentationSize API_UNAVAILABLE(macCatalyst);
+@end
+
+/// What to disable in the share picker: sending a copy or collaborating, and the alert that explains why when that mode is chosen.
+API_UNAVAILABLE(macCatalyst)
+NS_SWIFT_NAME(NSSharingServicePicker.CollaborationModeRestriction)
+@interface NSSharingCollaborationModeRestriction : NSObject <NSSecureCoding, NSCopying>
+/// The kind of sharing disabled.
+@property (readonly) NSSharingCollaborationMode disabledMode;
+/// The alert's title; nil when the mode is simply left out.
+@property (readonly, copy, nullable) NSString *alertTitle;
+/// The alert's message.
+@property (readonly, copy, nullable) NSString *alertMessage;
+/// The title of the button that closes the alert; "OK" unless another is given with an alert.
+@property (readonly, copy, nullable) NSString *alertDismissButtonTitle;
+/// The title of a second button that offers a way to fix the restriction.
+@property (readonly, copy, nullable) NSString *alertRecoverySuggestionButtonTitle;
+/// The URL the second button opens.
+@property (readonly, copy, nullable) NSURL *alertRecoverySuggestionButtonLaunchURL;
+/// Leaves the mode out of the picker, with no alert.
+- (instancetype)initWithDisabledMode:(NSSharingCollaborationMode)disabledMode;
+/// Shows the mode, but explains with an alert why it cannot be chosen.
+- (instancetype)initWithDisabledMode:(NSSharingCollaborationMode)disabledMode alertTitle:(NSString *)alertTitle alertMessage:(NSString *)alertMessage;
+/// As above, with a title for the button that closes the alert.
+- (instancetype)initWithDisabledMode:(NSSharingCollaborationMode)disabledMode alertTitle:(NSString *)alertTitle alertMessage:(NSString *)alertMessage alertDismissButtonTitle:(NSString *)alertDismissButtonTitle;
+/// As above, with a second button that opens the URL.
+- (instancetype)initWithDisabledMode:(NSSharingCollaborationMode)disabledMode alertTitle:(NSString *)alertTitle alertMessage:(NSString *)alertMessage alertDismissButtonTitle:(NSString *)alertDismissButtonTitle alertRecoverySuggestionButtonTitle:(NSString *)alertRecoverySuggestionButtonTitle alertRecoverySuggestionButtonLaunchURL:(NSURL *)alertRecoverySuggestionButtonLaunchURL;
+- (instancetype)init NS_UNAVAILABLE;
++ (instancetype)new NS_UNAVAILABLE;
+@end
+
+/// An item to share, with a title, image and icon to preview it by.
+API_UNAVAILABLE(macCatalyst)
+@interface NSPreviewRepresentingActivityItem : NSObject <NSPreviewRepresentableActivityItem>
+/// The item shared.
+@property (readonly, strong) id item;
+/// The title shown in the preview.
+@property (readonly, copy, nullable) NSString *title;
+/// The provider of the preview's image.
+@property (readonly, strong, nullable) NSItemProvider *imageProvider;
+/// The provider of the preview's icon.
+@property (readonly, strong, nullable) NSItemProvider *iconProvider;
+/// The item, with the image and icon each given through an item provider.
+- (instancetype)initWithItem:(id)item title:(nullable NSString *)title image:(nullable NSImage *)image icon:(nullable NSImage *)icon;
+/// The item, with providers of its image and icon.
+- (instancetype)initWithItem:(id)item title:(nullable NSString *)title imageProvider:(nullable NSItemProvider *)imageProvider iconProvider:(nullable NSItemProvider *)iconProvider NS_DESIGNATED_INITIALIZER;
+- (instancetype)init NS_UNAVAILABLE;
++ (instancetype)new NS_UNAVAILABLE;
+@end
+
 NS_ASSUME_NONNULL_END

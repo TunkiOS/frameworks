@@ -2,7 +2,7 @@
 #import <AppKit/AppKitPlaceholderTypes.h>
 #import <AppKit/NSUserInterfaceValidation.h>
 
-@class NSDocument, NSOpenPanel, NSWindow;
+@class NSDocument, NSOpenPanel, NSWindow, NSMenuItem;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -132,6 +132,22 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)setShouldCreateUI:(BOOL)flag API_DEPRECATED("", macos(10.0,10.4));
 /// Whether opening a document makes its windows.
 - (BOOL)shouldCreateUI API_DEPRECATED("", macos(10.0,10.4));
+@end
+
+/// The rest of the document controller: archiving, the Share menu and error sheets.
+@interface NSDocumentController (NSDocumentControllerServices)
+/// The shared controller; an archive holds nothing of it.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder API_UNAVAILABLE(macCatalyst);
+/// Writes nothing.
+- (void)encodeWithCoder:(NSCoder *)coder API_UNAVAILABLE(macCatalyst);
+/// Whether a Share menu is added to the File menu; no.
+@property (readonly) BOOL allowsAutomaticShareMenu API_UNAVAILABLE(macCatalyst);
+/// A Share item with an empty Share submenu.
+- (NSMenuItem *)standardShareMenuItem API_UNAVAILABLE(macCatalyst);
+/// Presents the error, then tells the delegate the user did not recover.
+- (void)presentError:(NSError *)error modalForWindow:(NSWindow *)window delegate:(nullable id)delegate didPresentSelector:(nullable SEL)didPresentSelector contextInfo:(nullable void *)contextInfo API_UNAVAILABLE(macCatalyst);
+/// Restores a document window from saved state; no document is reopened here, so the handler gets an error.
++ (void)restoreWindowWithIdentifier:(NSUserInterfaceItemIdentifier)identifier state:(NSCoder *)state completionHandler:(void (^)(NSWindow * _Nullable, NSError * _Nullable))completionHandler API_UNAVAILABLE(macCatalyst);
 @end
 
 NS_ASSUME_NONNULL_END

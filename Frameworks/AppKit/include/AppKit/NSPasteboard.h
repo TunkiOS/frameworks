@@ -188,6 +188,59 @@ typedef NS_OPTIONS(NSUInteger, NSPasteboardReadingOptions) {
 @end
 
 /// The older pasteboard type for the contents of files of a type, or nil for an empty type.
-extern NSPasteboardType _Nullable NSCreateFileContentsPboardType(NSString *fileType);
+extern NSPasteboardType _Nullable NSCreateFileContentsPboardType(NSString *fileType) NS_SWIFT_NAME(NSPasteboardType.fileContentsType(forPathExtension:));
+
+/// Whether the application may read pasteboards: always allowed here.
+@interface NSPasteboard (NSPasteboardServices)
+/// How the user lets the application read the pasteboard; reading is always allowed.
+@property (readonly, assign) NSPasteboardAccessBehavior accessBehavior API_UNAVAILABLE(macCatalyst);
+/// Finds which of the patterns the first item's text matches, then calls the handler on another queue.
+- (void)detectPatternsForPatterns:(NSSet<NSPasteboardDetectionPattern> *)patterns completionHandler:(void (^)(NSSet<NSPasteboardDetectionPattern> * _Nullable detectedPatterns, NSError * _Nullable error))completionHandler NS_REFINED_FOR_SWIFT API_UNAVAILABLE(macCatalyst);
+/// Finds what the first item's text holds of each pattern, then calls the handler on another queue.
+- (void)detectValuesForPatterns:(NSSet<NSPasteboardDetectionPattern> *)patterns completionHandler:(void (^)(NSDictionary<NSPasteboardDetectionPattern, id> * _Nullable detectedValues, NSError * _Nullable error))completionHandler NS_REFINED_FOR_SWIFT API_UNAVAILABLE(macCatalyst);
+/// Finds metadata of the first item; none is found for text, which answers an error.
+- (void)detectMetadataForTypes:(NSSet<NSPasteboardMetadataType> *)types completionHandler:(void (^)(NSDictionary<NSPasteboardMetadataType, id> * _Nullable detectedMetadata, NSError * _Nullable error))completionHandler NS_REFINED_FOR_SWIFT API_UNAVAILABLE(macCatalyst);
+/// The types the type can be turned into by filter services; only itself here.
++ (NSArray<NSPasteboardType> *)typesFilterableTo:(NSPasteboardType)type NS_SWIFT_NAME(types(filterableTo:)) API_UNAVAILABLE(macCatalyst);
+/// A new pasteboard holding the file's name under its typed file name type.
++ (NSPasteboard *)pasteboardByFilteringFile:(NSString *)filename API_UNAVAILABLE(macCatalyst);
+/// A new pasteboard holding the data under the type.
++ (NSPasteboard *)pasteboardByFilteringData:(NSData *)data ofType:(NSPasteboardType)type API_UNAVAILABLE(macCatalyst);
+/// A new pasteboard holding the types and data of the pasteboard.
++ (NSPasteboard *)pasteboardByFilteringTypesInPasteboard:(NSPasteboard *)pboard API_UNAVAILABLE(macCatalyst);
+/// Puts the file's contents on the pasteboard, as writeFileWrapper: does; NO when it cannot be read.
+- (BOOL)writeFileContents:(NSString *)filename API_UNAVAILABLE(macCatalyst);
+/// Writes the file contents on the pasteboard to the path, with the file's extension added when the path has none; answers the path written, or nil.
+- (nullable NSString *)readFileContentsType:(nullable NSPasteboardType)type toFile:(NSString *)filename API_UNAVAILABLE(macCatalyst);
+/// Puts the wrapper's serialized form under the file contents type and the typed one for its file name's extension.
+- (BOOL)writeFileWrapper:(NSFileWrapper *)wrapper API_UNAVAILABLE(macCatalyst);
+/// The file wrapper of the file contents on the pasteboard, nil when there are none.
+- (nullable NSFileWrapper *)readFileWrapper API_UNAVAILABLE(macCatalyst);
+@end
+
+/// Pattern detection in one item.
+@interface NSPasteboardItem (NSPasteboardItemServices)
+/// Finds which of the patterns the item's text matches, then calls the handler on another queue; an item on no pasteboard answers an error.
+- (void)detectPatternsForPatterns:(NSSet<NSPasteboardDetectionPattern> *)patterns completionHandler:(void (^)(NSSet<NSPasteboardDetectionPattern> * _Nullable detectedPatterns, NSError * _Nullable error))completionHandler NS_REFINED_FOR_SWIFT API_UNAVAILABLE(macCatalyst);
+/// Finds what the item's text holds of each pattern, then calls the handler on another queue; an item on no pasteboard answers an error.
+- (void)detectValuesForPatterns:(NSSet<NSPasteboardDetectionPattern> *)patterns completionHandler:(void (^)(NSDictionary<NSPasteboardDetectionPattern, id> * _Nullable detectedValues, NSError * _Nullable error))completionHandler NS_REFINED_FOR_SWIFT API_UNAVAILABLE(macCatalyst);
+/// Finds metadata of the item; none is found for text, which answers an error.
+- (void)detectMetadataForTypes:(NSSet<NSPasteboardMetadataType> *)types completionHandler:(void (^)(NSDictionary<NSPasteboardMetadataType, id> * _Nullable detectedMetadata, NSError * _Nullable error))completionHandler NS_REFINED_FOR_SWIFT API_UNAVAILABLE(macCatalyst);
+@end
+
+/// Reading and writing URLs on a pasteboard the older way.
+@interface NSURL (NSPasteboardSupport)
+/// The URL on the pasteboard: its URL type, the older URL type, or the first file name; nil when there is none.
++ (nullable NSURL *)URLFromPasteboard:(NSPasteboard *)pasteBoard API_UNAVAILABLE(macCatalyst);
+/// Writes the URL under the URL types, when the pasteboard has declared one of them.
+- (void)writeToPasteboard:(NSPasteboard *)pasteBoard API_UNAVAILABLE(macCatalyst);
+@end
+
+/// The pasteboard type of a file's name of the type.
+extern NSPasteboardType _Nullable NSCreateFilenamePboardType(NSString *fileType) NS_SWIFT_NAME(NSPasteboardType.fileNameType(forPathExtension:)) API_UNAVAILABLE(macCatalyst);
+/// The file type a typed file name or file contents pasteboard type names, nil for another type.
+extern NSString * _Nullable NSGetFileType(NSPasteboardType pboardType) NS_SWIFT_NAME(getter:NSPasteboardType.representedPathExtension(self:)) API_UNAVAILABLE(macCatalyst);
+/// The file types of those of the types that name one, sorted; nil when none does.
+extern NSArray<NSString *> * _Nullable NSGetFileTypes(NSArray<NSPasteboardType> *pboardTypes) NS_SWIFT_NAME(NSPasteboardType.representedPathExtensions(from:)) API_UNAVAILABLE(macCatalyst);
 
 NS_ASSUME_NONNULL_END

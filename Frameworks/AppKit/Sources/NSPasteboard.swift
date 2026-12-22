@@ -225,10 +225,43 @@ extension NSPasteboard {
                     }
                 } else if cls == NSPasteboardItem.self {
                     result.append(wrapper(for: item))
+                } else if let reading = cls as? NSPasteboardReading.Type, let object = readObject(of: reading, from: item) {
+                    result.append(object)
                 }
             }
         }
         return result.isEmpty ? nil : result
+    }
+
+    /// An object of a reading class made from the first of its types the item
+    /// has, the data passed as its reading options ask; nil if none.
+    @nonobjc private final func readObject(of reading: NSPasteboardReading.Type, from item: PasteboardContents.Item) -> AnyObject? {
+        let initializer = NSSelectorFromString("initWithPasteboardPropertyList:ofType:")
+        guard let readingClass = reading as? NSObject.Type, readingClass.instancesRespond(to: initializer) else { return nil }
+        for type in reading.readableTypes(for: self) {
+            guard let data = item.data(forType: type.rawValue) else { continue }
+            let options = reading.readingOptions?(forType: type, pasteboard: self) ?? []
+            let value: Any?
+            if options.contains(.asString) {
+                value = String(data: data, encoding: .utf8)
+            } else if options.contains(.asPropertyList) {
+                value = try? PropertyListSerialization.propertyList(from: data, format: nil)
+            } else if options.contains(.asKeyedArchive) {
+                let unarchiver = try? NSKeyedUnarchiver(forReadingFrom: data)
+                unarchiver?.requiresSecureCoding = false
+                value = unarchiver?.decodeObject(forKey: NSKeyedArchiveRootObjectKey)
+            } else {
+                value = data
+            }
+            guard let value, let allocated = (readingClass as AnyObject).perform(NSSelectorFromString("alloc")) else { continue }
+            // The initializer takes over the allocated object and returns one it owns.
+            typealias Initializer = @convention(c) (UnsafeMutableRawPointer, Selector, AnyObject, NSString) -> UnsafeMutableRawPointer?
+            let implementation = unsafeBitCast(readingClass.instanceMethod(for: initializer), to: Initializer.self)
+            if let made = implementation(allocated.toOpaque(), initializer, value as AnyObject, type.rawValue as NSString) {
+                return Unmanaged<AnyObject>.fromOpaque(made).takeRetainedValue()
+            }
+        }
+        return nil
     }
 
     /// Whether an item has a type that is, or conforms to, one of the types.
@@ -322,6 +355,18 @@ extension NSPasteboard {
     /// The data of a type as a string.
     @objc(stringForType:) func string(forType dataType: NSPasteboard.PasteboardType) -> String? {
         data(forType: dataType).flatMap { String(data: $0, encoding: .utf8) }
+    }
+}
+#endif
+
+#if os(macOS)
+/// Whether an item has been written to a pasteboard, for the Objective-C parts that detect patterns in it.
+extension NSPasteboardItem {
+    @objc(_appKitIsOnPasteboard) var _appKitIsOnPasteboard: Bool {
+        pasteboardLock.lock()
+        let pasteboards = Array(pasteboardObjects.values)
+        pasteboardLock.unlock()
+        return pasteboards.contains { $0.index(of: self) != UInt(NSNotFound) }
     }
 }
 #endif

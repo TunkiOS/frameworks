@@ -47,4 +47,59 @@ NS_SWIFT_UI_ACTOR
 
 @end
 
+@class NSPasteboard;
+
+/// Archiving and copying a representation, its layout direction, and the
+/// registry of the representation classes that read image files.
+@interface NSImageRep (NSImageRepServices)
+/// Writes the size, the numbers that are set, the color space and the layout direction.
+- (void)encodeWithCoder:(NSCoder *)coder API_UNAVAILABLE(macCatalyst);
+/// Another representation of the same class with the same numbers.
+- (id)copyWithZone:(nullable NSZone *)zone API_UNAVAILABLE(macCatalyst);
+/// Which way the picture reads, unspecified until set.
+@property NSImageLayoutDirection layoutDirection API_UNAVAILABLE(macCatalyst);
+/// Adds the class to the registry, unless it is there already, and posts that the registry changed.
++ (void)registerImageRepClass:(Class)imageRepClass API_UNAVAILABLE(macCatalyst);
+/// Takes the class out of the registry and posts that the registry changed.
++ (void)unregisterImageRepClass:(Class)imageRepClass NS_SWIFT_NAME(unregisterClass(_:)) API_UNAVAILABLE(macCatalyst);
+/// The classes that read image data, bitmaps first.
+@property (class, readonly, copy) NSArray<Class> *registeredImageRepClasses NS_SWIFT_NAME(registeredClasses) API_UNAVAILABLE(macCatalyst);
+/// The first registered class that reads files of the extension or quoted file type code, or nil.
++ (nullable Class)imageRepClassForFileType:(NSString *)type NS_SWIFT_NAME(class(forFileType:)) API_DEPRECATED("Use +imageRepClassForType: instead", macos(10.0, 10.10)) API_UNAVAILABLE(macCatalyst);
+/// The first registered class that reads the older pasteboard type, or nil.
++ (nullable Class)imageRepClassForPasteboardType:(NSPasteboardType)type NS_SWIFT_NAME(class(forPasteboardType:)) API_DEPRECATED("Use +imageRepClassForType: instead", macos(10.0, 10.10)) API_UNAVAILABLE(macCatalyst);
+/// The first registered class that reads the uniform type, or nil.
++ (nullable Class)imageRepClassForType:(NSString *)type NS_SWIFT_NAME(class(forType:)) API_UNAVAILABLE(macCatalyst);
+/// The first registered class that can read the data, or nil.
++ (nullable Class)imageRepClassForData:(NSData *)data NS_SWIFT_NAME(class(for:)) API_UNAVAILABLE(macCatalyst);
+/// Whether the class can read the data; a plain representation reads nothing.
++ (BOOL)canInitWithData:(NSData *)data API_UNAVAILABLE(macCatalyst);
+/// The extensions and quoted file type codes the class reads.
++ (NSArray<NSString *> *)imageUnfilteredFileTypes API_DEPRECATED("Use +imageUnfilteredTypes instead", macos(10.0, 10.10)) API_UNAVAILABLE(macCatalyst);
+/// The older pasteboard types the class reads.
++ (NSArray<NSPasteboardType> *)imageUnfilteredPasteboardTypes API_DEPRECATED("Use +imageUnfilteredTypes instead", macos(10.0, 10.10)) API_UNAVAILABLE(macCatalyst);
+/// The file types the class reads, the same as the unfiltered ones in the other order.
++ (NSArray<NSString *> *)imageFileTypes API_DEPRECATED("Use +imageTypes instead", macos(10.0, 10.10)) API_UNAVAILABLE(macCatalyst);
+/// A typed file name type for each file type, then the older pasteboard types.
++ (NSArray<NSPasteboardType> *)imagePasteboardTypes API_DEPRECATED("Use +imageTypes instead", macos(10.0, 10.10)) API_UNAVAILABLE(macCatalyst);
+/// The uniform types the class reads.
+@property (class, readonly, copy) NSArray<NSString *> *imageUnfilteredTypes API_UNAVAILABLE(macCatalyst);
+/// The uniform types the class reads; there are no filter services to add more.
+@property (class, readonly, copy) NSArray<NSString *> *imageTypes API_UNAVAILABLE(macCatalyst);
+/// Whether the pasteboard holds data, or names a file, that the class reads.
++ (BOOL)canInitWithPasteboard:(NSPasteboard *)pasteboard API_UNAVAILABLE(macCatalyst);
+/// The representations of the file, read by the class its type calls for; nil when none reads it.
++ (nullable NSArray<NSImageRep *> *)imageRepsWithContentsOfFile:(NSString *)filename API_UNAVAILABLE(macCatalyst);
+/// The first representation of the file, or nil.
++ (nullable NSImageRep *)imageRepWithContentsOfFile:(NSString *)filename API_UNAVAILABLE(macCatalyst);
+/// The representations of the file at the URL, or nil.
++ (nullable NSArray<NSImageRep *> *)imageRepsWithContentsOfURL:(NSURL *)url API_UNAVAILABLE(macCatalyst);
+/// The first representation of the file at the URL, or nil.
++ (nullable NSImageRep *)imageRepWithContentsOfURL:(NSURL *)url API_UNAVAILABLE(macCatalyst);
+/// The representations of the pasteboard's image data, or of the image file it names; nil when there is none.
++ (nullable NSArray<NSImageRep *> *)imageRepsWithPasteboard:(NSPasteboard *)pasteboard API_UNAVAILABLE(macCatalyst);
+/// The first representation of the pasteboard's image, or nil.
++ (nullable NSImageRep *)imageRepWithPasteboard:(NSPasteboard *)pasteboard API_UNAVAILABLE(macCatalyst);
+@end
+
 NS_ASSUME_NONNULL_END

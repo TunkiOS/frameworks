@@ -133,12 +133,22 @@ extension NSImage {
         addRepresentation(rep)
     }
 
-    /// Makes an image of the bitmaps in image file data, as large as the first.
+    /// Makes an image of the representations the registered class that reads the data makes, as large as the first.
     @objc(initWithData:) convenience init?(data: Data) {
-        let reps = NSBitmapImageRep.imageReps(with: data)
+        let reps = NSImage.representations(of: data)
         guard let first = reps.first else { return nil }
         self.init(size: first.size)
         for rep in reps { addRepresentation(rep) }
+    }
+
+    /// The representations of image file data, read by the first registered class that can.
+    @nonobjc static func representations(of data: Data) -> [NSImageRep] {
+        switch NSImageRep.class(for: data) {
+        case let bitmap as NSBitmapImageRep.Type: return bitmap.imageReps(with: data)
+        case is NSPDFImageRep.Type: return NSPDFImageRep(data: data).map { [$0] } ?? []
+        case is NSPICTImageRep.Type: return NSPICTImageRep(data: data).map { [$0] } ?? []
+        default: return []
+        }
     }
 
     /// Makes an image of the file at the path.
@@ -193,6 +203,8 @@ extension NSImage {
         let flip = respectContextIsFlipped ? context.isFlipped != imageFlipped : imageFlipped
         let size = imageSize == .zero ? rep.size : imageSize
         if let image = rep.cgImage(forProposedRect: nil, context: context, hints: hints) {
+            if drawSliced(image, imageSize: size, in: dstSpacePortionRect, from: srcSpacePortionRect, operation: op,
+                          fraction: requestedAlpha, flipped: flip, context: context) { return }
             drawImage(image, imageSize: size, in: dstSpacePortionRect, from: srcSpacePortionRect, operation: op,
                       fraction: requestedAlpha, flipped: flip, context: context)
         } else {
@@ -250,6 +262,7 @@ extension NSImage {
         copy.imageFlipped = imageFlipped
         copy.imageAlignmentRect = imageAlignmentRect
         copy.imageDescription = imageDescription
+        copyExtras(to: copy)
         return copy
     }
 

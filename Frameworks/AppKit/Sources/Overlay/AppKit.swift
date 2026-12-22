@@ -5980,17 +5980,17 @@ extension AppKit::NSPasteboard {
   /// Which of the patterns the pasteboard's content matches, without reading the content.
   @available(macOS 15.4, *)
   public func detectedPatterns(for keyPaths: Swift::Set<Swift::PartialKeyPath<AppKit::NSPasteboard.AppKit::DetectedValues>>) async throws -> Swift::Set<Swift::PartialKeyPath<AppKit::NSPasteboard.AppKit::DetectedValues>> {
-    try await detectedPatternKeyPaths(keyPaths) { patterns, done in detectPatterns(forPatterns: patterns, completionHandler: done) }
+    try await detectedPatternKeyPaths(keyPaths) { patterns, done in __detectPatterns(forPatterns: patterns, completionHandler: done) }
   }
   /// What the pasteboard's content holds for the patterns.
   @available(macOS 15.4, *)
   public func detectedValues(for keyPaths: Swift::Set<Swift::PartialKeyPath<AppKit::NSPasteboard.AppKit::DetectedValues>>) async throws -> AppKit::NSPasteboard.AppKit::DetectedValues {
-    try await detectedPatternValues(keyPaths) { patterns, done in detectValues(forPatterns: patterns, completionHandler: done) }
+    try await detectedPatternValues(keyPaths) { patterns, done in __detectValues(forPatterns: patterns, completionHandler: done) }
   }
   /// What is known about the pasteboard's content for the kinds of metadata.
   @available(macOS 15.4, *)
   public func detectedMetadata(for keyPaths: Swift::Set<Swift::PartialKeyPath<AppKit::NSPasteboard.AppKit::DetectedMetadata>>) async throws -> AppKit::NSPasteboard.AppKit::DetectedMetadata {
-    try await detectedMetadataValues(keyPaths) { types, done in detectMetadata(forTypes: types, completionHandler: done) }
+    try await detectedMetadataValues(keyPaths) { types, done in __detectMetadata(forTypes: types, completionHandler: done) }
   }
 }
 @available(macOS 26.0, *)
@@ -6010,17 +6010,17 @@ extension AppKit::NSPasteboardItem {
   /// Which of the patterns the item's content matches, without reading the content.
   @available(macOS 15.4, *)
   public func detectedPatterns(for keyPaths: Swift::Set<Swift::PartialKeyPath<AppKit::NSPasteboardItem.AppKit::DetectedValues>>) async throws -> Swift::Set<Swift::PartialKeyPath<AppKit::NSPasteboardItem.AppKit::DetectedValues>> {
-    try await detectedPatternKeyPaths(keyPaths) { patterns, done in detectPatterns(forPatterns: patterns, completionHandler: done) }
+    try await detectedPatternKeyPaths(keyPaths) { patterns, done in __detectPatterns(forPatterns: patterns, completionHandler: done) }
   }
   /// What the item's content holds for the patterns.
   @available(macOS 15.4, *)
   public func detectedValues(for keyPaths: Swift::Set<Swift::PartialKeyPath<AppKit::NSPasteboardItem.AppKit::DetectedValues>>) async throws -> AppKit::NSPasteboardItem.AppKit::DetectedValues {
-    try await detectedPatternValues(keyPaths) { patterns, done in detectValues(forPatterns: patterns, completionHandler: done) }
+    try await detectedPatternValues(keyPaths) { patterns, done in __detectValues(forPatterns: patterns, completionHandler: done) }
   }
   /// What is known about the item's content for the kinds of metadata.
   @available(macOS 15.4, *)
   public func detectedMetadata(for keyPaths: Swift::Set<Swift::PartialKeyPath<AppKit::NSPasteboardItem.AppKit::DetectedMetadata>>) async throws -> AppKit::NSPasteboardItem.AppKit::DetectedMetadata {
-    try await detectedMetadataValues(keyPaths) { types, done in detectMetadata(forTypes: types, completionHandler: done) }
+    try await detectedMetadataValues(keyPaths) { types, done in __detectMetadata(forTypes: types, completionHandler: done) }
   }
 }
 @available(macCatalyst 18.0, macOS 15.0, *)

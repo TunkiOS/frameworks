@@ -97,6 +97,12 @@ typedef NS_ENUM(NSUInteger, NSToolbarSizeMode) {
 @property (readonly, copy) NSDictionary<NSString *, id> *configurationDictionary API_DEPRECATED("Use -itemIdentifiers and -displayMode instead.", macos(10.0, 15.0)) NS_SWIFT_NAME(configuration);
 /// Takes the display mode, size mode, visibility and items from a dictionary.
 - (void)setConfigurationFromDictionary:(NSDictionary<NSString *, id> *)configDict API_DEPRECATED("Use -setItemIdentifiers: and -setDisplayMode: instead.", macos(10.0, 15.0)) NS_SWIFT_NAME(setConfiguration(_:));
+/// A view kept to show below the toolbar in full screen.
+@property (nullable, strong) NSView *fullScreenAccessoryView API_DEPRECATED("Use NSTitlebarAccessoryViewController with NSWindow instead", macos(10.7, 10.13)) API_UNAVAILABLE(macCatalyst);
+/// The least height of the full-screen view; always 0, as a height set is not kept.
+@property CGFloat fullScreenAccessoryViewMinHeight API_DEPRECATED("Use NSTitlebarAccessoryViewController and its fullScreenMinHeight property with NSWindow instead.", macos(10.7, 10.13)) API_UNAVAILABLE(macCatalyst);
+/// The greatest height of the full-screen view; always 0, as a height set is not kept.
+@property CGFloat fullScreenAccessoryViewMaxHeight API_DEPRECATED("Use NSTitlebarAccessoryViewController with NSWindow instead. The max height of a titlebar accessory is implied by its view's height.", macos(10.7, 10.13)) API_UNAVAILABLE(macCatalyst);
 @end
 
 /// The key of the item in a toolbar notification.

@@ -176,4 +176,7 @@ NS_SWIFT_UI_ACTOR
 - (NSArray<NSLayoutConstraint *> *)constraintsAffectingLayoutForOrientation:(NSLayoutConstraintOrientation)orientation;
 @end
 
+/// A dictionary of the values under the names in the comma-separated list, the spaces round each name dropped; the list of values ends with nil. Raises NSInternalInconsistencyException when there are fewer values than names.
+extern NSDictionary<NSString *, id> *_NSDictionaryOfVariableBindings(NSString *commaSeparatedKeysString, id _Nullable firstValue, ...) API_UNAVAILABLE(macCatalyst);
+
 NS_ASSUME_NONNULL_END

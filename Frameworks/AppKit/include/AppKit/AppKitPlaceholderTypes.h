@@ -99,7 +99,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSEvent;
 @class NSException;
 @class NSFetchRequest;
-@class NSFilePromiseReceiver;
 @class NSFileWrapper;
 @class NSFont;
 @class NSFontDescriptor;
@@ -138,7 +137,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSMenu;
 @class NSMenuItem;
 @class NSMenuItemBadge;
-@class NSMovie;
 @class NSMutableArray;
 @class NSMutableData;
 @class NSMutableDictionary;
@@ -148,14 +146,12 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSNotification;
 @class NSNotificationCenter;
 @class NSOpenGLContext;
-@class NSOpenGLLayer;
 @class NSOpenGLPixelFormat;
 @class NSOpenPanel;
 @class NSOperationQueue;
 @class NSOrthography;
 @class NSPDFInfo;
 @class NSPDFPanel;
-@class NSPICTImageRep;
 @class NSPageLayout;
 @class NSPanGestureRecognizer;
 @class NSPanel;
@@ -164,14 +160,12 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSPasteboardItem;
 @class NSPathComponentCell;
 @class NSPathControlItem;
-@class NSPersistentDocument;
 @class NSPointerArray;
 @class NSPopUpButtonCell;
 @class NSPredicate;
 @class NSPredicateEditorRowTemplate;
 @class NSPressGestureRecognizer;
 @class NSPressureConfiguration;
-@class NSPreviewRepresentingActivityItem;
 @class NSPrintInfo;
 @class NSPrintOperation;
 @class NSPrintPanel;
@@ -485,8 +479,6 @@ enum NSAnimationEffect : NSUInteger {
  NSAnimationEffectPoof = 10
 };
 
-typedef NSString *NSGraphicsContextAttributeKey __attribute__((swift_wrapper(enum))) __attribute__((swift_name("NSGraphicsContext.AttributeKey")));
-typedef NSString *NSGraphicsContextRepresentationFormatName __attribute__((swift_wrapper(enum))) __attribute__((swift_name("NSGraphicsContext.RepresentationFormatName")));
 typedef NSString *NSAccessibilityAttributeName __attribute__((swift_wrapper(enum))) __attribute__((swift_name("NSAccessibility.Attribute")));
 typedef NSString *NSAccessibilityParameterizedAttributeName __attribute__((swift_wrapper(enum))) __attribute__((swift_name("NSAccessibility.ParameterizedAttribute")));
 typedef NSString *NSAccessibilityAnnotationAttributeKey __attribute__((swift_wrapper(enum))) __attribute__((swift_name("NSAccessibility.AnnotationAttributeKey")));

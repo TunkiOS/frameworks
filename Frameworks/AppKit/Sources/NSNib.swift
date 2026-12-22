@@ -63,6 +63,11 @@ extension NSNib {
         }
         return true
     }
+
+    /// The archive read, and the bundle and folder its resources are looked for in.
+    @nonobjc final var olderLoadingSource: (archive: NibArchive, bundle: Bundle?, directory: String?)? {
+        nibArchive.map { ($0.value, nibBundle, nibDirectory) }
+    }
 }
 
 @objc(NSNibLoading) @implementation

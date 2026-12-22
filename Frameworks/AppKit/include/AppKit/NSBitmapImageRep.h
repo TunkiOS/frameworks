@@ -102,4 +102,57 @@ NS_SWIFT_UI_ACTOR
 @property (readonly, strong) NSColorSpace *colorSpace;
 @end
 
+@class CIImage, NSColorSpace;
+
+/// Bitmaps from Core Image, TIFF compression, file properties, loading bit
+/// by bit, and turning the pixels into other colors and color spaces.
+@interface NSBitmapImageRep (NSBitmapImageRepServices)
+/// Bitmaps can be read from archives that check classes.
+@property (class, readonly) BOOL supportsSecureCoding API_UNAVAILABLE(macCatalyst);
+/// A bitmap of what the Core Image image shows over its extent.
+- (instancetype)initWithCIImage:(CIImage *)ciImage API_UNAVAILABLE(macCatalyst);
+/// The TIFF compression set for the bitmap, none until set; the factor reported is always 0.
+- (void)getCompression:(nullable NSTIFFCompression *)compression factor:(nullable float *)factor API_UNAVAILABLE(macCatalyst);
+/// Sets the TIFF compression and factor the bitmap is written with.
+- (void)setCompression:(NSTIFFCompression)compression factor:(float)factor API_UNAVAILABLE(macCatalyst);
+/// The bitmap as a TIFF file compressed the way given.
+- (nullable NSData *)TIFFRepresentationUsingCompression:(NSTIFFCompression)comp factor:(float)factor API_UNAVAILABLE(macCatalyst);
+/// One TIFF file holding an image for each representation that has pixels.
++ (nullable NSData *)TIFFRepresentationOfImageRepsInArray:(NSArray<NSImageRep *> *)array API_UNAVAILABLE(macCatalyst);
+/// One TIFF file of the representations, compressed the way given.
++ (nullable NSData *)TIFFRepresentationOfImageRepsInArray:(NSArray<NSImageRep *> *)array usingCompression:(NSTIFFCompression)comp factor:(float)factor API_UNAVAILABLE(macCatalyst);
+/// The TIFF compressions bitmaps can be written with.
++ (void)getTIFFCompressionTypes:(const NSTIFFCompression * _Nullable * _Nonnull)list count:(NSInteger *)numTypes API_UNAVAILABLE(macCatalyst);
+/// The name of the TIFF compression, nil for one not known.
++ (nullable NSString *)localizedNameForTIFFCompressionType:(NSTIFFCompression)compression API_UNAVAILABLE(macCatalyst);
+/// Whether the bitmap can be written with the compression: the fax ones need one bit gray samples.
+- (BOOL)canBeCompressedUsing:(NSTIFFCompression)compression API_UNAVAILABLE(macCatalyst);
+/// Maps each pixel's gray level onto the colors: black to the shadow color, the midpoint to the midpoint color, white to the light color.
+- (void)colorizeByMappingGray:(CGFloat)midPoint toColor:(nullable NSColor *)midPointColor blackMapping:(nullable NSColor *)shadowColor whiteMapping:(nullable NSColor *)lightColor API_UNAVAILABLE(macCatalyst);
+/// An empty bitmap to be filled by incrementalLoadFromData:complete:.
+- (instancetype)initForIncrementalLoad API_UNAVAILABLE(macCatalyst);
+/// Reads as much of the image file as has arrived: the rows ready so far, or a load status.
+- (NSInteger)incrementalLoadFromData:(NSData *)data complete:(BOOL)complete API_UNAVAILABLE(macCatalyst);
+/// A new bitmap with the colors converted into the color space, or nil when they cannot be.
+- (nullable NSBitmapImageRep *)bitmapImageRepByConvertingToColorSpace:(NSColorSpace *)targetSpace renderingIntent:(NSColorRenderingIntent)renderingIntent API_UNAVAILABLE(macCatalyst);
+/// A new bitmap with the same samples read in the color space, or nil when the space has another number of colors.
+- (nullable NSBitmapImageRep *)bitmapImageRepByRetaggingWithColorSpace:(NSColorSpace *)newSpace API_UNAVAILABLE(macCatalyst);
+/// One image file of the representations, when the kind holds several (TIFF and GIF); else the first.
++ (nullable NSData *)representationOfImageRepsInArray:(NSArray<NSImageRep *> *)imageReps usingType:(NSBitmapImageFileType)storageType properties:(NSDictionary<NSBitmapImageRepPropertyKey, id> *)properties API_UNAVAILABLE(macCatalyst);
+/// Sets a property the bitmap is written with; nil takes it away.
+- (void)setProperty:(NSBitmapImageRepPropertyKey)property withValue:(nullable id)value API_UNAVAILABLE(macCatalyst);
+/// A property set for the bitmap, nil when it has none.
+- (nullable id)valueForProperty:(NSBitmapImageRepPropertyKey)property API_UNAVAILABLE(macCatalyst);
+/// Another bitmap with a copy of the pixels.
+- (id)copyWithZone:(nullable NSZone *)zone API_UNAVAILABLE(macCatalyst);
+/// Writes the bitmap as a TIFF file, with its size as the file's resolution.
+- (void)encodeWithCoder:(NSCoder *)coder API_UNAVAILABLE(macCatalyst);
+@end
+
+/// Reading a bitmap from an archive.
+@interface NSBitmapImageRep (NSBitmapImageRepServicesCoding)
+/// A bitmap of the archived TIFF file, sized by the resolution it records.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder API_UNAVAILABLE(macCatalyst);
+@end
+
 NS_ASSUME_NONNULL_END

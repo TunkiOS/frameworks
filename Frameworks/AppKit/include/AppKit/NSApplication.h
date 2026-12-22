@@ -408,6 +408,14 @@ NS_SWIFT_UI_ACTOR
 extern void NSUpdateDynamicServices(void) API_UNAVAILABLE(macCatalyst);
 /// Performs the named service on the pasteboard's data; no application here offers services, so it returns NO, as macOS does for a service it lacks.
 extern BOOL NSPerformService(NSString *itemName, NSPasteboard * _Nullable pboard) API_UNAVAILABLE(macCatalyst);
+/// Whether the named service shows in the Services menu: always YES.
+extern BOOL NSShowsServicesMenuItem(NSString *itemName) API_UNAVAILABLE(macCatalyst);
+/// Changes nothing and returns 0; whether a service shows is the user's choice.
+extern NSInteger NSSetShowsServicesMenuItem(NSString *itemName, BOOL enabled) API_UNAVAILABLE(macCatalyst);
+/// Keeps the object as the provider of the named services; the application's own provider is not changed.
+extern void NSRegisterServicesProvider(id _Nullable provider, NSServiceProviderName name) API_UNAVAILABLE(macCatalyst);
+/// Lets go of the provider kept for the name.
+extern void NSUnregisterServicesProvider(NSServiceProviderName name) API_UNAVAILABLE(macCatalyst);
 
 /// Makes the shared application, for a program that runs its own event loop; returns YES.
 extern BOOL NSApplicationLoad(void) API_UNAVAILABLE(macCatalyst);

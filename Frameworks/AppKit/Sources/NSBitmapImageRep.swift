@@ -141,6 +141,38 @@ extension NSBitmapImageRep {
         }
     }
 
+    /// Lays the bitmap out again as eight bit RGBA of the image's size, with
+    /// a buffer of its own, and draws the image into it; for a bitmap whose
+    /// pixels arrive after it is made.
+    @nonobjc final func adopt(_ image: CGImage) {
+        let width = max(image.width, 1), height = max(image.height, 1)
+        let rowBytes = (width * 4 + 31) / 32 * 32
+        guard let buffer = calloc(rowBytes * height, 1) else { return }
+        free(ownedBuffer)
+        ownedBuffer = buffer
+        planePointers = [UnsafeMutablePointer<UInt8>?](repeating: nil, count: 5)
+        planePointers[0] = buffer.assumingMemoryBound(to: UInt8.self)
+        pixelsWide = width
+        pixelsHigh = height
+        bitsPerSample = 8
+        hasAlpha = true
+        isOpaque = false
+        colorSpaceName = NSColorSpaceName(rawValue: "NSCalibratedRGBColorSpace")
+        size = NSSize(width: width, height: height)
+        bitmapFormatValue = []
+        samplesValue = 4
+        bitsPerPixelValue = 32
+        bytesPerRowValue = rowBytes
+        planarValue = false
+        var space = CGColorSpace(name: CGColorSpace.sRGB)!
+        if let own = image.colorSpace, own.model == .rgb { space = own }
+        spaceOverride = space
+        if !drawn(image, in: space) {
+            spaceOverride = CGColorSpace(name: CGColorSpace.sRGB)
+            _ = drawn(image, in: spaceOverride!)
+        }
+    }
+
     /// Draws the image over the whole buffer; false if there is no bitmap context in that color space.
     @nonobjc private final func drawn(_ image: CGImage, in space: CGColorSpace) -> Bool {
         guard let base = planePointers[0],

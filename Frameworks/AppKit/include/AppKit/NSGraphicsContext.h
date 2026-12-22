@@ -84,6 +84,20 @@ typedef NS_ENUM(NSUInteger, NSCompositingOperation) {
     NSCompositingOperationLuminosity,
 };
 
+/// A key of the attributes a context is made from.
+typedef NSString *NSGraphicsContextAttributeKey NS_TYPED_ENUM NS_SWIFT_NAME(NSGraphicsContext.AttributeKey);
+/// The attribute naming what a context draws into: a window, a bitmap, mutable data or a file URL.
+extern NSGraphicsContextAttributeKey NSGraphicsContextDestinationAttributeName NS_SWIFT_NAME(destination) API_UNAVAILABLE(macCatalyst);
+/// The attribute naming the file format drawn into data or a file.
+extern NSGraphicsContextAttributeKey NSGraphicsContextRepresentationFormatAttributeName NS_SWIFT_NAME(representationFormat) API_UNAVAILABLE(macCatalyst);
+
+/// A file format a context can draw into.
+typedef NSString *NSGraphicsContextRepresentationFormatName NS_TYPED_ENUM NS_SWIFT_NAME(NSGraphicsContext.RepresentationFormatName);
+/// PostScript.
+extern NSGraphicsContextRepresentationFormatName NSGraphicsContextPSFormat NS_SWIFT_NAME(postScript) API_UNAVAILABLE(macCatalyst);
+/// PDF.
+extern NSGraphicsContextRepresentationFormatName NSGraphicsContextPDFFormat NS_SWIFT_NAME(pdf) API_UNAVAILABLE(macCatalyst);
+
 /// The place drawing goes: a CoreGraphics context with the orientation
 /// the caller says it has, and the settings AppKit keeps beside it (smoothing,
 /// image interpolation, compositing operation, pattern phase and the fill
@@ -177,6 +191,16 @@ NS_SWIFT_UI_ACTOR
 @interface NSGraphicsContext (NSGraphicsContextPortFactory)
 /// A context drawing into a Core Graphics context given as a pointer.
 + (NSGraphicsContext *)graphicsContextWithGraphicsPort:(void *)graphicsPort flipped:(BOOL)initialFlippedState;
+@end
+
+/// Contexts made from a description of their destination, and their color matching.
+@interface NSGraphicsContext (NSGraphicsContextServices)
+/// A context for the destination the attributes name: a window, a bitmap, or PDF data or a PDF file; nil for anything else.
++ (nullable NSGraphicsContext *)graphicsContextWithAttributes:(NSDictionary<NSGraphicsContextAttributeKey, id> *)attributes API_UNAVAILABLE(macCatalyst);
+/// How colors are matched to the destination; relative colorimetric until set.
+@property NSColorRenderingIntent colorRenderingIntent API_UNAVAILABLE(macCatalyst);
+/// Makes a numbered graphics state current; there are none here, so it does nothing.
++ (void)setGraphicsState:(NSInteger)gState API_UNAVAILABLE(macCatalyst);
 @end
 
 NS_ASSUME_NONNULL_END

@@ -3,6 +3,8 @@
 #import <AppKit/NSUserInterfaceValidation.h>
 
 @class NSPrintInfo, NSSavePanel, NSWindow, NSWindowController, NSPrintOperation;
+@class NSPageLayout, NSSharingService, NSSharingServicePicker;
+@protocol NSPreviewRepresentableActivityItem;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -254,6 +256,141 @@ NS_ASSUME_NONNULL_BEGIN
 /// Asks whether the window controller's window may close: the document's own
 /// closing when it is the last window or closes the document, else yes.
 - (void)shouldCloseWindowController:(NSWindowController *)windowController delegate:(nullable id)delegate shouldCloseSelector:(nullable SEL)shouldCloseSelector contextInfo:(nullable void *)contextInfo;
+@end
+
+/// The rest of a document: serialized activities and file access, versions,
+/// duplicating, moving and locking its file, page layout and printing,
+/// sharing, error sheets, presenting its file, handoff, scripting and
+/// restoring its windows.
+@interface NSDocument (NSDocumentServices)
+/// Runs the block once the activities before it have finished, waiting for that first when asked to; the block calls its handler when its activity ends.
+- (void)performActivityWithSynchronousWaiting:(BOOL)waitSynchronously usingBlock:(void (^)(void (^activityCompletionHandler)(void)))block API_UNAVAILABLE(macCatalyst);
+/// Runs the block now, as part of the activity running.
+- (void)continueActivityUsingBlock:(void (NS_NOESCAPE ^)(void))block API_UNAVAILABLE(macCatalyst);
+/// Runs the block on the main thread after this returns.
+- (void)continueAsynchronousWorkOnMainThreadUsingBlock:(void (^)(void))block API_UNAVAILABLE(macCatalyst);
+/// Runs the block once no other access to the file is running.
+- (void)performSynchronousFileAccessUsingBlock:(void (NS_NOESCAPE ^)(void))block API_UNAVAILABLE(macCatalyst);
+/// Runs the block once no other access to the file is running; the block calls its handler when its access ends.
+- (void)performAsynchronousFileAccessUsingBlock:(void (^)(void (^fileAccessCompletionHandler)(void)))block API_UNAVAILABLE(macCatalyst);
+/// Lets the user work while a save goes on; nothing waits for that here.
+- (void)unblockUserInteraction API_UNAVAILABLE(macCatalyst);
+/// Whether the autosave running may be cancelled; no.
+@property (readonly) BOOL autosavingIsImplicitlyCancellable API_UNAVAILABLE(macCatalyst);
+/// Whether the save panel offers a choice of file formats; yes.
+@property (readonly) BOOL savePanelShowsFileFormatsControl API_UNAVAILABLE(macCatalyst);
+/// The Browse All Versions action; there is no versions browser here.
+- (void)browseDocumentVersions:(nullable id)sender NS_SWIFT_NAME(browseVersions(_:)) API_UNAVAILABLE(macCatalyst);
+/// Whether the versions browser is showing; never.
+@property (readonly, getter=isBrowsingVersions) BOOL browsingVersions API_UNAVAILABLE(macCatalyst);
+/// Leaves the versions browser, which is not showing, and calls the handler.
+- (void)stopBrowsingVersionsWithCompletionHandler:(void (^ _Nullable)(void))completionHandler API_UNAVAILABLE(macCatalyst);
+/// The Duplicate action.
+- (void)duplicateDocument:(nullable id)sender API_UNAVAILABLE(macCatalyst);
+/// Makes a duplicate, then tells the delegate whether it did.
+- (void)duplicateDocumentWithDelegate:(nullable id)delegate didDuplicateSelector:(nullable SEL)didDuplicateSelector contextInfo:(nullable void *)contextInfo API_UNAVAILABLE(macCatalyst);
+/// A new untitled document with the same contents, made by the document controller from a written copy.
+- (nullable __kindof NSDocument *)duplicateAndReturnError:(NSError **)outError API_UNAVAILABLE(macCatalyst);
+/// The Rename action; there is no title bar to rename in here.
+- (void)renameDocument:(nullable id)sender NS_SWIFT_NAME(rename(_:)) API_UNAVAILABLE(macCatalyst);
+/// The Move to iCloud action; there is no iCloud container here.
+- (void)moveDocumentToUbiquityContainer:(nullable id)sender API_UNAVAILABLE(macCatalyst);
+/// The Move To action.
+- (void)moveDocument:(nullable id)sender API_UNAVAILABLE(macCatalyst);
+/// Asks where to move the file; there is no move panel here, so it is not moved.
+- (void)moveDocumentWithCompletionHandler:(void (^ _Nullable)(BOOL didMove))completionHandler API_UNAVAILABLE(macCatalyst);
+/// Moves the file to the URL and keeps the URL, reporting any error.
+- (void)moveToURL:(NSURL *)url completionHandler:(void (^ _Nullable)(NSError * _Nullable))completionHandler API_UNAVAILABLE(macCatalyst);
+/// The Lock action.
+- (void)lockDocument:(nullable id)sender API_UNAVAILABLE(macCatalyst);
+/// The Unlock action.
+- (void)unlockDocument:(nullable id)sender API_UNAVAILABLE(macCatalyst);
+/// Locks the file, then says whether it did.
+- (void)lockDocumentWithCompletionHandler:(void (^ _Nullable)(BOOL didLock))completionHandler API_UNAVAILABLE(macCatalyst);
+/// Marks the file immutable, reporting any error.
+- (void)lockWithCompletionHandler:(void (^ _Nullable)(NSError * _Nullable))completionHandler API_UNAVAILABLE(macCatalyst);
+/// Unlocks the file, then says whether it did.
+- (void)unlockDocumentWithCompletionHandler:(void (^ _Nullable)(BOOL didUnlock))completionHandler API_UNAVAILABLE(macCatalyst);
+/// Clears the file's immutable mark, reporting any error.
+- (void)unlockWithCompletionHandler:(void (^ _Nullable)(NSError * _Nullable))completionHandler API_UNAVAILABLE(macCatalyst);
+/// Runs the page layout panel, which is cancelled here, and tells the delegate.
+- (void)runModalPageLayoutWithPrintInfo:(NSPrintInfo *)printInfo delegate:(nullable id)delegate didRunSelector:(nullable SEL)didRunSelector contextInfo:(nullable void *)contextInfo API_UNAVAILABLE(macCatalyst);
+/// Readies the page layout panel; yes.
+- (BOOL)preparePageLayout:(NSPageLayout *)pageLayout API_UNAVAILABLE(macCatalyst);
+/// Prints with the settings through the print operation the document makes, then tells the delegate whether it printed.
+- (void)printDocumentWithSettings:(NSDictionary<NSPrintInfoAttributeKey, id> *)printSettings showPrintPanel:(BOOL)showPrintPanel delegate:(nullable id)delegate didPrintSelector:(nullable SEL)didPrintSelector contextInfo:(nullable void *)contextInfo API_UNAVAILABLE(macCatalyst);
+/// The print operation for the settings; a subclass that prints must make it, so this raises.
+- (nullable NSPrintOperation *)printOperationWithSettings:(NSDictionary<NSPrintInfoAttributeKey, id> *)printSettings error:(NSError **)outError API_UNAVAILABLE(macCatalyst);
+/// Runs the operation, then tells the delegate whether it succeeded.
+- (void)runModalPrintOperation:(NSPrintOperation *)printOperation delegate:(nullable id)delegate didRunSelector:(nullable SEL)didRunSelector contextInfo:(nullable void *)contextInfo API_UNAVAILABLE(macCatalyst);
+/// The Export As PDF action: prints to a file without the print panel.
+- (void)saveDocumentToPDF:(nullable id)sender API_UNAVAILABLE(macCatalyst);
+/// A new print operation that saves rather than prints.
+@property (readonly, strong) NSPrintOperation *PDFPrintOperation API_UNAVAILABLE(macCatalyst);
+/// Whether the document may be shared; no.
+@property (readonly) BOOL allowsDocumentSharing API_UNAVAILABLE(macCatalyst);
+/// Shares the file with the service; there is no sharing here, so the handler hears it failed.
+- (void)shareDocumentWithSharingService:(NSSharingService *)sharingService completionHandler:(void (^ _Nullable)(BOOL success))completionHandler API_UNAVAILABLE(macCatalyst);
+/// Readies a share picker; nothing to change.
+- (void)prepareSharingServicePicker:(NSSharingServicePicker *)sharingServicePicker API_UNAVAILABLE(macCatalyst);
+/// The items to preview when sharing; nil until set.
+@property (nullable, copy) NSArray<id<NSPreviewRepresentableActivityItem>> *previewRepresentableActivityItems API_UNAVAILABLE(macCatalyst);
+/// Presents the error, as the document controller does, then tells the delegate the user did not recover.
+- (void)presentError:(NSError *)error modalForWindow:(NSWindow *)window delegate:(nullable id)delegate didPresentSelector:(nullable SEL)didPresentSelector contextInfo:(nullable void *)contextInfo API_UNAVAILABLE(macCatalyst);
+/// The ubiquity attributes the document watches: sharing, its owner and the user's role and permissions, and upload errors.
+@property (readonly, strong) NSSet<NSURLResourceKey> *observedPresentedItemUbiquityAttributes API_UNAVAILABLE(macCatalyst);
+/// The queue presenter messages come on: the document's own serial queue.
+@property (readonly, strong) NSOperationQueue *presentedItemOperationQueue API_UNAVAILABLE(macCatalyst);
+/// Lets another process read the file, at once.
+- (void)relinquishPresentedItemToReader:(void (NS_SWIFT_SENDABLE ^)(void (NS_SWIFT_SENDABLE ^ _Nullable reacquirer)(void)))reader API_UNAVAILABLE(macCatalyst);
+/// Lets another process write the file, once no access of the document's own is running.
+- (void)relinquishPresentedItemToWriter:(void (NS_SWIFT_SENDABLE ^)(void (NS_SWIFT_SENDABLE ^ _Nullable reacquirer)(void)))writer API_UNAVAILABLE(macCatalyst);
+/// Autosaves changes when the document autosaves in place, then calls the handler.
+- (void)savePresentedItemChangesWithCompletionHandler:(void (^)(NSError * _Nullable errorOrNil))completionHandler API_UNAVAILABLE(macCatalyst);
+/// Lets the file be deleted; the document stays open.
+- (void)accommodatePresentedItemDeletionWithCompletionHandler:(void (^)(NSError * _Nullable errorOrNil))completionHandler API_UNAVAILABLE(macCatalyst);
+/// Follows the file to its new URL, on the main thread.
+- (void)presentedItemDidMoveToURL:(NSURL *)newURL API_UNAVAILABLE(macCatalyst);
+/// Notes that the file changed; the document keeps its contents.
+- (void)presentedItemDidChange API_UNAVAILABLE(macCatalyst);
+/// Notes changed ubiquity attributes; nothing follows.
+- (void)presentedItemDidChangeUbiquityAttributes:(NSSet<NSURLResourceKey> *)attributes API_UNAVAILABLE(macCatalyst);
+/// Notes a new version of the file; nothing follows.
+- (void)presentedItemDidGainVersion:(NSFileVersion *)version API_UNAVAILABLE(macCatalyst);
+/// Notes a removed version of the file; nothing follows.
+- (void)presentedItemDidLoseVersion:(NSFileVersion *)version API_UNAVAILABLE(macCatalyst);
+/// Notes a resolved conflict version; nothing follows.
+- (void)presentedItemDidResolveConflictVersion:(NSFileVersion *)version API_UNAVAILABLE(macCatalyst);
+/// The document's handoff activity, made when first asked for.
+@property (nullable, strong) NSUserActivity *userActivity API_UNAVAILABLE(macCatalyst);
+/// Puts the file's URL in the activity.
+- (void)updateUserActivityState:(NSUserActivity *)activity API_UNAVAILABLE(macCatalyst);
+/// Continues an activity; nothing to restore.
+- (void)restoreUserActivityState:(NSUserActivity *)userActivity API_UNAVAILABLE(macCatalyst);
+/// The file's name, or the display name of an untitled document; setting it names the file in the same folder.
+@property (copy) NSString *lastComponentOfFileName API_UNAVAILABLE(macCatalyst);
+/// The save script command: saves to the file and type the command names, or as it is.
+- (nullable id)handleSaveScriptCommand:(NSScriptCommand *)command API_UNAVAILABLE(macCatalyst);
+/// The close script command: closes, saving or not as the command says.
+- (nullable id)handleCloseScriptCommand:(NSCloseCommand *)command NS_SWIFT_NAME(handleClose(_:)) API_UNAVAILABLE(macCatalyst);
+/// The print script command: prints with the command's settings.
+- (nullable id)handlePrintScriptCommand:(NSScriptCommand *)command API_UNAVAILABLE(macCatalyst);
+/// The document named by its display name among the application's ordered documents.
+@property (readonly, strong) NSScriptObjectSpecifier *objectSpecifier API_UNAVAILABLE(macCatalyst);
+/// Finds the window with the identifier among the document's, making its windows first if it has none.
+- (void)restoreDocumentWindowWithIdentifier:(NSUserInterfaceItemIdentifier)identifier state:(NSCoder *)state completionHandler:(void (^)(NSWindow * _Nullable, NSError * _Nullable))completionHandler API_UNAVAILABLE(macCatalyst);
+/// Writes the document's restorable state; there is none beyond the key paths.
+- (void)encodeRestorableStateWithCoder:(NSCoder *)coder API_UNAVAILABLE(macCatalyst);
+/// Writes the restorable state, as above.
+- (void)encodeRestorableStateWithCoder:(NSCoder *)coder backgroundQueue:(NSOperationQueue *)queue API_UNAVAILABLE(macCatalyst);
+/// Reads the restorable state written.
+- (void)restoreStateWithCoder:(NSCoder *)coder API_UNAVAILABLE(macCatalyst);
+/// Notes that the restorable state changed.
+- (void)invalidateRestorableState API_UNAVAILABLE(macCatalyst);
+/// The key paths kept in restorable state; none.
+@property (class, readonly, copy) NSArray<NSString *> *restorableStateKeyPaths API_UNAVAILABLE(macCatalyst);
+/// The classes a key path's restorable value may be; none.
++ (NSArray<Class> *)allowedClassesForRestorableStateKeyPath:(NSString *)keyPath API_UNAVAILABLE(macCatalyst);
 @end
 
 NS_ASSUME_NONNULL_END
