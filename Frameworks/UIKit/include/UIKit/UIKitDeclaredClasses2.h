@@ -272,156 +272,55 @@ NS_REFINED_FOR_SWIFT @interface UIArrangementViewState : NSObject <NSCopying>
 - (id)initWithSelectionHandler:(void (^)(void))a0 NS_SWIFT_NAME(init(_:));
 @end
 
-@interface UIBarAppearance : NSObject <NSCopying, NSSecureCoding>
-@property (copy, nonatomic, readwrite) UIColor *backgroundColor;
-@property (copy, nonatomic, readwrite) UIBlurEffect *backgroundEffect;
-@property (nonatomic, readwrite, strong) UIImage *backgroundImage;
-@property (assign, nonatomic, readwrite) NSInteger backgroundImageContentMode;
-@property (assign, nonatomic, readonly) NSInteger idiom;
-@property (assign, nonatomic, readwrite) NSInteger overrideUserInterfaceStyle;
-@property (copy, nonatomic, readwrite) UIColor *shadowColor;
-@property (nonatomic, readwrite, strong) UIImage *shadowImage;
-- (void)configureWithDefaultBackground;
-- (void)configureWithOpaqueBackground;
-- (void)configureWithTransparentBackground;
-- (id)copy;
-- (id)init;
-- (id)initWithBarAppearance:(id)a0;
-- (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithIdiom:(NSInteger)a0;
+@interface UIBarAppearance (UIKitDeclared) <NSSecureCoding>
++ (BOOL)supportsSecureCoding;
+- (void)encodeWithCoder:(NSCoder *)a0;
 @end
 
-@interface UIBarItem : NSObject <NSCoding, UIAccessibilityIdentification, UIAppearance>
-@property (nonatomic, getter=isEnabled) BOOL enabled;
-@property (nonatomic, strong) UIImage *image;
-@property (nonatomic) UIEdgeInsets imageInsets;
-@property (nonatomic, strong) UIImage *landscapeImagePhone;
-@property (nonatomic) UIEdgeInsets landscapeImagePhoneInsets;
-@property (nonatomic, strong) UIImage *largeContentSizeImage;
-@property (nonatomic) UIEdgeInsets largeContentSizeImageInsets;
-@property (nonatomic) NSInteger tag;
-@property (copy, nonatomic) NSString *title;
-- (id)init;
-- (id)initWithCoder:(NSCoder *)a0;
-- (void)setTitleTextAttributes:(id)a0 forState:(NSUInteger)a1;
-- (id)titleTextAttributesForState:(NSUInteger)a0;
-@end
-
-@interface UIBarButtonItem : UIBarItem <NSCoding, UIPopoverPresentationControllerSourceItem, UISpringLoadedInteractionSupporting>
-@property (assign, nonatomic, readwrite) SEL action;
+@interface UIBarButtonItem (UIKitDeclared) <NSCoding, UIPopoverPresentationControllerSourceItem, UISpringLoadedInteractionSupporting>
 @property (assign, nonatomic, readwrite) NSInteger axisBehavior;
-@property (nonatomic, readwrite, strong) UIBarButtonItemBadge *badge NS_REFINED_FOR_SWIFT;
-@property (nonatomic, readonly, weak) UIBarButtonItemGroup *buttonGroup;
-@property (assign, nonatomic, readwrite) BOOL changesSelectionAsPrimaryAction;
-@property (nonatomic, readwrite, strong) UIView *customView;
-@property (assign, nonatomic, readwrite, getter=isHidden) BOOL hidden;
-@property (nonatomic) BOOL hidesSharedBackground;
-@property (copy, nonatomic) NSString *identifier;
-@property (copy, nonatomic, readwrite) UIMenu *menu;
-@property (copy, nonatomic, readwrite) UIMenuElement *menuRepresentation;
 @property (nonatomic, readwrite, getter=isPaddingRemoved, setter=setPaddingRemoved:) BOOL paddingRemoved;
-@property (copy, nonatomic, readwrite) NSSet *possibleTitles;
-@property (nonatomic) NSInteger preferredMenuElementOrder;
-@property (copy, nonatomic, readwrite) UIAction *primaryAction;
-@property (assign, nonatomic, readwrite, getter=isSelected) BOOL selected;
-@property (nonatomic) BOOL sharesBackground;
-@property (assign, nonatomic, readwrite) NSInteger style;
-@property (assign, nonatomic, readwrite, getter=isSymbolAnimationEnabled) BOOL symbolAnimationEnabled;
-@property (nonatomic, readwrite, weak) id target;
-@property (nonatomic, strong) UIColor *tintColor;
+@property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
 @property (assign, nonatomic, readwrite) NSInteger visibilityPriority;
-@property (assign, nonatomic, readwrite) double width;
-+ (id)fixedSpaceItem;
-+ (id)fixedSpaceItemOfWidth:(double)a0 NS_SWIFT_NAME(fixedSpace(_:));
-+ (id)flexibleSpaceItem NS_SWIFT_NAME(flexibleSpace());
 - (void)addSymbolEffect:(id)a0 NS_REFINED_FOR_SWIFT;
 - (void)addSymbolEffect:(id)a0 options:(id)a1 NS_REFINED_FOR_SWIFT;
 - (void)addSymbolEffect:(id)a0 options:(id)a1 animated:(BOOL)a2 NS_REFINED_FOR_SWIFT;
-- (id)backButtonBackgroundImageForState:(NSUInteger)a0 barMetrics:(NSInteger)a1;
-- (double)backButtonBackgroundVerticalPositionAdjustmentForBarMetrics:(NSInteger)a0;
-- (UIOffset)backButtonTitlePositionAdjustmentForBarMetrics:(NSInteger)a0;
-- (id)backgroundImageForState:(NSUInteger)a0 barMetrics:(NSInteger)a1;
-- (id)backgroundImageForState:(NSUInteger)a0 style:(NSInteger)a1 barMetrics:(NSInteger)a2;
-- (double)backgroundVerticalPositionAdjustmentForBarMetrics:(NSInteger)a0;
-- (id)creatingFixedGroup;
-- (id)creatingMovableGroupWithCustomizationIdentifier:(id)a0 NS_SWIFT_NAME(creatingMovableGroup(customizationIdentifier:));
-- (id)creatingOptionalGroupWithCustomizationIdentifier:(id)a0 inDefaultCustomization:(BOOL)a1 NS_REFINED_FOR_SWIFT;
-- (id)init;
-- (id)initWithBarButtonSystemItem:(NSInteger)a0 menu:(id)a1;
-- (id)initWithBarButtonSystemItem:(NSInteger)a0 primaryAction:(id)a1 NS_REFINED_FOR_SWIFT;
-- (id)initWithBarButtonSystemItem:(NSInteger)a0 primaryAction:(id)a1 menu:(id)a2 NS_REFINED_FOR_SWIFT;
-- (id)initWithBarButtonSystemItem:(NSInteger)a0 target:(id)a1 action:(SEL)a2;
-- (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithCustomView:(id)a0;
-- (id)initWithImage:(id)a0 landscapeImagePhone:(id)a1 style:(NSInteger)a2 target:(id)a3 action:(SEL)a4;
-- (id)initWithImage:(id)a0 menu:(id)a1;
-- (id)initWithImage:(id)a0 style:(NSInteger)a1 target:(id)a2 action:(SEL)a3;
-- (id)initWithPrimaryAction:(id)a0 NS_REFINED_FOR_SWIFT;
-- (id)initWithPrimaryAction:(id)a0 menu:(id)a1 NS_REFINED_FOR_SWIFT;
-- (id)initWithTitle:(id)a0 image:(id)a1 target:(id)a2 action:(SEL)a3 menu:(id)a4 NS_REFINED_FOR_SWIFT;
-- (id)initWithTitle:(id)a0 menu:(id)a1;
-- (id)initWithTitle:(id)a0 style:(NSInteger)a1 target:(id)a2 action:(SEL)a3;
+- (void)encodeWithCoder:(NSCoder *)a0;
+- (CGRect)frameInView:(id)a0;
 - (void)removeAllSymbolEffects NS_REFINED_FOR_SWIFT;
 - (void)removeAllSymbolEffectsWithOptions:(id)a0 NS_REFINED_FOR_SWIFT;
 - (void)removeAllSymbolEffectsWithOptions:(id)a0 animated:(BOOL)a1 NS_REFINED_FOR_SWIFT;
 - (void)removeSymbolEffectOfType:(id)a0 NS_REFINED_FOR_SWIFT;
 - (void)removeSymbolEffectOfType:(id)a0 options:(id)a1 NS_REFINED_FOR_SWIFT;
 - (void)removeSymbolEffectOfType:(id)a0 options:(id)a1 animated:(BOOL)a2 NS_REFINED_FOR_SWIFT;
-- (void)setBackButtonBackgroundImage:(id)a0 forState:(NSUInteger)a1 barMetrics:(NSInteger)a2;
-- (void)setBackButtonBackgroundVerticalPositionAdjustment:(double)a0 forBarMetrics:(NSInteger)a1;
-- (void)setBackButtonTitlePositionAdjustment:(UIOffset)a0 forBarMetrics:(NSInteger)a1;
-- (void)setBackgroundImage:(id)a0 forState:(NSUInteger)a1 barMetrics:(NSInteger)a2;
-- (void)setBackgroundImage:(id)a0 forState:(NSUInteger)a1 style:(NSInteger)a2 barMetrics:(NSInteger)a3;
-- (void)setBackgroundVerticalPositionAdjustment:(double)a0 forBarMetrics:(NSInteger)a1;
 - (void)setSymbolImage:(id)a0 withContentTransition:(id)a1 NS_REFINED_FOR_SWIFT;
 - (void)setSymbolImage:(id)a0 withContentTransition:(id)a1 options:(id)a2 NS_REFINED_FOR_SWIFT;
-- (void)setTitlePositionAdjustment:(UIOffset)a0 forBarMetrics:(NSInteger)a1;
-- (UIOffset)titlePositionAdjustmentForBarMetrics:(NSInteger)a0;
 @end
 
-@interface UIBarButtonItemAppearance : NSObject <NSCopying, NSSecureCoding>
-@property (nonatomic, readonly, strong) UIBarButtonItemStateAppearance *disabled;
-@property (nonatomic, readonly, strong) UIBarButtonItemStateAppearance *focused;
-@property (nonatomic, readonly, strong) UIBarButtonItemStateAppearance *highlighted;
-@property (nonatomic, readonly, strong) UIBarButtonItemStateAppearance *normal;
-- (void)configureWithDefaultForStyle:(NSInteger)a0;
-- (id)copy;
-- (id)init;
-- (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithStyle:(NSInteger)a0;
+@interface UIBarButtonItemAppearance (UIKitDeclared) <NSSecureCoding>
++ (BOOL)supportsSecureCoding;
+- (void)encodeWithCoder:(NSCoder *)a0;
 @end
 
-NS_REFINED_FOR_SWIFT @interface UIBarButtonItemBadge : NSObject <NSCopying, NSSecureCoding>
-@property (nonatomic, strong) UIColor *backgroundColor;
-@property (nonatomic, strong) UIFont *font;
-@property (nonatomic, strong) UIColor *foregroundColor;
-@property (copy, nonatomic, readonly) NSString *stringValue;
-+ (id)badgeWithCount:(NSUInteger)a0 NS_SWIFT_NAME(badgeWithCount(_:));
-+ (id)badgeWithString:(id)a0 NS_SWIFT_NAME(badgeWithString(_:));
-+ (id)indicatorBadge;
-- (id)init;
-@end
-
-@interface UIBarButtonItemGroup : NSObject <NSCoding>
-@property (assign, nonatomic, readwrite) BOOL alwaysAvailable;
-@property (copy, nonatomic, readwrite) NSArray *barButtonItems;
-@property (assign, nonatomic, readonly, getter=isDisplayingRepresentativeItem) BOOL displayingRepresentativeItem;
-@property (assign, nonatomic, readwrite, getter=isHidden) BOOL hidden;
-@property (copy, nonatomic, readwrite) UIMenuElement *menuRepresentation;
-@property (nonatomic, readwrite, strong) UIBarButtonItem *representativeItem;
-+ (id)fixedGroupWithRepresentativeItem:(id)a0 items:(id)a1 NS_REFINED_FOR_SWIFT;
-+ (id)groupWithFixedSpace NS_SWIFT_NAME(fixedSpace());
-+ (id)movableGroupWithCustomizationIdentifier:(id)a0 representativeItem:(id)a1 items:(id)a2 NS_REFINED_FOR_SWIFT;
-+ (id)optionalGroupWithCustomizationIdentifier:(id)a0 inDefaultCustomization:(BOOL)a1 representativeItem:(id)a2 items:(id)a3 NS_REFINED_FOR_SWIFT;
-- (id)initWithBarButtonItems:(id)a0 representativeItem:(id)a1;
+@interface UIBarButtonItemBadge (UIKitDeclared) <NSSecureCoding>
++ (BOOL)supportsSecureCoding;
+- (void)encodeWithCoder:(NSCoder *)a0;
 - (id)initWithCoder:(NSCoder *)a0;
 @end
 
-@interface UIBarButtonItemStateAppearance : NSObject
-@property (nonatomic, readwrite, strong) UIImage *backgroundImage;
-@property (assign, nonatomic, readwrite) UIOffset backgroundImagePositionAdjustment;
-@property (assign, nonatomic, readwrite) UIOffset titlePositionAdjustment;
-@property (copy, nonatomic, readwrite) NSDictionary *titleTextAttributes;
+@interface UIBarButtonItemGroup (UIKitDeclared) <NSCoding>
+- (void)encodeWithCoder:(NSCoder *)a0;
+@end
+
+@interface UIBarItem (UIKitDeclared) <NSCoding, UIAccessibilityIdentification, UIAppearance>
+@property (copy, nonatomic) NSString *accessibilityIdentifier;
++ (id)appearance;
++ (id)appearanceForTraitCollection:(id)a0;
++ (id)appearanceForTraitCollection:(id)a0 whenContainedIn:(Class)a1;
++ (id)appearanceForTraitCollection:(id)a0 whenContainedInInstancesOfClasses:(id)a1;
++ (id)appearanceWhenContainedIn:(Class)a0;
++ (id)appearanceWhenContainedInInstancesOfClasses:(id)a0;
+- (void)encodeWithCoder:(NSCoder *)a0;
 @end
 
 NS_REFINED_FOR_SWIFT @interface UIBarMinimization : NSObject <NSCopying, NSSecureCoding>
@@ -663,4 +562,16 @@ NS_REFINED_FOR_SWIFT @interface UICollectionLayoutListConfiguration : NSObject <
 - (void)registerNib:(id)a0 forSupplementaryViewOfKind:(id)a1 withReuseIdentifier:(id)a2;
 - (id)startInteractiveTransitionToCollectionViewLayout:(id)a0 completion:(void (^)(void))a1;
 - (void)updateInteractiveMovementTargetPosition:(CGPoint)a0;
+@end
+
+@interface UICollectionViewCell (UIKitDeclared)
+@property (nonatomic) BOOL automaticallyUpdatesBackgroundConfiguration;
+@property (nonatomic) BOOL automaticallyUpdatesContentConfiguration;
+@property (copy, nonatomic) UIBackgroundConfiguration *backgroundConfiguration NS_REFINED_FOR_SWIFT;
+@property (nonatomic, readonly) UICellConfigurationState *configurationState NS_REFINED_FOR_SWIFT;
+@property (copy, nonatomic) void (^configurationUpdateHandler)(void) NS_REFINED_FOR_SWIFT;
+@property (copy, nonatomic) id<UIContentConfiguration> contentConfiguration NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(contentConfiguration);
+- (id)defaultBackgroundConfiguration NS_REFINED_FOR_SWIFT;
+- (void)setNeedsUpdateConfiguration;
+- (void)updateConfigurationUsingState:(id)a0 NS_REFINED_FOR_SWIFT;
 @end
