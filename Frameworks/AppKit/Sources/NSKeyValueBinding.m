@@ -53,4 +53,14 @@ static Class BindingSupport(void) {
 }
 
 @end
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+
+BOOL NSIsControllerMarker(id object) {
+    if (object == nil) return NO;
+    if (object == NSMultipleValuesMarker || object == NSNoSelectionMarker || object == NSNotApplicableMarker) return YES;
+    return [object isKindOfClass:[NSBindingSelectionMarker class]];
+}
+
+#pragma clang diagnostic pop
 #endif
