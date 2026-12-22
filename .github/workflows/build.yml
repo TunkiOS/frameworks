@@ -231,7 +231,7 @@ jobs:
         env:
           FRAMEWORK_TARGET: ${{ matrix.target }}
         run: |
-          for name in UniformTypeIdentifiers _LocationEssentials; do
+          for name in UniformTypeIdentifiers _LocationEssentials OSLog; do
             Scripts/build-implemented-framework.sh "$name" ".build/ported/$name/${{ matrix.artifact }}"
             cp -R ".build/ported/$name/${{ matrix.artifact }}"/*.framework ".build/swift-runtime/${{ matrix.artifact }}/"
             [ "${{ matrix.artifact }}" != macos-arm64 ] || TEST_ON_MACOS=1 Scripts/test-implemented-framework.sh "$name"
