@@ -3,62 +3,63 @@
 #import <SpriteKit/SKPhysicsBody.h>
 #import <SpriteKit/SpriteKitBase.h>
 NS_ASSUME_NONNULL_BEGIN
-/// Base class for connections that constrain how two physics bodies move relative to each other.
+/// A link between two physics bodies that limits how they move relative to each other. Use one of the subclasses, and add the joint to the scene's physics world to make it act.
+/// See https://developer.apple.com/documentation/spritekit/skphysicsjoint
 SK_EXPORT @interface SKPhysicsJoint : NSObject <NSSecureCoding>
-/// The first body attached by the joint.
+/// The first of the two linked bodies.
 @property (nonatomic, retain) SKPhysicsBody *bodyA;
-/// The second body attached by the joint.
+/// The second of the two linked bodies.
 @property (nonatomic, retain) SKPhysicsBody *bodyB;
-/// The force the joint is currently applying to hold its bodies together.
+/// How hard the joint pulled to hold its bodies in the last simulation step: the force, in newtons, times the step's 1/120 of a second, as the system reports it.
 @property (nonatomic, readonly) CGVector reactionForce;
-/// The torque the joint is currently applying to hold its bodies together.
+/// The turning counterpart of `reactionForce`: the torque about the anchor, in newton-meters, times the step's 1/120 of a second.
 @property (nonatomic, readonly) CGFloat reactionTorque;
 @end
-/// A joint that pins two bodies at a single point so they can rotate about it.
+/// A joint that fastens two bodies at one point, like an axle, so each can still turn about it.
 SK_EXPORT @interface SKPhysicsJointPin : SKPhysicsJoint
-/// Creates a pin joint between two bodies at an anchor point in scene coordinates.
+/// Pins the bodies together at the anchor, in scene coordinates.
 + (SKPhysicsJointPin *)jointWithBodyA:(SKPhysicsBody *)bodyA bodyB:(SKPhysicsBody *)bodyB anchor:(CGPoint)anchor;
-/// Whether the joint restricts movement to the limits set on it.
+/// Whether the angle limits apply; NO by default.
 @property (nonatomic) BOOL shouldEnableLimits;
-/// The smallest relative rotation, in radians, the joint allows.
+/// How far the bodies may turn one way relative to each other, in radians, when limits are on.
 @property (nonatomic) CGFloat lowerAngleLimit;
-/// The largest relative rotation, in radians, the joint allows.
+/// How far the bodies may turn the other way, in radians, when limits are on.
 @property (nonatomic) CGFloat upperAngleLimit;
-/// Resistance to rotation about the pin.
+/// The torque that resists turning about the pin, like friction in the axle; 0 by default.
 @property (nonatomic) CGFloat frictionTorque;
-/// Rotation speed the joint drives its bodies toward, in radians per second.
+/// A speed, in radians per second, at which the joint turns the bodies about the pin, like a motor; 0 by default.
 @property (nonatomic) CGFloat rotationSpeed;
 @end
-/// A joint that connects two bodies with a spring.
+/// A joint that links two bodies with a spring between a point on each, so they bounce toward the distance they started at.
 SK_EXPORT @interface SKPhysicsJointSpring : SKPhysicsJoint
-/// Creates a spring joint between anchor points on two bodies, given in scene coordinates.
+/// Links the bodies with a spring between two anchors, in scene coordinates; the spring's rest length is the anchors' distance.
 + (SKPhysicsJointSpring *)jointWithBodyA:(SKPhysicsBody *)bodyA bodyB:(SKPhysicsBody *)bodyB anchorA:(CGPoint)anchorA anchorB:(CGPoint)anchorB;
-/// How quickly the spring's oscillation dies out.
+/// How quickly the spring's bouncing dies away, as a damping ratio: 0 bounces freely, 1 settles without overshooting.
 @property (nonatomic) CGFloat damping;
-/// The oscillation frequency of the spring, in hertz.
+/// How stiff the spring is, as the number of times a second it bounces; higher is stiffer.
 @property (nonatomic) CGFloat frequency;
 @end
-/// A joint that welds two bodies together so they move as one.
+/// A joint that holds two bodies rigidly together at a point, so they move and turn as one.
 SK_EXPORT @interface SKPhysicsJointFixed : SKPhysicsJoint
-/// Creates a fixed joint between two bodies at an anchor point in scene coordinates.
+/// Fastens the bodies together at the anchor, in scene coordinates.
 + (SKPhysicsJointFixed *)jointWithBodyA:(SKPhysicsBody *)bodyA bodyB:(SKPhysicsBody *)bodyB anchor:(CGPoint)anchor;
 @end
-/// A joint that lets one body slide along an axis relative to another.
+/// A joint that lets two bodies slide along a line relative to each other without turning, like a piston.
 SK_EXPORT @interface SKPhysicsJointSliding : SKPhysicsJoint
-/// Creates a sliding joint between two bodies at an anchor point, allowing movement along the given axis.
+/// Links the bodies at the anchor, in scene coordinates, so they may slide only along the axis.
 + (SKPhysicsJointSliding *)jointWithBodyA:(SKPhysicsBody *)bodyA bodyB:(SKPhysicsBody *)bodyB anchor:(CGPoint)anchor axis:(CGVector)axis;
-/// Whether the joint restricts movement to the limits set on it.
+/// Whether the distance limits apply; NO by default.
 @property (nonatomic) BOOL shouldEnableLimits;
-/// The smallest distance along the axis the joint allows.
+/// How far, in points, the second body may slide back along the axis from where it started, when limits are on.
 @property (nonatomic) CGFloat lowerDistanceLimit;
-/// The largest distance along the axis the joint allows.
+/// How far, in points, the second body may slide forward along the axis from where it started, when limits are on.
 @property (nonatomic) CGFloat upperDistanceLimit;
 @end
-/// A joint that keeps two bodies within a maximum distance of each other, like a rope.
+/// A joint that ties two bodies together like a rope: points on them may come closer, but no farther apart than a length.
 SK_EXPORT @interface SKPhysicsJointLimit : SKPhysicsJoint
-/// The greatest distance allowed between the two anchor points.
+/// The longest the rope may stretch; it starts as the anchors' distance.
 @property (nonatomic) CGFloat maxLength;
-/// Creates a limit joint between anchor points on two bodies, given in scene coordinates.
+/// Ties a rope between two anchors, in scene coordinates.
 + (SKPhysicsJointLimit *)jointWithBodyA:(SKPhysicsBody *)bodyA bodyB:(SKPhysicsBody *)bodyB anchorA:(CGPoint)anchorA anchorB:(CGPoint)anchorB;
 @end
 NS_ASSUME_NONNULL_END
