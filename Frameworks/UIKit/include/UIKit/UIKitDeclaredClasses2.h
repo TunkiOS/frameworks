@@ -2,202 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-NS_SWIFT_NAME(UIActivityViewController.CollaborationModeRestriction) @interface UIActivityCollaborationModeRestriction : NSObject <NSCopying, NSSecureCoding>
-@property (copy, nonatomic, readonly) NSString *alertDismissButtonTitle;
-@property (copy, nonatomic, readonly) NSString *alertMessage;
-@property (copy, nonatomic, readonly) NSURL *alertRecoverySuggestionButtonLaunchURL;
-@property (copy, nonatomic, readonly) NSString *alertRecoverySuggestionButtonTitle;
-@property (copy, nonatomic, readonly) NSString *alertTitle;
-@property (nonatomic, readonly) NSInteger disabledMode;
-- (id)description;
-- (id)initWithDisabledMode:(NSInteger)a0;
-- (id)initWithDisabledMode:(NSInteger)a0 alertTitle:(id)a1 alertMessage:(id)a2;
-- (id)initWithDisabledMode:(NSInteger)a0 alertTitle:(id)a1 alertMessage:(id)a2 alertDismissButtonTitle:(id)a3;
-- (id)initWithDisabledMode:(NSInteger)a0 alertTitle:(id)a1 alertMessage:(id)a2 alertDismissButtonTitle:(id)a3 alertRecoverySuggestionButtonTitle:(id)a4 alertRecoverySuggestionButtonLaunchURL:(id)a5;
-@end
-
-@interface UIActivityIndicatorView (UIKitDeclared) <NSCoding>
-- (void)encodeWithCoder:(NSCoder *)a0;
-@end
-
-@interface UIActivityItemProvider : NSOperation <UIActivityItemSource>
-@property (copy, nonatomic, readonly) NSString *activityType;
-@property (nonatomic, readonly) id item;
-@property (nonatomic, readonly, strong) id placeholderItem;
-- (id)initWithPlaceholderItem:(id)a0;
-@end
-
-@interface UIActivityItemsConfiguration : NSObject <UIActivityItemsConfigurationReading>
-@property (nonatomic, strong) void (^applicationActivitiesProvider)(void);
-@property (nonatomic, strong) id localObject;
-@property (nonatomic, strong) void (^metadataProvider)(void);
-@property (nonatomic, strong) void (^perItemMetadataProvider)(void);
-@property (nonatomic, strong) void (^previewProvider)(void);
-@property (copy, nonatomic) NSArray *supportedInteractions;
-+ (id)activityItemsConfigurationWithItemProviders:(id)a0;
-+ (id)activityItemsConfigurationWithObjects:(id)a0;
-- (id)initWithItemProviders:(id)a0;
-- (id)initWithObjects:(id)a0;
-@end
-
-@interface UIActivityViewController : UIViewController
-@property (nonatomic) BOOL allowsProminentActivity;
-@property (copy, nonatomic) void (^completionHandler)(void);
-@property (copy, nonatomic) void (^completionWithItemsHandler)(void);
-@property (nonatomic) NSUInteger excludedActivitySectionTypes;
-@property (copy, nonatomic) NSArray *excludedActivityTypes;
-- (id)initWithActivityItems:(id)a0 applicationActivities:(id)a1;
-- (id)initWithActivityItemsConfiguration:(id)a0;
-@end
-
-@interface UIAlertAction (UIKitDeclared) <UIAccessibilityIdentification>
-@property (copy, nonatomic) NSString *accessibilityIdentifier;
-@end
-
-@interface UIAlertController (UIKitDeclared) <UISpringLoadedInteractionSupporting>
-@property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
-@end
-
-@interface UIAlertView : UIView
-@property (assign, nonatomic) NSInteger alertViewStyle;
-@property (nonatomic) NSInteger cancelButtonIndex;
-@property (nonatomic, weak) id delegate;
-@property (nonatomic, readonly) NSInteger firstOtherButtonIndex;
-@property (copy, nonatomic) NSString *message;
-@property (nonatomic, readonly) NSInteger numberOfButtons;
-@property (copy, nonatomic) NSString *title;
-@property (nonatomic, readonly, getter=isVisible) BOOL visible;
-- (NSInteger)addButtonWithTitle:(id)a0;
-- (id)buttonTitleAtIndex:(NSInteger)a0;
-- (void)dismissWithClickedButtonIndex:(NSInteger)a0 animated:(BOOL)a1;
-- (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithFrame:(CGRect)a0;
-- (id)initWithTitle:(id)a0 message:(id)a1 delegate:(id)a2 cancelButtonTitle:(id)a3 otherButtonTitles:(id)a4;
-- (void)show;
-- (id)textFieldAtIndex:(NSInteger)a0;
-@end
-
-@interface UIApplication (UIKitDeclared)
-- (NSInteger)defaultStatusForCategory:(NSInteger)a0 error:(id *)a1 NS_REFINED_FOR_SWIFT;
-@end
-
-@interface UIApplicationShortcutIcon : NSObject <NSCopying>
-+ (id)iconWithSystemImageName:(id)a0;
-+ (id)iconWithTemplateImageName:(id)a0;
-+ (id)iconWithType:(NSInteger)a0;
-@end
-
-@interface UIApplicationShortcutItem : NSObject <NSCopying, NSMutableCopying>
-@property (copy, nonatomic, readonly) UIApplicationShortcutIcon *icon;
-@property (copy, nonatomic, readonly) NSString *localizedSubtitle;
-@property (copy, nonatomic, readonly) NSString *localizedTitle;
-@property (copy, nonatomic, readonly) id targetContentIdentifier;
-@property (copy, nonatomic, readonly) NSString *type;
-@property (copy, nonatomic, readonly) NSDictionary *userInfo;
-- (id)initWithType:(id)a0 localizedTitle:(id)a1;
-- (id)initWithType:(id)a0 localizedTitle:(id)a1 localizedSubtitle:(id)a2 icon:(id)a3 userInfo:(id)a4;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UIArrangement : NSObject <NSCopying>
-@end
-
-@interface UIArrangementViewController : UIViewController
-- (id)init;
-- (NSInteger)placementForViewController:(id)a0 NS_REFINED_FOR_SWIFT;
-- (void)setViewController:(id)a0 forPlacement:(NSInteger)a1 NS_REFINED_FOR_SWIFT;
-- (void)setViewController:(id)a0 forPlacement:(NSInteger)a1 animated:(BOOL)a2 NS_REFINED_FOR_SWIFT;
-- (id)stateForPlacement:(NSInteger)a0 NS_REFINED_FOR_SWIFT;
-- (void)updateArrangement:(id)a0 NS_REFINED_FOR_SWIFT;
-- (void)updateArrangement:(id)a0 animated:(BOOL)a1 NS_REFINED_FOR_SWIFT;
-- (id)viewControllerForPlacement:(NSInteger)a0 NS_REFINED_FOR_SWIFT;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UIArrangementViewState : NSObject <NSCopying>
-@property (nonatomic, readonly, getter=isHidden) BOOL hidden;
-@property (nonatomic, readonly) NSUInteger splitAxis;
-@property (nonatomic, readonly) NSInteger zIndex;
-@end
-
-@interface UIDynamicBehavior : NSObject
-@property (copy, nonatomic) void (^action)(void);
-@property (copy, nonatomic, readonly) NSArray *childBehaviors;
-@property (nonatomic, readonly) UIDynamicAnimator *dynamicAnimator;
-- (void)addChildBehavior:(id)a0;
-- (void)removeChildBehavior:(id)a0;
-- (void)willMoveToAnimator:(id)a0;
-@end
-
-@interface UIAttachmentBehavior : UIDynamicBehavior
-@property (nonatomic, readwrite) CGPoint anchorPoint;
-@property (nonatomic, readonly) NSInteger attachedBehaviorType;
-@property (nonatomic, readwrite) UIFloatRange attachmentRange;
-@property (nonatomic, readwrite) double damping;
-@property (nonatomic, readwrite) double frequency;
-@property (nonatomic, readwrite) double frictionTorque;
-@property (copy, nonatomic, readonly) NSArray *items;
-@property (nonatomic, readwrite) double length;
-+ (id)fixedAttachmentWithItem:(id)a0 attachedToItem:(id)a1 attachmentAnchor:(CGPoint)a2;
-+ (id)limitAttachmentWithItem:(id)a0 offsetFromCenter:(UIOffset)a1 attachedToItem:(id)a2 offsetFromCenter:(UIOffset)a3;
-+ (id)pinAttachmentWithItem:(id)a0 attachedToItem:(id)a1 attachmentAnchor:(CGPoint)a2;
-+ (id)slidingAttachmentWithItem:(id)a0 attachedToItem:(id)a1 attachmentAnchor:(CGPoint)a2 axisOfTranslation:(CGVector)a3;
-+ (id)slidingAttachmentWithItem:(id)a0 attachmentAnchor:(CGPoint)a1 axisOfTranslation:(CGVector)a2;
-- (id)initWithItem:(id)a0 attachedToAnchor:(CGPoint)a1;
-- (id)initWithItem:(id)a0 attachedToItem:(id)a1;
-- (id)initWithItem:(id)a0 offsetFromCenter:(UIOffset)a1 attachedToAnchor:(CGPoint)a2;
-- (id)initWithItem:(id)a0 offsetFromCenter:(UIOffset)a1 attachedToItem:(id)a2 offsetFromCenter:(UIOffset)a3;
-@end
-
-@interface UIBackgroundConfiguration (UIKitDeclared)
-@property (nonatomic) NSUInteger edgesAddingLayoutMarginsToBackgroundInsets;
-@property (nonatomic) NSInteger imageContentMode;
-@property (nonatomic, readonly) UIShadowProperties *shadowProperties;
-- (id)updatedConfigurationForState:(id)a0;
-@end
-
-@interface UIBackgroundExtensionView : UIView
-@property (assign, nonatomic) BOOL automaticallyPlacesContentView;
-@property (nonatomic, strong) UIView *contentView;
-@end
-
-@interface UIBandSelectionInteraction : NSObject <UIInteraction>
-@property (nonatomic, getter=isEnabled) BOOL enabled;
-@property (nonatomic, readonly) NSInteger initialModifierFlags;
-@property (nonatomic, readonly) CGRect selectionRect NS_REFINED_FOR_SWIFT;
-@property (copy, nonatomic) void (^shouldBeginHandler)(void);
-@property (nonatomic, readonly) NSInteger state;
-- (id)initWithSelectionHandler:(void (^)(void))a0 NS_SWIFT_NAME(init(_:));
-@end
-
-@interface UIBarAppearance (UIKitDeclared) <NSSecureCoding>
-+ (BOOL)supportsSecureCoding;
-- (void)encodeWithCoder:(NSCoder *)a0;
-@end
-
-@interface UIBarButtonItem (UIKitDeclared) <NSCoding, UIPopoverPresentationControllerSourceItem, UISpringLoadedInteractionSupporting>
-@property (assign, nonatomic, readwrite) NSInteger axisBehavior;
-@property (nonatomic, readwrite, getter=isPaddingRemoved, setter=setPaddingRemoved:) BOOL paddingRemoved;
-@property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
-@property (assign, nonatomic, readwrite) NSInteger visibilityPriority;
-- (void)addSymbolEffect:(id)a0 NS_REFINED_FOR_SWIFT;
-- (void)addSymbolEffect:(id)a0 options:(id)a1 NS_REFINED_FOR_SWIFT;
-- (void)addSymbolEffect:(id)a0 options:(id)a1 animated:(BOOL)a2 NS_REFINED_FOR_SWIFT;
-- (void)encodeWithCoder:(NSCoder *)a0;
-- (CGRect)frameInView:(id)a0;
-- (void)removeAllSymbolEffects NS_REFINED_FOR_SWIFT;
-- (void)removeAllSymbolEffectsWithOptions:(id)a0 NS_REFINED_FOR_SWIFT;
-- (void)removeAllSymbolEffectsWithOptions:(id)a0 animated:(BOOL)a1 NS_REFINED_FOR_SWIFT;
-- (void)removeSymbolEffectOfType:(id)a0 NS_REFINED_FOR_SWIFT;
-- (void)removeSymbolEffectOfType:(id)a0 options:(id)a1 NS_REFINED_FOR_SWIFT;
-- (void)removeSymbolEffectOfType:(id)a0 options:(id)a1 animated:(BOOL)a2 NS_REFINED_FOR_SWIFT;
-- (void)setSymbolImage:(id)a0 withContentTransition:(id)a1 NS_REFINED_FOR_SWIFT;
-- (void)setSymbolImage:(id)a0 withContentTransition:(id)a1 options:(id)a2 NS_REFINED_FOR_SWIFT;
-@end
-
-@interface UIBarButtonItemAppearance (UIKitDeclared) <NSSecureCoding>
-+ (BOOL)supportsSecureCoding;
-- (void)encodeWithCoder:(NSCoder *)a0;
-@end
-
 @interface UIBarButtonItemBadge (UIKitDeclared) <NSSecureCoding>
 + (BOOL)supportsSecureCoding;
 - (void)encodeWithCoder:(NSCoder *)a0;
@@ -487,4 +291,216 @@ NS_REFINED_FOR_SWIFT @interface UICollectionViewCellRegistration : NSObject
 - (id)initWithSection:(id)a0 configuration:(id)a1;
 - (id)initWithSectionProvider:(void (^)(void))a0;
 - (id)initWithSectionProvider:(void (^)(void))a0 configuration:(id)a1;
+@end
+
+@interface UICollectionViewCompositionalLayoutConfiguration : NSObject <NSCopying>
+@property (copy, nonatomic) NSArray *boundarySupplementaryItems;
+@property (nonatomic) NSInteger contentInsetsReference;
+@property (nonatomic) double interSectionSpacing;
+@property (nonatomic) NSInteger scrollDirection;
+@end
+
+@interface UICollectionViewController : UIViewController <UICollectionViewDataSource, UICollectionViewDelegate>
+@property (nonatomic) BOOL clearsSelectionOnViewWillAppear;
+@property (nonatomic, strong) UICollectionView *collectionView;
+@property (nonatomic, readonly) UICollectionViewLayout *collectionViewLayout;
+@property (nonatomic) BOOL installsStandardGestureForInteractiveMovement;
+@property (assign, nonatomic) BOOL useLayoutToLayoutNavigationTransitions;
+- (id)initWithCoder:(NSCoder *)a0;
+- (id)initWithCollectionViewLayout:(id)a0;
+- (id)initWithNibName:(id)a0 bundle:(id)a1;
+@end
+
+@interface UICollectionViewDiffableDataSource (UIKitDeclared)
+@property (copy, nonatomic) UICollectionViewDiffableDataSourceReorderingHandlers *reorderingHandlers;
+@property (copy, nonatomic) UICollectionViewDiffableDataSourceSectionSnapshotHandlers *sectionSnapshotHandlers;
+- (void)applySnapshot:(id)a0 toSection:(id)a1 animatingDifferences:(BOOL)a2;
+- (void)applySnapshot:(id)a0 toSection:(id)a1 animatingDifferences:(BOOL)a2 completion:(void (^)(void))a3;
+- (id)snapshotForSection:(id)a0;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UICollectionViewDiffableDataSourceReorderingHandlers : NSObject <NSCopying>
+@property (copy, nonatomic) void (^canReorderItemHandler)(void);
+@property (copy, nonatomic) void (^didReorderHandler)(void);
+@property (copy, nonatomic) void (^willReorderHandler)(void);
+@end
+
+NS_REFINED_FOR_SWIFT @interface UICollectionViewDiffableDataSourceSectionSnapshotHandlers : NSObject <NSCopying>
+@property (copy, nonatomic) void (^shouldCollapseItemHandler)(void);
+@property (copy, nonatomic) void (^shouldExpandItemHandler)(void);
+@property (copy, nonatomic) void (^snapshotForExpandingParentItemHandler)(void);
+@property (copy, nonatomic) void (^willCollapseItemHandler)(void);
+@property (copy, nonatomic) void (^willExpandItemHandler)(void);
+@end
+
+@interface UICollectionViewPlaceholder : NSObject
+@property (copy, nonatomic) void (^cellUpdateHandler)(void);
+- (id)initWithInsertionIndexPath:(id)a0 reuseIdentifier:(id)a1;
+@end
+
+@interface UICollectionViewDropPlaceholder : UICollectionViewPlaceholder
+@property (copy, nonatomic) void (^previewParametersProvider)(void);
+@end
+
+@interface UIDropProposal : NSObject <NSCopying>
+@property (nonatomic, readonly) NSUInteger operation;
+@property (nonatomic, getter=isPrecise) BOOL precise;
+@property (nonatomic) BOOL prefersFullSizePreview;
+- (id)initWithDropOperation:(NSUInteger)a0 NS_SWIFT_NAME(init(operation:));
+@end
+
+@interface UICollectionViewDropProposal : UIDropProposal
+@property (nonatomic, readonly) NSInteger intent;
+- (id)initWithDropOperation:(NSUInteger)a0 intent:(NSInteger)a1 NS_SWIFT_NAME(init(operation:intent:));
+@end
+
+@interface UICollectionViewLayoutInvalidationContext : NSObject
+@property (nonatomic) CGPoint contentOffsetAdjustment;
+@property (nonatomic) CGSize contentSizeAdjustment;
+@property (nonatomic, readonly) CGPoint interactiveMovementTarget;
+@property (nonatomic, readonly) BOOL invalidateDataSourceCounts;
+@property (nonatomic, readonly) BOOL invalidateEverything;
+@property (nonatomic, readonly) NSDictionary *invalidatedDecorationIndexPaths;
+@property (nonatomic, readonly) NSArray *invalidatedItemIndexPaths;
+@property (nonatomic, readonly) NSDictionary *invalidatedSupplementaryIndexPaths;
+@property (copy, nonatomic, readonly) NSArray *previousIndexPathsForInteractivelyMovingItems;
+@property (copy, nonatomic, readonly) NSArray *targetIndexPathsForInteractivelyMovingItems;
+- (void)invalidateDecorationElementsOfKind:(id)a0 atIndexPaths:(id)a1;
+- (void)invalidateItemsAtIndexPaths:(id)a0;
+- (void)invalidateSupplementaryElementsOfKind:(id)a0 atIndexPaths:(id)a1;
+@end
+
+@interface UICollectionViewFlowLayoutInvalidationContext : UICollectionViewLayoutInvalidationContext
+@property (nonatomic) BOOL invalidateFlowLayoutAttributes;
+@property (nonatomic) BOOL invalidateFlowLayoutDelegateMetrics;
+@end
+
+@interface UIFocusUpdateContext : NSObject
+@property (assign, nonatomic, readonly) NSUInteger focusHeading;
+@property (nonatomic, readonly, weak) id<UIFocusItem> nextFocusedItem NS_SWIFT_NAME(nextFocusedItem);
+@property (nonatomic, readonly, weak) UIView *nextFocusedView;
+@property (nonatomic, readonly, weak) id<UIFocusItem> previouslyFocusedItem NS_SWIFT_NAME(previouslyFocusedItem);
+@property (nonatomic, readonly, weak) UIView *previouslyFocusedView;
+@end
+
+@interface UICollectionViewFocusUpdateContext : UIFocusUpdateContext
+@property (nonatomic, readonly, strong) NSIndexPath *nextFocusedIndexPath;
+@property (nonatomic, readonly, strong) NSIndexPath *previouslyFocusedIndexPath;
+@end
+
+@interface UICollectionViewLayout (UIKitDeclared)
+@property (class, nonatomic, readonly) Class invalidationContextClass;
+@property (nonatomic, readonly) NSInteger developmentLayoutDirection;
+@property (nonatomic, readonly) BOOL flipsHorizontallyInOppositeLayoutDirection;
+- (id)finalLayoutAttributesForDisappearingDecorationElementOfKind:(id)a0 atIndexPath:(id)a1;
+- (id)finalLayoutAttributesForDisappearingItemAtIndexPath:(id)a0;
+- (id)finalLayoutAttributesForDisappearingSupplementaryElementOfKind:(id)a0 atIndexPath:(id)a1;
+- (void)finalizeAnimatedBoundsChange;
+- (void)finalizeCollectionViewUpdates;
+- (void)finalizeLayoutTransition;
+- (id)indexPathsToDeleteForDecorationViewOfKind:(id)a0;
+- (id)indexPathsToDeleteForSupplementaryViewOfKind:(id)a0;
+- (id)indexPathsToInsertForDecorationViewOfKind:(id)a0;
+- (id)indexPathsToInsertForSupplementaryViewOfKind:(id)a0;
+- (id)initialLayoutAttributesForAppearingDecorationElementOfKind:(id)a0 atIndexPath:(id)a1;
+- (id)initialLayoutAttributesForAppearingItemAtIndexPath:(id)a0;
+- (id)initialLayoutAttributesForAppearingSupplementaryElementOfKind:(id)a0 atIndexPath:(id)a1;
+- (void)invalidateLayoutWithContext:(id)a0;
+- (id)invalidationContextForBoundsChange:(CGRect)a0;
+- (id)invalidationContextForEndingInteractiveMovementOfItemsToFinalIndexPaths:(id)a0 previousIndexPaths:(id)a1 movementCancelled:(BOOL)a2;
+- (id)invalidationContextForInteractivelyMovingItems:(id)a0 withTargetPosition:(CGPoint)a1 previousIndexPaths:(id)a2 previousPosition:(CGPoint)a3;
+- (id)invalidationContextForPreferredLayoutAttributes:(id)a0 withOriginalAttributes:(id)a1;
+- (id)layoutAttributesForInteractivelyMovingItemAtIndexPath:(id)a0 withTargetPosition:(CGPoint)a1;
+- (void)prepareForAnimatedBoundsChange:(CGRect)a0;
+- (void)prepareForCollectionViewUpdates:(id)a0;
+- (void)prepareForTransitionFromLayout:(id)a0;
+- (void)prepareForTransitionToLayout:(id)a0;
+- (void)registerNib:(id)a0 forDecorationViewOfKind:(id)a1;
+- (BOOL)shouldInvalidateLayoutForPreferredLayoutAttributes:(id)a0 withOriginalAttributes:(id)a1;
+- (id)targetIndexPathForInteractivelyMovingItem:(id)a0 withPosition:(CGPoint)a1;
+@end
+
+@interface UICollectionViewLayoutAttributes (UIKitDeclared) <UIDynamicItem>
+@end
+
+@interface UICollectionViewListCell : UICollectionViewCell
+@property (copy, nonatomic) NSArray *accessories NS_REFINED_FOR_SWIFT;
+@property (nonatomic) NSInteger indentationLevel;
+@property (nonatomic) double indentationWidth;
+@property (nonatomic) BOOL indentsAccessories;
+@property (nonatomic, readonly) UILayoutGuide *separatorLayoutGuide;
+- (id)defaultContentConfiguration NS_REFINED_FOR_SWIFT;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UICollectionViewSupplementaryRegistration : NSObject
+@property (nonatomic, readonly) void (^configurationHandler)(void);
+@property (nonatomic, readonly) NSString *elementKind;
+@property (nonatomic, readonly) Class supplementaryClass;
+@property (nonatomic, readonly) UINib *supplementaryNib;
++ (id)registrationWithSupplementaryClass:(Class)a0 elementKind:(id)a1 configurationHandler:(void (^)(void))a2;
++ (id)registrationWithSupplementaryNib:(id)a0 elementKind:(id)a1 configurationHandler:(void (^)(void))a2;
+@end
+
+@interface UICollectionViewTransitionLayout : UICollectionViewLayout
+@property (nonatomic, readonly) UICollectionViewLayout *currentLayout;
+@property (nonatomic, readonly) UICollectionViewLayout *nextLayout;
+@property (assign, nonatomic) double transitionProgress;
+- (id)initWithCoder:(NSCoder *)a0;
+- (id)initWithCurrentLayout:(id)a0 nextLayout:(id)a1;
+- (void)updateValue:(double)a0 forAnimatedKey:(id)a1;
+- (double)valueForAnimatedKey:(id)a0;
+@end
+
+@interface UICollectionViewUpdateItem : NSObject
+@property (nonatomic, readonly) NSIndexPath *indexPathAfterUpdate;
+@property (nonatomic, readonly) NSIndexPath *indexPathBeforeUpdate;
+@property (nonatomic, readonly) NSInteger updateAction;
+@end
+
+@interface UICollisionBehavior : UIDynamicBehavior
+@property (copy, nonatomic, readonly) NSArray *boundaryIdentifiers;
+@property (nonatomic, readwrite, weak) id<UICollisionBehaviorDelegate> collisionDelegate NS_SWIFT_NAME(collisionDelegate);
+@property (nonatomic, readwrite) NSUInteger collisionMode;
+@property (copy, nonatomic, readonly) NSArray *items;
+@property (nonatomic, readwrite) BOOL translatesReferenceBoundsIntoBoundary;
+- (void)addBoundaryWithIdentifier:(id)a0 forPath:(id)a1;
+- (void)addBoundaryWithIdentifier:(id)a0 fromPoint:(CGPoint)a1 toPoint:(CGPoint)a2;
+- (void)addItem:(id)a0;
+- (id)boundaryWithIdentifier:(id)a0;
+- (id)initWithItems:(id)a0;
+- (void)removeAllBoundaries;
+- (void)removeBoundaryWithIdentifier:(id)a0;
+- (void)removeItem:(id)a0;
+- (void)setTranslatesReferenceBoundsIntoBoundaryWithInsets:(UIEdgeInsets)a0 NS_SWIFT_NAME(setTranslatesReferenceBoundsIntoBoundary(with:));
+@end
+
+@interface UIColor (UIKitDeclared) <NSItemProviderReading, NSItemProviderWriting, NSSecureCoding>
+@property (class, nonatomic, readonly) UIColor *scrollViewTexturedBackgroundColor;
+@property (class, nonatomic, readonly) UIColor *underPageBackgroundColor;
+@property (class, nonatomic, readonly) UIColor *viewFlipsideBackgroundColor;
+@property (nonatomic, readonly) CIColor *CIColor;
+@property (nonatomic, readonly) NSString *accessibilityName;
+@property (assign, nonatomic, readonly) double linearExposure;
+@property (nonatomic, readonly) NSInteger prominence;
+@property (copy, nonatomic, readonly) UIColor *standardDynamicRangeColor;
++ (id)colorWithCIColor:(id)a0;
++ (id)colorWithRed:(double)a0 green:(double)a1 blue:(double)a2 alpha:(double)a3 exposure:(double)a4;
++ (id)colorWithRed:(double)a0 green:(double)a1 blue:(double)a2 alpha:(double)a3 linearExposure:(double)a4;
++ (id)objectWithItemProviderData:(id)a0 typeIdentifier:(id)a1 error:(id *)a2;
++ (id)readableTypeIdentifiersForItemProvider;
++ (BOOL)supportsSecureCoding;
+- (id)colorByApplyingContentHeadroom:(double)a0 NS_SWIFT_NAME(applyingContentHeadroom(_:));
+- (id)colorWithProminence:(NSInteger)a0;
+- (void)encodeWithCoder:(NSCoder *)a0;
+- (id)initWithCIColor:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
+- (id)initWithDisplayP3Red:(double)a0 green:(double)a1 blue:(double)a2 alpha:(double)a3;
+- (id)initWithRed:(double)a0 green:(double)a1 blue:(double)a2 alpha:(double)a3 exposure:(double)a4;
+- (id)initWithRed:(double)a0 green:(double)a1 blue:(double)a2 alpha:(double)a3 linearExposure:(double)a4;
+- (id)loadDataWithTypeIdentifier:(id)a0 forItemProviderCompletionHandler:(void (^)(void))a1;
+- (id)writableTypeIdentifiersForItemProvider;
+@end
+
+@interface UIColorEffect : UIVisualEffect
++ (id)effectWithColor:(id)a0;
 @end
