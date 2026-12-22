@@ -1,0 +1,206 @@
+// HIToolbox is a macOS framework; the C interface also builds where there is no SDK.
+#if os(macOS) || !canImport(Darwin)
+import Foundation
+import HIToolboxPrivate
+#if canImport(HIToolboxHeaders)
+import HIToolboxHeaders
+#endif
+#if os(macOS)
+import CoreServices
+#endif
+
+private let parameterError: Int32 = -50
+private let eventParameterNotFound: Int32 = -9870
+private let noOutstandingHighLevelEvent: Int16 = -608
+private let processNotFound: Int16 = -600
+private let eventNotHandled: Int16 = -1708
+private let replyNotValid: Int16 = -1709
+private let timedOut: Int16 = -1712
+private let noUserInteraction: Int16 = -1713
+private let nullDescriptor = AEDesc(descriptorType: 0x6E75_6C6C, dataHandle: nil)  // typeNull
+private let appleEventType: UInt32 = 0x6165_7674  // typeAppleEvent, 'aevt'
+
+private typealias Handler = @convention(c) (UnsafePointer<AppleEvent>?, UnsafeMutablePointer<AppleEvent>?, UnsafeMutableRawPointer?) -> Int16
+
+/// An Apple event as the handling state tells it apart: on macOS by its
+/// return ID, class and ID, which copies share; elsewhere by its storage.
+private struct EventIdentity: Hashable {
+    var returnID: Int16
+    var eventClass: UInt32
+    var eventID: UInt32
+}
+
+private let session = AppleEventSession<AppleEvent, EventIdentity>()
+
+private func identity(_ event: UnsafePointer<AppleEvent>?) -> EventIdentity? {
+    guard let event, event.pointee.descriptorType == appleEventType else { return nil }
+    #if os(macOS)
+    func attribute<T: FixedWidthInteger>(_ keyword: UInt32, _ type: UInt32, _: T.Type) -> T? {
+        var value: T = 0
+        return AEGetAttributePtr(event, keyword, type, nil, &value, MemoryLayout<T>.size, nil) == 0 ? value : nil
+    }
+    guard let returnID = attribute(keyReturnIDAttr, typeSInt16, Int16.self),
+          let eventClass = attribute(keyEventClassAttr, typeType, UInt32.self),
+          let eventID = attribute(keyEventIDAttr, typeType, UInt32.self) else { return nil }
+    return EventIdentity(returnID: returnID, eventClass: eventClass, eventID: eventID)
+    #else
+    let storage = UInt(bitPattern: event.pointee.dataHandle)
+    return EventIdentity(returnID: Int16(truncatingIfNeeded: storage), eventClass: UInt32(truncatingIfNeeded: storage >> 16), eventID: UInt32(truncatingIfNeeded: storage >> 48))
+    #endif
+}
+
+/// AEGetInteractionAllowed: the user interaction level.
+@c(AEGetInteractionAllowed)
+public func appleEventInteractionAllowed(_ level: UnsafeMutablePointer<Int8>?) -> Int16 {
+    guard let level else { return Int16(parameterError) }
+    level.pointee = session.interactionLevel
+    return 0
+}
+
+/// AESetInteractionAllowed: sets the user interaction level.
+@c(AESetInteractionAllowed)
+public func setAppleEventInteractionAllowed(_ level: Int8) -> Int16 {
+    session.setInteractionLevel(level) ? 0 : Int16(parameterError)
+}
+
+/// AEInteractWithUser: whether the application may come forward to ask the
+/// user something. There is no desktop it can be brought to the front of.
+@c(AEInteractWithUser)
+public func appleEventInteractWithUser(_ timeout: Int32, _ notification: UnsafeMutableRawPointer?,
+                                       _ idle: UnsafeRawPointer?) -> Int16 {
+    noUserInteraction
+}
+
+/// AEGetTheCurrentEvent: the Apple event being handled, or a null descriptor.
+@c(AEGetTheCurrentEvent)
+public func currentAppleEvent(_ output: UnsafeMutablePointer<AppleEvent>?) -> Int16 {
+    guard let output else { return Int16(parameterError) }
+    output.pointee = session.current ?? nullDescriptor
+    return 0
+}
+
+/// AESetTheCurrentEvent: makes an event current in place of a suspended one.
+@c(AESetTheCurrentEvent)
+public func setCurrentAppleEvent(_ event: UnsafePointer<AppleEvent>?) -> Int16 {
+    guard let event, let identity = identity(event) else { return Int16(parameterError) }
+    session.setCurrent(event.pointee, identity: identity)
+    return 0
+}
+
+/// AESuspendTheCurrentEvent: suspends the current event, if it is the one given.
+@c(AESuspendTheCurrentEvent)
+public func suspendCurrentAppleEvent(_ event: UnsafePointer<AppleEvent>?) -> Int16 {
+    guard let identity = identity(event) else { return Int16(parameterError) }
+    session.suspend(identity)
+    return 0
+}
+
+/// AEResumeTheCurrentEvent: finishes a suspended event, without dispatching
+/// it, with the standard dispatch or with the caller's handler.
+@c(AEResumeTheCurrentEvent)
+public func resumeCurrentAppleEvent(_ event: UnsafePointer<AppleEvent>?, _ reply: UnsafePointer<AppleEvent>?,
+                                    _ dispatcher: UnsafeRawPointer?, _ refcon: UnsafeMutableRawPointer?) -> Int16 {
+    guard let event, let identity = identity(event), session.resume(identity) else { return Int16(parameterError) }
+    guard let dispatcher else { return 0 }
+    var answer = reply?.pointee ?? nullDescriptor
+    if UInt(bitPattern: dispatcher) == UInt.max {
+        return session.handle(event.pointee, identity: identity) { standardDispatch(event, &answer) }.result
+    }
+    let handler = unsafeBitCast(dispatcher, to: Handler.self)
+    return session.handle(event.pointee, identity: identity) { handler(event, &answer, refcon) }.result
+}
+
+/// AEResetTimer: would tell the sender to wait longer. A reply that is not
+/// an Apple event is not valid; no sender's timer can be reached from here.
+@c(AEResetTimer)
+public func resetAppleEventTimer(_ reply: UnsafePointer<AppleEvent>?) -> Int16 {
+    guard let reply, reply.pointee.descriptorType == appleEventType else { return replyNotValid }
+    return processNotFound
+}
+
+/// AEProcessAppleEvent: Apple events reach the application through the
+/// Apple Event Manager's own source here, so no high-level event is waiting.
+@c(AEProcessAppleEvent)
+public func processAppleEvent(_ record: UnsafeRawPointer?) -> Int16 {
+    record == nil ? Int16(parameterError) : noOutstandingHighLevelEvent
+}
+
+/// AEProcessEvent: dispatches the Apple event a kEventAppleEvent Carbon
+/// event carries. None made here carries one.
+@c(AEProcessEvent)
+public func processAppleEventCarbonEvent(_ event: OpaquePointer?) -> Int32 {
+    guard let event = reference(event),
+          event.event.type == GraphiteEvents.EventType(eventClass: "eppc", kind: 1) else { return parameterError }
+    return eventParameterNotFound
+}
+
+#if os(macOS)
+/// The handler installed for an event's class and ID, wildcards last.
+private func standardDispatch(_ event: UnsafePointer<AppleEvent>, _ reply: UnsafeMutablePointer<AppleEvent>) -> Int16 {
+    guard let identity = identity(event) else { return Int16(parameterError) }
+    let wildcard: UInt32 = 0x2A2A_2A2A  // typeWildCard
+    for (eventClass, eventID) in [(identity.eventClass, identity.eventID), (identity.eventClass, wildcard),
+                                  (wildcard, identity.eventID), (wildcard, wildcard)] {
+        var handler: AEEventHandlerUPP?
+        var refcon: UnsafeMutableRawPointer?
+        if AEGetEventHandler(eventClass, eventID, &handler, &refcon, false) == 0, let handler {
+            return handler(event, reply, refcon)
+        }
+    }
+    return eventNotHandled
+}
+
+/// Whether an event is addressed to this process.
+private func isAddressedToSelf(_ event: UnsafePointer<AppleEvent>) -> Bool {
+    var type: DescType = 0
+    var bytes = [UInt8](repeating: 0, count: 16)
+    var size = 0
+    guard AEGetAttributePtr(event, keyAddressAttr, typeWildCard, &type, &bytes, bytes.count, &size) == 0 else { return false }
+    switch type {
+    case typeProcessSerialNumber where size >= 8:
+        let low = bytes.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 4, as: UInt32.self) }
+        let high = bytes.withUnsafeBytes { $0.loadUnaligned(as: UInt32.self) }
+        return high == 0 && low == UInt32(kCurrentProcess)
+    case typeKernelProcessID where size >= 4:
+        return bytes.withUnsafeBytes { $0.loadUnaligned(as: Int32.self) } == getpid()
+    default:
+        return false
+    }
+}
+
+/// AESend: an event to this process is handled at once, with the reply
+/// made for it; any other goes through the Apple Event Manager.
+@c(AESend)
+public func sendAppleEvent(_ event: UnsafePointer<AppleEvent>?, _ reply: UnsafeMutablePointer<AppleEvent>?,
+                           _ mode: Int32, _ priority: Int16, _ timeout: Int32,
+                           _ idle: UnsafeRawPointer?, _ filter: UnsafeRawPointer?) -> Int16 {
+    guard let event, let identity = identity(event) else { return Int16(parameterError) }
+    var answer = nullDescriptor
+    guard isAddressedToSelf(event) else {
+        let status = AESendMessage(event, &answer, AESendMode(mode), Int(timeout))
+        if let reply { reply.pointee = answer } else { AEDisposeDesc(&answer) }
+        return Int16(truncatingIfNeeded: status)
+    }
+    var address = nullDescriptor
+    _ = AECreateAppleEvent(kCoreEventClass, kAEAnswer, &address, identity.returnID, AETransactionID(kAnyTransactionID), &answer)
+    let outcome = session.handle(event.pointee, identity: identity) { standardDispatch(event, &answer) }
+    if let reply { reply.pointee = answer } else { AEDisposeDesc(&answer) }
+    // A handler that suspends the event it was sent makes the sender time out.
+    return outcome.suspended ? timedOut : outcome.result
+}
+#else
+private func standardDispatch(_ event: UnsafePointer<AppleEvent>, _ reply: UnsafeMutablePointer<AppleEvent>) -> Int16 {
+    eventNotHandled
+}
+
+/// AESend: there is no Apple Event Manager here, so no handler for any event.
+@c(AESend)
+public func sendAppleEvent(_ event: UnsafePointer<AppleEvent>?, _ reply: UnsafeMutablePointer<AppleEvent>?,
+                           _ mode: Int32, _ priority: Int16, _ timeout: Int32,
+                           _ idle: UnsafeRawPointer?, _ filter: UnsafeRawPointer?) -> Int16 {
+    guard identity(event) != nil else { return Int16(parameterError) }
+    reply?.pointee = nullDescriptor
+    return eventNotHandled
+}
+#endif
+#endif
