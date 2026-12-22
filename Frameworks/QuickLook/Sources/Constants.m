@@ -1,10 +1,11 @@
 // The constants QuickLook exports, with the values the installed library holds.
-// Written by Scripts/scaffold-framework.py.
 #import <QuickLook/QuickLook.h>
 
 // The frameworks the headers build on.
 __asm__(".linker_option \"-framework\", \"ApplicationServices\"");
 __asm__(".linker_option \"-framework\", \"CoreFoundation\"");
+__asm__(".linker_option \"-framework\", \"Foundation\"");
+__asm__(".linker_option \"-framework\", \"ImageIO\"");
 
 const CFStringRef kQLPreviewContentIDScheme = CFSTR("cid");
 const CFStringRef kQLPreviewOptionCursorKey = CFSTR("Cursor");
