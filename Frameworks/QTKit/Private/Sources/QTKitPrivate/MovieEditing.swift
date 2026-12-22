@@ -231,6 +231,7 @@ extension Movie {
         }
         copy.copySettings(of: self)
         copy.chapters = chapters
+        (copy.storedActive, copy.storedPlaysEveryPicture, copy.storedChoosesAlternates) = (storedActive, storedPlaysEveryPicture, storedChoosesAlternates)
         return copy
     }
 
