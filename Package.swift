@@ -211,6 +211,17 @@ if !withoutCoreText {
                     path: "Frameworks/CoreText/Private/Tests/CoreTextPrivateTests"),
     ]
 }
+// Frameworks whose names SDK modules import, so a target of that name here would hide the SDK's module, as
+// CoreText's would. Only their logic is in the package; Scripts/build-implemented-framework.sh builds the rest.
+for name in ["UniformTypeIdentifiers"] {
+    let directory = "Frameworks/\(name)/Private"
+    products.append(.library(name: "\(name)Private", targets: ["\(name)Private"]))
+    targets += [
+        .target(name: "\(name)Private", path: "\(directory)/Sources/\(name)Private"),
+        .testTarget(name: "\(name)PrivateTests", dependencies: [.target(name: "\(name)Private")],
+                    path: "\(directory)/Tests/\(name)PrivateTests"),
+    ]
+}
 // The standalone Foundation library is being developed in dependency order.
 // Its Private product can be consumed independently of the complete ABI.
 
