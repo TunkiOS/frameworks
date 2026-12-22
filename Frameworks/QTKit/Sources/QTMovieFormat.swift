@@ -47,6 +47,7 @@ extension QTMovie {
             if let data = origin.writable { data.setData(try model.fileContents()) } else if let path = origin.path {
                 try model.write(to: path, as: MovieFileFormat(savingOver: path))
             }
+            isEdited = false
         } catch {
             return false
         }
