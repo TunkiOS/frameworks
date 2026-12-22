@@ -1,5 +1,5 @@
 /// Insets of the four edges of a rectangle, in plain numbers.
-public struct EdgeInsets: Equatable {
+public struct EdgeInsets: Equatable, Sendable {
     /// The top inset.
     public var top: Double
     /// The left inset.
