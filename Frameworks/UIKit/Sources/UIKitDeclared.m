@@ -247,7 +247,6 @@ const CGFloat UICellAccessoryStandardDimension = -CGFLOAT_MAX;
 const CGFloat UICollectionLayoutSectionOrthogonalScrollingDecelerationRateAutomatic = -1.0;
 const CGFloat UICollectionLayoutSectionOrthogonalScrollingDecelerationRateFast = 0.99;
 const CGFloat UICollectionLayoutSectionOrthogonalScrollingDecelerationRateNormal = 0.998;
-NSString *const UICommandTagShare = @"com.apple.command-tag.share";
 UIColor *(^const UIConfigurationColorTransformerGrayscale)(UIColor *) = ^UIColor *(UIColor *c) { UIKitDeclaredUnimplemented(nil, @selector(UIConfigurationColorTransformerGrayscale)); };
 UIColor *(^const UIConfigurationColorTransformerMonochromeTint)(UIColor *) = ^UIColor *(UIColor *c) { UIKitDeclaredUnimplemented(nil, @selector(UIConfigurationColorTransformerMonochromeTint)); };
 UIColor *(^const UIConfigurationColorTransformerPreferredTint)(UIColor *) = ^UIColor *(UIColor *c) { UIKitDeclaredUnimplemented(nil, @selector(UIConfigurationColorTransformerPreferredTint)); };
@@ -361,61 +360,11 @@ NSNotificationName const UILargeContentViewerInteractionEnabledStatusDidChangeNo
 const CGFloat UIListContentImageStandardDimension = -CGFLOAT_MAX;
 const NSDirectionalEdgeInsets UIListSeparatorAutomaticInsets = {0, CGFLOAT_MAX, 0, CGFLOAT_MAX};
 NSString *const UILocalNotificationDefaultSoundName = @"UILocalNotificationDefaultSoundName";
-NSString *const UIMenuAbout = @"com.apple.menu.about";
-NSString *const UIMenuAlignment = @"com.apple.menu.alignment";
-NSString *const UIMenuApplication = @"com.apple.menu.application";
-NSString *const UIMenuAutoFill = @"com.apple.menu.autofill";
-NSString *const UIMenuBringAllToFront = @"com.apple.menu.bring-all-to-front";
-NSString *const UIMenuClose = @"com.apple.menu.close";
 NSNotificationName const UIMenuControllerDidHideMenuNotification = @"UIMenuControllerDidHideMenuNotification";
 NSNotificationName const UIMenuControllerDidShowMenuNotification = @"UIMenuControllerDidShowMenuNotification";
 NSNotificationName const UIMenuControllerMenuFrameDidChangeNotification = @"UIMenuControllerMenuFrameDidChangeNotification";
 NSNotificationName const UIMenuControllerWillHideMenuNotification = @"UIMenuControllerWillHideMenuNotification";
 NSNotificationName const UIMenuControllerWillShowMenuNotification = @"UIMenuControllerWillShowMenuNotification";
-NSString *const UIMenuDocument = @"com.apple.menu.document";
-NSString *const UIMenuEdit = @"com.apple.menu.edit";
-NSString *const UIMenuFile = @"com.apple.menu.file";
-NSString *const UIMenuFind = @"com.apple.menu.find";
-NSString *const UIMenuFindPanel = @"com.apple.menu.find-panel";
-NSString *const UIMenuFont = @"com.apple.menu.font";
-NSString *const UIMenuFormat = @"com.apple.menu.format";
-NSString *const UIMenuFullscreen = @"com.apple.menu.fullscreen";
-NSString *const UIMenuHelp = @"com.apple.menu.help";
-NSString *const UIMenuHide = @"com.apple.menu.hide";
-NSString *const UIMenuLearn = @"com.apple.menu.learn";
-NSString *const UIMenuLookup = @"com.apple.menu.lookup";
-NSString *const UIMenuMinimizeAndZoom = @"com.apple.menu.minimize-and-zoom";
-NSString *const UIMenuNewItem = @"com.apple.menu.new-item";
-NSString *const UIMenuNewScene = @"com.apple.menu.new-item";
-NSString *const UIMenuOpen = @"com.apple.menu.open";
-NSString *const UIMenuOpenRecent = @"com.apple.menu.open-recent";
-NSString *const UIMenuPreferences = @"com.apple.menu.preferences";
-NSString *const UIMenuPrint = @"com.apple.menu.print";
-NSString *const UIMenuQuit = @"com.apple.menu.quit";
-NSString *const UIMenuReplace = @"com.apple.menu.replace";
-NSString *const UIMenuRoot = @"com.apple.menu.root";
-NSString *const UIMenuServices = @"com.apple.menu.services";
-NSString *const UIMenuShare = @"com.apple.menu.share";
-NSString *const UIMenuSidebar = @"com.apple.menu.sidebar";
-NSString *const UIMenuSpeech = @"com.apple.command.speech";
-NSString *const UIMenuSpelling = @"com.apple.menu.spelling";
-NSString *const UIMenuSpellingOptions = @"com.apple.menu.spelling-options";
-NSString *const UIMenuSpellingPanel = @"com.apple.menu.spelling-panel";
-NSString *const UIMenuStandardEdit = @"com.apple.menu.standard-edit";
-NSString *const UIMenuSubstitutionOptions = @"com.apple.menu.substitution-options";
-NSString *const UIMenuSubstitutions = @"com.apple.menu.substitutions";
-NSString *const UIMenuSubstitutionsPanel = @"com.apple.menu.substitutions-panel";
-NSString *const UIMenuText = @"com.apple.menu.text";
-NSString *const UIMenuTextColor = @"com.apple.menu.text-color";
-NSString *const UIMenuTextSize = @"com.apple.menu.text-size";
-NSString *const UIMenuTextStyle = @"com.apple.menu.text-style";
-NSString *const UIMenuTextStylePasteboard = @"com.apple.menu.text-style-pasteboard";
-NSString *const UIMenuToolbar = @"com.apple.menu.toolbar";
-NSString *const UIMenuTransformations = @"com.apple.menu.transformations";
-NSString *const UIMenuUndoRedo = @"com.apple.menu.undo-redo";
-NSString *const UIMenuView = @"com.apple.menu.view";
-NSString *const UIMenuWindow = @"com.apple.menu.window";
-NSString *const UIMenuWritingDirection = @"com.apple.menu.writing-direction";
 const CGFloat UIMinimumKeepAliveTimeout = 600.0;
 const CGFloat UINavigationControllerHideShowBarDuration = 0.2;
 NSString *const UINibProxiedObjectsKey = @"UINibProxiedObjects";
@@ -1112,15 +1061,7 @@ static const char UIKitDeclaredKey_NSUserActivity_i_targetContentIdentifier;
 @end
 
 @implementation UIAction (UIKitDeclared)
-- (id<UIPopoverPresentationControllerSourceItem>)presentationSourceItem { id<UIPopoverPresentationControllerSourceItem> v; memset(&v, 0, sizeof v); return v; }
-static const char UIKitDeclaredKey_UIAction_i_repeatBehavior;
-- (NSInteger)repeatBehavior { NSInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIAction_i_repeatBehavior); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setRepeatBehavior:(NSInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIAction_i_repeatBehavior, [NSValue valueWithBytes:&v objCType:@encode(NSInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-static const char UIKitDeclaredKey_UIAction_i_selectedImage;
-- (UIImage *)selectedImage { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UIAction_i_selectedImage); }
-- (void)setSelectedImage:(UIImage *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIAction_i_selectedImage, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 + (id)captureTextFromCameraActionForResponder:(id)a0 identifier:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)performWithSender:(id)a0 target:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UIActionSheet
@@ -1712,17 +1653,6 @@ static const char UIKitDeclaredKey_UICollectionViewDiffableDataSource_i_sectionS
 @implementation UIColorWell
 @end
 
-@implementation UICommand
-+ (id)commandWithTitle:(id)a0 image:(id)a1 action:(SEL)a2 propertyList:(id)a3 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)commandWithTitle:(id)a0 image:(id)a1 action:(SEL)a2 propertyList:(id)a3 alternates:(id)a4 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UICommandAlternate
-+ (id)alternateWithTitle:(id)a0 action:(SEL)a1 modifierFlags:(NSInteger)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
 @implementation UIContentUnavailableButtonProperties
 @end
 
@@ -1746,24 +1676,6 @@ static const char UIKitDeclaredKey_UICollectionViewDiffableDataSource_i_sectionS
 @implementation UIContentUnavailableView
 - (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (id)initWithConfiguration:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UIContextMenuConfiguration
-+ (id)configurationWithIdentifier:(id)a0 previewProvider:(void (^)(void))a1 actionProvider:(void (^)(void))a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UIContextMenuInteraction
-- (void)dismissMenu { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithDelegate:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (CGPoint)locationInView:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)updateVisibleMenuWithBlock:(void (^)(void))a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UIMenuSystem
-+ (UIMenuSystem *)contextSystem { UIMenuSystem * v; memset(&v, 0, sizeof v); return v; }
-+ (UIMenuSystem *)mainSystem { UIMenuSystem * v; memset(&v, 0, sizeof v); return v; }
-- (void)setNeedsRebuild { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setNeedsRevalidate { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UIContextMenuSystem
@@ -2372,15 +2284,6 @@ static const char UIKitDeclaredKey_UIImageView_i_adjustsImageSizeForAccessibilit
 @implementation UIKey
 @end
 
-@implementation UIKeyCommand
-+ (id)commandWithTitle:(id)a0 image:(id)a1 action:(SEL)a2 input:(id)a3 modifierFlags:(NSInteger)a4 propertyList:(id)a5 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)commandWithTitle:(id)a0 image:(id)a1 action:(SEL)a2 input:(id)a3 modifierFlags:(NSInteger)a4 propertyList:(id)a5 alternates:(id)a6 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)keyCommandWithInput:(id)a0 modifierFlags:(NSInteger)a1 action:(SEL)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)keyCommandWithInput:(id)a0 modifierFlags:(NSInteger)a1 action:(SEL)a2 discoverabilityTitle:(id)a3 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)init { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
 @implementation UITrackingLayoutGuide
 - (id)constraintsActiveWhenAwayFromEdge:(NSUInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (id)constraintsActiveWhenNearEdge:(NSUInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
@@ -2502,14 +2405,6 @@ static const char UIKitDeclaredKey_UILabel_i_userInteractionEnabled;
 - (id)initWithMarkupText:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
-@implementation UIMenu
-+ (id)menuWithChildren:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)menuWithTitle:(id)a0 children:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)menuWithTitle:(id)a0 image:(id)a1 identifier:(id)a2 options:(NSUInteger)a3 children:(id)a4 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)menuByReplacingChildren:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
 @implementation UIMenuController
 + (UIMenuController *)sharedMenuController { UIMenuController * v; memset(&v, 0, sizeof v); return v; }
 - (void)hideMenu { UIKitDeclaredUnimplemented(self, _cmd); }
@@ -2518,9 +2413,6 @@ static const char UIKitDeclaredKey_UILabel_i_userInteractionEnabled;
 - (void)setTargetRect:(CGRect)a0 inView:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)showMenuFromView:(id)a0 rect:(CGRect)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)update { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UIMenuDisplayPreferences
 @end
 
 @implementation UIMenuElement (UIKitDeclared)
@@ -2907,7 +2799,6 @@ static const char UIKitDeclaredKey_UIResponder_i_activityItemsConfiguration;
 - (UITextInputAssistantItem *)inputAssistantItem { UITextInputAssistantItem * v; memset(&v, 0, sizeof v); return v; }
 - (UIView *)inputView { UIView * v; memset(&v, 0, sizeof v); return v; }
 - (UIInputViewController *)inputViewController { UIInputViewController * v; memset(&v, 0, sizeof v); return v; }
-- (NSArray *)keyCommands { NSArray * v; memset(&v, 0, sizeof v); return v; }
 static const char UIKitDeclaredKey_UIResponder_i_pasteConfiguration;
 - (UIPasteConfiguration *)pasteConfiguration { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UIResponder_i_pasteConfiguration); }
 - (void)setPasteConfiguration:(UIPasteConfiguration *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIResponder_i_pasteConfiguration, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
@@ -2920,7 +2811,6 @@ static const char UIKitDeclaredKey_UIResponder_i_userActivity;
 - (NSUserActivity *)userActivity { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UIResponder_i_userActivity); }
 - (void)setUserActivity:(NSUserActivity *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIResponder_i_userActivity, v, OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 + (void)clearTextInputContextIdentifier:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)buildMenuWithBuilder:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)captureTextFromCamera:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (id)makeTouchBar { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)pressesBegan:(id)a0 withEvent:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
@@ -2931,7 +2821,6 @@ static const char UIKitDeclaredKey_UIResponder_i_userActivity;
 - (void)remoteControlReceivedWithEvent:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)restoreUserActivityState:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)updateUserActivityState:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)validateCommand:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UIScene (UIKitDeclared)

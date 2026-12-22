@@ -2,61 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-@interface UIMenu : UIMenuElement
-@property (nonatomic, readonly) NSArray *children;
-@property (copy, nonatomic) UIMenuDisplayPreferences *displayPreferences;
-@property (nonatomic, readonly) NSString *identifier;
-@property (nonatomic, readonly) NSUInteger options;
-@property (nonatomic) NSInteger preferredElementSize;
-@property (nonatomic, readonly) NSArray *selectedElements;
-+ (id)menuWithChildren:(id)a0;
-+ (id)menuWithTitle:(id)a0 children:(id)a1;
-+ (id)menuWithTitle:(id)a0 image:(id)a1 identifier:(id)a2 options:(NSUInteger)a3 children:(id)a4;
-- (id)initWithCoder:(NSCoder *)a0;
-- (id)menuByReplacingChildren:(id)a0;
-@end
-
-@interface UIMenuController : NSObject
-@property (class, nonatomic, readonly) UIMenuController *sharedMenuController;
-@property (nonatomic) NSInteger arrowDirection;
-@property (nonatomic, readonly) CGRect menuFrame;
-@property (copy, nonatomic) NSArray *menuItems;
-@property (nonatomic, getter=isMenuVisible) BOOL menuVisible;
-- (void)hideMenu;
-- (void)hideMenuFromView:(id)a0;
-- (void)setMenuVisible:(BOOL)a0 animated:(BOOL)a1;
-- (void)setTargetRect:(CGRect)a0 inView:(id)a1;
-- (void)showMenuFromView:(id)a0 rect:(CGRect)a1;
-- (void)update;
-@end
-
-@interface UIMenuDisplayPreferences : NSObject <NSCopying, NSSecureCoding>
-@property (assign, nonatomic) NSInteger maximumNumberOfTitleLines;
-@end
-
-@interface UIMenuElement (UIKitDeclared) <UIAccessibilityIdentification>
-@property (copy, nonatomic) NSString *accessibilityIdentifier;
-@end
-
-@interface UIMenuItem : NSObject
-@property (nonatomic) SEL action;
-@property (copy, nonatomic) NSString *title;
-- (id)initWithTitle:(id)a0 action:(SEL)a1;
-@end
-
-NS_SWIFT_NAME(UIMenuSystem.FindElementGroupConfiguration) @interface UIMenuSystemFindElementGroupConfiguration : NSObject
-@property (assign, nonatomic) NSInteger style;
-@end
-
-@interface UIMessageConversationContext : UIConversationContext
-@property (assign, nonatomic, readwrite) BOOL isJunk;
-@end
-
-NS_SWIFT_NAME(UIMessageConversationContext.MessageEntry) @interface UIMessageConversationEntry : UIConversationEntry
-@property (assign, nonatomic, readwrite) NSInteger dataKind;
-@property (assign, nonatomic, readwrite) BOOL wasSentBySelf;
-@end
-
 @interface UIMotionEffectGroup : UIMotionEffect
 @property (copy, nonatomic) NSArray *motionEffects;
 @end
@@ -492,4 +437,77 @@ NS_REFINED_FOR_SWIFT @interface UIPointerShape : NSObject <NSCopying>
 
 @interface UIPrintServiceExtension : NSObject
 - (id)printerDestinationsForPrintInfo:(id)a0;
+@end
+
+@interface UIPrinter : NSObject
+@property (copy, readonly) NSURL *URL;
+@property (copy, readonly) NSString *displayLocation;
+@property (copy, readonly) NSString *displayName;
+@property (copy, readonly) NSString *makeAndModel;
+@property (readonly) NSInteger supportedJobTypes;
+@property (readonly) BOOL supportsColor;
+@property (readonly) BOOL supportsDuplex;
++ (id)printerWithURL:(id)a0;
+- (void)contactPrinter:(void (^)(void))a0;
+@end
+
+@interface UIPrinterDestination : NSObject <NSSecureCoding>
+@property (copy, readwrite) NSURL *URL;
+@property (copy, readwrite) NSString *displayName;
+@property (copy, readwrite) NSData *txtRecord;
+- (id)initWithURL:(id)a0;
+@end
+
+@interface UIPrinterPickerController : NSObject
+@property (nonatomic, weak) id<UIPrinterPickerControllerDelegate> delegate NS_SWIFT_NAME(delegate);
+@property (nonatomic, readonly) UIPrinter *selectedPrinter;
++ (id)printerPickerControllerWithInitiallySelectedPrinter:(id)a0;
+- (void)dismissAnimated:(BOOL)a0;
+- (BOOL)presentAnimated:(BOOL)a0 completionHandler:(void (^)(void))a1;
+- (BOOL)presentFromBarButtonItem:(id)a0 animated:(BOOL)a1 completionHandler:(void (^)(void))a2;
+- (BOOL)presentFromRect:(CGRect)a0 inView:(id)a1 animated:(BOOL)a2 completionHandler:(void (^)(void))a3;
+@end
+
+@interface UIProgressView (UIKitDeclared) <NSCoding>
+- (void)encodeWithCoder:(NSCoder *)a0;
+@end
+
+@interface UIPushBehavior : UIDynamicBehavior
+@property (nonatomic, readwrite) BOOL active;
+@property (nonatomic, readwrite) double angle;
+@property (copy, nonatomic, readonly) NSArray *items;
+@property (nonatomic, readwrite) double magnitude;
+@property (nonatomic, readonly) NSInteger mode;
+@property (nonatomic, readwrite) CGVector pushDirection;
+- (void)addItem:(id)a0;
+- (id)initWithItems:(id)a0 mode:(NSInteger)a1;
+- (void)removeItem:(id)a0;
+- (void)setAngle:(double)a0 magnitude:(double)a1;
+- (void)setTargetOffsetFromCenter:(UIOffset)a0 forItem:(id)a1;
+- (UIOffset)targetOffsetFromCenterForItem:(id)a0;
+@end
+
+@interface UIReferenceLibraryViewController : UIViewController
++ (BOOL)dictionaryHasDefinitionForTerm:(id)a0;
+- (id)initWithCoder:(NSCoder *)a0;
+- (id)initWithTerm:(id)a0;
+@end
+
+@interface UIRegion : NSObject <NSCoding, NSCopying>
+@property (class, nonatomic, readonly) UIRegion *infiniteRegion;
+- (BOOL)containsPoint:(CGPoint)a0;
+- (id)initWithRadius:(double)a0;
+- (id)initWithSize:(CGSize)a0;
+- (id)inverseRegion;
+- (id)regionByDifferenceFromRegion:(id)a0;
+- (id)regionByIntersectionWithRegion:(id)a0;
+- (id)regionByUnionWithRegion:(id)a0;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UIResolvedShape : NSObject <NSCopying>
+@property (nonatomic, readonly) CGRect boundingRect;
+@property (nonatomic, readonly) UIBezierPath *path;
+@property (nonatomic, readonly) UIShape *shape;
+- (id)shapeByApplyingInset:(double)a0;
+- (id)shapeByApplyingInsets:(UIEdgeInsets)a0;
 @end

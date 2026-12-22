@@ -420,12 +420,8 @@ NS_REFINED_FOR_SWIFT @interface NSDiffableDataSourceTransaction : NSObject
 - (id)initWithName:(id)a0 view:(id)a1;
 @end
 
-@interface UIAction (UIKitDeclared) <UIMenuLeaf>
-@property (nonatomic, readonly) id<UIPopoverPresentationControllerSourceItem> presentationSourceItem NS_SWIFT_NAME(presentationSourceItem);
-@property (nonatomic) NSInteger repeatBehavior;
-@property (copy, nonatomic) UIImage *selectedImage;
+@interface UIAction (UIKitDeclared)
 + (id)captureTextFromCameraActionForResponder:(id)a0 identifier:(id)a1 NS_SWIFT_NAME(captureTextFromCamera(responder:identifier:));
-- (void)performWithSender:(id)a0 target:(id)a1;
 @end
 
 @interface UIActionSheet : UIView

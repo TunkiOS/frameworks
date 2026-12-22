@@ -19,28 +19,6 @@
 @property (copy, nonatomic) NSString *title;
 @end
 
-@interface UICommand : UIMenuElement <UIMenuLeaf>
-@property (nonatomic, readonly) SEL action;
-@property (nonatomic, readonly) NSArray *alternates;
-@property (nonatomic) NSUInteger attributes;
-@property (copy, nonatomic) NSString *discoverabilityTitle;
-@property (copy, nonatomic) UIImage *image;
-@property (nonatomic, readonly) id propertyList;
-@property (nonatomic) NSInteger state;
-@property (copy, nonatomic) NSString *title;
-+ (id)commandWithTitle:(id)a0 image:(id)a1 action:(SEL)a2 propertyList:(id)a3;
-+ (id)commandWithTitle:(id)a0 image:(id)a1 action:(SEL)a2 propertyList:(id)a3 alternates:(id)a4;
-- (id)initWithCoder:(NSCoder *)a0;
-@end
-
-@interface UICommandAlternate : NSObject <NSCopying, NSSecureCoding>
-@property (nonatomic, readonly) SEL action;
-@property (nonatomic, readonly) NSInteger modifierFlags;
-@property (nonatomic, readonly) NSString *title;
-+ (id)alternateWithTitle:(id)a0 action:(SEL)a1 modifierFlags:(NSInteger)a2;
-- (id)initWithCoder:(NSCoder *)a0;
-@end
-
 NS_REFINED_FOR_SWIFT @interface UIContentUnavailableButtonProperties : NSObject <NSCopying, NSSecureCoding>
 @property (nonatomic, getter=isEnabled) BOOL enabled;
 @property (copy, nonatomic) UIMenu *menu;
@@ -104,31 +82,6 @@ NS_REFINED_FOR_SWIFT @interface UIContentUnavailableTextProperties : NSObject <N
 @property (nonatomic, getter=isScrollEnabled) BOOL scrollEnabled;
 - (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithConfiguration:(id)a0 NS_REFINED_FOR_SWIFT;
-@end
-
-@interface UIContextMenuConfiguration : NSObject
-@property (nonatomic) BOOL allowsTypeSelect;
-@property (nonatomic) NSInteger badgeCount;
-@property (nonatomic, readonly) id<NSCopying> identifier NS_SWIFT_NAME(identifier);
-@property (nonatomic) NSInteger preferredMenuElementOrder;
-@property (copy, nonatomic) NSSet *secondaryItemIdentifiers;
-+ (id)configurationWithIdentifier:(id)a0 previewProvider:(void (^)(void))a1 actionProvider:(void (^)(void))a2 NS_REFINED_FOR_SWIFT;
-@end
-
-@interface UIContextMenuInteraction : NSObject <UIInteraction>
-@property (nonatomic, readonly, weak) id<UIContextMenuInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (nonatomic, readonly) NSInteger menuAppearance;
-- (void)dismissMenu;
-- (id)initWithDelegate:(id)a0;
-- (CGPoint)locationInView:(id)a0;
-- (void)updateVisibleMenuWithBlock:(void (^)(void))a0;
-@end
-
-@interface UIMenuSystem : NSObject
-@property (class, nonatomic, readonly) UIMenuSystem *contextSystem;
-@property (class, nonatomic, readonly) UIMenuSystem *mainSystem;
-- (void)setNeedsRebuild;
-- (void)setNeedsRevalidate;
 @end
 
 @interface UIContextMenuSystem : UIMenuSystem
@@ -601,4 +554,47 @@ NS_SWIFT_NAME(UIDocumentViewController.LaunchOptions) @interface UIDocumentViewC
 @property (nonatomic, readonly) CATransform3D perspectiveTransform;
 @property (nonatomic, readonly) CGVector rotation;
 @property (nonatomic, readonly) CGVector translation;
+@end
+
+@interface UIFocusSystem : NSObject
+@property (nonatomic, readonly, weak) id<UIFocusItem> focusedItem NS_SWIFT_NAME(focusedItem);
++ (BOOL)environment:(id)a0 containsEnvironment:(id)a1 NS_REFINED_FOR_SWIFT;
++ (id)focusSystemForEnvironment:(id)a0;
+- (void)requestFocusUpdateToEnvironment:(id)a0;
+- (void)updateFocusIfNeeded;
+@end
+
+@interface UIFontPickerViewController : UIViewController
+@property (copy, nonatomic, readonly) UIFontPickerViewControllerConfiguration *configuration;
+@property (nonatomic, weak) id<UIFontPickerViewControllerDelegate> delegate NS_SWIFT_NAME(delegate);
+@property (nonatomic, strong) UIFontDescriptor *selectedFontDescriptor;
+- (id)initWithConfiguration:(id)a0;
+@end
+
+NS_SWIFT_NAME(UIFontPickerViewController.Configuration) @interface UIFontPickerViewControllerConfiguration : NSObject <NSCopying>
+@property (nonatomic) BOOL displayUsingSystemFont;
+@property (copy, nonatomic) NSPredicate *filteredLanguagesPredicate;
+@property (nonatomic) unsigned int filteredTraits;
+@property (nonatomic) BOOL includeFaces;
++ (id)filterPredicateForFilteredLanguages:(id)a0;
+@end
+
+@interface UIGestureRecognizer (UIKitDeclared)
+@property (copy, nonatomic) NSArray *allowedPressTypes;
+@property (copy, nonatomic) NSArray *allowedTouchTypes;
+@property (nonatomic, readonly) NSInteger buttonMask;
+@property (nonatomic, readonly) NSInteger modifierFlags;
+@property (nonatomic) BOOL requiresExclusiveTouchType;
+- (void)ignorePress:(id)a0 forEvent:(id)a1;
+- (id)initWithCoder:(NSCoder *)a0;
+- (void)pressesBegan:(id)a0 withEvent:(id)a1;
+- (void)pressesCancelled:(id)a0 withEvent:(id)a1;
+- (void)pressesChanged:(id)a0 withEvent:(id)a1;
+- (void)pressesEnded:(id)a0 withEvent:(id)a1;
+- (BOOL)shouldReceiveEvent:(id)a0;
+- (void)touchesEstimatedPropertiesUpdated:(id)a0;
+@end
+
+@interface UIGlassContainerEffect : UIVisualEffect
+@property (nonatomic) double spacing;
 @end

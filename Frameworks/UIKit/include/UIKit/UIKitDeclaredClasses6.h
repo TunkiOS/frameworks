@@ -2,79 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-@interface UIPrinter : NSObject
-@property (copy, readonly) NSURL *URL;
-@property (copy, readonly) NSString *displayLocation;
-@property (copy, readonly) NSString *displayName;
-@property (copy, readonly) NSString *makeAndModel;
-@property (readonly) NSInteger supportedJobTypes;
-@property (readonly) BOOL supportsColor;
-@property (readonly) BOOL supportsDuplex;
-+ (id)printerWithURL:(id)a0;
-- (void)contactPrinter:(void (^)(void))a0;
-@end
-
-@interface UIPrinterDestination : NSObject <NSSecureCoding>
-@property (copy, readwrite) NSURL *URL;
-@property (copy, readwrite) NSString *displayName;
-@property (copy, readwrite) NSData *txtRecord;
-- (id)initWithURL:(id)a0;
-@end
-
-@interface UIPrinterPickerController : NSObject
-@property (nonatomic, weak) id<UIPrinterPickerControllerDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (nonatomic, readonly) UIPrinter *selectedPrinter;
-+ (id)printerPickerControllerWithInitiallySelectedPrinter:(id)a0;
-- (void)dismissAnimated:(BOOL)a0;
-- (BOOL)presentAnimated:(BOOL)a0 completionHandler:(void (^)(void))a1;
-- (BOOL)presentFromBarButtonItem:(id)a0 animated:(BOOL)a1 completionHandler:(void (^)(void))a2;
-- (BOOL)presentFromRect:(CGRect)a0 inView:(id)a1 animated:(BOOL)a2 completionHandler:(void (^)(void))a3;
-@end
-
-@interface UIProgressView (UIKitDeclared) <NSCoding>
-- (void)encodeWithCoder:(NSCoder *)a0;
-@end
-
-@interface UIPushBehavior : UIDynamicBehavior
-@property (nonatomic, readwrite) BOOL active;
-@property (nonatomic, readwrite) double angle;
-@property (copy, nonatomic, readonly) NSArray *items;
-@property (nonatomic, readwrite) double magnitude;
-@property (nonatomic, readonly) NSInteger mode;
-@property (nonatomic, readwrite) CGVector pushDirection;
-- (void)addItem:(id)a0;
-- (id)initWithItems:(id)a0 mode:(NSInteger)a1;
-- (void)removeItem:(id)a0;
-- (void)setAngle:(double)a0 magnitude:(double)a1;
-- (void)setTargetOffsetFromCenter:(UIOffset)a0 forItem:(id)a1;
-- (UIOffset)targetOffsetFromCenterForItem:(id)a0;
-@end
-
-@interface UIReferenceLibraryViewController : UIViewController
-+ (BOOL)dictionaryHasDefinitionForTerm:(id)a0;
-- (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithTerm:(id)a0;
-@end
-
-@interface UIRegion : NSObject <NSCoding, NSCopying>
-@property (class, nonatomic, readonly) UIRegion *infiniteRegion;
-- (BOOL)containsPoint:(CGPoint)a0;
-- (id)initWithRadius:(double)a0;
-- (id)initWithSize:(CGSize)a0;
-- (id)inverseRegion;
-- (id)regionByDifferenceFromRegion:(id)a0;
-- (id)regionByIntersectionWithRegion:(id)a0;
-- (id)regionByUnionWithRegion:(id)a0;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UIResolvedShape : NSObject <NSCopying>
-@property (nonatomic, readonly) CGRect boundingRect;
-@property (nonatomic, readonly) UIBezierPath *path;
-@property (nonatomic, readonly) UIShape *shape;
-- (id)shapeByApplyingInset:(double)a0;
-- (id)shapeByApplyingInsets:(UIEdgeInsets)a0;
-@end
-
 @interface UIResponder (UIKitDeclared) <UIActivityItemsConfigurationProviding, UIPasteConfigurationSupporting, UIResponderStandardEditActions, UIUserActivityRestoring>
 @property (nonatomic, strong) id<UIActivityItemsConfigurationReading> activityItemsConfiguration NS_SWIFT_NAME(activityItemsConfiguration);
 @property (nonatomic, readonly) NSInteger editingInteractionConfiguration;
@@ -83,14 +10,12 @@ NS_REFINED_FOR_SWIFT @interface UIResolvedShape : NSObject <NSCopying>
 @property (nonatomic, readonly, strong) UITextInputAssistantItem *inputAssistantItem;
 @property (nonatomic, readonly, strong) UIView *inputView;
 @property (nonatomic, readonly, strong) UIInputViewController *inputViewController;
-@property (nonatomic, readonly) NSArray *keyCommands;
 @property (copy, nonatomic) UIPasteConfiguration *pasteConfiguration;
 @property (nonatomic, readonly, strong) NSString *textInputContextIdentifier;
 @property (nonatomic, readonly, strong) UITextInputMode *textInputMode;
 @property (nonatomic, readwrite, strong) NSTouchBar *touchBar;
 @property (nonatomic, strong) NSUserActivity *userActivity;
 + (void)clearTextInputContextIdentifier:(id)a0;
-- (void)buildMenuWithBuilder:(id)a0;
 - (void)captureTextFromCamera:(id)a0;
 - (id)makeTouchBar;
 - (void)pressesBegan:(id)a0 withEvent:(id)a1;
@@ -101,7 +26,6 @@ NS_REFINED_FOR_SWIFT @interface UIResolvedShape : NSObject <NSCopying>
 - (void)remoteControlReceivedWithEvent:(id)a0;
 - (void)restoreUserActivityState:(id)a0;
 - (void)updateUserActivityState:(id)a0;
-- (void)validateCommand:(id)a0;
 @end
 
 @interface UIScene (UIKitDeclared)
@@ -483,4 +407,47 @@ NS_REFINED_FOR_SWIFT @interface UISplitArrangementViewProperties : NSObject <NSC
 @property (nonatomic, readonly) CGRect statusBarFrame;
 @property (nonatomic, readonly, getter=isStatusBarHidden) BOOL statusBarHidden;
 @property (nonatomic, readonly) NSInteger statusBarStyle;
+@end
+
+@interface UIStoryboardPopoverSegue : UIStoryboardSegue
+@property (nonatomic, readonly, strong) UIPopoverController *popoverController;
+@end
+
+@interface UISwipeActionsConfiguration : NSObject
+@property (copy, nonatomic, readonly) NSArray *actions;
+@property (nonatomic) BOOL performsFirstActionWithFullSwipe;
++ (id)configurationWithActions:(id)a0;
+@end
+
+@interface UISwitch (UIKitDeclared) <NSCoding>
+- (void)encodeWithCoder:(NSCoder *)a0;
+@end
+
+@interface UISymbolContentTransition : NSObject <NSCopying, NSSecureCoding>
+@property (nonatomic, readonly, strong) NSSymbolContentTransition *contentTransition NS_REFINED_FOR_SWIFT;
+@property (nonatomic, readonly, strong) NSSymbolEffectOptions *options NS_REFINED_FOR_SWIFT;
++ (id)transitionWithContentTransition:(id)a0 NS_REFINED_FOR_SWIFT;
++ (id)transitionWithContentTransition:(id)a0 options:(id)a1 NS_REFINED_FOR_SWIFT;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UISymbolEffectCompletionContext : NSObject
+@property (nonatomic, readonly) NSSymbolContentTransition *contentTransition;
+@property (nonatomic, readonly) NSSymbolEffect *effect;
+@property (nonatomic, readonly, getter=isFinished) BOOL finished;
+@property (nonatomic, readonly, weak) id sender;
+@end
+
+@interface UITab (UIKitDeclared) <UIAccessibilityIdentification, UIPopoverPresentationControllerSourceItem, UISpringLoadedInteractionSupporting>
+@property (copy, nonatomic) NSString *accessibilityIdentifier;
+@property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
+- (CGRect)frameInView:(id)a0;
+@end
+
+@interface UITabAccessory : NSObject
+@property (nonatomic, readonly, strong) UIView *contentView;
+- (id)initWithContentView:(id)a0;
+@end
+
+@interface UITabBar (UIKitDeclared) <UISpringLoadedInteractionSupporting>
+@property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
 @end

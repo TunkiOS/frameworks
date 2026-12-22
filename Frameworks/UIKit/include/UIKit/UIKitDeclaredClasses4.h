@@ -2,49 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-@interface UIFocusSystem : NSObject
-@property (nonatomic, readonly, weak) id<UIFocusItem> focusedItem NS_SWIFT_NAME(focusedItem);
-+ (BOOL)environment:(id)a0 containsEnvironment:(id)a1 NS_REFINED_FOR_SWIFT;
-+ (id)focusSystemForEnvironment:(id)a0;
-- (void)requestFocusUpdateToEnvironment:(id)a0;
-- (void)updateFocusIfNeeded;
-@end
-
-@interface UIFontPickerViewController : UIViewController
-@property (copy, nonatomic, readonly) UIFontPickerViewControllerConfiguration *configuration;
-@property (nonatomic, weak) id<UIFontPickerViewControllerDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (nonatomic, strong) UIFontDescriptor *selectedFontDescriptor;
-- (id)initWithConfiguration:(id)a0;
-@end
-
-NS_SWIFT_NAME(UIFontPickerViewController.Configuration) @interface UIFontPickerViewControllerConfiguration : NSObject <NSCopying>
-@property (nonatomic) BOOL displayUsingSystemFont;
-@property (copy, nonatomic) NSPredicate *filteredLanguagesPredicate;
-@property (nonatomic) unsigned int filteredTraits;
-@property (nonatomic) BOOL includeFaces;
-+ (id)filterPredicateForFilteredLanguages:(id)a0;
-@end
-
-@interface UIGestureRecognizer (UIKitDeclared)
-@property (copy, nonatomic) NSArray *allowedPressTypes;
-@property (copy, nonatomic) NSArray *allowedTouchTypes;
-@property (nonatomic, readonly) NSInteger buttonMask;
-@property (nonatomic, readonly) NSInteger modifierFlags;
-@property (nonatomic) BOOL requiresExclusiveTouchType;
-- (void)ignorePress:(id)a0 forEvent:(id)a1;
-- (id)initWithCoder:(NSCoder *)a0;
-- (void)pressesBegan:(id)a0 withEvent:(id)a1;
-- (void)pressesCancelled:(id)a0 withEvent:(id)a1;
-- (void)pressesChanged:(id)a0 withEvent:(id)a1;
-- (void)pressesEnded:(id)a0 withEvent:(id)a1;
-- (BOOL)shouldReceiveEvent:(id)a0;
-- (void)touchesEstimatedPropertiesUpdated:(id)a0;
-@end
-
-@interface UIGlassContainerEffect : UIVisualEffect
-@property (nonatomic) double spacing;
-@end
-
 @interface UIGlassEffect : UIVisualEffect
 @property (nonatomic, getter=isInteractive) BOOL interactive;
 @property (copy, nonatomic) UIColor *tintColor;
@@ -351,28 +308,6 @@ NS_REFINED_FOR_SWIFT @interface UIIndirectScribbleInteraction : NSObject <UIInte
 @property (nonatomic, readonly) NSInteger modifierFlags;
 @end
 
-@interface UIKeyCommand : UICommand
-@property (nonatomic, readonly) SEL action;
-@property (nonatomic) BOOL allowsAutomaticLocalization;
-@property (nonatomic) BOOL allowsAutomaticMirroring;
-@property (nonatomic, readonly) NSArray *alternates;
-@property (nonatomic) NSUInteger attributes;
-@property (copy, nonatomic) NSString *discoverabilityTitle;
-@property (copy, nonatomic) UIImage *image;
-@property (nonatomic, readonly) NSString *input;
-@property (nonatomic, readonly) NSInteger modifierFlags;
-@property (nonatomic, readonly) id propertyList;
-@property (nonatomic) NSInteger state;
-@property (copy, nonatomic) NSString *title;
-@property (nonatomic) BOOL wantsPriorityOverSystemBehavior;
-+ (id)commandWithTitle:(id)a0 image:(id)a1 action:(SEL)a2 input:(id)a3 modifierFlags:(NSInteger)a4 propertyList:(id)a5;
-+ (id)commandWithTitle:(id)a0 image:(id)a1 action:(SEL)a2 input:(id)a3 modifierFlags:(NSInteger)a4 propertyList:(id)a5 alternates:(id)a6;
-+ (id)keyCommandWithInput:(id)a0 modifierFlags:(NSInteger)a1 action:(SEL)a2;
-+ (id)keyCommandWithInput:(id)a0 modifierFlags:(NSInteger)a1 action:(SEL)a2 discoverabilityTitle:(id)a3;
-- (id)init;
-- (id)initWithCoder:(NSCoder *)a0;
-@end
-
 @interface UITrackingLayoutGuide : UILayoutGuide
 - (id)constraintsActiveWhenAwayFromEdge:(NSUInteger)a0 NS_SWIFT_NAME(constraints(activeWhenAwayFrom:));
 - (id)constraintsActiveWhenNearEdge:(NSUInteger)a0 NS_SWIFT_NAME(constraints(activeWhenNearEdge:));
@@ -586,4 +521,41 @@ NS_SWIFT_NAME(UIMainMenuSystem.Configuration) @interface UIMainMenuSystemConfigu
 @interface UIMarkupTextPrintFormatter : UIPrintFormatter
 @property (copy, nonatomic) NSString *markupText;
 - (id)initWithMarkupText:(id)a0;
+@end
+
+@interface UIMenuController : NSObject
+@property (class, nonatomic, readonly) UIMenuController *sharedMenuController;
+@property (nonatomic) NSInteger arrowDirection;
+@property (nonatomic, readonly) CGRect menuFrame;
+@property (copy, nonatomic) NSArray *menuItems;
+@property (nonatomic, getter=isMenuVisible) BOOL menuVisible;
+- (void)hideMenu;
+- (void)hideMenuFromView:(id)a0;
+- (void)setMenuVisible:(BOOL)a0 animated:(BOOL)a1;
+- (void)setTargetRect:(CGRect)a0 inView:(id)a1;
+- (void)showMenuFromView:(id)a0 rect:(CGRect)a1;
+- (void)update;
+@end
+
+@interface UIMenuElement (UIKitDeclared) <UIAccessibilityIdentification>
+@property (copy, nonatomic) NSString *accessibilityIdentifier;
+@end
+
+@interface UIMenuItem : NSObject
+@property (nonatomic) SEL action;
+@property (copy, nonatomic) NSString *title;
+- (id)initWithTitle:(id)a0 action:(SEL)a1;
+@end
+
+NS_SWIFT_NAME(UIMenuSystem.FindElementGroupConfiguration) @interface UIMenuSystemFindElementGroupConfiguration : NSObject
+@property (assign, nonatomic) NSInteger style;
+@end
+
+@interface UIMessageConversationContext : UIConversationContext
+@property (assign, nonatomic, readwrite) BOOL isJunk;
+@end
+
+NS_SWIFT_NAME(UIMessageConversationContext.MessageEntry) @interface UIMessageConversationEntry : UIConversationEntry
+@property (assign, nonatomic, readwrite) NSInteger dataKind;
+@property (assign, nonatomic, readwrite) BOOL wasSentBySelf;
 @end
