@@ -18,85 +18,125 @@ extern "C" {
 /// How a movie fills its view.
 enum __attribute__((enum_extensibility(open))) MPMovieScalingMode : NSInteger;
 typedef enum MPMovieScalingMode MPMovieScalingMode;
+/// How a movie fits its view.
 enum API_DEPRECATED("Use AVFoundation.", ios(2.0, 9.0)) API_UNAVAILABLE(macos, tvos, watchos) MPMovieScalingMode : NSInteger {
+    /// It has its own size.
     MPMovieScalingModeNone,
+    /// All of it can be seen.
     MPMovieScalingModeAspectFit,
+    /// The view is full.
     MPMovieScalingModeAspectFill,
+    /// The view is full, and the movie is stretched.
     MPMovieScalingModeFill
 };
 
 /// What a movie player is doing.
 enum __attribute__((enum_extensibility(open))) MPMoviePlaybackState : NSInteger;
 typedef enum MPMoviePlaybackState MPMoviePlaybackState;
+/// What a movie does.
 enum API_DEPRECATED("Use AVFoundation.", ios(3.2, 9.0)) API_UNAVAILABLE(macos, tvos, watchos) MPMoviePlaybackState : NSInteger {
+    /// It has stopped.
     MPMoviePlaybackStateStopped,
+    /// It plays.
     MPMoviePlaybackStatePlaying,
+    /// It has stopped for now.
     MPMoviePlaybackStatePaused,
+    /// The system has stopped it.
     MPMoviePlaybackStateInterrupted,
+    /// It goes forward fast.
     MPMoviePlaybackStateSeekingForward,
+    /// It goes backward fast.
     MPMoviePlaybackStateSeekingBackward
 };
 
 /// How much of a movie is there to be played.
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) MPMovieLoadState : NSUInteger;
 typedef enum MPMovieLoadState MPMovieLoadState;
+/// How much of a movie is here.
 enum API_DEPRECATED("Use AVFoundation.", ios(3.2, 9.0)) API_UNAVAILABLE(macos, tvos, watchos) MPMovieLoadState : NSUInteger {
+    /// It isn't known.
     MPMovieLoadStateUnknown = 0,
+    /// Enough to start.
     MPMovieLoadStatePlayable = 1 << 0,
+    /// Enough to play to the end.
     MPMovieLoadStatePlaythroughOK = 1 << 1,
+    /// Not enough to go on.
     MPMovieLoadStateStalled = 1 << 2
 };
 
 /// Whether a movie begins again at its end.
 enum __attribute__((enum_extensibility(open))) MPMovieRepeatMode : NSInteger;
 typedef enum MPMovieRepeatMode MPMovieRepeatMode;
+/// What happens at the end.
 enum API_DEPRECATED("Use AVFoundation.", ios(3.2, 9.0)) API_UNAVAILABLE(macos, tvos, watchos) MPMovieRepeatMode : NSInteger {
+    /// It stops.
     MPMovieRepeatModeNone,
+    /// It starts again.
     MPMovieRepeatModeOne
 };
 
 /// The controls over a movie.
 enum __attribute__((enum_extensibility(open))) MPMovieControlStyle : NSInteger;
 typedef enum MPMovieControlStyle MPMovieControlStyle;
+/// Which controls there are.
 enum API_DEPRECATED("Use AVFoundation.", ios(3.2, 9.0)) API_UNAVAILABLE(macos, tvos, watchos) MPMovieControlStyle : NSInteger {
+    /// None.
     MPMovieControlStyleNone,
+    /// Those for a small view.
     MPMovieControlStyleEmbedded,
+    /// Those for the whole screen.
     MPMovieControlStyleFullscreen,
+    /// Those that fit.
     MPMovieControlStyleDefault = MPMovieControlStyleEmbedded
 };
 
 /// Why a movie finished.
 enum __attribute__((enum_extensibility(open))) MPMovieFinishReason : NSInteger;
 typedef enum MPMovieFinishReason MPMovieFinishReason;
+/// Why a movie has ended.
 enum API_DEPRECATED("Use AVFoundation.", ios(3.2, 9.0)) API_UNAVAILABLE(macos, tvos, watchos) MPMovieFinishReason : NSInteger {
+    /// It was over.
     MPMovieFinishReasonPlaybackEnded,
+    /// Something went wrong.
     MPMovieFinishReasonPlaybackError,
+    /// The user has ended it.
     MPMovieFinishReasonUserExited
 };
 
 /// What a movie consists of.
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) MPMovieMediaTypeMask : NSUInteger;
 typedef enum MPMovieMediaTypeMask MPMovieMediaTypeMask;
+/// What is in a movie.
 enum API_DEPRECATED("Use AVFoundation.", ios(3.2, 9.0)) API_UNAVAILABLE(macos, tvos, watchos) MPMovieMediaTypeMask : NSUInteger {
+    /// Nothing.
     MPMovieMediaTypeMaskNone = 0,
+    /// Images.
     MPMovieMediaTypeMaskVideo = 1 << 0,
+    /// Sound.
     MPMovieMediaTypeMaskAudio = 1 << 1
 };
 
 /// Where a movie comes from.
 enum __attribute__((enum_extensibility(open))) MPMovieSourceType : NSInteger;
 typedef enum MPMovieSourceType MPMovieSourceType;
+/// Where a movie comes from.
 enum API_DEPRECATED("Use AVFoundation.", ios(3.2, 9.0)) API_UNAVAILABLE(macos, tvos, watchos) MPMovieSourceType : NSInteger {
+    /// It isn't known.
     MPMovieSourceTypeUnknown,
+    /// A file.
     MPMovieSourceTypeFile,
+    /// Something that has no end, or is sent in pieces.
     MPMovieSourceTypeStreaming
 };
 
 /// Which picture stands for a time.
 enum __attribute__((enum_extensibility(open))) MPMovieTimeOption : NSInteger;
 typedef enum MPMovieTimeOption MPMovieTimeOption;
+/// Which image to take at a time.
 enum API_DEPRECATED("Use AVFoundation.", ios(3.2, 9.0)) API_UNAVAILABLE(macos, tvos, watchos) MPMovieTimeOption : NSInteger {
+    /// The nearest that is quick to get.
     MPMovieTimeOptionNearestKeyFrame,
+    /// The one at that time.
     MPMovieTimeOptionExact
 };
 
