@@ -10,10 +10,14 @@
 extern "C" {
 #endif
 
+/// For the newer commands: describes a library.
 __attribute__((visibility("default"))) API_AVAILABLE(macos(26.0), ios(26.0))
 @interface MTL4LibraryDescriptor : NSObject <NSCopying>
+/// The source.
 @property (copy, atomic, nullable) NSString *source;
+/// The options.
 @property (copy, atomic, nullable) MTLCompileOptions *options;
+/// Its name.
 @property (copy, atomic, nullable) NSString *name;
 @end
 
