@@ -47,6 +47,9 @@ struct MovieAtoms {
         /// description of the samples.
         var pixelAspect: Double?
         var clean: MovieSize?
+        /// The four characters of ProRes samples, which tell its kinds apart: the engine
+        /// reads and writes them all as one.
+        var proRes: String?
     }
 
     var movie = Movie()
@@ -170,6 +173,7 @@ struct MovieAtoms {
     private static func readDescription(_ bytes: [UInt8], _ range: Range<Int>, into track: inout Track) {
         guard track.handler == "vide" || track.handler.isEmpty, range.count > 8,
               let entry = atoms(in: bytes, range.lowerBound + 8..<range.upperBound).first, entry.body.count > 78 else { return }
+        if proRes.contains(entry.type) { track.proRes = entry.type }
         for atom in atoms(in: bytes, entry.body.lowerBound + 78..<entry.body.upperBound) {
             let fields = Fields(bytes, atom.body)
             switch atom.type {
@@ -181,6 +185,13 @@ struct MovieAtoms {
             default: break
             }
         }
+    }
+
+    private static let proRes = ["apco", "apcs", "apcn", "apch", "ap4h", "ap4x"]
+
+    /// Where the contents of an atom inside others are.
+    private static func body(of path: [String], in bytes: [UInt8], _ range: Range<Int>) -> Range<Int>? {
+        path.reduce(range) { range, type in range.flatMap { atoms(in: bytes, $0).first { $0.type == type }?.body } }
     }
 
     // MARK: Writing
@@ -232,6 +243,10 @@ struct MovieAtoms {
                 fields.write(fixed: track.width, at: rest + 44, 4, to: &bytes)
                 fields.write(fixed: track.height, at: rest + 48, 4, to: &bytes)
             case "mdia":
+                if let type = track.proRes, let descriptions = body(of: ["minf", "stbl", "stsd"], in: bytes, atom.body),
+                   let entry = atoms(in: bytes, descriptions.lowerBound + 8..<descriptions.upperBound).first, proRes.contains(entry.type) {
+                    bytes.replaceSubrange(entry.body.lowerBound - 4..<entry.body.lowerBound, with: Array(type.utf8))
+                }
                 guard let header = atoms(in: bytes, atom.body).first(where: { $0.type == "mdhd" }) else { continue }
                 fields = FieldWriter(header.body)
                 let wide = Fields(bytes, header.body).version == 1
