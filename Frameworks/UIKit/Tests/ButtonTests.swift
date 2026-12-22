@@ -12,6 +12,7 @@ func runButtonTests() {
     runButtonActionTests()
     runButtonConfigurationTests()
     runBackgroundConfigurationTests()
+    runBackgroundPresetTests()
 }
 
 func runButtonStateValueTests() {
@@ -222,4 +223,40 @@ func runBackgroundConfigurationTests() {
     clear.backgroundColorTransformer = { $0.withAlphaComponent(0.5) }
     check(clear.resolvedBackgroundColor(forTintColor: .red) == UIColor.red.withAlphaComponent(0.5), "the transformer")
     check(!clear.isEqual(__UIBackgroundConfiguration.clear()), "changes break equality")
+}
+
+/// Observed: what each class factory starts with on Mac Catalyst 27.0. Every
+/// one has a clear stroke color, no stroke, no insets, no transformers and no
+/// image, effect or view; they differ in the fill color and the corners.
+func runBackgroundPresetTests() {
+    // A color's red, green, blue and alpha, as the system keeps white in
+    // another color space than ours.
+    func parts(_ color: UIColor?) -> [CGFloat]? {
+        guard let color else { return nil }
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        color.getRed(&r, green: &g, blue: &b, alpha: &a)
+        return [r, g, b, a]
+    }
+    let white: [CGFloat] = [1, 1, 1, 1], clear: [CGFloat] = [0, 0, 0, 0]
+    let recorded: [(String, () -> __UIBackgroundConfiguration, [CGFloat], CGFloat)] = [
+        ("clear", { .clear() }, clear, 0),
+        ("list cell", { .listCell() }, white, 0),
+        ("list header", { .listHeader() }, clear, 0),
+        ("list footer", { .listFooter() }, clear, 0),
+        ("accompanied sidebar cell", { .listAccompaniedSidebarCell() }, clear, 26),
+        ("plain cell", { .listPlainCell() }, white, 0),
+        ("grouped cell", { .listGroupedCell() }, white, 0),
+        ("sidebar cell", { .listSidebarCell() }, clear, 26),
+        ("plain header and footer", { .listPlainHeaderFooter() }, clear, 0),
+        ("grouped header and footer", { .listGroupedHeaderFooter() }, clear, 26),
+        ("sidebar header", { .listSidebarHeader() }, clear, 26),
+    ]
+    for (name, make, color, radius) in recorded {
+        let background = make()
+        check(parts(background.backgroundColor) == color && background.cornerRadius == radius, "\(name): color and corners")
+        check(parts(background.strokeColor) == clear && background.strokeWidth == 0 && background.strokeOutset == 0
+              && same(background.backgroundInsets, 0, 0), "\(name): no stroke or insets")
+        check(background.backgroundColorTransformer == nil && background.strokeColorTransformer == nil
+              && background.image == nil && background.visualEffect == nil && background.customView == nil, "\(name): nothing else")
+    }
 }

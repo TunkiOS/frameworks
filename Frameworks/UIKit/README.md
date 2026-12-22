@@ -650,17 +650,9 @@ the program; the areas written so far are in their own files:
   the Objective-C configuration, with each list style's color and corners and
   how a cell's selection, focus, swipe, reordering and disabling change them,
   and `UIShadowProperties`. The cells' `backgroundConfiguration` properties
-  are still stubs.
-
-  Known difference in the Objective-C presets (`_compatApplyPreset:` in
-  `Sources/UIBackgroundConfiguration.swift`): the system makes the sidebar
-  cell styles (`listAccompaniedSidebarCellConfiguration`,
-  `listSidebarCellConfiguration`) with a clear background and a corner radius
-  of 26, where ours makes them white with square corners. The system also
-  rounds `listGroupedHeaderFooterConfiguration` and
-  `listSidebarHeaderConfiguration` to 26. Recorded through the Swift factories
-  on Mac Catalyst 27.0. The Swift configurations set these values
-  themselves; the Objective-C presets are still to be fixed.
+  are still stubs. Each style's starting color, corners and stroke come from
+  `BackgroundPreset` in UIKitPrivate, which the Objective-C class factories
+  read too.
 
 Their tests are in `Tests/OverlayTests.swift`. They run against the system's
 UIKit on Mac Catalyst as well, and pass there.

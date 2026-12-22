@@ -18,7 +18,7 @@ API_AVAILABLE(ios(14.0), tvos(14.0)) API_UNAVAILABLE(watchos)
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
 /// Reads a background from an archive.
 - (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
-/// Gives the background the values one of the factories starts with: 0 clear, 1 a list cell, 2 a list header or footer, 3 a button.
+/// Gives the background the values one of the factories starts with, numbered as the class factories are declared below (0 clear to 10 the sidebar header), then 11 for a button.
 - (void)_compatApplyPreset:(NSInteger)preset NS_SWIFT_NAME(_compatApplyPreset(_:));
 
 /// A view of the program's own, drawn under everything else.

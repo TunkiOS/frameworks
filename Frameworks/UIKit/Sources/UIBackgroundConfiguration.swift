@@ -1,3 +1,4 @@
+import UIKitPrivate
 import Foundation
 import CoreGraphics
 
@@ -51,21 +52,15 @@ extension __UIBackgroundConfiguration {
     /// A hash that agrees with equality.
     @objc public override var hash: Int { Int(backgroundRecord.cornerRadius * 64) ^ Int(backgroundRecord.strokeWidth * 8) }
 
-    /// Gives the background the values a factory starts with.
-    /// QUIRK: the clear configuration has a clear color, square corners and no stroke; a button's background has a clear color, a clear stroke one point wide and a corner radius of 17; observed on Mac Catalyst 27.0, pinned by runButtonTests.
+    /// Gives the background the values a factory starts with, from the table
+    /// in `BackgroundPreset`, which the Swift factories read too.
     @objc(_compatApplyPreset:) func _compatApplyPreset(_ preset: Int) {
+        let values = BackgroundPreset(rawValue: preset) ?? .clear
         let record = backgroundRecord
-        record.backgroundColor = .clear
-        switch preset {
-        case 1:
-            record.backgroundColor = .white
-        case 3:
-            record.cornerRadius = 17
-            record.strokeColor = .clear
-            record.strokeWidth = 1
-        default:
-            break
-        }
+        record.backgroundColor = UIColor(white: CGFloat(values.backgroundColor.white), alpha: CGFloat(values.backgroundColor.alpha))
+        record.cornerRadius = CGFloat(values.cornerRadius)
+        record.strokeColor = UIColor(white: CGFloat(values.strokeColor.white), alpha: CGFloat(values.strokeColor.alpha))
+        record.strokeWidth = CGFloat(values.strokeWidth)
     }
 
     /// A view of the program's own.
