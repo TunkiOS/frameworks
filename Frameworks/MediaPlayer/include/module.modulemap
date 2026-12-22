@@ -1,0 +1,5 @@
+module MediaPlayer {
+    umbrella header "MediaPlayer/MediaPlayer.h"
+    export *
+    module * { export * }
+}
