@@ -58,7 +58,7 @@ extension QTMovieLayer {
 extension QTMovieLayer {
     /// Makes the movie's picture the contents, at once rather than fading to it.
     @nonobjc fileprivate final func showPicture() {
-        let picture = shown.flatMap { $0.model.hasVideo ? try? $0.model.currentPicture() : nil }
+        let picture = shown?.model.shownPicture()
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         contents = picture?.cgImage

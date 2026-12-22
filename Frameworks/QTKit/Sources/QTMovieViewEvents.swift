@@ -27,13 +27,17 @@ final class MovieViewHold {
 
 extension QTMovieView {
     /// Where an event was, from the bar's top left.
-    @nonobjc private final func place(_ event: NSEvent) -> NSPoint {
-        let point = convert(event.locationInWindow, from: nil), bar = movieControllerBounds()
+    @nonobjc private final func place(_ event: NSEvent) -> NSPoint { place(convert(event.locationInWindow, from: nil)) }
+
+    /// Where a point of the view is, from the bar's top left.
+    @nonobjc final func place(_ point: NSPoint) -> NSPoint {
+        let bar = movieControllerBounds()
         return NSPoint(x: point.x - bar.minX, y: isFlipped ? point.y - bar.minY : bar.minY + ControllerBar.height - point.y)
     }
 
     @nonobjc final func press(_ event: NSEvent) -> Bool {
         window?.makeFirstResponder(self)
+        grab(event)
         guard settings.isControllerVisible, let controller else { return false }
         let point = place(event)
         guard controller.press(x: point.x, y: point.y, extending: event.modifierFlags.contains(.shift)) else { return false }
@@ -43,7 +47,7 @@ extension QTMovieView {
     }
 
     @nonobjc final func drag(_ event: NSEvent) -> Bool {
-        guard let controller, controller.pressed != nil else { return false }
+        guard let controller, controller.pressed != nil else { return dragMovie(event) }
         let point = place(event)
         controller.drag(x: point.x, y: point.y)
         needsDisplay = true
@@ -51,7 +55,7 @@ extension QTMovieView {
     }
 
     @nonobjc final func release(_ event: NSEvent) -> Bool {
-        guard let controller, controller.pressed != nil else { return false }
+        guard let controller, controller.pressed != nil else { return clickMovie() }
         hold.stop()
         let point = place(event)
         controller.release(x: point.x, y: point.y)
@@ -96,7 +100,7 @@ extension MovieCommand {
     }
 
     /// What the menus call an edit.
-    fileprivate var title: String {
+    var title: String {
         switch self {
         case .cut: NSLocalizedString("Cut", comment: "Edit of a movie")
         case .copy: NSLocalizedString("Copy", comment: "Edit of a movie")
@@ -165,7 +169,7 @@ extension QTMovieView {
 }
 
 /// Going back to how a movie was, and forward again.
-private enum MovieUndo {
+enum MovieUndo {
     /// The undo manager doesn't retain the target, so what it is given to do does.
     static func register(_ state: Movie.EditState, of movie: QTMovie, for target: NSObject, title: String, in manager: UndoManager) {
         manager.registerUndo(withTarget: target) { [weak manager] _ in

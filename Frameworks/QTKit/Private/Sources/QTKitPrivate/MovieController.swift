@@ -147,7 +147,7 @@ public final class MovieController {
     private func togglePlaying() { movie.rate == 0 ? movie.play() : movie.stop() }
 
     /// A volume that is chosen is heard.
-    private func setVolume(_ volume: Double) {
+    func setVolume(_ volume: Double) {
         movie.volume = volume
         movie.isMuted = false
     }

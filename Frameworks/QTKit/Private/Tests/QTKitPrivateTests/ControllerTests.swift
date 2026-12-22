@@ -23,6 +23,59 @@ import Testing
         controller.bar.position(of: Sample.seconds(seconds), in: controller.movie.duration)!
     }
 
+    // MARK: Without a mouse
+
+    @Test func parts() {
+        let parts = MovieController.parts(of: ControllerBar(width: 480, buttons: all, showsResizeIndicator: true))
+        #expect(parts.map(\.part) == [.volume, .play, .track, .back, .hotSpot, .translate, .zoomOut, .zoomIn, .custom, .stepBackward, .stepForward])
+        #expect(parts.filter { $0.part.kind == .slider }.map(\.part) == [.volume, .track])
+    }
+
+    @Test func access() throws {
+        let controller = try controller(sound: true), movie = controller.movie
+        let track = try #require(controller.value(of: .track))
+        #expect(track == (0, 3) && controller.value(of: .play) == nil)
+        #expect(controller.setValue(1.5, of: .track) && movie.currentTime == Sample.seconds(1.5))
+        #expect(controller.adjust(.track, up: true) && movie.currentTime == Sample.seconds(1.65))
+        #expect(controller.setValue(99, of: .track) && movie.currentTime == movie.duration && movie.selection.isEmpty)
+        #expect(controller.setValue(-1, of: .track) && movie.currentTime == .zero && !controller.setValue(.nan, of: .track))
+        movie.isMuted = true
+        #expect(controller.value(of: .volume)! == (0, 1))
+        #expect(controller.adjust(.volume, up: true) && !movie.isMuted && abs(movie.volume - 0.1) < 0.001)
+        #expect(controller.click(.stepForward) && movie.currentTime == Sample.seconds(1))
+        #expect(controller.click(.stepBackward) && movie.currentTime == .zero)
+        #expect(controller.click(.play) && movie.rate == 1)
+        #expect(controller.click(.play) && movie.rate == 0)
+        #expect(!controller.click(.custom) && !controller.click(.track) && !controller.setValue(1, of: .play) && !controller.adjust(.play, up: true))
+        let silent = try self.controller()
+        #expect(!silent.setValue(0.5, of: .volume) && !silent.adjust(.volume, up: false))
+        #expect(MovieController.change(for: .rateChanged)! == (.play, .label) && MovieController.change(for: .volumeChanged)! == (.volume, .value))
+        #expect(MovieController.change(for: .timeChanged)! == (.track, .value) && MovieController.change(for: .selectionChanged) == nil)
+    }
+
+    // MARK: Dragging
+
+    @Test func dragged() throws {
+        let movie = try Sample.pictures()
+        #expect(Movie().draggedPart() == nil && Movie.loading().draggedPart() == nil)
+        let whole = try #require(movie.draggedPart())
+        #expect(whole !== movie && whole.duration == movie.duration)
+        movie.selection = Sample.range(1, 1)
+        let part = try #require(movie.draggedPart())
+        movie.delete(movie.whole)
+        #expect(part.duration == Sample.seconds(1) && whole.duration == Sample.seconds(3))
+        #expect(try part.picture(at: .zero).isNear(Sample.green))
+    }
+
+    @Test func drops() throws {
+        let controller = try controller(), middle = half(controller.bar.frames[.track]!), play = half(controller.bar.frames[.play]!)
+        #expect(controller.drop(x: middle.x, y: -20, onBar: false) == .show)
+        #expect(controller.drop(x: x(controller, 1), y: middle.y, onBar: true) == .insert(Sample.seconds(1)))
+        #expect(controller.drop(x: play.x, y: play.y, onBar: true) == nil)
+        controller.movie.isEditable = false
+        #expect(controller.drop(x: middle.x, y: middle.y, onBar: true) == nil && controller.drop(x: 5, y: -20, onBar: false) == .show)
+    }
+
     // MARK: Layout
 
     @Test func fitting() {

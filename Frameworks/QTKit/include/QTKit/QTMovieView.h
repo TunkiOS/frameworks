@@ -19,6 +19,10 @@ QTKIT_EXTERN NSString * const QTMovieViewFillColorBinding;
 ///
 /// The space bar plays and stops, the arrow keys step and change the volume, and holding Shift
 /// selects. Undoing goes through the view's undo manager.
+///
+/// The movie, or what is selected in it, can be dragged out of the view. When the view can be
+/// edited, a movie dropped on it is shown in place of the one there, or put into that one
+/// where it is dropped on the bar's line.
 @interface QTMovieView : NSView <NSCoding, NSUserInterfaceValidations>
 /// The movie that is shown.
 - (nullable QTMovie *)movie;
@@ -42,7 +46,7 @@ QTKIT_EXTERN NSString * const QTMovieViewFillColorBinding;
 - (BOOL)isBackButtonVisible;
 /// Shows or hides the button to go back.
 - (void)setBackButtonVisible:(BOOL)state;
-/// Whether the button a program could give a meaning is shown. It does nothing here.
+/// Whether the custom button is shown. It does nothing, as 64-bit programs could never hear of its clicks.
 - (BOOL)isCustomButtonVisible;
 /// Shows or hides the custom button.
 - (void)setCustomButtonVisible:(BOOL)state;

@@ -50,7 +50,7 @@ extension QTMovie {
         switch attributeKey {
         case QTMovieActiveSegmentAttribute: return range(model.whole)
         case QTMovieApertureModeAttribute: return model.apertureMode.name
-        case QTMovieAutoAlternatesAttribute: return NSNumber(value: options.autoAlternates)
+        case QTMovieAutoAlternatesAttribute: return NSNumber(value: model.choosesAlternates)
         case QTMovieCopyrightAttribute: return model.copyright
         case QTMovieCreationTimeAttribute: return model.creation
         case QTMovieCurrentSizeAttribute: return size(model.currentSize)
@@ -67,7 +67,7 @@ extension QTMovie {
         case QTMovieHasAudioAttribute: return NSNumber(value: model.hasAudio)
         case QTMovieHasDurationAttribute: return NSNumber(value: model.duration > .zero)
         case QTMovieHasVideoAttribute: return NSNumber(value: model.hasVideo)
-        case QTMovieIsActiveAttribute: return NSNumber(value: options.isActive)
+        case QTMovieIsActiveAttribute: return NSNumber(value: model.isActive)
         // The engine plays neither movies that answer clicks nor QuickTime VR.
         case QTMovieIsInteractiveAttribute: return NSNumber(value: false)
         case QTMovieIsLinearAttribute: return NSNumber(value: true)
@@ -79,7 +79,7 @@ extension QTMovie {
         case QTMovieModificationTimeAttribute: return model.modification
         case QTMovieMutedAttribute: return NSNumber(value: model.isMuted)
         case QTMovieNaturalSizeAttribute: return size(model.naturalSize)
-        case QTMoviePlaysAllFramesAttribute: return NSNumber(value: options.playsAllFrames)
+        case QTMoviePlaysAllFramesAttribute: return NSNumber(value: model.playsEveryPicture)
         case QTMoviePlaysSelectionOnlyAttribute: return NSNumber(value: model.playsSelectionOnly)
         case QTMoviePosterTimeAttribute: return time(model.posterTime)
         case QTMoviePreferredMutedAttribute: return NSNumber(value: model.preferredMuted)
@@ -108,7 +108,7 @@ extension QTMovie {
         let size = isLike(NSValue(size: .zero)) ? boxed.map { MovieSize($0.sizeValue) } : nil
         switch attributeKey {
         case QTMovieApertureModeAttribute: if let mode = MovieApertureMode(value) { model.apertureMode = mode }
-        case QTMovieAutoAlternatesAttribute: if let flag { options.autoAlternates = flag }
+        case QTMovieAutoAlternatesAttribute: if let flag { model.choosesAlternates = flag }
         case QTMovieCopyrightAttribute: model.copyright = value as? String
         case QTMovieCreationTimeAttribute: if let date = value as? Date { model.creation = date }
         case QTMovieCurrentSizeAttribute: if let size { model.currentSize = size }
@@ -116,14 +116,14 @@ extension QTMovie {
         case QTMovieDelegateAttribute: storedDelegate = value as AnyObject?
         case QTMovieDisplayNameAttribute: model.displayName = value as? String
         case QTMovieEditableAttribute: if let flag { model.isEditable = flag }
-        case QTMovieIsActiveAttribute: if let flag { options.isActive = flag }
+        case QTMovieIsActiveAttribute: if let flag { model.isActive = flag }
         case QTMovieLoopsAttribute: if let flag, flag || model.looping == .loops { model.looping = flag ? .loops : .none }
         case QTMovieLoopsBackAndForthAttribute:
             if let flag, flag || model.looping == .loopsBackAndForth { model.looping = flag ? .loopsBackAndForth : .none }
         case QTMovieModificationTimeAttribute: if let date = value as? Date { model.modification = date }
         case QTMovieMutedAttribute: if let flag { model.isMuted = flag }
         case QTMovieNaturalSizeAttribute: if let size { model.naturalSize = size }
-        case QTMoviePlaysAllFramesAttribute: if let flag { options.playsAllFrames = flag }
+        case QTMoviePlaysAllFramesAttribute: if let flag { model.playsEveryPicture = flag }
         case QTMoviePlaysSelectionOnlyAttribute: if let flag { model.playsSelectionOnly = flag }
         case QTMoviePosterTimeAttribute: if let time { model.posterTime = time }
         case QTMoviePreferredMutedAttribute: if let flag { model.preferredMuted = flag }

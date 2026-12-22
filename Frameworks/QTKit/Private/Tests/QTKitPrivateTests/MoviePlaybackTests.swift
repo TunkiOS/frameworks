@@ -5,7 +5,7 @@ import Testing
 @testable import QTKitPrivate
 
 /// A clock that tells the time it is told.
-private final class SetClock: HostClock {
+final class SetClock: HostClock {
     var now = MediaTime.zero
     func advance(_ seconds: Double) { now += MediaTime(seconds: seconds, timescale: 90000) }
 }
@@ -224,6 +224,60 @@ private final class HeardOutput: AudioOutput {
         #expect(try movie.currentPicture().isNear(Sample.blue))
         movie.delete(movie.whole)
         #expect(movie.rate == 0 && movie.duration == .zero)
+    }
+
+    /// However late it is asked to go on, each picture is shown, and then the movie is late.
+    @Test(arguments: [1.0, 2, -1]) func everyPicture(_ rate: Double) throws {
+        let movie = try movie(sound: true)
+        let output = HeardOutput(clock)
+        movie.makeOutput = { output }
+        movie.playsEveryPicture = true
+        movie.currentTime = rate > 0 ? .zero : movie.duration
+        var shown = [rate > 0 ? "red" : "blue"]
+        movie.addObserver { [unowned movie] event in
+            guard event == .pictureChanged, movie.rate != 0, let picture = movie.shownPicture() else { return }
+            let name = picture.isNear(Sample.red) ? "red" : picture.isNear(Sample.green) ? "green" : "blue"
+            if shown.last != name { shown.append(name) }
+        }
+        movie.rate = rate
+        for _ in 0..<10 where movie.rate != 0 {
+            clock.advance(5)
+            movie.task()
+        }
+        #expect(shown == (rate > 0 ? ["red", "green", "blue"] : ["blue", "green", "red"]))
+        #expect(movie.rate == 0 && movie.currentTime == (rate > 0 ? movie.duration : .zero) && output.opened == nil)
+        // In time, it takes as long as ever.
+        movie.currentTime = .zero
+        movie.rate = 1
+        run(movie, 2.5)
+        #expect(near(movie.currentTime, 2.5))
+        movie.currentTime = Sample.seconds(0.5)
+        run(movie, 1)
+        #expect(near(movie.currentTime, 1.5))
+        movie.playsEveryPicture = false
+        run(movie, 0.5)
+        #expect(movie.currentTime > Sample.seconds(1.8) && output.opened != nil)
+    }
+
+    @Test func inactive() throws {
+        let movie = try movie()
+        movie.play()
+        run(movie, 0.5)
+        #expect(movie.shownPicture() != nil)
+        movie.isActive = false
+        #expect(!movie.isTasking && movie.rate == 1 && movie.shownPicture() == nil)
+        run(movie, 1)
+        #expect(near(movie.currentTime, 0.5))
+        // It can still be moved, asked for pictures, and told to play.
+        movie.currentTime = Sample.seconds(1)
+        #expect(try movie.picture(at: movie.currentTime).isNear(Sample.green))
+        movie.stop()
+        movie.rate = 2
+        #expect(!movie.isTasking)
+        movie.isActive = true
+        #expect(movie.isTasking && movie.shownPicture() != nil)
+        run(movie, 0.5)
+        #expect(near(movie.currentTime, 2))
     }
 
     @Test func chapters() throws {

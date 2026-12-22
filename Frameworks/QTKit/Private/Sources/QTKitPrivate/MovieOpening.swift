@@ -85,6 +85,7 @@ extension Movie {
         switch result {
         case .success(let opened):
             take(opened)
+            chooseAlternates()
             loadState = .complete
         case .failure(let error):
             loadState = .failed

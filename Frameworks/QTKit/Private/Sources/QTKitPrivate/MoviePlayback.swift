@@ -58,12 +58,15 @@ extension Movie {
 
     /// Has the player play at the rate, making one if there is none.
     private func run() {
+        // It starts once it is active.
+        guard storedActive else { return }
         do {
             let player = try player ?? makePlayer()
             self.player = player
             try player.setRate(storedRate)
             if !plays { player.play() }
             plays = true
+            waitForPicture(anew: true)
         } catch {
             fail()
         }
@@ -72,7 +75,11 @@ extension Movie {
     private func makePlayer() throws -> Player {
         let laid = laidOut
         let player: Player
-        if let output = makeOutput(), let audible = try? Player(timeline: laid, audioOutput: output, clock: clock) {
+        everyPicture = storedPlaysEveryPicture ? EveryPictureClock(clock) : nil
+        if let everyPicture {
+            // Sound can't wait for pictures, and isn't played.
+            player = try Player(timeline: laid, clock: everyPicture)
+        } else if let output = makeOutput(), let audible = try? Player(timeline: laid, audioOutput: output, clock: clock) {
             player = audible
         } else {
             // Without anything to play its sound, a movie still plays.
@@ -114,7 +121,7 @@ extension Movie {
         storedTime = storedTime(whilePlaying: player)
         let played = plays
         player?.pause()
-        (player, pictures, plays) = (nil, nil, false)
+        (player, pictures, plays, everyPicture, storedLinks) = (nil, nil, false, nil, nil)
         return { [unowned self] in
             guard played else { return }
             if duration > .zero { run() } else { stop() }
@@ -144,6 +151,7 @@ extension Movie {
     private func move(to time: MovieTime) {
         storedTime = time.clamped(from: .zero, to: duration).scaled(to: timeScale)
         player?.seek(to: storedTime.mediaTime)
+        waitForPicture(anew: true)
     }
 
     public func goToStart() { currentTime = playedRange.start }
@@ -184,8 +192,10 @@ extension Movie {
         let range = playedRange, time = MovieTime(player.currentTime), forward = storedRate > 0
         let isDone = player.state == .ended || (forward ? time >= range.end : time <= range.start)
         if !isDone {
+            waitForPicture()
             post(.pictureChanged)
             noteChapter()
+            noteLink()
             return
         }
         switch loopMode {
@@ -210,6 +220,7 @@ extension Movie {
     private func restart(_ player: Player) {
         do { try player.setRate(storedRate) } catch { return fail() }
         player.play()
+        waitForPicture(anew: true)
         post(.pictureChanged)
         noteChapter()
     }
@@ -219,6 +230,53 @@ extension Movie {
         guard plays else { return }
         let range = playedRange, time = currentTime
         if time < range.start || time > range.end { currentTime = storedRate > 0 ? range.start : range.end }
+    }
+
+    // MARK: Every picture
+
+    /// Whether each picture is shown however long that takes, without sound. When it isn't,
+    /// those there is no time for are left out.
+    public var playsEveryPicture: Bool {
+        get { storedPlaysEveryPicture }
+        set {
+            guard newValue != storedPlaysEveryPicture else { return }
+            let resume = suspend()
+            storedPlaysEveryPicture = newValue
+            resume()
+        }
+    }
+
+    /// Lets the player go on to the next picture and no farther, once it is where it was let
+    /// go to before, or at once.
+    private func waitForPicture(anew: Bool = false) {
+        guard plays, let player, let everyPicture else { return }
+        if anew { everyPicture.goOn(for: .zero) } else if !everyPicture.isWaiting { return }
+        let time = player.currentTime, forward = storedRate > 0
+        guard let reader = pictureReader()?.reader,
+              let next = try? forward ? reader.pictureTime(after: time) : reader.pictureTime(before: time) else { return everyPicture.goOn(for: nil) }
+        // A little more, as a time rounded down would still be of the picture before.
+        let seconds = abs((next - time).seconds / storedRate) + 0.00001
+        everyPicture.goOn(for: MediaTime(seconds: seconds, timescale: 1_000_000))
+    }
+
+    // MARK: Being active
+
+    /// Whether it plays on and is shown, as it is at first. While it isn't, its time stands
+    /// still and its rate is kept, to go on with later.
+    public var isActive: Bool {
+        get { storedActive }
+        set {
+            guard newValue != storedActive else { return }
+            if newValue {
+                storedActive = true
+                if storedRate != 0 { duration > .zero ? run() : stop() }
+            } else {
+                storedTime = storedTime(whilePlaying: player)
+                player?.pause()
+                (plays, storedActive) = (false, false)
+            }
+            post(.pictureChanged)
+        }
     }
 
     // MARK: Settings

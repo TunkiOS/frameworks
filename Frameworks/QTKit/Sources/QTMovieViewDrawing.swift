@@ -20,13 +20,13 @@ extension QTMovieView {
         down.translateX(by: bar.minX, yBy: isFlipped ? bar.minY : bar.minY + ControllerBar.height)
         if !isFlipped { down.scaleX(by: 1, yBy: -1) }
         down.concat()
-        ControllerArtwork(bar: controller?.bar ?? self.bar, controller: controller).draw()
+        ControllerArtwork(bar: controller?.bar ?? self.bar, controller: controller, dropTime: dragging.time).draw()
     }
 
     @nonobjc private final func drawPicture(in frame: NSRect, _ context: NSGraphicsContext) {
         guard let model = controller?.movie, model.hasVideo else { return }
         let size = MovieSize(convertToBacking(frame).size)
-        guard let image = (try? model.currentPicture(size: size))?.cgImage else { return }
+        guard let image = model.shownPicture(size: size)?.cgImage else { return }
         context.saveGraphicsState()
         defer { context.restoreGraphicsState() }
         if isFlipped {
@@ -52,6 +52,8 @@ extension QTMovieView {
 private struct ControllerArtwork {
     let bar: ControllerBar
     let controller: MovieController?
+    /// Where something dragged over the line would be put in.
+    let dropTime: MovieTime?
 
     func draw() {
         let whole = NSRect(x: 0, y: 0, width: bar.width, height: ControllerBar.height)
@@ -126,6 +128,10 @@ private struct ControllerArtwork {
         if selection.duration > .zero, let start = bar.position(of: selection.start, in: duration), let end = bar.position(of: selection.end, in: duration) {
             NSColor(srgbRed: 0.15, green: 0.35, blue: 0.75, alpha: 1).setFill()
             NSRect(x: start, y: groove.minY, width: max(end - start, 1), height: groove.height).fill()
+        }
+        if let dropTime, let x = bar.position(of: dropTime, in: duration) {
+            NSColor(white: 0.1, alpha: 1).setFill()
+            NSRect(x: x - 1, y: frame.minY + 1, width: 2, height: frame.height - 2).fill()
         }
         guard let x = bar.position(of: movie.currentTime, in: duration) else { return }
         let radius = ControllerBar.playheadRadius

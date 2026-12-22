@@ -32,7 +32,7 @@ extension MovieLocation {
     }
 
     /// The movie on a pasteboard: its data, or the first of the files or addresses there.
-    fileprivate init?(_ pasteboard: NSPasteboard) {
+    init?(_ pasteboard: NSPasteboard) {
         if let data = pasteboard.data(forType: movieData) {
             self = .data(data, name: "")
         } else if let path = (pasteboard.propertyList(forType: fileNames) as? [String])?.first {
@@ -196,6 +196,7 @@ extension QTMovie {
             QTMovieAskUnresolvedDataRefsAttribute, QTMovieDontInteractWithUserAttribute, QTMovieOpenForPlaybackAttribute,
         ]
         setMovieAttributes(attributes.filter { !used.contains($0.key as? String ?? "") })
+        model.chooseAlternates()
     }
 
     /// A movie of a part of this one, which can be edited.
@@ -248,6 +249,9 @@ extension MovieFileTypes.Options {
 }
 
 extension QTMovie {
+    /// Whether the movie on a pasteboard is on a network.
+    @nonobjc static func isRemote(_ pasteboard: NSPasteboard) -> Bool { MovieLocation(pasteboard)?.isRemote ?? false }
+
     /// Remembers where the movie is from, and saves to.
     @nonobjc final func adopt(_ origin: MovieOrigin, reference: QTDataReference? = nil) {
         origin.reference = reference ?? origin.reference
