@@ -4,6 +4,7 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+/// Records what a session brings to QuickTime movies, with a track for each connection.
 @interface QTCaptureMovieFileOutput : QTCaptureFileOutput
 @end
 
