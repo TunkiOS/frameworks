@@ -93,6 +93,46 @@ public final class EventLoop: @unchecked Sendable {
     public var count: Int { queue.count }
     public func flush(matching types: Set<EventType> = []) { queue.flush(matching: types) }
 
+    /// The queued events in the order they would be received.
+    public var events: [EventReference] { queue.references }
+
+    /// The first queued event of the types (any, for none), left queued.
+    public func first(matching types: Set<EventType>) -> EventReference? {
+        queue.receive(matching: types, remove: false)
+    }
+
+    /// Removes the queued events a predicate chooses. The predicate may be
+    /// application code, so it runs on a snapshot, outside any lock.
+    public func remove(where shouldRemove: (EventReference) -> Bool) {
+        for event in queue.references where shouldRemove(event) { queue.remove(event) }
+    }
+
+    /// FlushEvents: removes the keyboard events a classic mask selects, up
+    /// to the first event the stop mask selects.
+    public func flushClassic(mask: UInt16, stopMask: UInt16) {
+        for event in queue.references {
+            let type = event.event.type
+            if KeyboardInput.classicMask(stopMask, matches: type) { break }
+            if KeyboardInput.classicMask(mask, matches: type) { queue.remove(event) }
+        }
+    }
+
+    /// Removes the first queued request to cancel, with the mouse and
+    /// keyboard events ahead of it, and says whether there was one.
+    ///
+    /// QUIRK: other events ahead of it and every event after it stay;
+    /// observed with CheckEventQueueForUserCancel on macOS 27.0.1, pinned by
+    /// userCancelLeavesOtherEvents in KeyboardInputTests.
+    public func takeUserCancel() -> Bool {
+        let events = queue.references
+        guard let index = events.firstIndex(where: { KeyboardInput.isUserCancel($0.event) }) else { return false }
+        for event in events[..<index] where ["mous", "keyb"].contains(event.event.type.eventClass) {
+            queue.remove(event)
+        }
+        queue.remove(events[index])
+        return true
+    }
+
     /// Prepare a timer before making it visible to the waiting event loop.
     /// The ABI adapter can publish the timer's reference before installation.
     public func makeTimer(delay: Double, interval: Double, callback: @escaping (Timer) -> Void) -> Timer {

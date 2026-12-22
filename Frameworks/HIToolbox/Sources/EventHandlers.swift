@@ -128,6 +128,9 @@ public func sendEvent(_ event: OpaquePointer?, _ targetRef: OpaquePointer?) -> I
 @c(SendEventToEventTargetWithOptions)
 public func sendEventWithOptions(_ event: OpaquePointer?, _ targetRef: OpaquePointer?, _ options: UInt32) -> Int32 {
     guard let target = target(targetRef), let reference = reference(event) else { return parameterError }
-    return status(target.send(reference, toAllHandlers: options & 2 != 0))
+    let toAll = options & 2 != 0
+    // The dispatcher passes what its own handlers leave on to the application.
+    if target === EventDispatchTarget.dispatcher { return status(EventDispatchTarget.dispatch(reference, toAllHandlers: toAll)) }
+    return status(target.send(reference, toAllHandlers: toAll))
 }
 #endif
