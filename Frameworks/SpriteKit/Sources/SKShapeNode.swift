@@ -33,7 +33,7 @@ extension SKShapeNode {
     @objc(shapeNodeWithRect:) convenience init(rect: CGRect) { self.init(); path = CGPath(rect: rect, transform: nil) }
     @objc(shapeNodeWithRectOfSize:) convenience init(rectOf size: CGSize) {
         self.init()
-        path = CGPath(rect: CGRect(x: -size.width / 2, y: -size.height / 2, width: size.width, height: size.height), transform: nil)
+        path = CGPath(rect: SKShapeNode.centeredRect(size), transform: nil)
     }
     @objc(shapeNodeWithRect:cornerRadius:) convenience init(rect: CGRect, cornerRadius: CGFloat) {
         self.init()
@@ -41,16 +41,16 @@ extension SKShapeNode {
     }
     @objc(shapeNodeWithRectOfSize:cornerRadius:) convenience init(rectOf size: CGSize, cornerRadius: CGFloat) {
         self.init()
-        configure(roundedRect: CGRect(x: -size.width / 2, y: -size.height / 2, width: size.width, height: size.height), cornerRadius: cornerRadius)
+        configure(roundedRect: SKShapeNode.centeredRect(size), cornerRadius: cornerRadius)
     }
     @objc(shapeNodeWithCircleOfRadius:) convenience init(circleOfRadius radius: CGFloat) {
         self.init()
-        path = CGPath(ellipseIn: CGRect(x: -radius, y: -radius, width: radius * 2, height: radius * 2), transform: nil)
+        path = CGPath(ellipseIn: SKShapeNode.centeredRect(CGSize(width: radius * 2, height: radius * 2)), transform: nil)
     }
     @objc(shapeNodeWithEllipseInRect:) convenience init(ellipseIn rect: CGRect) { self.init(); path = CGPath(ellipseIn: rect, transform: nil) }
     @objc(shapeNodeWithEllipseOfSize:) convenience init(ellipseOf size: CGSize) {
         self.init()
-        path = CGPath(ellipseIn: CGRect(x: -size.width / 2, y: -size.height / 2, width: size.width, height: size.height), transform: nil)
+        path = CGPath(ellipseIn: SKShapeNode.centeredRect(size), transform: nil)
     }
     @objc(shapeNodeWithPoints:count:) convenience init(points: UnsafeMutablePointer<CGPoint>, count numPoints: Int) {
         self.init()
@@ -75,39 +75,15 @@ extension SKShapeNode {
         @objc(isAntialiased) get { _isAntialiased }
         @objc(setAntialiased:) set { _isAntialiased = newValue; shape.isAntialiased = newValue }
     }
-    var lineWidth: CGFloat { get { CGFloat(shape.lineWidth) } set { shape.lineWidth = Float(max(newValue, 0)) } }
-    var glowWidth: CGFloat { get { CGFloat(shape.glowWidth) } set { shape.glowWidth = Float(max(newValue, 0)) } }
+    var lineWidth: CGFloat { get { CGFloat(shape.lineWidth) } set { shape.lineWidth = ShapeGeometry.width(Double(newValue)) } }
+    var glowWidth: CGFloat { get { CGFloat(shape.glowWidth) } set { shape.glowWidth = ShapeGeometry.width(Double(newValue)) } }
     var lineCap: CGLineCap {
-        get {
-            switch shape.lineCap {
-            case .round: .round
-            case .square: .square
-            default: .butt
-            }
-        }
-        set {
-            switch newValue {
-            case .round: shape.lineCap = .round
-            case .square: shape.lineCap = .square
-            default: shape.lineCap = .butt
-            }
-        }
+        get { CGLineCap(rawValue: ShapeGeometry.code(of: shape.lineCap)) ?? .butt }
+        set { shape.lineCap = ShapeGeometry.lineCap(code: newValue.rawValue) }
     }
     var lineJoin: CGLineJoin {
-        get {
-            switch shape.lineJoin {
-            case .miter: .miter
-            case .round: .round
-            default: .bevel
-            }
-        }
-        set {
-            switch newValue {
-            case .miter: shape.lineJoin = .miter
-            case .round: shape.lineJoin = .round
-            default: shape.lineJoin = .bevel
-            }
-        }
+        get { CGLineJoin(rawValue: ShapeGeometry.code(of: shape.lineJoin)) ?? .bevel }
+        set { shape.lineJoin = ShapeGeometry.lineJoin(code: newValue.rawValue) }
     }
     var miterLimit: CGFloat { get { CGFloat(shape.miterLimit) } set { shape.miterLimit = Float(newValue) } }
     var lineLength: CGFloat { CGFloat(shape.path.length()) }
@@ -154,13 +130,14 @@ extension SKShapeNode {
     @objc(sk_configureWithPath:centered:) final func configure(path: CGPath, centered: Bool) {
         guard centered else { self.path = path; return }
         let box = path.boundingBoxOfPath
-        var shift = CGAffineTransform(translationX: -box.midX, y: -box.midY)
+        let offset = ShapeGeometry.centeringOffset(x: box.minX, y: box.minY, width: box.width, height: box.height)
+        var shift = CGAffineTransform(translationX: offset.x, y: offset.y)
         self.path = path.copy(using: &shift) ?? path
     }
 
     /// Takes a rectangle with rounded corners; the radius can be no more than half the shorter side.
     @objc(sk_configureWithRoundedRect:cornerRadius:) final func configure(roundedRect rect: CGRect, cornerRadius: CGFloat) {
-        let radius = min(max(cornerRadius, 0), min(rect.width, rect.height) / 2)
+        let radius = ShapeGeometry.cornerRadius(cornerRadius, width: rect.width, height: rect.height)
         path = CGPath(roundedRect: rect, cornerWidth: radius, cornerHeight: radius, transform: nil)
     }
 
@@ -182,5 +159,11 @@ extension SKShapeNode {
             made.addCurve(to: CGPoint(segment.end), control1: CGPoint(segment.control1), control2: CGPoint(segment.control2))
         }
         path = made
+    }
+
+    /// The rectangle of a size centered on the node's origin.
+    @nonobjc final fileprivate class func centeredRect(_ size: CGSize) -> CGRect {
+        let origin = ShapeGeometry.centeredOrigin(width: size.width, height: size.height)
+        return CGRect(x: origin.x, y: origin.y, width: size.width, height: size.height)
     }
 }
