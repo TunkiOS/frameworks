@@ -113,6 +113,17 @@ struct MenuItemBadgeArchive: Decodable {
     var isText: Bool { type.rawValue == 0 && stringValue != nil }
 }
 
+/// A badge of the count and type, made by the factory for the type.
+@available(macOS 14.0, *)
+func countedBadge(_ count: Int, _ type: NSMenuItemBadge.BadgeType) -> NSMenuItemBadge {
+    switch type {
+    case .updates: return .updates(count: count)
+    case .newItems: return .newItems(count: count)
+    case .alerts: return .alerts(count: count)
+    default: return NSMenuItemBadge(count: count)
+    }
+}
+
 extension NSImage {
     @usableFromInline @_silgen_name("$sSo7NSImageC6AppKitE8resourceAB21DeveloperToolsSupport13ImageResourceV_tcfc")
     __consuming func _initializing(resource: __owned ImageResource) -> NSImage {
@@ -155,7 +166,7 @@ extension NSMenuItemBadge {
             }
         }
         typealias Initializer = @convention(c) (Unmanaged<AnyObject>, Selector, Int, Int) -> Unmanaged<AnyObject>
-        return AppKit.initializeAllocated(self, #selector(NSMenuItemBadge.init(count:type:))) { implementation, receiver, selector in
+        return AppKit.initializeAllocated(self, NSSelectorFromString("initWithCount:type:")) { implementation, receiver, selector in
             unsafeBitCast(implementation, to: Initializer.self)(receiver, selector, archive.itemCount, archive.type.rawValue)
         }
     }
