@@ -11,6 +11,7 @@ extern "C" {
 
 #ifdef __OBJC__
 
+/// The domain of this framework's errors.
 extern NSString *const ODFrameworkErrorDomain API_AVAILABLE(macos(10.6));
 #endif
 
