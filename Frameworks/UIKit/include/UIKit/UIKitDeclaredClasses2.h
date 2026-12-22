@@ -54,7 +54,6 @@ NS_REFINED_FOR_SWIFT @interface UIBarMinimization : NSObject <NSCopying, NSSecur
 @property (nonatomic) NSInteger preferredMenuElementOrder;
 @property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
 @property (nonatomic, readonly, strong) UILabel *subtitleLabel;
-@property (nonatomic, strong) UIColor *tintColor;
 @property (nonatomic, readonly, strong) UILabel *titleLabel;
 - (void)encodeWithCoder:(NSCoder *)a0;
 - (id)preferredSymbolConfigurationForImageInState:(NSUInteger)a0;
