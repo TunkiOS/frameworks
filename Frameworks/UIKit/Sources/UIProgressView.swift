@@ -103,6 +103,12 @@ extension UIProgressView {
         }
     }
 
+    /// Redraws the filled part, which takes the tint unless it has a color of its own.
+    @objc open override func tintColorDidChange() {
+        super.tintColorDidChange()
+        setNeedsDisplay()
+    }
+
     /// The track, and the filled part from the left.
     @objc(drawRect:) public override func draw(_ rect: CGRect) {
         guard let ctx = UIGraphicsGetCurrentContext() else { return }
@@ -112,7 +118,7 @@ extension UIProgressView {
             ControlDrawing.fill(bounds, radius: radius, color: trackTintColor ?? ControlDrawing.track, in: ctx)
         }
         if let progressImage { progressImage.draw(in: filled) } else {
-            ControlDrawing.fill(filled, radius: radius, color: progressTintColor ?? ControlDrawing.accent, in: ctx)
+            ControlDrawing.fill(filled, radius: radius, color: progressTintColor ?? tintColor, in: ctx)
         }
     }
 }

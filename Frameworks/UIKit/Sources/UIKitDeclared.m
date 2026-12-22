@@ -1302,9 +1302,6 @@ static const char UIKitDeclaredKey_UIButton_i_springLoaded;
 - (BOOL)isSpringLoaded { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIButton_i_springLoaded); if (b) [b getValue:&v size:sizeof v]; return v; }
 - (void)setSpringLoaded:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIButton_i_springLoaded, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 - (UILabel *)subtitleLabel { UILabel * v; memset(&v, 0, sizeof v); return v; }
-static const char UIKitDeclaredKey_UIButton_i_tintColor;
-- (UIColor *)tintColor { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UIButton_i_tintColor); }
-- (void)setTintColor:(UIColor *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIButton_i_tintColor, v, OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 - (UILabel *)titleLabel { UILabel * v; memset(&v, 0, sizeof v); return v; }
 - (void)encodeWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (id)preferredSymbolConfigurationForImageInState:(NSUInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }

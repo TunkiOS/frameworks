@@ -4,8 +4,6 @@ import CoreGraphics
 
 /// Shapes and colors the controls draw themselves with.
 enum ControlDrawing {
-    /// The tint a control uses when none is set.
-    static var accent: UIColor { UIColor.systemBlue }
     /// The color of an unfilled track.
     static var track: UIColor { UIColor(red: 120 / 255, green: 120 / 255, blue: 128 / 255, alpha: 0.2) }
     /// A knob's color.

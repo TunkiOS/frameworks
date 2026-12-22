@@ -198,6 +198,12 @@ extension UISlider {
 
     // MARK: Drawing
 
+    /// Redraws the track, whose part before the thumb takes the tint unless it has a color of its own.
+    @objc open override func tintColorDidChange() {
+        super.tintColorDidChange()
+        setNeedsDisplay()
+    }
+
     /// The track in two colors split at the thumb, and a round thumb.
     @objc(drawRect:) public override func draw(_ rect: CGRect) {
         guard let ctx = UIGraphicsGetCurrentContext() else { return }
@@ -206,7 +212,7 @@ extension UISlider {
         let split = sliderRecord.style == SliderRecord.thumbless ? track.minX + track.width * CGFloat(sliderRecord.range.fraction) : thumb.midX
         let before = CGRect(x: track.minX, y: track.minY, width: max(split - track.minX, 0), height: track.height)
         ControlDrawing.fill(track, radius: track.height / 2, color: maximumTrackTintColor ?? ControlDrawing.track, in: ctx)
-        ControlDrawing.fill(before, radius: track.height / 2, color: ControlDrawing.dimmed(minimumTrackTintColor ?? ControlDrawing.accent, enabled: isEnabled), in: ctx)
+        ControlDrawing.fill(before, radius: track.height / 2, color: ControlDrawing.dimmed(minimumTrackTintColor ?? tintColor, enabled: isEnabled), in: ctx)
         guard sliderRecord.style != SliderRecord.thumbless else { return }
         if let image = currentThumbImage {
             image.draw(in: thumb)

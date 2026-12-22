@@ -171,18 +171,19 @@ func runButtonConfigurationTests() {
     // Observed: an updated configuration's background follows the tint and state.
     let button = UIButton(__configuration: __UIButtonConfiguration.filled(), primaryAction: nil)
     check(button.buttonType == .system && button.title(for: .normal) == nil, "a configured button is a system button")
-    let tint = UIColor.systemBlue
+    // Observed: with no tint set anywhere, the tint is the system blue, red 0, green 0.533, blue 1.
+    let tint: [CGFloat] = [0, 0x88 / 255, 1]
     let filled = button.__configuration!
-    check(filled.updatedConfiguration(for: button).background.backgroundColor == tint, "filled uses the tint")
+    check(componentsMatch(colorComponents(filled.updatedConfiguration(for: button).background.backgroundColor), tint + [1]), "filled uses the tint")
     button.isHighlighted = true
-    check(filled.updatedConfiguration(for: button).background.backgroundColor == tint.withAlphaComponent(0.75), "highlighted fades")
+    check(componentsMatch(colorComponents(filled.updatedConfiguration(for: button).background.backgroundColor), tint + [0.75]), "highlighted fades")
     button.isHighlighted = false
     button.isEnabled = false
     let disabled = filled.updatedConfiguration(for: button).background.backgroundColor
     check(disabled == UIColor(red: 120 / 255, green: 120 / 255, blue: 128 / 255, alpha: 0.12), "disabled is gray")
     let plainButton = UIButton(__configuration: __UIButtonConfiguration.plain(), primaryAction: nil)
     check(__UIButtonConfiguration.plain().updatedConfiguration(for: plainButton).background.backgroundColor == .clear, "plain stays clear")
-    check(__UIButtonConfiguration.tinted().updatedConfiguration(for: plainButton).background.backgroundColor == tint.withAlphaComponent(0.18), "tinted")
+    check(componentsMatch(colorComponents(__UIButtonConfiguration.tinted().updatedConfiguration(for: plainButton).background.backgroundColor), tint + [0.18]), "tinted")
     check(__UIButtonConfiguration.gray().updatedConfiguration(for: plainButton).background.backgroundColor
           == UIColor(red: 120 / 255, green: 120 / 255, blue: 128 / 255, alpha: 0.16), "gray")
 

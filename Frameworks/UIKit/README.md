@@ -358,6 +358,13 @@ What the library must keep to:
   and their update handler. `UIButtonConfiguration` and
   `UIBackgroundConfiguration` keep every value, start from each style's
   observed values and resolve the background color for the state and tint.
+- The controls' tint: a system button's titles, its configuration's colors,
+  a slider's minimum track and a progress view's bar take the view's
+  `tintColor` and redraw from `tintColorDidChange`; a disabled system button's
+  title is the tint's gray, faded. Buttons, segmented controls, date pickers
+  and text fields call `invalidateIntrinsicContentSize` when their titles,
+  images, segments, mode, limits, font, placeholder, text or border change.
+  The other controls draw no tint, as the system's do not.
 - `UIScrollView`: content offset, size and insets (the adjusted inset takes no
   safe area in, as views have none yet), bouncing, directional lock, paging,
   deceleration rates, indicators, `scrollRectToVisible:animated:`, animated
@@ -565,8 +572,7 @@ button's `titleLabel`, `imageView` and `subtitleLabel`, title shadows,
 symbol configurations, a configuration's subtitle, activity indicator and
 menu mark when drawn, and its fonts beyond one size; the slider's track
 configuration and ticks; a switch's title and images when drawn; reading any
-control from an archive. A control's tint is the system blue, as views have
-no tint yet.
+control from an archive.
 and not `UIColor`; text attributes other than those listed (a label's shadow
 is kept, not drawn); in `UITextField` and `UITextView`, touch and pointer
 editing (selection handles, loupes, the edit menu), drag and drop, pasting,

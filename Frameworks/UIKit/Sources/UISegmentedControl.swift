@@ -51,7 +51,7 @@ extension UISegmentedControl {
     /// Replaces a segment with one for an action.
     @objc(setAction:forSegmentAtIndex:) func setAction(_ action: UIAction, forSegmentAt segment: UInt) {
         let segment = Int(clamping: segment)
-        update(segment) { $0 = SegmentItem(action: action) }
+        update(segment, resizes: true) { $0 = SegmentItem(action: action) }
     }
 
     /// The action of a segment.
@@ -79,7 +79,7 @@ extension UISegmentedControl {
     /// Whether segments are as wide as their content.
     @objc var apportionsSegmentWidthsByContent: Bool {
         get { segmentRecord.apportions }
-        set { segmentRecord.apportions = newValue; setNeedsDisplay() }
+        set { segmentRecord.apportions = newValue; invalidateIntrinsicContentSize(); setNeedsDisplay() }
     }
 
     /// Inserts a titled segment.
@@ -106,6 +106,7 @@ extension UISegmentedControl {
         let index = min(SegmentGeometry.clamp(segment, count: count), count - 1)
         segmentRecord.segments.remove(at: index)
         segmentRecord.selected = SegmentGeometry.selection(segmentRecord.selected, afterRemovingAt: index)
+        invalidateIntrinsicContentSize()
         setNeedsDisplay()
     }
 
@@ -113,13 +114,14 @@ extension UISegmentedControl {
     @objc func removeAllSegments() {
         segmentRecord.segments.removeAll()
         segmentRecord.selected = -1
+        invalidateIntrinsicContentSize()
         setNeedsDisplay()
     }
 
     /// Sets a segment's title, dropping its image.
     @objc(setTitle:forSegmentAtIndex:) func setTitle(_ title: String?, forSegmentAt segment: UInt) {
         let segment = Int(clamping: segment)
-        update(segment) { $0.title = title; $0.image = nil }
+        update(segment, resizes: true) { $0.title = title; $0.image = nil }
     }
 
     /// A segment's title.
@@ -133,7 +135,7 @@ extension UISegmentedControl {
     /// QUIRK: a segment shows a title or an image, and setting one drops the other; observed on Mac Catalyst 27.0, pinned by runSegmentedControlTests.
     @objc(setImage:forSegmentAtIndex:) func setImage(_ image: UIImage?, forSegmentAt segment: UInt) {
         let segment = Int(clamping: segment)
-        update(segment) { $0.image = image; $0.title = nil }
+        update(segment, resizes: true) { $0.image = image; $0.title = nil }
     }
 
     /// A segment's image.
@@ -145,7 +147,7 @@ extension UISegmentedControl {
     /// Sets a segment's own width, kept as given.
     @objc(setWidth:forSegmentAtIndex:) func setWidth(_ width: CGFloat, forSegmentAt segment: UInt) {
         let segment = Int(clamping: segment)
-        update(segment) { $0.width = width }
+        update(segment, resizes: true) { $0.width = width }
     }
 
     /// A segment's own width; 0 when it has none.
@@ -283,13 +285,15 @@ extension UISegmentedControl {
         let place = SegmentGeometry.clamp(index, count: segmentRecord.segments.count)
         segmentRecord.segments.insert(segment, at: place)
         segmentRecord.selected = SegmentGeometry.selection(segmentRecord.selected, afterInsertingAt: place)
+        invalidateIntrinsicContentSize()
         setNeedsDisplay()
     }
 
-    /// Changes a segment in place, if it exists.
-    @nonobjc final func update(_ index: Int, _ change: (inout SegmentItem) -> Void) {
+    /// Changes a segment in place, if it exists; a change to what the segment shows or to its width resizes the control.
+    @nonobjc final func update(_ index: Int, resizes: Bool = false, _ change: (inout SegmentItem) -> Void) {
         guard segmentRecord.segments.indices.contains(index) else { return }
         change(&segmentRecord.segments[index])
+        if resizes { invalidateIntrinsicContentSize() }
         setNeedsDisplay()
     }
 
