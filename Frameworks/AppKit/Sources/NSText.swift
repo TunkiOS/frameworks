@@ -12,6 +12,8 @@ import AppKitPrivate
 let textDidChange = Notification.Name("NSTextDidChangeNotification")
 let textDidBeginEditing = Notification.Name("NSTextDidBeginEditingNotification")
 let textDidEndEditing = Notification.Name("NSTextDidEndEditingNotification")
+/// The key of the superscript level in attributed text.
+private let superscriptKey = NSAttributedString.Key("NSSuperScript")
 
 @objc @implementation
 extension NSText {
@@ -161,8 +163,191 @@ extension NSText {
         font = manager.convert(current)
     }
 
+    /// Aligns the text to the left.
     @objc(alignLeft:) func alignLeft(_ sender: Any?) { alignment = .left }
     @objc(alignRight:) func alignRight(_ sender: Any?) { alignment = .right }
     @objc(alignCenter:) func alignCenter(_ sender: Any?) { alignment = .center }
+
+    // MARK: Documents
+
+    /// The text with its attributes: a text view's storage, or the plain string in the view's font and color.
+    @nonobjc final var attributedContents: NSAttributedString {
+        if let storage = (self as? NSTextView)?.textStorage { return storage }
+        var attributes: [NSAttributedString.Key: Any] = [:]
+        if let fontValue { attributes[.font] = fontValue }
+        if let colorValue { attributes[.foregroundColor] = colorValue }
+        return NSAttributedString(string: plainString, attributes: attributes)
+    }
+
+    /// Puts attributed text in place of the range, keeping its attributes where the view holds them, and selects the end of it.
+    @nonobjc private final func replace(_ range: NSRange, withText text: NSAttributedString) {
+        if let storage = (self as? NSTextView)?.textStorage {
+            storage.replaceCharacters(in: range, with: text)
+        } else {
+            replaceCharacters(in: range, with: text.string)
+        }
+        selectedRange = NSRange(location: range.location + text.length, length: 0)
+    }
+
+    @objc(replaceCharactersInRange:withRTF:) func replaceCharacters(in range: NSRange, withRTF rtfData: Data) {
+        guard let text = try? TextDocuments.read(rtfData, options: [:]).0 else { return }
+        replace(range, withText: text)
+    }
+
+    @objc(replaceCharactersInRange:withRTFD:) func replaceCharacters(in range: NSRange, withRTFD rtfdData: Data) {
+        guard let text = try? TextDocuments.read(rtfdData, options: [:]).0 else { return }
+        replace(range, withText: text)
+    }
+
+    @objc(RTFFromRange:) func rtf(from range: NSRange) -> Data? {
+        let text = attributedContents
+        guard NSMaxRange(range) <= text.length else { return nil }
+        return text.rtf(from: range, documentAttributes: [:])
+    }
+
+    @objc(RTFDFromRange:) func rtfd(from range: NSRange) -> Data? {
+        let text = attributedContents
+        guard NSMaxRange(range) <= text.length else { return nil }
+        return text.rtfd(from: range, documentAttributes: [:])
+    }
+
+    @objc(writeRTFDToFile:atomically:) func writeRTFD(toFile path: String, atomically flag: Bool) -> Bool {
+        let text = attributedContents
+        guard let wrapper = text.rtfdFileWrapper(from: NSRange(location: 0, length: text.length), documentAttributes: [:]) else { return false }
+        do {
+            try wrapper.write(to: URL(fileURLWithPath: path), options: flag ? .atomic : [], originalContentsURL: nil)
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    @objc(readRTFDFromFile:) func readRTFD(fromFile path: String) -> Bool {
+        guard let wrapper = try? FileWrapper(url: URL(fileURLWithPath: path), options: .immediate),
+              let text = try? (wrapper.isDirectory ? TextDocuments.read(wrapper) : TextDocuments.read(wrapper.regularFileContents ?? Data(), options: [:])).0
+        else { return false }
+        replace(NSRange(location: 0, length: attributedContents.length), withText: text)
+        return true
+    }
+
+    // MARK: Character formatting
+
+    /// Changes the attributes of the selection, or of the typing attributes when nothing is selected, through the text view's change checks.
+    @nonobjc private final func changeAttributes(_ change: (inout [NSAttributedString.Key: Any]) -> Void) {
+        guard let view = self as? NSTextView, let storage = view.textStorage else {
+            var attributes: [NSAttributedString.Key: Any] = [:]
+            if let fontValue { attributes[.font] = fontValue }
+            change(&attributes)
+            if let font = attributes[.font] as? NSFont { fontValue = font }
+            return
+        }
+        let range = view.rangeForUserCharacterAttributeChange
+        guard range.location != NSNotFound else { return }
+        if range.length == 0 {
+            var typing = view.typingAttributes
+            change(&typing)
+            view.typingAttributes = typing
+            return
+        }
+        guard view.shouldChangeText(in: range, replacementString: nil) else { return }
+        storage.beginEditing()
+        storage.enumerateAttributes(in: range, options: []) { attributes, run, _ in
+            var changed = attributes
+            change(&changed)
+            storage.setAttributes(changed, range: run)
+        }
+        storage.endEditing()
+        view.didChangeText()
+    }
+
+    /// The attributes at the start of the selection, or those new text gets.
+    @nonobjc private final var selectionAttributes: [NSAttributedString.Key: Any] {
+        guard let view = self as? NSTextView, let storage = view.textStorage else {
+            return fontValue.map { [.font: $0] } ?? [:]
+        }
+        let range = view.selectedRange
+        if range.length > 0, range.location < storage.length { return storage.attributes(at: range.location, effectiveRange: nil) }
+        return view.typingAttributes
+    }
+
+    /// Moves the selection the given number of superscript levels.
+    @nonobjc private final func shiftScript(by levels: Int) {
+        changeAttributes { attributes in
+            let level = ((attributes[superscriptKey] as? NSNumber)?.intValue ?? 0) + levels
+            attributes[superscriptKey] = level == 0 ? nil : NSNumber(value: level)
+        }
+    }
+
+    @objc(subscript:) func `subscript`(_ sender: Any?) { shiftScript(by: -1) }
+    @objc(superscript:) func superscript(_ sender: Any?) { shiftScript(by: 1) }
+    @objc(unscript:) func unscript(_ sender: Any?) { changeAttributes { $0[superscriptKey] = nil } }
+
+    @objc(underline:) func underline(_ sender: Any?) {
+        let underlined = ((selectionAttributes[.underlineStyle] as? NSNumber)?.intValue ?? 0) != 0
+        changeAttributes { $0[.underlineStyle] = underlined ? nil : NSNumber(value: NSUnderlineStyle.single.rawValue) }
+    }
+
+    // MARK: Font and ruler pasteboards
+
+    /// Writes one character with the attributes as RTF to the pasteboard under the type.
+    @nonobjc private final func put(_ attributes: [NSAttributedString.Key: Any], on name: NSPasteboard.Name, as type: NSPasteboard.PasteboardType) {
+        let sample = NSAttributedString(string: "a", attributes: attributes)
+        guard let data = sample.rtf(from: NSRange(location: 0, length: 1), documentAttributes: [:]) else { return }
+        let board = NSPasteboard.pasteboard(withName: name)
+        board.clearContents()
+        board.setData(data, forType: type)
+    }
+
+    /// The attributes of the character on the pasteboard under the type.
+    @nonobjc private final func attributes(on name: NSPasteboard.Name, as type: NSPasteboard.PasteboardType) -> [NSAttributedString.Key: Any]? {
+        guard let data = NSPasteboard.pasteboard(withName: name).data(forType: type),
+              let sample = try? TextDocuments.read(data, options: [:]).0, sample.length > 0 else { return nil }
+        return sample.attributes(at: 0, effectiveRange: nil)
+    }
+
+    @objc(copyFont:) func copyFont(_ sender: Any?) {
+        put(selectionAttributes.filter { $0.key != .paragraphStyle }, on: .font, as: .font)
+    }
+
+    @objc(copyRuler:) func copyRuler(_ sender: Any?) {
+        let style = selectionAttributes[.paragraphStyle] ?? NSParagraphStyle.default
+        put([.paragraphStyle: style], on: .ruler, as: .ruler)
+    }
+
+    @objc(pasteFont:) func pasteFont(_ sender: Any?) {
+        guard let pasted = attributes(on: .font, as: .font) else { return }
+        changeAttributes { attributes in
+            for (key, value) in pasted where key != .paragraphStyle { attributes[key] = value }
+        }
+    }
+
+    @objc(pasteRuler:) func pasteRuler(_ sender: Any?) {
+        guard let style = attributes(on: .ruler, as: .ruler)?[.paragraphStyle] as? NSParagraphStyle else { return }
+        guard let view = self as? NSTextView, let storage = view.textStorage else { alignment = style.alignment; return }
+        let range = view.rangeForUserParagraphAttributeChange
+        guard range.location != NSNotFound else { return }
+        if range.length == 0 {
+            view.typingAttributes[.paragraphStyle] = style
+            return
+        }
+        guard view.shouldChangeText(in: range, replacementString: nil) else { return }
+        storage.addAttribute(.paragraphStyle, value: style, range: range)
+        view.didChangeText()
+    }
+
+    // MARK: Panels
+
+    @objc(showGuessPanel:) func showGuessPanel(_ sender: Any?) {
+        NSSpellChecker.shared.spellingPanel.orderFront(sender)
+    }
+
+    /// Selects the next misspelled word after the selection, wrapping around.
+    @objc(checkSpelling:) func checkSpelling(_ sender: Any?) {
+        let found = NSSpellChecker.shared.checkSpelling(of: string, startingAt: NSMaxRange(selectedRange), language: nil, wrap: true, inSpellDocumentWithTag: 0, wordCount: nil)
+        if found.location != NSNotFound { selectedRange = found }
+    }
+
+    /// A plain text view has no ruler to show.
+    @objc(toggleRuler:) func toggleRuler(_ sender: Any?) {}
 }
 #endif

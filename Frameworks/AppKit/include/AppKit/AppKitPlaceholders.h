@@ -481,6 +481,12 @@ typedef NSTableRowView * _Nonnull (^NSTableViewDiffableDataSourceRowProvider)(NS
 
 typedef NSView * _Nonnull (^NSTableViewDiffableDataSourceSectionHeaderViewProvider)(NSTableView * _Nonnull __strong, NSInteger, id _Nonnull __strong);
 
+enum __attribute__((swift_name("NSTextSelectionManager.Mode"))) NSTextSelectionMode : NSInteger {
+ NSTextSelectionModeEditable ,
+ NSTextSelectionModeSelectable ,
+ NSTextSelectionModeNonInteractive
+};
+
 static const NSProgressIndicatorStyle NSProgressIndicatorBarStyle = NSProgressIndicatorStyleBar;
 
 static const NSProgressIndicatorStyle NSProgressIndicatorSpinningStyle = NSProgressIndicatorStyleSpinning;
@@ -587,6 +593,46 @@ static const NSLevelIndicatorStyle NSContinuousCapacityLevelIndicatorStyle = NSL
 static const NSLevelIndicatorStyle NSDiscreteCapacityLevelIndicatorStyle = NSLevelIndicatorStyleDiscreteCapacity;
 
 static const NSLevelIndicatorStyle NSRatingLevelIndicatorStyle = NSLevelIndicatorStyleRating;
+
+enum __attribute__((swift_name("NSWritingToolsCoordinator.TextUpdateReason"))) NSWritingToolsCoordinatorTextUpdateReason : NSInteger {
+ NSWritingToolsCoordinatorTextUpdateReasonTyping ,
+ NSWritingToolsCoordinatorTextUpdateReasonUndoRedo
+};
+
+enum __attribute__((swift_name("NSWritingToolsCoordinator.State"))) NSWritingToolsCoordinatorState : NSInteger {
+ NSWritingToolsCoordinatorStateInactive ,
+ NSWritingToolsCoordinatorStateNoninteractive ,
+ NSWritingToolsCoordinatorStateInteractiveResting ,
+ NSWritingToolsCoordinatorStateInteractiveStreaming
+};
+
+enum __attribute__((swift_name("NSWritingToolsCoordinator.TextReplacementReason"))) NSWritingToolsCoordinatorTextReplacementReason : NSInteger {
+ NSWritingToolsCoordinatorTextReplacementReasonInteractive ,
+ NSWritingToolsCoordinatorTextReplacementReasonNoninteractive ,
+ NSWritingToolsCoordinatorTextReplacementReasonAccepted = 2,
+ NSWritingToolsCoordinatorTextReplacementReasonRejected = 3,
+ NSWritingToolsCoordinatorTextReplacementReasonTemporary = 4
+};
+
+enum __attribute__((swift_name("NSWritingToolsCoordinator.ContextScope"))) NSWritingToolsCoordinatorContextScope : NSInteger {
+ NSWritingToolsCoordinatorContextScopeUserSelection ,
+ NSWritingToolsCoordinatorContextScopeFullDocument ,
+ NSWritingToolsCoordinatorContextScopeVisibleArea
+};
+
+enum __attribute__((swift_name("NSWritingToolsCoordinator.TextAnimation"))) NSWritingToolsCoordinatorTextAnimation : NSInteger {
+ NSWritingToolsCoordinatorTextAnimationAnticipate ,
+ NSWritingToolsCoordinatorTextAnimationRemove ,
+ NSWritingToolsCoordinatorTextAnimationInsert ,
+ NSWritingToolsCoordinatorTextAnimationAnticipateInactive = 8,
+ NSWritingToolsCoordinatorTextAnimationTranslate = 9,
+ NSWritingToolsCoordinatorTextAnimationIndicateGrammar = 10
+};
+
+enum __attribute__((swift_name("NSWritingToolsCoordinator.TextDecoration"))) NSWritingToolsCoordinatorTextDecoration : NSInteger {
+ NSWritingToolsCoordinatorTextDecorationNone ,
+ NSWritingToolsCoordinatorTextDecorationGrammarUnderline
+};
 
 extern const CGFloat NSWhite API_UNAVAILABLE(macCatalyst);
 
@@ -2696,48 +2742,11 @@ extern NSNotificationName _Nonnull NSFontSetChangedNotification API_UNAVAILABLE(
 
 extern NSInteger NSConvertGlyphsToPackedGlyphs( NSGlyph * _Nonnull glBuf, NSInteger count, NSMultibyteGlyphPacking packing, char * _Nonnull packedGlyphs) API_UNAVAILABLE(macCatalyst);
 
-API_UNAVAILABLE(macCatalyst) @interface NSFontAssetRequest : NSObject<NSProgressReporting>
-- (nonnull instancetype)initWithFontDescriptors:(nonnull NSArray<NSFontDescriptor *> *)fontDescriptors options:(NSFontAssetRequestOptions)options API_UNAVAILABLE(macCatalyst);
-@property(readonly, copy) NSArray<NSFontDescriptor *> * _Nonnull downloadedFontDescriptors API_UNAVAILABLE(macCatalyst);
-@property(readonly, strong) NSProgress * _Nonnull progress API_UNAVAILABLE(macCatalyst);
-- (void)downloadFontAssetsWithCompletionHandler:(nonnull BOOL (^)(NSError * _Nullable __strong))completionHandler API_UNAVAILABLE(macCatalyst);
-@end
-
 extern const NSFontCollectionMatchingOptionKey NSFontCollectionIncludeDisabledFontsOption API_UNAVAILABLE(macCatalyst);
 
 extern const NSFontCollectionMatchingOptionKey NSFontCollectionRemoveDuplicatesOption API_UNAVAILABLE(macCatalyst);
 
 extern const NSFontCollectionMatchingOptionKey NSFontCollectionDisallowAutoActivationOption API_UNAVAILABLE(macCatalyst);
-
-API_UNAVAILABLE(macCatalyst) @interface NSFontCollection : NSObject<NSCoding, NSCopying, NSMutableCopying>
-+ (nonnull NSFontCollection *)fontCollectionWithDescriptors:(nonnull NSArray<NSFontDescriptor *> *)queryDescriptors API_UNAVAILABLE(macCatalyst);
-@property(readonly, copy, class) NSFontCollection * _Nonnull fontCollectionWithAllAvailableDescriptors API_UNAVAILABLE(macCatalyst);
-+ (nullable NSFontCollection *)fontCollectionWithLocale:(nonnull NSLocale *)locale API_UNAVAILABLE(macCatalyst);
-+ (BOOL)showFontCollection:(nonnull NSFontCollection *)collection withName:(nonnull NSFontCollectionName)name visibility:(NSFontCollectionVisibility)visibility error:(NSError *__autoreleasing _Nullable * _Nullable)error API_UNAVAILABLE(macCatalyst);
-+ (BOOL)hideFontCollectionWithName:(nonnull NSFontCollectionName)name visibility:(NSFontCollectionVisibility)visibility error:(NSError *__autoreleasing _Nullable * _Nullable)error API_UNAVAILABLE(macCatalyst);
-+ (BOOL)renameFontCollectionWithName:(nonnull NSFontCollectionName)oldName visibility:(NSFontCollectionVisibility)visibility toName:(nonnull NSFontCollectionName)newName error:(NSError *__autoreleasing _Nullable * _Nullable)outError API_UNAVAILABLE(macCatalyst);
-@property(readonly, copy, class) NSArray<NSFontCollectionName> * _Nonnull allFontCollectionNames API_UNAVAILABLE(macCatalyst);
-+ (nullable NSFontCollection *)fontCollectionWithName:(nonnull NSFontCollectionName)name API_UNAVAILABLE(macCatalyst);
-+ (nullable NSFontCollection *)fontCollectionWithName:(nonnull NSFontCollectionName)name visibility:(NSFontCollectionVisibility)visibility API_UNAVAILABLE(macCatalyst);
-@property(readonly, copy, nullable) NSArray<NSFontDescriptor *> *queryDescriptors API_UNAVAILABLE(macCatalyst);
-@property(readonly, copy, nullable) NSArray<NSFontDescriptor *> *exclusionDescriptors API_UNAVAILABLE(macCatalyst);
-@property(readonly, copy, nullable) NSArray<NSFontDescriptor *> *matchingDescriptors API_UNAVAILABLE(macCatalyst);
-- (nullable NSArray<NSFontDescriptor *> *)matchingDescriptorsWithOptions:(nullable NSDictionary<NSFontCollectionMatchingOptionKey,NSNumber *> *)options API_UNAVAILABLE(macCatalyst);
-- (nullable NSArray<NSFontDescriptor *> *)matchingDescriptorsForFamily:(nonnull NSString *)family API_UNAVAILABLE(macCatalyst);
-- (nullable NSArray<NSFontDescriptor *> *)matchingDescriptorsForFamily:(nonnull NSString *)family options:(nullable NSDictionary<NSFontCollectionMatchingOptionKey,NSNumber *> *)options API_UNAVAILABLE(macCatalyst);
-@end
-
-API_UNAVAILABLE(macCatalyst) @interface NSMutableFontCollection : NSFontCollection
-+ (nonnull NSMutableFontCollection *)fontCollectionWithDescriptors:(nonnull NSArray<NSFontDescriptor *> *)queryDescriptors API_UNAVAILABLE(macCatalyst);
-@property(readonly, copy, class) NSMutableFontCollection * _Nonnull fontCollectionWithAllAvailableDescriptors API_UNAVAILABLE(macCatalyst);
-+ (nonnull NSMutableFontCollection *)fontCollectionWithLocale:(nonnull NSLocale *)locale API_UNAVAILABLE(macCatalyst);
-+ (nullable NSMutableFontCollection *)fontCollectionWithName:(nonnull NSFontCollectionName)name API_UNAVAILABLE(macCatalyst);
-+ (nullable NSMutableFontCollection *)fontCollectionWithName:(nonnull NSFontCollectionName)name visibility:(NSFontCollectionVisibility)visibility API_UNAVAILABLE(macCatalyst);
-@property(copy, nullable) NSArray<NSFontDescriptor *> *queryDescriptors API_UNAVAILABLE(macCatalyst);
-@property(copy, nullable) NSArray<NSFontDescriptor *> *exclusionDescriptors API_UNAVAILABLE(macCatalyst);
-- (void)addQueryForDescriptors:(nonnull NSArray<NSFontDescriptor *> *)descriptors API_UNAVAILABLE(macCatalyst);
-- (void)removeQueryForDescriptors:(nonnull NSArray<NSFontDescriptor *> *)descriptors API_UNAVAILABLE(macCatalyst);
-@end
 
 extern const NSNotificationName NSFontCollectionDidChangeNotification API_UNAVAILABLE(macCatalyst);
 
@@ -4033,11 +4042,6 @@ extern NSNotificationName NSTextStorageDidProcessEditingNotification API_UNAVAIL
 - (NSUInteger)layoutOptions API_UNAVAILABLE(macCatalyst);
 @end
 
-API_UNAVAILABLE(macCatalyst) @interface NSGlyphGenerator : NSObject
-- (void)generateGlyphsForGlyphStorage:(nonnull id<NSGlyphStorage>)glyphStorage desiredNumberOfCharacters:(NSUInteger)nChars glyphIndex:(nullable NSUInteger *)glyphIndex characterIndex:(nullable NSUInteger *)charIndex API_UNAVAILABLE(macCatalyst);
-@property(readonly, strong, class) NSGlyphGenerator * _Nonnull sharedGlyphGenerator API_UNAVAILABLE(macCatalyst);
-@end
-
 @protocol NSTextLayoutOrientationProvider
 @required
 @property(readonly) NSTextLayoutOrientation layoutOrientation API_UNAVAILABLE(macCatalyst);
@@ -4180,17 +4184,6 @@ API_UNAVAILABLE(macCatalyst) @interface NSInputManager : NSObject<NSTextInput>
 - (nullable NSImage *)imageForBounds:(CGRect)bounds attributes:(nonnull NSDictionary<NSAttributedStringKey,id> *)attributes location:(nonnull id<NSTextLocation>)location textContainer:(nullable NSTextContainer *)textContainer API_UNAVAILABLE(macCatalyst);
 - (CGRect)attachmentBoundsForAttributes:(nonnull NSDictionary<NSAttributedStringKey,id> *)attributes location:(nonnull id<NSTextLocation>)location textContainer:(nullable NSTextContainer *)textContainer proposedLineFragment:(CGRect)proposedLineFragment position:(CGPoint)position API_UNAVAILABLE(macCatalyst);
 - (nullable NSTextAttachmentViewProvider *)viewProviderForParentView:(nullable NSView *)parentView location:(nonnull id<NSTextLocation>)location textContainer:(nullable NSTextContainer *)textContainer API_UNAVAILABLE(macCatalyst);
-@end
-
-API_UNAVAILABLE(macCatalyst) @interface NSTextAttachmentViewProvider : NSObject
-- (nonnull instancetype)initWithTextAttachment:(nonnull NSTextAttachment *)textAttachment parentView:(nullable NSView *)parentView textLayoutManager:(nullable NSTextLayoutManager *)textLayoutManager location:(nonnull id<NSTextLocation>)location API_UNAVAILABLE(macCatalyst);
-@property(readonly, weak) NSTextAttachment * _Nullable textAttachment API_UNAVAILABLE(macCatalyst);
-@property(readonly, weak, nullable) NSTextLayoutManager *textLayoutManager API_UNAVAILABLE(macCatalyst);
-@property(readonly, strong) id<NSTextLocation> _Nonnull location API_UNAVAILABLE(macCatalyst);
-@property(strong, nullable) NSView *view API_UNAVAILABLE(macCatalyst);
-- (void)loadView API_UNAVAILABLE(macCatalyst);
-@property BOOL tracksTextAttachmentViewBounds API_UNAVAILABLE(macCatalyst);
-- (CGRect)attachmentBoundsForAttributes:(nonnull NSDictionary<NSAttributedStringKey,id> *)attributes location:(nonnull id<NSTextLocation>)location textContainer:(nullable NSTextContainer *)textContainer proposedLineFragment:(CGRect)proposedLineFragment position:(CGPoint)position API_UNAVAILABLE(macCatalyst);
 @end
 
 @protocol NSTextAttachmentContainer<NSObject>
@@ -4451,36 +4444,6 @@ extern NSNotificationName _Nonnull NSOutlineViewItemWillCollapseNotification API
 
 extern NSNotificationName _Nonnull NSOutlineViewItemDidCollapseNotification API_UNAVAILABLE(macCatalyst);
 
-API_UNAVAILABLE(macCatalyst) @interface NSTextSelection : NSObject<NSSecureCoding>
-- (nonnull instancetype)initWithRanges:(nonnull NSArray<NSTextRange *> *)textRanges affinity:(NSTextSelectionAffinity)affinity granularity:(NSTextSelectionGranularity)granularity API_UNAVAILABLE(macCatalyst);
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder API_UNAVAILABLE(macCatalyst);
-- (nonnull instancetype)initWithRange:(nonnull NSTextRange *)range affinity:(NSTextSelectionAffinity)affinity granularity:(NSTextSelectionGranularity)granularity API_UNAVAILABLE(macCatalyst);
-- (nonnull instancetype)initWithLocation:(nonnull id<NSTextLocation>)location affinity:(NSTextSelectionAffinity)affinity API_UNAVAILABLE(macCatalyst);
-@property(readonly, copy) NSArray<NSTextRange *> * _Nonnull textRanges API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSTextSelectionGranularity granularity API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSTextSelectionAffinity affinity API_UNAVAILABLE(macCatalyst);
-@property(readonly, getter=isTransient) BOOL transient API_UNAVAILABLE(macCatalyst);
-@property CGFloat anchorPositionOffset API_UNAVAILABLE(macCatalyst);
-@property(getter=isLogical) BOOL logical API_UNAVAILABLE(macCatalyst);
-@property(strong, nullable) id<NSTextLocation> secondarySelectionLocation API_UNAVAILABLE(macCatalyst);
-@property(copy) NSDictionary<NSAttributedStringKey,id> * _Nonnull typingAttributes API_UNAVAILABLE(macCatalyst);
-- (nonnull NSTextSelection *)textSelectionWithTextRanges:(nonnull NSArray<NSTextRange *> *)textRanges API_UNAVAILABLE(macCatalyst);
-@end
-
-API_UNAVAILABLE(macCatalyst) @interface NSTextSelectionNavigation : NSObject
-- (nonnull instancetype)initWithDataSource:(nonnull id<NSTextSelectionDataSource>)dataSource API_UNAVAILABLE(macCatalyst);
-@property(readonly, weak) id<NSTextSelectionDataSource> _Nullable textSelectionDataSource API_UNAVAILABLE(macCatalyst);
-@property BOOL allowsNonContiguousRanges API_UNAVAILABLE(macCatalyst);
-@property BOOL rotatesCoordinateSystemForLayoutOrientation API_UNAVAILABLE(macCatalyst);
-- (void)flushLayoutCache API_UNAVAILABLE(macCatalyst);
-- (nullable NSTextSelection *)destinationSelectionForTextSelection:(nonnull NSTextSelection *)textSelection direction:(NSTextSelectionNavigationDirection)direction destination:(NSTextSelectionNavigationDestination)destination extending:(BOOL)extending confined:(BOOL)confined API_UNAVAILABLE(macCatalyst);
-- (nonnull NSArray<NSTextSelection *> *)textSelectionsInteractingAtPoint:(CGPoint)point inContainerAtLocation:(nonnull id<NSTextLocation>)containerLocation anchors:(nonnull NSArray<NSTextSelection *> *)anchors modifiers:(NSTextSelectionNavigationModifier)modifiers selecting:(BOOL)selecting bounds:(CGRect)bounds API_UNAVAILABLE(macCatalyst);
-- (nonnull NSTextSelection *)textSelectionForSelectionGranularity:(NSTextSelectionGranularity)selectionGranularity enclosingTextSelection:(nonnull NSTextSelection *)textSelection API_UNAVAILABLE(macCatalyst);
-- (nullable NSTextSelection *)textSelectionForSelectionGranularity:(NSTextSelectionGranularity)selectionGranularity enclosingPoint:(CGPoint)point inContainerAtLocation:(nonnull id<NSTextLocation>)location API_UNAVAILABLE(macCatalyst);
-- (nullable id<NSTextLocation>)resolvedInsertionLocationForTextSelection:(nonnull NSTextSelection *)textSelection writingDirection:(NSTextSelectionNavigationWritingDirection)writingDirection API_UNAVAILABLE(macCatalyst);
-- (nonnull NSArray<NSTextRange *> *)deletionRangesForTextSelection:(nonnull NSTextSelection *)textSelection direction:(NSTextSelectionNavigationDirection)direction destination:(NSTextSelectionNavigationDestination)destination allowsDecomposition:(BOOL)allowsDecomposition API_UNAVAILABLE(macCatalyst);
-@end
-
 @protocol NSTextSelectionDataSource<NSObject>
 @required
 @property(readonly, strong) NSTextRange * _Nonnull documentRange API_UNAVAILABLE(macCatalyst);
@@ -4495,13 +4458,6 @@ API_UNAVAILABLE(macCatalyst) @interface NSTextSelectionNavigation : NSObject
 - (void)enumerateContainerBoundariesFromLocation:(nonnull id<NSTextLocation>)location reverse:(BOOL)reverse usingBlock:(nonnull void (^)(id<NSTextLocation> _Nonnull __strong, BOOL * _Nonnull))block API_UNAVAILABLE(macCatalyst);
 - (NSTextSelectionNavigationLayoutOrientation)textLayoutOrientationAtLocation:(nonnull id<NSTextLocation>)location API_UNAVAILABLE(macCatalyst);
 - (CGPoint)convertInteractionPoint:(CGPoint)point toContainerAtLocation:(nonnull id<NSTextLocation>)containerLocation API_UNAVAILABLE(macCatalyst);
-@end
-
-API_UNAVAILABLE(macCatalyst) @interface NSTextSelectionManager : NSObject
-@property NSTextSelectionMode textSelectionMode API_UNAVAILABLE(macCatalyst);
-@property(weak, nullable) id<NSTextSelectionManagerDelegate> delegate API_UNAVAILABLE(macCatalyst);
-@property(weak, nullable) id<NSTextSelectionDataSource> textSelectionDataSource API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSArray<NSGestureRecognizer *> * _Nonnull gesturesForFailureRequirements API_UNAVAILABLE(macCatalyst);
 @end
 
 @protocol NSTextSelectionManagerDelegate<NSObject>
@@ -4544,23 +4500,6 @@ API_UNAVAILABLE(macCatalyst) @interface NSTextSelectionManager : NSObject
 
 API_UNAVAILABLE(macCatalyst) @interface NSInputServer : NSObject<NSInputServerMouseTracker, NSInputServiceProvider>
 - (nonnull instancetype)initWithDelegate:(null_unspecified id)delegate name:(null_unspecified NSString *)name API_UNAVAILABLE(macCatalyst);
-@end
-
-API_UNAVAILABLE(macCatalyst) @interface NSRulerMarker : NSObject<NSCoding, NSCopying>
-- (nonnull instancetype)initWithRulerView:(nonnull NSRulerView *)ruler markerLocation:(CGFloat)location image:(nonnull NSImage *)image imageOrigin:(NSPoint)imageOrigin API_UNAVAILABLE(macCatalyst);
-- (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder API_UNAVAILABLE(macCatalyst);
-@property(readonly, weak) NSRulerView * _Nullable ruler API_UNAVAILABLE(macCatalyst);
-@property CGFloat markerLocation API_UNAVAILABLE(macCatalyst);
-@property(strong) NSImage * _Nonnull image API_UNAVAILABLE(macCatalyst);
-@property NSPoint imageOrigin API_UNAVAILABLE(macCatalyst);
-@property(getter=isMovable) BOOL movable API_UNAVAILABLE(macCatalyst);
-@property(getter=isRemovable) BOOL removable API_UNAVAILABLE(macCatalyst);
-@property(readonly, getter=isDragging) BOOL dragging API_UNAVAILABLE(macCatalyst);
-@property(strong, nullable) id<NSCopying> representedObject API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSRect imageRectInRuler API_UNAVAILABLE(macCatalyst);
-@property(readonly) CGFloat thicknessRequiredInRuler API_UNAVAILABLE(macCatalyst);
-- (void)drawRect:(NSRect)rect API_UNAVAILABLE(macCatalyst);
-- (BOOL)trackMouse:(nonnull NSEvent *)mouseDownEvent adding:(BOOL)isAdding API_UNAVAILABLE(macCatalyst);
 @end
 
 extern const NSRulerViewUnitName NSRulerViewUnitInches API_UNAVAILABLE(macCatalyst);
@@ -4625,12 +4564,6 @@ API_UNAVAILABLE(macCatalyst) @interface NSOpenGLLayer : CAOpenGLLayer
 @protocol NSSharingServicePickerToolbarItemDelegate<NSSharingServicePickerDelegate>
 @required
 - (nonnull NSArray *)itemsForSharingServicePickerToolbarItem:(nonnull NSSharingServicePickerToolbarItem *)pickerToolbarItem API_UNAVAILABLE(macCatalyst);
-@end
-
-API_UNAVAILABLE(macCatalyst) @interface NSGlyphInfo : NSObject<NSCopying, NSSecureCoding>
-+ (nullable NSGlyphInfo *)glyphInfoWithCGGlyph:(CGGlyph)glyph forFont:(nonnull NSFont *)font baseString:(nonnull NSString *)string API_UNAVAILABLE(macCatalyst);
-@property(readonly) CGGlyph glyphID API_UNAVAILABLE(macCatalyst);
-@property(readonly, copy) NSString * _Nonnull baseString API_UNAVAILABLE(macCatalyst);
 @end
 
 @protocol NSSearchFieldDelegate<NSTextFieldDelegate>
@@ -4839,13 +4772,6 @@ extern NSNotificationName NSTextInputContextKeyboardSelectionDidChangeNotificati
 
 extern const NSNotificationName NSApplicationDidFinishRestoringWindowsNotification API_UNAVAILABLE(macCatalyst);
 
-API_UNAVAILABLE(macCatalyst) @interface NSTextAlternatives : NSObject<NSSecureCoding>
-- (nonnull instancetype)initWithPrimaryString:(nonnull NSString *)primaryString alternativeStrings:(nonnull NSArray<NSString *> *)alternativeStrings API_UNAVAILABLE(macCatalyst);
-@property(readonly, copy) NSString * _Nonnull primaryString API_UNAVAILABLE(macCatalyst);
-@property(readonly, copy) NSArray<NSString *> * _Nonnull alternativeStrings API_UNAVAILABLE(macCatalyst);
-- (void)noteSelectedAlternativeString:(nonnull NSString *)alternativeString API_UNAVAILABLE(macCatalyst);
-@end
-
 extern NSNotificationName NSTextAlternativesSelectedAlternativeStringNotification API_UNAVAILABLE(macCatalyst);
 
 @interface NSItemBadge : NSObject
@@ -4905,57 +4831,6 @@ API_UNAVAILABLE(macCatalyst) @interface NSTintConfiguration : NSObject<NSCopying
 
 extern NSNotificationName NSTextContentStorageUnsupportedAttributeAddedNotification API_UNAVAILABLE(macCatalyst);
 
-API_UNAVAILABLE(macCatalyst) @interface NSTextElement : NSObject
-- (nonnull instancetype)initWithTextContentManager:(nullable NSTextContentManager *)textContentManager API_UNAVAILABLE(macCatalyst);
-@property(weak, nullable) NSTextContentManager *textContentManager API_UNAVAILABLE(macCatalyst);
-@property(strong, nullable) NSTextRange *elementRange API_UNAVAILABLE(macCatalyst);
-@property(readonly, copy) NSArray<__kindof NSTextElement *> *childElements API_UNAVAILABLE(macCatalyst);
-@property(readonly, weak, nullable) __kindof NSTextElement *parentElement API_UNAVAILABLE(macCatalyst);
-@property(readonly) BOOL isRepresentedElement API_UNAVAILABLE(macCatalyst);
-@end
-
-API_UNAVAILABLE(macCatalyst) @interface NSTextParagraph : NSTextElement
-- (nonnull instancetype)initWithAttributedString:(nullable NSAttributedString *)attributedString API_UNAVAILABLE(macCatalyst);
-@property(readonly, strong) NSAttributedString * _Nonnull attributedString API_UNAVAILABLE(macCatalyst);
-@property(readonly, strong, nullable) NSTextRange *paragraphContentRange API_UNAVAILABLE(macCatalyst);
-@property(readonly, strong, nullable) NSTextRange *paragraphSeparatorRange API_UNAVAILABLE(macCatalyst);
-@end
-
-API_UNAVAILABLE(macCatalyst) @interface NSTextListElement : NSTextParagraph
-- (nonnull instancetype)initWithParentElement:(nullable NSTextListElement *)parent textList:(nonnull NSTextList *)textList contents:(nullable NSAttributedString *)contents markerAttributes:(nullable NSDictionary<NSAttributedStringKey,id> *)markerAttributes childElements:(nullable NSArray<NSTextListElement *> *)children API_UNAVAILABLE(macCatalyst);
-+ (nonnull instancetype)textListElementWithContents:(nonnull NSAttributedString *)contents markerAttributes:(nullable NSDictionary<NSAttributedStringKey,id> *)markerAttributes textList:(nonnull NSTextList *)textList childElements:(nullable NSArray<NSTextListElement *> *)children API_UNAVAILABLE(macCatalyst);
-+ (nullable instancetype)textListElementWithChildElements:(nonnull NSArray<NSTextListElement *> *)children textList:(nonnull NSTextList *)textList nestingLevel:(NSInteger)nestingLevel API_UNAVAILABLE(macCatalyst);
-@property(readonly, strong) NSTextList * _Nonnull textList API_UNAVAILABLE(macCatalyst);
-@property(readonly, strong, nullable) NSAttributedString *contents API_UNAVAILABLE(macCatalyst);
-@property(readonly, strong, nullable) NSDictionary<NSAttributedStringKey,id> *markerAttributes API_UNAVAILABLE(macCatalyst);
-@property(readonly, strong) NSAttributedString * _Nonnull attributedString API_UNAVAILABLE(macCatalyst);
-@property(readonly, copy) NSArray<NSTextListElement *> * _Nonnull childElements API_UNAVAILABLE(macCatalyst);
-@property(readonly, weak, nullable) NSTextListElement *parentElement API_UNAVAILABLE(macCatalyst);
-@end
-
-API_UNAVAILABLE(macCatalyst) @interface NSTextLayoutFragment : NSObject<NSSecureCoding, NSTextViewportRenderingSurfaceKey>
-- (nonnull instancetype)initWithTextElement:(nonnull NSTextElement *)textElement range:(nullable NSTextRange *)rangeInElement API_UNAVAILABLE(macCatalyst);
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder API_UNAVAILABLE(macCatalyst);
-@property(readonly, weak, nullable) NSTextLayoutManager *textLayoutManager API_UNAVAILABLE(macCatalyst);
-@property(readonly, weak) NSTextElement * _Nullable textElement API_UNAVAILABLE(macCatalyst);
-@property(readonly, strong) NSTextRange * _Nonnull rangeInElement API_UNAVAILABLE(macCatalyst);
-@property(readonly, copy) NSArray<NSTextLineFragment *> * _Nonnull textLineFragments API_UNAVAILABLE(macCatalyst);
-- (nullable NSTextLineFragment *)textLineFragmentForVerticalOffset:(CGFloat)verticalOffset requiresExactMatch:(BOOL)requiresExactMatch API_UNAVAILABLE(macCatalyst);
-- (nullable NSTextLineFragment *)textLineFragmentForTextLocation:(nonnull id<NSTextLocation>)textLocation isUpstreamAffinity:(BOOL)isUpstreamAffinity API_UNAVAILABLE(macCatalyst);
-@property(strong, nullable) NSOperationQueue *layoutQueue API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSTextLayoutFragmentState state API_UNAVAILABLE(macCatalyst);
-- (void)invalidateLayout API_UNAVAILABLE(macCatalyst);
-@property(readonly) CGRect layoutFragmentFrame API_UNAVAILABLE(macCatalyst);
-@property(readonly) CGRect renderingSurfaceBounds API_UNAVAILABLE(macCatalyst);
-@property(readonly) CGFloat leadingPadding API_UNAVAILABLE(macCatalyst);
-@property(readonly) CGFloat trailingPadding API_UNAVAILABLE(macCatalyst);
-@property(readonly) CGFloat topMargin API_UNAVAILABLE(macCatalyst);
-@property(readonly) CGFloat bottomMargin API_UNAVAILABLE(macCatalyst);
-- (void)drawAtPoint:(CGPoint)point inContext:(nonnull CGContextRef)context API_UNAVAILABLE(macCatalyst);
-@property(readonly, copy) NSArray<NSTextAttachmentViewProvider *> * _Nonnull textAttachmentViewProviders API_UNAVAILABLE(macCatalyst);
-- (CGRect)frameForTextAttachmentAtLocation:(nonnull id<NSTextLocation>)location API_UNAVAILABLE(macCatalyst);
-@end
-
 @protocol NSTextLayoutManagerDelegate<NSObject>
 @optional
 - (nonnull NSTextLayoutFragment *)textLayoutManager:(nonnull NSTextLayoutManager *)textLayoutManager textLayoutFragmentForLocation:(nonnull id<NSTextLocation>)location inTextElement:(nonnull NSTextElement *)textElement API_UNAVAILABLE(macCatalyst);
@@ -4963,65 +4838,6 @@ API_UNAVAILABLE(macCatalyst) @interface NSTextLayoutFragment : NSObject<NSSecure
 - (nullable NSDictionary<NSAttributedStringKey,id> *)textLayoutManager:(nonnull NSTextLayoutManager *)textLayoutManager renderingAttributesForLink:(nonnull id)link atLocation:(nonnull id<NSTextLocation>)location defaultAttributes:(nonnull NSDictionary<NSAttributedStringKey,id> *)renderingAttributes API_UNAVAILABLE(macCatalyst);
 - (void)textLayoutManager:(nonnull NSTextLayoutManager *)textLayoutManager cacheTextAttachmentViewProvider:(nonnull NSTextAttachmentViewProvider *)viewProvider forTextAttachment:(nonnull NSTextAttachment *)textAttachment API_UNAVAILABLE(macCatalyst);
 - (nullable NSTextAttachmentViewProvider *)textLayoutManager:(nonnull NSTextLayoutManager *)textLayoutManager retrieveCachedTextAttachmentViewProviderForTextAttachment:(nonnull NSTextAttachment *)attachment API_UNAVAILABLE(macCatalyst);
-@end
-
-API_UNAVAILABLE(macCatalyst) @interface NSTextLineFragment : NSObject<NSSecureCoding>
-- (nonnull instancetype)initWithAttributedString:(nonnull NSAttributedString *)attributedString range:(NSRange)range API_UNAVAILABLE(macCatalyst);
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)aDecoder API_UNAVAILABLE(macCatalyst);
-- (nonnull instancetype)initWithString:(nonnull NSString *)string attributes:(nonnull NSDictionary<NSAttributedStringKey,id> *)attributes range:(NSRange)range API_UNAVAILABLE(macCatalyst);
-@property(readonly, strong) NSAttributedString * _Nonnull attributedString API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSRange characterRange API_UNAVAILABLE(macCatalyst);
-@property(readonly) CGRect typographicBounds API_UNAVAILABLE(macCatalyst);
-@property(readonly) CGPoint glyphOrigin API_UNAVAILABLE(macCatalyst);
-- (void)drawAtPoint:(CGPoint)point inContext:(nonnull CGContextRef)context API_UNAVAILABLE(macCatalyst);
-- (CGPoint)locationForCharacterAtIndex:(NSInteger)index API_UNAVAILABLE(macCatalyst);
-- (NSInteger)characterIndexForPoint:(CGPoint)point API_UNAVAILABLE(macCatalyst);
-- (CGFloat)fractionOfDistanceThroughGlyphForPoint:(CGPoint)point API_UNAVAILABLE(macCatalyst);
-@end
-
-API_UNAVAILABLE(macCatalyst) @interface NSAdaptiveImageGlyph : NSObject<CTAdaptiveImageProviding, NSCopying, NSSecureCoding>
-- (nonnull instancetype)initWithImageContent:(nonnull NSData *)imageContent API_UNAVAILABLE(macCatalyst);
-- (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSData * _Nonnull imageContent API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSString * _Nonnull contentIdentifier API_UNAVAILABLE(macCatalyst);
-@property(readonly, copy) NSString * _Nonnull contentDescription API_UNAVAILABLE(macCatalyst);
-@property(readonly, class) UTType * _Nonnull contentType API_UNAVAILABLE(macCatalyst);
-@end
-
-__attribute__((swift_name("NSWritingToolsCoordinator.AnimationParameters"))) @interface NSWritingToolsCoordinatorAnimationParameters : NSObject
-@property(readonly) CGFloat duration;
-@property(readonly) CGFloat delay;
-@property(copy, nullable) void (^progressHandler)(float);
-@property(copy, nullable) void (^completionHandler)(void);
-@end
-
-__attribute__((swift_name("NSWritingToolsCoordinator.Context"))) @interface NSWritingToolsCoordinatorContext : NSObject
-- (nonnull instancetype)initWithAttributedString:(nonnull NSAttributedString *)attributedString range:(NSRange)range;
-@property(readonly, copy) NSAttributedString * _Nonnull attributedString;
-@property(readonly) NSRange range;
-@property(readonly, strong) NSUUID * _Nonnull identifier;
-@property(readonly) NSRange resolvedRange;
-@end
-
-API_UNAVAILABLE(macCatalyst) @interface NSWritingToolsCoordinator : NSObject
-@property(readonly, class) BOOL isWritingToolsAvailable API_UNAVAILABLE(macCatalyst);
-- (nonnull instancetype)initWithDelegate:(nullable id<NSWritingToolsCoordinatorDelegate>)delegate API_UNAVAILABLE(macCatalyst);
-@property(readonly, weak, nullable) id<NSWritingToolsCoordinatorDelegate> delegate API_UNAVAILABLE(macCatalyst);
-@property(readonly, weak, nullable) __kindof NSView *view API_UNAVAILABLE(macCatalyst);
-@property(weak, nullable) NSView *effectContainerView API_UNAVAILABLE(macCatalyst);
-@property(weak, nullable) NSView *decorationContainerView API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSWritingToolsCoordinatorState state API_UNAVAILABLE(macCatalyst);
-- (void)stopWritingTools API_UNAVAILABLE(macCatalyst);
-@property NSWritingToolsBehavior preferredBehavior API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSWritingToolsBehavior behavior API_UNAVAILABLE(macCatalyst);
-@property NSWritingToolsResultOptions preferredResultOptions API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSWritingToolsResultOptions resultOptions API_UNAVAILABLE(macCatalyst);
-@property BOOL includesTextListMarkers API_UNAVAILABLE(macCatalyst);
-- (void)updateRange:(NSRange)range withText:(nonnull NSAttributedString *)replacementText reason:(NSWritingToolsCoordinatorTextUpdateReason)reason forContextWithIdentifier:(nonnull NSUUID *)contextID __attribute__((swift_name("updateRange(_:with:reason:forContextWithIdentifier:)"))) API_UNAVAILABLE(macCatalyst);
-- (void)updateForReflowedTextInContextWithIdentifier:(nonnull NSUUID *)contextID __attribute__((swift_name("updateForReflowedTextInContextWithIdentifier(_:)"))) API_UNAVAILABLE(macCatalyst);
-- (nullable NSUUID *)startTextAnimation:(NSWritingToolsCoordinatorTextAnimation)textAnimation forRange:(NSRange)range inContext:(nonnull NSWritingToolsCoordinatorContext *)context writingDirection:(NSWritingDirection)writingDirection __attribute__((swift_name("startTextAnimation(_:for:in:writingDirection:)"))) API_UNAVAILABLE(macCatalyst);
-- (void)cancelTextAnimationsWithIdentifiers:(nonnull NSArray<NSUUID *> *)identifiers __attribute__((swift_name("cancelTextAnimations(identifiers:)"))) API_UNAVAILABLE(macCatalyst);
-- (BOOL)showGrammarPresentationForRange:(NSRange)range inContext:(nonnull NSWritingToolsCoordinatorContext *)context API_UNAVAILABLE(macCatalyst);
 @end
 
 @protocol NSWritingToolsCoordinatorDelegate<NSObject>
@@ -5043,14 +4859,6 @@ API_UNAVAILABLE(macCatalyst) @interface NSWritingToolsCoordinator : NSObject
 - (void)writingToolsCoordinator:(nonnull NSWritingToolsCoordinator *)writingToolsCoordinator requestsGrammarResultsForContext:(nonnull NSWritingToolsCoordinatorContext *)context completion:(nonnull void (^)(NSArray<NSTextCheckingResult *> * _Nonnull __strong))completion API_UNAVAILABLE(macCatalyst);
 - (void)writingToolsCoordinator:(nonnull NSWritingToolsCoordinator *)writingToolsCoordinator setGrammarCheckingEnabled:(BOOL)enabled API_UNAVAILABLE(macCatalyst);
 - (void)writingToolsCoordinator:(nonnull NSWritingToolsCoordinator *)writingToolsCoordinator requestsRangeInContextWithIdentifierForPoint:(NSPoint)point completion:(nonnull void (^)(NSRange, NSUUID * _Nonnull __strong))completion API_UNAVAILABLE(macCatalyst);
-@end
-
-API_UNAVAILABLE(macCatalyst) @interface NSTextPreview : NSObject
-- (nonnull instancetype)initWithSnapshotImage:(nonnull CGImageRef)snapshotImage presentationFrame:(NSRect)presentationFrame candidateRects:(nonnull NSArray<NSValue *> *)candidateRects API_UNAVAILABLE(macCatalyst);
-- (nonnull instancetype)initWithSnapshotImage:(nonnull CGImageRef)snapshotImage presentationFrame:(NSRect)presentationFrame API_UNAVAILABLE(macCatalyst);
-@property(readonly) CGImageRef _Nonnull previewImage API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSRect presentationFrame API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSArray<NSValue *> * _Nonnull candidateRects API_UNAVAILABLE(macCatalyst);
 @end
 
 @interface NSAccessibilityElement (AppKitProtocols) <NSAccessibility>
@@ -5212,9 +5020,6 @@ API_UNAVAILABLE(macCatalyst) @interface NSTextPreview : NSObject
 @interface NSTextAttachment (AppKitProtocols) <NSSecureCoding, NSTextAttachmentContainer, NSTextAttachmentLayout>
 @end
 
-@interface NSTextBlock (AppKitProtocols) <NSSecureCoding>
-@end
-
 @interface NSTextContainer (AppKitProtocols) <NSTextLayoutOrientationProvider>
 @end
 
@@ -5227,10 +5032,10 @@ API_UNAVAILABLE(macCatalyst) @interface NSTextPreview : NSObject
 @interface NSTextField (AppKitProtocols) <NSAccessibilityNavigableStaticText, NSTextContent, NSUserInterfaceValidations>
 @end
 
-@interface NSTextLayoutManager (AppKitProtocols) <NSSecureCoding, NSTextSelectionDataSource>
+@interface NSTextLayoutFragment (AppKitProtocols) <NSTextViewportRenderingSurfaceKey>
 @end
 
-@interface NSTextList (AppKitProtocols) <NSSecureCoding>
+@interface NSTextLayoutManager (AppKitProtocols) <NSSecureCoding, NSTextSelectionDataSource>
 @end
 
 @interface NSTextTab (AppKitProtocols) <NSCoding, NSSecureCoding>
@@ -5259,36 +5064,6 @@ API_UNAVAILABLE(macCatalyst) @interface NSTextPreview : NSObject
 - (nullable instancetype)initWithBitmapImageRep:(nonnull NSBitmapImageRep *)bitmapImageRep API_UNAVAILABLE(macCatalyst);
 - (void)drawInRect:(NSRect)rect fromRect:(NSRect)fromRect operation:(NSCompositingOperation)op fraction:(CGFloat)delta API_UNAVAILABLE(macCatalyst);
 - (void)drawAtPoint:(NSPoint)point fromRect:(NSRect)fromRect operation:(NSCompositingOperation)op fraction:(CGFloat)delta API_UNAVAILABLE(macCatalyst);
-@end
-
-@interface NSATSTypesetter (AppKitPlaceholders)
-- (NSRect)lineFragmentRectForProposedRect:(NSRect)proposedRect remainingRect:(null_unspecified NSRectPointer)remainingRect API_UNAVAILABLE(macCatalyst);
-@property BOOL usesFontLeading API_UNAVAILABLE(macCatalyst);
-@property NSTypesetterBehavior typesetterBehavior API_UNAVAILABLE(macCatalyst);
-@property float hyphenationFactor API_UNAVAILABLE(macCatalyst);
-@property CGFloat lineFragmentPadding API_UNAVAILABLE(macCatalyst);
-- (nonnull NSFont *)substituteFontForFont:(nonnull NSFont *)originalFont API_UNAVAILABLE(macCatalyst);
-- (nullable NSTextTab *)textTabForGlyphLocation:(CGFloat)glyphLocation writingDirection:(NSWritingDirection)direction maxLocation:(CGFloat)maxLocation API_UNAVAILABLE(macCatalyst);
-@property BOOL bidiProcessingEnabled API_UNAVAILABLE(macCatalyst);
-@property(assign, nullable) NSAttributedString *attributedString API_UNAVAILABLE(macCatalyst);
-- (void)setParagraphGlyphRange:(NSRange)paragraphRange separatorGlyphRange:(NSRange)paragraphSeparatorRange API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSRange paragraphGlyphRange API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSRange paragraphSeparatorGlyphRange API_UNAVAILABLE(macCatalyst);
-- (NSUInteger)layoutParagraphAtPoint:(nonnull NSPoint *)lineFragmentOrigin API_UNAVAILABLE(macCatalyst);
-- (CGFloat)lineSpacingAfterGlyphAtIndex:(NSUInteger)glyphIndex withProposedLineFragmentRect:(NSRect)rect API_UNAVAILABLE(macCatalyst);
-- (CGFloat)paragraphSpacingBeforeGlyphAtIndex:(NSUInteger)glyphIndex withProposedLineFragmentRect:(NSRect)rect API_UNAVAILABLE(macCatalyst);
-- (CGFloat)paragraphSpacingAfterGlyphAtIndex:(NSUInteger)glyphIndex withProposedLineFragmentRect:(NSRect)rect API_UNAVAILABLE(macCatalyst);
-@property(readonly, assign, nullable) NSLayoutManager *layoutManager API_UNAVAILABLE(macCatalyst);
-@property(readonly, assign, nullable) NSTextContainer *currentTextContainer API_UNAVAILABLE(macCatalyst);
-- (void)setHardInvalidation:(BOOL)flag forGlyphRange:(NSRange)glyphRange API_UNAVAILABLE(macCatalyst);
-- (void)getLineFragmentRect:(nonnull NSRect *)lineFragmentRect usedRect:(nonnull NSRect *)lineFragmentUsedRect forParagraphSeparatorGlyphRange:(NSRange)paragraphSeparatorGlyphRange atProposedOrigin:(NSPoint)lineOrigin API_UNAVAILABLE(macCatalyst);
-- (void)willSetLineFragmentRect:(nonnull NSRect *)lineRect forGlyphRange:(NSRange)glyphRange usedRect:(nonnull NSRect *)usedRect baselineOffset:(nonnull CGFloat *)baselineOffset API_UNAVAILABLE(macCatalyst);
-- (BOOL)shouldBreakLineByWordBeforeCharacterAtIndex:(NSUInteger)charIndex API_UNAVAILABLE(macCatalyst);
-- (BOOL)shouldBreakLineByHyphenatingBeforeCharacterAtIndex:(NSUInteger)charIndex API_UNAVAILABLE(macCatalyst);
-- (float)hyphenationFactorForGlyphAtIndex:(NSUInteger)glyphIndex API_UNAVAILABLE(macCatalyst);
-- (UTF32Char)hyphenCharacterForGlyphAtIndex:(NSUInteger)glyphIndex API_UNAVAILABLE(macCatalyst);
-- (NSRect)boundingBoxForControlGlyphAtIndex:(NSUInteger)glyphIndex forTextContainer:(nonnull NSTextContainer *)textContainer proposedLineFragment:(NSRect)proposedRect glyphPosition:(NSPoint)glyphPosition characterIndex:(NSUInteger)charIndex API_UNAVAILABLE(macCatalyst);
-- (NSUInteger)getGlyphsInRange:(NSRange)glyphsRange glyphs:(null_unspecified NSGlyph *)glyphBuffer characterIndexes:(null_unspecified NSUInteger *)charIndexBuffer glyphInscriptions:(null_unspecified NSGlyphInscription *)inscribeBuffer elasticBits:(null_unspecified BOOL *)elasticBuffer API_UNAVAILABLE(macCatalyst);
 @end
 
 @interface NSAppleScript (AppKitPlaceholders)
@@ -5550,40 +5325,6 @@ API_UNAVAILABLE(macCatalyst) @interface NSTextPreview : NSObject
 @property(strong, nullable) NSImage *icon API_UNAVAILABLE(macCatalyst);
 @end
 
-@interface NSFont (AppKitPlaceholders)
-+ (nullable NSFont *)fontWithName:(nonnull NSString *)fontName matrix:(nonnull const CGFloat *)fontMatrix API_UNAVAILABLE(macCatalyst);
-+ (void)setUserFont:(nullable NSFont *)font API_UNAVAILABLE(macCatalyst);
-+ (void)setUserFixedPitchFont:(nullable NSFont *)font API_UNAVAILABLE(macCatalyst);
-+ (nonnull NSFont *)systemFontOfSize:(CGFloat)fontSize weight:(NSFontWeight)weight width:(NSFontWidth)width API_UNAVAILABLE(macCatalyst);
-@property(readonly) const CGFloat *matrix API_UNAVAILABLE(macCatalyst);
-@property(readonly, copy) NSAffineTransform * _Nonnull textTransform API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSUInteger numberOfGlyphs API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSStringEncoding mostCompatibleStringEncoding API_UNAVAILABLE(macCatalyst);
-- (NSRect)boundingRectForCGGlyph:(CGGlyph)glyph API_UNAVAILABLE(macCatalyst);
-- (NSSize)advancementForCGGlyph:(CGGlyph)glyph API_UNAVAILABLE(macCatalyst);
-- (void)getBoundingRects:(nonnull NSRectArray)bounds forCGGlyphs:(nonnull const CGGlyph *)glyphs count:(NSUInteger)glyphCount API_UNAVAILABLE(macCatalyst);
-- (void)getAdvancements:(nonnull NSSizeArray)advancements forCGGlyphs:(nonnull const CGGlyph *)glyphs count:(NSUInteger)glyphCount API_UNAVAILABLE(macCatalyst);
-@property(readonly, copy) NSFont *verticalFont API_UNAVAILABLE(macCatalyst);
-@property(readonly, getter=isVertical) BOOL vertical API_UNAVAILABLE(macCatalyst);
-- (NSGlyph)glyphWithName:(nonnull NSString *)name API_UNAVAILABLE(macCatalyst);
-- (void)getBoundingRects:(nonnull NSRectArray)bounds forGlyphs:(nonnull const NSGlyph *)glyphs count:(NSUInteger)glyphCount API_UNAVAILABLE(macCatalyst);
-- (void)getAdvancements:(nonnull NSSizeArray)advancements forGlyphs:(nonnull const NSGlyph *)glyphs count:(NSUInteger)glyphCount API_UNAVAILABLE(macCatalyst);
-- (void)getAdvancements:(nonnull NSSizeArray)advancements forPackedGlyphs:(nonnull const void *)packedGlyphs length:(NSUInteger)length API_UNAVAILABLE(macCatalyst);
-@end
-
-@interface NSFontDescriptor (AppKitPlaceholders)
-+ (nonnull NSFontDescriptor *)preferredFontDescriptorForTextStyle:(nonnull NSFontTextStyle)style options:(nonnull NSDictionary<NSFontTextStyleOptionKey,id> *)options API_UNAVAILABLE(macCatalyst);
-@end
-
-@interface NSGlyphInfo (AppKitPlaceholders)
-+ (nullable NSGlyphInfo *)glyphInfoWithGlyphName:(nonnull NSString *)glyphName forFont:(nonnull NSFont *)font baseString:(nonnull NSString *)string API_UNAVAILABLE(macCatalyst);
-+ (nullable NSGlyphInfo *)glyphInfoWithGlyph:(NSGlyph)glyph forFont:(nonnull NSFont *)font baseString:(nonnull NSString *)string API_UNAVAILABLE(macCatalyst);
-+ (nullable NSGlyphInfo *)glyphInfoWithCharacterIdentifier:(NSUInteger)cid collection:(NSCharacterCollection)characterCollection baseString:(nonnull NSString *)string API_UNAVAILABLE(macCatalyst);
-@property(readonly, copy, nullable) NSString *glyphName API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSUInteger characterIdentifier API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSCharacterCollection characterCollection API_UNAVAILABLE(macCatalyst);
-@end
-
 @interface NSGraphicsContext (AppKitPlaceholders)
 + (nullable NSGraphicsContext *)graphicsContextWithAttributes:(nonnull NSDictionary<NSGraphicsContextAttributeKey,id> *)attributes API_UNAVAILABLE(macCatalyst);
 @property NSColorRenderingIntent colorRenderingIntent API_UNAVAILABLE(macCatalyst);
@@ -5667,75 +5408,6 @@ API_UNAVAILABLE(macCatalyst) @interface NSTextPreview : NSObject
 @property(readonly) NSRect sourceFrame API_UNAVAILABLE(macCatalyst);
 @property(readonly) NSRect containerFrame API_UNAVAILABLE(macCatalyst);
 @property(readonly) NSSize preferredPresentationSize API_UNAVAILABLE(macCatalyst);
-@end
-
-@interface NSLayoutManager (AppKitPlaceholders)
-@property BOOL limitsLayoutForSuspiciousContents API_UNAVAILABLE(macCatalyst);
-- (void)setGlyphs:(nonnull const CGGlyph *)glyphs properties:(nonnull const NSGlyphProperty *)props characterIndexes:(nonnull const NSUInteger *)charIndexes font:(nonnull NSFont *)aFont forGlyphRange:(NSRange)glyphRange API_UNAVAILABLE(macCatalyst);
-- (CGGlyph)CGGlyphAtIndex:(NSUInteger)glyphIndex isValidIndex:(nullable BOOL *)isValidIndex API_UNAVAILABLE(macCatalyst);
-- (CGGlyph)CGGlyphAtIndex:(NSUInteger)glyphIndex API_UNAVAILABLE(macCatalyst);
-- (NSGlyphProperty)propertyForGlyphAtIndex:(NSUInteger)glyphIndex API_UNAVAILABLE(macCatalyst);
-- (NSUInteger)getGlyphsInRange:(NSRange)glyphRange glyphs:(nullable CGGlyph *)glyphBuffer properties:(nullable NSGlyphProperty *)props characterIndexes:(nullable NSUInteger *)charIndexBuffer bidiLevels:(nullable unsigned char *)bidiLevelBuffer API_UNAVAILABLE(macCatalyst);
-- (void)setTextContainer:(nonnull NSTextContainer *)container forGlyphRange:(NSRange)glyphRange API_UNAVAILABLE(macCatalyst);
-- (void)setLineFragmentRect:(NSRect)fragmentRect forGlyphRange:(NSRange)glyphRange usedRect:(NSRect)usedRect API_UNAVAILABLE(macCatalyst);
-- (void)setExtraLineFragmentRect:(NSRect)fragmentRect usedRect:(NSRect)usedRect textContainer:(nonnull NSTextContainer *)container API_UNAVAILABLE(macCatalyst);
-- (void)setLocation:(NSPoint)location forStartOfGlyphRange:(NSRange)glyphRange API_UNAVAILABLE(macCatalyst);
-- (void)setNotShownAttribute:(BOOL)flag forGlyphAtIndex:(NSUInteger)glyphIndex API_UNAVAILABLE(macCatalyst);
-- (void)setDrawsOutsideLineFragment:(BOOL)flag forGlyphAtIndex:(NSUInteger)glyphIndex API_UNAVAILABLE(macCatalyst);
-- (void)setAttachmentSize:(NSSize)attachmentSize forGlyphRange:(NSRange)glyphRange API_UNAVAILABLE(macCatalyst);
-- (BOOL)notShownAttributeForGlyphAtIndex:(NSUInteger)glyphIndex API_UNAVAILABLE(macCatalyst);
-- (BOOL)drawsOutsideLineFragmentForGlyphAtIndex:(NSUInteger)glyphIndex API_UNAVAILABLE(macCatalyst);
-- (NSSize)attachmentSizeForGlyphAtIndex:(NSUInteger)glyphIndex API_UNAVAILABLE(macCatalyst);
-- (NSRange)truncatedGlyphRangeInLineFragmentForGlyphAtIndex:(NSUInteger)glyphIndex API_UNAVAILABLE(macCatalyst);
-- (NSRange)rangeOfNominallySpacedGlyphsContainingIndex:(NSUInteger)glyphIndex API_UNAVAILABLE(macCatalyst);
-- (CGFloat)fractionOfDistanceThroughGlyphForPoint:(NSPoint)point inTextContainer:(nonnull NSTextContainer *)container API_UNAVAILABLE(macCatalyst);
-- (NSUInteger)getLineFragmentInsertionPointsForCharacterAtIndex:(NSUInteger)charIndex alternatePositions:(BOOL)aFlag inDisplayOrder:(BOOL)dFlag positions:(nullable CGFloat *)positions characterIndexes:(nullable NSUInteger *)charIndexes API_UNAVAILABLE(macCatalyst);
-- (void)enumerateLineFragmentsForGlyphRange:(NSRange)glyphRange usingBlock:(nonnull void (^)(NSRect, NSRect, NSTextContainer * _Nonnull __strong, NSRange, BOOL * _Nonnull))block API_UNAVAILABLE(macCatalyst);
-- (void)enumerateEnclosingRectsForGlyphRange:(NSRange)glyphRange withinSelectedGlyphRange:(NSRange)selectedRange inTextContainer:(nonnull NSTextContainer *)textContainer usingBlock:(nonnull void (^)(NSRect, BOOL * _Nonnull))block API_UNAVAILABLE(macCatalyst);
-- (void)showCGGlyphs:(nonnull const CGGlyph *)glyphs positions:(nonnull const CGPoint *)positions count:(NSInteger)glyphCount font:(nonnull NSFont *)font textMatrix:(CGAffineTransform)textMatrix attributes:(nonnull NSDictionary<NSAttributedStringKey,id> *)attributes inContext:(nonnull CGContextRef)CGContext API_UNAVAILABLE(macCatalyst);
-- (void)fillBackgroundRectArray:(nonnull const NSRect *)rectArray count:(NSUInteger)rectCount forCharacterRange:(NSRange)charRange color:(nonnull NSColor *)color API_UNAVAILABLE(macCatalyst);
-- (void)drawUnderlineForGlyphRange:(NSRange)glyphRange underlineType:(NSUnderlineStyle)underlineVal baselineOffset:(CGFloat)baselineOffset lineFragmentRect:(NSRect)lineRect lineFragmentGlyphRange:(NSRange)lineGlyphRange containerOrigin:(NSPoint)containerOrigin API_UNAVAILABLE(macCatalyst);
-- (void)underlineGlyphRange:(NSRange)glyphRange underlineType:(NSUnderlineStyle)underlineVal lineFragmentRect:(NSRect)lineRect lineFragmentGlyphRange:(NSRange)lineGlyphRange containerOrigin:(NSPoint)containerOrigin API_UNAVAILABLE(macCatalyst);
-- (void)drawStrikethroughForGlyphRange:(NSRange)glyphRange strikethroughType:(NSUnderlineStyle)strikethroughVal baselineOffset:(CGFloat)baselineOffset lineFragmentRect:(NSRect)lineRect lineFragmentGlyphRange:(NSRange)lineGlyphRange containerOrigin:(NSPoint)containerOrigin API_UNAVAILABLE(macCatalyst);
-- (void)strikethroughGlyphRange:(NSRange)glyphRange strikethroughType:(NSUnderlineStyle)strikethroughVal lineFragmentRect:(NSRect)lineRect lineFragmentGlyphRange:(NSRange)lineGlyphRange containerOrigin:(NSPoint)containerOrigin API_UNAVAILABLE(macCatalyst);
-- (void)showAttachmentCell:(nonnull NSCell *)cell inRect:(NSRect)rect characterIndex:(NSUInteger)attachmentIndex API_UNAVAILABLE(macCatalyst);
-- (void)setLayoutRect:(NSRect)rect forTextBlock:(nonnull NSTextBlock *)block glyphRange:(NSRange)glyphRange API_UNAVAILABLE(macCatalyst);
-- (void)setBoundsRect:(NSRect)rect forTextBlock:(nonnull NSTextBlock *)block glyphRange:(NSRange)glyphRange API_UNAVAILABLE(macCatalyst);
-- (NSRect)layoutRectForTextBlock:(nonnull NSTextBlock *)block glyphRange:(NSRange)glyphRange API_UNAVAILABLE(macCatalyst);
-- (NSRect)boundsRectForTextBlock:(nonnull NSTextBlock *)block glyphRange:(NSRange)glyphRange API_UNAVAILABLE(macCatalyst);
-- (NSRect)layoutRectForTextBlock:(nonnull NSTextBlock *)block atIndex:(NSUInteger)glyphIndex effectiveRange:(nullable NSRangePointer)effectiveGlyphRange API_UNAVAILABLE(macCatalyst);
-- (NSRect)boundsRectForTextBlock:(nonnull NSTextBlock *)block atIndex:(NSUInteger)glyphIndex effectiveRange:(nullable NSRangePointer)effectiveGlyphRange API_UNAVAILABLE(macCatalyst);
-- (nonnull NSDictionary<NSAttributedStringKey,id> *)temporaryAttributesAtCharacterIndex:(NSUInteger)charIndex effectiveRange:(nullable NSRangePointer)effectiveCharRange API_UNAVAILABLE(macCatalyst);
-- (void)setTemporaryAttributes:(nonnull NSDictionary<NSAttributedStringKey,id> *)attrs forCharacterRange:(NSRange)charRange API_UNAVAILABLE(macCatalyst);
-- (void)addTemporaryAttributes:(nonnull NSDictionary<NSAttributedStringKey,id> *)attrs forCharacterRange:(NSRange)charRange API_UNAVAILABLE(macCatalyst);
-- (void)removeTemporaryAttribute:(nonnull NSAttributedStringKey)attrName forCharacterRange:(NSRange)charRange API_UNAVAILABLE(macCatalyst);
-- (nullable id)temporaryAttribute:(nonnull NSAttributedStringKey)attrName atCharacterIndex:(NSUInteger)location effectiveRange:(nullable NSRangePointer)range API_UNAVAILABLE(macCatalyst);
-- (nullable id)temporaryAttribute:(nonnull NSAttributedStringKey)attrName atCharacterIndex:(NSUInteger)location longestEffectiveRange:(nullable NSRangePointer)range inRange:(NSRange)rangeLimit API_UNAVAILABLE(macCatalyst);
-- (nonnull NSDictionary<NSAttributedStringKey,id> *)temporaryAttributesAtCharacterIndex:(NSUInteger)location longestEffectiveRange:(nullable NSRangePointer)range inRange:(NSRange)rangeLimit API_UNAVAILABLE(macCatalyst);
-- (void)addTemporaryAttribute:(nonnull NSAttributedStringKey)attrName value:(nonnull id)value forCharacterRange:(NSRange)charRange API_UNAVAILABLE(macCatalyst);
-- (nonnull NSArray<NSRulerMarker *> *)rulerMarkersForTextView:(nonnull NSTextView *)view paragraphStyle:(nonnull NSParagraphStyle *)style ruler:(nonnull NSRulerView *)ruler API_UNAVAILABLE(macCatalyst);
-- (nullable __kindof NSView *)rulerAccessoryViewForTextView:(nonnull NSTextView *)view paragraphStyle:(nonnull NSParagraphStyle *)style ruler:(nonnull NSRulerView *)ruler enabled:(BOOL)isEnabled API_UNAVAILABLE(macCatalyst);
-- (BOOL)layoutManagerOwnsFirstResponderInWindow:(nonnull NSWindow *)window API_UNAVAILABLE(macCatalyst);
-- (NSGlyph)glyphAtIndex:(NSUInteger)glyphIndex isValidIndex:(nullable BOOL *)isValidIndex API_UNAVAILABLE(macCatalyst);
-- (NSGlyph)glyphAtIndex:(NSUInteger)glyphIndex API_UNAVAILABLE(macCatalyst);
-- (nullable NSRectArray)rectArrayForCharacterRange:(NSRange)charRange withinSelectedCharacterRange:(NSRange)selCharRange inTextContainer:(nonnull NSTextContainer *)container rectCount:(nonnull NSUInteger *)rectCount API_UNAVAILABLE(macCatalyst);
-- (nullable NSRectArray)rectArrayForGlyphRange:(NSRange)glyphRange withinSelectedGlyphRange:(NSRange)selGlyphRange inTextContainer:(nonnull NSTextContainer *)container rectCount:(nonnull NSUInteger *)rectCount API_UNAVAILABLE(macCatalyst);
-- (void)insertGlyphs:(nonnull const NSGlyph *)glyphs length:(NSUInteger)length forStartingGlyphAtIndex:(NSUInteger)glyphIndex characterIndex:(NSUInteger)charIndex API_UNAVAILABLE(macCatalyst);
-- (void)insertGlyph:(NSGlyph)glyph atGlyphIndex:(NSUInteger)glyphIndex characterIndex:(NSUInteger)charIndex API_UNAVAILABLE(macCatalyst);
-- (void)replaceGlyphAtIndex:(NSUInteger)glyphIndex withGlyph:(NSGlyph)newGlyph API_UNAVAILABLE(macCatalyst);
-- (void)deleteGlyphsInRange:(NSRange)glyphRange API_UNAVAILABLE(macCatalyst);
-- (void)setCharacterIndex:(NSUInteger)charIndex forGlyphAtIndex:(NSUInteger)glyphIndex API_UNAVAILABLE(macCatalyst);
-- (void)setIntAttribute:(NSInteger)attributeTag value:(NSInteger)val forGlyphAtIndex:(NSUInteger)glyphIndex API_UNAVAILABLE(macCatalyst);
-- (void)invalidateGlyphsOnLayoutInvalidationForGlyphRange:(NSRange)glyphRange API_UNAVAILABLE(macCatalyst);
-- (NSUInteger)getGlyphsInRange:(NSRange)glyphRange glyphs:(nullable NSGlyph *)glyphBuffer characterIndexes:(nullable NSUInteger *)charIndexBuffer glyphInscriptions:(nullable NSGlyphInscription *)inscribeBuffer elasticBits:(nullable BOOL *)elasticBuffer API_UNAVAILABLE(macCatalyst);
-- (NSUInteger)getGlyphsInRange:(NSRange)glyphRange glyphs:(nullable NSGlyph *)glyphBuffer characterIndexes:(nullable NSUInteger *)charIndexBuffer glyphInscriptions:(nullable NSGlyphInscription *)inscribeBuffer elasticBits:(nullable BOOL *)elasticBuffer bidiLevels:(nullable unsigned char *)bidiLevelBuffer API_UNAVAILABLE(macCatalyst);
-- (NSUInteger)getGlyphs:(nullable NSGlyph *)glyphArray range:(NSRange)glyphRange API_UNAVAILABLE(macCatalyst);
-- (void)invalidateLayoutForCharacterRange:(NSRange)charRange isSoft:(BOOL)flag actualCharacterRange:(nullable NSRangePointer)actualCharRange API_UNAVAILABLE(macCatalyst);
-- (void)textStorage:(nonnull NSTextStorage *)str edited:(NSTextStorageEditedOptions)editedMask range:(NSRange)newCharRange changeInLength:(NSInteger)delta invalidatedRange:(NSRange)invalidatedCharRange API_UNAVAILABLE(macCatalyst);
-- (void)setLocations:(nonnull NSPointArray)locations startingGlyphIndexes:(nonnull NSUInteger *)glyphIndexes count:(NSUInteger)count forGlyphRange:(NSRange)glyphRange API_UNAVAILABLE(macCatalyst);
-- (void)showPackedGlyphs:(nonnull char *)glyphs length:(NSUInteger)glyphLen glyphRange:(NSRange)glyphRange atPoint:(NSPoint)point font:(nonnull NSFont *)font color:(nonnull NSColor *)color printingAdjustment:(NSSize)printingAdjustment API_UNAVAILABLE(macCatalyst);
-- (void)showCGGlyphs:(nonnull const CGGlyph *)glyphs positions:(nonnull const NSPoint *)positions count:(NSUInteger)glyphCount font:(nonnull NSFont *)font matrix:(nonnull NSAffineTransform *)textMatrix attributes:(nonnull NSDictionary<NSAttributedStringKey,id> *)attributes inContext:(nonnull NSGraphicsContext *)graphicsContext API_UNAVAILABLE(macCatalyst);
-@property(strong) NSGlyphGenerator * _Nonnull glyphGenerator API_UNAVAILABLE(macCatalyst);
 @end
 
 @interface NSLevelIndicator (AppKitPlaceholders)
@@ -6015,33 +5687,6 @@ API_UNAVAILABLE(macCatalyst) @interface NSTextPreview : NSObject
 + (null_unspecified NSArray *)soundUnfilteredPasteboardTypes API_UNAVAILABLE(macCatalyst);
 @end
 
-@interface NSSpellChecker (AppKitPlaceholders)
-- (NSRange)checkGrammarOfString:(nonnull NSString *)stringToCheck startingAt:(NSInteger)startingOffset language:(nullable NSString *)language wrap:(BOOL)wrapFlag inSpellDocumentWithTag:(NSInteger)tag details:(NSArray<NSDictionary<NSString *,id> *> * _Nullable __autoreleasing * _Nullable)details API_UNAVAILABLE(macCatalyst);
-- (nonnull NSArray<NSTextCheckingResult *> *)checkString:(nonnull NSString *)stringToCheck range:(NSRange)range types:(NSTextCheckingTypes)checkingTypes options:(nullable NSDictionary<NSTextCheckingOptionKey,id> *)options inSpellDocumentWithTag:(NSInteger)tag orthography:(NSOrthography * _Nullable __autoreleasing * _Nullable)orthography wordCount:(nullable NSInteger *)wordCount API_UNAVAILABLE(macCatalyst);
-- (NSInteger)requestCheckingOfString:(nonnull NSString *)stringToCheck range:(NSRange)range types:(NSTextCheckingTypes)checkingTypes options:(nullable NSDictionary<NSTextCheckingOptionKey,id> *)options inSpellDocumentWithTag:(NSInteger)tag completionHandler:(void (^ _Nullable __strong)(NSInteger, NSArray<NSTextCheckingResult *> * _Nonnull __strong, NSOrthography * _Nonnull __strong, NSInteger))completionHandler API_UNAVAILABLE(macCatalyst);
-- (NSInteger)requestCandidatesForSelectedRange:(NSRange)selectedRange inString:(nonnull NSString *)stringToCheck types:(NSTextCheckingTypes)checkingTypes options:(nullable NSDictionary<NSTextCheckingOptionKey,id> *)options inSpellDocumentWithTag:(NSInteger)tag completionHandler:(void (^ _Nullable __strong)(NSInteger, NSArray<NSTextCheckingResult *> * _Nonnull __strong))completionHandler API_UNAVAILABLE(macCatalyst);
-- (nullable NSMenu *)menuForResult:(nonnull NSTextCheckingResult *)result string:(nonnull NSString *)checkedString options:(nullable NSDictionary<NSTextCheckingOptionKey,id> *)options atLocation:(NSPoint)location inView:(nonnull NSView *)view API_UNAVAILABLE(macCatalyst);
-- (nonnull NSArray<NSString *> *)userQuotesArrayForLanguage:(nonnull NSString *)language API_UNAVAILABLE(macCatalyst);
-@property(readonly, copy) NSDictionary<NSString *,NSString *> *userReplacementsDictionary API_UNAVAILABLE(macCatalyst);
-- (void)updateSpellingPanelWithGrammarString:(nonnull NSString *)string detail:(nonnull NSDictionary<NSString *,id> *)detail API_UNAVAILABLE(macCatalyst);
-@property(strong, nullable) NSView *accessoryView API_UNAVAILABLE(macCatalyst);
-@property(strong, nullable) NSViewController *substitutionsPanelAccessoryViewController API_UNAVAILABLE(macCatalyst);
-- (void)updatePanels API_UNAVAILABLE(macCatalyst);
-- (void)ignoreGrammarRange:(NSRange)grammarRange inSentence:(nonnull NSString *)sentence inSpellDocumentWithTag:(NSInteger)tag API_UNAVAILABLE(macCatalyst);
-- (nullable NSString *)languageForWordRange:(NSRange)range inString:(nonnull NSString *)string orthography:(nullable NSOrthography *)orthography API_UNAVAILABLE(macCatalyst);
-- (void)recordResponse:(NSCorrectionResponse)response toCorrection:(nonnull NSString *)correction forWord:(nonnull NSString *)word language:(nullable NSString *)language inSpellDocumentWithTag:(NSInteger)tag API_UNAVAILABLE(macCatalyst);
-- (void)showInlinePredictionForCandidates:(nonnull NSArray<NSTextCheckingResult *> *)candidates client:(nonnull id<NSTextInputClient>)client API_UNAVAILABLE(macCatalyst);
-- (BOOL)preventsAutocorrectionBeforeString:(nonnull NSString *)string language:(nullable NSString *)language API_UNAVAILABLE(macCatalyst);
-- (BOOL)deletesAutospaceBetweenString:(nonnull NSString *)precedingString andString:(nonnull NSString *)followingString language:(nullable NSString *)language API_UNAVAILABLE(macCatalyst);
-- (void)setWordFieldStringValue:(nonnull NSString *)string API_UNAVAILABLE(macCatalyst);
-@property(readonly, getter=isAutomaticCapitalizationEnabled, class) BOOL automaticCapitalizationEnabled API_UNAVAILABLE(macCatalyst);
-@property(readonly, getter=isAutomaticPeriodSubstitutionEnabled, class) BOOL automaticPeriodSubstitutionEnabled API_UNAVAILABLE(macCatalyst);
-@property(readonly, getter=isAutomaticTextCompletionEnabled, class) BOOL automaticTextCompletionEnabled API_UNAVAILABLE(macCatalyst);
-@property(readonly, getter=isAutomaticInlinePredictionEnabled, class) BOOL automaticInlinePredictionEnabled API_UNAVAILABLE(macCatalyst);
-- (null_unspecified NSArray *)guessesForWord:(null_unspecified NSString *)word API_UNAVAILABLE(macCatalyst);
-- (void)forgetWord:(null_unspecified NSString *)word API_UNAVAILABLE(macCatalyst);
-@end
-
 @interface NSTableColumn (AppKitPlaceholders)
 - (void)setResizable:(BOOL)flag API_UNAVAILABLE(macCatalyst);
 - (BOOL)isResizable API_UNAVAILABLE(macCatalyst);
@@ -6071,244 +5716,6 @@ API_UNAVAILABLE(macCatalyst) @interface NSTextPreview : NSObject
 - (void)performClickOnCellAtColumn:(NSInteger)column row:(NSInteger)row API_UNAVAILABLE(macCatalyst);
 @end
 
-@interface NSText (AppKitPlaceholders)
-- (void)replaceCharactersInRange:(NSRange)range withRTF:(nonnull NSData *)rtfData API_UNAVAILABLE(macCatalyst);
-- (void)replaceCharactersInRange:(NSRange)range withRTFD:(nonnull NSData *)rtfdData API_UNAVAILABLE(macCatalyst);
-- (nullable NSData *)RTFFromRange:(NSRange)range API_UNAVAILABLE(macCatalyst);
-- (nullable NSData *)RTFDFromRange:(NSRange)range API_UNAVAILABLE(macCatalyst);
-- (BOOL)writeRTFDToFile:(nonnull NSString *)path atomically:(BOOL)flag API_UNAVAILABLE(macCatalyst);
-- (BOOL)readRTFDFromFile:(nonnull NSString *)path API_UNAVAILABLE(macCatalyst);
-- (void)copyFont:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)copyRuler:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)pasteFont:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)pasteRuler:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)selectAll:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)subscript:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)superscript:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)underline:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)unscript:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)showGuessPanel:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)checkSpelling:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)toggleRuler:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-@end
-
-@interface NSTextAttachment (AppKitPlaceholders)
-+ (nullable Class)textAttachmentViewProviderClassForFileType:(nonnull NSString *)fileType API_UNAVAILABLE(macCatalyst);
-+ (void)registerTextAttachmentViewProviderClass:(nonnull Class)textAttachmentViewProviderClass forFileType:(nonnull NSString *)fileType API_UNAVAILABLE(macCatalyst);
-@end
-
-@interface NSTextBlock (AppKitPlaceholders)
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder API_UNAVAILABLE(macCatalyst);
-@end
-
-@interface NSTextContainer (AppKitPlaceholders)
-- (NSRect)lineFragmentRectForProposedRect:(NSRect)proposedRect sweepDirection:(NSLineSweepDirection)sweepDirection movementDirection:(NSLineMovementDirection)movementDirection remainingRect:(nullable NSRectPointer)remainingRect API_UNAVAILABLE(macCatalyst);
-- (BOOL)containsPoint:(NSPoint)point API_UNAVAILABLE(macCatalyst);
-@end
-
-@interface NSTextContentManager (AppKitPlaceholders)
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder API_UNAVAILABLE(macCatalyst);
-@property(strong, nullable) NSTextLayoutManager *primaryTextLayoutManager API_UNAVAILABLE(macCatalyst);
-- (void)synchronizeTextLayoutManagers:(nullable void (^)(NSError * _Nullable __strong))completionHandler API_UNAVAILABLE(macCatalyst);
-- (nonnull NSArray<NSTextElement *> *)textElementsForRange:(nonnull NSTextRange *)range API_UNAVAILABLE(macCatalyst);
-@property(readonly) BOOL hasEditingTransaction API_UNAVAILABLE(macCatalyst);
-- (void)recordEditActionInRange:(nonnull NSTextRange *)originalTextRange newTextRange:(nonnull NSTextRange *)newTextRange API_UNAVAILABLE(macCatalyst);
-@property BOOL automaticallySynchronizesTextLayoutManagers API_UNAVAILABLE(macCatalyst);
-@property BOOL automaticallySynchronizesToBackingStore API_UNAVAILABLE(macCatalyst);
-@end
-
-@interface NSTextContentStorage (AppKitPlaceholders)
-@property(copy, nullable) NSAttributedString *attributedString API_UNAVAILABLE(macCatalyst);
-- (nullable NSAttributedString *)attributedStringForTextElement:(nonnull NSTextElement *)textElement API_UNAVAILABLE(macCatalyst);
-- (nullable NSTextElement *)textElementForAttributedString:(nonnull NSAttributedString *)attributedString API_UNAVAILABLE(macCatalyst);
-- (nullable NSTextRange *)adjustedRangeFromRange:(nonnull NSTextRange *)textRange forEditingTextSelection:(BOOL)forEditingTextSelection API_UNAVAILABLE(macCatalyst);
-@end
-
-@interface NSTextField (AppKitPlaceholders)
-@property NSControlBorderShape borderShape API_UNAVAILABLE(macCatalyst);
-@property BOOL allowsWritingTools API_UNAVAILABLE(macCatalyst);
-@property BOOL allowsWritingToolsAffordance API_UNAVAILABLE(macCatalyst);
-@property(copy) NSArray<NSString *> *placeholderStrings API_UNAVAILABLE(macCatalyst);
-@property(copy) NSArray<NSAttributedString *> *placeholderAttributedStrings API_UNAVAILABLE(macCatalyst);
-@property BOOL resolvesNaturalAlignmentWithBaseWritingDirection API_UNAVAILABLE(macCatalyst);
-- (void)setTitleWithMnemonic:(null_unspecified NSString *)stringWithAmpersand API_UNAVAILABLE(macCatalyst);
-@end
-
-@interface NSTextFieldCell (AppKitPlaceholders)
-- (void)setWantsNotificationForMarkedText:(BOOL)flag API_UNAVAILABLE(macCatalyst);
-@end
-
-@interface NSTextLayoutManager (AppKitPlaceholders)
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder API_UNAVAILABLE(macCatalyst);
-@property(weak, nullable) id<NSTextLayoutManagerDelegate> delegate API_UNAVAILABLE(macCatalyst);
-@property BOOL usesFontLeading API_UNAVAILABLE(macCatalyst);
-@property BOOL limitsLayoutForSuspiciousContents API_UNAVAILABLE(macCatalyst);
-@property BOOL usesHyphenation API_UNAVAILABLE(macCatalyst);
-@property BOOL resolvesNaturalAlignmentWithBaseWritingDirection API_UNAVAILABLE(macCatalyst);
-- (void)replaceTextContentManager:(nonnull NSTextContentManager *)textContentManager API_UNAVAILABLE(macCatalyst);
-@property(readonly) CGRect usageBoundsForTextContainer API_UNAVAILABLE(macCatalyst);
-@property(strong, nullable) NSOperationQueue *layoutQueue API_UNAVAILABLE(macCatalyst);
-- (void)ensureLayoutForBounds:(CGRect)bounds API_UNAVAILABLE(macCatalyst);
-- (void)invalidateLayoutForRange:(nonnull NSTextRange *)range API_UNAVAILABLE(macCatalyst);
-- (nullable NSTextLayoutFragment *)textLayoutFragmentForPosition:(CGPoint)position API_UNAVAILABLE(macCatalyst);
-- (nullable NSTextLayoutFragment *)textLayoutFragmentForLocation:(nonnull id<NSTextLocation>)location API_UNAVAILABLE(macCatalyst);
-- (nullable id<NSTextLocation>)enumerateTextLayoutFragmentsFromLocation:(nullable id<NSTextLocation>)location options:(NSTextLayoutFragmentEnumerationOptions)options usingBlock:(nonnull BOOL (^)(NSTextLayoutFragment * _Nonnull __strong))block API_UNAVAILABLE(macCatalyst);
-@property(strong) NSArray<NSTextSelection *> * _Nonnull textSelections API_UNAVAILABLE(macCatalyst);
-@property(strong) NSTextSelectionNavigation * _Nonnull textSelectionNavigation API_UNAVAILABLE(macCatalyst);
-- (void)enumerateRenderingAttributesFromLocation:(nonnull id<NSTextLocation>)location reverse:(BOOL)reverse usingBlock:(nonnull BOOL (^)(NSTextLayoutManager * _Nonnull __strong, NSDictionary<NSAttributedStringKey,id> * _Nonnull __strong, NSTextRange * _Nonnull __strong))block API_UNAVAILABLE(macCatalyst);
-- (void)setRenderingAttributes:(nonnull NSDictionary<NSAttributedStringKey,id> *)renderingAttributes forTextRange:(nonnull NSTextRange *)textRange API_UNAVAILABLE(macCatalyst);
-- (void)addRenderingAttribute:(nonnull NSAttributedStringKey)renderingAttribute value:(nullable id)value forTextRange:(nonnull NSTextRange *)textRange API_UNAVAILABLE(macCatalyst);
-- (void)removeRenderingAttribute:(nonnull NSAttributedStringKey)renderingAttribute forTextRange:(nonnull NSTextRange *)textRange API_UNAVAILABLE(macCatalyst);
-- (void)invalidateRenderingAttributesForTextRange:(nonnull NSTextRange *)textRange API_UNAVAILABLE(macCatalyst);
-@property(copy, nullable) void (^renderingAttributesValidator)(NSTextLayoutManager * _Nonnull __strong, NSTextLayoutFragment * _Nonnull __strong) API_UNAVAILABLE(macCatalyst);
-@property(readonly, class) NSDictionary<NSAttributedStringKey,id> * _Nonnull linkRenderingAttributes API_UNAVAILABLE(macCatalyst);
-- (nonnull NSDictionary<NSAttributedStringKey,id> *)renderingAttributesForLink:(nonnull id)link atLocation:(nonnull id<NSTextLocation>)location API_UNAVAILABLE(macCatalyst);
-- (void)enumerateTextSegmentsInRange:(nonnull NSTextRange *)textRange type:(NSTextLayoutManagerSegmentType)type options:(NSTextLayoutManagerSegmentOptions)options usingBlock:(nonnull BOOL (^)(NSTextRange * _Nullable __strong, CGRect, CGFloat, NSTextContainer * _Nonnull __strong))block API_UNAVAILABLE(macCatalyst);
-- (void)replaceContentsInRange:(nonnull NSTextRange *)range withTextElements:(nonnull NSArray<NSTextElement *> *)textElements API_UNAVAILABLE(macCatalyst);
-- (void)replaceContentsInRange:(nonnull NSTextRange *)range withAttributedString:(nonnull NSAttributedString *)attributedString API_UNAVAILABLE(macCatalyst);
-@end
-
-@interface NSTextList (AppKitPlaceholders)
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder API_UNAVAILABLE(macCatalyst);
-@end
-
-@interface NSTextRange (AppKitPlaceholders)
-- (nonnull instancetype)initWithLocation:(nonnull id<NSTextLocation>)location API_UNAVAILABLE(macCatalyst);
-- (BOOL)isEqualToTextRange:(nonnull NSTextRange *)textRange API_UNAVAILABLE(macCatalyst);
-- (BOOL)containsLocation:(nonnull id<NSTextLocation>)location API_UNAVAILABLE(macCatalyst);
-- (BOOL)containsRange:(nonnull NSTextRange *)textRange API_UNAVAILABLE(macCatalyst);
-- (BOOL)intersectsWithTextRange:(nonnull NSTextRange *)textRange API_UNAVAILABLE(macCatalyst);
-- (nullable instancetype)textRangeByIntersectingWithTextRange:(nonnull NSTextRange *)textRange API_UNAVAILABLE(macCatalyst);
-- (nonnull instancetype)textRangeByFormingUnionWithTextRange:(nonnull NSTextRange *)textRange API_UNAVAILABLE(macCatalyst);
-@end
-
-@interface NSTextStorage (AppKitPlaceholders)
-@property(weak, nullable) id<NSTextStorageObserving> textStorageObserver API_UNAVAILABLE(macCatalyst);
-@property(copy) NSArray<NSTextStorage *> * _Nonnull attributeRuns API_UNAVAILABLE(macCatalyst);
-@property(copy) NSArray<NSTextStorage *> * _Nonnull paragraphs API_UNAVAILABLE(macCatalyst);
-@property(copy) NSArray<NSTextStorage *> * _Nonnull words API_UNAVAILABLE(macCatalyst);
-@property(copy) NSArray<NSTextStorage *> * _Nonnull characters API_UNAVAILABLE(macCatalyst);
-@property(strong, nullable) NSFont *font API_UNAVAILABLE(macCatalyst);
-@property(strong, nullable) NSColor *foregroundColor API_UNAVAILABLE(macCatalyst);
-@end
-
-@interface NSTextTableBlock (AppKitPlaceholders)
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder API_UNAVAILABLE(macCatalyst);
-@end
-
-@interface NSTextView (AppKitPlaceholders)
-- (nonnull instancetype)initUsingTextLayoutManager:(BOOL)usingTextLayoutManager API_UNAVAILABLE(macCatalyst);
-+ (nonnull instancetype)textViewUsingTextLayoutManager:(BOOL)usingTextLayoutManager API_UNAVAILABLE(macCatalyst);
-- (void)invalidateTextContainerOrigin API_UNAVAILABLE(macCatalyst);
-- (void)setConstrainedFrameSize:(NSSize)desiredSize API_UNAVAILABLE(macCatalyst);
-- (void)setBaseWritingDirection:(NSWritingDirection)writingDirection range:(NSRange)range API_UNAVAILABLE(macCatalyst);
-- (void)turnOffKerning:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)tightenKerning:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)loosenKerning:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)useStandardKerning:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)turnOffLigatures:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)useStandardLigatures:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)useAllLigatures:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)raiseBaseline:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)lowerBaseline:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)toggleTraditionalCharacterShape:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)outline:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)performFindPanelAction:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)alignJustified:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)changeColor:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)changeAttributes:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)changeDocumentBackgroundColor:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)orderFrontSpacingPanel:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)orderFrontLinkPanel:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)orderFrontListPanel:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)orderFrontTablePanel:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)rulerView:(nonnull NSRulerView *)ruler didMoveMarker:(nonnull NSRulerMarker *)marker API_UNAVAILABLE(macCatalyst);
-- (void)rulerView:(nonnull NSRulerView *)ruler didRemoveMarker:(nonnull NSRulerMarker *)marker API_UNAVAILABLE(macCatalyst);
-- (void)rulerView:(nonnull NSRulerView *)ruler didAddMarker:(nonnull NSRulerMarker *)marker API_UNAVAILABLE(macCatalyst);
-- (BOOL)rulerView:(nonnull NSRulerView *)ruler shouldMoveMarker:(nonnull NSRulerMarker *)marker API_UNAVAILABLE(macCatalyst);
-- (BOOL)rulerView:(nonnull NSRulerView *)ruler shouldAddMarker:(nonnull NSRulerMarker *)marker API_UNAVAILABLE(macCatalyst);
-- (CGFloat)rulerView:(nonnull NSRulerView *)ruler willMoveMarker:(nonnull NSRulerMarker *)marker toLocation:(CGFloat)location API_UNAVAILABLE(macCatalyst);
-- (BOOL)rulerView:(nonnull NSRulerView *)ruler shouldRemoveMarker:(nonnull NSRulerMarker *)marker API_UNAVAILABLE(macCatalyst);
-- (CGFloat)rulerView:(nonnull NSRulerView *)ruler willAddMarker:(nonnull NSRulerMarker *)marker atLocation:(CGFloat)location API_UNAVAILABLE(macCatalyst);
-- (void)rulerView:(nonnull NSRulerView *)ruler handleMouseDown:(nonnull NSEvent *)event API_UNAVAILABLE(macCatalyst);
-- (void)setNeedsDisplayInRect:(NSRect)rect avoidAdditionalLayout:(BOOL)flag API_UNAVAILABLE(macCatalyst);
-- (void)updateDragTypeRegistration API_UNAVAILABLE(macCatalyst);
-- (void)startSpeaking:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)stopSpeaking:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)changeLayoutOrientation:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-@property(readonly, class) BOOL stronglyReferencesTextStorage API_UNAVAILABLE(macCatalyst);
-- (BOOL)performValidatedReplacementInRange:(NSRange)range withAttributedString:(nonnull NSAttributedString *)attributedString API_UNAVAILABLE(macCatalyst);
-- (void)complete:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSRange rangeForUserCompletion API_UNAVAILABLE(macCatalyst);
-- (nullable NSArray<NSString *> *)completionsForPartialWordRange:(NSRange)charRange indexOfSelectedItem:(nonnull NSInteger *)index API_UNAVAILABLE(macCatalyst);
-- (void)insertCompletion:(nonnull NSString *)word forPartialWordRange:(NSRange)charRange movement:(NSInteger)movement isFinal:(BOOL)flag API_UNAVAILABLE(macCatalyst);
-@property(readonly, copy) NSArray<NSPasteboardType> * _Nonnull writablePasteboardTypes API_UNAVAILABLE(macCatalyst);
-- (BOOL)writeSelectionToPasteboard:(nonnull NSPasteboard *)pboard type:(nonnull NSPasteboardType)type API_UNAVAILABLE(macCatalyst);
-- (BOOL)writeSelectionToPasteboard:(nonnull NSPasteboard *)pboard types:(nonnull NSArray<NSPasteboardType> *)types API_UNAVAILABLE(macCatalyst);
-- (nullable NSPasteboardType)preferredPasteboardTypeFromArray:(nonnull NSArray<NSPasteboardType> *)availableTypes restrictedToTypesFromArray:(nullable NSArray<NSPasteboardType> *)allowedTypes API_UNAVAILABLE(macCatalyst);
-- (BOOL)readSelectionFromPasteboard:(nonnull NSPasteboard *)pboard type:(nonnull NSPasteboardType)type API_UNAVAILABLE(macCatalyst);
-- (BOOL)readSelectionFromPasteboard:(nonnull NSPasteboard *)pboard API_UNAVAILABLE(macCatalyst);
-+ (void)registerForServices API_UNAVAILABLE(macCatalyst);
-- (nullable id)validRequestorForSendType:(nullable NSPasteboardType)sendType returnType:(nullable NSPasteboardType)returnType API_UNAVAILABLE(macCatalyst);
-- (void)pasteAsPlainText:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)pasteAsRichText:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (BOOL)dragSelectionWithEvent:(nonnull NSEvent *)event offset:(NSSize)mouseOffset slideBack:(BOOL)slideBack API_UNAVAILABLE(macCatalyst);
-- (nullable NSImage *)dragImageForSelectionWithEvent:(nonnull NSEvent *)event origin:(nullable NSPointPointer)origin API_UNAVAILABLE(macCatalyst);
-@property(readonly, copy) NSArray<NSPasteboardType> * _Nonnull acceptableDragTypes API_UNAVAILABLE(macCatalyst);
-- (NSDragOperation)dragOperationForDraggingInfo:(nonnull id<NSDraggingInfo>)dragInfo type:(nonnull NSPasteboardType)type API_UNAVAILABLE(macCatalyst);
-- (void)cleanUpAfterDragOperation API_UNAVAILABLE(macCatalyst);
-- (void)updateInsertionPointStateAndRestartTimer:(BOOL)restartFlag API_UNAVAILABLE(macCatalyst);
-- (void)setSpellingState:(NSInteger)value range:(NSRange)charRange API_UNAVAILABLE(macCatalyst);
-- (void)showFindIndicatorForRange:(NSRange)charRange API_UNAVAILABLE(macCatalyst);
-@property BOOL usesRolloverButtonForSelection API_UNAVAILABLE(macCatalyst);
-@property(copy, nullable) NSArray<NSString *> *allowedInputSourceLocales API_UNAVAILABLE(macCatalyst);
-@property(readonly, getter=isWritingToolsActive, nonatomic) BOOL writingToolsActive API_UNAVAILABLE(macCatalyst);
-@property NSWritingToolsBehavior writingToolsBehavior API_UNAVAILABLE(macCatalyst);
-@property NSWritingToolsResultOptions allowedWritingToolsResultOptions API_UNAVAILABLE(macCatalyst);
-- (NSRange)smartDeleteRangeForProposedRange:(NSRange)proposedCharRange API_UNAVAILABLE(macCatalyst);
-- (void)smartInsertForString:(nonnull NSString *)pasteString replacingRange:(NSRange)charRangeToReplace beforeString:(NSString * _Nullable __autoreleasing * _Nullable)beforeString afterString:(NSString * _Nullable __autoreleasing * _Nullable)afterString API_UNAVAILABLE(macCatalyst);
-- (nullable NSString *)smartInsertBeforeStringForString:(nonnull NSString *)pasteString replacingRange:(NSRange)charRangeToReplace API_UNAVAILABLE(macCatalyst);
-- (nullable NSString *)smartInsertAfterStringForString:(nonnull NSString *)pasteString replacingRange:(NSRange)charRangeToReplace API_UNAVAILABLE(macCatalyst);
-- (void)checkTextInRange:(NSRange)range types:(NSTextCheckingTypes)checkingTypes options:(nonnull NSDictionary<NSTextCheckingOptionKey,id> *)options API_UNAVAILABLE(macCatalyst);
-- (void)handleTextCheckingResults:(nonnull NSArray<NSTextCheckingResult *> *)results forRange:(NSRange)range types:(NSTextCheckingTypes)checkingTypes options:(nonnull NSDictionary<NSTextCheckingOptionKey,id> *)options orthography:(nonnull NSOrthography *)orthography wordCount:(NSInteger)wordCount API_UNAVAILABLE(macCatalyst);
-- (void)orderFrontSubstitutionsPanel:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)checkTextInSelection:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)checkTextInDocument:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-@property NSTextInputTraitType inlinePredictionType API_UNAVAILABLE(macCatalyst);
-@property NSTextInputTraitType mathExpressionCompletionType API_UNAVAILABLE(macCatalyst);
-- (void)registerTextAttachmentViewProviderReusePolicy:(NSTextAttachmentViewProviderReusePolicy)policy forTextAttachmentViewProviderType:(nonnull Class)viewProviderType API_UNAVAILABLE(macCatalyst);
-- (void)textViewportLayoutController:(nonnull NSTextViewportLayoutController *)textViewportLayoutController configureRenderingSurfaceForTextLayoutFragment:(nonnull NSTextLayoutFragment *)textLayoutFragment API_UNAVAILABLE(macCatalyst);
-- (CGRect)viewportBoundsForTextViewportLayoutController:(nonnull NSTextViewportLayoutController *)textViewportLayoutController API_UNAVAILABLE(macCatalyst);
-- (void)textViewportLayoutControllerWillLayout:(nonnull NSTextViewportLayoutController *)textViewportLayoutController API_UNAVAILABLE(macCatalyst);
-- (void)textViewportLayoutControllerDidLayout:(nonnull NSTextViewportLayoutController *)textViewportLayoutController API_UNAVAILABLE(macCatalyst);
-- (void)textViewportLayoutControllerReceivedSetNeedsLayout:(nonnull NSTextViewportLayoutController *)textViewportLayoutController API_UNAVAILABLE(macCatalyst);
-- (void)toggleQuickLookPreviewPanel:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (nonnull NSArray<id<QLPreviewItem>> *)quickLookPreviewableItemsInRanges:(nonnull NSArray<NSValue *> *)ranges API_UNAVAILABLE(macCatalyst);
-- (void)updateQuickLookPreviewPanel API_UNAVAILABLE(macCatalyst);
-- (void)orderFrontSharingServicePicker:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-@property(getter=isAutomaticTextCompletionEnabled) BOOL automaticTextCompletionEnabled API_UNAVAILABLE(macCatalyst);
-- (void)toggleAutomaticTextCompletion:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-@property BOOL allowsCharacterPickerTouchBarItem API_UNAVAILABLE(macCatalyst);
-- (void)updateTouchBarItemIdentifiers API_UNAVAILABLE(macCatalyst);
-- (void)updateTextTouchBarItems API_UNAVAILABLE(macCatalyst);
-- (void)updateCandidates API_UNAVAILABLE(macCatalyst);
-@property(readonly, strong, nullable) NSCandidateListTouchBarItem *candidateListTouchBarItem API_UNAVAILABLE(macCatalyst);
-+ (nonnull instancetype)fieldEditor API_UNAVAILABLE(macCatalyst);
-+ (nonnull NSScrollView *)scrollableDocumentContentTextView API_UNAVAILABLE(macCatalyst);
-+ (nonnull NSScrollView *)scrollablePlainDocumentContentTextView API_UNAVAILABLE(macCatalyst);
-@property(copy) NSDictionary<NSAttributedStringKey,id> *textHighlightAttributes API_UNAVAILABLE(macCatalyst);
-- (void)drawTextHighlightBackgroundForTextRange:(nonnull NSTextRange *)textRange origin:(NSPoint)origin API_UNAVAILABLE(macCatalyst);
-- (void)highlight:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-- (void)toggleBaseWritingDirection:(nullable id)sender API_UNAVAILABLE(macCatalyst);
-@end
-
-@interface NSTextViewportLayoutController (AppKitPlaceholders)
-@property(readonly) CGRect viewportBounds API_UNAVAILABLE(macCatalyst);
-@property(readonly, nullable) NSTextRange *viewportRange API_UNAVAILABLE(macCatalyst);
-- (CGFloat)relocateViewportToTextLocation:(nonnull id<NSTextLocation>)textLocation API_UNAVAILABLE(macCatalyst);
-- (void)adjustViewportByVerticalOffset:(CGFloat)verticalOffset API_UNAVAILABLE(macCatalyst);
-@end
-
 @interface NSToolbar (AppKitPlaceholders)
 @property(strong, nullable) NSView *fullScreenAccessoryView API_UNAVAILABLE(macCatalyst);
 @property CGFloat fullScreenAccessoryViewMinHeight API_UNAVAILABLE(macCatalyst);
@@ -6320,56 +5727,6 @@ API_UNAVAILABLE(macCatalyst) @interface NSTextPreview : NSObject
 - (void)add:(nullable id)sender API_UNAVAILABLE(macCatalyst);
 - (void)remove:(nullable id)sender API_UNAVAILABLE(macCatalyst);
 @property(readonly, copy) NSArray * _Nonnull selectedObjects API_UNAVAILABLE(macCatalyst);
-@end
-
-@interface NSTypesetter (AppKitPlaceholders)
-- (nonnull NSFont *)substituteFontForFont:(nonnull NSFont *)originalFont API_UNAVAILABLE(macCatalyst);
-- (nullable NSTextTab *)textTabForGlyphLocation:(CGFloat)glyphLocation writingDirection:(NSWritingDirection)direction maxLocation:(CGFloat)maxLocation API_UNAVAILABLE(macCatalyst);
-@property(assign, nullable) NSAttributedString *attributedString API_UNAVAILABLE(macCatalyst);
-- (void)setParagraphGlyphRange:(NSRange)paragraphRange separatorGlyphRange:(NSRange)paragraphSeparatorRange API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSRange paragraphGlyphRange API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSRange paragraphSeparatorGlyphRange API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSRange paragraphCharacterRange API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSRange paragraphSeparatorCharacterRange API_UNAVAILABLE(macCatalyst);
-- (NSUInteger)layoutParagraphAtPoint:(nonnull NSPointPointer)lineFragmentOrigin API_UNAVAILABLE(macCatalyst);
-- (void)beginParagraph API_UNAVAILABLE(macCatalyst);
-- (void)endParagraph API_UNAVAILABLE(macCatalyst);
-- (void)beginLineWithGlyphAtIndex:(NSUInteger)glyphIndex API_UNAVAILABLE(macCatalyst);
-- (void)endLineWithGlyphRange:(NSRange)lineGlyphRange API_UNAVAILABLE(macCatalyst);
-- (CGFloat)lineSpacingAfterGlyphAtIndex:(NSUInteger)glyphIndex withProposedLineFragmentRect:(NSRect)rect API_UNAVAILABLE(macCatalyst);
-- (CGFloat)paragraphSpacingBeforeGlyphAtIndex:(NSUInteger)glyphIndex withProposedLineFragmentRect:(NSRect)rect API_UNAVAILABLE(macCatalyst);
-- (CGFloat)paragraphSpacingAfterGlyphAtIndex:(NSUInteger)glyphIndex withProposedLineFragmentRect:(NSRect)rect API_UNAVAILABLE(macCatalyst);
-- (void)getLineFragmentRect:(nonnull NSRectPointer)lineFragmentRect usedRect:(nonnull NSRectPointer)lineFragmentUsedRect forParagraphSeparatorGlyphRange:(NSRange)paragraphSeparatorGlyphRange atProposedOrigin:(NSPoint)lineOrigin API_UNAVAILABLE(macCatalyst);
-@property(readonly, copy) NSDictionary<NSAttributedStringKey,id> * _Nonnull attributesForExtraLineFragment API_UNAVAILABLE(macCatalyst);
-@property(readonly, assign, nullable) NSLayoutManager *layoutManager API_UNAVAILABLE(macCatalyst);
-@property(readonly, assign, nullable) NSArray<NSTextContainer *> *textContainers API_UNAVAILABLE(macCatalyst);
-@property(readonly, assign, nullable) NSTextContainer *currentTextContainer API_UNAVAILABLE(macCatalyst);
-@property(readonly, copy, nullable) NSParagraphStyle *currentParagraphStyle API_UNAVAILABLE(macCatalyst);
-- (void)setHardInvalidation:(BOOL)flag forGlyphRange:(NSRange)glyphRange API_UNAVAILABLE(macCatalyst);
-- (void)layoutGlyphsInLayoutManager:(nonnull NSLayoutManager *)layoutManager startingAtGlyphIndex:(NSUInteger)startGlyphIndex maxNumberOfLineFragments:(NSUInteger)maxNumLines nextGlyphIndex:(nonnull NSUInteger *)nextGlyph API_UNAVAILABLE(macCatalyst);
-- (NSRange)layoutCharactersInRange:(NSRange)characterRange forLayoutManager:(nonnull NSLayoutManager *)layoutManager maximumNumberOfLineFragments:(NSUInteger)maxNumLines API_UNAVAILABLE(macCatalyst);
-+ (NSSize)printingAdjustmentInLayoutManager:(nonnull NSLayoutManager *)layoutMgr forNominallySpacedGlyphRange:(NSRange)nominallySpacedGlyphsRange packedGlyphs:(nonnull const unsigned char *)packedGlyphs count:(NSUInteger)packedGlyphsCount API_UNAVAILABLE(macCatalyst);
-- (CGFloat)baselineOffsetInLayoutManager:(nonnull NSLayoutManager *)layoutMgr glyphIndex:(NSUInteger)glyphIndex API_UNAVAILABLE(macCatalyst);
-- (void)willSetLineFragmentRect:(nonnull NSRectPointer)lineRect forGlyphRange:(NSRange)glyphRange usedRect:(nonnull NSRectPointer)usedRect baselineOffset:(nonnull CGFloat *)baselineOffset API_UNAVAILABLE(macCatalyst);
-- (BOOL)shouldBreakLineByWordBeforeCharacterAtIndex:(NSUInteger)charIndex API_UNAVAILABLE(macCatalyst);
-- (BOOL)shouldBreakLineByHyphenatingBeforeCharacterAtIndex:(NSUInteger)charIndex API_UNAVAILABLE(macCatalyst);
-- (float)hyphenationFactorForGlyphAtIndex:(NSUInteger)glyphIndex API_UNAVAILABLE(macCatalyst);
-- (UTF32Char)hyphenCharacterForGlyphAtIndex:(NSUInteger)glyphIndex API_UNAVAILABLE(macCatalyst);
-- (NSRect)boundingBoxForControlGlyphAtIndex:(NSUInteger)glyphIndex forTextContainer:(nonnull NSTextContainer *)textContainer proposedLineFragment:(NSRect)proposedRect glyphPosition:(NSPoint)glyphPosition characterIndex:(NSUInteger)charIndex API_UNAVAILABLE(macCatalyst);
-- (NSRange)characterRangeForGlyphRange:(NSRange)glyphRange actualGlyphRange:(nullable NSRangePointer)actualGlyphRange API_UNAVAILABLE(macCatalyst);
-- (NSRange)glyphRangeForCharacterRange:(NSRange)charRange actualCharacterRange:(nullable NSRangePointer)actualCharRange API_UNAVAILABLE(macCatalyst);
-- (void)getLineFragmentRect:(null_unspecified NSRectPointer)lineFragmentRect usedRect:(null_unspecified NSRectPointer)lineFragmentUsedRect remainingRect:(null_unspecified NSRectPointer)remainingRect forStartingGlyphAtIndex:(NSUInteger)startingGlyphIndex proposedRect:(NSRect)proposedRect lineSpacing:(CGFloat)lineSpacing paragraphSpacingBefore:(CGFloat)paragraphSpacingBefore paragraphSpacingAfter:(CGFloat)paragraphSpacingAfter API_UNAVAILABLE(macCatalyst);
-- (void)setLineFragmentRect:(NSRect)fragmentRect forGlyphRange:(NSRange)glyphRange usedRect:(NSRect)usedRect baselineOffset:(CGFloat)baselineOffset API_UNAVAILABLE(macCatalyst);
-- (void)setNotShownAttribute:(BOOL)flag forGlyphRange:(NSRange)glyphRange API_UNAVAILABLE(macCatalyst);
-- (void)setDrawsOutsideLineFragment:(BOOL)flag forGlyphRange:(NSRange)glyphRange API_UNAVAILABLE(macCatalyst);
-- (void)setLocation:(NSPoint)location withAdvancements:(null_unspecified const CGFloat *)advancements forStartOfGlyphRange:(NSRange)glyphRange API_UNAVAILABLE(macCatalyst);
-- (void)setAttachmentSize:(NSSize)attachmentSize forGlyphRange:(NSRange)glyphRange API_UNAVAILABLE(macCatalyst);
-- (void)setBidiLevels:(null_unspecified const uint8_t *)levels forGlyphRange:(NSRange)glyphRange API_UNAVAILABLE(macCatalyst);
-- (NSTypesetterControlCharacterAction)actionForControlCharacterAtIndex:(NSUInteger)charIndex API_UNAVAILABLE(macCatalyst);
-- (NSUInteger)getGlyphsInRange:(NSRange)glyphsRange glyphs:(null_unspecified NSGlyph *)glyphBuffer characterIndexes:(null_unspecified NSUInteger *)charIndexBuffer glyphInscriptions:(null_unspecified NSGlyphInscription *)inscribeBuffer elasticBits:(null_unspecified BOOL *)elasticBuffer bidiLevels:(null_unspecified unsigned char *)bidiLevelBuffer API_UNAVAILABLE(macCatalyst);
-- (void)substituteGlyphsInRange:(NSRange)glyphRange withGlyphs:(null_unspecified NSGlyph *)glyphs API_UNAVAILABLE(macCatalyst);
-- (void)insertGlyph:(NSGlyph)glyph atGlyphIndex:(NSUInteger)glyphIndex characterIndex:(NSUInteger)characterIndex API_UNAVAILABLE(macCatalyst);
-- (void)deleteGlyphsInRange:(NSRange)glyphRange API_UNAVAILABLE(macCatalyst);
 @end
 
 @interface NSURL (AppKitPlaceholders)

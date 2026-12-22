@@ -171,7 +171,8 @@ What the library must keep to:
   hyphenation, tightening, header level, text lists and text blocks as
   state. `NSTextList` markers in every numbering and bullet format (in
   `AppKitPrivate`). `NSTextBlock`, `NSTextTable` and `NSTextTableBlock` keep
-  their sizes, edge widths and colors and give content and bounds rectangles.
+  their sizes, edge widths and colors, give content and bounds rectangles,
+  and are archived with secure coding in the system's key layout.
 - `NSTextAttachment`: data, file wrapper and type, the lazily made
   `NSTextAttachmentCell`, layout padding and the attachment view flags.
 - `NSImage`: size, the name registry (`imageNamed:`, `setName:`), the list of
@@ -210,7 +211,9 @@ What the library must keep to:
   metrics as state (the system face's metrics scale linearly with size), the
   standard sizes, equality by name and size, the Helvetica and Menlo bold and
   italic faces, `fontDescriptor` and `fontWithDescriptor:size:`, the covered
-  characters, glyph advances and bounds through CoreText, the screen and
+  characters, glyph advances and bounds through CoreText (one at a time or in
+  bulk, by `CGGlyph`, `NSGlyph` or packed glyphs), glyphs by name, fonts made
+  with a matrix, the user's chosen fonts kept in the defaults, the screen and
   printer fonts, `preferredFontForTextStyle:options:` and archiving.
 - `NSFontManager`: the selected font, trait, weight, size, family and face
   conversions over a table of families (in `AppKitPrivate`), available fonts
@@ -223,17 +226,24 @@ What the library must keep to:
   notifications and delegate calls, exclusion paths, line fragments from a
   CoreText typesetter, bounding rects, hit testing and drawing, and the
   typesetter, attachment scaling, screen font and hyphenation settings.
-  `NSTypesetter` and `NSATSTypesetter` keep their settings and the shared
-  typesetter; the layout manager lays the text out.
+  `NSTypesetter` and `NSATSTypesetter`: settings, the shared typesetter,
+  paragraph-at-a-time layout with CoreText line breaks, tab stops, control
+  character actions and the glyph storage calls handed to the layout manager.
 - TextKit 2: `NSTextRange`, `NSTextContentManager`, `NSTextContentStorage`,
   `NSTextLayoutManager` and `NSTextViewportLayoutController`, with locations as
   offsets into the text storage and layout done by a TextKit 1 layout manager
-  that the TextKit 2 one keeps.
+  that the TextKit 2 one keeps; text elements and paragraphs, layout and line
+  fragments, selections, selection navigation and the attachment view
+  provider registry.
 - `NSText`, `NSTextView`: editing, selection, movement and deletion commands,
   mouse selection, typing attributes, notifications and drawing; undo with
   coalesced typing, several selected ranges, marked text and the text input
   client methods, link and attachment clicks, paging by the visible height,
-  the ruler and font panel hooks as state, and the spelling commands.
+  the ruler and font panel hooks as state, and the spelling commands; the
+  kerning, ligature, baseline, outline, script and underline commands, word
+  completion, the pasteboard and drag types under their older names, reading
+  and writing the selection, smart insertion and deletion, text checking
+  marks, highlights, RTF and RTFD in and out, and the text view factories.
   Selection and word logic are in `AppKitPrivate`.
 - The field editor: `NSWindow`'s `fieldEditor:forObject:` and
   `endEditingFor:`, `NSCell`'s edit and select methods and `NSControl`'s
@@ -243,8 +253,9 @@ What the library must keep to:
 - `NSSpellChecker`: checking, guesses, completions, ignored and learned
   words against the system word list `/usr/share/dict/words` (in
   `AppKitPrivate`), and the spelling and substitutions panels as hidden
-  panels. Grammar checking and text checking results are not written;
-  `NSTextCheckingController` keeps its client and checks nothing.
+  panels; spelling and orthography checking results, answered at once or
+  later on another thread, and candidates from the guesses. Grammar is not
+  checked; `NSTextCheckingController` keeps its client and checks nothing.
 - `NSCell`, `NSActionCell`, `NSButtonCell`, `NSTextFieldCell`: values and their
   conversions between text and numbers (grouped digits as a control shows
   them), formatter hooks, the state and its next state with the mixed state,
@@ -572,13 +583,11 @@ events come only from programs, never from devices. In `NSResponder`: error
 presentation. Haptic feedback is felt only through a platform sink, and the
 glass effect container is a placeholder. In `NSImage`:
 the pictures of the standard named images. In `NSFont`: metrics
-other than the system face, Helvetica and Menlo. In the text system, the
-members of the text, font, TextKit 2, spelling and search field classes that
-are still placeholders (about 590): among them TextKit 2 layout fragments and
-rendering attributes, text lists, blocks and tables, glyph info, font
-collections and asset requests, token fields, the writing tools coordinator,
-text alternatives and previews, and the glyph generation and typesetting
-entry points of `NSTypesetter`. In the controls: the
+other than the system face, Helvetica and Menlo. In the text system:
+grammar checking, the find, spacing, link, list and table panels, dragging
+the selection and its drag image, Quick Look items, speaking, Writing Tools,
+system font widths, vertical fonts, and text highlights drawn as backgrounds;
+the members for these are in place and do nothing or give empty answers. In the controls: the
 convenience constructors that size a field to its text do not (frames stay
 zero), attributed strings in the field editor,
 `setCellClass:`, `NSColorSpaceName` constants other than the RGB and white

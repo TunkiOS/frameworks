@@ -4,6 +4,7 @@
 NS_ASSUME_NONNULL_BEGIN
 
 @protocol NSTextStorageDelegate;
+@protocol NSTextStorageObserving;
 
 /// The text of a text system: a mutable attributed string that tells its
 /// layout managers, its delegate and observers when it changes. Changes made
@@ -47,6 +48,21 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)addLayoutManager:(NSLayoutManager *)aLayoutManager;
 /// Removes a layout manager.
 - (void)removeLayoutManager:(NSLayoutManager *)aLayoutManager;
+
+/// The object that hears of editing besides the layout managers, not retained.
+@property(weak, nullable) id<NSTextStorageObserving> textStorageObserver API_UNAVAILABLE(macCatalyst);
+/// Copies of the runs of equal attributes; setting it changes nothing.
+@property(copy) NSArray<NSTextStorage *> * _Nonnull attributeRuns API_UNAVAILABLE(macCatalyst);
+/// Copies of the paragraphs; setting it changes nothing.
+@property(copy) NSArray<NSTextStorage *> * _Nonnull paragraphs API_UNAVAILABLE(macCatalyst);
+/// Copies of the words, without the spaces and punctuation between them; setting it changes nothing.
+@property(copy) NSArray<NSTextStorage *> * _Nonnull words API_UNAVAILABLE(macCatalyst);
+/// Copies of the characters; setting it changes nothing.
+@property(copy) NSArray<NSTextStorage *> * _Nonnull characters API_UNAVAILABLE(macCatalyst);
+/// The font of the first character; setting it sets the font of the whole text.
+@property(strong, nullable) NSFont *font API_UNAVAILABLE(macCatalyst);
+/// The color of the first character; setting it sets the color of the whole text.
+@property(strong, nullable) NSColor *foregroundColor API_UNAVAILABLE(macCatalyst);
 
 @end
 

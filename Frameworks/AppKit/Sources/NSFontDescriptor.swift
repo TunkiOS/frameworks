@@ -66,6 +66,10 @@ extension NSFontDescriptor {
         NSFontDescriptor(fontAttributes: attributes)
     }
 
+    @objc(preferredFontDescriptorForTextStyle:options:) class func preferredFontDescriptor(forTextStyle style: NSFont.TextStyle, options: [NSFont.TextStyleOptionKey: Any] = [:]) -> NSFontDescriptor {
+        NSFont.preferredFont(forTextStyle: style, options: options).fontDescriptor
+    }
+
     /// A descriptor for the named font at the size.
     @objc(fontDescriptorWithName:size:) class func fontDescriptor(withName fontName: String, size: CGFloat) -> NSFontDescriptor {
         NSFontDescriptor(fontAttributes: [nameKey: fontName, sizeKey: NSNumber(value: Double(size))])

@@ -174,6 +174,10 @@ extension NSFont {
     private var pointSizeValue: CGFloat = 13
     @nonobjc private var faceValue: Face = systemFace(index: 3)
     private var descriptorValue: NSFontDescriptor?
+    /// The six numbers of a matrix the font was made with, other than a plain scale.
+    private var matrixValue: NSMutableData?
+    /// The six numbers of the plain matrix, made when first asked for.
+    private var plainMatrix: NSMutableData?
 
     @nonobjc private static func make(_ spec: FontSpec) -> NSFont {
         let font = NSFont()
@@ -243,10 +247,135 @@ extension NSFont {
     @objc(toolTipsFontOfSize:) class func toolTipsFont(ofSize fontSize: CGFloat) -> NSFont { system(sized(fontSize, default: 11), weight: 0) }
     /// The font of the contents of controls, twelve points by default.
     @objc(controlContentFontOfSize:) class func controlContentFont(ofSize fontSize: CGFloat) -> NSFont { system(sized(fontSize, default: 12), weight: 0) }
-    /// Helvetica, twelve points by default.
-    @objc(userFontOfSize:) class func userFont(ofSize fontSize: CGFloat) -> NSFont? { NSFont.font(withName: "Helvetica", size: sized(fontSize, default: 12)) }
-    /// Menlo, eleven points by default.
-    @objc(userFixedPitchFontOfSize:) class func userFixedPitchFont(ofSize fontSize: CGFloat) -> NSFont? { NSFont.font(withName: "Menlo-Regular", size: sized(fontSize, default: 11)) }
+    /// The font chosen with setUserFont:, else Helvetica, twelve points by default.
+    @objc(userFontOfSize:) class func userFont(ofSize fontSize: CGFloat) -> NSFont? {
+        chosenFont(userFontKeys, size: fontSize) ?? NSFont.font(withName: "Helvetica", size: sized(fontSize, default: 12))
+    }
+    /// The font chosen with setUserFixedPitchFont:, else Menlo, eleven points by default.
+    @objc(userFixedPitchFontOfSize:) class func userFixedPitchFont(ofSize fontSize: CGFloat) -> NSFont? {
+        chosenFont(userFixedPitchFontKeys, size: fontSize) ?? NSFont.font(withName: "Menlo-Regular", size: sized(fontSize, default: 11))
+    }
+
+    /// The defaults keys of the user's chosen font and its size, and of the fixed-width one.
+    private static let userFontKeys = (name: "NSFont", size: "NSFontSize")
+    private static let userFixedPitchFontKeys = (name: "NSFixedPitchFont", size: "NSFixedPitchFontSize")
+
+    /// The chosen font kept in the defaults under the keys, at the size or the kept one, if it is a known font.
+    @nonobjc private static func chosenFont(_ keys: (name: String, size: String), size fontSize: CGFloat) -> NSFont? {
+        let defaults = UserDefaults.standard
+        guard let name = defaults.string(forKey: keys.name) else { return nil }
+        let kept = CGFloat(defaults.double(forKey: keys.size))
+        return NSFont.font(withName: name, size: fontSize > 0 ? fontSize : kept)
+    }
+
+    /// Keeps the font's name and size in the defaults under the keys, or removes them.
+    @nonobjc private static func choose(_ font: NSFont?, _ keys: (name: String, size: String)) {
+        let defaults = UserDefaults.standard
+        if let font {
+            defaults.set(font.fontName, forKey: keys.name)
+            defaults.set(Double(font.pointSize), forKey: keys.size)
+        } else {
+            defaults.removeObject(forKey: keys.name)
+            defaults.removeObject(forKey: keys.size)
+        }
+    }
+
+    /// QUIRK: the font is kept in the application's defaults as NSFont and NSFontSize; observed on macOS 27.0.1, pinned by FontMoreTests.
+    @objc(setUserFont:) class func setUser(_ font: NSFont?) { choose(font, userFontKeys) }
+
+    /// QUIRK: the font is kept in the application's defaults as NSFixedPitchFont and NSFixedPitchFontSize; observed on macOS 27.0.1,
+    /// pinned by FontMoreTests.
+    @objc(setUserFixedPitchFont:) class func setUserFixedPitch(_ font: NSFont?) { choose(font, userFixedPitchFontKeys) }
+
+    @objc(systemFontOfSize:weight:width:) class func systemFont(ofSize fontSize: CGFloat, weight: NSFont.Weight, width: NSFont.Width) -> NSFont {
+        system(fontSize, weight: weight.rawValue)
+    }
+
+    /// The body of fontWithName:matrix: (TextFactories.m).
+    @objc(_compatFontWithName:matrix:) private class func font(withName fontName: String, matrix fontMatrix: UnsafePointer<CGFloat>) -> NSFont? {
+        let numbers = Array(UnsafeBufferPointer(start: fontMatrix, count: 6))
+        let scaleOnly = numbers[0] == numbers[3] && numbers[1] == 0 && numbers[2] == 0 && numbers[4] == 0 && numbers[5] == 0
+        let size = abs(numbers[3]) > 0 ? abs(numbers[3]) : abs(numbers[0])
+        guard size > 0, let font = NSFont.font(withName: fontName, size: size) else { return nil }
+        if !scaleOnly { font.matrixValue = numbers.withUnsafeBytes { NSMutableData(bytes: $0.baseAddress!, length: $0.count) } }
+        return font
+    }
+
+    /// The matrix of a font made with one other than a plain scale, divided by the size, for CoreText.
+    @nonobjc final var unitTextMatrix: CGAffineTransform? {
+        guard let matrixValue else { return nil }
+        let m = matrixValue.bytes.assumingMemoryBound(to: CGFloat.self)
+        let size = pointSizeValue
+        return CGAffineTransform(a: m[0] / size, b: m[1] / size, c: m[2] / size, d: m[3] / size, tx: m[4] / size, ty: m[5] / size)
+    }
+
+    @objc var matrix: UnsafePointer<CGFloat> {
+        if let matrixValue { return UnsafePointer(matrixValue.bytes.assumingMemoryBound(to: CGFloat.self)) }
+        if plainMatrix == nil {
+            let numbers: [CGFloat] = [pointSizeValue, 0, 0, pointSizeValue, 0, 0]
+            plainMatrix = numbers.withUnsafeBytes { NSMutableData(bytes: $0.baseAddress!, length: $0.count) }
+        }
+        return UnsafePointer(plainMatrix!.bytes.assumingMemoryBound(to: CGFloat.self))
+    }
+
+    /// QUIRK: a font made at a size, or with a matrix that only scales, has the identity; observed on macOS 27.0.1, pinned by FontMoreTests.
+    @objc var textTransform: AffineTransform {
+        guard let matrixValue else { return AffineTransform() }
+        let m = matrixValue.bytes.assumingMemoryBound(to: CGFloat.self)
+        return AffineTransform(m11: m[0], m12: m[1], m21: m[2], m22: m[3], tX: m[4], tY: m[5])
+    }
+
+    @objc var numberOfGlyphs: UInt { UInt(CTFontGetGlyphCount(coreTextFont(self))) }
+
+    @objc var mostCompatibleStringEncoding: UInt {
+        UInt(CFStringConvertEncodingToNSStringEncoding(CTFontGetStringEncoding(coreTextFont(self))))
+    }
+
+    @objc(boundingRectForCGGlyph:) func boundingRect(forCGGlyph glyph: CGGlyph) -> NSRect {
+        var index = glyph
+        return CTFontGetBoundingRectsForGlyphs(coreTextFont(self), .default, &index, nil, 1)
+    }
+
+    @objc(advancementForCGGlyph:) func advancement(forCGGlyph glyph: CGGlyph) -> NSSize {
+        var index = glyph
+        var advance = CGSize.zero
+        CTFontGetAdvancesForGlyphs(coreTextFont(self), .default, &index, &advance, 1)
+        return advance
+    }
+
+    @objc(getBoundingRects:forCGGlyphs:count:) func getBoundingRects(_ bounds: NSRectArray, forCGGlyphs glyphs: UnsafePointer<CGGlyph>, count glyphCount: UInt) {
+        CTFontGetBoundingRectsForGlyphs(coreTextFont(self), .default, glyphs, bounds, Int(glyphCount))
+    }
+
+    @objc(getAdvancements:forCGGlyphs:count:) func getAdvancements(_ advancements: NSSizeArray, forCGGlyphs glyphs: UnsafePointer<CGGlyph>, count glyphCount: UInt) {
+        CTFontGetAdvancesForGlyphs(coreTextFont(self), .default, glyphs, advancements, Int(glyphCount))
+    }
+
+    /// QUIRK: a horizontal font's vertical font is an equal font, itself not vertical; observed on macOS 27.0.1 with Helvetica,
+    /// pinned by FontMoreTests.
+    @objc(verticalFont) var vertical: NSFont { self }
+
+    @objc(vertical) var isVertical: Bool { @objc(isVertical) get { false } }
+
+    @objc(glyphWithName:) func glyph(withName name: String) -> NSGlyph {
+        NSGlyph(CTFontGetGlyphWithName(coreTextFont(self), name as CFString))
+    }
+
+    @objc(getBoundingRects:forGlyphs:count:) func getBoundingRects(_ bounds: NSRectArray, forGlyphs glyphs: UnsafePointer<NSGlyph>, count glyphCount: UInt) {
+        let indexes = (0..<Int(glyphCount)).map { CGGlyph(truncatingIfNeeded: glyphs[$0]) }
+        getBoundingRects(bounds, forCGGlyphs: indexes, count: glyphCount)
+    }
+
+    @objc(getAdvancements:forGlyphs:count:) func getAdvancements(_ advancements: NSSizeArray, forGlyphs glyphs: UnsafePointer<NSGlyph>, count glyphCount: UInt) {
+        let indexes = (0..<Int(glyphCount)).map { CGGlyph(truncatingIfNeeded: glyphs[$0]) }
+        getAdvancements(advancements, forCGGlyphs: indexes, count: glyphCount)
+    }
+
+    @objc(getAdvancements:forPackedGlyphs:length:) func getAdvancements(_ advancements: NSSizeArray, forPackedGlyphs packedGlyphs: UnsafeRawPointer, length: UInt) {
+        let count = Int(length) / 2
+        let indexes = (0..<count).map { packedGlyphs.loadUnaligned(fromByteOffset: $0 * 2, as: UInt16.self) }
+        getAdvancements(advancements, forCGGlyphs: indexes, count: UInt(count))
+    }
 
     /// Makes an empty font for the factories to fill in; not offered in the header.
     @objc override init() { super.init() }

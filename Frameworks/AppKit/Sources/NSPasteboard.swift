@@ -253,12 +253,15 @@ extension NSPasteboard {
         return count
     }
 
-    /// Adds types, with no data yet, to the first item.
+    /// Adds types, with no data yet, to the first item, each under the name its data is kept by.
     @objc(addTypes:owner:) func addTypes(_ newTypes: [NSPasteboard.PasteboardType], owner newOwner: Any?) -> Int {
         if state.contents.items.isEmpty { state.contents.items.append(PasteboardContents.Item()) }
         let item = state.contents.items[0]
         if let newOwner { state.owner = newOwner as AnyObject }
-        for type in newTypes where !item.types.contains(type.rawValue) { item.set(nil, forType: type.rawValue) }
+        for type in newTypes {
+            let name = PasteboardContents.canonical(type.rawValue)
+            if !item.types.contains(name) { item.set(nil, forType: name) }
+        }
         state.wrappers[ObjectIdentifier(item)]?.contentsItem = item
         return state.contents.changeCount
     }

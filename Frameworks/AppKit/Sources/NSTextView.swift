@@ -82,6 +82,8 @@ extension NSTextView {
     private var fieldForcesEnd = false
     /// A field editor of a secure text field: it shows bullets and gives nothing to the pasteboard.
     private var secureEntry = false
+    /// The settings and state of the commands and services in NSTextViewCommands.swift.
+    @nonobjc final let commandState = TextViewCommandState()
 
     /// A text view with a text system of its own: a storage, a layout manager and a container as wide as the view, whose width follows it.
     @objc(initWithFrame:) public override init(frame frameRect: NSRect) {
@@ -1117,8 +1119,10 @@ extension NSTextView {
         set { adaptiveColors = newValue }
     }
 
-    /// Plain text, the one type pasting reads.
-    @objc var readablePasteboardTypes: [NSPasteboard.PasteboardType] { [.string] }
+    /// The types pasting and dropping can read: rich text, attachments, web text and links, plain text, files, colors, fonts and rulers.
+    /// QUIRK: the types are listed under their older names (NSStringPboardType and the like), the same for rich and plain
+    /// text; observed on macOS 27.0.1, pinned by TextViewCommandTests.
+    @objc var readablePasteboardTypes: [NSPasteboard.PasteboardType] { TextViewPasteboardTypes.readable }
 
     /// An empty-framed scroll view with a vertical scroller, holding a text view that resizes with it.
     /// QUIRK: the scroll view's frame is zero and the text view's autoresizing mask is width and height; observed on

@@ -12,6 +12,7 @@ extension NSTextFieldCell {
     private var fieldBezelStyle = NSTextField.BezelStyle.squareBezel
     private var fieldAttributedPlaceholder: NSAttributedString?
     private var fieldInputLocales: [String]?
+    private var fieldMarkedTextNotices = false
 
     /// Makes a cell holding "Field": a text cell that cannot be edited or selected.
     /// QUIRK: a plain text field cell holds the string "Field"; observed on macOS 27.0.1, pinned by TextFieldTests.
@@ -45,6 +46,8 @@ extension NSTextFieldCell {
         get { fieldDrawsBackground }
         set { fieldDrawsBackground = newValue }
     }
+    @objc(setWantsNotificationForMarkedText:) func setWantsNotificationForMarkedText(_ flag: Bool) { fieldMarkedTextNotices = flag }
+
     /// The placeholder.
     @objc var placeholderString: String? {
         get { fieldPlaceholder }

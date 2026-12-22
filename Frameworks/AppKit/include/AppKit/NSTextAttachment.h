@@ -32,6 +32,10 @@ NS_SWIFT_UI_ACTOR
 @property (strong, nullable) id<NSTextAttachmentCell> attachmentCell;
 /// The space beside the attachment on its line.
 @property CGFloat lineLayoutPadding;
+/// The view provider class registered for the file type; nil when none is.
++ (nullable Class)textAttachmentViewProviderClassForFileType:(NSString *)fileType API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), visionos(1.0)) API_UNAVAILABLE(watchos);
+/// Registers the view provider class for attachments of the file type, in place of any registered before.
++ (void)registerTextAttachmentViewProviderClass:(Class)textAttachmentViewProviderClass forFileType:(NSString *)fileType API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), visionos(1.0)) API_UNAVAILABLE(watchos);
 /// Whether a view may stand in for the attachment.
 @property BOOL allowsTextAttachmentView;
 /// Whether a view stands in for the attachment.

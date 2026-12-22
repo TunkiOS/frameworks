@@ -27,6 +27,11 @@ extension NSSpellChecker {
     private var identifiesLanguages = true
     private var madeSpellingPanel: NSPanel?
     private var madeSubstitutionsPanel: NSPanel?
+    private var accessory: NSView?
+    private var substitutionsAccessory: NSViewController?
+    private var wordField = ""
+    /// The number of the last checking or candidates request.
+    private var lastSequenceNumber = 0
 
     /// A panel that is never shown: the spelling and substitutions panels have no controls here.
     @nonobjc private static func hiddenPanel(_ title: String) -> NSPanel {
@@ -190,6 +195,144 @@ extension NSSpellChecker {
         guard englishLanguages.contains(language) else { return false }
         checkedLanguage = language
         return true
+    }
+
+    // MARK: Text checking
+
+    /// No grammar checking is done here.
+    /// QUIRK: the system found no problem in "This are a test." either; observed on macOS 27.0.1, pinned by SpellCheckerMoreTests.
+    @objc(checkGrammarOfString:startingAt:language:wrap:inSpellDocumentWithTag:details:)
+    func checkGrammar(of stringToCheck: String, startingAt startingOffset: Int, language: String?, wrap wrapFlag: Bool,
+                      inSpellDocumentWithTag tag: Int, details: AutoreleasingUnsafeMutablePointer<NSArray?>?) -> NSRange {
+        details?.pointee = nil
+        return NSRange(location: NSNotFound, length: 0)
+    }
+
+    @objc(checkString:range:types:options:inSpellDocumentWithTag:orthography:wordCount:)
+    func check(_ stringToCheck: String, range: NSRange, types checkingTypes: NSTextCheckingTypes, options: [NSSpellChecker.OptionKey: Any]? = nil,
+               inSpellDocumentWithTag tag: Int, orthography: AutoreleasingUnsafeMutablePointer<NSOrthography?>?, wordCount: UnsafeMutablePointer<Int>?) -> [NSTextCheckingResult] {
+        let text = stringToCheck as NSString
+        guard range.location != NSNotFound, NSMaxRange(range) <= text.length else { return [] }
+        let found = NSOrthography.defaultOrthography(forLanguage: checkedLanguage)
+        orthography?.pointee = found
+        let checked = text.substring(to: NSMaxRange(range))
+        wordCount?.pointee = countWords(in: text.substring(with: range), language: nil)
+        var results: [NSTextCheckingResult] = []
+        if checkingTypes & NSTextCheckingResult.CheckingType.orthography.rawValue != 0 {
+            results.append(NSTextCheckingResult.orthographyCheckingResult(range: range, orthography: found))
+        }
+        if checkingTypes & NSTextCheckingResult.CheckingType.spelling.rawValue != 0 {
+            var start = range.location
+            while start < NSMaxRange(range) {
+                let word = checkSpelling(of: checked, startingAt: start, language: nil, wrap: false, inSpellDocumentWithTag: tag, wordCount: nil)
+                guard word.location != NSNotFound, word.length > 0, word.location >= start else { break }
+                results.append(NSTextCheckingResult.spellCheckingResult(range: word))
+                start = NSMaxRange(word)
+            }
+        }
+        return results
+    }
+
+    /// The number of the next request.
+    @nonobjc private final func nextSequenceNumber() -> Int {
+        lastSequenceNumber += 1
+        return lastSequenceNumber
+    }
+
+    /// QUIRK: the handler is called on a thread other than the main one; observed on macOS 27.0.1, pinned by SpellCheckerMoreTests.
+    @objc(requestCheckingOfString:range:types:options:inSpellDocumentWithTag:completionHandler:)
+    func requestChecking(of stringToCheck: String, range: NSRange, types checkingTypes: NSTextCheckingTypes, options: [NSSpellChecker.OptionKey: Any]? = nil,
+                         inSpellDocumentWithTag tag: Int, completionHandler: ((Int, [NSTextCheckingResult], NSOrthography, Int) -> Void)? = nil) -> Int {
+        let number = nextSequenceNumber()
+        var orthography: NSOrthography?
+        var words = 0
+        let results = check(stringToCheck, range: range, types: checkingTypes, options: options, inSpellDocumentWithTag: tag, orthography: &orthography, wordCount: &words)
+        let found = orthography ?? NSOrthography.defaultOrthography(forLanguage: checkedLanguage)
+        if let completionHandler {
+            DispatchQueue.global().async { completionHandler(number, results, found, words) }
+        }
+        return number
+    }
+
+    @objc(requestCandidatesForSelectedRange:inString:types:options:inSpellDocumentWithTag:completionHandler:)
+    func requestCandidates(forSelectedRange selectedRange: NSRange, in stringToCheck: String, types checkingTypes: NSTextCheckingTypes,
+                           options: [NSSpellChecker.OptionKey: Any]? = nil, inSpellDocumentWithTag tag: Int,
+                           completionHandler: ((Int, [NSTextCheckingResult]) -> Void)? = nil) -> Int {
+        let number = nextSequenceNumber()
+        let units = Array(stringToCheck.utf16)
+        var candidates: [NSTextCheckingResult] = []
+        if selectedRange.location != NSNotFound, selectedRange.location <= units.count {
+            var start = selectedRange.location
+            while start > 0, let scalar = Unicode.Scalar(units[start - 1]), CharacterSet.letters.contains(scalar) { start -= 1 }
+            let word = NSRange(location: start, length: selectedRange.location - start)
+            if word.length > 0 {
+                let guesses = guesses(forWordRange: word, in: stringToCheck, language: nil, inSpellDocumentWithTag: tag) ?? []
+                candidates = guesses.map { NSTextCheckingResult.correctionCheckingResult(range: word, replacementString: $0) }
+            }
+        }
+        if let completionHandler {
+            DispatchQueue.global().async { completionHandler(number, candidates) }
+        }
+        return number
+    }
+
+    @objc(menuForResult:string:options:atLocation:inView:)
+    func menu(for result: NSTextCheckingResult, string checkedString: String, options: [NSSpellChecker.OptionKey: Any]? = nil, atLocation location: NSPoint, in view: NSView) -> NSMenu? { nil }
+
+    @objc(userQuotesArrayForLanguage:) func userQuotesArray(forLanguage language: String) -> [String] { ["\u{201C}", "\u{201D}", "\u{2018}", "\u{2019}"] }
+
+    @objc var userReplacementsDictionary: [String: String] { [:] }
+
+    @objc(updateSpellingPanelWithGrammarString:detail:) func updateSpellingPanel(withGrammarString string: String, detail: [String: Any]) {}
+
+    @objc var accessoryView: NSView? {
+        get { accessory }
+        set { accessory = newValue }
+    }
+
+    @objc var substitutionsPanelAccessoryViewController: NSViewController? {
+        get { substitutionsAccessory }
+        set { substitutionsAccessory = newValue }
+    }
+
+    @objc func updatePanels() {}
+
+    @objc(ignoreGrammarRange:inSentence:inSpellDocumentWithTag:) func ignoreGrammarRange(_ grammarRange: NSRange, inSentence sentence: String, inSpellDocumentWithTag tag: Int) {}
+
+    /// QUIRK: no language is given for a word; observed on macOS 27.0.1, pinned by SpellCheckerMoreTests.
+    @objc(languageForWordRange:inString:orthography:) func language(forWordRange range: NSRange, in string: String, orthography: NSOrthography?) -> String? { nil }
+
+    @objc(recordResponse:toCorrection:forWord:language:inSpellDocumentWithTag:)
+    func record(_ response: NSSpellChecker.CorrectionResponse, toCorrection correction: String, forWord word: String, language: String?, inSpellDocumentWithTag tag: Int) {}
+
+    @objc(showInlinePredictionForCandidates:client:) func showInlinePrediction(forCandidates candidates: [NSTextCheckingResult], client: any NSTextInputClient) {}
+
+    @objc(preventsAutocorrectionBeforeString:language:) func preventsAutocorrection(before string: String, language: String?) -> Bool { false }
+
+    /// QUIRK: a space goes before ".", ",", ";", ":", "!", "?" and closing brackets and quotes, not before letters; observed on macOS 27.0.1
+    /// for "." and "b", pinned by SpellCheckerMoreTests.
+    @objc(deletesAutospaceBetweenString:andString:language:)
+    func deletesAutospaceBetweenString(_ precedingString: String, andString followingString: String, language: String?) -> Bool {
+        guard let first = followingString.unicodeScalars.first else { return false }
+        return ".,;:!?)]}\u{201D}\u{2019}".unicodeScalars.contains(first)
+    }
+
+    @objc(setWordFieldStringValue:) func setWordFieldStringValue(_ string: String) { wordField = string }
+
+    /// A user setting that is on when it is not set.
+    @nonobjc private static func userSettingOn(_ key: String) -> Bool { UserDefaults.standard.object(forKey: key) as? Bool ?? true }
+
+    @objc(automaticCapitalizationEnabled) class var isAutomaticCapitalizationEnabled: Bool {
+        @objc(isAutomaticCapitalizationEnabled) get { userSettingOn("NSAutomaticCapitalizationEnabled") }
+    }
+    @objc(automaticPeriodSubstitutionEnabled) class var isAutomaticPeriodSubstitutionEnabled: Bool {
+        @objc(isAutomaticPeriodSubstitutionEnabled) get { userSettingOn("NSAutomaticPeriodSubstitutionEnabled") }
+    }
+    @objc(automaticTextCompletionEnabled) class var isAutomaticTextCompletionEnabled: Bool {
+        @objc(isAutomaticTextCompletionEnabled) get { userSettingOn("NSAutomaticTextCompletionEnabled") }
+    }
+    @objc(automaticInlinePredictionEnabled) class var isAutomaticInlinePredictionEnabled: Bool {
+        @objc(isAutomaticInlinePredictionEnabled) get { userSettingOn("NSAutomaticInlinePredictionEnabled") }
     }
 }
 #endif

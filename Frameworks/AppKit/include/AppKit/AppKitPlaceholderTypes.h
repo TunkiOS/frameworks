@@ -113,8 +113,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSFilePromiseReceiver;
 @class NSFileWrapper;
 @class NSFont;
-@class NSFontAssetRequest;
-@class NSFontCollection;
 @class NSFontDescriptor;
 @class NSFontManager;
 @class NSFontPanel;
@@ -122,8 +120,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSFormatter;
 @class NSGestureRecognizer;
 @class NSGlassEffectContainerView;
-@class NSGlyphGenerator;
-@class NSGlyphInfo;
 @class NSGraphicsContext;
 @class NSGridCell;
 @class NSGridColumn;
@@ -157,7 +153,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSMutableArray;
 @class NSMutableData;
 @class NSMutableDictionary;
-@class NSMutableFontCollection;
 @class NSMutableIndexSet;
 @class NSMutableSet;
 @class NSNib;
@@ -242,7 +237,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSTableViewDiffableDataSource;
 @class NSTableViewRowAction;
 @class NSText;
-@class NSTextAlternatives;
 @class NSTextAttachment;
 @class NSTextAttachmentCell;
 @class NSTextAttachmentViewProvider;
@@ -259,12 +253,10 @@ NS_ASSUME_NONNULL_BEGIN
 @class NSTextLayoutManager;
 @class NSTextLineFragment;
 @class NSTextList;
-@class NSTextListElement;
 @class NSTextParagraph;
 @class NSTextPreview;
 @class NSTextRange;
 @class NSTextSelection;
-@class NSTextSelectionManager;
 @class NSTextSelectionNavigation;
 @class NSTextStorage;
 @class NSTextTable;
@@ -3132,12 +3124,6 @@ enum __attribute__((enum_extensibility(open))) NSTextSelectionMode : NSInteger;
 
 typedef enum NSTextSelectionMode NSTextSelectionMode;
 
-enum __attribute__((swift_name("NSTextSelectionManager.Mode"))) NSTextSelectionMode : NSInteger {
- NSTextSelectionModeEditable ,
- NSTextSelectionModeSelectable ,
- NSTextSelectionModeNonInteractive
-};
-
 enum : NSInteger {
  NSStringDrawingOptionsResolvesNaturalAlignmentWithBaseWritingDirection = 512,
  NSStringDrawingDisableScreenFontSubstitution = 4,
@@ -3549,64 +3535,24 @@ enum __attribute__((enum_extensibility(open))) NSWritingToolsCoordinatorTextUpda
 
 typedef enum NSWritingToolsCoordinatorTextUpdateReason NSWritingToolsCoordinatorTextUpdateReason;
 
-enum __attribute__((swift_name("NSWritingToolsCoordinator.TextUpdateReason"))) NSWritingToolsCoordinatorTextUpdateReason : NSInteger {
- NSWritingToolsCoordinatorTextUpdateReasonTyping ,
- NSWritingToolsCoordinatorTextUpdateReasonUndoRedo
-};
-
 enum __attribute__((enum_extensibility(open))) NSWritingToolsCoordinatorState : NSInteger;
 
 typedef enum NSWritingToolsCoordinatorState NSWritingToolsCoordinatorState;
-
-enum __attribute__((swift_name("NSWritingToolsCoordinator.State"))) NSWritingToolsCoordinatorState : NSInteger {
- NSWritingToolsCoordinatorStateInactive ,
- NSWritingToolsCoordinatorStateNoninteractive ,
- NSWritingToolsCoordinatorStateInteractiveResting ,
- NSWritingToolsCoordinatorStateInteractiveStreaming
-};
 
 enum __attribute__((enum_extensibility(open))) NSWritingToolsCoordinatorTextReplacementReason : NSInteger;
 
 typedef enum NSWritingToolsCoordinatorTextReplacementReason NSWritingToolsCoordinatorTextReplacementReason;
 
-enum __attribute__((swift_name("NSWritingToolsCoordinator.TextReplacementReason"))) NSWritingToolsCoordinatorTextReplacementReason : NSInteger {
- NSWritingToolsCoordinatorTextReplacementReasonInteractive ,
- NSWritingToolsCoordinatorTextReplacementReasonNoninteractive ,
- NSWritingToolsCoordinatorTextReplacementReasonAccepted = 2,
- NSWritingToolsCoordinatorTextReplacementReasonRejected = 3,
- NSWritingToolsCoordinatorTextReplacementReasonTemporary = 4
-};
-
 enum __attribute__((enum_extensibility(open))) NSWritingToolsCoordinatorContextScope : NSInteger;
 
 typedef enum NSWritingToolsCoordinatorContextScope NSWritingToolsCoordinatorContextScope;
-
-enum __attribute__((swift_name("NSWritingToolsCoordinator.ContextScope"))) NSWritingToolsCoordinatorContextScope : NSInteger {
- NSWritingToolsCoordinatorContextScopeUserSelection ,
- NSWritingToolsCoordinatorContextScopeFullDocument ,
- NSWritingToolsCoordinatorContextScopeVisibleArea
-};
 
 enum __attribute__((enum_extensibility(open))) NSWritingToolsCoordinatorTextAnimation : NSInteger;
 
 typedef enum NSWritingToolsCoordinatorTextAnimation NSWritingToolsCoordinatorTextAnimation;
 
-enum __attribute__((swift_name("NSWritingToolsCoordinator.TextAnimation"))) NSWritingToolsCoordinatorTextAnimation : NSInteger {
- NSWritingToolsCoordinatorTextAnimationAnticipate ,
- NSWritingToolsCoordinatorTextAnimationRemove ,
- NSWritingToolsCoordinatorTextAnimationInsert ,
- NSWritingToolsCoordinatorTextAnimationAnticipateInactive = 8,
- NSWritingToolsCoordinatorTextAnimationTranslate = 9,
- NSWritingToolsCoordinatorTextAnimationIndicateGrammar = 10
-};
-
 enum __attribute__((enum_extensibility(open))) NSWritingToolsCoordinatorTextDecoration : NSInteger;
 
 typedef enum NSWritingToolsCoordinatorTextDecoration NSWritingToolsCoordinatorTextDecoration;
-
-enum __attribute__((swift_name("NSWritingToolsCoordinator.TextDecoration"))) NSWritingToolsCoordinatorTextDecoration : NSInteger {
- NSWritingToolsCoordinatorTextDecorationNone ,
- NSWritingToolsCoordinatorTextDecorationGrammarUnderline
-};
 
 NS_ASSUME_NONNULL_END

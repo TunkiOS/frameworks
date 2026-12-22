@@ -22,6 +22,9 @@ extension NSTextStorage {
     private var pendingMask = NSTextStorageEditActions(rawValue: 0)
     private var pendingRange = NSRange(location: NSNotFound, length: 0)
     private var pendingDelta = 0
+    private weak var observerObject: (any NSTextStorageObserving)?
+    /// Counts the processed editings, so caches built from the text know when they are stale.
+    @nonobjc final var revision = 0
 
     /// An empty text.
     @objc public override init() { super.init() }
@@ -126,9 +129,11 @@ extension NSTextStorage {
         delegate?.textStorage?(self, willProcessEditing: pendingMask, range: pendingRange, changeInLength: pendingDelta)
         if pendingRange.location != NSNotFound { fixFonts(in: NSIntersectionRange(pendingRange, NSRange(location: 0, length: contents.length))) }
         let (mask, range, delta) = (pendingMask, pendingRange, pendingDelta)
+        revision += 1
         for manager in managers {
             manager.processEditing(for: self, edited: mask, range: range, changeInLength: delta, invalidatedRange: range)
         }
+        textStorageObserver?.processEditing(for: self, edited: mask, range: range, changeInLength: delta, invalidatedRange: range)
         NotificationCenter.default.post(name: didProcess, object: self)
         delegate?.textStorage?(self, didProcessEditing: mask, range: range, changeInLength: delta)
         pendingMask = []
@@ -170,6 +175,96 @@ extension NSTextStorage {
     @objc(removeLayoutManager:) func removeLayoutManager(_ aLayoutManager: NSLayoutManager) {
         managers.removeAll { $0 === aLayoutManager }
         if aLayoutManager.textStorage === self { aLayoutManager.textStorage = nil }
+    }
+
+    // MARK: Observer and scripting
+
+    /// The observer.
+    @objc weak var textStorageObserver: (any NSTextStorageObserving)? {
+        get { observerObject }
+        set { observerObject = newValue }
+    }
+
+    /// Copies of the pieces of the text in the ranges.
+    @nonobjc private final func pieces(_ ranges: [NSRange]) -> [NSTextStorage] {
+        ranges.map { NSTextStorage(attributedString: contents.attributedSubstring(from: $0)) }
+    }
+
+    /// The runs of equal attributes.
+    /// QUIRK: setting this, `paragraphs`, `words` or `characters` leaves the text as it was; observed on macOS 27.0.1, pinned by TextKitMoreTests.
+    @objc var attributeRuns: [NSTextStorage] {
+        get {
+            var ranges: [NSRange] = []
+            var at = 0
+            while at < contents.length {
+                var run = NSRange()
+                _ = contents.attributes(at: at, longestEffectiveRange: &run, in: NSRange(location: at, length: contents.length - at))
+                ranges.append(run)
+                at = NSMaxRange(run)
+            }
+            return pieces(ranges)
+        }
+        set {}
+    }
+
+    /// The paragraphs, each with its separator.
+    @objc var paragraphs: [NSTextStorage] {
+        get {
+            let text = contents.string as NSString
+            var ranges: [NSRange] = []
+            var at = 0
+            while at < text.length {
+                let range = text.paragraphRange(for: NSRange(location: at, length: 0))
+                ranges.append(range)
+                at = NSMaxRange(range)
+            }
+            return pieces(ranges)
+        }
+        set {}
+    }
+
+    /// The words.
+    @objc var words: [NSTextStorage] {
+        get {
+            var ranges: [NSRange] = []
+            (contents.string as NSString).enumerateSubstrings(in: NSRange(location: 0, length: contents.length), options: [.byWords, .substringNotRequired]) { _, range, _, _ in
+                ranges.append(range)
+            }
+            return pieces(ranges)
+        }
+        set {}
+    }
+
+    /// The characters, one composed character each.
+    @objc var characters: [NSTextStorage] {
+        get {
+            var ranges: [NSRange] = []
+            (contents.string as NSString).enumerateSubstrings(in: NSRange(location: 0, length: contents.length), options: [.byComposedCharacterSequences, .substringNotRequired]) { _, range, _, _ in
+                ranges.append(range)
+            }
+            return pieces(ranges)
+        }
+        set {}
+    }
+
+    /// The first character's font.
+    @objc var font: NSFont? {
+        get { contents.length > 0 ? contents.attribute(.font, at: 0, effectiveRange: nil) as? NSFont : nil }
+        set {
+            guard contents.length > 0 else { return }
+            let all = NSRange(location: 0, length: contents.length)
+            if let newValue { addAttribute(.font, value: newValue, range: all) } else { removeAttribute(.font, range: all) }
+        }
+    }
+
+    /// The first character's color.
+    @objc var foregroundColor: NSColor? {
+        get { contents.length > 0 ? contents.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? NSColor : nil }
+        set {
+            guard contents.length > 0 else { return }
+            let all = NSRange(location: 0, length: contents.length)
+            if let newValue { addAttribute(.foregroundColor, value: newValue, range: all) } else { removeAttribute(.foregroundColor, range: all) }
+        }
     }
 }
 #endif

@@ -6,6 +6,11 @@
 @class NSTypesetter;
 @class NSTextView;
 @class NSFont;
+@class NSGlyphGenerator;
+@class NSRulerMarker;
+@class NSRulerView;
+@class NSTextBlock;
+@class NSCell;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -167,6 +172,144 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nullable, readonly, assign) NSTextView *firstTextView;
 /// The text view showing the start of the selection: the first container's.
 @property (nullable, readonly, assign) NSTextView *textViewForBeginningOfSelection;
+
+@end
+
+/// Glyphs one by one, the layout a typesetter records, temporary attributes,
+/// text blocks, rulers and the drawing of glyphs and their decorations.
+@interface NSLayoutManager (NSLayoutManagerGlyphsAndDrawing)
+/// Whether layout is cut short for text that would take too long; no to begin with.
+@property BOOL limitsLayoutForSuspiciousContents API_UNAVAILABLE(macCatalyst);
+/// Puts the glyphs, with their properties and characters, in place of the glyphs of the range.
+- (void)setGlyphs:(nonnull const CGGlyph *)glyphs properties:(nonnull const NSGlyphProperty *)props characterIndexes:(nonnull const NSUInteger *)charIndexes font:(nonnull NSFont *)aFont forGlyphRange:(NSRange)glyphRange API_UNAVAILABLE(macCatalyst);
+/// The glyph at the index, and whether the index is within the glyphs; 0 outside.
+- (CGGlyph)CGGlyphAtIndex:(NSUInteger)glyphIndex isValidIndex:(nullable BOOL *)isValidIndex API_UNAVAILABLE(macCatalyst);
+/// The glyph at the index: the font's glyph for its character unless one was set.
+- (CGGlyph)CGGlyphAtIndex:(NSUInteger)glyphIndex API_UNAVAILABLE(macCatalyst);
+/// The glyph's property: control character for tabs and line breaks, elastic for spaces, none otherwise.
+- (NSGlyphProperty)propertyForGlyphAtIndex:(NSUInteger)glyphIndex API_UNAVAILABLE(macCatalyst);
+/// Fills the buffers that are given with the glyphs of the range and returns how many there are.
+- (NSUInteger)getGlyphsInRange:(NSRange)glyphRange glyphs:(nullable CGGlyph *)glyphBuffer properties:(nullable NSGlyphProperty *)props characterIndexes:(nullable NSUInteger *)charIndexBuffer bidiLevels:(nullable unsigned char *)bidiLevelBuffer NS_SWIFT_NAME(getGlyphs(in:glyphs:properties:characterIndexes:bidiLevels:)) API_UNAVAILABLE(macCatalyst);
+/// Records that the glyphs are laid out in the container, until layout is dropped.
+- (void)setTextContainer:(nonnull NSTextContainer *)container forGlyphRange:(NSRange)glyphRange API_UNAVAILABLE(macCatalyst);
+/// Records the rectangles of the line of the glyphs, until layout is dropped.
+- (void)setLineFragmentRect:(NSRect)fragmentRect forGlyphRange:(NSRange)glyphRange usedRect:(NSRect)usedRect API_UNAVAILABLE(macCatalyst);
+/// Records the rectangles of the extra line, until layout is dropped.
+- (void)setExtraLineFragmentRect:(NSRect)fragmentRect usedRect:(NSRect)usedRect textContainer:(nonnull NSTextContainer *)container API_UNAVAILABLE(macCatalyst);
+/// Records where the glyphs start in their line, until layout is dropped.
+- (void)setLocation:(NSPoint)location forStartOfGlyphRange:(NSRange)glyphRange API_UNAVAILABLE(macCatalyst);
+/// Sets whether the glyph is left undrawn.
+- (void)setNotShownAttribute:(BOOL)flag forGlyphAtIndex:(NSUInteger)glyphIndex API_UNAVAILABLE(macCatalyst);
+/// Sets whether the glyph reaches outside its line's rectangle.
+- (void)setDrawsOutsideLineFragment:(BOOL)flag forGlyphAtIndex:(NSUInteger)glyphIndex API_UNAVAILABLE(macCatalyst);
+/// Sets the size the attachment glyphs of the range take.
+- (void)setAttachmentSize:(NSSize)attachmentSize forGlyphRange:(NSRange)glyphRange API_UNAVAILABLE(macCatalyst);
+/// Whether the glyph is left undrawn: yes for tabs and line breaks unless set.
+- (BOOL)notShownAttributeForGlyphAtIndex:(NSUInteger)glyphIndex NS_SWIFT_NAME(notShownAttribute(forGlyphAt:)) API_UNAVAILABLE(macCatalyst);
+/// Whether the glyph reaches outside its line's rectangle; no unless set.
+- (BOOL)drawsOutsideLineFragmentForGlyphAtIndex:(NSUInteger)glyphIndex NS_SWIFT_NAME(drawsOutsideLineFragment(forGlyphAt:)) API_UNAVAILABLE(macCatalyst);
+/// The size set for an attachment glyph; (-1, -1) when none was.
+- (NSSize)attachmentSizeForGlyphAtIndex:(NSUInteger)glyphIndex NS_SWIFT_NAME(attachmentSize(forGlyphAt:)) API_UNAVAILABLE(macCatalyst);
+/// The glyphs an ellipsis stands for in the glyph's line; none, at NSNotFound, as lines here are not truncated.
+- (NSRange)truncatedGlyphRangeInLineFragmentForGlyphAtIndex:(NSUInteger)glyphIndex NS_SWIFT_NAME(truncatedGlyphRange(inLineFragmentForGlyphAt:)) API_UNAVAILABLE(macCatalyst);
+/// The glyphs around the index up to a tab, a line break or the end of the line.
+- (NSRange)rangeOfNominallySpacedGlyphsContainingIndex:(NSUInteger)glyphIndex API_UNAVAILABLE(macCatalyst);
+/// How far through the glyph under the point the point is, from 0 to 1.
+- (CGFloat)fractionOfDistanceThroughGlyphForPoint:(NSPoint)point inTextContainer:(nonnull NSTextContainer *)container API_UNAVAILABLE(macCatalyst);
+/// The insertion points of the character's line, before each character and after the last, as positions in the container; returns how many.
+- (NSUInteger)getLineFragmentInsertionPointsForCharacterAtIndex:(NSUInteger)charIndex alternatePositions:(BOOL)aFlag inDisplayOrder:(BOOL)dFlag positions:(nullable CGFloat *)positions characterIndexes:(nullable NSUInteger *)charIndexes NS_SWIFT_NAME(getLineFragmentInsertionPoints(forCharacterAt:alternatePositions:inDisplayOrder:positions:characterIndexes:)) API_UNAVAILABLE(macCatalyst);
+/// Hands the block each line that holds glyphs of the range, top to bottom.
+- (void)enumerateLineFragmentsForGlyphRange:(NSRange)glyphRange usingBlock:(nonnull void (^)(NSRect, NSRect, NSTextContainer * _Nonnull __strong, NSRange, BOOL * _Nonnull))block API_UNAVAILABLE(macCatalyst);
+/// Hands the block the rectangle around the glyphs on each of their lines, as a selection is drawn.
+- (void)enumerateEnclosingRectsForGlyphRange:(NSRange)glyphRange withinSelectedGlyphRange:(NSRange)selectedRange inTextContainer:(nonnull NSTextContainer *)textContainer usingBlock:(nonnull void (^)(NSRect, BOOL * _Nonnull))block API_UNAVAILABLE(macCatalyst);
+/// Draws the glyphs at the positions with the font and the color of the attributes.
+- (void)showCGGlyphs:(nonnull const CGGlyph *)glyphs positions:(nonnull const CGPoint *)positions count:(NSInteger)glyphCount font:(nonnull NSFont *)font textMatrix:(CGAffineTransform)textMatrix attributes:(nonnull NSDictionary<NSAttributedStringKey,id> *)attributes inContext:(nonnull CGContextRef)CGContext API_UNAVAILABLE(macCatalyst);
+/// Fills the rectangles with the color in the current graphics context.
+- (void)fillBackgroundRectArray:(nonnull const NSRect *)rectArray count:(NSUInteger)rectCount forCharacterRange:(NSRange)charRange color:(nonnull NSColor *)color API_UNAVAILABLE(macCatalyst);
+/// Draws an underline of the style under the glyphs, below the baseline of their line.
+- (void)drawUnderlineForGlyphRange:(NSRange)glyphRange underlineType:(NSUnderlineStyle)underlineVal baselineOffset:(CGFloat)baselineOffset lineFragmentRect:(NSRect)lineRect lineFragmentGlyphRange:(NSRange)lineGlyphRange containerOrigin:(NSPoint)containerOrigin API_UNAVAILABLE(macCatalyst);
+/// Works out the baseline of the line and draws the underline.
+- (void)underlineGlyphRange:(NSRange)glyphRange underlineType:(NSUnderlineStyle)underlineVal lineFragmentRect:(NSRect)lineRect lineFragmentGlyphRange:(NSRange)lineGlyphRange containerOrigin:(NSPoint)containerOrigin API_UNAVAILABLE(macCatalyst);
+/// Draws a line of the style through the middle of the glyphs' x-height.
+- (void)drawStrikethroughForGlyphRange:(NSRange)glyphRange strikethroughType:(NSUnderlineStyle)strikethroughVal baselineOffset:(CGFloat)baselineOffset lineFragmentRect:(NSRect)lineRect lineFragmentGlyphRange:(NSRange)lineGlyphRange containerOrigin:(NSPoint)containerOrigin API_UNAVAILABLE(macCatalyst);
+/// Works out the baseline of the line and draws the strikethrough.
+- (void)strikethroughGlyphRange:(NSRange)glyphRange strikethroughType:(NSUnderlineStyle)strikethroughVal lineFragmentRect:(NSRect)lineRect lineFragmentGlyphRange:(NSRange)lineGlyphRange containerOrigin:(NSPoint)containerOrigin API_UNAVAILABLE(macCatalyst);
+/// Draws the attachment's cell in the rectangle.
+- (void)showAttachmentCell:(nonnull NSCell *)cell inRect:(NSRect)rect characterIndex:(NSUInteger)attachmentIndex API_UNAVAILABLE(macCatalyst);
+/// Records the rectangle the block's text is laid out in for the glyphs.
+- (void)setLayoutRect:(NSRect)rect forTextBlock:(nonnull NSTextBlock *)block glyphRange:(NSRange)glyphRange API_UNAVAILABLE(macCatalyst);
+/// Records the rectangle the block takes with its padding, border and margins for the glyphs.
+- (void)setBoundsRect:(NSRect)rect forTextBlock:(nonnull NSTextBlock *)block glyphRange:(NSRange)glyphRange API_UNAVAILABLE(macCatalyst);
+/// The layout rectangle recorded for the block and glyphs; zero when none was.
+- (NSRect)layoutRectForTextBlock:(nonnull NSTextBlock *)block glyphRange:(NSRange)glyphRange API_UNAVAILABLE(macCatalyst);
+/// The bounds rectangle recorded for the block and glyphs; zero when none was.
+- (NSRect)boundsRectForTextBlock:(nonnull NSTextBlock *)block glyphRange:(NSRange)glyphRange API_UNAVAILABLE(macCatalyst);
+/// The layout rectangle recorded for the block over the glyph, and the glyphs it was recorded for.
+- (NSRect)layoutRectForTextBlock:(nonnull NSTextBlock *)block atIndex:(NSUInteger)glyphIndex effectiveRange:(nullable NSRangePointer)effectiveGlyphRange API_UNAVAILABLE(macCatalyst);
+/// The bounds rectangle recorded for the block over the glyph, and the glyphs it was recorded for.
+- (NSRect)boundsRectForTextBlock:(nonnull NSTextBlock *)block atIndex:(NSUInteger)glyphIndex effectiveRange:(nullable NSRangePointer)effectiveGlyphRange API_UNAVAILABLE(macCatalyst);
+/// The temporary attributes of the character and the run they hold over.
+- (nonnull NSDictionary<NSAttributedStringKey,id> *)temporaryAttributesAtCharacterIndex:(NSUInteger)charIndex effectiveRange:(nullable NSRangePointer)effectiveCharRange API_UNAVAILABLE(macCatalyst);
+/// Gives the characters only these temporary attributes.
+- (void)setTemporaryAttributes:(nonnull NSDictionary<NSAttributedStringKey,id> *)attrs forCharacterRange:(NSRange)charRange API_UNAVAILABLE(macCatalyst);
+/// Adds temporary attributes to the characters.
+- (void)addTemporaryAttributes:(nonnull NSDictionary<NSAttributedStringKey,id> *)attrs forCharacterRange:(NSRange)charRange API_UNAVAILABLE(macCatalyst);
+/// Removes a temporary attribute from the characters.
+- (void)removeTemporaryAttribute:(nonnull NSAttributedStringKey)attrName forCharacterRange:(NSRange)charRange API_UNAVAILABLE(macCatalyst);
+/// One temporary attribute of the character and the run it holds over.
+- (nullable id)temporaryAttribute:(nonnull NSAttributedStringKey)attrName atCharacterIndex:(NSUInteger)location effectiveRange:(nullable NSRangePointer)range API_UNAVAILABLE(macCatalyst);
+/// One temporary attribute of the character and the longest run within the limit it holds over.
+- (nullable id)temporaryAttribute:(nonnull NSAttributedStringKey)attrName atCharacterIndex:(NSUInteger)location longestEffectiveRange:(nullable NSRangePointer)range inRange:(NSRange)rangeLimit API_UNAVAILABLE(macCatalyst);
+/// The temporary attributes of the character and the longest run within the limit they hold over.
+- (nonnull NSDictionary<NSAttributedStringKey,id> *)temporaryAttributesAtCharacterIndex:(NSUInteger)location longestEffectiveRange:(nullable NSRangePointer)range inRange:(NSRange)rangeLimit API_UNAVAILABLE(macCatalyst);
+/// Adds one temporary attribute to the characters.
+- (void)addTemporaryAttribute:(nonnull NSAttributedStringKey)attrName value:(nonnull id)value forCharacterRange:(NSRange)charRange API_UNAVAILABLE(macCatalyst);
+/// The markers for the paragraph style on a text view's ruler: the head, tail and first-line indents, then one for each tab stop.
+- (nonnull NSArray<NSRulerMarker *> *)rulerMarkersForTextView:(nonnull NSTextView *)view paragraphStyle:(nonnull NSParagraphStyle *)style ruler:(nonnull NSRulerView *)ruler API_UNAVAILABLE(macCatalyst);
+/// The view of controls shown above a text view's ruler.
+- (nullable __kindof NSView *)rulerAccessoryViewForTextView:(nonnull NSTextView *)view paragraphStyle:(nonnull NSParagraphStyle *)style ruler:(nonnull NSRulerView *)ruler enabled:(BOOL)isEnabled API_UNAVAILABLE(macCatalyst);
+/// Whether the window's first responder is a text view of this layout manager.
+- (BOOL)layoutManagerOwnsFirstResponderInWindow:(nonnull NSWindow *)window API_UNAVAILABLE(macCatalyst);
+/// The glyph at the index, and whether the index is within the glyphs.
+- (NSGlyph)glyphAtIndex:(NSUInteger)glyphIndex isValidIndex:(nullable BOOL *)isValidIndex API_UNAVAILABLE(macCatalyst);
+/// The glyph at the index.
+- (NSGlyph)glyphAtIndex:(NSUInteger)glyphIndex API_UNAVAILABLE(macCatalyst);
+/// The rectangles around the characters on each of their lines; the array stays valid until the next call.
+- (nullable NSRectArray)rectArrayForCharacterRange:(NSRange)charRange withinSelectedCharacterRange:(NSRange)selCharRange inTextContainer:(nonnull NSTextContainer *)container rectCount:(nonnull NSUInteger *)rectCount API_UNAVAILABLE(macCatalyst);
+/// The rectangles around the glyphs on each of their lines; the array stays valid until the next call.
+- (nullable NSRectArray)rectArrayForGlyphRange:(NSRange)glyphRange withinSelectedGlyphRange:(NSRange)selGlyphRange inTextContainer:(nonnull NSTextContainer *)container rectCount:(nonnull NSUInteger *)rectCount API_UNAVAILABLE(macCatalyst);
+/// Inserts glyphs for the character at the glyph index.
+- (void)insertGlyphs:(nonnull const NSGlyph *)glyphs length:(NSUInteger)length forStartingGlyphAtIndex:(NSUInteger)glyphIndex characterIndex:(NSUInteger)charIndex API_UNAVAILABLE(macCatalyst);
+/// Inserts one glyph for the character at the glyph index.
+- (void)insertGlyph:(NSGlyph)glyph atGlyphIndex:(NSUInteger)glyphIndex characterIndex:(NSUInteger)charIndex API_UNAVAILABLE(macCatalyst);
+/// Puts another glyph at the index.
+- (void)replaceGlyphAtIndex:(NSUInteger)glyphIndex withGlyph:(NSGlyph)newGlyph API_UNAVAILABLE(macCatalyst);
+/// Removes the glyphs.
+- (void)deleteGlyphsInRange:(NSRange)glyphRange API_UNAVAILABLE(macCatalyst);
+/// Sets the character a glyph stands for.
+- (void)setCharacterIndex:(NSUInteger)charIndex forGlyphAtIndex:(NSUInteger)glyphIndex API_UNAVAILABLE(macCatalyst);
+/// Sets a glyph attribute; only whether it is non-zero is kept.
+- (void)setIntAttribute:(NSInteger)attributeTag value:(NSInteger)val forGlyphAtIndex:(NSUInteger)glyphIndex API_UNAVAILABLE(macCatalyst);
+/// Makes the glyphs be generated again when layout is next dropped.
+- (void)invalidateGlyphsOnLayoutInvalidationForGlyphRange:(NSRange)glyphRange NS_SWIFT_NAME(invalidateGlyphs(onLayoutInvalidationForGlyphRange:)) API_UNAVAILABLE(macCatalyst);
+/// Fills the buffers that are given with the glyphs of the range and returns how many there are.
+- (NSUInteger)getGlyphsInRange:(NSRange)glyphRange glyphs:(nullable NSGlyph *)glyphBuffer characterIndexes:(nullable NSUInteger *)charIndexBuffer glyphInscriptions:(nullable NSGlyphInscription *)inscribeBuffer elasticBits:(nullable BOOL *)elasticBuffer NS_SWIFT_NAME(getGlyphs(in:glyphs:characterIndexes:glyphInscriptions:elasticBits:)) API_UNAVAILABLE(macCatalyst);
+/// Fills the buffers that are given with the glyphs of the range and returns how many there are.
+- (NSUInteger)getGlyphsInRange:(NSRange)glyphRange glyphs:(nullable NSGlyph *)glyphBuffer characterIndexes:(nullable NSUInteger *)charIndexBuffer glyphInscriptions:(nullable NSGlyphInscription *)inscribeBuffer elasticBits:(nullable BOOL *)elasticBuffer bidiLevels:(nullable unsigned char *)bidiLevelBuffer NS_SWIFT_NAME(getGlyphs(in:glyphs:characterIndexes:glyphInscriptions:elasticBits:bidiLevels:)) API_UNAVAILABLE(macCatalyst);
+/// Fills the buffer with the glyphs of the range and returns how many there are.
+- (NSUInteger)getGlyphs:(nullable NSGlyph *)glyphArray range:(NSRange)glyphRange API_UNAVAILABLE(macCatalyst);
+/// Drops the layout of the characters; the softness makes no difference here.
+- (void)invalidateLayoutForCharacterRange:(NSRange)charRange isSoft:(BOOL)flag actualCharacterRange:(nullable NSRangePointer)actualCharRange API_UNAVAILABLE(macCatalyst);
+/// Takes an edit of the text, as processEditingForTextStorage: does.
+- (void)textStorage:(nonnull NSTextStorage *)str edited:(NSTextStorageEditedOptions)editedMask range:(NSRange)newCharRange changeInLength:(NSInteger)delta invalidatedRange:(NSRange)invalidatedCharRange API_UNAVAILABLE(macCatalyst);
+/// Records where each run of glyphs starts in its line, until layout is dropped.
+- (void)setLocations:(nonnull NSPointArray)locations startingGlyphIndexes:(nonnull NSUInteger *)glyphIndexes count:(NSUInteger)count forGlyphRange:(NSRange)glyphRange API_UNAVAILABLE(macCatalyst);
+/// Draws glyphs packed two bytes each, high byte first, from the point.
+- (void)showPackedGlyphs:(nonnull char *)glyphs length:(NSUInteger)glyphLen glyphRange:(NSRange)glyphRange atPoint:(NSPoint)point font:(nonnull NSFont *)font color:(nonnull NSColor *)color printingAdjustment:(NSSize)printingAdjustment API_UNAVAILABLE(macCatalyst);
+/// Draws the glyphs at the positions, in the graphics context.
+- (void)showCGGlyphs:(nonnull const CGGlyph *)glyphs positions:(nonnull const NSPoint *)positions count:(NSUInteger)glyphCount font:(nonnull NSFont *)font matrix:(nonnull NSAffineTransform *)textMatrix attributes:(nonnull NSDictionary<NSAttributedStringKey,id> *)attributes inContext:(nonnull NSGraphicsContext *)graphicsContext API_UNAVAILABLE(macCatalyst);
+/// The glyph generator; the shared one unless set.
+@property(strong) NSGlyphGenerator * _Nonnull glyphGenerator API_UNAVAILABLE(macCatalyst);
 
 @end
 
