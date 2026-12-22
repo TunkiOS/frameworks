@@ -99,8 +99,11 @@ extension Stage {
         func set<Value: Equatable>(_ path: ReferenceWritableKeyPath<EnginePhysicsBody, Value>, _ value: Value) { if engine[keyPath: path] != value { engine[keyPath: path] = value } }
         set(\.type, .init(rawValue: body.type.rawValue) ?? .dynamic)
         set(\.mass, body.mass)
-        set(\.friction, body.friction)
-        set(\.restitution, body.restitution)
+        // QUIRK: two bodies' frictions multiply, and so do their restitutions. Observed on macOS 27 by how far a box slides and how
+        // high a ball bounces; pinned by the bounce and the slide in Tests/main.swift. The engine takes the root of the product of
+        // two frictions and the greater of two restitutions, so the squares give the same, for restitutions when both are equal.
+        set(\.friction, body.friction * body.friction)
+        set(\.restitution, body.restitution * body.restitution)
         set(\.rollingFriction, body.rollingFriction)
         set(\.damping, body.damping)
         set(\.angularDamping, body.angularDamping)
