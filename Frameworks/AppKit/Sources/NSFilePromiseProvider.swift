@@ -53,6 +53,7 @@ extension NSFilePromiseProvider {
     @objc(pasteboardPropertyListForType:) func pasteboardPropertyList(forType type: NSPasteboard.PasteboardType) -> Any? {
         switch type.rawValue {
         case FilePromiseTypes.metadata:
+            latestProviders.setObject(self, forKey: fileType as NSString)
             return [FilePromiseTypes.contentType: fileType] as NSDictionary
         case FilePromiseTypes.contentType:
             return fileType
@@ -64,6 +65,19 @@ extension NSFilePromiseProvider {
         default:
             return nil
         }
+    }
+}
+#endif
+
+#if os(macOS)
+/// The provider whose details were last written, by content type, kept weakly.
+nonisolated(unsafe) private let latestProviders = NSMapTable<NSString, NSFilePromiseProvider>.strongToWeakObjects()
+
+/// How a file promise receiver reaches the provider of a promise in this process.
+extension NSFilePromiseProvider {
+    /// The provider in this process that last wrote the details of a promise of the type.
+    @nonobjc static func latestProvider(contentType: String) -> NSFilePromiseProvider? {
+        latestProviders.object(forKey: contentType as NSString)
     }
 }
 #endif
