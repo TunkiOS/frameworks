@@ -474,6 +474,7 @@ void SCNXWalk(SCNNode *root, BOOL (NS_NOESCAPE ^visit)(SCNNode *node)) {
 NSArray<NSArray *> *SCNXAnimateTree(SCNNode *root, NSTimeInterval delta, NSTimeInterval sceneTime) {
     NSMutableArray *changes = [NSMutableArray array];
     NSMutableSet *seen = [NSMutableSet set];
+    BOOL runs = !root.scnx_owningScene.paused;
     void (^animate)(id) = ^(id object) {
         if (!object || [seen containsObject:[NSValue valueWithNonretainedObject:object]]) return;
         [seen addObject:[NSValue valueWithNonretainedObject:object]];
@@ -482,7 +483,7 @@ NSArray<NSArray *> *SCNXAnimateTree(SCNNode *root, NSTimeInterval delta, NSTimeI
     };
     SCNXWalk(root, ^BOOL(SCNNode *node) {
         if (node.paused) return NO;
-        if (delta > 0) [node scnx_advanceActions:delta];
+        if (runs) [node scnx_advanceActions:delta];
         animate(node);
         animate(node.light);
         animate(node.camera);
