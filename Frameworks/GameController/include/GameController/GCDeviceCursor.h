@@ -6,6 +6,7 @@
 extern "C" {
 #endif
 
+/// A direction pad that says where a pointer is.
 API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0))
 @interface GCDeviceCursor : GCControllerDirectionPad
 @end
