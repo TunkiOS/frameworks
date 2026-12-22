@@ -2,106 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-@interface UIHoverGestureRecognizer : UIGestureRecognizer
-@property (nonatomic, readonly) double altitudeAngle;
-@property (nonatomic, readonly) double rollAngle;
-@property (nonatomic, readonly) double zOffset;
-- (double)azimuthAngleInView:(id)a0;
-- (CGVector)azimuthUnitVectorInView:(id)a0;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UIHoverHighlightEffect : NSObject <UIHoverEffect>
-+ (id)effect;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UIHoverLiftEffect : NSObject <UIHoverEffect>
-+ (id)effect;
-@end
-
-@interface UIHoverStyle : NSObject <NSCopying>
-@property (nonatomic, strong) id<UIHoverEffect> effect NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(effect);
-@property (nonatomic, getter=isEnabled) BOOL enabled;
-@property (nonatomic, strong) UIShape *shape NS_REFINED_FOR_SWIFT;
-+ (id)automaticStyle NS_REFINED_FOR_SWIFT;
-+ (id)styleWithEffect:(id)a0 shape:(id)a1 NS_REFINED_FOR_SWIFT;
-+ (id)styleWithShape:(id)a0 NS_REFINED_FOR_SWIFT;
-@end
-
-@interface UIImage (UIKitDeclared) <NSItemProviderReading, NSItemProviderWriting, NSSecureCoding, UIAccessibilityIdentification, UIItemProviderPresentationSizeProviding>
-@property (class, readonly, strong) UIImage *actionsImage;
-@property (class, readonly, strong) UIImage *addImage;
-@property (class, readonly, strong) UIImage *checkmarkImage;
-@property (class, readonly, strong) UIImage *removeImage;
-@property (class, readonly, strong) UIImage *strokedCheckmarkImage;
-@property (nonatomic, readonly) CIImage *CIImage;
-@property (copy, nonatomic) NSString *accessibilityIdentifier;
-@property (nonatomic, readonly) double baselineOffsetFromBottom NS_REFINED_FOR_SWIFT;
-@property (copy, nonatomic, readonly) UIImageConfiguration *configuration;
-@property (nonatomic, readonly) double duration;
-@property (nonatomic, readonly) BOOL flipsForRightToLeftLayoutDirection;
-@property (nonatomic, readonly) BOOL hasBaseline NS_REFINED_FOR_SWIFT;
-@property (nonatomic, readonly) UIImageAsset *imageAsset;
-@property (nonatomic, readonly) UIGraphicsImageRendererFormat *imageRendererFormat;
-@property (nonatomic, readonly) NSArray *images;
-@property (assign, nonatomic, readonly) BOOL isHighDynamicRange;
-@property (nonatomic, readonly) NSInteger leftCapWidth;
-@property (nonatomic, readonly) CGSize preferredPresentationSizeForItemProvider;
-@property (copy, nonatomic, readonly) UIImageSymbolConfiguration *symbolConfiguration;
-@property (nonatomic, readonly, getter=isSymbolImage) BOOL symbolImage;
-@property (nonatomic, readonly) NSInteger topCapHeight;
-@property (copy, nonatomic, readonly) UITraitCollection *traitCollection;
-+ (id)animatedImageNamed:(id)a0 duration:(double)a1;
-+ (id)animatedImageWithImages:(id)a0 duration:(double)a1;
-+ (id)animatedResizableImageNamed:(id)a0 capInsets:(UIEdgeInsets)a1 duration:(double)a2;
-+ (id)animatedResizableImageNamed:(id)a0 capInsets:(UIEdgeInsets)a1 resizingMode:(NSInteger)a2 duration:(double)a3;
-+ (id)imageNamed:(id)a0 inBundle:(id)a1 compatibleWithTraitCollection:(id)a2;
-+ (id)imageNamed:(id)a0 inBundle:(id)a1 variableValue:(double)a2 withConfiguration:(id)a3 NS_REFINED_FOR_SWIFT;
-+ (id)imageNamed:(id)a0 inBundle:(id)a1 withConfiguration:(id)a2;
-+ (id)imageWithCIImage:(id)a0;
-+ (id)imageWithCIImage:(id)a0 scale:(double)a1 orientation:(NSInteger)a2;
-+ (id)imageWithContentsOfFile:(id)a0;
-+ (id)imageWithData:(id)a0;
-+ (id)imageWithData:(id)a0 scale:(double)a1;
-+ (id)objectWithItemProviderData:(id)a0 typeIdentifier:(id)a1 error:(id *)a2;
-+ (id)readableTypeIdentifiersForItemProvider;
-+ (BOOL)supportsSecureCoding;
-+ (id)systemImageNamed:(id)a0 NS_SWIFT_NAME(init(systemName:));
-+ (id)systemImageNamed:(id)a0 compatibleWithTraitCollection:(id)a1 NS_SWIFT_NAME(init(systemName:compatibleWith:));
-+ (id)systemImageNamed:(id)a0 variableValue:(double)a1 withConfiguration:(id)a2 NS_SWIFT_NAME(init(__systemName:variableValue:with:)) NS_REFINED_FOR_SWIFT;
-+ (id)systemImageNamed:(id)a0 withConfiguration:(id)a1 NS_SWIFT_NAME(init(systemName:withConfiguration:));
-- (void)encodeWithCoder:(NSCoder *)a0;
-- (id)imageByApplyingSymbolConfiguration:(id)a0;
-- (id)imageByPreparingForDisplay;
-- (id)imageByPreparingThumbnailOfSize:(CGSize)a0;
-- (id)imageFlippedForRightToLeftLayoutDirection;
-- (id)imageRestrictedToStandardDynamicRange;
-- (id)imageWithBaselineOffsetFromBottom:(double)a0;
-- (id)imageWithConfiguration:(id)a0;
-- (id)imageWithoutBaseline;
-- (id)initWithCIImage:(id)a0;
-- (id)initWithCIImage:(id)a0 scale:(double)a1 orientation:(NSInteger)a2;
-- (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithContentsOfFile:(id)a0;
-- (id)initWithData:(id)a0;
-- (id)initWithData:(id)a0 scale:(double)a1;
-- (id)loadDataWithTypeIdentifier:(id)a0 forItemProviderCompletionHandler:(void (^)(void))a1;
-- (void)prepareForDisplayWithCompletionHandler:(void (^)(void))a0;
-- (void)prepareThumbnailOfSize:(CGSize)a0 completionHandler:(void (^)(void))a1;
-- (id)stretchableImageWithLeftCapWidth:(NSInteger)a0 topCapHeight:(NSInteger)a1;
-- (id)writableTypeIdentifiersForItemProvider;
-@end
-
-@interface UIImageAsset : NSObject <NSSecureCoding>
-- (id)imageWithConfiguration:(id)a0;
-- (id)imageWithTraitCollection:(id)a0;
-- (id)init;
-- (id)initWithCoder:(NSCoder *)a0;
-- (void)registerImage:(id)a0 withConfiguration:(id)a1;
-- (void)registerImage:(id)a0 withTraitCollection:(id)a1;
-- (void)unregisterImageWithConfiguration:(id)a0;
-- (void)unregisterImageWithTraitCollection:(id)a0 NS_SWIFT_NAME(unregister(imageWith:));
-@end
-
 NS_SWIFT_NAME(UIImage.Configuration) @interface UIImageConfiguration : NSObject <NSCopying, NSSecureCoding>
 @property (nonatomic, readonly) NSLocale *locale;
 @property (nonatomic, readonly) UITraitCollection *traitCollection;
@@ -754,4 +654,54 @@ NS_SWIFT_NAME(UIMessageConversationContext.MessageEntry) @interface UIMessageCon
 + (id)nibWithData:(id)a0 bundle:(id)a1;
 + (id)nibWithNibName:(id)a0 bundle:(id)a1;
 - (id)instantiateWithOwner:(id)a0 options:(id)a1;
+@end
+
+@interface UINotificationFeedbackGenerator : UIFeedbackGenerator
+- (void)notificationOccurred:(NSInteger)a0;
+- (void)notificationOccurred:(NSInteger)a0 atLocation:(CGPoint)a1 NS_SWIFT_NAME(notificationOccurred(_:at:));
+@end
+
+@interface UIOpenURLContext : NSObject
+@property (copy, nonatomic, readonly) NSURL *URL;
+@property (nonatomic, readonly, strong) UISceneOpenURLOptions *options;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UIOverlayArrangement : UIArrangement
+@property (nonatomic) NSUInteger axes;
+@property (copy, nonatomic, readonly) UIOverlayArrangementViewProperties *defaultViewProperties;
++ (id)overlayArrangement NS_SWIFT_NAME(overlayArrangement());
+- (void)setViewProperties:(id)a0 forPlacement:(NSInteger)a1;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UIOverlayArrangementViewProperties : NSObject <NSCopying>
+@property (nonatomic) NSUInteger edge;
+- (id)init;
+@end
+
+@interface UIPageControl : UIControl
+@property (assign, nonatomic) BOOL allowsContinuousInteraction;
+@property (assign, nonatomic) NSInteger backgroundStyle;
+@property (assign, nonatomic) NSInteger currentPage;
+@property (nonatomic, strong) UIColor *currentPageIndicatorTintColor;
+@property (nonatomic) BOOL defersCurrentPageDisplay;
+@property (assign, nonatomic) NSInteger direction;
+@property (nonatomic) BOOL hidesForSinglePage;
+@property (assign, nonatomic, readonly) NSInteger interactionState;
+@property (assign, nonatomic) NSInteger numberOfPages;
+@property (nonatomic, strong) UIColor *pageIndicatorTintColor;
+@property (nonatomic, strong) UIImage *preferredCurrentPageIndicatorImage;
+@property (nonatomic, strong) UIImage *preferredIndicatorImage;
+@property (nonatomic, strong) UIPageControlProgress *progress;
+- (id)currentPageIndicatorImageForPage:(NSInteger)a0;
+- (id)indicatorImageForPage:(NSInteger)a0;
+- (void)setCurrentPageIndicatorImage:(id)a0 forPage:(NSInteger)a1;
+- (void)setIndicatorImage:(id)a0 forPage:(NSInteger)a1;
+- (CGSize)sizeForNumberOfPages:(NSInteger)a0 NS_SWIFT_NAME(size(forNumberOfPages:));
+- (void)updateCurrentPageDisplay;
+@end
+
+@interface UIPageControlProgress : NSObject
+@property (assign, nonatomic) float currentProgress;
+@property (nonatomic, weak) id<UIPageControlProgressDelegate> delegate NS_SWIFT_NAME(delegate);
+@property (assign, nonatomic, readonly, getter=isProgressVisible) BOOL progressVisible;
 @end
