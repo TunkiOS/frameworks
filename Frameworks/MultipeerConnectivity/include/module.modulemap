@@ -1,0 +1,5 @@
+module MultipeerConnectivity {
+    umbrella header "MultipeerConnectivity/MultipeerConnectivity.h"
+    export *
+    module * { export * }
+}
