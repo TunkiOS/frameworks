@@ -62,21 +62,23 @@ jobs:
           plist="$HOME/Library/Developer/Toolchains/swift-6.4.4-RELEASE.xctoolchain/Info.plist"
           echo "TOOLCHAINS=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist")" >> "$GITHUB_ENV"
 
-      # MobileDevicePrivate links libimobiledevice and libplist, and
-      # QTKitPrivate FFmpeg's libraries, from Homebrew, which has them for
+      # MobileDevicePrivate links libimobiledevice and libplist,
+      # QTKitPrivate FFmpeg's libraries, and CoreTextPrivate HarfBuzz,
+      # FreeType and FontConfig, from Homebrew, which has them for
       # arm64 only: the x86_64 frameworks link stubs of them
-      # (Scripts/library-stubs.sh). They are macOS libraries, so MobileDevice
-      # and QTKit are built for macOS only.
-      - name: Install libimobiledevice and FFmpeg
+      # (Scripts/library-stubs.sh). They are macOS libraries, so MobileDevice,
+      # QTKit and Core Text are built for macOS only.
+      - name: Install libimobiledevice, FFmpeg and the font libraries
         if: startsWith(matrix.artifact, 'macos-')
         run: |
-          brew install pkgconf libimobiledevice ffmpeg
+          brew install pkgconf libimobiledevice ffmpeg harfbuzz freetype fontconfig
           target="${{ matrix.target }}"
           case "$target" in
             arm64-*) ;;
             *)
               Scripts/library-stubs.sh "${target%%-*}" .build/library-stubs libimobiledevice-1.0 libplist-2.0 \
-                libavcodec libavfilter libavformat libavutil libswresample libswscale
+                libavcodec libavfilter libavformat libavutil libswresample libswscale \
+                harfbuzz freetype2 fontconfig
               echo "PKG_CONFIG_PATH=$PWD/.build/library-stubs/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}" >> "$GITHUB_ENV" ;;
           esac
 
@@ -208,6 +210,19 @@ jobs:
           Scripts/test-coregraphics-gradients.sh
           Scripts/test-coregraphics-images.sh
 
+      # Core Text's engine is over Homebrew's font libraries, which are for macOS.
+      - name: Build CoreText
+        if: startsWith(matrix.artifact, 'macos-')
+        env:
+          FRAMEWORK_TARGET: ${{ matrix.target }}
+        run: Scripts/build-implemented-framework.sh CoreText .build/swift-runtime/${{ matrix.artifact }}
+
+      - name: Test CoreText
+        if: matrix.artifact == 'macos-arm64'
+        run: |
+          swift test --filter CoreTextPrivateTests
+          Scripts/test-coretext.sh
+
       # QuartzCorePrivate holds the logic behind QuartzCore; QuartzCore is
       # tested as built for Mac Catalyst and for macOS.
       - name: Test QuartzCorePrivate
@@ -263,14 +278,15 @@ jobs:
         if: matrix.artifact == 'macos-arm64'
         run: Scripts/test-swift-package.sh
 
-      # MobileDevice's libraries are the machine's, for macOS, and QTKit is a macOS
-      # framework (see Package.swift).
+      # MobileDevice's and Core Text's libraries are the machine's, for macOS, and QTKit is a
+      # macOS framework (see Package.swift).
       - name: Build Swift package for iOS
         if: startsWith(matrix.artifact, 'ios-')
         env:
           PACKAGE_TARGET: ${{ matrix.target }}
           FRAMEWORKS_WITHOUT_MOBILEDEVICE: 1
           FRAMEWORKS_WITHOUT_QTKIT: 1
+          FRAMEWORKS_WITHOUT_CORETEXT: 1
         run: |
           sdk=iphoneos
           case "$PACKAGE_TARGET" in *-simulator) sdk=iphonesimulator ;; esac
@@ -308,11 +324,13 @@ jobs:
     container: swift:6.4
     steps:
       - uses: actions/checkout@v4
-      # MobileDevicePrivate links libimobiledevice and libplist, and QTKitPrivate FFmpeg.
+      # MobileDevicePrivate links libimobiledevice and libplist, QTKitPrivate FFmpeg,
+      # and CoreTextPrivate HarfBuzz, FreeType and FontConfig.
       - run: |
           apt-get update
           apt-get install -y pkg-config libimobiledevice-dev \
-            libavcodec-dev libavfilter-dev libavformat-dev libavutil-dev libswresample-dev libswscale-dev
+            libavcodec-dev libavfilter-dev libavformat-dev libavutil-dev libswresample-dev libswscale-dev \
+            libharfbuzz-dev libfreetype-dev libfontconfig-dev
       - run: swift test
       - run: swift build --product CoreWLAN --disable-default-traits
       # HIToolbox's C interface, over swift-corelibs-foundation and this repository's Core Graphics headers.
