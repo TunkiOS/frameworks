@@ -1,0 +1,5 @@
+module PDFKit {
+    umbrella header "PDFKit/PDFKit.h"
+    export *
+    module * { export * }
+}
