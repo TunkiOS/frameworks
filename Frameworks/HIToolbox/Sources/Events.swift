@@ -57,7 +57,13 @@ public func createEvent(_ allocator: UnsafeRawPointer?, _ eventClass: UInt32, _ 
 }
 
 @c(CopyEvent)
-public func copyEvent(_ event: OpaquePointer?) -> OpaquePointer? { reference(event).map { owned($0.copy()) } }
+public func copyEvent(_ event: OpaquePointer?) -> OpaquePointer? {
+    guard let source = reference(event) else { return nil }
+    let copy = source.copy()
+    // A copy keeps the Core Graphics event its original was made from.
+    if let input = InputEventAttachments.shared.object(of: source) { InputEventAttachments.shared.attach(input, to: copy) }
+    return owned(copy)
+}
 
 @c(CopyEventAs)
 public func copyEventAs(_ allocator: UnsafeRawPointer?, _ event: OpaquePointer?, _ eventClass: UInt32, _ kind: UInt32) -> OpaquePointer? {
@@ -77,7 +83,9 @@ public func retainEvent(_ event: OpaquePointer?) -> OpaquePointer? {
 public func releaseEvent(_ event: OpaquePointer?) {
     guard let event else { return }
     let reference = Unmanaged<EventReference>.fromOpaque(UnsafeRawPointer(event))
-    reference.takeUnretainedValue().release()
+    let value = reference.takeUnretainedValue()
+    value.release()
+    if value.retainCount == 0 { InputEventAttachments.shared.detach(value) }
     reference.release()
 }
 
