@@ -9,11 +9,16 @@
 extern "C" {
 #endif
 
+/// A function that others can call.
 API_AVAILABLE(ios(14.0), macos(11.0), tvos(16.0))
 @protocol MTLFunctionHandle <NSObject>
+/// The function type.
 @property (readonly) MTLFunctionType functionType;
+/// Its name.
 @property (readonly, nonnull) NSString *name;
+/// The device it belongs to.
 @property (readonly, nonnull) id<MTLDevice> device;
+/// Its number for shaders.
 @property (readonly) MTLResourceID gpuResourceID API_AVAILABLE(ios(26.0), macos(26.0));
 @end
 
