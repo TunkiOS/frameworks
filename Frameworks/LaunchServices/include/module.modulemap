@@ -1,0 +1,5 @@
+module LaunchServices {
+    umbrella header "LaunchServices/LaunchServices.h"
+    export *
+    module * { export * }
+}

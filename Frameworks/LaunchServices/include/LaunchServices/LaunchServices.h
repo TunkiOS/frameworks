@@ -1,0 +1,10 @@
+#pragma once
+#include <os/availability.h>
+#include <TargetConditionals.h>
+#include <LaunchServices/IconsCore.h>
+#include <LaunchServices/LSConstants.h>
+#include <LaunchServices/LSInfo.h>
+#include <LaunchServices/LSOpen.h>
+#include <LaunchServices/LSQuarantine.h>
+#include <LaunchServices/UTCoreTypes.h>
+#include <LaunchServices/UTType.h>
