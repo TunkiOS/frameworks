@@ -1,0 +1,27 @@
+---
+# The names Swift has for declarations whose usual translation is another one.
+Name: CoreLocation
+Tags:
+- Name: CLError
+  NSErrorDomain: kCLErrorDomain
+Classes:
+- Name: CLBeaconIdentityConstraint
+  Properties:
+  - { Name: major, PropertyKind: Instance, SwiftPrivate: true }
+  - { Name: minor, PropertyKind: Instance, SwiftPrivate: true }
+- Name: CLLocationManager
+  Methods:
+  - { Selector: 'startRangingBeaconsSatisfyingConstraint:', MethodKind: Instance, SwiftName: 'startRangingBeacons(satisfying:)' }
+  - { Selector: 'stopRangingBeaconsSatisfyingConstraint:', MethodKind: Instance, SwiftName: 'stopRangingBeacons(satisfying:)' }
+- Name: CLPlacemark
+  Properties:
+  - { Name: ISOcountryCode, SwiftName: isoCountryCode }
+Protocols:
+- Name: CLLocationManagerDelegate
+  Methods:
+  - { Selector: 'locationManager:didChangeAuthorizationStatus:', MethodKind: Instance, SwiftName: 'locationManager(_:didChangeAuthorization:)' }
+  - { Selector: 'locationManager:didEnterRegion:', MethodKind: Instance, SwiftName: 'locationManager(_:didEnterRegion:)' }
+  - { Selector: 'locationManager:didFailRangingBeaconsForConstraint:error:', MethodKind: Instance, SwiftName: 'locationManager(_:didFailRangingFor:error:)' }
+  - { Selector: 'locationManager:didRangeBeacons:satisfyingConstraint:', MethodKind: Instance, SwiftName: 'locationManager(_:didRange:satisfying:)' }
+  - { Selector: 'locationManager:didUpdateHeading:', MethodKind: Instance, SwiftName: 'locationManager(_:didUpdateHeading:)' }
+  - { Selector: 'locationManager:didUpdateLocations:', MethodKind: Instance, SwiftName: 'locationManager(_:didUpdateLocations:)' }
