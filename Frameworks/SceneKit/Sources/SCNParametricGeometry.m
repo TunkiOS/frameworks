@@ -162,6 +162,7 @@ SHAPING(NSInteger, heightSegmentCount, setHeightSegmentCount)
     double numbers[] = {_radius, _height, _radialSegmentCount, _heightSegmentCount};
     return SCNXShapeMesh(@"Cylinder", numbers);
 }
+- (CGFloat)scnx_radius:(CGFloat)radius { return hypot(_radius, _height / 2); }
 - (NSString *)scnx_details { return [NSString stringWithFormat:@"radius=%.3f height=%.3f", _radius, _height]; }
 @end
 
@@ -192,6 +193,7 @@ SHAPING(NSInteger, heightSegmentCount, setHeightSegmentCount)
     double numbers[] = {_topRadius, _bottomRadius, _height, _radialSegmentCount, _heightSegmentCount};
     return SCNXShapeMesh(@"Cone", numbers);
 }
+- (CGFloat)scnx_radius:(CGFloat)radius { return hypot(MAX(_topRadius, _bottomRadius), _height / 2); }
 - (NSString *)scnx_details { return [NSString stringWithFormat:@"topRadius=%.3f bottomRadius=%.3f height=%.3f", _topRadius, _bottomRadius, _height]; }
 @end
 
@@ -223,6 +225,7 @@ SHAPING(NSInteger, heightSegmentCount, setHeightSegmentCount)
     double numbers[] = {_innerRadius, _outerRadius, _height, _radialSegmentCount, _heightSegmentCount};
     return SCNXShapeMesh(@"Tube", numbers);
 }
+- (CGFloat)scnx_radius:(CGFloat)radius { return hypot(MAX(_innerRadius, _outerRadius), _height / 2); }
 - (NSString *)scnx_details { return [NSString stringWithFormat:@"innerRadius=%.3f outerRadius=%.3f height=%.3f", _innerRadius, _outerRadius, _height]; }
 @end
 
@@ -425,12 +428,12 @@ SHAPING(CGFloat, flatness, setFlatness)
     return storage;
 }
 - (CGSize)textSize {
-    if (![_string length]) return CGSizeZero;
-    NSTextStorage *storage = [self scnx_layout];
-    NSLayoutManager *manager = storage.layoutManagers[0];
-    return [manager usedRectForTextContainer:manager.textContainers[0]].size;
+    // QUIRK: the size is that of the ink, without the lines' own heights. Observed on macOS 27 with one letter; pinned by the
+    // text in Tests/main.swift.
+    SCNVector3 low, high;
+    return [self getBoundingBoxMin:&low max:&high] ? CGSizeMake(high.x - low.x, high.y - low.y) : CGSizeZero;
 }
-/// The glyphs' outlines, with y upward from the bottom of the text or of its frame.
+/// The glyphs' outlines, with y upward from the bottom of the frame, or from below the last line by its descent in whole points.
 - (NSBezierPath *)scnx_path {
     NSBezierPath *path = [NSBezierPath bezierPath];
     if (![_string length]) return path;
@@ -441,6 +444,11 @@ SHAPING(CGFloat, flatness, setFlatness)
     CGFloat top = bounded ? NSMaxY(_containerFrame) : NSMaxY([manager usedRectForTextContainer:container]);
     CGFloat left = bounded ? NSMinX(_containerFrame) : 0;
     NSRange glyphs = [manager glyphRangeForTextContainer:container];
+    if (!bounded && glyphs.length) {
+        NSUInteger last = NSMaxRange(glyphs) - 1;
+        NSFont *font = [storage attribute:NSFontAttributeName atIndex:[manager characterIndexForGlyphAtIndex:last] effectiveRange:NULL];
+        top = ceil(-font.descender) + [manager lineFragmentRectForGlyphAtIndex:last effectiveRange:NULL].origin.y + [manager locationForGlyphAtIndex:last].y;
+    }
     for (NSUInteger i = glyphs.location; i < NSMaxRange(glyphs); i++) {
         if ([manager notShownAttributeForGlyphAtIndex:i]) continue;
         CGGlyph glyph = [manager CGGlyphAtIndex:i];
