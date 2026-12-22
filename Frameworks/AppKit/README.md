@@ -299,8 +299,25 @@ What the library must keep to:
   (the segment the mouse went down in, toggled in select-any, let go after
   the action when momentary). Segments are drawn, with alignment and menu
   indicators, and the key segment moves.
-- `NSBrowser`, `NSBrowserCell`: settings, column titles and the row selected
-  in each column, as state; columns are not laid out or drawn.
+- `NSBrowser`, `NSBrowserCell`: columns of rows from the delegate (item,
+  matrix or row-count delegates), paths, the selection in each column, column
+  widths and frames, titles, matrices and the delegate's messages; drawing.
+- `NSRuleEditor`, `NSPredicateEditor`, `NSPredicateEditorRowTemplate`: rows
+  in the four nesting modes, criteria from the delegate or the templates, the
+  criteria new rows take, the predicate built from the delegate's parts or the
+  templates, rows built from a predicate, template matching, archiving and
+  templates from an entity's attributes; rows are laid out as pop-ups, labels
+  and views with add and remove buttons.
+- `NSDictionaryController`, `NSDictionaryControllerKeyValuePair`: a pair for
+  each entry, included, excluded and localized keys, and adding, renaming and
+  removing entries through the pairs.
+- `NSCollectionViewItem` (outlets, copies and dragging components),
+  `NSMenuItemBadge`, `NSTableViewRowAction`, the base `NSColorPicker` and
+  `NSColorSampler` (a session ends at once, as a cancelled one does).
+- Collection view layouts: compositional layouts (items, groups, sections,
+  boundary and decoration items), invalidation contexts, update items,
+  transition layouts, drop targets and gap indicators; supplementary views
+  registered by class or nib.
 - `NSPathControl`, `NSPathCell`, `NSPathComponentCell`: the location, a
   component cell for each part of its path, style and colors, as state.
 - `NSTableView`, `NSTableColumn`: columns with header and data cells, the
@@ -309,8 +326,10 @@ What the library must keep to:
   their own heights, `tile`, cell-based drawing (background, alternating
   colors, grid, selection), view-based rows with the delegate's cell views
   reused after their rows go, and sorting through the header with indicator
-  images and the highlighted column. `NSTableHeaderView`, `NSTableHeaderCell`,
-  `NSTableRowView`, `NSTableCellView`.
+  images and the highlighted column, row actions, the drag masks, validation
+  of select and deselect all, the pre-10.9 calls, and archiving a column and
+  its cells. `NSTableHeaderView`, `NSTableHeaderCell`, `NSTableRowView`,
+  `NSTableCellView`.
 - `NSOutlineView`: the data-source tree, expanding and collapsing (with
   children, and nil for the whole tree), levels, parents, child indexes, item
   and row lookups, disclosure clicks and keys, and the selection kept across
@@ -593,16 +612,14 @@ zero), attributed strings in the field editor,
 `setCellClass:`, `NSColorSpaceName` constants other than the RGB and white
 ones, encoding (decoding from nibs is done), accessibility, and the other
 controls (`NSTokenField` and so on). Combo box lists are never shown or
-tracked; the color panel draws no pickers. In browsers and path controls:
-the delegate's rows, columns and paths, path items and drawing. The rule and
-predicate editors, `NSComboButton`, the color picker and sampler, menu item
-badges, the collection view layout classes beyond flow
-and grid, and the members of the control classes not listed above remain
-placeholders. In tables: the inset style's padding, `scrollRowToVisible:`,
+tracked; the color panel draws no pickers. In path controls:
+path items and drawing. `NSComboButton` and the members of the control
+classes not listed above remain placeholders. The rule editor's formatting
+dictionary is kept but does not reword rows, and its row objects and "rows"
+binding are not made; the color sampler shows no loupe. In tables: the inset style's padding, `scrollRowToVisible:`,
 real in-place editing, drag and drop, table bindings, hidden rows, column
 selection, dragging and resizing, and cell view reuse by identifier. In collection views: the flow
-delegate's per-item sizes, supplementary views and archived layouts;
-`NSCollectionViewItem` is still a placeholder class. In bindings: the marker
+delegate's per-item sizes and archived layouts. In bindings: the marker
 constants and option descriptions. Status items never appear in a menu bar. The system's Swift overlay shows
 `NSButton` and `NSTextField` factories as initializers and `NSFont(name:size:)`
 and `NSImage(named:)` as initializers; here they are class methods
