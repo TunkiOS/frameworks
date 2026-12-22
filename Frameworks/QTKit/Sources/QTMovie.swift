@@ -14,6 +14,8 @@ extension QTMovie {
     @nonobjc final weak var storedDelegate: AnyObject?
     @nonobjc final var ticker = MovieTicker()
     @nonobjc final var options = MovieOptions()
+    /// Whether it was edited since it was opened or saved, so that its file isn't the same.
+    @nonobjc final var isEdited = false
 
     @objc override dynamic init() {
         super.init()
@@ -61,6 +63,7 @@ extension QTMovie {
         copy.model.isEditable = model.isEditable
         copy.origin = origin
         copy.options = options
+        copy.isEdited = isEdited
         return copy
     }
 
@@ -89,16 +92,17 @@ extension QTMovie {
     }
 
     @nonobjc private final func tell(_ event: Movie.Event) {
+        ticker.isRunning = model.isTasking
         let name: Notification.Name
         var info: [AnyHashable: Any]?
         switch event {
         case .rateChanged:
-            ticker.isRunning = model.isTasking
             name = .QTMovieRateDidChange
             info = [QTMovieRateDidChangeNotificationParameter: NSNumber(value: Float(model.rate))]
         case .timeChanged: name = .QTMovieTimeDidChange
         case .ended: name = .QTMovieDidEnd
         case .edited:
+            isEdited = true
             let kept = Set(model.tracks.map(ObjectIdentifier.init))
             trackObjects = trackObjects.filter { kept.contains($0.key) }
             name = .QTMovieEdited
@@ -113,6 +117,7 @@ extension QTMovie {
         case .naturalSizeChanged: name = .QTMovieNaturalSizeDidChange
         case .sizeChanged: name = .QTMovieSizeDidChange
         case .pictureChanged: return
+        case .reachedLink(let link): return follow(link)
         }
         NotificationCenter.default.post(name: name, object: self, userInfo: info)
     }
@@ -127,6 +132,13 @@ extension QTMovie {
         if let delegate = storedDelegate as? NSObject, delegate.responds(to: #selector(NSObject.movieShouldTask(_:))), delegate.movieShouldTask(self) { return }
         model.task()
         ticker.isRunning = model.isTasking
+    }
+
+    /// Asks the delegate to open a link of the movie's. One that it doesn't open stays so.
+    @nonobjc final func follow(_ link: MovieLink) {
+        guard let url = link.destination(from: origin.url), let delegate = storedDelegate as? NSObject,
+              delegate.responds(to: #selector(NSObject.movie(_:linkTo:))) else { return }
+        _ = delegate.movie(self, linkTo: url)
     }
 
     /// Raises the documented exception when the movie can't be edited.
@@ -154,9 +166,6 @@ final class MovieOrigin {
 
 /// Settings that are kept for the program, and change nothing here.
 struct MovieOptions {
-    var isActive = true
-    var autoAlternates = true
-    var playsAllFrames = false
     /// The engine always keeps the pitch.
     var preservesPitch = true
     var playsWhenLoaded = false
