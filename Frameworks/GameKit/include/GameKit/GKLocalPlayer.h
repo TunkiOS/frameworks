@@ -10,8 +10,13 @@
 #import <GameKit/GKMatchmaker.h>
 #import <GameKit/GKSavedGameListener.h>
 
+#if TARGET_OS_OSX
 @class NSViewController;
 @class NSWindow;
+#else
+@class UIViewController;
+@class UIWindow;
+#endif
 
 #ifdef __cplusplus
 extern "C" {
@@ -74,10 +79,17 @@ enum API_AVAILABLE(ios(14.5), macos(11.3), tvos(14.5), visionos(1.0), watchos(7.
 @end
 
 @interface GKLocalPlayer(UI)
+#if TARGET_OS_OSX
 @property (copy, atomic, nullable) void (^authenticateHandler)(NSViewController * _Nullable __strong, NSError * _Nullable) API_AVAILABLE(macos(10.9));
+#else
+@property (copy, atomic, nullable) void (^authenticateHandler)(UIViewController * _Nullable __strong, NSError * _Nullable) API_AVAILABLE(macos(10.9));
+#endif
 @property (readonly, nonatomic) BOOL isPresentingFriendRequestViewController API_AVAILABLE(ios(15.0), macos(12.0), visionos(1.0)) API_UNAVAILABLE(tvos, watchos);
-- (BOOL)presentFriendRequestCreatorFromViewController:(nonnull NSViewController *)viewController error:(NSError * _Nullable * _Nullable)error API_AVAILABLE(ios(15.0), visionos(1.0)) API_UNAVAILABLE(macos, macCatalyst, watchos, tvos);
+#if TARGET_OS_OSX
 - (BOOL)presentFriendRequestCreatorFromWindow:(nullable NSWindow *)window error:(NSError * _Nullable * _Nullable)error API_AVAILABLE(macos(12.0)) API_UNAVAILABLE(ios, tvos, visionos, watchos);
+#else
+- (BOOL)presentFriendRequestCreatorFromViewController:(nonnull UIViewController *)viewController error:(NSError * _Nullable * _Nullable)error API_AVAILABLE(ios(15.0), visionos(1.0)) API_UNAVAILABLE(macos, macCatalyst, watchos, tvos);
+#endif
 @end
 
 #ifdef __cplusplus
