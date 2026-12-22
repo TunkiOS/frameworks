@@ -29,6 +29,18 @@
 
     public var size: MovieSize { MovieSize(width: width, height: height) }
 
+    /// Whether a point is inside, or on the left or top edge.
+    public func contains(x: Double, y: Double) -> Bool { x >= self.x && x < self.x + width && y >= self.y && y < self.y + height }
+
+    /// The largest rectangle in the shape of a size that fits in this one, in its middle, to
+    /// whole points. A size with no shape takes it all.
+    public func fitting(_ size: MovieSize) -> MovieRect {
+        guard !size.isEmpty, width > 0, height > 0 else { return self }
+        let scale = min(width / size.width, height / size.height)
+        let fitWidth = min((size.width * scale).rounded(), width), fitHeight = min((size.height * scale).rounded(), height)
+        return MovieRect(x: x + ((width - fitWidth) / 2).rounded(.down), y: y + ((height - fitHeight) / 2).rounded(.down), width: fitWidth, height: fitHeight)
+    }
+
     func union(_ other: MovieRect) -> MovieRect {
         let left = min(x, other.x), top = min(y, other.y)
         return MovieRect(x: left, y: top, width: max(x + width, other.x + other.width) - left, height: max(y + height, other.y + other.height) - top)
