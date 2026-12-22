@@ -2,40 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-@interface UIAccelerometer : NSObject
-@property (nonatomic, weak) id<UIAccelerometerDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (nonatomic) double updateInterval;
-+ (id)sharedAccelerometer;
-@end
-
-@interface UIAccessibilityCustomAction : NSObject
-@property (copy, nonatomic) void (^actionHandler)(void);
-@property (copy, nonatomic) NSAttributedString *attributedName;
-@property (copy, nonatomic) NSString *category;
-@property (nonatomic, strong) UIImage *image;
-@property (copy, nonatomic) NSString *name;
-@property (assign, nonatomic) SEL selector;
-@property (nonatomic, weak) id target;
-- (id)initWithAttributedName:(id)a0 actionHandler:(void (^)(void))a1;
-- (id)initWithAttributedName:(id)a0 image:(id)a1 actionHandler:(void (^)(void))a2;
-- (id)initWithAttributedName:(id)a0 image:(id)a1 target:(id)a2 selector:(SEL)a3;
-- (id)initWithAttributedName:(id)a0 target:(id)a1 selector:(SEL)a2;
-- (id)initWithName:(id)a0 actionHandler:(void (^)(void))a1;
-- (id)initWithName:(id)a0 image:(id)a1 actionHandler:(void (^)(void))a2;
-- (id)initWithName:(id)a0 image:(id)a1 target:(id)a2 selector:(SEL)a3;
-- (id)initWithName:(id)a0 target:(id)a1 selector:(SEL)a2;
-@end
-
-@interface UIAccessibilityCustomRotor : NSObject
-@property (copy, nonatomic) NSAttributedString *attributedName;
-@property (copy, nonatomic) void (^itemSearchBlock)(void);
-@property (copy, nonatomic) NSString *name;
-@property (nonatomic, readonly) NSInteger systemRotorType;
-- (id)initWithAttributedName:(id)a0 itemSearchBlock:(void (^)(void))a1;
-- (id)initWithName:(id)a0 itemSearchBlock:(void (^)(void))a1;
-- (id)initWithSystemType:(NSInteger)a0 itemSearchBlock:(void (^)(void))a1;
-@end
-
 @interface UIAccessibilityCustomRotorItemResult : NSObject
 @property (nonatomic, weak) id<NSObject> targetElement NS_SWIFT_NAME(targetElement);
 @property (nonatomic, retain) UITextRange *targetRange;
@@ -654,4 +620,26 @@ NS_REFINED_FOR_SWIFT @interface UICellAccessoryMultiselect : UICellAccessory
 NS_REFINED_FOR_SWIFT @interface UICellAccessoryOutlineDisclosure : UICellAccessory
 @property (copy, nonatomic) void (^actionHandler)(void);
 @property (nonatomic) NSInteger style;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UICellAccessoryPopUpMenu : UICellAccessory
+@property (copy, nonatomic, readonly) UIMenu *menu;
+@property (copy, nonatomic) void (^selectedElementDidChangeHandler)(void);
+- (id)initWithCoder:(NSCoder *)a0;
+- (id)initWithMenu:(id)a0;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UICellAccessoryReorder : UICellAccessory
+@property (nonatomic) BOOL showsVerticalSeparator;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UIViewConfigurationState : NSObject <UIConfigurationState>
+@property (nonatomic, getter=isDisabled) BOOL disabled;
+@property (nonatomic, getter=isFocused) BOOL focused;
+@property (nonatomic, getter=isHighlighted) BOOL highlighted;
+@property (nonatomic, getter=isPinned) BOOL pinned;
+@property (nonatomic, getter=isSelected) BOOL selected;
+@property (nonatomic, strong) UITraitCollection *traitCollection;
+- (id)initWithCoder:(NSCoder *)a0;
+- (id)initWithTraitCollection:(id)a0;
 @end
