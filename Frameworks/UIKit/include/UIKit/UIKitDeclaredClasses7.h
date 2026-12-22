@@ -320,43 +320,16 @@ NS_SWIFT_NAME(UIScrollEdgeEffect.Style) @interface UIScrollEdgeEffectStyle : NSO
 + (id)tokenWithIcon:(id)a0 text:(id)a1;
 @end
 
-@interface UISegmentedControl : UIControl <NSCoding, UISpringLoadedInteractionSupporting>
-@property (nonatomic) BOOL apportionsSegmentWidthsByContent;
-@property (nonatomic, getter=isMomentary) BOOL momentary;
-@property (nonatomic, readonly) NSUInteger numberOfSegments;
+@interface UISegmentedControl (UIKitDeclared) <NSCoding, UISpringLoadedInteractionSupporting>
 @property (nonatomic) NSInteger segmentedControlStyle;
-@property (nonatomic) NSInteger selectedSegmentIndex;
-@property (nonatomic, strong) UIColor *selectedSegmentTintColor;
-- (id)actionForSegmentAtIndex:(NSUInteger)a0;
+@property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
 - (id)backgroundImageForState:(NSUInteger)a0 barMetrics:(NSInteger)a1;
-- (CGSize)contentOffsetForSegmentAtIndex:(NSUInteger)a0;
 - (UIOffset)contentPositionAdjustmentForSegmentType:(NSInteger)a0 barMetrics:(NSInteger)a1;
 - (id)dividerImageForLeftSegmentState:(NSUInteger)a0 rightSegmentState:(NSUInteger)a1 barMetrics:(NSInteger)a2;
-- (id)imageForSegmentAtIndex:(NSUInteger)a0;
-- (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithFrame:(CGRect)a0;
-- (id)initWithFrame:(CGRect)a0 actions:(id)a1;
-- (id)initWithItems:(id)a0;
-- (void)insertSegmentWithAction:(id)a0 atIndex:(NSUInteger)a1 animated:(BOOL)a2 NS_SWIFT_NAME(insertSegment(action:at:animated:));
-- (void)insertSegmentWithImage:(id)a0 atIndex:(NSUInteger)a1 animated:(BOOL)a2;
-- (void)insertSegmentWithTitle:(id)a0 atIndex:(NSUInteger)a1 animated:(BOOL)a2;
-- (BOOL)isEnabledForSegmentAtIndex:(NSUInteger)a0;
-- (void)removeAllSegments;
-- (void)removeSegmentAtIndex:(NSUInteger)a0 animated:(BOOL)a1;
-- (NSInteger)segmentIndexForActionIdentifier:(id)a0 NS_SWIFT_NAME(segmentIndex(identifiedBy:));
-- (void)setAction:(id)a0 forSegmentAtIndex:(NSUInteger)a1;
+- (void)encodeWithCoder:(NSCoder *)a0;
 - (void)setBackgroundImage:(id)a0 forState:(NSUInteger)a1 barMetrics:(NSInteger)a2;
-- (void)setContentOffset:(CGSize)a0 forSegmentAtIndex:(NSUInteger)a1;
 - (void)setContentPositionAdjustment:(UIOffset)a0 forSegmentType:(NSInteger)a1 barMetrics:(NSInteger)a2;
 - (void)setDividerImage:(id)a0 forLeftSegmentState:(NSUInteger)a1 rightSegmentState:(NSUInteger)a2 barMetrics:(NSInteger)a3;
-- (void)setEnabled:(BOOL)a0 forSegmentAtIndex:(NSUInteger)a1;
-- (void)setImage:(id)a0 forSegmentAtIndex:(NSUInteger)a1;
-- (void)setTitle:(id)a0 forSegmentAtIndex:(NSUInteger)a1;
-- (void)setTitleTextAttributes:(id)a0 forState:(NSUInteger)a1;
-- (void)setWidth:(double)a0 forSegmentAtIndex:(NSUInteger)a1;
-- (id)titleForSegmentAtIndex:(NSUInteger)a0;
-- (id)titleTextAttributesForState:(NSUInteger)a0;
-- (double)widthForSegmentAtIndex:(NSUInteger)a0;
 @end
 
 @interface UISelectionFeedbackGenerator : UIFeedbackGenerator
