@@ -69,8 +69,11 @@ __attribute__((visibility("default"))) API_AVAILABLE(macos(10.6), ios(2.0))
 @property (readonly, copy, nonatomic) NSDate * _Nonnull timestamp;
 @property (readonly, copy, nonatomic, nullable) CLFloor *floor API_AVAILABLE(ios(8.0), macos(10.15));
 @property (readonly, nonatomic, nullable) CLLocationSourceInformation *sourceInformation API_AVAILABLE(ios(15.0), macos(12.0), tvos(15.0), watchos(8.0));
-- (CLLocationDistance)getDistanceFrom:(nonnull const CLLocation *)location API_DEPRECATED("No longer supported.", ios(2.0, 3.2), macos(10.15, 10.15)) API_UNAVAILABLE(watchos, tvos, visionos);
 - (CLLocationDistance)distanceFromLocation:(nonnull const CLLocation *)location API_AVAILABLE(ios(3.2), macos(10.6));
+@end
+
+@interface CLLocation (EarlierDistance)
+- (CLLocationDistance)getDistanceFrom:(nonnull const CLLocation *)location API_DEPRECATED("No longer supported.", ios(2.0, 3.2), macos(10.15, 10.15)) API_UNAVAILABLE(watchos, tvos, visionos);
 @end
 
 #ifdef __cplusplus
