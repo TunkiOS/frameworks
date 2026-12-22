@@ -116,6 +116,7 @@ extension UITextField {
         set {
             field.font = newValue ?? .systemFont(ofSize: 17)
             applyToAll(.font, field.font)
+            invalidateIntrinsicContentSize()
         }
     }
 
@@ -136,6 +137,7 @@ extension UITextField {
         get { field.borderStyle }
         set {
             field.borderStyle = newValue
+            invalidateIntrinsicContentSize()
             setNeedsDisplay()
         }
     }
@@ -160,6 +162,7 @@ extension UITextField {
         get { field.placeholder?.string }
         set {
             field.placeholder = newValue.map { NSAttributedString(string: $0, attributes: placeholderAttributes()) }
+            invalidateIntrinsicContentSize()
             setNeedsDisplay()
         }
     }
@@ -169,13 +172,14 @@ extension UITextField {
     @objc var attributedPlaceholder: NSAttributedString? {
         get { field.placeholder }
         set {
-            guard let newValue else { field.placeholder = nil; setNeedsDisplay(); return }
+            guard let newValue else { field.placeholder = nil; invalidateIntrinsicContentSize(); setNeedsDisplay(); return }
             let filled = NSMutableAttributedString(attributedString: newValue)
             let defaults = placeholderAttributes()
             filled.enumerateAttributes(in: NSRange(location: 0, length: filled.length)) { attributes, range, _ in
                 for (key, value) in defaults where attributes[key] == nil { filled.addAttribute(key, value: value, range: range) }
             }
             field.placeholder = filled
+            invalidateIntrinsicContentSize()
             setNeedsDisplay()
         }
     }
@@ -730,6 +734,7 @@ extension UITextField {
         field.content = NSMutableAttributedString(attributedString: content)
         input.editing.setText(content.string)
         input.editing.select(selection)
+        invalidateIntrinsicContentSize()
         setNeedsDisplay()
     }
 
@@ -744,6 +749,7 @@ extension UITextField {
     @nonobjc final func apply(_ change: TextChange) {
         let range = NSRange(location: change.replaced.location, length: change.replaced.length)
         field.content.replaceCharacters(in: range, with: NSAttributedString(string: change.inserted, attributes: typingAttributes ?? plainAttributes()))
+        invalidateIntrinsicContentSize()
         setNeedsDisplay()
         if field.editing {
             sendActions(for: .editingChanged)
