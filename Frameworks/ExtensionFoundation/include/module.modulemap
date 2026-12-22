@@ -1,0 +1,5 @@
+module ExtensionFoundation {
+    umbrella header "ExtensionFoundation/ExtensionFoundation.h"
+    export *
+    module * { export * }
+}
