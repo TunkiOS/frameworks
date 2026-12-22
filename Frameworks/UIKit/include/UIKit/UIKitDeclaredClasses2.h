@@ -2,47 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-@interface UIAccessibilityCustomRotorItemResult : NSObject
-@property (nonatomic, weak) id<NSObject> targetElement NS_SWIFT_NAME(targetElement);
-@property (nonatomic, retain) UITextRange *targetRange;
-- (id)initWithTargetElement:(id)a0 targetRange:(id)a1;
-@end
-
-@interface UIAccessibilityCustomRotorSearchPredicate : NSObject
-@property (nonatomic, retain) UIAccessibilityCustomRotorItemResult *currentItem;
-@property (nonatomic) NSInteger searchDirection;
-@end
-
-@interface UIAccessibilityElement : UIResponder <UIAccessibilityIdentification>
-@property (nonatomic, weak) id accessibilityContainer;
-@property (assign, nonatomic) CGRect accessibilityFrame;
-@property (assign, nonatomic) CGRect accessibilityFrameInContainerSpace;
-@property (nonatomic, strong) NSString *accessibilityHint;
-@property (nonatomic, strong) NSString *accessibilityLabel;
-@property (assign, nonatomic) NSUInteger accessibilityTraits;
-@property (nonatomic, strong) NSString *accessibilityValue;
-@property (assign, nonatomic) BOOL isAccessibilityElement;
-- (id)initWithAccessibilityContainer:(id)a0;
-@end
-
-@interface UIAccessibilityLocationDescriptor : NSObject
-@property (nonatomic, readonly, strong) NSAttributedString *attributedName;
-@property (nonatomic, readonly, strong) NSString *name;
-@property (nonatomic, readonly) CGPoint point;
-@property (nonatomic, readonly, weak) UIView *view;
-- (id)initWithAttributedName:(id)a0 point:(CGPoint)a1 inView:(id)a2;
-- (id)initWithName:(id)a0 point:(CGPoint)a1 inView:(id)a2;
-- (id)initWithName:(id)a0 view:(id)a1;
-@end
-
-@interface UIAction (UIKitDeclared) <UIMenuLeaf>
-@property (nonatomic, readonly) id<UIPopoverPresentationControllerSourceItem> presentationSourceItem NS_SWIFT_NAME(presentationSourceItem);
-@property (nonatomic) NSInteger repeatBehavior;
-@property (copy, nonatomic) UIImage *selectedImage;
-+ (id)captureTextFromCameraActionForResponder:(id)a0 identifier:(id)a1 NS_SWIFT_NAME(captureTextFromCamera(responder:identifier:));
-- (void)performWithSender:(id)a0 target:(id)a1;
-@end
-
 @interface UIActionSheet : UIView
 @property (nonatomic) NSInteger actionSheetStyle;
 @property (nonatomic) NSInteger cancelButtonIndex;
@@ -642,4 +601,66 @@ NS_REFINED_FOR_SWIFT @interface UIViewConfigurationState : NSObject <UIConfigura
 @property (nonatomic, strong) UITraitCollection *traitCollection;
 - (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithTraitCollection:(id)a0;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UICellConfigurationState : UIViewConfigurationState
+@property (nonatomic) NSInteger cellDragState;
+@property (nonatomic) NSInteger cellDropState;
+@property (nonatomic, getter=isEditing) BOOL editing;
+@property (nonatomic, getter=isExpanded) BOOL expanded;
+@property (nonatomic, getter=isReordering) BOOL reordering;
+@property (nonatomic, getter=isSwiped) BOOL swiped;
+@end
+
+@interface UICloudSharingController : UIViewController
+@property (nonatomic) NSUInteger availablePermissions;
+@property (nonatomic, weak) id<UICloudSharingControllerDelegate> delegate NS_SWIFT_NAME(delegate);
+@property (nonatomic, readonly, strong) CKShare *share;
+- (id)activityItemSource;
+- (id)initWithPreparationHandler:(void (^)(void))a0;
+- (id)initWithShare:(id)a0 container:(id)a1;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UICollectionLayoutListConfiguration : NSObject <NSCopying>
+@property (nonatomic, readonly) NSInteger appearance;
+@property (nonatomic, strong) UIColor *backgroundColor;
+@property (nonatomic) NSUInteger contentHuggingElements;
+@property (nonatomic) NSInteger footerMode;
+@property (nonatomic) NSInteger headerMode;
+@property (nonatomic) double headerTopPadding;
+@property (copy, nonatomic) void (^itemSeparatorHandler)(void);
+@property (copy, nonatomic) void (^leadingSwipeActionsConfigurationProvider)(void);
+@property (copy, nonatomic) UIListSeparatorConfiguration *separatorConfiguration;
+@property (nonatomic) BOOL showsSeparators;
+@property (copy, nonatomic) void (^trailingSwipeActionsConfigurationProvider)(void);
+- (id)initWithAppearance:(NSInteger)a0;
+@end
+
+@interface UICollectionLayoutSectionOrthogonalScrollingProperties : NSObject <NSCopying>
+@property (nonatomic) NSInteger bounce;
+@property (nonatomic) double decelerationRate;
+@end
+
+@interface UICollectionView (UIKitDeclared) <UIDataSourceTranslating, UISpringLoadedInteractionSupporting>
+@property (nonatomic, readonly) UIContextMenuInteraction *contextMenuInteraction;
+@property (nonatomic, weak) id<UICollectionViewDragDelegate> dragDelegate NS_SWIFT_NAME(dragDelegate);
+@property (nonatomic, weak) id<UICollectionViewDropDelegate> dropDelegate NS_SWIFT_NAME(dropDelegate);
+@property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
+- (BOOL)beginInteractiveMovementForItemAtIndexPath:(id)a0;
+- (void)cancelInteractiveMovement;
+- (void)cancelInteractiveTransition;
+- (id)dataSourceIndexPathForPresentationIndexPath:(id)a0;
+- (NSInteger)dataSourceSectionIndexForPresentationSectionIndex:(NSInteger)a0;
+- (id)dequeueConfiguredReusableCellWithRegistration:(id)a0 forIndexPath:(id)a1 item:(id)a2 NS_REFINED_FOR_SWIFT;
+- (id)dequeueConfiguredReusableSupplementaryViewWithRegistration:(id)a0 forIndexPath:(id)a1 NS_REFINED_FOR_SWIFT;
+- (void)endInteractiveMovement;
+- (void)finishInteractiveTransition;
+- (id)initWithCoder:(NSCoder *)a0;
+- (void)performUsingPresentationValues:(void (^)(void))a0;
+- (id)presentationIndexPathForDataSourceIndexPath:(id)a0;
+- (NSInteger)presentationSectionIndexForDataSourceSectionIndex:(NSInteger)a0;
+- (void)registerNib:(id)a0 forCellWithReuseIdentifier:(id)a1;
+- (void)registerNib:(id)a0 forSupplementaryViewOfKind:(id)a1 withReuseIdentifier:(id)a2;
+- (id)startInteractiveTransitionToCollectionViewLayout:(id)a0 completion:(void (^)(void))a1;
+- (void)updateInteractiveMovementTargetPosition:(CGPoint)a0;
 @end

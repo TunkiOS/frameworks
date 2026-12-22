@@ -2,100 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-NS_SWIFT_NAME(UITabBarController.Sidebar) @interface UITabBarControllerSidebar : NSObject
-@property (nonatomic, strong) UIView *bottomBarView;
-@property (nonatomic, weak) id<UITabBarControllerSidebarDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (copy, nonatomic) id<UIContentConfiguration> footerContentConfiguration NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(footerContentConfiguration);
-@property (copy, nonatomic) id<UIContentConfiguration> headerContentConfiguration NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(headerContentConfiguration);
-@property (assign, nonatomic, getter=isHidden) BOOL hidden;
-@property (assign, nonatomic, readonly) BOOL isAvailable;
-@property (nonatomic, strong) UIDeferredMenuElement *navigationOverflowItems;
-@property (assign, nonatomic) NSInteger preferredLayout;
-@property (assign, nonatomic) NSInteger preferredPlacement;
-- (void)reconfigureItemForTab:(id)a0;
-- (void)scrollToTarget:(id)a0 animated:(BOOL)a1 NS_REFINED_FOR_SWIFT;
-@end
-
-@interface UITabBarItem : UIBarItem <UIPopoverPresentationControllerSourceItem, UISpringLoadedInteractionSupporting>
-@property (copy, nonatomic, readwrite) UIColor *badgeColor;
-@property (copy, nonatomic) NSString *badgeValue;
-@property (copy, nonatomic, readwrite) UITabBarAppearance *scrollEdgeAppearance;
-@property (nonatomic, strong) UIImage *selectedImage;
-@property (copy, nonatomic, readwrite) UITabBarAppearance *standardAppearance;
-@property (assign, nonatomic, readwrite) UIOffset titlePositionAdjustment;
-- (id)badgeTextAttributesForState:(NSUInteger)a0;
-- (id)finishedSelectedImage;
-- (id)finishedUnselectedImage;
-- (id)init;
-- (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithTabBarSystemItem:(NSInteger)a0 tag:(NSInteger)a1;
-- (id)initWithTitle:(id)a0 image:(id)a1 selectedImage:(id)a2;
-- (id)initWithTitle:(id)a0 image:(id)a1 tag:(NSInteger)a2;
-- (void)setBadgeTextAttributes:(id)a0 forState:(NSUInteger)a1;
-- (void)setFinishedSelectedImage:(id)a0 withFinishedUnselectedImage:(id)a1;
-@end
-
-@interface UITabBarItemAppearance : NSObject <NSCopying, NSSecureCoding>
-@property (nonatomic, readonly, strong) UITabBarItemStateAppearance *disabled;
-@property (nonatomic, readonly, strong) UITabBarItemStateAppearance *focused;
-@property (nonatomic, readonly, strong) UITabBarItemStateAppearance *normal;
-@property (nonatomic, readonly, strong) UITabBarItemStateAppearance *selected;
-- (void)configureWithDefaultForStyle:(NSInteger)a0;
-- (id)copy;
-- (id)init;
-- (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithStyle:(NSInteger)a0;
-@end
-
-@interface UITabBarItemStateAppearance : NSObject
-@property (copy, nonatomic, readwrite) UIColor *badgeBackgroundColor;
-@property (assign, nonatomic, readwrite) UIOffset badgePositionAdjustment;
-@property (copy, nonatomic, readwrite) NSDictionary *badgeTextAttributes;
-@property (assign, nonatomic, readwrite) UIOffset badgeTitlePositionAdjustment;
-@property (copy, nonatomic, readwrite) UIColor *iconColor;
-@property (assign, nonatomic, readwrite) UIOffset titlePositionAdjustment;
-@property (copy, nonatomic, readwrite) NSDictionary *titleTextAttributes;
-@end
-
-@interface UITabGroup : UITab
-@property (assign, nonatomic) BOOL allowsReordering;
-@property (copy, nonatomic) NSArray *children;
-@property (assign, nonatomic, getter=isCollapsedByDefault) BOOL collapsedByDefault;
-@property (copy, nonatomic) NSString *defaultChildIdentifier;
-@property (nonatomic, readonly, strong) NSArray *displayOrder;
-@property (copy, nonatomic) NSArray *displayOrderIdentifiers;
-@property (assign, nonatomic) BOOL isSidebarDestination;
-@property (nonatomic, strong) UINavigationController *managingNavigationController;
-@property (nonatomic, strong) UITab *selectedChild;
-@property (copy, nonatomic) NSArray *sidebarActions;
-@property (assign, nonatomic) NSUInteger sidebarAppearance;
-- (id)initWithTitle:(id)a0 image:(id)a1 identifier:(id)a2 children:(id)a3 viewControllerProvider:(void (^)(void))a4;
-- (id)tabForIdentifier:(id)a0;
-@end
-
-@interface UITabSidebarItem : NSObject <NSCopying>
-@property (copy, nonatomic) NSArray *accessories NS_REFINED_FOR_SWIFT;
-@property (nonatomic, readonly, strong) UIAction *action NS_REFINED_FOR_SWIFT;
-@property (copy, nonatomic) UIBackgroundConfiguration *backgroundConfiguration NS_REFINED_FOR_SWIFT;
-@property (nonatomic, readonly, strong) UICellConfigurationState *configurationState NS_REFINED_FOR_SWIFT;
-@property (copy, nonatomic) id<UIContentConfiguration> contentConfiguration NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(contentConfiguration);
-@property (nonatomic, readonly, strong) UITab *tab NS_REFINED_FOR_SWIFT;
-+ (id)itemFromRequest:(id)a0 NS_SWIFT_NAME(init(request:));
-- (id)defaultBackgroundConfiguration NS_REFINED_FOR_SWIFT;
-- (id)defaultContentConfiguration NS_REFINED_FOR_SWIFT;
-@end
-
-NS_SWIFT_NAME(UITabSidebarItem.Request) @interface UITabSidebarItemRequest : NSObject
-@property (nonatomic, readonly) UIAction *action NS_REFINED_FOR_SWIFT;
-@property (nonatomic, readonly) UITab *tab NS_REFINED_FOR_SWIFT;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UITabSidebarScrollTarget : NSObject
-+ (id)targetForFooter;
-+ (id)targetForHeader;
-+ (id)targetForTab:(id)a0;
-@end
-
 @interface UITableView (UIKitDeclared) <NSCoding, UIDataSourceTranslating, UISpringLoadedInteractionSupporting>
 @property (nonatomic, readonly) UIContextMenuInteraction *contextMenuInteraction;
 @property (nonatomic, weak) id<UITableViewDragDelegate> dragDelegate NS_SWIFT_NAME(dragDelegate);
@@ -612,4 +518,28 @@ NS_REFINED_FOR_SWIFT @interface UITraitActiveAppearance : NSObject <UINSIntegerT
 @end
 
 NS_REFINED_FOR_SWIFT @interface UITraitDisplayGamut : NSObject <UINSIntegerTraitDefinition>
+@end
+
+NS_REFINED_FOR_SWIFT @interface UITraitDisplayScale : NSObject <UICGFloatTraitDefinition>
+@end
+
+NS_REFINED_FOR_SWIFT @interface UITraitForceTouchCapability : NSObject <UINSIntegerTraitDefinition>
+@end
+
+NS_REFINED_FOR_SWIFT @interface UITraitHDRHeadroomUsageLimit : NSObject <UINSIntegerTraitDefinition>
+@end
+
+NS_REFINED_FOR_SWIFT @interface UITraitHorizontalSizeClass : NSObject <UINSIntegerTraitDefinition>
+@end
+
+NS_REFINED_FOR_SWIFT @interface UITraitImageDynamicRange : NSObject <UINSIntegerTraitDefinition>
+@end
+
+NS_REFINED_FOR_SWIFT @interface UITraitLayoutDirection : NSObject <UINSIntegerTraitDefinition>
+@end
+
+NS_REFINED_FOR_SWIFT @interface UITraitLegibilityWeight : NSObject <UINSIntegerTraitDefinition>
+@end
+
+NS_REFINED_FOR_SWIFT @interface UITraitListEnvironment : NSObject <UINSIntegerTraitDefinition>
 @end

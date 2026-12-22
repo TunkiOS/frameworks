@@ -2,77 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-@interface UIDocumentInteractionController : NSObject <UIActionSheetDelegate>
-@property (strong) NSURL *URL;
-@property (copy, nonatomic) NSString *UTI;
-@property (nonatomic, strong) id annotation;
-@property (nonatomic, weak) id<UIDocumentInteractionControllerDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (nonatomic, readonly) NSArray *gestureRecognizers;
-@property (nonatomic, readonly) NSArray *icons;
-@property (copy) NSString *name;
-+ (id)interactionControllerWithURL:(id)a0;
-- (void)dismissMenuAnimated:(BOOL)a0;
-- (void)dismissPreviewAnimated:(BOOL)a0;
-- (BOOL)presentOpenInMenuFromBarButtonItem:(id)a0 animated:(BOOL)a1;
-- (BOOL)presentOpenInMenuFromRect:(CGRect)a0 inView:(id)a1 animated:(BOOL)a2;
-- (BOOL)presentOptionsMenuFromBarButtonItem:(id)a0 animated:(BOOL)a1;
-- (BOOL)presentOptionsMenuFromRect:(CGRect)a0 inView:(id)a1 animated:(BOOL)a2;
-- (BOOL)presentPreviewAnimated:(BOOL)a0;
-@end
-
-@interface UIDocumentMenuViewController : UIViewController
-@property (nonatomic, weak) id<UIDocumentMenuDelegate> delegate NS_SWIFT_NAME(delegate);
-- (void)addOptionWithTitle:(id)a0 image:(id)a1 order:(NSUInteger)a2 handler:(void (^)(void))a3;
-- (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithDocumentTypes:(id)a0 inMode:(NSUInteger)a1;
-- (id)initWithURL:(id)a0 inMode:(NSUInteger)a1;
-@end
-
-@interface UIDocumentPickerExtensionViewController : UIViewController
-@property (assign, nonatomic, readonly) NSUInteger documentPickerMode;
-@property (copy, nonatomic, readonly) NSURL *documentStorageURL;
-@property (copy, nonatomic, readonly) NSURL *originalURL;
-@property (copy, nonatomic, readonly) NSString *providerIdentifier;
-@property (copy, nonatomic, readonly) NSArray *validTypes;
-- (void)dismissGrantingAccessToURL:(id)a0;
-- (void)prepareForPresentationInMode:(NSUInteger)a0;
-@end
-
-@interface UIDocumentPickerViewController : UIViewController
-@property (assign, nonatomic) BOOL allowsMultipleSelection;
-@property (nonatomic, weak) id<UIDocumentPickerDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (copy, nonatomic) NSURL *directoryURL;
-@property (assign, nonatomic, readonly) NSUInteger documentPickerMode;
-@property (assign, nonatomic) BOOL shouldShowFileExtensions;
-- (id)initForExportingURLs:(id)a0;
-- (id)initForExportingURLs:(id)a0 asCopy:(BOOL)a1;
-- (id)initForOpeningContentTypes:(id)a0;
-- (id)initForOpeningContentTypes:(id)a0 asCopy:(BOOL)a1;
-- (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithDocumentTypes:(id)a0 inMode:(NSUInteger)a1;
-- (id)initWithURL:(id)a0 inMode:(NSUInteger)a1;
-- (id)initWithURLs:(id)a0 inMode:(NSUInteger)a1;
-@end
-
-@interface UIDocumentProperties : NSObject
-@property (copy, nonatomic, readwrite) void (^activityViewControllerProvider)(void);
-@property (copy, nonatomic, readwrite) void (^dragItemsProvider)(void);
-@property (copy, nonatomic, readwrite) LPLinkMetadata *metadata;
-@property (nonatomic) BOOL wantsIconRepresentation;
-- (id)initWithMetadata:(id)a0;
-- (id)initWithURL:(id)a0;
-@end
-
-@interface UIDocumentViewController : UIViewController
-@property (nonatomic, strong) UIDocument *document;
-@property (nonatomic, strong) UIDocumentViewControllerLaunchOptions *launchOptions;
-@property (nonatomic, readonly) UIBarButtonItemGroup *undoRedoItemGroup;
-- (void)documentDidOpen;
-- (id)initWithDocument:(id)a0;
-- (void)navigationItemDidUpdate;
-- (void)openDocumentWithCompletionHandler:(void (^)(void))a0;
-@end
-
 NS_SWIFT_NAME(UIDocumentViewController.LaunchOptions) @interface UIDocumentViewControllerLaunchOptions : NSObject
 @property (nonatomic, strong) UIBackgroundConfiguration *background NS_REFINED_FOR_SWIFT;
 @property (nonatomic, strong) UIView *backgroundAccessoryView;
@@ -289,24 +218,6 @@ NS_SWIFT_NAME(UIDocumentViewController.LaunchOptions) @interface UIDocumentViewC
 
 @interface UIFocusEffect : NSObject <NSCopying>
 + (id)effect;
-@end
-
-@interface UILayoutGuide : NSObject <NSCoding, UIPopoverPresentationControllerSourceItem>
-@property (nonatomic, readonly, strong) NSLayoutYAxisAnchor *bottomAnchor;
-@property (nonatomic, readonly, strong) NSLayoutXAxisAnchor *centerXAnchor;
-@property (nonatomic, readonly, strong) NSLayoutYAxisAnchor *centerYAnchor;
-@property (nonatomic, readonly) BOOL hasAmbiguousLayout;
-@property (nonatomic, readonly, strong) NSLayoutDimension *heightAnchor;
-@property (copy, nonatomic) NSString *identifier;
-@property (nonatomic, readonly) CGRect layoutFrame;
-@property (nonatomic, readonly, strong) NSLayoutXAxisAnchor *leadingAnchor;
-@property (nonatomic, readonly, strong) NSLayoutXAxisAnchor *leftAnchor;
-@property (nonatomic, weak) UIView *owningView;
-@property (nonatomic, readonly, strong) NSLayoutXAxisAnchor *rightAnchor;
-@property (nonatomic, readonly, strong) NSLayoutYAxisAnchor *topAnchor;
-@property (nonatomic, readonly, strong) NSLayoutXAxisAnchor *trailingAnchor;
-@property (nonatomic, readonly, strong) NSLayoutDimension *widthAnchor;
-- (id)constraintsAffectingLayoutForAxis:(NSInteger)a0;
 @end
 
 @interface UIFocusGuide : UILayoutGuide
@@ -600,4 +511,124 @@ NS_REFINED_FOR_SWIFT @interface UIHoverLiftEffect : NSObject <UIHoverEffect>
 - (void)registerImage:(id)a0 withTraitCollection:(id)a1;
 - (void)unregisterImageWithConfiguration:(id)a0;
 - (void)unregisterImageWithTraitCollection:(id)a0 NS_SWIFT_NAME(unregister(imageWith:));
+@end
+
+NS_SWIFT_NAME(UIImage.Configuration) @interface UIImageConfiguration : NSObject <NSCopying, NSSecureCoding>
+@property (nonatomic, readonly) NSLocale *locale;
+@property (nonatomic, readonly) UITraitCollection *traitCollection;
++ (id)configurationWithLocale:(id)a0;
++ (id)configurationWithTraitCollection:(id)a0;
+- (id)configurationByApplyingConfiguration:(id)a0;
+- (id)configurationWithLocale:(id)a0;
+- (id)configurationWithTraitCollection:(id)a0;
+@end
+
+@interface UIImagePickerController : UINavigationController <NSCoding>
+@property (nonatomic) BOOL allowsEditing;
+@property (nonatomic) BOOL allowsImageEditing;
+@property (nonatomic) NSInteger cameraCaptureMode;
+@property (nonatomic) NSInteger cameraDevice;
+@property (nonatomic) NSInteger cameraFlashMode;
+@property (nonatomic, strong) UIView *cameraOverlayView;
+@property (nonatomic) CGAffineTransform cameraViewTransform;
+@property (nonatomic, weak) id<UINavigationControllerDelegate, UIImagePickerControllerDelegate> delegate NS_SWIFT_NAME(delegate);
+@property (nonatomic) NSInteger imageExportPreset;
+@property (copy, nonatomic) NSArray *mediaTypes;
+@property (nonatomic) BOOL showsCameraControls;
+@property (nonatomic) NSInteger sourceType;
+@property (copy, nonatomic) NSString *videoExportPreset;
+@property (nonatomic) double videoMaximumDuration;
+@property (nonatomic) NSInteger videoQuality;
++ (id)availableCaptureModesForCameraDevice:(NSInteger)a0;
++ (id)availableMediaTypesForSourceType:(NSInteger)a0;
++ (BOOL)isCameraDeviceAvailable:(NSInteger)a0;
++ (BOOL)isFlashAvailableForCameraDevice:(NSInteger)a0;
++ (BOOL)isSourceTypeAvailable:(NSInteger)a0;
+- (BOOL)startVideoCapture;
+- (void)stopVideoCapture;
+- (void)takePicture;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UIImageReader : NSObject
+@property (class, readonly, strong) UIImageReader *defaultReader;
+@property (copy, nonatomic, readonly) UIImageReaderConfiguration *configuration;
++ (id)readerWithConfiguration:(id)a0;
+- (id)imageWithContentsOfFileURL:(id)a0;
+- (void)imageWithContentsOfFileURL:(id)a0 completion:(void (^)(void))a1;
+- (id)imageWithData:(id)a0;
+- (void)imageWithData:(id)a0 completion:(void (^)(void))a1;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UIImageReaderConfiguration : NSObject <NSCopying>
+@property (assign, nonatomic, readwrite) double pixelsPerInch;
+@property (assign, nonatomic, readwrite) CGSize preferredThumbnailSize;
+@property (assign, nonatomic, readwrite) BOOL prefersHighDynamicRange;
+@property (assign, nonatomic, readwrite) BOOL preparesImagesForDisplay;
+@end
+
+NS_SWIFT_NAME(UIImage.SymbolConfiguration) @interface UIImageSymbolConfiguration : UIImageConfiguration
+@property (class, nonatomic, readonly) UIImageSymbolConfiguration *unspecifiedConfiguration;
++ (id)configurationPreferringMonochrome NS_SWIFT_NAME(preferringMonochrome());
++ (id)configurationPreferringMulticolor NS_SWIFT_NAME(preferringMulticolor());
++ (id)configurationWithColorRenderingMode:(NSInteger)a0 NS_SWIFT_NAME(init(colorRenderingMode:));
++ (id)configurationWithFont:(id)a0;
++ (id)configurationWithFont:(id)a0 scale:(NSInteger)a1;
++ (id)configurationWithHierarchicalColor:(id)a0;
++ (id)configurationWithPaletteColors:(id)a0;
++ (id)configurationWithPointSize:(double)a0;
++ (id)configurationWithPointSize:(double)a0 weight:(NSInteger)a1;
++ (id)configurationWithPointSize:(double)a0 weight:(NSInteger)a1 scale:(NSInteger)a2;
++ (id)configurationWithScale:(NSInteger)a0;
++ (id)configurationWithTextStyle:(id)a0;
++ (id)configurationWithTextStyle:(id)a0 scale:(NSInteger)a1;
++ (id)configurationWithVariableValueMode:(NSInteger)a0 NS_SWIFT_NAME(init(variableValueMode:));
++ (id)configurationWithWeight:(NSInteger)a0;
+- (id)configurationWithoutPointSizeAndWeight;
+- (id)configurationWithoutScale;
+- (id)configurationWithoutTextStyle;
+- (id)configurationWithoutWeight;
+- (BOOL)isEqualToConfiguration:(id)a0;
+@end
+
+@interface UIImageView : UIView <UIAccessibilityContentSizeCategoryImageAdjusting>
+@property (nonatomic, readonly, getter=isAnimating) BOOL animating;
+@property (nonatomic) double animationDuration;
+@property (copy, nonatomic) NSArray *animationImages;
+@property (nonatomic) NSInteger animationRepeatCount;
+@property (nonatomic, getter=isHighlighted) BOOL highlighted;
+@property (copy, nonatomic) NSArray *highlightedAnimationImages;
+@property (nonatomic, strong) UIImage *highlightedImage;
+@property (nonatomic, strong) UIImage *image;
+@property (assign, nonatomic, readonly) NSInteger imageDynamicRange;
+@property (assign, nonatomic, readwrite) NSInteger preferredImageDynamicRange;
+@property (nonatomic, strong) UIImageSymbolConfiguration *preferredSymbolConfiguration;
+@property (nonatomic, strong) UIColor *tintColor;
+@property (nonatomic, getter=isUserInteractionEnabled) BOOL userInteractionEnabled;
+- (void)addSymbolEffect:(id)a0 NS_REFINED_FOR_SWIFT;
+- (void)addSymbolEffect:(id)a0 options:(id)a1 NS_REFINED_FOR_SWIFT;
+- (void)addSymbolEffect:(id)a0 options:(id)a1 animated:(BOOL)a2 NS_REFINED_FOR_SWIFT;
+- (void)addSymbolEffect:(id)a0 options:(id)a1 animated:(BOOL)a2 completion:(void (^)(void))a3 NS_REFINED_FOR_SWIFT;
+- (id)initWithImage:(id)a0;
+- (id)initWithImage:(id)a0 highlightedImage:(id)a1;
+- (void)removeAllSymbolEffects NS_REFINED_FOR_SWIFT;
+- (void)removeAllSymbolEffectsWithOptions:(id)a0 NS_REFINED_FOR_SWIFT;
+- (void)removeAllSymbolEffectsWithOptions:(id)a0 animated:(BOOL)a1 NS_REFINED_FOR_SWIFT;
+- (void)removeSymbolEffectOfType:(id)a0 NS_REFINED_FOR_SWIFT;
+- (void)removeSymbolEffectOfType:(id)a0 options:(id)a1 NS_REFINED_FOR_SWIFT;
+- (void)removeSymbolEffectOfType:(id)a0 options:(id)a1 animated:(BOOL)a2 NS_REFINED_FOR_SWIFT;
+- (void)removeSymbolEffectOfType:(id)a0 options:(id)a1 animated:(BOOL)a2 completion:(void (^)(void))a3 NS_REFINED_FOR_SWIFT;
+- (void)setSymbolImage:(id)a0 withContentTransition:(id)a1 NS_REFINED_FOR_SWIFT;
+- (void)setSymbolImage:(id)a0 withContentTransition:(id)a1 options:(id)a2 NS_REFINED_FOR_SWIFT;
+- (void)setSymbolImage:(id)a0 withContentTransition:(id)a1 options:(id)a2 completion:(void (^)(void))a3 NS_REFINED_FOR_SWIFT;
+- (void)startAnimating;
+- (void)stopAnimating;
+@end
+
+@interface UIImpactFeedbackGenerator : UIFeedbackGenerator
++ (id)feedbackGeneratorWithStyle:(NSInteger)a0 forView:(id)a1 NS_SWIFT_NAME(init(style:view:));
+- (void)impactOccurred;
+- (void)impactOccurredAtLocation:(CGPoint)a0 NS_SWIFT_NAME(impactOccurred(at:));
+- (void)impactOccurredWithIntensity:(double)a0 NS_SWIFT_NAME(impactOccurred(intensity:));
+- (void)impactOccurredWithIntensity:(double)a0 atLocation:(CGPoint)a1 NS_SWIFT_NAME(impactOccurred(intensity:at:));
+- (id)initWithStyle:(NSInteger)a0;
 @end

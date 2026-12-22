@@ -1,0 +1,585 @@
+import UIKitPrivate
+import Foundation
+import CoreGraphics
+import ObjectiveC
+
+// Auto Layout for views: the constraints a view holds, its anchors, guides,
+// margins, safe area, intrinsic size and priorities, and the engine that turns
+// a view tree's constraints into frames with UIKitPrivate's solver.
+
+/// What a view keeps for Auto Layout, in an object of its own.
+final class ViewLayoutRecord {
+    var constraints: [NSLayoutConstraint] = []
+    var guides: [UILayoutGuide] = []
+    var anchors: [Int: AnyObject] = [:]
+    var hugging: (Float, Float) = (250, 250)
+    var compression: (Float, Float) = (750, 750)
+    var translates = true
+    var needsUpdateConstraints = true
+    var margins = UIEdgeInsets(top: 8, left: 8, bottom: 8, right: 8)
+    var preservesSuperviewMargins = false
+    var insetsMarginsFromSafeArea = true
+    /// The safe area a window or a controller gives the view, in place of the one it takes from its superview.
+    var safeAreaGiven: UIEdgeInsets?
+    /// The safe area last reported to the view, to tell when it changes.
+    var reportedSafeArea = UIEdgeInsets.zero
+    var safeAreaGuide: UILayoutGuide?
+    var marginsGuide: UILayoutGuide?
+    var readableGuide: UILayoutGuide?
+}
+
+private nonisolated(unsafe) var layoutRecordKey: UInt8 = 0
+
+extension UIView {
+    /// The view's Auto Layout record, made when first asked for.
+    @nonobjc var layoutRecord: ViewLayoutRecord {
+        if let record = objc_getAssociatedObject(self, &layoutRecordKey) as? ViewLayoutRecord { return record }
+        let record = ViewLayoutRecord()
+        objc_setAssociatedObject(self, &layoutRecordKey, record, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        return record
+    }
+
+    /// Whether the view has a layout record yet; a view without one has no constraints, guides or custom insets.
+    @nonobjc var hasLayoutRecord: Bool { objc_getAssociatedObject(self, &layoutRecordKey) != nil }
+}
+
+// MARK: Margins and the safe area
+
+@objc(UIViewLayoutMargins) @implementation
+extension UIView {
+    @objc var layoutMargins: UIEdgeInsets {
+        get { layoutRecord.margins }
+        set {
+            guard !insetsEqual(layoutRecord.margins, newValue) else { return }
+            layoutRecord.margins = newValue
+            marginsChanged()
+        }
+    }
+
+    @objc var directionalLayoutMargins: NSDirectionalEdgeInsets {
+        get {
+            let margins = layoutRecord.margins
+            return NSDirectionalEdgeInsets(top: margins.top, leading: margins.left, bottom: margins.bottom, trailing: margins.right)
+        }
+        set {
+            let resolved = ViewInsets.resolve(top: newValue.top, leading: newValue.leading, bottom: newValue.bottom,
+                                              trailing: newValue.trailing, rightToLeft: false)
+            layoutMargins = UIEdgeInsets(top: resolved.top, left: resolved.left, bottom: resolved.bottom, right: resolved.right)
+        }
+    }
+
+    @objc var preservesSuperviewLayoutMargins: Bool {
+        get { layoutRecord.preservesSuperviewMargins }
+        set {
+            guard layoutRecord.preservesSuperviewMargins != newValue else { return }
+            layoutRecord.preservesSuperviewMargins = newValue
+            marginsChanged()
+        }
+    }
+
+    @objc var insetsLayoutMarginsFromSafeArea: Bool {
+        get { layoutRecord.insetsMarginsFromSafeArea }
+        set {
+            guard layoutRecord.insetsMarginsFromSafeArea != newValue else { return }
+            layoutRecord.insetsMarginsFromSafeArea = newValue
+            marginsChanged()
+        }
+    }
+
+    @objc func layoutMarginsDidChange() {}
+
+    @objc var safeAreaInsets: UIEdgeInsets {
+        var insets: UIEdgeInsets
+        if hasLayoutRecord, let given = layoutRecord.safeAreaGiven {
+            insets = given
+        } else if let superview {
+            let inherited = ViewInsets.inherited(layoutInsets(superview.safeAreaInsets),
+                                                 superviewBounds: (Double(superview.bounds.minX), Double(superview.bounds.minY),
+                                                                   Double(superview.bounds.width), Double(superview.bounds.height)),
+                                                 frame: (Double(frame.minX), Double(frame.minY), Double(frame.width), Double(frame.height)))
+            insets = insetsOf(inherited)
+        } else {
+            insets = .zero
+        }
+        if let controller = record.owner as? UIViewController {
+            let extra = controller.additionalSafeAreaInsets
+            insets = UIEdgeInsets(top: insets.top + extra.top, left: insets.left + extra.left,
+                                  bottom: insets.bottom + extra.bottom, right: insets.right + extra.right)
+        }
+        return insets
+    }
+
+    @objc func safeAreaInsetsDidChange() {}
+
+    @objc var layoutMarginsGuide: UILayoutGuide {
+        if let guide = layoutRecord.marginsGuide { return guide }
+        let guide = specialGuide(.margins, "UIViewLayoutMarginsGuide")
+        layoutRecord.marginsGuide = guide
+        return guide
+    }
+
+    @objc var readableContentGuide: UILayoutGuide {
+        if let guide = layoutRecord.readableGuide { return guide }
+        let guide = specialGuide(.readable, "UIViewReadableContentGuide")
+        layoutRecord.readableGuide = guide
+        return guide
+    }
+
+    @objc var safeAreaLayoutGuide: UILayoutGuide {
+        if let guide = layoutRecord.safeAreaGuide { return guide }
+        let guide = specialGuide(.safeArea, "UIViewSafeAreaLayoutGuide")
+        layoutRecord.safeAreaGuide = guide
+        return guide
+    }
+}
+
+extension UIView {
+    /// A guide its owner places, added to the view's guides.
+    @nonobjc private func specialGuide(_ role: LayoutGuideRole, _ identifier: String) -> UILayoutGuide {
+        let guide = UILayoutGuide()
+        guide.identifier = identifier
+        guide.role = role
+        addLayoutGuide(guide)
+        guide.solvedFrame = guideRect(role)
+        return guide
+    }
+
+    /// The margins layout uses: the view's own, measured from the safe area if it says so, and no smaller than
+    /// the part of its superview's it overlaps if it preserves them.
+    @nonobjc var effectiveMargins: UIEdgeInsets {
+        guard hasLayoutRecord else { return UIEdgeInsets(top: 8, left: 8, bottom: 8, right: 8) }
+        let record = layoutRecord
+        var inherited: LayoutInsets?
+        if record.preservesSuperviewMargins, let superview {
+            inherited = ViewInsets.inherited(layoutInsets(superview.effectiveMargins),
+                                             superviewBounds: (Double(superview.bounds.minX), Double(superview.bounds.minY),
+                                                               Double(superview.bounds.width), Double(superview.bounds.height)),
+                                             frame: (Double(frame.minX), Double(frame.minY), Double(frame.width), Double(frame.height)))
+        }
+        let effective = ViewInsets.effectiveMargins(own: layoutInsets(record.margins), safeArea: layoutInsets(safeAreaInsets),
+                                                    insetFromSafeArea: record.insetsMarginsFromSafeArea, superviewMargins: inherited)
+        return insetsOf(effective)
+    }
+
+    /// The rectangle of a guide its owner places, in the view's bounds coordinates.
+    @nonobjc func guideRect(_ role: LayoutGuideRole) -> CGRect {
+        let insets: UIEdgeInsets
+        switch role {
+        case .custom: return .zero
+        case .safeArea: insets = safeAreaInsets
+        case .margins, .readable: insets = effectiveMargins
+        }
+        return CGRect(x: bounds.minX + insets.left, y: bounds.minY + insets.top,
+                      width: max(0, bounds.width - insets.left - insets.right), height: max(0, bounds.height - insets.top - insets.bottom))
+    }
+
+    /// The insets a placed guide keeps from its owner's bounds.
+    @nonobjc func guideInsets(_ role: LayoutGuideRole) -> UIEdgeInsets? {
+        switch role {
+        case .custom: return nil
+        case .safeArea: return safeAreaInsets
+        case .margins, .readable: return effectiveMargins
+        }
+    }
+
+    @nonobjc private func marginsChanged() {
+        layoutMarginsDidChange()
+        (record.owner as? UIViewController)?.viewLayoutMarginsDidChange()
+        constraintsChanged(near: self)
+    }
+
+    /// Tells the view and the views under it whose safe area changed; their margins follow.
+    @nonobjc func reportSafeAreaChanges() {
+        let current = safeAreaInsets
+        if hasLayoutRecord || !insetsEqual(current, .zero) {
+            let record = layoutRecord
+            if !insetsEqual(record.reportedSafeArea, current) {
+                record.reportedSafeArea = current
+                safeAreaInsetsDidChange()
+                (self.record.owner as? UIViewController)?.viewSafeAreaInsetsDidChange()
+                if record.insetsMarginsFromSafeArea {
+                    layoutMarginsDidChange()
+                    (self.record.owner as? UIViewController)?.viewLayoutMarginsDidChange()
+                }
+                setNeedsLayout()
+            }
+        }
+        for subview in subviews { subview.reportSafeAreaChanges() }
+    }
+}
+
+/// Whether two sets of insets are the same.
+func insetsEqual(_ a: UIEdgeInsets, _ b: UIEdgeInsets) -> Bool {
+    a.top == b.top && a.left == b.left && a.bottom == b.bottom && a.right == b.right
+}
+
+func layoutInsets(_ insets: UIEdgeInsets) -> LayoutInsets {
+    LayoutInsets(top: Double(insets.top), left: Double(insets.left), bottom: Double(insets.bottom), right: Double(insets.right))
+}
+
+func insetsOf(_ insets: LayoutInsets) -> UIEdgeInsets {
+    UIEdgeInsets(top: CGFloat(insets.top), left: CGFloat(insets.left), bottom: CGFloat(insets.bottom), right: CGFloat(insets.right))
+}
+
+// MARK: Constraints
+
+@objc(UIConstraintBasedLayoutInstallingConstraints) @implementation
+extension UIView {
+    @objc var constraints: [NSLayoutConstraint] { hasLayoutRecord ? layoutRecord.constraints : [] }
+
+    @objc(addConstraint:) func addConstraint(_ constraint: NSLayoutConstraint) {
+        guard !layoutRecord.constraints.contains(where: { $0 === constraint }) else { return }
+        if let other = constraint.installedOn, other !== self { other.removeConstraint(constraint) }
+        layoutRecord.constraints.append(constraint)
+        constraint.setInstalled(on: self)
+        ConstraintEngine.inUse = true
+        constraintsChanged(near: self)
+    }
+
+    @objc(addConstraints:) func addConstraints(_ constraints: [NSLayoutConstraint]) {
+        for constraint in constraints { addConstraint(constraint) }
+    }
+
+    @objc(removeConstraint:) func removeConstraint(_ constraint: NSLayoutConstraint) {
+        guard hasLayoutRecord, let index = layoutRecord.constraints.firstIndex(where: { $0 === constraint }) else { return }
+        layoutRecord.constraints.remove(at: index)
+        constraint.setInstalled(on: nil)
+        constraintsChanged(near: self)
+    }
+
+    @objc(removeConstraints:) func removeConstraints(_ constraints: [NSLayoutConstraint]) {
+        for constraint in constraints { removeConstraint(constraint) }
+    }
+}
+
+@objc(UIConstraintBasedLayoutCoreMethods) @implementation
+extension UIView {
+    @objc func updateConstraintsIfNeeded() {
+        for subview in subviews { subview.updateConstraintsIfNeeded() }
+        guard layoutRecord.needsUpdateConstraints else { return }
+        if let controller = record.owner as? UIViewController {
+            controller.updateViewConstraints()
+        } else {
+            updateConstraints()
+        }
+        layoutRecord.needsUpdateConstraints = false
+    }
+
+    @objc func updateConstraints() { layoutRecord.needsUpdateConstraints = false }
+
+    @objc func needsUpdateConstraints() -> Bool { layoutRecord.needsUpdateConstraints }
+
+    @objc func setNeedsUpdateConstraints() {
+        layoutRecord.needsUpdateConstraints = true
+        setNeedsLayout()
+    }
+}
+
+@objc(UIConstraintBasedCompatibility) @implementation
+extension UIView {
+    @objc var translatesAutoresizingMaskIntoConstraints: Bool {
+        get { hasLayoutRecord ? layoutRecord.translates : true }
+        set {
+            guard translatesAutoresizingMaskIntoConstraints != newValue else { return }
+            layoutRecord.translates = newValue
+            constraintsChanged(near: superview ?? self)
+        }
+    }
+
+    @objc class var requiresConstraintBasedLayout: Bool { false }
+}
+
+@objc(UIConstraintBasedLayoutLayering) @implementation
+extension UIView {
+    @objc(alignmentRectForFrame:) func alignmentRect(forFrame frame: CGRect) -> CGRect {
+        let insets = alignmentRectInsets
+        return CGRect(x: frame.minX + insets.left, y: frame.minY + insets.top,
+                      width: frame.width - insets.left - insets.right, height: frame.height - insets.top - insets.bottom)
+    }
+
+    @objc(frameForAlignmentRect:) func frame(forAlignmentRect alignmentRect: CGRect) -> CGRect {
+        let insets = alignmentRectInsets
+        return CGRect(x: alignmentRect.minX - insets.left, y: alignmentRect.minY - insets.top,
+                      width: alignmentRect.width + insets.left + insets.right, height: alignmentRect.height + insets.top + insets.bottom)
+    }
+
+    @objc var alignmentRectInsets: UIEdgeInsets { .zero }
+    @objc(viewForBaselineLayout) func forBaselineLayout() -> UIView { self }
+    @objc(viewForFirstBaselineLayout) var forFirstBaselineLayout: UIView { self }
+    @objc(viewForLastBaselineLayout) var forLastBaselineLayout: UIView { self }
+    @objc var intrinsicContentSize: CGSize { CGSize(width: UIView.noIntrinsicMetric, height: UIView.noIntrinsicMetric) }
+
+    @objc func invalidateIntrinsicContentSize() { constraintsChanged(near: superview ?? self) }
+
+    @objc(contentHuggingPriorityForAxis:) func contentHuggingPriority(for axis: NSLayoutConstraint.Axis) -> UILayoutPriority {
+        guard hasLayoutRecord else { return UILayoutPriority(250) }
+        return UILayoutPriority(axis == .horizontal ? layoutRecord.hugging.0 : layoutRecord.hugging.1)
+    }
+
+    @objc(setContentHuggingPriority:forAxis:) func setContentHuggingPriority(_ priority: UILayoutPriority, for axis: NSLayoutConstraint.Axis) {
+        if axis == .horizontal { layoutRecord.hugging.0 = priority.rawValue } else { layoutRecord.hugging.1 = priority.rawValue }
+        constraintsChanged(near: superview ?? self)
+    }
+
+    @objc(contentCompressionResistancePriorityForAxis:)
+    func contentCompressionResistancePriority(for axis: NSLayoutConstraint.Axis) -> UILayoutPriority {
+        guard hasLayoutRecord else { return UILayoutPriority(750) }
+        return UILayoutPriority(axis == .horizontal ? layoutRecord.compression.0 : layoutRecord.compression.1)
+    }
+
+    @objc(setContentCompressionResistancePriority:forAxis:)
+    func setContentCompressionResistancePriority(_ priority: UILayoutPriority, for axis: NSLayoutConstraint.Axis) {
+        if axis == .horizontal { layoutRecord.compression.0 = priority.rawValue } else { layoutRecord.compression.1 = priority.rawValue }
+        constraintsChanged(near: superview ?? self)
+    }
+}
+
+@objc(UIConstraintBasedLayoutFittingSize) @implementation
+extension UIView {
+    @objc(systemLayoutSizeFittingSize:) func systemLayoutSizeFitting(_ targetSize: CGSize) -> CGSize {
+        ConstraintEngine.fittingSize(self, target: targetSize, horizontal: 50, vertical: 50)
+    }
+
+    @objc(systemLayoutSizeFittingSize:withHorizontalFittingPriority:verticalFittingPriority:)
+    func systemLayoutSizeFitting(_ targetSize: CGSize, withHorizontalFittingPriority horizontalFittingPriority: UILayoutPriority,
+                                 verticalFittingPriority: UILayoutPriority) -> CGSize {
+        ConstraintEngine.fittingSize(self, target: targetSize, horizontal: horizontalFittingPriority.rawValue,
+                                     vertical: verticalFittingPriority.rawValue)
+    }
+}
+
+@objc(UILayoutGuideSupport) @implementation
+extension UIView {
+    @objc var layoutGuides: [UILayoutGuide] { hasLayoutRecord ? layoutRecord.guides : [] }
+
+    @objc(addLayoutGuide:) func addLayoutGuide(_ layoutGuide: UILayoutGuide) {
+        guard !layoutRecord.guides.contains(where: { $0 === layoutGuide }) else { return }
+        layoutGuide.owningView?.removeLayoutGuide(layoutGuide)
+        layoutRecord.guides.append(layoutGuide)
+        layoutGuide.owningView = self
+        constraintsChanged(near: self)
+    }
+
+    @objc(removeLayoutGuide:) func removeLayoutGuide(_ layoutGuide: UILayoutGuide) {
+        guard hasLayoutRecord, let index = layoutRecord.guides.firstIndex(where: { $0 === layoutGuide }) else { return }
+        layoutRecord.guides.remove(at: index)
+        layoutGuide.owningView = nil
+        // The constraints that name the guide go with it.
+        var holder: UIView? = self
+        while let view = holder {
+            for constraint in view.constraints {
+                let sides = referencedItems(constraint.firstItem, constraint.firstNumberValue)
+                    + referencedItems(constraint.secondItem, constraint.secondNumberValue)
+                if sides.contains(where: { $0 === layoutGuide }) { view.removeConstraint(constraint) }
+            }
+            holder = view.superview
+        }
+        constraintsChanged(near: self)
+    }
+}
+
+@objc(UIViewLayoutConstraintCreation) @implementation
+extension UIView {
+    @nonobjc private final func anchor<T: AnyObject>(_ attribute: Int) -> T {
+        if let cached = layoutRecord.anchors[attribute] as? T { return cached }
+        let made = makeAnchor(self, attribute) as AnyObject
+        layoutRecord.anchors[attribute] = made
+        return made as! T
+    }
+
+    @objc var leadingAnchor: NSLayoutXAxisAnchor { anchor(5) }
+    @objc var trailingAnchor: NSLayoutXAxisAnchor { anchor(6) }
+    @objc var leftAnchor: NSLayoutXAxisAnchor { anchor(1) }
+    @objc var rightAnchor: NSLayoutXAxisAnchor { anchor(2) }
+    @objc var topAnchor: NSLayoutYAxisAnchor { anchor(3) }
+    @objc var bottomAnchor: NSLayoutYAxisAnchor { anchor(4) }
+    @objc var widthAnchor: NSLayoutDimension { anchor(7) }
+    @objc var heightAnchor: NSLayoutDimension { anchor(8) }
+    @objc var centerXAnchor: NSLayoutXAxisAnchor { anchor(9) }
+    @objc var centerYAnchor: NSLayoutYAxisAnchor { anchor(10) }
+    @objc var firstBaselineAnchor: NSLayoutYAxisAnchor { anchor(12) }
+    @objc var lastBaselineAnchor: NSLayoutYAxisAnchor { anchor(11) }
+}
+
+@objc(UIConstraintBasedLayoutDebugging) @implementation
+extension UIView {
+    @objc(constraintsAffectingLayoutForAxis:)
+    func constraintsAffectingLayout(for axis: NSLayoutConstraint.Axis) -> [NSLayoutConstraint] {
+        constraintsNaming(self, horizontal: axis == .horizontal, from: self)
+    }
+
+    @objc var hasAmbiguousLayout: Bool { false }
+
+    @objc func exerciseAmbiguityInLayout() {}
+}
+
+@objc(UIKitCompatConstraintLayout) @implementation
+extension UIView {
+    @objc(_compatSetSafeAreaInsets:) func _compatSetSafeAreaInsets(_ insets: UIEdgeInsets) {
+        layoutRecord.safeAreaGiven = insets
+        reportSafeAreaChanges()
+        constraintsChanged(near: self)
+    }
+}
+
+/// Marks the views around a change for layout: the view and every view above it.
+@MainActor
+func constraintsChanged(near view: UIView?) {
+    var current = view
+    while let each = current {
+        each.setNeedsLayout()
+        current = each.superview
+    }
+}
+
+// MARK: The engine
+
+/// Builds a constraint model from a view tree, solves it, and puts views and guides where the solution says.
+@MainActor
+enum ConstraintEngine {
+    /// A model of a tree, with the objects behind its indices.
+    struct Built {
+        var model = ConstraintModel()
+        var views: [UIView] = []
+        var guides: [UILayoutGuide] = []
+        /// Whether any constraint, stack or view placed by constraints is in the tree.
+        var usesConstraints = false
+    }
+
+    nonisolated(unsafe) private static var solving = false
+    /// Whether any constraint was ever installed or any stack arranged views; until then layout has nothing to solve.
+    nonisolated(unsafe) static var inUse = false
+
+    /// Builds the model of the tree under `root`.
+    static func build(_ root: UIView) -> Built {
+        var built = Built()
+        var viewIndex: [ObjectIdentifier: Int] = [:]
+        var guideIndex: [ObjectIdentifier: Int] = [:]
+        var constraints: [NSLayoutConstraint] = []
+        var stacks: [UIStackView] = []
+
+        func visit(_ view: UIView, parent: Int?) {
+            let index = built.views.count
+            viewIndex[ObjectIdentifier(view)] = index
+            built.views.append(view)
+            var entry = ConstraintModel.View(parent: parent, frame: parent == nil ? CGRect(origin: .zero, size: view.bounds.size) : view.frame)
+            entry.boundsOrigin = view.bounds.origin
+            if parent != nil {
+                entry.placedByConstraints = !view.translatesAutoresizingMaskIntoConstraints
+                if entry.placedByConstraints { built.usesConstraints = true }
+                entry.autoresizing = view.superview?.autoresizesSubviews == false ? 0 : UInt(view.autoresizingMask.rawValue)
+            }
+            let intrinsic = view.intrinsicContentSize
+            entry.intrinsicWidth = intrinsic.width >= 0 ? Double(intrinsic.width) : nil
+            entry.intrinsicHeight = intrinsic.height >= 0 ? Double(intrinsic.height) : nil
+            if view.hasLayoutRecord {
+                entry.hugging = view.layoutRecord.hugging
+                entry.compression = view.layoutRecord.compression
+                entry.margins = layoutInsets(view.effectiveMargins)
+                constraints += view.layoutRecord.constraints
+                if !view.layoutRecord.constraints.isEmpty { built.usesConstraints = true }
+                for guide in view.layoutRecord.guides {
+                    guideIndex[ObjectIdentifier(guide)] = built.model.guides.count
+                    built.guides.append(guide)
+                    built.model.guides.append(ConstraintModel.Guide(owner: index, insets: view.guideInsets(guide.role).map(layoutInsets)))
+                }
+            } else {
+                entry.margins = layoutInsets(view.effectiveMargins)
+            }
+            if let stack = view as? UIStackView, !stack.arrangedSubviews.isEmpty {
+                stacks.append(stack)
+                built.usesConstraints = true
+            }
+            built.model.views.append(entry)
+            for subview in view.subviews { visit(subview, parent: index) }
+        }
+        visit(root, parent: nil)
+
+        func anchor(_ item: AnyObject?, _ attribute: Int) -> ConstraintModel.Anchor? {
+            guard let item else { return nil }
+            if attribute == anchorDifferenceAttribute {
+                guard let pair = item as? [NSLayoutAnchor<AnyObject>], pair.count == 2,
+                      let from = anchor(pair[0]._compatItem as AnyObject?, pair[0]._compatAttribute),
+                      let to = anchor(pair[1]._compatItem as AnyObject?, pair[1]._compatAttribute) else { return nil }
+                return .difference(from, to)
+            }
+            if let guide = item as? UILayoutGuide {
+                return guideIndex[ObjectIdentifier(guide)].map { .guide($0, attribute) }
+            }
+            return viewIndex[ObjectIdentifier(item)].map { .view($0, attribute) }
+        }
+        for constraint in constraints {
+            guard let first = anchor(constraint.firstItem, constraint.firstNumberValue) else { continue }
+            var second: ConstraintModel.Anchor?
+            if constraint.secondItem != nil {
+                guard let other = anchor(constraint.secondItem, constraint.secondNumberValue) else { continue }
+                second = other
+            }
+            built.model.constraints.append(ConstraintModel.Constraint(
+                first, constraint.relation.rawValue, second, multiplier: Double(constraint.multiplier), constant: Double(constraint.constant),
+                priority: constraint.priorityNumber))
+        }
+        for stack in stacks {
+            guard let index = viewIndex[ObjectIdentifier(stack)] else { continue }
+            let arranged = stack.arrangedSubviews.compactMap { viewIndex[ObjectIdentifier($0)] }
+            guard arranged.count == stack.arrangedSubviews.count else { continue }
+            built.model.constraints += StackArrangement.constraints(stack.arrangement(stackIndex: index, arranged: arranged))
+        }
+        return built
+    }
+
+    /// Lays out the subviews and guides of `view` by the constraints of the tree it is in.
+    static func layoutSubviews(of view: UIView) {
+        if view.hasLayoutRecord {
+            for guide in view.layoutRecord.guides where guide.role != .custom { guide.solvedFrame = view.guideRect(guide.role) }
+        }
+        guard inUse, !solving else { return }
+        let root = view.topmost
+        solving = true
+        defer { solving = false }
+        root.updateConstraintsIfNeeded()
+        let built = build(root)
+        guard built.usesConstraints || !built.model.guides.isEmpty else { return }
+        let solution = built.usesConstraints ? ConstraintLayout.solve(built.model) : nil
+        let scale = Double(UIScreen.main.scale)
+        if let solution {
+            for (index, guide) in built.guides.enumerated() where guide.owningView === view && guide.role == .custom {
+                guide.solvedFrame = ConstraintLayout.pixelAligned(solution.guideFrames[index], scale: scale)
+            }
+        }
+        guard let solution else { return }
+        for (index, subview) in built.views.enumerated() where subview.superview === view && !subview.translatesAutoresizingMaskIntoConstraints {
+            let frame = ConstraintLayout.pixelAligned(solution.frames[index], scale: scale)
+            if frame != subview.frame { subview.frame = frame }
+        }
+        for subview in view.subviews { subview.reportSafeAreaChanges() }
+    }
+
+    /// The size the constraints give a view, pulled towards a target at a priority on each axis.
+    static func fittingSize(_ view: UIView, target: CGSize, horizontal: Float, vertical: Float) -> CGSize {
+        guard !solving else { return view.bounds.size }
+        solving = true
+        defer { solving = false }
+        view.updateConstraintsIfNeeded()
+        var built = build(view)
+        let intrinsic = view.intrinsicContentSize
+        let ownSize = intrinsic.width >= 0 || intrinsic.height >= 0
+        guard built.usesConstraints || ownSize else { return view.bounds.size }
+        // The view's own intrinsic size counts as it would in a superview.
+        let hugging = view.hasLayoutRecord ? view.layoutRecord.hugging : (250, 250)
+        let compression = view.hasLayoutRecord ? view.layoutRecord.compression : (750, 750)
+        if intrinsic.width >= 0 {
+            built.model.constraints.append(.init(.view(0, 7), 1, nil, constant: Double(intrinsic.width), priority: compression.0))
+            built.model.constraints.append(.init(.view(0, 7), -1, nil, constant: Double(intrinsic.width), priority: hugging.0))
+        }
+        if intrinsic.height >= 0 {
+            built.model.constraints.append(.init(.view(0, 8), 1, nil, constant: Double(intrinsic.height), priority: compression.1))
+            built.model.constraints.append(.init(.view(0, 8), -1, nil, constant: Double(intrinsic.height), priority: hugging.1))
+        }
+        let solution = ConstraintLayout.solve(built.model, target: .fitting(width: Double(target.width), widthPriority: horizontal,
+                                                                            height: Double(target.height), heightPriority: vertical))
+        let scale = Double(UIScreen.main.scale)
+        let size = ConstraintLayout.pixelAligned(CGRect(origin: .zero, size: solution.rootSize), scale: scale).size
+        return size
+    }
+}

@@ -2,62 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-@interface UIPageControlTimerProgress : UIPageControlProgress
-@property (nonatomic, weak) id<UIPageControlTimerProgressDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (assign, nonatomic) double preferredDuration;
-@property (assign, nonatomic) BOOL resetsToInitialPageAfterEnd;
-@property (assign, nonatomic, readonly, getter=isRunning) BOOL running;
-- (double)durationForPage:(NSInteger)a0;
-- (id)initWithPreferredDuration:(double)a0;
-- (void)pauseTimer;
-- (void)resumeTimer;
-- (void)setDuration:(double)a0 forPage:(NSInteger)a1;
-@end
-
-@interface UIPageViewController : UIViewController
-@property (nonatomic, weak) id<UIPageViewControllerDataSource> dataSource NS_SWIFT_NAME(dataSource);
-@property (nonatomic, weak) id<UIPageViewControllerDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (nonatomic, getter=isDoubleSided) BOOL doubleSided;
-@property (nonatomic, readonly) NSArray *gestureRecognizers;
-@property (nonatomic, readonly) NSInteger navigationOrientation;
-@property (nonatomic, readonly) NSInteger spineLocation;
-@property (nonatomic, readonly) NSInteger transitionStyle;
-@property (nonatomic, readonly) NSArray *viewControllers;
-- (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithTransitionStyle:(NSInteger)a0 navigationOrientation:(NSInteger)a1 options:(id)a2;
-- (void)setViewControllers:(id)a0 direction:(NSInteger)a1 animated:(BOOL)a2 completion:(void (^)(void))a3;
-@end
-
-@interface UIPanGestureRecognizer (UIKitDeclared)
-@property (nonatomic) NSInteger allowedScrollTypesMask;
-@end
-
-@interface UIPasteConfiguration : NSObject <NSCopying, NSSecureCoding>
-@property (copy, nonatomic) NSArray *acceptableTypeIdentifiers;
-- (void)addAcceptableTypeIdentifiers:(id)a0;
-- (void)addTypeIdentifiersForAcceptingClass:(Class)a0 NS_SWIFT_NAME(addTypeIdentifiers(forAccepting:));
-- (id)init;
-- (id)initWithAcceptableTypeIdentifiers:(id)a0;
-- (id)initWithTypeIdentifiersForAcceptingClass:(Class)a0 NS_SWIFT_NAME(init(forAccepting:));
-@end
-
-@interface UIPasteControl : UIControl
-@property (nonatomic, readonly) UIPasteControlConfiguration *configuration;
-@property (nonatomic, weak) id<UIPasteConfigurationSupporting> target NS_SWIFT_NAME(target);
-- (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithConfiguration:(id)a0;
-- (id)initWithFrame:(CGRect)a0;
-@end
-
-NS_SWIFT_NAME(UIPasteControl.Configuration) @interface UIPasteControlConfiguration : NSObject <NSSecureCoding>
-@property (nonatomic, strong) UIColor *baseBackgroundColor;
-@property (nonatomic, strong) UIColor *baseForegroundColor;
-@property (assign, nonatomic) double cornerRadius;
-@property (assign, nonatomic) NSInteger cornerStyle NS_REFINED_FOR_SWIFT;
-@property (assign, nonatomic) NSUInteger displayMode;
-@property (assign, nonatomic) NSUInteger imagePlacement;
-@end
-
 @interface UIPasteboard : NSObject
 @property (class, nonatomic, readonly) UIPasteboard *generalPasteboard;
 @property (copy, nonatomic) NSURL *URL;
@@ -248,30 +192,6 @@ NS_REFINED_FOR_SWIFT @interface UIPointerShape : NSObject <NSCopying>
 - (void)setPopoverContentSize:(CGSize)a0 animated:(BOOL)a1 NS_SWIFT_NAME(setContentSize(_:animated:));
 @end
 
-@interface UIPresentationController : NSObject <UIAppearanceContainer, UIContentContainer, UIFocusEnvironment, UITraitChangeObservable, UITraitEnvironment>
-@property (nonatomic, readonly) NSInteger adaptivePresentationStyle;
-@property (nonatomic, strong) UIVisualEffect *backgroundEffect;
-@property (nonatomic, readonly, strong) UIView *containerView;
-@property (nonatomic, weak) id<UIAdaptivePresentationControllerDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (nonatomic, readonly) CGRect frameOfPresentedViewInContainerView;
-@property (copy, nonatomic) UITraitCollection *overrideTraitCollection;
-@property (nonatomic, readonly) NSInteger presentationStyle;
-@property (nonatomic, readonly) UIView *presentedView;
-@property (nonatomic, readonly, strong) UIViewController *presentedViewController;
-@property (nonatomic, readonly, strong) UIViewController *presentingViewController;
-@property (nonatomic, readonly) BOOL shouldPresentInFullscreen;
-@property (nonatomic, readonly) BOOL shouldRemovePresentersView;
-@property (nonatomic, readonly) id<UITraitOverrides> traitOverrides NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(traitOverrides);
-- (NSInteger)adaptivePresentationStyleForTraitCollection:(id)a0;
-- (void)containerViewDidLayoutSubviews;
-- (void)containerViewWillLayoutSubviews;
-- (void)dismissalTransitionDidEnd:(BOOL)a0;
-- (void)dismissalTransitionWillBegin;
-- (id)initWithPresentedViewController:(id)a0 presentingViewController:(id)a1;
-- (void)presentationTransitionDidEnd:(BOOL)a0;
-- (void)presentationTransitionWillBegin;
-@end
-
 @interface UIPopoverPresentationController : UIPresentationController
 @property (nonatomic, readonly, strong) UISheetPresentationController *adaptiveSheetPresentationController;
 @property (nonatomic, readonly) NSUInteger arrowDirection;
@@ -286,6 +206,30 @@ NS_REFINED_FOR_SWIFT @interface UIPointerShape : NSObject <NSCopying>
 @property (nonatomic, strong) id<UIPopoverPresentationControllerSourceItem> sourceItem NS_SWIFT_NAME(sourceItem);
 @property (assign, nonatomic) CGRect sourceRect;
 @property (nonatomic, strong) UIView *sourceView;
+@end
+
+@interface UIPresentationController (UIKitDeclared) <UIAppearanceContainer, UIContentContainer, UIFocusEnvironment, UITraitChangeObservable, UITraitEnvironment>
+@property (nonatomic, strong) UIVisualEffect *backgroundEffect;
+@property (nonatomic, readonly, strong) id<UIFocusItemContainer> focusItemContainer NS_SWIFT_NAME(focusItemContainer);
+@property (nonatomic, readonly, weak) id<UIFocusEnvironment> parentFocusEnvironment NS_SWIFT_NAME(parentFocusEnvironment);
+@property (nonatomic, readonly) CGSize preferredContentSize;
+@property (copy, nonatomic, readonly) NSArray *preferredFocusEnvironments;
+@property (nonatomic, readonly) UITraitCollection *traitCollection;
+@property (nonatomic, readonly) id<UITraitOverrides> traitOverrides NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(traitOverrides);
+- (void)didUpdateFocusInContext:(id)a0 withAnimationCoordinator:(id)a1;
+- (void)preferredContentSizeDidChangeForChildContentContainer:(id)a0;
+- (id)registerForTraitChanges:(id)a0 withAction:(SEL)a1;
+- (id)registerForTraitChanges:(id)a0 withHandler:(void (^)(void))a1;
+- (id)registerForTraitChanges:(id)a0 withTarget:(id)a1 action:(SEL)a2;
+- (void)setNeedsFocusUpdate;
+- (BOOL)shouldUpdateFocusInContext:(id)a0;
+- (CGSize)sizeForChildContentContainer:(id)a0 withParentContainerSize:(CGSize)a1;
+- (void)systemLayoutFittingSizeDidChangeForChildContentContainer:(id)a0;
+- (void)traitCollectionDidChange:(id)a0;
+- (void)unregisterForTraitChanges:(id)a0;
+- (void)updateFocusIfNeeded;
+- (void)viewWillTransitionToSize:(CGSize)a0 withTransitionCoordinator:(id)a1;
+- (void)willTransitionToTraitCollection:(id)a0 withTransitionCoordinator:(id)a1;
 @end
 
 @interface UIPress : NSObject
@@ -573,4 +517,45 @@ NS_REFINED_FOR_SWIFT @interface UISceneDestructionCondition : NSObject <NSCopyin
 NS_SWIFT_NAME(UIScene.OpenExternalURLOptions) @interface UISceneOpenExternalURLOptions : NSObject
 @property (copy, nonatomic) UIEventAttribution *eventAttribution;
 @property (nonatomic, readwrite) BOOL universalLinksOnly;
+@end
+
+NS_SWIFT_NAME(UIScene.OpenURLOptions) @interface UISceneOpenURLOptions : NSObject
+@property (nonatomic, readonly) id annotation;
+@property (nonatomic, readonly) UIEventAttribution *eventAttribution;
+@property (nonatomic, readonly) BOOL openInPlace;
+@property (nonatomic, readonly) NSString *sourceApplication;
+@end
+
+@interface UISceneSession : NSObject <NSSecureCoding>
+@property (copy, nonatomic, readonly) UISceneConfiguration *configuration;
+@property (nonatomic, readonly) NSString *persistentIdentifier;
+@property (nonatomic, readonly) NSString *role;
+@property (nonatomic, readonly) UIScene *scene;
+@property (nonatomic, strong) NSUserActivity *stateRestorationActivity;
+@property (copy, nonatomic) NSDictionary *userInfo;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UISceneSessionActivationRequest : NSObject <NSCopying>
+@property (copy, nonatomic) UISceneActivationRequestOptions *options;
+@property (nonatomic, readonly) NSString *role;
+@property (nonatomic, readonly) UISceneSession *session;
+@property (nonatomic, strong) NSUserActivity *userActivity;
++ (id)request;
++ (id)requestWithRole:(id)a0;
++ (id)requestWithSession:(id)a0;
+@end
+
+@interface UISceneSizeRestrictions : NSObject
+@property (nonatomic) BOOL allowsFullScreen;
+@property (assign, nonatomic) CGSize maximumSize;
+@property (assign, nonatomic) CGSize minimumSize;
+@end
+
+NS_SWIFT_NAME(UIScene.SystemProtectionManager) @interface UISceneSystemProtectionManager : NSObject
+@property (readonly, getter=isUserAuthenticationEnabled) BOOL userAuthenticationEnabled;
+@end
+
+@interface UISceneWindowingBehaviors : NSObject
+@property (nonatomic, getter=isClosable) BOOL closable;
+@property (nonatomic, getter=isMiniaturizable) BOOL miniaturizable;
 @end

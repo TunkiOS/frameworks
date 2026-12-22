@@ -1,0 +1,79 @@
+import Foundation
+import CoreGraphics
+
+@objc @implementation
+extension UILayoutGuide {
+    @nonobjc private var name = ""
+    @nonobjc private var anchors: [Int: AnyObject] = [:]
+    /// The rectangle the last layout gave the guide, in its owner's bounds coordinates.
+    @nonobjc final var solvedFrame = CGRect.zero
+    /// The guide's role for its owner: a guide that follows the safe area or the margins is placed by its owner.
+    @nonobjc final var role = LayoutGuideRole.custom
+
+    @objc override init() { super.init() }
+    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init() }
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {}
+
+    @objc var layoutFrame: CGRect { solvedFrame }
+    @objc weak var owningView: UIView?
+    @objc var identifier: String {
+        get { name }
+        set { name = newValue }
+    }
+
+    @nonobjc private final func anchor<T: AnyObject>(_ attribute: Int) -> T {
+        if let cached = anchors[attribute] as? T { return cached }
+        let made = makeAnchor(self, attribute) as AnyObject
+        anchors[attribute] = made
+        return made as! T
+    }
+
+    @objc var leadingAnchor: NSLayoutXAxisAnchor { anchor(5) }
+    @objc var trailingAnchor: NSLayoutXAxisAnchor { anchor(6) }
+    @objc var leftAnchor: NSLayoutXAxisAnchor { anchor(1) }
+    @objc var rightAnchor: NSLayoutXAxisAnchor { anchor(2) }
+    @objc var topAnchor: NSLayoutYAxisAnchor { anchor(3) }
+    @objc var bottomAnchor: NSLayoutYAxisAnchor { anchor(4) }
+    @objc var widthAnchor: NSLayoutDimension { anchor(7) }
+    @objc var heightAnchor: NSLayoutDimension { anchor(8) }
+    @objc var centerXAnchor: NSLayoutXAxisAnchor { anchor(9) }
+    @objc var centerYAnchor: NSLayoutYAxisAnchor { anchor(10) }
+    @objc var hasAmbiguousLayout: Bool { false }
+
+    @objc(constraintsAffectingLayoutForAxis:)
+    func constraintsAffectingLayout(for axis: NSLayoutConstraint.Axis) -> [NSLayoutConstraint] {
+        constraintsNaming(self, horizontal: axis == .horizontal, from: owningView)
+    }
+
+    @objc(_compatSetLayoutFrame:) func _compatSetLayoutFrame(_ frame: CGRect) { solvedFrame = frame }
+}
+
+/// What a guide follows.
+enum LayoutGuideRole {
+    /// Constraints place it.
+    case custom
+    /// It is its owner's bounds inside the safe area insets.
+    case safeArea
+    /// It is its owner's bounds inside the effective layout margins.
+    case margins
+    /// It is the readable part of the margins; the margins, here.
+    case readable
+}
+
+/// The active constraints, from a view up through its superviews, that name an item along one axis.
+@MainActor
+func constraintsNaming(_ item: AnyObject, horizontal: Bool, from start: UIView?) -> [NSLayoutConstraint] {
+    var found: [NSLayoutConstraint] = []
+    var holder = start
+    while let view = holder {
+        for constraint in view.constraints {
+            let sides = referencedItems(constraint.firstItem, constraint.firstNumberValue)
+                + referencedItems(constraint.secondItem, constraint.secondNumberValue)
+            guard sides.contains(where: { $0 === item }) else { continue }
+            let number = constraint.firstNumberValue == anchorDifferenceAttribute ? constraint.secondNumberValue : constraint.firstNumberValue
+            if [1, 2, 5, 6, 7, 9, 13, 14, 17, 18, 19].contains(number) == horizontal { found.append(constraint) }
+        }
+        holder = view.superview
+    }
+    return found
+}

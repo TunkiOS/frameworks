@@ -283,47 +283,6 @@ NS_REFINED_FOR_SWIFT @interface NSDiffableDataSourceTransaction : NSObject
 @property (copy, nonatomic) NSData *teamData;
 @end
 
-@interface NSLayoutAnchor : NSObject <NSCoding, NSCopying>
-- (id)constraintEqualToAnchor:(id)a0 NS_SWIFT_NAME(constraint(equalTo:));
-- (id)constraintEqualToAnchor:(id)a0 constant:(double)a1 NS_SWIFT_NAME(constraint(equalTo:constant:));
-- (id)constraintGreaterThanOrEqualToAnchor:(id)a0 NS_SWIFT_NAME(constraint(greaterThanOrEqualTo:));
-- (id)constraintGreaterThanOrEqualToAnchor:(id)a0 constant:(double)a1 NS_SWIFT_NAME(constraint(greaterThanOrEqualTo:constant:));
-- (id)constraintLessThanOrEqualToAnchor:(id)a0 NS_SWIFT_NAME(constraint(lessThanOrEqualTo:));
-- (id)constraintLessThanOrEqualToAnchor:(id)a0 constant:(double)a1 NS_SWIFT_NAME(constraint(lessThanOrEqualTo:constant:));
-@end
-
-@interface NSLayoutConstraint : NSObject
-@property (getter=isActive) BOOL active;
-@property double constant;
-@property (copy, readonly) NSLayoutAnchor *firstAnchor;
-@property (readonly) NSInteger firstAttribute;
-@property (assign, readonly) id firstItem;
-@property (copy) NSString *identifier;
-@property (readonly) double multiplier;
-@property float priority;
-@property (readonly) NSInteger relation;
-@property (copy, readonly) NSLayoutAnchor *secondAnchor;
-@property (readonly) NSInteger secondAttribute;
-@property (assign, readonly) id secondItem;
-@property BOOL shouldBeArchived;
-+ (void)activateConstraints:(id)a0;
-+ (id)constraintWithItem:(id)a0 attribute:(NSInteger)a1 relatedBy:(NSInteger)a2 toItem:(id)a3 attribute:(NSInteger)a4 multiplier:(double)a5 constant:(double)a6;
-+ (id)constraintsWithVisualFormat:(id)a0 options:(NSUInteger)a1 metrics:(id)a2 views:(id)a3;
-+ (void)deactivateConstraints:(id)a0;
-@end
-
-@interface NSLayoutDimension : NSLayoutAnchor
-- (id)constraintEqualToAnchor:(id)a0 multiplier:(double)a1 NS_SWIFT_NAME(constraint(equalTo:multiplier:));
-- (id)constraintEqualToAnchor:(id)a0 multiplier:(double)a1 constant:(double)a2 NS_SWIFT_NAME(constraint(equalTo:multiplier:constant:));
-- (id)constraintEqualToConstant:(double)a0 NS_SWIFT_NAME(constraint(equalToConstant:));
-- (id)constraintGreaterThanOrEqualToAnchor:(id)a0 multiplier:(double)a1 NS_SWIFT_NAME(constraint(greaterThanOrEqualTo:multiplier:));
-- (id)constraintGreaterThanOrEqualToAnchor:(id)a0 multiplier:(double)a1 constant:(double)a2 NS_SWIFT_NAME(constraint(greaterThanOrEqualTo:multiplier:constant:));
-- (id)constraintGreaterThanOrEqualToConstant:(double)a0 NS_SWIFT_NAME(constraint(greaterThanOrEqualToConstant:));
-- (id)constraintLessThanOrEqualToAnchor:(id)a0 multiplier:(double)a1 NS_SWIFT_NAME(constraint(lessThanOrEqualTo:multiplier:));
-- (id)constraintLessThanOrEqualToAnchor:(id)a0 multiplier:(double)a1 constant:(double)a2 NS_SWIFT_NAME(constraint(lessThanOrEqualTo:multiplier:constant:));
-- (id)constraintLessThanOrEqualToConstant:(double)a0 NS_SWIFT_NAME(constraint(lessThanOrEqualToConstant:));
-@end
-
 @interface NSLayoutManager : NSObject <NSSecureCoding>
 @property (nonatomic) BOOL allowsNonContiguousLayout;
 @property (nonatomic, weak) id<NSLayoutManagerDelegate> delegate NS_SWIFT_NAME(delegate);
@@ -412,20 +371,6 @@ NS_REFINED_FOR_SWIFT @interface NSDiffableDataSourceTransaction : NSObject
 - (NSRange)truncatedGlyphRangeInLineFragmentForGlyphAtIndex:(NSUInteger)a0 NS_SWIFT_NAME(truncatedGlyphRange(inLineFragmentForGlyphAt:));
 - (void)underlineGlyphRange:(NSRange)a0 underlineType:(NSInteger)a1 lineFragmentRect:(CGRect)a2 lineFragmentGlyphRange:(NSRange)a3 containerOrigin:(CGPoint)a4;
 - (CGRect)usedRectForTextContainer:(id)a0;
-@end
-
-@interface NSLayoutXAxisAnchor : NSLayoutAnchor
-- (id)anchorWithOffsetToAnchor:(id)a0;
-- (id)constraintEqualToSystemSpacingAfterAnchor:(id)a0 multiplier:(double)a1 NS_SWIFT_NAME(constraint(equalToSystemSpacingAfter:multiplier:));
-- (id)constraintGreaterThanOrEqualToSystemSpacingAfterAnchor:(id)a0 multiplier:(double)a1 NS_SWIFT_NAME(constraint(greaterThanOrEqualToSystemSpacingAfter:multiplier:));
-- (id)constraintLessThanOrEqualToSystemSpacingAfterAnchor:(id)a0 multiplier:(double)a1 NS_SWIFT_NAME(constraint(lessThanOrEqualToSystemSpacingAfter:multiplier:));
-@end
-
-@interface NSLayoutYAxisAnchor : NSLayoutAnchor
-- (id)anchorWithOffsetToAnchor:(id)a0;
-- (id)constraintEqualToSystemSpacingBelowAnchor:(id)a0 multiplier:(double)a1 NS_SWIFT_NAME(constraint(equalToSystemSpacingBelow:multiplier:));
-- (id)constraintGreaterThanOrEqualToSystemSpacingBelowAnchor:(id)a0 multiplier:(double)a1 NS_SWIFT_NAME(constraint(greaterThanOrEqualToSystemSpacingBelow:multiplier:));
-- (id)constraintLessThanOrEqualToSystemSpacingBelowAnchor:(id)a0 multiplier:(double)a1 NS_SWIFT_NAME(constraint(lessThanOrEqualToSystemSpacingBelow:multiplier:));
 @end
 
 @interface NSMutableAttributedString (UIKitDeclared)
@@ -864,4 +809,45 @@ NS_REFINED_FOR_SWIFT @interface NSDiffableDataSourceTransaction : NSObject
 - (id)initWithAttributedName:(id)a0 itemSearchBlock:(void (^)(void))a1;
 - (id)initWithName:(id)a0 itemSearchBlock:(void (^)(void))a1;
 - (id)initWithSystemType:(NSInteger)a0 itemSearchBlock:(void (^)(void))a1;
+@end
+
+@interface UIAccessibilityCustomRotorItemResult : NSObject
+@property (nonatomic, weak) id<NSObject> targetElement NS_SWIFT_NAME(targetElement);
+@property (nonatomic, retain) UITextRange *targetRange;
+- (id)initWithTargetElement:(id)a0 targetRange:(id)a1;
+@end
+
+@interface UIAccessibilityCustomRotorSearchPredicate : NSObject
+@property (nonatomic, retain) UIAccessibilityCustomRotorItemResult *currentItem;
+@property (nonatomic) NSInteger searchDirection;
+@end
+
+@interface UIAccessibilityElement : UIResponder <UIAccessibilityIdentification>
+@property (nonatomic, weak) id accessibilityContainer;
+@property (assign, nonatomic) CGRect accessibilityFrame;
+@property (assign, nonatomic) CGRect accessibilityFrameInContainerSpace;
+@property (nonatomic, strong) NSString *accessibilityHint;
+@property (nonatomic, strong) NSString *accessibilityLabel;
+@property (assign, nonatomic) NSUInteger accessibilityTraits;
+@property (nonatomic, strong) NSString *accessibilityValue;
+@property (assign, nonatomic) BOOL isAccessibilityElement;
+- (id)initWithAccessibilityContainer:(id)a0;
+@end
+
+@interface UIAccessibilityLocationDescriptor : NSObject
+@property (nonatomic, readonly, strong) NSAttributedString *attributedName;
+@property (nonatomic, readonly, strong) NSString *name;
+@property (nonatomic, readonly) CGPoint point;
+@property (nonatomic, readonly, weak) UIView *view;
+- (id)initWithAttributedName:(id)a0 point:(CGPoint)a1 inView:(id)a2;
+- (id)initWithName:(id)a0 point:(CGPoint)a1 inView:(id)a2;
+- (id)initWithName:(id)a0 view:(id)a1;
+@end
+
+@interface UIAction (UIKitDeclared) <UIMenuLeaf>
+@property (nonatomic, readonly) id<UIPopoverPresentationControllerSourceItem> presentationSourceItem NS_SWIFT_NAME(presentationSourceItem);
+@property (nonatomic) NSInteger repeatBehavior;
+@property (copy, nonatomic) UIImage *selectedImage;
++ (id)captureTextFromCameraActionForResponder:(id)a0 identifier:(id)a1 NS_SWIFT_NAME(captureTextFromCamera(responder:identifier:));
+- (void)performWithSender:(id)a0 target:(id)a1;
 @end

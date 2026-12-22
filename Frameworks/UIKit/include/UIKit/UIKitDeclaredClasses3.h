@@ -2,68 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-NS_REFINED_FOR_SWIFT @interface UICellConfigurationState : UIViewConfigurationState
-@property (nonatomic) NSInteger cellDragState;
-@property (nonatomic) NSInteger cellDropState;
-@property (nonatomic, getter=isEditing) BOOL editing;
-@property (nonatomic, getter=isExpanded) BOOL expanded;
-@property (nonatomic, getter=isReordering) BOOL reordering;
-@property (nonatomic, getter=isSwiped) BOOL swiped;
-@end
-
-@interface UICloudSharingController : UIViewController
-@property (nonatomic) NSUInteger availablePermissions;
-@property (nonatomic, weak) id<UICloudSharingControllerDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (nonatomic, readonly, strong) CKShare *share;
-- (id)activityItemSource;
-- (id)initWithPreparationHandler:(void (^)(void))a0;
-- (id)initWithShare:(id)a0 container:(id)a1;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UICollectionLayoutListConfiguration : NSObject <NSCopying>
-@property (nonatomic, readonly) NSInteger appearance;
-@property (nonatomic, strong) UIColor *backgroundColor;
-@property (nonatomic) NSUInteger contentHuggingElements;
-@property (nonatomic) NSInteger footerMode;
-@property (nonatomic) NSInteger headerMode;
-@property (nonatomic) double headerTopPadding;
-@property (copy, nonatomic) void (^itemSeparatorHandler)(void);
-@property (copy, nonatomic) void (^leadingSwipeActionsConfigurationProvider)(void);
-@property (copy, nonatomic) UIListSeparatorConfiguration *separatorConfiguration;
-@property (nonatomic) BOOL showsSeparators;
-@property (copy, nonatomic) void (^trailingSwipeActionsConfigurationProvider)(void);
-- (id)initWithAppearance:(NSInteger)a0;
-@end
-
-@interface UICollectionLayoutSectionOrthogonalScrollingProperties : NSObject <NSCopying>
-@property (nonatomic) NSInteger bounce;
-@property (nonatomic) double decelerationRate;
-@end
-
-@interface UICollectionView (UIKitDeclared) <UIDataSourceTranslating, UISpringLoadedInteractionSupporting>
-@property (nonatomic, readonly) UIContextMenuInteraction *contextMenuInteraction;
-@property (nonatomic, weak) id<UICollectionViewDragDelegate> dragDelegate NS_SWIFT_NAME(dragDelegate);
-@property (nonatomic, weak) id<UICollectionViewDropDelegate> dropDelegate NS_SWIFT_NAME(dropDelegate);
-@property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
-- (BOOL)beginInteractiveMovementForItemAtIndexPath:(id)a0;
-- (void)cancelInteractiveMovement;
-- (void)cancelInteractiveTransition;
-- (id)dataSourceIndexPathForPresentationIndexPath:(id)a0;
-- (NSInteger)dataSourceSectionIndexForPresentationSectionIndex:(NSInteger)a0;
-- (id)dequeueConfiguredReusableCellWithRegistration:(id)a0 forIndexPath:(id)a1 item:(id)a2 NS_REFINED_FOR_SWIFT;
-- (id)dequeueConfiguredReusableSupplementaryViewWithRegistration:(id)a0 forIndexPath:(id)a1 NS_REFINED_FOR_SWIFT;
-- (void)endInteractiveMovement;
-- (void)finishInteractiveTransition;
-- (id)initWithCoder:(NSCoder *)a0;
-- (void)performUsingPresentationValues:(void (^)(void))a0;
-- (id)presentationIndexPathForDataSourceIndexPath:(id)a0;
-- (NSInteger)presentationSectionIndexForDataSourceSectionIndex:(NSInteger)a0;
-- (void)registerNib:(id)a0 forCellWithReuseIdentifier:(id)a1;
-- (void)registerNib:(id)a0 forSupplementaryViewOfKind:(id)a1 withReuseIdentifier:(id)a2;
-- (id)startInteractiveTransitionToCollectionViewLayout:(id)a0 completion:(void (^)(void))a1;
-- (void)updateInteractiveMovementTargetPosition:(CGPoint)a0;
-@end
-
 @interface UICollectionViewCell (UIKitDeclared)
 @property (nonatomic) BOOL automaticallyUpdatesBackgroundConfiguration;
 @property (nonatomic) BOOL automaticallyUpdatesContentConfiguration;
@@ -527,16 +465,6 @@ NS_REFINED_FOR_SWIFT @interface UICornerRadius : NSObject <NSCopying>
 + (id)fixedRadius:(double)a0;
 @end
 
-@interface UICubicTimingParameters : NSObject <UITimingCurveProvider>
-@property (nonatomic, readonly) NSInteger animationCurve;
-@property (nonatomic, readonly) CGPoint controlPoint1;
-@property (nonatomic, readonly) CGPoint controlPoint2;
-- (id)init;
-- (id)initWithAnimationCurve:(NSInteger)a0;
-- (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithControlPoint1:(CGPoint)a0 controlPoint2:(CGPoint)a1;
-@end
-
 @interface UIDatePicker (UIKitDeclared) <NSCoding>
 - (void)encodeWithCoder:(NSCoder *)a0;
 @end
@@ -656,4 +584,75 @@ NS_SWIFT_NAME(UIDeferredMenuElement.Provider) @interface UIDeferredMenuElementPr
 - (void)revealDocumentAtURL:(id)a0 importIfNeeded:(BOOL)a1 completion:(void (^)(void))a2;
 - (id)transitionControllerForDocumentAtURL:(id)a0 NS_SWIFT_NAME(transitionController(forDocumentAt:));
 - (id)transitionControllerForDocumentURL:(id)a0;
+@end
+
+@interface UIDocumentInteractionController : NSObject <UIActionSheetDelegate>
+@property (strong) NSURL *URL;
+@property (copy, nonatomic) NSString *UTI;
+@property (nonatomic, strong) id annotation;
+@property (nonatomic, weak) id<UIDocumentInteractionControllerDelegate> delegate NS_SWIFT_NAME(delegate);
+@property (nonatomic, readonly) NSArray *gestureRecognizers;
+@property (nonatomic, readonly) NSArray *icons;
+@property (copy) NSString *name;
++ (id)interactionControllerWithURL:(id)a0;
+- (void)dismissMenuAnimated:(BOOL)a0;
+- (void)dismissPreviewAnimated:(BOOL)a0;
+- (BOOL)presentOpenInMenuFromBarButtonItem:(id)a0 animated:(BOOL)a1;
+- (BOOL)presentOpenInMenuFromRect:(CGRect)a0 inView:(id)a1 animated:(BOOL)a2;
+- (BOOL)presentOptionsMenuFromBarButtonItem:(id)a0 animated:(BOOL)a1;
+- (BOOL)presentOptionsMenuFromRect:(CGRect)a0 inView:(id)a1 animated:(BOOL)a2;
+- (BOOL)presentPreviewAnimated:(BOOL)a0;
+@end
+
+@interface UIDocumentMenuViewController : UIViewController
+@property (nonatomic, weak) id<UIDocumentMenuDelegate> delegate NS_SWIFT_NAME(delegate);
+- (void)addOptionWithTitle:(id)a0 image:(id)a1 order:(NSUInteger)a2 handler:(void (^)(void))a3;
+- (id)initWithCoder:(NSCoder *)a0;
+- (id)initWithDocumentTypes:(id)a0 inMode:(NSUInteger)a1;
+- (id)initWithURL:(id)a0 inMode:(NSUInteger)a1;
+@end
+
+@interface UIDocumentPickerExtensionViewController : UIViewController
+@property (assign, nonatomic, readonly) NSUInteger documentPickerMode;
+@property (copy, nonatomic, readonly) NSURL *documentStorageURL;
+@property (copy, nonatomic, readonly) NSURL *originalURL;
+@property (copy, nonatomic, readonly) NSString *providerIdentifier;
+@property (copy, nonatomic, readonly) NSArray *validTypes;
+- (void)dismissGrantingAccessToURL:(id)a0;
+- (void)prepareForPresentationInMode:(NSUInteger)a0;
+@end
+
+@interface UIDocumentPickerViewController : UIViewController
+@property (assign, nonatomic) BOOL allowsMultipleSelection;
+@property (nonatomic, weak) id<UIDocumentPickerDelegate> delegate NS_SWIFT_NAME(delegate);
+@property (copy, nonatomic) NSURL *directoryURL;
+@property (assign, nonatomic, readonly) NSUInteger documentPickerMode;
+@property (assign, nonatomic) BOOL shouldShowFileExtensions;
+- (id)initForExportingURLs:(id)a0;
+- (id)initForExportingURLs:(id)a0 asCopy:(BOOL)a1;
+- (id)initForOpeningContentTypes:(id)a0;
+- (id)initForOpeningContentTypes:(id)a0 asCopy:(BOOL)a1;
+- (id)initWithCoder:(NSCoder *)a0;
+- (id)initWithDocumentTypes:(id)a0 inMode:(NSUInteger)a1;
+- (id)initWithURL:(id)a0 inMode:(NSUInteger)a1;
+- (id)initWithURLs:(id)a0 inMode:(NSUInteger)a1;
+@end
+
+@interface UIDocumentProperties : NSObject
+@property (copy, nonatomic, readwrite) void (^activityViewControllerProvider)(void);
+@property (copy, nonatomic, readwrite) void (^dragItemsProvider)(void);
+@property (copy, nonatomic, readwrite) LPLinkMetadata *metadata;
+@property (nonatomic) BOOL wantsIconRepresentation;
+- (id)initWithMetadata:(id)a0;
+- (id)initWithURL:(id)a0;
+@end
+
+@interface UIDocumentViewController : UIViewController
+@property (nonatomic, strong) UIDocument *document;
+@property (nonatomic, strong) UIDocumentViewControllerLaunchOptions *launchOptions;
+@property (nonatomic, readonly) UIBarButtonItemGroup *undoRedoItemGroup;
+- (void)documentDidOpen;
+- (id)initWithDocument:(id)a0;
+- (void)navigationItemDidUpdate;
+- (void)openDocumentWithCompletionHandler:(void (^)(void))a0;
 @end

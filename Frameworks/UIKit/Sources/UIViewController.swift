@@ -3,7 +3,7 @@ import CoreGraphics
 
 @objc @implementation
 extension UIViewController {
-    @nonobjc private let state = ControllerRecord()
+    @nonobjc final let state = ControllerRecord()
 
     /// Makes a controller with no nib.
     @objc override init() { super.init() }
@@ -151,16 +151,19 @@ extension UIViewController {
         incoming.state.presenting = self
         incoming.state.beingPresented = true
         if let window = state.view?.window {
-            let content = incoming.view!
-            content.frame = window.bounds
+            let presentation = incoming.beginPresentation(from: self, in: window)
+            let content = presentation.presentedView ?? incoming.view!
+            content.frame = presentation.frameOfPresentedViewInContainerView
             content.autoresizingMask = [.flexibleWidth, .flexibleHeight]
             window.addSubview(content)
-            let covers = incoming.state.style == .fullScreen && state.appeared
+            let covers = (incoming.state.style == .fullScreen || presentation.shouldRemovePresentersView) && state.appeared
             incoming.state.coversPresenter = covers
             incoming.beginAppearance(flag)
             if covers { beginDisappearance(flag) }
+            incoming.runPresentationTransition(presentation, presenting: self, animated: flag)
             incoming.endAppearance(flag)
             if covers { endDisappearance(flag) }
+            presentation.presentationTransitionDidEnd(true)
         }
         incoming.state.beingPresented = false
         completion?()
@@ -214,26 +217,26 @@ extension UIViewController {
         return false
     }
 
-    @nonobjc fileprivate func beginAppearance(_ animated: Bool) {
+    @nonobjc func beginAppearance(_ animated: Bool) {
         loadViewIfNeeded()
         viewWillAppear(animated)
         for child in _compatAppearingChildren() where !child.state.appeared { child.beginAppearance(animated) }
     }
 
-    @nonobjc fileprivate func endAppearance(_ animated: Bool) {
+    @nonobjc func endAppearance(_ animated: Bool) {
         state.appeared = true
         viewDidAppear(animated)
         for child in _compatAppearingChildren() where !child.state.appeared { child.endAppearance(animated) }
         state.movingToParent = false
     }
 
-    @nonobjc fileprivate func beginDisappearance(_ animated: Bool) {
+    @nonobjc func beginDisappearance(_ animated: Bool) {
         state.appeared = false
         viewWillDisappear(animated)
         for child in _compatAppearingChildren() { child.beginDisappearance(animated) }
     }
 
-    @nonobjc fileprivate func endDisappearance(_ animated: Bool) {
+    @nonobjc func endDisappearance(_ animated: Bool) {
         viewDidDisappear(animated)
         for child in _compatAppearingChildren() { child.endDisappearance(animated) }
     }
@@ -247,9 +250,12 @@ extension UIViewController {
         let returns = leaving.state.coversPresenter
         if wasShown { leaving.beginDisappearance(animated) }
         if returns { presenter.beginAppearance(animated) }
+        let presentation = leaving.activePresentationController
+        presentation?.dismissalTransitionWillBegin()
         if wasShown { leaving.endDisappearance(animated) }
         if returns { presenter.endAppearance(animated) }
         leaving.state.view?.removeFromSuperview()
+        leaving.endPresentation()
         presenter.state.presented = nil
         leaving.state.presenting = nil
         leaving.state.coversPresenter = false

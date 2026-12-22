@@ -148,6 +148,43 @@ What the library must keep to:
   named fonts from a small table, families, and metrics from the Core Text
   font. Swift's `UIFont(name:size:)` is spelled
   `UIFont.font(withName:size:)` here.
+- Auto Layout: `NSLayoutConstraint` (activation, priorities, the item and
+  anchor forms, the visual format language), `NSLayoutAnchor` and its axis and
+  dimension kinds, `UILayoutGuide`, and `UIView`'s constraints, hugging and
+  compression resistance, intrinsic and fitting sizes and alignment rects.
+  A Cassowary solver lays out a whole view tree at once, left to right only.
+  Ambiguity is not detected (`hasAmbiguousLayout` is NO, and
+  `exerciseAmbiguityInLayout` does nothing), and a stack view's own
+  constraints are solved but not listed in `constraints`.
+- Margins and safe area: `layoutMargins` and the directional form,
+  preserving the superview's margins, `safeAreaInsets` inherited from
+  superviews and a controller's `additionalSafeAreaInsets`, and the margins,
+  safe area and readable content guides. A window adds no insets of its own,
+  and the readable width is not narrowed.
+- `UIStackView`: every distribution and alignment, spacing (default, system
+  and custom), hidden views, baseline and margins-relative arrangement.
+- View animation: the block forms (plain, spring, perceptual spring,
+  keyframes, transitions and system deletion), the forms from before blocks,
+  `performWithoutAnimation:` and `inheritedAnimationDuration`, made of Core
+  Animation animations on the views' layers. Completions run on the main queue
+  when the animations' time is up, finished only for views in a window.
+  Transitions are cross-fades whatever the transition option.
+- `UIViewPropertyAnimator` with `UICubicTimingParameters` and
+  `UISpringTimingParameters`: start, pause, scrub, reverse, stop and finish,
+  completions and added animations. Scrubbing sets interpolated model values
+  of numbers, points, sizes, rectangles, transforms and colors.
+- `UIView`'s `contentMode` (as the layer's contents gravity), `tintColor`
+  inherited and dimmed, `tintAdjustmentMode`, `multipleTouchEnabled`,
+  `exclusiveTouch` (kept, not enforced), `UICoordinateSpace`, and interactions
+  (`UIInteraction`, `addInteraction:`).
+- Presentation: `UIPresentationController` with its default answers, custom
+  presentation controllers and animators from a transitioning delegate (run
+  at once with a transition context), `showViewController:sender:` and
+  `showDetailViewController:sender:` through the target for the action,
+  appearance transitions begun by hand, and appearance callbacks of a child
+  whose view joins a window after its parent appeared. `preferredContentSize`
+  and the content container callbacks are kept and forwarded, with no
+  adaptation to size classes.
 
 - `UIControl`: enabled, selected and highlighted state, content alignments,
   touch tracking (begin, continue, end, cancel, touch inside), targets and
@@ -282,8 +319,8 @@ Against the SDK's declarations (`Scripts/abi-inventory`), what is left:
   `state` are declared read-only in one place and read-write in another;
   `UITabBarController.selectedViewController` and
   `UIViewController.parentViewController` are `assign` and `weak` in the SDK,
-  and are computed here; `UIView` does not yet adopt
-  `UICoordinateSpace` and the two protocols of CoreLocation and CoreMotion;
+  and are computed here; `UIView` does not adopt the two
+  protocols of CoreLocation and CoreMotion;
   the three text view protocols lack `UICoordinateSpace`; on Mac Catalyst
   some `NSTextAlignment` and `UIImageResizingMode` values differ.
 
@@ -292,17 +329,15 @@ Against the SDK's declarations (`Scripts/abi-inventory`), what is left:
 Everything else: `UIWindowLevel` constants, `UIScene` and `UIWindowScene`
 (a window has no scene, and `UIApplication` has no scenes, background tasks,
 status bar, notifications or `UIApplicationMain`), `UIScreen`'s modes,
-brightness and coordinate space, views' content mode, tint, safe area,
-constraints and layout guides, view animation, snapshots of a part of a view,
+brightness and coordinate space, snapshots of a part of a view,
 compositing of layer borders, shadows, masks, 3D transforms and sublayers that
-are not views, `initWithCoder:`, `multipleTouchEnabled`
-and `exclusiveTouch`; presses (`UIPress`, `UIPressesEvent`) and the press
+are not views, `initWithCoder:`; presses (`UIPress`, `UIPressesEvent`) and the press
 methods of `UIResponder`; view controllers' navigation items, the navigation and tab bars and their
 items and appearance, the tab bar controller's more tab, customizing and tab
 transitions, the navigation controller's interactive pop gesture,
-`hidesBarsOnSwipe`, bar classes and `showViewController:sender:`,
-transitions and presentation controllers, nibs and storyboards, rotation,
-and the appearance of a child added after its parent appeared; gesture
+`hidesBarsOnSwipe`, bar classes, interactive and percent-driven
+transitions, transition coordinators, adaptive presentation, nibs and
+storyboards, rotation; gesture
 recognizers other than tap, long press, pan, pinch, rotation, swipe and
 screen edge pan (hover, for one), `allowedTouchTypes`, press and event delegate
 callbacks, and tap counts of a long press; `UIColor`'s dynamic and
@@ -361,3 +396,9 @@ depends on a package:
 - [Cacao](https://github.com/PureSwift/Cacao) (MIT), from 0.8.2: its
   `CacaoScrollPhysics` product, for scrolling velocity, deceleration, rubber
   banding and spring-back.
+
+It also holds the constraint solver (`LayoutSolver`), the model a view tree
+is turned into (`ConstraintLayout`), the visual format parser, the stack
+view's arrangement, spring and cubic timing curves, content mode placement
+and the inset arithmetic of margins and safe areas, tested in
+`Private/Tests` on macOS and Linux.
