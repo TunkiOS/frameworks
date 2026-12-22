@@ -1,0 +1,5 @@
+module CompositorServices {
+    umbrella header "CompositorServices/CompositorServices.h"
+    export *
+    module * { export * }
+}

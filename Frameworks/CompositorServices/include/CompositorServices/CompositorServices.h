@@ -1,0 +1,23 @@
+#pragma once
+#include <os/availability.h>
+#include <CoreFoundation/CoreFoundation.h>
+#include <simd/simd.h>
+#include <CompositorServices/cp_conditionals.h>
+#ifdef __OBJC__
+#include <Metal/Metal.h>
+#include <ARKit/ARKit.h>
+#endif
+#include <CompositorServices/cp_base.h>
+#include <CompositorServices/cp_error.h>
+#include <CompositorServices/cp_types.h>
+#include <CompositorServices/tracking_area.h>
+#include <CompositorServices/frame_timing.h>
+#include <CompositorServices/layer_renderer_layout.h>
+#include <CompositorServices/layer_renderer_capabilities.h>
+#include <CompositorServices/layer_renderer_configuration.h>
+#include <CompositorServices/layer_renderer_properties.h>
+#include <CompositorServices/view.h>
+#include <CompositorServices/drawable_render_context.h>
+#include <CompositorServices/drawable.h>
+#include <CompositorServices/frame.h>
+#include <CompositorServices/layer_renderer.h>
