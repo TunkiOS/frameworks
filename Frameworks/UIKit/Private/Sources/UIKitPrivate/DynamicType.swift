@@ -1,0 +1,119 @@
+// Dynamic Type: the text styles, the content size categories a person can
+// pick, and the point size each style takes in each category. The sizes are
+// those Apple's Human Interface Guidelines publish for iOS ("Typography",
+// "Dynamic Type sizes"); the weights were read from the system's fonts on
+// Mac Catalyst 27.0 through `preferredFontForTextStyle:`.
+
+/// A text style: a role for text, with its own size in each content size category.
+public enum DynamicTextStyle: String, CaseIterable, Sendable {
+    case largeTitle = "UICTFontTextStyleTitle0"
+    case title1 = "UICTFontTextStyleTitle1"
+    case title2 = "UICTFontTextStyleTitle2"
+    case title3 = "UICTFontTextStyleTitle3"
+    case headline = "UICTFontTextStyleHeadline"
+    case subheadline = "UICTFontTextStyleSubhead"
+    case body = "UICTFontTextStyleBody"
+    case callout = "UICTFontTextStyleCallout"
+    case footnote = "UICTFontTextStyleFootnote"
+    case caption1 = "UICTFontTextStyleCaption1"
+    case caption2 = "UICTFontTextStyleCaption2"
+
+    /// The sizes of the style from extra small to the largest accessibility size, in the order of `ContentSizeCategory.ordered`.
+    var sizes: [Double] {
+        switch self {
+        case .largeTitle: return [31, 32, 33, 34, 36, 38, 40, 44, 48, 52, 56, 60]
+        case .title1: return [25, 26, 27, 28, 30, 32, 34, 38, 43, 48, 53, 58]
+        case .title2: return [19, 20, 21, 22, 24, 26, 28, 34, 39, 44, 50, 56]
+        case .title3: return [17, 18, 19, 20, 22, 24, 26, 31, 37, 43, 49, 55]
+        case .headline, .body: return [14, 15, 16, 17, 19, 21, 23, 28, 33, 40, 47, 53]
+        case .callout: return [13, 14, 15, 16, 18, 20, 22, 26, 32, 38, 44, 51]
+        case .subheadline: return [12, 13, 14, 15, 17, 19, 21, 25, 30, 36, 42, 49]
+        case .footnote: return [12, 12, 12, 13, 15, 17, 19, 23, 27, 33, 38, 44]
+        case .caption1: return [11, 11, 11, 12, 14, 16, 18, 22, 26, 32, 37, 43]
+        case .caption2: return [11, 11, 11, 11, 13, 15, 17, 20, 24, 29, 34, 41]
+        }
+    }
+
+    /// The style's size in a category; the unspecified category counts as large.
+    public func pointSize(in category: ContentSizeCategory = .large) -> Double {
+        sizes[category.index]
+    }
+
+    /// The weight of the style's font, on the scale of -1 to 1 where 0 is regular: semibold for the headline, regular otherwise.
+    public var weight: Double { self == .headline ? 0.3 : 0 }
+
+    /// The name the system gives the face of the style's font.
+    public var faceName: String {
+        switch self {
+        case .largeTitle: return ".AppleSystemUIFaceTitle0"
+        case .title1: return ".AppleSystemUIFaceTitle1"
+        case .title2: return ".AppleSystemUIFaceTitle2"
+        case .title3: return ".AppleSystemUIFaceTitle3"
+        case .headline: return ".AppleSystemUIFaceHeadline"
+        case .subheadline: return ".AppleSystemUIFaceSubhead"
+        case .body: return ".AppleSystemUIFaceBody"
+        case .callout: return ".AppleSystemUIFaceCallout"
+        case .footnote: return ".AppleSystemUIFaceFootnote"
+        case .caption1: return ".AppleSystemUIFaceCaption1"
+        case .caption2: return ".AppleSystemUIFaceCaption2"
+        }
+    }
+}
+
+/// A size a person can choose for text, from extra small to the largest accessibility size.
+public enum ContentSizeCategory: String, CaseIterable, Sendable {
+    case unspecified = "_UICTContentSizeCategoryUnspecified"
+    case extraSmall = "UICTContentSizeCategoryXS"
+    case small = "UICTContentSizeCategoryS"
+    case medium = "UICTContentSizeCategoryM"
+    case large = "UICTContentSizeCategoryL"
+    case extraLarge = "UICTContentSizeCategoryXL"
+    case extraExtraLarge = "UICTContentSizeCategoryXXL"
+    case extraExtraExtraLarge = "UICTContentSizeCategoryXXXL"
+    case accessibilityMedium = "UICTContentSizeCategoryAccessibilityM"
+    case accessibilityLarge = "UICTContentSizeCategoryAccessibilityL"
+    case accessibilityExtraLarge = "UICTContentSizeCategoryAccessibilityXL"
+    case accessibilityExtraExtraLarge = "UICTContentSizeCategoryAccessibilityXXL"
+    case accessibilityExtraExtraExtraLarge = "UICTContentSizeCategoryAccessibilityXXXL"
+
+    /// The categories that have sizes, smallest first.
+    public static let ordered: [ContentSizeCategory] = Array(allCases.dropFirst())
+
+    /// Where the category stands among the ordered ones; the unspecified category stands where large does.
+    public var index: Int { ContentSizeCategory.ordered.firstIndex(of: self == .unspecified ? .large : self) ?? 3 }
+
+    /// Whether the category is one of the accessibility sizes.
+    public var isAccessibilityCategory: Bool { self != .unspecified && index >= 7 }
+
+    /// Orders two categories: -1 if the first is smaller, 1 if larger, 0 if the same. An unspecified category is
+    /// neither smaller nor larger than any other.
+    public static func compare(_ a: ContentSizeCategory, _ b: ContentSizeCategory) -> Int {
+        if a == .unspecified || b == .unspecified { return 0 }
+        return a.index < b.index ? -1 : a.index > b.index ? 1 : 0
+    }
+}
+
+/// Scales sizes the way a text style's font scales between content size categories.
+public struct FontScaling: Sendable, Equatable {
+    /// The style whose curve the scaling follows.
+    public var style: DynamicTextStyle
+
+    /// Scaling along a style's curve; the body's when none is named.
+    public init(style: DynamicTextStyle = .body) { self.style = style }
+
+    /// How much larger the style is in a category than in the large one.
+    public func factor(in category: ContentSizeCategory) -> Double {
+        style.pointSize(in: category) / style.pointSize(in: .large)
+    }
+
+    /// A value made for the large category, scaled for another.
+    public func scaled(_ value: Double, in category: ContentSizeCategory) -> Double {
+        value * factor(in: category)
+    }
+
+    /// A font size scaled for a category, no larger than a limit when one is given (zero or less is no limit).
+    public func scaledSize(_ size: Double, maximum: Double = 0, in category: ContentSizeCategory) -> Double {
+        let scaled = self.scaled(size, in: category)
+        return maximum > 0 ? min(scaled, maximum) : scaled
+    }
+}
