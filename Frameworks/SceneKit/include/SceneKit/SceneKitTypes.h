@@ -34,53 +34,90 @@ extern "C" {
 enum __attribute__((enum_extensibility(open))) SCNActionTimingMode : NSInteger;
 typedef enum SCNActionTimingMode SCNActionTimingMode;
 
+/// How an action speeds up and slows down.
 enum API_AVAILABLE(macos(10.10), ios(8.0)) SCNActionTimingMode : NSInteger {
+    /// Not at all.
     SCNActionTimingModeLinear,
+    /// It starts slowly.
     SCNActionTimingModeEaseIn,
+    /// It ends slowly.
     SCNActionTimingModeEaseOut,
+    /// It starts and ends slowly.
     SCNActionTimingModeEaseInEaseOut
 };
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) SCNColorMask : NSInteger;
 typedef enum SCNColorMask SCNColorMask;
 
+/// Parts of a color.
 enum API_AVAILABLE(macos(10.13), ios(11.0), tvos(11.0), watchos(4.0)) SCNColorMask : NSInteger {
+    /// None.
     SCNColorMaskNone = 0,
+    /// Red.
     SCNColorMaskRed = 1 << 3,
+    /// Green.
     SCNColorMaskGreen = 1 << 2,
+    /// Blue.
     SCNColorMaskBlue = 1 << 1,
+    /// Alpha.
     SCNColorMaskAlpha = 1 << 0,
+    /// All of them.
     SCNColorMaskAll = 15
 };
 
+/// Three numbers: a place, a direction or a size.
 struct SCNVector3 {
+    /// The number x.
     CGFloat x;
+    /// The number y.
     CGFloat y;
+    /// The number z.
     CGFloat z;
 };
 typedef struct SCNVector3 SCNVector3;
 
+/// Four numbers: a turn or a color.
 struct SCNVector4 {
+    /// The number x.
     CGFloat x;
+    /// The number y.
     CGFloat y;
+    /// The number z.
     CGFloat z;
+    /// The number w.
     CGFloat w;
 };
 typedef struct SCNVector4 SCNVector4;
+/// Three zeros.
 __attribute__((visibility("default"))) extern const SCNVector3 SCNVector3Zero API_AVAILABLE(macos(10.10));
+/// Four zeros.
 __attribute__((visibility("default"))) extern const SCNVector4 SCNVector4Zero API_AVAILABLE(macos(10.10));
+/// Whether two vectors are the same.
 __attribute__((visibility("default"))) extern bool SCNVector3EqualToVector3(SCNVector3 a, SCNVector3 b);
+/// Whether two vectors are the same.
 __attribute__((visibility("default"))) extern bool SCNVector4EqualToVector4(SCNVector4 a, SCNVector4 b);
+/// A turn, w last.
 typedef SCNVector4 SCNQuaternion;
+/// A matrix whose fourth row is where it moves things.
 typedef CATransform3D SCNMatrix4;
+/// The matrix that changes nothing.
 __attribute__((visibility("default"))) extern const SCNMatrix4 SCNMatrix4Identity API_AVAILABLE(macos(10.10));
+/// Whether a matrix changes nothing.
 __attribute__((visibility("default"))) extern bool SCNMatrix4IsIdentity(SCNMatrix4 m) API_AVAILABLE(macos(10.10));
+/// Whether two matrices are the same.
 __attribute__((visibility("default"))) extern bool SCNMatrix4EqualToMatrix4(SCNMatrix4 a, SCNMatrix4 b) API_AVAILABLE(macos(10.10));
+/// The matrix of a turn about an axis, in radians.
 __attribute__((visibility("default"))) extern SCNMatrix4 SCNMatrix4MakeRotation(CGFloat angle, CGFloat x, CGFloat y, CGFloat z) API_AVAILABLE(macos(10.10));
+/// Adds a scale after a matrix.
 __attribute__((visibility("default"))) extern SCNMatrix4 SCNMatrix4Scale(SCNMatrix4 m, CGFloat sx, CGFloat sy, CGFloat sz) API_AVAILABLE(macos(10.10));
+/// Adds a turn after a matrix.
 __attribute__((visibility("default"))) extern SCNMatrix4 SCNMatrix4Rotate(SCNMatrix4 m, CGFloat angle, CGFloat x, CGFloat y, CGFloat z) API_AVAILABLE(macos(10.10));
+/// The matrix that undoes one, or the same if none does.
 __attribute__((visibility("default"))) extern SCNMatrix4 SCNMatrix4Invert(SCNMatrix4 m) API_AVAILABLE(macos(10.10));
+/// The first matrix, then the second.
 __attribute__((visibility("default"))) extern SCNMatrix4 SCNMatrix4Mult(SCNMatrix4 a, SCNMatrix4 b) API_AVAILABLE(macos(10.10));
+/// The same matrix as GLKit's type.
 __attribute__((visibility("default"))) extern GLKMatrix4 SCNMatrix4ToGLKMatrix4(SCNMatrix4 mat) API_AVAILABLE(macos(10.10));
+/// The same matrix from GLKit's type.
 __attribute__((visibility("default"))) extern SCNMatrix4 SCNMatrix4FromGLKMatrix4(GLKMatrix4 mat) API_AVAILABLE(macos(10.10));
 
 /// Makes a vector of three numbers.
@@ -136,18 +173,27 @@ NS_INLINE SCNMatrix4 SCNMatrix4FromMat4(simd_float4x4 m) {
     return made;
 }
 
+/// Vectors and matrices in objects.
 @interface NSValue(SceneKitAdditions)
+/// Puts a vector in an object.
 + (nonnull NSValue *)valueWithSCNVector3:(SCNVector3)v;
+/// Puts a vector in an object.
 + (nonnull NSValue *)valueWithSCNVector4:(SCNVector4)v;
+/// Puts a matrix in an object.
 + (nonnull NSValue *)valueWithSCNMatrix4:(SCNMatrix4)v API_AVAILABLE(macos(10.10));
+/// The vector in it.
 @property (readonly, nonatomic) SCNVector3 SCNVector3Value;
+/// The vector in it.
 @property (readonly, nonatomic) SCNVector4 SCNVector4Value;
+/// The matrix in it.
 @property (readonly, nonatomic) SCNMatrix4 SCNMatrix4Value API_AVAILABLE(macos(10.10));
 @end
 
+/// The domain of SceneKit's errors.
 __attribute__((visibility("default"))) extern NSString *const _Nonnull SCNErrorDomain;
 
 enum {
+    /// The code of the error for shaders that have a mistake.
     SCNProgramCompilationError = 1
 };
 
