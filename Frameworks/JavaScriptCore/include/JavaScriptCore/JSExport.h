@@ -3,6 +3,7 @@
 #include <JavaScriptCore/JavaScriptCore.h>
 #ifdef __OBJC__
 
+/// What a protocol of a program's builds on, so that scripts can use the methods and properties in it.
 @protocol JSExport
 @end
 
