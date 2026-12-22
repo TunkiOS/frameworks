@@ -1,8 +1,10 @@
 // Background configurations in Swift: a value type over the Objective-C
 // background configuration, with the list styles and how a cell's state
 // changes them. The styles' values and their state changes were recorded from
-// the system's UIKit on Mac Catalyst 27.0.
+// the system's UIKit on Mac Catalyst 27.0; the starting values are in the
+// UIKitPrivate BackgroundPreset table, shared with the Objective-C factories.
 import Foundation
+import UIKitPrivate
 
 /// The values of a shadow, kept apart from `UIShadowProperties` so that a
 /// background configuration can hold them on every system it runs on.
@@ -105,19 +107,29 @@ public struct UIBackgroundConfiguration : Swift.Hashable {
     case listPlainHeaderFooter = "List Plain Header/Footer"
     case listGroupedHeaderFooter = "List Grouped Header/Footer"
 
-    var startingColor: UIColor {
+    /// The entry of the table the Objective-C factories read too, so that
+    /// both start from the same values.
+    var preset: BackgroundPreset {
       switch self {
-      case .listCell, .listPlainCell, .listGroupedCell: return UIColor(white: 1, alpha: 1)
-      default: return UIColor(white: 0, alpha: 0)
+      case .custom: return .clear
+      case .listCell: return .listCell
+      case .listHeader: return .listHeader
+      case .listFooter: return .listFooter
+      case .listAccompaniedSidebarCell: return .listAccompaniedSidebarCell
+      case .listPlainCell: return .listPlainCell
+      case .listGroupedCell: return .listGroupedCell
+      case .listSidebarCell: return .listSidebarCell
+      case .listPlainHeaderFooter: return .listPlainHeaderFooter
+      case .listGroupedHeaderFooter: return .listGroupedHeaderFooter
       }
     }
 
-    var startingCornerRadius: CoreFoundation.CGFloat {
-      switch self {
-      case .listAccompaniedSidebarCell, .listSidebarCell, .listGroupedHeaderFooter: return 26
-      default: return 0
-      }
+    var startingColor: UIColor {
+      let gray = preset.backgroundColor
+      return UIColor(white: CoreFoundation.CGFloat(gray.white), alpha: CoreFoundation.CGFloat(gray.alpha))
     }
+
+    var startingCornerRadius: CoreFoundation.CGFloat { CoreFoundation.CGFloat(preset.cornerRadius) }
   }
 
   /// Where a color transformer came from: the program, or a state change.
