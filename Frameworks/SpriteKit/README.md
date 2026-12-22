@@ -131,7 +131,8 @@ audio nodes, reference nodes, `.sks` loading and `SKRenderer` run on swift-sprit
 - A label's `lineBreakMode` property changes nothing, as in the system; a head, middle or tail truncating
   paragraph style in an attributed text keeps each paragraph to one line of the layout width, with an ellipsis.
 - The engine's `.sks` loader joins physics bodies and joints inside the loaded
-  `Scene`; a loaded `SKScene` copies the world's gravity and speed, but not its joints.
+  `Scene`; a loaded `SKScene` copies the world's gravity and speed and takes its joints, as
+  `SKPhysicsJoint` objects of the matching class that the bodies' `joints` list.
 - `swift-sprite`'s `SpriteScene` and `SpriteFormats` products are linked into
   `SpriteKitPrivate`; the build script copies the C module maps (`CSystemZlib`)
   that `SpriteFormats` needs beside the Swift modules.
@@ -194,22 +195,30 @@ of the classes it uses.
 engine's `SpritePhysics` and `SpriteGraph` types. Units were measured through the
 public API (150 points to the meter; see `PhysicsUnits`). Known gaps:
 
-- `SKAction.applyTorque` and `applyAngularImpulse` pass their value to the engine
-  unscaled, so they are 22 500 times weaker than SpriteKit's; the SKAction mapping
-  should multiply by `PhysicsUnits.engineAngular`.
 - `SKFieldNode.velocityField(with:)` and the `texture` property work as observed in the
   system: a texture's red and green bytes give `(byte - 127) / 127` meters a second, read
   from the middle texel whatever the body's position, times the strength squared (so a
-  negative strength does not reverse it); the property reads nil, and setting nil gives the
-  field its `direction` again. Not matched: how the system's reading flickers between
-  frames, whether a rotated or scaled field node changes the sample, and other field
-  kinds given a texture, which ignore it.
+  negative strength does not reverse it) and times the absolute product of the node's x and
+  y scales in the scene; the node's turn changes nothing. A vector velocity field ignores its
+  node's turn and scale. Other field kinds ignore a texture, as the system's do. The property
+  reads nil, and setting nil gives the field its `direction` again. Not matched: how the
+  system's texture reading flickers between frames (some runs read zero).
 - `SKPhysicsJoint.reactionForce` and `reactionTorque` are the system's: the force and
   torque of the last step in newtons and newton-meters over 120 steps a second (see
   `PhysicsUnits.reactionForce(fromEngine:)`). Measured with pin, fixed and limit joints
   holding a body at rest, where they match to 1e-6; moving, spring and sliding joints
   use the same conversion but were not compared.
-- `SKPhysicsBody` and `SKRange` do not support archiving yet.
+- `SKPhysicsBody` and `SKRange` archive as the system does (`PhysicsShapeArchive`): a body is
+  written as a `PKPhysicsBody` under PhysicsKit's keys, its mass coming back from its density,
+  and that class name is read back as `SKPhysicsBody`. A body of several files its parts
+  without keys, as the system's are; a secure archive cannot give back a polygon part's path
+  that way, so it keeps the parts before the first polygon (the system's own reading loses
+  parts too). Edge chains and loops inside a body of several are written by kind only and are
+  not read back. Paths are written as the engine holds them, so a curve's points differ from
+  the system's. `SKPhysicsWorld` and the joints still archive nothing.
+- `SKPhysicsBody(polygonFrom:)`, `edgeChainFrom:` and `edgeLoopFrom:` take the path's first
+  subpath, and `SKPhysicsBody(bodies:)` takes the first body's density, friction and
+  restitution, as observed.
 
 ## Not done
 
