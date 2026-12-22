@@ -7,6 +7,9 @@
 @class NSColor;
 @class NSNib;
 @class NSEvent;
+@class NSImage;
+@protocol NSCollectionViewPrefetching;
+@protocol NSCollectionViewElement;
 @protocol NSCollectionViewDataSource;
 @protocol NSCollectionViewDelegate;
 
@@ -104,8 +107,10 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)moveItemAtIndexPath:(NSIndexPath *)indexPath toIndexPath:(NSIndexPath *)newIndexPath;
 /// Runs the changes, makes the items again, then calls the completion with YES.
 - (void)performBatchUpdates:(void (^ _Nullable)(void))updates completionHandler:(void (^ _Nullable)(BOOL finished))completionHandler;
-/// Drags are not started from the view; the mask is not kept.
+/// Sets the operations a drag of items allows, within the application or outside it.
 - (void)setDraggingSourceOperationMask:(NSDragOperation)dragOperationMask forLocal:(BOOL)localDestination;
+/// The operations a drag of items allows: every one within the application and none outside it, until set.
+- (NSDragOperation)draggingSession:(NSDraggingSession *)session sourceOperationMaskForDraggingContext:(NSDraggingContext)context;
 
 /// A new item for a content object: an item of the prototype's class, with a view of the prototype view's class and frame, showing the object.
 - (NSCollectionViewItem *)newItemForRepresentedObject:(id)object;
@@ -119,6 +124,27 @@ NS_ASSUME_NONNULL_BEGIN
 @property NSSize minItemSize;
 /// The greatest size of the content's items; 0 on an axis for no limit.
 @property NSSize maxItemSize;
+
+/// The object told which items will be wanted soon; not retained.
+@property(weak, nullable) id<NSCollectionViewPrefetching> prefetchDataSource API_UNAVAILABLE(macCatalyst);
+/// Whether the view is its window's first responder.
+@property(readonly, getter=isFirstResponder) BOOL firstResponder API_UNAVAILABLE(macCatalyst);
+/// Registers the nib supplementary views of a kind are loaded from.
+- (void)registerNib:(nullable NSNib *)nib forSupplementaryViewOfKind:(nonnull NSCollectionViewSupplementaryElementKind)kind withIdentifier:(nonnull NSUserInterfaceItemIdentifier)identifier API_UNAVAILABLE(macCatalyst);
+/// The supplementary view of a kind shown at an index path, or nil.
+- (nullable NSView<NSCollectionViewElement> *)supplementaryViewForElementKind:(nonnull NSCollectionViewSupplementaryElementKind)elementKind atIndexPath:(nonnull NSIndexPath *)indexPath API_UNAVAILABLE(macCatalyst);
+/// The supplementary views of a kind that are shown.
+- (nonnull NSArray<NSView<NSCollectionViewElement> *> *)visibleSupplementaryViewsOfKind:(nonnull NSCollectionViewSupplementaryElementKind)elementKind API_UNAVAILABLE(macCatalyst);
+/// The index paths of the supplementary views of a kind that are shown.
+- (nonnull NSSet<NSIndexPath *> *)indexPathsForVisibleSupplementaryElementsOfKind:(nonnull NSCollectionViewSupplementaryElementKind)elementKind API_UNAVAILABLE(macCatalyst);
+/// Collapses or expands the section whose header holds the sender, in a flow layout.
+- (void)toggleSectionCollapse:(nonnull id)sender API_UNAVAILABLE(macCatalyst);
+/// Scrolls so the items show, placed as the position says.
+- (void)scrollToItemsAtIndexPaths:(nonnull NSSet<NSIndexPath *> *)indexPaths scrollPosition:(NSCollectionViewScrollPosition)scrollPosition API_UNAVAILABLE(macCatalyst);
+/// An image of the items, the size of the rectangle that holds them, for dragging them.
+- (nonnull NSImage *)draggingImageForItemsAtIndexPaths:(nonnull NSSet<NSIndexPath *> *)indexPaths withEvent:(nonnull NSEvent *)event offset:(nonnull NSPointPointer)dragImageOffset API_UNAVAILABLE(macCatalyst);
+/// An image of items of the first section, for a view with one section.
+- (nonnull NSImage *)draggingImageForItemsAtIndexes:(nonnull NSIndexSet *)indexes withEvent:(nonnull NSEvent *)event offset:(nonnull NSPointPointer)dragImageOffset API_UNAVAILABLE(macCatalyst);
 
 @end
 
