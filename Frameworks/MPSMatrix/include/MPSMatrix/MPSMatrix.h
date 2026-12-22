@@ -1,0 +1,10 @@
+#pragma once
+#include <os/availability.h>
+#import <MPSMatrix/MPSMatrixTypes.h>
+#import <MPSMatrix/MPSMatrixMultiplication.h>
+#import <MPSMatrix/MPSMatrixSolve.h>
+#import <MPSMatrix/MPSMatrixDecomposition.h>
+#import <MPSMatrix/MPSMatrixCombination.h>
+#import <MPSMatrix/MPSMatrixSoftMax.h>
+#import <MPSMatrix/MPSMatrixFindTopK.h>
+#import <MPSMatrix/MPSMatrixRandom.h>

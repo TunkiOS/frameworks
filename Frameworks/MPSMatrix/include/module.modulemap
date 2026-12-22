@@ -1,0 +1,5 @@
+module MPSMatrix {
+    umbrella header "MPSMatrix/MPSMatrix.h"
+    export *
+    module * { export * }
+}
