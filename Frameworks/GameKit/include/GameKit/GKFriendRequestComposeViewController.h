@@ -1,7 +1,11 @@
 #pragma once
 #include <os/availability.h>
 #import <TargetConditionals.h>
+#if TARGET_OS_OSX
 #import <AppKit/AppKit.h>
+#else
+#import <UIKit/UIKit.h>
+#endif
 
 @protocol GKFriendRequestComposeViewControllerDelegate;
 @class GKPlayer;
@@ -13,7 +17,11 @@ extern "C" {
 #endif
 
 API_DEPRECATED("No longer supported.", ios(4.2, 10.0), macos(10.8, 10.12), visionos(1.0, 1.0)) API_UNAVAILABLE(tvos, watchos)
+#if TARGET_OS_OSX
 @interface GKFriendRequestComposeViewController : NSViewController <GKViewController>
+#else
+@interface GKFriendRequestComposeViewController : UINavigationController
+#endif
 @end
 
 API_DEPRECATED("No longer supported.", ios(4.2, 10.0), macos(10.8, 10.12), visionos(1.0, 1.0)) API_UNAVAILABLE(tvos, watchos)
