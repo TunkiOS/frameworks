@@ -1,22 +1,33 @@
 # UniformTypeIdentifiers
 
-The public C and Objective-C interface of UniformTypeIdentifiers for 64-bit macOS. Nothing in it has behavior yet:
-every function and method stops the program when it is called.
+A clean-room implementation of the UniformTypeIdentifiers framework: Objective-C headers
+(`include/UniformTypeIdentifiers`) and `UTType` written in Swift with `@objc @implementation` (`Sources`). The
+factory methods are in Objective-C (`UTTypeFactories.m`), since a type has one object and Swift takes such methods
+for initializers.
 
-## What is here
+## UniformTypeIdentifiersPrivate
 
-- 7 headers, with the declarations the SDK fixes.
-- Placeholders for 1 class and 0 functions (`Sources/Placeholders.m`).
-- 143 constants, with the values the system's library holds (`Sources/PlaceholderData.m`).
+The logic is in `Private`, a Swift module that builds on Linux too:
 
-## What is not
+- `SystemTypes.swift`: the types every program knows, with their tags, supertypes and descriptions, as `UTType`
+  answers for them on macOS 27.
+- `TypeDatabase.swift`: finding types by identifier and by tag, conformance, and the extension a file name needs.
+- `DynamicIdentifier.swift`: the `dyn.` identifiers that hold the tag of a type nothing declares.
+- `TypeDeclaration.swift`: the types a bundle's Info.plist exports and imports.
 
-- Constants whose value could not be read here: `UTType3DContent`, `UTTypeAHAP`, `UTTypeAIFF`, `UTTypeARReferenceObject`, `UTTypeAVI`, `UTTypeAliasFile`, `UTTypeAppleArchive`, `UTTypeAppleProtectedMPEG4Audio`, `UTTypeAppleProtectedMPEG4Video`, `UTTypeAppleScript`, `UTTypeApplication`, `UTTypeApplicationBundle` and 129 more.
-- Exports that no public header declares, and any Swift interface.
+## What is not here
+
+- Types that other installed applications declare. Only the system's types above and the main bundle's own are known.
+- Localized descriptions: descriptions are in English.
+- `UTTypeCodingBox`, a class the system's library exports and no header declares, and its other undocumented exports.
+- The Swift interface, which is a library of its own (`Overlays/UniformTypeIdentifiers`).
 
 ## Checking
 
 ```sh
-FRAMEWORK_TARGET=arm64-apple-macos26.0 Scripts/build-implemented-framework.sh UniformTypeIdentifiers .build/scaffolds/UniformTypeIdentifiers
+swift test --filter UniformTypeIdentifiersPrivateTests
+TEST_ON_MACOS=1 Scripts/test-implemented-framework.sh UniformTypeIdentifiers
 Scripts/check-scaffold.py UniformTypeIdentifiers
 ```
+
+`Tests/main.swift` holds for the system's framework as well.
