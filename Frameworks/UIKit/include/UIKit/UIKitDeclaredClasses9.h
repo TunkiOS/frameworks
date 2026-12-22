@@ -2,24 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-@interface UIToolbar : UIView <UIBarPositioning>
-@property (nonatomic) NSInteger barStyle;
-@property (nonatomic, strong) UIColor *barTintColor;
-@property (copy, nonatomic, readwrite) UIToolbarAppearance *compactAppearance;
-@property (copy, nonatomic, readwrite) UIToolbarAppearance *compactScrollEdgeAppearance;
-@property (nonatomic, weak) id<UIToolbarDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (copy, nonatomic) NSArray *items;
-@property (copy, nonatomic, readwrite) UIToolbarAppearance *scrollEdgeAppearance;
-@property (copy, nonatomic, readwrite) UIToolbarAppearance *standardAppearance;
-@property (nonatomic, strong) UIColor *tintColor;
-@property (assign, nonatomic, getter=isTranslucent) BOOL translucent;
-- (id)backgroundImageForToolbarPosition:(NSInteger)a0 barMetrics:(NSInteger)a1;
-- (void)setBackgroundImage:(id)a0 forToolbarPosition:(NSInteger)a1 barMetrics:(NSInteger)a2;
-- (void)setItems:(id)a0 animated:(BOOL)a1;
-- (void)setShadowImage:(id)a0 forToolbarPosition:(NSInteger)a1;
-- (id)shadowImageForToolbarPosition:(NSInteger)a0;
-@end
-
 @interface UIToolbarAppearance : UIBarAppearance
 @property (copy, nonatomic, readwrite) UIBarButtonItemAppearance *buttonAppearance;
 @property (copy, nonatomic, readwrite) UIBarButtonItemAppearance *doneButtonAppearance;
@@ -765,4 +747,24 @@ NS_REFINED_FOR_SWIFT @interface UIWindowSceneProminentPlacement : UIWindowSceneP
 
 NS_REFINED_FOR_SWIFT @interface UIWindowSceneStandardPlacement : UIWindowScenePlacement
 + (id)standardPlacement;
+@end
+
+@interface UIWritingToolsCoordinator : NSObject <UIInteraction>
+@property (class, assign, nonatomic, readonly) BOOL isWritingToolsAvailable;
+@property (nonatomic, readonly) NSInteger behavior;
+@property (nonatomic, weak) UIView *decorationContainerView;
+@property (nonatomic, readonly, weak) id<UIWritingToolsCoordinatorDelegate> delegate NS_SWIFT_NAME(delegate);
+@property (nonatomic, weak) UIView *effectContainerView;
+@property BOOL includesTextListMarkers;
+@property (nonatomic) NSInteger preferredBehavior;
+@property (nonatomic) NSUInteger preferredResultOptions;
+@property (nonatomic, readonly) NSUInteger resultOptions;
+@property (nonatomic, readonly) NSInteger state;
+- (void)cancelTextAnimationsWithIdentifiers:(id)a0 NS_SWIFT_NAME(cancelTextAnimations(identifiers:));
+- (id)initWithDelegate:(id)a0;
+- (BOOL)showGrammarPresentationForRange:(NSRange)a0 inContext:(id)a1;
+- (id)startTextAnimation:(NSInteger)a0 forRange:(NSRange)a1 inContext:(id)a2 writingDirection:(NSInteger)a3 NS_SWIFT_NAME(startTextAnimation(_:for:in:writingDirection:));
+- (void)stopWritingTools;
+- (void)updateForReflowedTextInContextWithIdentifier:(id)a0 NS_SWIFT_NAME(updateForReflowedTextInContextWithIdentifier(_:));
+- (void)updateRange:(NSRange)a0 withText:(id)a1 reason:(NSInteger)a2 forContextWithIdentifier:(id)a3 NS_SWIFT_NAME(updateRange(_:with:reason:forContextWithIdentifier:));
 @end
