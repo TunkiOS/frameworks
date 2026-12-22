@@ -134,7 +134,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UIBarButtonItemAppearance;
 @class UIBarButtonItemBadge;
 @class UIBarButtonItemGroup;
-@class UIBarButtonItemStateAppearance;
 @class UIBarItem;
 @class UIBarMinimization;
 @class UIBezierPath;
@@ -326,7 +325,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UIMutableUserNotificationAction;
 @class UIMutableUserNotificationCategory;
 @class UINavigationBar;
-@class UINavigationBarAppearance;
 @class UINavigationController;
 @class UINavigationItem;
 @class UINib;
@@ -439,7 +437,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UISplitArrangementDimension;
 @class UISplitArrangementDimensionRange;
 @class UISplitArrangementViewProperties;
-@class UISplitViewController;
 @class UISpringLoadedInteraction;
 @class UIStandardTextCursorView;
 @class UIStatusBarManager;
@@ -454,13 +451,10 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UITab;
 @class UITabAccessory;
 @class UITabBar;
-@class UITabBarAppearance;
 @class UITabBarController;
 @class UITabBarControllerSidebar;
 @class UITabBarItem;
 @class UITabBarItemAppearance;
-@class UITabBarItemStateAppearance;
-@class UITabGroup;
 @class UITabSidebarItem;
 @class UITabSidebarItemRequest;
 @class UITabSidebarScrollTarget;
@@ -510,8 +504,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UITitlebar;
 @class UIToolTipConfiguration;
 @class UIToolTipInteraction;
-@class UIToolbar;
-@class UIToolbarAppearance;
 @class UITouch;
 @class UITrackingLayoutGuide;
 @class UITraitAccessibilityContrast;
@@ -626,8 +618,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @protocol UIAlertViewDelegate;
 @protocol UIAppearance;
 @protocol UIAppearanceContainer;
-@protocol UIBarPositioning;
-@protocol UIBarPositioningDelegate;
 @protocol UICGFloatTraitDefinition;
 @protocol UICalendarSelectionMultiDateDelegate;
 @protocol UICalendarSelectionSingleDateDelegate;
@@ -697,7 +687,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @protocol UIMenuLeaf;
 @protocol UIMutableTraits;
 @protocol UINSIntegerTraitDefinition;
-@protocol UINavigationBarDelegate;
 @protocol UINavigationControllerDelegate;
 @protocol UINavigationItemRenameDelegate;
 @protocol UIObjectRestoration;
@@ -725,17 +714,13 @@ typedef void (^UIKitDeclaredBlock)(void);
 @protocol UIScribbleInteractionDelegate;
 @protocol UIScrollViewAccessibilityDelegate;
 @protocol UIScrollViewDelegate;
-@protocol UISearchBarDelegate;
-@protocol UISearchControllerDelegate;
 @protocol UISearchDisplayDelegate;
-@protocol UISearchResultsUpdating;
 @protocol UISearchSuggestion;
 @protocol UISearchTextFieldDelegate;
 @protocol UISearchTextFieldPasteItem;
 @protocol UIShapeProvider;
 @protocol UISheetPresentationControllerDelegate;
 @protocol UISheetPresentationControllerDetentResolutionContext;
-@protocol UISplitViewControllerDelegate;
 @protocol UISpringLoadedInteractionBehavior;
 @protocol UISpringLoadedInteractionContext;
 @protocol UISpringLoadedInteractionEffect;
@@ -743,7 +728,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @protocol UIStateRestoring;
 @protocol UITabBarControllerSidebarAnimating;
 @protocol UITabBarControllerSidebarDelegate;
-@protocol UITabBarDelegate;
 @protocol UITableViewDataSource;
 @protocol UITableViewDelegate;
 @protocol UITableViewDragDelegate;
@@ -778,7 +762,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @protocol UITextViewDelegate;
 @protocol UITimingCurveProvider;
 @protocol UIToolTipInteractionDelegate;
-@protocol UIToolbarDelegate;
 @protocol UITraitChangeObservable;
 @protocol UITraitChangeRegistration;
 @protocol UITraitDefinition;
@@ -1537,7 +1520,6 @@ typedef NS_ENUM(NSInteger, UIAccessibilityCustomRotorDirection) { UIAccessibilit
 typedef NS_ENUM(NSInteger, UIAccessibilityCustomSystemRotorType) { UIAccessibilityCustomSystemRotorTypeNone = 0, UIAccessibilityCustomSystemRotorTypeLink, UIAccessibilityCustomSystemRotorTypeVisitedLink, UIAccessibilityCustomSystemRotorTypeHeading, UIAccessibilityCustomSystemRotorTypeHeadingLevel1, UIAccessibilityCustomSystemRotorTypeHeadingLevel2, UIAccessibilityCustomSystemRotorTypeHeadingLevel3, UIAccessibilityCustomSystemRotorTypeHeadingLevel4, UIAccessibilityCustomSystemRotorTypeHeadingLevel5, UIAccessibilityCustomSystemRotorTypeHeadingLevel6, UIAccessibilityCustomSystemRotorTypeBoldText, UIAccessibilityCustomSystemRotorTypeItalicText, UIAccessibilityCustomSystemRotorTypeUnderlineText, UIAccessibilityCustomSystemRotorTypeMisspelledWord, UIAccessibilityCustomSystemRotorTypeImage, UIAccessibilityCustomSystemRotorTypeTextField, UIAccessibilityCustomSystemRotorTypeTable, UIAccessibilityCustomSystemRotorTypeList, UIAccessibilityCustomSystemRotorTypeLandmark, } API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIAccessibilityCustomRotor.SystemRotorType);
 typedef UIAccessibilityCustomRotorItemResult *_Nullable(^UIAccessibilityCustomRotorSearch)(UIAccessibilityCustomRotorSearchPredicate *predicate) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR NS_SWIFT_NAME(UIAccessibilityCustomRotor.Search);
 typedef NS_ENUM(NSInteger, UIAccessibilityZoomType) { UIAccessibilityZoomTypeInsertionPoint, } API_AVAILABLE(ios(5.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIAccessibility.ZoomType);
-typedef NS_ENUM(NSInteger, UIBarStyle) { UIBarStyleDefault = 0, UIBarStyleBlack = 1, UIBarStyleBlackOpaque API_DEPRECATED("Use UIBarStyleBlack instead.", ios(2.0, 13.0)) API_UNAVAILABLE(tvos, visionos) API_UNAVAILABLE(watchos) = 1, UIBarStyleBlackTranslucent API_DEPRECATED("Use UIBarStyleBlack and set the translucent property to YES instead.", ios(2.0, 13.0)) API_UNAVAILABLE(tvos, visionos) API_UNAVAILABLE(watchos) = 2, } API_UNAVAILABLE(tvos, watchos);
 typedef NS_ENUM(NSInteger, UIAlertControllerStyle) { UIAlertControllerStyleActionSheet = 0, UIAlertControllerStyleAlert } API_AVAILABLE(ios(8.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIAlertController.Style);
 typedef NS_ENUM(NSInteger, UIActionSheetStyle) { UIActionSheetStyleAutomatic = -1, UIActionSheetStyleDefault = UIBarStyleDefault, UIActionSheetStyleBlackTranslucent = UIBarStyleBlackTranslucent, UIActionSheetStyleBlackOpaque = UIBarStyleBlackOpaque , } API_DEPRECATED("UIActionSheet is deprecated. Use UIAlertController with a preferredStyle of UIAlertControllerStyleActionSheet instead.", ios(2.0, 13.0)) API_UNAVAILABLE(tvos) API_UNAVAILABLE(visionos, watchos);
 typedef NSString * UIActivityType NS_TYPED_EXTENSIBLE_ENUM API_AVAILABLE(ios(6.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIActivity.ActivityType);
@@ -1565,12 +1547,8 @@ typedef NS_ENUM(NSInteger, UIApplicationShortcutIconType) { UIApplicationShortcu
 typedef NS_ENUM(NSInteger, UIArrangementViewControllerViewPlacement) { UIArrangementViewControllerViewPlacementNone, UIArrangementViewControllerViewPlacementPrimary, UIArrangementViewControllerViewPlacementSecondary } NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(27.1), tvos(27.1), visionos(27.1)) API_UNAVAILABLE(watchos);
 typedef NS_ENUM(NSInteger, UIAttachmentBehaviorType) { UIAttachmentBehaviorTypeItems, UIAttachmentBehaviorTypeAnchor } API_AVAILABLE(ios(7.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIAttachmentBehavior.AttachmentType);
 typedef NS_ENUM(NSInteger, UIBandSelectionInteractionState) { UIBandSelectionInteractionStatePossible = 0, UIBandSelectionInteractionStateBegan, UIBandSelectionInteractionStateSelecting, UIBandSelectionInteractionStateEnded, } API_AVAILABLE(ios(15.0)) API_UNAVAILABLE(watchos, tvos) NS_SWIFT_NAME(UIBandSelectionInteraction.State);
-typedef NS_ENUM(NSInteger, UIBarButtonItemStyle) { UIBarButtonItemStylePlain, UIBarButtonItemStyleProminent API_AVAILABLE(ios(26.0)) = 2, UIBarButtonItemStyleBordered API_DEPRECATED_WITH_REPLACEMENT("UIBarButtonItemStylePlain", ios(2.0, 8.0)) API_UNAVAILABLE(visionos, watchos) = 1, UIBarButtonItemStyleDone API_DEPRECATED_WITH_REPLACEMENT("UIBarButtonItemStyleProminent", ios(2.0, 26.0)) = UIBarButtonItemStyleProminent, } API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIBarButtonItem.Style);
-typedef NS_ENUM(NSInteger, UIBarButtonSystemItem) { UIBarButtonSystemItemDone, UIBarButtonSystemItemCancel, UIBarButtonSystemItemEdit, UIBarButtonSystemItemSave, UIBarButtonSystemItemAdd, UIBarButtonSystemItemFlexibleSpace, UIBarButtonSystemItemFixedSpace, UIBarButtonSystemItemCompose, UIBarButtonSystemItemReply, UIBarButtonSystemItemAction, UIBarButtonSystemItemOrganize, UIBarButtonSystemItemBookmarks, UIBarButtonSystemItemSearch, UIBarButtonSystemItemRefresh, UIBarButtonSystemItemStop, UIBarButtonSystemItemCamera, UIBarButtonSystemItemTrash, UIBarButtonSystemItemPlay, UIBarButtonSystemItemPause, UIBarButtonSystemItemRewind, UIBarButtonSystemItemFastForward, UIBarButtonSystemItemUndo API_AVAILABLE(ios(3.0)), UIBarButtonSystemItemRedo API_AVAILABLE(ios(3.0)), UIBarButtonSystemItemPageCurl API_DEPRECATED("", ios(4.0, 11.0)) API_UNAVAILABLE(visionos, watchos), UIBarButtonSystemItemClose API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(tvos, watchos), UIBarButtonSystemItemWritingTools API_AVAILABLE(ios(18.2), visionos(26.0)) API_UNAVAILABLE(tvos, watchos) } API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIBarButtonItem.SystemItem);
 typedef NSInteger UIBarButtonItemVisibilityPriority NS_TYPED_EXTENSIBLE_ENUM API_AVAILABLE(ios(27.0), tvos(27.0), visionos(27.0)) API_UNAVAILABLE(watchos);
 typedef NS_ENUM(NSInteger, UIBarButtonItemAxisBehavior) { UIBarButtonItemAxisBehaviorAutomatic = 0, UIBarButtonItemAxisBehaviorHorizontalOnly API_AVAILABLE(ios(27.1)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos) = 1, UIBarButtonItemAxisBehaviorVerticalPreferred API_AVAILABLE(ios(27.1)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos) = 2, } API_AVAILABLE(ios(27.1), tvos(27.1), visionos(27.1)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIBarButtonItem.AxisBehavior);
-typedef NS_ENUM(NSInteger, UIBarMetrics) { UIBarMetricsDefault, UIBarMetricsCompact, UIBarMetricsDefaultPrompt = 101, UIBarMetricsCompactPrompt, UIBarMetricsLandscapePhone API_DEPRECATED_WITH_REPLACEMENT("UIBarMetricsCompact", ios(5.0, 8.0)) API_UNAVAILABLE(visionos, watchos) = UIBarMetricsCompact, UIBarMetricsLandscapePhonePrompt API_DEPRECATED_WITH_REPLACEMENT("UIBarMetricsCompactPrompt", ios(7.0, 8.0)) API_UNAVAILABLE(visionos, watchos) = UIBarMetricsCompactPrompt, } API_UNAVAILABLE(watchos);
-typedef NS_ENUM(NSInteger, UIBarPosition) { UIBarPositionAny = 0, UIBarPositionBottom = 1, UIBarPositionTop = 2, UIBarPositionTopAttached = 3, } API_AVAILABLE(ios(7.0)) API_UNAVAILABLE(watchos);
 typedef NS_ENUM(NSInteger, UIBarMinimizationBehavior) { UIBarMinimizationBehaviorAutomatic = 0, UIBarMinimizationBehaviorNever API_AVAILABLE(ios(27.0)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos), UIBarMinimizationBehaviorOnScrollDown API_AVAILABLE(ios(27.0)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos), UIBarMinimizationBehaviorOnScrollUp API_AVAILABLE(ios(27.0)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos), } API_AVAILABLE(ios(27.0), tvos(27.0), visionos(27.0)) API_UNAVAILABLE(watchos);
 typedef NS_ENUM(NSInteger, UIBarMinimizationSafeAreaAdjustment) { UIBarMinimizationSafeAreaAdjustmentAutomatic = 0, UIBarMinimizationSafeAreaAdjustmentEnabled API_AVAILABLE(ios(27.0)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos), UIBarMinimizationSafeAreaAdjustmentDisabled API_AVAILABLE(ios(27.0)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos), } API_AVAILABLE(ios(27.0), tvos(27.0), visionos(27.0)) API_UNAVAILABLE(watchos);
 typedef NS_ENUM(NSInteger, UIBarMinimizationRestorationBehavior) { UIBarMinimizationRestorationBehaviorAutomatic = 0, UIBarMinimizationRestorationBehaviorAtScrollEdge API_AVAILABLE(ios(27.0)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos), } API_AVAILABLE(ios(27.0), tvos(27.0), visionos(27.0)) API_UNAVAILABLE(watchos);
@@ -1704,15 +1682,9 @@ typedef NS_ENUM(NSInteger, UIMenuSystemElementGroupPreference) { UIMenuSystemEle
 typedef NS_ENUM(NSInteger, UIMenuSystemFindElementGroupConfigurationStyle) { UIMenuSystemFindElementGroupConfigurationStyleAutomatic = 0, UIMenuSystemFindElementGroupConfigurationStyleSearch, UIMenuSystemFindElementGroupConfigurationStyleNonEditableText, UIMenuSystemFindElementGroupConfigurationStyleEditableText, } API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIMenuSystemFindElementGroupConfiguration.Style) NS_SWIFT_SENDABLE;
 typedef NS_ENUM(NSInteger, UIMessageConversationEntryDataKind) { UIMessageConversationEntryDataKindText = 0, UIMessageConversationEntryDataKindAttachment = 1, UIMessageConversationEntryDataKindOther = 2, } API_AVAILABLE(ios(18.4)) API_UNAVAILABLE(tvos, watchos, visionos, macCatalyst) NS_SWIFT_NAME(UIMessageConversationEntry.DataKind);
 typedef NS_ENUM(NSInteger, UIInterpolatingMotionEffectType) { UIInterpolatingMotionEffectTypeTiltAlongHorizontalAxis, UIInterpolatingMotionEffectTypeTiltAlongVerticalAxis } API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIInterpolatingMotionEffect.EffectType);
-typedef NS_ENUM(NSInteger, UINavigationBarNSToolbarSection) { UINavigationBarNSToolbarSectionNone, UINavigationBarNSToolbarSectionSidebar, UINavigationBarNSToolbarSectionSupplementary, UINavigationBarNSToolbarSectionContent, } NS_SWIFT_NAME(UINavigationBar.NSToolbarSection) API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(tvos, watchos);
 typedef NS_ENUM(NSInteger, UINavigationControllerOperation) { UINavigationControllerOperationNone, UINavigationControllerOperationPush, UINavigationControllerOperationPop, } API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UINavigationController.Operation);
 typedef NS_ENUM(NSInteger, UIBarContainerBehavior) { UIBarContainerBehaviorAutomatic, UIBarContainerBehaviorLocal API_AVAILABLE(ios(27.3)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos), } API_AVAILABLE(ios(27.3), tvos(27.3), visionos(27.3)) API_UNAVAILABLE(watchos);
-typedef NS_ENUM(NSInteger, UINavigationItemLargeTitleDisplayMode) { UINavigationItemLargeTitleDisplayModeAutomatic, UINavigationItemLargeTitleDisplayModeAlways, UINavigationItemLargeTitleDisplayModeNever, UINavigationItemLargeTitleDisplayModeInline API_AVAILABLE(ios(17.0)) API_UNAVAILABLE(tvos, watchos), } NS_SWIFT_NAME(UINavigationItem.LargeTitleDisplayMode) API_UNAVAILABLE(watchos);
-typedef NS_ENUM(NSInteger, UINavigationItemBackButtonDisplayMode) { UINavigationItemBackButtonDisplayModeDefault = 0, UINavigationItemBackButtonDisplayModeGeneric = 1, UINavigationItemBackButtonDisplayModeMinimal = 2, } NS_SWIFT_NAME(UINavigationItem.BackButtonDisplayMode) API_UNAVAILABLE(watchos);
-typedef NS_ENUM(NSInteger, UINavigationItemSearchBarPlacement) { UINavigationItemSearchBarPlacementAutomatic, UINavigationItemSearchBarPlacementIntegrated API_AVAILABLE(ios(26.0), visionos(26.0)) API_UNAVAILABLE(tvos, watchos), UINavigationItemSearchBarPlacementStacked, UINavigationItemSearchBarPlacementIntegratedCentered API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(tvos, watchos, visionos), UINavigationItemSearchBarPlacementIntegratedButton API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(tvos, watchos, visionos), UINavigationItemSearchBarPlacementInline API_DEPRECATED_WITH_REPLACEMENT("UINavigationItemSearchBarPlacementIntegrated", ios(16.0, 26.0)) API_UNAVAILABLE(tvos, watchos) = UINavigationItemSearchBarPlacementIntegrated, } API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(tvos, watchos) NS_SWIFT_NAME(UINavigationItem.SearchBarPlacement);
-typedef NS_ENUM(NSInteger, UINavigationItemStyle) { UINavigationItemStyleNavigator, UINavigationItemStyleBrowser, UINavigationItemStyleEditor, } NS_SWIFT_NAME(UINavigationItem.ItemStyle) API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(tvos, watchos);
 typedef NS_ENUM(NSInteger, UIVerticalBarCompressionBehavior) { UIVerticalBarCompressionBehaviorAutomatic = 0, UIVerticalBarCompressionBehaviorPrefersBarItems API_AVAILABLE(ios(27.1)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos) = 1, UIVerticalBarCompressionBehaviorPrefersTabBar API_AVAILABLE(ios(27.1)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos) = 2, } API_AVAILABLE(ios(27.1), tvos(27.1), visionos(27.1)) API_UNAVAILABLE(watchos);
-typedef NS_ENUM(NSInteger, UINavigationItemTitleAlignment) { UINavigationItemTitleAlignmentAutomatic = 0, UINavigationItemTitleAlignmentLeading = 1, UINavigationItemTitleAlignmentCenter = 2, } NS_SWIFT_NAME(UINavigationItem.TitleAlignment) API_AVAILABLE(ios(27.2), tvos(27.2), visionos(27.2)) API_UNAVAILABLE(watchos);
 typedef NSString * UINibOptionsKey NS_TYPED_ENUM API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UINib.OptionsKey);
 typedef NS_ENUM(NSInteger, UINotificationFeedbackType) { UINotificationFeedbackTypeSuccess, UINotificationFeedbackTypeWarning, UINotificationFeedbackTypeError } API_AVAILABLE(ios(10.0)) API_UNAVAILABLE(visionos, tvos) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UINotificationFeedbackGenerator.FeedbackType);
 typedef NS_ENUM(NSInteger, UIDeviceOrientation) { UIDeviceOrientationUnknown, UIDeviceOrientationPortrait, UIDeviceOrientationPortraitUpsideDown, UIDeviceOrientationLandscapeLeft, UIDeviceOrientationLandscapeRight, UIDeviceOrientationFaceUp, UIDeviceOrientationFaceDown } API_UNAVAILABLE(tvos, watchos);
@@ -1754,20 +1726,10 @@ typedef NS_ERROR_ENUM(UISceneErrorDomain, UISceneErrorCode) { UISceneErrorCodeMu
 typedef NS_ENUM(NSInteger, UISceneCollectionJoinBehavior) { UISceneCollectionJoinBehaviorAutomatic, UISceneCollectionJoinBehaviorPreferred, UISceneCollectionJoinBehaviorDisallowed, UISceneCollectionJoinBehaviorPreferredWithoutActivating, } API_AVAILABLE(macCatalyst(14.0)) API_UNAVAILABLE(ios, watchos, tvos, visionos) NS_SWIFT_NAME(UIScene.CollectionJoinBehavior);
 typedef NS_ENUM(NSInteger, UIScreenOverscanCompensation) { UIScreenOverscanCompensationScale, UIScreenOverscanCompensationInsetBounds, UIScreenOverscanCompensationNone API_AVAILABLE(ios(9.0)), UIScreenOverscanCompensationInsetApplicationFrame API_DEPRECATED_WITH_REPLACEMENT("UIScreenOverscanCompensationNone", ios(5.0, 9.0)) API_UNAVAILABLE(visionos, watchos) = 2, } API_UNAVAILABLE(visionos, watchos) NS_SWIFT_NAME(UIScreen.OverscanCompensation);
 typedef NS_ENUM(NSInteger, UIScreenReferenceDisplayModeStatus) { UIScreenReferenceDisplayModeStatusNotSupported, UIScreenReferenceDisplayModeStatusNotEnabled, UIScreenReferenceDisplayModeStatusLimited, UIScreenReferenceDisplayModeStatusEnabled } API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(visionos, watchos) NS_SWIFT_NAME(UIScreen.ReferenceDisplayModeStatus);
-typedef NS_ENUM(NSInteger, UISearchBarIcon) { UISearchBarIconSearch, UISearchBarIconClear API_UNAVAILABLE(tvos), UISearchBarIconBookmark API_UNAVAILABLE(tvos), UISearchBarIconResultsList API_UNAVAILABLE(tvos), } API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UISearchBar.Icon);
-typedef NS_ENUM(NSUInteger, UISearchBarStyle) { UISearchBarStyleDefault, UISearchBarStyleProminent, UISearchBarStyleMinimal } API_AVAILABLE(ios(7.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UISearchBar.Style);
-typedef NS_ENUM(NSInteger, UISearchControllerScopeBarActivation) { UISearchControllerScopeBarActivationAutomatic, UISearchControllerScopeBarActivationManual, UISearchControllerScopeBarActivationOnTextEntry, UISearchControllerScopeBarActivationOnSearchActivation, } API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(tvos, watchos) NS_SWIFT_NAME(UISearchController.ScopeBarActivation);
 typedef NS_ENUM(NSInteger, UISegmentedControlStyle) { UISegmentedControlStylePlain, UISegmentedControlStyleBordered, UISegmentedControlStyleBar, UISegmentedControlStyleBezeled, } API_DEPRECATED("The segmentedControlStyle property no longer has any effect", ios(2.0, 7.0)) API_UNAVAILABLE(tvos) API_UNAVAILABLE(visionos, watchos);
 typedef NS_ENUM(NSInteger, UICornerCurve) { UICornerCurveAutomatic, UICornerCurveCircular, UICornerCurveContinuous, } API_UNAVAILABLE(watchos) API_AVAILABLE(ios(17.0), visionos(1.0)) API_UNAVAILABLE(tvos, watchos);
 typedef NSString *UISheetPresentationControllerDetentIdentifier NS_TYPED_EXTENSIBLE_ENUM API_AVAILABLE(ios(15.0)) API_UNAVAILABLE(tvos, watchos, visionos) NS_SWIFT_NAME(UISheetPresentationControllerDetent.Identifier);
 typedef NS_ENUM(NSInteger, UISheetPresentationControllerPlacement) { UISheetPresentationControllerPlacementAutomatic, UISheetPresentationControllerPlacementLeading API_UNAVAILABLE(tvos, visionos), UISheetPresentationControllerPlacementCenter API_UNAVAILABLE(tvos, visionos), UISheetPresentationControllerPlacementTrailing API_UNAVAILABLE(tvos, visionos), } NS_SWIFT_NAME(UISheetPresentationController.Placement) API_AVAILABLE(ios(27.0), tvos(27.0), visionos(27.0)) API_UNAVAILABLE(watchos);
-typedef NS_ENUM(NSInteger, UISplitViewControllerDisplayMode) { UISplitViewControllerDisplayModeAutomatic, UISplitViewControllerDisplayModeSecondaryOnly, UISplitViewControllerDisplayModeOneBesideSecondary, UISplitViewControllerDisplayModeOneOverSecondary API_UNAVAILABLE(visionos), UISplitViewControllerDisplayModeTwoBesideSecondary API_AVAILABLE(ios(14.0)) API_UNAVAILABLE(watchos), UISplitViewControllerDisplayModeTwoOverSecondary API_AVAILABLE(ios(14.0)) API_UNAVAILABLE(visionos, watchos), UISplitViewControllerDisplayModeTwoDisplaceSecondary API_AVAILABLE(ios(14.0)) API_UNAVAILABLE(visionos, watchos), UISplitViewControllerDisplayModePrimaryHidden API_DEPRECATED_WITH_REPLACEMENT("UISplitViewControllerDisplayModeSecondaryOnly", ios(8.0, 14.0), visionos(1.0, 1.0)) API_UNAVAILABLE(watchos) = UISplitViewControllerDisplayModeSecondaryOnly, UISplitViewControllerDisplayModeAllVisible API_DEPRECATED_WITH_REPLACEMENT("UISplitViewControllerDisplayModeOneBesideSecondary", ios(8.0, 14.0), visionos(1.0, 1.0)) API_UNAVAILABLE(watchos) = UISplitViewControllerDisplayModeOneBesideSecondary, UISplitViewControllerDisplayModePrimaryOverlay API_DEPRECATED_WITH_REPLACEMENT("UISplitViewControllerDisplayModeOneOverSecondary", ios(8.0, 14.0)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos) = UISplitViewControllerDisplayModeOneOverSecondary, } API_AVAILABLE(ios(8.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UISplitViewController.DisplayMode);
-typedef NS_ENUM(NSInteger, UISplitViewControllerPrimaryEdge) { UISplitViewControllerPrimaryEdgeLeading, UISplitViewControllerPrimaryEdgeTrailing, } API_AVAILABLE(ios(11.0), tvos(11.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UISplitViewController.PrimaryEdge);
-typedef NS_ENUM(NSInteger, UISplitViewControllerBackgroundStyle) { UISplitViewControllerBackgroundStyleNone, UISplitViewControllerBackgroundStyleSidebar, } API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(tvos, watchos) NS_SWIFT_NAME(UISplitViewController.BackgroundStyle);
-typedef NS_ENUM(NSInteger, UISplitViewControllerStyle) { UISplitViewControllerStyleUnspecified API_DEPRECATED_WITH_REPLACEMENT("UISplitViewControllerStyleDoubleColumn", visionos(1.0, 1.0)), UISplitViewControllerStyleDoubleColumn, UISplitViewControllerStyleTripleColumn, } API_AVAILABLE(ios(14.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UISplitViewController.Style);
-typedef NS_ENUM(NSInteger, UISplitViewControllerColumn) { UISplitViewControllerColumnPrimary, UISplitViewControllerColumnSupplementary, UISplitViewControllerColumnSecondary, UISplitViewControllerColumnCompact, UISplitViewControllerColumnInspector API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(tvos, visionos, watchos), } API_AVAILABLE(ios(14.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UISplitViewController.Column);
-typedef NS_ENUM(NSInteger, UISplitViewControllerSplitBehavior) { UISplitViewControllerSplitBehaviorAutomatic, UISplitViewControllerSplitBehaviorTile, UISplitViewControllerSplitBehaviorOverlay API_UNAVAILABLE(visionos), UISplitViewControllerSplitBehaviorDisplace API_UNAVAILABLE(visionos), } API_AVAILABLE(ios(14.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UISplitViewController.SplitBehavior);
-typedef NS_ENUM(NSInteger, UISplitViewControllerDisplayModeButtonVisibility) { UISplitViewControllerDisplayModeButtonVisibilityAutomatic, UISplitViewControllerDisplayModeButtonVisibilityNever, UISplitViewControllerDisplayModeButtonVisibilityAlways } API_AVAILABLE(ios(14.5)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UISplitViewController.DisplayModeButtonVisibility);
 typedef NS_ENUM(NSInteger, UISplitViewControllerLayoutEnvironment) { UISplitViewControllerLayoutEnvironmentNone, UISplitViewControllerLayoutEnvironmentExpanded, UISplitViewControllerLayoutEnvironmentCollapsed } API_AVAILABLE(ios(26.0), tvos(26.0), visionos(26.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UISplitViewController.LayoutEnvironment);
 typedef NS_ENUM(NSInteger, UISpringLoadedInteractionEffectState) { UISpringLoadedInteractionEffectStateInactive, UISpringLoadedInteractionEffectStatePossible, UISpringLoadedInteractionEffectStateActivating, UISpringLoadedInteractionEffectStateActivated, } API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos, tvos);
 typedef __kindof UIViewController *_Nullable (^UIStoryboardViewControllerCreator)(NSCoder *coder) API_UNAVAILABLE(watchos) NS_REFINED_FOR_SWIFT;
@@ -1775,16 +1737,10 @@ typedef NS_ENUM(NSInteger, UILineBreakMode) { UILineBreakModeWordWrap = 0, UILin
 typedef NS_ENUM(NSInteger, UITextAlignment) { UITextAlignmentLeft = 0, UITextAlignmentCenter, UITextAlignmentRight, } API_DEPRECATED("", ios(2.0, 6.0)) API_UNAVAILABLE(tvos) API_UNAVAILABLE(visionos, watchos);
 typedef NS_ENUM(NSInteger, UIBaselineAdjustment) { UIBaselineAdjustmentAlignBaselines = 0, UIBaselineAdjustmentAlignCenters, UIBaselineAdjustmentNone, } API_UNAVAILABLE(watchos);
 typedef void(^UISymbolEffectCompletion)(UISymbolEffectCompletionContext *context) API_UNAVAILABLE(watchos) NS_REFINED_FOR_SWIFT;
-typedef NS_ENUM(NSInteger, UITabPlacement) { UITabPlacementAutomatic = 0, UITabPlacementDefault = 1, UITabPlacementOptional = 2, UITabPlacementMovable = 3, UITabPlacementPinned = 4, UITabPlacementFixed = 5, UITabPlacementSidebarOnly = 6, } NS_SWIFT_NAME(UITab.Placement) API_AVAILABLE(ios(18.0), tvos(18.0), visionos(2.0)) API_UNAVAILABLE(watchos);
 typedef NS_ENUM(NSInteger, UITabAccessoryEnvironment) { UITabAccessoryEnvironmentUnspecified, UITabAccessoryEnvironmentNone, UITabAccessoryEnvironmentRegular, UITabAccessoryEnvironmentInline, } API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(visionos, tvos, watchos) NS_SWIFT_NAME(UITabAccessory.Environment);
-typedef NS_ENUM(NSInteger, UITabBarItemPositioning) { UITabBarItemPositioningAutomatic, UITabBarItemPositioningFill, UITabBarItemPositioningCentered, } API_AVAILABLE(ios(7.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UITabBar.ItemPositioning);
-typedef NS_ENUM(NSInteger, UITabBarItemAppearanceStyle) { UITabBarItemAppearanceStyleStacked, UITabBarItemAppearanceStyleInline, UITabBarItemAppearanceStyleCompactInline, } API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UITabBarItemAppearance.Style);
-typedef NS_ENUM(NSInteger, UITabBarControllerMode) { UITabBarControllerModeAutomatic = 0, UITabBarControllerModeTabBar = 1, UITabBarControllerModeTabSidebar API_UNAVAILABLE(tvos) = 2, } NS_SWIFT_NAME(UITabBarController.Mode) API_AVAILABLE(ios(18.0), tvos(18.0), visionos(2.0)) API_UNAVAILABLE(watchos);
 typedef NS_ENUM(NSInteger, UITabBarMinimizeBehavior) { UITabBarMinimizeBehaviorAutomatic = 0, UITabBarMinimizeBehaviorNever API_UNAVAILABLE(tvos, visionos), UITabBarMinimizeBehaviorOnScrollDown API_UNAVAILABLE(tvos, visionos), UITabBarMinimizeBehaviorOnScrollUp API_UNAVAILABLE(tvos, visionos), } NS_SWIFT_NAME(UITabBarController.MinimizeBehavior) API_AVAILABLE(ios(26.0), tvos(26.0), visionos(26.0)) API_UNAVAILABLE(watchos);
 typedef NS_ENUM(NSInteger, UITabBarControllerSidebarLayout) { UITabBarControllerSidebarLayoutAutomatic = 0, UITabBarControllerSidebarLayoutOverlap API_UNAVAILABLE(visionos) = 1, UITabBarControllerSidebarLayoutTile = 2, } NS_SWIFT_NAME(UITabBarControllerSidebar.Layout) API_AVAILABLE(ios(18.0), visionos(2.0)) API_UNAVAILABLE(tvos) API_UNAVAILABLE(watchos);
 typedef NS_ENUM(NSInteger, UITabBarControllerSidebarPlacement) { UITabBarControllerSidebarPlacementAutomatic = 0, UITabBarControllerSidebarPlacementSidebar = 1, UITabBarControllerSidebarPlacementTabBar = 2, } NS_SWIFT_NAME(UITabBarControllerSidebar.Placement) API_AVAILABLE(ios(27.0), visionos(27.0)) API_UNAVAILABLE(tvos) API_UNAVAILABLE(watchos);
-typedef NS_ENUM(NSInteger, UITabBarSystemItem) { UITabBarSystemItemMore, UITabBarSystemItemFavorites, UITabBarSystemItemFeatured, UITabBarSystemItemTopRated, UITabBarSystemItemRecents, UITabBarSystemItemContacts, UITabBarSystemItemHistory, UITabBarSystemItemBookmarks, UITabBarSystemItemSearch, UITabBarSystemItemDownloads, UITabBarSystemItemMostRecent, UITabBarSystemItemMostViewed, } API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UITabBarItem.SystemItem);
-typedef NS_ENUM(NSUInteger, UITabGroupSidebarAppearance) { UITabGroupSidebarAppearanceAutomatic = 0, UITabGroupSidebarAppearanceInline = 1, UITabGroupSidebarAppearanceRootSection = 2, } NS_SWIFT_NAME(UITabGroup.SidebarAppearance) API_AVAILABLE(ios(18.0), visionos(2.0)) API_UNAVAILABLE(tvos, watchos);
 typedef NS_ENUM(NSInteger, UITableViewRowActionStyle) { UITableViewRowActionStyleDefault = 0, UITableViewRowActionStyleDestructive = UITableViewRowActionStyleDefault, UITableViewRowActionStyleNormal } API_DEPRECATED("Use UIContextualAction and related APIs instead.", ios(8.0, 13.0), visionos(1.0, 1.0)) API_UNAVAILABLE(tvos) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UITableViewRowAction.Style);
 typedef NS_ENUM(NSInteger, UITableViewDropIntent) { UITableViewDropIntentUnspecified, UITableViewDropIntentInsertAtDestinationIndexPath, UITableViewDropIntentInsertIntoDestinationIndexPath, UITableViewDropIntentAutomatic } API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(tvos, watchos) NS_SWIFT_NAME(UITableViewDropProposal.Intent);
 typedef void (^UITableViewCellConfigurationUpdateHandler)(__kindof UITableViewCell *cell, UICellConfigurationState *state) API_AVAILABLE(ios(15.0), tvos(15.0)) API_UNAVAILABLE(watchos) NS_REFINED_FOR_SWIFT;
@@ -2170,15 +2126,6 @@ extern id _NSDictionaryOfVariableBindings(id a0, id a1);
 @end
 
 @protocol UIAppearanceContainer <NSObject>
-@end
-
-@protocol UIBarPositioning <NSObject>
-@property (nonatomic, readonly) NSInteger barPosition;
-@end
-
-@protocol UIBarPositioningDelegate <NSObject>
-@optional
-- (NSInteger)positionForBar:(id)a0 NS_SWIFT_NAME(position(for:));
 @end
 
 NS_REFINED_FOR_SWIFT @protocol UITraitDefinition
@@ -2709,23 +2656,6 @@ NS_REFINED_FOR_SWIFT @protocol UINSIntegerTraitDefinition <UITraitDefinition>
 @property (class, nonatomic, readonly) NSInteger defaultValue;
 @end
 
-@protocol UINavigationBarDelegate <UIBarPositioningDelegate>
-@optional
-- (BOOL)navigationBar:(id)a0 shouldPopItem:(id)a1;
-- (BOOL)navigationBar:(id)a0 shouldPushItem:(id)a1;
-- (NSInteger)navigationBarNSToolbarSection:(id)a0;
-- (void)navigationBar:(id)a0 didPopItem:(id)a1;
-- (void)navigationBar:(id)a0 didPushItem:(id)a1;
-@end
-
-@protocol UINavigationItemRenameDelegate <NSObject>
-- (void)navigationItem:(id)a0 didEndRenamingWithTitle:(id)a1;
-@optional
-- (BOOL)navigationItem:(id)a0 shouldEndRenamingWithTitle:(id)a1;
-- (BOOL)navigationItemShouldBeginRenaming:(id)a0;
-- (id)navigationItem:(id)a0 willBeginRenamingWithSuggestedTitle:(id)a1 selectedRange:(inout NSRange *)a2;
-@end
-
 @protocol UIObjectRestoration
 + (id)objectWithRestorationIdentifierPath:(id)a0 coder:(id)a1;
 @end
@@ -2938,33 +2868,6 @@ NS_REFINED_FOR_SWIFT @protocol UIObjectTraitDefinition <UITraitDefinition>
 - (id)accessibilityScrollStatusForScrollView:(id)a0;
 @end
 
-@protocol UISearchBarDelegate <UIBarPositioningDelegate>
-@optional
-- (BOOL)searchBar:(id)a0 shouldChangeTextInRange:(NSRange)a1 replacementText:(id)a2;
-- (BOOL)searchBar:(id)a0 shouldChangeTextInRanges:(id)a1 replacementText:(id)a2;
-- (BOOL)searchBarShouldBeginEditing:(id)a0;
-- (BOOL)searchBarShouldEndEditing:(id)a0;
-- (void)searchBar:(id)a0 selectedScopeButtonIndexDidChange:(NSInteger)a1;
-- (void)searchBar:(id)a0 textDidChange:(id)a1;
-- (void)searchBarBookmarkButtonClicked:(id)a0;
-- (void)searchBarCancelButtonClicked:(id)a0;
-- (void)searchBarResultsListButtonClicked:(id)a0;
-- (void)searchBarSearchButtonClicked:(id)a0;
-- (void)searchBarTextDidBeginEditing:(id)a0;
-- (void)searchBarTextDidEndEditing:(id)a0;
-@end
-
-@protocol UISearchControllerDelegate <NSObject>
-@optional
-- (void)didDismissSearchController:(id)a0 NS_SWIFT_NAME(didDismissSearchController(_:));
-- (void)didPresentSearchController:(id)a0 NS_SWIFT_NAME(didPresentSearchController(_:));
-- (void)presentSearchController:(id)a0 NS_SWIFT_NAME(presentSearchController(_:));
-- (void)searchController:(id)a0 didChangeFromSearchBarPlacement:(NSInteger)a1 NS_SWIFT_NAME(searchController(_:didChangeFrom:));
-- (void)searchController:(id)a0 willChangeToSearchBarPlacement:(NSInteger)a1 NS_SWIFT_NAME(searchController(_:willChangeTo:));
-- (void)willDismissSearchController:(id)a0 NS_SWIFT_NAME(willDismissSearchController(_:));
-- (void)willPresentSearchController:(id)a0 NS_SWIFT_NAME(willPresentSearchController(_:));
-@end
-
 @protocol UISearchDisplayDelegate <NSObject>
 @optional
 - (BOOL)searchDisplayController:(id)a0 shouldReloadTableForSearchScope:(NSInteger)a1;
@@ -2979,12 +2882,6 @@ NS_REFINED_FOR_SWIFT @protocol UIObjectTraitDefinition <UITraitDefinition>
 - (void)searchDisplayControllerDidEndSearch:(id)a0;
 - (void)searchDisplayControllerWillBeginSearch:(id)a0;
 - (void)searchDisplayControllerWillEndSearch:(id)a0;
-@end
-
-@protocol UISearchResultsUpdating <NSObject>
-- (void)updateSearchResultsForSearchController:(id)a0;
-@optional
-- (void)updateSearchResultsForSearchController:(id)a0 selectingSearchSuggestion:(id)a1 NS_SWIFT_NAME(updateSearchResults(for:selecting:));
 @end
 
 @protocol UISearchSuggestion <NSObject>
@@ -3050,34 +2947,6 @@ NS_REFINED_FOR_SWIFT @protocol UIShapeProvider <NSObject>
 @property (nonatomic, readonly) double maximumDetentValue;
 @end
 
-@protocol UISplitViewControllerDelegate
-@optional
-- (BOOL)splitViewController:(id)a0 collapseSecondaryViewController:(id)a1 ontoPrimaryViewController:(id)a2 NS_SWIFT_NAME(splitViewController(_:collapseSecondary:onto:));
-- (BOOL)splitViewController:(id)a0 shouldHideViewController:(id)a1 inOrientation:(NSInteger)a2;
-- (BOOL)splitViewController:(id)a0 showDetailViewController:(id)a1 sender:(id)a2 NS_SWIFT_NAME(splitViewController(_:showDetail:sender:));
-- (BOOL)splitViewController:(id)a0 showViewController:(id)a1 sender:(id)a2;
-- (NSInteger)splitViewController:(id)a0 displayModeForExpandingToProposedDisplayMode:(NSInteger)a1;
-- (NSInteger)splitViewController:(id)a0 topColumnForCollapsingToProposedTopColumn:(NSInteger)a1;
-- (NSInteger)splitViewControllerPreferredInterfaceOrientationForPresentation:(id)a0 NS_SWIFT_NAME(splitViewControllerPreferredInterfaceOrientationForPresentation(_:));
-- (NSInteger)targetDisplayModeForActionInSplitViewController:(id)a0;
-- (NSUInteger)splitViewControllerSupportedInterfaceOrientations:(id)a0;
-- (id)primaryViewControllerForCollapsingSplitViewController:(id)a0;
-- (id)primaryViewControllerForExpandingSplitViewController:(id)a0;
-- (id)splitViewController:(id)a0 separateSecondaryViewControllerFromPrimaryViewController:(id)a1 NS_SWIFT_NAME(splitViewController(_:separateSecondaryFrom:));
-- (void)splitViewController:(id)a0 didHideColumn:(NSInteger)a1;
-- (void)splitViewController:(id)a0 didShowColumn:(NSInteger)a1;
-- (void)splitViewController:(id)a0 popoverController:(id)a1 willPresentViewController:(id)a2;
-- (void)splitViewController:(id)a0 willChangeToDisplayMode:(NSInteger)a1;
-- (void)splitViewController:(id)a0 willHideColumn:(NSInteger)a1;
-- (void)splitViewController:(id)a0 willHideViewController:(id)a1 withBarButtonItem:(id)a2 forPopoverController:(id)a3;
-- (void)splitViewController:(id)a0 willShowColumn:(NSInteger)a1;
-- (void)splitViewController:(id)a0 willShowViewController:(id)a1 invalidatingBarButtonItem:(id)a2 NS_SWIFT_NAME(splitViewController(_:willShow:invalidating:));
-- (void)splitViewControllerDidCollapse:(id)a0;
-- (void)splitViewControllerDidExpand:(id)a0;
-- (void)splitViewControllerInteractivePresentationGestureDidEnd:(id)a0;
-- (void)splitViewControllerInteractivePresentationGestureWillBegin:(id)a0;
-@end
-
 @protocol UISpringLoadedInteractionBehavior <NSObject>
 - (BOOL)shouldAllowInteraction:(id)a0 withContext:(id)a1;
 @optional
@@ -3128,15 +2997,6 @@ NS_SWIFT_NAME(UITabBarControllerSidebar.Delegate) @protocol UITabBarControllerSi
 - (void)tabBarController:(id)a0 sidebar:(id)a1 willBeginDisplayingTab:(id)a2;
 - (void)tabBarController:(id)a0 sidebarAvailabilityDidChange:(id)a1;
 - (void)tabBarController:(id)a0 sidebarVisibilityWillChange:(id)a1 animator:(id)a2;
-@end
-
-@protocol UITabBarDelegate <NSObject>
-@optional
-- (void)tabBar:(id)a0 didBeginCustomizingItems:(id)a1;
-- (void)tabBar:(id)a0 didEndCustomizingItems:(id)a1 changed:(BOOL)a2;
-- (void)tabBar:(id)a0 didSelectItem:(id)a1;
-- (void)tabBar:(id)a0 willBeginCustomizingItems:(id)a1;
-- (void)tabBar:(id)a0 willEndCustomizingItems:(id)a1 changed:(BOOL)a2;
 @end
 
 @protocol UITableViewDragDelegate <NSObject>
@@ -3434,9 +3294,6 @@ NS_REFINED_FOR_SWIFT @protocol UITextSearching <NSObject>
 @protocol UIToolTipInteractionDelegate <NSObject>
 @optional
 - (id)toolTipInteraction:(id)a0 configurationAtPoint:(CGPoint)a1;
-@end
-
-@protocol UIToolbarDelegate <UIBarPositioningDelegate>
 @end
 
 NS_REFINED_FOR_SWIFT @protocol UITraitChangeObservable
