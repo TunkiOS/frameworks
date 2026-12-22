@@ -1,0 +1,5 @@
+module PHASE {
+    umbrella header "PHASE/PHASE.h"
+    export *
+    module * { export * }
+}
