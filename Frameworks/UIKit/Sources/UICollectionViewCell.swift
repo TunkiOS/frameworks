@@ -1,0 +1,168 @@
+import UIKitPrivate
+import Foundation
+import CoreGraphics
+
+@objc @implementation
+extension UICollectionReusableView {
+    @nonobjc final let reusable = ReusableRecord()
+
+    /// Reading from an archive is not written yet; this stops the program with a message.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        fatalError("UIKit: UICollectionReusableView initWithCoder: is declared but has no implementation yet")
+    }
+
+    /// Makes a view at a frame, with no reuse identifier.
+    @objc(initWithFrame:) override init(frame: CGRect) {
+        super.init(frame: frame)
+    }
+
+    /// Makes a view with an empty frame.
+    @objc override init() {
+        super.init(frame: .zero)
+    }
+
+    /// The identifier the view is reused under; set by the collection view that made it.
+    @objc var reuseIdentifier: String? { reusable.reuseIdentifier }
+
+    /// Does nothing here; subclasses reset their content and call super.
+    @objc func prepareForReuse() {}
+
+    /// Takes on the frame, opacity, depth and hidden state of layout attributes.
+    @objc(applyLayoutAttributes:) func apply(_ layoutAttributes: UICollectionViewLayoutAttributes) {
+        bounds = CGRect(origin: bounds.origin, size: layoutAttributes.size)
+        center = layoutAttributes.center
+        alpha = layoutAttributes.alpha
+        isHidden = layoutAttributes.isHidden
+        layer.zPosition = CGFloat(layoutAttributes.zIndex)
+    }
+
+    /// Does nothing; subclasses hear of a coming change of layout here.
+    @objc(willTransitionFromLayout:toLayout:) func willTransition(from oldLayout: UICollectionViewLayout, to newLayout: UICollectionViewLayout) {}
+
+    /// Does nothing; subclasses hear of a change of layout here.
+    @objc(didTransitionFromLayout:toLayout:) func didTransition(from oldLayout: UICollectionViewLayout, to newLayout: UICollectionViewLayout) {}
+
+    /// The attributes given, unchanged.
+    @objc(preferredLayoutAttributesFittingAttributes:)
+    func preferredLayoutAttributesFitting(_ layoutAttributes: UICollectionViewLayoutAttributes) -> UICollectionViewLayoutAttributes {
+        layoutAttributes
+    }
+}
+
+/// What a collection view knows of a view it reuses.
+final class ReusableRecord {
+    var reuseIdentifier: String?
+    var elementKind: String?
+}
+
+@objc @implementation
+extension UICollectionViewCell {
+    @nonobjc final let collectionCell = CollectionCellRecord()
+
+    /// Reading from an archive is not written yet; this stops the program with a message.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        fatalError("UIKit: UICollectionViewCell initWithCoder: is declared but has no implementation yet")
+    }
+
+    /// Makes a cell at a frame, with an empty content view filling it.
+    @objc(initWithFrame:) override init(frame: CGRect) {
+        super.init(frame: frame)
+        collectionCell.contentView.frame = CGRect(origin: .zero, size: frame.size)
+        addSubview(collectionCell.contentView)
+    }
+
+    /// Makes a cell with an empty frame.
+    @objc override init() {
+        super.init(frame: .zero)
+        addSubview(collectionCell.contentView)
+    }
+
+    /// The view the content goes in; it fills the cell.
+    @objc var contentView: UIView { collectionCell.contentView }
+
+    /// The getter of `selected`, under the name the header gives it.
+    @objc(isSelected) final func selectedGetter() -> Bool { collectionCell.selected }
+
+    /// Whether the cell is selected; the selected background shows while it is.
+    @objc(selected) var isSelected: Bool {
+        get { collectionCell.selected }
+        set {
+            collectionCell.selected = newValue
+            setNeedsLayout()
+        }
+    }
+
+    /// The getter of `highlighted`, under the name the header gives it.
+    @objc(isHighlighted) final func highlightedGetter() -> Bool { collectionCell.highlighted }
+
+    /// Whether the cell is highlighted; the selected background shows while it is.
+    @objc(highlighted) var isHighlighted: Bool {
+        get { collectionCell.highlighted }
+        set {
+            collectionCell.highlighted = newValue
+            setNeedsLayout()
+        }
+    }
+
+    /// Does nothing; subclasses follow a drag here.
+    @objc(dragStateDidChange:) func dragStateDidChange(_ dragState: UICollectionViewCell.DragState) {}
+
+    /// A view behind the content, the size of the cell.
+    @objc var backgroundView: UIView? {
+        get { collectionCell.backgroundView }
+        set {
+            collectionCell.backgroundView?.removeFromSuperview()
+            collectionCell.backgroundView = newValue
+            setNeedsLayout()
+        }
+    }
+
+    /// A view behind the content while the cell is selected or highlighted.
+    @objc var selectedBackgroundView: UIView? {
+        get { collectionCell.selectedBackgroundView }
+        set {
+            collectionCell.selectedBackgroundView?.removeFromSuperview()
+            collectionCell.selectedBackgroundView = newValue
+            setNeedsLayout()
+        }
+    }
+
+    /// Takes away the selection and highlight before the cell is handed out again.
+    @objc open override func prepareForReuse() {
+        super.prepareForReuse()
+        collectionCell.selected = false
+        collectionCell.highlighted = false
+        setNeedsLayout()
+    }
+
+    /// Fills the cell with the content view, and the background views behind it.
+    @objc open override func layoutSubviews() {
+        super.layoutSubviews()
+        let state = collectionCell
+        let whole = CGRect(origin: .zero, size: bounds.size)
+        state.contentView.frame = whole
+        var below = 0
+        if let background = state.backgroundView {
+            background.frame = whole
+            insertSubview(background, at: below)
+            below += 1
+        }
+        if let selected = state.selectedBackgroundView {
+            if state.selected || state.highlighted {
+                selected.frame = whole
+                insertSubview(selected, at: below)
+            } else {
+                selected.removeFromSuperview()
+            }
+        }
+    }
+}
+
+/// The state of a collection view cell.
+final class CollectionCellRecord {
+    let contentView = UIView(frame: .zero)
+    var selected = false
+    var highlighted = false
+    var backgroundView: UIView?
+    var selectedBackgroundView: UIView?
+}
