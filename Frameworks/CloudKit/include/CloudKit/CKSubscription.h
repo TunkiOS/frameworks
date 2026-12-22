@@ -24,7 +24,7 @@ API_AVAILABLE(macos(10.10), ios(8.0), watchos(3.0))
 @interface CKSubscription : NSObject <NSSecureCoding, NSCopying>
 - (nonnull instancetype)init __attribute__((unavailable));
 + (nonnull instancetype)new __attribute__((unavailable));
-@property (readonly, copy) CKSubscriptionID subscriptionID API_AVAILABLE(watchos(6.0));
+@property (readonly, copy) CKSubscriptionID _Nonnull subscriptionID API_AVAILABLE(watchos(6.0));
 @property (readonly, assign) CKSubscriptionType subscriptionType API_AVAILABLE(watchos(6.0));
 @property (copy, nullable) CKNotificationInfo *notificationInfo API_AVAILABLE(watchos(6.0));
 @end
