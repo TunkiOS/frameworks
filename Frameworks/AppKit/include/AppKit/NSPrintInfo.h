@@ -82,4 +82,22 @@ extern const NSPrintJobDispositionValue NSPrintCancelJob NS_SWIFT_NAME(cancel);
 - (void)updateFromPMPrintSettings;
 @end
 
+@class NSPrinter, NSPDFInfo;
+/// The printer of the settings, the Printing Manager settings as a
+/// dictionary, PDF export settings and the older paper sizes.
+@interface NSPrintInfo (NSPrintInfoServices)
+/// The printer the settings are for: the one set, else the system's default printer.
+@property (copy) NSPrinter *printer API_UNAVAILABLE(macCatalyst);
+/// The printer the system prints to by default, nil when there is none.
+@property (class, readonly, strong, nullable) NSPrinter *defaultPrinter API_UNAVAILABLE(macCatalyst);
+/// The Printing Manager's settings of the job, under their keys with dots turned into underscores, brought up to date with the settings each time it is asked for.
+@property (readonly, strong) NSMutableDictionary<NSPrintInfoSettingKey, id> *printSettings API_UNAVAILABLE(macCatalyst);
+/// Takes the file, paper and orientation chosen for a PDF export, and sets the job to save to that file.
+- (void)takeSettingsFromPDFInfo:(NSPDFInfo *)inPDFInfo API_UNAVAILABLE(macCatalyst);
+/// Asked to change the system's default printer; the system does not let it, so nothing changes.
++ (void)setDefaultPrinter:(nullable NSPrinter *)printer API_UNAVAILABLE(macCatalyst);
+/// The size of a paper by its older name (Letter, Legal, A4 and the like); zero for a name not known.
++ (NSSize)sizeForPaperName:(nullable NSPrinterPaperName)name API_UNAVAILABLE(macCatalyst);
+@end
+
 NS_ASSUME_NONNULL_END
