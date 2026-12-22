@@ -523,7 +523,7 @@ import SpriteGraph
         #expect(fails("void main() { gl_FragColor = vec4(1.0);") != nil)
         #expect(fails("void main() { gl_FragColor = nothing; }") != nil)
         #expect(fails("void main() { gl_FragColor = missing(1.0); }") != nil)
-        #expect(fails("void main() { int a = 1 << 2; }") != nil)
+        #expect(fails("void main() { int a = 1 <<; }") != nil)
         #expect(fails("precision mediump float;\nvoid main() {}") != nil)
         #expect(fails("void main() { float a[3] = float[2](1.0, 2.0); }") != nil)
         #expect(fails("#define F(x) x\n#define G F(1.0, 2.0)\nvoid main() { float a = G; }") != nil)
@@ -680,11 +680,136 @@ import SpriteGraph
         #expect(fails("void main() { float a[-1]; }") != nil)
         #expect(fails("void main() { int n = 2; float a[n]; }") != nil)
         #expect(fails("void main() { float a[]; }") != nil)
-        #expect(fails("void main() { float a[2][2]; }") != nil)
+        #expect(fails("void main() { float a[2][0]; }") != nil)
+        #expect(fails("void main() { float a[2][]; }") != nil)
+        #expect(fails("void main() { float a[][2]; }") != nil)
         #expect(fails("void main() { float a[2] = 1.0; }") != nil)
         #expect(fails("float a[2] = 1.0;\nvoid main() {}") != nil)
         #expect(fails("void main() { float a[99999]; }") != nil)
         #expect(fails("void main() { float a[2.0]; }") != nil)
+    }
+
+    // MARK: - Arrays of arrays (OpenGL ES Shading Language 3.10, section 4.1.9)
+
+    @Test func arraysOfArraysNestWithTheFirstSizeOutermost() throws {
+        let source = """
+            void main() {
+                float a[2][3];
+                a[1][2] = 5.0;
+                a[0][1] = 2.0;
+                float[3] row = a[1];
+                gl_FragColor = vec4(a[1][2], a[0][1], row[2], a[0][0]);
+            }
+            """
+        #expect(try shade(source) == SIMD4(5, 2, 5, 0))
+    }
+
+    @Test func arraysOfArraysTakeTheirSizesFromTypeAndDeclarator() throws {
+        // `float[3] b[2]` is two arrays of three, the same type as `float b[2][3]`.
+        let source = """
+            float sum(float m[2][3]) { float t = 0.0; for (int i = 0; i < 2; i++) { for (int j = 0; j < 3; j++) { t += m[i][j]; } } return t; }
+            void main() {
+                float[3] b[2];
+                b[0] = float[3](1.0, 2.0, 3.0);
+                b[1] = float[3](4.0, 5.0, 6.0);
+                float[2][3] c = b;
+                gl_FragColor = vec4(sum(b), sum(c), c[1][0], 1.0);
+            }
+            """
+        #expect(try shade(source) == SIMD4(21, 21, 4, 1))
+    }
+
+    @Test func arraysOfArraysAreBuiltByConstructorsAndLists() throws {
+        let source = """
+            const float grid[2][2] = float[2][2](float[2](1.0, 2.0), float[2](3.0, 4.0));
+            void main() {
+                vec2 pairs[][2] = { { vec2(1.0), vec2(2.0) }, { vec2(3.0), vec2(4.0) }, { vec2(5.0), vec2(6.0) } };
+                float copy[2][2] = grid;
+                copy[0][0] = 9.0;
+                gl_FragColor = vec4(grid[0][0], copy[0][0], grid[1][1], pairs[2][1].y);
+            }
+            """
+        #expect(try shade(source) == SIMD4(1, 9, 4, 6))
+        #expect(fails("void main() { float a[2][2] = float[2][3](float[3](1.0, 2.0, 3.0), float[3](1.0, 2.0, 3.0)); }") != nil)
+    }
+
+    @Test func arraysOfArraysAreMembersAndCompare() throws {
+        let source = """
+            struct Board { int cells[2][2]; };
+            void main() {
+                Board b;
+                b.cells[1][0] = 7;
+                Board c = b;
+                gl_FragColor = vec4(float(b.cells[1][0]), float(c == b), float(c.cells[0] == b.cells[0]), 1.0);
+            }
+            """
+        #expect(try shade(source) == SIMD4(7, 1, 1, 1))
+    }
+
+    // MARK: - Bit operations (OpenGL ES Shading Language 3.00, section 5.9)
+
+    @Test func bitOperatorsWorkOnIntegers() throws {
+        #expect(try evaluate("float(6 & 3)") == [2])
+        #expect(try evaluate("float(6 | 3)") == [7])
+        #expect(try evaluate("float(6 ^ 3)") == [5])
+        #expect(try evaluate("float(~0)") == [-1])
+        #expect(try evaluate("float(~5)") == [-6])
+        #expect(try evaluate("float(1 << 4)") == [16])
+        #expect(try evaluate("float(-16 >> 2)") == [-4])
+        #expect(try evaluate("float(1 << 31)") == [-2147483648])
+        #expect(try evaluate("float(1 << 32)") == [0])
+        #expect(try evaluate("float(-1 >> 40)") == [-1])
+    }
+
+    @Test func bitOperatorsBindAsTheOperatorTableSays() throws {
+        // Shifts below additive, above relational; `&` above `^` above `|`, all below equality.
+        #expect(try evaluate("float(1 << 1 + 1)") == [4])
+        #expect(try evaluate("float(1 << 2 < 5)") == [1])
+        #expect(try evaluate("float(1 | 2 ^ 3 & 1)") == [3])
+        #expect(try evaluate("float((6 & 3) == 2)") == [1])
+        #expect(try evaluate("float(true && (5 & 1) == 1)") == [1])
+    }
+
+    @Test func bitOperatorsWorkLaneByLaneOnIntegerVectors() throws {
+        #expect(try evaluate("vec2(ivec2(6, 5) & ivec2(3, 1))", 2) == [2, 1])
+        #expect(try evaluate("vec2(ivec2(6, 5) | 8)", 2) == [14, 13])
+        #expect(try evaluate("vec2(1 ^ ivec2(1, 2))", 2) == [0, 3])
+        #expect(try evaluate("vec3(~ivec3(0, 1, -1))", 3) == [-1, -2, 0])
+        #expect(try evaluate("vec2(ivec2(1, 2) << 2)", 2) == [4, 8])
+        #expect(try evaluate("vec2(ivec2(16, 16) >> ivec2(1, 3))", 2) == [8, 2])
+    }
+
+    @Test func bitOperatorsAssign() throws {
+        let source = "void main() { int a = 6; a &= 3; a |= 8; a ^= 1; a <<= 2; a >>= 1; ivec2 v = ivec2(1); v <<= ivec2(1, 2); gl_FragColor = vec4(float(a), float(v.x), float(v.y), 1.0); }"
+        // 6 & 3 = 2, | 8 = 10, ^ 1 = 11, << 2 = 44, >> 1 = 22.
+        #expect(try shade(source) == SIMD4(22, 2, 4, 1))
+    }
+
+    @Test func bitOperatorsRefuseOtherTypes() throws {
+        #expect(try faults("void main() { gl_FragColor = vec4(1.0 & 2.0); }"))
+        #expect(try faults("void main() { bool b = true | false; }"))
+        #expect(try faults("void main() { int a = 1 << ivec2(1); }"))
+        #expect(try faults("void main() { ivec3 a = ivec3(1) & ivec2(1); }"))
+        #expect(try faults("void main() { float f = ~1.0; }"))
+        // `==` binds tighter than `&`, leaving an integer and a boolean.
+        #expect(try faults("void main() { int a = 6 & 3 == 3; }"))
+    }
+
+    @Test func bitOperatorsMakeConstantSizes() throws {
+        #expect(try shade("const int n = 1 << 2; void main() { float a[n | 1]; a[4] = 1.0; gl_FragColor = vec4(a[4]); }") == SIMD4(repeating: 1))
+    }
+
+    @Test func conditionsOfIfDirectivesTakeBitOperators() throws {
+        let source = """
+            #if (6 & 3) == 2 && (1 << 3) == 8 && (5 ^ 1) == 4 && (~0) == -1 && (2 | 1) == 3 && (16 >> 2) == 4
+            #define VALUE 1.0
+            #else
+            #define VALUE 0.0
+            #endif
+            void main() { gl_FragColor = vec4(VALUE); }
+            """
+        #expect(try shade(source) == SIMD4(repeating: 1))
+        #expect(try shade("#if 1 | 2 == 2\n#define V 1.0\n#else\n#define V 0.0\n#endif\nvoid main() { gl_FragColor = vec4(V); }") == SIMD4(repeating: 1))
     }
 
     @Test func arraysDeclareIndexAndAssign() throws {
@@ -1468,6 +1593,43 @@ import SpriteGraph
                                prepare: { $0.texture = texture })
         #expect(image[1, 4].green > 0.99 && image[1, 4].red < 0.01)
         #expect(image[6, 4].red > 0.99 && image[6, 4].green < 0.01)
+    }
+
+    /// The red bytes the system draws across sixteen pixels for a green-then-yellow texture of
+    /// two texels sampled through a custom shader, whatever the texture's filtering mode
+    /// (observed through `SKView.texture(from:)` on macOS 27.0.1).
+    private static let observedLinearRow: [UInt8] = [0, 0, 0, 0, 16, 48, 80, 112, 143, 175, 207, 239, 255, 255, 255, 255]
+
+    @Test(arguments: [TextureFiltering.nearest, .linear])
+    func shadersSampleLinearlyWhateverTheFiltering(_ filtering: TextureFiltering) throws {
+        var pixels = PixelBuffer(width: 2, height: 1)
+        pixels[0, 0] = Color(red: 0, green: 1, blue: 0)
+        pixels[1, 0] = Color(red: 1, green: 1, blue: 0)
+        let texture = TextureStore.shared.register(pixels)
+        TextureStore.shared.setFiltering(filtering, for: texture)
+        defer { TextureStore.shared.remove(texture) }
+        let own = try render("void main() { gl_FragColor = texture2D(u_texture, v_tex_coord); }", size: 16, prepare: { $0.texture = texture })
+        let uniform = try render("void main() { gl_FragColor = texture2D(u_picture, v_tex_coord); }",
+                                 uniforms: [ShaderUniform(name: "u_picture", value: .texture(texture))], size: 16)
+        for image in [own, uniform] {
+            let row = (0..<16).map { image.pixels[$0 * 4] }
+            #expect(zip(row, Self.observedLinearRow).allSatisfy { abs(Int($0) - Int($1)) <= 1 }, "\(row)")
+            #expect(image.pixels[8 * 4 + 1] == 255)
+        }
+    }
+
+    @Test func aFaultingShaderFallsBackToTheTexturesOwnFiltering() throws {
+        var pixels = PixelBuffer(width: 2, height: 1)
+        pixels[0, 0] = Color(red: 0, green: 1, blue: 0)
+        pixels[1, 0] = Color(red: 1, green: 1, blue: 0)
+        let texture = TextureStore.shared.register(pixels)
+        TextureStore.shared.setFiltering(.nearest, for: texture)
+        defer { TextureStore.shared.remove(texture) }
+        let image = try render("void main() { gl_FragColor = vec4(1.0) + mat2(1.0); }", size: 16, prepare: {
+            $0.texture = texture
+            $0.color = .white
+        })
+        #expect(image.pixels[7 * 4] == 0 && image.pixels[8 * 4] == 255)
     }
 
     @Test func aShaderThatDoesNotParseDrawsAsTheStandardShader() throws {
