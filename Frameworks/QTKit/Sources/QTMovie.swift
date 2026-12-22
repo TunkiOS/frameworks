@@ -36,16 +36,20 @@ extension QTMovie {
     func duration() -> QTTime { QTTime(model.duration) }
 
     /// Archives the movie as the file it would be saved as.
+    ///
+    /// QUIRK: the name `kCoderMovie`, for a movie file's bytes, is the one in the nib files of
+    /// Apple's sample projects (QTKitButtonTester), saved on Mac OS X 10.5 or before.
+    /// `testArchiving` in Tests/View.m pins it.
     @objc(encodeWithCoder:)
     func encode(with coder: NSCoder) {
-        coder.encode(try? model.fileContents() as NSData, forKey: "movie")
+        coder.encode(try? model.fileContents() as NSData, forKey: "kCoderMovie")
         coder.encode(model.isEditable, forKey: "editable")
     }
 
     @objc(initWithCoder:)
     public required convenience init?(coder: NSCoder) {
         self.init()
-        guard let data = coder.decodeObject(of: NSData.self, forKey: "movie"), let model = try? Movie(opening: .data(data as Data, name: "")) else { return nil }
+        guard let data = coder.decodeObject(of: NSData.self, forKey: "kCoderMovie"), let model = try? Movie(opening: .data(data as Data, name: "")) else { return nil }
         use(model)
         model.isEditable = coder.decodeBool(forKey: "editable")
     }
