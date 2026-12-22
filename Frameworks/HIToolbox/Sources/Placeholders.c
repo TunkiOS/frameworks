@@ -32,7 +32,6 @@ Boolean Button(void) { HIToolboxPlaceholder(__func__); }
 Boolean CheckEventQueueForUserCancel(void) { HIToolboxPlaceholder(__func__); }
 CGEventRef CopyEventCGEvent(EventRef inEvent) { HIToolboxPlaceholder(__func__); }
 OSStatus CopySymbolicHotKeys(CFArrayRef *outHotKeyArray) { return unimplemented; }
-OSStatus CopyThemeIdentifier(CFStringRef *outIdentifier) { return unimplemented; }
 OSStatus CreateEventWithCGEvent(CFAllocatorRef inAllocator, CGEventRef inEvent, EventAttributes inAttributes, EventRef *outEvent) { return unimplemented; }
 void DebugPrintEvent(EventRef inEvent) { HIToolboxPlaceholder(__func__); }
 void DebugPrintMainEventQueue(void) { HIToolboxPlaceholder(__func__); }
@@ -48,10 +47,6 @@ UInt32 GetCurrentKeyModifiers(void) { HIToolboxPlaceholder(__func__); }
 void GetKeys(KeyMap theKeys) { HIToolboxPlaceholder(__func__); }
 OptionBits GetSymbolicHotKeyMode(void) { HIToolboxPlaceholder(__func__); }
 void GetSystemUIMode(SystemUIMode *outMode, SystemUIOptions *outOptions) { HIToolboxPlaceholder(__func__); }
-OSStatus GetThemeMenuItemExtra(ThemeMenuItemType inItemType, SInt16 *outHeight, SInt16 *outWidth) { return unimplemented; }
-OSStatus GetThemeMenuSeparatorHeight(SInt16 *outHeight) { return unimplemented; }
-OSStatus GetThemeMenuTitleExtra(SInt16 *outWidth, Boolean inIsSquished) { return unimplemented; }
-OSStatus GetThemeMetric(ThemeMetric inMetric, SInt32 *outMetric) { return unimplemented; }
 HIPoint *HIGetMousePosition(HICoordinateSpace inSpace, void *inObject, HIPoint *outPoint) { HIToolboxPlaceholder(__func__); }
 OSStatus HIMouseTrackingGetParameters(OSType inSelector, EventTime *outTime, HISize *outDistance) { return unimplemented; }
 OSStatus HIThemeApplyBackground(const HIRect *inBounds, const HIThemeBackgroundDrawInfo *inDrawInfo, CGContextRef inContext, HIThemeOrientation inOrientation) { return unimplemented; }
@@ -87,31 +82,6 @@ OSStatus HIThemeDrawTrack(const HIThemeTrackDrawInfo *inDrawInfo, const HIRect *
 OSStatus HIThemeDrawTrackTickMarks(const HIThemeTrackDrawInfo *inDrawInfo, ItemCount inNumTicks, CGContextRef inContext, HIThemeOrientation inOrientation) { return unimplemented; }
 OSStatus HIThemeDrawWindowFrame(const HIRect *inContRect, const HIThemeWindowDrawInfo *inDrawInfo, CGContextRef inContext, HIThemeOrientation inOrientation, HIRect *outTitleRect) { return unimplemented; }
 OSStatus HIThemeEndFocus(CGContextRef inContext) { return unimplemented; }
-OSStatus HIThemeGetButtonBackgroundBounds(const HIRect *inBounds, const HIThemeButtonDrawInfo *inDrawInfo, HIRect *outBounds) { return unimplemented; }
-OSStatus HIThemeGetButtonContentBounds(const HIRect *inBounds, const HIThemeButtonDrawInfo *inDrawInfo, HIRect *outBounds) { return unimplemented; }
-OSStatus HIThemeGetButtonShape(const HIRect *inBounds, const HIThemeButtonDrawInfo *inDrawInfo, HIShapeRef *outShape) { return unimplemented; }
-OSStatus HIThemeGetGrowBoxBounds(const HIPoint *inOrigin, const HIThemeGrowBoxDrawInfo *inDrawInfo, HIRect *outBounds) { return unimplemented; }
-OSStatus HIThemeGetMenuBackgroundShape(const HIRect *inMenuRect, const HIThemeMenuDrawInfo *inMenuDrawInfo, HIShapeRef *outShape) { return unimplemented; }
-OSStatus HIThemeGetScrollBarTrackRect(const HIRect *inBounds, const HIScrollBarTrackInfo *inTrackInfo, Boolean inIsHoriz, HIRect *outTrackBounds) { return unimplemented; }
-OSStatus HIThemeGetTabDrawShape(const HIRect *inRect, const HIThemeTabDrawInfo *inDrawInfo, HIShapeRef *outShape) { return unimplemented; }
-OSStatus HIThemeGetTabPaneContentShape(const HIRect *inRect, ThemeTabDirection inDirection, HIThemeTabSize inTabSize, HIShapeRef *outShape) { return unimplemented; }
-OSStatus HIThemeGetTabPaneDrawShape(const HIRect *inRect, ThemeTabDirection inDirection, HIThemeTabSize inTabSize, HIShapeRef *outShape) { return unimplemented; }
-OSStatus HIThemeGetTabShape(const HIRect *inRect, const HIThemeTabDrawInfo *inDrawInfo, HIShapeRef *outShape) { return unimplemented; }
-OSStatus HIThemeGetTextColorForThemeBrush(ThemeBrush inBrush, Boolean inWindowIsActive, ThemeTextColor *outColor) { return unimplemented; }
-OSStatus HIThemeGetTextDimensions(CFTypeRef inString, CGFloat inWidth, HIThemeTextInfo *inTextInfo, CGFloat *outWidth, CGFloat *outHeight, CGFloat *outBaseline) { return unimplemented; }
-OSStatus HIThemeGetTrackBounds(const HIThemeTrackDrawInfo *inDrawInfo, HIRect *outBounds) { return unimplemented; }
-OSStatus HIThemeGetTrackDragRect(const HIThemeTrackDrawInfo *inDrawInfo, HIRect *outDragRect) { return unimplemented; }
-OSStatus HIThemeGetTrackLiveValue(const HIThemeTrackDrawInfo *inDrawInfo, CGFloat inRelativePosition, SInt32 *outValue) { return unimplemented; }
-OSStatus HIThemeGetTrackPartBounds(const HIThemeTrackDrawInfo *inDrawInfo, ControlPartCode inPartCode, HIRect *outPartBounds) { return unimplemented; }
-OSStatus HIThemeGetTrackParts(const HIThemeTrackDrawInfo *inDrawInfo, UInt32 *outNumberOfParts, UInt32 inMaxParts, ControlPartCode *ioPartsBuffer) { return unimplemented; }
-OSStatus HIThemeGetTrackThumbPositionFromBounds(const HIThemeTrackDrawInfo *inDrawInfo, const HIRect *inThumbBounds, CGFloat *outRelativePosition) { return unimplemented; }
-OSStatus HIThemeGetTrackThumbPositionFromOffset(const HIThemeTrackDrawInfo *inDrawInfo, const HIPoint *inThumbOffset, CGFloat *outRelativePosition) { return unimplemented; }
-OSStatus HIThemeGetTrackThumbShape(const HIThemeTrackDrawInfo *inDrawInfo, HIShapeRef *outThumbShape) { return unimplemented; }
-CTFontUIFontType HIThemeGetUIFontType(ThemeFontID inFontID) { HIToolboxPlaceholder(__func__); }
-Boolean HIThemeGetWindowRegionHit(const HIRect *inContRect, const HIThemeWindowDrawInfo *inDrawInfo, const HIPoint *inPoint, WindowRegionCode *outRegionHit) { HIToolboxPlaceholder(__func__); }
-OSStatus HIThemeGetWindowShape(const HIRect *inContRect, const HIThemeWindowDrawInfo *inDrawInfo, WindowRegionCode inWinRegion, HIShapeRef *outShape) { return unimplemented; }
-Boolean HIThemeHitTestScrollBarArrows(const HIRect *inScrollBarBounds, const HIScrollBarTrackInfo *inTrackInfo, Boolean inIsHoriz, const HIPoint *inPtHit, HIRect *outTrackBounds, ControlPartCode *outPartCode) { HIToolboxPlaceholder(__func__); }
-Boolean HIThemeHitTestTrack(const HIThemeTrackDrawInfo *inDrawInfo, const HIPoint *inMousePoint, ControlPartCode *outPartHit) { HIToolboxPlaceholder(__func__); }
 OSStatus HIThemeSetFill(ThemeBrush inBrush, void *inInfo, CGContextRef inContext, HIThemeOrientation inOrientation) { return unimplemented; }
 OSStatus HIThemeSetStroke(ThemeBrush inBrush, void *inInfo, CGContextRef inContext, HIThemeOrientation inOrientation) { return unimplemented; }
 OSStatus HIThemeSetTextFill(ThemeTextColor inColor, void *inInfo, CGContextRef inContext, HIThemeOrientation inOrientation) { return unimplemented; }
@@ -135,6 +105,15 @@ OSStatus UnregisterEventHotKey(EventHotKeyRef inHotKey) { return unimplemented; 
 
 #if !defined(__APPLE__)
 // Written for Apple platforms only so far.
+OSStatus HIThemeGetButtonShape(const HIRect *inBounds, const HIThemeButtonDrawInfo *inDrawInfo, HIShapeRef *outShape) { return unimplemented; }
+OSStatus HIThemeGetMenuBackgroundShape(const HIRect *inMenuRect, const HIThemeMenuDrawInfo *inMenuDrawInfo, HIShapeRef *outShape) { return unimplemented; }
+OSStatus HIThemeGetTabDrawShape(const HIRect *inRect, const HIThemeTabDrawInfo *inDrawInfo, HIShapeRef *outShape) { return unimplemented; }
+OSStatus HIThemeGetTabPaneContentShape(const HIRect *inRect, ThemeTabDirection inDirection, HIThemeTabSize inTabSize, HIShapeRef *outShape) { return unimplemented; }
+OSStatus HIThemeGetTabPaneDrawShape(const HIRect *inRect, ThemeTabDirection inDirection, HIThemeTabSize inTabSize, HIShapeRef *outShape) { return unimplemented; }
+OSStatus HIThemeGetTabShape(const HIRect *inRect, const HIThemeTabDrawInfo *inDrawInfo, HIShapeRef *outShape) { return unimplemented; }
+OSStatus HIThemeGetTextDimensions(CFTypeRef inString, CGFloat inWidth, HIThemeTextInfo *inTextInfo, CGFloat *outWidth, CGFloat *outHeight, CGFloat *outBaseline) { return unimplemented; }
+OSStatus HIThemeGetTrackThumbShape(const HIThemeTrackDrawInfo *inDrawInfo, HIShapeRef *outThumbShape) { return unimplemented; }
+OSStatus HIThemeGetWindowShape(const HIRect *inContRect, const HIThemeWindowDrawInfo *inDrawInfo, WindowRegionCode inWinRegion, HIShapeRef *outShape) { return unimplemented; }
 TISInputSourceRef TISCopyCurrentASCIICapableKeyboardInputSource(void) { HIToolboxPlaceholder(__func__); }
 TISInputSourceRef TISCopyCurrentASCIICapableKeyboardLayoutInputSource(void) { HIToolboxPlaceholder(__func__); }
 TISInputSourceRef TISCopyCurrentKeyboardInputSource(void) { HIToolboxPlaceholder(__func__); }
