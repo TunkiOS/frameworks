@@ -66,11 +66,6 @@ public struct CameraPose: Equatable, Sendable {
         position += way.normalized * min(distance, length - 1e-3)
     }
 
-    /// Levels the camera, still looking the same way.
-    public mutating func clearRoll(up: Vector3) {
-        orientation = Rotation.look(along: front, up: up)
-    }
-
     /// Goes back until a ball fits in a field of view, in degrees, looking at its middle.
     public mutating func frame(center: Vector3, radius: Double, fieldOfView: Double) {
         let distance = max(radius, 1e-3) / sin(max(fieldOfView, 1) * .pi / 360)
