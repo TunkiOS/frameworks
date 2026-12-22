@@ -1,0 +1,5 @@
+# The codes of errors are cases of a Swift error, SKError.
+Name: StoreKit
+Tags:
+- Name: SKErrorCode
+  NSErrorDomain: SKErrorDomain
