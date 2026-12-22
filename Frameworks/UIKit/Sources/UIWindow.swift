@@ -34,9 +34,9 @@ extension UIWindow {
     @objc public override var window: UIWindow? { self }
 
     /// The depth of the window among windows.
-    @objc var windowLevel: CGFloat {
-        get { windowRecord.level }
-        set { windowRecord.level = newValue }
+    @objc var windowLevel: UIWindow.Level {
+        get { UIWindow.Level(rawValue: windowRecord.level) }
+        set { windowRecord.level = newValue.rawValue }
     }
 
     /// The getter of `keyWindow`, under the name the header gives it.
@@ -149,7 +149,7 @@ enum WindowRegistry {
     /// The windows that still exist, lowest level first and, within a level, in the order made.
     static var all: [UIWindow] {
         let windows = entries.compactMap(\.window)
-        return windows.enumerated().sorted { ($0.element.windowLevel, $0.offset) < ($1.element.windowLevel, $1.offset) }.map(\.element)
+        return windows.enumerated().sorted { ($0.element.windowLevel.rawValue, $0.offset) < ($1.element.windowLevel.rawValue, $1.offset) }.map(\.element)
     }
 }
 
