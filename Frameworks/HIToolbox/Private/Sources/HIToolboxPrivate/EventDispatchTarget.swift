@@ -21,6 +21,15 @@ public final class EventDispatchTarget: @unchecked Sendable {
     public static let dispatcher = EventDispatchTarget()
     public static let monitor = EventDispatchTarget()
 
+    /// The target an event is being sent to on this thread, while its
+    /// handlers run. A delegate's handlers see the object's target here,
+    /// not their own.
+    @TaskLocal public static var recipient: EventDispatchTarget?
+
+    /// The HIObject this target belongs to, if any. Its delegates see the
+    /// events sent here.
+    public internal(set) weak var object: HIObjectInstance?
+
     private let target = GraphiteEvents.EventTarget()
     private let lock = NSRecursiveLock()
     private var keys: [EventHandlerKey: UInt64] = [:]
@@ -71,7 +80,35 @@ public final class EventDispatchTarget: @unchecked Sendable {
         return target.removeTypes(types, from: id)
     }
 
+    /// Sends an event to the object's delegates installed before it, then
+    /// to the target's own handlers, then to the delegates installed after
+    /// it. Unless every handler is to see it, the first result other than
+    /// "not handled" ends the delivery.
     public func send(_ reference: EventReference, toAllHandlers: Bool = false) -> EventHandlingResult {
+        Self.$recipient.withValue(self) {
+            let (before, after) = object?.delegateTargets ?? ([], [])
+            var outcome = EventHandlingResult.notHandled
+            for target in before + [self] + after {
+                let result = target.sendToOwnHandlers(reference, toAllHandlers: toAllHandlers)
+                if !toAllHandlers, case .notHandled = result { continue }
+                if !toAllHandlers { return result }
+                outcome = Self.merge(outcome, result)
+            }
+            return outcome
+        }
+    }
+
+    /// When every handler sees an event: handled if any of them handled it,
+    /// otherwise the first error.
+    private static func merge(_ current: EventHandlingResult, _ next: EventHandlingResult) -> EventHandlingResult {
+        switch (current, next) {
+        case (.handled, _), (.error, .notHandled), (.error, .error): return current
+        default: return next
+        }
+    }
+
+    /// Sends an event to this target's handlers alone, without delegates.
+    public func sendToOwnHandlers(_ reference: EventReference, toAllHandlers: Bool = false) -> EventHandlingResult {
         lock.lock()
         defer { lock.unlock() }
         dispatchStack.append(reference)
