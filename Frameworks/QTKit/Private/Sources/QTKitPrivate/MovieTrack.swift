@@ -53,8 +53,6 @@ public final class MovieTrack {
     var storedLayer = 0
     /// Decoded or not by the engine: a track of a kind it doesn't know has no picture.
     var frameRate = 0.0
-    /// The four characters of its kind of ProRes. The engine has one name for them all.
-    var proRes: String?
 
     init(key: Int, id: Int, mediaType: String, mediaScale: Int64, isChapterTrack: Bool = false) {
         self.key = key
@@ -71,7 +69,7 @@ public final class MovieTrack {
         (copy.mediaCreation, copy.mediaModification, copy.quality, copy.usage) = (mediaCreation, mediaModification, quality, usage)
         (copy.alternateGroup, copy.tags, copy.sampleCountInSource) = (alternateGroup, tags, sampleCountInSource)
         (copy.pixelAspect, copy.clean, copy.apertures) = (pixelAspect, clean, apertures)
-        (copy.size, copy.matrix, copy.storedLayer, copy.frameRate, copy.proRes) = (size, matrix, storedLayer, frameRate, proRes)
+        (copy.size, copy.matrix, copy.storedLayer, copy.frameRate) = (size, matrix, storedLayer, frameRate)
         return copy
     }
 
@@ -82,7 +80,7 @@ public final class MovieTrack {
     var isVideo: Bool { mediaType == "vide" }
 
     /// The four characters of the codec, or of the sound's format; empty when unknown.
-    public var codec: String { proRes ?? format?.codec.rawValue.description ?? "" }
+    public var codec: String { format?.codec.rawValue.description ?? "" }
 
     /// The pixels of a picture as they are coded.
     public var codedSize: MovieSize {
