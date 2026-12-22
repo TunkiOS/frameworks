@@ -83,6 +83,29 @@ and CMYK samples. Extended-range statistics are approximated from raw samples; c
 HDR transfer functions, embedded tone-mapping metadata, special packed
 RGBCIF10 rendering, and mask resampling remain incomplete.
 
+## Fonts and text
+
+All functions and constants `CGFont.h` declares are exported. `GraphicsFont`
+reads names, measures, glyph names, axes and tables itself, and outlines with
+[swift-text](https://github.com/PureSwift/swift-text)'s reader, which needs no
+other library. `FontIndex` finds the machine's fonts by their names, which it
+reads once.
+
+Contexts have the text matrix and position, font, size, spacing and drawing
+mode, and all the functions that show glyphs and text, those the SDK
+deprecates included. Glyphs are filled, stroked and clipped to as paths.
+
+What differs:
+
+- A variable font that was moved along its axes has the names of where it is,
+  but its measures, advances and outlines are those it has by default. Core Text draws
+  the right ones, as it makes them itself.
+- Fonts have no PostScript subsets or encodings: those functions say so.
+- `CGFontCreateWithPlatformFont` gives nothing.
+- What is set about smoothing and positions between pixels changes nothing.
+- A font too old to say how tall its letters are has them measured, which for
+  fonts without letters, such as Webdings, isn't what the system gives.
+
 ## Verification
 
 - `Scripts/test-coregraphics-affine.sh` builds a standalone framework and checks
@@ -104,6 +127,10 @@ RGBCIF10 rendering, and mask resampling remain incomplete.
 - `Scripts/test-coregraphics-images.sh` verifies image layout, data-provider lifetime,
   crop and snapshot bytes, mask drawing, PNG decoding and HDR metadata against
   the SDK and standalone framework.
+- `Scripts/test-coregraphics-text.sh` runs the same program about fonts and text
+  against the system and the standalone framework.
+- `Scripts/test-coretext-coregraphics.sh` draws text with this repository's Core
+  Text over this framework, and with the system's two.
 - The released dependency graph and path and bitmap tests have been verified
   on arm64 macOS.
 
@@ -112,6 +139,6 @@ RGBCIF10 rendering, and mask resampling remain incomplete.
 This is an incremental implementation. All declarations in
 `CGAffineTransform.h` have a corresponding exported symbol. The geometry header provides rectangle operations, constants and dictionary
 representations. All documented CGPath function exports are present. Additional
-ICC color conversion and image formats, pattern tiling, drawing state, fonts, PDF,
+ICC color conversion and image formats, pattern tiling, drawing state, PDF,
 display services and Swift overlay compatibility remain pending. The
 standalone framework is not yet a general replacement for CoreGraphics.
