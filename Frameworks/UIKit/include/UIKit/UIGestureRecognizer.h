@@ -13,12 +13,19 @@ NS_ASSUME_NONNULL_BEGIN
 /// number of times, then ended or cancelled. A gesture that did not happen
 /// fails.
 typedef NS_ENUM(NSInteger, UIGestureRecognizerState) {
+    /// Watching touches, nothing decided yet; where every recognizer starts.
     UIGestureRecognizerStatePossible,
+    /// A continuous gesture has started.
     UIGestureRecognizerStateBegan,
+    /// A continuous gesture has moved on.
     UIGestureRecognizerStateChanged,
+    /// The gesture is complete.
     UIGestureRecognizerStateEnded,
+    /// A continuous gesture was stopped before it was complete.
     UIGestureRecognizerStateCancelled,
+    /// The touches did not make the gesture.
     UIGestureRecognizerStateFailed,
+    /// A discrete gesture was recognized; the same value as ended.
     UIGestureRecognizerStateRecognized = UIGestureRecognizerStateEnded,
 } NS_SWIFT_NAME(UIGestureRecognizer.State);
 
@@ -30,13 +37,17 @@ typedef NS_ENUM(NSInteger, UIGestureRecognizerState) {
 - (BOOL)gestureRecognizerShouldBegin:(UIGestureRecognizer *)gestureRecognizer;
 /// Whether the recognizer may go on at the same time as another one.
 - (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer shouldRecognizeSimultaneouslyWithGestureRecognizer:(UIGestureRecognizer *)otherGestureRecognizer;
-/// Whether the recognizer must wait for another one to fail, or the other way round.
+/// Whether the recognizer must wait for another one to fail.
 - (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer shouldRequireFailureOfGestureRecognizer:(UIGestureRecognizer *)otherGestureRecognizer;
+/// Whether another recognizer must wait for this one to fail.
 - (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer shouldBeRequiredToFailByGestureRecognizer:(UIGestureRecognizer *)otherGestureRecognizer;
 /// Whether the recognizer is to see a touch at all.
 - (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer shouldReceiveTouch:(UITouch *)touch;
 @optional
+/// Whether the recognizer is to see an event; not asked yet.
 - (BOOL)gestureRecognizer:(id)a0 shouldReceiveEvent:(id)a1;
+/// Whether the recognizer is to see a key or button press; not asked yet,
+/// since presses are not delivered.
 - (BOOL)gestureRecognizer:(id)a0 shouldReceivePress:(id)a1;
 @end
 
@@ -46,37 +57,48 @@ typedef NS_ENUM(NSInteger, UIGestureRecognizerState) {
 NS_SWIFT_UI_ACTOR
 @interface UIGestureRecognizer : NSObject
 
+/// Makes a recognizer with no target.
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
 /// Makes a recognizer that sends `action` to `target` as the gesture
 /// progresses; the action takes the recognizer, or nothing.
 - (instancetype)initWithTarget:(nullable id)target action:(nullable SEL)action NS_DESIGNATED_INITIALIZER;
-/// Adds or removes a target and action; removing with nil takes out all of
-/// that target's actions, or everything. Targets are not retained.
+/// Adds a target and action; the target is not retained, and adding the
+/// same pair twice does nothing.
 - (void)addTarget:(id)target action:(SEL)action;
+/// Removes a target and action; a nil target matches every target, and a
+/// nil action every action of the target.
 - (void)removeTarget:(nullable id)target action:(nullable SEL)action;
 
 /// The recognizer's state. Subclasses set it as they decide; an impossible
 /// step is ignored. A recognizer goes back to possible once its touches are
 /// over.
 @property (nonatomic) UIGestureRecognizerState state;
+/// The object asked about the recognizer's decisions; not retained.
 @property (nullable, nonatomic, weak) id<UIGestureRecognizerDelegate> delegate;
-/// Whether the recognizer takes part; disabling one in progress cancels it.
+/// Whether the recognizer takes part; disabling one in progress cancels it,
+/// and one not yet begun fails.
 @property (nonatomic, getter=isEnabled) BOOL enabled;
 /// The view the recognizer is attached to.
 @property (nullable, nonatomic, readonly) UIView *view;
 /// A label of the app's choosing.
 @property (nullable, nonatomic, copy) NSString *name;
-/// Whether the view's touches are cancelled when the gesture is recognized; yes.
+/// Whether the view's touches are cancelled when the gesture is recognized;
+/// YES by default.
 @property (nonatomic) BOOL cancelsTouchesInView;
-/// Whether the view is kept from seeing a touch's start, or its end, until the
-/// recognizer has decided; no for the start, yes for the end.
+/// Whether the view is kept from seeing a touch's start until the
+/// recognizer has failed; NO by default.
 @property (nonatomic) BOOL delaysTouchesBegan;
+/// Whether the view is kept from seeing a touch's end while the recognizer
+/// may still recognize; YES by default.
 @property (nonatomic) BOOL delaysTouchesEnded;
 
-/// The number of touches being tracked, and where they are: the middle of
-/// them, or one of them, in a view's coordinates (the window's if nil).
+/// The number of touches being tracked.
 @property (nonatomic, readonly) NSUInteger numberOfTouches;
+/// The middle of the tracked touches in a view's coordinates (the window's
+/// if nil); once none are left, the middle they last had.
 - (CGPoint)locationInView:(nullable UIView *)view;
+/// One tracked touch's location in a view's coordinates (the window's if
+/// nil); the origin for an index past the last touch.
 - (CGPoint)locationOfTouch:(NSUInteger)touchIndex inView:(nullable UIView *)view;
 
 /// Makes this recognizer wait until the other one fails before it may
@@ -85,21 +107,31 @@ NS_SWIFT_UI_ACTOR
 
 // MARK: For subclasses
 
-/// Back to the start: called when the gesture is over and the touches are up.
+/// Back to the start: called when the gesture is over and the touches are
+/// up. Does nothing here; a subclass clears what it keeps.
 - (void)reset;
-/// Whether this recognizer's recognition makes another one fail, or the other way round.
+/// Whether this recognizer's recognition may make another one fail; YES
+/// by default.
 - (BOOL)canPreventGestureRecognizer:(UIGestureRecognizer *)preventedGestureRecognizer;
+/// Whether another recognizer's recognition may make this one fail; YES
+/// by default.
 - (BOOL)canBePreventedByGestureRecognizer:(UIGestureRecognizer *)preventingGestureRecognizer;
-/// The same two questions as the delegate's, for subclasses to answer.
+/// Whether this recognizer must wait for another to fail, the delegate's
+/// question for a subclass to answer; NO by default.
 - (BOOL)shouldRequireFailureOfGestureRecognizer:(UIGestureRecognizer *)otherGestureRecognizer;
+/// Whether another recognizer must wait for this one to fail, for a
+/// subclass to answer; NO by default.
 - (BOOL)shouldBeRequiredToFailByGestureRecognizer:(UIGestureRecognizer *)otherGestureRecognizer;
 /// Drops a touch from this recognizer for good.
 - (void)ignoreTouch:(UITouch *)touch forEvent:(UIEvent *)event NS_SWIFT_NAME(ignore(_:for:));
 /// The touch messages, as a window sends them; subclasses override them to
-/// follow the gesture.
+/// follow the gesture, and here they do nothing. Touches came down.
 - (void)touchesBegan:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event;
+/// Touches moved.
 - (void)touchesMoved:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event;
+/// Touches lifted.
 - (void)touchesEnded:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event;
+/// Touches were taken away.
 - (void)touchesCancelled:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event;
 
 // MARK: Code that drives time, and the tests
