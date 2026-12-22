@@ -43,7 +43,7 @@ SCNX_CODING
     NSURL *url = [NSBundle.mainBundle URLForResource:name withExtension:nil subdirectory:directory]
         ?: [NSBundle.mainBundle URLForResource:name withExtension:@"scnp" subdirectory:directory];
     NSData *data = url ? [NSData dataWithContentsOfURL:url] : nil;
-    return data ? [NSKeyedUnarchiver unarchivedObjectOfClass:self fromData:data error:NULL] : nil;
+    return SCNXUnarchive(data, self);
 }
 SCNX_ANIMATABLE
 SCNX_ANIMATED(CGFloat, birthRate, setBirthRate, @"birthRate")
