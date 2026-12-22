@@ -2,63 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-@interface UIPasteboard : NSObject
-@property (class, nonatomic, readonly) UIPasteboard *generalPasteboard;
-@property (copy, nonatomic) NSURL *URL;
-@property (copy, nonatomic) NSArray *URLs;
-@property (nonatomic, readonly) NSInteger changeCount;
-@property (copy, nonatomic) UIColor *color;
-@property (copy, nonatomic) NSArray *colors;
-@property (nonatomic, readonly) BOOL hasColors;
-@property (nonatomic, readonly) BOOL hasImages;
-@property (nonatomic, readonly) BOOL hasStrings;
-@property (nonatomic, readonly) BOOL hasURLs;
-@property (copy, nonatomic) UIImage *image;
-@property (copy, nonatomic) NSArray *images;
-@property (copy, nonatomic) NSArray *itemProviders;
-@property (copy, nonatomic) NSArray *items;
-@property (nonatomic, readonly) NSString *name;
-@property (nonatomic, readonly) NSInteger numberOfItems;
-@property (nonatomic, readonly) NSArray *pasteboardTypes NS_SWIFT_NAME(types);
-@property (nonatomic, readonly, getter=isPersistent) BOOL persistent;
-@property (copy, nonatomic) NSString *string;
-@property (copy, nonatomic) NSArray *strings;
-+ (id)pasteboardWithName:(id)a0 create:(BOOL)a1;
-+ (id)pasteboardWithUniqueName;
-+ (void)removePasteboardWithName:(id)a0;
-- (void)addItems:(id)a0;
-- (BOOL)containsPasteboardTypes:(id)a0 NS_SWIFT_NAME(contains(pasteboardTypes:));
-- (BOOL)containsPasteboardTypes:(id)a0 inItemSet:(id)a1 NS_SWIFT_NAME(contains(pasteboardTypes:inItemSet:));
-- (id)dataForPasteboardType:(id)a0;
-- (id)dataForPasteboardType:(id)a0 inItemSet:(id)a1;
-- (void)detectPatternsForPatterns:(id)a0 completionHandler:(void (^)(void))a1 NS_REFINED_FOR_SWIFT;
-- (void)detectPatternsForPatterns:(id)a0 inItemSet:(id)a1 completionHandler:(void (^)(void))a2 NS_REFINED_FOR_SWIFT;
-- (void)detectValuesForPatterns:(id)a0 completionHandler:(void (^)(void))a1 NS_REFINED_FOR_SWIFT;
-- (void)detectValuesForPatterns:(id)a0 inItemSet:(id)a1 completionHandler:(void (^)(void))a2 NS_REFINED_FOR_SWIFT;
-- (id)itemSetWithPasteboardTypes:(id)a0;
-- (id)pasteboardTypesForItemSet:(id)a0 NS_SWIFT_NAME(types(forItemSet:));
-- (void)setData:(id)a0 forPasteboardType:(id)a1;
-- (void)setItemProviders:(id)a0 localOnly:(BOOL)a1 expirationDate:(id)a2;
-- (void)setItemProviders:(id)a0 localOnly:(BOOL)a1 expirationDate:(id)a2 concealed:(BOOL)a3;
-- (void)setItems:(id)a0 options:(id)a1;
-- (void)setObjects:(id)a0;
-- (void)setObjects:(id)a0 localOnly:(BOOL)a1 expirationDate:(id)a2;
-- (void)setObjects:(id)a0 localOnly:(BOOL)a1 expirationDate:(id)a2 concealed:(BOOL)a3;
-- (void)setPersistent:(BOOL)a0;
-- (void)setValue:(id)a0 forPasteboardType:(id)a1;
-- (id)valueForPasteboardType:(id)a0;
-- (id)valuesForPasteboardType:(id)a0 inItemSet:(id)a1;
-@end
-
-@interface UIPencilHoverPose : NSObject
-@property (assign, nonatomic, readonly) double altitudeAngle;
-@property (assign, nonatomic, readonly) double azimuthAngle;
-@property (assign, nonatomic, readonly) CGVector azimuthUnitVector;
-@property (assign, nonatomic, readonly) CGPoint location;
-@property (assign, nonatomic, readonly) double rollAngle;
-@property (assign, nonatomic, readonly) double zOffset;
-@end
-
 @interface UIPencilInteraction : NSObject <UIInteraction>
 @property (class, nonatomic, readonly) NSInteger preferredSqueezeAction;
 @property (class, nonatomic, readonly) NSInteger preferredTapAction;
@@ -558,4 +501,36 @@ NS_SWIFT_NAME(UIScene.SystemProtectionManager) @interface UISceneSystemProtectio
 @interface UISceneWindowingBehaviors : NSObject
 @property (nonatomic, getter=isClosable) BOOL closable;
 @property (nonatomic, getter=isMiniaturizable) BOOL miniaturizable;
+@end
+
+NS_SWIFT_NAME(UIWindowScene.WindowingControlStyle) @interface UISceneWindowingControlStyle : NSObject
+@property (class, nonatomic, readonly) UISceneWindowingControlStyle *automaticStyle;
+@property (class, nonatomic, readonly) UISceneWindowingControlStyle *minimalStyle;
+@property (class, nonatomic, readonly) UISceneWindowingControlStyle *unifiedStyle;
+@end
+
+@interface UIScreen (UIKitDeclared) <UITraitEnvironment>
+@property (nonatomic, readonly) CGRect applicationFrame;
+@property (copy, nonatomic, readonly) NSArray *availableModes;
+@property (nonatomic) double brightness;
+@property (nonatomic, readonly) double calibratedLatency;
+@property (nonatomic, readonly, getter=isCaptured) BOOL captured;
+@property (readonly) id<UICoordinateSpace> coordinateSpace NS_SWIFT_NAME(coordinateSpace);
+@property (nonatomic, readonly) double currentEDRHeadroom;
+@property (nonatomic, strong) UIScreenMode *currentMode;
+@property (readonly) id<UICoordinateSpace> fixedCoordinateSpace NS_SWIFT_NAME(fixedCoordinateSpace);
+@property (nonatomic, readonly, weak) id<UIFocusItem> focusedItem NS_SWIFT_NAME(focusedItem);
+@property (nonatomic, readonly, weak) UIView *focusedView;
+@property (nonatomic, readonly, strong) UIScreen *mirroredScreen;
+@property (nonatomic) NSInteger overscanCompensation;
+@property (nonatomic, readonly) UIEdgeInsets overscanCompensationInsets;
+@property (nonatomic, readonly) double potentialEDRHeadroom;
+@property (nonatomic, readonly, strong) UIScreenMode *preferredMode;
+@property (nonatomic, readonly) NSInteger referenceDisplayModeStatus;
+@property (nonatomic, readonly) BOOL supportsFocus;
+@property (nonatomic, readonly) UITraitCollection *traitCollection;
+@property (nonatomic) BOOL wantsSoftwareDimming;
+- (id)displayLinkWithTarget:(id)a0 selector:(SEL)a1;
+- (id)snapshotViewAfterScreenUpdates:(BOOL)a0;
+- (void)traitCollectionDidChange:(id)a0;
 @end
