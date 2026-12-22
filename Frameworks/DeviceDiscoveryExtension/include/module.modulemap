@@ -1,0 +1,5 @@
+module DeviceDiscoveryExtension {
+    umbrella header "DeviceDiscoveryExtension/DeviceDiscoveryExtension.h"
+    export *
+    module * { export * }
+}
