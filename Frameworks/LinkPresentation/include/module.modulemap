@@ -1,0 +1,5 @@
+module LinkPresentation {
+    umbrella header "LinkPresentation/LinkPresentation.h"
+    export *
+    module * { export * }
+}
