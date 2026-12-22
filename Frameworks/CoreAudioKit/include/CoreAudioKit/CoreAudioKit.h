@@ -1,0 +1,10 @@
+#pragma once
+#include <os/availability.h>
+#import <CoreAudioKit/AUGenericView.h>
+#import <CoreAudioKit/AUPannerView.h>
+#import <CoreAudioKit/AUCustomViewPersistentData.h>
+#import <CoreAudioKit/CANetworkBrowserWindowController.h>
+#import <CoreAudioKit/CABTLEMIDIWindowController.h>
+#import <CoreAudioKit/CAInterDeviceAudioViewController.h>
+#import <CoreAudioKit/AUViewController.h>
+#import <CoreAudioKit/AUGenericViewController.h>
