@@ -394,4 +394,39 @@ NS_SWIFT_UI_ACTOR API_UNAVAILABLE(macCatalyst)
 + (NSColor *)colorWithCIColor:(CIColor *)color;
 @end
 
+@class NSPasteboard;
+/// Colors on pasteboards, and the scrubber's background.
+@interface NSColor (NSColorServices)
+/// The pattern behind a textured scrubber: a strip of four gray columns.
+@property (class, strong, readonly) NSColor *scrubberTexturedBackgroundColor API_UNAVAILABLE(macCatalyst);
+/// The color on the pasteboard, nil when there is none.
++ (nullable NSColor *)colorFromPasteboard:(NSPasteboard *)pasteBoard API_UNAVAILABLE(macCatalyst);
+/// Writes the color under the color types, when the pasteboard has declared one of them.
+- (void)writeToPasteboard:(NSPasteboard *)pasteBoard API_UNAVAILABLE(macCatalyst);
+/// A color is read from the color type.
++ (NSArray<NSPasteboardType> *)readableTypesForPasteboard:(NSPasteboard *)pasteboard API_UNAVAILABLE(macCatalyst);
+/// A color is written as the color type.
+- (NSArray<NSPasteboardType> *)writableTypesForPasteboard:(NSPasteboard *)pasteboard API_UNAVAILABLE(macCatalyst);
+/// The color archived for the color type; nil for any other.
+- (nullable id)pasteboardPropertyListForType:(NSPasteboardType)type API_UNAVAILABLE(macCatalyst);
+@end
+
+/// A name for the color that assistive apps read out.
+@interface NSColor (NSColorNaming)
+/// A short description of the color: its lightness, and its hue or gray level, such as "dark red" or "very light gray".
+@property (readonly, copy) NSString *accessibilityName API_UNAVAILABLE(macCatalyst);
+@end
+
+/// Core Image colors of AppKit colors.
+@interface CIColor (NSAppKitAdditions)
+/// A Core Image color of the color's components in its color space; nil for a color with no components, such as a pattern.
+- (nullable instancetype)initWithColor:(NSColor *)color API_UNAVAILABLE(macCatalyst);
+@end
+
+/// Reading colors from NeXT-era archives.
+@interface NSCoder (NSAppKitColorExtensions)
+/// Reads a color archived by a NeXT program: a model byte, then 16-bit components, made into a device CMYK color; nil for an archive of no color.
+- (null_unspecified NSColor *)decodeNXColor API_DEPRECATED("", macos(10.0, 10.9)) API_UNAVAILABLE(macCatalyst);
+@end
+
 NS_ASSUME_NONNULL_END
