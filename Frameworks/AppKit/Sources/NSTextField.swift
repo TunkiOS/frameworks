@@ -17,6 +17,12 @@ extension NSTextField {
     private var fieldLineBreakStrategy: NSParagraphStyle.LineBreakStrategy = []
     private var fieldCompletion = true
     private var fieldCharacterPicker = false
+    private var fieldBorderShape = NSControl.BorderShape.automatic
+    private var fieldWritingTools = true
+    private var fieldWritingToolsAffordance = false
+    private var fieldPlaceholderCycle: [String] = []
+    private var fieldAttributedPlaceholderCycle: [NSAttributedString] = []
+    private var fieldNaturalAlignmentByDirection = false
 
     /// Makes an editable field with the frame.
     @objc(initWithFrame:) override init(frame frameRect: NSRect) {
@@ -114,7 +120,11 @@ extension NSTextField {
     /// The placeholder.
     @objc var placeholderString: String? {
         get { fieldCell?.placeholderString }
-        set { fieldCell?.placeholderString = newValue }
+        set {
+            // QUIRK: a field has one placeholder at a time: setting the plain one drops the attributed one, as on the system (macOS 27.0.1), pinned by TextKitMoreTests.
+            fieldCell?.placeholderAttributedString = nil
+            fieldCell?.placeholderString = newValue
+        }
     }
     /// The text color.
     @objc var textColor: NSColor? {
@@ -293,10 +303,44 @@ extension NSTextField {
 
     // MARK: Text settings
 
+    @objc var borderShape: NSControl.BorderShape { get { fieldBorderShape } set { fieldBorderShape = newValue } }
+    @objc var allowsWritingTools: Bool { get { fieldWritingTools } set { fieldWritingTools = newValue } }
+    @objc var allowsWritingToolsAffordance: Bool { get { fieldWritingToolsAffordance } set { fieldWritingToolsAffordance = newValue } }
+    @objc var resolvesNaturalAlignmentWithBaseWritingDirection: Bool { get { fieldNaturalAlignmentByDirection } set { fieldNaturalAlignmentByDirection = newValue } }
+
+    /// QUIRK: the list follows the placeholder string: the strings set while it is still their first, the placeholder alone once it is set
+    /// apart, and none when it is nil, as on the system (macOS 27.0.1), pinned by TextKitMoreTests.
+    @objc var placeholderStrings: [String] {
+        get {
+            guard let current = placeholderString else { return [] }
+            return fieldPlaceholderCycle.first == current ? fieldPlaceholderCycle : [current]
+        }
+        set {
+            fieldPlaceholderCycle = newValue
+            placeholderString = newValue.first
+        }
+    }
+
+    /// QUIRK: as with the strings, the list follows the attributed placeholder (macOS 27.0.1).
+    @objc var placeholderAttributedStrings: [NSAttributedString] {
+        get {
+            guard let current = placeholderAttributedString else { return [] }
+            return fieldAttributedPlaceholderCycle.first.map { $0.isEqual(to: current) } == true ? fieldAttributedPlaceholderCycle : [current]
+        }
+        set {
+            fieldAttributedPlaceholderCycle = newValue
+            placeholderAttributedString = newValue.first
+        }
+    }
+
     /// The cell's attributed placeholder.
     @objc var placeholderAttributedString: NSAttributedString? {
         get { fieldCell?.placeholderAttributedString }
-        set { fieldCell?.placeholderAttributedString = newValue }
+        set {
+            // QUIRK: and setting the attributed one drops the plain one.
+            fieldCell?.placeholderString = nil
+            fieldCell?.placeholderAttributedString = newValue
+        }
     }
     /// Whether the text may be tightened before truncating; kept for the program to read back.
     @objc var allowsDefaultTighteningForTruncation: Bool {
