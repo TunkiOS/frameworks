@@ -1,0 +1,5 @@
+module OpenGL {
+    umbrella "OpenGL"
+    export *
+    module * { export * }
+}
