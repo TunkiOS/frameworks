@@ -1,0 +1,5 @@
+module MatterSupport {
+    umbrella header "MatterSupport/MatterSupport.h"
+    export *
+    module * { export * }
+}
