@@ -14,6 +14,9 @@ extension QTMovieView {
     @nonobjc final var settings = MovieViewSettings()
     @nonobjc fileprivate final weak var storedDelegate: AnyObject?
     @nonobjc final var hold = MovieViewHold()
+    @nonobjc final let dragging = MovieViewDrag()
+    /// Those assistive programs were given.
+    @nonobjc final var accessElements: [ControllerPart: MovieControlElement] = [:]
     /// Who edits are undone for. The undo manager keeps it with each edit.
     @nonobjc final let undoTarget = NSObject()
 
@@ -37,6 +40,7 @@ extension QTMovieView {
             settings.fillColor = coder.decodeObject(of: NSColor.self, forKey: MovieViewKey.fillColor)
         }
         setMovie(coder.decodeObject(of: QTMovie.self, forKey: MovieViewKey.movie))
+        if settings.isEditable { editabilityChanged() }
     }
 
     @objc(encodeWithCoder:)
@@ -64,6 +68,7 @@ extension QTMovieView {
     func setMovie(_ movie: QTMovie?) {
         guard movie !== shown else { return }
         hold.stop()
+        dragging.grabbed = nil
         if let token { shown?.model.removeObserver(token) }
         (shown, token) = (movie, nil)
         controller = movie.map { MovieController(movie: $0.model, bar: bar) }
@@ -76,6 +81,7 @@ extension QTMovieView {
             }
         }
         needsDisplay = true
+        tellAccessOfLayout()
     }
 
     // MARK: How it is shown
@@ -114,6 +120,7 @@ extension QTMovieView {
     func setControllerVisible(_ controllerVisible: Bool) {
         settings.isControllerVisible = controllerVisible
         needsDisplay = true
+        tellAccessOfLayout()
     }
 
     /// Where the controller bar is: along the bottom. Empty when it is hidden.
@@ -135,7 +142,8 @@ extension QTMovieView {
     func isBackButtonVisible() -> Bool { settings.buttons.contains(.back) }
     func setBackButtonVisible(_ state: Bool) { setButton(.back, visible: state) }
 
-    /// Whether the button for programs that drove QuickTime's controller is shown. It does nothing.
+    /// Whether the custom button is shown. It does nothing: programs heard of its clicks from
+    /// QuickTime's own controller, which 64-bit ones never had.
     func isCustomButtonVisible() -> Bool { settings.buttons.contains(.custom) }
     func setCustomButtonVisible(_ state: Bool) { setButton(.custom, visible: state) }
 
@@ -186,10 +194,15 @@ extension QTMovieView {
 
     // MARK: Editing
 
-    /// Whether the user can edit the movie here. The movie has to be editable too.
+    /// Whether the user can edit the movie here, which has to be editable too, and drop
+    /// movies on the view.
     func isEditable() -> Bool { settings.isEditable }
 
-    func setEditable(_ editable: Bool) { settings.isEditable = editable }
+    func setEditable(_ editable: Bool) {
+        guard editable != settings.isEditable else { return }
+        settings.isEditable = editable
+        editabilityChanged()
+    }
 
     /// Takes the selection, or the picture showing when there is none, out of the movie and
     /// puts it on the pasteboard.
@@ -268,6 +281,39 @@ extension QTMovieView {
 
     public override func keyDown(with event: NSEvent) { if !pressKey(event) { super.keyDown(with: event) } }
 
+    // MARK: Dragging
+
+    /// Takes a movie dropped on the view, when the view can be edited. It is shown in place of
+    /// the one there, or dropped on the line of the bar it is put into that one.
+    public override func draggingEntered(_ sender: any NSDraggingInfo) -> NSDragOperation { enter(sender) }
+
+    public override func draggingUpdated(_ sender: any NSDraggingInfo) -> NSDragOperation { update(sender) }
+
+    public override func draggingExited(_ sender: (any NSDraggingInfo)?) { endDrag() }
+
+    public override func draggingEnded(_ sender: any NSDraggingInfo) { endDrag() }
+
+    public override func prepareForDragOperation(_ sender: any NSDraggingInfo) -> Bool { !update(sender).isEmpty }
+
+    public override func performDragOperation(_ sender: any NSDraggingInfo) -> Bool { take(sender) }
+
+    // MARK: Accessibility
+
+    /// The view is a group of the bar's parts, under the movie's name.
+    public override func isAccessibilityElement() -> Bool { true }
+
+    public override func accessibilityRole() -> NSAccessibility.Role? { .group }
+
+    public override func accessibilityLabel() -> String? {
+        super.accessibilityLabel() ?? shown?.attribute(forKey: QTMovieDisplayNameAttribute) as? String
+    }
+
+    public override func accessibilityChildren() -> [Any]? { (super.accessibilityChildren() ?? []) + controlElements }
+
+    public override func accessibilityHitTest(_ point: NSPoint) -> Any? { controlElement(at: point) ?? super.accessibilityHitTest(point) }
+
+    // MARK: Menus and bindings
+
     /// The delegate's menu, when it gives one, or the view's own, or one with the editing commands.
     public override func menu(for event: NSEvent) -> NSMenu? {
         if let delegate = responder(to: #selector(NSObject.menu(forEventDelegate:))) { return delegate.menu(forEventDelegate: event) }
@@ -337,6 +383,7 @@ extension QTMovieView {
     @nonobjc fileprivate final func barChanged() {
         controller?.bar = bar
         needsDisplay = true
+        tellAccessOfLayout()
     }
 
     @nonobjc fileprivate final func setButton(_ button: ControllerButtons, visible: Bool) {
@@ -355,5 +402,6 @@ extension QTMovieView {
         case .pictureChanged, .naturalSizeChanged, .loadStateChanged: needsDisplay = true
         default: setNeedsDisplay(movieControllerBounds())
         }
+        tellAccess(of: event)
     }
 }
