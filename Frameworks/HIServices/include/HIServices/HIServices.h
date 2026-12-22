@@ -1,0 +1,12 @@
+#pragma once
+#include <os/availability.h>
+#include <TargetConditionals.h>
+#include <CoreServices/CoreServices.h>
+#include <HIServices/HIShape.h>
+#include <HIServices/Icons.h>
+#include <HIServices/InternetConfig.h>
+#include <HIServices/Processes.h>
+#include <HIServices/Pasteboard.h>
+#include <HIServices/TranslationServices.h>
+#include <HIServices/Accessibility.h>
+#include <HIServices/UniversalAccess.h>

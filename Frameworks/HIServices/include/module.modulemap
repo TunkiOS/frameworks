@@ -1,0 +1,5 @@
+module HIServices {
+    umbrella header "HIServices/HIServices.h"
+    export *
+    module * { export * }
+}
