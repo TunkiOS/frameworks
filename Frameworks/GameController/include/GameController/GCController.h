@@ -7,7 +7,10 @@
 #import <GameController/GCPhysicalInputProfile.h>
 #import <GameController/GCControllerElement.h>
 #import <GameController/GCColor.h>
+#import <TargetConditionals.h>
+#if TARGET_OS_OSX || TARGET_OS_MACCATALYST
 #import <IOKit/hid/IOHIDBase.h>
+#endif
 
 @class GCMotion;
 @class CHHapticEngine;
@@ -54,7 +57,9 @@ API_AVAILABLE(macos(10.9), ios(7.0), tvos(9.0))
 @property (readonly, nonatomic, strong, nullable) GCMotion *motion API_AVAILABLE(ios(8.0), macos(10.10), tvos(9.0));
 @property (readonly, retain, nonatomic, nullable) GCDeviceLight *light API_AVAILABLE(ios(14.0), macos(11.0), tvos(14.0));
 @property (readonly, retain, nonatomic, nullable) GCDeviceHaptics *haptics API_AVAILABLE(ios(14.0), macos(11.0), tvos(14.0));
+#if TARGET_OS_OSX || TARGET_OS_MACCATALYST
 + (BOOL)supportsHIDDevice:(nonnull IOHIDDeviceRef)device API_AVAILABLE(macos(11.0)) API_UNAVAILABLE(ios, tvos);
+#endif
 @end
 
 @interface GCController(Snapshot)
