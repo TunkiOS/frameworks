@@ -1,0 +1,5 @@
+module SharedWithYou {
+    umbrella header "SharedWithYou/SharedWithYou.h"
+    export *
+    module * { export * }
+}
