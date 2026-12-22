@@ -195,4 +195,7 @@ NS_SWIFT_UI_ACTOR
 + (nullable NSFont *)fontWithName:(NSString *)fontName matrix:(const CGFloat *)fontMatrix;
 @end
 
+/// Writes each glyph as a native-order 16-bit value, then a zero one, and returns the bytes written; other packings are no longer supported and write nothing.
+extern NSInteger NSConvertGlyphsToPackedGlyphs(NSGlyph *glBuf, NSInteger count, NSMultibyteGlyphPacking packing, char *packedGlyphs) API_DEPRECATED("", macos(10.0,10.13)) API_UNAVAILABLE(macCatalyst);
+
 NS_ASSUME_NONNULL_END
