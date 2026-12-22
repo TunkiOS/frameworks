@@ -26,9 +26,13 @@ public final class OpenedMovie: @unchecked Sendable {
     fileprivate let reader: MediaReader?
     fileprivate let size: Int64
 
+    /// How long a still image shows, as nothing says how long that is to be.
+    static let stillDuration = MediaTime(value: 600, timescale: 600)
+
     /// Opens a movie, or anything else the engine reads that has pictures or sound.
     public init(_ location: MovieLocation) throws {
-        let bytes: (any ByteSource)?
+        EngineLog.quiet()
+        let bytes: (any ByteSource)?, source: MediaSource
         switch location {
         case .file(let path, let offset):
             guard let file = OpenFile(path: path, offset: offset) else { throw MovieError.unreadable }
@@ -40,6 +44,7 @@ public final class OpenedMovie: @unchecked Sendable {
         case .url(let url):
             (bytes, source) = (nil, .url(url.absoluteString))
         }
+        self.source = source.showing(for: Self.stillDuration)
         size = bytes?.count ?? 0
         atoms = bytes.flatMap(MovieAtoms.init)
         if let atoms, atoms.tracks.isEmpty {
@@ -47,9 +52,9 @@ public final class OpenedMovie: @unchecked Sendable {
             reader = nil
             return
         }
-        guard let reader = try? MediaReader(source: source) else { throw bytes == nil ? MovieError.unreadable : .notAMovie }
+        guard let reader = try? MediaReader(source: self.source) else { throw bytes == nil ? MovieError.unreadable : .notAMovie }
         guard reader.tracks.contains(where: { !$0.disposition.contains(.attachedPicture) }) else { throw MovieError.notAMovie }
-        // The engine reads a still image too, as video that lasts no time.
+        // A file with something the engine can read, but none of it that lasts.
         guard bytes == nil || atoms != nil || reader.tracks.contains(where: {
             // Some containers, as Matroska, only say how long all of it is.
             let length = $0.duration.isNumeric ? $0.duration : reader.duration
@@ -146,7 +151,7 @@ extension Movie {
         )
         // A sound track's volume in a file from elsewhere than QuickTime's may be zero.
         (made.format, made.tags, made.sampleCountInSource, made.frameRate) = (track.format, track.tags, track.sampleCount, track.frameRate)
-        made.displayName = MovieMetadata.text(made.metadata, "title")
+        made.displayName = MovieMetadata.text(made.metadata, "title") ?? made.tags.first { $0.key == "name" }?.text
         if case .video(let video) = track.format, video.pixelAspectRatio.vertical > 0, video.pixelAspectRatio.horizontal > 0 {
             made.pixelAspect = Double(video.pixelAspectRatio.horizontal) / Double(video.pixelAspectRatio.vertical)
         }
@@ -154,7 +159,7 @@ extension Movie {
             (made.creation, made.modification) = (header.creation, header.modification)
             (made.mediaCreation, made.mediaModification) = (header.mediaCreation, header.mediaModification)
             (made.usage, made.storedLayer, made.alternateGroup, made.quality) = (header.usage, header.layer, header.alternateGroup, header.quality)
-            (made.matrix, made.apertures, made.clean, made.proRes) = (header.matrix, header.apertures, header.clean, header.proRes)
+            (made.matrix, made.apertures, made.clean) = (header.matrix, header.apertures, header.clean)
             made.size = MovieSize(width: header.width, height: header.height)
             if let aspect = header.pixelAspect { made.pixelAspect = aspect }
         } else {
