@@ -2,126 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-NS_SWIFT_NAME(UIImage.Configuration) @interface UIImageConfiguration : NSObject <NSCopying, NSSecureCoding>
-@property (nonatomic, readonly) NSLocale *locale;
-@property (nonatomic, readonly) UITraitCollection *traitCollection;
-+ (id)configurationWithLocale:(id)a0;
-+ (id)configurationWithTraitCollection:(id)a0;
-- (id)configurationByApplyingConfiguration:(id)a0;
-- (id)configurationWithLocale:(id)a0;
-- (id)configurationWithTraitCollection:(id)a0;
-@end
-
-@interface UIImagePickerController : UINavigationController <NSCoding>
-@property (nonatomic) BOOL allowsEditing;
-@property (nonatomic) BOOL allowsImageEditing;
-@property (nonatomic) NSInteger cameraCaptureMode;
-@property (nonatomic) NSInteger cameraDevice;
-@property (nonatomic) NSInteger cameraFlashMode;
-@property (nonatomic, strong) UIView *cameraOverlayView;
-@property (nonatomic) CGAffineTransform cameraViewTransform;
-@property (nonatomic, weak) id<UINavigationControllerDelegate, UIImagePickerControllerDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (nonatomic) NSInteger imageExportPreset;
-@property (copy, nonatomic) NSArray *mediaTypes;
-@property (nonatomic) BOOL showsCameraControls;
-@property (nonatomic) NSInteger sourceType;
-@property (copy, nonatomic) NSString *videoExportPreset;
-@property (nonatomic) double videoMaximumDuration;
-@property (nonatomic) NSInteger videoQuality;
-+ (id)availableCaptureModesForCameraDevice:(NSInteger)a0;
-+ (id)availableMediaTypesForSourceType:(NSInteger)a0;
-+ (BOOL)isCameraDeviceAvailable:(NSInteger)a0;
-+ (BOOL)isFlashAvailableForCameraDevice:(NSInteger)a0;
-+ (BOOL)isSourceTypeAvailable:(NSInteger)a0;
-- (BOOL)startVideoCapture;
-- (void)stopVideoCapture;
-- (void)takePicture;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UIImageReader : NSObject
-@property (class, readonly, strong) UIImageReader *defaultReader;
-@property (copy, nonatomic, readonly) UIImageReaderConfiguration *configuration;
-+ (id)readerWithConfiguration:(id)a0;
-- (id)imageWithContentsOfFileURL:(id)a0;
-- (void)imageWithContentsOfFileURL:(id)a0 completion:(void (^)(void))a1;
-- (id)imageWithData:(id)a0;
-- (void)imageWithData:(id)a0 completion:(void (^)(void))a1;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UIImageReaderConfiguration : NSObject <NSCopying>
-@property (assign, nonatomic, readwrite) double pixelsPerInch;
-@property (assign, nonatomic, readwrite) CGSize preferredThumbnailSize;
-@property (assign, nonatomic, readwrite) BOOL prefersHighDynamicRange;
-@property (assign, nonatomic, readwrite) BOOL preparesImagesForDisplay;
-@end
-
-NS_SWIFT_NAME(UIImage.SymbolConfiguration) @interface UIImageSymbolConfiguration : UIImageConfiguration
-@property (class, nonatomic, readonly) UIImageSymbolConfiguration *unspecifiedConfiguration;
-+ (id)configurationPreferringMonochrome NS_SWIFT_NAME(preferringMonochrome());
-+ (id)configurationPreferringMulticolor NS_SWIFT_NAME(preferringMulticolor());
-+ (id)configurationWithColorRenderingMode:(NSInteger)a0 NS_SWIFT_NAME(init(colorRenderingMode:));
-+ (id)configurationWithFont:(id)a0;
-+ (id)configurationWithFont:(id)a0 scale:(NSInteger)a1;
-+ (id)configurationWithHierarchicalColor:(id)a0;
-+ (id)configurationWithPaletteColors:(id)a0;
-+ (id)configurationWithPointSize:(double)a0;
-+ (id)configurationWithPointSize:(double)a0 weight:(NSInteger)a1;
-+ (id)configurationWithPointSize:(double)a0 weight:(NSInteger)a1 scale:(NSInteger)a2;
-+ (id)configurationWithScale:(NSInteger)a0;
-+ (id)configurationWithTextStyle:(id)a0;
-+ (id)configurationWithTextStyle:(id)a0 scale:(NSInteger)a1;
-+ (id)configurationWithVariableValueMode:(NSInteger)a0 NS_SWIFT_NAME(init(variableValueMode:));
-+ (id)configurationWithWeight:(NSInteger)a0;
-- (id)configurationWithoutPointSizeAndWeight;
-- (id)configurationWithoutScale;
-- (id)configurationWithoutTextStyle;
-- (id)configurationWithoutWeight;
-- (BOOL)isEqualToConfiguration:(id)a0;
-@end
-
-@interface UIImageView : UIView <UIAccessibilityContentSizeCategoryImageAdjusting>
-@property (nonatomic, readonly, getter=isAnimating) BOOL animating;
-@property (nonatomic) double animationDuration;
-@property (copy, nonatomic) NSArray *animationImages;
-@property (nonatomic) NSInteger animationRepeatCount;
-@property (nonatomic, getter=isHighlighted) BOOL highlighted;
-@property (copy, nonatomic) NSArray *highlightedAnimationImages;
-@property (nonatomic, strong) UIImage *highlightedImage;
-@property (nonatomic, strong) UIImage *image;
-@property (assign, nonatomic, readonly) NSInteger imageDynamicRange;
-@property (assign, nonatomic, readwrite) NSInteger preferredImageDynamicRange;
-@property (nonatomic, strong) UIImageSymbolConfiguration *preferredSymbolConfiguration;
-@property (nonatomic, strong) UIColor *tintColor;
-@property (nonatomic, getter=isUserInteractionEnabled) BOOL userInteractionEnabled;
-- (void)addSymbolEffect:(id)a0 NS_REFINED_FOR_SWIFT;
-- (void)addSymbolEffect:(id)a0 options:(id)a1 NS_REFINED_FOR_SWIFT;
-- (void)addSymbolEffect:(id)a0 options:(id)a1 animated:(BOOL)a2 NS_REFINED_FOR_SWIFT;
-- (void)addSymbolEffect:(id)a0 options:(id)a1 animated:(BOOL)a2 completion:(void (^)(void))a3 NS_REFINED_FOR_SWIFT;
-- (id)initWithImage:(id)a0;
-- (id)initWithImage:(id)a0 highlightedImage:(id)a1;
-- (void)removeAllSymbolEffects NS_REFINED_FOR_SWIFT;
-- (void)removeAllSymbolEffectsWithOptions:(id)a0 NS_REFINED_FOR_SWIFT;
-- (void)removeAllSymbolEffectsWithOptions:(id)a0 animated:(BOOL)a1 NS_REFINED_FOR_SWIFT;
-- (void)removeSymbolEffectOfType:(id)a0 NS_REFINED_FOR_SWIFT;
-- (void)removeSymbolEffectOfType:(id)a0 options:(id)a1 NS_REFINED_FOR_SWIFT;
-- (void)removeSymbolEffectOfType:(id)a0 options:(id)a1 animated:(BOOL)a2 NS_REFINED_FOR_SWIFT;
-- (void)removeSymbolEffectOfType:(id)a0 options:(id)a1 animated:(BOOL)a2 completion:(void (^)(void))a3 NS_REFINED_FOR_SWIFT;
-- (void)setSymbolImage:(id)a0 withContentTransition:(id)a1 NS_REFINED_FOR_SWIFT;
-- (void)setSymbolImage:(id)a0 withContentTransition:(id)a1 options:(id)a2 NS_REFINED_FOR_SWIFT;
-- (void)setSymbolImage:(id)a0 withContentTransition:(id)a1 options:(id)a2 completion:(void (^)(void))a3 NS_REFINED_FOR_SWIFT;
-- (void)startAnimating;
-- (void)stopAnimating;
-@end
-
-@interface UIImpactFeedbackGenerator : UIFeedbackGenerator
-+ (id)feedbackGeneratorWithStyle:(NSInteger)a0 forView:(id)a1 NS_SWIFT_NAME(init(style:view:));
-- (void)impactOccurred;
-- (void)impactOccurredAtLocation:(CGPoint)a0 NS_SWIFT_NAME(impactOccurred(at:));
-- (void)impactOccurredWithIntensity:(double)a0 NS_SWIFT_NAME(impactOccurred(intensity:));
-- (void)impactOccurredWithIntensity:(double)a0 atLocation:(CGPoint)a1 NS_SWIFT_NAME(impactOccurred(intensity:at:));
-- (id)initWithStyle:(NSInteger)a0;
-@end
-
 NS_REFINED_FOR_SWIFT @interface UIIndirectScribbleInteraction : NSObject <UIInteraction>
 @property (nonatomic, readonly, weak) id<UIIndirectScribbleInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (nonatomic, readonly, getter=isHandlingWriting) BOOL handlingWriting;
@@ -242,6 +122,10 @@ NS_REFINED_FOR_SWIFT @interface UIIndirectScribbleInteraction : NSObject <UIInte
 @property (nonatomic, readonly, weak) id<UILargeContentViewerInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (nonatomic, readonly, strong) UIGestureRecognizer *gestureRecognizerForExclusionRelationship;
 - (id)initWithDelegate:(id)a0;
+@end
+
+@interface UILayoutGuide (UIKitDeclared) <UIPopoverPresentationControllerSourceItem>
+- (CGRect)frameInView:(id)a0;
 @end
 
 @interface UILexicon : NSObject <NSCopying>
@@ -704,4 +588,60 @@ NS_REFINED_FOR_SWIFT @interface UIOverlayArrangementViewProperties : NSObject <N
 @property (assign, nonatomic) float currentProgress;
 @property (nonatomic, weak) id<UIPageControlProgressDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (assign, nonatomic, readonly, getter=isProgressVisible) BOOL progressVisible;
+@end
+
+@interface UIPageControlTimerProgress : UIPageControlProgress
+@property (nonatomic, weak) id<UIPageControlTimerProgressDelegate> delegate NS_SWIFT_NAME(delegate);
+@property (assign, nonatomic) double preferredDuration;
+@property (assign, nonatomic) BOOL resetsToInitialPageAfterEnd;
+@property (assign, nonatomic, readonly, getter=isRunning) BOOL running;
+- (double)durationForPage:(NSInteger)a0;
+- (id)initWithPreferredDuration:(double)a0;
+- (void)pauseTimer;
+- (void)resumeTimer;
+- (void)setDuration:(double)a0 forPage:(NSInteger)a1;
+@end
+
+@interface UIPageViewController : UIViewController
+@property (nonatomic, weak) id<UIPageViewControllerDataSource> dataSource NS_SWIFT_NAME(dataSource);
+@property (nonatomic, weak) id<UIPageViewControllerDelegate> delegate NS_SWIFT_NAME(delegate);
+@property (nonatomic, getter=isDoubleSided) BOOL doubleSided;
+@property (nonatomic, readonly) NSArray *gestureRecognizers;
+@property (nonatomic, readonly) NSInteger navigationOrientation;
+@property (nonatomic, readonly) NSInteger spineLocation;
+@property (nonatomic, readonly) NSInteger transitionStyle;
+@property (nonatomic, readonly) NSArray *viewControllers;
+- (id)initWithCoder:(NSCoder *)a0;
+- (id)initWithTransitionStyle:(NSInteger)a0 navigationOrientation:(NSInteger)a1 options:(id)a2;
+- (void)setViewControllers:(id)a0 direction:(NSInteger)a1 animated:(BOOL)a2 completion:(void (^)(void))a3;
+@end
+
+@interface UIPanGestureRecognizer (UIKitDeclared)
+@property (nonatomic) NSInteger allowedScrollTypesMask;
+@end
+
+@interface UIPasteConfiguration : NSObject <NSCopying, NSSecureCoding>
+@property (copy, nonatomic) NSArray *acceptableTypeIdentifiers;
+- (void)addAcceptableTypeIdentifiers:(id)a0;
+- (void)addTypeIdentifiersForAcceptingClass:(Class)a0 NS_SWIFT_NAME(addTypeIdentifiers(forAccepting:));
+- (id)init;
+- (id)initWithAcceptableTypeIdentifiers:(id)a0;
+- (id)initWithTypeIdentifiersForAcceptingClass:(Class)a0 NS_SWIFT_NAME(init(forAccepting:));
+@end
+
+@interface UIPasteControl : UIControl
+@property (nonatomic, readonly) UIPasteControlConfiguration *configuration;
+@property (nonatomic, weak) id<UIPasteConfigurationSupporting> target NS_SWIFT_NAME(target);
+- (id)initWithCoder:(NSCoder *)a0;
+- (id)initWithConfiguration:(id)a0;
+- (id)initWithFrame:(CGRect)a0;
+@end
+
+NS_SWIFT_NAME(UIPasteControl.Configuration) @interface UIPasteControlConfiguration : NSObject <NSSecureCoding>
+@property (nonatomic, strong) UIColor *baseBackgroundColor;
+@property (nonatomic, strong) UIColor *baseForegroundColor;
+@property (assign, nonatomic) double cornerRadius;
+@property (assign, nonatomic) NSInteger cornerStyle NS_REFINED_FOR_SWIFT;
+@property (assign, nonatomic) NSUInteger displayMode;
+@property (assign, nonatomic) NSUInteger imagePlacement;
 @end
