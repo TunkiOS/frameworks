@@ -11,9 +11,6 @@ private final class Recorded: CaptureRecorderDelegate, @unchecked Sendable {
     private let lock = NSLock()
     private var stored: [String] = []
     private var finished: Set<String> = []
-    private var stopped: [any Error] = []
-    /// What caused the errors.
-    var causes: [any Error] { lock.withLock { stopped } }
     var told: [String] { lock.withLock { stored } }
     /// Told of each sample, by the thirtieth it starts at and whether it is a picture.
     var received: ((Int, Bool) -> Void)?
@@ -58,7 +55,6 @@ private final class Recorded: CaptureRecorderDelegate, @unchecked Sendable {
 
     private func tell(_ what: String, _ file: URL, _ error: CaptureError?) {
         let name = file.deletingPathExtension().lastPathComponent
-        if let cause = error?.cause { lock.withLock { stopped.append(cause) } }
         lock.withLock { stored.append(what + " " + name + (error.map { " \($0.code)" } ?? "")) }
     }
 
@@ -138,6 +134,7 @@ private func frames(_ movie: Movie) -> Double { (movie.duration.seconds ?? 0) * 
             let movie = try it.movie("a")
             #expect(it.told == ["willStart a", "didStart a", "willFinish a", "didFinish a"])
             #expect(movie.tracks.map(\.mediaType).sorted() == ["soun", "vide"] && movie.naturalSize == MovieSize(width: 64, height: 48))
+            #expect(movie.tracks.first { $0.isVideo }?.codec == "2vuy")
             #expect(abs(frames(movie) - 45) < 0.1 && movie.tracks.first { $0.isVideo }?.sampleCount == 45)
             #expect(try isNear(movie, [(0, Sample.green), (14, Sample.green), (15, Sample.blue), (30, Sample.red), (44, Sample.red)]))
             // The tone is all there, unchanged.
@@ -167,7 +164,7 @@ private func frames(_ movie: Movie) -> Double { (movie.duration.seconds ?? 0) * 
         }
     }
 
-    /// Animation is what is written, or nothing where the engine can't write it.
+    /// Animation keeps every pixel as it is.
     @Test func animation() throws {
         try Sample.inFolder { folder in
             let it = try Recorded([TestDevice.picture], in: folder)
@@ -175,13 +172,10 @@ private func frames(_ movie: Movie) -> Double { (movie.duration.seconds ?? 0) * 
             it.record("a")
             it.rig.run(0..<45)
             it.record(nil)
-            it.wait(for: "a")
-            if it.told.contains("didFinish a") {
-                #expect(try it.movie("a").tracks.map(\.codec) == ["rle "])
-            } else {
-                #expect(it.told == ["willStart a", "must a unknown", "willFinish a unknown", "failed a unknown"])
-                #expect(it.causes.contains { $0 as? MovieError == .noCodec } && it.recorder.file == nil)
-            }
+            let movie = try it.movie("a")
+            #expect(it.told == ["willStart a", "didStart a", "willFinish a", "didFinish a"])
+            #expect(movie.tracks.map(\.codec) == ["rle "] && abs(frames(movie) - 45) < 0.1)
+            #expect(try isNear(movie, [(5, Sample.red), (20, Sample.green), (40, Sample.blue)]))
         }
     }
 
