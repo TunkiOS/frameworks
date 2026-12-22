@@ -5,7 +5,11 @@
 #import <CoreGraphics/CoreGraphics.h>
 #import <GameKit/GKGameCenterViewController.h>
 
+#if TARGET_OS_OSX
 @class NSWindow;
+#else
+@class UIWindow;
+#endif
 @class GKGameActivity;
 
 #ifdef __cplusplus
@@ -31,8 +35,12 @@ API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0))
 @property (readonly, nonatomic) BOOL isPresentingGameCenter;
 @property (assign, nonatomic) BOOL showHighlights API_DEPRECATED("No longer supported.", ios(14.0, 26.0), macos(11.0, 26.0), tvos(14.0, 26.0), visionos(1.0, 26.0));
 @property (assign, nonatomic) GKAccessPointLocation location;
+#if TARGET_OS_OSX
 @property (readonly, nonatomic) NSRect frameInScreenCoordinates;
 @property (nonatomic, weak, nullable) NSWindow *parentWindow;
+#else
+@property (nonatomic, weak, nullable) UIWindow *parentWindow;
+#endif
 - (void)triggerAccessPointWithHandler:(nonnull void (^)(void))handler __attribute__((swift_name("trigger(handler:)")));
 - (void)triggerAccessPointWithState:(GKGameCenterViewControllerState)state handler:(nonnull void (^)(void))handler __attribute__((swift_name("trigger(state:handler:)")));
 - (void)triggerAccessPointWithAchievementID:(nonnull NSString *)achievementID handler:(void (^ _Nullable)(void))handler __attribute__((swift_name("trigger(achievementID:handler:)"))) API_AVAILABLE(ios(18.0), macos(15.0), tvos(18.0), visionos(2.0)) API_UNAVAILABLE(watchos);
