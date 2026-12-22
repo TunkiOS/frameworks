@@ -2,10 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-NS_SWIFT_NAME(UIDeferredMenuElement.Provider) @interface UIDeferredMenuElementProvider : NSObject
-+ (id)providerWithElementProvider:(void (^)(void))a0 NS_SWIFT_NAME(init(_:));
-@end
-
 @interface UIDevice : NSObject
 @property (class, nonatomic, readonly) UIDevice *currentDevice;
 @property (nonatomic, readonly) float batteryLevel;
@@ -606,4 +602,8 @@ NS_SWIFT_NAME(UIFontPickerViewController.Configuration) @interface UIFontPickerV
 
 NS_SWIFT_NAME(UIHingeInteraction.Update) @interface UIHingeInteractionUpdate : NSObject <NSCopying>
 @property (copy, nonatomic, readonly) UIHinge *hinge;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UIHoverAutomaticEffect : NSObject <UIHoverEffect>
++ (id)effect;
 @end
