@@ -167,6 +167,7 @@ SCNX_CODING
     geometry->_geometrySources = [sources copy];
     geometry->_geometryElements = [elements copy];
     geometry->_geometrySourceChannels = [channels copy];
+    geometry.materials = @[[SCNMaterial material]];
     return geometry;
 }
 SCNX_ANIMATABLE
