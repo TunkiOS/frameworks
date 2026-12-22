@@ -59,4 +59,9 @@ extension NSCustomImageRep {
         return true
     }
 }
+
+/// Whether the block draws in a flipped context, for the Objective-C parts that copy a representation.
+extension NSCustomImageRep {
+    @objc(_appKitDrawsFlipped) var _appKitDrawsFlipped: Bool { custom.flipped }
+}
 #endif
