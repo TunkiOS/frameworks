@@ -7,6 +7,13 @@ import Foundation
 // makes an item like its prototype for each content object and tiles their
 // views in rows of equal cells. A click selects the item under it.
 
+/// A supplementary view shown by a collection view: its kind, where it is, and the view.
+struct CollectionSupplementary {
+    var kind: String
+    var path: IndexPath
+    var view: NSView
+}
+
 /// A collection view's items, selection and settings.
 final class CollectionState {
     weak var dataSource: AnyObject?
@@ -28,12 +35,17 @@ final class CollectionState {
     var itemClasses: [String: AnyClass] = [:]
     var itemNibs: [String: NSNib] = [:]
     var supplementaryClasses: [String: AnyClass] = [:]
+    var supplementaryNibs: [String: NSNib] = [:]
+    var supplementaries: [CollectionSupplementary] = []
+    weak var prefetchDataSource: AnyObject?
     var laying = false
 }
 
 @objc @implementation
 extension NSCollectionView {
     private final var collection = CollectionState()
+    private final var localDragMask = NSDragOperation.every
+    private final var externalDragMask = NSDragOperation()
 
     /// Items run down from the top.
     @objc(flipped) public override var isFlipped: Bool { @objc(isFlipped) get { true } }
@@ -212,10 +224,24 @@ extension NSCollectionView {
         fatalError("unreachable")
     }
 
-    /// A supplementary view of the registered class.
+    /// Registers the nib supplementary views of a kind are loaded from; a nib replaces a class registered for the same kind and identifier.
+    @objc(registerNib:forSupplementaryViewOfKind:withIdentifier:) func register(_ nib: NSNib?, forSupplementaryViewOfKind kind: NSCollectionView.SupplementaryElementKind, withIdentifier identifier: NSUserInterfaceItemIdentifier) {
+        let key = kind + "\u{0}" + identifier.rawValue
+        collection.supplementaryNibs[key] = nib
+        if nib != nil { collection.supplementaryClasses[key] = nil }
+    }
+
+    /// A supplementary view of the registered class, or the first view of the registered nib.
     @objc(makeSupplementaryViewOfKind:withIdentifier:forIndexPath:) func makeSupplementaryView(ofKind elementKind: NSCollectionView.SupplementaryElementKind, withIdentifier identifier: NSUserInterfaceItemIdentifier, for indexPath: IndexPath) -> NSView {
-        if let cls = collection.supplementaryClasses[elementKind + "\u{0}" + identifier.rawValue] as? NSView.Type {
+        let key = elementKind + "\u{0}" + identifier.rawValue
+        if let cls = collection.supplementaryClasses[key] as? NSView.Type {
             return cls.init(frame: .zero)
+        }
+        if let nib = collection.supplementaryNibs[key] {
+            var objects: NSArray?
+            if nib.instantiate(withOwner: nil, topLevelObjects: &objects), let view = objects?.compactMap({ $0 as? NSView }).first {
+                return view
+            }
         }
         NSException(name: .internalInconsistencyException, reason: "no view class is registered for the kind \(elementKind) and identifier \(identifier.rawValue)").raise()
         fatalError("unreachable")
@@ -238,6 +264,108 @@ extension NSCollectionView {
     /// The index path of the item under a point.
     @objc(indexPathForItemAtPoint:) func indexPathForItem(at point: NSPoint) -> IndexPath? {
         hitItem(at: point).map { collection.paths[$0] }
+    }
+
+    /// The supplementary view of a kind at an index path, while it is shown.
+    @objc(supplementaryViewForElementKind:atIndexPath:) func supplementaryView(forElementKind elementKind: NSCollectionView.SupplementaryElementKind, at indexPath: IndexPath) -> (NSView & NSCollectionViewElement)? {
+        guard let view = collection.supplementaries.first(where: { $0.kind == elementKind && $0.path == indexPath })?.view else { return nil }
+        return unsafeBitCast(view, to: (NSView & NSCollectionViewElement).self)
+    }
+    /// The supplementary views of a kind that are shown.
+    @objc(visibleSupplementaryViewsOfKind:) func visibleSupplementaryViews(ofKind elementKind: NSCollectionView.SupplementaryElementKind) -> [NSView & NSCollectionViewElement] {
+        collection.supplementaries.filter { $0.kind == elementKind }.map { unsafeBitCast($0.view, to: (NSView & NSCollectionViewElement).self) }
+    }
+    /// The index paths of the supplementary views of a kind that are shown.
+    @objc(indexPathsForVisibleSupplementaryElementsOfKind:) func indexPathsForVisibleSupplementaryElements(ofKind elementKind: NSCollectionView.SupplementaryElementKind) -> Set<IndexPath> {
+        Set(collection.supplementaries.filter { $0.kind == elementKind }.map(\.path))
+    }
+
+    /// The object told which items will be wanted soon. Every item is made when the data is loaded, so it is kept but never asked.
+    @objc weak var prefetchDataSource: NSCollectionViewPrefetching? {
+        get { collection.prefetchDataSource.map { unsafeBitCast($0, to: NSCollectionViewPrefetching.self) } }
+        set { collection.prefetchDataSource = newValue }
+    }
+
+    /// Whether the view is its window's first responder.
+    @objc(firstResponder) var isFirstResponder: Bool {
+        @objc(isFirstResponder) get { window?.firstResponder === self }
+    }
+
+    /// Collapses the section whose supplementary view holds the sender, or expands it when it is collapsed, if the layout is a flow layout.
+    @objc(toggleSectionCollapse:) func toggleSectionCollapse(_ sender: Any) {
+        guard let flow = collection.layout as? NSCollectionViewFlowLayout, var view = sender as? NSView else { return }
+        while true {
+            if let shown = collection.supplementaries.first(where: { $0.view === view }), let section = shown.path.first {
+                if flow.section(atIndexIsCollapsed: UInt(section)) {
+                    flow.expandSection(at: UInt(section))
+                } else {
+                    flow.collapseSection(at: UInt(section))
+                }
+                return
+            }
+            guard let parent = view.superview, parent !== self else { return }
+            view = parent
+        }
+    }
+
+    /// Scrolls the enclosing clip view to the rectangle that holds the items, by the position: to its top or bottom edge with a margin, to its middle, or only as far as it takes to show it.
+    /// QUIRK: an item scrolled to the top or bottom keeps 8 points of margin from the edge, and the scroll stops at the ends of the content; observed on macOS 27.0.1 through NSCollectionView.scrollToItems(at:scrollPosition:), pinned by CollectionLayoutTests.
+    @objc(scrollToItemsAtIndexPaths:scrollPosition:) func scrollToItems(at indexPaths: Set<IndexPath>, scrollPosition: NSCollectionView.ScrollPosition) {
+        guard let clip = superview as? NSClipView, !scrollPosition.isEmpty else { return }
+        let frames = indexPaths.compactMap { path -> NSRect? in
+            if let attributes = layoutAttributesForItem(at: path) { return attributes.frame }
+            return item(at: path).map { loadedView(of: $0).frame }
+        }
+        guard let first = frames.first else { return }
+        let target = frames.dropFirst().reduce(first) { $0.union($1) }
+        let visible = clip.bounds
+        let margin: CGFloat = 8
+        var origin = visible.origin
+        if scrollPosition.contains(.top) {
+            origin.y = target.minY - margin
+        } else if scrollPosition.contains(.bottom) {
+            origin.y = target.maxY + margin - visible.height
+        } else if scrollPosition.contains(.centeredVertically) {
+            origin.y = target.midY - visible.height / 2
+        } else if scrollPosition.contains(.nearestHorizontalEdge) || scrollPosition.contains(.nearestVerticalEdge) {
+            if target.minY < visible.minY { origin.y = target.minY - margin } else if target.maxY > visible.maxY { origin.y = target.maxY + margin - visible.height }
+        }
+        if scrollPosition.contains(.left) {
+            origin.x = target.minX - margin
+        } else if scrollPosition.contains(.right) {
+            origin.x = target.maxX + margin - visible.width
+        } else if scrollPosition.contains(.centeredHorizontally) {
+            origin.x = target.midX - visible.width / 2
+        }
+        origin.x = max(0, min(origin.x, frame.width - visible.width))
+        origin.y = max(0, min(origin.y, frame.height - visible.height))
+        guard origin != visible.origin else { return }
+        clip.scroll(to: origin)
+        (clip.superview as? NSScrollView)?.reflectScrolledClipView(clip)
+    }
+
+    /// An image of the items' views, drawn in the rectangle that holds them all; the offset is left as it is.
+    @objc(draggingImageForItemsAtIndexPaths:withEvent:offset:) func draggingImageForItems(at indexPaths: Set<IndexPath>, with event: NSEvent, offset dragImageOffset: NSPointPointer) -> NSImage {
+        let views = indexPaths.compactMap { item(at: $0) }.map(loadedView(of:))
+        guard let first = views.first else { return NSImage(size: .zero) }
+        let bounds = views.dropFirst().reduce(first.frame) { $0.union($1.frame) }
+        let image = NSImage(size: bounds.size)
+        image.lockFocusFlipped(true)
+        for view in views {
+            guard let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { continue }
+            view.cacheDisplay(in: view.bounds, to: rep)
+            rep.draw(in: view.frame.offsetBy(dx: -bounds.minX, dy: -bounds.minY), from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
+        }
+        image.unlockFocus()
+        return image
+    }
+    /// An image of items of the first section, for a view with one section.
+    /// QUIRK: a view with more than one section raises NSInternalInconsistencyException; observed on macOS 27.0.1 through NSCollectionView.draggingImageForItems(at:with:offset:), pinned by CollectionLayoutTests.
+    @objc(draggingImageForItemsAtIndexes:withEvent:offset:) func draggingImageForItems(at indexes: IndexSet, with event: NSEvent, offset dragImageOffset: NSPointPointer) -> NSImage {
+        if numberOfSections > 1 {
+            NSException(name: .internalInconsistencyException, reason: "items by index need a collection view with one section; use draggingImageForItemsAtIndexPaths:withEvent:offset:").raise()
+        }
+        return draggingImageForItems(at: Set(indexes.map { IndexPath(indexes: [0, $0]) }), with: event, offset: dragImageOffset)
     }
 
     /// Makes the items again.
@@ -282,8 +410,18 @@ extension NSCollectionView {
         reloadData()
         completionHandler?(true)
     }
-    /// Not kept.
-    @objc(setDraggingSourceOperationMask:forLocal:) func setDraggingSourceOperationMask(_ dragOperationMask: NSDragOperation, forLocal localDestination: Bool) {}
+    /// Keeps the operations a drag of items allows, within the application or outside it.
+    @objc(setDraggingSourceOperationMask:forLocal:) func setDraggingSourceOperationMask(_ dragOperationMask: NSDragOperation, forLocal localDestination: Bool) {
+        if localDestination { localDragMask = dragOperationMask } else { externalDragMask = dragOperationMask }
+    }
+    /// The operations a drag of items allows where it goes.
+    ///
+    /// QUIRK: until set, every operation within the application and none outside it; observed on
+    /// macOS 27.0.1 through NSDraggingSource, pinned by ListControlTests.
+    @objc(draggingSession:sourceOperationMaskForDraggingContext:)
+    func draggingSession(_ session: NSDraggingSession, sourceOperationMaskFor context: NSDraggingContext) -> NSDragOperation {
+        context == .withinApplication ? localDragMask : externalDragMask
+    }
 
     // MARK: The content's grid
 
@@ -384,16 +522,40 @@ extension NSCollectionView {
 
     /// Takes an item in at an index path: it knows the collection view, and its view is shown.
     @nonobjc func adopt(_ item: NSCollectionViewItem, path: IndexPath) {
-        item.setValue(self, forKey: "collectionView")
+        item.attach(to: self)
         collection.items.append(item)
         collection.paths.append(path)
         let view = loadedView(of: item)
         if view.superview !== self { addSubview(view) }
     }
 
+    /// Shows a view from the data source for each supplementary element the layout places, keeping the views already shown for the same kind and index path, and takes out the rest.
+    @nonobjc func placeSupplementaryViews(_ layout: NSCollectionViewLayout, in rect: NSRect) {
+        let elements = layout.layoutAttributesForElements(in: rect).filter { $0.representedElementCategory == .supplementaryView }
+        var kept: [CollectionSupplementary] = []
+        let source = collection.dataSource
+        let asks = (source as? NSObject)?.responds(to: #selector(NSCollectionViewDataSource.collectionView(_:viewForSupplementaryElementOfKind:at:))) ?? false
+        for attributes in elements {
+            guard let kind = attributes.representedElementKind, let path = attributes.indexPath else { continue }
+            var view = collection.supplementaries.first { $0.kind == kind && $0.path == path }?.view
+            if view == nil, asks, let source {
+                view = TableMessage.object(source, #selector(NSCollectionViewDataSource.collectionView(_:viewForSupplementaryElementOfKind:at:)), self, kind as NSString, path as NSIndexPath) as? NSView
+            }
+            guard let view else { continue }
+            view.frame = attributes.frame
+            view.isHidden = attributes.isHidden
+            if view.superview !== self { addSubview(view) }
+            kept.append(CollectionSupplementary(kind: kind, path: path, view: view))
+        }
+        for old in collection.supplementaries where !kept.contains(where: { $0.view === old.view }) { old.view.removeFromSuperview() }
+        collection.supplementaries = kept
+    }
+
     /// Takes the items' views out.
     @nonobjc func removeItemViews() {
         for item in collection.items { (item.value(forKey: "view") as? NSView)?.removeFromSuperview() }
+        for shown in collection.supplementaries { shown.view.removeFromSuperview() }
+        collection.supplementaries = []
         collection.items = []
         collection.paths = []
     }
@@ -440,6 +602,7 @@ extension NSCollectionView {
                 if let attributes { view.frame = attributes.frame }
             }
             content = layout.collectionViewContentSize
+            placeSupplementaryViews(layout, in: NSRect(origin: .zero, size: content))
         } else {
             content = tileContent()
         }
