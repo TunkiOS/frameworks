@@ -1,0 +1,5 @@
+module OSLog {
+    umbrella header "OSLog/OSLog.h"
+    export *
+    module * { export * }
+}
