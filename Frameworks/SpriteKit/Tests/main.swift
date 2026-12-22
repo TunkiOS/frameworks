@@ -2000,3 +2000,191 @@ MainActor.assumeIsolated {
     precondition(close(changed.dx, 151.2, 1) && close(changed.dy, 0, 1), "swapped texture: \(changed)")
 }
 
+
+// MARK: Physics archives, loaded joints, body factories, impulse actions and transformed velocity fields
+
+// What the system writes and reads, observed on macOS 27.0.1 with NSKeyedArchiver.
+MainActor.assumeIsolated {
+    func root(_ object: Any) -> (fields: [String: Any], objects: [Any], className: String) {
+        let data = try! NSKeyedArchiver.archivedData(withRootObject: object, requiringSecureCoding: true)
+        let plist = try! PropertyListSerialization.propertyList(from: data, format: nil) as! [String: Any]
+        let objects = plist["$objects"] as! [Any]
+        func index(_ value: Any?) -> Int { Int("\(value!)".split(separator: "=").last!.trimmingCharacters(in: CharacterSet(charactersIn: " }")))! }
+        let fields = objects[index((plist["$top"] as! [String: Any])["root"])] as! [String: Any]
+        let info = objects[index(fields["$class"])] as! [String: Any]
+        return (fields, objects, info["$classname"] as! String)
+    }
+    func roundTrip<T: NSObject & NSSecureCoding>(_ object: T) -> T {
+        try! NSKeyedUnarchiver.unarchivedObject(ofClass: T.self, from: NSKeyedArchiver.archivedData(withRootObject: object, requiringSecureCoding: true))!
+    }
+
+    // A body is written as a PKPhysicsBody under PhysicsKit's keys; its mass comes back from its density.
+    let circle = SKPhysicsBody(circleOfRadius: 10, center: CGPoint(x: 2, y: 3))
+    circle.friction = 0.5; circle.restitution = 0.7; circle.linearDamping = 0.3; circle.angularDamping = 0.4
+    circle.categoryBitMask = 5; circle.collisionBitMask = 6; circle.contactTestBitMask = 7; circle.fieldBitMask = 8
+    circle.charge = 2; circle.velocity = CGVector(dx: 11, dy: 12); circle.angularVelocity = 1.25
+    circle.affectedByGravity = false; circle.allowsRotation = false; circle.pinned = true; circle.usesPreciseCollisionDetection = true
+    circle.density = 3
+    let written = root(circle)
+    precondition(written.className == "PKPhysicsBody", written.className)
+    let f = written.fields
+    precondition(f["_shapeType"] as? Int == 1 && f["_radius"] as? Double == 10 && f["mass"] == nil, "\(f)")
+    precondition(f["allowRotation"] as? Bool == false && f["needsContinuousCollsionDetection"] as? Bool == true && f["pinned"] as? Bool == true)
+    precondition(f["intersectionTestBitMask"] as? Int == 7 && f["density"] as? Double == 3 && f["dynamic"] as? Bool == true)
+    precondition(SKPhysicsBody(rectangleOf: CGSize(width: 20, height: 30)).isDynamic && root(SKPhysicsBody(rectangleOf: CGSize(width: 20, height: 30))).fields["categoryBitMask"] as? Int == -1)
+    let back = roundTrip(circle)
+    precondition(close(back.area, circle.area, 1e-6) && close(back.mass, circle.mass, 1e-5) && back.density == 3, "\(back.area) \(back.mass)")
+    precondition(close(back.friction, 0.5, 1e-6) && close(back.restitution, 0.7, 1e-6) && close(back.linearDamping, 0.3, 1e-6) && close(back.angularDamping, 0.4, 1e-6))
+    precondition(back.categoryBitMask == 5 && back.collisionBitMask == 6 && back.contactTestBitMask == 7 && back.fieldBitMask == 8 && back.charge == 2)
+    precondition(back.velocity == CGVector(dx: 11, dy: 12) && back.angularVelocity == 1.25)
+    precondition(!back.affectedByGravity && !back.allowsRotation && back.pinned && back.usesPreciseCollisionDetection && back.isDynamic)
+    // A body set to a mass keeps it through its density.
+    let heavy = SKPhysicsBody(rectangleOf: CGSize(width: 20, height: 10))
+    heavy.mass = 3
+    precondition(close(roundTrip(heavy).mass, 3, 1e-4))
+    // Edges, paths and bodies of several come back with their shapes.
+    let edge = SKPhysicsBody(edgeFrom: CGPoint(x: 1, y: 2), to: CGPoint(x: 3, y: 4))
+    precondition(root(edge).fields["_shapeType"] as? Int == 4 && roundTrip(edge).area == 0 && roundTrip(edge).isDynamic)
+    let triangle = CGMutablePath()
+    triangle.move(to: .zero); triangle.addLine(to: CGPoint(x: 30, y: 0)); triangle.addLine(to: CGPoint(x: 0, y: 30)); triangle.closeSubpath()
+    let polygon = SKPhysicsBody(polygonFrom: triangle)
+    precondition(root(polygon).fields["_shapeType"] as? Int == 3 && close(roundTrip(polygon).area, polygon.area, 1e-6))
+    let several = SKPhysicsBody(bodies: [SKPhysicsBody(circleOfRadius: 30, center: CGPoint(x: 15, y: 6)), SKPhysicsBody(rectangleOf: CGSize(width: 4, height: 4))])
+    let severalFields = root(several).fields
+    precondition(severalFields["_shapeType"] as? Int == 7 && severalFields["_compoundBodyCount"] as? Int == 2, "\(severalFields)")
+    precondition(severalFields["$0"] != nil && severalFields["$3"] != nil, "the parts are filed without keys")
+    // Read without secure coding, every part comes back; a secure archive keeps the parts before the first polygon.
+    let unarchiver = try! NSKeyedUnarchiver(forReadingFrom: NSKeyedArchiver.archivedData(withRootObject: several, requiringSecureCoding: false))
+    unarchiver.requiresSecureCoding = false
+    let insecure = unarchiver.decodeObject(forKey: NSKeyedArchiveRootObjectKey) as! SKPhysicsBody
+    precondition(close(insecure.area, several.area, 1e-5), "\(insecure.area) \(several.area)")
+    precondition(close(roundTrip(several).area, SKPhysicsBody(circleOfRadius: 30).area, 1e-5), "\(roundTrip(several).area)")
+    let circleAndEdge = SKPhysicsBody(bodies: [SKPhysicsBody(circleOfRadius: 30, center: CGPoint(x: 15, y: 6)), SKPhysicsBody(edgeFrom: .zero, to: CGPoint(x: 5, y: 0))])
+    precondition(close(roundTrip(circleAndEdge).area, circleAndEdge.area, 1e-5))
+
+    // A range is written as its two limits and reads zeros where they are missing.
+    let range = root(SKRange(lowerLimit: 1.5, upperLimit: 7))
+    precondition(range.className == "SKRange" && range.fields["_lowerLimit"] as? Double == 1.5 && range.fields["_upperLimit"] as? Double == 7, "\(range.fields)")
+    let open = roundTrip(SKRange.withNoLimits())
+    precondition(open.lowerLimit == -.greatestFiniteMagnitude && open.upperLimit == .greatestFiniteMagnitude)
+    let emptyArchiver = NSKeyedArchiver(requiringSecureCoding: false)
+    emptyArchiver.finishEncoding()
+    let empty = SKRange(coder: try! NSKeyedUnarchiver(forReadingFrom: emptyArchiver.encodedData))!
+    precondition(empty.lowerLimit == 0 && empty.upperLimit == 0)
+}
+
+// Body factories as the system builds them (observed on macOS 27.0.1).
+MainActor.assumeIsolated {
+    // A polygon or edge chain from a path of several subpaths takes the first.
+    let two = CGMutablePath()
+    two.addRect(CGRect(x: 0, y: 0, width: 30, height: 30))
+    two.addRect(CGRect(x: 50, y: 50, width: 15, height: 15))
+    precondition(close(SKPhysicsBody(polygonFrom: two).area, 0.04, 1e-5), "\(SKPhysicsBody(polygonFrom: two).area)")
+    let lines = CGMutablePath()
+    lines.move(to: .zero); lines.addLine(to: CGPoint(x: 10, y: 0))
+    lines.move(to: CGPoint(x: 0, y: 20)); lines.addLine(to: CGPoint(x: 10, y: 20))
+    let harness = PhysicsHarness(size: CGSize(width: 100, height: 100), gravity: .zero)
+    let chain = SKNode()
+    chain.physicsBody = SKPhysicsBody(edgeChainFrom: lines)
+    harness.scene.addChild(chain)
+    precondition(harness.scene.physicsWorld.body(alongRayStart: CGPoint(x: 5, y: 10), end: CGPoint(x: 5, y: -5)) != nil)
+    precondition(harness.scene.physicsWorld.body(alongRayStart: CGPoint(x: 5, y: 30), end: CGPoint(x: 5, y: 15)) == nil)
+    // A body of several takes the first body's density, friction and restitution, and nothing else of it.
+    let first = SKPhysicsBody(circleOfRadius: 10)
+    first.density = 4; first.friction = 0.9; first.restitution = 0.8; first.linearDamping = 0.7; first.categoryBitMask = 3; first.isDynamic = false
+    let combined = SKPhysicsBody(bodies: [first, SKPhysicsBody(circleOfRadius: 10)])
+    precondition(combined.density == 4 && close(combined.friction, 0.9, 1e-6) && close(combined.restitution, 0.8, 1e-6), "\(combined.density)")
+    precondition(close(combined.linearDamping, 0.1, 1e-6) && combined.categoryBitMask == 0xFFFF_FFFF && combined.isDynamic)
+    precondition(close(combined.mass, 4 * combined.area, 1e-6))
+}
+
+// Torque and angular impulse actions work in SpriteKit's units, as the body's own methods do.
+MainActor.assumeIsolated {
+    let harness = PhysicsHarness(gravity: .zero)
+    let spun = ballNode(at: CGPoint(x: 100, y: 200))
+    spun.physicsBody!.angularDamping = 0
+    let direct = ballNode(at: CGPoint(x: 300, y: 200))
+    direct.physicsBody!.angularDamping = 0
+    harness.scene.addChild(spun)
+    harness.scene.addChild(direct)
+    // Small values keep the spin under the engine's limit of a quarter turn a step.
+    spun.run(SKAction.applyAngularImpulse(0.001, duration: 0.1))
+    direct.physicsBody!.applyAngularImpulse(0.001)
+    harness.step(0.2)
+    let viaAction = spun.physicsBody!.angularVelocity, viaBody = direct.physicsBody!.angularVelocity
+    precondition(close(viaBody, 32.229, 0.1) && close(viaAction, viaBody, 0.5), "\(viaAction) \(viaBody)")
+    let torqued = ballNode(at: CGPoint(x: 200, y: 300))
+    torqued.physicsBody!.angularDamping = 0
+    harness.scene.addChild(torqued)
+    torqued.run(SKAction.applyTorque(0.001, duration: 0.5))
+    harness.step(0.6)
+    // A torque of 0.001 newton-meters for half a second is an angular impulse of 0.0005.
+    precondition(close(torqued.physicsBody!.angularVelocity, viaBody / 2, 1), "\(torqued.physicsBody!.angularVelocity)")
+}
+
+// A scene loaded from a file gets the file's joints, joining the loaded nodes' bodies.
+MainActor.assumeIsolated {
+    func uid(_ value: Int) -> [String: Int] { ["CF$UID": value] }
+    func classInfo(_ name: String) -> [String: Any] { ["$classname": name, "$classes": [name, "NSObject"]] }
+    let objects: [Any] = [
+        "$null",
+        ["$class": uid(2), "Scene_bounds": "{{0, 0}, {400, 400}}", "_anchorPoint": "{0, 0}", "_scaleMode": 0, "_children": [uid(3), uid(4)], "_physicsWorld": uid(8)] as [String: Any],
+        classInfo("SKScene"),
+        ["$class": uid(5), "_name": "a", "_position": "{100, 200}", "_PKPhysicsBody": uid(6)] as [String: Any],
+        ["$class": uid(5), "_name": "b", "_position": "{130, 200}", "_PKPhysicsBody": uid(7)] as [String: Any],
+        classInfo("SKNode"),
+        ["$class": uid(9), "_shapeType": 1, "_radius": 5, "_p0": "{0, 0}", "dynamic": false] as [String: Any],
+        ["$class": uid(9), "_shapeType": 1, "_radius": 5, "_p0": "{0, 0}", "dynamic": true] as [String: Any],
+        ["$class": uid(10), "gravity": "{0, -9.8}", "speedMultiplier": 1, "_joints": uid(11)] as [String: Any],
+        classInfo("PKPhysicsBody"),
+        classInfo("PKPhysicsWorld"),
+        ["$class": uid(12), "NS.objects": [uid(13)]] as [String: Any],
+        classInfo("NSArray"),
+        ["$class": uid(14), "_bodyA": uid(6), "_bodyB": uid(7), "_anchor": "{100, 200}", "enableLimits": false, "frictionTorque": 0] as [String: Any],
+        classInfo("PKPhysicsJointRevolute"),
+    ]
+    let data = try! PropertyListSerialization.data(fromPropertyList: ["$archiver": "NSKeyedArchiver", "$version": 100_000, "$top": ["root": uid(1)], "$objects": objects] as [String: Any], format: .xml, options: 0)
+    let url = FileManager.default.temporaryDirectory.appendingPathComponent("SKJointScene-\(getpid()).sks")
+    try! data.write(to: url)
+    defer { try? FileManager.default.removeItem(at: url) }
+    guard let scene = SKScene(fileNamed: url.path) else { preconditionFailure("the joint scene did not load") }
+    let a = scene.childNode(withName: "a")!, b = scene.childNode(withName: "b")!
+    let joints = b.physicsBody!.joints
+    precondition(joints.count == 1 && joints[0] is SKPhysicsJointPin, "\(joints)")
+    precondition(joints[0].bodyA === a.physicsBody && joints[0].bodyB === b.physicsBody)
+    // The pin holds the body on its circle around the anchor as it swings down.
+    let view = SKView(frame: NSRect(x: 0, y: 0, width: 400, height: 400))
+    let render = unsafeBitCast(view.method(for: NSSelectorFromString("sk_renderFrameAtTime:")), to: (@convention(c) (AnyObject, Selector, Double) -> Void).self)
+    view.presentScene(scene)
+    for frame in 0 ..< 60 { render(view, NSSelectorFromString("sk_renderFrameAtTime:"), Double(frame) / 60) }
+    let offset = CGVector(dx: b.position.x - 100, dy: b.position.y - 200)
+    precondition(close(hypot(offset.dx, offset.dy), 30, 1.5) && b.position.y < 195, "\(b.position)")
+}
+
+// A velocity field's node turn and scale leave a vector's velocity alone, and a texture's velocity grows with
+// the node's area (observed on macOS 27.0.1 with fields turned a quarter turn and scaled by 2).
+MainActor.assumeIsolated {
+    @MainActor func drift(_ field: SKFieldNode) -> CGVector {
+        let harness = PhysicsHarness(gravity: .zero)
+        field.position = CGPoint(x: 200, y: 200)
+        harness.scene.addChild(field)
+        let ball = ballNode(radius: 2, at: CGPoint(x: 205, y: 200))
+        ball.physicsBody!.linearDamping = 0
+        ball.physicsBody!.collisionBitMask = 0
+        harness.scene.addChild(ball)
+        harness.step(0.1)
+        return ball.physicsBody!.velocity
+    }
+    let vector = SKFieldNode.velocityField(withVector: vector_float3(1, 0, 0))
+    vector.zRotation = .pi / 2
+    vector.setScale(2)
+    let steady = drift(vector)
+    precondition(close(steady.dx, 150, 0.5) && close(steady.dy, 0, 0.5), "vector field: \(steady)")
+    var bytes = [UInt8]()
+    for _ in 0 ..< 16 { bytes += [254, 127, 128, 255] }
+    let textured = SKFieldNode.velocityField(with: SKTexture(data: Data(bytes), size: CGSize(width: 4, height: 4)))
+    textured.zRotation = .pi / 2
+    textured.setScale(2)
+    let grown = drift(textured)
+    precondition(close(grown.dx, 600, 2) && close(grown.dy, 0, 1), "texture field: \(grown)")
+}

@@ -30,15 +30,21 @@ extension SKRange {
     var lowerLimit: CGFloat { get { lowerBound } set { lowerBound = newValue } }
     var upperLimit: CGFloat { get { upperBound } set { upperBound = newValue } }
     @objc(init) public required override init() { super.init() }
+    /// Reads the limits SpriteKit writes. A missing limit reads as zero, as SpriteKit's do.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init()
-        if coder.containsValue(forKey: "lowerLimit") { lowerBound = CGFloat(coder.decodeDouble(forKey: "lowerLimit")) }
-        if coder.containsValue(forKey: "upperLimit") { upperBound = CGFloat(coder.decodeDouble(forKey: "upperLimit")) }
+        lowerBound = CGFloat(coder.decodeDouble(forKey: "_lowerLimit"))
+        upperBound = CGFloat(coder.decodeDouble(forKey: "_upperLimit"))
     }
     @objc(supportsSecureCoding) class var supportsSecureCoding: Bool { true }
+    /// Writes the limits as doubles under SpriteKit's keys, the largest finite value standing for no limit.
+    ///
+    /// QUIRK: SpriteKit writes `_lowerLimit` and `_upperLimit`, and reads zeros for a range from an archive
+    /// that has neither (observed on macOS 27.0.1 with NSKeyedArchiver; pinned by the archive checks in
+    /// Tests/main.swift).
     @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
-        coder.encode(Double(lowerBound), forKey: "lowerLimit")
-        coder.encode(Double(upperBound), forKey: "upperLimit")
+        coder.encode(Double(lowerBound), forKey: "_lowerLimit")
+        coder.encode(Double(upperBound), forKey: "_upperLimit")
     }
     @objc(copyWithZone:) func copy(with zone: NSZone? = nil) -> Any { SKRange(lowerLimit: lowerBound, upperLimit: upperBound) }
 }

@@ -41,4 +41,30 @@ extension SKPhysicsJoint {
         if bodyA.engineBody !== bodyB.engineBody { joint.engineJoint = make(bodyA.engineBody, bodyB.engineBody) }
         return joint
     }
+
+    /// A joint of the class that stands for an engine joint made elsewhere, such as by a scene file,
+    /// joining the wrappers of its bodies.
+    @nonobjc static func wrapping(_ engine: PhysicsJoint) -> SKPhysicsJoint {
+        let joint: SKPhysicsJoint
+        switch engine {
+        case is PinJoint: joint = SKPhysicsJointPin()
+        case is FixedJoint: joint = SKPhysicsJointFixed()
+        case is SlidingJoint: joint = SKPhysicsJointSliding()
+        case is SpringJoint: joint = SKPhysicsJointSpring()
+        case is DistanceJoint: joint = SKPhysicsJointLimit()
+        default: joint = SKPhysicsJoint()
+        }
+        joint.bodyA = SKPhysicsLinks.wrapper(for: engine.bodyA)
+        joint.bodyB = SKPhysicsLinks.wrapper(for: engine.bodyB)
+        joint.engineJoint = engine
+        return joint
+    }
+
+    /// Moves the joints of an engine world, such as a loaded scene's, into a scene's world.
+    @MainActor @nonobjc static func adoptJoints(of source: PhysicsWorld, into world: SKPhysicsWorld) {
+        for engine in source.joints {
+            source.remove(engine)
+            world.add(wrapping(engine))
+        }
+    }
 }

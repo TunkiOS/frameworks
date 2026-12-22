@@ -138,6 +138,7 @@ import SpriteScene
         }
         hosted.camera = loaded.camera
         for child in hosted.children { _ = wrap(child, root: nil) }
+        SKPhysicsJoint.adoptJoints(of: loaded.physicsWorld, into: scene.physicsWorld)
         return scene
     }
 }
