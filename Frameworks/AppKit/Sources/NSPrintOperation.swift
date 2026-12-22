@@ -1,4 +1,5 @@
 #if os(macOS)
+import AppKitPrivate
 import CoreGraphics
 import Foundation
 import ObjectiveC
@@ -8,6 +9,7 @@ private enum PrintDestination {
     case printer
     case data(NSMutableData, rect: NSRect)
     case file(String, rect: NSRect)
+    case eps(NSMutableData?, path: String?, rect: NSRect)
 }
 
 private final class PrintOperationState {
@@ -32,11 +34,12 @@ extension NSPrintOperation {
     @nonobjc private var state = PrintOperationState()
 
     /// Sets up a new operation; the factories in NSPrintingFactories.m call it.
-    @nonobjc static func make(_ view: NSView, _ printInfo: NSPrintInfo?, toData data: NSMutableData?, path: String?, rect: NSRect) -> NSPrintOperation {
+    @nonobjc static func make(_ view: NSView, _ printInfo: NSPrintInfo?, toData data: NSMutableData?, path: String?, rect: NSRect, eps: Bool = false) -> NSPrintOperation {
         let operation = NSPrintOperation()
         operation.state.view = view
         if let printInfo { operation.state.printInfo = printInfo.copy() as! NSPrintInfo }
-        if let data { operation.state.destination = .data(data, rect: rect) }
+        if eps { operation.state.destination = .eps(data, path: path, rect: rect) }
+        else if let data { operation.state.destination = .data(data, rect: rect) }
         else if let path { operation.state.destination = .file(path, rect: rect) }
         return operation
     }
@@ -112,7 +115,14 @@ extension NSPrintOperation {
     @objc(runOperation) func run() -> Bool {
         guard let view = state.view else { return false }
         let target: (consumer: CGDataConsumer, data: NSMutableData?, rect: NSRect?)
+        var scratch: NSMutableData?
         switch state.destination {
+        case let .eps(_, _, rect):
+            // The page is drawn as PDF first, then written as PostScript.
+            let pdf = NSMutableData()
+            guard let consumer = CGDataConsumer(data: pdf as CFMutableData) else { return false }
+            scratch = pdf
+            target = (consumer, pdf, rect)
         case let .data(data, rect):
             guard let consumer = CGDataConsumer(data: data as CFMutableData) else { return false }
             target = (consumer, data, rect)
@@ -148,7 +158,37 @@ extension NSPrintOperation {
         }
         cg.closePDF()
         state.context = nil
+        if case let .eps(data, path, _) = state.destination, let scratch {
+            guard let eps = encapsulatedPostScript(fromPDF: scratch as Data, title: state.jobTitle) else { return false }
+            if let data { data.setData(eps) }
+            if let path { return (try? eps.write(to: URL(fileURLWithPath: path), options: .atomic)) != nil }
+        }
         return true
+    }
+
+    /// The first page of the PDF, drawn at twice its size on white, as Encapsulated PostScript.
+    @nonobjc private final func encapsulatedPostScript(fromPDF pdf: Data, title: String?) -> Data? {
+        guard let provider = CGDataProvider(data: pdf as CFData), let document = CGPDFDocument(provider),
+              let page = document.page(at: 1) else { return nil }
+        let box = page.getBoxRect(.mediaBox)
+        let scale = 2.0
+        let wide = max(Int((box.width * scale).rounded(.up)), 1), high = max(Int((box.height * scale).rounded(.up)), 1)
+        var pixels = [UInt8](repeating: 255, count: wide * high * 4)
+        let drawn: Bool = pixels.withUnsafeMutableBytes { buffer in
+            guard let context = CGContext(data: buffer.baseAddress, width: wide, height: high, bitsPerComponent: 8, bytesPerRow: wide * 4,
+                                          space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return false }
+            context.setFillColor(gray: 1, alpha: 1)
+            context.fill(CGRect(x: 0, y: 0, width: wide, height: high))
+            context.scaleBy(x: scale, y: scale)
+            context.translateBy(x: -box.minX, y: -box.minY)
+            context.drawPDFPage(page)
+            return true
+        }
+        guard drawn else { return nil }
+        var rgb = [UInt8]()
+        rgb.reserveCapacity(wide * high * 3)
+        for index in stride(from: 0, to: pixels.count, by: 4) { rgb.append(contentsOf: pixels[index..<(index + 3)]) }
+        return EncapsulatedPostScript.file(width: box.width, height: box.height, pixelsWide: wide, pixelsHigh: high, rgb: rgb, title: title)
     }
 
     /// The pages of the view: those it gives when it knows its page range, else its bounds.
@@ -221,6 +261,11 @@ extension NSPrintOperation {
     @objc(_appKitOperationWithView:printInfo:data:path:rect:)
     class func _appKitOperation(view: NSView, printInfo: NSPrintInfo?, data: NSMutableData?, path: String?, rect: NSRect) -> NSPrintOperation {
         make(view, printInfo, toData: data, path: path, rect: rect)
+    }
+
+    @objc(_appKitEPSOperationWithView:printInfo:data:path:rect:)
+    class func _appKitEPSOperation(view: NSView, printInfo: NSPrintInfo?, data: NSMutableData?, path: String?, rect: NSRect) -> NSPrintOperation {
+        make(view, printInfo, toData: data, path: path, rect: rect, eps: true)
     }
 }
 #endif
