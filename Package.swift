@@ -215,7 +215,7 @@ if !withoutCoreText {
 }
 // Frameworks whose names SDK modules import, so a target of that name here would hide the SDK's module, as
 // CoreText's would. Only their logic is in the package; Scripts/build-implemented-framework.sh builds the rest.
-for name in ["UniformTypeIdentifiers", "_LocationEssentials", "OSLog"] {
+for name in ["UniformTypeIdentifiers", "_LocationEssentials", "OSLog", "OpenDirectory"] {
     let directory = "Frameworks/\(name)/Private"
     products.append(.library(name: "\(name)Private", targets: ["\(name)Private"]))
     targets += [
