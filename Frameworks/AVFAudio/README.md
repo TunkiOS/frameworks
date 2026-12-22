@@ -1,22 +1,49 @@
 # AVFAudio
 
-The public C and Objective-C interface of AVFAudio for 64-bit macOS. Nothing in it has behavior yet:
-every function and method stops the program when it is called.
+[AVFAudio](https://developer.apple.com/documentation/avfaudio): formats, buffers and files of sound, converters, the engine with its
+nodes, mixers and effects, music from MIDI files, players, recorders, and the interface of speech.
 
-## What is here
+## Layout
 
-- 45 headers, with the declarations the SDK fixes.
-- Placeholders for 67 classes and 0 functions (`Sources/Placeholders.m`).
-- 84 constants, with the values the system's library holds (`Sources/PlaceholderData.m`).
+- `include/AVFAudio`: the declarations the SDK fixes, and the names that Swift has for some of them (`AVFAudio.apinotes`).
+- `Private/Sources/AVFAudioPrivate`: everything that needs no Objective-C: files, resampling, effects, mixing, the graph of an
+  engine, instruments, sequences and the player for files. It builds on Linux. Coded sound goes through
+  [Media](https://github.com/PureSwift/Media), which uses FFmpeg's libraries.
+- `Sources`: the classes, which are thin, and Swift files between them and the private module.
+- Devices are those of the platform layer's audio extension. Without a platform library there are none: an engine then renders
+  on demand only, and players and recorders don't start.
+- `AVAudioSession` and its relatives exist only on iOS. Their headers are here, and nothing is behind them.
 
-## What is not
+## Behavior
 
-- Inline functions, which compile into the program: `AVAudioMake3DAngularOrientation`, `AVAudioMake3DPoint`, `AVAudioMake3DVector`, `AVAudioMake3DVectorOrientation`, `AVMakeBeatRange`.
-- Exports that no public header declares, and any Swift interface.
+The public tests say the same of this framework and of Apple's on macOS 27: formats and their descriptions, buffers, times, files
+in WAVE, AIFF, CAF and MPEG-4, converters, engines that render on demand, how nodes are connected, mixing, taps, the defaults of
+effects, environments, sequencers, errors and exceptions.
+
+These are different:
+
+- Reverb, distortion and time stretching are of our own making and don't sound equal to Apple's.
+- Instruments have a plain tone until they are given a recorded sound.
+- No text is spoken. A synthesizer takes about the time that speech would, tells its delegate of each word, and writes silence.
+- `AVSpeechUtterance` keeps the text of all SSML tags. Apple's leaves some out.
+
+## Not implemented
+
+- Sound banks, presets, `AUAudioUnit` and `AudioUnit` access, and audio units of other makers.
+- Voice processing, and the choice of a device or of its channels.
+- What is kept without an effect: dither, the quality of sample rate conversion, how content is described to an encoder, head
+  tracking and spatial experiences.
+- Voices made by people themselves, and voices of other programs.
+- A tap with a format of another rate than the bus.
 
 ## Checking
 
 ```sh
+TEST_ON_MACOS=1 Scripts/test-implemented-framework.sh AVFAudio
+swift test --filter AVFAudioPrivateTests
 FRAMEWORK_TARGET=arm64-apple-macos26.0 Scripts/build-implemented-framework.sh AVFAudio .build/scaffolds/AVFAudio
 Scripts/check-scaffold.py AVFAudio
 ```
+
+The public tests use a platform library of their own, `Tests/MockPlatform.c`. It needs the platform layer's headers, in
+`../tunki-platform/include` or where `TKP_INCLUDE` says.
