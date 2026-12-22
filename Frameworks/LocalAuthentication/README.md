@@ -5,7 +5,10 @@ The Objective-C interface is declared in `include/LocalAuthentication` and imple
 (`Private`): the context, rights and right store, and environment models.
 
 The headers declare every class, protocol, enumeration and constant of the macOS, iOS, Simulator and
-Mac Catalyst SDKs of Xcode 27.3, and the overlay getter `LADomainStateCompanion.availableCompanionTypes`.
+Mac Catalyst SDKs of Xcode 27.3. The Swift API the SDK builds into the framework binary is in
+`Sources/Overlay`: the getter `LADomainStateCompanion.availableCompanionTypes` and the `Observable` and
+`ObservableObject` conformances of `LAContext`. The Swift package leaves that folder out, so a package
+consumer reads the header's `NSNumber` set, as `__availableCompanionTypes`.
 
 ## Behavior
 

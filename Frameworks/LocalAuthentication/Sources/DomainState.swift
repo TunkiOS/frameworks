@@ -39,13 +39,6 @@ extension LADomainStateCompanion {
     }
 }
 
-public extension LADomainStateCompanion {
-    /// The companion kinds currently usable.
-    var availableCompanionTypes: Set<LACompanionType> {
-        Set(__availableCompanionTypes.compactMap { LACompanionType(rawValue: $0.intValue) })
-    }
-}
-
 @objc @implementation
 extension LADomainState {
     @nonobjc fileprivate final var biometryPart: LADomainStateBiometry?
