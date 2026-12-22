@@ -59,6 +59,24 @@ public struct CameraPose: Equatable, Sendable {
         turn(by: Rotation.quaternion(axisAngle: Vector4(axis, degrees * .pi / 180)), about: target)
     }
 
+    /// Turns about an axis, the least it can, until the horizon is level.
+    public mutating func level(about axis: Vector3, up: Vector3) {
+        let axis = axis.length > 1e-9 ? axis.normalized : front
+        // Turned by an angle t, the way right goes up by a cos t + b sin t + c.
+        let c = up.dot(axis) * axis.dot(right), a = up.dot(right) - c, b = up.dot(axis.cross(right))
+        let size = (a * a + b * b).squareRoot()
+        guard size > 1e-9, abs(c) <= size else { return }
+        let middle = atan2(b, a), half = acos(-c / size)
+        let turns = [middle + half, middle - half].map { angle -> (angle: Double, pose: CameraPose) in
+            let angle = angle.remainder(dividingBy: 2 * .pi)
+            var turned = self
+            turned.turn(by: Rotation.quaternion(axisAngle: Vector4(axis, angle)), about: position)
+            return (angle, turned)
+        }
+        let upright = turns.filter { $0.pose.up.dot(up) >= 0 }
+        if let least = (upright.isEmpty ? turns : upright).min(by: { abs($0.angle) < abs($1.angle) }) { self = least.pose }
+    }
+
     /// Goes toward a target, never past it.
     public mutating func dolly(by distance: Double, to target: Vector3) {
         let way = target - position
