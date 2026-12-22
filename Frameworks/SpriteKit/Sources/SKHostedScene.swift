@@ -16,7 +16,7 @@ final class SKHostedScene: SpriteGraph.Scene {
         // bodies pushed only by what their own collision masks name.
         physicsWorld.gravity = PhysicsUnits.engineGravity(Vector2(0, -9.8))
         physicsWorld.collisionRule = .oneSided
-        audioOutput = SKAVAudioOutput()
+        audioOutput = SKAudioEngineOutput(scene: self)
         videoOutput = SKAVVideoOutput()
     }
 
@@ -73,11 +73,13 @@ final class SKHostedScene: SpriteGraph.Scene {
     }
 
     override func didMove(toViewOfSize size: Vector2) {
-        host?.attachAudioEngineNodes()
+        (audioOutput as? SKAudioEngineOutput)?.attachSources()
+        host?.startAudio()
         if let scene = host, let view = scene.view { scene.didMove(to: view) }
     }
 
     override func willMoveFromView() {
+        host?.stopAudio()
         if let scene = host, let view = scene.view { scene.willMove(from: view) }
     }
 }
