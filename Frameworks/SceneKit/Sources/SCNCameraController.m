@@ -31,7 +31,13 @@
 - (void)rollAroundTarget:(float)delta { [self scnx_move:SCNXRoll x:delta y:0 z:0 about:_target]; }
 // QUIRK: a positive distance goes away from the target. Observed on macOS 27; pinned by dollyToTarget: in Tests/main.swift.
 - (void)dollyToTarget:(float)delta { [self scnx_move:SCNXDolly x:-delta y:0 z:0 about:_target]; }
-- (void)clearRoll { [self scnx_move:SCNXClearRoll x:0 y:0 z:0 about:_target]; }
+- (void)clearRoll {
+    // QUIRK: only the third Euler angle goes; the other two stay, whatever way the camera looked. Observed on macOS 27, pinned by the
+    // camera controller in Tests/main.swift.
+    SCNVector3 angles = _pointOfView.eulerAngles;
+    angles.z = 0;
+    _pointOfView.eulerAngles = angles;
+}
 /// A point in the scene under one of a view's, as far as the target.
 - (SCNVector3)scnx_under:(CGPoint)point viewport:(CGSize)size {
     SCNNode *eye = _pointOfView;
@@ -41,7 +47,7 @@
     double w = clip.x * back.m14 + clip.y * back.m24 + back.m44;
     SCNVector3 seen = SCNXTransformPoint(back, clip), from = eye.worldPosition;
     if (w == 0) return _target;
-    SCNVector3 way = {seen.x / w - from.x, seen.y / w - from.y, seen.z / w - from.z};
+    SCNVector3 way = {seen.x - from.x, seen.y - from.y, seen.z - from.z};
     double length = sqrt(way.x * way.x + way.y * way.y + way.z * way.z);
     double reach = sqrt(pow(_target.x - from.x, 2) + pow(_target.y - from.y, 2) + pow(_target.z - from.z, 2));
     if (length == 0) return _target;
