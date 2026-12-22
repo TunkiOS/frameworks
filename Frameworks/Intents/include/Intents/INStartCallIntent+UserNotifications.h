@@ -7,6 +7,7 @@
 extern "C" {
 #endif
 
+/// Requests to start call as notifications.
 API_AVAILABLE(ios(15.0), macos(12.0), watchos(8.0)) API_UNAVAILABLE(tvos)
 @interface INStartCallIntent(UserNotifications) <UNNotificationContentProviding>
 @end
