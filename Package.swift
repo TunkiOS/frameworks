@@ -39,6 +39,10 @@ let withoutCoreText = Context.environment["FRAMEWORKS_WITHOUT_CORETEXT"] != nil
 // The engine under QTKitPrivate, which loads FFmpeg's libraries, found with pkg-config.
 let mediaProducts: [Target.Dependency] = ["MediaCore", "PixelBuffers", "VideoCodec", "AudioCodec", "MediaFiles", "MediaPlayback"]
     .map { .product(name: $0, package: "Media") }
+// The codecs and scaler under VideoToolboxPrivate, also over FFmpeg. Its libraries are found on
+// macOS and Linux only: elsewhere, and without the Media package, VideoToolbox has no codecs.
+let videoEngine: [Target.Dependency] = Context.environment["FRAMEWORKS_WITHOUT_QTKIT"] != nil ? [] :
+    ["MediaCore", "PixelBuffers", "VideoCodec"].map { .product(name: $0, package: "Media", condition: .when(platforms: [.macOS, .linux])) }
 
 #if canImport(Darwin)
 let frameworks = [
@@ -62,6 +66,7 @@ let frameworks = [
     // CryptoKit, PassKit and CryptoTokenKit import it.
     Framework(name: "LocalAuthentication", hasPrivate: true, hasConstants: true, importedBySDKModules: true),
     Framework(name: "CoreData", hasPrivate: true, privateDependencies: [.product(name: "CoreModel", package: "CoreModel"), .product(name: "CoreModelSQLite", package: "CoreModel-SQLite")], privateIsDynamic: true, hasConstants: true),
+    Framework(name: "VideoToolbox", hasPrivate: true, privateDependencies: videoEngine, privateIsDynamic: true, hasConstants: true),
     Framework(name: "SpriteKit", hasPrivate: true, privateDependencies: [.product(name: "SpriteCore", package: "swift-sprite"), .product(name: "SpriteGraph", package: "swift-sprite"), .product(name: "SpritePhysics", package: "swift-sprite"), .product(name: "SpriteScene", package: "swift-sprite"), .product(name: "SpriteFormats", package: "swift-sprite")], privateIsDynamic: true, hasConstants: true),
 ]
 let packageDependencies: [Package.Dependency] = [
@@ -87,6 +92,7 @@ let frameworks = [
     Framework(name: "CoreMIDI", hasPrivate: true),
     Framework(name: "MobileWiFi", hasPrivate: true),
     Framework(name: "MobileDevice", hasPrivate: true, privateDependencies: [libimobiledevice]),
+    Framework(name: "VideoToolbox", hasPrivate: true, privateDependencies: videoEngine, privateIsDynamic: true),
     Framework(name: "SpriteKit", hasPrivate: true, privateDependencies: [.product(name: "SpriteCore", package: "swift-sprite"), .product(name: "SpriteGraph", package: "swift-sprite"), .product(name: "SpritePhysics", package: "swift-sprite"), .product(name: "SpriteScene", package: "swift-sprite"), .product(name: "SpriteFormats", package: "swift-sprite")], privateIsDynamic: true),
 ]
 let packageDependencies: [Package.Dependency] = []
@@ -390,7 +396,7 @@ let package = Package(
     ] as [Package.Dependency]) + (withoutHIToolbox ? [] : [
         .package(url: "https://github.com/PureSwift/Graphite.git", from: "0.1.2", traits: []),
     ] as [Package.Dependency]) + (withoutQTKit ? [] : [
-        // Reads, edits, plays and writes QTKit's movies.
+        // Reads, edits, plays and writes QTKit's movies, and codes VideoToolbox's pictures.
         .package(url: "https://github.com/PureSwift/Media.git", from: "0.1.1"),
     ] as [Package.Dependency]),
     targets: targets
