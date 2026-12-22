@@ -51,3 +51,61 @@ extension CGVector {
     /// The vector as an engine vector.
     var vector: Vector2 { Vector2(Float(dx), Float(dy)) }
 }
+
+// AppKit and UIKit each have their own names for archiving geometry. What they write is the same: a point
+// or a size is its string. It is written as one here, because on Mac Catalyst, which has the methods of
+// both, Swift can't tell them apart.
+extension NSCoder {
+    /// Archives a point under a key.
+    func archive(_ point: CGPoint, forKey key: String) { encode(point.archivedString as NSString, forKey: key) }
+    /// Archives a size under a key.
+    func archive(_ size: CGSize, forKey key: String) { encode(size.archivedString as NSString, forKey: key) }
+}
+
+#if canImport(AppKit) && !targetEnvironment(macCatalyst)
+extension NSCoder {
+    /// The point archived under a key, or zero.
+    func archivedPoint(forKey key: String) -> CGPoint { decodePoint(forKey: key) }
+    /// The size archived under a key, or zero.
+    func archivedSize(forKey key: String) -> CGSize { decodeSize(forKey: key) }
+}
+
+extension CGPoint {
+    /// The point of a string such as "{1, 2}", or zero.
+    init(archivedString string: String) { self = NSPointFromString(string) }
+    /// The point as a string such as "{1, 2}".
+    var archivedString: String { NSStringFromPoint(self) }
+    /// The point an object holds.
+    init(archivedValue value: NSValue) { self = value.pointValue }
+    /// The point as an object.
+    var archivedValue: NSValue { NSValue(point: self) }
+}
+
+extension CGSize {
+    /// The size as a string such as "{1, 2}".
+    var archivedString: String { NSStringFromSize(self) }
+}
+#else
+extension NSCoder {
+    /// The point archived under a key, or zero.
+    func archivedPoint(forKey key: String) -> CGPoint { decodeCGPoint(forKey: key) }
+    /// The size archived under a key, or zero.
+    func archivedSize(forKey key: String) -> CGSize { decodeCGSize(forKey: key) }
+}
+
+extension CGPoint {
+    /// The point of a string such as "{1, 2}", or zero.
+    init(archivedString string: String) { self = NSCoder.cgPoint(for: string) }
+    /// The point as a string such as "{1, 2}".
+    var archivedString: String { NSCoder.string(for: self) }
+    /// The point an object holds.
+    init(archivedValue value: NSValue) { self = value.cgPointValue }
+    /// The point as an object.
+    var archivedValue: NSValue { NSValue(cgPoint: self) }
+}
+
+extension CGSize {
+    /// The size as a string such as "{1, 2}".
+    var archivedString: String { NSCoder.string(for: self) }
+}
+#endif
