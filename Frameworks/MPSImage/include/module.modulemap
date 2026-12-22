@@ -1,0 +1,5 @@
+module MPSImage {
+    umbrella header "MPSImage/MPSImage.h"
+    export *
+    module * { export * }
+}
