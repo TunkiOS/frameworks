@@ -59,6 +59,26 @@ public struct ShapeMesh: Equatable, Sendable {
         }
     }
 
+    /// The same with the vertices going across first, then up.
+    fileprivate mutating func addRows(columns: Int, rows: Int, part: Int, _ vertex: (Double, Double) -> (Vector3, Vector3)) {
+        let first = UInt32(positions.count), width = UInt32(columns + 1)
+        for row in 0...rows {
+            for column in 0...columns {
+                let u = Double(column) / Double(columns), v = Double(row) / Double(rows)
+                let (position, normal) = vertex(u, v)
+                add(position, normal, u, 1 - v)
+            }
+        }
+        while parts.count <= part { parts.append([]) }
+        for row in 0..<UInt32(rows) {
+            for column in 0..<UInt32(columns) {
+                let a = first + row * width + column, c = a + width
+                addTriangle(a, a + 1, c + 1, part, false)
+                addTriangle(a, c + 1, c, part, false)
+            }
+        }
+    }
+
     private mutating func addTriangle(_ a: UInt32, _ b: UInt32, _ c: UInt32, _ part: Int, _ isTurned: Bool) {
         func close(_ i: UInt32, _ j: UInt32) -> Bool {
             let d = positions[Int(i)] - positions[Int(j)]
@@ -94,7 +114,7 @@ extension ShapeMesh {
         var mesh = ShapeMesh()
         let radius = min(cornerRadius, width / 2, height / 2)
         guard radius > 0 else {
-            mesh.addSheet(columns: max(widthSegments, 1), rows: max(heightSegments, 1), part: 0) { u, v in
+            mesh.addRows(columns: max(widthSegments, 1), rows: max(heightSegments, 1), part: 0) { u, v in
                 (Vector3((u - 0.5) * width, (v - 0.5) * height, 0), Vector3(0, 0, 1))
             }
             return mesh
@@ -176,19 +196,19 @@ extension ShapeMesh {
                 ((a + (b - a) * u) * (1 - v) + top * v, normal)
             }
         }
-        mesh.addSheet(columns: max(widthSegments, 1), rows: max(lengthSegments, 1), part: 4) { u, v in
+        mesh.addRows(columns: max(widthSegments, 1), rows: max(lengthSegments, 1), part: 4) { u, v in
             (Vector3((2 * u - 1) * x, 0, (2 * v - 1) * z), Vector3(0, -1, 0))
         }
         return mesh
     }
 
-    /// The surface a line makes turning about the y axis. `profile` gives the distance from the axis, the height and
-    /// the normal's two parts, up the line.
-    private mutating func addTurned(segments: Int, profile: [(Double, Double, Double, Double)], part: Int, isTurned: Bool = false) {
-        addSheet(columns: max(segments, 3), rows: profile.count - 1, part: part, isTurned: isTurned) { u, v in
+    /// The surface a line makes turning about the y axis, from -z over -x, or over +x when `isMirrored`. `profile` gives the
+    /// distance from the axis, the height and the normal's two parts, up the line.
+    private mutating func addTurned(segments: Int, profile: [(Double, Double, Double, Double)], part: Int, isMirrored: Bool = false) {
+        addSheet(columns: max(segments, 3), rows: profile.count - 1, part: part) { u, v in
             let point = profile[Int((v * Double(profile.count - 1)).rounded())]
             let angle = u * 2 * .pi
-            let around = Vector3(sin(angle), 0, cos(angle))
+            let around = Vector3(isMirrored ? sin(angle) : -sin(angle), 0, -cos(angle))
             return (around * point.0 + Vector3(0, point.1, 0), around * point.2 + Vector3(0, point.3, 0))
         }
     }
@@ -250,7 +270,9 @@ extension ShapeMesh {
         let rows = max(heightSegments, 1)
         mesh.addTurned(segments: radialSegments, profile: (0...rows).map {
             let v = Double($0) / Double(rows)
-            return (bottomRadius + (topRadius - bottomRadius) * v, (v - 0.5) * height, height, bottomRadius - topRadius)
+            // QUIRK: the side's normals are level, whatever its slope. Observed on macOS 27 with a cone of four sides; pinned by
+            // the cone in SceneKitPrivateTests.
+            return (bottomRadius + (topRadius - bottomRadius) * v, (v - 0.5) * height, 1, 0)
         }, part: 0)
         if topRadius > 0 { mesh.addRing(inner: 0, outer: topRadius, y: height / 2, isTop: true, segments: radialSegments) }
         if bottomRadius > 0 { mesh.addRing(inner: 0, outer: bottomRadius, y: -height / 2, isTop: false, segments: radialSegments) }
@@ -259,11 +281,10 @@ extension ShapeMesh {
 
     private mutating func addRing(inner: Double, outer: Double, y: Double, isTop: Bool, segments: Int) {
         let normal = isTop ? 1.0 : -1.0
-        let ends = isTop ? (outer, inner) : (inner, outer)
         let first = positions.count
-        addTurned(segments: segments, profile: [(ends.0, y, 0, normal), (ends.1, y, 0, normal)], part: parts.count)
+        addTurned(segments: segments, profile: [(outer, y, 0, normal), (inner, y, 0, normal)], part: parts.count, isMirrored: !isTop)
         for i in first..<positions.count {
-            textureCoordinates[i] = SIMD2(positions[i].x / Float(2 * outer) + 0.5, positions[i].z / Float(2 * outer) * Float(normal) + 0.5)
+            textureCoordinates[i] = SIMD2(0.5 - positions[i].z / Float(2 * outer), 0.5 - positions[i].x / Float(2 * outer) * Float(normal))
         }
     }
 
@@ -271,11 +292,12 @@ extension ShapeMesh {
     public static func tube(innerRadius: Double, outerRadius: Double, height: Double, radialSegments: Int, heightSegments: Int) -> ShapeMesh {
         var mesh = ShapeMesh()
         let rows = max(heightSegments, 1)
-        for (radius, side) in [(outerRadius, 1.0), (innerRadius, -1.0)] {
-            mesh.addTurned(segments: radialSegments, profile: (0...rows).map {
-                (radius, (Double($0) / Double(rows) - 0.5) * height, side, 0)
-            }, part: mesh.parts.count, isTurned: side < 0)
-        }
+        func side(_ v: Double) -> Double { (v - 0.5) * height }
+        mesh.addTurned(segments: radialSegments, profile: (0...rows).map { (outerRadius, side(Double($0) / Double(rows)), 1, 0) }, part: 0)
+        // The inside goes down, which faces it inward.
+        let first = mesh.positions.count
+        mesh.addTurned(segments: radialSegments, profile: (0...rows).map { (innerRadius, -side(Double($0) / Double(rows)), -1, 0) }, part: 1)
+        for i in first..<mesh.positions.count { mesh.textureCoordinates[i] = 1 - mesh.textureCoordinates[i] }
         mesh.addRing(inner: innerRadius, outer: outerRadius, y: height / 2, isTop: true, segments: radialSegments)
         mesh.addRing(inner: innerRadius, outer: outerRadius, y: -height / 2, isTop: false, segments: radialSegments)
         return mesh
@@ -298,6 +320,11 @@ extension ShapeMesh {
             profile.append((capRadius * out, capRadius * sin(angle) + middle, out, sin(angle)))
         }
         mesh.addTurned(segments: radialSegments, profile: profile, part: 0)
+        // A texture goes up the balls and the side by their share of the height.
+        let share = Float(height > 0 ? min(capRadius / height, 0.5) : 0.5)
+        let up = (0...caps).map { share * Float($0) / Float(caps) } + (0...rows).map { share + (1 - 2 * share) * Float($0) / Float(rows) }
+            + (0...caps).map { 1 - share + share * Float($0) / Float(caps) }
+        for i in mesh.positions.indices { mesh.textureCoordinates[i].y = 1 - up[i % up.count] }
         return mesh
     }
 
@@ -316,7 +343,7 @@ extension ShapeMesh {
     public static func floor(width: Double, length: Double) -> ShapeMesh {
         var mesh = ShapeMesh()
         let x = width > 0 ? width : 2000, z = length > 0 ? length : 2000
-        mesh.addSheet(columns: 10, rows: 10, part: 0) { u, v in
+        mesh.addRows(columns: 10, rows: 10, part: 0) { u, v in
             (Vector3((u - 0.5) * x, 0, (0.5 - v) * z), Vector3(0, 1, 0))
         }
         return mesh
