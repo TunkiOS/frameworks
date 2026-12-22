@@ -209,6 +209,8 @@ extension NSButtonCell {
 
     /// Yes: buttons are followed with the mouse.
     @objc public override var _compatTracksMouse: Bool { true }
+    /// The kind of button set last, as `NSButtonType` numbers it.
+    @objc var _compatButtonType: Int { Int(buttonKind.rawValue) }
     // MARK: Titles and looks
 
     /// The attributed title, or the title in the cell's font, color and alignment.

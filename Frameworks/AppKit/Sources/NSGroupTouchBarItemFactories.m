@@ -18,6 +18,23 @@ NS_ASSUME_NONNULL_BEGIN
     return group;
 }
 
+/// A group of the items that may shrink only in the ways allowed, all at
+/// once.
++ (instancetype)groupItemWithIdentifier:(NSTouchBarItemIdentifier)identifier items:(NSArray<NSTouchBarItem *> *)items allowedCompressionOptions:(NSUserInterfaceCompressionOptions *)allowedCompressionOptions {
+    NSGroupTouchBarItem *group = [self groupItemWithIdentifier:identifier items:items];
+    group.prioritizedCompressionOptions = @[ allowedCompressionOptions ];
+    return group;
+}
+
+/// QUIRK: on macOS 27.0.1 an alert-style group made its items equally wide
+/// and gave each 108 points; pinned by TouchBarItemTests.
++ (instancetype)alertStyleGroupItemWithIdentifier:(NSTouchBarItemIdentifier)identifier {
+    NSGroupTouchBarItem *group = [[self alloc] initWithIdentifier:identifier];
+    group.prefersEqualWidths = YES;
+    group.preferredItemWidth = 108;
+    return group;
+}
+
 @end
 
 NS_ASSUME_NONNULL_END
