@@ -1,0 +1,5 @@
+module LatentSemanticMapping {
+    umbrella header "LatentSemanticMapping/LatentSemanticMapping.h"
+    export *
+    module * { export * }
+}
