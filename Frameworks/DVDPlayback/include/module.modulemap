@@ -1,0 +1,5 @@
+module DVDPlayback {
+    umbrella header "DVDPlayback/DVDPlayback.h"
+    export *
+    module * { export * }
+}
