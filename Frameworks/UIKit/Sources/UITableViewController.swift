@@ -36,9 +36,21 @@ extension UITableViewController {
         set {
             if let newValue {
                 view = newValue
+                if let control = tableController.refreshControl { newValue.refreshControl = control }
             } else {
                 view = nil
             }
+        }
+    }
+
+    /// The table's refresh control; setting it loads the table and gives the control to it.
+    /// QUIRK: the controller keeps the control and gives it to a table set later, and reads a control
+    /// given to its table directly; observed on Mac Catalyst 27.0, pinned by runRefreshControlTests.
+    @objc var refreshControl: UIRefreshControl? {
+        get { (isViewLoaded ? tableView?.refreshControl : nil) ?? tableController.refreshControl }
+        set {
+            tableController.refreshControl = newValue
+            tableView?.refreshControl = newValue
         }
     }
 
@@ -83,4 +95,5 @@ final class TableControllerRecord {
     var style = UITableView.Style.plain
     var clearsSelectionOnViewWillAppear = true
     var loadedData = false
+    var refreshControl: UIRefreshControl?
 }
