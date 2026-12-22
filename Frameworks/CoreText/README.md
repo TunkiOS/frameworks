@@ -33,7 +33,7 @@ script:
 ## What works
 
 All 204 documented C functions and 130 constants are written, and so are the
-Swift declarations but for the two below:
+Swift declarations:
 
 - Fonts and descriptors: names, metrics, traits, tables, variations, features,
   glyphs and their outlines, matching, cascades, and the system's fonts.
@@ -44,6 +44,8 @@ Swift declarations but for the two below:
 - Framesetters and frames of any shape, with holes, in lines that go across or
   down; paragraph styles and tab stops.
 - Line height and text alignment as attributes of `AttributedString`.
+- Adaptive image glyphs of `AttributedString`, and their conversions to and from
+  `CTAdaptiveImageGlyph`, a class no public header declares.
 
 `Scripts/test-coretext.sh` runs the same tests against the system's Core Text
 and this one.
@@ -80,14 +82,7 @@ Fonts:
 - No font is downloaded or activated, and assets of a bundle have no fonts.
 - `CTRunGetAdvancesPtr` may give advances where the system's gives none.
 
-Swift:
-
-- `AttributedString.AdaptiveImageGlyph` doesn't read the identifier and
-  description from its image, so both are empty.
-- The two conversions between `AttributedString.AdaptiveImageGlyph` and
-  `CTAdaptiveImageGlyph`, a class no public header declares, are missing.
-
-Exports no public header declares are missing too, and are listed in
+Other exports no public header declares are missing, and are listed in
 [ABI-UNDOCUMENTED.md](../../docs/ABI-UNDOCUMENTED.md).
 
 The framework is built for macOS only: the font libraries under it are the

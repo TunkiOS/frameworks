@@ -9,8 +9,6 @@ HomeKit macos-x86_64
 HomeKit macos-arm64
 MarketplaceKit macos-x86_64
 MarketplaceKit macos-arm64
-_SpriteKit_SwiftUI macos-x86_64
-_SpriteKit_SwiftUI macos-arm64
 CreateML ios-arm64
 CreateML ios-x86_64
 IOKit ios-arm64

@@ -9,7 +9,8 @@ import _SpriteKit_SwiftUI
     let b = SpriteView(scene: scene, transition: .fade(withDuration: 1), isPaused: true, preferredFramesPerSecond: 30, options: [.allowsTransparency, .ignoresSiblingOrder])
     let c = SpriteView(scene: scene, debugOptions: [.showsFPS, .showsPhysics])
     _ = [AnyView(a), AnyView(b), AnyView(c)]
-    precondition(SpriteView.Options.allowsTransparency.rawValue != SpriteView.Options.ignoresSiblingOrder.rawValue)
+    // The system's values, which compiled programs may have kept.
+    precondition([SpriteView.Options.allowsTransparency, .ignoresSiblingOrder, .shouldCullNonVisibleNodes].map(\.rawValue) == [1, 2, 4])
     precondition(SpriteView.DebugOptions([.showsFPS, .showsFields]).contains(.showsFields))
 }
 MainActor.assumeIsolated { check() }

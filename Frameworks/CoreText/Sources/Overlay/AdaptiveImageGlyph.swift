@@ -14,39 +14,18 @@ extension AttributedString {
         /// A text description of the image.
         public let contentDescription: String
 
-        /// The identifier and description, which the image's metadata
-        /// holds, are not read.
+        // QUIRK: an image with no identifier makes a glyph with nothing in it, not even the image.
+        // Observed on macOS 27.0; checkAdaptiveImageNames pins it.
+        /// Makes a glyph of an encoded image, whose metadata has its identifier
+        /// and description. All three are empty when it has no identifier.
         public init(imageContent: Data) {
-            self.imageContent = imageContent
-            contentIdentifier = ""
-            contentDescription = ""
+            let names = AdaptiveImageNames(imageContent)
+            self.imageContent = names == nil ? Data() : imageContent
+            contentIdentifier = names?.identifier ?? ""
+            contentDescription = names?.description ?? ""
         }
 
         /// Adaptive image glyphs are HEIC images.
         public static var contentType: UTType { .heic }
-
-        /// Two glyphs are equal when their image data is.
-        public static func == (a: AdaptiveImageGlyph, b: AdaptiveImageGlyph) -> Bool {
-            a.imageContent == b.imageContent
-        }
-
-        /// Hashes the glyph's identifier.
-        public func hash(into hasher: inout Hasher) {
-            hasher.combine(contentIdentifier)
-        }
-
-        private enum CodingKeys: String, CodingKey { case imageContent }
-
-        /// Encodes the image data.
-        public func encode(to encoder: any Encoder) throws {
-            var container = encoder.container(keyedBy: CodingKeys.self)
-            try container.encode(imageContent, forKey: .imageContent)
-        }
-
-        /// Decodes a glyph from its image data.
-        public init(from decoder: any Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.init(imageContent: try container.decode(Data.self, forKey: .imageContent))
-        }
     }
 }

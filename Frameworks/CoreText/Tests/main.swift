@@ -13,5 +13,10 @@ checkFrames()
 checkCollections()
 checkManager()
 checkRegistering()
-if #available(macOS 15.0, *) { checkAdaptiveImages() }
+if #available(macOS 15.0, *) {
+    checkAdaptiveImages()
+    checkAdaptiveImageNames()
+    checkAdaptiveImageValues()
+    checkAdaptiveImageObjects()
+}
 finishChecks()
