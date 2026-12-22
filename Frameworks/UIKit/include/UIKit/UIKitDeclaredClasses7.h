@@ -18,7 +18,7 @@
 - (id)initWithName:(id)a0 sessionRole:(id)a1;
 @end
 
-@interface UISceneConnectionOptions : NSObject
+NS_SWIFT_NAME(UIScene.ConnectionOptions) @interface UISceneConnectionOptions : NSObject
 @property (copy, nonatomic, readonly) NSSet *URLContexts;
 @property (nonatomic, readonly) CKShareMetadata *cloudKitShareMetadata;
 @property (nonatomic, readonly) NSString *handoffUserActivityType;
@@ -29,18 +29,18 @@
 @property (copy, nonatomic, readonly) NSSet *userActivities;
 @end
 
-@interface UISceneDestructionCondition : NSObject <NSCopying>
+NS_REFINED_FOR_SWIFT @interface UISceneDestructionCondition : NSObject <NSCopying>
 @end
 
 @interface UISceneDestructionRequestOptions : NSObject
 @end
 
-@interface UISceneOpenExternalURLOptions : NSObject
+NS_SWIFT_NAME(UIScene.OpenExternalURLOptions) @interface UISceneOpenExternalURLOptions : NSObject
 @property (copy, nonatomic) UIEventAttribution *eventAttribution;
 @property (nonatomic, readwrite) BOOL universalLinksOnly;
 @end
 
-@interface UISceneOpenURLOptions : NSObject
+NS_SWIFT_NAME(UIScene.OpenURLOptions) @interface UISceneOpenURLOptions : NSObject
 @property (nonatomic, readonly) id annotation;
 @property (nonatomic, readonly) UIEventAttribution *eventAttribution;
 @property (nonatomic, readonly) BOOL openInPlace;
@@ -56,7 +56,7 @@
 @property (copy, nonatomic) NSDictionary *userInfo;
 @end
 
-@interface UISceneSessionActivationRequest : NSObject <NSCopying>
+NS_REFINED_FOR_SWIFT @interface UISceneSessionActivationRequest : NSObject <NSCopying>
 @property (copy, nonatomic) UISceneActivationRequestOptions *options;
 @property (nonatomic, readonly) NSString *role;
 @property (nonatomic, readonly) UISceneSession *session;
@@ -72,7 +72,7 @@
 @property (assign, nonatomic) CGSize minimumSize;
 @end
 
-@interface UISceneSystemProtectionManager : NSObject
+NS_SWIFT_NAME(UIScene.SystemProtectionManager) @interface UISceneSystemProtectionManager : NSObject
 @property (readonly, getter=isUserAuthenticationEnabled) BOOL userAuthenticationEnabled;
 @end
 
@@ -81,7 +81,7 @@
 @property (nonatomic, getter=isMiniaturizable) BOOL miniaturizable;
 @end
 
-@interface UISceneWindowingControlStyle : NSObject
+NS_SWIFT_NAME(UIWindowScene.WindowingControlStyle) @interface UISceneWindowingControlStyle : NSObject
 @property (class, nonatomic, readonly) UISceneWindowingControlStyle *automaticStyle;
 @property (class, nonatomic, readonly) UISceneWindowingControlStyle *minimalStyle;
 @property (class, nonatomic, readonly) UISceneWindowingControlStyle *unifiedStyle;
@@ -135,7 +135,7 @@
 @property (nonatomic, strong) UIScrollEdgeEffectStyle *style;
 @end
 
-@interface UIScrollEdgeEffectStyle : NSObject
+NS_SWIFT_NAME(UIScrollEdgeEffect.Style) @interface UIScrollEdgeEffectStyle : NSObject
 @property (class, nonatomic, readonly) UIScrollEdgeEffectStyle *automaticStyle;
 @property (class, nonatomic, readonly) UIScrollEdgeEffectStyle *hardStyle;
 @property (class, nonatomic, readonly) UIScrollEdgeEffectStyle *softStyle;
@@ -357,13 +357,13 @@
 - (id)initWithFrame:(CGRect)a0;
 - (id)initWithFrame:(CGRect)a0 actions:(id)a1;
 - (id)initWithItems:(id)a0;
-- (void)insertSegmentWithAction:(id)a0 atIndex:(NSUInteger)a1 animated:(BOOL)a2;
+- (void)insertSegmentWithAction:(id)a0 atIndex:(NSUInteger)a1 animated:(BOOL)a2 NS_SWIFT_NAME(insertSegment(action:at:animated:));
 - (void)insertSegmentWithImage:(id)a0 atIndex:(NSUInteger)a1 animated:(BOOL)a2;
 - (void)insertSegmentWithTitle:(id)a0 atIndex:(NSUInteger)a1 animated:(BOOL)a2;
 - (BOOL)isEnabledForSegmentAtIndex:(NSUInteger)a0;
 - (void)removeAllSegments;
 - (void)removeSegmentAtIndex:(NSUInteger)a0 animated:(BOOL)a1;
-- (NSInteger)segmentIndexForActionIdentifier:(id)a0;
+- (NSInteger)segmentIndexForActionIdentifier:(id)a0 NS_SWIFT_NAME(segmentIndex(identifiedBy:));
 - (void)setAction:(id)a0 forSegmentAtIndex:(NSUInteger)a1;
 - (void)setBackgroundImage:(id)a0 forState:(NSUInteger)a1 barMetrics:(NSInteger)a2;
 - (void)setContentOffset:(CGSize)a0 forSegmentAtIndex:(NSUInteger)a1;
@@ -381,10 +381,10 @@
 
 @interface UISelectionFeedbackGenerator : UIFeedbackGenerator
 - (void)selectionChanged;
-- (void)selectionChangedAtLocation:(CGPoint)a0;
+- (void)selectionChangedAtLocation:(CGPoint)a0 NS_SWIFT_NAME(selectionChanged(at:));
 @end
 
-@interface UIShadowProperties : NSObject <NSCopying, NSSecureCoding>
+NS_REFINED_FOR_SWIFT @interface UIShadowProperties : NSObject <NSCopying, NSSecureCoding>
 @property (nonatomic, strong) UIColor *color;
 @property (assign, nonatomic) CGSize offset;
 @property (assign, nonatomic) double opacity;
@@ -392,7 +392,7 @@
 @property (assign, nonatomic) double radius;
 @end
 
-@interface UIShape : NSObject <NSCopying, UIShapeProvider>
+NS_REFINED_FOR_SWIFT @interface UIShape : NSObject <NSCopying, UIShapeProvider>
 @property (class, nonatomic, readonly) UIShape *capsuleShape;
 @property (class, nonatomic, readonly) UIShape *circleShape;
 @property (class, nonatomic, readonly) UIShape *rectShape;
@@ -409,7 +409,7 @@
 - (id)shapeByApplyingInsets:(UIEdgeInsets)a0;
 @end
 
-@interface UIShapeResolutionContext : NSObject
+NS_REFINED_FOR_SWIFT @interface UIShapeResolutionContext : NSObject
 @property (nonatomic, readonly) UIResolvedShape *contentShape;
 @end
 
@@ -417,7 +417,7 @@
 @property (nonatomic, weak) id<UISheetPresentationControllerDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (copy, nonatomic) NSArray *detents;
 @property (copy, nonatomic) NSString *largestUndimmedDetentIdentifier;
-@property (nonatomic) double preferredCornerRadius;
+@property (nonatomic) double preferredCornerRadius NS_REFINED_FOR_SWIFT;
 @property (nonatomic) NSInteger preferredPlacement;
 @property (nonatomic) BOOL prefersEdgeAttachedInCompactHeight;
 @property (nonatomic) BOOL prefersGrabberVisible;
@@ -430,13 +430,13 @@
 - (void)invalidateDetents;
 @end
 
-@interface UISheetPresentationControllerDetent : NSObject
+NS_SWIFT_NAME(UISheetPresentationController.Detent) @interface UISheetPresentationControllerDetent : NSObject
 @property (nonatomic, strong) UIVisualEffect *backgroundEffect;
 @property (nonatomic, readonly, strong) NSString *identifier;
-+ (id)customDetentWithIdentifier:(id)a0 resolver:(void (^)(void))a1;
++ (id)customDetentWithIdentifier:(id)a0 resolver:(void (^)(void))a1 NS_REFINED_FOR_SWIFT;
 + (id)largeDetent;
 + (id)mediumDetent;
-- (double)resolvedValueInContext:(id)a0;
+- (double)resolvedValueInContext:(id)a0 NS_REFINED_FOR_SWIFT;
 @end
 
 @interface UISimpleTextPrintFormatter : UIPrintFormatter
@@ -464,7 +464,7 @@
 @property (nonatomic) NSUInteger preferredBehavioralStyle;
 @property (nonatomic) NSInteger sliderStyle;
 @property (nonatomic, strong) UIColor *thumbTintColor;
-@property (copy, nonatomic) UISliderTrackConfiguration *trackConfiguration;
+@property (copy, nonatomic) UISliderTrackConfiguration *trackConfiguration NS_REFINED_FOR_SWIFT;
 @property (nonatomic) float value;
 - (id)maximumTrackImageForState:(NSUInteger)a0;
 - (CGRect)maximumValueImageRectForBounds:(CGRect)a0;
@@ -479,21 +479,21 @@
 - (CGRect)trackRectForBounds:(CGRect)a0;
 @end
 
-@interface UISliderTick : NSObject <NSCoding, NSCopying>
+NS_REFINED_FOR_SWIFT @interface UISliderTick : NSObject <NSCoding, NSCopying>
 @property (copy, nonatomic, readwrite) UIImage *image;
 @property (nonatomic, readonly) float position;
 @property (copy, nonatomic, readwrite) NSString *title;
-+ (id)tickWithPosition:(float)a0 title:(id)a1 image:(id)a2;
++ (id)tickWithPosition:(float)a0 title:(id)a1 image:(id)a2 NS_SWIFT_NAME(tick(position:title:image:));
 @end
 
-@interface UISliderTrackConfiguration : NSObject <NSCoding, NSCopying>
+NS_REFINED_FOR_SWIFT @interface UISliderTrackConfiguration : NSObject <NSCoding, NSCopying>
 @property (nonatomic, readwrite) BOOL allowsTickValuesOnly;
 @property (nonatomic, readwrite) float maximumEnabledValue;
 @property (nonatomic, readwrite) float minimumEnabledValue;
 @property (nonatomic, readwrite) float neutralValue;
 @property (copy, nonatomic, readonly) NSArray *ticks;
-+ (id)configurationWithNumberOfTicks:(NSInteger)a0;
-+ (id)configurationWithTicks:(id)a0;
++ (id)configurationWithNumberOfTicks:(NSInteger)a0 NS_SWIFT_NAME(configuration(numberOfTicks:));
++ (id)configurationWithTicks:(id)a0 NS_SWIFT_NAME(configuration(ticks:));
 @end
 
 @interface UISmartReplySuggestion : UIInputSuggestion
@@ -506,28 +506,28 @@
 - (id)initWithItem:(id)a0 snapToPoint:(CGPoint)a1;
 @end
 
-@interface UISplitArrangement : UIArrangement
+NS_REFINED_FOR_SWIFT @interface UISplitArrangement : UIArrangement
 @property (nonatomic) NSUInteger axes;
 @property (copy, nonatomic, readonly) UISplitArrangementViewProperties *defaultViewProperties;
-+ (id)splitArrangement;
++ (id)splitArrangement NS_SWIFT_NAME(splitArrangement());
 - (void)setViewProperties:(id)a0 forPlacement:(NSInteger)a1;
 @end
 
-@interface UISplitArrangementDimension : NSObject <NSCopying>
-+ (id)absoluteDimension:(double)a0;
-+ (id)automaticDimension;
-+ (id)fractionalDimension:(double)a0;
-+ (id)intrinsicDimension;
+NS_REFINED_FOR_SWIFT @interface UISplitArrangementDimension : NSObject <NSCopying>
++ (id)absoluteDimension:(double)a0 NS_SWIFT_NAME(absolute(_:));
++ (id)automaticDimension NS_SWIFT_NAME(automatic());
++ (id)fractionalDimension:(double)a0 NS_SWIFT_NAME(fractional(_:));
++ (id)intrinsicDimension NS_SWIFT_NAME(intrinsic());
 @end
 
-@interface UISplitArrangementDimensionRange : NSObject <NSCopying>
+NS_REFINED_FOR_SWIFT @interface UISplitArrangementDimensionRange : NSObject <NSCopying>
 @property (copy, nonatomic) UISplitArrangementDimension *maximum;
 @property (copy, nonatomic) UISplitArrangementDimension *minimum;
 @property (copy, nonatomic) UISplitArrangementDimension *preferred;
 - (id)init;
 @end
 
-@interface UISplitArrangementViewProperties : NSObject <NSCopying>
+NS_REFINED_FOR_SWIFT @interface UISplitArrangementViewProperties : NSObject <NSCopying>
 @property (copy, nonatomic) UISplitArrangementDimensionRange *height;
 @property (nonatomic) double layoutPriority;
 @property (copy, nonatomic) UISplitArrangementDimensionRange *width;
@@ -644,15 +644,15 @@
 @interface UIStoryboard : NSObject
 + (id)storyboardWithName:(id)a0 bundle:(id)a1;
 - (id)instantiateInitialViewController;
-- (id)instantiateInitialViewControllerWithCreator:(void (^)(void))a0;
+- (id)instantiateInitialViewControllerWithCreator:(void (^)(void))a0 NS_REFINED_FOR_SWIFT;
 - (id)instantiateViewControllerWithIdentifier:(id)a0;
-- (id)instantiateViewControllerWithIdentifier:(id)a0 creator:(void (^)(void))a1;
+- (id)instantiateViewControllerWithIdentifier:(id)a0 creator:(void (^)(void))a1 NS_REFINED_FOR_SWIFT;
 @end
 
 @interface UIStoryboardSegue : NSObject
-@property (nonatomic, readonly) UIViewController *destinationViewController;
+@property (nonatomic, readonly) UIViewController *destinationViewController NS_SWIFT_NAME(destination);
 @property (copy, nonatomic, readonly) NSString *identifier;
-@property (nonatomic, readonly) UIViewController *sourceViewController;
+@property (nonatomic, readonly) UIViewController *sourceViewController NS_SWIFT_NAME(source);
 + (id)segueWithIdentifier:(id)a0 source:(id)a1 destination:(id)a2 performHandler:(void (^)(void))a3;
 - (id)initWithIdentifier:(id)a0 source:(id)a1 destination:(id)a2;
 - (void)perform;
@@ -664,7 +664,7 @@
 
 @interface UIStoryboardUnwindSegueSource : NSObject
 @property (readonly) id sender;
-@property (readonly) UIViewController *sourceViewController;
+@property (readonly) UIViewController *sourceViewController NS_SWIFT_NAME(source);
 @property (readonly) SEL unwindAction;
 @end
 
