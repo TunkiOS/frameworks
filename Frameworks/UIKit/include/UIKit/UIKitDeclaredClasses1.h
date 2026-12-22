@@ -263,34 +263,6 @@
 - (id)initWithName:(id)a0 bundle:(id)a1;
 @end
 
-NS_SWIFT_NAME(NSDiffableDataSourceSectionSnapshotReference) @interface NSDiffableDataSourceSectionSnapshot : NSObject <NSCopying>
-@property (nonatomic, readonly, strong) NSArray *items;
-@property (nonatomic, readonly, strong) NSArray *rootItems;
-@property (nonatomic, readonly, strong) NSArray *visibleItems;
-- (void)appendItems:(id)a0;
-- (void)appendItems:(id)a0 intoParentItem:(id)a1;
-- (void)collapseItems:(id)a0;
-- (BOOL)containsItem:(id)a0;
-- (void)deleteAllItems;
-- (void)deleteItems:(id)a0;
-- (void)expandItems:(id)a0;
-- (id)expandedItems;
-- (NSInteger)indexOfItem:(id)a0;
-- (id)init;
-- (void)insertItems:(id)a0 afterItem:(id)a1;
-- (void)insertItems:(id)a0 beforeItem:(id)a1;
-- (id)insertSnapshot:(id)a0 afterItem:(id)a1;
-- (void)insertSnapshot:(id)a0 beforeItem:(id)a1;
-- (BOOL)isExpanded:(id)a0;
-- (BOOL)isVisible:(id)a0;
-- (NSInteger)levelOfItem:(id)a0;
-- (id)parentOfChildItem:(id)a0;
-- (void)replaceChildrenOfParentItem:(id)a0 withSnapshot:(id)a1;
-- (id)snapshotOfParentItem:(id)a0;
-- (id)snapshotOfParentItem:(id)a0 includingParentItem:(BOOL)a1;
-- (id)visualDescription;
-@end
-
 NS_REFINED_FOR_SWIFT @interface NSDiffableDataSourceSectionTransaction : NSObject
 @property (nonatomic, readonly) NSOrderedCollectionDifference *difference;
 @property (nonatomic, readonly) NSDiffableDataSourceSectionSnapshot *finalSnapshot;
@@ -298,51 +270,11 @@ NS_REFINED_FOR_SWIFT @interface NSDiffableDataSourceSectionTransaction : NSObjec
 @property (nonatomic, readonly) id sectionIdentifier;
 @end
 
-NS_SWIFT_NAME(NSDiffableDataSourceSnapshotReference) @interface NSDiffableDataSourceSnapshot : NSObject <NSCopying>
-@property (nonatomic, readonly) NSArray *itemIdentifiers;
-@property (nonatomic, readonly) NSInteger numberOfItems;
-@property (nonatomic, readonly) NSInteger numberOfSections;
-@property (nonatomic, readonly) NSArray *reconfiguredItemIdentifiers;
-@property (nonatomic, readonly) NSArray *reloadedItemIdentifiers;
-@property (nonatomic, readonly) NSArray *reloadedSectionIdentifiers;
-@property (nonatomic, readonly) NSArray *sectionIdentifiers;
-- (void)appendItemsWithIdentifiers:(id)a0;
-- (void)appendItemsWithIdentifiers:(id)a0 intoSectionWithIdentifier:(id)a1;
-- (void)appendSectionsWithIdentifiers:(id)a0;
-- (void)deleteAllItems;
-- (void)deleteItemsWithIdentifiers:(id)a0;
-- (void)deleteSectionsWithIdentifiers:(id)a0;
-- (NSInteger)indexOfItemIdentifier:(id)a0;
-- (NSInteger)indexOfSectionIdentifier:(id)a0;
-- (void)insertItemsWithIdentifiers:(id)a0 afterItemWithIdentifier:(id)a1;
-- (void)insertItemsWithIdentifiers:(id)a0 beforeItemWithIdentifier:(id)a1;
-- (void)insertSectionsWithIdentifiers:(id)a0 afterSectionWithIdentifier:(id)a1;
-- (void)insertSectionsWithIdentifiers:(id)a0 beforeSectionWithIdentifier:(id)a1;
-- (id)itemIdentifiersInSectionWithIdentifier:(id)a0;
-- (void)moveItemWithIdentifier:(id)a0 afterItemWithIdentifier:(id)a1;
-- (void)moveItemWithIdentifier:(id)a0 beforeItemWithIdentifier:(id)a1;
-- (void)moveSectionWithIdentifier:(id)a0 afterSectionWithIdentifier:(id)a1;
-- (void)moveSectionWithIdentifier:(id)a0 beforeSectionWithIdentifier:(id)a1;
-- (NSInteger)numberOfItemsInSection:(id)a0;
-- (void)reconfigureItemsWithIdentifiers:(id)a0;
-- (void)reloadItemsWithIdentifiers:(id)a0;
-- (void)reloadSectionsWithIdentifiers:(id)a0;
-- (id)sectionIdentifierForSectionContainingItemIdentifier:(id)a0;
-@end
-
 NS_REFINED_FOR_SWIFT @interface NSDiffableDataSourceTransaction : NSObject
 @property (nonatomic, readonly) NSOrderedCollectionDifference *difference;
 @property (nonatomic, readonly) NSDiffableDataSourceSnapshot *finalSnapshot;
 @property (nonatomic, readonly) NSDiffableDataSourceSnapshot *initialSnapshot;
 @property (nonatomic, readonly) NSArray *sectionTransactions;
-@end
-
-@interface NSIndexPath (UIKitDeclared)
-@property (nonatomic, readonly) NSInteger item;
-@property (nonatomic, readonly) NSInteger row;
-@property (nonatomic, readonly) NSInteger section;
-+ (id)indexPathForItem:(NSInteger)a0 inSection:(NSInteger)a1 NS_SWIFT_NAME(init(item:section:));
-+ (id)indexPathForRow:(NSInteger)a0 inSection:(NSInteger)a1 NS_SWIFT_NAME(init(row:section:));
 @end
 
 @interface NSItemProvider (UIKitDeclared)
@@ -898,4 +830,38 @@ NS_REFINED_FOR_SWIFT @interface NSDiffableDataSourceTransaction : NSObject
 @property (nonatomic, readonly) double x;
 @property (nonatomic, readonly) double y;
 @property (nonatomic, readonly) double z;
+@end
+
+@interface UIAccelerometer : NSObject
+@property (nonatomic, weak) id<UIAccelerometerDelegate> delegate NS_SWIFT_NAME(delegate);
+@property (nonatomic) double updateInterval;
++ (id)sharedAccelerometer;
+@end
+
+@interface UIAccessibilityCustomAction : NSObject
+@property (copy, nonatomic) void (^actionHandler)(void);
+@property (copy, nonatomic) NSAttributedString *attributedName;
+@property (copy, nonatomic) NSString *category;
+@property (nonatomic, strong) UIImage *image;
+@property (copy, nonatomic) NSString *name;
+@property (assign, nonatomic) SEL selector;
+@property (nonatomic, weak) id target;
+- (id)initWithAttributedName:(id)a0 actionHandler:(void (^)(void))a1;
+- (id)initWithAttributedName:(id)a0 image:(id)a1 actionHandler:(void (^)(void))a2;
+- (id)initWithAttributedName:(id)a0 image:(id)a1 target:(id)a2 selector:(SEL)a3;
+- (id)initWithAttributedName:(id)a0 target:(id)a1 selector:(SEL)a2;
+- (id)initWithName:(id)a0 actionHandler:(void (^)(void))a1;
+- (id)initWithName:(id)a0 image:(id)a1 actionHandler:(void (^)(void))a2;
+- (id)initWithName:(id)a0 image:(id)a1 target:(id)a2 selector:(SEL)a3;
+- (id)initWithName:(id)a0 target:(id)a1 selector:(SEL)a2;
+@end
+
+@interface UIAccessibilityCustomRotor : NSObject
+@property (copy, nonatomic) NSAttributedString *attributedName;
+@property (copy, nonatomic) void (^itemSearchBlock)(void);
+@property (copy, nonatomic) NSString *name;
+@property (nonatomic, readonly) NSInteger systemRotorType;
+- (id)initWithAttributedName:(id)a0 itemSearchBlock:(void (^)(void))a1;
+- (id)initWithName:(id)a0 itemSearchBlock:(void (^)(void))a1;
+- (id)initWithSystemType:(NSInteger)a0 itemSearchBlock:(void (^)(void))a1;
 @end
