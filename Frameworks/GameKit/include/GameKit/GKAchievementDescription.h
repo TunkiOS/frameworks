@@ -26,13 +26,24 @@ API_AVAILABLE(ios(4.1), macos(10.8), tvos(9.0), visionos(1.0), watchos(3.0))
 @property (readonly, nonatomic, strong) NSDictionary<NSString *,NSString *> * _Nonnull activityProperties API_AVAILABLE(ios(26.0), macos(26.0), tvos(26.0), watchos(26.0), visionos(26.0));
 @end
 
+#if TARGET_OS_OSX
 @class NSImage;
+#else
+@class UIImage;
+#endif
 
 @interface GKAchievementDescription(UI)
+#if TARGET_OS_OSX
 @property (readonly, retain, atomic, nullable) NSImage *image API_DEPRECATED("No longer supported.", macos(10.8, 14.2));
 - (void)loadImageWithCompletionHandler:(void (^ _Nullable)(NSImage * _Nullable __strong, NSError * _Nullable))completionHandler;
 + (nonnull NSImage *)incompleteAchievementImage;
 + (nonnull NSImage *)placeholderCompletedAchievementImage;
+#else
+@property (readonly, retain, atomic, nullable) UIImage *image API_DEPRECATED("No longer supported.", macos(10.8, 14.2));
+- (void)loadImageWithCompletionHandler:(void (^ _Nullable)(UIImage * _Nullable __strong, NSError * _Nullable))completionHandler;
++ (nonnull UIImage *)incompleteAchievementImage;
++ (nonnull UIImage *)placeholderCompletedAchievementImage;
+#endif
 @end
 
 #ifdef __cplusplus
