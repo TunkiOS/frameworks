@@ -4,9 +4,13 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// The directions a swipe may go in, as a set.
 typedef NS_OPTIONS(NSUInteger, UISwipeGestureRecognizerDirection) {
+    /// Toward the right.
     UISwipeGestureRecognizerDirectionRight = 1 << 0,
+    /// Toward the left.
     UISwipeGestureRecognizerDirectionLeft = 1 << 1,
+    /// Toward the top.
     UISwipeGestureRecognizerDirectionUp = 1 << 2,
+    /// Toward the bottom.
     UISwipeGestureRecognizerDirectionDown = 1 << 3,
 } NS_SWIFT_NAME(UISwipeGestureRecognizer.Direction);
 

@@ -5,29 +5,49 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+/// Where a touch is in its lifetime.
 typedef NS_ENUM(NSInteger, UITouchPhase) {
+    /// The touch has just come down.
     UITouchPhaseBegan,
+    /// The touch has moved since the last report.
     UITouchPhaseMoved,
+    /// The touch is down but has not moved since the last report.
     UITouchPhaseStationary,
+    /// The touch has lifted.
     UITouchPhaseEnded,
+    /// The system stopped following the touch before it lifted.
     UITouchPhaseCancelled,
+    /// A pointer that is not pressed has come over the window.
     UITouchPhaseRegionEntered,
+    /// A pointer that is not pressed moved within the window.
     UITouchPhaseRegionMoved,
+    /// A pointer that is not pressed has left the window.
     UITouchPhaseRegionExited,
 } NS_SWIFT_NAME(UITouch.Phase);
 
+/// What produced a touch. Every touch here is a direct one for now.
 typedef NS_ENUM(NSInteger, UITouchType) {
+    /// A finger on the screen.
     UITouchTypeDirect,
+    /// A touch that does not land on the screen, such as from a remote.
     UITouchTypeIndirect,
+    /// A pen on the screen.
     UITouchTypePencil,
+    /// Another name for the pen.
     UITouchTypeStylus = UITouchTypePencil,
+    /// A mouse or trackpad pointer.
     UITouchTypeIndirectPointer,
 } NS_SWIFT_NAME(UITouch.TouchType);
 
+/// A set of a touch's values, used to say which are estimates.
 typedef NS_OPTIONS(NSInteger, UITouchProperties) {
+    /// The pressure.
     UITouchPropertiesForce = (1UL << 0),
+    /// The direction a pen points in, across the screen.
     UITouchPropertiesAzimuth = (1UL << 1),
+    /// The angle of a pen to the screen.
     UITouchPropertiesAltitude = (1UL << 2),
+    /// The position.
     UITouchPropertiesLocation = (1UL << 3),
 } NS_SWIFT_NAME(UITouch.Properties);
 
@@ -36,6 +56,7 @@ typedef NS_OPTIONS(NSInteger, UITouchProperties) {
 NS_SWIFT_UI_ACTOR
 @interface UITouch : NSObject
 
+/// Makes a touch that has begun at the origin, in no window.
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
 
 /// When the touch last changed, in seconds since the system started.
@@ -44,23 +65,25 @@ NS_SWIFT_UI_ACTOR
 @property (nonatomic, readonly) UITouchPhase phase;
 /// How many taps in a row this touch is part of, counting this one.
 @property (nonatomic, readonly) NSUInteger tapCount;
-/// What produced the touch.
+/// What produced the touch; always a finger here for now.
 @property (nonatomic, readonly) UITouchType type;
-/// The pressure of the touch; 0 when the input has no pressure.
+/// The pressure of the touch; 0 when the input has no pressure, as for
+/// every touch here.
 @property (nonatomic, readonly) CGFloat force;
-/// The largest pressure the input can report.
+/// The largest pressure the input can report; 0 here, where no input
+/// reports pressure.
 @property (nonatomic, readonly) CGFloat maximumPossibleForce;
-/// The radius of the contact area, in points.
+/// The radius of the contact area, in points; 20 here for every touch.
 @property (nonatomic, readonly) CGFloat majorRadius;
-/// How far the contact radius may be off, in points.
+/// How far the contact radius may be off, in points; 5 here.
 @property (nonatomic, readonly) CGFloat majorRadiusTolerance;
 /// The angle between a pen and the screen's surface; a right angle for a finger.
 @property (nonatomic, readonly) CGFloat altitudeAngle;
 /// The rotation of a pen around its own axis; 0 when it has none.
 @property (nonatomic, readonly) CGFloat rollAngle;
-/// The values still to be refined by later updates.
+/// The values still to be refined by later updates; none here.
 @property (nonatomic, readonly) UITouchProperties estimatedProperties;
-/// The values for which an update is still on its way.
+/// The values for which an update is still on its way; none here.
 @property (nonatomic, readonly) UITouchProperties estimatedPropertiesExpectingUpdates;
 
 /// The window the touch began in.

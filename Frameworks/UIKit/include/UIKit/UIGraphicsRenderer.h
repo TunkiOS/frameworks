@@ -49,9 +49,11 @@ NS_SWIFT_UI_ACTOR
 @property (nonatomic, readonly) UIGraphicsRendererFormat *format;
 /// Fills a rectangle with the context's fill color.
 - (void)fillRect:(CGRect)rect;
+/// Fills a rectangle with the context's fill color in a blend mode.
 - (void)fillRect:(CGRect)rect blendMode:(CGBlendMode)blendMode;
 /// Strokes a rectangle with the context's stroke color.
 - (void)strokeRect:(CGRect)rect;
+/// Strokes a rectangle with the context's stroke color in a blend mode.
 - (void)strokeRect:(CGRect)rect blendMode:(CGBlendMode)blendMode;
 /// Limits drawing to a rectangle.
 - (void)clipToRect:(CGRect)rect;
@@ -79,6 +81,7 @@ NS_SWIFT_UI_ACTOR
 /// Makes images by running drawing code in a bitmap of a size and format.
 NS_SWIFT_UI_ACTOR
 @interface UIGraphicsImageRenderer : UIGraphicsRenderer
+/// Not available: a renderer needs a size or bounds.
 - (instancetype)init NS_UNAVAILABLE;
 /// A renderer of images of a size in points, in the default format.
 - (instancetype)initWithSize:(CGSize)size;

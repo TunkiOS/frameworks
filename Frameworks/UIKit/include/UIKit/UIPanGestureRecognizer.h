@@ -8,8 +8,9 @@ NS_ASSUME_NONNULL_BEGIN
 NS_SWIFT_UI_ACTOR
 @interface UIPanGestureRecognizer : UIGestureRecognizer
 
-/// The fewest and most fingers that count, one and no limit by default.
+/// The fewest fingers that count; one by default.
 @property (nonatomic) NSUInteger minimumNumberOfTouches;
+/// The most fingers that count; no limit by default.
 @property (nonatomic) NSUInteger maximumNumberOfTouches;
 
 /// How far the fingers have moved since the pan began, in a view's

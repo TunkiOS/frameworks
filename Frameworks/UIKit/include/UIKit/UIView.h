@@ -11,12 +11,20 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// Which parts of a view stretch when its superview changes size.
 typedef NS_OPTIONS(NSUInteger, UIViewAutoresizing) {
+    /// Nothing stretches: the view keeps its size and its distance from the
+    /// top left.
     UIViewAutoresizingNone                 = 0,
+    /// The gap on the left may change.
     UIViewAutoresizingFlexibleLeftMargin   = 1 << 0,
+    /// The width may change.
     UIViewAutoresizingFlexibleWidth        = 1 << 1,
+    /// The gap on the right may change.
     UIViewAutoresizingFlexibleRightMargin  = 1 << 2,
+    /// The gap above may change.
     UIViewAutoresizingFlexibleTopMargin    = 1 << 3,
+    /// The height may change.
     UIViewAutoresizingFlexibleHeight       = 1 << 4,
+    /// The gap below may change.
     UIViewAutoresizingFlexibleBottomMargin = 1 << 5,
 } NS_SWIFT_NAME(UIView.AutoresizingMask);
 
@@ -26,6 +34,7 @@ typedef NS_OPTIONS(NSUInteger, UIViewAutoresizing) {
 NS_SWIFT_UI_ACTOR
 @interface UIView : UIResponder <CALayerDelegate>
 
+/// Makes a view with an empty frame.
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
 /// Makes a view with a frame in its (future) superview's coordinates.
 - (instancetype)initWithFrame:(CGRect)frame NS_DESIGNATED_INITIALIZER;
@@ -56,11 +65,14 @@ NS_SWIFT_UI_ACTOR
 
 // MARK: Appearance
 
+/// Whether the view and its subviews are left out of drawing and hit
+/// testing.
 @property (nonatomic, getter=isHidden) BOOL hidden;
 /// How opaque the view is, from 0 to 1.
 @property (nonatomic) CGFloat alpha;
 /// Whether the view is promised to cover its whole rectangle.
 @property (nonatomic, getter=isOpaque) BOOL opaque;
+/// The color filled in behind the content; the layer gets its CGColor.
 @property (nonatomic, copy, nullable) UIColor *backgroundColor;
 /// Whether subviews are cut off at the view's bounds.
 @property (nonatomic) BOOL clipsToBounds;
@@ -73,29 +85,48 @@ NS_SWIFT_UI_ACTOR
 
 // MARK: Hierarchy
 
+/// The view this one is a subview of.
 @property (nonatomic, readonly, nullable) UIView *superview;
 /// The subviews, back to front.
 @property (nonatomic, readonly, copy) NSArray<__kindof UIView *> *subviews;
 /// The window the view is in, or nil; a window's own is itself.
 @property (nonatomic, readonly, nullable) UIWindow *window;
 
+/// Takes the view out of its superview and window; a first responder
+/// inside it resigns.
 - (void)removeFromSuperview;
+/// Puts a subview at an index, clamped to the subviews there are, taking it
+/// from any superview it had.
 - (void)insertSubview:(UIView *)view atIndex:(NSInteger)index;
+/// Swaps two subviews; an index out of range changes nothing.
 - (void)exchangeSubviewAtIndex:(NSInteger)index1 withSubviewAtIndex:(NSInteger)index2;
+/// Puts a subview in front of all the others.
 - (void)addSubview:(UIView *)view;
+/// Puts a subview right behind a sibling; at the back if the sibling is
+/// not a subview.
 - (void)insertSubview:(UIView *)view belowSubview:(UIView *)siblingSubview;
+/// Puts a subview right in front of a sibling; in front of all if the
+/// sibling is not a subview.
 - (void)insertSubview:(UIView *)view aboveSubview:(UIView *)siblingSubview;
+/// Moves a subview in front of the others; any other view is left alone.
 - (void)bringSubviewToFront:(UIView *)view;
+/// Moves a subview behind the others; any other view is left alone.
 - (void)sendSubviewToBack:(UIView *)view;
 /// Whether the view is the given view or somewhere below it.
 - (BOOL)isDescendantOfView:(UIView *)view;
 
-/// Hooks a subclass overrides to follow changes of the hierarchy.
+/// Hooks a subclass overrides to follow changes of the hierarchy; they do
+/// nothing here. A subview was added.
 - (void)didAddSubview:(UIView *)subview;
+/// A subview is about to be removed.
 - (void)willRemoveSubview:(UIView *)subview;
+/// The view is about to get a new superview, or none.
 - (void)willMoveToSuperview:(nullable UIView *)newSuperview NS_SWIFT_NAME(willMove(toSuperview:));
+/// The view's superview changed.
 - (void)didMoveToSuperview;
+/// The view is about to move to a new window, or none.
 - (void)willMoveToWindow:(nullable UIWindow *)newWindow NS_SWIFT_NAME(willMove(toWindow:));
+/// The view's window changed.
 - (void)didMoveToWindow;
 
 // MARK: Hit testing and coordinates
@@ -107,9 +138,15 @@ NS_SWIFT_UI_ACTOR
 - (BOOL)pointInside:(CGPoint)point withEvent:(nullable UIEvent *)event;
 /// Conversions between the view's coordinates and another view's; nil
 /// stands for the window, or for the topmost view if there is no window.
+/// Transforms count. This one takes a point of this view to the other.
 - (CGPoint)convertPoint:(CGPoint)point toView:(nullable UIView *)view;
+/// A point of the other view in this view's coordinates.
 - (CGPoint)convertPoint:(CGPoint)point fromView:(nullable UIView *)view;
+/// A rectangle of this view in the other's coordinates: the box around it
+/// once converted.
 - (CGRect)convertRect:(CGRect)rect toView:(nullable UIView *)view;
+/// A rectangle of the other view in this view's coordinates, as the box
+/// around it.
 - (CGRect)convertRect:(CGRect)rect fromView:(nullable UIView *)view;
 
 // MARK: Layout and display
@@ -120,8 +157,10 @@ NS_SWIFT_UI_ACTOR
 - (void)layoutIfNeeded;
 /// Called to lay out the subviews; a subclass overrides it.
 - (void)layoutSubviews;
-/// Marks the whole view, or a part of it, as needing to be drawn again.
+/// Marks the whole view as needing to be drawn again.
 - (void)setNeedsDisplay;
+/// Marks a part of the view as needing to be drawn again; marked parts are
+/// joined into one rectangle.
 - (void)setNeedsDisplayInRect:(CGRect)rect NS_SWIFT_NAME(setNeedsDisplay(_:));
 /// Called to draw the view's content; a subclass overrides it.
 - (void)drawRect:(CGRect)rect;
@@ -135,22 +174,25 @@ NS_SWIFT_UI_ACTOR
 
 /// The recognizers watching this view's touches, and the touches of its subviews.
 @property (nullable, nonatomic, copy) NSArray<__kindof UIGestureRecognizer *> *gestureRecognizers;
-/// Attaches a recognizer, taking it from the view it was on; removes one.
+/// Attaches a recognizer, taking it from the view it was on.
 - (void)addGestureRecognizer:(UIGestureRecognizer *)gestureRecognizer;
+/// Detaches a recognizer; one that has begun is cancelled.
 - (void)removeGestureRecognizer:(UIGestureRecognizer *)gestureRecognizer;
 
 // MARK: Code that runs layout and display, and the tests
 
 /// Whether the view is marked for layout, for the code that runs layout.
 @property (nonatomic, readonly) BOOL _compatNeedsLayout;
-/// Whether the view is marked for drawing, and the part of it that is.
+/// Whether the view is marked for drawing.
 @property (nonatomic, readonly) BOOL _compatNeedsDisplay;
+/// The part of the view marked for drawing; the null rectangle when none is.
 @property (nonatomic, readonly) CGRect _compatDirtyRect;
 /// Calls `drawRect:` for the marked part if there is one, and clears the mark.
 - (void)_compatDisplayIfNeeded;
 /// The responder, a view controller once there is one, that comes before
 /// the superview in the responder chain.
 - (nullable UIResponder *)_compatOwningResponder;
+/// Sets the owning responder, which is not retained.
 - (void)_compatSetOwningResponder:(nullable UIResponder *)responder;
 
 @end

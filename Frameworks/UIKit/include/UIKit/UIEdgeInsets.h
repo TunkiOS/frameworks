@@ -95,23 +95,39 @@ typedef struct {
 } UIPointerAccessoryPosition;
 
 /// The text forms of the geometry types, as `{x, y}`, `{{x, y}, {width, height}}` and `[a, b, c, d, tx, ty]`.
+/// Numbers are written with enough digits to read back exactly. A point as `{x, y}`.
 extern NSString *NSStringFromCGPoint(CGPoint point);
+/// A size as `{width, height}`.
 extern NSString *NSStringFromCGSize(CGSize size);
+/// A rectangle as `{{x, y}, {width, height}}`.
 extern NSString *NSStringFromCGRect(CGRect rect);
+/// A vector as `{dx, dy}`.
 extern NSString *NSStringFromCGVector(CGVector vector);
+/// A transform as `[a, b, c, d, tx, ty]`.
 extern NSString *NSStringFromCGAffineTransform(CGAffineTransform transform);
+/// Insets as `{top, left, bottom, right}`.
 extern NSString *NSStringFromUIEdgeInsets(UIEdgeInsets insets);
+/// Directional insets as `{top, leading, bottom, trailing}`.
 extern NSString *NSStringFromDirectionalEdgeInsets(NSDirectionalEdgeInsets insets);
+/// An offset as `{horizontal, vertical}`.
 extern NSString *NSStringFromUIOffset(UIOffset offset);
 
 /// The geometry a text form describes, or the zero value (the identity for a transform) when it does not parse.
+/// Extra numbers in a group are ignored. A point from `{x, y}`.
 extern CGPoint CGPointFromString(NSString *string);
+/// A size from `{width, height}`; zero if it does not parse.
 extern CGSize CGSizeFromString(NSString *string);
+/// A rectangle from `{{x, y}, {width, height}}`; zero if it does not parse.
 extern CGRect CGRectFromString(NSString *string);
+/// A vector from `{dx, dy}`; zero if it does not parse.
 extern CGVector CGVectorFromString(NSString *string);
+/// A transform from `[a, b, c, d, tx, ty]`; the identity if it does not parse.
 extern CGAffineTransform CGAffineTransformFromString(NSString *string);
+/// Insets from `{top, left, bottom, right}`; zero if it does not parse.
 extern UIEdgeInsets UIEdgeInsetsFromString(NSString *string);
+/// Directional insets from `{top, leading, bottom, trailing}`; zero if it does not parse.
 extern NSDirectionalEdgeInsets NSDirectionalEdgeInsetsFromString(NSString *string);
+/// An offset from `{horizontal, vertical}`; zero if it does not parse.
 extern UIOffset UIOffsetFromString(NSString *string);
 
 NS_ASSUME_NONNULL_END

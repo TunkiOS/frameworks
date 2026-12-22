@@ -11,28 +11,38 @@ typedef CGFloat UIFontWeight NS_TYPED_EXTENSIBLE_ENUM NS_SWIFT_NAME(UIFont.Weigh
 NS_SWIFT_UI_ACTOR
 @interface UIFont : NSObject <NSCopying>
 
+/// Not available: use one of the class methods.
 - (instancetype)init NS_UNAVAILABLE;
 
-/// The system font at a size, in its regular, bold or italic form, or at a weight.
+/// The regular system font at a size.
 + (UIFont *)systemFontOfSize:(CGFloat)fontSize;
+/// The bold system font at a size.
 + (UIFont *)boldSystemFontOfSize:(CGFloat)fontSize;
+/// The italic system font at a size.
 + (UIFont *)italicSystemFontOfSize:(CGFloat)fontSize;
+/// The system font at a size, in the known weight nearest to the one asked
+/// for.
 + (UIFont *)systemFontOfSize:(CGFloat)fontSize weight:(UIFontWeight)weight;
-/// The system's fixed-width font at a size and weight.
+/// The system's fixed-width font at a size, in the known weight nearest to
+/// the one asked for.
 + (UIFont *)monospacedSystemFontOfSize:(CGFloat)fontSize weight:(UIFontWeight)weight;
 /// A font by its name; nil if no such font is known.
 + (nullable UIFont *)fontWithName:(NSString *)fontName size:(CGFloat)fontSize NS_SWIFT_NAME(font(withName:size:));
 /// The same font at another size.
 - (UIFont *)fontWithSize:(CGFloat)fontSize;
 
-/// The sizes the system uses for labels, buttons and small text.
+/// The size of a label's text: 17 points.
 @property (class, nonatomic, readonly) CGFloat labelFontSize;
+/// The size of a button's text: 18 points.
 @property (class, nonatomic, readonly) CGFloat buttonFontSize;
+/// The size of small text: 12 points.
 @property (class, nonatomic, readonly) CGFloat smallSystemFontSize;
+/// The size of ordinary system text: 14 points.
 @property (class, nonatomic, readonly) CGFloat systemFontSize;
 
-/// The families of the fonts that can be named, and the font names in one.
+/// The families of the fonts that can be named, in alphabetical order.
 @property (class, nonatomic, readonly) NSArray<NSString *> *familyNames;
+/// The names of the fonts in a family; empty for an unknown family.
 + (NSArray<NSString *> *)fontNamesForFamilyName:(NSString *)familyName;
 
 /// The font's full name, as `fontWithName:size:` takes it.
@@ -41,11 +51,13 @@ NS_SWIFT_UI_ACTOR
 @property (nonatomic, readonly, strong) NSString *familyName;
 /// The size in points.
 @property (nonatomic, readonly) CGFloat pointSize;
-/// Distances above and below the baseline, a positive and a negative one.
+/// How far the tallest letters rise above the baseline; positive.
 @property (nonatomic, readonly) CGFloat ascender;
+/// How far the lowest letters fall below the baseline; negative.
 @property (nonatomic, readonly) CGFloat descender;
-/// Heights of capital letters and of small letters such as x.
+/// The height of capital letters.
 @property (nonatomic, readonly) CGFloat capHeight;
+/// The height of small letters such as x.
 @property (nonatomic, readonly) CGFloat xHeight;
 /// The space added between lines.
 @property (nonatomic, readonly) CGFloat leading;

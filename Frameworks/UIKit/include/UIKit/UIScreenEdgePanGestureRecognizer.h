@@ -8,8 +8,9 @@ NS_ASSUME_NONNULL_BEGIN
 NS_SWIFT_UI_ACTOR
 @interface UIScreenEdgePanGestureRecognizer : UIPanGestureRecognizer
 
-/// Makes a recognizer, with or without a target and action; one finger at most.
+/// Makes a recognizer with no target; one finger at most.
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
+/// Makes a recognizer that sends an action to a target; one finger at most.
 - (instancetype)initWithTarget:(nullable id)target action:(nullable SEL)action NS_DESIGNATED_INITIALIZER;
 
 /// The edges a pan may start at; none by default, so nothing is recognized

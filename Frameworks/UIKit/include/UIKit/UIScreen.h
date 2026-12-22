@@ -8,9 +8,11 @@ NS_ASSUME_NONNULL_BEGIN
 NS_SWIFT_UI_ACTOR
 @interface UIScreen : NSObject
 
+/// Not available: use the main screen.
 - (instancetype)init NS_UNAVAILABLE;
 
-/// The screen the app runs on.
+/// The screen the app runs on; a phone-sized one, 390 by 844 points at
+/// three pixels a point, until it is configured.
 @property (class, nonatomic, readonly) UIScreen *mainScreen NS_SWIFT_NAME(main);
 /// Every screen the app can use; just the main one.
 @property (class, nonatomic, readonly) NSArray<UIScreen *> *screens;
@@ -23,7 +25,7 @@ NS_SWIFT_UI_ACTOR
 @property (nonatomic, readonly) CGFloat scale;
 /// Pixels in a point, as the display shows them.
 @property (nonatomic, readonly) CGFloat nativeScale;
-/// The highest rate at which the screen can refresh.
+/// The highest rate at which the screen can refresh; always 60 for now.
 @property (readonly) NSInteger maximumFramesPerSecond;
 
 /// Gives the screen a size in points and a scale, for the code that knows

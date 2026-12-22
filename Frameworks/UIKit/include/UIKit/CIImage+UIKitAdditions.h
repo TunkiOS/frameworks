@@ -9,6 +9,8 @@ NS_ASSUME_NONNULL_BEGIN
 @interface CIImage (UIKitAdditions)
 /// A Core Image image of a UIKit image's bitmap. The image's orientation and scale are not applied.
 - (nullable instancetype)initWithImage:(UIImage *)image;
+/// The same, with Core Image options passed on unchanged; nil when the
+/// image has no bitmap (one backed only by a Core Image image, say).
 - (nullable instancetype)initWithImage:(UIImage *)image options:(nullable NSDictionary<CIImageOption, id> *)options;
 @end
 
