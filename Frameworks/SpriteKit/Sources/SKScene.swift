@@ -20,28 +20,15 @@ extension SKScene {
         super.init()
         let scene = SKHostedScene(size: size.vector)
         scene.retainedOwner = self
+        scene.scaleMode = SceneScaleModeCode.initial.engine
         engineNode = scene
     }
     @objc(sceneDidLoad) func sceneDidLoad() {}
     @nonobjc final private var engineScene: SpriteGraph.Scene { engineNode as! SpriteGraph.Scene }
     var size: CGSize { get { CGSize(engineScene.size) } set { engineScene.size = newValue.vector } }
     var scaleMode: SKSceneScaleMode {
-        get {
-            switch engineScene.scaleMode {
-            case .fill: return SKSceneScaleMode(rawValue: 0)!
-            case .aspectFill: return SKSceneScaleMode(rawValue: 1)!
-            case .aspectFit: return SKSceneScaleMode(rawValue: 2)!
-            case .resizeFill: return SKSceneScaleMode(rawValue: 3)!
-            }
-        }
-        set {
-            switch newValue.rawValue {
-            case 0: engineScene.scaleMode = .fill
-            case 1: engineScene.scaleMode = .aspectFill
-            case 2: engineScene.scaleMode = .aspectFit
-            default: engineScene.scaleMode = .resizeFill
-            }
-        }
+        get { SKSceneScaleMode(rawValue: SceneScaleModeCode(engineScene.scaleMode).rawValue)! }
+        set { engineScene.scaleMode = SceneScaleModeCode(code: newValue.rawValue).engine }
     }
     weak var camera: SKCameraNode? {
         get { engineScene.camera?.owner as? SKCameraNode }
@@ -89,6 +76,7 @@ extension SKScene {
         super.init()
         let scene = SKHostedScene(size: .zero)
         scene.retainedOwner = self
+        scene.scaleMode = SceneScaleModeCode.initial.engine
         engineNode = scene
     }
     @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
