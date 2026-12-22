@@ -1,4 +1,5 @@
 #import <UIKit/UIMenuElement.h>
+#import <UIKit/UIMenuLeaf.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -13,12 +14,14 @@ typedef void (^UIActionHandler)(__kindof UIAction *action) API_UNAVAILABLE(watch
 /// A menu element, or a control's event handler, that runs a block.
 NS_SWIFT_UI_ACTOR
 API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos)
-@interface UIAction : UIMenuElement
+@interface UIAction : UIMenuElement <UIMenuLeaf>
 
 /// The text the action shows.
 @property (nonatomic, copy) NSString *title;
 /// The picture next to the title.
 @property (nullable, nonatomic, copy) UIImage *image;
+/// The picture shown instead while the action is on.
+@property (nullable, nonatomic, copy) UIImage *selectedImage API_AVAILABLE(ios(17.0)) API_UNAVAILABLE(watchos);
 /// A longer title, for where the action is searched for or explained.
 @property (nullable, nonatomic, copy) NSString *discoverabilityTitle;
 /// The action's name: given when it was made, or generated.
@@ -29,6 +32,14 @@ API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos)
 @property (nonatomic) UIMenuElementState state;
 /// What performed the action, such as a control, while its handler runs; nil at other times.
 @property (nonatomic, readonly, nullable) id sender API_AVAILABLE(ios(14.0)) API_UNAVAILABLE(watchos);
+/// Whether holding the action's keys performs it repeatedly.
+@property (nonatomic) UIMenuElementRepeatBehavior repeatBehavior API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(watchos);
+/// What a popover shown by the action points at, while its handler runs.
+@property (nonatomic, readonly, nullable) id<UIPopoverPresentationControllerSourceItem> presentationSourceItem API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(tvos, watchos);
+
+/// Runs the handler with the sender, which `sender` gives while it runs; an
+/// action has no target.
+- (void)performWithSender:(nullable id)sender target:(nullable id)target API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(watchos);
 
 /// Gives a new action its title, image, identifier (generated when nil) and
 /// handler; the class factories below call it.
