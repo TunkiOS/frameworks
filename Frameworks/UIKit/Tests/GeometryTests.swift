@@ -53,7 +53,7 @@ func runGeometryTests() {
     check(UIWindowLevelNormal == 0 && UIWindowLevelAlert == 2000 && UIWindowLevelStatusBar == 1000, "window levels")
     check(UIFont.Weight.regular.rawValue == 0 && abs(UIFont.Weight.bold.rawValue - 0.4) < 1e-6 && abs(UIFont.Weight.ultraLight.rawValue + 0.8) < 1e-6, "font weights")
     check(UIView.noIntrinsicMetric == -1 && UITableView.automaticDimension == -1, "automatic dimensions")
-    check(UIScrollViewDecelerationRateNormal == 0.998 && UIScrollViewDecelerationRateFast == 0.99, "deceleration rates")
+    check(UIScrollView.DecelerationRate.normal.rawValue == 0.998 && UIScrollView.DecelerationRate.fast.rawValue == 0.99, "deceleration rates")
     check(UIResponder.keyboardAnimationDurationUserInfoKey == "UIKeyboardAnimationDurationUserInfoKey", "a notification key")
     check(UIScreen.didConnectNotification.rawValue == "UIScreenDidConnectNotification", "a notification name")
     check(UIPasteboard.typeListURL as? [String] == ["public.url"], "pasteboard type lists")
