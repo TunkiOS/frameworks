@@ -1,7 +1,12 @@
 #pragma once
 #include <os/availability.h>
+#import <TargetConditionals.h>
 #import <StoreKit/StoreKitDefines.h>
+#if TARGET_OS_OSX
 #import <AppKit/AppKit.h>
+#else
+#import <UIKit/UIKit.h>
+#endif
 
 typedef NSString *SKCloudServiceSetupOptionsKey __attribute__((swift_wrapper(enum)));
 typedef NSString *SKCloudServiceSetupAction __attribute__((swift_wrapper(enum)));
@@ -13,7 +18,11 @@ extern "C" {
 #endif
 
 __attribute__((visibility("default"))) API_DEPRECATED("No longer supported.", ios(10.1, 18.0)) API_UNAVAILABLE(visionos, macos, tvos)
+#if TARGET_OS_OSX
 @interface SKCloudServiceSetupViewController : NSViewController
+#else
+@interface SKCloudServiceSetupViewController : UIViewController
+#endif
 @property (nonatomic, weak, nullable) id<SKCloudServiceSetupViewControllerDelegate> delegate;
 - (void)loadWithOptions:(nonnull NSDictionary<SKCloudServiceSetupOptionsKey,id> *)options completionHandler:(nullable void (^)(BOOL, NSError * _Nullable))completionHandler;
 @end
