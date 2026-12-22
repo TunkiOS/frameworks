@@ -25,6 +25,7 @@ extension NSTableRowView {
     private var rowDropTarget = false
     private var rowDropIndentation: CGFloat = 0
     private var rowBackground: NSColor?
+    private var rowFeedback = NSTableView.DraggingDestinationFeedbackStyle.regular
 
     /// A row is laid out from the top.
     @objc(flipped) public override var isFlipped: Bool { @objc(isFlipped) get { true } }
@@ -84,6 +85,13 @@ extension NSTableRowView {
     @objc var backgroundColor: NSColor? {
         get { rowBackground }
         set { rowBackground = newValue; needsDisplay = true }
+    }
+
+    /// How the row shows that it is the target of a drop.
+    /// QUIRK: a new row view's style is regular whatever its table's style; observed on macOS 27.0.1 through NSTableRowView.draggingDestinationFeedbackStyle, pinned by ListControlTests.
+    @objc var draggingDestinationFeedbackStyle: NSTableView.DraggingDestinationFeedbackStyle {
+        get { rowFeedback }
+        set { rowFeedback = newValue; needsDisplay = true }
     }
 
     /// The cell view of a column.
