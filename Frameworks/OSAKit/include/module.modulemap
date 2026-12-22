@@ -1,0 +1,5 @@
+module OSAKit {
+    umbrella header "OSAKit/OSAKit.h"
+    export *
+    module * { export * }
+}
