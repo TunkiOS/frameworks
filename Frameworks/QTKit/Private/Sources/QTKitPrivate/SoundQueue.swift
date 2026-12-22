@@ -6,9 +6,18 @@ import MediaPlayback
 import AudioToolbox
 import Synchronization
 
-/// Plays a movie's sound through an audio queue, on the system's default device.
+/// Plays sound through an audio queue, on the system's default device or another.
 final class SoundQueue: AudioOutput {
     static func makeOutput() -> (any AudioOutput)? { SoundQueue() }
+
+    static func makeOutput(device: String?) -> (any AudioOutput)? {
+        let queue = SoundQueue()
+        queue.device = device
+        return queue
+    }
+
+    /// Core Audio's identifier of the device; nil for the default one.
+    private var device: String?
 
     enum Failure: Error {
         case unsupportedFormat
@@ -47,6 +56,15 @@ final class SoundQueue: AudioOutput {
             AudioQueueFreeBuffer(queue, buffer)
         }, Unmanaged.passUnretained(pending).toOpaque(), nil, nil, 0, &made)
         guard status == noErr, let made else { throw Failure.system(status) }
+        if let device {
+            let status = withUnsafePointer(to: Unmanaged.passUnretained(device as CFString)) { name in
+                AudioQueueSetProperty(made, kAudioQueueProperty_CurrentDevice, name, UInt32(MemoryLayout<CFString>.size))
+            }
+            guard status == noErr else {
+                AudioQueueDispose(made, true)
+                throw Failure.system(status)
+            }
+        }
         (queue, self.pending, self.bytesPerFrame, sampleRate) = (made, pending, bytesPerFrame, rate)
         (base, framesSinceBase, silentSince, isPaused) = (0, 0, nil, true)
     }
@@ -135,5 +153,6 @@ final class SoundQueue: AudioOutput {
 /// Sound isn't played where there is no Core Audio.
 enum SoundQueue {
     static func makeOutput() -> (any AudioOutput)? { nil }
+    static func makeOutput(device: String?) -> (any AudioOutput)? { nil }
 }
 #endif

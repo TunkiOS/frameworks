@@ -256,6 +256,8 @@ esac
 if [ "$name" = Carbon ]; then
     clang_flags+=(-F "$sdk/System/Library/Frameworks/Carbon.framework/Frameworks")
 fi
+# Those of sources that are gone must not be linked by what takes all of them.
+rm -rf "$out/.objects/$name"
 mkdir -p "$out/.objects/$name"
 while IFS= read -r file; do
     object=$out/.objects/$name/$(basename "$file").o

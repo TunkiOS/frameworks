@@ -92,4 +92,6 @@ unarchiver.requiresSecureCoding = false
 let restored = unarchiver.decodeObject(forKey: NSKeyedArchiveRootObjectKey) as! QTMetadataItem
 precondition(restored.key as? String == "title" && restored.locale?.identifier == "en_US" && restored.time.timeScale == 2)
 
+try checkCapture()
+
 print("QTKit objects: all checks passed")

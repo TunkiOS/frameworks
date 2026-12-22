@@ -1,4 +1,5 @@
 import CoreMedia
+import CoreVideo
 import Foundation
 import QTKitPrivate
 
@@ -10,13 +11,18 @@ import QTKitPrivate
 extension QTSampleBuffer {
     @nonobjc fileprivate final var buffer: CMSampleBuffer?
     @nonobjc fileprivate final var bytes: UnsafeMutableRawBufferPointer?
+    /// A picture, whose pixels are copied only if a program asks for them.
+    @nonobjc fileprivate final var pixels: CVPixelBuffer?
+    @nonobjc fileprivate final var isCaptured = false
     @nonobjc fileprivate final var bufferList: UnsafeMutablePointer<AudioBufferList>?
     @nonobjc fileprivate final var uses = UseCount()
     @nonobjc fileprivate final let lock = NSRecursiveLock()
 
-    /// Copies the samples of a buffer whose data is in memory.
-    @nonobjc convenience init?(_ source: CMSampleBuffer) {
+    /// Copies the samples of a buffer whose data is in memory, or keeps its picture. The times
+    /// of captured ones are by the host's clock.
+    @nonobjc convenience init?(_ source: CMSampleBuffer, isCaptured: Bool = false) {
         self.init()
+        (pixels, self.isCaptured) = (CMSampleBufferGetImageBuffer(source), isCaptured)
         if let block = CMSampleBufferGetDataBuffer(source) {
             let length = CMBlockBufferGetDataLength(block)
             // Audio units want sound on a 16-byte boundary.
@@ -41,6 +47,7 @@ extension QTSampleBuffer {
     @nonobjc private final func freeSamples() {
         bytes?.deallocate()
         bytes = nil
+        pixels = nil
         bufferList?.deallocate()
         bufferList = nil
     }
@@ -51,14 +58,23 @@ extension QTSampleBuffer {
                     reason: "\(method) was called after the sample use count fell to zero").raise()
     }
 
-    /// The samples' data. Raises an exception once the samples have been freed.
+    /// The samples' data. Raises an exception once the samples have been freed. A picture's rows
+    /// follow one another without gaps.
     func bytesForAllSamples() -> UnsafeMutableRawPointer? {
-        lock.withLock { requireSamples(); return bytes?.baseAddress }
+        lock.withLock {
+            requireSamples()
+            if bytes == nil, let pixels { bytes = CapturePicture.rows(of: pixels) }
+            return bytes?.baseAddress
+        }
     }
 
     /// The number of bytes of all the samples. Raises an exception once they have been freed.
     func lengthForAllSamples() -> UInt {
-        lock.withLock { requireSamples(); return bytes == nil ? 0 : UInt(buffer.map(CMSampleBufferGetTotalSampleSize) ?? 0) }
+        lock.withLock {
+            requireSamples()
+            if let pixels { return UInt(CapturePicture.length(of: pixels)) }
+            return bytes == nil ? 0 : UInt(buffer.map(CMSampleBufferGetTotalSampleSize) ?? 0)
+        }
     }
 
     func formatDescription() -> QTFormatDescription? {
@@ -78,7 +94,10 @@ extension QTSampleBuffer {
     func numberOfSamples() -> UInt { UInt(buffer.map(CMSampleBufferGetNumSamples) ?? 0) }
 
     /// What the `QTSampleBuffer…Attribute` keys give. Only captured samples have any.
-    func sampleBufferAttributes() -> [AnyHashable: Any] { [:] }
+    func sampleBufferAttributes() -> [AnyHashable: Any] {
+        guard isCaptured, let time = buffer.map(CMSampleBufferGetPresentationTimeStamp), time.isNumeric else { return [:] }
+        return [QTSampleBufferHostTimeAttribute: NSNumber(value: CMClockConvertHostTimeToSystemUnits(time))]
+    }
 
     @objc(attributeForKey:)
     func attribute(forKey key: String) -> Any? { sampleBufferAttributes()[key] }
