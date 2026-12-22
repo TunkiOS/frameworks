@@ -63,9 +63,9 @@ jobs:
           echo "TOOLCHAINS=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist")" >> "$GITHUB_ENV"
 
       # MobileDevicePrivate links libimobiledevice and libplist,
-      # QTKitPrivate FFmpeg's libraries, and CoreTextPrivate HarfBuzz,
-      # FreeType and FontConfig, from Homebrew, which has them for
-      # arm64 only: the x86_64 frameworks link stubs of them
+      # QTKitPrivate and VideoToolboxPrivate FFmpeg's libraries, and
+      # CoreTextPrivate HarfBuzz, FreeType and FontConfig, from Homebrew,
+      # which has them for arm64 only: the x86_64 frameworks link stubs of them
       # (Scripts/library-stubs.sh). They are macOS libraries, so MobileDevice,
       # QTKit and Core Text are built for macOS only.
       - name: Install libimobiledevice, FFmpeg and the font libraries
@@ -273,6 +273,24 @@ jobs:
       - name: Test QTKit
         if: matrix.artifact == 'macos-arm64'
         run: Scripts/test-qtkit.sh
+
+      - name: Test VideoToolboxPrivate
+        if: matrix.artifact == 'macos-arm64'
+        run: swift test --filter VideoToolboxPrivateTests
+
+      # VideoToolbox is over the SDK's CoreGraphics, as QTKit is. It has codecs on macOS only.
+      - name: Build VideoToolbox
+        env:
+          FRAMEWORK_TARGET: ${{ matrix.target }}
+        run: |
+          Scripts/build-implemented-framework.sh VideoToolbox .build/videotoolbox/${{ matrix.artifact }}
+          cp -R .build/videotoolbox/${{ matrix.artifact }}/*.framework .build/swift-runtime/${{ matrix.artifact }}/
+
+      - name: Test VideoToolbox
+        if: matrix.artifact == 'macos-arm64'
+        env:
+          TEST_ON_MACOS: 1
+        run: Scripts/test-implemented-framework.sh VideoToolbox
 
       - name: Test Swift package consumers
         if: matrix.artifact == 'macos-arm64'

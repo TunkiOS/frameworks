@@ -1,0 +1,4 @@
+module VideoToolboxHeaders {
+    umbrella header "VideoToolbox/VideoToolbox.h"
+    export *
+}
