@@ -1,5 +1,4 @@
-// The constants _LocationEssentials exports, with the values the installed library holds.
-// Written by Scripts/scaffold-framework.py.
+// The constants _LocationEssentials exports, with the values the system's library holds.
 #import <_LocationEssentials/CLEssentialsAvailability.h>
 #import <_LocationEssentials/CLLocationEssentials.h>
 #import <_LocationEssentials/LocationEssentials.h>
