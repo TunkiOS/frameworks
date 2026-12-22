@@ -78,7 +78,7 @@ func runAppTests() {
     // Windows.
     let low = UIWindow(frame: CGRect(x: 0, y: 0, width: 100, height: 100))
     let high = EventWindow(frame: CGRect(x: 0, y: 0, width: 100, height: 100))
-    high.windowLevel = 10
+    high.windowLevel = UIWindow.Level(rawValue: 10)
     let before = app.windows.count
     check(app.windows.contains { $0 === low } && app.windows.contains { $0 === high }, "windows are listed")
     check(app.windows.firstIndex { $0 === low }! < app.windows.firstIndex { $0 === high }!, "windows are in level order")
