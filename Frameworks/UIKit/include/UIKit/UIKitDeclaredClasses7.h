@@ -449,34 +449,11 @@ NS_SWIFT_NAME(UISheetPresentationController.Detent) @interface UISheetPresentati
 - (id)initWithText:(id)a0;
 @end
 
-@interface UISlider : UIControl <NSCoding>
+@interface UISlider (UIKitDeclared) <NSCoding>
 @property (nonatomic, readonly) NSUInteger behavioralStyle;
-@property (nonatomic, getter=isContinuous) BOOL continuous;
-@property (nonatomic, readonly) UIImage *currentMaximumTrackImage;
-@property (nonatomic, readonly) UIImage *currentMinimumTrackImage;
-@property (nonatomic, readonly) UIImage *currentThumbImage;
-@property (nonatomic, strong) UIColor *maximumTrackTintColor;
-@property (nonatomic) float maximumValue;
-@property (nonatomic, strong) UIImage *maximumValueImage;
-@property (nonatomic, strong) UIColor *minimumTrackTintColor;
-@property (nonatomic) float minimumValue;
-@property (nonatomic, strong) UIImage *minimumValueImage;
 @property (nonatomic) NSUInteger preferredBehavioralStyle;
-@property (nonatomic) NSInteger sliderStyle;
-@property (nonatomic, strong) UIColor *thumbTintColor;
 @property (copy, nonatomic) UISliderTrackConfiguration *trackConfiguration NS_REFINED_FOR_SWIFT;
-@property (nonatomic) float value;
-- (id)maximumTrackImageForState:(NSUInteger)a0;
-- (CGRect)maximumValueImageRectForBounds:(CGRect)a0;
-- (id)minimumTrackImageForState:(NSUInteger)a0;
-- (CGRect)minimumValueImageRectForBounds:(CGRect)a0;
-- (void)setMaximumTrackImage:(id)a0 forState:(NSUInteger)a1;
-- (void)setMinimumTrackImage:(id)a0 forState:(NSUInteger)a1;
-- (void)setThumbImage:(id)a0 forState:(NSUInteger)a1;
-- (void)setValue:(float)a0 animated:(BOOL)a1;
-- (id)thumbImageForState:(NSUInteger)a0;
-- (CGRect)thumbRectForBounds:(CGRect)a0 trackRect:(CGRect)a1 value:(float)a2;
-- (CGRect)trackRectForBounds:(CGRect)a0;
+- (void)encodeWithCoder:(NSCoder *)a0;
 @end
 
 NS_REFINED_FOR_SWIFT @interface UISliderTick : NSObject <NSCoding, NSCopying>
@@ -623,24 +600,6 @@ NS_REFINED_FOR_SWIFT @interface UISplitArrangementViewProperties : NSObject <NSC
 @property (nonatomic, readonly) NSInteger statusBarStyle;
 @end
 
-@interface UIStepper : UIControl
-@property (nonatomic) BOOL autorepeat;
-@property (nonatomic, getter=isContinuous) BOOL continuous;
-@property (nonatomic) double maximumValue;
-@property (nonatomic) double minimumValue;
-@property (nonatomic) double stepValue;
-@property (nonatomic) double value;
-@property (nonatomic) BOOL wraps;
-- (id)backgroundImageForState:(NSUInteger)a0;
-- (id)decrementImageForState:(NSUInteger)a0;
-- (id)dividerImageForLeftSegmentState:(NSUInteger)a0 rightSegmentState:(NSUInteger)a1;
-- (id)incrementImageForState:(NSUInteger)a0;
-- (void)setBackgroundImage:(id)a0 forState:(NSUInteger)a1;
-- (void)setDecrementImage:(id)a0 forState:(NSUInteger)a1;
-- (void)setDividerImage:(id)a0 forLeftSegmentState:(NSUInteger)a1 rightSegmentState:(NSUInteger)a2;
-- (void)setIncrementImage:(id)a0 forState:(NSUInteger)a1;
-@end
-
 @interface UIStoryboard : NSObject
 + (id)storyboardWithName:(id)a0 bundle:(id)a1;
 - (id)instantiateInitialViewController;
@@ -674,16 +633,13 @@ NS_REFINED_FOR_SWIFT @interface UISplitArrangementViewProperties : NSObject <NSC
 + (id)configurationWithActions:(id)a0;
 @end
 
-@interface UISwitch : UIControl <NSCoding>
-@property (nonatomic, strong) UIImage *offImage;
-@property (nonatomic, getter=isOn) BOOL on;
-@property (nonatomic, strong) UIImage *onImage;
-@property (nonatomic, strong) UIColor *onTintColor;
-@property (nonatomic) NSInteger preferredStyle;
-@property (nonatomic, readonly) NSInteger style;
-@property (nonatomic, strong) UIColor *thumbTintColor;
-@property (copy, nonatomic) NSString *title;
-- (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithFrame:(CGRect)a0;
-- (void)setOn:(BOOL)a0 animated:(BOOL)a1;
+@interface UISwitch (UIKitDeclared) <NSCoding>
+- (void)encodeWithCoder:(NSCoder *)a0;
+@end
+
+@interface UISymbolContentTransition : NSObject <NSCopying, NSSecureCoding>
+@property (nonatomic, readonly, strong) NSSymbolContentTransition *contentTransition NS_REFINED_FOR_SWIFT;
+@property (nonatomic, readonly, strong) NSSymbolEffectOptions *options NS_REFINED_FOR_SWIFT;
++ (id)transitionWithContentTransition:(id)a0 NS_REFINED_FOR_SWIFT;
++ (id)transitionWithContentTransition:(id)a0 options:(id)a1 NS_REFINED_FOR_SWIFT;
 @end
