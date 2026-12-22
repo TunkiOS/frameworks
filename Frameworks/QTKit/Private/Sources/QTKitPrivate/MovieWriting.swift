@@ -102,8 +102,10 @@ extension Movie {
         var bytes = block.withUnsafeBytes { Data($0) }
         if let (offset, original) = MovieAtoms.movieAtom(of: HeldBytes(bytes)) {
             var atom = original
-            header(for: format, tracks: written.tracks).write(into: &atom)
-            bytes.replaceSubrange(Int(offset)..<Int(offset) + atom.count, with: atom)
+            let end = Int(offset) + atom.count, header = header(for: format, tracks: written.tracks)
+            header.write(into: &atom)
+            if end == bytes.count { header.writeNames(into: &atom) }
+            bytes.replaceSubrange(Int(offset)..<end, with: atom)
         }
         return bytes
     }
@@ -155,7 +157,7 @@ extension Movie {
             do {
                 let writer = try container()
                 try writer.setTags(tags)
-                if !artwork.isEmpty, format.container != "mov" { try? writer.setArtwork(artwork.filter { ["image/jpeg", "image/png"].contains($0.mimeType) }) }
+                if !artwork.isEmpty { try? writer.setArtwork(artwork.filter { ["image/jpeg", "image/png"].contains($0.mimeType) }) }
                 if format.hasMovieAtom { try writer.setChapters(chapterRanges) }
                 if let creation { try writer.setCreationTime(MediaTime(value: Int64(creation.timeIntervalSince1970.rounded()), timescale: 1)) }
                 let (parts, headers) = try attempt(writer)
@@ -211,6 +213,7 @@ extension Movie {
         guard let file = OpenFile(path: path), let (offset, original) = MovieAtoms.movieAtom(of: file) else { throw MovieError.unwritable }
         var atom = original
         header.write(into: &atom)
+        if offset + Int64(original.count) == file.count { header.writeNames(into: &atom) }
         let descriptor = open(path, O_WRONLY | O_CLOEXEC)
         guard descriptor >= 0 else { throw MovieError.unwritable }
         defer { close(descriptor) }
@@ -235,7 +238,7 @@ extension MovieTrack {
         (header.layer, header.alternateGroup, header.volume) = (layer, alternateGroup, isAudible ? volume : 0)
         (header.matrix, header.width, header.height) = (matrix, size.width, size.height)
         (header.mediaCreation, header.mediaModification, header.quality) = (mediaCreation, mediaModification, quality)
-        header.proRes = proRes
+        header.name = displayName
         return header
     }
 }
