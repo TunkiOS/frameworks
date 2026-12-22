@@ -2,74 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-@interface UITableView (UIKitDeclared) <NSCoding, UIDataSourceTranslating, UISpringLoadedInteractionSupporting>
-@property (nonatomic, readonly) UIContextMenuInteraction *contextMenuInteraction;
-@property (nonatomic, weak) id<UITableViewDragDelegate> dragDelegate NS_SWIFT_NAME(dragDelegate);
-@property (nonatomic, weak) id<UITableViewDropDelegate> dropDelegate NS_SWIFT_NAME(dropDelegate);
-@property (copy, nonatomic) UIVisualEffect *separatorEffect;
-@property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
-- (id)dataSourceIndexPathForPresentationIndexPath:(id)a0;
-- (NSInteger)dataSourceSectionIndexForPresentationSectionIndex:(NSInteger)a0;
-- (void)encodeWithCoder:(NSCoder *)a0;
-- (id)initWithCoder:(NSCoder *)a0;
-- (void)performUsingPresentationValues:(void (^)(void))a0;
-- (id)presentationIndexPathForDataSourceIndexPath:(id)a0;
-- (NSInteger)presentationSectionIndexForDataSourceSectionIndex:(NSInteger)a0;
-- (void)registerNib:(id)a0 forCellReuseIdentifier:(id)a1;
-- (void)registerNib:(id)a0 forHeaderFooterViewReuseIdentifier:(id)a1;
-@end
-
-@interface UITableViewCell (UIKitDeclared) <NSCoding, UIGestureRecognizerDelegate>
-@property (nonatomic) SEL accessoryAction;
-@property (nonatomic) BOOL automaticallyUpdatesBackgroundConfiguration;
-@property (nonatomic) BOOL automaticallyUpdatesContentConfiguration;
-@property (copy, nonatomic) UIBackgroundConfiguration *backgroundConfiguration NS_REFINED_FOR_SWIFT;
-@property (nonatomic, readonly) UICellConfigurationState *configurationState NS_REFINED_FOR_SWIFT;
-@property (copy, nonatomic) void (^configurationUpdateHandler)(void) NS_REFINED_FOR_SWIFT;
-@property (copy, nonatomic) id<UIContentConfiguration> contentConfiguration NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(contentConfiguration);
-@property (nonatomic, readonly, strong) UILabel *detailTextLabel;
-@property (nonatomic) SEL editAction;
-@property (nonatomic, strong) UIFont *font;
-@property (nonatomic) BOOL hidesAccessoryWhenEditing;
-@property (nonatomic, strong) UIImage *image;
-@property (nonatomic, readonly, strong) UIImageView *imageView;
-@property (nonatomic) NSInteger lineBreakMode;
-@property (nonatomic, strong) UIImage *selectedImage;
-@property (nonatomic, strong) UIColor *selectedTextColor;
-@property (assign, nonatomic) id target;
-@property (copy, nonatomic) NSString *text;
-@property (nonatomic) NSInteger textAlignment;
-@property (nonatomic, strong) UIColor *textColor;
-@property (nonatomic, readonly, strong) UILabel *textLabel;
-- (id)defaultBackgroundConfiguration NS_REFINED_FOR_SWIFT;
-- (id)defaultContentConfiguration NS_REFINED_FOR_SWIFT;
-- (void)encodeWithCoder:(NSCoder *)a0;
-- (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithFrame:(CGRect)a0 reuseIdentifier:(id)a1;
-- (void)setNeedsUpdateConfiguration;
-- (void)updateConfigurationUsingState:(id)a0 NS_REFINED_FOR_SWIFT;
-@end
-
-@interface UITableViewController (UIKitDeclared)
-@property (nonatomic, strong) UIRefreshControl *refreshControl;
-- (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithNibName:(id)a0 bundle:(id)a1;
-@end
-
-@interface UITableViewPlaceholder : NSObject
-@property (copy, nonatomic) void (^cellUpdateHandler)(void);
-- (id)initWithInsertionIndexPath:(id)a0 reuseIdentifier:(id)a1 rowHeight:(double)a2;
-@end
-
-@interface UITableViewDropPlaceholder : UITableViewPlaceholder
-@property (copy, nonatomic) void (^previewParametersProvider)(void);
-@end
-
-@interface UITableViewDropProposal : UIDropProposal
-@property (nonatomic, readonly) NSInteger intent;
-- (id)initWithDropOperation:(NSUInteger)a0 intent:(NSInteger)a1 NS_SWIFT_NAME(init(operation:intent:));
-@end
-
 @interface UITableViewFocusUpdateContext : UIFocusUpdateContext
 @property (nonatomic, readonly, strong) NSIndexPath *nextFocusedIndexPath;
 @property (nonatomic, readonly, strong) NSIndexPath *previouslyFocusedIndexPath;
@@ -406,30 +338,6 @@ NS_REFINED_FOR_SWIFT @interface UITextItemMenuPreview : NSObject
 - (id)initWithDefaultToolTip:(id)a0;
 @end
 
-@interface UIToolbar : UIView <UIBarPositioning>
-@property (nonatomic) NSInteger barStyle;
-@property (nonatomic, strong) UIColor *barTintColor;
-@property (copy, nonatomic, readwrite) UIToolbarAppearance *compactAppearance;
-@property (copy, nonatomic, readwrite) UIToolbarAppearance *compactScrollEdgeAppearance;
-@property (nonatomic, weak) id<UIToolbarDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (copy, nonatomic) NSArray *items;
-@property (copy, nonatomic, readwrite) UIToolbarAppearance *scrollEdgeAppearance;
-@property (copy, nonatomic, readwrite) UIToolbarAppearance *standardAppearance;
-@property (nonatomic, strong) UIColor *tintColor;
-@property (assign, nonatomic, getter=isTranslucent) BOOL translucent;
-- (id)backgroundImageForToolbarPosition:(NSInteger)a0 barMetrics:(NSInteger)a1;
-- (void)setBackgroundImage:(id)a0 forToolbarPosition:(NSInteger)a1 barMetrics:(NSInteger)a2;
-- (void)setItems:(id)a0 animated:(BOOL)a1;
-- (void)setShadowImage:(id)a0 forToolbarPosition:(NSInteger)a1;
-- (id)shadowImageForToolbarPosition:(NSInteger)a0;
-@end
-
-@interface UIToolbarAppearance : UIBarAppearance
-@property (copy, nonatomic, readwrite) UIBarButtonItemAppearance *buttonAppearance;
-@property (copy, nonatomic, readwrite) UIBarButtonItemAppearance *doneButtonAppearance;
-@property (copy, nonatomic, readwrite) UIBarButtonItemAppearance *prominentButtonAppearance;
-@end
-
 @interface UITouch (UIKitDeclared)
 @property (nonatomic, readonly) NSNumber *estimationUpdateIndex;
 - (double)azimuthAngleInView:(id)a0;
@@ -542,4 +450,28 @@ NS_REFINED_FOR_SWIFT @interface UITraitLegibilityWeight : NSObject <UINSIntegerT
 @end
 
 NS_REFINED_FOR_SWIFT @interface UITraitListEnvironment : NSObject <UINSIntegerTraitDefinition>
+@end
+
+NS_REFINED_FOR_SWIFT @interface UITraitNavigationTitleAlignment : NSObject <UINSIntegerTraitDefinition>
+@end
+
+NS_REFINED_FOR_SWIFT @interface UITraitPreferredContentSizeCategory : NSObject <UIObjectTraitDefinition>
+@end
+
+NS_REFINED_FOR_SWIFT @interface UITraitResolvesNaturalAlignmentWithBaseWritingDirection : NSObject <UIObjectTraitDefinition>
+@end
+
+NS_REFINED_FOR_SWIFT @interface UITraitSceneCaptureState : NSObject <UINSIntegerTraitDefinition>
+@end
+
+NS_REFINED_FOR_SWIFT @interface UITraitSplitViewControllerLayoutEnvironment : NSObject <UINSIntegerTraitDefinition>
+@end
+
+NS_REFINED_FOR_SWIFT @interface UITraitSystemPrefersReducedResourceUsage : NSObject <UINSIntegerTraitDefinition>
+@end
+
+NS_REFINED_FOR_SWIFT @interface UITraitTabAccessoryEnvironment : NSObject <UINSIntegerTraitDefinition>
+@end
+
+NS_REFINED_FOR_SWIFT @interface UITraitToolbarItemPresentationSize : NSObject <UINSIntegerTraitDefinition>
 @end

@@ -1724,98 +1724,65 @@ static const char UIKitDeclaredKey_UIBackgroundConfiguration_i_imageContentMode;
 - (id)initWithSelectionHandler:(void (^)(void))a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
-@implementation UIBarAppearance
-- (void)configureWithDefaultBackground { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)configureWithOpaqueBackground { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)configureWithTransparentBackground { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)copy { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)init { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithBarAppearance:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithIdiom:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
+@implementation UIBarAppearance (UIKitDeclared)
++ (BOOL)supportsSecureCoding { UIKitDeclaredUnimplemented(self, _cmd); }
+- (void)encodeWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
-@implementation UIBarItem
-- (id)init { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setTitleTextAttributes:(id)a0 forState:(NSUInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)titleTextAttributesForState:(NSUInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UIBarButtonItem
-+ (id)fixedSpaceItem { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)fixedSpaceItemOfWidth:(double)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)flexibleSpaceItem { UIKitDeclaredUnimplemented(self, _cmd); }
+@implementation UIBarButtonItem (UIKitDeclared)
+static const char UIKitDeclaredKey_UIBarButtonItem_i_axisBehavior;
+- (NSInteger)axisBehavior { NSInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIBarButtonItem_i_axisBehavior); if (b) [b getValue:&v size:sizeof v]; return v; }
+- (void)setAxisBehavior:(NSInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIBarButtonItem_i_axisBehavior, [NSValue valueWithBytes:&v objCType:@encode(NSInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+static const char UIKitDeclaredKey_UIBarButtonItem_i_paddingRemoved;
+- (BOOL)isPaddingRemoved { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIBarButtonItem_i_paddingRemoved); if (b) [b getValue:&v size:sizeof v]; return v; }
+- (void)setPaddingRemoved:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIBarButtonItem_i_paddingRemoved, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+static const char UIKitDeclaredKey_UIBarButtonItem_i_springLoaded;
+- (BOOL)isSpringLoaded { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIBarButtonItem_i_springLoaded); if (b) [b getValue:&v size:sizeof v]; return v; }
+- (void)setSpringLoaded:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIBarButtonItem_i_springLoaded, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+static const char UIKitDeclaredKey_UIBarButtonItem_i_visibilityPriority;
+- (NSInteger)visibilityPriority { NSInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIBarButtonItem_i_visibilityPriority); if (b) [b getValue:&v size:sizeof v]; return v; }
+- (void)setVisibilityPriority:(NSInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIBarButtonItem_i_visibilityPriority, [NSValue valueWithBytes:&v objCType:@encode(NSInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 - (void)addSymbolEffect:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)addSymbolEffect:(id)a0 options:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)addSymbolEffect:(id)a0 options:(id)a1 animated:(BOOL)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)backButtonBackgroundImageForState:(NSUInteger)a0 barMetrics:(NSInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (double)backButtonBackgroundVerticalPositionAdjustmentForBarMetrics:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (UIOffset)backButtonTitlePositionAdjustmentForBarMetrics:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)backgroundImageForState:(NSUInteger)a0 barMetrics:(NSInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)backgroundImageForState:(NSUInteger)a0 style:(NSInteger)a1 barMetrics:(NSInteger)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (double)backgroundVerticalPositionAdjustmentForBarMetrics:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)creatingFixedGroup { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)creatingMovableGroupWithCustomizationIdentifier:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)creatingOptionalGroupWithCustomizationIdentifier:(id)a0 inDefaultCustomization:(BOOL)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)init { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithBarButtonSystemItem:(NSInteger)a0 menu:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithBarButtonSystemItem:(NSInteger)a0 primaryAction:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithBarButtonSystemItem:(NSInteger)a0 primaryAction:(id)a1 menu:(id)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithBarButtonSystemItem:(NSInteger)a0 target:(id)a1 action:(SEL)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithCustomView:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithImage:(id)a0 landscapeImagePhone:(id)a1 style:(NSInteger)a2 target:(id)a3 action:(SEL)a4 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithImage:(id)a0 menu:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithImage:(id)a0 style:(NSInteger)a1 target:(id)a2 action:(SEL)a3 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithPrimaryAction:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithPrimaryAction:(id)a0 menu:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithTitle:(id)a0 image:(id)a1 target:(id)a2 action:(SEL)a3 menu:(id)a4 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithTitle:(id)a0 menu:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithTitle:(id)a0 style:(NSInteger)a1 target:(id)a2 action:(SEL)a3 { UIKitDeclaredUnimplemented(self, _cmd); }
+- (void)encodeWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
+- (CGRect)frameInView:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)removeAllSymbolEffects { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)removeAllSymbolEffectsWithOptions:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)removeAllSymbolEffectsWithOptions:(id)a0 animated:(BOOL)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)removeSymbolEffectOfType:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)removeSymbolEffectOfType:(id)a0 options:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)removeSymbolEffectOfType:(id)a0 options:(id)a1 animated:(BOOL)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setBackButtonBackgroundImage:(id)a0 forState:(NSUInteger)a1 barMetrics:(NSInteger)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setBackButtonBackgroundVerticalPositionAdjustment:(double)a0 forBarMetrics:(NSInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setBackButtonTitlePositionAdjustment:(UIOffset)a0 forBarMetrics:(NSInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setBackgroundImage:(id)a0 forState:(NSUInteger)a1 barMetrics:(NSInteger)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setBackgroundImage:(id)a0 forState:(NSUInteger)a1 style:(NSInteger)a2 barMetrics:(NSInteger)a3 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setBackgroundVerticalPositionAdjustment:(double)a0 forBarMetrics:(NSInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)setSymbolImage:(id)a0 withContentTransition:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)setSymbolImage:(id)a0 withContentTransition:(id)a1 options:(id)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setTitlePositionAdjustment:(UIOffset)a0 forBarMetrics:(NSInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (UIOffset)titlePositionAdjustmentForBarMetrics:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
-@implementation UIBarButtonItemAppearance
-- (void)configureWithDefaultForStyle:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)copy { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)init { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithStyle:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
+@implementation UIBarButtonItemAppearance (UIKitDeclared)
++ (BOOL)supportsSecureCoding { UIKitDeclaredUnimplemented(self, _cmd); }
+- (void)encodeWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
-@implementation UIBarButtonItemBadge
-+ (id)badgeWithCount:(NSUInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)badgeWithString:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)indicatorBadge { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)init { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UIBarButtonItemGroup
-+ (id)fixedGroupWithRepresentativeItem:(id)a0 items:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)groupWithFixedSpace { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)movableGroupWithCustomizationIdentifier:(id)a0 representativeItem:(id)a1 items:(id)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)optionalGroupWithCustomizationIdentifier:(id)a0 inDefaultCustomization:(BOOL)a1 representativeItem:(id)a2 items:(id)a3 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithBarButtonItems:(id)a0 representativeItem:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
+@implementation UIBarButtonItemBadge (UIKitDeclared)
++ (BOOL)supportsSecureCoding { UIKitDeclaredUnimplemented(self, _cmd); }
+- (void)encodeWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
-@implementation UIBarButtonItemStateAppearance
+@implementation UIBarButtonItemGroup (UIKitDeclared)
+- (void)encodeWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
+@end
+
+@implementation UIBarItem (UIKitDeclared)
+static const char UIKitDeclaredKey_UIBarItem_i_accessibilityIdentifier;
+- (NSString *)accessibilityIdentifier { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UIBarItem_i_accessibilityIdentifier); }
+- (void)setAccessibilityIdentifier:(NSString *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIBarItem_i_accessibilityIdentifier, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
++ (id)appearance { UIKitDeclaredUnimplemented(self, _cmd); }
++ (id)appearanceForTraitCollection:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
++ (id)appearanceForTraitCollection:(id)a0 whenContainedIn:(Class)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
++ (id)appearanceForTraitCollection:(id)a0 whenContainedInInstancesOfClasses:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
++ (id)appearanceWhenContainedIn:(Class)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
++ (id)appearanceWhenContainedInInstancesOfClasses:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
+- (void)encodeWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UIBarMinimization
@@ -3162,56 +3129,29 @@ static const char UIKitDeclaredKey_UIMenuElement_i_accessibilityIdentifier;
 - (void)setActions:(id)a0 forContext:(NSUInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
-@implementation UINavigationBar
-- (id)backgroundImageForBarMetrics:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)backgroundImageForBarPosition:(NSInteger)a0 barMetrics:(NSInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)popNavigationItemAnimated:(BOOL)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)pushNavigationItem:(id)a0 animated:(BOOL)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setBackgroundImage:(id)a0 forBarMetrics:(NSInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setBackgroundImage:(id)a0 forBarPosition:(NSInteger)a1 barMetrics:(NSInteger)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setItems:(id)a0 animated:(BOOL)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setTitleVerticalPositionAdjustment:(double)a0 forBarMetrics:(NSInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (double)titleVerticalPositionAdjustmentForBarMetrics:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UINavigationBarAppearance
-- (void)setBackIndicatorImage:(id)a0 transitionMaskImage:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
+@implementation UINavigationBar (UIKitDeclared)
+- (NSUInteger)behavioralStyle { NSUInteger v; memset(&v, 0, sizeof v); return v; }
+static const char UIKitDeclaredKey_UINavigationBar_i_preferredBehavioralStyle;
+- (NSUInteger)preferredBehavioralStyle { NSUInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UINavigationBar_i_preferredBehavioralStyle); if (b) [b getValue:&v size:sizeof v]; return v; }
+- (void)setPreferredBehavioralStyle:(NSUInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UINavigationBar_i_preferredBehavioralStyle, [NSValue valueWithBytes:&v objCType:@encode(NSUInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+- (void)encodeWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UINavigationController (UIKitDeclared)
 static const char UIKitDeclaredKey_UINavigationController_i_barContainerBehavior;
 - (NSInteger)barContainerBehavior { NSInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UINavigationController_i_barContainerBehavior); if (b) [b getValue:&v size:sizeof v]; return v; }
 - (void)setBarContainerBehavior:(NSInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UINavigationController_i_barContainerBehavior, [NSValue valueWithBytes:&v objCType:@encode(NSInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-- (UIPanGestureRecognizer *)barHideOnSwipeGestureRecognizer { UIPanGestureRecognizer * v; memset(&v, 0, sizeof v); return v; }
-- (UITapGestureRecognizer *)barHideOnTapGestureRecognizer { UITapGestureRecognizer * v; memset(&v, 0, sizeof v); return v; }
-static const char UIKitDeclaredKey_UINavigationController_i_hidesBarsOnSwipe;
-- (BOOL)hidesBarsOnSwipe { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UINavigationController_i_hidesBarsOnSwipe); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setHidesBarsOnSwipe:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UINavigationController_i_hidesBarsOnSwipe, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-static const char UIKitDeclaredKey_UINavigationController_i_hidesBarsOnTap;
-- (BOOL)hidesBarsOnTap { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UINavigationController_i_hidesBarsOnTap); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setHidesBarsOnTap:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UINavigationController_i_hidesBarsOnTap, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-static const char UIKitDeclaredKey_UINavigationController_i_hidesBarsWhenKeyboardAppears;
-- (BOOL)hidesBarsWhenKeyboardAppears { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UINavigationController_i_hidesBarsWhenKeyboardAppears); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setHidesBarsWhenKeyboardAppears:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UINavigationController_i_hidesBarsWhenKeyboardAppears, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-static const char UIKitDeclaredKey_UINavigationController_i_hidesBarsWhenVerticallyCompact;
-- (BOOL)hidesBarsWhenVerticallyCompact { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UINavigationController_i_hidesBarsWhenVerticallyCompact); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setHidesBarsWhenVerticallyCompact:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UINavigationController_i_hidesBarsWhenVerticallyCompact, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-- (UIGestureRecognizer *)interactiveContentPopGestureRecognizer { UIGestureRecognizer * v; memset(&v, 0, sizeof v); return v; }
-- (UIGestureRecognizer *)interactivePopGestureRecognizer { UIGestureRecognizer * v; memset(&v, 0, sizeof v); return v; }
-- (UINavigationBar *)navigationBar { UINavigationBar * v; memset(&v, 0, sizeof v); return v; }
-- (UIToolbar *)toolbar { UIToolbar * v; memset(&v, 0, sizeof v); return v; }
-- (id)initWithNavigationBarClass:(Class)a0 toolbarClass:(Class)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)showViewController:(id)a0 sender:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
-@implementation UINavigationItem
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithTitle:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setHidesBackButton:(BOOL)a0 animated:(BOOL)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setLeftBarButtonItem:(id)a0 animated:(BOOL)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setLeftBarButtonItems:(id)a0 animated:(BOOL)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setRightBarButtonItem:(id)a0 animated:(BOOL)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setRightBarButtonItems:(id)a0 animated:(BOOL)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
+@implementation UINavigationItem (UIKitDeclared)
+static const char UIKitDeclaredKey_UINavigationItem_i_navigationBarMinimization;
+- (UIBarMinimization *)navigationBarMinimization { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UINavigationItem_i_navigationBarMinimization); }
+- (void)setNavigationBarMinimization:(UIBarMinimization *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UINavigationItem_i_navigationBarMinimization, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (id<UIPopoverPresentationControllerSourceItem>)overflowPresentationSource { id<UIPopoverPresentationControllerSourceItem> v; memset(&v, 0, sizeof v); return v; }
+static const char UIKitDeclaredKey_UINavigationItem_i_verticalBarCompressionBehavior;
+- (NSInteger)verticalBarCompressionBehavior { NSInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UINavigationItem_i_verticalBarCompressionBehavior); if (b) [b getValue:&v size:sizeof v]; return v; }
+- (void)setVerticalBarCompressionBehavior:(NSInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UINavigationItem_i_verticalBarCompressionBehavior, [NSValue valueWithBytes:&v objCType:@encode(NSInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+- (void)encodeWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UINib
@@ -3752,36 +3692,24 @@ static const char UIKitDeclaredKey_UIScrollView_i_transfersVerticalScrollingToPa
 - (id)focusItemsInRect:(CGRect)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
-@implementation UISearchBar
-- (id)backgroundImageForBarPosition:(NSInteger)a0 barMetrics:(NSInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)imageForSearchBarIcon:(NSInteger)a0 state:(NSUInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)init { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithFrame:(CGRect)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (UIOffset)positionAdjustmentForSearchBarIcon:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)scopeBarButtonBackgroundImageForState:(NSUInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)scopeBarButtonDividerImageForLeftSegmentState:(NSUInteger)a0 rightSegmentState:(NSUInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)scopeBarButtonTitleTextAttributesForState:(NSUInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)searchFieldBackgroundImageForState:(NSUInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setBackgroundImage:(id)a0 forBarPosition:(NSInteger)a1 barMetrics:(NSInteger)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setImage:(id)a0 forSearchBarIcon:(NSInteger)a1 state:(NSUInteger)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setPositionAdjustment:(UIOffset)a0 forSearchBarIcon:(NSInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setScopeBarButtonBackgroundImage:(id)a0 forState:(NSUInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setScopeBarButtonDividerImage:(id)a0 forLeftSegmentState:(NSUInteger)a1 rightSegmentState:(NSUInteger)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setScopeBarButtonTitleTextAttributes:(id)a0 forState:(NSUInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setSearchFieldBackgroundImage:(id)a0 forState:(NSUInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setShowsCancelButton:(BOOL)a0 animated:(BOOL)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setShowsScopeBar:(BOOL)a0 animated:(BOOL)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
+@implementation UISearchBar (UIKitDeclared)
+- (UITextInputAssistantItem *)inputAssistantItem { UITextInputAssistantItem * v; memset(&v, 0, sizeof v); return v; }
+static const char UIKitDeclaredKey_UISearchBar_i_lookToDictateEnabled;
+- (BOOL)isLookToDictateEnabled { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UISearchBar_i_lookToDictateEnabled); if (b) [b getValue:&v size:sizeof v]; return v; }
+- (void)setLookToDictateEnabled:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UISearchBar_i_lookToDictateEnabled, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+- (UISearchTextField *)searchTextField { UISearchTextField * v; memset(&v, 0, sizeof v); return v; }
+static const char UIKitDeclaredKey_UISearchBar_i_tintColor;
+- (UIColor *)tintColor { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UISearchBar_i_tintColor); }
+- (void)setTintColor:(UIColor *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UISearchBar_i_tintColor, v, OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 @end
 
 @implementation UISearchContainerViewController
 - (id)initWithSearchController:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
-@implementation UISearchController
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithNibName:(id)a0 bundle:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithSearchResultsController:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
+@implementation UISearchController (UIKitDeclared)
+- (void)animateTransition:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
+- (double)transitionDuration:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UISearchDisplayController
@@ -3802,10 +3730,6 @@ static const char UIKitDeclaredKey_UIScrollView_i_transfersVerticalScrollingToPa
 - (id)initWithLocalizedSuggestion:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (id)initWithLocalizedSuggestion:(id)a0 localizedDescription:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (id)initWithLocalizedSuggestion:(id)a0 localizedDescription:(id)a1 iconImage:(id)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UITab
-- (id)initWithTitle:(id)a0 image:(id)a1 identifier:(id)a2 viewControllerProvider:(void (^)(void))a3 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UISearchTab
@@ -3945,19 +3869,6 @@ static const char UIKitDeclaredKey_UISlider_i_trackConfiguration;
 - (id)init { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
-@implementation UISplitViewController
-- (void)hideColumn:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithNibName:(id)a0 bundle:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithStyle:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (BOOL)isShowingColumn:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setViewController:(id)a0 forColumn:(NSInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)showColumn:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)showDetailViewController:(id)a0 sender:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)showViewController:(id)a0 sender:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)viewControllerForColumn:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
 @implementation UISpringLoadedInteraction
 - (id)initWithActivationHandler:(void (^)(void))a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (id)initWithInteractionBehavior:(id)a0 interactionEffect:(id)a1 activationHandler:(void (^)(void))a2 { UIKitDeclaredUnimplemented(self, _cmd); }
@@ -4005,62 +3916,45 @@ static const char UIKitDeclaredKey_UISlider_i_trackConfiguration;
 @implementation UISymbolEffectCompletionContext
 @end
 
+@implementation UITab (UIKitDeclared)
+static const char UIKitDeclaredKey_UITab_i_accessibilityIdentifier;
+- (NSString *)accessibilityIdentifier { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UITab_i_accessibilityIdentifier); }
+- (void)setAccessibilityIdentifier:(NSString *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITab_i_accessibilityIdentifier, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+static const char UIKitDeclaredKey_UITab_i_springLoaded;
+- (BOOL)isSpringLoaded { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UITab_i_springLoaded); if (b) [b getValue:&v size:sizeof v]; return v; }
+- (void)setSpringLoaded:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITab_i_springLoaded, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+- (CGRect)frameInView:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
+@end
+
 @implementation UITabAccessory
 - (id)initWithContentView:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
-@implementation UITabBar
-- (void)beginCustomizingItems:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (BOOL)endCustomizingAnimated:(BOOL)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setItems:(id)a0 animated:(BOOL)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UITabBarAppearance
+@implementation UITabBar (UIKitDeclared)
+static const char UIKitDeclaredKey_UITabBar_i_springLoaded;
+- (BOOL)isSpringLoaded { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UITabBar_i_springLoaded); if (b) [b getValue:&v size:sizeof v]; return v; }
+- (void)setSpringLoaded:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITabBar_i_springLoaded, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 @end
 
 @implementation UITabBarController (UIKitDeclared)
 static const char UIKitDeclaredKey_UITabBarController_i_bottomAccessory;
 - (UITabAccessory *)bottomAccessory { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UITabBarController_i_bottomAccessory); }
 - (void)setBottomAccessory:(UITabAccessory *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITabBarController_i_bottomAccessory, v, OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-static const char UIKitDeclaredKey_UITabBarController_i_compactTabIdentifiers;
-- (NSArray *)compactTabIdentifiers { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UITabBarController_i_compactTabIdentifiers); }
-- (void)setCompactTabIdentifiers:(NSArray *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITabBarController_i_compactTabIdentifiers, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 - (UILayoutGuide *)contentLayoutGuide { UILayoutGuide * v; memset(&v, 0, sizeof v); return v; }
-static const char UIKitDeclaredKey_UITabBarController_i_customizableViewControllers;
-- (NSArray *)customizableViewControllers { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UITabBarController_i_customizableViewControllers); }
-- (void)setCustomizableViewControllers:(NSArray *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITabBarController_i_customizableViewControllers, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_UITabBarController_i_customizationIdentifier;
 - (NSString *)customizationIdentifier { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UITabBarController_i_customizationIdentifier); }
 - (void)setCustomizationIdentifier:(NSString *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITabBarController_i_customizationIdentifier, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
-static const char UIKitDeclaredKey_UITabBarController_i_mode;
-- (NSInteger)mode { NSInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UITabBarController_i_mode); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setMode:(NSInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITabBarController_i_mode, [NSValue valueWithBytes:&v objCType:@encode(NSInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-- (UINavigationController *)moreNavigationController { UINavigationController * v; memset(&v, 0, sizeof v); return v; }
 static const char UIKitDeclaredKey_UITabBarController_i_prominentTabIdentifier;
 - (NSString *)prominentTabIdentifier { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UITabBarController_i_prominentTabIdentifier); }
 - (void)setProminentTabIdentifier:(NSString *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITabBarController_i_prominentTabIdentifier, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
-static const char UIKitDeclaredKey_UITabBarController_i_selectedTab;
-- (UITab *)selectedTab { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UITabBarController_i_selectedTab); }
-- (void)setSelectedTab:(UITab *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITabBarController_i_selectedTab, v, OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 - (UITabBarControllerSidebar *)sidebar { UITabBarControllerSidebar * v; memset(&v, 0, sizeof v); return v; }
-- (UITabBar *)tabBar { UITabBar * v; memset(&v, 0, sizeof v); return v; }
-static const char UIKitDeclaredKey_UITabBarController_i_tabBarHidden;
-- (BOOL)isTabBarHidden { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UITabBarController_i_tabBarHidden); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setTabBarHidden:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITabBarController_i_tabBarHidden, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 static const char UIKitDeclaredKey_UITabBarController_i_tabBarMinimizeBehavior;
 - (NSInteger)tabBarMinimizeBehavior { NSInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UITabBarController_i_tabBarMinimizeBehavior); if (b) [b getValue:&v size:sizeof v]; return v; }
 - (void)setTabBarMinimizeBehavior:(NSInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITabBarController_i_tabBarMinimizeBehavior, [NSValue valueWithBytes:&v objCType:@encode(NSInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-static const char UIKitDeclaredKey_UITabBarController_i_tabs;
-- (NSArray *)tabs { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UITabBarController_i_tabs); }
-- (void)setTabs:(NSArray *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITabBarController_i_tabs, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 - (void)encodeWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithTabs:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)performBatchUpdates:(void (^)(void))a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)setBottomAccessory:(id)a0 animated:(BOOL)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)setProminentTabIdentifier:(id)a0 animated:(BOOL)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setTabBarHidden:(BOOL)a0 animated:(BOOL)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setTabs:(id)a0 animated:(BOOL)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)tabForIdentifier:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UITabBarControllerSidebar
@@ -4068,33 +3962,19 @@ static const char UIKitDeclaredKey_UITabBarController_i_tabs;
 - (void)scrollToTarget:(id)a0 animated:(BOOL)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
-@implementation UITabBarItem
-- (id)badgeTextAttributesForState:(NSUInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
+@implementation UITabBarItem (UIKitDeclared)
+static const char UIKitDeclaredKey_UITabBarItem_i_springLoaded;
+- (BOOL)isSpringLoaded { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UITabBarItem_i_springLoaded); if (b) [b getValue:&v size:sizeof v]; return v; }
+- (void)setSpringLoaded:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITabBarItem_i_springLoaded, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 - (id)finishedSelectedImage { UIKitDeclaredUnimplemented(self, _cmd); }
 - (id)finishedUnselectedImage { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)init { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithTabBarSystemItem:(NSInteger)a0 tag:(NSInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithTitle:(id)a0 image:(id)a1 selectedImage:(id)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithTitle:(id)a0 image:(id)a1 tag:(NSInteger)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setBadgeTextAttributes:(id)a0 forState:(NSUInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
+- (CGRect)frameInView:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)setFinishedSelectedImage:(id)a0 withFinishedUnselectedImage:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
-@implementation UITabBarItemAppearance
-- (void)configureWithDefaultForStyle:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)copy { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)init { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithStyle:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UITabBarItemStateAppearance
-@end
-
-@implementation UITabGroup
-- (id)initWithTitle:(id)a0 image:(id)a1 identifier:(id)a2 children:(id)a3 viewControllerProvider:(void (^)(void))a4 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)tabForIdentifier:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
+@implementation UITabBarItemAppearance (UIKitDeclared)
++ (BOOL)supportsSecureCoding { UIKitDeclaredUnimplemented(self, _cmd); }
+- (void)encodeWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UITabSidebarItem
@@ -4434,17 +4314,6 @@ static const char UIKitDeclaredKey_UITapGestureRecognizer_i_buttonMaskRequired;
 @implementation UIToolTipInteraction
 - (id)init { UIKitDeclaredUnimplemented(self, _cmd); }
 - (id)initWithDefaultToolTip:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UIToolbar
-- (id)backgroundImageForToolbarPosition:(NSInteger)a0 barMetrics:(NSInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setBackgroundImage:(id)a0 forToolbarPosition:(NSInteger)a1 barMetrics:(NSInteger)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setItems:(id)a0 animated:(BOOL)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setShadowImage:(id)a0 forToolbarPosition:(NSInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)shadowImageForToolbarPosition:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UIToolbarAppearance
 @end
 
 @implementation UITouch (UIKitDeclared)
@@ -4787,9 +4656,6 @@ static const char UIKitDeclaredKey_UIViewController_i_focusGroupIdentifier;
 - (NSString *)focusGroupIdentifier { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UIViewController_i_focusGroupIdentifier); }
 - (void)setFocusGroupIdentifier:(NSString *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIViewController_i_focusGroupIdentifier, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 - (id<UIFocusItemContainer>)focusItemContainer { id<UIFocusItemContainer> v; memset(&v, 0, sizeof v); return v; }
-static const char UIKitDeclaredKey_UIViewController_i_hidesBottomBarWhenPushed;
-- (BOOL)hidesBottomBarWhenPushed { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIViewController_i_hidesBottomBarWhenPushed); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setHidesBottomBarWhenPushed:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIViewController_i_hidesBottomBarWhenPushed, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 static const char UIKitDeclaredKey_UIViewController_i_interactionActivityTrackingBaseName;
 - (NSString *)interactionActivityTrackingBaseName { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UIViewController_i_interactionActivityTrackingBaseName); }
 - (void)setInteractionActivityTrackingBaseName:(NSString *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIViewController_i_interactionActivityTrackingBaseName, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
@@ -4801,7 +4667,6 @@ static const char UIKitDeclaredKey_UIViewController_i_modalPresentationCapturesS
 - (BOOL)modalPresentationCapturesStatusBarAppearance { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIViewController_i_modalPresentationCapturesStatusBarAppearance); if (b) [b getValue:&v size:sizeof v]; return v; }
 - (void)setModalPresentationCapturesStatusBarAppearance:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIViewController_i_modalPresentationCapturesStatusBarAppearance, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 - (UIViewController *)modalViewController { UIViewController * v; memset(&v, 0, sizeof v); return v; }
-- (UINavigationItem *)navigationItem { UINavigationItem * v; memset(&v, 0, sizeof v); return v; }
 static const char UIKitDeclaredKey_UIViewController_i_overrideUserInterfaceStyle;
 - (NSInteger)overrideUserInterfaceStyle { NSInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIViewController_i_overrideUserInterfaceStyle); if (b) [b getValue:&v size:sizeof v]; return v; }
 - (void)setOverrideUserInterfaceStyle:(NSInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIViewController_i_overrideUserInterfaceStyle, [NSValue valueWithBytes:&v objCType:@encode(NSInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
@@ -4835,16 +4700,8 @@ static const char UIKitDeclaredKey_UIViewController_i_restoresFocusAfterTransiti
 - (UISearchDisplayController *)searchDisplayController { UISearchDisplayController * v; memset(&v, 0, sizeof v); return v; }
 - (UISheetPresentationController *)sheetPresentationController { UISheetPresentationController * v; memset(&v, 0, sizeof v); return v; }
 - (BOOL)shouldAutorotate { BOOL v; memset(&v, 0, sizeof v); return v; }
-- (UISplitViewController *)splitViewController { UISplitViewController * v; memset(&v, 0, sizeof v); return v; }
 - (UIStoryboard *)storyboard { UIStoryboard * v; memset(&v, 0, sizeof v); return v; }
 - (NSUInteger)supportedInterfaceOrientations { NSUInteger v; memset(&v, 0, sizeof v); return v; }
-- (UITab *)tab { UITab * v; memset(&v, 0, sizeof v); return v; }
-static const char UIKitDeclaredKey_UIViewController_i_tabBarItem;
-- (UITabBarItem *)tabBarItem { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UIViewController_i_tabBarItem); }
-- (void)setTabBarItem:(UITabBarItem *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIViewController_i_tabBarItem, v, OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-static const char UIKitDeclaredKey_UIViewController_i_toolbarItems;
-- (NSArray *)toolbarItems { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UIViewController_i_toolbarItems); }
-- (void)setToolbarItems:(NSArray *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIViewController_i_toolbarItems, v, OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 - (id<UILayoutSupport>)topLayoutGuide { id<UILayoutSupport> v; memset(&v, 0, sizeof v); return v; }
 - (UITraitCollection *)traitCollection { UITraitCollection * v; memset(&v, 0, sizeof v); return v; }
 - (id<UITraitOverrides>)traitOverrides { id<UITraitOverrides> v; memset(&v, 0, sizeof v); return v; }
@@ -4860,7 +4717,6 @@ static const char UIKitDeclaredKey_UIViewController_i_wantsFullScreenLayout;
 - (BOOL)canPerformUnwindSegueAction:(SEL)a0 fromViewController:(id)a1 sender:(id)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (BOOL)canPerformUnwindSegueAction:(SEL)a0 fromViewController:(id)a1 withSender:(id)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (id)childViewControllerContainingSegueSource:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)collapseSecondaryViewController:(id)a0 forSplitViewController:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (id)contentScrollViewForEdge:(NSUInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)decodeRestorableStateWithCoder:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)didAnimateFirstHalfOfRotationToInterfaceOrientation:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
@@ -4884,7 +4740,6 @@ static const char UIKitDeclaredKey_UIViewController_i_wantsFullScreenLayout;
 - (id)rotatingFooterView { UIKitDeclaredUnimplemented(self, _cmd); }
 - (id)rotatingHeaderView { UIKitDeclaredUnimplemented(self, _cmd); }
 - (id)segueForUnwindingToViewController:(id)a0 fromViewController:(id)a1 identifier:(id)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)separateSecondaryViewControllerForSplitViewController:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)setContentScrollView:(id)a0 forEdge:(NSUInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)setEditing:(BOOL)a0 animated:(BOOL)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)setNeedsFocusUpdate { UIKitDeclaredUnimplemented(self, _cmd); }
@@ -4900,7 +4755,6 @@ static const char UIKitDeclaredKey_UIViewController_i_wantsFullScreenLayout;
 - (void)setNeedsUpdateOfVerticalBarConfiguration { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)setNeedsUpdateProperties { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)setOverrideTraitCollection:(id)a0 forChildViewController:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setToolbarItems:(id)a0 animated:(BOOL)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (BOOL)shouldAutomaticallyForwardRotationMethods { UIKitDeclaredUnimplemented(self, _cmd); }
 - (BOOL)shouldAutorotateToInterfaceOrientation:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (BOOL)shouldPerformSegueWithIdentifier:(id)a0 sender:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }

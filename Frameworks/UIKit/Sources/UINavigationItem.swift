@@ -1,0 +1,187 @@
+import Foundation
+
+// UINavigationItem: what a navigation bar shows for one level. The defaults
+// and the way the item lists are kept are those observed on Mac Catalyst
+// 27.0, pinned by NavigationItemTests.
+
+@objc @implementation
+extension UINavigationItem {
+    @nonobjc final var placementItem: UIBarButtonItem?
+
+    /// An item with no title.
+    @objc override init() { super.init() }
+
+    /// An item with a title.
+    @objc(initWithTitle:) init(title: String) {
+        self.title = title
+        super.init()
+    }
+
+    /// Reading from an archive is not written yet; this stops the program with a message.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        fatalError("UIKit: UINavigationItem initWithCoder: is declared but has no implementation yet")
+    }
+
+    /// The title.
+    @objc var title: String?
+    /// The title with attributes.
+    @objc(attributedTitle) var __attributedTitle: NSAttributedString?
+    /// A view in the title's place.
+    @objc var titleView: UIView?
+    /// A line below the title.
+    @objc var subtitle: String?
+    /// The subtitle with attributes.
+    @objc(attributedSubtitle) var __attributedSubtitle: NSAttributedString?
+    /// A view in the subtitle's place.
+    @objc var subtitleView: UIView?
+    /// The title when large.
+    @objc var largeTitle: String?
+    /// The subtitle under a large title.
+    @objc var largeSubtitle: String?
+    /// The large subtitle with attributes.
+    @objc(largeAttributedSubtitle) var __largeAttributedSubtitle: NSAttributedString?
+    /// A view in the large subtitle's place.
+    @objc var largeSubtitleView: UIView?
+    /// A line above the bar's row.
+    @objc var prompt: String?
+    /// The back button's item for returning here.
+    @objc var backBarButtonItem: UIBarButtonItem?
+    /// The back button's title for returning here.
+    @objc var backButtonTitle: String?
+    /// Whether the back button is hidden.
+    @objc var hidesBackButton = false
+
+    /// Hides or shows the back button.
+    @objc(setHidesBackButton:animated:) func setHidesBackButton(_ hidesBackButton: Bool, animated: Bool) {
+        self.hidesBackButton = hidesBackButton
+    }
+
+    /// What the back button returning here shows.
+    @objc var backButtonDisplayMode: UINavigationItem.BackButtonDisplayMode = .default
+    /// An action the back button performs instead of popping.
+    @objc var backAction: UIAction?
+    /// Gives the title's menu.
+    @objc var titleMenuProvider: (([UIMenuElement]) -> UIMenu?)?
+    /// Takes part in renaming. Not retained.
+    @objc weak var renameDelegate: (any UINavigationItemRenameDelegate)?
+    /// The document the item stands for.
+    @objc var documentProperties: UIDocumentProperties?
+
+    /// The leading items; nil and an empty list are kept apart.
+    @objc var leftBarButtonItems: [UIBarButtonItem]?
+    /// The trailing items.
+    @objc var rightBarButtonItems: [UIBarButtonItem]?
+
+    /// Sets the leading items.
+    @objc(setLeftBarButtonItems:animated:) func setLeftBarButtonItems(_ items: [UIBarButtonItem]?, animated: Bool) {
+        leftBarButtonItems = items
+    }
+
+    /// Sets the trailing items.
+    @objc(setRightBarButtonItems:animated:) func setRightBarButtonItems(_ items: [UIBarButtonItem]?, animated: Bool) {
+        rightBarButtonItems = items
+    }
+
+    /// Whether the leading items go after the back button.
+    @objc var leftItemsSupplementBackButton = false
+
+    /// The first leading item; setting one makes it the only one, nil removes them all.
+    @objc var leftBarButtonItem: UIBarButtonItem? {
+        get { leftBarButtonItems?.first }
+        set { leftBarButtonItems = newValue.map { [$0] } }
+    }
+
+    /// The first trailing item; setting one makes it the only one, nil removes them all.
+    @objc var rightBarButtonItem: UIBarButtonItem? {
+        get { rightBarButtonItems?.first }
+        set { rightBarButtonItems = newValue.map { [$0] } }
+    }
+
+    /// Sets the leading item.
+    @objc(setLeftBarButtonItem:animated:) func setLeftBarButton(_ item: UIBarButtonItem?, animated: Bool) {
+        leftBarButtonItem = item
+    }
+
+    /// Sets the trailing item.
+    @objc(setRightBarButtonItem:animated:) func setRightBarButton(_ item: UIBarButtonItem?, animated: Bool) {
+        rightBarButtonItem = item
+    }
+
+    /// A name for the user's arrangement.
+    @objc var customizationIdentifier: String?
+    /// Groups at the leading side.
+    @objc var leadingItemGroups: [UIBarButtonItemGroup] = []
+    /// Groups in the middle.
+    @objc var centerItemGroups: [UIBarButtonItemGroup] = []
+    /// Groups at the trailing side.
+    @objc var trailingItemGroups: [UIBarButtonItemGroup] = []
+    /// A group kept at the trailing edge.
+    @objc var pinnedTrailingGroup: UIBarButtonItemGroup?
+    /// Items added to the overflow menu.
+    @objc var additionalOverflowItems: UIDeferredMenuElement?
+
+    /// Whether the title shows large.
+    @objc var largeTitleDisplayMode: UINavigationItem.LargeTitleDisplayMode = .automatic
+    /// What kind of screen the item is for.
+    @objc var style: UINavigationItem.ItemStyle = .navigator
+    /// Where the title goes.
+    @available(iOS 27.2, macCatalyst 27.2, *)
+    @objc var titleAlignment: UINavigationItem.TitleAlignment {
+        get { UINavigationItem.TitleAlignment(rawValue: titleAlignmentValue) ?? .automatic }
+        set { titleAlignmentValue = newValue.rawValue }
+    }
+    @nonobjc final var titleAlignmentValue = 0
+
+    /// The search controller whose bar is shown.
+    @objc var searchController: UISearchController?
+    /// Whether the search bar hides when scrolling.
+    @objc var hidesSearchBarWhenScrolling = true
+    /// Where the search bar is wanted.
+    @objc var preferredSearchBarPlacement: UINavigationItem.SearchBarPlacement = .automatic
+    /// Where the search bar is: always below the row here.
+    @objc var searchBarPlacement: UINavigationItem.SearchBarPlacement { .stacked }
+
+    /// An item standing for the search bar, made once.
+    @objc var searchBarPlacementBarButtonItem: UIBarButtonItem {
+        if let placementItem { return placementItem }
+        let item = UIBarButtonItem(barButtonSystemItem: .search, target: nil, action: nil)
+        placementItem = item
+        return item
+    }
+
+    /// Whether the search bar may move into a toolbar.
+    @objc var searchBarPlacementAllowsToolbarIntegration = true
+    /// Whether the search bar may move elsewhere.
+    @objc var searchBarPlacementAllowsExternalIntegration = false
+
+    /// The look while on top; a copy is kept.
+    @objc var standardAppearance: UINavigationBarAppearance? {
+        get { appearances.standard }
+        set { appearances.standard = newValue?.copied() }
+    }
+    /// The look when compact.
+    @objc var compactAppearance: UINavigationBarAppearance? {
+        get { appearances.compact }
+        set { appearances.compact = newValue?.copied() }
+    }
+    /// The look at the scroll edge.
+    @objc var scrollEdgeAppearance: UINavigationBarAppearance? {
+        get { appearances.scrollEdge }
+        set { appearances.scrollEdge = newValue?.copied() }
+    }
+    /// The look at the scroll edge when compact.
+    @objc var compactScrollEdgeAppearance: UINavigationBarAppearance? {
+        get { appearances.compactScrollEdge }
+        set { appearances.compactScrollEdge = newValue?.copied() }
+    }
+
+    @nonobjc final var appearances = NavigationItemAppearances()
+}
+
+/// A navigation item's appearances.
+struct NavigationItemAppearances {
+    var standard: UINavigationBarAppearance?
+    var compact: UINavigationBarAppearance?
+    var scrollEdge: UINavigationBarAppearance?
+    var compactScrollEdge: UINavigationBarAppearance?
+}

@@ -22,7 +22,7 @@ extension UIViewController {
     /// The title, free for the app to use.
     @objc var title: String? {
         get { state.title }
-        set { state.title = newValue }
+        set { state.title = newValue; titleDidChange(newValue) }
     }
 
     // MARK: The view

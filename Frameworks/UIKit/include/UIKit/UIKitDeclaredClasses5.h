@@ -2,12 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-NS_REFINED_FOR_SWIFT @interface UIIndirectScribbleInteraction : NSObject <UIInteraction>
-@property (nonatomic, readonly, weak) id<UIIndirectScribbleInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (nonatomic, readonly, getter=isHandlingWriting) BOOL handlingWriting;
-- (id)initWithDelegate:(id)a0;
-@end
-
 @interface UIInputSuggestion : NSObject
 @end
 
@@ -413,125 +407,21 @@ NS_SWIFT_NAME(UIMessageConversationContext.MessageEntry) @interface UIMessageCon
 - (void)setActions:(id)a0 forContext:(NSUInteger)a1;
 @end
 
-@interface UINavigationBar : UIView <NSCoding, UIBarPositioning>
-@property (nonatomic, strong) UIImage *backIndicatorImage;
-@property (nonatomic, strong) UIImage *backIndicatorTransitionMaskImage;
-@property (nonatomic, readonly, strong) UINavigationItem *backItem;
-@property (assign, nonatomic) NSInteger barStyle;
-@property (nonatomic, strong) UIColor *barTintColor;
+@interface UINavigationBar (UIKitDeclared) <NSCoding>
 @property (assign, nonatomic, readonly) NSUInteger behavioralStyle;
-@property (copy, nonatomic, readwrite) UINavigationBarAppearance *compactAppearance;
-@property (copy, nonatomic, readwrite) UINavigationBarAppearance *compactScrollEdgeAppearance;
-@property (assign, nonatomic, readonly) NSInteger currentNSToolbarSection;
-@property (nonatomic, weak) id<UINavigationBarDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (copy, nonatomic) NSArray *items;
-@property (copy, nonatomic) NSDictionary *largeTitleTextAttributes;
 @property (assign, nonatomic, readwrite) NSUInteger preferredBehavioralStyle;
-@property (assign, nonatomic, readwrite) BOOL prefersLargeTitles;
-@property (copy, nonatomic, readwrite) UINavigationBarAppearance *scrollEdgeAppearance;
-@property (nonatomic, strong) UIImage *shadowImage;
-@property (copy, nonatomic, readwrite) UINavigationBarAppearance *standardAppearance;
-@property (nonatomic, strong) UIColor *tintColor;
-@property (copy, nonatomic) NSDictionary *titleTextAttributes;
-@property (nonatomic, readonly, strong) UINavigationItem *topItem;
-@property (assign, nonatomic, getter=isTranslucent) BOOL translucent;
-- (id)backgroundImageForBarMetrics:(NSInteger)a0;
-- (id)backgroundImageForBarPosition:(NSInteger)a0 barMetrics:(NSInteger)a1;
-- (id)popNavigationItemAnimated:(BOOL)a0 NS_SWIFT_NAME(popItem(animated:));
-- (void)pushNavigationItem:(id)a0 animated:(BOOL)a1 NS_SWIFT_NAME(pushItem(_:animated:));
-- (void)setBackgroundImage:(id)a0 forBarMetrics:(NSInteger)a1;
-- (void)setBackgroundImage:(id)a0 forBarPosition:(NSInteger)a1 barMetrics:(NSInteger)a2;
-- (void)setItems:(id)a0 animated:(BOOL)a1;
-- (void)setTitleVerticalPositionAdjustment:(double)a0 forBarMetrics:(NSInteger)a1;
-- (double)titleVerticalPositionAdjustmentForBarMetrics:(NSInteger)a0;
-@end
-
-@interface UINavigationBarAppearance : UIBarAppearance
-@property (copy, nonatomic, readwrite) UIBarButtonItemAppearance *backButtonAppearance;
-@property (nonatomic, readonly, strong) UIImage *backIndicatorImage;
-@property (nonatomic, readonly, strong) UIImage *backIndicatorTransitionMaskImage;
-@property (copy, nonatomic, readwrite) UIBarButtonItemAppearance *buttonAppearance;
-@property (copy, nonatomic, readwrite) UIBarButtonItemAppearance *doneButtonAppearance;
-@property (copy, nonatomic, readwrite) NSDictionary *largeSubtitleTextAttributes;
-@property (copy, nonatomic, readwrite) NSDictionary *largeTitleTextAttributes;
-@property (copy, nonatomic, readwrite) UIBarButtonItemAppearance *prominentButtonAppearance;
-@property (copy, nonatomic, readwrite) NSDictionary *subtitleTextAttributes;
-@property (assign, nonatomic, readwrite) UIOffset titlePositionAdjustment;
-@property (copy, nonatomic, readwrite) NSDictionary *titleTextAttributes;
-- (void)setBackIndicatorImage:(id)a0 transitionMaskImage:(id)a1;
+- (void)encodeWithCoder:(NSCoder *)a0;
 @end
 
 @interface UINavigationController (UIKitDeclared)
 @property (nonatomic) NSInteger barContainerBehavior;
-@property (nonatomic, readonly, strong) UIPanGestureRecognizer *barHideOnSwipeGestureRecognizer;
-@property (assign, nonatomic, readonly) UITapGestureRecognizer *barHideOnTapGestureRecognizer;
-@property (assign, nonatomic, readwrite) BOOL hidesBarsOnSwipe;
-@property (assign, nonatomic, readwrite) BOOL hidesBarsOnTap;
-@property (assign, nonatomic, readwrite) BOOL hidesBarsWhenKeyboardAppears;
-@property (assign, nonatomic, readwrite) BOOL hidesBarsWhenVerticallyCompact;
-@property (nonatomic, readonly) UIGestureRecognizer *interactiveContentPopGestureRecognizer;
-@property (nonatomic, readonly) UIGestureRecognizer *interactivePopGestureRecognizer;
-@property (nonatomic, readonly) UINavigationBar *navigationBar;
-@property (nonatomic, readonly) UIToolbar *toolbar;
-- (id)initWithNavigationBarClass:(Class)a0 toolbarClass:(Class)a1;
-- (void)showViewController:(id)a0 sender:(id)a1;
 @end
 
-@interface UINavigationItem : NSObject <NSCoding>
-@property (nonatomic, readwrite, strong) UIDeferredMenuElement *additionalOverflowItems;
-@property (copy, nonatomic) NSAttributedString *attributedSubtitle NS_REFINED_FOR_SWIFT;
-@property (copy, nonatomic) NSAttributedString *attributedTitle NS_REFINED_FOR_SWIFT;
-@property (copy, nonatomic, readwrite) UIAction *backAction;
-@property (nonatomic, readwrite, strong) UIBarButtonItem *backBarButtonItem;
-@property (assign, nonatomic, readwrite) NSInteger backButtonDisplayMode;
-@property (copy, nonatomic, readwrite) NSString *backButtonTitle;
-@property (copy, nonatomic, readwrite) NSArray *centerItemGroups;
-@property (copy, nonatomic, readwrite) UINavigationBarAppearance *compactAppearance;
-@property (copy, nonatomic, readwrite) UINavigationBarAppearance *compactScrollEdgeAppearance;
-@property (copy, nonatomic, readwrite) NSString *customizationIdentifier;
-@property (nonatomic, readwrite, strong) UIDocumentProperties *documentProperties;
-@property (assign, nonatomic, readwrite) BOOL hidesBackButton;
-@property (assign, nonatomic, readwrite) BOOL hidesSearchBarWhenScrolling;
-@property (copy, nonatomic) NSAttributedString *largeAttributedSubtitle NS_REFINED_FOR_SWIFT;
-@property (copy, nonatomic) NSString *largeSubtitle;
-@property (nonatomic, strong) UIView *largeSubtitleView;
-@property (copy, nonatomic) NSString *largeTitle;
-@property (assign, nonatomic, readwrite) NSInteger largeTitleDisplayMode;
-@property (copy, nonatomic, readwrite) NSArray *leadingItemGroups;
-@property (nonatomic, readwrite, strong) UIBarButtonItem *leftBarButtonItem;
-@property (copy, nonatomic, readwrite) NSArray *leftBarButtonItems;
-@property (assign, nonatomic, readwrite) BOOL leftItemsSupplementBackButton;
+@interface UINavigationItem (UIKitDeclared) <NSCoding>
 @property (copy, nonatomic, readwrite) UIBarMinimization *navigationBarMinimization NS_REFINED_FOR_SWIFT;
 @property (nonatomic, readonly, strong) id<UIPopoverPresentationControllerSourceItem> overflowPresentationSource NS_SWIFT_NAME(overflowPresentationSource);
-@property (nonatomic, readwrite, strong) UIBarButtonItemGroup *pinnedTrailingGroup;
-@property (assign, nonatomic, readwrite) NSInteger preferredSearchBarPlacement;
-@property (copy, nonatomic, readwrite) NSString *prompt;
-@property (nonatomic, readwrite, weak) id<UINavigationItemRenameDelegate> renameDelegate NS_SWIFT_NAME(renameDelegate);
-@property (nonatomic, readwrite, strong) UIBarButtonItem *rightBarButtonItem;
-@property (copy, nonatomic, readwrite) NSArray *rightBarButtonItems;
-@property (copy, nonatomic, readwrite) UINavigationBarAppearance *scrollEdgeAppearance;
-@property (assign, nonatomic, readonly) NSInteger searchBarPlacement;
-@property (nonatomic) BOOL searchBarPlacementAllowsExternalIntegration;
-@property (nonatomic) BOOL searchBarPlacementAllowsToolbarIntegration;
-@property (nonatomic, readonly, strong) UIBarButtonItem *searchBarPlacementBarButtonItem;
-@property (nonatomic, readwrite, strong) UISearchController *searchController;
-@property (copy, nonatomic, readwrite) UINavigationBarAppearance *standardAppearance;
-@property (assign, nonatomic, readwrite) NSInteger style;
-@property (copy, nonatomic) NSString *subtitle;
-@property (copy, nonatomic) UIView *subtitleView;
-@property (copy, nonatomic, readwrite) NSString *title;
-@property (assign, nonatomic, readwrite) NSInteger titleAlignment;
-@property (copy, nonatomic, readwrite) void (^titleMenuProvider)(void);
-@property (nonatomic, readwrite, strong) UIView *titleView;
-@property (copy, nonatomic, readwrite) NSArray *trailingItemGroups;
 @property (assign, nonatomic, readwrite) NSInteger verticalBarCompressionBehavior;
-- (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithTitle:(id)a0;
-- (void)setHidesBackButton:(BOOL)a0 animated:(BOOL)a1;
-- (void)setLeftBarButtonItem:(id)a0 animated:(BOOL)a1;
-- (void)setLeftBarButtonItems:(id)a0 animated:(BOOL)a1;
-- (void)setRightBarButtonItem:(id)a0 animated:(BOOL)a1;
-- (void)setRightBarButtonItems:(id)a0 animated:(BOOL)a1;
+- (void)encodeWithCoder:(NSCoder *)a0;
 @end
 
 @interface UINib : NSObject
@@ -644,4 +534,61 @@ NS_SWIFT_NAME(UIPasteControl.Configuration) @interface UIPasteControlConfigurati
 @property (assign, nonatomic) NSInteger cornerStyle NS_REFINED_FOR_SWIFT;
 @property (assign, nonatomic) NSUInteger displayMode;
 @property (assign, nonatomic) NSUInteger imagePlacement;
+@end
+
+@interface UIPasteboard : NSObject
+@property (class, nonatomic, readonly) UIPasteboard *generalPasteboard;
+@property (copy, nonatomic) NSURL *URL;
+@property (copy, nonatomic) NSArray *URLs;
+@property (nonatomic, readonly) NSInteger changeCount;
+@property (copy, nonatomic) UIColor *color;
+@property (copy, nonatomic) NSArray *colors;
+@property (nonatomic, readonly) BOOL hasColors;
+@property (nonatomic, readonly) BOOL hasImages;
+@property (nonatomic, readonly) BOOL hasStrings;
+@property (nonatomic, readonly) BOOL hasURLs;
+@property (copy, nonatomic) UIImage *image;
+@property (copy, nonatomic) NSArray *images;
+@property (copy, nonatomic) NSArray *itemProviders;
+@property (copy, nonatomic) NSArray *items;
+@property (nonatomic, readonly) NSString *name;
+@property (nonatomic, readonly) NSInteger numberOfItems;
+@property (nonatomic, readonly) NSArray *pasteboardTypes NS_SWIFT_NAME(types);
+@property (nonatomic, readonly, getter=isPersistent) BOOL persistent;
+@property (copy, nonatomic) NSString *string;
+@property (copy, nonatomic) NSArray *strings;
++ (id)pasteboardWithName:(id)a0 create:(BOOL)a1;
++ (id)pasteboardWithUniqueName;
++ (void)removePasteboardWithName:(id)a0;
+- (void)addItems:(id)a0;
+- (BOOL)containsPasteboardTypes:(id)a0 NS_SWIFT_NAME(contains(pasteboardTypes:));
+- (BOOL)containsPasteboardTypes:(id)a0 inItemSet:(id)a1 NS_SWIFT_NAME(contains(pasteboardTypes:inItemSet:));
+- (id)dataForPasteboardType:(id)a0;
+- (id)dataForPasteboardType:(id)a0 inItemSet:(id)a1;
+- (void)detectPatternsForPatterns:(id)a0 completionHandler:(void (^)(void))a1 NS_REFINED_FOR_SWIFT;
+- (void)detectPatternsForPatterns:(id)a0 inItemSet:(id)a1 completionHandler:(void (^)(void))a2 NS_REFINED_FOR_SWIFT;
+- (void)detectValuesForPatterns:(id)a0 completionHandler:(void (^)(void))a1 NS_REFINED_FOR_SWIFT;
+- (void)detectValuesForPatterns:(id)a0 inItemSet:(id)a1 completionHandler:(void (^)(void))a2 NS_REFINED_FOR_SWIFT;
+- (id)itemSetWithPasteboardTypes:(id)a0;
+- (id)pasteboardTypesForItemSet:(id)a0 NS_SWIFT_NAME(types(forItemSet:));
+- (void)setData:(id)a0 forPasteboardType:(id)a1;
+- (void)setItemProviders:(id)a0 localOnly:(BOOL)a1 expirationDate:(id)a2;
+- (void)setItemProviders:(id)a0 localOnly:(BOOL)a1 expirationDate:(id)a2 concealed:(BOOL)a3;
+- (void)setItems:(id)a0 options:(id)a1;
+- (void)setObjects:(id)a0;
+- (void)setObjects:(id)a0 localOnly:(BOOL)a1 expirationDate:(id)a2;
+- (void)setObjects:(id)a0 localOnly:(BOOL)a1 expirationDate:(id)a2 concealed:(BOOL)a3;
+- (void)setPersistent:(BOOL)a0;
+- (void)setValue:(id)a0 forPasteboardType:(id)a1;
+- (id)valueForPasteboardType:(id)a0;
+- (id)valuesForPasteboardType:(id)a0 inItemSet:(id)a1;
+@end
+
+@interface UIPencilHoverPose : NSObject
+@property (assign, nonatomic, readonly) double altitudeAngle;
+@property (assign, nonatomic, readonly) double azimuthAngle;
+@property (assign, nonatomic, readonly) CGVector azimuthUnitVector;
+@property (assign, nonatomic, readonly) CGPoint location;
+@property (assign, nonatomic, readonly) double rollAngle;
+@property (assign, nonatomic, readonly) double zOffset;
 @end

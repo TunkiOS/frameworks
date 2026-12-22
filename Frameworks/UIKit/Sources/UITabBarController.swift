@@ -1,5 +1,6 @@
 import Foundation
 import CoreGraphics
+import UIKitPrivate
 
 @objc @implementation
 extension UITabBarController {
@@ -8,7 +9,7 @@ extension UITabBarController {
         fatalError("UIKit: UITabBarController initWithCoder: is declared but has no implementation yet")
     }
 
-    /// A tab bar controller with no tabs.
+    /// A tab bar controller with no record.
     @objc override init() { super.init() }
 
     /// A tab bar controller with no tabs; the nib is not read.
@@ -16,52 +17,99 @@ extension UITabBarController {
         super.init(nibName: nibNameOrNil, bundle: nibBundleOrNil)
     }
 
-    @nonobjc private let tabs = TabRecord()
+    /// A tab bar controller showing tabs, with the first selected.
+    @objc(initWithTabs:) init(tabs: [UITab]) {
+        super.init(nibName: nil, bundle: nil)
+        setTabs(tabs, animated: false)
+    }
+
+    @nonobjc fileprivate let record = TabRecord()
 
     /// The delegate, which is not retained.
     @objc weak var delegate: (any UITabBarControllerDelegate)?
 
     /// The tabs in order; nil until some are set, and an empty list after they are removed.
     @objc var viewControllers: [UIViewController]? {
-        get { tabs.list }
+        get { record.tabList == nil ? record.list : nil }
         set { setViewControllers(newValue, animated: false) }
     }
 
-    /// Replaces the tabs. Controllers no longer there leave as children, new ones join and are done
+    /// Replaces the record. Controllers no longer there leave as children, new ones join and are done
     /// moving at once; the selected controller stays selected if it is still a tab, else the first is.
     @objc(setViewControllers:animated:) func setViewControllers(_ viewControllers: [UIViewController]?, animated: Bool) {
-        var wanted: [UIViewController] = []
-        for controller in viewControllers ?? [] where !wanted.contains(where: { $0 === controller }) { wanted.append(controller) }
-        let kept = selectedViewController
-        let old = tabs.list ?? []
-        let leaving = old.filter { controller in !wanted.contains { $0 === controller } }
-        for controller in leaving { controller.willMove(toParent: nil) }
-        tabs.list = wanted
-        for controller in wanted where !old.contains(where: { $0 === controller }) {
-            addChild(controller)
-            controller.didMove(toParent: self)
+        record.tabList = nil
+        show(viewControllers, animated: animated)
+    }
+
+    /// Whether a tab bar or a sidebar shows; automatic at first.
+    @objc var mode: UITabBarController.Mode = .automatic
+
+    /// The identifiers of the tabs shown in a compact width.
+    @objc var compactTabIdentifiers: [String]?
+
+    /// The selected top-level tab, or the selected tab's group selecting it; nil with no record.
+    @objc var selectedTab: UITab? {
+        get {
+            guard let list = record.tabList else { return nil }
+            let shown = visibleTabs(list)
+            return shown.indices.contains(record.index) ? shown[record.index] : nil
         }
-        if let kept, let index = wanted.firstIndex(where: { $0 === kept }) {
-            tabs.index = index
-        } else {
-            tabs.index = wanted.isEmpty ? Int.max : 0
-        }
-        updateDisplay(animated: animated)
-        for controller in leaving {
-            if tabs.displayed === controller {
-                controller.viewIfLoaded?.removeFromSuperview()
-                tabs.displayed = nil
+        set {
+            guard let newValue, let list = record.tabList else { return }
+            var top: UITab? = newValue
+            while let tab = top, tab.parentGroup != nil {
+                tab.parentGroup?.selectedChild = tab
+                top = tab.parentGroup
             }
-            controller.removeFromParent()
+            guard let top, let index = visibleTabs(list).firstIndex(where: { $0 === top }) else { return }
+            selectedIndex = UInt(index)
         }
     }
 
-    /// The position of the selected tab; the largest integer (as `NSNotFound`) with no tabs.
+    /// The tabs; empty when the controller shows a list of controllers.
+    @objc var tabs: [UITab] {
+        get { record.tabList ?? [] }
+        set { setTabs(newValue, animated: false) }
+    }
+
+    /// Replaces the tabs, each shown by its controller; the selected tab stays selected if it is still
+    /// there, else the first is.
+    @objc(setTabs:animated:) func setTabs(_ newTabs: [UITab], animated: Bool) {
+        let kept = selectedTab
+        for old in record.tabList ?? [] where !newTabs.contains(where: { $0 === old }) { old.controller = nil }
+        record.tabList = newTabs
+        for tab in newTabs { tab.controller = self }
+        refreshTabs(keeping: kept, animated: animated)
+    }
+
+    /// The tab with an identifier, among the tabs and inside their groups.
+    @objc(tabForIdentifier:) func tab(forIdentifier identifier: String) -> UITab? {
+        for tab in record.tabList ?? [] {
+            if tab.identifier == identifier { return tab }
+            if let group = tab as? UITabGroup, let found = group.tab(forIdentifier: identifier) { return found }
+        }
+        return nil
+    }
+
+    /// Whether the tab bar is hidden.
+    @objc(tabBarHidden) var isTabBarHidden: Bool {
+        @objc(isTabBarHidden) get { record.barHidden }
+        set { setTabBarHidden(newValue, animated: false) }
+    }
+
+    /// Hides or shows the tab bar.
+    @objc(setTabBarHidden:animated:) func setTabBarHidden(_ hidden: Bool, animated: Bool) {
+        record.barHidden = hidden
+        record.bar?.isHidden = hidden
+    }
+
+    /// The position of the selected tab; the largest integer (as `NSNotFound`) with no record.
     @objc var selectedIndex: UInt {
-        get { UInt(tabs.index) }
+        get { UInt(record.index) }
         set {
-            guard newValue < UInt(tabs.list?.count ?? 0) else { return }
-            tabs.index = Int(newValue)
+            guard newValue < UInt(record.list?.count ?? 0) else { return }
+            record.index = Int(newValue)
+            syncTabBar(animated: false)
             updateDisplay(animated: false)
         }
     }
@@ -69,12 +117,12 @@ extension UITabBarController {
     /// The selected controller. Setting a controller that is not a tab raises an exception.
     @objc var selectedViewController: UIViewController? {
         get {
-            guard let list = tabs.list, list.indices.contains(tabs.index) else { return nil }
-            return list[tabs.index]
+            guard let list = record.list, list.indices.contains(record.index) else { return nil }
+            return list[record.index]
         }
         set {
             guard let newValue else { return }
-            guard let index = tabs.list?.firstIndex(where: { $0 === newValue }) else {
+            guard let index = record.list?.firstIndex(where: { $0 === newValue }) else {
                 NSException(name: .invalidArgumentException,
                             reason: "only a view controller in the tab bar controller's list of view controllers can be selected",
                             userInfo: nil).raise()
@@ -87,10 +135,19 @@ extension UITabBarController {
     /// Does what choosing a tab does: asks the delegate, selects, then tells the delegate. Choosing the
     /// tab that is selected already takes a navigation controller there back to its root.
     @objc(_compatUserSelectIndex:) func _compatUserSelect(_ index: UInt) -> Bool {
-        guard let list = tabs.list, index < UInt(list.count) else { return false }
+        guard let list = record.list, index < UInt(list.count) else { return false }
         let controller = list[Int(index)]
+        if let list = record.tabList {
+            let shown = visibleTabs(list)
+            let tab = shown[Int(index)]
+            let previous = selectedTab
+            if !(delegate?.tabBarController?(self, shouldSelectTab: tab) ?? true) { return false }
+            if Int(index) != record.index { selectedIndex = index }
+            delegate?.tabBarController?(self, didSelectTab: tab, previousTab: previous)
+            return true
+        }
         if !(delegate?.tabBarController?(self, shouldSelect: controller) ?? true) { return false }
-        if Int(index) == tabs.index {
+        if Int(index) == record.index {
             _ = (controller as? UINavigationController)?.popToRootViewController(animated: false)
         } else {
             selectedIndex = index
@@ -99,9 +156,45 @@ extension UITabBarController {
         return true
     }
 
+    /// The bar along the bottom, made on first use with this controller as its delegate.
+    @objc var tabBar: UITabBar {
+        if let bar = record.bar { return bar }
+        let bar = UITabBar(frame: .zero)
+        bar.autoresizingMask = [.flexibleWidth, .flexibleTopMargin]
+        record.bar = bar
+        bar.isHidden = record.barHidden
+        bar.delegate = self
+        syncTabBar(animated: false)
+        return bar
+    }
+
+    /// The navigation controller listing the tabs that do not fit, made on first use; it is never a tab
+    /// and this controller is not its parent.
+    @objc var moreNavigationController: UINavigationController {
+        if let more = record.more { return more }
+        let list = UIViewController()
+        list.title = "More"
+        let more = UINavigationController(rootViewController: list)
+        more.tabBarItem = UITabBarItem(tabBarSystemItem: .more, tag: 0)
+        record.more = more
+        return more
+    }
+
+    /// The tab bar's delegate is this controller: a tapped item is the user's choice of its tab.
+    @objc(tabBar:didSelectItem:) func tabBar(_ tabBar: UITabBar, didSelect item: UITabBarItem) {
+        guard let index = (record.list ?? []).firstIndex(where: { $0.tabBarItem === item }) else { return }
+        _ = _compatUserSelect(UInt(index))
+    }
+
+    /// The tabs the user may rearrange: nil until tabs are set, then all of them.
+    @objc var customizableViewControllers: [UIViewController]? {
+        get { record.customizable }
+        set { record.customizable = newValue }
+    }
+
     /// Only the selected controller takes part in this one's appearance.
     @objc(_compatAppearingChildren) public override func _compatAppearingChildren() -> [UIViewController] {
-        tabs.displayed.map { [$0] } ?? []
+        record.displayed.map { [$0] } ?? []
     }
 
     /// As the controller is about to appear, the selected controller's view is put in place.
@@ -112,16 +205,106 @@ extension UITabBarController {
 }
 
 extension UITabBarController {
+    /// Shows a list of controllers as the record.
+    @nonobjc fileprivate func show(_ viewControllers: [UIViewController]?, animated: Bool) {
+        var wanted: [UIViewController] = []
+        for controller in viewControllers ?? [] where !wanted.contains(where: { $0 === controller }) { wanted.append(controller) }
+        let kept = selectedViewController
+        let old = record.list ?? []
+        let leaving = old.filter { controller in !wanted.contains { $0 === controller } }
+        for controller in leaving { controller.willMove(toParent: nil) }
+        record.list = wanted
+        for controller in wanted where !old.contains(where: { $0 === controller }) {
+            addChild(controller)
+            controller.didMove(toParent: self)
+        }
+        if let kept, let index = wanted.firstIndex(where: { $0 === kept }) ?? keptIndex(kept) {
+            record.index = index
+        } else {
+            record.index = wanted.isEmpty ? Int.max : 0
+        }
+        record.customizable = wanted
+        syncTabBar(animated: animated)
+        updateDisplay(animated: animated)
+        for controller in leaving {
+            if record.displayed === controller {
+                controller.viewIfLoaded?.removeFromSuperview()
+                record.displayed = nil
+            }
+            controller.removeFromParent()
+        }
+    }
+
+    /// The tabs that are not hidden.
+    @nonobjc fileprivate func visibleTabs(_ list: [UITab]) -> [UITab] {
+        list.filter { !$0.hiddenValue }
+    }
+
+    /// A tab's controller, with a tab bar item that follows the tab.
+    @nonobjc fileprivate func controller(for tab: UITab) -> UIViewController {
+        let controller = tab.viewController ?? UIViewController()
+        if tab.item == nil || controller.barItems.tabBarItem !== tab.item {
+            let item = UITabBarItem(title: tab.title, image: tab.image, tag: 0)
+            if #available(iOS 26.1, macCatalyst 26.1, *) { item.selectedImage = tab.selectedImage }
+            item.badgeValue = tab.badgeValue
+            item.isEnabled = tab.enabledValue
+            tab.item = item
+            controller.tabBarItem = item
+        }
+        return controller
+    }
+
+    /// Shows the visible tabs' controllers, keeping a tab selected if it is still shown.
+    @nonobjc fileprivate func refreshTabs(keeping kept: UITab?, animated: Bool) {
+        guard let list = record.tabList else { return }
+        let shown = visibleTabs(list)
+        record.keptTab = kept
+        show(shown.map { controller(for: $0) }, animated: animated)
+        record.keptTab = nil
+    }
+
+    /// The index of a kept tab among the visible tabs, when the controllers are those of record.
+    @nonobjc fileprivate func keptIndex(_ controller: UIViewController) -> Int? {
+        guard let list = record.tabList, let kept = record.keptTab else { return nil }
+        return visibleTabs(list).firstIndex { $0 === kept }
+    }
+
+    /// Shows the tabs again after one was hidden or a group's children changed.
+    @nonobjc func tabsDidChange() {
+        let current = selectedViewController
+        refreshTabs(keeping: (record.tabList ?? []).first { $0.made != nil && $0.made === current }, animated: false)
+    }
+}
+
+extension UITabBarController {
     /// Puts a controller's view in this one, in place of the view that was there.
     @nonobjc fileprivate func install(_ selected: UIViewController?) {
-        if let shown = tabs.displayed, shown !== selected { shown.viewIfLoaded?.removeFromSuperview() }
-        tabs.displayed = selected
+        if let shown = record.displayed, shown !== selected { shown.viewIfLoaded?.removeFromSuperview() }
+        record.displayed = selected
         guard let selected else { return }
         let content = selected.view!
         guard let container = viewIfLoaded else { return }
         content.frame = container.bounds
         content.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         if content.superview !== container { container.addSubview(content) }
+        tabBar.frame = CGRect(x: 0, y: container.bounds.height - BarSizes.tabBar, width: container.bounds.width, height: BarSizes.tabBar)
+        container.addSubview(tabBar)
+        syncTabBar(animated: false)
+    }
+
+    /// Gives the bar the tabs' items, with a More item in place of those past the fourth when the
+    /// width is compact and there are more than five, and selects the selected tab's item.
+    @nonobjc fileprivate func syncTabBar(animated: Bool) {
+        guard let bar = record.bar else { return }
+        let list = record.list ?? []
+        let width = viewIfLoaded?.bounds.width ?? UIScreen.main.bounds.width
+        let fit = TabBarLayout.overflow(count: list.count, limit: BarSizes.isCompactWidth(width) ? TabBarLayout.compactLimit : nil)
+        var items = list.prefix(fit.shown).map(\.tabBarItem!)
+        if fit.needsMore { items.append(moreNavigationController.tabBarItem) }
+        bar.setItems(record.list == nil ? nil : items, animated: animated)
+        if let selected = selectedViewController {
+            bar.selectedItem = record.index < fit.shown ? selected.tabBarItem : moreNavigationController.tabBarItem
+        }
     }
 
     /// Loads the selected controller's view, and while this controller is on screen swaps what is shown,
@@ -129,8 +312,8 @@ extension UITabBarController {
     @nonobjc fileprivate func updateDisplay(animated: Bool) {
         let selected = selectedViewController
         selected?.loadViewIfNeeded()
-        guard isViewAppeared, tabs.displayed !== selected else { return }
-        let old = tabs.displayed
+        guard isViewAppeared, record.displayed !== selected else { return }
+        let old = record.displayed
         old?._compatDisappear(animated: animated)
         install(selected)
         selected?._compatAppear(animated: animated)
@@ -139,6 +322,19 @@ extension UITabBarController {
 
 @objc(UITabBarControllerItem) @implementation
 extension UIViewController {
+    /// The controller's tab bar item, made on first use with the controller's title.
+    @objc var tabBarItem: UITabBarItem! {
+        get {
+            let bars = barItems
+            if let item = bars.tabBarItem { return item }
+            let item = UITabBarItem()
+            item.title = title
+            bars.tabBarItem = item
+            return item
+        }
+        set { barItems.tabBarItem = newValue }
+    }
+
     /// The nearest tab bar controller above this one, itself if it is one.
     @objc var tabBarController: UITabBarController? {
         var current: UIViewController? = self
@@ -155,4 +351,11 @@ final class TabRecord {
     var list: [UIViewController]?
     var index = Int.max
     var displayed: UIViewController?
+    var bar: UITabBar?
+    var more: UINavigationController?
+    var customizable: [UIViewController]?
+    /// The tabs given, nil when the controller shows a list of controllers.
+    var tabList: [UITab]?
+    var keptTab: UITab?
+    var barHidden = false
 }

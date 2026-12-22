@@ -2,18 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-@interface UICollectionViewCell (UIKitDeclared)
-@property (nonatomic) BOOL automaticallyUpdatesBackgroundConfiguration;
-@property (nonatomic) BOOL automaticallyUpdatesContentConfiguration;
-@property (copy, nonatomic) UIBackgroundConfiguration *backgroundConfiguration NS_REFINED_FOR_SWIFT;
-@property (nonatomic, readonly) UICellConfigurationState *configurationState NS_REFINED_FOR_SWIFT;
-@property (copy, nonatomic) void (^configurationUpdateHandler)(void) NS_REFINED_FOR_SWIFT;
-@property (copy, nonatomic) id<UIContentConfiguration> contentConfiguration NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(contentConfiguration);
-- (id)defaultBackgroundConfiguration NS_REFINED_FOR_SWIFT;
-- (void)setNeedsUpdateConfiguration;
-- (void)updateConfigurationUsingState:(id)a0 NS_REFINED_FOR_SWIFT;
-@end
-
 NS_REFINED_FOR_SWIFT @interface UICollectionViewCellRegistration : NSObject
 @property (nonatomic, readonly) Class cellClass;
 @property (nonatomic, readonly) UINib *cellNib;
@@ -655,4 +643,17 @@ NS_SWIFT_NAME(UIDeferredMenuElement.Provider) @interface UIDeferredMenuElementPr
 - (id)initWithDocument:(id)a0;
 - (void)navigationItemDidUpdate;
 - (void)openDocumentWithCompletionHandler:(void (^)(void))a0;
+@end
+
+NS_SWIFT_NAME(UIDocumentViewController.LaunchOptions) @interface UIDocumentViewControllerLaunchOptions : NSObject
+@property (nonatomic, strong) UIBackgroundConfiguration *background NS_REFINED_FOR_SWIFT;
+@property (nonatomic, strong) UIView *backgroundAccessoryView;
+@property (nonatomic, strong) UIDocumentBrowserViewController *browserViewController;
+@property (nonatomic, strong) UIView *documentTargetView;
+@property (nonatomic, strong) UIView *foregroundAccessoryView;
+@property (copy, nonatomic) UIAction *primaryAction;
+@property (copy, nonatomic) UIAction *secondaryAction;
+@property (copy, nonatomic) NSString *subtitle;
+@property (copy, nonatomic) NSString *title;
++ (id)createDocumentActionWithIntent:(id)a0;
 @end

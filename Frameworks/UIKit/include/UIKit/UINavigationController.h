@@ -1,4 +1,10 @@
 #import <UIKit/UIViewController.h>
+#import <UIKit/UIPresentationController.h>
+#import <UIKit/UINavigationBar.h>
+#import <UIKit/UIToolbar.h>
+#import <UIKit/UIBarButtonItem.h>
+
+@class UIGestureRecognizer, UIPanGestureRecognizer, UITapGestureRecognizer;
 
 @class UINavigationController;
 
@@ -29,6 +35,9 @@ NS_ASSUME_NONNULL_BEGIN
 NS_SWIFT_UI_ACTOR
 @interface UINavigationController : UIViewController
 
+/// Makes a controller with an empty stack whose bars are of the classes
+/// given, the system's where nil.
+- (instancetype)initWithNavigationBarClass:(nullable Class)navigationBarClass toolbarClass:(nullable Class)toolbarClass NS_DESIGNATED_INITIALIZER API_AVAILABLE(ios(5.0));
 /// Makes a controller whose stack is the given controller alone.
 - (instancetype)initWithRootViewController:(UIViewController *)rootViewController NS_DESIGNATED_INITIALIZER;
 /// Makes a controller with an empty stack; the nib is not read.
@@ -68,24 +77,64 @@ NS_SWIFT_UI_ACTOR
 /// already on top.
 - (nullable NSArray<__kindof UIViewController *> *)popToRootViewControllerAnimated:(BOOL)animated NS_SWIFT_NAME(popToRootViewController(animated:));
 
-/// Whether the navigation bar is meant to be hidden; shown at first. No bar
-/// is drawn yet, so only the value is kept.
+/// Whether the navigation bar is hidden; shown at first.
 @property (nonatomic, getter=isNavigationBarHidden) BOOL navigationBarHidden;
-/// Sets whether the navigation bar is hidden; nothing animates.
+/// Sets whether the navigation bar is hidden.
 - (void)setNavigationBarHidden:(BOOL)hidden animated:(BOOL)animated;
-/// Whether the toolbar is meant to be hidden; hidden at first, and not
-/// drawn either.
+/// Whether the toolbar is hidden; hidden at first.
 @property (nonatomic, getter=isToolbarHidden) BOOL toolbarHidden;
-/// Sets whether the toolbar is hidden; nothing animates.
+/// Sets whether the toolbar is hidden.
 - (void)setToolbarHidden:(BOOL)hidden animated:(BOOL)animated;
+
+/// The bar along the top, whose items follow the stack's navigation items
+/// and whose delegate is this controller.
+@property (nonatomic, readonly) UINavigationBar *navigationBar;
+/// The bar along the bottom, showing the top controller's toolbar items.
+@property (null_resettable, nonatomic, readonly) UIToolbar *toolbar API_AVAILABLE(ios(3.0)) API_UNAVAILABLE(tvos);
+/// The edge pan that pops the top controller.
+@property (nullable, nonatomic, readonly) UIGestureRecognizer *interactivePopGestureRecognizer API_AVAILABLE(ios(7.0)) API_UNAVAILABLE(tvos);
+/// The pan over the content that pops the top controller.
+@property (nullable, nonatomic, readonly) UIGestureRecognizer *interactiveContentPopGestureRecognizer API_AVAILABLE(ios(26.0), macCatalyst(26.0), visionos(26.0)) API_UNAVAILABLE(tvos, watchos);
+/// Pushes the controller.
+- (void)showViewController:(UIViewController *)vc sender:(nullable id)sender API_AVAILABLE(ios(8.0));
+/// Whether the bars hide when the keyboard shows.
+@property (nonatomic, readwrite, assign) BOOL hidesBarsWhenKeyboardAppears API_AVAILABLE(ios(8.0)) API_UNAVAILABLE(tvos);
+/// Whether a swipe up hides the bars and a swipe down shows them.
+@property (nonatomic, readwrite, assign) BOOL hidesBarsOnSwipe API_AVAILABLE(ios(8.0)) API_UNAVAILABLE(tvos);
+/// The pan behind the swipe; in the view only while the bars hide on swipe.
+@property (nonatomic, readonly, strong) UIPanGestureRecognizer *barHideOnSwipeGestureRecognizer API_AVAILABLE(ios(8.0)) API_UNAVAILABLE(tvos);
+/// Whether the bars hide in a compact height.
+@property (nonatomic, readwrite, assign) BOOL hidesBarsWhenVerticallyCompact API_AVAILABLE(ios(8.0)) API_UNAVAILABLE(tvos);
+/// Whether a tap toggles the bars.
+@property (nonatomic, readwrite, assign) BOOL hidesBarsOnTap API_AVAILABLE(ios(8.0)) API_UNAVAILABLE(tvos);
+/// The tap behind the toggle; in the view only while the bars hide on tap.
+@property (nonatomic, readonly, assign) UITapGestureRecognizer *barHideOnTapGestureRecognizer API_AVAILABLE(ios(8.0)) API_UNAVAILABLE(tvos);
+
+/// Code that stands in for the user finishing the interactive pop: pops the
+/// top controller, unless the pop gesture is disabled or the root is on top.
+/// Returns whether it popped.
+- (BOOL)_compatInteractivePop;
 
 @end
 
-/// The navigation controller a controller is in, if any.
+/// What a controller shows in a navigation controller's bars.
 @interface UIViewController (UINavigationControllerItem)
+/// The item the navigation bar shows for the controller, made on first use
+/// with the controller's title, which it follows.
+@property (nonatomic, readonly, strong) UINavigationItem *navigationItem;
+/// Whether the bottom bars hide while the controller is pushed.
+@property (nonatomic) BOOL hidesBottomBarWhenPushed API_UNAVAILABLE(tvos);
 /// The nearest navigation controller among this controller and its
 /// parents, itself included; nil if there is none.
 @property (nullable, nonatomic, readonly, strong) UINavigationController *navigationController;
+@end
+
+/// The items a controller shows in its navigation controller's toolbar.
+@interface UIViewController (UINavigationControllerContextualToolbarItems)
+/// The toolbar items, nil at first.
+@property (nullable, nonatomic, strong) NSArray<__kindof UIBarButtonItem *> *toolbarItems API_AVAILABLE(ios(3.0)) API_UNAVAILABLE(tvos);
+/// Sets the toolbar items; nothing animates.
+- (void)setToolbarItems:(nullable NSArray<UIBarButtonItem *> *)toolbarItems animated:(BOOL)animated API_AVAILABLE(ios(3.0)) API_UNAVAILABLE(tvos);
 @end
 
 NS_ASSUME_NONNULL_END
