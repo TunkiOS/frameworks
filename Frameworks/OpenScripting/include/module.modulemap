@@ -1,0 +1,5 @@
+module OpenScripting {
+    umbrella header "OpenScripting/OpenScripting.h"
+    export *
+    module * { export * }
+}

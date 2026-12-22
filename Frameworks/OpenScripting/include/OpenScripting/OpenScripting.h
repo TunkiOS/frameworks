@@ -1,0 +1,12 @@
+#pragma once
+#include <os/availability.h>
+#include <CoreServices/CoreServices.h>
+#include <HIToolbox/HIToolbox.h>
+#include <OpenScripting/OSA.h>
+#include <OpenScripting/OSAComp.h>
+#include <OpenScripting/OSAGeneric.h>
+#include <OpenScripting/AppleScript.h>
+#include <OpenScripting/ASDebugging.h>
+#include <OpenScripting/ASRegistry.h>
+#include <OpenScripting/FinderRegistry.h>
+#include <OpenScripting/DigitalHubRegistry.h>
