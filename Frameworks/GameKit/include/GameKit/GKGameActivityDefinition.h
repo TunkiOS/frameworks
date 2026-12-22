@@ -5,7 +5,11 @@
 #import <GameKit/GKGameActivityPlayStyle.h>
 #import <GameKit/GKReleaseState.h>
 
+#if TARGET_OS_OSX
 @class NSImage;
+#else
+@class UIImage;
+#endif
 @class GKAchievementDescription;
 @class GKLeaderboard;
 
@@ -30,7 +34,11 @@ API_AVAILABLE(ios(26.0), macos(26.0), tvos(26.0), visionos(26.0)) API_UNAVAILABL
 - (nonnull instancetype)init __attribute__((unavailable));
 - (void)loadAchievementDescriptionsWithCompletionHandler:(nonnull void (^)(NSArray<GKAchievementDescription *> * _Nullable __strong, NSError * _Nullable))completionHandler __attribute__((swift_async_name("getter:achievementDescriptions()")));
 - (void)loadLeaderboardsWithCompletionHandler:(nonnull void (^)(NSArray<GKLeaderboard *> * _Nullable __strong, NSError * _Nullable))completionHandler __attribute__((swift_async_name("getter:leaderboards()")));
+#if TARGET_OS_OSX
 - (void)loadImageWithCompletionHandler:(nonnull void (^)(NSImage * _Nullable_result __strong, NSError * _Nullable))completionHandler __attribute__((swift_async_name("getter:image()")));
+#else
+- (void)loadImageWithCompletionHandler:(nonnull void (^)(UIImage * _Nullable_result __strong, NSError * _Nullable))completionHandler __attribute__((swift_async_name("getter:image()")));
+#endif
 @end
 
 API_AVAILABLE(ios(26.0), macos(26.0), tvos(26.0), visionos(26.0)) API_UNAVAILABLE(watchos)
