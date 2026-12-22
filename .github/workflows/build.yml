@@ -315,8 +315,8 @@ jobs:
         if: matrix.artifact == 'macos-arm64'
         run: Scripts/test-swift-package.sh
 
-      # MobileDevice's and Core Text's libraries are the machine's, for macOS, and QTKit is a
-      # macOS framework (see Package.swift).
+      # MobileDevice's and Core Text's libraries are the machine's, for macOS, and QTKit and
+      # HIToolbox are macOS frameworks (see Package.swift).
       - name: Build Swift package for iOS
         if: startsWith(matrix.artifact, 'ios-')
         env:
@@ -324,13 +324,16 @@ jobs:
           FRAMEWORKS_WITHOUT_MOBILEDEVICE: 1
           FRAMEWORKS_WITHOUT_QTKIT: 1
           FRAMEWORKS_WITHOUT_CORETEXT: 1
+          FRAMEWORKS_WITHOUT_HITOOLBOX: 1
         run: |
           sdk=iphoneos
           case "$PACKAGE_TARGET" in *-simulator) sdk=iphonesimulator ;; esac
+          FRAMEWORKS_SDK=$(xcrun --sdk "$sdk" --show-sdk-path)
+          export FRAMEWORKS_SDK
           # SpriteKit goes first: in a clean whole-package build its Swift compile is
           # scanned before the Objective-C header modules it imports exist.
-          swift build --triple "$PACKAGE_TARGET" --sdk "$(xcrun --sdk "$sdk" --show-sdk-path)" --product SpriteKit
-          swift build --triple "$PACKAGE_TARGET" --sdk "$(xcrun --sdk "$sdk" --show-sdk-path)"
+          swift build --triple "$PACKAGE_TARGET" --sdk "$FRAMEWORKS_SDK" --product SpriteKit
+          swift build --triple "$PACKAGE_TARGET" --sdk "$FRAMEWORKS_SDK"
 
       - name: Build System
         env:
