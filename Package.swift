@@ -254,6 +254,14 @@ targets += [
     .testTarget(name: "SceneKitPrivateTests", dependencies: ["SceneKitPrivate"],
                 path: "Frameworks/SceneKit/Private/Tests/SceneKitPrivateTests"),
 ]
+// AVFAudio's logic, over the codecs and file formats of the media engine. It is a dynamic library, which the framework links.
+let audioEngine: [Target.Dependency] = Context.environment["FRAMEWORKS_WITHOUT_QTKIT"] != nil ? [] :
+    ["MediaCore", "MediaLog", "AudioCodec", "MediaFiles"].map { .product(name: $0, package: "Media", condition: .when(platforms: [.macOS, .linux])) }
+products.append(.library(name: "AVFAudioPrivate", type: .dynamic, targets: ["AVFAudioPrivate"]))
+targets += [
+    .target(name: "AVFAudioPrivate", dependencies: audioEngine, path: "Frameworks/AVFAudio/Private/Sources/AVFAudioPrivate"),
+    .testTarget(name: "AVFAudioPrivateTests", dependencies: ["AVFAudioPrivate"], path: "Frameworks/AVFAudio/Private/Tests/AVFAudioPrivateTests"),
+]
 // The standalone Foundation library is being developed in dependency order.
 // Its Private product can be consumed independently of the complete ABI.
 
