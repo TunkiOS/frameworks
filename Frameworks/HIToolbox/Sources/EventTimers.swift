@@ -1,4 +1,5 @@
-#if os(macOS)
+// HIToolbox is a macOS framework; the C interface also builds where there is no SDK.
+#if os(macOS) || !canImport(Darwin)
 import Foundation
 import HIToolboxPrivate
 #if canImport(HIToolboxHeaders)
