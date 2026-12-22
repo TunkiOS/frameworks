@@ -1,0 +1,5 @@
+module ScreenSaver {
+    umbrella header "ScreenSaver/ScreenSaver.h"
+    export *
+    module * { export * }
+}
