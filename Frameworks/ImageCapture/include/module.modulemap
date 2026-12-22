@@ -1,0 +1,5 @@
+module ImageCapture {
+    umbrella header "ImageCapture/ImageCapture.h"
+    export *
+    module * { export * }
+}
