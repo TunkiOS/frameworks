@@ -2,56 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-@interface UINotificationFeedbackGenerator : UIFeedbackGenerator
-- (void)notificationOccurred:(NSInteger)a0;
-- (void)notificationOccurred:(NSInteger)a0 atLocation:(CGPoint)a1 NS_SWIFT_NAME(notificationOccurred(_:at:));
-@end
-
-@interface UIOpenURLContext : NSObject
-@property (copy, nonatomic, readonly) NSURL *URL;
-@property (nonatomic, readonly, strong) UISceneOpenURLOptions *options;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UIOverlayArrangement : UIArrangement
-@property (nonatomic) NSUInteger axes;
-@property (copy, nonatomic, readonly) UIOverlayArrangementViewProperties *defaultViewProperties;
-+ (id)overlayArrangement NS_SWIFT_NAME(overlayArrangement());
-- (void)setViewProperties:(id)a0 forPlacement:(NSInteger)a1;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UIOverlayArrangementViewProperties : NSObject <NSCopying>
-@property (nonatomic) NSUInteger edge;
-- (id)init;
-@end
-
-@interface UIPageControl : UIControl
-@property (assign, nonatomic) BOOL allowsContinuousInteraction;
-@property (assign, nonatomic) NSInteger backgroundStyle;
-@property (assign, nonatomic) NSInteger currentPage;
-@property (nonatomic, strong) UIColor *currentPageIndicatorTintColor;
-@property (nonatomic) BOOL defersCurrentPageDisplay;
-@property (assign, nonatomic) NSInteger direction;
-@property (nonatomic) BOOL hidesForSinglePage;
-@property (assign, nonatomic, readonly) NSInteger interactionState;
-@property (assign, nonatomic) NSInteger numberOfPages;
-@property (nonatomic, strong) UIColor *pageIndicatorTintColor;
-@property (nonatomic, strong) UIImage *preferredCurrentPageIndicatorImage;
-@property (nonatomic, strong) UIImage *preferredIndicatorImage;
-@property (nonatomic, strong) UIPageControlProgress *progress;
-- (id)currentPageIndicatorImageForPage:(NSInteger)a0;
-- (id)indicatorImageForPage:(NSInteger)a0;
-- (void)setCurrentPageIndicatorImage:(id)a0 forPage:(NSInteger)a1;
-- (void)setIndicatorImage:(id)a0 forPage:(NSInteger)a1;
-- (CGSize)sizeForNumberOfPages:(NSInteger)a0 NS_SWIFT_NAME(size(forNumberOfPages:));
-- (void)updateCurrentPageDisplay;
-@end
-
-@interface UIPageControlProgress : NSObject
-@property (assign, nonatomic) float currentProgress;
-@property (nonatomic, weak) id<UIPageControlProgressDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (assign, nonatomic, readonly, getter=isProgressVisible) BOOL progressVisible;
-@end
-
 @interface UIPageControlTimerProgress : UIPageControlProgress
 @property (nonatomic, weak) id<UIPageControlTimerProgressDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (assign, nonatomic) double preferredDuration;
@@ -594,4 +544,42 @@ NS_REFINED_FOR_SWIFT @interface UIResolvedShape : NSObject <NSCopying>
 NS_SWIFT_NAME(UIScene.ActivationRequestOptions) @interface UISceneActivationRequestOptions : NSObject
 @property (nonatomic, readwrite) NSInteger collectionJoinBehavior;
 @property (nonatomic, readwrite, strong) UIScene *requestingScene;
+@end
+
+@interface UISceneClosureConfirmation : NSObject <NSCopying, NSSecureCoding>
++ (id)confirmationWithTitle:(id)a0 message:(id)a1 actions:(id)a2;
+@end
+
+@interface UISceneConfiguration : NSObject <NSCopying, NSSecureCoding>
+@property (nonatomic) Class delegateClass;
+@property (nonatomic, readonly) NSString *name;
+@property (nonatomic, readonly) NSString *role;
+@property (nonatomic) Class sceneClass;
+@property (nonatomic, strong) UIStoryboard *storyboard;
++ (id)configurationWithName:(id)a0 sessionRole:(id)a1;
+- (id)init;
+- (id)initWithName:(id)a0;
+- (id)initWithName:(id)a0 sessionRole:(id)a1;
+@end
+
+NS_SWIFT_NAME(UIScene.ConnectionOptions) @interface UISceneConnectionOptions : NSObject
+@property (copy, nonatomic, readonly) NSSet *URLContexts;
+@property (nonatomic, readonly) CKShareMetadata *cloudKitShareMetadata;
+@property (nonatomic, readonly) NSString *handoffUserActivityType;
+@property (nonatomic, readonly) UNNotificationResponse *notificationResponse;
+@property (nonatomic, readonly, strong) id sceneAccessoryUserInfo;
+@property (nonatomic, readonly) UIApplicationShortcutItem *shortcutItem;
+@property (nonatomic, readonly) NSString *sourceApplication;
+@property (copy, nonatomic, readonly) NSSet *userActivities;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UISceneDestructionCondition : NSObject <NSCopying>
+@end
+
+@interface UISceneDestructionRequestOptions : NSObject
+@end
+
+NS_SWIFT_NAME(UIScene.OpenExternalURLOptions) @interface UISceneOpenExternalURLOptions : NSObject
+@property (copy, nonatomic) UIEventAttribution *eventAttribution;
+@property (nonatomic, readwrite) BOOL universalLinksOnly;
 @end
