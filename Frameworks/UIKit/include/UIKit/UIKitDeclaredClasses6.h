@@ -176,7 +176,6 @@ NS_SWIFT_NAME(UIScrollEdgeEffect.Style) @interface UIScrollEdgeEffectStyle : NSO
 @property (nonatomic, readonly, strong) UITextInputAssistantItem *inputAssistantItem;
 @property (nonatomic, getter=isLookToDictateEnabled) BOOL lookToDictateEnabled;
 @property (nonatomic, readonly) UISearchTextField *searchTextField;
-@property (nonatomic, strong) UIColor *tintColor;
 @end
 
 @interface UISearchContainerViewController : UIViewController
@@ -296,7 +295,6 @@ NS_REFINED_FOR_SWIFT @interface UIShapeResolutionContext : NSObject
 @end
 
 @interface UISheetPresentationController : UIPresentationController
-@property (nonatomic, weak) id<UISheetPresentationControllerDelegate> delegate NS_SWIFT_NAME(delegate);
 @property (copy, nonatomic) NSArray *detents;
 @property (copy, nonatomic) NSString *largestUndimmedDetentIdentifier;
 @property (nonatomic) double preferredCornerRadius NS_REFINED_FOR_SWIFT;
