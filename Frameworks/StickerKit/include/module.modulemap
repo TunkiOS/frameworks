@@ -1,0 +1,5 @@
+module StickerKit {
+    umbrella header "StickerKit/StickerKit.h"
+    export *
+    module * { export * }
+}

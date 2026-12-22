@@ -1,0 +1,5 @@
+module JavaRuntimeSupport {
+    umbrella header "JavaRuntimeSupport/JavaRuntimeSupport.h"
+    export *
+    module * { export * }
+}

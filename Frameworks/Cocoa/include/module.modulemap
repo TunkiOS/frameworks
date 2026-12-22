@@ -1,0 +1,5 @@
+module Cocoa {
+    umbrella header "Cocoa/Cocoa.h"
+    export *
+    module * { export * }
+}

@@ -1,0 +1,5 @@
+module AppleScriptObjC {
+    umbrella header "AppleScriptObjC/AppleScriptObjC.h"
+    export *
+    module * { export * }
+}

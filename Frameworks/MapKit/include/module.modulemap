@@ -1,0 +1,5 @@
+module MapKit {
+    umbrella header "MapKit/MapKit.h"
+    export *
+    module * { export * }
+}

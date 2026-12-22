@@ -1,0 +1,5 @@
+module MailKit {
+    umbrella header "MailKit/MailKit.h"
+    export *
+    module * { export * }
+}

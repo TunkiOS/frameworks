@@ -1,0 +1,11 @@
+#pragma once
+#include <os/availability.h>
+#import <Automator/AMAction.h>
+#import <Automator/AMBundleAction.h>
+#import <Automator/AMAppleScriptAction.h>
+#import <Automator/AMShellScriptAction.h>
+#import <Automator/AMWorkflow.h>
+#import <Automator/AMWorkflowController.h>
+#import <Automator/AMWorkflowView.h>
+#import <Automator/AutomatorErrors.h>
+#import <Automator/AMWorkspace.h>

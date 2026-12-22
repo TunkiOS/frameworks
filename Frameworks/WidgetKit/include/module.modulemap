@@ -1,0 +1,5 @@
+module WidgetKit {
+    umbrella header "WidgetKit/WidgetKit.h"
+    export *
+    module * { export * }
+}

@@ -1,0 +1,5 @@
+module InputMethodKit {
+    umbrella header "InputMethodKit/InputMethodKit.h"
+    export *
+    module * { export * }
+}

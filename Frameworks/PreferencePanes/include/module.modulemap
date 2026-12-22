@@ -1,0 +1,5 @@
+module PreferencePanes {
+    umbrella header "PreferencePanes/PreferencePanes.h"
+    export *
+    module * { export * }
+}

@@ -1,0 +1,10 @@
+#pragma once
+#include <os/availability.h>
+#import <TargetConditionals.h>
+#import <QuickLookThumbnailing/QLThumbnailRepresentation.h>
+#import <QuickLookThumbnailing/QLThumbnailProvider.h>
+#import <QuickLookThumbnailing/QLThumbnailReply.h>
+#import <QuickLookThumbnailing/QLThumbnailRequest.h>
+#import <QuickLookThumbnailing/QLThumbnailGenerationRequest.h>
+#import <QuickLookThumbnailing/QLThumbnailErrors.h>
+#import <QuickLookThumbnailing/QLThumbnailGenerator.h>

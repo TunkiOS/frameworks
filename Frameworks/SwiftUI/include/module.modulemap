@@ -1,0 +1,5 @@
+module SwiftUI {
+    umbrella "SwiftUI"
+    export *
+    module * { export * }
+}

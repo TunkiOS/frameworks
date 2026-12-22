@@ -1,0 +1,5 @@
+module StickerFoundation {
+    umbrella header "StickerFoundation/StickerFoundation.h"
+    export *
+    module * { export * }
+}

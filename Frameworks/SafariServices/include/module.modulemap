@@ -1,0 +1,5 @@
+module SafariServices {
+    umbrella "SafariServices"
+    export *
+    module * { export * }
+}

@@ -1,0 +1,12 @@
+#pragma once
+#include <os/availability.h>
+#import <WebKit/DOMCore.h>
+#import <WebKit/DOMCSS.h>
+#import <WebKit/DOMExtensions.h>
+#import <WebKit/DOMEvents.h>
+#import <WebKit/DOMHTML.h>
+#import <WebKit/DOMRanges.h>
+#import <WebKit/DOMStylesheets.h>
+#import <WebKit/DOMTraversal.h>
+#import <WebKit/DOMViews.h>
+#import <WebKit/DOMXPath.h>

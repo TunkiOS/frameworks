@@ -1,0 +1,271 @@
+#pragma once
+#include <os/availability.h>
+#import <WebKit/DOMCore.h>
+#import <WebKit/DOMDocument.h>
+#import <WebKit/DOMElement.h>
+#import <WebKit/DOMObject.h>
+#import <WebKit/DOMStylesheets.h>
+#import <WebKit/DOMCSSCharsetRule.h>
+#import <WebKit/DOMCSSFontFaceRule.h>
+#import <WebKit/DOMCSSImportRule.h>
+#import <WebKit/DOMCSSMediaRule.h>
+#import <WebKit/DOMCSSPageRule.h>
+#import <WebKit/DOMCSSPrimitiveValue.h>
+#import <WebKit/DOMCSSRule.h>
+#import <WebKit/DOMCSSRuleList.h>
+#import <WebKit/DOMCSSStyleDeclaration.h>
+#import <WebKit/DOMCSSStyleRule.h>
+#import <WebKit/DOMCSSStyleSheet.h>
+#import <WebKit/DOMCSSUnknownRule.h>
+#import <WebKit/DOMCSSValue.h>
+#import <WebKit/DOMCSSValueList.h>
+#import <WebKit/DOMCounter.h>
+#import <WebKit/DOMRGBColor.h>
+#import <WebKit/DOMRect.h>
+
+@interface DOMCSSStyleDeclaration(DOMCSS2Properties)
+- (NSString *)azimuth API_AVAILABLE(macos(10.4));
+- (void)setAzimuth:(NSString *)azimuth API_AVAILABLE(macos(10.4));
+- (NSString *)background API_AVAILABLE(macos(10.4));
+- (void)setBackground:(NSString *)background API_AVAILABLE(macos(10.4));
+- (NSString *)backgroundAttachment API_AVAILABLE(macos(10.4));
+- (void)setBackgroundAttachment:(NSString *)backgroundAttachment API_AVAILABLE(macos(10.4));
+- (NSString *)backgroundColor API_AVAILABLE(macos(10.4));
+- (void)setBackgroundColor:(NSString *)backgroundColor API_AVAILABLE(macos(10.4));
+- (NSString *)backgroundImage API_AVAILABLE(macos(10.4));
+- (void)setBackgroundImage:(NSString *)backgroundImage API_AVAILABLE(macos(10.4));
+- (NSString *)backgroundPosition API_AVAILABLE(macos(10.4));
+- (void)setBackgroundPosition:(NSString *)backgroundPosition API_AVAILABLE(macos(10.4));
+- (NSString *)backgroundRepeat API_AVAILABLE(macos(10.4));
+- (void)setBackgroundRepeat:(NSString *)backgroundRepeat API_AVAILABLE(macos(10.4));
+- (NSString *)border API_AVAILABLE(macos(10.4));
+- (void)setBorder:(NSString *)border API_AVAILABLE(macos(10.4));
+- (NSString *)borderCollapse API_AVAILABLE(macos(10.4));
+- (void)setBorderCollapse:(NSString *)borderCollapse API_AVAILABLE(macos(10.4));
+- (NSString *)borderColor API_AVAILABLE(macos(10.4));
+- (void)setBorderColor:(NSString *)borderColor API_AVAILABLE(macos(10.4));
+- (NSString *)borderSpacing API_AVAILABLE(macos(10.4));
+- (void)setBorderSpacing:(NSString *)borderSpacing API_AVAILABLE(macos(10.4));
+- (NSString *)borderStyle API_AVAILABLE(macos(10.4));
+- (void)setBorderStyle:(NSString *)borderStyle API_AVAILABLE(macos(10.4));
+- (NSString *)borderTop API_AVAILABLE(macos(10.4));
+- (void)setBorderTop:(NSString *)borderTop API_AVAILABLE(macos(10.4));
+- (NSString *)borderRight API_AVAILABLE(macos(10.4));
+- (void)setBorderRight:(NSString *)borderRight API_AVAILABLE(macos(10.4));
+- (NSString *)borderBottom API_AVAILABLE(macos(10.4));
+- (void)setBorderBottom:(NSString *)borderBottom API_AVAILABLE(macos(10.4));
+- (NSString *)borderLeft API_AVAILABLE(macos(10.4));
+- (void)setBorderLeft:(NSString *)borderLeft API_AVAILABLE(macos(10.4));
+- (NSString *)borderTopColor API_AVAILABLE(macos(10.4));
+- (void)setBorderTopColor:(NSString *)borderTopColor API_AVAILABLE(macos(10.4));
+- (NSString *)borderRightColor API_AVAILABLE(macos(10.4));
+- (void)setBorderRightColor:(NSString *)borderRightColor API_AVAILABLE(macos(10.4));
+- (NSString *)borderBottomColor API_AVAILABLE(macos(10.4));
+- (void)setBorderBottomColor:(NSString *)borderBottomColor API_AVAILABLE(macos(10.4));
+- (NSString *)borderLeftColor API_AVAILABLE(macos(10.4));
+- (void)setBorderLeftColor:(NSString *)borderLeftColor API_AVAILABLE(macos(10.4));
+- (NSString *)borderTopStyle API_AVAILABLE(macos(10.4));
+- (void)setBorderTopStyle:(NSString *)borderTopStyle API_AVAILABLE(macos(10.4));
+- (NSString *)borderRightStyle API_AVAILABLE(macos(10.4));
+- (void)setBorderRightStyle:(NSString *)borderRightStyle API_AVAILABLE(macos(10.4));
+- (NSString *)borderBottomStyle API_AVAILABLE(macos(10.4));
+- (void)setBorderBottomStyle:(NSString *)borderBottomStyle API_AVAILABLE(macos(10.4));
+- (NSString *)borderLeftStyle API_AVAILABLE(macos(10.4));
+- (void)setBorderLeftStyle:(NSString *)borderLeftStyle API_AVAILABLE(macos(10.4));
+- (NSString *)borderTopWidth API_AVAILABLE(macos(10.4));
+- (void)setBorderTopWidth:(NSString *)borderTopWidth API_AVAILABLE(macos(10.4));
+- (NSString *)borderRightWidth API_AVAILABLE(macos(10.4));
+- (void)setBorderRightWidth:(NSString *)borderRightWidth API_AVAILABLE(macos(10.4));
+- (NSString *)borderBottomWidth API_AVAILABLE(macos(10.4));
+- (void)setBorderBottomWidth:(NSString *)borderBottomWidth API_AVAILABLE(macos(10.4));
+- (NSString *)borderLeftWidth API_AVAILABLE(macos(10.4));
+- (void)setBorderLeftWidth:(NSString *)borderLeftWidth API_AVAILABLE(macos(10.4));
+- (NSString *)borderWidth API_AVAILABLE(macos(10.4));
+- (void)setBorderWidth:(NSString *)borderWidth API_AVAILABLE(macos(10.4));
+- (NSString *)bottom API_AVAILABLE(macos(10.4));
+- (void)setBottom:(NSString *)bottom API_AVAILABLE(macos(10.4));
+- (NSString *)captionSide API_AVAILABLE(macos(10.4));
+- (void)setCaptionSide:(NSString *)captionSide API_AVAILABLE(macos(10.4));
+- (NSString *)clear API_AVAILABLE(macos(10.4));
+- (void)setClear:(NSString *)clear API_AVAILABLE(macos(10.4));
+- (NSString *)clip API_AVAILABLE(macos(10.4));
+- (void)setClip:(NSString *)clip API_AVAILABLE(macos(10.4));
+- (NSString *)color API_AVAILABLE(macos(10.4));
+- (void)setColor:(NSString *)color API_AVAILABLE(macos(10.4));
+- (NSString *)content API_AVAILABLE(macos(10.4));
+- (void)setContent:(NSString *)content API_AVAILABLE(macos(10.4));
+- (NSString *)counterIncrement API_AVAILABLE(macos(10.4));
+- (void)setCounterIncrement:(NSString *)counterIncrement API_AVAILABLE(macos(10.4));
+- (NSString *)counterReset API_AVAILABLE(macos(10.4));
+- (void)setCounterReset:(NSString *)counterReset API_AVAILABLE(macos(10.4));
+- (NSString *)cue API_AVAILABLE(macos(10.4));
+- (void)setCue:(NSString *)cue API_AVAILABLE(macos(10.4));
+- (NSString *)cueAfter API_AVAILABLE(macos(10.4));
+- (void)setCueAfter:(NSString *)cueAfter API_AVAILABLE(macos(10.4));
+- (NSString *)cueBefore API_AVAILABLE(macos(10.4));
+- (void)setCueBefore:(NSString *)cueBefore API_AVAILABLE(macos(10.4));
+- (NSString *)cursor API_AVAILABLE(macos(10.4));
+- (void)setCursor:(NSString *)cursor API_AVAILABLE(macos(10.4));
+- (NSString *)direction API_AVAILABLE(macos(10.4));
+- (void)setDirection:(NSString *)direction API_AVAILABLE(macos(10.4));
+- (NSString *)display API_AVAILABLE(macos(10.4));
+- (void)setDisplay:(NSString *)display API_AVAILABLE(macos(10.4));
+- (NSString *)elevation API_AVAILABLE(macos(10.4));
+- (void)setElevation:(NSString *)elevation API_AVAILABLE(macos(10.4));
+- (NSString *)emptyCells API_AVAILABLE(macos(10.4));
+- (void)setEmptyCells:(NSString *)emptyCells API_AVAILABLE(macos(10.4));
+- (NSString *)cssFloat API_AVAILABLE(macos(10.4));
+- (void)setCssFloat:(NSString *)cssFloat API_AVAILABLE(macos(10.4));
+- (NSString *)font API_AVAILABLE(macos(10.4));
+- (void)setFont:(NSString *)font API_AVAILABLE(macos(10.4));
+- (NSString *)fontFamily API_AVAILABLE(macos(10.4));
+- (void)setFontFamily:(NSString *)fontFamily API_AVAILABLE(macos(10.4));
+- (NSString *)fontSize API_AVAILABLE(macos(10.4));
+- (void)setFontSize:(NSString *)fontSize API_AVAILABLE(macos(10.4));
+- (NSString *)fontSizeAdjust API_AVAILABLE(macos(10.4));
+- (void)setFontSizeAdjust:(NSString *)fontSizeAdjust API_AVAILABLE(macos(10.4));
+- (NSString *)fontStretch API_AVAILABLE(macos(10.4));
+- (void)setFontStretch:(NSString *)fontStretch API_AVAILABLE(macos(10.4));
+- (NSString *)fontStyle API_AVAILABLE(macos(10.4));
+- (void)setFontStyle:(NSString *)fontStyle API_AVAILABLE(macos(10.4));
+- (NSString *)fontVariant API_AVAILABLE(macos(10.4));
+- (void)setFontVariant:(NSString *)fontVariant API_AVAILABLE(macos(10.4));
+- (NSString *)fontWeight API_AVAILABLE(macos(10.4));
+- (void)setFontWeight:(NSString *)fontWeight API_AVAILABLE(macos(10.4));
+- (NSString *)height API_AVAILABLE(macos(10.4));
+- (void)setHeight:(NSString *)height API_AVAILABLE(macos(10.4));
+- (NSString *)left API_AVAILABLE(macos(10.4));
+- (void)setLeft:(NSString *)left API_AVAILABLE(macos(10.4));
+- (NSString *)letterSpacing API_AVAILABLE(macos(10.4));
+- (void)setLetterSpacing:(NSString *)letterSpacing API_AVAILABLE(macos(10.4));
+- (NSString *)lineHeight API_AVAILABLE(macos(10.4));
+- (void)setLineHeight:(NSString *)lineHeight API_AVAILABLE(macos(10.4));
+- (NSString *)listStyle API_AVAILABLE(macos(10.4));
+- (void)setListStyle:(NSString *)listStyle API_AVAILABLE(macos(10.4));
+- (NSString *)listStyleImage API_AVAILABLE(macos(10.4));
+- (void)setListStyleImage:(NSString *)listStyleImage API_AVAILABLE(macos(10.4));
+- (NSString *)listStylePosition API_AVAILABLE(macos(10.4));
+- (void)setListStylePosition:(NSString *)listStylePosition API_AVAILABLE(macos(10.4));
+- (NSString *)listStyleType API_AVAILABLE(macos(10.4));
+- (void)setListStyleType:(NSString *)listStyleType API_AVAILABLE(macos(10.4));
+- (NSString *)margin API_AVAILABLE(macos(10.4));
+- (void)setMargin:(NSString *)margin API_AVAILABLE(macos(10.4));
+- (NSString *)marginTop API_AVAILABLE(macos(10.4));
+- (void)setMarginTop:(NSString *)marginTop API_AVAILABLE(macos(10.4));
+- (NSString *)marginRight API_AVAILABLE(macos(10.4));
+- (void)setMarginRight:(NSString *)marginRight API_AVAILABLE(macos(10.4));
+- (NSString *)marginBottom API_AVAILABLE(macos(10.4));
+- (void)setMarginBottom:(NSString *)marginBottom API_AVAILABLE(macos(10.4));
+- (NSString *)marginLeft API_AVAILABLE(macos(10.4));
+- (void)setMarginLeft:(NSString *)marginLeft API_AVAILABLE(macos(10.4));
+- (NSString *)markerOffset API_AVAILABLE(macos(10.4));
+- (void)setMarkerOffset:(NSString *)markerOffset API_AVAILABLE(macos(10.4));
+- (NSString *)marks API_AVAILABLE(macos(10.4));
+- (void)setMarks:(NSString *)marks API_AVAILABLE(macos(10.4));
+- (NSString *)maxHeight API_AVAILABLE(macos(10.4));
+- (void)setMaxHeight:(NSString *)maxHeight API_AVAILABLE(macos(10.4));
+- (NSString *)maxWidth API_AVAILABLE(macos(10.4));
+- (void)setMaxWidth:(NSString *)maxWidth API_AVAILABLE(macos(10.4));
+- (NSString *)minHeight API_AVAILABLE(macos(10.4));
+- (void)setMinHeight:(NSString *)minHeight API_AVAILABLE(macos(10.4));
+- (NSString *)minWidth API_AVAILABLE(macos(10.4));
+- (void)setMinWidth:(NSString *)minWidth API_AVAILABLE(macos(10.4));
+- (NSString *)orphans API_AVAILABLE(macos(10.4));
+- (void)setOrphans:(NSString *)orphans API_AVAILABLE(macos(10.4));
+- (NSString *)outline API_AVAILABLE(macos(10.4));
+- (void)setOutline:(NSString *)outline API_AVAILABLE(macos(10.4));
+- (NSString *)outlineColor API_AVAILABLE(macos(10.4));
+- (void)setOutlineColor:(NSString *)outlineColor API_AVAILABLE(macos(10.4));
+- (NSString *)outlineStyle API_AVAILABLE(macos(10.4));
+- (void)setOutlineStyle:(NSString *)outlineStyle API_AVAILABLE(macos(10.4));
+- (NSString *)outlineWidth API_AVAILABLE(macos(10.4));
+- (void)setOutlineWidth:(NSString *)outlineWidth API_AVAILABLE(macos(10.4));
+- (NSString *)overflow API_AVAILABLE(macos(10.4));
+- (void)setOverflow:(NSString *)overflow API_AVAILABLE(macos(10.4));
+- (NSString *)padding API_AVAILABLE(macos(10.4));
+- (void)setPadding:(NSString *)padding API_AVAILABLE(macos(10.4));
+- (NSString *)paddingTop API_AVAILABLE(macos(10.4));
+- (void)setPaddingTop:(NSString *)paddingTop API_AVAILABLE(macos(10.4));
+- (NSString *)paddingRight API_AVAILABLE(macos(10.4));
+- (void)setPaddingRight:(NSString *)paddingRight API_AVAILABLE(macos(10.4));
+- (NSString *)paddingBottom API_AVAILABLE(macos(10.4));
+- (void)setPaddingBottom:(NSString *)paddingBottom API_AVAILABLE(macos(10.4));
+- (NSString *)paddingLeft API_AVAILABLE(macos(10.4));
+- (void)setPaddingLeft:(NSString *)paddingLeft API_AVAILABLE(macos(10.4));
+- (NSString *)page API_AVAILABLE(macos(10.4));
+- (void)setPage:(NSString *)page API_AVAILABLE(macos(10.4));
+- (NSString *)pageBreakAfter API_AVAILABLE(macos(10.4));
+- (void)setPageBreakAfter:(NSString *)pageBreakAfter API_AVAILABLE(macos(10.4));
+- (NSString *)pageBreakBefore API_AVAILABLE(macos(10.4));
+- (void)setPageBreakBefore:(NSString *)pageBreakBefore API_AVAILABLE(macos(10.4));
+- (NSString *)pageBreakInside API_AVAILABLE(macos(10.4));
+- (void)setPageBreakInside:(NSString *)pageBreakInside API_AVAILABLE(macos(10.4));
+- (NSString *)pause API_AVAILABLE(macos(10.4));
+- (void)setPause:(NSString *)pause API_AVAILABLE(macos(10.4));
+- (NSString *)pauseAfter API_AVAILABLE(macos(10.4));
+- (void)setPauseAfter:(NSString *)pauseAfter API_AVAILABLE(macos(10.4));
+- (NSString *)pauseBefore API_AVAILABLE(macos(10.4));
+- (void)setPauseBefore:(NSString *)pauseBefore API_AVAILABLE(macos(10.4));
+- (NSString *)pitch API_AVAILABLE(macos(10.4));
+- (void)setPitch:(NSString *)pitch API_AVAILABLE(macos(10.4));
+- (NSString *)pitchRange API_AVAILABLE(macos(10.4));
+- (void)setPitchRange:(NSString *)pitchRange API_AVAILABLE(macos(10.4));
+- (NSString *)playDuring API_AVAILABLE(macos(10.4));
+- (void)setPlayDuring:(NSString *)playDuring API_AVAILABLE(macos(10.4));
+- (NSString *)position API_AVAILABLE(macos(10.4));
+- (void)setPosition:(NSString *)position API_AVAILABLE(macos(10.4));
+- (NSString *)quotes API_AVAILABLE(macos(10.4));
+- (void)setQuotes:(NSString *)quotes API_AVAILABLE(macos(10.4));
+- (NSString *)richness API_AVAILABLE(macos(10.4));
+- (void)setRichness:(NSString *)richness API_AVAILABLE(macos(10.4));
+- (NSString *)right API_AVAILABLE(macos(10.4));
+- (void)setRight:(NSString *)right API_AVAILABLE(macos(10.4));
+- (NSString *)size API_AVAILABLE(macos(10.4));
+- (void)setSize:(NSString *)size API_AVAILABLE(macos(10.4));
+- (NSString *)speak API_AVAILABLE(macos(10.4));
+- (void)setSpeak:(NSString *)speak API_AVAILABLE(macos(10.4));
+- (NSString *)speakHeader API_AVAILABLE(macos(10.4));
+- (void)setSpeakHeader:(NSString *)speakHeader API_AVAILABLE(macos(10.4));
+- (NSString *)speakNumeral API_AVAILABLE(macos(10.4));
+- (void)setSpeakNumeral:(NSString *)speakNumeral API_AVAILABLE(macos(10.4));
+- (NSString *)speakPunctuation API_AVAILABLE(macos(10.4));
+- (void)setSpeakPunctuation:(NSString *)speakPunctuation API_AVAILABLE(macos(10.4));
+- (NSString *)speechRate API_AVAILABLE(macos(10.4));
+- (void)setSpeechRate:(NSString *)speechRate API_AVAILABLE(macos(10.4));
+- (NSString *)stress API_AVAILABLE(macos(10.4));
+- (void)setStress:(NSString *)stress API_AVAILABLE(macos(10.4));
+- (NSString *)tableLayout API_AVAILABLE(macos(10.4));
+- (void)setTableLayout:(NSString *)tableLayout API_AVAILABLE(macos(10.4));
+- (NSString *)textAlign API_AVAILABLE(macos(10.4));
+- (void)setTextAlign:(NSString *)textAlign API_AVAILABLE(macos(10.4));
+- (NSString *)textDecoration API_AVAILABLE(macos(10.4));
+- (void)setTextDecoration:(NSString *)textDecoration API_AVAILABLE(macos(10.4));
+- (NSString *)textIndent API_AVAILABLE(macos(10.4));
+- (void)setTextIndent:(NSString *)textIndent API_AVAILABLE(macos(10.4));
+- (NSString *)textShadow API_AVAILABLE(macos(10.4));
+- (void)setTextShadow:(NSString *)textShadow API_AVAILABLE(macos(10.4));
+- (NSString *)textTransform API_AVAILABLE(macos(10.4));
+- (void)setTextTransform:(NSString *)textTransform API_AVAILABLE(macos(10.4));
+- (NSString *)top API_AVAILABLE(macos(10.4));
+- (void)setTop:(NSString *)top API_AVAILABLE(macos(10.4));
+- (NSString *)unicodeBidi API_AVAILABLE(macos(10.4));
+- (void)setUnicodeBidi:(NSString *)unicodeBidi API_AVAILABLE(macos(10.4));
+- (NSString *)verticalAlign API_AVAILABLE(macos(10.4));
+- (void)setVerticalAlign:(NSString *)verticalAlign API_AVAILABLE(macos(10.4));
+- (NSString *)visibility API_AVAILABLE(macos(10.4));
+- (void)setVisibility:(NSString *)visibility API_AVAILABLE(macos(10.4));
+- (NSString *)voiceFamily API_AVAILABLE(macos(10.4));
+- (void)setVoiceFamily:(NSString *)voiceFamily API_AVAILABLE(macos(10.4));
+- (NSString *)volume API_AVAILABLE(macos(10.4));
+- (void)setVolume:(NSString *)volume API_AVAILABLE(macos(10.4));
+- (NSString *)whiteSpace API_AVAILABLE(macos(10.4));
+- (void)setWhiteSpace:(NSString *)whiteSpace API_AVAILABLE(macos(10.4));
+- (NSString *)widows API_AVAILABLE(macos(10.4));
+- (void)setWidows:(NSString *)widows API_AVAILABLE(macos(10.4));
+- (NSString *)width API_AVAILABLE(macos(10.4));
+- (void)setWidth:(NSString *)width API_AVAILABLE(macos(10.4));
+- (NSString *)wordSpacing API_AVAILABLE(macos(10.4));
+- (void)setWordSpacing:(NSString *)wordSpacing API_AVAILABLE(macos(10.4));
+- (NSString *)zIndex API_AVAILABLE(macos(10.4));
+- (void)setZIndex:(NSString *)zIndex API_AVAILABLE(macos(10.4));
+@end

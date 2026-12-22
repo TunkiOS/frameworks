@@ -1,0 +1,17 @@
+#pragma once
+#include <os/availability.h>
+#import <WebKit/DOMDocument.h>
+#import <WebKit/DOMNode.h>
+#import <WebKit/DOMObject.h>
+#import <WebKit/DOMViews.h>
+#import <WebKit/DOMEvent.h>
+#import <WebKit/DOMEventException.h>
+#import <WebKit/DOMEventListener.h>
+#import <WebKit/DOMEventTarget.h>
+#import <WebKit/DOMKeyboardEvent.h>
+#import <WebKit/DOMMouseEvent.h>
+#import <WebKit/DOMMutationEvent.h>
+#import <WebKit/DOMOverflowEvent.h>
+#import <WebKit/DOMProgressEvent.h>
+#import <WebKit/DOMUIEvent.h>
+#import <WebKit/DOMWheelEvent.h>

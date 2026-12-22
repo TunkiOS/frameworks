@@ -1,0 +1,5 @@
+module AppleScriptKit {
+    umbrella "AppleScriptKit"
+    export *
+    module * { export * }
+}

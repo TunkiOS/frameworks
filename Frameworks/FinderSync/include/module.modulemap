@@ -1,0 +1,5 @@
+module FinderSync {
+    umbrella header "FinderSync/FinderSync.h"
+    export *
+    module * { export * }
+}
