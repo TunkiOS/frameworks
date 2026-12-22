@@ -31,6 +31,10 @@ struct Framework {
 let withoutMobileDevice = Context.environment["FRAMEWORKS_WITHOUT_MOBILEDEVICE"] != nil
 let libimobiledevice: Target.Dependency = .target(name: "CLibimobiledevice")
 
+// The engine under QTKitPrivate, which loads FFmpeg's libraries, found with pkg-config.
+let mediaProducts: [Target.Dependency] = ["MediaCore", "PixelBuffers", "VideoCodec", "AudioCodec", "MediaFiles", "MediaPlayback"]
+    .map { .product(name: $0, package: "Media") }
+
 #if canImport(Darwin)
 let frameworks = [
     Framework(name: "QuartzCore", hasPrivate: true, hasConstants: true),
@@ -44,7 +48,7 @@ let frameworks = [
     Framework(name: "CoreMIDI", hasPrivate: true, usesPlatform: true, hasConstants: true),
     Framework(name: "MobileWiFi", hasPrivate: true, usesPlatform: true),
     Framework(name: "MobileDevice", hasPrivate: true, privateDependencies: [libimobiledevice], objcPlatforms: [.macOS]),
-    Framework(name: "QTKit", hasPrivate: true, hasConstants: true, objcPlatforms: [.macOS]),
+    Framework(name: "QTKit", hasPrivate: true, privateDependencies: mediaProducts, privateIsDynamic: true, hasConstants: true, objcPlatforms: [.macOS]),
     Framework(name: "DeviceCheck", hasPrivate: true, hasConstants: true),
     Framework(name: "CoreTelephony", hasPrivate: true, hasConstants: true),
     Framework(name: "WatchConnectivity", hasPrivate: true, hasConstants: true, objcPlatforms: [.iOS, .macCatalyst]),
@@ -63,7 +67,7 @@ let packageDependencies: [Package.Dependency] = [
 let frameworks = [
     Framework(name: "CoreWLAN", hasPrivate: true),
     Framework(name: "HIToolbox", hasPrivate: true, privateDependencies: [.product(name: "GraphiteCore", package: "Graphite"), .product(name: "GraphiteEvents", package: "Graphite")], privateIsDynamic: true, hasPortableNativeInterface: true),
-    Framework(name: "QTKit", hasPrivate: true),
+    Framework(name: "QTKit", hasPrivate: true, privateDependencies: mediaProducts, privateIsDynamic: true),
     Framework(name: "DeviceCheck", hasPrivate: true, hasConstants: true),
     Framework(name: "CoreTelephony", hasPrivate: true, hasConstants: true),
     Framework(name: "WatchConnectivity", hasPrivate: true, hasConstants: true, objcPlatforms: [.iOS, .macCatalyst]),
@@ -211,7 +215,8 @@ targets.append(.testTarget(name: "AppKitPrivateTests", dependencies: ["AppKitPri
 // destinations leave both out.
 let withoutHIToolbox = Context.environment["FRAMEWORKS_WITHOUT_HITOOLBOX"] != nil
 
-// QTKit is a macOS framework, so builds for iOS and Catalyst destinations leave it out.
+// QTKit is a macOS framework, so builds for iOS and Catalyst destinations leave it out, and
+// its engine with it.
 let withoutQTKit = Context.environment["FRAMEWORKS_WITHOUT_QTKIT"] != nil
 
 for framework in frameworks where !(withoutHIToolbox && framework.name == "HIToolbox") && !(withoutMobileDevice && framework.name == "MobileDevice") && !(withoutQTKit && framework.name == "QTKit") {
@@ -354,6 +359,9 @@ let package = Package(
         .package(url: "https://github.com/PureSwift/Cacao.git", from: "0.8.2"),
     ] + (withoutHIToolbox ? [] : [
         .package(url: "https://github.com/PureSwift/Graphite.git", from: "0.1.2", traits: []),
+    ] as [Package.Dependency]) + (withoutQTKit ? [] : [
+        // Reads, edits, plays and writes QTKit's movies.
+        .package(url: "https://github.com/PureSwift/Media.git", from: "0.1.1"),
     ] as [Package.Dependency]),
     targets: targets
 )
