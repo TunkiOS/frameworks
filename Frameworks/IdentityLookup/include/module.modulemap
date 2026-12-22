@@ -1,0 +1,5 @@
+module IdentityLookup {
+    umbrella header "IdentityLookup/IdentityLookup.h"
+    export *
+    module * { export * }
+}
