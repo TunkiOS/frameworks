@@ -1,0 +1,5 @@
+module DockKit {
+    umbrella header "DockKit/DockKit.h"
+    export *
+    module * { export * }
+}
