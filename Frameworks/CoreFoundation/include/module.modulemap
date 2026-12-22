@@ -1,0 +1,5 @@
+module CoreFoundation {
+    umbrella "CoreFoundation"
+    export *
+    module * { export * }
+}
