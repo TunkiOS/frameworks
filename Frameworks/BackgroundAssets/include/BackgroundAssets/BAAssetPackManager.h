@@ -5,6 +5,8 @@
 #import <BackgroundAssets/BAManagedAssetPackDownloadDelegate.h>
 #import <BackgroundAssets/BASizeCalculationMethod.h>
 
+NS_HEADER_AUDIT_BEGIN(nullability, sendability)
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -44,3 +46,5 @@ API_AVAILABLE(ios(26), macos(26), tvos(26), visionos(26)) API_UNAVAILABLE(watcho
 #ifdef __cplusplus
 }
 #endif
+
+NS_HEADER_AUDIT_END(nullability, sendability)
