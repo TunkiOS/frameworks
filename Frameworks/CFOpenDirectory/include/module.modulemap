@@ -1,0 +1,5 @@
+module CFOpenDirectory {
+    umbrella header "CFOpenDirectory/CFOpenDirectory.h"
+    export *
+    module * { export * }
+}
