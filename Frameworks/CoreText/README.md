@@ -1,0 +1,94 @@
+# CoreText
+
+A replacement for Core Text: the C interface, its constants, and the Swift
+declarations the SDK keeps in the framework.
+
+## Layout
+
+- `include/CoreText`: the headers. Their declarations match the SDK's on
+  macOS, iOS and Mac Catalyst.
+- `Private/Sources/CoreTextPrivate`: the logic, in Swift with no Objective-C,
+  which builds on Linux too. It is over
+  [swift-text](https://github.com/PureSwift/swift-text), which shapes text,
+  breaks it into lines and sets it in frames,
+  [swift-harfbuzz](https://github.com/PureSwift/swift-harfbuzz), which reads
+  glyphs, and [FontConfig](https://github.com/PureSwift/FontConfig), which
+  lists the machine's fonts. All three have the MIT license.
+- `Sources`: the C functions, each a thin layer over `CoreTextPrivate`, and
+  `Overlay`, the Swift declarations.
+- `Sources/Constants.m` and `Sources/Placeholders.m` are written by
+  `Scripts/coretext-placeholders.py`. No function is a placeholder now; one
+  that a later SDK adds would be, until it is written, and stop the program.
+
+swift-text uses HarfBuzz, FreeType and FontConfig, which the machine must
+have: `brew install harfbuzz freetype fontconfig` on a Mac.
+
+`Package.swift` has `CoreTextPrivate` only. A target named `CoreText` would
+hide the SDK's module from the other frameworks, so the framework is built by
+script:
+
+    FRAMEWORK_TARGET=arm64-apple-macos15.0 Scripts/build-implemented-framework.sh CoreText
+    Scripts/test-coretext.sh
+
+## What works
+
+All 204 documented C functions and 130 constants are written, and so are the
+Swift declarations but for the two below:
+
+- Fonts and descriptors: names, metrics, traits, tables, variations, features,
+  glyphs and their outlines, matching, cascades, and the system's fonts.
+- Font collections, and the font manager. Registering lasts as long as the
+  program runs; asking for a wider scope is an error.
+- Typesetters, lines, runs, glyph info and run delegates: breaking,
+  justifying, truncating, carets, bounds and drawing.
+- Framesetters and frames of any shape, with holes, in lines that go across or
+  down; paragraph styles and tab stops.
+- Line height and text alignment as attributes of `AttributedString`.
+
+`Scripts/test-coretext.sh` runs the same tests against the system's Core Text
+and this one.
+
+## What differs
+
+Layout:
+
+- Characters of vertical text (`kCTVerticalFormsAttributeName`) are set as
+  those of other text are.
+- Ruby annotations keep what they are given, but aren't drawn or given room.
+- A writing direction attribute counts only as an override.
+- Line bounds don't include language extents
+  (`kCTLineBoundsIncludeLanguageExtents`).
+- A line that is cut may be cut a character away from where the system's is.
+- On Linux, the logic finds no words in scripts that put no spaces between them,
+  such as Thai.
+
+Drawing:
+
+- Glyphs are drawn as outlines, so color glyphs aren't drawn in color, and
+  edges differ a little from the system's.
+- Underlines of text with a baseline offset go with the text.
+- After a vertical frame is drawn, the text position is where it was.
+- `CTLineGetImageBounds` isn't adjusted to a context's pixels.
+
+Fonts:
+
+- FontConfig lists the fonts, so there are more of them than the system tells
+  of, and PingFang isn't among them; fallbacks may be of another font.
+- No condensed or monospaced system fonts, or the three of the interface that
+  are for few uses (`CTFontUIFontType` 14, 15 and 18).
+- Numbers of a character collection are taken as glyph numbers.
+- No font is downloaded or activated, and assets of a bundle have no fonts.
+- `CTRunGetAdvancesPtr` may give advances where the system's gives none.
+
+Swift:
+
+- `AttributedString.AdaptiveImageGlyph` doesn't read the identifier and
+  description from its image, so both are empty.
+- The two conversions between `AttributedString.AdaptiveImageGlyph` and
+  `CTAdaptiveImageGlyph`, a class no public header declares, are missing.
+
+Exports no public header declares are missing too, and are listed in
+[ABI-UNDOCUMENTED.md](../../docs/ABI-UNDOCUMENTED.md).
+
+The framework is built for macOS only: the font libraries under it are the
+machine's.

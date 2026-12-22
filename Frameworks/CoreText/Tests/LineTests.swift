@@ -1,0 +1,175 @@
+import CoreGraphics
+import CoreText
+import Foundation
+
+func string(_ text: String, _ attributes: [CFString: Any] = [:], size: CGFloat = 20) -> NSAttributedString {
+    let all = [kCTFontAttributeName: font("Helvetica", size)].merging(attributes) { $1 }
+    return NSAttributedString(string: text, attributes: Dictionary(uniqueKeysWithValues: all.map { (NSAttributedString.Key($0.key as String), $0.value) }))
+}
+func line(_ text: String, _ attributes: [CFString: Any] = [:], size: CGFloat = 20) -> CTLine { CTLineCreateWithAttributedString(string(text, attributes, size: size)) }
+func runs(_ line: CTLine) -> [CTRun] { CTLineGetGlyphRuns(line) as! [CTRun] }
+func isNear(_ a: [CGFloat], _ b: [CGFloat]) -> Bool { a.count == b.count && zip(a, b).allSatisfy { isNear($0, $1) } }
+func same(_ range: CFRange, _ location: Int, _ length: Int) -> Bool { range.location == location && range.length == length }
+
+/// A bitmap a test draws in, and where it is drawn on.
+struct Bitmap {
+    let context = CGContext(data: nil, width: 120, height: 60, bitsPerComponent: 8, bytesPerRow: 480, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+
+    /// The rows, from the bottom, and columns that have pixels at least half covered that a test accepts.
+    func box(where isWanted: (_ red: UInt8, _ green: UInt8, _ blue: UInt8) -> Bool = { _, _, _ in true }) -> (x: ClosedRange<Int>, y: ClosedRange<Int>)? {
+        let bytes = context.data!.assumingMemoryBound(to: UInt8.self)
+        var columns: [Int] = [], rows: [Int] = []
+        for y in 0 ..< 60 {
+            for x in 0 ..< 120 {
+                let pixel = bytes + (59 - y) * 480 + x * 4
+                if pixel[3] > 127, isWanted(pixel[0], pixel[1], pixel[2]) { columns.append(x); rows.append(y) }
+            }
+        }
+        guard let left = columns.min(), let right = columns.max(), let bottom = rows.min(), let top = rows.max() else { return nil }
+        return (left ... right, bottom ... top)
+    }
+}
+
+func checkLines() {
+    let hello = line("Hello, World  ")
+    var ascent = CGFloat(0), descent = CGFloat(0), leading = CGFloat(0)
+    let width = CTLineGetTypographicBounds(hello, &ascent, &descent, &leading)
+    check(isNear(width, 119.678) && isNear(ascent, 15.4) && isNear(descent, 4.6) && leading == 0, "\(width) \(ascent) \(descent) \(leading)")
+    check(CTLineGetGlyphCount(hello) == 14)
+    check(same(CTLineGetStringRange(hello), 0, 14))
+    check(isNear(CTLineGetTrailingWhitespaceWidth(hello), 11.113), "\(CTLineGetTrailingWhitespaceWidth(hello))")
+    check(isNear(CTLineGetPenOffsetForFlush(hello, 1, 200), 200 - 108.564) && isNear(CTLineGetPenOffsetForFlush(hello, 0.5, 200), (200 - 108.564) / 2))
+    check(CFGetTypeID(hello) == CTLineGetTypeID() && CTLineGetTypeID() != CTRunGetTypeID())
+
+    // What a line covers.
+    check(isNear(CTLineGetBoundsWithOptions(hello, []), CGRect(x: 0, y: -4.6, width: 119.678, height: 24)))
+    check(isNear(CTLineGetBoundsWithOptions(hello, .useOpticalBounds), CGRect(x: 0, y: -4.6, width: 108.564, height: 24)))
+    check(isNear(CTLineGetBoundsWithOptions(hello, .useGlyphPathBounds), CGRect(x: 1.572, y: -2.969, width: 105.684, height: 17.363)))
+    check(isNear(CTLineGetImageBounds(hello, nil), CGRect(x: 1.572, y: -2.969, width: 105.684, height: 17.363)))
+
+    // Carets, in the middle of kerning, and what is at a place.
+    check(isNear(CTLineGetOffsetForStringIndex(hello, 7, nil), 56.689) && isNear(CTLineGetOffsetForStringIndex(hello, 8, nil), 75.391))
+    check(CTLineGetOffsetForStringIndex(hello, -1, nil) == 0 && isNear(CTLineGetOffsetForStringIndex(hello, 99, nil), 119.678))
+    check(CTLineGetStringIndexForPosition(hello, CGPoint(x: 15, y: 0)) == 1 && CTLineGetStringIndexForPosition(hello, CGPoint(x: 24, y: 0)) == 2)
+    check(CTLineGetStringIndexForPosition(hello, CGPoint(x: -5, y: 0)) == 0 && CTLineGetStringIndexForPosition(hello, CGPoint(x: 500, y: 0)) == 14)
+    var edges: [CGFloat] = []
+    CTLineEnumerateCaretOffsets(line("ab")) { offset, _, _, _ in edges.append(offset) }
+    check(isNear(edges, [0, 11.123, 11.123, 22.246]), "\(edges)")
+    edges = []
+    CTLineEnumerateCaretOffsets(line("ab")) { offset, _, _, stop in edges.append(offset); stop.pointee = true }
+    check(edges.count == 1)
+
+    // Nothing at all is still a line.
+    let empty = line("")
+    check(runs(empty).isEmpty && CTLineGetGlyphCount(empty) == 0 && CTLineGetTypographicBounds(empty, nil, nil, nil) == 0)
+
+    checkCutLines(hello)
+    checkRuns(hello)
+}
+
+private func checkCutLines(_ hello: CTLine) {
+    let token = line("\u{2026}")
+    check(CTLineCreateTruncatedLine(hello, 500, .end, token).map { CTLineGetGlyphCount($0) } == 14)
+    check(CTLineCreateTruncatedLine(hello, 5, .end, token) == nil)
+    for kind in [CTLineTruncationType.start, .middle, .end] {
+        guard let cut = CTLineCreateTruncatedLine(line("Hello, World"), 70, kind, token) else { check(false, "\(kind)"); continue }
+        let width = CTLineGetTypographicBounds(cut, nil, nil, nil)
+        check(width <= 70 && same(CTLineGetStringRange(cut), 0, 12) && CTLineGetGlyphCount(cut) < 12, "\(kind.rawValue) \(width) \(CTLineGetStringRange(cut)) \(CTLineGetGlyphCount(cut))")
+    }
+    guard let wide = CTLineCreateJustifiedLine(hello, 1, 150), let half = CTLineCreateJustifiedLine(hello, 0.5, 150) else { return check(false) }
+    check(isNear(CTLineGetTypographicBounds(wide, nil, nil, nil) - CTLineGetTrailingWhitespaceWidth(wide), 150))
+    check(isNear(CTLineGetTypographicBounds(half, nil, nil, nil) - CTLineGetTrailingWhitespaceWidth(half), (150 + 108.564) / 2))
+}
+
+private func checkRuns(_ hello: CTLine) {
+    let run = runs(hello)[0]
+    check(runs(hello).count == 1 && CTRunGetGlyphCount(run) == 14 && CTRunGetStatus(run) == [] && same(CTRunGetStringRange(run), 0, 14))
+    var glyphs = [CGGlyph](repeating: 0, count: 3), places = [CGPoint](repeating: .zero, count: 3), advances = [CGSize](repeating: .zero, count: 3), indices = [0, 0, 0]
+    CTRunGetGlyphs(run, CFRange(location: 7, length: 3), &glyphs)
+    CTRunGetPositions(run, CFRange(location: 7, length: 3), &places)
+    CTRunGetAdvances(run, CFRange(location: 7, length: 3), &advances)
+    CTRunGetStringIndices(run, CFRange(location: 7, length: 3), &indices)
+    check(glyphs == [58, 82, 85] && indices == [7, 8, 9])
+    check(isNear(places.map(\.x), [56.689, 75.215, 86.338]) && isNear(advances.map(\.width), [18.525, 11.123, 6.66]), "\(places) \(advances)")
+    check(isNear(CTRunGetTypographicBounds(run, CFRange(location: 7, length: 3), nil, nil, nil), 18.525 + 11.123 + 6.66))
+    check(CTRunGetTextMatrix(run) == .identity)
+    check((CTRunGetAttributes(run) as NSDictionary)[kCTFontAttributeName] != nil)
+
+    // Letters another font has are a run of it, and a run that goes the other way says so.
+    let mixed = runs(line("a\u{5D0}\u{5D1}"))
+    check(mixed.count == 2 && CTRunGetStatus(mixed[1]).contains(.rightToLeft))
+    // Different attributes make different runs, and ligatures are used unless they are turned off.
+    let two = NSMutableAttributedString(attributedString: string("ab"))
+    two.append(string("cd", [kCTForegroundColorAttributeName: CGColor(red: 1, green: 0, blue: 0, alpha: 1)]))
+    check(runs(CTLineCreateWithAttributedString(two)).count == 2)
+    // Kerning is after each letter, and tracking too.
+    check(isNear(CTLineGetTypographicBounds(line("ab", [kCTKernAttributeName: 5]), nil, nil, nil), 32.246))
+    check(isNear(CTLineGetTypographicBounds(line("ab", [kCTTrackingAttributeName: 5]), nil, nil, nil), 32.246))
+}
+
+func checkTypesetters() {
+    let typesetter = CTTypesetterCreateWithAttributedString(string("The quick brown fox jumps"))
+    check(CFGetTypeID(typesetter) == CTTypesetterGetTypeID())
+    let fit = CTTypesetterSuggestLineBreak(typesetter, 0, 100)
+    check(fit == 10, "\(fit)")
+    check(CTTypesetterSuggestClusterBreak(typesetter, 0, 100) >= fit && CTTypesetterSuggestLineBreak(typesetter, 10, 1000) == 15)
+    check(same(CTLineGetStringRange(CTTypesetterCreateLine(typesetter, CFRange(location: 4, length: 5))), 4, 5))
+    check(same(CTLineGetStringRange(CTTypesetterCreateLine(typesetter, CFRange(location: 4, length: 0))), 4, 21))
+    // A long string needs leave to be laid out.
+    let longest = string(String(repeating: "a", count: 10240)), long = string(String(repeating: "a", count: 10241))
+    check(CTTypesetterCreateWithAttributedStringAndOptions(longest, nil) != nil && CTTypesetterCreateWithAttributedStringAndOptions(long, nil) == nil)
+    check(CTTypesetterCreateWithAttributedStringAndOptions(long, [kCTTypesetterOptionAllowUnboundedLayout: true] as CFDictionary) != nil)
+}
+
+func checkDrawing() {
+    let plain = Bitmap(), red = CGColor(srgbRed: 1, green: 0, blue: 0, alpha: 1), blue = CGColor(srgbRed: 0, green: 0, blue: 1, alpha: 1)
+    plain.context.textPosition = CGPoint(x: 10, y: 20)
+    CTLineDraw(line("HH"), plain.context)
+    check(plain.box().map { $0.x.lowerBound >= 10 && $0.x.upperBound <= 40 && abs($0.y.lowerBound - 20) <= 1 && abs($0.y.upperBound - 34) <= 1 } ?? false, "\(String(describing: plain.box()))")
+    // The pen is then after the line.
+    check(isNear(plain.context.textPosition.x, 10 + 28.887) && isNear(plain.context.textPosition.y, 20), "\(plain.context.textPosition)")
+
+    let coloured = Bitmap()
+    coloured.context.textPosition = CGPoint(x: 10, y: 20)
+    CTLineDraw(line("HH", [kCTForegroundColorAttributeName: red, kCTUnderlineStyleAttributeName: CTUnderlineStyle.single.rawValue, kCTUnderlineColorAttributeName: blue]), coloured.context)
+    check(coloured.box { r, _, b in r > 200 && b < 50 }.map { $0.y.lowerBound >= 19 } ?? false)
+    check(coloured.box { r, _, b in b > 200 && r < 50 }.map { $0.y.upperBound < 20 && $0.x.upperBound - $0.x.lowerBound > 25 } ?? false)
+    // But where it was, if there is a line under the text.
+    check(isNear(coloured.context.textPosition.x, 10), "\(coloured.context.textPosition)")
+
+    // The context's own colour is used where the text says so.
+    let own = Bitmap()
+    own.context.setFillColor(blue)
+    CTLineDraw(line("HH", [kCTForegroundColorFromContextAttributeName: true]), own.context)
+    check(own.box { r, _, b in b > 200 && r < 50 } != nil)
+    // A part of a run is drawn where it is in the line.
+    let part = Bitmap()
+    CTRunDraw(runs(line("HH"))[0], part.context, CFRange(location: 1, length: 1))
+    check(part.box().map { $0.x.lowerBound >= 14 } ?? false)
+}
+
+func checkGlyphInfoAndDelegates() {
+    let helvetica = font("Helvetica", 20)
+    guard let info = CTGlyphInfoCreateWithGlyph(36, helvetica, "x" as CFString) else { return check(false) }
+    check(CTGlyphInfoGetGlyph(info) == 36 && CTGlyphInfoGetCharacterCollection(info) == .identityMapping && CFGetTypeID(info) == CTGlyphInfoGetTypeID())
+    var glyph = CGGlyph(0)
+    CTRunGetGlyphs(runs(line("x", [kCTGlyphInfoAttributeName: info]))[0], CFRange(location: 0, length: 1), &glyph)
+    check(glyph == 36, "\(glyph)")
+
+    // A delegate gives the room something else takes. What is laid out may be kept, so what it refers to is static.
+    let place = UnsafeMutableRawPointer(bitPattern: 0x10)!
+    var callbacks = CTRunDelegateCallbacks(version: kCTRunDelegateVersion1, dealloc: { _ in }, getAscent: { _ in 30 }, getDescent: { _ in 7 }, getWidth: { $0 == UnsafeMutableRawPointer(bitPattern: 0x10) ? 42 : 0 })
+    guard let delegate = CTRunDelegateCreate(&callbacks, place) else { return check(false) }
+    check(CTRunDelegateGetRefCon(delegate) == place && CFGetTypeID(delegate) == CTRunDelegateGetTypeID())
+    var ascent = CGFloat(0), descent = CGFloat(0)
+    let width = CTLineGetTypographicBounds(line("\u{FFFC}", [kCTRunDelegateAttributeName: delegate]), &ascent, &descent, nil)
+    check(width == 42 && ascent == 30 && descent == 7, "\(width) \(ascent) \(descent)")
+
+    // It is told when it is let go.
+    let isGone = UnsafeMutablePointer<Bool>.allocate(capacity: 1)
+    isGone.initialize(to: false)
+    callbacks.dealloc = { $0.assumingMemoryBound(to: Bool.self).pointee = true }
+    autoreleasepool { _ = CTRunDelegateCreate(&callbacks, isGone) }
+    check(isGone.pointee)
+}

@@ -1,0 +1,5 @@
+module CoreTextHeaders {
+    umbrella header "CoreText/CoreText.h"
+    export *
+    module * { export * }
+}

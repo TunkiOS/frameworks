@@ -146,6 +146,8 @@ if [ -f "$src/PackageBuild" ]; then
         *-macos*) ;;
         *) export FRAMEWORKS_WITHOUT_HITOOLBOX=1 FRAMEWORKS_WITHOUT_MOBILEDEVICE=1 FRAMEWORKS_WITHOUT_QTKIT=1 ;;
     esac
+    # Only Core Text needs its engine, whose libraries are the machine's too.
+    [ "$name" = CoreTextPrivate ] || export FRAMEWORKS_WITHOUT_CORETEXT=1
     swift build "${package_flags[@]}" >&2
     product_dir=$(swift build "${package_flags[@]}" --show-bin-path)
     cp "$product_dir/lib$name.dylib" "$bundle/$name"
@@ -158,7 +160,7 @@ if [ -f "$src/PackageBuild" ]; then
     done
     rm -f "$out/.package-modules/$name.swiftmodule"
     # Swift modules that import a C module need its module map to be found too.
-    for cmodule in CSystemZlib CZlib CFFmpeg CFFmpegFilter CFFmpegFormat CFFmpegResample CFFmpegScale; do
+    for cmodule in CSystemZlib CZlib CFFmpeg CFFmpegFilter CFFmpegFormat CFFmpegResample CFFmpegScale CFontConfig CFreeType CHarfBuzz; do
         for map in "$scratch"/checkouts/*/Sources/"$cmodule"/module.modulemap "$scratch"/checkouts/*/Sources/"$cmodule"/include/module.modulemap; do
             [ -f "$map" ] || continue
             rm -rf "$out/.package-modules/$cmodule"
@@ -181,6 +183,10 @@ fi
 
 if [ -d "$out/.package-modules" ]; then
     flags+=(-I "$out/.package-modules")
+    # The engine of Core Text is over the machine's font libraries.
+    if [ "$name" = CoreText ]; then
+        for flag in $(pkg-config --cflags fontconfig freetype2 harfbuzz); do flags+=(-Xcc "$flag"); done
+    fi
 fi
 # Umbrella frameworks preserve the SDK dylib reexport relationships.
 if [ -f "$src/Reexports" ]; then
