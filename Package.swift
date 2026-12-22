@@ -229,6 +229,16 @@ for name in (try? FileManager.default.contentsOfDirectory(atPath: frameworksDire
                     path: "\(directory)/Tests/\(name)PrivateTests"),
     ]
 }
+// Model I/O's logic, over the 3D engine. It is a dynamic library, which the framework links.
+products.append(.library(name: "ModelIOPrivate", type: .dynamic, targets: ["ModelIOPrivate"]))
+targets += [
+    .target(name: "ModelIOPrivate", dependencies: [
+        .product(name: "SceneCore", package: "swift-scene"),
+        .product(name: "SceneModel", package: "swift-scene"),
+    ], path: "Frameworks/ModelIO/Private/Sources/ModelIOPrivate"),
+    .testTarget(name: "ModelIOPrivateTests", dependencies: ["ModelIOPrivate"],
+                path: "Frameworks/ModelIO/Private/Tests/ModelIOPrivateTests"),
+]
 // The standalone Foundation library is being developed in dependency order.
 // Its Private product can be consumed independently of the complete ABI.
 
