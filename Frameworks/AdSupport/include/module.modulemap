@@ -1,0 +1,5 @@
+module AdSupport {
+    umbrella header "AdSupport/AdSupport.h"
+    export *
+    module * { export * }
+}
