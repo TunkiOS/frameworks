@@ -1,0 +1,5 @@
+module MediaAccessibility {
+    umbrella header "MediaAccessibility/MediaAccessibility.h"
+    export *
+    module * { export * }
+}
