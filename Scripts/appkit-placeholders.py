@@ -665,6 +665,20 @@ def conformance_stubs(out, manifest, ours, missing, unit):
     def depth(name):
         return len(list(chain(name)))
 
+    adopted_cache = {}
+
+    def answered_by_adoption(owner):
+        """The selectors of the required members of the protocols a hand-written class
+        says it adopts, which that class answers itself."""
+        if owner not in adopted_cache:
+            answered = set()
+            for protocol in ours.get(f"class {owner}", {}).get("protocols", []):
+                for member in required_members(protocol, protocols, set()):
+                    sign, names = out.selectors(member)
+                    answered.update((sign, n) for n in names)
+            adopted_cache[owner] = answered
+        return adopted_cache[owner]
+
     emitted = set()
     result = []
     for name in sorted(classes, key=lambda n: (depth(n), n)):
@@ -682,6 +696,8 @@ def conformance_stubs(out, manifest, ours, missing, unit):
                 sign, names = out.selectors(member)
                 if any((sign, owner, n) in declared or (sign, owner, n) in out.taken or (sign, owner, n) in emitted
                        for owner in chain(name) for n in names):
+                    continue
+                if any((sign, n) in answered_by_adoption(owner) for owner in chain(name) if owner != name for n in names):
                     continue
                 for n in names:
                     emitted.add((sign, name, n))
