@@ -1,5 +1,6 @@
 import Foundation
 import MediaCore
+import MediaFiles
 import Testing
 @testable import QTKitPrivate
 
@@ -72,6 +73,50 @@ import Testing
             #expect(throws: MovieError.unwritable) { try movie.write(to: "/nowhere/a.mov") }
             #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path) == ["a.mov"])
         }
+    }
+
+    /// Tracks' names go in and out of files, and into the user data that is there.
+    @Test func trackNames() throws {
+        let movie = try Sample.both()
+        (movie.tracks[0].displayName, movie.tracks[1].displayName) = ("Pictures", "S\u{F6}und")
+        for again in [try Sample.reopened(movie), try Sample.reopened(Sample.reopened(movie))] {
+            #expect(again.tracks.map(\.displayName) == ["Pictures", "S\u{F6}und"] && again.duration == movie.duration)
+            #expect(try again.picture(at: Sample.seconds(1.5)).isNear(Sample.green))
+        }
+        movie.tracks[0].displayName = nil
+        try Sample.inFolder { folder in
+            for name in ["a.mov", "a.mp4"] {
+                let path = folder.appendingPathComponent(name).path
+                try movie.write(to: path, as: MovieFileFormat(savingOver: path))
+                let again = try Movie(opening: .file(path, offset: 0))
+                #expect(again.tracks.map(\.displayName) == [nil, "S\u{F6}und"])
+                #expect(try again.picture(at: Sample.seconds(2.5)).isNear(Sample.blue))
+            }
+        }
+        // By hand: a track with user data, and one without.
+        func atom(_ type: String, _ body: [UInt8]) -> [UInt8] { [0, 0, 0, UInt8(body.count + 8)] + Array(type.utf8) + body }
+        var atoms = MovieAtoms()
+        atoms.tracks = ["a", nil, "bc"].map { name in
+            var track = MovieAtoms.Track()
+            track.name = name
+            return track
+        }
+        var bytes = atom("moov", atom("trak", atom("udta", atom("tagc", [1]) + [0, 0, 0, 0]) + atom("mdia", [])) + atom("trak", []) + atom("trak", atom("mdia", [])))
+        atoms.writeNames(into: &bytes)
+        #expect(bytes == atom("moov", atom("trak", atom("udta", atom("name", Array("a".utf8)) + atom("tagc", [1]) + [0, 0, 0, 0]) + atom("mdia", []))
+                              + atom("trak", []) + atom("trak", atom("mdia", []) + atom("udta", atom("name", Array("bc".utf8))))))
+    }
+
+    /// QuickTime files keep artwork, as the MPEG-4 types do.
+    @Test func artwork() throws {
+        let movie = try Sample.pictures()
+        guard case .media(let source, _)? = movie.timeline.tracks[0].segments.first?.content,
+              case .data(let block)? = try MediaReader(source: source).nextSample()?.sample.content else { throw MovieError.noPicture }
+        movie.artwork = [MediaArtwork(data: block, mimeType: "image/jpeg")]
+        let again = try Sample.reopened(movie)
+        #expect(again.artwork.map { Data($0.data.bytes) } == [Data(block.bytes)] && again.tracks.count == 1)
+        #expect(again.commonMetadata.contains { $0.key == "artwork" })
+        #expect(try again.picture(at: Sample.seconds(2.5)).isNear(Sample.blue))
     }
 
     @Test func metadata() throws {
