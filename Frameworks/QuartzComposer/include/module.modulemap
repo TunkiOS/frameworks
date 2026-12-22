@@ -1,0 +1,5 @@
+module QuartzComposer {
+    umbrella header "QuartzComposer/QuartzComposer.h"
+    export *
+    module * { export * }
+}

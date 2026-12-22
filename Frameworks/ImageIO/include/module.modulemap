@@ -1,0 +1,5 @@
+module ImageIO {
+    umbrella header "ImageIO/ImageIO.h"
+    export *
+    module * { export * }
+}

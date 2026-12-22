@@ -1,0 +1,5 @@
+module Vision {
+    umbrella header "Vision/Vision.h"
+    export *
+    module * { export * }
+}

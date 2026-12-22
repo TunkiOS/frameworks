@@ -1,0 +1,5 @@
+module Accelerate {
+    umbrella header "Accelerate/Accelerate.h"
+    export *
+    module * { export * }
+}

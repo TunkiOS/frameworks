@@ -1,0 +1,13 @@
+#pragma once
+#include <os/availability.h>
+#include <Availability.h>
+#include <CoreServices/CoreServices.h>
+#include <ATS/ATS.h>
+#include <ColorSync/ColorSync.h>
+#include <CoreGraphics/CoreGraphics.h>
+#include <CoreText/CoreText.h>
+#include <HIServices/HIServices.h>
+#include <ImageIO/ImageIO.h>
+#include <PrintCore/PrintCore.h>
+#include <QD/QD.h>
+#include <SpeechSynthesis/SpeechSynthesis.h>

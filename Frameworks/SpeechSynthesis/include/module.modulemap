@@ -1,0 +1,5 @@
+module SpeechSynthesis {
+    umbrella header "SpeechSynthesis/SpeechSynthesis.h"
+    export *
+    module * { export * }
+}

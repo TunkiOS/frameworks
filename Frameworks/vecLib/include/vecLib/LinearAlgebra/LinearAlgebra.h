@@ -1,0 +1,10 @@
+#pragma once
+#include <os/availability.h>
+#include <vecLib/LinearAlgebra/base.h>
+#include <vecLib/LinearAlgebra/object.h>
+#include <vecLib/LinearAlgebra/matrix.h>
+#include <vecLib/LinearAlgebra/vector.h>
+#include <vecLib/LinearAlgebra/splat.h>
+#include <vecLib/LinearAlgebra/arithmetic.h>
+#include <vecLib/LinearAlgebra/linear_systems.h>
+#include <vecLib/LinearAlgebra/norms.h>

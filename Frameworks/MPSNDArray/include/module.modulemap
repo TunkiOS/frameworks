@@ -1,0 +1,5 @@
+module MPSNDArray {
+    umbrella header "MPSNDArray/MPSNDArray.h"
+    export *
+    module * { export * }
+}

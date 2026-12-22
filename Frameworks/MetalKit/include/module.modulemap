@@ -1,0 +1,5 @@
+module MetalKit {
+    umbrella header "MetalKit/MetalKit.h"
+    export *
+    module * { export * }
+}

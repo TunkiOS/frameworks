@@ -1,0 +1,5 @@
+module vImage {
+    umbrella header "vImage/vImage.h"
+    export *
+    module * { export * }
+}

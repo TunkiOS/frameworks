@@ -1,0 +1,5 @@
+module CoreVideo {
+    umbrella header "CoreVideo/CoreVideo.h"
+    export *
+    module * { export * }
+}

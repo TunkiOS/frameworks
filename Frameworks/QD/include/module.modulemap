@@ -1,0 +1,5 @@
+module QD {
+    umbrella "QD"
+    export *
+    module * { export * }
+}

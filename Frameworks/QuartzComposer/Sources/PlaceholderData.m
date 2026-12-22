@@ -1,0 +1,75 @@
+// The constants QuartzComposer exports, with the values the installed library holds.
+// Written by Scripts/scaffold-framework.py.
+#import <QuartzComposer/QuartzComposer.h>
+
+// The frameworks the headers build on.
+__asm__(".linker_option \"-framework\", \"AppKit\"");
+__asm__(".linker_option \"-framework\", \"ApplicationServices\"");
+__asm__(".linker_option \"-framework\", \"Foundation\"");
+__asm__(".linker_option \"-framework\", \"OpenGL\"");
+__asm__(".linker_option \"-framework\", \"QuartzCore\"");
+
+NSString *const QCCompositionAttributeBuiltInKey = @"QCCompositionAttributeBuiltInKey";
+NSString *const QCCompositionAttributeCategoryKey = @"category";
+NSString *const QCCompositionAttributeCopyrightKey = @"copyright";
+NSString *const QCCompositionAttributeDescriptionKey = @"description";
+NSString *const QCCompositionAttributeHasConsumersKey = @"QCCompositionAttributeHasConsumersKey";
+NSString *const QCCompositionAttributeIsTimeDependentKey = @"QCCompositionAttributeIsTimeDependentKey";
+NSString *const QCCompositionAttributeNameKey = @"name";
+NSString *const QCCompositionCategoryDistortion = @"Distortion";
+NSString *const QCCompositionCategoryStylize = @"Stylize";
+NSString *const QCCompositionCategoryUtility = @"Utility";
+NSString *const QCCompositionInputAudioPeakKey = @"_protocolInput_AudioPeak";
+NSString *const QCCompositionInputAudioSpectrumKey = @"_protocolInput_AudioSpectrum";
+NSString *const QCCompositionInputDestinationImageKey = @"_protocolInput_DestinationImage";
+NSString *const QCCompositionInputImageKey = @"_protocolInput_Image";
+NSString *const QCCompositionInputPaceKey = @"_protocolInput_Pace";
+NSString *const QCCompositionInputPreviewModeKey = @"_protocolInput_PreviewMode";
+NSString *const QCCompositionInputPrimaryColorKey = @"_protocolInput_PrimaryColor";
+NSString *const QCCompositionInputScreenImageKey = @"_protocolInput_ScreenImage";
+NSString *const QCCompositionInputSecondaryColorKey = @"_protocolInput_SecondaryColor";
+NSString *const QCCompositionInputSourceImageKey = @"_protocolInput_SourceImage";
+NSString *const QCCompositionInputTrackInfoKey = @"_protocolInput_TrackInfo";
+NSString *const QCCompositionInputTrackPositionKey = @"_protocolInput_TrackPosition";
+NSString *const QCCompositionInputTrackSignalKey = @"_protocolInput_TrackSignal";
+NSString *const QCCompositionInputXKey = @"_protocolInput_X";
+NSString *const QCCompositionInputYKey = @"_protocolInput_Y";
+NSString *const QCCompositionOutputImageKey = @"_protocolOutput_Image";
+NSString *const QCCompositionOutputWebPageURLKey = @"_protocolOutput_WebPageURL";
+NSString *const QCCompositionPickerPanelDidSelectCompositionNotification = @"QCCompositionPickerPanelDidSelectCompositionNotification";
+NSString *const QCCompositionPickerViewDidSelectCompositionNotification = @"QCCompositionPickerViewDidSelectCompositionNotification";
+NSString *const QCCompositionProtocolGraphicAnimation = @"com.apple.QuartzComposer.protocol.graphic-animation";
+NSString *const QCCompositionProtocolGraphicTransition = @"com.apple.QuartzComposer.protocol.graphic-transition";
+NSString *const QCCompositionProtocolImageFilter = @"com.apple.QuartzComposer.protocol.image-filter";
+NSString *const QCCompositionProtocolMusicVisualizer = @"com.apple.QuartzComposer.protocol.visualizer-music";
+NSString *const QCCompositionProtocolScreenSaver = @"com.apple.QuartzComposer.protocol.screensaver";
+NSString *const QCCompositionRepositoryDidUpdateNotification = @"QCCompositionRepositoryDidUpdateNotification";
+NSString *const QCPlugInAttributeCategoriesKey = @"categories";
+NSString *const QCPlugInAttributeCopyrightKey = @"copyright";
+NSString *const QCPlugInAttributeDescriptionKey = @"description";
+NSString *const QCPlugInAttributeExamplesKey = @"examples";
+NSString *const QCPlugInAttributeNameKey = @"name";
+NSString *const QCPlugInExecutionArgumentEventKey = @"QCRuntimeEventKey";
+NSString *const QCPlugInExecutionArgumentMouseLocationKey = @"QCRuntimeMouseLocationKey";
+NSString *const QCPlugInPixelFormatARGB8 = @"QCPlugInPixelFormatARGB8";
+NSString *const QCPlugInPixelFormatBGRA8 = @"QCPlugInPixelFormatBGRA8";
+NSString *const QCPlugInPixelFormatI8 = @"QCPlugInPixelFormatI8";
+NSString *const QCPlugInPixelFormatIf = @"QCPlugInPixelFormatIf";
+NSString *const QCPlugInPixelFormatRGBAf = @"QCPlugInPixelFormatRGBAf";
+NSString *const QCPortAttributeDefaultValueKey = @"QCPortAttributeDefaultValueKey";
+NSString *const QCPortAttributeMaximumValueKey = @"QCPortAttributeMaximumValueKey";
+NSString *const QCPortAttributeMenuItemsKey = @"QCPortAttributeMenuItemsKey";
+NSString *const QCPortAttributeMinimumValueKey = @"QCPortAttributeMinimumValueKey";
+NSString *const QCPortAttributeNameKey = @"QCPortAttributeNameKey";
+NSString *const QCPortAttributeTypeKey = @"QCPortAttributeTypeKey";
+NSString *const QCPortTypeBoolean = @"QCPortTypeBoolean";
+NSString *const QCPortTypeColor = @"QCPortTypeColor";
+NSString *const QCPortTypeImage = @"QCPortTypeImage";
+NSString *const QCPortTypeIndex = @"QCPortTypeIndex";
+NSString *const QCPortTypeNumber = @"QCPortTypeNumber";
+NSString *const QCPortTypeString = @"QCPortTypeString";
+NSString *const QCPortTypeStructure = @"QCPortTypeStructure";
+NSString *const QCRendererEventKey = @"QCRuntimeEventKey";
+NSString *const QCRendererMouseLocationKey = @"QCRuntimeMouseLocationKey";
+NSString *const QCViewDidStartRenderingNotification = @"QCViewDidStartRenderingNotification";
+NSString *const QCViewDidStopRenderingNotification = @"QCViewDidStopRenderingNotification";

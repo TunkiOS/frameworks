@@ -1,0 +1,10 @@
+#pragma once
+#include <os/availability.h>
+#import <QuickLook/QuickLook.h>
+#import <QuickLookUI/QLPreviewItem.h>
+#import <QuickLookUI/QLPreviewPanel.h>
+#import <QuickLookUI/QLPreviewView.h>
+#import <QuickLookUI/QLPreviewingController.h>
+#import <QuickLookUI/QLPreviewReply.h>
+#import <QuickLookUI/QLPreviewProvider.h>
+#import <QuickLookUI/QLFilePreviewRequest.h>

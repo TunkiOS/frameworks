@@ -1,0 +1,5 @@
+module QuickLookUI {
+    umbrella header "QuickLookUI/QuickLookUI.h"
+    export *
+    module * { export * }
+}

@@ -1,0 +1,5 @@
+module Quartz {
+    umbrella header "Quartz/Quartz.h"
+    export *
+    module * { export * }
+}

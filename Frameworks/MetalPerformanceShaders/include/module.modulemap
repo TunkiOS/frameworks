@@ -1,0 +1,5 @@
+module MetalPerformanceShaders {
+    umbrella header "MetalPerformanceShaders/MetalPerformanceShaders.h"
+    export *
+    module * { export * }
+}

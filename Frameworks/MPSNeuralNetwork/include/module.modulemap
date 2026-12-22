@@ -1,0 +1,5 @@
+module MPSNeuralNetwork {
+    umbrella header "MPSNeuralNetwork/MPSNeuralNetwork.h"
+    export *
+    module * { export * }
+}

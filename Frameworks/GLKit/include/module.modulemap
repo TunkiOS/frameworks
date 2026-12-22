@@ -1,0 +1,5 @@
+module GLKit {
+    umbrella header "GLKit/GLKit.h"
+    export *
+    module * { export * }
+}

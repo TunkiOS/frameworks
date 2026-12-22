@@ -1,0 +1,5 @@
+module CoreML {
+    umbrella header "CoreML/CoreML.h"
+    export *
+    module * { export * }
+}

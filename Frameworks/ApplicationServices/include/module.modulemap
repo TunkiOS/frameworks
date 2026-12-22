@@ -1,0 +1,5 @@
+module ApplicationServices {
+    umbrella header "ApplicationServices/ApplicationServices.h"
+    export *
+    module * { export * }
+}

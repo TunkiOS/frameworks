@@ -1,0 +1,5 @@
+module ModelIO {
+    umbrella header "ModelIO/ModelIO.h"
+    export *
+    module * { export * }
+}
