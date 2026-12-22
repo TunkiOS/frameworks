@@ -1,0 +1,5 @@
+module FileProviderUI {
+    umbrella header "FileProviderUI/FileProviderUI.h"
+    export *
+    module * { export * }
+}
