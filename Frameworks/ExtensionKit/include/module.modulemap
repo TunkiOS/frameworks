@@ -1,0 +1,5 @@
+module ExtensionKit {
+    umbrella header "ExtensionKit/ExtensionKit.h"
+    export *
+    module * { export * }
+}
