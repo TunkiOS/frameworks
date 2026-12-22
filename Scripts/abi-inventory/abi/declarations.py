@@ -159,7 +159,8 @@ def scan(framework, headers, arguments, roots):
     declarations located under one of `roots`, with the error count."""
     lib = libclang.library()
     umbrella = f"{framework}.h"
-    ordered = sorted(headers, key=lambda header: (header != umbrella, header))
+    # OpenGL's CGLMacro.h and its like turn function names into macros, which spoils the headers after them.
+    ordered = sorted(headers, key=lambda header: (header != umbrella, header.endswith("Macro.h"), header))
     source = "".join(f"#import <{framework}/{header}>\n" for header in ordered)
     prefixes = tuple(os.path.realpath(root) + os.sep for root in roots)
     with tempfile.TemporaryDirectory(prefix="abi-scan-") as directory:
