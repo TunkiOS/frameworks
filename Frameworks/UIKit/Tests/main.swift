@@ -37,5 +37,8 @@ runAlertTests()
 runPasteboardTests()
 runNibTests()
 runOverlayTests()
+runTextTests()
+runTextKitTests()
+runTextFieldTests()
 if failures == 0 { print("ok") }
 exit(failures == 0 ? 0 : 1)
