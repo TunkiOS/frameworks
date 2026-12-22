@@ -1,0 +1,320 @@
+import CoreGraphics
+import CoreText
+import Foundation
+
+func font(_ name: String, _ size: CGFloat = 0, _ matrix: CGAffineTransform? = nil) -> CTFont {
+    guard let matrix else { return CTFontCreateWithName(name as CFString, size, nil) }
+    return withUnsafePointer(to: matrix) { CTFontCreateWithName(name as CFString, size, $0) }
+}
+func name(_ font: CTFont?) -> String? { font.map { CTFontCopyPostScriptName($0) as String } }
+func descriptor(_ attributes: [CFString: Any]) -> CTFontDescriptor { CTFontDescriptorCreateWithAttributes(attributes as CFDictionary) }
+func attributes(_ descriptor: CTFontDescriptor?) -> NSDictionary? { descriptor.map { CTFontDescriptorCopyAttributes($0) } }
+func isNear(_ a: CGFloat, _ b: CGFloat, within: CGFloat = 0.02) -> Bool { abs(a - b) < within }
+func isNear(_ a: CGRect, _ b: CGRect, within: CGFloat = 0.02) -> Bool {
+    isNear(a.minX, b.minX, within: within) && isNear(a.minY, b.minY, within: within) && isNear(a.width, b.width, within: within) && isNear(a.height, b.height, within: within)
+}
+
+/// Every function of fonts and their descriptors, on fonts that every Mac has.
+func checkFonts() {
+    checkTypeIdentifiers()
+    checkNames()
+    checkMetrics()
+    checkGlyphs()
+    checkCopies()
+    checkDescriptors()
+    checkMatching()
+    checkVariations()
+    checkFeatures()
+    checkInterfaceFonts()
+    checkFallback()
+    checkGlyphDrawing()
+    checkNoFont()
+}
+
+private func checkTypeIdentifiers() {
+    check(CFGetTypeID(font("Helvetica")) == CTFontGetTypeID())
+    check(CFGetTypeID(descriptor([:])) == CTFontDescriptorGetTypeID())
+    check(CTFontGetTypeID() != CTFontDescriptorGetTypeID())
+    check(CTGetCoreTextVersion() >= 0xD0000)
+}
+
+private func checkNames() {
+    check(CTFontGetSize(font("Helvetica")) == 12 && CTFontGetSize(font("Helvetica", -3)) == 12 && CTFontGetSize(font("Helvetica", 7.5)) == 7.5)
+    check(name(font("helvetica-bold")) == "Helvetica-Bold")
+    check(name(font("Helvetica Bold")) == "Helvetica-Bold")
+    check(name(font("Arial")) == "ArialMT")
+    check(name(font("No Such Font")) == "Helvetica" && name(font("")) == "Helvetica")
+    let light = font("HelveticaNeue-Light")
+    check(CTFontCopyFamilyName(light) as String == "Helvetica Neue" && CTFontCopyFullName(light) as String == "Helvetica Neue Light")
+    check(CTFontCopyDisplayName(light) as String == "Helvetica Neue Light")
+    check(CTFontCopyName(light, kCTFontStyleNameKey) as String? == "Light" && CTFontCopyName(light, kCTFontSubFamilyNameKey) as String? == "Light")
+    check((CTFontCopyName(light, kCTFontCopyrightNameKey) as String?)?.hasPrefix("Copyright") == true)
+    check(CTFontCopyName(light, kCTFontManufacturerNameKey) == nil && CTFontCopyName(light, "nothing" as CFString) == nil)
+    var language: Unmanaged<CFString>?
+    check(CTFontCopyLocalizedName(font("Arial"), kCTFontFamilyNameKey, &language) as String? == "Arial" && language?.takeRetainedValue() != nil)
+    check(name(CTFontCreateWithNameAndOptions("Menlo-Regular" as CFString, 9, nil, [])) == "Menlo-Regular")
+    check(CFEqual(font("Helvetica", 9), font("Helvetica", 9)) && !CFEqual(font("Helvetica", 9), font("Helvetica", 10)))
+    check(CFHash(font("Helvetica", 9)) == CFHash(font("Helvetica", 9)))
+}
+
+private func checkMetrics() {
+    // Of Helvetica's 2048 units.
+    let plain = font("Helvetica", 2048)
+    check(CTFontGetUnitsPerEm(plain) == 2048 && CTFontGetGlyphCount(plain) > 1000)
+    check(CTFontGetAscent(plain) == 1577 && CTFontGetDescent(plain) == 471 && CTFontGetLeading(plain) == 0)
+    check(CTFontGetCapHeight(plain) == 1469 && CTFontGetXHeight(plain) == 1071)
+    check(CTFontGetUnderlinePosition(plain) == -155 && CTFontGetUnderlineThickness(plain) == 101)
+    check(CTFontGetSlantAngle(plain) == 0 && CTFontGetSlantAngle(font("Helvetica-Oblique")) < 0)
+    // Heights go by the matrix's height, and a matrix never moves a font.
+    let matrix = CGAffineTransform(a: 2, b: 0, c: 0.5, d: 3, tx: 7, ty: 8), changed = font("Helvetica", 2048, matrix)
+    check(CTFontGetAscent(changed) == 1577 * 3 && CTFontGetSize(changed) == 2048 && CTFontGetSlantAngle(changed) == 0)
+    check(CTFontGetMatrix(changed) == CGAffineTransform(a: 2, b: 0, c: 0.5, d: 3, tx: 0, ty: 0))
+    check(!CTFontGetBoundingBox(plain).isEmpty && CTFontGetBoundingBox(changed).height > CTFontGetBoundingBox(plain).height)
+}
+
+private func checkGlyphs() {
+    let plain = font("Helvetica", 2048)
+    var characters = Array("A😀 ".utf16), glyphs = [CGGlyph](repeating: 9, count: 4)
+    check(!CTFontGetGlyphsForCharacters(plain, &characters, &glyphs, 4) && glyphs == [36, 0, 0, 3])
+    check(CTFontGetGlyphsForCharacters(plain, &characters, &glyphs, 1))
+    check(CTFontGetGlyphWithName(plain, "A" as CFString) == 36 && CTFontGetGlyphWithName(plain, "nothing" as CFString) == 0)
+    check(CTFontCopyNameForGlyph(plain, 36) as String? == "A" && CTFontCopyNameForGlyph(plain, 65000) == nil)
+    // An A and a space, then a glyph there isn't.
+    glyphs = [36, 3, 65000]
+    var advances = [CGSize](repeating: .zero, count: 3), boxes = [CGRect](repeating: .zero, count: 3)
+    check(CTFontGetAdvancesForGlyphs(plain, .default, glyphs, &advances, 3) == 1366 + 569)
+    check(advances == [CGSize(width: 1366, height: 0), CGSize(width: 569, height: 0), .zero])
+    let all = CTFontGetBoundingRectsForGlyphs(plain, .horizontal, glyphs, &boxes, 3)
+    check(boxes[0] == all && all.height == 1469 && boxes[1].isEmpty && boxes[2].isEmpty)
+    check(CTFontGetOpticalBoundsForGlyphs(plain, glyphs, &boxes, 1, 0) == CGRect(x: 0, y: -471, width: 1366, height: 2048))
+    // From top to bottom, a glyph takes the typographic height, and a space its width.
+    check(CTFontGetAdvancesForGlyphs(plain, .vertical, glyphs, &advances, 2) == 1536 + 348 + 569)
+    var translations = [CGSize](repeating: .zero, count: 2)
+    CTFontGetVerticalTranslationsForGlyphs(plain, glyphs, &translations, 2)
+    check(translations == [CGSize(width: -683, height: -1536), .zero])
+    check(CTFontGetLigatureCaretPositions(plain, 36, nil, 0) == 0)
+    // Outlines.
+    let path = CTFontCreatePathForGlyph(plain, 36, nil), moved = withUnsafePointer(to: CGAffineTransform(translationX: 100, y: 0)) { CTFontCreatePathForGlyph(plain, 36, $0) }
+    check(isNear(path!.boundingBoxOfPath, all, within: 1))
+    check(isNear(moved!.boundingBoxOfPath.minX - path!.boundingBoxOfPath.minX, 100))
+    check(CTFontCreatePathForGlyph(plain, 3, nil) == nil && CTFontCreatePathForGlyph(plain, 65000, nil) == nil)
+    // Tables, whose tags are in the array as they are.
+    let tables = CTFontCopyAvailableTables(plain, [])!
+    let tags = (0 ..< CFArrayGetCount(tables)).map { UInt32(UInt(bitPattern: CFArrayGetValueAtIndex(tables, $0))) }
+    check(tags.contains(0x68656164) && CTFontHasTable(plain, 0x68656164) && !CTFontHasTable(plain, 0x7A7A7A7A))
+    check((CTFontCopyTable(plain, 0x68656164, []) as Data?)?.count == 54 && CTFontCopyTable(plain, 0x7A7A7A7A, []) == nil)
+    let set = CTFontCopyCharacterSet(plain) as CharacterSet
+    check(set.contains("A") && !set.contains("日"))
+    check(CTFontGetStringEncoding(plain) == 0 && CTFontGetStringEncoding(font("HiraginoSans-W3")) == 1)
+    check((CTFontCopySupportedLanguages(plain) as! [String]).contains("en"))
+}
+
+private func checkCopies() {
+    let plain = font("Helvetica", 13, CGAffineTransform(scaleX: 2, y: 2))
+    let resized = CTFontCreateCopyWithAttributes(plain, 20, nil, nil)
+    check(CTFontGetSize(resized) == 20 && CTFontGetMatrix(resized).a == 2)
+    check(CTFontGetSize(CTFontCreateCopyWithAttributes(plain, 0, nil, nil)) == 13)
+    check(CTFontGetSize(CTFontCreateCopyWithAttributes(plain, 0, nil, descriptor([kCTFontSizeAttribute: 30]))) == 30)
+    check(CTFontGetSize(CTFontCreateCopyWithAttributes(plain, 7, nil, descriptor([kCTFontSizeAttribute: 30]))) == 7)
+    check(name(CTFontCreateCopyWithAttributes(plain, 0, nil, descriptor([kCTFontNameAttribute: "Arial-BoldMT"]))) == "Arial-BoldMT")
+    for other in [[kCTFontFamilyNameAttribute: "Arial"], [kCTFontStyleNameAttribute: "Bold"], [kCTFontTraitsAttribute: [kCTFontSymbolicTrait: 2]]] as [[CFString: Any]] {
+        check(name(CTFontCreateCopyWithAttributes(plain, 0, nil, descriptor(other))) == "Helvetica")
+    }
+    let bold = CTFontCreateCopyWithSymbolicTraits(plain, 0, nil, .traitBold, .traitBold)!
+    check(name(bold) == "Helvetica-Bold" && CTFontGetSize(bold) == 13 && CTFontGetMatrix(bold).a == 2)
+    check(CTFontGetSymbolicTraits(bold).contains(.traitBold) && !CTFontGetSymbolicTraits(plain).contains(.traitBold))
+    check(name(CTFontCreateCopyWithSymbolicTraits(font("Arial-BoldItalicMT"), 0, nil, [], .traitBold)) == "Arial-ItalicMT")
+    check(CTFontCreateCopyWithSymbolicTraits(font("Menlo-Regular"), 0, nil, .traitCondensed, .traitCondensed) == nil)
+    let family = CTFontCreateCopyWithFamily(bold, 0, nil, "Arial" as CFString)!
+    check(name(family) == "Arial-BoldMT" && CTFontGetMatrix(family) == .identity)
+    check(CTFontCreateCopyWithFamily(plain, 0, nil, "No Such Family" as CFString) == nil)
+    let traits = CTFontCopyTraits(bold) as NSDictionary
+    check(isNear(traits[kCTFontWeightTrait] as! CGFloat, 0.4) && traits[kCTFontWidthTrait] as? Double == 0 && traits[kCTFontSlantTrait] as? Double == 0)
+}
+
+private func checkDescriptors() {
+    check(attributes(CTFontDescriptorCreateWithNameAndSize("Helvetica" as CFString, 0)) == [kCTFontNameAttribute: "Helvetica"])
+    let own = CTFontDescriptorCreateWithNameAndSize("Helvetica" as CFString, 9)
+    check(attributes(own) == [kCTFontNameAttribute: "Helvetica", kCTFontSizeAttribute: 9])
+    check(CFEqual(CTFontCopyFontDescriptor(font("Helvetica", 9)), CTFontDescriptorCreateWithNameAndSize("Helvetica" as CFString, 9)))
+    check(CTFontGetSize(CTFontCreateWithFontDescriptor(own, 0, nil)) == 9 && CTFontGetSize(CTFontCreateWithFontDescriptor(own, 4, nil)) == 4)
+    check(CTFontGetSize(CTFontCreateWithFontDescriptorAndOptions(own, 0, nil, [])) == 9)
+    // What a font is made with comes back, but for what a font hasn't.
+    let slanted = font("Helvetica", 9, CGAffineTransform(a: 1, b: 0, c: 0.3, d: 1, tx: 0, ty: 0))
+    check((attributes(CTFontCopyFontDescriptor(slanted))?[kCTFontMatrixAttribute] as? Data)?.count == 48)
+    check(CTFontGetMatrix(CTFontCreateWithFontDescriptor(CTFontCopyFontDescriptor(slanted), 0, nil)).c == 0.3)
+    check(CTFontDescriptorCopyAttribute(descriptor(["own" as CFString: "kept"]), "own" as CFString) as? String == "kept")
+    check(attributes(CTFontCopyFontDescriptor(CTFontCreateWithFontDescriptor(descriptor([kCTFontNameAttribute: "Helvetica", "own" as CFString: "kept"]), 9, nil))) == attributes(own))
+    // An attribute that a descriptor hasn't is its font's, unless it is one a font is made with.
+    check(CTFontDescriptorCopyAttribute(own, kCTFontFamilyNameAttribute) as? String == "Helvetica")
+    check((CTFontDescriptorCopyAttribute(own, kCTFontURLAttribute) as? URL)?.lastPathComponent == "Helvetica.ttc")
+    for key in [kCTFontMatrixAttribute, kCTFontCascadeListAttribute, kCTFontFeatureSettingsAttribute, kCTFontOrientationAttribute, kCTFontVariationAttribute, kCTFontFixedAdvanceAttribute] {
+        check(CTFontDescriptorCopyAttribute(own, key) == nil)
+    }
+    check(CTFontCopyAttribute(font("Helvetica"), kCTFontOrientationAttribute) as? Int == 1 && CTFontCopyAttribute(font("Helvetica"), kCTFontFormatAttribute) as? Int == 3)
+    check(CTFontCopyAttribute(font("Helvetica"), "nothing" as CFString) == nil)
+    var language: Unmanaged<CFString>?
+    check(CTFontDescriptorCopyLocalizedAttribute(own, kCTFontFamilyNameAttribute, &language) as? String == "Helvetica")
+    _ = language?.takeRetainedValue()
+    // Copies.
+    check(attributes(CTFontDescriptorCreateCopyWithAttributes(own, [kCTFontSizeAttribute: 3] as CFDictionary)) == [kCTFontNameAttribute: "Helvetica", kCTFontSizeAttribute: 3])
+    check(attributes(CTFontDescriptorCreateCopyWithSymbolicTraits(own, .traitBold, .traitBold)) == [kCTFontNameAttribute: "Helvetica-Bold", kCTFontSizeAttribute: 9])
+    check(CTFontDescriptorCreateCopyWithSymbolicTraits(CTFontDescriptorCreateWithNameAndSize("Menlo-Regular" as CFString, 9), .traitCondensed, .traitCondensed) == nil)
+    check(attributes(CTFontDescriptorCreateCopyWithFamily(CTFontDescriptorCreateWithNameAndSize("Helvetica-Bold" as CFString, 9), "Arial" as CFString)) == [kCTFontNameAttribute: "Arial-BoldMT"])
+    check(CTFontDescriptorCreateCopyWithFamily(own, "No Such Family" as CFString) == nil)
+    let varied = CTFontDescriptorCreateCopyWithVariation(CTFontDescriptorCreateCopyWithVariation(descriptor([:]), 5 as CFNumber, 1), 6 as CFNumber, 2)
+    check(attributes(varied) == [kCTFontVariationAttribute: [6: 2]])
+    let set = CTFontDescriptorCreateCopyWithFeature(CTFontDescriptorCreateCopyWithFeature(descriptor([:]), 6 as CFNumber, 1 as CFNumber), 6 as CFNumber, 0 as CFNumber)
+    check((attributes(set)?[kCTFontFeatureSettingsAttribute] as? [Any])?.count == 2)
+    // A fixed advance.
+    let fixed = CTFontCreateWithFontDescriptor(descriptor([kCTFontNameAttribute: "Helvetica", kCTFontFixedAdvanceAttribute: 50]), 20, nil)
+    check(CTFontGetAdvancesForGlyphs(fixed, .default, [36], nil, 1) == 50)
+}
+
+private func checkMatching() {
+    func names(_ attributes: [CFString: Any]) -> [String]? {
+        (CTFontDescriptorCreateMatchingFontDescriptors(descriptor(attributes), nil) as? [CTFontDescriptor])?.compactMap { CTFontDescriptorCopyAttribute($0, kCTFontNameAttribute) as? String }.sorted()
+    }
+    let arial = ["Arial-BoldItalicMT", "Arial-BoldMT", "Arial-ItalicMT", "ArialMT"]
+    check(names([kCTFontFamilyNameAttribute: "Arial"]) == arial && names([kCTFontNameAttribute: "Arial"]) == arial)
+    check(names([kCTFontNameAttribute: "No Such Font"]) == nil && names([kCTFontFamilyNameAttribute: "No Such Family"]) == nil)
+    check(names([kCTFontSizeAttribute: 9]) == ["Helvetica"] && names([:])!.count > 100)
+    // A match has a name alone.
+    check(attributes(CTFontDescriptorCreateMatchingFontDescriptor(CTFontDescriptorCreateWithNameAndSize("ArialMT" as CFString, 9), nil)) == [kCTFontNameAttribute: "ArialMT"])
+    check(name(CTFontCreateWithFontDescriptor(descriptor([kCTFontNameAttribute: "No Such Font"]), 0, nil)) == "Helvetica")
+    check(name(CTFontCreateWithFontDescriptor(descriptor([kCTFontFamilyNameAttribute: "Helvetica Neue", kCTFontTraitsAttribute: [kCTFontWeightTrait: -0.4]]), 0, nil)) == "HelveticaNeue-Light")
+    check(name(CTFontCreateWithFontDescriptor(descriptor([kCTFontFamilyNameAttribute: "Arial", kCTFontTraitsAttribute: [kCTFontSymbolicTrait: 3]]), 0, nil)) == "Arial-BoldItalicMT")
+    // Matching in the background ends with all that was found.
+    let done = DispatchSemaphore(value: 0)
+    check(CTFontDescriptorMatchFontDescriptorsWithProgressHandler([descriptor([kCTFontNameAttribute: "ArialMT"])] as CFArray, nil) { state, _ in
+        if state == .didFinish { done.signal() }
+        return true
+    })
+    check(done.wait(timeout: .now() + 30) == .success)
+}
+
+private func checkVariations() {
+    check(CTFontCopyVariationAxes(font("Helvetica")) == nil && CTFontCopyVariation(font("Helvetica")) == nil)
+    let skia = font("Skia-Regular", 20), weight = 0x77676874
+    let axes = CTFontCopyVariationAxes(skia) as! [NSDictionary]
+    check(axes.count == 2 && axes[0][kCTFontVariationAxisIdentifierKey] as? Int == weight && axes[0][kCTFontVariationAxisNameKey] as? String == "Weight")
+    check(axes[0][kCTFontVariationAxisMaximumValueKey] as? Double == 3.1999 && axes[0][kCTFontVariationAxisDefaultValueKey] as? Double == 1)
+    check((CTFontCopyVariation(skia) as NSDictionary?)?.count == 0)
+    let heavier = CTFontCreateWithFontDescriptor(CTFontDescriptorCreateCopyWithVariation(CTFontDescriptorCreateWithNameAndSize("Skia" as CFString, 20), weight as CFNumber, 2), 0, nil)
+    check(name(heavier) == "Skia-Regular_wght20000_wdth" && CTFontGetSize(heavier) == 20 && CTFontCopyVariation(heavier) == [weight: 2] as NSDictionary)
+    check(CTFontCopyFullName(heavier) as String == "Skia Weight 2 Width 1" && CTFontCopyDisplayName(heavier) as String == "Skia Regular")
+    check(CTFontGetAdvancesForGlyphs(heavier, .default, [65], nil, 1) != CTFontGetAdvancesForGlyphs(skia, .default, [65], nil, 1))
+    check(name(font("Skia-Regular_wght20000_wdth")) == name(heavier) && CTFontCopyFullName(font("Skia-Regular_Black")) as String == "Skia Black")
+}
+
+private func checkFeatures() {
+    let neue = font("HelveticaNeue"), features = CTFontCopyFeatures(neue) as! [NSDictionary]
+    check(features.map { $0[kCTFontFeatureTypeIdentifierKey] as? Int } == [1, 6, 17])
+    let spacing = features[1][kCTFontFeatureTypeSelectorsKey] as! [NSDictionary]
+    check(spacing.map { $0[kCTFontFeatureSelectorNameKey] as? String } == ["No Change", "Proportional Numbers"] && spacing[0][kCTFontFeatureSelectorDefaultKey] != nil)
+    check(CTFontCopyFeatureSettings(neue) == nil)
+    func settings(_ type: Int, _ selector: Int) -> [NSDictionary]? {
+        CTFontCopyFeatureSettings(CTFontCreateWithFontDescriptor(CTFontDescriptorCreateCopyWithFeature(CTFontCopyFontDescriptor(neue), type as CFNumber, selector as CFNumber), 0, nil)) as? [NSDictionary]
+    }
+    check(settings(6, 1) == [[kCTFontFeatureTypeIdentifierKey: 6, kCTFontFeatureSelectorIdentifierKey: 1]])
+    // The default changes nothing, one after a selector turns it off, and one the font hasn't is let go.
+    check(settings(6, 0) == nil && settings(1, 2) == nil && settings(1, 3)?.count == 1 && settings(99, 1) == nil)
+    let tagged = CTFontCreateWithFontDescriptor(descriptor([kCTFontNameAttribute: "HelveticaNeue", kCTFontFeatureSettingsAttribute: [[kCTFontOpenTypeFeatureTag: "pnum", kCTFontOpenTypeFeatureValue: 1]]]), 0, nil)
+    let found = (CTFontCopyFeatureSettings(tagged) as! [NSDictionary])[0]
+    check(found[kCTFontOpenTypeFeatureTag] as? String == "pnum" && found[kCTFontFeatureTypeIdentifierKey] as? Int == 6 && found[kCTFontFeatureSelectorIdentifierKey] as? Int == 1)
+}
+
+private func checkInterfaceFonts() {
+    func interface(_ type: UInt32, _ size: CGFloat = 0) -> CTFont? { CTFontUIFontType(rawValue: type).flatMap { CTFontCreateUIFontForLanguage($0, size, nil) } }
+    let sizes: [CGFloat] = [12, 10, 13, 13, 11, 11, 9, 9, 12, 13, 10, 13, 13, 13, 13, 13, 13, 11, 13, 9, 9, 11, 10, 13, 11, 11, 12]
+    for (type, size) in sizes.enumerated() { check(CTFontGetSize(interface(UInt32(type))!) == size, "\(type)") }
+    check(name(interface(0)) == "Helvetica" && name(interface(1)) == "Menlo-Regular")
+    let regular = interface(2, 17)!, bold = interface(3)!
+    check(CTFontGetSize(regular) == 17 && CTFontCopyFullName(regular) as String == "System Font Regular" && CTFontCopyFamilyName(regular) as String == ".AppleSystemUIFont")
+    check(name(regular) == ".SFNS-Regular" && name(bold) == ".SFNS-Bold" && CTFontGetSymbolicTraits(bold) == .traitBold)
+    check((CTFontCopyTraits(regular) as NSDictionary)[kCTFontSymbolicTrait] as? Int == 1 << 14 && CTFontGetSymbolicTraits(regular) == [])
+    check(CTFontGetUIFontType(regular).rawValue == 2 && CTFontGetUIFontType(bold).rawValue == 3 && CTFontGetUIFontType(interface(15)!).rawValue == 55)
+    check(CTFontGetUIFontType(font("Helvetica")) == .none)
+    // The fonts can be made from their descriptors, which have no names.
+    check(attributes(CTFontCopyFontDescriptor(bold))?[kCTFontNameAttribute] == nil && name(CTFontCreateWithFontDescriptor(CTFontCopyFontDescriptor(bold), 20, nil)) == ".SFNS-Bold")
+    check(name(CTFontCreateCopyWithSymbolicTraits(regular, 0, nil, .traitItalic, .traitItalic)) == ".SFNS-RegularItalic")
+}
+
+private func checkFallback() {
+    let plain = font("Helvetica", 13)
+    func isKept(_ text: String, _ length: Int? = nil) -> Bool { CFEqual(CTFontCreateForString(plain, text as CFString, CFRange(location: 0, length: length ?? text.utf16.count)), plain) }
+    // A font that has the first character is kept, whatever else there is.
+    check(isKept("abc") && isKept("a日") && isKept("日", 0) && !isKept("日本語") && !isKept("😀"))
+    check(name(CTFontCreateForString(plain, "😀" as CFString, CFRange(location: 0, length: 2))) == "AppleColorEmoji")
+    let other = CTFontCreateForStringWithLanguage(plain, "ا" as CFString, CFRange(location: 0, length: 1), "ar" as CFString)
+    check(CTFontGetSize(other) == 13 && !CFEqual(other, plain))
+    let cascade = CTFontCopyDefaultCascadeListForLanguages(plain, ["ja"] as CFArray) as! [CTFontDescriptor]
+    check(cascade.count > 3 && cascade.allSatisfy { attributes($0)?.count == 1 })
+}
+
+/// What drawing white on black covers: a box that holds everything bright.
+func drawn(_ side: Int = 60, _ draw: (CGContext) -> Void) -> CGRect {
+    let context = CGContext(data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side * 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+    context.setFillColor(red: 1, green: 1, blue: 1, alpha: 1)
+    draw(context)
+    let pixels = context.data!.assumingMemoryBound(to: UInt8.self)
+    var box = CGRect.null
+    for y in 0 ..< side { for x in 0 ..< side where pixels[(y * side + x) * 4] > 100 { box = box.union(CGRect(x: x, y: side - 1 - y, width: 1, height: 1)) } }
+    return box
+}
+
+private func checkGlyphDrawing() {
+    let plain = font("Helvetica", 20), glyph: [CGGlyph] = [36, 36]
+    let one = drawn { CTFontDrawGlyphs(plain, glyph, [CGPoint(x: 10, y: 10)], 1, $0) }
+    check(isNear(one, CGRect(x: 10, y: 10, width: 13, height: 14), within: 1.1))
+    let two = drawn { CTFontDrawGlyphs(plain, glyph, [CGPoint(x: 10, y: 10), CGPoint(x: 30, y: 30)], 2, $0) }
+    check(isNear(two, CGRect(x: 10, y: 10, width: 33, height: 34), within: 1.1))
+    // A text matrix moves the places as well as the glyphs.
+    let large = drawn { context in
+        context.textMatrix = CGAffineTransform(scaleX: 2, y: 2)
+        CTFontDrawGlyphs(plain, glyph, [CGPoint(x: 10, y: 10)], 1, context)
+    }
+    check(isNear(large, CGRect(x: 20, y: 20, width: 26, height: 28), within: 2.1))
+    if let graphics = Optional(CTFontCopyGraphicsFont(plain, nil)) { check(name(CTFontCreateWithGraphicsFont(graphics, 9, nil, nil)) == "Helvetica") }
+}
+
+private final class ImageProvider: NSObject, CTAdaptiveImageProviding {
+    var proposed: CGSize = .zero
+    func image(forProposedSize size: CGSize, scaleFactor: CGFloat, imageOffset: UnsafeMutablePointer<CGPoint>, imageSize: UnsafeMutablePointer<CGSize>) -> CGImage? {
+        proposed = size
+        (imageOffset.pointee, imageSize.pointee) = (CGPoint(x: 5, y: 10), CGSize(width: 10, height: 10))
+        let context = CGContext(data: nil, width: 10, height: 10, bitsPerComponent: 8, bytesPerRow: 40, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+        context.setFillColor(red: 1, green: 1, blue: 1, alpha: 1)
+        context.fill(CGRect(x: 0, y: 0, width: 10, height: 10))
+        return context.makeImage()
+    }
+}
+
+/// Images are drawn larger than small text, and as large as large text.
+@available(macOS 15.0, *)
+func checkAdaptiveImages() {
+    for (size, width, side) in [(1, 1, 1.25), (6, 8, 7.5), (10, 13, 12.5), (14, 19, 17.5), (16, 21, 20), (17, 22, 20.5), (20, 23, 22), (22, 24, 23), (25, 26, 25), (26, 26, 26), (40, 40, 40)] as [(CGFloat, CGFloat, CGFloat)] {
+        let box = CTFontGetTypographicBoundsForAdaptiveImageProvider(font("Helvetica", size), nil)
+        check(isNear(box, CGRect(x: 0, y: -0.3125 * side, width: width, height: 1.3125 * side)), "\(size)")
+    }
+    let provider = ImageProvider()
+    let box = drawn { CTFontDrawImageFromAdaptiveImageProviderAtPoint(font("Helvetica", 20), provider, CGPoint(x: 20, y: 20), $0) }
+    check(provider.proposed == CGSize(width: 22, height: 22) && isNear(box, CGRect(x: 25, y: 27, width: 10, height: 10), within: 1.1))
+}
+
+/// A function given no font does nothing, through pointers that Swift would not pass.
+private func checkNoFont() {
+    typealias Number = @convention(c) (UnsafeRawPointer?) -> CGFloat
+    typealias Object = @convention(c) (UnsafeRawPointer?) -> UnsafeRawPointer?
+    typealias Bits = @convention(c) (UnsafeRawPointer?) -> UInt32
+    typealias Matrix = @convention(c) (UnsafeRawPointer?) -> CGAffineTransform
+    func function<Function>(_ name: String, _ type: Function.Type) -> Function { unsafeBitCast(dlsym(UnsafeMutableRawPointer(bitPattern: -2), name)!, to: type) }
+    for name in ["CTFontGetSize", "CTFontGetAscent", "CTFontGetDescent", "CTFontGetLeading", "CTFontGetCapHeight", "CTFontGetXHeight"] {
+        check(function(name, Number.self)(nil) == 0)
+    }
+    for name in ["CTFontCopyPostScriptName", "CTFontCopyFontDescriptor", "CTFontCopyTraits", "CTFontCopyCharacterSet", "CTFontDescriptorCopyAttributes", "CTFontDescriptorCreateWithAttributes"] {
+        check(function(name, Object.self)(nil) == nil)
+    }
+    check(function("CTFontGetUnitsPerEm", Bits.self)(nil) == 1000 && function("CTFontGetStringEncoding", Bits.self)(nil) == 0x100)
+    check(function("CTFontGetMatrix", Matrix.self)(nil) == .identity)
+}
