@@ -36,11 +36,6 @@ enum MDLTextureChannelEncoding : NSInteger {
 API_AVAILABLE(macos(10.11), ios(9.0), tvos(9.0)) __attribute__((visibility("default")))
 @interface MDLTexture : NSObject <MDLNamed>
 - (nonnull instancetype)init __attribute__((objc_designated_initializer));
-+ (nullable instancetype)textureNamed:(nonnull NSString *)name;
-+ (nullable instancetype)textureNamed:(nonnull NSString *)name bundle:(nullable NSBundle *)bundleOrNil;
-+ (nullable instancetype)textureNamed:(nonnull NSString *)name assetResolver:(nonnull id<MDLAssetResolver>)resolver API_AVAILABLE(macos(10.14), ios(12.0), tvos(12.0));
-+ (nullable instancetype)textureCubeWithImagesNamed:(nonnull NSArray<NSString *> *)names;
-+ (nullable instancetype)textureCubeWithImagesNamed:(nonnull NSArray<NSString *> *)names bundle:(nullable NSBundle *)bundleOrNil;
 + (nonnull instancetype)irradianceTextureCubeWithTexture:(nonnull MDLTexture *)texture name:(nullable NSString *)name dimensions:(vector_int2)dimensions;
 + (nonnull instancetype)irradianceTextureCubeWithTexture:(nonnull MDLTexture *)texture name:(nullable NSString *)name dimensions:(vector_int2)dimensions roughness:(float)roughness;
 - (nonnull instancetype)initWithData:(nullable NSData *)pixelData topLeftOrigin:(BOOL)topLeftOrigin name:(nullable NSString *)name dimensions:(vector_int2)dimensions rowStride:(NSInteger)rowStride channelCount:(NSUInteger)channelCount channelEncoding:(MDLTextureChannelEncoding)channelEncoding isCube:(BOOL)isCube __attribute__((objc_designated_initializer));
@@ -61,6 +56,15 @@ API_AVAILABLE(macos(10.11), ios(9.0), tvos(9.0)) __attribute__((visibility("defa
 @property (readonly, nonatomic) MDLTextureChannelEncoding channelEncoding;
 @property (nonatomic) BOOL isCube;
 @property (nonatomic) BOOL hasAlphaValues;
+@end
+
+// The factory methods are apart from the class because Swift, which implements it, takes them for initializers.
+@interface MDLTexture (MDLTextureFactories)
++ (nullable instancetype)textureNamed:(nonnull NSString *)name;
++ (nullable instancetype)textureNamed:(nonnull NSString *)name bundle:(nullable NSBundle *)bundleOrNil;
++ (nullable instancetype)textureNamed:(nonnull NSString *)name assetResolver:(nonnull id<MDLAssetResolver>)resolver API_AVAILABLE(macos(10.14), ios(12.0), tvos(12.0));
++ (nullable instancetype)textureCubeWithImagesNamed:(nonnull NSArray<NSString *> *)names;
++ (nullable instancetype)textureCubeWithImagesNamed:(nonnull NSArray<NSString *> *)names bundle:(nullable NSBundle *)bundleOrNil;
 @end
 
 API_AVAILABLE(macos(10.11), ios(9.0), tvos(9.0)) __attribute__((visibility("default")))
