@@ -43,6 +43,15 @@ NS_ASSUME_NONNULL_BEGIN
 
 @end
 
+/// The ways of finding line rectangles and points from before lines took a writing direction.
+@interface NSTextContainer (NSTextContainerDeprecated)
+/// The part of the proposed rectangle text may use, swept to the left for right-to-left lines and to the right otherwise; the movement direction is not used.
+- (NSRect)lineFragmentRectForProposedRect:(NSRect)proposedRect sweepDirection:(NSLineSweepDirection)sweepDirection movementDirection:(NSLineMovementDirection)movementDirection remainingRect:(nullable NSRectPointer)remainingRect API_DEPRECATED_WITH_REPLACEMENT("-lineFragmentRectForProposedRect:atIndex:writingDirection:remainingRect:", macos(10.0, API_TO_BE_DEPRECATED));
+/// Whether the point is inside the container's rectangle, its far edges left out.
+/// QUIRK: exclusion paths are not consulted, as on the system (macOS 27.0.1), pinned by TextKitMoreTests.
+- (BOOL)containsPoint:(NSPoint)point API_DEPRECATED("", macos(10.0,10.11));
+@end
+
 /// References the system declares as not retained (assign, unsafe_unretained or weak). Here each
 /// reads nil once its object is gone, where an assign reference of the system would dangle.
 @interface NSTextContainer (UnretainedReferences)
