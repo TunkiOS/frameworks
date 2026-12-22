@@ -36,6 +36,8 @@ extern HIDDEN void SCNXPutValue(id owner, NSString *keyPath, id _Nullable value)
 extern HIDDEN void SCNXCopyState(id from, id to);
 extern HIDDEN void SCNXEncodeState(id object, NSCoder *coder);
 extern HIDDEN void SCNXDecodeState(id object, NSCoder *coder);
+/// The object of a class that an archive's root is; nil if it is another or can't be read.
+extern HIDDEN id SCNXUnarchive(NSData *data, Class cls);
 
 /// NSCopying and NSSecureCoding for a class whose properties are all it holds.
 #define SCNX_COPYING \
@@ -393,7 +395,7 @@ extern HIDDEN BOOL SCNXReadScene(NSURL *_Nullable url, NSData *data, SCNScene *s
 extern HIDDEN NSArray<NSString *> *SCNXReadableExtensions(void) NS_RETURNS_RETAINED;
 
 // The camera controller's movements, on a node.
-enum { SCNXTranslate, SCNXLook, SCNXOrbit, SCNXTumble, SCNXRoll, SCNXDolly, SCNXFrame };
+enum { SCNXTranslate, SCNXLook, SCNXOrbit, SCNXTumble, SCNXRoll, SCNXDolly, SCNXLevel, SCNXFrame };
 extern HIDDEN void SCNXCameraMove(SCNNode *camera, NSInteger movement, double x, double y, double z, SCNVector3 target, SCNVector3 up,
                                   const float *_Nullable limits);
 
