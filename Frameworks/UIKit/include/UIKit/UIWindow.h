@@ -6,7 +6,7 @@
 NS_ASSUME_NONNULL_BEGIN
 
 /// How far in front a window is: higher levels are in front of lower ones.
-typedef CGFloat UIWindowLevel;
+typedef CGFloat UIWindowLevel NS_TYPED_EXTENSIBLE_ENUM NS_SWIFT_NAME(UIWindow.Level);
 
 /// The top of a view hierarchy: a view that can be key, keeps its own first
 /// responder, and is where touch events enter the views.

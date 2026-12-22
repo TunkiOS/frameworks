@@ -405,12 +405,8 @@ name); the image initializer ignores the image's orientation and scale.
 
 Against the SDK's declarations (`Scripts/abi-inventory`), what is left:
 
-- Missing symbols: about 3450 on iOS and 3380 on Mac Catalyst, almost all of
-  the SDK's Swift overlay (notification `Message` types, content
-  configurations, trait definitions and mutable traits, diffable data sources
-  and the like). Stubbing them from the `.swiftinterface` needs the nested
-  names such as `UIMenuElement.State` as `NS_SWIFT_NAME`s of the typedefs, and
-  the interface imports SwiftUICore, which is not an Objective-C framework.
+- Swift API: 188 declarations missing or declared differently on Mac Catalyst
+  (see "Swift API" below), against 2,443 before the overlay.
 - Missing data: `UIPasteboardOptionConcealed` and
   `UIWindowSceneSessionRoleCameraCaptureAccessory`. The SDK introduces both in
   iOS 27.3, no installed runtime exports them, and their values cannot be
@@ -512,3 +508,71 @@ is turned into (`ConstraintLayout`), the visual format parser, the stack
 view's arrangement, spring and cubic timing curves, content mode placement
 and the inset arithmetic of margins and safe areas, tested in
 `Private/Tests` on macOS and Linux.
+
+## Swift API
+
+The SDK puts UIKit's Swift API (its `.swiftinterface`) in the UIKit binary
+itself; `libswiftUIKit` only re-exports UIKit. Ours is compiled into the
+framework from `Sources/Overlay/`, which the framework build
+(`Scripts/build-implemented-framework.sh`) includes and the SwiftPM target
+leaves out. `UIKit.swift` declares the whole interface, with stubs that stop
+the program; the areas written so far are in their own files:
+
+- `Geometry.swift`: bridging, equality and coding of `UIEdgeInsets`,
+  `NSDirectionalEdgeInsets`, `UIOffset` and `UIFloatRange`.
+- `Traits.swift`: the trait definition protocols, the system's 24 traits with
+  their names, identifiers and defaults as the system reports them, the
+  `UIMutableTraits` accessors, and `UITraitOverrides`, which views, view
+  controllers, presentation controllers and window scenes keep. The overrides
+  are not yet applied to trait collections, and `UITraitCollection`'s Swift
+  subscripts are still stubs: both wait on the trait collection's storage.
+- `Messages.swift`: the 73 notification `Message` types, their names, and how
+  they are read from and written to notifications.
+- `Values.swift`: `IndexPath`'s rows, items and sections, the ordering of
+  `UIContentSizeCategory` (over `UIContentSizeCategoryCompareToCategory`,
+  still a stub), and the arithmetic of `_UIKitNumericRawRepresentable`.
+- `ContentConfiguration.swift`: `UIListContentConfiguration` with the
+  margins, fonts, colors and paddings of each style as the system reports
+  them, how a disabled state changes each style, and the view and cell
+  configuration states. Its content view is still a stub.
+- `BackgroundConfiguration.swift`: `UIBackgroundConfiguration`, a value over
+  the Objective-C configuration, with each list style's color and corners and
+  how a cell's selection, focus, swipe, reordering and disabling change them,
+  and `UIShadowProperties`. The cells' `backgroundConfiguration` properties
+  are still stubs.
+
+  Known difference in the Objective-C presets (`_compatApplyPreset:` in
+  `Sources/UIBackgroundConfiguration.swift`): the system makes the sidebar
+  cell styles (`listAccompaniedSidebarCellConfiguration`,
+  `listSidebarCellConfiguration`) with a clear background and a corner radius
+  of 26, where ours makes them white with square corners. The system also
+  rounds `listGroupedHeaderFooterConfiguration` and
+  `listSidebarHeaderConfiguration` to 26. Recorded through the Swift factories
+  on Mac Catalyst 27.0. The Swift configurations set these values
+  themselves; the Objective-C presets are still to be fixed.
+
+Their tests are in `Tests/OverlayTests.swift`. They run against the system's
+UIKit on Mac Catalyst as well, and pass there.
+
+Left out of the interface:
+
+- The 68 symbols that need SwiftUI: `UITraitBridgedEnvironmentKey` (7
+  symbols), which refines `SwiftUICore.EnvironmentKey`, and 61 extensions of
+  SwiftUI's types (`ColorScheme`, `DynamicTypeSize`, `LayoutDirection`,
+  `Transaction`, `Animation.uiViewAnimation`, `Color(_uiColor:)`,
+  `EnvironmentValues` bridged keys and others). Our SwiftUI is built on UIKit,
+  so UIKit importing it would make a cycle.
+- `UITextView`'s conformance to `UITextSearching`, which waits on the text
+  area's typed protocol header. The diffable data sources and snapshots are
+  in `Diffable.swift`, described above.
+- `UINavigationItemRenameDelegate` and `UINavigationItem.renameDelegate` are
+  Swift declarations here, so the Objective-C protocol and property are
+  refined for Swift in `UINavigationItem.h`, as the SDK hides them from Swift.
+  The Swift property is kept in the Objective-C one.
+
+Still stubs: content configurations (button, cell accessory, content
+unavailable), `UIListContentConfiguration.makeContentView()`, attribute
+scopes, layout regions and view shapes, symbol effects, trait change registration, and the rest of `UIKit.swift`.
+Initializing entry points of convenience initializers (62 symbols) are not
+exported yet.
+

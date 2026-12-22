@@ -63,7 +63,7 @@ extension UINavigationItem {
     /// Gives the title's menu.
     @objc var titleMenuProvider: (([UIMenuElement]) -> UIMenu?)?
     /// Takes part in renaming. Not retained.
-    @objc weak var renameDelegate: (any UINavigationItemRenameDelegate)?
+    @objc(renameDelegate) weak var __renameDelegate: (any __UINavigationItemRenameDelegate)?
     /// The document the item stands for.
     @objc var documentProperties: UIDocumentProperties?
 
