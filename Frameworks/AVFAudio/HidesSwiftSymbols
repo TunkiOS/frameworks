@@ -1,0 +1,1 @@
+Apple's AVFAudio keeps its Swift interface in a library of its own, so the Swift symbols of the implementation stay inside.
