@@ -1,0 +1,5 @@
+module OpenCL {
+    umbrella "OpenCL"
+    export *
+    module * { export * }
+}
