@@ -2,27 +2,28 @@
 #import <SpriteKit/SpriteKit.h>
 #import <CoreGraphics/CGPath.h>
 NS_ASSUME_NONNULL_BEGIN
-/// A two-dimensional area of space, built from simple shapes and combinable with set operations.
+/// An area of the plane, made from a circle, rectangle or path, or by combining other regions. Fields use one to decide where they act.
+/// See https://developer.apple.com/documentation/spritekit/skregion
 SK_EXPORT API_AVAILABLE(ios(8.0), tvos(9.0), watchos(1.0), macos(10.10)) @interface SKRegion : NSObject <NSCopying, NSSecureCoding>
-/// The path outlining the region, or nil when it has none (for example an infinite region).
+/// The path a region was made from with `initWithPath:`. Ours gives nil for every other region, including circles and rectangles.
 @property (nonatomic, readonly, nullable) CGPathRef path;
-/// Creates a region that contains every point.
+/// A region holding every point of the plane.
 + (instancetype)infiniteRegion;
-/// Initializes a circular region of the given radius centered at the origin.
+/// A disc of the radius, centered on the origin.
 - (instancetype)initWithRadius:(float)radius;
-/// Initializes a rectangular region of the given size centered at the origin.
+/// A rectangle of the size, centered on the origin.
 - (instancetype)initWithSize:(CGSize)size;
-/// Initializes a region bounded by the given path.
+/// The area inside a closed path.
 - (instancetype)initWithPath:(CGPathRef)path;
-/// Returns a region containing exactly the points this one does not.
+/// A new region holding every point this one leaves out.
 - (instancetype)inverseRegion;
-/// Returns a region containing the points that are in either region.
+/// A new region holding the points of either region.
 - (instancetype)regionByUnionWithRegion:(SKRegion *)region;
-/// Returns a region containing the points of this region that are not in the other.
+/// A new region holding this region's points that the other does not hold.
 - (instancetype)regionByDifferenceFromRegion:(SKRegion *)region;
-/// Returns a region containing only the points that are in both regions.
+/// A new region holding only the points both regions share.
 - (instancetype)regionByIntersectionWithRegion:(SKRegion *)region;
-/// Returns whether the point lies inside the region.
+/// Whether the point is inside the region.
 - (BOOL)containsPoint:(CGPoint)point;
 @end
 NS_ASSUME_NONNULL_END
