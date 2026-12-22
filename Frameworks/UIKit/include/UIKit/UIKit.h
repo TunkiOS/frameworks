@@ -53,4 +53,7 @@
 #import <UIKit/UIBackgroundConfiguration.h>
 #import <UIKit/UIButtonConfiguration.h>
 #import <UIKit/UIButton.h>
+#import <UIKit/UISegmentedControl.h>
+#import <UIKit/UIDatePicker.h>
+#import <UIKit/UIPickerView.h>
 #import <UIKit/UIKitDeclared.h>
