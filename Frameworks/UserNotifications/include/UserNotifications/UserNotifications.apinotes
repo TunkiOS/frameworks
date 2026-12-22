@@ -1,0 +1,5 @@
+# The codes of errors are cases of a Swift error, UNError.
+Name: UserNotifications
+Tags:
+- Name: UNErrorCode
+  NSErrorDomain: UNErrorDomain
