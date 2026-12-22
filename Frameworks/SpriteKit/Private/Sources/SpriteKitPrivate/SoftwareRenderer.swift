@@ -4,7 +4,8 @@ import SpriteCore
 /// RGBA pixels. Textures come from ``TextureStore``. The standard, lit,
 /// filtered, shadow and distance-field shaders are drawn as approximations
 /// (see ``BatchShading``). Custom shaders run through the GLSL interpreter
-/// (see ``GLSLProgram``); one that does not parse draws as the standard shader.
+/// (see ``GLSLProgram``), which sample their textures linearly; one that does not parse
+/// draws as the standard shader.
 public final class SoftwareRenderer: SpriteRenderBackend {
     private let shaders = CustomShaderCache()
     /// The pixels of the last frame drawn.
@@ -94,7 +95,7 @@ public final class SoftwareRenderer: SpriteRenderBackend {
             let range = batch.indexRange
             var custom: CustomShaderRun?
             if case let .custom(program) = batch.shader {
-                custom = shaders.prepare(program, source: source, spriteSize: Self.extent(of: frame, range: range),
+                custom = shaders.prepare(program, source: source, spriteSize: Self.extent(of: frame, range: range), nearest: !linear,
                                          resolve: { id in
                     if let index = id.layerIndex { return index < layers.count ? layers[index] : nil }
                     return id == .none ? nil : TextureStore.shared.image(of: Texture(id: id, textureSize: .one))
