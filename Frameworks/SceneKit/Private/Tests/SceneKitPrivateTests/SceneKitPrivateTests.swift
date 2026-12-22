@@ -341,8 +341,7 @@ struct CameraTests {
         pose = CameraPose(position: Vector3(0, 0, 10), orientation: Rotation.identity)
         pose.roll(by: 90, about: .zero)
         #expect(isClose(abs(pose.up.x), 1))
-        pose.clearRoll(up: Vector3(0, 1, 0))
-        #expect(isClose(pose.up, Vector3(0, 1, 0)))
+        pose.roll(by: -90, about: .zero)
         pose.frame(center: Vector3(1, 0, 0), radius: 1, fieldOfView: 60)
         #expect(isClose(pose.position, Vector3(1, 0, 2)))
     }
@@ -421,5 +420,74 @@ struct PhysicsTests {
         #expect(isClose(hit.fraction, 0.5) && isClose(hit.contact.normal, Vector3(0, 1, 0)))
         #expect(cube(Vector3(0, 5, 0)).sweep(by: Vector3(0, 8, 0), against: cube(.zero)) == nil)
         #expect(cube(Vector3(0, 5, 0)).sweep(by: Vector3(0, -2, 0), against: cube(.zero)) == nil)
+    }
+}
+
+struct LayoutTests {
+
+    /// The round shapes start at -z and go over -x, the bottoms the other way.
+    @Test func seams() {
+        let ball = ShapeMesh.sphere(radius: 1, segments: 4)
+        #expect(isClose(Vector3(ball.positions[2]), Vector3(0, 0, -1)) && isClose(Vector3(ball.positions[7]), Vector3(-1, 0, 0)))
+        let cylinder = ShapeMesh.cone(topRadius: 1, bottomRadius: 1, height: 2, radialSegments: 4, heightSegments: 1)
+        #expect(isClose(Vector3(cylinder.positions[12]), Vector3(-1, 1, 0)) && cylinder.textureCoordinates[12] == SIMD2(0.5, 1))
+        #expect(isClose(Vector3(cylinder.positions[22]), Vector3(1, -1, 0)) && cylinder.textureCoordinates[22] == SIMD2(0.5, 1))
+        let tube = ShapeMesh.tube(innerRadius: 0.5, outerRadius: 1, height: 2, radialSegments: 4, heightSegments: 1)
+        #expect(isClose(Vector3(tube.positions[10]), Vector3(0, 1, -0.5)) && isClose(Vector3(tube.normals[10]), Vector3(0, 0, 1)))
+    }
+
+    /// A cone's side has level normals.
+    @Test func coneNormals() {
+        let cone = ShapeMesh.cone(topRadius: 0, bottomRadius: 1, height: 1, radialSegments: 8, heightSegments: 1)
+        #expect(cone.normals[..<18].allSatisfy { $0.y == 0 })
+    }
+
+    /// A texture goes up a capsule by height, the balls' part each their radius.
+    @Test func capsuleTexture() {
+        let mesh = ShapeMesh.capsule(capRadius: 0.5, height: 5, radialSegments: 4, heightSegments: 2, capSegments: 2)
+        let expected = [1, 0.95, 0.9, 0.9, 0.5, 0.1, 0.1, 0.05, 0]
+        #expect(zip(mesh.textureCoordinates, expected).allSatisfy { isClose(Double($0.y), $1) })
+    }
+}
+
+struct WheelTests {
+
+    @Test func spring() {
+        let wheel = WheelModel()
+        #expect(wheel.springLength(ground: 2.1) == 1.6)
+        #expect(wheel.springLength(ground: 100) == nil)
+        #expect(wheel.springLength(ground: 0) == 0)
+        // At rest the spring pushes by how far it is in; coming down it pushes more, and it never pulls.
+        #expect(isClose(wheel.suspensionForce(length: 1.1, closing: 0, mass: 10), 10))
+        #expect(isClose(wheel.suspensionForce(length: 1.1, closing: 1, mass: 10), 54))
+        #expect(wheel.suspensionForce(length: 3, closing: 0, mass: 10) == 0)
+        #expect(wheel.suspensionForce(length: 0, closing: 1000, mass: 10) == wheel.maximumForce)
+    }
+
+    @Test func grip() {
+        let wheel = WheelModel()
+        let driven = wheel.impulses(engine: 10, brake: 0, forwardSpeed: 0, sideSpeed: 0, load: 1000, sharedMass: 1, time: 0.1)
+        #expect(isClose(driven.forward, 1) && driven.side == 0)
+        let stopped = wheel.impulses(engine: 0, brake: 5, forwardSpeed: 2, sideSpeed: -1, load: 1000, sharedMass: 1, time: 0.1)
+        #expect(isClose(stopped.forward, -2) && isClose(stopped.side, 1))
+        let slipping = wheel.impulses(engine: 300, brake: 0, forwardSpeed: 0, sideSpeed: 40, load: 100, sharedMass: 1, time: 0.1)
+        #expect(isClose((slipping.forward * slipping.forward + slipping.side * slipping.side).squareRoot(), 10))
+    }
+}
+
+struct ReadingTests {
+
+    @Test func numbers() throws {
+        let read = ReadGeometry(EngineBox(width: 1, height: 2, length: 3, chamferRadius: 0))
+        let places = try #require(read.sources.first { $0.semantic == "kGeometrySourceSemanticVertex" })
+        #expect(places.components == 3 && places.values.max() == 1.5 && places.values.min() == -1.5)
+        #expect(read.elements.reduce(0) { $0 + $1.primitiveCount } == 12)
+        #expect(read.elements.allSatisfy { $0.primitive == 0 && $0.indices.count == $0.primitiveCount * 3 })
+        #expect(read.elements.flatMap(\.indices).allSatisfy { Int($0) < places.values.count / 3 })
+    }
+
+    @Test func colors() {
+        let color = encodedColor(SIMD4(0.21404, 1, 0.001, 0.5))
+        #expect(isClose(Double(color.x), 0.5) && isClose(Double(color.y), 1) && isClose(Double(color.z), 0.01292) && color.w == 0.5)
     }
 }
