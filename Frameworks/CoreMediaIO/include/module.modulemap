@@ -1,0 +1,5 @@
+module CoreMediaIO {
+    umbrella "CoreMediaIO"
+    export *
+    module * { export * }
+}
