@@ -812,3 +812,13 @@ static void store(id owner, void const *key, id value, objc_AssociationPolicy po
 }
 @end
 #pragma clang diagnostic pop
+
+// QUIRK: SpriteKit's archives name a physics body's class PKPhysicsBody (observed on macOS 27.0.1 by
+// archiving bodies with NSKeyedArchiver; pinned by the physics archive checks in Tests/main.swift). Bodies are
+// written under that name and the name is read back as SKPhysicsBody, so archives pass both ways.
+@implementation SKPhysicsBody (SKArchiveName)
++ (void)load {
+    [NSKeyedArchiver setClassName:@"PKPhysicsBody" forClass:[SKPhysicsBody class]];
+    [NSKeyedUnarchiver setClass:[SKPhysicsBody class] forClassName:@"PKPhysicsBody"];
+}
+@end
