@@ -1,0 +1,5 @@
+module SecurityInterface {
+    umbrella header "SecurityInterface/SecurityInterface.h"
+    export *
+    module * { export * }
+}
