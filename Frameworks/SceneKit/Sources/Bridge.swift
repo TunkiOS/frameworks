@@ -316,6 +316,7 @@ func moveCamera(_ camera: SCNNode, _ movement: Int, _ x: Double, _ y: Double, _ 
     case 3: pose.tumble(x: x, y: y, target: place)
     case 4: pose.roll(by: x, about: place)
     case 5: pose.dolly(by: x, to: place)
+    case 6: pose.level(about: Vector3(x, y, z), up: up)
     default: pose.frame(center: place, radius: x, fieldOfView: y)
     }
     camera.worldPosition = SCNVector3(pose.position)
