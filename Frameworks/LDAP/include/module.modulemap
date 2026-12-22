@@ -1,0 +1,5 @@
+module LDAP {
+    umbrella "LDAP"
+    export *
+    module * { export * }
+}
