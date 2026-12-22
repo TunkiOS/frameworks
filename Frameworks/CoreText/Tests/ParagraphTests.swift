@@ -1,0 +1,159 @@
+import CoreGraphics
+import CoreText
+import Foundation
+
+/// A paragraph style of numbers, and of a few settings that are bytes.
+private func style(_ numbers: [(CTParagraphStyleSpecifier, CGFloat)], alignment: CTTextAlignment = .natural, breaking: CTLineBreakMode = .byWordWrapping) -> CTParagraphStyle {
+    let values = UnsafeMutablePointer<CGFloat>.allocate(capacity: numbers.count + 1)
+    defer { values.deallocate() }
+    for (index, number) in numbers.enumerated() { values[index] = number.1 }
+    return withUnsafePointer(to: alignment.rawValue) { alignment in
+        withUnsafePointer(to: breaking.rawValue) { breaking in
+            let settings = numbers.indices.map { CTParagraphStyleSetting(spec: numbers[$0].0, valueSize: MemoryLayout<CGFloat>.size, value: values + $0) }
+                + [CTParagraphStyleSetting(spec: .alignment, valueSize: 1, value: alignment), CTParagraphStyleSetting(spec: .lineBreakMode, valueSize: 1, value: breaking)]
+            return CTParagraphStyleCreate(settings, settings.count)
+        }
+    }
+}
+private func number(_ style: CTParagraphStyle, _ specifier: CTParagraphStyleSpecifier) -> CGFloat {
+    var value = CGFloat(-99)
+    return CTParagraphStyleGetValueForSpecifier(style, specifier, MemoryLayout<CGFloat>.size, &value) ? value : -99
+}
+private func tabs(_ style: CTParagraphStyle) -> [CTTextTab]? {
+    var tabs: Unmanaged<CFArray>?
+    return CTParagraphStyleGetValueForSpecifier(style, .tabStops, MemoryLayout<Unmanaged<CFArray>?>.size, &tabs) ? tabs?.takeUnretainedValue() as? [CTTextTab] : nil
+}
+
+func checkParagraphStyles() {
+    let plain = CTParagraphStyleCreate(nil, 0)
+    check(CFGetTypeID(plain) == CTParagraphStyleGetTypeID() && number(plain, .headIndent) == 0 && number(plain, .lineHeightMultiple) == 0)
+    check(tabs(plain).map { $0.count == 12 && isNear($0.map { CGFloat(CTTextTabGetLocation($0)) }, (1 ... 12).map { CGFloat($0) * 28 }) } ?? false)
+    var alignment = UInt8(0)
+    check(CTParagraphStyleGetValueForSpecifier(plain, .alignment, 1, &alignment) && alignment == CTTextAlignment.natural.rawValue)
+
+    let set = style([(.headIndent, 12.5), (.lineSpacingAdjustment, 3)], alignment: .center)
+    check(number(set, .headIndent) == 12.5 && number(set, .lineSpacingAdjustment) == 3)
+    check(CTParagraphStyleGetValueForSpecifier(set, .alignment, 1, &alignment) && alignment == CTTextAlignment.center.rawValue)
+    check(CFEqual(set, CTParagraphStyleCreateCopy(set)) && !CFEqual(set, plain))
+    // A number may be a Float.
+    var small = Float(7.5)
+    withUnsafePointer(to: &small) { small in
+        var setting = CTParagraphStyleSetting(spec: .tailIndent, valueSize: 4, value: small)
+        check(number(CTParagraphStyleCreate(&setting, 1), .tailIndent) == 7.5)
+    }
+
+    let tab = CTTextTabCreate(.right, 100, nil)
+    check(CTTextTabGetAlignment(tab) == .right && CTTextTabGetLocation(tab) == 100 && CFGetTypeID(tab) == CTTextTabGetTypeID())
+    var array = [tab] as CFArray
+    withUnsafePointer(to: &array) { array in
+        var setting = CTParagraphStyleSetting(spec: .tabStops, valueSize: MemoryLayout<CFArray>.size, value: array)
+        let tabbed = CTParagraphStyleCreate(&setting, 1)
+        check(tabs(tabbed)?.count == 1)
+        // What is after the tab ends at a right one.
+        check(isNear(CTLineGetTypographicBounds(line("a\tb", [kCTParagraphStyleAttributeName: tabbed]), nil, nil, nil), 100))
+    }
+}
+
+func checkRubyAnnotations() {
+    let ruby = CTRubyAnnotationCreateWithAttributes(.center, .auto, .before, "a" as CFString, [:] as CFDictionary)
+    check(CFGetTypeID(ruby) == CTRubyAnnotationGetTypeID() && CTRubyAnnotationGetAlignment(ruby) == .center && CTRubyAnnotationGetOverhang(ruby) == .auto)
+    check(CTRubyAnnotationGetSizeFactor(ruby) == 0.5 && CTRubyAnnotationGetTextForPosition(ruby, .before) as String? == "a" && CTRubyAnnotationGetTextForPosition(ruby, .after) == nil)
+    check(CTRubyAnnotationGetSizeFactor(CTRubyAnnotationCreateWithAttributes(.start, .none, .after, "b" as CFString, [kCTRubyAnnotationSizeFactorAttributeName: 0.25] as CFDictionary)) == 0.25)
+    let copy = CTRubyAnnotationCreateCopy(ruby)
+    check(CTRubyAnnotationGetAlignment(copy) == .center && CTRubyAnnotationGetTextForPosition(copy, .before) as String? == "a")
+}
+
+// MARK: Frames
+
+private let text = "The quick brown fox jumps over the lazy dog.\nPack my box with five dozen liquor jugs, and then some more of them.\n\nEnd"
+private let column = CGPath(rect: CGRect(x: 10, y: 20, width: 200, height: 300), transform: nil)
+
+private func frame(_ string: NSAttributedString, _ path: CGPath = column, _ range: CFRange = CFRange(), _ attributes: [CFString: Any]? = nil) -> CTFrame {
+    CTFramesetterCreateFrame(CTFramesetterCreateWithAttributedString(string), range, path, attributes as CFDictionary?)
+}
+private func lines(_ frame: CTFrame) -> [CTLine] { CTFrameGetLines(frame) as! [CTLine] }
+private func starts(_ frame: CTFrame) -> [Int] { lines(frame).map { CTLineGetStringRange($0).location } }
+private func origins(_ frame: CTFrame) -> [CGPoint] {
+    var origins = [CGPoint](repeating: .zero, count: lines(frame).count)
+    CTFrameGetLineOrigins(frame, CFRange(), &origins)
+    return origins
+}
+
+func checkFrames() {
+    let plain = frame(string(text))
+    check(CFGetTypeID(plain) == CTFrameGetTypeID() && CTFrameGetPath(plain) == column && CTFrameGetFrameAttributes(plain) == nil)
+    check(same(CTFrameGetStringRange(plain), 0, 118) && same(CTFrameGetVisibleStringRange(plain), 0, 118))
+    check(starts(plain) == [0, 20, 40, 45, 67, 90, 108, 114, 115], "\(starts(plain))")
+    check(isNear(origins(plain).map(\.y), (0 ..< 9).map { 281 - CGFloat($0) * 24 }) && origins(plain).allSatisfy { $0.x == 0 }, "\(origins(plain))")
+    var some = [CGPoint](repeating: .zero, count: 3)
+    CTFrameGetLineOrigins(plain, CFRange(location: 1, length: 2), &some)
+    check(isNear(some.map(\.y), [257, 233, 0]))
+
+    // Newer fonts' lines are as tall as they say, in whole points.
+    check(isNear(origins(frame(string(text, [kCTFontAttributeName: font("Times New Roman", 14)]))).map(\.y), (0 ..< 7).map { 288 - CGFloat($0) * 16 }))
+    // What doesn't fit isn't there.
+    let short = frame(string(text), CGPath(rect: CGRect(x: 0, y: 0, width: 200, height: 50), transform: nil))
+    check(starts(short) == [0, 20] && same(CTFrameGetVisibleStringRange(short), 0, 40))
+    check(starts(frame(string(text), column, CFRange(location: 10, length: 40))) == [10, 31, 45] && lines(frame(string(""))).isEmpty)
+
+    // Text goes around a hole, whether it is of the path or of its own, and between a shape's sides.
+    let hole = CGRect(x: 60, y: 200, width: 60, height: 60), holed = CGMutablePath()
+    holed.addRect(CGRect(x: 0, y: 0, width: 200, height: 300))
+    holed.addRect(hole)
+    let around = frame(string(text), holed)
+    check(starts(around) == [0, 20, 26, 35, 40, 45, 50, 57, 62, 67, 90, 108, 114, 115] && isNear(origins(around).prefix(4).map(\.x), [0, 0, 120, 0]))
+    let clipped = frame(string(text), CGPath(rect: CGRect(x: 0, y: 0, width: 200, height: 300), transform: nil), CFRange(),
+                        [kCTFrameClippingPathsAttributeName: [[kCTFramePathClippingPathAttributeName: CGPath(rect: hole, transform: nil)]]])
+    check(starts(clipped) == starts(around))
+    check(isNear(origins(frame(string(text), column, CFRange(), [kCTFramePathWidthAttributeName: 10]))[0].y, 276))
+    let round = frame(string(text), CGPath(ellipseIn: CGRect(x: 0, y: 0, width: 220, height: 220), transform: nil))
+    check(starts(round) == [0, 10, 26, 45, 67, 90, 108, 114] && isNear(origins(round)[0].x, 41.526), "\(origins(round)[0])")
+
+    checkFramedParagraphs()
+    checkVerticalFrames()
+    checkSuggestedSizes()
+}
+
+private func checkFramedParagraphs() {
+    func framed(_ numbers: [(CTParagraphStyleSpecifier, CGFloat)], alignment: CTTextAlignment = .natural, breaking: CTLineBreakMode = .byWordWrapping) -> CTFrame {
+        frame(string(text, [kCTParagraphStyleAttributeName: style(numbers, alignment: alignment, breaking: breaking)]))
+    }
+    check(isNear(origins(framed([], alignment: .right)).prefix(3).map(\.x), [21.025, 27.705, 161.074]))
+    check(isNear(origins(framed([], alignment: .center)).prefix(3).map(\.x), [10.513, 13.853, 80.537]))
+    check(starts(framed([], breaking: .byCharWrapping)).prefix(3) == [0, 21, 42] && starts(framed([], breaking: .byTruncatingTail)) == [0, 45, 114, 115])
+    let indented = framed([(.firstLineHeadIndent, 20), (.headIndent, 10), (.tailIndent, -15)])
+    check(starts(indented) == [0, 16, 35, 45, 62, 80, 95, 108, 114, 115] && isNear(origins(indented).prefix(4).map(\.x), [20, 10, 10, 20]))
+    check(isNear(origins(framed([(.lineSpacingAdjustment, 5), (.paragraphSpacing, 7), (.paragraphSpacingBefore, 3)])).map(\.y), [281, 252, 223, 184, 155, 126, 97, 58, 19]))
+    check(isNear(origins(framed([(.lineHeightMultiple, 1.5)])).prefix(2).map(\.y), [269, 233]))
+    // Its own height is a line's, too.
+    let tall = framed([(.minimumLineHeight, 40)])
+    var ascent = CGFloat(0), descent = CGFloat(0)
+    CTLineGetTypographicBounds(lines(tall)[0], &ascent, &descent, nil)
+    check(isNear(origins(tall).prefix(2).map(\.y), [273, 233]) && isNear(ascent, 27) && isNear(descent, 13), "\(ascent) \(descent)")
+}
+
+private func checkVerticalFrames() {
+    let left = frame(string(text), column, CFRange(), [kCTFrameProgressionAttributeName: CTFrameProgression.rightToLeft.rawValue])
+    check(starts(left) == [0, 31, 45, 73, 105, 114, 115] && isNear(origins(left).prefix(2).map(\.x), [181, 157]) && origins(left)[0].y == 300)
+    let right = frame(string(text), column, CFRange(), [kCTFrameProgressionAttributeName: CTFrameProgression.leftToRight.rawValue])
+    check(isNear(origins(right).prefix(2).map(\.x), [5, 29]))
+    // Its lines run down.
+    let bitmap = Bitmap()
+    CTFrameDraw(frame(string("HHH"), CGPath(rect: CGRect(x: 0, y: 0, width: 60, height: 60), transform: nil), CFRange(), [kCTFrameProgressionAttributeName: 1]), bitmap.context)
+    check(bitmap.box().map { $0.y.upperBound - $0.y.lowerBound > 35 && $0.x.upperBound - $0.x.lowerBound < 20 } ?? false, "\(String(describing: bitmap.box()))")
+}
+
+private func checkSuggestedSizes() {
+    let framesetter = CTFramesetterCreateWithAttributedString(string(text)), none = CGFloat.greatestFiniteMagnitude
+    var fit = CFRange()
+    func size(_ width: CGFloat, _ height: CGFloat) -> [CGFloat] {
+        let size = CTFramesetterSuggestFrameSizeWithConstraints(framesetter, CFRange(), nil, CGSize(width: width, height: height), &fit)
+        return [size.width, size.height]
+    }
+    check(isNear(size(200, none), [195.693, 216]) && same(fit, 0, 118))
+    check(isNear(size(none, none), [621.416, 96]) && isNear(size(0, 0), [621.416, 96]))
+    check(isNear(size(200, 50), [178.975, 48]) && same(fit, 0, 40))
+    let typesetter = CTFramesetterGetTypesetter(framesetter)
+    check(CFGetTypeID(framesetter) == CTFramesetterGetTypeID() && CFGetTypeID(typesetter) == CTTypesetterGetTypeID())
+    check(starts(CTFramesetterCreateFrame(CTFramesetterCreateWithTypesetter(typesetter), CFRange(), column, nil)).count == 9)
+}
