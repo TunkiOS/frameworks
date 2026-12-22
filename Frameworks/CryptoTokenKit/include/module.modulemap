@@ -1,0 +1,5 @@
+module CryptoTokenKit {
+    umbrella header "CryptoTokenKit/CryptoTokenKit.h"
+    export *
+    module * { export * }
+}
