@@ -29,6 +29,11 @@ __attribute__((visibility("default"))) API_AVAILABLE(macos(10.10))
 @property (readonly, nonatomic, nullable) NSArray<NSValue *> *transforms API_AVAILABLE(ios(9.0), macos(10.11));
 @end
 
+// The names these had before.
+#define SCNPhysicsShapeOptionType SCNPhysicsShapeTypeKey
+#define SCNPhysicsShapeOptionKeepAsCompound SCNPhysicsShapeKeepAsCompoundKey
+#define SCNPhysicsShapeOptionScale SCNPhysicsShapeScaleKey
+
 #ifdef __cplusplus
 }
 #endif
