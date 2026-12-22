@@ -85,4 +85,29 @@ extern void NSCountWindows(NSInteger *count) API_UNAVAILABLE(macCatalyst);
 /// Stores the numbers of the application's windows on screen, front to back, at most size of them.
 extern void NSWindowList(NSInteger size, NSInteger list[]) API_UNAVAILABLE(macCatalyst);
 
+/// Draws one point strips along the edges in turn, each in its color, and answers the rectangle left inside.
+extern NSRect NSDrawColorTiledRects(NSRect boundsRect, NSRect clipRect, const NSRectEdge *sides, NSColor * _Nonnull __autoreleasing * _Nonnull colors, NSInteger count) API_UNAVAILABLE(macCatalyst);
+/// Draws the two-ring border of a raised button and fills its face light gray.
+extern void NSDrawButton(NSRect rect, NSRect clipRect) API_UNAVAILABLE(macCatalyst);
+/// Draws the two-ring border of a sunken white field and fills it white.
+extern void NSDrawWhiteBezel(NSRect rect, NSRect clipRect) API_UNAVAILABLE(macCatalyst);
+/// Draws the two-ring border of a sunken dark field and fills it light gray.
+extern void NSDrawDarkBezel(NSRect rect, NSRect clipRect) API_UNAVAILABLE(macCatalyst);
+/// Frames the rectangle with a one pixel border of alternating black and white pixels.
+extern void NSDottedFrameRect(NSRect rect) API_UNAVAILABLE(macCatalyst);
+/// Leaves the rectangle as it is: highlighting by inverting is not done any more.
+extern void NSHighlightRect(NSRect rect) API_UNAVAILABLE(macCatalyst);
+/// The color of the pixel under the point in the current context, nil when there is no bitmap to read.
+extern NSColor * _Nullable NSReadPixel(NSPoint passedPoint) API_UNAVAILABLE(macCatalyst);
+/// Draws raw samples, described the way a bitmap image representation describes them, into the rectangle.
+extern void NSDrawBitmap(NSRect rect, NSInteger width, NSInteger height, NSInteger bps, NSInteger spp, NSInteger bpp, NSInteger bpr, BOOL isPlanar, BOOL hasAlpha, NSColorSpaceName colorSpaceName, const unsigned char *const _Nullable data[5]) API_UNAVAILABLE(macCatalyst);
+/// Copies pixels between graphics states; there are no numbered graphics states, so it does nothing.
+extern void NSCopyBits(NSInteger srcGState, NSRect srcRect, NSPoint destPoint) API_UNAVAILABLE(macCatalyst);
+/// The window server's memory use, which is not reported: answers -1 with zero sizes and an empty dump.
+extern NSInteger NSGetWindowServerMemory(NSInteger context, NSInteger *virtualMemory, NSInteger *windowBackingMemory, NSString * _Nonnull __autoreleasing * _Nonnull windowDumpString) API_UNAVAILABLE(macCatalyst);
+/// Stores how many windows are on screen; the context is not used.
+extern void NSCountWindowsForContext(NSInteger context, NSInteger *count) API_UNAVAILABLE(macCatalyst);
+/// Stores the numbers of the windows on screen, front to back, at most size of them; the context is not used.
+extern void NSWindowListForContext(NSInteger context, NSInteger size, NSInteger list[_Nonnull]) API_UNAVAILABLE(macCatalyst);
+
 NS_ASSUME_NONNULL_END
