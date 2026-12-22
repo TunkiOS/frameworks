@@ -52,6 +52,12 @@ API_AVAILABLE(ios(10.0), macos(10.9), tvos(10.0)) API_UNAVAILABLE(watchos)
 - (nullable NSURL *)writeImage:(nonnull NSImage *)image withSceneDocumentURL:(nonnull NSURL *)documentURL originalImageURL:(nullable NSURL *)originalImageURL API_AVAILABLE(macos(10.9), ios(10.0), tvos(10.0)) API_UNAVAILABLE(watchos);
 @end
 
+// The names these had before.
+#define SCNSceneAttributeStartTime SCNSceneStartTimeAttributeKey
+#define SCNSceneAttributeEndTime SCNSceneEndTimeAttributeKey
+#define SCNSceneAttributeFrameRate SCNSceneFrameRateAttributeKey
+#define SCNSceneAttributeUpAxis SCNSceneUpAxisAttributeKey
+
 #ifdef __cplusplus
 }
 #endif
