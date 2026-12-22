@@ -46,35 +46,14 @@ UInt32 GetCurrentEventButtonState(void) { HIToolboxPlaceholder(__func__); }
 UInt32 GetCurrentEventKeyModifiers(void) { HIToolboxPlaceholder(__func__); }
 UInt32 GetCurrentKeyModifiers(void) { HIToolboxPlaceholder(__func__); }
 void GetKeys(KeyMap theKeys) { HIToolboxPlaceholder(__func__); }
-OSStatus GetMenuTrackingData(MenuRef theMenu, MenuTrackingData *outData) { return unimplemented; }
 OptionBits GetSymbolicHotKeyMode(void) { HIToolboxPlaceholder(__func__); }
 void GetSystemUIMode(SystemUIMode *outMode, SystemUIOptions *outOptions) { HIToolboxPlaceholder(__func__); }
 OSStatus GetThemeMenuItemExtra(ThemeMenuItemType inItemType, SInt16 *outHeight, SInt16 *outWidth) { return unimplemented; }
 OSStatus GetThemeMenuSeparatorHeight(SInt16 *outHeight) { return unimplemented; }
 OSStatus GetThemeMenuTitleExtra(SInt16 *outWidth, Boolean inIsSquished) { return unimplemented; }
 OSStatus GetThemeMetric(ThemeMetric inMetric, SInt32 *outMetric) { return unimplemented; }
-void HIDictionaryWindowShow(DCSDictionaryRef dictionary, CFTypeRef textString, CFRange selectionRange, CTFontRef textFont, CGPoint textOrigin, Boolean verticalText, const CGAffineTransform *viewTransform) { HIToolboxPlaceholder(__func__); }
 HIPoint *HIGetMousePosition(HICoordinateSpace inSpace, void *inObject, HIPoint *outPoint) { HIToolboxPlaceholder(__func__); }
 OSStatus HIMouseTrackingGetParameters(OSType inSelector, EventTime *outTime, HISize *outDistance) { return unimplemented; }
-OSStatus HIObjectAddDelegate(HIObjectRef inObject, HIObjectRef inDelegate, HIDelegatePosition inPosition) { return unimplemented; }
-CFStringRef HIObjectCopyClassID(HIObjectRef inObject) { HIToolboxPlaceholder(__func__); }
-OSStatus HIObjectCopyDelegates(HIObjectRef inObject, CFDictionaryRef *outDelegates) { return unimplemented; }
-OSStatus HIObjectCreate(CFStringRef inClassID, EventRef inConstructData, HIObjectRef *outObject) { return unimplemented; }
-OSStatus HIObjectCreateFromBundle(CFBundleRef inBundle, HIObjectRef *outObject) { return unimplemented; }
-void *HIObjectDynamicCast(HIObjectRef inObject, CFStringRef inClassID) { HIToolboxPlaceholder(__func__); }
-HIObjectRef HIObjectFromEventTarget(EventTargetRef inTarget) { HIToolboxPlaceholder(__func__); }
-HIObjectRef HIObjectGetEventHandlerObject(EventHandlerCallRef inRef) { HIToolboxPlaceholder(__func__); }
-EventTargetRef HIObjectGetEventTarget(HIObjectRef inObject) { HIToolboxPlaceholder(__func__); }
-Boolean HIObjectIsArchivingIgnored(HIObjectRef inObject) { HIToolboxPlaceholder(__func__); }
-Boolean HIObjectIsOfClass(HIObjectRef inObject, CFStringRef inObjectClassID) { HIToolboxPlaceholder(__func__); }
-void HIObjectPrintDebugInfo(HIObjectRef inObject) { HIToolboxPlaceholder(__func__); }
-OSStatus HIObjectRegisterSubclass(CFStringRef inClassID, CFStringRef inBaseClassID, OptionBits inOptions, EventHandlerUPP inConstructProc, ItemCount inNumEvents, const EventTypeSpec *inEventList, void *inConstructData, HIObjectClassRef *outClassRef) { return unimplemented; }
-OSStatus HIObjectRemoveDelegate(HIObjectRef inObject, HIObjectRef inDelegate, HIDelegatePosition inPosition) { return unimplemented; }
-OSStatus HIObjectUnregisterClass(HIObjectClassRef inClassRef) { return unimplemented; }
-void HIPointConvert(HIPoint *ioPoint, HICoordinateSpace inSourceSpace, void *inSourceObject, HICoordinateSpace inDestinationSpace, void *inDestinationObject) { HIToolboxPlaceholder(__func__); }
-void HIRectConvert(HIRect *ioRect, HICoordinateSpace inSourceSpace, void *inSourceObject, HICoordinateSpace inDestinationSpace, void *inDestinationObject) { HIToolboxPlaceholder(__func__); }
-OSStatus HISearchWindowShow(CFStringRef inSearchString, OptionBits inFlags) { return unimplemented; }
-void HISizeConvert(HISize *ioSize, HICoordinateSpace inSourceSpace, void *inSourceObject, HICoordinateSpace inDestinationSpace, void *inDestinationObject) { HIToolboxPlaceholder(__func__); }
 OSStatus HIThemeApplyBackground(const HIRect *inBounds, const HIThemeBackgroundDrawInfo *inDrawInfo, CGContextRef inContext, HIThemeOrientation inOrientation) { return unimplemented; }
 OSStatus HIThemeBeginFocus(CGContextRef inContext, HIThemeFocusRing inRing, void *inReserved) { return unimplemented; }
 OSStatus HIThemeBrushCreateCGColor(ThemeBrush inBrush, CGColorRef *outColor) { return unimplemented; }
