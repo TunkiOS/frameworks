@@ -7,57 +7,58 @@ NS_ASSUME_NONNULL_BEGIN
 @class CIFilter;
 #endif
 
-/// The side a scene transition moves toward.
+/// The way the scenes move in a sliding transition.
 typedef NS_ENUM(NSInteger, SKTransitionDirection) {
-    /// Toward the top of the view.
+    /// Upward, toward the top of the view.
     SKTransitionDirectionUp,
-    /// Toward the bottom of the view.
+    /// Downward, toward the bottom of the view.
     SKTransitionDirectionDown,
-    /// Toward the right edge of the view.
+    /// Rightward, toward the right edge of the view.
     SKTransitionDirectionRight,
-    /// Toward the left edge of the view.
+    /// Leftward, toward the left edge of the view.
     SKTransitionDirectionLeft
 } API_AVAILABLE(macos(10.9), ios(7.0));
 
-/// How a view replaces its presented scene with another one.
+/// An animated change from one scene to the next, passed to a view's `presentScene:transition:`.
+/// See https://developer.apple.com/documentation/spritekit/sktransition
 SK_EXPORT
 @interface SKTransition : NSObject <NSCopying>
 
-/// Blends the outgoing scene into the incoming one.
+/// The old scene fades out while the new one fades in on top of it, over the duration in seconds.
 + (SKTransition *)crossFadeWithDuration:(NSTimeInterval)sec;
-/// Fades the outgoing scene to black, then shows the incoming one.
+/// The old scene fades to black, then the new one fades in from black.
 + (SKTransition *)fadeWithDuration:(NSTimeInterval)sec;
-/// Fades the outgoing scene to a color, then shows the incoming one.
+/// Like `fadeWithDuration:`, through the given color instead of black.
 + (SKTransition *)fadeWithColor:(SKColor *)color duration:(NSTimeInterval)sec;
-/// Turns the view around a vertical axis to show the incoming scene.
+/// The view turns over about its vertical axis, showing the new scene on its back.
 + (SKTransition *)flipHorizontalWithDuration:(NSTimeInterval)sec;
-/// Turns the view around a horizontal axis to show the incoming scene.
+/// The view turns over about its horizontal axis, showing the new scene on its back.
 + (SKTransition *)flipVerticalWithDuration:(NSTimeInterval)sec;
-/// Slides the outgoing scene away to uncover the incoming one.
+/// The old scene slides off in the direction, uncovering the new one lying still beneath it.
 + (SKTransition *)revealWithDirection:(SKTransitionDirection)direction duration:(NSTimeInterval)sec;
-/// Slides the incoming scene over the outgoing one.
+/// The new scene slides in, moving in the direction, and covers the old one, which stays still.
 + (SKTransition *)moveInWithDirection:(SKTransitionDirection)direction duration:(NSTimeInterval)sec;
-/// Pushes the outgoing scene off as the incoming one slides in.
+/// Both scenes slide together in the direction, the new one pushing the old one out of view.
 + (SKTransition *)pushWithDirection:(SKTransitionDirection)direction duration:(NSTimeInterval)sec;
-/// Opens two doors, left and right, onto the incoming scene.
+/// The old scene splits down the middle and its halves slide apart sideways, uncovering the new one.
 + (SKTransition *)doorsOpenHorizontalWithDuration:(NSTimeInterval)sec;
-/// Opens two doors, top and bottom, onto the incoming scene.
+/// The old scene splits across the middle and its halves slide apart up and down, uncovering the new one.
 + (SKTransition *)doorsOpenVerticalWithDuration:(NSTimeInterval)sec;
-/// Closes two doors, left and right, over the outgoing scene.
+/// Two halves of the new scene slide in from the left and right edges and meet in the middle over the old one.
 + (SKTransition *)doorsCloseHorizontalWithDuration:(NSTimeInterval)sec;
-/// Closes two doors, top and bottom, over the outgoing scene.
+/// Two halves of the new scene slide in from the top and bottom edges and meet in the middle over the old one.
 + (SKTransition *)doorsCloseVerticalWithDuration:(NSTimeInterval)sec;
-/// Opens doors onto the incoming scene as it grows toward the viewer.
+/// The old scene opens like a pair of doors swinging away while the new scene comes forward from behind them.
 + (SKTransition *)doorwayWithDuration:(NSTimeInterval)sec;
 
 #if __has_include(<CoreImage/CIFilter.h>)
-/// Uses a Core Image transition filter taking an input and a target image.
+/// A transition drawn by a Core Image transition filter. Ours keeps the filter but cross-fades instead, as the engine has no Core Image.
 + (SKTransition *)transitionWithCIFilter:(CIFilter *)filter duration:(NSTimeInterval)sec;
 #endif
 
-/// Whether the incoming scene is paused while the transition runs. The default is YES.
+/// Whether the new scene stays frozen until the transition ends; YES by default.
 @property (nonatomic) BOOL pausesIncomingScene;
-/// Whether the outgoing scene is paused while the transition runs. The default is YES.
+/// Whether the old scene freezes as the transition starts; YES by default.
 @property (nonatomic) BOOL pausesOutgoingScene;
 
 @end

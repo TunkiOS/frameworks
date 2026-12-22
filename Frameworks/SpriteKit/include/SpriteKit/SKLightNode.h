@@ -2,19 +2,20 @@
 #import <SpriteKit/SKSpriteNode.h>
 #import <SpriteKit/SpriteKitBase.h>
 NS_ASSUME_NONNULL_BEGIN
-/// A node that lights sprites whose lighting mask matches its category mask.
+/// A point light in the scene. It lights, and casts shadows from, the sprites whose masks share a bit with its category mask.
+/// See https://developer.apple.com/documentation/spritekit/sklightnode
 SK_EXPORT API_AVAILABLE(ios(8.0), tvos(9.0), watchos(1.0), macos(10.10)) @interface SKLightNode : SKNode
-/// Whether the light currently illuminates sprites.
+/// Whether the light takes part in drawing. A disabled light lights nothing and casts no shadows.
 @property (nonatomic, getter = isEnabled) BOOL enabled;
-/// The color of the light itself.
+/// The color the light shines with; white by default.
 @property (nonatomic) SKColor *lightColor;
-/// The color of ambient light applied to all lit sprites, regardless of distance.
+/// A color added evenly to every sprite the light affects, however far away it is; opaque black (none) by default.
 @property (nonatomic) SKColor *ambientColor;
-/// The color used to draw shadows cast by sprites.
+/// The color laid over areas in a shadow cast from this light; half-transparent black by default.
 @property (nonatomic) SKColor *shadowColor;
-/// How quickly the light's intensity decreases with distance.
+/// The exponent of the light's fall-off with distance: larger values make it fade faster. 1 by default.
 @property (nonatomic) CGFloat falloff;
-/// Category mask matched against sprites' lighting, shadow-casting and shadowed masks.
+/// The bits that select which sprites this light affects, through their lighting, shadow-casting and shadowed masks; 1 by default.
 @property (nonatomic) uint32_t categoryBitMask;
 @end
 NS_ASSUME_NONNULL_END

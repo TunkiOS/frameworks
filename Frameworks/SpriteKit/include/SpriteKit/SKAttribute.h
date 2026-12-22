@@ -2,59 +2,61 @@
 #import <SpriteKit/SpriteKitBase.h>
 #import <simd/simd.h>
 NS_ASSUME_NONNULL_BEGIN
-/// The data type of a shader attribute.
+/// The kind of value a shader attribute holds. Ours reads the half-precision kinds as full 32-bit floats.
 typedef NS_ENUM(NSInteger, SKAttributeType) {
-    /// No type; the attribute is invalid.
+    /// No kind; a shader cannot read an attribute of this type.
     SKAttributeTypeNone                 =    0,
-    /// A single 32-bit float.
+    /// One `float`.
     SKAttributeTypeFloat                =    1,
-    /// A vector of two 32-bit floats.
+    /// A `vec2` of floats.
     SKAttributeTypeVectorFloat2         =    2,
-    /// A vector of three 32-bit floats.
+    /// A `vec3` of floats.
     SKAttributeTypeVectorFloat3         =    3,
-    /// A vector of four 32-bit floats.
+    /// A `vec4` of floats.
     SKAttributeTypeVectorFloat4         =    4,
-    /// A single 16-bit float.
+    /// One half-precision float.
     SKAttributeTypeHalfFloat            =    5,
-    /// A vector of two 16-bit floats.
+    /// Two half-precision floats.
     SKAttributeTypeVectorHalfFloat2     =    6,
-    /// A vector of three 16-bit floats.
+    /// Three half-precision floats.
     SKAttributeTypeVectorHalfFloat3     =    7,
-    /// A vector of four 16-bit floats.
+    /// Four half-precision floats.
     SKAttributeTypeVectorHalfFloat4     =    8,
 } NS_ENUM_AVAILABLE(10_11, 9_0);
 NS_CLASS_AVAILABLE(10_11, 9_0)
-/// Declares a per-node input that a shader can read, identified by name and type.
+/// The name and kind of a value a shader reads that each node sets for itself, so many nodes can share one shader with different inputs.
+/// See https://developer.apple.com/documentation/spritekit/skattribute
 SK_EXPORT @interface SKAttribute : NSObject <NSSecureCoding>
-/// Creates an attribute declaration with the given name and type.
+/// Class form of `initWithName:type:`.
 + (instancetype)attributeWithName:(NSString*)name type:(SKAttributeType)type;
-/// Initializes an attribute declaration with the given name and type.
+/// Makes an attribute with the name the shader source uses for it and the kind of value it holds.
 - (instancetype)initWithName:(NSString*)name type:(SKAttributeType)type NS_DESIGNATED_INITIALIZER;
-/// The name the shader uses to refer to the attribute.
+/// The name the shader source uses for the attribute.
 @property (readonly, nonatomic) NSString *name;
-/// The data type of the attribute.
+/// The kind of value the attribute holds.
 @property (readonly, nonatomic) SKAttributeType type;
 @end
 NS_CLASS_AVAILABLE(10_11, 9_0)
-/// Holds the value a node supplies for a shader attribute.
+/// The value one node gives a shader attribute: a float or a vector of two to four floats.
+/// See https://developer.apple.com/documentation/spritekit/skattributevalue
 SK_EXPORT @interface SKAttributeValue : NSObject <NSSecureCoding>
-/// Creates a value holding a single float.
+/// A value holding one float.
 + (instancetype)valueWithFloat:(float)value;
-/// Creates a value holding a two-component float vector.
+/// A value holding a two-float vector.
 + (instancetype)valueWithVectorFloat2:(vector_float2)value;
-/// Creates a value holding a three-component float vector.
+/// A value holding a three-float vector.
 + (instancetype)valueWithVectorFloat3:(vector_float3)value;
-/// Creates a value holding a four-component float vector.
+/// A value holding a four-float vector.
 + (instancetype)valueWithVectorFloat4:(vector_float4)value;
-/// Initializes an empty attribute value.
+/// Makes a value that holds nothing yet; a shader sees no value for it until one is set.
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
-/// The value as a single float.
+/// The value's first component. Setting it on an empty value makes it a single float.
 @property (nonatomic) float floatValue;
-/// The value as a two-component float vector.
+/// The value's first two components. Setting it on an empty value makes it a two-float vector.
 @property (nonatomic) vector_float2 vectorFloat2Value;
-/// The value as a three-component float vector.
+/// The value's first three components. Setting it on an empty value makes it a three-float vector.
 @property (nonatomic) vector_float3 vectorFloat3Value;
-/// The value as a four-component float vector.
+/// All four components. Setting it on an empty value makes it a four-float vector.
 @property (nonatomic) vector_float4 vectorFloat4Value;
 @end
 NS_ASSUME_NONNULL_END

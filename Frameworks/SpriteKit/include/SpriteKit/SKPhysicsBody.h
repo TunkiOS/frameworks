@@ -6,89 +6,91 @@
 @class SKTexture;
 @class SKPhysicsJoint;
 NS_ASSUME_NONNULL_BEGIN
-/// Describes the physical shape and properties of a node, which the physics simulation uses to move it and detect contact.
+/// The physical side of a node: a shape with mass and material that the scene's physics world moves under forces and collides with other bodies. Attach it with the node's `physicsBody`.
+/// Lengths are in points, while mass, force and the like use meters at 150 points to the meter.
+/// See https://developer.apple.com/documentation/spritekit/skphysicsbody
 SK_EXPORT @interface SKPhysicsBody : NSObject <NSCopying, NSSecureCoding>
-/// Creates a circular body of the given radius centered on the node's origin.
+/// A solid disc of the radius, centered on the node's origin.
 + (SKPhysicsBody *)bodyWithCircleOfRadius:(CGFloat)r;
-/// Creates a circular body of the given radius centered on the given point in the node's space.
+/// A solid disc of the radius, centered on a point in the node's coordinates.
 + (SKPhysicsBody *)bodyWithCircleOfRadius:(CGFloat)r center:(CGPoint)center;
-/// Creates a rectangular body of the given size centered on the node's origin.
+/// A solid rectangle of the size, centered on the node's origin.
 + (SKPhysicsBody *)bodyWithRectangleOfSize:(CGSize)s;
-/// Creates a rectangular body of the given size centered on the given point in the node's space.
+/// A solid rectangle of the size, centered on a point in the node's coordinates.
 + (SKPhysicsBody *)bodyWithRectangleOfSize:(CGSize)s center:(CGPoint)center;
-/// Creates a solid body from a closed convex polygon path.
+/// A solid polygon from a path that must be convex and wind counterclockwise, in the node's coordinates.
 + (SKPhysicsBody *)bodyWithPolygonFromPath:(CGPathRef)path;
-/// Creates an edge body: a single line segment with no volume that never moves.
+/// An edge: a line segment with no area or mass, which other bodies collide with but which never moves itself.
 + (SKPhysicsBody *)bodyWithEdgeFromPoint:(CGPoint)p1 toPoint:(CGPoint)p2;
-/// Creates an edge body following an open path, which can be concave.
+/// An edge along every segment of a path, left open at its ends; the path may have any shape.
 + (SKPhysicsBody *)bodyWithEdgeChainFromPath:(CGPathRef)path;
-/// Creates an edge body following a path that is treated as closed, which can be concave.
+/// An edge along a path, closed from its end back to its start; the path may have any shape.
 + (SKPhysicsBody *)bodyWithEdgeLoopFromPath:(CGPathRef)path;
-/// Creates an edge body tracing the outline of a rectangle, useful as a boundary.
+/// An edge around a rectangle, such as the border of a scene that keeps bodies inside.
 + (SKPhysicsBody *)bodyWithEdgeLoopFromRect:(CGRect)rect;
-/// Creates a body whose shape follows the opaque pixels of the texture, scaled to the given size.
+/// A solid body outlining the texture's pixels that are not transparent, stretched to the size.
 + (SKPhysicsBody *)bodyWithTexture:(SKTexture*)texture size:(CGSize)size API_AVAILABLE(ios(8.0), tvos(9.0), watchos(1.0), macos(10.10));
-/// Creates a body from a texture using only pixels whose alpha is at least the threshold, scaled to the given size.
+/// Like `bodyWithTexture:size:`, counting only pixels whose alpha is above the threshold, from 0 to 1.
 + (SKPhysicsBody *)bodyWithTexture:(SKTexture*)texture alphaThreshold:(float)alphaThreshold size:(CGSize)size API_AVAILABLE(ios(8.0), tvos(9.0), watchos(1.0), macos(10.10));
-/// Creates one body that combines the shapes of several bodies.
+/// One body whose shape is all the given bodies' shapes together, each where it was defined.
 + (SKPhysicsBody *)bodyWithBodies:(NSArray<SKPhysicsBody*> *)bodies;
-/// Whether the simulation moves this body in response to forces and collisions.
+/// Whether the simulation moves the body. A body that is not dynamic stays where its node puts it and other bodies bounce off it. Edge bodies report YES but never move, as the system's do.
 @property (nonatomic, getter = isDynamic) BOOL dynamic;
-/// Whether collisions are checked more carefully, to stop small fast-moving bodies from passing through others.
+/// Whether the body's collisions are found along its whole path through a step, so a small fast body cannot pass through a thin one. Costs more time.
 @property (nonatomic) BOOL usesPreciseCollisionDetection;
-/// Whether forces and collisions can make the body rotate.
+/// Whether forces and collisions can turn the body; YES by default.
 @property (nonatomic) BOOL allowsRotation;
-/// Whether the body is fixed to its parent node at the node's position, while still being free to rotate.
+/// Whether the node is held at its place on its parent, as if by a pin: it may still turn unless `allowsRotation` is NO.
 @property (nonatomic) BOOL pinned API_AVAILABLE(ios(8.0), tvos(9.0), watchos(1.0), macos(10.10));
-/// Whether the body has come to rest and is not currently being moved by the simulation.
+/// Whether the body has settled and the simulation has stopped moving it until something disturbs it. Setting it puts the body to sleep or wakes it.
 @property (nonatomic, getter = isResting) BOOL resting;
-/// How much the body resists sliding against other bodies, from 0 (none) to 1.
+/// How rough the body's surface is: 0 slides freely, larger values grip. 0.2 by default.
 @property (nonatomic) CGFloat friction;
-/// The electric charge of the body, used by electric and magnetic fields.
+/// The body's electric charge, which electric and magnetic fields act on; 0 by default.
 @property (nonatomic) CGFloat charge API_AVAILABLE(ios(8.0), tvos(9.0), watchos(1.0), macos(10.10));
-/// How much energy is kept in a collision, from 0 (no bounce) to 1.
+/// How bouncy the body is: 0 loses all speed in a collision, 1 keeps it. 0.2 by default.
 @property (nonatomic) CGFloat restitution;
-/// Resistance that gradually slows the body's linear motion, from 0 to 1.
+/// How quickly the body's movement slows by itself, like air resistance; 0.1 by default.
 @property (nonatomic, assign) CGFloat linearDamping;
-/// Resistance that gradually slows the body's rotation, from 0 to 1.
+/// How quickly the body's spin slows by itself; 0.1 by default.
 @property (nonatomic, assign) CGFloat angularDamping;
-/// The mass per unit area of the body. Changing it recalculates the mass.
+/// The body's mass per area, in kilograms per square meter; 1 by default. Setting it changes the mass to match.
 @property (nonatomic) CGFloat density;
-/// The mass of the body. Changing it recalculates the density.
+/// The body's mass, in kilograms. Setting it changes the density to match.
 @property (nonatomic) CGFloat mass;
-/// The area covered by the body's shape.
+/// The area of the body's shape, in square meters.
 @property (nonatomic, readonly) CGFloat area;
-/// Whether the world's gravity acts on the body.
+/// Whether the world's gravity pulls on the body; YES by default. Fields still act either way.
 @property (nonatomic, assign) BOOL affectedByGravity;
-/// Selects which physics fields affect the body: a field applies when its category mask shares a bit with this one.
+/// The fields that act on the body: those whose category mask shares a bit with this mask. All bits are set by default.
 @property (nonatomic, assign) uint32_t fieldBitMask API_AVAILABLE(ios(8.0), tvos(9.0), watchos(1.0), macos(10.10));
-/// A mask of the categories this body belongs to, used to decide which bodies collide or interact with it.
+/// The categories the body belongs to, compared with other bodies' collision and contact masks. All bits are set by default.
 @property (nonatomic, assign) uint32_t categoryBitMask;
-/// A mask of the categories of bodies that this body collides with and bounces off.
+/// The categories of bodies this body bounces off. A collision is one-sided: each body's mask decides whether it is pushed. All bits are set by default.
 @property (nonatomic, assign) uint32_t collisionBitMask;
-/// A mask of the categories of bodies whose contact with this one is reported to the contact delegate.
+/// The categories of bodies whose touching this one is reported to the world's contact delegate; 0 by default, so nothing is reported.
 @property (nonatomic, assign) uint32_t contactTestBitMask;
-/// The joints that currently attach this body to other bodies.
+/// The joints in the world that link this body to others.
 @property (nonatomic, readonly) NSArray<SKPhysicsJoint*> *joints;
-/// The node that owns this body.
+/// The node the body is attached to, or nil.
 @property (nonatomic, readonly, weak, nullable) SKNode *node;
-/// The linear velocity of the body, in points per second.
+/// How fast and in which direction the body is moving, in points per second.
 @property (nonatomic) CGVector velocity;
-/// The rotational velocity of the body, in radians per second.
+/// How fast the body is turning, in radians per second; positive is counterclockwise.
 @property (nonatomic) CGFloat angularVelocity;
-/// Applies a force to the center of the body for the next simulation step.
+/// Pushes on the body's center of mass, in newtons, for the next simulation step only. Call it every frame for a steady push.
 - (void)applyForce:(CGVector)force;
-/// Applies a force at a point in the scene for the next simulation step, which may also produce rotation.
+/// Pushes on the body at a point in scene coordinates for the next step; away from the center of mass it also turns the body.
 - (void)applyForce:(CGVector)force atPoint:(CGPoint)point;
-/// Applies a rotational force to the body for the next simulation step.
+/// Twists the body, in newton-meters, for the next simulation step only.
 - (void)applyTorque:(CGFloat)torque;
-/// Applies an instantaneous change of momentum to the center of the body.
+/// Changes the body's momentum at once, in newton-seconds, as a kick through its center of mass.
 - (void)applyImpulse:(CGVector)impulse;
-/// Applies an instantaneous change of momentum at a point in the scene, which may also produce rotation.
+/// Kicks the body at a point in scene coordinates; away from the center of mass it also changes the spin.
 - (void)applyImpulse:(CGVector)impulse atPoint:(CGPoint)point;
-/// Applies an instantaneous change of angular momentum to the body.
+/// Changes the body's spin at once, in newton-meter-seconds.
 - (void)applyAngularImpulse:(CGFloat)impulse;
-/// Returns the bodies currently touching this one.
+/// The bodies touching this one now.
 - (NSArray<SKPhysicsBody*> *)allContactedBodies;
 @end
 NS_ASSUME_NONNULL_END

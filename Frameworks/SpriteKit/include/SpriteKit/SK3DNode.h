@@ -6,33 +6,35 @@
 @class SCNHitTestResult;
 NS_ASSUME_NONNULL_BEGIN
 NS_CLASS_AVAILABLE(10_10, 8_0)
-/// A node that draws a SceneKit scene as part of a SpriteKit scene.
+/// A node that shows a picture of a SceneKit scene, redrawn every frame, inside the SpriteKit scene.
+/// Ours finds SceneKit at run time, so it draws only once the program has loaded SceneKit and a Metal device exists; otherwise it stays blank.
+/// See https://developer.apple.com/documentation/spritekit/sk3dnode
 SK_EXPORT @interface SK3DNode : SKNode
-/// Initializes the node with the size of the area in which the 3D scene is drawn.
+/// Makes a node whose picture of the 3D scene has this size, in points.
 - (instancetype)initWithViewportSize:(CGSize)viewportSize NS_DESIGNATED_INITIALIZER;
-/// Initializes the node from an archive.
+/// Restores a node from an archive, with a 1 by 1 point viewport.
 - (nullable instancetype)initWithCoder:(NSCoder *)aDecoder NS_DESIGNATED_INITIALIZER;
-/// Creates a node with the given viewport size.
+/// Class form of `initWithViewportSize:`.
 + (instancetype)nodeWithViewportSize:(CGSize)viewportSize;
-/// The size, in points, of the area in which the 3D scene is drawn.
+/// The size of the node's picture of the 3D scene, in points.
 @property CGSize viewportSize;
-/// The SceneKit scene the node displays.
+/// The SceneKit scene the node shows; nil leaves the node blank.
 @property (nonatomic, retain, nullable) SCNScene *scnScene;
-/// The time, in seconds, used to evaluate the scene's animations.
+/// The scene time, in seconds, at which the 3D scene's animations are evaluated.
 @property(nonatomic) NSTimeInterval sceneTime;
-/// Returns the 3D scene objects found at a point in the node's 2D coordinate space.
+/// The 3D objects under a point, nearest first. The point is in the picture's pixels with the origin at the bottom left; the options are SceneKit's hit-test options.
 - (NSArray<SCNHitTestResult *> *)hitTest:(CGPoint)point options:(nullable NSDictionary<NSString *, id> *)options;
-/// Converts a point in the 3D scene to viewport coordinates.
+/// Maps a point in the 3D scene to the picture: x and y in pixels from the bottom left, z the depth.
 - (vector_float3)projectPoint:(vector_float3)point;
-/// Converts a point in viewport coordinates, with depth, to the 3D scene.
+/// Maps a picture point with a depth back into the 3D scene; the reverse of `projectPoint:`.
 - (vector_float3)unprojectPoint:(vector_float3)point;
-/// Whether the scene's animations advance automatically.
+/// Whether `sceneTime` moves forward on its own as frames are drawn.
 @property(getter=isPlaying) BOOL playing;
-/// Whether the scene's animations restart when they reach the end.
+/// Whether `sceneTime` wraps back to the start when it passes the scene's end time. A scene with no end time never wraps.
 @property(nonatomic) BOOL loops;
-/// The camera node used to view the scene.
+/// The node whose camera the scene is seen through; nil lets SceneKit choose.
 @property(nonatomic, retain, nullable) SCNNode *pointOfView;
-/// Whether a default light is added when the scene has none.
+/// Whether a light is supplied for a scene that has none of its own. YES for a new node.
 @property(nonatomic) BOOL autoenablesDefaultLighting;
 @end
 NS_ASSUME_NONNULL_END

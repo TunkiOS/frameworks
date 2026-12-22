@@ -1,27 +1,28 @@
 #pragma once
 #import <SpriteKit/SKNode.h>
-/// Accessibility attributes that let assistive technology describe a node.
+/// Accessibility values a program can set on a node so that assistive technology can describe it.
+/// Here the values are stored with the node and read back as set; nothing yet reports nodes to the system's accessibility services.
 @interface SKNode (NSAccessibility)
-/// Whether the node is exposed to assistive technology as an element.
+/// Whether the node should be presented to assistive technology as an element of its own. NO by default.
 @property (nonatomic, getter = isAccessibilityElement) BOOL accessibilityElement;
-/// The role of the node, such as a button or image.
+/// The kind of element the node acts as, such as a button or an image; nil until set.
 @property (nonatomic, nullable, copy) NSString *accessibilityRole;
-/// A localized phrase describing the node's role.
+/// A localized, human-readable name for the node's role; nil until set.
 @property (nonatomic, nullable, copy) NSString *accessibilityRoleDescription;
-/// A more specific refinement of the node's role.
+/// A narrower kind within the role; nil until set.
 @property (nonatomic, nullable, copy) NSString *accessibilitySubrole;
-/// The node's frame in screen coordinates, as reported to assistive technology.
+/// The rectangle the node occupies on screen, as given to assistive technology; zero until set.
 @property (nonatomic) CGRect accessibilityFrame;
-/// The accessibility object that contains this node.
+/// The element that contains this one; held weakly.
 @property (nonatomic, nullable, weak) id accessibilityParent;
-/// The accessibility objects contained in this node.
+/// The elements contained in this one; nil until set.
 @property (nonatomic, nullable, copy) NSArray *accessibilityChildren;
-/// A localized description of what the node does.
+/// A localized hint explaining what the node does; nil until set.
 @property (nonatomic, nullable, copy) NSString *accessibilityHelp;
-/// A localized, concise name for the node.
+/// A short localized name for the node; nil until set.
 @property (nonatomic, nullable, copy) NSString *accessibilityLabel;
-/// Whether the node is enabled for user interaction, as reported to assistive technology.
+/// Whether the element can be used, as told to assistive technology.
 @property (nonatomic, getter = isAccessibilityEnabled) BOOL accessibilityEnabled;
-/// Returns the accessibility element at the given point, or nil.
+/// The element found at a point. Not implemented yet: always returns nil.
 - (nullable id)accessibilityHitTest:(CGPoint)point;
 @end

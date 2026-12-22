@@ -6,64 +6,69 @@
 #if TARGET_OS_IPHONE
 #import <UIKit/UIKit.h>
 NS_ASSUME_NONNULL_BEGIN
-/// A view that renders and animates a scene.
+/// A view that shows a scene and runs it: each frame it updates the scene's actions and physics and draws the result.
+/// Ours draws with a CPU renderer; the options that only tune the system's GPU renderer are stored without effect.
+/// See https://developer.apple.com/documentation/spritekit/skview
 SK_EXPORT @interface SKView : UIView
 #else
 #import <Cocoa/Cocoa.h>
 NS_ASSUME_NONNULL_BEGIN
-/// A view that renders and animates a scene.
+/// A view that shows a scene and runs it: each frame it updates the scene's actions and physics and draws the result.
+/// Ours draws with a CPU renderer; the options that only tune the system's GPU renderer are stored without effect.
+/// See https://developer.apple.com/documentation/spritekit/skview
 SK_EXPORT @interface SKView : NSView <NSSecureCoding>
 #endif
-/// When YES, the scene's simulation and animation are suspended.
+/// Whether the view has stopped running the scene: no updates, actions or physics, and no new frames.
 @property (nonatomic, getter = isPaused) BOOL paused;
-/// Shows the current frame rate as an on-screen overlay.
+/// Whether the frame rate, smoothed over recent frames, is written at the bottom right of the view.
 @property (nonatomic) BOOL showsFPS;
-/// Shows the number of draw passes per frame as an overlay.
+/// Whether the number of draw batches in each frame is written at the bottom right of the view.
 @property (nonatomic) BOOL showsDrawCount;
-/// Shows the number of nodes in the scene as an overlay.
+/// Whether the number of nodes in the scene, the scene included, is written at the bottom right of the view.
 @property (nonatomic) BOOL showsNodeCount;
-/// Shows the number of quads drawn per frame as an overlay.
+/// Whether the number of quads drawn in each frame is written at the bottom right of the view.
 @property (nonatomic) BOOL showsQuadCount API_AVAILABLE(ios(8.0), tvos(9.0), watchos(1.0), macos(10.10));
-/// Draws outlines of physics bodies and joints.
+/// Whether the outlines of physics bodies are drawn over the scene.
 @property (nonatomic) BOOL showsPhysics API_AVAILABLE(ios(8.0), tvos(9.0), watchos(1.0), macos(10.10));
-/// Draws the regions of physics fields.
+/// Whether the areas of physics fields are drawn over the scene; ours is a simplified picture.
 @property (nonatomic) BOOL showsFields API_AVAILABLE(ios(8.0), tvos(9.0), watchos(1.0), macos(10.10));
-/// When YES, the view renders on its own thread rather than in step with the main run loop.
+/// Whether frames may be drawn off the main thread. Stored only: ours always draws on the main thread.
 @property (nonatomic, getter=isAsynchronous) BOOL asynchronous;
-/// Whether the view may be composited with transparent regions showing what is behind it.
+/// Whether parts of the scene that are not opaque let the content behind the view show through. Stored only.
 @property (nonatomic) BOOL allowsTransparency API_AVAILABLE(ios(8.0), tvos(9.0), watchos(1.0), macos(10.10));
-/// When YES, siblings are drawn in an unspecified order rather than child-list order, which lets the renderer batch them.
+/// Whether drawing order comes from z position and tree depth alone, leaving the order among siblings free.
 @property (nonatomic) BOOL ignoresSiblingOrder;
-/// Whether nodes that lie outside the visible area are skipped when drawing.
+/// Whether nodes outside the visible area are left out of drawing; YES by default. Stored only: every node is drawn.
 @property (nonatomic) BOOL shouldCullNonVisibleNodes API_AVAILABLE(ios(8.0), tvos(9.0), watchos(1.0), macos(10.10));
-/// The target number of frames rendered each second.
+/// How many frames a second the view aims to draw; 0 or less means 60.
 @property (nonatomic) NSInteger preferredFramesPerSecond API_AVAILABLE(ios(10.0), tvos(10.0), watchos(3.0), macos(10.12));
-/// When YES, the view does not allocate a depth/stencil buffer.
+/// Whether the view does without a depth and stencil buffer. Stored only: ours draws without one either way.
 @property (nonatomic) BOOL disableDepthStencilBuffer;
-/// Receives a callback to decide whether each frame should be rendered.
+/// An object asked before each frame whether to draw it. Not retained.
 @property (nonatomic, weak, nullable) NSObject<SKViewDelegate> *delegate API_AVAILABLE(ios(10.0), tvos(10.0), watchos(3.0), macos(10.12));
-/// Deprecated: the number of display refreshes between frames.
+/// An older way to set the frame rate, as display refreshes per frame. Stored only.
 @property (nonatomic) NSInteger frameInterval NS_DEPRECATED(10_8, 10_12, 7_0, 10_0);
-/// Deprecated: the target frame rate; use preferredFramesPerSecond.
+/// An older name for the frame rate the view aims for. Stored only; use `preferredFramesPerSecond`.
 @property(nonatomic) float preferredFrameRate NS_DEPRECATED(10_12, 10_12, 10_0, 10_0);
-/// Makes the scene the one displayed by the view, or removes the current scene when nil.
+/// Shows the scene in the view at once, replacing the current one; nil leaves the view empty. The old scene is told it left the view, the new one that it arrived.
 - (void)presentScene:(nullable SKScene *)scene;
-/// Presents a scene using an animated transition from the current one.
+/// Replaces the current scene with another through an animated transition.
 - (void)presentScene:(SKScene *)scene transition:(SKTransition *)transition;
-/// The scene currently shown by the view, or nil.
+/// The scene the view is showing, or nil.
 @property (nonatomic, readonly, nullable) SKScene *scene;
-/// Renders a node and its descendants into a new texture.
+/// Draws a node and everything under it into a new texture the size of its accumulated frame. Nil if nothing can be drawn.
 - (nullable SKTexture *)textureFromNode:(SKNode *)node;
-/// Renders the part of a node tree inside the crop rectangle into a new texture.
+/// Draws a node and everything under it into a new texture holding only the part inside the rectangle, measured from the node's position.
 - (nullable SKTexture *)textureFromNode:(SKNode *)node crop:(CGRect)crop;
-/// Converts a point from view coordinates into the given scene's coordinates.
+/// Maps a point in the view's coordinates to the scene's, taking the scene's scale mode, anchor point and camera into account.
 - (CGPoint)convertPoint:(CGPoint)point toScene:(SKScene *)scene;
-/// Converts a point from the given scene's coordinates into view coordinates.
+/// Maps a point in the scene's coordinates to the view's; the reverse of `convertPoint:toScene:`.
 - (CGPoint)convertPoint:(CGPoint)point fromScene:(SKScene *)scene;
 @end
+/// Methods an object implements to control when a view draws.
 SK_EXPORT API_AVAILABLE(ios(10.0), tvos(10.0), watchos(3.0), macos(10.12)) @protocol SKViewDelegate <NSObject>
 @optional
-/// Asks whether the view should render a frame at the given time in seconds; return NO to skip it.
+/// Called before each frame with its time in seconds; returning NO skips the frame, so the scene is neither updated nor drawn.
 - (BOOL)view:(SKView *)view shouldRenderAtTime:(NSTimeInterval)time;
 @end
 NS_ASSUME_NONNULL_END

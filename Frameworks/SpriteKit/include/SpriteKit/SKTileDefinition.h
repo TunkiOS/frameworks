@@ -2,58 +2,59 @@
 #import <SpriteKit/SKNode.h>
 #import <SpriteKit/SpriteKitBase.h>
 NS_ASSUME_NONNULL_BEGIN
-/// Rotations that can be applied to a tile, in 90 degree steps.
+/// How far a tile's picture is turned when drawn, in quarter turns.
 typedef NS_ENUM(NSUInteger, SKTileDefinitionRotation) {
-    /// No rotation.
+    /// Not turned.
     SKTileDefinitionRotation0 = 0,
-    /// Rotated 90 degrees.
+    /// Turned a quarter turn.
     SKTileDefinitionRotation90,
-    /// Rotated 180 degrees.
+    /// Turned a half turn.
     SKTileDefinitionRotation180,
-    /// Rotated 270 degrees.
+    /// Turned three quarter turns.
     SKTileDefinitionRotation270
 } NS_ENUM_AVAILABLE(10_12, 10_0);
-/// Describes one appearance of a tile: its textures, size and orientation.
+/// One picture a tile map can place in a cell: its texture or animation frames, size, orientation and weight.
+/// See https://developer.apple.com/documentation/spritekit/sktiledefinition
 SK_EXPORT API_AVAILABLE(ios(10.0), tvos(10.0), watchos(3.0), macos(10.12)) @interface SKTileDefinition : NSObject <NSCopying, NSSecureCoding>
-/// Creates a tile definition from one texture, sized to match the texture.
+/// Class form of `initWithTexture:`.
 + (instancetype)tileDefinitionWithTexture:(SKTexture *)texture;
-/// Creates a tile definition from one texture with an explicit size in points.
+/// Class form of `initWithTexture:size:`.
 + (instancetype)tileDefinitionWithTexture:(SKTexture *)texture size:(CGSize)size;
-/// Creates a tile definition from a texture and a matching normal-map texture, with an explicit size.
+/// Class form of `initWithTexture:normalTexture:size:`.
 + (instancetype)tileDefinitionWithTexture:(SKTexture *)texture normalTexture:(SKTexture *)normalTexture size:(CGSize)size;
-/// Creates an animated tile definition that cycles through the textures, spending the given number of seconds on each.
+/// Class form of `initWithTextures:size:timePerFrame:`.
 + (instancetype)tileDefinitionWithTextures:(NSArray<SKTexture *> *)textures size:(CGSize)size timePerFrame:(CGFloat)timePerFrame;
-/// Creates an animated tile definition from parallel arrays of textures and normal-map textures.
+/// Class form of `initWithTextures:normalTextures:size:timePerFrame:`.
 + (instancetype)tileDefinitionWithTextures:(NSArray<SKTexture *> *)textures normalTextures:(NSArray<SKTexture *> *)normalTextures size:(CGSize)size timePerFrame:(CGFloat)timePerFrame;
-/// Initializes a tile definition from one texture, sized to match the texture.
+/// Makes a still tile from one texture, at the texture's size.
 - (instancetype)initWithTexture:(SKTexture *)texture;
-/// Initializes a tile definition from one texture with an explicit size in points.
+/// Makes a still tile from one texture, drawn at the size in points.
 - (instancetype)initWithTexture:(SKTexture *)texture size:(CGSize)size;
-/// Initializes a tile definition from a texture and a matching normal-map texture, with an explicit size.
+/// Makes a still tile from a texture and its normal map, drawn at the size in points.
 - (instancetype)initWithTexture:(SKTexture *)texture normalTexture:(SKTexture *)normalTexture size:(CGSize)size;
-/// Initializes an animated tile definition that cycles through the textures, spending the given number of seconds on each.
+/// Makes an animated tile that shows the textures in turn, each for `timePerFrame` seconds, drawn at the size in points.
 - (instancetype)initWithTextures:(NSArray<SKTexture *>*)textures size:(CGSize)size timePerFrame:(CGFloat)timePerFrame;
-/// Initializes an animated tile definition from parallel arrays of textures and normal-map textures.
+/// Makes an animated tile from frames and their normal maps, each frame shown for `timePerFrame` seconds.
 - (instancetype)initWithTextures:(NSArray<SKTexture *>*)textures normalTextures:(NSArray<SKTexture *> *)normalTextures size:(CGSize)size timePerFrame:(CGFloat)timePerFrame;
-/// The frames drawn for this tile; more than one makes the tile animated.
+/// The tile's frames; with more than one the tile animates through them.
 @property (nonatomic, copy) NSArray<SKTexture *> *textures;
-/// Normal-map textures used for lighting, matching the frames in the texture array.
+/// Normal maps for lighting, one for each frame.
 @property (nonatomic, copy) NSArray<SKTexture *> *normalTextures;
-/// A dictionary for arbitrary data that you attach to the definition.
+/// A dictionary the program can use to keep its own data with the definition.
 @property (nonatomic, retain, nullable) NSMutableDictionary *userData;
-/// An optional name for identifying the definition.
+/// A name for the program's use.
 @property (nonatomic, copy, nullable) NSString *name;
-/// The size of the tile, in points.
+/// The size the tile is drawn at, in points.
 @property (nonatomic) CGSize size;
-/// How long each frame of an animated tile is shown, in seconds.
+/// How long each frame of an animated tile stays up, in seconds.
 @property (nonatomic) CGFloat timePerFrame;
-/// A relative weight used when a tile group picks randomly among several definitions; a higher value makes this one more likely.
+/// How often this definition is picked compared with the others of its rule when a tile group fills a cell; 1 by default.
 @property (nonatomic) NSUInteger placementWeight;
-/// The rotation applied to the tile when drawn.
+/// How far the picture is turned when drawn.
 @property (nonatomic) SKTileDefinitionRotation rotation;
-/// Whether the tile is mirrored top to bottom.
+/// Whether the picture is drawn upside down.
 @property (nonatomic) BOOL flipVertically;
-/// Whether the tile is mirrored left to right.
+/// Whether the picture is drawn mirrored left to right.
 @property (nonatomic) BOOL flipHorizontally;
 @end
 NS_ASSUME_NONNULL_END
