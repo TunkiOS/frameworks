@@ -2,38 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-@interface UIActionSheet : UIView
-@property (nonatomic) NSInteger actionSheetStyle;
-@property (nonatomic) NSInteger cancelButtonIndex;
-@property (nonatomic, weak) id<UIActionSheetDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (nonatomic) NSInteger destructiveButtonIndex;
-@property (nonatomic, readonly) NSInteger firstOtherButtonIndex;
-@property (nonatomic, readonly) NSInteger numberOfButtons;
-@property (copy, nonatomic) NSString *title;
-@property (nonatomic, readonly, getter=isVisible) BOOL visible;
-- (NSInteger)addButtonWithTitle:(id)a0;
-- (id)buttonTitleAtIndex:(NSInteger)a0;
-- (void)dismissWithClickedButtonIndex:(NSInteger)a0 animated:(BOOL)a1;
-- (id)initWithTitle:(id)a0 delegate:(id)a1 cancelButtonTitle:(id)a2 destructiveButtonTitle:(id)a3 otherButtonTitles:(id)a4;
-- (void)showFromBarButtonItem:(id)a0 animated:(BOOL)a1;
-- (void)showFromRect:(CGRect)a0 inView:(id)a1 animated:(BOOL)a2;
-- (void)showFromTabBar:(id)a0;
-- (void)showFromToolbar:(id)a0;
-- (void)showInView:(id)a0;
-@end
-
-@interface UIActivity : NSObject
-@property (class, nonatomic, readonly) NSInteger activityCategory;
-@property (nonatomic, readonly) UIImage *activityImage;
-@property (nonatomic, readonly) NSString *activityTitle;
-@property (nonatomic, readonly) NSString *activityType;
-@property (nonatomic, readonly) UIViewController *activityViewController;
-- (void)activityDidFinish:(BOOL)a0;
-- (BOOL)canPerformWithActivityItems:(id)a0;
-- (void)performActivity;
-- (void)prepareWithActivityItems:(id)a0;
-@end
-
 NS_SWIFT_NAME(UIActivityViewController.CollaborationModeRestriction) @interface UIActivityCollaborationModeRestriction : NSObject <NSCopying, NSSecureCoding>
 @property (copy, nonatomic, readonly) NSString *alertDismissButtonTitle;
 @property (copy, nonatomic, readonly) NSString *alertMessage;
@@ -82,24 +50,12 @@ NS_SWIFT_NAME(UIActivityViewController.CollaborationModeRestriction) @interface 
 - (id)initWithActivityItemsConfiguration:(id)a0;
 @end
 
-@interface UIAlertAction : NSObject <NSCopying, UIAccessibilityIdentification>
-@property (nonatomic, getter=isEnabled) BOOL enabled;
-@property (nonatomic, readonly) NSInteger style;
-@property (nonatomic, readonly) NSString *title;
-+ (id)actionWithTitle:(id)a0 style:(NSInteger)a1 handler:(void (^)(void))a2;
+@interface UIAlertAction (UIKitDeclared) <UIAccessibilityIdentification>
+@property (copy, nonatomic) NSString *accessibilityIdentifier;
 @end
 
-@interface UIAlertController : UIViewController <UISpringLoadedInteractionSupporting>
-@property (nonatomic, readonly) NSArray *actions;
-@property (copy, nonatomic) NSString *message;
-@property (nonatomic, strong) UIAlertAction *preferredAction;
-@property (nonatomic, readonly) NSInteger preferredStyle;
-@property (nonatomic) NSInteger severity;
-@property (nonatomic, readonly) NSArray *textFields;
-@property (copy, nonatomic) NSString *title;
-+ (id)alertControllerWithTitle:(id)a0 message:(id)a1 preferredStyle:(NSInteger)a2;
-- (void)addAction:(id)a0;
-- (void)addTextFieldWithConfigurationHandler:(void (^)(void))a0;
+@interface UIAlertController (UIKitDeclared) <UISpringLoadedInteractionSupporting>
+@property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
 @end
 
 @interface UIAlertView : UIView
@@ -122,67 +78,7 @@ NS_SWIFT_NAME(UIActivityViewController.CollaborationModeRestriction) @interface 
 @end
 
 @interface UIApplication (UIKitDeclared)
-@property (nonatomic, readonly) NSString *alternateIconName;
-@property (nonatomic) NSInteger applicationIconBadgeNumber;
-@property (nonatomic) BOOL applicationSupportsShakeToEdit;
-@property (nonatomic, readonly) NSInteger backgroundRefreshStatus;
-@property (nonatomic, readonly) double backgroundTimeRemaining;
-@property (nonatomic, readonly) NSSet *connectedScenes;
-@property (nonatomic, readonly) UIUserNotificationSettings *currentUserNotificationSettings;
-@property (nonatomic, readonly, getter=isIgnoringInteractionEvents) BOOL ignoringInteractionEvents;
-@property (nonatomic, getter=isNetworkActivityIndicatorVisible) BOOL networkActivityIndicatorVisible;
-@property (nonatomic, readonly) NSSet *openSessions;
-@property (nonatomic, readonly) NSString *preferredContentSizeCategory;
-@property (nonatomic, readonly, getter=isProtectedDataAvailable) BOOL protectedDataAvailable;
-@property (nonatomic, getter=isProximitySensingEnabled) BOOL proximitySensingEnabled;
-@property (nonatomic, readonly, getter=isRegisteredForRemoteNotifications) BOOL registeredForRemoteNotifications;
-@property (copy, nonatomic) NSArray *scheduledLocalNotifications;
-@property (copy, nonatomic) NSArray *shortcutItems;
-@property (nonatomic, readonly) CGRect statusBarFrame;
-@property (nonatomic, readwrite, getter=isStatusBarHidden) BOOL statusBarHidden;
-@property (nonatomic, readwrite) NSInteger statusBarOrientation;
-@property (nonatomic, readonly) double statusBarOrientationAnimationDuration;
-@property (nonatomic, readwrite) NSInteger statusBarStyle;
-@property (nonatomic, readonly) BOOL supportsAlternateIcons;
-@property (nonatomic, readonly) BOOL supportsMultipleScenes;
-@property (nonatomic, readonly) BOOL systemPrefersReducedResourceUsage;
-@property (nonatomic, readonly) NSInteger userInterfaceLayoutDirection;
-+ (void)registerObjectForStateRestoration:(id)a0 restorationIdentifier:(id)a1;
-- (void)activateSceneSessionForRequest:(id)a0 errorHandler:(void (^)(void))a1 NS_REFINED_FOR_SWIFT;
-- (NSUInteger)beginBackgroundTaskWithExpirationHandler:(void (^)(void))a0;
-- (NSUInteger)beginBackgroundTaskWithName:(id)a0 expirationHandler:(void (^)(void))a1;
-- (void)beginIgnoringInteractionEvents;
-- (void)beginReceivingRemoteControlEvents;
-- (void)cancelAllLocalNotifications;
-- (void)cancelLocalNotification:(id)a0 NS_SWIFT_NAME(cancelLocalNotification(_:));
-- (void)clearKeepAliveTimeout;
-- (void)completeStateRestoration;
 - (NSInteger)defaultStatusForCategory:(NSInteger)a0 error:(id *)a1 NS_REFINED_FOR_SWIFT;
-- (NSUInteger)enabledRemoteNotificationTypes;
-- (void)endBackgroundTask:(NSUInteger)a0;
-- (void)endIgnoringInteractionEvents;
-- (void)endReceivingRemoteControlEvents;
-- (void)extendStateRestoration;
-- (void)ignoreSnapshotOnNextApplicationLaunch;
-- (BOOL)openURL:(id)a0 NS_SWIFT_NAME(openURL(_:));
-- (void)presentLocalNotificationNow:(id)a0;
-- (void)registerForRemoteNotificationTypes:(NSUInteger)a0 NS_SWIFT_NAME(registerForRemoteNotifications(matching:));
-- (void)registerForRemoteNotifications;
-- (void)registerUserNotificationSettings:(id)a0 NS_SWIFT_NAME(registerUserNotificationSettings(_:));
-- (void)requestSceneSessionActivation:(id)a0 userActivity:(id)a1 options:(id)a2 errorHandler:(void (^)(void))a3;
-- (void)requestSceneSessionDestruction:(id)a0 options:(id)a1 errorHandler:(void (^)(void))a2;
-- (void)requestSceneSessionRefresh:(id)a0;
-- (void)scheduleLocalNotification:(id)a0;
-- (void)setAlternateIconName:(id)a0 completionHandler:(void (^)(void))a1;
-- (BOOL)setKeepAliveTimeout:(double)a0 handler:(void (^)(void))a1;
-- (void)setMinimumBackgroundFetchInterval:(double)a0;
-- (void)setNewsstandIconImage:(id)a0;
-- (void)setStatusBarHidden:(BOOL)a0 animated:(BOOL)a1;
-- (void)setStatusBarHidden:(BOOL)a0 withAnimation:(NSInteger)a1;
-- (void)setStatusBarOrientation:(NSInteger)a0 animated:(BOOL)a1;
-- (void)setStatusBarStyle:(NSInteger)a0 animated:(BOOL)a1;
-- (NSUInteger)supportedInterfaceOrientationsForWindow:(id)a0;
-- (void)unregisterForRemoteNotifications;
 @end
 
 @interface UIApplicationShortcutIcon : NSObject <NSCopying>
@@ -574,4 +470,21 @@ NS_REFINED_FOR_SWIFT @interface UICollectionLayoutListConfiguration : NSObject <
 - (id)defaultBackgroundConfiguration NS_REFINED_FOR_SWIFT;
 - (void)setNeedsUpdateConfiguration;
 - (void)updateConfigurationUsingState:(id)a0 NS_REFINED_FOR_SWIFT;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UICollectionViewCellRegistration : NSObject
+@property (nonatomic, readonly) Class cellClass;
+@property (nonatomic, readonly) UINib *cellNib;
+@property (nonatomic, readonly) void (^configurationHandler)(void);
++ (id)registrationWithCellClass:(Class)a0 configurationHandler:(void (^)(void))a1;
++ (id)registrationWithCellNib:(id)a0 configurationHandler:(void (^)(void))a1;
+@end
+
+@interface UICollectionViewCompositionalLayout : UICollectionViewLayout
+@property (copy, nonatomic) UICollectionViewCompositionalLayoutConfiguration *configuration;
++ (id)layoutWithListConfiguration:(id)a0 NS_REFINED_FOR_SWIFT;
+- (id)initWithSection:(id)a0;
+- (id)initWithSection:(id)a0 configuration:(id)a1;
+- (id)initWithSectionProvider:(void (^)(void))a0;
+- (id)initWithSectionProvider:(void (^)(void))a0 configuration:(id)a1;
 @end
