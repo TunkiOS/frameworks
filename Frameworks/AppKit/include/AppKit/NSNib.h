@@ -54,6 +54,14 @@ NS_SWIFT_UI_ACTOR
 - (BOOL)instantiateNibWithOwner:(null_unspecified id)owner topLevelObjects:(NSArray * _Null_unspecified * _Null_unspecified)topLevelObjects;
 @end
 
+/// The oldest ways to load a nib: from a URL, which is no longer supported, and with a table of outside objects.
+@interface NSNib (NSDeprecatedURLLoading)
+/// Raises NSInternalInconsistencyException: make the nib from its data, or by name, instead.
+- (null_unspecified id)initWithContentsOfURL:(null_unspecified NSURL *)nibFileURL API_DEPRECATED("", macos(10.0, 10.8)) API_UNAVAILABLE(macCatalyst);
+/// Makes the nib's objects with the table's NSNibOwner as File's Owner, adding the top-level objects to its NSNibTopLevelObjects array when it has one.
+- (BOOL)instantiateNibWithExternalNameTable:(null_unspecified NSDictionary *)externalNameTable API_DEPRECATED("", macos(10.0, 10.8)) API_UNAVAILABLE(macCatalyst);
+@end
+
 /// The older ways to load a nib through a bundle.
 @interface NSBundle (NSNibLoadingDeprecated)
 /// Makes the objects of the nib at the path, the owner and other outside objects coming from the table.
