@@ -38,7 +38,6 @@ void DebugPrintMainEventQueue(void) { HIToolboxPlaceholder(__func__); }
 EventRef FindSpecificEventInQueue(EventQueueRef inQueue, EventComparatorUPP inComparator, void *inCompareData) { HIToolboxPlaceholder(__func__); }
 void FlushEvents(EventMask whichMask, EventMask stopMask) { HIToolboxPlaceholder(__func__); }
 OSStatus FlushSpecificEventsFromQueue(EventQueueRef inQueue, EventComparatorUPP inComparator, void *inCompareData) { return unimplemented; }
-TextEncoding GetApplicationTextEncoding(void) { HIToolboxPlaceholder(__func__); }
 UInt32 GetCurrentButtonState(void) { HIToolboxPlaceholder(__func__); }
 EventRef GetCurrentEvent(void) { HIToolboxPlaceholder(__func__); }
 UInt32 GetCurrentEventButtonState(void) { HIToolboxPlaceholder(__func__); }
@@ -97,10 +96,6 @@ OSStatus ProcessHICommand(const HICommand *inCommand) { return unimplemented; }
 void *PushSymbolicHotKeyMode(OptionBits inOptions) { HIToolboxPlaceholder(__func__); }
 OSStatus RegisterEventHotKey(UInt32 inHotKeyCode, UInt32 inHotKeyModifiers, EventHotKeyID inHotKeyID, EventTargetRef inTarget, OptionBits inOptions, EventHotKeyRef *outRef) { return unimplemented; }
 OSStatus SetSystemUIMode(SystemUIMode inMode, SystemUIOptions inOptions) { return unimplemented; }
-TSMDocumentID TSMGetActiveDocument(void) { HIToolboxPlaceholder(__func__); }
-OSStatus TSMGetDocumentProperty(TSMDocumentID docID, TSMDocumentPropertyTag propertyTag, UInt32 bufferSize, UInt32 *actualSize, void *propertyBuffer) { return unimplemented; }
-OSStatus TSMRemoveDocumentProperty(TSMDocumentID docID, TSMDocumentPropertyTag propertyTag) { return unimplemented; }
-OSStatus TSMSetDocumentProperty(TSMDocumentID docID, TSMDocumentPropertyTag propertyTag, UInt32 propertySize, void *propertyData) { return unimplemented; }
 OSStatus UnregisterEventHotKey(EventHotKeyRef inHotKey) { return unimplemented; }
 
 #if !defined(__APPLE__)
@@ -114,21 +109,5 @@ OSStatus HIThemeGetTabShape(const HIRect *inRect, const HIThemeTabDrawInfo *inDr
 OSStatus HIThemeGetTextDimensions(CFTypeRef inString, CGFloat inWidth, HIThemeTextInfo *inTextInfo, CGFloat *outWidth, CGFloat *outHeight, CGFloat *outBaseline) { return unimplemented; }
 OSStatus HIThemeGetTrackThumbShape(const HIThemeTrackDrawInfo *inDrawInfo, HIShapeRef *outThumbShape) { return unimplemented; }
 OSStatus HIThemeGetWindowShape(const HIRect *inContRect, const HIThemeWindowDrawInfo *inDrawInfo, WindowRegionCode inWinRegion, HIShapeRef *outShape) { return unimplemented; }
-TISInputSourceRef TISCopyCurrentASCIICapableKeyboardInputSource(void) { HIToolboxPlaceholder(__func__); }
-TISInputSourceRef TISCopyCurrentASCIICapableKeyboardLayoutInputSource(void) { HIToolboxPlaceholder(__func__); }
-TISInputSourceRef TISCopyCurrentKeyboardInputSource(void) { HIToolboxPlaceholder(__func__); }
-TISInputSourceRef TISCopyCurrentKeyboardLayoutInputSource(void) { HIToolboxPlaceholder(__func__); }
-TISInputSourceRef TISCopyInputMethodKeyboardLayoutOverride(void) { HIToolboxPlaceholder(__func__); }
-TISInputSourceRef TISCopyInputSourceForLanguage(CFStringRef language) { HIToolboxPlaceholder(__func__); }
-CFArrayRef TISCreateASCIICapableInputSourceList(void) { HIToolboxPlaceholder(__func__); }
-CFArrayRef TISCreateInputSourceList(CFDictionaryRef properties, Boolean includeAllInstalled) { HIToolboxPlaceholder(__func__); }
-OSStatus TISDeselectInputSource(TISInputSourceRef inputSource) { return unimplemented; }
-OSStatus TISDisableInputSource(TISInputSourceRef inputSource) { return unimplemented; }
-OSStatus TISEnableInputSource(TISInputSourceRef inputSource) { return unimplemented; }
-void *TISGetInputSourceProperty(TISInputSourceRef inputSource, CFStringRef propertyKey) { HIToolboxPlaceholder(__func__); }
-CFTypeID TISInputSourceGetTypeID(void) { HIToolboxPlaceholder(__func__); }
-OSStatus TISRegisterInputSource(CFURLRef location) { return unimplemented; }
-OSStatus TISSelectInputSource(TISInputSourceRef inputSource) { return unimplemented; }
-OSStatus TISSetInputMethodKeyboardLayoutOverride(TISInputSourceRef keyboardLayout) { return unimplemented; }
 #endif
 #endif

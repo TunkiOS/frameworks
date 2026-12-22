@@ -45,6 +45,74 @@ int main(void) {
     }
     CFRelease(matches);
     CFRelease(filter);
+
+    // Observed answers of the system's Text Input Sources on macOS 27.0.
+    CFStringRef typeName = CFCopyTypeIDDescription(TISInputSourceGetTypeID());
+    assert(CFEqual(typeName, CFSTR("TSMInputSource")));
+    CFRelease(typeName);
+    assert(CFEqual(kTISPropertyInputSourceIsEnabled, CFSTR("TSMInputSourcePropertyIsEnabled")));
+    assert(CFEqual(kTISPropertyLocalizedName, CFSTR("TSMInputSourcePropertyLocalizedName")));
+    TISInputSourceRef current = TISCopyCurrentKeyboardInputSource();
+    assert(current && CFBooleanGetValue(TISGetInputSourceProperty(current, kTISPropertyInputSourceIsSelected)));
+    assert(TISGetInputSourceProperty(current, CFSTR("NoSuchProperty")) == NULL);
+    assert(TISGetInputSourceProperty(NULL, kTISPropertyInputSourceID) == NULL);
+    assert(TISSelectInputSource(current) == noErr);
+    assert(TISEnableInputSource(current) == noErr);
+    assert(TISDeselectInputSource(current) == paramErr);
+    assert(TISSelectInputSource(NULL) == paramErr);
+    assert(TISEnableInputSource(NULL) == noErr);
+    assert(TISDisableInputSource(NULL) == paramErr);
+    assert(TISDeselectInputSource(NULL) == paramErr);
+    assert(TISSetInputMethodKeyboardLayoutOverride(NULL) == paramErr);
+    assert(TISRegisterInputSource(NULL) == noErr);
+    assert(TISCopyInputSourceForLanguage(NULL) == NULL);
+    assert(TISCopyInputSourceForLanguage(CFSTR("")) == NULL);
+    if (CFEqual(TISGetInputSourceProperty(current, kTISPropertyInputSourceType), kTISTypeKeyboardLayout)) {
+        // A layout is selected, so the override is accepted and dropped.
+        assert(TISSetInputMethodKeyboardLayoutOverride(current) == noErr);
+        assert(TISCopyInputMethodKeyboardLayoutOverride() == NULL);
+    }
+    CFStringRef bogus = CFSTR("NoSuchProperty");
+    filter = CFDictionaryCreate(NULL, (const void **)&bogus, (const void **)&bogus, 1,
+                                &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
+    assert(TISCreateInputSourceList(filter, true) == NULL);
+    CFRelease(filter);
+    CFStringRef languagesKey = kTISPropertyInputSourceLanguages;
+    filter = CFDictionaryCreate(NULL, (const void **)&languagesKey, (const void **)&bogus, 1,
+                                &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
+    CFArrayRef unfiltered = TISCreateInputSourceList(filter, false), enabled = TISCreateInputSourceList(NULL, false);
+    assert(unfiltered && enabled && CFArrayGetCount(unfiltered) == CFArrayGetCount(enabled));
+    CFRelease(unfiltered);
+    CFRelease(enabled);
+    CFRelease(filter);
+    CFRelease(current);
+
+    // The application's default Text Services Manager document.
+    assert(TSMGetActiveDocument() == NULL);
+    UInt8 bytes[8] = { 1, 2, 3, 4, 5, 6, 7, 8 }, out[8] = { 0 };
+    UInt32 size = 0;
+    assert(TSMGetDocumentProperty(NULL, 'tst1', sizeof out, &size, out) == tsmDocPropertyNotFoundErr);
+    assert(TSMSetDocumentProperty(NULL, 'tst1', sizeof bytes, bytes) == noErr);
+    assert(TSMGetDocumentProperty(NULL, 'tst1', 0, &size, NULL) == noErr && size == 8);
+    assert(TSMGetDocumentProperty(NULL, 'tst1', 4, &size, out) == noErr && size == 8 && out[3] == 4 && out[4] == 0);
+    assert(TSMGetDocumentProperty(NULL, 'tst1', 0, NULL, NULL) == paramErr);
+    assert(TSMSetDocumentProperty(NULL, 'tst2', 0, bytes) == noErr);
+    assert(TSMGetDocumentProperty(NULL, 'tst2', sizeof out, &size, out) == noErr && size == 0);
+    assert(TSMSetDocumentProperty(NULL, 'tst1', 4, NULL) == paramErr);
+    assert(TSMRemoveDocumentProperty(NULL, 'tst1') == noErr);
+    assert(TSMRemoveDocumentProperty(NULL, 'tst1') == noErr);
+    assert(TSMGetDocumentProperty(NULL, 'tst1', sizeof out, &size, out) == tsmDocPropertyNotFoundErr);
+    assert(TSMGetDocumentProperty(NULL, kUnicodeDocumentInterfaceType, sizeof out, &size, out) == noErr && size == 4);
+    assert(TSMSetDocumentProperty(NULL, kUnicodeDocumentInterfaceType, 4, bytes) == paramErr);
+    assert(TSMRemoveDocumentProperty(NULL, kUnicodeDocumentInterfaceType) == paramErr);
+    assert(TSMGetDocumentProperty(NULL, kTSMDocumentRefconPropertyTag, sizeof out, &size, out) == noErr && size == sizeof(SRefCon));
+    assert(TSMGetDocumentProperty(NULL, kTSMDocumentUnicodeInputWindowPropertyTag, sizeof out, &size, out) == noErr && size == 4);
+    CFStringRef mode = (CFStringRef)out;
+    size = 99;
+    assert(TSMGetDocumentProperty(NULL, kTSMDocumentInputModePropertyTag, 4, &size, &mode) == paramErr);
+    assert(TSMGetDocumentProperty(NULL, kTSMDocumentInputModePropertyTag, sizeof mode, &size, &mode) == noErr);
+    assert(size == 99 && mode == (CFStringRef)out);
+    printf("application text encoding %u\n", (unsigned)GetApplicationTextEncoding());
     CFRelease(source);
     puts("64-bit Carbon text input sources ABI passed");
     return 0;

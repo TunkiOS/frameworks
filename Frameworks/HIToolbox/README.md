@@ -10,18 +10,37 @@ counts, typed parameter storage, numeric coercion, event timestamps, event
 queues with posting priorities, duplicate rejection and removal, thread-local
 event loops, waiting for events, repeating and one-shot timers with suspend,
 reschedule and removal, Core Foundation run-loop integration, handler registration and dispatch with
-continuations, and secure-input nesting state. It also exposes the public Text Input Sources
-functions and property keys for Graphite’s U.S. keyboard layout, including a
-Unicode layout resource accepted by SDK UCKeyTranslate. The C
+continuations, and secure-input nesting state. It also implements Text Input Sources, with Graphite’s U.S. keyboard layout
+and a Unicode layout resource accepted by SDK UCKeyTranslate. The C
 interfaces use the 64-bit SDK's OSType, ByteCount and ItemCount layouts.
 GraphiteEvents supplies the event values, reference identity, queue ownership
 and secure-input state. HIToolboxPrivate supplies the portable thread loop
 and coercion integration.
 
-The text input source is a retained Core Foundation runtime object with its
-own registered type ID. Its properties come from Graphite’s keyboard layout.
-Additional installed layouts, input methods and desktop selection changes
-remain pending.
+Text Input Sources work on every platform the package builds for. The model
+lives in HIToolboxPrivate: the installed sources, which are enabled, the
+selected keyboard source and any selected palette or ink sources, the order
+keyboard sources were last used in, and the keyboard layout overrides input
+methods set. Selecting, deselecting, enabling and disabling follow the
+documented rules and the system's observed answers (each `QUIRK:` names its
+test). The U.S. layout, from Graphite, is installed, enabled and selected;
+`TISRegisterInputSource` installs, disabled, the input method and modes an
+input method bundle's Info.plist describes. Each source is a Core Foundation
+object of its own registered type (`TSMInputSource`), one per source for the
+life of the process, made in `TextInputSources.c`, which also defines the
+property key constants with the strings the system's hold.
+
+The Text Services Manager's document properties work on the application's
+default document, which a NULL document stands for; a 64-bit program can make
+no documents of its own, so `TSMGetActiveDocument` returns NULL.
+`GetApplicationTextEncoding` gives the Mac encoding of the main bundle's
+localization, else its development region, else the user's first language.
+
+Not implemented: keyboard layouts other than U.S. (Graphite has no other key
+mapping), keyboard layout bundles and `.keylayout` files in
+`TISRegisterInputSource` (accepted with no effect), input source icons, the
+selection and enable-state change notifications, and sharing the selection
+with other processes or the desktop.
 
 The ABI fixture exercises reference lifetimes, copy identity and parameters
 against public Carbon APIs on macOS. Desktop input delivery, the platform's
@@ -48,8 +67,8 @@ and EventTimerSchedule and requires Cacao 0.8.2.
   Carbon Core, ATS and a few others). Each belongs in its own framework's
   headers once those exist.
 - `Sources` holds the implementation: Swift exported with `@c`, plus C files.
-  `Headers.m` (the text input source class and its keys) and
-  `TextInputSources.swift` are built on Apple platforms only.
+  `TextInputSources.c` holds the input source type and the text input
+  constants.
 - `Tests` holds the C fixtures `Scripts/test-hitoolbox-events.sh` runs
   against the SDK's library and ours on macOS, and `Tests/HIToolboxTests`,
   the package tests of the same C interface on Linux.
@@ -83,9 +102,9 @@ headers target. `swift build --product HIToolbox` and
 
 ## Still placeholders
 
-Every documented function outside the event core and text input sources
-is still a placeholder: Apple event interaction, keyboard and text services
-(Keyboards, TextServices, TSMTE, IMK), windows, dialogs, notifications and
+Every documented function outside the event core, text input sources and
+the Text Services Manager's document properties is still a placeholder:
+Apple event interaction, keyboards (Keyboards, TSMTE), windows, dialogs, notifications and
 help (MacWindows, Dialogs, Notification, MacHelp, HIWindowViews), menus
 (Menus, HIMenuView), HIObject, HIView and controls (HIObject, HIView,
 Controls, ControlDefinitions, HIButtonViews, HIComboBox, HIContainerViews,
