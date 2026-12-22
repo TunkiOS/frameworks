@@ -1,0 +1,5 @@
+module vmnet {
+    umbrella header "vmnet/vmnet.h"
+    export *
+    module * { export * }
+}
