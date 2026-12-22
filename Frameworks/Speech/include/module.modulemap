@@ -1,0 +1,5 @@
+module Speech {
+    umbrella header "Speech/Speech.h"
+    export *
+    module * { export * }
+}
