@@ -505,11 +505,42 @@ static BOOL Visit(SCNNode *node, void (NS_NOESCAPE ^block)(SCNNode *, BOOL *)) {
     _boundsMin = *min;
     _boundsMax = *max;
 }
+/// The ball around the geometry and those below, each a ball itself.
+- (BOOL)scnx_ball:(SCNVector3 *)center radius:(CGFloat *)radius {
+    if (_hasBounds) {
+        *center = (SCNVector3){(_boundsMin.x + _boundsMax.x) / 2, (_boundsMin.y + _boundsMax.y) / 2, (_boundsMin.z + _boundsMax.z) / 2};
+        *radius = sqrt(pow(_boundsMax.x - _boundsMin.x, 2) + pow(_boundsMax.y - _boundsMin.y, 2) + pow(_boundsMax.z - _boundsMin.z, 2)) / 2;
+        return YES;
+    }
+    BOOL found = _geometry && [_geometry getBoundingSphereCenter:center radius:radius];
+    for (SCNNode *child in self.childNodes) {
+        SCNVector3 other;
+        CGFloat size;
+        if (![child scnx_ball:&other radius:&size]) continue;
+        SCNMatrix4 m = child.scnx_localTransform;
+        other = SCNXTransformPoint(m, other);
+        size *= sqrt(MAX(MAX(m.m11 * m.m11 + m.m12 * m.m12 + m.m13 * m.m13, m.m21 * m.m21 + m.m22 * m.m22 + m.m23 * m.m23),
+                         m.m31 * m.m31 + m.m32 * m.m32 + m.m33 * m.m33));
+        SCNVector3 way = {other.x - center->x, other.y - center->y, other.z - center->z};
+        CGFloat apart = sqrt(way.x * way.x + way.y * way.y + way.z * way.z);
+        if (!found || apart + *radius <= size) {
+            *center = other;
+            *radius = size;
+            found = YES;
+        } else if (apart + size > *radius) {
+            CGFloat both = (apart + size + *radius) / 2, along = (both - *radius) / apart;
+            *center = (SCNVector3){center->x + way.x * along, center->y + way.y * along, center->z + way.z * along};
+            *radius = both;
+        }
+    }
+    return found;
+}
 - (BOOL)getBoundingSphereCenter:(SCNVector3 *)center radius:(CGFloat *)radius {
-    SCNVector3 a, b;
-    BOOL found = [self getBoundingBoxMin:&a max:&b];
-    if (center) *center = (SCNVector3){(a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2};
-    if (radius) *radius = sqrt(pow(b.x - a.x, 2) + pow(b.y - a.y, 2) + pow(b.z - a.z, 2)) / 2;
+    SCNVector3 middle = SCNVector3Zero;
+    CGFloat size = 0;
+    BOOL found = [_scnx_model ?: self scnx_ball:&middle radius:&size];
+    if (center) *center = middle;
+    if (radius) *radius = size;
     return found;
 }
 
@@ -554,7 +585,7 @@ static BOOL Visit(SCNNode *node, void (NS_NOESCAPE ^block)(SCNNode *, BOOL *)) {
     if (!_actions) _actions = [NSMutableDictionary new];
     SCNAction *copy = [action copy];
     // An action without a key gets one no program can ask for.
-    _actions[key ?: [@"\0" stringByAppendingString:NSUUID.UUID.UUIDString]] = @[copy, SCNXActionStart(copy.scnx_model), block ? [block copy] : NSNull.null, @(CACurrentMediaTime())];
+    _actions[key ?: [@"\0" stringByAppendingString:NSUUID.UUID.UUIDString]] = @[copy, SCNXActionStart(copy.scnx_model), block ? [block copy] : NSNull.null, @(CACurrentMediaTime()), [NSMutableSet set]];
 }
 - (BOOL)hasActions { return _actions.count > 0; }
 - (SCNAction *)actionForKey:(NSString *)key { return _actions[key][0]; }
@@ -571,7 +602,12 @@ static BOOL Visit(SCNNode *node, void (NS_NOESCAPE ^block)(SCNNode *, BOOL *)) {
     NSArray *keys = [_actions.allKeys sortedArrayUsingComparator:^(NSString *a, NSString *b) { return [self->_actions[a][3] compare:self->_actions[b][3]]; }];
     for (NSString *key in keys) {
         NSArray *entry = _actions[key];
-        if (!entry || !SCNXActionAdvance(entry[1], self, delta)) continue;
+        if (!entry) continue;
+        // An action's time starts at the first frame it's in, whenever before that it was given to the node.
+        NSMutableSet *begun = entry[4];
+        BOOL over = SCNXActionAdvance(entry[1], self, begun.count ? delta : 0);
+        [begun addObject:@YES];
+        if (!over) continue;
         // The action may have been taken off, or another run under its key, by what it did.
         if (_actions[key] == entry) [_actions removeObjectForKey:key];
         if (entry[2] != NSNull.null) ((void (^)(void))entry[2])();
