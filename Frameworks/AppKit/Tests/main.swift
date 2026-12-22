@@ -98,6 +98,13 @@ runFilePromiseTests()
 runPasteboardFunctionTests()
 runClassAdditionTests()
 runOverlayTests()
+runTextKit2Tests()
+runLayoutManagerGlyphTests()
+runTextKitMoreTests()
+runTypesetterTests()
+runTextViewCommandTests()
+runFontMoreTests()
+runSpellCheckerMoreTests()
 // Speaking loads the system's speech stack, which brings the system's own
 // AppKit and its categories on Foundation classes in with it, so it runs
 // after everything that would see them.
