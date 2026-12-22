@@ -62,50 +62,9 @@ final class SKMediaSources: @unchecked Sendable {
     }
 }
 
-/// Plays the scene's audio nodes through AVAudioPlayer.
-final class SKAVAudioOutput: SceneAudioOutput {
-    private struct Voice { let player: AVAudioPlayer; var startCount: Int }
-    private var voices: [ObjectIdentifier: Voice] = [:]
+/// Plays sound files that belong to no audio node, such as a scene file's sound actions.
+enum SKAVAudioOutput {
     private static var oneShots: [AVAudioPlayer] = []
-
-    func update(_ list: [AudioVoice]) {
-        let live = Set(list.map(\.id))
-        for id in voices.keys where !live.contains(id) {
-            voices[id]?.player.stop()
-            voices[id] = nil
-        }
-        for voice in list {
-            switch voice.state {
-            case .stopped:
-                voices[voice.id]?.player.stop()
-                voices[voice.id] = nil
-            case .paused:
-                voices[voice.id]?.player.pause()
-            case .playing:
-                if let existing = voices[voice.id], existing.startCount != voice.startCount {
-                    existing.player.stop()
-                    voices[voice.id] = nil
-                }
-                if voices[voice.id] == nil {
-                    guard let url = SKMediaSources.shared.url(for: voice.fileName), let player = try? AVAudioPlayer(contentsOf: url) else { continue }
-                    player.enableRate = true
-                    player.prepareToPlay()
-                    voices[voice.id] = Voice(player: player, startCount: voice.startCount)
-                }
-                guard let player = voices[voice.id]?.player else { continue }
-                player.numberOfLoops = voice.loops ? -1 : 0
-                player.volume = voice.gain
-                player.pan = voice.pan
-                player.rate = max(voice.playbackRate, 0.5)
-                if !player.isPlaying { player.play() }
-            }
-        }
-    }
-
-    func hasFinished(_ voice: AudioVoice) -> Bool {
-        guard let existing = voices[voice.id], existing.startCount == voice.startCount else { return false }
-        return !existing.player.isPlaying
-    }
 
     /// Plays a sound file once, without a node.
     static func playOnce(_ fileName: String) {
@@ -113,6 +72,180 @@ final class SKAVAudioOutput: SceneAudioOutput {
         guard let url = SKMediaSources.shared.url(for: fileName), let player = try? AVAudioPlayer(contentsOf: url) else { return }
         oneShots.append(player)
         player.play()
+    }
+}
+
+/// Plays a scene's audio nodes through the scene's `audioEngine`.
+///
+/// Each audio node's `avAudioNode` is attached to the engine while the node is in the scene and
+/// connected to an input of the engine's environment node; a node that leaves the scene is
+/// detached. The node's volume, stereo pan and playback rate become the engine node's mixing
+/// volume, pan and rate, and a positional node's place in the scene its mixing position, with
+/// the scene's listener as the environment's listener. A player node made for a sound file is fed
+/// from that file; a player node the app gave is started, paused and stopped with the audio node.
+///
+/// QUIRK: the system attaches a node's player when the node joins the scene, connects it to an
+/// `AVAudioEnvironmentNode` that feeds the main mixer, starts the engine when the scene is
+/// presented (even with no audio nodes) and stops it when the scene leaves its view, starts an
+/// app's own `AVAudioPlayerNode` with autoplay, detaches a removed node's player, and copies the
+/// volume, pan and rate actions into the player's mixing properties (rate held to 0.5...2) and
+/// the node's scene position into its `position`; observed by inspecting the engine's attached
+/// nodes and connections with a scene in a window on macOS 27.0.1, pinned by the audio checks
+/// in `Frameworks/SpriteKit/Tests/main.swift`.
+final class SKAudioEngineOutput: SceneAudioOutput {
+    /// What the output knows of one audio node it plays.
+    private final class Source {
+        let node: AVAudioNode
+        /// The decoded sound file, for a node that plays one.
+        var buffer: AVAudioPCMBuffer?
+        var startCount = 0
+        var playing = false
+        /// Set from the audio thread when a sound that does not loop has played to its end.
+        private let lock = NSLock()
+        private var finishedStart = -1
+        init(node: AVAudioNode) { self.node = node }
+        func finish(_ start: Int) { lock.lock(); finishedStart = start; lock.unlock() }
+        func hasFinished(_ start: Int) -> Bool { lock.lock(); defer { lock.unlock() }; return finishedStart == start }
+    }
+
+    private weak var scene: SpriteGraph.Scene?
+    private var sources: [ObjectIdentifier: Source] = [:]
+
+    init(scene: SpriteGraph.Scene) {
+        self.scene = scene
+    }
+
+    func hasFinished(_ voice: AudioVoice) -> Bool {
+        sources[voice.id]?.hasFinished(voice.startCount) ?? false
+    }
+
+    func update(_ voices: [AudioVoice]) {
+        guard let scene, let host = scene.owner as? SKScene else { return }
+        var nodes: [ObjectIdentifier: SKAudioNode] = [:]
+        scene.enumerateDescendants { node, _ in
+            if let audio = node.owner as? SKAudioNode { nodes[ObjectIdentifier(node)] = audio }
+        }
+        let engine = host.audioEngine
+        let environment = host.audioEnvironment
+        let live = Set(voices.map(\.id))
+        for (id, source) in sources where !live.contains(id) {
+            release(source, from: engine)
+            sources[id] = nil
+        }
+        if let listener = scene.listener {
+            let place = listener.parent.map { $0.convert(listener.position, to: scene) } ?? .zero
+            environment.listenerPosition = AVAudio3DPoint(x: place.x, y: place.y, z: 0)
+        }
+        for voice in voices {
+            guard let audio = nodes[voice.id], let node = audio.avAudioNode else {
+                if let old = sources.removeValue(forKey: voice.id) { release(old, from: engine) }
+                continue
+            }
+            if let old = sources[voice.id], old.node !== node {
+                release(old, from: engine)
+                sources[voice.id] = nil
+            }
+            let source: Source
+            if let known = sources[voice.id] {
+                source = known
+            } else {
+                guard let made = attach(node, playing: voice.fileName, ownsFile: audio.filePlayer === node, to: engine, environment: environment) else { continue }
+                source = made
+                sources[voice.id] = made
+            }
+            mix(source.node, audio: audio.engineAudio, in: scene)
+            play(source, voice: voice, ownsFile: audio.filePlayer === node, engine: engine)
+        }
+    }
+
+    /// Attaches the engine node of every audio node in the scene to the scene's engine without
+    /// playing anything, as presenting the scene finds them already attached.
+    func attachSources() {
+        guard let scene, let host = scene.owner as? SKScene else { return }
+        let engine = host.audioEngine, environment = host.audioEnvironment
+        scene.enumerateDescendants { node, _ in
+            guard let audio = node.owner as? SKAudioNode, let avNode = audio.avAudioNode else { return }
+            let id = ObjectIdentifier(node)
+            if let known = sources[id], known.node === avNode { return }
+            if let old = sources.removeValue(forKey: id) { release(old, from: engine) }
+            sources[id] = attach(avNode, playing: audio.engineAudio.fileName, ownsFile: audio.filePlayer === avNode,
+                                 to: engine, environment: environment)
+        }
+    }
+
+    /// Attaches the node to the engine and connects it to the environment, decoding its sound
+    /// file first when it plays one. Nil for a node already in another engine.
+    private func attach(_ node: AVAudioNode, playing fileName: String, ownsFile: Bool, to engine: AVAudioEngine,
+                        environment: AVAudioEnvironmentNode) -> Source? {
+        if let other = node.engine, other !== engine { return nil }
+        let source = Source(node: node)
+        var format: AVAudioFormat?
+        if ownsFile, let url = SKMediaSources.shared.url(for: fileName), let file = try? AVAudioFile(forReading: url),
+           let buffer = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(max(file.length, 1))),
+           (try? file.read(into: buffer)) != nil, buffer.frameLength > 0 {
+            source.buffer = buffer
+            format = file.processingFormat
+        }
+        if node.engine == nil { engine.attach(node) }
+        // The environment mixes mono and stereo inputs; wider sounds go straight to the main mixer.
+        if engine.outputConnectionPoints(for: node, outputBus: 0).isEmpty {
+            if (format?.channelCount ?? 2) <= 2 {
+                engine.connect(node, to: [AVAudioConnectionPoint(node: environment, bus: environment.nextAvailableInputBus)],
+                               fromBus: 0, format: format)
+            } else {
+                engine.connect(node, to: engine.mainMixerNode, format: format)
+            }
+        }
+        return source
+    }
+
+    /// Stops the node and takes it out of the engine.
+    private func release(_ source: Source, from engine: AVAudioEngine) {
+        if let player = source.node as? AVAudioPlayerNode, source.node.engine === engine, engine.isRunning { player.stop() }
+        if source.node.engine === engine { engine.detach(source.node) }
+    }
+
+    /// Gives the engine node the audio node's volume, pan, rate and place.
+    private func mix(_ node: AVAudioNode, audio: SpriteGraph.AudioNode, in scene: SpriteGraph.Scene) {
+        guard let mixing = node as? AVAudioMixing else { return }
+        mixing.volume = audio.volume
+        mixing.pan = max(-1, min(1, audio.stereoPan))
+        mixing.rate = max(0.5, min(2, audio.playbackRate))
+        if audio.isPositional, let parent = audio.parent {
+            let place = parent.convert(audio.position, to: scene)
+            mixing.position = AVAudio3DPoint(x: place.x, y: place.y, z: 0)
+        }
+    }
+
+    /// Starts, pauses or stops a player node as the voice asks. Players only run while the
+    /// engine does, so a voice waits until it is started.
+    private func play(_ source: Source, voice: AudioVoice, ownsFile: Bool, engine: AVAudioEngine) {
+        guard let player = source.node as? AVAudioPlayerNode, engine.isRunning else { return }
+        switch voice.state {
+        case .stopped:
+            if source.playing || player.isPlaying { player.stop() }
+            source.playing = false
+        case .paused:
+            if player.isPlaying { player.pause() }
+        case .playing:
+            if ownsFile {
+                guard let buffer = source.buffer else { return }
+                if source.startCount != voice.startCount || !source.playing {
+                    player.stop()
+                    let start = voice.startCount
+                    if voice.loops {
+                        player.scheduleBuffer(buffer, at: nil, options: .loops, completionHandler: nil)
+                    } else {
+                        player.scheduleBuffer(buffer, at: nil, options: [], completionCallbackType: .dataPlayedBack) { [weak source] _ in
+                            source?.finish(start)
+                        }
+                    }
+                    source.startCount = start
+                }
+            }
+            source.playing = true
+            if !player.isPlaying { player.play() }
+        }
     }
 }
 
