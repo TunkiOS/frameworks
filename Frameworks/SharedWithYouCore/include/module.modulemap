@@ -1,0 +1,5 @@
+module SharedWithYouCore {
+    umbrella header "SharedWithYouCore/SharedWithYouCore.h"
+    export *
+    module * { export * }
+}
