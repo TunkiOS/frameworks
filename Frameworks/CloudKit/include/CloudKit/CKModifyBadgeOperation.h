@@ -6,6 +6,7 @@
 extern "C" {
 #endif
 
+/// An older class that changed the number on the program's icon. It does nothing.
 __attribute__((unavailable))
 @interface CKModifyBadgeOperation : CKOperation
 @end
