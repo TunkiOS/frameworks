@@ -28,4 +28,10 @@ NS_ASSUME_NONNULL_BEGIN
 
 @end
 
+/// Context help kept among a bundle's resources.
+@interface NSBundle (NSBundleHelpExtension)
+/// The help of the key in the bundle's Help.plist, a dictionary of RTF, RTFD or plain text by key; nil when there is none.
+- (nullable NSAttributedString *)contextHelpForKey:(NSHelpManagerContextHelpKey)key API_UNAVAILABLE(macCatalyst);
+@end
+
 NS_ASSUME_NONNULL_END
