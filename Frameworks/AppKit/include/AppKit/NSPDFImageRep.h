@@ -24,4 +24,14 @@ NS_ASSUME_NONNULL_BEGIN
 + (nullable instancetype)imageRepWithData:(NSData *)pdfData;
 @end
 
+/// Archiving and copying a PDF representation.
+@interface NSPDFImageRep (NSImageRepServicesCoding)
+/// A representation of the archived PDF data, at the archived size.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder API_UNAVAILABLE(macCatalyst);
+/// Writes the base values and the PDF data.
+- (void)encodeWithCoder:(NSCoder *)coder API_UNAVAILABLE(macCatalyst);
+/// Another representation of the same data, page and size.
+- (id)copyWithZone:(nullable NSZone *)zone API_UNAVAILABLE(macCatalyst);
+@end
+
 NS_ASSUME_NONNULL_END
