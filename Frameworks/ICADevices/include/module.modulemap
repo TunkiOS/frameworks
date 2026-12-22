@@ -1,0 +1,5 @@
+module ICADevices {
+    umbrella "ICADevices"
+    export *
+    module * { export * }
+}
