@@ -33,7 +33,7 @@ extension UIButton {
     @objc(_compatShowAction:) func _compatShow(_ action: UIAction) {
         buttonRecord.titles.set(action.title, for: 0)
         if let image = action.image { buttonRecord.images.set(image, for: 0) }
-        setNeedsDisplay()
+        contentChanged()
     }
 
     /// Makes the button the kind of a type.
@@ -49,7 +49,7 @@ extension UIButton {
         set {
             buttonRecord.configuration = newValue?.copy() as? __UIButtonConfiguration
             setNeedsUpdateConfiguration()
-            setNeedsDisplay()
+            contentChanged()
         }
     }
 
@@ -177,7 +177,7 @@ extension UIButton {
     /// QUIRK: a custom button's title color is white in every state unless set; observed on Mac Catalyst 27.0, pinned by runButtonTests.
     @objc(titleColorForState:) func titleColor(for state: UIControl.State) -> UIColor? {
         if let color = buttonRecord.titleColors.value(for: state.rawValue) { return color }
-        return buttonRecord.defaultTitleColor(state: state.rawValue)
+        return buttonRecord.defaultTitleColor(state: state.rawValue, tint: tintColor)
     }
 
     /// The title shadow color of a state.
@@ -204,7 +204,7 @@ extension UIButton {
     @objc var currentTitle: String? { title(for: state) }
 
     /// The current state's title color.
-    @objc var currentTitleColor: UIColor { titleColor(for: state) ?? ControlDrawing.accent }
+    @objc var currentTitleColor: UIColor { titleColor(for: state) ?? tintColor }
 
     /// The current state's title shadow color.
     @objc var currentTitleShadowColor: UIColor? { titleShadowColor(for: state) }
@@ -220,6 +220,19 @@ extension UIButton {
 
     /// Redraws and resizes after the title or image changed.
     @nonobjc final func contentChanged() {
+        invalidateIntrinsicContentSize()
+        setNeedsDisplay()
+    }
+
+    /// The tint, kept and inherited as any view's is.
+    @objc public override var tintColor: UIColor! {
+        get { super.tintColor }
+        set { super.tintColor = newValue }
+    }
+
+    /// Redraws a button whose title or configuration takes its color from the tint.
+    @objc open override func tintColorDidChange() {
+        super.tintColorDidChange()
         setNeedsDisplay()
     }
 
@@ -365,10 +378,17 @@ final class ButtonRecord {
     /// The title font in use.
     var titleFont: UIFont { font ?? UIFont.systemFont(ofSize: type == .custom ? 18 : 15) }
 
-    /// The title color a state has when none is set: white for a custom button, the tint for others, dimmed when disabled.
-    func defaultTitleColor(state: UInt) -> UIColor {
+    /// The title color a state has when none is set: white for a custom button, the tint for others, and the tint
+    /// turned gray and faded when disabled.
+    /// QUIRK: a disabled system button's title is the tint's gray, as a dimmed tint has, at 0.45 opacity; observed as
+    /// white 0.524 for the default tint and 0.509 for red on Mac Catalyst 27.0, pinned by runControlTintTests.
+    func defaultTitleColor(state: UInt, tint: UIColor) -> UIColor {
         if type == .custom { return .white }
-        return ControlFlags.disabledBit & state != 0 ? ControlDrawing.accent.withAlphaComponent(0.35) : ControlDrawing.accent
+        guard ControlFlags.disabledBit & state != 0 else { return tint }
+        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+        tint.getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+        let gray = ViewInsets.dimmed(red: Double(red), green: Double(green), blue: Double(blue), alpha: Double(alpha))
+        return UIColor(white: CGFloat(gray.white), alpha: 0.45)
     }
 
     /// The text shown in a state.
@@ -422,7 +442,7 @@ final class ButtonRecord {
         if var configuration {
             if automaticallyUpdates { configuration = configuration.updatedConfiguration(for: button) }
             let background = configuration.background
-            let color = background.resolvedBackgroundColor(forTintColor: ControlDrawing.accent)
+            let color = background.resolvedBackgroundColor(forTintColor: button.tintColor)
             let radius = configuration.cornerStyle == .capsule ? bounds.height / 2 : background.cornerRadius
             ControlDrawing.fill(bounds, radius: radius, color: color, in: ctx)
         } else if let backgroundImage = button.currentBackgroundImage {
@@ -437,7 +457,7 @@ final class ButtonRecord {
             if let configuration {
                 let color = configuration.baseForegroundColor ?? ButtonConfigurationRecord.color(
                     for: configuration.configurationRecord.style.foregroundRole(enabled: button.isEnabled, highlighted: button.isHighlighted),
-                    tint: ControlDrawing.accent)
+                    tint: button.tintColor)
                 let styled = NSMutableAttributedString(attributedString: text)
                 styled.addAttribute(.foregroundColor, value: color, range: NSRange(location: 0, length: styled.length))
                 if styled.attribute(.font, at: 0, effectiveRange: nil) == nil {
