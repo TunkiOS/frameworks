@@ -384,12 +384,33 @@ extension UIScrollView {
         set { scroll.allowsKeyboardScrolling = newValue }
     }
 
+    // MARK: Refreshing
+
+    /// The control a pull past the top starts refreshing.
+    /// QUIRK: the control goes in as the first subview, as wide as the scroll view and 60 points tall, or
+    /// 82 with a title, hidden until the content is pulled; observed on Mac Catalyst 27.0, pinned by
+    /// runRefreshControlTests.
+    @objc var refreshControl: UIRefreshControl? {
+        get { scroll.refreshControl }
+        set {
+            guard newValue !== scroll.refreshControl else { return }
+            if let old = scroll.refreshControl, old.superview === self { old.removeFromSuperview() }
+            scroll.refreshControl = newValue
+            if let newValue {
+                insertSubview(newValue, at: 0)
+                newValue.frame.size = CGSize(width: bounds.width, height: newValue.refreshRecord.heightInScrollView)
+            }
+            refreshStateChanged()
+        }
+    }
+
     // MARK: Layout
 
-    /// Keeps the indicators in place as the content moves.
+    /// Keeps the indicators and the refresh control in place as the content moves.
     @objc open override func layoutSubviews() {
         super.layoutSubviews()
         layOutIndicators()
+        layOutRefreshControl()
     }
 }
 
@@ -418,6 +439,7 @@ extension UIScrollView {
         bounds = moved
         setNeedsLayout()
         layOutIndicators()
+        layOutRefreshControl()
         delegate?.scrollViewDidScroll?(self)
     }
 
@@ -429,7 +451,7 @@ extension UIScrollView {
         let safeArea = adjustment.adjustment(safeArea: .zero,
                                              scrollsHorizontally: geometry.overflowsHorizontally || scroll.alwaysBounceHorizontal,
                                              scrollsVertically: geometry.overflowsVertically || scroll.alwaysBounceVertical)
-        let new = ContentInsets(scroll.contentInset) + safeArea
+        let new = ContentInsets(scroll.contentInset) + safeArea + ContentInsets(top: scroll.refreshInset)
         let old = scroll.adjustedInset
         guard new != old else { return }
         scroll.adjustedInset = new
@@ -481,6 +503,12 @@ extension UIScrollView {
     @nonobjc fileprivate func endDrag(at time: TimeInterval) {
         guard scroll.phase == .dragging else { return }
         scroll.tracking = false
+        let startsRefreshing = pulledToRefresh
+        if startsRefreshing, let control = scroll.refreshControl {
+            control.refreshRecord.refreshing = true
+            refreshStateChanged()
+        }
+        defer { if startsRefreshing { scroll.refreshControl?.sendActions(for: .valueChanged) } }
         let geometry = geometry, offset = contentOffset
         let end = scroll.motion.endDrag(at: offset, geometry: geometry, options: dragOptions,
                                         decelerationRate: scroll.decelerationRate, paging: scroll.paging)
@@ -513,6 +541,33 @@ extension UIScrollView {
         let fading = scroll.indicatorsShown && scroll.phase == .idle && !scroll.tracking
         if fading, time >= scroll.indicatorsHideTime { hideIndicators() }
         return scroll.motion.animation != nil || scroll.indicatorsShown
+    }
+
+    // MARK: Refreshing
+
+    /// Whether the content is pulled down far enough, past its resting place by the refresh control's
+    /// height, for letting go to start refreshing.
+    @nonobjc var pulledToRefresh: Bool {
+        guard let control = scroll.refreshControl, control.superview === self, control.window != nil,
+              !control.isRefreshing, control.isEnabled else { return false }
+        return contentOffset.y < -scroll.adjustedInset.top - control.refreshRecord.heightInScrollView
+    }
+
+    /// Holds the content below the refresh control while it refreshes, and lets it go when it ends.
+    @nonobjc func refreshStateChanged() {
+        let refreshing = scroll.refreshControl.map { $0.superview === self && $0.isRefreshing } ?? false
+        scroll.refreshInset = refreshing ? scroll.refreshControl?.refreshRecord.heightInScrollView ?? 0 : 0
+        updateAdjustedInset()
+        layOutRefreshControl()
+    }
+
+    /// Puts the refresh control across the top of what shows, above content pulled down; it shows only
+    /// while the content is pulled or it refreshes.
+    @nonobjc func layOutRefreshControl() {
+        guard let control = scroll.refreshControl, control.superview === self else { return }
+        let height = control.refreshRecord.heightInScrollView
+        control.frame = CGRect(x: 0, y: min(0, contentOffset.y), width: bounds.width, height: height)
+        control.isHidden = !control.isRefreshing && contentOffset.y >= -scroll.adjustedInset.top
     }
 
     // MARK: Zooming
@@ -673,6 +728,9 @@ final class ScrollRecord {
     var contentSize = CGSize.zero
     var contentInset = UIEdgeInsets.zero
     var adjustedInset = ContentInsets.zero
+    var refreshControl: UIRefreshControl?
+    /// What the refresh control adds to the top inset while it refreshes.
+    var refreshInset: CGFloat = 0
     var adjustment = UIScrollView.ContentInsetAdjustmentBehavior.automatic
     var adjustsIndicatorInsets = true
     var directionalLock = false
