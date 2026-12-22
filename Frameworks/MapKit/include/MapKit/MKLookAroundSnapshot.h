@@ -7,8 +7,10 @@
 extern "C" {
 #endif
 
+/// An image of a street.
 API_AVAILABLE(ios(16.0), macos(13.0)) API_UNAVAILABLE(watchos, tvos)
 @interface MKLookAroundSnapshot : NSObject
+/// The image.
 @property (readonly, nonatomic) NSImage * _Nonnull image;
 @end
 
