@@ -16,51 +16,6 @@ __attribute__((noreturn)) static void HIToolboxPlaceholder(const char *name) {
     abort();
 }
 
-OSErr AEGetInteractionAllowed(AEInteractAllowed *level) { return unimplemented; }
-OSErr AEGetTheCurrentEvent(AppleEvent *theAppleEvent) { return unimplemented; }
-OSErr AEInteractWithUser(SInt32 timeOutInTicks, NMRecPtr nmReqPtr, AEIdleUPP idleProc) { return unimplemented; }
-OSErr AEProcessAppleEvent(const EventRecord *theEventRecord) { return unimplemented; }
-OSStatus AEProcessEvent(EventRef inEvent) { return unimplemented; }
-OSErr AEResetTimer(const AppleEvent *reply) { return unimplemented; }
-OSErr AEResumeTheCurrentEvent(const AppleEvent *theAppleEvent, const AppleEvent *reply, AEEventHandlerUPP dispatcher, SRefCon handlerRefcon) { return unimplemented; }
-OSErr AESend(const AppleEvent *theAppleEvent, AppleEvent *reply, AESendMode sendMode, AESendPriority sendPriority, SInt32 timeOutInTicks, AEIdleUPP idleProc, AEFilterUPP filterProc) { return unimplemented; }
-OSErr AESetInteractionAllowed(AEInteractAllowed level) { return unimplemented; }
-OSErr AESetTheCurrentEvent(const AppleEvent *theAppleEvent) { return unimplemented; }
-OSErr AESuspendTheCurrentEvent(const AppleEvent *theAppleEvent) { return unimplemented; }
-EventRef AcquireFirstMatchingEventInQueue(EventQueueRef inQueue, ItemCount inNumTypes, const EventTypeSpec *inList, OptionBits inOptions) { HIToolboxPlaceholder(__func__); }
-Boolean Button(void) { HIToolboxPlaceholder(__func__); }
-Boolean CheckEventQueueForUserCancel(void) { HIToolboxPlaceholder(__func__); }
-CGEventRef CopyEventCGEvent(EventRef inEvent) { HIToolboxPlaceholder(__func__); }
-OSStatus CopySymbolicHotKeys(CFArrayRef *outHotKeyArray) { return unimplemented; }
-OSStatus CreateEventWithCGEvent(CFAllocatorRef inAllocator, CGEventRef inEvent, EventAttributes inAttributes, EventRef *outEvent) { return unimplemented; }
-void DebugPrintEvent(EventRef inEvent) { HIToolboxPlaceholder(__func__); }
-void DebugPrintMainEventQueue(void) { HIToolboxPlaceholder(__func__); }
-EventRef FindSpecificEventInQueue(EventQueueRef inQueue, EventComparatorUPP inComparator, void *inCompareData) { HIToolboxPlaceholder(__func__); }
-void FlushEvents(EventMask whichMask, EventMask stopMask) { HIToolboxPlaceholder(__func__); }
-OSStatus FlushSpecificEventsFromQueue(EventQueueRef inQueue, EventComparatorUPP inComparator, void *inCompareData) { return unimplemented; }
-UInt32 GetCurrentButtonState(void) { HIToolboxPlaceholder(__func__); }
-EventRef GetCurrentEvent(void) { HIToolboxPlaceholder(__func__); }
-UInt32 GetCurrentEventButtonState(void) { HIToolboxPlaceholder(__func__); }
-UInt32 GetCurrentEventKeyModifiers(void) { HIToolboxPlaceholder(__func__); }
-UInt32 GetCurrentKeyModifiers(void) { HIToolboxPlaceholder(__func__); }
-void GetKeys(KeyMap theKeys) { HIToolboxPlaceholder(__func__); }
-OptionBits GetSymbolicHotKeyMode(void) { HIToolboxPlaceholder(__func__); }
-void GetSystemUIMode(SystemUIMode *outMode, SystemUIOptions *outOptions) { HIToolboxPlaceholder(__func__); }
-HIPoint *HIGetMousePosition(HICoordinateSpace inSpace, void *inObject, HIPoint *outPoint) { HIToolboxPlaceholder(__func__); }
-OSStatus HIMouseTrackingGetParameters(OSType inSelector, EventTime *outTime, HISize *outDistance) { return unimplemented; }
-Boolean IsCmdChar(const EventRecord *event, short test) { HIToolboxPlaceholder(__func__); }
-Boolean IsUserCancelEventRef(EventRef event) { HIToolboxPlaceholder(__func__); }
-PhysicalKeyboardLayoutType KBGetLayoutType(SInt16 iKeyboardType) { HIToolboxPlaceholder(__func__); }
-UInt8 LMGetKbdLast(void) { HIToolboxPlaceholder(__func__); }
-UInt8 LMGetKbdType(void) { HIToolboxPlaceholder(__func__); }
-SInt16 LMGetKeyRepThresh(void) { HIToolboxPlaceholder(__func__); }
-SInt16 LMGetKeyThresh(void) { HIToolboxPlaceholder(__func__); }
-void PopSymbolicHotKeyMode(void *inToken) { HIToolboxPlaceholder(__func__); }
-OSStatus ProcessHICommand(const HICommand *inCommand) { return unimplemented; }
-void *PushSymbolicHotKeyMode(OptionBits inOptions) { HIToolboxPlaceholder(__func__); }
-OSStatus RegisterEventHotKey(UInt32 inHotKeyCode, UInt32 inHotKeyModifiers, EventHotKeyID inHotKeyID, EventTargetRef inTarget, OptionBits inOptions, EventHotKeyRef *outRef) { return unimplemented; }
-OSStatus SetSystemUIMode(SystemUIMode inMode, SystemUIOptions inOptions) { return unimplemented; }
-OSStatus UnregisterEventHotKey(EventHotKeyRef inHotKey) { return unimplemented; }
 
 #if !defined(__APPLE__)
 // Written for Apple platforms only so far.
