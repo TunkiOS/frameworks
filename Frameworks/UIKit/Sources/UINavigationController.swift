@@ -1,5 +1,7 @@
 import Foundation
 import CoreGraphics
+import ObjectiveC
+import UIKitPrivate
 
 @objc @implementation
 extension UINavigationController {
@@ -18,12 +20,20 @@ extension UINavigationController {
         super.init(nibName: nibNameOrNil, bundle: nibBundleOrNil)
     }
 
+    /// A navigation controller with an empty stack whose bars are of the classes given.
+    @objc(initWithNavigationBarClass:toolbarClass:) init(navigationBarClass: AnyClass?, toolbarClass: AnyClass?) {
+        nav.barClass = navigationBarClass
+        nav.toolbarClass = toolbarClass
+        super.init()
+    }
+
     /// A navigation controller whose stack is the root controller alone.
     @objc(initWithRootViewController:) init(rootViewController: UIViewController) {
         super.init()
         nav.stack = [rootViewController]
         addChild(rootViewController)
         nav.owedMove.append(rootViewController)
+        syncBars(animated: false)
     }
 
     /// The delegate, which is not retained.
@@ -50,6 +60,7 @@ extension UINavigationController {
             addChild(controller)
             if index < wanted.count - 1 { controller.didMove(toParent: self) } else { nav.owedMove.append(controller) }
         }
+        syncBars(animated: animated)
         updateDisplay(animated: animated)
         finishLeaving(leaving)
     }
@@ -74,6 +85,7 @@ extension UINavigationController {
         nav.stack.append(viewController)
         addChild(viewController)
         nav.owedMove.append(viewController)
+        syncBars(animated: animated)
         updateDisplay(animated: animated)
     }
 
@@ -82,6 +94,7 @@ extension UINavigationController {
         guard nav.stack.count > 1 else { return nil }
         let top = nav.stack.removeLast()
         top.willMove(toParent: nil)
+        syncBars(animated: animated)
         updateDisplay(animated: animated)
         finishLeaving([top])
         return top
@@ -93,6 +106,7 @@ extension UINavigationController {
         let removed = Array(nav.stack[(index + 1)...])
         nav.stack.removeLast(removed.count)
         for controller in removed { controller.willMove(toParent: nil) }
+        syncBars(animated: animated)
         updateDisplay(animated: animated)
         finishLeaving(removed)
         return removed
@@ -104,27 +118,97 @@ extension UINavigationController {
         return popToViewController(root, animated: animated)
     }
 
-    // MARK: Bars, as state
+    // MARK: Bars
 
-    /// Whether the navigation bar is meant to be hidden; it is not at first.
+    /// Whether the navigation bar is hidden; it is not at first.
     @objc(isNavigationBarHidden) final func navigationBarHiddenGetter() -> Bool { nav.barHidden }
     /// Whether the bar is hidden.
     @objc(navigationBarHidden) var isNavigationBarHidden: Bool {
         get { nav.barHidden }
-        set { nav.barHidden = newValue }
+        set { setNavigationBarHidden(newValue, animated: false) }
     }
     /// Hides or shows the bar; nothing animates.
-    @objc(setNavigationBarHidden:animated:) func setNavigationBarHidden(_ hidden: Bool, animated: Bool) { nav.barHidden = hidden }
+    @objc(setNavigationBarHidden:animated:) func setNavigationBarHidden(_ hidden: Bool, animated: Bool) {
+        nav.barHidden = hidden
+        navigationBar.isHidden = hidden
+    }
 
     /// Whether the toolbar is meant to be hidden; it is at first.
     @objc(isToolbarHidden) final func toolbarHiddenGetter() -> Bool { nav.toolbarHidden }
     /// Whether the toolbar is hidden.
     @objc(toolbarHidden) var isToolbarHidden: Bool {
         get { nav.toolbarHidden }
-        set { nav.toolbarHidden = newValue }
+        set { setToolbarHidden(newValue, animated: false) }
     }
     /// Hides or shows the toolbar; nothing animates.
-    @objc(setToolbarHidden:animated:) func setToolbarHidden(_ hidden: Bool, animated: Bool) { nav.toolbarHidden = hidden }
+    @objc(setToolbarHidden:animated:) func setToolbarHidden(_ hidden: Bool, animated: Bool) {
+        nav.toolbarHidden = hidden
+        toolbar.isHidden = hidden
+    }
+
+    /// The bar along the top, made on first use with this controller as its delegate.
+    @objc var navigationBar: UINavigationBar {
+        if let bar = nav.bar { return bar }
+        let bar: UINavigationBar = makeView(of: nav.barClass, else: UINavigationBar.self)
+        bar.autoresizingMask = [.flexibleWidth, .flexibleBottomMargin]
+        bar.isHidden = nav.barHidden
+        nav.bar = bar
+        bar.delegate = self
+        bar.setItems(nav.stack.map(\.navigationItem), animated: false)
+        return bar
+    }
+
+    /// The bar along the bottom, made on first use.
+    @objc var toolbar: UIToolbar! {
+        if let toolbar = nav.toolbar { return toolbar }
+        let toolbar: UIToolbar = makeView(of: nav.toolbarClass, else: UIToolbar.self)
+        toolbar.autoresizingMask = [.flexibleWidth, .flexibleTopMargin]
+        toolbar.isHidden = nav.toolbarHidden
+        nav.toolbar = toolbar
+        return toolbar
+    }
+
+    /// The pan from the leading edge that pops the top controller.
+    @objc var interactivePopGestureRecognizer: UIGestureRecognizer? { gestures.pop }
+    /// The pan over the content that pops the top controller.
+    @objc var interactiveContentPopGestureRecognizer: UIGestureRecognizer? { gestures.contentPop }
+
+    /// Pushes the controller.
+    @objc(showViewController:sender:) public override func show(_ vc: UIViewController, sender: Any?) {
+        pushViewController(vc, animated: true)
+    }
+
+    /// Whether the bars hide when the keyboard shows.
+    @objc var hidesBarsWhenKeyboardAppears = false
+    /// Whether a swipe hides and shows the bars; the swipe's pan is in the view only while it does.
+    @objc var hidesBarsOnSwipe: Bool {
+        get { nav.hidesOnSwipe }
+        set {
+            nav.hidesOnSwipe = newValue
+            attach(gestures.swipe, newValue)
+        }
+    }
+    /// The pan behind hiding on swipe.
+    @objc var barHideOnSwipeGestureRecognizer: UIPanGestureRecognizer { gestures.swipe }
+    /// Whether the bars hide in a compact height.
+    @objc var hidesBarsWhenVerticallyCompact = false
+    /// Whether a tap toggles the bars; the tap is in the view only while it does.
+    @objc var hidesBarsOnTap: Bool {
+        get { nav.hidesOnTap }
+        set {
+            nav.hidesOnTap = newValue
+            attach(gestures.tap, newValue)
+        }
+    }
+    /// The tap behind toggling the bars.
+    @objc unowned(unsafe) var barHideOnTapGestureRecognizer: UITapGestureRecognizer { gestures.tap }
+
+    /// Pops the top controller as the interactive pop would, if the gesture is enabled and the root is
+    /// not on top.
+    @objc func _compatInteractivePop() -> Bool {
+        guard gestures.pop.isEnabled, nav.stack.count > 1 else { return false }
+        return popViewController(animated: true) != nil
+    }
 
     // MARK: Showing the top controller
 
@@ -173,16 +257,48 @@ extension UINavigationController {
         controller.didMove(toParent: self)
     }
 
-    /// Puts a controller's view in this one, in place of the view that was there.
+    /// Puts a controller's view in this one, in place of the view that was there, with the bars over it.
     @nonobjc fileprivate func install(_ top: UIViewController?) {
         if let shown = nav.displayed, shown !== top { shown.viewIfLoaded?.removeFromSuperview() }
         nav.displayed = top
+        toolbar.setItems(top?.toolbarItems, animated: false)
         guard let top else { return }
         let content = top.view!
         guard let container = viewIfLoaded else { return }
         content.frame = container.bounds
         content.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         if content.superview !== container { container.addSubview(content) }
+        let width = container.bounds.width
+        navigationBar.frame = CGRect(x: 0, y: 0, width: width, height: navigationBar.sizeThatFits(container.bounds.size).height)
+        toolbar.frame = CGRect(x: 0, y: container.bounds.height - BarSizes.toolbar, width: width, height: BarSizes.toolbar)
+        container.addSubview(navigationBar)
+        container.addSubview(toolbar)
+        if gestures.pop.view !== container { container.addGestureRecognizer(gestures.pop) }
+        if gestures.contentPop.view !== container { container.addGestureRecognizer(gestures.contentPop) }
+        attach(gestures.swipe, nav.hidesOnSwipe)
+        attach(gestures.tap, nav.hidesOnTap)
+    }
+
+    /// Makes the bar follow the stack's navigation items.
+    @nonobjc fileprivate func syncBars(animated: Bool) {
+        nav.bar?.setItems(nav.stack.map(\.navigationItem), animated: animated)
+    }
+
+    /// The gestures, made on first use.
+    @nonobjc fileprivate var gestures: NavigationGestures {
+        if let made = nav.gestures { return made }
+        let made = NavigationGestures(owner: self)
+        nav.gestures = made
+        return made
+    }
+
+    /// Puts a gesture in the view, or takes it out.
+    @nonobjc fileprivate func attach(_ gesture: UIGestureRecognizer, _ wanted: Bool) {
+        if wanted, let container = viewIfLoaded, gesture.view !== container {
+            container.addGestureRecognizer(gesture)
+        } else if !wanted, let holder = gesture.view {
+            holder.removeGestureRecognizer(gesture)
+        }
     }
 
     /// Makes what is shown follow the top of the stack: only while the navigation controller is on
@@ -202,6 +318,22 @@ extension UINavigationController {
 
 @objc(UINavigationControllerItem) @implementation
 extension UIViewController {
+    /// The controller's navigation item, made on first use with the controller's title.
+    @objc var navigationItem: UINavigationItem {
+        let bars = barItems
+        if let item = bars.navigationItem { return item }
+        let item = UINavigationItem()
+        item.title = title
+        bars.navigationItem = item
+        return item
+    }
+
+    /// Whether the bottom bars hide while the controller is pushed.
+    @objc var hidesBottomBarWhenPushed: Bool {
+        get { barItems.hidesBottomBar }
+        set { barItems.hidesBottomBar = newValue }
+    }
+
     /// The nearest navigation controller above this one, itself if it is one.
     @objc var navigationController: UINavigationController? {
         var current: UIViewController? = self
@@ -210,6 +342,108 @@ extension UIViewController {
             current = controller.parent
         }
         return nil
+    }
+}
+
+@objc(UINavigationControllerContextualToolbarItems) @implementation
+extension UIViewController {
+    /// The toolbar items, nil at first.
+    @objc var toolbarItems: [UIBarButtonItem]? {
+        get { barItems.toolbarItems }
+        set { setToolbarItems(newValue, animated: false) }
+    }
+
+    /// Sets the toolbar items, and the navigation controller's toolbar's if this controller is shown in it.
+    @objc(setToolbarItems:animated:) func setToolbarItems(_ toolbarItems: [UIBarButtonItem]?, animated: Bool) {
+        barItems.toolbarItems = toolbarItems
+        if let navigation = parent as? UINavigationController, navigation.topViewController === self, navigation.viewIfLoaded != nil {
+            navigation.toolbar.setItems(toolbarItems, animated: animated)
+        }
+    }
+}
+
+/// The navigation bar's delegate is its navigation controller, which turns the back button's pop of the
+/// top item into a pop of the top controller.
+extension UINavigationController: UINavigationBarDelegate {
+    /// Pops the top controller in place of the item, so that the bar follows the stack.
+    @objc(navigationBar:shouldPopItem:) public func navigationBar(_ navigationBar: UINavigationBar, shouldPop item: UINavigationItem) -> Bool {
+        guard viewControllers.count > 1, viewControllers.last?.navigationItem === item else { return true }
+        _ = popViewController(animated: true)
+        return false
+    }
+}
+
+/// Makes a view of a class that may be nil, through its `-init`.
+@MainActor func makeView<View: UIView>(of chosen: AnyClass?, else fallback: View.Type) -> View {
+    guard let chosen, chosen is View.Type else { return fallback.init(frame: .zero) }
+    let made = (chosen as AnyObject).perform(NSSelectorFromString("new"))?.takeRetainedValue()
+    return made as? View ?? fallback.init(frame: .zero)
+}
+
+/// The gestures of a navigation controller and the object they call.
+final class NavigationGestures: NSObject {
+    weak var owner: UINavigationController?
+    var pop: UIScreenEdgePanGestureRecognizer!
+    var contentPop: UIPanGestureRecognizer!
+    var swipe: UIPanGestureRecognizer!
+    var tap: UITapGestureRecognizer!
+
+    @MainActor init(owner: UINavigationController) {
+        self.owner = owner
+        super.init()
+        pop = UIScreenEdgePanGestureRecognizer(target: self, action: #selector(popEnded(_:)))
+        pop.edges = .left
+        contentPop = UIPanGestureRecognizer(target: self, action: #selector(popEnded(_:)))
+        swipe = UIPanGestureRecognizer(target: self, action: #selector(swiped(_:)))
+        tap = UITapGestureRecognizer(target: self, action: #selector(tapped(_:)))
+    }
+
+    /// Pops when a pop gesture ends.
+    @MainActor @objc func popEnded(_ gesture: UIGestureRecognizer) {
+        guard gesture.state == .ended else { return }
+        _ = owner?._compatInteractivePop()
+    }
+
+    /// Hides the bars on a swipe up and shows them on a swipe down.
+    @MainActor @objc func swiped(_ gesture: UIPanGestureRecognizer) {
+        guard gesture.state == .ended, let owner, let view = owner.viewIfLoaded else { return }
+        let hide = gesture.translation(in: view).y < 0
+        owner.setNavigationBarHidden(hide, animated: true)
+    }
+
+    /// Toggles the bars on a tap.
+    @MainActor @objc func tapped(_ gesture: UITapGestureRecognizer) {
+        guard let owner else { return }
+        owner.setNavigationBarHidden(!owner.isNavigationBarHidden, animated: true)
+    }
+}
+
+/// What a controller shows in bars, kept with the controller.
+final class ControllerBarItems {
+    var navigationItem: UINavigationItem?
+    var tabBarItem: UITabBarItem?
+    var toolbarItems: [UIBarButtonItem]?
+    var hidesBottomBar = false
+    /// The tab whose provider made the controller.
+    weak var tab: UITab?
+}
+
+private nonisolated(unsafe) var barItemsKey: UInt8 = 0
+
+extension UIViewController {
+    /// The controller's bar items, made on first use.
+    @nonobjc var barItems: ControllerBarItems {
+        if let found = objc_getAssociatedObject(self, &barItemsKey) as? ControllerBarItems { return found }
+        let made = ControllerBarItems()
+        objc_setAssociatedObject(self, &barItemsKey, made, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        return made
+    }
+
+    /// Gives a new title to the navigation and tab bar items that have been made.
+    @nonobjc func titleDidChange(_ title: String?) {
+        guard let bars = objc_getAssociatedObject(self, &barItemsKey) as? ControllerBarItems else { return }
+        bars.navigationItem?.title = title
+        bars.tabBarItem?.title = title
     }
 }
 
@@ -224,4 +458,11 @@ final class NavigationRecord {
     var owed: (UIViewController, Bool)?
     /// Controllers that joined the stack and have not been told yet that they did move to it.
     var owedMove: [UIViewController] = []
+    var barClass: AnyClass?
+    var toolbarClass: AnyClass?
+    var bar: UINavigationBar?
+    var toolbar: UIToolbar?
+    var gestures: NavigationGestures?
+    var hidesOnSwipe = false
+    var hidesOnTap = false
 }
