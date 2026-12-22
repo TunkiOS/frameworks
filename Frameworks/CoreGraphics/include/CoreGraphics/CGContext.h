@@ -3,6 +3,7 @@
 #include <CoreGraphics/CGColorSpace.h>
 #include <CoreGraphics/CGImage.h>
 #include <CoreGraphics/CGPath.h>
+#include <CoreGraphics/CGFont.h>
 
 /// An opaque graphics drawing destination.
 typedef struct CF_BRIDGED_TYPE(id) CGContext *CGContextRef;
@@ -18,6 +19,24 @@ typedef CF_ENUM(int32_t, CGPathDrawingMode) {
     kCGPathFillStroke,
     kCGPathEOFillStroke
 };
+
+/// How glyphs are painted. The clipping modes also keep later drawing inside the glyphs.
+typedef CF_ENUM(int32_t, CGTextDrawingMode) {
+    kCGTextFill,
+    kCGTextStroke,
+    kCGTextFillStroke,
+    kCGTextInvisible,
+    kCGTextFillClip,
+    kCGTextStrokeClip,
+    kCGTextFillStrokeClip,
+    kCGTextClip
+};
+
+/// What the bytes of text are: glyphs of the font, or characters of the Mac's first encoding.
+typedef CF_ENUM(int32_t, CGTextEncoding) {
+    kCGEncodingFontSpecific,
+    kCGEncodingMacRoman
+} API_DEPRECATED("Core Text draws text", macos(10.0, 10.9), ios(2.0, 7.0));
 
 /// The Core Foundation type identity of a context.
 extern CFTypeID CGContextGetTypeID(void) API_AVAILABLE(macos(10.2), ios(2.0));
@@ -147,3 +166,46 @@ extern void CGContextDrawRadialGradient(CGContextRef _Nullable context, CGGradie
 /// Paints a caller-defined shading.
 extern void CGContextDrawShading(CGContextRef _Nullable context, CGShadingRef _Nullable shading)
     API_AVAILABLE(macos(10.2), ios(2.0));
+
+/// Sets the room added after each glyph.
+extern void CGContextSetCharacterSpacing(CGContextRef _Nullable c, CGFloat spacing) API_AVAILABLE(macos(10.0), ios(2.0));
+/// Moves where the next text goes.
+extern void CGContextSetTextPosition(CGContextRef _Nullable c, CGFloat x, CGFloat y) API_AVAILABLE(macos(10.0), ios(2.0));
+/// Returns where the next text goes.
+extern CGPoint CGContextGetTextPosition(CGContextRef _Nullable c) API_AVAILABLE(macos(10.0), ios(2.0));
+/// Sets the matrix that turns text space into user space, with the text position in it.
+extern void CGContextSetTextMatrix(CGContextRef _Nullable c, CGAffineTransform t) API_AVAILABLE(macos(10.0), ios(2.0));
+/// Returns the text matrix.
+extern CGAffineTransform CGContextGetTextMatrix(CGContextRef _Nullable c) API_AVAILABLE(macos(10.0), ios(2.0));
+/// Sets how glyphs are painted.
+extern void CGContextSetTextDrawingMode(CGContextRef _Nullable c, CGTextDrawingMode mode) API_AVAILABLE(macos(10.0), ios(2.0));
+/// Sets the font glyphs are drawn in.
+extern void CGContextSetFont(CGContextRef _Nullable c, CGFontRef _Nullable font) API_AVAILABLE(macos(10.0), ios(2.0));
+/// Sets the size glyphs are drawn at.
+extern void CGContextSetFontSize(CGContextRef _Nullable c, CGFloat size) API_AVAILABLE(macos(10.0), ios(2.0));
+/// Draws glyphs, each at a place in text space.
+extern void CGContextShowGlyphsAtPositions(CGContextRef _Nullable c, const CGGlyph * _Nullable glyphs, const CGPoint * _Nullable Lpositions, size_t count) API_AVAILABLE(macos(10.5), ios(2.0));
+/// Asks for smoothed fonts.
+extern void CGContextSetShouldSmoothFonts(CGContextRef _Nullable c, bool shouldSmoothFonts) API_AVAILABLE(macos(10.2), ios(2.0));
+/// Lets fonts be smoothed.
+extern void CGContextSetAllowsFontSmoothing(CGContextRef _Nullable c, bool allowsFontSmoothing) API_AVAILABLE(macos(10.2), ios(2.0));
+/// Asks for glyphs between pixels.
+extern void CGContextSetShouldSubpixelPositionFonts(CGContextRef _Nullable c, bool shouldSubpixelPositionFonts) API_AVAILABLE(macos(10.5), ios(2.0));
+/// Lets glyphs be between pixels.
+extern void CGContextSetAllowsFontSubpixelPositioning(CGContextRef _Nullable c, bool allowsFontSubpixelPositioning) API_AVAILABLE(macos(10.5), ios(2.0));
+/// Asks for glyphs at the nearest parts of pixels.
+extern void CGContextSetShouldSubpixelQuantizeFonts(CGContextRef _Nullable c, bool shouldSubpixelQuantizeFonts) API_AVAILABLE(macos(10.5), ios(2.0));
+/// Lets glyphs be at the nearest parts of pixels.
+extern void CGContextSetAllowsFontSubpixelQuantization(CGContextRef _Nullable c, bool allowsFontSubpixelQuantization) API_AVAILABLE(macos(10.5), ios(2.0));
+/// Sets the font of text by name, its size and what its bytes are.
+extern void CGContextSelectFont(CGContextRef _Nullable c, const char * _Nullable name, CGFloat size, CGTextEncoding textEncoding) API_DEPRECATED("Core Text draws text", macos(10.0, 10.9), ios(2.0, 7.0));
+/// Draws text at the text position.
+extern void CGContextShowText(CGContextRef _Nullable c, const char * _Nullable string, size_t length) API_DEPRECATED("Core Text draws text", macos(10.0, 10.9), ios(2.0, 7.0));
+/// Draws text at a place.
+extern void CGContextShowTextAtPoint(CGContextRef _Nullable c, CGFloat x, CGFloat y, const char * _Nullable string, size_t length) API_DEPRECATED("Core Text draws text", macos(10.0, 10.9), ios(2.0, 7.0));
+/// Draws glyphs at the text position.
+extern void CGContextShowGlyphs(CGContextRef _Nullable c, const CGGlyph * _Nullable g, size_t count) API_DEPRECATED("Core Text draws text", macos(10.0, 10.9), ios(2.0, 7.0));
+/// Draws glyphs at a place.
+extern void CGContextShowGlyphsAtPoint(CGContextRef _Nullable c, CGFloat x, CGFloat y, const CGGlyph * _Nullable glyphs, size_t count) API_DEPRECATED("Core Text draws text", macos(10.0, 10.9), ios(2.0, 7.0));
+/// Draws glyphs, each as far from the last as is given.
+extern void CGContextShowGlyphsWithAdvances(CGContextRef _Nullable c, const CGGlyph * _Nullable glyphs, const CGSize * _Nullable advances, size_t count) API_DEPRECATED("Core Text draws text", macos(10.0, 10.9), ios(2.0, 7.0));
