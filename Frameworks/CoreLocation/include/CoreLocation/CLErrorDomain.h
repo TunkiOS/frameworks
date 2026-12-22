@@ -7,6 +7,7 @@
 extern "C" {
 #endif
 
+/// The domain of this framework's errors.
 __attribute__((visibility("default"))) extern NSString *const _Nonnull kCLErrorDomain;
 
 #ifdef __cplusplus
