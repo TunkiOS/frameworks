@@ -1,0 +1,127 @@
+import UIKitPrivate
+import Foundation
+import CoreGraphics
+
+// A stack view keeps no constraint objects of its own: its arrangement is
+// worked out as constraints each time the tree is laid out
+// (UIKitPrivate's StackArrangement), and solved with the rest.
+
+@objc @implementation
+extension UIStackView {
+    @nonobjc private var arranged: [UIView] = []
+    @nonobjc private var customSpacing: [ObjectIdentifier: CGFloat] = [:]
+    @nonobjc private var axisValue = NSLayoutConstraint.Axis.horizontal
+    @nonobjc private var distributionValue = UIStackView.Distribution.fill
+    @nonobjc private var alignmentValue = UIStackView.Alignment.fill
+    @nonobjc private var spacingValue: CGFloat = 0
+    @nonobjc private var baselineRelative = false
+    @nonobjc private var marginsRelative = false
+
+    @objc(initWithFrame:) override init(frame: CGRect) { super.init(frame: frame) }
+
+    @objc(initWithCoder:) public required init(coder: NSCoder) { super.init(frame: .zero) }
+
+    @objc(initWithArrangedSubviews:) convenience init(arrangedSubviews views: [UIView]) {
+        self.init(frame: .zero)
+        for view in views { addArrangedSubview(view) }
+    }
+
+    @objc var arrangedSubviews: [UIView] { arranged }
+
+    @objc(addArrangedSubview:) func addArrangedSubview(_ view: UIView) { insertArrangedSubview(view, at: UInt(arranged.count)) }
+
+    @objc(removeArrangedSubview:) func removeArrangedSubview(_ view: UIView) {
+        guard let index = arranged.firstIndex(where: { $0 === view }) else { return }
+        arranged.remove(at: index)
+        customSpacing[ObjectIdentifier(view)] = nil
+        constraintsChanged(near: self)
+    }
+
+    @objc(insertArrangedSubview:atIndex:) func insertArrangedSubview(_ view: UIView, at index: UInt) {
+        let stackIndex = Int(index)
+        guard view !== self else { return }
+        if let current = arranged.firstIndex(where: { $0 === view }) {
+            arranged.remove(at: current)
+        }
+        arranged.insert(view, at: min(max(stackIndex, 0), arranged.count))
+        view.translatesAutoresizingMaskIntoConstraints = false
+        if view.superview !== self { addSubview(view) }
+        ConstraintEngine.inUse = true
+        constraintsChanged(near: self)
+    }
+
+    @objc var axis: NSLayoutConstraint.Axis {
+        get { axisValue }
+        set { axisValue = newValue; constraintsChanged(near: self) }
+    }
+
+    @objc var distribution: UIStackView.Distribution {
+        get { distributionValue }
+        set { distributionValue = newValue; constraintsChanged(near: self) }
+    }
+
+    @objc var alignment: UIStackView.Alignment {
+        get { alignmentValue }
+        set { alignmentValue = newValue; constraintsChanged(near: self) }
+    }
+
+    @objc var spacing: CGFloat {
+        get { spacingValue }
+        set { spacingValue = newValue; constraintsChanged(near: self) }
+    }
+
+    @objc(setCustomSpacing:afterView:) func setCustomSpacing(_ spacing: CGFloat, after arrangedSubview: UIView) {
+        guard arranged.contains(where: { $0 === arrangedSubview }) else { return }
+        customSpacing[ObjectIdentifier(arrangedSubview)] = spacing == UIStackView.spacingUseDefault ? nil : spacing
+        constraintsChanged(near: self)
+    }
+
+    @objc(customSpacingAfterView:) func customSpacing(after arrangedSubview: UIView) -> CGFloat {
+        customSpacing[ObjectIdentifier(arrangedSubview)] ?? UIStackView.spacingUseDefault
+    }
+
+    @objc(baselineRelativeArrangement) var isBaselineRelativeArrangement: Bool {
+        @objc(isBaselineRelativeArrangement) get { baselineRelative }
+        @objc(setBaselineRelativeArrangement:) set { baselineRelative = newValue; constraintsChanged(near: self) }
+    }
+
+    @objc(layoutMarginsRelativeArrangement) var isLayoutMarginsRelativeArrangement: Bool {
+        @objc(isLayoutMarginsRelativeArrangement) get { marginsRelative }
+        @objc(setLayoutMarginsRelativeArrangement:) set { marginsRelative = newValue; constraintsChanged(near: self) }
+    }
+
+    /// A subview taken out of the stack leaves the arrangement too.
+    @objc public override func willRemoveSubview(_ subview: UIView) {
+        super.willRemoveSubview(subview)
+        if let index = arranged.firstIndex(where: { $0 === subview }) {
+            arranged.remove(at: index)
+            customSpacing[ObjectIdentifier(subview)] = nil
+        }
+    }
+}
+
+extension UIStackView {
+    /// The stack's arrangement for the layout model, with the model's indices of the stack and its arranged views.
+    @nonobjc func arrangement(stackIndex: Int, arranged indices: [Int]) -> StackDescription {
+        var description = StackDescription(stack: stackIndex, arranged: indices)
+        let horizontal = axis == .horizontal
+        description.vertical = !horizontal
+        description.distribution = distribution.rawValue
+        // The model numbers alignments fill 0, leading 1, first baseline 2, center 3, trailing 4, last baseline 5.
+        description.alignment = alignment.rawValue
+        description.marginsRelative = isLayoutMarginsRelativeArrangement
+        func resolved(_ value: CGFloat) -> Double {
+            value == UIStackView.spacingUseSystem ? StackArrangement.systemSpacing : Double(value)
+        }
+        description.spacingAfter = arrangedSubviews.map { view in
+            resolved(customSpacing(after: view) == UIStackView.spacingUseDefault ? spacing : customSpacing(after: view))
+        }
+        description.hidden = Set(zip(indices, arrangedSubviews).filter { $0.1.isHidden }.map { $0.0 })
+        description.intrinsicLengths = arrangedSubviews.map { view in
+            let size = view.intrinsicContentSize
+            let length = horizontal ? size.width : size.height
+            return length >= 0 ? Double(length) : nil
+        }
+        return description
+    }
+}
