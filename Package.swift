@@ -246,21 +246,22 @@ for framework in frameworks where !(withoutHIToolbox && framework.name == "HIToo
     var umbrellaSettings: [SwiftSetting] = []
 
     if framework.hasPrivate {
+        // QTKitPrivate plays sound through the SDK's AudioToolbox, whose Swift module imports
+        // CoreMIDI: it and its tests must find the SDK's own module before this package's.
+        let privateSDKFlags = name == "QTKit" ? sdkModuleFlags(frameworks: []) : []
         products.append(.library(name: "\(name)Private", type: framework.privateIsDynamic ? .dynamic : nil, targets: ["\(name)Private"]))
         targets.append(.target(
             name: "\(name)Private",
             dependencies: framework.privateDependencies,
             path: "\(directory)/Private/Sources/\(name)Private",
-            // QTKitPrivate plays sound through the SDK's AudioToolbox, whose Swift module imports
-            // CoreMIDI: the SDK's own module must be found before this package's.
             // UIKit's builds in Swift 6 mode; the others stay in Swift 5 mode for now.
-            swiftSettings: (name == "UIKit" ? [] : [.swiftLanguageMode(.v5)]) + (name == "QTKit" ? sdkModuleFlags(frameworks: []) : [])
+            swiftSettings: (name == "UIKit" ? [] : [.swiftLanguageMode(.v5)]) + privateSDKFlags
         ))
         targets.append(.testTarget(
             name: "\(name)PrivateTests",
             dependencies: [.target(name: "\(name)Private")],
             path: "\(directory)/Private/Tests/\(name)PrivateTests",
-            swiftSettings: name == "AppKit" ? [.swiftLanguageMode(.v5)] : []
+            swiftSettings: (name == "AppKit" ? [.swiftLanguageMode(.v5)] : []) + privateSDKFlags
         ))
         umbrellaDependencies.append(.target(name: "\(name)Private"))
     }
