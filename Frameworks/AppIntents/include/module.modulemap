@@ -1,0 +1,5 @@
+module AppIntents {
+    umbrella header "AppIntents/AppIntents.h"
+    export *
+    module * { export * }
+}
