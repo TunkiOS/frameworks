@@ -354,6 +354,26 @@ jobs:
       # HIToolbox's C interface, over swift-corelibs-foundation and this repository's Core Graphics headers.
       - run: swift build --product HIToolbox
 
+  # HIToolbox's C interface as 32-bit Linux libraries for i386 and ppc: the
+  # 32-bit declarations, placeholders and layout checks, the export check
+  # against the 32-bit list, and a program that loads each library under qemu-user.
+  hitoolbox-32bit-linux:
+    name: HIToolbox 32-bit Linux ${{ matrix.arch }}
+    runs-on: ubuntu-latest
+    container: swift:6.4
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [i386, ppc]
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          apt-get update
+          apt-get install -y --no-install-recommends qemu-user \
+            libc6-dev-i386-cross libc6-dev-powerpc-cross binutils-powerpc-linux-gnu
+      - run: Scripts/build-hitoolbox-32.sh ${{ matrix.arch }}
+      - run: Scripts/test-hitoolbox-32.sh ${{ matrix.arch }}
+
   # Swift's runtime and standard library from swift.org's sources
   # (Scripts/build-swift-runtime.sh) for iOS arm64 and for macOS on both
   # architectures. The first build takes about an hour; the cache keeps the
