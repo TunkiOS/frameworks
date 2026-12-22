@@ -107,9 +107,9 @@ __attribute__((visibility("default"))) extern bool SCNMatrix4IsIdentity(SCNMatri
 __attribute__((visibility("default"))) extern bool SCNMatrix4EqualToMatrix4(SCNMatrix4 a, SCNMatrix4 b) API_AVAILABLE(macos(10.10));
 /// The matrix of a turn about an axis, in radians.
 __attribute__((visibility("default"))) extern SCNMatrix4 SCNMatrix4MakeRotation(CGFloat angle, CGFloat x, CGFloat y, CGFloat z) API_AVAILABLE(macos(10.10));
-/// Adds a scale after a matrix.
+/// A scale first, then the matrix.
 __attribute__((visibility("default"))) extern SCNMatrix4 SCNMatrix4Scale(SCNMatrix4 m, CGFloat sx, CGFloat sy, CGFloat sz) API_AVAILABLE(macos(10.10));
-/// Adds a turn after a matrix.
+/// A turn first, then the matrix.
 __attribute__((visibility("default"))) extern SCNMatrix4 SCNMatrix4Rotate(SCNMatrix4 m, CGFloat angle, CGFloat x, CGFloat y, CGFloat z) API_AVAILABLE(macos(10.10));
 /// The matrix that undoes one, or the same if none does.
 __attribute__((visibility("default"))) extern SCNMatrix4 SCNMatrix4Invert(SCNMatrix4 m) API_AVAILABLE(macos(10.10));
