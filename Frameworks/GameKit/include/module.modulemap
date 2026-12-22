@@ -1,0 +1,5 @@
+module GameKit {
+    umbrella header "GameKit/GameKit.h"
+    export *
+    module * { export * }
+}
