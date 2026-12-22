@@ -1,0 +1,5 @@
+module CloudKit {
+    umbrella header "CloudKit/CloudKit.h"
+    export *
+    module * { export * }
+}

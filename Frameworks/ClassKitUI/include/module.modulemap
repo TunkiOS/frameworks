@@ -1,0 +1,5 @@
+module ClassKitUI {
+    umbrella header "ClassKitUI/ClassKitUI.h"
+    export *
+    module * { export * }
+}

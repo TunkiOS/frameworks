@@ -1,0 +1,5 @@
+module ClassKit {
+    umbrella header "ClassKit/ClassKit.h"
+    export *
+    module * { export * }
+}

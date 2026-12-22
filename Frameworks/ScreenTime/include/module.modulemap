@@ -1,0 +1,5 @@
+module ScreenTime {
+    umbrella header "ScreenTime/ScreenTime.h"
+    export *
+    module * { export * }
+}

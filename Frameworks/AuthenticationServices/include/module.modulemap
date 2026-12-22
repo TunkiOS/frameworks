@@ -1,0 +1,5 @@
+module AuthenticationServices {
+    umbrella header "AuthenticationServices/AuthenticationServices.h"
+    export *
+    module * { export * }
+}

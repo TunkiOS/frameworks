@@ -1,0 +1,5 @@
+module Collaboration {
+    umbrella header "Collaboration/Collaboration.h"
+    export *
+    module * { export * }
+}

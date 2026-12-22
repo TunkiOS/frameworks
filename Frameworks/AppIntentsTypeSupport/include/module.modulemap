@@ -1,0 +1,5 @@
+module AppIntentsTypeSupport {
+    umbrella header "AppIntentsTypeSupport/AppIntentsTypeSupport.h"
+    export *
+    module * { export * }
+}

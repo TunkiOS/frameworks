@@ -1,0 +1,5 @@
+module UserNotificationsUI {
+    umbrella header "UserNotificationsUI/UserNotificationsUI.h"
+    export *
+    module * { export * }
+}

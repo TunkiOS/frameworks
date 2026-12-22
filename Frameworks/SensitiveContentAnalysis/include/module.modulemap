@@ -1,0 +1,5 @@
+module SensitiveContentAnalysis {
+    umbrella header "SensitiveContentAnalysis/SensitiveContentAnalysis.h"
+    export *
+    module * { export * }
+}

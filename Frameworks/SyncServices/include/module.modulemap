@@ -1,0 +1,5 @@
+module SyncServices {
+    umbrella "SyncServices"
+    export *
+    module * { export * }
+}

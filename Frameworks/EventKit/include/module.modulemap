@@ -1,0 +1,5 @@
+module EventKit {
+    umbrella header "EventKit/EventKit.h"
+    export *
+    module * { export * }
+}

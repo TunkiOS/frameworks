@@ -1,0 +1,5 @@
+module ActivityKit {
+    umbrella header "ActivityKit/ActivityKit.h"
+    export *
+    module * { export * }
+}

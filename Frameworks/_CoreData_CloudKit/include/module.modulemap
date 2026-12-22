@@ -1,0 +1,5 @@
+module _CoreData_CloudKit {
+    umbrella header "_CoreData_CloudKit/_CoreData_CloudKit.h"
+    export *
+    module * { export * }
+}

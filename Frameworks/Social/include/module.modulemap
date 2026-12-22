@@ -1,0 +1,5 @@
+module Social {
+    umbrella header "Social/Social.h"
+    export *
+    module * { export * }
+}

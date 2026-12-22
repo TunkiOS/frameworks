@@ -1,0 +1,5 @@
+module InstantMessage {
+    umbrella "InstantMessage"
+    export *
+    module * { export * }
+}

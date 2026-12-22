@@ -1,0 +1,5 @@
+module HealthKit {
+    umbrella header "HealthKit/HealthKit.h"
+    export *
+    module * { export * }
+}

@@ -1,0 +1,5 @@
+module IntentsUI {
+    umbrella header "IntentsUI/IntentsUI.h"
+    export *
+    module * { export * }
+}

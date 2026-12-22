@@ -1,0 +1,5 @@
+module ContactsUI {
+    umbrella header "ContactsUI/ContactsUI.h"
+    export *
+    module * { export * }
+}

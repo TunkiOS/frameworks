@@ -1,0 +1,33 @@
+#pragma once
+#include <os/availability.h>
+#import <Intents/INIntent.h>
+#import <Intents/INIntentResolutionResult.h>
+
+@class INIntegerResolutionResult;
+@class INStringResolutionResult;
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+API_DEPRECATED("No longer supported.", ios(10.0, 15.0)) API_UNAVAILABLE(macos, watchos, tvos)
+@interface INSaveProfileInCarIntent : INIntent
+- (nonnull instancetype)initWithProfileNumber:(nullable NSNumber *)profileNumber profileName:(nullable NSString *)profileName __attribute__((objc_designated_initializer)) __attribute__((swift_private)) API_AVAILABLE(ios(10.2));
+@property (readonly, copy, atomic, nullable) NSNumber *profileNumber __attribute__((swift_private));
+@property (readonly, copy, atomic, nullable) NSString *profileName API_AVAILABLE(ios(10.2));
+@end
+
+@class INSaveProfileInCarIntentResponse;
+
+API_DEPRECATED("No longer supported.", ios(10.0, 15.0)) API_UNAVAILABLE(macos, tvos, watchos)
+@protocol INSaveProfileInCarIntentHandling <NSObject>
+- (void)handleSaveProfileInCar:(nonnull INSaveProfileInCarIntent *)intent completion:(nonnull void (^)(INSaveProfileInCarIntentResponse * _Nonnull))completion __attribute__((swift_name("handle(intent:completion:)")));
+@optional
+- (void)confirmSaveProfileInCar:(nonnull INSaveProfileInCarIntent *)intent completion:(nonnull void (^)(INSaveProfileInCarIntentResponse * _Nonnull))completion __attribute__((swift_name("confirm(intent:completion:)")));
+- (void)resolveProfileNumberForSaveProfileInCar:(nonnull INSaveProfileInCarIntent *)intent withCompletion:(nonnull void (^)(INIntegerResolutionResult * _Nonnull))completion __attribute__((swift_name("resolveProfileNumber(for:with:)")));
+- (void)resolveProfileNameForSaveProfileInCar:(nonnull INSaveProfileInCarIntent *)intent withCompletion:(nonnull void (^)(INStringResolutionResult * _Nonnull))completion __attribute__((swift_name("resolveProfileName(for:with:)"))) API_AVAILABLE(ios(10.2));
+@end
+
+#ifdef __cplusplus
+}
+#endif

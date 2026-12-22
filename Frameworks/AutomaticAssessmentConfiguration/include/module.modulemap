@@ -1,0 +1,5 @@
+module AutomaticAssessmentConfiguration {
+    umbrella header "AutomaticAssessmentConfiguration/AutomaticAssessmentConfiguration.h"
+    export *
+    module * { export * }
+}

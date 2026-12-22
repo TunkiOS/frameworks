@@ -1,0 +1,5 @@
+module ProximityReaderStub {
+    umbrella header "ProximityReaderStub/ProximityReaderStub.h"
+    export *
+    module * { export * }
+}

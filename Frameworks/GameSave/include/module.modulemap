@@ -1,0 +1,5 @@
+module GameSave {
+    umbrella header "GameSave/GameSave.h"
+    export *
+    module * { export * }
+}
