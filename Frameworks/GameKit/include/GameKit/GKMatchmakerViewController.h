@@ -34,7 +34,11 @@ extern "C" {
 #endif
 
 API_AVAILABLE(ios(4.1), macos(10.8), tvos(9.0), visionos(1.0)) API_UNAVAILABLE(watchos)
+#if TARGET_OS_OSX
 @interface GKMatchmakerViewController : NSViewController <GKViewController>
+#else
+@interface GKMatchmakerViewController : UINavigationController
+#endif
 @property (nonatomic, weak, nullable) id<GKMatchmakerViewControllerDelegate> matchmakerDelegate;
 @property (readonly, nonatomic, strong) GKMatchRequest * _Nonnull matchRequest;
 @property (getter=isHosted, assign, nonatomic) BOOL hosted;
