@@ -1,0 +1,5 @@
+module DataDetection {
+    umbrella header "DataDetection/DataDetection.h"
+    export *
+    module * { export * }
+}
