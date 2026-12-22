@@ -421,6 +421,23 @@ What the library must keep to:
   sizes; a date picker's date, limits, minute interval, count-down, styles
   and sizes, drawn as text; a picker view's columns and rows from its data
   source, selection, row sizes and taps on rows, drawn as titles.
+- Menus: `UIMenu` (generated identifiers, single selection that keeps one
+  child on, the selected elements, replacing children, copying, comparing by
+  identifier, archiving), `UIMenuDisplayPreferences`, `UICommand`,
+  `UICommandAlternate` and `UIKeyCommand` (values, the system's equality and
+  descriptions, archiving, `performWithSender:target:` sending the action
+  through the application), `UIAction`'s remaining `UIMenuLeaf` members, and
+  a responder's `keyCommands`, `buildMenuWithBuilder:` and
+  `validateCommand:`. `UIMenuSystem.mainSystem` builds a menu bar from the
+  standard menus (application, File, Edit, Format, View, Window, Help and the
+  groups the menu identifiers name, empty and with English titles) through
+  the application's and its delegate's `buildMenuWithBuilder:`, then hands
+  each command to `validateCommand:` of the responder that would perform it;
+  `_compatRootMenu` gives the result to a platform layer, which draws it.
+  `UIContextMenuInteraction` and `UIContextMenuConfiguration` ask the
+  delegate for a configuration and make its menu when a platform layer calls
+  `_compatPresentMenuAtLocation:`, and tell the delegate as the menu is shown
+  and put away; nothing draws it.
 
 ## Declared, not written
 
@@ -488,6 +505,12 @@ Against the SDK's declarations (`Scripts/abi-inventory`), what is left:
   protocols of CoreLocation and CoreMotion;
   the three text view protocols lack `UICoordinateSpace`; on Mac Catalyst
   some `NSTextAlignment` and `UIImageResizingMode` values differ.
+  `UICommand` declares `init` (the SDK makes it unavailable) so that
+  `UIKeyCommand` can override it in Swift; `UIKeyCommand.action` is not
+  nullable; `UIContextMenuInteraction` declares `view` again without `weak`;
+  `UIMenu`, `UICommand`, `UICommandAlternate`, `UIContextMenuConfiguration`
+  and `UIMenuSystem` have an extra designated initializer, which their
+  factories and Swift's initializers call.
 
 ## Missing
 
@@ -515,8 +538,7 @@ callbacks, and tap counts of a long press; trait change registration and trait o
 colors and images from compiled asset catalogs; `UIFont`'s font descriptors, text styles and Dynamic Type,
 and the `UIFont.Weight` constants as symbols (they are
 header constants); symbol images drawn by the system, animated images (`animatedImageWithImages:duration:`);
-the system pasteboard, the drawing of alerts, alert views and action sheets; menus,
-commands, key commands, the menu builder and context menu interactions;
+the system pasteboard, the drawing of alerts, alert views and action sheets;
 unwind segues; PDF renderers; wide color in renderers (the range is kept);
 callbacks, and tap counts of a long press; `UIColor`'s dynamic and
 trait-dependent colors, pattern and named colors,
@@ -528,7 +550,8 @@ header constants); image decoding and encoding (`imageWithData:`,
 and animated images; PDF renderers; wide color in renderers (the range is kept);
 the template color of a context whose fill color was set through Core Graphics
 and not `UIColor`; text attributes other than those listed, shrinking text to
-fit; key commands and menu building, input views and text
+fit; key presses reaching key commands, drawing menus, previews and
+animators of context menus, deferred menu elements, input views and text
 input, user activities; table swipe actions, row actions, section index,
 separators, drag and drop, prefetching and self-sizing cells; the collection
 view parts listed above and the compositional layout; and every other class and
@@ -537,7 +560,7 @@ function of UIKit.
 Of the controls: `UIColorWell` and `UIColorPickerViewController`; date
 picker wheels and editors, picker views' row views and spinning,
 segmented controls' bar-metrics appearance; menus shown by a control
-or button, context menu and tooltip interactions, pointer effects; a
+or button, tooltip interactions, pointer effects; a
 button's `titleLabel`, `imageView` and `subtitleLabel`, title shadows,
 symbol configurations, a configuration's subtitle, activity indicator and
 menu mark when drawn, and its fonts beyond one size; the slider's track
@@ -572,6 +595,11 @@ It also holds the controls' value logic: event masks and target tables,
 touch tracking, value ranges and stepping, per-state value tables, slider
 geometry, button layout and the button styles' colors, segment widths,
 date limits and intervals, and picker columns.
+
+It also holds the menu tree a menu builder edits (`MenuTree.swift`) and the
+menu values with rules of their own: generated identifiers, the names
+descriptions give options and modifier keys, and single selection
+(`MenuValues.swift`).
 
 UIKitPrivate also holds the scroll view's geometry and motion
 (`ScrollGeometry.swift`, `ScrollMotion.swift`), the table's row and section
