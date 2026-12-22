@@ -1,0 +1,5 @@
+module IOBluetoothUI {
+    umbrella header "IOBluetoothUI/IOBluetoothUI.h"
+    export *
+    module * { export * }
+}
