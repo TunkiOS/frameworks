@@ -1,0 +1,147 @@
+#pragma once
+#include <os/availability.h>
+#import <Foundation/Foundation.h>
+#import <GameController/GCExtern.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyA API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyB API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyC API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyD API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyE API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyF API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyG API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyH API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyI API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyJ API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyK API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyL API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyM API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyN API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyO API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyP API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyQ API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyR API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyS API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyT API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyU API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyV API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyW API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyX API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyY API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyZ API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyOne API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyTwo API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyThree API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyFour API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyFive API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeySix API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeySeven API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyEight API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyNine API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyZero API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyReturnOrEnter API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyEscape API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyDeleteOrBackspace API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyTab API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeySpacebar API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyHyphen API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyEqualSign API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyOpenBracket API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyCloseBracket API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyBackslash API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyNonUSPound API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeySemicolon API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyQuote API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyGraveAccentAndTilde API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyComma API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyPeriod API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeySlash API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyCapsLock API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyF1 API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyF2 API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyF3 API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyF4 API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyF5 API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyF6 API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyF7 API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyF8 API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyF9 API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyF10 API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyF11 API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyF12 API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyF13 API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyF14 API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyF15 API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyF16 API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyF17 API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyF18 API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyF19 API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyF20 API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyPrintScreen API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyScrollLock API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyPause API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyInsert API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyHome API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyPageUp API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyDeleteForward API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyEnd API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyPageDown API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyRightArrow API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyLeftArrow API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyDownArrow API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyUpArrow API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyKeypadNumLock API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyKeypadSlash API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyKeypadAsterisk API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyKeypadHyphen API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyKeypadPlus API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyKeypadEnter API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyKeypad1 API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyKeypad2 API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyKeypad3 API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyKeypad4 API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyKeypad5 API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyKeypad6 API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyKeypad7 API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyKeypad8 API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyKeypad9 API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyKeypad0 API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyKeypadPeriod API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyKeypadEqualSign API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyNonUSBackslash API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyApplication API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyPower API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyInternational1 API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyInternational2 API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyInternational3 API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyInternational4 API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyInternational5 API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyInternational6 API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyInternational7 API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyInternational8 API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyInternational9 API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyLANG1 API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyLANG2 API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyLANG3 API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyLANG4 API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyLANG5 API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyLANG6 API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyLANG7 API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyLANG8 API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyLANG9 API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyLeftControl API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyLeftShift API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyLeftAlt API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyLeftGUI API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyRightControl API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyRightShift API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyRightAlt API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+__attribute__((visibility("default"))) extern NSString *const _Nonnull GCKeyRightGUI API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0));
+
+#ifdef __cplusplus
+}
+#endif

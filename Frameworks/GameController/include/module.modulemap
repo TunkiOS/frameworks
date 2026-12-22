@@ -1,0 +1,5 @@
+module GameController {
+    umbrella header "GameController/GameController.h"
+    export *
+    module * { export * }
+}
