@@ -42,6 +42,15 @@
 #import <UIKit/CIColor+UIKitAdditions.h>
 #import <UIKit/CIImage+UIKitAdditions.h>
 #import <UIKit/UNNotificationResponse+UIKitAdditions.h>
+#import <UIKit/NSLayoutConstraint.h>
+#import <UIKit/NSLayoutAnchor.h>
+#import <UIKit/UIViewLayout.h>
+#import <UIKit/UIViewAnimation.h>
+#import <UIKit/UIViewPropertyAnimator.h>
+#import <UIKit/UIInteraction.h>
+#import <UIKit/UIStackView.h>
+#import <UIKit/UIViewControllerTransitioning.h>
+#import <UIKit/UIPresentationController.h>
 #import <UIKit/UIMenuElement.h>
 #import <UIKit/UIAction.h>
 #import <UIKit/UIControl.h>
