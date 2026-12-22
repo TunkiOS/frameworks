@@ -3,7 +3,7 @@ import CoreGraphics
 
 // UIImage: a Core Graphics image with a scale and an orientation, drawn
 // upright into UIKit's top-left contexts, with caps for stretching, a
-// rendering mode and a tint. Nothing here reads or writes file formats.
+// rendering mode and a tint. Files and data are read in UIImage+Files.swift.
 
 /// An image's values, in an object of their own.
 final class ImageRecord {
@@ -46,7 +46,7 @@ enum ImageRegistry {
 
 @objc @implementation
 extension UIImage {
-    @nonobjc fileprivate let record = ImageRecord()
+    @nonobjc final let record = ImageRecord()
 
     /// An image with no pixels, of no size.
     @objc override init() { super.init() }
@@ -75,7 +75,9 @@ extension UIImage {
     // MARK: Registry
 
     /// The image registered under the name.
-    @objc(imageNamed:) class func _compatImage(named name: String) -> UIImage? { ImageRegistry.find(name) }
+    @objc(imageNamed:) class func _compatImage(named name: String) -> UIImage? {
+        ImageRegistry.find(name) ?? ImageFiles.named(name, in: .main, traits: nil)
+    }
 
     /// Registers an image under a name.
     @objc(_compatRegisterImage:named:) class func _compatRegister(_ image: UIImage, named name: String) { ImageRegistry.set(image, for: name) }
@@ -202,7 +204,7 @@ extension UIImage {
 extension UIImage {
     /// The image registered under the name, sharing its pixels; nil if there is none.
     public convenience init?(named name: String) {
-        guard let found = ImageRegistry.find(name) else { return nil }
+        guard let found = UIImage._compatImage(named: name) else { return nil }
         self.init()
         record.take(from: found.record)
     }
