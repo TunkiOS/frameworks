@@ -32,11 +32,11 @@
 // QUIRK: a positive distance goes away from the target. Observed on macOS 27; pinned by dollyToTarget: in Tests/main.swift.
 - (void)dollyToTarget:(float)delta { [self scnx_move:SCNXDolly x:-delta y:0 z:0 about:_target]; }
 - (void)clearRoll {
-    // QUIRK: only the third Euler angle goes; the other two stay, whatever way the camera looked. Observed on macOS 27, pinned by the
-    // camera controller in Tests/main.swift.
-    SCNVector3 angles = _pointOfView.eulerAngles;
-    angles.z = 0;
-    _pointOfView.eulerAngles = angles;
+    // QUIRK: the modes that go around the target level the camera about the line to the target, the others about its own front. Observed
+    // on macOS 27 with a camera that looks past its target; pinned by clearRoll in Tests/main.swift.
+    BOOL isAround = _interactionMode >= SCNInteractionModeOrbitTurntable && _interactionMode <= SCNInteractionModeOrbitArcball;
+    SCNVector3 place = _pointOfView.worldPosition, axis = isAround ? (SCNVector3){_target.x - place.x, _target.y - place.y, _target.z - place.z} : SCNVector3Zero;
+    [self scnx_move:SCNXLevel x:axis.x y:axis.y z:axis.z about:_target];
 }
 /// A point in the scene under one of a view's, as far as the target.
 - (SCNVector3)scnx_under:(CGPoint)point viewport:(CGSize)size {
