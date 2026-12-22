@@ -1,5 +1,4 @@
 // The constants MediaPlayer exports, with the values the installed library holds.
-// Written by Scripts/scaffold-framework.py.
 #import <MediaPlayer/MediaPlayer.h>
 
 // The frameworks the headers build on.
