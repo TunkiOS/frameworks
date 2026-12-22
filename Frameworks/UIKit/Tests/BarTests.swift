@@ -222,6 +222,8 @@ func runBarControllerTests() {
     check(custom.viewControllers.isEmpty && custom.toolbar != nil, "an empty stack with bars (system)")
 
     let tabs = UITabBarController()
+    // A phone's width: the main screen of Mac Catalyst is wide enough for every tab.
+    tabs.view.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
     check(tabs.tabBar.delegate === tabs && tabs.customizableViewControllers == nil, "the tab bar (system)")
     let pages = (0..<7).map { page("t\($0)") }
     tabs.viewControllers = pages
