@@ -239,6 +239,21 @@ targets += [
     .testTarget(name: "ModelIOPrivateTests", dependencies: ["ModelIOPrivate"],
                 path: "Frameworks/ModelIO/Private/Tests/ModelIOPrivateTests"),
 ]
+// SceneKit's logic, over the 3D engine. It is a dynamic library, which the framework links.
+products.append(.library(name: "SceneKitPrivate", type: .dynamic, targets: ["SceneKitPrivate"]))
+targets += [
+    .target(name: "SceneKitPrivate", dependencies: [
+        .product(name: "SceneCore", package: "swift-scene"),
+        .product(name: "SceneGraph", package: "swift-scene"),
+        .product(name: "SceneSCN", package: "swift-scene"),
+        .product(name: "SceneSCNPhysics", package: "swift-scene"),
+        .product(name: "ScenePhysics", package: "swift-scene"),
+        .product(name: "SceneGL", package: "swift-scene"),
+        .product(name: "SceneFormats", package: "swift-scene"),
+    ], path: "Frameworks/SceneKit/Private/Sources/SceneKitPrivate"),
+    .testTarget(name: "SceneKitPrivateTests", dependencies: ["SceneKitPrivate"],
+                path: "Frameworks/SceneKit/Private/Tests/SceneKitPrivateTests"),
+]
 // The standalone Foundation library is being developed in dependency order.
 // Its Private product can be consumed independently of the complete ABI.
 
