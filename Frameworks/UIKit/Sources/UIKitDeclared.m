@@ -205,9 +205,6 @@ NSNotificationName const UIApplicationSystemPrefersReducedResourceUsageDidChange
 NSNotificationName const UIApplicationUserDidTakeScreenshotNotification = @"UIApplicationUserDidTakeScreenshotNotification";
 NSNotificationName const UIApplicationWillChangeStatusBarFrameNotification = @"UIApplicationWillChangeStatusBarFrameNotification";
 NSNotificationName const UIApplicationWillChangeStatusBarOrientationNotification = @"UIApplicationWillChangeStatusBarOrientationNotification";
-const NSInteger UIBarButtonItemVisibilityPriorityHigh = 250;
-const NSInteger UIBarButtonItemVisibilityPriorityLow = -250;
-const NSInteger UIBarButtonItemVisibilityPriorityStandard = 0;
 const CGFloat UICellAccessoryStandardDimension = -CGFLOAT_MAX;
 NSNotificationName const UIContentSizeCategoryDidChangeNotification = @"UIContentSizeCategoryDidChangeNotification";
 NSString *const UIContentSizeCategoryNewValueKey = @"UIContentSizeCategoryNewValueKey";
@@ -737,9 +734,6 @@ static const char UIKitDeclaredKey_UIBarButtonItem_i_paddingRemoved;
 static const char UIKitDeclaredKey_UIBarButtonItem_i_springLoaded;
 - (BOOL)isSpringLoaded { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIBarButtonItem_i_springLoaded); if (b) [b getValue:&v size:sizeof v]; return v; }
 - (void)setSpringLoaded:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIBarButtonItem_i_springLoaded, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-static const char UIKitDeclaredKey_UIBarButtonItem_i_visibilityPriority;
-- (NSInteger)visibilityPriority { NSInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIBarButtonItem_i_visibilityPriority); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setVisibilityPriority:(NSInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIBarButtonItem_i_visibilityPriority, [NSValue valueWithBytes:&v objCType:@encode(NSInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 @end
 
 @implementation UIBarItem (UIKitDeclared)
@@ -992,15 +986,6 @@ static const char UIKitDeclaredKey_UITabBarController_i_tabBarMinimizeBehavior;
 static const char UIKitDeclaredKey_UITabBarItem_i_springLoaded;
 - (BOOL)isSpringLoaded { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UITabBarItem_i_springLoaded); if (b) [b getValue:&v size:sizeof v]; return v; }
 - (void)setSpringLoaded:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITabBarItem_i_springLoaded, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-@end
-
-@implementation UITabSidebarItem
-+ (id)itemFromRequest:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)defaultBackgroundConfiguration { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)defaultContentConfiguration { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UITabSidebarItemRequest
 @end
 
 @implementation UITableView (UIKitDeclared)
