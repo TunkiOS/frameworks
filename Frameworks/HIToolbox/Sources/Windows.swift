@@ -179,6 +179,33 @@ public func newWindow(_ storage: UnsafeMutableRawPointer?, _ bounds: UnsafePoint
     newClassicWindow(bounds, title, visible, procID, behind, goAway, referenceConstant)
 }
 
+/// GetNewCWindow and GetNewWindow: a classic window from the 'WIND'
+/// resource of an ID, read through CarbonCore's Resource Manager. NULL if
+/// no open file has it, or it is too short. The resource stays loaded.
+private func newWindow(fromResource id: Int16, _ behind: OpaquePointer?) -> OpaquePointer? {
+    guard let handle = HIToolboxHeaders.GetResource(0x5749_4E44, id), let block = handle.pointee else { return nil }
+    let size = Int(HIToolboxHeaders.GetHandleSize(handle))
+    let bytes = UnsafeRawBufferPointer(start: UnsafeRawPointer(block), count: max(size, 0))
+    guard let template = WindowTemplate(bytes: bytes) else { return nil }
+    var bounds = rect(template.bounds)
+    let characters = template.title.bytes.prefix(255)
+    let title = [UInt8(characters.count)] + characters
+    return title.withUnsafeBufferPointer { title in
+        newClassicWindow(&bounds, title.baseAddress, template.isVisible ? 1 : 0, template.procID, behind,
+                         template.hasGoAway ? 1 : 0, UInt(template.referenceConstant))
+    }
+}
+
+@c(GetNewCWindow)
+public func getNewCWindow(_ id: Int16, _ storage: UnsafeMutableRawPointer?, _ behind: OpaquePointer?) -> OpaquePointer? {
+    newWindow(fromResource: id, behind)
+}
+
+@c(GetNewWindow)
+public func getNewWindow(_ id: Int16, _ storage: UnsafeMutableRawPointer?, _ behind: OpaquePointer?) -> OpaquePointer? {
+    newWindow(fromResource: id, behind)
+}
+
 /// The window goes from the screen and the list at once; its object, and
 /// what it holds, when the last reference is released.
 @c(DisposeWindow)
