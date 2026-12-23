@@ -32,13 +32,13 @@ extension UIPickerView {
     /// The data source; the counts are asked for again when it changes.
     @objc weak var dataSource: (any UIPickerViewDataSource)? {
         get { pickerRecord.dataSource }
-        set { pickerRecord.dataSource = newValue; pickerRecord.invalidate(); setNeedsDisplay() }
+        set { pickerRecord.dataSource = newValue; pickerRecord.invalidate(); pickerRecord.reloadColumns(); setNeedsLayout() }
     }
 
     /// The delegate.
     @objc weak var delegate: (any UIPickerViewDelegate)? {
         get { pickerRecord.delegate }
-        set { pickerRecord.delegate = newValue; setNeedsDisplay() }
+        set { pickerRecord.delegate = newValue; pickerRecord.reloadColumns(); setNeedsLayout() }
     }
 
     /// The number of columns, asked of the data source once until reloaded.
@@ -62,8 +62,14 @@ extension UIPickerView {
         CGSize(width: pickerRecord.width(of: component, in: self), height: pickerRecord.rowHeight(of: component, in: self))
     }
 
-    /// Rows are drawn, not views.
-    @objc(viewForRow:forComponent:) func view(forRow row: Int, forComponent component: Int) -> UIView? { nil }
+    /// The delegate's view of the selected row or one next to it; nil for other rows and rows shown by title.
+    /// QUIRK: the delegate is asked for every row in sight, yet only the selected row and the one on each side
+    /// are given back, and a picker whose delegate gives titles gives none; observed with 40 point rows on
+    /// Mac Catalyst 27.0, pinned by runPickerRowViewTests.
+    @objc(viewForRow:forComponent:) func view(forRow row: Int, forComponent component: Int) -> UIView? {
+        guard pickerRecord.columnViews.indices.contains(component) else { return nil }
+        return pickerRecord.columnViews[component].view(of: row)
+    }
 
     /// Whether a bar marks the selected rows; kept.
     @objc var showsSelectionIndicator: Bool {
@@ -74,7 +80,8 @@ extension UIPickerView {
     /// Asks the data source again for everything.
     @objc func reloadAllComponents() {
         pickerRecord.invalidate()
-        setNeedsDisplay()
+        pickerRecord.reloadColumns()
+        setNeedsLayout()
     }
 
     /// Asks the data source again for a column's rows.
@@ -83,7 +90,8 @@ extension UIPickerView {
             counts[component] = pickerRecord.dataSource?.pickerView(self, numberOfRowsInComponent: component) ?? 0
             pickerRecord.cached = counts
         }
-        setNeedsDisplay()
+        if pickerRecord.columnViews.indices.contains(component) { pickerRecord.columnViews[component].reload() }
+        setNeedsLayout()
     }
 
     /// Selects a row; past the last row is ignored, and a negative row or a missing column raises.
@@ -96,7 +104,10 @@ extension UIPickerView {
         }
         guard row < counts[component] else { return }
         pickerRecord.selected[component] = row
-        setNeedsDisplay()
+        if pickerRecord.columnViews.indices.contains(component) {
+            pickerRecord.columnViews[component].scroll(to: row, animated: animated && window != nil)
+        }
+        setNeedsLayout()
     }
 
     /// The selected row of a column; 0 until one is chosen, and kept when the rows shrink.
@@ -120,39 +131,24 @@ extension UIPickerView {
                                            rowHeight: Double(pickerRecord.rowHeight(of: column, in: self)), selected: selected, count: count),
               row != selected else { return }
         pickerRecord.selected[column] = row
-        setNeedsDisplay()
+        if pickerRecord.columnViews.indices.contains(column) { pickerRecord.columnViews[column].scroll(to: row, animated: true) }
         delegate?.pickerView?(self, didSelectRow: row, inComponent: column)
     }
 
-    // MARK: Drawing
+    // MARK: Layout and drawing
 
-    /// Each column's rows around the selected one, the selected row on a band.
+    /// Puts each column's wheel in place, at its selected row unless it is spinning.
+    @objc public override func layoutSubviews() {
+        super.layoutSubviews()
+        pickerRecord.layoutColumns(in: self)
+    }
+
+    /// The band behind the selected rows; the rows are the columns' views.
     @objc(drawRect:) public override func draw(_ rect: CGRect) {
         guard let ctx = UIGraphicsGetCurrentContext() else { return }
-        let layout = pickerRecord.columns(in: self)
         let band = CGRect(x: bounds.minX + CGFloat(PickerGeometry.margin), y: bounds.midY - 16,
                           width: bounds.width - CGFloat(2 * PickerGeometry.margin), height: 32)
         ControlDrawing.fill(band, radius: 8, color: ControlDrawing.track, in: ctx)
-        for column in layout.widths.indices {
-            let rowHeight = pickerRecord.rowHeight(of: column, in: self)
-            let selected = selectedRow(inComponent: column)
-            let count = numberOfRows(inComponent: column)
-            let reach = Int((bounds.height / 2 / max(rowHeight, 1)).rounded(.up))
-            for row in max(selected - reach, 0)..<min(selected + reach + 1, count) where row >= 0 {
-                guard let title = pickerRecord.title(row: row, column: column, in: self) else { continue }
-                let y = bounds.midY + CGFloat(row - selected) * rowHeight
-                let text = NSMutableAttributedString(attributedString: title)
-                if text.length > 0, text.attribute(.font, at: 0, effectiveRange: nil) == nil {
-                    text.addAttribute(.font, value: UIFont.systemFont(ofSize: 17), range: NSRange(location: 0, length: text.length))
-                }
-                if row != selected {
-                    text.addAttribute(.foregroundColor, value: ControlDrawing.secondary, range: NSRange(location: 0, length: text.length))
-                }
-                let size = text.size()
-                let x = bounds.minX + CGFloat(layout.offsets[column]) + (CGFloat(layout.widths[column]) - size.width) / 2
-                text.draw(at: CGPoint(x: x, y: y - size.height / 2))
-            }
-        }
     }
 }
 
@@ -167,8 +163,32 @@ final class PickerRecord {
     var selected: [Int: Int] = [:]
     var showsSelectionIndicator = false
 
+    /// The wheel of each column, made at layout.
+    var columnViews: [PickerColumn] = []
+
     /// Forgets the counts.
     func invalidate() { cached = nil }
+
+    /// Drops the columns' row views, so the delegate is asked for them again.
+    func reloadColumns() { for column in columnViews { column.reload() } }
+
+    /// Makes or drops wheels to match the columns, and places each over its column.
+    func layoutColumns(in picker: UIPickerView) {
+        let layout = columns(in: picker)
+        let count = counts(of: picker)
+        while columnViews.count > layout.widths.count { columnViews.removeLast().scrollView.removeFromSuperview() }
+        while columnViews.count < layout.widths.count {
+            let column = PickerColumn(picker: picker, index: columnViews.count)
+            columnViews.append(column)
+            picker.addSubview(column.scrollView)
+        }
+        for (index, column) in columnViews.enumerated() {
+            let frame = CGRect(x: picker.bounds.minX + CGFloat(layout.offsets[index]), y: picker.bounds.minY,
+                               width: CGFloat(layout.widths[index]), height: picker.bounds.height)
+            column.layout(frame: frame, count: count[index], rowHeight: rowHeight(of: index, in: picker),
+                          selected: selected[index] ?? 0)
+        }
+    }
 
     /// The rows of each column, asking the data source if needed.
     func counts(of picker: UIPickerView) -> [Int] {
