@@ -42,7 +42,7 @@ private func nextSample(after last: GraphiteCore.Point) -> MouseSample {
     }
 }
 
-private func follow(from start: GraphiteCore.Point, moved: (GraphiteCore.Point) -> Void = { _ in }) -> GraphiteCore.Point {
+func followMouse(from start: GraphiteCore.Point, moved: (GraphiteCore.Point) -> Void = { _ in }) -> GraphiteCore.Point {
     var last = start
     return MouseFollowing.follow(from: start, next: {
         let sample = nextSample(after: last)
@@ -60,7 +60,7 @@ public func dragWindow(_ window: OpaquePointer?, _ start: HIToolboxHeaders.Point
     guard let model = windowModel(window) else { return }
     let limit = bounds.map { rect($0.pointee) } ?? WindowList.shared.manager.desktopRegion.bounds
     let drag = WindowDrag(window: model.window, start: point(start), limit: limit)
-    let end = follow(from: point(start))
+    let end = followMouse(from: point(start))
     drag.end(at: end, select: Hardware.modifiers & 0x0100 == 0)
 }
 
@@ -78,7 +78,7 @@ private func grow(_ model: WindowModel, _ start: HIToolboxHeaders.Point, _ limit
 public func growWindow(_ window: OpaquePointer?, _ start: HIToolboxHeaders.Point, _ limits: UnsafePointer<HIToolboxHeaders.Rect>?) -> Int {
     guard let model = windowModel(window) else { return 0 }
     let tracker = grow(model, start, limits)
-    return Int(tracker.result(at: follow(from: point(start))))
+    return Int(tracker.result(at: followMouse(from: point(start))))
 }
 
 /// ResizeWindow: the window takes the size as the mouse drags; whether it
@@ -88,7 +88,7 @@ public func resizeWindow(_ window: OpaquePointer?, _ start: HIToolboxHeaders.Poi
                          _ output: UnsafeMutablePointer<HIToolboxHeaders.Rect>?) -> UInt8 {
     guard let model = windowModel(window) else { return 0 }
     let tracker = grow(model, start, limits)
-    let changed = tracker.end(at: follow(from: point(start)))
+    let changed = tracker.end(at: followMouse(from: point(start)))
     output?.pointee = rect(model.window.uncollapsedContentBounds)
     return changed ? 1 : 0
 }
@@ -96,7 +96,7 @@ public func resizeWindow(_ window: OpaquePointer?, _ start: HIToolboxHeaders.Poi
 /// Whether the button comes up over the box it went down in.
 private func track(_ window: OpaquePointer?, _ start: HIToolboxHeaders.Point, _ box: WindowRegion) -> UInt8 {
     guard let model = windowModel(window) else { return 0 }
-    return model.window.isTracking(box, at: follow(from: point(start))) ? 1 : 0
+    return model.window.isTracking(box, at: followMouse(from: point(start))) ? 1 : 0
 }
 
 @c(TrackGoAway)
