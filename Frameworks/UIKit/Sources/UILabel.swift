@@ -43,6 +43,12 @@ final class LabelValues {
 extension UILabel {
     @nonobjc private let label = LabelValues()
 
+    /// Whether the label takes touches; the view keeps the value.
+    @objc public override var isUserInteractionEnabled: Bool {
+        get { super.isUserInteractionEnabled }
+        set { super.isUserInteractionEnabled = newValue }
+    }
+
     /// Makes an empty label at a frame.
     @objc(initWithFrame:) override init(frame: CGRect) {
         super.init(frame: frame)
