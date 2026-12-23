@@ -2,41 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-@interface UIGlassEffect : UIVisualEffect
-@property (nonatomic, getter=isInteractive) BOOL interactive;
-@property (copy, nonatomic) UIColor *tintColor;
-+ (id)effectWithStyle:(NSInteger)a0 NS_SWIFT_NAME(init(style:));
-@end
-
-@interface UIGraphicsImageRenderer (UIKitDeclared)
-- (id)JPEGDataWithCompressionQuality:(double)a0 actions:(void (^)(void))a1;
-- (id)PNGDataWithActions:(void (^)(void))a0;
-@end
-
-@interface UIGraphicsImageRendererFormat (UIKitDeclared)
-@property (nonatomic) BOOL prefersExtendedRange;
-@property (assign, nonatomic, readonly) BOOL supportsHighDynamicRange;
-+ (id)formatForTraitCollection:(id)a0 NS_SWIFT_NAME(init(for:));
-@end
-
-@interface UIGraphicsPDFRenderer : UIGraphicsRenderer
-- (id)PDFDataWithActions:(void (^)(void))a0;
-- (BOOL)writePDFToURL:(id)a0 withActions:(void (^)(void))a1 error:(id *)a2;
-@end
-
-@interface UIGraphicsPDFRendererContext : UIGraphicsRendererContext
-@property (nonatomic, readonly) CGRect pdfContextBounds;
-- (void)addDestinationWithName:(id)a0 atPoint:(CGPoint)a1;
-- (void)beginPage;
-- (void)beginPageWithBounds:(CGRect)a0 pageInfo:(id)a1;
-- (void)setDestinationWithName:(id)a0 forRect:(CGRect)a1;
-- (void)setURL:(id)a0 forRect:(CGRect)a1;
-@end
-
-@interface UIGraphicsPDFRendererFormat : UIGraphicsRendererFormat
-@property (copy, nonatomic) NSDictionary *documentInfo;
-@end
-
 @interface UIGraphicsRenderer (UIKitDeclared)
 @property (nonatomic, readonly) BOOL allowsImageOutput;
 @property (nonatomic, readonly) UIGraphicsRendererFormat *format;
@@ -230,20 +195,6 @@ NS_REFINED_FOR_SWIFT @interface UIImageReaderConfiguration : NSObject <NSCopying
 
 @interface UIImageView (UIKitDeclared) <UIAccessibilityContentSizeCategoryImageAdjusting>
 @property (nonatomic) BOOL adjustsImageSizeForAccessibilityContentSizeCategory;
-- (void)addSymbolEffect:(id)a0 NS_REFINED_FOR_SWIFT;
-- (void)addSymbolEffect:(id)a0 options:(id)a1 NS_REFINED_FOR_SWIFT;
-- (void)addSymbolEffect:(id)a0 options:(id)a1 animated:(BOOL)a2 NS_REFINED_FOR_SWIFT;
-- (void)addSymbolEffect:(id)a0 options:(id)a1 animated:(BOOL)a2 completion:(void (^)(void))a3 NS_REFINED_FOR_SWIFT;
-- (void)removeAllSymbolEffects NS_REFINED_FOR_SWIFT;
-- (void)removeAllSymbolEffectsWithOptions:(id)a0 NS_REFINED_FOR_SWIFT;
-- (void)removeAllSymbolEffectsWithOptions:(id)a0 animated:(BOOL)a1 NS_REFINED_FOR_SWIFT;
-- (void)removeSymbolEffectOfType:(id)a0 NS_REFINED_FOR_SWIFT;
-- (void)removeSymbolEffectOfType:(id)a0 options:(id)a1 NS_REFINED_FOR_SWIFT;
-- (void)removeSymbolEffectOfType:(id)a0 options:(id)a1 animated:(BOOL)a2 NS_REFINED_FOR_SWIFT;
-- (void)removeSymbolEffectOfType:(id)a0 options:(id)a1 animated:(BOOL)a2 completion:(void (^)(void))a3 NS_REFINED_FOR_SWIFT;
-- (void)setSymbolImage:(id)a0 withContentTransition:(id)a1 NS_REFINED_FOR_SWIFT;
-- (void)setSymbolImage:(id)a0 withContentTransition:(id)a1 options:(id)a2 NS_REFINED_FOR_SWIFT;
-- (void)setSymbolImage:(id)a0 withContentTransition:(id)a1 options:(id)a2 completion:(void (^)(void))a3 NS_REFINED_FOR_SWIFT;
 @end
 
 @interface UIImpactFeedbackGenerator : UIFeedbackGenerator
@@ -320,7 +271,6 @@ NS_REFINED_FOR_SWIFT @interface UIIndirectScribbleInteraction : NSObject <UIInte
 @end
 
 @interface UILabel (UIKitDeclared) <NSCoding, UIContentSizeCategoryAdjusting, UILetterformAwareAdjusting>
-@property (nonatomic) BOOL adjustsFontForContentSizeCategory;
 @property (nonatomic) NSInteger sizingRule;
 @end
 
@@ -552,4 +502,51 @@ NS_SWIFT_NAME(UIMenuSystem.FindElementGroupConfiguration) @interface UIMenuSyste
 NS_SWIFT_NAME(UIMessageConversationContext.MessageEntry) @interface UIMessageConversationEntry : UIConversationEntry
 @property (assign, nonatomic, readwrite) NSInteger dataKind;
 @property (assign, nonatomic, readwrite) BOOL wasSentBySelf;
+@end
+
+@interface UIMotionEffectGroup : UIMotionEffect
+@property (copy, nonatomic) NSArray *motionEffects;
+@end
+
+@interface UIMutableApplicationShortcutItem : UIApplicationShortcutItem
+@property (copy, nonatomic) UIApplicationShortcutIcon *icon;
+@property (copy, nonatomic) NSString *localizedSubtitle;
+@property (copy, nonatomic) NSString *localizedTitle;
+@property (copy, nonatomic) id targetContentIdentifier;
+@property (copy, nonatomic) NSString *type;
+@property (copy, nonatomic) NSDictionary *userInfo;
+@end
+
+@interface UIUserNotificationAction : NSObject <NSCopying, NSMutableCopying, NSSecureCoding>
+@property (assign, nonatomic, readonly) NSUInteger activationMode;
+@property (assign, nonatomic, readonly, getter=isAuthenticationRequired) BOOL authenticationRequired;
+@property (assign, nonatomic, readonly) NSUInteger behavior;
+@property (assign, nonatomic, readonly, getter=isDestructive) BOOL destructive;
+@property (copy, nonatomic, readonly) NSString *identifier;
+@property (copy, nonatomic, readonly) NSDictionary *parameters;
+@property (copy, nonatomic, readonly) NSString *title;
+- (id)init;
+- (id)initWithCoder:(NSCoder *)a0;
+@end
+
+@interface UIMutableUserNotificationAction : UIUserNotificationAction
+@property (assign, nonatomic) NSUInteger activationMode;
+@property (assign, nonatomic, getter=isAuthenticationRequired) BOOL authenticationRequired;
+@property (assign, nonatomic) NSUInteger behavior;
+@property (assign, nonatomic, getter=isDestructive) BOOL destructive;
+@property (copy, nonatomic) NSString *identifier;
+@property (copy, nonatomic) NSDictionary *parameters;
+@property (copy, nonatomic) NSString *title;
+@end
+
+@interface UIUserNotificationCategory : NSObject <NSCopying, NSMutableCopying, NSSecureCoding>
+@property (copy, nonatomic, readonly) NSString *identifier;
+- (id)actionsForContext:(NSUInteger)a0;
+- (id)init;
+- (id)initWithCoder:(NSCoder *)a0;
+@end
+
+@interface UIMutableUserNotificationCategory : UIUserNotificationCategory
+@property (copy, nonatomic) NSString *identifier;
+- (void)setActions:(id)a0 forContext:(NSUInteger)a1;
 @end
