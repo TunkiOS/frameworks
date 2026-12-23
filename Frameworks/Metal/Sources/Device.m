@@ -40,6 +40,7 @@
 // Two thirds of the machine's memory, but no more than one buffer may have.
 - (uint64_t)recommendedMaxWorkingSetSize { return MIN(NSProcessInfo.processInfo.physicalMemory / 3 * 2, _properties.max_buffer_length); }
 - (NSUInteger)currentAllocatedSize { return MAX(atomic_load(&_allocated), 0); }
+#if TARGET_OS_OSX || TARGET_OS_MACCATALYST
 - (MTLDeviceLocation)location { return _properties.kind == 0 ? MTLDeviceLocationSlot : MTLDeviceLocationBuiltIn; }
 - (NSUInteger)locationNumber { return 0; }
 - (uint64_t)maxTransferRate { return 0; }
@@ -49,6 +50,7 @@
 - (uint64_t)peerGroupID { return 0; }
 - (uint32_t)peerIndex { return 0; }
 - (uint32_t)peerCount { return 0; }
+#endif
 - (NSUInteger)maximumConcurrentCompilationTaskCount { return 1; }
 
 #pragma mark What it can do
@@ -61,7 +63,9 @@
     }
 }
 - (BOOL)supportsFeatureSet:(MTLFeatureSet)featureSet {
+#if TARGET_OS_OSX || TARGET_OS_MACCATALYST
     if (featureSet == MTLFeatureSet_macOS_ReadWriteTextureTier2) return self.readWriteTextureSupport >= MTLReadWriteTextureTier2;
+#endif
     NSInteger family = MTLFamilyOfFeatureSet(featureSet);
     return family && [self supportsFamily:family];
 }
