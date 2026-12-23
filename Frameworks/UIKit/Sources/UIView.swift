@@ -342,6 +342,7 @@ extension UIView {
     /// laid out again from inside.
     @objc func layoutIfNeeded() {
         guard !record.laying else { return }
+        updateOwnPropertiesIfNeeded()
         if record.needsLayout {
             record.needsLayout = false
             record.laying = true
@@ -476,7 +477,6 @@ extension UIView {
             _ = self.drawHierarchy(in: CGRect(origin: .zero, size: size), afterScreenUpdates: afterUpdates)
         }
         let snapshot = UIView(frame: CGRect(origin: .zero, size: size))
-        snapshot.center = center
         snapshot.layer.isOpaque = false
         snapshot.layer.contentsScale = format.scale
         snapshot.layer.contents = image.cgImage
@@ -606,6 +606,8 @@ func moveSubtree(_ view: UIView, willMoveTo window: UIWindow?) {
 /// Sends `didMoveToWindow` up a subtree: each view after its subviews.
 @MainActor
 func moveSubtreeDidMove(_ view: UIView) {
+    // Recorded appearances reach a view each time it enters a window, before it hears that it moved.
+    if view.window != nil { view._compatApplyAppearance() }
     for subview in view.subviews { moveSubtreeDidMove(subview) }
     view.didMoveToWindow()
     childAppearanceFollowsWindow(view)
@@ -636,4 +638,6 @@ final class ViewRecord {
     var dirty = CGRect.null
     weak var owner: UIResponder?
     var gestures: [UIGestureRecognizer] = []
+    /// The values of `UIViewAdditions.h`.
+    lazy var additions = ViewAdditionsRecord()
 }
