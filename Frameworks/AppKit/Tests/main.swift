@@ -135,6 +135,8 @@ runDocumentServicesTests()
 runGraphicsServicesTests()
 runPrintingServicesTests()
 runPasteboardServicesTests()
+runNibStateTests()
+runPrivateClassTests()
 // Speaking loads the system's speech stack, which brings the system's own
 // AppKit and its categories on Foundation classes in with it, so it runs
 // after everything that would see them.
