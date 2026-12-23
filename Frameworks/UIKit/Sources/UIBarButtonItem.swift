@@ -16,7 +16,8 @@ struct BarButtonLook: Hashable {
 extension UIBarButtonItem {
     @nonobjc final var systemItem: Int?
     @nonobjc final weak var group: UIBarButtonItemGroup?
-    @nonobjc final var badgeValue: __UIBarButtonItemBadge?
+    /// The badge, kept untyped as its class is newer than the oldest system the library runs on.
+    @nonobjc final var badgeValue: NSObject?
     @nonobjc final var backgrounds: [BarButtonLook: UIImage] = [:]
     @nonobjc final var backBackgrounds: [BarButtonLook: UIImage] = [:]
     @nonobjc final var backgroundOffsets: [Int: CGFloat] = [:]
@@ -160,7 +161,7 @@ extension UIBarButtonItem {
     /// The menu the item shows.
     @objc var menu: UIMenu?
     /// The order of the menu's elements.
-    @objc var preferredMenuElementOrder = 0
+    @objc var preferredMenuElementOrder = UIContextMenuConfiguration.ElementOrder.automatic
     /// Whether the menu changes the selection.
     @objc var changesSelectionAsPrimaryAction = false
     /// Whether the item shows as selected.
@@ -306,8 +307,9 @@ extension UIBarButtonItem {
 @objc(Badging) @implementation
 extension UIBarButtonItem {
     /// The badge on the item.
+    @available(iOS 26.0, macCatalyst 26.0, *)
     @objc(badge) var __badge: __UIBarButtonItemBadge? {
-        get { badgeValue }
+        get { badgeValue as? __UIBarButtonItemBadge }
         set { badgeValue = newValue }
     }
 }
@@ -381,6 +383,7 @@ extension UIBarButtonItemGroup {
     }
 }
 
+@available(iOS 26.0, macCatalyst 26.0, *)
 @objc @implementation
 extension __UIBarButtonItemBadge {
     @nonobjc final var text: String?
