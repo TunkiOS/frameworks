@@ -6,6 +6,7 @@
 #import <UIKit/UIViewControllerTransitioning.h>
 #import <UIKit/UIStoryboardSegue.h>
 #import <UIKit/UIBarButtonItem.h>
+#import <UIKit/UISheetPresentationController.h>
 
 @class UIColor, UITraitCollection, UIZoomTransitionOptions, UIZoomTransitionSourceViewProviderContext;
 @protocol UIPopoverPresentationControllerDelegate, UIPopoverPresentationControllerSourceItem, UISheetPresentationControllerDelegate;
@@ -75,9 +76,6 @@ API_AVAILABLE(ios(8.0)) API_UNAVAILABLE(tvos, watchos) NS_SWIFT_UI_ACTOR
 /// The sheet presentation controller the popover becomes in a compact environment.
 @property (nonatomic, readonly, strong) UISheetPresentationController *adaptiveSheetPresentationController API_AVAILABLE(ios(15.0)) API_UNAVAILABLE(tvos, watchos, visionos);
 @end
-
-/// The name of a sheet's detent.
-typedef NSString *UISheetPresentationControllerDetentIdentifier NS_TYPED_EXTENSIBLE_ENUM API_AVAILABLE(ios(15.0)) API_UNAVAILABLE(tvos, watchos, visionos) NS_SWIFT_NAME(UISheetPresentationControllerDetent.Identifier);
 
 /// The medium detent's name.
 extern const UISheetPresentationControllerDetentIdentifier UISheetPresentationControllerDetentIdentifierMedium API_AVAILABLE(ios(15.0)) API_UNAVAILABLE(tvos, watchos, visionos);
