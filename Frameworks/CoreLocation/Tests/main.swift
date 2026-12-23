@@ -30,8 +30,8 @@ func archived<T: NSObject & NSSecureCoding>(_ object: T) -> (T, [String: Any]) {
     let data = try! NSKeyedArchiver.archivedData(withRootObject: object, requiringSecureCoding: true)
     let objects = (try! PropertyListSerialization.propertyList(from: data, format: nil) as! [String: Any])["$objects"] as! [Any]
     let unarchiver = try! NSKeyedUnarchiver(forReadingFrom: data)
-    // The system's class of the same name may be loaded too.
-    unarchiver.setClass(type(of: object), forClassName: NSStringFromClass(type(of: object)))
+    // The system's classes of the same names may be loaded too.
+    for type in [type(of: object), CLLocation.self, CLLocationSourceInformation.self] as [AnyClass] { unarchiver.setClass(type, forClassName: NSStringFromClass(type)) }
     return (unarchiver.decodeObject(of: T.self, forKey: NSKeyedArchiveRootObjectKey)!, objects[1] as! [String: Any])
 }
 
