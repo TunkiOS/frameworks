@@ -1,0 +1,5 @@
+module MessageUI {
+    umbrella header "MessageUI/MessageUI.h"
+    export *
+    module * { export * }
+}
