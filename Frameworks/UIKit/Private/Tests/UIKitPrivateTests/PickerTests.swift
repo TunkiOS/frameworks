@@ -21,3 +21,20 @@ import Testing
     #expect(PickerGeometry.row(atY: 108 - 100, height: 216, rowHeight: 32, selected: 2, count: 5) == nil)
     #expect(PickerGeometry.row(atY: 108, height: 216, rowHeight: 32, selected: 0, count: 0) == nil)
 }
+
+@Test func wheelRows() {
+    let inset = PickerGeometry.wheelInset(height: 216, rowHeight: 40)
+    #expect(inset == 88)
+    let offset = PickerGeometry.wheelOffset(row: 10, rowHeight: 40, inset: inset)
+    #expect(offset == 312)
+    #expect(PickerGeometry.wheelRows(offset: offset, height: 216, rowHeight: 40, count: 30) == 7..<14)
+    #expect(PickerGeometry.wheelRows(offset: -inset, height: 216, rowHeight: 40, count: 30) == 0..<4)
+    #expect(PickerGeometry.wheelRows(offset: offset, height: 216, rowHeight: 40, count: 12) == 7..<12)
+    #expect(PickerGeometry.wheelRows(offset: 0, height: 216, rowHeight: 40, count: 0).isEmpty)
+    #expect(PickerGeometry.wheelRow(offset: offset + 19, rowHeight: 40, inset: inset, count: 30) == 10)
+    #expect(PickerGeometry.wheelRow(offset: offset + 21, rowHeight: 40, inset: inset, count: 30) == 11)
+    #expect(PickerGeometry.wheelRow(offset: -500, rowHeight: 40, inset: inset, count: 30) == 0)
+    #expect(PickerGeometry.wheelRow(offset: 5000, rowHeight: 40, inset: inset, count: 30) == 29)
+    #expect(PickerGeometry.wheelRestingOffset(target: offset + 27, rowHeight: 40, inset: inset, count: 30) == offset + 40)
+    #expect(PickerGeometry.wheelInset(height: 20, rowHeight: 40) == 0)
+}
