@@ -1,4 +1,6 @@
 #pragma once
+#include <TargetConditionals.h>
+#if TARGET_OS_OSX
 #include <os/availability.h>
 #include <Security/cssmtype.h>
 
@@ -90,4 +92,5 @@ typedef struct cssm_kr_policy_info *CSSM_KR_POLICY_INFO_PTR API_DEPRECATED("No l
 
 #ifdef __cplusplus
 }
+#endif
 #endif
