@@ -89,6 +89,8 @@ case $target in
     support=$sdk/System/iOSSupport
     catalyst_stub=$support/System/Library/Frameworks/$name.framework/$name.tbd
     if [ -f "$catalyst_stub" ]; then stub=$catalyst_stub; fi
+    # One that needs Catalyst's UIKit can't be the macOS framework that the SDK has by this name.
+    [ ! -f "$src/UsesSDKFrameworks" ] || [ ! -f "$stub" ] || grep -q maccatalyst "$stub" || stub=
     fallback=/System/iOSSupport/System/Library/Frameworks/$name.framework/$name
     # Catalyst's own frameworks directory is left off the search path: the
     # SDK's UIKit is in it, and a module of that name must be ours. A
@@ -127,16 +129,22 @@ esac
 # Frameworks/<Name>/Dependencies, one name a line (<Name>Private is found in
 # Frameworks/<Name>/Private). Each is built first,
 # into the same directory, which -F searches before the SDK's own: the
-# dependency the framework sees is ours, not the SDK's.
-if [ -f "$src/Dependencies" ]; then
+# dependency the framework sees is ours, not the SDK's. Those in Dependencies.ios
+# are for iOS, its simulator and Mac Catalyst only.
+dependencies=()
+[ ! -f "$src/Dependencies" ] || dependencies+=("$src/Dependencies")
+case $target in *-ios*) [ ! -f "$src/Dependencies.ios" ] || dependencies+=("$src/Dependencies.ios") ;; esac
+for list in ${dependencies[@]+"${dependencies[@]}"}; do
     while IFS= read -r dependency; do
         [ -n "$dependency" ] || continue
         dependency_install=
         case $install_name in @rpath/*) dependency_install=@rpath/$dependency.framework/$dependency ;; esac
         FRAMEWORK_TARGET=$target FRAMEWORK_INSTALL_NAME=$dependency_install FRAMEWORK_TARGET_VARIANT=$variant \
             Scripts/build-implemented-framework.sh "$dependency" "$out" >/dev/null
-    done < "$src/Dependencies"
-fi
+        # Named here, it comes before what the SDK's modules link: OpenGL has functions of the same names as OpenGLES.
+        case $list in *.ios) flags+=(-framework "$dependency") ;; esac
+    done < "$list"
+done
 
 triple=$(echo "$target" | perl -pe 's/(ios|macos)[0-9.]+/$1/')
 bundle=$out/$name.framework
