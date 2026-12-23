@@ -247,6 +247,15 @@ jobs:
           done
           rm -rf .build/framework-tests
 
+      # Those with a BuildsForCatalyst file, which macOS doesn't have.
+      - name: Build and test the frameworks of Mac Catalyst
+        if: matrix.artifact == 'macos-arm64'
+        run: |
+          for marker in Frameworks/*/BuildsForCatalyst; do
+            Scripts/test-implemented-framework.sh "$(basename "$(dirname "$marker")")"
+            rm -rf .build/framework-tests
+          done
+
       # QuartzCorePrivate holds the logic behind QuartzCore; QuartzCore is
       # tested as built for Mac Catalyst and for macOS.
       - name: Test QuartzCorePrivate
