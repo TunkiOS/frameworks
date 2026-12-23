@@ -214,6 +214,8 @@ func testBarMinimizationValue() {
     var calls = 0
     system.setBuildConfiguration(UIMainMenuSystem.Configuration()) { _ in calls += 1 }
     check(calls == 0, "the build handler is not called when set")
+    check(UIContextMenuSystem.shared === UIContextMenuSystem.shared && UIContextMenuSystem.shared === (UIMenuSystem.context as AnyObject),
+          "the context menu system is the context system")
 }
 
 @MainActor func testActionExtras() {
