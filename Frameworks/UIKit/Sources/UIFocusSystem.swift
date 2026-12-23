@@ -1,0 +1,257 @@
+import Foundation
+import ObjectiveC
+
+@objc @implementation
+extension UIFocusSystem {
+    @nonobjc final weak var scene: UIWindowScene?
+    @nonobjc final weak var pending: (any UIFocusEnvironment)?
+
+    /// A focus system for the scene.
+    @objc(initWithCompatScene:) init(compatScene scene: UIWindowScene) {
+        self.scene = scene
+        super.init()
+    }
+
+    /// Nothing holds focus here.
+    @objc weak var focusedItem: (any UIFocusItem)? { nil }
+
+    /// The last request not yet carried out.
+    @objc var _compatPendingRequest: (any UIFocusEnvironment)? { pending }
+
+    /// The focus system of the environment's window scene.
+    @objc(focusSystemForEnvironment:) class func __focusSystem(for environment: any UIFocusEnvironment) -> UIFocusSystem? {
+        FocusTree.windowScene(of: environment)?.focusSystem
+    }
+
+    /// Records the request; focus does not move here, so it stays pending
+    /// until the next update clears it.
+    @objc(requestFocusUpdateToEnvironment:) func requestFocusUpdate(to environment: any UIFocusEnvironment) {
+        pending = environment
+    }
+
+    /// Carries out the pending request, which here only clears it, since no
+    /// item can take focus.
+    @objc func updateFocusIfNeeded() {
+        pending = nil
+    }
+
+    /// Whether the other environment is the environment or inside it.
+    @objc(environment:containsEnvironment:) class func __environment(_ environment: any UIFocusEnvironment, contains otherEnvironment: any UIFocusEnvironment) -> Bool {
+        FocusTree.ancestors(of: otherEnvironment).contains { $0 === environment }
+    }
+
+    /// Whether focus is on, and what holds it.
+    @objc public override var description: String {
+        "<UIFocusSystem: \(Unmanaged.passUnretained(self).toOpaque()); enabled: NO; focusedItem: 0x0>"
+    }
+}
+
+@objc(UIFocusSystem) @implementation
+extension UIWindowScene {
+    /// The scene's focus system, made the first time it is asked for.
+    @objc var focusSystem: UIFocusSystem? {
+        if let system = objc_getAssociatedObject(self, &focusSystemKey) as? UIFocusSystem { return system }
+        let system = UIFocusSystem(compatScene: self)
+        objc_setAssociatedObject(self, &focusSystemKey, system, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        return system
+    }
+}
+
+private nonisolated(unsafe) var focusSystemKey: UInt8 = 0
+
+/// Walks the tree of focus environments.
+@MainActor enum FocusTree {
+    /// The environment and those it is inside, nearest first.
+    static func ancestors(of environment: any UIFocusEnvironment) -> [AnyObject] {
+        var chain: [AnyObject] = []
+        var current: (any UIFocusEnvironment)? = environment
+        while let next = current, !chain.contains(where: { $0 === next }) {
+            chain.append(next)
+            current = next.parentFocusEnvironment
+        }
+        return chain
+    }
+
+    /// The window scene of the window the environment is in.
+    static func windowScene(of environment: any UIFocusEnvironment) -> UIWindowScene? {
+        for item in ancestors(of: environment) {
+            if let window = item as? UIWindow { return window.windowScene }
+            if let view = item as? UIView, let window = view.window { return window.windowScene }
+            if let controller = item as? UIViewController, let window = controller.viewIfLoaded?.window { return window.windowScene }
+        }
+        return nil
+    }
+}
+
+@objc @implementation
+extension UIFocusUpdateContext {
+    @nonobjc final weak var previous: (any UIFocusItem)?
+    @nonobjc final weak var next: (any UIFocusItem)?
+    @nonobjc final var heading = UIFocusHeading()
+
+    /// The item that held focus.
+    @objc weak var previouslyFocusedItem: (any UIFocusItem)? { previous }
+    /// The item that is to hold focus.
+    @objc weak var nextFocusedItem: (any UIFocusItem)? { next }
+    /// The direction of the move.
+    @objc var focusHeading: UIFocusHeading { heading }
+}
+
+@objc @implementation
+extension UIFocusAnimationCoordinator {
+    @nonobjc final var animations: [(any UIFocusAnimationContext) -> Void] = []
+    @nonobjc final var completions: [() -> Void] = []
+
+    /// Keeps the animations and completion for the move.
+    @objc(addCoordinatedAnimations:completion:) func addCoordinatedAnimations(_ animations: (() -> Void)?, completion: (() -> Void)?) {
+        if let animations { self.animations.append { _ in animations() } }
+        if let completion { completions.append(completion) }
+    }
+
+    /// Keeps the animations for the item gaining focus.
+    @objc(addCoordinatedFocusingAnimations:completion:) func addCoordinatedFocusingAnimations(_ animations: ((any UIFocusAnimationContext) -> Void)?, completion: (() -> Void)?) {
+        if let animations { self.animations.append(animations) }
+        if let completion { completions.append(completion) }
+    }
+
+    /// Keeps the animations for the item losing focus.
+    @objc(addCoordinatedUnfocusingAnimations:completion:) func addCoordinatedUnfocusingAnimations(_ animations: ((any UIFocusAnimationContext) -> Void)?, completion: (() -> Void)?) {
+        if let animations { self.animations.append(animations) }
+        if let completion { completions.append(completion) }
+    }
+
+    /// Runs the kept animations, then the completions, and forgets them.
+    @objc(_compatRunAnimationsWithDuration:) func _compatRunAnimations(withDuration duration: TimeInterval) {
+        let context = FocusAnimationContext(duration: duration)
+        let (animations, completions) = (self.animations, self.completions)
+        self.animations = []
+        self.completions = []
+        animations.forEach { $0(context) }
+        completions.forEach { $0() }
+    }
+}
+
+/// The context focus animations are given.
+final class FocusAnimationContext: NSObject, UIFocusAnimationContext {
+    let duration: TimeInterval
+    init(duration: TimeInterval) { self.duration = duration }
+}
+
+@objc @implementation
+extension UIFocusMovementHint {
+    @nonobjc final var direction = CGVector(dx: 0, dy: 0)
+
+    /// A hint of the direction.
+    @objc(initWithCompatMovementDirection:) init(compatMovementDirection direction: CGVector) {
+        self.direction = CGVector(dx: min(1, max(-1, direction.dx)), dy: min(1, max(-1, direction.dy)))
+        super.init()
+    }
+
+    /// The direction and nearness of the move.
+    @objc var movementDirection: CGVector { direction }
+
+    /// A slight perspective, so that the tilt shows.
+    @objc var perspectiveTransform: CATransform3D {
+        var transform = CATransform3DIdentity
+        transform.m34 = -1.0 / 1000
+        return transform
+    }
+
+    /// A tilt toward the move: about the x axis for vertical moves and the y
+    /// axis for horizontal ones, up to a tenth of a radian.
+    @objc var rotation: CGVector { CGVector(dx: -direction.dy * 0.1, dy: direction.dx * 0.1) }
+
+    /// A shift toward the move, up to 4 points.
+    @objc var translation: CGVector { CGVector(dx: direction.dx * 4, dy: direction.dy * 4) }
+
+    /// The perspective, tilt and shift together.
+    @objc var interactionTransform: CATransform3D {
+        var transform = perspectiveTransform
+        transform = CATransform3DRotate(transform, rotation.dx, 1, 0, 0)
+        transform = CATransform3DRotate(transform, rotation.dy, 0, 1, 0)
+        return CATransform3DTranslate(transform, translation.dx, translation.dy, 0)
+    }
+
+    /// A hint is never changed, so it is its own copy.
+    @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any { self }
+}
+
+@objc @implementation
+extension UIFocusDebugger {
+    /// The list of commands.
+    @objc class func help() -> any UIFocusDebuggerOutput {
+        FocusDebuggerOutput("""
+        UIFocusDebugger commands:
+          status - what holds focus
+          checkFocusabilityForItem: - whether an item can be focused
+          simulateFocusUpdateRequestFromEnvironment: - where a request would go
+          focusGroupsForEnvironment: - the focus groups in an environment
+          preferredFocusEnvironmentsForEnvironment: - the preferred environments, followed down
+        """)
+    }
+
+    /// What holds focus: nothing, as focus does not move here.
+    @objc class func status() -> any UIFocusDebuggerOutput {
+        FocusDebuggerOutput("Focus is not available: no item holds focus.")
+    }
+
+    /// Whether the item can be focused, with the reasons it cannot.
+    @objc(checkFocusabilityForItem:) class func checkFocusability(for item: any UIFocusItem) -> any UIFocusDebuggerOutput {
+        var problems: [String] = []
+        if !item.canBecomeFocused { problems.append("canBecomeFocused is NO") }
+        if let view = item as? UIView {
+            if view.isHidden { problems.append("the view is hidden") }
+            if view.alpha <= 0.01 { problems.append("the view is transparent") }
+            if !view.isUserInteractionEnabled { problems.append("user interaction is off") }
+            if view.window == nil { problems.append("the view is in no window") }
+        }
+        problems.append("this system has no focus engine")
+        return FocusDebuggerOutput("The item \(describe(item)) cannot become focused:\n" + problems.map { "  - \($0)" }.joined(separator: "\n"))
+    }
+
+    /// Where a request would go: nowhere, as nothing can take focus.
+    @objc(simulateFocusUpdateRequestFromEnvironment:) class func simulateFocusUpdateRequest(from environment: any UIFocusEnvironment) -> any UIFocusDebuggerOutput {
+        FocusDebuggerOutput("A focus update from \(describe(environment)) would not move focus: this system has no focus engine.")
+    }
+
+    /// The focus groups named in the environment and those inside it.
+    @objc(focusGroupsForEnvironment:) class func focusGroups(for environment: any UIFocusEnvironment) -> any UIFocusDebuggerOutput {
+        var lines: [String] = []
+        func visit(_ environment: any UIFocusEnvironment, depth: Int) {
+            if let group = environment.focusGroupIdentifier ?? nil {
+                lines.append(String(repeating: "  ", count: depth) + "\(group): \(describe(environment))")
+            }
+            if let view = environment as? UIView {
+                for subview in view.subviews { visit(subview, depth: depth + 1) }
+            }
+        }
+        visit(environment, depth: 0)
+        return FocusDebuggerOutput(lines.isEmpty ? "No focus groups." : lines.joined(separator: "\n"))
+    }
+
+    /// The preferred environments, followed down to the first that has none.
+    @objc(preferredFocusEnvironmentsForEnvironment:) class func preferredFocusEnvironments(for environment: any UIFocusEnvironment) -> any UIFocusDebuggerOutput {
+        var lines = [describe(environment)]
+        var current = environment
+        var seen: [AnyObject] = [environment]
+        while let next = current.preferredFocusEnvironments.first, !seen.contains(where: { $0 === next }) {
+            lines.append(String(repeating: "  ", count: lines.count) + describe(next))
+            seen.append(next)
+            current = next
+        }
+        return FocusDebuggerOutput(lines.joined(separator: "\n"))
+    }
+}
+
+extension UIFocusDebugger {
+    @nonobjc static func describe(_ object: AnyObject) -> String {
+        "<\(NSStringFromClass(type(of: object))): \(Unmanaged.passUnretained(object).toOpaque())>"
+    }
+}
+
+/// The text a focus debugger command gives, which is its description.
+final class FocusDebuggerOutput: NSObject, UIFocusDebuggerOutput {
+    let text: String
+    init(_ text: String) { self.text = text }
+    override var description: String { text }
+}
