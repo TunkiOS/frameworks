@@ -75,6 +75,9 @@ private func call(_ object: AnyObject, _ selector: String, _: Int.Type) -> Int {
 private func call(_ object: AnyObject, _ selector: String, _: UInt.Type) -> UInt {
     unsafeBitCast(send, to: (@convention(c) (AnyObject, Selector) -> UInt).self)(object, NSSelectorFromString(selector))
 }
+private func call(_ object: AnyObject, _ selector: String, _: UInt32.Type) -> UInt32 {
+    unsafeBitCast(send, to: (@convention(c) (AnyObject, Selector) -> UInt32).self)(object, NSSelectorFromString(selector))
+}
 private func call(_ object: AnyObject, _ selector: String, _: Double.Type) -> Double {
     unsafeBitCast(send, to: (@convention(c) (AnyObject, Selector) -> Double).self)(object, NSSelectorFromString(selector))
 }
@@ -159,6 +162,7 @@ private func fontsAndImages() {
     let width = ("Hello" as NSString).size(withAttributes: [.font: font]).width
     check(abs(call(font, "widthOfString:", "Hello" as NSString, CGFloat.self) - width) < 0.001, "a string's width")
     check(!call(font, "_isFakeFixedPitch", Bool.self), "no fake fixed pitch")
+    check(call(font, "_atsFontID", UInt32.self) == CTFontGetPlatformFont(CTFontCreateWithName("Helvetica" as CFString, 12, nil), nil), "a font's older number")
     let glyphs: [UInt16] = [0, 40, 60000, 65535]
     check(glyphs.map { call(font, "glyphIsEncoded:", $0, Bool.self) } == [true, true, false, false], "glyphs the font has")
     let bold = call(NSFont.self, "preferredFontForTextStyle:addingSymbolicTraits:", NSFont.TextStyle.body.rawValue as NSString, UInt32(2), NSFont.self)
