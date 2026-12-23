@@ -76,7 +76,7 @@ NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(18.0), tvos(18.0), visionos(2.0)) API_UNAVAI
 /// A controller's tab.
 @interface UIViewController (UITab)
 /// The tab whose controller this is, if any.
-@property (nonatomic, weak, nullable, readonly) UITab *tab;
+@property (nonatomic, weak, nullable, readonly) UITab *tab API_AVAILABLE(ios(18.0), macCatalyst(18.0));
 @end
 
 NS_ASSUME_NONNULL_END
