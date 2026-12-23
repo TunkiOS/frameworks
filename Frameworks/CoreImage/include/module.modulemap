@@ -1,0 +1,10 @@
+module CoreImage {
+    umbrella "CoreImage"
+    export *
+    module * { export * }
+
+    explicit module CIFilterBuiltins {
+        header "CoreImage/CIFilterBuiltins.h"
+        export *
+    }
+}

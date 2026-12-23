@@ -1,0 +1,316 @@
+// The constants CoreImage exports, with the values the installed library holds, and the frameworks it needs.
+#import <CoreImage/CoreImage.h>
+#import <CoreImage/CIBarcodeDescriptor.h>
+#import <CoreImage/CIColor.h>
+#import <CoreImage/CIContext.h>
+#import <CoreImage/CIDetector.h>
+#import <CoreImage/CIFeature.h>
+#import <CoreImage/CIFilter.h>
+#import <CoreImage/CIFilterBuiltins.h>
+#import <CoreImage/CIFilterConstructor.h>
+#import <CoreImage/CIFilterGenerator.h>
+#import <CoreImage/CIFilterShape.h>
+#import <CoreImage/CIImage.h>
+#import <CoreImage/CIImageAccumulator.h>
+#import <CoreImage/CIImageProcessor.h>
+#import <CoreImage/CIImageProvider.h>
+#import <CoreImage/CIKernel.h>
+#import <CoreImage/CIKernelMetalLib.h>
+#import <CoreImage/CIPlugIn.h>
+#import <CoreImage/CIPlugInInterface.h>
+#import <CoreImage/CIRAWFilter.h>
+#import <CoreImage/CIRAWFilter_Deprecated.h>
+#import <CoreImage/CIRenderDestination.h>
+#import <CoreImage/CISampler.h>
+#import <CoreImage/CIVector.h>
+#import <CoreImage/CoreImageDefines.h>
+
+__asm__(".linker_option \"-framework\", \"CoreGraphics\"");
+__asm__(".linker_option \"-framework\", \"CoreVideo\"");
+__asm__(".linker_option \"-framework\", \"Foundation\"");
+__asm__(".linker_option \"-framework\", \"IOSurface\"");
+__asm__(".linker_option \"-framework\", \"ImageIO\"");
+__asm__(".linker_option \"-framework\", \"Metal\"");
+__asm__(".linker_option \"-framework\", \"OpenGL\"");
+
+// The frameworks the headers build on.
+__asm__(".linker_option \"-framework\", \"CoreGraphics\"");
+__asm__(".linker_option \"-framework\", \"CoreVideo\"");
+__asm__(".linker_option \"-framework\", \"Foundation\"");
+__asm__(".linker_option \"-framework\", \"IOSurface\"");
+__asm__(".linker_option \"-framework\", \"ImageIO\"");
+__asm__(".linker_option \"-framework\", \"Metal\"");
+__asm__(".linker_option \"-framework\", \"OpenGL\"");
+
+NSString *const CIDetectorAccuracy = @"CIDetectorAccuracy";
+NSString *const CIDetectorAccuracyHigh = @"CIDetectorAccuracyHigh";
+NSString *const CIDetectorAccuracyLow = @"CIDetectorAccuracyLow";
+NSString *const CIDetectorAspectRatio = @"CIDetectorAspectRatio";
+NSString *const CIDetectorEyeBlink = @"CIDetectorEyeBlink";
+NSString *const CIDetectorFocalLength = @"CIDetectorFocalLength";
+NSString *const CIDetectorImageOrientation = @"CIDetectorImageOrientation";
+NSString *const CIDetectorMaxFeatureCount = @"CIDetectorMaxFeatureCount";
+NSString *const CIDetectorMinFeatureSize = @"CIDetectorMinFeatureSize";
+NSString *const CIDetectorNumberOfAngles = @"CIDetectorNumberOfAngles";
+NSString *const CIDetectorReturnSubFeatures = @"CIDetectorReturnSubFeatures";
+NSString *const CIDetectorSmile = @"CIDetectorSmile";
+NSString *const CIDetectorTracking = @"CIDetectorTracking";
+NSString *const CIDetectorTypeFace = @"CIDetectorTypeFace";
+NSString *const CIDetectorTypeQRCode = @"CIDetectorTypeQRCode";
+NSString *const CIDetectorTypeRectangle = @"CIDetectorTypeRectangle";
+NSString *const CIDetectorTypeText = @"CIDetectorTypeText";
+NSString *const _Nonnull CIFeatureTypeFace = @"Face";
+NSString *const _Nonnull CIFeatureTypeQRCode = @"QRCode";
+NSString *const _Nonnull CIFeatureTypeRectangle = @"Rectangle";
+NSString *const _Nonnull CIFeatureTypeText = @"Text";
+const CIRAWDecoderVersion _Nonnull CIRAWDecoderVersion6 = @"6";
+const CIRAWDecoderVersion _Nonnull CIRAWDecoderVersion6DNG = @"6.dng";
+const CIRAWDecoderVersion _Nonnull CIRAWDecoderVersion7 = @"7";
+const CIRAWDecoderVersion _Nonnull CIRAWDecoderVersion7DNG = @"7.dng";
+const CIRAWDecoderVersion _Nonnull CIRAWDecoderVersion8 = @"8";
+const CIRAWDecoderVersion _Nonnull CIRAWDecoderVersion8DNG = @"8.dng";
+const CIRAWDecoderVersion _Nonnull CIRAWDecoderVersion9 = @"9";
+const CIRAWDecoderVersion _Nonnull CIRAWDecoderVersion9DNG = @"9.dng";
+const CIRAWDecoderVersion _Nonnull CIRAWDecoderVersionNone = @"None";
+const CIRAWFilterOption kCIActiveKeys = @"activeKeys";
+NSString *const kCIApplyOptionColorSpace = @"color_space";
+NSString *const kCIApplyOptionDefinition = @"definition";
+NSString *const kCIApplyOptionExtent = @"extent";
+NSString *const kCIApplyOptionUserInfo = @"user_info";
+NSString *const _Nonnull kCIAttributeClass = @"CIAttributeClass";
+NSString *const _Nonnull kCIAttributeDefault = @"CIAttributeDefault";
+NSString *const kCIAttributeDescription = @"CIAttributeDescription";
+NSString *const _Nonnull kCIAttributeDisplayName = @"CIAttributeDisplayName";
+NSString *const kCIAttributeFilterAvailable_Mac = @"CIAttributeFilterAvailable_Mac";
+NSString *const kCIAttributeFilterAvailable_iOS = @"CIAttributeFilterAvailable_iOS";
+NSString *const _Nonnull kCIAttributeFilterCategories = @"CIAttributeFilterCategories";
+NSString *const _Nonnull kCIAttributeFilterDisplayName = @"CIAttributeFilterDisplayName";
+NSString *const _Nonnull kCIAttributeFilterName = @"CIAttributeFilterName";
+NSString *const _Nonnull kCIAttributeIdentity = @"CIAttributeIdentity";
+NSString *const _Nonnull kCIAttributeMax = @"CIAttributeMax";
+NSString *const _Nonnull kCIAttributeMin = @"CIAttributeMin";
+NSString *const _Nonnull kCIAttributeName = @"CIAttributeName";
+NSString *const kCIAttributeReferenceDocumentation = @"CIAttributeReferenceDocumentation";
+NSString *const _Nonnull kCIAttributeSliderMax = @"CIAttributeSliderMax";
+NSString *const _Nonnull kCIAttributeSliderMin = @"CIAttributeSliderMin";
+NSString *const _Nonnull kCIAttributeType = @"CIAttributeType";
+NSString *const _Nonnull kCIAttributeTypeAngle = @"CIAttributeTypeAngle";
+NSString *const _Nonnull kCIAttributeTypeBoolean = @"CIAttributeTypeBoolean";
+NSString *const kCIAttributeTypeColor = @"CIAttributeTypeColor";
+NSString *const kCIAttributeTypeCount = @"CIAttributeTypeCount";
+NSString *const _Nonnull kCIAttributeTypeDistance = @"CIAttributeTypeDistance";
+NSString *const kCIAttributeTypeGradient = @"CIAttributeTypeGradient";
+NSString *const kCIAttributeTypeImage = @"CIAttributeTypeImage";
+NSString *const kCIAttributeTypeInteger = @"CIAttributeTypeInteger";
+NSString *const _Nonnull kCIAttributeTypeOffset = @"CIAttributeTypeOffset";
+NSString *const kCIAttributeTypeOpaqueColor = @"CIAttributeTypeOpaqueColor";
+NSString *const _Nonnull kCIAttributeTypePosition = @"CIAttributeTypePosition";
+NSString *const _Nonnull kCIAttributeTypePosition3 = @"CIAttributeTypePosition3";
+NSString *const _Nonnull kCIAttributeTypeRectangle = @"CIAttributeTypeRectangle";
+NSString *const _Nonnull kCIAttributeTypeScalar = @"CIAttributeTypeScalar";
+NSString *const _Nonnull kCIAttributeTypeTime = @"CIAttributeTypeTime";
+NSString *const kCIAttributeTypeTransform = @"CIAttributeTypeTransform";
+NSString *const _Nonnull kCICategoryBlur = @"CICategoryBlur";
+NSString *const _Nonnull kCICategoryBuiltIn = @"CICategoryBuiltIn";
+NSString *const _Nonnull kCICategoryColorAdjustment = @"CICategoryColorAdjustment";
+NSString *const _Nonnull kCICategoryColorEffect = @"CICategoryColorEffect";
+NSString *const _Nonnull kCICategoryCompositeOperation = @"CICategoryCompositeOperation";
+NSString *const _Nonnull kCICategoryDistortionEffect = @"CICategoryDistortionEffect";
+NSString *const kCICategoryFilterGenerator = @"CICategoryFilterGenerator";
+NSString *const _Nonnull kCICategoryGenerator = @"CICategoryGenerator";
+NSString *const _Nonnull kCICategoryGeometryAdjustment = @"CICategoryGeometryAdjustment";
+NSString *const _Nonnull kCICategoryGradient = @"CICategoryGradient";
+NSString *const _Nonnull kCICategoryHalftoneEffect = @"CICategoryHalftoneEffect";
+NSString *const _Nonnull kCICategoryHighDynamicRange = @"CICategoryHighDynamicRange";
+NSString *const _Nonnull kCICategoryInterlaced = @"CICategoryInterlaced";
+NSString *const _Nonnull kCICategoryNonSquarePixels = @"CICategoryNonSquarePixels";
+NSString *const kCICategoryReduction = @"CICategoryReduction";
+NSString *const _Nonnull kCICategorySharpen = @"CICategorySharpen";
+NSString *const _Nonnull kCICategoryStillImage = @"CICategoryStillImage";
+NSString *const _Nonnull kCICategoryStylize = @"CICategoryStylize";
+NSString *const _Nonnull kCICategoryTileEffect = @"CICategoryTileEffect";
+NSString *const _Nonnull kCICategoryTransition = @"CICategoryTransition";
+NSString *const _Nonnull kCICategoryVideo = @"CICategoryVideo";
+const CIContextOption kCIContextAllowLowPower = @"kCIContextAllowLowPower";
+const CIContextOption kCIContextCVMetalTextureCache = @"kCIContextCVMetalTextureCache";
+const CIContextOption kCIContextCacheIntermediates = @"kCIContextCacheIntermediates";
+const CIContextOption kCIContextHighQualityDownsample = @"high_quality_downsample";
+const CIContextOption kCIContextMemoryLimit = @"kCIContextMemoryLimit";
+const CIContextOption kCIContextName = @"kCIContextName";
+const CIContextOption _Nonnull kCIContextOutputColorSpace = @"output_color_space";
+const CIContextOption kCIContextOutputPremultiplied = @"output_premultiplied";
+const CIContextOption kCIContextPriorityRequestLow = @"priority_request_low";
+const CIContextOption _Nonnull kCIContextUseSoftwareRenderer = @"software_renderer";
+const CIContextOption _Nonnull kCIContextWorkingColorSpace = @"working_color_space";
+const CIContextOption kCIContextWorkingFormat = @"working_format";
+const CIDynamicRangeOption kCIDynamicRangeConstrainedHigh = @"kCIDynamicRangeConstrainedHigh";
+const CIDynamicRangeOption kCIDynamicRangeHigh = @"kCIDynamicRangeHigh";
+const CIDynamicRangeOption kCIDynamicRangeStandard = @"kCIDynamicRangeStandard";
+NSString *const kCIFilterGeneratorExportedKey = @"CIFilterGeneratorExportedKey";
+NSString *const kCIFilterGeneratorExportedKeyName = @"CIFilterGeneratorExportedKeyName";
+NSString *const kCIFilterGeneratorExportedKeyTargetObject = @"CIFilterGeneratorExportedKeyTargetObject";
+const CIFormat kCIFormatA16 = 1793;
+const CIFormat kCIFormatA8 = 257;
+const CIFormat kCIFormatABGR8 = 267;
+const CIFormat kCIFormatARGB8 = 265;
+const CIFormat kCIFormatAf = 2305;
+const CIFormat kCIFormatAh = 2049;
+const CIFormat kCIFormatBGRA8 = 266;
+const CIFormat kCIFormatL16 = 1795;
+const CIFormat kCIFormatL8 = 259;
+const CIFormat kCIFormatLA16 = 1796;
+const CIFormat kCIFormatLA8 = 260;
+const CIFormat kCIFormatLAf = 2308;
+const CIFormat kCIFormatLAh = 2052;
+const CIFormat kCIFormatLf = 2307;
+const CIFormat kCIFormatLh = 2051;
+const CIFormat kCIFormatR16 = 1797;
+const CIFormat kCIFormatR8 = 261;
+const CIFormat kCIFormatRG16 = 1798;
+const CIFormat kCIFormatRG8 = 262;
+const CIFormat kCIFormatRGB10 = 775;
+const CIFormat kCIFormatRGBA16 = 1800;
+const CIFormat kCIFormatRGBA8 = 264;
+const CIFormat kCIFormatRGBAf = 2312;
+const CIFormat kCIFormatRGBAh = 2056;
+const CIFormat kCIFormatRGBX16 = 1804;
+const CIFormat kCIFormatRGBX8 = 268;
+const CIFormat kCIFormatRGBXf = 2316;
+const CIFormat kCIFormatRGBXh = 2060;
+const CIFormat kCIFormatRGf = 2310;
+const CIFormat kCIFormatRGh = 2054;
+const CIFormat kCIFormatRf = 2309;
+const CIFormat kCIFormatRh = 2053;
+const CIImageOption kCIImageApplyCleanAperture = @"kCIImageApplyCleanAperture";
+const CIImageOption kCIImageApplyOrientationProperty = @"kCIImageApplyOrientationProperty";
+const CIImageAutoAdjustmentOption kCIImageAutoAdjustCrop = @"kCIImageAutoAdjustCrop";
+const CIImageAutoAdjustmentOption kCIImageAutoAdjustEnhance = @"kCIImageAutoAdjustEnhance";
+const CIImageAutoAdjustmentOption kCIImageAutoAdjustFeatures = @"kCIImageAutoAdjustFeatures";
+const CIImageAutoAdjustmentOption kCIImageAutoAdjustLevel = @"kCIImageAutoAdjustLevel";
+const CIImageAutoAdjustmentOption kCIImageAutoAdjustRedEye = @"kCIImageAutoAdjustRedEye";
+const CIImageOption kCIImageAuxiliaryDepth = @"kCIImageAuxiliaryDepth";
+const CIImageOption kCIImageAuxiliaryDisparity = @"kCIImageAuxiliaryDisparity";
+const CIImageOption kCIImageAuxiliaryHDRGainMap = @"kCIImageAuxiliaryHDRGainMap";
+const CIImageOption kCIImageAuxiliaryPortraitEffectsMatte = @"kCIImageAuxiliaryPortraitEffectsMatte";
+const CIImageOption kCIImageAuxiliarySemanticSegmentationGlassesMatte = @"kCIImageAuxiliarySemanticSegmentationGlassesMatte";
+const CIImageOption kCIImageAuxiliarySemanticSegmentationHairMatte = @"kCIImageAuxiliarySemanticSegmentationHairMatte";
+const CIImageOption kCIImageAuxiliarySemanticSegmentationSkinMatte = @"kCIImageAuxiliarySemanticSegmentationSkinMatte";
+const CIImageOption kCIImageAuxiliarySemanticSegmentationSkyMatte = @"kCIImageAuxiliarySemanticSegmentationSkyMatte";
+const CIImageOption kCIImageAuxiliarySemanticSegmentationTeethMatte = @"kCIImageAuxiliarySemanticSegmentationTeethMatte";
+const CIImageOption _Nonnull kCIImageCacheImmediately = @"kCIImageCacheImmediately";
+const CIImageOption _Nonnull kCIImageColorSpace = @"CIImageColorSpace";
+const CIImageOption kCIImageContentAverageLightLevel = @"kCIImageContentAverageLightLevel";
+const CIImageOption kCIImageContentHeadroom = @"kCIImageContentHeadroom";
+const CIImageOption kCIImageExpandToHDR = @"kCIImageExpandToHDR";
+const CIImageOption kCIImageNearestSampling = @"CIImageNearestSampling";
+const CIImageOption kCIImageProperties = @"CIImageProperties";
+const CIImageOption kCIImageProviderTileSize = @"tile_size";
+const CIImageOption kCIImageProviderUserInfo = @"user_info";
+const CIImageRepresentationOption kCIImageRepresentationAVDepthData = @"kCIImageRepresentationAVDepthData";
+const CIImageRepresentationOption kCIImageRepresentationAVPortraitEffectsMatte = @"kCIImageRepresentationAVPortraitEffectsMatte";
+const CIImageRepresentationOption kCIImageRepresentationAVSemanticSegmentationMattes = @"kCIImageRepresentationAVSemanticSegmentationMattes";
+const CIImageRepresentationOption kCIImageRepresentationDepthImage = @"kCIImageRepresentationDepthImage";
+const CIImageRepresentationOption kCIImageRepresentationDisparityImage = @"kCIImageRepresentationDisparityImage";
+const CIImageRepresentationOption kCIImageRepresentationHDRGainMapAsRGB = @"kCIImageRepresentationHDRGainMapAsRGB";
+const CIImageRepresentationOption kCIImageRepresentationHDRGainMapImage = @"kCIImageRepresentationHDRGainMapImage";
+const CIImageRepresentationOption kCIImageRepresentationHDRImage = @"kCIImageRepresentationHDRImage";
+const CIImageRepresentationOption kCIImageRepresentationPortraitEffectsMatteImage = @"kCIImageRepresentationPortraitEffectsMatteImage";
+const CIImageRepresentationOption kCIImageRepresentationSemanticSegmentationGlassesMatteImage = @"kCIImageRepresentationSemanticSegmentationGlassesMatteImage";
+const CIImageRepresentationOption kCIImageRepresentationSemanticSegmentationHairMatteImage = @"kCIImageRepresentationSemanticSegmentationHairMatteImage";
+const CIImageRepresentationOption kCIImageRepresentationSemanticSegmentationSkinMatteImage = @"kCIImageRepresentationSemanticSegmentationSkinMatteImage";
+const CIImageRepresentationOption kCIImageRepresentationSemanticSegmentationSkyMatteImage = @"kCIImageRepresentationSemanticSegmentationSkyMatteImage";
+const CIImageRepresentationOption kCIImageRepresentationSemanticSegmentationTeethMatteImage = @"kCIImageRepresentationSemanticSegmentationTeethMatteImage";
+const CIImageOption kCIImageSubsampleFactor = @"kCIImageSubsampleFactor";
+const CIImageOption kCIImageTextureFormat = @"kCIImageTextureFormat";
+const CIImageOption kCIImageTextureTarget = @"kCIImageTextureTarget";
+const CIImageOption kCIImageToneMapHDRtoSDR = @"kCIImageToneMapHDRtoSDR";
+const CIImageOption kCIImageTypeIdentifierHint = @"kCIImageTypeIdentifierHint";
+const CIImageOption kCIImageUseHardwareAcceleration = @"kCIImageUseHardwareAcceleration";
+const CIRAWFilterOption kCIInputAllowDraftModeKey = @"inputDraftMode";
+NSString *const kCIInputAmountKey = @"inputAmount";
+NSString *const kCIInputAngleKey = @"inputAngle";
+NSString *const kCIInputAspectRatioKey = @"inputAspectRatio";
+NSString *const kCIInputBackgroundImageKey = @"inputBackgroundImage";
+NSString *const kCIInputBacksideImageKey = @"inputBacksideImage";
+const CIRAWFilterOption kCIInputBaselineExposureKey = @"inputBaselineExposure";
+NSString *const kCIInputBiasKey = @"inputBias";
+NSString *const kCIInputBiasVectorKey = @"inputBiasVector";
+const CIRAWFilterOption kCIInputBoostKey = @"inputBoost";
+const CIRAWFilterOption kCIInputBoostShadowAmountKey = @"inputBoostShadowAmount";
+NSString *const kCIInputBrightnessKey = @"inputBrightness";
+NSString *const kCIInputCenterKey = @"inputCenter";
+NSString *const kCIInputColor0Key = @"inputColor0";
+NSString *const kCIInputColor1Key = @"inputColor1";
+NSString *const kCIInputColorKey = @"inputColor";
+const CIRAWFilterOption kCIInputColorNoiseReductionAmountKey = @"inputColorNoiseReductionAmount";
+NSString *const kCIInputColorSpaceKey = @"inputColorSpace";
+NSString *const kCIInputContrastKey = @"inputContrast";
+NSString *const kCIInputCountKey = @"inputCount";
+const CIRAWFilterOption kCIInputDecoderVersionKey = @"inputDecoderVersion";
+NSString *const kCIInputDepthImageKey = @"inputDepthImage";
+const CIRAWFilterOption kCIInputDisableGamutMapKey = @"inputDisableGamutMap";
+NSString *const kCIInputDisparityImageKey = @"inputDisparityImage";
+NSString *const kCIInputEVKey = @"inputEV";
+const CIRAWFilterOption kCIInputEnableChromaticNoiseTrackingKey = @"inputEnableNoiseTracking";
+const CIRAWFilterOption kCIInputEnableEDRModeKey = @"inputEnableEDRMode";
+const CIRAWFilterOption kCIInputEnableSharpeningKey = @"inputEnableSharpening";
+const CIRAWFilterOption kCIInputEnableVendorLensCorrectionKey = @"inputEnableVendorLensCorrection";
+NSString *const kCIInputExtentKey = @"inputExtent";
+NSString *const kCIInputExtrapolateKey = @"inputExtrapolate";
+NSString *const kCIInputGradientImageKey = @"inputGradientImage";
+const CIRAWFilterOption kCIInputIgnoreImageOrientationKey = @"inputIgnoreOrientation";
+NSString *const kCIInputImageKey = @"inputImage";
+const CIRAWFilterOption kCIInputImageOrientationKey = @"inputImageOrientation";
+NSString *const kCIInputIntensityKey = @"inputIntensity";
+const CIRAWFilterOption kCIInputLinearSpaceFilter = @"inputLinearSpaceFilter";
+const CIRAWFilterOption kCIInputLocalToneMapAmountKey = @"inputLocalToneMapAmount";
+const CIRAWFilterOption kCIInputLuminanceNoiseReductionAmountKey = @"inputLuminanceNoiseReductionAmount";
+NSString *const kCIInputMaskImageKey = @"inputMaskImage";
+NSString *const kCIInputMatteImageKey = @"inputMatteImage";
+const CIRAWFilterOption kCIInputMoireAmountKey = @"inputMoireAmount";
+const CIRAWFilterOption kCIInputNeutralChromaticityXKey = @"inputNeutralChromaticityX";
+const CIRAWFilterOption kCIInputNeutralChromaticityYKey = @"inputNeutralChromaticityY";
+const CIRAWFilterOption kCIInputNeutralLocationKey = @"inputNeutralLocation";
+const CIRAWFilterOption kCIInputNeutralTemperatureKey = @"inputNeutralTemperature";
+const CIRAWFilterOption kCIInputNeutralTintKey = @"inputNeutralTint";
+const CIRAWFilterOption kCIInputNoiseReductionAmountKey = @"inputNoiseReductionAmount";
+const CIRAWFilterOption kCIInputNoiseReductionContrastAmountKey = @"inputNoiseReductionContrastAmount";
+const CIRAWFilterOption kCIInputNoiseReductionDetailAmountKey = @"inputNoiseReductionDetailAmount";
+const CIRAWFilterOption kCIInputNoiseReductionSharpnessAmountKey = @"inputNoiseReductionSharpnessAmount";
+NSString *const kCIInputPaletteImageKey = @"inputPaletteImage";
+NSString *const kCIInputPerceptualKey = @"inputPerceptual";
+NSString *const kCIInputPoint0Key = @"inputPoint0";
+NSString *const kCIInputPoint1Key = @"inputPoint1";
+NSString *const kCIInputRadius0Key = @"inputRadius0";
+NSString *const kCIInputRadius1Key = @"inputRadius1";
+NSString *const kCIInputRadiusKey = @"inputRadius";
+NSString *const kCIInputRefractionKey = @"inputRefraction";
+NSString *const kCIInputSaturationKey = @"inputSaturation";
+const CIRAWFilterOption kCIInputScaleFactorKey = @"inputScaleFactor";
+NSString *const kCIInputScaleKey = @"inputScale";
+NSString *const kCIInputShadingImageKey = @"inputShadingImage";
+NSString *const kCIInputSharpnessKey = @"inputSharpness";
+NSString *const kCIInputTargetImageKey = @"inputTargetImage";
+NSString *const kCIInputThresholdKey = @"inputThreshold";
+NSString *const kCIInputTimeKey = @"inputTime";
+NSString *const kCIInputTransformKey = @"inputTransform";
+NSString *const kCIInputVersionKey = @"__inputVersion";
+NSString *const kCIInputWeightsKey = @"inputWeights";
+NSString *const kCIInputWidthKey = @"inputWidth";
+NSString *const kCIOutputImageKey = @"outputImage";
+const CIRAWFilterOption kCIOutputNativeSizeKey = @"outputNativeSize";
+const CIRAWFilterOption kCIPropertiesKey = @"properties";
+NSString *const kCISamplerAffineMatrix = @"affine_matrix";
+NSString *const kCISamplerColorSpace = @"color_space";
+NSString *const kCISamplerFilterLinear = @"linear";
+NSString *const kCISamplerFilterMode = @"filter_mode";
+NSString *const kCISamplerFilterNearest = @"nearest";
+NSString *const kCISamplerWrapBlack = @"black";
+NSString *const kCISamplerWrapClamp = @"clamp";
+NSString *const kCISamplerWrapMode = @"wrap_mode";
+const CIRAWFilterOption kCISupportedDecoderVersionsKey = @"supportedDecoderVersions";
+NSString *const kCIUIParameterSet = @"CIUIParameterSet";
+NSString *const kCIUISetAdvanced = @"CIUISetAdvanced";
+NSString *const kCIUISetBasic = @"CIUISetBasic";
+NSString *const kCIUISetDevelopment = @"CIUISetDevelopment";
+NSString *const kCIUISetIntermediate = @"CIUISetIntermediate";

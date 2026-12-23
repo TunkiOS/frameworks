@@ -1,0 +1,385 @@
+# The names that Swift has for the declarations of the headers.
+Name: CoreImage
+Globals:
+- Name: kCIActiveKeys
+  SwiftName: activeKeys
+- Name: kCIContextAllowLowPower
+  SwiftName: allowLowPower
+- Name: kCIContextCacheIntermediates
+  SwiftName: cacheIntermediates
+- Name: kCIContextHighQualityDownsample
+  SwiftName: highQualityDownsample
+- Name: kCIContextMemoryLimit
+  SwiftName: memoryTarget
+- Name: kCIContextName
+  SwiftName: name
+- Name: kCIContextOutputColorSpace
+  SwiftName: outputColorSpace
+- Name: kCIContextOutputPremultiplied
+  SwiftName: outputPremultiplied
+- Name: kCIContextPriorityRequestLow
+  SwiftName: priorityRequestLow
+- Name: kCIContextUseSoftwareRenderer
+  SwiftName: useSoftwareRenderer
+- Name: kCIContextWorkingColorSpace
+  SwiftName: workingColorSpace
+- Name: kCIContextWorkingFormat
+  SwiftName: workingFormat
+- Name: kCIFormatA16
+  SwiftName: A16
+- Name: kCIFormatA8
+  SwiftName: A8
+- Name: kCIFormatABGR8
+  SwiftName: ABGR8
+- Name: kCIFormatARGB8
+  SwiftName: ARGB8
+- Name: kCIFormatAf
+  SwiftName: Af
+- Name: kCIFormatAh
+  SwiftName: Ah
+- Name: kCIFormatBGRA8
+  SwiftName: BGRA8
+- Name: kCIFormatL16
+  SwiftName: L16
+- Name: kCIFormatL8
+  SwiftName: L8
+- Name: kCIFormatLA16
+  SwiftName: LA16
+- Name: kCIFormatLA8
+  SwiftName: LA8
+- Name: kCIFormatLAf
+  SwiftName: LAf
+- Name: kCIFormatLAh
+  SwiftName: LAh
+- Name: kCIFormatLf
+  SwiftName: Lf
+- Name: kCIFormatLh
+  SwiftName: Lh
+- Name: kCIFormatR16
+  SwiftName: R16
+- Name: kCIFormatR8
+  SwiftName: R8
+- Name: kCIFormatRG16
+  SwiftName: RG16
+- Name: kCIFormatRG8
+  SwiftName: RG8
+- Name: kCIFormatRGBA16
+  SwiftName: RGBA16
+- Name: kCIFormatRGBA8
+  SwiftName: RGBA8
+- Name: kCIFormatRGBAf
+  SwiftName: RGBAf
+- Name: kCIFormatRGBAh
+  SwiftName: RGBAh
+- Name: kCIFormatRGBX8
+  SwiftName: RGBX8
+- Name: kCIFormatRGf
+  SwiftName: RGf
+- Name: kCIFormatRGh
+  SwiftName: RGh
+- Name: kCIFormatRf
+  SwiftName: Rf
+- Name: kCIFormatRh
+  SwiftName: Rh
+- Name: kCIImageApplyCleanAperture
+  SwiftName: applyCleanAperture
+- Name: kCIImageApplyOrientationProperty
+  SwiftName: applyOrientationProperty
+- Name: kCIImageAutoAdjustCrop
+  SwiftName: crop
+- Name: kCIImageAutoAdjustEnhance
+  SwiftName: enhance
+- Name: kCIImageAutoAdjustFeatures
+  SwiftName: features
+- Name: kCIImageAutoAdjustLevel
+  SwiftName: level
+- Name: kCIImageAutoAdjustRedEye
+  SwiftName: redEye
+- Name: kCIImageAuxiliaryDepth
+  SwiftName: auxiliaryDepth
+- Name: kCIImageAuxiliaryDisparity
+  SwiftName: auxiliaryDisparity
+- Name: kCIImageAuxiliaryHDRGainMap
+  SwiftName: auxiliaryHDRGainMap
+- Name: kCIImageAuxiliaryPortraitEffectsMatte
+  SwiftName: auxiliaryPortraitEffectsMatte
+- Name: kCIImageAuxiliarySemanticSegmentationGlassesMatte
+  SwiftName: auxiliarySemanticSegmentationGlassesMatte
+- Name: kCIImageAuxiliarySemanticSegmentationHairMatte
+  SwiftName: auxiliarySemanticSegmentationHairMatte
+- Name: kCIImageAuxiliarySemanticSegmentationSkinMatte
+  SwiftName: auxiliarySemanticSegmentationSkinMatte
+- Name: kCIImageAuxiliarySemanticSegmentationSkyMatte
+  SwiftName: auxiliarySemanticSegmentationSkyMatte
+- Name: kCIImageAuxiliarySemanticSegmentationTeethMatte
+  SwiftName: auxiliarySemanticSegmentationTeethMatte
+- Name: kCIImageCacheImmediately
+  SwiftName: cacheImmediately
+- Name: kCIImageColorSpace
+  SwiftName: colorSpace
+- Name: kCIImageContentAverageLightLevel
+  SwiftName: contentAverageLightLevel
+- Name: kCIImageContentHeadroom
+  SwiftName: contentHeadroom
+- Name: kCIImageExpandToHDR
+  SwiftName: expandToHDR
+- Name: kCIImageNearestSampling
+  SwiftName: nearestSampling
+- Name: kCIImageProperties
+  SwiftName: properties
+- Name: kCIImageRepresentationHDRGainMapAsRGB
+  SwiftName: hdrGainMapAsRGB
+- Name: kCIImageRepresentationHDRGainMapImage
+  SwiftName: hdrGainMapImage
+- Name: kCIImageSubsampleFactor
+  SwiftName: subsampleFactor
+- Name: kCIImageTextureFormat
+  SwiftName: textureFormat
+- Name: kCIImageTextureTarget
+  SwiftName: textureTarget
+- Name: kCIImageTypeIdentifierHint
+  SwiftName: typeIdentifierHint
+- Name: kCIImageUseHardwareAcceleration
+  SwiftName: useHardwareAcceleration
+- Name: kCIInputAllowDraftModeKey
+  SwiftName: allowDraftMode
+- Name: kCIInputBaselineExposureKey
+  SwiftName: baselineExposure
+- Name: kCIInputBoostKey
+  SwiftName: boostAmount
+- Name: kCIInputBoostShadowAmountKey
+  SwiftName: boostShadowAmount
+- Name: kCIInputColorNoiseReductionAmountKey
+  SwiftName: colorNoiseReductionAmount
+- Name: kCIInputDecoderVersionKey
+  SwiftName: decoderVersion
+- Name: kCIInputDisableGamutMapKey
+  SwiftName: disableGamutMap
+- Name: kCIInputEnableChromaticNoiseTrackingKey
+  SwiftName: enableChromaticNoiseTracking
+- Name: kCIInputEnableSharpeningKey
+  SwiftName: enableSharpening
+- Name: kCIInputEnableVendorLensCorrectionKey
+  SwiftName: enableVendorLensCorrection
+- Name: kCIInputIgnoreImageOrientationKey
+  SwiftName: ignoreImageOrientation
+- Name: kCIInputImageOrientationKey
+  SwiftName: imageOrientation
+- Name: kCIInputLinearSpaceFilter
+  SwiftName: linearSpaceFilter
+- Name: kCIInputLuminanceNoiseReductionAmountKey
+  SwiftName: luminanceNoiseReductionAmount
+- Name: kCIInputMoireAmountKey
+  SwiftName: moireAmount
+- Name: kCIInputNeutralChromaticityXKey
+  SwiftName: neutralChromaticityX
+- Name: kCIInputNeutralChromaticityYKey
+  SwiftName: neutralChromaticityY
+- Name: kCIInputNeutralLocationKey
+  SwiftName: neutralLocation
+- Name: kCIInputNeutralTemperatureKey
+  SwiftName: neutralTemperature
+- Name: kCIInputNeutralTintKey
+  SwiftName: neutralTint
+- Name: kCIInputNoiseReductionAmountKey
+  SwiftName: noiseReductionAmount
+- Name: kCIInputNoiseReductionContrastAmountKey
+  SwiftName: noiseReductionContrastAmount
+- Name: kCIInputNoiseReductionDetailAmountKey
+  SwiftName: noiseReductionDetailAmount
+- Name: kCIInputNoiseReductionSharpnessAmountKey
+  SwiftName: noiseReductionSharpnessAmount
+- Name: kCIInputScaleFactorKey
+  SwiftName: scaleFactor
+- Name: kCIOutputNativeSizeKey
+  SwiftName: outputNativeSize
+- Name: kCIPropertiesKey
+  SwiftName: propertiesKey
+- Name: kCISupportedDecoderVersionsKey
+  SwiftName: supportedDecoderVersions
+Classes:
+- Name: CIBlendKernel
+  Methods:
+  - Selector: "applyWithForeground:background:"
+    MethodKind: Instance
+    SwiftName: "apply(foreground:background:)"
+  - Selector: "applyWithForeground:background:colorSpace:"
+    MethodKind: Instance
+    SwiftName: "apply(foreground:background:colorSpace:)"
+- Name: CIColor
+  Properties:
+  - Name: blackColor
+    PropertyKind: Class
+    SwiftName: black
+  - Name: blueColor
+    PropertyKind: Class
+    SwiftName: blue
+  - Name: clearColor
+    PropertyKind: Class
+    SwiftName: clear
+  - Name: cyanColor
+    PropertyKind: Class
+    SwiftName: cyan
+  - Name: grayColor
+    PropertyKind: Class
+    SwiftName: gray
+  - Name: greenColor
+    PropertyKind: Class
+    SwiftName: green
+  - Name: magentaColor
+    PropertyKind: Class
+    SwiftName: magenta
+  - Name: redColor
+    PropertyKind: Class
+    SwiftName: red
+  - Name: whiteColor
+    PropertyKind: Class
+    SwiftName: white
+  - Name: yellowColor
+    PropertyKind: Class
+    SwiftName: yellow
+- Name: CIColorKernel
+  Methods:
+  - Selector: "applyWithExtent:arguments:"
+    MethodKind: Instance
+    SwiftName: "apply(extent:arguments:)"
+    Parameters:
+    - Position: 1
+      Nullability: N
+- Name: CIFilter
+  Methods:
+  - Selector: "filterWithName:withInputParameters:"
+    MethodKind: Class
+    SwiftName: "init(name:parameters:)"
+- Name: CIImage
+  Properties:
+  - Name: blackImage
+    PropertyKind: Class
+    SwiftName: black
+  - Name: blueImage
+    PropertyKind: Class
+    SwiftName: blue
+  - Name: clearImage
+    PropertyKind: Class
+    SwiftName: clear
+  - Name: cyanImage
+    PropertyKind: Class
+    SwiftName: cyan
+  - Name: grayImage
+    PropertyKind: Class
+    SwiftName: gray
+  - Name: greenImage
+    PropertyKind: Class
+    SwiftName: green
+  - Name: magentaImage
+    PropertyKind: Class
+    SwiftName: magenta
+  - Name: redImage
+    PropertyKind: Class
+    SwiftName: red
+  - Name: whiteImage
+    PropertyKind: Class
+    SwiftName: white
+  - Name: yellowImage
+    PropertyKind: Class
+    SwiftName: yellow
+  Methods:
+  - Selector: "imageByApplyingCGOrientation:"
+    MethodKind: Instance
+    SwiftName: "oriented(_:)"
+  - Selector: "imageByApplyingFilter:"
+    MethodKind: Instance
+    SwiftName: "applyingFilter(_:)"
+  - Selector: "imageByApplyingFilter:withInputParameters:"
+    MethodKind: Instance
+    SwiftName: "applyingFilter(_:parameters:)"
+    Parameters:
+    - Position: 1
+      Nullability: N
+  - Selector: "imageByApplyingGaussianBlurWithSigma:"
+    MethodKind: Instance
+    SwiftName: "applyingGaussianBlur(sigma:)"
+  - Selector: "imageByApplyingOrientation:"
+    MethodKind: Instance
+    SwiftName: "oriented(forExifOrientation:)"
+  - Selector: "imageByApplyingTransform:"
+    MethodKind: Instance
+    SwiftName: "transformed(by:)"
+  - Selector: "imageByApplyingTransform:highQualityDownsample:"
+    MethodKind: Instance
+    SwiftName: "transformed(by:highQualityDownsample:)"
+  - Selector: "imageByClampingToExtent"
+    MethodKind: Instance
+    SwiftName: "clampedToExtent()"
+  - Selector: "imageByClampingToRect:"
+    MethodKind: Instance
+    SwiftName: "clamped(to:)"
+  - Selector: "imageByColorMatchingColorSpaceToWorkingSpace:"
+    MethodKind: Instance
+    SwiftName: "matchedToWorkingSpace(from:)"
+  - Selector: "imageByColorMatchingWorkingSpaceToColorSpace:"
+    MethodKind: Instance
+    SwiftName: "matchedFromWorkingSpace(to:)"
+  - Selector: "imageByCompositingOverImage:"
+    MethodKind: Instance
+    SwiftName: "composited(over:)"
+  - Selector: "imageByCroppingToRect:"
+    MethodKind: Instance
+    SwiftName: "cropped(to:)"
+  - Selector: "imageByInsertingIntermediate"
+    MethodKind: Instance
+    SwiftName: "insertingIntermediate()"
+  - Selector: "imageByInsertingIntermediate:"
+    MethodKind: Instance
+    SwiftName: "insertingIntermediate(cache:)"
+  - Selector: "imageByInsertingTiledIntermediate"
+    MethodKind: Instance
+    SwiftName: "insertingTiledIntermediate()"
+  - Selector: "imageBySamplingLinear"
+    MethodKind: Instance
+    SwiftName: "samplingLinear()"
+  - Selector: "imageBySamplingNearest"
+    MethodKind: Instance
+    SwiftName: "samplingNearest()"
+  - Selector: "imageBySettingAlphaOneInExtent:"
+    MethodKind: Instance
+    SwiftName: "settingAlphaOne(in:)"
+  - Selector: "imageBySettingContentAverageLightLevel:"
+    MethodKind: Instance
+    SwiftName: "settingContentAverageLightLevel(_:)"
+  - Selector: "imageBySettingContentHeadroom:"
+    MethodKind: Instance
+    SwiftName: "settingContentHeadroom(_:)"
+  - Selector: "imageTransformForCGOrientation:"
+    MethodKind: Instance
+    SwiftName: "orientationTransform(for:)"
+  - Selector: "imageTransformForOrientation:"
+    MethodKind: Instance
+    SwiftName: "orientationTransform(forExifOrientation:)"
+- Name: CIKernel
+  Methods:
+  - Selector: "applyWithExtent:roiCallback:arguments:"
+    MethodKind: Instance
+    SwiftName: "apply(extent:roiCallback:arguments:)"
+    Parameters:
+    - Position: 2
+      Nullability: N
+  - Selector: "kernelWithString:"
+    MethodKind: Class
+    SwiftName: "init(source:)"
+  - Selector: "kernelsWithString:"
+    MethodKind: Class
+    SwiftName: "makeKernels(source:)"
+- Name: CIRAWFilter
+  Methods:
+  - Selector: "supportedCameraModelsWithVersion:"
+    MethodKind: Class
+    SwiftName: "supportedCameraModels(with:)"
+- Name: CIWarpKernel
+  Methods:
+  - Selector: "applyWithExtent:roiCallback:inputImage:arguments:"
+    MethodKind: Instance
+    SwiftName: "apply(extent:roiCallback:image:arguments:)"
+    Parameters:
+    - Position: 3
+      Nullability: N
