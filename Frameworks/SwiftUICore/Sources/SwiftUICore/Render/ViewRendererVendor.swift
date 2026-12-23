@@ -1,0 +1,30 @@
+//
+//  ViewRendererVendor.swift
+//  SwiftUICore
+
+/// A type that identifies the underlying view renderer implementation vendor.
+///
+/// Use `viewRendererVendor` to check which vendor is active at runtime.
+public struct ViewRendererVendor: RawRepresentable, Hashable, CaseIterable, CustomStringConvertible, ExpressibleByStringLiteral {
+    public let rawValue: String
+
+    public init(rawValue: String) {
+        self.rawValue = rawValue
+    }
+
+    public init(stringLiteral value: String) {
+        self.init(rawValue: value)
+    }
+
+    public var description: String { rawValue }
+
+    /// SwiftUI's view renderer.
+    public static let osui = ViewRendererVendor(rawValue: "org.swiftui.SwiftUI")
+
+    /// Apple's SwiftUI view renderer.
+    public static let sui = ViewRendererVendor(rawValue: "com.apple.SwiftUI")
+
+    public static var allCases: [ViewRendererVendor] { [.osui, .sui] }
+}
+
+public let viewRendererVendor = ViewRendererVendor.osui

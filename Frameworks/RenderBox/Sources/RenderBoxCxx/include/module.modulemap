@@ -1,0 +1,102 @@
+module RenderBoxCxx {
+    export *
+}
+
+module RenderBoxCxx.C {
+    header "RenderBox/RenderBox.h"
+    header "RenderBox/RBSymbolAnimation.h"
+    header "RenderBox/RBSymbolUpdate.h"
+    header "RenderBox/RBTransition.h"
+    header "RenderBox/CFCGTypes.h"
+    header "RenderBox/RBBase.h"
+    header "RenderBox/RBSwiftSupport.h"
+    header "RenderBox/RBTargetConditionals.h"
+    header "RenderBox/RBColor.h"
+    header "RenderBox/RBColorMode.h"
+    header "RenderBox/RBColorSpace.h"
+    header "RenderBox/RBPath.h"
+    header "RenderBox/RBPathCallbacks.h"
+    header "RenderBox/RBPathStorage.h"
+    header "RenderBox/RBBlendMode.h"
+    header "RenderBox/RBBlurFlags.h"
+    header "RenderBox/RBColorFilterFlags.h"
+    header "RenderBox/RBDrawingState.h"
+    header "RenderBox/RBGradientFlags.h"
+    header "RenderBox/RBInterpolationMode.h"
+    header "RenderBox/RBLayerFlags.h"
+    header "RenderBox/RBMeshGradientFlags.h"
+    header "RenderBox/RBShaderFlags.h"
+    header "RenderBox/RBShadowFlags.h"
+    header "RenderBox/RBShapeRenderingMode.h"
+    header "RenderBox/RBSymbolRenderingMode.h"
+    header "RenderBox/RBUUID.h"
+    header "RenderBox/RBVersion.h"
+}
+
+// These modules import system CoreGraphics and must be selected explicitly.
+explicit module RenderBoxCxx.Color {
+    requires cplusplus
+    header "../Color/ColorSpace.hpp"
+    export *
+}
+
+module RenderBoxCxx.Animation {
+    requires cplusplus
+    header "../Animation/Animation.hpp"
+    header "../Animation/Transition.hpp"
+    header "../Vector/vector.hpp"
+    header "../Vector/realloc_vector.hpp"
+    textual header "../Vector/vector.tpp"
+    export *
+}
+
+module RenderBoxCxx.Path {
+    requires cplusplus
+    header "../Path/ClipStrokeKeyframes.hpp"
+    header "../Path/NestedCallbacks.hpp"
+    header "../Path/PathClipStroke.hpp"
+    header "../Path/PathInterpolation.hpp"
+    header "../Path/PathGeometry.hpp"
+    header "../Path/PathMapper.hpp"
+    header "../Path/PathStorageObject.hpp"
+    header "../Path/RoundedRect.hpp"
+    header "../Path/Storage.hpp"
+    export *
+}
+
+module RenderBoxCxx.Util {
+    requires cplusplus
+    header "../Util/assert.hpp"
+    header "../Util/log.hpp"
+    header "../Util/refcounted_ptr.hpp"
+    export *
+}
+
+explicit module RenderBoxCxx.ObjC {
+    requires objc
+    header "RenderBox/RBAnimation.h"
+    header "RenderBox/RBSymbolAnimator.h"
+    header "RenderBox/RBSymbolAnimatorObserver.h"
+    header "RenderBox/RBDevice.h"
+    header "RenderBox/RBDecodable.h"
+    header "RenderBox/RBDecoderDelegate.h"
+    header "RenderBox/RBEncodable.h"
+    header "RenderBox/RBEncoderDelegate.h"
+    header "RenderBox/RBEncoderSet.h"
+    header "RenderBox/RBDisplayList.h"
+    header "RenderBox/RBDisplayListContents.h"
+    header "RenderBox/RBDisplayListInterpolator.h"
+    header "RenderBox/RBDisplayListPredicate.h"
+    header "RenderBox/RBDisplayListTransform.h"
+    header "RenderBox/RBDrawableStatistics.h"
+    header "RenderBox/RBFill.h"
+    header "RenderBox/RBImage.h"
+    header "RenderBox/RBImageRenderer.h"
+    header "RenderBox/RBLayer.h"
+    header "RenderBox/RBLayerDelegate.h"
+    header "RenderBox/RBShader.h"
+    header "RenderBox/RBShape.h"
+    header "../Render/Private/_RBDisplayListContents.h"
+    header "../Render/Private/_RBDrawableDelegate.h"
+    export *
+}

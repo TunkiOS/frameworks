@@ -82,7 +82,8 @@ behavior behind it.
   redistributed. Build against the SDK on the machine; ship nothing from it.
 - Code from any third-party project whose license is not declared,
   permissive, and compatible with MIT. Other compatibility projects may tell
-  you *what* a behavior is, never *how* to write it.
+  you *what* a behavior is, never *how* to write it, except the vendored
+  packages listed below, which are kept here as they are.
 
 ### Open-source packages we patch
 
@@ -95,6 +96,28 @@ written against that package's published sources, for a reason the patch
 states. Every such package is listed, with its license, in the
 module's README. This does not extend to Apple's own overlay sources for
 the same modules (above), which stay off limits.
+
+### Vendored MIT packages
+
+A few independent MIT-licensed projects are kept here as source, with our
+changes made in place, instead of being reimplemented:
+
+- OpenSwiftUI, in `Frameworks/SwiftUI` and `Frameworks/SwiftUICore`;
+- Compute, in `Frameworks/AttributeGraph`;
+- OpenRenderBox, in `Frameworks/RenderBox`;
+- OpenCombine, in `Overlays/Combine`.
+
+Each keeps its original `LICENSE`, and its README names the original
+repository, the commit the sources were taken from, and what we changed
+(renames, removed code paths, added files). A file under another permissive
+license keeps its notice. Files we add to a vendored package carry no
+notice of the original project, and anything a vendored package uses under another license
+is fetched at build time, as above, not stored.
+
+Vendored code stays inside its own folders. Clean-room code elsewhere in the
+repository never copies from it; it may call it only through the
+framework's interface, as any other layer would. No other project is
+vendored without a maintainer's agreement and an entry in this list.
 
 If you are not sure which side a source falls on, treat it as never allowed
 and ask.

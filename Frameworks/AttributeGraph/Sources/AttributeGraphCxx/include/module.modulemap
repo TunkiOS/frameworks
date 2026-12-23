@@ -1,0 +1,5 @@
+module AttributeGraphCxx {
+    umbrella header "AttributeGraphCxx/AttributeGraphCxx.h"
+
+    export *
+}

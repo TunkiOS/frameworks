@@ -1,21 +1,112 @@
 # SwiftUI
 
-The public C and Objective-C interface of SwiftUI for 64-bit macOS. Nothing in it has behavior yet:
-every function and method stops the program when it is called.
+SwiftUI.framework, built from a vendored copy of
+[OpenSwiftUI](https://github.com/OpenSwiftUIProject/OpenSwiftUI) (MIT, see
+`LICENSE`) with library evolution and SwiftUI's own module and ABI names, so
+apps built against the SDK's SwiftUI bind to it by the same Swift symbols.
 
-## What is here
+This folder holds the `SwiftUI` module (`Sources/SwiftUI`), its C and
+Objective-C helpers (`Sources/CSwiftUI`), and `Sources/ScrollPhysics`, a
+link to AppKitPrivate's `ScrollPhysics.swift`: finger scrolling's velocity,
+coasting and rubber band, which UIKit-hosted scroll views share with
+AppKit's touch scrolling. It is built as a module of the package's own and
+imported internally, so it adds nothing to SwiftUI's interface.
 
-- 2 headers, with the declarations the SDK fixes.
-- Placeholders for 0 classes and 0 functions (`Sources/Placeholders.m`).
-- It re-exports CoreTransferable, DeveloperToolsSupport, SwiftUICore, as the system's does.
+The rest of the stack is in the frameworks under it, each in its own
+folder and linked into `Sources/` so one package (`Package.swift`) builds
+them together:
 
-## What is not
+- `Frameworks/SwiftUICore`: the `SwiftUICore` module, its C helpers
+  (`SwiftUI_SPI`) and its macros (`SwiftUIMacros`);
+- `Frameworks/AttributeGraph`: the attribute graph;
+- `Frameworks/RenderBox`: paths, colors and display lists.
 
-- Exports that no public header declares, and any Swift interface.
+The headers in `include/` are the SDK's public C and Objective-C interface,
+and `Sources/Placeholders.m` its placeholders, as for every scaffolded
+framework; the Swift build doesn't use them.
+
+## Building
+
+On a Mac with Xcode:
+
+```sh
+OVERLAY_TARGET=arm64-apple-macos15.0 Scripts/build-swiftui.sh <runtime directory>
+```
+
+builds every module for the target and links them into
+`<runtime directory>/SwiftUI.framework/SwiftUI`, with SwiftUI's install name.
+The default target is `arm64-apple-ios18.0`. Others are
+`x86_64-apple-macos15.0`, and `x86_64-apple-ios18.0-macabi` or
+`arm64-apple-ios18.0-macabi` for Mac Catalyst.
+
+| App | Architectures | Backend |
+| --- | --- | --- |
+| macOS | arm64 and x86_64 | AppKit hosting (`NSHostingView`, `NSHostingController`) |
+| iOS | arm64 | UIKit |
+| Mac Catalyst | arm64 and x86_64 | UIKit |
+
+The build compiles against three changed copies of SDK interfaces, kept
+under `.build`:
+
+- UIKit's and AppKit's, without `import SwiftUICore`, which would bring in
+  the SDK's SwiftUI types next to these;
+- Observation's, declaring the SPI SwiftUI tracks views' reads with
+  (`ObservationTracking._AccessList`, `_installTracking`, `init(_:)`,
+  `changed`), which `libswiftObservation` exports but the interface leaves
+  out. Observation is Swift's own, so views track the `@Observable` types of
+  apps built against the SDK.
+
+It compiles and links against this repository's DeveloperToolsSupport
+(`Overlays/DeveloperToolsSupport`), whose resources' names and bundles
+SwiftUI reads through its `Resources` SPI, building it first when needed.
+
+SwiftUI's own extensions on SwiftUICore's types mangle as extension members,
+while apps bind them as the types' members, since in the SDK those types
+are originally SwiftUI's. The build gives each such member the name apps
+bind as an alias, where both demangle to the same declaration.
+
+## Sources
+
+The sources are OpenSwiftUI at
+[`fe566a7`](https://github.com/OpenSwiftUIProject/OpenSwiftUI/commit/fe566a7bd98a17b86c7883f63719a9d8639503f3),
+with these changes:
+
+- **Names.** The `Open` prefix is gone everywhere: modules
+  (`OpenSwiftUI` → `SwiftUI`, `OpenSwiftUICore` → `SwiftUICore`,
+  `COpenSwiftUI` → `CSwiftUI`), compilation conditions (`OPENSWIFTUI_` →
+  `SWIFTUI_`), SPI groups (`ForSwiftUIOnly`), symbols named in C
+  (`$s7SwiftUI…`), and the frameworks under it (`AttributeGraph`,
+  `RenderBox`).
+- **One configuration.** The build options OpenSwiftUI reads from the
+  environment are fixed to this build's: SwiftUI's ABI names, Compute as
+  the attribute graph, no Apple private frameworks (CoreUI, RenderBox,
+  Gestures and the like), no SwiftUI renderer interposing, and Darwin only.
+  The code for the other choices is removed, and so are files left empty
+  by it, the tests, the documentation catalog, OpenCoreGraphics (SwiftUI
+  uses CoreGraphics and QuartzCore), OpenObservation and the
+  DarwinPrivateFrameworks and SymbolLocator packages.
+- **ABI.** Protocol descriptors and interposed symbols take SwiftUI's ABI
+  name; `SceneBuilder` is a struct; `WindowGroup` has
+  `init(id:title:lazyContent:)`, which SwiftUI's inlinable initializers call.
+- **Added files**, in `Sources/SwiftUI/Compat`: the API apps built against
+  the SDK use that OpenSwiftUI lacks, or has under other names, including
+  AppKit and UIKit hosting, controls, navigation, presentation, scrolling,
+  text input, toolbars, Canvas and ImageRenderer (drawn without RenderBox's
+  renderer). Each file's header says how complete it is.
+
+`Sources/SwiftUI/Resources/mac-materials.json` and
+`SwiftUICore/Sources/SwiftUI_SPI/Resources/CoreDateProvider.strings` are
+OpenSwiftUI's. `SwiftUICore/Sources/SwiftUI_SPI/SwiftUITargetConditionals.h`
+is under the Apache License 2.0, as its header states.
+
+Swift Syntax is a package dependency, for the macros.
 
 ## Checking
 
+Compare the exported Swift symbols with an app's imports to find what is
+still missing:
+
 ```sh
-FRAMEWORK_TARGET=arm64-apple-macos26.0 Scripts/build-implemented-framework.sh SwiftUI .build/scaffolds/SwiftUI
-Scripts/check-scaffold.py SwiftUI
+dyld_info -imports App.app/App | grep -o '_$s7SwiftUI[^ ]*' | sort -u \
+  | comm -23 - <(nm -gU SwiftUI.framework/SwiftUI | awk '{print $3}' | sort -u)
 ```
