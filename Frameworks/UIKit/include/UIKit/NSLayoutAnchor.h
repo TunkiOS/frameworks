@@ -2,6 +2,11 @@
 #import <CoreGraphics/CoreGraphics.h>
 #import <UIKit/NSLayoutConstraint.h>
 
+/// Set once this header has been read.
+#define NSLAYOUTANCHOR_H
+/// How the anchor headers declare data the framework exports.
+#define NSLAYOUTANCHOR_EXTERN extern
+
 @class UIView;
 
 NS_ASSUME_NONNULL_BEGIN
