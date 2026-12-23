@@ -2,6 +2,9 @@
 
 #import <UIKit/UIKit.h>
 
+@interface NSAttributedString (UIKitDeclared) <NSItemProviderReading, NSItemProviderWriting>
+@end
+
 @interface NSObject (UIKitDeclared)
 @property (copy, nonatomic) void (^accessibilityActivateBlock)(void);
 @property (nonatomic) CGPoint accessibilityActivationPoint;
@@ -67,32 +70,6 @@
 @property (nonatomic) BOOL shouldGroupAccessibilityChildren;
 @end
 
-@interface NSAdaptiveImageGlyph : NSObject <CTAdaptiveImageProviding, NSCopying, NSSecureCoding>
-@property (class, readonly) UTType *contentType;
-@property (copy, readonly) NSString *contentDescription;
-@property (readonly) NSString *contentIdentifier;
-@property (readonly) NSData *imageContent;
-- (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithImageContent:(id)a0;
-@end
-
-@interface NSAttributedString (UIKitDeclared) <NSItemProviderReading, NSItemProviderWriting>
-+ (id)attributedStringWithAdaptiveImageGlyph:(id)a0 attributes:(id)a1;
-+ (id)attributedStringWithAttachment:(id)a0;
-+ (id)attributedStringWithAttachment:(id)a0 attributes:(id)a1;
-+ (id)objectWithItemProviderData:(id)a0 typeIdentifier:(id)a1 error:(id *)a2;
-+ (id)readableTypeIdentifiersForItemProvider;
-- (BOOL)containsAttachmentsInRange:(NSRange)a0;
-- (id)dataFromRange:(NSRange)a0 documentAttributes:(id)a1 error:(id *)a2;
-- (id)fileWrapperFromRange:(NSRange)a0 documentAttributes:(id)a1 error:(id *)a2;
-- (id)initWithData:(id)a0 options:(id)a1 documentAttributes:(id *)a2 error:(id *)a3;
-- (id)initWithFileURL:(id)a0 options:(id)a1 documentAttributes:(id *)a2 error:(id *)a3;
-- (id)initWithURL:(id)a0 options:(id)a1 documentAttributes:(id *)a2 error:(id *)a3;
-- (id)loadDataWithTypeIdentifier:(id)a0 forItemProviderCompletionHandler:(void (^)(void))a1;
-- (BOOL)prefersRTFDInRange:(NSRange)a0;
-- (id)writableTypeIdentifiersForItemProvider;
-@end
-
 NS_REFINED_FOR_SWIFT @interface NSDiffableDataSourceSectionTransaction : NSObject
 @property (nonatomic, readonly) NSOrderedCollectionDifference *difference;
 @property (nonatomic, readonly) NSDiffableDataSourceSectionSnapshot *finalSnapshot;
@@ -107,65 +84,13 @@ NS_REFINED_FOR_SWIFT @interface NSDiffableDataSourceTransaction : NSObject
 @property (nonatomic, readonly) NSArray *sectionTransactions;
 @end
 
-@interface NSMutableAttributedString (UIKitDeclared)
-- (void)fixAttributesInRange:(NSRange)a0;
-- (BOOL)readFromData:(id)a0 options:(id)a1 documentAttributes:(id *)a2 error:(id *)a3;
-- (BOOL)readFromFileURL:(id)a0 options:(id)a1 documentAttributes:(id *)a2 error:(id *)a3;
-- (BOOL)readFromURL:(id)a0 options:(id)a1 documentAttributes:(id *)a2 error:(id *)a3;
-@end
-
-@interface NSShadow : NSObject <NSCopying, NSSecureCoding>
-@property (nonatomic) double shadowBlurRadius;
-@property (copy, nonatomic) id shadowColor;
-@property (nonatomic) CGSize shadowOffset;
-- (id)init;
-- (id)initWithCoder:(NSCoder *)a0;
-@end
-
-@interface NSString (UIKitDeclared)
-- (CGSize)drawAtPoint:(CGPoint)a0 forWidth:(double)a1 withFont:(id)a2 fontSize:(double)a3 lineBreakMode:(NSInteger)a4 baselineAdjustment:(NSInteger)a5;
-- (CGSize)drawAtPoint:(CGPoint)a0 forWidth:(double)a1 withFont:(id)a2 lineBreakMode:(NSInteger)a3;
-- (CGSize)drawAtPoint:(CGPoint)a0 forWidth:(double)a1 withFont:(id)a2 minFontSize:(double)a3 actualFontSize:(double *)a4 lineBreakMode:(NSInteger)a5 baselineAdjustment:(NSInteger)a6;
-- (CGSize)drawAtPoint:(CGPoint)a0 withFont:(id)a1;
-- (CGSize)drawInRect:(CGRect)a0 withFont:(id)a1;
-- (CGSize)drawInRect:(CGRect)a0 withFont:(id)a1 lineBreakMode:(NSInteger)a2;
-- (CGSize)drawInRect:(CGRect)a0 withFont:(id)a1 lineBreakMode:(NSInteger)a2 alignment:(NSInteger)a3;
-- (CGSize)sizeWithFont:(id)a0;
-- (CGSize)sizeWithFont:(id)a0 constrainedToSize:(CGSize)a1;
-- (CGSize)sizeWithFont:(id)a0 constrainedToSize:(CGSize)a1 lineBreakMode:(NSInteger)a2;
-- (CGSize)sizeWithFont:(id)a0 forWidth:(double)a1 lineBreakMode:(NSInteger)a2;
-- (CGSize)sizeWithFont:(id)a0 minFontSize:(double)a1 actualFontSize:(double *)a2 forWidth:(double)a3 lineBreakMode:(NSInteger)a4;
-@end
-
 @interface NSStringDrawingContext (UIKitDeclared)
 @property (nonatomic, readonly) double actualTrackingAdjustment;
 @property (nonatomic) double minimumTrackingAdjustment;
 @end
 
-@interface NSTextAttachment : NSObject <NSSecureCoding, NSTextAttachmentContainer, NSTextAttachmentLayout, UIAccessibilityContentSizeCategoryImageAdjusting>
-@property BOOL allowsTextAttachmentView;
-@property (nonatomic) CGRect bounds;
-@property (copy, nonatomic) NSData *contents;
-@property (copy, nonatomic) NSString *fileType;
-@property (nonatomic, strong) NSFileWrapper *fileWrapper;
-@property (nonatomic, strong) UIImage *image;
-@property double lineLayoutPadding;
-@property (readonly) BOOL usesTextAttachmentView;
-+ (void)registerTextAttachmentViewProviderClass:(Class)a0 forFileType:(id)a1;
-+ (Class)textAttachmentViewProviderClassForFileType:(id)a0;
-+ (id)textAttachmentWithImage:(id)a0;
-- (id)initWithData:(id)a0 ofType:(id)a1;
-@end
-
-@interface NSTextAttachmentViewProvider : NSObject
-@property (readonly, strong) id<NSTextLocation> location NS_SWIFT_NAME(location);
-@property (readonly, weak) NSTextAttachment *textAttachment;
-@property (readonly, weak) NSTextLayoutManager *textLayoutManager;
-@property BOOL tracksTextAttachmentViewBounds;
-@property (strong) UIView *view;
-- (CGRect)attachmentBoundsForAttributes:(id)a0 location:(id)a1 textContainer:(id)a2 proposedLineFragment:(CGRect)a3 position:(CGPoint)a4 NS_SWIFT_NAME(attachmentBounds(for:location:textContainer:proposedLineFragment:position:));
-- (id)initWithTextAttachment:(id)a0 parentView:(id)a1 textLayoutManager:(id)a2 location:(id)a3;
-- (void)loadView;
+@interface NSTextAttachment (UIKitDeclared) <UIAccessibilityContentSizeCategoryImageAdjusting>
+@property (nonatomic) BOOL adjustsImageSizeForAccessibilityContentSizeCategory;
 @end
 
 @interface UIAccessibilityElement (UIKitDeclared) <UIAccessibilityIdentification>
@@ -238,23 +163,6 @@ NS_REFINED_FOR_SWIFT @interface NSDiffableDataSourceTransaction : NSObject
 @property (nonatomic, readonly, strong) UIToolTipInteraction *toolTipInteraction;
 @end
 
-@interface UIConversationContext : NSObject
-@property (copy, nonatomic, readwrite) NSArray *entries;
-@property (copy, nonatomic, readwrite) NSDictionary *participantNameByIdentifier;
-@property (copy, nonatomic, readwrite) NSSet *responsePrimaryRecipientIdentifiers;
-@property (copy, nonatomic, readwrite) NSSet *selfIdentifiers;
-@property (copy, nonatomic, readwrite) NSString *threadIdentifier;
-@end
-
-NS_SWIFT_NAME(UIConversationContext.Entry) @interface UIConversationEntry : NSObject
-@property (copy, nonatomic, readwrite) NSString *entryIdentifier;
-@property (copy, nonatomic, readwrite) NSSet *primaryRecipientIdentifiers;
-@property (copy, nonatomic, readwrite) NSString *replyThreadIdentifier;
-@property (copy, nonatomic, readwrite) NSString *senderIdentifier;
-@property (copy, nonatomic, readwrite) NSDate *sentDate;
-@property (copy, nonatomic, readwrite) NSString *text;
-@end
-
 NS_REFINED_FOR_SWIFT @interface UICornerConfiguration : NSObject <NSCopying>
 + (id)capsuleConfiguration NS_SWIFT_NAME(capsule());
 + (id)capsuleConfigurationWithMaximumRadius:(double)a0 NS_SWIFT_NAME(capsule(maximumRadius:));
@@ -278,61 +186,7 @@ NS_REFINED_FOR_SWIFT @interface UICornerRadius : NSObject <NSCopying>
 @interface UIDatePicker (UIKitDeclared) <NSCoding>
 @end
 
-@interface UIDictationPhrase : NSObject {
-    id _alternativeInterpretations;
-    id _text;
-}
-@property (nonatomic, readonly) NSArray *alternativeInterpretations;
-@property (nonatomic, readonly) NSString *text;
-@end
-
 @interface UIDocument (UIKitDeclared) <UINavigationItemRenameDelegate, UIUserActivityRestoring>
-@end
-
-@interface UIEditMenuConfiguration : NSObject
-@property (copy, nonatomic, readonly) id<NSCopying> identifier NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(identifier);
-@property (assign, nonatomic) NSInteger preferredArrowDirection;
-@property (assign, nonatomic, readonly) CGPoint sourcePoint;
-+ (id)configurationWithIdentifier:(id)a0 sourcePoint:(CGPoint)a1 NS_REFINED_FOR_SWIFT;
-@end
-
-@interface UIEditMenuInteraction : NSObject <UIInteraction>
-@property (nonatomic, readonly, weak) id<UIEditMenuInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
-- (void)dismissMenu;
-- (id)initWithDelegate:(id)a0;
-- (CGPoint)locationInView:(id)a0;
-- (void)presentEditMenuWithConfiguration:(id)a0;
-- (void)reloadVisibleMenu;
-- (void)updateVisibleMenuPositionAnimated:(BOOL)a0;
-@end
-
-@interface UIFindInteraction : NSObject <UIInteraction>
-@property (nonatomic, readonly) UIFindSession *activeFindSession;
-@property (nonatomic, readonly, weak) id<UIFindInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (nonatomic, readonly, getter=isFindNavigatorVisible) BOOL findNavigatorVisible;
-@property (copy, nonatomic, readwrite) void (^optionsMenuProvider)(void);
-@property (copy, nonatomic) NSString *replacementText;
-@property (copy, nonatomic) NSString *searchText;
-- (void)dismissFindNavigator;
-- (void)findNext;
-- (void)findPrevious;
-- (id)initWithSessionDelegate:(id)a0;
-- (void)presentFindNavigatorShowingReplace:(BOOL)a0 NS_SWIFT_NAME(presentFindNavigator(showingReplace:));
-- (void)updateResultCount;
-@end
-
-@interface UIFindSession : NSObject
-@property (nonatomic, readonly) BOOL allowsReplacement;
-@property (nonatomic, readonly) BOOL allowsReplacementForCurrentlyHighlightedResult;
-@property (nonatomic, readonly) NSInteger highlightedResultIndex;
-@property (nonatomic, readonly) NSInteger resultCount;
-@property (nonatomic, readwrite) NSInteger searchResultDisplayStyle;
-@property (nonatomic, readonly) BOOL supportsReplacement;
-- (void)highlightNextResultInDirection:(NSInteger)a0;
-- (void)invalidateFoundResults;
-- (void)performSearchWithQuery:(id)a0 options:(id)a1 NS_SWIFT_NAME(performSearch(query:options:));
-- (void)performSingleReplacementWithSearchQuery:(id)a0 replacementString:(id)a1 options:(id)a2 NS_SWIFT_NAME(performSingleReplacement(query:replacementString:options:));
-- (void)replaceAllInstancesOfSearchQuery:(id)a0 withReplacementString:(id)a1 options:(id)a2 NS_SWIFT_NAME(replaceAll(searchQuery:replacementString:options:));
 @end
 
 @interface UIFocusUpdateContext (UIKitDeclared)
@@ -351,34 +205,6 @@ NS_REFINED_FOR_SWIFT @interface UICornerRadius : NSObject <NSCopying>
 @property (nonatomic) BOOL adjustsImageSizeForAccessibilityContentSizeCategory;
 @end
 
-@interface UIInputSuggestion : NSObject
-@end
-
-@interface UIInputView : UIView
-@property (assign, nonatomic) BOOL allowsSelfSizing;
-@property (nonatomic, readonly) NSInteger inputViewStyle;
-- (id)initWithFrame:(CGRect)a0 inputViewStyle:(NSInteger)a1;
-@end
-
-@interface UIInputViewController : UIViewController <UITextInputDelegate>
-@property (nonatomic) BOOL hasDictationKey;
-@property (nonatomic, readonly) BOOL hasFullAccess;
-@property (nonatomic, strong) UIInputView *inputView;
-@property (nonatomic, readonly) BOOL needsInputModeSwitchKey;
-@property (copy, nonatomic) NSString *primaryLanguage;
-@property (nonatomic, readonly) id<UITextDocumentProxy> textDocumentProxy NS_SWIFT_NAME(textDocumentProxy);
-- (void)advanceToNextInputMode;
-- (void)dismissKeyboard;
-- (void)handleInputModeListFromView:(id)a0 withEvent:(id)a1;
-- (void)requestSupplementaryLexiconWithCompletion:(void (^)(void))a0;
-@end
-
-@interface UIKeyboardLayoutGuide : UITrackingLayoutGuide
-@property (nonatomic, readwrite) BOOL followsUndockedKeyboard;
-@property (nonatomic, readwrite) double keyboardDismissPadding;
-@property (nonatomic, readwrite) BOOL usesBottomSafeArea;
-@end
-
 @interface UILabel (UIKitDeclared) <NSCoding, UIContentSizeCategoryAdjusting, UILetterformAwareAdjusting>
 @property (nonatomic) NSInteger sizingRule;
 @end
@@ -386,28 +212,8 @@ NS_REFINED_FOR_SWIFT @interface UICornerRadius : NSObject <NSCopying>
 @interface UILayoutGuide (UIKitDeclared) <UIPopoverPresentationControllerSourceItem>
 @end
 
-@interface UILexicon : NSObject <NSCopying>
-@property (nonatomic, readonly) NSArray *entries;
-@end
-
-@interface UILexiconEntry : NSObject <NSCopying>
-@property (nonatomic, readonly) NSString *documentText;
-@property (nonatomic, readonly) NSString *userInput;
-@end
-
 @interface UIListContentView (UIKitDeclared)
 @property (copy, nonatomic) UIListContentConfiguration *configuration NS_REFINED_FOR_SWIFT;
-@end
-
-@interface UIMailConversationContext : UIConversationContext
-@property (assign, nonatomic, readwrite) BOOL responseHasCustomSignature;
-@property (copy, nonatomic, readwrite) NSSet *responseSecondaryRecipientIdentifiers;
-@property (copy, nonatomic, readwrite) NSString *responseSubject;
-@end
-
-NS_SWIFT_NAME(UIMailConversationContext.MailEntry) @interface UIMailConversationEntry : UIConversationEntry
-@property (assign, nonatomic, readwrite) NSInteger kind;
-@property (copy, nonatomic, readwrite) NSSet *responseSecondaryRecipientIdentifiers;
 @end
 
 NS_SWIFT_NAME(UIMainMenuSystem.Configuration) @interface UIMainMenuSystemConfiguration : NSObject <NSCopying>
@@ -422,39 +228,117 @@ NS_SWIFT_NAME(UIMainMenuSystem.Configuration) @interface UIMainMenuSystemConfigu
 @property (assign, nonatomic) NSInteger toolbarPreference;
 @end
 
-@interface UIMenuController : NSObject
-@property (class, nonatomic, readonly) UIMenuController *sharedMenuController;
-@property (nonatomic) NSInteger arrowDirection;
-@property (nonatomic, readonly) CGRect menuFrame;
-@property (copy, nonatomic) NSArray *menuItems;
-@property (nonatomic, getter=isMenuVisible) BOOL menuVisible;
-- (void)hideMenu;
-- (void)hideMenuFromView:(id)a0;
-- (void)setMenuVisible:(BOOL)a0 animated:(BOOL)a1;
-- (void)setTargetRect:(CGRect)a0 inView:(id)a1;
-- (void)showMenuFromView:(id)a0 rect:(CGRect)a1;
-- (void)update;
-@end
-
 @interface UIMenuElement (UIKitDeclared) <UIAccessibilityIdentification>
 @property (copy, nonatomic) NSString *accessibilityIdentifier;
-@end
-
-@interface UIMenuItem : NSObject
-@property (nonatomic) SEL action;
-@property (copy, nonatomic) NSString *title;
-- (id)initWithTitle:(id)a0 action:(SEL)a1;
 @end
 
 NS_SWIFT_NAME(UIMenuSystem.FindElementGroupConfiguration) @interface UIMenuSystemFindElementGroupConfiguration : NSObject
 @property (assign, nonatomic) NSInteger style;
 @end
 
-@interface UIMessageConversationContext : UIConversationContext
-@property (assign, nonatomic, readwrite) BOOL isJunk;
+@interface UINavigationBar (UIKitDeclared) <NSCoding>
+@property (assign, nonatomic, readonly) NSUInteger behavioralStyle;
+@property (assign, nonatomic, readwrite) NSUInteger preferredBehavioralStyle;
 @end
 
-NS_SWIFT_NAME(UIMessageConversationContext.MessageEntry) @interface UIMessageConversationEntry : UIConversationEntry
-@property (assign, nonatomic, readwrite) NSInteger dataKind;
-@property (assign, nonatomic, readwrite) BOOL wasSentBySelf;
+@interface UINavigationController (UIKitDeclared)
+@property (nonatomic) NSInteger barContainerBehavior;
+@end
+
+@interface UINavigationItem (UIKitDeclared)
+@property (copy, nonatomic, readwrite) UIBarMinimization *navigationBarMinimization NS_REFINED_FOR_SWIFT;
+@property (nonatomic, readonly, strong) id<UIPopoverPresentationControllerSourceItem> overflowPresentationSource NS_SWIFT_NAME(overflowPresentationSource);
+@property (assign, nonatomic, readwrite) NSInteger verticalBarCompressionBehavior;
+@end
+
+@interface UIPhotoSearchSuggestion : UIInputSuggestion
+@property (copy, nonatomic, readonly) NSArray *whatValues;
+@property (copy, nonatomic, readonly) NSArray *whenValues;
+@property (copy, nonatomic, readonly) NSArray *whereValues;
+@property (copy, nonatomic, readonly) NSArray *whoValues;
+@end
+
+@interface UIPickerView (UIKitDeclared) <NSCoding>
+@end
+
+@interface UIPopoverController (UIKitDeclared) <UIAppearanceContainer>
+@end
+
+@interface UIPresentationController (UIKitDeclared) <UIContentContainer, UIFocusEnvironment>
+@property (nonatomic, strong) UIVisualEffect *backgroundEffect;
+@end
+
+@interface UIProgressView (UIKitDeclared) <NSCoding>
+@end
+
+@interface UIResponder (UIKitDeclared) <UIActivityItemsConfigurationProviding, UIResponderStandardEditActions>
+@property (nonatomic, strong) id<UIActivityItemsConfigurationReading> activityItemsConfiguration NS_SWIFT_NAME(activityItemsConfiguration);
+- (void)captureTextFromCamera:(id)a0;
+@end
+
+@interface UISceneConnectionOptions (UIKitDeclared)
+@property (nonatomic, readonly) CKShareMetadata *cloudKitShareMetadata;
+@end
+
+@interface UIScrollView (UIKitDeclared) <NSCoding, UIFocusItemScrollableContainer>
+@end
+
+@interface UISearchBar (UIKitDeclared) <UILookToDictateCapable, UITextInputTraits>
+@end
+
+@interface UISearchController (UIKitDeclared) <UIViewControllerAnimatedTransitioning, UIViewControllerTransitioningDelegate>
+@end
+
+@interface UISearchSuggestionItem (UIKitDeclared) <UISearchSuggestion>
+@end
+
+@interface UISegmentedControl (UIKitDeclared) <NSCoding, UISpringLoadedInteractionSupporting>
+@property (nonatomic) NSInteger segmentedControlStyle;
+@property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UIShadowProperties : NSObject <NSCopying, NSSecureCoding>
+@property (nonatomic, strong) UIColor *color;
+@property (assign, nonatomic) CGSize offset;
+@property (assign, nonatomic) double opacity;
+@property (copy, nonatomic) UIBezierPath *path;
+@property (assign, nonatomic) double radius;
+@end
+
+@interface UISheetPresentationControllerDetent (UIKitDeclared)
+@property (nonatomic, strong) UIVisualEffect *backgroundEffect;
+@end
+
+@interface UISlider (UIKitDeclared) <NSCoding>
+@end
+
+@interface UISwitch (UIKitDeclared) <NSCoding>
+@end
+
+NS_REFINED_FOR_SWIFT @interface UISymbolEffectCompletionContext : NSObject
+@property (nonatomic, readonly) NSSymbolContentTransition *contentTransition;
+@property (nonatomic, readonly) NSSymbolEffect *effect;
+@property (nonatomic, readonly, getter=isFinished) BOOL finished;
+@property (nonatomic, readonly, weak) id sender;
+@end
+
+@interface UITab (UIKitDeclared) <UIAccessibilityIdentification, UIPopoverPresentationControllerSourceItem, UISpringLoadedInteractionSupporting>
+@property (copy, nonatomic) NSString *accessibilityIdentifier;
+@property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
+@end
+
+@interface UITabBar (UIKitDeclared) <UISpringLoadedInteractionSupporting>
+@property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
+@end
+
+@interface UITabBarController (UIKitDeclared)
+@property (nonatomic, strong) UITabAccessory *bottomAccessory;
+@property (nonatomic, readonly, strong) UILayoutGuide *contentLayoutGuide;
+@property (copy, nonatomic) NSString *customizationIdentifier;
+@property (copy, nonatomic) NSString *prominentTabIdentifier;
+@property (assign, nonatomic) NSInteger tabBarMinimizeBehavior;
+@end
+
+@interface UITabBarItem (UIKitDeclared) <UIPopoverPresentationControllerSourceItem, UISpringLoadedInteractionSupporting>
+@property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
 @end
