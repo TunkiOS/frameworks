@@ -298,4 +298,13 @@ extern NSData *_Nullable UIImageHEICRepresentation(UIImage *image) NS_SWIFT_NAME
 /// library here, so the call reports an error.
 extern void UIImageWriteToSavedPhotosAlbum(UIImage *image, id _Nullable completionTarget, SEL _Nullable completionSelector, void *_Nullable contextInfo);
 
+/// Whether a video file can be saved to the photo library. There is no photo
+/// library here, so no file can.
+extern BOOL UIVideoAtPathIsCompatibleWithSavedPhotosAlbum(NSString *videoPath) API_AVAILABLE(ios(3.1));
+
+/// Saves a video file to the photo library, then calls the target's selector,
+/// shaped `video:didFinishSavingWithError:contextInfo:`. There is no photo
+/// library here, so the call reports an error.
+extern void UISaveVideoAtPathToSavedPhotosAlbum(NSString *videoPath, id _Nullable completionTarget, SEL _Nullable completionSelector, void *_Nullable contextInfo) API_AVAILABLE(ios(3.1));
+
 NS_ASSUME_NONNULL_END
