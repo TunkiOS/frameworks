@@ -477,10 +477,7 @@ __attribute__((constructor)) static void UIKitDeclaredMakeArrays(void) {
 
 NSInteger NSTextAlignmentFromCTTextAlignment(unsigned char a0) { UIKitDeclaredUnimplemented(nil, @selector(NSTextAlignmentFromCTTextAlignment)); }
 unsigned char NSTextAlignmentToCTTextAlignment(NSInteger a0) { UIKitDeclaredUnimplemented(nil, @selector(NSTextAlignmentToCTTextAlignment)); }
-void UISaveVideoAtPathToSavedPhotosAlbum(id a0, id a1, SEL a2, void *a3) { UIKitDeclaredUnimplemented(nil, @selector(UISaveVideoAtPathToSavedPhotosAlbum)); }
-BOOL UIVideoAtPathIsCompatibleWithSavedPhotosAlbum(id a0) { UIKitDeclaredUnimplemented(nil, @selector(UIVideoAtPathIsCompatibleWithSavedPhotosAlbum)); }
 id UIWritingToolsCoordinatorTextAnimationDebugDescription(NSInteger a0) { UIKitDeclaredUnimplemented(nil, @selector(UIWritingToolsCoordinatorTextAnimationDebugDescription)); }
-id _NSDictionaryOfVariableBindings(id a0, id a1) { UIKitDeclaredUnimplemented(nil, @selector(_NSDictionaryOfVariableBindings)); }
 
 @implementation NSAttributedString (UIKitDeclared)
 @end
@@ -746,9 +743,6 @@ static const char UIKitDeclaredKey_UIBarItem_i_accessibilityIdentifier;
 static const char UIKitDeclaredKey_UIButton_i_adjustsImageSizeForAccessibilityContentSizeCategory;
 - (BOOL)adjustsImageSizeForAccessibilityContentSizeCategory { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIButton_i_adjustsImageSizeForAccessibilityContentSizeCategory); if (b) [b getValue:&v size:sizeof v]; return v; }
 - (void)setAdjustsImageSizeForAccessibilityContentSizeCategory:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIButton_i_adjustsImageSizeForAccessibilityContentSizeCategory, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-static const char UIKitDeclaredKey_UIButton_i_pointerStyleProvider;
-- (void (^)(void))pointerStyleProvider { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UIButton_i_pointerStyleProvider); }
-- (void)setPointerStyleProvider:(void (^)(void))v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIButton_i_pointerStyleProvider, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_UIButton_i_preferredMenuElementOrder;
 - (NSInteger)preferredMenuElementOrder { NSInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIButton_i_preferredMenuElementOrder); if (b) [b getValue:&v size:sizeof v]; return v; }
 - (void)setPreferredMenuElementOrder:(NSInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIButton_i_preferredMenuElementOrder, [NSValue valueWithBytes:&v objCType:@encode(NSInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
@@ -785,26 +779,6 @@ static const char UIKitDeclaredKey_UICollectionView_i_springLoaded;
 
 @implementation UIControl (UIKitDeclared)
 - (UIToolTipInteraction *)toolTipInteraction { UIToolTipInteraction * v; memset(&v, 0, sizeof v); return v; }
-@end
-
-@implementation UICornerConfiguration
-+ (id)capsuleConfiguration { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)capsuleConfigurationWithMaximumRadius:(double)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)configurationWithRadius:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)configurationWithTopLeftRadius:(id)a0 topRightRadius:(id)a1 bottomLeftRadius:(id)a2 bottomRightRadius:(id)a3 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)configurationWithUniformBottomRadius:(id)a0 topLeftRadius:(id)a1 topRightRadius:(id)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)configurationWithUniformLeftRadius:(id)a0 topRightRadius:(id)a1 bottomRightRadius:(id)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)configurationWithUniformLeftRadius:(id)a0 uniformRightRadius:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)configurationWithUniformRadius:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)configurationWithUniformRightRadius:(id)a0 topLeftRadius:(id)a1 bottomLeftRadius:(id)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)configurationWithUniformTopRadius:(id)a0 bottomLeftRadius:(id)a1 bottomRightRadius:(id)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)configurationWithUniformTopRadius:(id)a0 uniformBottomRadius:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UICornerRadius
-+ (id)containerConcentricRadius { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)containerConcentricRadiusWithMinimum:(double)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)fixedRadius:(double)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UIDatePicker (UIKitDeclared)
@@ -1033,9 +1007,6 @@ static const char UIKitDeclaredKey_UIView_i_accessibilityIgnoresInvertColors;
 - (BOOL)accessibilityIgnoresInvertColors { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIView_i_accessibilityIgnoresInvertColors); if (b) [b getValue:&v size:sizeof v]; return v; }
 - (void)setAccessibilityIgnoresInvertColors:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIView_i_accessibilityIgnoresInvertColors, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 - (NSString *)appliedContentSizeCategoryLimitsDescription { NSString * v; memset(&v, 0, sizeof v); return v; }
-static const char UIKitDeclaredKey_UIView_i_cornerConfiguration;
-- (UICornerConfiguration *)cornerConfiguration { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UIView_i_cornerConfiguration); }
-- (void)setCornerConfiguration:(UICornerConfiguration *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIView_i_cornerConfiguration, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_UIView_i_maskView;
 - (UIView *)maskView { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UIView_i_maskView); }
 - (void)setMaskView:(UIView *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIView_i_maskView, v, OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
