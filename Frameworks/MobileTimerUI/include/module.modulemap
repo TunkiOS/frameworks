@@ -1,0 +1,4 @@
+module MobileTimerUI {
+    umbrella header "MobileTimerUI/MobileTimerUI.h"
+    export *
+}
