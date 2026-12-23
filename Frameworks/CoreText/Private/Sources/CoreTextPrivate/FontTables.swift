@@ -178,6 +178,13 @@ public final class FontTables: Sendable {
         return instances.first { instance in axes.indices.allSatisfy { abs((instance.location[axes[$0].tag] ?? 0) - location[$0]) < 0.001 } }?.name
     }
 
+    /// The instance this place would be if it were set for the size that the instance is.
+    var instanceNameAtAnySize: String? {
+        guard isVaried else { return nil }
+        let places = axes.indices.filter { axes[$0].tag != FontFile.tag("opsz") }
+        return instances.first { instance in places.allSatisfy { abs((instance.location[axes[$0].tag] ?? 0) - location[$0]) < 0.001 } }?.name
+    }
+
     private static func instances(_ fvar: TableBytes, axes: [Axis], name: (Int) -> String?) -> [Instance] {
         guard let offset = fvar.u16(4), let axisSize = fvar.u16(10), let count = fvar.u16(12), let size = fvar.u16(14) else { return [] }
         return (0 ..< count).compactMap { index in
