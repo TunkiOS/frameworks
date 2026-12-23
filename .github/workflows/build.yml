@@ -743,6 +743,10 @@ jobs:
       # placeholders for the rest.
       - run: Scripts/build-qd-32.sh ${{ matrix.arch }}
       - run: Scripts/test-qd-32.sh ${{ matrix.arch }}
+      # CarbonCore's Memory Manager and Resource Manager, over Graphite's
+      # resource files, and the placeholders for the rest.
+      - run: Scripts/build-carboncore-32.sh ${{ matrix.arch }}
+      - run: Scripts/test-carboncore-32.sh ${{ matrix.arch }}
 
   # SwiftUI.framework, with SwiftUICore, AttributeGraph and RenderBox
   # linked in (Scripts/build-swiftui.sh), with Xcode's toolchain, and the
