@@ -108,4 +108,10 @@ NS_SWIFT_UI_ACTOR
 - (nullable NSTouchBar *)makeTouchBar API_AVAILABLE(ios(13.0));
 @end
 
+/// Filling a text input from text the camera sees.
+@interface UIResponder (UICaptureTextFromCameraSupporting)
+/// Asks for text from the camera to be put in the responder; with no camera here, nothing is captured.
+- (void)captureTextFromCamera:(nullable id)sender API_AVAILABLE(ios(15.0)) API_UNAVAILABLE(watchos);
+@end
+
 NS_ASSUME_NONNULL_END
