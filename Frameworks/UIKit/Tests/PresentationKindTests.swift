@@ -345,7 +345,7 @@ func runPageViewControllerTests() {
     check(curling.spineLocation == .min && !curling.isDoubleSided && curling.gestureRecognizers.count == 2,
           "curling pages have their spine at the edge and two recognizers")
     let middle = UIPageViewController(transitionStyle: .pageCurl, navigationOrientation: .horizontal,
-                                      options: [.init(rawValue: UIPageViewController.OptionsKey.spineLocation): UIPageViewController.SpineLocation.mid.rawValue])
+                                      options: [.spineLocation: UIPageViewController.SpineLocation.mid.rawValue])
     check(middle.spineLocation == .mid && middle.isDoubleSided, "a middle spine is double-sided")
 
     let source = NumberedPages()
