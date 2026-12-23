@@ -412,6 +412,63 @@ jobs:
       # HIToolbox's C interface, over swift-corelibs-foundation and this repository's Core Graphics headers.
       - run: swift build --product HIToolbox
 
+  # The Darwin build on Linux, without Xcode (docs/BUILDING-ON-LINUX.md): the
+  # Docker/darwin-cross image (swift.org's Linux toolchain with ld64) and a
+  # sysroot from PureDarwin (Scripts/darwin-sysroot.sh), then
+  # Scripts/test-darwin-cross.sh. The image and the sysroot are cached by the
+  # files that make them, and saved as soon as they are made, so that a
+  # failing test does not rebuild them.
+  darwin-cross-linux:
+    name: Darwin cross build on Linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore the image
+        id: image
+        uses: actions/cache/restore@v4
+        with:
+          path: .build/darwin-cross.tar
+          key: darwin-cross-image-${{ hashFiles('Docker/darwin-cross/Dockerfile') }}
+      - name: Restore the sysroot
+        id: sysroot
+        uses: actions/cache/restore@v4
+        with:
+          path: .build/darwin-sysroot
+          key: darwin-sysroot-arm64-${{ hashFiles('Scripts/darwin-sysroot.sh') }}
+      # A Nix build of the sysroot needs more disk than the runner leaves free.
+      - name: Free disk space
+        if: steps.sysroot.outputs.cache-hit != 'true'
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+      - name: Build the image
+        if: steps.image.outputs.cache-hit != 'true'
+        run: |
+          docker build -t darwin-cross Docker/darwin-cross
+          mkdir -p .build
+          docker save darwin-cross -o .build/darwin-cross.tar
+      - if: steps.image.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .build/darwin-cross.tar
+          key: ${{ steps.image.outputs.cache-primary-key }}
+      - name: Load the image
+        if: steps.image.outputs.cache-hit == 'true'
+        run: docker load -i .build/darwin-cross.tar
+      - name: Build the sysroot
+        if: steps.sysroot.outputs.cache-hit != 'true'
+        run: Scripts/darwin-sysroot.sh arm64
+      - if: steps.sysroot.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .build/darwin-sysroot
+          key: ${{ steps.sysroot.outputs.cache-primary-key }}
+      - run: cat .build/darwin-sysroot/SOURCE
+      - name: Compile and link for arm64 macOS
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src \
+            -e DARWIN_SYSROOT=/src/.build/darwin-sysroot/MacOSX.sdk \
+            darwin-cross Scripts/test-darwin-cross.sh
+
   # HIToolbox's C interface as 32-bit Linux libraries for i386 and ppc: the
   # 32-bit declarations, placeholders and layout checks, the export check
   # against the 32-bit list, and a program that loads each library under qemu-user.
