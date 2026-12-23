@@ -143,6 +143,7 @@ extension NSWindow {
         let old = windowFrame
         guard frameRect != old else { return }
         windowFrame = frameRect
+        AppKitPlatform.current?.windowFrameDidChange(self)
         if frameRect.size != old.size {
             windowContentView?.frame = NSRect(origin: .zero, size: NSWindow.contentRect(forFrameRect: frameRect, styleMask: windowStyle).size)
             post("DidResize") { $0.windowDidResize?($1) }
@@ -210,12 +211,18 @@ extension NSWindow {
     /// The smallest size; kept, not enforced.
     @objc var minSize: NSSize {
         get { windowMinSize }
-        set { windowMinSize = newValue }
+        set {
+            windowMinSize = newValue
+            AppKitPlatform.current?.windowSizeLimitsDidChange(self)
+        }
     }
     /// The largest size; kept, not enforced.
     @objc var maxSize: NSSize {
         get { windowMaxSize }
-        set { windowMaxSize = newValue }
+        set {
+            windowMaxSize = newValue
+            AppKitPlatform.current?.windowSizeLimitsDidChange(self)
+        }
     }
 
     /// The window's parts; changing them keeps the content rectangle.
@@ -231,7 +238,10 @@ extension NSWindow {
     /// The title.
     @objc var title: String {
         get { windowTitle }
-        set { windowTitle = newValue }
+        set {
+            windowTitle = newValue
+            AppKitPlatform.current?.windowTitleDidChange(self)
+        }
     }
 
     /// The screen with most of the window on it, or the one it was made for; the main screen if it is off all of them.
@@ -315,6 +325,7 @@ extension NSWindow {
         guard !windowVisible else { return }
         if windowNumberValue < 0 { windowNumberValue = WindowRegistry.number(for: self) }
         windowVisible = true
+        AppKitPlatform.current?.windowDidShow(self)
         if windowFirstResponder == nil, let initial = initialFirstResponder { _ = makeFirstResponder(initial) }
     }
     /// Shows the window; there is no stacking order to put it at the back of.
@@ -325,6 +336,7 @@ extension NSWindow {
     @objc(orderOut:) func orderOut(_ sender: Any?) {
         guard windowVisible else { return }
         windowVisible = false
+        AppKitPlatform.current?.windowDidHide(self)
         if windowIsKey { resignKeyWindow() }
         if windowIsMain { resignMainWindow() }
     }
@@ -360,6 +372,7 @@ extension NSWindow {
     @objc func becomeKeyWindow() {
         windowIsKey = true
         WindowRegistry.key = self
+        AppKitPlatform.current?.windowDidBecomeKey(self)
         post("DidBecomeKey") { $0.windowDidBecomeKey?($1) }
     }
     /// Records that the window is no longer key and tells the delegate.
@@ -388,12 +401,14 @@ extension NSWindow {
         guard windowVisible, !windowMiniaturized else { return }
         post("WillMiniaturize") { $0.windowWillMiniaturize?($1) }
         windowMiniaturized = true
+        AppKitPlatform.current?.windowMiniaturizedDidChange(self)
         post("DidMiniaturize") { $0.windowDidMiniaturize?($1) }
     }
     /// Brings a minimized window back.
     @objc(deminiaturize:) func deminiaturize(_ sender: Any?) {
         guard windowMiniaturized else { return }
         windowMiniaturized = false
+        AppKitPlatform.current?.windowMiniaturizedDidChange(self)
         post("DidDeminiaturize") { $0.windowDidDeminiaturize?($1) }
     }
     /// Closes the window if it has a close button and the delegate does not object.
@@ -406,6 +421,7 @@ extension NSWindow {
     @objc func close() {
         post("WillClose") { $0.windowWillClose?($1) }
         orderOut(nil)
+        AppKitPlatform.current?.windowDidClose(self)
     }
 
     /// Tells the delegate with the notification, and everyone who listens for it.

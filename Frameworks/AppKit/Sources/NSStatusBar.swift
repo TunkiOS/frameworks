@@ -22,6 +22,8 @@ extension NSStatusBar {
     private var barItems: [NSStatusItem] = []
     /// Whether this is the menu bar's status bar.
     @nonobjc final var isSystemBar = false
+    /// The items, from first made to last; for the platform backend.
+    @nonobjc final var items: [NSStatusItem] { barItems }
 
     /// The menu bar's status bar, the same object every time.
     @objc(systemStatusBar) class var system: NSStatusBar { SystemStatusBar.bar }

@@ -1,5 +1,25 @@
 import Foundation
 
+// The platform backend runs in a copy of this program of its own: it makes the
+// application active and leaves events behind, which the tests below would see.
+if CommandLine.arguments.contains("--platform") {
+    runPlatformTests()
+    exit(failures == 0 ? 0 : 1)
+}
+if ProcessInfo.processInfo.environment["TKP_PLATFORM_LIBRARY"] != nil {
+    fflush(stdout)
+    let child = Process()
+    child.executableURL = URL(fileURLWithPath: CommandLine.arguments[0])
+    child.arguments = ["--platform"]
+    do {
+        try child.run()
+        child.waitUntilExit()
+        check(child.terminationStatus == 0, "the platform backend tests pass")
+    } catch {
+        check(false, "the platform backend tests start")
+    }
+    unsetenv("TKP_PLATFORM_LIBRARY")
+}
 runEventTests()
 runEventFactoryTests()
 runCursorTests()

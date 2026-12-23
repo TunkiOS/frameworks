@@ -59,7 +59,10 @@ extension NSApplication {
     /// Makes the application, and the shared one if there is none yet.
     @objc override init() {
         super.init()
-        if ApplicationState.shared == nil { ApplicationState.shared = self }
+        if ApplicationState.shared == nil {
+            ApplicationState.shared = self
+            AppKitPlatform.attach(to: self)
+        }
     }
 
     /// The application, made from the class asked on the first call.
