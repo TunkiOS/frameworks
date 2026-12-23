@@ -39,6 +39,19 @@ func runFontManagerTests() {
     check(manager.traits(of: menlo).rawValue == 1024 && manager.traits(of: NSFont.font(withName: "Menlo-Bold", size: 11)!).rawValue == 1026, "QUIRK: Menlo is fixed pitch")
     check(manager.traits(of: NSFont.boldSystemFont(ofSize: 13)).rawValue == 2 && manager.weight(of: NSFont.boldSystemFont(ofSize: 13)) == 9, "QUIRK: the bold system font")
     check(manager.weight(of: NSFont.systemFont(ofSize: 13, weight: .light)) == 3 && manager.weight(of: NSFont.systemFont(ofSize: 13, weight: .black)) == 11, "QUIRK: system weights")
+    // Fonts that are only installed.
+    for (name, traits, weight) in [("Times-Roman", 0, 5), ("Times-Bold", 2, 9), ("Palatino-Italic", 1, 5), ("Courier-Bold", 0x402, 9), ("HelveticaNeue-Light", 0, 3),
+                                   ("HelveticaNeue-UltraLight", 0, 2), ("HelveticaNeue-CondensedBold", 0x42, 9), ("AvenirNext-DemiBold", 2, 8), ("AvenirNext-Heavy", 2, 10),
+                                   ("Avenir-Black", 2, 11), ("Futura-Medium", 0, 6)] {
+        guard let font = NSFont.font(withName: name, size: 12) else { check(false, "\(name) is installed"); continue }
+        check(Int(manager.traits(of: font).rawValue) == traits && manager.weight(of: font) == weight, "QUIRK: \(name) has traits \(manager.traits(of: font).rawValue) and weight \(manager.weight(of: font))")
+    }
+    if let times = NSFont.font(withName: "Times-Roman", size: 12) {
+        let bold = manager.convert(times, toHaveTrait: .boldFontMask), both = manager.convert(bold, toHaveTrait: .italicFontMask)
+        check(bold.fontName == "Times-Bold" && both.fontName == "Times-BoldItalic" && both.pointSize == 12, "an installed font is made bold and italic")
+        check(manager.convert(both, toNotHaveTrait: .boldFontMask).fontName == "Times-Italic" && manager.convert(both, toHaveTrait: .unitalicFontMask).fontName == "Times-Bold", "and plain again")
+        check(manager.convert(times, toHaveTrait: [.italicFontMask, .unitalicFontMask]).fontName == "Times-Italic", "QUIRK: a trait asked for on and off is on")
+    }
     check(manager.weight(of: NSFont.systemFont(ofSize: 13, weight: .medium)) == 6 && manager.weight(of: NSFont.systemFont(ofSize: 13, weight: .semibold)) == 8, "QUIRK: medium and semibold")
     // Adding and removing traits
     let bold = manager.convert(helvetica, toHaveTrait: .boldFontMask)
