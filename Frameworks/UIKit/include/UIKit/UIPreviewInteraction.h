@@ -30,7 +30,7 @@ typedef NS_ENUM(NSInteger, UIPreviewActionStyle) {
 API_DEPRECATED("Please use UIContextMenuInteraction.", ios(9.0, 13.0)) API_UNAVAILABLE(visionos, watchos) NS_SWIFT_UI_ACTOR
 @interface UIPreviewAction : NSObject <NSCopying, UIPreviewActionItem>
 /// The block run when the action is chosen, with the action and the previewed controller.
-@property (nonatomic, copy, readonly) void (^handler)(id<UIPreviewActionItem>, UIViewController *);
+@property (nonatomic, copy, readonly) void (^handler)(id<UIPreviewActionItem> action, UIViewController *previewViewController) API_UNAVAILABLE(watchos);
 /// Gives the action its title, style and block; the factory calls it.
 - (void)_compatConfigureWithTitle:(NSString *)title style:(UIPreviewActionStyle)style handler:(void (^)(UIPreviewAction *action, UIViewController *previewViewController))handler;
 @end
