@@ -3,7 +3,12 @@
 #import <UIKit/UIEdgeInsets.h>
 #import <UIKit/UIGestureRecognizer.h>
 
+@class UITableViewCell, UICellConfigurationState;
+
 NS_ASSUME_NONNULL_BEGIN
+
+/// A block that configures a table cell for a state.
+typedef void (^UITableViewCellConfigurationUpdateHandler)(__kindof UITableViewCell *cell, UICellConfigurationState *state) API_AVAILABLE(ios(15.0), tvos(15.0)) API_UNAVAILABLE(watchos) NS_REFINED_FOR_SWIFT;
 
 @class UITableView;
 
@@ -82,6 +87,9 @@ typedef NS_OPTIONS(NSUInteger, UITableViewCellStateMask) {
     /// The delete confirmation showing.
     UITableViewCellStateShowingDeleteConfirmationMask NS_SWIFT_NAME(showingDeleteConfirmation) = 1 << 1
 } NS_SWIFT_NAME(UITableViewCell.StateMask) API_UNAVAILABLE(watchos);
+
+/// The old name of the edit control mask.
+#define UITableViewCellStateEditingMask UITableViewCellStateShowingEditControlMask
 
 /// Where a cell is in a drag.
 typedef NS_ENUM(NSInteger, UITableViewCellDragState) {
