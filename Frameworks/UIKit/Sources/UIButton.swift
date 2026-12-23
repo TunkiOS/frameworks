@@ -18,9 +18,16 @@ extension UIButton {
         followState()
     }
 
-    /// Reading from an archive is not written yet; this stops the program with a message.
+    /// Reads the Button's values from an archive, on top of the view's own.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        fatalError("UIKit: UIButton initWithCoder: is declared but has no implementation yet")
+        super.init(coder: coder)
+        decodeButton(from: coder)
+    }
+
+    /// Writes the Button's values after the view's own.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        encodeButton(to: coder)
     }
 
     /// Hooks the button to its control's state changes.
@@ -70,6 +77,7 @@ extension UIButton {
     @objc public override func layoutSubviews() {
         super.layoutSubviews()
         if buttonRecord.needsConfigurationUpdate { updateConfiguration() }
+        updateContentViews()
     }
 
     /// The update handler.
@@ -141,12 +149,14 @@ extension UIButton {
     @objc(setTitleColor:forState:) func setTitleColor(_ color: UIColor?, for state: UIControl.State) {
         buttonRecord.titleColors.set(color, for: state.rawValue)
         setNeedsDisplay()
+        setNeedsLayout()
     }
 
-    /// Sets the title shadow color of a state; kept, as title shadows are not drawn yet.
+    /// Sets the title shadow color of a state.
     @objc(setTitleShadowColor:forState:) func setTitleShadowColor(_ color: UIColor?, for state: UIControl.State) {
         buttonRecord.shadowColors.set(color, for: state.rawValue)
         setNeedsDisplay()
+        setNeedsLayout()
     }
 
     /// Sets the image of a state.
@@ -222,6 +232,7 @@ extension UIButton {
     @nonobjc final func contentChanged() {
         invalidateIntrinsicContentSize()
         setNeedsDisplay()
+        if buttonRecord.content.titleLabel != nil || buttonRecord.content.imageView != nil { setNeedsLayout() }
     }
 
     /// The tint, kept and inherited as any view's is.
@@ -240,16 +251,16 @@ extension UIButton {
     /// QUIRK: a custom button's title font is the system font at 18 points and a system button's at 15; observed through titleLabel on Mac Catalyst 27.0, pinned by runButtonTests.
     @objc var _compatTitleFont: UIFont {
         get { buttonRecord.titleFont }
-        set { buttonRecord.font = newValue; contentChanged() }
+        set { buttonRecord.font = newValue; buttonRecord.content.titleLabel?.font = newValue; contentChanged() }
     }
 
     /// How a long title is cut.
     @objc var _compatTitleLineBreakMode: NSLineBreakMode {
         get { buttonRecord.lineBreakMode }
-        set { buttonRecord.lineBreakMode = newValue; setNeedsDisplay() }
+        set { buttonRecord.lineBreakMode = newValue; buttonRecord.content.titleLabel?.lineBreakMode = newValue; setNeedsDisplay() }
     }
 
-    /// The title shadow's offset; kept, as title shadows are not drawn yet.
+    /// The title shadow's offset.
     @objc var _compatTitleShadowOffset: CGSize {
         get { buttonRecord.shadowOffset }
         set { buttonRecord.shadowOffset = newValue; setNeedsDisplay() }
@@ -293,10 +304,10 @@ extension UIButton {
         set { buttonRecord.imageInsets = newValue; setNeedsDisplay() }
     }
 
-    /// Kept; shadows are not flipped.
+    /// Whether the title shadow's offset is turned around while highlighted.
     @objc var reversesTitleShadowWhenHighlighted: Bool {
         get { buttonRecord.reversesShadow }
-        set { buttonRecord.reversesShadow = newValue }
+        set { buttonRecord.reversesShadow = newValue; setNeedsDisplay() }
     }
 
     /// Whether the image darkens while highlighted.
@@ -343,6 +354,20 @@ extension UIButton {
     }
 }
 
+@objc(UIBehavioralStyle) @implementation
+extension UIButton {
+    /// The style the button behaves in.
+    /// QUIRK: the iPad style, whatever is preferred; observed on Mac Catalyst 27.0 in the iPad idiom,
+    /// pinned by runButtonLabelTests.
+    @objc var behavioralStyle: UIBehavioralStyle { .pad }
+
+    /// The style asked for.
+    @objc var preferredBehavioralStyle: UIBehavioralStyle {
+        get { buttonRecord.preferredBehavioralStyle }
+        set { buttonRecord.preferredBehavioralStyle = newValue }
+    }
+}
+
 /// The values of a button.
 final class ButtonRecord {
     /// The padding above and below a title, and the narrowest a button is.
@@ -374,9 +399,59 @@ final class ButtonRecord {
     var font: UIFont?
     var lineBreakMode = NSLineBreakMode.byTruncatingMiddle
     var shadowOffset = CGSize.zero
+    var preferredBehavioralStyle = UIBehavioralStyle.automatic
+    let content = ButtonContentRecord()
 
     /// The title font in use.
-    var titleFont: UIFont { font ?? UIFont.systemFont(ofSize: type == .custom ? 18 : 15) }
+    var titleFont: UIFont { content.titleLabel?.font ?? font ?? UIFont.systemFont(ofSize: type == .custom ? 18 : 15) }
+
+    /// The title shadow's offset, turned around while highlighted when asked to.
+    func reversedShadowOffset(of button: UIButton) -> CGSize {
+        reversesShadow && button.isHighlighted ? CGSize(width: -shadowOffset.width, height: -shadowOffset.height) : shadowOffset
+    }
+
+    /// The image shown: the configuration's or the current state's.
+    func shownImage(of button: UIButton) -> UIImage? { configuration?.image ?? button.currentImage }
+
+    /// The color of a configuration's title, subtitle and marks.
+    func configurationForegroundColor(of button: UIButton) -> UIColor {
+        guard let configuration else { return button.currentTitleColor }
+        return configuration.baseForegroundColor ?? ButtonConfigurationRecord.color(
+            for: configuration.configurationRecord.style.foregroundRole(enabled: button.isEnabled, highlighted: button.isHighlighted),
+            tint: button.tintColor)
+    }
+
+    /// A configuration's subtitle in its font, or nil.
+    func subtitleText() -> NSAttributedString? {
+        guard let configuration, let subtitle = configuration.attributedSubtitle, subtitle.length > 0 else { return nil }
+        let styled = NSMutableAttributedString(attributedString: subtitle)
+        if styled.attribute(.font, at: 0, effectiveRange: nil) == nil {
+            styled.addAttribute(.font, value: ButtonContentRecord.subtitleFont(size: configuration.configurationRecord.buttonSize),
+                                range: NSRange(location: 0, length: styled.length))
+        }
+        return styled
+    }
+
+    /// Where a configuration's title and subtitle go in the title's rectangle: one over the other, the pair
+    /// centered on the rectangle's middle, each at its own height. Without a subtitle the title takes it all.
+    func stackedRects(in rect: CGRect, of button: UIButton) -> (title: CGRect, subtitle: CGRect) {
+        let subtitle = subtitleSize(of: button)
+        guard subtitle != .zero else { return (rect, CGRect(x: rect.minX, y: rect.maxY, width: 0, height: 0)) }
+        let titleHeight = text(of: button).map { ceil($0.size().height) } ?? 0
+        let top = rect.midY - (titleHeight + ButtonContentRecord.subtitleGap + subtitle.height) / 2
+        return (CGRect(x: rect.minX, y: top, width: rect.width, height: titleHeight),
+                CGRect(x: rect.minX, y: top + titleHeight + ButtonContentRecord.subtitleGap, width: rect.width, height: subtitle.height))
+    }
+
+    /// The subtitle's size, rounded up.
+    func subtitleSize(of button: UIButton) -> CGSize {
+        guard let text = subtitleText() else { return .zero }
+        let size = text.size()
+        return CGSize(width: ceil(size.width * 2) / 2, height: ceil(size.height * 2) / 2)
+    }
+
+    /// Whether a configuration draws a pop-up mark after the title.
+    var showsMenuIndicator: Bool { configuration?.indicator == .popup }
 
     /// The title color a state has when none is set: white for a custom button, the tint for others, and the tint
     /// turned gray and faded when disabled.
@@ -393,7 +468,15 @@ final class ButtonRecord {
 
     /// The text shown in a state.
     func text(of button: UIButton) -> NSAttributedString? {
-        if let configuration { return configuration.attributedTitle }
+        if let configuration, let title = configuration.attributedTitle, title.length > 0 {
+            let styled = NSMutableAttributedString(attributedString: title)
+            if styled.attribute(.font, at: 0, effectiveRange: nil) == nil {
+                styled.addAttribute(.font, value: ButtonContentRecord.titleFont(size: configuration.configurationRecord.buttonSize),
+                                    range: NSRange(location: 0, length: styled.length))
+            }
+            return styled
+        }
+        if configuration != nil { return nil }
         if let attributed = button.currentAttributedTitle { return attributed }
         guard let title = button.currentTitle, !title.isEmpty else { return nil }
         return NSAttributedString(string: title, attributes: [.font: titleFont, .foregroundColor: button.currentTitleColor])
@@ -401,14 +484,21 @@ final class ButtonRecord {
 
     /// The title's size, rounded up.
     func titleSize(of button: UIButton) -> CGSize {
-        guard let text = text(of: button) else { return .zero }
+        let subtitle = subtitleSize(of: button)
+        guard let text = text(of: button) else { return subtitle }
         let size = text.size()
-        return CGSize(width: ceil(size.width), height: ceil(size.height))
+        let title = CGSize(width: ceil(size.width), height: ceil(size.height))
+        guard subtitle != .zero else { return title }
+        return CGSize(width: max(title.width, subtitle.width), height: title.height + ButtonContentRecord.subtitleGap + subtitle.height)
     }
 
     /// The image's size.
     func imageSize(of button: UIButton) -> CGSize {
-        (configuration?.image ?? button.currentImage)?.size ?? .zero
+        if configuration?.showsActivityIndicator == true {
+            let side = ButtonContentRecord.activityIndicatorSide
+            return CGSize(width: side, height: side)
+        }
+        return shownImage(of: button)?.size ?? .zero
     }
 
     /// The layout of the title and image, from the button's alignments and insets.
@@ -433,7 +523,8 @@ final class ButtonRecord {
         let height = title.height > 0 || configuration != nil ? title.height : ceil(titleFont.lineHeight)
         let size = layout(for: button).fittingSize(titleWidth: Double(title.width), titleHeight: Double(height),
                                                    imageWidth: Double(image.width), imageHeight: Double(image.height))
-        return CGSize(width: max(CGFloat(size.width), ButtonRecord.minimumWidth), height: CGFloat(size.height))
+        let mark = showsMenuIndicator ? ButtonContentRecord.menuIndicatorWidth : 0
+        return CGSize(width: max(CGFloat(size.width) + mark, ButtonRecord.minimumWidth), height: CGFloat(size.height))
     }
 
     /// Draws a button.
@@ -449,25 +540,74 @@ final class ButtonRecord {
             backgroundImage.draw(in: button.backgroundRect(forBounds: bounds))
         }
         let content = button.contentRect(forBounds: bounds)
-        if let image = imageSize(of: button) != .zero ? (configuration?.image ?? button.currentImage) : nil {
+        let imageRect = button.imageRect(forContentRect: content)
+        if configuration?.showsActivityIndicator == true {
+            drawSpinner(in: imageRect, color: configurationForegroundColor(of: button), ctx: ctx)
+        } else if self.content.imageView == nil, let image = imageSize(of: button) != .zero ? shownImage(of: button) : nil {
             let alpha: CGFloat = !button.isEnabled && adjustsWhenDisabled ? 0.4 : (button.isHighlighted && adjustsWhenHighlighted ? 0.7 : 1)
-            image.draw(in: button.imageRect(forContentRect: content), blendMode: .normal, alpha: alpha)
+            image.draw(in: imageRect, blendMode: .normal, alpha: alpha)
         }
-        if let text = text(of: button) {
-            if let configuration {
-                let color = configuration.baseForegroundColor ?? ButtonConfigurationRecord.color(
-                    for: configuration.configurationRecord.style.foregroundRole(enabled: button.isEnabled, highlighted: button.isHighlighted),
-                    tint: button.tintColor)
+        let titleRect = button.titleRect(forContentRect: content)
+        if configuration != nil {
+            let color = configurationForegroundColor(of: button)
+            let stacked = stackedRects(in: titleRect, of: button)
+            if self.content.titleLabel == nil, let text = text(of: button) {
                 let styled = NSMutableAttributedString(attributedString: text)
                 styled.addAttribute(.foregroundColor, value: color, range: NSRange(location: 0, length: styled.length))
-                if styled.attribute(.font, at: 0, effectiveRange: nil) == nil {
-                    styled.addAttribute(.font, value: UIFont.systemFont(ofSize: 17), range: NSRange(location: 0, length: styled.length))
-                }
-                styled.draw(in: button.titleRect(forContentRect: content))
-            } else {
-                text.draw(in: button.titleRect(forContentRect: content))
+                styled.draw(in: stacked.title)
             }
+            if self.content.subtitleLabel == nil, let text = subtitleText() {
+                let styled = NSMutableAttributedString(attributedString: text)
+                styled.addAttribute(.foregroundColor, value: color, range: NSRange(location: 0, length: styled.length))
+                styled.draw(in: stacked.subtitle)
+            }
+            if showsMenuIndicator {
+                drawMenuMark(at: CGPoint(x: min(titleRect.maxX + ButtonContentRecord.menuIndicatorWidth / 2, bounds.maxX - 8), y: titleRect.midY),
+                             color: color, ctx: ctx)
+            }
+        } else if self.content.titleLabel == nil, let text = text(of: button) {
+            if let shadow = button.currentTitleShadowColor {
+                let offset = reversedShadowOffset(of: button)
+                let shadowed = NSMutableAttributedString(attributedString: text)
+                shadowed.addAttribute(.foregroundColor, value: shadow, range: NSRange(location: 0, length: shadowed.length))
+                shadowed.draw(in: titleRect.offsetBy(dx: offset.width, dy: offset.height))
+            }
+            text.draw(in: titleRect)
         }
+    }
+
+    /// Draws a configuration's activity indicator: eight spokes, fading one after another.
+    func drawSpinner(in rect: CGRect, color: UIColor, ctx: CGContext) {
+        let center = CGPoint(x: rect.midX, y: rect.midY)
+        let outer = min(rect.width, rect.height) / 2
+        ctx.saveGState()
+        ctx.setLineWidth(2)
+        ctx.setLineCap(.round)
+        for spoke in 0..<8 {
+            let angle = CGFloat(spoke) * .pi / 4
+            ctx.setStrokeColor(color.withAlphaComponent(0.25 + 0.75 * CGFloat(spoke) / 7).cgColor)
+            ctx.move(to: CGPoint(x: center.x + cos(angle) * outer * 0.45, y: center.y + sin(angle) * outer * 0.45))
+            ctx.addLine(to: CGPoint(x: center.x + cos(angle) * outer * 0.9, y: center.y + sin(angle) * outer * 0.9))
+            ctx.strokePath()
+        }
+        ctx.restoreGState()
+    }
+
+    /// Draws a pop-up mark: a small chevron up over a chevron down.
+    func drawMenuMark(at center: CGPoint, color: UIColor, ctx: CGContext) {
+        ctx.saveGState()
+        ctx.setStrokeColor(color.cgColor)
+        ctx.setLineWidth(1.5)
+        ctx.setLineCap(.round)
+        ctx.setLineJoin(.round)
+        ctx.move(to: CGPoint(x: center.x - 3, y: center.y - 2))
+        ctx.addLine(to: CGPoint(x: center.x, y: center.y - 5))
+        ctx.addLine(to: CGPoint(x: center.x + 3, y: center.y - 2))
+        ctx.move(to: CGPoint(x: center.x - 3, y: center.y + 2))
+        ctx.addLine(to: CGPoint(x: center.x, y: center.y + 5))
+        ctx.addLine(to: CGPoint(x: center.x + 3, y: center.y + 2))
+        ctx.strokePath()
+        ctx.restoreGState()
     }
 
     /// Plain insets from UIKit's.
