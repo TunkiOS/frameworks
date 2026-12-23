@@ -113,11 +113,25 @@ func artworkTests() {
     check(asked == [CGSize(width: 10, height: 10), CGSize(width: 100, height: 50)], "artwork")
 }
 
+#if !os(macOS)
+@MainActor func volumeTests() {
+    let view = MPVolumeView(frame: CGRect(x: 0, y: 0, width: 200, height: 40)), image = UIImage()
+    check(view.showsVolumeSlider && !view.areWirelessRoutesAvailable && !view.isWirelessRouteActive && view.volumeWarningSliderImage == nil, "a volume")
+    check(view.volumeThumbImage(for: .normal) == nil && view.minimumVolumeSliderImage(for: .normal) == nil && view.routeButtonImage(for: .normal) == nil, "no images")
+    view.setVolumeThumbImage(image, for: .normal)
+    view.setRouteButtonImage(image, for: .normal)
+    check(view.volumeThumbImage(for: .normal) === image && view.routeButtonImage(for: .normal) === image, "images")
+    check(view.sizeThatFits(CGSize(width: 300, height: 300)) == CGSize(width: 300, height: 34), "the size of a volume")
+    check(view.subviews.contains { $0 is UISlider }, "a slider")
+}
+#endif
+
 nowPlayingTests()
 commandTests()
 valueTests()
 artworkTests()
 #if !os(macOS)
 movieTests()
+MainActor.assumeIsolated { volumeTests() }
 #endif
 print("MediaPlayer tests passed")
