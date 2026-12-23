@@ -1,0 +1,4 @@
+module MobileTimerSupport {
+    umbrella header "MobileTimerSupport/MobileTimerSupport.h"
+    export *
+}
