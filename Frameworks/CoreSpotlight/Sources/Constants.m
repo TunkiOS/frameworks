@@ -16,6 +16,10 @@ NSString *const _Nonnull CSQueryContinuationActionType = @"com.apple.corespotlig
 const NSErrorDomain _Nonnull CSSearchQueryErrorDomain = @"CSSearchQueryErrorDomain";
 NSString *const _Nonnull CSSearchQueryString = @"kCSSearchQueryString";
 NSString *const _Nonnull CSSearchableItemActionType = @"com.apple.corespotlightitem";
+// Only iOS declares it. The Mac's library has this value for it on macOS 27.0.
+#if !TARGET_OS_OSX
+NSString *const _Nonnull CSActionIdentifier = @"CoreSpotlightActionIdentifier";
+#endif
 NSString *const _Nonnull CSSearchableItemActivityIdentifier = @"kCSSearchableItemActivityIdentifier";
 const NSAttributedStringKey _Nonnull CSSuggestionHighlightAttributeName = @"CSSuggestionHighlightAttribute";
 double CoreSpotlightVersionNumber = 2459.4050000000002;
