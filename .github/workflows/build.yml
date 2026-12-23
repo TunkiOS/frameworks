@@ -240,8 +240,12 @@ jobs:
             name=$(basename "$(dirname "$marker")")
             Scripts/build-implemented-framework.sh "$name" ".build/ported/$name/${{ matrix.artifact }}"
             cp -R ".build/ported/$name/${{ matrix.artifact }}"/*.framework ".build/swift-runtime/${{ matrix.artifact }}/"
-            [ "${{ matrix.artifact }}" != macos-arm64 ] || TEST_ON_MACOS=1 Scripts/test-implemented-framework.sh "$name"
+            [ "${{ matrix.artifact }}" = macos-arm64 ] || continue
+            # The next one, and the steps below, would find this one's test build in place of the SDK's framework.
+            rm -rf .build/framework-tests
+            TEST_ON_MACOS=1 Scripts/test-implemented-framework.sh "$name"
           done
+          rm -rf .build/framework-tests
 
       # QuartzCorePrivate holds the logic behind QuartzCore; QuartzCore is
       # tested as built for Mac Catalyst and for macOS.
