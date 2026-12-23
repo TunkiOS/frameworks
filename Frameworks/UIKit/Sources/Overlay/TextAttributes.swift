@@ -403,7 +403,7 @@ extension Foundation.AttributeScopes.UIKitAttributes {
     /// The key's name in an attribute dictionary.
     public static let name: Swift.String = "CTAdaptiveImageProvider"
     /// Whether text typed after a glyph takes it on; it does not.
-    nonisolated(unsafe) public static var inheritedByAddedText: Swift.Bool = false
+    public static var inheritedByAddedText: Swift.Bool = false
     /// A glyph's run is bounded by the object replacement character it stands on.
     public static var runBoundaries: Foundation.AttributedString.AttributeRunBoundaries? {
       get { .character("\u{FFFC}") }
