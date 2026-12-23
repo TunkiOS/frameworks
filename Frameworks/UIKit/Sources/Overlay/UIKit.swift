@@ -473,44 +473,6 @@ public struct UICellAccessory {
   }
   public var accessoryType: UIKit.UICellAccessory.AccessoryType { fatalError("not implemented") }
 }
-@available(iOS 27.0, visionOS 27.0, tvOS 27.0, *)
-@available(watchOS, unavailable)
-public struct UIBarMinimization : Swift.Hashable, Swift.Sendable {
-  public var minimizationBehavior: UIBarMinimizationBehavior {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-  public var safeAreaAdjustment: UIBarMinimizationSafeAreaAdjustment {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-  public var restorationBehavior: UIBarMinimizationRestorationBehavior {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-  public init() { fatalError("not implemented") }
-  public static func == (a: UIKit.UIBarMinimization, b: UIKit.UIBarMinimization) -> Swift.Bool { fatalError("not implemented") }
-  public func hash(into hasher: inout Swift.Hasher) { fatalError("not implemented") }
-  public var hashValue: Swift.Int {
-    get { fatalError("not implemented") }
-  }
-}
-@available(iOS 13.0, *)
-@available(watchOS, unavailable)
-extension UIMenu {
-  @available(iOS 13.0, tvOS 14.0, *)
-  @available(watchOS, unavailable)
-  @_disfavoredOverload @_Concurrency.MainActor @preconcurrency convenience public init(title: Swift.String = "", image: UIImage? = nil, identifier: UIMenu.Identifier? = nil, options: UIMenu.Options = [], children: [UIMenuElement] = []) { fatalError("not implemented") }
-  @available(iOS 15.0, tvOS 15.0, *)
-  @available(watchOS, unavailable)
-  @_disfavoredOverload @_Concurrency.MainActor @preconcurrency convenience public init(title: Swift.String = "", subtitle: Swift.String? = nil, image: UIImage? = nil, identifier: UIMenu.Identifier? = nil, options: UIMenu.Options = [], children: [UIMenuElement] = []) { fatalError("not implemented") }
-  @available(iOS 16.0, tvOS 16.0, *)
-  @available(watchOS, unavailable)
-  @_disfavoredOverload @_Concurrency.MainActor @preconcurrency convenience public init(title: Swift.String = "", subtitle: Swift.String? = nil, image: UIImage? = nil, identifier: UIMenu.Identifier? = nil, options: UIMenu.Options = [], preferredElementSize: UIMenu.ElementSize = { if #available(iOS 17.0, tvOS 17.0, watchOS 10.0, *) { .automatic } else { .large } }(), children: [UIMenuElement] = []) { fatalError("not implemented") }
-  @available(iOS 27.0, tvOS 27.0, *)
-  @available(watchOS, unavailable)
-  @_Concurrency.MainActor @preconcurrency convenience public init(title: Swift.String = "", subtitle: Swift.String? = nil, image: UIImage? = nil, preferredImageVisibility: UIMenuElement.ImageVisibility = .automatic, identifier: UIMenu.Identifier? = nil, options: UIMenu.Options = [], preferredElementSize: UIMenu.ElementSize = .automatic, children: [UIMenuElement] = []) { fatalError("not implemented") }
-}
 #if compiler(>=5.3) && $TildeSendable
 @available(iOS 17.0, visionOS 1.0, *)
 @available(tvOS, unavailable)
@@ -2031,24 +1993,6 @@ extension UIKit.UIWindowScenePlacement where Self == UIKit.UIWindowSceneReplaceP
   @_Concurrency.MainActor func registerForTraitChanges(_ traits: [UIKit.UITrait], action: ObjectiveC.Selector) -> any UITraitChangeRegistration
   @_Concurrency.MainActor func unregisterForTraitChanges(_ registration: any UITraitChangeRegistration)
 }
-@available(iOS 13.0, *)
-@available(watchOS, unavailable)
-extension UICommand {
-  @available(iOS 13.0, *)
-  @available(tvOS, unavailable)
-  @available(watchOS, unavailable)
-  @_disfavoredOverload @_Concurrency.MainActor @preconcurrency convenience public init(title: Swift.String = "", image: UIImage? = nil, action: ObjectiveC.Selector, propertyList: Any? = nil, alternates: [UICommandAlternate] = [], discoverabilityTitle: Swift.String? = nil, attributes: UIMenuElement.Attributes = [], state: UIMenuElement.State = .off) { fatalError("not implemented") }
-  @available(iOS 15.0, *)
-  @available(tvOS, unavailable)
-  @available(watchOS, unavailable)
-  @_disfavoredOverload @_Concurrency.MainActor @preconcurrency convenience public init(title: Swift.String = "", subtitle: Swift.String? = nil, image: UIImage? = nil, action: ObjectiveC.Selector, propertyList: Any? = nil, alternates: [UICommandAlternate] = [], discoverabilityTitle: Swift.String? = nil, attributes: UIMenuElement.Attributes = [], state: UIMenuElement.State = .off) { fatalError("not implemented") }
-  @available(iOS 17.0, tvOS 17.0, *)
-  @available(watchOS, unavailable)
-  @_disfavoredOverload @_Concurrency.MainActor @preconcurrency convenience public init(title: Swift.String = "", subtitle: Swift.String? = nil, image: UIImage? = nil, selectedImage: UIImage? = nil, action: ObjectiveC.Selector, propertyList: Any? = nil, alternates: [UICommandAlternate] = [], discoverabilityTitle: Swift.String? = nil, attributes: UIMenuElement.Attributes = [], state: UIMenuElement.State = .off) { fatalError("not implemented") }
-  @available(iOS 27.0, tvOS 27.0, *)
-  @available(watchOS, unavailable)
-  @_Concurrency.MainActor @preconcurrency convenience public init(title: Swift.String = "", subtitle: Swift.String? = nil, image: UIImage? = nil, selectedImage: UIImage? = nil, preferredImageVisibility: UIMenuElement.ImageVisibility = .automatic, action: ObjectiveC.Selector, propertyList: Any? = nil, alternates: [UICommandAlternate] = [], discoverabilityTitle: Swift.String? = nil, attributes: UIMenuElement.Attributes = [], state: UIMenuElement.State = .off) { fatalError("not implemented") }
-}
 @available(iOS 26.0, *)
 @available(visionOS, unavailable)
 @available(tvOS, unavailable)
@@ -2095,9 +2039,32 @@ extension UIBarButtonItem {
         && a.backgroundColor == b.backgroundColor && a.font == b.font
     }
   }
+  /// The badge shown on the item, kept as the Objective-C badge.
   @_Concurrency.MainActor @preconcurrency public var badge: UIBarButtonItem.Badge? {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+    get {
+      guard let kept = __badge else { return nil }
+      var made: Badge
+      if let count = kept.count { made = .count(Swift.Int(count)) }
+      else if let text = kept.stringValue { made = .string(text) }
+      else { made = .indicator() }
+      made.foregroundColor = kept.foregroundColor
+      made.backgroundColor = kept.backgroundColor
+      made.font = kept.font
+      return made
+    }
+    set {
+      guard let newValue else { __badge = nil; return }
+      let kept: __UIBarButtonItemBadge
+      switch newValue._content {
+      case .count(let count): kept = __UIBarButtonItemBadge.badgeWithCount(Swift.UInt(Swift.max(0, count)))
+      case .string(let string): kept = __UIBarButtonItemBadge.badgeWithString(string)
+      case .indicator: kept = __UIBarButtonItemBadge.indicator()
+      }
+      kept.foregroundColor = newValue.foregroundColor
+      kept.backgroundColor = newValue.backgroundColor
+      kept.font = newValue.font
+      __badge = kept
+    }
   }
 }
 @available(visionOS 2.0, *)
@@ -2134,20 +2101,6 @@ extension UIKit.UICollectionViewDiffableDataSource {
   @available(watchOS, unavailable)
   @_Concurrency.MainActor @preconcurrency public func apply(_ snapshot: UIKit.NSDiffableDataSourceSectionSnapshot<ItemIdentifierType>, to section: SectionIdentifierType, animatingDifferences: Swift.Bool = true) async { fatalError("not implemented") }
   @_Concurrency.MainActor @preconcurrency public func snapshot(for section: SectionIdentifierType) -> UIKit.NSDiffableDataSourceSectionSnapshot<ItemIdentifierType> { fatalError("not implemented") }
-}
-extension UIBarButtonItemGroup {
-  @available(iOS 16.0, *)
-  @available(tvOS, unavailable)
-  @available(watchOS, unavailable)
-  @_Concurrency.MainActor @preconcurrency public class func fixedGroup(representativeItem: UIBarButtonItem? = nil, items: [UIBarButtonItem]) -> UIBarButtonItemGroup { fatalError("not implemented") }
-  @available(iOS 16.0, *)
-  @available(tvOS, unavailable)
-  @available(watchOS, unavailable)
-  @_Concurrency.MainActor @preconcurrency public class func movableGroup(customizationIdentifier: Swift.String, representativeItem: UIBarButtonItem? = nil, items: [UIBarButtonItem]) -> UIBarButtonItemGroup { fatalError("not implemented") }
-  @available(iOS 16.0, *)
-  @available(tvOS, unavailable)
-  @available(watchOS, unavailable)
-  @_Concurrency.MainActor @preconcurrency public class func optionalGroup(customizationIdentifier: Swift.String, isInDefaultCustomization: Swift.Bool = true, representativeItem: UIBarButtonItem? = nil, items: [UIBarButtonItem]) -> UIBarButtonItemGroup { fatalError("not implemented") }
 }
 @available(iOS 14.0, tvOS 14.0, *)
 @available(watchOS, unavailable)
@@ -2447,11 +2400,6 @@ extension UIKit.UIPointerEffect : UIKit.UIHoverEffect {
   public func _resolve(in context: UIKit._UIHoverEffectResolutionContext) -> UIKit._UIResolvedHoverEffect { _UIResolvedHoverEffect(_bridged: _bridgeToObjectiveC()) }
   /// The Objective-C pointer effect.
   public func _makeBridgedEffect() -> any __UIHoverEffect { _bridgeToObjectiveC() }
-}
-@available(iOS 26.0, *)
-@available(watchOS, unavailable)
-extension UIMainMenuSystem {
-  @_Concurrency.MainActor @preconcurrency public func setBuildConfiguration(_ configuration: UIMainMenuSystem.Configuration, buildHandler: ((any UIMenuBuilder) -> Swift.Void)? = nil) { fatalError("not implemented") }
 }
 @available(iOS 17.0, macOS 14.0, tvOS 17.0, *)
 extension DeveloperToolsSupport.Preview {
@@ -3071,22 +3019,6 @@ extension UIScene {
     set { fatalError("not implemented") }
   }
 }
-@available(iOS 13.0, *)
-@available(watchOS, unavailable)
-extension UIAction {
-  @available(iOS 13.0, tvOS 14.0, *)
-  @available(watchOS, unavailable)
-  @_disfavoredOverload @_Concurrency.MainActor @preconcurrency convenience public init(title: Swift.String = "", image: UIImage? = nil, identifier: UIAction.Identifier? = nil, discoverabilityTitle: Swift.String? = nil, attributes: UIMenuElement.Attributes = [], state: UIMenuElement.State = .off, handler: @escaping UIActionHandler) { fatalError("not implemented") }
-  @available(iOS 15.0, tvOS 15.0, *)
-  @available(watchOS, unavailable)
-  @_disfavoredOverload @_Concurrency.MainActor @preconcurrency convenience public init(title: Swift.String = "", subtitle: Swift.String? = nil, image: UIImage? = nil, identifier: UIAction.Identifier? = nil, discoverabilityTitle: Swift.String? = nil, attributes: UIMenuElement.Attributes = [], state: UIMenuElement.State = .off, handler: @escaping UIActionHandler) { fatalError("not implemented") }
-  @available(iOS 17.0, tvOS 17.0, *)
-  @available(watchOS, unavailable)
-  @_disfavoredOverload @_Concurrency.MainActor @preconcurrency convenience public init(title: Swift.String = "", subtitle: Swift.String? = nil, image: UIImage? = nil, selectedImage: UIImage? = nil, identifier: UIAction.Identifier? = nil, discoverabilityTitle: Swift.String? = nil, attributes: UIMenuElement.Attributes = [], state: UIMenuElement.State = .off, handler: @escaping UIActionHandler) { fatalError("not implemented") }
-  @available(iOS 27.0, tvOS 27.0, *)
-  @available(watchOS, unavailable)
-  @_Concurrency.MainActor @preconcurrency convenience public init(title: Swift.String = "", subtitle: Swift.String? = nil, image: UIImage? = nil, selectedImage: UIImage? = nil, preferredImageVisibility: UIMenuElement.ImageVisibility = .automatic, identifier: UIAction.Identifier? = nil, discoverabilityTitle: Swift.String? = nil, attributes: UIMenuElement.Attributes = [], state: UIMenuElement.State = .off, handler: @escaping UIActionHandler) { fatalError("not implemented") }
-}
 @available(iOS 18.0, visionOS 26.0, *)
 @available(tvOS, unavailable)
 @available(watchOS, unavailable)
@@ -3364,28 +3296,6 @@ extension UITraitCollection {
   convenience public init(systemPrefersReducedResourceUsage: Swift.Bool) {
     self.init(traitsFrom: [UITraitCollection.__traitCollection(systemPrefersReducedResourceUsage: systemPrefersReducedResourceUsage)])
   }
-}
-@available(iOS 18.0, visionOS 2.0, *)
-@available(tvOS, unavailable)
-@available(watchOS, unavailable)
-extension UITabBarController.Sidebar {
-  @available(iOS 18.0, visionOS 2.0, *)
-  @available(tvOS, unavailable)
-  @available(watchOS, unavailable)
-  public enum ScrollTarget {
-    case header
-    case footer
-    case tab(UITab)
-  }
-  @_Concurrency.MainActor @preconcurrency public var headerContentConfiguration: (any UIKit.UIContentConfiguration)? {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-  @_Concurrency.MainActor @preconcurrency public var footerContentConfiguration: (any UIKit.UIContentConfiguration)? {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-  @_Concurrency.MainActor @preconcurrency public func scroll(to target: UITabBarController.Sidebar.ScrollTarget, animated: Swift.Bool) { fatalError("not implemented") }
 }
 @available(iOS 18.0, visionOS 2.0, *)
 @available(tvOS, unavailable)
