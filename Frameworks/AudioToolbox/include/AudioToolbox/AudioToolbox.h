@@ -41,7 +41,9 @@ extern "C" {
 
 struct FSRef;
 __attribute__((visibility("default"))) extern OSStatus GetNameFromSoundBank(const struct FSRef * _Nonnull inSoundBankRef, CFStringRef _Nullable * _Nonnull outName) API_DEPRECATED("No longer supported.", macos(10.2, 10.5)) API_UNAVAILABLE(ios, watchos, tvos);
+/// What a sound bank is called. The caller releases it.
 __attribute__((visibility("default"))) extern OSStatus CopyNameFromSoundBank(CFURLRef _Nonnull inURL, CFStringRef _Nullable * _Nonnull outName) API_AVAILABLE(macos(10.5), ios(7.0), watchos(2.0), tvos(9.0));
+/// The instruments of a sound bank, each with its name and numbers. The caller releases it.
 __attribute__((visibility("default"))) extern OSStatus CopyInstrumentInfoFromSoundBank(CFURLRef _Nonnull inURL, CFArrayRef _Nullable * _Nonnull outInstrumentInfo) API_AVAILABLE(macos(10.8), ios(7.0), watchos(2.0), tvos(9.0));
 
 #define kInstrumentInfoKey_Name "name"
