@@ -18,8 +18,8 @@ final class CountingPropertiesController: UIViewController {
 }
 
 final class PreviewDelegate: NSObject, UIViewControllerPreviewingDelegate {
-    func previewingContext(_ previewingContext: Any, viewControllerForLocation location: CGPoint) -> Any { NSNull() }
-    func previewingContext(_ previewingContext: Any, commitViewController viewControllerToCommit: Any) {}
+    func previewingContext(_ previewingContext: any UIViewControllerPreviewing, viewControllerForLocation location: CGPoint) -> UIViewController? { nil }
+    func previewingContext(_ previewingContext: any UIViewControllerPreviewing, commit viewControllerToCommit: UIViewController) {}
 }
 
 final class ImportWatcher: NSObject, UIDocumentBrowserViewControllerDelegate {

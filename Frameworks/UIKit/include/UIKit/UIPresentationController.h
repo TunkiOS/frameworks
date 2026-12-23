@@ -143,9 +143,9 @@ API_AVAILABLE(ios(8.0)) API_UNAVAILABLE(watchos)
 /// An override point for updating the controller's constraints; calls the view's `updateConstraints`.
 - (void)updateViewConstraints API_AVAILABLE(ios(6.0));
 /// Starts an appearance or disappearance of a child, calling `viewWillAppear:` or `viewWillDisappear:`.
-- (void)beginAppearanceTransition:(BOOL)isAppearing animated:(BOOL)animated;
+- (void)beginAppearanceTransition:(BOOL)isAppearing animated:(BOOL)animated API_AVAILABLE(ios(5.0), macCatalyst(13.1));
 /// Ends the appearance transition last begun, calling `viewDidAppear:` or `viewDidDisappear:`.
-- (void)endAppearanceTransition;
+- (void)endAppearanceTransition API_AVAILABLE(ios(5.0), macCatalyst(13.1));
 /// Whether appearance callbacks reach the children by themselves; YES by default.
 @property (nonatomic, readonly) BOOL shouldAutomaticallyForwardAppearanceMethods API_AVAILABLE(ios(6.0));
 @end

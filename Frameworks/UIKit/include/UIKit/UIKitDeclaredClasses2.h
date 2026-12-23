@@ -2,12 +2,15 @@
 
 #import <UIKit/UIKit.h>
 
-@interface UITextItem : NSObject
-@property (assign, nonatomic, readonly) NSInteger contentType NS_REFINED_FOR_SWIFT;
-@property (nonatomic, readonly, strong) NSURL *link NS_REFINED_FOR_SWIFT;
-@property (assign, nonatomic, readonly) NSRange range;
-@property (nonatomic, readonly, strong) NSString *tagIdentifier NS_REFINED_FOR_SWIFT;
-@property (nonatomic, readonly, strong) NSTextAttachment *textAttachment NS_REFINED_FOR_SWIFT;
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wnullability-completeness"
+
+API_AVAILABLE(ios(17.0), macCatalyst(17.0)) @interface UITextItem : NSObject
+@property (nonatomic, assign, readonly) UITextItemContentType contentType NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+@property (nonatomic, strong, readonly, nullable) NSURL *link NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+@property (nonatomic, assign, readonly) NSRange range API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+@property (nonatomic, strong, readonly, nullable) NSString *tagIdentifier NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+@property (nonatomic, strong, readonly, nullable) NSTextAttachment *textAttachment NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), macCatalyst(17.0));
 @end
 
 @interface UITextView (UIKitDeclared) <NSTextViewportLayoutControllerDelegate, UIContentSizeCategoryAdjusting, UIFindInteractionDelegate, UILetterformAwareAdjusting, UITextDraggable, UITextDroppable, UITextPasteConfigurationSupporting, UITextSearching>
@@ -15,28 +18,30 @@
 
 @interface UIView (UIKitDeclared) <UIAccessibilityIdentification, UIDynamicItem, UIPopoverPresentationControllerSourceItem>
 @property (copy, nonatomic) NSString *accessibilityIdentifier;
-@property (nonatomic) BOOL accessibilityIgnoresInvertColors;
-@property (copy, nonatomic, readonly) NSString *appliedContentSizeCategoryLimitsDescription;
-@property (nonatomic, strong) UIView *maskView;
-@property (copy, nonatomic) NSString *maximumContentSizeCategory;
-@property (copy, nonatomic) NSString *minimumContentSizeCategory;
-@property (nonatomic) CATransform3D transform3D;
+@property (nonatomic) BOOL accessibilityIgnoresInvertColors API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+@property (nonatomic, copy, readonly) NSString *appliedContentSizeCategoryLimitsDescription API_AVAILABLE(ios(15.0), macCatalyst(15.0));
+@property (nonatomic, strong, nullable) UIView *maskView API_AVAILABLE(ios(8.0), macCatalyst(13.1));
+@property (nonatomic, copy, nullable) UIContentSizeCategory maximumContentSizeCategory API_AVAILABLE(ios(15.0), macCatalyst(15.0));
+@property (nonatomic, copy, nullable) UIContentSizeCategory minimumContentSizeCategory API_AVAILABLE(ios(15.0), macCatalyst(15.0));
+@property (nonatomic) CATransform3D transform3D API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 @end
 
-@interface UIViewController (UIKitDeclared) <NSCoding, NSExtensionRequestHandling, UIContentContainer, UIStateRestoring>
+@interface UIViewController (UIKitDeclared) <NSCoding, NSExtensionRequestHandling, UIContentContainer>
 @end
 
 @interface UIWindow (UIKitDeclared)
-@property (nonatomic, readonly, strong) UILayoutGuide<UILayoutGuideAspectFitting> *safeAreaAspectFitLayoutGuide;
+@property (nonatomic, strong, readonly) UILayoutGuide<UILayoutGuideAspectFitting> *safeAreaAspectFitLayoutGuide API_AVAILABLE(ios(16.0), macCatalyst(16.0));
 @end
 
 @interface UIWindowSceneGeometry (UIKitDeclared)
-@property (nonatomic, readonly) CGRect systemFrame;
+@property (nonatomic, readonly) CGRect systemFrame API_AVAILABLE(macCatalyst(16.0)) API_UNAVAILABLE(ios);
 @end
 
-NS_SWIFT_NAME(UIWritingToolsCoordinator.AnimationParameters) @interface UIWritingToolsCoordinatorAnimationParameters : NSObject
-@property (copy, nonatomic) void (^completionHandler)(void);
-@property (nonatomic, readonly) double delay;
-@property (nonatomic, readonly) double duration;
-@property (copy, nonatomic) void (^progressHandler)(void);
+NS_SWIFT_NAME(UIWritingToolsCoordinator.AnimationParameters) API_AVAILABLE(ios(18.2), macCatalyst(18.2)) @interface UIWritingToolsCoordinatorAnimationParameters : NSObject
+@property (nonatomic, copy, nullable) void (^completionHandler)(void) API_AVAILABLE(ios(18.2), macCatalyst(18.2));
+@property (nonatomic, readonly) CGFloat delay API_AVAILABLE(ios(18.2), macCatalyst(18.2));
+@property (nonatomic, readonly) CGFloat duration API_AVAILABLE(ios(18.2), macCatalyst(18.2));
+@property (nonatomic, copy, nullable) void (^progressHandler)(float) API_AVAILABLE(ios(18.2), macCatalyst(18.2));
 @end
+
+#pragma clang diagnostic pop

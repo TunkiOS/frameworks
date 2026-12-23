@@ -4,7 +4,7 @@
 @class UIScene, UISceneSession;
 
 /// Identifies the purpose of a scene session.
-typedef NSString *UISceneSessionRole NS_TYPED_ENUM NS_SWIFT_NAME(UISceneSession.Role);
+typedef NSString *UISceneSessionRole NS_TYPED_ENUM NS_SWIFT_NAME(UISceneSession.Role) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 
 /// Where a scene is in its life.
 typedef NS_ENUM(NSInteger, UISceneActivationState) {

@@ -98,7 +98,7 @@ typedef NS_OPTIONS(NSInteger, UITextDragOptions) {
 /// How much the writing tools may do.
 @property UIWritingToolsBehavior writingToolsBehavior API_AVAILABLE(ios(18.0));
 /// The kinds of data turned into links; none at first. Nothing is detected here.
-@property (nonatomic) UIDataDetectorTypes dataDetectorTypes API_UNAVAILABLE(tvos);
+@property (nonatomic) UIDataDetectorTypes dataDetectorTypes API_UNAVAILABLE(tvos) API_AVAILABLE(ios(3.0), macCatalyst(13.1));
 /// The view's find interaction, while find is enabled.
 @property (nonatomic, readonly, nullable) UIFindInteraction *findInteraction API_AVAILABLE(ios(16.0));
 /// Whether find is enabled; NO at first.

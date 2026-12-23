@@ -33,10 +33,10 @@ extension UITextItem {
   @_Concurrency.MainActor @preconcurrency public var content: UITextItem.Content {
     get {
       switch __contentType {
-      case 0: return .link(__link)
-      case 1: return .textAttachment(__textAttachment)
-      case 2: return .tag(__tagIdentifier)
-      case let other: fatalError("Unknown text item content type \(other)")
+      case .link: return .link(__link!)
+      case .textAttachment: return .textAttachment(__textAttachment!)
+      case .tag: return .tag(__tagIdentifier!)
+      @unknown default: fatalError("Unknown text item content type \(__contentType.rawValue)")
       }
     }
   }

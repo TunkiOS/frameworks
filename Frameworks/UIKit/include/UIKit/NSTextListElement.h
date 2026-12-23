@@ -26,14 +26,14 @@ API_AVAILABLE(macos(13.0), ios(16.0), tvos(16.0), visionos(1.0)) API_UNAVAILABLE
 
 @interface NSTextListElement (UnretainedReferences)
 /// The item this one is nested in, not retained.
-@property (nullable, readonly, weak) NSTextListElement *parentElement;
+@property (nullable, readonly, weak) NSTextListElement *parentElement API_AVAILABLE(ios(16.0), macCatalyst(16.0));
 @end
 
 @interface NSTextListElement (NSTextListElementFactories)
 /// Makes a top-level item with the contents.
-+ (instancetype)textListElementWithContents:(NSAttributedString *)contents markerAttributes:(nullable NSDictionary<NSAttributedStringKey, id> *)markerAttributes textList:(NSTextList *)textList childElements:(nullable NSArray<NSTextListElement *> *)children NS_SWIFT_NAME(init(contents:markerAttributes:textList:children:));
++ (instancetype)textListElementWithContents:(NSAttributedString *)contents markerAttributes:(nullable NSDictionary<NSAttributedStringKey, id> *)markerAttributes textList:(NSTextList *)textList childElements:(nullable NSArray<NSTextListElement *> *)children NS_SWIFT_NAME(init(contents:markerAttributes:textList:children:)) API_AVAILABLE(ios(16.0), macCatalyst(16.0));
 /// Makes an item with no contents that holds the nested items; nil when there are none.
-+ (nullable instancetype)textListElementWithChildElements:(NSArray<NSTextListElement *> *)children textList:(NSTextList *)textList nestingLevel:(NSInteger)nestingLevel NS_SWIFT_NAME(init(children:textList:nestingLevel:));
++ (nullable instancetype)textListElementWithChildElements:(NSArray<NSTextListElement *> *)children textList:(NSTextList *)textList nestingLevel:(NSInteger)nestingLevel NS_SWIFT_NAME(init(children:textList:nestingLevel:)) API_AVAILABLE(ios(16.0), macCatalyst(16.0));
 @end
 
 NS_ASSUME_NONNULL_END

@@ -50,7 +50,7 @@ func runGeometryTests() {
     check(UIFloatRangeIsInfinite(UIFloatRange.infinite) && !UIFloatRangeIsInfinite(UIFloatRange.zero), "the infinite range")
     check(UIFloatRange.infinite.minimum == -Double.infinity && UIFloatRange.infinite.maximum == Double.infinity, "its ends")
 
-    check(UIWindowLevelNormal == 0 && UIWindowLevelAlert == 2000 && UIWindowLevelStatusBar == 1000, "window levels")
+    check(UIWindow.Level.normal.rawValue == 0 && UIWindow.Level.alert.rawValue == 2000 && UIWindow.Level.statusBar.rawValue == 1000, "window levels")
     check(UIFont.Weight.regular.rawValue == 0 && abs(UIFont.Weight.bold.rawValue - 0.4) < 1e-6 && abs(UIFont.Weight.ultraLight.rawValue + 0.8) < 1e-6, "font weights")
     check(UIView.noIntrinsicMetric == -1 && UITableView.automaticDimension == -1, "automatic dimensions")
     check(UIScrollView.DecelerationRate.normal.rawValue == 0.998 && UIScrollView.DecelerationRate.fast.rawValue == 0.99, "deceleration rates")

@@ -29,13 +29,13 @@ API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(watchos, tvos) NS_SWIFT_UI_ACTOR NS_SWI
 
 @interface UICalendarViewDecoration (UICalendarViewDecorationFactories)
 /// A dot in a color and size.
-+ (instancetype)decorationWithColor:(nullable UIColor *)color size:(UICalendarViewDecorationSize)size NS_REFINED_FOR_SWIFT;
++ (instancetype)decorationWithColor:(nullable UIColor *)color size:(UICalendarViewDecorationSize)size NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(16.0), macCatalyst(16.0));
 /// An image in the default color, medium.
-+ (instancetype)decorationWithImage:(nullable UIImage *)image NS_REFINED_FOR_SWIFT;
++ (instancetype)decorationWithImage:(nullable UIImage *)image NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(16.0), macCatalyst(16.0));
 /// An image in a color and size.
-+ (instancetype)decorationWithImage:(nullable UIImage *)image color:(nullable UIColor *)color size:(UICalendarViewDecorationSize)size NS_REFINED_FOR_SWIFT;
++ (instancetype)decorationWithImage:(nullable UIImage *)image color:(nullable UIColor *)color size:(UICalendarViewDecorationSize)size NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(16.0), macCatalyst(16.0));
 /// A view made by a block when the day is shown.
-+ (instancetype)decorationWithCustomViewProvider:(UIView *(^)(void))customViewProvider NS_SWIFT_NAME(customView(_:));
++ (instancetype)decorationWithCustomViewProvider:(UIView *(^)(void))customViewProvider NS_SWIFT_NAME(customView(_:)) API_AVAILABLE(ios(16.0), macCatalyst(16.0));
 @end
 
 NS_ASSUME_NONNULL_END

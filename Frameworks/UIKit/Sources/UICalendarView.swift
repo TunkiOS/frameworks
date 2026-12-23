@@ -362,7 +362,7 @@ final class CalendarViewRecord {
     var locale = Locale.current
     var calendar = Calendar.current
     var timeZone: TimeZone?
-    var fontDesign = UIFontDescriptor.SystemDesign(rawValue: UIFontDescriptorSystemDesignDefault)
+    var fontDesign = UIFontDescriptor.SystemDesign.default
     /// QUIRK: the range runs from the start of the year 1 to the start of the year 4001, UTC; observed
     /// on Mac Catalyst 27.0, pinned by runCalendarViewTests.
     var availableRange = DateInterval(start: CalendarViewRecord.startOfYear(1), end: CalendarViewRecord.startOfYear(4001))

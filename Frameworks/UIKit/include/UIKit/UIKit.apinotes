@@ -1,0 +1,21 @@
+---
+Name: UIKit
+Classes:
+# The diffable data source classes have the SDK's lightweight generics, but
+# Swift imports them as the non-generic classes the overlay's generic types wrap.
+- Name: NSDiffableDataSourceSnapshot
+  SwiftImportAsNonGeneric: true
+- Name: NSDiffableDataSourceSectionSnapshot
+  SwiftImportAsNonGeneric: true
+- Name: NSDiffableDataSourceTransaction
+  SwiftImportAsNonGeneric: true
+- Name: NSDiffableDataSourceSectionTransaction
+  SwiftImportAsNonGeneric: true
+- Name: UICollectionViewDiffableDataSource
+  SwiftImportAsNonGeneric: true
+- Name: UITableViewDiffableDataSource
+  SwiftImportAsNonGeneric: true
+- Name: UICollectionViewDiffableDataSourceReorderingHandlers
+  SwiftImportAsNonGeneric: true
+- Name: UICollectionViewDiffableDataSourceSectionSnapshotHandlers
+  SwiftImportAsNonGeneric: true

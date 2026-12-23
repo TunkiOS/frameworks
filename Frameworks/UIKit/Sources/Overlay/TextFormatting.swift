@@ -97,23 +97,19 @@ internal final class _TextFormattingDelegateRelay : NSObject, __UITextFormatting
     objc_setAssociatedObject(viewController, &key, relay, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
   }
 
-  func textFormattingViewController(_ viewController: Any, didChangeValue changeValue: Any) {
-    guard let viewController = viewController as? UITextFormattingViewController, let changeValue = changeValue as? NSObject else { return }
+  func textFormattingViewController(_ viewController: UITextFormattingViewController, didChangeValue changeValue: __UITextFormattingViewControllerChangeValue) {
     MainActor.assumeIsolated { delegate?.textFormattingViewController(viewController, didChangeValue: _TextFormattingBridge.change(of: changeValue)) }
   }
 
-  func textFormattingViewController(_ viewController: Any, shouldPresentFontPicker fontPicker: Any) -> Bool {
-    guard let viewController = viewController as? UITextFormattingViewController, let fontPicker = fontPicker as? UIFontPickerViewController else { return true }
-    return MainActor.assumeIsolated { delegate?.textFormattingViewController(viewController, shouldPresentFontPicker: fontPicker) ?? true }
+  func textFormattingViewController(_ viewController: UITextFormattingViewController, shouldPresentFontPicker fontPicker: UIFontPickerViewController) -> Bool {
+    MainActor.assumeIsolated { delegate?.textFormattingViewController(viewController, shouldPresentFontPicker: fontPicker) ?? true }
   }
 
-  func textFormattingViewController(_ viewController: Any, shouldPresentColorPicker colorPicker: Any) -> Bool {
-    guard let viewController = viewController as? UITextFormattingViewController, let colorPicker = colorPicker as? UIColorPickerViewController else { return true }
-    return MainActor.assumeIsolated { delegate?.textFormattingViewController(viewController, shouldPresentColorPicker: colorPicker) ?? true }
+  func textFormattingViewController(_ viewController: UITextFormattingViewController, shouldPresentColorPicker colorPicker: UIColorPickerViewController) -> Bool {
+    MainActor.assumeIsolated { delegate?.textFormattingViewController(viewController, shouldPresentColorPicker: colorPicker) ?? true }
   }
 
-  func textFormattingDidFinish(_ viewController: Any) {
-    guard let viewController = viewController as? UITextFormattingViewController else { return }
+  func textFormattingDidFinish(_ viewController: UITextFormattingViewController) {
     MainActor.assumeIsolated { delegate?.textFormattingDidFinish(viewController) }
   }
 }
@@ -124,41 +120,41 @@ extension _TextFormattingBridge {
   /// The Swift form of a change the panel reports. The object's values are read by key, as a change
   /// leaves those it does not need empty.
   static func change(of object: NSObject) -> UITextFormattingViewController.ChangeValue {
-    let type = object.value(forKey: "changeType") as? String
+    let type = (object.value(forKey: "changeType") as? String).map(__UITextFormattingViewControllerChangeType.init(rawValue:))
     let number = (object.value(forKey: "numberValue") as? NSNumber)?.doubleValue
     switch type {
-    case __UITextFormattingViewControllerSetBoldChangeType: return .bold(true)
-    case __UITextFormattingViewControllerRemoveBoldChangeType: return .bold(false)
-    case __UITextFormattingViewControllerSetItalicChangeType: return .italic(true)
-    case __UITextFormattingViewControllerRemoveItalicChangeType: return .italic(false)
-    case __UITextFormattingViewControllerSetUnderlineChangeType: return .underline(true)
-    case __UITextFormattingViewControllerRemoveUnderlineChangeType: return .underline(false)
-    case __UITextFormattingViewControllerSetStrikethroughChangeType: return .strikethrough(true)
-    case __UITextFormattingViewControllerRemoveStrikethroughChangeType: return .strikethrough(false)
-    case __UITextFormattingViewControllerFontChangeType:
+    case .__setBoldChangeType: return .bold(true)
+    case .__removeBoldChangeType: return .bold(false)
+    case .__setItalicChangeType: return .italic(true)
+    case .__removeItalicChangeType: return .italic(false)
+    case .__setUnderlineChangeType: return .underline(true)
+    case .__removeUnderlineChangeType: return .underline(false)
+    case .__setStrikethroughChangeType: return .strikethrough(true)
+    case .__removeStrikethroughChangeType: return .strikethrough(false)
+    case .__fontChangeType:
       guard let font = object.value(forKey: "font") as? UIFont else { return .undefined }
       return .font(font)
-    case __UITextFormattingViewControllerFontSizeChangeType:
+    case .__fontSizeChangeType:
       guard let number else { return .undefined }
       return .fontSize(number)
-    case __UITextFormattingViewControllerIncreaseFontSizeChangeType: return .increaseFontSize
-    case __UITextFormattingViewControllerDecreaseFontSizeChangeType: return .decreaseFontSize
-    case __UITextFormattingViewControllerTextColorChangeType:
+    case .__increaseFontSizeChangeType: return .increaseFontSize
+    case .__decreaseFontSizeChangeType: return .decreaseFontSize
+    case .__textColorChangeType:
       guard let color = object.value(forKey: "color") as? UIColor else { return .undefined }
       return .textColor(color)
-    case __UITextFormattingViewControllerTextListChangeType:
+    case .__textListChangeType:
       return .textList((object.value(forKey: "textList") as? String).map(UITextFormattingViewController.TextList.init(rawValue:)))
-    case __UITextFormattingViewControllerTextAlignmentChangeType:
+    case .__textAlignmentChangeType:
       let raw = (object.value(forKey: "textAlignment") as? NSNumber)?.intValue ?? NSTextAlignment.natural.rawValue
       return .textAlignment(UITextFormattingViewController.TextAlignment(nsTextAlignment: NSTextAlignment(rawValue: raw) ?? .natural))
-    case __UITextFormattingViewControllerLineHeightPointSizeChangeType:
+    case .__lineHeightPointSizeChangeType:
       guard let number else { return .undefined }
       return .lineHeightPointSize(number)
-    case __UITextFormattingViewControllerIncreaseIndentationChangeType: return .increaseIndentation
-    case __UITextFormattingViewControllerDecreaseIndentationChangeType: return .decreaseIndentation
-    case __UITextFormattingViewControllerHighlightChangeType:
+    case .__increaseIndentationChangeType: return .increaseIndentation
+    case .__decreaseIndentationChangeType: return .decreaseIndentation
+    case .__highlightChangeType:
       return .highlight((object.value(forKey: "highlight") as? String).map(UITextFormattingViewController.Highlight.init(rawValue:)))
-    case __UITextFormattingViewControllerFormattingStyleChangeType:
+    case .__formattingStyleChangeType:
       guard let key = object.value(forKey: "formattingStyleKey") as? String else { return .undefined }
       return .formattingStyle(key)
     default: return .undefined

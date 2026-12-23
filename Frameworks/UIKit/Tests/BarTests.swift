@@ -76,9 +76,9 @@ func runBarItemTests() {
 
 func runAppearanceTests() {
     let plain = UIBarAppearance()
-    check(plain.idiom == 1 && plain.backgroundColor == nil && plain.shadowColor == nil && plain.backgroundEffect == nil,
+    check(plain.idiom == .pad && plain.backgroundColor == nil && plain.shadowColor == nil && plain.backgroundEffect == nil,
           "a fresh appearance has no background, pad idiom (system)")
-    check(UIBarAppearance(idiom: 0).idiom == 0, "the idiom given (system)")
+    check(UIBarAppearance(idiom: .phone).idiom == .phone, "the idiom given (system)")
     plain.configureWithOpaqueBackground()
     check(plain.backgroundColor != nil && plain.shadowColor != nil, "the opaque background (system)")
     plain.configureWithTransparentBackground()

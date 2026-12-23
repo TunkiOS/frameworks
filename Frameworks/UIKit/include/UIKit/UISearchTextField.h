@@ -48,7 +48,7 @@ API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(tvos, watchos) NS_SWIFT_UI_ACTOR
 /// The factory of search tokens.
 @interface UISearchToken (UISearchTokenFactories)
 /// A token showing an icon and a text.
-+ (UISearchToken *)tokenWithIcon:(nullable UIImage *)icon text:(NSString *)text;
++ (UISearchToken *)tokenWithIcon:(nullable UIImage *)icon text:(NSString *)text API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 @end
 
 /// The search field of a search bar.

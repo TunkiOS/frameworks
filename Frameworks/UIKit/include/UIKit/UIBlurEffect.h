@@ -57,7 +57,7 @@ API_AVAILABLE(ios(8.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 
 @interface UIBlurEffect (UIBlurEffectFactories)
 /// A blur of the style; effects of one style are equal.
-+ (UIBlurEffect *)effectWithStyle:(UIBlurEffectStyle)style;
++ (UIBlurEffect *)effectWithStyle:(UIBlurEffectStyle)style API_AVAILABLE(ios(8.0), macCatalyst(13.1));
 @end
 
 NS_ASSUME_NONNULL_END

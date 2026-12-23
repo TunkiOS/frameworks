@@ -26,7 +26,7 @@ API_AVAILABLE(ios(14.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 @interface UIDeferredMenuElement (UIDeferredMenuElementFactories)
 /// An element whose block runs once, the first time the menu is shown, and
 /// hands its elements to the completion block.
-+ (instancetype)elementWithProvider:(void (^)(void (^completion)(NSArray<UIMenuElement *> *elements)))elementProvider NS_SWIFT_NAME(init(_:));
++ (instancetype)elementWithProvider:(void (^)(void (^completion)(NSArray<UIMenuElement *> *elements)))elementProvider NS_SWIFT_NAME(init(_:)) API_AVAILABLE(ios(14.0), macCatalyst(14.0));
 /// An element whose block runs every time the menu is shown.
 + (instancetype)elementWithUncachedProvider:(void (^)(void (^completion)(NSArray<UIMenuElement *> *elements)))elementProvider NS_SWIFT_NAME(uncached(_:)) API_AVAILABLE(ios(15.0)) API_UNAVAILABLE(watchos);
 /// An element filled by the first responder along the focused chain that
@@ -47,7 +47,7 @@ API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIDeferredMenuEl
 /// How a provider is made.
 @interface UIDeferredMenuElementProvider (UIDeferredMenuElementProviderFactories)
 /// A provider over a block that hands its elements to the completion block.
-+ (instancetype)providerWithElementProvider:(void (^)(void (^completion)(NSArray<UIMenuElement *> *elements)))elementProvider NS_SWIFT_NAME(init(_:));
++ (instancetype)providerWithElementProvider:(void (^)(void (^completion)(NSArray<UIMenuElement *> *elements)))elementProvider NS_SWIFT_NAME(init(_:)) API_AVAILABLE(ios(26.0), macCatalyst(26.0));
 @end
 
 /// The providers a responder gives for focus-based deferred elements.

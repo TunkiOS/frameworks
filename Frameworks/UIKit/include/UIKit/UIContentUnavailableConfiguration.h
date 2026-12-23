@@ -120,11 +120,11 @@ API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR 
 /// A description of what to show while there is no content, as the class factories give it.
 @interface UIContentUnavailableConfiguration (UIContentUnavailableConfigurationFactories)
 /// No image or texts, for a place with no content.
-+ (instancetype)emptyConfiguration;
++ (instancetype)emptyConfiguration API_AVAILABLE(ios(17.0), macCatalyst(17.0));
 /// A spinning indicator over "Loading…", for content on its way.
-+ (instancetype)loadingConfiguration;
++ (instancetype)loadingConfiguration API_AVAILABLE(ios(17.0), macCatalyst(17.0));
 /// A magnifying glass over "No Results", for a search that found nothing.
-+ (instancetype)searchConfiguration;
++ (instancetype)searchConfiguration API_AVAILABLE(ios(17.0), macCatalyst(17.0));
 @end
 
 /// The state a content-unavailable configuration updates itself for: traits and the search text.

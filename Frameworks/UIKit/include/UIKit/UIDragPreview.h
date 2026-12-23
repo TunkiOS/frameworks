@@ -40,25 +40,25 @@ API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos, tvos) NS_SWIFT_UI_ACTOR
 /// `UITargetedPreview`'s, which keeps the class of the preview.
 @interface UITargetedDragPreview (Retargeting)
 /// The same preview, drawn at another target.
-- (UITargetedDragPreview *)retargetedPreviewWithTarget:(UIDragPreviewTarget *)newTarget;
+- (UITargetedDragPreview *)retargetedPreviewWithTarget:(UIDragPreviewTarget *)newTarget API_AVAILABLE(ios(11.0), macCatalyst(13.1));
 @end
 
 /// Previews that show a link.
 @interface UIDragPreview (URLPreviews)
 /// A preview showing the link's address.
-+ (instancetype)previewForURL:(NSURL *)url NS_SWIFT_NAME(preview(for:)) API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos, tvos);
++ (instancetype)previewForURL:(NSURL *)url NS_SWIFT_NAME(preview(for:)) API_UNAVAILABLE(watchos, tvos);
 /// A preview showing the title over the link's address; without a title,
 /// the same as `previewForURL:`.
-+ (instancetype)previewForURL:(NSURL *)url title:(NSString * _Nullable)title NS_SWIFT_NAME(preview(for:title:)) API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos, tvos);
++ (instancetype)previewForURL:(NSURL *)url title:(NSString * _Nullable)title NS_SWIFT_NAME(preview(for:title:)) API_UNAVAILABLE(watchos, tvos);
 @end
 
 /// Targeted previews that show a link.
 @interface UITargetedDragPreview (URLPreviews)
 /// A preview showing the link's address, at the target.
-+ (instancetype)previewForURL:(NSURL *)url target:(UIDragPreviewTarget *)target NS_SWIFT_NAME(preview(for:target:)) API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos, tvos);
++ (instancetype)previewForURL:(NSURL *)url target:(UIDragPreviewTarget *)target NS_SWIFT_NAME(preview(for:target:)) API_UNAVAILABLE(watchos, tvos);
 /// A preview showing the title over the link's address, at the target;
 /// without a title, the same as `previewForURL:target:`.
-+ (instancetype)previewForURL:(NSURL *)url title:(NSString * _Nullable)title target:(UIDragPreviewTarget *)target NS_SWIFT_NAME(preview(for:title:target:)) API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos, tvos);
++ (instancetype)previewForURL:(NSURL *)url title:(NSString * _Nullable)title target:(UIDragPreviewTarget *)target NS_SWIFT_NAME(preview(for:title:target:)) API_UNAVAILABLE(watchos, tvos);
 @end
 
 NS_ASSUME_NONNULL_END

@@ -244,7 +244,7 @@ extension UIViewController {
 
 /// The old top and bottom layout guides: a layout guide of no height, at the top or bottom of the view.
 final class ControllerLayoutSupport: UILayoutGuide, UILayoutSupport {
-    @objc var length: Double { 0 }
+    @objc var length: CGFloat { 0 }
 }
 
 extension UIViewController {

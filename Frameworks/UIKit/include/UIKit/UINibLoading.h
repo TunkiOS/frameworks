@@ -12,12 +12,12 @@ extern UINibOptionsKey const UINibExternalObjects NS_SWIFT_NAME(UINib.OptionsKey
 @interface NSBundle (UINibLoadingAdditions)
 /// Instantiates the bundle's nib of a name with an owner; the top-level
 /// objects. Raises if the bundle has no such nib.
-- (nullable NSArray *)loadNibNamed:(NSString *)name owner:(nullable id)owner options:(nullable NSDictionary<UINibOptionsKey, id> *)options API_AVAILABLE(ios(2.0), macCatalyst(13.1));
+- (nullable NSArray *)loadNibNamed:(NSString *)name owner:(nullable id)owner options:(nullable NSDictionary<UINibOptionsKey, id> *)options;
 @end
 
 @interface NSObject (UINibLoadingAdditions)
 /// Sent to each object a nib makes once all its connections are made.
-- (void)awakeFromNib NS_REQUIRES_SUPER API_AVAILABLE(ios(2.0), macCatalyst(13.1));
+- (void)awakeFromNib NS_REQUIRES_SUPER;
 /// Sent by Interface Builder before it draws a designable object; does
 /// nothing at run time.
 - (void)prepareForInterfaceBuilder API_AVAILABLE(ios(8.0), macCatalyst(13.1));

@@ -209,7 +209,7 @@ API_AVAILABLE(ios(12.0)) API_UNAVAILABLE(watchos)
 /// The class factory, which Swift reaches as an initializer.
 @interface UITextInputPasswordRules (UITextInputPasswordRulesFactories)
 /// Rules from a descriptor such as "required: upper; minlength: 8;". The descriptor is kept as it is.
-+ (instancetype)passwordRulesWithDescriptor:(NSString *)passwordRulesDescriptor;
++ (instancetype)passwordRulesWithDescriptor:(NSString *)passwordRulesDescriptor API_AVAILABLE(ios(12.0), macCatalyst(13.1));
 @end
 
 /// What a text field holds, such as a name or a one-time code, so the keyboard can offer it.

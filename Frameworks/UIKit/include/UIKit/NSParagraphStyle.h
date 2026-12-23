@@ -60,7 +60,7 @@ typedef NS_OPTIONS(NSUInteger, NSLineBreakStrategy) {
 @class NSTextTab, NSTextList, NSTextBlock;
 
 /// The name of an option of a tab stop.
-typedef NSString * NSTextTabOptionKey NS_TYPED_ENUM NS_SWIFT_NAME(NSTextTab.OptionKey);
+typedef NSString * NSTextTabOptionKey NS_TYPED_ENUM NS_SWIFT_NAME(NSTextTab.OptionKey) API_AVAILABLE(ios(7.0), macCatalyst(13.1));
 
 /// A tab stop: where a tab moves the text after it, and how that text lines up there.
 API_AVAILABLE(macos(10.0), ios(7.0), tvos(9.0), watchos(2.0), visionos(1.0))

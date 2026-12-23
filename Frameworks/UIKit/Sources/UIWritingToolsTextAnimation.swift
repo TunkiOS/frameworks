@@ -17,10 +17,12 @@ private enum TextAnimationNames {
 /// exported under the C name from a function of another name.
 @_cdecl("UIWritingToolsCoordinatorTextAnimationDebugDescription")
 public func _compatWritingToolsTextAnimationDebugDescription(_ animationType: Int) -> Unmanaged<NSString> {
+    // The raw values of anticipate, remove and insert: the type itself is newer than the oldest
+    // system the library runs on.
     let name: NSString = switch animationType {
-    case UIWritingToolsCoordinator.TextAnimation.anticipate.rawValue: TextAnimationNames.anticipate
-    case UIWritingToolsCoordinator.TextAnimation.remove.rawValue: TextAnimationNames.remove
-    case UIWritingToolsCoordinator.TextAnimation.insert.rawValue: TextAnimationNames.insert
+    case 0: TextAnimationNames.anticipate
+    case 1: TextAnimationNames.remove
+    case 2: TextAnimationNames.insert
     default: TextAnimationNames.unknown
     }
     return Unmanaged.passUnretained(name)

@@ -17,11 +17,11 @@ NS_ASSUME_NONNULL_BEGIN
 /// Where an image picker takes its pictures from.
 typedef NS_ENUM(NSInteger, UIImagePickerControllerSourceType) {
     /// The photo library.
-    UIImagePickerControllerSourceTypePhotoLibrary,
+    UIImagePickerControllerSourceTypePhotoLibrary API_DEPRECATED("", ios(2.0, API_TO_BE_DEPRECATED), macCatalyst(13.1, API_TO_BE_DEPRECATED)),
     /// The camera.
     UIImagePickerControllerSourceTypeCamera,
     /// The saved photos album.
-    UIImagePickerControllerSourceTypeSavedPhotosAlbum,
+    UIImagePickerControllerSourceTypeSavedPhotosAlbum API_DEPRECATED("", ios(2.0, API_TO_BE_DEPRECATED), macCatalyst(13.1, API_TO_BE_DEPRECATED)),
 } API_UNAVAILABLE(tvos, watchos) NS_SWIFT_NAME(UIImagePickerController.SourceType);
 
 /// The quality of video a picker records or an editor writes.
@@ -268,7 +268,7 @@ API_AVAILABLE(ios(6.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 /// Kinds of activity not to offer.
 @property (nullable, nonatomic, copy) NSArray<UIActivityType> *excludedActivityTypes;
 /// Whether one activity may be shown prominently; NO by default.
-@property (nonatomic) BOOL allowsProminentActivity API_AVAILABLE(ios(17.0)) API_UNAVAILABLE(watchos, tvos);
+@property (nonatomic) BOOL allowsProminentActivity API_UNAVAILABLE(watchos, tvos) API_AVAILABLE(ios(15.4), macCatalyst(15.4));
 /// Sections not to show.
 @property (nonatomic) UIActivitySectionTypes excludedActivitySectionTypes API_AVAILABLE(ios(18.0)) API_UNAVAILABLE(watchos, tvos);
 @end
@@ -295,7 +295,7 @@ API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos) API_UNAVAILABLE(tvos) NS_SWIFT
 /// The block that gives metadata about one item.
 @property (nonatomic, strong, nullable) id _Nullable (^perItemMetadataProvider)(NSInteger index, UIActivityItemsConfigurationMetadataKey key);
 /// The block that gives a preview of one item.
-@property (nonatomic, strong, nullable) NSItemProvider * _Nullable (^previewProvider)(NSInteger index, UIActivityItemsConfigurationPreviewIntent intent, CGSize suggestedPreviewSize);
+@property (nonatomic, strong, nullable) NSItemProvider * _Nullable (^previewProvider)(NSInteger index, UIActivityItemsConfigurationPreviewIntent intent, CGSize suggestedSize);
 /// The block that gives the app's own activities.
 @property (nonatomic, strong, nullable) NSArray<UIActivity *> *(^applicationActivitiesProvider)(void);
 /// The item providers of the items.

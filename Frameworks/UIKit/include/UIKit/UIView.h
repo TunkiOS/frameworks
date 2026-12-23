@@ -35,17 +35,17 @@ NS_SWIFT_UI_ACTOR
 @interface UIView : UIResponder <CALayerDelegate>
 
 /// Makes a view with an empty frame.
-- (instancetype)init NS_DESIGNATED_INITIALIZER;
+- (instancetype)init NS_DESIGNATED_INITIALIZER API_AVAILABLE(ios(2.0), macCatalyst(13.1));
 /// Makes a view with a frame in its (future) superview's coordinates.
-- (instancetype)initWithFrame:(CGRect)frame NS_DESIGNATED_INITIALIZER;
+- (instancetype)initWithFrame:(CGRect)frame NS_DESIGNATED_INITIALIZER API_AVAILABLE(ios(2.0), macCatalyst(13.1));
 /// Makes a view from an archive or nib: its geometry, appearance,
 /// subviews, constraints and layout values, under the keys nibs use.
-- (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
+- (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER API_AVAILABLE(ios(2.0), macCatalyst(13.1));
 
 /// The class of the layer that backs a view; subclasses override it.
-@property (class, nonatomic, readonly) Class layerClass;
+@property (class, nonatomic, readonly) Class layerClass API_AVAILABLE(ios(2.0), macCatalyst(13.1));
 /// The layer that holds the view's geometry and appearance.
-@property (nonatomic, readonly, strong) CALayer *layer;
+@property (nonatomic, readonly, strong) CALayer *layer API_AVAILABLE(ios(2.0), macCatalyst(13.1));
 
 // MARK: Geometry
 
@@ -80,9 +80,9 @@ NS_SWIFT_UI_ACTOR
 /// Whether subviews are cut off at the view's bounds.
 @property (nonatomic) BOOL clipsToBounds;
 /// Whether the view takes touches.
-@property (nonatomic, getter=isUserInteractionEnabled) BOOL userInteractionEnabled;
+@property (nonatomic, getter=isUserInteractionEnabled) BOOL userInteractionEnabled API_AVAILABLE(ios(2.0), macCatalyst(13.1));
 /// A number of the app's choosing that finds the view again.
-@property (nonatomic) NSInteger tag;
+@property (nonatomic) NSInteger tag API_AVAILABLE(ios(2.0), macCatalyst(13.1));
 /// The view, or one below it, with the tag; nil if none has it.
 - (nullable __kindof UIView *)viewWithTag:(NSInteger)tag NS_SWIFT_NAME(viewWithTag(_:));
 
@@ -169,18 +169,18 @@ NS_SWIFT_UI_ACTOR
 - (void)drawRect:(CGRect)rect;
 
 /// Draws the view and its subviews, as they would show, scaled into a rectangle of the current context; false if there is nothing to draw into.
-- (BOOL)drawViewHierarchyInRect:(CGRect)rect afterScreenUpdates:(BOOL)afterUpdates;
+- (BOOL)drawViewHierarchyInRect:(CGRect)rect afterScreenUpdates:(BOOL)afterUpdates API_AVAILABLE(ios(7.0), macCatalyst(13.1));
 /// A view that shows an image of this one as it is now, or nil if it cannot be drawn.
-- (nullable UIView *)snapshotViewAfterScreenUpdates:(BOOL)afterUpdates;
+- (nullable UIView *)snapshotViewAfterScreenUpdates:(BOOL)afterUpdates API_AVAILABLE(ios(7.0), macCatalyst(13.1));
 
 // MARK: Gesture recognizers
 
 /// The recognizers watching this view's touches, and the touches of its subviews.
-@property (nullable, nonatomic, copy) NSArray<__kindof UIGestureRecognizer *> *gestureRecognizers;
+@property (nullable, nonatomic, copy) NSArray<__kindof UIGestureRecognizer *> *gestureRecognizers API_AVAILABLE(ios(3.2), macCatalyst(13.1));
 /// Attaches a recognizer, taking it from the view it was on.
-- (void)addGestureRecognizer:(UIGestureRecognizer *)gestureRecognizer;
+- (void)addGestureRecognizer:(UIGestureRecognizer *)gestureRecognizer API_AVAILABLE(ios(3.2), macCatalyst(13.1));
 /// Detaches a recognizer; one that has begun is cancelled.
-- (void)removeGestureRecognizer:(UIGestureRecognizer *)gestureRecognizer;
+- (void)removeGestureRecognizer:(UIGestureRecognizer *)gestureRecognizer API_AVAILABLE(ios(3.2), macCatalyst(13.1));
 
 // MARK: Code that runs layout and display, and the tests
 

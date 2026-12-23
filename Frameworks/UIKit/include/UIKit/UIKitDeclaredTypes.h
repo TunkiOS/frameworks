@@ -12,25 +12,43 @@ typedef void (^UIKitDeclaredBlock)(void);
 
 
 @class CKShareMetadata;
-@class NSArray;
+@class INPerson;
+@class LPLinkMetadata;
+@class NSArray<ObjectType>;
 @class NSAttributedString;
-@class NSDiffableDataSourceSectionSnapshot;
-@class NSDiffableDataSourceSectionTransaction;
-@class NSDiffableDataSourceSnapshot;
-@class NSDiffableDataSourceTransaction;
+@class NSData;
+@class NSDictionary<KeyType, ObjectType>;
+@class NSDiffableDataSourceSectionSnapshot<ItemIdentifierType>;
+@class NSDiffableDataSourceSectionTransaction<SectionIdentifierType, ItemIdentifierType>;
+@class NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType>;
+@class NSDiffableDataSourceTransaction<SectionIdentifierType, ItemIdentifierType>;
+@class NSError;
+@class NSIndexPath;
+@class NSItemProvider;
+@class NSLayoutDimension;
+@class NSLayoutYAxisAnchor;
 @class NSNumber;
 @class NSObject;
-@class NSOrderedCollectionDifference;
+@class NSOrderedCollectionDifference<ObjectType>;
 @class NSString;
 @class NSStringDrawingContext;
 @class NSSymbolContentTransition;
 @class NSSymbolEffect;
 @class NSTextAttachment;
+@class NSTextCheckingResult;
 @class NSURL;
+@class NSUUID;
+@class NSValue;
+@class UIAccessibilityCustomAction;
+@class UIAccessibilityCustomRotor;
 @class UIAccessibilityElement;
+@class UIAccessibilityLocationDescriptor;
+@class UIAction;
+@class UIActivity;
 @class UIActivityIndicatorView;
 @class UIActivityItemProvider;
 @class UIActivityItemsConfiguration;
+@class UIActivityViewController;
 @class UIAlertAction;
 @class UIAlertController;
 @class UIBackgroundConfiguration;
@@ -41,14 +59,25 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UIButton;
 @class UIButtonConfiguration;
 @class UICollectionView;
+@class UICollectionViewDropPlaceholder;
+@class UICollectionViewDropProposal;
 @class UICollectionViewLayoutAttributes;
 @class UIColor;
+@class UIColorPickerViewController;
+@class UIContextMenuConfiguration;
 @class UIContextMenuInteraction;
 @class UIDatePicker;
 @class UIDocument;
+@class UIDragInteraction;
+@class UIDragItem;
+@class UIDragPreviewParameters;
+@class UIDragPreviewTarget;
+@class UIDropInteraction;
 @class UIDropProposal;
 @class UIFocusUpdateContext;
 @class UIFont;
+@class UIFontPickerViewController;
+@class UIGestureRecognizer;
 @class UIImage;
 @class UIImagePickerController;
 @class UIImageView;
@@ -64,7 +93,12 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UINavigationItem;
 @class UIPickerView;
 @class UIPopoverController;
+@class UIPopoverPresentationController;
 @class UIPresentationController;
+@class UIPrintInteractionController;
+@class UIPrintPaper;
+@class UIPrinter;
+@class UIPrinterPickerController;
 @class UIProgressView;
 @class UIResponder;
 @class UISceneConnectionOptions;
@@ -72,10 +106,14 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UISearchBar;
 @class UISearchController;
 @class UISearchSuggestionItem;
+@class UISearchTextField;
+@class UISearchToken;
 @class UISegmentedControl;
 @class UIShadowProperties;
+@class UISheetPresentationController;
 @class UISheetPresentationControllerDetent;
 @class UISlider;
+@class UISwipeActionsConfiguration;
 @class UISwitch;
 @class UISymbolContentTransition;
 @class UISymbolEffectCompletionContext;
@@ -83,21 +121,36 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UITabAccessory;
 @class UITabBar;
 @class UITabBarController;
+@class UITabBarControllerSidebar;
 @class UITabBarItem;
+@class UITabGroup;
+@class UITabSidebarItem;
+@class UITabSidebarItemRequest;
 @class UITableView;
 @class UITableViewCell;
+@class UITableViewDropPlaceholder;
+@class UITableViewDropProposal;
+@class UITargetedDragPreview;
+@class UITargetedPreview;
 @class UITextDropProposal;
 @class UITextField;
 @class UITextFormattingCoordinator;
+@class UITextFormattingViewController;
 @class UITextFormattingViewControllerChangeValue;
 @class UITextItem;
+@class UITextPosition;
+@class UITextRange;
 @class UITextView;
+@class UITraitCollection;
+@class UIVideoEditorController;
 @class UIView;
 @class UIViewController;
 @class UIVisualEffect;
 @class UIWindow;
 @class UIWindowSceneGeometry;
+@class UIWritingToolsCoordinator;
 @class UIWritingToolsCoordinatorAnimationParameters;
+@class UIWritingToolsCoordinatorContext;
 
 @protocol NSCoding;
 @protocol NSCollectionLayoutVisibleItem;
@@ -125,7 +178,9 @@ typedef void (^UIKitDeclaredBlock)(void);
 @protocol UICollectionViewDropPlaceholderContext;
 @protocol UIContentContainer;
 @protocol UIContentSizeCategoryAdjusting;
-@protocol UIDataSourceModelAssociation;
+@protocol UIDragAnimating;
+@protocol UIDragSession;
+@protocol UIDropSession;
 @protocol UIDynamicItem;
 @protocol UIFindInteractionDelegate;
 @protocol UIFocusEnvironment;
@@ -142,7 +197,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @protocol UILetterformAwareAdjusting;
 @protocol UILookToDictateCapable;
 @protocol UINavigationItemRenameDelegate;
-@protocol UIObjectRestoration;
 @protocol UIPickerViewAccessibilityDelegate;
 @protocol UIPopoverControllerDelegate;
 @protocol UIPopoverPresentationControllerDelegate;
@@ -157,7 +211,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @protocol UISheetPresentationControllerDelegate;
 @protocol UISheetPresentationControllerDetentResolutionContext;
 @protocol UISpringLoadedInteractionSupporting;
-@protocol UIStateRestoring;
 @protocol UITabBarControllerSidebarAnimating;
 @protocol UITabBarControllerSidebarDelegate;
 @protocol UITableViewDragDelegate;
@@ -184,7 +237,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @protocol UIViewControllerAnimatedTransitioning;
 @protocol UIViewControllerPreviewing;
 @protocol UIViewControllerPreviewingDelegate;
-@protocol UIViewControllerRestoration;
 @protocol UIViewControllerTransitionCoordinator;
 @protocol UIViewControllerTransitionCoordinatorContext;
 @protocol UIViewControllerTransitioningDelegate;
@@ -194,457 +246,403 @@ typedef void (^UIKitDeclaredBlock)(void);
 #pragma clang diagnostic ignored "-Wnullability-completeness"
 NS_ASSUME_NONNULL_BEGIN
 
-extern NSAttributedStringKey const NSAdaptiveImageGlyphAttributeName;
-extern NSAttributedStringKey const NSAttachmentAttributeName;
-extern NSAttributedStringKey const NSBackgroundColorAttributeName;
-extern NSString *const NSBackgroundColorDocumentAttribute;
-extern NSAttributedStringKey const NSBaselineOffsetAttributeName;
-extern NSString *const NSCocoaVersionDocumentAttribute;
-extern NSString *const NSDefaultAttributesDocumentAttribute;
-extern NSString *const NSDefaultFontExcludedDocumentAttribute;
-extern NSString *const NSDefaultTabIntervalDocumentAttribute;
-extern NSAttributedStringKey const NSExpansionAttributeName;
-extern NSAttributedStringKey const NSFontAttributeName;
-extern NSAttributedStringKey const NSForegroundColorAttributeName;
-extern NSString *const NSHTMLTextDocumentType;
-extern NSString *const NSHyphenationFactorDocumentAttribute;
-extern NSAttributedStringKey const NSKernAttributeName;
-extern NSAttributedStringKey const NSLigatureAttributeName;
-extern NSAttributedStringKey const NSLinkAttributeName;
-extern NSAttributedStringKey const NSObliquenessAttributeName;
-extern NSString *const NSPaperMarginDocumentAttribute;
-extern NSString *const NSPaperSizeDocumentAttribute;
-extern NSAttributedStringKey const NSParagraphStyleAttributeName;
-extern NSString *const NSRTFDTextDocumentType;
-extern NSString *const NSRTFTextDocumentType;
-extern NSString *const NSReadOnlyDocumentAttribute;
-extern NSAttributedStringKey const NSShadowAttributeName;
-extern NSString *const NSSourceTextScalingDocumentAttribute;
-extern NSString *const NSSourceTextScalingDocumentOption;
-extern NSAttributedStringKey const NSStrikethroughColorAttributeName;
-extern NSAttributedStringKey const NSStrikethroughStyleAttributeName;
-extern NSAttributedStringKey const NSStrokeColorAttributeName;
-extern NSAttributedStringKey const NSStrokeWidthAttributeName;
-extern NSAttributedStringKey const NSTabColumnTerminatorsAttributeName;
-extern NSString *const NSTargetTextScalingDocumentOption;
-extern NSAttributedStringKey const NSTextEffectAttributeName;
-extern NSAttributedStringKey const NSTextHighlightColorSchemeAttributeName;
-extern NSString *const NSTextHighlightColorSchemeBlue;
-extern NSString *const NSTextHighlightColorSchemeDefault;
-extern NSString *const NSTextHighlightColorSchemeMint;
-extern NSString *const NSTextHighlightColorSchemeOrange;
-extern NSString *const NSTextHighlightColorSchemePink;
-extern NSString *const NSTextHighlightColorSchemePurple;
-extern NSAttributedStringKey const NSTextHighlightStyleAttributeName;
-extern NSString *const NSTextHighlightStyleDefault;
-extern NSString *const NSTextKit1ListMarkerFormatDocumentOption;
-extern NSString *const NSTextLayoutSectionOrientation;
-extern NSString *const NSTextLayoutSectionRange;
-extern NSString *const NSTextLayoutSectionsAttribute;
-extern NSString *const NSTextScalingDocumentAttribute;
-extern NSString *const NSToolbarPrimarySidebarTrackingSeparatorItemIdentifier;
-extern NSString *const NSToolbarSupplementarySidebarTrackingSeparatorItemIdentifier;
-extern NSAttributedStringKey const NSTrackingAttributeName;
-extern NSAttributedStringKey const NSUnderlineColorAttributeName;
-extern NSAttributedStringKey const NSUnderlineStyleAttributeName;
-extern NSString *const NSUserActivityDocumentURLKey NS_SWIFT_NAME(UIDocument.userActivityURLKey);
-extern NSAttributedStringKey const NSVerticalGlyphFormAttributeName;
-extern NSString *const NSViewModeDocumentAttribute;
-extern NSString *const NSViewSizeDocumentAttribute;
-extern NSString *const NSViewZoomDocumentAttribute;
-extern NSAttributedStringKey const NSWritingDirectionAttributeName;
-extern NSAttributedStringKey const NSWritingToolsExclusionAttributeName;
-extern NSNotificationName const UIAccessibilityAnnouncementDidFinishNotification NS_SWIFT_NAME(UIAccessibility.announcementDidFinishNotification);
-extern NSString *const UIAccessibilityAnnouncementKeyStringValue NS_SWIFT_NAME(UIAccessibility.announcementStringValueUserInfoKey);
-extern NSString *const UIAccessibilityAnnouncementKeyWasSuccessful NS_SWIFT_NAME(UIAccessibility.announcementWasSuccessfulUserInfoKey);
-extern NSString *const UIAccessibilityAssistiveTechnologyKey NS_SWIFT_NAME(UIAccessibility.assistiveTechnologyUserInfoKey);
-extern NSNotificationName const UIAccessibilityAssistiveTouchStatusDidChangeNotification NS_SWIFT_NAME(UIAccessibility.assistiveTouchStatusDidChangeNotification);
-extern NSNotificationName const UIAccessibilityBoldTextStatusDidChangeNotification NS_SWIFT_NAME(UIAccessibility.boldTextStatusDidChangeNotification);
-extern NSNotificationName const UIAccessibilityButtonShapesEnabledStatusDidChangeNotification NS_SWIFT_NAME(UIAccessibility.buttonShapesEnabledStatusDidChangeNotification);
-extern NSNotificationName const UIAccessibilityClosedCaptioningStatusDidChangeNotification NS_SWIFT_NAME(UIAccessibility.closedCaptioningStatusDidChangeNotification);
-extern NSString *const UIAccessibilityCustomActionCategoryEdit NS_SWIFT_NAME(UIAccessibilityCustomAction.editCategory);
-extern NSNotificationName const UIAccessibilityDarkerSystemColorsStatusDidChangeNotification NS_SWIFT_NAME(UIAccessibility.darkerSystemColorsStatusDidChangeNotification);
-extern NSNotificationName const UIAccessibilityElementFocusedNotification NS_SWIFT_NAME(UIAccessibility.elementFocusedNotification);
-extern NSString *const UIAccessibilityFocusedElementKey NS_SWIFT_NAME(UIAccessibility.focusedElementUserInfoKey);
-extern NSNotificationName const UIAccessibilityGrayscaleStatusDidChangeNotification NS_SWIFT_NAME(UIAccessibility.grayscaleStatusDidChangeNotification);
-extern NSNotificationName const UIAccessibilityGuidedAccessStatusDidChangeNotification NS_SWIFT_NAME(UIAccessibility.guidedAccessStatusDidChangeNotification);
-extern NSNotificationName const UIAccessibilityHearingDevicePairedEarDidChangeNotification NS_SWIFT_NAME(UIAccessibility.hearingDevicePairedEarDidChangeNotification);
-extern NSNotificationName const UIAccessibilityInvertColorsStatusDidChangeNotification NS_SWIFT_NAME(UIAccessibility.invertColorsStatusDidChangeNotification);
-extern NSNotificationName const UIAccessibilityMonoAudioStatusDidChangeNotification NS_SWIFT_NAME(UIAccessibility.monoAudioStatusDidChangeNotification);
-extern NSString *const UIAccessibilityNotificationSwitchControlIdentifier;
-extern NSString *const UIAccessibilityNotificationVoiceOverIdentifier;
-extern NSNotificationName const UIAccessibilityOnOffSwitchLabelsDidChangeNotification NS_SWIFT_NAME(UIAccessibility.onOffSwitchLabelsDidChangeNotification);
-extern NSNotificationName const UIAccessibilityPrefersCrossFadeTransitionsStatusDidChangeNotification NS_SWIFT_NAME(UIAccessibility.prefersCrossFadeTransitionsStatusDidChange);
-extern NSString *const UIAccessibilityPriorityDefault;
-extern NSString *const UIAccessibilityPriorityHigh;
-extern NSString *const UIAccessibilityPriorityLow;
-extern NSNotificationName const UIAccessibilityReduceMotionStatusDidChangeNotification NS_SWIFT_NAME(UIAccessibility.reduceMotionStatusDidChangeNotification);
-extern NSNotificationName const UIAccessibilityReduceTransparencyStatusDidChangeNotification NS_SWIFT_NAME(UIAccessibility.reduceTransparencyStatusDidChangeNotification);
-extern NSNotificationName const UIAccessibilityShakeToUndoDidChangeNotification NS_SWIFT_NAME(UIAccessibility.shakeToUndoDidChangeNotification);
-extern NSNotificationName const UIAccessibilityShouldDifferentiateWithoutColorDidChangeNotification NS_SWIFT_NAME(UIAccessibility.differentiateWithoutColorDidChangeNotification);
-extern NSNotificationName const UIAccessibilitySpeakScreenStatusDidChangeNotification NS_SWIFT_NAME(UIAccessibility.speakScreenStatusDidChangeNotification);
-extern NSNotificationName const UIAccessibilitySpeakSelectionStatusDidChangeNotification NS_SWIFT_NAME(UIAccessibility.speakSelectionStatusDidChangeNotification);
-extern NSString *const UIAccessibilitySpeechAttributeAnnouncementPriority;
-extern NSString *const UIAccessibilitySpeechAttributeIPANotation;
-extern NSString *const UIAccessibilitySpeechAttributeLanguage;
-extern NSString *const UIAccessibilitySpeechAttributePitch;
-extern NSString *const UIAccessibilitySpeechAttributePunctuation;
-extern NSString *const UIAccessibilitySpeechAttributeQueueAnnouncement;
-extern NSString *const UIAccessibilitySpeechAttributeSpellOut;
-extern NSNotificationName const UIAccessibilitySwitchControlStatusDidChangeNotification NS_SWIFT_NAME(UIAccessibility.switchControlStatusDidChangeNotification);
-extern NSString *const UIAccessibilityTextAttributeContext;
-extern NSString *const UIAccessibilityTextAttributeCustom;
-extern NSString *const UIAccessibilityTextAttributeHeadingLevel;
-extern NSString *const UIAccessibilityTextualContextConsole;
-extern NSString *const UIAccessibilityTextualContextFileSystem;
-extern NSString *const UIAccessibilityTextualContextMessaging;
-extern NSString *const UIAccessibilityTextualContextNarrative;
-extern NSString *const UIAccessibilityTextualContextSourceCode;
-extern NSString *const UIAccessibilityTextualContextSpreadsheet;
-extern NSString *const UIAccessibilityTextualContextWordProcessing;
-extern NSString *const UIAccessibilityUnfocusedElementKey NS_SWIFT_NAME(UIAccessibility.unfocusedElementUserInfoKey);
-extern NSNotificationName const UIAccessibilityVideoAutoplayStatusDidChangeNotification NS_SWIFT_NAME(UIAccessibility.videoAutoplayStatusDidChangeNotification);
-extern NSString *const UIAccessibilityVoiceOverStatusChanged;
-extern NSNotificationName const UIAccessibilityVoiceOverStatusDidChangeNotification NS_SWIFT_NAME(UIAccessibility.voiceOverStatusDidChangeNotification);
-extern NSString *const UIActionNewFromPasteboard;
-extern NSString *const UIActionPaste;
-extern NSString *const UIActionPasteAndGo;
-extern NSString *const UIActionPasteAndMatchStyle;
-extern NSString *const UIActionPasteAndSearch;
-extern NSString *const UIActivityItemsConfigurationInteractionCopy;
-extern NSString *const UIActivityItemsConfigurationInteractionShare;
-extern NSString *const UIActivityItemsConfigurationMetadataKeyCollaborationModeRestrictions;
-extern NSString *const UIActivityItemsConfigurationMetadataKeyLinkPresentationMetadata;
-extern NSString *const UIActivityItemsConfigurationMetadataKeyMessageBody;
-extern NSString *const UIActivityItemsConfigurationMetadataKeyShareRecipients;
-extern NSString *const UIActivityItemsConfigurationMetadataKeyTitle;
-extern NSString *const UIActivityItemsConfigurationPreviewIntentFullSize;
-extern NSString *const UIActivityItemsConfigurationPreviewIntentThumbnail;
-extern NSString *const UIActivityTypeAddToHomeScreen;
-extern NSString *const UIActivityTypeAddToReadingList;
-extern NSString *const UIActivityTypeAirDrop;
-extern NSString *const UIActivityTypeAssignToContact;
-extern NSString *const UIActivityTypeCollaborationCopyLink;
-extern NSString *const UIActivityTypeCollaborationInviteWithLink;
-extern NSString *const UIActivityTypeCopyToPasteboard;
-extern NSString *const UIActivityTypeMail;
-extern NSString *const UIActivityTypeMarkupAsPDF;
-extern NSString *const UIActivityTypeMessage;
-extern NSString *const UIActivityTypeOpenInIBooks;
-extern NSString *const UIActivityTypePostToFacebook;
-extern NSString *const UIActivityTypePostToFlickr;
-extern NSString *const UIActivityTypePostToTencentWeibo;
-extern NSString *const UIActivityTypePostToTwitter;
-extern NSString *const UIActivityTypePostToVimeo;
-extern NSString *const UIActivityTypePostToWeibo;
-extern NSString *const UIActivityTypePrint;
-extern NSString *const UIActivityTypeSaveToCameraRoll;
-extern NSString *const UIActivityTypeSharePlay;
-extern NSNotificationName const UIApplicationBackgroundRefreshStatusDidChangeNotification NS_SWIFT_NAME(UIApplication.backgroundRefreshStatusDidChangeNotification);
-extern NSNotificationName const UIApplicationDidChangeStatusBarFrameNotification NS_SWIFT_NAME(UIApplication.didChangeStatusBarFrameNotification);
-extern NSNotificationName const UIApplicationDidChangeStatusBarOrientationNotification NS_SWIFT_NAME(UIApplication.didChangeStatusBarOrientationNotification);
-extern NSString *const UIApplicationInvalidInterfaceOrientationException NS_SWIFT_NAME(UIApplication.invalidInterfaceOrientationException);
-extern NSString *const UIApplicationKeyboardExtensionPointIdentifier;
-extern NSString *const UIApplicationLaunchOptionsAnnotationKey;
-extern NSString *const UIApplicationLaunchOptionsBluetoothCentralsKey;
-extern NSString *const UIApplicationLaunchOptionsBluetoothPeripheralsKey;
-extern NSString *const UIApplicationLaunchOptionsCloudKitShareMetadataKey;
-extern NSString *const UIApplicationLaunchOptionsEventAttributionKey;
-extern NSString *const UIApplicationLaunchOptionsLocalNotificationKey;
-extern NSString *const UIApplicationLaunchOptionsLocationKey;
-extern NSString *const UIApplicationLaunchOptionsNewsstandDownloadsKey;
-extern NSString *const UIApplicationLaunchOptionsRemoteNotificationKey;
-extern NSString *const UIApplicationLaunchOptionsShortcutItemKey;
-extern NSString *const UIApplicationLaunchOptionsSourceApplicationKey;
-extern NSString *const UIApplicationLaunchOptionsURLKey;
-extern NSString *const UIApplicationLaunchOptionsUserActivityDictionaryKey;
-extern NSString *const UIApplicationLaunchOptionsUserActivityTypeKey;
-extern NSString *const UIApplicationOpenDefaultApplicationsSettingsURLString NS_SWIFT_NAME(UIApplication.openDefaultApplicationsSettingsURLString);
-extern NSString *const UIApplicationOpenExternalURLOptionsEventAttributionKey;
-extern NSString *const UIApplicationOpenNotificationSettingsURLString;
-extern NSString *const UIApplicationOpenSettingsURLString NS_SWIFT_NAME(UIApplication.openSettingsURLString);
-extern NSString *const UIApplicationOpenURLOptionUniversalLinksOnly NS_SWIFT_NAME(UIApplicationOpenExternalURLOptionsKey.universalLinksOnly);
-extern NSString *const UIApplicationProtectedDataDidBecomeAvailable NS_SWIFT_NAME(UIApplication.protectedDataDidBecomeAvailableNotification);
-extern NSString *const UIApplicationProtectedDataWillBecomeUnavailable NS_SWIFT_NAME(UIApplication.protectedDataWillBecomeUnavailableNotification);
+extern NSAttributedStringKey const NSAdaptiveImageGlyphAttributeName API_AVAILABLE(ios(18.0), macCatalyst(18.0));
+extern NSAttributedStringKey const NSAttachmentAttributeName API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern NSAttributedStringKey const NSBackgroundColorAttributeName API_AVAILABLE(ios(6.0), macCatalyst(13.1));
+extern NSAttributedStringDocumentAttributeKey const NSBackgroundColorDocumentAttribute API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern NSAttributedStringKey const NSBaselineOffsetAttributeName API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern NSAttributedStringDocumentAttributeKey const NSCocoaVersionDocumentAttribute API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+extern NSAttributedStringDocumentAttributeKey const NSDefaultAttributesDocumentAttribute API_AVAILABLE(ios(6.0), macCatalyst(13.1));
+extern NSAttributedStringDocumentAttributeKey const NSDefaultFontExcludedDocumentAttribute API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+extern NSAttributedStringDocumentAttributeKey const NSDefaultTabIntervalDocumentAttribute API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern NSAttributedStringKey const NSExpansionAttributeName API_DEPRECATED("", ios(7.0, API_TO_BE_DEPRECATED), macCatalyst(13.1, API_TO_BE_DEPRECATED));
+extern NSAttributedStringKey const NSFontAttributeName API_AVAILABLE(ios(6.0), macCatalyst(13.1));
+extern NSAttributedStringKey const NSForegroundColorAttributeName API_AVAILABLE(ios(6.0), macCatalyst(13.1));
+extern NSAttributedStringDocumentType const NSHTMLTextDocumentType API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern NSAttributedStringDocumentAttributeKey const NSHyphenationFactorDocumentAttribute API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern NSAttributedStringKey const NSKernAttributeName API_AVAILABLE(ios(6.0), macCatalyst(13.1));
+extern NSAttributedStringKey const NSLigatureAttributeName API_AVAILABLE(ios(6.0), macCatalyst(13.1));
+extern NSAttributedStringKey const NSLinkAttributeName API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern NSAttributedStringKey const NSObliquenessAttributeName API_DEPRECATED("", ios(7.0, API_TO_BE_DEPRECATED), macCatalyst(13.1, API_TO_BE_DEPRECATED));
+extern NSAttributedStringDocumentAttributeKey const NSPaperMarginDocumentAttribute API_AVAILABLE(ios(6.0), macCatalyst(13.1));
+extern NSAttributedStringDocumentAttributeKey const NSPaperSizeDocumentAttribute API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern NSAttributedStringKey const NSParagraphStyleAttributeName API_AVAILABLE(ios(6.0), macCatalyst(13.1));
+extern NSAttributedStringDocumentType const NSRTFDTextDocumentType API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern NSAttributedStringDocumentType const NSRTFTextDocumentType API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern NSAttributedStringDocumentAttributeKey const NSReadOnlyDocumentAttribute API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern NSAttributedStringKey const NSShadowAttributeName API_AVAILABLE(ios(6.0), macCatalyst(13.1));
+extern NSAttributedStringDocumentAttributeKey const NSSourceTextScalingDocumentAttribute API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+extern NSAttributedStringDocumentReadingOptionKey const NSSourceTextScalingDocumentOption API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+extern NSAttributedStringKey const NSStrikethroughColorAttributeName API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern NSAttributedStringKey const NSStrikethroughStyleAttributeName API_AVAILABLE(ios(6.0), macCatalyst(13.1));
+extern NSAttributedStringKey const NSStrokeColorAttributeName API_AVAILABLE(ios(6.0), macCatalyst(13.1));
+extern NSAttributedStringKey const NSStrokeWidthAttributeName API_AVAILABLE(ios(6.0), macCatalyst(13.1));
+extern NSTextTabOptionKey const NSTabColumnTerminatorsAttributeName API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern NSAttributedStringDocumentReadingOptionKey const NSTargetTextScalingDocumentOption API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+extern NSAttributedStringKey const NSTextEffectAttributeName API_AVAILABLE(ios(6.0), macCatalyst(13.1));
+extern NSAttributedStringKey const NSTextHighlightColorSchemeAttributeName API_AVAILABLE(ios(18.0), macCatalyst(18.0));
+extern NSTextHighlightColorScheme const NSTextHighlightColorSchemeBlue API_AVAILABLE(ios(18.0), macCatalyst(18.0));
+extern NSTextHighlightColorScheme const NSTextHighlightColorSchemeDefault API_AVAILABLE(ios(18.0), macCatalyst(18.0));
+extern NSTextHighlightColorScheme const NSTextHighlightColorSchemeMint API_AVAILABLE(ios(18.0), macCatalyst(18.0));
+extern NSTextHighlightColorScheme const NSTextHighlightColorSchemeOrange API_AVAILABLE(ios(18.0), macCatalyst(18.0));
+extern NSTextHighlightColorScheme const NSTextHighlightColorSchemePink API_AVAILABLE(ios(18.0), macCatalyst(18.0));
+extern NSTextHighlightColorScheme const NSTextHighlightColorSchemePurple API_AVAILABLE(ios(18.0), macCatalyst(18.0));
+extern NSAttributedStringKey const NSTextHighlightStyleAttributeName API_AVAILABLE(ios(18.0), macCatalyst(18.0));
+extern NSTextHighlightStyle const NSTextHighlightStyleDefault API_AVAILABLE(ios(18.0), macCatalyst(18.0));
+extern NSAttributedStringDocumentReadingOptionKey const NSTextKit1ListMarkerFormatDocumentOption API_AVAILABLE(ios(18.0), macCatalyst(18.0));
+extern NSTextLayoutSectionKey const NSTextLayoutSectionOrientation API_AVAILABLE(ios(6.0), macCatalyst(13.1));
+extern NSTextLayoutSectionKey const NSTextLayoutSectionRange API_AVAILABLE(ios(6.0), macCatalyst(13.1));
+extern NSAttributedStringDocumentAttributeKey const NSTextLayoutSectionsAttribute API_AVAILABLE(ios(6.0), macCatalyst(13.1));
+extern NSAttributedStringDocumentAttributeKey const NSTextScalingDocumentAttribute API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+extern NSString *const NSToolbarPrimarySidebarTrackingSeparatorItemIdentifier API_AVAILABLE(macCatalyst(14.0));
+extern NSString *const NSToolbarSupplementarySidebarTrackingSeparatorItemIdentifier API_AVAILABLE(macCatalyst(14.0));
+extern NSAttributedStringKey const NSTrackingAttributeName API_AVAILABLE(ios(14.0), macCatalyst(14.0));
+extern NSAttributedStringKey const NSUnderlineColorAttributeName API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern NSAttributedStringKey const NSUnderlineStyleAttributeName API_AVAILABLE(ios(6.0), macCatalyst(13.1));
+extern NSString * const NSUserActivityDocumentURLKey NS_SWIFT_NAME(UIDocument.userActivityURLKey) API_AVAILABLE(ios(8.0), macCatalyst(13.1));
+extern NSAttributedStringKey const NSVerticalGlyphFormAttributeName API_DEPRECATED("", ios(7.0, API_TO_BE_DEPRECATED), macCatalyst(13.1, API_TO_BE_DEPRECATED));
+extern NSAttributedStringDocumentAttributeKey const NSViewModeDocumentAttribute API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern NSAttributedStringDocumentAttributeKey const NSViewSizeDocumentAttribute API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern NSAttributedStringDocumentAttributeKey const NSViewZoomDocumentAttribute API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern NSAttributedStringKey const NSWritingDirectionAttributeName API_AVAILABLE(ios(6.0), macCatalyst(13.1));
+extern NSAttributedStringKey const NSWritingToolsExclusionAttributeName API_AVAILABLE(ios(18.2), macCatalyst(18.2));
+extern NSNotificationName const UIAccessibilityAnnouncementDidFinishNotification NS_SWIFT_NAME(UIAccessibility.announcementDidFinishNotification) API_AVAILABLE(ios(6.0), macCatalyst(13.1));
+extern NSString * const UIAccessibilityAnnouncementKeyStringValue NS_SWIFT_NAME(UIAccessibility.announcementStringValueUserInfoKey) API_AVAILABLE(ios(6.0), macCatalyst(13.1));
+extern NSString * const UIAccessibilityAnnouncementKeyWasSuccessful NS_SWIFT_NAME(UIAccessibility.announcementWasSuccessfulUserInfoKey) API_AVAILABLE(ios(6.0), macCatalyst(13.1));
+extern NSString * const UIAccessibilityAssistiveTechnologyKey NS_SWIFT_NAME(UIAccessibility.assistiveTechnologyUserInfoKey) API_AVAILABLE(ios(9.0), macCatalyst(13.1));
+extern NSNotificationName const UIAccessibilityAssistiveTouchStatusDidChangeNotification NS_SWIFT_NAME(UIAccessibility.assistiveTouchStatusDidChangeNotification) API_AVAILABLE(ios(10.0), macCatalyst(13.1));
+extern NSNotificationName const UIAccessibilityBoldTextStatusDidChangeNotification NS_SWIFT_NAME(UIAccessibility.boldTextStatusDidChangeNotification) API_AVAILABLE(ios(8.0), macCatalyst(13.1));
+extern NSNotificationName const UIAccessibilityButtonShapesEnabledStatusDidChangeNotification NS_SWIFT_NAME(UIAccessibility.buttonShapesEnabledStatusDidChangeNotification) API_DEPRECATED("", ios(14.0, 26.1), macCatalyst(14.0, 26.1));
+extern NSNotificationName const UIAccessibilityClosedCaptioningStatusDidChangeNotification NS_SWIFT_NAME(UIAccessibility.closedCaptioningStatusDidChangeNotification) API_AVAILABLE(ios(5.0), macCatalyst(13.1));
+extern NSString * const UIAccessibilityCustomActionCategoryEdit NS_SWIFT_NAME(UIAccessibilityCustomAction.editCategory) API_AVAILABLE(ios(18.0), macCatalyst(18.0));
+extern NSNotificationName const UIAccessibilityDarkerSystemColorsStatusDidChangeNotification NS_SWIFT_NAME(UIAccessibility.darkerSystemColorsStatusDidChangeNotification) API_AVAILABLE(ios(8.0), macCatalyst(13.1));
+extern NSNotificationName const UIAccessibilityElementFocusedNotification NS_SWIFT_NAME(UIAccessibility.elementFocusedNotification) API_AVAILABLE(ios(9.0), macCatalyst(13.1));
+extern NSString * const UIAccessibilityFocusedElementKey NS_SWIFT_NAME(UIAccessibility.focusedElementUserInfoKey) API_AVAILABLE(ios(9.0), macCatalyst(13.1));
+extern NSNotificationName const UIAccessibilityGrayscaleStatusDidChangeNotification NS_SWIFT_NAME(UIAccessibility.grayscaleStatusDidChangeNotification) API_AVAILABLE(ios(8.0), macCatalyst(13.1));
+extern NSNotificationName const UIAccessibilityGuidedAccessStatusDidChangeNotification NS_SWIFT_NAME(UIAccessibility.guidedAccessStatusDidChangeNotification) API_AVAILABLE(ios(6.0), macCatalyst(13.1));
+extern NSNotificationName const UIAccessibilityHearingDevicePairedEarDidChangeNotification NS_SWIFT_NAME(UIAccessibility.hearingDevicePairedEarDidChangeNotification) API_AVAILABLE(ios(10.0), macCatalyst(13.1));
+extern NSNotificationName const UIAccessibilityInvertColorsStatusDidChangeNotification NS_SWIFT_NAME(UIAccessibility.invertColorsStatusDidChangeNotification) API_AVAILABLE(ios(6.0), macCatalyst(13.1));
+extern NSNotificationName const UIAccessibilityMonoAudioStatusDidChangeNotification NS_SWIFT_NAME(UIAccessibility.monoAudioStatusDidChangeNotification) API_AVAILABLE(ios(5.0), macCatalyst(13.1));
+extern UIAccessibilityAssistiveTechnologyIdentifier const UIAccessibilityNotificationSwitchControlIdentifier API_AVAILABLE(ios(8.0), macCatalyst(13.1));
+extern UIAccessibilityAssistiveTechnologyIdentifier const UIAccessibilityNotificationVoiceOverIdentifier API_AVAILABLE(ios(9.0), macCatalyst(13.1));
+extern NSNotificationName const UIAccessibilityOnOffSwitchLabelsDidChangeNotification NS_SWIFT_NAME(UIAccessibility.onOffSwitchLabelsDidChangeNotification) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+extern NSNotificationName const UIAccessibilityPrefersCrossFadeTransitionsStatusDidChangeNotification NS_SWIFT_NAME(UIAccessibility.prefersCrossFadeTransitionsStatusDidChange) API_AVAILABLE(ios(14.0), macCatalyst(14.0));
+extern UIAccessibilityPriority const UIAccessibilityPriorityDefault API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+extern UIAccessibilityPriority const UIAccessibilityPriorityHigh API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+extern UIAccessibilityPriority const UIAccessibilityPriorityLow API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+extern NSNotificationName const UIAccessibilityReduceMotionStatusDidChangeNotification NS_SWIFT_NAME(UIAccessibility.reduceMotionStatusDidChangeNotification) API_AVAILABLE(ios(8.0), macCatalyst(13.1));
+extern NSNotificationName const UIAccessibilityReduceTransparencyStatusDidChangeNotification NS_SWIFT_NAME(UIAccessibility.reduceTransparencyStatusDidChangeNotification) API_AVAILABLE(ios(8.0), macCatalyst(13.1));
+extern NSNotificationName const UIAccessibilityShakeToUndoDidChangeNotification NS_SWIFT_NAME(UIAccessibility.shakeToUndoDidChangeNotification) API_AVAILABLE(ios(9.0), macCatalyst(13.1));
+extern NSNotificationName const UIAccessibilityShouldDifferentiateWithoutColorDidChangeNotification NS_SWIFT_NAME(UIAccessibility.differentiateWithoutColorDidChangeNotification) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+extern NSNotificationName const UIAccessibilitySpeakScreenStatusDidChangeNotification NS_SWIFT_NAME(UIAccessibility.speakScreenStatusDidChangeNotification) API_AVAILABLE(ios(8.0), macCatalyst(13.1));
+extern NSNotificationName const UIAccessibilitySpeakSelectionStatusDidChangeNotification NS_SWIFT_NAME(UIAccessibility.speakSelectionStatusDidChangeNotification) API_AVAILABLE(ios(8.0), macCatalyst(13.1));
+extern NSAttributedStringKey const UIAccessibilitySpeechAttributeAnnouncementPriority API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+extern NSAttributedStringKey const UIAccessibilitySpeechAttributeIPANotation API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+extern NSAttributedStringKey const UIAccessibilitySpeechAttributeLanguage API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern NSAttributedStringKey const UIAccessibilitySpeechAttributePitch API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern NSAttributedStringKey const UIAccessibilitySpeechAttributePunctuation API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern NSAttributedStringKey const UIAccessibilitySpeechAttributeQueueAnnouncement API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+extern NSAttributedStringKey const UIAccessibilitySpeechAttributeSpellOut API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+extern NSNotificationName const UIAccessibilitySwitchControlStatusDidChangeNotification NS_SWIFT_NAME(UIAccessibility.switchControlStatusDidChangeNotification) API_AVAILABLE(ios(8.0), macCatalyst(13.1));
+extern NSAttributedStringKey const UIAccessibilityTextAttributeContext API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+extern NSAttributedStringKey const UIAccessibilityTextAttributeCustom API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+extern NSAttributedStringKey const UIAccessibilityTextAttributeHeadingLevel API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+extern UIAccessibilityTextualContext const UIAccessibilityTextualContextConsole API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+extern UIAccessibilityTextualContext const UIAccessibilityTextualContextFileSystem API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+extern UIAccessibilityTextualContext const UIAccessibilityTextualContextMessaging API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+extern UIAccessibilityTextualContext const UIAccessibilityTextualContextNarrative API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+extern UIAccessibilityTextualContext const UIAccessibilityTextualContextSourceCode API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+extern UIAccessibilityTextualContext const UIAccessibilityTextualContextSpreadsheet API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+extern UIAccessibilityTextualContext const UIAccessibilityTextualContextWordProcessing API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+extern NSString * const UIAccessibilityUnfocusedElementKey NS_SWIFT_NAME(UIAccessibility.unfocusedElementUserInfoKey) API_AVAILABLE(ios(9.0), macCatalyst(13.1));
+extern NSNotificationName const UIAccessibilityVideoAutoplayStatusDidChangeNotification NS_SWIFT_NAME(UIAccessibility.videoAutoplayStatusDidChangeNotification) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+extern NSString * const UIAccessibilityVoiceOverStatusChanged API_DEPRECATED("", ios(4.0, 11.0), macCatalyst(13.1, 13.1));
+extern NSNotificationName const UIAccessibilityVoiceOverStatusDidChangeNotification NS_SWIFT_NAME(UIAccessibility.voiceOverStatusDidChangeNotification) API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+extern UIActionIdentifier const UIActionNewFromPasteboard API_AVAILABLE(ios(26.0), macCatalyst(26.0));
+extern UIActionIdentifier const UIActionPaste API_AVAILABLE(ios(15.0), macCatalyst(15.0));
+extern UIActionIdentifier const UIActionPasteAndGo API_AVAILABLE(ios(15.0), macCatalyst(15.0));
+extern UIActionIdentifier const UIActionPasteAndMatchStyle API_AVAILABLE(ios(15.0), macCatalyst(15.0));
+extern UIActionIdentifier const UIActionPasteAndSearch API_AVAILABLE(ios(15.0), macCatalyst(15.0));
+extern UIActivityItemsConfigurationInteraction const UIActivityItemsConfigurationInteractionCopy API_AVAILABLE(ios(16.4), macCatalyst(16.4));
+extern UIActivityItemsConfigurationInteraction const UIActivityItemsConfigurationInteractionShare API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+extern UIActivityItemsConfigurationMetadataKey const UIActivityItemsConfigurationMetadataKeyCollaborationModeRestrictions API_AVAILABLE(ios(18.0), macCatalyst(18.0));
+extern UIActivityItemsConfigurationMetadataKey const UIActivityItemsConfigurationMetadataKeyLinkPresentationMetadata API_AVAILABLE(ios(15.0), macCatalyst(15.0));
+extern UIActivityItemsConfigurationMetadataKey const UIActivityItemsConfigurationMetadataKeyMessageBody API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+extern UIActivityItemsConfigurationMetadataKey const UIActivityItemsConfigurationMetadataKeyShareRecipients API_AVAILABLE(ios(18.0), macCatalyst(18.0));
+extern UIActivityItemsConfigurationMetadataKey const UIActivityItemsConfigurationMetadataKeyTitle API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+extern UIActivityItemsConfigurationPreviewIntent const UIActivityItemsConfigurationPreviewIntentFullSize API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+extern UIActivityItemsConfigurationPreviewIntent const UIActivityItemsConfigurationPreviewIntentThumbnail API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+extern UIActivityType const UIActivityTypeAddToHomeScreen API_AVAILABLE(ios(16.4), macCatalyst(16.4));
+extern UIActivityType const UIActivityTypeAddToReadingList API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern UIActivityType const UIActivityTypeAirDrop API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern UIActivityType const UIActivityTypeAssignToContact API_AVAILABLE(ios(6.0), macCatalyst(13.1));
+extern UIActivityType const UIActivityTypeCollaborationCopyLink API_AVAILABLE(ios(16.0), macCatalyst(16.0));
+extern UIActivityType const UIActivityTypeCollaborationInviteWithLink API_AVAILABLE(ios(16.0), macCatalyst(16.0));
+extern UIActivityType const UIActivityTypeCopyToPasteboard API_AVAILABLE(ios(6.0), macCatalyst(13.1));
+extern UIActivityType const UIActivityTypeMail API_AVAILABLE(ios(6.0), macCatalyst(13.1));
+extern UIActivityType const UIActivityTypeMarkupAsPDF API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+extern UIActivityType const UIActivityTypeMessage API_AVAILABLE(ios(6.0), macCatalyst(13.1));
+extern UIActivityType const UIActivityTypeOpenInIBooks API_AVAILABLE(ios(9.0), macCatalyst(13.1));
+extern UIActivityType const UIActivityTypePostToFacebook API_AVAILABLE(ios(6.0), macCatalyst(13.1));
+extern UIActivityType const UIActivityTypePostToFlickr API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern UIActivityType const UIActivityTypePostToTencentWeibo API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern UIActivityType const UIActivityTypePostToTwitter API_AVAILABLE(ios(6.0), macCatalyst(13.1));
+extern UIActivityType const UIActivityTypePostToVimeo API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern UIActivityType const UIActivityTypePostToWeibo API_AVAILABLE(ios(6.0), macCatalyst(13.1));
+extern UIActivityType const UIActivityTypePrint API_AVAILABLE(ios(6.0), macCatalyst(13.1));
+extern UIActivityType const UIActivityTypeSaveToCameraRoll API_AVAILABLE(ios(6.0), macCatalyst(13.1));
+extern UIActivityType const UIActivityTypeSharePlay API_AVAILABLE(ios(15.4), macCatalyst(15.4));
+extern NSNotificationName const UIApplicationBackgroundRefreshStatusDidChangeNotification NS_SWIFT_NAME(UIApplication.backgroundRefreshStatusDidChangeNotification) API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern NSNotificationName const UIApplicationDidChangeStatusBarFrameNotification NS_SWIFT_NAME(UIApplication.didChangeStatusBarFrameNotification) API_DEPRECATED("", ios(2.0, 13.0), macCatalyst(13.1, 13.1));
+extern NSNotificationName const UIApplicationDidChangeStatusBarOrientationNotification NS_SWIFT_NAME(UIApplication.didChangeStatusBarOrientationNotification) API_DEPRECATED("", ios(2.0, 13.0), macCatalyst(13.1, 13.1));
+extern NSExceptionName const UIApplicationInvalidInterfaceOrientationException NS_SWIFT_NAME(UIApplication.invalidInterfaceOrientationException) API_AVAILABLE(ios(6.0), macCatalyst(13.1));
+extern UIApplicationExtensionPointIdentifier const UIApplicationKeyboardExtensionPointIdentifier API_AVAILABLE(ios(8.0), macCatalyst(13.1));
+extern UIApplicationLaunchOptionsKey const UIApplicationLaunchOptionsAnnotationKey API_DEPRECATED("", ios(3.2, 16.0), macCatalyst(13.1, 16.0));
+extern UIApplicationLaunchOptionsKey const UIApplicationLaunchOptionsBluetoothCentralsKey API_DEPRECATED("", ios(7.0, 26.0), macCatalyst(13.1, 26.0));
+extern UIApplicationLaunchOptionsKey const UIApplicationLaunchOptionsBluetoothPeripheralsKey API_DEPRECATED("", ios(7.0, 26.0), macCatalyst(13.1, 26.0));
+extern UIApplicationLaunchOptionsKey const UIApplicationLaunchOptionsCloudKitShareMetadataKey API_DEPRECATED("", ios(10.0, 26.0), macCatalyst(13.1, 26.0));
+extern UIApplicationLaunchOptionsKey const UIApplicationLaunchOptionsEventAttributionKey API_DEPRECATED("", ios(14.5, 26.0), macCatalyst(14.5, 26.0));
+extern UIApplicationLaunchOptionsKey const UIApplicationLaunchOptionsLocalNotificationKey API_DEPRECATED("", ios(4.0, 10.0), macCatalyst(13.1, 13.1));
+extern UIApplicationLaunchOptionsKey const UIApplicationLaunchOptionsLocationKey API_DEPRECATED("", ios(4.0, 26.0), macCatalyst(13.1, 26.0));
+extern UIApplicationLaunchOptionsKey const UIApplicationLaunchOptionsNewsstandDownloadsKey API_DEPRECATED("", ios(5.0, 26.0), macCatalyst(13.1, 26.0));
+extern UIApplicationLaunchOptionsKey const UIApplicationLaunchOptionsRemoteNotificationKey API_DEPRECATED("", ios(3.0, 26.0), macCatalyst(13.1, 26.0));
+extern UIApplicationLaunchOptionsKey const UIApplicationLaunchOptionsShortcutItemKey API_DEPRECATED("", ios(3.0, 26.0), macCatalyst(13.1, 26.0));
+extern UIApplicationLaunchOptionsKey const UIApplicationLaunchOptionsSourceApplicationKey API_DEPRECATED("", ios(3.0, 26.0), macCatalyst(13.1, 26.0));
+extern UIApplicationLaunchOptionsKey const UIApplicationLaunchOptionsURLKey API_DEPRECATED("", ios(3.0, 26.0), macCatalyst(13.1, 26.0));
+extern UIApplicationLaunchOptionsKey const UIApplicationLaunchOptionsUserActivityDictionaryKey API_DEPRECATED("", ios(8.0, 26.0), macCatalyst(13.1, 26.0));
+extern UIApplicationLaunchOptionsKey const UIApplicationLaunchOptionsUserActivityTypeKey API_DEPRECATED("", ios(8.0, 26.0), macCatalyst(13.1, 26.0));
+extern NSString * const UIApplicationOpenDefaultApplicationsSettingsURLString NS_SWIFT_NAME(UIApplication.openDefaultApplicationsSettingsURLString) API_AVAILABLE(ios(18.3), macCatalyst(18.3));
+extern UIApplicationOpenExternalURLOptionsKey const UIApplicationOpenExternalURLOptionsEventAttributionKey API_AVAILABLE(ios(14.5), macCatalyst(14.5));
+extern NSString * const UIApplicationOpenNotificationSettingsURLString API_AVAILABLE(ios(15.4), macCatalyst(15.4));
+extern NSString * const UIApplicationOpenSettingsURLString NS_SWIFT_NAME(UIApplication.openSettingsURLString) API_AVAILABLE(ios(8.0), macCatalyst(13.1));
+extern UIApplicationOpenExternalURLOptionsKey const UIApplicationOpenURLOptionUniversalLinksOnly NS_SWIFT_NAME(UIApplicationOpenExternalURLOptionsKey.universalLinksOnly) API_AVAILABLE(ios(10.0), macCatalyst(13.1));
+extern NSNotificationName const UIApplicationProtectedDataDidBecomeAvailable NS_SWIFT_NAME(UIApplication.protectedDataDidBecomeAvailableNotification) API_AVAILABLE(ios(4.0), macCatalyst(13.1));
+extern NSNotificationName const UIApplicationProtectedDataWillBecomeUnavailable NS_SWIFT_NAME(UIApplication.protectedDataWillBecomeUnavailableNotification) API_AVAILABLE(ios(4.0), macCatalyst(13.1));
 extern NSNotificationName const UIApplicationSignificantTimeChangeNotification NS_SWIFT_NAME(UIApplication.significantTimeChangeNotification);
-extern NSString *const UIApplicationStateRestorationBundleVersionKey NS_SWIFT_NAME(UIApplication.stateRestorationBundleVersionKey);
-extern NSString *const UIApplicationStateRestorationSystemVersionKey NS_SWIFT_NAME(UIApplication.stateRestorationSystemVersionKey);
-extern NSString *const UIApplicationStateRestorationTimestampKey NS_SWIFT_NAME(UIApplication.stateRestorationTimestampKey);
-extern NSString *const UIApplicationStateRestorationUserInterfaceIdiomKey NS_SWIFT_NAME(UIApplication.stateRestorationUserInterfaceIdiomKey);
-extern NSString *const UIApplicationStatusBarFrameUserInfoKey NS_SWIFT_NAME(UIApplication.statusBarFrameUserInfoKey);
-extern NSString *const UIApplicationStatusBarOrientationUserInfoKey NS_SWIFT_NAME(UIApplication.statusBarOrientationUserInfoKey);
-extern NSNotificationName const UIApplicationSystemPrefersReducedResourceUsageDidChangeNotification NS_SWIFT_NAME(UIApplication.systemPrefersReducedResourceUsageDidChangeNotification);
-extern NSNotificationName const UIApplicationUserDidTakeScreenshotNotification NS_SWIFT_NAME(UIApplication.userDidTakeScreenshotNotification);
-extern NSNotificationName const UIApplicationWillChangeStatusBarFrameNotification NS_SWIFT_NAME(UIApplication.willChangeStatusBarFrameNotification);
-extern NSNotificationName const UIApplicationWillChangeStatusBarOrientationNotification NS_SWIFT_NAME(UIApplication.willChangeStatusBarOrientationNotification);
-extern const CGFloat UICellAccessoryStandardDimension NS_REFINED_FOR_SWIFT;
-extern NSNotificationName const UIContentSizeCategoryDidChangeNotification NS_SWIFT_NAME(UIContentSizeCategory.didChangeNotification);
-extern NSString *const UIContentSizeCategoryNewValueKey NS_SWIFT_NAME(UIContentSizeCategory.newValueUserInfoKey);
-extern NSNotificationName const UIDocumentDidMoveToWritableLocationNotification NS_SWIFT_NAME(UIDocument.didMoveToWritableLocationNotification);
-extern NSString *const UIDocumentDidMoveToWritableLocationOldURLKey NS_SWIFT_NAME(UIDocument.didMoveToWritableLocationOldURLKey);
-extern NSNotificationName const UIDocumentStateChangedNotification NS_SWIFT_NAME(UIDocument.stateChangedNotification);
-extern NSNotificationName const UIFocusDidUpdateNotification NS_SWIFT_NAME(UIFocusSystem.didUpdateNotification);
-extern NSNotificationName const UIFocusMovementDidFailNotification NS_SWIFT_NAME(UIFocusSystem.movementDidFailNotification);
-extern NSString *const UIFocusUpdateAnimationCoordinatorKey NS_SWIFT_NAME(UIFocusSystem.animationCoordinatorUserInfoKey);
-extern NSString *const UIFocusUpdateContextKey NS_SWIFT_NAME(UIFocusSystem.focusUpdateContextUserInfoKey);
-extern NSString *const UIFontDescriptorCascadeListAttribute;
-extern NSString *const UIFontDescriptorCharacterSetAttribute;
-extern NSString *const UIFontDescriptorFaceAttribute;
-extern NSString *const UIFontDescriptorFamilyAttribute;
-extern NSString *const UIFontDescriptorFeatureSettingsAttribute;
-extern NSString *const UIFontDescriptorFixedAdvanceAttribute;
-extern NSString *const UIFontDescriptorMatrixAttribute;
-extern NSString *const UIFontDescriptorNameAttribute;
-extern NSString *const UIFontDescriptorSizeAttribute;
-extern NSString *const UIFontDescriptorSystemDesignDefault;
-extern NSString *const UIFontDescriptorSystemDesignMonospaced;
-extern NSString *const UIFontDescriptorSystemDesignRounded;
-extern NSString *const UIFontDescriptorSystemDesignSerif;
-extern NSString *const UIFontDescriptorTextStyleAttribute;
-extern NSString *const UIFontDescriptorTraitsAttribute;
-extern NSString *const UIFontDescriptorVisibleNameAttribute;
-extern NSString *const UIFontFeatureSelectorIdentifierKey;
-extern NSString *const UIFontFeatureTypeIdentifierKey;
-extern NSString *const UIFontSlantTrait;
-extern NSString *const UIFontSymbolicTrait;
-extern const UIFontWeight UIFontWeightBlack;
-extern const UIFontWeight UIFontWeightBold;
-extern const UIFontWeight UIFontWeightHeavy;
-extern const UIFontWeight UIFontWeightLight;
-extern const UIFontWeight UIFontWeightMedium;
-extern const UIFontWeight UIFontWeightRegular;
-extern const UIFontWeight UIFontWeightSemibold;
-extern const UIFontWeight UIFontWeightThin;
-extern NSString *const UIFontWeightTrait;
-extern const UIFontWeight UIFontWeightUltraLight;
-extern const CGFloat UIFontWidthCompressed;
-extern const CGFloat UIFontWidthCondensed;
-extern const CGFloat UIFontWidthExpanded;
-extern const CGFloat UIFontWidthStandard;
-extern NSString *const UIFontWidthTrait;
-extern NSString *const UIGuidedAccessErrorDomain NS_SWIFT_NAME(UIAccessibility.guidedAccessErrorDomain);
-extern NSString *const UIImagePickerControllerCropRect;
-extern NSString *const UIImagePickerControllerEditedImage;
-extern NSString *const UIImagePickerControllerImageURL;
-extern NSString *const UIImagePickerControllerLivePhoto;
-extern NSString *const UIImagePickerControllerMediaMetadata;
-extern NSString *const UIImagePickerControllerMediaType;
-extern NSString *const UIImagePickerControllerMediaURL;
-extern NSString *const UIImagePickerControllerOriginalImage;
-extern NSString *const UIImagePickerControllerPHAsset;
-extern NSString *const UIImagePickerControllerReferenceURL;
-extern NSString *const UIKeyInputDelete NS_SWIFT_NAME(UIKeyCommand.inputDelete);
-extern NSString *const UIKeyInputDownArrow NS_SWIFT_NAME(UIKeyCommand.inputDownArrow);
-extern NSString *const UIKeyInputEnd NS_SWIFT_NAME(UIKeyCommand.inputEnd);
-extern NSString *const UIKeyInputEscape NS_SWIFT_NAME(UIKeyCommand.inputEscape);
-extern NSString *const UIKeyInputF1 NS_SWIFT_NAME(UIKeyCommand.f1);
-extern NSString *const UIKeyInputF10 NS_SWIFT_NAME(UIKeyCommand.f10);
-extern NSString *const UIKeyInputF11 NS_SWIFT_NAME(UIKeyCommand.f11);
-extern NSString *const UIKeyInputF12 NS_SWIFT_NAME(UIKeyCommand.f12);
-extern NSString *const UIKeyInputF2 NS_SWIFT_NAME(UIKeyCommand.f2);
-extern NSString *const UIKeyInputF3 NS_SWIFT_NAME(UIKeyCommand.f3);
-extern NSString *const UIKeyInputF4 NS_SWIFT_NAME(UIKeyCommand.f4);
-extern NSString *const UIKeyInputF5 NS_SWIFT_NAME(UIKeyCommand.f5);
-extern NSString *const UIKeyInputF6 NS_SWIFT_NAME(UIKeyCommand.f6);
-extern NSString *const UIKeyInputF7 NS_SWIFT_NAME(UIKeyCommand.f7);
-extern NSString *const UIKeyInputF8 NS_SWIFT_NAME(UIKeyCommand.f8);
-extern NSString *const UIKeyInputF9 NS_SWIFT_NAME(UIKeyCommand.f9);
-extern NSString *const UIKeyInputHome NS_SWIFT_NAME(UIKeyCommand.inputHome);
-extern NSString *const UIKeyInputLeftArrow NS_SWIFT_NAME(UIKeyCommand.inputLeftArrow);
-extern NSString *const UIKeyInputPageDown NS_SWIFT_NAME(UIKeyCommand.inputPageDown);
-extern NSString *const UIKeyInputPageUp NS_SWIFT_NAME(UIKeyCommand.inputPageUp);
-extern NSString *const UIKeyInputRightArrow NS_SWIFT_NAME(UIKeyCommand.inputRightArrow);
-extern NSString *const UIKeyInputUpArrow NS_SWIFT_NAME(UIKeyCommand.inputUpArrow);
-extern NSString *const UIKeyboardAnimationCurveUserInfoKey NS_SWIFT_NAME(UIResponder.keyboardAnimationCurveUserInfoKey);
-extern NSString *const UIKeyboardAnimationDurationUserInfoKey NS_SWIFT_NAME(UIResponder.keyboardAnimationDurationUserInfoKey);
-extern NSString *const UIKeyboardBoundsUserInfoKey;
-extern NSString *const UIKeyboardCenterBeginUserInfoKey;
-extern NSString *const UIKeyboardCenterEndUserInfoKey;
-extern NSNotificationName const UIKeyboardDidChangeFrameNotification NS_SWIFT_NAME(UIResponder.keyboardDidChangeFrameNotification);
+extern NSString * const UIApplicationStatusBarFrameUserInfoKey NS_SWIFT_NAME(UIApplication.statusBarFrameUserInfoKey) API_DEPRECATED("", ios(2.0, 13.0), macCatalyst(13.1, 13.1));
+extern NSString * const UIApplicationStatusBarOrientationUserInfoKey NS_SWIFT_NAME(UIApplication.statusBarOrientationUserInfoKey) API_DEPRECATED("", ios(2.0, 13.0), macCatalyst(13.1, 13.1));
+extern NSNotificationName const UIApplicationSystemPrefersReducedResourceUsageDidChangeNotification NS_SWIFT_NAME(UIApplication.systemPrefersReducedResourceUsageDidChangeNotification) API_AVAILABLE(ios(27.0), macCatalyst(27.0));
+extern NSNotificationName const UIApplicationUserDidTakeScreenshotNotification NS_SWIFT_NAME(UIApplication.userDidTakeScreenshotNotification) API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern NSNotificationName const UIApplicationWillChangeStatusBarFrameNotification NS_SWIFT_NAME(UIApplication.willChangeStatusBarFrameNotification) API_DEPRECATED("", ios(2.0, 13.0), macCatalyst(13.1, 13.1));
+extern NSNotificationName const UIApplicationWillChangeStatusBarOrientationNotification NS_SWIFT_NAME(UIApplication.willChangeStatusBarOrientationNotification) API_DEPRECATED("", ios(2.0, 13.0), macCatalyst(13.1, 13.1));
+extern const CGFloat UICellAccessoryStandardDimension NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(14.0), macCatalyst(14.0));
+extern NSNotificationName const UIContentSizeCategoryDidChangeNotification NS_SWIFT_NAME(UIContentSizeCategory.didChangeNotification) API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern NSString * const UIContentSizeCategoryNewValueKey NS_SWIFT_NAME(UIContentSizeCategory.newValueUserInfoKey) API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern NSNotificationName const UIDocumentDidMoveToWritableLocationNotification NS_SWIFT_NAME(UIDocument.didMoveToWritableLocationNotification) API_AVAILABLE(ios(26.0), macCatalyst(26.0));
+extern NSString * const UIDocumentDidMoveToWritableLocationOldURLKey NS_SWIFT_NAME(UIDocument.didMoveToWritableLocationOldURLKey) API_AVAILABLE(ios(26.0), macCatalyst(26.0));
+extern NSNotificationName const UIDocumentStateChangedNotification NS_SWIFT_NAME(UIDocument.stateChangedNotification) API_AVAILABLE(ios(5.0), macCatalyst(13.1));
+extern NSNotificationName const UIFocusDidUpdateNotification NS_SWIFT_NAME(UIFocusSystem.didUpdateNotification) API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+extern NSNotificationName const UIFocusMovementDidFailNotification NS_SWIFT_NAME(UIFocusSystem.movementDidFailNotification) API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+extern NSString * const UIFocusUpdateAnimationCoordinatorKey NS_SWIFT_NAME(UIFocusSystem.animationCoordinatorUserInfoKey) API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+extern NSString * const UIFocusUpdateContextKey NS_SWIFT_NAME(UIFocusSystem.focusUpdateContextUserInfoKey) API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+extern UIFontDescriptorAttributeName const UIFontDescriptorCascadeListAttribute API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern UIFontDescriptorAttributeName const UIFontDescriptorCharacterSetAttribute API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern UIFontDescriptorAttributeName const UIFontDescriptorFaceAttribute API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern UIFontDescriptorAttributeName const UIFontDescriptorFamilyAttribute API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern UIFontDescriptorAttributeName const UIFontDescriptorFeatureSettingsAttribute API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern UIFontDescriptorAttributeName const UIFontDescriptorFixedAdvanceAttribute API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern UIFontDescriptorAttributeName const UIFontDescriptorMatrixAttribute API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern UIFontDescriptorAttributeName const UIFontDescriptorNameAttribute API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern UIFontDescriptorAttributeName const UIFontDescriptorSizeAttribute API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern UIFontDescriptorSystemDesign const UIFontDescriptorSystemDesignDefault API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+extern UIFontDescriptorSystemDesign const UIFontDescriptorSystemDesignMonospaced API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+extern UIFontDescriptorSystemDesign const UIFontDescriptorSystemDesignRounded API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+extern UIFontDescriptorSystemDesign const UIFontDescriptorSystemDesignSerif API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+extern UIFontDescriptorAttributeName const UIFontDescriptorTextStyleAttribute API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern UIFontDescriptorAttributeName const UIFontDescriptorTraitsAttribute API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern UIFontDescriptorAttributeName const UIFontDescriptorVisibleNameAttribute API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern UIFontDescriptorFeatureKey const UIFontFeatureSelectorIdentifierKey API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern UIFontDescriptorFeatureKey const UIFontFeatureTypeIdentifierKey API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern UIFontDescriptorTraitKey const UIFontSlantTrait API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern UIFontDescriptorTraitKey const UIFontSymbolicTrait API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern const UIFontWeight UIFontWeightBlack API_AVAILABLE(ios(8.2), macCatalyst(13.1));
+extern const UIFontWeight UIFontWeightBold API_AVAILABLE(ios(8.2), macCatalyst(13.1));
+extern const UIFontWeight UIFontWeightHeavy API_AVAILABLE(ios(8.2), macCatalyst(13.1));
+extern const UIFontWeight UIFontWeightLight API_AVAILABLE(ios(8.2), macCatalyst(13.1));
+extern const UIFontWeight UIFontWeightMedium API_AVAILABLE(ios(8.2), macCatalyst(13.1));
+extern const UIFontWeight UIFontWeightRegular API_AVAILABLE(ios(8.2), macCatalyst(13.1));
+extern const UIFontWeight UIFontWeightSemibold API_AVAILABLE(ios(8.2), macCatalyst(13.1));
+extern const UIFontWeight UIFontWeightThin API_AVAILABLE(ios(8.2), macCatalyst(13.1));
+extern UIFontDescriptorTraitKey const UIFontWeightTrait API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern const UIFontWeight UIFontWeightUltraLight API_AVAILABLE(ios(8.2), macCatalyst(13.1));
+extern const UIFontWidth UIFontWidthCompressed API_AVAILABLE(ios(16.0), macCatalyst(16.0));
+extern const UIFontWidth UIFontWidthCondensed API_AVAILABLE(ios(16.0), macCatalyst(16.0));
+extern const UIFontWidth UIFontWidthExpanded API_AVAILABLE(ios(16.0), macCatalyst(16.0));
+extern const UIFontWidth UIFontWidthStandard API_AVAILABLE(ios(16.0), macCatalyst(16.0));
+extern UIFontDescriptorTraitKey const UIFontWidthTrait API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern NSErrorDomain const UIGuidedAccessErrorDomain NS_SWIFT_NAME(UIAccessibility.guidedAccessErrorDomain) API_AVAILABLE(ios(12.2), macCatalyst(13.1));
+extern UIImagePickerControllerInfoKey const UIImagePickerControllerCropRect;
+extern UIImagePickerControllerInfoKey const UIImagePickerControllerEditedImage;
+extern UIImagePickerControllerInfoKey const UIImagePickerControllerImageURL API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+extern UIImagePickerControllerInfoKey const UIImagePickerControllerLivePhoto API_AVAILABLE(ios(9.1), macCatalyst(13.1));
+extern UIImagePickerControllerInfoKey const UIImagePickerControllerMediaMetadata API_AVAILABLE(ios(4.1), macCatalyst(13.1));
+extern UIImagePickerControllerInfoKey const UIImagePickerControllerMediaType;
+extern UIImagePickerControllerInfoKey const UIImagePickerControllerMediaURL;
+extern UIImagePickerControllerInfoKey const UIImagePickerControllerOriginalImage;
+extern UIImagePickerControllerInfoKey const UIImagePickerControllerPHAsset API_DEPRECATED("", ios(11.0, API_TO_BE_DEPRECATED), macCatalyst(13.1, API_TO_BE_DEPRECATED));
+extern UIImagePickerControllerInfoKey const UIImagePickerControllerReferenceURL API_DEPRECATED("", ios(4.1, 11.0), macCatalyst(13.1, 13.1));
+extern NSString * const UIKeyInputDelete NS_SWIFT_NAME(UIKeyCommand.inputDelete) API_AVAILABLE(ios(15.0), macCatalyst(15.0));
+extern NSString * const UIKeyInputDownArrow NS_SWIFT_NAME(UIKeyCommand.inputDownArrow) API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern NSString * const UIKeyInputEnd NS_SWIFT_NAME(UIKeyCommand.inputEnd) API_AVAILABLE(ios(13.4), macCatalyst(13.4));
+extern NSString * const UIKeyInputEscape NS_SWIFT_NAME(UIKeyCommand.inputEscape) API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern NSString * const UIKeyInputF1 NS_SWIFT_NAME(UIKeyCommand.f1) API_AVAILABLE(ios(13.4), macCatalyst(13.4));
+extern NSString * const UIKeyInputF10 NS_SWIFT_NAME(UIKeyCommand.f10) API_AVAILABLE(ios(13.4), macCatalyst(13.4));
+extern NSString * const UIKeyInputF11 NS_SWIFT_NAME(UIKeyCommand.f11) API_AVAILABLE(ios(13.4), macCatalyst(13.4));
+extern NSString * const UIKeyInputF12 NS_SWIFT_NAME(UIKeyCommand.f12) API_AVAILABLE(ios(13.4), macCatalyst(13.4));
+extern NSString * const UIKeyInputF2 NS_SWIFT_NAME(UIKeyCommand.f2) API_AVAILABLE(ios(13.4), macCatalyst(13.4));
+extern NSString * const UIKeyInputF3 NS_SWIFT_NAME(UIKeyCommand.f3) API_AVAILABLE(ios(13.4), macCatalyst(13.4));
+extern NSString * const UIKeyInputF4 NS_SWIFT_NAME(UIKeyCommand.f4) API_AVAILABLE(ios(13.4), macCatalyst(13.4));
+extern NSString * const UIKeyInputF5 NS_SWIFT_NAME(UIKeyCommand.f5) API_AVAILABLE(ios(13.4), macCatalyst(13.4));
+extern NSString * const UIKeyInputF6 NS_SWIFT_NAME(UIKeyCommand.f6) API_AVAILABLE(ios(13.4), macCatalyst(13.4));
+extern NSString * const UIKeyInputF7 NS_SWIFT_NAME(UIKeyCommand.f7) API_AVAILABLE(ios(13.4), macCatalyst(13.4));
+extern NSString * const UIKeyInputF8 NS_SWIFT_NAME(UIKeyCommand.f8) API_AVAILABLE(ios(13.4), macCatalyst(13.4));
+extern NSString * const UIKeyInputF9 NS_SWIFT_NAME(UIKeyCommand.f9) API_AVAILABLE(ios(13.4), macCatalyst(13.4));
+extern NSString * const UIKeyInputHome NS_SWIFT_NAME(UIKeyCommand.inputHome) API_AVAILABLE(ios(13.4), macCatalyst(13.4));
+extern NSString * const UIKeyInputLeftArrow NS_SWIFT_NAME(UIKeyCommand.inputLeftArrow) API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern NSString * const UIKeyInputPageDown NS_SWIFT_NAME(UIKeyCommand.inputPageDown) API_AVAILABLE(ios(8.0), macCatalyst(13.1));
+extern NSString * const UIKeyInputPageUp NS_SWIFT_NAME(UIKeyCommand.inputPageUp) API_AVAILABLE(ios(8.0), macCatalyst(13.1));
+extern NSString * const UIKeyInputRightArrow NS_SWIFT_NAME(UIKeyCommand.inputRightArrow) API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern NSString * const UIKeyInputUpArrow NS_SWIFT_NAME(UIKeyCommand.inputUpArrow) API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+extern NSString * const UIKeyboardAnimationCurveUserInfoKey NS_SWIFT_NAME(UIResponder.keyboardAnimationCurveUserInfoKey) API_AVAILABLE(ios(3.0), macCatalyst(13.1));
+extern NSString * const UIKeyboardAnimationDurationUserInfoKey NS_SWIFT_NAME(UIResponder.keyboardAnimationDurationUserInfoKey) API_AVAILABLE(ios(3.0), macCatalyst(13.1));
+extern NSString * const UIKeyboardBoundsUserInfoKey API_DEPRECATED("", ios(2.0, 3.2), macCatalyst(13.1, 13.1));
+extern NSString * const UIKeyboardCenterBeginUserInfoKey API_DEPRECATED("", ios(2.0, 3.2), macCatalyst(13.1, 13.1));
+extern NSString * const UIKeyboardCenterEndUserInfoKey API_DEPRECATED("", ios(2.0, 3.2), macCatalyst(13.1, 13.1));
+extern NSNotificationName const UIKeyboardDidChangeFrameNotification NS_SWIFT_NAME(UIResponder.keyboardDidChangeFrameNotification) API_AVAILABLE(ios(5.0), macCatalyst(13.1));
 extern NSNotificationName const UIKeyboardDidHideNotification NS_SWIFT_NAME(UIResponder.keyboardDidHideNotification);
 extern NSNotificationName const UIKeyboardDidShowNotification NS_SWIFT_NAME(UIResponder.keyboardDidShowNotification);
-extern NSString *const UIKeyboardFrameBeginUserInfoKey NS_SWIFT_NAME(UIResponder.keyboardFrameBeginUserInfoKey);
-extern NSString *const UIKeyboardFrameEndUserInfoKey NS_SWIFT_NAME(UIResponder.keyboardFrameEndUserInfoKey);
-extern NSString *const UIKeyboardIsLocalUserInfoKey NS_SWIFT_NAME(UIResponder.keyboardIsLocalUserInfoKey);
-extern NSNotificationName const UIKeyboardWillChangeFrameNotification NS_SWIFT_NAME(UIResponder.keyboardWillChangeFrameNotification);
+extern NSString * const UIKeyboardFrameBeginUserInfoKey NS_SWIFT_NAME(UIResponder.keyboardFrameBeginUserInfoKey) API_AVAILABLE(ios(3.2), macCatalyst(13.1));
+extern NSString * const UIKeyboardFrameEndUserInfoKey NS_SWIFT_NAME(UIResponder.keyboardFrameEndUserInfoKey) API_AVAILABLE(ios(3.2), macCatalyst(13.1));
+extern NSString * const UIKeyboardIsLocalUserInfoKey NS_SWIFT_NAME(UIResponder.keyboardIsLocalUserInfoKey) API_AVAILABLE(ios(9.0), macCatalyst(13.1));
+extern NSNotificationName const UIKeyboardWillChangeFrameNotification NS_SWIFT_NAME(UIResponder.keyboardWillChangeFrameNotification) API_AVAILABLE(ios(5.0), macCatalyst(13.1));
 extern NSNotificationName const UIKeyboardWillHideNotification NS_SWIFT_NAME(UIResponder.keyboardWillHideNotification);
 extern NSNotificationName const UIKeyboardWillShowNotification NS_SWIFT_NAME(UIResponder.keyboardWillShowNotification);
-extern NSNotificationName const UILargeContentViewerInteractionEnabledStatusDidChangeNotification NS_SWIFT_NAME(UILargeContentViewerInteraction.enabledStatusDidChangeNotification);
-extern const CGFloat UIListContentImageStandardDimension NS_REFINED_FOR_SWIFT;
-extern const NSDirectionalEdgeInsets UIListSeparatorAutomaticInsets NS_REFINED_FOR_SWIFT;
-extern NSNotificationName const UIMenuControllerDidHideMenuNotification NS_SWIFT_NAME(UIMenuController.didHideMenuNotification);
-extern NSNotificationName const UIMenuControllerDidShowMenuNotification NS_SWIFT_NAME(UIMenuController.didShowMenuNotification);
-extern NSNotificationName const UIMenuControllerMenuFrameDidChangeNotification NS_SWIFT_NAME(UIMenuController.menuFrameDidChangeNotification);
-extern NSNotificationName const UIMenuControllerWillHideMenuNotification NS_SWIFT_NAME(UIMenuController.willHideMenuNotification);
-extern NSNotificationName const UIMenuControllerWillShowMenuNotification NS_SWIFT_NAME(UIMenuController.willShowMenuNotification);
-extern const CGFloat UIMinimumKeepAliveTimeout;
+extern NSNotificationName const UILargeContentViewerInteractionEnabledStatusDidChangeNotification NS_SWIFT_NAME(UILargeContentViewerInteraction.enabledStatusDidChangeNotification) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+extern const CGFloat UIListContentImageStandardDimension NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(14.0), macCatalyst(14.0));
+extern const NSDirectionalEdgeInsets UIListSeparatorAutomaticInsets NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(14.5), macCatalyst(14.5));
+extern NSNotificationName const UIMenuControllerDidHideMenuNotification NS_SWIFT_NAME(UIMenuController.didHideMenuNotification) API_DEPRECATED("", ios(3.0, 16.0), macCatalyst(13.1, 16.0));
+extern NSNotificationName const UIMenuControllerDidShowMenuNotification NS_SWIFT_NAME(UIMenuController.didShowMenuNotification) API_DEPRECATED("", ios(3.0, 16.0), macCatalyst(13.1, 16.0));
+extern NSNotificationName const UIMenuControllerMenuFrameDidChangeNotification NS_SWIFT_NAME(UIMenuController.menuFrameDidChangeNotification) API_DEPRECATED("", ios(3.0, 16.0), macCatalyst(13.1, 16.0));
+extern NSNotificationName const UIMenuControllerWillHideMenuNotification NS_SWIFT_NAME(UIMenuController.willHideMenuNotification) API_DEPRECATED("", ios(3.0, 16.0), macCatalyst(13.1, 16.0));
+extern NSNotificationName const UIMenuControllerWillShowMenuNotification NS_SWIFT_NAME(UIMenuController.willShowMenuNotification) API_DEPRECATED("", ios(3.0, 16.0), macCatalyst(13.1, 16.0));
+extern const NSTimeInterval UIMinimumKeepAliveTimeout API_DEPRECATED("", ios(4.0, 13.0), macCatalyst(13.1, 13.1));
 extern const CGFloat UINavigationControllerHideShowBarDuration NS_SWIFT_NAME(UINavigationController.hideShowBarDuration);
-extern NSString *const UINibProxiedObjectsKey;
-extern NSString *const UIPageViewControllerOptionInterPageSpacingKey NS_SWIFT_NAME(UIPageViewControllerOptionsKey.interPageSpacing);
-extern NSString *const UIPageViewControllerOptionSpineLocationKey NS_SWIFT_NAME(UIPageViewControllerOptionsKey.spineLocation);
+extern NSString * const UINibProxiedObjectsKey API_DEPRECATED("", ios(2.0, 3.0), macCatalyst(13.1, 13.1));
+extern UIPageViewControllerOptionsKey const UIPageViewControllerOptionInterPageSpacingKey NS_SWIFT_NAME(UIPageViewControllerOptionsKey.interPageSpacing) API_AVAILABLE(ios(6.0), macCatalyst(13.1));
+extern UIPageViewControllerOptionsKey const UIPageViewControllerOptionSpineLocationKey NS_SWIFT_NAME(UIPageViewControllerOptionsKey.spineLocation);
 extern NSNotificationName const UIPasteboardChangedNotification NS_SWIFT_NAME(UIPasteboard.changedNotification);
-extern NSString *const UIPasteboardChangedTypesAddedKey NS_SWIFT_NAME(UIPasteboard.changedTypesAddedUserInfoKey);
-extern NSString *const UIPasteboardChangedTypesRemovedKey NS_SWIFT_NAME(UIPasteboard.changedTypesRemovedUserInfoKey);
-extern NSString *const UIPasteboardNameFind;
-extern NSString *const UIPasteboardNameGeneral;
-extern NSString *const UIPasteboardOptionExpirationDate NS_SWIFT_NAME(UIPasteboardOption.expirationDate);
-extern NSString *const UIPasteboardOptionLocalOnly NS_SWIFT_NAME(UIPasteboardOption.localOnly);
+extern NSString * const UIPasteboardChangedTypesAddedKey NS_SWIFT_NAME(UIPasteboard.changedTypesAddedUserInfoKey);
+extern NSString * const UIPasteboardChangedTypesRemovedKey NS_SWIFT_NAME(UIPasteboard.changedTypesRemovedUserInfoKey);
+extern NSString * const UIPasteboardNameFind API_DEPRECATED("", ios(3.0, 10.0), macCatalyst(13.1, 13.1));
+extern UIPasteboardName const UIPasteboardNameGeneral;
+extern UIPasteboardOption const UIPasteboardOptionExpirationDate NS_SWIFT_NAME(UIPasteboardOption.expirationDate) API_AVAILABLE(ios(10.0), macCatalyst(13.1));
+extern UIPasteboardOption const UIPasteboardOptionLocalOnly NS_SWIFT_NAME(UIPasteboardOption.localOnly) API_AVAILABLE(ios(10.0), macCatalyst(13.1));
 extern NSNotificationName const UIPasteboardRemovedNotification NS_SWIFT_NAME(UIPasteboard.removedNotification);
-extern NSString *const UIPasteboardTypeAutomatic NS_SWIFT_NAME(UIPasteboard.typeAutomatic);
+extern NSString * const UIPasteboardTypeAutomatic NS_SWIFT_NAME(UIPasteboard.typeAutomatic) API_AVAILABLE(ios(10.0), macCatalyst(13.1));
 extern NSArray<NSString *> *UIPasteboardTypeListColor NS_SWIFT_NAME(UIPasteboard.typeListColor);
 extern NSArray<NSString *> *UIPasteboardTypeListImage NS_SWIFT_NAME(UIPasteboard.typeListImage);
 extern NSArray<NSString *> *UIPasteboardTypeListString NS_SWIFT_NAME(UIPasteboard.typeListString);
 extern NSArray<NSString *> *UIPasteboardTypeListURL NS_SWIFT_NAME(UIPasteboard.typeListURL);
-extern const UIPointerAccessoryPosition UIPointerAccessoryPositionBottom NS_REFINED_FOR_SWIFT;
-extern const UIPointerAccessoryPosition UIPointerAccessoryPositionBottomLeft NS_REFINED_FOR_SWIFT;
-extern const UIPointerAccessoryPosition UIPointerAccessoryPositionBottomRight NS_REFINED_FOR_SWIFT;
-extern const UIPointerAccessoryPosition UIPointerAccessoryPositionLeft NS_REFINED_FOR_SWIFT;
-extern const UIPointerAccessoryPosition UIPointerAccessoryPositionRight NS_REFINED_FOR_SWIFT;
-extern const UIPointerAccessoryPosition UIPointerAccessoryPositionTop NS_REFINED_FOR_SWIFT;
-extern const UIPointerAccessoryPosition UIPointerAccessoryPositionTopLeft NS_REFINED_FOR_SWIFT;
-extern const UIPointerAccessoryPosition UIPointerAccessoryPositionTopRight NS_REFINED_FOR_SWIFT;
-extern NSNotificationName const UIPointerLockStateDidChangeNotification NS_SWIFT_NAME(UIPointerLockState.didChangeNotification);
-extern NSString *const UIPointerLockStateSceneUserInfoKey NS_SWIFT_NAME(UIPointerLockState.sceneUserInfoKey);
-extern NSString *const UISceneErrorDomain;
-extern NSNotificationName const UIScreenBrightnessDidChangeNotification NS_SWIFT_NAME(UIScreen.brightnessDidChangeNotification);
-extern NSNotificationName const UIScreenCapturedDidChangeNotification NS_SWIFT_NAME(UIScreen.capturedDidChangeNotification);
-extern NSNotificationName const UIScreenDidConnectNotification NS_SWIFT_NAME(UIScreen.didConnectNotification);
-extern NSNotificationName const UIScreenDidDisconnectNotification NS_SWIFT_NAME(UIScreen.didDisconnectNotification);
-extern NSNotificationName const UIScreenModeDidChangeNotification NS_SWIFT_NAME(UIScreen.modeDidChangeNotification);
-extern NSNotificationName const UIScreenReferenceDisplayModeStatusDidChangeNotification NS_SWIFT_NAME(UIScreen.referenceDisplayModeStatusDidChangeNotification);
-extern const CGFloat UISplitViewControllerAutomaticDimension NS_SWIFT_NAME(UISplitViewController.automaticDimension);
-extern NSString *const UIStateRestorationViewControllerStoryboardKey NS_SWIFT_NAME(UIApplication.stateRestorationViewControllerStoryboardKey);
-extern NSString *const UITextAttributeFont;
-extern NSString *const UITextAttributeTextColor;
-extern NSString *const UITextAttributeTextShadowColor;
-extern NSString *const UITextAttributeTextShadowOffset;
-extern NSString *const UITextContentTypeAddressCity;
-extern NSString *const UITextContentTypeAddressCityAndState;
-extern NSString *const UITextContentTypeAddressState;
-extern NSString *const UITextContentTypeBirthdate;
-extern NSString *const UITextContentTypeBirthdateDay;
-extern NSString *const UITextContentTypeBirthdateMonth;
-extern NSString *const UITextContentTypeBirthdateYear;
-extern NSString *const UITextContentTypeCellularEID;
-extern NSString *const UITextContentTypeCellularIMEI;
-extern NSString *const UITextContentTypeCellularIMEI1;
-extern NSString *const UITextContentTypeCellularIMEI2;
-extern NSString *const UITextContentTypeCellularNAL;
-extern NSString *const UITextContentTypeCountryName;
-extern NSString *const UITextContentTypeCreditCardExpiration;
-extern NSString *const UITextContentTypeCreditCardExpirationMonth;
-extern NSString *const UITextContentTypeCreditCardExpirationYear;
-extern NSString *const UITextContentTypeCreditCardFamilyName;
-extern NSString *const UITextContentTypeCreditCardGivenName;
-extern NSString *const UITextContentTypeCreditCardMiddleName;
-extern NSString *const UITextContentTypeCreditCardName;
-extern NSString *const UITextContentTypeCreditCardNumber;
-extern NSString *const UITextContentTypeCreditCardSecurityCode;
-extern NSString *const UITextContentTypeCreditCardType;
-extern NSString *const UITextContentTypeDateTime;
-extern NSString *const UITextContentTypeEmailAddress;
-extern NSString *const UITextContentTypeFamilyName;
-extern NSString *const UITextContentTypeFlightNumber;
-extern NSString *const UITextContentTypeFullStreetAddress;
-extern NSString *const UITextContentTypeGivenName;
-extern NSString *const UITextContentTypeJobTitle;
-extern NSString *const UITextContentTypeLocation;
-extern NSString *const UITextContentTypeMiddleName;
-extern NSString *const UITextContentTypeName;
-extern NSString *const UITextContentTypeNamePrefix;
-extern NSString *const UITextContentTypeNameSuffix;
-extern NSString *const UITextContentTypeNewPassword;
-extern NSString *const UITextContentTypeNickname;
-extern NSString *const UITextContentTypeOneTimeCode;
-extern NSString *const UITextContentTypeOrganizationName;
-extern NSString *const UITextContentTypePassword;
-extern NSString *const UITextContentTypePostalCode;
-extern NSString *const UITextContentTypeShipmentTrackingNumber;
-extern NSString *const UITextContentTypeStreetAddressLine1;
-extern NSString *const UITextContentTypeStreetAddressLine2;
-extern NSString *const UITextContentTypeSublocality;
-extern NSString *const UITextContentTypeTelephoneNumber;
-extern NSString *const UITextContentTypeURL;
-extern NSString *const UITextContentTypeUsername;
-extern NSString *const UITextFieldDidEndEditingReasonKey NS_SWIFT_NAME(UITextField.didEndEditingReasonUserInfoKey);
+extern const UIPointerAccessoryPosition UIPointerAccessoryPositionBottom NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(15.0), macCatalyst(15.0));
+extern const UIPointerAccessoryPosition UIPointerAccessoryPositionBottomLeft NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(15.0), macCatalyst(15.0));
+extern const UIPointerAccessoryPosition UIPointerAccessoryPositionBottomRight NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(15.0), macCatalyst(15.0));
+extern const UIPointerAccessoryPosition UIPointerAccessoryPositionLeft NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(15.0), macCatalyst(15.0));
+extern const UIPointerAccessoryPosition UIPointerAccessoryPositionRight NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(15.0), macCatalyst(15.0));
+extern const UIPointerAccessoryPosition UIPointerAccessoryPositionTop NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(15.0), macCatalyst(15.0));
+extern const UIPointerAccessoryPosition UIPointerAccessoryPositionTopLeft NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(15.0), macCatalyst(15.0));
+extern const UIPointerAccessoryPosition UIPointerAccessoryPositionTopRight NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(15.0), macCatalyst(15.0));
+extern NSNotificationName const UIPointerLockStateDidChangeNotification NS_SWIFT_NAME(UIPointerLockState.didChangeNotification) API_AVAILABLE(ios(14.0), macCatalyst(14.0));
+extern NSString * const UIPointerLockStateSceneUserInfoKey NS_SWIFT_NAME(UIPointerLockState.sceneUserInfoKey) API_AVAILABLE(ios(14.0), macCatalyst(14.0));
+extern NSErrorDomain const UISceneErrorDomain API_AVAILABLE(ios(15.0), macCatalyst(15.0));
+extern NSNotificationName const UIScreenBrightnessDidChangeNotification NS_SWIFT_NAME(UIScreen.brightnessDidChangeNotification) API_AVAILABLE(ios(5.0), macCatalyst(13.1));
+extern NSNotificationName const UIScreenCapturedDidChangeNotification NS_SWIFT_NAME(UIScreen.capturedDidChangeNotification) API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+extern NSNotificationName const UIScreenDidConnectNotification NS_SWIFT_NAME(UIScreen.didConnectNotification) API_DEPRECATED("", ios(3.2, 16.0), macCatalyst(13.1, 16.0));
+extern NSNotificationName const UIScreenDidDisconnectNotification NS_SWIFT_NAME(UIScreen.didDisconnectNotification) API_DEPRECATED("", ios(3.2, 16.0), macCatalyst(13.1, 16.0));
+extern NSNotificationName const UIScreenModeDidChangeNotification NS_SWIFT_NAME(UIScreen.modeDidChangeNotification) API_AVAILABLE(ios(3.2), macCatalyst(13.1));
+extern NSNotificationName const UIScreenReferenceDisplayModeStatusDidChangeNotification NS_SWIFT_NAME(UIScreen.referenceDisplayModeStatusDidChangeNotification) API_AVAILABLE(ios(16.0), macCatalyst(16.0));
+extern const CGFloat UISplitViewControllerAutomaticDimension NS_SWIFT_NAME(UISplitViewController.automaticDimension) API_AVAILABLE(ios(8.0), macCatalyst(13.1));
+extern NSString * const UITextAttributeFont API_DEPRECATED("", ios(5.0, 7.0), macCatalyst(13.1, 13.1));
+extern NSString * const UITextAttributeTextColor API_DEPRECATED("", ios(5.0, 7.0), macCatalyst(13.1, 13.1));
+extern NSString * const UITextAttributeTextShadowColor API_DEPRECATED("", ios(5.0, 7.0), macCatalyst(13.1, 13.1));
+extern NSString * const UITextAttributeTextShadowOffset API_DEPRECATED("", ios(5.0, 7.0), macCatalyst(13.1, 13.1));
+extern UITextContentType const UITextContentTypeAddressCity API_AVAILABLE(ios(10.0), macCatalyst(13.1));
+extern UITextContentType const UITextContentTypeAddressCityAndState API_AVAILABLE(ios(10.0), macCatalyst(13.1));
+extern UITextContentType const UITextContentTypeAddressState API_AVAILABLE(ios(10.0), macCatalyst(13.1));
+extern UITextContentType const UITextContentTypeBirthdate API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+extern UITextContentType const UITextContentTypeBirthdateDay API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+extern UITextContentType const UITextContentTypeBirthdateMonth API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+extern UITextContentType const UITextContentTypeBirthdateYear API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+extern UITextContentType const UITextContentTypeCellularEID API_AVAILABLE(ios(17.4), macCatalyst(17.4));
+extern UITextContentType const UITextContentTypeCellularIMEI API_AVAILABLE(ios(17.4), macCatalyst(17.4));
+extern UITextContentType const UITextContentTypeCellularIMEI1 API_AVAILABLE(ios(27.0), macCatalyst(27.0));
+extern UITextContentType const UITextContentTypeCellularIMEI2 API_AVAILABLE(ios(27.0), macCatalyst(27.0));
+extern UITextContentType const UITextContentTypeCellularNAL API_AVAILABLE(ios(27.0), macCatalyst(27.0));
+extern UITextContentType const UITextContentTypeCountryName API_AVAILABLE(ios(10.0), macCatalyst(13.1));
+extern UITextContentType const UITextContentTypeCreditCardExpiration API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+extern UITextContentType const UITextContentTypeCreditCardExpirationMonth API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+extern UITextContentType const UITextContentTypeCreditCardExpirationYear API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+extern UITextContentType const UITextContentTypeCreditCardFamilyName API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+extern UITextContentType const UITextContentTypeCreditCardGivenName API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+extern UITextContentType const UITextContentTypeCreditCardMiddleName API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+extern UITextContentType const UITextContentTypeCreditCardName API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+extern UITextContentType const UITextContentTypeCreditCardNumber API_AVAILABLE(ios(10.0), macCatalyst(13.1));
+extern UITextContentType const UITextContentTypeCreditCardSecurityCode API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+extern UITextContentType const UITextContentTypeCreditCardType API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+extern UITextContentType const UITextContentTypeDateTime API_AVAILABLE(ios(15.0), macCatalyst(15.0));
+extern UITextContentType const UITextContentTypeEmailAddress API_AVAILABLE(ios(10.0), macCatalyst(13.1));
+extern UITextContentType const UITextContentTypeFamilyName API_AVAILABLE(ios(10.0), macCatalyst(13.1));
+extern UITextContentType const UITextContentTypeFlightNumber API_AVAILABLE(ios(15.0), macCatalyst(15.0));
+extern UITextContentType const UITextContentTypeFullStreetAddress API_AVAILABLE(ios(10.0), macCatalyst(13.1));
+extern UITextContentType const UITextContentTypeGivenName API_AVAILABLE(ios(10.0), macCatalyst(13.1));
+extern UITextContentType const UITextContentTypeJobTitle API_AVAILABLE(ios(10.0), macCatalyst(13.1));
+extern UITextContentType const UITextContentTypeLocation API_AVAILABLE(ios(10.0), macCatalyst(13.1));
+extern UITextContentType const UITextContentTypeMiddleName API_AVAILABLE(ios(10.0), macCatalyst(13.1));
+extern UITextContentType const UITextContentTypeName API_AVAILABLE(ios(10.0), macCatalyst(13.1));
+extern UITextContentType const UITextContentTypeNamePrefix API_AVAILABLE(ios(10.0), macCatalyst(13.1));
+extern UITextContentType const UITextContentTypeNameSuffix API_AVAILABLE(ios(10.0), macCatalyst(13.1));
+extern UITextContentType const UITextContentTypeNewPassword API_AVAILABLE(ios(12.0), macCatalyst(13.1));
+extern UITextContentType const UITextContentTypeNickname API_AVAILABLE(ios(10.0), macCatalyst(13.1));
+extern UITextContentType const UITextContentTypeOneTimeCode API_AVAILABLE(ios(12.0), macCatalyst(13.1));
+extern UITextContentType const UITextContentTypeOrganizationName API_AVAILABLE(ios(10.0), macCatalyst(13.1));
+extern UITextContentType const UITextContentTypePassword API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+extern UITextContentType const UITextContentTypePostalCode API_AVAILABLE(ios(10.0), macCatalyst(13.1));
+extern UITextContentType const UITextContentTypeShipmentTrackingNumber API_AVAILABLE(ios(15.0), macCatalyst(15.0));
+extern UITextContentType const UITextContentTypeStreetAddressLine1 API_AVAILABLE(ios(10.0), macCatalyst(13.1));
+extern UITextContentType const UITextContentTypeStreetAddressLine2 API_AVAILABLE(ios(10.0), macCatalyst(13.1));
+extern UITextContentType const UITextContentTypeSublocality API_AVAILABLE(ios(10.0), macCatalyst(13.1));
+extern UITextContentType const UITextContentTypeTelephoneNumber API_AVAILABLE(ios(10.0), macCatalyst(13.1));
+extern UITextContentType const UITextContentTypeURL API_AVAILABLE(ios(10.0), macCatalyst(13.1));
+extern UITextContentType const UITextContentTypeUsername API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+extern NSString * const UITextFieldDidEndEditingReasonKey NS_SWIFT_NAME(UITextField.didEndEditingReasonUserInfoKey) API_AVAILABLE(ios(10.0), macCatalyst(13.1));
 extern NSNotificationName const UITextFieldTextDidBeginEditingNotification NS_SWIFT_NAME(UITextField.textDidBeginEditingNotification);
 extern NSNotificationName const UITextFieldTextDidChangeNotification NS_SWIFT_NAME(UITextField.textDidChangeNotification);
 extern NSNotificationName const UITextFieldTextDidEndEditingNotification NS_SWIFT_NAME(UITextField.textDidEndEditingNotification);
-extern NSString *const UITextFormattingViewControllerDecreaseFontSizeChangeType NS_REFINED_FOR_SWIFT;
-extern NSString *const UITextFormattingViewControllerDecreaseIndentationChangeType NS_REFINED_FOR_SWIFT;
-extern NSString *const UITextFormattingViewControllerFontAttributesComponentKey;
-extern NSString *const UITextFormattingViewControllerFontChangeType NS_REFINED_FOR_SWIFT;
-extern NSString *const UITextFormattingViewControllerFontPickerComponentKey;
-extern NSString *const UITextFormattingViewControllerFontPointSizeComponentKey;
-extern NSString *const UITextFormattingViewControllerFontSizeChangeType NS_REFINED_FOR_SWIFT;
-extern NSString *const UITextFormattingViewControllerFontSizeComponentKey;
-extern NSString *const UITextFormattingViewControllerFormattingStyleChangeType NS_REFINED_FOR_SWIFT;
-extern NSString *const UITextFormattingViewControllerFormattingStylesComponentKey;
-extern NSString *const UITextFormattingViewControllerHighlightBlue;
-extern NSString *const UITextFormattingViewControllerHighlightChangeType NS_REFINED_FOR_SWIFT;
-extern NSString *const UITextFormattingViewControllerHighlightComponentKey;
-extern NSString *const UITextFormattingViewControllerHighlightDefault;
-extern NSString *const UITextFormattingViewControllerHighlightMint;
-extern NSString *const UITextFormattingViewControllerHighlightOrange;
-extern NSString *const UITextFormattingViewControllerHighlightPickerComponentKey;
-extern NSString *const UITextFormattingViewControllerHighlightPink;
-extern NSString *const UITextFormattingViewControllerHighlightPurple;
-extern NSString *const UITextFormattingViewControllerIncreaseFontSizeChangeType NS_REFINED_FOR_SWIFT;
-extern NSString *const UITextFormattingViewControllerIncreaseIndentationChangeType NS_REFINED_FOR_SWIFT;
-extern NSString *const UITextFormattingViewControllerLineHeightComponentKey;
-extern NSString *const UITextFormattingViewControllerLineHeightPointSizeChangeType NS_REFINED_FOR_SWIFT;
-extern NSString *const UITextFormattingViewControllerListStylesComponentKey;
-extern NSString *const UITextFormattingViewControllerRemoveBoldChangeType NS_REFINED_FOR_SWIFT;
-extern NSString *const UITextFormattingViewControllerRemoveItalicChangeType NS_REFINED_FOR_SWIFT;
-extern NSString *const UITextFormattingViewControllerRemoveStrikethroughChangeType NS_REFINED_FOR_SWIFT;
-extern NSString *const UITextFormattingViewControllerRemoveUnderlineChangeType NS_REFINED_FOR_SWIFT;
-extern NSString *const UITextFormattingViewControllerSetBoldChangeType NS_REFINED_FOR_SWIFT;
-extern NSString *const UITextFormattingViewControllerSetItalicChangeType NS_REFINED_FOR_SWIFT;
-extern NSString *const UITextFormattingViewControllerSetStrikethroughChangeType NS_REFINED_FOR_SWIFT;
-extern NSString *const UITextFormattingViewControllerSetUnderlineChangeType NS_REFINED_FOR_SWIFT;
-extern NSString *const UITextFormattingViewControllerTextAlignmentAndJustificationComponentKey;
-extern NSString *const UITextFormattingViewControllerTextAlignmentCenter;
-extern NSString *const UITextFormattingViewControllerTextAlignmentChangeType NS_REFINED_FOR_SWIFT;
-extern NSString *const UITextFormattingViewControllerTextAlignmentComponentKey;
-extern NSString *const UITextFormattingViewControllerTextAlignmentJustified;
-extern NSString *const UITextFormattingViewControllerTextAlignmentLeft;
-extern NSString *const UITextFormattingViewControllerTextAlignmentNatural;
-extern NSString *const UITextFormattingViewControllerTextAlignmentRight;
-extern NSString *const UITextFormattingViewControllerTextColorChangeType NS_REFINED_FOR_SWIFT;
-extern NSString *const UITextFormattingViewControllerTextColorComponentKey;
-extern NSString *const UITextFormattingViewControllerTextIndentationComponentKey;
-extern NSString *const UITextFormattingViewControllerTextListChangeType NS_REFINED_FOR_SWIFT;
-extern NSString *const UITextFormattingViewControllerTextListDecimal;
-extern NSString *const UITextFormattingViewControllerTextListDisc;
-extern NSString *const UITextFormattingViewControllerTextListHyphen;
-extern NSString *const UITextFormattingViewControllerTextListOther;
-extern NSString *const UITextFormattingViewControllerUndefinedChangeType NS_REFINED_FOR_SWIFT;
-extern NSNotificationName const UITextInputCurrentInputModeDidChangeNotification NS_SWIFT_NAME(UITextInputMode.currentInputModeDidChangeNotification);
-extern NSString *const UITextInputTextBackgroundColorKey;
-extern NSString *const UITextInputTextColorKey;
-extern NSString *const UITextInputTextFontKey;
-extern NSAttributedStringKey const UITextItemTagAttributeName;
+extern NSNotificationName const UITextInputCurrentInputModeDidChangeNotification NS_SWIFT_NAME(UITextInputMode.currentInputModeDidChangeNotification) API_AVAILABLE(ios(4.2), macCatalyst(13.1));
+extern NSString * const UITextInputTextBackgroundColorKey API_DEPRECATED("", ios(3.2, 8.0), macCatalyst(13.1, 13.1));
+extern NSString * const UITextInputTextColorKey API_DEPRECATED("", ios(3.2, 8.0), macCatalyst(13.1, 13.1));
+extern NSString * const UITextInputTextFontKey API_DEPRECATED("", ios(3.2, 8.0), macCatalyst(13.1, 13.1));
+extern NSAttributedStringKey const UITextItemTagAttributeName API_AVAILABLE(ios(17.0), macCatalyst(17.0));
 extern NSNotificationName const UITextViewTextDidBeginEditingNotification NS_SWIFT_NAME(UITextView.textDidBeginEditingNotification);
 extern NSNotificationName const UITextViewTextDidChangeNotification NS_SWIFT_NAME(UITextView.textDidChangeNotification);
 extern NSNotificationName const UITextViewTextDidEndEditingNotification NS_SWIFT_NAME(UITextView.textDidEndEditingNotification);
-extern NSString *const UITrackingRunLoopMode;
-extern NSString *const UIViewControllerHierarchyInconsistencyException NS_SWIFT_NAME(UIViewController.hierarchyInconsistencyException);
-extern NSNotificationName const UIViewControllerShowDetailTargetDidChangeNotification NS_SWIFT_NAME(UIViewController.showDetailTargetDidChangeNotification);
+extern NSRunLoopMode const UITrackingRunLoopMode;
+extern NSExceptionName const UIViewControllerHierarchyInconsistencyException NS_SWIFT_NAME(UIViewController.hierarchyInconsistencyException) API_AVAILABLE(ios(5.0), macCatalyst(13.1));
+extern NSNotificationName const UIViewControllerShowDetailTargetDidChangeNotification NS_SWIFT_NAME(UIViewController.showDetailTargetDidChangeNotification) API_AVAILABLE(ios(8.0), macCatalyst(13.1));
 extern NSNotificationName const UIWindowDidBecomeHiddenNotification NS_SWIFT_NAME(UIWindow.didBecomeHiddenNotification);
 extern NSNotificationName const UIWindowDidBecomeKeyNotification NS_SWIFT_NAME(UIWindow.didBecomeKeyNotification);
 extern NSNotificationName const UIWindowDidBecomeVisibleNotification NS_SWIFT_NAME(UIWindow.didBecomeVisibleNotification);
 extern NSNotificationName const UIWindowDidResignKeyNotification NS_SWIFT_NAME(UIWindow.didResignKeyNotification);
-extern const CGFloat UIWindowLevelAlert;
-extern const CGFloat UIWindowLevelNormal;
-extern const CGFloat UIWindowLevelStatusBar;
-extern NSString *const UIWindowSceneSessionRoleAssistiveAccessApplication;
-extern NSString *const UIWindowSceneSessionRoleExternalDisplay;
+extern const UIWindowLevel UIWindowLevelAlert;
+extern const UIWindowLevel UIWindowLevelNormal;
+extern const UIWindowLevel UIWindowLevelStatusBar;
+extern UISceneSessionRole const UIWindowSceneSessionRoleAssistiveAccessApplication API_AVAILABLE(ios(26.0), macCatalyst(26.0));
+extern UISceneSessionRole const UIWindowSceneSessionRoleExternalDisplay API_DEPRECATED("", ios(13.0, 16.0), macCatalyst(13.1, 16.0));
 
 enum {
-    NSAttachmentCharacter = 65532
+    NSAttachmentCharacter API_AVAILABLE(ios(7.0), macCatalyst(13.1)) = 65532
 };
 enum : long long {
-    NSStringDrawingOptionsResolvesNaturalAlignmentWithBaseWritingDirection = 512
+    NSStringDrawingOptionsResolvesNaturalAlignmentWithBaseWritingDirection API_AVAILABLE(ios(26.0), macCatalyst(26.0)) = 512
 };
 
 // typedefs
@@ -658,7 +656,6 @@ typedef NS_OPTIONS(NSUInteger, UIDirectionalRectEdge) { UIDirectionalRectEdgeNon
 typedef NS_ERROR_ENUM(UIGuidedAccessErrorDomain, UIGuidedAccessErrorCode) { UIGuidedAccessErrorPermissionDenied, UIGuidedAccessErrorFailed = NSIntegerMax } API_AVAILABLE(ios(12.2)) API_UNAVAILABLE(watchos, tvos) NS_SWIFT_NAME(UIAccessibility.GuidedAccessError);
 typedef NS_ENUM(NSInteger, UIMenuSystemElementGroupPreference) { UIMenuSystemElementGroupPreferenceAutomatic = 0, UIMenuSystemElementGroupPreferenceRemoved, UIMenuSystemElementGroupPreferenceIncluded, } API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIMenuSystem.ElementGroupPreference) NS_SWIFT_SENDABLE;
 typedef NS_ENUM(NSInteger, UIMenuSystemFindElementGroupConfigurationStyle) { UIMenuSystemFindElementGroupConfigurationStyleAutomatic = 0, UIMenuSystemFindElementGroupConfigurationStyleSearch, UIMenuSystemFindElementGroupConfigurationStyleNonEditableText, UIMenuSystemFindElementGroupConfigurationStyleEditableText, } API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIMenuSystemFindElementGroupConfiguration.Style) NS_SWIFT_SENDABLE;
-typedef NS_ENUM(NSInteger, UINavigationControllerOperation) { UINavigationControllerOperationNone, UINavigationControllerOperationPush, UINavigationControllerOperationPop, } API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UINavigationController.Operation);
 typedef NS_ENUM(NSInteger, UIBarContainerBehavior) { UIBarContainerBehaviorAutomatic, UIBarContainerBehaviorLocal API_AVAILABLE(ios(27.3)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos), } API_AVAILABLE(ios(27.3), tvos(27.3), visionos(27.3)) API_UNAVAILABLE(watchos);
 typedef NS_ENUM(NSInteger, UIVerticalBarCompressionBehavior) { UIVerticalBarCompressionBehaviorAutomatic = 0, UIVerticalBarCompressionBehaviorPrefersBarItems API_AVAILABLE(ios(27.1)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos) = 1, UIVerticalBarCompressionBehaviorPrefersTabBar API_AVAILABLE(ios(27.1)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos) = 2, } API_AVAILABLE(ios(27.1), tvos(27.1), visionos(27.1)) API_UNAVAILABLE(watchos);
 typedef NS_ERROR_ENUM(UISceneErrorDomain, UISceneErrorCode) { UISceneErrorCodeMultipleScenesNotSupported, UISceneErrorCodeRequestDenied, UISceneErrorCodeGeometryRequestUnsupported API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(watchos) = 100, UISceneErrorCodeGeometryRequestDenied API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(watchos) } API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos);
@@ -670,18 +667,68 @@ typedef NS_ENUM(NSUInteger, UITextDropAction) { UITextDropActionInsert = 0, UITe
 typedef NS_ENUM(NSUInteger, UITextDropProgressMode) { UITextDropProgressModeSystem = 0, UITextDropProgressModeCustom } API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos, tvos) NS_SWIFT_NAME(UITextDropProposal.ProgressMode);
 typedef NS_ENUM(NSUInteger, UITextDropPerformer) { UITextDropPerformerView = 0, UITextDropPerformerDelegate, } API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos, tvos) NS_SWIFT_NAME(UITextDropProposal.Performer);
 typedef NS_ENUM(NSUInteger, UITextDropEditability) { UITextDropEditabilityNo = 0, UITextDropEditabilityTemporary, UITextDropEditabilityYes, } API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos, tvos);
-typedef NSString * UITextFormattingViewControllerChangeType NS_TYPED_ENUM NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0), visionos(26.0)) API_UNAVAILABLE(macCatalyst) API_UNAVAILABLE(watchos, tvos);
-typedef NSString * UITextFormattingViewControllerComponentKey NS_TYPED_ENUM NS_SWIFT_NAME(UITextFormattingViewController.ComponentKey) API_AVAILABLE(ios(18.0), visionos(26.0)) API_UNAVAILABLE(macCatalyst) API_UNAVAILABLE(watchos, tvos);
-typedef NS_ENUM(NSInteger, UITextFormattingViewControllerComponentSize) { UITextFormattingViewControllerComponentSizeAutomatic = 0, UITextFormattingViewControllerComponentSizeMini = 1, UITextFormattingViewControllerComponentSizeSmall = 2, UITextFormattingViewControllerComponentSizeRegular = 3, UITextFormattingViewControllerComponentSizeLarge = 4, UITextFormattingViewControllerComponentSizeExtraLarge = 5, } NS_SWIFT_NAME(UITextFormattingViewController.ComponentSize) API_AVAILABLE(ios(18.0), visionos(26.0)) API_UNAVAILABLE(macCatalyst) API_UNAVAILABLE(watchos, tvos);
-typedef NSString * UITextFormattingViewControllerTextAlignment NS_TYPED_ENUM NS_SWIFT_NAME(UITextFormattingViewController.TextAlignment) API_AVAILABLE(ios(18.0), visionos(26.0)) API_UNAVAILABLE(macCatalyst) API_UNAVAILABLE(watchos, tvos);
-typedef NSString * UITextFormattingViewControllerTextList NS_TYPED_ENUM NS_SWIFT_NAME(UITextFormattingViewController.TextList) API_AVAILABLE(ios(18.0), visionos(26.0)) API_UNAVAILABLE(macCatalyst) API_UNAVAILABLE(watchos, tvos);
-typedef NSString * UITextFormattingViewControllerHighlight NS_TYPED_ENUM NS_SWIFT_NAME(UITextFormattingViewController.Highlight) API_AVAILABLE(ios(18.0), visionos(26.0)) API_UNAVAILABLE(macCatalyst) API_UNAVAILABLE(watchos, tvos);
+typedef NSString * UITextFormattingViewControllerChangeType NS_TYPED_ENUM NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0), visionos(26.0)) API_UNAVAILABLE(watchos, tvos);
+typedef NSString * UITextFormattingViewControllerComponentKey NS_TYPED_ENUM NS_SWIFT_NAME(UITextFormattingViewController.ComponentKey) API_AVAILABLE(ios(18.0), visionos(26.0)) API_UNAVAILABLE(watchos, tvos);
+typedef NS_ENUM(NSInteger, UITextFormattingViewControllerComponentSize) { UITextFormattingViewControllerComponentSizeAutomatic = 0, UITextFormattingViewControllerComponentSizeMini = 1, UITextFormattingViewControllerComponentSizeSmall = 2, UITextFormattingViewControllerComponentSizeRegular = 3, UITextFormattingViewControllerComponentSizeLarge = 4, UITextFormattingViewControllerComponentSizeExtraLarge = 5, } NS_SWIFT_NAME(UITextFormattingViewController.ComponentSize) API_AVAILABLE(ios(18.0), visionos(26.0)) API_UNAVAILABLE(watchos, tvos);
+typedef NSString * UITextFormattingViewControllerTextAlignment NS_TYPED_ENUM NS_SWIFT_NAME(UITextFormattingViewController.TextAlignment) API_AVAILABLE(ios(18.0), visionos(26.0)) API_UNAVAILABLE(watchos, tvos);
+typedef NSString * UITextFormattingViewControllerTextList NS_TYPED_ENUM NS_SWIFT_NAME(UITextFormattingViewController.TextList) API_AVAILABLE(ios(18.0), visionos(26.0)) API_UNAVAILABLE(watchos, tvos);
+typedef NSString * UITextFormattingViewControllerHighlight NS_TYPED_ENUM NS_SWIFT_NAME(UITextFormattingViewController.Highlight) API_AVAILABLE(ios(18.0), visionos(26.0)) API_UNAVAILABLE(watchos, tvos);
 typedef NS_ENUM(NSInteger, UITextItemContentType) { UITextItemContentTypeLink = 0, UITextItemContentTypeTextAttachment = 1, UITextItemContentTypeTag = 2, } API_AVAILABLE(ios(17.0)) API_UNAVAILABLE(tvos, watchos) NS_REFINED_FOR_SWIFT;
 typedef NS_ENUM(NSInteger, UIContainerBackgroundStyle) { UIContainerBackgroundStyleAutomatic, UIContainerBackgroundStyleGlass, UIContainerBackgroundStyleHidden } API_AVAILABLE(visionos(1.0)) API_UNAVAILABLE(ios, watchos, tvos);
 typedef NS_ENUM(NSInteger, UIWindowSceneResizingRestrictions) { UIWindowSceneResizingRestrictionsUnspecified = 0, UIWindowSceneResizingRestrictionsNone, UIWindowSceneResizingRestrictionsUniform, UIWindowSceneResizingRestrictionsFreeform } API_AVAILABLE(visionos(1.0)) API_UNAVAILABLE(ios, tvos, macos, watchos);
 typedef NS_ENUM(NSInteger, UIWritingToolsCoordinatorTextReplacementReason) { UIWritingToolsCoordinatorTextReplacementReasonInteractive, UIWritingToolsCoordinatorTextReplacementReasonNoninteractive, UIWritingToolsCoordinatorTextReplacementReasonAccepted API_AVAILABLE(ios(27.0)) = 2, UIWritingToolsCoordinatorTextReplacementReasonRejected API_AVAILABLE(ios(27.0)) = 3, UIWritingToolsCoordinatorTextReplacementReasonTemporary API_AVAILABLE(ios(27.0)) = 4, } API_AVAILABLE(ios(18.2), visionos(2.4)) API_UNAVAILABLE(tvos, watchos) NS_SWIFT_NAME(UIWritingToolsCoordinator.TextReplacementReason);
 typedef NS_ENUM(NSInteger, UIWritingToolsCoordinatorContextScope) { UIWritingToolsCoordinatorContextScopeUserSelection, UIWritingToolsCoordinatorContextScopeFullDocument, UIWritingToolsCoordinatorContextScopeVisibleArea, } API_AVAILABLE(ios(18.2), visionos(2.4)) API_UNAVAILABLE(tvos, watchos) NS_SWIFT_NAME(UIWritingToolsCoordinator.ContextScope);
 typedef NS_ENUM(NSInteger, UIWritingToolsCoordinatorTextDecoration) { UIWritingToolsCoordinatorTextDecorationNone, UIWritingToolsCoordinatorTextDecorationGrammarUnderline, } API_AVAILABLE(ios(27.0)) NS_SWIFT_NAME(UIWritingToolsCoordinator.TextDecoration);
+
+extern UITextFormattingViewControllerChangeType const UITextFormattingViewControllerDecreaseFontSizeChangeType NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerChangeType const UITextFormattingViewControllerDecreaseIndentationChangeType NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerFontAttributesComponentKey API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerChangeType const UITextFormattingViewControllerFontChangeType NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerFontPickerComponentKey API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerFontPointSizeComponentKey API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerChangeType const UITextFormattingViewControllerFontSizeChangeType NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerFontSizeComponentKey API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerChangeType const UITextFormattingViewControllerFormattingStyleChangeType NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerFormattingStylesComponentKey API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerHighlight const UITextFormattingViewControllerHighlightBlue API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerChangeType const UITextFormattingViewControllerHighlightChangeType NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerHighlightComponentKey API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerHighlight const UITextFormattingViewControllerHighlightDefault API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerHighlight const UITextFormattingViewControllerHighlightMint API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerHighlight const UITextFormattingViewControllerHighlightOrange API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerHighlightPickerComponentKey API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerHighlight const UITextFormattingViewControllerHighlightPink API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerHighlight const UITextFormattingViewControllerHighlightPurple API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerChangeType const UITextFormattingViewControllerIncreaseFontSizeChangeType NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerChangeType const UITextFormattingViewControllerIncreaseIndentationChangeType NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerLineHeightComponentKey API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerChangeType const UITextFormattingViewControllerLineHeightPointSizeChangeType NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerListStylesComponentKey API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerChangeType const UITextFormattingViewControllerRemoveBoldChangeType NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerChangeType const UITextFormattingViewControllerRemoveItalicChangeType NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerChangeType const UITextFormattingViewControllerRemoveStrikethroughChangeType NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerChangeType const UITextFormattingViewControllerRemoveUnderlineChangeType NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerChangeType const UITextFormattingViewControllerSetBoldChangeType NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerChangeType const UITextFormattingViewControllerSetItalicChangeType NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerChangeType const UITextFormattingViewControllerSetStrikethroughChangeType NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerChangeType const UITextFormattingViewControllerSetUnderlineChangeType NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerTextAlignmentAndJustificationComponentKey API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerTextAlignment const UITextFormattingViewControllerTextAlignmentCenter API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerChangeType const UITextFormattingViewControllerTextAlignmentChangeType NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerTextAlignmentComponentKey API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerTextAlignment const UITextFormattingViewControllerTextAlignmentJustified API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerTextAlignment const UITextFormattingViewControllerTextAlignmentLeft API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerTextAlignment const UITextFormattingViewControllerTextAlignmentNatural API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerTextAlignment const UITextFormattingViewControllerTextAlignmentRight API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerChangeType const UITextFormattingViewControllerTextColorChangeType NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerTextColorComponentKey API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerTextIndentationComponentKey API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerChangeType const UITextFormattingViewControllerTextListChangeType NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerTextList const UITextFormattingViewControllerTextListDecimal API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerTextList const UITextFormattingViewControllerTextListDisc API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerTextList const UITextFormattingViewControllerTextListHyphen API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerTextList const UITextFormattingViewControllerTextListOther API_AVAILABLE(ios(18.0));
+extern UITextFormattingViewControllerChangeType const UITextFormattingViewControllerUndefinedChangeType NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0));
 #ifdef __swift__
 typedef struct UIAccessibility { void *_unused; } UIAccessibility;
 #endif
@@ -689,536 +736,514 @@ typedef struct UIAccessibility { void *_unused; } UIAccessibility;
 NS_ASSUME_NONNULL_END
 
 
-@protocol NSCollectionLayoutVisibleItem <NSObject, UIDynamicItem>
-@property (nonatomic) CATransform3D transform3D;
-@property (nonatomic) CGAffineTransform transform;
-@property (nonatomic) CGPoint center;
-@property (nonatomic) NSInteger zIndex;
-@property (nonatomic) double alpha;
-@property (nonatomic, getter=isHidden) BOOL hidden;
-@property (nonatomic, readonly) CGRect bounds;
-@property (nonatomic, readonly) CGRect frame;
-@property (nonatomic, readonly) NSIndexPath *indexPath;
-@property (nonatomic, readonly) NSString *name;
-@property (nonatomic, readonly) NSString *representedElementKind;
-@property (nonatomic, readonly) NSUInteger representedElementCategory;
+API_AVAILABLE(ios(13.0), macCatalyst(13.1)) @protocol NSCollectionLayoutVisibleItem <NSObject, UIDynamicItem>
+@property (nonatomic) CATransform3D transform3D API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+@property (nonatomic) CGAffineTransform transform API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+@property (nonatomic) CGFloat alpha API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+@property (nonatomic) CGPoint center API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+@property (nonatomic) NSInteger zIndex API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+@property (nonatomic, getter=isHidden) BOOL hidden API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+@property (nonatomic, readonly) CGRect bounds API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+@property (nonatomic, readonly) CGRect frame API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+@property (nonatomic, readonly) NSIndexPath * _Nonnull indexPath API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+@property (nonatomic, readonly) NSString * _Nonnull name API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+@property (nonatomic, readonly) UICollectionElementCategory representedElementCategory API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+@property (nonatomic, readonly, nullable) NSString *representedElementKind API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 @end
 
-@protocol NSTextViewportRenderingSurface <NSObject>
+API_AVAILABLE(ios(27.0), macCatalyst(27.0)) @protocol NSTextViewportRenderingSurface <NSObject>
 @end
 
-@protocol NSTextViewportRenderingSurfaceKey <NSObject>
+API_AVAILABLE(ios(18.0), macCatalyst(18.0)) @protocol NSTextViewportRenderingSurfaceKey <NSObject>
 @end
 
-@protocol UIAccessibilityContainerDataTable <NSObject>
-- (NSUInteger)accessibilityColumnCount;
-- (NSUInteger)accessibilityRowCount;
-- (id)accessibilityDataTableCellElementForRow:(NSUInteger)a0 column:(NSUInteger)a1;
+API_AVAILABLE(ios(11.0), macCatalyst(13.1)) @protocol UIAccessibilityContainerDataTable <NSObject>
+- (NSUInteger)accessibilityColumnCount API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (NSUInteger)accessibilityRowCount API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (id<UIAccessibilityContainerDataTableCell> _Nullable)accessibilityDataTableCellElementForRow:(NSUInteger)row column:(NSUInteger)column API_AVAILABLE(ios(11.0), macCatalyst(13.1));
 @optional
-- (id)accessibilityHeaderElementsForColumn:(NSUInteger)a0;
-- (id)accessibilityHeaderElementsForRow:(NSUInteger)a0;
+- (NSArray<id<UIAccessibilityContainerDataTableCell>> * _Nullable)accessibilityHeaderElementsForColumn:(NSUInteger)column API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (NSArray<id<UIAccessibilityContainerDataTableCell>> * _Nullable)accessibilityHeaderElementsForRow:(NSUInteger)row API_AVAILABLE(ios(11.0), macCatalyst(13.1));
 @end
 
-@protocol UIAccessibilityContainerDataTableCell <NSObject>
-- (NSRange)accessibilityColumnRange;
-- (NSRange)accessibilityRowRange;
+API_AVAILABLE(ios(11.0), macCatalyst(13.1)) @protocol UIAccessibilityContainerDataTableCell <NSObject>
+- (NSRange)accessibilityColumnRange API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (NSRange)accessibilityRowRange API_AVAILABLE(ios(11.0), macCatalyst(13.1));
 @end
 
-@protocol UIAccessibilityContentSizeCategoryImageAdjusting <NSObject>
-@property (nonatomic) BOOL adjustsImageSizeForAccessibilityContentSizeCategory;
+API_AVAILABLE(ios(11.0), macCatalyst(13.1)) @protocol UIAccessibilityContentSizeCategoryImageAdjusting <NSObject>
+@property (nonatomic) BOOL adjustsImageSizeForAccessibilityContentSizeCategory API_AVAILABLE(ios(11.0), macCatalyst(13.1));
 @end
 
 @protocol UIAccessibilityIdentification <NSObject>
-@property (copy, nonatomic) NSString *accessibilityIdentifier;
+@property (nonatomic, copy, nullable) NSString *accessibilityIdentifier API_AVAILABLE(ios(5.0), macCatalyst(13.1));
 @end
 
-@protocol UIAccessibilityReadingContent
-- (CGRect)accessibilityFrameForLineNumber:(NSInteger)a0;
-- (NSInteger)accessibilityLineNumberForPoint:(CGPoint)a0;
-- (id)accessibilityContentForLineNumber:(NSInteger)a0;
-- (id)accessibilityPageContent;
+API_AVAILABLE(ios(5.0), macCatalyst(13.1)) @protocol UIAccessibilityReadingContent
+- (CGRect)accessibilityFrameForLineNumber:(NSInteger)lineNumber API_AVAILABLE(ios(5.0), macCatalyst(13.1));
+- (NSInteger)accessibilityLineNumberForPoint:(CGPoint)point API_AVAILABLE(ios(5.0), macCatalyst(13.1));
+- (NSString * _Nullable)accessibilityContentForLineNumber:(NSInteger)lineNumber API_AVAILABLE(ios(5.0), macCatalyst(13.1));
+- (NSString * _Nullable)accessibilityPageContent API_AVAILABLE(ios(5.0), macCatalyst(13.1));
 @optional
-- (id)accessibilityAttributedContentForLineNumber:(NSInteger)a0;
-- (id)accessibilityAttributedPageContent;
+- (NSAttributedString * _Nullable)accessibilityAttributedContentForLineNumber:(NSInteger)lineNumber API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (NSAttributedString * _Nullable)accessibilityAttributedPageContent API_AVAILABLE(ios(11.0), macCatalyst(13.1));
 @end
 
-@protocol UIActivityItemSource <NSObject>
-- (id)activityViewController:(id)a0 itemForActivityType:(id)a1;
-- (id)activityViewControllerPlaceholderItem:(id)a0;
+API_AVAILABLE(ios(6.0), macCatalyst(13.1)) @protocol UIActivityItemSource <NSObject>
+- (id _Nonnull)activityViewControllerPlaceholderItem:(UIActivityViewController * _Nonnull)activityViewController API_AVAILABLE(ios(6.0), macCatalyst(13.1));
+- (id _Nullable)activityViewController:(UIActivityViewController * _Nonnull)activityViewController itemForActivityType:(UIActivityType _Nullable)activityType API_AVAILABLE(ios(6.0), macCatalyst(13.1));
 @optional
-- (id)activityViewController:(id)a0 dataTypeIdentifierForActivityType:(id)a1;
-- (id)activityViewController:(id)a0 subjectForActivityType:(id)a1;
-- (id)activityViewController:(id)a0 thumbnailImageForActivityType:(id)a1 suggestedSize:(CGSize)a2;
-- (id)activityViewControllerLinkMetadata:(id)a0;
-- (id)activityViewControllerShareRecipients:(id)a0;
+- (LPLinkMetadata * _Nullable)activityViewControllerLinkMetadata:(UIActivityViewController * _Nonnull)activityViewController API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+- (NSArray<INPerson *> * _Nonnull)activityViewControllerShareRecipients:(UIActivityViewController * _Nonnull)activityViewController API_AVAILABLE(ios(18.0), macCatalyst(18.0));
+- (NSString * _Nonnull)activityViewController:(UIActivityViewController * _Nonnull)activityViewController dataTypeIdentifierForActivityType:(UIActivityType _Nullable)activityType API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+- (NSString * _Nonnull)activityViewController:(UIActivityViewController * _Nonnull)activityViewController subjectForActivityType:(UIActivityType _Nullable)activityType API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+- (UIImage * _Nullable)activityViewController:(UIActivityViewController * _Nonnull)activityViewController thumbnailImageForActivityType:(UIActivityType _Nullable)activityType suggestedSize:(CGSize)size API_AVAILABLE(ios(7.0), macCatalyst(13.1));
 @end
 
-@protocol UIActivityItemsConfigurationProviding <NSObject>
-@property (nonatomic, readonly, strong) id<UIActivityItemsConfigurationReading> activityItemsConfiguration NS_SWIFT_NAME(activityItemsConfiguration);
+API_AVAILABLE(ios(15.0), macCatalyst(15.0)) @protocol UIActivityItemsConfigurationProviding <NSObject>
+@property (nonatomic, strong, readonly, nullable) id<UIActivityItemsConfigurationReading> activityItemsConfiguration API_AVAILABLE(ios(15.0), macCatalyst(15.0));
 @end
 
-@protocol UIActivityItemsConfigurationReading <NSObject>
-@property (copy, nonatomic, readonly) NSArray *itemProvidersForActivityItemsConfiguration;
+API_AVAILABLE(ios(13.0), macCatalyst(13.1)) @protocol UIActivityItemsConfigurationReading <NSObject>
+@property (nonatomic, copy, readonly) NSArray<NSItemProvider *> * _Nonnull itemProvidersForActivityItemsConfiguration API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 @optional
-- (BOOL)activityItemsConfigurationSupportsInteraction:(id)a0 NS_SWIFT_NAME(activityItemsConfigurationSupports(interaction:));
-- (id)activityItemsConfigurationMetadataForItemAtIndex:(NSInteger)a0 key:(id)a1;
-- (id)activityItemsConfigurationMetadataForKey:(id)a0 NS_SWIFT_NAME(activityItemsConfigurationMetadata(key:));
-- (id)activityItemsConfigurationPreviewForItemAtIndex:(NSInteger)a0 intent:(id)a1 suggestedSize:(CGSize)a2;
-@property (copy, nonatomic, readonly) NSArray *applicationActivitiesForActivityItemsConfiguration;
+- (BOOL)activityItemsConfigurationSupportsInteraction:(UIActivityItemsConfigurationInteraction _Nonnull)interaction NS_SWIFT_NAME(activityItemsConfigurationSupports(interaction:)) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+- (NSItemProvider * _Nullable)activityItemsConfigurationPreviewForItemAtIndex:(NSInteger)index intent:(UIActivityItemsConfigurationPreviewIntent _Nonnull)intent suggestedSize:(CGSize)suggestedSize API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+- (id _Nullable)activityItemsConfigurationMetadataForItemAtIndex:(NSInteger)index key:(UIActivityItemsConfigurationMetadataKey _Nonnull)key API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+- (id _Nullable)activityItemsConfigurationMetadataForKey:(UIActivityItemsConfigurationMetadataKey _Nonnull)key NS_SWIFT_NAME(activityItemsConfigurationMetadata(key:)) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+@property (nonatomic, copy, readonly, nullable) NSArray<UIActivity *> *applicationActivitiesForActivityItemsConfiguration API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 @end
 
-@protocol UICollectionViewDragDelegate <NSObject>
-- (id)collectionView:(id)a0 itemsForBeginningDragSession:(id)a1 atIndexPath:(id)a2;
+API_AVAILABLE(ios(11.0), macCatalyst(13.1)) @protocol UICollectionViewDragDelegate <NSObject>
+- (NSArray<UIDragItem *> * _Nonnull)collectionView:(UICollectionView * _Nonnull)collectionView itemsForBeginningDragSession:(id<UIDragSession> _Nonnull)session atIndexPath:(NSIndexPath * _Nonnull)indexPath API_AVAILABLE(ios(11.0), macCatalyst(13.1));
 @optional
-- (BOOL)collectionView:(id)a0 dragSessionAllowsMoveOperation:(id)a1;
-- (BOOL)collectionView:(id)a0 dragSessionIsRestrictedToDraggingApplication:(id)a1;
-- (id)collectionView:(id)a0 dragPreviewParametersForItemAtIndexPath:(id)a1;
-- (id)collectionView:(id)a0 itemsForAddingToDragSession:(id)a1 atIndexPath:(id)a2 point:(CGPoint)a3;
-- (void)collectionView:(id)a0 dragSessionDidEnd:(id)a1;
-- (void)collectionView:(id)a0 dragSessionWillBegin:(id)a1;
+- (BOOL)collectionView:(UICollectionView * _Nonnull)collectionView dragSessionAllowsMoveOperation:(id<UIDragSession> _Nonnull)session API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (BOOL)collectionView:(UICollectionView * _Nonnull)collectionView dragSessionIsRestrictedToDraggingApplication:(id<UIDragSession> _Nonnull)session API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (NSArray<UIDragItem *> * _Nonnull)collectionView:(UICollectionView * _Nonnull)collectionView itemsForAddingToDragSession:(id<UIDragSession> _Nonnull)session atIndexPath:(NSIndexPath * _Nonnull)indexPath point:(CGPoint)point API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (UIDragPreviewParameters * _Nullable)collectionView:(UICollectionView * _Nonnull)collectionView dragPreviewParametersForItemAtIndexPath:(NSIndexPath * _Nonnull)indexPath API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (void)collectionView:(UICollectionView * _Nonnull)collectionView dragSessionDidEnd:(id<UIDragSession> _Nonnull)session API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (void)collectionView:(UICollectionView * _Nonnull)collectionView dragSessionWillBegin:(id<UIDragSession> _Nonnull)session API_AVAILABLE(ios(11.0), macCatalyst(13.1));
 @end
 
-@protocol UICollectionViewDropCoordinator <NSObject>
-- (id)dropItem:(id)a0 intoItemAtIndexPath:(id)a1 rect:(CGRect)a2;
-- (id)dropItem:(id)a0 toItemAtIndexPath:(id)a1;
-- (id)dropItem:(id)a0 toPlaceholder:(id)a1;
-- (id)dropItem:(id)a0 toTarget:(id)a1;
-@property (nonatomic, readonly) NSArray *items;
-@property (nonatomic, readonly) NSIndexPath *destinationIndexPath;
-@property (nonatomic, readonly) UICollectionViewDropProposal *proposal;
-@property (nonatomic, readonly) id<UIDropSession> session NS_SWIFT_NAME(session);
+API_AVAILABLE(ios(11.0), macCatalyst(13.1)) @protocol UICollectionViewDropCoordinator <NSObject>
+- (id<UICollectionViewDropPlaceholderContext> _Nonnull)dropItem:(UIDragItem * _Nonnull)dragItem toPlaceholder:(UICollectionViewDropPlaceholder * _Nonnull)placeholder API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (id<UIDragAnimating> _Nonnull)dropItem:(UIDragItem * _Nonnull)dragItem intoItemAtIndexPath:(NSIndexPath * _Nonnull)indexPath rect:(CGRect)rect API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (id<UIDragAnimating> _Nonnull)dropItem:(UIDragItem * _Nonnull)dragItem toItemAtIndexPath:(NSIndexPath * _Nonnull)indexPath API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (id<UIDragAnimating> _Nonnull)dropItem:(UIDragItem * _Nonnull)dragItem toTarget:(UIDragPreviewTarget * _Nonnull)target API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+@property (nonatomic, readonly) NSArray<id<UICollectionViewDropItem>> * _Nonnull items API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+@property (nonatomic, readonly) UICollectionViewDropProposal * _Nonnull proposal API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+@property (nonatomic, readonly) id<UIDropSession> _Nonnull session API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+@property (nonatomic, readonly, nullable) NSIndexPath *destinationIndexPath API_AVAILABLE(ios(11.0), macCatalyst(13.1));
 @end
 
-@protocol UICollectionViewDropDelegate <NSObject>
-- (void)collectionView:(id)a0 performDropWithCoordinator:(id)a1;
+API_AVAILABLE(ios(11.0), macCatalyst(13.1)) @protocol UICollectionViewDropDelegate <NSObject>
+- (void)collectionView:(UICollectionView * _Nonnull)collectionView performDropWithCoordinator:(id<UICollectionViewDropCoordinator> _Nonnull)coordinator API_AVAILABLE(ios(11.0), macCatalyst(13.1));
 @optional
-- (BOOL)collectionView:(id)a0 canHandleDropSession:(id)a1;
-- (id)collectionView:(id)a0 dropPreviewParametersForItemAtIndexPath:(id)a1;
-- (id)collectionView:(id)a0 dropSessionDidUpdate:(id)a1 withDestinationIndexPath:(id)a2;
-- (void)collectionView:(id)a0 dropSessionDidEnd:(id)a1;
-- (void)collectionView:(id)a0 dropSessionDidEnter:(id)a1;
-- (void)collectionView:(id)a0 dropSessionDidExit:(id)a1;
+- (BOOL)collectionView:(UICollectionView * _Nonnull)collectionView canHandleDropSession:(id<UIDropSession> _Nonnull)session API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (UICollectionViewDropProposal * _Nonnull)collectionView:(UICollectionView * _Nonnull)collectionView dropSessionDidUpdate:(id<UIDropSession> _Nonnull)session withDestinationIndexPath:(NSIndexPath * _Nullable)destinationIndexPath API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (UIDragPreviewParameters * _Nullable)collectionView:(UICollectionView * _Nonnull)collectionView dropPreviewParametersForItemAtIndexPath:(NSIndexPath * _Nonnull)indexPath API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (void)collectionView:(UICollectionView * _Nonnull)collectionView dropSessionDidEnd:(id<UIDropSession> _Nonnull)session API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (void)collectionView:(UICollectionView * _Nonnull)collectionView dropSessionDidEnter:(id<UIDropSession> _Nonnull)session API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (void)collectionView:(UICollectionView * _Nonnull)collectionView dropSessionDidExit:(id<UIDropSession> _Nonnull)session API_AVAILABLE(ios(11.0), macCatalyst(13.1));
 @end
 
-@protocol UICollectionViewDropItem <NSObject>
-@property (nonatomic, readonly) CGSize previewSize;
-@property (nonatomic, readonly) NSIndexPath *sourceIndexPath;
-@property (nonatomic, readonly) UIDragItem *dragItem;
+API_AVAILABLE(ios(11.0), macCatalyst(13.1)) @protocol UICollectionViewDropItem <NSObject>
+@property (nonatomic, readonly) CGSize previewSize API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+@property (nonatomic, readonly) UIDragItem * _Nonnull dragItem API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+@property (nonatomic, readonly, nullable) NSIndexPath *sourceIndexPath API_AVAILABLE(ios(11.0), macCatalyst(13.1));
 @end
 
-@protocol UICollectionViewDropPlaceholderContext <UIDragAnimating>
-- (BOOL)commitInsertionWithDataSourceUpdates:(void (^)(void))a0;
-- (BOOL)deletePlaceholder;
-- (void)setNeedsCellUpdate;
-@property (nonatomic, readonly) UIDragItem *dragItem;
+API_AVAILABLE(ios(11.0), macCatalyst(13.1)) @protocol UICollectionViewDropPlaceholderContext <UIDragAnimating>
+- (BOOL)commitInsertionWithDataSourceUpdates:(void (^ _Nonnull)(NSIndexPath * _Nonnull))dataSourceUpdates API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (BOOL)deletePlaceholder API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (void)setNeedsCellUpdate API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+@property (nonatomic, readonly) UIDragItem * _Nonnull dragItem API_AVAILABLE(ios(11.0), macCatalyst(13.1));
 @end
 
-@protocol UIContentSizeCategoryAdjusting <NSObject>
-@property (nonatomic) BOOL adjustsFontForContentSizeCategory;
+API_AVAILABLE(ios(10.0), macCatalyst(13.1)) @protocol UIContentSizeCategoryAdjusting <NSObject>
+@property (nonatomic) BOOL adjustsFontForContentSizeCategory API_AVAILABLE(ios(10.0), macCatalyst(13.1));
 @end
 
-@protocol UIDataSourceModelAssociation
-- (id)indexPathForElementWithModelIdentifier:(id)a0 inView:(id)a1;
-- (id)modelIdentifierForElementAtIndexPath:(id)a0 inView:(id)a1;
-@end
-
-@protocol UIGuidedAccessRestrictionDelegate <NSObject>
-- (id)textForGuidedAccessRestrictionWithIdentifier:(id)a0;
-- (void)guidedAccessRestrictionWithIdentifier:(id)a0 didChangeState:(NSInteger)a1;
-@property (nonatomic, readonly) NSArray *guidedAccessRestrictionIdentifiers;
+API_AVAILABLE(ios(7.0), macCatalyst(13.1)) @protocol UIGuidedAccessRestrictionDelegate <NSObject>
+- (NSString * _Nullable)textForGuidedAccessRestrictionWithIdentifier:(NSString * _Nonnull)restrictionIdentifier API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+- (void)guidedAccessRestrictionWithIdentifier:(NSString * _Nonnull)restrictionIdentifier didChangeState:(UIGuidedAccessRestrictionState)newRestrictionState API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+@property (nonatomic, readonly, nullable) NSArray<NSString *> *guidedAccessRestrictionIdentifiers API_AVAILABLE(ios(7.0), macCatalyst(13.1));
 @optional
-- (id)detailTextForGuidedAccessRestrictionWithIdentifier:(id)a0;
+- (NSString * _Nullable)detailTextForGuidedAccessRestrictionWithIdentifier:(NSString * _Nonnull)restrictionIdentifier API_AVAILABLE(ios(7.0), macCatalyst(13.1));
 @end
 
 @protocol UIImagePickerControllerDelegate <NSObject>
 @optional
-- (void)imagePickerController:(id)a0 didFinishPickingImage:(id)a1 editingInfo:(id)a2;
-- (void)imagePickerController:(id)a0 didFinishPickingMediaWithInfo:(id)a1;
-- (void)imagePickerControllerDidCancel:(id)a0;
+- (void)imagePickerController:(UIImagePickerController * _Nonnull)picker didFinishPickingImage:(UIImage * _Nonnull)image editingInfo:(NSDictionary<UIImagePickerControllerInfoKey,id> * _Nullable)editingInfo API_DEPRECATED("", ios(2.0, 3.0), macCatalyst(13.1, 13.1));
+- (void)imagePickerController:(UIImagePickerController * _Nonnull)picker didFinishPickingMediaWithInfo:(NSDictionary<UIImagePickerControllerInfoKey,id> * _Nonnull)info;
+- (void)imagePickerControllerDidCancel:(UIImagePickerController * _Nonnull)picker;
 @end
 
 @protocol UIItemProviderReadingAugmentationDesignating <NSItemProviderReading>
-+ (Class)_ui_augmentingNSItemProviderReadingClass;
++ (Class<UIItemProviderReadingAugmentationProviding> _Nonnull)_ui_augmentingNSItemProviderReadingClass;
 @end
 
 @protocol UIItemProviderReadingAugmentationProviding
-+ (id)objectWithItemProviderData:(id)a0 typeIdentifier:(id)a1 requestedClass:(Class)a2 error:(id *)a3;
-@property (class, copy, nonatomic, readonly) NSArray *additionalLeadingReadableTypeIdentifiersForItemProvider;
-@property (class, copy, nonatomic, readonly) NSArray *additionalTrailingReadableTypeIdentifiersForItemProvider;
++ (id _Nullable)objectWithItemProviderData:(NSData * _Nonnull)data typeIdentifier:(NSString * _Nonnull)typeIdentifier requestedClass:(Class _Nonnull)requestedClass error:(NSError * _Nullable * _Nullable)outError;
+@property (class, nonatomic, copy, readonly) NSArray<NSString *> * _Nonnull additionalLeadingReadableTypeIdentifiersForItemProvider;
+@property (class, nonatomic, copy, readonly) NSArray<NSString *> * _Nonnull additionalTrailingReadableTypeIdentifiersForItemProvider;
 @end
 
 @protocol UILayoutGuideAspectFitting <NSObject>
-@property (nonatomic, readwrite) double aspectRatio;
+@property (nonatomic, readwrite) CGFloat aspectRatio;
 @end
 
 @protocol UILayoutSupport <NSObject>
-@property (nonatomic, readonly) double length;
-@property (readonly, strong) NSLayoutDimension *heightAnchor;
-@property (readonly, strong) NSLayoutYAxisAnchor *bottomAnchor;
-@property (readonly, strong) NSLayoutYAxisAnchor *topAnchor;
+@property (nonatomic, readonly) CGFloat length;
+@property (strong, readonly) NSLayoutDimension *heightAnchor API_AVAILABLE(ios(9.0), macCatalyst(13.1));
+@property (strong, readonly) NSLayoutYAxisAnchor *bottomAnchor API_AVAILABLE(ios(9.0), macCatalyst(13.1));
+@property (strong, readonly) NSLayoutYAxisAnchor *topAnchor API_AVAILABLE(ios(9.0), macCatalyst(13.1));
 @end
 
-@protocol UILetterformAwareAdjusting <NSObject>
-@property (nonatomic) NSInteger sizingRule;
+API_AVAILABLE(ios(17.0), macCatalyst(17.0)) @protocol UILetterformAwareAdjusting <NSObject>
+@property (nonatomic) UILetterformAwareSizingRule sizingRule API_AVAILABLE(ios(17.0), macCatalyst(17.0));
 @end
 
 @protocol UILookToDictateCapable <NSObject>
-@property (nonatomic, getter=isLookToDictateEnabled) BOOL lookToDictateEnabled;
-@end
-
-@protocol UIObjectRestoration
-+ (id)objectWithRestorationIdentifierPath:(id)a0 coder:(id)a1;
+@property (nonatomic, getter=isLookToDictateEnabled) BOOL lookToDictateEnabled API_AVAILABLE(ios(17.0), macCatalyst(17.0));
 @end
 
 @protocol UIPickerViewAccessibilityDelegate <UIPickerViewDelegate>
 @optional
-- (id)pickerView:(id)a0 accessibilityAttributedHintForComponent:(NSInteger)a1;
-- (id)pickerView:(id)a0 accessibilityAttributedLabelForComponent:(NSInteger)a1;
-- (id)pickerView:(id)a0 accessibilityAttributedUserInputLabelsForComponent:(NSInteger)a1;
-- (id)pickerView:(id)a0 accessibilityHintForComponent:(NSInteger)a1;
-- (id)pickerView:(id)a0 accessibilityLabelForComponent:(NSInteger)a1;
-- (id)pickerView:(id)a0 accessibilityUserInputLabelsForComponent:(NSInteger)a1;
+- (NSArray<NSAttributedString *> * _Nonnull)pickerView:(UIPickerView * _Nonnull)pickerView accessibilityAttributedUserInputLabelsForComponent:(NSInteger)component API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+- (NSArray<NSString *> * _Nonnull)pickerView:(UIPickerView * _Nonnull)pickerView accessibilityUserInputLabelsForComponent:(NSInteger)component API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+- (NSAttributedString * _Nullable)pickerView:(UIPickerView * _Nonnull)pickerView accessibilityAttributedHintForComponent:(NSInteger)component API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (NSAttributedString * _Nullable)pickerView:(UIPickerView * _Nonnull)pickerView accessibilityAttributedLabelForComponent:(NSInteger)component API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (NSString * _Nullable)pickerView:(UIPickerView * _Nonnull)pickerView accessibilityHintForComponent:(NSInteger)component;
+- (NSString * _Nullable)pickerView:(UIPickerView * _Nonnull)pickerView accessibilityLabelForComponent:(NSInteger)component;
 @end
 
 @protocol UIPopoverControllerDelegate <NSObject>
 @optional
-- (BOOL)popoverControllerShouldDismissPopover:(id)a0;
-- (void)popoverController:(id)a0 willRepositionPopoverToRect:(inout CGRect *)a1 inView:(inout id *)a2;
-- (void)popoverControllerDidDismissPopover:(id)a0;
+- (BOOL)popoverControllerShouldDismissPopover:(UIPopoverController * _Nonnull)popoverController API_DEPRECATED("", ios(3.2, 9.0), macCatalyst(13.1, 13.1));
+- (void)popoverController:(UIPopoverController * _Nonnull)popoverController willRepositionPopoverToRect:(CGRect * _Nonnull)rect inView:(UIView * _Nonnull * _Nonnull)view API_DEPRECATED("", ios(7.0, 9.0), macCatalyst(13.1, 13.1));
+- (void)popoverControllerDidDismissPopover:(UIPopoverController * _Nonnull)popoverController API_DEPRECATED("", ios(3.2, 9.0), macCatalyst(13.1, 13.1));
 @end
 
 @protocol UIPopoverPresentationControllerDelegate <UIAdaptivePresentationControllerDelegate>
 @optional
-- (BOOL)popoverPresentationControllerShouldDismissPopover:(id)a0;
-- (void)popoverPresentationController:(id)a0 willRepositionPopoverToRect:(inout CGRect *)a1 inView:(inout id *)a2;
-- (void)popoverPresentationControllerDidDismissPopover:(id)a0;
-- (void)prepareForPopoverPresentation:(id)a0 NS_SWIFT_NAME(prepareForPopoverPresentation(_:));
+- (BOOL)popoverPresentationControllerShouldDismissPopover:(UIPopoverPresentationController * _Nonnull)popoverPresentationController API_DEPRECATED("", ios(8.0, 13.0), macCatalyst(13.1, 13.1));
+- (void)popoverPresentationController:(UIPopoverPresentationController * _Nonnull)popoverPresentationController willRepositionPopoverToRect:(CGRect * _Nonnull)rect inView:(UIView * _Nonnull * _Nonnull)view;
+- (void)popoverPresentationControllerDidDismissPopover:(UIPopoverPresentationController * _Nonnull)popoverPresentationController API_DEPRECATED("", ios(8.0, 13.0), macCatalyst(13.1, 13.1));
+- (void)prepareForPopoverPresentation:(UIPopoverPresentationController * _Nonnull)popoverPresentationController NS_SWIFT_NAME(prepareForPopoverPresentation(_:));
 @end
 
-@protocol UIPrintInteractionControllerDelegate <NSObject>
+API_AVAILABLE(ios(4.2), macCatalyst(13.1)) @protocol UIPrintInteractionControllerDelegate <NSObject>
 @optional
-- (NSInteger)printInteractionController:(id)a0 chooseCutterBehavior:(id)a1;
-- (double)printInteractionController:(id)a0 cutLengthForPaper:(id)a1;
-- (id)printInteractionController:(id)a0 choosePaper:(id)a1;
-- (id)printInteractionControllerParentViewController:(id)a0;
-- (void)printInteractionControllerDidDismissPrinterOptions:(id)a0;
-- (void)printInteractionControllerDidFinishJob:(id)a0;
-- (void)printInteractionControllerDidPresentPrinterOptions:(id)a0;
-- (void)printInteractionControllerWillDismissPrinterOptions:(id)a0;
-- (void)printInteractionControllerWillPresentPrinterOptions:(id)a0;
-- (void)printInteractionControllerWillStartJob:(id)a0;
+- (CGFloat)printInteractionController:(UIPrintInteractionController * _Nonnull)printInteractionController cutLengthForPaper:(UIPrintPaper * _Nonnull)paper API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+- (UIPrintPaper * _Nonnull)printInteractionController:(UIPrintInteractionController * _Nonnull)printInteractionController choosePaper:(NSArray<UIPrintPaper *> * _Nonnull)paperList API_AVAILABLE(ios(4.2), macCatalyst(13.1));
+- (UIPrinterCutterBehavior)printInteractionController:(UIPrintInteractionController * _Nonnull)printInteractionController chooseCutterBehavior:(NSArray * _Nonnull)availableBehaviors API_AVAILABLE(ios(9.0), macCatalyst(13.1));
+- (UIViewController * _Nullable)printInteractionControllerParentViewController:(UIPrintInteractionController * _Nonnull)printInteractionController API_AVAILABLE(ios(4.2), macCatalyst(13.1));
+- (void)printInteractionControllerDidDismissPrinterOptions:(UIPrintInteractionController * _Nonnull)printInteractionController API_AVAILABLE(ios(4.2), macCatalyst(13.1));
+- (void)printInteractionControllerDidFinishJob:(UIPrintInteractionController * _Nonnull)printInteractionController API_AVAILABLE(ios(4.2), macCatalyst(13.1));
+- (void)printInteractionControllerDidPresentPrinterOptions:(UIPrintInteractionController * _Nonnull)printInteractionController API_AVAILABLE(ios(4.2), macCatalyst(13.1));
+- (void)printInteractionControllerWillDismissPrinterOptions:(UIPrintInteractionController * _Nonnull)printInteractionController API_AVAILABLE(ios(4.2), macCatalyst(13.1));
+- (void)printInteractionControllerWillPresentPrinterOptions:(UIPrintInteractionController * _Nonnull)printInteractionController API_AVAILABLE(ios(4.2), macCatalyst(13.1));
+- (void)printInteractionControllerWillStartJob:(UIPrintInteractionController * _Nonnull)printInteractionController API_AVAILABLE(ios(4.2), macCatalyst(13.1));
 @end
 
-@protocol UIPrinterPickerControllerDelegate <NSObject>
+API_AVAILABLE(ios(8.0), macCatalyst(13.1)) @protocol UIPrinterPickerControllerDelegate <NSObject>
 @optional
-- (BOOL)printerPickerController:(id)a0 shouldShowPrinter:(id)a1;
-- (id)printerPickerControllerParentViewController:(id)a0;
-- (void)printerPickerControllerDidDismiss:(id)a0;
-- (void)printerPickerControllerDidPresent:(id)a0;
-- (void)printerPickerControllerDidSelectPrinter:(id)a0;
-- (void)printerPickerControllerWillDismiss:(id)a0;
-- (void)printerPickerControllerWillPresent:(id)a0;
+- (BOOL)printerPickerController:(UIPrinterPickerController * _Nonnull)printerPickerController shouldShowPrinter:(UIPrinter * _Nonnull)printer API_AVAILABLE(ios(8.0), macCatalyst(13.1));
+- (UIViewController * _Nullable)printerPickerControllerParentViewController:(UIPrinterPickerController * _Nonnull)printerPickerController API_AVAILABLE(ios(8.0), macCatalyst(13.1));
+- (void)printerPickerControllerDidDismiss:(UIPrinterPickerController * _Nonnull)printerPickerController API_AVAILABLE(ios(8.0), macCatalyst(13.1));
+- (void)printerPickerControllerDidPresent:(UIPrinterPickerController * _Nonnull)printerPickerController API_AVAILABLE(ios(8.0), macCatalyst(13.1));
+- (void)printerPickerControllerDidSelectPrinter:(UIPrinterPickerController * _Nonnull)printerPickerController API_AVAILABLE(ios(8.0), macCatalyst(13.1));
+- (void)printerPickerControllerWillDismiss:(UIPrinterPickerController * _Nonnull)printerPickerController API_AVAILABLE(ios(8.0), macCatalyst(13.1));
+- (void)printerPickerControllerWillPresent:(UIPrinterPickerController * _Nonnull)printerPickerController API_AVAILABLE(ios(8.0), macCatalyst(13.1));
 @end
 
 @protocol UIResponderStandardEditActions <NSObject>
 @optional
-- (void)alignCenter:(id)a0;
-- (void)alignJustified:(id)a0;
-- (void)alignLeft:(id)a0;
-- (void)alignRight:(id)a0;
-- (void)copy:(id)a0;
-- (void)cut:(id)a0;
-- (void)decreaseSize:(id)a0;
-- (void)delete:(id)a0;
-- (void)duplicate:(id)a0;
-- (void)export:(id)a0;
-- (void)find:(id)a0;
-- (void)findAndReplace:(id)a0;
-- (void)findNext:(id)a0;
-- (void)findPrevious:(id)a0;
-- (void)increaseSize:(id)a0;
-- (void)makeTextWritingDirectionLeftToRight:(id)a0;
-- (void)makeTextWritingDirectionRightToLeft:(id)a0;
-- (void)move:(id)a0;
-- (void)newFromPasteboard:(id)a0;
-- (void)paste:(id)a0;
-- (void)pasteAndGo:(id)a0;
-- (void)pasteAndMatchStyle:(id)a0;
-- (void)pasteAndSearch:(id)a0;
-- (void)performClose:(id)a0;
-- (void)print:(id)a0 NS_SWIFT_NAME(printContent(_:));
-- (void)rename:(id)a0;
-- (void)select:(id)a0;
-- (void)selectAll:(id)a0;
-- (void)showWritingTools:(id)a0;
-- (void)toggleBoldface:(id)a0;
-- (void)toggleInspector:(id)a0;
-- (void)toggleItalics:(id)a0;
-- (void)toggleSidebar:(id)a0;
-- (void)toggleUnderline:(id)a0;
-- (void)updateTextAttributesWithConversionHandler:(void (^)(void))a0;
-- (void)useSelectionForFind:(id)a0;
+- (void)alignCenter:(id _Nullable)sender API_AVAILABLE(ios(26.0), macCatalyst(26.0));
+- (void)alignJustified:(id _Nullable)sender API_AVAILABLE(ios(26.0), macCatalyst(26.0));
+- (void)alignLeft:(id _Nullable)sender API_AVAILABLE(ios(26.0), macCatalyst(26.0));
+- (void)alignRight:(id _Nullable)sender API_AVAILABLE(ios(26.0), macCatalyst(26.0));
+- (void)copy:(id _Nullable)sender API_AVAILABLE(ios(3.0), macCatalyst(13.1));
+- (void)cut:(id _Nullable)sender API_AVAILABLE(ios(3.0), macCatalyst(13.1));
+- (void)decreaseSize:(id _Nullable)sender API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+- (void)delete:(id _Nullable)sender API_AVAILABLE(ios(3.2), macCatalyst(13.1));
+- (void)duplicate:(id _Nullable)sender API_AVAILABLE(ios(16.0), macCatalyst(16.0));
+- (void)export:(id _Nullable)sender API_AVAILABLE(ios(16.0), macCatalyst(16.0));
+- (void)find:(id _Nullable)sender API_AVAILABLE(ios(16.0), macCatalyst(16.0));
+- (void)findAndReplace:(id _Nullable)sender API_AVAILABLE(ios(16.0), macCatalyst(16.0));
+- (void)findNext:(id _Nullable)sender API_AVAILABLE(ios(16.0), macCatalyst(16.0));
+- (void)findPrevious:(id _Nullable)sender API_AVAILABLE(ios(16.0), macCatalyst(16.0));
+- (void)increaseSize:(id _Nullable)sender API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+- (void)makeTextWritingDirectionLeftToRight:(id _Nullable)sender API_AVAILABLE(ios(5.0), macCatalyst(13.1));
+- (void)makeTextWritingDirectionRightToLeft:(id _Nullable)sender API_AVAILABLE(ios(5.0), macCatalyst(13.1));
+- (void)move:(id _Nullable)sender API_AVAILABLE(ios(16.0), macCatalyst(16.0));
+- (void)newFromPasteboard:(id _Nullable)sender API_AVAILABLE(ios(26.0), macCatalyst(26.0));
+- (void)paste:(id _Nullable)sender API_AVAILABLE(ios(3.0), macCatalyst(13.1));
+- (void)pasteAndGo:(id _Nullable)sender API_AVAILABLE(ios(15.0), macCatalyst(15.0));
+- (void)pasteAndMatchStyle:(id _Nullable)sender API_AVAILABLE(ios(15.0), macCatalyst(15.0));
+- (void)pasteAndSearch:(id _Nullable)sender API_AVAILABLE(ios(15.0), macCatalyst(15.0));
+- (void)performClose:(id _Nullable)sender API_AVAILABLE(ios(26.0), macCatalyst(26.0));
+- (void)print:(id _Nullable)sender NS_SWIFT_NAME(printContent(_:)) API_AVAILABLE(ios(15.0), macCatalyst(15.0));
+- (void)rename:(id _Nullable)sender API_AVAILABLE(ios(16.0), macCatalyst(16.0));
+- (void)select:(id _Nullable)sender API_AVAILABLE(ios(3.0), macCatalyst(13.1));
+- (void)selectAll:(id _Nullable)sender API_AVAILABLE(ios(3.0), macCatalyst(13.1));
+- (void)showWritingTools:(id _Nonnull)sender API_AVAILABLE(ios(18.2), macCatalyst(18.2));
+- (void)toggleBoldface:(id _Nullable)sender API_AVAILABLE(ios(6.0), macCatalyst(13.1));
+- (void)toggleInspector:(id _Nullable)sender API_AVAILABLE(ios(26.0), macCatalyst(26.0));
+- (void)toggleItalics:(id _Nullable)sender API_AVAILABLE(ios(6.0), macCatalyst(13.1));
+- (void)toggleSidebar:(id _Nullable)sender API_AVAILABLE(ios(15.0), macCatalyst(15.0));
+- (void)toggleUnderline:(id _Nullable)sender API_AVAILABLE(ios(6.0), macCatalyst(13.1));
+- (void)updateTextAttributesWithConversionHandler:(UITextAttributesConversionHandler _Nonnull)conversionHandler API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+- (void)useSelectionForFind:(id _Nullable)sender API_AVAILABLE(ios(16.0), macCatalyst(16.0));
 @end
 
 @protocol UIScrollViewAccessibilityDelegate <UIScrollViewDelegate>
 @optional
-- (id)accessibilityAttributedScrollStatusForScrollView:(id)a0;
-- (id)accessibilityScrollStatusForScrollView:(id)a0;
+- (NSAttributedString * _Nullable)accessibilityAttributedScrollStatusForScrollView:(UIScrollView * _Nonnull)scrollView API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (NSString * _Nullable)accessibilityScrollStatusForScrollView:(UIScrollView * _Nonnull)scrollView;
 @end
 
-@protocol UISearchSuggestion <NSObject>
-@property (nonatomic, readonly) NSAttributedString *localizedAttributedSuggestion;
-@property (nonatomic, readonly) NSString *localizedSuggestion;
-@property (nonatomic, strong) id representedObject;
+API_AVAILABLE(ios(16.0), macCatalyst(16.0)) @protocol UISearchSuggestion <NSObject>
+@property (nonatomic, readonly, nullable) NSAttributedString *localizedAttributedSuggestion API_AVAILABLE(ios(16.0), macCatalyst(16.0));
+@property (nonatomic, readonly, nullable) NSString *localizedSuggestion API_AVAILABLE(ios(16.0), macCatalyst(16.0));
+@property (nonatomic, strong, nullable) id representedObject API_AVAILABLE(ios(16.0), macCatalyst(16.0));
 @optional
-@property (nonatomic, readonly) NSString *localizedDescription;
-@property (nonatomic, readonly) UIImage *iconImage;
+@property (nonatomic, readonly, nullable) NSString *localizedDescription API_AVAILABLE(ios(16.0), macCatalyst(16.0));
+@property (nonatomic, readonly, nullable) UIImage *iconImage API_AVAILABLE(ios(16.0), macCatalyst(16.0));
 @end
 
 @protocol UISearchTextFieldDelegate <UITextFieldDelegate>
 @optional
-- (id)searchTextField:(id)a0 itemProviderForCopyingToken:(id)a1;
-- (void)searchTextField:(id)a0 didSelectSuggestion:(id)a1;
+- (NSItemProvider * _Nonnull)searchTextField:(UISearchTextField * _Nonnull)searchTextField itemProviderForCopyingToken:(UISearchToken * _Nonnull)token;
+- (void)searchTextField:(UISearchTextField * _Nonnull)searchTextField didSelectSuggestion:(id<UISearchSuggestion> _Nonnull)suggestion API_AVAILABLE(ios(16.0), macCatalyst(16.0));
 @end
 
-@protocol UITextPasteItem <NSObject>
-- (void)setAttachmentResult:(id)a0 NS_SWIFT_NAME(setResult(attachment:));
-- (void)setAttributedStringResult:(id)a0 NS_SWIFT_NAME(setResult(attributedString:));
-- (void)setDefaultResult;
-- (void)setNoResult;
-- (void)setStringResult:(id)a0 NS_SWIFT_NAME(setResult(string:));
-@property (nonatomic, readonly) NSDictionary *defaultAttributes;
-@property (nonatomic, readonly) NSItemProvider *itemProvider;
-@property (nonatomic, readonly) id localObject;
+API_AVAILABLE(ios(11.0), macCatalyst(13.1)) @protocol UITextPasteItem <NSObject>
+- (void)setAttachmentResult:(NSTextAttachment * _Nonnull)textAttachment NS_SWIFT_NAME(setResult(attachment:)) API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (void)setAttributedStringResult:(NSAttributedString * _Nonnull)string NS_SWIFT_NAME(setResult(attributedString:)) API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (void)setDefaultResult API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (void)setNoResult API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (void)setStringResult:(NSString * _Nonnull)string NS_SWIFT_NAME(setResult(string:)) API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+@property (nonatomic, readonly) NSDictionary<NSAttributedStringKey,id> * _Nonnull defaultAttributes API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+@property (nonatomic, readonly) __kindof NSItemProvider * _Nonnull itemProvider API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+@property (nonatomic, readonly, nullable) id localObject API_AVAILABLE(ios(11.0), macCatalyst(13.1));
 @end
 
 @protocol UISearchTextFieldPasteItem <UITextPasteItem>
-- (void)setSearchTokenResult:(id)a0;
+- (void)setSearchTokenResult:(UISearchToken * _Nonnull)token;
 @end
 
-@protocol UISheetPresentationControllerDelegate <UIAdaptivePresentationControllerDelegate>
+API_AVAILABLE(ios(15.0), macCatalyst(15.0)) @protocol UISheetPresentationControllerDelegate <UIAdaptivePresentationControllerDelegate>
 @optional
-- (void)sheetPresentationControllerDidChangeSelectedDetentIdentifier:(id)a0;
+- (void)sheetPresentationControllerDidChangeSelectedDetentIdentifier:(UISheetPresentationController * _Nonnull)sheetPresentationController API_AVAILABLE(ios(15.0), macCatalyst(15.0));
 @end
 
-@protocol UISheetPresentationControllerDetentResolutionContext <NSObject>
-@property (nonatomic, readonly) UITraitCollection *containerTraitCollection;
-@property (nonatomic, readonly) double maximumDetentValue;
+API_AVAILABLE(ios(16.0), macCatalyst(16.0)) @protocol UISheetPresentationControllerDetentResolutionContext <NSObject>
+@property (nonatomic, readonly) CGFloat maximumDetentValue API_AVAILABLE(ios(16.0), macCatalyst(16.0));
+@property (nonatomic, readonly) UITraitCollection * _Nonnull containerTraitCollection API_AVAILABLE(ios(16.0), macCatalyst(16.0));
 @end
 
-@protocol UIStateRestoring <NSObject>
+NS_SWIFT_NAME(UITabBarControllerSidebar.Animating) API_AVAILABLE(ios(18.0), macCatalyst(18.0)) @protocol UITabBarControllerSidebarAnimating <NSObject>
+- (void)addAnimations:(void (^ _Nonnull)(void))animations API_AVAILABLE(ios(18.0), macCatalyst(18.0));
+- (void)addCompletion:(void (^ _Nonnull)(void))completion API_AVAILABLE(ios(18.0), macCatalyst(18.0));
+@end
+
+NS_SWIFT_NAME(UITabBarControllerSidebar.Delegate) API_AVAILABLE(ios(18.0), macCatalyst(18.0)) @protocol UITabBarControllerSidebarDelegate <NSObject>
 @optional
-- (void)applicationFinishedRestoringState;
-- (void)decodeRestorableStateWithCoder:(id)a0;
-- (void)encodeRestorableStateWithCoder:(id)a0;
-@property (nonatomic, readonly) Class objectRestorationClass;
-@property (nonatomic, readonly) id<UIStateRestoring> restorationParent NS_SWIFT_NAME(restorationParent);
+- (NSArray<UIDragItem *> * _Nonnull)tabBarController:(UITabBarController * _Nonnull)tabBarController sidebar:(UITabBarControllerSidebar * _Nonnull)sidebar itemsForAddingToDragSession:(id<UIDragSession> _Nonnull)dragSession tab:(UITab * _Nonnull)tab API_AVAILABLE(ios(18.4), macCatalyst(18.4));
+- (NSArray<UIDragItem *> * _Nonnull)tabBarController:(UITabBarController * _Nonnull)tabBarController sidebar:(UITabBarControllerSidebar * _Nonnull)sidebar itemsForBeginningDragSession:(id<UIDragSession> _Nonnull)dragSession tab:(UITab * _Nonnull)tab API_AVAILABLE(ios(18.4), macCatalyst(18.4));
+- (UIContextMenuConfiguration * _Nullable)tabBarController:(UITabBarController * _Nonnull)tabBarController sidebar:(UITabBarControllerSidebar * _Nonnull)sidebar contextMenuConfigurationForTab:(__kindof UITab * _Nonnull)tab API_AVAILABLE(ios(18.0), macCatalyst(18.0));
+- (UIDropOperation)tabBarController:(UITabBarController * _Nonnull)tabBarController sidebar:(UITabBarControllerSidebar * _Nonnull)sidebar sidebarAction:(UIAction * _Nonnull)sidebarAction group:(UITabGroup * _Nonnull)group operationForAcceptingItemsFromDropSession:(id<UIDropSession> _Nonnull)session API_AVAILABLE(ios(18.4), macCatalyst(18.4));
+- (UISwipeActionsConfiguration * _Nullable)tabBarController:(UITabBarController * _Nonnull)tabBarController sidebar:(UITabBarControllerSidebar * _Nonnull)sidebar leadingSwipeActionsConfigurationForTab:(__kindof UITab * _Nonnull)tab API_AVAILABLE(ios(18.0), macCatalyst(18.0));
+- (UISwipeActionsConfiguration * _Nullable)tabBarController:(UITabBarController * _Nonnull)tabBarController sidebar:(UITabBarControllerSidebar * _Nonnull)sidebar trailingSwipeActionsConfigurationForTab:(__kindof UITab * _Nonnull)tab API_AVAILABLE(ios(18.0), macCatalyst(18.0));
+- (UITabSidebarItem * _Nonnull)tabBarController:(UITabBarController * _Nonnull)tabBarController sidebar:(UITabBarControllerSidebar * _Nonnull)sidebar itemForRequest:(UITabSidebarItemRequest * _Nonnull)request API_AVAILABLE(ios(18.0), macCatalyst(18.0));
+- (void)tabBarController:(UITabBarController * _Nonnull)tabBarController sidebar:(UITabBarControllerSidebar * _Nonnull)sidebar didEndDisplayingTab:(__kindof UITab * _Nonnull)tab API_AVAILABLE(ios(18.0), macCatalyst(18.0));
+- (void)tabBarController:(UITabBarController * _Nonnull)tabBarController sidebar:(UITabBarControllerSidebar * _Nonnull)sidebar sidebarAction:(UIAction * _Nonnull)sidebarAction group:(UITabGroup * _Nonnull)group acceptItemsFromDropSession:(id<UIDropSession> _Nonnull)session API_AVAILABLE(ios(18.4), macCatalyst(18.4));
+- (void)tabBarController:(UITabBarController * _Nonnull)tabBarController sidebar:(UITabBarControllerSidebar * _Nonnull)sidebar updateItem:(UITabSidebarItem * _Nonnull)item API_AVAILABLE(ios(18.0), macCatalyst(18.0));
+- (void)tabBarController:(UITabBarController * _Nonnull)tabBarController sidebar:(UITabBarControllerSidebar * _Nonnull)sidebar willBeginDisplayingTab:(__kindof UITab * _Nonnull)tab API_AVAILABLE(ios(18.0), macCatalyst(18.0));
+- (void)tabBarController:(UITabBarController * _Nonnull)tabBarController sidebarAvailabilityDidChange:(UITabBarControllerSidebar * _Nonnull)sidebar API_AVAILABLE(ios(27.0), macCatalyst(27.0));
+- (void)tabBarController:(UITabBarController * _Nonnull)tabBarController sidebarVisibilityWillChange:(UITabBarControllerSidebar * _Nonnull)sidebar animator:(id<UITabBarControllerSidebarAnimating> _Nonnull)animator API_AVAILABLE(ios(18.0), macCatalyst(18.0));
 @end
 
-NS_SWIFT_NAME(UITabBarControllerSidebar.Animating) @protocol UITabBarControllerSidebarAnimating <NSObject>
-- (void)addAnimations:(void (^)(void))a0;
-- (void)addCompletion:(void (^)(void))a0;
-@end
-
-NS_SWIFT_NAME(UITabBarControllerSidebar.Delegate) @protocol UITabBarControllerSidebarDelegate <NSObject>
+API_AVAILABLE(ios(11.0), macCatalyst(13.1)) @protocol UITableViewDragDelegate <NSObject>
+- (NSArray<UIDragItem *> * _Nonnull)tableView:(UITableView * _Nonnull)tableView itemsForBeginningDragSession:(id<UIDragSession> _Nonnull)session atIndexPath:(NSIndexPath * _Nonnull)indexPath API_AVAILABLE(ios(11.0), macCatalyst(13.1));
 @optional
-- (NSUInteger)tabBarController:(id)a0 sidebar:(id)a1 sidebarAction:(id)a2 group:(id)a3 operationForAcceptingItemsFromDropSession:(id)a4;
-- (id)tabBarController:(id)a0 sidebar:(id)a1 contextMenuConfigurationForTab:(id)a2;
-- (id)tabBarController:(id)a0 sidebar:(id)a1 itemForRequest:(id)a2;
-- (id)tabBarController:(id)a0 sidebar:(id)a1 itemsForAddingToDragSession:(id)a2 tab:(id)a3;
-- (id)tabBarController:(id)a0 sidebar:(id)a1 itemsForBeginningDragSession:(id)a2 tab:(id)a3;
-- (id)tabBarController:(id)a0 sidebar:(id)a1 leadingSwipeActionsConfigurationForTab:(id)a2;
-- (id)tabBarController:(id)a0 sidebar:(id)a1 trailingSwipeActionsConfigurationForTab:(id)a2;
-- (void)tabBarController:(id)a0 sidebar:(id)a1 didEndDisplayingTab:(id)a2;
-- (void)tabBarController:(id)a0 sidebar:(id)a1 sidebarAction:(id)a2 group:(id)a3 acceptItemsFromDropSession:(id)a4;
-- (void)tabBarController:(id)a0 sidebar:(id)a1 updateItem:(id)a2;
-- (void)tabBarController:(id)a0 sidebar:(id)a1 willBeginDisplayingTab:(id)a2;
-- (void)tabBarController:(id)a0 sidebarAvailabilityDidChange:(id)a1;
-- (void)tabBarController:(id)a0 sidebarVisibilityWillChange:(id)a1 animator:(id)a2;
+- (BOOL)tableView:(UITableView * _Nonnull)tableView dragSessionAllowsMoveOperation:(id<UIDragSession> _Nonnull)session API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (BOOL)tableView:(UITableView * _Nonnull)tableView dragSessionIsRestrictedToDraggingApplication:(id<UIDragSession> _Nonnull)session API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (NSArray<UIDragItem *> * _Nonnull)tableView:(UITableView * _Nonnull)tableView itemsForAddingToDragSession:(id<UIDragSession> _Nonnull)session atIndexPath:(NSIndexPath * _Nonnull)indexPath point:(CGPoint)point API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (UIDragPreviewParameters * _Nullable)tableView:(UITableView * _Nonnull)tableView dragPreviewParametersForRowAtIndexPath:(NSIndexPath * _Nonnull)indexPath API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (void)tableView:(UITableView * _Nonnull)tableView dragSessionDidEnd:(id<UIDragSession> _Nonnull)session API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (void)tableView:(UITableView * _Nonnull)tableView dragSessionWillBegin:(id<UIDragSession> _Nonnull)session API_AVAILABLE(ios(11.0), macCatalyst(13.1));
 @end
 
-@protocol UITableViewDragDelegate <NSObject>
-- (id)tableView:(id)a0 itemsForBeginningDragSession:(id)a1 atIndexPath:(id)a2;
+API_AVAILABLE(ios(11.0), macCatalyst(13.1)) @protocol UITableViewDropCoordinator <NSObject>
+- (id<UIDragAnimating> _Nonnull)dropItem:(UIDragItem * _Nonnull)dragItem intoRowAtIndexPath:(NSIndexPath * _Nonnull)indexPath rect:(CGRect)rect API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (id<UIDragAnimating> _Nonnull)dropItem:(UIDragItem * _Nonnull)dragItem toRowAtIndexPath:(NSIndexPath * _Nonnull)indexPath API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (id<UIDragAnimating> _Nonnull)dropItem:(UIDragItem * _Nonnull)dragItem toTarget:(UIDragPreviewTarget * _Nonnull)target API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (id<UITableViewDropPlaceholderContext> _Nonnull)dropItem:(UIDragItem * _Nonnull)dragItem toPlaceholder:(UITableViewDropPlaceholder * _Nonnull)placeholder API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+@property (nonatomic, readonly) NSArray<id<UITableViewDropItem>> * _Nonnull items API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+@property (nonatomic, readonly) UITableViewDropProposal * _Nonnull proposal API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+@property (nonatomic, readonly) id<UIDropSession> _Nonnull session API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+@property (nonatomic, readonly, nullable) NSIndexPath *destinationIndexPath API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+@end
+
+API_AVAILABLE(ios(11.0), macCatalyst(13.1)) @protocol UITableViewDropDelegate <NSObject>
+- (void)tableView:(UITableView * _Nonnull)tableView performDropWithCoordinator:(id<UITableViewDropCoordinator> _Nonnull)coordinator API_AVAILABLE(ios(11.0), macCatalyst(13.1));
 @optional
-- (BOOL)tableView:(id)a0 dragSessionAllowsMoveOperation:(id)a1;
-- (BOOL)tableView:(id)a0 dragSessionIsRestrictedToDraggingApplication:(id)a1;
-- (id)tableView:(id)a0 dragPreviewParametersForRowAtIndexPath:(id)a1;
-- (id)tableView:(id)a0 itemsForAddingToDragSession:(id)a1 atIndexPath:(id)a2 point:(CGPoint)a3;
-- (void)tableView:(id)a0 dragSessionDidEnd:(id)a1;
-- (void)tableView:(id)a0 dragSessionWillBegin:(id)a1;
+- (BOOL)tableView:(UITableView * _Nonnull)tableView canHandleDropSession:(id<UIDropSession> _Nonnull)session API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (UIDragPreviewParameters * _Nullable)tableView:(UITableView * _Nonnull)tableView dropPreviewParametersForRowAtIndexPath:(NSIndexPath * _Nonnull)indexPath API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (UITableViewDropProposal * _Nonnull)tableView:(UITableView * _Nonnull)tableView dropSessionDidUpdate:(id<UIDropSession> _Nonnull)session withDestinationIndexPath:(NSIndexPath * _Nullable)destinationIndexPath API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (void)tableView:(UITableView * _Nonnull)tableView dropSessionDidEnd:(id<UIDropSession> _Nonnull)session API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (void)tableView:(UITableView * _Nonnull)tableView dropSessionDidEnter:(id<UIDropSession> _Nonnull)session API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (void)tableView:(UITableView * _Nonnull)tableView dropSessionDidExit:(id<UIDropSession> _Nonnull)session API_AVAILABLE(ios(11.0), macCatalyst(13.1));
 @end
 
-@protocol UITableViewDropCoordinator <NSObject>
-- (id)dropItem:(id)a0 intoRowAtIndexPath:(id)a1 rect:(CGRect)a2;
-- (id)dropItem:(id)a0 toPlaceholder:(id)a1;
-- (id)dropItem:(id)a0 toRowAtIndexPath:(id)a1;
-- (id)dropItem:(id)a0 toTarget:(id)a1;
-@property (nonatomic, readonly) NSArray *items;
-@property (nonatomic, readonly) NSIndexPath *destinationIndexPath;
-@property (nonatomic, readonly) UITableViewDropProposal *proposal;
-@property (nonatomic, readonly) id<UIDropSession> session NS_SWIFT_NAME(session);
+API_AVAILABLE(ios(11.0), macCatalyst(13.1)) @protocol UITableViewDropItem <NSObject>
+@property (nonatomic, readonly) CGSize previewSize API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+@property (nonatomic, readonly) UIDragItem * _Nonnull dragItem API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+@property (nonatomic, readonly, nullable) NSIndexPath *sourceIndexPath API_AVAILABLE(ios(11.0), macCatalyst(13.1));
 @end
 
-@protocol UITableViewDropDelegate <NSObject>
-- (void)tableView:(id)a0 performDropWithCoordinator:(id)a1;
+API_AVAILABLE(ios(11.0), macCatalyst(13.1)) @protocol UITableViewDropPlaceholderContext <UIDragAnimating>
+- (BOOL)commitInsertionWithDataSourceUpdates:(void (^ _Nonnull)(NSIndexPath * _Nonnull))dataSourceUpdates API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (BOOL)deletePlaceholder API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+@property (nonatomic, readonly) UIDragItem * _Nonnull dragItem API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+@end
+
+API_AVAILABLE(ios(11.0), macCatalyst(13.1)) @protocol UITextDragDelegate <NSObject>
 @optional
-- (BOOL)tableView:(id)a0 canHandleDropSession:(id)a1;
-- (id)tableView:(id)a0 dropPreviewParametersForRowAtIndexPath:(id)a1;
-- (id)tableView:(id)a0 dropSessionDidUpdate:(id)a1 withDestinationIndexPath:(id)a2;
-- (void)tableView:(id)a0 dropSessionDidEnd:(id)a1;
-- (void)tableView:(id)a0 dropSessionDidEnter:(id)a1;
-- (void)tableView:(id)a0 dropSessionDidExit:(id)a1;
+- (NSArray<UIDragItem *> * _Nonnull)textDraggableView:(UIView<UITextDraggable> * _Nonnull)textDraggableView itemsForDrag:(id<UITextDragRequest> _Nonnull)dragRequest API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (UITargetedDragPreview * _Nullable)textDraggableView:(UIView<UITextDraggable> * _Nonnull)textDraggableView dragPreviewForLiftingItem:(UIDragItem * _Nonnull)item session:(id<UIDragSession> _Nonnull)session API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (void)textDraggableView:(UIView<UITextDraggable> * _Nonnull)textDraggableView dragSessionDidEnd:(id<UIDragSession> _Nonnull)session withOperation:(UIDropOperation)operation API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (void)textDraggableView:(UIView<UITextDraggable> * _Nonnull)textDraggableView dragSessionWillBegin:(id<UIDragSession> _Nonnull)session API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (void)textDraggableView:(UIView<UITextDraggable> * _Nonnull)textDraggableView willAnimateLiftWithAnimator:(id<UIDragAnimating> _Nonnull)animator session:(id<UIDragSession> _Nonnull)session NS_SWIFT_NAME(textDraggableView(_:willAnimateLiftWith:session:)) API_AVAILABLE(ios(11.0), macCatalyst(13.1));
 @end
 
-@protocol UITableViewDropItem <NSObject>
-@property (nonatomic, readonly) CGSize previewSize;
-@property (nonatomic, readonly) NSIndexPath *sourceIndexPath;
-@property (nonatomic, readonly) UIDragItem *dragItem;
+API_AVAILABLE(ios(11.0), macCatalyst(13.1)) @protocol UITextDragRequest <NSObject>
+@property (nonatomic, readonly) NSArray<UIDragItem *> * _Nonnull existingItems API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+@property (nonatomic, readonly) NSArray<UIDragItem *> * _Nonnull suggestedItems API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+@property (nonatomic, readonly) UITextRange * _Nonnull dragRange API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+@property (nonatomic, readonly) id<UIDragSession> _Nonnull dragSession API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+@property (nonatomic, readonly, getter=isSelected) BOOL selected API_AVAILABLE(ios(11.0), macCatalyst(13.1));
 @end
 
-@protocol UITableViewDropPlaceholderContext <UIDragAnimating>
-- (BOOL)commitInsertionWithDataSourceUpdates:(void (^)(void))a0;
-- (BOOL)deletePlaceholder;
-@property (nonatomic, readonly) UIDragItem *dragItem;
+API_AVAILABLE(ios(11.0), macCatalyst(13.1)) @protocol UITextDraggable <UITextInput>
+@property (nonatomic) UITextDragOptions textDragOptions API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+@property (nonatomic, readonly, getter=isTextDragActive) BOOL textDragActive API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+@property (nonatomic, readonly, nullable) UIDragInteraction *textDragInteraction API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+@property (nonatomic, weak, nullable) id<UITextDragDelegate> textDragDelegate API_AVAILABLE(ios(11.0), macCatalyst(13.1));
 @end
 
-@protocol UITextDragDelegate <NSObject>
+API_AVAILABLE(ios(11.0), macCatalyst(13.1)) @protocol UITextDropDelegate <NSObject>
 @optional
-- (id)textDraggableView:(id)a0 dragPreviewForLiftingItem:(id)a1 session:(id)a2;
-- (id)textDraggableView:(id)a0 itemsForDrag:(id)a1;
-- (void)textDraggableView:(id)a0 dragSessionDidEnd:(id)a1 withOperation:(NSUInteger)a2;
-- (void)textDraggableView:(id)a0 dragSessionWillBegin:(id)a1;
-- (void)textDraggableView:(id)a0 willAnimateLiftWithAnimator:(id)a1 session:(id)a2 NS_SWIFT_NAME(textDraggableView(_:willAnimateLiftWith:session:));
+- (UITargetedDragPreview * _Nullable)textDroppableView:(UIView<UITextDroppable> * _Nonnull)textDroppableView previewForDroppingAllItemsWithDefault:(UITargetedDragPreview * _Nonnull)defaultPreview API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (UITextDropEditability)textDroppableView:(UIView<UITextDroppable> * _Nonnull)textDroppableView willBecomeEditableForDrop:(id<UITextDropRequest> _Nonnull)drop API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (UITextDropProposal * _Nonnull)textDroppableView:(UIView<UITextDroppable> * _Nonnull)textDroppableView proposalForDrop:(id<UITextDropRequest> _Nonnull)drop API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (void)textDroppableView:(UIView<UITextDroppable> * _Nonnull)textDroppableView dropSessionDidEnd:(id<UIDropSession> _Nonnull)session API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (void)textDroppableView:(UIView<UITextDroppable> * _Nonnull)textDroppableView dropSessionDidEnter:(id<UIDropSession> _Nonnull)session API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (void)textDroppableView:(UIView<UITextDroppable> * _Nonnull)textDroppableView dropSessionDidExit:(id<UIDropSession> _Nonnull)session API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (void)textDroppableView:(UIView<UITextDroppable> * _Nonnull)textDroppableView dropSessionDidUpdate:(id<UIDropSession> _Nonnull)session API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (void)textDroppableView:(UIView<UITextDroppable> * _Nonnull)textDroppableView willPerformDrop:(id<UITextDropRequest> _Nonnull)drop API_AVAILABLE(ios(11.0), macCatalyst(13.1));
 @end
 
-@protocol UITextDragRequest <NSObject>
-@property (nonatomic, readonly) NSArray *existingItems;
-@property (nonatomic, readonly) NSArray *suggestedItems;
-@property (nonatomic, readonly) UITextRange *dragRange;
-@property (nonatomic, readonly) id<UIDragSession> dragSession NS_SWIFT_NAME(dragSession);
-@property (nonatomic, readonly, getter=isSelected) BOOL selected;
+API_AVAILABLE(ios(11.0), macCatalyst(13.1)) @protocol UITextDropRequest <NSObject>
+@property (nonatomic, readonly) UITextDropProposal * _Nonnull suggestedProposal API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+@property (nonatomic, readonly) UITextPosition * _Nonnull dropPosition API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+@property (nonatomic, readonly) id<UIDropSession> _Nonnull dropSession API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+@property (nonatomic, readonly, getter=isSameView) BOOL sameView API_AVAILABLE(ios(11.0), macCatalyst(13.1));
 @end
 
-@protocol UITextDraggable <UITextInput>
-@property (nonatomic) NSInteger textDragOptions;
-@property (nonatomic, readonly) UIDragInteraction *textDragInteraction;
-@property (nonatomic, readonly, getter=isTextDragActive) BOOL textDragActive;
-@property (nonatomic, weak) id<UITextDragDelegate> textDragDelegate NS_SWIFT_NAME(textDragDelegate);
+API_AVAILABLE(ios(11.0), macCatalyst(13.1)) @protocol UITextPasteConfigurationSupporting <UIPasteConfigurationSupporting>
+@property (nonatomic, weak, nullable) id<UITextPasteDelegate> pasteDelegate API_AVAILABLE(ios(11.0), macCatalyst(13.1));
 @end
 
-@protocol UITextDropDelegate <NSObject>
+API_AVAILABLE(ios(11.0), macCatalyst(13.1)) @protocol UITextDroppable <UITextInput, UITextPasteConfigurationSupporting>
+@property (nonatomic, readonly, getter=isTextDropActive) BOOL textDropActive API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+@property (nonatomic, readonly, nullable) UIDropInteraction *textDropInteraction API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+@property (nonatomic, weak, nullable) id<UITextDropDelegate> textDropDelegate API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+@end
+
+API_AVAILABLE(ios(13.0), macCatalyst(13.1)) @protocol UITextFormattingCoordinatorDelegate <NSObject>
+- (void)updateTextAttributesWithConversionHandler:(UITextAttributesConversionHandler _Nonnull)conversionHandler API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+@end
+
+NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0)) @protocol UITextFormattingViewControllerDelegate <NSObject>
+- (void)textFormattingViewController:(UITextFormattingViewController * _Nonnull)viewController didChangeValue:(UITextFormattingViewControllerChangeValue * _Nonnull)changeValue API_AVAILABLE(ios(18.0));
 @optional
-- (NSUInteger)textDroppableView:(id)a0 willBecomeEditableForDrop:(id)a1;
-- (id)textDroppableView:(id)a0 previewForDroppingAllItemsWithDefault:(id)a1;
-- (id)textDroppableView:(id)a0 proposalForDrop:(id)a1;
-- (void)textDroppableView:(id)a0 dropSessionDidEnd:(id)a1;
-- (void)textDroppableView:(id)a0 dropSessionDidEnter:(id)a1;
-- (void)textDroppableView:(id)a0 dropSessionDidExit:(id)a1;
-- (void)textDroppableView:(id)a0 dropSessionDidUpdate:(id)a1;
-- (void)textDroppableView:(id)a0 willPerformDrop:(id)a1;
+- (BOOL)textFormattingViewController:(UITextFormattingViewController * _Nonnull)viewController shouldPresentColorPicker:(UIColorPickerViewController * _Nonnull)colorPicker API_AVAILABLE(ios(18.0));
+- (BOOL)textFormattingViewController:(UITextFormattingViewController * _Nonnull)viewController shouldPresentFontPicker:(UIFontPickerViewController * _Nonnull)fontPicker API_AVAILABLE(ios(18.0));
+- (void)textFormattingDidFinish:(UITextFormattingViewController * _Nonnull)viewController API_AVAILABLE(ios(18.0));
 @end
 
-@protocol UITextDropRequest <NSObject>
-@property (nonatomic, readonly) UITextDropProposal *suggestedProposal;
-@property (nonatomic, readonly) UITextPosition *dropPosition;
-@property (nonatomic, readonly) id<UIDropSession> dropSession NS_SWIFT_NAME(dropSession);
-@property (nonatomic, readonly, getter=isSameView) BOOL sameView;
-@end
-
-@protocol UITextPasteConfigurationSupporting <UIPasteConfigurationSupporting>
-@property (nonatomic, weak) id<UITextPasteDelegate> pasteDelegate NS_SWIFT_NAME(pasteDelegate);
-@end
-
-@protocol UITextDroppable <UITextInput, UITextPasteConfigurationSupporting>
-@property (nonatomic, readonly) UIDropInteraction *textDropInteraction;
-@property (nonatomic, readonly, getter=isTextDropActive) BOOL textDropActive;
-@property (nonatomic, weak) id<UITextDropDelegate> textDropDelegate NS_SWIFT_NAME(textDropDelegate);
-@end
-
-@protocol UITextFormattingCoordinatorDelegate <NSObject>
-- (void)updateTextAttributesWithConversionHandler:(void (^)(void))a0;
-@end
-
-NS_REFINED_FOR_SWIFT @protocol UITextFormattingViewControllerDelegate <NSObject>
-- (void)textFormattingViewController:(id)a0 didChangeValue:(id)a1;
+API_AVAILABLE(ios(11.0), macCatalyst(13.1)) @protocol UITextPasteDelegate <NSObject>
 @optional
-- (BOOL)textFormattingViewController:(id)a0 shouldPresentColorPicker:(id)a1;
-- (BOOL)textFormattingViewController:(id)a0 shouldPresentFontPicker:(id)a1;
-- (void)textFormattingDidFinish:(id)a0;
-@end
-
-@protocol UITextPasteDelegate <NSObject>
-@optional
-- (BOOL)textPasteConfigurationSupporting:(id)a0 shouldAnimatePasteOfAttributedString:(id)a1 toRange:(id)a2;
-- (id)textPasteConfigurationSupporting:(id)a0 combineItemAttributedStrings:(id)a1 forRange:(id)a2;
-- (id)textPasteConfigurationSupporting:(id)a0 performPasteOfAttributedString:(id)a1 toRange:(id)a2;
-- (void)textPasteConfigurationSupporting:(id)a0 transformPasteItem:(id)a1;
+- (BOOL)textPasteConfigurationSupporting:(id<UITextPasteConfigurationSupporting> _Nonnull)textPasteConfigurationSupporting shouldAnimatePasteOfAttributedString:(NSAttributedString * _Nonnull)attributedString toRange:(UITextRange * _Nonnull)textRange API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (NSAttributedString * _Nonnull)textPasteConfigurationSupporting:(id<UITextPasteConfigurationSupporting> _Nonnull)textPasteConfigurationSupporting combineItemAttributedStrings:(NSArray<NSAttributedString *> * _Nonnull)itemStrings forRange:(UITextRange * _Nonnull)textRange API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (UITextRange * _Nonnull)textPasteConfigurationSupporting:(id<UITextPasteConfigurationSupporting> _Nonnull)textPasteConfigurationSupporting performPasteOfAttributedString:(NSAttributedString * _Nonnull)attributedString toRange:(UITextRange * _Nonnull)textRange API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+- (void)textPasteConfigurationSupporting:(id<UITextPasteConfigurationSupporting> _Nonnull)textPasteConfigurationSupporting transformPasteItem:(id<UITextPasteItem> _Nonnull)item API_AVAILABLE(ios(11.0), macCatalyst(13.1));
 @end
 
 @protocol UIVideoEditorControllerDelegate <NSObject>
 @optional
-- (void)videoEditorController:(id)a0 didFailWithError:(id)a1;
-- (void)videoEditorController:(id)a0 didSaveEditedVideoToPath:(id)a1;
-- (void)videoEditorControllerDidCancel:(id)a0;
+- (void)videoEditorController:(UIVideoEditorController * _Nonnull)editor didFailWithError:(NSError * _Nonnull)error;
+- (void)videoEditorController:(UIVideoEditorController * _Nonnull)editor didSaveEditedVideoToPath:(NSString * _Nonnull)editedVideoPath;
+- (void)videoEditorControllerDidCancel:(UIVideoEditorController * _Nonnull)editor;
 @end
 
 @protocol UIViewControllerPreviewing <NSObject>
-@property (nonatomic) CGRect sourceRect;
-@property (nonatomic, readonly) UIGestureRecognizer *previewingGestureRecognizerForFailureRelationship;
-@property (nonatomic, readonly) UIView *sourceView;
-@property (nonatomic, readonly) id<UIViewControllerPreviewingDelegate> delegate NS_SWIFT_NAME(delegate);
+@property (nonatomic) CGRect sourceRect API_DEPRECATED("", ios(9.0, 13.0), macCatalyst(13.1, 13.1));
+@property (nonatomic, readonly) UIGestureRecognizer *previewingGestureRecognizerForFailureRelationship API_DEPRECATED("", ios(9.0, 13.0), macCatalyst(13.1, 13.1));
+@property (nonatomic, readonly) UIView *sourceView API_DEPRECATED("", ios(9.0, 13.0), macCatalyst(13.1, 13.1));
+@property (nonatomic, readonly) id<UIViewControllerPreviewingDelegate> delegate API_DEPRECATED("", ios(9.0, 13.0), macCatalyst(13.1, 13.1));
 @end
 
-@protocol UIViewControllerPreviewingDelegate <NSObject>
-- (id)previewingContext:(id)a0 viewControllerForLocation:(CGPoint)a1;
-- (void)previewingContext:(id)a0 commitViewController:(id)a1;
-@end
-
-@protocol UIViewControllerRestoration
-+ (id)viewControllerWithRestorationIdentifierPath:(id)a0 coder:(id)a1;
+API_AVAILABLE(ios(9.0), macCatalyst(13.1)) @protocol UIViewControllerPreviewingDelegate <NSObject>
+- (UIViewController * _Nullable)previewingContext:(id<UIViewControllerPreviewing> _Nonnull)previewingContext viewControllerForLocation:(CGPoint)location API_DEPRECATED("", ios(9.0, 13.0), macCatalyst(13.1, 13.1));
+- (void)previewingContext:(id<UIViewControllerPreviewing> _Nonnull)previewingContext commitViewController:(UIViewController * _Nonnull)viewControllerToCommit API_DEPRECATED("", ios(9.0, 13.0), macCatalyst(13.1, 13.1));
 @end
 
 @protocol UIViewControllerTransitionCoordinatorContext <NSObject>
-- (id)viewControllerForKey:(id)a0;
-- (id)viewForKey:(id)a0;
+- (__kindof UIView * _Nullable)viewForKey:(UITransitionContextViewKey _Nonnull)key API_AVAILABLE(ios(8.0), macCatalyst(13.1));
+- (__kindof UIViewController * _Nullable)viewControllerForKey:(UITransitionContextViewControllerKey _Nonnull)key;
 @property (nonatomic, readonly) BOOL initiallyInteractive;
-@property (nonatomic, readonly) BOOL isInterruptible;
-@property (nonatomic, readonly) CGAffineTransform targetTransform;
-@property (nonatomic, readonly) NSInteger completionCurve;
-@property (nonatomic, readonly) NSInteger presentationStyle;
+@property (nonatomic, readonly) BOOL isInterruptible API_AVAILABLE(ios(10.0), macCatalyst(13.1));
+@property (nonatomic, readonly) CGAffineTransform targetTransform API_AVAILABLE(ios(8.0), macCatalyst(13.1));
+@property (nonatomic, readonly) CGFloat completionVelocity;
+@property (nonatomic, readonly) CGFloat percentComplete;
+@property (nonatomic, readonly) NSTimeInterval transitionDuration;
+@property (nonatomic, readonly) UIModalPresentationStyle presentationStyle;
 @property (nonatomic, readonly) UIView *containerView;
-@property (nonatomic, readonly) double completionVelocity;
-@property (nonatomic, readonly) double percentComplete;
-@property (nonatomic, readonly) double transitionDuration;
+@property (nonatomic, readonly) UIViewAnimationCurve completionCurve;
 @property (nonatomic, readonly, getter=isAnimated) BOOL animated;
 @property (nonatomic, readonly, getter=isCancelled) BOOL cancelled;
 @property (nonatomic, readonly, getter=isInteractive) BOOL interactive;
 @end
 
 @protocol UIViewControllerTransitionCoordinator <UIViewControllerTransitionCoordinatorContext>
-- (BOOL)animateAlongsideTransition:(void (^)(void))a0 completion:(void (^)(void))a1;
-- (BOOL)animateAlongsideTransitionInView:(id)a0 animation:(void (^)(void))a1 completion:(void (^)(void))a2;
-- (void)notifyWhenInteractionChangesUsingBlock:(void (^)(void))a0;
-- (void)notifyWhenInteractionEndsUsingBlock:(void (^)(void))a0;
+- (BOOL)animateAlongsideTransition:(void (^ _Nullable)(id<UIViewControllerTransitionCoordinatorContext> _Nonnull))animation completion:(void (^ _Nullable)(id<UIViewControllerTransitionCoordinatorContext> _Nonnull))completion;
+- (BOOL)animateAlongsideTransitionInView:(UIView * _Nullable)view animation:(void (^ _Nullable)(id<UIViewControllerTransitionCoordinatorContext> _Nonnull))animation completion:(void (^ _Nullable)(id<UIViewControllerTransitionCoordinatorContext> _Nonnull))completion;
+- (void)notifyWhenInteractionChangesUsingBlock:(void (^ _Nonnull)(id<UIViewControllerTransitionCoordinatorContext> _Nonnull))handler API_AVAILABLE(ios(10.0), macCatalyst(13.1));
+- (void)notifyWhenInteractionEndsUsingBlock:(void (^ _Nonnull)(id<UIViewControllerTransitionCoordinatorContext> _Nonnull))handler API_DEPRECATED("", ios(7.0, 10.0), macCatalyst(13.1, 13.1));
 @end
 
-NS_SWIFT_NAME(UIWritingToolsCoordinator.Delegate) @protocol UIWritingToolsCoordinatorDelegate <NSObject>
-- (void)writingToolsCoordinator:(id)a0 finishTextAnimation:(NSInteger)a1 forRange:(NSRange)a2 inContext:(id)a3 completion:(void (^)(void))a4;
-- (void)writingToolsCoordinator:(id)a0 prepareForTextAnimation:(NSInteger)a1 forRange:(NSRange)a2 inContext:(id)a3 completion:(void (^)(void))a4;
-- (void)writingToolsCoordinator:(id)a0 replaceRange:(NSRange)a1 inContext:(id)a2 proposedText:(id)a3 reason:(NSInteger)a4 animationParameters:(id)a5 completion:(void (^)(void))a6;
-- (void)writingToolsCoordinator:(id)a0 requestsBoundingBezierPathsForRange:(NSRange)a1 inContext:(id)a2 completion:(void (^)(void))a3;
-- (void)writingToolsCoordinator:(id)a0 requestsContextsForScope:(NSInteger)a1 completion:(void (^)(void))a2;
-- (void)writingToolsCoordinator:(id)a0 requestsPreviewForTextAnimation:(NSInteger)a1 ofRange:(NSRange)a2 inContext:(id)a3 completion:(void (^)(void))a4;
-- (void)writingToolsCoordinator:(id)a0 requestsUnderlinePathsForRange:(NSRange)a1 inContext:(id)a2 completion:(void (^)(void))a3;
-- (void)writingToolsCoordinator:(id)a0 selectRanges:(id)a1 inContext:(id)a2 completion:(void (^)(void))a3 NS_SWIFT_NAME(writingToolsCoordinator(_:select:in:completion:));
+NS_SWIFT_NAME(UIWritingToolsCoordinator.Delegate) API_AVAILABLE(ios(18.2), macCatalyst(18.2)) @protocol UIWritingToolsCoordinatorDelegate <NSObject>
+- (void)writingToolsCoordinator:(UIWritingToolsCoordinator * _Nonnull)writingToolsCoordinator finishTextAnimation:(UIWritingToolsCoordinatorTextAnimation)textAnimation forRange:(NSRange)range inContext:(UIWritingToolsCoordinatorContext * _Nonnull)context completion:(void (^ _Nonnull)(void))completion API_AVAILABLE(ios(18.2), macCatalyst(18.2));
+- (void)writingToolsCoordinator:(UIWritingToolsCoordinator * _Nonnull)writingToolsCoordinator prepareForTextAnimation:(UIWritingToolsCoordinatorTextAnimation)textAnimation forRange:(NSRange)range inContext:(UIWritingToolsCoordinatorContext * _Nonnull)context completion:(void (^ _Nonnull)(void))completion API_AVAILABLE(ios(18.2), macCatalyst(18.2));
+- (void)writingToolsCoordinator:(UIWritingToolsCoordinator * _Nonnull)writingToolsCoordinator replaceRange:(NSRange)range inContext:(UIWritingToolsCoordinatorContext * _Nonnull)context proposedText:(NSAttributedString * _Nonnull)replacementText reason:(UIWritingToolsCoordinatorTextReplacementReason)reason animationParameters:(UIWritingToolsCoordinatorAnimationParameters * _Nullable)animationParameters completion:(void (^ _Nonnull)(NSAttributedString * _Nullable))completion API_AVAILABLE(ios(18.2), macCatalyst(18.2));
+- (void)writingToolsCoordinator:(UIWritingToolsCoordinator * _Nonnull)writingToolsCoordinator requestsBoundingBezierPathsForRange:(NSRange)range inContext:(UIWritingToolsCoordinatorContext * _Nonnull)context completion:(void (^ _Nonnull)(NSArray<UIBezierPath *> * _Nonnull))completion API_AVAILABLE(ios(18.2), macCatalyst(18.2));
+- (void)writingToolsCoordinator:(UIWritingToolsCoordinator * _Nonnull)writingToolsCoordinator requestsContextsForScope:(UIWritingToolsCoordinatorContextScope)scope completion:(void (^ _Nonnull)(NSArray<UIWritingToolsCoordinatorContext *> * _Nonnull))completion API_AVAILABLE(ios(18.2), macCatalyst(18.2));
+- (void)writingToolsCoordinator:(UIWritingToolsCoordinator * _Nonnull)writingToolsCoordinator requestsPreviewForTextAnimation:(UIWritingToolsCoordinatorTextAnimation)textAnimation ofRange:(NSRange)range inContext:(UIWritingToolsCoordinatorContext * _Nonnull)context completion:(void (^ _Nonnull)(UITargetedPreview * _Nullable))completion API_AVAILABLE(ios(18.2), macCatalyst(18.2));
+- (void)writingToolsCoordinator:(UIWritingToolsCoordinator * _Nonnull)writingToolsCoordinator requestsUnderlinePathsForRange:(NSRange)range inContext:(UIWritingToolsCoordinatorContext * _Nonnull)context completion:(void (^ _Nonnull)(NSArray<UIBezierPath *> * _Nonnull))completion API_AVAILABLE(ios(18.2), macCatalyst(18.2));
+- (void)writingToolsCoordinator:(UIWritingToolsCoordinator * _Nonnull)writingToolsCoordinator selectRanges:(NSArray<NSValue *> * _Nonnull)ranges inContext:(UIWritingToolsCoordinatorContext * _Nonnull)context completion:(void (^ _Nonnull)(void))completion NS_SWIFT_NAME(writingToolsCoordinator(_:select:in:completion:)) API_AVAILABLE(ios(18.2), macCatalyst(18.2));
 @optional
-- (void)writingToolsCoordinator:(id)a0 requestsDecorationContainerViewForRange:(NSRange)a1 inContext:(id)a2 completion:(void (^)(void))a3;
-- (void)writingToolsCoordinator:(id)a0 requestsGrammarResultsForContext:(id)a1 completion:(void (^)(void))a2;
-- (void)writingToolsCoordinator:(id)a0 requestsPreviewForTextAnimation:(NSInteger)a1 ofRange:(NSRange)a2 inContext:(id)a3 textDecoration:(NSInteger)a4 completion:(void (^)(void))a5;
-- (void)writingToolsCoordinator:(id)a0 requestsRangeInContextWithIdentifierForPoint:(CGPoint)a1 completion:(void (^)(void))a2;
-- (void)writingToolsCoordinator:(id)a0 requestsSingleContainerSubrangesOfRange:(NSRange)a1 inContext:(id)a2 completion:(void (^)(void))a3;
-- (void)writingToolsCoordinator:(id)a0 setGrammarCheckingEnabled:(BOOL)a1;
-- (void)writingToolsCoordinator:(id)a0 willChangeToState:(NSInteger)a1 completion:(void (^)(void))a2;
+- (void)writingToolsCoordinator:(UIWritingToolsCoordinator * _Nonnull)writingToolsCoordinator requestsDecorationContainerViewForRange:(NSRange)range inContext:(UIWritingToolsCoordinatorContext * _Nonnull)context completion:(void (^ _Nonnull)(UIView * _Nonnull))completion API_AVAILABLE(ios(18.2), macCatalyst(18.2));
+- (void)writingToolsCoordinator:(UIWritingToolsCoordinator * _Nonnull)writingToolsCoordinator requestsGrammarResultsForContext:(UIWritingToolsCoordinatorContext * _Nonnull)context completion:(void (^ _Nonnull)(NSArray<NSTextCheckingResult *> * _Nonnull))completion API_AVAILABLE(ios(27.0), macCatalyst(27.0));
+- (void)writingToolsCoordinator:(UIWritingToolsCoordinator * _Nonnull)writingToolsCoordinator requestsPreviewForTextAnimation:(UIWritingToolsCoordinatorTextAnimation)textAnimation ofRange:(NSRange)range inContext:(UIWritingToolsCoordinatorContext * _Nonnull)context textDecoration:(UIWritingToolsCoordinatorTextDecoration)textDecoration completion:(void (^ _Nonnull)(UITargetedPreview * _Nullable))completion API_AVAILABLE(ios(27.0), macCatalyst(27.0));
+- (void)writingToolsCoordinator:(UIWritingToolsCoordinator * _Nonnull)writingToolsCoordinator requestsRangeInContextWithIdentifierForPoint:(CGPoint)point completion:(void (^ _Nonnull)(NSRange, NSUUID * _Nonnull))completion API_DEPRECATED("", ios(18.2, 18.4), macCatalyst(18.2, 18.4));
+- (void)writingToolsCoordinator:(UIWritingToolsCoordinator * _Nonnull)writingToolsCoordinator requestsSingleContainerSubrangesOfRange:(NSRange)range inContext:(UIWritingToolsCoordinatorContext * _Nonnull)context completion:(void (^ _Nonnull)(NSArray<NSValue *> * _Nonnull))completion API_AVAILABLE(ios(18.2), macCatalyst(18.2));
+- (void)writingToolsCoordinator:(UIWritingToolsCoordinator * _Nonnull)writingToolsCoordinator setGrammarCheckingEnabled:(BOOL)enabled API_AVAILABLE(ios(27.0), macCatalyst(27.0));
+- (void)writingToolsCoordinator:(UIWritingToolsCoordinator * _Nonnull)writingToolsCoordinator willChangeToState:(UIWritingToolsCoordinatorState)newState completion:(void (^ _Nonnull)(void))completion API_AVAILABLE(ios(18.2), macCatalyst(18.2));
 @end
 
 #pragma clang diagnostic pop

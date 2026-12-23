@@ -115,16 +115,6 @@ extension UIColor {
         return ColorConversion.accessibilityName(red: Double(values.red), green: Double(values.green),
                                                  blue: Double(values.blue), alpha: Double(values.alpha))
     }
-
-    @objc(scrollViewTexturedBackgroundColor) class var scrollViewTexturedBackground: UIColor {
-        UIColor(red: 111.0 / 255, green: 113.0 / 255, blue: 121.0 / 255, alpha: 1)
-    }
-    @objc(underPageBackgroundColor) class var underPageBackground: UIColor {
-        UIColor(red: 181.0 / 255, green: 183.0 / 255, blue: 189.0 / 255, alpha: 1)
-    }
-    @objc(viewFlipsideBackgroundColor) class var viewFlipsideBackground: UIColor {
-        UIColor(red: 31.0 / 255, green: 33.0 / 255, blue: 36.0 / 255, alpha: 1)
-    }
 }
 
 extension UIColor {

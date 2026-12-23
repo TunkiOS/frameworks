@@ -63,10 +63,10 @@ extension UIBarAppearance {
     @nonobjc final var backgroundKind = 0
 
     /// An appearance for the pad idiom, the one observed for a fresh appearance on Mac Catalyst 27.0.
-    @objc convenience override init() { self.init(idiom: 1) }
+    @objc convenience override init() { self.init(idiom: .pad) }
 
     /// An appearance for the idiom, with no background.
-    @objc(initWithIdiom:) init(idiom: Int) {
+    @objc(initWithIdiom:) init(idiom: UIUserInterfaceIdiom) {
         self.idiom = idiom
         super.init()
     }
@@ -88,13 +88,13 @@ extension UIBarAppearance {
 
     /// An appearance read from an archive.
     @objc(initWithCoder:) public required init(coder: NSCoder) {
-        idiom = coder.containsValue(forKey: BarItemArchive.idiom) ? coder.decodeInteger(forKey: BarItemArchive.idiom) : 1
+        idiom = coder.containsValue(forKey: BarItemArchive.idiom) ? UIUserInterfaceIdiom(rawValue: coder.decodeInteger(forKey: BarItemArchive.idiom)) ?? .unspecified : .pad
         super.init()
         readAppearanceArchive(coder)
     }
 
     /// The idiom it was made for.
-    @objc let idiom: Int
+    @objc let idiom: UIUserInterfaceIdiom
 
     /// The same copy.
     @objc(copyWithZone:) func copy(with zone: NSZone? = nil) -> Any { copied() }
@@ -113,13 +113,13 @@ extension UIBarAppearance {
     /// An image over the color.
     @objc var backgroundImage: UIImage?
     /// How the image fills the bar.
-    @objc var backgroundImageContentMode = 0
+    @objc var backgroundImageContentMode = UIView.ContentMode.scaleToFill
     /// The shadow's color.
     @objc var shadowColor: UIColor?
     /// The shadow's image.
     @objc var shadowImage: UIImage?
     /// The interface style of the bar's contents.
-    @objc var overrideUserInterfaceStyle = 0
+    @objc var overrideUserInterfaceStyle = UIUserInterfaceStyle.unspecified
 }
 
 extension UIBarAppearance {

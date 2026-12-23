@@ -51,7 +51,7 @@ API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(tvos, watchos) NS_SWIFT_UI_ACTOR
 /// The factory of text interactions.
 @interface UITextInteraction (UITextInteractionFactories)
 /// An interaction for a mode.
-+ (instancetype)textInteractionForMode:(UITextInteractionMode)mode;
++ (instancetype)textInteractionForMode:(UITextInteractionMode)mode API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 @end
 
 /// A view that shows the insertion point.
@@ -120,6 +120,7 @@ API_AVAILABLE(ios(17.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 
 /// The system's insertion point view: a thin bar in the tint color.
 API_UNAVAILABLE(watchos)
+API_AVAILABLE(ios(17.4), macCatalyst(17.4))
 @interface UIStandardTextCursorView : UIView <UITextCursorView>
 /// A cursor view at a frame.
 - (instancetype)initWithFrame:(CGRect)frame NS_DESIGNATED_INITIALIZER;
@@ -144,19 +145,20 @@ API_AVAILABLE(ios(17.0)) API_UNAVAILABLE(visionos, watchos) NS_SWIFT_UI_ACTOR
 
 /// Moves an insertion point view to where a drop would land.
 API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
+API_AVAILABLE(ios(17.4), macCatalyst(17.4))
 @interface UITextCursorDropPositionAnimator : NSObject
 /// The insertion point view moved.
-@property (nonatomic, readonly) UIView<UITextCursorView> *cursorView;
+@property (nonatomic, readonly) UIView<UITextCursorView> *cursorView API_AVAILABLE(ios(17.4), macCatalyst(17.4));
 /// The text the drop would go into.
-@property (nonatomic, readonly) UIView<UITextInput> *textInput;
+@property (nonatomic, readonly) UIView<UITextInput> *textInput API_AVAILABLE(ios(17.4), macCatalyst(17.4));
 /// An animator for a cursor view over some text.
-- (instancetype)initWithTextCursorView:(UIView<UITextCursorView> *)cursorView textInput:(UIView<UITextInput> *)textInput NS_DESIGNATED_INITIALIZER;
+- (instancetype)initWithTextCursorView:(UIView<UITextCursorView> *)cursorView textInput:(UIView<UITextInput> *)textInput NS_DESIGNATED_INITIALIZER API_AVAILABLE(ios(17.4), macCatalyst(17.4));
 /// Shows or hides the cursor view.
-- (void)setCursorVisible:(BOOL)visible animated:(BOOL)animated;
+- (void)setCursorVisible:(BOOL)visible animated:(BOOL)animated API_AVAILABLE(ios(17.4), macCatalyst(17.4));
 /// Moves the cursor view to the caret rectangle of a position.
-- (void)placeCursorAtPosition:(UITextPosition *)position animated:(BOOL)animated;
+- (void)placeCursorAtPosition:(UITextPosition *)position animated:(BOOL)animated API_AVAILABLE(ios(17.4), macCatalyst(17.4));
 /// Runs changes, then the completion.
-- (void)animateAlongsideChanges:(void (^ __nullable)(void))animation completion:(void (^ __nullable)(void))completion NS_SWIFT_NAME(animate(alongsideChanges:completion:));
+- (void)animateAlongsideChanges:(void (^ __nullable)(void))animation completion:(void (^ __nullable)(void))completion NS_SWIFT_NAME(animate(alongsideChanges:completion:)) API_AVAILABLE(ios(17.4), macCatalyst(17.4));
 - (instancetype)init NS_UNAVAILABLE;
 @end
 
@@ -179,122 +181,126 @@ API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 /// The coordinator of a window scene.
 @interface UITextFormattingCoordinator (UITextFormattingCoordinatorFactories)
 /// The coordinator of a window scene, the same one each time.
-+ (instancetype)textFormattingCoordinatorForWindowScene:(UIWindowScene *)windowScene;
++ (instancetype)textFormattingCoordinatorForWindowScene:(UIWindowScene *)windowScene API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 @end
 
 /// Where a Writing Tools session is.
 typedef NS_ENUM(NSInteger, UIWritingToolsCoordinatorState) {
     /// No session.
-    UIWritingToolsCoordinatorStateInactive,
+    UIWritingToolsCoordinatorStateInactive API_AVAILABLE(ios(18.2), macCatalyst(18.2)),
     /// Writing Tools shows its own panel.
-    UIWritingToolsCoordinatorStateNoninteractive,
+    UIWritingToolsCoordinatorStateNoninteractive API_AVAILABLE(ios(18.2), macCatalyst(18.2)),
     /// Writing Tools edits in place and has delivered its results.
-    UIWritingToolsCoordinatorStateInteractiveResting,
+    UIWritingToolsCoordinatorStateInteractiveResting API_AVAILABLE(ios(18.2), macCatalyst(18.2)),
     /// Writing Tools edits in place and is still changing the text.
-    UIWritingToolsCoordinatorStateInteractiveStreaming,
-} API_UNAVAILABLE(tvos, watchos) NS_SWIFT_NAME(UIWritingToolsCoordinator.State);
+    UIWritingToolsCoordinatorStateInteractiveStreaming API_AVAILABLE(ios(18.2), macCatalyst(18.2)),
+} API_UNAVAILABLE(tvos, watchos) NS_SWIFT_NAME(UIWritingToolsCoordinator.State) API_AVAILABLE(ios(18.2), macCatalyst(18.2));
 
 /// Why text changed outside Writing Tools.
 typedef NS_ENUM(NSInteger, UIWritingToolsCoordinatorTextUpdateReason) {
     /// The person typed.
-    UIWritingToolsCoordinatorTextUpdateReasonTyping,
+    UIWritingToolsCoordinatorTextUpdateReasonTyping API_AVAILABLE(ios(18.2), macCatalyst(18.2)),
     /// An undo or redo.
-    UIWritingToolsCoordinatorTextUpdateReasonUndoRedo,
-} API_UNAVAILABLE(tvos, watchos) NS_SWIFT_NAME(UIWritingToolsCoordinator.TextUpdateReason);
+    UIWritingToolsCoordinatorTextUpdateReasonUndoRedo API_AVAILABLE(ios(18.2), macCatalyst(18.2)),
+} API_UNAVAILABLE(tvos, watchos) NS_SWIFT_NAME(UIWritingToolsCoordinator.TextUpdateReason) API_AVAILABLE(ios(18.2), macCatalyst(18.2));
 
 /// The effects Writing Tools asks a text view to show over its text.
 typedef NS_ENUM(NSInteger, UIWritingToolsCoordinatorTextAnimation) {
     /// Text waiting for a result.
-    UIWritingToolsCoordinatorTextAnimationAnticipate,
+    UIWritingToolsCoordinatorTextAnimationAnticipate API_AVAILABLE(ios(18.2), macCatalyst(18.2)),
     /// Text about to be replaced fading out.
-    UIWritingToolsCoordinatorTextAnimationRemove,
+    UIWritingToolsCoordinatorTextAnimationRemove API_AVAILABLE(ios(18.2), macCatalyst(18.2)),
     /// Replacement text fading in.
-    UIWritingToolsCoordinatorTextAnimationInsert,
+    UIWritingToolsCoordinatorTextAnimationInsert API_AVAILABLE(ios(18.2), macCatalyst(18.2)),
     /// Grammar problems shown for the first time.
-    UIWritingToolsCoordinatorTextAnimationIndicateGrammar = 10,
-} API_UNAVAILABLE(tvos, watchos) NS_SWIFT_NAME(UIWritingToolsCoordinator.TextAnimation);
+    UIWritingToolsCoordinatorTextAnimationIndicateGrammar API_AVAILABLE(ios(27.0), macCatalyst(27.0)) = 10,
+} API_UNAVAILABLE(tvos, watchos) NS_SWIFT_NAME(UIWritingToolsCoordinator.TextAnimation) API_AVAILABLE(ios(18.2), macCatalyst(18.2));
 
 /// A short English name of a text animation, for logs.
 FOUNDATION_EXPORT NSString *UIWritingToolsCoordinatorTextAnimationDebugDescription(UIWritingToolsCoordinatorTextAnimation animationType) API_AVAILABLE(ios(18.2), visionos(2.4)) API_UNAVAILABLE(tvos, watchos);
 
 /// A piece of a text view's text handed to Writing Tools, with the range of it to work on.
 API_UNAVAILABLE(tvos, watchos) NS_SWIFT_SENDABLE NS_SWIFT_NAME(UIWritingToolsCoordinator.Context)
+API_AVAILABLE(ios(18.2), macCatalyst(18.2))
 @interface UIWritingToolsCoordinatorContext : NSObject
 /// Makes a context of a copy of an attributed string and a range in it.
-- (instancetype)initWithAttributedString:(NSAttributedString *)attributedString range:(NSRange)range NS_DESIGNATED_INITIALIZER;
+- (instancetype)initWithAttributedString:(NSAttributedString *)attributedString range:(NSRange)range NS_DESIGNATED_INITIALIZER API_AVAILABLE(ios(18.2), macCatalyst(18.2));
 - (instancetype)init NS_UNAVAILABLE;
 /// The text.
-@property (nonatomic, copy, readonly) NSAttributedString *attributedString;
+@property (nonatomic, copy, readonly) NSAttributedString *attributedString API_AVAILABLE(ios(18.2), macCatalyst(18.2));
 /// The range the context was made with.
-@property (nonatomic, readonly) NSRange range;
+@property (nonatomic, readonly) NSRange range API_AVAILABLE(ios(18.2), macCatalyst(18.2));
 /// A new identifier for every context.
-@property (nonatomic, strong, readonly) NSUUID *identifier;
+@property (nonatomic, strong, readonly) NSUUID *identifier API_AVAILABLE(ios(18.2), macCatalyst(18.2));
 /// The range Writing Tools works on; none until Writing Tools has looked at the text.
-@property (nonatomic, readonly) NSRange resolvedRange;
+@property (nonatomic, readonly) NSRange resolvedRange API_AVAILABLE(ios(18.2), macCatalyst(18.2));
 @end
 
 /// Connects a text view to Writing Tools. Writing Tools is not available here: the coordinator stays inactive and
 /// asks its delegate nothing.
 API_UNAVAILABLE(tvos, watchos) NS_SWIFT_UI_ACTOR
+API_AVAILABLE(ios(18.2), macCatalyst(18.2))
 @interface UIWritingToolsCoordinator : NSObject <UIInteraction>
 /// Whether Writing Tools can be used; NO here.
-@property (class, nonatomic, assign, readonly) BOOL isWritingToolsAvailable;
+@property (class, nonatomic, assign, readonly) BOOL isWritingToolsAvailable API_AVAILABLE(ios(18.2), macCatalyst(18.2));
 /// A coordinator for a delegate.
-- (instancetype)initWithDelegate:(nullable id <UIWritingToolsCoordinatorDelegate>)delegate;
+- (instancetype)initWithDelegate:(nullable id <UIWritingToolsCoordinatorDelegate>)delegate API_AVAILABLE(ios(18.2), macCatalyst(18.2));
 /// The view the coordinator is added to.
 @property (nonatomic, nullable, readonly) UIView *view;
 /// The delegate; not retained.
-@property (nonatomic, weak, nullable, readonly) id<UIWritingToolsCoordinatorDelegate> delegate;
+@property (nonatomic, weak, nullable, readonly) id<UIWritingToolsCoordinatorDelegate> delegate API_AVAILABLE(ios(18.2), macCatalyst(18.2));
 /// The view effects are shown in; the coordinator's view when unset.
-@property (nonatomic, weak, nullable) UIView *effectContainerView;
+@property (nonatomic, weak, nullable) UIView *effectContainerView API_AVAILABLE(ios(18.2), macCatalyst(18.2));
 /// The view decorations are shown in; the coordinator's view when unset.
-@property (nonatomic, weak, nullable) UIView *decorationContainerView;
+@property (nonatomic, weak, nullable) UIView *decorationContainerView API_AVAILABLE(ios(18.2), macCatalyst(18.2));
 /// Where Writing Tools is; always inactive here.
-@property (nonatomic, readonly) UIWritingToolsCoordinatorState state;
+@property (nonatomic, readonly) UIWritingToolsCoordinatorState state API_AVAILABLE(ios(18.2), macCatalyst(18.2));
 /// Ends any Writing Tools session; there is none here.
-- (void)stopWritingTools;
+- (void)stopWritingTools API_AVAILABLE(ios(18.2), macCatalyst(18.2));
 /// The behavior asked for.
-@property (nonatomic) UIWritingToolsBehavior preferredBehavior;
+@property (nonatomic) UIWritingToolsBehavior preferredBehavior API_AVAILABLE(ios(18.2), macCatalyst(18.2));
 /// The behavior given: none here.
-@property (nonatomic, readonly) UIWritingToolsBehavior behavior;
+@property (nonatomic, readonly) UIWritingToolsBehavior behavior API_AVAILABLE(ios(18.2), macCatalyst(18.2));
 /// The kinds of result asked for.
-@property (nonatomic) UIWritingToolsResultOptions preferredResultOptions;
+@property (nonatomic) UIWritingToolsResultOptions preferredResultOptions API_AVAILABLE(ios(18.2), macCatalyst(18.2));
 /// Whether list markers are passed to Writing Tools.
 @property BOOL includesTextListMarkers API_AVAILABLE(ios(26.0));
 /// The kinds of result given: none here.
-@property (nonatomic, readonly) UIWritingToolsResultOptions resultOptions;
+@property (nonatomic, readonly) UIWritingToolsResultOptions resultOptions API_AVAILABLE(ios(18.2), macCatalyst(18.2));
 /// Tells the coordinator that text changed outside Writing Tools.
-- (void)updateRange:(NSRange)range withText:(NSAttributedString *)replacementText reason:(UIWritingToolsCoordinatorTextUpdateReason)reason forContextWithIdentifier:(NSUUID *)contextID NS_SWIFT_NAME(updateRange(_:with:reason:forContextWithIdentifier:));
+- (void)updateRange:(NSRange)range withText:(NSAttributedString *)replacementText reason:(UIWritingToolsCoordinatorTextUpdateReason)reason forContextWithIdentifier:(NSUUID *)contextID NS_SWIFT_NAME(updateRange(_:with:reason:forContextWithIdentifier:)) API_AVAILABLE(ios(18.2), macCatalyst(18.2));
 /// Tells the coordinator that text was laid out again.
-- (void)updateForReflowedTextInContextWithIdentifier:(NSUUID *)contextID NS_SWIFT_NAME(updateForReflowedTextInContextWithIdentifier(_:));
+- (void)updateForReflowedTextInContextWithIdentifier:(NSUUID *)contextID NS_SWIFT_NAME(updateForReflowedTextInContextWithIdentifier(_:)) API_AVAILABLE(ios(18.2), macCatalyst(18.2));
 /// Starts an effect over a range of a context; with Writing Tools unavailable no effect starts and the result is nil.
-- (nullable NSUUID *)startTextAnimation:(UIWritingToolsCoordinatorTextAnimation)textAnimation forRange:(NSRange)range inContext:(UIWritingToolsCoordinatorContext *)context writingDirection:(NSWritingDirection)writingDirection NS_SWIFT_NAME(startTextAnimation(_:for:in:writingDirection:));
+- (nullable NSUUID *)startTextAnimation:(UIWritingToolsCoordinatorTextAnimation)textAnimation forRange:(NSRange)range inContext:(UIWritingToolsCoordinatorContext *)context writingDirection:(NSWritingDirection)writingDirection NS_SWIFT_NAME(startTextAnimation(_:for:in:writingDirection:)) API_AVAILABLE(ios(27.0), macCatalyst(27.0));
 /// Stops the effects with the identifiers; there are none here.
-- (void)cancelTextAnimationsWithIdentifiers:(NSArray<NSUUID *> *)identifiers NS_SWIFT_NAME(cancelTextAnimations(identifiers:));
+- (void)cancelTextAnimationsWithIdentifiers:(NSArray<NSUUID *> *)identifiers NS_SWIFT_NAME(cancelTextAnimations(identifiers:)) API_AVAILABLE(ios(27.0), macCatalyst(27.0));
 /// Shows the grammar suggestions for a range; with Writing Tools unavailable it shows nothing and returns NO.
-- (BOOL)showGrammarPresentationForRange:(NSRange)range inContext:(UIWritingToolsCoordinatorContext *)context;
+- (BOOL)showGrammarPresentationForRange:(NSRange)range inContext:(UIWritingToolsCoordinatorContext *)context API_AVAILABLE(ios(27.0), macCatalyst(27.0));
 @end
 
 @class UIMenu, UITextItem;
 
 /// The preview shown with the menu of a text item such as a link.
 API_UNAVAILABLE(tvos, watchos) NS_SWIFT_UI_ACTOR NS_REFINED_FOR_SWIFT
+API_AVAILABLE(ios(17.0), macCatalyst(17.0))
 @interface UITextItemMenuPreview : NSObject
 /// A preview left to the text view to choose.
-+ (instancetype)defaultPreview;
++ (instancetype)defaultPreview API_AVAILABLE(ios(17.0), macCatalyst(17.0));
 /// A preview showing a view.
-- (instancetype)initWithView:(UIView *)view;
+- (instancetype)initWithView:(UIView *)view API_AVAILABLE(ios(17.0), macCatalyst(17.0));
 - (instancetype)init NS_UNAVAILABLE;
 + (instancetype)new NS_UNAVAILABLE;
 @end
 
 /// What a text item's menu shows: the menu and, if any, a preview.
 API_UNAVAILABLE(tvos, watchos) NS_SWIFT_UI_ACTOR NS_SWIFT_NAME(UITextItem.MenuConfiguration)
+API_AVAILABLE(ios(17.0), macCatalyst(17.0))
 @interface UITextItemMenuConfiguration : NSObject
 /// A configuration of a menu with the default preview.
-+ (instancetype)configurationWithMenu:(UIMenu *)menu;
++ (instancetype)configurationWithMenu:(UIMenu *)menu API_AVAILABLE(ios(17.0), macCatalyst(17.0));
 /// A configuration of a menu with a preview, or none.
-+ (instancetype)configurationWithPreview:(nullable UITextItemMenuPreview *)preview menu:(UIMenu *)menu;
++ (instancetype)configurationWithPreview:(nullable UITextItemMenuPreview *)preview menu:(UIMenu *)menu API_AVAILABLE(ios(17.0), macCatalyst(17.0));
 - (instancetype)init NS_UNAVAILABLE;
 + (instancetype)new NS_UNAVAILABLE;
 @end

@@ -8,6 +8,7 @@ NS_ASSUME_NONNULL_BEGIN
 @class UIFindInteraction, UIFindSession, UIMenu, UIMenuElement, UIView;
 
 /// How the find bar shows the count of matches.
+API_AVAILABLE(ios(16.0))
 typedef NS_ENUM(NSInteger, UIFindSessionSearchResultDisplayStyle) {
     /// The match the person is on and the total.
     UIFindSessionSearchResultDisplayStyleCurrentAndTotal,
@@ -15,9 +16,10 @@ typedef NS_ENUM(NSInteger, UIFindSessionSearchResultDisplayStyle) {
     UIFindSessionSearchResultDisplayStyleTotal,
     /// No count.
     UIFindSessionSearchResultDisplayStyleNone,
-} NS_SWIFT_NAME(UIFindSession.SearchResultDisplayStyle) API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(watchos, tvos);
+} NS_SWIFT_NAME(UIFindSession.SearchResultDisplayStyle) API_UNAVAILABLE(watchos, tvos);
 
 /// Where a match may lie relative to words.
+API_AVAILABLE(ios(16.0))
 typedef NS_ENUM(NSInteger, UITextSearchMatchMethod) {
     /// Anywhere.
     UITextSearchMatchMethodContains,
@@ -25,7 +27,7 @@ typedef NS_ENUM(NSInteger, UITextSearchMatchMethod) {
     UITextSearchMatchMethodStartsWith,
     /// Only a whole word.
     UITextSearchMatchMethodFullWord,
-} NS_SWIFT_NAME(UITextSearchOptions.WordMatchMethod) API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(watchos, tvos);
+} NS_SWIFT_NAME(UITextSearchOptions.WordMatchMethod) API_UNAVAILABLE(watchos, tvos);
 
 /// Gives a find interaction its sessions.
 API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(watchos, tvos) NS_SWIFT_UI_ACTOR

@@ -66,7 +66,7 @@ API_AVAILABLE(ios(9.0)) API_UNAVAILABLE(watchos)
 /// cannot tell.
 @property (nonatomic, readonly) CGFloat force;
 /// The keyboard key pressed; nil for other buttons.
-@property (nonatomic, nullable, readonly) UIKey *key API_AVAILABLE(ios(13.4), tvos(13.4)) API_UNAVAILABLE(watchos);
+@property (nonatomic, nullable, readonly) UIKey *key API_AVAILABLE(tvos(13.4)) API_UNAVAILABLE(watchos) API_AVAILABLE(ios(9.0), macCatalyst(13.1));
 
 /// A press of the key, as a platform layer makes one from a key event.
 - (instancetype)initWithCompatKey:(nullable UIKey *)key type:(UIPressType)type phase:(UIPressPhase)phase timestamp:(NSTimeInterval)timestamp responder:(nullable UIResponder *)responder window:(nullable UIWindow *)window;

@@ -19,7 +19,7 @@ API_AVAILABLE(ios(3.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 
 @interface UILocalizedIndexedCollation (UILocalizedIndexedCollationFactories)
 /// The collation of the user's language.
-+ (instancetype)currentCollation;
++ (instancetype)currentCollation API_AVAILABLE(ios(3.0), macCatalyst(13.1));
 @end
 
 NS_ASSUME_NONNULL_END

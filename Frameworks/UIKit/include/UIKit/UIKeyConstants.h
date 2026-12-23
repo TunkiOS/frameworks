@@ -4,6 +4,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// The USB HID usage codes of keyboard and keypad keys, as the USB HID Usage
 /// Tables give them for the keyboard page.
+API_AVAILABLE(ios(13.4))
 typedef NS_ENUM(CFIndex, UIKeyboardHIDUsage) {
     /// Keyboard usage ErrorRollOver.
     UIKeyboardHIDUsageKeyboardErrorRollOver = 0x01,
@@ -365,6 +366,6 @@ typedef NS_ENUM(CFIndex, UIKeyboardHIDUsage) {
     UIKeyboardHIDUsageKeyboardHiragana = UIKeyboardHIDUsageKeyboardLANG4,
     /// Another name for KeyboardLANG5.
     UIKeyboardHIDUsageKeyboardZenkakuHankakuKanji = UIKeyboardHIDUsageKeyboardLANG5,
-} API_AVAILABLE(ios(13.4), tvos(13.4)) API_UNAVAILABLE(watchos);
+} API_AVAILABLE(tvos(13.4)) API_UNAVAILABLE(watchos);
 
 NS_ASSUME_NONNULL_END

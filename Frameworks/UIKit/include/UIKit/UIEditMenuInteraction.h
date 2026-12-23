@@ -39,7 +39,7 @@ API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(tvos, watchos) NS_SWIFT_UI_ACTOR
 /// The class factory, which Swift reaches as an initializer.
 @interface UIEditMenuConfiguration (UIEditMenuConfigurationFactories)
 /// A configuration for a point of the interaction's view.
-+ (instancetype)configurationWithIdentifier:(nullable id<NSCopying>)identifier sourcePoint:(CGPoint)sourcePoint NS_REFINED_FOR_SWIFT;
++ (instancetype)configurationWithIdentifier:(nullable id<NSCopying>)identifier sourcePoint:(CGPoint)sourcePoint NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(16.0), macCatalyst(16.0));
 @end
 
 /// Shows the menu of editing commands (cut, copy, paste and the like) for a view, from what its responder chain

@@ -211,7 +211,7 @@ NS_REFINED_FOR_SWIFT
 @end
 
 /// The block that sets the values of a new trait collection.
-typedef void (^UITraitMutations)(id<UIMutableTraits> mutableTraits);
+typedef void (^UITraitMutations)(id<UIMutableTraits> mutableTraits) API_AVAILABLE(ios(17.0), macCatalyst(17.0));
 
 /// An immutable set of trait values. A trait that was not given a value
 /// reads as its default, and laying collections over each other lets later
@@ -320,7 +320,7 @@ API_AVAILABLE(ios(17.0), macCatalyst(17.0))
 
 /// What is called when registered traits change: the environment and its
 /// traits before the change.
-typedef void (^UITraitChangeHandler)(__kindof id<UITraitEnvironment> traitEnvironment, UITraitCollection *previousCollection);
+typedef void (^UITraitChangeHandler)(__kindof id<UITraitEnvironment> traitEnvironment, UITraitCollection *previousCollection) API_AVAILABLE(ios(17.0), macCatalyst(17.0));
 
 /// The trait values an environment sets for itself and what it contains.
 NS_SWIFT_UI_ACTOR

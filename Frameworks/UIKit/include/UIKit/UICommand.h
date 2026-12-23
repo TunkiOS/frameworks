@@ -50,7 +50,7 @@ API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 /// An alternate with a title, an action and the keys that call it up.
 + (instancetype)alternateWithTitle:(NSString *)title
                             action:(SEL)action
-                     modifierFlags:(UIKeyModifierFlags)modifierFlags;
+                     modifierFlags:(UIKeyModifierFlags)modifierFlags API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 
 @end
 
@@ -112,14 +112,14 @@ API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
                            image:(nullable UIImage *)image
                           action:(SEL)action
                     propertyList:(nullable id)propertyList
-    NS_SWIFT_UNAVAILABLE("Use init(title:image:action:propertyList:alternates:discoverabilityTitle:attributes:state:) instead.");
+    NS_SWIFT_UNAVAILABLE("Use init(title:image:action:propertyList:alternates:discoverabilityTitle:attributes:state:) instead.") API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 /// A command with alternates.
 + (instancetype)commandWithTitle:(NSString *)title
                            image:(nullable UIImage *)image
                           action:(SEL)action
                     propertyList:(nullable id)propertyList
                       alternates:(NSArray<UICommandAlternate *> *)alternates
-    NS_SWIFT_UNAVAILABLE("Use init(title:image:action:propertyList:alternates:discoverabilityTitle:attributes:state:) instead.");
+    NS_SWIFT_UNAVAILABLE("Use init(title:image:action:propertyList:alternates:discoverabilityTitle:attributes:state:) instead.") API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 
 @end
 

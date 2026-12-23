@@ -17,12 +17,13 @@ typedef NS_OPTIONS(NSUInteger, UISwipeGestureRecognizerDirection) {
 /// Recognizes a quick stroke of fingers in one of a set of directions; a
 /// discrete gesture, recognized as soon as the fingers have gone far enough.
 NS_SWIFT_UI_ACTOR
+API_AVAILABLE(ios(3.2), macCatalyst(13.1))
 @interface UISwipeGestureRecognizer : UIGestureRecognizer
 
 /// The directions that count; right by default.
-@property (nonatomic) UISwipeGestureRecognizerDirection direction;
+@property (nonatomic) UISwipeGestureRecognizerDirection direction API_AVAILABLE(ios(3.2), macCatalyst(13.1));
 /// Fingers that must swipe together, one by default.
-@property (nonatomic) NSUInteger numberOfTouchesRequired;
+@property (nonatomic) NSUInteger numberOfTouchesRequired API_AVAILABLE(ios(3.2), macCatalyst(13.1));
 
 @end
 

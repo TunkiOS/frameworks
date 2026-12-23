@@ -175,7 +175,7 @@ API_AVAILABLE(ios(9.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 /// Whether focus goes back to where it was when the controller comes back; YES at first.
 @property (nonatomic) BOOL restoresFocusAfterTransition API_AVAILABLE(ios(10.0));
 /// The name of the controller's focus group; nil at first.
-@property (nonatomic, readwrite, nullable, copy) NSString *focusGroupIdentifier API_AVAILABLE(ios(14.0)) API_UNAVAILABLE(tvos, watchos);
+@property (nonatomic, readwrite, nullable, copy) NSString *focusGroupIdentifier API_UNAVAILABLE(tvos, watchos) API_AVAILABLE(ios(15.0), macCatalyst(15.0));
 /// The controller's view.
 @property (nonatomic, readonly, copy) NSArray<id<UIFocusEnvironment>> *preferredFocusEnvironments;
 /// The superview of the controller's view, else the parent controller.

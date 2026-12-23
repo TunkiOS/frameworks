@@ -2,6 +2,7 @@
 #import <CoreGraphics/CoreGraphics.h>
 #import <UIKit/UIViewController.h>
 #import <UIKit/UIPresentationController.h>
+#import <UIKit/UIOrientation.h>
 
 @class UIBarButtonItem, UIPopoverController, UISplitViewController;
 
@@ -115,9 +116,9 @@ NS_SWIFT_UI_ACTOR API_UNAVAILABLE(watchos)
 /// The secondary controller to show when expanding.
 - (nullable UIViewController *)splitViewController:(UISplitViewController *)splitViewController separateSecondaryViewControllerFromPrimaryViewController:(UIViewController *)primaryViewController NS_SWIFT_NAME(splitViewController(_:separateSecondaryFrom:)) API_AVAILABLE(ios(8.0));
 /// The orientations the split view controller supports.
-- (NSUInteger)splitViewControllerSupportedInterfaceOrientations:(UISplitViewController *)splitViewController API_AVAILABLE(ios(7.0)) API_UNAVAILABLE(tvos);
+- (UIInterfaceOrientationMask)splitViewControllerSupportedInterfaceOrientations:(UISplitViewController *)splitViewController API_AVAILABLE(ios(7.0)) API_UNAVAILABLE(tvos);
 /// The orientation to present the split view controller in.
-- (NSInteger)splitViewControllerPreferredInterfaceOrientationForPresentation:(UISplitViewController *)splitViewController NS_SWIFT_NAME(splitViewControllerPreferredInterfaceOrientationForPresentation(_:)) API_AVAILABLE(ios(7.0)) API_UNAVAILABLE(tvos);
+- (UIInterfaceOrientation)splitViewControllerPreferredInterfaceOrientationForPresentation:(UISplitViewController *)splitViewController NS_SWIFT_NAME(splitViewControllerPreferredInterfaceOrientationForPresentation(_:)) API_AVAILABLE(ios(7.0)) API_UNAVAILABLE(tvos);
 /// The old call made when the primary controller is hidden.
 - (void)splitViewController:(UISplitViewController *)svc willHideViewController:(UIViewController *)aViewController withBarButtonItem:(UIBarButtonItem *)barButtonItem forPopoverController:(UIPopoverController *)pc API_DEPRECATED("Use splitViewController:willChangeToDisplayMode: and displayModeButtonItem instead", ios(2.0, 8.0)) API_UNAVAILABLE(visionos, tvos, watchos);
 /// The old call made when the primary controller shows again.
@@ -125,7 +126,7 @@ NS_SWIFT_UI_ACTOR API_UNAVAILABLE(watchos)
 /// The old call made when the primary controller shows in a popover.
 - (void)splitViewController:(UISplitViewController *)svc popoverController:(UIPopoverController *)pc willPresentViewController:(UIViewController *)aViewController API_DEPRECATED_WITH_REPLACEMENT("splitViewController:willChangeToDisplayMode:", ios(2.0, 8.0)) API_UNAVAILABLE(tvos) API_UNAVAILABLE(visionos, watchos);
 /// The old question of whether to hide the primary controller in an orientation.
-- (BOOL)splitViewController:(UISplitViewController *)svc shouldHideViewController:(UIViewController *)vc inOrientation:(NSInteger)orientation API_DEPRECATED_WITH_REPLACEMENT("preferredDisplayMode", ios(5.0, 8.0)) API_UNAVAILABLE(tvos) API_UNAVAILABLE(visionos, watchos);
+- (BOOL)splitViewController:(UISplitViewController *)svc shouldHideViewController:(UIViewController *)vc inOrientation:(UIInterfaceOrientation)orientation API_DEPRECATED_WITH_REPLACEMENT("preferredDisplayMode", ios(5.0, 8.0)) API_UNAVAILABLE(tvos) API_UNAVAILABLE(visionos, watchos);
 /// The column to show when collapsing.
 - (UISplitViewControllerColumn)splitViewController:(UISplitViewController *)svc topColumnForCollapsingToProposedTopColumn:(UISplitViewControllerColumn)proposedTopColumn API_AVAILABLE(ios(14.0)) API_UNAVAILABLE(watchos);
 /// The display mode to use when expanding.

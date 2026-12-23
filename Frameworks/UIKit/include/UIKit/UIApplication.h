@@ -11,6 +11,7 @@ NS_ASSUME_NONNULL_BEGIN
 @class UIApplication, UIImage, UIScene, UISceneSession, UISceneConfiguration, UISceneConnectionOptions;
 @class UISceneActivationRequestOptions, UISceneDestructionRequestOptions, UISceneSessionActivationRequest;
 @class UILocalNotification, UIUserNotificationSettings, UIApplicationShortcutItem;
+@class INIntent, INIntentResponse, CKShareMetadata;
 @protocol UIStateRestoring, UIUserActivityRestoring;
 
 /// The look of the status bar's content.
@@ -162,7 +163,7 @@ typedef NSString *UIApplicationExtensionPointIdentifier NS_TYPED_ENUM;
 /// Whether key commands are adapted to the keyboard layout.
 - (BOOL)applicationShouldAutomaticallyLocalizeKeyCommands:(UIApplication *)application API_AVAILABLE(ios(15.0), macCatalyst(15.0));
 /// An object that handles a Siri intent.
-- (id)application:(id)a0 handlerForIntent:(id)a1 API_AVAILABLE(ios(14.0), macCatalyst(14.0));
+- (nullable id)application:(UIApplication *)application handlerForIntent:(INIntent *)intent API_AVAILABLE(ios(14.0), macCatalyst(14.0));
 /// A controller to restore saved state into.
 - (nullable UIViewController *) application:(UIApplication *)application viewControllerWithRestorationIdentifierPath:(NSArray<NSString *> *)identifierComponents coder:(NSCoder *)coder API_AVAILABLE(ios(6.0), macCatalyst(13.1));
 /// The status bar changed size.
@@ -199,7 +200,7 @@ typedef NSString *UIApplicationExtensionPointIdentifier NS_TYPED_ENUM;
 /// A background download or upload session has news.
 - (void)application:(UIApplication *)application handleEventsForBackgroundURLSession:(NSString *)identifier completionHandler:(void (^)(void))completionHandler API_AVAILABLE(ios(7.0), macCatalyst(13.1));
 /// A Siri intent is to be carried out.
-- (void)application:(id)a0 handleIntent:(id)a1 completionHandler:(void (^)(void))a2 API_DEPRECATED("", ios(11.0, 14.0), macCatalyst(13.1, 14.0));
+- (void)application:(UIApplication *)application handleIntent:(INIntent *)intent completionHandler:(void (^)(INIntentResponse *intentResponse))completionHandler API_DEPRECATED("", ios(11.0, 14.0), macCatalyst(13.1, 14.0));
 /// A request came from a watch app.
 - (void)application:(UIApplication *)application handleWatchKitExtensionRequest:(nullable NSDictionary *)userInfo reply:(void(^)(NSDictionary * __nullable replyInfo))reply API_AVAILABLE(ios(8.2), macCatalyst(13.1));
 /// The user chose a Home Screen quick action.
@@ -207,7 +208,7 @@ typedef NSString *UIApplicationExtensionPointIdentifier NS_TYPED_ENUM;
 /// The app may fetch new data in the background.
 - (void)application:(UIApplication *)application performFetchWithCompletionHandler:(void (^)(UIBackgroundFetchResult result))completionHandler API_DEPRECATED("", ios(7.0, 13.0), macCatalyst(13.1, 13.1));
 /// The user accepted a shared iCloud record.
-- (void)application:(id)a0 userDidAcceptCloudKitShareWithMetadata:(id)a1 API_DEPRECATED("", ios(10.0, 26.0), macCatalyst(13.1, 26.0));
+- (void)application:(UIApplication *)application userDidAcceptCloudKitShareWithMetadata:(CKShareMetadata *)cloudKitShareMetadata API_DEPRECATED("", ios(10.0, 26.0), macCatalyst(13.1, 26.0));
 /// The status bar is about to change size.
 - (void)application:(UIApplication *)application willChangeStatusBarFrame:(CGRect)newStatusBarFrame API_DEPRECATED("", ios(2.0, 13.0), macCatalyst(13.1, 13.1));
 /// The status bar is about to turn.

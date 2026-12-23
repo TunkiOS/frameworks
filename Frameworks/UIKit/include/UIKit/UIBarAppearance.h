@@ -2,6 +2,8 @@
 #import <CoreGraphics/CoreGraphics.h>
 #import <UIKit/UIEdgeInsets.h>
 #import <UIKit/UIBarButtonItem.h>
+#import <UIKit/UIInterface.h>
+#import <UIKit/UIViewAnimation.h>
 
 @class UIColor, UIImage, UIBlurEffect;
 
@@ -14,9 +16,9 @@ NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(13.0), tvos(13.0)) API_UNAVAILABLE(watchos)
 /// An appearance for the current device's idiom, with no background at all.
 - (instancetype)init;
 /// An appearance for an idiom (`UIUserInterfaceIdiom`).
-- (instancetype)initWithIdiom:(NSInteger)idiom NS_DESIGNATED_INITIALIZER;
+- (instancetype)initWithIdiom:(UIUserInterfaceIdiom)idiom NS_DESIGNATED_INITIALIZER;
 /// The idiom it was made for.
-@property (nonatomic, readonly, assign) NSInteger idiom;
+@property (nonatomic, readonly, assign) UIUserInterfaceIdiom idiom;
 /// An appearance with another one's values; those of a subclass are
 /// taken when the other is of the same class.
 - (instancetype)initWithBarAppearance:(UIBarAppearance *)barAppearance NS_DESIGNATED_INITIALIZER;
@@ -39,13 +41,13 @@ NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(13.0), tvos(13.0)) API_UNAVAILABLE(watchos)
 /// An image over the color.
 @property (nonatomic, readwrite, strong, nullable) UIImage *backgroundImage;
 /// How the background image fills the bar (`UIViewContentMode`).
-@property (nonatomic, readwrite, assign) NSInteger backgroundImageContentMode;
+@property (nonatomic, readwrite, assign) UIViewContentMode backgroundImageContentMode;
 /// The shadow's color.
 @property (nonatomic, readwrite, copy, nullable) UIColor *shadowColor;
 /// An image for the shadow, tinted by its color when it is a template.
 @property (nonatomic, readwrite, strong, nullable) UIImage *shadowImage;
 /// The interface style the bar's contents use (`UIUserInterfaceStyle`).
-@property (nonatomic, readwrite, assign) NSInteger overrideUserInterfaceStyle API_AVAILABLE(ios(27.0)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos);
+@property (nonatomic, readwrite, assign) UIUserInterfaceStyle overrideUserInterfaceStyle API_AVAILABLE(ios(27.0)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos);
 @end
 
 /// The look of a bar button item in one control state.

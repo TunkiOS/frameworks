@@ -52,7 +52,7 @@ API_AVAILABLE(ios(13.4)) API_UNAVAILABLE(watchos, tvos) NS_SWIFT_UI_ACTOR
 /// the selector serves both classes.
 @interface UIPointerStyle (PointerEffects)
 /// A style that applies the effect, with the pointer in the shape or the preview's.
-+ (instancetype)styleWithEffect:(UIPointerEffect *)effect shape:(nullable UIPointerShape *)shape NS_SWIFT_NAME(_compatStyle(effect:shape:));
++ (instancetype)styleWithEffect:(UIPointerEffect *)effect shape:(nullable UIPointerShape *)shape NS_SWIFT_NAME(_compatStyle(effect:shape:)) API_AVAILABLE(ios(13.4), macCatalyst(13.4));
 @end
 
 /// What the pointer does to a view under it.

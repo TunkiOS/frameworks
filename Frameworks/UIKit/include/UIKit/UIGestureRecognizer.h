@@ -40,9 +40,9 @@ typedef NS_ENUM(NSInteger, UIGestureRecognizerState) {
 /// Whether the recognizer may go on at the same time as another one.
 - (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer shouldRecognizeSimultaneouslyWithGestureRecognizer:(UIGestureRecognizer *)otherGestureRecognizer;
 /// Whether the recognizer must wait for another one to fail.
-- (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer shouldRequireFailureOfGestureRecognizer:(UIGestureRecognizer *)otherGestureRecognizer;
+- (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer shouldRequireFailureOfGestureRecognizer:(UIGestureRecognizer *)otherGestureRecognizer API_AVAILABLE(ios(7.0), macCatalyst(13.1));
 /// Whether another recognizer must wait for this one to fail.
-- (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer shouldBeRequiredToFailByGestureRecognizer:(UIGestureRecognizer *)otherGestureRecognizer;
+- (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer shouldBeRequiredToFailByGestureRecognizer:(UIGestureRecognizer *)otherGestureRecognizer API_AVAILABLE(ios(7.0), macCatalyst(13.1));
 /// Whether the recognizer is to see a touch at all.
 - (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer shouldReceiveTouch:(UITouch *)touch;
 @optional
@@ -61,43 +61,43 @@ NS_SWIFT_UI_ACTOR
 @interface UIGestureRecognizer : NSObject
 
 /// Makes a recognizer with no target.
-- (instancetype)init NS_DESIGNATED_INITIALIZER;
+- (instancetype)init NS_DESIGNATED_INITIALIZER API_AVAILABLE(ios(3.2), macCatalyst(13.1));
 /// Makes a recognizer that sends `action` to `target` as the gesture
 /// progresses; the action takes the recognizer, or nothing.
-- (instancetype)initWithTarget:(nullable id)target action:(nullable SEL)action NS_DESIGNATED_INITIALIZER;
+- (instancetype)initWithTarget:(nullable id)target action:(nullable SEL)action NS_DESIGNATED_INITIALIZER API_AVAILABLE(ios(3.2), macCatalyst(13.1));
 /// Adds a target and action; the target is not retained, and adding the
 /// same pair twice does nothing.
-- (void)addTarget:(id)target action:(SEL)action;
+- (void)addTarget:(id)target action:(SEL)action API_AVAILABLE(ios(3.2), macCatalyst(13.1));
 /// Removes a target and action; a nil target matches every target, and a
 /// nil action every action of the target.
-- (void)removeTarget:(nullable id)target action:(nullable SEL)action;
+- (void)removeTarget:(nullable id)target action:(nullable SEL)action API_AVAILABLE(ios(3.2), macCatalyst(13.1));
 
 /// Makes a recognizer from an archive: whether it is enabled, how it treats
 /// the view's touches, and the touch and press types it takes.
-- (nullable instancetype)initWithCoder:(NSCoder *)coder;
+- (nullable instancetype)initWithCoder:(NSCoder *)coder API_AVAILABLE(ios(3.2), macCatalyst(13.1));
 
 /// The recognizer's state; subclasses set it through the declaration in
 /// the `UIGestureRecognizerProtected` category. A recognizer goes back to
 /// possible once its touches are over.
-@property (nonatomic, readonly) UIGestureRecognizerState state;
+@property (nonatomic, readonly) UIGestureRecognizerState state API_AVAILABLE(ios(3.2), macCatalyst(13.1));
 /// The object asked about the recognizer's decisions; not retained.
-@property (nullable, nonatomic, weak) id<UIGestureRecognizerDelegate> delegate;
+@property (nullable, nonatomic, weak) id<UIGestureRecognizerDelegate> delegate API_AVAILABLE(ios(3.2), macCatalyst(13.1));
 /// Whether the recognizer takes part; disabling one in progress cancels it,
 /// and one not yet begun fails.
-@property (nonatomic, getter=isEnabled) BOOL enabled;
+@property (nonatomic, getter=isEnabled) BOOL enabled API_AVAILABLE(ios(3.2), macCatalyst(13.1));
 /// The view the recognizer is attached to.
-@property (nullable, nonatomic, readonly) UIView *view;
+@property (nullable, nonatomic, readonly) UIView *view API_AVAILABLE(ios(3.2), macCatalyst(13.1));
 /// A label of the app's choosing.
-@property (nullable, nonatomic, copy) NSString *name;
+@property (nullable, nonatomic, copy) NSString *name API_AVAILABLE(ios(11.0), macCatalyst(13.1));
 /// Whether the view's touches are cancelled when the gesture is recognized;
 /// YES by default.
-@property (nonatomic) BOOL cancelsTouchesInView;
+@property (nonatomic) BOOL cancelsTouchesInView API_AVAILABLE(ios(3.2), macCatalyst(13.1));
 /// Whether the view is kept from seeing a touch's start until the
 /// recognizer has failed; NO by default.
-@property (nonatomic) BOOL delaysTouchesBegan;
+@property (nonatomic) BOOL delaysTouchesBegan API_AVAILABLE(ios(3.2), macCatalyst(13.1));
 /// Whether the view is kept from seeing a touch's end while the recognizer
 /// may still recognize; YES by default.
-@property (nonatomic) BOOL delaysTouchesEnded;
+@property (nonatomic) BOOL delaysTouchesEnded API_AVAILABLE(ios(3.2), macCatalyst(13.1));
 
 /// The kinds of touch the recognizer takes, as `UITouchType` numbers; all
 /// four by default. A touch of another kind does not reach it.
@@ -114,17 +114,17 @@ NS_SWIFT_UI_ACTOR
 @property (nonatomic, readonly) UIEventButtonMask buttonMask API_AVAILABLE(ios(13.4));
 
 /// The number of touches being tracked.
-@property (nonatomic, readonly) NSUInteger numberOfTouches;
+@property (nonatomic, readonly) NSUInteger numberOfTouches API_AVAILABLE(ios(3.2), macCatalyst(13.1));
 /// The middle of the tracked touches in a view's coordinates (the window's
 /// if nil); once none are left, the middle they last had.
-- (CGPoint)locationInView:(nullable UIView *)view;
+- (CGPoint)locationInView:(nullable UIView *)view API_AVAILABLE(ios(3.2), macCatalyst(13.1));
 /// One tracked touch's location in a view's coordinates (the window's if
 /// nil); the origin for an index past the last touch.
-- (CGPoint)locationOfTouch:(NSUInteger)touchIndex inView:(nullable UIView *)view;
+- (CGPoint)locationOfTouch:(NSUInteger)touchIndex inView:(nullable UIView *)view API_AVAILABLE(ios(3.2), macCatalyst(13.1));
 
 /// Makes this recognizer wait until the other one fails before it may
 /// recognize anything; if the other one is recognized, this one fails.
-- (void)requireGestureRecognizerToFail:(UIGestureRecognizer *)otherGestureRecognizer NS_SWIFT_NAME(require(toFail:));
+- (void)requireGestureRecognizerToFail:(UIGestureRecognizer *)otherGestureRecognizer NS_SWIFT_NAME(require(toFail:)) API_AVAILABLE(ios(3.2), macCatalyst(13.1));
 
 // MARK: For subclasses
 
@@ -139,10 +139,10 @@ NS_SWIFT_UI_ACTOR
 - (BOOL)canBePreventedByGestureRecognizer:(UIGestureRecognizer *)preventingGestureRecognizer;
 /// Whether this recognizer must wait for another to fail, the delegate's
 /// question for a subclass to answer; NO by default.
-- (BOOL)shouldRequireFailureOfGestureRecognizer:(UIGestureRecognizer *)otherGestureRecognizer;
+- (BOOL)shouldRequireFailureOfGestureRecognizer:(UIGestureRecognizer *)otherGestureRecognizer API_AVAILABLE(ios(7.0), macCatalyst(13.1));
 /// Whether another recognizer must wait for this one to fail, for a
 /// subclass to answer; NO by default.
-- (BOOL)shouldBeRequiredToFailByGestureRecognizer:(UIGestureRecognizer *)otherGestureRecognizer;
+- (BOOL)shouldBeRequiredToFailByGestureRecognizer:(UIGestureRecognizer *)otherGestureRecognizer API_AVAILABLE(ios(7.0), macCatalyst(13.1));
 /// Whether the recognizer is to see an event's new touches; YES by
 /// default. Asked before the delegate is.
 - (BOOL)shouldReceiveEvent:(UIEvent *)event API_AVAILABLE(ios(13.4), tvos(13.4)) API_UNAVAILABLE(watchos);

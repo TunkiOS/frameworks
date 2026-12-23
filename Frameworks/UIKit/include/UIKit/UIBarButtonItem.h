@@ -1,6 +1,7 @@
 #import <Foundation/Foundation.h>
 #import <CoreGraphics/CoreGraphics.h>
 #import <UIKit/UIBarItem.h>
+#import <UIKit/UIContextMenuConfiguration.h>
 
 @class UIImage, UIView, UIColor, UIFont, UIAction, UIMenu, UIMenuElement, UIBarButtonItemGroup;
 
@@ -140,7 +141,7 @@ NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(2.0)) API_UNAVAILABLE(watchos)
 /// A menu the item shows.
 @property (nonatomic, readwrite, copy, nullable) UIMenu *menu API_AVAILABLE(ios(14.0), tvos(17.0)) API_UNAVAILABLE(watchos);
 /// The order of the menu's elements (`UIContextMenuConfigurationElementOrder`).
-@property (nonatomic) NSInteger preferredMenuElementOrder API_AVAILABLE(ios(16.0), tvos(17.0)) API_UNAVAILABLE(watchos);
+@property (nonatomic) UIContextMenuConfigurationElementOrder preferredMenuElementOrder API_AVAILABLE(ios(16.0), tvos(17.0)) API_UNAVAILABLE(watchos);
 /// Whether choosing from the menu changes the item's selection.
 @property (nonatomic, readwrite, assign) BOOL changesSelectionAsPrimaryAction API_AVAILABLE(ios(15.0), tvos(17.0)) API_UNAVAILABLE(watchos);
 /// Whether the item shows as selected.
@@ -247,23 +248,24 @@ NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(9.0)) API_UNAVAILABLE(watchos)
 
 /// A count, a short text or a dot shown on a bar button item.
 NS_SWIFT_UI_ACTOR NS_REFINED_FOR_SWIFT
+API_AVAILABLE(ios(26.0), macCatalyst(26.0))
 @interface UIBarButtonItemBadge : NSObject <NSCopying>
 /// A badge showing a number.
-+ (instancetype)badgeWithCount:(NSUInteger)count NS_SWIFT_NAME(badgeWithCount(_:));
++ (instancetype)badgeWithCount:(NSUInteger)count NS_SWIFT_NAME(badgeWithCount(_:)) API_AVAILABLE(ios(26.0), macCatalyst(26.0));
 /// A badge showing a text.
-+ (instancetype)badgeWithString:(NSString *)stringValue NS_SWIFT_NAME(badgeWithString(_:));
++ (instancetype)badgeWithString:(NSString *)stringValue NS_SWIFT_NAME(badgeWithString(_:)) API_AVAILABLE(ios(26.0), macCatalyst(26.0));
 /// A badge that is a dot, with no text.
-+ (instancetype)indicatorBadge;
++ (instancetype)indicatorBadge API_AVAILABLE(ios(26.0), macCatalyst(26.0));
 /// A dot badge.
-- (instancetype)init NS_DESIGNATED_INITIALIZER;
+- (instancetype)init NS_DESIGNATED_INITIALIZER API_AVAILABLE(ios(26.0), macCatalyst(26.0));
 /// The text shown, nil for a dot.
-@property (nonatomic, readonly, copy, nullable) NSString *stringValue;
+@property (nonatomic, readonly, copy, nullable) NSString *stringValue API_AVAILABLE(ios(26.0), macCatalyst(26.0));
 /// The badge's fill, nil for the system's.
-@property (nonatomic, strong, nullable) UIColor *backgroundColor;
+@property (nonatomic, strong, nullable) UIColor *backgroundColor API_AVAILABLE(ios(26.0), macCatalyst(26.0));
 /// The text's color, nil for the system's.
-@property (nonatomic, strong, nullable) UIColor *foregroundColor;
+@property (nonatomic, strong, nullable) UIColor *foregroundColor API_AVAILABLE(ios(26.0), macCatalyst(26.0));
 /// The text's font, nil for the system's.
-@property (nonatomic, strong, nullable) UIFont *font;
+@property (nonatomic, strong, nullable) UIFont *font API_AVAILABLE(ios(26.0), macCatalyst(26.0));
 @end
 
 /// A badge on a bar button item.

@@ -3,11 +3,11 @@
 NS_ASSUME_NONNULL_BEGIN
 
 /// The kinds of document an attributed string is read from and written to.
-typedef NSString * NSAttributedStringDocumentType NS_TYPED_EXTENSIBLE_ENUM NS_SWIFT_NAME(NSAttributedString.DocumentType);
+typedef NSString * NSAttributedStringDocumentType NS_TYPED_EXTENSIBLE_ENUM NS_SWIFT_NAME(NSAttributedString.DocumentType) API_AVAILABLE(ios(7.0), macCatalyst(13.1));
 /// The keys of the attributes that describe a document.
-typedef NSString * NSAttributedStringDocumentAttributeKey NS_TYPED_EXTENSIBLE_ENUM NS_SWIFT_NAME(NSAttributedString.DocumentAttributeKey);
+typedef NSString * NSAttributedStringDocumentAttributeKey NS_TYPED_EXTENSIBLE_ENUM NS_SWIFT_NAME(NSAttributedString.DocumentAttributeKey) API_AVAILABLE(ios(7.0), macCatalyst(13.1));
 /// The keys of the options of reading a document.
-typedef NSString * NSAttributedStringDocumentReadingOptionKey NS_TYPED_EXTENSIBLE_ENUM NS_SWIFT_NAME(NSAttributedString.DocumentReadingOptionKey);
+typedef NSString * NSAttributedStringDocumentReadingOptionKey NS_TYPED_EXTENSIBLE_ENUM NS_SWIFT_NAME(NSAttributedString.DocumentReadingOptionKey) API_AVAILABLE(ios(6.0), macCatalyst(13.1));
 
 /// The kinds of effect text can be drawn with.
 typedef NSString * NSTextEffectStyle NS_TYPED_ENUM NS_SWIFT_NAME(NSAttributedString.TextEffectStyle) API_AVAILABLE(macos(10.10), ios(7.0), tvos(9.0), watchos(2.0), visionos(1.0));
@@ -15,17 +15,17 @@ typedef NSString * NSTextEffectStyle NS_TYPED_ENUM NS_SWIFT_NAME(NSAttributedStr
 FOUNDATION_EXPORT NSTextEffectStyle const NSTextEffectLetterpressStyle API_AVAILABLE(macos(10.10), ios(7.0), tvos(9.0), watchos(2.0), visionos(1.0));
 
 /// Plain text.
-FOUNDATION_EXPORT NSAttributedStringDocumentType const NSPlainTextDocumentType NS_SWIFT_NAME(plain);
+FOUNDATION_EXPORT NSAttributedStringDocumentType const NSPlainTextDocumentType NS_SWIFT_NAME(plain) API_AVAILABLE(ios(7.0), macCatalyst(13.1));
 /// The document's kind.
-FOUNDATION_EXPORT NSAttributedStringDocumentAttributeKey const NSDocumentTypeDocumentAttribute NS_SWIFT_NAME(documentType);
+FOUNDATION_EXPORT NSAttributedStringDocumentAttributeKey const NSDocumentTypeDocumentAttribute NS_SWIFT_NAME(documentType) API_AVAILABLE(ios(7.0), macCatalyst(13.1));
 /// The string encoding of plain text, as a number.
-FOUNDATION_EXPORT NSAttributedStringDocumentAttributeKey const NSCharacterEncodingDocumentAttribute NS_SWIFT_NAME(characterEncoding);
+FOUNDATION_EXPORT NSAttributedStringDocumentAttributeKey const NSCharacterEncodingDocumentAttribute NS_SWIFT_NAME(characterEncoding) API_AVAILABLE(ios(7.0), macCatalyst(13.1));
 /// The kind of document to read, instead of guessing it.
-FOUNDATION_EXPORT NSAttributedStringDocumentReadingOptionKey const NSDocumentTypeDocumentOption NS_SWIFT_NAME(documentType);
+FOUNDATION_EXPORT NSAttributedStringDocumentReadingOptionKey const NSDocumentTypeDocumentOption NS_SWIFT_NAME(documentType) API_AVAILABLE(ios(6.0), macCatalyst(13.1));
 /// The string encoding to read plain text in, as a number.
-FOUNDATION_EXPORT NSAttributedStringDocumentReadingOptionKey const NSCharacterEncodingDocumentOption NS_SWIFT_NAME(characterEncoding);
+FOUNDATION_EXPORT NSAttributedStringDocumentReadingOptionKey const NSCharacterEncodingDocumentOption NS_SWIFT_NAME(characterEncoding) API_AVAILABLE(ios(6.0), macCatalyst(13.1));
 /// The attributes given to plain text that is read.
-FOUNDATION_EXPORT NSAttributedStringDocumentReadingOptionKey const NSDefaultAttributesDocumentOption NS_SWIFT_NAME(defaultAttributes);
+FOUNDATION_EXPORT NSAttributedStringDocumentReadingOptionKey const NSDefaultAttributesDocumentOption NS_SWIFT_NAME(defaultAttributes) API_AVAILABLE(ios(6.0), macCatalyst(13.1));
 
 /// Reading and writing attributed strings as documents. Plain text is read and written; the archived attributed
 /// string type is also offered to item providers. Rich text, RTFD, HTML and web archives are not read or written

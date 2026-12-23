@@ -20,216 +20,212 @@ __attribute__((noreturn)) void UIKitDeclaredUnimplemented(id receiver, SEL selec
 NSAttributedStringKey const NSAdaptiveImageGlyphAttributeName = @"CTAdaptiveImageProvider";
 NSAttributedStringKey const NSAttachmentAttributeName = @"NSAttachment";
 NSAttributedStringKey const NSBackgroundColorAttributeName = @"NSBackgroundColor";
-NSString *const NSBackgroundColorDocumentAttribute = @"BackgroundColor";
+NSAttributedStringDocumentAttributeKey const NSBackgroundColorDocumentAttribute = @"BackgroundColor";
 NSAttributedStringKey const NSBaselineOffsetAttributeName = @"NSBaselineOffset";
-NSString *const NSCocoaVersionDocumentAttribute = @"CocoaRTFVersion";
-NSString *const NSDefaultAttributesDocumentAttribute = @"DefaultAttributes";
-NSString *const NSDefaultFontExcludedDocumentAttribute = @"NoDefaultFonts";
-NSString *const NSDefaultTabIntervalDocumentAttribute = @"DefaultTabInterval";
+NSAttributedStringDocumentAttributeKey const NSCocoaVersionDocumentAttribute = @"CocoaRTFVersion";
+NSAttributedStringDocumentAttributeKey const NSDefaultAttributesDocumentAttribute = @"DefaultAttributes";
+NSAttributedStringDocumentAttributeKey const NSDefaultFontExcludedDocumentAttribute = @"NoDefaultFonts";
+NSAttributedStringDocumentAttributeKey const NSDefaultTabIntervalDocumentAttribute = @"DefaultTabInterval";
 NSAttributedStringKey const NSExpansionAttributeName = @"NSExpansion";
 NSAttributedStringKey const NSFontAttributeName = @"NSFont";
 NSAttributedStringKey const NSForegroundColorAttributeName = @"NSColor";
-NSString *const NSHTMLTextDocumentType = @"NSHTML";
-NSString *const NSHyphenationFactorDocumentAttribute = @"HyphenationFactor";
+NSAttributedStringDocumentType const NSHTMLTextDocumentType = @"NSHTML";
+NSAttributedStringDocumentAttributeKey const NSHyphenationFactorDocumentAttribute = @"HyphenationFactor";
 NSAttributedStringKey const NSKernAttributeName = @"NSKern";
 NSAttributedStringKey const NSLigatureAttributeName = @"NSLigature";
 NSAttributedStringKey const NSLinkAttributeName = @"NSLink";
 NSAttributedStringKey const NSObliquenessAttributeName = @"NSObliqueness";
-NSString *const NSPaperMarginDocumentAttribute = @"PaperMargin";
-NSString *const NSPaperSizeDocumentAttribute = @"PaperSize";
+NSAttributedStringDocumentAttributeKey const NSPaperMarginDocumentAttribute = @"PaperMargin";
+NSAttributedStringDocumentAttributeKey const NSPaperSizeDocumentAttribute = @"PaperSize";
 NSAttributedStringKey const NSParagraphStyleAttributeName = @"NSParagraphStyle";
-NSString *const NSRTFDTextDocumentType = @"NSRTFD";
-NSString *const NSRTFTextDocumentType = @"NSRTF";
-NSString *const NSReadOnlyDocumentAttribute = @"ReadOnly";
+NSAttributedStringDocumentType const NSRTFDTextDocumentType = @"NSRTFD";
+NSAttributedStringDocumentType const NSRTFTextDocumentType = @"NSRTF";
+NSAttributedStringDocumentAttributeKey const NSReadOnlyDocumentAttribute = @"ReadOnly";
 NSAttributedStringKey const NSShadowAttributeName = @"NSShadow";
-NSString *const NSSourceTextScalingDocumentAttribute = @"SourceTextScaling";
-NSString *const NSSourceTextScalingDocumentOption = @"SourceTextScaling";
+NSAttributedStringDocumentAttributeKey const NSSourceTextScalingDocumentAttribute = @"SourceTextScaling";
+NSAttributedStringDocumentReadingOptionKey const NSSourceTextScalingDocumentOption = @"SourceTextScaling";
 NSAttributedStringKey const NSStrikethroughColorAttributeName = @"NSStrikethroughColor";
 NSAttributedStringKey const NSStrikethroughStyleAttributeName = @"NSStrikethrough";
 NSAttributedStringKey const NSStrokeColorAttributeName = @"NSStrokeColor";
 NSAttributedStringKey const NSStrokeWidthAttributeName = @"NSStrokeWidth";
-NSAttributedStringKey const NSTabColumnTerminatorsAttributeName = @"NSTabColumnTerminatorsAttributeName";
-NSString *const NSTargetTextScalingDocumentOption = @"TargetTextScaling";
+NSTextTabOptionKey const NSTabColumnTerminatorsAttributeName = @"NSTabColumnTerminatorsAttributeName";
+NSAttributedStringDocumentReadingOptionKey const NSTargetTextScalingDocumentOption = @"TargetTextScaling";
 NSAttributedStringKey const NSTextEffectAttributeName = @"NSTextEffect";
 NSAttributedStringKey const NSTextHighlightColorSchemeAttributeName = @"NSTextHighlightColorScheme";
-NSString *const NSTextHighlightColorSchemeBlue = @"NSTextHighlightColorSchemeBlue";
-NSString *const NSTextHighlightColorSchemeDefault = @"NSTextHighlightColorSchemeDefault";
-NSString *const NSTextHighlightColorSchemeMint = @"NSTextHighlightColorSchemeMint";
-NSString *const NSTextHighlightColorSchemeOrange = @"NSTextHighlightColorSchemeOrange";
-NSString *const NSTextHighlightColorSchemePink = @"NSTextHighlightColorSchemePink";
-NSString *const NSTextHighlightColorSchemePurple = @"NSTextHighlightColorSchemePurple";
+NSTextHighlightColorScheme const NSTextHighlightColorSchemeBlue = @"NSTextHighlightColorSchemeBlue";
+NSTextHighlightColorScheme const NSTextHighlightColorSchemeDefault = @"NSTextHighlightColorSchemeDefault";
+NSTextHighlightColorScheme const NSTextHighlightColorSchemeMint = @"NSTextHighlightColorSchemeMint";
+NSTextHighlightColorScheme const NSTextHighlightColorSchemeOrange = @"NSTextHighlightColorSchemeOrange";
+NSTextHighlightColorScheme const NSTextHighlightColorSchemePink = @"NSTextHighlightColorSchemePink";
+NSTextHighlightColorScheme const NSTextHighlightColorSchemePurple = @"NSTextHighlightColorSchemePurple";
 NSAttributedStringKey const NSTextHighlightStyleAttributeName = @"NSTextHighlightStyle";
-NSString *const NSTextHighlightStyleDefault = @"NSTextHighlightStyleDefault";
-NSString *const NSTextKit1ListMarkerFormatDocumentOption = @"TextKit1ListMarkerFormat";
-NSString *const NSTextLayoutSectionOrientation = @"NSTextLayoutSectionOrientation";
-NSString *const NSTextLayoutSectionRange = @"NSTextLayoutSectionRange";
-NSString *const NSTextLayoutSectionsAttribute = @"NSTextLayoutSectionsAttribute";
-NSString *const NSTextScalingDocumentAttribute = @"TextScaling";
+NSTextHighlightStyle const NSTextHighlightStyleDefault = @"NSTextHighlightStyleDefault";
+NSAttributedStringDocumentReadingOptionKey const NSTextKit1ListMarkerFormatDocumentOption = @"TextKit1ListMarkerFormat";
+NSTextLayoutSectionKey const NSTextLayoutSectionOrientation = @"NSTextLayoutSectionOrientation";
+NSTextLayoutSectionKey const NSTextLayoutSectionRange = @"NSTextLayoutSectionRange";
+NSAttributedStringDocumentAttributeKey const NSTextLayoutSectionsAttribute = @"NSTextLayoutSectionsAttribute";
+NSAttributedStringDocumentAttributeKey const NSTextScalingDocumentAttribute = @"TextScaling";
 NSString *const NSToolbarPrimarySidebarTrackingSeparatorItemIdentifier = @"NSToolbarPrimarySidebarTrackingSeparatorItem";
 NSString *const NSToolbarSupplementarySidebarTrackingSeparatorItemIdentifier = @"NSToolbarSupplementarySidebarTrackingSeparatorItem";
 NSAttributedStringKey const NSTrackingAttributeName = @"CTTracking";
 NSAttributedStringKey const NSUnderlineColorAttributeName = @"NSUnderlineColor";
 NSAttributedStringKey const NSUnderlineStyleAttributeName = @"NSUnderline";
-NSString *const NSUserActivityDocumentURLKey = @"NSUserActivityDocumentURL";
+NSString * const NSUserActivityDocumentURLKey = @"NSUserActivityDocumentURL";
 NSAttributedStringKey const NSVerticalGlyphFormAttributeName = @"CTVerticalForms";
-NSString *const NSViewModeDocumentAttribute = @"ViewMode";
-NSString *const NSViewSizeDocumentAttribute = @"ViewSize";
-NSString *const NSViewZoomDocumentAttribute = @"ViewZoom";
+NSAttributedStringDocumentAttributeKey const NSViewModeDocumentAttribute = @"ViewMode";
+NSAttributedStringDocumentAttributeKey const NSViewSizeDocumentAttribute = @"ViewSize";
+NSAttributedStringDocumentAttributeKey const NSViewZoomDocumentAttribute = @"ViewZoom";
 NSAttributedStringKey const NSWritingDirectionAttributeName = @"NSWritingDirection";
 NSAttributedStringKey const NSWritingToolsExclusionAttributeName = @"WTWritingToolsPreserved";
 NSNotificationName const UIAccessibilityAnnouncementDidFinishNotification = @"UIAccessibilityAnnouncementDidFinishNotification";
-NSString *const UIAccessibilityAnnouncementKeyStringValue = @"UIAccessibilityAnnouncementKeyStringValue";
-NSString *const UIAccessibilityAnnouncementKeyWasSuccessful = @"UIAccessibilityAnnouncementKeyWasSuccessful";
-NSString *const UIAccessibilityAssistiveTechnologyKey = @"UIAccessibilityAssistiveTechnologyKey";
+NSString * const UIAccessibilityAnnouncementKeyStringValue = @"UIAccessibilityAnnouncementKeyStringValue";
+NSString * const UIAccessibilityAnnouncementKeyWasSuccessful = @"UIAccessibilityAnnouncementKeyWasSuccessful";
+NSString * const UIAccessibilityAssistiveTechnologyKey = @"UIAccessibilityAssistiveTechnologyKey";
 NSNotificationName const UIAccessibilityAssistiveTouchStatusDidChangeNotification = @"UIAccessibilityAssistiveTouchStatusDidChangeNotification";
 NSNotificationName const UIAccessibilityBoldTextStatusDidChangeNotification = @"UIAccessibilityBoldTextStatusDidChangeNotification";
 NSNotificationName const UIAccessibilityButtonShapesEnabledStatusDidChangeNotification = @"UIAccessibilityButtonShapesEnabledStatusDidChangeNotification";
 NSNotificationName const UIAccessibilityClosedCaptioningStatusDidChangeNotification = @"UIAccessibilityClosedCaptioningChanged";
-NSString *const UIAccessibilityCustomActionCategoryEdit = @"UIAccessibilityCustomActionCategoryEdit";
+NSString * const UIAccessibilityCustomActionCategoryEdit = @"UIAccessibilityCustomActionCategoryEdit";
 NSNotificationName const UIAccessibilityDarkerSystemColorsStatusDidChangeNotification = @"UIAccessibilityDarkerSystemColorsStatusDidChangeNotification";
 NSNotificationName const UIAccessibilityElementFocusedNotification = @"UIAccessibilityElementFocusedNotification";
-NSString *const UIAccessibilityFocusedElementKey = @"UIAccessibilityFocusedElementKey";
+NSString * const UIAccessibilityFocusedElementKey = @"UIAccessibilityFocusedElementKey";
 NSNotificationName const UIAccessibilityGrayscaleStatusDidChangeNotification = @"UIAccessibilityGrayscaleStatusDidChangeNotification";
 NSNotificationName const UIAccessibilityGuidedAccessStatusDidChangeNotification = @"UIAccessibilityGuidedAccessStateChanged";
 NSNotificationName const UIAccessibilityHearingDevicePairedEarDidChangeNotification = @"UIAccessibilityHearingDevicePairedEarDidChangeNotification";
 NSNotificationName const UIAccessibilityInvertColorsStatusDidChangeNotification = @"UIAccessibilityInvertColorsChanged";
 NSNotificationName const UIAccessibilityMonoAudioStatusDidChangeNotification = @"UIAccessibilityMonoAudioStatusChanged";
-NSString *const UIAccessibilityNotificationSwitchControlIdentifier = @"UIAccessibilityNotificationSwitchControlIdentifier";
-NSString *const UIAccessibilityNotificationVoiceOverIdentifier = @"UIAccessibilityNotificationVoiceOverIdentifier";
+UIAccessibilityAssistiveTechnologyIdentifier const UIAccessibilityNotificationSwitchControlIdentifier = @"UIAccessibilityNotificationSwitchControlIdentifier";
+UIAccessibilityAssistiveTechnologyIdentifier const UIAccessibilityNotificationVoiceOverIdentifier = @"UIAccessibilityNotificationVoiceOverIdentifier";
 NSNotificationName const UIAccessibilityOnOffSwitchLabelsDidChangeNotification = @"UIAccessibilityOnOffSwitchLabelsDidChangeNotification";
 NSNotificationName const UIAccessibilityPrefersCrossFadeTransitionsStatusDidChangeNotification = @"UIAccessibilityPrefersCrossFadeTransitionsStatusDidChangeNotification";
-NSString *const UIAccessibilityPriorityDefault = @"UIAccessibilityPriorityDefault";
-NSString *const UIAccessibilityPriorityHigh = @"UIAccessibilityPriorityHigh";
-NSString *const UIAccessibilityPriorityLow = @"UIAccessibilityPriorityLow";
+UIAccessibilityPriority const UIAccessibilityPriorityDefault = @"UIAccessibilityPriorityDefault";
+UIAccessibilityPriority const UIAccessibilityPriorityHigh = @"UIAccessibilityPriorityHigh";
+UIAccessibilityPriority const UIAccessibilityPriorityLow = @"UIAccessibilityPriorityLow";
 NSNotificationName const UIAccessibilityReduceMotionStatusDidChangeNotification = @"UIAccessibilityReduceMotionStatusDidChangeNotification";
 NSNotificationName const UIAccessibilityReduceTransparencyStatusDidChangeNotification = @"UIAccessibilityReduceTransparencyStatusDidChangeNotification";
 NSNotificationName const UIAccessibilityShakeToUndoDidChangeNotification = @"UIAccessibilityShakeToUndoDidChangeNotification";
 NSNotificationName const UIAccessibilityShouldDifferentiateWithoutColorDidChangeNotification = @"UIAccessibilityShouldDifferentiateWithoutColorDidChangeNotification";
 NSNotificationName const UIAccessibilitySpeakScreenStatusDidChangeNotification = @"UIAccessibilitySpeakScreenStatusDidChangeNotification";
 NSNotificationName const UIAccessibilitySpeakSelectionStatusDidChangeNotification = @"UIAccessibilitySpeakSelectionStatusDidChangeNotification";
-NSString *const UIAccessibilitySpeechAttributeAnnouncementPriority = @"UIAccessibilitySpeechAttributeAnnouncementPriority";
-NSString *const UIAccessibilitySpeechAttributeIPANotation = @"UIAccessibilitySpeechAttributeIPANotation";
-NSString *const UIAccessibilitySpeechAttributeLanguage = @"UIAccessibilitySpeechAttributeLanguage";
-NSString *const UIAccessibilitySpeechAttributePitch = @"UIAccessibilitySpeechAttributePitch";
-NSString *const UIAccessibilitySpeechAttributePunctuation = @"UIAccessibilitySpeechAttributePunctuation";
-NSString *const UIAccessibilitySpeechAttributeQueueAnnouncement = @"UIAccessibilitySpeechAttributeQueueAnnouncement";
-NSString *const UIAccessibilitySpeechAttributeSpellOut = @"UIAccessibilitySpeechAttributeSpellOut";
+NSAttributedStringKey const UIAccessibilitySpeechAttributeAnnouncementPriority = @"UIAccessibilitySpeechAttributeAnnouncementPriority";
+NSAttributedStringKey const UIAccessibilitySpeechAttributeIPANotation = @"UIAccessibilitySpeechAttributeIPANotation";
+NSAttributedStringKey const UIAccessibilitySpeechAttributeLanguage = @"UIAccessibilitySpeechAttributeLanguage";
+NSAttributedStringKey const UIAccessibilitySpeechAttributePitch = @"UIAccessibilitySpeechAttributePitch";
+NSAttributedStringKey const UIAccessibilitySpeechAttributePunctuation = @"UIAccessibilitySpeechAttributePunctuation";
+NSAttributedStringKey const UIAccessibilitySpeechAttributeQueueAnnouncement = @"UIAccessibilitySpeechAttributeQueueAnnouncement";
+NSAttributedStringKey const UIAccessibilitySpeechAttributeSpellOut = @"UIAccessibilitySpeechAttributeSpellOut";
 NSNotificationName const UIAccessibilitySwitchControlStatusDidChangeNotification = @"UIAccessibilitySwitchControlStatusDidChangeNotification";
-NSString *const UIAccessibilityTextAttributeContext = @"UIAccessibilityTextAttributeContext";
-NSString *const UIAccessibilityTextAttributeCustom = @"UIAccessibilityTextAttributeCustom";
-NSString *const UIAccessibilityTextAttributeHeadingLevel = @"UIAccessibilityTextAttributeHeadingLevel";
-NSString *const UIAccessibilityTextualContextConsole = @"UIAccessibilityTextualContextConsole";
-NSString *const UIAccessibilityTextualContextFileSystem = @"UIAccessibilityTextualContextFileSystem";
-NSString *const UIAccessibilityTextualContextMessaging = @"UIAccessibilityTextualContextMessaging";
-NSString *const UIAccessibilityTextualContextNarrative = @"UIAccessibilityTextualContextNarrative";
-NSString *const UIAccessibilityTextualContextSourceCode = @"UIAccessibilityTextualContextSourceCode";
-NSString *const UIAccessibilityTextualContextSpreadsheet = @"UIAccessibilityTextualContextSpreadsheet";
-NSString *const UIAccessibilityTextualContextWordProcessing = @"UIAccessibilityTextualContextWordProcessing";
-NSString *const UIAccessibilityUnfocusedElementKey = @"UIAccessibilityUnfocusedElementKey";
+NSAttributedStringKey const UIAccessibilityTextAttributeContext = @"UIAccessibilityTextAttributeContext";
+NSAttributedStringKey const UIAccessibilityTextAttributeCustom = @"UIAccessibilityTextAttributeCustom";
+NSAttributedStringKey const UIAccessibilityTextAttributeHeadingLevel = @"UIAccessibilityTextAttributeHeadingLevel";
+UIAccessibilityTextualContext const UIAccessibilityTextualContextConsole = @"UIAccessibilityTextualContextConsole";
+UIAccessibilityTextualContext const UIAccessibilityTextualContextFileSystem = @"UIAccessibilityTextualContextFileSystem";
+UIAccessibilityTextualContext const UIAccessibilityTextualContextMessaging = @"UIAccessibilityTextualContextMessaging";
+UIAccessibilityTextualContext const UIAccessibilityTextualContextNarrative = @"UIAccessibilityTextualContextNarrative";
+UIAccessibilityTextualContext const UIAccessibilityTextualContextSourceCode = @"UIAccessibilityTextualContextSourceCode";
+UIAccessibilityTextualContext const UIAccessibilityTextualContextSpreadsheet = @"UIAccessibilityTextualContextSpreadsheet";
+UIAccessibilityTextualContext const UIAccessibilityTextualContextWordProcessing = @"UIAccessibilityTextualContextWordProcessing";
+NSString * const UIAccessibilityUnfocusedElementKey = @"UIAccessibilityUnfocusedElementKey";
 NSNotificationName const UIAccessibilityVideoAutoplayStatusDidChangeNotification = @"UIAccessibilityVideoAutoplayStatusDidChangeNotification";
-NSString *const UIAccessibilityVoiceOverStatusChanged = @"UIAccessibilityVoiceOverTouchStatusChanged";
+NSString * const UIAccessibilityVoiceOverStatusChanged = @"UIAccessibilityVoiceOverTouchStatusChanged";
 NSNotificationName const UIAccessibilityVoiceOverStatusDidChangeNotification = @"UIAccessibilityVoiceOverTouchStatusChanged";
-NSString *const UIActionNewFromPasteboard = @"com.apple.action.newFromPasteboard";
-NSString *const UIActionPaste = @"com.apple.action.paste";
-NSString *const UIActionPasteAndGo = @"com.apple.action.pasteAndGo";
-NSString *const UIActionPasteAndMatchStyle = @"com.apple.action.pasteAndMatchStyle";
-NSString *const UIActionPasteAndSearch = @"com.apple.action.pasteAndSearch";
-NSString *const UIActivityItemsConfigurationInteractionCopy = @"copy";
-NSString *const UIActivityItemsConfigurationInteractionShare = @"share";
-NSString *const UIActivityItemsConfigurationMetadataKeyCollaborationModeRestrictions = @"collaborationModeRestrictions";
-NSString *const UIActivityItemsConfigurationMetadataKeyLinkPresentationMetadata = @"linkPresentationMetadata";
-NSString *const UIActivityItemsConfigurationMetadataKeyMessageBody = @"messageBody";
-NSString *const UIActivityItemsConfigurationMetadataKeyShareRecipients = @"shareRecipients";
-NSString *const UIActivityItemsConfigurationMetadataKeyTitle = @"title";
-NSString *const UIActivityItemsConfigurationPreviewIntentFullSize = @"fullSize";
-NSString *const UIActivityItemsConfigurationPreviewIntentThumbnail = @"thumbnail";
-NSString *const UIActivityTypeAddToHomeScreen = @"com.apple.UIKit.activity.AddToHomeScreen";
-NSString *const UIActivityTypeAddToReadingList = @"com.apple.UIKit.activity.AddToReadingList";
-NSString *const UIActivityTypeAirDrop = @"com.apple.UIKit.activity.AirDrop";
-NSString *const UIActivityTypeAssignToContact = @"com.apple.UIKit.activity.AssignToContact";
-NSString *const UIActivityTypeCollaborationCopyLink = @"com.apple.UIKit.activity.CollaborationCopyLink";
-NSString *const UIActivityTypeCollaborationInviteWithLink = @"com.apple.UIKit.activity.CollaborationInviteWithLink";
-NSString *const UIActivityTypeCopyToPasteboard = @"com.apple.UIKit.activity.CopyToPasteboard";
-NSString *const UIActivityTypeMail = @"com.apple.UIKit.activity.Mail";
-NSString *const UIActivityTypeMarkupAsPDF = @"com.apple.UIKit.activity.MarkupAsPDF";
-NSString *const UIActivityTypeMessage = @"com.apple.UIKit.activity.Message";
-NSString *const UIActivityTypeOpenInIBooks = @"com.apple.UIKit.activity.OpenInIBooks";
-NSString *const UIActivityTypePostToFacebook = @"com.apple.UIKit.activity.PostToFacebook";
-NSString *const UIActivityTypePostToFlickr = @"com.apple.UIKit.activity.PostToFlickr";
-NSString *const UIActivityTypePostToTencentWeibo = @"com.apple.UIKit.activity.TencentWeibo";
-NSString *const UIActivityTypePostToTwitter = @"com.apple.UIKit.activity.PostToTwitter";
-NSString *const UIActivityTypePostToVimeo = @"com.apple.UIKit.activity.PostToVimeo";
-NSString *const UIActivityTypePostToWeibo = @"com.apple.UIKit.activity.PostToWeibo";
-NSString *const UIActivityTypePrint = @"com.apple.UIKit.activity.Print";
-NSString *const UIActivityTypeSaveToCameraRoll = @"com.apple.UIKit.activity.SaveToCameraRoll";
-NSString *const UIActivityTypeSharePlay = @"com.apple.UIKit.activity.SharePlay";
+UIActionIdentifier const UIActionNewFromPasteboard = @"com.apple.action.newFromPasteboard";
+UIActionIdentifier const UIActionPaste = @"com.apple.action.paste";
+UIActionIdentifier const UIActionPasteAndGo = @"com.apple.action.pasteAndGo";
+UIActionIdentifier const UIActionPasteAndMatchStyle = @"com.apple.action.pasteAndMatchStyle";
+UIActionIdentifier const UIActionPasteAndSearch = @"com.apple.action.pasteAndSearch";
+UIActivityItemsConfigurationInteraction const UIActivityItemsConfigurationInteractionCopy = @"copy";
+UIActivityItemsConfigurationInteraction const UIActivityItemsConfigurationInteractionShare = @"share";
+UIActivityItemsConfigurationMetadataKey const UIActivityItemsConfigurationMetadataKeyCollaborationModeRestrictions = @"collaborationModeRestrictions";
+UIActivityItemsConfigurationMetadataKey const UIActivityItemsConfigurationMetadataKeyLinkPresentationMetadata = @"linkPresentationMetadata";
+UIActivityItemsConfigurationMetadataKey const UIActivityItemsConfigurationMetadataKeyMessageBody = @"messageBody";
+UIActivityItemsConfigurationMetadataKey const UIActivityItemsConfigurationMetadataKeyShareRecipients = @"shareRecipients";
+UIActivityItemsConfigurationMetadataKey const UIActivityItemsConfigurationMetadataKeyTitle = @"title";
+UIActivityItemsConfigurationPreviewIntent const UIActivityItemsConfigurationPreviewIntentFullSize = @"fullSize";
+UIActivityItemsConfigurationPreviewIntent const UIActivityItemsConfigurationPreviewIntentThumbnail = @"thumbnail";
+UIActivityType const UIActivityTypeAddToHomeScreen = @"com.apple.UIKit.activity.AddToHomeScreen";
+UIActivityType const UIActivityTypeAddToReadingList = @"com.apple.UIKit.activity.AddToReadingList";
+UIActivityType const UIActivityTypeAirDrop = @"com.apple.UIKit.activity.AirDrop";
+UIActivityType const UIActivityTypeAssignToContact = @"com.apple.UIKit.activity.AssignToContact";
+UIActivityType const UIActivityTypeCollaborationCopyLink = @"com.apple.UIKit.activity.CollaborationCopyLink";
+UIActivityType const UIActivityTypeCollaborationInviteWithLink = @"com.apple.UIKit.activity.CollaborationInviteWithLink";
+UIActivityType const UIActivityTypeCopyToPasteboard = @"com.apple.UIKit.activity.CopyToPasteboard";
+UIActivityType const UIActivityTypeMail = @"com.apple.UIKit.activity.Mail";
+UIActivityType const UIActivityTypeMarkupAsPDF = @"com.apple.UIKit.activity.MarkupAsPDF";
+UIActivityType const UIActivityTypeMessage = @"com.apple.UIKit.activity.Message";
+UIActivityType const UIActivityTypeOpenInIBooks = @"com.apple.UIKit.activity.OpenInIBooks";
+UIActivityType const UIActivityTypePostToFacebook = @"com.apple.UIKit.activity.PostToFacebook";
+UIActivityType const UIActivityTypePostToFlickr = @"com.apple.UIKit.activity.PostToFlickr";
+UIActivityType const UIActivityTypePostToTencentWeibo = @"com.apple.UIKit.activity.TencentWeibo";
+UIActivityType const UIActivityTypePostToTwitter = @"com.apple.UIKit.activity.PostToTwitter";
+UIActivityType const UIActivityTypePostToVimeo = @"com.apple.UIKit.activity.PostToVimeo";
+UIActivityType const UIActivityTypePostToWeibo = @"com.apple.UIKit.activity.PostToWeibo";
+UIActivityType const UIActivityTypePrint = @"com.apple.UIKit.activity.Print";
+UIActivityType const UIActivityTypeSaveToCameraRoll = @"com.apple.UIKit.activity.SaveToCameraRoll";
+UIActivityType const UIActivityTypeSharePlay = @"com.apple.UIKit.activity.SharePlay";
 NSNotificationName const UIApplicationBackgroundRefreshStatusDidChangeNotification = @"UIApplicationBackgroundRefreshStatusDidChangeNotification";
 NSNotificationName const UIApplicationDidChangeStatusBarFrameNotification = @"UIApplicationDidChangeStatusBarFrameNotification";
 NSNotificationName const UIApplicationDidChangeStatusBarOrientationNotification = @"UIApplicationDidChangeStatusBarOrientationNotification";
-NSString *const UIApplicationInvalidInterfaceOrientationException = @"UIApplicationInvalidInterfaceOrientation";
-NSString *const UIApplicationKeyboardExtensionPointIdentifier = @"com.apple.keyboard-service";
-NSString *const UIApplicationLaunchOptionsAnnotationKey = @"UIApplicationLaunchOptionsAnnotationKey";
-NSString *const UIApplicationLaunchOptionsBluetoothCentralsKey = @"UIApplicationLaunchOptionsBluetoothCentralsKey";
-NSString *const UIApplicationLaunchOptionsBluetoothPeripheralsKey = @"UIApplicationLaunchOptionsBluetoothPeripheralsKey";
-NSString *const UIApplicationLaunchOptionsCloudKitShareMetadataKey = @"UIApplicationLaunchOptionsCloudKitShareMetadataKey";
-NSString *const UIApplicationLaunchOptionsEventAttributionKey = @"UIApplicationLaunchOptionsEventAttributionKey";
-NSString *const UIApplicationLaunchOptionsLocalNotificationKey = @"UIApplicationLaunchOptionsLocalNotificationKey";
-NSString *const UIApplicationLaunchOptionsLocationKey = @"UIApplicationLaunchOptionsLocationKey";
-NSString *const UIApplicationLaunchOptionsNewsstandDownloadsKey = @"UIApplicationLaunchOptionsNewsstandDownloadsKey";
-NSString *const UIApplicationLaunchOptionsRemoteNotificationKey = @"UIApplicationLaunchOptionsRemoteNotificationKey";
-NSString *const UIApplicationLaunchOptionsShortcutItemKey = @"UIApplicationLaunchOptionsShortcutItemKey";
-NSString *const UIApplicationLaunchOptionsSourceApplicationKey = @"UIApplicationLaunchOptionsSourceApplicationKey";
-NSString *const UIApplicationLaunchOptionsURLKey = @"UIApplicationLaunchOptionsURLKey";
-NSString *const UIApplicationLaunchOptionsUserActivityDictionaryKey = @"UIApplicationLaunchOptionsUserActivityDictionaryKey";
-NSString *const UIApplicationLaunchOptionsUserActivityTypeKey = @"UIApplicationLaunchOptionsUserActivityTypeKey";
-NSString *const UIApplicationOpenDefaultApplicationsSettingsURLString = @"app-settings:default-applications";
-NSString *const UIApplicationOpenExternalURLOptionsEventAttributionKey = @"UIApplicationOpenExternalURLOptionsEventAttributionKey";
-NSString *const UIApplicationOpenNotificationSettingsURLString = @"app-settings:notifications";
-NSString *const UIApplicationOpenSettingsURLString = @"app-settings:";
-NSString *const UIApplicationOpenURLOptionUniversalLinksOnly = @"UIApplicationOpenURLOptionUniversalLinksOnly";
-NSString *const UIApplicationProtectedDataDidBecomeAvailable = @"UIApplicationProtectedDataDidBecomeAvailable";
-NSString *const UIApplicationProtectedDataWillBecomeUnavailable = @"UIApplicationProtectedDataWillBecomeUnavailable";
+NSExceptionName const UIApplicationInvalidInterfaceOrientationException = @"UIApplicationInvalidInterfaceOrientation";
+UIApplicationExtensionPointIdentifier const UIApplicationKeyboardExtensionPointIdentifier = @"com.apple.keyboard-service";
+UIApplicationLaunchOptionsKey const UIApplicationLaunchOptionsAnnotationKey = @"UIApplicationLaunchOptionsAnnotationKey";
+UIApplicationLaunchOptionsKey const UIApplicationLaunchOptionsBluetoothCentralsKey = @"UIApplicationLaunchOptionsBluetoothCentralsKey";
+UIApplicationLaunchOptionsKey const UIApplicationLaunchOptionsBluetoothPeripheralsKey = @"UIApplicationLaunchOptionsBluetoothPeripheralsKey";
+UIApplicationLaunchOptionsKey const UIApplicationLaunchOptionsCloudKitShareMetadataKey = @"UIApplicationLaunchOptionsCloudKitShareMetadataKey";
+UIApplicationLaunchOptionsKey const UIApplicationLaunchOptionsEventAttributionKey = @"UIApplicationLaunchOptionsEventAttributionKey";
+UIApplicationLaunchOptionsKey const UIApplicationLaunchOptionsLocalNotificationKey = @"UIApplicationLaunchOptionsLocalNotificationKey";
+UIApplicationLaunchOptionsKey const UIApplicationLaunchOptionsLocationKey = @"UIApplicationLaunchOptionsLocationKey";
+UIApplicationLaunchOptionsKey const UIApplicationLaunchOptionsNewsstandDownloadsKey = @"UIApplicationLaunchOptionsNewsstandDownloadsKey";
+UIApplicationLaunchOptionsKey const UIApplicationLaunchOptionsRemoteNotificationKey = @"UIApplicationLaunchOptionsRemoteNotificationKey";
+UIApplicationLaunchOptionsKey const UIApplicationLaunchOptionsShortcutItemKey = @"UIApplicationLaunchOptionsShortcutItemKey";
+UIApplicationLaunchOptionsKey const UIApplicationLaunchOptionsSourceApplicationKey = @"UIApplicationLaunchOptionsSourceApplicationKey";
+UIApplicationLaunchOptionsKey const UIApplicationLaunchOptionsURLKey = @"UIApplicationLaunchOptionsURLKey";
+UIApplicationLaunchOptionsKey const UIApplicationLaunchOptionsUserActivityDictionaryKey = @"UIApplicationLaunchOptionsUserActivityDictionaryKey";
+UIApplicationLaunchOptionsKey const UIApplicationLaunchOptionsUserActivityTypeKey = @"UIApplicationLaunchOptionsUserActivityTypeKey";
+NSString * const UIApplicationOpenDefaultApplicationsSettingsURLString = @"app-settings:default-applications";
+UIApplicationOpenExternalURLOptionsKey const UIApplicationOpenExternalURLOptionsEventAttributionKey = @"UIApplicationOpenExternalURLOptionsEventAttributionKey";
+NSString * const UIApplicationOpenNotificationSettingsURLString = @"app-settings:notifications";
+NSString * const UIApplicationOpenSettingsURLString = @"app-settings:";
+UIApplicationOpenExternalURLOptionsKey const UIApplicationOpenURLOptionUniversalLinksOnly = @"UIApplicationOpenURLOptionUniversalLinksOnly";
+NSNotificationName const UIApplicationProtectedDataDidBecomeAvailable = @"UIApplicationProtectedDataDidBecomeAvailable";
+NSNotificationName const UIApplicationProtectedDataWillBecomeUnavailable = @"UIApplicationProtectedDataWillBecomeUnavailable";
 NSNotificationName const UIApplicationSignificantTimeChangeNotification = @"UIApplicationSignificantTimeChangeNotification";
-NSString *const UIApplicationStateRestorationBundleVersionKey = @"UIApplicationStateRestorationBundleVersion";
-NSString *const UIApplicationStateRestorationSystemVersionKey = @"UIApplicationStateRestorationSystemVersion";
-NSString *const UIApplicationStateRestorationTimestampKey = @"UIApplicationStateRestorationTimestamp";
-NSString *const UIApplicationStateRestorationUserInterfaceIdiomKey = @"UIApplicationStateRestorationUserInterfaceIdiom";
-NSString *const UIApplicationStatusBarFrameUserInfoKey = @"UIApplicationStatusBarFrameUserInfoKey";
-NSString *const UIApplicationStatusBarOrientationUserInfoKey = @"UIApplicationStatusBarOrientationUserInfoKey";
+NSString * const UIApplicationStatusBarFrameUserInfoKey = @"UIApplicationStatusBarFrameUserInfoKey";
+NSString * const UIApplicationStatusBarOrientationUserInfoKey = @"UIApplicationStatusBarOrientationUserInfoKey";
 NSNotificationName const UIApplicationSystemPrefersReducedResourceUsageDidChangeNotification = @"UIApplicationSystemPrefersReducedResourceUsageDidChangeNotification";
 NSNotificationName const UIApplicationUserDidTakeScreenshotNotification = @"UIApplicationUserDidTakeScreenshotNotification";
 NSNotificationName const UIApplicationWillChangeStatusBarFrameNotification = @"UIApplicationWillChangeStatusBarFrameNotification";
 NSNotificationName const UIApplicationWillChangeStatusBarOrientationNotification = @"UIApplicationWillChangeStatusBarOrientationNotification";
 const CGFloat UICellAccessoryStandardDimension = -CGFLOAT_MAX;
 NSNotificationName const UIContentSizeCategoryDidChangeNotification = @"UIContentSizeCategoryDidChangeNotification";
-NSString *const UIContentSizeCategoryNewValueKey = @"UIContentSizeCategoryNewValueKey";
+NSString * const UIContentSizeCategoryNewValueKey = @"UIContentSizeCategoryNewValueKey";
 NSNotificationName const UIDocumentDidMoveToWritableLocationNotification = @"UIDocumentDidMoveToWritableLocationNotification";
-NSString *const UIDocumentDidMoveToWritableLocationOldURLKey = @"UIDocumentDidMoveToWritableLocationOldURLKey";
+NSString * const UIDocumentDidMoveToWritableLocationOldURLKey = @"UIDocumentDidMoveToWritableLocationOldURLKey";
 NSNotificationName const UIDocumentStateChangedNotification = @"UIDocumentStateChangedNotification";
 NSNotificationName const UIFocusDidUpdateNotification = @"UIFocusDidUpdateNotification";
 NSNotificationName const UIFocusMovementDidFailNotification = @"UIFocusMovementDidFailNotification";
-NSString *const UIFocusUpdateAnimationCoordinatorKey = @"UIFocusUpdateAnimationCoordinatorKey";
-NSString *const UIFocusUpdateContextKey = @"UIFocusUpdateContextKey";
-NSString *const UIFontDescriptorCascadeListAttribute = @"NSCTFontCascadeListAttribute";
-NSString *const UIFontDescriptorCharacterSetAttribute = @"NSCTFontCharacterSetAttribute";
-NSString *const UIFontDescriptorFaceAttribute = @"NSFontFaceAttribute";
-NSString *const UIFontDescriptorFamilyAttribute = @"NSFontFamilyAttribute";
-NSString *const UIFontDescriptorFeatureSettingsAttribute = @"NSCTFontFeatureSettingsAttribute";
-NSString *const UIFontDescriptorFixedAdvanceAttribute = @"NSCTFontFixedAdvanceAttribute";
-NSString *const UIFontDescriptorMatrixAttribute = @"NSFontMatrixAttribute";
-NSString *const UIFontDescriptorNameAttribute = @"NSFontNameAttribute";
-NSString *const UIFontDescriptorSizeAttribute = @"NSFontSizeAttribute";
-NSString *const UIFontDescriptorSystemDesignDefault = @"NSCTFontUIFontDesignDefault";
-NSString *const UIFontDescriptorSystemDesignMonospaced = @"NSCTFontUIFontDesignMonospaced";
-NSString *const UIFontDescriptorSystemDesignRounded = @"NSCTFontUIFontDesignRounded";
-NSString *const UIFontDescriptorSystemDesignSerif = @"NSCTFontUIFontDesignSerif";
-NSString *const UIFontDescriptorTextStyleAttribute = @"NSCTFontUIUsageAttribute";
-NSString *const UIFontDescriptorTraitsAttribute = @"NSCTFontTraitsAttribute";
-NSString *const UIFontDescriptorVisibleNameAttribute = @"NSFontVisibleNameAttribute";
-NSString *const UIFontFeatureSelectorIdentifierKey = @"CTFeatureSelectorIdentifier";
-NSString *const UIFontFeatureTypeIdentifierKey = @"CTFeatureTypeIdentifier";
-NSString *const UIFontSlantTrait = @"NSCTFontSlantTrait";
-NSString *const UIFontSymbolicTrait = @"NSCTFontSymbolicTrait";
+NSString * const UIFocusUpdateAnimationCoordinatorKey = @"UIFocusUpdateAnimationCoordinatorKey";
+NSString * const UIFocusUpdateContextKey = @"UIFocusUpdateContextKey";
+UIFontDescriptorAttributeName const UIFontDescriptorCascadeListAttribute = @"NSCTFontCascadeListAttribute";
+UIFontDescriptorAttributeName const UIFontDescriptorCharacterSetAttribute = @"NSCTFontCharacterSetAttribute";
+UIFontDescriptorAttributeName const UIFontDescriptorFaceAttribute = @"NSFontFaceAttribute";
+UIFontDescriptorAttributeName const UIFontDescriptorFamilyAttribute = @"NSFontFamilyAttribute";
+UIFontDescriptorAttributeName const UIFontDescriptorFeatureSettingsAttribute = @"NSCTFontFeatureSettingsAttribute";
+UIFontDescriptorAttributeName const UIFontDescriptorFixedAdvanceAttribute = @"NSCTFontFixedAdvanceAttribute";
+UIFontDescriptorAttributeName const UIFontDescriptorMatrixAttribute = @"NSFontMatrixAttribute";
+UIFontDescriptorAttributeName const UIFontDescriptorNameAttribute = @"NSFontNameAttribute";
+UIFontDescriptorAttributeName const UIFontDescriptorSizeAttribute = @"NSFontSizeAttribute";
+UIFontDescriptorSystemDesign const UIFontDescriptorSystemDesignDefault = @"NSCTFontUIFontDesignDefault";
+UIFontDescriptorSystemDesign const UIFontDescriptorSystemDesignMonospaced = @"NSCTFontUIFontDesignMonospaced";
+UIFontDescriptorSystemDesign const UIFontDescriptorSystemDesignRounded = @"NSCTFontUIFontDesignRounded";
+UIFontDescriptorSystemDesign const UIFontDescriptorSystemDesignSerif = @"NSCTFontUIFontDesignSerif";
+UIFontDescriptorAttributeName const UIFontDescriptorTextStyleAttribute = @"NSCTFontUIUsageAttribute";
+UIFontDescriptorAttributeName const UIFontDescriptorTraitsAttribute = @"NSCTFontTraitsAttribute";
+UIFontDescriptorAttributeName const UIFontDescriptorVisibleNameAttribute = @"NSFontVisibleNameAttribute";
+UIFontDescriptorFeatureKey const UIFontFeatureSelectorIdentifierKey = @"CTFeatureSelectorIdentifier";
+UIFontDescriptorFeatureKey const UIFontFeatureTypeIdentifierKey = @"CTFeatureTypeIdentifier";
+UIFontDescriptorTraitKey const UIFontSlantTrait = @"NSCTFontSlantTrait";
+UIFontDescriptorTraitKey const UIFontSymbolicTrait = @"NSCTFontSymbolicTrait";
 const UIFontWeight UIFontWeightBlack = 0.6200000047683716;
 const UIFontWeight UIFontWeightBold = 0.4000000059604645;
 const UIFontWeight UIFontWeightHeavy = 0.5600000023841858;
@@ -238,57 +234,57 @@ const UIFontWeight UIFontWeightMedium = 0.23000000417232513;
 const UIFontWeight UIFontWeightRegular = 0.0;
 const UIFontWeight UIFontWeightSemibold = 0.30000001192092896;
 const UIFontWeight UIFontWeightThin = -0.6000000238418579;
-NSString *const UIFontWeightTrait = @"NSCTFontWeightTrait";
+UIFontDescriptorTraitKey const UIFontWeightTrait = @"NSCTFontWeightTrait";
 const UIFontWeight UIFontWeightUltraLight = -0.800000011920929;
-const CGFloat UIFontWidthCompressed = -0.30000001192092896;
-const CGFloat UIFontWidthCondensed = -0.20000000298023224;
-const CGFloat UIFontWidthExpanded = 0.20000000298023224;
-const CGFloat UIFontWidthStandard = 0.0;
-NSString *const UIFontWidthTrait = @"NSCTFontProportionTrait";
-NSString *const UIGuidedAccessErrorDomain = @"UIGuidedAccessErrorDomain";
-NSString *const UIImagePickerControllerCropRect = @"UIImagePickerControllerCropRect";
-NSString *const UIImagePickerControllerEditedImage = @"UIImagePickerControllerEditedImage";
-NSString *const UIImagePickerControllerImageURL = @"UIImagePickerControllerImageURL";
-NSString *const UIImagePickerControllerLivePhoto = @"UIImagePickerControllerLivePhoto";
-NSString *const UIImagePickerControllerMediaMetadata = @"UIImagePickerControllerMediaMetadata";
-NSString *const UIImagePickerControllerMediaType = @"UIImagePickerControllerMediaType";
-NSString *const UIImagePickerControllerMediaURL = @"UIImagePickerControllerMediaURL";
-NSString *const UIImagePickerControllerOriginalImage = @"UIImagePickerControllerOriginalImage";
-NSString *const UIImagePickerControllerPHAsset = @"UIImagePickerControllerPHAsset";
-NSString *const UIImagePickerControllerReferenceURL = @"UIImagePickerControllerReferenceURL";
-NSString *const UIKeyInputDelete = @"";
-NSString *const UIKeyInputDownArrow = @"UIKeyInputDownArrow";
-NSString *const UIKeyInputEnd = @"UIKeyInputEnd";
-NSString *const UIKeyInputEscape = @"UIKeyInputEscape";
-NSString *const UIKeyInputF1 = @"UIKeyInputF1";
-NSString *const UIKeyInputF10 = @"UIKeyInputF10";
-NSString *const UIKeyInputF11 = @"UIKeyInputF11";
-NSString *const UIKeyInputF12 = @"UIKeyInputF12";
-NSString *const UIKeyInputF2 = @"UIKeyInputF2";
-NSString *const UIKeyInputF3 = @"UIKeyInputF3";
-NSString *const UIKeyInputF4 = @"UIKeyInputF4";
-NSString *const UIKeyInputF5 = @"UIKeyInputF5";
-NSString *const UIKeyInputF6 = @"UIKeyInputF6";
-NSString *const UIKeyInputF7 = @"UIKeyInputF7";
-NSString *const UIKeyInputF8 = @"UIKeyInputF8";
-NSString *const UIKeyInputF9 = @"UIKeyInputF9";
-NSString *const UIKeyInputHome = @"UIKeyInputHome";
-NSString *const UIKeyInputLeftArrow = @"UIKeyInputLeftArrow";
-NSString *const UIKeyInputPageDown = @"UIKeyInputPageDown";
-NSString *const UIKeyInputPageUp = @"UIKeyInputPageUp";
-NSString *const UIKeyInputRightArrow = @"UIKeyInputRightArrow";
-NSString *const UIKeyInputUpArrow = @"UIKeyInputUpArrow";
-NSString *const UIKeyboardAnimationCurveUserInfoKey = @"UIKeyboardAnimationCurveUserInfoKey";
-NSString *const UIKeyboardAnimationDurationUserInfoKey = @"UIKeyboardAnimationDurationUserInfoKey";
-NSString *const UIKeyboardBoundsUserInfoKey = @"UIKeyboardBoundsUserInfoKey";
-NSString *const UIKeyboardCenterBeginUserInfoKey = @"UIKeyboardCenterBeginUserInfoKey";
-NSString *const UIKeyboardCenterEndUserInfoKey = @"UIKeyboardCenterEndUserInfoKey";
+const UIFontWidth UIFontWidthCompressed = -0.30000001192092896;
+const UIFontWidth UIFontWidthCondensed = -0.20000000298023224;
+const UIFontWidth UIFontWidthExpanded = 0.20000000298023224;
+const UIFontWidth UIFontWidthStandard = 0.0;
+UIFontDescriptorTraitKey const UIFontWidthTrait = @"NSCTFontProportionTrait";
+NSErrorDomain const UIGuidedAccessErrorDomain = @"UIGuidedAccessErrorDomain";
+UIImagePickerControllerInfoKey const UIImagePickerControllerCropRect = @"UIImagePickerControllerCropRect";
+UIImagePickerControllerInfoKey const UIImagePickerControllerEditedImage = @"UIImagePickerControllerEditedImage";
+UIImagePickerControllerInfoKey const UIImagePickerControllerImageURL = @"UIImagePickerControllerImageURL";
+UIImagePickerControllerInfoKey const UIImagePickerControllerLivePhoto = @"UIImagePickerControllerLivePhoto";
+UIImagePickerControllerInfoKey const UIImagePickerControllerMediaMetadata = @"UIImagePickerControllerMediaMetadata";
+UIImagePickerControllerInfoKey const UIImagePickerControllerMediaType = @"UIImagePickerControllerMediaType";
+UIImagePickerControllerInfoKey const UIImagePickerControllerMediaURL = @"UIImagePickerControllerMediaURL";
+UIImagePickerControllerInfoKey const UIImagePickerControllerOriginalImage = @"UIImagePickerControllerOriginalImage";
+UIImagePickerControllerInfoKey const UIImagePickerControllerPHAsset = @"UIImagePickerControllerPHAsset";
+UIImagePickerControllerInfoKey const UIImagePickerControllerReferenceURL = @"UIImagePickerControllerReferenceURL";
+NSString * const UIKeyInputDelete = @"";
+NSString * const UIKeyInputDownArrow = @"UIKeyInputDownArrow";
+NSString * const UIKeyInputEnd = @"UIKeyInputEnd";
+NSString * const UIKeyInputEscape = @"UIKeyInputEscape";
+NSString * const UIKeyInputF1 = @"UIKeyInputF1";
+NSString * const UIKeyInputF10 = @"UIKeyInputF10";
+NSString * const UIKeyInputF11 = @"UIKeyInputF11";
+NSString * const UIKeyInputF12 = @"UIKeyInputF12";
+NSString * const UIKeyInputF2 = @"UIKeyInputF2";
+NSString * const UIKeyInputF3 = @"UIKeyInputF3";
+NSString * const UIKeyInputF4 = @"UIKeyInputF4";
+NSString * const UIKeyInputF5 = @"UIKeyInputF5";
+NSString * const UIKeyInputF6 = @"UIKeyInputF6";
+NSString * const UIKeyInputF7 = @"UIKeyInputF7";
+NSString * const UIKeyInputF8 = @"UIKeyInputF8";
+NSString * const UIKeyInputF9 = @"UIKeyInputF9";
+NSString * const UIKeyInputHome = @"UIKeyInputHome";
+NSString * const UIKeyInputLeftArrow = @"UIKeyInputLeftArrow";
+NSString * const UIKeyInputPageDown = @"UIKeyInputPageDown";
+NSString * const UIKeyInputPageUp = @"UIKeyInputPageUp";
+NSString * const UIKeyInputRightArrow = @"UIKeyInputRightArrow";
+NSString * const UIKeyInputUpArrow = @"UIKeyInputUpArrow";
+NSString * const UIKeyboardAnimationCurveUserInfoKey = @"UIKeyboardAnimationCurveUserInfoKey";
+NSString * const UIKeyboardAnimationDurationUserInfoKey = @"UIKeyboardAnimationDurationUserInfoKey";
+NSString * const UIKeyboardBoundsUserInfoKey = @"UIKeyboardBoundsUserInfoKey";
+NSString * const UIKeyboardCenterBeginUserInfoKey = @"UIKeyboardCenterBeginUserInfoKey";
+NSString * const UIKeyboardCenterEndUserInfoKey = @"UIKeyboardCenterEndUserInfoKey";
 NSNotificationName const UIKeyboardDidChangeFrameNotification = @"UIKeyboardDidChangeFrameNotification";
 NSNotificationName const UIKeyboardDidHideNotification = @"UIKeyboardDidHideNotification";
 NSNotificationName const UIKeyboardDidShowNotification = @"UIKeyboardDidShowNotification";
-NSString *const UIKeyboardFrameBeginUserInfoKey = @"UIKeyboardFrameBeginUserInfoKey";
-NSString *const UIKeyboardFrameEndUserInfoKey = @"UIKeyboardFrameEndUserInfoKey";
-NSString *const UIKeyboardIsLocalUserInfoKey = @"UIKeyboardIsLocalUserInfoKey";
+NSString * const UIKeyboardFrameBeginUserInfoKey = @"UIKeyboardFrameBeginUserInfoKey";
+NSString * const UIKeyboardFrameEndUserInfoKey = @"UIKeyboardFrameEndUserInfoKey";
+NSString * const UIKeyboardIsLocalUserInfoKey = @"UIKeyboardIsLocalUserInfoKey";
 NSNotificationName const UIKeyboardWillChangeFrameNotification = @"UIKeyboardWillChangeFrameNotification";
 NSNotificationName const UIKeyboardWillHideNotification = @"UIKeyboardWillHideNotification";
 NSNotificationName const UIKeyboardWillShowNotification = @"UIKeyboardWillShowNotification";
@@ -300,20 +296,20 @@ NSNotificationName const UIMenuControllerDidShowMenuNotification = @"UIMenuContr
 NSNotificationName const UIMenuControllerMenuFrameDidChangeNotification = @"UIMenuControllerMenuFrameDidChangeNotification";
 NSNotificationName const UIMenuControllerWillHideMenuNotification = @"UIMenuControllerWillHideMenuNotification";
 NSNotificationName const UIMenuControllerWillShowMenuNotification = @"UIMenuControllerWillShowMenuNotification";
-const CGFloat UIMinimumKeepAliveTimeout = 600.0;
+const NSTimeInterval UIMinimumKeepAliveTimeout = 600.0;
 const CGFloat UINavigationControllerHideShowBarDuration = 0.2;
-NSString *const UINibProxiedObjectsKey = @"UINibProxiedObjects";
-NSString *const UIPageViewControllerOptionInterPageSpacingKey = @"UIPageViewControllerOptionInterPageSpacingKey";
-NSString *const UIPageViewControllerOptionSpineLocationKey = @"UIPageViewControllerOptionSpineLocationKey";
+NSString * const UINibProxiedObjectsKey = @"UINibProxiedObjects";
+UIPageViewControllerOptionsKey const UIPageViewControllerOptionInterPageSpacingKey = @"UIPageViewControllerOptionInterPageSpacingKey";
+UIPageViewControllerOptionsKey const UIPageViewControllerOptionSpineLocationKey = @"UIPageViewControllerOptionSpineLocationKey";
 NSNotificationName const UIPasteboardChangedNotification = @"UIPasteboardChangedNotification";
-NSString *const UIPasteboardChangedTypesAddedKey = @"UIPasteboardChangedTypesAddedKey";
-NSString *const UIPasteboardChangedTypesRemovedKey = @"UIPasteboardChangedTypesRemovedKey";
-NSString *const UIPasteboardNameFind = @"com.apple.UIKit.pboard.find";
-NSString *const UIPasteboardNameGeneral = @"com.apple.UIKit.pboard.general";
-NSString *const UIPasteboardOptionExpirationDate = @"expirationDate";
-NSString *const UIPasteboardOptionLocalOnly = @"localOnly";
+NSString * const UIPasteboardChangedTypesAddedKey = @"UIPasteboardChangedTypesAddedKey";
+NSString * const UIPasteboardChangedTypesRemovedKey = @"UIPasteboardChangedTypesRemovedKey";
+NSString * const UIPasteboardNameFind = @"com.apple.UIKit.pboard.find";
+UIPasteboardName const UIPasteboardNameGeneral = @"com.apple.UIKit.pboard.general";
+UIPasteboardOption const UIPasteboardOptionExpirationDate = @"expirationDate";
+UIPasteboardOption const UIPasteboardOptionLocalOnly = @"localOnly";
 NSNotificationName const UIPasteboardRemovedNotification = @"UIPasteboardRemovedNotification";
-NSString *const UIPasteboardTypeAutomatic = @"com.apple.uikit.type-automatic";
+NSString * const UIPasteboardTypeAutomatic = @"com.apple.uikit.type-automatic";
 NSArray<NSString *> *UIPasteboardTypeListColor;
 NSArray<NSString *> *UIPasteboardTypeListImage;
 NSArray<NSString *> *UIPasteboardTypeListString;
@@ -327,8 +323,8 @@ const UIPointerAccessoryPosition UIPointerAccessoryPositionTop = {14, 0};
 const UIPointerAccessoryPosition UIPointerAccessoryPositionTopLeft = {14, 7 * M_PI_4};
 const UIPointerAccessoryPosition UIPointerAccessoryPositionTopRight = {14, M_PI_4};
 NSNotificationName const UIPointerLockStateDidChangeNotification = @"UIPointerLockStateDidChangeNotification";
-NSString *const UIPointerLockStateSceneUserInfoKey = @"scene";
-NSString *const UISceneErrorDomain = @"UISceneErrorDomain";
+NSString * const UIPointerLockStateSceneUserInfoKey = @"scene";
+NSErrorDomain const UISceneErrorDomain = @"UISceneErrorDomain";
 NSNotificationName const UIScreenBrightnessDidChangeNotification = @"UIScreenBrightnessDidChangeNotification";
 NSNotificationName const UIScreenCapturedDidChangeNotification = @"UIScreenCapturedDidChangeNotification";
 NSNotificationName const UIScreenDidConnectNotification = @"UIScreenDidConnectNotification";
@@ -336,132 +332,131 @@ NSNotificationName const UIScreenDidDisconnectNotification = @"UIScreenDidDiscon
 NSNotificationName const UIScreenModeDidChangeNotification = @"UIScreenModeDidChangeNotification";
 NSNotificationName const UIScreenReferenceDisplayModeStatusDidChangeNotification = @"UIScreenReferenceDisplayModeStatusDidChangeNotification";
 const CGFloat UISplitViewControllerAutomaticDimension = -FLT_MAX;
-NSString *const UIStateRestorationViewControllerStoryboardKey = @"UIStateRestorationViewControllerStoryboard";
-NSString *const UITextAttributeFont = @"NSFont";
-NSString *const UITextAttributeTextColor = @"NSColor";
-NSString *const UITextAttributeTextShadowColor = @"TextShadowColor";
-NSString *const UITextAttributeTextShadowOffset = @"TextShadowOffset";
-NSString *const UITextContentTypeAddressCity = @"address-level2";
-NSString *const UITextContentTypeAddressCityAndState = @"address-level1+2";
-NSString *const UITextContentTypeAddressState = @"address-level1";
-NSString *const UITextContentTypeBirthdate = @"bday";
-NSString *const UITextContentTypeBirthdateDay = @"bday-day";
-NSString *const UITextContentTypeBirthdateMonth = @"bday-month";
-NSString *const UITextContentTypeBirthdateYear = @"bday-year";
-NSString *const UITextContentTypeCellularEID = @"esim-eid";
-NSString *const UITextContentTypeCellularIMEI = @"esim-imei";
-NSString *const UITextContentTypeCellularIMEI1 = @"esim-imei1";
-NSString *const UITextContentTypeCellularIMEI2 = @"esim-imei2";
-NSString *const UITextContentTypeCellularNAL = @"esim-nal";
-NSString *const UITextContentTypeCountryName = @"country-name";
-NSString *const UITextContentTypeCreditCardExpiration = @"cc-exp";
-NSString *const UITextContentTypeCreditCardExpirationMonth = @"cc-exp-month";
-NSString *const UITextContentTypeCreditCardExpirationYear = @"cc-exp-year";
-NSString *const UITextContentTypeCreditCardFamilyName = @"cc-family-name";
-NSString *const UITextContentTypeCreditCardGivenName = @"cc-given-name";
-NSString *const UITextContentTypeCreditCardMiddleName = @"cc-additional-name";
-NSString *const UITextContentTypeCreditCardName = @"cc-name";
-NSString *const UITextContentTypeCreditCardNumber = @"cc-number";
-NSString *const UITextContentTypeCreditCardSecurityCode = @"cc-csc";
-NSString *const UITextContentTypeCreditCardType = @"cc-type";
-NSString *const UITextContentTypeDateTime = @"date-time";
-NSString *const UITextContentTypeEmailAddress = @"email";
-NSString *const UITextContentTypeFamilyName = @"family-name";
-NSString *const UITextContentTypeFlightNumber = @"flight-number";
-NSString *const UITextContentTypeFullStreetAddress = @"street-address";
-NSString *const UITextContentTypeGivenName = @"given-name";
-NSString *const UITextContentTypeJobTitle = @"organization-title";
-NSString *const UITextContentTypeLocation = @"location";
-NSString *const UITextContentTypeMiddleName = @"additional-name";
-NSString *const UITextContentTypeName = @"name";
-NSString *const UITextContentTypeNamePrefix = @"honorifix-prefix";
-NSString *const UITextContentTypeNameSuffix = @"honorifix-suffix";
-NSString *const UITextContentTypeNewPassword = @"new-password";
-NSString *const UITextContentTypeNickname = @"nickname";
-NSString *const UITextContentTypeOneTimeCode = @"one-time-code";
-NSString *const UITextContentTypeOrganizationName = @"organization";
-NSString *const UITextContentTypePassword = @"password";
-NSString *const UITextContentTypePostalCode = @"postal-code";
-NSString *const UITextContentTypeShipmentTrackingNumber = @"shipment-tracking-number";
-NSString *const UITextContentTypeStreetAddressLine1 = @"address-line1";
-NSString *const UITextContentTypeStreetAddressLine2 = @"address-line2";
-NSString *const UITextContentTypeSublocality = @"address-level3";
-NSString *const UITextContentTypeTelephoneNumber = @"tel";
-NSString *const UITextContentTypeURL = @"url";
-NSString *const UITextContentTypeUsername = @"username";
-NSString *const UITextFieldDidEndEditingReasonKey = @"UITextFieldEndEditingReasonKey";
+NSString * const UITextAttributeFont = @"NSFont";
+NSString * const UITextAttributeTextColor = @"NSColor";
+NSString * const UITextAttributeTextShadowColor = @"TextShadowColor";
+NSString * const UITextAttributeTextShadowOffset = @"TextShadowOffset";
+UITextContentType const UITextContentTypeAddressCity = @"address-level2";
+UITextContentType const UITextContentTypeAddressCityAndState = @"address-level1+2";
+UITextContentType const UITextContentTypeAddressState = @"address-level1";
+UITextContentType const UITextContentTypeBirthdate = @"bday";
+UITextContentType const UITextContentTypeBirthdateDay = @"bday-day";
+UITextContentType const UITextContentTypeBirthdateMonth = @"bday-month";
+UITextContentType const UITextContentTypeBirthdateYear = @"bday-year";
+UITextContentType const UITextContentTypeCellularEID = @"esim-eid";
+UITextContentType const UITextContentTypeCellularIMEI = @"esim-imei";
+UITextContentType const UITextContentTypeCellularIMEI1 = @"esim-imei1";
+UITextContentType const UITextContentTypeCellularIMEI2 = @"esim-imei2";
+UITextContentType const UITextContentTypeCellularNAL = @"esim-nal";
+UITextContentType const UITextContentTypeCountryName = @"country-name";
+UITextContentType const UITextContentTypeCreditCardExpiration = @"cc-exp";
+UITextContentType const UITextContentTypeCreditCardExpirationMonth = @"cc-exp-month";
+UITextContentType const UITextContentTypeCreditCardExpirationYear = @"cc-exp-year";
+UITextContentType const UITextContentTypeCreditCardFamilyName = @"cc-family-name";
+UITextContentType const UITextContentTypeCreditCardGivenName = @"cc-given-name";
+UITextContentType const UITextContentTypeCreditCardMiddleName = @"cc-additional-name";
+UITextContentType const UITextContentTypeCreditCardName = @"cc-name";
+UITextContentType const UITextContentTypeCreditCardNumber = @"cc-number";
+UITextContentType const UITextContentTypeCreditCardSecurityCode = @"cc-csc";
+UITextContentType const UITextContentTypeCreditCardType = @"cc-type";
+UITextContentType const UITextContentTypeDateTime = @"date-time";
+UITextContentType const UITextContentTypeEmailAddress = @"email";
+UITextContentType const UITextContentTypeFamilyName = @"family-name";
+UITextContentType const UITextContentTypeFlightNumber = @"flight-number";
+UITextContentType const UITextContentTypeFullStreetAddress = @"street-address";
+UITextContentType const UITextContentTypeGivenName = @"given-name";
+UITextContentType const UITextContentTypeJobTitle = @"organization-title";
+UITextContentType const UITextContentTypeLocation = @"location";
+UITextContentType const UITextContentTypeMiddleName = @"additional-name";
+UITextContentType const UITextContentTypeName = @"name";
+UITextContentType const UITextContentTypeNamePrefix = @"honorifix-prefix";
+UITextContentType const UITextContentTypeNameSuffix = @"honorifix-suffix";
+UITextContentType const UITextContentTypeNewPassword = @"new-password";
+UITextContentType const UITextContentTypeNickname = @"nickname";
+UITextContentType const UITextContentTypeOneTimeCode = @"one-time-code";
+UITextContentType const UITextContentTypeOrganizationName = @"organization";
+UITextContentType const UITextContentTypePassword = @"password";
+UITextContentType const UITextContentTypePostalCode = @"postal-code";
+UITextContentType const UITextContentTypeShipmentTrackingNumber = @"shipment-tracking-number";
+UITextContentType const UITextContentTypeStreetAddressLine1 = @"address-line1";
+UITextContentType const UITextContentTypeStreetAddressLine2 = @"address-line2";
+UITextContentType const UITextContentTypeSublocality = @"address-level3";
+UITextContentType const UITextContentTypeTelephoneNumber = @"tel";
+UITextContentType const UITextContentTypeURL = @"url";
+UITextContentType const UITextContentTypeUsername = @"username";
+NSString * const UITextFieldDidEndEditingReasonKey = @"UITextFieldEndEditingReasonKey";
 NSNotificationName const UITextFieldTextDidBeginEditingNotification = @"UITextFieldTextDidBeginEditingNotification";
 NSNotificationName const UITextFieldTextDidChangeNotification = @"UITextFieldTextDidChangeNotification";
 NSNotificationName const UITextFieldTextDidEndEditingNotification = @"UITextFieldTextDidEndEditingNotification";
-NSString *const UITextFormattingViewControllerDecreaseFontSizeChangeType = @"UITextFormattingViewControllerDecreaseFontSizeChange";
-NSString *const UITextFormattingViewControllerDecreaseIndentationChangeType = @"UITextFormattingViewControllerDecreaseIndentationChange";
-NSString *const UITextFormattingViewControllerFontAttributesComponentKey = @"UITextFormattingViewControllerFontAttributesComponent";
-NSString *const UITextFormattingViewControllerFontChangeType = @"UITextFormattingViewControllerFontChange";
-NSString *const UITextFormattingViewControllerFontPickerComponentKey = @"UITextFormattingViewControllerFontPickerComponent";
-NSString *const UITextFormattingViewControllerFontPointSizeComponentKey = @"UITextFormattingViewControllerFontPointSizeComponent";
-NSString *const UITextFormattingViewControllerFontSizeChangeType = @"UITextFormattingViewControllerFontSizeChange";
-NSString *const UITextFormattingViewControllerFontSizeComponentKey = @"UITextFormattingViewControllerFontSizeComponent";
-NSString *const UITextFormattingViewControllerFormattingStyleChangeType = @"UITextFormattingViewControllerFormattingStyleChange";
-NSString *const UITextFormattingViewControllerFormattingStylesComponentKey = @"UITextFormattingViewControllerFormattingStylesComponent";
-NSString *const UITextFormattingViewControllerHighlightBlue = @"UITextFormattingViewControllerHighlightBlue";
-NSString *const UITextFormattingViewControllerHighlightChangeType = @"UITextFormattingViewControllerHighlightChange";
-NSString *const UITextFormattingViewControllerHighlightComponentKey = @"UITextFormattingViewControllerHighlightComponent";
-NSString *const UITextFormattingViewControllerHighlightDefault = @"UITextFormattingViewControllerHighlightDefault";
-NSString *const UITextFormattingViewControllerHighlightMint = @"UITextFormattingViewControllerHighlightMint";
-NSString *const UITextFormattingViewControllerHighlightOrange = @"UITextFormattingViewControllerHighlightOrange";
-NSString *const UITextFormattingViewControllerHighlightPickerComponentKey = @"UITextFormattingViewControllerHighlightPickerComponent";
-NSString *const UITextFormattingViewControllerHighlightPink = @"UITextFormattingViewControllerHighlightPink";
-NSString *const UITextFormattingViewControllerHighlightPurple = @"UITextFormattingViewControllerHighlightPurple";
-NSString *const UITextFormattingViewControllerIncreaseFontSizeChangeType = @"UITextFormattingViewControllerIncreaseFontSizeChange";
-NSString *const UITextFormattingViewControllerIncreaseIndentationChangeType = @"UITextFormattingViewControllerIncreaseIndentationChange";
-NSString *const UITextFormattingViewControllerLineHeightComponentKey = @"UITextFormattingViewControllerLineHeightComponent";
-NSString *const UITextFormattingViewControllerLineHeightPointSizeChangeType = @"UITextFormattingViewControllerLineHeightPointSizeChange";
-NSString *const UITextFormattingViewControllerListStylesComponentKey = @"UITextFormattingViewControllerListStylesComponent";
-NSString *const UITextFormattingViewControllerRemoveBoldChangeType = @"UITextFormattingViewControllerRemoveBoldChange";
-NSString *const UITextFormattingViewControllerRemoveItalicChangeType = @"UITextFormattingViewControllerRemoveItalicChange";
-NSString *const UITextFormattingViewControllerRemoveStrikethroughChangeType = @"UITextFormattingViewControllerRemoveStrikethroughChange";
-NSString *const UITextFormattingViewControllerRemoveUnderlineChangeType = @"UITextFormattingViewControllerRemoveUnderlineChange";
-NSString *const UITextFormattingViewControllerSetBoldChangeType = @"UITextFormattingViewControllerSetBoldChange";
-NSString *const UITextFormattingViewControllerSetItalicChangeType = @"UITextFormattingViewControllerSetItalicChange";
-NSString *const UITextFormattingViewControllerSetStrikethroughChangeType = @"UITextFormattingViewControllerSetStrikethroughChange";
-NSString *const UITextFormattingViewControllerSetUnderlineChangeType = @"UITextFormattingViewControllerSetUnderlineChange";
-NSString *const UITextFormattingViewControllerTextAlignmentAndJustificationComponentKey = @"UITextFormattingViewControllerTextAlignmentAndJustificationComponent";
-NSString *const UITextFormattingViewControllerTextAlignmentCenter = @"UITextFormattingViewControllerTextAlignmentCenter";
-NSString *const UITextFormattingViewControllerTextAlignmentChangeType = @"UITextFormattingViewControllerTextAlignmentChange";
-NSString *const UITextFormattingViewControllerTextAlignmentComponentKey = @"UITextFormattingViewControllerTextAlignmentComponent";
-NSString *const UITextFormattingViewControllerTextAlignmentJustified = @"UITextFormattingViewControllerTextAlignmentJustified";
-NSString *const UITextFormattingViewControllerTextAlignmentLeft = @"UITextFormattingViewControllerTextAlignmentLeft";
-NSString *const UITextFormattingViewControllerTextAlignmentNatural = @"UITextFormattingViewControllerTextAlignmentNatural";
-NSString *const UITextFormattingViewControllerTextAlignmentRight = @"UITextFormattingViewControllerTextAlignmentRight";
-NSString *const UITextFormattingViewControllerTextColorChangeType = @"UITextFormattingViewControllerTextColorChange";
-NSString *const UITextFormattingViewControllerTextColorComponentKey = @"UITextFormattingViewControllerTextColorComponent";
-NSString *const UITextFormattingViewControllerTextIndentationComponentKey = @"UITextFormattingViewControllerTextIndentationComponent";
-NSString *const UITextFormattingViewControllerTextListChangeType = @"UITextFormattingViewControllerTextListChange";
-NSString *const UITextFormattingViewControllerTextListDecimal = @"UITextFormattingViewControllerTextListDecimal";
-NSString *const UITextFormattingViewControllerTextListDisc = @"UITextFormattingViewControllerTextListDisc";
-NSString *const UITextFormattingViewControllerTextListHyphen = @"UITextFormattingViewControllerTextListHyphen";
-NSString *const UITextFormattingViewControllerTextListOther = @"UITextFormattingViewControllerTextListOther";
-NSString *const UITextFormattingViewControllerUndefinedChangeType = @"UITextFormattingViewControllerUndefinedChange";
+UITextFormattingViewControllerChangeType const UITextFormattingViewControllerDecreaseFontSizeChangeType = @"UITextFormattingViewControllerDecreaseFontSizeChange";
+UITextFormattingViewControllerChangeType const UITextFormattingViewControllerDecreaseIndentationChangeType = @"UITextFormattingViewControllerDecreaseIndentationChange";
+UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerFontAttributesComponentKey = @"UITextFormattingViewControllerFontAttributesComponent";
+UITextFormattingViewControllerChangeType const UITextFormattingViewControllerFontChangeType = @"UITextFormattingViewControllerFontChange";
+UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerFontPickerComponentKey = @"UITextFormattingViewControllerFontPickerComponent";
+UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerFontPointSizeComponentKey = @"UITextFormattingViewControllerFontPointSizeComponent";
+UITextFormattingViewControllerChangeType const UITextFormattingViewControllerFontSizeChangeType = @"UITextFormattingViewControllerFontSizeChange";
+UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerFontSizeComponentKey = @"UITextFormattingViewControllerFontSizeComponent";
+UITextFormattingViewControllerChangeType const UITextFormattingViewControllerFormattingStyleChangeType = @"UITextFormattingViewControllerFormattingStyleChange";
+UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerFormattingStylesComponentKey = @"UITextFormattingViewControllerFormattingStylesComponent";
+UITextFormattingViewControllerHighlight const UITextFormattingViewControllerHighlightBlue = @"UITextFormattingViewControllerHighlightBlue";
+UITextFormattingViewControllerChangeType const UITextFormattingViewControllerHighlightChangeType = @"UITextFormattingViewControllerHighlightChange";
+UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerHighlightComponentKey = @"UITextFormattingViewControllerHighlightComponent";
+UITextFormattingViewControllerHighlight const UITextFormattingViewControllerHighlightDefault = @"UITextFormattingViewControllerHighlightDefault";
+UITextFormattingViewControllerHighlight const UITextFormattingViewControllerHighlightMint = @"UITextFormattingViewControllerHighlightMint";
+UITextFormattingViewControllerHighlight const UITextFormattingViewControllerHighlightOrange = @"UITextFormattingViewControllerHighlightOrange";
+UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerHighlightPickerComponentKey = @"UITextFormattingViewControllerHighlightPickerComponent";
+UITextFormattingViewControllerHighlight const UITextFormattingViewControllerHighlightPink = @"UITextFormattingViewControllerHighlightPink";
+UITextFormattingViewControllerHighlight const UITextFormattingViewControllerHighlightPurple = @"UITextFormattingViewControllerHighlightPurple";
+UITextFormattingViewControllerChangeType const UITextFormattingViewControllerIncreaseFontSizeChangeType = @"UITextFormattingViewControllerIncreaseFontSizeChange";
+UITextFormattingViewControllerChangeType const UITextFormattingViewControllerIncreaseIndentationChangeType = @"UITextFormattingViewControllerIncreaseIndentationChange";
+UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerLineHeightComponentKey = @"UITextFormattingViewControllerLineHeightComponent";
+UITextFormattingViewControllerChangeType const UITextFormattingViewControllerLineHeightPointSizeChangeType = @"UITextFormattingViewControllerLineHeightPointSizeChange";
+UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerListStylesComponentKey = @"UITextFormattingViewControllerListStylesComponent";
+UITextFormattingViewControllerChangeType const UITextFormattingViewControllerRemoveBoldChangeType = @"UITextFormattingViewControllerRemoveBoldChange";
+UITextFormattingViewControllerChangeType const UITextFormattingViewControllerRemoveItalicChangeType = @"UITextFormattingViewControllerRemoveItalicChange";
+UITextFormattingViewControllerChangeType const UITextFormattingViewControllerRemoveStrikethroughChangeType = @"UITextFormattingViewControllerRemoveStrikethroughChange";
+UITextFormattingViewControllerChangeType const UITextFormattingViewControllerRemoveUnderlineChangeType = @"UITextFormattingViewControllerRemoveUnderlineChange";
+UITextFormattingViewControllerChangeType const UITextFormattingViewControllerSetBoldChangeType = @"UITextFormattingViewControllerSetBoldChange";
+UITextFormattingViewControllerChangeType const UITextFormattingViewControllerSetItalicChangeType = @"UITextFormattingViewControllerSetItalicChange";
+UITextFormattingViewControllerChangeType const UITextFormattingViewControllerSetStrikethroughChangeType = @"UITextFormattingViewControllerSetStrikethroughChange";
+UITextFormattingViewControllerChangeType const UITextFormattingViewControllerSetUnderlineChangeType = @"UITextFormattingViewControllerSetUnderlineChange";
+UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerTextAlignmentAndJustificationComponentKey = @"UITextFormattingViewControllerTextAlignmentAndJustificationComponent";
+UITextFormattingViewControllerTextAlignment const UITextFormattingViewControllerTextAlignmentCenter = @"UITextFormattingViewControllerTextAlignmentCenter";
+UITextFormattingViewControllerChangeType const UITextFormattingViewControllerTextAlignmentChangeType = @"UITextFormattingViewControllerTextAlignmentChange";
+UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerTextAlignmentComponentKey = @"UITextFormattingViewControllerTextAlignmentComponent";
+UITextFormattingViewControllerTextAlignment const UITextFormattingViewControllerTextAlignmentJustified = @"UITextFormattingViewControllerTextAlignmentJustified";
+UITextFormattingViewControllerTextAlignment const UITextFormattingViewControllerTextAlignmentLeft = @"UITextFormattingViewControllerTextAlignmentLeft";
+UITextFormattingViewControllerTextAlignment const UITextFormattingViewControllerTextAlignmentNatural = @"UITextFormattingViewControllerTextAlignmentNatural";
+UITextFormattingViewControllerTextAlignment const UITextFormattingViewControllerTextAlignmentRight = @"UITextFormattingViewControllerTextAlignmentRight";
+UITextFormattingViewControllerChangeType const UITextFormattingViewControllerTextColorChangeType = @"UITextFormattingViewControllerTextColorChange";
+UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerTextColorComponentKey = @"UITextFormattingViewControllerTextColorComponent";
+UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerTextIndentationComponentKey = @"UITextFormattingViewControllerTextIndentationComponent";
+UITextFormattingViewControllerChangeType const UITextFormattingViewControllerTextListChangeType = @"UITextFormattingViewControllerTextListChange";
+UITextFormattingViewControllerTextList const UITextFormattingViewControllerTextListDecimal = @"UITextFormattingViewControllerTextListDecimal";
+UITextFormattingViewControllerTextList const UITextFormattingViewControllerTextListDisc = @"UITextFormattingViewControllerTextListDisc";
+UITextFormattingViewControllerTextList const UITextFormattingViewControllerTextListHyphen = @"UITextFormattingViewControllerTextListHyphen";
+UITextFormattingViewControllerTextList const UITextFormattingViewControllerTextListOther = @"UITextFormattingViewControllerTextListOther";
+UITextFormattingViewControllerChangeType const UITextFormattingViewControllerUndefinedChangeType = @"UITextFormattingViewControllerUndefinedChange";
 NSNotificationName const UITextInputCurrentInputModeDidChangeNotification = @"UITextInputCurrentInputModeDidChangeNotification";
-NSString *const UITextInputTextBackgroundColorKey = @"UITextInputTextBackgroundColorKey";
-NSString *const UITextInputTextColorKey = @"UITextInputTextColorKey";
-NSString *const UITextInputTextFontKey = @"UITextInputTextFontKey";
+NSString * const UITextInputTextBackgroundColorKey = @"UITextInputTextBackgroundColorKey";
+NSString * const UITextInputTextColorKey = @"UITextInputTextColorKey";
+NSString * const UITextInputTextFontKey = @"UITextInputTextFontKey";
 NSAttributedStringKey const UITextItemTagAttributeName = @"UITextItemTagAttribute";
 NSNotificationName const UITextViewTextDidBeginEditingNotification = @"UITextViewTextDidBeginEditingNotification";
 NSNotificationName const UITextViewTextDidChangeNotification = @"UITextViewTextDidChangeNotification";
 NSNotificationName const UITextViewTextDidEndEditingNotification = @"UITextViewTextDidEndEditingNotification";
-NSString *const UITrackingRunLoopMode = @"UITrackingRunLoopMode";
-NSString *const UIViewControllerHierarchyInconsistencyException = @"UIViewControllerHierarchyInconsistency";
+NSRunLoopMode const UITrackingRunLoopMode = @"UITrackingRunLoopMode";
+NSExceptionName const UIViewControllerHierarchyInconsistencyException = @"UIViewControllerHierarchyInconsistency";
 NSNotificationName const UIViewControllerShowDetailTargetDidChangeNotification = @"UIViewControllerShowDetailTargetDidChangeNotification";
 NSNotificationName const UIWindowDidBecomeHiddenNotification = @"UIWindowDidBecomeHiddenNotification";
 NSNotificationName const UIWindowDidBecomeKeyNotification = @"UIWindowDidBecomeKeyNotification";
 NSNotificationName const UIWindowDidBecomeVisibleNotification = @"UIWindowDidBecomeVisibleNotification";
 NSNotificationName const UIWindowDidResignKeyNotification = @"UIWindowDidResignKeyNotification";
-const CGFloat UIWindowLevelAlert = 2000.0;
-const CGFloat UIWindowLevelNormal = 0.0;
-const CGFloat UIWindowLevelStatusBar = 1000.0;
-NSString *const UIWindowSceneSessionRoleAssistiveAccessApplication = @"UIWindowSceneSessionRoleAssistiveAccessApplication";
-NSString *const UIWindowSceneSessionRoleExternalDisplay = @"UIWindowSceneSessionRoleExternalDisplayNonInteractive";
+const UIWindowLevel UIWindowLevelAlert = 2000.0;
+const UIWindowLevel UIWindowLevelNormal = 0.0;
+const UIWindowLevel UIWindowLevelStatusBar = 1000.0;
+UISceneSessionRole const UIWindowSceneSessionRoleAssistiveAccessApplication = @"UIWindowSceneSessionRoleAssistiveAccessApplication";
+UISceneSessionRole const UIWindowSceneSessionRoleExternalDisplay = @"UIWindowSceneSessionRoleExternalDisplayNonInteractive";
 
 __attribute__((constructor)) static void UIKitDeclaredMakeArrays(void) {
     UIPasteboardTypeListColor = @[@"com.apple.uikit.color"];
@@ -476,188 +471,188 @@ __attribute__((constructor)) static void UIKitDeclaredMakeArrays(void) {
 
 @implementation NSObject (UIKitDeclared)
 static const char UIKitDeclaredKey_NSObject_i_accessibilityActivateBlock;
-- (void (^)(void))accessibilityActivateBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityActivateBlock); }
-- (void)setAccessibilityActivateBlock:(void (^)(void))v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityActivateBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (AXBoolReturnBlock)accessibilityActivateBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityActivateBlock); }
+- (void)setAccessibilityActivateBlock:(AXBoolReturnBlock)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityActivateBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityActivationPoint;
 - (CGPoint)accessibilityActivationPoint { CGPoint v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityActivationPoint); if (b) [b getValue:&v size:sizeof v]; return v; }
 - (void)setAccessibilityActivationPoint:(CGPoint)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityActivationPoint, [NSValue valueWithBytes:&v objCType:@encode(CGPoint)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityActivationPointBlock;
-- (void (^)(void))accessibilityActivationPointBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityActivationPointBlock); }
-- (void)setAccessibilityActivationPointBlock:(void (^)(void))v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityActivationPointBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (AXPointReturnBlock)accessibilityActivationPointBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityActivationPointBlock); }
+- (void)setAccessibilityActivationPointBlock:(AXPointReturnBlock)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityActivationPointBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityAttributedHint;
 - (NSAttributedString *)accessibilityAttributedHint { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityAttributedHint); }
 - (void)setAccessibilityAttributedHint:(NSAttributedString *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityAttributedHint, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityAttributedHintBlock;
-- (void (^)(void))accessibilityAttributedHintBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityAttributedHintBlock); }
-- (void)setAccessibilityAttributedHintBlock:(void (^)(void))v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityAttributedHintBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (AXAttributedStringReturnBlock)accessibilityAttributedHintBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityAttributedHintBlock); }
+- (void)setAccessibilityAttributedHintBlock:(AXAttributedStringReturnBlock)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityAttributedHintBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityAttributedLabel;
 - (NSAttributedString *)accessibilityAttributedLabel { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityAttributedLabel); }
 - (void)setAccessibilityAttributedLabel:(NSAttributedString *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityAttributedLabel, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityAttributedLabelBlock;
-- (void (^)(void))accessibilityAttributedLabelBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityAttributedLabelBlock); }
-- (void)setAccessibilityAttributedLabelBlock:(void (^)(void))v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityAttributedLabelBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (AXAttributedStringReturnBlock)accessibilityAttributedLabelBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityAttributedLabelBlock); }
+- (void)setAccessibilityAttributedLabelBlock:(AXAttributedStringReturnBlock)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityAttributedLabelBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityAttributedUserInputLabels;
-- (NSArray *)accessibilityAttributedUserInputLabels { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityAttributedUserInputLabels); }
-- (void)setAccessibilityAttributedUserInputLabels:(NSArray *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityAttributedUserInputLabels, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (NSArray<NSAttributedString *> *)accessibilityAttributedUserInputLabels { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityAttributedUserInputLabels); }
+- (void)setAccessibilityAttributedUserInputLabels:(NSArray<NSAttributedString *> *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityAttributedUserInputLabels, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityAttributedUserInputLabelsBlock;
-- (void (^)(void))accessibilityAttributedUserInputLabelsBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityAttributedUserInputLabelsBlock); }
-- (void)setAccessibilityAttributedUserInputLabelsBlock:(void (^)(void))v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityAttributedUserInputLabelsBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (AXAttributedStringArrayReturnBlock)accessibilityAttributedUserInputLabelsBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityAttributedUserInputLabelsBlock); }
+- (void)setAccessibilityAttributedUserInputLabelsBlock:(AXAttributedStringArrayReturnBlock)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityAttributedUserInputLabelsBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityAttributedValue;
 - (NSAttributedString *)accessibilityAttributedValue { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityAttributedValue); }
 - (void)setAccessibilityAttributedValue:(NSAttributedString *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityAttributedValue, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityAttributedValueBlock;
-- (void (^)(void))accessibilityAttributedValueBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityAttributedValueBlock); }
-- (void)setAccessibilityAttributedValueBlock:(void (^)(void))v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityAttributedValueBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (AXAttributedStringReturnBlock)accessibilityAttributedValueBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityAttributedValueBlock); }
+- (void)setAccessibilityAttributedValueBlock:(AXAttributedStringReturnBlock)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityAttributedValueBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityContainerType;
-- (NSInteger)accessibilityContainerType { NSInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityContainerType); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setAccessibilityContainerType:(NSInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityContainerType, [NSValue valueWithBytes:&v objCType:@encode(NSInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+- (UIAccessibilityContainerType)accessibilityContainerType { UIAccessibilityContainerType v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityContainerType); if (b) [b getValue:&v size:sizeof v]; return v; }
+- (void)setAccessibilityContainerType:(UIAccessibilityContainerType)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityContainerType, [NSValue valueWithBytes:&v objCType:@encode(UIAccessibilityContainerType)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityContainerTypeBlock;
-- (void (^)(void))accessibilityContainerTypeBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityContainerTypeBlock); }
-- (void)setAccessibilityContainerTypeBlock:(void (^)(void))v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityContainerTypeBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (AXContainerTypeReturnBlock)accessibilityContainerTypeBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityContainerTypeBlock); }
+- (void)setAccessibilityContainerTypeBlock:(AXContainerTypeReturnBlock)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityContainerTypeBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityCustomActions;
-- (NSArray *)accessibilityCustomActions { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityCustomActions); }
-- (void)setAccessibilityCustomActions:(NSArray *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityCustomActions, v, OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+- (NSArray<UIAccessibilityCustomAction *> *)accessibilityCustomActions { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityCustomActions); }
+- (void)setAccessibilityCustomActions:(NSArray<UIAccessibilityCustomAction *> *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityCustomActions, v, OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityCustomActionsBlock;
-- (void (^)(void))accessibilityCustomActionsBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityCustomActionsBlock); }
-- (void)setAccessibilityCustomActionsBlock:(void (^)(void))v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityCustomActionsBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (AXCustomActionsReturnBlock)accessibilityCustomActionsBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityCustomActionsBlock); }
+- (void)setAccessibilityCustomActionsBlock:(AXCustomActionsReturnBlock)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityCustomActionsBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityCustomRotors;
-- (NSArray *)accessibilityCustomRotors { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityCustomRotors); }
-- (void)setAccessibilityCustomRotors:(NSArray *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityCustomRotors, v, OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+- (NSArray<UIAccessibilityCustomRotor *> *)accessibilityCustomRotors { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityCustomRotors); }
+- (void)setAccessibilityCustomRotors:(NSArray<UIAccessibilityCustomRotor *> *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityCustomRotors, v, OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityCustomRotorsBlock;
-- (void (^)(void))accessibilityCustomRotorsBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityCustomRotorsBlock); }
-- (void)setAccessibilityCustomRotorsBlock:(void (^)(void))v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityCustomRotorsBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (AXCustomRotorsReturnBlock)accessibilityCustomRotorsBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityCustomRotorsBlock); }
+- (void)setAccessibilityCustomRotorsBlock:(AXCustomRotorsReturnBlock)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityCustomRotorsBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityDecrementBlock;
-- (void (^)(void))accessibilityDecrementBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityDecrementBlock); }
-- (void)setAccessibilityDecrementBlock:(void (^)(void))v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityDecrementBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (AXVoidReturnBlock)accessibilityDecrementBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityDecrementBlock); }
+- (void)setAccessibilityDecrementBlock:(AXVoidReturnBlock)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityDecrementBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityDirectTouchOptions;
-- (NSUInteger)accessibilityDirectTouchOptions { NSUInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityDirectTouchOptions); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setAccessibilityDirectTouchOptions:(NSUInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityDirectTouchOptions, [NSValue valueWithBytes:&v objCType:@encode(NSUInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+- (UIAccessibilityDirectTouchOptions)accessibilityDirectTouchOptions { UIAccessibilityDirectTouchOptions v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityDirectTouchOptions); if (b) [b getValue:&v size:sizeof v]; return v; }
+- (void)setAccessibilityDirectTouchOptions:(UIAccessibilityDirectTouchOptions)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityDirectTouchOptions, [NSValue valueWithBytes:&v objCType:@encode(UIAccessibilityDirectTouchOptions)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityDragSourceDescriptors;
-- (NSArray *)accessibilityDragSourceDescriptors { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityDragSourceDescriptors); }
-- (void)setAccessibilityDragSourceDescriptors:(NSArray *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityDragSourceDescriptors, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (NSArray<UIAccessibilityLocationDescriptor *> *)accessibilityDragSourceDescriptors { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityDragSourceDescriptors); }
+- (void)setAccessibilityDragSourceDescriptors:(NSArray<UIAccessibilityLocationDescriptor *> *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityDragSourceDescriptors, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityDropPointDescriptors;
-- (NSArray *)accessibilityDropPointDescriptors { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityDropPointDescriptors); }
-- (void)setAccessibilityDropPointDescriptors:(NSArray *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityDropPointDescriptors, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (NSArray<UIAccessibilityLocationDescriptor *> *)accessibilityDropPointDescriptors { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityDropPointDescriptors); }
+- (void)setAccessibilityDropPointDescriptors:(NSArray<UIAccessibilityLocationDescriptor *> *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityDropPointDescriptors, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityElements;
 - (NSArray *)accessibilityElements { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityElements); }
 - (void)setAccessibilityElements:(NSArray *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityElements, v, OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityElementsBlock;
-- (void (^)(void))accessibilityElementsBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityElementsBlock); }
-- (void)setAccessibilityElementsBlock:(void (^)(void))v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityElementsBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (AXArrayReturnBlock)accessibilityElementsBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityElementsBlock); }
+- (void)setAccessibilityElementsBlock:(AXArrayReturnBlock)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityElementsBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityElementsHidden;
 - (BOOL)accessibilityElementsHidden { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityElementsHidden); if (b) [b getValue:&v size:sizeof v]; return v; }
 - (void)setAccessibilityElementsHidden:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityElementsHidden, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityElementsHiddenBlock;
-- (void (^)(void))accessibilityElementsHiddenBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityElementsHiddenBlock); }
-- (void)setAccessibilityElementsHiddenBlock:(void (^)(void))v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityElementsHiddenBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (AXBoolReturnBlock)accessibilityElementsHiddenBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityElementsHiddenBlock); }
+- (void)setAccessibilityElementsHiddenBlock:(AXBoolReturnBlock)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityElementsHiddenBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityExpandedStatus;
-- (NSInteger)accessibilityExpandedStatus { NSInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityExpandedStatus); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setAccessibilityExpandedStatus:(NSInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityExpandedStatus, [NSValue valueWithBytes:&v objCType:@encode(NSInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+- (UIAccessibilityExpandedStatus)accessibilityExpandedStatus { UIAccessibilityExpandedStatus v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityExpandedStatus); if (b) [b getValue:&v size:sizeof v]; return v; }
+- (void)setAccessibilityExpandedStatus:(UIAccessibilityExpandedStatus)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityExpandedStatus, [NSValue valueWithBytes:&v objCType:@encode(UIAccessibilityExpandedStatus)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityExpandedStatusBlock;
-- (void (^)(void))accessibilityExpandedStatusBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityExpandedStatusBlock); }
-- (void)setAccessibilityExpandedStatusBlock:(void (^)(void))v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityExpandedStatusBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (UIAccessibilityExpandedStatus (^)(void))accessibilityExpandedStatusBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityExpandedStatusBlock); }
+- (void)setAccessibilityExpandedStatusBlock:(UIAccessibilityExpandedStatus (^)(void))v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityExpandedStatusBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityFrameBlock;
-- (void (^)(void))accessibilityFrameBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityFrameBlock); }
-- (void)setAccessibilityFrameBlock:(void (^)(void))v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityFrameBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (AXRectReturnBlock)accessibilityFrameBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityFrameBlock); }
+- (void)setAccessibilityFrameBlock:(AXRectReturnBlock)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityFrameBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityHeaderElementsBlock;
-- (void (^)(void))accessibilityHeaderElementsBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityHeaderElementsBlock); }
-- (void)setAccessibilityHeaderElementsBlock:(void (^)(void))v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityHeaderElementsBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (AXArrayReturnBlock)accessibilityHeaderElementsBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityHeaderElementsBlock); }
+- (void)setAccessibilityHeaderElementsBlock:(AXArrayReturnBlock)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityHeaderElementsBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityHintBlock;
-- (void (^)(void))accessibilityHintBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityHintBlock); }
-- (void)setAccessibilityHintBlock:(void (^)(void))v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityHintBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (AXStringReturnBlock)accessibilityHintBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityHintBlock); }
+- (void)setAccessibilityHintBlock:(AXStringReturnBlock)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityHintBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityIdentifierBlock;
-- (void (^)(void))accessibilityIdentifierBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityIdentifierBlock); }
-- (void)setAccessibilityIdentifierBlock:(void (^)(void))v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityIdentifierBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (AXStringReturnBlock)accessibilityIdentifierBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityIdentifierBlock); }
+- (void)setAccessibilityIdentifierBlock:(AXStringReturnBlock)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityIdentifierBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityIncrementBlock;
-- (void (^)(void))accessibilityIncrementBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityIncrementBlock); }
-- (void)setAccessibilityIncrementBlock:(void (^)(void))v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityIncrementBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (AXVoidReturnBlock)accessibilityIncrementBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityIncrementBlock); }
+- (void)setAccessibilityIncrementBlock:(AXVoidReturnBlock)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityIncrementBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityLabelBlock;
-- (void (^)(void))accessibilityLabelBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityLabelBlock); }
-- (void)setAccessibilityLabelBlock:(void (^)(void))v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityLabelBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (AXStringReturnBlock)accessibilityLabelBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityLabelBlock); }
+- (void)setAccessibilityLabelBlock:(AXStringReturnBlock)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityLabelBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityLanguage;
 - (NSString *)accessibilityLanguage { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityLanguage); }
 - (void)setAccessibilityLanguage:(NSString *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityLanguage, v, OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityLanguageBlock;
-- (void (^)(void))accessibilityLanguageBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityLanguageBlock); }
-- (void)setAccessibilityLanguageBlock:(void (^)(void))v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityLanguageBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (AXStringReturnBlock)accessibilityLanguageBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityLanguageBlock); }
+- (void)setAccessibilityLanguageBlock:(AXStringReturnBlock)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityLanguageBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityMagicTapBlock;
-- (void (^)(void))accessibilityMagicTapBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityMagicTapBlock); }
-- (void)setAccessibilityMagicTapBlock:(void (^)(void))v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityMagicTapBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (AXBoolReturnBlock)accessibilityMagicTapBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityMagicTapBlock); }
+- (void)setAccessibilityMagicTapBlock:(AXBoolReturnBlock)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityMagicTapBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityNavigationStyle;
-- (NSInteger)accessibilityNavigationStyle { NSInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityNavigationStyle); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setAccessibilityNavigationStyle:(NSInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityNavigationStyle, [NSValue valueWithBytes:&v objCType:@encode(NSInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+- (UIAccessibilityNavigationStyle)accessibilityNavigationStyle { UIAccessibilityNavigationStyle v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityNavigationStyle); if (b) [b getValue:&v size:sizeof v]; return v; }
+- (void)setAccessibilityNavigationStyle:(UIAccessibilityNavigationStyle)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityNavigationStyle, [NSValue valueWithBytes:&v objCType:@encode(UIAccessibilityNavigationStyle)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityNavigationStyleBlock;
-- (void (^)(void))accessibilityNavigationStyleBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityNavigationStyleBlock); }
-- (void)setAccessibilityNavigationStyleBlock:(void (^)(void))v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityNavigationStyleBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (AXNavigationStyleReturnBlock)accessibilityNavigationStyleBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityNavigationStyleBlock); }
+- (void)setAccessibilityNavigationStyleBlock:(AXNavigationStyleReturnBlock)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityNavigationStyleBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityNextTextNavigationElement;
 - (id)accessibilityNextTextNavigationElement { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityNextTextNavigationElement); }
 - (void)setAccessibilityNextTextNavigationElement:(id)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityNextTextNavigationElement, v, OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityNextTextNavigationElementBlock;
-- (void (^)(void))accessibilityNextTextNavigationElementBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityNextTextNavigationElementBlock); }
-- (void)setAccessibilityNextTextNavigationElementBlock:(void (^)(void))v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityNextTextNavigationElementBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (AXObjectReturnBlock)accessibilityNextTextNavigationElementBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityNextTextNavigationElementBlock); }
+- (void)setAccessibilityNextTextNavigationElementBlock:(AXObjectReturnBlock)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityNextTextNavigationElementBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityPath;
 - (UIBezierPath *)accessibilityPath { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityPath); }
 - (void)setAccessibilityPath:(UIBezierPath *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityPath, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityPathBlock;
-- (void (^)(void))accessibilityPathBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityPathBlock); }
-- (void)setAccessibilityPathBlock:(void (^)(void))v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityPathBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (AXPathReturnBlock)accessibilityPathBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityPathBlock); }
+- (void)setAccessibilityPathBlock:(AXPathReturnBlock)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityPathBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityPerformEscapeBlock;
-- (void (^)(void))accessibilityPerformEscapeBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityPerformEscapeBlock); }
-- (void)setAccessibilityPerformEscapeBlock:(void (^)(void))v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityPerformEscapeBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (AXBoolReturnBlock)accessibilityPerformEscapeBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityPerformEscapeBlock); }
+- (void)setAccessibilityPerformEscapeBlock:(AXBoolReturnBlock)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityPerformEscapeBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityPreviousTextNavigationElement;
 - (id)accessibilityPreviousTextNavigationElement { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityPreviousTextNavigationElement); }
 - (void)setAccessibilityPreviousTextNavigationElement:(id)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityPreviousTextNavigationElement, v, OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityPreviousTextNavigationElementBlock;
-- (void (^)(void))accessibilityPreviousTextNavigationElementBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityPreviousTextNavigationElementBlock); }
-- (void)setAccessibilityPreviousTextNavigationElementBlock:(void (^)(void))v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityPreviousTextNavigationElementBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (AXObjectReturnBlock)accessibilityPreviousTextNavigationElementBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityPreviousTextNavigationElementBlock); }
+- (void)setAccessibilityPreviousTextNavigationElementBlock:(AXObjectReturnBlock)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityPreviousTextNavigationElementBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityRespondsToUserInteraction;
 - (BOOL)accessibilityRespondsToUserInteraction { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityRespondsToUserInteraction); if (b) [b getValue:&v size:sizeof v]; return v; }
 - (void)setAccessibilityRespondsToUserInteraction:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityRespondsToUserInteraction, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityRespondsToUserInteractionBlock;
-- (void (^)(void))accessibilityRespondsToUserInteractionBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityRespondsToUserInteractionBlock); }
-- (void)setAccessibilityRespondsToUserInteractionBlock:(void (^)(void))v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityRespondsToUserInteractionBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (AXBoolReturnBlock)accessibilityRespondsToUserInteractionBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityRespondsToUserInteractionBlock); }
+- (void)setAccessibilityRespondsToUserInteractionBlock:(AXBoolReturnBlock)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityRespondsToUserInteractionBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityShouldGroupAccessibilityChildrenBlock;
-- (void (^)(void))accessibilityShouldGroupAccessibilityChildrenBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityShouldGroupAccessibilityChildrenBlock); }
-- (void)setAccessibilityShouldGroupAccessibilityChildrenBlock:(void (^)(void))v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityShouldGroupAccessibilityChildrenBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (AXBoolReturnBlock)accessibilityShouldGroupAccessibilityChildrenBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityShouldGroupAccessibilityChildrenBlock); }
+- (void)setAccessibilityShouldGroupAccessibilityChildrenBlock:(AXBoolReturnBlock)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityShouldGroupAccessibilityChildrenBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityTextInputResponder;
 - (id<UITextInput>)accessibilityTextInputResponder { return ((UIKitDeclaredWeakBox *)objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityTextInputResponder)).object; }
 - (void)setAccessibilityTextInputResponder:(id<UITextInput>)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityTextInputResponder, [UIKitDeclaredWeakBox boxFor:v], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityTextInputResponderBlock;
-- (void (^)(void))accessibilityTextInputResponderBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityTextInputResponderBlock); }
-- (void)setAccessibilityTextInputResponderBlock:(void (^)(void))v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityTextInputResponderBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (AXUITextInputReturnBlock)accessibilityTextInputResponderBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityTextInputResponderBlock); }
+- (void)setAccessibilityTextInputResponderBlock:(AXUITextInputReturnBlock)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityTextInputResponderBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityTextualContext;
-- (NSString *)accessibilityTextualContext { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityTextualContext); }
-- (void)setAccessibilityTextualContext:(NSString *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityTextualContext, v, OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+- (UIAccessibilityTextualContext)accessibilityTextualContext { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityTextualContext); }
+- (void)setAccessibilityTextualContext:(UIAccessibilityTextualContext)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityTextualContext, v, OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityTextualContextBlock;
-- (void (^)(void))accessibilityTextualContextBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityTextualContextBlock); }
-- (void)setAccessibilityTextualContextBlock:(void (^)(void))v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityTextualContextBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (AXTextualContextReturnBlock)accessibilityTextualContextBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityTextualContextBlock); }
+- (void)setAccessibilityTextualContextBlock:(AXTextualContextReturnBlock)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityTextualContextBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityTraitsBlock;
-- (void (^)(void))accessibilityTraitsBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityTraitsBlock); }
-- (void)setAccessibilityTraitsBlock:(void (^)(void))v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityTraitsBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (AXTraitsReturnBlock)accessibilityTraitsBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityTraitsBlock); }
+- (void)setAccessibilityTraitsBlock:(AXTraitsReturnBlock)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityTraitsBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityUserInputLabels;
-- (NSArray *)accessibilityUserInputLabels { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityUserInputLabels); }
-- (void)setAccessibilityUserInputLabels:(NSArray *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityUserInputLabels, v, OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+- (NSArray<NSString *> *)accessibilityUserInputLabels { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityUserInputLabels); }
+- (void)setAccessibilityUserInputLabels:(NSArray<NSString *> *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityUserInputLabels, v, OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityUserInputLabelsBlock;
-- (void (^)(void))accessibilityUserInputLabelsBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityUserInputLabelsBlock); }
-- (void)setAccessibilityUserInputLabelsBlock:(void (^)(void))v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityUserInputLabelsBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (AXStringArrayReturnBlock)accessibilityUserInputLabelsBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityUserInputLabelsBlock); }
+- (void)setAccessibilityUserInputLabelsBlock:(AXStringArrayReturnBlock)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityUserInputLabelsBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityValueBlock;
-- (void (^)(void))accessibilityValueBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityValueBlock); }
-- (void)setAccessibilityValueBlock:(void (^)(void))v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityValueBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (AXStringReturnBlock)accessibilityValueBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityValueBlock); }
+- (void)setAccessibilityValueBlock:(AXStringReturnBlock)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityValueBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityViewIsModal;
 - (BOOL)accessibilityViewIsModal { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityViewIsModal); if (b) [b getValue:&v size:sizeof v]; return v; }
 - (void)setAccessibilityViewIsModal:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityViewIsModal, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityViewIsModalBlock;
-- (void (^)(void))accessibilityViewIsModalBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityViewIsModalBlock); }
-- (void)setAccessibilityViewIsModalBlock:(void (^)(void))v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityViewIsModalBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (AXBoolReturnBlock)accessibilityViewIsModalBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityViewIsModalBlock); }
+- (void)setAccessibilityViewIsModalBlock:(AXBoolReturnBlock)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityViewIsModalBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_automationElements;
 - (NSArray *)automationElements { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_automationElements); }
 - (void)setAutomationElements:(NSArray *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_automationElements, v, OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_automationElementsBlock;
-- (void (^)(void))automationElementsBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_automationElementsBlock); }
-- (void)setAutomationElementsBlock:(void (^)(void))v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_automationElementsBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (AXArrayReturnBlock)automationElementsBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_automationElementsBlock); }
+- (void)setAutomationElementsBlock:(AXArrayReturnBlock)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_automationElementsBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_isAccessibilityElementBlock;
-- (void (^)(void))isAccessibilityElementBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_isAccessibilityElementBlock); }
-- (void)setIsAccessibilityElementBlock:(void (^)(void))v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_isAccessibilityElementBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (AXBoolReturnBlock)isAccessibilityElementBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_isAccessibilityElementBlock); }
+- (void)setIsAccessibilityElementBlock:(AXBoolReturnBlock)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_isAccessibilityElementBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_shouldGroupAccessibilityChildren;
 - (BOOL)shouldGroupAccessibilityChildren { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_shouldGroupAccessibilityChildren); if (b) [b getValue:&v size:sizeof v]; return v; }
 - (void)setShouldGroupAccessibilityChildren:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_shouldGroupAccessibilityChildren, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
@@ -670,10 +665,10 @@ static const char UIKitDeclaredKey_NSObject_i_shouldGroupAccessibilityChildren;
 @end
 
 @implementation NSStringDrawingContext (UIKitDeclared)
-- (double)actualTrackingAdjustment { double v; memset(&v, 0, sizeof v); return v; }
+- (CGFloat)actualTrackingAdjustment { double v; memset(&v, 0, sizeof v); return v; }
 static const char UIKitDeclaredKey_NSStringDrawingContext_i_minimumTrackingAdjustment;
-- (double)minimumTrackingAdjustment { double v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_NSStringDrawingContext_i_minimumTrackingAdjustment); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setMinimumTrackingAdjustment:(double)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSStringDrawingContext_i_minimumTrackingAdjustment, [NSValue valueWithBytes:&v objCType:@encode(double)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+- (CGFloat)minimumTrackingAdjustment { CGFloat v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_NSStringDrawingContext_i_minimumTrackingAdjustment); if (b) [b getValue:&v size:sizeof v]; return v; }
+- (void)setMinimumTrackingAdjustment:(CGFloat)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSStringDrawingContext_i_minimumTrackingAdjustment, [NSValue valueWithBytes:&v objCType:@encode(CGFloat)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 @end
 
 @implementation NSTextAttachment (UIKitDeclared)
@@ -705,18 +700,18 @@ static const char UIKitDeclaredKey_UIAccessibilityElement_i_accessibilityIdentif
 
 @implementation UIBackgroundConfiguration (UIKitDeclared)
 static const char UIKitDeclaredKey_UIBackgroundConfiguration_i_edgesAddingLayoutMarginsToBackgroundInsets;
-- (NSUInteger)edgesAddingLayoutMarginsToBackgroundInsets { NSUInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIBackgroundConfiguration_i_edgesAddingLayoutMarginsToBackgroundInsets); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setEdgesAddingLayoutMarginsToBackgroundInsets:(NSUInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIBackgroundConfiguration_i_edgesAddingLayoutMarginsToBackgroundInsets, [NSValue valueWithBytes:&v objCType:@encode(NSUInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+- (NSDirectionalRectEdge)edgesAddingLayoutMarginsToBackgroundInsets { NSDirectionalRectEdge v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIBackgroundConfiguration_i_edgesAddingLayoutMarginsToBackgroundInsets); if (b) [b getValue:&v size:sizeof v]; return v; }
+- (void)setEdgesAddingLayoutMarginsToBackgroundInsets:(NSDirectionalRectEdge)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIBackgroundConfiguration_i_edgesAddingLayoutMarginsToBackgroundInsets, [NSValue valueWithBytes:&v objCType:@encode(NSDirectionalRectEdge)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 static const char UIKitDeclaredKey_UIBackgroundConfiguration_i_imageContentMode;
-- (NSInteger)imageContentMode { NSInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIBackgroundConfiguration_i_imageContentMode); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setImageContentMode:(NSInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIBackgroundConfiguration_i_imageContentMode, [NSValue valueWithBytes:&v objCType:@encode(NSInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+- (UIViewContentMode)imageContentMode { UIViewContentMode v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIBackgroundConfiguration_i_imageContentMode); if (b) [b getValue:&v size:sizeof v]; return v; }
+- (void)setImageContentMode:(UIViewContentMode)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIBackgroundConfiguration_i_imageContentMode, [NSValue valueWithBytes:&v objCType:@encode(UIViewContentMode)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 - (UIShadowProperties *)shadowProperties { UIShadowProperties * v; memset(&v, 0, sizeof v); return v; }
 @end
 
 @implementation UIBarButtonItem (UIKitDeclared)
 static const char UIKitDeclaredKey_UIBarButtonItem_i_axisBehavior;
-- (NSInteger)axisBehavior { NSInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIBarButtonItem_i_axisBehavior); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setAxisBehavior:(NSInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIBarButtonItem_i_axisBehavior, [NSValue valueWithBytes:&v objCType:@encode(NSInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+- (UIBarButtonItemAxisBehavior)axisBehavior { UIBarButtonItemAxisBehavior v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIBarButtonItem_i_axisBehavior); if (b) [b getValue:&v size:sizeof v]; return v; }
+- (void)setAxisBehavior:(UIBarButtonItemAxisBehavior)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIBarButtonItem_i_axisBehavior, [NSValue valueWithBytes:&v objCType:@encode(UIBarButtonItemAxisBehavior)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 static const char UIKitDeclaredKey_UIBarButtonItem_i_paddingRemoved;
 - (BOOL)isPaddingRemoved { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIBarButtonItem_i_paddingRemoved); if (b) [b getValue:&v size:sizeof v]; return v; }
 - (void)setPaddingRemoved:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIBarButtonItem_i_paddingRemoved, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
@@ -736,8 +731,8 @@ static const char UIKitDeclaredKey_UIButton_i_adjustsImageSizeForAccessibilityCo
 - (BOOL)adjustsImageSizeForAccessibilityContentSizeCategory { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIButton_i_adjustsImageSizeForAccessibilityContentSizeCategory); if (b) [b getValue:&v size:sizeof v]; return v; }
 - (void)setAdjustsImageSizeForAccessibilityContentSizeCategory:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIButton_i_adjustsImageSizeForAccessibilityContentSizeCategory, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 static const char UIKitDeclaredKey_UIButton_i_preferredMenuElementOrder;
-- (NSInteger)preferredMenuElementOrder { NSInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIButton_i_preferredMenuElementOrder); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setPreferredMenuElementOrder:(NSInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIButton_i_preferredMenuElementOrder, [NSValue valueWithBytes:&v objCType:@encode(NSInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+- (UIContextMenuConfigurationElementOrder)preferredMenuElementOrder { UIContextMenuConfigurationElementOrder v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIButton_i_preferredMenuElementOrder); if (b) [b getValue:&v size:sizeof v]; return v; }
+- (void)setPreferredMenuElementOrder:(UIContextMenuConfigurationElementOrder)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIButton_i_preferredMenuElementOrder, [NSValue valueWithBytes:&v objCType:@encode(UIContextMenuConfigurationElementOrder)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 static const char UIKitDeclaredKey_UIButton_i_springLoaded;
 - (BOOL)isSpringLoaded { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIButton_i_springLoaded); if (b) [b getValue:&v size:sizeof v]; return v; }
 - (void)setSpringLoaded:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIButton_i_springLoaded, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
@@ -793,8 +788,8 @@ static const char UIKitDeclaredKey_UIImageView_i_adjustsImageSizeForAccessibilit
 
 @implementation UILabel (UIKitDeclared)
 static const char UIKitDeclaredKey_UILabel_i_sizingRule;
-- (NSInteger)sizingRule { NSInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UILabel_i_sizingRule); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setSizingRule:(NSInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UILabel_i_sizingRule, [NSValue valueWithBytes:&v objCType:@encode(NSInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+- (UILetterformAwareSizingRule)sizingRule { UILetterformAwareSizingRule v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UILabel_i_sizingRule); if (b) [b getValue:&v size:sizeof v]; return v; }
+- (void)setSizingRule:(UILetterformAwareSizingRule)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UILabel_i_sizingRule, [NSValue valueWithBytes:&v objCType:@encode(UILetterformAwareSizingRule)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 @end
 
 @implementation UILayoutGuide (UIKitDeclared)
@@ -802,8 +797,8 @@ static const char UIKitDeclaredKey_UILabel_i_sizingRule;
 
 @implementation UIListContentView (UIKitDeclared)
 static const char UIKitDeclaredKey_UIListContentView_i_configuration;
-- (UIListContentConfiguration *)configuration { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UIListContentView_i_configuration); }
-- (void)setConfiguration:(UIListContentConfiguration *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIListContentView_i_configuration, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (UIListContentConfiguration * _Nonnull)configuration { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UIListContentView_i_configuration); }
+- (void)setConfiguration:(UIListContentConfiguration * _Nonnull)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIListContentView_i_configuration, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 @end
 
 @implementation UIMainMenuSystemConfiguration
@@ -819,16 +814,16 @@ static const char UIKitDeclaredKey_UIMenuElement_i_accessibilityIdentifier;
 @end
 
 @implementation UINavigationBar (UIKitDeclared)
-- (NSUInteger)behavioralStyle { NSUInteger v; memset(&v, 0, sizeof v); return v; }
+- (UIBehavioralStyle)behavioralStyle { NSUInteger v; memset(&v, 0, sizeof v); return v; }
 static const char UIKitDeclaredKey_UINavigationBar_i_preferredBehavioralStyle;
-- (NSUInteger)preferredBehavioralStyle { NSUInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UINavigationBar_i_preferredBehavioralStyle); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setPreferredBehavioralStyle:(NSUInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UINavigationBar_i_preferredBehavioralStyle, [NSValue valueWithBytes:&v objCType:@encode(NSUInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+- (UIBehavioralStyle)preferredBehavioralStyle { UIBehavioralStyle v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UINavigationBar_i_preferredBehavioralStyle); if (b) [b getValue:&v size:sizeof v]; return v; }
+- (void)setPreferredBehavioralStyle:(UIBehavioralStyle)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UINavigationBar_i_preferredBehavioralStyle, [NSValue valueWithBytes:&v objCType:@encode(UIBehavioralStyle)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 @end
 
 @implementation UINavigationController (UIKitDeclared)
 static const char UIKitDeclaredKey_UINavigationController_i_barContainerBehavior;
-- (NSInteger)barContainerBehavior { NSInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UINavigationController_i_barContainerBehavior); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setBarContainerBehavior:(NSInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UINavigationController_i_barContainerBehavior, [NSValue valueWithBytes:&v objCType:@encode(NSInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+- (UIBarContainerBehavior)barContainerBehavior { UIBarContainerBehavior v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UINavigationController_i_barContainerBehavior); if (b) [b getValue:&v size:sizeof v]; return v; }
+- (void)setBarContainerBehavior:(UIBarContainerBehavior)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UINavigationController_i_barContainerBehavior, [NSValue valueWithBytes:&v objCType:@encode(UIBarContainerBehavior)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 @end
 
 @implementation UINavigationItem (UIKitDeclared)
@@ -837,8 +832,8 @@ static const char UIKitDeclaredKey_UINavigationItem_i_navigationBarMinimization;
 - (void)setNavigationBarMinimization:(UIBarMinimization *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UINavigationItem_i_navigationBarMinimization, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 - (id<UIPopoverPresentationControllerSourceItem>)overflowPresentationSource { id<UIPopoverPresentationControllerSourceItem> v; memset(&v, 0, sizeof v); return v; }
 static const char UIKitDeclaredKey_UINavigationItem_i_verticalBarCompressionBehavior;
-- (NSInteger)verticalBarCompressionBehavior { NSInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UINavigationItem_i_verticalBarCompressionBehavior); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setVerticalBarCompressionBehavior:(NSInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UINavigationItem_i_verticalBarCompressionBehavior, [NSValue valueWithBytes:&v objCType:@encode(NSInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+- (UIVerticalBarCompressionBehavior)verticalBarCompressionBehavior { UIVerticalBarCompressionBehavior v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UINavigationItem_i_verticalBarCompressionBehavior); if (b) [b getValue:&v size:sizeof v]; return v; }
+- (void)setVerticalBarCompressionBehavior:(UIVerticalBarCompressionBehavior)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UINavigationItem_i_verticalBarCompressionBehavior, [NSValue valueWithBytes:&v objCType:@encode(UIVerticalBarCompressionBehavior)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 @end
 
 @implementation UIPickerView (UIKitDeclared)
@@ -880,8 +875,8 @@ static const char UIKitDeclaredKey_UIResponder_i_activityItemsConfiguration;
 
 @implementation UISegmentedControl (UIKitDeclared)
 static const char UIKitDeclaredKey_UISegmentedControl_i_segmentedControlStyle;
-- (NSInteger)segmentedControlStyle { NSInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UISegmentedControl_i_segmentedControlStyle); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setSegmentedControlStyle:(NSInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UISegmentedControl_i_segmentedControlStyle, [NSValue valueWithBytes:&v objCType:@encode(NSInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+- (UISegmentedControlStyle)segmentedControlStyle { UISegmentedControlStyle v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UISegmentedControl_i_segmentedControlStyle); if (b) [b getValue:&v size:sizeof v]; return v; }
+- (void)setSegmentedControlStyle:(UISegmentedControlStyle)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UISegmentedControl_i_segmentedControlStyle, [NSValue valueWithBytes:&v objCType:@encode(UISegmentedControlStyle)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 static const char UIKitDeclaredKey_UISegmentedControl_i_springLoaded;
 - (BOOL)isSpringLoaded { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UISegmentedControl_i_springLoaded); if (b) [b getValue:&v size:sizeof v]; return v; }
 - (void)setSpringLoaded:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UISegmentedControl_i_springLoaded, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
@@ -932,8 +927,8 @@ static const char UIKitDeclaredKey_UITabBarController_i_prominentTabIdentifier;
 - (NSString *)prominentTabIdentifier { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UITabBarController_i_prominentTabIdentifier); }
 - (void)setProminentTabIdentifier:(NSString *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITabBarController_i_prominentTabIdentifier, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_UITabBarController_i_tabBarMinimizeBehavior;
-- (NSInteger)tabBarMinimizeBehavior { NSInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UITabBarController_i_tabBarMinimizeBehavior); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setTabBarMinimizeBehavior:(NSInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITabBarController_i_tabBarMinimizeBehavior, [NSValue valueWithBytes:&v objCType:@encode(NSInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+- (UITabBarMinimizeBehavior)tabBarMinimizeBehavior { UITabBarMinimizeBehavior v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UITabBarController_i_tabBarMinimizeBehavior); if (b) [b getValue:&v size:sizeof v]; return v; }
+- (void)setTabBarMinimizeBehavior:(UITabBarMinimizeBehavior)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITabBarController_i_tabBarMinimizeBehavior, [NSValue valueWithBytes:&v objCType:@encode(UITabBarMinimizeBehavior)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 @end
 
 @implementation UITabBarItem (UIKitDeclared)
@@ -991,11 +986,11 @@ static const char UIKitDeclaredKey_UIView_i_maskView;
 - (UIView *)maskView { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UIView_i_maskView); }
 - (void)setMaskView:(UIView *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIView_i_maskView, v, OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 static const char UIKitDeclaredKey_UIView_i_maximumContentSizeCategory;
-- (NSString *)maximumContentSizeCategory { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UIView_i_maximumContentSizeCategory); }
-- (void)setMaximumContentSizeCategory:(NSString *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIView_i_maximumContentSizeCategory, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (UIContentSizeCategory)maximumContentSizeCategory { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UIView_i_maximumContentSizeCategory); }
+- (void)setMaximumContentSizeCategory:(UIContentSizeCategory)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIView_i_maximumContentSizeCategory, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_UIView_i_minimumContentSizeCategory;
-- (NSString *)minimumContentSizeCategory { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UIView_i_minimumContentSizeCategory); }
-- (void)setMinimumContentSizeCategory:(NSString *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIView_i_minimumContentSizeCategory, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (UIContentSizeCategory)minimumContentSizeCategory { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UIView_i_minimumContentSizeCategory); }
+- (void)setMinimumContentSizeCategory:(UIContentSizeCategory)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIView_i_minimumContentSizeCategory, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_UIView_i_transform3D;
 - (CATransform3D)transform3D { CATransform3D v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIView_i_transform3D); if (b) [b getValue:&v size:sizeof v]; return v; }
 - (void)setTransform3D:(CATransform3D)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIView_i_transform3D, [NSValue valueWithBytes:&v objCType:@encode(CATransform3D)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }

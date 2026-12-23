@@ -165,6 +165,7 @@
 #import <UIKit/UIUpdateInfo.h>
 #import <UIKit/UIUpdateLink.h>
 #import <UIKit/UIPrinting.h>
+#import <UIKit/UIStateRestoration.h>
 #import <UIKit/UIViewControllerPreferences.h>
 #import <UIKit/UIPresentationKinds.h>
 #import <UIKit/UILegacyAlerts.h>

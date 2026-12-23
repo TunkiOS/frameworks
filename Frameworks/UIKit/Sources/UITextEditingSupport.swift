@@ -171,6 +171,7 @@ extension UITextView {
         set { extras.sizingRule = newValue }
     }
 
+    @available(iOS 18.2, macCatalyst 18.2, *)
     @objc var subclassForWritingToolsCoordinator: AnyClass { UIWritingToolsCoordinator.self }
 
     @objc(isTextDragActive) final func textDragActiveGetter() -> Bool { false }
@@ -213,6 +214,7 @@ extension UITextView {
     @objc(writingToolsActive) var isWritingToolsActive: Bool { false }
 
     /// The writing tools are not available, so there is no coordinator.
+    @available(iOS 18.2, macCatalyst 18.2, *)
     @objc var writingToolsCoordinator: UIWritingToolsCoordinator? { nil }
 
     /// Fills the rectangles of the range with the highlight's background color, or its text color made faint.

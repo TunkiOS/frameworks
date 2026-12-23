@@ -24,12 +24,13 @@ typedef NS_OPTIONS(NSInteger, UIScrollTypeMask) {
 /// begins once the fingers have moved a few points, and reports how far
 /// and how fast.
 NS_SWIFT_UI_ACTOR
+API_AVAILABLE(ios(3.2), macCatalyst(13.1))
 @interface UIPanGestureRecognizer : UIGestureRecognizer
 
 /// The fewest fingers that count; one by default.
-@property (nonatomic) NSUInteger minimumNumberOfTouches;
+@property (nonatomic) NSUInteger minimumNumberOfTouches API_AVAILABLE(ios(3.2), macCatalyst(13.1));
 /// The most fingers that count; no limit by default.
-@property (nonatomic) NSUInteger maximumNumberOfTouches;
+@property (nonatomic) NSUInteger maximumNumberOfTouches API_AVAILABLE(ios(3.2), macCatalyst(13.1));
 
 /// The kinds of scrolling that drive the pan as well as touches; none by
 /// default. Kept: scroll events do not reach recognizers here.
@@ -37,11 +38,11 @@ NS_SWIFT_UI_ACTOR
 
 /// How far the fingers have moved since the pan began, in a view's
 /// coordinates (the window's if nil).
-- (CGPoint)translationInView:(nullable UIView *)view;
+- (CGPoint)translationInView:(nullable UIView *)view API_AVAILABLE(ios(3.2), macCatalyst(13.1));
 /// Changes what `translationInView:` reports from now on.
-- (void)setTranslation:(CGPoint)translation inView:(nullable UIView *)view;
+- (void)setTranslation:(CGPoint)translation inView:(nullable UIView *)view API_AVAILABLE(ios(3.2), macCatalyst(13.1));
 /// How fast the fingers moved at the latest report, in points a second.
-- (CGPoint)velocityInView:(nullable UIView *)view;
+- (CGPoint)velocityInView:(nullable UIView *)view API_AVAILABLE(ios(3.2), macCatalyst(13.1));
 
 @end
 

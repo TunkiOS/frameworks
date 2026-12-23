@@ -8,34 +8,34 @@ NS_ASSUME_NONNULL_BEGIN
 /// its kin give.
 @interface NSCoder (UIGeometryKeyedCoding)
 /// Writes a point.
-- (void)encodeCGPoint:(CGPoint)point forKey:(NSString *)key API_AVAILABLE(ios(2.0), macCatalyst(13.1));
+- (void)encodeCGPoint:(CGPoint)point forKey:(NSString *)key;
 /// Writes a vector.
-- (void)encodeCGVector:(CGVector)vector forKey:(NSString *)key API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+- (void)encodeCGVector:(CGVector)vector forKey:(NSString *)key;
 /// Writes a size.
-- (void)encodeCGSize:(CGSize)size forKey:(NSString *)key API_AVAILABLE(ios(2.0), macCatalyst(13.1));
+- (void)encodeCGSize:(CGSize)size forKey:(NSString *)key;
 /// Writes a rectangle.
-- (void)encodeCGRect:(CGRect)rect forKey:(NSString *)key API_AVAILABLE(ios(2.0), macCatalyst(13.1));
+- (void)encodeCGRect:(CGRect)rect forKey:(NSString *)key;
 /// Writes an affine transform.
-- (void)encodeCGAffineTransform:(CGAffineTransform)transform forKey:(NSString *)key API_AVAILABLE(ios(2.0), macCatalyst(13.1));
+- (void)encodeCGAffineTransform:(CGAffineTransform)transform forKey:(NSString *)key;
 /// Writes edge insets.
-- (void)encodeUIEdgeInsets:(UIEdgeInsets)insets forKey:(NSString *)key API_AVAILABLE(ios(2.0), macCatalyst(13.1));
+- (void)encodeUIEdgeInsets:(UIEdgeInsets)insets forKey:(NSString *)key;
 /// Writes directional edge insets.
 - (void)encodeDirectionalEdgeInsets:(NSDirectionalEdgeInsets)insets forKey:(NSString *)key API_AVAILABLE(ios(11.0), macCatalyst(13.1));
 /// Writes an offset.
 - (void)encodeUIOffset:(UIOffset)offset forKey:(NSString *)key API_AVAILABLE(ios(5.0), macCatalyst(13.1));
 
 /// Reads a point; zero when the key holds none.
-- (CGPoint)decodeCGPointForKey:(NSString *)key API_AVAILABLE(ios(2.0), macCatalyst(13.1));
+- (CGPoint)decodeCGPointForKey:(NSString *)key;
 /// Reads a vector; zero when the key holds none.
-- (CGVector)decodeCGVectorForKey:(NSString *)key API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+- (CGVector)decodeCGVectorForKey:(NSString *)key;
 /// Reads a size; zero when the key holds none.
-- (CGSize)decodeCGSizeForKey:(NSString *)key API_AVAILABLE(ios(2.0), macCatalyst(13.1));
+- (CGSize)decodeCGSizeForKey:(NSString *)key;
 /// Reads a rectangle; zero when the key holds none.
-- (CGRect)decodeCGRectForKey:(NSString *)key API_AVAILABLE(ios(2.0), macCatalyst(13.1));
+- (CGRect)decodeCGRectForKey:(NSString *)key;
 /// Reads an affine transform; the identity when the key holds none.
-- (CGAffineTransform)decodeCGAffineTransformForKey:(NSString *)key API_AVAILABLE(ios(2.0), macCatalyst(13.1));
+- (CGAffineTransform)decodeCGAffineTransformForKey:(NSString *)key;
 /// Reads edge insets; zero when the key holds none.
-- (UIEdgeInsets)decodeUIEdgeInsetsForKey:(NSString *)key API_AVAILABLE(ios(2.0), macCatalyst(13.1));
+- (UIEdgeInsets)decodeUIEdgeInsetsForKey:(NSString *)key;
 /// Reads directional edge insets; zero when the key holds none.
 - (NSDirectionalEdgeInsets)decodeDirectionalEdgeInsetsForKey:(NSString *)key API_AVAILABLE(ios(11.0), macCatalyst(13.1));
 /// Reads an offset; zero when the key holds none.
