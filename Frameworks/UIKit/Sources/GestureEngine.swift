@@ -56,8 +56,8 @@ enum GestureEngine {
             }
             current = view.superview
         }
-        guard !found.isEmpty else { return }
         touch._compatSetGestureRecognizers(found)
+        guard !found.isEmpty else { return }
         tracked.append(touch)
         for recognizer in found {
             recognizer.record.inPlay = true
@@ -80,7 +80,7 @@ enum GestureEngine {
         var order: [UIGestureRecognizer] = []
         var share: [ObjectIdentifier: [UITouch]] = [:]
         for touch in touches {
-            for recognizer in touch.gestureRecognizers where recognizer.record.enabled && recognizer.record.view != nil
+            for recognizer in touch.gestureState.recognizers where recognizer.record.enabled && recognizer.record.view != nil
                 && !recognizer.record.ignored.contains(ObjectIdentifier(touch)) {
                 let key = ObjectIdentifier(recognizer)
                 if share[key] == nil { order.append(recognizer) }
@@ -107,7 +107,7 @@ enum GestureEngine {
         // A recognizer that took no part (turned off, say) still lets go of touches that are over.
         if phase == .ended || phase == .cancelled {
             for touch in touches {
-                for recognizer in touch.gestureRecognizers { recognizer.record.touches.removeAll { $0 === touch } }
+                for recognizer in touch.gestureState.recognizers { recognizer.record.touches.removeAll { $0 === touch } }
             }
         }
     }
