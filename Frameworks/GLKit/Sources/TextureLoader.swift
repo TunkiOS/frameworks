@@ -1,9 +1,15 @@
-import AppKit
 import CoreGraphics
 import Foundation
 import GLKitPrivate
 import ImageIO
+#if os(macOS)
+import AppKit
 import OpenGL.GL3
+#else
+import OpenGLES
+import OpenGLES.ES3
+import UIKit
+#endif
 
 // Textures from pictures, in the current OpenGL context or in one that shares its textures.
 
@@ -89,6 +95,12 @@ extension TexturePicture {
     }
 
     fileprivate init(name: String, scaleFactor: CGFloat, bundle: Bundle?) throws {
+#if !os(macOS)
+        guard let pixels = UIImage(named: name, in: bundle ?? .main, compatibleWith: UITraitCollection(displayScale: max(scaleFactor, 1)))?.cgImage else {
+            throw failure(.fileOrURLNotFound, "There is no image named \(name) in the bundle")
+        }
+        try self.init(pixels)
+#else
         guard let image = (bundle ?? .main).image(forResource: name) else {
             throw failure(.fileOrURLNotFound, "There is no image named \(name) in the bundle")
         }
@@ -99,6 +111,7 @@ extension TexturePicture {
             throw failure(.dataPreprocessingFailure, "The picture can't be decoded")
         }
         try self.init(pixels)
+#endif
     }
 }
 
@@ -132,10 +145,27 @@ extension PictureLayout {
 /// Makes a texture of one picture, or a cube of six.
 private func makeTexture(_ faces: [TexturePicture], _ options: [String: NSNumber]?) throws -> GLKTextureInfo {
     func isOn(_ option: String) -> Bool { options?[option]?.boolValue ?? false }
-    guard CGLGetCurrentContext() != nil else { throw failure(.invalidEAGLContext, "There is no current OpenGL context") }
+#if os(macOS)
+    let hasContext = CGLGetCurrentContext() != nil
+#else
+    let hasContext = EAGLContext.current() != nil
+#endif
+    guard hasContext else { throw failure(.invalidEAGLContext, "There is no current OpenGL context") }
+#if os(macOS)
     var pictures = faces
+#else
+    // OpenGL ES 2 has channels of 8 bits only.
+    var pictures = faces.map(\.withBytes)
+#endif
     let first = pictures[0], isCube = pictures.count == 6, multiplies = isOn(GLKTextureLoaderApplyPremultiplication)
-    guard let format = first.internalFormat(sRGB: isOn(GLKTextureLoaderSRGB)) else {
+#if os(macOS)
+    let kept = first.internalFormat(sRGB: isOn(GLKTextureLoaderSRGB)), format = first.format
+#else
+    let grayscaleAsAlpha = isOn(GLKTextureLoaderGrayscaleAsAlpha)
+    let kept = first.embeddedInternalFormat(sRGB: isOn(GLKTextureLoaderSRGB), grayscaleAsAlpha: grayscaleAsAlpha)
+    let format = first.embeddedFormat(grayscaleAsAlpha: grayscaleAsAlpha)
+#endif
+    guard let kept else {
         throw failure(.incompatibleFormatSRGB, "A picture with \(first.channels) channels of \(first.bytesPerChannel * 8) bits can't be sRGB")
     }
     for index in pictures.indices {
@@ -161,8 +191,12 @@ private func makeTexture(_ faces: [TexturePicture], _ options: [String: NSNumber
     glBindTexture(facts.target, facts.name)
     for (index, picture) in pictures.enumerated() {
         let target = isCube ? GLenum(GL_TEXTURE_CUBE_MAP_POSITIVE_X) + GLenum(index) : facts.target
-        glTexImage2D(target, 0, picture.internalFormat(sRGB: isOn(GLKTextureLoaderSRGB)) ?? format, GLsizei(picture.width), GLsizei(picture.height), 0,
+#if os(macOS)
+        glTexImage2D(target, 0, picture.internalFormat(sRGB: isOn(GLKTextureLoaderSRGB)) ?? kept, GLsizei(picture.width), GLsizei(picture.height), 0,
                      picture.format, picture.type, picture.bytes)
+#else
+        glTexImage2D(target, 0, kept, GLsizei(picture.width), GLsizei(picture.height), 0, format, picture.type, picture.bytes)
+#endif
     }
     let hasMipmaps = isOn(GLKTextureLoaderGenerateMipmaps)
     if hasMipmaps { glGenerateMipmap(facts.target) }
@@ -186,9 +220,15 @@ private func makeCube(_ picture: TexturePicture, _ options: [String: NSNumber]?)
     return try makeTexture(faces, options)
 }
 
+#if os(macOS)
+private typealias LoaderContext = NSOpenGLContext
+#else
+private typealias LoaderContext = EAGLContext
+#endif
+
 @objc @implementation extension GLKTextureLoader {
     /// The context that textures are made in when nothing waits for them.
-    @nonobjc final let ownContext: NSOpenGLContext?
+    @nonobjc fileprivate final let ownContext: LoaderContext?
     @nonobjc final let work = DispatchQueue(label: "GLKTextureLoader")
 
     override init() {
@@ -196,10 +236,17 @@ private func makeCube(_ picture: TexturePicture, _ options: [String: NSNumber]?)
         super.init()
     }
 
+#if os(macOS)
     @objc(initWithShareContext:) init(share context: NSOpenGLContext) {
         ownContext = NSOpenGLContext(format: context.pixelFormat, share: context)
         super.init()
     }
+#else
+    @objc(initWithSharegroup:) init(sharegroup: EAGLSharegroup) {
+        ownContext = EAGLContext(api: .openGLES2, sharegroup: sharegroup)
+        super.init()
+    }
+#endif
 
     // MARK: Into the current context
 
@@ -261,8 +308,13 @@ private func makeCube(_ picture: TexturePicture, _ options: [String: NSNumber]?)
         work.async { [self] in
             let result = Result {
                 guard let ownContext else { throw failure(.invalidEAGLContext, "The loader has no OpenGL context") }
+#if os(macOS)
                 ownContext.makeCurrentContext()
                 defer { NSOpenGLContext.clearCurrentContext() }
+#else
+                EAGLContext.setCurrent(ownContext)
+                defer { EAGLContext.setCurrent(nil) }
+#endif
                 let texture = try make()
                 // Other contexts see a texture once the commands that fill it are done.
                 glFinish()

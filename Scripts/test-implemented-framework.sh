@@ -26,6 +26,12 @@ else
     flags+=(-I "$support/usr/lib/swift" -Xcc -isystem -Xcc "$support/usr/include")
     # As the build does: the framework's headers import the SDK's UIKit.
     [ ! -f "Frameworks/$name/UsesSDKFrameworks" ] || flags+=(-Xcc -F -Xcc "$support/System/Library/Frameworks" -Fsystem "$support/System/Library/Frameworks")
+    # Also as the build does: these come before what the SDK's modules link.
+    if [ -f "Frameworks/$name/Dependencies.ios" ]; then
+        while IFS= read -r dependency; do
+            [ -z "$dependency" ] || flags+=(-framework "$dependency")
+        done < "Frameworks/$name/Dependencies.ios"
+    fi
 fi
 FRAMEWORK_TARGET=$target FRAMEWORK_INSTALL_NAME=@rpath/$name.framework/$name Scripts/build-implemented-framework.sh "$name" "$out" >/dev/null
 [ ! -d "$out/.package-modules" ] || flags+=(-I "$out/.package-modules")

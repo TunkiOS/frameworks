@@ -1,7 +1,11 @@
 #pragma once
 #include <os/availability.h>
 #import <GLKit/GLKitBase.h>
+#if TARGET_OS_IPHONE
+#import <OpenGLES/ES2/gl.h>
+#else
 #import <OpenGL/gl3.h>
+#endif
 #import <GLKit/GLKEffectProperty.h>
 
 #ifdef __cplusplus

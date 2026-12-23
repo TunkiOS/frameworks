@@ -2,12 +2,17 @@
 #import <GLKit/GLKit.h>
 
 // The frameworks the headers build on.
-__asm__(".linker_option \"-framework\", \"AppKit\"");
 __asm__(".linker_option \"-framework\", \"CoreFoundation\"");
 __asm__(".linker_option \"-framework\", \"CoreGraphics\"");
 __asm__(".linker_option \"-framework\", \"Foundation\"");
 __asm__(".linker_option \"-framework\", \"ModelIO\"");
+#if TARGET_OS_IPHONE
+__asm__(".linker_option \"-framework\", \"OpenGLES\"");
+__asm__(".linker_option \"-framework\", \"UIKit\"");
+#else
+__asm__(".linker_option \"-framework\", \"AppKit\"");
 __asm__(".linker_option \"-framework\", \"OpenGL\"");
+#endif
 
 #include <stdio.h>
 #include <stdlib.h>
