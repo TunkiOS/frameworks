@@ -188,4 +188,149 @@ func runFormTests() {
     check(inserted.titleAlignment == .left && second.titleAlignment == .left, "every entry takes the alignment")
     form.setBordered(true)
     check(second.isBordered, "every entry takes the border")
+
+    runMatrixCodingTests()
+}
+
+/// Archives as a matrix would, with the keys the closure writes.
+@objc(MatrixArchive) private final class MatrixArchive: NSObject, NSCoding {
+    let fill: (NSCoder) -> Void
+    init(_ fill: @escaping (NSCoder) -> Void) { self.fill = fill }
+    init?(coder: NSCoder) { nil }
+    func encode(with coder: NSCoder) { fill(coder) }
+}
+
+/// The matrix an archive of the keys decodes to.
+private func decodedMatrix(_ fill: @escaping (NSCoder) -> Void) -> NSMatrix? {
+    let archiver = NSKeyedArchiver(requiringSecureCoding: false)
+    archiver.setClassName("NSMatrix", for: MatrixArchive.self)
+    archiver.encode(MatrixArchive(fill), forKey: NSKeyedArchiveRootObjectKey)
+    guard let unarchiver = try? NSKeyedUnarchiver(forReadingFrom: archiver.encodedData) else { return nil }
+    unarchiver.requiresSecureCoding = false
+    return unarchiver.decodeObject(forKey: NSKeyedArchiveRootObjectKey) as? NSMatrix
+}
+
+/// Button cells tagged 0 up, the one at `on` turned on.
+private func taggedCells(_ count: Int, on: Int? = nil) -> [NSCell] {
+    (0..<count).map { index in
+        let cell = NSButtonCell(textCell: "c\(index)")
+        cell.tag = index
+        if index == on { cell.state = .on }
+        return cell
+    }
+}
+
+/// The position of a matrix's key cell, or (-1, -1).
+private func keyPosition(_ matrix: NSMatrix) -> (Int, Int) {
+    var (row, column) = (-1, -1)
+    if let key = matrix.keyCell, matrix.getRow(&row, column: &column, of: key) { return (row, column) }
+    return (-1, -1)
+}
+
+/// Decoding, from archives with the keys and flags macOS writes.
+/// QUIRK: the values were read on macOS 27.0.1 by unarchiving the same archives with the system's NSMatrix.
+private func runMatrixCodingTests() {
+    let radio = Int32(bitPattern: 0x4400_0000), list = Int32(bitPattern: 0x2400_0000)
+
+    // The cells fill the grid row by row.
+    let grid = decodedMatrix { coder in
+        coder.encode(radio, forKey: "NSMatrixFlags")
+        coder.encode(2, forKey: "NSNumRows")
+        coder.encode(2, forKey: "NSNumCols")
+        coder.encode(taggedCells(4, on: 2), forKey: "NSCells")
+    }
+    check(grid?.numberOfRows == 2 && grid?.numberOfColumns == 2, "a decoded matrix has the archived rows and columns")
+    check(grid?.cells.map(\.tag) == [0, 1, 2, 3], "a decoded matrix has the archived cells in order")
+    check(grid?.cell(atRow: 1, column: 0)?.tag == 2, "the cells fill the grid row by row")
+
+    // QUIRK: a radio matrix selects the cell that is on, and makes it the key cell.
+    check(grid?.mode == .radioModeMatrix, "the flags give the mode")
+    check(grid?.selectedRow == 1 && grid?.selectedColumn == 0, "a decoded radio matrix selects the cell that is on")
+    check(grid.map(keyPosition).map { $0 == (1, 0) } == true, "the selected cell is the key cell")
+    check(grid?.cells.map(\.state) == [.off, .off, .on, .off], "the cells keep their states")
+
+    // QUIRK: with no cell on, a radio matrix turns its first cell on, whatever the archive names as selected.
+    let named = decodedMatrix { coder in
+        let cells = taggedCells(4)
+        coder.encode(radio, forKey: "NSMatrixFlags")
+        coder.encode(2, forKey: "NSNumRows")
+        coder.encode(2, forKey: "NSNumCols")
+        coder.encode(cells, forKey: "NSCells")
+        coder.encode(cells[3], forKey: "NSSelectedCell")
+        coder.encode(1, forKey: "NSSelectedRow")
+        coder.encode(1, forKey: "NSSelectedCol")
+    }
+    check(named?.selectedRow == 0 && named?.selectedColumn == 0, "a radio matrix with no cell on selects its first")
+    check(named?.cell(atRow: 0, column: 0)?.state == .on, "and turns it on")
+
+    // A radio matrix that allows an empty selection stays empty.
+    let empty = decodedMatrix { coder in
+        coder.encode(Int32(bitPattern: 0x5400_0000), forKey: "NSMatrixFlags")
+        coder.encode(1, forKey: "NSNumRows")
+        coder.encode(2, forKey: "NSNumCols")
+        coder.encode(taggedCells(2), forKey: "NSCells")
+    }
+    check(empty?.allowsEmptySelection == true, "the flags allow an empty selection")
+    check(empty?.selectedRow == -1 && empty?.selectedCell() == nil, "a radio matrix that may be empty selects nothing")
+
+    // QUIRK: other modes come back with no selection, their cells' states kept.
+    let chosen = decodedMatrix { coder in
+        let cells = taggedCells(4, on: 3)
+        coder.encode(list, forKey: "NSMatrixFlags")
+        coder.encode(2, forKey: "NSNumRows")
+        coder.encode(2, forKey: "NSNumCols")
+        coder.encode(cells, forKey: "NSCells")
+        coder.encode(cells[3], forKey: "NSSelectedCell")
+        coder.encode(1, forKey: "NSSelectedRow")
+        coder.encode(1, forKey: "NSSelectedCol")
+    }
+    check(chosen?.mode == .listModeMatrix, "a list matrix's flags")
+    check(chosen?.selectedRow == -1 && chosen?.selectedColumn == -1, "a decoded list matrix selects nothing")
+    check(chosen.map(keyPosition).map { $0 == (-1, -1) } == true, "a decoded list matrix has no key cell")
+    check(chosen?.cell(atRow: 1, column: 1)?.state == .on, "a decoded list matrix keeps its cells' states")
+
+    // The settings, sizes, classes, colors and double action.
+    let settings = decodedMatrix { coder in
+        let prototype = NSButtonCell(textCell: "p")
+        prototype.tag = 7
+        coder.encode(Int32(bitPattern: 0x2B10_0000), forKey: "NSMatrixFlags")
+        coder.encode(NSSize(width: 30, height: 12), forKey: "NSCellSize")
+        coder.encode(NSSize(width: 5, height: 6), forKey: "NSIntercellSpacing")
+        coder.encode("NSButtonCell", forKey: "NSCellClass")
+        coder.encode(prototype, forKey: "NSProtoCell")
+        coder.encode("copy:", forKey: "NSDoubleAction")
+        coder.encode(NSColor.red, forKey: "NSCellBackgroundColor")
+        coder.encode(NSColor.blue, forKey: "NSBackgroundColor")
+    }
+    check(settings?.mode == .listModeMatrix, "the mode of a matrix with several flags")
+    check(settings?.isAutoscroll == true && settings?.drawsCellBackground == true && settings?.drawsBackground == true, "the flags give the drawing and scrolling settings")
+    check(settings?.isSelectionByRect == false && settings?.allowsEmptySelection == false && settings?.autosizesCells == false, "settings whose bits are clear are off")
+    check(settings?.tabKeyTraversesCells == false, "a tab setting that was set is kept")
+    check(settings?.cellSize == NSSize(width: 30, height: 12) && settings?.intercellSpacing == NSSize(width: 5, height: 6), "the archived sizes")
+    check(settings?.cellClass == NSButtonCell.self, "the cell class is read from its name")
+    check((settings?.prototype as? NSButtonCell).map { $0.tag == 7 && $0.title == "p" } == true, "the prototype")
+    check(settings?.doubleAction == #selector(NSText.copy(_:)), "the double action is read from its name")
+    check(settings?.cellBackgroundColor == NSColor.red && settings?.backgroundColor == NSColor.blue, "the colors")
+    check(settings?.makeCell(atRow: 0, column: 0) is NSButtonCell && settings?.makeCell(atRow: 0, column: 0).tag == 7 && settings?.makeCell(atRow: 0, column: 0).title == "p", "new cells copy the decoded prototype")
+
+    // QUIRK: an archive without flags or sizes is a track matrix of zero-sized cells, without selection by rectangle.
+    let bare = decodedMatrix { _ in }
+    check(bare?.mode == .trackModeMatrix, "no flags is a track matrix")
+    check(bare?.isSelectionByRect == false, "no flags turns selection by rectangle off")
+    check(bare?.cellSize == .zero && bare?.intercellSpacing == .zero, "missing sizes are zero")
+    check(bare?.numberOfRows == 0 && bare?.cells.isEmpty == true, "no cells")
+    check(bare?.cellBackgroundColor == nil, "no cell background color")
+    check(bare?.tabKeyTraversesCells == true, "tab moves between a track matrix's cells until set")
+
+    // QUIRK: until it is set, tab moves between cells in every mode but radio, following the mode.
+    let modes = NSMatrix(frame: .zero)
+    check(!modes.tabKeyTraversesCells, "tab doesn't move between a radio matrix's cells")
+    modes.mode = .listModeMatrix
+    check(modes.tabKeyTraversesCells, "it does in a list matrix")
+    modes.mode = .radioModeMatrix
+    check(!modes.tabKeyTraversesCells, "and not once the matrix is radio again")
+    modes.tabKeyTraversesCells = true
+    modes.mode = .listModeMatrix
+    modes.mode = .radioModeMatrix
+    check(modes.tabKeyTraversesCells, "a set value stays, whatever the mode")
 }

@@ -486,5 +486,32 @@ extension NSButtonCell {
         super.init(coder: coder)
         applyArchivedButtonState(coder)
     }
+
+    /// Another button cell with the same values: the cell's, then the button's own.
+    /// QUIRK: a copy keeps the title, alternate title, key equivalent, bezel, image settings, state, tag and repeat timing; observed on macOS 27.0.1 with copy(), pinned by CellTests.
+    @objc(copyWithZone:) public override func copy(with zone: NSZone?) -> Any {
+        let copy = super.copy(with: zone)
+        (copy as? NSButtonCell)?.copyButtonValues(from: self)
+        return copy
+    }
+
+    /// Takes the button values of another button cell; the mouse tracking state is not copied.
+    @nonobjc private final func copyButtonValues(from other: NSButtonCell) {
+        buttonTitle = other.buttonTitle; buttonAlternateTitle = other.buttonAlternateTitle; buttonAlternateImage = other.buttonAlternateImage
+        buttonImagePosition = other.buttonImagePosition; buttonImageScaling = other.buttonImageScaling
+        buttonKeyEquivalent = other.buttonKeyEquivalent; buttonKeyMask = other.buttonKeyMask; buttonBezelStyle = other.buttonBezelStyle
+        buttonTransparent = other.buttonTransparent; buttonBezelColor = other.buttonBezelColor; buttonBorderOnlyInside = other.buttonBorderOnlyInside
+        buttonShowsStateBy = other.buttonShowsStateBy; buttonHighlightsBy = other.buttonHighlightsBy; buttonKind = other.buttonKind
+        buttonAttributedTitle = other.buttonAttributedTitle; buttonAttributedAlternateTitle = other.buttonAttributedAlternateTitle
+        buttonDimsImage = other.buttonDimsImage; buttonSound = other.buttonSound; buttonBackgroundColor = other.buttonBackgroundColor
+        buttonPeriodicDelay = other.buttonPeriodicDelay; buttonPeriodicInterval = other.buttonPeriodicInterval
+        buttonGradient = other.buttonGradient; buttonKeyFont = other.buttonKeyFont
+    }
+
+    /// Archives the button cell: its cell, with the title as its contents, and its alternate title.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        encodeArchivedButtonState(coder)
+    }
 }
 #endif

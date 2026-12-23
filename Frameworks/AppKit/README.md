@@ -338,7 +338,7 @@ What the library must keep to:
   or `NSCollectionViewGridLayout`, the content and prototype grid, registered
   item classes, selection and hit testing.
 - `NSMatrix`, `NSForm`, `NSFormCell`: the cell grid, its modes and selection
-  rules, sizing and actions. `NSPopUpButton`, `NSPopUpButtonCell`,
+  rules, sizing, actions and decoding from archives. `NSPopUpButton`, `NSPopUpButtonCell`,
   `NSMenuItemCell`: items, the chosen item, pull-down menus, sizes.
   `NSComboBox`, `NSComboBoxCell`: their own list or a data source, the
   chosen index and completion. `NSColorWell` and `NSColorPanel`: the shared

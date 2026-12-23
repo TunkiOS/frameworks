@@ -191,4 +191,84 @@ func runCellTests() {
     check(sized.sizeThatFits(NSSize(width: 500, height: 500)) == sized.cell!.cellSize, "sizeThatFits answers the cell's size")
     check(NSControl(frame: .zero).intrinsicContentSize == NSSize(width: -1, height: -1), "a plain control has no intrinsic size")
     check(sized.currentEditor() == nil && !sized.allowsExpansionToolTips, "no editor and no expansion tool tips")
+
+    runButtonCellArchivingTests()
+}
+
+/// The values the root object of a keyed archive keeps under the keys, objects resolved.
+private func archivedValues(_ data: Data, _ keys: [String]) -> [String: Any] {
+    guard let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
+          let objects = plist["$objects"] as? [Any], let top = plist["$top"] as? [String: Any] else { return [:] }
+    // A reference describes itself as "<CFKeyedArchiverUID …>{value = n}".
+    func resolve(_ value: Any) -> Any {
+        let text = "\(value)"
+        guard text.contains("value = "), let index = Int(text.components(separatedBy: "value = ").last?.dropLast() ?? ""), objects.indices.contains(index) else { return value }
+        return objects[index]
+    }
+    guard let root = top["root"].map(resolve) as? [String: Any] else { return [:] }
+    var values: [String: Any] = [:]
+    for key in keys { if let value = root[key] { values[key] = resolve(value) } }
+    return values
+}
+
+/// The button cell an archive of the cell decodes to, and the archive.
+private func archivedButtonCell(_ cell: NSButtonCell) -> (NSButtonCell?, Data) {
+    guard let data = try? NSKeyedArchiver.archivedData(withRootObject: cell, requiringSecureCoding: false),
+          let unarchiver = try? NSKeyedUnarchiver(forReadingFrom: data) else { return (nil, Data()) }
+    unarchiver.requiresSecureCoding = false
+    return (unarchiver.decodeObject(forKey: NSKeyedArchiveRootObjectKey) as? NSButtonCell, data)
+}
+
+/// Button cells archive their titles.
+/// QUIRK: the title is written as "NSContents" and the alternate title, when there is one, as "NSAlternateContents", whatever the state; read on macOS 27.0.1 by archiving button cells.
+private func runButtonCellArchivingTests() {
+    let plain = NSButtonCell(textCell: "Hello")
+    let (decodedPlain, plainData) = archivedButtonCell(plain)
+    check(decodedPlain?.title == "Hello", "a button cell keeps its title through an archive")
+    check(archivedValues(plainData, ["NSContents"])["NSContents"] as? String == "Hello", "the title is the archived contents")
+    check(archivedValues(plainData, ["NSAlternateContents"]).isEmpty, "no alternate title, no alternate contents")
+
+    let radio = NSButtonCell(textCell: "Radio")
+    radio.setButtonType(.radio)
+    radio.state = .on
+    let (decodedRadio, radioData) = archivedButtonCell(radio)
+    check(decodedRadio?.title == "Radio", "a radio button cell that is on keeps its title")
+    check(decodedRadio?.state == .on, "and its state")
+    check(archivedValues(radioData, ["NSContents"])["NSContents"] as? String == "Radio", "the contents are the title, not the state")
+
+    let toggle = NSButtonCell(textCell: "Show")
+    toggle.setButtonType(.switch)
+    toggle.alternateTitle = "Hide"
+    let (decodedToggle, toggleData) = archivedButtonCell(toggle)
+    check(decodedToggle?.title == "Show" && decodedToggle?.alternateTitle == "Hide", "a button cell keeps its alternate title")
+    check(archivedValues(toggleData, ["NSAlternateContents"])["NSAlternateContents"] as? String == "Hide", "the alternate title is archived as the alternate contents")
+
+    let (decodedEmpty, _) = archivedButtonCell(NSButtonCell(textCell: ""))
+    check(decodedEmpty?.title == "", "an empty title stays empty")
+
+    // QUIRK: a copied button cell keeps its button settings as well as its cell's; read on macOS 27.0.1.
+    let original = NSButtonCell(textCell: "Title")
+    original.setButtonType(.switch)
+    original.alternateTitle = "Alt"
+    original.keyEquivalent = "k"
+    original.keyEquivalentModifierMask = [.command]
+    original.bezelStyle = .flexiblePush
+    original.imagePosition = .imageLeft
+    original.isTransparent = true
+    original.imageScaling = .scaleAxesIndependently
+    original.state = .on
+    original.tag = 3
+    original.setPeriodicDelay(0.7, interval: 0.2)
+    original.showsBorderOnlyWhileMouseInside = true
+    original.imageDimsWhenDisabled = true
+    let copied = original.copy() as? NSButtonCell
+    var (delay, interval): (Float, Float) = (0, 0)
+    copied?.getPeriodicDelay(&delay, interval: &interval)
+    check(copied?.title == "Title" && copied?.alternateTitle == "Alt", "a copied button cell keeps its titles")
+    check(copied?.keyEquivalent == "k" && copied?.keyEquivalentModifierMask == [.command], "and its key equivalent")
+    check(copied?.bezelStyle == .flexiblePush && copied?.isTransparent == true && copied?.showsBorderOnlyWhileMouseInside == true, "and its bezel settings")
+    check(copied?.imagePosition == .imageLeft && copied?.imageScaling == .scaleAxesIndependently && copied?.imageDimsWhenDisabled == true, "and its image settings")
+    check(copied?.state == .on && copied?.tag == 3, "and its state and tag")
+    check(abs(delay - 0.7) < 0.01 && abs(interval - 0.2) < 0.01, "and its repeat timing")
+    check(copied?.highlightsBy == original.highlightsBy && copied?.showsStateBy == original.showsStateBy, "and how it shows its state")
 }

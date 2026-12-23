@@ -23,7 +23,8 @@ extension NSMatrix {
     private var matrixEmptySelection = false
     private var matrixSelectionByRect = true
     private var matrixAutosizes = false
-    private var matrixTabTraverses = false
+    /// Whether tab moves between cells, or nil until it is set.
+    @nonobjc private var matrixTabTraverses: Bool?
     private var matrixDrawsBackground = false
     private var matrixDrawsCellBackground = false
     private var matrixBackground = NSColor.controlColor
@@ -48,10 +49,36 @@ extension NSMatrix {
         setUp()
     }
 
-    /// Makes an empty matrix from an archive.
+    /// Makes a matrix from an archive: its mode and settings, its cells
+    /// row by row, and, in radio mode, the selection its cells' states give.
+    /// QUIRK: only a radio matrix comes back with a selection, the first cell that is on or else its first cell, whatever the archive names as selected; every mode keeps its cells' states. A missing NSMatrixFlags means a track matrix, and missing sizes are zero. Observed on macOS 27.0.1 by unarchiving matrices and hand-made archives, pinned by MatrixTests.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init(coder: coder)
         setUp()
+        let flags = MatrixFlags(rawValue: UInt32(truncatingIfNeeded: coder.decodeInt64(forKey: "NSMatrixFlags")))
+        matrixMode = NSMatrix.Mode(rawValue: flags.mode.rawValue) ?? .trackModeMatrix
+        matrixEmptySelection = flags.allowsEmptySelection
+        matrixAutoscroll = flags.autoscroll
+        matrixSelectionByRect = flags.selectionByRect
+        matrixDrawsCellBackground = flags.drawsCellBackground
+        matrixDrawsBackground = flags.drawsBackground
+        matrixTabTraverses = flags.tabKeyTraversesCells
+        let grid = matrixStore
+        grid.grid.cellSize = LayoutSize(coder.decodeSize(forKey: "NSCellSize"))
+        grid.grid.spacing = LayoutSize(coder.decodeSize(forKey: "NSIntercellSpacing"))
+        matrixPrototype = coder.decodeObject(forKey: "NSProtoCell") as? NSCell
+        if let name = coder.decodeObject(forKey: "NSCellClass") as? String, let kind = NSClassFromString(name) { matrixCellClass = kind }
+        if let color = coder.decodeObject(forKey: "NSBackgroundColor") as? NSColor { matrixBackground = color }
+        matrixCellBackground = coder.decodeObject(forKey: "NSCellBackgroundColor") as? NSColor
+        matrixDoubleAction = (coder.decodeObject(forKey: "NSDoubleAction") as? String).map { NSSelectorFromString($0) }
+        // The archived cells fill the grid row by row; new cells fill any
+        // places they leave, and any beyond the grid are dropped.
+        var archived = ((coder.decodeObject(forKey: "NSCells") as? [Any]) ?? []).compactMap { $0 as? NSCell }.makeIterator()
+        grid.grid.renew(rows: coder.decodeInteger(forKey: "NSNumRows"), columns: coder.decodeInteger(forKey: "NSNumCols")) { archived.next() ?? newCell() }
+        for cell in grid.grid.cells { cell.controlView = self }
+        if matrixMode == .radioModeMatrix { selectInitially() }
+        // Autosizing is turned on last, so the archived cell size stands.
+        matrixAutosizes = flags.autosizesCells
     }
 
     /// A matrix's cells are its grid's: it keeps no cell of its own, and new cells are of its class's cell class.
@@ -328,9 +355,9 @@ extension NSMatrix {
         get { matrixRecalculates }
         set { matrixRecalculates = newValue }
     }
-    /// Whether tab moves between cells.
+    /// Whether tab moves between cells; until it is set, in every mode but radio.
     @objc var tabKeyTraversesCells: Bool {
-        get { matrixTabTraverses }
+        get { MatrixFlags.traversesCells(set: matrixTabTraverses, mode: MatrixSelectionMode(rawValue: matrixMode.rawValue) ?? .radio) }
         set { matrixTabTraverses = newValue }
     }
     /// The delegate; not retained.

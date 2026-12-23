@@ -130,7 +130,9 @@ extension NSCell {
         if !wraps { flags2 |= 0x40 }
         coder.encode(Int(Int32(bitPattern: flags)), forKey: "NSCellFlags")
         coder.encode(Int(Int32(bitPattern: flags2)), forKey: "NSCellFlags2")
-        if type == .imageCellType, let image { coder.encode(image, forKey: "NSContents") }
+        // QUIRK: a button cell's contents are its title, whatever its state or type; observed on macOS 27.0.1 by archiving button cells, pinned by CellTests.
+        if let button = self as? NSButtonCell { coder.encode(button.title, forKey: "NSContents") }
+        else if type == .imageCellType, let image { coder.encode(image, forKey: "NSContents") }
         else if let value = objectValue { coder.encode(value, forKey: "NSContents") }
         if let font { coder.encode(font, forKey: "NSSupport") }
         if let formatter { coder.encode(formatter, forKey: "NSFormatter") }
@@ -193,6 +195,13 @@ extension NSButtonCell {
         if coder.containsValue(forKey: "NSCellFlags") {
             applyArchivedState(UInt32(truncatingIfNeeded: coder.decodeInteger(forKey: "NSCellFlags")))
         }
+    }
+
+    /// Writes what a button cell adds to its cell's archive: the alternate
+    /// title, under the key `applyArchivedButtonState(_:)` reads.
+    /// QUIRK: the alternate title is written only when there is one; observed on macOS 27.0.1 by archiving button cells, pinned by CellTests.
+    func encodeArchivedButtonState(_ coder: NSCoder) {
+        if !alternateTitle.isEmpty { coder.encode(alternateTitle, forKey: "NSAlternateContents") }
     }
 }
 
