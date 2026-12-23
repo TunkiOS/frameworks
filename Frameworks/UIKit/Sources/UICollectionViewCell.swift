@@ -88,7 +88,7 @@ extension UICollectionViewCell {
         get { collectionCell.selected }
         set {
             collectionCell.selected = newValue
-            setNeedsLayout()
+            setNeedsUpdate()
         }
     }
 
@@ -100,7 +100,7 @@ extension UICollectionViewCell {
         get { collectionCell.highlighted }
         set {
             collectionCell.highlighted = newValue
-            setNeedsLayout()
+            setNeedsUpdate()
         }
     }
 
@@ -113,6 +113,9 @@ extension UICollectionViewCell {
         set {
             collectionCell.backgroundView?.removeFromSuperview()
             collectionCell.backgroundView = newValue
+            // Observed on Mac Catalyst 27.0: a background view and a background configuration take each
+            // other's place (checked by runCellConfigurationTests).
+            if newValue != nil { setBackground(nil) }
             setNeedsLayout()
         }
     }
@@ -132,12 +135,13 @@ extension UICollectionViewCell {
         super.prepareForReuse()
         collectionCell.selected = false
         collectionCell.highlighted = false
-        setNeedsLayout()
+        setNeedsUpdate()
     }
 
     /// Fills the cell with the content view, and the background views behind it.
     @objc open override func layoutSubviews() {
         super.layoutSubviews()
+        updateConfigurationIfWaiting()
         let state = collectionCell
         let whole = CGRect(origin: .zero, size: bounds.size)
         state.contentView.frame = whole
@@ -155,12 +159,22 @@ extension UICollectionViewCell {
                 selected.removeFromSuperview()
             }
         }
+        layOutBackground()
+    }
+}
+
+extension UICollectionViewCell {
+    /// Takes away the background view, for a background configuration that takes its place.
+    @nonobjc func _dropBackgroundView() {
+        collectionCell.backgroundView?.removeFromSuperview()
+        collectionCell.backgroundView = nil
     }
 }
 
 /// The state of a collection view cell.
 final class CollectionCellRecord {
-    let contentView = UIView(frame: .zero)
+    var contentView = UIView(frame: .zero)
+    let configuration = ConfigurationRecord()
     var selected = false
     var highlighted = false
     var backgroundView: UIView?
