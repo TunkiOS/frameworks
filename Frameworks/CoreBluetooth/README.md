@@ -38,27 +38,44 @@ iOS and the iOS simulator.
 
 - Delegate calls run on the queue given at creation, the main queue when
   nil. Calls into the platform and its events all run on one queue of the
-  framework's own; a remote read or write of a published characteristic
-  waits up to three seconds for the delegate to answer it.
+  framework's own. A remote read or write of a published characteristic waits
+  until the delegate answers it, for as long as the platform allows. Without
+  the platform's `gattServer` table, that is three seconds.
 - A peripheral's `identifier` is the device's UUID when the platform names
   it with one, else a UUID derived from the platform's name for it, the same
   every time.
 - A characteristic with a fixed `value` is read without asking the delegate.
 
-## What the platform layer does not offer yet
+## What depends on the platform
 
-These report `CBErrorOperationNotSupported` to the delegate:
+The Bluetooth extension has three optional tables, for the platforms that can
+fill them:
 
-- descriptors (discovery, reading and writing), included services and RSSI
-  reads of a connection;
-- L2CAP channels (`openL2CAPChannel:`, `publishL2CAPChannel...`);
-- connection events, state restoration and the ANCS options, which are
-  accepted and ignored.
+- `gattClient` is needed to discover, read and write descriptors, to discover
+  included services and to read a connection's RSSI. With it, attributes that
+  share a UUID are also told apart.
+- `gattServer` gives read requests their offset, sends an updated value only to
+  the centrals that `updateValue:forCharacteristic:onSubscribedCentrals:` names,
+  and makes a central's `maximumUpdateValueLength` follow the negotiated MTU.
+- `l2cap` is needed for L2CAP channels, in both roles.
 
-Also limited by the platform's table: a read of a published characteristic
-has no offset, `updateValue:...onSubscribedCentrals:` reaches every
-subscribed central, a central's `maximumUpdateValueLength` is 20, and the
-advertisement carries only the local name and service UUIDs.
+Without its table, a request of the first or last kind reports
+`CBErrorOperationNotSupported` to the delegate. Without `gattServer`, a
+characteristic is known to the platform by its UUID alone: read requests have
+offset 0, a value goes to every subscribed central, and
+`maximumUpdateValueLength` is 20.
+
+## Not implemented
+
+These are accepted and do nothing, on every platform:
+
+- connection events (`registerForConnectionEventsWithOptions:`);
+- state restoration, and the other options of the managers and of a connection,
+  which include those for ANCS;
+- `setDesiredConnectionLatency:forCentral:`.
+
+An advertisement carries only the local name and service UUIDs; other keys are
+left out.
 
 ## Sources
 
