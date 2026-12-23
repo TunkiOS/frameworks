@@ -46,9 +46,14 @@ extension SKTileSet {
     var defaultTileGroup: SKTileGroup? = nil
     var defaultTileSize: CGSize = .zero
     @objc(init) public required override init() { super.init() }
-    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init() }
+    /// Reads the set's groups, layout and default tile.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init()
+        readArchive(coder)
+    }
     @objc(supportsSecureCoding) class var supportsSecureCoding: Bool { true }
-    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {}
+    /// Writes the set's groups, layout and default tile.
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) { writeArchive(coder) }
     /// Returns a tile set with the same groups and settings.
     @objc(copyWithZone:) func copy(with zone: NSZone? = nil) -> Any {
         let copy = SKTileSet(tileGroups: tileGroups, tileSetType: type)
