@@ -70,10 +70,20 @@ private func methodEncoding(_ cls: AnyClass, _ selector: String) -> String {
     check((screen.coordinateSpace as AnyObject) === screen, "its coordinate space is itself")
 }
 
+// Found by name, so the test needs neither framework's module.
+@MainActor private func testBodyIdentifiableViews() {
+    for name in ["CLBodyIdentifiable", "CMBodyIdentifiable"] {
+        guard let proto = objc_getProtocol(name) else { check(false, "the runtime has \(name)"); continue }
+        check(class_conformsToProtocol(UIView.self, proto), "a view adopts \(name)")
+        check(UIButton().conforms(to: proto), "and so do its subclasses' instances")
+    }
+}
+
 @MainActor func runDeclarationAttributeTests() {
     testWeakAndAssignProperties()
     testInoutPopoverArguments()
     testDeprecatedStatusBarSetters()
     testInsertSnapshotAfterItem()
     testScreenCoordinateSpace()
+    testBodyIdentifiableViews()
 }
