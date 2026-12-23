@@ -80,23 +80,28 @@ extension NSArrayController {
     /// Makes a controller from an archive: its selection settings and sort descriptors.
     @objc public required init?(coder: NSCoder) {
         super.init(coder: coder)
-        if coder.containsValue(forKey: "NSAvoidsEmptySelection") { arrangedAvoidsEmptySelection = coder.decodeBool(forKey: "NSAvoidsEmptySelection") }
-        if coder.containsValue(forKey: "NSPreservesSelection") { arrangedPreservesSelection = coder.decodeBool(forKey: "NSPreservesSelection") }
-        if coder.containsValue(forKey: "NSSelectsInsertedObjects") { arrangedSelectsInserted = coder.decodeBool(forKey: "NSSelectsInsertedObjects") }
-        if coder.containsValue(forKey: "NSClearsFilterPredicateOnInsertion") {
-            arrangedClearsFilter = coder.decodeBool(forKey: "NSClearsFilterPredicateOnInsertion")
-        }
+        // A setting the archive leaves out is off.
+        arrangedAvoidsEmptySelection = coder.decodeBool(forKey: "NSAvoidsEmptySelection")
+        arrangedPreservesSelection = coder.decodeBool(forKey: "NSPreservesSelection")
+        arrangedSelectsInserted = coder.decodeBool(forKey: "NSSelectsInsertedObjects")
+        arrangedClearsFilter = coder.decodeBool(forKey: "NSClearsFilterPredicateOnInsertion")
+        arrangedAlwaysMultiple = coder.decodeBool(forKey: "NSAlwaysUsesMultipleValuesMarker")
+        arrangedAutomatically = coder.decodeBool(forKey: "NSAutomaticallyRearrangesObjects")
+        arrangedFilter = coder.decodeObject(forKey: "NSPredicate") as? NSPredicate
         arrangedSortDescriptors = coder.decodeObject(forKey: "NSSortDescriptors") as? [NSSortDescriptor] ?? []
     }
 
     /// Archives the selection settings and sort descriptors.
     @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
         super.encode(with: coder)
-        coder.encode(arrangedAvoidsEmptySelection, forKey: "NSAvoidsEmptySelection")
-        coder.encode(arrangedPreservesSelection, forKey: "NSPreservesSelection")
-        coder.encode(arrangedSelectsInserted, forKey: "NSSelectsInsertedObjects")
-        coder.encode(arrangedClearsFilter, forKey: "NSClearsFilterPredicateOnInsertion")
-        coder.encode(arrangedSortDescriptors, forKey: "NSSortDescriptors")
+        for (setting, key) in [(arrangedAvoidsEmptySelection, "NSAvoidsEmptySelection"), (arrangedPreservesSelection, "NSPreservesSelection"),
+                               (arrangedSelectsInserted, "NSSelectsInsertedObjects"), (arrangedClearsFilter, "NSClearsFilterPredicateOnInsertion"),
+                               (arrangedAlwaysMultiple, "NSAlwaysUsesMultipleValuesMarker"),
+                               (arrangedAutomatically, "NSAutomaticallyRearrangesObjects")] where setting {
+            coder.encode(true, forKey: key)
+        }
+        coder.encodePresent(arrangedFilter, forKey: "NSPredicate")
+        if !arrangedSortDescriptors.isEmpty { coder.encode(arrangedSortDescriptors, forKey: "NSSortDescriptors") }
     }
 
     /// Observers of the arrangement and the selection are told by the controller itself.
