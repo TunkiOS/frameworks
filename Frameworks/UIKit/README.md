@@ -934,7 +934,7 @@ What is not written, and what each waits on:
   `including: \.uiKit`.
 - **Swift.** The 68 symbols that need SwiftUI, which is built on UIKit (see
   "Swift API"); `DeveloperToolsSupport.Preview`'s four UIKit initializers
-  (see "Swift API"); `UITextView`'s conformance to `UITextSearching`.
+  (see "Swift API").
 - **Not in any installed runtime.** `UIPasteboardOptionConcealed` and
   `UIWindowSceneSessionRoleCameraCaptureAccessory` (iOS 27.3).
 
@@ -1033,9 +1033,6 @@ Left out of the interface:
   `Transaction`, `Animation.uiViewAnimation`, `Color(_uiColor:)`,
   `EnvironmentValues` bridged keys and others). Our SwiftUI is built on UIKit,
   so UIKit importing it would make a cycle.
-- `UITextView`'s conformance to `UITextSearching`, which waits on the text
-  area's typed protocol header. The diffable data sources and snapshots are
-  in `Diffable.swift`, described above.
 - `UINavigationItemRenameDelegate` and `UINavigationItem.renameDelegate` are
   Swift declarations here, so the Objective-C protocol and property are
   refined for Swift in `UINavigationItem.h`, as the SDK hides them from Swift.
