@@ -15,7 +15,7 @@ typedef NS_ENUM(NSInteger, UIUserInterfaceIdiom) {
     /// A tablet's.
     UIUserInterfaceIdiomPad API_AVAILABLE(ios(3.2), macCatalyst(13.1)),
     /// A television's.
-    UIUserInterfaceIdiomTV API_AVAILABLE(ios(9.0), macCatalyst(13.1)),
+    UIUserInterfaceIdiomTV API_AVAILABLE(ios(9.0), macCatalyst(13.1)) NS_SWIFT_NAME(tv),
     /// A car's display.
     UIUserInterfaceIdiomCarPlay API_AVAILABLE(ios(9.0), macCatalyst(13.1)),
     /// A Mac's.
