@@ -189,14 +189,14 @@ extension UIImageView {
         show(still)
     }
 
-    /// Puts an image in the layer: a template image painted in the tint color.
+    /// Puts an image in the layer: a template or symbol image painted in the tint color.
     @nonobjc func show(_ image: UIImage?) {
         guard let image, image.cgImage != nil else {
             layer.contents = nil
             return
         }
         layer.contentsScale = image.scale
-        if image.renderingMode == .alwaysTemplate, let tint = tintColor {
+        if image.drawsAsTemplate, let tint = tintColor {
             layer.contents = tinted(image, with: tint)
         } else {
             layer.contents = image.cgImage
