@@ -43,6 +43,9 @@ static void OnMain(void (^body)(void)) {
     ICDeviceTypeMask _mask;
     BOOL _isBrowsing;
     NSMutableArray<ICDevice *> *_devices;
+#if !TARGET_OS_OSX
+    ICAuthorizationStatus _contents, _control;
+#endif
 }
 
 - (nonnull instancetype)init {
@@ -60,6 +63,31 @@ static void OnMain(void (^body)(void)) {
 - (void)setBrowsedDeviceTypeMask:(ICDeviceTypeMask)value { _mask = value; }
 - (NSArray<ICDevice *> *)devices { @synchronized(self) { return [_devices copy]; } }
 - (ICDevice *)preferredDevice { return nil; }
+
+#if !TARGET_OS_OSX
+#pragma mark Permission
+
+// The cameras here are volumes, which the system lets a program read or not by itself. So there is no question for the user, and the
+// answer to one is yes.
+- (ICAuthorizationStatus)contentsAuthorizationStatus { @synchronized(self) { return _contents ?: ICAuthorizationStatusNotDetermined; } }
+- (ICAuthorizationStatus)controlAuthorizationStatus { @synchronized(self) { return _control ?: ICAuthorizationStatusNotDetermined; } }
+- (void)requestContentsAuthorizationWithCompletion:(void (^)(ICAuthorizationStatus))completion {
+    @synchronized(self) { _contents = ICAuthorizationStatusAuthorized; }
+    dispatch_async(dispatch_get_main_queue(), ^{ completion(self.contentsAuthorizationStatus); });
+}
+- (void)requestControlAuthorizationWithCompletion:(void (^)(ICAuthorizationStatus))completion {
+    @synchronized(self) { _control = ICAuthorizationStatusAuthorized; }
+    dispatch_async(dispatch_get_main_queue(), ^{ completion(self.controlAuthorizationStatus); });
+}
+- (void)resetContentsAuthorizationWithCompletion:(void (^)(ICAuthorizationStatus))completion {
+    @synchronized(self) { _contents = nil; }
+    dispatch_async(dispatch_get_main_queue(), ^{ completion(self.contentsAuthorizationStatus); });
+}
+- (void)resetControlAuthorizationWithCompletion:(void (^)(ICAuthorizationStatus))completion {
+    @synchronized(self) { _control = nil; }
+    dispatch_async(dispatch_get_main_queue(), ^{ completion(self.controlAuthorizationStatus); });
+}
+#endif
 
 - (void)start {
     // As documented, there is no search without a delegate to tell.
@@ -99,7 +127,9 @@ static void OnMain(void (^body)(void)) {
         if (![attached.allValues containsObject:device]) [gone addObject:device];
     }
     [self announceAdded:attached.allValues ?: @[] removed:gone];
+#if TARGET_OS_OSX
     if ([_delegate respondsToSelector:@selector(deviceBrowserDidEnumerateLocalDevices:)]) [_delegate deviceBrowserDidEnumerateLocalDevices:self];
+#endif
 }
 
 - (void)announceAdded:(NSArray<ICDevice *> *)added removed:(NSArray<ICDevice *> *)removed {
