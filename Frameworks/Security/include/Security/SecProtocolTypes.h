@@ -46,11 +46,17 @@ enum __attribute__((enum_extensibility(open))) tls_protocol_version_t : uint16_t
 typedef enum tls_protocol_version_t tls_protocol_version_t API_AVAILABLE(macos(10.15));
 
 enum tls_protocol_version_t : uint16_t {
+    /// TLS 1.0.
     tls_protocol_version_TLSv10 __attribute__((swift_name("TLSv10"))) API_DEPRECATED("No longer supported.", ios(13.0, 15.0), macos(10.15, 12.0)) = 769,
+    /// TLS 1.1.
     tls_protocol_version_TLSv11 __attribute__((swift_name("TLSv11"))) API_DEPRECATED("No longer supported.", ios(13.0, 15.0), macos(10.15, 12.0)) = 770,
+    /// TLS 1.2.
     tls_protocol_version_TLSv12 __attribute__((swift_name("TLSv12"))) = 771,
+    /// TLS 1.3.
     tls_protocol_version_TLSv13 __attribute__((swift_name("TLSv13"))) = 772,
+    /// DTLS 1.0.
     tls_protocol_version_DTLSv10 __attribute__((swift_name("DTLSv10"))) API_DEPRECATED("No longer supported.", ios(13.0, 15.0), macos(10.15, 12.0)) = 65279,
+    /// DTLS 1.2.
     tls_protocol_version_DTLSv12 __attribute__((swift_name("DTLSv12"))) = 65277
 };
 #endif
@@ -58,11 +64,17 @@ enum tls_protocol_version_t : uint16_t {
 typedef uint16_t tls_protocol_version_t API_AVAILABLE(macos(10.15));
 
 enum {
+    /// TLS 1.0.
     tls_protocol_version_TLSv10 __attribute__((swift_name("TLSv10"))) API_DEPRECATED("No longer supported.", ios(13.0, 15.0), macos(10.15, 12.0)) = 769,
+    /// TLS 1.1.
     tls_protocol_version_TLSv11 __attribute__((swift_name("TLSv11"))) API_DEPRECATED("No longer supported.", ios(13.0, 15.0), macos(10.15, 12.0)) = 770,
+    /// TLS 1.2.
     tls_protocol_version_TLSv12 __attribute__((swift_name("TLSv12"))) = 771,
+    /// TLS 1.3.
     tls_protocol_version_TLSv13 __attribute__((swift_name("TLSv13"))) = 772,
+    /// DTLS 1.0.
     tls_protocol_version_DTLSv10 __attribute__((swift_name("DTLSv10"))) API_DEPRECATED("No longer supported.", ios(13.0, 15.0), macos(10.15, 12.0)) = 65279,
+    /// DTLS 1.2.
     tls_protocol_version_DTLSv12 __attribute__((swift_name("DTLSv12"))) = 65277
 };
 #else
@@ -158,15 +170,25 @@ enum __attribute__((enum_extensibility(open))) SSLProtocol : int;
 typedef enum SSLProtocol SSLProtocol;
 
 enum SSLProtocol : int {
+    /// No version is known.
     kSSLProtocolUnknown API_DEPRECATED("No longer supported.", macos(10.2, 10.15)) = 0,
+    /// TLS 1.0.
     kTLSProtocol1 API_DEPRECATED("No longer supported.", macos(10.2, 10.15)) = 4,
+    /// TLS 1.1.
     kTLSProtocol11 API_DEPRECATED("No longer supported.", macos(10.2, 10.15)) = 7,
+    /// TLS 1.2.
     kTLSProtocol12 API_DEPRECATED("No longer supported.", macos(10.2, 10.15)) = 8,
+    /// DTLS 1.0.
     kDTLSProtocol1 API_DEPRECATED("No longer supported.", macos(10.2, 10.15)) = 9,
+    /// TLS 1.3.
     kTLSProtocol13 API_DEPRECATED("No longer supported.", macos(10.2, 10.15)) = 10,
+    /// DTLS 1.2.
     kDTLSProtocol12 API_DEPRECATED("No longer supported.", macos(10.2, 10.15)) = 11,
+    /// The highest version there is.
     kTLSProtocolMaxSupported API_DEPRECATED("No longer supported.", macos(10.2, 10.15)) = 999,
+    /// SSL 2, which can't be used.
     kSSLProtocol2 API_DEPRECATED("No longer supported.", macos(10.2, 10.15)) = 1,
+    /// SSL 3, which can't be used.
     kSSLProtocol3 API_DEPRECATED("No longer supported.", macos(10.2, 10.15)) = 2,
     kSSLProtocol3Only API_DEPRECATED("No longer supported.", macos(10.2, 10.15)) = 3,
     kTLSProtocol1Only API_DEPRECATED("No longer supported.", macos(10.2, 10.15)) = 5,
@@ -177,29 +199,48 @@ enum SSLProtocol : int {
 typedef int SSLProtocol;
 
 enum {
+    /// No version is known.
     kSSLProtocolUnknown API_DEPRECATED("No longer supported.", macos(10.2, 10.15)) = 0,
+    /// TLS 1.0.
     kTLSProtocol1 API_DEPRECATED("No longer supported.", macos(10.2, 10.15)) = 4,
+    /// TLS 1.1.
     kTLSProtocol11 API_DEPRECATED("No longer supported.", macos(10.2, 10.15)) = 7,
+    /// TLS 1.2.
     kTLSProtocol12 API_DEPRECATED("No longer supported.", macos(10.2, 10.15)) = 8,
+    /// DTLS 1.0.
     kDTLSProtocol1 API_DEPRECATED("No longer supported.", macos(10.2, 10.15)) = 9,
+    /// TLS 1.3.
     kTLSProtocol13 API_DEPRECATED("No longer supported.", macos(10.2, 10.15)) = 10,
+    /// DTLS 1.2.
     kDTLSProtocol12 API_DEPRECATED("No longer supported.", macos(10.2, 10.15)) = 11,
+    /// The highest version there is.
     kTLSProtocolMaxSupported API_DEPRECATED("No longer supported.", macos(10.2, 10.15)) = 999,
+    /// SSL 2, which can't be used.
     kSSLProtocol2 API_DEPRECATED("No longer supported.", macos(10.2, 10.15)) = 1,
+    /// SSL 3, which can't be used.
     kSSLProtocol3 API_DEPRECATED("No longer supported.", macos(10.2, 10.15)) = 2,
     kSSLProtocol3Only API_DEPRECATED("No longer supported.", macos(10.2, 10.15)) = 3,
     kTLSProtocol1Only API_DEPRECATED("No longer supported.", macos(10.2, 10.15)) = 5,
     kSSLProtocolAll API_DEPRECATED("No longer supported.", macos(10.2, 10.15)) = 6
 };
 #endif
+/// Makes an object for TLS of a trust.
 API_AVAILABLE(macos(10.14), ios(12.0), watchos(5.0), tvos(12.0)) sec_trust_t _Nullable sec_trust_create(SecTrustRef _Nonnull trust);
+/// Gives the trust in an object for TLS.
 API_AVAILABLE(macos(10.14), ios(12.0), watchos(5.0), tvos(12.0)) SecTrustRef _Nonnull sec_trust_copy_ref(sec_trust_t _Nonnull trust);
+/// Makes an object for TLS of an identity.
 API_AVAILABLE(macos(10.14), ios(12.0), watchos(5.0), tvos(12.0)) sec_identity_t _Nullable sec_identity_create(SecIdentityRef _Nonnull identity);
+/// Makes an object for TLS of an identity and the certificates to send with it.
 API_AVAILABLE(macos(10.14), ios(12.0), watchos(5.0), tvos(12.0)) sec_identity_t _Nullable sec_identity_create_with_certificates(SecIdentityRef _Nonnull identity, CFArrayRef _Nonnull certificates);
+/// Calls a block with each certificate to send with an identity. False says that none were set.
 API_AVAILABLE(macos(10.15), ios(13.0), watchos(6.0), tvos(13.0)) bool sec_identity_access_certificates(sec_identity_t _Nonnull identity, void (^ _Nonnull handler)(sec_certificate_t _Nonnull));
+/// Gives the identity in an object for TLS.
 API_AVAILABLE(macos(10.14), ios(12.0), watchos(5.0), tvos(12.0)) SecIdentityRef _Nullable sec_identity_copy_ref(sec_identity_t _Nonnull identity);
+/// Gives the certificates to send with an identity, or NULL if none were set.
 API_AVAILABLE(macos(10.14), ios(12.0), watchos(5.0), tvos(12.0)) CFArrayRef _Nullable sec_identity_copy_certificates_ref(sec_identity_t _Nonnull identity);
+/// Makes an object for TLS of a certificate.
 API_AVAILABLE(macos(10.14), ios(12.0), watchos(5.0), tvos(12.0)) sec_certificate_t _Nullable sec_certificate_create(SecCertificateRef _Nonnull certificate);
+/// Gives the certificate in an object for TLS.
 API_AVAILABLE(macos(10.14), ios(12.0), watchos(5.0), tvos(12.0)) SecCertificateRef _Nonnull sec_certificate_copy_ref(sec_certificate_t _Nonnull certificate);
 
 #ifdef __cplusplus
