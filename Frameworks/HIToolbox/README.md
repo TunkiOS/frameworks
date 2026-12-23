@@ -328,7 +328,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 1,507 functions declared in the current SDK: those returning `OSStatus`
+- 1,479 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -401,7 +401,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 521 functions the Swift
+It reports 0 missing and 0 extra on both; the 549 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -500,9 +500,26 @@ resize limits are kept for the host and for `GrowWindow`.
 - the content color, the screen update count, and the transitions, which
   end at once without animating.
 
+`Sources/WindowSettings.swift` exports 28 more over `HIToolboxPrivate`'s
+`WindowSettings.swift` and GraphiteWindows' class attributes:
+- `SetWindowClass`, which keeps a window's look and attributes, and
+  `HIWindowChangeClass`, which converts among documents, palettes and
+  movable modals and drops the attributes the new class can't have;
+- `GetAvailableWindowAttributes` and `HIWindowIsAttributeAvailable`;
+- window numbers (`HIWindowGetCGWindowID`, given when first asked for, and
+  `HIWindowFromCGWindowID`), changed features, availability, sharing, the
+  backing location (always main memory), the scale mode (always unscaled)
+  and the content border;
+- `SetWindowPic` and `GetWindowPic`, which keep the picture but draw
+  nothing with it;
+- `PaintOne` and `PaintBehind`, which add the clobbered region to what
+  each window must draw; `CalcVis`, `CalcVisBehind` and `ClipAbove`, which
+  have nothing to do since Graphite keeps the visible regions itself; and
+  `DrawGrowIcon`, since the frame draws the grow box.
+
 Not yet written: proxies, toolbars, custom window definitions, resource
-windows (`GetNewCWindow`), changing a window's class, and the other calls
-with Core Graphics arguments.
+windows (`GetNewCWindow`), `DragGrayRgn`, and the other calls with Core
+Graphics arguments.
 
 ### Groups
 
@@ -513,7 +530,7 @@ and regenerates.
 
 | Group | Headers | Placeholders |
 |---|---|---|
-| Windows | MacWindows, HIWindowViews, HIToolbar | about 136 (see [Window Manager](#window-manager)) |
+| Windows | MacWindows, HIWindowViews, HIToolbar | about 108 (see [Window Manager](#window-manager)) |
 | Menus | Menus, HIMenuView | about 23 (see [Menu Manager](#menu-manager)) |
 | Controls and views | Controls, ControlDefinitions, HIView and the HI*View headers, HIComboBox, HISearchField | about 330 |
 | Data browser and lists | HIDataBrowser, Lists | about 245 |
