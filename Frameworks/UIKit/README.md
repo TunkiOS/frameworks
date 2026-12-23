@@ -1327,3 +1327,52 @@ and title width as a table sets them; a table cell's editing style and
 content configurations in archives; a collection view's cell and
 supplementary view nibs. A table cell's `separatorInset` is returned as set;
 on Mac Catalyst 27.0 the system returns it with 8 points added to its left and right.
+
+## Swift overlay: scenes, arrangements and bars
+
+Written, and no longer stubs in `Sources/Overlay/UIKit.swift`:
+
+- `Scenes.swift`: `UISceneSessionActivationRequest` (a value over the
+  Objective-C request, equal only to itself or an unchanged copy, as the
+  system's is) and `UIApplication.activateSceneSession(for:errorHandler:)`;
+  the standard, prominent, push and replace placements and
+  `ActivationRequestOptions.placement`; the optional geometry preferences
+  (`interfaceOrientations` is nil for an empty mask, `systemFrame` for the
+  null rectangle); `UIScene.DestructionCondition` and
+  `destructionConditions`; `UIApplication.openNotificationSettingsURLString`,
+  `isDefault(_:)` and the default-category error keys; the generic storyboard
+  instantiation methods; `UIDocumentViewController.LaunchOptions.background`;
+  and the Swift initializers of `UIWindowScene.ActivationAction` and
+  `ActivationConfiguration`.
+- `Arrangements.swift`: `UISplitArrangement`, `UIOverlayArrangement` and
+  the Swift members of `UIArrangementViewController`, handed to the
+  Objective-C classes. They are iOS 27.1 API, which this Mac (Mac Catalyst
+  27.0) does not run, so they follow Apple's documentation, and their checks
+  in `Tests/SceneBarOverlayTests.swift` run only on 27.1. The sizes are
+  modelled in UIKitPrivate (`ArrangementValues.swift`). A Swift arrangement
+  starts allowing both axes, as the documentation's portrait and landscape
+  layouts say; an arrangement type of a program's own is ignored.
+- `Bars.swift`: the Swift initializers of `UIBarButtonItem`,
+  `creatingOptionalGroup(customizationIdentifier:isInDefaultCustomization:)`,
+  symbol effects (nothing is drawn, so they change nothing and a content
+  transition sets the image), `UIBarButtonItemVisibilityPriority` steps and
+  order, `UINavigationItem`'s attributed titles and
+  `navigationBarMinimization`, the rename delegate's defaults,
+  `UITabSidebarItem`'s Swift members and `UIMenuBuilder`'s command methods.
+- `UITabSidebarItem.swift`: `UITabSidebarItem` and its request, in place of
+  the generated stubs. An item from a request starts with the sidebar cell
+  content filled in from the tab or action, the sidebar cell background and
+  no accessories. `+itemFromRequest:` is `_compatItem(from:)` to Swift
+  (`@implementation` would make `init(request:)` an instance method), and
+  `-[UITabSidebarItemRequest initForCompatTab:action:]` makes requests.
+- `UIBarButtonItemVisibility.h`: the visibility priority type and constants,
+  hand-written so that Swift sees `.standard`, `.low` and `.high`.
+- `DiffableTransactions.swift` and `LayoutGroups.swift`: the diffable
+  transactions, whose differences are worked out from their snapshots, and
+  the older names of the repeating layout groups.
+
+Still missing here: `UINavigationItem`'s attributed titles go through
+Foundation's attributes only, until UIKit's attribute scope is written;
+diffable data sources do not yet call their reordering handlers with
+transactions; and `DeveloperToolsSupport.Preview`'s UIKit initializers and
+macros, as there is no DeveloperToolsSupport module in this repository.

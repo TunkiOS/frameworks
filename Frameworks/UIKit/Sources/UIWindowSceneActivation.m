@@ -46,6 +46,10 @@ static NSString *const UIWindowSceneActivationDefaultTitle = @"Open in New Windo
     return action;
 }
 
++ (instancetype)_compatActionWithIdentifier:(UIActionIdentifier)identifier alternateAction:(UIAction *)alternateAction configurationProvider:(UIWindowSceneActivationActionConfigurationProvider)configurationProvider {
+    return [self actionWithIdentifier:identifier alternateAction:alternateAction configurationProvider:configurationProvider];
+}
+
 - (NSString *)title {
     return self.givenTitle ?: self.madeTitle ?: UIWindowSceneActivationDefaultTitle;
 }

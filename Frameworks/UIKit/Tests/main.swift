@@ -108,5 +108,6 @@ runDocumentMetadataTests()
 runCollectionArchivingTests()
 runPopUpMenuAccessoryTests()
 runIndexPathFocusUpdateContextTests()
+MainActor.assumeIsolated { runSceneOverlayTests(); runBarOverlayTests() }
 if failures == 0 { print("ok") }
 exit(failures == 0 ? 0 : 1)

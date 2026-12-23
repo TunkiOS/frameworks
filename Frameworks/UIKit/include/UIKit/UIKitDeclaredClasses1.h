@@ -122,7 +122,6 @@ NS_REFINED_FOR_SWIFT @interface NSDiffableDataSourceTransaction : NSObject
 @property (assign, nonatomic, readwrite) NSInteger axisBehavior;
 @property (nonatomic, readwrite, getter=isPaddingRemoved, setter=setPaddingRemoved:) BOOL paddingRemoved;
 @property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
-@property (assign, nonatomic, readwrite) NSInteger visibilityPriority;
 @end
 
 @interface UIBarItem (UIKitDeclared) <UIAccessibilityIdentification>
@@ -338,14 +337,10 @@ NS_REFINED_FOR_SWIFT @interface UISymbolEffectCompletionContext : NSObject
 @property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
 @end
 
-@interface UITabSidebarItem : NSObject <NSCopying>
-@property (copy, nonatomic) NSArray *accessories NS_REFINED_FOR_SWIFT;
-@property (nonatomic, readonly, strong) UIAction *action NS_REFINED_FOR_SWIFT;
-@property (copy, nonatomic) UIBackgroundConfiguration *backgroundConfiguration NS_REFINED_FOR_SWIFT;
-@property (nonatomic, readonly, strong) UICellConfigurationState *configurationState NS_REFINED_FOR_SWIFT;
-@property (copy, nonatomic) id<UIContentConfiguration> contentConfiguration NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(contentConfiguration);
-@property (nonatomic, readonly, strong) UITab *tab NS_REFINED_FOR_SWIFT;
-+ (id)itemFromRequest:(id)a0 NS_SWIFT_NAME(init(request:));
-- (id)defaultBackgroundConfiguration NS_REFINED_FOR_SWIFT;
-- (id)defaultContentConfiguration NS_REFINED_FOR_SWIFT;
+@interface UITableView (UIKitDeclared) <NSCoding, UISpringLoadedInteractionSupporting>
+@property (nonatomic, readonly) UIContextMenuInteraction *contextMenuInteraction;
+@property (nonatomic, weak) id<UITableViewDragDelegate> dragDelegate NS_SWIFT_NAME(dragDelegate);
+@property (nonatomic, weak) id<UITableViewDropDelegate> dropDelegate NS_SWIFT_NAME(dropDelegate);
+@property (copy, nonatomic) UIVisualEffect *separatorEffect;
+@property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
 @end

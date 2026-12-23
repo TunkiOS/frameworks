@@ -21,6 +21,8 @@ API_AVAILABLE(ios(15.0)) API_UNAVAILABLE(watchos, tvos) NS_SWIFT_UI_ACTOR NS_SWI
 @property (nonatomic, copy, null_resettable) NSString *title;
 /// An action that asks the provider for a configuration when performed.
 + (instancetype)actionWithIdentifier:(nullable UIActionIdentifier)identifier alternateAction:(nullable UIAction *)alternateAction configurationProvider:(UIWindowSceneActivationActionConfigurationProvider)configurationProvider NS_SWIFT_UNAVAILABLE("Use init(title:image:identifier:discoverabilityTitle:attributes:alternate:_:) instead.");
+/// The same, for the Swift initializer, which then sets the values it is given.
++ (instancetype)_compatActionWithIdentifier:(nullable UIActionIdentifier)identifier alternateAction:(nullable UIAction *)alternateAction configurationProvider:(UIWindowSceneActivationActionConfigurationProvider)configurationProvider NS_SWIFT_NAME(init(_compatIdentifier:alternate:configurationProvider:));
 + (instancetype)actionWithHandler:(UIActionHandler)handler NS_UNAVAILABLE;
 + (instancetype)actionWithTitle:(NSString *)title image:(nullable UIImage *)image identifier:(nullable UIActionIdentifier)identifier handler:(UIActionHandler)handler NS_UNAVAILABLE;
 @end
