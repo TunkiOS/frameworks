@@ -6,9 +6,16 @@ import CoreGraphics
 extension UIDatePicker {
     @nonobjc final let pickerRecord = DatePickerRecord()
 
-    /// Reading from an archive is not written yet; this stops the program with a message.
+    /// Reads the DatePicker's values from an archive, on top of the view's own.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        fatalError("UIKit: UIDatePicker initWithCoder: is declared but has no implementation yet")
+        super.init(coder: coder)
+        decodeDatePicker(from: coder)
+    }
+
+    /// Writes the DatePicker's values after the view's own.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        encodeDatePicker(to: coder)
     }
 
     /// Makes a picker of the date and time, set to now.
