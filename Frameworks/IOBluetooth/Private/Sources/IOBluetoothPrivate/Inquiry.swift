@@ -37,7 +37,7 @@ public final class Inquiry {
     /// Tells of the devices seen since, each once, and ends the search when its time is over.
     public func poll() {
         guard isRunning else { return }
-        for device in radio.devices() where device.signalStrength != nil && isWanted(device.classOfDevice) && !found.contains(device.address) {
+        for device in radio.found() where isWanted(device.classOfDevice) && !found.contains(device.address) {
             found.append(device.address)
             tell(.found(device.address))
             guard isRunning else { return }
