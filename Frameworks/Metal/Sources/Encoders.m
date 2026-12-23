@@ -294,8 +294,10 @@ enum { AllStages = MTLRenderStageVertex | MTLRenderStageFragment };
 }
 - (void)generateMipmapsForTexture:(id<MTLTexture>)texture { ENCODE(blit_encoder_generate_mipmaps, TextureOf(self, texture)); }
 - (void)fillBuffer:(id<MTLBuffer>)buffer range:(NSRange)range value:(uint8_t)value { ENCODE(blit_encoder_fill_buffer, BufferOf(self, buffer), range.location, range.length, value); }
+#if TARGET_OS_OSX || TARGET_OS_MACCATALYST
 - (void)synchronizeResource:(id<MTLResource>)resource { ENCODE(blit_encoder_synchronize_resource, BufferOf(self, resource), TextureOf(self, resource)); }
 - (void)synchronizeTexture:(id<MTLTexture>)texture slice:(NSUInteger)slice level:(NSUInteger)level { [self synchronizeResource:texture]; }
+#endif
 - (void)updateFence:(id<MTLFence>)fence {}
 - (void)waitForFence:(id<MTLFence>)fence {}
 - (void)optimizeContentsForGPUAccess:(id<MTLTexture>)texture {}
