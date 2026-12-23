@@ -7,6 +7,7 @@
 #import <UIKit/UIActivityViewController.h>
 
 @class UIImage, UIView, UISearchController, UIActivityViewController;
+@protocol UIImagePickerControllerDelegate, UIVideoEditorControllerDelegate;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -78,6 +79,8 @@ typedef NS_ENUM(NSInteger, UIImagePickerControllerImageURLExportPreset) {
 /// available, and choosing one raises NSInvalidArgumentException, as the system does for a missing source.
 API_AVAILABLE(ios(2.0)) API_UNAVAILABLE(tvos, watchos) NS_SWIFT_UI_ACTOR
 @interface UIImagePickerController : UINavigationController
+/// The object told what was picked, which is also the navigation delegate.
+@property (nullable, nonatomic, weak) id <UINavigationControllerDelegate, UIImagePickerControllerDelegate> delegate;
 /// Whether a source can be used; NO for every source here.
 + (BOOL)isSourceTypeAvailable:(UIImagePickerControllerSourceType)sourceType;
 /// The kinds of media a source offers; nil for a source that is not available.
@@ -127,6 +130,8 @@ API_AVAILABLE(ios(2.0)) API_UNAVAILABLE(tvos, watchos) NS_SWIFT_UI_ACTOR
 /// The system's video trimmer. There is no video editing here: no video can be edited.
 API_AVAILABLE(ios(3.1)) API_UNAVAILABLE(tvos, watchos) NS_SWIFT_UI_ACTOR
 @interface UIVideoEditorController : UINavigationController
+/// The object told how editing ended, which is also the navigation delegate.
+@property (nullable, nonatomic, assign) id <UINavigationControllerDelegate, UIVideoEditorControllerDelegate> delegate;
 /// Whether a video can be edited; NO here.
 + (BOOL)canEditVideoAtPath:(NSString *)videoPath API_AVAILABLE(ios(3.1));
 /// The video to edit.
