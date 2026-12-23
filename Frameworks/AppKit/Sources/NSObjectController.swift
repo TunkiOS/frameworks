@@ -89,16 +89,21 @@ extension NSObjectController {
         if let name = coder.decodeObject(forKey: "NSObjectClassName") as? String, let cls = NSClassFromString(name) {
             objectClassStorage = cls
         }
-        if coder.containsValue(forKey: "NSEditable") { objectEditable = coder.decodeBool(forKey: "NSEditable") }
+        // A setting the archive leaves out is off.
+        objectEditable = coder.decodeBool(forKey: "NSEditable")
         objectPreparesContent = coder.decodeBool(forKey: "NSAutomaticallyPreparesContent")
+        if let proxy = coder.decodeObject(forKey: "_NSManagedProxy") as? NSObject { ManagedProxy.apply(proxy, to: self) }
+        if coder.decodeBool(forKey: "_NSUsesLazyFetching") { setValue(true, forKey: "usesLazyFetching") }
     }
 
     /// Archives the object class, whether it is editable and whether it prepares its content.
     @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
         super.encode(with: coder)
-        coder.encode(NSStringFromClass(objectClassStorage), forKey: "NSObjectClassName")
-        coder.encode(objectEditable, forKey: "NSEditable")
-        coder.encode(objectPreparesContent, forKey: "NSAutomaticallyPreparesContent")
+        if objectClassStorage !== NSMutableDictionary.self { coder.encode(NSStringFromClass(objectClassStorage), forKey: "NSObjectClassName") }
+        if objectEditable { coder.encode(true, forKey: "NSEditable") }
+        if objectPreparesContent { coder.encode(true, forKey: "NSAutomaticallyPreparesContent") }
+        coder.encodePresent(ManagedProxy.make(for: self), forKey: "_NSManagedProxy")
+        if value(forKey: "usesLazyFetching") as? Bool == true { coder.encode(true, forKey: "_NSUsesLazyFetching") }
     }
 
     /// The selection and what follows it change with the content.
