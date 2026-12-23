@@ -21,6 +21,8 @@ let headset = DeviceAddress("00-1b-ab-03-04-ff")!, phone = DeviceAddress("11:22:
     #expect(short.widened(to: 16)?.bytes == [0, 0, 0x11, 1, 0, 0, 0x10, 0, 0x80, 0, 0, 0x80, 0x5F, 0x9B, 0x34, 0xFB])
     #expect(middle.widened(to: 2) == nil && short.widened(to: 3) == nil && short.widened(to: 17) == nil && short.widened(to: 8) == nil)
     #expect(ServiceUUID(bytes: [1, 2, 3]) == nil && short != ServiceUUID(0x1102))
+    #expect(short.text == "00001101-0000-1000-8000-00805f9b34fb" && ServiceUUID(text: short.text) == short && ServiceUUID(text: "1101")?.bytes == [0x11, 1])
+    #expect(ServiceUUID(text: "11") == nil && ServiceUUID(text: "110x") == nil && ServiceUUID(text: "") == nil)
 }
 
 func number(_ value: UInt64) -> DataElement { DataElement(kind: .unsigned, sizeDescriptor: 2, value: .unsigned(value)) }
@@ -67,19 +69,26 @@ final class MockRadio: ClassicRadio, @unchecked Sendable {
     func controller() -> Controller? { here }
     func devices() -> [RemoteDevice] { known }
     func setPowered(_ isPowered: Bool) -> Bool { here?.isPowered = isPowered; return true }
-    func connect(_ address: DeviceAddress) -> Bool { answers }
-    func disconnect(_ address: DeviceAddress) -> Bool { answers }
+    func connect(_ address: DeviceAddress, _ done: @escaping @Sendable (Result) -> Void) { done(answers ? .success : .error) }
+    func disconnect(_ address: DeviceAddress) -> Result { answers ? .success : .error }
     func startDiscovery() -> Bool { isSearching = answers; return answers }
     func stopDiscovery() { isSearching = false }
 }
 
 @Test func connections() {
     let radio = MockRadio()
-    #expect(radio.setConnected(true, headset) == .noDevice)
+    // A device can be connected to by its address, though it wasn't seen.
+    #expect(radio.setConnected(true, headset) == .success)
     radio.known = [RemoteDevice(address: headset)]
     #expect(radio.setConnected(true, headset) == .success && radio.setConnected(false, headset) == .success)
+    radio.known[0].isConnected = true
+    #expect(radio.setConnected(true, headset) == .alreadyConnected && Result.alreadyConnected.rawValue == 11)
+    radio.known[0].isConnected = false
     radio.answers = false
     #expect(radio.setConnected(true, headset) == .error && NoRadio().setConnected(true, headset) == .noDevice)
+    #expect(Result.notOpen.rawValue == Int32(bitPattern: 0xE00002CD) && Result.timeout.rawValue == Int32(bitPattern: 0xE00002D6))
+    #expect(Result.notPermitted.rawValue == Int32(bitPattern: 0xE00002E2) && Result.aborted.rawValue == Int32(bitPattern: 0xE00002EB))
+    #expect(Result.noMemory.rawValue == Int32(bitPattern: 0xE00002BD) && Result.inputOutput.rawValue == Int32(bitPattern: 0xE00002CA))
     #expect(Result.noDevice.rawValue == Int32(bitPattern: 0xE00002C0) && Result.unsupported.rawValue == Int32(bitPattern: 0xE00002C7))
     #expect(Result.error.rawValue == Int32(bitPattern: 0xE00002BC) && Result.badArgument.rawValue == Int32(bitPattern: 0xE00002C2))
     #expect(Result.notReady.rawValue == Int32(bitPattern: 0xE00002D8) && Result.notFound.rawValue == Int32(bitPattern: 0xE00002F0))
