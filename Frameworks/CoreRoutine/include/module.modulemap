@@ -1,0 +1,4 @@
+module CoreRoutine {
+    umbrella header "CoreRoutine/CoreRoutine.h"
+    export *
+}
