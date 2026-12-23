@@ -19,6 +19,13 @@ extension UIView {
         setUp(frame: frame)
     }
 
+    /// Makes a view from an archive, as `UIView+Archiving.swift` reads it.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init()
+        setUp(frame: .zero)
+        decodeView(from: coder)
+    }
+
     /// The layer class; a plain layer unless a subclass says otherwise.
     @objc class var layerClass: AnyClass { CALayer.self }
     /// The view's layer.
