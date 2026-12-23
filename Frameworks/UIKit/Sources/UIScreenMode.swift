@@ -51,7 +51,8 @@ extension UIScreen {
         return mode
     }
 
-    @objc var coordinateSpace: any UICoordinateSpace { self }
+    /// The screen itself, which adopts the protocol at run time (UIScreenCoordinateSpace.m).
+    @objc var coordinateSpace: any UICoordinateSpace { self as AnyObject as! any UICoordinateSpace }
 
     @objc var fixedCoordinateSpace: any UICoordinateSpace { FixedScreenSpace(screen: self) }
 
@@ -61,25 +62,6 @@ extension UIScreen {
     @objc weak var focusedItem: (any UIFocusItem)? {
         NSException(name: .internalInconsistencyException, reason: "Accessing the focus system through UIScreen is no longer supported.", userInfo: nil).raise()
         return nil
-    }
-}
-
-@objc(UICoordinateSpace) @implementation
-extension UIScreen {
-    @objc(convertPoint:toCoordinateSpace:) func convert(_ point: CGPoint, to coordinateSpace: any UICoordinateSpace) -> CGPoint {
-        ScreenSpaces.convert(point, toward: coordinateSpace)
-    }
-
-    @objc(convertPoint:fromCoordinateSpace:) func convert(_ point: CGPoint, from coordinateSpace: any UICoordinateSpace) -> CGPoint {
-        ScreenSpaces.convert(point, from: coordinateSpace)
-    }
-
-    @objc(convertRect:toCoordinateSpace:) func convert(_ rect: CGRect, to coordinateSpace: any UICoordinateSpace) -> CGRect {
-        CGRect(origin: ScreenSpaces.convert(rect.origin, toward: coordinateSpace), size: rect.size)
-    }
-
-    @objc(convertRect:fromCoordinateSpace:) func convert(_ rect: CGRect, from coordinateSpace: any UICoordinateSpace) -> CGRect {
-        CGRect(origin: ScreenSpaces.convert(rect.origin, from: coordinateSpace), size: rect.size)
     }
 }
 
@@ -94,7 +76,7 @@ enum ScreenSpaces {
             let origin = rootWindow(of: view)?.frame.origin ?? .zero
             return view.convert(CGPoint(x: point.x - origin.x, y: point.y - origin.y), from: nil as UIView?)
         }
-        return space.convert(point, from: UIScreen.main)
+        return space.convert(point, from: UIScreen.main.coordinateSpace)
     }
 
     static func convert(_ point: CGPoint, from space: any UICoordinateSpace) -> CGPoint {
@@ -104,7 +86,7 @@ enum ScreenSpaces {
             let origin = rootWindow(of: view)?.frame.origin ?? .zero
             return CGPoint(x: inWindow.x + origin.x, y: inWindow.y + origin.y)
         }
-        return space.convert(point, to: UIScreen.main)
+        return space.convert(point, to: UIScreen.main.coordinateSpace)
     }
 
     private static func rootWindow(of view: UIView) -> UIWindow? {
