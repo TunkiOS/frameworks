@@ -129,6 +129,14 @@ HIDDEN @interface NSURLRequestInternal : NSObject <NSCopying>
 }
 - (id)mutableCopyWithZone:(NSZone *)zone { return [[NSMutableURLRequest alloc] cfn_initWithState:_internal]; }
 
+// QUIRK: a request is its own CFURLRequest, and one made from that is a copy. No header declares these. Observed on macOS 27.0.1;
+// the public test pins it.
+- (const void *)_CFURLRequest { return (__bridge const void *)self; }
+- (instancetype)_initWithCFURLRequest:(const void *)request {
+    id source = (__bridge id)request;
+    return [source isKindOfClass:NSURLRequest.class] ? [self cfn_initWithState:((NSURLRequest *)source)->_internal] : nil;
+}
+
 /// QUIRK: requests with different timeouts are equal, and those with different properties of NSURLProtocol aren't. Observed on macOS
 /// 27.0; the public test pins it.
 - (BOOL)isEqual:(id)object {
