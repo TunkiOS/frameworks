@@ -29,13 +29,13 @@ extension SKAttribute {
     @objc(init) public required override init() { super.init() }
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init()
-        attributeName = (coder.decodeObject(of: NSString.self, forKey: "name") as String?) ?? ""
-        typeCode = coder.decodeInteger(forKey: "type")
+        attributeName = (coder.decodeObject(of: NSString.self, forKey: "_name") as String?) ?? ""
+        typeCode = coder.integer("_type")
     }
     @objc(supportsSecureCoding) class var supportsSecureCoding: Bool { true }
     @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
-        coder.encode(attributeName, forKey: "name")
-        coder.encode(typeCode, forKey: "type")
+        coder.encode(attributeName, forKey: "_name")
+        coder.archive(boxed: typeCode, forKey: "_type")
     }
 }
 
