@@ -300,8 +300,8 @@ public func hiWindowConstrain(_ window: OpaquePointer?, _ code: UInt16, _ option
         guard let region = constraintRegion(code) else { return WindowStatus.regionCodeInvalid }
         guard let origin = coordinateOrigin(of: found, space: space) else { return parameterError }
         let within = screen.map { quickDrawRect($0.pointee, from: (0, 0)) } ?? list.manager.desktopBounds(of: found.window)
-        let visible = minimum.map { Point(v: Int16(clamping: Int(Double($0.pointee.height))),
-                                          h: Int16(clamping: Int(Double($0.pointee.width)))) } ?? Point(v: 1, h: 1)
+        let visible = minimum.map { GraphiteCore.Point(v: Int16(clamping: Int(Double($0.pointee.height))),
+                                          h: Int16(clamping: Int(Double($0.pointee.width)))) } ?? GraphiteCore.Point(v: 1, h: 1)
         let flags = WindowConstraintOptions(rawValue: options)
         let specified = flags.contains(.useSpecifiedBounds) ? bounds.map { quickDrawRect($0.pointee, from: origin) } : nil
         let before = found.window.structureBounds
@@ -351,7 +351,7 @@ public func findWindowOfClass(_ where_: UnsafePointer<HIToolboxHeaders.Point>?, 
     guard let where_ else { return parameterError }
     window?.pointee = nil
     part?.pointee = 0
-    guard let found = list.findWindow(ofClass: windowClass, at: Point(v: where_.pointee.v, h: where_.pointee.h)) else {
+    guard let found = list.findWindow(ofClass: windowClass, at: GraphiteCore.Point(v: where_.pointee.v, h: where_.pointee.h)) else {
         return WindowStatus.windowNotFound
     }
     window?.pointee = windowPointer(found.model)
@@ -369,7 +369,7 @@ public func hiWindowFindAtLocation(_ location: UnsafePointer<HIPoint>?, _ space:
     guard let location, space == 1 || space == 2 else { return parameterError }
     window?.pointee = nil
     part?.pointee = 0
-    let point = Point(v: Int16(clamping: Int(Double(location.pointee.y).rounded(.down))),
+    let point = GraphiteCore.Point(v: Int16(clamping: Int(Double(location.pointee.y).rounded(.down))),
                       h: Int16(clamping: Int(Double(location.pointee.x).rounded(.down))))
     guard let found = list.findWindow(at: point, from: windowModel(start)) else { return WindowStatus.windowNotFound }
     window?.pointee = windowPointer(found.model)
@@ -396,7 +396,7 @@ public func getWindowStructureWidths(_ window: OpaquePointer?, _ output: UnsafeM
 @c(ZoomWindowIdeal)
 public func zoomWindowIdeal(_ window: OpaquePointer?, _ part: Int16, _ ideal: UnsafeMutablePointer<HIToolboxHeaders.Point>?) -> Int32 {
     with(window) { found in
-        let size = ideal.map { Point(v: $0.pointee.v, h: $0.pointee.h) } ?? Point(v: 32767, h: 32767)
+        let size = ideal.map { GraphiteCore.Point(v: $0.pointee.v, h: $0.pointee.h) } ?? GraphiteCore.Point(v: 32767, h: 32767)
         return status { () throws(ToolboxStatus) in try found.zoomIdeal(part: part, idealSize: size) }
     }
 }
