@@ -1,0 +1,74 @@
+// The constants AVFAudio exports on iOS and Mac Catalyst only, with the values the installed library holds.
+#import <AVFAudio/AVFAudio.h>
+#if TARGET_OS_IPHONE
+
+const NSNotificationName AVAudioSessionAvailableInputsChangeNotification = @"AVAudioSessionAvailableInputsChangeNotification";
+const AVAudioSessionCategory AVAudioSessionCategoryAmbient = @"AVAudioSessionCategoryAmbient";
+const AVAudioSessionCategory AVAudioSessionCategoryAudioProcessing = @"AVAudioSessionCategoryAudioProcessing";
+const AVAudioSessionCategory AVAudioSessionCategoryMultiRoute = @"AVAudioSessionCategoryMultiRoute";
+const AVAudioSessionCategory AVAudioSessionCategoryPlayAndRecord = @"AVAudioSessionCategoryPlayAndRecord";
+const AVAudioSessionCategory AVAudioSessionCategoryPlayback = @"AVAudioSessionCategoryPlayback";
+const AVAudioSessionCategory AVAudioSessionCategoryRecord = @"AVAudioSessionCategoryRecord";
+const AVAudioSessionCategory AVAudioSessionCategorySoloAmbient = @"AVAudioSessionCategorySoloAmbient";
+NSString *const AVAudioSessionDeactivationContextKey = @"AVAudioSessionDeactivationContextKey";
+const NSNotificationName AVAudioSessionDidBecomeActiveNotification = @"AVAudioSessionDidBecomeActiveNotification";
+const NSNotificationName AVAudioSessionDidBecomeInactiveNotification = @"AVAudioSessionDidBecomeInactiveNotification";
+const NSNotificationName AVAudioSessionInterruptionNotification = @"AVAudioSessionInterruptionNotification";
+NSString *const AVAudioSessionInterruptionOptionKey = @"AVAudioSessionInterruptionOptionKey";
+NSString *const AVAudioSessionInterruptionReasonKey = @"AVAudioSessionInterruptionReasonKey";
+NSString *const AVAudioSessionInterruptionTypeKey = @"AVAudioSessionInterruptionTypeKey";
+const NSNotificationName AVAudioSessionMediaServicesWereLostNotification = @"AVAudioSessionMediaServicesWereLostNotification";
+const NSNotificationName AVAudioSessionMediaServicesWereResetNotification = @"AVAudioSessionMediaServicesWereResetNotification";
+const NSNotificationName AVAudioSessionMicrophoneInjectionCapabilitiesChangeNotification = @"AVAudioSessionMicrophoneInjectionCapabilitiesChangeNotification";
+NSString *const AVAudioSessionMicrophoneInjectionIsAvailableKey = @"AVAudioSessionMicrophoneInjectionIsAvailableKey";
+const AVAudioSessionMode AVAudioSessionModeDefault = @"AVAudioSessionModeDefault";
+const AVAudioSessionMode AVAudioSessionModeDualRoute = @"AVAudioSessionModeDualRoute";
+const AVAudioSessionMode AVAudioSessionModeGameChat = @"AVAudioSessionModeGameChat";
+const AVAudioSessionMode AVAudioSessionModeMeasurement = @"AVAudioSessionModeMeasurement";
+const AVAudioSessionMode AVAudioSessionModeMoviePlayback = @"AVAudioSessionModeMoviePlayback";
+const AVAudioSessionMode AVAudioSessionModeShortFormVideo = @"AVAudioSessionModeShortFormVideo";
+const AVAudioSessionMode AVAudioSessionModeSpokenAudio = @"AVAudioSessionModeSpokenAudio";
+const AVAudioSessionMode AVAudioSessionModeVideoChat = @"AVAudioSessionModeVideoChat";
+const AVAudioSessionMode AVAudioSessionModeVideoRecording = @"AVAudioSessionModeVideoRecording";
+const AVAudioSessionMode AVAudioSessionModeVoiceChat = @"AVAudioSessionModeVoiceChat";
+const AVAudioSessionMode AVAudioSessionModeVoicePrompt = @"AVAudioSessionModeVoicePrompt";
+NSString *const AVAudioSessionMuteStateKey = @"AVAudioSessionMuteStateKey";
+const NSNotificationName AVAudioSessionOutputMuteStateChangeNotification = @"AVAudioSessionOutputMuteStateChangeNotification";
+const AVAudioSessionPolarPattern AVAudioSessionPolarPatternStereo = @"Stereo";
+const AVAudioSessionPort AVAudioSessionPortAVB = @"AVB";
+const AVAudioSessionPort AVAudioSessionPortAirPlay = @"AirPlay";
+const AVAudioSessionPort AVAudioSessionPortBluetoothA2DP = @"BluetoothA2DPOutput";
+const AVAudioSessionPort AVAudioSessionPortBluetoothHFP = @"BluetoothHFP";
+const AVAudioSessionPort AVAudioSessionPortBluetoothLE = @"BluetoothLE";
+const AVAudioSessionPort AVAudioSessionPortBuiltInMic = @"MicrophoneBuiltIn";
+const AVAudioSessionPort AVAudioSessionPortBuiltInReceiver = @"Receiver";
+const AVAudioSessionPort AVAudioSessionPortBuiltInSpeaker = @"Speaker";
+const AVAudioSessionPort AVAudioSessionPortCarAudio = @"CarAudio";
+const AVAudioSessionPort AVAudioSessionPortContinuityMicrophone = @"ContinuityMicrophone";
+const AVAudioSessionPort AVAudioSessionPortDisplayPort = @"DisplayPort";
+const AVAudioSessionPort AVAudioSessionPortFireWire = @"FireWire";
+const AVAudioSessionPort AVAudioSessionPortHDMI = @"HDMIOutput";
+const AVAudioSessionPort AVAudioSessionPortHeadphones = @"Headphones";
+const AVAudioSessionPort AVAudioSessionPortHeadsetMic = @"MicrophoneWired";
+const AVAudioSessionPort AVAudioSessionPortLineIn = @"LineIn";
+const AVAudioSessionPort AVAudioSessionPortLineOut = @"LineOut";
+const AVAudioSessionPort AVAudioSessionPortMediaDeviceExtension = @"MediaDeviceExtension";
+const AVAudioSessionPort AVAudioSessionPortPCI = @"PCI";
+const AVAudioSessionPort AVAudioSessionPortThunderbolt = @"Thunderbolt";
+const AVAudioSessionPort AVAudioSessionPortUSBAudio = @"USBAudio";
+const AVAudioSessionPort AVAudioSessionPortVirtual = @"Virtual";
+const NSNotificationName AVAudioSessionRenderingCapabilitiesChangeNotification = @"AVAudioSessionRenderingCapabilitiesChangeNotification";
+const NSNotificationName AVAudioSessionRenderingModeChangeNotification = @"AVAudioSessionRenderingModeChangeNotification";
+NSString *const AVAudioSessionRenderingModeNewRenderingModeKey = @"AVAudioSessionRenderingModeNewRenderingModeKey";
+NSString *const AVAudioSessionResumptionContextKey = @"AVAudioSessionResumptionContextKey";
+const NSNotificationName AVAudioSessionResumptionRecommendationNotification = @"AVAudioSessionResumptionRecommendationNotification";
+const NSNotificationName AVAudioSessionRouteChangeNotification = @"AVAudioSessionRouteChangeNotification";
+NSString *const AVAudioSessionRouteChangePreviousRouteKey = @"AVAudioSessionRouteChangePreviousRouteKey";
+NSString *const AVAudioSessionRouteChangeReasonKey = @"AVAudioSessionRouteChangeReasonKey";
+const NSNotificationName AVAudioSessionSilenceSecondaryAudioHintNotification = @"AVAudioSessionSilenceSecondaryAudioHintNotification";
+NSString *const AVAudioSessionSilenceSecondaryAudioHintTypeKey = @"AVAudioSessionSilenceSecondaryAudioHintTypeKey";
+NSString *const AVAudioSessionSpatialAudioEnabledKey = @"AVAudioSessionSpatializationEnabledKey";
+const NSNotificationName AVAudioSessionSpatialPlaybackCapabilitiesChangedNotification = @"AVAudioSessionSpatialPlaybackCapabilitiesChangedNotification";
+const NSNotificationName AVAudioSessionUserIntentToUnmuteOutputNotification = @"AVAudioSessionUserIntentToUnmuteOutputNotification";
+
+#endif
