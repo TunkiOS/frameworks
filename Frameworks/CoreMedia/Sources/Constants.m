@@ -1,5 +1,4 @@
 // The constants CoreMedia exports, with the values the installed library holds.
-// Written by Scripts/scaffold-framework.py.
 #import <CoreMedia/CoreMedia.h>
 
 // The frameworks the headers build on.

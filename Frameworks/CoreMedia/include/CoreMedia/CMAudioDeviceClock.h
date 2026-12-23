@@ -1,6 +1,9 @@
 #pragma once
 #include <os/availability.h>
+#include <TargetConditionals.h>
 #include <CoreMedia/CMBase.h>
+// Core Audio has no devices elsewhere.
+#if !TARGET_OS_IPHONE
 #include <CoreMedia/CMSync.h>
 #include <CoreAudio/CoreAudio.h>
 
@@ -16,4 +19,5 @@ extern OSStatus CMAudioDeviceClockGetAudioDevice(CMClockRef _Nonnull clock, __at
 
 #ifdef __cplusplus
 }
+#endif
 #endif

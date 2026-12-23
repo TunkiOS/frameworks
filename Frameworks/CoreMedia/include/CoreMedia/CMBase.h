@@ -12,12 +12,16 @@
 #define COREMEDIA_FALSE (0 && 1)
 #define COREMEDIA_EXPORTS_USE_EXPLICIT_VISIBILITY 0
 
+/// How many there are of something.
 typedef CFIndex CMItemCount;
+/// A place among several, from 0.
 typedef CFIndex CMItemIndex;
 
 #define COREMEDIA_USE_ALIGNED_CMBASECLASS_VERSION COREMEDIA_TRUE
 
+/// The version of a table of functions for a kind of object.
 typedef uintptr_t CMBaseClassVersion;
+/// The version of a structure.
 typedef uintptr_t CMStructVersion;
 
 #define COREMEDIA_CMBASECLASS_VERSION_IS_POINTER_ALIGNED COREMEDIA_TRUE
@@ -35,6 +39,7 @@ typedef uintptr_t CMStructVersion;
 #define COREMEDIA_DECLARE_RETURNS_RETAINED_BLOCK COREMEDIA_TRUE
 #define COREMEDIA_DECLARE_RELEASES_ARGUMENT COREMEDIA_TRUE
 
+/// A number that names a track for good.
 typedef int32_t CMPersistentTrackID;
 
 #ifdef __cplusplus
@@ -44,11 +49,13 @@ extern "C" {
 #ifdef __OBJC__
 
 enum : CMPersistentTrackID {
+    /// No track.
     kCMPersistentTrackID_Invalid = 0
 };
 #else
 
 enum {
+    /// No track.
     kCMPersistentTrackID_Invalid = 0
 };
 #endif
