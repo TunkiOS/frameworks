@@ -26,9 +26,11 @@ What the library must keep to:
   (`Date`, say) can't live in an `@implementation`; it goes in a final
   object kept in an `@nonobjc` property.
 - Everything is built over the public interfaces of the frameworks below it.
-  UIKit sits on this repository's QuartzCore, listed in `Dependencies`: the
-  build script builds it first, into the same output directory, so the
-  `QuartzCore` UIKit sees is ours and not the SDK's.
+  UIKit sits on this repository's QuartzCore, CoreLocation and CoreMotion,
+  listed in `Dependencies`: the build script builds them first, into the same
+  output directory, so the frameworks UIKit sees are ours and not the SDK's.
+  `UIView` adopts the body protocols of the last two (`CLBodyIdentifiable`
+  and `CMBodyIdentifiable`), as the SDK's header has it.
 
 ## Present
 
@@ -828,9 +830,8 @@ The stub policy:
   leave out adopts it in a generated category, and the protocol's required
   methods that nothing in the class or its superclasses declares are stubbed,
   so `conformsToProtocol:` does not promise a selector that is missing.
-  `CLBodyIdentifiable`, `CMBodyIdentifiable` and `UICoordinateSpace` are not
-  adopted (the first two belong to other frameworks, and the scan has no
-  definition of the last).
+  `UICoordinateSpace` is not adopted that way, as the scan has no definition
+  of it.
 - A member the SDK declares again on a subclass gets no stub when a
   hand-written superclass declares it, so the subclass inherits the behavior
   (the initializers of `UIPasteControl`). The hand-written headers declare
@@ -879,8 +880,7 @@ missing symbols, all listed here:
   place and read-write in another;
   `UITabBarController.selectedViewController` and
   `UIViewController.parentViewController` are `assign` and `weak` in the SDK,
-  and are computed here; `UIView` does not adopt the two
-  protocols of CoreLocation and CoreMotion;
+  and are computed here;
   the three text view protocols lack `UICoordinateSpace`; on Mac Catalyst
   some `NSTextAlignment` and `UIImageResizingMode` values differ.
   `UICommand` declares `init` (the SDK makes it unavailable) so that
