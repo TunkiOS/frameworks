@@ -6,9 +6,16 @@ import CoreGraphics
 extension UIControl {
     @nonobjc final let controlRecord = ControlRecord()
 
-    /// Reading from an archive is not written yet; this stops the program with a message.
+    /// Reads the Control's values from an archive, on top of the view's own.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        fatalError("UIKit: UIControl initWithCoder: is declared but has no implementation yet")
+        super.init(coder: coder)
+        decodeControl(from: coder)
+    }
+
+    /// Writes the Control's values after the view's own.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        encodeControl(to: coder)
     }
 
     /// Makes a control with an empty frame.
