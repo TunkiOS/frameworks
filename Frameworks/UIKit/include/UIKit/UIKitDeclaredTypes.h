@@ -235,7 +235,6 @@ extern NSAttributedStringKey const NSStrokeWidthAttributeName;
 extern NSAttributedStringKey const NSTabColumnTerminatorsAttributeName;
 extern NSString *const NSTargetTextScalingDocumentOption;
 extern NSAttributedStringKey const NSTextEffectAttributeName;
-extern NSString *const NSTextEffectLetterpressStyle;
 extern NSAttributedStringKey const NSTextHighlightColorSchemeAttributeName;
 extern NSString *const NSTextHighlightColorSchemeBlue;
 extern NSString *const NSTextHighlightColorSchemeDefault;
@@ -661,7 +660,6 @@ enum : long long {
 
 // typedefs
 typedef NS_ENUM(NSInteger, NSWritingDirectionFormatType) { NSWritingDirectionEmbedding = (0 << 1), NSWritingDirectionOverride = (1 << 1) } API_AVAILABLE(macos(10.11), ios(9.0), tvos(9.0), watchos(2.0), visionos(1.0));
-typedef NSString * NSTextEffectStyle NS_TYPED_ENUM API_AVAILABLE(macos(10.10), ios(7.0), tvos(9.0), watchos(2.0), visionos(1.0)) NS_SWIFT_NAME(NSAttributedString.TextEffectStyle);
 typedef NSString * NSTextHighlightStyle NS_TYPED_EXTENSIBLE_ENUM API_AVAILABLE(macos(15.0), ios(18.0), tvos(18.0), watchos(11.0), visionos(2.0)) NS_SWIFT_NAME(NSAttributedString.TextHighlightStyle);
 typedef NSString * NSTextHighlightColorScheme NS_TYPED_EXTENSIBLE_ENUM API_AVAILABLE(macos(15.0), ios(18.0), tvos(18.0), watchos(11.0), visionos(2.0)) NS_SWIFT_NAME(NSAttributedString.TextHighlightColorScheme);
 typedef NSString * NSTextLayoutSectionKey NS_TYPED_ENUM API_AVAILABLE(macos(10.7), ios(6.0), tvos(9.0), watchos(2.0), visionos(1.0)) NS_SWIFT_NAME(NSAttributedString.TextLayoutSectionKey);
@@ -712,9 +710,6 @@ typedef struct UIAccessibility { void *_unused; } UIAccessibility;
 
 NS_ASSUME_NONNULL_END
 
-extern NSInteger NSTextAlignmentFromCTTextAlignment(unsigned char a0) NS_SWIFT_NAME(NSTextAlignment.init(_:));
-extern unsigned char NSTextAlignmentToCTTextAlignment(NSInteger a0) NS_SWIFT_NAME(CTTextAlignment.init(_:));
-extern id UIWritingToolsCoordinatorTextAnimationDebugDescription(NSInteger a0);
 
 @protocol NSCollectionLayoutVisibleItem <NSObject, UIDynamicItem>
 @property (nonatomic) CATransform3D transform3D;
