@@ -18,6 +18,7 @@ API_AVAILABLE(macos(12.0), ios(18.0), macCatalyst(15.0)) API_UNAVAILABLE(tvos, w
 }
 - (nonnull instancetype)initWithCaptions:(nonnull NSArray<AVCaption *> *)captions timeRange:(CMTimeRange)timeRange;
 - (nonnull instancetype)initWithTimeRange:(CMTimeRange)timeRange;
+/// The part of the time that it is about.
 @property (readonly, nonatomic) CMTimeRange timeRange;
 @property (readonly, nonatomic) NSArray<AVCaption *> * _Nonnull captions;
 @end
