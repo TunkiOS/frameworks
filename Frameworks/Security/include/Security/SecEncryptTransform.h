@@ -1,4 +1,6 @@
 #pragma once
+#include <TargetConditionals.h>
+#if TARGET_OS_OSX
 #include <os/availability.h>
 
 #define __SEC_ENCRYPT_TRANSFORM__ 1
@@ -35,4 +37,5 @@ CFTypeID SecEncryptTransformGetTypeID(void) API_DEPRECATED("No longer supported.
 
 #ifdef __cplusplus
 }
+#endif
 #endif
