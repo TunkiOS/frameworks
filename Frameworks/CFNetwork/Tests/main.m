@@ -1,8 +1,10 @@
 // Loads URLs from a small server in this process, and checks what the program is told. Every expectation was recorded with the system's
 // own classes on macOS 27.0, on which this program passes too.
-#import <Foundation/Foundation.h>
+#import "MockSystem.h"
 #import <CommonCrypto/CommonDigest.h>
 #import <arpa/inet.h>
+#import <dns_sd.h>
+#import <objc/runtime.h>
 #import <sys/socket.h>
 
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
@@ -744,6 +746,295 @@ static void TestConnections(void) {
     CHECK(![NSURLConnection canHandleRequest:[NSURLRequest requestWithURL:[NSURL URLWithString:@"zz:a"]]]);
 }
 
+// MARK: - Hosts
+
+#if TARGET_OS_OSX
+static void TestHosts(void) {
+    NSHost *host = [NSHost hostWithName:@"localhost"], *address = [NSHost hostWithAddress:@"127.0.0.1"];
+    SAME(host.name, @"localhost");
+    SAME(host.names, @[@"localhost"]);
+    SAME(host.address, @"127.0.0.1");
+    SAME(host.addresses, @[@"127.0.0.1", @"::1"]);
+    SAME(host.localizedName, nil);
+    SAME(address.name, @"localhost");
+    SAME(address.addresses, @[@"127.0.0.1"]);
+    CHECK([host isEqualToHost:address] && ![host isEqual:address]);
+    // A host that is asked for by an address has it as a name, after the name that it has.
+    SAME([NSHost hostWithName:@"127.0.0.1"].names, @[@"localhost", @"127.0.0.1"]);
+    for (NSHost *none in @[[NSHost hostWithAddress:@"nonsense"], [NSHost hostWithName:nil], [NSHost hostWithName:@""]]) {
+        SAME(none.name, nil);
+        SAME(none.names, @[]);
+        SAME(none.address, nil);
+        SAME(none.addresses, @[]);
+        CHECK([none isEqualToHost:none] && ![none isEqualToHost:[NSHost hostWithAddress:@"nonsense"]]);
+    }
+    NSHost *current = NSHost.currentHost;
+    CHECK(current.name.length && current.localizedName.length && [current.addresses containsObject:@"127.0.0.1"]);
+    SAME(current.address, current.addresses.firstObject);
+    CHECK([current isEqualToHost:host]);
+    [NSHost setHostCacheEnabled:YES];
+    CHECK(!NSHost.isHostCacheEnabled);
+}
+#endif
+
+// MARK: - Bonjour
+
+/// Writes down what a service or a browser tells its delegate.
+@interface ServiceListener : NSObject <NSNetServiceDelegate, NSNetServiceBrowserDelegate> {
+@public
+    NSMutableArray<NSString *> *heard;
+    NSNetService *service;
+    NSInputStream *input;
+    NSOutputStream *output;
+}
+@end
+@implementation ServiceListener
+- (instancetype)init { if ((self = [super init])) heard = [NSMutableArray array]; return self; }
+- (void)hear:(NSString *)format, ... {
+    va_list arguments;
+    va_start(arguments, format);
+    [heard addObject:[[NSString alloc] initWithFormat:format arguments:arguments]];
+    va_end(arguments);
+    CHECK(NSThread.isMainThread);
+}
+static NSString *Codes(NSDictionary *error) { return [NSString stringWithFormat:@"%@ %@", error[NSNetServicesErrorCode], error[NSNetServicesErrorDomain]]; }
+- (void)netServiceWillPublish:(NSNetService *)sender { [self hear:@"will publish"]; }
+- (void)netServiceDidPublish:(NSNetService *)sender { [self hear:@"published %@ %@", sender.name, sender.domain]; }
+- (void)netService:(NSNetService *)sender didNotPublish:(NSDictionary *)error { [self hear:@"not published %@", Codes(error)]; }
+- (void)netServiceWillResolve:(NSNetService *)sender { [self hear:@"will resolve"]; }
+- (void)netServiceDidResolveAddress:(NSNetService *)sender { if (![heard.lastObject isEqual:@"resolved"]) [self hear:@"resolved"]; }
+- (void)netService:(NSNetService *)sender didNotResolve:(NSDictionary *)error { [self hear:@"not resolved %@", Codes(error)]; }
+- (void)netServiceDidStop:(NSNetService *)sender { [self hear:@"stopped"]; }
+- (void)netService:(NSNetService *)sender didUpdateTXTRecordData:(NSData *)data { [self hear:@"text %@", [Text(data) substringFromIndex:1]]; }
+- (void)netService:(NSNetService *)sender didAcceptConnectionWithInputStream:(NSInputStream *)newInput outputStream:(NSOutputStream *)newOutput {
+    input = newInput;
+    output = newOutput;
+    [self hear:@"accepted"];
+}
+- (void)netServiceBrowserWillSearch:(NSNetServiceBrowser *)browser { [self hear:@"will search"]; }
+- (void)netServiceBrowserDidStopSearch:(NSNetServiceBrowser *)browser { [self hear:@"search stopped"]; }
+- (void)netServiceBrowser:(NSNetServiceBrowser *)browser didNotSearch:(NSDictionary *)error { [self hear:@"not searched %@", Codes(error)]; }
+- (void)netServiceBrowser:(NSNetServiceBrowser *)browser didFindDomain:(NSString *)domain moreComing:(BOOL)hasMore { [self hear:@"domain %@ %d", domain, hasMore]; }
+- (void)netServiceBrowser:(NSNetServiceBrowser *)browser didRemoveDomain:(NSString *)domain moreComing:(BOOL)hasMore { [self hear:@"no domain %@ %d", domain, hasMore]; }
+- (void)netServiceBrowser:(NSNetServiceBrowser *)browser didFindService:(NSNetService *)found moreComing:(BOOL)hasMore { service = found; [self hear:@"found %@ %@ %@ %d", found.name, found.type, found.domain, hasMore]; }
+- (void)netServiceBrowser:(NSNetServiceBrowser *)browser didRemoveService:(NSNetService *)gone moreComing:(BOOL)hasMore { [self hear:@"lost %@ %d", gone.name, hasMore]; }
+@end
+
+/// Waits for what the delegate is to hear by now, and forgets it.
+#define HEARD(listener, ...) do { NSArray *lines = (__VA_ARGS__); Wait(^BOOL{ return listener->heard.count >= lines.count; }); Pause(0.05); SAME([listener->heard copy], lines); [listener->heard removeAllObjects]; } while (0)
+/// Hears it now, before the run loop runs.
+#define HEARD_NOW(listener, ...) do { SAME([listener->heard copy], __VA_ARGS__); [listener->heard removeAllObjects]; } while (0)
+/// The last request of a kind to the daemon.
+static NSString *Asked(NSString *kind) {
+    @synchronized (MockLog) { return [MockLog filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"SELF BEGINSWITH %@", kind]].lastObject; }
+}
+static NSNetService *Service(int servicePort, ServiceListener *listener) {
+    NSNetService *service = servicePort < 0 ? [[NSNetService alloc] initWithDomain:@"" type:@"_x._tcp" name:@"n"] : [[NSNetService alloc] initWithDomain:@"" type:@"_x._tcp" name:@"n" port:servicePort];
+    service.delegate = listener;
+    return service;
+}
+
+static void TestServiceTexts(void) {
+    NSNull *none = NSNull.null;
+    SAME([NSNetService dataFromTXTRecordDictionary:@{@"a": Bytes(@"1")}], Bytes(@"\3a=1"));
+    SAME([NSNetService dataFromTXTRecordDictionary:@{@"a": NSData.data}], Bytes(@"\1a"));
+    SAME([NSNetService dataFromTXTRecordDictionary:(NSDictionary *)@{@"a": none}], Bytes(@"\1a"));
+    SAME([NSNetService dataFromTXTRecordDictionary:(NSDictionary *)@{@"a": @"x"}], Bytes(@"\3a=x"));
+    for (NSDictionary *bad in @[@{}, @{@"a=b": NSData.data}, @{@"": NSData.data}, @{@1: NSData.data}, @{@"a": @5}, @{@"a": Bytes(@"1"), @"b": [NSMutableData dataWithLength:300]}])
+        SAME([NSNetService dataFromTXTRecordDictionary:bad], nil);
+    SAME([[NSNetService dataFromTXTRecordDictionary:@{@"a": [NSMutableData dataWithLength:252]}] length] == 255 ? @1 : @0, @1);
+    SAME([NSNetService dictionaryFromTXTRecordData:Bytes(@"\3a=1\1b\2c=")], (@{@"a": Bytes(@"1"), @"b": none, @"c": NSData.data}));
+    SAME([NSNetService dictionaryFromTXTRecordData:Bytes(@"\3a=1\3A=2")], @{@"a": Bytes(@"1")});
+    SAME([NSNetService dictionaryFromTXTRecordData:Bytes(@"\3a=1\7b=")], @{});
+    SAME([NSNetService dictionaryFromTXTRecordData:NSData.data], nil);
+}
+
+static void TestServices(void) {
+    ServiceListener *listener = [ServiceListener new];
+    NSNetService *service = Service(80, listener);
+    SAME(service.addresses, @[]);
+    SAME(service.TXTRecordData, NSData.data);
+    SAME(service.hostName, nil);
+    CHECK([service isEqual:Service(-1, nil)] && Service(-1, nil).port == -1);
+    CHECK(![service isEqual:[[NSNetService alloc] initWithDomain:@"" type:@"_x._tcp." name:@"n"]]);
+    SAME([NSNetService new], nil);
+
+    // Publishing. The name is kept unless it may be changed.
+    MockAnswers[@"port"] = @1;
+    CHECK([service setTXTRecordData:Bytes(@"\3a=1")]);
+    [service publish];
+    HEARD_NOW(listener, @[@"will publish"]);
+    HEARD(listener, @[@"published n local."]);
+    SAME(Asked(@"register"), @"register 8 n _x._tcp 80 \3a=1");
+    CHECK([service setTXTRecordData:Bytes(@"\3a=2")]);
+    WAIT([Asked(@"update") isEqual:@"update \3a=2"]);
+    [service resolveWithTimeout:1];
+    HEARD(listener, @[@"not resolved -72003 10"]);
+    [service stop];
+    HEARD_NOW(listener, @[@"stopped"]);
+    MockAnswers[@"suffix"] = @" (2)";
+    [service publishWithOptions:0];
+    HEARD(listener, @[@"will publish", @"published n (2) local."]);
+    CHECK([Asked(@"register") hasPrefix:@"register 0 "]);
+    [service stop];
+    [service stop];
+    HEARD_NOW(listener, @[@"stopped", @"stopped"]);
+    MockAnswers[@"suffix"] = nil;
+    MockAnswers[@"register"] = @(kDNSServiceErr_NameConflict);
+    [service publish];
+    HEARD(listener, @[@"will publish", @"not published -72001 10"]);
+    [service stop];
+    MockAnswers[@"register"] = @-1;
+    [(service = Service(80, listener)) publish];
+    HEARD(listener, @[@"stopped", @"not published -72004 10"]);
+    MockAnswers[@"register"] = nil;
+    BOOL isRaised = NO;
+    @try { [Service(-1, nil) publish]; } @catch (NSException *exception) { isRaised = [exception.name isEqual:NSInvalidArgumentException]; }
+    CHECK(isRaised);
+
+    // Accepting connections.
+    service = Service(0, listener);
+    [service publishWithOptions:NSNetServiceListenForConnections];
+    HEARD(listener, @[@"will publish", @"published n local."]);
+    CHECK(service.port > 0);
+    int client = socket(AF_INET, SOCK_STREAM, 0);
+    struct sockaddr_in address = {.sin_len = sizeof address, .sin_family = AF_INET, .sin_port = htons(service.port), .sin_addr.s_addr = htonl(INADDR_LOOPBACK)};
+    CHECK(connect(client, (struct sockaddr *)&address, sizeof address) == 0);
+    HEARD(listener, @[@"accepted"]);
+    [listener->input open];
+    [listener->output open];
+    CHECK([listener->output write:(const uint8_t *)"hi" maxLength:2] == 2);
+    char bytes[2] = "";
+    CHECK(recv(client, bytes, 2, MSG_WAITALL) == 2 && memcmp(bytes, "hi", 2) == 0);
+    close(client);
+    [listener->input close];
+    [listener->output close];
+    [service stop];
+    [listener->heard removeAllObjects];
+    MockAnswers[@"port"] = nil;
+}
+
+/// Streams to a service that wasn't resolved.
+static void TestStreamsToService(void) {
+    MockAnswers[@"host"] = @"localhost.";
+    MockAnswers[@"port"] = @(port);
+    NSInputStream *input;
+    NSOutputStream *output;
+    CHECK([[[NSNetService alloc] initWithDomain:@"local." type:@"_x._tcp." name:@"n"] getInputStream:&input outputStream:&output]);
+    for (NSStream *stream in @[input, output]) {
+        [stream scheduleInRunLoop:NSRunLoop.mainRunLoop forMode:NSDefaultRunLoopMode];
+        [stream open];
+    }
+    NSData *request = Bytes(@"GET /plain HTTP/1.1\r\nHost: localhost\r\n\r\n");
+    WAIT(output.hasSpaceAvailable);
+    CHECK([output write:request.bytes maxLength:request.length] == (NSInteger)request.length);
+    WAIT(input.hasBytesAvailable);
+    char bytes[8] = "";
+    CHECK([input read:(uint8_t *)bytes maxLength:8] == 8 && memcmp(bytes, "HTTP/1.1", 8) == 0);
+    [input close];
+    [output close];
+}
+
+static void TestResolving(void) {
+    ServiceListener *listener = [ServiceListener new];
+    NSNetService *service = Service(-1, listener);
+    [service resolveWithTimeout:0.6];
+    HEARD_NOW(listener, @[@"will resolve"]);
+    HEARD(listener, @[@"resolved"]);
+    SAME(service.hostName, @"host.local.");
+    CHECK(service.port == 8080);
+    SAME(service.TXTRecordData, Bytes(@"\3a=1"));
+    CHECK(service.addresses.count == 2);
+    struct sockaddr_in four;
+    struct sockaddr_in6 six;
+    [service.addresses[0] getBytes:&four length:sizeof four];
+    [service.addresses[1] getBytes:&six length:sizeof six];
+    CHECK(four.sin_family == AF_INET && four.sin_port == htons(8080) && four.sin_addr.s_addr == inet_addr("192.0.2.1"));
+    CHECK(six.sin6_family == AF_INET6 && six.sin6_port == htons(8080) && six.sin6_scope_id == 5);
+    // It goes on until its time is over, and then stops.
+    HEARD(listener, @[@"stopped"]);
+
+    MockAnswers[@"resolve"] = @1;
+    [(service = Service(-1, listener)) resolveWithTimeout:0.2];
+    HEARD(listener, @[@"will resolve", @"not resolved -72007 10"]);
+    MockAnswers[@"resolve"] = @-1;
+    [service resolveWithTimeout:1];
+    HEARD(listener, @[@"not resolved -72004 10"]);
+    MockAnswers[@"resolve"] = nil;
+
+    // Changes of the TXT record.
+    MockAnswers[@"text"] = @[Bytes(@"\3a=7"), Bytes(@"\3a=8")];
+    [(service = Service(-1, listener)) startMonitoring];
+    HEARD(listener, @[@"text a=7", @"text a=8"]);
+    SAME(service.TXTRecordData, Bytes(@"\3a=8"));
+    [service stopMonitoring];
+    HEARD(listener, @[]);
+
+    // The system's own streams don't use the functions that MockSystem.m replaces, and would ask the network.
+    if (![@(class_getImageName(NSNetService.class)) hasPrefix:@"/System/"]) TestStreamsToService();
+    [MockAnswers removeAllObjects];
+}
+
+static void TestBrowsers(void) {
+    ServiceListener *listener = [ServiceListener new];
+    NSNetServiceBrowser *browser = [NSNetServiceBrowser new];
+    browser.delegate = listener;
+    // Each interface has its own answer, and nothing is told while more is coming.
+    const DNSServiceFlags add = kDNSServiceFlagsAdd, more = kDNSServiceFlagsMoreComing;
+    MockAnswers[@"found"] = @[@[@(add | more), @4, @"one"], @[@(add | more), @5, @"one"], @[@(add), @4, @"two"], @[@0, @4, @"one"], @[@0, @5, @"one"], @[@0, @4, @"never"]];
+    [browser searchForServicesOfType:@"_x._tcp" inDomain:@""];
+    HEARD_NOW(listener, @[@"will search"]);
+    HEARD(listener, @[@"found one _x._tcp local. 1", @"found two _x._tcp local. 0", @"lost one 0"]);
+    CHECK(listener->service.port == -1);
+    SAME(Asked(@"browse"), @"browse 0 _x._tcp ");
+    [browser searchForServicesOfType:@"_y._tcp" inDomain:@""];
+    HEARD_NOW(listener, @[@"not searched -72003 10"]);
+    [browser stop];
+    HEARD_NOW(listener, @[]);
+    HEARD(listener, @[@"search stopped"]);
+    [browser stop];
+    HEARD(listener, @[]);
+
+    // What was found can be resolved.
+    listener->service.delegate = listener;
+    [listener->service resolveWithTimeout:5];
+    HEARD(listener, @[@"will resolve", @"resolved"]);
+    [listener->service stop];
+    HEARD_NOW(listener, @[@"stopped"]);
+    SAME(Asked(@"resolve"), @"resolve two _x._tcp local.");
+
+    MockAnswers[@"browse"] = @(kDNSServiceErr_Unknown);
+    [browser searchForServicesOfType:@"_x._tcp" inDomain:@"local."];
+    HEARD(listener, @[@"will search", @"not searched -72000 10"]);
+    MockAnswers[@"browse"] = @-1;
+    browser = [NSNetServiceBrowser new];
+    browser.delegate = listener;
+    [browser searchForServicesOfType:@"_x._tcp" inDomain:@"local."];
+    HEARD_NOW(listener, @[@"not searched -72004 10"]);
+    MockAnswers[@"browse"] = nil;
+
+    MockAnswers[@"domains"] = @[@[@(add | kDNSServiceFlagsDefault), @"local."], @[@(add), @"example.com."], @[@0, @"example.com."]];
+    [browser searchForBrowsableDomains];
+    HEARD(listener, @[@"will search", @"domain local. 0", @"domain example.com. 0", @"no domain example.com. 0"]);
+    SAME(Asked(@"domains"), @"domains 40");
+    [browser stop];
+    HEARD(listener, @[@"search stopped"]);
+    [browser searchForRegistrationDomains];
+    SAME(Asked(@"domains"), @"domains 80");
+    [browser stop];
+    HEARD(listener, @[@"will search", @"search stopped"]);
+    [MockAnswers removeAllObjects];
+}
+
+/// Whether MockSystem.m has the place of the daemon's functions, without which the tests of Bonjour would reach the network.
+static BOOL IsMocked(void) {
+    DNSServiceRef reference = NULL;
+    MockAnswers[@"browse"] = @-1;
+    DNSServiceErrorType error = DNSServiceBrowse(&reference, 0, kDNSServiceInterfaceIndexLocalOnly, "_x._tcp", NULL, NULL, NULL);
+    MockAnswers[@"browse"] = nil;
+    return error == kDNSServiceErr_BadParam && Asked(@"browse");
+}
+
 int main(void) {
     setvbuf(stdout, NULL, _IONBF, 0);
     @autoreleasepool {
@@ -752,6 +1043,12 @@ int main(void) {
         RUN(TestRequests); RUN(TestResponses); RUN(TestCookies); RUN(TestCredentials); RUN(TestCache); RUN(TestConfiguration);
         RUN(TestLoads); RUN(TestRedirects); RUN(TestDispositions); RUN(TestErrors); RUN(TestProtocols); RUN(TestStorages); RUN(TestPasswords);
         RUN(TestHandlers); RUN(TestDownloads); RUN(TestWebSockets); RUN(TestStreams); RUN(TestConnections);
+#if TARGET_OS_OSX
+        RUN(TestHosts);
+#endif
+        RUN(TestServiceTexts);
+        CHECK(IsMocked());
+        if (IsMocked()) { RUN(TestServices); RUN(TestResolving); RUN(TestBrowsers); }
         [NSURLCache.sharedURLCache removeAllCachedResponses];
     }
     return failures != 0;

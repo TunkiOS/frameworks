@@ -8,6 +8,7 @@
 # Usage: [TEST_ON_MACOS=1] Scripts/test-implemented-framework.sh <Name>
 #   A framework with a Tests/MockPlatform.c is run over that platform library, which is built with the
 #   platform layer's headers (see build-implemented-framework.sh).
+#   A Tests/MockSystem.m beside a Tests/main.m is a library that replaces functions of the system while the program runs.
 #   TEST_ON_MACOS builds and runs for macOS instead of Mac Catalyst, to reach what exists on macOS only.
 set -eu
 cd "$(dirname "$0")/.."
@@ -50,9 +51,15 @@ for inside in "$sdk"/System/Library/Frameworks/*.framework/Frameworks/"$name.fra
     [ ! -d "$inside" ] || flags+=(-F "${inside%/*}")
 done
 if [ -f "Frameworks/$name/Tests/main.m" ]; then
+    mock=()
+    if [ -f "Frameworks/$name/Tests/MockSystem.m" ]; then
+        darwin_clang macosx -target "$target" -isysroot "$sdk" -fobjc-arc -dynamiclib "Frameworks/$name/Tests/MockSystem.m" \
+            -framework Foundation -install_name "@rpath/lib${name}MockSystem.dylib" -o "$out/lib${name}MockSystem.dylib"
+        mock=("$out/lib${name}MockSystem.dylib")
+    fi
     # The framework comes first, so that a class both it and Foundation offer is its own.
     darwin_clang macosx -target "$target" -isysroot "$sdk" -fobjc-arc -F "$out" "Frameworks/$name/Tests/main.m" \
-        -framework "$name" -framework Foundation -Wl,-rpath,"$PWD/$out" -o "$out/${name}Tests"
+        -framework "$name" -framework Foundation ${mock[@]+"${mock[@]}"} -Wl,-rpath,"$PWD/$out" -o "$out/${name}Tests"
     "$out/${name}Tests"
     exit
 fi

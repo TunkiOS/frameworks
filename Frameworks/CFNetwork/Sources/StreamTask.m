@@ -292,3 +292,30 @@ HIDDEN @interface CFNStreamStep : NSObject
     [self cfn_finishWithError:error telling:nil];
 }
 @end
+
+// MARK: - Streams to a host that is found later
+
+void CFNMakeLateStreams(NSInputStream *__strong *input, NSOutputStream *__strong *output, void (^find)(void (^found)(NSString *host, NSInteger port))) {
+    NSInputStream *toRead, *toSend;
+    NSOutputStream *toWrite, *received;
+    [NSStream getBoundStreamsWithBufferSize:65536 inputStream:&toRead outputStream:&received];
+    [NSStream getBoundStreamsWithBufferSize:65536 inputStream:&toSend outputStream:&toWrite];
+    *input = toRead;
+    *output = toWrite;
+    void (^giveUp)(void) = ^{ for (NSStream *stream in @[received, toSend]) { [stream open]; [stream close]; } };
+    find(^(NSString *host, NSInteger port) {
+        dispatch_async(CFNQueue(), ^{
+            if (!host) { giveUp(); return; }
+            CFNTransport *transport = [[CFNTransport alloc] initWithHost:host port:port isSecure:NO request:nil context:CFNContext.sharedContext];
+            [transport openWithHandler:^(NSError *error) {
+                if (error) { giveUp(); return; }
+                dispatch_group_t group = dispatch_group_create();
+                dispatch_group_enter(group);
+                dispatch_group_enter(group);
+                [NSURLSessionStreamTask pump:transport into:received first:[NSData data] queue:dispatch_queue_create("Service input", DISPATCH_QUEUE_SERIAL) group:group];
+                [NSURLSessionStreamTask pump:toSend into:transport queue:dispatch_queue_create("Service output", DISPATCH_QUEUE_SERIAL) group:group];
+                dispatch_group_notify(group, CFNQueue(), ^{ [transport close]; });
+            }];
+        });
+    });
+}
