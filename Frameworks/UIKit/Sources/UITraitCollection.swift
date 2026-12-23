@@ -325,7 +325,8 @@ extension UITraitCollection {
     @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any { self }
 
     @objc public override var description: String {
-        "<UITraitCollection: \(String(format: "%p", unsafeBitCast(self, to: Int.self))); \(TraitDescription.describe(record.values))>"
+        let parts = [TraitDescription.describe(record.values), SwiftTraits.describe(record.values)].filter { !$0.isEmpty }
+        return "<UITraitCollection: \(String(format: "%p", unsafeBitCast(self, to: Int.self))); \(parts.joined(separator: ", "))>"
     }
 }
 
