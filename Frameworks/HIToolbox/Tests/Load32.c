@@ -170,6 +170,63 @@ int main(void) {
             failures++;
         }
     }
+    // A sheet over a document and a drawer beside it; the document kept on
+    // the screen, found by class, and given a region to draw.
+    Rect parentBounds = { 100, 100, 300, 400 }, small = { 0, 0, 60, 120 };
+    WindowRef parent = NULL, sheet = NULL, drawer = NULL, owner = NULL, found = NULL;
+    WindowModality modality = 0;
+    WindowPartCode part = 0;
+    if (CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes, &parentBounds, &parent) != noError
+        || CreateNewWindow(kSheetWindowClass, 0, &small, &sheet) != noError
+        || CreateNewWindow(kDrawerWindowClass, 0, &small, &drawer) != noError) {
+        printf("CreateNewWindow: no sheet or drawer\n");
+        failures++;
+    } else {
+        ShowWindow(parent);
+        if (ShowSheetWindow(sheet, parent) != noError || !IsWindowVisible(sheet)
+            || !HIWindowIsDocumentModalTarget(parent, &owner) || owner != sheet
+            || GetWindowModality(sheet, &modality, &owner) != noError || modality != kWindowModalityWindowModal
+            || owner != parent || ShowSheetWindow(sheet, parent) != -5615 || HideSheetWindow(sheet) != noError
+            || HIWindowIsDocumentModalTarget(parent, NULL)) {
+            printf("ShowSheetWindow: the sheet did not come and go over its parent\n");
+            failures++;
+        }
+        if (OpenDrawer(drawer, kWindowEdgeDefault, false) != -5615 || SetDrawerParent(drawer, parent) != noError
+            || OpenDrawer(drawer, kWindowEdgeRight, false) != noError || GetDrawerState(drawer) != kWindowDrawerOpen
+            || GetDrawerCurrentEdge(drawer) != kWindowEdgeRight || ToggleDrawer(drawer) != noError
+            || GetDrawerState(drawer) != kWindowDrawerClosed) {
+            printf("OpenDrawer: the drawer did not open on the right and close again\n");
+            failures++;
+        }
+        Rect offscreen = { 400, 600, 500, 700 }, structure = { 0, 0, 0, 0 }, screen = { 0, 0, 0, 0 };
+        Point inside = { 200, 250 };
+        SetWindowBounds(parent, kWindowContentRgn, &offscreen);
+        GetAvailableWindowPositioningBounds(NULL, &screen);
+        if (ConstrainWindowToScreen(parent, kWindowStructureRgn, kWindowConstrainStandardOptions, NULL, &structure) != noError
+            || structure.right != screen.right || structure.bottom != screen.bottom) {
+            printf("ConstrainWindowToScreen: %d %d %d %d\n", structure.top, structure.left, structure.bottom, structure.right);
+            failures++;
+        }
+        SetWindowBounds(parent, kWindowContentRgn, &parentBounds);
+        if (FindWindowOfClass(&inside, kDocumentWindowClass, &found, &part) != noError || found != parent
+            || part != inContent) {
+            printf("FindWindowOfClass: no document at the point\n");
+            failures++;
+        }
+        BeginUpdate(parent);
+        EndUpdate(parent);
+        RgnHandle dirty = NewRgn();
+        Rect piece = { 10, 10, 20, 20 };
+        RectRgn(dirty, &piece);
+        if (InvalWindowRgn(parent, dirty) != noError || !IsWindowUpdatePending(parent)) {
+            printf("InvalWindowRgn: the window does not need drawing\n");
+            failures++;
+        }
+        DisposeRgn(dirty);
+        DisposeWindow(drawer);
+        DisposeWindow(sheet);
+        DisposeWindow(parent);
+    }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
     return failures != 0;
