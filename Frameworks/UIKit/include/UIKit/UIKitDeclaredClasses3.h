@@ -2,97 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-NS_REFINED_FOR_SWIFT @interface UIContentUnavailableTextProperties : NSObject <NSCopying, NSSecureCoding>
-@property (nonatomic) BOOL adjustsFontSizeToFitWidth;
-@property (nonatomic) BOOL allowsDefaultTighteningForTruncation;
-@property (nonatomic, strong) UIColor *color;
-@property (nonatomic, strong) UIFont *font;
-@property (nonatomic) NSInteger lineBreakMode;
-@property (nonatomic) double minimumScaleFactor;
-@property (nonatomic) NSInteger numberOfLines;
-@end
-
-@interface UIContentUnavailableView : UIView <UIContentView>
-@property (copy, nonatomic) UIContentUnavailableConfiguration *configuration NS_REFINED_FOR_SWIFT;
-@property (nonatomic, getter=isScrollEnabled) BOOL scrollEnabled;
-- (id)initWithConfiguration:(id)a0 NS_REFINED_FOR_SWIFT;
-@end
-
-@interface UIContextMenuSystem : UIMenuSystem
-@property (class, nonatomic, readonly) UIContextMenuSystem *sharedSystem;
-@end
-
-@interface UIContextualAction : NSObject
-@property (copy, nonatomic) UIColor *backgroundColor;
-@property (copy, nonatomic, readonly) void (^handler)(void);
-@property (copy, nonatomic) UIImage *image;
-@property (nonatomic, readonly) NSInteger style;
-@property (copy, nonatomic) NSString *title;
-+ (id)contextualActionWithStyle:(NSInteger)a0 title:(id)a1 handler:(void (^)(void))a2;
-@end
-
-@interface UIControl (UIKitDeclared) <UIContextMenuInteractionDelegate>
-@property (nonatomic, readonly, strong) UIContextMenuInteraction *contextMenuInteraction;
-@property (nonatomic, readonly, strong) UIToolTipInteraction *toolTipInteraction;
-- (id)contextMenuInteraction:(id)a0 configurationForMenuAtLocation:(CGPoint)a1;
-- (id)contextMenuInteraction:(id)a0 previewForDismissingMenuWithConfiguration:(id)a1;
-- (id)contextMenuInteraction:(id)a0 previewForHighlightingMenuWithConfiguration:(id)a1;
-- (void)contextMenuInteraction:(id)a0 willDisplayMenuForConfiguration:(id)a1 animator:(id)a2;
-- (void)contextMenuInteraction:(id)a0 willEndForConfiguration:(id)a1 animator:(id)a2;
-- (CGPoint)menuAttachmentPointForConfiguration:(id)a0;
-@end
-
-@interface UIConversationContext : NSObject
-@property (copy, nonatomic, readwrite) NSArray *entries;
-@property (copy, nonatomic, readwrite) NSDictionary *participantNameByIdentifier;
-@property (copy, nonatomic, readwrite) NSSet *responsePrimaryRecipientIdentifiers;
-@property (copy, nonatomic, readwrite) NSSet *selfIdentifiers;
-@property (copy, nonatomic, readwrite) NSString *threadIdentifier;
-@end
-
-NS_SWIFT_NAME(UIConversationContext.Entry) @interface UIConversationEntry : NSObject
-@property (copy, nonatomic, readwrite) NSString *entryIdentifier;
-@property (copy, nonatomic, readwrite) NSSet *primaryRecipientIdentifiers;
-@property (copy, nonatomic, readwrite) NSString *replyThreadIdentifier;
-@property (copy, nonatomic, readwrite) NSString *senderIdentifier;
-@property (copy, nonatomic, readwrite) NSDate *sentDate;
-@property (copy, nonatomic, readwrite) NSString *text;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UICornerConfiguration : NSObject <NSCopying>
-+ (id)capsuleConfiguration NS_SWIFT_NAME(capsule());
-+ (id)capsuleConfigurationWithMaximumRadius:(double)a0 NS_SWIFT_NAME(capsule(maximumRadius:));
-+ (id)configurationWithRadius:(id)a0 NS_SWIFT_NAME(corners(radius:));
-+ (id)configurationWithTopLeftRadius:(id)a0 topRightRadius:(id)a1 bottomLeftRadius:(id)a2 bottomRightRadius:(id)a3 NS_SWIFT_NAME(corners(topLeftRadius:topRightRadius:bottomLeftRadius:bottomRightRadius:));
-+ (id)configurationWithUniformBottomRadius:(id)a0 topLeftRadius:(id)a1 topRightRadius:(id)a2 NS_SWIFT_NAME(uniformBottomRadius(_:topLeftRadius:topRightRadius:));
-+ (id)configurationWithUniformLeftRadius:(id)a0 topRightRadius:(id)a1 bottomRightRadius:(id)a2 NS_SWIFT_NAME(uniformLeftRadius(_:topRightRadius:bottomRightRadius:));
-+ (id)configurationWithUniformLeftRadius:(id)a0 uniformRightRadius:(id)a1 NS_SWIFT_NAME(uniformEdges(leftRadius:rightRadius:));
-+ (id)configurationWithUniformRadius:(id)a0 NS_SWIFT_NAME(uniformCorners(radius:));
-+ (id)configurationWithUniformRightRadius:(id)a0 topLeftRadius:(id)a1 bottomLeftRadius:(id)a2 NS_SWIFT_NAME(uniformRightRadius(_:topLeftRadius:bottomLeftRadius:));
-+ (id)configurationWithUniformTopRadius:(id)a0 bottomLeftRadius:(id)a1 bottomRightRadius:(id)a2 NS_SWIFT_NAME(uniformTopRadius(_:bottomLeftRadius:bottomRightRadius:));
-+ (id)configurationWithUniformTopRadius:(id)a0 uniformBottomRadius:(id)a1 NS_SWIFT_NAME(uniformEdges(topRadius:bottomRadius:));
-@end
-
-NS_REFINED_FOR_SWIFT @interface UICornerRadius : NSObject <NSCopying>
-+ (id)containerConcentricRadius;
-+ (id)containerConcentricRadiusWithMinimum:(double)a0;
-+ (id)fixedRadius:(double)a0;
-@end
-
-@interface UIDatePicker (UIKitDeclared) <NSCoding>
-@end
-
-@interface UIDeferredMenuElement : UIMenuElement
-@property (copy, nonatomic, readonly) NSString *identifier;
-+ (id)elementUsingFocusWithIdentifier:(id)a0 shouldCacheItems:(BOOL)a1 NS_SWIFT_NAME(usingFocus(identifier:shouldCacheItems:));
-+ (id)elementWithProvider:(void (^)(void))a0 NS_SWIFT_NAME(init(_:));
-+ (id)elementWithUncachedProvider:(void (^)(void))a0 NS_SWIFT_NAME(uncached(_:));
-@end
-
-NS_SWIFT_NAME(UIDeferredMenuElement.Provider) @interface UIDeferredMenuElementProvider : NSObject
-+ (id)providerWithElementProvider:(void (^)(void))a0 NS_SWIFT_NAME(init(_:));
-@end
-
 @interface UIDictationPhrase : NSObject {
     id _alternativeInterpretations;
     id _text;
@@ -316,48 +225,6 @@ NS_SWIFT_NAME(UIDocumentViewController.LaunchOptions) @interface UIDocumentViewC
 - (id)initWithDelegate:(id)a0;
 @end
 
-@interface UIDynamicAnimator : NSObject
-@property (copy, nonatomic, readonly) NSArray *behaviors;
-@property (nonatomic, weak) id<UIDynamicAnimatorDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (nonatomic, readonly) double elapsedTime;
-@property (nonatomic, readonly) UIView *referenceView;
-@property (nonatomic, readonly, getter=isRunning) BOOL running;
-- (void)addBehavior:(id)a0;
-- (id)initWithCollectionViewLayout:(id)a0;
-- (id)initWithReferenceView:(id)a0;
-- (id)itemsInRect:(CGRect)a0;
-- (id)layoutAttributesForCellAtIndexPath:(id)a0;
-- (id)layoutAttributesForDecorationViewOfKind:(id)a0 atIndexPath:(id)a1;
-- (id)layoutAttributesForSupplementaryViewOfKind:(id)a0 atIndexPath:(id)a1;
-- (void)removeAllBehaviors;
-- (void)removeBehavior:(id)a0;
-- (void)updateItemUsingCurrentState:(id)a0;
-@end
-
-@interface UIDynamicItemBehavior : UIDynamicBehavior
-@property (nonatomic, readwrite) BOOL allowsRotation;
-@property (nonatomic, getter=isAnchored) BOOL anchored;
-@property (nonatomic, readwrite) double angularResistance;
-@property (nonatomic, readwrite) double charge;
-@property (nonatomic, readwrite) double density;
-@property (nonatomic, readwrite) double elasticity;
-@property (nonatomic, readwrite) double friction;
-@property (copy, nonatomic, readonly) NSArray *items;
-@property (nonatomic, readwrite) double resistance;
-- (void)addAngularVelocity:(double)a0 forItem:(id)a1;
-- (void)addItem:(id)a0;
-- (void)addLinearVelocity:(CGPoint)a0 forItem:(id)a1;
-- (double)angularVelocityForItem:(id)a0;
-- (id)initWithItems:(id)a0;
-- (CGPoint)linearVelocityForItem:(id)a0;
-- (void)removeItem:(id)a0;
-@end
-
-@interface UIDynamicItemGroup : NSObject <UIDynamicItem>
-@property (copy, nonatomic, readonly) NSArray *items;
-- (id)initWithItems:(id)a0;
-@end
-
 @interface UIEditMenuConfiguration : NSObject
 @property (copy, nonatomic, readonly) id<NSCopying> identifier NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(identifier);
 @property (assign, nonatomic) NSInteger preferredArrowDirection;
@@ -379,43 +246,6 @@ NS_SWIFT_NAME(UIDocumentViewController.LaunchOptions) @interface UIDocumentViewC
 @property (nonatomic, readonly) NSInteger buttonMask;
 @property (nonatomic, readonly) NSInteger modifierFlags;
 - (id)touchesForGestureRecognizer:(id)a0;
-@end
-
-@interface UIEventAttribution : NSObject <NSCopying>
-@property (copy, nonatomic, readonly) NSURL *destinationURL;
-@property (copy, nonatomic, readonly) NSString *purchaser;
-@property (copy, nonatomic, readonly) NSURL *reportEndpoint;
-@property (copy, nonatomic, readonly) NSString *sourceDescription;
-@property (assign, nonatomic, readonly) unsigned char sourceIdentifier;
-- (id)initWithSourceIdentifier:(unsigned char)a0 destinationURL:(id)a1 sourceDescription:(id)a2 purchaser:(id)a3;
-@end
-
-@interface UIEventAttributionView : UIView
-@end
-
-@interface UIFieldBehavior : UIDynamicBehavior
-@property (assign, nonatomic) double animationSpeed;
-@property (assign, nonatomic) CGVector direction;
-@property (assign, nonatomic) double falloff;
-@property (copy, nonatomic, readonly) NSArray *items;
-@property (assign, nonatomic) double minimumRadius;
-@property (assign, nonatomic) CGPoint position;
-@property (nonatomic, strong) UIRegion *region;
-@property (assign, nonatomic) double smoothness;
-@property (assign, nonatomic) double strength;
-+ (id)dragField;
-+ (id)electricField;
-+ (id)fieldWithEvaluationBlock:(void (^)(void))a0;
-+ (id)linearGravityFieldWithVector:(CGVector)a0 NS_SWIFT_NAME(linearGravityField(direction:));
-+ (id)magneticField;
-+ (id)noiseFieldWithSmoothness:(double)a0 animationSpeed:(double)a1 NS_SWIFT_NAME(noiseField(smoothness:animationSpeed:));
-+ (id)radialGravityFieldWithPosition:(CGPoint)a0 NS_SWIFT_NAME(radialGravityField(position:));
-+ (id)springField;
-+ (id)turbulenceFieldWithSmoothness:(double)a0 animationSpeed:(double)a1 NS_SWIFT_NAME(turbulenceField(smoothness:animationSpeed:));
-+ (id)velocityFieldWithVector:(CGVector)a0 NS_SWIFT_NAME(velocityField(direction:));
-+ (id)vortexField;
-- (void)addItem:(id)a0;
-- (void)removeItem:(id)a0;
 @end
 
 @interface UIFindInteraction : NSObject <UIInteraction>
@@ -565,4 +395,188 @@ NS_SWIFT_NAME(UIFontPickerViewController.Configuration) @interface UIFontPickerV
 
 @interface UIGraphicsPDFRendererFormat : UIGraphicsRendererFormat
 @property (copy, nonatomic) NSDictionary *documentInfo;
+@end
+
+@interface UIGraphicsRenderer (UIKitDeclared)
+@property (nonatomic, readonly) BOOL allowsImageOutput;
+@property (nonatomic, readonly) UIGraphicsRendererFormat *format;
++ (CGContextRef)contextWithFormat:(id)a0;
++ (void)prepareCGContext:(CGContextRef)a0 withRendererContext:(id)a1;
++ (Class)rendererContextClass;
+- (BOOL)runDrawingActions:(void (^)(void))a0 completionActions:(void (^)(void))a1 error:(id *)a2;
+@end
+
+@interface UIGraphicsRendererFormat (UIKitDeclared)
++ (id)preferredFormat;
+@end
+
+@interface UIHinge : NSObject <NSCopying>
+@property (nonatomic, readonly) double angle;
+@property (nonatomic, readonly) NSInteger status;
+@end
+
+@interface UIHingeInteraction : NSObject <UIInteraction>
+@property (nonatomic, getter=isEnabled) BOOL enabled;
+- (id)initWithUpdateHandler:(void (^)(void))a0;
+@end
+
+NS_SWIFT_NAME(UIHingeInteraction.Update) @interface UIHingeInteractionUpdate : NSObject <NSCopying>
+@property (copy, nonatomic, readonly) UIHinge *hinge;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UIHoverAutomaticEffect : NSObject <UIHoverEffect>
++ (id)effect;
+@end
+
+@interface UIHoverGestureRecognizer : UIGestureRecognizer
+@property (nonatomic, readonly) double altitudeAngle;
+@property (nonatomic, readonly) double rollAngle;
+@property (nonatomic, readonly) double zOffset;
+- (double)azimuthAngleInView:(id)a0;
+- (CGVector)azimuthUnitVectorInView:(id)a0;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UIHoverHighlightEffect : NSObject <UIHoverEffect>
++ (id)effect;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UIHoverLiftEffect : NSObject <UIHoverEffect>
++ (id)effect;
+@end
+
+@interface UIHoverStyle : NSObject <NSCopying>
+@property (nonatomic, strong) id<UIHoverEffect> effect NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(effect);
+@property (nonatomic, getter=isEnabled) BOOL enabled;
+@property (nonatomic, strong) UIShape *shape NS_REFINED_FOR_SWIFT;
++ (id)automaticStyle NS_REFINED_FOR_SWIFT;
++ (id)styleWithEffect:(id)a0 shape:(id)a1 NS_REFINED_FOR_SWIFT;
++ (id)styleWithShape:(id)a0 NS_REFINED_FOR_SWIFT;
+@end
+
+@interface UIImage (UIKitDeclared) <NSItemProviderReading, NSItemProviderWriting, NSSecureCoding, UIAccessibilityIdentification, UIItemProviderPresentationSizeProviding>
+@property (class, readonly, strong) UIImage *actionsImage;
+@property (class, readonly, strong) UIImage *addImage;
+@property (class, readonly, strong) UIImage *checkmarkImage;
+@property (class, readonly, strong) UIImage *removeImage;
+@property (class, readonly, strong) UIImage *strokedCheckmarkImage;
+@property (nonatomic, readonly) CIImage *CIImage;
+@property (copy, nonatomic) NSString *accessibilityIdentifier;
+@property (nonatomic, readonly) double baselineOffsetFromBottom NS_REFINED_FOR_SWIFT;
+@property (copy, nonatomic, readonly) UIImageConfiguration *configuration;
+@property (nonatomic, readonly) double duration;
+@property (nonatomic, readonly) BOOL flipsForRightToLeftLayoutDirection;
+@property (nonatomic, readonly) BOOL hasBaseline NS_REFINED_FOR_SWIFT;
+@property (nonatomic, readonly) UIImageAsset *imageAsset;
+@property (nonatomic, readonly) UIGraphicsImageRendererFormat *imageRendererFormat;
+@property (nonatomic, readonly) NSArray *images;
+@property (assign, nonatomic, readonly) BOOL isHighDynamicRange;
+@property (nonatomic, readonly) NSInteger leftCapWidth;
+@property (nonatomic, readonly) CGSize preferredPresentationSizeForItemProvider;
+@property (copy, nonatomic, readonly) UIImageSymbolConfiguration *symbolConfiguration;
+@property (nonatomic, readonly, getter=isSymbolImage) BOOL symbolImage;
+@property (nonatomic, readonly) NSInteger topCapHeight;
+@property (copy, nonatomic, readonly) UITraitCollection *traitCollection;
++ (id)animatedImageNamed:(id)a0 duration:(double)a1;
++ (id)animatedImageWithImages:(id)a0 duration:(double)a1;
++ (id)animatedResizableImageNamed:(id)a0 capInsets:(UIEdgeInsets)a1 duration:(double)a2;
++ (id)animatedResizableImageNamed:(id)a0 capInsets:(UIEdgeInsets)a1 resizingMode:(NSInteger)a2 duration:(double)a3;
++ (id)imageNamed:(id)a0 inBundle:(id)a1 variableValue:(double)a2 withConfiguration:(id)a3 NS_REFINED_FOR_SWIFT;
++ (id)imageNamed:(id)a0 inBundle:(id)a1 withConfiguration:(id)a2;
++ (id)imageWithCIImage:(id)a0;
++ (id)imageWithCIImage:(id)a0 scale:(double)a1 orientation:(NSInteger)a2;
++ (id)objectWithItemProviderData:(id)a0 typeIdentifier:(id)a1 error:(id *)a2;
++ (id)readableTypeIdentifiersForItemProvider;
++ (BOOL)supportsSecureCoding;
++ (id)systemImageNamed:(id)a0 compatibleWithTraitCollection:(id)a1 NS_SWIFT_NAME(init(systemName:compatibleWith:));
++ (id)systemImageNamed:(id)a0 variableValue:(double)a1 withConfiguration:(id)a2 NS_SWIFT_NAME(init(__systemName:variableValue:with:)) NS_REFINED_FOR_SWIFT;
++ (id)systemImageNamed:(id)a0 withConfiguration:(id)a1 NS_SWIFT_NAME(init(systemName:withConfiguration:));
+- (void)encodeWithCoder:(NSCoder *)a0;
+- (id)imageByApplyingSymbolConfiguration:(id)a0;
+- (id)imageByPreparingForDisplay;
+- (id)imageByPreparingThumbnailOfSize:(CGSize)a0;
+- (id)imageFlippedForRightToLeftLayoutDirection;
+- (id)imageRestrictedToStandardDynamicRange;
+- (id)imageWithBaselineOffsetFromBottom:(double)a0;
+- (id)imageWithConfiguration:(id)a0;
+- (id)imageWithoutBaseline;
+- (id)initWithCIImage:(id)a0;
+- (id)initWithCIImage:(id)a0 scale:(double)a1 orientation:(NSInteger)a2;
+- (id)initWithCoder:(NSCoder *)a0;
+- (id)loadDataWithTypeIdentifier:(id)a0 forItemProviderCompletionHandler:(void (^)(void))a1;
+- (void)prepareForDisplayWithCompletionHandler:(void (^)(void))a0;
+- (void)prepareThumbnailOfSize:(CGSize)a0 completionHandler:(void (^)(void))a1;
+- (id)stretchableImageWithLeftCapWidth:(NSInteger)a0 topCapHeight:(NSInteger)a1;
+- (id)writableTypeIdentifiersForItemProvider;
+@end
+
+@interface UIImageAsset : NSObject <NSSecureCoding>
+- (id)imageWithConfiguration:(id)a0;
+- (id)imageWithTraitCollection:(id)a0;
+- (id)init;
+- (id)initWithCoder:(NSCoder *)a0;
+- (void)registerImage:(id)a0 withConfiguration:(id)a1;
+- (void)registerImage:(id)a0 withTraitCollection:(id)a1;
+- (void)unregisterImageWithConfiguration:(id)a0;
+- (void)unregisterImageWithTraitCollection:(id)a0 NS_SWIFT_NAME(unregister(imageWith:));
+@end
+
+@interface UIImageConfiguration (UIKitDeclared) <NSSecureCoding>
++ (BOOL)supportsSecureCoding;
+- (void)encodeWithCoder:(NSCoder *)a0;
+- (id)initWithCoder:(NSCoder *)a0;
+@end
+
+@interface UIImagePickerController : UINavigationController <NSCoding>
+@property (nonatomic) BOOL allowsEditing;
+@property (nonatomic) BOOL allowsImageEditing;
+@property (nonatomic) NSInteger cameraCaptureMode;
+@property (nonatomic) NSInteger cameraDevice;
+@property (nonatomic) NSInteger cameraFlashMode;
+@property (nonatomic, strong) UIView *cameraOverlayView;
+@property (nonatomic) CGAffineTransform cameraViewTransform;
+@property (nonatomic) NSInteger imageExportPreset;
+@property (copy, nonatomic) NSArray *mediaTypes;
+@property (nonatomic) BOOL showsCameraControls;
+@property (nonatomic) NSInteger sourceType;
+@property (copy, nonatomic) NSString *videoExportPreset;
+@property (nonatomic) double videoMaximumDuration;
+@property (nonatomic) NSInteger videoQuality;
++ (id)availableCaptureModesForCameraDevice:(NSInteger)a0;
++ (id)availableMediaTypesForSourceType:(NSInteger)a0;
++ (BOOL)isCameraDeviceAvailable:(NSInteger)a0;
++ (BOOL)isFlashAvailableForCameraDevice:(NSInteger)a0;
++ (BOOL)isSourceTypeAvailable:(NSInteger)a0;
+- (BOOL)startVideoCapture;
+- (void)stopVideoCapture;
+- (void)takePicture;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UIImageReader : NSObject
+@property (class, readonly, strong) UIImageReader *defaultReader;
+@property (copy, nonatomic, readonly) UIImageReaderConfiguration *configuration;
++ (id)readerWithConfiguration:(id)a0;
+- (id)imageWithContentsOfFileURL:(id)a0;
+- (void)imageWithContentsOfFileURL:(id)a0 completion:(void (^)(void))a1;
+- (id)imageWithData:(id)a0;
+- (void)imageWithData:(id)a0 completion:(void (^)(void))a1;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UIImageReaderConfiguration : NSObject <NSCopying>
+@property (assign, nonatomic, readwrite) double pixelsPerInch;
+@property (assign, nonatomic, readwrite) CGSize preferredThumbnailSize;
+@property (assign, nonatomic, readwrite) BOOL prefersHighDynamicRange;
+@property (assign, nonatomic, readwrite) BOOL preparesImagesForDisplay;
+@end
+
+@interface UIImageSymbolConfiguration (UIKitDeclared)
++ (id)configurationWithColorRenderingMode:(NSInteger)a0 NS_SWIFT_NAME(init(colorRenderingMode:));
++ (id)configurationWithFont:(id)a0;
++ (id)configurationWithFont:(id)a0 scale:(NSInteger)a1;
++ (id)configurationWithTextStyle:(id)a0;
++ (id)configurationWithTextStyle:(id)a0 scale:(NSInteger)a1;
++ (id)configurationWithVariableValueMode:(NSInteger)a0 NS_SWIFT_NAME(init(variableValueMode:));
+@end
+
+@interface UIImageView (UIKitDeclared) <UIAccessibilityContentSizeCategoryImageAdjusting>
+@property (nonatomic) BOOL adjustsImageSizeForAccessibilityContentSizeCategory;
 @end
