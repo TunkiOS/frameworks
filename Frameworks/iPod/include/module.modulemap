@@ -1,0 +1,4 @@
+module iPod {
+    umbrella header "iPod/iPod.h"
+    export *
+}
