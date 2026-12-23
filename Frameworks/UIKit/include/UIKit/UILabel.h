@@ -33,6 +33,8 @@ API_AVAILABLE(ios(2.0)) API_UNAVAILABLE(watchos)
 - (instancetype)initWithFrame:(CGRect)frame NS_DESIGNATED_INITIALIZER;
 /// Reads a label from an archive.
 - (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
+/// Whether the label takes touches; NO at first, unlike other views.
+@property (nonatomic, getter=isUserInteractionEnabled) BOOL userInteractionEnabled;
 /// The text, nil for none. Setting it replaces the attributed text.
 @property (nullable, nonatomic, copy) NSString *text;
 /// The font of the text; nil resets it to the 17-point system font.
