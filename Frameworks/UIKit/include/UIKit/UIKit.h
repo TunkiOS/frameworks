@@ -62,6 +62,7 @@
 #import <UIKit/UIBackgroundConfiguration.h>
 #import <UIKit/UIButtonConfiguration.h>
 #import <UIKit/UIButton.h>
+#import <UIKit/UIBehavioralStyle.h>
 #import <UIKit/UISegmentedControl.h>
 #import <UIKit/UIDatePicker.h>
 #import <UIKit/UIPickerView.h>
@@ -119,6 +120,8 @@
 #import <UIKit/UITextItemInteraction.h>
 #import <UIKit/UITextView.h>
 #import <UIKit/UIRefreshControl.h>
+#import <UIKit/UIPageControlProgress.h>
+#import <UIKit/UICalendarView.h>
 #import <UIKit/UIPageControl.h>
 #import <UIKit/UIMenuLeaf.h>
 #import <UIKit/UIMenuDisplayPreferences.h>
