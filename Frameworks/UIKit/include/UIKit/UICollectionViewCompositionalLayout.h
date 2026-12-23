@@ -157,7 +157,7 @@ API_AVAILABLE(ios(13.0), tvos(13.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 
 @interface NSCollectionLayoutSection (NSCollectionLayoutSectionFactories)
 /// A section that repeats a group.
-+ (instancetype)sectionWithGroup:(NSCollectionLayoutGroup *)group NS_SWIFT_NAME(init(group:));
++ (instancetype)sectionWithGroup:(NSCollectionLayoutGroup *)group NS_SWIFT_NAME(init(group:)) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 @end
 
 /// The description of an item: one cell, of a size, with insets and supplementary views.
@@ -177,9 +177,9 @@ API_AVAILABLE(ios(13.0), tvos(13.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 
 @interface NSCollectionLayoutItem (NSCollectionLayoutItemFactories)
 /// An item of a size.
-+ (instancetype)itemWithLayoutSize:(NSCollectionLayoutSize *)layoutSize;
++ (instancetype)itemWithLayoutSize:(NSCollectionLayoutSize *)layoutSize API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 /// An item of a size with supplementary views.
-+ (instancetype)itemWithLayoutSize:(NSCollectionLayoutSize *)layoutSize supplementaryItems:(NSArray<NSCollectionLayoutSupplementaryItem *> *)supplementaryItems;
++ (instancetype)itemWithLayoutSize:(NSCollectionLayoutSize *)layoutSize supplementaryItems:(NSArray<NSCollectionLayoutSupplementaryItem *> *)supplementaryItems API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 @end
 
 /// The frame of one item of a custom group.
@@ -195,9 +195,9 @@ API_AVAILABLE(ios(13.0), tvos(13.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 
 @interface NSCollectionLayoutGroupCustomItem (NSCollectionLayoutGroupCustomItemFactories)
 /// A custom item with a frame.
-+ (instancetype)customItemWithFrame:(CGRect)frame;
++ (instancetype)customItemWithFrame:(CGRect)frame API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 /// A custom item with a frame and depth.
-+ (instancetype)customItemWithFrame:(CGRect)frame zIndex:(NSInteger)zIndex;
++ (instancetype)customItemWithFrame:(CGRect)frame zIndex:(NSInteger)zIndex API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 @end
 
 /// The block a custom group asks for its items' frames.
@@ -224,13 +224,13 @@ API_AVAILABLE(ios(13.0), tvos(13.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 /// A row that repeats a child a number of times.
 + (instancetype)horizontalGroupWithLayoutSize:(NSCollectionLayoutSize *)layoutSize repeatingSubitem:(NSCollectionLayoutItem *)subitem count:(NSInteger)count NS_SWIFT_NAME(horizontal(layoutSize:repeatingSubitem:count:)) API_AVAILABLE(ios(16.0), tvos(16.0));
 /// A row of children, repeated as many times as fit.
-+ (instancetype)horizontalGroupWithLayoutSize:(NSCollectionLayoutSize *)layoutSize subitems:(NSArray<NSCollectionLayoutItem *> *)subitems NS_SWIFT_NAME(horizontal(layoutSize:subitems:));
++ (instancetype)horizontalGroupWithLayoutSize:(NSCollectionLayoutSize *)layoutSize subitems:(NSArray<NSCollectionLayoutItem *> *)subitems NS_SWIFT_NAME(horizontal(layoutSize:subitems:)) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 /// A column that repeats a child a number of times.
 + (instancetype)verticalGroupWithLayoutSize:(NSCollectionLayoutSize *)layoutSize repeatingSubitem:(NSCollectionLayoutItem *)subitem count:(NSInteger)count NS_SWIFT_NAME(vertical(layoutSize:repeatingSubitem:count:)) API_AVAILABLE(ios(16.0), tvos(16.0));
 /// A column of children, repeated as many times as fit.
-+ (instancetype)verticalGroupWithLayoutSize:(NSCollectionLayoutSize *)layoutSize subitems:(NSArray<NSCollectionLayoutItem *> *)subitems NS_SWIFT_NAME(vertical(layoutSize:subitems:));
++ (instancetype)verticalGroupWithLayoutSize:(NSCollectionLayoutSize *)layoutSize subitems:(NSArray<NSCollectionLayoutItem *> *)subitems NS_SWIFT_NAME(vertical(layoutSize:subitems:)) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 /// A group whose items' frames a block gives.
-+ (instancetype)customGroupWithLayoutSize:(NSCollectionLayoutSize *)layoutSize itemProvider:(NSCollectionLayoutGroupCustomItemProvider)itemProvider NS_SWIFT_NAME(custom(layoutSize:itemProvider:));
++ (instancetype)customGroupWithLayoutSize:(NSCollectionLayoutSize *)layoutSize itemProvider:(NSCollectionLayoutGroupCustomItemProvider)itemProvider NS_SWIFT_NAME(custom(layoutSize:itemProvider:)) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 /// A row divided equally among a number of copies of a child.
 + (instancetype)horizontalGroupWithLayoutSize:(NSCollectionLayoutSize *)layoutSize subitem:(NSCollectionLayoutItem *)subitem count:(NSInteger)count NS_SWIFT_NAME(horizontal(layoutSize:subitem:count:)) API_DEPRECATED_WITH_REPLACEMENT("+horizontalGroupWithLayoutSize:repeatingSubitem:count:", ios(13.0, 16.0), tvos(13.0, 16.0), visionos(1.0, 1.0)) API_UNAVAILABLE(watchos);
 /// A column divided equally among a number of copies of a child.
@@ -259,13 +259,13 @@ API_AVAILABLE(ios(13.0), tvos(13.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 
 @interface NSCollectionLayoutDimension (NSCollectionLayoutDimensionFactories)
 /// A fraction of the container's width.
-+ (instancetype)fractionalWidthDimension:(CGFloat)fractionalWidth NS_SWIFT_NAME(fractionalWidth(_:));
++ (instancetype)fractionalWidthDimension:(CGFloat)fractionalWidth NS_SWIFT_NAME(fractionalWidth(_:)) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 /// A fraction of the container's height.
-+ (instancetype)fractionalHeightDimension:(CGFloat)fractionalHeight NS_SWIFT_NAME(fractionalHeight(_:));
++ (instancetype)fractionalHeightDimension:(CGFloat)fractionalHeight NS_SWIFT_NAME(fractionalHeight(_:)) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 /// A length in points.
-+ (instancetype)absoluteDimension:(CGFloat)absoluteDimension NS_SWIFT_NAME(absolute(_:));
++ (instancetype)absoluteDimension:(CGFloat)absoluteDimension NS_SWIFT_NAME(absolute(_:)) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 /// An estimate the measured size replaces.
-+ (instancetype)estimatedDimension:(CGFloat)estimatedDimension NS_SWIFT_NAME(estimated(_:));
++ (instancetype)estimatedDimension:(CGFloat)estimatedDimension NS_SWIFT_NAME(estimated(_:)) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 /// An estimate siblings share.
 + (instancetype)uniformAcrossSiblingsWithEstimate:(CGFloat)estimatedDimension NS_SWIFT_NAME(uniformAcrossSiblings(estimate:)) API_AVAILABLE(ios(17.0), tvos(17.0));
 @end
@@ -283,7 +283,7 @@ API_AVAILABLE(ios(13.0), tvos(13.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 
 @interface NSCollectionLayoutSize (NSCollectionLayoutSizeFactories)
 /// A size of two dimensions.
-+ (instancetype)sizeWithWidthDimension:(NSCollectionLayoutDimension *)width heightDimension:(NSCollectionLayoutDimension *)height;
++ (instancetype)sizeWithWidthDimension:(NSCollectionLayoutDimension *)width heightDimension:(NSCollectionLayoutDimension *)height API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 @end
 
 /// Spacing of so many points, or at least so many.
@@ -301,9 +301,9 @@ API_AVAILABLE(ios(13.0), tvos(13.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 
 @interface NSCollectionLayoutSpacing (NSCollectionLayoutSpacingFactories)
 /// At least so many points.
-+ (instancetype)flexibleSpacing:(CGFloat)flexibleSpacing NS_SWIFT_NAME(flexible(_:));
++ (instancetype)flexibleSpacing:(CGFloat)flexibleSpacing NS_SWIFT_NAME(flexible(_:)) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 /// Exactly so many points.
-+ (instancetype)fixedSpacing:(CGFloat)fixedSpacing NS_SWIFT_NAME(fixed(_:));
++ (instancetype)fixedSpacing:(CGFloat)fixedSpacing NS_SWIFT_NAME(fixed(_:)) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 @end
 
 /// Spacing on an item's four sides.
@@ -323,7 +323,7 @@ API_AVAILABLE(ios(13.0), tvos(13.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 
 @interface NSCollectionLayoutEdgeSpacing (NSCollectionLayoutEdgeSpacingFactories)
 /// Spacing on four sides, any of them nil.
-+ (instancetype)spacingForLeading:(nullable NSCollectionLayoutSpacing *)leading top:(nullable NSCollectionLayoutSpacing *)top trailing:(nullable NSCollectionLayoutSpacing *)trailing bottom:(nullable NSCollectionLayoutSpacing *)bottom NS_SWIFT_NAME(init(leading:top:trailing:bottom:));
++ (instancetype)spacingForLeading:(nullable NSCollectionLayoutSpacing *)leading top:(nullable NSCollectionLayoutSpacing *)top trailing:(nullable NSCollectionLayoutSpacing *)trailing bottom:(nullable NSCollectionLayoutSpacing *)bottom NS_SWIFT_NAME(init(leading:top:trailing:bottom:)) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 @end
 
 /// A supplementary view fastened to an item or a group by an anchor.
@@ -343,9 +343,9 @@ API_AVAILABLE(ios(13.0), tvos(13.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 
 @interface NSCollectionLayoutSupplementaryItem (NSCollectionLayoutSupplementaryItemFactories)
 /// A view of a size and kind at an anchor.
-+ (instancetype)supplementaryItemWithLayoutSize:(NSCollectionLayoutSize *)layoutSize elementKind:(NSString *)elementKind containerAnchor:(NSCollectionLayoutAnchor *)containerAnchor;
++ (instancetype)supplementaryItemWithLayoutSize:(NSCollectionLayoutSize *)layoutSize elementKind:(NSString *)elementKind containerAnchor:(NSCollectionLayoutAnchor *)containerAnchor API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 /// A view of a size and kind, with its own anchor point at the container's.
-+ (instancetype)supplementaryItemWithLayoutSize:(NSCollectionLayoutSize *)layoutSize elementKind:(NSString *)elementKind containerAnchor:(NSCollectionLayoutAnchor *)containerAnchor itemAnchor:(NSCollectionLayoutAnchor *)itemAnchor;
++ (instancetype)supplementaryItemWithLayoutSize:(NSCollectionLayoutSize *)layoutSize elementKind:(NSString *)elementKind containerAnchor:(NSCollectionLayoutAnchor *)containerAnchor itemAnchor:(NSCollectionLayoutAnchor *)itemAnchor API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 @end
 
 /// A header, footer or other view along an edge of a section or the layout.
@@ -365,9 +365,9 @@ API_AVAILABLE(ios(13.0), tvos(13.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 
 @interface NSCollectionLayoutBoundarySupplementaryItem (NSCollectionLayoutBoundarySupplementaryItemFactories)
 /// A view of a size and kind on an edge or corner.
-+ (instancetype)boundarySupplementaryItemWithLayoutSize:(NSCollectionLayoutSize *)layoutSize elementKind:(NSString *)elementKind alignment:(NSRectAlignment)alignment;
++ (instancetype)boundarySupplementaryItemWithLayoutSize:(NSCollectionLayoutSize *)layoutSize elementKind:(NSString *)elementKind alignment:(NSRectAlignment)alignment API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 /// A view of a size and kind on an edge or corner, moved by an offset.
-+ (instancetype)boundarySupplementaryItemWithLayoutSize:(NSCollectionLayoutSize *)layoutSize elementKind:(NSString *)elementKind alignment:(NSRectAlignment)alignment absoluteOffset:(CGPoint)absoluteOffset;
++ (instancetype)boundarySupplementaryItemWithLayoutSize:(NSCollectionLayoutSize *)layoutSize elementKind:(NSString *)elementKind alignment:(NSRectAlignment)alignment absoluteOffset:(CGPoint)absoluteOffset API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 @end
 
 /// A view behind a section.
@@ -383,7 +383,7 @@ API_AVAILABLE(ios(13.0), tvos(13.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 
 @interface NSCollectionLayoutDecorationItem (NSCollectionLayoutDecorationItemFactories)
 /// A view that fills the section's frame.
-+ (instancetype)backgroundDecorationItemWithElementKind:(NSString *)elementKind NS_SWIFT_NAME(background(elementKind:));
++ (instancetype)backgroundDecorationItemWithElementKind:(NSString *)elementKind NS_SWIFT_NAME(background(elementKind:)) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 @end
 
 /// A point of a rectangle: edges, with an offset in points or as a fraction of the fastened view.
@@ -403,11 +403,11 @@ API_AVAILABLE(ios(13.0), tvos(13.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 
 @interface NSCollectionLayoutAnchor (NSCollectionLayoutAnchorFactories)
 /// An anchor at edges.
-+ (instancetype)layoutAnchorWithEdges:(NSDirectionalRectEdge)edges;
++ (instancetype)layoutAnchorWithEdges:(NSDirectionalRectEdge)edges API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 /// An anchor at edges, moved by points.
-+ (instancetype)layoutAnchorWithEdges:(NSDirectionalRectEdge)edges absoluteOffset:(CGPoint)absoluteOffset;
++ (instancetype)layoutAnchorWithEdges:(NSDirectionalRectEdge)edges absoluteOffset:(CGPoint)absoluteOffset API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 /// An anchor at edges, moved by a fraction of the fastened view's size.
-+ (instancetype)layoutAnchorWithEdges:(NSDirectionalRectEdge)edges fractionalOffset:(CGPoint)fractionalOffset;
++ (instancetype)layoutAnchorWithEdges:(NSDirectionalRectEdge)edges fractionalOffset:(CGPoint)fractionalOffset API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 @end
 
 /// The space a section or group is laid out in.
