@@ -2,69 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-NS_REFINED_FOR_SWIFT @interface UIViewConfigurationState : NSObject <UIConfigurationState>
-@property (nonatomic, getter=isDisabled) BOOL disabled;
-@property (nonatomic, getter=isFocused) BOOL focused;
-@property (nonatomic, getter=isHighlighted) BOOL highlighted;
-@property (nonatomic, getter=isPinned) BOOL pinned;
-@property (nonatomic, getter=isSelected) BOOL selected;
-@property (nonatomic, strong) UITraitCollection *traitCollection;
-- (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithTraitCollection:(id)a0;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UICellConfigurationState : UIViewConfigurationState
-@property (nonatomic) NSInteger cellDragState;
-@property (nonatomic) NSInteger cellDropState;
-@property (nonatomic, getter=isEditing) BOOL editing;
-@property (nonatomic, getter=isExpanded) BOOL expanded;
-@property (nonatomic, getter=isReordering) BOOL reordering;
-@property (nonatomic, getter=isSwiped) BOOL swiped;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UICollectionLayoutListConfiguration : NSObject <NSCopying>
-@property (nonatomic, readonly) NSInteger appearance;
-@property (nonatomic, strong) UIColor *backgroundColor;
-@property (nonatomic) NSUInteger contentHuggingElements;
-@property (nonatomic) NSInteger footerMode;
-@property (nonatomic) NSInteger headerMode;
-@property (nonatomic) double headerTopPadding;
-@property (copy, nonatomic) void (^itemSeparatorHandler)(void);
-@property (copy, nonatomic) void (^leadingSwipeActionsConfigurationProvider)(void);
-@property (copy, nonatomic) UIListSeparatorConfiguration *separatorConfiguration;
-@property (nonatomic) BOOL showsSeparators;
-@property (copy, nonatomic) void (^trailingSwipeActionsConfigurationProvider)(void);
-- (id)initWithAppearance:(NSInteger)a0;
-@end
-
-@interface UICollectionLayoutSectionOrthogonalScrollingProperties : NSObject <NSCopying>
-@property (nonatomic) NSInteger bounce;
-@property (nonatomic) double decelerationRate;
-@end
-
-@interface UICollectionView (UIKitDeclared) <UIDataSourceTranslating, UISpringLoadedInteractionSupporting>
-@property (nonatomic, readonly) UIContextMenuInteraction *contextMenuInteraction;
-@property (nonatomic, weak) id<UICollectionViewDragDelegate> dragDelegate NS_SWIFT_NAME(dragDelegate);
-@property (nonatomic, weak) id<UICollectionViewDropDelegate> dropDelegate NS_SWIFT_NAME(dropDelegate);
-@property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
-- (BOOL)beginInteractiveMovementForItemAtIndexPath:(id)a0;
-- (void)cancelInteractiveMovement;
-- (void)cancelInteractiveTransition;
-- (id)dataSourceIndexPathForPresentationIndexPath:(id)a0;
-- (NSInteger)dataSourceSectionIndexForPresentationSectionIndex:(NSInteger)a0;
-- (id)dequeueConfiguredReusableCellWithRegistration:(id)a0 forIndexPath:(id)a1 item:(id)a2 NS_REFINED_FOR_SWIFT;
-- (id)dequeueConfiguredReusableSupplementaryViewWithRegistration:(id)a0 forIndexPath:(id)a1 NS_REFINED_FOR_SWIFT;
-- (void)endInteractiveMovement;
-- (void)finishInteractiveTransition;
-- (void)performUsingPresentationValues:(void (^)(void))a0;
-- (id)presentationIndexPathForDataSourceIndexPath:(id)a0;
-- (NSInteger)presentationSectionIndexForDataSourceSectionIndex:(NSInteger)a0;
-- (void)registerNib:(id)a0 forCellWithReuseIdentifier:(id)a1;
-- (void)registerNib:(id)a0 forSupplementaryViewOfKind:(id)a1 withReuseIdentifier:(id)a2;
-- (id)startInteractiveTransitionToCollectionViewLayout:(id)a0 completion:(void (^)(void))a1;
-- (void)updateInteractiveMovementTargetPosition:(CGPoint)a0;
-@end
-
 @interface UICollectionViewCell (UIKitDeclared)
 @property (nonatomic) BOOL automaticallyUpdatesBackgroundConfiguration;
 @property (nonatomic) BOOL automaticallyUpdatesContentConfiguration;
@@ -253,37 +190,6 @@ NS_REFINED_FOR_SWIFT @interface UICollectionViewSupplementaryRegistration : NSOb
 @property (nonatomic, readonly) NSIndexPath *indexPathAfterUpdate;
 @property (nonatomic, readonly) NSIndexPath *indexPathBeforeUpdate;
 @property (nonatomic, readonly) NSInteger updateAction;
-@end
-
-@interface UIColor (UIKitDeclared) <NSItemProviderReading, NSItemProviderWriting, NSSecureCoding>
-@property (class, nonatomic, readonly) UIColor *scrollViewTexturedBackgroundColor;
-@property (class, nonatomic, readonly) UIColor *underPageBackgroundColor;
-@property (class, nonatomic, readonly) UIColor *viewFlipsideBackgroundColor;
-@property (nonatomic, readonly) CIColor *CIColor;
-@property (nonatomic, readonly) NSString *accessibilityName;
-@property (assign, nonatomic, readonly) double linearExposure;
-@property (nonatomic, readonly) NSInteger prominence;
-@property (copy, nonatomic, readonly) UIColor *standardDynamicRangeColor;
-+ (id)colorWithCIColor:(id)a0;
-+ (id)colorWithRed:(double)a0 green:(double)a1 blue:(double)a2 alpha:(double)a3 exposure:(double)a4;
-+ (id)colorWithRed:(double)a0 green:(double)a1 blue:(double)a2 alpha:(double)a3 linearExposure:(double)a4;
-+ (id)objectWithItemProviderData:(id)a0 typeIdentifier:(id)a1 error:(id *)a2;
-+ (id)readableTypeIdentifiersForItemProvider;
-+ (BOOL)supportsSecureCoding;
-- (id)colorByApplyingContentHeadroom:(double)a0 NS_SWIFT_NAME(applyingContentHeadroom(_:));
-- (id)colorWithProminence:(NSInteger)a0;
-- (void)encodeWithCoder:(NSCoder *)a0;
-- (id)initWithCIColor:(id)a0;
-- (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithDisplayP3Red:(double)a0 green:(double)a1 blue:(double)a2 alpha:(double)a3;
-- (id)initWithRed:(double)a0 green:(double)a1 blue:(double)a2 alpha:(double)a3 exposure:(double)a4;
-- (id)initWithRed:(double)a0 green:(double)a1 blue:(double)a2 alpha:(double)a3 linearExposure:(double)a4;
-- (id)loadDataWithTypeIdentifier:(id)a0 forItemProviderCompletionHandler:(void (^)(void))a1;
-- (id)writableTypeIdentifiersForItemProvider;
-@end
-
-@interface UIColorEffect : UIVisualEffect
-+ (id)effectWithColor:(id)a0;
 @end
 
 NS_REFINED_FOR_SWIFT @interface UIContentUnavailableButtonProperties : NSObject <NSCopying, NSSecureCoding>
@@ -541,4 +447,54 @@ NS_SWIFT_NAME(UIDeferredMenuElement.Provider) @interface UIDeferredMenuElementPr
 - (void)performSearchWithQuery:(id)a0 options:(id)a1 NS_SWIFT_NAME(performSearch(query:options:));
 - (void)performSingleReplacementWithSearchQuery:(id)a0 replacementString:(id)a1 options:(id)a2 NS_SWIFT_NAME(performSingleReplacement(query:replacementString:options:));
 - (void)replaceAllInstancesOfSearchQuery:(id)a0 withReplacementString:(id)a1 options:(id)a2 NS_SWIFT_NAME(replaceAll(searchQuery:replacementString:options:));
+@end
+
+@interface UIFocusAnimationCoordinator : NSObject
+- (void)addCoordinatedAnimations:(void (^)(void))a0 completion:(void (^)(void))a1;
+- (void)addCoordinatedFocusingAnimations:(void (^)(void))a0 completion:(void (^)(void))a1;
+- (void)addCoordinatedUnfocusingAnimations:(void (^)(void))a0 completion:(void (^)(void))a1;
+@end
+
+@interface UIFocusDebugger : NSObject
++ (id)checkFocusabilityForItem:(id)a0;
++ (id)focusGroupsForEnvironment:(id)a0;
++ (id)help;
++ (id)preferredFocusEnvironmentsForEnvironment:(id)a0;
++ (id)simulateFocusUpdateRequestFromEnvironment:(id)a0;
++ (id)status;
+@end
+
+@interface UIFocusEffect : NSObject <NSCopying>
++ (id)effect;
+@end
+
+@interface UIFocusGuide : UILayoutGuide
+@property (nonatomic, getter=isEnabled) BOOL enabled;
+@property (copy, nonatomic) NSArray *preferredFocusEnvironments;
+@property (nonatomic, weak) UIView *preferredFocusedView;
+@end
+
+@interface UIFocusHaloEffect : UIFocusEffect
+@property (nonatomic, weak) UIView *containerView;
+@property (nonatomic) NSInteger position;
+@property (nonatomic, weak) UIView *referenceView;
++ (id)effectWithPath:(id)a0;
++ (id)effectWithRect:(CGRect)a0;
++ (id)effectWithRoundedRect:(CGRect)a0 cornerRadius:(double)a1 curve:(id)a2;
+@end
+
+@interface UIFocusMovementHint : NSObject <NSCopying>
+@property (nonatomic, readonly) CATransform3D interactionTransform;
+@property (nonatomic, readonly) CGVector movementDirection;
+@property (nonatomic, readonly) CATransform3D perspectiveTransform;
+@property (nonatomic, readonly) CGVector rotation;
+@property (nonatomic, readonly) CGVector translation;
+@end
+
+@interface UIFocusSystem : NSObject
+@property (nonatomic, readonly, weak) id<UIFocusItem> focusedItem NS_SWIFT_NAME(focusedItem);
++ (BOOL)environment:(id)a0 containsEnvironment:(id)a1 NS_REFINED_FOR_SWIFT;
++ (id)focusSystemForEnvironment:(id)a0;
+- (void)requestFocusUpdateToEnvironment:(id)a0;
+- (void)updateFocusIfNeeded;
 @end
