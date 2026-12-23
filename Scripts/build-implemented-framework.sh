@@ -233,6 +233,13 @@ if [ -f "$src/UsesPlatform" ]; then
     [ -f "${tkp:-.}/TKP.h" ] || { echo "TKP_INCLUDE: no platform headers in $tkp" >&2; exit 1; }
     flags+=(-I "$tkp")
 fi
+# Swift language features the sources use that the compiler has behind a
+# flag, one name a line (HIToolbox's Extern, for C functions with no header).
+if [ -f "$src/SwiftFeatures" ]; then
+    while read -r feature; do
+        [ -z "$feature" ] || flags+=(-enable-experimental-feature "$feature")
+    done < "$src/SwiftFeatures"
+fi
 # Only the Objective-C and C interface is exported.
 [ ! -f "$src/HidesSwiftSymbols" ] || flags+=(-Xlinker -unexported_symbol -Xlinker '_$s*' -Xlinker -unexported_symbol -Xlinker '_symbolic _$s*')
 underlying=(-import-underlying-module)
