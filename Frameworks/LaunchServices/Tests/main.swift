@@ -18,6 +18,11 @@ func testConfiguration() {
     configuration.referrerURL = URL(string: "https://example.org")
     let copy = configuration.copy() as! _LSOpenConfiguration
     check(copy.isSensitive && !copy.allowURLOverrides && copy.referrerURL == configuration.referrerURL, "a copy")
+    configuration.clickAttribution = "click"
+    configuration.pasteSharingToken = "token"
+    check(configuration.clickAttribution as? String == "click" && configuration.pasteSharingToken as? String == "token", "what is handed over")
+    let other = configuration.copy() as! _LSOpenConfiguration
+    check(other.clickAttribution == nil && other.pasteSharingToken == nil, "a copy hands nothing over")
 }
 
 func testWorkspace() {
