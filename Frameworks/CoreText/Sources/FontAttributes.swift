@@ -17,7 +17,7 @@ extension NativeFont {
         case kCTFontVariationAxesAttribute: return axes
         case kCTFontSizeAttribute: return font.size
         case kCTFontMatrixAttribute: return matrixData
-        case kCTFontCascadeListAttribute: return cascade.isEmpty ? nil : cascade
+        case kCTFontCascadeListAttribute: return cascade.isEmpty ? nil : bridged(cascade)
         case kCTFontCharacterSetAttribute: return characterSet
         case kCTFontLanguagesAttribute: return FontCatalog.shared.languages(of: font.typeface)
         case kCTFontFeaturesAttribute: return features
@@ -42,7 +42,7 @@ extension NativeFont {
         let traits = font.traits
         // QUIRK: a font of the system is composite by this alone, and not by CTFontGetSymbolicTraits. Observed on
         // macOS 27.0.1; checkInterfaceFonts pins it.
-        let symbolic = traits.symbolic | (font.systemRole == nil ? 0 : FontTraits.composite)
+        let symbolic = traits.symbolic | (font.isSystemFont ? FontTraits.composite : 0)
         return [kCTFontSymbolicTrait: symbolic, kCTFontWeightTrait: traits.weight, kCTFontWidthTrait: traits.width, kCTFontSlantTrait: traits.slant]
     }
 
@@ -150,7 +150,7 @@ public func fontCascade(_ font: OpaquePointer?, _ languages: OpaquePointer?) -> 
     let faces = FontCatalog.shared.fallbacks(for: font.font.typeface).map { face in (face, FontCatalog.shared.languages(of: face).map(languageCode)) }
     func rank(_ face: (Typeface, [String])) -> Int { codes.firstIndex { code in code != "en" && face.1.contains(code) } ?? codes.count }
     let sorted = faces.enumerated().sorted { (rank($0.element), $0.offset) < (rank($1.element), $1.offset) }
-    return retained(sorted.map { NativeFontDescriptor(FontCatalog.entry($0.element.0)) } as NSArray)
+    return retained(bridged(sorted.map { NativeFontDescriptor(FontCatalog.entry($0.element.0)) }))
 }
 
 // MARK: Names
