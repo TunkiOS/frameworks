@@ -1376,3 +1376,47 @@ Foundation's attributes only, until UIKit's attribute scope is written;
 diffable data sources do not yet call their reordering handlers with
 transactions; and `DeveloperToolsSupport.Preview`'s UIKit initializers and
 macros, as there is no DeveloperToolsSupport module in this repository.
+## Views, images and corners in Swift: what changed since the lists above
+
+The overlay's view, view controller, trait, image and presentation members are
+written, in their own files under `Sources/Overlay/`, with tests in
+`Tests/ViewOverlayTests.swift` that pass against the system's UIKit as well:
+
+- `TraitCollection.swift` and `Traits.swift`: `UITraitCollection`'s Swift
+  subscripts, `replacing(_:value:)` and `init(_:value:)` for every kind of
+  trait, and traits a program defines in Swift. Such a trait is kept under its
+  type's name, described by it after the system's traits, removed when set to
+  its default, and counted by `changedTraits(from:)`.
+  `systemTraitsAffectingVerticalBarEdge` (27.1) is empty: no vertical bar is
+  shown here.
+- `ViewInvalidating.swift`: `@UIView.Invalidating` and its invalidations,
+  which run in order and only when the value changes. The configuration
+  invalidation reaches buttons, cells and header and footer views.
+- `Corners.swift`, with `UICornerRadius` and `UICornerConfiguration` in
+  Objective-C (`Sources/UICornerConfiguration.swift`) over `CornerSpecs` in
+  UIKitPrivate, and a view's `cornerConfiguration`. Setting one makes the
+  layer's corner curve continuous; the corners are not drawn yet.
+- `ViewController.swift`: `@ViewLoading`, `setContentScrollView(_:)`, the
+  content-unavailable configuration and state, the presentation transitions
+  and the zoom's alignment rectangle provider.
+- `Views.swift`: the spring animation (over the damped spring animation) and
+  the playground quick look. `_boundaryLayoutRegions` is empty.
+- `Images.swift`: `UIImage(resource:)`, `baselineOffsetFromBottom`, the
+  variable-value symbol initializers, `UIImageReader`, the image view's
+  symbol effects and `UISymbolContentTransition`. Effects are not drawn, so
+  they behave as on a view out of a window: one that plays once never
+  finishes, one that plays until removed ends unfinished when removed.
+- `Presentation.swift`: custom sheet detents, the sheet's preferred corner
+  radius, the button's pointer style provider, the paste control's corner
+  style, `UIPasteConfiguration`'s generic members, the font picker's language
+  filter, and the descriptions of view and cell configuration states.
+- `UISaveVideoAtPathToSavedPhotosAlbum` reports that there is no photo
+  library, `UIVideoAtPathIsCompatibleWithSavedPhotosAlbum` returns no, and
+  `_NSDictionaryOfVariableBindings` (behind `NSDictionaryOfVariableBindings`)
+  is written.
+
+Differences: a collection made with `UITraitCollection(traitsFrom:)` keeps
+every collection's Swift traits, where the system keeps only the first's. A
+symbol image has no baseline here; the system's have one. A
+`UISymbolContentTransition` made in Objective-C, or copied, reads in Swift as
+the replace transition with default options.
