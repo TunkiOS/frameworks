@@ -6,7 +6,9 @@
 extern "C" {
 #endif
 
+/// The version of this framework as a number.
 extern double CoreSpotlightVersionNumber;
+/// The version of this framework as text.
 extern const unsigned char CoreSpotlightVersionString[];
 
 #define CoreSpotlightAPIVersion 40
