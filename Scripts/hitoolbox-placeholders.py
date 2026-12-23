@@ -8,8 +8,9 @@ Reads the SDK's HIToolbox declarations (never its comments) through
 Scripts/abi-inventory's libclang helpers and its exports from the .tbd, and
 writes
 
-  Sources/Placeholders.c      functions: those that return an OSStatus or an
-                              OSErr return unimpErr, the rest stop the program
+  Sources/Placeholders.swift  functions, exported with @c: those that return
+                              an OSStatus or an OSErr return unimpErr, the rest
+                              stop the program
   Sources/PlaceholderData.c   exported data, with the values the installed
                               library holds
 
@@ -35,7 +36,7 @@ from abi import declarations, libclang as L, manifest, sdk  # noqa: E402
 
 FRAMEWORK = "HIToolbox"
 SOURCES = ROOT / "Frameworks" / FRAMEWORK / "Sources"
-STUBS = SOURCES / "Placeholders.c"
+STUBS = SOURCES / "Placeholders.swift"
 DATA = SOURCES / "PlaceholderData.c"
 GENERATED = {STUBS.name, DATA.name}
 # Where the installed library is, for reading the values of its constants.
@@ -43,6 +44,13 @@ INSTALLED = "/System/Library/Frameworks/Carbon.framework/Frameworks/HIToolbox.fr
 STATUS_TYPES = ("OSStatus", "OSErr")
 # HIToolbox exists on macOS only among Apple's platforms; elsewhere the C interface builds without an SDK.
 GUARD = "#if defined(__APPLE__)\n#include <TargetConditionals.h>\n#endif\n#if !defined(__APPLE__) || TARGET_OS_OSX"
+SWIFT_GUARD = "#if os(macOS) || !canImport(Darwin)"
+# The placeholders take no parameters: they read none, and C's calling
+# convention leaves the arguments to the caller on every target built here, so
+# a caller that passes the header's arguments is unaffected.
+SWIFT_NOTE = ["// Each placeholder takes no parameters, since it reads none: under C's calling",
+              "// convention the caller pushes and pops the arguments, so a call with the",
+              "// header's arguments is unaffected. The headers declare the functions."]
 
 lib = L.library()
 lib.clang_getCursorPrintingPolicy.restype = c.c_void_p
@@ -146,9 +154,9 @@ def defined_names(documented):
     return found
 
 
-def function_stub(cursor, shielded=False):
-    """A placeholder definition; `shielded` puts the name in parentheses, so a
-    function-like macro of the same name (a UPP helper) leaves it alone."""
+def c_declaration(cursor, shielded=False):
+    """A function's C declaration; `shielded` puts the name in parentheses, so
+    a function-like macro of the same name (a UPP helper) leaves it alone."""
     name = L.spelling(cursor)
     result = spelling(lib.clang_getCursorResultType(cursor))
     count = lib.clang_Cursor_getNumArguments(cursor)
@@ -159,12 +167,21 @@ def function_stub(cursor, shielded=False):
                                   L.spelling(argument) or f"argument{index}"))
     if lib.clang_isFunctionTypeVariadic(lib.clang_getCursorType(cursor)):
         parameters.append("...")
-    signature = declare(result, f"{f'({name})' if shielded else name}({', '.join(parameters) or 'void'})")
-    if result in STATUS_TYPES:
-        body = "return unimplemented;"
-    else:
-        body = "HIToolboxPlaceholder(__func__);"
-    return f"{signature} {{ {body} }}\n"
+    return declare(result, f"{f'({name})' if shielded else name}({', '.join(parameters) or 'void'})")
+
+
+def swift_stub(name, result=None):
+    """A placeholder exported with @c: an OSStatus or OSErr function returns
+    unimpErr, any other stops the program."""
+    if result == "OSStatus":
+        return f"@c({name}) public func placeholder{name}() -> Int32 {{ unimplementedStatus }}"
+    if result == "OSErr":
+        return f"@c({name}) public func placeholder{name}() -> Int16 {{ Int16(unimplementedStatus) }}"
+    return f"@c({name}) public func placeholder{name}() {{ notImplemented(\"{name}\") }}"
+
+
+def function_stub(cursor):
+    return swift_stub(L.spelling(cursor), spelling(lib.clang_getCursorResultType(cursor)))
 
 
 def data_kind(cursor):
@@ -291,11 +308,12 @@ LEGACY_ROOT = ROOT / "Frameworks" / FRAMEWORK
 LEGACY_STUB_VARIABLE = "HITOOLBOX_32_STUB"
 LEGACY_TYPES = LEGACY_ROOT / "include" / FRAMEWORK / "HIToolboxPortableTypes32.h"
 LEGACY_HEADER = LEGACY_ROOT / "include" / FRAMEWORK / "HIToolboxDeclared32.h"
-LEGACY_STUBS = SOURCES / "Placeholders32.c"
+LEGACY_STUBS = SOURCES / "Placeholders32.swift"
 LEGACY_DATA = SOURCES / "PlaceholderData32.c"
 LEGACY_LAYOUT = LEGACY_ROOT / "Tests" / "Layout32.c"
 GENERATED |= {LEGACY_STUBS.name, LEGACY_DATA.name}
 LEGACY_GUARD = "#if !defined(__APPLE__) && !defined(__LP64__)"
+LEGACY_SWIFT_GUARD = "#if !canImport(Darwin) && _pointerBitWidth(_32)"
 # Parsed as a 32-bit Mac, the current SDK shows the 32-bit declarations.
 LEGACY_TRIPLE = "i386-apple-macos10.13"
 # What swift-corelibs-foundation's CFBase.h declares of MacTypes off Apple
@@ -487,7 +505,7 @@ class Writer:
         if kind == declarations.FUNCTION:
             if lib.clang_Cursor_isFunctionInlined(cursor):
                 return None
-            return "extern " + function_stub(cursor, shielded=True).split(" {", 1)[0] + ";\n"
+            return "extern " + c_declaration(cursor, shielded=True) + ";\n"
         if kind == declarations.VARIABLE:
             return f"extern {declare(spelling(lib.clang_getCursorType(cursor)), name)};\n"
         return None
@@ -639,22 +657,16 @@ def legacy(documented, defined, exports):
         if cursor is None:
             (untyped_data if exports[name] == "D" else untyped).append(name)
         elif cursor.kind == declarations.FUNCTION:
-            functions.append(function_stub(cursor, shielded=True))
+            functions.append(function_stub(cursor))
         else:
             data.append(cursor)
     text = ["// Placeholder bodies for the 32-bit-only HIToolbox functions not written yet.",
             "// Written by Scripts/hitoolbox-placeholders.py: do not edit.",
-            LEGACY_GUARD, "#include <HIToolbox/HIToolbox.h>", "#include <stdio.h>", "#include <stdlib.h>", "",
-            "/// unimpErr: what a routine that is not implemented returns.",
-            "static const OSStatus unimplemented = -4;", "",
-            "__attribute__((noreturn)) static void HIToolboxPlaceholder(const char *name) {",
-            "    fprintf(stderr, \"HIToolbox: %s is not implemented\\n\", name);",
-            "    abort();",
-            "}", ""]
+            *SWIFT_NOTE, LEGACY_SWIFT_GUARD, ""]
     text += functions
     if untyped:
         text += ["", "// Exported by the 32-bit library but declared by no header of the current SDK."]
-        text += [f"void ({name})(void) {{ HIToolboxPlaceholder(__func__); }}" for name in untyped]
+        text += [swift_stub(name) for name in untyped]
     text += ["#endif"]
     LEGACY_STUBS.write_text("\n".join(t.rstrip("\n") for t in text) + "\n")
     lines = ["// Exported 32-bit-only data of HIToolbox, zero until its values are known.",
@@ -744,16 +756,16 @@ def main():
     portable = [function_stub(cursors[n]) for n in sorted(functions) if n in elsewhere_only]
     text = ["// Placeholder bodies for the HIToolbox functions not written yet.",
             "// Written by Scripts/hitoolbox-placeholders.py: do not edit.",
-            GUARD, "#include <HIToolbox/HIToolbox.h>", "#include <stdio.h>", "#include <stdlib.h>", "",
+            *SWIFT_NOTE, SWIFT_GUARD, "",
             "/// unimpErr: what a routine that is not implemented returns.",
-            "static const OSStatus unimplemented = -4;", "",
-            "__attribute__((noreturn)) static void HIToolboxPlaceholder(const char *name) {",
-            "    fprintf(stderr, \"HIToolbox: %s is not implemented\\n\", name);",
-            "    abort();",
+            "let unimplementedStatus: Int32 = -4", "",
+            "/// Stops the program in a routine that is not implemented.",
+            "func notImplemented(_ name: StaticString) -> Never {",
+            "    fatalError(\"HIToolbox: \\(name) is not implemented\")",
             "}", ""]
     text += apple
     if portable:
-        text += ["", "#if !defined(__APPLE__)", "// Written for Apple platforms only so far."] + portable + ["#endif"]
+        text += ["", "#if !canImport(Darwin)", "// Written for Apple platforms only so far."] + portable + ["#endif"]
     text += ["#endif"]
     STUBS.write_text("\n".join(t.rstrip("\n") for t in text) + "\n")
     write_data(cursors, data, elsewhere_only)
