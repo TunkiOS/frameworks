@@ -219,7 +219,7 @@ extension UITableViewCell {
         if selectionStyle != .default { coder.encode(selectionStyle.rawValue, forKey: "UISelectionStyle") }
         if accessoryType != .none { coder.encode(accessoryType.rawValue, forKey: "UIAccessoryType") }
         if editingAccessoryType != .none { coder.encode(editingAccessoryType.rawValue, forKey: "UIEditingAccessoryType") }
-        if !UIEdgeInsetsEqualToEdgeInsets(separatorInset, UIEdgeInsets(top: 0, left: 8, bottom: 0, right: 8)) { coder.encode(NSStringFromUIEdgeInsets(separatorInset), forKey: "UISeparatorInset") }
+        if !UIEdgeInsetsEqualToEdgeInsets(cell.separatorInset, .zero) { coder.encode(NSStringFromUIEdgeInsets(cell.separatorInset), forKey: "UISeparatorInset") }
         if focusStyle != .default { coder.encode(focusStyle.rawValue, forKey: "UIFocusStyle") }
     }
 }
