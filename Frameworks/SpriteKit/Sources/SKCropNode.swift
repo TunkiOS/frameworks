@@ -26,10 +26,7 @@ extension SKCropNode {
         super.init()
         install()
     }
-    @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        super.init(coder: coder)
-        install()
-    }
+    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
 }
 
 extension SKCropNode {
@@ -39,4 +36,8 @@ extension SKCropNode {
         node.retainedOwner = self
         engineNode = node
     }
+}
+
+extension SKCropNode {
+    @objc(sk_installEngineNode) override func installEngineNode() { install() }
 }
