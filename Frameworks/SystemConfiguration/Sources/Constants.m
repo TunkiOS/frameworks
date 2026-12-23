@@ -1,5 +1,4 @@
 // The constants SystemConfiguration exports, with the values the installed library holds.
-// Written by Scripts/scaffold-framework.py.
 #import <SystemConfiguration/SystemConfiguration.h>
 #import <SystemConfiguration/CaptiveNetwork.h>
 #import <SystemConfiguration/DHCPClientPreferences.h>
@@ -64,7 +63,6 @@ const CFStringRef kSCEntNetPPTP = CFSTR("PPTP");
 const CFStringRef kSCEntNetProxies = CFSTR("Proxies");
 const CFStringRef kSCEntNetSMB = CFSTR("SMB");
 const CFStringRef kSCEntUsersConsoleUser = CFSTR("ConsoleUser");
-const SCNetworkInterfaceRef kSCNetworkInterfaceIPv4;
 const CFStringRef kSCNetworkInterfaceType6to4 = CFSTR("6to4");
 const CFStringRef kSCNetworkInterfaceTypeBluetooth = CFSTR("Bluetooth");
 const CFStringRef kSCNetworkInterfaceTypeBond = CFSTR("Bond");

@@ -96,6 +96,7 @@ typedef void (*SCNetworkConnectionCallBack)(SCNetworkConnectionRef _Nonnull, SCN
 #define kSCNetworkConnectionSelectionOptionOnDemandHostName CFSTR("OnDemandHostName")
 #define kSCNetworkConnectionSelectionOptionOnDemandRetry CFSTR("OnDemandRetry")
 
+/// The Core Foundation type of network connections.
 CFTypeID SCNetworkConnectionGetTypeID(void) API_AVAILABLE(macos(10.3)) API_UNAVAILABLE(ios, tvos, watchos);
 Boolean SCNetworkConnectionCopyUserPreferences(CFDictionaryRef _Nullable selectionOptions, CFStringRef _Nullable * _Nonnull serviceID, CFDictionaryRef _Nullable * _Nonnull userOptions) API_AVAILABLE(macos(10.3)) API_UNAVAILABLE(ios, tvos, watchos);
 SCNetworkConnectionRef _Nullable SCNetworkConnectionCreateWithServiceID(CFAllocatorRef _Nullable allocator, CFStringRef _Nonnull serviceID, SCNetworkConnectionCallBack _Nullable callout, SCNetworkConnectionContext * _Nullable context) API_AVAILABLE(macos(10.3)) API_UNAVAILABLE(ios, tvos, watchos);
