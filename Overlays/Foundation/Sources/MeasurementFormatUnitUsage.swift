@@ -1,10 +1,10 @@
 public struct MeasurementFormatUnitUsage<UnitType: Dimension>: Codable, Hashable, Sendable {
-    private enum Option: String, Codable, Sendable {
+    enum Option: String, Codable, Sendable {
         case general, asProvided, weather, person, road, personHeight, food, workout, personWeight
         case focalLength, rainfall, snowfall, liquid, wind, visibility, barometric
     }
 
-    private let option: Option
+    let option: Option
 
     private init(_ option: Option) { self.option = option }
 
