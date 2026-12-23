@@ -243,13 +243,17 @@ API_AVAILABLE(ios(2.0), macCatalyst(13.1))
 /// A short spoken name of the color, such as "dark red".
 @property (nonatomic, readonly) NSString *accessibilityName API_AVAILABLE(ios(14.0), macCatalyst(14.0));
 
-/// The old scroll view texture, as a flat gray.
-@property (class, nonatomic, readonly) UIColor *scrollViewTexturedBackgroundColor API_UNAVAILABLE(tvos);
-/// The old page-curl background, as a flat gray.
-@property (class, nonatomic, readonly) UIColor *underPageBackgroundColor API_UNAVAILABLE(tvos);
-/// The old flipside background, as a flat dark gray.
-@property (class, nonatomic, readonly) UIColor *viewFlipsideBackgroundColor API_UNAVAILABLE(tvos);
+@end
 
+/// The background colors of old systems. Deprecated before Swift, so Swift does not see them; they
+/// are written in Objective-C.
+@interface UIColor (UIColorLegacyBackgrounds)
+/// The old scroll view texture, as a flat gray.
+@property (class, nonatomic, readonly) UIColor *scrollViewTexturedBackgroundColor API_UNAVAILABLE(tvos) API_DEPRECATED("", ios(3.2, 7.0), macCatalyst(13.1, 13.1));
+/// The old page-curl background, as a flat gray.
+@property (class, nonatomic, readonly) UIColor *underPageBackgroundColor API_UNAVAILABLE(tvos) API_DEPRECATED("", ios(5.0, 7.0), macCatalyst(13.1, 13.1));
+/// The old flipside background, as a flat dark gray.
+@property (class, nonatomic, readonly) UIColor *viewFlipsideBackgroundColor API_UNAVAILABLE(tvos) API_DEPRECATED("", ios(2.0, 7.0), macCatalyst(13.1, 13.1));
 @end
 
 /// Colors passed between apps by item providers, as archives.
