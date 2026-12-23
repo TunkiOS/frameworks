@@ -5,6 +5,8 @@
 //  Created by Sergej Jaskiewicz on 08/09/2019.
 //
 
+import ObjectiveC
+
 /// A type of object with a publisher that emits before the object has changed.
 ///
 /// By default an `ObservableObject` synthesizes an `objectWillChange` publisher that
@@ -49,6 +51,28 @@ private protocol _ObservableObjectProperty {
 #if swift(>=5.1)
 extension Published: _ObservableObjectProperty {}
 
+/// The publisher of an object that has no `@Published` property to keep one
+/// in: attached to the object itself, so every read of `objectWillChange`
+/// returns the same publisher for as long as the object lives, as Apple's
+/// Combine does (observed on macOS 27.0.1: `objectWillChange` of such an
+/// object is identical on every read, and a value sent through one read
+/// reaches a subscriber that came through another).
+private enum AttachedObjectWillChangePublisher {
+    private static let lock = UnfairLock.allocate()
+    nonisolated(unsafe) private static var key: UInt8 = 0
+
+    static func publisher(of object: AnyObject) -> ObservableObjectPublisher {
+        lock.lock()
+        defer { lock.unlock() }
+        if let attached = objc_getAssociatedObject(object, &key) as? ObservableObjectPublisher {
+            return attached
+        }
+        let publisher = ObservableObjectPublisher()
+        objc_setAssociatedObject(object, &key, publisher, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        return publisher
+    }
+}
+
 extension ObservableObject where ObjectWillChangePublisher == ObservableObjectPublisher {
 
     /// A publisher that emits before the object has changed.
@@ -88,7 +112,7 @@ extension ObservableObject where ObjectWillChangePublisher == ObservableObjectPu
             }
             reflection = aClass.superclassMirror
         }
-        return installedPublisher ?? ObservableObjectPublisher()
+        return installedPublisher ?? AttachedObjectWillChangePublisher.publisher(of: self)
     }
 }
 
