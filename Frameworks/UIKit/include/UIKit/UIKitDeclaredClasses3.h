@@ -2,56 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-@interface UIFocusAnimationCoordinator : NSObject
-- (void)addCoordinatedAnimations:(void (^)(void))a0 completion:(void (^)(void))a1;
-- (void)addCoordinatedFocusingAnimations:(void (^)(void))a0 completion:(void (^)(void))a1;
-- (void)addCoordinatedUnfocusingAnimations:(void (^)(void))a0 completion:(void (^)(void))a1;
-@end
-
-@interface UIFocusDebugger : NSObject
-+ (id)checkFocusabilityForItem:(id)a0;
-+ (id)focusGroupsForEnvironment:(id)a0;
-+ (id)help;
-+ (id)preferredFocusEnvironmentsForEnvironment:(id)a0;
-+ (id)simulateFocusUpdateRequestFromEnvironment:(id)a0;
-+ (id)status;
-@end
-
-@interface UIFocusEffect : NSObject <NSCopying>
-+ (id)effect;
-@end
-
-@interface UIFocusGuide : UILayoutGuide
-@property (nonatomic, getter=isEnabled) BOOL enabled;
-@property (copy, nonatomic) NSArray *preferredFocusEnvironments;
-@property (nonatomic, weak) UIView *preferredFocusedView;
-@end
-
-@interface UIFocusHaloEffect : UIFocusEffect
-@property (nonatomic, weak) UIView *containerView;
-@property (nonatomic) NSInteger position;
-@property (nonatomic, weak) UIView *referenceView;
-+ (id)effectWithPath:(id)a0;
-+ (id)effectWithRect:(CGRect)a0;
-+ (id)effectWithRoundedRect:(CGRect)a0 cornerRadius:(double)a1 curve:(id)a2;
-@end
-
-@interface UIFocusMovementHint : NSObject <NSCopying>
-@property (nonatomic, readonly) CATransform3D interactionTransform;
-@property (nonatomic, readonly) CGVector movementDirection;
-@property (nonatomic, readonly) CATransform3D perspectiveTransform;
-@property (nonatomic, readonly) CGVector rotation;
-@property (nonatomic, readonly) CGVector translation;
-@end
-
-@interface UIFocusSystem : NSObject
-@property (nonatomic, readonly, weak) id<UIFocusItem> focusedItem NS_SWIFT_NAME(focusedItem);
-+ (BOOL)environment:(id)a0 containsEnvironment:(id)a1 NS_REFINED_FOR_SWIFT;
-+ (id)focusSystemForEnvironment:(id)a0;
-- (void)requestFocusUpdateToEnvironment:(id)a0;
-- (void)updateFocusIfNeeded;
-@end
-
 @interface UIGestureRecognizer (UIKitDeclared)
 @property (copy, nonatomic) NSArray *allowedPressTypes;
 @property (copy, nonatomic) NSArray *allowedTouchTypes;
@@ -66,58 +16,6 @@
 - (void)pressesEnded:(id)a0 withEvent:(id)a1;
 - (BOOL)shouldReceiveEvent:(id)a0;
 - (void)touchesEstimatedPropertiesUpdated:(id)a0;
-@end
-
-@interface UIGlassContainerEffect : UIVisualEffect
-@property (nonatomic) double spacing;
-@end
-
-@interface UIGlassEffect : UIVisualEffect
-@property (nonatomic, getter=isInteractive) BOOL interactive;
-@property (copy, nonatomic) UIColor *tintColor;
-+ (id)effectWithStyle:(NSInteger)a0 NS_SWIFT_NAME(init(style:));
-@end
-
-@interface UIGraphicsImageRenderer (UIKitDeclared)
-- (id)JPEGDataWithCompressionQuality:(double)a0 actions:(void (^)(void))a1;
-- (id)PNGDataWithActions:(void (^)(void))a0;
-@end
-
-@interface UIGraphicsImageRendererFormat (UIKitDeclared)
-@property (nonatomic) BOOL prefersExtendedRange;
-@property (assign, nonatomic, readonly) BOOL supportsHighDynamicRange;
-+ (id)formatForTraitCollection:(id)a0 NS_SWIFT_NAME(init(for:));
-@end
-
-@interface UIGraphicsPDFRenderer : UIGraphicsRenderer
-- (id)PDFDataWithActions:(void (^)(void))a0;
-- (BOOL)writePDFToURL:(id)a0 withActions:(void (^)(void))a1 error:(id *)a2;
-@end
-
-@interface UIGraphicsPDFRendererContext : UIGraphicsRendererContext
-@property (nonatomic, readonly) CGRect pdfContextBounds;
-- (void)addDestinationWithName:(id)a0 atPoint:(CGPoint)a1;
-- (void)beginPage;
-- (void)beginPageWithBounds:(CGRect)a0 pageInfo:(id)a1;
-- (void)setDestinationWithName:(id)a0 forRect:(CGRect)a1;
-- (void)setURL:(id)a0 forRect:(CGRect)a1;
-@end
-
-@interface UIGraphicsPDFRendererFormat : UIGraphicsRendererFormat
-@property (copy, nonatomic) NSDictionary *documentInfo;
-@end
-
-@interface UIGraphicsRenderer (UIKitDeclared)
-@property (nonatomic, readonly) BOOL allowsImageOutput;
-@property (nonatomic, readonly) UIGraphicsRendererFormat *format;
-+ (CGContextRef)contextWithFormat:(id)a0;
-+ (void)prepareCGContext:(CGContextRef)a0 withRendererContext:(id)a1;
-+ (Class)rendererContextClass;
-- (BOOL)runDrawingActions:(void (^)(void))a0 completionActions:(void (^)(void))a1 error:(id *)a2;
-@end
-
-@interface UIGraphicsRendererFormat (UIKitDeclared)
-+ (id)preferredFormat;
 @end
 
 @interface UIHinge : NSObject <NSCopying>
@@ -163,106 +61,11 @@ NS_REFINED_FOR_SWIFT @interface UIHoverLiftEffect : NSObject <UIHoverEffect>
 + (id)styleWithShape:(id)a0 NS_REFINED_FOR_SWIFT;
 @end
 
-@interface UIImage (UIKitDeclared) <NSItemProviderReading, NSItemProviderWriting, NSSecureCoding, UIAccessibilityIdentification, UIItemProviderPresentationSizeProviding>
-@property (class, readonly, strong) UIImage *actionsImage;
-@property (class, readonly, strong) UIImage *addImage;
-@property (class, readonly, strong) UIImage *checkmarkImage;
-@property (class, readonly, strong) UIImage *removeImage;
-@property (class, readonly, strong) UIImage *strokedCheckmarkImage;
-@property (nonatomic, readonly) CIImage *CIImage;
+@interface UIImage (UIKitDeclared) <UIAccessibilityIdentification, UIItemProviderPresentationSizeProviding>
 @property (copy, nonatomic) NSString *accessibilityIdentifier;
-@property (nonatomic, readonly) double baselineOffsetFromBottom NS_REFINED_FOR_SWIFT;
-@property (copy, nonatomic, readonly) UIImageConfiguration *configuration;
-@property (nonatomic, readonly) double duration;
-@property (nonatomic, readonly) BOOL flipsForRightToLeftLayoutDirection;
-@property (nonatomic, readonly) BOOL hasBaseline NS_REFINED_FOR_SWIFT;
-@property (nonatomic, readonly) UIImageAsset *imageAsset;
-@property (nonatomic, readonly) UIGraphicsImageRendererFormat *imageRendererFormat;
-@property (nonatomic, readonly) NSArray *images;
-@property (assign, nonatomic, readonly) BOOL isHighDynamicRange;
-@property (nonatomic, readonly) NSInteger leftCapWidth;
-@property (nonatomic, readonly) CGSize preferredPresentationSizeForItemProvider;
-@property (copy, nonatomic, readonly) UIImageSymbolConfiguration *symbolConfiguration;
-@property (nonatomic, readonly, getter=isSymbolImage) BOOL symbolImage;
-@property (nonatomic, readonly) NSInteger topCapHeight;
-@property (copy, nonatomic, readonly) UITraitCollection *traitCollection;
-+ (id)animatedImageNamed:(id)a0 duration:(double)a1;
-+ (id)animatedImageWithImages:(id)a0 duration:(double)a1;
-+ (id)animatedResizableImageNamed:(id)a0 capInsets:(UIEdgeInsets)a1 duration:(double)a2;
-+ (id)animatedResizableImageNamed:(id)a0 capInsets:(UIEdgeInsets)a1 resizingMode:(NSInteger)a2 duration:(double)a3;
-+ (id)imageNamed:(id)a0 inBundle:(id)a1 variableValue:(double)a2 withConfiguration:(id)a3 NS_REFINED_FOR_SWIFT;
-+ (id)imageNamed:(id)a0 inBundle:(id)a1 withConfiguration:(id)a2;
-+ (id)imageWithCIImage:(id)a0;
-+ (id)imageWithCIImage:(id)a0 scale:(double)a1 orientation:(NSInteger)a2;
-+ (id)objectWithItemProviderData:(id)a0 typeIdentifier:(id)a1 error:(id *)a2;
-+ (id)readableTypeIdentifiersForItemProvider;
-+ (BOOL)supportsSecureCoding;
-+ (id)systemImageNamed:(id)a0 compatibleWithTraitCollection:(id)a1 NS_SWIFT_NAME(init(systemName:compatibleWith:));
-+ (id)systemImageNamed:(id)a0 variableValue:(double)a1 withConfiguration:(id)a2 NS_SWIFT_NAME(init(__systemName:variableValue:with:)) NS_REFINED_FOR_SWIFT;
-+ (id)systemImageNamed:(id)a0 withConfiguration:(id)a1 NS_SWIFT_NAME(init(systemName:withConfiguration:));
-- (void)encodeWithCoder:(NSCoder *)a0;
-- (id)imageByApplyingSymbolConfiguration:(id)a0;
-- (id)imageByPreparingForDisplay;
-- (id)imageByPreparingThumbnailOfSize:(CGSize)a0;
-- (id)imageFlippedForRightToLeftLayoutDirection;
-- (id)imageRestrictedToStandardDynamicRange;
-- (id)imageWithBaselineOffsetFromBottom:(double)a0;
-- (id)imageWithConfiguration:(id)a0;
-- (id)imageWithoutBaseline;
-- (id)initWithCIImage:(id)a0;
-- (id)initWithCIImage:(id)a0 scale:(double)a1 orientation:(NSInteger)a2;
-- (id)initWithCoder:(NSCoder *)a0;
-- (id)loadDataWithTypeIdentifier:(id)a0 forItemProviderCompletionHandler:(void (^)(void))a1;
-- (void)prepareForDisplayWithCompletionHandler:(void (^)(void))a0;
-- (void)prepareThumbnailOfSize:(CGSize)a0 completionHandler:(void (^)(void))a1;
-- (id)stretchableImageWithLeftCapWidth:(NSInteger)a0 topCapHeight:(NSInteger)a1;
-- (id)writableTypeIdentifiersForItemProvider;
-@end
-
-@interface UIImageAsset : NSObject <NSSecureCoding>
-- (id)imageWithConfiguration:(id)a0;
-- (id)imageWithTraitCollection:(id)a0;
-- (id)init;
-- (id)initWithCoder:(NSCoder *)a0;
-- (void)registerImage:(id)a0 withConfiguration:(id)a1;
-- (void)registerImage:(id)a0 withTraitCollection:(id)a1;
-- (void)unregisterImageWithConfiguration:(id)a0;
-- (void)unregisterImageWithTraitCollection:(id)a0 NS_SWIFT_NAME(unregister(imageWith:));
-@end
-
-@interface UIImageConfiguration (UIKitDeclared) <NSSecureCoding>
-+ (BOOL)supportsSecureCoding;
-- (void)encodeWithCoder:(NSCoder *)a0;
-- (id)initWithCoder:(NSCoder *)a0;
 @end
 
 @interface UIImagePickerController (UIKitDeclared) <NSCoding>
-@end
-
-NS_REFINED_FOR_SWIFT @interface UIImageReader : NSObject
-@property (class, readonly, strong) UIImageReader *defaultReader;
-@property (copy, nonatomic, readonly) UIImageReaderConfiguration *configuration;
-+ (id)readerWithConfiguration:(id)a0;
-- (id)imageWithContentsOfFileURL:(id)a0;
-- (void)imageWithContentsOfFileURL:(id)a0 completion:(void (^)(void))a1;
-- (id)imageWithData:(id)a0;
-- (void)imageWithData:(id)a0 completion:(void (^)(void))a1;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UIImageReaderConfiguration : NSObject <NSCopying>
-@property (assign, nonatomic, readwrite) double pixelsPerInch;
-@property (assign, nonatomic, readwrite) CGSize preferredThumbnailSize;
-@property (assign, nonatomic, readwrite) BOOL prefersHighDynamicRange;
-@property (assign, nonatomic, readwrite) BOOL preparesImagesForDisplay;
-@end
-
-@interface UIImageSymbolConfiguration (UIKitDeclared)
-+ (id)configurationWithColorRenderingMode:(NSInteger)a0 NS_SWIFT_NAME(init(colorRenderingMode:));
-+ (id)configurationWithFont:(id)a0;
-+ (id)configurationWithFont:(id)a0 scale:(NSInteger)a1;
-+ (id)configurationWithTextStyle:(id)a0;
-+ (id)configurationWithTextStyle:(id)a0 scale:(NSInteger)a1;
-+ (id)configurationWithVariableValueMode:(NSInteger)a0 NS_SWIFT_NAME(init(variableValueMode:));
 @end
 
 @interface UIImageView (UIKitDeclared) <UIAccessibilityContentSizeCategoryImageAdjusting>
@@ -493,4 +296,139 @@ NS_SWIFT_NAME(UIMenuSystem.FindElementGroupConfiguration) @interface UIMenuSyste
 
 @interface UIMessageConversationContext : UIConversationContext
 @property (assign, nonatomic, readwrite) BOOL isJunk;
+@end
+
+NS_SWIFT_NAME(UIMessageConversationContext.MessageEntry) @interface UIMessageConversationEntry : UIConversationEntry
+@property (assign, nonatomic, readwrite) NSInteger dataKind;
+@property (assign, nonatomic, readwrite) BOOL wasSentBySelf;
+@end
+
+@interface UINavigationBar (UIKitDeclared) <NSCoding>
+@property (assign, nonatomic, readonly) NSUInteger behavioralStyle;
+@property (assign, nonatomic, readwrite) NSUInteger preferredBehavioralStyle;
+@end
+
+@interface UINavigationController (UIKitDeclared)
+@property (nonatomic) NSInteger barContainerBehavior;
+@end
+
+@interface UINavigationItem (UIKitDeclared) <NSCoding>
+@property (copy, nonatomic, readwrite) UIBarMinimization *navigationBarMinimization NS_REFINED_FOR_SWIFT;
+@property (nonatomic, readonly, strong) id<UIPopoverPresentationControllerSourceItem> overflowPresentationSource NS_SWIFT_NAME(overflowPresentationSource);
+@property (assign, nonatomic, readwrite) NSInteger verticalBarCompressionBehavior;
+- (void)encodeWithCoder:(NSCoder *)a0;
+@end
+
+@interface UIPanGestureRecognizer (UIKitDeclared)
+@property (nonatomic) NSInteger allowedScrollTypesMask;
+@end
+
+@interface UIPasteConfiguration : NSObject <NSCopying, NSSecureCoding>
+@property (copy, nonatomic) NSArray *acceptableTypeIdentifiers;
+- (void)addAcceptableTypeIdentifiers:(id)a0;
+- (void)addTypeIdentifiersForAcceptingClass:(Class)a0 NS_SWIFT_NAME(addTypeIdentifiers(forAccepting:));
+- (id)init;
+- (id)initWithAcceptableTypeIdentifiers:(id)a0;
+- (id)initWithTypeIdentifiersForAcceptingClass:(Class)a0 NS_SWIFT_NAME(init(forAccepting:));
+@end
+
+@interface UIPasteControl : UIControl
+@property (nonatomic, readonly) UIPasteControlConfiguration *configuration;
+@property (nonatomic, weak) id<UIPasteConfigurationSupporting> target NS_SWIFT_NAME(target);
+- (id)initWithConfiguration:(id)a0;
+@end
+
+NS_SWIFT_NAME(UIPasteControl.Configuration) @interface UIPasteControlConfiguration : NSObject <NSSecureCoding>
+@property (nonatomic, strong) UIColor *baseBackgroundColor;
+@property (nonatomic, strong) UIColor *baseForegroundColor;
+@property (assign, nonatomic) double cornerRadius;
+@property (assign, nonatomic) NSInteger cornerStyle NS_REFINED_FOR_SWIFT;
+@property (assign, nonatomic) NSUInteger displayMode;
+@property (assign, nonatomic) NSUInteger imagePlacement;
+@end
+
+@interface UIPasteboard (UIKitDeclared)
+@property (copy, nonatomic) NSArray *itemProviders;
+- (void)detectPatternsForPatterns:(id)a0 completionHandler:(void (^)(void))a1 NS_REFINED_FOR_SWIFT;
+- (void)detectPatternsForPatterns:(id)a0 inItemSet:(id)a1 completionHandler:(void (^)(void))a2 NS_REFINED_FOR_SWIFT;
+- (void)detectValuesForPatterns:(id)a0 completionHandler:(void (^)(void))a1 NS_REFINED_FOR_SWIFT;
+- (void)detectValuesForPatterns:(id)a0 inItemSet:(id)a1 completionHandler:(void (^)(void))a2 NS_REFINED_FOR_SWIFT;
+- (void)setItemProviders:(id)a0 localOnly:(BOOL)a1 expirationDate:(id)a2;
+- (void)setItemProviders:(id)a0 localOnly:(BOOL)a1 expirationDate:(id)a2 concealed:(BOOL)a3;
+- (void)setObjects:(id)a0;
+- (void)setObjects:(id)a0 localOnly:(BOOL)a1 expirationDate:(id)a2;
+- (void)setObjects:(id)a0 localOnly:(BOOL)a1 expirationDate:(id)a2 concealed:(BOOL)a3;
+- (void)setPersistent:(BOOL)a0;
+@end
+
+@interface UIPencilHoverPose : NSObject
+@property (assign, nonatomic, readonly) double altitudeAngle;
+@property (assign, nonatomic, readonly) double azimuthAngle;
+@property (assign, nonatomic, readonly) CGVector azimuthUnitVector;
+@property (assign, nonatomic, readonly) CGPoint location;
+@property (assign, nonatomic, readonly) double rollAngle;
+@property (assign, nonatomic, readonly) double zOffset;
+@end
+
+@interface UIPencilInteraction : NSObject <UIInteraction>
+@property (class, nonatomic, readonly) NSInteger preferredSqueezeAction;
+@property (class, nonatomic, readonly) NSInteger preferredTapAction;
+@property (class, nonatomic, readonly) BOOL prefersHoverToolPreview;
+@property (class, nonatomic, readonly) BOOL prefersPencilOnlyDrawing;
+@property (nonatomic, weak) id<UIPencilInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
+@property (nonatomic, getter=isEnabled) BOOL enabled;
+- (id)initWithDelegate:(id)a0;
+@end
+
+NS_SWIFT_NAME(UIPencilInteraction.Squeeze) @interface UIPencilInteractionSqueeze : NSObject
+@property (nonatomic, readonly, strong) UIPencilHoverPose *hoverPose;
+@property (assign, nonatomic, readonly) NSUInteger phase;
+@property (assign, nonatomic, readonly) double timestamp;
+@end
+
+NS_SWIFT_NAME(UIPencilInteraction.Tap) @interface UIPencilInteractionTap : NSObject
+@property (nonatomic, readonly, strong) UIPencilHoverPose *hoverPose;
+@property (assign, nonatomic, readonly) double timestamp;
+@end
+
+@interface UIPhotoSearchSuggestion : UIInputSuggestion
+@property (copy, nonatomic, readonly) NSArray *whatValues;
+@property (copy, nonatomic, readonly) NSArray *whenValues;
+@property (copy, nonatomic, readonly) NSArray *whereValues;
+@property (copy, nonatomic, readonly) NSArray *whoValues;
+@end
+
+@interface UIPickerView (UIKitDeclared) <NSCoding>
+@end
+
+@interface UIPointerAccessory : NSObject <NSCopying>
+@property (nonatomic) BOOL orientationMatchesAngle;
+@property (nonatomic, readonly) UIFloatRange position;
+@property (copy, nonatomic, readonly) UIPointerShape *shape NS_REFINED_FOR_SWIFT;
++ (id)accessoryWithShape:(id)a0 position:(UIFloatRange)a1 NS_REFINED_FOR_SWIFT;
++ (id)arrowAccessoryWithPosition:(UIFloatRange)a0 NS_REFINED_FOR_SWIFT;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UIPointerEffect : NSObject <NSCopying, UIHoverEffect>
+@property (copy, nonatomic, readonly) UITargetedPreview *preview;
++ (id)effectWithPreview:(id)a0;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UIPointerHighlightEffect : UIPointerEffect
+@end
+
+NS_REFINED_FOR_SWIFT @interface UIPointerHoverEffect : UIPointerEffect
+@property (nonatomic) NSInteger preferredTintMode;
+@property (nonatomic) BOOL prefersScaledContent;
+@property (nonatomic) BOOL prefersShadow;
+@end
+
+@interface UIPointerInteraction : NSObject <UIInteraction>
+@property (nonatomic, readonly, weak) id<UIPointerInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
+@property (nonatomic, getter=isEnabled) BOOL enabled;
+- (id)initWithDelegate:(id)a0;
+- (void)invalidate;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UIPointerLiftEffect : UIPointerEffect
 @end
