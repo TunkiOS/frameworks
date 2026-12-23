@@ -32,8 +32,10 @@ typedef NS_OPTIONS(NSUInteger, NSTrackingAreaOptions) {
 /// pointer, and a dictionary the owner attached. The window sends the owner
 /// the enter and exit messages when it routes those events.
 NS_SWIFT_UI_ACTOR
-@interface NSTrackingArea : NSObject
+@interface NSTrackingArea : NSObject <NSCopying, NSCoding>
 
+/// Reads an area from an archive.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 /// Makes an area. The owner is not retained, so it must outlive the area or remove it.
 - (instancetype)initWithRect:(NSRect)rect
                      options:(NSTrackingAreaOptions)options
