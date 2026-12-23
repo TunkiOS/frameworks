@@ -118,10 +118,21 @@ public final class PictureDecoder<Token> {
     }
     #endif
 
+    #if canImport(VideoCodec) && (os(macOS) || os(Linux))
+    /// Whether a code is that of a codec, and not one that says how the pixels of pictures as they are lie in memory. The engine reads
+    /// those too, but only names the few that files have.
+    private static func isCompressed(_ codec: CodecType) -> Bool {
+        codec.name != nil && ![.rawVideo, .uyvy422, .yuyv422, .componentVideo, .v210, .r210].contains(codec)
+    }
+    #endif
+
     /// Throws `couldNotFindVideoDecoder` for a codec there's no decoder of.
+    // QUIRK: pictures that aren't compressed have no decoder. Observed on macOS 27.0 with twenty pixel formats' codes;
+    // uncompressedPicturesHaveNoDecoder and runDecompressionArgumentTests pin it.
     public init(_ format: CodedVideoFormat) throws(Status) {
         self.format = format
         #if canImport(VideoCodec) && (os(macOS) || os(Linux))
+        guard Self.isCompressed(videoFormat.codec) else { throw .couldNotFindVideoDecoder }
         do { _ = try VideoDecoder(format: videoFormat) } catch { throw .couldNotFindVideoDecoder }
         #else
         throw .couldNotFindVideoDecoder
