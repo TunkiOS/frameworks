@@ -66,11 +66,11 @@ API_AVAILABLE(ios(6.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 @interface UICollectionViewLayoutAttributes (UICollectionViewLayoutAttributesFactories)
 
 /// Attributes for an item's cell.
-+ (instancetype)layoutAttributesForCellWithIndexPath:(NSIndexPath *)indexPath;
++ (instancetype)layoutAttributesForCellWithIndexPath:(NSIndexPath *)indexPath API_AVAILABLE(ios(6.0), macCatalyst(13.1));
 /// Attributes for a supplementary view of a kind.
-+ (instancetype)layoutAttributesForSupplementaryViewOfKind:(NSString *)elementKind withIndexPath:(NSIndexPath *)indexPath;
++ (instancetype)layoutAttributesForSupplementaryViewOfKind:(NSString *)elementKind withIndexPath:(NSIndexPath *)indexPath API_AVAILABLE(ios(6.0), macCatalyst(13.1));
 /// Attributes for a decoration view of a kind.
-+ (instancetype)layoutAttributesForDecorationViewOfKind:(NSString *)decorationViewKind withIndexPath:(NSIndexPath *)indexPath;
++ (instancetype)layoutAttributesForDecorationViewOfKind:(NSString *)decorationViewKind withIndexPath:(NSIndexPath *)indexPath API_AVAILABLE(ios(6.0), macCatalyst(13.1));
 
 @end
 
