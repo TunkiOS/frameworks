@@ -1,0 +1,4 @@
+module NetAppsUtilities {
+    umbrella header "NetAppsUtilities/NetAppsUtilities.h"
+    export *
+}
