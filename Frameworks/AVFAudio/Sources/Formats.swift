@@ -1,5 +1,6 @@
 import AudioToolbox
 import AVFAudioPrivate
+import CoreAudio
 import Foundation
 
 extension StreamFormat {
@@ -139,7 +140,7 @@ func stamp(_ time: Int64) -> AudioTimeStamp {
         guard let samples = read(Int(start), Int(min(frames, buffer.frameCapacity))) else { return kAudio_ParamError }
         buffer.frameLength = AVAudioFrameCount(samples.first?.count ?? 0)
         writeSamples(samples, buffer.audioBufferList, buffer.format)
-        return buffer.frameLength == 0 && frames > 0 ? OSStatus(eofErr) : noErr
+        return buffer.frameLength == 0 && frames > 0 ? -39 /* eofErr */ : noErr
     }
     @objc func write(from buffer: AVAudioPCMBuffer) -> OSStatus {
         lock.withLock {
