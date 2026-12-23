@@ -134,6 +134,9 @@ API_AVAILABLE(ios(9.0)) API_UNAVAILABLE(watchos)
 - (NSArray<NSLayoutConstraint *> *)constraintsAffectingLayoutForAxis:(UILayoutConstraintAxis)axis API_AVAILABLE(ios(10.0)) API_UNAVAILABLE(watchos);
 /// Sets the rectangle a layout found. For the framework's own use.
 - (void)_compatSetLayoutFrame:(CGRect)frame;
+/// The guide's layout frame in another view's coordinates; empty for a
+/// guide no view owns.
+- (CGRect)frameInView:(UIView *)referenceView API_AVAILABLE(ios(17.0)) API_UNAVAILABLE(watchos);
 @end
 
 NS_ASSUME_NONNULL_END
