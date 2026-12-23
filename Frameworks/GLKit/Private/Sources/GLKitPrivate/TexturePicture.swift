@@ -153,4 +153,23 @@ public struct TexturePicture: Equatable {
     /// The numbers of the OpenGL format and type of the bytes.
     public var format: UInt32 { [0x1903, 0x8227, 0x1907, 0x1908][channels - 1] }
     public var type: UInt32 { bytesPerChannel == 1 ? 0x1401 : 0x1403 }
+
+    /// The same picture with 8 bits for each channel.
+    public var withBytes: TexturePicture {
+        guard bytesPerChannel == 2 else { return self }
+        var result = self
+        result.bytesPerChannel = 1
+        result.bytes = stride(from: 1, to: bytes.count, by: 2).map { bytes[$0] }
+        return result
+    }
+
+    /// The number of the OpenGL ES format of the bytes, where gray is luminance, or alpha if that is asked for.
+    public func embeddedFormat(grayscaleAsAlpha: Bool) -> UInt32 {
+        channels == 1 && grayscaleAsAlpha ? 0x1906 : [0x1909, 0x190A, 0x1907, 0x1908][channels - 1]
+    }
+
+    /// The number of the OpenGL ES format to keep this in, which is that of the bytes but for sRGB, or nil when there is no sRGB one.
+    public func embeddedInternalFormat(sRGB: Bool, grayscaleAsAlpha: Bool) -> Int32? {
+        sRGB ? internalFormat(sRGB: true) : Int32(embeddedFormat(grayscaleAsAlpha: grayscaleAsAlpha))
+    }
 }
