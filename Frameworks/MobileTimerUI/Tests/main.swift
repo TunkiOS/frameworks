@@ -136,11 +136,27 @@ func testCountdown() {
     }
 }
 
+func testTableCells() {
+    for style in [.default, .subtitle, .value1] as [UITableViewCell.CellStyle] {
+        for cell in [MTUIBaseTableViewCell(style: style, reuseIdentifier: "x"), MTUIChevronTableViewCell(style: style, reuseIdentifier: "x")] {
+            check(cell.reuseIdentifier == "x" && (cell.detailTextLabel == nil) == (style == .default) && cell.preferredHeight() == -1, "a row")
+            check(cell.backgroundColor == .systemGroupedBackground && cell.textLabel?.textColor == .white, "its colors")
+            check(cell.selectedBackgroundView?.backgroundColor == .quaternaryLabel, "its color while selected")
+            check(cell.accessoryType == (cell is MTUIChevronTableViewCell ? .disclosureIndicator : .none), "its arrow")
+        }
+    }
+    let cell = MTUIBaseTableViewCell()
+    check(cell.reuseIdentifier == "kMTUIBaseTableViewCellIdentifier" && cell.detailTextLabel != nil, "a row without a style")
+    let below = MTUIBaseTableViewCell(style: .subtitle, reuseIdentifier: nil)
+    check(cell.detailTextLabel?.font == below.detailTextLabel?.font && cell.detailTextLabel?.font != cell.textLabel?.font, "its second label is the smaller one")
+}
+
 testTimeView()
 testDateLabels()
 testAnalogClock()
 testWorldClock()
 testGlyphs()
 testCountdown()
+testTableCells()
 check(!MTUIShouldUseLargePadLayout() || UIDevice.current.userInterfaceIdiom == .pad, "the large layout is for tablets")
 print("MobileTimerUI tests passed")
