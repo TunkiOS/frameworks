@@ -47,6 +47,7 @@ extension NSScroller {
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init(coder: coder)
         isEnabled = false
+        applyArchivedScrollerState(coder)
     }
 
     @objc(compatibleWithOverlayScrollers) class var isCompatibleWithOverlayScrollers: Bool {
@@ -156,6 +157,12 @@ extension NSScroller {
         NSColor(white: 0, alpha: 0.35).setFill()
         let radius = min(rect.width, rect.height) / 2
         NSBezierPath(roundedRect: rect, xRadius: radius, yRadius: radius).fill()
+    }
+
+    /// Writes what `init(coder:)` reads.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        writeScrollerState(coder)
     }
 }
 
