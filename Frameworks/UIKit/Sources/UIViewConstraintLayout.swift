@@ -273,9 +273,11 @@ extension UIView {
 
     @objc func needsUpdateConstraints() -> Bool { layoutRecord.needsUpdateConstraints }
 
+    /// QUIRK: marks the view for layout without calling `setNeedsLayout`, which a subclass that
+    /// overrides it does not see; observed on Mac Catalyst 27.0, pinned by runViewOverlayTests.
     @objc func setNeedsUpdateConstraints() {
         layoutRecord.needsUpdateConstraints = true
-        setNeedsLayout()
+        record.needsLayout = true
     }
 }
 
