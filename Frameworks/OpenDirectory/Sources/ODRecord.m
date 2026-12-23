@@ -118,6 +118,8 @@
 - (BOOL)isMemberRecord:(ODRecord *)record error:(NSError **)error {
     return record && _entry && record->_entry && ODEntryHasMember(_entry, record->_entry);
 }
+/// Not in the headers. Nothing is remembered between calls, so there is nothing to refresh.
+- (BOOL)isMemberRecordRefresh:(ODRecord *)record error:(NSError **)error { return [self isMemberRecord:record error:error]; }
 - (BOOL)addMemberRecord:(ODRecord *)record error:(NSError **)error { return ODFail(error, kODErrorRecordPermissionError); }
 - (BOOL)removeMemberRecord:(ODRecord *)record error:(NSError **)error { return ODFail(error, kODErrorRecordPermissionError); }
 
