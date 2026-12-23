@@ -165,5 +165,9 @@ func additions() {
     check("\(text)" == "a b %d", "a text for later")
 }
 
+#if targetEnvironment(macCatalyst)
+try testMobile()
+print("The tests of iOS's intents passed")
+#endif
 for test in [people, items, intents, messages, shortcuts, additions] { test() }
 print("Intents tests passed")
