@@ -30,6 +30,9 @@ private final class ToolbarState {
     var centeredItemIdentifiers: Set<NSToolbarItem.Identifier> = []
     var showsBaselineSeparator = false
     var fullScreenAccessoryView: NSView?
+    /// The items a nib made for the toolbar, by identifier, and those shown at first.
+    var archived: [String: NSToolbarItem] = [:]
+    var archivedDefaults: [NSToolbarItem] = []
 }
 
 @objc @implementation
@@ -72,17 +75,29 @@ extension NSToolbar {
     @nonobjc private final func loadDefaultItems() {
         guard !toolbar.loaded else { return }
         toolbar.loaded = true
+        for item in toolbar.archivedDefaults { add(item, at: toolbar.items.count) }
+        guard toolbar.archivedDefaults.isEmpty else { return }
         let identifiers = toolbar.delegate?.toolbarDefaultItemIdentifiers?(self) ?? []
         for identifier in identifiers {
             if let item = makeItem(identifier) { add(item, at: toolbar.items.count) }
         }
     }
 
-    /// A standard item for the system's identifiers, else the delegate's.
+    /// Keeps the items a nib made for the toolbar.
+    @nonobjc final func keepArchivedItems(_ items: [String: NSToolbarItem], shown: [NSToolbarItem]) {
+        toolbar.archived = items
+        toolbar.archivedDefaults = shown
+    }
+
+    /// The items a nib made for the toolbar, and those shown at first.
+    @nonobjc final var archivedItems: (made: [String: NSToolbarItem], shown: [NSToolbarItem]) { (toolbar.archived, toolbar.archivedDefaults) }
+
+    /// A nib's item, a standard item for the system's identifiers, else the delegate's.
     @nonobjc private final func makeItem(_ identifier: NSToolbarItem.Identifier) -> NSToolbarItem? {
+        if let item = toolbar.archived[identifier.rawValue], !toolbar.items.contains(where: { $0 === item }) { return item }
+        if let item = NibToolbar.space(identifier.rawValue) { return item }
         if Self.standardIdentifiers.contains(identifier.rawValue) {
             let item = NSToolbarItem(itemIdentifier: identifier)
-            if identifier.rawValue == "NSToolbarSpaceItem" { item.paletteLabel = "Space" }
             return item
         }
         return toolbar.delegate?.toolbar?(self, itemForItemIdentifier: identifier, willBeInsertedIntoToolbar: true)
