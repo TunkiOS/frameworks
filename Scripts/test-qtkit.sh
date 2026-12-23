@@ -2,7 +2,8 @@
 # Tests QTKit on macOS: an Objective-C program over the built framework, the same program
 # over the system's framework where that still answers (it is x86_64 only, and its stub is
 # in the SDK), a program over movies, which the system's framework no longer opens, another
-# over the movie view and layer, one over the capture classes, and a program compiled with the
+# over the movie view and layer, one over the capture classes, one over the exports no header
+# declares, and a program compiled with the
 # framework's sources for the objects only it makes, which also captures from a made-up device.
 set -eu
 cd "$(dirname "$0")/.."
@@ -35,6 +36,10 @@ darwin_clang macosx -target "$target" -isysroot "$sdk" -F "$out" -fobjc-arc -fmo
     Frameworks/QTKit/Tests/Capture.m -framework QTKit -framework AppKit -framework AVFoundation "${rpath[@]}" -o "$out/Capture"
 "$out/Capture"
 
+darwin_clang macosx -target "$target" -isysroot "$sdk" -F "$out" -fobjc-arc -fmodules -Wall -Werror -Wno-deprecated-declarations \
+    Frameworks/QTKit/Tests/Undeclared.m -framework QTKit -framework AppKit -framework CoreMedia "${rpath[@]}" -o "$out/Undeclared"
+"$out/Undeclared"
+
 darwin_clang macosx -target "$target" -isysroot "$sdk" -fobjc-arc -fmodules -Wall -Werror -c Frameworks/QTKit/Tests/Internal/Raised.m -o "$out/Raised.o"
 darwin_swiftc macosx -target "$target" -sdk "$sdk" -swift-version 5 -module-name QTKit -import-underlying-module \
     -F "$out" -I "$out/.package-modules" Frameworks/QTKit/Sources/*.swift Frameworks/QTKit/Tests/Internal/*.swift \
@@ -43,11 +48,11 @@ darwin_swiftc macosx -target "$target" -sdk "$sdk" -swift-version 5 -module-name
 
 stub=$sdk/System/Library/Frameworks/QTKit.framework/QTKit.tbd
 if [ -f "$stub" ] && arch -x86_64 /usr/bin/true 2>/dev/null; then
-    for name in Values Capture; do
+    for name in Values Capture Undeclared; do
         darwin_clang macosx -target x86_64-apple-macos15.0 -isysroot "$sdk" -F "$out" -fobjc-arc -fmodules -DCOMPARE_SYSTEM \
             -c Frameworks/QTKit/Tests/$name.m -o "$out/System$name.o"
         darwin_clang macosx -target x86_64-apple-macos15.0 -isysroot "$sdk" "$out/System$name.o" "$stub" \
-            -framework AppKit -framework QuartzCore -framework Foundation -framework AVFoundation -o "$out/System$name"
+            -framework AppKit -framework QuartzCore -framework Foundation -framework AVFoundation -framework CoreMedia -o "$out/System$name"
         "$out/System$name"
     done
     echo "The system's QTKit agrees"

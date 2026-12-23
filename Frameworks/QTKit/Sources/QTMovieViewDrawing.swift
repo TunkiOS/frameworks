@@ -172,6 +172,3 @@ private struct ControllerArtwork {
     }
 }
 
-extension NSRect {
-    fileprivate init(_ rect: MovieRect) { self.init(x: rect.x, y: rect.y, width: rect.width, height: rect.height) }
-}

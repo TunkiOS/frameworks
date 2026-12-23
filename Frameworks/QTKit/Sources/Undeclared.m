@@ -1,6 +1,10 @@
-// Exports of the framework that no public header declares: programs that name them link
-// and load. The constants have the values observed in the system's framework (macOS 27);
-// a function stops the program, because nothing documents its parameters.
+// Exports of the framework that no public header declares. The constants have the values
+// observed in the system's framework (macOS 27.0.1).
+//
+// QUIRK: most of the functions and classes here do nothing: that is what the system's do.
+// Their parameters, results and method names were observed by calling them and by listing
+// them through the Objective-C runtime, on macOS 27.0.1, and are pinned by
+// `Tests/Undeclared.m`. Those that do something are in the Swift files named after them.
 #import <AppKit/AppKit.h>
 #import <QTKit/QTKit.h>
 
@@ -589,57 +593,59 @@ id const kQTTimeFormatterUsesDigitGroupingSeparator = @"kQTTimeFormatterUsesDigi
 
 // Functions
 
-__attribute__((noreturn, visibility("hidden"))) void QTKitPlaceholder(const char *name);
-__attribute__((noreturn, visibility("hidden"))) void QTKitPlaceholder(const char *name) {
-    fprintf(stderr, "QTKit: %s is not implemented\n", name);
-    abort();
+typedef const struct __QTTimeFormatter *QTTimeFormatterRef;
+
+// There are no time formatters: none can be made, and each function answers as it does
+// for a formatter that is NULL. A text made by one is always empty.
+QTKIT_EXTERN QTTimeFormatterRef QTTimeFormatterCreate(CFAllocatorRef allocator, CFLocaleRef locale);
+QTTimeFormatterRef QTTimeFormatterCreate(CFAllocatorRef allocator, CFLocaleRef locale) { return NULL; }
+QTKIT_EXTERN CFTypeID QTTimeFormatterGetTypeID(void);
+CFTypeID QTTimeFormatterGetTypeID(void) { return 0; }
+QTKIT_EXTERN CFLocaleRef QTTimeFormatterGetLocale(QTTimeFormatterRef formatter);
+CFLocaleRef QTTimeFormatterGetLocale(QTTimeFormatterRef formatter) { return NULL; }
+QTKIT_EXTERN CFTypeRef QTTimeFormatterCopyProperty(QTTimeFormatterRef formatter, CFStringRef key);
+CFTypeRef QTTimeFormatterCopyProperty(QTTimeFormatterRef formatter, CFStringRef key) { return NULL; }
+QTKIT_EXTERN void QTTimeFormatterSetProperty(QTTimeFormatterRef formatter, CFStringRef key, CFTypeRef value);
+void QTTimeFormatterSetProperty(QTTimeFormatterRef formatter, CFStringRef key, CFTypeRef value) {}
+QTKIT_EXTERN CFStringRef QTTimeFormatterCreateStringFromFloatTime(CFAllocatorRef allocator, QTTimeFormatterRef formatter, double time);
+CFStringRef QTTimeFormatterCreateStringFromFloatTime(CFAllocatorRef allocator, QTTimeFormatterRef formatter, double time) { return CFSTR(""); }
+QTKIT_EXTERN CFStringRef QTTimeFormatterCreateStringFromRationalTime(CFAllocatorRef allocator, QTTimeFormatterRef formatter, SInt64 value, SInt64 scale);
+CFStringRef QTTimeFormatterCreateStringFromRationalTime(CFAllocatorRef allocator, QTTimeFormatterRef formatter, SInt64 value, SInt64 scale) { return CFSTR(""); }
+// Neither writes anything to what it is given.
+QTKIT_EXTERN Boolean QTTimeFormatterGetFloatTimeFromString(QTTimeFormatterRef formatter, CFStringRef string, CFRange *range, double *time);
+Boolean QTTimeFormatterGetFloatTimeFromString(QTTimeFormatterRef formatter, CFStringRef string, CFRange *range, double *time) { return false; }
+QTKIT_EXTERN Boolean QTTimeFormatterGetRationalTimeFromString(QTTimeFormatterRef formatter, CFStringRef string, CFRange *range, void *time);
+Boolean QTTimeFormatterGetRationalTimeFromString(QTTimeFormatterRef formatter, CFStringRef string, CFRange *range, void *time) { return false; }
+
+QTKIT_EXTERN NSError *QTErrorFromOSStatus(OSStatus status);
+NSError *QTErrorFromOSStatus(OSStatus status) {
+    return status == noErr ? nil : [NSError errorWithDomain:NSOSStatusErrorDomain code:status userInfo:nil];
 }
 
-QTKIT_EXTERN void QTErrorFromOSStatus(void);
-void QTErrorFromOSStatus(void) { QTKitPlaceholder(__func__); }
-QTKIT_EXTERN void QTGetComponentsFromFloatTime(void);
-void QTGetComponentsFromFloatTime(void) { QTKitPlaceholder(__func__); }
-QTKIT_EXTERN void QTGetComponentsFromRationalTime(void);
-void QTGetComponentsFromRationalTime(void) { QTKitPlaceholder(__func__); }
-QTKIT_EXTERN void QTGetResolvedImageConsumerAttributes(void);
-void QTGetResolvedImageConsumerAttributes(void) { QTKitPlaceholder(__func__); }
-QTKIT_EXTERN void QTKitCanUseIOSurface(void);
-void QTKitCanUseIOSurface(void) { QTKitPlaceholder(__func__); }
-QTKIT_EXTERN void QTLocalizedStringFromErrorCode(void);
-void QTLocalizedStringFromErrorCode(void) { QTKitPlaceholder(__func__); }
-QTKIT_EXTERN void QTLocalizedStringFromKey(void);
-void QTLocalizedStringFromKey(void) { QTKitPlaceholder(__func__); }
-QTKIT_EXTERN void QTLocalizedStringFromTable(void);
-void QTLocalizedStringFromTable(void) { QTKitPlaceholder(__func__); }
-QTKIT_EXTERN void QTMediaTypeStringForOSType(void);
-void QTMediaTypeStringForOSType(void) { QTKitPlaceholder(__func__); }
-QTKIT_EXTERN void QTTimeFormatterCopyProperty(void);
-void QTTimeFormatterCopyProperty(void) { QTKitPlaceholder(__func__); }
-QTKIT_EXTERN void QTTimeFormatterCreate(void);
-void QTTimeFormatterCreate(void) { QTKitPlaceholder(__func__); }
-QTKIT_EXTERN void QTTimeFormatterCreateStringFromFloatTime(void);
-void QTTimeFormatterCreateStringFromFloatTime(void) { QTKitPlaceholder(__func__); }
-QTKIT_EXTERN void QTTimeFormatterCreateStringFromRationalTime(void);
-void QTTimeFormatterCreateStringFromRationalTime(void) { QTKitPlaceholder(__func__); }
-QTKIT_EXTERN void QTTimeFormatterGetFloatTimeFromString(void);
-void QTTimeFormatterGetFloatTimeFromString(void) { QTKitPlaceholder(__func__); }
-QTKIT_EXTERN void QTTimeFormatterGetLocale(void);
-void QTTimeFormatterGetLocale(void) { QTKitPlaceholder(__func__); }
-QTKIT_EXTERN void QTTimeFormatterGetRationalTimeFromString(void);
-void QTTimeFormatterGetRationalTimeFromString(void) { QTKitPlaceholder(__func__); }
-QTKIT_EXTERN void QTTimeFormatterGetTypeID(void);
-void QTTimeFormatterGetTypeID(void) { QTKitPlaceholder(__func__); }
-QTKIT_EXTERN void QTTimeFormatterSetProperty(void);
-void QTTimeFormatterSetProperty(void) { QTKitPlaceholder(__func__); }
-QTKIT_EXTERN void QTUICopyMeasurements(void);
-void QTUICopyMeasurements(void) { QTKitPlaceholder(__func__); }
-QTKIT_EXTERN void QTUIDraw(void);
-void QTUIDraw(void) { QTKitPlaceholder(__func__); }
-QTKIT_EXTERN void QTUIHitTest(void);
-void QTUIHitTest(void) { QTKitPlaceholder(__func__); }
+// The characters of a code, without the zeros it starts with.
+QTKIT_EXTERN NSString *QTMediaTypeStringForOSType(OSType type);
+NSString *QTMediaTypeStringForOSType(OSType type) {
+    NSString *text = QTStringForOSType(type);
+    NSUInteger zeros = 0;
+    while (zeros < text.length && [text characterAtIndex:zeros] == 0) zeros++;
+    return [text substringFromIndex:zeros];
+}
 
-// Classes. Each has the superclass of the system's, and nothing else of its own but the
-// instance variables the system's framework exports.
+// Nothing is translated: a text is its own key.
+QTKIT_EXTERN NSString *QTLocalizedStringFromKey(NSString *key);
+NSString *QTLocalizedStringFromKey(NSString *key) { return key ?: @""; }
+QTKIT_EXTERN NSString *QTLocalizedStringFromTable(NSString *key, NSString *table);
+NSString *QTLocalizedStringFromTable(NSString *key, NSString *table) { return key ?: @""; }
+QTKIT_EXTERN NSString *QTLocalizedStringFromErrorCode(NSInteger code);
+NSString *QTLocalizedStringFromErrorCode(NSInteger code) { return nil; }
+
+QTKIT_EXTERN NSDictionary *QTGetResolvedImageConsumerAttributes(NSArray *attributes);
+NSDictionary *QTGetResolvedImageConsumerAttributes(NSArray *attributes) { return @{}; }
+QTKIT_EXTERN BOOL QTKitCanUseIOSurface(void);
+BOOL QTKitCanUseIOSurface(void) { return NO; }
+
+// Classes nothing can be made of: every way to make one gives nil. They have the superclass
+// of the system's, and the instance variables the system's framework exports.
 
 __attribute__((visibility("default"))) @interface QTAudioCompressionOptions : QTCompressionOptions {
 @protected
@@ -649,146 +655,107 @@ __attribute__((visibility("default"))) @interface QTAudioCompressionOptions : QT
 }
 @end
 @implementation QTAudioCompressionOptions
++ (id)compressionOptionsWithDescription:(NSDictionary *)description { return nil; }
+- (id)init { return nil; }
+- (id)initWithAudioStreamBasicDescription:(AudioStreamBasicDescription)description channelLayout:(NSData *)layout magicCookie:(NSData *)cookie { return nil; }
 @end
 
 __attribute__((visibility("default"))) @interface QTCaptureScreenInput : QTCaptureInput
 @end
 @implementation QTCaptureScreenInput
+- (id)init { return nil; }
+- (id)initWithDisplayID:(CGDirectDisplayID)display { return nil; }
 @end
 
 __attribute__((visibility("default"))) @interface QTHotspot : NSObject
 @end
 @implementation QTHotspot
++ (id)hotspotWithProxy:(int)proxy { return nil; }
+- (id)init { return nil; }
+- (id)initWithProxy:(int)proxy { return nil; }
 @end
 
 __attribute__((visibility("default"))) @interface QTHotspotEnumerator : NSEnumerator
 @end
 @implementation QTHotspotEnumerator
-@end
-
-__attribute__((visibility("default"))) @interface QTHUDBackgroundView : NSView
-@end
-@implementation QTHUDBackgroundView
-@end
-
-__attribute__((visibility("default"))) @interface QTHUDButton : NSButton
-@end
-@implementation QTHUDButton
-@end
-
-__attribute__((visibility("default"))) @interface QTHUDButtonCell : NSButtonCell
-@end
-@implementation QTHUDButtonCell
-@end
-
-__attribute__((visibility("default"))) @interface QTHUDContainerView : NSView
-@end
-@implementation QTHUDContainerView
-@end
-
-__attribute__((visibility("default"))) @interface QTHUDGroupView : NSView
-@end
-@implementation QTHUDGroupView
-@end
-
-__attribute__((visibility("default"))) @interface QTHUDGroupViewItem : NSObject
-@end
-@implementation QTHUDGroupViewItem
-@end
-
-__attribute__((visibility("default"))) @interface QTHUDPopUpButton : NSPopUpButton
-@end
-@implementation QTHUDPopUpButton
-@end
-
-__attribute__((visibility("default"))) @interface QTHUDPopUpButtonCell : NSPopUpButtonCell
-@end
-@implementation QTHUDPopUpButtonCell
-@end
-
-__attribute__((visibility("default"))) @interface QTHUDRemoteIndicatorView : NSView
-@end
-@implementation QTHUDRemoteIndicatorView
-@end
-
-__attribute__((visibility("default"))) @interface QTHUDSlider : NSControl
-@end
-@implementation QTHUDSlider
-@end
-
-__attribute__((visibility("default"))) @interface QTHUDSliderCell : NSActionCell
-@end
-@implementation QTHUDSliderCell
-@end
-
-__attribute__((visibility("default"))) @interface QTHUDTimeFormatter : NSFormatter
-@end
-@implementation QTHUDTimeFormatter
-@end
-
-__attribute__((visibility("default"))) @interface QTHUDTimeline : QTHUDSlider
-@end
-@implementation QTHUDTimeline
-@end
-
-__attribute__((visibility("default"))) @interface QTHUDTimelineCell : QTHUDSliderCell
-@end
-@implementation QTHUDTimelineCell
++ (id)hotspotEnumeratorWithNode:(id)node { return nil; }
+- (id)init { return nil; }
+- (id)initWithNode:(id)node { return nil; }
 @end
 
 __attribute__((visibility("default"))) @interface QTMediaKeys : NSObject
 @end
 @implementation QTMediaKeys
++ (id)mediaKeys { return nil; }
+- (id)init { return nil; }
++ (BOOL)boolForType:(NSString *)type defaultValue:(BOOL)value { return NO; }
 @end
 
-__attribute__((visibility("default"))) @interface QTMoviePlaybackController : NSObject
+__attribute__((visibility("default"))) @interface QTMoviePlaybackController : NSObject <NSUserInterfaceValidations, NSCoding>
 @end
 @implementation QTMoviePlaybackController
+- (id)init { return nil; }
+- (id)initWithCoder:(NSCoder *)coder { return nil; }
+- (void)encodeWithCoder:(NSCoder *)coder {}
+- (BOOL)validateUserInterfaceItem:(id<NSValidatedUserInterfaceItem>)item { return NO; }
 @end
 
 __attribute__((visibility("default"))) @interface QTMovieUndoOperation : NSObject
 @end
 @implementation QTMovieUndoOperation
+- (id)init { return nil; }
+- (id)initWithMovieView:(QTMovieView *)view selector:(SEL)selector operation:(UInt32)operation { return nil; }
 @end
 
 __attribute__((visibility("default"))) @interface QTMovieVideoProviderQuartzComposerOnly : NSObject
 @end
 @implementation QTMovieVideoProviderQuartzComposerOnly
+- (id)init { return nil; }
 @end
 
 __attribute__((visibility("default"))) @interface QTMutableExportOptions : QTExportOptions
 @end
 @implementation QTMutableExportOptions
-@end
-
-__attribute__((visibility("default"))) @interface QTMutableMetadataItem : QTMetadataItem
-@end
-@implementation QTMutableMetadataItem
++ (NSString *)_qtrainforestPortNameFromQTTrackType:(NSString *)type { return nil; }
++ (UInt32)_qtrainforestTrackTypeFromQTTrackType:(NSString *)type { return 0; }
+- (id)init { return nil; }
 @end
 
 __attribute__((visibility("default"))) @interface QTNode : NSObject
 @end
 @implementation QTNode
++ (id)nodeWithProxy:(int)proxy { return nil; }
+- (id)init { return nil; }
+- (id)initWithProxy:(int)proxy { return nil; }
 @end
 
 __attribute__((visibility("default"))) @interface QTNodeEnumerator : NSEnumerator
 @end
 @implementation QTNodeEnumerator
++ (id)nodeEnumeratorWithMovie:(QTMovie *)movie { return nil; }
+- (id)init { return nil; }
+- (id)initWithMovie:(QTMovie *)movie { return nil; }
 @end
 
 __attribute__((visibility("default"))) @interface QTPixelBufferConverter : NSObject
 @end
 @implementation QTPixelBufferConverter
+- (id)init { return nil; }
 @end
 
 __attribute__((visibility("default"))) @interface QTStream : NSObject
 @end
 @implementation QTStream
++ (id)streamWithProxy:(int)proxy { return nil; }
+- (id)init { return nil; }
+- (id)initWithProxy:(int)proxy { return nil; }
 @end
 
 __attribute__((visibility("default"))) @interface QTUtilities : NSObject
 @end
 @implementation QTUtilities
++ (id)qtUtilities { return nil; }
+- (id)init { return nil; }
 @end
 
 __attribute__((visibility("default"))) @interface QTVideoCompressionOptions : QTCompressionOptions {
@@ -803,4 +770,13 @@ __attribute__((visibility("default"))) @interface QTVideoCompressionOptions : QT
 }
 @end
 @implementation QTVideoCompressionOptions
++ (id)compressionOptionsWithDescription:(NSDictionary *)description { return nil; }
+- (id)init { return nil; }
+- (id)initWithCodecType:(UInt32)codec sizeMode:(NSInteger)mode width:(NSInteger)width height:(NSInteger)height vtCompressionProperties:(NSDictionary *)properties { return nil; }
+@end
+
+// The class of a metadata item's mutable copies. It has nothing of its own.
+__attribute__((visibility("default"))) @interface QTMutableMetadataItem : QTMetadataItem
+@end
+@implementation QTMutableMetadataItem
 @end
