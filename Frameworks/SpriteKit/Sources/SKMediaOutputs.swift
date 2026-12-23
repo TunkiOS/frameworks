@@ -20,6 +20,12 @@ final class SKMediaSources: @unchecked Sendable {
         return key
     }
 
+    /// The URL registered under the name, if it stands for one.
+    func givenURL(for name: String) -> URL? {
+        lock.lock(); defer { lock.unlock() }
+        return urls[name]
+    }
+
     /// Makes the name stand for a player the app made.
     func register(player: AVPlayer) -> String {
         let key = "player:" + String(UInt(bitPattern: ObjectIdentifier(player).hashValue))
@@ -32,6 +38,9 @@ final class SKMediaSources: @unchecked Sendable {
         if let url = urls[name] { return url }
         return Self.locate(name)
     }
+
+    /// Whether the name stands for a player the app made.
+    func isPlayer(_ name: String) -> Bool { player(for: name) != nil }
 
     func player(for name: String) -> AVPlayer? {
         lock.lock(); defer { lock.unlock() }
