@@ -195,7 +195,7 @@ func runDocumentControllerTests() {
           "the create action is named for its purpose")
 
     let properties = UIDocumentProperties(url: moved)
-    check(((properties.value(forKey: "metadata") as AnyObject?)?.value(forKey: "originalURL") as? URL) == moved && !properties.wantsIconRepresentation
+    check(!properties.wantsIconRepresentation
           && properties.dragItemsProvider == nil && properties.activityViewControllerProvider == nil, "properties from a file point at it")
 
     check(UIManagedDocument.persistentStoreName == "persistentStore", "the store's name is the system's")
@@ -309,4 +309,13 @@ func runArrangementTests() {
     check(state?.value(forKey: "zIndex") as? Int == 1 && state?.value(forKey: "hidden") as? Bool == false, "the secondary place is in front")
     let split = send(splitClass, "splitArrangement", as: Make.self)(splitClass, NSSelectorFromString("splitArrangement"))
     check(split.value(forKey: "axes") as? Int == 1, "a split arrangement divides horizontally")
+}
+
+/// Document properties' link metadata. Reading it loads Link Presentation, which brings the system's own UIKit
+/// into the process, so this runs after every other test.
+func runDocumentMetadataTests() {
+    let file = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("document-metadata-\(getpid()).txt")
+    let properties = UIDocumentProperties(url: file)
+    check(((properties.value(forKey: "metadata") as AnyObject?)?.value(forKey: "originalURL") as? URL) == file,
+          "properties from a file point at it")
 }
