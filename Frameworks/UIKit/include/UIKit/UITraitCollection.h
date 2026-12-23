@@ -174,6 +174,10 @@ NS_REFINED_FOR_SWIFT
 @interface UITraitSystemPrefersReducedResourceUsage : NSObject <UINSIntegerTraitDefinition>
 @end
 
+// Declared in UITabAccessory.h and UISystemPickers.h, which import this header.
+typedef NS_ENUM(NSInteger, UITabAccessoryEnvironment);
+typedef NS_ENUM(NSInteger, UISplitViewControllerLayoutEnvironment);
+
 /// Trait values that can be changed, as a block building a collection sees
 /// them, or as the overrides of an environment.
 NS_SWIFT_UI_ACTOR
@@ -208,6 +212,8 @@ NS_REFINED_FOR_SWIFT
 @property (nonatomic) UIListEnvironment listEnvironment API_AVAILABLE(ios(18.0), macCatalyst(18.0));
 @property (nonatomic) BOOL resolvesNaturalAlignmentWithBaseWritingDirection API_AVAILABLE(ios(26.0), macCatalyst(26.0));
 @property (nonatomic) BOOL systemPrefersReducedResourceUsage API_AVAILABLE(ios(27.0), macCatalyst(27.0));
+@property (nonatomic) UITabAccessoryEnvironment tabAccessoryEnvironment API_AVAILABLE(ios(26.0), macCatalyst(26.0)) API_UNAVAILABLE(visionos, tvos, watchos);
+@property (nonatomic) UISplitViewControllerLayoutEnvironment splitViewControllerLayoutEnvironment API_AVAILABLE(ios(26.0), macCatalyst(26.0), tvos(26.0), visionos(26.0)) API_UNAVAILABLE(watchos);
 @end
 
 /// The block that sets the values of a new trait collection.

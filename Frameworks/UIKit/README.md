@@ -833,8 +833,12 @@ The stub policy:
   definition of the last).
 - A member the SDK declares again on a subclass gets no stub when a
   hand-written superclass declares it, so the subclass inherits the behavior
-  (a `UISearchBar`'s `tintColor`, a `UILabel`'s `userInteractionEnabled`,
-  the initializers of `UIPasteControl` and the controllers).
+  (the initializers of `UIPasteControl`). The hand-written headers declare
+  the others again themselves: the archive initializers of collection and
+  table views, cells and header-footer views, the table view controller's
+  nib initializer, a `UILabel`'s `userInteractionEnabled`, a `UISearchBar`'s
+  `tintColor` and `inputAssistantItem` (the field's, as on Mac Catalyst
+  27.0), and the typed `delegate` of the image picker and video editor.
 - `NSCoding` is adopted that way too, so archives are not read: a Swift
   subclass of `UIView` or `UIViewController` that has its own initializers must
   provide `init(coder:)`, as with the system's UIKit.
@@ -852,10 +856,16 @@ Core Image's `CIColor` and `CIImage` initializers that take UIKit objects, and
 frameworks' public headers (`CIColor+UIKitAdditions.h` and the others of that
 name); the image initializer ignores the image's orientation and scale.
 
-Against the SDK's declarations (`Scripts/abi-inventory`), what is left:
+Against the SDK's declarations (`Scripts/abi-inventory`, Mac Catalyst arm64),
+what is left is 23 missing declarations, 15 declared differently and 62
+missing symbols, all listed here:
 
-- Swift API: 203 declarations missing or declared differently on Mac Catalyst
-  (see "Swift API" below), against 2,443 before the overlay.
+- Missing symbols: the 58 initializing entry points no compiler emits (see
+  "Swift API"), the two constants below, and `NSUIViewToolbarItem`'s class
+  and metaclass.
+- `UIDictationPhrase`'s two instance variables, which the SDK's header
+  declares `@private` and the library does not export, so no program can
+  reach them.
 - Missing data: `UIPasteboardOptionConcealed` and
   `UIWindowSceneSessionRoleCameraCaptureAccessory`. The SDK introduces both in
   iOS 27.3, no installed runtime exports them, and their values cannot be
@@ -920,9 +930,7 @@ What is not written, and what each waits on:
 - **Archives.** `UIViewController`'s coding, so tab bar controllers are not
   archived either; image configurations do not archive their traits.
 - **Not yet written.** Appearance proxies of bar items (no class has
-  `UIAppearance` proxies yet), and the `tabAccessoryEnvironment` and
-  `splitViewControllerLayoutEnvironment` setters of the Objective-C
-  `UIMutableTraits` protocol (Swift has them through the trait subscript).
+  `UIAppearance` proxies yet).
 - **Text.** Touch and pointer editing gestures, drag and drop and data
   detection in text fields and views, typing into a search bar, TextKit
   typesetters, attachment views, vertical layout, hyphenation and text block

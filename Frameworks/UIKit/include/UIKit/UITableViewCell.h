@@ -108,6 +108,8 @@ API_AVAILABLE(ios(2.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 
 /// Makes a cell of a style, 320 by 44 points, to be reused under an identifier.
 - (instancetype)initWithStyle:(UITableViewCellStyle)style reuseIdentifier:(nullable NSString *)reuseIdentifier NS_DESIGNATED_INITIALIZER API_AVAILABLE(ios(3.0));
+/// Reads a cell from an archive.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 
 /// The view the cell's content goes in; it fills the cell, less the accessory.
 @property (nonatomic, readonly, strong) UIView *contentView;

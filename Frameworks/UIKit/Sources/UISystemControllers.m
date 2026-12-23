@@ -13,6 +13,9 @@
     BOOL _showsControls;
 }
 
+// The navigation controller keeps the delegate.
+@dynamic delegate;
+
 @synthesize mediaTypes = _mediaTypes, allowsEditing = _allowsEditing, imageExportPreset = _imageExportPreset,
     videoMaximumDuration = _videoMaximumDuration, videoQuality = _videoQuality, videoExportPreset = _videoExportPreset,
     cameraOverlayView = _cameraOverlayView, cameraViewTransform = _cameraViewTransform,
@@ -93,6 +96,9 @@
 @end
 
 @implementation UIVideoEditorController
+
+// The navigation controller keeps the delegate.
+@dynamic delegate;
 
 @synthesize videoPath = _videoPath, videoMaximumDuration = _videoMaximumDuration, videoQuality = _videoQuality;
 

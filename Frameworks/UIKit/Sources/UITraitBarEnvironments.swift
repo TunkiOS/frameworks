@@ -35,7 +35,7 @@ extension __UITraitNavigationTitleAlignment {
     @objc class var defaultValue: Int { integerDefault("NavigationTitleAlignment") }
 }
 
-private enum BarTraitID {
+enum BarTraitID {
     static let tabAccessory = "UITraitTabAccessoryEnvironment"
     static let splitLayout = "UITraitSplitViewControllerLayoutEnvironment"
     static let titleAlignment = "UITraitNavigationTitleAlignment"

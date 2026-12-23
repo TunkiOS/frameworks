@@ -23,7 +23,8 @@ extension UIWindowScene.Geometry {
         self.space = space
     }
 
-    #if targetEnvironment(macCatalyst)
+    // The header makes it unavailable only on devices, so a macOS build needs it as well.
+    #if targetEnvironment(macCatalyst) || os(macOS)
     @objc var systemFrame: CGRect { frame }
     #endif
     @available(iOS 26.0, macCatalyst 26.0, *)

@@ -422,6 +422,14 @@ class TraitEditor: NSObject, __UIMutableTraits {
     var systemPrefersReducedResourceUsage: Bool {
         get { collection.__systemPrefersReducedResourceUsage } set { set(TraitID.reducedResources, .integer(newValue ? 1 : 0)) }
     }
+    @available(iOS 26.0, macCatalyst 26.0, *)
+    var tabAccessoryEnvironment: UITabAccessory.Environment {
+        get { collection.tabAccessoryEnvironment } set { set(BarTraitID.tabAccessory, .integer(newValue.rawValue)) }
+    }
+    @available(iOS 26.0, macCatalyst 26.0, *)
+    var splitViewControllerLayoutEnvironment: UISplitViewController.LayoutEnvironment {
+        get { collection.splitViewControllerLayoutEnvironment } set { set(BarTraitID.splitLayout, .integer(newValue.rawValue)) }
+    }
 }
 
 /// An environment's trait overrides, which can also be removed.

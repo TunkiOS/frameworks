@@ -16,6 +16,20 @@ struct SearchIconKey: Hashable {
 extension UISearchBar {
     /// The field the text is kept and edited in.
     @nonobjc final let searchField = UISearchTextField(frame: .zero)
+
+    /// The bar's tint. The field takes it too, as on Mac Catalyst 27.0, where the field is a subview;
+    /// here the bar draws the field itself, so the tint is passed on.
+    @objc public override var tintColor: UIColor! {
+        get { super.tintColor }
+        set {
+            super.tintColor = newValue
+            searchField.tintColor = newValue
+        }
+    }
+
+    /// The search field's assistant item, as observed on Mac Catalyst 27.0: the bar and its field
+    /// share one.
+    @objc public override var inputAssistantItem: UITextInputAssistantItem { searchField.inputAssistantItem }
     @nonobjc final var lookToDictate = false
     @nonobjc final var translucentValue = true
     @nonobjc final var enabledValue = true
