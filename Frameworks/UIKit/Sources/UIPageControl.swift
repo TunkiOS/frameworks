@@ -6,9 +6,16 @@ import CoreGraphics
 extension UIPageControl {
     @nonobjc final let pageRecord = PageControlRecord()
 
-    /// Reading from an archive is not written yet; this stops the program with a message.
+    /// Reads the PageControl's values from an archive, on top of the view's own.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        fatalError("UIKit: UIPageControl initWithCoder: is declared but has no implementation yet")
+        super.init(coder: coder)
+        decodePageControl(from: coder)
+    }
+
+    /// Writes the PageControl's values after the view's own.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        encodePageControl(to: coder)
     }
 
     /// Makes a page control with no pages and an empty frame.
@@ -43,7 +50,10 @@ extension UIPageControl {
     @objc var currentPage: Int {
         get { pageRecord.row.current }
         set {
-            pageRecord.row.current = pageRecord.row.clamped(newValue)
+            let page = pageRecord.row.clamped(newValue)
+            guard page != pageRecord.row.current else { return }
+            pageRecord.row.current = page
+            pageRecord.progress?.pageDidChange(to: page)
             setNeedsDisplay()
         }
     }
@@ -59,10 +69,21 @@ extension UIPageControl {
         }
     }
 
-    /// Kept, not shown.
+    /// The progress of the current page, drawn as a capsule that fills; a progress given to another
+    /// page control leaves this one.
     @objc var progress: UIPageControlProgress? {
         get { pageRecord.progress }
-        set { pageRecord.progress = newValue }
+        set {
+            guard newValue !== pageRecord.progress else { return }
+            pageRecord.progress?.attach(to: nil)
+            if let newValue, let other = newValue.progressRecord.pageControl, other !== self {
+                other.pageRecord.progress = nil
+                other.setNeedsDisplay()
+            }
+            pageRecord.progress = newValue
+            newValue?.attach(to: self)
+            setNeedsDisplay()
+        }
     }
 
     /// The other pages' dot color.
@@ -77,10 +98,10 @@ extension UIPageControl {
         set { pageRecord.currentTint = newValue; setNeedsDisplay() }
     }
 
-    /// The background behind the dots; kept, as no background is drawn.
+    /// The background behind the dots: always for prominent, while touched for automatic, never for minimal.
     @objc var backgroundStyle: UIPageControl.BackgroundStyle {
         get { pageRecord.backgroundStyle }
-        set { pageRecord.backgroundStyle = newValue }
+        set { pageRecord.backgroundStyle = newValue; setNeedsDisplay() }
     }
 
     /// The order of the dots; natural is left to right.
@@ -169,29 +190,58 @@ extension UIPageControl {
         guard self.point(inside: point, with: event) else { return }
         let page = pageRecord.row.page(afterTapAt: point, in: bounds)
         guard page != pageRecord.row.current else { return }
-        pageRecord.row.current = page
+        currentPage = page
         pageRecord.interactionState = .discrete
-        setNeedsDisplay()
         sendActions(for: .valueChanged)
     }
 
-    /// The dots, the current one in its own color.
+    /// A timer progress runs only while the control is in a window.
+    @objc public override func didMoveToWindow() {
+        super.didMoveToWindow()
+        pageRecord.progress?.attachmentDidChange()
+    }
+
+    /// The background when the style shows one, then the dots, the current one in its own color, or
+    /// as a capsule filled to the progress when there is one.
     @objc(drawRect:) public override func draw(_ rect: CGRect) {
         guard let ctx = UIGraphicsGetCurrentContext() else { return }
         let row = pageRecord.row
+        guard row.pages > 0 else { return }
+        if PageIndicators.showsBackground(style: backgroundStyle.rawValue, interacting: isHighlighted || isTracking) {
+            let back = row.backgroundRect(in: bounds)
+            ControlDrawing.fill(back, radius: min(back.width, back.height) / 2, color: PageControlRecord.backgroundColor, in: ctx)
+        }
         let side = PageIndicators.dotDiameter
+        let current = ControlDrawing.dimmed(currentPageIndicatorTintColor ?? PageControlRecord.currentColor, enabled: isEnabled)
+        let other = ControlDrawing.dimmed(pageIndicatorTintColor ?? PageControlRecord.otherColor, enabled: isEnabled)
         for page in 0..<row.pages {
+            if page == row.current, let progress = pageRecord.progress {
+                let capsule = row.progressIndicatorRect(ofPage: page, in: bounds)
+                ControlDrawing.fill(capsule, radius: side / 2, color: other, in: ctx)
+                ControlDrawing.fill(row.filledPart(of: capsule, progress: progress.currentProgress), radius: side / 2, color: current, in: ctx)
+                continue
+            }
             let center = row.center(ofPage: page, in: bounds)
-            let color = page == row.current
-                ? (currentPageIndicatorTintColor ?? PageControlRecord.currentColor)
-                : (pageIndicatorTintColor ?? PageControlRecord.otherColor)
             let dot = CGRect(x: center.x - side / 2, y: center.y - side / 2, width: side, height: side)
-            ControlDrawing.fillCircle(dot, color: ControlDrawing.dimmed(color, enabled: isEnabled), in: ctx)
+            if let image = indicatorImageToDraw(forPage: page) {
+                let size = image.size
+                image.draw(in: CGRect(x: center.x - size.width / 2, y: center.y - size.height / 2, width: size.width, height: size.height))
+            } else {
+                ControlDrawing.fillCircle(dot, color: page == row.current ? current : other, in: ctx)
+            }
         }
     }
 }
 
 extension UIPageControl {
+    /// The image a page's dot is drawn with: its own for its state, or the preferred one.
+    @nonobjc func indicatorImageToDraw(forPage page: Int) -> UIImage? {
+        if page == pageRecord.row.current {
+            return pageRecord.currentImages[page] ?? pageRecord.preferredCurrentImage ?? pageRecord.images[page] ?? pageRecord.preferredImage
+        }
+        return pageRecord.images[page] ?? pageRecord.preferredImage
+    }
+
     /// Hides the control when it asks to be hidden with at most one page, and shows it otherwise.
     @nonobjc func updateHiddenForSinglePage() {
         guard pageRecord.hidesForSinglePage else { return }
@@ -214,6 +264,8 @@ final class PageControlRecord {
     static var currentColor: UIColor { UIColor.white }
     /// The dot color of the other pages when none is set.
     static var otherColor: UIColor { UIColor.white.withAlphaComponent(0.3) }
+    /// The color of the capsule behind the dots.
+    static var backgroundColor: UIColor { UIColor.black.withAlphaComponent(0.2) }
 
     var row = PageIndicators()
     var hidesForSinglePage = false
