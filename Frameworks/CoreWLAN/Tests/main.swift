@@ -98,6 +98,14 @@ let everything = try! wifi.scanForNetworks(withName: nil)
 check(everything.count == 4, "scan finds every network")
 check(mockScanCount() == 1, "one platform scan")
 let home = try! wifi.scanForNetworks(withName: "HomeNet")
+do {
+    // No header declares it.
+    let scanRecord = NSSelectorFromString("scanRecord")
+    let record = home.first?.perform(scanRecord)?.takeUnretainedValue() as? NSDictionary
+    check(record?["SSID_STR"] as? String == "HomeNet" && record?["SSID"] as? Data == Data("HomeNet".utf8), "the record's name")
+    check(record?["CHANNEL"] as? Int == home.first?.wlanChannel?.channelNumber && record?["RSSI"] as? Int == home.first?.rssiValue, "the record's numbers")
+    check(CWNetwork().perform(scanRecord) == nil, "a network that no scan found has no record")
+}
 check(home.count == 2 && home.allSatisfy { $0.ssid == "HomeNet" }, "scan filters by name")
 let bySSID = try! wifi.scanForNetworks(withSSID: Data("CafeOpen".utf8))
 check(bySSID.count == 1, "scan by SSID bytes")
