@@ -1,4 +1,8 @@
+#if targetEnvironment(macCatalyst)
+import UIKit
+#else
 import AppKit
+#endif
 import CoreLocation
 import MapKit
 
@@ -121,15 +125,6 @@ func testDistances() {
     check(formatter.string(for: 5000) == "5 km", "formatter")
 }
 
-func picture(_ size: Int, _ draw: (CGContext) -> Void) -> NSBitmapImageRep {
-    let bitmap = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: size, pixelsHigh: size, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
-    let context = NSGraphicsContext(bitmapImageRep: bitmap)!
-    context.cgContext.translateBy(x: 0, y: CGFloat(size))
-    context.cgContext.scaleBy(x: 1, y: -1)
-    draw(context.cgContext)
-    return bitmap
-}
-
 func testRenderers() {
     let points = [MKMapPoint(x: 1000, y: 2000), MKMapPoint(x: 1100, y: 2000), MKMapPoint(x: 1100, y: 2100), MKMapPoint(x: 1000, y: 2100)]
     let polygon = MKPolygon(points: points, count: 4), renderer = MKPolygonRenderer(polygon: polygon)
@@ -138,13 +133,13 @@ func testRenderers() {
     check(renderer.path.boundingBox == CGRect(x: 0, y: 0, width: 100, height: 100), "path")
     renderer.fillColor = .red
     let filled = picture(100) { renderer.draw(polygon.boundingMapRect, zoomScale: 1, in: $0) }
-    check(filled.colorAt(x: 50, y: 50)!.redComponent > 0.9 && filled.colorAt(x: 50, y: 50)!.alphaComponent == 1, "fill")
+    check(filled.colorAt(x: 50, y: 50).red > 0.9 && filled.colorAt(x: 50, y: 50).alpha == 1, "fill")
     let line = MKPolyline(points: [MKMapPoint(x: 1000, y: 2000), MKMapPoint(x: 1100, y: 2100)], count: 2), stroke = MKPolylineRenderer(polyline: line)
     stroke.fillColor = .red
     let nothing = picture(100) { stroke.draw(line.boundingMapRect, zoomScale: 1, in: $0) }
-    check(nothing.colorAt(x: 50, y: 50)!.alphaComponent == 0, "no stroke")
+    check(nothing.colorAt(x: 50, y: 50).alpha == 0, "no stroke")
     stroke.strokeColor = .blue
-    func width(_ image: NSBitmapImageRep) -> Int { (0..<100).filter { image.colorAt(x: $0, y: 50)!.alphaComponent > 0.5 }.count }
+    func width(_ image: Bitmap) -> Int { (0..<100).filter { image.colorAt(x: $0, y: 50).alpha > 0.5 }.count }
     check((28...31).contains(width(picture(100) { stroke.draw(line.boundingMapRect, zoomScale: 1, in: $0) })), "line widths")
     stroke.lineWidth = 5
     check((6...8).contains(width(picture(100) { stroke.draw(line.boundingMapRect, zoomScale: 1, in: $0) })), "width")
@@ -155,17 +150,21 @@ func testRenderers() {
     gradient.__setColors([.red, .blue], atLocations: [0, 1])
     gradient.lineWidth = 9
     let colored = picture(100) { gradient.draw(line.boundingMapRect, zoomScale: 1, in: $0) }
-    check(colored.colorAt(x: 10, y: 10)!.redComponent > 0.6 && colored.colorAt(x: 90, y: 90)!.blueComponent > 0.6, "gradient")
+    check(colored.colorAt(x: 10, y: 10).red > 0.6 && colored.colorAt(x: 90, y: 90).blue > 0.6, "gradient")
 }
 
 final class SquareTiles: MKTileOverlay {
     var asked: [MKTileOverlayPath] = []
     override func loadTile(at path: MKTileOverlayPath, result: @escaping (Data?, (any Error)?) -> Void) {
         asked.append(path)
-        let image = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 4, pixelsHigh: 4, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
         // The top half is green.
-        for x in 0..<4 { for y in 0..<4 { image.setColor(y < 2 ? NSColor(deviceRed: 0, green: 1, blue: 0, alpha: 1) : NSColor(deviceRed: 1, green: 0, blue: 0, alpha: 1), atX: x, y: y) } }
-        result(image.representation(using: .png, properties: [:]), nil)
+        let image = picture(4) {
+            $0.setFillColor(red: 1, green: 0, blue: 0, alpha: 1)
+            $0.fill(CGRect(x: 0, y: 0, width: 4, height: 4))
+            $0.setFillColor(red: 0, green: 1, blue: 0, alpha: 1)
+            $0.fill(CGRect(x: 0, y: 0, width: 4, height: 2))
+        }
+        result(image.png, nil)
     }
 }
 
@@ -184,7 +183,7 @@ func testTilePictures() {
         $0.scaleBy(x: scale, y: scale)
         renderer.draw(.world, zoomScale: scale, in: $0)
     }
-    check(image.colorAt(x: 128, y: 40)!.greenComponent > 0.8 && image.colorAt(x: 128, y: 220)!.redComponent > 0.8, "upright")
+    check(image.colorAt(x: 128, y: 40).green > 0.8 && image.colorAt(x: 128, y: 220).red > 0.8, "upright")
 }
 
 @MainActor final class Watcher: NSObject, @preconcurrency MKMapViewDelegate {
@@ -202,25 +201,25 @@ func testTilePictures() {
 }
 
 @MainActor func testMap() {
-    let map = MKMapView(frame: NSRect(x: 0, y: 0, width: 400, height: 300)), watcher = Watcher()
-    check(near(map.region.span.latitudeDelta, 50, 1e-3) && near(map.centerCoordinate.longitude, -100.562017) && map.isFlipped && map.isZoomEnabled && map.isPitchEnabled && !map.showsCompass && !map.showsScale && map.showsBuildings, "defaults")
+    let map = MKMapView(frame: CGRect(x: 0, y: 0, width: 400, height: 300)), watcher = Watcher()
+    check(near(map.region.span.latitudeDelta, 50, 1e-3) && near(map.centerCoordinate.longitude, -100.562017) && map.isZoomEnabled && map.isPitchEnabled && !map.showsCompass && !map.showsScale && map.showsBuildings, "defaults")
     check(map.annotations.isEmpty && map.selectedAnnotations.isEmpty && map.mapType == .standard && map.cameraZoomRange.minCenterCoordinateDistance == -1 && map.cameraBoundary?.mapRect.width == MKMapSize.world.width, "defaults")
     map.delegate = watcher
     map.region = area(37, -122, 1, 1)
     check(watcher.take() == ["will", "visible", "did"] && near(map.region.span.latitudeDelta, 1) && near(map.region.span.longitudeDelta, 1.669523) && near(map.camera.centerCoordinateDistance, 207083, 5), "region")
     map.region = map.region
     check(watcher.take().isEmpty, "the same region")
-    let padded = map.mapRectThatFits(MKMapRect(x: 1e8, y: 1e8, width: 1e6, height: 1e6), edgePadding: NSEdgeInsets(top: 10, left: 20, bottom: 30, right: 40))
+    let padded = map.mapRectThatFits(MKMapRect(x: 1e8, y: 1e8, width: 1e6, height: 1e6), edgePadding: EdgeInsets(top: 10, left: 20, bottom: 30, right: 40))
     check(near(padded.minX, 99769230.8, 0.1) && near(padded.minY, 99961538.5, 0.1) && near(map.mapRectThatFits(MKMapRect(x: 1e8, y: 1e8, width: 1e6, height: 1e6)).minX, 99833333.3, 0.1), "fitting")
-    map.setVisibleMapRect(MKMapRect(x: 1e8, y: 1e8, width: 1e6, height: 1e6), edgePadding: NSEdgeInsets(top: 10, left: 20, bottom: 30, right: 40), animated: false)
+    map.setVisibleMapRect(MKMapRect(x: 1e8, y: 1e8, width: 1e6, height: 1e6), edgePadding: EdgeInsets(top: 10, left: 20, bottom: 30, right: 40), animated: false)
     map.centerCoordinate = place(10, 20)
     check(near(map.region.span.latitudeDelta, 1.170659, 1e-5) && near(map.convert(place(10, 20), toPointTo: map).x, 200, 1e-3) && near(map.convert(CGPoint(x: 0, y: 0), toCoordinateFrom: map).latitude, 10.584802, 1e-5), "conversions")
     let box = map.convert(area(10, 20, 0.1, 0.1), toRectTo: map)
     check(near(box.midX, 200, 1e-2) && near(map.convert(box, toRegionFrom: map).span.longitudeDelta, 0.1, 1e-5), "rectangles")
     map.camera = MKMapCamera(lookingAtCenter: place(0, 0), fromDistance: 100_000, pitch: 0, heading: 0)
-    map.setFrameSize(NSSize(width: 800, height: 300))
+    map.frame.size.width = 800
     check(near(map.region.span.longitudeDelta, 1.292417, 1e-5) && near(map.camera.centerCoordinateDistance, 100_000, 1), "size")
-    map.setFrameSize(NSSize(width: 400, height: 300))
+    map.frame.size.width = 400
     map.mapType = .hybrid
     check(map.preferredConfiguration is MKHybridMapConfiguration, "type")
     map.preferredConfiguration = MKStandardMapConfiguration(emphasisStyle: .muted)
@@ -229,7 +228,7 @@ func testTilePictures() {
 }
 
 @MainActor func testAnnotations() {
-    let map = MKMapView(frame: NSRect(x: 0, y: 0, width: 400, height: 300)), watcher = Watcher()
+    let map = MKMapView(frame: CGRect(x: 0, y: 0, width: 400, height: 300)), watcher = Watcher()
     map.region = area(0, 0, 10, 10)
     map.delegate = watcher
     let a = MKPointAnnotation(coordinate: place(1, 1), title: "a", subtitle: nil), b = MKPointAnnotation(coordinate: place(80, 1), title: "b", subtitle: nil)
@@ -255,20 +254,20 @@ func testTilePictures() {
 @MainActor func testAnnotationViews() {
     let view = MKAnnotationView(annotation: MKPointAnnotation(), reuseIdentifier: nil)
     check(view.frame.size == .zero && view.isEnabled && !view.canShowCallout && view.displayPriority == .required && view.zPriority == .defaultUnselected && view.collisionMode == .rectangle, "view")
-    view.image = NSImage(size: NSSize(width: 20, height: 30))
-    check(view.frame.size == NSSize(width: 20, height: 30), "image")
+    view.image = blankImage(CGSize(width: 20, height: 30))
+    check(view.frame.size == CGSize(width: 20, height: 30), "image")
     let pin = MKPinAnnotationView(annotation: nil, reuseIdentifier: nil)
-    check(pin.frame.size == NSSize(width: 32, height: 39) && pin.centerOffset == CGPoint(x: 8, y: -15) && pin.calloutOffset == CGPoint(x: -8, y: 0) && pin.pinTintColor == .systemRed, "pin")
+    check(pin.frame.size == CGSize(width: 32, height: 39) && pin.centerOffset == CGPoint(x: 8, y: -15) && pin.calloutOffset == CGPoint(x: -8, y: 0) && pin.pinTintColor == .systemRed, "pin")
     pin.pinTintColor = MKPinAnnotationView.purplePinColor()
     check(pin.pinColor == .purple, "pin color")
     let marker = MKMarkerAnnotationView(annotation: nil, reuseIdentifier: nil)
     check(near(marker.frame.height, 36.800338745117188) && near(marker.centerOffset.y, -18.400169372558594) && marker.displayPriority == .defaultLow && marker.glyphText == nil && marker.collisionMode == .circle, "annotation views")
     let person = MKUserLocationView(annotation: nil, reuseIdentifier: nil)
-    check(person.frame.size == NSSize(width: 42, height: 44) && person.canShowCallout && person.collisionMode == .none, "person")
+    check(person.frame.size == CGSize(width: 42, height: 44) && person.canShowCallout && person.collisionMode == .none, "person")
 }
 
 @MainActor func testOverlays() {
-    let map = MKMapView(frame: NSRect(x: 0, y: 0, width: 400, height: 300)), watcher = Watcher()
+    let map = MKMapView(frame: CGRect(x: 0, y: 0, width: 400, height: 300)), watcher = Watcher()
     map.delegate = watcher
     let lines = (0..<3).map { _ in MKPolyline(coordinates: [place(0, 0), place(1, 1)], count: 2) }
     var order: [Int] { map.overlays.map { overlay in lines.firstIndex { $0 === overlay }! } }
@@ -295,18 +294,17 @@ func testTilePictures() {
     final class Red: NSObject, MKMapViewDelegate {
         func mapView(_ mapView: MKMapView, rendererFor overlay: any MKOverlay) -> MKOverlayRenderer {
             let renderer = MKPolygonRenderer(overlay: overlay)
-            renderer.fillColor = NSColor(srgbRed: 1, green: 0, blue: 0, alpha: 1)
+            renderer.fillColor = red
             return renderer
         }
     }
-    let map = MKMapView(frame: NSRect(x: 0, y: 0, width: 200, height: 200)), delegate = Red()
+    let map = MKMapView(frame: CGRect(x: 0, y: 0, width: 200, height: 200)), delegate = Red()
     map.delegate = delegate
     map.region = area(0, 0, 10, 10)
     // The north west of the map.
     map.addOverlay(MKPolygon(coordinates: [place(0, 0), place(4, 0), place(4, -4), place(0, -4)], count: 4))
-    let image = map.bitmapImageRepForCachingDisplay(in: map.bounds)!
-    map.cacheDisplay(in: map.bounds, to: image)
-    func green(_ x: Int, _ y: Int) -> Double { image.colorAt(x: x * image.pixelsWide / 200, y: y * image.pixelsHigh / 200)!.usingColorSpace(.sRGB)!.greenComponent }
+    let image = drawing(of: map, 200)
+    func green(_ x: Int, _ y: Int) -> Double { image.colorAt(x: x, y: y).green }
     check(green(60, 60) < 0.3 && green(140, 60) > 0.8 && green(60, 140) > 0.8, "picture")
 }
 
@@ -336,7 +334,7 @@ func testRequests() {
     check(near(MKLocalPointsOfInterestRequest(center: place(37, -122), radius: 5000).region.span.latitudeDelta, 10000 / 110990.0, 1e-4), "places")
     let options = MKMapSnapshotter.Options()
     options.region = area(0, 0, 1, 1)
-    check(options.size == NSSize(width: 256, height: 256) && options.showsBuildings && near(options.region.span.latitudeDelta, 1), "snapshot")
+    check(options.size == CGSize(width: 256, height: 256) && options.showsBuildings && near(options.region.span.latitudeDelta, 1), "snapshot")
 }
 
 /// Ours: there is no service, and a picture has no map in it.
@@ -353,12 +351,11 @@ func testRequests() {
     let snapshotter = MKMapSnapshotter(options: options)
     snapshotter.start { snapshot = $0; _ = $1 }
     wait { snapshot != nil }
-    check(snapshot?.image.size == options.size && near(snapshot!.point(for: place(0, 0)).x, 128) && snapshot!.point(for: place(0.4, 0)).y > 200, "picture")
+    check(snapshot?.image.size == options.size && near(snapshot!.point(for: place(0, 0)).x, 128) && (snapshot!.point(for: place(0.4, 0)).y > 128) != isTouch, "picture")
 }
 
-let isOurs = Bundle(for: MKMapView.self).bundlePath.hasPrefix("/System") == false
+let isOurs = !Bundle(for: MKMapView.self).bundlePath.hasPrefix("/System")
 MainActor.assumeIsolated {
-    _ = NSApplication.shared
     testGeometry()
     testShapes()
     testGeoJSON()
@@ -374,6 +371,7 @@ MainActor.assumeIsolated {
     testOverlays()
     testItems()
     testRequests()
+    testPlatform()
     if isOurs {
         testTilePictures()
         testMapPicture()
