@@ -16,12 +16,15 @@ public struct EventHandlerTable<Action: Hashable, Handler> {
         public let action: Action
         /// The events the pair answers.
         public internal(set) var events: UInt
+        /// When the pair was last added, counted with the action objects.
+        let order: Int
 
-        init(target: AnyObject?, action: Action, events: UInt) {
+        init(target: AnyObject?, action: Action, events: UInt, order: Int) {
             hasNoTarget = target == nil
             weakTarget = target
             self.action = action
             self.events = events
+            self.order = order
         }
 
         /// Whether the pair names this target (nil matching a pair added with none).
@@ -38,6 +41,16 @@ public struct EventHandlerTable<Action: Hashable, Handler> {
         public let handler: Handler
         /// The events the action object answers.
         public internal(set) var events: UInt
+        /// When the action object was last added, counted with the pairs.
+        let order: Int
+    }
+
+    /// A pair or an action object.
+    public enum Entry {
+        /// A target and action pair.
+        case target(TargetEntry)
+        /// An action object.
+        case handler(HandlerEntry)
     }
 
     /// The target and action pairs, in the order they were last added.
@@ -45,8 +58,24 @@ public struct EventHandlerTable<Action: Hashable, Handler> {
     /// The action objects, in the order they were last added.
     public private(set) var handlers: [HandlerEntry] = []
 
+    private var additions = 0
+
     /// Makes an empty table.
     public init() {}
+
+    private mutating func nextOrder() -> Int {
+        additions += 1
+        return additions
+    }
+
+    /// The pairs and action objects together, in the order they were last added.
+    /// QUIRK: pairs and action objects are enumerated in one order, that of their last additions; observed on
+    /// Mac Catalyst 27.0 through enumerateEventHandlers:, pinned by SwiftOverlayGapTests.
+    public var inOrder: [Entry] {
+        var merged: [(Int, Entry)] = targets.map { ($0.order, .target($0)) }
+        merged += handlers.map { ($0.order, .handler($0)) }
+        return merged.sorted { $0.0 < $1.0 }.map(\.1)
+    }
 
     /// Adds a pair for events. A pair already there keeps its events, gains these, and moves to the end.
     /// QUIRK: adding a target and action again merges the events into one entry that then comes after the others; observed on Mac Catalyst 27.0 through enumerateEventHandlers:, pinned by runControlTests.
@@ -57,7 +86,7 @@ public struct EventHandlerTable<Action: Hashable, Handler> {
             merged |= targets[index].events
             targets.remove(at: index)
         }
-        targets.append(TargetEntry(target: target, action: action, events: merged))
+        targets.append(TargetEntry(target: target, action: action, events: merged, order: nextOrder()))
     }
 
     /// Takes events from the pairs that match: a nil target matches every target and a nil action every action. A pair left with no events goes, and so does every action object when both are nil.
@@ -81,7 +110,7 @@ public struct EventHandlerTable<Action: Hashable, Handler> {
             merged |= handlers[index].events
             handlers.remove(at: index)
         }
-        handlers.append(HandlerEntry(identifier: identifier, handler: handler, events: merged))
+        handlers.append(HandlerEntry(identifier: identifier, handler: handler, events: merged, order: nextOrder()))
     }
 
     /// Takes events from the action object with an identifier; it goes when it has none left.
