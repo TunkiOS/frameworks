@@ -1,20 +1,20 @@
 # AdSupport
 
-The public C and Objective-C interface of AdSupport for 64-bit macOS. Nothing in it has behavior yet:
-every function and method stops the program when it is called.
+[AdSupport](https://developer.apple.com/documentation/adsupport): the identifier that advertising may use.
 
-## What is here
+## Behavior
 
-- 2 headers, with the declarations the SDK fixes.
-- Placeholders for 1 class and 0 functions (`Sources/Placeholders.m`).
+Nobody allows tracking here, so the identifier is all zeros and tracking isn't enabled, as Apple's says of a person who doesn't
+allow it.
 
-## What is not
+## Not implemented
 
 - Exports that no public header declares, and any Swift interface.
 
 ## Checking
 
 ```sh
+TEST_ON_MACOS=1 Scripts/test-implemented-framework.sh AdSupport
 FRAMEWORK_TARGET=arm64-apple-macos26.0 Scripts/build-implemented-framework.sh AdSupport .build/scaffolds/AdSupport
 Scripts/check-scaffold.py AdSupport
 ```
