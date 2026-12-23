@@ -295,4 +295,11 @@
 #import <UIKit/UICornerRadius.h>
 #import <UIKit/UICornerConfiguration.h>
 #import <UIKit/NSText.h>
+#import <UIKit/UIPopoverPresentationControllerSourceItem.h>
+#import <UIKit/UIKitDefines.h>
+#import <UIKit/UINibDeclarations.h>
+#import <UIKit/UISymbolEffectCompletion.h>
+#import <UIKit/UIImagePickerController.h>
+#import <UIKit/UIPhotoSearchSuggestion.h>
+#import <UIKit/UIContextMenuSystem.h>
 #import <UIKit/UIKitDeclared.h>
