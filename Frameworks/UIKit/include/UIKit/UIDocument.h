@@ -2,6 +2,9 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+/// What a document is created for.
+typedef NSString *UIDocumentCreationIntent NS_EXTENSIBLE_STRING_ENUM NS_SWIFT_NAME(UIDocument.CreationIntent) API_AVAILABLE(ios(18.0)) API_UNAVAILABLE(tvos, watchos);
+
 /// What kind of change a document is told about.
 typedef NS_ENUM(NSInteger, UIDocumentChangeKind) {
     /// A change was made.
