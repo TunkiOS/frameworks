@@ -76,6 +76,23 @@ private final class Target {}
     #expect(table.handlers.isEmpty)
 }
 
+@Test func pairsAndActionObjectsShareOneOrder() {
+    var table = EventHandlerTable<String, Int>()
+    let t = Target()
+    table.add(target: t, action: "a", events: 64)
+    table.add(handler: 1, identifier: "x", events: 8192)
+    table.add(target: nil, action: "b", events: 1 << 17)
+    table.add(handler: 2, identifier: "y", events: 1)
+    table.add(target: t, action: "a", events: 4096)
+    let order = table.inOrder.map { entry -> String in
+        switch entry {
+        case .target(let pair): return pair.action
+        case .handler(let object): return object.identifier
+        }
+    }
+    #expect(order == ["x", "b", "y", "a"])
+}
+
 @Test func deadTargetsAreSkippedButNilTargetsKept() {
     var table = EventHandlerTable<String, Int>()
     do {
