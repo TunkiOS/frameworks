@@ -174,4 +174,14 @@
 #import <UIKit/UIDocumentControllers.h>
 #import <UIKit/UISystemPickers.h>
 #import <UIKit/UIArrangements.h>
+#import <UIKit/UIApplicationShortcutItem.h>
+#import <UIKit/UILocalNotification.h>
+#import <UIKit/UIUserNotificationSettings.h>
+#import <UIKit/UIScreenMode.h>
+#import <UIKit/UIUserActivity.h>
+#import <UIKit/UIApplicationCategory.h>
+#import <UIKit/UISceneRequests.h>
+#import <UIKit/UIWindowSceneMembers.h>
+#import <UIKit/UIWebView.h>
+#import <UIKit/UIWindowSceneActivation.h>
 #import <UIKit/UIKitDeclared.h>
