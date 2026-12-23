@@ -44,72 +44,13 @@ NS_REFINED_FOR_SWIFT @interface UIBarMinimization : NSObject <NSCopying, NSSecur
 
 @interface UIButton (UIKitDeclared) <NSCoding, UIAccessibilityContentSizeCategoryImageAdjusting, UISpringLoadedInteractionSupporting>
 @property (nonatomic) BOOL adjustsImageSizeForAccessibilityContentSizeCategory;
-@property (nonatomic, readonly) NSUInteger behavioralStyle;
-@property (nonatomic, readonly, strong) UIImageSymbolConfiguration *currentPreferredSymbolConfiguration;
-@property (assign, nonatomic, readonly, getter=isHeld) BOOL held;
-@property (assign, nonatomic, readonly, getter=isHovered) BOOL hovered;
-@property (nonatomic, readonly, strong) UIImageView *imageView;
 @property (copy, nonatomic, readwrite) void (^pointerStyleProvider)(void) NS_REFINED_FOR_SWIFT;
-@property (nonatomic) NSUInteger preferredBehavioralStyle;
 @property (nonatomic) NSInteger preferredMenuElementOrder;
 @property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
-@property (nonatomic, readonly, strong) UILabel *subtitleLabel;
-@property (nonatomic, readonly, strong) UILabel *titleLabel;
-- (id)preferredSymbolConfigurationForImageInState:(NSUInteger)a0;
-- (void)setPreferredSymbolConfiguration:(id)a0 forImageInState:(NSUInteger)a1;
 @end
 
 @interface UIButtonConfiguration (UIKitDeclared)
 @property (nonatomic, readwrite, strong) UISymbolContentTransition *symbolContentTransition;
-@end
-
-@interface UICalendarSelection : NSObject
-- (void)updateSelectableDates;
-@end
-
-@interface UICalendarSelectionMultiDate : UICalendarSelection
-@property (nonatomic, readonly, weak) id<UICalendarSelectionMultiDateDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (copy, nonatomic) NSArray *selectedDates;
-- (id)initWithDelegate:(id)a0;
-- (void)setSelectedDates:(id)a0 animated:(BOOL)a1;
-@end
-
-@interface UICalendarSelectionSingleDate : UICalendarSelection
-@property (nonatomic, readonly, weak) id<UICalendarSelectionSingleDateDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (copy, nonatomic) NSDateComponents *selectedDate;
-- (id)initWithDelegate:(id)a0;
-- (void)setSelectedDate:(id)a0 animated:(BOOL)a1;
-@end
-
-@interface UICalendarSelectionWeekOfYear : UICalendarSelection
-@property (nonatomic, readonly, weak) id<UICalendarSelectionWeekOfYearDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (copy, nonatomic) NSDateComponents *selectedWeekOfYear;
-- (id)initWithDelegate:(id)a0;
-- (void)setSelectedWeekOfYear:(id)a0 animated:(BOOL)a1;
-@end
-
-@interface UICalendarView : UIView
-@property (copy, nonatomic) NSDateInterval *availableDateRange;
-@property (copy, nonatomic) NSCalendar *calendar;
-@property (nonatomic, weak) id<UICalendarViewDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (copy, nonatomic) NSString *fontDesign;
-@property (nonatomic, strong) NSLocale *locale;
-@property (nonatomic, strong) UICalendarSelection *selectionBehavior;
-@property (nonatomic, strong) NSTimeZone *timeZone;
-@property (copy, nonatomic) NSDateComponents *visibleDateComponents;
-@property (assign, nonatomic) BOOL wantsDateDecorations;
-- (void)reloadDecorationsForDateComponents:(id)a0 animated:(BOOL)a1;
-- (void)setVisibleDateComponents:(id)a0 animated:(BOOL)a1;
-@end
-
-NS_SWIFT_NAME(UICalendarView.Decoration) @interface UICalendarViewDecoration : NSObject
-+ (id)decorationWithColor:(id)a0 size:(NSInteger)a1 NS_REFINED_FOR_SWIFT;
-+ (id)decorationWithCustomViewProvider:(void (^)(void))a0 NS_SWIFT_NAME(customView(_:));
-+ (id)decorationWithImage:(id)a0 NS_REFINED_FOR_SWIFT;
-+ (id)decorationWithImage:(id)a0 color:(id)a1 size:(NSInteger)a2 NS_REFINED_FOR_SWIFT;
-- (id)init;
-- (id)initWithCustomViewProvider:(void (^)(void))a0 NS_REFINED_FOR_SWIFT;
-- (id)initWithImage:(id)a0 color:(id)a1 size:(NSInteger)a2 NS_REFINED_FOR_SWIFT;
 @end
 
 @interface UIFeedbackGenerator : NSObject <UIInteraction>
@@ -498,4 +439,68 @@ NS_REFINED_FOR_SWIFT @interface UICollectionViewSupplementaryRegistration : NSOb
 
 @interface UIColorEffect : UIVisualEffect
 + (id)effectWithColor:(id)a0;
+@end
+
+@interface UIColorPickerViewController : UIViewController
+@property (nonatomic, weak) id<UIColorPickerViewControllerDelegate> delegate NS_SWIFT_NAME(delegate);
+@property (nonatomic) double maximumLinearExposure;
+@property (nonatomic, strong) UIColor *selectedColor;
+@property (nonatomic) BOOL supportsAlpha;
+@property (nonatomic) BOOL supportsEyedropper;
+@end
+
+@interface UIColorWell : UIControl
+@property (nonatomic) double maximumLinearExposure;
+@property (nonatomic, strong) UIColor *selectedColor;
+@property (nonatomic) BOOL supportsAlpha;
+@property (nonatomic) BOOL supportsEyedropper;
+@property (copy, nonatomic) NSString *title;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UIContentUnavailableButtonProperties : NSObject <NSCopying, NSSecureCoding>
+@property (nonatomic, getter=isEnabled) BOOL enabled;
+@property (copy, nonatomic) UIMenu *menu;
+@property (copy, nonatomic) UIAction *primaryAction;
+@property (nonatomic) NSInteger role;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UIContentUnavailableConfiguration : NSObject <NSSecureCoding, UIContentConfiguration>
+@property (nonatomic) NSInteger alignment;
+@property (copy, nonatomic) NSAttributedString *attributedText;
+@property (nonatomic) NSUInteger axesPreservingSuperviewLayoutMargins;
+@property (nonatomic, strong) UIBackgroundConfiguration *background;
+@property (nonatomic, strong) UIButtonConfiguration *button;
+@property (nonatomic, readonly) UIContentUnavailableButtonProperties *buttonProperties;
+@property (nonatomic) double buttonToSecondaryButtonPadding;
+@property (nonatomic) NSDirectionalEdgeInsets directionalLayoutMargins;
+@property (nonatomic, strong) UIImage *image;
+@property (nonatomic, readonly) UIContentUnavailableImageProperties *imageProperties;
+@property (nonatomic) double imageToTextPadding;
+@property (copy, nonatomic) NSAttributedString *secondaryAttributedText;
+@property (nonatomic, strong) UIButtonConfiguration *secondaryButton;
+@property (nonatomic, readonly) UIContentUnavailableButtonProperties *secondaryButtonProperties;
+@property (copy, nonatomic) NSString *secondaryText;
+@property (nonatomic, readonly) UIContentUnavailableTextProperties *secondaryTextProperties;
+@property (copy, nonatomic) NSString *text;
+@property (nonatomic, readonly) UIContentUnavailableTextProperties *textProperties;
+@property (nonatomic) double textToButtonPadding;
+@property (nonatomic) double textToSecondaryTextPadding;
++ (id)emptyConfiguration;
++ (id)loadingConfiguration;
++ (id)searchConfiguration;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UIContentUnavailableConfigurationState : NSObject <UIConfigurationState>
+@property (nonatomic, strong) NSString *searchText;
+@property (nonatomic, strong) UITraitCollection *traitCollection;
+- (id)initWithCoder:(NSCoder *)a0;
+- (id)initWithTraitCollection:(id)a0;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UIContentUnavailableImageProperties : NSObject <NSCopying, NSSecureCoding>
+@property (nonatomic) BOOL accessibilityIgnoresInvertColors;
+@property (nonatomic) double cornerRadius;
+@property (nonatomic) CGSize maximumSize;
+@property (copy, nonatomic) UIImageSymbolConfiguration *preferredSymbolConfiguration;
+@property (nonatomic, strong) UIColor *tintColor;
 @end
