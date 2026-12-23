@@ -37,11 +37,12 @@ if [ ! -d "$sysroot/usr/lib/swift/linux" ]; then
     exit 1
 fi
 
+# SwiftPM's own build system, whose layout of objects the link below reads.
 # Swift packages the 32-bit HIToolbox does not use, and that would need the
 # target's media, text or device libraries, are left out of the package.
 export FRAMEWORKS_WITHOUT_CORETEXT=1 FRAMEWORKS_WITHOUT_QTKIT=1 FRAMEWORKS_WITHOUT_MOBILEDEVICE=1
 mkdir -p "$out"
-set -- --package-path "$root" --scratch-path "$out/package" --swift-sdk "$triple"
+set -- --package-path "$root" --scratch-path "$out/package" --build-system native --swift-sdk "$triple"
 swiftc=swiftc
 if [ -n "${SWIFT_TOOLCHAIN:-}" ]; then
     swiftc=$SWIFT_TOOLCHAIN/bin/swiftc
