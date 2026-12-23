@@ -1299,3 +1299,31 @@ Still missing:
 - Foundation's conversions that find UIKit's scope by themselves, such as
   `NSAttributedString(_:)` without `including:`, do not see ours. Name the
   scope with `including: \.uiKit`.
+
+## Collections and tables: what changed since the lists above
+
+- Reading scroll views, tables, table cells, header and footer views,
+  collection views, reusable views and collection cells from an archive, and
+  writing them, under the keys the system uses, on top of a view's own
+  values. A scroll view keeps its content size and insets, indicator insets
+  and their adjustment, and its scrolling, bouncing, zooming and touch
+  handling flags. A table keeps its style, separator style (under the three
+  keys the system writes, reading only the newest), sizes, selection flags,
+  separator inset and colors, index colors, and header, footer and background
+  views. A cell keeps its style, identifier, content view, labels, background
+  and accessory views, accessory types, indentation, selection style,
+  separator inset and focus style. A collection view keeps its layout (a flow
+  layout when the archive has none, where the system raises), background
+  view, selection flags and prefetching. A new table bounces vertically, as
+  on the system.
+- `UITableViewFocusUpdateContext` and `UICollectionViewFocusUpdateContext`,
+  with their index paths. Focus does not move here, so nothing makes them yet.
+- `UICellAccessoryPopUpMenu`'s menu and change handler are written (the Bars
+  list above predates them), with tests of copying and secure archiving.
+
+Still missing here: the table's cell and header and footer prototypes from
+nibs, its spring loading, and a header or footer view's alignment, floating
+and title width as a table sets them; a table cell's editing style and
+content configurations in archives; a collection view's cell and
+supplementary view nibs. A table cell's `separatorInset` is returned as set;
+on Mac Catalyst 27.0 the system returns it with 8 points added to its left and right.
