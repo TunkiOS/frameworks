@@ -27,9 +27,10 @@ extension UIBarButtonItem {
     /// A plain item with nothing in it.
     @objc override init() { super.init() }
 
-    /// Reading from an archive is not written yet; this stops the program with a message.
+    /// An item read from an archive.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        fatalError("UIKit: UIBarButtonItem initWithCoder: is declared but has no implementation yet")
+        super.init(coder: coder)
+        readButtonArchive(coder)
     }
 
     /// An item showing an image.
@@ -55,6 +56,11 @@ extension UIBarButtonItem {
         self.init(title: nil, image: nil, target: target, action: action, menu: nil)
         self.systemItem = systemItem.rawValue
         if systemItem == .done || systemItem == .save { style = UIBarButtonItem.Style(rawValue: 2)! }
+        // QUIRK: spaces hide the shared background; observed on Mac Catalyst
+        // 27.0, pinned by `testBarItemArchiving`.
+        if #available(iOS 26.0, macCatalyst 26.0, *), systemItem == .fixedSpace || systemItem == .flexibleSpace {
+            hidesSharedBackground = true
+        }
     }
 
     /// An item showing a view of the program's.
@@ -315,9 +321,10 @@ extension UIBarButtonItemGroup {
         self.representativeItem = representativeItem
     }
 
-    /// Reading from an archive is not written yet; this stops the program with a message.
+    /// A group read from an archive.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        fatalError("UIKit: UIBarButtonItemGroup initWithCoder: is declared but has no implementation yet")
+        super.init()
+        readGroupArchive(coder)
     }
 
     /// A group kept in place.
@@ -374,6 +381,7 @@ extension UIBarButtonItemGroup {
 @objc @implementation
 extension __UIBarButtonItemBadge {
     @nonobjc final var text: String?
+    @nonobjc final var count: UInt?
 
     /// A dot.
     @objc override init() { super.init() }
@@ -382,6 +390,7 @@ extension __UIBarButtonItemBadge {
     @objc(badgeWithCount:) class func badgeWithCount(_ count: UInt) -> Self {
         let badge = __UIBarButtonItemBadge()
         badge.text = String(count)
+        badge.count = count
         return badge as! Self
     }
 
@@ -408,6 +417,7 @@ extension __UIBarButtonItemBadge {
     @objc(copyWithZone:) func copy(with zone: NSZone? = nil) -> Any {
         let other = __UIBarButtonItemBadge()
         other.text = text
+        other.count = count
         other.backgroundColor = backgroundColor
         other.foregroundColor = foregroundColor
         other.font = font
