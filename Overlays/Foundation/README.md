@@ -16,6 +16,18 @@ It provides:
   conversion entry points;
 - value types over reference classes: `CharacterSet`, `IndexSet`,
   `Measurement`, `Notification`, `URLRequest`;
+- `Measurement`'s format styles, written by swift-foundation's ICU unit
+  formatter: the width, the usage (ICU converts a road distance or a
+  person's height to the unit the locale prefers), the number style, and
+  temperatures with or without their scale's name. Where Apple's Foundation
+  departs from ICU (temperatures are converted but not rounded, durations
+  and angles keep their units, US pints have the metric pint's names) it
+  follows Apple's, as `Tests/MeasurementFormatStyle.swift` records from
+  macOS 27.0.1; `Scripts/test-foundation-measurement-format.sh` runs it
+  against a build or, given no directory, against the system's Foundation;
+- the number style and localized-decimal regex component of `Decimal`
+  under the C structure's name (`NSDecimal.FormatStyle`), as apps built
+  against earlier SDKs name it;
 - `NSString`'s API on Swift strings, `String`'s byte and file
   initializers, `NSScanner`, `NSFileHandle`, `NSFileManager`,
   `NSKeyedUnarchiver` and `NSSortDescriptor` members;

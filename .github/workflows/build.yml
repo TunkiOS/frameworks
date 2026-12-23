@@ -380,6 +380,10 @@ jobs:
           case $target in *-simulator) platform=iphonesimulator ;; *-macos*) platform=macosx ;; esac
           OVERLAY_PLATFORM=$platform OVERLAY_TARGET=$target Scripts/build-foundation.sh .build/swift-runtime/${{ matrix.artifact }}
 
+      - name: Test Foundation's measurement format styles
+        if: matrix.artifact == 'macos-arm64'
+        run: Scripts/test-foundation-measurement-format.sh .build/swift-runtime/${{ matrix.artifact }}
+
       - name: Pack the overlays
         run: tar -czf swift-overlays-${{ matrix.artifact }}.tar.gz -C .build/swift-runtime/${{ matrix.artifact }} .
 
