@@ -177,6 +177,41 @@ extension UISceneConfiguration {
         made.record.storyboard = record.storyboard
         return made
     }
+
+    // The system's archive keeps the role and the class names, not the name
+    // or the storyboard object; observed by archiving one on Mac Catalyst 27.
+    @objc class var supportsSecureCoding: Bool { true }
+
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
+        coder.encode(record.role.rawValue, forKey: SceneCodingKey.role)
+        coder.encode(record.sceneClass.map { NSStringFromClass($0) }, forKey: SceneCodingKey.sceneClass)
+        coder.encode(record.delegateClass.map { NSStringFromClass($0) }, forKey: SceneCodingKey.delegateClass)
+        coder.encode(record.name, forKey: SceneCodingKey.name)
+    }
+
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        let role = coder.decodeObject(of: NSString.self, forKey: SceneCodingKey.role) as String?
+        record = SceneConfigurationRecord(name: coder.decodeObject(of: NSString.self, forKey: SceneCodingKey.name) as String?,
+                                          role: UISceneSession.Role(rawValue: role ?? UISceneSession.Role.windowApplication.rawValue))
+        record.sceneClass = (coder.decodeObject(of: NSString.self, forKey: SceneCodingKey.sceneClass) as String?).flatMap(NSClassFromString)
+        record.delegateClass = (coder.decodeObject(of: NSString.self, forKey: SceneCodingKey.delegateClass) as String?).flatMap(NSClassFromString)
+        super.init()
+    }
+}
+
+/// The keys of scene archives. The configuration and condition keys are the
+/// system's; the name and the session keys are ours.
+enum SceneCodingKey {
+    static let role = "_UISceneConfigurationSessionRole"
+    static let sceneClass = "_UISceneConfigurationSceneClassName"
+    static let delegateClass = "_UISceneConfigurationDelegateClassName"
+    static let name = "UISceneConfigurationName"
+    static let canActivate = "_UISceneActivationConditionsCanActivatePredicate"
+    static let prefers = "_UISceneActivationConditionsPrefersPredicate"
+    static let sessionRole = "UISceneSessionRole"
+    static let sessionConfiguration = "UISceneSessionConfiguration"
+    static let sessionIdentifier = "UISceneSessionPersistentIdentifier"
+    static let sessionUserInfo = "UISceneSessionUserInfo"
 }
 
 /// A session's values.
@@ -184,7 +219,7 @@ final class SceneSessionRecord {
     weak var scene: UIScene?
     var role = UISceneSession.Role.windowApplication
     var configuration = UISceneConfiguration()
-    let identifier = UUID().uuidString
+    var identifier = UUID().uuidString
     var restoration: NSUserActivity?
     var userInfo: [String: Any]?
 }
@@ -214,6 +249,35 @@ extension UISceneSession {
     @objc var userInfo: [String: Any]? {
         get { record.userInfo }
         set { record.userInfo = newValue }
+    }
+
+    /// An archived session keeps its role, configuration, identifier and the
+    /// property-list values of its user info; it comes back with no scene and
+    /// no restoration activity, which is not archivable.
+    @objc class var supportsSecureCoding: Bool { true }
+
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
+        coder.encode(record.role.rawValue, forKey: SceneCodingKey.sessionRole)
+        coder.encode(record.configuration, forKey: SceneCodingKey.sessionConfiguration)
+        coder.encode(record.identifier, forKey: SceneCodingKey.sessionIdentifier)
+        if let info = record.userInfo, PropertyListSerialization.propertyList(info, isValidFor: .binary) {
+            coder.encode(info as NSDictionary, forKey: SceneCodingKey.sessionUserInfo)
+        }
+    }
+
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init()
+        if let role = coder.decodeObject(of: NSString.self, forKey: SceneCodingKey.sessionRole) as String? {
+            record.role = UISceneSession.Role(rawValue: role)
+        }
+        if let configuration = coder.decodeObject(of: UISceneConfiguration.self, forKey: SceneCodingKey.sessionConfiguration) {
+            record.configuration = configuration
+        }
+        if let identifier = coder.decodeObject(of: NSString.self, forKey: SceneCodingKey.sessionIdentifier) as String? {
+            record.identifier = identifier
+        }
+        let plist: [AnyClass] = [NSDictionary.self, NSArray.self, NSString.self, NSNumber.self, NSDate.self, NSData.self]
+        record.userInfo = coder.decodeObject(of: plist, forKey: SceneCodingKey.sessionUserInfo) as? [String: Any]
     }
 }
 
@@ -317,6 +381,35 @@ extension UISceneActivationConditions {
     @objc var prefersToActivateForTargetContentIdentifierPredicate = NSPredicate(value: false)
 
     @objc override init() { super.init() }
+
+    @objc class var supportsSecureCoding: Bool { true }
+
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
+        coder.encode(canActivateForTargetContentIdentifierPredicate, forKey: SceneCodingKey.canActivate)
+        coder.encode(prefersToActivateForTargetContentIdentifierPredicate, forKey: SceneCodingKey.prefers)
+    }
+
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init()
+        if let can = coder.decodeObject(of: NSPredicate.self, forKey: SceneCodingKey.canActivate) {
+            can.allowEvaluation()
+            canActivateForTargetContentIdentifierPredicate = can
+        }
+        if let prefers = coder.decodeObject(of: NSPredicate.self, forKey: SceneCodingKey.prefers) {
+            prefers.allowEvaluation()
+            prefersToActivateForTargetContentIdentifierPredicate = prefers
+        }
+    }
+
+    /// Conditions are equal when their predicates are; observed on Mac
+    /// Catalyst 27, where two new conditions compare equal.
+    @objc(isEqual:) public override func isEqual(_ object: Any?) -> Bool {
+        guard let other = object as? UISceneActivationConditions else { return false }
+        return other.canActivateForTargetContentIdentifierPredicate == canActivateForTargetContentIdentifierPredicate
+            && other.prefersToActivateForTargetContentIdentifierPredicate == prefersToActivateForTargetContentIdentifierPredicate
+    }
+
+    @objc public override var hash: Int { canActivateForTargetContentIdentifierPredicate.hash }
 }
 
 // MARK: - Scenes
@@ -395,12 +488,36 @@ extension UIWindowScene {
     }
     @objc var sizeRestrictions: UISceneSizeRestrictions? { nil }
 
-    /// The size and orientation are the screen's: the handler hears that
-    /// the update cannot be made.
+    /// An iPhone or iPad request turns the interface to an orientation the
+    /// scene supports among those asked for (the delegate's answer, else the
+    /// application's) and tells the delegate the geometry changed; the
+    /// handler hears when there is none. A Mac request is refused: windows
+    /// cannot be moved here.
     @objc(requestGeometryUpdateWithPreferences:errorHandler:)
     func requestGeometryUpdate(with geometryPreferences: UIWindowScene.GeometryPreferences, errorHandler: ((any Error) -> Void)?) {
-        errorHandler?(NSError(domain: "UISceneErrorDomain", code: 100,
-                              userInfo: [NSLocalizedDescriptionKey: "Geometry updates are not supported."]))
+        guard let preferences = geometryPreferences as? UIWindowScene.GeometryPreferences.iOS else {
+            errorHandler?(NSError(domain: "UISceneErrorDomain", code: 100,
+                                  userInfo: [NSLocalizedDescriptionKey: "The requested geometry update is not supported."]))
+            return
+        }
+        let application = UIApplication.shared
+        let delegate = self.delegate as? any UIWindowSceneDelegate
+        var supported = application.supportedInterfaceOrientations(for: keyWindow).rawValue
+        if #available(iOS 27.0, macCatalyst 27.0, *), let answer = delegate?.supportedInterfaceOrientations?(for: self) {
+            supported = answer.rawValue
+        }
+        switch OrientationRequest.resolve(requested: preferences.__interfaceOrientations.rawValue, supported: supported,
+                                          current: application.statusBarOrientation.rawValue) {
+        case .turn(let orientation):
+            let previous = effectiveGeometry
+            application.statusBarOrientation = UIInterfaceOrientation(rawValue: orientation) ?? .portrait
+            if #available(iOS 26.0, macCatalyst 26.0, *), previous.interfaceOrientation.rawValue != orientation {
+                delegate?.windowScene?(self, didUpdateEffectiveGeometry: previous)
+            }
+        case .denied:
+            errorHandler?(NSError(domain: "UISceneErrorDomain", code: 101,
+                                  userInfo: [NSLocalizedDescriptionKey: "None of the requested orientations are supported by the app."]))
+        }
     }
 }
 
