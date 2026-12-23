@@ -626,7 +626,8 @@ jobs:
 
   # SwiftUI.framework, with SwiftUICore, AttributeGraph and RenderBox
   # linked in (Scripts/build-swiftui.sh), with Xcode's toolchain, and the
-  # number of SwiftUI's Swift symbols it exports.
+  # number of SwiftUI's Swift symbols it exports; then _MapKit_SwiftUI, which
+  # is built in SwiftUI's package (Scripts/build-swiftui-overlay.sh).
   swiftui:
     name: SwiftUI ${{ matrix.name }}
     runs-on: xcode-27
@@ -661,10 +662,22 @@ jobs:
           nm -gU .build/swift-runtime/${{ matrix.artifact }}/SwiftUI.framework/SwiftUI | awk '{print $3}' \
             | grep -c '^_$s7SwiftUI'
 
-      - name: Pack the framework
-        run: tar -czf swiftui-${{ matrix.artifact }}.tar.gz -C .build/swift-runtime/${{ matrix.artifact }} SwiftUI.framework
+      - name: Build _MapKit_SwiftUI
+        env:
+          OVERLAY_TARGET: ${{ matrix.target }}
+          CONFIGURATION: release
+        run: Scripts/build-swiftui-overlay.sh _MapKit_SwiftUI .build/swift-runtime/${{ matrix.artifact }}
 
-      - name: Upload the framework
+      - name: Test _MapKit_SwiftUI
+        if: startsWith(matrix.target, 'arm64-apple-macos')
+        env:
+          OVERLAY_TARGET: ${{ matrix.target }}
+        run: Scripts/test-mapkit-swiftui.sh .build/swift-runtime/${{ matrix.artifact }}
+
+      - name: Pack the frameworks
+        run: tar -czf swiftui-${{ matrix.artifact }}.tar.gz -C .build/swift-runtime/${{ matrix.artifact }} SwiftUI.framework _MapKit_SwiftUI.framework
+
+      - name: Upload the frameworks
         uses: actions/upload-artifact@v4
         with:
           name: swiftui-${{ matrix.artifact }}
