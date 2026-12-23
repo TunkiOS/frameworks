@@ -47,6 +47,8 @@ API_AVAILABLE(ios(14.0), tvos(14.0)) API_UNAVAILABLE(watchos)
 @property (nonatomic) CGFloat strokeWidth;
 /// How far the outline sits outside the background.
 @property (nonatomic) CGFloat strokeOutset;
+/// A copy of the background for a state; a background's own values do not depend on the state.
+- (instancetype)updatedConfigurationForState:(id)state;
 
 @end
 
