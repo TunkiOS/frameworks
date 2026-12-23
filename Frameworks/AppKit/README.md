@@ -590,6 +590,82 @@ What the library must keep to:
 AppKit's headers import QuartzCore's, so `Scripts/build-implemented-framework.sh`
 builds the in-repo QuartzCore into the output directory first.
 
+## Platform backend
+
+`Sources/Platform.swift` puts the application on a real system through the
+platform layer of [TunkiOS/Platform](https://github.com/TunkiOS/Platform),
+whose contract is `include/TKP.h` and its extension headers. When the first
+`NSApplication` is made, AppKit opens the library that `TKP_PLATFORM_LIBRARY`
+names, or `libTunkiPlatform.dylib`, looks up `TKPGetInterface` and starts it.
+Without the library, AppKit keeps its own state as before. Only the C table is
+used, so any provider of it will do. The headers come from `$TKP_INCLUDE`, or
+from a `tunki-platform` checkout beside this repository's.
+
+Backed:
+
+- The event loop. `nextEventMatchingMask:untilDate:inMode:dequeue:` waits in
+  the platform's `pumpEvents`, through `_compatSetEventSource:`. Callbacks that
+  could start a loop of their own (closing a window, choosing a menu item,
+  opening a URL, terminating) run after the pump returns. `terminate:` ends
+  through `_compatSetTerminationHandler:`, which takes the platform windows
+  down and shuts the platform down.
+- Input as `NSEvent`s. Pointer phases and buttons become mouse-down,
+  mouse-up, drag and move events per button, with click counts and deltas.
+  Wheel and touch-pad motion becomes precise scroll events. Pinch, rotate and
+  swipe become magnify, rotate and swipe events. Keys go from HID usages to
+  virtual key codes, with their text: a key's text that arrives in a separate
+  text event is joined to the key. Modifier keys make flag changes, and caps
+  lock toggles. Text with no key goes to the first responder's `insertText`.
+  The logic is in `AppKitPrivate` (`HIDKeyMap`, `PlatformInput`).
+- Application activation, the platform's request to terminate, and opened
+  URLs and files, which go to the delegate.
+- `NSScreen`, from the monitors extension (`org.tunki.monitors`): bounds, work
+  area as the visible frame, scale, refresh rate and name, primary first, and
+  again when the displays change. The core table's displays are the fallback.
+- `NSWindow`. A window gets a platform window the first time it is shown.
+  Title, content frame, visibility, size limits, minimizing, activation of
+  the key window and closing all follow it. The platform's resizes, moves,
+  focus changes and close requests come back to it. State, limits and
+  activation need the windowing extension (`org.tunki.windowing`).
+- Drawing. The window's views are drawn into its backing bitmap, which is
+  the contents of a root `CALayer`. QuartzCore's `LayerCompositor` turns that
+  layer into BGRA frames, and the display extension's `present`
+  (`org.tunki.display`) shows them. A window is drawn again when a view
+  needs display or the platform asks for a redraw.
+- The main menu as the menu bar, and status items with their picture, tip
+  and menu, through the desktop extension (`org.tunki.desktop`). A chosen
+  item is validated and its action sent. The light or dark scheme sets
+  `AppleInterfaceStyle` in the registration domain, so a setting of the
+  person's own still wins.
+- The general pasteboard and the platform's clipboard. Text the application
+  copies goes to the clipboard, and so does the first type with a MIME type
+  when there is no text (`PlatformClipboardTypes`). Text another application
+  copied comes in when the application or a window becomes active.
+
+Not backed yet:
+
+- Display links: frames are drawn when something changed, not in step with
+  the display, and layer animations advance only when something else draws.
+  Rendering to a native surface (`presentSurface`, surface leases) is not
+  used either.
+- Layer-backed views' own layers. The compositor's tree is the window's
+  bitmap only.
+- Popups and dialogs as child windows (`setParent`, roles). Fullscreen and
+  zoom through the platform's window states. Cursors, icons and pointer lock.
+- Text composition (marked text), the caret position and the purpose of text
+  fields for input methods, and dragging in and out.
+- Mouse entered and exited events, and relative pointer motion.
+- Pasteboard types other than text coming in from the clipboard, and more
+  than one type going out.
+- Accent colour, contrast and reduced motion. Notifications, file dialogs,
+  media keys and power.
+
+`Tests/MockPlatform.c` is a platform library for the tests.
+`Scripts/test-implemented-framework.sh` builds it and names it in
+`TKP_PLATFORM_LIBRARY`. `Tests/PlatformTests.swift` checks the backend through
+it, in a copy of the test program of its own, so that the other tests start
+from an application the backend has not touched.
+
 ## Missing
 
 The `NSApp` global and the exported string constants, notification names
