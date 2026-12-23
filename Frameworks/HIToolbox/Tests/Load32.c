@@ -74,6 +74,61 @@ int main(void) {
         ReleaseMenu(menu);
         CFRelease(text);
     }
+    // A document window: shown in front, with its bounds, a port that
+    // leads back to it, a title and a property; gone once disposed.
+    Rect content = { 50, 50, 150, 250 }, bounds = { 0, 0, 0, 0 };
+    WindowRef window = NULL;
+    if (CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes, &content, &window) != noError
+        || window == NULL) {
+        printf("CreateNewWindow: no window\n");
+        failures++;
+    } else {
+        ShowWindow(window);
+        if (FrontWindow() != window || !IsWindowVisible(window)) {
+            printf("ShowWindow: the window is not in front\n");
+            failures++;
+        }
+        if (GetWindowBounds(window, kWindowContentRgn, &bounds) != noError || bounds.top != 50 || bounds.left != 50
+            || bounds.bottom != 150 || bounds.right != 250) {
+            printf("GetWindowBounds: %d %d %d %d\n", bounds.top, bounds.left, bounds.bottom, bounds.right);
+            failures++;
+        }
+        CGrafPtr port = GetWindowPort(window);
+        if (port == NULL || GetWindowFromPort(port) != window) {
+            printf("GetWindowPort: the port does not lead back to the window\n");
+            failures++;
+        }
+        SizeWindow(window, 300, 120, true);
+        GetWindowPortBounds(window, &bounds);
+        if (bounds.top != 0 || bounds.left != 0 || bounds.bottom != 120 || bounds.right != 300
+            || !IsWindowUpdatePending(window)) {
+            printf("SizeWindow: port bounds %d %d %d %d\n", bounds.top, bounds.left, bounds.bottom, bounds.right);
+            failures++;
+        }
+        BeginUpdate(window);
+        EndUpdate(window);
+        if (IsWindowUpdatePending(window)) {
+            printf("BeginUpdate: the window still needs drawing\n");
+            failures++;
+        }
+        Str255 title = { 0 };
+        SetWTitle(window, (ConstStr255Param) "\005Hello");
+        GetWTitle(window, title);
+        SInt32 stored = 42, read = 0;
+        ByteCount size = 0;
+        if (title[0] != 5 || title[1] != 'H'
+            || SetWindowProperty(window, 'test', 1, sizeof stored, &stored) != noError
+            || GetWindowProperty(window, 'test', 1, sizeof read, &size, &read) != noError || read != 42
+            || size != sizeof read) {
+            printf("the window's title or property did not come back\n");
+            failures++;
+        }
+        DisposeWindow(window);
+        if (IsValidWindowPtr(window) || FrontWindow() == window) {
+            printf("DisposeWindow: the window is still there\n");
+            failures++;
+        }
+    }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
     return failures != 0;

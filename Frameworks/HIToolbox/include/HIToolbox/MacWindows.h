@@ -1328,6 +1328,270 @@ enum {
     kWindowGroupAttrZOrderFixed = kWindowGroupAttrLayerTogether
 };
 
+#if !__LP64__
+
+// The Window Manager of the 32-bit Toolbox.
+
+/// Makes a window the active one of its scope, or takes the activation away from it.
+extern OSStatus ActivateWindow(WindowRef inWindow, Boolean inActivate);
+
+/// Answers the active document window, or NULL when none is active.
+extern WindowRef ActiveNonFloatingWindow(void);
+
+/// Starts drawing what a window needs drawn: the port shows only that part, which counts as drawn.
+extern void BeginUpdate(WindowRef window);
+
+/// Moves a window in front of the others of its layer, without activating it.
+extern void BringToFront(WindowRef window);
+
+/// Gives a window some attributes and takes others away.
+extern OSStatus ChangeWindowAttributes(WindowRef window, WindowAttributes setTheseAttributes, WindowAttributes clearTheseAttributes);
+
+/// Sets some attributes of a window property and clears others.
+extern OSStatus ChangeWindowPropertyAttributes(WindowRef window, OSType propertyCreator, OSType propertyTag, OptionBits attributesToSet, OptionBits attributesToClear);
+
+/// Collapses, or expands, every shown window that can collapse.
+extern OSStatus CollapseAllWindows(Boolean collapse);
+
+/// Collapses a window to its title bar, or expands it again.
+extern OSStatus CollapseWindow(WindowRef window, Boolean collapse);
+
+/// Answers the alternate title, retained for the caller, or NULL when it has none.
+extern OSStatus CopyWindowAlternateTitle(WindowRef inWindow, CFStringRef *outTitle);
+
+/// Answers a new string holding a window's title.
+extern OSStatus CopyWindowTitleAsCFString(WindowRef inWindow, CFStringRef *outString);
+
+/// Makes a hidden window of a class, with attributes, its content at the given global bounds.
+extern OSStatus CreateNewWindow(WindowClass windowClass, WindowAttributes attributes, const Rect *contentBounds, WindowRef *outWindow);
+
+/// Hides a window and gives up the caller's reference to it; it leaves the list when the last one goes.
+extern void DisposeWindow(WindowRef window);
+
+/// Ends the drawing BeginUpdate started, giving the port its whole content again.
+extern void EndUpdate(WindowRef window);
+
+/// Answers the part of the screen a global point is in, and the window there.
+extern WindowPartCode FindWindow(Point thePoint, WindowRef *window);
+
+/// Answers the frontmost shown document window.
+extern WindowRef FrontNonFloatingWindow(void);
+
+/// Answers the frontmost shown window that can be worked in.
+extern WindowRef FrontWindow(void);
+
+/// Answers the frontmost window of a class, or of any class, shown or not as asked.
+extern WindowRef GetFrontWindowOfClass(WindowClass inWindowClass, Boolean mustBeVisible);
+
+/// Answers the window behind another in the list, shown or not.
+extern WindowRef GetNextWindow(WindowRef window);
+
+/// Answers the next window behind another of a class, or of any class.
+extern WindowRef GetNextWindowOfClass(WindowRef inWindow, WindowClass inWindowClass, Boolean mustBeVisible);
+
+/// Answers the window in front of another in the list.
+extern WindowRef GetPreviousWindow(WindowRef inWindow);
+
+/// Answers the value a program keeps with a window.
+extern SRefCon GetWRefCon(WindowRef window);
+
+/// Copies a window's title as a Pascal string.
+extern void GetWTitle(WindowRef window, Str255 title);
+
+/// Answers the variant of the definition a classic window was made with.
+extern short GetWVariant(WindowRef window);
+
+/// Answers which windows a window's activation competes with.
+extern OSStatus GetWindowActivationScope(WindowRef inWindow, WindowActivationScope *outScope);
+
+/// Answers a window's attributes.
+extern OSStatus GetWindowAttributes(WindowRef window, WindowAttributes *outAttributes);
+
+/// Answers the global bounds of a window's structure, content or port.
+extern OSStatus GetWindowBounds(WindowRef window, WindowRegionCode regionCode, Rect *globalBounds);
+
+/// Answers the control that Escape and Command-period press in a window.
+extern OSStatus GetWindowCancelButton(WindowRef inWindow, ControlRef *outControl);
+
+/// Answers a window's class.
+extern OSStatus GetWindowClass(WindowRef window, WindowClass *outClass);
+
+/// Answers the control that Return presses in a window.
+extern OSStatus GetWindowDefaultButton(WindowRef inWindow, ControlRef *outControl);
+
+/// Answers what a window's frame can do.
+extern OSStatus GetWindowFeatures(WindowRef window, UInt32 *outFeatures);
+
+/// Answers the window whose port this is, or NULL.
+extern WindowRef GetWindowFromPort(CGrafPtr port);
+
+/// Answers the number a program gave a window's use.
+extern short GetWindowKind(WindowRef window);
+
+/// Answers the frontmost window of the list, shown or not.
+extern WindowRef GetWindowList(void);
+
+/// Answers the port a window's content is drawn through.
+extern CGrafPtr GetWindowPort(WindowRef window);
+
+/// Copies the rectangle of a window's port, in its own coordinates, and answers the pointer given.
+extern Rect *GetWindowPortBounds(WindowRef window, Rect *bounds);
+
+/// Copies a window property's data into a buffer and answers how much was copied.
+extern OSStatus GetWindowProperty(WindowRef window, PropertyCreator propertyCreator, PropertyTag propertyTag, ByteCount bufferSize, ByteCount *actualSize, void *propertyBuffer);
+
+/// Answers the attributes of a window property.
+extern OSStatus GetWindowPropertyAttributes(WindowRef window, OSType propertyCreator, OSType propertyTag, OptionBits *attributes);
+
+/// Answers the size of a window property's data.
+extern OSStatus GetWindowPropertySize(WindowRef window, PropertyCreator creator, PropertyTag tag, ByteCount *size);
+
+/// Answers the number of references to a window.
+extern ItemCount GetWindowRetainCount(WindowRef inWindow);
+
+/// Copies the bounds a window zooms out to, and answers the pointer given.
+extern Rect *GetWindowStandardState(WindowRef window, Rect *rect);
+
+/// Copies the bounds a window zooms back in to, and answers the pointer given.
+extern Rect *GetWindowUserState(WindowRef window, Rect *rect);
+
+/// Gives a window the attributes of one zero-terminated list of attribute numbers and takes those of another away.
+extern OSStatus HIWindowChangeAttributes(WindowRef inWindow, const int *inAttrToSet, const int *inAttrToClear);
+
+/// Shows what has been drawn in a window's buffer.
+extern OSStatus HIWindowFlush(WindowRef inWindow);
+
+/// Answers whether a window has the attribute of a number.
+extern Boolean HIWindowTestAttribute(WindowRef inWindow, int inAttr);
+
+/// Hides a window.
+extern void HideWindow(WindowRef window);
+
+/// Draws a window's frame as highlighted or not.
+extern void HiliteWindow(WindowRef window, Boolean fHilite);
+
+/// Adds a rectangle of a window's port to what it needs drawn.
+extern OSStatus InvalWindowRect(WindowRef window, const Rect *bounds);
+
+/// Answers whether a number is one of the window classes.
+extern Boolean IsValidWindowClass(WindowClass inClass);
+
+/// Answers whether a pointer is one of the program's windows.
+extern Boolean IsValidWindowPtr(WindowRef possibleWindow);
+
+/// Answers whether a window is active.
+extern Boolean IsWindowActive(WindowRef inWindow);
+
+/// Answers whether a window can collapse.
+extern Boolean IsWindowCollapsable(WindowRef window);
+
+/// Answers whether a window is collapsed to its title bar.
+extern Boolean IsWindowCollapsed(WindowRef window);
+
+/// Answers whether a window's frame is drawn as highlighted.
+extern Boolean IsWindowHilited(WindowRef window);
+
+/// Answers whether a window is zoomed out, and copies the bounds it zooms out to.
+extern Boolean IsWindowInStandardState(WindowRef inWindow, const Point *inIdealSize, Rect *outIdealStandardState);
+
+/// Answers whether a window would be shown, with the reasons it is hidden.
+extern Boolean IsWindowLatentVisible(WindowRef inWindow, WindowLatentVisibility *outLatentVisible);
+
+/// Answers whether a window's document has unsaved changes.
+extern Boolean IsWindowModified(WindowRef window);
+
+/// Answers whether any of a window needs drawing.
+extern Boolean IsWindowUpdatePending(WindowRef window);
+
+/// Answers whether a window is shown.
+extern Boolean IsWindowVisible(WindowRef window);
+
+/// Moves a window's content to a global point, and brings it to the front if asked.
+extern void MoveWindow(WindowRef window, short hGlobal, short vGlobal, Boolean front);
+
+/// Moves a window's structure to a global point.
+extern OSStatus MoveWindowStructure(WindowRef window, short hGlobal, short vGlobal);
+
+/// Makes a window of a classic definition, shown or not, in front of or behind another.
+extern WindowRef NewCWindow(void *wStorage, const Rect *boundsRect, ConstStr255Param title, Boolean visible, short procID, WindowRef behind, Boolean goAwayFlag, SRefCon refCon);
+
+/// Makes a window of a classic definition, as NewCWindow does.
+extern WindowRef NewWindow(void *wStorage, const Rect *boundsRect, ConstStr255Param title, Boolean visible, short theProc, WindowRef behind, Boolean goAwayFlag, SRefCon refCon);
+
+/// Gives up a reference to a window.
+extern OSStatus ReleaseWindow(WindowRef inWindow);
+
+/// Removes a window property.
+extern OSStatus RemoveWindowProperty(WindowRef window, PropertyCreator propertyCreator, PropertyTag propertyTag);
+
+/// Moves a window to a place on the screen or by its parent: centered, cascaded or where alerts go.
+extern OSStatus RepositionWindow(WindowRef window, WindowRef parentWindow, WindowPositionMethod method);
+
+/// Takes a reference to a window.
+extern OSStatus RetainWindow(WindowRef inWindow);
+
+/// Brings a window to the front of its layer and activates it.
+extern void SelectWindow(WindowRef window);
+
+/// Moves a window behind another, or behind all for NULL.
+extern void SendBehind(WindowRef window, WindowRef behindWindow);
+
+/// Makes a window's port the current port.
+extern void SetPortWindowPort(WindowRef window);
+
+/// Sets the value a program keeps with a window.
+extern void SetWRefCon(WindowRef window, SRefCon data);
+
+/// Sets a window's title from a Pascal string.
+extern void SetWTitle(WindowRef window, ConstStr255Param title);
+
+/// Sets the title the window list shows, retaining it.
+extern OSStatus SetWindowAlternateTitle(WindowRef inWindow, CFStringRef inTitle);
+
+/// Sets the global bounds of a window's structure or content.
+extern OSStatus SetWindowBounds(WindowRef window, WindowRegionCode regionCode, const Rect *globalBounds);
+
+/// Sets the control that Escape and Command-period press in a window.
+extern OSStatus SetWindowCancelButton(WindowRef inWindow, ControlRef inControl);
+
+/// Sets the control that Return presses in a window.
+extern OSStatus SetWindowDefaultButton(WindowRef inWindow, ControlRef inControl);
+
+/// Sets the number a program gives a window's use.
+extern void SetWindowKind(WindowRef window, short kind);
+
+/// Marks a window's document as having unsaved changes or not.
+extern OSStatus SetWindowModified(WindowRef window, Boolean modified);
+
+/// Keeps a copy of data with a window under a creator and a tag.
+extern OSStatus SetWindowProperty(WindowRef window, PropertyCreator propertyCreator, PropertyTag propertyTag, ByteCount propertySize, const void *propertyBuffer);
+
+/// Sets the bounds a window zooms out to.
+extern void SetWindowStandardState(WindowRef window, const Rect *rect);
+
+/// Sets a window's title from a string.
+extern OSStatus SetWindowTitleWithCFString(WindowRef inWindow, CFStringRef inString);
+
+/// Sets the bounds a window zooms back in to.
+extern void SetWindowUserState(WindowRef window, const Rect *rect);
+
+/// Shows or hides a window without changing its order or activation.
+extern void ShowHide(WindowRef window, Boolean showFlag);
+
+/// Shows a window.
+extern void ShowWindow(WindowRef window);
+
+/// Sizes a window's content, its top left staying put; it needs drawing again if asked.
+extern void SizeWindow(WindowRef window, short w, short h, Boolean fUpdate);
+
+/// Takes a rectangle of a window's port out of what it needs drawn.
+extern OSStatus ValidWindowRect(WindowRef window, const Rect *bounds);
+
+/// Zooms a window out to its standard state or in to its user state, as the part says.
+extern void ZoomWindow(WindowRef window, WindowPartCode partCode, Boolean front);
+
+#endif /* !__LP64__ */
+
 #pragma pack(pop)
 
 #ifdef __cplusplus

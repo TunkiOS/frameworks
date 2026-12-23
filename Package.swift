@@ -46,7 +46,7 @@ let mediaProducts: [Target.Dependency] = ["MediaCore", "MediaLog", "PixelBuffers
 // both see one QuickDraw.
 let toolbox: [Target.Dependency] = Context.environment["FRAMEWORKS_SHARED_GRAPHITE"] != nil
     ? [.product(name: "GraphiteToolbox", package: "Graphite")]
-    : ["GraphiteCore", "GraphiteEvents", "GraphiteViews", "Graphite2D", "GraphiteAppearance", "GraphiteMenus", "GraphiteText"]
+    : ["GraphiteCore", "GraphiteEvents", "GraphiteViews", "Graphite2D", "GraphiteAppearance", "GraphiteMenus", "GraphiteText", "GraphiteWindows"]
         .map { .product(name: $0, package: "Graphite") }
 let videoEngine: [Target.Dependency] = Context.environment["FRAMEWORKS_WITHOUT_QTKIT"] != nil ? [] :
     ["MediaCore", "PixelBuffers", "VideoCodec"].map { .product(name: $0, package: "Media", condition: .when(platforms: [.macOS, .linux])) }
