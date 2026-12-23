@@ -454,6 +454,12 @@ What the library must keep to:
   delegate for a configuration and make its menu when a platform layer calls
   `_compatPresentMenuAtLocation:`, and tell the delegate as the menu is shown
   and put away; nothing draws it.
+- `UIView` in archives: `initWithCoder:` reads a view's geometry (the frame,
+  or the bounds, center and transform), subviews, appearance, touch and
+  resizing values, constraints, layout guides, priorities, margins,
+  restoration identifier and semantic content attribute under the keys nibs
+  use, and `encodeWithCoder:` writes them, leaving out values at their
+  defaults as the system does. Subclasses read only what `UIView` reads.
 
 ## Declared, not written
 
