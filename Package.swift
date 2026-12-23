@@ -49,7 +49,7 @@ let frameworks = [
     Framework(name: "QuartzCore", hasPrivate: true, hasConstants: true),
     Framework(name: "HIToolbox", hasPrivate: true, privateDependencies: [.product(name: "GraphiteCore", package: "Graphite"), .product(name: "GraphiteEvents", package: "Graphite"), .product(name: "GraphiteViews", package: "Graphite"), .product(name: "Graphite2D", package: "Graphite"), .product(name: "GraphiteAppearance", package: "Graphite")], privateIsDynamic: true, objcPlatforms: [.macOS]),
     Framework(name: "AppKit", dependencies: ["QuartzCore", "CoreMIDI", "CoreData"], hasPrivate: true, usesPlatform: true, objcPlatforms: [.macOS]),
-    Framework(name: "UIKit", dependencies: ["QuartzCore"], hasPrivate: true, privateDependencies: [.product(name: "CacaoScrollPhysics", package: "Cacao")], privateIsDynamic: true, objcPlatforms: [.iOS, .macCatalyst]),
+    Framework(name: "UIKit", dependencies: ["QuartzCore"], hasPrivate: true, privateDependencies: [.product(name: "CacaoScrollPhysics", package: "Cacao"), .product(name: "CacaoSymbols", package: "Cacao")], privateIsDynamic: true, objcPlatforms: [.iOS, .macCatalyst]),
     Framework(name: "CoreWLAN", hasPrivate: true, usesPlatform: true, hasConstants: true),
     Framework(name: "PushKit", hasPrivate: true, hasConstants: true),
     Framework(name: "BackgroundTasks", hasPrivate: true, hasConstants: true, objcPlatforms: [.iOS, .macCatalyst]),
@@ -88,7 +88,7 @@ let frameworks = [
     Framework(name: "PushKit", hasPrivate: true),
     Framework(name: "BackgroundTasks", hasPrivate: true),
     Framework(name: "CoreBluetooth", hasPrivate: true, privateDependencies: [.product(name: "Bluetooth", package: "Bluetooth")], privateIsDynamic: true),
-    Framework(name: "UIKit", hasPrivate: true, privateDependencies: [.product(name: "CacaoScrollPhysics", package: "Cacao")], privateIsDynamic: true),
+    Framework(name: "UIKit", hasPrivate: true, privateDependencies: [.product(name: "CacaoScrollPhysics", package: "Cacao"), .product(name: "CacaoSymbols", package: "Cacao")], privateIsDynamic: true),
     Framework(name: "CoreMIDI", hasPrivate: true),
     Framework(name: "MobileWiFi", hasPrivate: true),
     Framework(name: "MobileDevice", hasPrivate: true, privateDependencies: [libimobiledevice]),
@@ -453,8 +453,9 @@ let package = Package(
         // The object graph and SQLite store CoreDataPrivate builds on.
         .package(url: "https://github.com/PureSwift/CoreModel.git", from: "2.11.0"),
         .package(url: "https://github.com/PureSwift/CoreModel-SQLite.git", from: "0.3.3"),
-        // Scrolling physics (velocity, deceleration, rubber band, spring-back) under UIKitPrivate.
-        .package(url: "https://github.com/PureSwift/Cacao.git", from: "0.8.2"),
+        // Scrolling physics (velocity, deceleration, rubber band, spring-back) and system symbols'
+        // drawings under UIKitPrivate.
+        .package(url: "https://github.com/PureSwift/Cacao.git", from: "0.8.3"),
         // Reads font files under CoreGraphicsPrivate; and shapes text, breaks it into lines and sets it in frames under
         // CoreTextPrivate, for which it needs the libraries that its default traits stand for.
         .package(url: "https://github.com/PureSwift/swift-text.git", from: "0.1.2", traits: withoutCoreText ? [] : [.defaults]),
