@@ -15,10 +15,14 @@ API_AVAILABLE(ios(11.0), macCatalyst(14.0), tvos(17.0)) API_UNAVAILABLE(macos, v
 @private
     AVCaptureDepthDataOutputInternal *_internal;
 }
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init;
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new;
 - (void)setDelegate:(nullable id<AVCaptureDepthDataOutputDelegate>)delegate callbackQueue:(nullable dispatch_queue_t)callbackQueue;
+/// Who is asked and told. Not kept alive.
 @property (readonly, nonatomic, nullable) id<AVCaptureDepthDataOutputDelegate> delegate;
+/// The queue the delegate is called on.
 @property (readonly, nonatomic, nullable) dispatch_queue_t delegateCallbackQueue;
 @property (nonatomic) BOOL alwaysDiscardsLateDepthData;
 @property (getter=isFilteringEnabled, nonatomic) BOOL filteringEnabled;
