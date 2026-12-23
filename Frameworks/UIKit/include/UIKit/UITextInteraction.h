@@ -39,9 +39,9 @@ API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(tvos, watchos) NS_SWIFT_UI_ACTOR
 /// The view the interaction is added to.
 @property (nonatomic, nullable, readonly) UIView *view;
 /// The delegate; not retained.
-@property (nonatomic, weak, nullable) id <UITextInteractionDelegate> delegate;
+@property (nonatomic, weak) id <UITextInteractionDelegate> delegate;
 /// The text the gestures act on; not retained.
-@property (nonatomic, weak, nullable) UIResponder <UITextInput> *textInput;
+@property (nonatomic, weak) UIResponder <UITextInput> *textInput;
 /// The mode the interaction was made for.
 @property (nonatomic, readonly) UITextInteractionMode textInteractionMode;
 /// Gestures other gestures should wait for; none here.
