@@ -1,5 +1,4 @@
 // The constants JavaScriptCore exports, with the values the installed library holds.
-// Written by Scripts/scaffold-framework.py.
 #import <JavaScriptCore/JavaScriptCore.h>
 
 // The frameworks the headers build on.
@@ -13,4 +12,5 @@ NSString *const _Null_unspecified JSPropertyDescriptorGetKey = @"get";
 NSString *const _Null_unspecified JSPropertyDescriptorSetKey = @"set";
 NSString *const _Null_unspecified JSPropertyDescriptorValueKey = @"value";
 NSString *const _Null_unspecified JSPropertyDescriptorWritableKey = @"writable";
-const JSClassDefinition kJSClassDefinitionEmpty;
+// Version 0, no attributes, and nothing else, as documented.
+const JSClassDefinition kJSClassDefinitionEmpty = {0};
