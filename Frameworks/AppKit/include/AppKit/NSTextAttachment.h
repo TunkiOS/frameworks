@@ -10,8 +10,10 @@ NS_ASSUME_NONNULL_BEGIN
 /// drawing the text draws the image in its place, sitting on the baseline
 /// unless the bounds move it.
 NS_SWIFT_UI_ACTOR
-@interface NSTextAttachment : NSObject
+@interface NSTextAttachment : NSObject <NSSecureCoding>
 
+/// Reads an attachment from an archive.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder;
 /// Makes an attachment with no image.
 - (instancetype)init;
 /// The picture shown.
