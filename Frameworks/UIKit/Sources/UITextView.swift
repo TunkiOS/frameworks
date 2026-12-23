@@ -32,6 +32,7 @@ final class TextViewValues {
     var standardScaling = false
     var borderStyle = UITextView.BorderStyle.none
     var editing = false
+    var selectedRanges: SelectedRanges?
 
     /// The link attributes a view starts with: the link color.
     static var defaultLinkAttributes: [NSAttributedString.Key: Any] { [.foregroundColor: UIColor.systemBlue] }
@@ -131,16 +132,19 @@ extension UITextView {
         }
     }
 
-    /// The selection as ranges of characters; one range holds it all, and an empty list leaves an insertion point at the selection's end.
+    /// The selection as ranges of characters, kept as set (cut to the text) while the selection is their
+    /// union; an empty list leaves an insertion point at the selection's end.
     @objc(selectedRanges) var __selectedRanges: [NSValue] {
-        get { [NSValue(range: selectedRange)] }
+        get {
+            let selection = input.editing.selection
+            let ranges = textView.selectedRanges?.ranges(for: selection) ?? [selection]
+            return ranges.map { NSValue(range: NSRange(location: $0.location, length: $0.length)) }
+        }
         set {
-            let ranges = newValue.map(\.rangeValue)
-            guard let first = ranges.map(\.location).min(), let last = ranges.map({ $0.location + $0.length }).max() else {
-                selectedRange = NSRange(location: input.editing.selection.end, length: 0)
-                return
-            }
-            selectedRange = NSRange(location: first, length: last - first)
+            let spans = newValue.map(\.rangeValue).map { TextSpan(location: $0.location, length: $0.length) }
+            let ranges = SelectedRanges(spans, length: input.editing.length, selectionEnd: input.editing.selection.end)
+            selectedRange = NSRange(location: ranges.union.location, length: ranges.union.length)
+            textView.selectedRanges = ranges
         }
     }
 
