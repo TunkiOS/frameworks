@@ -6,8 +6,9 @@ factory methods are in Objective-C (`UTTypeFactories.m`), since a type has one o
 for initializers.
 
 Swift sees the class as `UTTypeReference` (`UniformTypeIdentifiers.apinotes`), bridged to `UTType`, the structure of
-the Swift interface. As with Apple's, that interface isn't in the framework, which has no Swift module and exports no
-Swift symbols (`HidesSwiftSymbols`): a program finds it in `usr/lib/swift`.
+the Swift interface. The same notes give its methods the names Swift has for Apple's. As with Apple's, that interface
+isn't in the framework, which has no Swift module and exports no Swift symbols (`HidesSwiftSymbols`): a program finds
+it in `usr/lib/swift`.
 
 ## UniformTypeIdentifiersPrivate
 
