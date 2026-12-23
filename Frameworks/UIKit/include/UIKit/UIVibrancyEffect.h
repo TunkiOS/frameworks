@@ -11,7 +11,7 @@ API_AVAILABLE(ios(8.0), tvos(9.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 
 @interface UIVibrancyEffect (UIVibrancyEffectFactories)
 /// Vibrancy for the blur, in the label style.
-+ (UIVibrancyEffect *)effectForBlurEffect:(UIBlurEffect *)blurEffect NS_SWIFT_NAME(init(blurEffect:));
++ (UIVibrancyEffect *)effectForBlurEffect:(UIBlurEffect *)blurEffect NS_SWIFT_NAME(init(blurEffect:)) API_AVAILABLE(ios(8.0), macCatalyst(13.1));
 @end
 
 /// What content a vibrancy effect is for.
