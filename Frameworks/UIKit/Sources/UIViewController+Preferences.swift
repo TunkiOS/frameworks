@@ -153,7 +153,12 @@ extension UIViewController {
 
     @objc var preferredTransition: UIViewController.Transition? {
         get { preferenceRecord.preferredTransition }
-        set { preferenceRecord.preferredTransition = newValue }
+        set {
+            preferenceRecord.preferredTransition = newValue
+            // QUIRK: a transition made from a transition style sets the controller's transition
+            // style too; observed on Mac Catalyst 27.0, pinned by runViewControllerOverlayTests.
+            if case .style(let style)? = newValue?.kind { modalTransitionStyle = style }
+        }
     }
 
     @objc(modalInPopover) var isModalInPopover: Bool {
