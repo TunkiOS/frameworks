@@ -15,7 +15,9 @@
     copy.fetchAttributes = [_fetchAttributes copy];
     copy.filterQueries = _filterQueries;
     copy.keyboardLanguage = _keyboardLanguage;
+#if TARGET_OS_OSX
     copy.sourceOptions = _sourceOptions;
+#endif
     return copy;
 }
 
@@ -25,7 +27,9 @@
     [coder encodeObject:_fetchAttributes forKey:@"fetchAttributes"];
     [coder encodeObject:_filterQueries forKey:@"filterQueries"];
     [coder encodeObject:_keyboardLanguage forKey:@"keyboardLanguage"];
+#if TARGET_OS_OSX
     [coder encodeInteger:(NSInteger)_sourceOptions forKey:@"sourceOptions"];
+#endif
 }
 
 - (instancetype)initWithCoder:(NSCoder *)coder {
@@ -34,7 +38,9 @@
     _fetchAttributes = [coder decodeObjectOfClasses:strings forKey:@"fetchAttributes"] ?: @[];
     _filterQueries = [coder decodeObjectOfClasses:strings forKey:@"filterQueries"];
     _keyboardLanguage = [coder decodeObjectOfClass:NSString.class forKey:@"keyboardLanguage"];
+#if TARGET_OS_OSX
     _sourceOptions = (CSSearchQuerySourceOptions)[coder decodeIntegerForKey:@"sourceOptions"];
+#endif
     return self;
 }
 @end
