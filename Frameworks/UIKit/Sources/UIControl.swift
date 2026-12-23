@@ -171,7 +171,7 @@ extension UIControl {
     @nonobjc final func sendTracked(_ events: UInt, event: UIEvent?) {
         controlRecord.currentEvent = event
         defer { controlRecord.currentEvent = nil }
-        sendActions(for: UIControl.Event(rawValue: events))
+        sendActions(for: UIControl.Event(rawValue: eventsAfterMenu(events)))
     }
 
     // MARK: Targets and actions
@@ -268,10 +268,13 @@ extension UIControl {
     @objc(isContextMenuInteractionEnabled) final func contextMenuInteractionEnabledGetter() -> Bool { controlRecord.contextMenuEnabled }
     @objc(contextMenuInteractionEnabled) var isContextMenuInteractionEnabled: Bool {
         get { controlRecord.contextMenuEnabled }
-        set { controlRecord.contextMenuEnabled = newValue }
+        set {
+            controlRecord.contextMenuEnabled = newValue
+            _compatSetContextMenuInteractionEnabled(newValue)
+        }
     }
 
-    /// Whether a tap shows the menu.
+    /// Whether a touch up inside shows the menu in place of the primary action.
     @objc var showsMenuAsPrimaryAction: Bool {
         get { controlRecord.showsMenuAsPrimaryAction }
         set { controlRecord.showsMenuAsPrimaryAction = newValue }
