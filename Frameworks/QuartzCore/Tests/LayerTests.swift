@@ -178,6 +178,12 @@ private func runDefaultTests() {
     check(l.borderColor == CGColor(gray: 0, alpha: 1) && l.shadowColor == CGColor(gray: 0, alpha: 1), "black border and shadow colors")
     check(l.shadowOpacity == 0 && l.shadowOffset == CGSize(width: 0, height: -3) && l.shadowRadius == 3 && l.shadowPath == nil, "shadow defaults")
     check(l.contents == nil && l.contentsScale == 1, "no contents, scale 1")
+    // QUIRK: no header declares these two, and any number is kept (macOS 27.0).
+    check(l.value(forKey: "contentsCDRStrength") as? Double == 0 && l.value(forKey: "contentsEDRStrength") as? Double == 1, "the strengths at first")
+    let strong = CALayer()
+    strong.setValue(-1.0, forKey: "contentsCDRStrength")
+    strong.setValue(2.0, forKey: "contentsEDRStrength")
+    check(strong.value(forKey: "contentsCDRStrength") as? Double == -1 && strong.value(forKey: "contentsEDRStrength") as? Double == 2, "the strengths are kept")
     check(l.contentsRect == CGRect(x: 0, y: 0, width: 1, height: 1) && l.contentsCenter == CGRect(x: 0, y: 0, width: 1, height: 1), "unit rects")
     check(l.contentsGravity.rawValue == "resize" && l.contentsFormat.rawValue == "RGBA8", "gravity and format")
     check(l.minificationFilter.rawValue == "linear" && l.magnificationFilter.rawValue == "linear", "linear filters")
