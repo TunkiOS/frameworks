@@ -8,9 +8,6 @@ NS_ASSUME_NONNULL_BEGIN
 
 @class UINib;
 
-/// The block a collection view calls when an interactive change of layout ends.
-typedef void (^UICollectionViewLayoutInteractiveTransitionCompletion)(BOOL completed, BOOL finished) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UICollectionView.LayoutInteractiveTransitionCompletion);
-
 @interface UICollectionView (UICollectionViewInteractiveMovement)
 /// Starts moving an item with the user's finger; NO when the data source cannot move it.
 - (BOOL)beginInteractiveMovementForItemAtIndexPath:(NSIndexPath *)indexPath API_AVAILABLE(ios(9.0));
