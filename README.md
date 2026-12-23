@@ -48,6 +48,9 @@ standard library and link stubs Xcode 27 no longer has.
 `Scripts/check-overlay.sh` lists the symbols a reference overlay or SDK
 stub exports that a built one lacks.
 
+Building on Linux, without Xcode, is under way; see
+[docs/BUILDING-ON-LINUX.md](docs/BUILDING-ON-LINUX.md).
+
 ## Frameworks with an interface only
 
 `Scripts/scaffold-framework.py <Name>` lays out a macOS framework that has no
