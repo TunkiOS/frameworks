@@ -1,4 +1,6 @@
 #pragma once
+#include <TargetConditionals.h>
+#if TARGET_OS_OSX
 #include <os/availability.h>
 #include <Security/cssmtype.h>
 
@@ -25,4 +27,5 @@ typedef struct cssm_manager_event_notification *CSSM_MANAGER_EVENT_NOTIFICATION_
 
 #ifdef __cplusplus
 }
+#endif
 #endif

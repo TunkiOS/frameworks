@@ -1,4 +1,6 @@
 #pragma once
+#include <TargetConditionals.h>
+#if TARGET_OS_OSX
 #include <os/availability.h>
 #include <Security/cssmtype.h>
 
@@ -217,4 +219,5 @@ typedef struct cssm_x509_signed_crl *CSSM_X509_SIGNED_CRL_PTR API_DEPRECATED("No
 
 #ifdef __cplusplus
 }
+#endif
 #endif

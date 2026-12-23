@@ -230,6 +230,14 @@ jobs:
           Scripts/test-coretext.sh
           Scripts/test-coretext-coregraphics.sh
 
+      # On a Mac the package has it only with the patched swift-crypto (see Package.swift).
+      - name: Test SecurityPrivate
+        if: matrix.artifact == 'macos-arm64'
+        run: |
+          FRAMEWORKS_SWIFT_CRYPTO=$(Scripts/fetch-swift-crypto.sh)
+          export FRAMEWORKS_SWIFT_CRYPTO
+          swift test --filter SecurityPrivateTests --scratch-path .build/security-tests
+
       # Those with a BuildsAlone file. Each is built in a folder of its own, where it sees the SDK's other frameworks and not ours.
       - name: Build and test the frameworks above the system layer
         if: startsWith(matrix.artifact, 'macos-')

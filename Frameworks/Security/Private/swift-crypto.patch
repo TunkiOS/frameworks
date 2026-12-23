@@ -1,0 +1,13 @@
+diff --git a/Package.swift b/Package.swift
+index 227c9d7..a4ec881 100644
+--- a/Package.swift
++++ b/Package.swift
+@@ -27,7 +27,7 @@ import PackageDescription
+ import class Foundation.ProcessInfo
+ 
+ // To develop this on Apple platforms, set this to true
+-let development = false
++let development = true
+ 
+ // Ideally, we should use `.when(platforms:)` to set `swiftSettings` and
+ // `dependencies` like on other platforms. However, `Platform.freebsd` is not

@@ -1,4 +1,6 @@
 #pragma once
+#include <TargetConditionals.h>
+#if TARGET_OS_OSX
 #include <os/availability.h>
 #include <Security/SecAsn1Types.h>
 
@@ -83,4 +85,5 @@ extern const SecAsn1Template kSecAsn1SkipTemplate[] API_DEPRECATED("No longer su
 
 #ifdef __cplusplus
 }
+#endif
 #endif

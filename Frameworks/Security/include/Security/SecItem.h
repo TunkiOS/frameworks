@@ -172,9 +172,13 @@ extern const CFStringRef _Nonnull kSecUseAuthenticationUIFail API_DEPRECATED("No
 extern const CFStringRef _Nonnull kSecUseAuthenticationUISkip API_AVAILABLE(macos(10.11), ios(9.0));
 extern const CFStringRef _Nonnull kSecAttrTokenIDSecureEnclave API_AVAILABLE(macos(10.12), ios(9.0));
 extern const CFStringRef _Nonnull kSecAttrAccessGroupToken API_AVAILABLE(macos(10.12), ios(10.0));
+/// Finds items in the keychain, and gives what the query asks to return.
 OSStatus SecItemCopyMatching(CFDictionaryRef _Nonnull query, __attribute__((cf_returns_retained)) CFTypeRef _Nullable *result) API_AVAILABLE(macos(10.6), ios(2.0));
+/// Adds an item to the keychain, and gives what the attributes ask to return.
 OSStatus SecItemAdd(CFDictionaryRef _Nonnull attributes, __attribute__((cf_returns_retained)) CFTypeRef _Nullable *result) API_AVAILABLE(macos(10.6), ios(2.0));
+/// Changes all items that a query finds.
 OSStatus SecItemUpdate(CFDictionaryRef _Nonnull query, CFDictionaryRef _Nonnull attributesToUpdate) API_AVAILABLE(macos(10.6), ios(2.0));
+/// Removes all items that a query finds.
 OSStatus SecItemDelete(CFDictionaryRef _Nonnull query) API_AVAILABLE(macos(10.6), ios(2.0));
 
 #ifdef __cplusplus

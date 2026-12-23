@@ -1,4 +1,6 @@
 #pragma once
+#include <TargetConditionals.h>
+#if TARGET_OS_OSX
 #include <os/availability.h>
 #include <Security/cssmconfig.h>
 #include <Security/cssmtype.h>
@@ -56,4 +58,5 @@ extern const SecAsn1Oid CSSMOID_PKIX_OCSP_SERVICE_LOCATOR API_DEPRECATED("No lon
 
 #ifdef __cplusplus
 }
+#endif
 #endif

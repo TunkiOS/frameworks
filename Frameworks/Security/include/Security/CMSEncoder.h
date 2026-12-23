@@ -1,4 +1,6 @@
 #pragma once
+#include <TargetConditionals.h>
+#if TARGET_OS_OSX
 #include <os/availability.h>
 #include <CoreFoundation/CoreFoundation.h>
 #include <AvailabilityMacros.h>
@@ -90,4 +92,5 @@ OSStatus CMSEncoderCopySignerTimestampWithPolicy(CMSEncoderRef _Nonnull cmsEncod
 
 #ifdef __cplusplus
 }
+#endif
 #endif

@@ -1,4 +1,6 @@
 #pragma once
+#include <TargetConditionals.h>
+#if TARGET_OS_OSX
 #include <os/availability.h>
 #include <Security/SecAsn1Types.h>
 
@@ -138,4 +140,5 @@ extern const SecAsn1Oid CSSMOID_PKCS12_pbewithSHAAnd40BitRC2CBC API_DEPRECATED("
 
 #ifdef __cplusplus
 }
+#endif
 #endif

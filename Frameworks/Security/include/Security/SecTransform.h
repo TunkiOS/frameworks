@@ -1,4 +1,6 @@
 #pragma once
+#include <TargetConditionals.h>
+#if TARGET_OS_OSX
 #include <os/availability.h>
 #include <CoreFoundation/CoreFoundation.h>
 
@@ -80,4 +82,5 @@ extern void SecTransformExecuteAsync(SecTransformRef _Nonnull transformRef, disp
 
 #ifdef __cplusplus
 }
+#endif
 #endif

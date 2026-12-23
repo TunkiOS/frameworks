@@ -1,4 +1,6 @@
 #pragma once
+#include <TargetConditionals.h>
+#if TARGET_OS_OSX
 #include <os/availability.h>
 #include <Security/cssmtype.h>
 
@@ -20,6 +22,7 @@ CSSM_RETURN CSSM_GetModuleGUIDFromHandle(CSSM_MODULE_HANDLE ModuleHandle, CSSM_G
 CSSM_RETURN CSSM_GetSubserviceUIDFromHandle(CSSM_MODULE_HANDLE ModuleHandle, CSSM_SUBSERVICE_UID_PTR SubserviceUID) API_DEPRECATED("No longer supported.", macos(10.0, 10.7));
 CSSM_RETURN CSSM_ListAttachedModuleManagers(uint32 *NumberOfModuleManagers, CSSM_GUID_PTR ModuleManagerGuids) API_DEPRECATED("No longer supported.", macos(10.0, 10.7));
 CSSM_RETURN CSSM_GetAPIMemoryFunctions(CSSM_MODULE_HANDLE AddInHandle, CSSM_API_MEMORY_FUNCS_PTR AppMemoryFuncs) API_DEPRECATED("No longer supported.", macos(10.0, 10.7));
+/// Fails, as there are no providers of cryptography.
 CSSM_RETURN CSSM_CSP_CreateSignatureContext(CSSM_CSP_HANDLE CSPHandle, CSSM_ALGORITHMS AlgorithmID, const CSSM_ACCESS_CREDENTIALS *AccessCred, const CSSM_KEY *Key, CSSM_CC_HANDLE *NewContextHandle) API_DEPRECATED("No longer supported.", macos(10.0, 10.7));
 CSSM_RETURN CSSM_CSP_CreateSymmetricContext(CSSM_CSP_HANDLE CSPHandle, CSSM_ALGORITHMS AlgorithmID, CSSM_ENCRYPT_MODE Mode, const CSSM_ACCESS_CREDENTIALS *AccessCred, const CSSM_KEY *Key, const SecAsn1Item *InitVector, CSSM_PADDING Padding, void *Reserved, CSSM_CC_HANDLE *NewContextHandle) API_DEPRECATED("No longer supported.", macos(10.0, 10.7));
 CSSM_RETURN CSSM_CSP_CreateDigestContext(CSSM_CSP_HANDLE CSPHandle, CSSM_ALGORITHMS AlgorithmID, CSSM_CC_HANDLE *NewContextHandle) API_DEPRECATED("No longer supported.", macos(10.0, 10.7));
@@ -32,8 +35,10 @@ CSSM_RETURN CSSM_CSP_CreatePassThroughContext(CSSM_CSP_HANDLE CSPHandle, const C
 CSSM_RETURN CSSM_GetContext(CSSM_CC_HANDLE CCHandle, CSSM_CONTEXT_PTR *Context) API_DEPRECATED("No longer supported.", macos(10.0, 10.7));
 CSSM_RETURN CSSM_FreeContext(CSSM_CONTEXT_PTR Context) API_DEPRECATED("No longer supported.", macos(10.0, 10.7));
 CSSM_RETURN CSSM_SetContext(CSSM_CC_HANDLE CCHandle, const CSSM_CONTEXT *Context) API_DEPRECATED("No longer supported.", macos(10.0, 10.7));
+/// Fails, as there are no contexts.
 CSSM_RETURN CSSM_DeleteContext(CSSM_CC_HANDLE CCHandle) API_DEPRECATED("No longer supported.", macos(10.0, 10.7));
 CSSM_RETURN CSSM_GetContextAttribute(const CSSM_CONTEXT *Context, uint32 AttributeType, CSSM_CONTEXT_ATTRIBUTE_PTR *ContextAttribute) API_DEPRECATED("No longer supported.", macos(10.0, 10.7));
+/// Fails, as there are no contexts.
 CSSM_RETURN CSSM_UpdateContextAttributes(CSSM_CC_HANDLE CCHandle, uint32 NumberOfAttributes, const CSSM_CONTEXT_ATTRIBUTE *ContextAttributes) API_DEPRECATED("No longer supported.", macos(10.0, 10.7));
 CSSM_RETURN CSSM_DeleteContextAttributes(CSSM_CC_HANDLE CCHandle, uint32 NumberOfAttributes, const CSSM_CONTEXT_ATTRIBUTE *ContextAttributes) API_DEPRECATED("No longer supported.", macos(10.0, 10.7));
 CSSM_RETURN CSSM_CSP_Login(CSSM_CSP_HANDLE CSPHandle, const CSSM_ACCESS_CREDENTIALS *AccessCred, const SecAsn1Item *LoginName, const void *Reserved) API_DEPRECATED("No longer supported.", macos(10.0, 10.7));
@@ -46,6 +51,7 @@ CSSM_RETURN CSSM_GetKeyOwner(CSSM_CSP_HANDLE CSPHandle, const CSSM_KEY *Key, CSS
 CSSM_RETURN CSSM_ChangeKeyOwner(CSSM_CSP_HANDLE CSPHandle, const CSSM_ACCESS_CREDENTIALS *AccessCred, const CSSM_KEY *Key, const CSSM_ACL_OWNER_PROTOTYPE *NewOwner) API_DEPRECATED("No longer supported.", macos(10.0, 10.7));
 CSSM_RETURN CSSM_CSP_GetLoginOwner(CSSM_CSP_HANDLE CSPHandle, CSSM_ACL_OWNER_PROTOTYPE_PTR Owner) API_DEPRECATED("No longer supported.", macos(10.0, 10.7));
 CSSM_RETURN CSSM_CSP_ChangeLoginOwner(CSSM_CSP_HANDLE CSPHandle, const CSSM_ACCESS_CREDENTIALS *AccessCred, const CSSM_ACL_OWNER_PROTOTYPE *NewOwner) API_DEPRECATED("No longer supported.", macos(10.0, 10.7));
+/// Fails, as there are no contexts.
 CSSM_RETURN CSSM_SignData(CSSM_CC_HANDLE CCHandle, const SecAsn1Item *DataBufs, uint32 DataBufCount, CSSM_ALGORITHMS DigestAlgorithm, CSSM_DATA_PTR Signature) API_DEPRECATED("No longer supported.", macos(10.0, 10.7));
 CSSM_RETURN CSSM_SignDataInit(CSSM_CC_HANDLE CCHandle) API_DEPRECATED("No longer supported.", macos(10.0, 10.7));
 CSSM_RETURN CSSM_SignDataUpdate(CSSM_CC_HANDLE CCHandle, const SecAsn1Item *DataBufs, uint32 DataBufCount) API_DEPRECATED("No longer supported.", macos(10.0, 10.7));
@@ -132,14 +138,19 @@ CSSM_RETURN CSSM_CL_CertVerify(CSSM_CL_HANDLE CLHandle, CSSM_CC_HANDLE CCHandle,
 CSSM_RETURN CSSM_CL_CertVerifyWithKey(CSSM_CL_HANDLE CLHandle, CSSM_CC_HANDLE CCHandle, const SecAsn1Item *CertToBeVerified) API_DEPRECATED("No longer supported.", macos(10.0, 10.7));
 CSSM_RETURN CSSM_CL_CertGetFirstFieldValue(CSSM_CL_HANDLE CLHandle, const SecAsn1Item *Cert, const SecAsn1Oid *CertField, CSSM_HANDLE_PTR ResultsHandle, uint32 *NumberOfMatchedFields, CSSM_DATA_PTR *Value) API_DEPRECATED("No longer supported.", macos(10.0, 10.7));
 CSSM_RETURN CSSM_CL_CertGetNextFieldValue(CSSM_CL_HANDLE CLHandle, CSSM_HANDLE ResultsHandle, CSSM_DATA_PTR *Value) API_DEPRECATED("No longer supported.", macos(10.0, 10.7));
+/// Fails, as there are no certificate libraries.
 CSSM_RETURN CSSM_CL_CertAbortQuery(CSSM_CL_HANDLE CLHandle, CSSM_HANDLE ResultsHandle) API_DEPRECATED("No longer supported.", macos(10.0, 10.7));
 CSSM_RETURN CSSM_CL_CertGetKeyInfo(CSSM_CL_HANDLE CLHandle, const SecAsn1Item *Cert, CSSM_KEY_PTR *Key) API_DEPRECATED("No longer supported.", macos(10.0, 10.7));
 CSSM_RETURN CSSM_CL_CertGetAllFields(CSSM_CL_HANDLE CLHandle, const SecAsn1Item *Cert, uint32 *NumberOfFields, CSSM_FIELD_PTR *CertFields) API_DEPRECATED("No longer supported.", macos(10.0, 10.7));
 CSSM_RETURN CSSM_CL_FreeFields(CSSM_CL_HANDLE CLHandle, uint32 NumberOfFields, CSSM_FIELD_PTR *Fields) API_DEPRECATED("No longer supported.", macos(10.0, 10.7));
+/// Fails, as there are no certificate libraries.
 CSSM_RETURN CSSM_CL_FreeFieldValue(CSSM_CL_HANDLE CLHandle, const SecAsn1Oid *CertOrCrlOid, CSSM_DATA_PTR Value) API_DEPRECATED("No longer supported.", macos(10.0, 10.7));
+/// Fails, as there are no certificate libraries.
 CSSM_RETURN CSSM_CL_CertCache(CSSM_CL_HANDLE CLHandle, const SecAsn1Item *Cert, CSSM_HANDLE_PTR CertHandle) API_DEPRECATED("No longer supported.", macos(10.0, 10.7));
+/// Fails, as there are no certificate libraries.
 CSSM_RETURN CSSM_CL_CertGetFirstCachedFieldValue(CSSM_CL_HANDLE CLHandle, CSSM_HANDLE CertHandle, const SecAsn1Oid *CertField, CSSM_HANDLE_PTR ResultsHandle, uint32 *NumberOfMatchedFields, CSSM_DATA_PTR *Value) API_DEPRECATED("No longer supported.", macos(10.0, 10.7));
 CSSM_RETURN CSSM_CL_CertGetNextCachedFieldValue(CSSM_CL_HANDLE CLHandle, CSSM_HANDLE ResultsHandle, CSSM_DATA_PTR *Value) API_DEPRECATED("No longer supported.", macos(10.0, 10.7));
+/// Fails, as there are no certificate libraries.
 CSSM_RETURN CSSM_CL_CertAbortCache(CSSM_CL_HANDLE CLHandle, CSSM_HANDLE CertHandle) API_DEPRECATED("No longer supported.", macos(10.0, 10.7));
 CSSM_RETURN CSSM_CL_CertGroupToSignedBundle(CSSM_CL_HANDLE CLHandle, CSSM_CC_HANDLE CCHandle, const CSSM_CERTGROUP *CertGroupToBundle, const CSSM_CERT_BUNDLE_HEADER *BundleInfo, CSSM_DATA_PTR SignedBundle) API_DEPRECATED("No longer supported.", macos(10.0, 10.7));
 CSSM_RETURN CSSM_CL_CertGroupFromVerifiedBundle(CSSM_CL_HANDLE CLHandle, CSSM_CC_HANDLE CCHandle, const CSSM_CERT_BUNDLE *CertBundle, const SecAsn1Item *SignerCert, CSSM_CERTGROUP_PTR *CertGroup) API_DEPRECATED("No longer supported.", macos(10.0, 10.7));
@@ -190,4 +201,5 @@ CSSM_RETURN CSSM_DL_PassThrough(CSSM_DL_DB_HANDLE DLDBHandle, uint32 PassThrough
 
 #ifdef __cplusplus
 }
+#endif
 #endif

@@ -1,4 +1,6 @@
 #pragma once
+#include <TargetConditionals.h>
+#if TARGET_OS_OSX
 #include <os/availability.h>
 #include <Security/SecTransform.h>
 #include <Security/SecBase.h>
@@ -18,4 +20,5 @@ SecTransformRef _Nullable SecVerifyTransformCreate(SecKeyRef _Nonnull key, CFDat
 
 #ifdef __cplusplus
 }
+#endif
 #endif

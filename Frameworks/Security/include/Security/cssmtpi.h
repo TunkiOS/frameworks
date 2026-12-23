@@ -1,4 +1,6 @@
 #pragma once
+#include <TargetConditionals.h>
+#if TARGET_OS_OSX
 #include <os/availability.h>
 #include <Security/cssmtype.h>
 
@@ -36,4 +38,5 @@ typedef struct cssm_spi_tp_funcs *CSSM_SPI_TP_FUNCS_PTR API_DEPRECATED("No longe
 
 #ifdef __cplusplus
 }
+#endif
 #endif

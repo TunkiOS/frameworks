@@ -1,4 +1,6 @@
 #pragma once
+#include <TargetConditionals.h>
+#if TARGET_OS_OSX
 #include <os/availability.h>
 #include <Security/SecTransform.h>
 
@@ -71,4 +73,5 @@ extern CFTypeRef _Nonnull SecTransformNoData(void) API_DEPRECATED("No longer sup
 
 #ifdef __cplusplus
 }
+#endif
 #endif

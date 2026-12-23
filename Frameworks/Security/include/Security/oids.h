@@ -1,4 +1,6 @@
 #pragma once
+#include <TargetConditionals.h>
+#if TARGET_OS_OSX
 #include <os/availability.h>
 #include <libDER/DERItem.h>
 #include <stdint.h>
@@ -91,4 +93,5 @@ extern const DERItem oidGoogleOCSPSignedCertificateTimestamp;
 
 #ifdef __cplusplus
 }
+#endif
 #endif

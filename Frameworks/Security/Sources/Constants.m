@@ -1,5 +1,5 @@
 // The constants Security exports, with the values the installed library holds.
-// Written by Scripts/scaffold-framework.py.
+#import <TargetConditionals.h>
 #import <Security/Security.h>
 #import <Security/AuthSession.h>
 #import <Security/Authorization.h>
@@ -87,6 +87,7 @@
 // The frameworks the headers build on.
 __asm__(".linker_option \"-framework\", \"CoreFoundation\"");
 
+#if TARGET_OS_OSX
 const SecAsn1Oid CSSMOID_ADC_CERT_POLICY;
 const SecAsn1Oid CSSMOID_AD_CA_ISSUERS;
 const SecAsn1Oid CSSMOID_AD_CA_REPOSITORY;
@@ -552,6 +553,7 @@ const CSSM_GUID gGuidAppleSdCSPDL = {2820413831, 51471, 54289, {132, 154, 0, 5, 
 const CSSM_GUID gGuidAppleX509CL = {2753304967, 51471, 54289, {132, 154, 0, 5, 2, 181, 33, 34}};
 const CSSM_GUID gGuidAppleX509TP = {2770082183, 51471, 54289, {132, 154, 0, 5, 2, 181, 33, 34}};
 const CSSM_GUID gGuidCssm = {2686196103, 51471, 54289, {132, 154, 0, 5, 2, 181, 33, 34}};
+#endif
 const CFStringRef _Nonnull kCMSEncoderDigestAlgorithmSHA1 = CFSTR("sha1");
 const CFStringRef _Nonnull kCMSEncoderDigestAlgorithmSHA256 = CFSTR("sha256");
 const CFStringRef _Nonnull kSSLSessionConfig_3DES_fallback = CFSTR("3DES_fallback");
@@ -589,6 +591,7 @@ const CFStringRef kSecACLAuthorizationLogin = CFSTR("ACLAuthorizationLogin");
 const CFStringRef kSecACLAuthorizationMAC = CFSTR("ACLAuthorizationMAC");
 const CFStringRef kSecACLAuthorizationPartitionID = CFSTR("ACLAuthorizationPartitionID");
 const CFStringRef kSecACLAuthorizationSign = CFSTR("ACLAuthorizationSign");
+#if TARGET_OS_OSX
 const SecAsn1Template kSecAsn1AnyTemplate[];
 const SecAsn1Template kSecAsn1BMPStringTemplate[];
 const SecAsn1Template kSecAsn1BitStringTemplate[];
@@ -663,6 +666,7 @@ const SecAsn1Template kSecAsn1UTF8StringTemplate[];
 const SecAsn1Template kSecAsn1UniversalStringTemplate[];
 const SecAsn1Template kSecAsn1UnsignedIntegerTemplate[];
 const SecAsn1Template kSecAsn1VisibleStringTemplate[];
+#endif
 const CFStringRef _Nonnull kSecAttrAccess = CFSTR("acls");
 const CFStringRef _Nonnull kSecAttrAccessControl = CFSTR("accc");
 const CFStringRef _Nonnull kSecAttrAccessGroup = CFSTR("agrp");
@@ -1228,6 +1232,7 @@ const CFStringRef _Nonnull kSecValueData = CFSTR("v_Data");
 const CFStringRef _Nonnull kSecValuePersistentRef = CFSTR("v_PersistentRef");
 const CFStringRef _Nonnull kSecValueRef = CFSTR("v_Ref");
 const CFStringRef kSecZLibEncoding = CFSTR("zlib");
+#if TARGET_OS_OSX
 const DERItem oidAdCAIssuer;
 const DERItem oidAdOCSP;
 const DERItem oidAnsip384r1;
@@ -1308,3 +1313,4 @@ const DERItem oidStateOrProvinceName;
 const DERItem oidSubjectAltName;
 const DERItem oidSubjectInfoAccess;
 const DERItem oidSubjectKeyIdentifier;
+#endif

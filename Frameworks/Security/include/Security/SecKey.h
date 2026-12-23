@@ -1,4 +1,5 @@
 #pragma once
+#include <TargetConditionals.h>
 #include <os/availability.h>
 #include <Availability.h>
 #include <Security/SecBase.h>
@@ -75,6 +76,7 @@ enum API_DEPRECATED("No longer supported.", macos(10.3, 12.0)) {
     kSecKeyUnwrap = 26
 };
 #endif
+#if TARGET_OS_OSX
 #ifdef __OBJC__
 enum __attribute__((enum_extensibility(open))) SecCredentialType : uint32;
 typedef enum SecCredentialType SecCredentialType;
@@ -92,6 +94,7 @@ enum API_DEPRECATED("No longer supported.", macos(10.3, 12.0)) {
     kSecCredentialTypeWithUI,
     kSecCredentialTypeNoUI
 };
+#endif
 #endif
 #ifdef __OBJC__
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) SecPadding : uint32_t;
@@ -163,25 +166,39 @@ enum API_DEPRECATED("No longer supported.", macos(10.9, 12.0)) {
 #endif
 extern const CFStringRef _Nonnull kSecPrivateKeyAttrs API_AVAILABLE(macos(10.8), ios(2.0), tvos(4.0), watchos(1.0));
 extern const CFStringRef _Nonnull kSecPublicKeyAttrs API_AVAILABLE(macos(10.8), ios(2.0), tvos(4.0), watchos(1.0));
+/// The Core Foundation type of keys.
 CFTypeID SecKeyGetTypeID(void) API_AVAILABLE(macos(10.3), ios(2.0), tvos(4.0), watchos(1.0));
+#if TARGET_OS_OSX
 OSStatus SecKeyCreatePair(SecKeychainRef _Nullable keychainRef, CSSM_ALGORITHMS algorithm, uint32 keySizeInBits, CSSM_CC_HANDLE contextHandle, CSSM_KEYUSE publicKeyUsage, uint32 publicKeyAttr, CSSM_KEYUSE privateKeyUsage, uint32 privateKeyAttr, SecAccessRef _Nullable initialAccess, __attribute__((cf_returns_retained)) SecKeyRef _Nullable *publicKey, __attribute__((cf_returns_retained)) SecKeyRef _Nullable *privateKey) API_DEPRECATED("No longer supported.", macos(10.0, 10.7)) API_UNAVAILABLE(ios, watchos, tvos, macCatalyst);
 OSStatus SecKeyGenerate(SecKeychainRef _Nullable keychainRef, CSSM_ALGORITHMS algorithm, uint32 keySizeInBits, CSSM_CC_HANDLE contextHandle, CSSM_KEYUSE keyUsage, uint32 keyAttr, SecAccessRef _Nullable initialAccess, __attribute__((cf_returns_retained)) SecKeyRef _Nullable *keyRef) API_DEPRECATED("No longer supported.", macos(10.0, 10.7)) API_UNAVAILABLE(ios, watchos, tvos, macCatalyst);
+/// Fails, as there are no such structures of keys.
 OSStatus SecKeyGetCSSMKey(SecKeyRef _Nonnull key, const CSSM_KEY * _Nullable * _Nonnull cssmKey) API_DEPRECATED("No longer supported.", macos(10.0, 10.7));
+/// Fails, as there are no providers of cryptography.
 OSStatus SecKeyGetCSPHandle(SecKeyRef _Nonnull keyRef, CSSM_CSP_HANDLE * _Nonnull cspHandle) API_DEPRECATED("No longer supported.", macos(10.0, 10.7));
+/// Fails, as there are no such credentials.
 OSStatus SecKeyGetCredentials(SecKeyRef _Nonnull keyRef, CSSM_ACL_AUTHORIZATION_TAG operation, SecCredentialType credentialType, const CSSM_ACCESS_CREDENTIALS * _Nullable * _Nonnull outCredentials) API_DEPRECATED("No longer supported.", macos(10.0, 10.7));
+#endif
 __attribute__((cf_returns_retained)) SecKeyRef SecKeyGenerateSymmetric(CFDictionaryRef _Nonnull parameters, CFErrorRef _Nullable * _Nullable error) API_DEPRECATED("No longer supported.", macos(10.7, 12.0));
+/// Makes a key from its bytes, as SecKeyCreateWithData does.
 SecKeyRef _Nullable SecKeyCreateFromData(CFDictionaryRef _Nonnull parameters, CFDataRef _Nonnull keyData, CFErrorRef _Nullable * _Nullable error) API_DEPRECATED("No longer supported.", macos(10.7, 12.0));
 typedef void (^SecKeyGeneratePairBlock)(SecKeyRef _Nonnull, SecKeyRef _Nonnull, CFErrorRef _Nonnull);
 void SecKeyGeneratePairAsync(CFDictionaryRef _Nonnull parameters, dispatch_queue_t _Nonnull deliveryQueue, SecKeyGeneratePairBlock _Nonnull result) API_DEPRECATED("No longer supported.", macos(10.7, 12.0));
 __attribute__((cf_returns_retained)) SecKeyRef SecKeyDeriveFromPassword(CFStringRef _Nonnull password, CFDictionaryRef _Nonnull parameters, CFErrorRef _Nullable * _Nullable error) API_DEPRECATED("No longer supported.", macos(10.7, 12.0));
 CFDataRef _Nullable SecKeyWrapSymmetric(SecKeyRef _Nonnull keyToWrap, SecKeyRef _Nonnull wrappingKey, CFDictionaryRef _Nonnull parameters, CFErrorRef _Nullable * _Nullable error) API_DEPRECATED("No longer supported.", macos(10.7, 12.0));
 SecKeyRef _Nullable SecKeyUnwrapSymmetric(CFDataRef _Nullable * _Nonnull keyToUnwrap, SecKeyRef _Nonnull unwrappingKey, CFDictionaryRef _Nonnull parameters, CFErrorRef _Nullable * _Nullable error) API_DEPRECATED("No longer supported.", macos(10.7, 12.0));
+/// Makes a private key, and gives it and its public one.
 OSStatus SecKeyGeneratePair(CFDictionaryRef _Nonnull parameters, __attribute__((cf_returns_retained)) SecKeyRef _Nullable *publicKey, __attribute__((cf_returns_retained)) SecKeyRef _Nullable *privateKey) API_DEPRECATED("No longer supported.", macos(10.7, 12.0), ios(2.0, 15.0), tvos(4.0, 15.0), watchos(1.0, 8.0));
+/// Makes a private key, and keeps it in the keychain if the attributes say so.
 SecKeyRef _Nullable SecKeyCreateRandomKey(CFDictionaryRef _Nonnull parameters, CFErrorRef _Nullable * _Nullable error) API_AVAILABLE(macos(10.12), ios(10.0), tvos(10.0), watchos(3.0));
+/// Makes a key from the bytes that SecKeyCopyExternalRepresentation gives.
 SecKeyRef _Nullable SecKeyCreateWithData(CFDataRef _Nonnull keyData, CFDictionaryRef _Nonnull attributes, CFErrorRef _Nullable * _Nullable error) API_AVAILABLE(macos(10.12), ios(10.0), tvos(10.0), watchos(3.0));
+/// Gives the size of a key's blocks in bytes.
 size_t SecKeyGetBlockSize(SecKeyRef _Nonnull key) API_AVAILABLE(macos(10.6), ios(2.0), tvos(4.0), watchos(1.0));
+/// Gives the bytes of a key: PKCS #1 for RSA, and X9.63 for a curve.
 CFDataRef _Nullable SecKeyCopyExternalRepresentation(SecKeyRef _Nonnull key, CFErrorRef _Nullable * _Nullable error) API_AVAILABLE(macos(10.12), ios(10.0), tvos(10.0), watchos(3.0));
+/// Gives what is known about a key.
 CFDictionaryRef _Nullable SecKeyCopyAttributes(SecKeyRef _Nonnull key) API_AVAILABLE(macos(10.12), ios(10.0), tvos(10.0), watchos(3.0));
+/// Gives the public key of a private one, or a public key again.
 SecKeyRef _Nullable SecKeyCopyPublicKey(SecKeyRef _Nonnull key) API_AVAILABLE(macos(10.12), ios(10.0), tvos(10.0), watchos(3.0));
 typedef CFStringRef SecKeyAlgorithm __attribute__((swift_wrapper(enum))) API_AVAILABLE(macos(10.12), ios(10.0), tvos(10.0), watchos(3.0));
 extern const SecKeyAlgorithm _Nonnull kSecKeyAlgorithmRSASignatureRaw API_AVAILABLE(macos(10.12), ios(10.0), tvos(10.0), watchos(3.0));
@@ -271,36 +288,52 @@ extern const SecKeyAlgorithm _Nonnull kSecKeyAlgorithmECDHKeyExchangeCofactorX96
 extern const SecKeyAlgorithm _Nonnull kSecKeyAlgorithmECDHKeyExchangeCofactorX963SHA256 API_AVAILABLE(macos(10.12), ios(10.0), tvos(10.0), watchos(3.0));
 extern const SecKeyAlgorithm _Nonnull kSecKeyAlgorithmECDHKeyExchangeCofactorX963SHA384 API_AVAILABLE(macos(10.12), ios(10.0), tvos(10.0), watchos(3.0));
 extern const SecKeyAlgorithm _Nonnull kSecKeyAlgorithmECDHKeyExchangeCofactorX963SHA512 API_AVAILABLE(macos(10.12), ios(10.0), tvos(10.0), watchos(3.0));
+/// Signs a message or its digest with a private key.
 CFDataRef _Nullable SecKeyCreateSignature(SecKeyRef _Nonnull key, SecKeyAlgorithm _Nonnull algorithm, CFDataRef _Nonnull dataToSign, CFErrorRef _Nullable * _Nullable error) API_AVAILABLE(macos(10.12), ios(10.0), tvos(10.0), watchos(3.0));
+/// Checks a signature of a message or its digest with a public key.
 Boolean SecKeyVerifySignature(SecKeyRef _Nonnull key, SecKeyAlgorithm _Nonnull algorithm, CFDataRef _Nonnull signedData, CFDataRef _Nonnull signature, CFErrorRef _Nullable * _Nullable error) API_AVAILABLE(macos(10.12), ios(10.0), tvos(10.0), watchos(3.0));
+/// Encrypts data for the owner of a public key.
 CFDataRef _Nullable SecKeyCreateEncryptedData(SecKeyRef _Nonnull key, SecKeyAlgorithm _Nonnull algorithm, CFDataRef _Nonnull plaintext, CFErrorRef _Nullable * _Nullable error) API_AVAILABLE(macos(10.12), ios(10.0), tvos(10.0), watchos(3.0));
+/// Decrypts data with a private key.
 CFDataRef _Nullable SecKeyCreateDecryptedData(SecKeyRef _Nonnull key, SecKeyAlgorithm _Nonnull algorithm, CFDataRef _Nonnull ciphertext, CFErrorRef _Nullable * _Nullable error) API_AVAILABLE(macos(10.12), ios(10.0), tvos(10.0), watchos(3.0));
 typedef CFStringRef SecKeyKeyExchangeParameter __attribute__((swift_wrapper(enum))) API_AVAILABLE(macos(10.12), ios(10.0), tvos(10.0), watchos(3.0));
 extern const SecKeyKeyExchangeParameter _Nonnull kSecKeyKeyExchangeParameterRequestedSize API_AVAILABLE(macos(10.12), ios(10.0), tvos(10.0), watchos(3.0));
 extern const SecKeyKeyExchangeParameter _Nonnull kSecKeyKeyExchangeParameterSharedInfo API_AVAILABLE(macos(10.12), ios(10.0), tvos(10.0), watchos(3.0));
+/// Agrees on a secret with the owner of another key of the same curve.
 CFDataRef _Nullable SecKeyCopyKeyExchangeResult(SecKeyRef _Nonnull privateKey, SecKeyAlgorithm _Nonnull algorithm, SecKeyRef _Nonnull publicKey, CFDictionaryRef _Nonnull parameters, CFErrorRef _Nullable * _Nullable error) API_AVAILABLE(macos(10.12), ios(10.0), tvos(10.0), watchos(3.0));
 #ifdef __OBJC__
 enum __attribute__((enum_extensibility(open))) SecKeyOperationType : CFIndex;
 typedef enum SecKeyOperationType SecKeyOperationType;
 
 enum API_AVAILABLE(macos(10.12), ios(10.0), tvos(10.0), watchos(3.0)) SecKeyOperationType : CFIndex {
+    /// Make a signature.
     kSecKeyOperationTypeSign = 0,
+    /// Check a signature.
     kSecKeyOperationTypeVerify = 1,
+    /// Encrypt data.
     kSecKeyOperationTypeEncrypt = 2,
+    /// Decrypt data.
     kSecKeyOperationTypeDecrypt = 3,
+    /// Agree on a secret.
     kSecKeyOperationTypeKeyExchange = 4
 };
 #else
 typedef CFIndex SecKeyOperationType;
 
 enum API_AVAILABLE(macos(10.12), ios(10.0), tvos(10.0), watchos(3.0)) {
+    /// Make a signature.
     kSecKeyOperationTypeSign = 0,
+    /// Check a signature.
     kSecKeyOperationTypeVerify = 1,
+    /// Encrypt data.
     kSecKeyOperationTypeEncrypt = 2,
+    /// Decrypt data.
     kSecKeyOperationTypeDecrypt = 3,
+    /// Agree on a secret.
     kSecKeyOperationTypeKeyExchange = 4
 };
 #endif
+/// Tells whether a key can be used in some way with an algorithm.
 Boolean SecKeyIsAlgorithmSupported(SecKeyRef _Nonnull key, SecKeyOperationType operation, SecKeyAlgorithm _Nonnull algorithm) API_AVAILABLE(macos(10.12), ios(10.0), tvos(10.0), watchos(3.0));
 
 #ifdef __cplusplus

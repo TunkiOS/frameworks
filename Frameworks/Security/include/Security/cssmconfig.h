@@ -1,7 +1,8 @@
 #pragma once
+#include <TargetConditionals.h>
+#if TARGET_OS_OSX
 #include <os/availability.h>
 #include <AvailabilityMacros.h>
-#include <TargetConditionals.h>
 #include <ConditionalMacros.h>
 #include <sys/types.h>
 #include <stdint.h>
@@ -16,3 +17,4 @@ typedef uint16_t uint16;
 typedef uint8_t uint8;
 typedef intptr_t CSSM_INTPTR;
 typedef size_t CSSM_SIZE;
+#endif

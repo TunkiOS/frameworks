@@ -1,4 +1,6 @@
 #pragma once
+#include <TargetConditionals.h>
+#if TARGET_OS_OSX
 #include <os/availability.h>
 #include <Security/SecAsn1Types.h>
 #include <Security/oidsbase.h>
@@ -171,4 +173,5 @@ extern const SecAsn1Oid CSSMOID_sect571r1 API_DEPRECATED("No longer supported.",
 
 #ifdef __cplusplus
 }
+#endif
 #endif

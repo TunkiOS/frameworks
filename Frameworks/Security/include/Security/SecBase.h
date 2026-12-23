@@ -62,6 +62,7 @@ struct API_UNAVAILABLE(ios, watchos, tvos, macCatalyst) SecKeychainAttributeInfo
     UInt32 * _Nullable format;
 };
 typedef struct SecKeychainAttributeInfo SecKeychainAttributeInfo API_UNAVAILABLE(ios, watchos, tvos, macCatalyst);
+/// Gives a text for people about the number of an error.
 CFStringRef _Nullable SecCopyErrorMessageString(OSStatus status, void * _Nullable reserved) API_AVAILABLE(macos(10.3));
 #ifdef __OBJC__
 

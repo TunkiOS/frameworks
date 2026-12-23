@@ -81,6 +81,7 @@ enum {
     errSessionInvalidFlags = -60011
 };
 #endif
+/// Gives the number of the session that the program is in, and what kind it is. Others aren't known.
 OSStatus SessionGetInfo(SecuritySessionId session, SecuritySessionId * _Nullable sessionId, SessionAttributeBits * _Nullable attributes);
 OSStatus SessionCreate(SessionCreationFlags flags, SessionAttributeBits attributes);
 
