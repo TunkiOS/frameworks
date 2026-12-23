@@ -18,7 +18,9 @@ API_AVAILABLE(macos(26.0), ios(26.0), macCatalyst(26.0), tvos(26.0)) API_UNAVAIL
 
 API_AVAILABLE(macos(26.0), ios(26.0), macCatalyst(26.0), tvos(26.0)) API_UNAVAILABLE(visionos, watchos)
 @interface AVCaptureExternalDisplayConfigurator : NSObject
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 - (nonnull instancetype)initWithDevice:(nonnull AVCaptureDevice *)device previewLayer:(nonnull CALayer *)previewLayer configuration:(nonnull AVCaptureExternalDisplayConfiguration *)configuration;
 @property (readonly, nonatomic, weak, nullable) AVCaptureDevice *device;
