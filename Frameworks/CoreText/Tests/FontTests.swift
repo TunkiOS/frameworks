@@ -27,6 +27,9 @@ func checkFonts() {
     checkFeatures()
     checkInterfaceFonts()
     checkSystemNames()
+    checkSystemWeights()
+    checkMonospacedSystemFonts()
+    checkTracking()
     checkFallback()
     checkGlyphDrawing()
     checkNoFont()
@@ -263,6 +266,114 @@ private func checkSystemNames() {
     check(attributes(CTFontCopyFontDescriptor(font(".AppleSystemUIFont", 13)))! == attributes(CTFontCopyFontDescriptor(regular))!)
     let named = CTFontDescriptorCreateWithNameAndSize(".AppleSystemUIFont" as CFString, 13)
     check(CFEqual(CTFontCreateWithFontDescriptor(named, 0, nil), regular))
+}
+
+private func fontName(_ font: CTFont) -> String { CTFontCopyPostScriptName(font) as String }
+
+/// A copy of a font in a weight.
+private func weighed(_ font: CTFont, _ weight: Double) -> CTFont {
+    CTFontCreateCopyWithAttributes(font, 0, nil, descriptor([kCTFontTraitsAttribute: [kCTFontWeightTrait: weight]]))
+}
+
+private func width(_ text: String, _ font: CTFont, _ more: [CFString: Any] = [:]) -> CGFloat {
+    let attributes = more.merging([kCTFontAttributeName: font]) { $1 }
+    return CGFloat(CTLineGetTypographicBounds(CTLineCreateWithAttributedString(CFAttributedStringCreate(nil, text as CFString, attributes as CFDictionary)), nil, nil, nil))
+}
+
+private func checkSystemWeights() {
+    let regular = CTFontCreateUIFontForLanguage(.system, 17, nil)!, usage = "NSCTFontUIUsageAttribute" as CFString
+    func type(_ font: CTFont) -> UInt32 { CTFontGetUIFontType(font).rawValue }
+    let weights: [(weight: Double, name: String, use: String, type: UInt32, width: CGFloat)] = [
+        (-0.8, "Ultralight", "UltraLight", 104, 68.733), (-0.6, "Thin", "Thin", 102, 69.162), (-0.4, "Light", "Light", 103, 70.040), (0.23, "Medium", "Medium", 105, 72.673),
+        (0.3, "Semibold", "Demi", 106, 74.097), (0.4, "Bold", "Bold", 107, 76.056), (0.56, "Heavy", "Heavy", 108, 78.905), (0.62, "Black", "Black", 109, 81.397)]
+    // The widths are near, since places on axes may round what a letter moves the pen by.
+    for (weight, name, use, number, wide) in weights {
+        let font = weighed(regular, weight), slanted = CTFontCreateCopyWithSymbolicTraits(font, 0, nil, .traitItalic, .traitItalic)!
+        check(fontName(font) == ".SFNS-" + name && CTFontCopyFamilyName(font) as String == ".AppleSystemUIFont" && CTFontCopyFullName(font) as String == "System Font " + name, name)
+        check(attributes(CTFontCopyFontDescriptor(font))?[usage] as? String == "CTFont\(use)Usage" && type(font) == number, name)
+        check(CTFontGetSymbolicTraits(font) == (weight >= 0.3 ? .traitBold : []) && isNear(width("Hamburg", font), wide), "\(name) \(width("Hamburg", font))")
+        check(fontName(slanted) == ".SFNS-\(name)Italic" && CTFontCopyFullName(slanted) as String == "System Font Regular Italic \(name) Italic" && type(slanted) == number + 29, name)
+        check(attributes(CTFontCopyFontDescriptor(slanted))?[usage] as? String == "CTFont\(use)ItalicUsage", name)
+        check(CFEqual(CTFontCreateWithFontDescriptor(CTFontCopyFontDescriptor(font), 0, nil), font), name)
+    }
+    check(CFEqual(weighed(regular, 0), regular) && name(weighed(regular, -1)) == ".SFNS-Ultralight" && name(weighed(regular, 1)) == ".SFNS-Black")
+    // One between two is as far between them, and has no name but its place's.
+    let between = weighed(regular, 0.1)
+    check(fontName(between).hasPrefix(".SFNS-Regular_") && isNear((CTFontCopyTraits(between) as NSDictionary)[kCTFontWeightTrait] as? CGFloat ?? 9, 0.1, within: 0.001))
+    check(isNear(width("Hamburg", between), 71.566), "\(width("Hamburg", between))")
+    check(CTFontCopyFamilyName(between) as String == ".SF NS" && CTFontCopyFullName(between) as String == ".SF NS Regular" && attributes(CTFontCopyFontDescriptor(between))?.count == 2)
+    // Only the regular one is made bold, and all are made regular.
+    func bold(_ font: CTFont, _ isBold: Bool) -> String { CTFontCreateCopyWithSymbolicTraits(font, 0, nil, isBold ? .traitBold : [], .traitBold).map(fontName) ?? "" }
+    check(bold(regular, true) == ".SFNS-Bold" && bold(weighed(regular, 0.23), true) == ".SFNS-Medium" && bold(weighed(regular, -0.4), true) == ".SFNS-Light")
+    check(bold(weighed(regular, 0.56), false) == ".SFNS-Regular")
+    // A weight changes what has a use, but not a name; nor does it change other fonts.
+    func made(_ attributes: [CFString: Any]) -> String { fontName(CTFontCreateWithFontDescriptor(descriptor(attributes.merging([kCTFontTraitsAttribute: [kCTFontWeightTrait: 0.4]]) { $1 }), 17, nil)) }
+    check(made([usage: "CTFontRegularUsage"]) == ".SFNS-Bold" && made([kCTFontNameAttribute: ".AppleSystemUIFont"]) == ".SFNS-Regular")
+    check(made([kCTFontFamilyNameAttribute: ".AppleSystemUIFont"]) == ".SFNS-Bold" && made([usage: "CTFontNoSuchUsage"]) != ".SFNS-Regular")
+    check(name(weighed(font("Helvetica"), 0.4)) == "Helvetica")
+    // At another size it is drawn for that size.
+    check(isNear(width("Hamburg", CTFontCreateCopyWithAttributes(weighed(regular, 0.4), 12, nil, nil)), 55.819))
+    let slanted = CTFontCreateCopyWithSymbolicTraits(regular, 0, nil, .traitItalic, .traitItalic)!, emphasized = CTFontCreateUIFontForLanguage(.emphasizedSystem, 17, nil)!
+    let both = CTFontCreateCopyWithSymbolicTraits(emphasized, 0, nil, .traitItalic, .traitItalic)!
+    check(CTFontCopyFullName(slanted) as String == "System Font Regular Italic Regular Italic" && CTFontCopyDisplayName(slanted) as String == "System Font Italic")
+    check(CTFontCopyDisplayName(emphasized) as String == "System Font Emphasized" && CTFontCopyDisplayName(both) as String == ".AppleSystemUIFontEmphasizedItalic" && type(both) == 52)
+}
+
+private func checkMonospacedSystemFonts() {
+    let family = ".AppleSystemUIFontMonospaced", weights: KeyValuePairs = ["Light": -0.4, "Regular": 0, "Medium": 0.23, "Semibold": 0.3, "Bold": 0.4, "Heavy": 0.56]
+    for (number, (weight, trait)) in weights.enumerated() {
+        for (isItalic, end) in [(false, ""), (true, "Italic")] {
+            let name = "\(family)-\(weight)\(end)", font = font(name, 17), traits = CTFontCopyTraits(font) as NSDictionary
+            check(fontName(font) == name && CTFontCopyFamilyName(font) as String == family && CTFontCopyFullName(font) as String == name, name)
+            check(CTFontGetSymbolicTraits(font).rawValue == 0x4400 | (trait >= 0.3 ? 2 : 0) | (isItalic ? 1 : 0) && isNear(traits[kCTFontWeightTrait] as? CGFloat ?? 9, trait, within: 0.001), name)
+            check(CTFontGetUIFontType(font).rawValue == UInt32(253 + number + (isItalic ? 6 : 0)) && isNear(CTFontGetSlantAngle(font), isItalic ? 12.5 : 0), name)
+            check(isNear(width("iiii", font), 42.035, within: 0.002) && isNear(width("MMMM", font), 42.035, within: 0.002), name)
+            check(attributes(CTFontCopyFontDescriptor(font))?["NSCTFontUIUsageAttribute" as CFString] as? String == "CTFontSystemUIMonospaced\(weight)\(end)", name)
+            check(CFEqual(CTFontCreateWithFontDescriptor(CTFontCopyFontDescriptor(font), 0, nil), font), name)
+        }
+    }
+    check(name(CTFontCreateWithFontDescriptor(descriptor([kCTFontFamilyNameAttribute: family]), 17, nil)) == family + "-Light")
+    for end in ["", "-Ultralight", "-Thin", "-Black", "-Nonsense"] { check(name(font(family + end, 17)) == "Helvetica", end) }
+    let regular = font(family + "-Regular", 17)
+    check(CTFontCreateCopyWithSymbolicTraits(regular, 0, nil, .traitBold, .traitBold).map(fontName) == family + "-Semibold")
+    check(CTFontCreateCopyWithSymbolicTraits(font(family + "-Bold", 17), 0, nil, [], .traitBold).map(fontName) == family + "-Regular")
+    check(name(weighed(regular, 0.4)) == family + "-Regular")
+}
+
+private func checkTracking() {
+    func system(_ size: CGFloat) -> CTFont { CTFontCreateUIFontForLanguage(.system, size, nil)! }
+    // The letters of the system's font are closer or further apart by its size, in what glyphs move the pen by too.
+    let widths: KeyValuePairs<CGFloat, CGFloat> = [4: 31.2891, 8: 61.4062, 10: 75.3906, 12.16: 90.1906, 12.5: 92.4072, 13: 95.7227, 17: 121.8555, 17.5: 125.3542, 20: 141.9144, 28: 199.6094, 60: 422.1680, 200: 1398.4375]
+    for (size, wide) in widths {
+        var glyphs = [CGGlyph](repeating: 0, count: 10)
+        CTFontGetGlyphsForCharacters(system(size), Array(repeating: 0x48, count: 10), &glyphs, 10)
+        let sum = CTFontGetAdvancesForGlyphs(system(size), .horizontal, glyphs, nil, 10)
+        check(isNear(width("HHHHHHHHHH", system(size)), wide) && isNear(CGFloat(sum), wide), "\(size): \(sum)")
+    }
+    // It is beside kerning, and what is asked for.
+    let font = system(17), kern = kCTKernAttributeName, track = kCTTrackingAttributeName
+    let asked: [([CFString: Any], CGFloat)] = [([:], 40.8564), ([kern: 0], 44.0938), ([kern: 1], 44.8564), ([kern: -1], 36.8564), ([track: 0], 40.8564), ([track: 1], 44.8564),
+                                               ([kern: 0, track: 0], 44.0938), ([kern: 0, track: 1], 48.0938)]
+    for (attributes, wide) in asked { check(isNear(width("AVAV", font, attributes), wide, within: 0.002), "\(attributes): \(width("AVAV", font, attributes))") }
+    // It is after what takes room, and not in another font.
+    let texts: KeyValuePairs<String, CGFloat> = ["H H ": 33.0703, "HH\n": 24.3711, "H\tH": 40.1855, "a\u{200D}be\u{301}": 28.2393]
+    for (text, wide) in texts { check(isNear(width(text, font), wide, within: 0.002), "\(text.debugDescription): \(width(text, font))") }
+    let other = CTFontCreateForString(font, "日" as CFString, CFRange(location: 0, length: 1))
+    check(isNear(width("H日H", font), 2 * width("H", font) + width("日", other), within: 0.002))
+    // Carets go after it, where they are in the middle of kerning.
+    func carets(_ text: String, _ attributes: [CFString: Any] = [:]) -> [CGFloat] {
+        let line = CTLineCreateWithAttributedString(CFAttributedStringCreate(nil, text as CFString, attributes.merging([kCTFontAttributeName: font]) { $1 } as CFDictionary))
+        return (0 ... text.utf16.count).map { CTLineGetOffsetForStringIndex(line, $0, nil) }
+    }
+    let places: [(String, [CFString: Any], [CGFloat])] = [("HHH", [:], [0, 12.1855, 24.3711, 36.5566]), ("HHH", [kern: 1], [0, 12.6855, 25.8711, 38.5566]), ("AVA", [:], [0, 10.4839, 20.4282, 30.9121]),
+                                                          ("H H ", [:], [0, 12.1855, 16.5352, 28.7207, 33.0703]), ("HH\n", [:], [0, 12.1855, 24.3711, 24.3711])]
+    for (text, attributes, expected) in places {
+        let found = carets(text, attributes)
+        check(zip(found, expected).allSatisfy { isNear($0, $1, within: 0.002) }, "\(text.debugDescription) \(attributes): \(found)")
+    }
+    // Others that have the table for it aren't.
+    let hoefler = CTFontCreateWithName("HoeflerText-Regular" as CFString, 17, nil)
+    check(!CTFontHasTable(hoefler, CTFontTableTag(kCTFontTableTrak)) || isNear(width("HHHH", hoefler), 58.888, within: 0.002))
 }
 
 private func checkFallback() {

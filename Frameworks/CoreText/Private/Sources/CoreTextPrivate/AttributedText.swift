@@ -91,7 +91,7 @@ public final class AttributedText: Sendable {
                 style.box?.width = 0
                 if first < end { runs.append(StyleRun(range: first ..< end, style: style)) }
             } else {
-                runs.append(StyleRun(range: start ..< end, style: style))
+                runs += Self.tracked(StyleRun(range: start ..< end, style: style), by: attributes.font.layoutTracking, units)
             }
             kept.append(attributes)
             starts.append(start)
@@ -112,7 +112,11 @@ public final class AttributedText: Sendable {
         style.tabs = attributes.paragraph.tabStops
         style.kerning = attributes.kerning
         // No tracking leaves the font's own kerning as it is.
-        if let tracking = attributes.tracking { style.kerning = tracking == 0 ? nil : tracking }
+        if let tracking = attributes.tracking {
+            style.kerning = tracking == 0 ? nil : tracking
+            // QUIRK: kerning of 0 is still none of the font's own. Observed on macOS 27.0.1 in the widths of lines; checkTracking pins it.
+            if attributes.kerning == 0 { style.features.append(FontFeature("kern", 0)) }
+        }
         switch attributes.ligatures {
         case 0: style.features += [FontFeature("liga", 0), FontFeature("clig", 0)]
         case 2: style.features += [FontFeature("dlig"), FontFeature("hlig")]
@@ -121,6 +125,41 @@ public final class AttributedText: Sendable {
         if let (width, metrics) = attributes.box { style.box = Box(width: width, ascent: metrics.ascent, descent: metrics.descent) }
         else if let width = font.fixedAdvance { style.box = Box(width: width, ascent: font.ascent, descent: font.descent) }
         return style
+    }
+
+    /// A run with the tracking of its font added after each character the font itself draws, which is all of it if there is none.
+    private static func tracked(_ run: StyleRun, by tracking: Double, _ units: [UInt16]) -> [StyleRun] {
+        guard tracking != 0, run.style.box == nil else { return [run] }
+        var tracked = run.style
+        // Kerning of 0 stands for none of the font's own.
+        if tracked.kerning == 0 { tracked.features.append(FontFeature("kern", 0)) }
+        let sum = (tracked.kerning ?? 0) + tracking
+        tracked.kerning = sum == 0 ? nil : sum
+        var runs: [StyleRun] = [], start = run.range.lowerBound, end = start, isTracked = false
+        for character in String(decoding: units[run.range], as: UTF16.self).flatMap(withoutJoiners) {
+            let isOwn = character.unicodeScalars.contains(where: shows) && run.style.font.face.covers(character)
+            if isOwn != isTracked, end > start {
+                runs.append(StyleRun(range: start ..< end, style: isTracked ? tracked : run.style))
+                start = end
+            }
+            isTracked = isOwn
+            end += character.utf16.count
+        }
+        if end > start { runs.append(StyleRun(range: start ..< end, style: isTracked ? tracked : run.style)) }
+        return runs
+    }
+
+    /// A character, and what joins it to the next on its own, since that has no room to add to.
+    private static func withoutJoiners(_ character: Character) -> [Character] {
+        let scalars = character.unicodeScalars
+        guard scalars.count > 1, let last = scalars.last, !shows(last), let shown = scalars.lastIndex(where: shows) else { return [character] }
+        return [Character(String(scalars[...shown])), Character(String(scalars[scalars.index(after: shown)...]))]
+    }
+
+    /// Whether a character takes room, as a line's end or a joiner doesn't.
+    private static func shows(_ scalar: Unicode.Scalar) -> Bool {
+        if scalar.value >= 0x20, scalar.value < 0x7F { return true }
+        return !scalar.properties.isDefaultIgnorableCodePoint && ![.control, .lineSeparator, .paragraphSeparator].contains(scalar.properties.generalCategory)
     }
 
     /// The attributes of the character at a place; the last ones' at the end, and nil for an empty text.
@@ -153,6 +192,8 @@ public final class AttributedText: Sendable {
 extension SizedFont {
     /// The size it is shaped in: with how much wider its matrix makes it.
     var layoutSize: Double { matrix.a > 0 ? size * matrix.a : size }
+    /// The tracking of letters laid out at that size.
+    var layoutTracking: Double { matrix.a > 0 ? tracking : with(matrix: .identity).tracking }
 }
 
 /// The typefaces of the faces that texts were shaped in.

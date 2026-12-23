@@ -3,9 +3,6 @@ import SwiftText
 
 /// A face at a size, with what else a font can be made with. Measurements are in points.
 public struct SizedFont: Hashable, Sendable {
-    /// Which of the system's fonts it is, if it is one; those have names of their own.
-    public enum SystemRole: Hashable, Sendable { case regular, emphasized, italic, emphasizedItalic }
-
     /// The face its glyphs are from.
     public var typeface: Typeface
     /// Its size, before its matrix.
@@ -33,7 +30,7 @@ public struct SizedFont: Hashable, Sendable {
 
     /// The font of a name, or else the one that stands in for it.
     public init?(named name: String, size: Double, matrix: FontMatrix = .identity, in catalog: FontCatalog = .shared) {
-        if let system = SizedFont(systemNamed: name, size: size, in: catalog) {
+        if let role = SystemRole(named: name), let system = SizedFont(system: role, size: size, in: catalog) {
             self = system
             self.matrix = matrix
             return
@@ -43,76 +40,11 @@ public struct SizedFont: Hashable, Sendable {
         self.init(face, size: size, matrix: matrix)
     }
 
-    /// One of the fonts of user interfaces.
-    public init?(system role: SystemRole, size: Double, in catalog: FontCatalog = .shared) {
-        guard var face = catalog.systemTypeface else { return nil }
-        switch role {
-        case .regular: break
-        case .emphasized: face = SizedFont.changed(face, FontTraits.bold, catalog)
-        case .italic: face = SizedFont.changed(face, FontTraits.italic, catalog)
-        case .emphasizedItalic:
-            let slanted = SizedFont.changed(face, FontTraits.italic, catalog)
-            face = slanted.tables.location(named: "BoldItalic").map(slanted.varied) ?? SizedFont.changed(slanted, FontTraits.bold, catalog)
-        }
-        self.init(SizedFont.set(face, for: size), size: size)
-        systemRole = role
-    }
-
-    /// What the names of the system's fonts begin with.
-    private static let systemPrefix = ".AppleSystemUIFont"
-    /// The ends of the names of its other weights, with the ends of the names their faces have.
-    private static let systemWeights = ["UltraLight": "Ultralight", "Thin": "Thin", "Light": "Light", "Medium": "Medium", "Demi": "Semibold", "Heavy": "Heavy", "Black": "Black"]
-
-    /// Which font of user interfaces a name is of; nil for a name of another font, or of another weight.
-    public static func systemRole(named name: String) -> SystemRole? {
-        guard name.hasPrefix(systemPrefix) else { return nil }
-        return switch name.dropFirst(systemPrefix.count) {
-        case "": .regular
-        case "Bold", "Emphasized": .emphasized
-        case "Italic": .italic
-        case "BoldItalic": .emphasizedItalic
-        default: nil
-        }
-    }
-
-    /// The system's font of a name such as .AppleSystemUIFontHeavyItalic; nil for any other name.
-    /// QUIRK: these names are of no font there is, but make the system's. Observed on macOS 27.0.1 with CTFontCreateWithName; checkSystemNames pins it.
-    public init?(systemNamed name: String, size: Double, in catalog: FontCatalog = .shared) {
-        let size = size > 0 ? size : SizedFont.defaultSize
-        if let role = SizedFont.systemRole(named: name) {
-            self.init(system: role, size: size, in: catalog)
-            return
-        }
-        guard name.hasPrefix(SizedFont.systemPrefix) else { return nil }
-        let end = String(name.dropFirst(SizedFont.systemPrefix.count)), italic = end.hasSuffix("Italic") ? "Italic" : ""
-        guard let weight = SizedFont.systemWeights[String(end.dropLast(italic.count))], let regular = catalog.systemTypeface else { return nil }
-        // The weights are places that the font's own file names.
-        let face = italic.isEmpty ? regular : SizedFont.changed(regular, FontTraits.italic, catalog)
-        guard let place = face.tables.location(named: weight + italic) else { return nil }
-        self.init(SizedFont.set(face.varied(place), for: size), size: size)
-    }
-
-    /// A face made to be read at any size, set for this one.
-    private static func set(_ face: Typeface, for size: Double) -> Typeface {
-        guard let axis = face.tables.axes.first(where: { $0.tag == FontFile.tag("opsz") }) else { return face }
-        return face.varied([axis.tag: min(max(size, axis.minimum), axis.maximum)])
-    }
-
-    private static func changed(_ face: Typeface, _ trait: UInt32, _ catalog: FontCatalog) -> Typeface {
-        if trait == FontTraits.bold, face.tables.axes.contains(where: { $0.tag == FontFile.tag("wght") }) { return face.varied([FontFile.tag("wght"): 700]) }
-        // The system's font is hidden, so its family isn't searched.
-        if trait == FontTraits.italic, face.tables.postScriptName == ".SFNS-Regular", let slanted = catalog.typeface(named: ".SFNS-RegularItalic") { return slanted }
-        return catalog.face(ofFamily: face.family, like: face.traits, setting: trait, in: trait).flatMap { Typeface.open($0.location) } ?? face
-    }
-
     /// The font with some symbolic traits set as they are in others; nil where its family has none like that.
     public func changing(traits value: UInt32, mask: UInt32, in catalog: FontCatalog = .shared) -> SizedFont? {
         if (traits.symbolic ^ value) & mask & FontTraits.faceBits == 0 { return self }
-        if systemRole != nil {
-            let symbolic = traits.symbolic & ~mask | value & mask
-            guard mask & value & (FontTraits.condensed | FontTraits.expanded | FontTraits.monoSpace) == 0 else { return nil }
-            let isItalic = symbolic & FontTraits.italic != 0, role: SystemRole = symbolic & FontTraits.bold != 0 ? isItalic ? .emphasizedItalic : .emphasized : isItalic ? .italic : .regular
-            var font = SizedFont(system: role, size: size, in: catalog)
+        if let systemRole {
+            var font = systemRole.changing(traits: value, mask: mask).flatMap { SizedFont(system: $0, size: size, in: catalog) }
             font?.matrix = matrix
             return font
         }
@@ -136,66 +68,39 @@ public struct SizedFont: Hashable, Sendable {
     // MARK: Names and traits
 
     /// Its PostScript name.
-    public var name: String {
-        switch systemRole {
-        case .regular?: ".SFNS-Regular"
-        case .emphasized?: ".SFNS-Bold"
-        case .italic?: ".SFNS-RegularItalic"
-        case .emphasizedItalic?: ".SFNS-BoldItalic"
-        case nil: systemFaceName ?? typeface.name
-        }
-    }
+    public var name: String { systemRole?.fontName ?? systemFaceName ?? typeface.name }
 
-    /// How far the system's slanted fonts lean, as a trait.
-    private static let systemSlant = 12.5 / 180
-    /// The weights that faces of the system's font have, by the names of their places.
-    private static let systemFaceWeights = ["Ultralight": -0.8, "Thin": -0.6, "Light": -0.4, "Medium": 0.23, "Semibold": 0.3, "Heavy": 0.56, "Black": 0.62]
-
-    /// The traits of a weight of the system's font.
+    /// The traits of a weight of the system's font that was found by its place.
     /// QUIRK: they are of the name, not of the place on the axis. Observed on macOS 27.0.1 in CTFontCopyTraits; checkSystemNames pins it.
     private var systemFaceTraits: FontTraits? {
         guard let name = systemFaceName?.dropFirst(".SFNS-".count) else { return nil }
         let isItalic = name.hasSuffix("Italic")
-        guard let weight = SizedFont.systemFaceWeights[String(isItalic ? name.dropLast("Italic".count) : name)] else { return nil }
-        return FontTraits(symbolic: (weight >= FontTraits.boldWeight ? FontTraits.bold : 0) | (isItalic ? FontTraits.italic : 0), weight: weight, slant: isItalic ? SizedFont.systemSlant : 0)
+        guard let weight = SystemWeight(rawValue: String(isItalic ? name.dropLast("Italic".count) : name)), weight != .regular, weight != .bold else { return nil }
+        return SystemRole(weight, isItalic: isItalic).traits
     }
 
     /// Whether it is the system's font, of any weight.
     public var isSystemFont: Bool { systemRole != nil || systemFaceTraits != nil }
 
     /// The name of a weight of the system's font, whose names tell nothing of the size a face is set for.
-    private var systemFaceName: String? {
+    var systemFaceName: String? {
         let prefix = ".SFNS-"
         guard typeface.tables.postScriptName?.hasPrefix(prefix) == true, let instance = typeface.tables.instanceNameAtAnySize else { return nil }
         return prefix + instance.filter { $0 != " " }
     }
+    private var placeStyle: String { typeface.traits.symbolic & FontTraits.italic != 0 ? "Regular Italic" : "Regular" }
+
     /// Its family's name.
-    public var family: String { systemRole == nil ? typeface.family : ".AppleSystemUIFont" }
+    public var family: String { systemRole?.family ?? (isAtUnnamedPlace ? ".SF NS" : typeface.family) }
     /// Its style's name.
-    public var style: String {
-        switch systemRole {
-        case .regular?: "Regular"
-        case .emphasized?: "Bold"
-        case .italic?: "Regular Italic"
-        case .emphasizedItalic?: "Bold Italic"
-        case nil: typeface.style
-        }
-    }
+    public var style: String { systemRole?.style ?? (isAtUnnamedPlace ? placeStyle : typeface.style) }
     /// Its family's name with its style's.
-    public var fullName: String { systemRole == nil ? typeface.fullName : "System Font \(style)" }
+    public var fullName: String { systemRole?.fullName ?? (isAtUnnamedPlace ? ".SF NS " + placeStyle : typeface.fullName) }
     /// The name people are shown.
-    public var displayName: String { systemRole == nil ? typeface.displayName : fullName }
+    public var displayName: String { systemRole?.displayName ?? typeface.displayName }
 
     /// How it differs from others of its family.
-    public var traits: FontTraits {
-        switch systemRole {
-        case .regular?: FontTraits()
-        case .emphasized?: FontTraits(symbolic: FontTraits.bold, weight: 0.4)
-        case .italic?: FontTraits(symbolic: FontTraits.italic, slant: SizedFont.systemSlant)
-        case .emphasizedItalic?: FontTraits(symbolic: FontTraits.bold | FontTraits.italic, weight: 0.4, slant: SizedFont.systemSlant)
-        case nil: systemFaceTraits ?? typeface.traits
-        }
-    }
+    public var traits: FontTraits { systemRole?.traits ?? systemFaceTraits ?? placeTraits ?? typeface.traits }
 
     // MARK: Metrics
 
@@ -219,14 +124,18 @@ public struct SizedFont: Hashable, Sendable {
     public var underlineThickness: Double { typeface.tables.underline.map { $0.thickness * heightScale } ?? size * matrix.d / 20 }
     /// The angle letters lean at, in degrees.
     /// QUIRK: the system's slanted fonts have an angle of 12.5, at every size and weight, where their file has -12. Observed on macOS 27.0.1; checkSystemNames pins it.
-    public var slantAngle: Double { isSystemFont && traits.symbolic & FontTraits.italic != 0 ? SizedFont.systemSlant * 180 : typeface.tables.italicAngle }
+    public var slantAngle: Double { isSystemFont && traits.symbolic & FontTraits.italic != 0 ? SystemRole.slant * 180 : typeface.tables.italicAngle }
     /// The box around all the glyphs.
     public var boundingBox: GlyphBounds? { typeface.boundingBox?.scaled(by: scale).applying(matrix) }
 
     // MARK: Glyphs
 
     /// How far a glyph moves the pen.
-    public func advance(_ glyph: UInt16) -> Double { fixedAdvance ?? typeface.advance(glyph) * scale * matrix.a }
+    public func advance(_ glyph: UInt16) -> Double {
+        if let fixedAdvance { return fixedAdvance }
+        let advance = typeface.advance(glyph) * scale * matrix.a
+        return advance == 0 ? 0 : advance + tracking
+    }
 
     /// The box around what a glyph draws, from its origin; nil for one that draws nothing.
     public func bounds(_ glyph: UInt16) -> GlyphBounds? { typeface.bounds(glyph)?.scaled(by: scale).applying(matrix) }

@@ -167,6 +167,13 @@ for list in ${dependencies[@]+"${dependencies[@]}"}; do
     done < "$list"
 done
 
+# Core Text's engine is over font libraries, which on macOS are the machine's. It has none for Mac Catalyst: those are built.
+case $name:$target in
+CoreText:*-macabi | CoreTextPrivate:*-macabi)
+    font_libraries=$(Scripts/build-font-libraries.sh "$target")
+    export PKG_CONFIG_PATH="$font_libraries${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}" ;;
+esac
+
 triple=$(echo "$target" | perl -pe 's/(ios|macos)[0-9.]+/$1/')
 bundle=$out/$name.framework
 rm -rf "$bundle"

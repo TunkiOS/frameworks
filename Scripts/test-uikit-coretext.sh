@@ -1,0 +1,52 @@
+#!/bin/bash
+# Runs this repository's UIKit over its Core Text, on Mac Catalyst: UIKit's own tests, over the system's Core Text and
+# over this one, and Frameworks/CoreText/Tests/Integration/UIKitFontBridgingABI.m, over the system's two frameworks and
+# this repository's two.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+. Scripts/darwin-toolchain.sh
+arch=$(uname -m)
+target=$arch-apple-ios18.0-macabi
+sdk=$(darwin_sdk macosx)
+support=$sdk/System/iOSSupport
+out=.build/uikit-coretext-tests
+system=/System/Library/Frameworks/CoreText.framework/Versions/A/CoreText
+ours=@rpath/CoreText.framework/CoreText
+# UIKit is built over the SDK's Core Text, whose functions ours has too, and a copy of it is then given ours.
+for name in CoreText UIKit; do
+    FRAMEWORK_TARGET=$target FRAMEWORK_INSTALL_NAME=@rpath/$name.framework/$name \
+        Scripts/build-implemented-framework.sh "$name" "$out/$name" >/dev/null
+done
+# Programs of before must not be run in place of ones that don't compile.
+rm -rf "$out/UIKit/UIKitTests" "$out/BridgingSDK" "$out/BridgingABI" "$out/ours"
+mkdir -p "$out/ours"
+darwin_swiftc macosx -target "$target" -sdk "$sdk" -swift-version 5 -F "$out/UIKit" -I "$out/UIKit/.package-modules" \
+    -I "$support/usr/lib/swift" -Xcc -isystem -Xcc "$support/usr/include" \
+    Frameworks/UIKit/Tests/*.swift -framework UIKit \
+    -Xlinker -rpath -Xlinker @executable_path -o "$out/UIKit/UIKitTests" &
+tests=$!
+darwin_clang macosx -target "$target" -isysroot "$sdk" -isystem "$support/usr/include" -iframework "$support/System/Library/Frameworks" \
+    -fobjc-arc -Wno-deprecated-declarations -c Frameworks/CoreText/Tests/Integration/UIKitFontBridgingABI.m -o "$out/UIKitFontBridgingABI.o"
+link=(-target "$target" -isysroot "$sdk" "$out/UIKitFontBridgingABI.o" -framework UIKit -framework CoreText -framework CoreGraphics -framework Foundation)
+darwin_clang macosx -iframework "$support/System/Library/Frameworks" "${link[@]}" -o "$out/BridgingSDK"
+darwin_clang macosx -F "$out/UIKit" -F "$out/CoreText" "${link[@]}" -Xlinker -rpath -Xlinker @executable_path -o "$out/ours/BridgingABI"
+wait "$tests"
+
+# A program finds the frameworks beside it.
+cp "$out/UIKit/UIKitTests" "$out/ours/UIKitTests"
+cp -R "$out/UIKit"/*.framework "$out/CoreText"/*.framework "$out/ours/"
+# Everything that is over the system's Core Text is given this one.
+for binary in "$out"/ours/*Tests "$out"/ours/BridgingABI "$out"/ours/*.framework/*; do
+    [ -f "$binary" ] && otool -L "$binary" | grep -q "$system" || continue
+    install_name_tool -change "$system" "$ours" "$binary" 2>/dev/null
+    codesign --force --sign - "$binary" 2>/dev/null
+done
+for binary in BridgingABI UIKit.framework/UIKit QuartzCorePrivate.framework/QuartzCorePrivate; do
+    otool -L "$out/ours/$binary" | grep -q "$ours" || { echo "$binary isn't linked to this repository's Core Text" >&2; exit 1; }
+done
+echo "UIKit's tests, over the system's Core Text:"
+"$out/UIKit/UIKitTests"
+echo "UIKit's tests, over this repository's Core Text:"
+"$out/ours/UIKitTests"
+"$out/BridgingSDK"
+"$out/ours/BridgingABI"

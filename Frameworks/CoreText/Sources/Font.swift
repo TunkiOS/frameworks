@@ -13,12 +13,25 @@ final class NativeFont: NSObject {
 
     init(_ font: SizedFont, cascade: [NativeFontDescriptor] = [], interfaceType: UInt32? = nil) {
         (self.font, self.cascade) = (font, cascade)
-        self.interfaceType = interfaceType ?? font.systemRole.map { NativeFont.interfaceTypes[$0]! } ?? .max
+        self.interfaceType = interfaceType ?? font.systemRole.map(NativeFont.interfaceType) ?? .max
     }
 
-    // QUIRK: a font of the system says which it is only by these. Observed on macOS 27.0.1, where 27 isn't a
-    // type the header has; checkInterfaceFonts pins it.
-    private static let interfaceTypes: [SizedFont.SystemRole: UInt32] = [.regular: 2, .emphasized: 3, .italic: 27, .emphasizedItalic: 27]
+    // QUIRK: a font of the system says which it is only by these. Observed on macOS 27.0.1, where those from 27 on aren't
+    // types the header has; checkInterfaceFonts, checkSystemWeights and checkMonospacedSystemFonts pin it.
+    private static func interfaceType(_ role: SystemRole) -> UInt32 {
+        switch role {
+        case .regular: return 2
+        case .emphasized: return 3
+        case .italic: return 27
+        case .emphasizedItalic: return 52
+        case .weight(let weight, let isItalic):
+            let types: [SystemWeight: UInt32] = [.thin: 102, .light: 103, .ultralight: 104, .medium: 105, .semibold: 106, .bold: 107, .heavy: 108, .black: 109]
+            return types[weight].map { isItalic ? $0 + 29 : $0 } ?? (isItalic ? 27 : 2)
+        case .monospaced(let weight, let isItalic):
+            let types: [SystemWeight: UInt32] = [.light: 253, .regular: 254, .medium: 255, .semibold: 256, .bold: 257, .heavy: 258]
+            return types[weight].map { isItalic ? $0 + 6 : $0 } ?? .max
+        }
+    }
 
     @objc(_cfTypeID) func cfTypeID() -> UInt { NativeTextTypeID.font }
 
@@ -39,7 +52,7 @@ final class NativeFont: NSObject {
         }
         if font.matrix != .identity { attributes[kCTFontMatrixAttribute as String] = matrixData }
         let variations = font.typeface.location.variations
-        if font.systemRole == nil, !variations.isEmpty, font.typeface.tables.instanceName == nil {
+        if font.systemRole == nil, !font.isAtUnnamedPlace, !variations.isEmpty, font.typeface.tables.instanceName == nil {
             attributes[kCTFontVariationAttribute as String] = NativeFont.variationDictionary(variations)
         }
         if !font.features.isEmpty { attributes[kCTFontFeatureSettingsAttribute as String] = font.features.map(\.dictionary) }
@@ -77,7 +90,7 @@ final class NativeFont: NSObject {
     /// The font a descriptor is of; of a size and with a matrix, if not those the descriptor has.
     convenience init?(_ descriptor: NativeFontDescriptor, size: Double = 0, matrix: FontMatrix? = nil) {
         let size = size > 0 ? size : descriptor.size ?? SizedFont.defaultSize, matrix = matrix ?? descriptor.matrix ?? .identity
-        if let role = descriptor.systemRole, var font = SizedFont(system: role, size: size) {
+        if var font = descriptor.systemFont(size: size) {
             font.matrix = matrix
             self.init(font)
         } else if let face = descriptor.typeface ?? FontCatalog.shared.defaultTypeface {
@@ -102,7 +115,7 @@ final class NativeFont: NSObject {
     /// The font with changes, keeping what goes with it.
     func changed(size: Double, matrix: UnsafePointer<CGAffineTransform>?, _ change: (SizedFont) -> SizedFont? = { $0 }) -> NativeFont? {
         guard var font = change(font) else { return nil }
-        if size > 0 { font.size = size }
+        if size > 0 { font = font.resized(to: size) }
         if let matrix = FontMatrix(matrix) { font.matrix = matrix }
         return NativeFont(font, cascade: cascade)
     }
@@ -180,7 +193,7 @@ public func createInterfaceFont(_ type: UInt32, _ size: CGFloat, _ language: Opa
     case 0: return retained(FontCatalog.shared.defaultTypeface.map { NativeFont(SizedFont($0, size: size)) })
     case 1: return retained(FontCatalog.shared.monospacedTypeface.map { NativeFont(SizedFont($0, size: size)) })
     default:
-        let role: SizedFont.SystemRole = [3, 5, 7, 15, 18, 20].contains(type) ? .emphasized : type == 27 ? .italic : .regular
+        let role: SystemRole = [3, 5, 7, 15, 18, 20].contains(type) ? .emphasized : type == 27 ? .italic : .regular
         let interfaceType: UInt32? = type == 15 ? 55 : type == 18 || type == 20 ? 107 : nil
         return retained(SizedFont(system: role, size: size).map { NativeFont($0, interfaceType: interfaceType) })
     }
@@ -195,11 +208,15 @@ public func fontInterfaceType(_ font: OpaquePointer?) -> UInt32 { NativeFont.of(
 public func copyFont(_ font: OpaquePointer?, _ size: CGFloat, _ matrix: UnsafePointer<CGAffineTransform>?, _ attributes: OpaquePointer?) -> OpaquePointer? {
     guard let font = NativeFont.of(font) else { return nil }
     guard let descriptor = NativeFontDescriptor.of(attributes) else { return retained(font.changed(size: size, matrix: matrix)) }
-    // QUIRK: only a font's name changes the face; a family, style or traits don't. Observed on macOS 27.0.1 with
-    // each alone; checkCopies pins it.
+    // QUIRK: only a font's name changes the face; a family, style or traits don't, but for a weight that one of the
+    // system's is given. Observed on macOS 27.0.1 with each alone; checkCopies and checkSystemWeights pin it.
     var changed = font.font
-    if descriptor[kCTFontNameAttribute] != nil, let face = descriptor.typeface { changed = changed.with(face) }
-    changed.size = size > 0 ? size : descriptor.size ?? changed.size
+    if descriptor[kCTFontNameAttribute] != nil, let face = descriptor.typeface {
+        changed = changed.with(face)
+    } else if let weight = descriptor.weight {
+        changed = changed.weighing(weight) ?? changed
+    }
+    changed = changed.resized(to: size > 0 ? size : descriptor.size ?? changed.size)
     changed.matrix = FontMatrix(matrix) ?? descriptor.matrix ?? changed.matrix
     return retained(NativeFont(changed, applying: descriptor, over: font.cascade))
 }
@@ -236,6 +253,7 @@ public func createFont(_ font: OpaquePointer?, for text: OpaquePointer?, _ range
     return retained(found == font.font ? given : NativeFont(found))
 }
 
+#if os(macOS)
 /// Makes a font by its name in QuickDraw, with its style's bits: 1 for bold and 2 for italic.
 @c(CTFontCreateWithQuickdrawInstance)
 public func createFont(quickDraw name: UnsafePointer<UInt8>?, _ identifier: Int16, _ style: UInt8, _ size: CGFloat) -> OpaquePointer? {
@@ -254,6 +272,7 @@ public func platformFont(_ font: OpaquePointer?, _ attributes: UnsafeMutablePoin
     attributes?.pointee = nil
     return 0
 }
+#endif
 
 /// The version of Core Text whose behavior this has.
 @c(CTGetCoreTextVersion)

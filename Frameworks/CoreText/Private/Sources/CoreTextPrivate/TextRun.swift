@@ -14,6 +14,8 @@ public struct TextRun: Sendable {
         public var offset: (x: Double, y: Double), position: (x: Double, y: Double)
         /// How much of the one before's advance is kerning that was split between the two.
         var kerning = 0.0
+        /// How much of its advance is its font's tracking.
+        var tracking = 0.0
     }
 
     /// The characters it is of; what stands for what was left out has those.
@@ -50,6 +52,10 @@ public struct TextRun: Sendable {
             let unit = units[glyph.stringIndex - (placed.isToken ? run.range.lowerBound : 0)]
             return Glyph(id: attributes.glyph ?? Self.glyph(for: unit, font) ?? UInt16(truncatingIfNeeded: glyph.id), stringIndex: glyph.stringIndex, advance: glyph.advance, offset: (glyph.offset.x, glyph.offset.y),
                          position: (x + glyph.offset.x, glyph.offset.y + attributes.baselineOffset))
+        }
+        // As it was shaped: none in another font, nor for what shows nothing.
+        if !isBox, !isFallback, font.tracking != 0 {
+            for index in glyphs.indices where glyphs[index].advance != 0 && units[glyphs[index].stringIndex - (placed.isToken ? run.range.lowerBound : 0)] >= 0x20 { glyphs[index].tracking = font.tracking }
         }
         for index in glyphs.indices.dropLast() where glyphs[index].offset.y == 0 && glyphs[index].advance > 0 && glyphs[index + 1].advance > 0 {
             // Kerning is part of how far a letter moves the pen, not of where the next is drawn.

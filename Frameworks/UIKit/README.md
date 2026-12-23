@@ -175,7 +175,8 @@ What the library must keep to:
 - `UIFont`: the system font (regular, bold, italic, by weight, monospaced),
   named fonts from a small table or else installed, families, and metrics from
   the Core Text font. It and `UIFontDescriptor` are toll-free bridged with this
-  repository's Core Text (`Tests/FontBridgingTests.swift`). Swift's `UIFont(name:size:)` is spelled
+  repository's Core Text (`Tests/FontBridgingTests.swift`), over which these tests
+  pass too (`Scripts/test-uikit-coretext.sh`). Swift's `UIFont(name:size:)` is spelled
   `UIFont.font(withName:size:)` here.
 - Auto Layout: `NSLayoutConstraint` (activation, priorities, the item and
   anchor forms, the visual format language), `NSLayoutAnchor` and its axis and

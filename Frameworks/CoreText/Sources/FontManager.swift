@@ -230,6 +230,13 @@ public func unregisterFont(graphicsFont: OpaquePointer?, _ error: UnsafeMutableP
     return true
 }
 
+/// Orders families' names as a menu has them: by letters whatever their case, and numbers by their values.
+@c(CTFontManagerCompareFontFamilyNames)
+public func compareFamilies(_ first: OpaquePointer?, _ second: OpaquePointer?, _ context: UnsafeMutableRawPointer?) -> Int {
+    guard let first = string(first), let second = string(second) else { return 0 }
+    return first.compare(second, options: [.caseInsensitive, .numeric], locale: .current).rawValue
+}
+
 #if os(macOS)
 /// The files of the fonts there are: a URL for each font, which has its name.
 @c(CTFontManagerCopyAvailableFontURLs)
@@ -240,13 +247,6 @@ public func availableFontURLs() -> OpaquePointer? {
         parts.fragment = "postscript-name=\(entry.name)"
         return parts.url
     } as NSArray)
-}
-
-/// Orders families' names as a menu has them: by letters whatever their case, and numbers by their values.
-@c(CTFontManagerCompareFontFamilyNames)
-public func compareFamilies(_ first: OpaquePointer?, _ second: OpaquePointer?, _ context: UnsafeMutableRawPointer?) -> Int {
-    guard let first = string(first), let second = string(second) else { return 0 }
-    return first.compare(second, options: [.caseInsensitive, .numeric], locale: .current).rawValue
 }
 
 /// Whether a file has a font.

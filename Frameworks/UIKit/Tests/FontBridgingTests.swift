@@ -13,14 +13,17 @@ private func make(_ selector: String, of object: AnyObject) -> AnyObject? {
 
 private func held(_ object: AnyObject, _ selector: String) -> AnyObject? { object.perform(Selector(selector))?.takeUnretainedValue() }
 
-private func crossing(_ font: CTFont) -> UIFont? { make("fontWithCoreTextFont:", of: font) as? UIFont }
+/// What Core Text hands the bridge: its own object, which this repository's keeps inside the UIKit one that programs are given.
+private func own(_ object: AnyObject, _ selector: String) -> AnyObject { object.responds(to: Selector(selector)) ? held(object, selector) ?? object : object }
+
+private func crossing(_ font: CTFont) -> UIFont? { make("fontWithCoreTextFont:", of: own(font, "_coreTextFont")) as? UIFont }
 
 func runFontBridgingTests() {
     let source = CTFontCreateWithName("Palatino-Italic" as CFString, 20, nil)
     guard let font = crossing(source) else { return check(false, "Core Text can make a UIFont") }
     check(font.fontName == "Palatino-Italic" && font.familyName == "Palatino" && font.pointSize == 20, "it has the font's name and size")
     check(abs(font.ascender - CTFontGetAscent(source)) < 0.01 && abs(font.descender + CTFontGetDescent(source)) < 0.01, "and its measures")
-    check(held(font, "_coreTextFont") === source, "it gives the same font back")
+    check(held(font, "_coreTextFont") === own(source, "_coreTextFont"), "it gives the same font back")
     check(font == UIFont(name: "Palatino-Italic", size: 20) && font.hash == UIFont(name: "Palatino-Italic", size: 20)?.hash, "it equals the font of its name")
     check(font != UIFont(name: "Palatino-Italic", size: 21), "but not at another size")
     check(UIFont(name: "No Such Font", size: 20) == nil, "a name no font has gives nil")
@@ -42,12 +45,12 @@ func runFontBridgingTests() {
 
     let attributes: [CFString: Any] = [kCTFontNameAttribute: "Palatino-Italic", kCTFontSizeAttribute: 14]
     let described = CTFontDescriptorCreateWithAttributes(attributes as CFDictionary)
-    guard let descriptor = make("fontDescriptorWithCoreTextFontDescriptor:", of: described) as? UIFontDescriptor else {
+    guard let descriptor = make("fontDescriptorWithCoreTextFontDescriptor:", of: own(described, "_coreTextFontDescriptor")) as? UIFontDescriptor else {
         return check(false, "Core Text can make a UIFontDescriptor")
     }
     check(descriptor.postscriptName == "Palatino-Italic" && descriptor.pointSize == 14 && descriptor.fontAttributes.count == 2, "it has the descriptor's attributes")
     check(descriptor == UIFontDescriptor(name: "Palatino-Italic", size: 14), "it equals one of the same attributes")
-    check(held(descriptor, "_coreTextFontDescriptor") === described, "it gives the same descriptor back")
+    check(held(descriptor, "_coreTextFontDescriptor") === own(described, "_coreTextFontDescriptor"), "it gives the same descriptor back")
     check(UIFont(descriptor: descriptor, size: 0) == font.withSize(14), "it makes the font")
     check(descriptor.withSize(18).pointSize == 18 && descriptor.withSize(18).postscriptName == "Palatino-Italic", "and can be changed")
 
