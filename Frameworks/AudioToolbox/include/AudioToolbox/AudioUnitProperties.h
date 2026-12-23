@@ -35,29 +35,43 @@ enum {
 #ifdef __OBJC__
 
 enum __attribute__((enum_extensibility(open))) : AudioUnitPropertyID {
+    /// All settings of a unit as a property list, to be kept and set again.
     kAudioUnitProperty_ClassInfo = 0,
+    /// Leads an output of another unit to an input.
     kAudioUnitProperty_MakeConnection = 1,
+    /// The sample rate of a side.
     kAudioUnitProperty_SampleRate = 2,
+    /// The numbers of all parameters of a part.
     kAudioUnitProperty_ParameterList = 3,
+    /// What one parameter is for.
     kAudioUnitProperty_ParameterInfo = 4,
     kAudioUnitProperty_CPULoad = 6,
+    /// The format of a side.
     kAudioUnitProperty_StreamFormat = 8,
+    /// How many inputs, outputs or groups there are.
     kAudioUnitProperty_ElementCount = 11,
+    /// How many seconds sound takes to get through.
     kAudioUnitProperty_Latency = 12,
+    /// Which numbers of channels go together.
     kAudioUnitProperty_SupportedNumChannels = 13,
+    /// The most frames that are made at once.
     kAudioUnitProperty_MaximumFramesPerSlice = 14,
     kAudioUnitProperty_ParameterValueStrings = 16,
     kAudioUnitProperty_AudioChannelLayout = 19,
     kAudioUnitProperty_TailTime = 20,
     kAudioUnitProperty_BypassEffect = 21,
+    /// What went wrong in a slice since this was asked last.
     kAudioUnitProperty_LastRenderError = 22,
+    /// The function that gives an input its sound.
     kAudioUnitProperty_SetRenderCallback = 23,
+    /// The settings that a unit brings along.
     kAudioUnitProperty_FactoryPresets = 24,
     kAudioUnitProperty_RenderQuality = 26,
     kAudioUnitProperty_HostCallbacks = 27,
     kAudioUnitProperty_InPlaceProcessing = 29,
     kAudioUnitProperty_ElementName = 30,
     kAudioUnitProperty_SupportedChannelLayoutTags = 32,
+    /// The setting that was chosen last.
     kAudioUnitProperty_PresentPreset = 36,
     kAudioUnitProperty_DependentParameters = 45,
     kAudioUnitProperty_InputSamplesInOutput = 49,
@@ -95,29 +109,43 @@ enum __attribute__((enum_extensibility(open))) : AudioUnitPropertyID {
 #else
 
 enum {
+    /// All settings of a unit as a property list, to be kept and set again.
     kAudioUnitProperty_ClassInfo = 0,
+    /// Leads an output of another unit to an input.
     kAudioUnitProperty_MakeConnection = 1,
+    /// The sample rate of a side.
     kAudioUnitProperty_SampleRate = 2,
+    /// The numbers of all parameters of a part.
     kAudioUnitProperty_ParameterList = 3,
+    /// What one parameter is for.
     kAudioUnitProperty_ParameterInfo = 4,
     kAudioUnitProperty_CPULoad = 6,
+    /// The format of a side.
     kAudioUnitProperty_StreamFormat = 8,
+    /// How many inputs, outputs or groups there are.
     kAudioUnitProperty_ElementCount = 11,
+    /// How many seconds sound takes to get through.
     kAudioUnitProperty_Latency = 12,
+    /// Which numbers of channels go together.
     kAudioUnitProperty_SupportedNumChannels = 13,
+    /// The most frames that are made at once.
     kAudioUnitProperty_MaximumFramesPerSlice = 14,
     kAudioUnitProperty_ParameterValueStrings = 16,
     kAudioUnitProperty_AudioChannelLayout = 19,
     kAudioUnitProperty_TailTime = 20,
     kAudioUnitProperty_BypassEffect = 21,
+    /// What went wrong in a slice since this was asked last.
     kAudioUnitProperty_LastRenderError = 22,
+    /// The function that gives an input its sound.
     kAudioUnitProperty_SetRenderCallback = 23,
+    /// The settings that a unit brings along.
     kAudioUnitProperty_FactoryPresets = 24,
     kAudioUnitProperty_RenderQuality = 26,
     kAudioUnitProperty_HostCallbacks = 27,
     kAudioUnitProperty_InPlaceProcessing = 29,
     kAudioUnitProperty_ElementName = 30,
     kAudioUnitProperty_SupportedChannelLayoutTags = 32,
+    /// The setting that was chosen last.
     kAudioUnitProperty_PresentPreset = 36,
     kAudioUnitProperty_DependentParameters = 45,
     kAudioUnitProperty_InputSamplesInOutput = 49,
@@ -185,6 +213,7 @@ enum {
 #define kAUPresetMASDataKey "masdata"
 #define kAUPresetPartKey "part"
 
+/// Where an input of a unit gets its sound: an output of another.
 struct AudioUnitConnection {
     AudioUnit _Nullable sourceAudioUnit;
     UInt32 sourceOutputNumber;
@@ -192,24 +221,28 @@ struct AudioUnitConnection {
 };
 typedef struct AudioUnitConnection AudioUnitConnection;
 
+/// How many channels may come in along with how many that go out.
 struct AUChannelInfo {
     SInt16 inChannels;
     SInt16 outChannels;
 };
 typedef struct AUChannelInfo AUChannelInfo;
 
+/// Memory that a unit should use.
 struct AudioUnitExternalBuffer {
     Byte * _Nonnull buffer;
     UInt32 size;
 };
 typedef struct AudioUnitExternalBuffer AudioUnitExternalBuffer;
 
+/// A function that gives sound, and what to hand it.
 struct AURenderCallbackStruct {
     AURenderCallback _Nullable inputProc;
     void * _Nullable inputProcRefCon;
 };
 typedef struct AURenderCallbackStruct AURenderCallbackStruct;
 
+/// A setting with a number and a name.
 struct AUPreset {
     SInt32 presetNumber;
     CFStringRef _Nullable presetName;
@@ -238,6 +271,7 @@ typedef OSStatus (*HostCallback_GetMusicalTimeLocation)(void * _Nullable, UInt32
 typedef OSStatus (*HostCallback_GetTransportState)(void * _Nullable, Boolean * _Nullable, Boolean * _Nullable, Float64 * _Nullable, Boolean * _Nullable, Float64 * _Nullable, Float64 * _Nullable) __attribute__((nonblocking));
 typedef OSStatus (*HostCallback_GetTransportState2)(void * _Nullable, Boolean * _Nullable, Boolean * _Nullable, Boolean * _Nullable, Float64 * _Nullable, Boolean * _Nullable, Float64 * _Nullable, Float64 * _Nullable) __attribute__((nonblocking));
 
+/// Functions with which a unit asks for the beat and the place in the music.
 struct HostCallbackInfo {
     void * _Nullable hostUserData;
     HostCallback_GetBeatAndTempo _Nullable beatAndTempoProc;
@@ -419,6 +453,7 @@ enum {
 };
 #endif
 
+/// What a parameter is for, and which values it takes.
 struct AudioUnitParameterInfo {
     char name[52];
     CFStringRef _Nullable unitName;
@@ -448,6 +483,7 @@ struct AudioUnitParameterNameInfo {
 typedef struct AudioUnitParameterNameInfo AudioUnitParameterNameInfo;
 typedef struct AudioUnitParameterNameInfo AudioUnitParameterIDName;
 
+/// Asks for the text of a parameter's value.
 struct AudioUnitParameterStringFromValue {
     AudioUnitParameterID inParamID;
     const AudioUnitParameterValue * _Nonnull inValue;
@@ -455,6 +491,7 @@ struct AudioUnitParameterStringFromValue {
 };
 typedef struct AudioUnitParameterStringFromValue AudioUnitParameterStringFromValue;
 
+/// Asks for the value that a text stands for.
 struct AudioUnitParameterValueFromString {
     AudioUnitParameterID inParamID;
     CFStringRef _Nonnull inString;
@@ -606,6 +643,7 @@ enum API_DEPRECATED("No longer supported.", macos(10.5, 10.11)) API_UNAVAILABLE(
 };
 #endif
 
+/// How sounds get softer with their distance.
 struct AUDistanceAttenuationData {
     UInt32 inNumberOfPairs;
     struct {
@@ -759,6 +797,7 @@ struct AudioOutputUnitMIDICallbacks {
 };
 typedef struct AudioOutputUnitMIDICallbacks AudioOutputUnitMIDICallbacks;
 
+/// When an output unit should start.
 struct AudioOutputUnitStartAtTimeParams {
     AudioTimeStamp mTimestamp;
     UInt32 mFlags;
@@ -1049,6 +1088,7 @@ enum {
 };
 #endif
 
+/// How sounds of a mixer get softer with their distance.
 struct MixerDistanceParams {
     Float32 mReferenceDistance;
     Float32 mMaxDistance;
