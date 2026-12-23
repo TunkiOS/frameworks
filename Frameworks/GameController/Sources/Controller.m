@@ -52,22 +52,29 @@ static void MakeCurrent(GCController *controller) {
             controller = [[GCController alloc] initWithProfile:[[profile alloc] initWithModel:GCModelCreate(GCLayoutGamepad) device:nil]
                                                           name:name category:category snapshot:NO];
             controller->_identifier = identifier;
-            @synchronized(connected) { [connected addObject:controller]; }
-            Post(GCControllerDidConnectNotification, controller);
-            if (!current) MakeCurrent(controller);
+            [controller join];
         } else {
-            GCController *next;
-            @synchronized(connected) {
-                [connected removeObject:controller];
-                next = connected.firstObject;
-            }
-            if (current == controller) MakeCurrent(next);
-            Post(GCControllerDidDisconnectNotification, controller);
+            [controller leave];
         }
     }, ^(uint64_t identifier, id reading) {
         GCController *controller = Find(identifier);
-        if ([controller read:reading]) MakeCurrent(controller);
+        [controller change:^(id model, GCChange change) { GCModelRead(model, reading, NSProcessInfo.processInfo.systemUptime, change); }];
     });
+}
+
+- (void)join {
+    @synchronized(connected) { [connected addObject:self]; }
+    Post(GCControllerDidConnectNotification, self);
+    if (!current) MakeCurrent(self);
+}
+- (void)leave {
+    GCController *next;
+    @synchronized(connected) {
+        [connected removeObject:self];
+        next = connected.firstObject;
+    }
+    if (current == self) MakeCurrent(next);
+    Post(GCControllerDidDisconnectNotification, self);
 }
 
 - (instancetype)initWithProfile:(GCPhysicalInputProfile *)profile name:(NSString *)name category:(NSString *)category snapshot:(BOOL)snapshot {
@@ -93,16 +100,16 @@ static void MakeCurrent(GCController *controller) {
 }
 - (instancetype)init { return [self initWithProfile:[GCExtendedGamepad new] name:nil category:GCProductCategoryMFi snapshot:YES]; }
 
-/// Takes what the gamepad reports, and returns whether anything changed.
-- (BOOL)read:(id)reading {
+- (BOOL)change:(NS_NOESCAPE void (^)(id, GCChange))body {
     BOOL wasPaused = self.extendedGamepad.buttonMenu.isPressed;
-    NSArray<GCControllerElement *> *changed = [_profile read:reading time:NSProcessInfo.processInfo.systemUptime];
+    NSArray<GCControllerElement *> *changed = [_profile change:body];
     if (!changed.count) return NO;
     void (^paused)(GCController *) = self.controllerPausedHandler;
     if (paused && !wasPaused && self.extendedGamepad.buttonMenu.isPressed) dispatch_async(_handlerQueue, ^{ paused(self); });
     NSMutableIndexSet *places = [NSMutableIndexSet new];
     for (GCControllerElement *element in changed) [places addIndex:(NSUInteger)element->_index];
     [_input changed:places];
+    MakeCurrent(self);
     return YES;
 }
 
