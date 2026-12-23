@@ -2,7 +2,7 @@ import Foundation
 
 /// A square matrix with 2, 3 or 4 columns, which lie one after another as OpenGL has them. It counts with double precision, so
 /// that only the results are rounded.
-public struct Matrix: Equatable {
+public struct Matrix: Equatable, Sendable {
     public let size: Int
     public var values: [Double]
 

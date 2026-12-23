@@ -35,6 +35,8 @@ public final class PlayerNode: GraphNode {
     /// Calls what waits for some sounds, after the lock is given back.
     private func finish(_ handlers: [() -> Void]) {
         guard !handlers.isEmpty else { return }
+        // The queue is the only one to call them, so handing them over is safe.
+        nonisolated(unsafe) let handlers = handlers
         (graph?.queue ?? .global()).async { for handler in handlers { handler() } }
     }
     private func locked<Result>(_ body: () -> Result) -> Result { graph.map { $0.lock.withLock(body) } ?? body() }

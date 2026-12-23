@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(FoundationXML)
+import FoundationXML
+#endif
 
 /// The text of a speech in SSML: what is between its tags.
 public enum SpeechMarkup {
