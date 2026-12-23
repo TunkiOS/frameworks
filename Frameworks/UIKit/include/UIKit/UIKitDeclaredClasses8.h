@@ -2,7 +2,7 @@
 
 #import <UIKit/UIKit.h>
 
-@interface UIView (UIKitDeclared) <NSCoding, UIAccessibilityIdentification, UIAppearance, UIAppearanceContainer, UIDynamicItem, UIFocusItem, UIFocusItemContainer, UILargeContentViewerItem, UIPopoverPresentationControllerSourceItem, UITraitChangeObservable, UITraitEnvironment>
+@interface UIView (UIKitDeclared) <UIAccessibilityIdentification, UIAppearance, UIAppearanceContainer, UIDynamicItem, UIFocusItem, UIFocusItemContainer, UILargeContentViewerItem, UIPopoverPresentationControllerSourceItem, UITraitChangeObservable, UITraitEnvironment>
 @property (copy, nonatomic) NSString *accessibilityIdentifier;
 @property (nonatomic) BOOL accessibilityIgnoresInvertColors;
 @property (nonatomic) CGPoint anchorPoint;
@@ -54,12 +54,10 @@
 - (UIEdgeInsets)edgeInsetsForLayoutRegion:(id)a0 NS_REFINED_FOR_SWIFT;
 - (double)effectiveRadiusForCorner:(NSUInteger)a0 NS_SWIFT_NAME(effectiveRadius(corner:));
 - (void)encodeRestorableStateWithCoder:(id)a0;
-- (void)encodeWithCoder:(NSCoder *)a0;
 - (BOOL)endEditing:(BOOL)a0;
 - (id)focusItemsInRect:(CGRect)a0;
 - (CGRect)frameInView:(id)a0;
 - (BOOL)gestureRecognizerShouldBegin:(id)a0;
-- (id)initWithCoder:(NSCoder *)a0;
 - (id)layoutGuideForLayoutRegion:(id)a0 NS_REFINED_FOR_SWIFT;
 - (id)registerForTraitChanges:(id)a0 withAction:(SEL)a1;
 - (id)registerForTraitChanges:(id)a0 withHandler:(void (^)(void))a1;
@@ -250,7 +248,6 @@ NS_REFINED_FOR_SWIFT @interface UIViewReservedRegionKind : NSObject <NSCopying>
 @interface UIVisualEffectView : UIView <NSSecureCoding>
 @property (nonatomic, readonly, strong) UIView *contentView;
 @property (copy, nonatomic) UIVisualEffect *effect;
-- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithEffect:(id)a0;
 @end
 
