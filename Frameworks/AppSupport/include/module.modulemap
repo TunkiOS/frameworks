@@ -1,0 +1,4 @@
+module AppSupport {
+    umbrella header "AppSupport/AppSupport.h"
+    export *
+}
