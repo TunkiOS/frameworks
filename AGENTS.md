@@ -90,7 +90,7 @@ behavior behind it.
 A package published under a permissive license (Apache-2.0, MIT, BSD) that
 Apple ships, or builds from, may be fetched at a pinned release or commit
 and built with our patches, instead of being reimplemented: swift.org's
-runtime and standard library, swift-foundation, swift-system. The fetched
+runtime and standard library, swift-foundation, swift-system, swift-crypto. The fetched
 source is never stored here; only our patches are, and each one is
 written against that package's published sources, for a reason the patch
 states. Every such package is listed, with its license, in the
