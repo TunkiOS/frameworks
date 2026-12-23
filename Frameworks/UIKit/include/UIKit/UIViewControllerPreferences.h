@@ -5,6 +5,7 @@
 #import <UIKit/UIViewAnimation.h>
 #import <UIKit/UIStoryboardSegue.h>
 #import <UIKit/UIBarButtonItem.h>
+#import <UIKit/UIStateRestoration.h>
 
 @class UIScrollView, UIPopoverPresentationController, UISheetPresentationController, UIViewControllerTransition;
 @protocol UILayoutSupport, UIViewControllerTransitionCoordinator, UIViewControllerRestoration;
@@ -89,11 +90,11 @@ typedef NS_ENUM(NSInteger, UIVerticalBarBehavior) {
 /// Tells the system the pointer lock preference changed.
 - (void)setNeedsUpdateOfPrefersPointerLocked API_AVAILABLE(ios(14.0)) API_UNAVAILABLE(watchos, tvos);
 /// The child whose touch gesture preference is used; nil by default.
-@property (nonatomic, readonly, nullable) UIViewController *childViewControllerForDirectTouchSystemGesturesDisabled API_AVAILABLE(macCatalyst(27.0));
+@property (nonatomic, strong, readonly, nullable) UIViewController *childViewControllerForDirectTouchSystemGesturesDisabled API_AVAILABLE(macCatalyst(27.3));
 /// Whether the controller prefers the system's direct touch gestures off; NO by default.
-@property (nonatomic, readonly) BOOL prefersDirectTouchSystemGesturesDisabled API_AVAILABLE(macCatalyst(27.0));
+@property (nonatomic, readonly) BOOL prefersDirectTouchSystemGesturesDisabled API_AVAILABLE(macCatalyst(27.3));
 /// Tells the system the direct touch gesture preference changed.
-- (void)setNeedsUpdateOfDirectTouchSystemGesturesDisabled API_AVAILABLE(macCatalyst(27.0));
+- (void)setNeedsUpdateOfDirectTouchSystemGesturesDisabled API_AVAILABLE(macCatalyst(27.3));
 /// The child whose orientation lock preference is used; nil by default.
 @property (nonatomic, readonly, nullable) UIViewController *childViewControllerForInterfaceOrientationLock API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos) NS_SWIFT_NAME(childForInterfaceOrientationLock);
 /// Whether the controller prefers the orientation locked; NO by default.
@@ -125,7 +126,7 @@ typedef NS_ENUM(NSInteger, UIVerticalBarBehavior) {
 /// The sheet presentation controller, for a controller presented as a sheet; nil otherwise.
 @property (nullable, nonatomic, readonly) UISheetPresentationController *sheetPresentationController API_AVAILABLE(ios(15.0)) API_UNAVAILABLE(tvos, watchos);
 /// The coordinator of the transition under way; nil here, where transitions end at once.
-@property (nullable, nonatomic, readonly) id <UIViewControllerTransitionCoordinator> transitionCoordinator;
+@property (nullable, nonatomic, readonly) id <UIViewControllerTransitionCoordinator> transitionCoordinator API_AVAILABLE(ios(7.0), macCatalyst(13.1));
 /// The transition the system presents the controller with when it animates it.
 @property (nonatomic, strong, nullable) UIViewControllerTransition *preferredTransition API_AVAILABLE(ios(18.0));
 /// Whether the controller's popover may be dismissed by tapping outside it; NO by default.
@@ -177,7 +178,7 @@ typedef NS_ENUM(NSInteger, UIVerticalBarBehavior) {
 @end
 
 /// Archiving a controller, its saved state, and its view's lifetime.
-@interface UIViewController (UIKitArchivingAndState)
+@interface UIViewController (UIKitArchivingAndState) <UIStateRestoring>
 /// The identifier the controller's state is saved under.
 @property (nullable, nonatomic, copy) NSString *restorationIdentifier API_AVAILABLE(ios(6.0));
 /// The class that makes the controller again when its state is restored.
@@ -187,7 +188,7 @@ typedef NS_ENUM(NSInteger, UIVerticalBarBehavior) {
 /// Reads back the controller's state; reads nothing by default.
 - (void)decodeRestorableStateWithCoder:(NSCoder *)coder API_AVAILABLE(ios(6.0));
 /// Called when memory runs low; does nothing by default.
-- (void)didReceiveMemoryWarning;
+- (void)didReceiveMemoryWarning API_AVAILABLE(ios(2.0), macCatalyst(13.1));
 @end
 
 /// A controller's answers to the protocols it adopts, written in Objective-C.
