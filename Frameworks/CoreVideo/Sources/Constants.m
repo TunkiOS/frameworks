@@ -1,14 +1,13 @@
-// The constants CoreVideo exports, with the values the installed library holds.
-// Written by Scripts/scaffold-framework.py.
+// The constants of Core Video, with the values of the system.
 #import <CoreVideo/CoreVideo.h>
 
-// The frameworks the headers build on.
-__asm__(".linker_option \"-framework\", \"ApplicationServices\"");
-__asm__(".linker_option \"-framework\", \"CoreFoundation\"");
+// The frameworks the sources build on.
 __asm__(".linker_option \"-framework\", \"CoreGraphics\"");
 __asm__(".linker_option \"-framework\", \"IOSurface\"");
 __asm__(".linker_option \"-framework\", \"Metal\"");
+#if TARGET_OS_OSX || TARGET_OS_MACCATALYST
 __asm__(".linker_option \"-framework\", \"OpenGL\"");
+#endif
 
 const CFStringRef kCVBufferMovieTimeKey = CFSTR("QTMovieTime");
 const CFStringRef kCVBufferNonPropagatedAttachmentsKey = CFSTR("NonPropagatedAttachments");
@@ -107,6 +106,7 @@ const CFStringRef kCVMetalBufferCacheMaximumBufferAgeKey = CFSTR("MaximumMetalBu
 const CFStringRef kCVMetalTextureCacheMaximumTextureAgeKey = CFSTR("MaximumMetalTextureAge");
 const CFStringRef kCVMetalTextureStorageMode = CFSTR("MetalTextureStorageMode");
 const CFStringRef kCVMetalTextureUsage = CFSTR("MetalTextureUsage");
+#if TARGET_OS_OSX || TARGET_OS_MACCATALYST
 const CFStringRef kCVOpenGLBufferHeight = CFSTR("Height");
 const CFStringRef kCVOpenGLBufferInternalFormat = CFSTR("OpenGLInternalFormat");
 const CFStringRef kCVOpenGLBufferMaximumMipmapLevel = CFSTR("MaximumMipmapLevel");
@@ -118,6 +118,7 @@ const CFStringRef kCVOpenGLTextureCacheChromaSamplingModeAutomatic = CFSTR("Auto
 const CFStringRef kCVOpenGLTextureCacheChromaSamplingModeBestPerformance = CFSTR("BestPerformance");
 const CFStringRef kCVOpenGLTextureCacheChromaSamplingModeHighestQuality = CFSTR("HighestQuality");
 const CFStringRef kCVOpenGLTextureCacheChromaSamplingModeKey = CFSTR("ChromaSamplingMode");
+#endif
 CFStringRef _Nonnull const kCVPixelBufferBytesPerRowAlignmentKey = CFSTR("BytesPerRowAlignment");
 CFStringRef _Nonnull const kCVPixelBufferCGBitmapContextCompatibilityKey = CFSTR("CGBitmapContextCompatibility");
 CFStringRef _Nonnull const kCVPixelBufferCGImageCompatibilityKey = CFSTR("CGImageCompatibility");

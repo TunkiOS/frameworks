@@ -1,22 +1,43 @@
 # CoreVideo
 
-The public C and Objective-C interface of CoreVideo for 64-bit macOS. Nothing in it has behavior yet:
-every function and method stops the program when it is called.
+An implementation of [Core Video](https://developer.apple.com/documentation/corevideo): the pictures that cameras, decoders and players
+hand on, the pools they come from, and what draws them. It exports the public C interface of the system's library for 64-bit macOS, and
+builds for Mac Catalyst and iOS too.
 
-## What is here
+## What works
 
-- 19 headers, with the declarations the SDK fixes.
-- Placeholders for 0 classes and 128 functions (`Sources/Placeholders.m`).
-- 176 constants, with the values the system's library holds (`Sources/PlaceholderData.m`).
+- **Pixel buffers** in 71 formats, in the program's own memory or in an IOSurface, from a program's bytes or from a surface. Rows, planes,
+  borders, sizes and headers are laid out as the system lays them out.
+- **Pools**, which use memory again, forget what wasn't used for a while, and stop at a threshold.
+- **Attachments**, and what they say of a picture: its clean aperture, display size and color space.
+- **Format descriptions**, those of the program too, and the joining and checking of attributes.
+- **Metal** textures and buffers, and on macOS **OpenGL** textures, that share the memory of a picture.
+- **Display links**, which count the refreshes of a display on a thread of their own.
 
-## What is not
+The rules are in the module `CoreVideoPrivate`, which needs no Apple framework: layouts, formats, attributes, color code points, geometry,
+profiles, pools and clocks. The sources here give them the C interface.
 
-- Function-like macros: `COREVIDEO_GL_DEPRECATED`, `CV_BRIDGED_TYPE`.
-- Exports that no public header declares, and any Swift interface.
+## What is different
 
-## Checking
+- The compressed formats, those only a graphics processor reads, aren't there: of the 294 formats of macOS 27.0, 223 are missing.
+  `CVIsCompressedPixelFormatAvailable` answers no for every one.
+- The descriptions of the standard formats have no `FillExtendedPixelsCallback`. The borders are filled nonetheless.
+- What is attached to a buffer isn't written to its surface.
+- A Metal buffer is as long as the memory of its surface, in whole pages.
+- `CVOpenGLBufferCreate` fails, as it does on macOS 27.0.
+- An OpenGL texture of a picture in 4:2:2 is a copy.
+- The period of a display link is that of the display's mode, not a measured one.
+- `CFCopyDescription` tells less of an object, and the profiles of color spaces without a name of their own don't name the matrix.
+
+## Tests
+
+`Private/Tests` tests the rules, and `Tests/main.m` the public interface. The latter holds for the system's framework too:
 
 ```sh
-FRAMEWORK_TARGET=arm64-apple-macos26.0 Scripts/build-implemented-framework.sh CoreVideo .build/scaffolds/CoreVideo
+swift test --filter CoreVideoPrivateTests
+TEST_ON_MACOS=1 Scripts/test-implemented-framework.sh CoreVideo
+clang -fobjc-arc Frameworks/CoreVideo/Tests/main.m -framework CoreVideo -framework Foundation -o .build/core-video-tests
 Scripts/check-scaffold.py CoreVideo
 ```
+
+The numbers were observed on macOS 27.0, through the public interface.

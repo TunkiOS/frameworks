@@ -30,6 +30,9 @@
 #   include directory of a tunki-platform checkout beside this repository's.
 #   A framework that exports none of its Swift symbols says so with a
 #   HidesSwiftSymbols file beside its Sources.
+#   A framework whose Swift doesn't use its own headers says so with a
+#   SwiftWithoutHeaders file beside its Sources: they aren't imported, which
+#   Swift can't do where an overlay of the SDK imports the framework again.
 #   A private framework of the system, which has no stub in the SDK, has a
 #   PrivateFramework file beside its Sources: its default install name is in
 #   PrivateFrameworks, versioned as the system's are on macOS and Mac Catalyst.
@@ -284,6 +287,7 @@ MAP
 else
     underlying=()
 fi
+[ ! -f "$src/SwiftWithoutHeaders" ] || underlying=()
 
 sources=()
 while IFS= read -r file; do sources+=("$file"); done < <(find "$src/Sources" -name '*.swift' | sort)
