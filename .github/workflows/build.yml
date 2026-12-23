@@ -489,7 +489,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           apt-get update
-          apt-get install -y --no-install-recommends qemu-user curl jq ca-certificates \
+          apt-get install -y --no-install-recommends qemu-user curl jq zstd ca-certificates \
             libc6-dev-i386-cross libc6-dev-powerpc-cross binutils-powerpc-linux-gnu
       - run: Scripts/build-hitoolbox-32.sh ${{ matrix.arch }}
       - run: Scripts/test-hitoolbox-32.sh ${{ matrix.arch }}
@@ -536,6 +536,48 @@ jobs:
           swift sdk list --swift-sdks-path "$SWIFT_SDKS_PATH"
           swift --version
           du -sh "$SWIFT_SDKS_PATH"
+
+      # swift.org's compiler has no Swift calling convention for 32-bit
+      # PowerPC, and its lld links PowerPC calls that do not run: ppc builds
+      # with the host toolchain swift-linux builds its SDK with, which has
+      # both. Only its installed usr tree is unpacked and cached.
+      - name: Find the ppc host toolchain
+        if: matrix.arch == 'ppc'
+        id: toolchain
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(swift --version 2>&1 | sed -n 's/.*swift-\([0-9.]*\)-RELEASE.*/\1/p' | head -1)
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" \
+            https://api.github.com/repos/MillerTechnologyPeru/swift-linux/releases/tags/host-swift-latest > /tmp/host-swift.json
+          jq -r --arg prefix "host-swift-$version.tar.zst.part" \
+            '.assets[] | select(.name | startswith($prefix)) | "\(.name) \(.digest) \(.browser_download_url)"' \
+            /tmp/host-swift.json | sort > /tmp/host-swift-parts
+          cat /tmp/host-swift-parts
+          test -s /tmp/host-swift-parts
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "key=swift-linux-host-swift-$version-$(cut -d' ' -f2 /tmp/host-swift-parts | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+      - name: Restore the ppc host toolchain
+        if: matrix.arch == 'ppc'
+        id: toolchain-cache
+        uses: actions/cache@v4
+        with:
+          path: /opt/host-swift
+          key: ${{ steps.toolchain.outputs.key }}
+      - name: Download the ppc host toolchain
+        if: matrix.arch == 'ppc' && steps.toolchain-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p /opt/host-swift
+          cut -d' ' -f3 /tmp/host-swift-parts | xargs -n1 curl -fsSL | tar --zstd -x -C /opt/host-swift \
+            --strip-components=2 --wildcards "host-swift-${{ steps.toolchain.outputs.version }}/build/usr/*"
+      - name: Describe the ppc host toolchain
+        if: matrix.arch == 'ppc'
+        run: |
+          du -sh /opt/host-swift
+          ls /opt/host-swift/usr/bin
+          /opt/host-swift/usr/bin/swiftc --version
+          echo "SWIFT_TOOLCHAIN=/opt/host-swift/usr" >> "$GITHUB_ENV"
+
       - run: Scripts/build-hitoolbox-32-swift.sh ${{ matrix.arch }}
       - run: Scripts/test-hitoolbox-32.sh ${{ matrix.arch }} --swift
 
