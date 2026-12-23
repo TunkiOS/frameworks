@@ -21,7 +21,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// A cell's properties from before iOS 3, written in Objective-C: Swift on Mac Catalyst does not see them.
 @interface UITableViewCell (UITableViewCellDeprecatedLabels)
 /// Makes a cell of the default style at a frame.
-- (instancetype)initWithFrame:(CGRect)frame reuseIdentifier:(nullable NSString *)reuseIdentifier API_DEPRECATED("", ios(2.0, 3.0)) API_UNAVAILABLE(tvos);
+- (id)initWithFrame:(CGRect)frame reuseIdentifier:(nullable NSString *)reuseIdentifier API_DEPRECATED("", ios(2.0, 3.0)) API_UNAVAILABLE(tvos);
 /// The title label's text.
 @property (nonatomic, copy, nullable) NSString *text API_DEPRECATED("Use the textLabel and detailTextLabel properties instead", ios(2.0, 3.0)) API_UNAVAILABLE(tvos);
 /// The title label's font.
