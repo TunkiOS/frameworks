@@ -21,7 +21,16 @@ declarations the SDK keeps in the framework.
   that a later SDK adds would be, until it is written, and stop the program.
 
 swift-text uses HarfBuzz, FreeType and FontConfig, which the machine must
-have: `brew install harfbuzz freetype fontconfig` on a Mac.
+have: `brew install harfbuzz freetype fontconfig` on a Mac. Homebrew's are for
+macOS only, so for Mac Catalyst `Scripts/build-font-libraries.sh` builds them,
+unchanged, from their releases, which it fetches into `.build`. It needs
+`brew install meson ninja`.
+
+| Library | Version | License |
+|---|---|---|
+| HarfBuzz | 15.2.0 | MIT ("Old MIT") |
+| FreeType | 2.15.0 | FreeType License |
+| FontConfig | 2.18.4 | MIT-style |
 
 `Package.swift` has `CoreTextPrivate` only. A target named `CoreText` would
 hide the SDK's module from the other frameworks, so the framework is built by
@@ -29,6 +38,9 @@ script:
 
     FRAMEWORK_TARGET=arm64-apple-macos15.0 Scripts/build-implemented-framework.sh CoreText
     Scripts/test-coretext.sh
+    Scripts/test-uikit-coretext.sh
+
+The first can also be given `arm64-apple-ios18.0-macabi`, for Mac Catalyst.
 
 ## What works
 
@@ -36,7 +48,8 @@ All 204 documented C functions and 130 constants are written, and so are the
 Swift declarations:
 
 - Fonts and descriptors: names, metrics, traits, tables, variations, features,
-  glyphs and their outlines, matching, cascades, and the system's fonts.
+  glyphs and their outlines, matching, cascades, and the system's fonts, in
+  every weight and monospaced, with letters as far apart as their size asks.
 - Font collections, and the font manager. Registering lasts as long as the
   program runs; asking for a wider scope is an error.
 - Typesetters, lines, runs, glyph info and run delegates: breaking,
@@ -71,8 +84,9 @@ A font that was made before AppKit or UIKit was loaded stays Core Text's own.
 the system's gives 1 and keeps the size in the matrix.
 
 `Scripts/test-font-bridging.sh` runs one program over the system's AppKit and
-Core Text and over this repository's. UIKit's side is tested by its own tests,
-over the system's Core Text, as this one is built for macOS only.
+Core Text and over this repository's. `Scripts/test-uikit-coretext.sh` does so
+for UIKit on Mac Catalyst, and runs UIKit's own tests over the system's Core
+Text and over this one.
 
 ## What differs
 
@@ -100,7 +114,9 @@ Fonts:
 
 - FontConfig lists the fonts, so there are more of them than the system tells
   of, and PingFang isn't among them; fallbacks may be of another font.
-- No condensed or monospaced system fonts, or the three of the interface that
+- Letters of a weight of the system's font move the pen by whole units of the
+  font, so a word may be a few hundredths of a point from the system's width.
+- No condensed system fonts, or the three of the interface that
   are for few uses (`CTFontUIFontType` 14, 15 and 18).
 - Numbers of a character collection are taken as glyph numbers.
 - No font is downloaded or activated, and assets of a bundle have no fonts.
@@ -109,5 +125,5 @@ Fonts:
 Other exports no public header declares are missing, and are listed in
 [ABI-UNDOCUMENTED.md](../../docs/ABI-UNDOCUMENTED.md).
 
-The framework is built for macOS only: the font libraries under it are the
-machine's.
+The framework is built for macOS and Mac Catalyst. For iOS the font libraries
+under it aren't built.
