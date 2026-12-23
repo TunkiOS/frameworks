@@ -9,7 +9,7 @@
 #import <Metal/MTLResource.h>
 #import <Metal/MTLTensor.h>
 #import <Metal/MTLLibrary.h>
-#import <IOSurface/IOSurface.h>
+#import <IOSurface/IOSurfaceRef.h>
 #import <Metal/MTLCounters.h>
 #import <Metal/MTL4Compiler.h>
 #import <Metal/MTL4Counters.h>
