@@ -14,7 +14,7 @@ API_AVAILABLE(ios(6.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 /// Makes a controller with a flow layout; nothing is read from the archive.
 - (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 /// The collection view, which is the view; made on first use with the controller's layout.
-@property (nullable, nonatomic, strong) __kindof UICollectionView *collectionView;
+@property (null_resettable, nonatomic, strong) __kindof UICollectionView *collectionView;
 /// Whether the selection is cleared each time the view is about to appear; YES by default.
 @property (nonatomic) BOOL clearsSelectionOnViewWillAppear;
 /// Whether pushing this controller onto another collection view controller changes that one's layout.
