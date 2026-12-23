@@ -10,12 +10,15 @@ import HIToolboxHeaders
 // ThemeControls, ThemeWindows and ThemeTrack. The shapes are in
 // ThemeShapes.swift.
 
-/// The C headers' CGFloat: Core Graphics' own type on Apple platforms, a
-/// double elsewhere.
+/// The C headers' CGFloat: Core Graphics' own type on Apple platforms;
+/// elsewhere the type the portable header picks, a double on 64-bit targets
+/// and a float on 32-bit ones.
 #if canImport(Darwin)
 public typealias ThemeFloat = CGFloat
-#else
+#elseif _pointerBitWidth(_64)
 public typealias ThemeFloat = Double
+#else
+public typealias ThemeFloat = Float
 #endif
 
 private let paramErr = ThemeStatus.parameter.rawValue

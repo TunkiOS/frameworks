@@ -108,7 +108,7 @@ public func mousePosition(_ space: UInt32, _ object: UnsafeMutableRawPointer?,
                           _ point: UnsafeMutablePointer<HIPoint>?) -> UnsafeMutablePointer<HIPoint>? {
     guard let point else { return nil }
     let location = MousePosition.location(space: space, global: Hardware.mouse)
-    point.pointee = HIPoint(x: location.x, y: location.y)
+    point.pointee = HIPoint(x: ThemeFloat(location.x), y: ThemeFloat(location.y))
     return point
 }
 
@@ -118,7 +118,7 @@ public func mouseTrackingParameters(_ selector: UInt32, _ time: UnsafeMutablePoi
                                     _ distance: UnsafeMutablePointer<HISize>?) -> Int32 {
     guard let values = MouseTracking.parameters(FourCharCode(selector)) else { return parameterError }
     time?.pointee = values.time
-    distance?.pointee = HISize(width: values.width, height: values.height)
+    distance?.pointee = HISize(width: ThemeFloat(values.width), height: ThemeFloat(values.height))
     return 0
 }
 

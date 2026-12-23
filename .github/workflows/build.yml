@@ -469,25 +469,134 @@ jobs:
             -e DARWIN_SYSROOT=/src/.build/darwin-sysroot/MacOSX.sdk \
             darwin-cross Scripts/test-darwin-cross.sh
 
-  # HIToolbox's C interface as 32-bit Linux libraries for i386 and ppc: the
-  # 32-bit declarations, placeholders and layout checks, the export check
-  # against the 32-bit list, and a program that loads each library under qemu-user.
+  # HIToolbox as 32-bit Linux libraries for i386 and ppc: first its C
+  # interface alone (the 32-bit declarations, placeholders and layout checks),
+  # then with its Swift targets, built with the prebuilt 32-bit Swift SDK of
+  # MillerTechnologyPeru/swift-linux; and a program that loads each library
+  # under qemu-user. The SDK's Swift version fixes the image's, and ppc's host
+  # toolchain, built on Ubuntu 24.04, its system.
   hitoolbox-32bit-linux:
     name: HIToolbox 32-bit Linux ${{ matrix.arch }}
     runs-on: ubuntu-latest
-    container: swift:6.4
+    container: swift:6.4.4-noble
     strategy:
       fail-fast: false
       matrix:
         arch: [i386, ppc]
+    env:
+      SWIFT_SDK_RELEASE: https://api.github.com/repos/MillerTechnologyPeru/swift-linux/releases/tags/swift-sdk-latest
+      SWIFT_SDKS_PATH: /opt/swift-sdks
     steps:
       - uses: actions/checkout@v4
       - run: |
           apt-get update
-          apt-get install -y --no-install-recommends qemu-user \
+          apt-get install -y --no-install-recommends qemu-user curl jq zstd ca-certificates \
             libc6-dev-i386-cross libc6-dev-powerpc-cross binutils-powerpc-linux-gnu
       - run: Scripts/build-hitoolbox-32.sh ${{ matrix.arch }}
       - run: Scripts/test-hitoolbox-32.sh ${{ matrix.arch }}
+
+      # The SDK is a rolling release, about 2.3 GB in two parts for five
+      # architectures: the cache keeps this architecture's part of it, keyed
+      # by the parts' digests.
+      - name: Find the Swift SDK
+        id: sdk
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" "$SWIFT_SDK_RELEASE" > /tmp/release.json
+          jq -r '.assets[] | select(.name | startswith("swift-linux-swift-sdk.tar.gz.part")) | "\(.name) \(.digest) \(.browser_download_url)"' \
+            /tmp/release.json | sort > /tmp/parts
+          cat /tmp/parts
+          echo "key=swift-linux-sdk-${{ matrix.arch }}-$(cut -d' ' -f2 /tmp/parts | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+      - name: Restore the Swift SDK
+        id: sdk-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: /opt/swift-sdks
+          key: ${{ steps.sdk.outputs.key }}
+      - name: Download the Swift SDK
+        if: steps.sdk-cache.outputs.cache-hit != 'true'
+        run: |
+          arch=${{ matrix.arch }}
+          bundle=swift-linux.artifactbundle
+          mkdir -p "$SWIFT_SDKS_PATH"
+          # Only this architecture's sysroot and toolset are unpacked.
+          cut -d' ' -f3 /tmp/parts | xargs -n1 curl -fsSL | tar xzf - -C "$SWIFT_SDKS_PATH" --wildcards \
+            "$bundle/info.json" "$bundle/swift-linux/swift-sdk.json" "$bundle/swift-linux/toolset-$arch.json" \
+            "$bundle/swift-linux/sysroot-$arch/*"
+          # The bundle's description keeps this architecture's triple only.
+          description=$SWIFT_SDKS_PATH/$bundle/swift-linux/swift-sdk.json
+          jq --arg sysroot "sysroot-$arch" '.targetTriples |= with_entries(select(.value.sdkRootPath == $sysroot))' \
+            "$description" > /tmp/swift-sdk.json
+          mv /tmp/swift-sdk.json "$description"
+      # Saved at once, so that a failure further on does not download it again.
+      - name: Save the Swift SDK
+        if: steps.sdk-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: /opt/swift-sdks
+          key: ${{ steps.sdk.outputs.key }}
+      - name: Describe the Swift SDK
+        run: |
+          cat "$SWIFT_SDKS_PATH/swift-linux.artifactbundle/info.json" \
+            "$SWIFT_SDKS_PATH/swift-linux.artifactbundle/swift-linux/swift-sdk.json" \
+            "$SWIFT_SDKS_PATH/swift-linux.artifactbundle/swift-linux/toolset-${{ matrix.arch }}.json"
+          swift sdk list --swift-sdks-path "$SWIFT_SDKS_PATH"
+          swift --version
+          du -sh "$SWIFT_SDKS_PATH"
+
+      # swift.org's compiler has no Swift calling convention for 32-bit
+      # PowerPC, and its lld links PowerPC calls that do not run: ppc builds
+      # with the host toolchain swift-linux builds its SDK with, which has
+      # both. Only its installed usr tree is unpacked and cached.
+      - name: Find the ppc host toolchain
+        if: matrix.arch == 'ppc'
+        id: toolchain
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(swift --version 2>&1 | sed -n 's/.*swift-\([0-9.]*\)-RELEASE.*/\1/p' | head -1)
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" \
+            https://api.github.com/repos/MillerTechnologyPeru/swift-linux/releases/tags/host-swift-latest > /tmp/host-swift.json
+          jq -r --arg prefix "host-swift-$version.tar.zst.part" \
+            '.assets[] | select(.name | startswith($prefix)) | "\(.name) \(.digest) \(.browser_download_url)"' \
+            /tmp/host-swift.json | sort > /tmp/host-swift-parts
+          cat /tmp/host-swift-parts
+          test -s /tmp/host-swift-parts
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "key=swift-linux-host-swift-$version-$(cut -d' ' -f2 /tmp/host-swift-parts | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+      - name: Restore the ppc host toolchain
+        if: matrix.arch == 'ppc'
+        id: toolchain-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: /opt/host-swift
+          key: ${{ steps.toolchain.outputs.key }}
+      - name: Download the ppc host toolchain
+        if: matrix.arch == 'ppc' && steps.toolchain-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p /opt/host-swift
+          cut -d' ' -f3 /tmp/host-swift-parts | xargs -n1 curl -fsSL | tar --zstd -x -C /opt/host-swift \
+            --strip-components=2 --wildcards "host-swift-${{ steps.toolchain.outputs.version }}/build/usr/*"
+      - name: Save the ppc host toolchain
+        if: matrix.arch == 'ppc' && steps.toolchain-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: /opt/host-swift
+          key: ${{ steps.toolchain.outputs.key }}
+      - name: Describe the ppc host toolchain
+        if: matrix.arch == 'ppc'
+        run: |
+          # Its tools link the libraries of the system it was built on.
+          apt-get install -y --no-install-recommends libxml2
+          du -sh /opt/host-swift
+          ls /opt/host-swift/usr/bin
+          ! ldd /opt/host-swift/usr/bin/ld.lld /opt/host-swift/usr/bin/swift-frontend /opt/host-swift/usr/bin/clang | grep 'not found'
+          /opt/host-swift/usr/bin/swiftc --version
+          echo "SWIFT_TOOLCHAIN=/opt/host-swift/usr" >> "$GITHUB_ENV"
+
+      - run: Scripts/build-hitoolbox-32-swift.sh ${{ matrix.arch }}
+      - run: Scripts/test-hitoolbox-32.sh ${{ matrix.arch }} --swift
 
   # SwiftUI.framework, with SwiftUICore, AttributeGraph and RenderBox
   # linked in (Scripts/build-swiftui.sh), with Xcode's toolchain, and the

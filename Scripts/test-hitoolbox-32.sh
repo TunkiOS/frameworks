@@ -2,17 +2,47 @@
 # Runs Frameworks/HIToolbox/Tests/Load32.c against the 32-bit Linux
 # HIToolbox that Scripts/build-hitoolbox-32.sh built, under qemu-user (qemu-i386
 # or qemu-ppc), with the target's C library from its cross package.
-# Usage: Scripts/test-hitoolbox-32.sh i386|ppc [build directory]
+# With --swift it runs it against the library with the Swift targets in it,
+# from Scripts/build-hitoolbox-32-swift.sh, over the Swift SDK's sysroot: its
+# C library, Swift runtime and Core Foundation, compiled and linked with the
+# Clang of SWIFT_TOOLCHAIN (a toolchain's usr directory) when it is set.
+# Usage: Scripts/test-hitoolbox-32.sh i386|ppc [--swift] [build directory]
 set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
-arch=${1:?usage: test-hitoolbox-32.sh i386|ppc [build directory]}
+arch=${1:?usage: test-hitoolbox-32.sh i386|ppc [--swift] [build directory]}
+shift
+swift=
+if [ "${1:-}" = --swift ]; then
+    swift=1
+    shift
+fi
 case $arch in
     i386) triple=i686-linux-gnu flags="-march=i686 -msse2 -mfpmath=sse -freg-struct-return" linker=-fuse-ld=lld
           loader=/lib/ld-linux.so.2 qemu=qemu-i386 ;;
     ppc) triple=powerpc-linux-gnu flags="-fsigned-char" linker="-fuse-ld=bfd -B/usr/bin/powerpc-linux-gnu-" loader=/lib/ld.so.1 qemu=qemu-ppc ;;
     *) echo "unknown architecture $arch: i386 or ppc" >&2; exit 1 ;;
 esac
-out=${2:-$root/.build/hitoolbox-32/$arch}
+
+if [ -n "$swift" ]; then
+    out=${1:-$root/.build/hitoolbox-32-swift/$arch}
+    sdks=${SWIFT_SDKS_PATH:-$HOME/.swiftpm/swift-sdks}
+    sysroot=${SWIFT_SDK_SYSROOT:-$(find "$sdks" -maxdepth 3 -type d -name "sysroot-$arch" | head -1)}
+    swift_triple=$(echo "$triple" | sed 's/-linux-gnu$/-unknown-linux-gnu/')
+    libraries=$sysroot/usr/lib/swift/linux
+    # shellcheck disable=SC2086
+    "${SWIFT_TOOLCHAIN:+$SWIFT_TOOLCHAIN/bin/}clang" -target "$swift_triple" --sysroot="$sysroot" -fuse-ld=lld -std=gnu11 -fblocks $flags -DHITOOLBOX_SWIFT \
+        -Wno-nullability-completeness -I "$root/Frameworks/HIToolbox/include" \
+        -I "$root/Frameworks/CoreGraphics/include" -I "$sysroot/usr/lib/swift" \
+        "$root/Frameworks/HIToolbox/Tests/Load32.c" -o "$out/Load32" \
+        -L "$out" -lHIToolbox -L "$libraries" -lFoundation -lswiftCore \
+        -Wl,-rpath,'$ORIGIN' -Wl,-rpath,/usr/lib/swift/linux -Wl,-rpath-link,"$libraries"
+    # The SDK's ppc libraries are built for the G4 (-mcpu=7400), with
+    # AltiVec, which qemu-ppc's default processor lacks.
+    [ "$arch" != ppc ] || export QEMU_CPU="${QEMU_CPU:-7400}"
+    LD_BIND_NOW=1 "$qemu" -L "$sysroot" "$out/Load32"
+    exit
+fi
+out=${1:-$root/.build/hitoolbox-32/$arch}
 sysroot=${CROSS_SYSROOT:-/usr/$triple}
 if [ -z "${CF_INCLUDE:-}" ]; then
     swiftc=$(command -v swiftc || true)

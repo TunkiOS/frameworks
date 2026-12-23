@@ -375,27 +375,37 @@ links with binutils' ld):
 
 and the same with `ppc` (under qemu-ppc). CI does both for both.
 
+With the Swift targets, over a prebuilt Swift SDK for the target (CI uses
+the `swift-sdk-latest` bundle of
+[swift-linux](https://github.com/MillerTechnologyPeru/swift-linux), with the
+host Swift of the version it was built with, 6.4.4):
+
+    SWIFT_SDKS_PATH=<bundles> Scripts/build-hitoolbox-32-swift.sh i386    # .build/hitoolbox-32-swift/i386/libHIToolbox.so
+    SWIFT_SDKS_PATH=<bundles> Scripts/test-hitoolbox-32.sh i386 --swift   # Load32 over the SDK's sysroot
+
+SwiftPM builds `HIToolboxPrivate`, with Graphite, as `libHIToolboxPrivate.so`
+and the HIToolbox targets, whose objects make `libHIToolbox.so`. The ABI flags
+above go to the C targets and to the Swift compiler's Clang alike, so the
+functions the Swift sources export use the same convention as the C ones.
+`Load32` built with `HITOOLBOX_SWIFT` also calls some of those functions,
+with the SDK's own Swift runtime and Core Foundation. swift.org's compiler
+cannot build ppc: it has no Swift calling convention for 32-bit PowerPC, and
+its lld links calls there that do not run. ppc builds with swift-linux's own
+host toolchain (`host-swift-latest`), which has both, named by
+`SWIFT_TOOLCHAIN`; that toolchain was built on Ubuntu 24.04, and the SDK's
+ppc libraries for the G4, so `Load32` runs there under qemu's 7400 processor.
+
 The export check needs the 32-bit stub library, so it runs where one is at
 hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
 It reports 0 missing and 0 extra on both; the 188 functions the Swift
-sources export are counted apart.
+sources export are counted apart (`--with-swift` counts them, for the
+library with the Swift targets).
 
-### What is left for Swift
-
-This build is the C target alone: the headers, the C sources (placeholders
-and data) and the checks. Not built yet for 32-bit:
-
-- the `HIToolbox` Swift target and `HIToolboxPrivate`, with the 188 functions
-  the Swift sources export (`--with-swift` makes the check count
-  them), and Graphite under them;
-- a 32-bit Swift toolchain and Core Foundation. Swift does not ship i686 or
-  ppc runtimes: i386 needs the runtime, libdispatch and swift-corelibs-foundation
-  built for i686 (about an hour and 15 GB), and ppc a swift-linux PowerPC
-  output tree. The library leaves Core Foundation unlinked; `Load32` stands in
-  for the one Foundation symbol its constant strings name.
+The C-only library leaves Core Foundation unlinked; its `Load32` stands in
+for the one Foundation symbol its constant strings name.
 
 ### Groups
 
