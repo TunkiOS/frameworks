@@ -1,0 +1,4 @@
+module IconFoundation {
+    umbrella header "IconFoundation/IconFoundation.h"
+    export *
+}
