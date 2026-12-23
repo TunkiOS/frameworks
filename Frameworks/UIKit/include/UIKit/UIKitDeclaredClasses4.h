@@ -2,413 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-@interface UIPointerLockState : NSObject
-@property (nonatomic, readonly, getter=isLocked) BOOL locked;
-@end
-
-@interface UIPointerRegion : NSObject <NSCopying>
-@property (nonatomic, readonly) id<NSObject> identifier NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(identifier);
-@property (nonatomic) NSUInteger latchingAxes;
-@property (nonatomic, readonly) CGRect rect;
-+ (id)regionWithRect:(CGRect)a0 identifier:(id)a1 NS_REFINED_FOR_SWIFT;
-@end
-
-@interface UIPointerRegionRequest : NSObject
-@property (nonatomic, readonly) CGPoint location;
-@property (nonatomic, readonly) NSInteger modifiers;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UIPointerShape : NSObject <NSCopying>
-+ (id)beamWithPreferredLength:(double)a0 axis:(NSUInteger)a1;
-+ (id)shapeWithPath:(id)a0;
-+ (id)shapeWithRoundedRect:(CGRect)a0;
-+ (id)shapeWithRoundedRect:(CGRect)a0 cornerRadius:(double)a1;
-@end
-
-@interface UIPointerStyle : UIHoverStyle <NSCopying>
-@property (copy, nonatomic) NSArray *accessories;
-+ (id)hiddenPointerStyle;
-+ (id)styleWithEffect:(id)a0 shape:(id)a1 NS_REFINED_FOR_SWIFT;
-+ (id)styleWithShape:(id)a0 constrainedAxes:(NSUInteger)a1 NS_REFINED_FOR_SWIFT;
-+ (id)systemPointerStyle;
-@end
-
-@interface UIPopoverController (UIKitDeclared) <UIAppearanceContainer>
-@end
-
-@interface UIPresentationController (UIKitDeclared) <UIAppearanceContainer, UIContentContainer, UIFocusEnvironment, UITraitChangeObservable, UITraitEnvironment>
-@property (nonatomic, strong) UIVisualEffect *backgroundEffect;
-@property (nonatomic, readonly) UITraitCollection *traitCollection;
-@property (nonatomic, readonly) id<UITraitOverrides> traitOverrides NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(traitOverrides);
-- (id)registerForTraitChanges:(id)a0 withAction:(SEL)a1;
-- (id)registerForTraitChanges:(id)a0 withHandler:(void (^)(void))a1;
-- (id)registerForTraitChanges:(id)a0 withTarget:(id)a1 action:(SEL)a2;
-- (void)traitCollectionDidChange:(id)a0;
-- (void)unregisterForTraitChanges:(id)a0;
-@end
-
-@interface UIPress : NSObject
-@property (nonatomic, readonly) double force;
-@property (copy, nonatomic, readonly) NSArray *gestureRecognizers;
-@property (nonatomic, readonly) UIKey *key;
-@property (nonatomic, readonly) NSInteger phase;
-@property (nonatomic, readonly, strong) UIResponder *responder;
-@property (nonatomic, readonly) double timestamp;
-@property (nonatomic, readonly) NSInteger type;
-@property (nonatomic, readonly, strong) UIWindow *window;
-@end
-
-@interface UIPressesEvent : UIEvent
-@property (nonatomic, readonly) NSSet *allPresses;
-- (id)pressesForGestureRecognizer:(id)a0;
-@end
-
-@interface UIPreviewAction : NSObject <NSCopying, UIPreviewActionItem>
-@property (copy, nonatomic, readonly) void (^handler)(void);
-+ (id)actionWithTitle:(id)a0 style:(NSInteger)a1 handler:(void (^)(void))a2;
-@end
-
-@interface UIPreviewActionGroup : NSObject <NSCopying, UIPreviewActionItem>
-+ (id)actionGroupWithTitle:(id)a0 style:(NSInteger)a1 actions:(id)a2;
-@end
-
-@interface UIPreviewInteraction : NSObject
-@property (nonatomic, weak) id<UIPreviewInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (nonatomic, readonly, weak) UIView *view;
-- (void)cancelInteraction;
-- (id)initWithView:(id)a0;
-- (CGPoint)locationInCoordinateSpace:(id)a0;
-@end
-
-@interface UIProgressView (UIKitDeclared) <NSCoding>
-@end
-
-NS_REFINED_FOR_SWIFT @interface UIResolvedShape : NSObject <NSCopying>
-@property (nonatomic, readonly) CGRect boundingRect;
-@property (nonatomic, readonly) UIBezierPath *path;
-@property (nonatomic, readonly) UIShape *shape;
-- (id)shapeByApplyingInset:(double)a0;
-- (id)shapeByApplyingInsets:(UIEdgeInsets)a0;
-@end
-
-@interface UIResponder (UIKitDeclared) <UIActivityItemsConfigurationProviding, UIPasteConfigurationSupporting, UIResponderStandardEditActions>
-@property (nonatomic, strong) id<UIActivityItemsConfigurationReading> activityItemsConfiguration NS_SWIFT_NAME(activityItemsConfiguration);
-@property (nonatomic, readonly) NSInteger editingInteractionConfiguration;
-@property (nonatomic, readonly, strong) UIView *inputAccessoryView;
-@property (nonatomic, readonly, strong) UIInputViewController *inputAccessoryViewController;
-@property (nonatomic, readonly, strong) UITextInputAssistantItem *inputAssistantItem;
-@property (nonatomic, readonly, strong) UIView *inputView;
-@property (nonatomic, readonly, strong) UIInputViewController *inputViewController;
-@property (copy, nonatomic) UIPasteConfiguration *pasteConfiguration;
-@property (nonatomic, readonly, strong) NSString *textInputContextIdentifier;
-@property (nonatomic, readonly, strong) UITextInputMode *textInputMode;
-@property (nonatomic, readwrite, strong) NSTouchBar *touchBar;
-+ (void)clearTextInputContextIdentifier:(id)a0;
-- (void)captureTextFromCamera:(id)a0;
-- (id)makeTouchBar;
-- (void)pressesBegan:(id)a0 withEvent:(id)a1;
-- (void)pressesCancelled:(id)a0 withEvent:(id)a1;
-- (void)pressesChanged:(id)a0 withEvent:(id)a1;
-- (void)pressesEnded:(id)a0 withEvent:(id)a1;
-- (id)providerForDeferredMenuElement:(id)a0 NS_SWIFT_NAME(provider(for:));
-- (void)remoteControlReceivedWithEvent:(id)a0;
-@end
-
-@interface UIScene (UIKitDeclared)
-@property (nonatomic, readonly) UIPointerLockState *pointerLockState;
-@end
-
-@interface UISceneConnectionOptions (UIKitDeclared)
-@property (nonatomic, readonly) CKShareMetadata *cloudKitShareMetadata;
-@end
-
-@interface UIScribbleInteraction : NSObject <UIInteraction>
-@property (class, nonatomic, readonly, getter=isPencilInputExpected) BOOL pencilInputExpected;
-@property (nonatomic, readonly, weak) id<UIScribbleInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (nonatomic, readonly, getter=isHandlingWriting) BOOL handlingWriting;
-- (id)initWithDelegate:(id)a0;
-@end
-
-@interface UIScrollEdgeEffect : NSObject
-@property (nonatomic, getter=isHidden) BOOL hidden;
-@property (nonatomic, strong) UIScrollEdgeEffectStyle *style;
-@end
-
-NS_SWIFT_NAME(UIScrollEdgeEffect.Style) @interface UIScrollEdgeEffectStyle : NSObject
-@property (class, nonatomic, readonly) UIScrollEdgeEffectStyle *automaticStyle;
-@property (class, nonatomic, readonly) UIScrollEdgeEffectStyle *hardStyle;
-@property (class, nonatomic, readonly) UIScrollEdgeEffectStyle *softStyle;
-@end
-
-@interface UIScrollEdgeElementContainerInteraction : NSObject <UIInteraction>
-@property (nonatomic) NSUInteger edge;
-@property (nonatomic, weak) UIScrollView *scrollView;
-@end
-
-@interface UIScrollView (UIKitDeclared) <NSCoding, UIFocusItemScrollableContainer>
-@property (nonatomic, readonly) UIScrollEdgeEffect *bottomEdgeEffect;
-@property (nonatomic) CGPoint contentAlignmentPoint;
-@property (nonatomic, readonly, strong) UILayoutGuide *contentLayoutGuide;
-@property (nonatomic, readonly, strong) id<UICoordinateSpace> coordinateSpace NS_SWIFT_NAME(coordinateSpace);
-@property (nonatomic, readonly) UIGestureRecognizer *directionalPressGestureRecognizer;
-@property (nonatomic, readonly, strong) UILayoutGuide *frameLayoutGuide;
-@property (nonatomic, readonly) UIScrollEdgeEffect *leftEdgeEffect;
-@property (nonatomic, readonly) UIScrollEdgeEffect *rightEdgeEffect;
-@property (nonatomic, readonly) UIScrollEdgeEffect *topEdgeEffect;
-@property (nonatomic) BOOL transfersHorizontalScrollingToParent;
-@property (nonatomic) BOOL transfersVerticalScrollingToParent;
-@property (nonatomic, readonly) CGSize visibleSize;
-- (id)focusItemsInRect:(CGRect)a0;
-@end
-
-@interface UISearchBar (UIKitDeclared) <UILookToDictateCapable, UITextInputTraits>
-@property (nonatomic, readonly, strong) UITextInputAssistantItem *inputAssistantItem;
-@property (nonatomic, getter=isLookToDictateEnabled) BOOL lookToDictateEnabled;
-@property (nonatomic, readonly) UISearchTextField *searchTextField;
-@end
-
-@interface UISearchController (UIKitDeclared) <UIViewControllerAnimatedTransitioning, UIViewControllerTransitioningDelegate>
-@end
-
-@interface UISearchSuggestionItem (UIKitDeclared) <UISearchSuggestion>
-@end
-
-@interface UISearchTab : UITab
-@property (class, copy, nonatomic, readonly) NSString *identifier;
-@property (assign, nonatomic) BOOL automaticallyActivatesSearch;
-- (id)initWithViewControllerProvider:(void (^)(void))a0;
-@end
-
-@interface UISearchTextField : UITextField
-@property (nonatomic) BOOL allowsCopyingTokens;
-@property (nonatomic) BOOL allowsDeletingTokens;
-@property (copy, nonatomic) NSArray *searchSuggestions;
-@property (nonatomic, readonly) UITextRange *textualRange;
-@property (nonatomic, strong) UIColor *tokenBackgroundColor;
-@property (copy, nonatomic) NSArray *tokens;
-- (void)insertToken:(id)a0 atIndex:(NSInteger)a1;
-- (id)positionOfTokenAtIndex:(NSInteger)a0;
-- (void)removeTokenAtIndex:(NSInteger)a0;
-- (void)replaceTextualPortionOfRange:(id)a0 withToken:(id)a1 atIndex:(NSUInteger)a2;
-- (id)tokensInRange:(id)a0;
-@end
-
-@interface UISearchToken : NSObject
-@property (nonatomic, strong) id representedObject;
-+ (id)tokenWithIcon:(id)a0 text:(id)a1;
-@end
-
-@interface UISegmentedControl (UIKitDeclared) <NSCoding, UISpringLoadedInteractionSupporting>
-@property (nonatomic) NSInteger segmentedControlStyle;
-@property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UIShadowProperties : NSObject <NSCopying, NSSecureCoding>
-@property (nonatomic, strong) UIColor *color;
-@property (assign, nonatomic) CGSize offset;
-@property (assign, nonatomic) double opacity;
-@property (copy, nonatomic) UIBezierPath *path;
-@property (assign, nonatomic) double radius;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UIShape : NSObject <NSCopying, UIShapeProvider>
-@property (class, nonatomic, readonly) UIShape *capsuleShape;
-@property (class, nonatomic, readonly) UIShape *circleShape;
-@property (class, nonatomic, readonly) UIShape *rectShape;
-+ (id)fixedRectShapeWithRect:(CGRect)a0;
-+ (id)fixedRectShapeWithRect:(CGRect)a0 cornerRadius:(double)a1;
-+ (id)fixedRectShapeWithRect:(CGRect)a0 cornerRadius:(double)a1 cornerCurve:(NSInteger)a2 maskedCorners:(NSUInteger)a3;
-+ (id)rectShapeWithCornerRadius:(double)a0;
-+ (id)rectShapeWithCornerRadius:(double)a0 cornerCurve:(NSInteger)a1;
-+ (id)rectShapeWithCornerRadius:(double)a0 cornerCurve:(NSInteger)a1 maskedCorners:(NSUInteger)a2;
-+ (id)shapeWithBezierPath:(id)a0;
-+ (id)shapeWithProvider:(id)a0;
-- (id)resolvedShapeInContext:(id)a0;
-- (id)shapeByApplyingInset:(double)a0;
-- (id)shapeByApplyingInsets:(UIEdgeInsets)a0;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UIShapeResolutionContext : NSObject
-@property (nonatomic, readonly) UIResolvedShape *contentShape;
-@end
-
-@interface UISheetPresentationControllerDetent (UIKitDeclared)
-@property (nonatomic, strong) UIVisualEffect *backgroundEffect;
-@end
-
-@interface UISlider (UIKitDeclared) <NSCoding>
-@end
-
-@interface UISmartReplySuggestion : UIInputSuggestion
-@property (copy, nonatomic, readonly) NSString *smartReply;
-@end
-
-@interface UISpringLoadedInteraction : NSObject <UIInteraction>
-@property (nonatomic, readonly, strong) id<UISpringLoadedInteractionBehavior> interactionBehavior NS_SWIFT_NAME(interactionBehavior);
-@property (nonatomic, readonly, strong) id<UISpringLoadedInteractionEffect> interactionEffect NS_SWIFT_NAME(interactionEffect);
-- (id)initWithActivationHandler:(void (^)(void))a0;
-- (id)initWithInteractionBehavior:(id)a0 interactionEffect:(id)a1 activationHandler:(void (^)(void))a2;
-@end
-
-@interface UIStandardTextCursorView : UIView <UITextCursorView>
-@end
-
-@interface UISwipeActionsConfiguration : NSObject
-@property (copy, nonatomic, readonly) NSArray *actions;
-@property (nonatomic) BOOL performsFirstActionWithFullSwipe;
-+ (id)configurationWithActions:(id)a0;
-@end
-
-@interface UISwitch (UIKitDeclared) <NSCoding>
-@end
-
-NS_REFINED_FOR_SWIFT @interface UISymbolEffectCompletionContext : NSObject
-@property (nonatomic, readonly) NSSymbolContentTransition *contentTransition;
-@property (nonatomic, readonly) NSSymbolEffect *effect;
-@property (nonatomic, readonly, getter=isFinished) BOOL finished;
-@property (nonatomic, readonly, weak) id sender;
-@end
-
-@interface UITab (UIKitDeclared) <UIAccessibilityIdentification, UIPopoverPresentationControllerSourceItem, UISpringLoadedInteractionSupporting>
-@property (copy, nonatomic) NSString *accessibilityIdentifier;
-@property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
-- (CGRect)frameInView:(id)a0;
-@end
-
-@interface UITabAccessory : NSObject
-@property (nonatomic, readonly, strong) UIView *contentView;
-- (id)initWithContentView:(id)a0;
-@end
-
-@interface UITabBar (UIKitDeclared) <UISpringLoadedInteractionSupporting>
-@property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
-@end
-
-@interface UITabBarController (UIKitDeclared) <NSCoding>
-@property (nonatomic, strong) UITabAccessory *bottomAccessory;
-@property (nonatomic, readonly, strong) UILayoutGuide *contentLayoutGuide;
-@property (copy, nonatomic) NSString *customizationIdentifier;
-@property (copy, nonatomic) NSString *prominentTabIdentifier;
-@property (nonatomic, readonly, strong) UITabBarControllerSidebar *sidebar;
-@property (assign, nonatomic) NSInteger tabBarMinimizeBehavior;
-- (void)performBatchUpdates:(void (^)(void))a0;
-- (void)setBottomAccessory:(id)a0 animated:(BOOL)a1;
-- (void)setProminentTabIdentifier:(id)a0 animated:(BOOL)a1;
-@end
-
-NS_SWIFT_NAME(UITabBarController.Sidebar) @interface UITabBarControllerSidebar : NSObject
-@property (nonatomic, strong) UIView *bottomBarView;
-@property (nonatomic, weak) id<UITabBarControllerSidebarDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (copy, nonatomic) id<UIContentConfiguration> footerContentConfiguration NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(footerContentConfiguration);
-@property (copy, nonatomic) id<UIContentConfiguration> headerContentConfiguration NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(headerContentConfiguration);
-@property (assign, nonatomic, getter=isHidden) BOOL hidden;
-@property (assign, nonatomic, readonly) BOOL isAvailable;
-@property (nonatomic, strong) UIDeferredMenuElement *navigationOverflowItems;
-@property (assign, nonatomic) NSInteger preferredLayout;
-@property (assign, nonatomic) NSInteger preferredPlacement;
-- (void)reconfigureItemForTab:(id)a0;
-- (void)scrollToTarget:(id)a0 animated:(BOOL)a1 NS_REFINED_FOR_SWIFT;
-@end
-
-@interface UITabBarItem (UIKitDeclared) <UIPopoverPresentationControllerSourceItem, UISpringLoadedInteractionSupporting>
-@property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
-- (id)finishedSelectedImage;
-- (id)finishedUnselectedImage;
-- (CGRect)frameInView:(id)a0;
-- (void)setFinishedSelectedImage:(id)a0 withFinishedUnselectedImage:(id)a1;
-@end
-
-@interface UITabBarItemAppearance (UIKitDeclared) <NSSecureCoding>
-+ (BOOL)supportsSecureCoding;
-- (void)encodeWithCoder:(NSCoder *)a0;
-@end
-
-@interface UITabSidebarItem : NSObject <NSCopying>
-@property (copy, nonatomic) NSArray *accessories NS_REFINED_FOR_SWIFT;
-@property (nonatomic, readonly, strong) UIAction *action NS_REFINED_FOR_SWIFT;
-@property (copy, nonatomic) UIBackgroundConfiguration *backgroundConfiguration NS_REFINED_FOR_SWIFT;
-@property (nonatomic, readonly, strong) UICellConfigurationState *configurationState NS_REFINED_FOR_SWIFT;
-@property (copy, nonatomic) id<UIContentConfiguration> contentConfiguration NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(contentConfiguration);
-@property (nonatomic, readonly, strong) UITab *tab NS_REFINED_FOR_SWIFT;
-+ (id)itemFromRequest:(id)a0 NS_SWIFT_NAME(init(request:));
-- (id)defaultBackgroundConfiguration NS_REFINED_FOR_SWIFT;
-- (id)defaultContentConfiguration NS_REFINED_FOR_SWIFT;
-@end
-
-NS_SWIFT_NAME(UITabSidebarItem.Request) @interface UITabSidebarItemRequest : NSObject
-@property (nonatomic, readonly) UIAction *action NS_REFINED_FOR_SWIFT;
-@property (nonatomic, readonly) UITab *tab NS_REFINED_FOR_SWIFT;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UITabSidebarScrollTarget : NSObject
-+ (id)targetForFooter;
-+ (id)targetForHeader;
-+ (id)targetForTab:(id)a0;
-@end
-
-@interface UITableView (UIKitDeclared) <NSCoding, UIDataSourceTranslating, UISpringLoadedInteractionSupporting>
-@property (nonatomic, readonly) UIContextMenuInteraction *contextMenuInteraction;
-@property (nonatomic, weak) id<UITableViewDragDelegate> dragDelegate NS_SWIFT_NAME(dragDelegate);
-@property (nonatomic, weak) id<UITableViewDropDelegate> dropDelegate NS_SWIFT_NAME(dropDelegate);
-@property (copy, nonatomic) UIVisualEffect *separatorEffect;
-@property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
-- (id)dataSourceIndexPathForPresentationIndexPath:(id)a0;
-- (NSInteger)dataSourceSectionIndexForPresentationSectionIndex:(NSInteger)a0;
-- (void)performUsingPresentationValues:(void (^)(void))a0;
-- (id)presentationIndexPathForDataSourceIndexPath:(id)a0;
-- (NSInteger)presentationSectionIndexForDataSourceSectionIndex:(NSInteger)a0;
-- (void)registerNib:(id)a0 forCellReuseIdentifier:(id)a1;
-- (void)registerNib:(id)a0 forHeaderFooterViewReuseIdentifier:(id)a1;
-@end
-
-@interface UITableViewCell (UIKitDeclared) <NSCoding, UIGestureRecognizerDelegate>
-@property (nonatomic) SEL accessoryAction;
-@property (nonatomic) BOOL automaticallyUpdatesBackgroundConfiguration;
-@property (nonatomic) BOOL automaticallyUpdatesContentConfiguration;
-@property (copy, nonatomic) UIBackgroundConfiguration *backgroundConfiguration NS_REFINED_FOR_SWIFT;
-@property (nonatomic, readonly) UICellConfigurationState *configurationState NS_REFINED_FOR_SWIFT;
-@property (copy, nonatomic) void (^configurationUpdateHandler)(void) NS_REFINED_FOR_SWIFT;
-@property (copy, nonatomic) id<UIContentConfiguration> contentConfiguration NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(contentConfiguration);
-@property (nonatomic, readonly, strong) UILabel *detailTextLabel;
-@property (nonatomic) SEL editAction;
-@property (nonatomic, strong) UIFont *font;
-@property (nonatomic) BOOL hidesAccessoryWhenEditing;
-@property (nonatomic, strong) UIImage *image;
-@property (nonatomic, readonly, strong) UIImageView *imageView;
-@property (nonatomic) NSInteger lineBreakMode;
-@property (nonatomic, strong) UIImage *selectedImage;
-@property (nonatomic, strong) UIColor *selectedTextColor;
-@property (assign, nonatomic) id target;
-@property (copy, nonatomic) NSString *text;
-@property (nonatomic) NSInteger textAlignment;
-@property (nonatomic, strong) UIColor *textColor;
-@property (nonatomic, readonly, strong) UILabel *textLabel;
-- (id)defaultBackgroundConfiguration NS_REFINED_FOR_SWIFT;
-- (id)defaultContentConfiguration NS_REFINED_FOR_SWIFT;
-- (id)initWithFrame:(CGRect)a0 reuseIdentifier:(id)a1;
-- (void)setNeedsUpdateConfiguration;
-- (void)updateConfigurationUsingState:(id)a0 NS_REFINED_FOR_SWIFT;
-@end
-
-@interface UITableViewPlaceholder : NSObject
-@property (copy, nonatomic) void (^cellUpdateHandler)(void);
-- (id)initWithInsertionIndexPath:(id)a0 reuseIdentifier:(id)a1 rowHeight:(double)a2;
-@end
-
-@interface UITableViewDropPlaceholder : UITableViewPlaceholder
-@property (copy, nonatomic) void (^previewParametersProvider)(void);
-@end
-
-@interface UITableViewDropProposal : UIDropProposal
-@property (nonatomic, readonly) NSInteger intent;
-- (id)initWithDropOperation:(NSUInteger)a0 intent:(NSInteger)a1 NS_SWIFT_NAME(init(operation:intent:));
-@end
-
-@interface UITableViewFocusUpdateContext : UIFocusUpdateContext
-@property (nonatomic, readonly, strong) NSIndexPath *nextFocusedIndexPath;
-@property (nonatomic, readonly, strong) NSIndexPath *previouslyFocusedIndexPath;
-@end
-
 @interface UITableViewHeaderFooterView (UIKitDeclared)
 @property (nonatomic) BOOL automaticallyUpdatesBackgroundConfiguration;
 @property (nonatomic) BOOL automaticallyUpdatesContentConfiguration;
@@ -436,13 +29,402 @@ NS_REFINED_FOR_SWIFT @interface UITabSidebarScrollTarget : NSObject
 @property (nonatomic) NSInteger buttonMaskRequired;
 @end
 
-@interface UITargetedPreview : NSObject <NSCopying>
-@property (copy, nonatomic, readonly) UIPreviewParameters *parameters;
-@property (nonatomic, readonly) CGSize size;
-@property (nonatomic, readonly) UIPreviewTarget *target;
-@property (nonatomic, readonly) UIView *view;
+@interface UITextCursorDropPositionAnimator : NSObject
+@property (nonatomic, readonly) UIView<UITextCursorView> *cursorView;
+@property (nonatomic, readonly) UIView<UITextInput> *textInput;
+- (void)animateAlongsideChanges:(void (^)(void))a0 completion:(void (^)(void))a1;
+- (id)initWithTextCursorView:(id)a0 textInput:(id)a1;
+- (void)placeCursorAtPosition:(id)a0 animated:(BOOL)a1;
+- (void)setCursorVisible:(BOOL)a0 animated:(BOOL)a1;
+@end
+
+@interface UITextDragPreviewRenderer : NSObject
+@property (nonatomic, readonly) CGRect bodyRect;
+@property (nonatomic, readonly) CGRect firstLineRect;
+@property (nonatomic, readonly) UIImage *image;
+@property (nonatomic, readonly) CGRect lastLineRect;
+@property (nonatomic, readonly) NSLayoutManager *layoutManager;
+- (void)adjustFirstLineRect:(inout CGRect *)a0 bodyRect:(inout CGRect *)a1 lastLineRect:(inout CGRect *)a2 textOrigin:(CGPoint)a3 NS_SWIFT_NAME(adjust(firstLineRect:bodyRect:lastLineRect:textOrigin:));
+- (id)initWithLayoutManager:(id)a0 range:(NSRange)a1;
+- (id)initWithLayoutManager:(id)a0 range:(NSRange)a1 unifyRects:(BOOL)a2;
+@end
+
+@interface UITextDropProposal : UIDropProposal <NSCopying>
+@property (nonatomic) NSUInteger dropAction;
+@property (nonatomic) NSUInteger dropPerformer;
+@property (nonatomic) NSUInteger dropProgressMode;
+@property (nonatomic) BOOL useFastSameViewOperations;
+@end
+
+@interface UITextField (UIKitDeclared) <UIContentSizeCategoryAdjusting, UILetterformAwareAdjusting, UITextDraggable, UITextDroppable, UITextPasteConfigurationSupporting>
+@property (nonatomic) BOOL adjustsFontForContentSizeCategory;
+@property (copy, nonatomic) id interactionState;
+@property (nonatomic, weak) id<UITextPasteDelegate> pasteDelegate NS_SWIFT_NAME(pasteDelegate);
+@property (nonatomic) NSInteger sizingRule;
+@property (nonatomic, readonly, getter=isTextDragActive) BOOL textDragActive;
+@property (nonatomic, weak) id<UITextDragDelegate> textDragDelegate NS_SWIFT_NAME(textDragDelegate);
+@property (nonatomic, readonly) UIDragInteraction *textDragInteraction;
+@property (nonatomic) NSInteger textDragOptions;
+@property (nonatomic, readonly, getter=isTextDropActive) BOOL textDropActive;
+@property (nonatomic, weak) id<UITextDropDelegate> textDropDelegate NS_SWIFT_NAME(textDropDelegate);
+@property (nonatomic, readonly) UIDropInteraction *textDropInteraction;
+@end
+
+@interface UITextFormattingCoordinator : NSObject <UIFontPickerViewControllerDelegate>
+@property (class, readonly, getter=isFontPanelVisible) BOOL fontPanelVisible;
+@property (nonatomic, weak) id<UITextFormattingCoordinatorDelegate> delegate NS_SWIFT_NAME(delegate);
++ (id)textFormattingCoordinatorForWindowScene:(id)a0;
++ (void)toggleFontPanel:(id)a0;
+- (id)initWithWindowScene:(id)a0;
+- (void)setSelectedAttributes:(id)a0 isMultiple:(BOOL)a1;
+@end
+
+@interface UITextFormattingViewController : UIViewController
+@property (copy, nonatomic, readonly) UITextFormattingViewControllerConfiguration *configuration;
+@property (nonatomic, weak) id<UITextFormattingViewControllerDelegate> delegate NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(delegate);
+@property (copy, nonatomic) UITextFormattingViewControllerFormattingDescriptor *formattingDescriptor NS_REFINED_FOR_SWIFT;
+- (id)initWithConfiguration:(id)a0;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UITextFormattingViewControllerChangeValue : NSObject <NSCopying, NSSecureCoding>
+@property (nonatomic, readonly) NSString *changeType;
+@property (copy, nonatomic, readonly) UIColor *color;
+@property (copy, nonatomic, readonly) UIFont *font;
+@property (copy, nonatomic, readonly) NSString *formattingStyleKey;
+@property (copy, nonatomic, readonly) NSString *highlight;
+@property (copy, nonatomic, readonly) NSNumber *numberValue;
+@property (nonatomic, readonly) NSInteger textAlignment;
+@property (copy, nonatomic, readonly) NSString *textList;
+@end
+
+NS_SWIFT_NAME(UITextFormattingViewController.Component) @interface UITextFormattingViewControllerComponent : NSObject <NSCopying, NSSecureCoding>
+@property (nonatomic, readonly) NSString *componentKey;
+@property (nonatomic, readonly) NSInteger preferredSize;
+- (id)initWithComponentKey:(id)a0 preferredSize:(NSInteger)a1;
+@end
+
+NS_SWIFT_NAME(UITextFormattingViewController.ComponentGroup) @interface UITextFormattingViewControllerComponentGroup : NSObject <NSCopying, NSSecureCoding>
+@property (copy, nonatomic, readonly) NSArray *components;
+- (id)initWithComponents:(id)a0;
+@end
+
+NS_SWIFT_NAME(UITextFormattingViewController.Configuration) @interface UITextFormattingViewControllerConfiguration : NSObject <NSCopying, NSSecureCoding>
+@property (copy, nonatomic) UIFontPickerViewControllerConfiguration *fontPickerConfiguration;
+@property (copy, nonatomic) NSArray *formattingStyles NS_REFINED_FOR_SWIFT;
+@property (copy, nonatomic, readonly) NSArray *groups;
+- (id)init;
+- (id)initWithGroups:(id)a0;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UITextFormattingViewControllerFormattingDescriptor : NSObject <NSCopying, NSSecureCoding>
+@property (copy, nonatomic) NSArray *fonts;
+@property (copy, nonatomic) NSString *formattingStyleKey;
+@property (copy, nonatomic) NSSet *highlights;
+@property (nonatomic) double lineHeight;
+@property (nonatomic) BOOL strikethroughPresent;
+@property (copy, nonatomic) NSSet *textAlignments;
+@property (copy, nonatomic) NSArray *textColors;
+@property (copy, nonatomic) NSSet *textLists;
+@property (nonatomic) BOOL underlinePresent;
+- (id)init;
+- (id)initWithAttributes:(id)a0;
+- (id)initWithString:(id)a0 range:(NSRange)a1;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UITextFormattingViewControllerFormattingStyle : NSObject <NSCopying, NSSecureCoding>
+@property (copy, nonatomic, readonly) NSDictionary *attributes;
+@property (copy, nonatomic, readonly) NSString *styleKey;
+@property (copy, nonatomic, readonly) NSString *title;
+- (id)initWithStyleKey:(id)a0 title:(id)a1 attributes:(id)a2;
+@end
+
+@interface UITextInputAssistantItem : NSObject
+@property (assign, nonatomic, readwrite) BOOL allowsHidingShortcuts;
+@property (copy, nonatomic, readwrite) NSArray *leadingBarButtonGroups;
+@property (copy, nonatomic, readwrite) NSArray *trailingBarButtonGroups;
+@end
+
+@interface UITextInputContext : NSObject
+@property (nonatomic, readwrite, getter=isDictationInputExpected) BOOL dictationInputExpected;
+@property (nonatomic, readwrite, getter=isHardwareKeyboardInputExpected) BOOL hardwareKeyboardInputExpected;
+@property (nonatomic, readwrite, getter=isPencilInputExpected) BOOL pencilInputExpected;
++ (id)current;
+@end
+
+@interface UITextInputMode : NSObject <NSSecureCoding>
+@property (class, nonatomic, readonly) NSArray *activeInputModes;
+@property (nonatomic, readonly, strong) NSString *primaryLanguage;
++ (id)currentInputMode;
+@end
+
+@interface UITextInputPasswordRules : NSObject <NSCopying, NSSecureCoding>
+@property (nonatomic, readonly) NSString *passwordRulesDescriptor;
++ (id)passwordRulesWithDescriptor:(id)a0;
+@end
+
+@interface UITextInteraction : NSObject <UIInteraction>
+@property (nonatomic, weak) id<UITextInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
+@property (nonatomic, readonly) NSArray *gesturesForFailureRequirements;
+@property (nonatomic, weak) UIResponder<UITextInput> *textInput;
+@property (nonatomic, readonly) NSInteger textInteractionMode;
++ (id)textInteractionForMode:(NSInteger)a0;
+@end
+
+@interface UITextItem : NSObject
+@property (assign, nonatomic, readonly) NSInteger contentType NS_REFINED_FOR_SWIFT;
+@property (nonatomic, readonly, strong) NSURL *link NS_REFINED_FOR_SWIFT;
+@property (assign, nonatomic, readonly) NSRange range;
+@property (nonatomic, readonly, strong) NSString *tagIdentifier NS_REFINED_FOR_SWIFT;
+@property (nonatomic, readonly, strong) NSTextAttachment *textAttachment NS_REFINED_FOR_SWIFT;
+@end
+
+NS_SWIFT_NAME(UITextItem.MenuConfiguration) @interface UITextItemMenuConfiguration : NSObject
++ (id)configurationWithMenu:(id)a0 NS_REFINED_FOR_SWIFT;
++ (id)configurationWithPreview:(id)a0 menu:(id)a1 NS_REFINED_FOR_SWIFT;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UITextItemMenuPreview : NSObject
++ (id)defaultPreview;
 - (id)initWithView:(id)a0;
-- (id)initWithView:(id)a0 parameters:(id)a1;
-- (id)initWithView:(id)a0 parameters:(id)a1 target:(id)a2;
-- (id)retargetedPreviewWithTarget:(id)a0;
+@end
+
+@interface UITextLoupeSession : NSObject
++ (id)beginLoupeSessionAtPoint:(CGPoint)a0 fromSelectionWidgetView:(id)a1 inView:(id)a2;
+- (void)invalidate;
+- (void)moveToPoint:(CGPoint)a0 withCaretRect:(CGRect)a1 trackingCaret:(BOOL)a2;
+@end
+
+@interface UITextPlaceholder : NSObject
+@property (nonatomic, readonly) NSArray *rects;
+@end
+
+@interface UITextSearchOptions : NSObject
+@property (nonatomic, readonly) NSUInteger stringCompareOptions;
+@property (nonatomic, readonly) NSInteger wordMatchMethod;
+@end
+
+@interface UITextSearchingFindSession : UIFindSession
+@property (nonatomic, readonly, weak) id<UITextSearching> searchableObject NS_SWIFT_NAME(searchableObject);
+- (id)initWithSearchableObject:(id)a0;
+@end
+
+@interface UITextSelectionDisplayInteraction : NSObject <UIInteraction>
+@property (assign, nonatomic, readwrite, getter=isActivated) BOOL activated;
+@property (nonatomic, strong) UIView<UITextCursorView> *cursorView;
+@property (nonatomic, readonly, weak) id<UITextSelectionDisplayInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
+@property (nonatomic, strong) NSArray *handleViews;
+@property (nonatomic, strong) UIView<UITextSelectionHighlightView> *highlightView;
+@property (nonatomic, readonly, weak) id<UITextInput> textInput NS_SWIFT_NAME(textInput);
+- (id)initWithTextInput:(id)a0 delegate:(id)a1;
+- (void)layoutManagedSubviews;
+- (void)setNeedsSelectionUpdate;
+@end
+
+@interface UITextView (UIKitDeclared) <NSTextViewportLayoutControllerDelegate, UIContentSizeCategoryAdjusting, UIFindInteractionDelegate, UILetterformAwareAdjusting, UITextDraggable, UITextDroppable, UITextPasteConfigurationSupporting, UITextSearching>
+@property (nonatomic) BOOL adjustsFontForContentSizeCategory;
+@property NSUInteger allowedWritingToolsResultOptions;
+@property (nonatomic) NSUInteger dataDetectorTypes;
+@property (nonatomic, readonly) UIFindInteraction *findInteraction;
+@property (nonatomic, readwrite, getter=isFindInteractionEnabled) BOOL findInteractionEnabled;
+@property (copy, nonatomic) id interactionState;
+@property (nonatomic, weak) id<UITextPasteDelegate> pasteDelegate NS_SWIFT_NAME(pasteDelegate);
+@property (nonatomic) NSInteger sizingRule;
+@property (nonatomic, readonly) Class subclassForWritingToolsCoordinator;
+@property (nonatomic, readonly, getter=isTextDragActive) BOOL textDragActive;
+@property (nonatomic, weak) id<UITextDragDelegate> textDragDelegate NS_SWIFT_NAME(textDragDelegate);
+@property (nonatomic, readonly) UIDragInteraction *textDragInteraction;
+@property (nonatomic) NSInteger textDragOptions;
+@property (nonatomic, readonly, getter=isTextDropActive) BOOL textDropActive;
+@property (nonatomic, weak) id<UITextDropDelegate> textDropDelegate NS_SWIFT_NAME(textDropDelegate);
+@property (nonatomic, readonly) UIDropInteraction *textDropInteraction;
+@property (copy, nonatomic, readwrite) UITextFormattingViewControllerConfiguration *textFormattingConfiguration;
+@property (copy, nonatomic) NSDictionary *textHighlightAttributes;
+@property (nonatomic, readonly, getter=isWritingToolsActive) BOOL writingToolsActive;
+@property NSInteger writingToolsBehavior;
+@property (nonatomic, readonly) UIWritingToolsCoordinator *writingToolsCoordinator;
+- (void)clearAllDecoratedFoundText;
+- (NSInteger)compareFoundRange:(id)a0 toRange:(id)a1 inDocument:(id)a2;
+- (void)decorateFoundTextRange:(id)a0 inDocument:(id)a1 usingStyle:(NSInteger)a2;
+- (void)drawTextHighlightBackgroundForTextRange:(id)a0 origin:(CGPoint)a1;
+- (id)findInteraction:(id)a0 sessionForView:(id)a1;
+- (void)performTextSearchWithQueryString:(id)a0 usingOptions:(id)a1 resultAggregator:(id)a2;
+- (void)registerTextAttachmentViewProviderReusePolicy:(NSUInteger)a0 forTextAttachmentViewProviderType:(Class)a1;
+- (void)textViewportLayoutController:(id)a0 configureRenderingSurfaceForTextLayoutFragment:(id)a1;
+- (void)textViewportLayoutControllerDidLayout:(id)a0;
+- (void)textViewportLayoutControllerReceivedSetNeedsLayout:(id)a0;
+- (void)textViewportLayoutControllerWillLayout:(id)a0;
+- (CGRect)viewportBoundsForTextViewportLayoutController:(id)a0;
+@end
+
+@interface UITouch (UIKitDeclared)
+@property (nonatomic, readonly) NSNumber *estimationUpdateIndex;
+- (double)azimuthAngleInView:(id)a0;
+- (CGVector)azimuthUnitVectorInView:(id)a0;
+- (CGPoint)preciseLocationInView:(id)a0;
+- (CGPoint)precisePreviousLocationInView:(id)a0;
+@end
+
+@interface UITraitCollection (UIKitDeclared) <NSSecureCoding>
+@property (class, nonatomic, readonly) NSArray *systemTraitsAffectingVerticalBarEdge NS_REFINED_FOR_SWIFT;
+@property (assign, nonatomic, readonly) NSInteger navigationTitleAlignment;
+@property (nonatomic, readonly) NSInteger splitViewControllerLayoutEnvironment;
+@property (nonatomic, readonly) NSInteger tabAccessoryEnvironment;
+@property (nonatomic, readonly) NSInteger verticalBarEdge;
++ (BOOL)supportsSecureCoding;
++ (id)traitCollectionWithTabAccessoryEnvironment:(NSInteger)a0;
+- (void)encodeWithCoder:(NSCoder *)a0;
+- (id)initWithCoder:(NSCoder *)a0;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UITraitListEnvironment : NSObject <UINSIntegerTraitDefinition>
+@end
+
+NS_REFINED_FOR_SWIFT @interface UITraitNavigationTitleAlignment : NSObject <UINSIntegerTraitDefinition>
+@end
+
+NS_REFINED_FOR_SWIFT @interface UITraitTabAccessoryEnvironment : NSObject <UINSIntegerTraitDefinition>
+@end
+
+@interface UIView (UIKitDeclared) <UIAccessibilityIdentification, UIAppearance, UIAppearanceContainer, UIDynamicItem, UIPopoverPresentationControllerSourceItem, UITraitChangeObservable, UITraitEnvironment>
+@property (copy, nonatomic) NSString *accessibilityIdentifier;
+@property (nonatomic) BOOL accessibilityIgnoresInvertColors;
+@property (nonatomic) CGPoint anchorPoint;
+@property (copy, nonatomic, readonly) NSString *appliedContentSizeCategoryLimitsDescription;
+@property (nonatomic) BOOL clearsContextBeforeDrawing;
+@property (nonatomic) double contentScaleFactor;
+@property (nonatomic) CGRect contentStretch;
+@property (copy, nonatomic) UICornerConfiguration *cornerConfiguration NS_REFINED_FOR_SWIFT;
+@property (nonatomic, readonly) NSInteger effectiveUserInterfaceLayoutDirection;
+@property (nonatomic, readonly, strong) UIKeyboardLayoutGuide *keyboardLayoutGuide;
+@property (nonatomic, strong) UIView *maskView;
+@property (copy, nonatomic) NSString *maximumContentSizeCategory;
+@property (copy, nonatomic) NSString *minimumContentSizeCategory;
+@property (nonatomic) NSInteger overrideUserInterfaceStyle;
+@property (copy, nonatomic) NSString *restorationIdentifier;
+@property (nonatomic) NSInteger semanticContentAttribute;
+@property (nonatomic, readonly) UITraitCollection *traitCollection;
+@property (nonatomic, readonly) id<UITraitOverrides> traitOverrides NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(traitOverrides);
+@property (nonatomic) CATransform3D transform3D;
++ (id)appearance;
++ (id)appearanceForTraitCollection:(id)a0;
++ (id)appearanceForTraitCollection:(id)a0 whenContainedIn:(Class)a1;
++ (id)appearanceForTraitCollection:(id)a0 whenContainedInInstancesOfClasses:(id)a1;
++ (id)appearanceWhenContainedIn:(Class)a0;
++ (id)appearanceWhenContainedInInstancesOfClasses:(id)a0;
++ (NSInteger)userInterfaceLayoutDirectionForSemanticContentAttribute:(NSInteger)a0;
++ (NSInteger)userInterfaceLayoutDirectionForSemanticContentAttribute:(NSInteger)a0 relativeToLayoutDirection:(NSInteger)a1;
+- (void)decodeRestorableStateWithCoder:(id)a0;
+- (NSDirectionalEdgeInsets)directionalEdgeInsetsForLayoutRegion:(id)a0 NS_REFINED_FOR_SWIFT;
+- (UIEdgeInsets)edgeInsetsForLayoutRegion:(id)a0 NS_REFINED_FOR_SWIFT;
+- (void)encodeRestorableStateWithCoder:(id)a0;
+- (BOOL)endEditing:(BOOL)a0;
+- (CGRect)frameInView:(id)a0;
+- (BOOL)gestureRecognizerShouldBegin:(id)a0;
+- (id)layoutGuideForLayoutRegion:(id)a0 NS_REFINED_FOR_SWIFT;
+- (id)registerForTraitChanges:(id)a0 withAction:(SEL)a1;
+- (id)registerForTraitChanges:(id)a0 withHandler:(void (^)(void))a1;
+- (id)registerForTraitChanges:(id)a0 withTarget:(id)a1 action:(SEL)a2;
+- (id)reservedRegionsOfKind:(id)a0 NS_REFINED_FOR_SWIFT;
+- (id)reservedRegionsOfKind:(id)a0 options:(NSUInteger)a1 NS_REFINED_FOR_SWIFT;
+- (void)setNeedsUpdateProperties;
+- (void)traitCollectionDidChange:(id)a0;
+- (void)unregisterForTraitChanges:(id)a0;
+- (void)updateProperties;
+- (void)updatePropertiesIfNeeded;
+- (void)updateTraitsIfNeeded;
+@end
+
+@interface UIViewController (UIKitDeclared) <NSCoding, NSExtensionRequestHandling, UIAppearanceContainer, UIContentContainer, UIStateRestoring, UITraitChangeObservable, UITraitEnvironment>
+@property (nonatomic) NSInteger overrideUserInterfaceStyle;
+@property (nonatomic, readonly) UITraitCollection *traitCollection;
+@property (nonatomic, readonly) id<UITraitOverrides> traitOverrides NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(traitOverrides);
+- (id)overrideTraitCollectionForChildViewController:(id)a0 NS_SWIFT_NAME(overrideTraitCollection(forChild:));
+- (id)registerForTraitChanges:(id)a0 withAction:(SEL)a1;
+- (id)registerForTraitChanges:(id)a0 withHandler:(void (^)(void))a1;
+- (id)registerForTraitChanges:(id)a0 withTarget:(id)a1 action:(SEL)a2;
+- (void)setOverrideTraitCollection:(id)a0 forChildViewController:(id)a1 NS_SWIFT_NAME(setOverrideTraitCollection(_:forChild:));
+- (void)traitCollectionDidChange:(id)a0;
+- (void)unregisterForTraitChanges:(id)a0;
+- (void)updateTraitsIfNeeded;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UIViewLayoutRegion : NSObject
++ (id)layoutRegionForBarOnDirectionalEdge:(NSUInteger)a0 NS_SWIFT_NAME(__layoutRegionForBar(onDirectionalEdge:)) NS_REFINED_FOR_SWIFT;
++ (id)layoutRegionForBarOnDirectionalEdge:(NSUInteger)a0 extent:(double)a1;
++ (id)layoutRegionForBarOnEdge:(NSUInteger)a0 NS_SWIFT_NAME(__layoutRegionForBar(onEdge:)) NS_REFINED_FOR_SWIFT;
++ (id)layoutRegionForBarOnEdge:(NSUInteger)a0 extent:(double)a1;
++ (id)marginsLayoutRegionWithCornerAdaptation:(NSUInteger)a0;
++ (id)readableContentLayoutRegionWithCornerAdaptation:(NSUInteger)a0;
++ (id)safeAreaLayoutRegionWithCornerAdaptation:(NSUInteger)a0;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UIViewReservedRegion : NSObject <NSCopying>
+@property (nonatomic, readonly, getter=isActive) BOOL active;
+@property (nonatomic, readonly) CGRect frame;
+@property (nonatomic, readonly) UIViewReservedRegionIdentifier *identifier;
+@property (nonatomic, readonly) UIViewReservedRegionKind *kind;
+@property (nonatomic, readonly) UIEdgeInsets margins;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UIViewReservedRegionIdentifier : NSObject <NSCopying>
+@end
+
+NS_REFINED_FOR_SWIFT @interface UIViewReservedRegionKind : NSObject <NSCopying>
++ (id)divisionRegionKind;
++ (id)occlusionRegionKind;
+@end
+
+@interface UIWebView (UIKitDeclared)
+@property (nonatomic) NSUInteger dataDetectorTypes;
+@end
+
+@interface UIWindow (UIKitDeclared)
+@property (nonatomic, readonly, strong) UILayoutGuide<UILayoutGuideAspectFitting> *safeAreaAspectFitLayoutGuide;
+@end
+
+@interface UIWindowScene (UIKitDeclared) <UITraitChangeObservable>
+@property (nonatomic, readonly) id<UITraitOverrides> traitOverrides NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(traitOverrides);
+- (id)registerForTraitChanges:(id)a0 withAction:(SEL)a1;
+- (id)registerForTraitChanges:(id)a0 withHandler:(void (^)(void))a1;
+- (id)registerForTraitChanges:(id)a0 withTarget:(id)a1 action:(SEL)a2;
+- (void)unregisterForTraitChanges:(id)a0;
+@end
+
+@interface UIWindowSceneGeometry (UIKitDeclared)
+@property (nonatomic, readonly) CGRect systemFrame;
+@end
+
+@interface UIWritingToolsCoordinator : NSObject <UIInteraction>
+@property (class, assign, nonatomic, readonly) BOOL isWritingToolsAvailable;
+@property (nonatomic, readonly) NSInteger behavior;
+@property (nonatomic, weak) UIView *decorationContainerView;
+@property (nonatomic, readonly, weak) id<UIWritingToolsCoordinatorDelegate> delegate NS_SWIFT_NAME(delegate);
+@property (nonatomic, weak) UIView *effectContainerView;
+@property BOOL includesTextListMarkers;
+@property (nonatomic) NSInteger preferredBehavior;
+@property (nonatomic) NSUInteger preferredResultOptions;
+@property (nonatomic, readonly) NSUInteger resultOptions;
+@property (nonatomic, readonly) NSInteger state;
+- (void)cancelTextAnimationsWithIdentifiers:(id)a0 NS_SWIFT_NAME(cancelTextAnimations(identifiers:));
+- (id)initWithDelegate:(id)a0;
+- (BOOL)showGrammarPresentationForRange:(NSRange)a0 inContext:(id)a1;
+- (id)startTextAnimation:(NSInteger)a0 forRange:(NSRange)a1 inContext:(id)a2 writingDirection:(NSInteger)a3 NS_SWIFT_NAME(startTextAnimation(_:for:in:writingDirection:));
+- (void)stopWritingTools;
+- (void)updateForReflowedTextInContextWithIdentifier:(id)a0 NS_SWIFT_NAME(updateForReflowedTextInContextWithIdentifier(_:));
+- (void)updateRange:(NSRange)a0 withText:(id)a1 reason:(NSInteger)a2 forContextWithIdentifier:(id)a3 NS_SWIFT_NAME(updateRange(_:with:reason:forContextWithIdentifier:));
+@end
+
+NS_SWIFT_NAME(UIWritingToolsCoordinator.AnimationParameters) @interface UIWritingToolsCoordinatorAnimationParameters : NSObject
+@property (copy, nonatomic) void (^completionHandler)(void);
+@property (nonatomic, readonly) double delay;
+@property (nonatomic, readonly) double duration;
+@property (copy, nonatomic) void (^progressHandler)(void);
+@end
+
+NS_SWIFT_NAME(UIWritingToolsCoordinator.Context) @interface UIWritingToolsCoordinatorContext : NSObject
+@property (copy, nonatomic, readonly) NSAttributedString *attributedString;
+@property (nonatomic, readonly, strong) NSUUID *identifier;
+@property (nonatomic, readonly) NSRange range;
+@property (nonatomic, readonly) NSRange resolvedRange;
+- (id)initWithAttributedString:(id)a0 range:(NSRange)a1;
 @end
