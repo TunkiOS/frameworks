@@ -139,6 +139,16 @@ extension CWNetwork {
         return profile
     }
 
+    // QUIRK: no header declares this, and a network that no scan found has none. Observed on macOS 27.0; the public test
+    // pins it. The keys are those that programs are known to read.
+    /// What the scan found, as the older wireless clients read it.
+    @objc(scanRecord)
+    private func scanRecord() -> NSDictionary? {
+        guard !record.bssid.isEmpty || !record.ssid.isEmpty else { return nil }
+        return ["SSID": Data(record.ssid.utf8), "SSID_STR": record.ssid, "BSSID": record.bssid, "CHANNEL": record.channel,
+                "RSSI": record.rssi, "NOISE": 0]
+    }
+
     @objc(copyWithZone:)
     func copy(with zone: NSZone?) -> Any { self }
 
