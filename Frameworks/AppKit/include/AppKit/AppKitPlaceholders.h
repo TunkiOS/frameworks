@@ -4511,15 +4511,6 @@ extern NSNotificationName NSTextContentStorageUnsupportedAttributeAddedNotificat
 @interface NSFontManager (AppKitProtocols) <NSMenuItemValidation>
 @end
 
-@interface NSGridCell (AppKitProtocols) <NSCoding>
-@end
-
-@interface NSGridColumn (AppKitProtocols) <NSCoding>
-@end
-
-@interface NSGridRow (AppKitProtocols) <NSCoding>
-@end
-
 #if !TARGET_OS_IPHONE
 @interface NSImage (AppKitMacProtocols) <NSItemProviderReading, NSItemProviderWriting, NSPasteboardReading, NSPasteboardWriting>
 @end
@@ -4555,9 +4546,6 @@ extern NSNotificationName NSTextContentStorageUnsupportedAttributeAddedNotificat
 @interface NSPageController (AppKitProtocols) <NSAnimatablePropertyContainer, NSCoding>
 @end
 
-@interface NSParagraphStyle (AppKitProtocols) <NSSecureCoding>
-@end
-
 @interface NSPathCell (AppKitProtocols) <NSMenuItemValidation, NSOpenSavePanelDelegate>
 @end
 
@@ -4578,7 +4566,7 @@ extern NSNotificationName NSTextContentStorageUnsupportedAttributeAddedNotificat
 @end
 #endif
 
-@interface NSSplitViewItem (AppKitProtocols) <NSAnimatablePropertyContainer, NSCoding>
+@interface NSSplitViewItem (AppKitProtocols) <NSAnimatablePropertyContainer>
 @end
 
 @interface NSSplitViewItemAccessoryViewController (AppKitProtocols) <NSAnimatablePropertyContainer>
@@ -4591,9 +4579,6 @@ extern NSNotificationName NSTextContentStorageUnsupportedAttributeAddedNotificat
 @end
 
 @interface NSSwitch (AppKitProtocols) <NSAccessibilitySwitch>
-@end
-
-@interface NSTabViewItem (AppKitProtocols) <NSCoding>
 @end
 
 @interface NSTableColumn (AppKitProtocols) <NSCoding, NSUserInterfaceItemIdentification>
@@ -4611,7 +4596,7 @@ extern NSNotificationName NSTextContentStorageUnsupportedAttributeAddedNotificat
 @interface NSText (AppKitProtocols) <NSChangeSpelling, NSIgnoreMisspelledWords>
 @end
 
-@interface NSTextAttachment (AppKitProtocols) <NSSecureCoding, NSTextAttachmentContainer, NSTextAttachmentLayout>
+@interface NSTextAttachment (AppKitProtocols) <NSTextAttachmentContainer, NSTextAttachmentLayout>
 @end
 
 @interface NSTextContainer (AppKitProtocols) <NSTextLayoutOrientationProvider>
@@ -4632,13 +4617,10 @@ extern NSNotificationName NSTextContentStorageUnsupportedAttributeAddedNotificat
 @interface NSTextLayoutManager (AppKitProtocols) <NSSecureCoding, NSTextSelectionDataSource>
 @end
 
-@interface NSTextTab (AppKitProtocols) <NSCoding, NSSecureCoding>
+@interface NSTextTab (AppKitProtocols) <NSCoding>
 @end
 
 @interface NSTextView (AppKitProtocols) <NSAccessibilityNavigableStaticText, NSCandidateListTouchBarItemDelegate, NSColorChanging, NSDraggingSource, NSMenuItemValidation, NSStandardKeyBindingResponding, NSTextContent, NSTextInput, NSTextInputClient, NSTextLayoutOrientationProvider, NSTextViewportLayoutControllerDelegate, NSTouchBarDelegate, NSUserInterfaceValidations>
-@end
-
-@interface NSTrackingArea (AppKitProtocols) <NSCoding, NSCopying>
 @end
 
 @interface NSURL (AppKitProtocols) <NSPasteboardReading, NSPasteboardWriting>
