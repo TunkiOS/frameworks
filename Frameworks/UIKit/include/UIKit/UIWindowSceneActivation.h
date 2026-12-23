@@ -1,16 +1,12 @@
 #import <UIKit/UIAction.h>
 #import <UIKit/UIInteraction.h>
 #import <UIKit/UISceneRequests.h>
+#import <UIKit/UIWindowSceneActivationAction.h>
+#import <UIKit/UIWindowSceneActivationInteraction.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
 @class UIWindowSceneActivationAction, UIWindowSceneActivationInteraction;
-
-/// Gives the configuration of the window scene an action opens, or nil for none.
-typedef UIWindowSceneActivationConfiguration * _Nullable (^UIWindowSceneActivationActionConfigurationProvider)(__kindof UIWindowSceneActivationAction *action) NS_SWIFT_NAME(UIWindowSceneActivationAction.ConfigurationProvider) API_AVAILABLE(ios(15.0)) API_UNAVAILABLE(watchos, tvos);
-
-/// Gives the configuration of the window scene an interaction opens at a point, or nil for none.
-typedef UIWindowSceneActivationConfiguration * _Nullable (^UIWindowSceneActivationInteractionConfigurationProvider)(UIWindowSceneActivationInteraction *interaction, CGPoint location) NS_SWIFT_NAME(UIWindowSceneActivationInteraction.ConfigurationProvider) API_AVAILABLE(ios(15.0)) API_UNAVAILABLE(watchos, tvos);
 
 /// A menu action that opens content in a new window. Where the app cannot
 /// show more than one scene it runs its alternate action instead, or is
