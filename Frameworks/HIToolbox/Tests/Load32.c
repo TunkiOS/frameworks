@@ -123,7 +123,48 @@ int main(void) {
             printf("the window's title or property did not come back\n");
             failures++;
         }
+        // Its class's group, then one of the program's; its content region;
+        // tracking with no button held, which ends where it began.
+        WindowGroupRef group = NULL;
+        ItemCount count = 0;
+        WindowRef indexed = NULL;
+        if (GetWindowGroup(window) != GetWindowGroupOfClass(kDocumentWindowClass)
+            || CreateWindowGroup(0, &group) != noError || SetWindowGroup(window, group) != noError
+            || GetWindowGroup(window) != group || !IsWindowContainedInGroup(window, group)
+            || GetWindowGroupParent(group) != GetWindowGroupOfClass(kAllWindowClasses)
+            || (count = CountWindowGroupContents(group, kWindowGroupContentsReturnWindows)) != 1
+            || GetIndexedWindow(group, 1, 0, &indexed) != noError || indexed != window) {
+            printf("window groups: the window is not where it was put (%lu)\n", (unsigned long) count);
+            failures++;
+        }
+        RgnHandle region = NewRgn();
+        Rect regionBounds = { 0, 0, 0, 0 };
+        GetWindowBounds(window, kWindowContentRgn, &bounds);
+        if (GetWindowRegion(window, kWindowContentRgn, region) != noError
+            || GetRegionBounds(region, &regionBounds) == NULL || regionBounds.top != bounds.top
+            || regionBounds.left != bounds.left || regionBounds.bottom != bounds.bottom
+            || regionBounds.right != bounds.right) {
+            printf("GetWindowRegion: %d %d %d %d\n", regionBounds.top, regionBounds.left, regionBounds.bottom,
+                   regionBounds.right);
+            failures++;
+        }
+        DisposeRgn(region);
+        Point press = { bounds.bottom, bounds.right };
+        CGFloat alpha = 0;
+        Rect pinIn = { 10, 20, 30, 40 };
+        Point outside = { 100, 0 };
+        if (GrowWindow(window, press, NULL) != 0 || SetWindowAlpha(window, 0.5) != noError
+            || GetWindowAlpha(window, &alpha) != noError || alpha != 0.5
+            || PinRect(&pinIn, outside) != (29L << 16 | 20)) {
+            printf("GrowWindow, SetWindowAlpha or PinRect answered wrong\n");
+            failures++;
+        }
         DisposeWindow(window);
+        if (CountWindowGroupContents(group, kWindowGroupContentsReturnWindows) != 0
+            || ReleaseWindowGroup(group) != noError) {
+            printf("window groups: the disposed window is still in its group\n");
+            failures++;
+        }
         if (IsValidWindowPtr(window) || FrontWindow() == window) {
             printf("DisposeWindow: the window is still there\n");
             failures++;
