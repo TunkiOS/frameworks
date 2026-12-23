@@ -347,4 +347,20 @@ extern HIDDEN NSInteger CFNPort(NSURL *url);
 @property (readwrite) NSUInteger redirectCount;
 @end
 
+// MARK: - Bonjour
+
+/// The TXT record of a dictionary of data, strings and NSNull; nil when it can't be written.
+extern HIDDEN NSData *_Nullable CFNServiceText(NSDictionary *entries);
+/// The data of each key in a TXT record, or NSNull; nil when there is no record.
+extern HIDDEN NSDictionary *_Nullable CFNServiceEntries(NSData *record);
+/// The NSNetServicesError for an error of the daemon.
+extern HIDDEN NSInteger CFNServiceErrorCode(NSInteger error);
+/// What a search has found so far.
+extern HIDDEN id CFNTallyMake(void);
+/// Notes a name, type and domain. The changes to tell are arrays of those three, whether it was found, and whether more follow.
+extern HIDDEN NSArray<NSArray *> *CFNTallyNote(id tally, NSArray<NSString *> *item, BOOL isFound, NSInteger interface, BOOL hasMore);
+
+/// A pair of streams to a host that isn't known yet. They connect when the block has found it, and end when it finds nil.
+extern HIDDEN void CFNMakeLateStreams(NSInputStream *_Nullable __strong *_Nonnull input, NSOutputStream *_Nullable __strong *_Nonnull output, void (^find)(void (^found)(NSString *_Nullable host, NSInteger port)));
+
 NS_ASSUME_NONNULL_END
