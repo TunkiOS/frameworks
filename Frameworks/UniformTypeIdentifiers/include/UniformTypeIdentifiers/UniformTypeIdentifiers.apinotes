@@ -5,3 +5,32 @@ Classes:
 - Name: UTType
   SwiftName: UTTypeReference
   SwiftBridge: UTType
+  Methods:
+  - Selector: 'typeWithIdentifier:'
+    MethodKind: Class
+    SwiftName: 'init(_:)'
+  - Selector: 'typeWithIdentifier:allowUndeclared:'
+    MethodKind: Class
+    SwiftName: 'init(identifier:allowUndeclared:)'
+  - Selector: 'typeWithTag:tagClass:conformingToType:'
+    MethodKind: Class
+    SwiftName: 'init(tag:tagClass:conformingTo:)'
+  - Selector: 'typesWithTag:tagClass:conformingToType:'
+    MethodKind: Class
+    SwiftName: 'types(tag:tagClass:conformingTo:)'
+  - Selector: 'exportedTypeWithIdentifier:'
+    MethodKind: Class
+    SwiftName: 'init(exportedAs:)'
+  - Selector: 'exportedTypeWithIdentifier:conformingToType:'
+    MethodKind: Class
+    SwiftName: 'init(exportedAs:conformingTo:)'
+  - Selector: 'importedTypeWithIdentifier:'
+    MethodKind: Class
+    SwiftName: 'init(importedAs:)'
+  - Selector: 'importedTypeWithIdentifier:conformingToType:'
+    MethodKind: Class
+    SwiftName: 'init(importedAs:conformingTo:)'
+  Properties:
+  - Name: publicType
+    PropertyKind: Instance
+    SwiftName: isPublic

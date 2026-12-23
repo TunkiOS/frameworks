@@ -7,7 +7,7 @@ extension NSItemProvider {
     convenience init(__contentsOf fileURL: URL, contentType: UTTypeReference?, openInPlace: Bool, coordinated: Bool,
                      visibility: NSItemProviderRepresentationVisibility) {
         self.init()
-        let type = contentType ?? UTTypeReference(filenameExtension: fileURL.pathExtension) ?? UTTypeReference(identifier: "public.data")!
+        let type = contentType ?? UTTypeReference(filenameExtension: fileURL.pathExtension) ?? UTTypeReference("public.data")!
         suggestedName = fileURL.lastPathComponent
         __registerFileRepresentation(forContentType: type, visibility: visibility, openInPlace: openInPlace) { completion in
             completion(fileURL, coordinated, nil)
@@ -29,10 +29,10 @@ extension NSItemProvider {
     }
 
     /// The types of the registered representations, in the order they were registered.
-    var registeredContentTypes: [UTTypeReference] { registeredTypeIdentifiers.compactMap { UTTypeReference(identifier: $0) } }
+    var registeredContentTypes: [UTTypeReference] { registeredTypeIdentifiers.compactMap { UTTypeReference($0) } }
 
     var registeredContentTypesForOpenInPlace: [UTTypeReference] {
-        registeredTypeIdentifiers(fileOptions: .openInPlace).compactMap { UTTypeReference(identifier: $0) }
+        registeredTypeIdentifiers(fileOptions: .openInPlace).compactMap { UTTypeReference($0) }
     }
 
     @objc(registeredContentTypesConformingToContentType:)

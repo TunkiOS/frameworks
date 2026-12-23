@@ -9,7 +9,7 @@ extern "C" {
 #endif
 
 /// What kind of data something is.
-__attribute__((visibility("default"))) __attribute__((objc_subclassing_restricted)) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0))
+__attribute__((visibility("default"))) __attribute__((objc_subclassing_restricted)) NS_SWIFT_SENDABLE API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0))
 @interface UTType : NSObject <NSCopying, NSSecureCoding>
 /// Not for programs.
 + (nonnull instancetype)new __attribute__((unavailable)) API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0));
