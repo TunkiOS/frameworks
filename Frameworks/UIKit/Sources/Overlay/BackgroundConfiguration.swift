@@ -468,7 +468,7 @@ extension UIKit.UIBackgroundConfiguration : Swift.CustomStringConvertible, Swift
 extension __UIBackgroundConfiguration {
   /// The configuration updated as `updated(for:)` does, for a cell or view state; another
   /// kind of state leaves it as it is.
-  @objc(updatedConfigurationForState:) func updatedConfiguration(for state: any __UIConfigurationState) -> Self {
+  @objc(_compatUpdatedConfigurationForState:) func _compatUpdatedConfiguration(for state: any __UIConfigurationState) -> Self {
     // The style follows the preset the Objective-C factory started from.
     let styles: [UIBackgroundConfiguration._Style] = [.custom, .listCell, .listHeader, .listFooter, .listAccompaniedSidebarCell,
                                                       .listPlainCell, .listGroupedCell, .listSidebarCell, .listPlainHeaderFooter,
