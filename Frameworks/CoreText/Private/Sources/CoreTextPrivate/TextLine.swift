@@ -140,7 +140,31 @@ public final class TextLine: Sendable {
                 kerning[glyph.stringIndex] = (previous.kerning + glyph.kerning) / 2
             }
         }
+        // A font's own tracking isn't kerning, though the line was given it as that: carets are after all of it.
+        let shown = runs.filter { !$0.isToken }.flatMap { run in
+            run.glyphs.indices.map { place -> (glyph: TextRun.Glyph, left: Int, right: Int) in
+                // The carets at the glyph's sides are before a character and after it, which is before the next.
+                let own = run.glyphs[place].stringIndex, after = run.isRightToLeft ? place - 1 : place + 1
+                let next = run.glyphs.indices.contains(after) ? run.glyphs[after].stringIndex : run.range.upperBound
+                return (run.glyphs[place], run.isRightToLeft ? next : own, run.isRightToLeft ? own : next)
+            }
+        }
+        for (place, item) in shown.enumerated() where item.glyph.tracking != 0 {
+            guard place + 1 < shown.count else {
+                kerning[item.right, default: 0] += item.glyph.tracking
+                continue
+            }
+            let next = shown[place + 1]
+            // The line leaves a letter with marks as it is.
+            if next.glyph.advance == 0, next.glyph.stringIndex >= 0, isMark(next.glyph.stringIndex) { continue }
+            for index in Set([item.right, next.left]) { kerning[index, default: 0] += item.glyph.tracking / 2 }
+        }
         return kerning
+    }
+
+    private func isMark(_ index: Int) -> Bool {
+        let units = text.typesetter.text.units
+        return Unicode.Scalar(units[index]).map { [.nonspacingMark, .enclosingMark].contains($0.properties.generalCategory) } ?? false
     }
 
     /// The place in the text nearest to a place in the line; nil for an empty line.
