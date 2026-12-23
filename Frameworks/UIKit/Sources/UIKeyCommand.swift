@@ -66,9 +66,6 @@ extension UIKeyCommand {
         set { super.discoverabilityTitle = newValue }
     }
 
-    /// The action the keys send.
-    @objc public override var action: Selector { super.action }
-
     /// The value that tells commands apart.
     @objc public override var propertyList: Any? { super.propertyList }
 
