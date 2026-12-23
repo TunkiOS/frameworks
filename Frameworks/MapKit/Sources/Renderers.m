@@ -156,11 +156,12 @@ static void addPolygon(CGMutablePathRef path, MKOverlayRenderer *renderer, MKPol
 /// A piece of a path, from one fraction of its length to another. Curves are followed in short lines.
 static CGPathRef createPartOfPath(CGPathRef path, CGFloat start, CGFloat end) CF_RETURNS_RETAINED;
 static CGPathRef createPartOfPath(CGPathRef path, CGFloat start, CGFloat end) {
-    NSMutableArray<NSValue *> *ends = [NSMutableArray new];
+    // Two points for each short line.
+    NSMutableData *ends = [NSMutableData new];
     __block CGPoint first = CGPointZero, last = CGPointZero;
     void (^add)(CGPoint) = ^(CGPoint point) {
-        [ends addObject:[NSValue valueWithPoint:last]];
-        [ends addObject:[NSValue valueWithPoint:point]];
+        CGPoint both[] = {last, point};
+        [ends appendBytes:both length:sizeof(both)];
         last = point;
     };
     CGPathApplyWithBlock(path, ^(const CGPathElement *element) {
@@ -184,12 +185,14 @@ static CGPathRef createPartOfPath(CGPathRef path, CGFloat start, CGFloat end) {
             }
         }
     });
+    const CGPoint *points = ends.bytes;
+    NSUInteger count = ends.length / sizeof(CGPoint);
     CGFloat length = 0;
-    for (NSUInteger index = 0; index < ends.count; index += 2) length += hypot(ends[index + 1].pointValue.x - ends[index].pointValue.x, ends[index + 1].pointValue.y - ends[index].pointValue.y);
+    for (NSUInteger index = 0; index < count; index += 2) length += hypot(points[index + 1].x - points[index].x, points[index + 1].y - points[index].y);
     CGMutablePathRef part = CGPathCreateMutable();
     CGFloat from = MAX(start, 0) * length, to = MIN(end, 1) * length, passed = 0;
-    for (NSUInteger index = 0; index < ends.count; index += 2) {
-        CGPoint a = ends[index].pointValue, b = ends[index + 1].pointValue;
+    for (NSUInteger index = 0; index < count; index += 2) {
+        CGPoint a = points[index], b = points[index + 1];
         CGFloat size = hypot(b.x - a.x, b.y - a.y), low = MAX(from - passed, 0), high = MIN(to - passed, size);
         passed += size;
         if (size == 0 || low >= high) continue;
@@ -283,9 +286,19 @@ PART_OF_STROKE
 }
 @end
 
+/// The red, green, blue and alpha of a color in sRGB.
+static void getParts(_MKColor *color, CGFloat parts[4]) {
+    CGColorSpaceRef space = CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
+    CGColorRef converted = CGColorCreateCopyByMatchingToColorSpace(space, kCGRenderingIntentDefault, color.CGColor, NULL);
+    const CGFloat *components = converted ? CGColorGetComponents(converted) : NULL;
+    for (int index = 0; index < 4; index++) parts[index] = components ? components[index] : 0;
+    CGColorRelease(converted);
+    CGColorSpaceRelease(space);
+}
+
 @implementation MKGradientPolylineRenderer
 @synthesize colors = _colors, locations = _locations;
-- (void)setColors:(NSArray<NSColor *> *)colors atLocations:(NSArray<NSNumber *> *)locations {
+- (void)setColors:(NSArray<_MKColor *> *)colors atLocations:(NSArray<NSNumber *> *)locations {
     if (locations.count && locations.count != colors.count) [NSException raise:NSInvalidArgumentException format:@"There are %lu locations for %lu colors", (unsigned long)locations.count, (unsigned long)colors.count];
     _colors = [colors copy];
     _locations = [locations copy];
@@ -298,7 +311,8 @@ PART_OF_STROKE
     }
     CGFloat locations[_colors.count];
     for (NSUInteger index = 0; index < _colors.count; index++) locations[index] = _locations.count ? _locations[index].doubleValue : _colors.count > 1 ? index / (_colors.count - 1.0) : 0;
-    NSGradient *gradient = [[NSGradient alloc] initWithColors:_colors atLocations:locations colorSpace:NSColorSpace.sRGBColorSpace];
+    CGFloat parts[_colors.count][4];
+    for (NSUInteger index = 0; index < _colors.count; index++) getParts(_colors[index], parts[index]);
     CGPathRef path = self.path;
     // Short pieces of the line, each in the color of its middle.
     const NSInteger pieces = 128;
@@ -308,7 +322,19 @@ PART_OF_STROKE
         CGFloat start = MAX((CGFloat)piece / pieces, self.strokeStart), end = MIN((piece + 1.0) / pieces, self.strokeEnd);
         if (start >= end) continue;
         CGPathRef part = createPartOfPath(path, start, end);
-        CGContextSetStrokeColorWithColor(context, [gradient interpolatedColorAtLocation:(start + end) / 2].CGColor);
+        // The colors on both sides of the middle, mixed.
+        CGFloat middle = (start + end) / 2, mixed[4];
+        NSUInteger after = 0;
+        while (after < _colors.count && locations[after] < middle) after++;
+        NSUInteger before = after > 0 ? after - 1 : 0;
+        if (after == _colors.count) after--;
+        CGFloat length = locations[after] - locations[before], share = length > 0 ? (middle - locations[before]) / length : 0;
+        for (int index = 0; index < 4; index++) mixed[index] = parts[before][index] * (1 - share) + parts[after][index] * share;
+        CGColorSpaceRef space = CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
+        CGColorRef color = CGColorCreate(space, mixed);
+        CGContextSetStrokeColorWithColor(context, color);
+        CGColorRelease(color);
+        CGColorSpaceRelease(space);
         CGContextAddPath(context, part);
         CGContextStrokePath(context);
         CGPathRelease(part);
