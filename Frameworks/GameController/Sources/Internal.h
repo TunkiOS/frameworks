@@ -43,6 +43,8 @@ extern HIDDEN void GCModelSetPad(id model, NSInteger element, float x, float y, 
 extern HIDDEN void GCModelTake(id model, id other, NS_NOESCAPE GCChange change);
 /// Gives the model what a gamepad reports at a time.
 extern HIDDEN void GCModelRead(id model, id reading, double time, NS_NOESCAPE GCChange change);
+/// Gives a button its value, or a pad its x and y, at a time.
+extern HIDDEN void GCModelPut(id model, NSInteger element, float x, float y, double time, NS_NOESCAPE GCChange change);
 extern HIDDEN NSData *GCModelArchive(id model, GCArchive format) NS_RETURNS_RETAINED;
 extern HIDDEN void GCModelUnarchive(id model, GCArchive format, NSData *data);
 /// Reads archived data into a structure, if it is of the version asked for. No version is 0.
@@ -90,8 +92,8 @@ extern HIDDEN void GCGamepadsUpdate(void);
 - (instancetype)initWithModel:(id)model device:(id<GCDevice>)device;
 /// The handler that the subclass declares, as a block that takes the profile and the element.
 - (void (^)(id profile, GCControllerElement *element))changeHandler;
-/// Takes a gamepad's report, runs the handlers and returns the elements that changed.
-- (NSArray<GCControllerElement *> *)read:(id)reading time:(NSTimeInterval)time;
+/// Changes the model with a block, runs the handlers and returns the elements that changed.
+- (NSArray<GCControllerElement *> *)change:(NS_NOESCAPE void (^)(id model, GCChange change))body;
 @end
 
 @interface GCControllerInputState () {
@@ -123,4 +125,9 @@ extern HIDDEN void GCGamepadsUpdate(void);
     uint64_t _identifier;
 }
 - (instancetype)initWithProfile:(GCPhysicalInputProfile *)profile name:(NSString *)name category:(NSString *)category snapshot:(BOOL)snapshot;
+/// Changes the values of a connected controller with a block, tells the program, and returns whether anything changed.
+- (BOOL)change:(NS_NOESCAPE void (^)(id model, GCChange change))body;
+/// Connects the controller, or disconnects it, on the main thread.
+- (void)join;
+- (void)leave;
 @end

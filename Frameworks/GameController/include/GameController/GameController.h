@@ -46,6 +46,7 @@
 #import <GameController/GCKeyboardInput.h>
 #import <GameController/GCMouseInput.h>
 #import <GameController/GCXboxGamepad.h>
+#import <GameController/GCVirtualController.h>
 #import <GameController/GCDualShockGamepad.h>
 #import <GameController/GCDualSenseGamepad.h>
 #import <GameController/GCMicroGamepad.h>

@@ -82,6 +82,11 @@ private func passed(_ object: Any?) -> Unmanaged<AnyObject>? { object.map { Unma
     box(model)?.change(time: time, { reading.apply(to: &$0) }, report)
 }
 
+@_cdecl("GCModelPut") func modelPut(_ model: AnyObject?, _ index: Int, _ x: Float, _ y: Float, _ time: Double, _ report: Report) {
+    guard let kind = element(model, index)?.kind else { return }
+    box(model)?.change(time: time, { kind == .pad ? $0.setPad(index, x: x, y: y) : $0.set(index, to: x) }, report)
+}
+
 private func format(_ number: Int) -> SnapshotFormat { [.extended, .standard, .micro][number] }
 
 @_cdecl("GCModelArchive") func modelArchive(_ model: AnyObject?, _ number: Int) -> Unmanaged<AnyObject>? {
