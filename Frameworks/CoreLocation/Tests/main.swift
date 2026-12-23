@@ -253,6 +253,17 @@ func testUpdaterAndRefusal() {
     precondition(listener.take() == ["error 1"])
 }
 
+/// Members no header declares, as macOS 27.0 has them.
+func testHiddenMembers() {
+    typealias Status = @convention(c) (AnyClass, Selector, NSString?) -> Int32
+    let selector = NSSelectorFromString("authorizationStatusForBundleIdentifier:")
+    let status = unsafeBitCast((CLLocationManager.self as AnyObject).method(for: selector), to: Status.self)
+    precondition(status(CLLocationManager.self, selector, "com.example.none") == 0 && status(CLLocationManager.self, selector, nil) == 0)
+    precondition(CLLocationManager.instancesRespond(to: NSSelectorFromString("initWithEffectiveBundleIdentifier:delegate:onQueue:")))
+    precondition(CLLocationManager().value(forKey: "_limitsPrecision") as? Bool == false)
+}
+
+testHiddenMembers()
 testRegions()
 testConditions()
 testValues()
