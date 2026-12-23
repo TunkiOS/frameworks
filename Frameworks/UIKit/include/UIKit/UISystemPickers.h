@@ -158,27 +158,6 @@ API_AVAILABLE(ios(10.0)) API_UNAVAILABLE(tvos, watchos)
 - (id <UIActivityItemSource>)activityItemSource;
 @end
 
-// MARK: Screenshots
-
-/// What gives a full-document picture for a screenshot.
-API_UNAVAILABLE(visionos, watchos)
-@protocol UIScreenshotServiceDelegate <NSObject>
-@optional
-/// Gives PDF data of the whole document, the page shown and the part of it on screen.
-- (void)screenshotService:(UIScreenshotService *)screenshotService generatePDFRepresentationWithCompletion:(void (^)(NSData *_Nullable PDFData, NSInteger indexOfCurrentPage, CGRect rectInCurrentPage))completionHandler;
-@end
-
-/// A scene's link to the screenshot feature. No screenshots are taken here, so the delegate is never asked.
-API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(visionos, watchos)
-@interface UIScreenshotService : NSObject
-- (instancetype)init NS_UNAVAILABLE;
-+ (instancetype)new NS_UNAVAILABLE;
-/// The object that would give the PDF.
-@property (nonatomic, weak, nullable) id<UIScreenshotServiceDelegate> delegate;
-/// The scene the service belongs to.
-@property (nonatomic, weak, readonly, nullable) UIWindowScene *windowScene;
-@end
-
 // MARK: The old search display controller
 
 /// What an old search display controller would tell; it is never told, as the class cannot be made.
