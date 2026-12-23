@@ -69,7 +69,10 @@ extension NSUserDefaultsController {
     }
 
     /// Makes a controller of the standard defaults from an archive.
-    @objc public required init?(coder: NSCoder) { super.init(coder: coder) }
+    @objc public required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        appliesImmediately = coder.archivedBool("NSAppliesImmediately") ?? true
+    }
 
     /// The defaults.
     @objc var defaults: UserDefaults { controllerDefaults }
