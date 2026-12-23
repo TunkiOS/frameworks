@@ -18,10 +18,8 @@ API_AVAILABLE(ios(7.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 @property (nullable, nonatomic, copy) UIImage *image API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos);
 /// A longer title, shown where the key commands are listed.
 @property (nullable, nonatomic, copy) NSString *discoverabilityTitle API_AVAILABLE(ios(9.0));
-/// The action sent when the keys are pressed. The SDK makes it nullable
-/// here; it is declared as UICommand's is, since Swift cannot override a
-/// property with an optional one, and a key command always has an action.
-@property (nonatomic, readonly) SEL action;
+/// The action sent when the keys are pressed; NULL for a command made without one.
+@property (nullable, nonatomic, readonly) SEL action;
 /// A value that tells commands with the same action apart.
 @property (nullable, nonatomic, readonly) id propertyList API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos);
 /// How the command behaves and looks.
