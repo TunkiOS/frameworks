@@ -308,6 +308,49 @@ func testLoading() {
     observers.forEach(NotificationCenter.default.removeObserver)
 }
 
+/// What no header declares, called by name. The answers were observed on macOS 27.0.1, except that a load waits, which has only its name to go by.
+func testHidden() {
+    let messageSend = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "objc_msgSend")!
+    func get(_ object: AnyObject, _ name: String) -> Bool { unsafeBitCast(messageSend, to: (@convention(c) (AnyObject, Selector) -> Bool).self)(object, Selector((name))) }
+    func set(_ object: AnyObject, _ name: String, _ value: Bool) { unsafeBitCast(messageSend, to: (@convention(c) (AnyObject, Selector, Bool) -> Void).self)(object, Selector((name)), value) }
+    func call(_ object: AnyObject, _ name: String) { unsafeBitCast(messageSend, to: (@convention(c) (AnyObject, Selector) -> Void).self)(object, Selector((name))) }
+    func ask(_ object: AnyObject, _ name: String, _ value: String?) -> String? { object.perform(Selector((name)), with: value)?.takeUnretainedValue() as? String }
+
+    let preferences = WebPreferences(identifier: "darwin-frameworks-hidden")!
+    for (getter, setter) in [("respectStandardStyleKeyEquivalents", "setRespectStandardStyleKeyEquivalents:"), ("isDOMPasteAllowed", "setDOMPasteAllowed:")] {
+        check(!get(preferences, getter), getter)
+        set(preferences, setter, true)
+        check(get(preferences, getter), getter)
+    }
+    check(preferences.defaultTextEncodingName == "ISO-8859-1")
+    call(WebPreferences.self, "_setInitialDefaultTextEncodingToSystemEncoding")
+    check(preferences.defaultTextEncodingName == "iso-8859-1")
+
+    let common = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)", agent = "_standardUserAgentWithApplicationName:"
+    check(ask(WebView.self, agent, nil) == common && ask(WebView.self, agent, "") == common && ask(WebView.self, agent, "A  B/") == common + " A  B/")
+
+    check(!WebView.canShowMIMEType("x-apple-web-kit/zzz"))
+    typealias Register = @convention(c) (AnyObject, Selector, AnyClass, AnyClass, NSString) -> Void
+    unsafeBitCast(messageSend, to: Register.self)(WebView.self, Selector(("_registerViewClass:representationClass:forURLScheme:")), NSView.self, NSObject.self, "ZZZ")
+    check(WebView.canShowMIMEType("x-apple-web-kit/zzz") && ask(WebView.self, "_generatedMIMETypeForURLScheme:", "zzz") == "x-apple-web-kit/zzz")
+
+    let view = WebView(frame: .zero, frameName: nil, groupName: nil)!, listener = NSObject()
+    unsafeBitCast(messageSend, to: (@convention(c) (AnyObject, Selector, AnyObject?) -> Void).self)(view, Selector(("_setFormDelegate:")), listener)
+    check(view.value(forKey: "_formDelegate") as? NSObject === listener)
+    unsafeBitCast(messageSend, to: (@convention(c) (AnyObject, Selector, Float) -> Void).self)(view, Selector(("setPageSizeMultiplier:")), 2)
+    check(view.value(forKey: "pageSizeMultiplier") as? Float == 2 && view.textSizeMultiplier == 1)
+    set(view, "setMemoryCacheDelegateCallsEnabled:", true)
+
+    check(!get(view, "defersCallbacks"))
+    set(view, "setDefersCallbacks:", true)
+    view.mainFrame.load(URLRequest(url: URL(fileURLWithPath: "/no/such/page.html")))
+    for _ in 0..<5 { RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.02)) }
+    check(get(view, "defersCallbacks") && view.isLoading)
+    set(view, "setDefersCallbacks:", false)
+    check(!view.isLoading)
+    view.close()
+}
+
 _ = NSApplication.shared
 try testPreferences()
 try testArchives()
@@ -316,4 +359,5 @@ testLists()
 try testScripting()
 try testViews()
 testLoading()
+testHidden()
 print("WebKitLegacy tests passed")

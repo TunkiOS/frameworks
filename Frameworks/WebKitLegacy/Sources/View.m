@@ -10,6 +10,10 @@
     NSUndoManager *_undoManager;
     __unsafe_unretained id<WebEditingDelegate> _editingDelegate;
     DOMCSSStyleDeclaration *_typingStyle;
+    BOOL _defersCallbacks;
+    NSMutableArray<dispatch_block_t> *_deferredCallbacks;
+    __weak id _formDelegate;
+    float _pageSizeMultiplier;
 }
 @synthesize shouldCloseWithWindow = _shouldCloseWithWindow, UIDelegate = _UIDelegate, resourceLoadDelegate = _resourceLoadDelegate, downloadDelegate = _downloadDelegate,
             frameLoadDelegate = _frameLoadDelegate, policyDelegate = _policyDelegate, textSizeMultiplier = _textSizeMultiplier, applicationNameForUserAgent = _applicationNameForUserAgent,
@@ -21,11 +25,20 @@
 static NSArray<NSString *> *pageTypes;
 + (NSArray *)MIMETypesShownAsHTML { return pageTypes ?: WLPageTypes(); }
 + (void)setMIMETypesShownAsHTML:(NSArray *)types { pageTypes = [types copy]; }
-+ (BOOL)canShowMIMEType:(NSString *)type { return type && WLIsShown(type, self.MIMETypesShownAsHTML); }
+/// The types that stand for schemes with views of their own.
+static NSMutableSet<NSString *> *schemeTypes;
++ (BOOL)canShowMIMEType:(NSString *)type { return type && ([schemeTypes containsObject:type.lowercaseString] || WLIsShown(type, self.MIMETypesShownAsHTML)); }
 + (BOOL)canShowMIMETypeAsHTML:(NSString *)type { return type && WLIsPage(type, self.MIMETypesShownAsHTML); }
 /// Nothing is shown with the classes, and no page asks for local files.
 + (void)registerViewClass:(Class)viewClass representationClass:(Class)representationClass forMIMEType:(NSString *)type {}
 + (void)registerURLSchemeAsLocal:(NSString *)scheme {}
+// QUIRK: a scheme with a view class of its own has a type that can be shown. No header declares these. Observed on macOS 27.0.1; `testHidden` pins it.
++ (NSString *)_generatedMIMETypeForURLScheme:(NSString *)scheme { return [@"x-apple-web-kit/" stringByAppendingString:scheme.lowercaseString]; }
++ (void)_registerViewClass:(Class)viewClass representationClass:(Class)representationClass forURLScheme:(NSString *)scheme {
+    if (!scheme) return;
+    if (!schemeTypes) schemeTypes = [NSMutableSet new];
+    [schemeTypes addObject:[self _generatedMIMETypeForURLScheme:scheme]];
+}
 
 + (NSURL *)URLFromPasteboard:(NSPasteboard *)pasteboard { return [pasteboard readObjectsForClasses:@[NSURL.class] options:nil].firstObject; }
 + (NSString *)URLTitleFromPasteboard:(NSPasteboard *)pasteboard { return [pasteboard stringForType:@"public.url-name"]; }
@@ -34,7 +47,7 @@ static NSArray<NSString *> *pageTypes;
     _list = [WebBackForwardList new];
     _preferences = WebPreferences.standardPreferences;
     _groupName = [group copy] ?: @"";
-    _textSizeMultiplier = 1;
+    _textSizeMultiplier = _pageSizeMultiplier = 1;
     _drawsBackground = _shouldUpdateWhileOffscreen = _smartInsertDeleteEnabled = YES;
     WebFrameView *view = [[WebFrameView alloc] initWithFrame:self.bounds];
     view.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
@@ -155,10 +168,39 @@ static NSString *const FrameNameKey = @"FrameName", *const GroupNameKey = @"Grou
 
 /// QUIRK: it doesn't say the real version. Observed on macOS 27.0; `testViews` pins it.
 - (NSString *)userAgentForURL:(NSURL *)url {
-    if (self.customUserAgent) return self.customUserAgent;
-    NSString *common = @"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)", *name = self.applicationNameForUserAgent;
+    return self.customUserAgent ?: [WebView _standardUserAgentWithApplicationName:self.applicationNameForUserAgent];
+}
+/// The same without a view; the name is added as it is.
++ (NSString *)_standardUserAgentWithApplicationName:(NSString *)name {
+    NSString *common = @"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)";
     return name.length ? [NSString stringWithFormat:@"%@ %@", common, name] : common;
 }
+// Settings that no header declares.
+
+/// While callbacks are deferred, loads wait to tell of their end.
+- (BOOL)defersCallbacks { return _defersCallbacks; }
+- (void)setDefersCallbacks:(BOOL)defers {
+    _defersCallbacks = defers;
+    while (!_defersCallbacks && _deferredCallbacks.count) {
+        dispatch_block_t callback = _deferredCallbacks.firstObject;
+        [_deferredCallbacks removeObjectAtIndex:0];
+        callback();
+    }
+}
+- (void)whenCallbacksAreAllowed:(dispatch_block_t)callback {
+    if (!_defersCallbacks) return callback();
+    if (!_deferredCallbacks) _deferredCallbacks = [NSMutableArray new];
+    [_deferredCallbacks addObject:callback];
+}
+/// Nothing comes from a cache in memory, so nobody hears of it.
+- (void)setMemoryCacheDelegateCallsEnabled:(BOOL)isEnabled {}
+/// Who would hear of the forms in a page.
+- (id)_formDelegate { return _formDelegate; }
+- (void)_setFormDelegate:(id)delegate { _formDelegate = delegate; }
+/// How large the whole page is shown; apart from the size of its text.
+- (float)pageSizeMultiplier { return _pageSizeMultiplier; }
+- (void)setPageSizeMultiplier:(float)multiplier { _pageSizeMultiplier = multiplier; }
+
 - (NSString *)preferencesIdentifier { return self.preferences.identifier; }
 - (void)setPreferencesIdentifier:(NSString *)identifier { self.preferences = [WebPreferences preferencesWithIdentifier:identifier]; }
 - (void)setPreferences:(WebPreferences *)preferences { _preferences = preferences ?: WebPreferences.standardPreferences; }

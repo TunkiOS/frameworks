@@ -143,7 +143,10 @@ static BOOL CanLoad(NSURLRequest *request) {
     if (_provisionalDataSource != source) return;
     source.loading = YES;
     dispatch_async(dispatch_get_main_queue(), ^{
-        [self fail:source error:Failure(NSURLErrorDomain, NSURLErrorNotConnectedToInternet, @"Web views can\u2019t load pages here.", request.URL)];
+        dispatch_block_t fail = ^{ [self fail:source error:Failure(NSURLErrorDomain, NSURLErrorNotConnectedToInternet, @"Web views can\u2019t load pages here.", request.URL)]; };
+        WebView *view = self.webView;
+        if (view) [view whenCallbacksAreAllowed:fail];
+        else fail();
     });
 }
 - (void)fail:(WebDataSource *)source error:(NSError *)error {

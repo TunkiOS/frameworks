@@ -14,6 +14,8 @@ re-exports it. There is no engine: nothing here reads HTML, runs scripts or draw
   delegate, starts, and fails with `NSURLErrorNotConnectedToInternet`, or with `NSURLErrorCancelled` when it is stopped. For a scheme
   that nobody handles, the policy delegate gets `WebKitErrorCannotShowURL`.
 - `WebUndefined`, and a `WebScriptObject` for the window, which holds the values that programs give it.
+- Members that programs call and no header declares: the standard user agent, views for schemes, callbacks that wait, the size of
+  pages, the delegate for forms, and two preferences, which aren't saved.
 - 46 constants, with the values the system's library holds (`Sources/Constants.m`).
 
 ## What is not
