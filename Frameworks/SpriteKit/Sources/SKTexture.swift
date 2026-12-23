@@ -27,6 +27,12 @@ extension SKTexture {
         get { resolveDeferred(); return storedTexture }
         set { deferredSource = nil; storedTexture = newValue }
     }
+    /// The name the texture was made from, if any.
+    @nonobjc final var imageName: String? = nil
+    /// The atlas and the name in it of a texture from an atlas read by name.
+    @nonobjc final var atlasPlace: (atlas: String, name: String)? = nil
+    /// The part of the named image this texture shows, in unit coordinates.
+    @nonobjc final var imagePart: CGRect = CGRect(x: 0, y: 0, width: 1, height: 1)
     @nonobjc final var filtering: Int = 1
     @nonobjc final var mipmaps: Bool = false
     @objc(textureWithImageNamed:) convenience init(imageNamed name: String) { self.init(); configure(imageNamed: name) }
@@ -107,9 +113,14 @@ extension SKTexture {
         }
         return PixelBuffer(width: width, height: height, pixels: bytes)
     }
-    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init() }
+    /// Reads a texture from an archive: the image of its name, or its own pixels, the part shown and the filtering.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init()
+        readArchive(coder)
+    }
     @objc(supportsSecureCoding) class var supportsSecureCoding: Bool { true }
-    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {}
+    /// Writes the image's name, or its pixels when it has none, with the part shown and the filtering.
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) { writeArchive(coder) }
     @objc(copyWithZone:) func copy(with zone: NSZone? = nil) -> Any { self }
 #if os(macOS) && !targetEnvironment(macCatalyst)
     @objc(textureWithImage:) convenience init(image: NSImage) { self.init(); configure(image: image) }
@@ -154,6 +165,7 @@ extension SKTexture {
     /// Finds the named image in the app's resources, a compiled atlas or an asset catalog; it is read
     /// when first needed. A name nothing has gives the placeholder image.
     @objc(sk_configureWithImageNamed:) final func configure(imageNamed name: String) {
+        imageName = name
         if let found = SKContentResources.deferredImage(named: name) {
             deferredSource = found.source
             storedTexture = .none
@@ -194,6 +206,10 @@ extension SKTexture {
         engineTexture = whole.subtexture(in: pixelRect)
         filtering = texture.filtering
         pointScale = texture.pointScale
+        imageName = texture.imageName
+        atlasPlace = texture.atlasPlace
+        let part = texture.imagePart
+        imagePart = CGRect(x: part.minX + rect.minX * part.width, y: part.minY + rect.minY * part.height, width: rect.width * part.width, height: rect.height * part.height)
     }
     /// Takes the pixels of an image.
     @objc(sk_configureWithCGImage:) final func configure(cgImage image: CGImage) { engineTexture = SKTexture.register(image) }
