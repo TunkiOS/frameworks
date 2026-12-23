@@ -13,7 +13,9 @@
 # passed to SwiftPM as --swift-sdks-path) or installed with `swift sdk
 # install`. Its sysroot is SWIFT_SDK_SYSROOT, by default the bundle's
 # sysroot-<arch> directory. The host's Swift must be the version the SDK was
-# built with.
+# built with. SWIFT_TOOLCHAIN, a toolchain's usr directory, replaces the
+# host's compilers and linker with its own (ppc needs one whose Clang and lld
+# know 32-bit PowerPC's Swift calling convention and relocations).
 #
 # The C flags are those of Scripts/build-hitoolbox-32.sh, given to the C
 # targets and to the Swift compiler's Clang alike, so that Swift's C
@@ -38,7 +40,14 @@ fi
 # Swift packages the 32-bit HIToolbox does not use, and that would need the
 # target's media, text or device libraries, are left out of the package.
 export FRAMEWORKS_WITHOUT_CORETEXT=1 FRAMEWORKS_WITHOUT_QTKIT=1 FRAMEWORKS_WITHOUT_MOBILEDEVICE=1
+mkdir -p "$out"
 set -- --package-path "$root" --scratch-path "$out/package" --swift-sdk "$triple"
+swiftc=swiftc
+if [ -n "${SWIFT_TOOLCHAIN:-}" ]; then
+    swiftc=$SWIFT_TOOLCHAIN/bin/swiftc
+    printf '{ "schemaVersion": "1.0", "rootPath": "%s/bin" }\n' "$SWIFT_TOOLCHAIN" > "$out/toolset.json"
+    set -- "$@" --toolset "$out/toolset.json"
+fi
 [ -n "${SWIFT_SDKS_PATH:-}" ] && set -- "$@" --swift-sdks-path "$SWIFT_SDKS_PATH"
 for flag in $flags; do
     set -- "$@" -Xcc "$flag"
@@ -50,10 +59,9 @@ products=$(swift build "$@" --show-bin-path)
 # The HIToolbox targets' objects, C and Swift, make the library; Graphite
 # and HIToolboxPrivate come from libHIToolboxPrivate.so, which exports them.
 objects=$(find "$products/HIToolboxHeaders.build" "$products/HIToolbox.build" -name '*.o' | sort)
-mkdir -p "$out"
 cp "$products/libHIToolboxPrivate.so" "$out/"
 # shellcheck disable=SC2086
-swiftc -target "$triple" -sdk "$sysroot" -resource-dir "$sysroot/usr/lib/swift" -use-ld=lld \
+"$swiftc" -target "$triple" -sdk "$sysroot" -resource-dir "$sysroot/usr/lib/swift" -use-ld=lld \
     -emit-library -module-name HIToolbox -o "$out/libHIToolbox.so" $objects \
     -L "$out" -lHIToolboxPrivate -lFoundation -latomic \
     -Xlinker -soname -Xlinker libHIToolbox.so -Xlinker -rpath -Xlinker '$ORIGIN'
