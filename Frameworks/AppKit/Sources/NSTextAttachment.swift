@@ -24,6 +24,25 @@ extension NSTextAttachment {
     /// Makes an attachment with no image.
     @objc override init() { super.init() }
 
+    /// Reads an attachment from an archive: its data and type, or its file.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        attachedContents = coder.decodeObject(of: NSData.self, forKey: "NS.contents") as Data?
+        attachedType = coder.decodeObject(of: NSString.self, forKey: "NS.fileType") as String?
+        attachedWrapper = coder.decodeObject(of: FileWrapper.self, forKey: "NSFileWrapper")
+        super.init()
+    }
+
+    /// Writes the attachment's data, type and file.
+    /// QUIRK: the bounds and the image are not archived; observed on macOS 27.0, pinned by NibStateTests.
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
+        coder.encodePresent(attachedContents, forKey: "NS.contents")
+        coder.encodePresent(attachedType, forKey: "NS.fileType")
+        coder.encode(fileWrapper, forKey: "NSFileWrapper")
+    }
+
+    /// Attachments archive securely.
+    @objc(supportsSecureCoding) class var supportsSecureCoding: Bool { true }
+
     /// An attachment of the data and its type.
     @objc(initWithData:ofType:) init(data contentData: Data?, ofType uti: String?) {
         attachedContents = contentData
